@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const directory = path.resolve(__dirname, '../trainers/oge-basics/multiplication-division');
 const engine = require(path.join(directory, 'arzhenikov-course-engine.js'));
 const dialogue = require(path.join(directory, 'arzhenikov-assistant-dialogue.js'));
-const tracks = ['arithmetic', 'algebra', 'geometry', 'written', 'fractions', 'decimals']
+const tracks = ['arithmetic', 'algebra', 'geometry', 'written', 'fractions', 'decimals', 'connections']
   .map(name => require(path.join(directory, 'arzhenikov-course-' + name + '.js')));
 const lessons = tracks.flatMap(track => track.lessons);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -37,9 +37,9 @@ function safeKeys(value) {
   }
 }
 
-test('all 76 lessons and 608 conditions have bounded public grounding and first-step help', () => {
-  assert.equal(lessons.length, 76);
-  assert.equal(lessons.flatMap(lesson => lesson.tasks).length, 608);
+test('all 82 lessons and 656 conditions have bounded public grounding and first-step help', () => {
+  assert.equal(lessons.length, 82);
+  assert.equal(lessons.flatMap(lesson => lesson.tasks).length, 656);
   for (const lesson of lessons) for (const task of lesson.tasks) {
     const draft = engine.taskRecord(task), data = dialogue.context({lesson, task, draft, modelRequired: false});
     assert.equal(data.available, true, task.id);

@@ -11,7 +11,7 @@ const {DomCourse, answerFor, serveRepository} = require('./arzhenikov-courses.br
 const root = path.resolve(__dirname, '..');
 const folder = 'trainers/oge-basics/multiplication-division';
 const key = 'mathexam.arzhenikov.courses.v1';
-const tracks = ['arithmetic', 'written', 'fractions', 'decimals', 'algebra', 'geometry']
+const tracks = ['arithmetic', 'written', 'fractions', 'decimals', 'algebra', 'geometry', 'connections']
   .map(name => require(path.join(root, folder, 'arzhenikov-course-' + name + '.js')));
 const lessons = tracks.flatMap(track => track.lessons);
 const counting = lessons.find(lesson => lesson.id === 'a-count');
@@ -130,9 +130,17 @@ async function domGate() {
       assert.equal(flow.node('.course-assistant').dataset.assistantTask, lesson.tasks[0].id);
       assert.equal(flow.node('.course-assistant').open, false);
     }
+    // Separate assessments retain their original help and evidence rules.
+    for (const mode of ['placement', 'final']) {
+      await flow.goto('#course-check-' + mode);
+      assert.equal(flow.window.document.querySelector('#arz-courses .course-assistant'), null);
+      flow.node('[data-completion-action="start"]').click(); await flow.tick();
+      assert(flow.window.document.querySelector('#completion-answer'), mode + ': assessment is active');
+      assert.equal(flow.window.document.querySelector('#arz-courses .course-assistant'), null, mode + ': no lesson helper inside assessment');
+    }
     assert.deepEqual(flow.errors, []);
   } finally { flow.close(); }
-  console.log('ARZHENIKOV_ASSISTANT_DOM_PASS: 76 lesson routes; no-help opening; save-before-reply; first-attempt preservation; current model/input/step; no automatic solving; text-only rendering; no saved conversation.');
+  console.log('ARZHENIKOV_ASSISTANT_DOM_PASS: 82 lesson routes; no-help opening; save-before-reply; first-attempt preservation; current model/input/step; no automatic solving; text-only rendering; no saved conversation.');
 }
 
 const control = (page, action) => page.locator('#arz-courses [data-course-action="' + action + '"]');
