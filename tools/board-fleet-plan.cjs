@@ -29,11 +29,15 @@ function selectMirrors(current, previous, changed, all=false) {
   const shared=changed.some(file=>/^tools\/board-fleet(?:[-.]|$)/.test(file)||
     file==='.github/workflows/board-fleet-acceptance.yml'||
     file==='trainers/trainer-board.html'||
-    /^trainers\/board-(?:bridge|picker|writing|layout|workspace|ink|images|tools)\.(?:js|css)$/.test(file)||
-    /^board-server\/(?:index|trainer-registry|room-store)\.js$/.test(file));
+    file==='trainers/board-picker-data.json'||
+    /^trainers\/board-[^/]+\.(?:js|css)$/.test(file)||
+    file.startsWith('board-server/'));
   if(all||shared)return {mode:all?'full-manual':'full-shared-change',entries:list};
+  const profileChanged=changed.some(file=>file.startsWith('ege-profil/'));
   const old=new Map(mirrors(previous).map(row=>[row.trainerId,JSON.stringify(project(row))]));
-  return {mode:'changed-mirrors',entries:list.filter(row=>old.get(row.trainerId)!==JSON.stringify(project(row))||changed.some(file=>directChange(row.file,file)))};
+  return {mode:'changed-mirrors',entries:list.filter(row=>old.get(row.trainerId)!==JSON.stringify(project(row))||
+    (profileChanged&&/^trainers\/ege-profile-[^/]+\.html$/.test(row.file))||
+    changed.some(file=>directChange(row.file,file)))};
 }
 
 function partition(entries,index,total) {

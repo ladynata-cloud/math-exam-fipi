@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'trainers/**'
+      - 'ege-profil/**'
       - 'board-server/**'
       - 'tools/board-fleet*'
       - '.github/workflows/board-fleet-acceptance.yml'
