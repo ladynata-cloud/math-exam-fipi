@@ -25,11 +25,12 @@ const copy = value => JSON.parse(JSON.stringify(value));
 // rendering, HTTP, Socket.IO and the child frame's wire protocol are fixtures;
 // no parent room/bridge handler is copied or replaced here.
 async function createBoardFixture({ role = 'student', sourceOverride, trainer = TRAINER,
-  trainerUrl = TRAINER_URL, registry = REGISTRY, querySuffix = '' } = {}) {
+  trainerUrl = TRAINER_URL, registry = REGISTRY, querySuffix = '', inviteToken = 'fixture-token' } = {}) {
   const errors = [], sockets = [], requests = [], registryRequests = [], timers = new Map();
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
-  const query = role === 'teacher' ? '' : `?role=${role === 'student' ? 'student' : 'teacher'}&room=fixture-room&token=fixture-token&server=${encodeURIComponent(SERVER)}`;
+  const tokenQuery = inviteToken === null ? '' : `&token=${encodeURIComponent(inviteToken)}`;
+  const query = role === 'teacher' ? '' : `?role=${role === 'student' ? 'student' : 'teacher'}&room=fixture-room${tokenQuery}&server=${encodeURIComponent(SERVER)}`;
   const html = sourceOverride ?? fs.readFileSync(path.join(ROOT, 'trainers/trainer-board.html'), 'utf8');
   const suffix = querySuffix ? `${query ? '&' : '?'}${querySuffix}` : '';
   const dom = new JSDOM(html, { url: `${ORIGIN}/trainers/trainer-board.html${query}${suffix}`, runScripts: 'outside-only', virtualConsole });
@@ -55,18 +56,36 @@ async function createBoardFixture({ role = 'student', sourceOverride, trainer = 
     current: 0, trainerUrl, trainerHidden: false,
     pages: [{ id: 'fixture-page', bg: 'blank', strokes: [], redo: [] }]
   }));
+  if (role === 'restored') w.sessionStorage.setItem(
+    'mathexam.trainerBoard.v1.' + JSON.stringify([SERVER, 'fixture-room']),
+    w.localStorage.getItem('mathexam.trainerBoard.v1')
+  );
   if (role === 'restored') w.sessionStorage.setItem('mathexam.trainerBoard.teacherRoomSession.v1', JSON.stringify({
     role: 'teacher', roomId: 'fixture-room', teacherToken: 'fixture-teacher-token',
     studentToken: 'fixture-student-token', server: SERVER
   }));
 
-  class FakeSocket {
-    constructor() { this.listeners = new Map(); this.sent = []; this.disconnected = false; this.connected = false; }
+  class FixtureEvents {
+    constructor() { this.listeners = new Map(); }
     on(name, fn) { if (!this.listeners.has(name)) this.listeners.set(name, new Set()); this.listeners.get(name).add(fn); return this; }
     off(name, fn) { if (fn) this.listeners.get(name)?.delete(fn); else this.listeners.delete(name); return this; }
     removeAllListeners() { this.listeners.clear(); return this; }
+    deliver(name, payload) { for (const fn of [...(this.listeners.get(name) || [])]) fn(payload === undefined ? undefined : inRealm(payload)); }
+  }
+  class FakeSocket extends FixtureEvents {
+    constructor() {
+      super();
+      this.io = new FixtureEvents();
+      this.sent = [];
+      this.disconnected = false;
+      this.connected = false;
+    }
     emit(name, payload) { this.sent.push({ name, payload: payload === undefined ? undefined : copy(payload) }); return this; }
-    deliver(name, payload) { if(name==='connect')this.connected=true;if(name==='disconnect')this.connected=false;for (const fn of [...(this.listeners.get(name) || [])]) fn(payload === undefined ? undefined : inRealm(payload)); }
+    deliver(name, payload) {
+      if (name === 'connect') this.connected = true;
+      if (name === 'disconnect') this.connected = false;
+      super.deliver(name, payload);
+    }
     disconnect() { this.disconnected = true; this.deliver('disconnect'); return this; }
   }
   w.io = (_server, options) => {
@@ -159,7 +178,7 @@ async function createBoardFixture({ role = 'student', sourceOverride, trainer = 
     socket: () => sockets.at(-1),
     holdRegistry(value = true) { holdRegistry = value; },
     async completeRegistry(data) { assert.ok(registryRequests.length, 'a registry request is pending'); registryRequests.shift()(data); await tick(); },
-    async clickCreateRoom() { w.document.getElementById('createRoom').click(); await tick(); return fixture.socket(); },
+    async clickCreateRoom(carryWork = false) { w.document.getElementById(carryWork ? 'continueRoom' : 'createRoom').click(); await tick(); return fixture.socket(); },
     accept(socket = fixture.socket(), { empty = false } = {}) {
       const participantRole = role === 'student' ? 'student' : 'teacher';
       const participantId = `fixture-${participantRole}`;
@@ -187,6 +206,65 @@ const SECTIONS_REGISTRY = {
   trainers: [{ ...REGISTRY.trainers[0], trainerId: 'sections-from-zero', file: SECTIONS_WRAPPER.slice(1) }]
 };
 
+for (const [label, inviteToken] of [['missing', null], ['empty', ''], ['whitespace', ' \t\n ']]) {
+  test(`incomplete student invitation with ${label} token explains recovery and stays read-only`, async () => {
+    const f = await createBoardFixture({ inviteToken });
+    try {
+      const doc = f.w.document;
+      const hint = doc.getElementById('guestRoomHint');
+      const status = doc.getElementById('shareStatus');
+      const retry = doc.getElementById('guestRoomRetry');
+      function checkExplanation() {
+        assert.match(hint.textContent, /ссылка.*неполн/i);
+        assert.match(hint.textContent, /учител.*целиком/i);
+        assert.match(status.textContent, /ссылка.*неполн/i);
+        assert.ok(status.classList.contains('bad'));
+        assert.equal(retry.hidden, true, 'retrying the same incomplete link cannot repair it');
+        assert.ok(doc.body.classList.contains('awaiting-room'), 'unrelated trainer remains hidden');
+        assert.equal(f.w.getComputedStyle(doc.getElementById('guestEntry')).display, 'grid');
+        assert.equal(f.w.getComputedStyle(f.frame).visibility, 'hidden');
+        assert.ok(doc.body.classList.contains('student-mode'));
+        assert.equal(f.evaluate('canWrite()'), false);
+        assert.equal(f.frame.inert, true);
+        assert.equal(f.frame.tabIndex, -1);
+        assert.equal(doc.getElementById('controlToggle').disabled, true);
+        assert.equal(doc.getElementById('releaseControl').disabled, true);
+        assert.equal(f.sockets.length, 0, 'no socket or room join for the incomplete invitation');
+        assert.equal(f.requests.some(row => row.method !== 'GET' && row.method !== 'HEAD'), false, 'no new room or other mutation');
+      }
+      checkExplanation();
+      const before = f.snapshot();
+      // Exercise the real listeners too: an old/replayed connection action
+      // must not replace the explanation with an indefinite waiting message.
+      retry.click();
+      doc.getElementById('connectRoom').click();
+      await tick();
+      checkExplanation();
+      assert.deepEqual(f.snapshot(), before);
+    } finally { f.close(); }
+  });
+}
+
+test('complete student invitation retains its token and waits for room authority', async () => {
+  const inviteToken = 'fixture-CaseSensitive_token';
+  const f = await createBoardFixture({ inviteToken });
+  try {
+    const socket = f.socket();
+    assert.ok(socket, 'the normal invitation starts its transport');
+    assert.equal(f.evaluate('canWrite()'), false);
+    assert.equal(f.frame.inert, true);
+    socket.deliver('connect');
+    const joins = socket.sent.filter(row => row.name === 'room:join');
+    assert.equal(joins.length, 1);
+    assert.deepEqual(joins[0].payload, { roomId: 'fixture-room', role: 'student', token: inviteToken, proto: 2 });
+    assert.equal(f.evaluate('canWrite()'), false, 'transport connection alone grants no writing');
+    f.accept(socket);
+    assert.equal(f.w.document.body.classList.contains('awaiting-room'), false);
+    assert.equal(f.w.document.getElementById('shareStatus').textContent, 'подключено');
+    assert.equal(f.evaluate('canWrite()'), true, 'only the accepted room state grants its fixture pupil the turn');
+  } finally { f.close(); }
+});
+
 test('the invited pupil can retry the same room without seeing an unrelated exercise', async () => {
   const f = await createBoardFixture({role:'student'});
   try {
@@ -204,8 +282,14 @@ test('the invited pupil can retry the same room without seeing an unrelated exer
     const next = f.socket();
     assert.notEqual(next, first);
     assert.equal(first.disconnected, true);
+    const shareStatus = doc.getElementById('shareStatus');
+    next.io.deliver('reconnect_attempt', 1);
+    assert.equal(shareStatus.textContent, 'переподключение');
     next.deliver('connect');
     f.accept(next);
+    assert.equal(first.io.listeners.get('reconnect_attempt')?.size, 0);
+    first.io.deliver('reconnect_attempt', 2);
+    assert.equal(shareStatus.textContent, 'подключено', 'replaced Manager cannot overwrite the new room status');
     assert.equal(doc.body.classList.contains('awaiting-room'), false);
     assert.equal(doc.getElementById('shareStatus').textContent, 'подключено');
   } finally { f.close(); }
@@ -501,7 +585,7 @@ for (const order of ['registry-first', 'room-first']) test(`new teacher room pre
     const hydrationCount = f.child.messages.filter(item => item.type === 'mathexam:hydrate').length;
     f.child.draft = { answer: 'current local work after rejection' };
     f.sendFrame('mathexam:trainer-ready'); // A delayed announcement from the same hydrated document.
-    const socket = await f.clickCreateRoom();
+    const socket = await f.clickCreateRoom(true);
     assert.notEqual(socket, oldSocket);
     socket.deliver('connect');
     assert.equal(f.evaluate('bridgeSession'), null);
@@ -547,7 +631,7 @@ for (const mismatch of ['url', 'generation', 'version']) test(`paused frame meta
       const changed = copy(REGISTRY); changed.trainers[0].version = '2.0.0';
       await f.completeRegistry(changed);
     }
-    const socket = await f.clickCreateRoom(); socket.deliver('connect'); f.accept(socket, { empty: true });
+    const socket = await f.clickCreateRoom(true); socket.deliver('connect'); f.accept(socket, { empty: true });
     await tick();
     assert.equal(f.evaluate('!!bridgeSession?.hydrated'), false);
     assert.equal(f.evaluate("typeof pausedTrainerBridge !== 'undefined' && pausedTrainerBridge === null"), true);
@@ -572,7 +656,7 @@ test('a new iframe instance ready before onload cannot inherit paused hydration 
     f.child.draft = { answer: 'fresh document, never hydrated' };
     f.sendFrame('mathexam:trainer-ready');
     assert.equal(f.evaluate("typeof pausedTrainerBridge !== 'undefined' && pausedTrainerBridge === null"), true);
-    const socket = await f.clickCreateRoom(); socket.deliver('connect'); f.accept(socket, { empty: true });
+    const socket = await f.clickCreateRoom(true); socket.deliver('connect'); f.accept(socket, { empty: true });
     assert.equal(f.evaluate('!!bridgeSession?.hydrated'), false);
     assert.equal(f.child.navigations.length, navigationCount + 1, 'new room reloads instead of restoring stale document metadata');
     assert.equal(socket.sent.filter(item => item.name === 'board:trainer-state-change').length, 0);
@@ -601,7 +685,7 @@ test('opening a trainer after rejection rearms recovery for ready before room ac
     f.sendFrame('mathexam:trainer-ready');
     assert.equal(f.evaluate('bridgeReloadNeeded'), true, 'rejected-room ready must rearm recovery after setTrainerFrameSrc cleared it');
     assert.equal(f.evaluate('bridgeSession'), null);
-    const socket = await f.clickCreateRoom(); socket.deliver('connect'); f.accept(socket, { empty: true });
+    const socket = await f.clickCreateRoom(true); socket.deliver('connect'); f.accept(socket, { empty: true });
     assert.equal(f.child.navigations.length, navigationCount);
     assert.equal(f.evaluate('!!bridgeSession?.hydrated'), false);
     assert.equal(socket.sent.filter(item => item.name === 'board:trainer-state-change').length, 0);
@@ -684,7 +768,7 @@ test('teacher freezes mutations during transport loss and preserves an unconfirm
   } finally { f.close(); }
 });
 
-test('terminal teacher recovery retains local writing for a fresh room', async () => {
+test('explicit continuation retains local writing after a terminal error', async () => {
   const f=await createBoardFixture({role:'teacher'});
   try {
     const old=await f.connect();
@@ -692,7 +776,7 @@ test('terminal teacher recovery retains local writing for a fresh room', async (
     assert.equal(f.evaluate('canWrite()'),true);
     assert.match(f.w.document.getElementById('roomNoticeText').textContent,/Создайте новую комнату/);
     f.evaluate("addStroke({objectId:'new-local',kind:'text',x:1,y:2,text:'saved',color:'#111',size:5})");
-    const next=await f.clickCreateRoom(), snapshot=f.snapshot();
+    const snapshot=f.snapshot(), next=await f.clickCreateRoom(true);
     next.deliver('connect');
     assert.equal(f.evaluate('canWrite()'),false,'a new socket cannot write before room acceptance');
     assert.equal(next.sent.some(x=>x.name==='board:snapshot'),false);
@@ -857,3 +941,25 @@ test('another connected writer socket does not discard preview, and an offline t
 });
 
 module.exports = { createBoardFixture };
+
+test('fresh room ignores the legacy draft, previous room ink and an unrelated room snapshot', async () => {
+  const f = await createBoardFixture({role:'teacher'});
+  try {
+    f.evaluate("state.pages[0].strokes.push({kind:'text',text:'old-local'})");
+    const a = await f.connect();
+    assert.ok(!JSON.stringify(f.snapshot()).includes('old-local'));
+    f.evaluate("state.pages[0].strokes.push({kind:'text',text:'only-A'})");
+    const oldState = f.snapshot(), oldRoom = f.evaluate('shared.roomId');
+    const b = await f.clickCreateRoom();
+    b.deliver('connect');
+    b.deliver('room:state', {state: {...oldState, roomId:oldRoom}});
+    assert.equal(f.evaluate('roomStateReceived'), false);
+    b.deliver('room:state', {role:'teacher',state:null,you:{participantId:'fixture-teacher',role:'teacher'}});
+    const sent = b.sent.find(m=>m.name==='board:snapshot');
+    assert.deepEqual(sent.payload.state.pages.map(p=>p.strokes), [[]]);
+    a.deliver('room:state', {state:oldState});
+    assert.deepEqual(f.snapshot().pages.map(p=>p.strokes), [[]]);
+    assert.ok(f.w.localStorage.getItem('mathexam.trainerBoard.v1').includes('old-local'));
+    assert.ok(f.w.sessionStorage.getItem('mathexam.trainerBoard.v1.' + JSON.stringify([SERVER,oldRoom])).includes('only-A'));
+  } finally { f.close(); }
+});

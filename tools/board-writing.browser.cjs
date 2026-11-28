@@ -816,7 +816,7 @@ async function terminalRoomErrors(browser, siteOrigin, boardOrigin) {
       return socket;
     };
   });
-  await teacher.locator('#openShare').click(); await teacher.locator('#createRoom').click(); await connected(teacher);
+  await teacher.locator('#openShare').click(); await teacher.locator('#continueRoom').click(); await connected(teacher);
   await teacher.waitForFunction(() => window.__newRoomTrainerPackets.length > 0);
   assert.equal(await teacher.evaluate(() => window.__newRoomTrainerPackets.every(packet => packet.roomId === shared.roomId && packet.answer === '59')), true);
   assert.equal(await teacherFrame.locator('#ans').inputValue(), '59');
@@ -842,6 +842,61 @@ async function terminalRoomErrors(browser, siteOrigin, boardOrigin) {
   assert.equal(await teacher.evaluate(() => shared.roomError), '');
   await studentSession.context.close(); await teacherSession.context.close();
   console.log('PASS room errors: recoverable denial; terminal student lock; stale callbacks; fresh teacher reset; current offline trainer in a new room');
+}
+
+async function roomIsolation(browser, siteOrigin, boardOrigin) {
+  phase = 'A to B to A with the same teacher tab and two isolated pupils';
+  const owner = await newSession(browser, siteOrigin, boardOrigin, 'room-switch-teacher');
+  const a = await newSession(browser, siteOrigin, boardOrigin, 'room-switch-a');
+  const b = await newSession(browser, siteOrigin, boardOrigin, 'room-switch-b');
+  const teacher = owner.page;
+  await openBoard(owner, siteOrigin, boardOrigin);
+  async function create(pupil) {
+    await teacher.locator('#openShare').click();
+    const previous = await teacher.evaluate(() => shared.roomId);
+    await teacher.locator('#createRoom').click();
+    await teacher.waitForFunction(id => shared.roomId && shared.roomId !== id && roomReady(), previous);
+    const link = await teacher.locator('#studentLink').inputValue();
+    await teacher.locator('#sharePanel [data-close-panel]').click();
+    await pupil.goto(link, {waitUntil:'domcontentloaded'});
+    await pupil.waitForFunction(() => roomReady());
+  }
+  await create(a.page);
+  const first = teacher.url();
+  await drawStroke(teacher, 'pen', {x:100,y:110}, {x:220,y:160});
+  await sameBoard(teacher, a.page, 'A has its own ink');
+  const aInk = await rawPages(a.page);
+  const firstTrainer = await trainerFrame(teacher);
+  await firstTrainer.evaluate(() => {
+    const selection = window.getBoardTrainerState();
+    clickPoint(selection.task.a); clickPoint(selection.task.res);
+  });
+  await firstTrainer.locator('#ans').fill('117');
+  const aFrame = await trainerFrame(a.page);
+  await aFrame.waitForFunction(() => document.querySelector('#ans').value === '117');
+  await teacher.evaluate(() => { window.retiredTestSocket = shared.socket; });
+  await create(b.page);
+  await sameBoard(teacher, b.page, 'B starts empty');
+  await b.page.waitForFunction(() => bridgeSession?.hydrated && latestTrainerState?.state);
+  const bFrame = await trainerFrame(b.page);
+  assert.notEqual(await bFrame.locator('#ans').inputValue(), '117');
+  assert.deepEqual(await b.page.evaluate(() => state.pages.map(p=>p.strokes)), [[]]);
+  await teacher.evaluate(() => {
+    window.retiredTestSocket.emitEvent(['room:error', {message:'Комната не найдена'}]);
+    openTrainer('linear-inequalities-stepwise.html');
+  });
+  await b.page.waitForFunction(() => state.trainerUrl.includes('linear-inequalities-stepwise') && bridgeSession?.hydrated);
+  await drawStroke(teacher,'pen',{x:180,y:220},{x:260,y:280});
+  await sameBoard(teacher, b.page, 'B receives its own drawing and trainer');
+  const bInk = await rawPages(b.page);
+  assert.equal(await rawPages(a.page), aInk);
+  await teacher.goto(first,{waitUntil:'domcontentloaded'});
+  await connected(teacher);
+  await sameBoard(teacher, a.page, 'returning to A restores its original trainer and ink');
+  assert.equal(await rawPages(teacher), aInk);
+  assert.equal(await rawPages(b.page), bInk);
+  for (const s of [a,b,owner]) await s.context.close();
+  console.log('PASS A to B to A: fresh sheets, different trainers, retired event, same teacher tab');
 }
 
 async function diagnostics() {
@@ -888,6 +943,7 @@ async function diagnostics() {
         browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.BROWSER_EXECUTABLE_PATH, headless: true, args: ['--no-sandbox'], timeout: 15000 });
         await localWriting(browser, siteOrigin, boardOrigin); await sharedWriting(browser, siteOrigin, boardOrigin);
         await terminalRoomErrors(browser, siteOrigin, boardOrigin);
+        await roomIsolation(browser, siteOrigin, boardOrigin);
         assert.deepEqual(failures, [], 'no browser errors, failed local assets or external requests');
         console.log('BOARD_WRITING_BROWSER_OK: opaque eraser and PNG; screenshot import/layers/synchronization; compatible shapes; split/zoom/pan/fit; trusted pen and secondary touch; real local teacher/student; acknowledged own undo/redo across sheets; mid-gesture revoke; byte-identical reload and late join; terminal room errors and retained trainer recovery; notRun=' + JSON.stringify(notRun));
       })(),
