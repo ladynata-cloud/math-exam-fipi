@@ -35,7 +35,7 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           EXPECTED_MAIN: 301d45859064164a2b30d0deff245460543bd575
           SCHOOL_PRODUCT: 35929749ada3351a7ed670e6f19684af7c36480f
-          GROUP_PRODUCT: f01994bb4a4c7adcbc4c4d0cf87e77b2cc502867
+          GROUP_PRODUCT: 3c220e753755f180743a8d79a86336195ffae085
         run: |
           set -euo pipefail
           test "$(git rev-parse origin/main)" = "$EXPECTED_MAIN"
@@ -53,7 +53,7 @@ jobs:
           # The staging ref is grouped. The school PR may be reviewed on its
           # own first, then advanced to this same group for one release.
           if git cat-file -e "$GROUP_PRODUCT^{commit}" 2>/dev/null && git merge-base --is-ancestor "$GROUP_PRODUCT" "$tip"; then
-            test "$(git rev-parse "$GROUP_PRODUCT^{tree}")" = b3a6e263fcbc2d120e34b0cf3341297a9097add1
+            test "$(git rev-parse "$GROUP_PRODUCT^{tree}")" = 66e12651c586c9fc7a28f3b4880d81d6f106959e
             for source in "$EXPECTED_MAIN" "$SCHOOL_PRODUCT" \
                 bf57b49c86dd75eea2a72e7c9da0f834cc2fbad9 \
                 7c97005db5d652915619b1b772500b7e06311d83 \
@@ -63,7 +63,9 @@ jobs:
                 0d9e60b3f38feb81b11385861ccee1a5c5c40cb3 \
                 01f38eab936f39ebf1b5aea227e13eda896b114b \
                 2b38745c91d452d411d2dbb6ad768e8f21903121 \
-                e23959cf8a0126c9f6963db87c56ee0577307631; do
+                e23959cf8a0126c9f6963db87c56ee0577307631 \
+                647a4c196b3c97bcdbfa0cbc055f1b2be246d34d \
+                309f62fbe53ff06b8551e795f13e1cec9e2ff8b8; do
               git merge-base --is-ancestor "$source" "$GROUP_PRODUCT"
             done
             expected="$GROUP_PRODUCT"
@@ -309,6 +311,9 @@ jobs:
           node --test tools/foundations-starter-{independence,corridor}.test.cjs tools/board-room-error.test.cjs tools/negative-number-line-state.test.cjs tools/oge-basics-standalone.test.cjs tools/oge-basics-managed-help.test.cjs tools/oge-book-corrections.test.cjs tools/oge-skill-course.test.cjs
           node tools/foundations-starter-journey.browser.cjs
           node tools/board-writing.browser.cjs
+          B2_SMOKE_SECTION=live node tools/trainer-registry-client-cutover-smoke.cjs
+          B2_SMOKE_SECTION=fail-closed node tools/trainer-registry-client-cutover-smoke.cjs
+          node tools/learning-division-course.dom.cjs
           node tools/learning-family-progress.browser.cjs
           BOOK_BASICS_MATCH='=/trainers/oge-basics/multiplication-division/' BOOK_BASICS_OUTPUT="$RUNNER_TEMP/catalog" node tools/oge-book-basics.browser.cjs
           python3 tools/book-edition/test_generator.py
