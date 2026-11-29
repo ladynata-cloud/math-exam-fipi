@@ -2628,9 +2628,10 @@
       "placement": "before-head-close"
     },
     "trainers/negative-numbers-line.html": {
-      "beforeSha256": "9d5d27351841a39132224e1d9223612b6a59c944f48ee0de28a5c0fcac490f01",
-      "afterSha256": "138afefaaa4df157d140e164e396a65e5790d3ab2399c89be1c427460565043e",
-      "placement": "before-head-close"
+      "beforeSha256": "144c517fc19264fb0c0709563689e7d4f5e016ed49fc15ac31c5c71e685cb464",
+      "afterSha256": "01774e5e6cc65b6eb2f30cd426ec27a6a442e66c78b350e7b12d88b65b977026",
+      "placement": "before-head-close",
+      "sourceSha": "6dd70649627297a7a7d94a2317c937a272c23677"
     },
     "trainers/negative-numbers.html": {
       "beforeSha256": "c345cbbf6cfa79e3c7cf51a82a6571cf411d79660d281c0c0ddd7499f110d7b0",
@@ -2938,10 +2939,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/index.html": {
-      "beforeSha256": "3e328a20b9aef3fb4c848d7a76cf5232a502df126a050a6f4f568759203f1247",
-      "afterSha256": "15c97f6489721182ee9ad41998efe20dfb5529299670295d58cdf08837d6bfe7",
+      "beforeSha256": "ab25d5d60b0f04d27984aa95fbba1b9a98484c3fcd28b3225c875d5a116c6b7d",
+      "afterSha256": "f45a0c00dce0e641627b154dd5f9178848a458f8f259e030bb8495a5baaa0f1c",
       "placement": "before-head-close",
-      "sourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151"
+      "sourceSha": "bfba02286f6a12c92ca2b7786e5d0772832efef6"
     },
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": {
       "beforeSha256": "01685c0be741a9e8002822cd04ed2261456a17e19b856797ab0686d09031511e",
@@ -6977,6 +6978,36 @@
       "reason": "Preserve both historical journal source receipts and bind the exact reviewed HTML to its existing source commit on the current composition.",
       "bindingScope": "One per-page sourceSha; global base and all other bindings unchanged.",
       "boundary": "Exact committed source identity only; not mathematical or publication approval."
+    },
+    {
+      "sourceBaseSha": "bfba02286f6a12c92ca2b7786e5d0772832efef6",
+      "previousSourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151",
+      "task": "docs/tasks/SEO_ARITHMETIC_HUB_FABLE_20261129.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/index.html"
+      ],
+      "reason": "Reviewed search title, description and main heading for the arithmetic exercise directory.",
+      "bindingScope": "One existing public page."
+    },
+    {
+      "sourceBaseSha": "c2ac7dc3dcb1c903658f8dc39d8a61005e9d18ab",
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "task": "docs/tasks/NUMBER_LINE_STATE_ROUNDTRIP_20261125.md",
+      "changedPaths": [
+        "trainers/negative-numbers-line.html"
+      ],
+      "reason": "Bind exact number-line adapter class-state canonicalization; preserve all other source bindings and navigator runtime.",
+      "bindingScope": "Per-page sourceSha; global base and exact shared navigator pair unchanged."
+    },
+    {
+      "sourceBaseSha": "6dd70649627297a7a7d94a2317c937a272c23677",
+      "previousSourceSha": "c2ac7dc3dcb1c903658f8dc39d8a61005e9d18ab",
+      "task": "docs/tasks/NUMBER_LINE_STATE_ROUNDTRIP_20261125.md",
+      "changedPaths": [
+        "trainers/negative-numbers-line.html"
+      ],
+      "reason": "Bind the reviewed number-line state and hint expiry through reconnect and control transfer.",
+      "bindingScope": "Per-page source binding for the shared number-line trainer."
     }
   ],
   "coverageUpdates": [
