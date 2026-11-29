@@ -111,6 +111,16 @@ for(const p of routes.pages){
   const scripts=doc=>[...doc.scripts].filter(s=>!s.src).map(s=>s.textContent.replace(/\r\n/g,'\n'));
   const taskSource=taskSources[p]?parse(execFileSync('git',['show',taskSources[p]+':'+p],{cwd:root,encoding:'utf8',maxBuffer:8e6}),p):null;
   const baseline=taskSource?taskSource.window.document:od;
+  if(p==='trainers/negative-numbers-line.html'){
+    const nodes=['head > #walk-style','main.page > .walk-entry','main.page > #walk-lesson','body > script#walk-author-route'].map(selector=>{
+      const matches=d.querySelectorAll(selector);
+      assert.equal(matches.length,1,p+' one reviewed signed-walk element '+selector);
+      return matches[0];
+    });
+    assert.equal(createHash('sha256').update(nodes.map(node=>node.outerHTML).join('\n')).digest('hex'),
+      '633a3c38086a12a01b9047804b09fc7f9be0997ce0622bbdff4036d1d681986a',p+' exact optional signed-walk lesson');
+    nodes.forEach(node=>node.remove());
+  }
   const actualScripts=scripts(d).map(script=>restoreReviewedDrawing(p,script));
   if(p===tyrePage){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
