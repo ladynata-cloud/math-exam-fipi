@@ -273,6 +273,75 @@ async function connectionRecovery(page, lessonURL) {
   await poll(async () => !await page.locator('#errorNotice').isVisible(), 'temporary connection warning clears after recovery');
 }
 
+// The presenting teacher may move to another learner's material while one
+// browser is offline. Both private workspaces must remain independently usable.
+async function presentationRetarget({teacher, pupil, observer, read, work, first, second}) {
+  const assignment = 'linear-inequalities-stepwise';
+  await teacher.locator('#assignButton').click();
+  await teacher.locator('#assignTarget').selectOption(second.id);
+  await teacher.locator('#assignTrainer').selectOption(assignment);
+  await teacher.locator('#assignSubmit').click();
+  await teacher.locator('#assignDialog').waitFor({state:'hidden'});
+  const beforeB = await poll(async () => {
+    const ws = await work(second.id);
+    return ws.trainerId === assignment && ws.trainerState && ws;
+  }, 'B has its different trainer before presentation');
+  const beforeA = await work(first.id);
+  assert.notEqual(beforeA.trainerId, beforeB.trainerId);
+  assert.notEqual(beforeA.assignmentId, beforeB.assignmentId);
+
+  const presentationTab = page => page.locator('#sheetTabs [data-sheet="presentation"]');
+  const privateTab = page => page.locator('#sheetTabs [data-sheet="mine"]');
+  const selectedSurface = page => page.locator('#workspacePanels').getAttribute('data-surface');
+  async function expectTrainer(page, workspace, readOnly) {
+    const host = page.locator('#trainerHost .group-trainer-frame[data-trainer-id="' + workspace.trainerId + '"]');
+    await poll(async () => await host.getAttribute('data-assignment-id') === workspace.assignmentId &&
+      await host.getAttribute('data-status') === 'ready' &&
+      await host.getAttribute('data-read-only') === String(readOnly), 'correct trainer instance and role');
+    const actual = await (await host.locator('iframe').elementHandle()).contentFrame();
+    await poll(async () => JSON.stringify(await actual.evaluate(() => window.getBoardTrainerState())) ===
+      JSON.stringify(workspace.trainerState), 'rendered trainer matches the correct private task');
+  }
+
+  await mode(teacher, 'geometry');
+  await teacher.locator('#presentButton').click();
+  await poll(async () => { const p = (await read()).presentation; return p.target === first.id && p.surface === 'geometry'; }, 'teacher presents A');
+  for (const page of [pupil, observer]) {
+    await presentationTab(page).click();
+    await poll(async () => await page.locator('body').getAttribute('data-view') === 'presentation' &&
+      await selectedSurface(page) === 'geometry', 'viewer entered A presentation');
+    const child = await geometryFrame(page);
+    await poll(async () => await child.locator('#add-point-form button').isDisabled(), 'A presentation is read-only');
+    assert.deepEqual(await geometry(child), beforeA.geometryState);
+  }
+  const context = pupil.context();
+  await context.setOffline(true);
+  try {
+    await poll(async () => (await pupil.locator('#connectionStatus').textContent()).includes('Нет связи'), 'A loses contact while viewing A');
+    await teacher.locator('#roster button').nth(1).click();
+    await mode(teacher, 'trainer');
+    await poll(async () => { const p = (await read()).presentation; return p.target === second.id && p.surface === 'trainer'; }, 'live presentation moved to B');
+    await poll(async () => await selectedSurface(observer) === 'trainer', 'online observer follows B');
+    await expectTrainer(observer, beforeB, true);
+    assert.equal(await selectedSurface(pupil), 'geometry', 'disconnected pupil still sees the last known material');
+  } finally { await context.setOffline(false); }
+  await poll(async () => await selectedSurface(pupil) === 'trainer', 'reconnecting pupil follows B');
+  await expectTrainer(pupil, beforeB, true);
+  const resumed = (await read()).presentation;
+  assert.equal(resumed.target, second.id, 'A rejoining cannot take the presentation back from B');
+  assert.equal(resumed.surface, 'trainer');
+  await teacher.locator('#presentButton').click();
+  await poll(async () => !(await read()).presentation.target, 'new presentation ended');
+  for (const [page, ws] of [[pupil,beforeA],[observer,beforeB]]) {
+    await privateTab(page).click();
+    await mode(page, 'trainer');
+    await expectTrainer(page, ws, false);
+  }
+  assert.deepEqual(await work(first.id), beforeA, 'A retains handwriting, construction, and own completed trainer');
+  assert.deepEqual(await work(second.id), beforeB, 'B retains an independent blank sheet, construction, and different trainer');
+  console.log('PASS three-party presentation A geometry to B trainer during A outage, both private workspaces preserved');
+}
+
 async function main() {
   const site = await staticServer();
   const port = await freePort();
@@ -576,6 +645,7 @@ async function main() {
     assert.deepEqual((await work(first.id)).trainerState, allMaterials.trainerState, 'concurrent ink preserves trainer');
     assert.equal((await work(second.id)).strokes.length, 0, 'concurrent ink never leaks into the other pupil workspace');
     console.log('PASS simultaneous teacher/pupil handwriting retains both authors and all other materials');
+    await presentationRetarget({teacher, pupil, observer, read, work, first, second});
     for (const page of [teacher, ...pupils]) {
       for (const frame of page.frames().slice(1)) {
         const url = new URL(frame.url());
