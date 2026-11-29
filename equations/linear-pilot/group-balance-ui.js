@@ -93,7 +93,19 @@
         node.addEventListener('click', () => {
           if (state.opened.has(i)) return;
           state.opened.add(i);
-          node.textContent = 'Группа ' + (i + 1) + ' · +5 и −x';
+          node.textContent = 'Группа ' + (i + 1);
+          node.setAttribute('aria-label', 'Группа ' + (i + 1) + ': пять единиц, вычесть x.');
+          const tiles = document.createElement('span');
+          tiles.className = 'gb-tiles';
+          tiles.setAttribute('aria-hidden', 'true');
+          for (let n = 0; n < task.inside; n++) {
+            const unit = document.createElement('span');
+            unit.className = 'gb-unit'; unit.textContent = '1';
+            tiles.append(unit);
+          }
+          const term = document.createElement('span');
+          term.className = 'gb-minus'; term.textContent = '−x';
+          tiles.append(term); node.append(tiles);
           node.setAttribute('aria-disabled', 'true');
           if (state.opened.size === task.groups) {
             choices.hidden = false;

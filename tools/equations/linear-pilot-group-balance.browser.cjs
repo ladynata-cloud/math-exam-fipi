@@ -37,9 +37,14 @@ async function exercise(browser, base, width) {
     const status = card.locator('[data-gb-status]');
     const submit = async (field, text) => {await field.fill(text); await field.press('Enter');};
     assert.equal(await choose('10−x').isVisible(), false);
+    assert.equal(await card.locator('.gb-unit').count(), 0);
     await action('open-group').nth(1).press('Enter');
+    assert.equal(await card.locator('.gb-unit').count(), 5);
+    assert.equal(await card.locator('.gb-minus').count(), 1);
     assert.equal(await choose('10−x').isVisible(), false);
     await action('open-group').first().press('Enter');
+    assert.equal(await card.locator('.gb-unit').count(), 10);
+    assert.equal(await card.locator('.gb-minus').count(), 2);
     for (const [wrong, message] of [['10−x', /один раз/], ['10+2x', /знак/]]) {
       await choose(wrong).click(); assert.match(await status.innerText(), message);
     }
