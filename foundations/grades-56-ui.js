@@ -165,6 +165,11 @@
     const lessons = window.MathExamFoundation56Content;
     if (!root || !controller || !Array.isArray(lessons) || !lessons.length) return;
 
+    const address = new URL(window.location.href);
+    const requested = address.searchParams.get('lesson');
+    const explicitLesson = lessons.some(lesson => lesson.id === requested);
+    if (explicitLesson && lessons[controller.view().lessonIndex].id !== requested) controller.act('choose', requested);
+
     const activity = byId('f56-activity'), feedback = byId('f56-feedback'), actions = byId('f56-actions');
     const nav = byId('f56-lessons'), results = byId('f56-results');
     const buttons = new Map(), labels = new Map();
@@ -333,46 +338,71 @@
       return form;
     }
 
+    function decimalEstimateLine() {
+      const picture = el('figure', 'f56-decimal-estimate');
+      const axis = el('div', 'f56-decimal-estimate-axis');
+      axis.setAttribute('aria-hidden', 'true');
+      for (const [label,position] of [['3','0%'],['3,2','20%'],['4','100%']]) {
+        const tick = el('span', '', label);
+        tick.style.left = position;
+        axis.append(tick);
+      }
+      picture.append(axis, el('figcaption', '', 'От 3,2 до 4 — ещё 0,8. Прибавляем 0,15: это меньше, чем 0,8.'));
+      return picture;
+    }
+
     function corridorQuestion(question, v) {
       const c = v.corridor;
       const area = el('div', 'f56-corridor');
       area.id = 'f56-corridor';
       area.dataset.corridorStep = c.step;
-      area.append(el('p', 'f56-prompt', question.prompt));
+      if (c.previousCompleted) {
+        area.append(el('p', 'f56-prompt', question.prompt), el('p', '', 'Точный ответ уже проверен. Можно перейти к новой задаче.'));
+        return area;
+      }
+      if (!c.natural) area.append(el('p', 'f56-prompt', question.prompt));
       const estimate = el('fieldset', 'f56-estimate');
-      estimate.append(el('legend', '', 'Мой коридор'));
+      estimate.append(el('legend', '', 'Прикидка до вычисления'));
       if (c.step === 'bounds') {
         const form = el('form', 'f56-bounds-form');
-        const prompt = el('p', '', 'Прикинь, между какими числами получится ответ. Точно считать будем после.');
+        const prompt = el('p', 'f56-prompt', c.natural
+          ? 'Между какими двумя соседними натуральными числами находится сумма 3,2 + 0,15?'
+          : question.estimate === 'pie-pieces' ? 'Какую часть пирога займут оба куска? Выбери два числа, между которыми ты ожидаешь ответ. Можно использовать 0, 1 и дроби.'
+          : 'Выбери два числа для прикидки: от какого до какого значения ты ожидаешь ответ?');
         const fields = el('div', 'f56-bounds-inputs');
-        for (const [id, label, value] of [['f56-lower', 'Нижняя граница', c.low], ['f56-upper', 'Верхняя граница', c.high]]) {
+        for (const [id, label, value] of [['f56-lower', c.natural ? 'Меньшее число' : 'От какого числа?', c.low], ['f56-upper', c.natural ? 'Большее число' : 'До какого числа?', c.high]]) {
           const fieldLabel = el('label', '', label);
           const input = el('input');
           input.id = id;
           input.type = 'text';
+          if (c.natural) input.inputMode = 'numeric';
           input.value = value;
           input.autocomplete = 'off';
           input.spellcheck = false;
           fieldLabel.htmlFor = id;
           fieldLabel.append(input); fields.append(fieldLabel);
         }
-        const submit = button('Сохранить границы', 'bounds', true);
+        const submit = button('Проверить', 'bounds', true);
         submit.type = 'submit';
         estimate.append(prompt, fields, submit);
+        if (c.natural && c.attempted) estimate.append(decimalEstimateLine());
         form.append(estimate); area.append(form);
       } else {
         const range = el('div', 'f56-bound-axis');
         range.setAttribute('aria-hidden', 'true');
         range.append(el('span', '', c.low), el('span', '', c.high));
-        const saved = el('p', '', 'Твои границы — от ' + c.low + ' до ' + c.high + ' включительно.');
-        estimate.append(saved, range);
+        const saved = el('p', '', c.natural
+          ? 'Твоя прикидка: сумма больше ' + c.low + ' и меньше ' + c.high + '.'
+          : 'Твоя прикидка — от ' + c.low + ' до ' + c.high + ' включительно.');
+        estimate.append(saved, c.natural ? decimalEstimateLine() : range);
         if (c.position) {
-          const comparison = c.position === 'below' ? v.draft + ' < ' + c.low
-            : c.position === 'above' ? v.draft + ' > ' + c.high : c.low + ' ≤ ' + v.draft + ' ≤ ' + c.high;
+          const comparison = c.position === 'edge' ? v.draft + ' — одно из выбранных чисел.'
+            : c.position === 'below' ? v.draft + ' < ' + c.low
+            : c.position === 'above' ? v.draft + ' > ' + c.high : c.natural ? c.low + ' < ' + v.draft + ' < ' + c.high : c.low + ' ≤ ' + v.draft + ' ≤ ' + c.high;
           estimate.append(el('p', 'f56-comparison', comparison));
         }
         area.append(estimate);
-        if (c.step === 'answer') area.append(questionForm({prompt: 'Теперь введи точный ответ.'}));
+        if (c.step === 'answer') area.append(questionForm({prompt: c.natural ? 'Теперь вычисли 3,2 + 0,15 точно.' : 'Теперь введи точный ответ.'}));
       }
       return area;
     }
@@ -385,10 +415,10 @@
       const list = [];
       if (!v.canNext && v.stage === 'probe') list.push(button('Сначала посмотреть разбор', 'skipProbe'));
       if (!v.canNext && v.corridor?.step === 'outside') {
-        list.push(button('Проверить свой ответ', 'reviseAnswer', true), button('Изменить границы', 'reviseBounds'));
+        list.push(button('Проверить свой ответ', 'reviseAnswer', true), button('Изменить прикидку', 'reviseBounds'));
       } else if (!v.canNext && (!v.corridor || v.corridor.step === 'answer') && ['practice', 'transfer'].includes(v.stage)) {
         list.push(button('Подсказка', 'hint'));
-        if (v.corridor) list.push(button('Изменить границы', 'reviseBounds'));
+        if (v.corridor) list.push(button('Изменить прикидку', 'reviseBounds'));
       }
       const nextLabels = {probe: 'Продолжить', worked: 'Перейти к практике', practice: 'Перейти к новой задаче', transfer: 'Посмотреть результат'};
       const workshopPending = lesson.id === 'fraction-add' && v.stage === 'worked' && !v.scaffold?.done;
@@ -412,7 +442,7 @@
     function render(moveFocus = false) {
       const v = controller.view(), lesson = lessons[v.lessonIndex];
       if (!lesson) return;
-      const key = [lesson.id, v.stage, v.transferIndex, v.corridor?.step, v.corridor?.position, v.scaffold?.step].join('/');
+      const key = [lesson.id, v.stage, v.transferIndex, v.corridor?.step, v.corridor?.position, v.corridor?.attempted, v.scaffold?.step].join('/');
       const changed = key !== activityKey, newLesson = root.dataset.lessonId !== lesson.id;
       root.dataset.stage = v.stage;
       root.dataset.lessonId = lesson.id;
@@ -448,6 +478,11 @@
         } else {
           const q = v.stage === 'transfer' ? lesson.transfer[v.transferIndex] : lesson[v.stage];
           activity.replaceChildren(v.corridor ? corridorQuestion(q, v) : questionForm(q, lesson.id === 'place-value' && v.stage === 'probe'));
+        }
+        if (lesson.id === 'fraction-add' && ['probe', 'worked'].includes(v.stage)) {
+          const studio = el('a', 'button', 'Сложить половину и треть на полосках');
+          studio.href = './fraction-studio.html';
+          activity.append(studio);
         }
       }
       const field = byId('f56-answer');
@@ -495,7 +530,14 @@
       if (clicked.dataset.action === 'choose') showPanel('lesson', null, false);
       controller.act(clicked.dataset.action, clicked.dataset.value || clicked.dataset.lesson || clicked.dataset.targetLesson);
       render(true);
-      if (clicked.dataset.action === 'choose') byId('f56-lesson-title').focus();
+      if (clicked.dataset.action === 'choose') {
+        if (explicitLesson) {
+          const current = new URL(window.location.href);
+          current.searchParams.set('lesson', lessons[controller.view().lessonIndex].id);
+          history.replaceState(history.state, '', current);
+        }
+        byId('f56-lesson-title').focus();
+      }
     });
     root.addEventListener('submit', event => {
       if (event.target.matches('.f56-bounds-form')) {

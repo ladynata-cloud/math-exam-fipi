@@ -28,35 +28,51 @@
     const low = shortText(record.low), high = shortText(record.high);
     const valid = corridorMath.evaluate(low, high, '').bounds === 'valid';
     const step = valid && ['answer', 'outside'].includes(record.step) ? record.step : 'bounds';
-    return {step, low, high, reconsidered: !!record.reconsidered, position: ['inside','below','above'].includes(record.position) ? record.position : null, notice: shortText(record.notice)};
+    return {step, low, high, attempted: !!record.attempted, reconsidered: !!record.reconsidered, position: ['inside','below','above','edge'].includes(record.position) ? record.position : null, notice: typeof record.notice === 'string' ? record.notice.slice(0, 300) : ''};
   }
   const estimateNotices = {
-    empty: 'Введите обе границы своей оценки.',
-    invalid: 'Каждую границу можно записать целым числом, десятичной или обыкновенной дробью.',
-    equal: 'Выберите два разных числа, чтобы между ними был интервал.',
-    reversed: 'Проверьте порядок границ: первая должна быть меньше второй.'
+    empty: 'Заполни оба поля.',
+    invalid: 'Впиши в каждое поле число. Для долей подойдут и дроби.',
+    equal: 'В полях нужны два разных числа.',
+    reversed: 'Сначала впиши меньшее число, затем большее.'
+  };
+  const naturalNotices = {
+    invalid: 'Впиши два натуральных числа: 1, 2, 3 и так далее.',
+    natural: 'Выбери числа из ряда 1, 2, 3 и так далее.',
+    neighbours: 'Выбранные числа не идут подряд. Второе должно быть на один больше первого.',
+    'too-low': 'Сумма выше твоей оценки. Уже первое слагаемое равно 3,2, а к нему прибавляют ещё 0,15.',
+    'too-high': 'От 3,2 до 4 не хватает 0,8. Прибавляем 0,15. Хватит ли этого, чтобы дойти до 4?'
   };
   const positionText = {
-    inside: 'Число попало в выбранный интервал.',
-    below: 'Число ниже вашей нижней границы.',
-    above: 'Число выше вашей верхней границы.'
+    inside: 'Твой ответ попал в выбранный промежуток.',
+    below: 'Твой ответ меньше первого числа прикидки.',
+    above: 'Твой ответ больше второго числа прикидки.'
   };
+  function estimateKind(practice, low, high) {
+    return practice.estimate === 'decimal-neighbours' ? corridorMath.naturalEstimate(low, high, practice.answer) : null;
+  }
   function setBounds(c, value, commit) {
     c.low = shortText(value && value.low);
     c.high = shortText(value && value.high);
     c.position = null;
     c.notice = '';
     if (!commit) return;
-    const {bounds} = corridorMath.evaluate(c.low, c.high, '');
-    if (bounds === 'valid') c.step = 'answer';
-    else c.notice = estimateNotices[bounds];
+    const natural = estimateKind(lesson().practice, c.low, c.high);
+    const result = natural || corridorMath.evaluate(c.low, c.high, '').bounds;
+    if (corridorMath.parseRational(c.low) && corridorMath.parseRational(c.high)) c.attempted = true;
+    if (result === 'valid') c.step = 'answer';
+    else c.notice = (natural && naturalNotices[result]) || estimateNotices[result];
   }
   function compareEstimate(c, value) {
     if (c.step !== 'answer') return false;
     const result = corridorMath.evaluate(c.low, c.high, value);
     c.position = result.position;
-    c.notice = positionText[result.position] || '';
-    if (result.position && result.position !== 'inside' && !c.reconsidered) {
+    if (c.position === 'inside' && estimateKind(lesson().practice, c.low, c.high) === 'valid') {
+      const submitted = corridorMath.parseRational(value);
+      if ([c.low,c.high].some(bound => corridorMath.compareRationals(submitted,corridorMath.parseRational(bound)) === 0)) c.position = 'edge';
+    }
+    c.notice = c.position === 'edge' ? 'Сумма должна быть строго между выбранными числами.' : positionText[c.position] || '';
+    if (c.position && c.position !== 'inside' && !c.reconsidered) {
       c.step = 'outside';
       c.notice += ' Что хотите пересмотреть?';
       return false;
@@ -107,7 +123,15 @@
   function prepareCorridor(stage) {
     if (stage !== 'practice' || !corridorLessons.has(selected)) return null;
     if (!field().corridor) field().corridor = readCorridor();
-    return field().corridor;
+    const c = field().corridor;
+    const natural = estimateKind(lesson().practice, c.low, c.high);
+    // A previously accepted broad estimate may be unfinished on this device.
+    if (natural && natural !== 'valid' && c.step !== 'bounds' && !coreView().canNext) {
+      c.step = 'bounds';
+      c.position = null;
+      c.notice = 'Проверь прежнюю прикидку: здесь нужны два соседних натуральных числа.';
+    }
+    return c;
   }
   function corridorAction(c, name, value) {
     if (!c) return false;
@@ -186,10 +210,12 @@
   }
   function view() {
     const state = coreView();
+    const c = prepareCorridor(state.stage);
+    const natural = c && estimateKind(lesson().practice, c.low, c.high);
     return {
       ...state, lessonIndex: lessonIds.indexOf(selected), draft: field().draft,
       feedback: field().feedback, canNext: state.canNext,
-      storageOK, practiceLinks: practiceLinks(selected), corridor: prepareCorridor(state.stage), scaffold: scaffold(state.stage)
+      storageOK, practiceLinks: practiceLinks(selected), corridor: c && {...c, natural: natural !== null, previousCompleted: state.canNext && natural !== null && natural !== 'valid'}, scaffold: scaffold(state.stage)
     };
   }
 

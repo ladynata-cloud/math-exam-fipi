@@ -25,6 +25,7 @@ function build() {
   const embedded = 'window.MathExamLabDocument = ' + JSON.stringify(labHtml).replace(/</g,'\\u003c') + ';';
   return standalone(atlasDir, html => html.replace('<html lang="ru">','<html lang="ru" data-preview>')
     .replace(/href="\/(?!\/)/g,'href="https://mathexam.space/')
+    .replace(/<a [^>]*data-live-practice[^>]*>[^<]*<\/a>/g,'')
     .replace('href="./visual-lab/"','href="#lab/witness"'), embedded);
 }
 if (require.main === module) {
