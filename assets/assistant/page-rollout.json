@@ -3323,10 +3323,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "c3ddb0045cc745a09c64354a193b8ec5d2b27bcf6b23c105b629f9c3238f4ddb",
-      "afterSha256": "36f0d33a898ed9f847b70442fbca10c2e97338f564501b3e3bdf66fb53e88dab",
+      "beforeSha256": "a6f6f56fd682b2fc900dbe0d3750aaeb232ff114a20b5b8b20b7da2e87449e3f",
+      "afterSha256": "21cca43c366133c0b573a45aef7646059a8d2b91044a072b9686c08e08991a53",
       "placement": "before-head-close",
-      "sourceSha": "2fc93633c9818d9a07c0aa9550fb945e0d7cbdb3"
+      "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
@@ -3387,6 +3387,12 @@
       "beforeSha256": "af5ee30887c654f7c310672d671c1aa35a204292aec7e2f522b1acec06a2e23e",
       "afterSha256": "d930cd7c99548e1fef75f664f5d3262aa995a1256068492828cd748c7b6cbeca",
       "sourceSha": "2a0a4813b45e9eb394cf5d82d4624ba4b3753440"
+    },
+    "trainers/college-stereometry/solids-of-revolution/index.html": {
+      "beforeSha256": "a4b705e0ac4510b8307fd1d1ce3c1977bcb705aff26ac5a64adb4e219f28a97b",
+      "afterSha256": "17074569074bef943214987228bfbf4138bc1968ed0fbdf7af216a904403a7ec",
+      "placement": "before-head-close",
+      "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     }
   },
   "provenance": {
@@ -4058,7 +4064,8 @@
     "trainers/college-stereometry/polyhedra-sections/index.html": "trainers/college-stereometry/index.html",
     "topics/metod-arzhenikova/index.html": "sitemap",
     "trainers/tyurin-statistics/discrete-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
-    "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)"
+    "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
+    "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7044,6 +7051,17 @@
       "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
       "reason": "Bind the two reviewed square-unit area models and the independent conversion exercise.",
       "bindingScope": "One existing public page."
+    },
+    {
+      "sourceBaseSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8",
+      "previousSourceSha": "2fc93633c9818d9a07c0aa9550fb945e0d7cbdb3",
+      "task": "PR #788",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "reason": "Reviewed eighth lesson course entrance; preserve exact navigator pair.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
     }
   ],
   "coverageUpdates": [
@@ -7201,6 +7219,14 @@
         "trainers/tyurin-statistics/sum-dependence-lab.html"
       ],
       "reason": "Two author-written canonical Tyurin learning laboratories; each already carries the exact existing public navigator pair. Add explicit browser inventory and sitemap coverage; preserve all prior bindings."
+    },
+    {
+      "sourceBaseSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8",
+      "task": "PR #788",
+      "addedPages": [
+        "trainers/college-stereometry/solids-of-revolution/index.html"
+      ],
+      "reason": "New authored public college stereometry lesson with the exact existing navigator pair."
     }
   ]
 }
