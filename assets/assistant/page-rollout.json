@@ -2938,10 +2938,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/index.html": {
-      "beforeSha256": "3e328a20b9aef3fb4c848d7a76cf5232a502df126a050a6f4f568759203f1247",
-      "afterSha256": "15c97f6489721182ee9ad41998efe20dfb5529299670295d58cdf08837d6bfe7",
+      "beforeSha256": "22d9b1073e9eb1e3db0fd2cf9d5a7ca3647244cc40fa7fded6c51474ac41d118",
+      "afterSha256": "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
       "placement": "before-head-close",
-      "sourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151"
+      "sourceSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41"
     },
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": {
       "beforeSha256": "01685c0be741a9e8002822cd04ed2261456a17e19b856797ab0686d09031511e",
@@ -6977,6 +6977,16 @@
       "reason": "Preserve both historical journal source receipts and bind the exact reviewed HTML to its existing source commit on the current composition.",
       "bindingScope": "One per-page sourceSha; global base and all other bindings unchanged.",
       "boundary": "Exact committed source identity only; not mathematical or publication approval."
+    },
+    {
+      "sourceBaseSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41",
+      "previousSourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151",
+      "task": "docs/tasks/SEO_ARITHMETIC_HUB_FABLE_20261129.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/index.html"
+      ],
+      "reason": "Reviewed search title, description and main heading for the arithmetic exercise directory.",
+      "bindingScope": "One existing public page."
     }
   ],
   "coverageUpdates": [
