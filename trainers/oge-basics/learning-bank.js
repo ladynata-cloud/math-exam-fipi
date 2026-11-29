@@ -390,20 +390,7 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function decimalKey(value) {
-  if (typeof value === 'number') value = String(value);
-  if (typeof value !== 'string') return null;
-  const text = value.trim().replace(',', '.');
-  if (!/^\d+(?:\.\d+)?$/.test(text)) return null;
-  const [whole, fraction = ''] = text.split('.');
-  const integer = whole.replace(/^0+/, '') || '0';
-  const decimals = fraction.replace(/0+$/, '');
-  return decimals ? integer + '.' + decimals : integer;
-}
-function stepMatches(raw, expected) {
-  const actual = decimalKey(raw);
-  return actual !== null && actual === decimalKey(expected);
-}
+function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
