@@ -1,5 +1,7 @@
 name: School journey - exact composition
 on:
+  push:
+    branches: ['staging/mathexam-school-board-20261129']
   pull_request:
     paths:
       - 'index.html'
@@ -13,9 +15,9 @@ permissions:
   contents: read
 jobs:
   composition:
-    if: github.event.pull_request.number == 749
+    if: github.event_name == 'push' || github.event.pull_request.number == 749 || github.event.pull_request.head.ref == 'staging/mathexam-school-board-20261129'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -24,10 +26,59 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.21.0'
-      - name: Verify the exact composition with the published fraction bridge
+      - name: Verify the current base and the full reviewed product tree
+        id: current
         env:
-          SCHOOL_HEAD: ${{ github.event.pull_request.head.sha }}
-          MAIN_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_MAIN: 301d45859064164a2b30d0deff245460543bd575
+          SCHOOL_PRODUCT: 35929749ada3351a7ed670e6f19684af7c36480f
+          GROUP_PRODUCT: 27c3bfaeecb496e8526e3097091eed6012f90c4f
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse origin/main)" = "$EXPECTED_MAIN"
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            test "$PR_BASE" = "$EXPECTED_MAIN"
+            test "$(git rev-parse HEAD^1)" = "$PR_BASE"
+            test "$(git rev-parse HEAD^2)" = "$PR_HEAD"
+            tip="$PR_HEAD"
+          else
+            tip="$(git rev-parse HEAD)"
+          fi
+
+          # The staging ref is grouped. The school PR may be reviewed on its
+          # own first, then advanced to this same group for one release.
+          if git merge-base --is-ancestor "$GROUP_PRODUCT" "$tip"; then
+            test "$(git rev-parse "$GROUP_PRODUCT^{tree}")" = 6d6a8ddd9068fd973c1b0828ededae0c40883559
+            for source in "$EXPECTED_MAIN" "$SCHOOL_PRODUCT" \
+                bf57b49c86dd75eea2a72e7c9da0f834cc2fbad9 \
+                7c97005db5d652915619b1b772500b7e06311d83 \
+                d646e811db7494ee6739e13131151b1994362dba \
+                d3f0977b43f6fc444eab60fa72392fbda4e61160 \
+                005f9f6a27ba1f48c164b9e7c6a4c2f78bd0dfe7 \
+                0d9e60b3f38feb81b11385861ccee1a5c5c40cb3; do
+              git merge-base --is-ancestor "$source" "$GROUP_PRODUCT"
+            done
+            expected="$GROUP_PRODUCT"
+            echo 'grouped=true' >> "$GITHUB_OUTPUT"
+          else
+            test "$EVENT_NAME" = pull_request
+            git merge-base --is-ancestor "$SCHOOL_PRODUCT" "$tip"
+            # A school-only PR does not necessarily contain the grouped
+            # product object. Its reviewed source and main are sufficient.
+            expected="$(git merge-tree --write-tree "$EXPECTED_MAIN" "$SCHOOL_PRODUCT")"
+            echo 'grouped=false' >> "$GITHUB_OUTPUT"
+          fi
+          # This workflow is the subsequent CI-only commit. Every other
+          # tracked path and mode must match the independently pinned product.
+          git diff --exit-code "$expected" HEAD -- . ':(exclude).github/workflows/school-journey-composition.yml'
+          git diff --check "$EXPECTED_MAIN" HEAD
+          echo "CURRENT_SCHOOL_COMPOSITION_OK $expected $(git rev-parse HEAD^{tree})"
+      - name: Reproduce the original fraction bridge and school composition
+        env:
+          SCHOOL_HEAD: 0833a07aeaf21f7f7497308868ad3264052e6347
+          MAIN_SHA: 901bf101286c403cb1b1f07fcbbd965115666725
           SCHOOL_PRIOR: b32d4121b3755b17a4bfd3d07c4d2af724e57c81
           BRIDGE_HEAD: 23cd22f61291674e283ce00c4edc786bd646440a
           BRIDGE_BASE: 0dc629ff055f99fa0409b363ecbc24148807a05f
@@ -37,6 +88,12 @@ jobs:
           SCHOOL_TESTED: 4d9f4ee00346abeb8884a749ed6c23d1755f0f66
         run: |
           set -eu
+          history_dir="$RUNNER_TEMP/school-composition-history"
+          historical_tree="$(git merge-tree --write-tree "$FRESH_MAIN" "$SCHOOL_HEAD")"
+          test "$historical_tree" = 90fea7992ee3223ebc7e37abfd592744b321145d
+          pair="$(git -c user.name='School composition CI' -c user.email='ci@localhost' commit-tree "$historical_tree" -p "$FRESH_MAIN" -p "$SCHOOL_HEAD" -m 'Reproduce the reviewed historical PR merge')"
+          git worktree add --detach "$history_dir" "$pair"
+          cd "$history_dir"
           candidate="$(git rev-parse HEAD)"
           test "$MAIN_SHA" = "$FRESH_MAIN"
           test "$(git rev-parse "$ACCEPTED_MAIN^1")" = "$BRIDGE_RELEASE"
@@ -218,8 +275,25 @@ jobs:
           node --check tools/oge-basics-fraction-controls.test.cjs
       - name: Install pinned Chromium test environment
         run: |
-          npm install --prefix "$RUNNER_TEMP/school-composition" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          npm install --prefix "$RUNNER_TEMP/school-composition" --no-save --no-package-lock --ignore-scripts playwright@1.62.1 jsdom@26.1.0
           "$RUNNER_TEMP/school-composition/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/school-composition/node_modules" >> "$GITHUB_ENV"
       - name: Home to course to prerequisite and back, actual browser and no-JS
         run: |
-          NODE_PATH="$RUNNER_TEMP/school-composition/node_modules" node tools/school-journey-composition.browser.cjs
+          node tools/sync-school-discovery.cjs --check
+          node tools/school-discovery.browser.cjs
+          node tools/school-journey-composition.browser.cjs
+      - name: Paired board, child and family, area model, frozen catalog and navigator
+        if: steps.current.outputs.grouped == 'true'
+        run: |
+          npm --prefix board-server ci --include=optional
+          node --test tools/foundations-starter-{independence,corridor}.test.cjs tools/board-room-error.test.cjs tools/negative-number-line-state.test.cjs tools/oge-basics-standalone.test.cjs tools/oge-skill-course.test.cjs
+          node tools/foundations-starter-journey.browser.cjs
+          node tools/board-writing.browser.cjs
+          node tools/learning-family-progress.browser.cjs
+          BOOK_BASICS_MATCH='=/trainers/oge-basics/multiplication-division/' BOOK_BASICS_OUTPUT="$RUNNER_TEMP/catalog" node tools/oge-book-basics.browser.cjs
+          python3 tools/book-edition/test_generator.py
+          node tools/oge-learner-entry.test.cjs
+          node --test tools/public-navigator-preservation.test.cjs
+          python3 tools/public_navigator_bindings.test.py
+          node tools/public-navigator-regression.cjs assets/assistant/navigator-data.js "$RUNNER_TEMP/navigator-regressions.json"
