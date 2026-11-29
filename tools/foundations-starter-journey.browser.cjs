@@ -195,14 +195,18 @@ async function exercise(browser, origin, width) {
       await command('bounds').click();
     };
     await bounds('1', '1');
-    assert.equal((await view()).corridor.step, 'bounds', 'a zero-width interval cannot be submitted');
-    await bounds('100000', '100001');
-    await submit(estimate.practice.answer);
-    assert.equal((await view()).corridor.step, 'outside', 'correct arithmetic can be outside the estimate');
-    assert.equal((await view()).canNext, false, 'the learner considers the disagreement first');
-    await command('reviseBounds').click();
-    await bounds('-10000', '10000');
-    assert.equal(await answer.inputValue(), String(estimate.practice.answer), 'editing the estimate preserves exact work');
+    assert.equal((await view()).corridor.step, 'bounds');
+    if (estimate.id === 'decimal-ops') {
+      await bounds('3', '4');
+    } else {
+      await bounds('2', '3');
+      await submit(estimate.practice.answer);
+      assert.equal((await view()).corridor.step, 'outside', 'the fraction can lie outside a freely chosen interval');
+      assert.equal((await view()).canNext, false);
+      await command('reviseBounds').click();
+      await bounds('0', '1');
+      assert.equal(await answer.inputValue(), String(estimate.practice.answer));
+    }
     await submit(estimate.practice.answer);
     assert.equal((await view()).feedback.kind, 'correct');
     await command('next').click();
@@ -255,6 +259,62 @@ async function allWorkedModels(browser, origin) {
   } finally { await context.close(); }
 }
 
+async function decimalEstimateOnScreen(browser, origin, width) {
+  const context = await browser.newContext({viewport:{width,height:740}});
+  try {
+    const page = await context.newPage();
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.goto(origin + '/foundations/?lesson=decimal-ops#course-5-6');
+    const course = page.locator('#course-5-6');
+    await course.locator('[data-action=skipProbe]').click();
+    await course.locator('[data-action=next]').click();
+    const panel = course.locator('#f56-corridor'), feedback = course.locator('#f56-feedback');
+    const fill = async (low,high) => {
+      await panel.getByLabel('Меньшее число',{exact:true}).fill(low);
+      await panel.getByLabel('Большее число',{exact:true}).fill(high);
+      await panel.getByRole('button',{name:'Проверить',exact:true}).click();
+    };
+    assert.match(await panel.innerText(),/Между какими двумя соседними натуральными числами находится сумма 3,2 \+ 0,15/);
+    assert.ok(!(await panel.innerText()).includes('3,35'));
+    assert.equal(await panel.locator('figure').count(),0);
+    assert.equal(await panel.locator('#f56-answer').count(),0);
+    await fill('2','3');
+    assert.match(await feedback.innerText(),/3,2/);
+    assert.equal(await panel.locator('#f56-answer').count(),0);
+    const first=panel.locator('.f56-decimal-estimate-axis span').first(), mark=panel.locator('.f56-decimal-estimate-axis span').nth(1);
+    await first.waitFor();
+    assert.equal(await mark.innerText(),'3,2');
+    const center=loc=>loc.evaluate(e=>{const b=e.getBoundingClientRect();return b.x+b.width/2});
+    const end=panel.locator('.f56-decimal-estimate-axis span').last();
+    const a=await center(first),b=await center(end),x=await center(mark);
+    assert.ok(Math.abs((x-a)/(b-a)-.2)<.01);
+    assert.match(await panel.locator('figcaption').innerText(),/0,8.*0,15/);
+    await fill('3','5');
+    assert.match(await feedback.innerText(),/подряд/);
+    assert.ok(!(await panel.innerText()).includes('3,35'));
+    await fill('3','4');
+    const exact=panel.locator('#f56-answer');
+    await exact.waitFor();
+    assert.match(await panel.innerText(),/больше 3 и меньше 4/);
+    await exact.fill('3,19');
+    // A previous course release accepted any ordered pair and kept the unfinished exact draft.
+    await page.evaluate(k=>{const v=JSON.parse(localStorage.getItem(k));Object.assign(v.fields['decimal-ops'].corridor,{low:'2',high:'3',step:'answer'});localStorage.setItem(k,JSON.stringify(v));}, progressKey);
+    await page.reload();
+    await panel.getByLabel('Меньшее число',{exact:true}).waitFor();
+    assert.equal(await panel.getByLabel('Меньшее число').inputValue(),'2');
+    await fill('3','4');
+    assert.equal(await exact.inputValue(),'3,19');
+    await exact.fill('3,35');
+    await panel.locator('[data-action=answer]').click();
+    assert.equal(await page.evaluate(()=>window.MathExamFoundation56.view().canNext),true);
+    await page.evaluate(k=>{const v=JSON.parse(localStorage.getItem(k));Object.assign(v.fields['decimal-ops'].corridor,{low:'2',high:'3',step:'answer'});localStorage.setItem(k,JSON.stringify(v));},progressKey);
+    await page.reload();
+    await course.getByText('Точный ответ уже проверен.',{exact:false}).waitFor();
+    assert.equal(await page.evaluate(()=>window.MathExamFoundation56.view().canNext),true);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  } finally { await context.close(); }
+}
+
 async function enterChosenLesson(browser, origin) {
   const context = await browser.newContext({ viewport: {width:320,height:740} });
   const page = await context.newPage();
@@ -289,6 +349,8 @@ async function enterChosenLesson(browser, origin) {
   try {
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, headless: true });
     const origin = 'http://127.0.0.1:' + server.address().port;
+    for (const width of [320,390,1280]) await decimalEstimateOnScreen(browser,origin,width);
+    console.log('PASS decimal estimate: adjacent natural numbers, exact visual scale, feedback, restored drafts and earned credit at 320/390/1280');
     await enterChosenLesson(browser, origin);
     for (const width of [320, 1280]) await exercise(browser, origin, width);
     await allWorkedModels(browser, origin);

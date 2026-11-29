@@ -53,7 +53,7 @@ for (const id of ids) {
       assert.equal(course.view().scaffold.done, true);
     }
     course.act('next');
-    if (course.view().corridor) course.act('bounds', {low: '-100000', high: '100000'});
+    if (course.view().corridor) course.act('bounds', id === 'decimal-ops' ? {low:'3',high:'4'} : {low:'-100000',high:'100000'});
     course.act('hint');
     course.act('answer', lesson.practice.answer);
     assert.equal(course.view().canNext, true);
