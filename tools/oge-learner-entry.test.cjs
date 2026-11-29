@@ -27,6 +27,8 @@ taskSources['trainers/oge-basics/fraction-meaning.html']='7a876fa9b80f22df458348
 // earlier mathematics review: docs/reports/OGE9_EXPANDED_REVIEW_20261110.md.
 // Controls retain the baseline; the complete inline engine remains pinned.
 const reviewedSingleScripts={
+  // Checked quotient rendering. All historical controls are still compared below.
+  'trainers/oge-basics/multiplication-division/decimal-division-natural.html':'2554edf86f5564457c5ffa896b31eb8a699a0f5f5bf504e6486783f802bb1a23',
   // Reviewed decimal feedback at fbefba35; the historical controls remain pinned.
   'trainers/oge-basics/multiplication-division/decimal-divisor-shift.html':'6882a30fe90de790d4f3102f63b8fa493bb1c422c9728f5b42143915d46859a7',
   // Reviewed interactive ruler and notebook. The historic HTML controls stay pinned;
