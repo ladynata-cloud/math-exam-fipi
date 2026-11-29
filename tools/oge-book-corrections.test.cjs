@@ -97,9 +97,22 @@ test('preservation normalization rejects rollback, duplicates and any unrelated 
     assert.throws(() => preserved(source.replace(after, after + after)), {name:'AssertionError'});
     assert.throws(() => preserved(source.replace(after, after + '/* extra change */')), {name:'AssertionError'});
   }
+  for (const mutated of [
+    source.replace('data-area-rows', 'data-missing'),
+    source.replace('data-area-grid', 'data-area-grid data-area-grid')
+  ]) assert.throws(() => preserved(mutated), {name:'AssertionError'});
   assert.throws(() => preserved(source + '\n// unrelated edit\n'), {name:'AssertionError'});
   for (const [file, expectedSha] of Object.entries(baseline.unchangedContent)) {
     if (file === bankFile) continue;
-    assert.equal(sha(read(file)), expectedSha, file + ': all five other engines remain strictly unchanged');
+    const input = read(file);
+    const check = value => assert.equal(sha(restoreHistoricalBytes(file, value)), expectedSha, file);
+    check(input);
+    if (file.endsWith('/learning-contracts.js')) {
+      for (const mutated of [
+        input.replace("||contentId==='units-area'", ''),
+        input.replace('const lesson=lessons[1];', 'const lesson=lessons[0];'),
+        input + '\n// unrelated change\n'
+      ]) assert.throws(() => check(mutated), {name:'AssertionError'});
+    }
   }
 });

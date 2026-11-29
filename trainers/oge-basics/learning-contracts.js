@@ -29,7 +29,7 @@ function fresh(){return {view:'practice',lessonIndex:0,step:0,answer:'',answers:
 function create(contentId,seed,options={}){
  if(contentId!==LAB&&contentId!==ESTIMATE&&!courseStage(contentId)&&!multiplication?.has(contentId)&&!own(bank,contentId))throw Error('Неизвестный тренажёр.');
  if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('Некорректный вариант задания.');
- const varied=contentId===ESTIMATE||!!courseStage(contentId);
+ const varied=contentId===ESTIMATE||contentId==='units-area'||!!courseStage(contentId);
  const generatorVersion=options.generatorVersion===undefined?(varied?2:1):options.generatorVersion;
  if(![1,2].includes(generatorVersion)||(!varied&&generatorVersion!==1))throw Error('Неизвестная версия примера.');
  let source,task,lessons=[],steps=[],items=[],divisionTask=null,divisionTasks=[],rule='';
@@ -59,6 +59,13 @@ function create(contentId,seed,options={}){
   }else{
    task=question(source.task);
    lessons=source.lessons.map(l=>({title:l.title,short:l.short||l.title,lead:l.lead||l.intro||'',html:l.html||'',question:question(typeof l.question==='function'?l.question():l.question)}));
+   // Version 1 envelopes are stored with their complete original explanation.
+   if(contentId==='units-area' && generatorVersion===1){
+    const lesson=lessons[1];
+    lesson.lead='1 м = 100 см, значит 1 м² = 100 · 100 см².';
+    lesson.html='<div class="formula">1 м² = 10 000 см²</div><div class="callout">Главная ловушка: нельзя переводить площадь только умножением на 100.</div>';
+    lesson.question.bad='Проверьте вычисление и попробуйте ещё раз.';
+   }
    if(contentId==='percentages/percent-final-checkpoint'){items=source.makeCheck().map(question);task=items[0];}
   }
  }
