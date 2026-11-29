@@ -3308,10 +3308,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "equations/linear-pilot/index.html": {
-      "beforeSha256": "ba668216606dbe107f72f4066e72c97b5ab3ebd41d0e4f913807cc8cfd1206a2",
-      "afterSha256": "99703954012ca29ca321cebc1b49641ad947c8bffbecd6bed1f2c77de4596f7f",
+      "beforeSha256": "57e563949e7125a3404f91c7937683f6ab009d1675fc7d41618479cc29b6661c",
+      "afterSha256": "1d65a15e89f2944524d05fc3e680ec83e4f926cedee67b96c0e68518f2b2a9a5",
       "placement": "before-head-close",
-      "sourceSha": "931a170e7b95a4f0468cfef24a95744e6de46647"
+      "sourceSha": "7da7d439fb86ec9f057a6796529d25754d8b8311"
     },
     "stereo-course/literacy/index.html": {
       "beforeSha256": "8f2cc6c0a23dc3990847e586ed02af1af76d91fdbe3fb9dda37a6f99f4ea1268",
