@@ -28,7 +28,7 @@ async function exercise(browser, base, width) {
   try {
     await page.goto(base + '/topics/lineynye-uravneniya/');
     await page.locator('a[href="/equations/linear-pilot/"]').first().click();
-    await page.locator('a[href="#group-balance"]').click();
+    await page.locator('#group-balance summary').click();
     const card = page.locator('#group-balance-app');
     const choose = s => card.locator('[data-gb-choice="' + s + '"]');
     const action = s => card.locator('[data-gb-action="' + s + '"]');

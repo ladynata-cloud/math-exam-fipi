@@ -222,7 +222,6 @@
     if (location.hash === '#group-balance') panel.open = true;
   }
   window.addEventListener('hashchange', openLinkedModel);
-  document.querySelector('a[href="#group-balance"]').addEventListener('click', () => { panel.open = true; });
   mountGroupBalance(root);
   openLinkedModel();
 })();
