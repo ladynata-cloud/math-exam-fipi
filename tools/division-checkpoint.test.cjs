@@ -120,7 +120,7 @@ test('a help detour keeps the original tab when saving is unavailable',t=>{
   assert.equal(f.stored(),'{broken');
 });
 
-test('real Chromium: all eight examples and no overflow at 320/1280 px',{skip:process.env.CHECKPOINT_BROWSER!=='1'},async()=>{
+test('real Chromium: all eight examples and no overflow at 320/390/1280 px',{skip:process.env.CHECKPOINT_BROWSER!=='1'},async()=>{
   const http=require('node:http'),{chromium}=require('playwright'),root=path.resolve(__dirname,'..');
   const server=http.createServer((request,response)=>{
     const file=path.resolve(root,'.'+new URL(request.url,'http://localhost').pathname);
@@ -131,7 +131,7 @@ test('real Chromium: all eight examples and no overflow at 320/1280 px',{skip:pr
   try{
     await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
     browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
-    for(const width of [320,1280]){
+    for(const width of [320,390,1280]){
       const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto('http://127.0.0.1:'+server.address().port+'/trainers/oge-basics/multiplication-division/division-checkpoint.html');

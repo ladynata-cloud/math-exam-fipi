@@ -85,6 +85,21 @@ function block(body,start,end,file){
 }
 const acceptedDecimal=scripts(historical(decimalUICommit,decimalEntry)).find(s=>s.body.trim()).body;
 function restoredDecimal(body){
+ // PR #783 changed only these two reviewed UI blocks and the public debug binding.
+ // Reverse those exact changes before comparing all historical mathematics byte for byte.
+ const digest = text => require('node:crypto').createHash('sha256').update(text).digest('hex');
+ for(const [start,oldStart,end,expected] of [
+  ['decimalKey','checkPhase','bringNext','2c54352ea79767fba9efe08ebbd3119bce40a906752a5f2d1f7dc8538fbdf860'],
+  ['renderCheck','renderCheck','finishCheck','9126db17a8034c8172337d1918c76e7964c0463d58ed092aa92eb5455d880eeb']
+ ]){
+  const changed=block(body,start,end,decimalEntry);
+  assert.equal(digest(changed),expected,decimalEntry+': unreviewed '+start+' change');
+  body=body.replace(changed,()=>block(acceptedDecimal,oldStart,end,decimalEntry));
+ }
+ const hook='window.__trainerDebug={gen,computeSteps,finalMatches:matchesPublicTask,CONFIG,state:()=>state};';
+ assert.equal(body.split(hook).length,2,decimalEntry+': exact checked answer binding');
+ body=body.replace(hook,'window.__trainerDebug={gen,computeSteps,finalMatches,CONFIG,state:()=>state};');
+
  // #377 changed presentation and contextual hints, not the generator, answer
  // checker, teaching bank, saved progress or completion accounting.
  for(const [newStart,oldStart,end] of [

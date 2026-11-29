@@ -2906,9 +2906,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": {
-      "beforeSha256": "4a962bcfaaa9677aae8ab8a0e09610d456fbfc20bcf4e5ce20091c4dc1ccd3c2",
-      "afterSha256": "6e36760303cae58a8d483b0eaef1010d26856ee3c71675eddc440287a7003674",
-      "placement": "before-head-close"
+      "beforeSha256": "bcf3d505323e4862331ab67408441e51cec74aa6cad07904ff48346a6abf26f6",
+      "afterSha256": "f937b0829e590c7226b5741efd631f017bbd8c10cf33f78220e2d5506939de43",
+      "placement": "before-head-close",
+      "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
       "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
@@ -3242,11 +3243,6 @@
     "trainers/teatr-formul-daily.html": {
       "beforeSha256": "9cb8a17c2c7916ed4048364120844fd51d86f89acee0a907f0092c609aa52028",
       "afterSha256": "e9a4f7e9c9e4efb33ef2f593e3072c7a69de265727ceb51b446f10d621bb7eb8",
-      "placement": "before-head-close"
-    },
-    "trainers/trainers/long-division.html": {
-      "beforeSha256": "9f4455406285ed768e2082d2260929caf315baeb686a73e945d3c7924694b809",
-      "afterSha256": "1ca25b2d556104c73780a6cf54a32efda652aa84e9a98fd59a5412dd48a6edac",
       "placement": "before-head-close"
     },
     "trainers/trainers/long-multiplication.html": {
@@ -4024,7 +4020,6 @@
     "trainers/task14-progressions-trainer.html": "sitemap",
     "trainers/task19-trainer.html": "sitemap",
     "trainers/teatr-formul-daily.html": "sitemap",
-    "trainers/trainers/long-division.html": "trainers/index.html",
     "trainers/trainers/long-multiplication.html": "trainers/index.html",
     "trainers/trenazher-mcko-linejka-progress.html": "sitemap",
     "trainers/turing-trainer-modular-v3.html": "sitemap",
