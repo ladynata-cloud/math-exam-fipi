@@ -126,6 +126,9 @@
         extras.append(link('/foundations/?lesson=' + lessonId + '#course-5-6',label));
       }
     }
+    if (!preview) {
+      for (const lab of window.MathExamHomePractice?.[node.id] || []) extras.append(link(lab.href,'Домашнее занятие · ' + lab.title));
+    }
     if (node.id === 'stereo') extras.append(link(publicUrl('/stereo-course/textbook/'),'Открыть учебник по стереометрии'));
     const next = graph.next(area,node.id);
     if (next) extras.append(link(trail(atlas.areaFor(area,next.id),null,next.id),'Дальше по маршруту · ' + next.title));
