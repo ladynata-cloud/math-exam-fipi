@@ -127,7 +127,10 @@
       }
     }
     if (!preview) {
-      for (const lab of window.MathExamHomePractice?.[node.id] || []) extras.append(link(lab.href,'Домашнее занятие · ' + lab.title));
+      for (const lab of window.MathExamHomePractice?.[node.id] || []) {
+        if ((area === 'foundations' && lab.age !== '1–4') || (area === 'school' && lab.age !== '5–6')) continue;
+        extras.append(link(lab.href,'Домашнее занятие · ' + lab.title + ' (' + lab.age + ' кл.)'));
+      }
     }
     if (node.id === 'stereo') extras.append(link(publicUrl('/stereo-course/textbook/'),'Открыть учебник по стереометрии'));
     const next = graph.next(area,node.id);

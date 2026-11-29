@@ -1,0 +1,195 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fcfaf3"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Математическая мастерская · MathExam</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#fcfaf3;color:#192e31;font:1rem/1.5 'Segoe UI',system-ui,sans-serif}main{max-width:760px;margin:auto;padding:clamp(12px,4vw,32px)}header{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1rem}.brand{font:700 1.3rem/1.1 Georgia,serif}.brand span{color:#a94d2d}select,button{font:inherit;color:inherit}select{max-width:100%;width:auto;background:white;padding:.55rem;border:1px solid #6d827d;border-radius:.55rem}button{cursor:pointer;font-weight:600;border:1px solid #78958e;background:white;border-radius:.6rem;padding:.65rem .95rem;min-height:44px}button:focus-visible,select:focus-visible,h2:focus-visible{outline:3px solid #ad4d21;outline-offset:3px}button:disabled{cursor:default}h1{font:600 clamp(1.8rem,4vw,3.35rem)/1.03 Georgia,serif;margin:0 0 .75rem}h2{font:600 clamp(1.3rem,3.1vw,2.05rem)/1.18 Georgia,serif;margin:.3rem 0 .9rem;overflow-wrap:anywhere}article{background:white;border:1px solid #ccd6cc;border-radius:1.1rem;padding:clamp(15px,3.5vw,31px)}#num,footer,.dim{font-size:.88rem;color:#435f5a}#num{margin:0}.model{background:#edf4ed;border:1px solid #cad9cb;border-radius:.75rem;padding:.75rem 1rem;margin:1rem 0}.model p{margin:.15rem 0 .5rem}.model button{padding:.45rem .72rem;min-height:40px;background:#fff}.figure{display:grid;gap:.42rem;margin:.6rem 0;min-height:2.3rem}.row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.bar{height:1.3rem;width:min(100%,23rem);display:grid;border:1px solid #50756c;overflow:hidden;border-radius:.25rem;background:white}.bar i{border-right:1px solid #9bafa3}.bar i:last-child{border:0}.bar .ink{background:#205f54}.bar .warm{background:repeating-linear-gradient(45deg,#c7955c,#c7955c 4px,#f2d5a8 4px,#f2d5a8 7px)}.line{position:relative;margin:1rem .55rem 1.6rem;height:.2rem;background:#92ab9d}.pin{position:absolute;top:-.38rem;width:.9rem;height:.9rem;background:#fff;border:2px solid #195448;border-radius:100%;transform:translateX(-50%)}.pin span{position:absolute;top:.72rem;left:50%;transform:translateX(-50%);font-size:.75rem;font-weight:600;line-height:1}.pin.active{background:#a24e28;border-color:#723715}.pan{display:flex;gap:.25rem;align-items:center;flex-wrap:wrap;border-bottom:3px solid #648375;min-height:2.2rem;padding:.15rem .3rem .35rem}.scale{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:.5rem}.tag{display:inline-block;border:1px solid #8da69a;background:white;padding:.12rem .38rem;border-radius:.3rem;font-variant-numeric:tabular-nums}.table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45rem}.slot{background:white;border:1px solid #adc1b1;border-radius:.35rem;padding:.25rem .5rem;font-variant-numeric:tabular-nums}.slot b,.slot small{display:block}.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.actions button{font-size:1.15rem;font-variant-numeric:tabular-nums}.actions [aria-pressed=true]{background:#d7e9dc;border:2px solid #285e4c}.actions .miss{background:#f7e9da;color:#653a29}.status{margin:.7rem 0 0}.status:empty{display:none}.advance{margin-top:.7rem;color:white;background:#155449;border-color:#155449}footer{margin:.7rem .1rem;display:flex;justify-content:space-between;gap:.65rem;flex-wrap:wrap}button[hidden],[hidden]{display:none!important}@media(max-width:400px){header{align-items:flex-start}.brand{font-size:1rem;margin-top:.55rem}select{width:100%;font-size:.9rem}header label{max-width:65%}.model{padding:.55rem .65rem}.actions button{padding:.5rem .2rem}.figure{gap:.35rem}}
+.tick{position:absolute;top:-.16rem;height:.48rem;border-left:1px solid #799b87}.tick span{position:absolute;bottom:.45rem;left:0;transform:translateX(-50%);font-size:.65rem;color:#435f5a}.line{margin-top:1.6rem}.pin{z-index:1}#worked{margin-top:1rem;color:#35574e}#worked summary{cursor:pointer}#worked p{margin:.3rem 0}</style></head><body><main><header><div class="brand">Math<span>Exam</span></div><label><span class="dim">Тема</span> <select id="family" aria-label="Выбери тему"></select></label></header><h1 id="title">Математическая мастерская</h1><article><p id="num"></p><h2 id="question" tabindex="-1"></h2><section class="model" aria-label="Математическая модель"><p id="instruction"></p><div id="figure" class="figure" aria-hidden="true"></div><p class="dim" id="modelStatus" role="status"></p><button id="act" type="button"></button></section><div class="actions" id="options" aria-label="Варианты ответа"></div><p class="status" id="status" role="status"></p><button class="advance" id="next" type="button" hidden>Новый пример</button><details id="worked" hidden><summary>Ещё один разобранный пример</summary><p id="workedText"></p></details></article><footer><span id="count"></span><span id="source"></span></footer><noscript>Включи JavaScript, чтобы строить модели и проверять ответы. Интернет не требуется.</noscript></main>
+<script id="texts" type="application/json">{"fractions":{"title":"Дроби на полосках","action":"Раздели две одинаковые полосы на общие доли.","wrong":"Проверь, одинаковы ли доли. Их сумма может быть больше единицы.","example":"1/3 + 1/4 = 7/12","transfer":"Если дроби 2/5 + 1/6, какой получится правильный ответ?","transfer_answer":"17/30"},"sign":{"title":"Движение по числовой оси","action":"Отметь стартовую точку и сделай шаг по стрелке.","wrong":"Знак координаты показывает положение относительно нуля. Направление шага задаёт стрелка.","example":"Начало в −2, прибавить +5. Итог? 3","transfer":"Начало в 1, прибавить −4. Новое положение?","transfer_answer":"−3"},"balance":{"title":"Уравнение на весах","action":"Сними одинаковый груз с каждой чаши, затем раздели остаток поровну.","wrong":"Проверь, одинаковые ли грузы сняты с обеих чаш.","example":"3x + 2 = 11. Снять 2, разделить на 3. x = 3","transfer":"2x + 0 = 8. Чему равен x?","transfer_answer":"4"},"scale":{"title":"Масштаб карты","action":"Сопоставь сантиметры на карте и метры на местности.","wrong":"Масштаб записан в одинаковых единицах. В одном метре сто сантиметров.","example":"На карте 5 см, масштаб 1:50000. На местности 2500 м","transfer":"На карте 2 см, масштаб 1:100000. Расстояние на местности?","transfer_answer":"2000 м"},"percent":{"title":"Проценты на полосе","action":"Раздели полосу на равные доли и отметь указанный процент.","wrong":"Вся полоса соответствует 100%. Какую величину нужно найти?","example":"В классе 25 человек, 20% отсутствуют. На месте 20 человек","transfer":"В классе 30 человек, 10% отсутствуют. Сколько на месте?","transfer_answer":"27 человек"},"increment":{"title":"Приращение функции","action":"Вычисли значения функции в начале и в конце перехода.","wrong":"Приращение функции и шаг аргумента могут различаться.","example":"f(x) = 2x. При x от 1 к 4: Δf = f(4) − f(1) = 6","transfer":"f(x) = x². При x от 2 к 3: чему равно приращение?","transfer_answer":"5"}}</script>
+<script>(function (root) {
+  'use strict';
+  const families = ['fractions', 'sign', 'balance', 'scale', 'percent', 'increment'];
+  function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a) || 1; }
+  function rat(n, d = 1) {
+    if (![n,d].every(Number.isSafeInteger) || d === 0) throw new RangeError('Некорректная дробь');
+    const common = gcd(n,d) * Math.sign(d);
+    return [n / common || 0, d / common];
+  }
+  function fmt(q) { return (q[1] === 1 ? String(q[0]) : q.join('/')).replace('-', '−'); }
+  function key(q) { return q.join('/'); }
+  function random(seed) {
+    let x = seed >>> 0;
+    return n => { x=(Math.imul(x,1664525)+1013904223)>>>0; return Math.floor(x / 4294967296 * n); };
+  }
+  const bad = (n, reason, d=1) => ({ q:rat(n,d), reason });
+  const funcs = [
+    ['x² + 1',x=>x*x+1], ['2x² − 3x',x=>2*x*x-3*x], ['x³',x=>x*x*x],
+    ['5x',x=>5*x], ['7',()=>7], ['x² − 4x + 3',x=>x*x-4*x+3]
+  ];
+  function problem(family, step, salt) {
+    if (!families.includes(family)||!Number.isSafeInteger(step)||step<0||!Number.isSafeInteger(salt)||salt<0) throw new RangeError('Некорректный вариант');
+    const pick=random(Math.imul(step+1,2654435761)^salt^Math.imul(families.indexOf(family)+1,1013904223));
+    const mode = (step + salt%3) % 2;
+    let prompt, answer, mistakes, explanation, model, unit='';
+    if (family==='fractions') {
+      const pairs=[[2,3],[3,4],[4,6],[3,8],[4,8],[6,8],[2,5],[3,6]];
+      const [d,e]=pairs[(step+salt)%pairs.length], a=1+pick(d-1), b=1+pick(e-1);
+      const l=d/gcd(d,e)*e, left=a*l/d, right=b*l/e;
+      prompt='Сложи '+a+'/'+d+' и '+b+'/'+e+'.'; answer=rat(left+right,l);
+      mistakes=[bad(a+b,'При сложении знаменатели не складываются. Разметь два одинаковых целых одинаковыми долями.',d+e),
+        bad(a+b,'После новой разметки пересчитай число долей в каждой исходной полосе.',l),
+        bad(Math.abs(left-right),'Нужен общий объём двух частей. Сложи числа долей.',l)];
+      model={kind:family,a,b,d,e,l,left,right};
+      explanation=left+' долей и ещё '+right+' долей по 1/'+l+' дают '+fmt(answer)+'.';
+    } else if (family==='sign') {
+      const compare=step%3===2; let start=pick(13)-6, delta=(1+pick(5))*(mode?-1:1);
+      if(step%8===0)start=-delta;
+      const end=start+delta;
+      if(compare) {
+        prompt='Какое число на прямой правее: '+fmt(rat(start))+' или '+fmt(rat(end))+'?';
+        answer=rat(Math.max(start,end));
+        mistakes=[bad(Math.min(start,end),'Слева лежит меньшее число. Какое из двух правее?'),bad(delta,'Это перемещение между точками. Выбери координату самой правой точки.')];
+      } else {
+        prompt='Начни в точке '+fmt(rat(start))+'. Сместись '+(delta>0?'вправо':'влево')+' на '+Math.abs(delta)+'. Где остановишься?';
+        answer=rat(end);mistakes=[bad(start-delta,'Проверь направление движения. Вправо координаты растут, влево уменьшаются.'),
+          bad(delta,'Это подписанный шаг. Учитывай также начальную координату.'),bad(start,'Это начало пути. Отсчитай указанное число делений.')];
+      }
+      model={kind:family,start,end,delta,compare};explanation=compare?'Точка '+fmt(answer)+' находится правее.':fmt(rat(start))+(delta>0?' + ':' − ')+Math.abs(delta)+' = '+fmt(answer)+'.';
+    } else if (family==='balance') {
+      const a=2+(step+salt)%4, x=step>0&&step%7===0?0:1+pick(8), b=step%9===4?0:1+pick(8), c=a*x+b;
+      prompt='Весы в равновесии: '+a+'x + '+b+' = '+c+'. Какое число скрыто под x?';
+      answer=rat(x);mistakes=[bad(c-b,'Это значение всех x вместе. Раздели его на число одинаковых слагаемых.'),bad(c+b,'Когда снимаешь груз слева, сними столько же справа.',a),bad(c,'Это значение всей чаши. Сначала убери добавочный груз с обеих сторон.')];
+      model={kind:family,a,b,c};explanation='Вычитаем '+b+' из обеих частей. Получаем '+a+'x = '+(c-b)+'. Делим на '+a+' и находим x = '+x+'.';
+    } else if (family==='scale') {
+      const factor=[1,2,5,10,15,25][(step+salt)%6], n=factor*100, cm=2+pick(9), m=cm*factor, reverse=Boolean(mode);
+      const known=reverse?m:cm;
+      prompt='Масштаб карты 1 : '+n+'. '+(reverse?'На местности '+m+' м. Сколько это сантиметров на карте?':'На карте '+cm+' см. Сколько это метров на местности?');
+      unit=reverse?'см':'м';answer=rat(reverse?cm:m);
+      mistakes=[bad(reverse?known*factor:known,reverse?'Переходишь от местности к карте. Сколько метров соответствует одному сантиметру на карте?':'Сравни единицы. Найди, скольким метрам равен один сантиметр на карте.',reverse?1:factor),
+        bad(reverse?known:known*n,'Число масштаба связывает длины в одинаковых единицах. В метре 100 сантиметров.',reverse?n:1)];
+      model={kind:family,n,factor,known,reverse};
+      explanation='1 см на карте соответствует '+n+' см = '+factor+' м на местности. '+(reverse?m+' ÷ '+factor+' = '+cm+' см.':cm+' × '+factor+' = '+m+' м.');
+    } else if (family==='percent') {
+      const q=[10,20,25,40,50,60,75,100][(step+salt)%8], parts=100/gcd(q,100);
+      const whole=step>0&&step%13===0?0:(2+pick(8))*parts, part=whole*q/100, reverse=Boolean(mode);
+      prompt=reverse?q+'% числа составляют '+part+'. Найди всё число.':'Найди '+q+'% от числа '+whole+'.';
+      answer=rat(reverse?whole:part);
+      mistakes=[bad(reverse?part*q:whole*100,'Сначала обозначь 100%. Затем реши, ищешь ты целое или часть.',reverse?100:q),
+        bad(reverse?part:whole,'Это данная величина. Уточни, какая часть полосы соответствует вопросу.'),
+        bad(whole-part,'Это оставшаяся часть. Проверь, какой кусок отмечен в вопросе.')];
+      model={kind:family,q,parts,selected:q/gcd(q,100),known:reverse?part:whole,reverse};
+      explanation=reverse?part+' × 100 ÷ '+q+' = '+whole+'.':whole+' × '+q+' ÷ 100 = '+part+'.';
+    } else {
+      const index=(step+salt)%funcs.length,[formula,f]=funcs[index], start=pick(7)-3, dx=(1+pick(3))*(mode?-1:1),end=start+dx,y0=f(start),y1=f(end);
+      prompt='f(x) = '+formula+'. Чему равно приращение функции при переходе от x = '+fmt(rat(start))+' к x = '+fmt(rat(end))+'?';
+      answer=rat(y1-y0);
+      mistakes=[bad(y0-y1,'Проверь порядок вычитания. Сначала запиши значение функции в конце пути.'),bad(dx,'Это изменение аргумента x. Сравни высоты f(x) в двух точках.'),bad(y1,'Это конечное значение функции. Вычти из него начальное.')];
+      model={kind:family,formula,start,end,y0,y1};explanation='В начале '+fmt(rat(y0))+', в конце '+fmt(rat(y1))+'. Конечное значение минус начальное даёт '+fmt(answer)+'.';
+    }
+    const used=new Set([key(answer)]), others=[];
+    const nonnegative=['fractions','balance','scale','percent'].includes(family);
+    for(const choice of [...mistakes,bad(answer[0]+answer[1],'Проверь единицу и пересчитай последний шаг.',answer[1]),bad(answer[0]-answer[1],'Проверь исходное число и повтори последний шаг.',answer[1]),bad(answer[0]+2*answer[1],'Проверь соответствие ответа данным на модели.',answer[1])]) {
+      if(used.has(key(choice.q))||(nonnegative&&choice.q[0]<0))continue;
+      used.add(key(choice.q));others.push({value:fmt(choice.q),feedback:choice.reason});
+      if(others.length===2)break;
+    }
+    if(others.length!==2)throw Error('Недостаточно разных вариантов');
+    if (pick(2)) others.reverse();
+    const correct=(step+salt%3+families.indexOf(family))%3;
+    others.splice(correct,0,{value:fmt(answer),feedback:explanation});
+    return {family,step,prompt,choices:others,correct,answer,model,unit,explanation};
+  }
+  const api={families,problem,rat,fmt}; if(typeof module==='object'&&module.exports)module.exports=api;else root.SkillMath=api;
+})(typeof globalThis==='object'?globalThis:this);
+</script><script>'use strict';
+const $=id=>document.getElementById(id), el=(name,text,cls)=>{const n=document.createElement(name);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+const texts=JSON.parse($('texts').textContent), math=SkillMath;
+const key='mathexam.skill-factory.v1';
+const clean=()=>({step:0,first:0,assisted:0,level:0,wrong:[],done:false});
+function restore(){
+  let raw; try{raw=JSON.parse(localStorage.getItem(key));}catch(_){}
+  const valid=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e7;
+  const stored=raw&&valid(raw.salt)&&math.families.includes(raw.family);
+  const out={salt:stored?raw.salt:crypto.getRandomValues(new Uint32Array(1))[0]%100000,family:stored?raw.family:'fractions',rows:{}};
+  for(const f of math.families){
+    const v=stored&&raw.rows&&raw.rows[f];
+    out.rows[f]=v&&[v.step,v.first,v.assisted,v.level].every(valid)&&v.level<=10&&typeof v.done==='boolean'&&Array.isArray(v.wrong)&&v.wrong.every(x=>[0,1,2].includes(x))&&v.first+v.assisted===v.step+Number(v.done)?v:clean();
+  }
+  return out;
+}
+const state=restore(),rec=()=>state.rows[state.family];
+const persist=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch(_){}};
+let task;const N=x=>math.fmt(math.rat(x));
+const add=(parent,child)=>{parent.append(child);return child;};
+function bar(parent,count,blue,warm=0){
+  const b=add(parent,el('div',undefined,'bar'));b.style.gridTemplateColumns='repeat('+count+',1fr)';
+  for(let i=0;i<count;i++)add(b,el('i',undefined,i<blue?'ink':i<blue+warm?'warm':''));
+}
+function axis(parent,start,end,pointer,compare){
+  const low=-12,high=12,line=add(parent,el('div',undefined,'line'));
+  for(let x=low;x<=high;x++){
+    const important=x===pointer||x===start||(compare&&x===end);
+    const point=add(line,el('i',undefined,important?'pin'+(x===pointer?' active':''):'tick'));
+    point.style.left=(100*(x-low)/(high-low))+'%';
+    if(important||x%5===0)add(point,el('span',N(x)));
+  }
+}
+function slot(p,caption,value){const box=add(p,el('div',undefined,'slot'));add(box,el('small',caption));add(box,el('b',value));}
+function draw(){
+  const m=task.model,level=rec().level,fig=$('figure');fig.replaceChildren();
+  let caption='',button='',max=2;
+  if(m.kind==='fractions'){
+    if(level<2){bar(fig,level?m.l:m.d,level?m.left:m.a);bar(fig,level?m.l:m.e,0,level?m.right:m.b);}
+    else {const one=Math.min(m.l-m.left,m.right);bar(fig,m.l,m.left,one);if(m.right>one)bar(fig,m.l,0,m.right-one);}
+    caption=level===0?'Две полосы одинаковой длины.':level===1?'Общие доли: '+m.left+' и '+m.right+' по 1/'+m.l+'.':'Полосы сложены. Сосчитай закрашенные доли.';
+    button=level?'Присоединить вторую часть':'Разделить на общие доли';
+  }else if(m.kind==='sign'){
+    max=Math.abs(m.delta);const current=m.start+Math.sign(m.delta)*level;axis(fig,m.start,m.end,current,m.compare);
+    caption=m.compare?'Сравни отметки '+N(m.start)+' и '+N(m.end)+'. Текущая точка '+N(current)+'.':'Начало '+N(m.start)+'. Шагов пройдено '+level+' из '+max+'. Сейчас '+N(current)+'.';
+    button=m.delta>0?'Шаг вправо':'Шаг влево';
+  }else if(m.kind==='balance'){
+    const pans=add(fig,el('div',undefined,'scale')),left=add(pans,el('div',undefined,'pan'));add(pans,el('b','='));const right=add(pans,el('div',undefined,'pan'));
+    for(let i=0;i<(level===2?1:m.a);i++)add(left,el('span','x','tag'));if(!level)add(left,el('span','+ '+m.b,'tag'));
+    add(right,el('span',String(level===0?m.c:level===1?m.c-m.b:(m.c-m.b)/m.a),'tag'));
+    caption=level===0?'Чаши в равновесии.':level===1?'Одинаковый груз снят с обеих чаш.':'На каждой чаше осталась одна равная доля.';
+    button=level?'Разделить обе чаши поровну':m.b?'Снять по '+m.b+' с обеих чаш':'Проверить добавочный груз';
+  }else if(m.kind==='scale'){
+    const t=add(fig,el('div',undefined,'table'));slot(t,'На карте','1 см');slot(t,'На местности',level?m.factor+' м':m.n+' см');
+    if(level===2){slot(t,'На карте',(m.reverse?m.known/m.factor:m.known)+' см');slot(t,'На местности',(m.reverse?m.known:m.known*m.factor)+' м');}
+    caption=level===0?'Масштаб записан в одинаковых единицах.':level===1?'Теперь обе единицы совпадают с условием.':'Обе строки описывают одно соотношение.';
+    button=level?'Отложить данное расстояние':'Перевести сантиметры в метры';
+  }else if(m.kind==='percent'){
+    bar(fig,level?m.parts:1,level===2?m.selected:0);
+    caption=level===0?'Вся полоса — 100%.':level===1?'Одна доля — '+(100/m.parts)+'%.':'Отмечено '+m.q+'%. '+(m.reverse?'Эта часть равна '+m.known+'.':'Вся полоса равна '+m.known+'.');
+    button=level?'Отметить '+m.q+'%':'Разделить целое';
+  }else{
+    const t=add(fig,el('div',undefined,'table'));slot(t,'Начало · x = '+N(m.start),level>=1?'f(x) = '+N(m.y0):'f(x) = ?');slot(t,'Конец · x = '+N(m.end),level>=2?'f(x) = '+N(m.y1):'f(x) = ?');
+    caption=level===0?'Формула одна для обеих точек.':level===1?'Первое значение найдено.':'Обе высоты известны. Вычти начальную из конечной.';
+    button=level?'Подставить конечный x':'Подставить начальный x';
+  }
+  $('modelStatus').textContent=caption;$('act').textContent=button;$('act').hidden=level>=max||rec().done;
+}
+function paint(focus){
+  const s=rec();task=math.problem(state.family,s.step,state.salt);
+  $('family').value=state.family;$('title').textContent=texts[state.family].title;$('instruction').textContent=texts[state.family].action;
+  $('question').textContent=task.prompt;$('num').textContent='Пример '+(s.step+1);$('count').textContent='Самостоятельно: '+s.first+' · с разбором: '+s.assisted;
+  $('status').textContent=s.done?task.explanation:s.wrong.length?task.choices[s.wrong.at(-1)].feedback+(s.wrong.length>1?' '+texts[state.family].wrong:''):'';
+  $('worked').hidden=!s.done;$('worked').open=false;$('workedText').textContent=texts[state.family].example;$('next').hidden=!s.done;$('source').textContent=s.done?(s.wrong.length||s.level?'Решено с разбором':'Решено с первой попытки'):'';
+  const options=$('options');options.replaceChildren();
+  for(const [i,ch] of task.choices.entries()){
+    const b=add(options,el('button',ch.value+(task.unit?' '+task.unit:'')));b.type='button';b.disabled=s.done||s.wrong.includes(i);
+    if(s.wrong.includes(i))b.className='miss';
+    if(s.done&&i===task.correct)b.setAttribute('aria-pressed','true');
+    b.addEventListener('click',()=>{
+      if(s.done||s.wrong.includes(i))return;
+      if(i===task.correct){s.done=true;if(!s.wrong.length&&!s.level)s.first++;else s.assisted++;}
+      else s.wrong.push(i);
+      persist();paint(false);
+      if(s.done)$('next').focus();else $('options').querySelector('button:not(:disabled)')?.focus();
+    });
+  }
+  draw();if(focus)$('question').focus();
+}
+for(const f of math.families){const op=el('option',texts[f].title);op.value=f;$('family').append(op);}
+$('act').addEventListener('click',()=>{rec().level++;persist();draw();if($('act').hidden)$('options').querySelector('button:not(:disabled)')?.focus();});
+$('family').addEventListener('change',()=>{state.family=$('family').value;persist();paint(true);});
+$('next').addEventListener('click',()=>{const s=rec();s.step++;s.level=0;s.done=false;s.wrong=[];persist();paint(true);});
+paint(false);
+</script></body></html>
