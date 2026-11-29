@@ -170,3 +170,17 @@ test('repeating the two used transfer tasks cannot turn supported evidence into 
   assert.equal(restored.view().stage, 'done');
   assert.equal(restored.view().statuses[lesson.id], 'supported');
 });
+
+
+test('typing in a stale tab preserves a later completed lesson and its independent result', () => {
+  const storage = new Map(), first = session(storage), stale = session(storage);
+  first.course.act('answer', '4');
+  first.course.act('next');
+  first.course.act('answer', '12,63');
+  first.course.act('next');
+  assert.equal(first.course.view().stage, 'done');
+  stale.course.act('draft', '3');
+  const restored = session(storage).course.view();
+  assert.equal(restored.stage, 'done');
+  assert.equal(restored.statuses['place-value'], 'independent');
+});

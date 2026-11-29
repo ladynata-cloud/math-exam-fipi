@@ -218,6 +218,10 @@
     if (moved) fields[selected] = freshFields();
     return moved;
   }
+  const phaseOrder = ['probe', 'worked', 'practice', 'transfer', 'done'];
+  function progressRank(record) {
+    return record.variant * 10 + phaseOrder.indexOf(record.phase) * 2 + Number(record.checked);
+  }
   function loadOtherLessons() {
     const current = readSaved();
     if (!current?.state) return;
@@ -225,6 +229,11 @@
     for (const id of lessonIds) {
       if (id === selected) {
         const previous = latest.records[id], local = state.records[id];
+        if (progressRank(previous) > progressRank(local)) {
+          state.records[id] = previous;
+          fields[id] = readFields(current.fields?.[id]);
+          continue;
+        }
         if (local.phase === previous.phase && local.variant === previous.variant) {
           local.assisted ||= previous.assisted;
           local.touched ||= previous.touched;
