@@ -2939,10 +2939,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/index.html": {
-      "beforeSha256": "ab25d5d60b0f04d27984aa95fbba1b9a98484c3fcd28b3225c875d5a116c6b7d",
-      "afterSha256": "f45a0c00dce0e641627b154dd5f9178848a458f8f259e030bb8495a5baaa0f1c",
+      "beforeSha256": "a88d457a045dd487cfc687ce89edaa20fead66a9532098bb6a63000ee98f5c91",
+      "afterSha256": "d583aa3dc190e3c52a94846ed87b572c4ae0736969259e0adb5fcb322b79d70f",
       "placement": "before-head-close",
-      "sourceSha": "bfba02286f6a12c92ca2b7786e5d0772832efef6"
+      "sourceSha": "963b065da3b6d7966da3cbfe08467af49cd3aef3"
     },
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": {
       "beforeSha256": "01685c0be741a9e8002822cd04ed2261456a17e19b856797ab0686d09031511e",
@@ -6980,7 +6980,7 @@
       "boundary": "Exact committed source identity only; not mathematical or publication approval."
     },
     {
-      "sourceBaseSha": "bfba02286f6a12c92ca2b7786e5d0772832efef6",
+      "sourceBaseSha": "963b065da3b6d7966da3cbfe08467af49cd3aef3",
       "previousSourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151",
       "task": "docs/tasks/SEO_ARITHMETIC_HUB_FABLE_20261129.md",
       "changedPaths": [
