@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+  "baseSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -3071,8 +3071,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/units-area.html": {
-      "beforeSha256": "4cb1534ebb84db4dfd49005809d6e431a97016d70458fbc0e936a4aad5fef7ef",
-      "afterSha256": "cff344427349c85b0799754083997ccc0369f8ad1853a3fb4751cff403d3f8e4",
+      "beforeSha256": "33a3594d7bff50cd4571e1d85e1a0d12134d50ee16a42e1de2a0600c3db91542",
+      "afterSha256": "22112d50e72e4c83fffaec1485c9543ba118459941290d763a51054ae3e4ba12",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/units-length-time.html": {
@@ -7008,6 +7008,15 @@
       ],
       "reason": "Bind the reviewed number-line state and hint expiry through reconnect and control transfer.",
       "bindingScope": "Per-page source binding for the shared number-line trainer."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3",
+      "task": "docs/tasks/OGE_AREA_UNIT_ROWS_20261129.md",
+      "changedPaths": [
+        "trainers/oge-basics/units-area.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [

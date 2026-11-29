@@ -68,7 +68,7 @@ const foundationAuditScripts={
   "trainers/oge-basics/negative-number-line.html": "684aafc6f79aa1d2ecf6e5d523ba440eaef41990723835c49e65c401355598ff",
   "trainers/oge-basics/order-of-operations.html": "31809bfb5ec6f25865cc9b5e6f64adec7a43e6b5f15875da688a62cf91708958",
   "trainers/oge-basics/rounding.html": "b55415ff9db22b14147ed725f9fabca9f7196acb3c5946fb923a45ea04d50c23",
-  "trainers/oge-basics/units-area.html": "88468737e4f1ed5c06b8ba9363bdb06eada8f5e3380268b96cdc4b0632f00163",
+  "trainers/oge-basics/units-area.html": "9af5c76291c5a38a1580068efc05ac4b6c211c083e024679ad4a8d12540055f2",
   "trainers/oge-basics/units-length-time.html": "8cfa0c0556040ac07e629010814d0c5e8fc93558c6277e5cc0bad94017cf2a51"
 };
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
