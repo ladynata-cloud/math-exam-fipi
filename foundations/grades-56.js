@@ -1,0 +1,247 @@
+/* Browser integration for the six public lessons. The shared map owns the practice URLs. */
+(function (root) {
+  'use strict';
+  const lessons = root.MathExamFoundation56Content;
+  const engine = root.MathExamFoundation56Engine;
+  const corridorMath = root.MathExamFoundation56Corridor;
+  const map = root.LearningPreparation;
+  if (!engine || !lessons || !map || !corridorMath) return;
+
+  const key = 'mathExamFoundations.grade56.v1';
+  const practiceIds = {
+    'place-value': ['public:decimal-intro', 'path:pre7-decimal-compare'],
+    'decimal-ops': ['oge-basics:decimal-add-subtract', 'oge-basics:multiplication-division/decimal-divisor-shift'],
+    'fraction-meaning': ['oge-basics:fraction-meaning', 'path:pre7-equivalent-fractions'],
+    'fraction-add': ['oge-basics:fraction-common-denominator', 'public:v6-mixed-add'],
+    ratio: ['path:grade7-b-ratio-units', 'public:v6-ratio-split'],
+    proportion: ['oge-basics:percentages/proportion', 'public:v6-direct']
+  };
+  function practiceLinks(id) {
+    return practiceIds[id].map(key => map.get(key)).filter(Boolean).map(item => ({
+      title: item.title, href: item.publicUrl || item.url
+    }));
+  }
+
+  const corridorLessons = new Set(['decimal-ops', 'fraction-add']);
+  const shortText = value => typeof value === 'string' ? value.slice(0, 96) : '';
+  function readCorridor(record = {}) {
+    const low = shortText(record.low), high = shortText(record.high);
+    const valid = corridorMath.evaluate(low, high, '').bounds === 'valid';
+    const step = valid && ['answer', 'outside'].includes(record.step) ? record.step : 'bounds';
+    return {step, low, high, reconsidered: !!record.reconsidered, position: ['inside','below','above'].includes(record.position) ? record.position : null, notice: shortText(record.notice)};
+  }
+  const estimateNotices = {
+    empty: 'Введите обе границы своей оценки.',
+    invalid: 'Каждую границу можно записать целым числом, десятичной или обыкновенной дробью.',
+    equal: 'Выберите два разных числа, чтобы между ними был интервал.',
+    reversed: 'Проверьте порядок границ: первая должна быть меньше второй.'
+  };
+  const positionText = {
+    inside: 'Число попало в выбранный интервал.',
+    below: 'Число ниже вашей нижней границы.',
+    above: 'Число выше вашей верхней границы.'
+  };
+  function setBounds(c, value, commit) {
+    c.low = shortText(value && value.low);
+    c.high = shortText(value && value.high);
+    c.position = null;
+    c.notice = '';
+    if (!commit) return;
+    const {bounds} = corridorMath.evaluate(c.low, c.high, '');
+    if (bounds === 'valid') c.step = 'answer';
+    else c.notice = estimateNotices[bounds];
+  }
+  function compareEstimate(c, value) {
+    if (c.step !== 'answer') return false;
+    const result = corridorMath.evaluate(c.low, c.high, value);
+    c.position = result.position;
+    c.notice = positionText[result.position] || '';
+    if (result.position && result.position !== 'inside' && !c.reconsidered) {
+      c.step = 'outside';
+      c.notice += ' Что хотите пересмотреть?';
+      return false;
+    }
+    return true;
+  }
+
+  // Only the six local lesson records and their short numeric drafts can be restored.
+  let storageOK = true;
+  function readSaved() {
+    try {
+      const raw = root.localStorage.getItem(key);
+      if (!raw || raw.length > 80000) return null;
+      const saved = JSON.parse(raw);
+      return saved && saved.version === 1 ? saved : null;
+    } catch (_) {
+      storageOK = false;
+      return null;
+    }
+  }
+  function persist(snapshot) {
+    try {
+      root.localStorage.setItem(key, JSON.stringify(snapshot));
+      storageOK = true;
+    } catch (_) {
+      storageOK = false;
+    }
+  }
+
+  const lessonIds = lessons.map(lesson => lesson.id);
+  const freshFields = () => ({draft: '', feedback: null, corridor: null, microStep: 0, microHint: ''});
+  function readFields(record) {
+    if (!record || typeof record !== 'object') return freshFields();
+    const f = record.feedback;
+    return {
+      draft: shortText(record.draft),
+      microStep: Number.isInteger(record.microStep) && record.microStep >= 0 && record.microStep <= 3 ? record.microStep : 0,
+      microHint: shortText(record.microHint),
+      feedback: f && ['correct','incorrect','empty','hint'].includes(f.kind) && typeof f.text === 'string' ? {kind: f.kind, text: f.text.slice(0, 600)} : null,
+      corridor: record.corridor && typeof record.corridor === 'object' ? readCorridor(record.corridor) : null
+    };
+  }
+  const saved = readSaved();
+  let selected = lessonIds.includes(saved?.selected) ? saved.selected : lessonIds[0];
+  let fields = Object.fromEntries(lessonIds.map(id => [id, readFields(saved?.fields?.[id])]));
+  const field = () => fields[selected];
+  const lesson = () => lessons[lessonIds.indexOf(selected)];
+  function prepareCorridor(stage) {
+    if (stage !== 'practice' || !corridorLessons.has(selected)) return null;
+    if (!field().corridor) field().corridor = readCorridor();
+    return field().corridor;
+  }
+  function corridorAction(c, name, value) {
+    if (!c) return false;
+    if ((name === 'bounds' || name === 'boundsDraft') && c.step === 'bounds') {
+      setBounds(c, value, name === 'bounds');
+      return true;
+    }
+    if (c.step === 'answer' && name === 'reviseBounds') {
+      c.step = 'bounds';
+      c.position = null;
+      c.notice = '';
+      return true;
+    }
+    if (c.step === 'outside' && (name === 'reviseAnswer' || name === 'reviseBounds')) {
+      c.step = name === 'reviseBounds' ? 'bounds' : 'answer';
+      c.reconsidered = true;
+      c.position = null;
+      c.notice = '';
+      return true;
+    }
+    return false;
+  }
+
+  const fractionRepairs = [
+    {prompt: 'На сколько равных частей разделить обе одинаковые полосы, чтобы и половина, и треть состояли из целых частей?', values: ['5','6','8'], answer: '6', hint: 'Посмотри, делится ли число частей и на два, и на три без остатка.'},
+    {prompt: 'Раздели первую полосу на шестые. Сколько шестых займёт половина?', values: ['2','3','4'], answer: '3', hint: 'Разложи шесть клеток полосы на две одинаковые группы. Сосчитай клетки одной группы.'},
+    {prompt: 'Теперь раздели вторую полосу на три одинаковые группы. Сколько шестых займёт треть?', values: ['1','2','3'], answer: '2', hint: 'Целая полоса содержит шесть клеток. Сколько клеток в каждой из трёх одинаковых групп?'}
+  ];
+  function scaffold(stage) {
+    if (selected !== 'fraction-add' || stage !== 'worked') return null;
+    const step = field().microStep;
+    if (step === fractionRepairs.length) return {step, done: true, prompt: '', values: [], hint: ''};
+    const {prompt, values} = fractionRepairs[step];
+    return {step, done: false, prompt, values, hint: field().microHint};
+  }
+
+  function act(name, value) {
+    if (name === 'choose') {
+      if (!lessonIds.includes(value)) return view();
+      loadOtherLessons();
+      selected = value;
+      selectCore(value);
+      save();
+      return view();
+    }
+    loadOtherLessons();
+    const before = coreView();
+    const repair = scaffold(before.stage);
+    if (repair && !repair.done && (name === 'micro' || name === 'next')) {
+      if (name === 'micro') {
+        const task = fractionRepairs[repair.step];
+        if (String(value) === task.answer) { field().microStep++; field().microHint = ''; }
+        else field().microHint = task.hint;
+        save();
+      }
+      return view();
+    }
+    const c = prepareCorridor(before.stage);
+    if (name === 'draft') {
+      if (!before.canNext && ['probe','practice','transfer'].includes(before.stage)) {
+        const draft = shortText(value);
+        if (c && field().draft !== draft) { c.position = null; c.notice = ''; }
+        field().draft = draft;
+        save();
+      }
+      return;
+    }
+    if (corridorAction(c, name, value)) { save(); return view(); }
+    if (name === 'answer' && !before.canNext) {
+      field().draft = shortText(value);
+      if (c && !compareEstimate(c, field().draft)) { save(); return view(); }
+    }
+    const changed = transition(name, value);
+    if (changed) save();
+    return view();
+  }
+  function view() {
+    const state = coreView();
+    return {
+      ...state, lessonIndex: lessonIds.indexOf(selected), draft: field().draft,
+      feedback: field().feedback, canNext: state.canNext,
+      storageOK, practiceLinks: practiceLinks(selected), corridor: prepareCorridor(state.stage), scaffold: scaffold(state.stage)
+    };
+  }
+
+  let state = engine.restore(saved?.state, lessons);
+  engine.setLesson(state, selected);
+  function coreView() {
+    const r = state.records[selected], statuses = engine.summary(state);
+    return {
+      stage: r.phase, transferIndex: r.variant, statuses, canRetry: engine.canRetry(r), canNext: r.checked,
+      completed: lessonIds.filter(id => ['supported', 'independent'].includes(statuses[id]))
+    };
+  }
+  function selectCore(id) { engine.setLesson(state, id); }
+  function transition(name, value) {
+    if (name === 'answer' || name === 'hint') {
+      const result = name === 'answer' ? engine.submit(state, lesson(), value) : engine.requestHint(state, lesson());
+      if (!result) return false;
+      field().feedback = result;
+      return true;
+    }
+    let moved = false;
+    if (name === 'next' || name === 'skipProbe') {
+      if (name === 'skipProbe' && state.records[selected].phase !== 'probe') return false;
+      moved = engine.next(state, name === 'skipProbe');
+    } else if (name === 'retry') moved = engine.retry(state);
+    if (moved) fields[selected] = freshFields();
+    return moved;
+  }
+  function loadOtherLessons() {
+    const current = readSaved();
+    if (!current?.state) return;
+    const latest = engine.restore(current.state, lessons);
+    for (const id of lessonIds) {
+      if (id === selected) {
+        const previous = latest.records[id], local = state.records[id];
+        if (local.phase === previous.phase && local.variant === previous.variant) {
+          local.assisted ||= previous.assisted;
+          local.touched ||= previous.touched;
+        }
+        // A stale tab cannot erase an already demonstrated outcome for the same task.
+        for (let i = 0; i < local.outcomes.length; i++) {
+          if (previous.outcomes[i]) local.outcomes[i] = previous.outcomes[i];
+        }
+      } else {
+        state.records[id] = latest.records[id];
+        fields[id] = readFields(current.fields?.[id]);
+      }
+    }
+  }
+  function save() {
+    loadOtherLessons();
+    persist({version: 1, selected, state, fields});
+  }
+  root.MathExamFoundation56 = {view, act};
+})(typeof window !== 'undefined' ? window : globalThis);
