@@ -18,15 +18,28 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404).end(); }
 });
 
-async function run(browser, origin, width, javaScriptEnabled) {
-  const context = await browser.newContext({viewport:{width,height:900},hasTouch:true,javaScriptEnabled});
+const courses = ['/foundations/','/equations/linear-pilot/','/geometry-course/','/courses/','/oge/','/ege-baza/','/ege-profil/'];
+
+async function run(browser, origin, viewport, javaScriptEnabled, entry) {
+  const context = await browser.newContext({viewport,hasTouch:true,javaScriptEnabled});
   try {
     await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
     await page.goto(origin + '/');
-    await page.locator('a[href="/school-discovery/"]').click();
-    await page.waitForURL(origin + '/school-discovery/');
+    if (entry === '/') {
+      assert.equal(await page.locator('#learning-journey').count(), 1);
+      for (const href of ['#learning-journey','/trainers/','/foundations/','/school-discovery/']) {
+        assert(await page.locator('a[href="'+href+'"]').count(), 'homepage retains '+href);
+      }
+      if (!javaScriptEnabled) {
+        const routes = page.locator('#sj-fallback a:visible');
+        assert.deepEqual(await routes.evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), courses);
+      }
+    } else {
+      await page.locator('a[href="/school-discovery/"]').click();
+      await page.waitForURL(origin + '/school-discovery/');
+    }
     const model = page.locator('#school-discovery'), source = model.locator('#strip2'), target = model.locator('#strip1');
     const result = model.locator('#equals'), toggle = model.locator('#toggle-strips');
     if (!javaScriptEnabled) {
@@ -39,6 +52,18 @@ async function run(browser, origin, width, javaScriptEnabled) {
     }
     assert(await source.isEnabled());
     const difference = async () => (await source.boundingBox()).y - (await target.boundingBox()).y;
+    if (entry === '/') {
+      const bounds = await toggle.boundingBox();
+      assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.height,
+        'primary action inside the initial viewport at '+viewport.width+'px');
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      // page.mouse.click deliberately avoids Playwright's automatic scroll-into-view.
+      await page.mouse.click(bounds.x + bounds.width/2, bounds.y + bounds.height/2);
+      assert.match(await result.innerText(), /Вы совместили/);
+      assert(Math.abs(await difference()) < 1);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      await toggle.click();
+    }
     await source.scrollIntoViewIfNeeded();
     const initial = await difference();
     assert(initial > 20, 'bands start separate');
@@ -79,7 +104,7 @@ async function run(browser, origin, width, javaScriptEnabled) {
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.match(await result.innerText(), /Вы совместили/);
     assert(Math.abs(await difference()) < 1);
-    assert.equal(new URL(page.url()).pathname, '/school-discovery/', 'alignment does not navigate away');
+    assert.equal(new URL(page.url()).pathname, entry, 'alignment does not navigate away');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   } finally { await context.close(); }
 }
@@ -90,7 +115,11 @@ async function run(browser, origin, width, javaScriptEnabled) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH, headless:true});
     const origin = 'http://127.0.0.1:' + server.address().port;
-    for (const width of [320,1280]) for (const enabled of [true,false]) await run(browser,origin,width,enabled);
-    console.log('SCHOOL_DISCOVERY_BROWSER_OK: root entry, keyboard, touch drag, partial drag, two-way movement, and no-JS explanation at 320/1280');
+    for (const [width,height] of [[320,740],[390,844],[1280,900]]) {
+      for (const enabled of [true,false]) {
+        for (const entry of ['/','/school-discovery/']) await run(browser,origin,{width,height},enabled,entry);
+      }
+    }
+    console.log('SCHOOL_DISCOVERY_BROWSER_OK: both pages at 320/390/1280, initial-screen action, keyboard, touch, partial drag, no-JS explanation and seven course links');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode=1; });

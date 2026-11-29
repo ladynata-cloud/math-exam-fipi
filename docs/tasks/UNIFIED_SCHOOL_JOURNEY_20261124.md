@@ -69,3 +69,10 @@ The existing home route links to `/school-discovery/`. The workshop uses Fable 5
 The workshop links back to the existing `/#learning-journey` form and the authenticated cabinet. Grade choices point to the current foundations, school courses and examination pages. Families can reach `/lessons/` and teachers can reach `/pedagogam/` directly. The existing home page keeps its title, canonical, course links and learning navigation.
 
 Approval covers the optional pilot in the single grouped staging candidate. The existing #749 exact-composition workflow records a historical main revision (`901bf101`); it does not certify a newer production release. The author will review the grouped version before publication. Run `tools/school-discovery.browser.cjs` with the pinned Playwright setup in the school-journey workflow. The existing school-journey, fraction bridge, no-JS and public lesson entrance gates also cover the handoff.
+
+
+### Root entry for the grouped review
+
+The owner's next review stage includes the same workshop in the first viewport of the ordinary `/` page. The original H1, canonical, three hero route links, account link, seven static course destinations and the school route form are preserved. The mobile header exposes the original links in a horizontally scrollable row, with keyboard access. Children can line up the strips and separate them without leaving the page. Grade links, family lessons and teacher materials follow the activity.
+
+The marked model inside `school-discovery/index.html` is the shared source. After editing it, run `node tools/sync-school-discovery.cjs --write` to update the root copy; CI runs `--check`. Both entry points use the same stylesheet and interaction code. Fixed-edition books retain their prior front page. Scope is the single grouped candidate for author review before production publication.

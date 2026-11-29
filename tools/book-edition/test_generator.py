@@ -357,6 +357,10 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual(raw.count(fragment), 1)
         stripped = builder.strip_public_school_home(raw)
         self.assertEqual(builder.strip_public_school_home(stripped), stripped)
+        # SHA-256 of the full original index.html at 85a99711 (before #749).
+        self.assertEqual(hashlib.sha256(stripped.encode()).hexdigest(),
+                         "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
+        self.assertIn(builder.BOOK_HOME_HERO, stripped)
         self.assertIn(builder.BOOK_HOME_CTA, stripped)
         self.assertIn('href="/foundations/">Начать с основ', stripped)
         self.assertIn('id="where-to-start"', stripped)
@@ -381,9 +385,46 @@ class GeneratorTests(unittest.TestCase):
         page = output[edition.prefix + "index.html"]
         self.assertNotIn(b"learning-journey", page)
         self.assertNotIn(b"school-journey-home", page)
+        self.assertNotIn(b"school-discovery", page)
+        self.assertNotIn(b"school-home:", page)
         self.assertIn(b'where-to-start', page)
         self.assertEqual(len(output), 240)
         self.assertEqual(manifest["storageNamespace"], "mathExamBook:oge-2026-10-31-v2:")
+
+    def test_workshop_boundaries_fail_closed(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES
+        for marker in builder.WORKSHOP_BOUNDARIES:
+            self.assertEqual(raw.count(marker), 1)
+            for substitute in ["", marker + "\n" + marker, marker.replace(" -->", "-->")]:
+                with self.subTest(marker=marker, substitute=substitute), self.assertRaisesRegex(
+                        ValueError, "Public school workshop"):
+                    builder.strip_public_school_home(raw.replace(marker, substitute, 1))
+        for broken in (
+            raw.replace(assets_end, hero_start).replace(hero_start + "\n<section", assets_end + "\n<section"),
+            raw.replace(assets_start, assets_start + "\n<script src=\"/assets/unrelated.js\"></script>"),
+            raw + '<script src="/assets/school-discovery.js"></script>',
+            raw + '<a href="/school-discovery/">Урок</a>',
+            raw.replace(hero_end, "<section></section>\n" + hero_end),
+        ):
+            with self.subTest(broken=broken[-100:]), self.assertRaisesRegex(
+                    ValueError, "Public school workshop"):
+                builder.strip_public_school_home(broken)
+
+    def test_earlier_journey_and_opt_in_pilot_restore_the_same_home(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        expected = builder.strip_public_school_home(raw)
+        assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES
+        before_assets, rest = raw.split(assets_start + "\n")
+        _, rest = rest.split(assets_end + "\n")
+        between, rest = rest.split(hero_start + "\n")
+        _, after_hero = rest.split(hero_end + "\n")
+        old_hero = builder.BOOK_HOME_HERO.replace(builder.BOOK_HOME_CTA, builder.PUBLIC_SCHOOL_HOME_CTA)
+        pilot_hero = old_hero.replace("  </div>\n", builder.PILOT_WORKSHOP_LINK + "  </div>\n", 1)
+        for hero in (old_hero, pilot_hero):
+            with self.subTest(hero=hero):
+                self.assertEqual(builder.strip_public_school_home(before_assets + between + hero + after_hero),
+                                 expected)
 
     def test_no_implicit_write_base(self):
         with self.assertRaisesRegex(ValueError, "explicit full --base"):
