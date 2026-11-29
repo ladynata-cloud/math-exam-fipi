@@ -963,3 +963,68 @@ test('fresh room ignores the legacy draft, previous room ink and an unrelated ro
     assert.ok(f.w.sessionStorage.getItem('mathexam.trainerBoard.v1.' + JSON.stringify([SERVER,oldRoom])).includes('only-A'));
   } finally { f.close(); }
 });
+
+test('terminal rejection preserves a private reloadable draft with no room authority', async () => {
+  const f = await createBoardFixture({role:'teacher'});
+  try {
+    const socket = await f.connect();
+    const legacy = f.w.localStorage.getItem('mathexam.trainerBoard.v1');
+    f.w.history.replaceState({lessonLayout:'wide'}, '', f.w.location.href);
+    f.evaluate("state.pages[0].strokes.push({kind:'text',text:'room B only'})");
+    const roomKey = f.evaluate('sheetKey()');
+    socket.deliver('room:error', {message:'Комната не найдена'});
+    assert.equal(f.w.history.state.lessonLayout, 'wide');
+    assert.notEqual(f.evaluate('sheetKey()'), roomKey);
+    assert.ok(f.w.sessionStorage.getItem(roomKey).includes('room B only'));
+    assert.ok(f.w.sessionStorage.getItem(f.evaluate('sheetKey()')).includes('room B only'));
+    assert.ok(!JSON.stringify(f.w.history.state).includes('fixture-teacher-token'));
+    assert.equal(f.w.localStorage.getItem('mathexam.trainerBoard.v1'), legacy);
+  } finally { f.close(); }
+});
+
+test('a failed private draft write leaves the selected backup and live room intact', async () => {
+  const f = await createBoardFixture({role:'teacher'});
+  try {
+    await f.connect();
+    f.evaluate("state.pages[0].strokes.push({kind:'text',text:'only B'})");
+    f.evaluate("recovery.copies.push({roomId:'A',at:'fixture',snapshot:{pages:[{id:'only-A',strokes:[]}]}});refreshRoomNotice()");
+    f.w.confirm=()=>true;
+    const setItem=f.w.Storage.prototype.setItem;
+    f.w.Storage.prototype.setItem=function(k,v){
+      if(k.includes('.draft.'))throw new f.w.DOMException('Quota exceeded','QuotaExceededError');
+      return setItem.call(this,k,v);
+    };
+    const roomKey=f.evaluate('sheetKey()');
+    f.w.document.getElementById('roomRecoveryRestore').click();
+    assert.equal(f.evaluate('roomReady()'),true);
+    assert.equal(f.evaluate('sheetKey()'),roomKey);
+    assert.equal(f.snapshot().pages[0].strokes[0].text,'only B');
+    assert.ok(f.w.sessionStorage.getItem(roomKey).includes('only B'));
+    assert.equal(f.evaluate('selectedRecovery().snapshot.pages[0].id'),'only-A');
+    assert.ok(f.w.document.getElementById('roomRecoveryText').textContent.includes('сохранить'));
+  } finally { f.close(); }
+});
+
+
+test('terminal rejection still detaches and warns when private storage is full', async () => {
+  const f = await createBoardFixture({role:'teacher'});
+  try {
+    const socket = await f.connect();
+    const roomKey = f.evaluate('sheetKey()');
+    const legacy = f.w.localStorage.getItem('mathexam.trainerBoard.v1');
+    const setItem = f.w.Storage.prototype.setItem;
+    f.w.Storage.prototype.setItem = function(key,value) {
+      if(key.includes('.draft.'))throw new f.w.DOMException('Full','QuotaExceededError');
+      return setItem.call(this,key,value);
+    };
+    f.evaluate("state.pages[0].strokes.push({kind:'text',text:'private B'})");
+    socket.deliver('room:error',{message:'Нет доступа к комнате'});
+    assert.equal(f.evaluate('shared.socket'),null);
+    assert.equal(f.evaluate('shared.roomId'), '');
+    assert.notEqual(f.evaluate('sheetKey()'),roomKey);
+    assert.equal(f.evaluate('canWrite()'),true);
+    assert.ok(f.w.sessionStorage.getItem(roomKey).includes('private B'));
+    assert.ok(f.w.document.getElementById('roomRecoveryText').textContent.includes('Не закрывайте вкладку'));
+    assert.equal(f.w.localStorage.getItem('mathexam.trainerBoard.v1'),legacy);
+  } finally { f.close(); }
+});

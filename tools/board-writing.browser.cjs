@@ -889,6 +889,37 @@ async function roomIsolation(browser, siteOrigin, boardOrigin) {
   await drawStroke(teacher,'pen',{x:180,y:220},{x:260,y:280});
   await sameBoard(teacher, b.page, 'B receives its own drawing and trainer');
   const bInk = await rawPages(b.page);
+  // Restore a synthetic private backup from A while B is still a live room.
+  const second = teacher.url();
+  const legacy = await teacher.evaluate(() => localStorage.getItem(KEY));
+  const bKey = await teacher.evaluate(() => sheetKey());
+  const aBackup = await a.page.evaluate(() => publicSnapshot());
+  await teacher.evaluate(backup => {
+    recovery.copies.push({roomId:'synthetic-A',at:'fixture',snapshot:backup});
+    persistRecovery();refreshRoomNotice();
+  }, aBackup);
+  teacher.once('dialog',dialog=>dialog.accept());
+  await teacher.locator('#roomRecoveryRestore').click();
+  await teacher.waitForFunction(()=>!shared.roomId);
+  assert.equal(await rawPages(teacher),aInk);
+  await teacher.reload({waitUntil:'domcontentloaded'});
+  await teacher.waitForFunction(()=>typeof shared==='object' && !shared.roomId);
+  assert.equal(await rawPages(teacher),aInk,'private backup A survives reload in B’s former tab');
+  assert.equal(await teacher.evaluate(()=>localStorage.getItem(KEY)),legacy);
+  assert.equal(await teacher.evaluate(()=>shared.socket),null);
+  assert.equal(await rawPages(b.page),bInk);
+  assert.equal(await teacher.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).pages[0].strokes[0].objectId,bKey),
+               JSON.parse(bInk)[0].strokes[0].objectId);
+  await teacher.goto(second,{waitUntil:'domcontentloaded'});
+  await teacher.waitForFunction(()=>roomReady());
+  assert.equal(await rawPages(teacher),bInk,'B still opens with its own authoritative ink');
+  await teacher.evaluate(()=>shared.socket.emit('room:join',{...roomPayload(),role:'teacher',token:'invalid-synthetic-token',proto:2}));
+  await teacher.waitForFunction(()=>!shared.roomId && !shared.socket);
+  await teacher.reload({waitUntil:'domcontentloaded'});
+  await teacher.waitForFunction(()=>typeof shared==='object' && !shared.roomId);
+  assert.equal(await rawPages(teacher),bInk,'terminal room error and reload retain B privately');
+  assert.equal(await teacher.evaluate(()=>localStorage.getItem(KEY)),legacy);
+
   assert.equal(await rawPages(a.page), aInk);
   await teacher.goto(first,{waitUntil:'domcontentloaded'});
   await connected(teacher);
@@ -896,7 +927,7 @@ async function roomIsolation(browser, siteOrigin, boardOrigin) {
   assert.equal(await rawPages(teacher), aInk);
   assert.equal(await rawPages(b.page), bInk);
   for (const s of [a,b,owner]) await s.context.close();
-  console.log('PASS A to B to A: fresh sheets, different trainers, retired event, same teacher tab');
+  console.log('PASS A to B to A: isolated sheets and trainers, private backup and terminal error across reload, original B retained');
 }
 
 async function diagnostics() {
