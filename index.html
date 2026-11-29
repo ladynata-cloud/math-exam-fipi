@@ -38,6 +38,11 @@
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/math-home.css?v=20261105">
+<link rel="stylesheet" href="/assets/school-journey-home.css">
+<script defer src="/learning/division-course-map.js?v=multiplication-complete-20261019"></script>
+<script defer src="/learning/preparation-map.js?v=multiplication-complete-20261019"></script>
+<script defer src="/learning/school-journey.js?v=20261124-pilot3"></script>
+<script defer src="/assets/school-journey-home.js?v=20261125-pilot4"></script>
 <style>
   .actions { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0; }
   #where-to-start { margin-top:36px; }
@@ -56,6 +61,10 @@
   }
 </style>
 <link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">
+<!-- school-home:assets-start -->
+<link rel="stylesheet" href="/assets/school-discovery-model.css">
+<script defer src="/assets/school-discovery.js"></script>
+<!-- school-home:assets-end -->
 <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
 </head>
 <body class="math-home">
@@ -82,12 +91,70 @@
 </header>
 
 <main id="main-content">
-<section class="hero" aria-labelledby="math-heading"><div class="container">
-  <div class="hero-inner">
-    <p class="kicker">5–11 классы · Бесплатно · В своём темпе</p>
-    <h1 id="math-heading">Тренажёры по математике</h1>
-    <p class="lead">От деления столбиком до ОГЭ и ЕГЭ.<br>Выберите тему, разберите пример и попробуйте сами.</p>
-    <div class="actions"><a class="btn" href="/trainers/">Выбрать тренажёр</a><a class="btn secondary" href="/foundations/">Начать с основ</a></div>
+<!-- school-home:hero-start -->
+<section class="hero" id="school-discovery" aria-labelledby="math-heading"><div class="container">
+  <div class="workshop-layout">
+    <div class="hero-inner">
+      <p class="kicker">5–11 классы · Бесплатно · В своём темпе</p>
+      <h1 id="math-heading">Тренажёры по математике</h1>
+      <p class="home-question">Что длиннее: половина или две четверти?</p>
+      <p class="home-instruction" id="strip-instructions">Посмотрите, где заканчивается каждая полоска.</p>
+    </div>
+<!-- school-discovery:model-start -->
+      <div class="demo" role="group" aria-labelledby="model-heading">
+        <h2 id="model-heading">Сравните полоски</h2>
+        <div class="strip-container" data-strip-stage>
+          <div class="scale" aria-hidden="true"><span>0</span><span>1 целое</span></div>
+          <div class="strip"><div class="strip-track" aria-hidden="true"></div><div class="strip-visual" id="strip1" aria-label="Половина целого"><span class="segment" data-value="0.5"><span class="segment-label">½</span></span></div></div>
+          <div class="strip"><div class="strip-track" aria-hidden="true"></div><button class="strip-visual" type="button" id="strip2" disabled aria-label="Наложить две четверти на половину" aria-describedby="strip-help"><span class="segment" data-value="0.25"><span class="segment-label">¼</span></span><span class="segment" data-value="0.25"><span class="segment-label">¼</span></span></button></div>
+        </div>
+        <p id="strip-help" class="sr-only">Нажмите Enter, чтобы совместить полоски, или перемещайте нижнюю полоску стрелками вверх и вниз.</p>
+        <p class="strip-equals" id="equals" role="status" aria-live="polite"></p>
+        <div class="demo-actions" hidden><button type="button" id="toggle-strips" aria-controls="strip2 equals">Наложить полоски</button></div>
+        <details class="static-answer"><summary>Проверить сравнение</summary><p>Обе полоски начинаются и заканчиваются в одних и тех же точках шкалы. Две четверти равны одной половине.</p></details>
+      </div>
+<!-- school-discovery:model-end -->
+  </div>
+  <div class="home-workshop-nav">
+    <div class="actions"><a class="btn" href="#learning-journey">Найти свой учебный маршрут</a><a class="btn secondary" href="/trainers/">Выбрать тренажёр</a><a class="btn secondary" href="/foundations/">Начать с основ</a></div>
+    <a href="/school-discovery/">Открыть мастерскую отдельно</a>
+    <a href="/school-discovery/atlas/">Карта навыков</a>
+  </div>
+  <div class="home-school-links">
+    <nav aria-label="Занятия по классу">
+      <a href="/foundations/"><strong>5–6 классы</strong> Числа и дроби</a>
+      <a href="/courses/"><strong>7–9 классы</strong> Школьный курс</a>
+      <span><strong>10–11 классы</strong> ЕГЭ · <a href="/ege-baza/">База</a> · <a href="/ege-profil/">Профиль</a></span>
+    </nav>
+    <nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>
+  </div>
+</div></section>
+<!-- school-home:hero-end -->
+<section class="section sj" id="learning-journey" aria-labelledby="sj-heading"><div class="container">
+  <p class="kicker">Бесплатно · Без обязательной регистрации</p>
+  <h2 id="sj-heading">Мой маршрут по математике</h2>
+  <p>Выберите цель и текущую тему. Можно начинать с любой точки, возвращаться к основам и продолжать работу в знакомом курсе.</p>
+  <p class="sj-note">Первая версия общей карты. Короткие пробы помогают выбрать занятие; они не заменяют полную диагностику. Старшие темы пока соединены ссылками на действующие курсы.</p>
+  <div id="sj-fallback" role="navigation" aria-label="Быстрые переходы к учебным курсам"><p><strong>Быстрые переходы:</strong> <a href="/foundations/">Основы</a> · <a href="/equations/linear-pilot/">Уравнения</a> · <a href="/geometry-course/">Геометрия</a> · <a href="/courses/">Курсы по классам</a> · <a href="/oge/">ОГЭ</a> · <a href="/ege-baza/">ЕГЭ база</a> · <a href="/ege-profil/">ЕГЭ профиль</a></p></div>
+  <div id="sj-details" hidden>
+    <div class="sj-controls">
+      <label>Моя цель<select id="sj-goal"></select></label>
+      <label>Тема, с которой хочу начать<select id="sj-topic"></select></label>
+    </div>
+    <div class="sj-columns">
+      <div class="sj-card">
+        <h3 id="sj-title"></h3><p>Открыть действующие учебные материалы:</p><ul id="sj-resources"></ul>
+        <div id="sj-before-wrap"><p>Если здесь трудно, можно проверить:</p><ul id="sj-before"></ul></div>
+        <p id="sj-probe-note"></p><form id="sj-probe" novalidate></form>
+        <div id="sj-result" role="status" aria-live="polite" hidden></div>
+      </div>
+      <div class="sj-card">
+        <h3>Рекомендуемая последовательность</h3><p>Это не обязательные ступени. Можно выбрать любую тему и сразу перейти к экзамену или учебнику.</p>
+        <details><summary>Показать карту тем для моей цели</summary><ol id="sj-map"></ol></details>
+        <p id="sj-target"></p><p id="sj-storage" class="sj-note"></p>
+        <p><a href="/trainers/oge-basics/multiplication-division/arzhenikov-map.html#journey">Открыть пространственную карту Арженикова</a></p>
+      </div>
+    </div>
   </div>
 </div></section>
 <section class="section home-directions" aria-labelledby="where-to-start"><div class="container">

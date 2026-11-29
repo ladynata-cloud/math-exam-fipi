@@ -20,6 +20,9 @@ taskSources['trainers/like-terms-factory.html']='72b8c03dcdd824979500c02ed662344
 // The fraction controls were reviewed on this immutable published source. Keep
 // the complete inline engine and static controls comparison, including fixes.
 taskSources['trainers/oge-basics/fraction-meaning.html']='7a876fa9b80f22df458348d5460fdd940dc8cac3';
+// Exact reviewed source for number-line state and hint expiry. Preserve
+// the complete inline engine and controls; this is not a generic exemption.
+taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c937a272c23677';
 // PR #539/#548 behavior plus the reviewed explanation-only accuracy correction.
 // Exact source: 679421ce3057ffbcdab89b80fcd591337f67f9e8.
 // Evidence: docs/tasks/OGE9_EXPLANATION_ACCURACY_20261116.md and its report.
@@ -49,7 +52,7 @@ const foundationAuditScripts={
   "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": "1fd0ad712d475a8ec0d209df540ccb547ca6d9a4947bc5cf3977598af6a3d69a",
   "trainers/oge-basics/decimal-add-subtract.html": "5b29dec7331f20a06d1b4d2f13e3b1cc1e8037176c61875e63cf22f9d5d35e82",
   "trainers/oge-basics/fraction-common-denominator.html": "35d28ebf601603246777c91af8e46b7c23f54ccba32de45387acc9d57c90da5c",
-  "trainers/oge-basics/fraction-meaning.html": "79a9cc5f34d364d97ba341c718dab8aa3ee60e5edc82f86493740fe6173f35a7",
+  "trainers/oge-basics/fraction-meaning.html": "0de77144d86640682f0134832c4ac4ea26583ca6f08c55a8b9cde89b55e9f50b",
   "trainers/oge-basics/index.html": "bf06d6a1e1b657d1db183168bf9b8f647369b401a84e314e9b89543a7b3826bc",
   "trainers/oge-basics/multiplication-division.html": "13d8c60bdaadb67805ee7bc642af7a733d5c56a6782ea3fc60da0fc35a9ac193",
   "trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html": "f88b8b368ef68bc871c66b33ee387550eecf00148cfa7b76d829e6e9be311d94",
@@ -65,7 +68,7 @@ const foundationAuditScripts={
   "trainers/oge-basics/negative-number-line.html": "684aafc6f79aa1d2ecf6e5d523ba440eaef41990723835c49e65c401355598ff",
   "trainers/oge-basics/order-of-operations.html": "31809bfb5ec6f25865cc9b5e6f64adec7a43e6b5f15875da688a62cf91708958",
   "trainers/oge-basics/rounding.html": "b55415ff9db22b14147ed725f9fabca9f7196acb3c5946fb923a45ea04d50c23",
-  "trainers/oge-basics/units-area.html": "88468737e4f1ed5c06b8ba9363bdb06eada8f5e3380268b96cdc4b0632f00163",
+  "trainers/oge-basics/units-area.html": "9af5c76291c5a38a1580068efc05ac4b6c211c083e024679ad4a8d12540055f2",
   "trainers/oge-basics/units-length-time.html": "8cfa0c0556040ac07e629010814d0c5e8fc93558c6277e5cc0bad94017cf2a51"
 };
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');

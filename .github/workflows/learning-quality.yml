@@ -13,6 +13,7 @@ on:
       - 'geometry-course/data/course.json'
       - 'geometry-course/atlas/**'
       - 'foundations/**'
+      - 'tools/foundations-starter-*'
       - 'grade7/geometry-rebuild/**'
       - 'ege-baza/path/**'
       - 'trainers/learning-bridge.js'
@@ -157,6 +158,10 @@ jobs:
           node --test tools/learning-legacy-geometry-helper.dom.cjs
           node --test tools/geometry-object-labels.test.cjs
           node --test tools/geometry/object-labels.test.cjs
+      - name: Foundations grades 5–6 mathematics and pupil journey
+        run: |
+          node --test tools/foundations-starter-independence.test.cjs tools/foundations-starter-corridor.test.cjs
+          node tools/foundations-starter-journey.browser.cjs
       - name: Division diagnostic mobile and saved-state regression
         env:
           DIVISION_DIAGNOSTIC_OUTPUT_DIR: ${{ runner.temp }}/division-diagnostic-evidence

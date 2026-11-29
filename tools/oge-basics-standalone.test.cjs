@@ -340,3 +340,33 @@ test('the public quotient ruler fits whole divisors and records division with re
  assert(get('feedback').querySelector('.solution'));
  assert(!get('writtenRemainder').hidden);
 });
+
+test('two area scales reuse 100 cells and reserve credit for the independent conversion', async t => {
+ const {d,w} = await mount(t,'units-area.html');
+ d.querySelector('.bs-navigation [data-route="learn"]').click();
+ [...d.querySelectorAll('#lessonQuestion button')].find(b=>b.textContent==='Площадь').click();
+ d.querySelector('#lessonNext').click();
+ const panel=d.querySelector('[data-area-rows]');
+ const button=action=>panel.querySelector('[data-area-action="'+action+'"]');
+ const grid=panel.querySelector('[data-area-grid]'), count=panel.querySelector('[data-area-count]');
+ const progress=()=>JSON.stringify(w.__trainerDebug.state().learnDone);
+ const initial=progress();
+ assert.equal(grid.children.length,100);
+ assert.equal(grid.querySelectorAll('button,input,[tabindex]').length,0);
+ button('row').click();
+ assert.equal(grid.querySelectorAll('.filled').length,10);
+ assert.match(count.textContent,/10 см²/);
+ button('reset').click();
+ assert.equal(grid.querySelectorAll('.filled').length,0);
+ button('all').click(); assert.match(count.textContent,/100 см²/);
+ button('scale').click(); assert.equal(grid.querySelectorAll('.filled').length,0);
+ button('all').click(); assert.match(count.textContent,/100 дм²/);
+ assert.equal(grid.children.length,100); assert.equal(progress(),initial);
+ const input=d.querySelector('#lessonQuestion input'), check=d.querySelector('#lessonQuestion button');
+ input.value='200'; check.click();
+ assert.match(d.querySelector('#lessonFeedback').textContent,/Сколько рядов/);
+ assert.doesNotMatch(d.querySelector('#view-learn').textContent,/20\s*000/);
+ assert.equal(progress(),initial);
+ input.value='20 000'; check.click();
+ assert.notEqual(progress(),initial); assert(!d.querySelector('#lessonNext').disabled);
+});
