@@ -165,6 +165,11 @@
     const lessons = window.MathExamFoundation56Content;
     if (!root || !controller || !Array.isArray(lessons) || !lessons.length) return;
 
+    const address = new URL(window.location.href);
+    const requested = address.searchParams.get('lesson');
+    const explicitLesson = lessons.some(lesson => lesson.id === requested);
+    if (explicitLesson && lessons[controller.view().lessonIndex].id !== requested) controller.act('choose', requested);
+
     const activity = byId('f56-activity'), feedback = byId('f56-feedback'), actions = byId('f56-actions');
     const nav = byId('f56-lessons'), results = byId('f56-results');
     const buttons = new Map(), labels = new Map();
@@ -495,7 +500,14 @@
       if (clicked.dataset.action === 'choose') showPanel('lesson', null, false);
       controller.act(clicked.dataset.action, clicked.dataset.value || clicked.dataset.lesson || clicked.dataset.targetLesson);
       render(true);
-      if (clicked.dataset.action === 'choose') byId('f56-lesson-title').focus();
+      if (clicked.dataset.action === 'choose') {
+        if (explicitLesson) {
+          const current = new URL(window.location.href);
+          current.searchParams.set('lesson', lessons[controller.view().lessonIndex].id);
+          history.replaceState(history.state, '', current);
+        }
+        byId('f56-lesson-title').focus();
+      }
     });
     root.addEventListener('submit', event => {
       if (event.target.matches('.f56-bounds-form')) {

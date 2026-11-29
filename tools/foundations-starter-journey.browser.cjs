@@ -255,12 +255,41 @@ async function allWorkedModels(browser, origin) {
   } finally { await context.close(); }
 }
 
+async function enterChosenLesson(browser, origin) {
+  const context = await browser.newContext({ viewport: {width:320,height:740} });
+  const page = await context.newPage();
+  try {
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.goto(origin + '/school-discovery/');
+    await page.getByRole('link', {name:'Сложить доли одной полоски'}).click();
+    const course = page.locator('#course-5-6');
+    await page.locator('#course-5-6[data-lesson-id="fraction-add"]').waitFor();
+    const draft = page.locator('#f56-answer');
+    await draft.fill('2/5');
+    await page.goto(origin + '/school-discovery/atlas/#area/school/skill/ratio');
+    await page.getByRole('link',{name:'Решить задачу на пропорцию'}).click();
+    await page.locator('#course-5-6[data-lesson-id="proportion"]').waitFor();
+    await chooseLesson(course,'fraction-add');
+    assert.equal(new URL(page.url()).searchParams.get('lesson'),'fraction-add');
+    assert.equal(await draft.inputValue(),'2/5');
+    await page.reload();
+    await page.locator('#course-5-6[data-lesson-id="fraction-add"]').waitFor();
+    assert.equal(await draft.inputValue(),'2/5');
+    await page.goto(origin + '/foundations/?lesson=unknown#course-5-6');
+    await page.locator('#course-5-6[data-lesson-id="fraction-add"]').waitFor();
+    const report = await page.evaluate(() => window.MathExamFoundation56.view().statuses);
+    assert.ok(Object.values(report).every(s => !['supported','independent'].includes(s)));
+    console.log('PASS workshop and atlas open the chosen skill, preserving drafts and results after reload');
+  } finally { await context.close(); }
+}
+
 (async () => {
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
   let browser;
   try {
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, headless: true });
     const origin = 'http://127.0.0.1:' + server.address().port;
+    await enterChosenLesson(browser, origin);
     for (const width of [320, 1280]) await exercise(browser, origin, width);
     await allWorkedModels(browser, origin);
   } finally {

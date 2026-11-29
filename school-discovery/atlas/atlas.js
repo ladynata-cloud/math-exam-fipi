@@ -121,7 +121,11 @@
       const lab = atlas.labs[node.id];
       extras.append(link(labUrl(lab),lab === 'witness' ? 'Найти контрпример' : 'Исследовать разности'));
     }
-    if (area === 'school' && !preview) extras.append(link('/foundations/#course-5-6','Открыть практикум 5–6 классов'));
+    if (!preview && ['foundations','school'].includes(area)) {
+      for (const [lessonId,label] of atlas.foundationLessons[node.id] || []) {
+        extras.append(link('/foundations/?lesson=' + lessonId + '#course-5-6',label));
+      }
+    }
     if (node.id === 'stereo') extras.append(link(publicUrl('/stereo-course/textbook/'),'Открыть учебник по стереометрии'));
     const next = graph.next(area,node.id);
     if (next) extras.append(link(trail(atlas.areaFor(area,next.id),null,next.id),'Дальше по маршруту · ' + next.title));
