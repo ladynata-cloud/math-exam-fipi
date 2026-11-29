@@ -2724,9 +2724,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-meaning.html": {
-      "beforeSha256": "8c9d8c6fe7734e25566c913944829bef08dd62617f70fbfb6f6f9ae4096e8040",
-      "afterSha256": "aecd20992589f388cf11c163d590dff8e6eb7dd06302eab3e0424769c39b6f8e",
-      "placement": "before-head-close"
+      "beforeSha256": "8039ca6904e9caf5b416c96c803bc17a5a249d7d1000c1e89524eced0df4263d",
+      "afterSha256": "e0a73fa99035e320fadf7a130f90037a0a3e9b00aeb99d1ac927580930dde6ef",
+      "placement": "before-head-close",
+      "sourceSha": "3a23bc65bf7ba599b65d546887eaca05dcddbd34"
     },
     "trainers/oge-basics/index.html": {
       "beforeSha256": "ea88fae8bb68fb1cb7c5f7465b9e3d13933fac7372cc198e39f41db4aa46ecb6",
@@ -2939,10 +2940,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/index.html": {
-      "beforeSha256": "a88d457a045dd487cfc687ce89edaa20fead66a9532098bb6a63000ee98f5c91",
-      "afterSha256": "d583aa3dc190e3c52a94846ed87b572c4ae0736969259e0adb5fcb322b79d70f",
+      "beforeSha256": "22d9b1073e9eb1e3db0fd2cf9d5a7ca3647244cc40fa7fded6c51474ac41d118",
+      "afterSha256": "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
       "placement": "before-head-close",
-      "sourceSha": "963b065da3b6d7966da3cbfe08467af49cd3aef3"
+      "sourceSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41"
     },
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": {
       "beforeSha256": "01685c0be741a9e8002822cd04ed2261456a17e19b856797ab0686d09031511e",
@@ -6980,7 +6981,7 @@
       "boundary": "Exact committed source identity only; not mathematical or publication approval."
     },
     {
-      "sourceBaseSha": "963b065da3b6d7966da3cbfe08467af49cd3aef3",
+      "sourceBaseSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41",
       "previousSourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151",
       "task": "docs/tasks/SEO_ARITHMETIC_HUB_FABLE_20261129.md",
       "changedPaths": [
@@ -7008,6 +7009,28 @@
       ],
       "reason": "Bind the reviewed number-line state and hint expiry through reconnect and control transfer.",
       "bindingScope": "Per-page source binding for the shared number-line trainer."
+    },
+    {
+      "sourceBaseSha": "3d1fb25cc9d367f8ac8e2f629acd6d0c2369b166",
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "task": "docs/tasks/UNIFIED_SCHOOL_JOURNEY_20261124.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-meaning.html"
+      ],
+      "reason": "Bind the exact reviewed noscript paper prerequisite, leaving the interactive lesson and navigator scripts unchanged.",
+      "bindingScope": "Per-page sourceSha; global base and shared runtime unchanged.",
+      "boundary": "Exact committed source identity only; not mathematical or publication approval."
+    },
+    {
+      "sourceBaseSha": "3a23bc65bf7ba599b65d546887eaca05dcddbd34",
+      "previousSourceSha": "3d1fb25cc9d367f8ac8e2f629acd6d0c2369b166",
+      "task": "docs/tasks/UNIFIED_SCHOOL_JOURNEY_20261124.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-meaning.html"
+      ],
+      "reason": "Bind the four reviewed standalone fraction corrections; preserve the published bridge and existing navigator pair.",
+      "bindingScope": "Per-page sourceSha; global base and shared runtime unchanged.",
+      "boundary": "Exact committed source identity only; not mathematical or publication approval."
     }
   ],
   "coverageUpdates": [
