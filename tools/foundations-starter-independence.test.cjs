@@ -53,11 +53,18 @@ for (const id of ids) {
       assert.equal(course.view().scaffold.done, true);
     }
     course.act('next');
-    if (course.view().corridor) course.act('bounds', {low: '-100000', high: '100000'});
+    if (course.view().corridor) course.act('bounds', id === 'decimal-ops' ? {low:'3',high:'4'} : {low:'-100000',high:'100000'});
     course.act('hint');
     course.act('answer', lesson.practice.answer);
     assert.equal(course.view().canNext, true);
     course.act('next');
+    if (id === 'decimal-ops') {
+      assert.equal(course.view().stage, 'carry');
+      for (const value of ['3', '5']) {
+        course.act('warmExchange');
+        course.act('warmRemainder', value);
+      }
+    }
     assert.equal(course.view().stage, 'transfer');
     const variant = course.view().transferIndex;
     course.act('answer', Object.keys(lesson.transfer[variant].wrong)[0]);
@@ -95,7 +102,7 @@ test('all six lessons expose actual public practice destinations', () => {
 // Integer ratios avoid importing the product parser or its expected answers.
 const independentAnswers = {
   'place-value': [[4, 1], [5, 1], [12 * 100 + 63, 100], [7 * 1000 + 80, 1000]],
-  'decimal-ops': [[150 + 24, 100], [320 + 15, 100], [580 + 142, 100], [436 + 205, 100]],
+  'decimal-ops': [[150 + 24, 100], [320 + 15, 100], [580 + 142, 100], [436 + 205, 100], [785 + 136, 100], [276 + 358, 100]],
   'fraction-meaning': [[4, 2], [6 * 2, 3], [10 * 2, 5], [12 * 3, 4]],
   'fraction-add': [[3 + 2, 6], [2 + 1, 6], [4 + 3, 10], [1 + 2, 8]],
   ratio: [[15, 1 + 2], [24 * 5, 3 + 5], [100 * 4, 4 + 1], [60 * 2, 2 + 1]],
@@ -115,7 +122,7 @@ for (const [id, expected] of Object.entries(independentAnswers)) {
   test(id + ': every scored answer and named misconception agrees with independent arithmetic', () => {
     const { lessons } = session(), lesson = lessons.find(item => item.id === id);
     const items = [lesson.probe, lesson.practice, ...lesson.transfer];
-    assert.equal(new Set(items.map(item => item.prompt)).size, 4, 'each prompt is a distinct task');
+    assert.equal(new Set(items.map(item => item.prompt)).size, expected.length, 'each prompt is a distinct task');
     for (const [index, question] of items.entries()) {
       assert(equal(ratio(question.answer), expected[index]), question.prompt);
       assert(question.hint.trim(), question.prompt + ': general hint');

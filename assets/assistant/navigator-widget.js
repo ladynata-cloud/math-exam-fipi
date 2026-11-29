@@ -214,6 +214,7 @@
       // Start with the new reply, including its explanation. Jumping to the
       // very bottom can leave only action buttons visible for a long reply.
       log.scrollTop += article.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
+      return article;
     }
     function greet() {
       if (greeted) return;
@@ -260,6 +261,8 @@
       let text = input.value.trim();
       if (!text) { status.textContent = 'Напишите тему или выберите подсказку.'; input.focus(); return; }
       if (text.length > 400) { status.textContent = 'Сократите вопрос до 400 символов.'; return; }
+      const sender = shadow.activeElement;
+      let reply;
       input.value = ''; status.textContent = '';
       try {
         const preceding = dialog;
@@ -273,7 +276,7 @@
         // The local boundary runs first, including the filter for credentials and private links.
         if (!useService.checked || !serviceAvailable() || response.kind === 'privacy' || response.kind === 'cabinet' || /(?:https?:\/\/|пароль|password|логин|пин[- ]?код|bearer |токен|api[-_ ]?key)/i.test(text)) {
           serverState = null;
-          showResponse(response);
+          reply = showResponse(response);
         } else {
           const controller = new AbortController();
           const request = {controller, local:response};
@@ -293,11 +296,11 @@
             const remoteLinks = (Array.isArray(remote.links) ? remote.links : []).map(link => ({
               title:link?.label, url:safeLink(link?.url)
             })).filter(link => link.url && data.catalogue.some(row => row.url === link.url));
-            showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
+            reply = showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
             status.textContent = '';
           } else {
             serverState = null;
-            showResponse(response);
+            reply = showResponse(response);
             status.textContent = 'Серверный ответ недоступен. Показан результат поиска в браузере.';
           }
         }
@@ -305,7 +308,14 @@
       } catch (_) {
         text = ''; status.textContent = 'Не удалось подобрать материал. Попробуйте написать тему и класс.';
       }
-      input.focus();
+      // A delayed answer must respect a new draft or a newer focus choice.
+      const removedChoice = sender && !sender.isConnected && document.activeElement === document.body;
+      if (!open || input.value || (shadow.activeElement !== sender && !removedChoice)) return;
+      if (reply?.querySelector('a, button')) {
+        // Read from the explanation; the next Tab reaches its first lesson or choice.
+        reply.tabIndex = -1;
+        reply.focus({preventScroll:true});
+      } else input.focus();
     }
     function reset(showWelcome) {
       cancelPending(false);

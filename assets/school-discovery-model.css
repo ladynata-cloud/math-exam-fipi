@@ -43,14 +43,74 @@
   #school-discovery .strip { height: 44px; }
 }
 
-/* The existing homepage keeps its own typography, routes and navigation. */
-.math-home .hero#school-discovery { background: #f8f6ee; padding: clamp(32px,5vw,68px) 0 0; color: #1c332a; }
-.math-home #school-discovery .workshop-layout { display: grid; grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr); align-items: center; gap: clamp(34px,5vw,74px); }
-.math-home #school-discovery .hero-inner { padding: 0; border: 0; }
-.math-home #school-discovery .kicker { font-size: .8rem; letter-spacing: .09em; line-height: 1.45; }
-.math-home #school-discovery h1 { font-weight: 400; font-size: clamp(3.3rem,5.4vw,4.65rem); line-height: 1.025; letter-spacing: -.055em; margin: .19em 0 .33em; text-wrap: balance; }
-.math-home #school-discovery .home-question { font-size: clamp(1.2rem,1.85vw,1.6rem); font-weight: 700; line-height: 1.26; margin: 0 0 .3em; }
-.math-home #school-discovery .home-instruction { color: #475a50; font-size: 1.07rem; margin: 0; }
+/* The homepage poses one question, with the existing model as its answer. */
+.math-home .hero#school-discovery {
+  background: #fcfaf4;
+  color: #173c33;
+  padding: clamp(18px, 3vw, 42px) 0 0;
+}
+.math-home #school-discovery .workshop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 68px);
+  padding: clamp(28px, 4.1vw, 58px);
+  border-radius: 12px;
+  background: #193e35;
+}
+.math-home #school-discovery .hero-inner { padding: 0; border: 0; color: #fffaf0; }
+.math-home #school-discovery h1 {
+  margin: 0;
+  color: inherit;
+  font: 700 clamp(1rem, 1.8vw, 1.35rem)/1.25 "PT Sans", system-ui, sans-serif;
+  letter-spacing: -.015em;
+}
+.math-home #school-discovery .kicker {
+  margin: 4px 0 0;
+  color: #cef0d6;
+  font: 400 .9rem/1.35 "PT Sans", system-ui, sans-serif;
+  letter-spacing: 0; text-transform: none;
+}
+.math-home #school-discovery .home-question {
+  max-width: 12em;
+  margin: .52em 0 0;
+  color: #fffaf0;
+  font: 400 clamp(2.6rem, 4.6vw, 4.35rem)/1.05 "PT Serif", Georgia, serif;
+  letter-spacing: -.045em; text-wrap: balance;
+}
+.math-home #school-discovery .home-question em { font-style: normal; }
+.math-home #school-discovery .home-question em:last-child { color: #ffc4a4; }
+.math-home #school-discovery .home-experiment {
+  min-width: 0;
+  background: #fffdf6;
+  padding: clamp(20px, 2.8vw, 38px);
+  border-radius: 7px;
+}
+.math-home #school-discovery .demo { border: 0; box-shadow: none; padding: 0; }
+.math-home #school-discovery .demo h2 {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; overflow: hidden; clip-path: inset(50%);
+}
+.math-home #school-discovery .strip-container { margin: 0; padding: 0; }
+.math-home #school-discovery .demo .strip-equals:not(:empty) { margin-top: 12px; }
+.math-home #school-discovery .home-next-lesson {
+  display: inline-flex;
+  align-items: center; justify-content: space-between;
+  gap: 12px; min-height: 44px;
+  margin-top: 8px; padding: 7px 13px;
+  background: #24543f; color: #fff;
+  border-radius: 5px; font-weight: 700; line-height: 1.2; text-decoration: none;
+}
+.math-home #school-discovery .home-next-lesson:hover { background: #173c2c; }
+.math-home #school-discovery .home-next-lesson:focus-visible { outline: 3px solid #2544ab; outline-offset: 3px; }
+@supports selector(:has(*)) {
+  .math-home #school-discovery .home-experiment:not(:has(.is-aligned, .static-answer[open])) .home-next-lesson { display: none; }
+  .math-home #school-discovery .home-experiment:has(.is-aligned) #toggle-strips {
+    min-height: 44px; padding: 0 2px;
+    color: #24543f; background: transparent; border-color: transparent;
+    text-decoration: underline; text-underline-offset: .18em;
+  }
+}
 .math-home .home-workshop-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; border-top: 1px solid #c7cdc0; border-bottom: 1px solid #c7cdc0; margin-top: clamp(28px,4vw,52px); padding: 10px 0; }
 .math-home #school-discovery .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin: 0; }
 .math-home #school-discovery .actions .btn, .math-home .home-workshop-nav > a { display: inline-flex; align-items: center; width: auto; min-height: 44px; padding: 3px 0; border: 0; border-radius: 0; box-shadow: none; color: #235540; background: transparent; font: inherit; text-decoration: underline; text-underline-offset: .19em; }
@@ -69,12 +129,22 @@
   .math-home .site-header .container { gap: 0; padding-top: 9px; padding-bottom: 0; }
   .math-home .site-header .site-nav { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; gap: 16px; overflow-x: auto; }
   .math-home .site-header .site-nav a { display: inline-flex; align-items: center; flex: none; min-height: 44px; padding: 6px 0; }
-  .math-home .hero#school-discovery { padding: 23px 0 0; }
-  .math-home #school-discovery .workshop-layout { grid-template-columns: 1fr; gap: 16px; }
-  .math-home #school-discovery h1 { font-size: clamp(2.35rem,8.9vw,3.6rem); margin: .12em 0 .24em; }
-  .math-home #school-discovery .home-question { font-size: 1.12rem; }
-  .math-home #school-discovery .home-instruction { font-size: .96rem; }
+  .math-home .hero#school-discovery { padding: 10px 0 0; }
+  .math-home #school-discovery > .container { padding-inline: 12px; }
+  .math-home #school-discovery .workshop-layout { grid-template-columns: 1fr; gap: 16px; padding: 17px 14px 14px; }
+  .math-home #school-discovery .hero-inner { padding-inline: 3px; }
+  .math-home #school-discovery h1 { font-size: 1.02rem; }
+  .math-home #school-discovery .kicker { font-size: .8rem; }
+  .math-home #school-discovery .home-question { max-width: 14em; margin-top: .42em; font-size: clamp(1.92rem, 7.5vw, 3rem); }
+  .math-home #school-discovery .home-experiment { padding: 15px; }
+  .math-home #school-discovery .strip + .strip { margin-top: 12px; }
+  .math-home #school-discovery .demo-actions { margin-top: 12px; }
   .math-home .home-workshop-nav { gap: 0 16px; margin-top: 22px; padding-block: 6px; }
   .math-home #school-discovery .actions { gap: 0 16px; }
   .math-home .home-workshop-nav > a { margin-left: 0; }
+}
+@media (max-width: 420px) {
+  /* The lower rail is empty once both strips occupy the upper one. */
+  .math-home #school-discovery .strip-container.is-aligned { margin-bottom: -56px; }
+  .math-home #school-discovery .is-aligned .strip + .strip .strip-track { visibility: hidden; }
 }

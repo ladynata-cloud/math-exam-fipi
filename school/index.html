@@ -28,6 +28,8 @@
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
 <style>
+.ratio-paper { display: none }
+.ratio-paper:target { display: block }
 /* Detailed Makarychev 9 only: task-first spacing, without changing other courses. */
 #main[data-m9-lesson] .m9-lesson-tools{margin:0 0 18px}
 #main[data-m9-lesson] .m9-lesson-tools .lesson-jumps{margin-top:0}
@@ -56,7 +58,21 @@
   <aside class="sidebar"><p class="eyebrow">Математика · 5–11 классы</p><nav aria-label="Учебная навигация">
    <a href="#home" data-nav="home">Сегодня</a><a href="#courses" data-nav="courses">Курсы 5–11</a><a href="#map" data-nav="map">Карта тем</a><a href="#books" data-nav="books">По учебнику</a><a href="#review" data-nav="review">Повторить</a><a href="#progress" data-nav="progress">Мой прогресс</a><a href="#teacher" data-nav="teacher">Преподавателю</a>
   <a href="../trainers/school-workshop-check/">Итоговые работы 5–11</a><a href="peterson6/">Петерсон · 6 класс · часть 1</a></nav><div class="side-note"><b>Понять → попробовать → вспомнить</b><p>Общий навык можно встретить в разных курсах. Твой результат сохраняется.</p></div><a href="#concept">Как устроена мастерская</a></aside>
-  <div class="workspace"><div class="preview-note">Общие навыки 5–11 классов · Курсы и привязка к учебникам продолжают развиваться.</div><div id="notice" role="status"></div><main id="main" tabindex="-1"></main><footer>Прогресс хранится в этом браузере. Для переноса скачай резервную копию. <a href="#progress">Данные и отчёты</a></footer></div>
+  <div class="workspace"><div class="preview-note">Общие навыки 5–11 классов · Курсы и привязка к учебникам продолжают развиваться.</div><div id="notice" role="status"></div><main id="main" tabindex="-1"><noscript>
+    <article class="ratio-paper" id="lesson/v6f-ratio-split" aria-labelledby="ratio-paper-title">
+      <h1 id="ratio-paper-title">Делим целое в заданном отношении</h1>
+      <p aria-hidden="true">🔵 🔵 🟡 🟡 🟡</p>
+      <p>В каждом звене браслета две синие бусины и три жёлтые. В браслете 20 бусин. Сколько бусин каждого цвета?</p>
+      <details><summary>Разобрать по звеньям</summary>
+        <p>В звене 2 + 3 = 5 бусин. На весь браслет нужно 20 ÷ 5 = 4 звена. Значит, синих 2 × 4 = 8, жёлтых 3 × 4 = 12. Вместе 20!</p>
+      </details>
+      <h2>Теперь твой узор</h2>
+      <p>Собери браслет из 28 бусин. В каждом звене три синие и четыре жёлтые бусины. Сколько синих? А жёлтых?</p>
+      <details><summary>Подсказка</summary><p>Три и четыре — это одно звено. Сколько таких звеньев поместится в 28 бусинах?</p></details>
+      <details><summary>Проверить свой ответ</summary><p>В звене 7 бусин. Получилось 4 звена, значит, синих 12, жёлтых 16. Проверка: 12 + 16 = 28.</p></details>
+      <p><a href="/foundations/#course-5-6">К шести урокам</a></p>
+    </article>
+  </noscript></main><footer>Прогресс хранится в этом браузере. Для переноса скачай резервную копию. <a href="#progress">Данные и отчёты</a></footer></div>
  </div><input hidden type="file" id="file-input" accept=".json,application/json">
  <noscript>Для интерактивных занятий нужен JavaScript.</noscript>
 </body>

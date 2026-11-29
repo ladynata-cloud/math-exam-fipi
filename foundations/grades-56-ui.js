@@ -150,9 +150,80 @@
     return area;
   }
 
+  function exchangePieces(tenths, first, second, exchanged) {
+    const model = el('div', 'f56-exchange-model');
+    model.setAttribute('role','img');
+    const parts = Array(first + second - 10).fill('кусочек').join(', ');
+    const bundled = exchanged ? (tenths ? 'Одна целая' : 'Одна десятая') : 'Десять кусочков';
+    model.setAttribute('aria-label', bundled + ' в рамке. За рамкой: ' + parts + '.');
+    const bundle = el('span', 'f56-exchange-bundle');
+    if (!exchanged) {
+      for (let n = 0; n < 10; n++) {
+        bundle.append(el('i', n < first ? 'f56-exchange-first' : 'f56-exchange-second'));
+      }
+    } else {
+      bundle.classList.add('f56-bundled');
+      bundle.append(el('b', '', tenths ? '1' : '0,1'));
+    }
+    model.append(bundle);
+    for (let n = 10; n < first + second; n++) model.append(el('i', 'f56-exchange-second'));
+    return model;
+  }
+
+  function carryWorkshop(step) {
+    const tenths = step < 2, exchanged = step % 2 === 1;
+    const first = tenths ? 7 : 8, second = tenths ? 6 : 7;
+    const small = tenths ? 'десятых' : 'сотых';
+    const panel = el('section', 'f56-exchange');
+    panel.id = 'f56-warmup';
+    panel.setAttribute('aria-label', 'Тренировка обмена');
+    const subtitle = tenths ? '4,70 + 1,60' : '2,48 + 0,37';
+    panel.append(el('strong', '', subtitle));
+    if (exchanged) panel.append(el('span', 'f56-exchange-equation', tenths
+      ? 'К целым: 4 + 1 + 1 из обмена = 6.' : 'К десятым: 4 + 3 + 1 из обмена = 8.'));
+    panel.append(el('p', '', exchanged ? 'Сколько ' + small + ' осталось за рамкой?' :
+      first + ' + ' + second + ' ' + small + '. Собери десяток.'));
+    panel.append(exchangePieces(tenths, first, second, exchanged));
+    if (!exchanged) {
+      const button = el('button', 'button', 'Обменять 10 ' + small + (tenths ? ' на целую' : ' на десятую'));
+      button.type = 'button'; button.dataset.action = 'warmExchange'; panel.append(button);
+    } else {
+      const choices = el('div', 'f56-micro-choices');
+      for (const value of (tenths ? [2, 3, 4] : [4, 5, 6])) {
+        const button = el('button', 'button', value);
+        button.type = 'button'; button.dataset.action = 'warmRemainder'; button.dataset.value = String(value);
+        choices.append(button);
+      }
+      panel.append(choices);
+    }
+    return panel;
+  }
+
+  // Exchange a bundle while keeping the pupil's own editable answer in the original form.
+  function decimalExchange(index, step) {
+    const tenths = index === 0;
+    const first = tenths ? 8 : 6, second = tenths ? 4 : 5;
+    const small = tenths ? 'десятых' : 'сотых';
+    const unit = tenths ? 'целую' : 'десятую';
+    const panel = el('section', 'f56-exchange');
+    panel.id = 'f56-exchange';
+    const prompt = el('p', '', step === 1
+      ? first + ' + ' + second + ' ' + small + '. Собери десяток.'
+      : tenths ? 'Одна целая и две десятых. Куда прибавишь целую?' : 'Одна десятая и одна сотая. Куда прибавишь десятую?');
+    prompt.id = 'f56-exchange-title';
+    panel.setAttribute('aria-labelledby', prompt.id);
+    const model = exchangePieces(tenths, first, second, step === 2);
+    const act = el('button', 'button', step === 1 ? 'Обменять 10 ' + small + ' на одну ' + unit : 'Исправить мой ответ');
+    act.type = 'button';
+    if (step === 1) act.dataset.action = 'exchange';
+    else act.onclick = () => byId('f56-answer').focus();
+    panel.append(prompt, model, act);
+    return panel;
+  }
+
   const stageNames = {
     probe: 'Проверь себя', worked: 'Разберём пример', practice: 'Потренируйся',
-    transfer: 'Реши новую задачу', done: 'Итог урока'
+    carry: 'Собери десяток', transfer: 'Реши новую задачу', done: 'Итог урока'
   };
   const resultNames = {
     unstarted: 'Пока не начат', started: 'В работе',
@@ -164,6 +235,11 @@
     const controller = window.MathExamFoundation56;
     const lessons = window.MathExamFoundation56Content;
     if (!root || !controller || !Array.isArray(lessons) || !lessons.length) return;
+
+    const address = new URL(window.location.href);
+    const requested = address.searchParams.get('lesson');
+    const explicitLesson = lessons.some(lesson => lesson.id === requested);
+    if (explicitLesson && lessons[controller.view().lessonIndex].id !== requested) controller.act('choose', requested);
 
     const activity = byId('f56-activity'), feedback = byId('f56-feedback'), actions = byId('f56-actions');
     const nav = byId('f56-lessons'), results = byId('f56-results');
@@ -333,46 +409,71 @@
       return form;
     }
 
+    function decimalEstimateLine() {
+      const picture = el('figure', 'f56-decimal-estimate');
+      const axis = el('div', 'f56-decimal-estimate-axis');
+      axis.setAttribute('aria-hidden', 'true');
+      for (const [label,position] of [['3','0%'],['3,2','20%'],['4','100%']]) {
+        const tick = el('span', '', label);
+        tick.style.left = position;
+        axis.append(tick);
+      }
+      picture.append(axis, el('figcaption', '', 'От 3,2 до 4 — ещё 0,8. Прибавляем 0,15: это меньше, чем 0,8.'));
+      return picture;
+    }
+
     function corridorQuestion(question, v) {
       const c = v.corridor;
       const area = el('div', 'f56-corridor');
       area.id = 'f56-corridor';
       area.dataset.corridorStep = c.step;
-      area.append(el('p', 'f56-prompt', question.prompt));
+      if (c.previousCompleted) {
+        area.append(el('p', 'f56-prompt', question.prompt), el('p', '', 'Точный ответ уже проверен. Можно перейти к новой задаче.'));
+        return area;
+      }
+      if (!c.natural) area.append(el('p', 'f56-prompt', question.prompt));
       const estimate = el('fieldset', 'f56-estimate');
-      estimate.append(el('legend', '', 'Мой коридор'));
+      estimate.append(el('legend', '', 'Прикидка до вычисления'));
       if (c.step === 'bounds') {
         const form = el('form', 'f56-bounds-form');
-        const prompt = el('p', '', 'Прикинь, между какими числами получится ответ. Точно считать будем после.');
+        const prompt = el('p', 'f56-prompt', c.natural
+          ? 'Между какими двумя соседними натуральными числами находится сумма 3,2 + 0,15?'
+          : question.estimate === 'pie-pieces' ? 'Какую часть пирога займут оба куска? Выбери два числа, между которыми ты ожидаешь ответ. Можно использовать 0, 1 и дроби.'
+          : 'Выбери два числа для прикидки: от какого до какого значения ты ожидаешь ответ?');
         const fields = el('div', 'f56-bounds-inputs');
-        for (const [id, label, value] of [['f56-lower', 'Нижняя граница', c.low], ['f56-upper', 'Верхняя граница', c.high]]) {
+        for (const [id, label, value] of [['f56-lower', c.natural ? 'Меньшее число' : 'От какого числа?', c.low], ['f56-upper', c.natural ? 'Большее число' : 'До какого числа?', c.high]]) {
           const fieldLabel = el('label', '', label);
           const input = el('input');
           input.id = id;
           input.type = 'text';
+          if (c.natural) input.inputMode = 'numeric';
           input.value = value;
           input.autocomplete = 'off';
           input.spellcheck = false;
           fieldLabel.htmlFor = id;
           fieldLabel.append(input); fields.append(fieldLabel);
         }
-        const submit = button('Сохранить границы', 'bounds', true);
+        const submit = button('Проверить', 'bounds', true);
         submit.type = 'submit';
         estimate.append(prompt, fields, submit);
+        if (c.natural && c.attempted) estimate.append(decimalEstimateLine());
         form.append(estimate); area.append(form);
       } else {
         const range = el('div', 'f56-bound-axis');
         range.setAttribute('aria-hidden', 'true');
         range.append(el('span', '', c.low), el('span', '', c.high));
-        const saved = el('p', '', 'Твои границы — от ' + c.low + ' до ' + c.high + ' включительно.');
-        estimate.append(saved, range);
+        const saved = el('p', '', c.natural
+          ? 'Твоя прикидка: сумма больше ' + c.low + ' и меньше ' + c.high + '.'
+          : 'Твоя прикидка — от ' + c.low + ' до ' + c.high + ' включительно.');
+        estimate.append(saved, c.natural ? decimalEstimateLine() : range);
         if (c.position) {
-          const comparison = c.position === 'below' ? v.draft + ' < ' + c.low
-            : c.position === 'above' ? v.draft + ' > ' + c.high : c.low + ' ≤ ' + v.draft + ' ≤ ' + c.high;
+          const comparison = c.position === 'edge' ? v.draft + ' — одно из выбранных чисел.'
+            : c.position === 'below' ? v.draft + ' < ' + c.low
+            : c.position === 'above' ? v.draft + ' > ' + c.high : c.natural ? c.low + ' < ' + v.draft + ' < ' + c.high : c.low + ' ≤ ' + v.draft + ' ≤ ' + c.high;
           estimate.append(el('p', 'f56-comparison', comparison));
         }
         area.append(estimate);
-        if (c.step === 'answer') area.append(questionForm({prompt: 'Теперь введи точный ответ.'}));
+        if (c.step === 'answer') area.append(questionForm({prompt: c.natural ? 'Теперь вычисли 3,2 + 0,15 точно.' : 'Теперь введи точный ответ.'}));
       }
       return area;
     }
@@ -383,18 +484,22 @@
 
     function updateActions(v, lesson) {
       const list = [];
+      if (lesson.id === 'decimal-ops' && v.stage === 'probe' && !v.canNext) list.push(button('Попробовать обмен', 'startCarry'));
       if (!v.canNext && v.stage === 'probe') list.push(button('Сначала посмотреть разбор', 'skipProbe'));
       if (!v.canNext && v.corridor?.step === 'outside') {
-        list.push(button('Проверить свой ответ', 'reviseAnswer', true), button('Изменить границы', 'reviseBounds'));
+        list.push(button('Проверить свой ответ', 'reviseAnswer', true), button('Изменить прикидку', 'reviseBounds'));
       } else if (!v.canNext && (!v.corridor || v.corridor.step === 'answer') && ['practice', 'transfer'].includes(v.stage)) {
         list.push(button('Подсказка', 'hint'));
-        if (v.corridor) list.push(button('Изменить границы', 'reviseBounds'));
+        if (v.corridor) list.push(button('Изменить прикидку', 'reviseBounds'));
       }
       const nextLabels = {probe: 'Продолжить', worked: 'Перейти к практике', practice: 'Перейти к новой задаче', transfer: 'Посмотреть результат'};
       const workshopPending = lesson.id === 'fraction-add' && v.stage === 'worked' && !v.scaffold?.done;
       if (!workshopPending && (v.stage === 'worked' || (v.canNext && nextLabels[v.stage]))) list.push(button(nextLabels[v.stage], 'next', true));
       if (v.stage === 'done') {
-        if (v.canRetry) list.push(button('Попробовать самостоятельно ещё раз', 'retry'));
+        if (v.canRetry) {
+          const label = v.currentOutcome === 'independent' ? 'Решить задачу с двумя обменами' : 'Попробовать самостоятельно ещё раз';
+          list.push(button(label, 'retry'));
+        }
         const remaining = lessons.slice(v.lessonIndex + 1).concat(lessons.slice(0, v.lessonIndex));
         const next = remaining.find(item => !['supported', 'independent'].includes(v.statuses[item.id]));
         if (next) {
@@ -412,8 +517,9 @@
     function render(moveFocus = false) {
       const v = controller.view(), lesson = lessons[v.lessonIndex];
       if (!lesson) return;
-      const key = [lesson.id, v.stage, v.transferIndex, v.corridor?.step, v.corridor?.position, v.scaffold?.step].join('/');
-      const changed = key !== activityKey, newLesson = root.dataset.lessonId !== lesson.id;
+      const key = [lesson.id, v.stage, v.transferIndex, v.corridor?.step, v.corridor?.position, v.corridor?.attempted, v.scaffold?.step].join('/');
+      const activityVersion = key + '/' + v.warmStep;
+      const changed = activityVersion !== activityKey, newLesson = root.dataset.lessonId !== lesson.id;
       root.dataset.stage = v.stage;
       root.dataset.lessonId = lesson.id;
       byId('f56-position').textContent = 'Урок ' + (v.lessonIndex + 1) + ' из ' + lessons.length;
@@ -430,10 +536,11 @@
         labels.get(item.id).dataset.status = status;
       }
       if (changed) {
-        activityKey = key;
-        if (v.stage === 'worked') activity.replaceChildren(workedExample(lesson, v.scaffold));
+        activityKey = activityVersion;
+        if (v.stage === 'carry') activity.replaceChildren(carryWorkshop(v.warmStep));
+        else if (v.stage === 'worked') activity.replaceChildren(workedExample(lesson, v.scaffold));
         else if (v.stage === 'done') {
-          const independent = v.statuses[lesson.id] === 'independent';
+          const independent = v.currentOutcome === 'independent';
           const result = el('p', 'f56-outcome', independent ? 'Новая задача решена самостоятельно.' : 'Новая задача решена с помощью.');
           activity.replaceChildren(result);
           if (v.practiceLinks?.length) {
@@ -449,8 +556,22 @@
           const q = v.stage === 'transfer' ? lesson.transfer[v.transferIndex] : lesson[v.stage];
           activity.replaceChildren(v.corridor ? corridorQuestion(q, v) : questionForm(q, lesson.id === 'place-value' && v.stage === 'probe'));
         }
+        if (lesson.id === 'fraction-add' && ['probe', 'worked'].includes(v.stage)) {
+          const studio = el('a', 'button', 'Сложить половину и треть на полосках');
+          studio.href = './fraction-studio.html';
+          activity.append(studio);
+        }
       }
       const field = byId('f56-answer');
+      let exchange = byId('f56-exchange');
+      const carryStep = lesson.id === 'decimal-ops' && v.stage === 'transfer' && !v.canNext ? v.carryStep : 0;
+      if (carryStep && exchange?.dataset.step !== String(carryStep)) {
+        const updated = decimalExchange(v.transferIndex, carryStep);
+        updated.dataset.step = String(carryStep);
+        if (exchange) exchange.replaceWith(updated);
+        else activity.append(updated);
+        if (moveFocus) updated.querySelector('button').focus();
+      } else if (!carryStep && exchange) exchange.remove();
       if (field) {
         const draft = v.draft || '';
         if (field.value !== draft) field.value = draft;
@@ -474,6 +595,7 @@
       byId('f56-tools').hidden = false;
       if (moveFocus && changed) {
         const target = newLesson ? byId('f56-lesson-title')
+          : v.stage === 'carry' ? byId('f56-warmup').querySelector('button')
           : v.stage === 'worked' && v.scaffold && !v.scaffold.done ? byId('f56-micro-prompt')
           : v.corridor?.step === 'bounds' ? byId('f56-lower')
           : v.corridor?.step === 'outside' ? actions.querySelector('[data-action=reviseAnswer]')
@@ -495,7 +617,14 @@
       if (clicked.dataset.action === 'choose') showPanel('lesson', null, false);
       controller.act(clicked.dataset.action, clicked.dataset.value || clicked.dataset.lesson || clicked.dataset.targetLesson);
       render(true);
-      if (clicked.dataset.action === 'choose') byId('f56-lesson-title').focus();
+      if (clicked.dataset.action === 'choose') {
+        if (explicitLesson) {
+          const current = new URL(window.location.href);
+          current.searchParams.set('lesson', lessons[controller.view().lessonIndex].id);
+          history.replaceState(history.state, '', current);
+        }
+        byId('f56-lesson-title').focus();
+      }
     });
     root.addEventListener('submit', event => {
       if (event.target.matches('.f56-bounds-form')) {
@@ -510,7 +639,7 @@
       controller.act('answer', byId('f56-answer').value);
       render(true);
       if (activityKey === before && controller.view().canNext) actions.querySelector('[data-action=next]')?.focus();
-      else if (activityKey === before) byId('f56-answer')?.focus();
+      else if (activityKey === before) (byId('f56-exchange')?.querySelector('button') || byId('f56-answer'))?.focus();
     });
     root.addEventListener('input', event => {
       if (event.target.id === 'f56-answer') {
@@ -528,6 +657,8 @@
     });
     render();
     showPanel('lesson', null, false);
+    const fallback = byId('f56-fallback');
+    if (fallback) fallback.hidden = true;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});

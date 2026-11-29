@@ -14,12 +14,48 @@
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<style id="walk-style">
+#walk-lesson[hidden],.walk-entry[hidden],#walk-lesson [hidden]{display:none!important}
+.walk-entry{margin:0 0 12px}.walk-entry button{min-height:44px}
+body.walk-open .page>.card:not(#walk-lesson),body.walk-open .walk-entry{display:none}
+#walk-lesson{max-width:740px;margin-inline:auto}#walk-lesson h2{margin:.1em 0;color:#c5ebff}
+#walk-lesson .walk-question{display:block;font-size:clamp(1.1rem,3vw,1.45rem);font-weight:750}
+#walk-lesson svg{display:block;width:100%;height:auto;max-height:190px;background:#101f30;border-radius:12px;touch-action:manipulation}
+#walk-lesson .pt{cursor:pointer}#walk-lesson .pt circle:last-child{fill:#21364b;stroke:#a4bdcc;stroke-width:1.5}
+#walk-lesson .pt:focus-visible circle:last-child{stroke:#fff176;stroke-width:5}
+#walk-lesson .pt[data-walk-visited=true] circle:last-child{fill:#195776;stroke:#63cdf2}
+#walk-lesson .pt[data-walk-current=true] circle:last-child{fill:#f9a544;stroke:#fff0c3;stroke-width:3}
+#walk-lesson .btns{display:flex;gap:7px;flex-wrap:wrap}#walk-lesson button{min-height:44px}
+#walk-lesson [data-walk-position]{font-variant-numeric:tabular-nums}#walk-lesson [role=status]:empty{margin:0}
+#walk-lesson input{display:block;width:8rem;max-width:100%;font:inherit;padding:.45em;color:#142431;background:#eff8ff;border-radius:7px;margin:.6em 0}
+</style>
 </head>
 <body>
 <nav class="oge-wayfinding" aria-label="Навигация ОГЭ"><a href="/trainers/oge-course/">← Все темы ОГЭ</a><a href="/">Главная</a></nav>
 
 <main class="page">
   <div class="top"><a class="back" href="/">← На главную</a><div class="title">Отрицательные числа: числовая прямая</div><div></div></div>
+  <div class="walk-entry" hidden><button type="button" id="walk-start" class="btn" aria-controls="walk-lesson" aria-expanded="false">Пройти через ноль</button></div>
+  <section class="card" id="walk-lesson" aria-labelledby="walk-heading" hidden>
+    <h2 id="walk-heading" tabindex="-1">Шаги через ноль</h2>
+    <div data-walk-model>
+      <p class="walk-question">Встань на −3. Сделай пять шагов вправо.</p>
+      <div data-walk-line></div>
+      <div class="btns"><button type="button" class="btn" data-walk-left>← Шаг влево</button><button type="button" class="btn" data-walk-right>Шаг вправо →</button></div>
+      <p data-walk-position></p>
+      <p data-walk-feedback role="status" aria-live="polite"></p>
+      <button type="button" class="btn next" data-walk-next hidden>Решить другой пример</button>
+    </div>
+    <form data-walk-form hidden>
+      <label for="walk-answer" class="walk-question">Теперь попробуй сам: минус четыре плюс семь.<br>−4 + 7 = ?</label>
+      <input type="text" id="walk-answer" name="prediction" inputmode="text" maxlength="30" autocomplete="off" aria-describedby="walk-result">
+      <div class="btns"><button type="submit" class="btn check" data-walk-check>Проверить</button><button type="button" class="btn" data-walk-hint>Подсказка</button><button type="button" class="btn" data-walk-oral>Решить устно</button></div>
+      <div data-walk-oral-panel hidden><p>Сначала назови ответ вслух. Чтобы записать свой ответ, введи его в поле. Можно также открыть ответ для самопроверки.</p><button type="button" class="btn" data-walk-oral-reveal>Сверить устный ответ</button></div>
+      <p id="walk-result" role="status" tabindex="-1" data-walk-result></p>
+    </form>
+    <p data-walk-tally hidden></p>
+    <button type="button" class="btn" data-walk-return>Вернуться к тренажёру</button>
+  </section>
   <section class="card">
     <div class="controls">
       <div class="seg" id="mode"><button data-v="add" class="active">Сложение</button><button data-v="sub">Вычитание</button><button data-v="mix">Смешанный</button></div>
@@ -108,5 +144,180 @@ bindSeg('mode',v=>mode=v);bindSeg('level',v=>level=v);el('check').onclick=check;
   <p class="download-note">Если в тренажёре есть дополнительные файлы, удобнее скачать архив. <a href="/pedagogam/kak-skachat-i-adaptirovat-trenazher/">Как скачать и адаптировать тренажёр</a>.</p>
 </section>
 <!-- download-panel:end:negative-numbers-line -->
+<script id="walk-author-route">
+(function () {
+  'use strict';
+  if (window.parent !== window || GROUP_LESSON_MODE) return;
+  const section=el('walk-lesson'), start=el('walk-start'), heading=el('walk-heading');
+  const q=sel=>section.querySelector(sel);
+  const storageKey='mathExam.negativeLine.walk.v1';
+  // Fable 5.2's signed-step calculation, with integer validation.
+  function positionOnLine(start,steps) {
+    if(!Number.isSafeInteger(start) || !steps.every(Number.isSafeInteger)) throw new TypeError('Expected whole steps');
+    let position=start;
+    for(const step of steps) {
+      const direction=step>0?1:-1;
+      position+=Math.abs(step)*direction;
+    }
+    return position;
+  }
+  const goal=positionOnLine(-3,[5]), transferAnswer=positionOnLine(-4,[7]);
+  const form=q('[data-walk-form]'), field=form.elements.prediction;
+  const axis=el('svg').cloneNode(true);
+  axis.id='walk-axis';
+  axis.classList.remove('nl');
+  axis.setAttribute('aria-label','Числовая прямая от минус четырёх до трёх');
+  axis.setAttribute('viewBox',[xOf(-4)-STEP/2,24,8*STEP,162].join(' '));
+  axis.querySelector('defs').remove();
+  axis.querySelector('[marker-end]').removeAttribute('marker-end');
+  axis.querySelector('#arc').remove();axis.querySelector('#trav').remove();
+  const nodes=new Map();
+  const allPoints=[...axis.querySelectorAll('g.pt')];
+  allPoints.forEach((node,index)=>{
+    const n=MIN+index;
+    if(n < -4 || n > 3) {node.remove();return;}
+    node.classList.remove('start','end','wrong');
+    node.setAttribute('data-walk-number',n);node.setAttribute('tabindex','0');node.setAttribute('role','button');
+    node.setAttribute('aria-label','Число '+n);node.querySelector('circle').setAttribute('r',STEP/2-1);
+    nodes.set(n,node);
+  });
+  const visitedLayer=document.createElementNS(axis.namespaceURI,'g');
+  visitedLayer.setAttribute('pointer-events','none');axis.append(visitedLayer);
+  q('[data-walk-line]').append(axis);
+  const messages={
+    start:'Нажми деление, на котором начинается путь.',
+    wrongStart:'Начальное число стоит на три деления левее нуля. Найди −3.',
+    started:'Ты на минус три. Нужно прибавить пять.',
+    left:'Ты шагнул влево. Число стало больше или меньше? Вернись на предыдущее деление и выбери направление для +5.',
+    boundary:'Дальше влево не нужно. Прибавление положительного числа ведёт вправо.',
+    unit:'Один шаг — одно деление. Перейди на соседнюю отметку.',
+    walk:'Продолжай вправо по одному делению.',
+    zero:'Ты на нуле. Шагни через ноль. Сколько шагов осталось?',
+    positive:'Ты прошёл через ноль и оказался справа от него.',
+    done:'Пять шагов привели из −3 в 2. Значит, −3 + 5 = 2.',
+    empty:'Введи число, которое получилось.',
+    wrong:'Сколько из семи шагов нужно, чтобы дойти от −4 до нуля? Остальные пойдут вправо от нуля.',
+    wrongSign:'Ты оказался слева от начала. Прибавляем положительное число, поэтому идём вправо.',
+    hint:'Раздели путь на две части: до нуля и после нуля. Сосчитай оставшиеся шаги.',
+    revealed:'Для устной самопроверки: −4 + 7 = 3. Сравни с названным числом.',
+    correct:'Верно. От −4 до нуля четыре шага, а затем ещё три вправо: −4 + 7 = 3.'
+  };
+  const range=n=>Number.isInteger(n)&&n>=-4&&n<=2;
+  function exact(value,target) {
+    const text=String(value).trim().replace('−','-');
+    const m=/^([+-]?)(\d+)(?:[,.](\d+)|\/(\d+))?$/.exec(text);
+    if(!m||text.length>30)return false;
+    const n=BigInt(m[2]+(m[3]||''))*(m[1]==='-'?-1n:1n),d=m[4]?BigInt(m[4]):10n**BigInt((m[3]||'').length);
+    return d>0n&&n===BigInt(target)*d;
+  }
+  function read() {
+    let raw;try{raw=JSON.parse(localStorage.getItem(storageKey))||{};}catch{raw={};}
+    const position=range(raw.position)?raw.position:null;
+    const seen=Array.isArray(raw.seen)?[...new Set(raw.seen.filter(range))]:[];
+    const earned=raw.earned===true, draft=typeof raw.draft==='string'?raw.draft.slice(0,30):'';
+    const done=earned && raw.done===true && exact(draft,transferAnswer);
+    return {opened:raw.opened===true,position,seen,earned,testing:earned&&raw.testing===true,
+      draft,done,assisted:raw.assisted===true||raw.revealed===true,oral:raw.oral===true,revealed:raw.revealed===true,
+      feedback:Object.hasOwn(messages,raw.feedback)?raw.feedback:'start',
+      response:Object.hasOwn(messages,raw.response)?raw.response:''};
+  }
+  let state=read();
+  function save(){
+    const old=read();
+    state.earned ||= old.earned;
+    if(old.done)Object.assign(state,{done:true,draft:old.draft,assisted:old.assisted,response:'correct'});
+    else state.assisted ||= old.assisted;
+    try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}
+  }
+  function number(n){return String(n).replace('-','−');}
+  function markPath() {
+    visitedLayer.replaceChildren();
+    for(let n=-4;n<2;n++){
+      if(!state.seen.includes(n)||!state.seen.includes(n+1))continue;
+      const x=xOf(n),edge=document.createElementNS(axis.namespaceURI,'path');
+      edge.setAttribute('d','M '+x+' '+(Y-PT-2)+' q '+STEP/2+' -38 '+STEP+' 0');
+      edge.setAttribute('fill','none');edge.setAttribute('stroke',n===-4?'#fb9b73':'#63cdf2');edge.setAttribute('stroke-width','3');
+      visitedLayer.append(edge);
+    }
+    for(const [n,node] of nodes){
+      node.setAttribute('data-walk-visited',String(state.seen.includes(n)));
+      node.setAttribute('data-walk-current',String(state.position===n));
+      node.setAttribute('aria-pressed',String(state.position===n));
+    }
+  }
+  function render(){
+    section.hidden=!state.opened;start.setAttribute('aria-expanded',String(state.opened));
+    document.body.classList.toggle('walk-open',state.opened);
+    q('[data-walk-model]').hidden=state.testing;form.hidden=!state.testing;
+    heading.textContent=state.testing?'Пример без прямой':'Шаги через ноль';
+    const position=q('[data-walk-position]');
+    position.dataset.value=state.position===null?'':String(state.position);
+    position.textContent=state.position===null?'':('Сейчас на '+number(state.position)+'.');
+    q('[data-walk-feedback]').textContent=messages[state.feedback];
+    for(const selector of ['[data-walk-left]','[data-walk-right]'])q(selector).disabled=state.position===null||state.earned;
+    q('[data-walk-next]').hidden=!state.earned;
+    markPath();
+    field.value=state.draft;field.readOnly=state.done;
+    q('[data-walk-check]').disabled=state.done;q('[data-walk-hint]').hidden=state.done;
+    q('[data-walk-oral]').hidden=state.done||state.oral;
+    q('[data-walk-oral-panel]').hidden=!state.oral||state.done;
+    q('[data-walk-oral-reveal]').disabled=state.revealed;
+    q('[data-walk-result]').textContent=messages[state.response]||'';
+    const tally=q('[data-walk-tally]');tally.hidden=!state.earned;
+    tally.textContent='Самостоятельно: '+Number(state.done&&!state.assisted)+'. С помощью: '+(Number(state.earned)+Number(state.done&&state.assisted))+'.';
+  }
+  function commit(){save();render();}
+  function step(direction){
+    if(state.position===null||state.earned||![-1,1].includes(direction))return;
+    const next=positionOnLine(state.position,[direction]);
+    if(!range(next)){state.feedback='boundary';commit();return;}
+    state.position=next;
+    if(!state.seen.includes(next))state.seen.push(next);
+    state.feedback=direction<0?'left':next===0?'zero':next===1?'positive':'walk';
+    if(next===goal){state.earned=true;state.feedback='done';}
+    commit();
+    if(state.earned)q('[data-walk-next]').focus();
+  }
+  function choose(n){
+    if(state.earned)return;
+    if(state.position===null){
+      state.feedback=n===-3?'started':'wrongStart';
+      if(n===-3){state.position=-3;state.seen=[-3];}
+      commit();return;
+    }
+    if(Math.abs(n-state.position)===1)step(n-state.position);
+    else{state.feedback='unit';commit();}
+  }
+  for(const [n,node] of nodes){
+    node.addEventListener('click',()=>choose(n));
+    node.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(n);}
+      else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();const d=e.key==='ArrowRight'?1:-1;
+        if(state.position===null)nodes.get(n+d)?.focus();else step(d);
+      }
+    });
+  }
+  q('[data-walk-left]').onclick=()=>step(-1);q('[data-walk-right]').onclick=()=>step(1);
+  q('[data-walk-next]').onclick=()=>{if(state.earned){state.testing=true;commit();field.focus();}};
+  start.parentElement.hidden=false;
+  start.onclick=()=>{state.opened=true;commit();heading.focus();};
+  q('[data-walk-return]').onclick=()=>{state.opened=false;commit();start.focus();};
+  field.addEventListener('input',()=>{if(!state.done){state.draft=field.value;state.response='';q('[data-walk-result]').textContent='';save();}});
+  form.addEventListener('submit',event=>{
+    event.preventDefault();if(!state.testing||state.done)return;
+    state.draft=field.value;
+    if(!field.value.trim())state.response='empty';
+    else if(exact(field.value,transferAnswer)){state.done=true;state.response='correct';}
+    else{state.assisted=true;state.response=exact(field.value,-11)?'wrongSign':'wrong';}
+    commit();(state.done?q('[data-walk-result]'):field).focus();
+  });
+  q('[data-walk-hint]').onclick=()=>{if(!state.done){state.assisted=true;state.response='hint';commit();field.focus();}};
+  q('[data-walk-oral]').onclick=()=>{state.oral=true;commit();q('[data-walk-oral-reveal]').focus();};
+  q('[data-walk-oral-reveal]').onclick=()=>{if(!state.done){state.revealed=true;state.assisted=true;state.response='revealed';commit();field.focus();}};
+  render();
+})();
+
+</script>
 </body>
 </html>

@@ -306,6 +306,8 @@
         this._fail('Тренажёр передал некорректное состояние. Обновите страницу.');
         return;
       }
+      // The group API stores hint visibility. The writer publishes the hide event.
+      if (this.trainerId === 'negative-numbers-line') delete clean.hintExpiresAt;
       const key = stateKey(clean);
       const changed = key !== this._key;
       const wasSnapshot = this._pendingSnapshot;

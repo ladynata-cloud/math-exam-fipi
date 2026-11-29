@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как средняя скорость превращается в производную · MathExam</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Georgia, serif;
+      background: #faf8f3;
+      color: #2c2c2c;
+      line-height: 1.4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    .container {
+      width: 100%;
+      max-width: 320px;
+      background: white;
+      border: 1px solid #d0d0d0;
+      border-radius: 2px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .stage {
+      display: none;
+    }
+    .stage.active {
+      display: block;
+    }
+    h1 {
+      font-size: 1rem;
+      font-weight: normal;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.3px;
+    }
+    .instruction {
+      font-size: 0.95rem;
+      color: #333;
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      border: 1px solid #e0e0e0;
+      display: block;
+      margin-bottom: 1rem;
+      background: #fefdfb;
+    }
+    .controls {
+      margin-bottom: 1rem;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    input[type="range"] {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: #d8d8d8;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2c2c2c;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2c2c2c;
+      cursor: pointer;
+      border: none;
+    }
+    .h-value {
+      font-size: 0.9rem;
+      min-width: 2.5rem;
+      text-align: right;
+      font-family: 'Courier New', monospace;
+    }
+    .ratio-display {
+      text-align: center;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      background: #f5f5f5;
+      border-left: 3px solid #2c2c2c;
+      font-family: 'Courier New', monospace;
+    }
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .input-row label {
+      font-size: 0.9rem;
+      color: #666;
+    }
+    .input-row input[type="text"] {
+      flex: 1;
+      padding: 0.4rem;
+      border: 1px solid #bbb;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+    }
+    .input-row input[type="text"]:focus {
+      outline: none;
+      border-color: #2c2c2c;
+      box-shadow: 0 0 3px rgba(44,44,44,0.2);
+    }
+    .buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      min-width: 7rem;
+      padding: 0.6rem 0.8rem;
+      background: white;
+      border: 1px solid #2c2c2c;
+      color: #2c2c2c;
+      font-size: 0.95rem;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.15s;
+    }
+    button:hover {
+      background: #f5f5f5;
+    }
+    button:active {
+      background: #e8e8e8;
+    }
+    .btn-next {
+      background: #2c2c2c;
+      color: white;
+    }
+    .btn-next:hover {
+      background: #1a1a1a;
+    }
+    .feedback {
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+      padding: 0.5rem;
+      text-align: center;
+      min-height: 1.3rem;
+    }
+    .feedback.correct {
+      color: #2c5e2c;
+      background: #e8f5e9;
+    }
+    .feedback.incorrect {
+      color: #c62828;
+      background: #ffebee;
+    }
+    .feedback.hint {
+      color: #666;
+      background: #f9f9f9;
+    }
+    .legend {
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+      color: #666;
+      line-height: 1.6;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+    .legend-box {
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid #2c2c2c;
+    }
+    .legend-box.filled {
+      background: #2c2c2c;
+    }
+    .legend-box.dashed {
+      border-style: dashed;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .nav-buttons button {
+      flex: 1;
+      padding: 0.5rem;
+      font-size: 0.85rem;
+    }
+    body{align-items:flex-start;padding:clamp(.6rem,3vw,1.5rem);background:#f8f5ed;color:#253833}
+    .container{max-width:620px;padding:clamp(.9rem,3vw,1.7rem);border:1px solid #d6d4c9;border-radius:12px;box-shadow:none}
+    .eyebrow{font:600 .78rem/1.4 system-ui,sans-serif;color:#4f695c;margin-bottom:.5rem}
+    h1{font-size:clamp(1.45rem,3.8vw,2.15rem);line-height:1.12;letter-spacing:0;margin:.15rem 0 .45rem}
+    .instruction{max-width:49ch;margin-bottom:.65rem;font:1rem/1.43 system-ui,sans-serif}
+    canvas{width:100%;max-width:490px;margin:.5rem auto .6rem;background:#fdfcf7;border-radius:6px}
+    #canvas1{touch-action:none;cursor:grab}
+    #canvas1.dragging{touch-action:none;cursor:grabbing}
+    .slider-row{min-height:32px}.slider-row input{height:30px;background:transparent}.slider-row input::-webkit-slider-runnable-track{height:5px;background:#93ab9f;border-radius:2px}
+    .slider-row input::-webkit-slider-thumb{margin-top:-6px;background:#a8442c;width:17px;height:17px}
+    .slider-row input::-moz-range-track{height:5px;background:#93ab9f}.slider-row input::-moz-range-thumb{background:#a8442c}
+    input:focus-visible,button:focus-visible,textarea:focus-visible,h1:focus-visible{outline:3px solid #bf551f;outline-offset:3px}
+    .ratio-display{font:600 1rem/1.4 system-ui,sans-serif;background:#eaf1ea;border-color:#517862;margin:.4rem 0 .6rem;padding:.5rem;text-align:left}
+    .numbers{display:flex;gap:.4rem 1rem;flex-wrap:wrap;font:500 .95rem/1.45 system-ui,sans-serif;margin:.2rem 0}
+    .dim,output{font:.88rem/1.4 system-ui,sans-serif;color:#435c53}.legend{display:flex;flex-wrap:wrap;gap:.1rem .9rem;margin:.25rem 0 .55rem;font:.82rem/1.35 system-ui,sans-serif}
+    .legend-box{border-radius:50%;border-color:#a8442c}.legend-box.filled{background:#224b40;border-color:#224b40}.legend-box.dashed{width:18px;height:0;border-radius:0;border:0;border-top:2px dashed #3d608c}
+    button{font:600 .91rem/1.3 system-ui,sans-serif;min-height:44px;border-color:#799284;border-radius:6px;transition:none}
+    .buttons button:first-child,.btn-next{background:#265f50;color:white}.buttons button:disabled{opacity:.6}
+    .input-row{align-items:center}.input-row input[type=text],textarea{width:100%;min-width:0;font:inherit;padding:.5rem;border:1px solid #a8b8ad;border-radius:5px}
+    .feedback{font:1rem/1.45 system-ui,sans-serif;text-align:left}.feedback:empty{display:none}
+    .measurement{margin:.25rem 0 .6rem}.measurement span:not(:empty){display:inline-block;padding-right:.65rem}.helper{display:block;margin:.3rem 0;font: .83rem/1.45 system-ui,sans-serif;color:#526a5f}
+    .controls{margin-bottom:.3rem}.stage[hidden],button[hidden]{display:none!important}
+    @media(max-width:380px){.container{padding:.75rem}.legend-item{margin:.15rem 0}.buttons{gap:.35rem}button{min-width:6rem}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Stage 1: Exploration with h slider -->
+    <div class="stage active" id="stage1">
+      <p class="eyebrow">MathExam · начало анализа</p><h1>Как узнать скорость в одной точке?</h1>
+      <div class="instruction">Пусть y = x² — координата тела, а x — время. Подвинь точку B по параболе к A. Как меняется средняя скорость?</div>
+      <canvas id="canvas1" aria-label="Парабола и секущая. Точку B можно переместить ползунком под графиком." width="400" height="300" role="img"></canvas>
+      <div class="controls">
+        <div class="slider-row">
+          <label for="hSlider">Шаг h</label>
+          <input type="range" id="hSlider" min="-100" max="100" value="100" step="5">
+          <span class="h-value" id="hValueDisplay">1</span>
+        </div>
+      </div>
+      <div class="numbers"><span>Время Δx = <b id="dxValue"></b></span><span>Координата Δy = <b id="dyValue"></b></span></div>
+      <div class="ratio-display" id="ratioDisplay" role="status"></div>
+      <div class="measurement dim" aria-label="Последние замеры с двух сторон"><span id="leftSeen"></span><span id="rightSeen"></span></div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-box filled"></div>
+          <span>A(1; 1)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box"></div>
+          <span>B на параболе</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box dashed"></div>
+          <span>Секущая</span>
+        </div>
+      </div>
+      <div class="buttons">
+        <button onclick="goToStage(2)">Что происходит в точке A?</button>
+        <button onclick="resetStage(1)">Вернуть B</button>
+      </div>
+    </div>
+
+    <!-- Stage 2: Limit and tangent -->
+    <div class="stage" id="stage2">
+      <h1>Из секущей получается касательная</h1>
+      <div class="instruction">Пока точки различны, Δy = (1 + h)² − 1 = h(2 + h). На каждом ненулевом шаге средняя скорость равна 2 + h. И слева, и справа она приближается к 2.</div>
+      <canvas id="canvas2" aria-label="Парабола и касательная y = 2x − 1 в точке (1; 1)." width="400" height="300" role="img"></canvas>
+      <div class="ratio-display">Мгновенная скорость в A равна 2. Это производная при x = 1.</div><p class="helper">При h = 0 обе точки совпадают. Дробь 0/0 не определена. Значение 2 даёт предел при приближении.</p>
+      <div class="controls">
+        <p style="font-size: 0.95rem; color: #333; margin-bottom: 0.5rem;">Уравнение касательной:</p>
+        <p style="font-family: 'Courier New', monospace; font-size: 1rem; margin-bottom: 1rem;">y = 2x − 1</p>
+      </div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-box filled"></div>
+          <span>Сплошная линия — парабола</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box"></div>
+          <span>Штрихпунктир — касательная</span>
+        </div>
+      </div>
+      <div class="buttons">
+        <button onclick="goToStage(3)">Попробовать самому</button>
+        <button onclick="goToStage(1)">Назад</button>
+      </div>
+    </div>
+
+    <!-- Stage 3: Second point (x=2) -->
+    <div class="stage" id="stage3">
+      <h1>В другой точке · C(2; 4)</h1>
+      <div class="instruction">Какой наклон касательной в точке C на y = x²?</div>
+      <canvas id="canvas3" aria-label="Парабола и новая точка C, наклон нужно определить самостоятельно." width="400" height="300" role="img"></canvas>
+      <div class="controls">
+        <div class="input-row">
+          <label for="answerC">m =</label>
+          <input type="text" id="answerC" autocomplete="off" inputmode="text" placeholder="введи число">
+        </div>
+      </div>
+      <div class="feedback" id="feedbackC" role="status"></div>
+      <div class="buttons">
+        <button id="checkC" onclick="checkTransfer('C')">Проверить</button><button id="advanceC" class="btn-next" hidden onclick="goToStage(4)">Следующая точка</button>
+        <button onclick="goToStage(2)">Назад</button>
+      </div>
+    </div>
+
+    <!-- Stage 4: Third point (x=-1) -->
+    <div class="stage" id="stage4">
+      <h1>Слева от вершины · D(−1; 1)</h1>
+      <div class="instruction">Сдвинься мысленно вправо от D. Какой наклон у касательной здесь и почему у него такой знак?</div>
+      <canvas id="canvas4" aria-label="Парабола и новая точка D, наклон нужно определить самостоятельно." width="400" height="300" role="img"></canvas>
+      <div class="controls">
+        <div class="input-row">
+          <label for="answerD">m =</label>
+          <input type="text" id="answerD" autocomplete="off" inputmode="text" placeholder="введи число">
+        </div>
+      </div>
+      <label class="helper" for="reasonD">Если хочешь, объясни знак своими словами</label><textarea id="reasonD" rows="2"></textarea>
+      <div class="feedback" id="feedbackD" role="status"></div>
+      <div class="buttons">
+        <button id="checkD" onclick="checkTransfer('D')">Проверить</button><button id="advanceD" class="btn-next" hidden onclick="goToStage(5)">Следующая точка</button>
+        <button onclick="goToStage(3)">Назад</button>
+      </div>
+    </div>
+
+    <!-- Stage 5: Fifth point (x=1/2) -->
+    <div class="stage" id="stage5">
+      <h1>Ближе к вершине · E(0,5; 0,25)</h1>
+      <div class="instruction">Последняя точка. Найди наклон касательной в E.</div>
+      <canvas id="canvas5" aria-label="Парабола и новая точка E, наклон нужно определить самостоятельно." width="400" height="300" role="img"></canvas>
+      <div class="controls">
+        <div class="input-row">
+          <label for="answerE">m =</label>
+          <input type="text" id="answerE" autocomplete="off" inputmode="text" placeholder="введи число">
+        </div>
+      </div>
+      <div class="feedback" id="feedbackE" role="status"></div>
+      <div class="buttons">
+        <button id="checkE" onclick="checkTransfer('E')">Проверить</button><button id="advanceE" class="btn-next" hidden onclick="restart()">Исследовать ещё раз</button>
+        <button onclick="goToStage(4)">Назад</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const SCALE = 49; // pixels per unit
+    const ORIGIN_X = 178;
+    const ORIGIN_Y = 245;
+
+    function goToStage(stageNum) {
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById('stage' + stageNum).classList.add('active');
+      const heading=document.querySelector('#stage'+stageNum+' h1'); heading.tabIndex=-1; heading.focus();
+      if (stageNum === 1) renderStage1();
+      else if (stageNum === 2) renderStage2();
+      else if (stageNum === 3) renderStage3();
+      else if (stageNum === 4) renderStage4();
+      else if (stageNum === 5) renderStage5();
+    }
+
+    function resetStage(stageNum) {
+      if (stageNum === 1) {
+        document.getElementById('hSlider').value = 100;
+        document.getElementById('leftSeen').textContent='';document.getElementById('rightSeen').textContent='';
+        renderStage1();
+      }
+    }
+
+    function drawGrid(ctx, canvasWidth, canvasHeight) {
+      ctx.strokeStyle = '#e8e8e8';
+      ctx.lineWidth = 0.5;
+      for (let i = -6; i <= 6; i++) {
+        // vertical
+        ctx.beginPath();
+        ctx.moveTo(ORIGIN_X + i * SCALE, 0);
+        ctx.lineTo(ORIGIN_X + i * SCALE, canvasHeight);
+        ctx.stroke();
+        // horizontal
+        ctx.beginPath();
+        ctx.moveTo(0, ORIGIN_Y - i * SCALE);
+        ctx.lineTo(canvasWidth, ORIGIN_Y - i * SCALE);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#2c2c2c';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ORIGIN_X, 0);
+      ctx.lineTo(ORIGIN_X, canvasHeight);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, ORIGIN_Y);
+      ctx.lineTo(canvasWidth, ORIGIN_Y);
+      ctx.stroke();
+      ctx.font='12px system-ui';ctx.fillStyle='#41564c';ctx.textAlign='center';
+      for(let i=-3;i<=4;i++) if(i!==0)ctx.fillText(String(i),ORIGIN_X+i*SCALE,ORIGIN_Y+15);
+      ctx.textAlign='right';for(let i=1;i<=4;i++)ctx.fillText(String(i),ORIGIN_X-6,ORIGIN_Y-i*SCALE+4);
+      ctx.fillText('0',ORIGIN_X-4,ORIGIN_Y+13);ctx.fillText('x',canvasWidth-7,ORIGIN_Y-6);ctx.fillText('y',ORIGIN_X+17,13);
+    }
+
+    function drawParabola(ctx) {
+      ctx.strokeStyle = '#2c2c2c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = -2.5; x <= 2.5; x += 0.05) {
+        const y = x * x;
+        const px = ORIGIN_X + x * SCALE;
+        const py = ORIGIN_Y - y * SCALE;
+        if (x === -2.5) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    function drawPoint(ctx, x, y, filled = false, label = '') {
+      const px = ORIGIN_X + x * SCALE;
+      const py = ORIGIN_Y - y * SCALE;
+      if (filled) {
+        ctx.fillStyle = '#2c2c2c';
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, 2 * Math.PI);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = '#ad462b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      if(label){ctx.font='bold 14px system-ui';ctx.fillStyle=filled?'#244a3e':'#933f25';ctx.textAlign='left';ctx.fillText(label,Math.max(8,Math.min(px+(filled?-15:8),375)),Math.max(15,py-8));}
+    }
+
+    function drawLine(ctx, x1, y1, x2, y2, dashed = false) {
+      const px1 = ORIGIN_X + x1 * SCALE;
+      const py1 = ORIGIN_Y - y1 * SCALE;
+      const px2 = ORIGIN_X + x2 * SCALE;
+      const py2 = ORIGIN_Y - y2 * SCALE;
+      ctx.strokeStyle = dashed?'#3d608c':'#934e21';
+      ctx.lineWidth = 2;
+      if (dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(px1, py1);
+      ctx.lineTo(px2, py2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function drawDeltaArrows(ctx, x1, y1, x2, y2) {
+      const px1 = ORIGIN_X + x1 * SCALE;
+      const py1 = ORIGIN_Y - y1 * SCALE;
+      const px2 = ORIGIN_X + x2 * SCALE;
+      const py2 = ORIGIN_Y - y2 * SCALE;
+      const dx = px2 - px1;
+      const dy = py2 - py1;
+
+      function arrow(x1,y1,x2,y2,color){
+        if(Math.hypot(x2-x1,y2-y1)<8)return;
+        const angle=Math.atan2(y2-y1,x2-x1);ctx.strokeStyle=color;
+        ctx.beginPath();ctx.moveTo(x2-5*Math.cos(angle-.5),y2-5*Math.sin(angle-.5));ctx.lineTo(x2,y2);ctx.lineTo(x2-5*Math.cos(angle+.5),y2-5*Math.sin(angle+.5));ctx.stroke();
+      }
+      // Δx line
+      ctx.strokeStyle = '#8b4513';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px2, py1);
+      ctx.lineTo(px1, py1);
+      ctx.stroke();
+
+      // Δy line
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px2, py2);
+      ctx.lineTo(px2, py1);
+      ctx.stroke();
+
+      arrow(px1,py1,px2,py1,'#8b4513');arrow(px2,py1,px2,py2,'#1e3a8a');
+      // labels
+      ctx.fillStyle = '#8b4513';
+      ctx.font = '11px Georgia';
+      ctx.textAlign = 'center';
+      ctx.fillText('Δx', (px1 + px2) / 2, py1 + 12);
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.textAlign = 'left';
+      ctx.fillText('Δy', px2 + 4, (py1 + py2) / 2);
+    }
+
+    // Stage 1: Interactive h slider
+    document.getElementById('hSlider').addEventListener('input', renderStage1);
+
+    function renderStage1() {
+      const canvas = document.getElementById('canvas1');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const hRaw = parseFloat(document.getElementById('hSlider').value);
+      const h = hRaw / 100;
+      const a = 1;
+
+      drawGrid(ctx, canvas.width, canvas.height);
+      drawParabola(ctx);
+
+      const bx = a + h;
+      const by = bx * bx;
+
+      // Secant
+      if (h !== 0) {
+        const slope = 2*a+h;
+        drawLine(ctx, -3, 1+slope*(-3-a), 4.5, 1+slope*(4.5-a), true);
+        drawDeltaArrows(ctx, a, a*a, bx, by);
+      }
+      drawPoint(ctx,a,a*a,true,h===0?'A = B':'A');
+      if(h!==0)drawPoint(ctx,bx,by,false,'B');
+      const dy=h*(2*a+h), fmt=n=>Number(n.toFixed(4)).toLocaleString('ru-RU',{maximumFractionDigits:4});
+      document.getElementById('hValueDisplay').textContent=fmt(h);
+      document.getElementById('hSlider').setAttribute('aria-valuetext','Шаг '+fmt(h));
+      document.getElementById('dxValue').textContent=fmt(h);document.getElementById('dyValue').textContent=fmt(dy);
+      document.getElementById('ratioDisplay').textContent=h===0?'A и B совпали. Средняя скорость на нулевом интервале не определена: 0/0.':'Средняя скорость Δy/Δx = '+fmt(2*a+h);
+      if(h!==0)document.getElementById(h<0?'leftSeen':'rightSeen').textContent=(h<0?'Слева: ':'Справа: ')+fmt(h)+' → '+fmt(2*a+h);
+    }
+
+    const plot=document.getElementById('canvas1'),slider=document.getElementById('hSlider');
+    let held=null;
+    function position(e){const r=plot.getBoundingClientRect();return [(e.clientX-r.left)*plot.width/r.width,(e.clientY-r.top)*plot.height/r.height];}
+    plot.addEventListener('pointerdown',e=>{
+      const [px,py]=position(e),bx=1+Number(slider.value)/100,by=bx*bx;
+      if(Math.hypot(px-ORIGIN_X-bx*SCALE,py-ORIGIN_Y+by*SCALE)>35)return;
+      held=e.pointerId;plot.setPointerCapture(held);plot.classList.add('dragging');e.preventDefault();
+    });
+    plot.addEventListener('pointermove',e=>{
+      if(held!==e.pointerId)return; const [px]=position(e);
+      const h=Math.max(-1,Math.min(1,(px-ORIGIN_X)/SCALE-1));
+      slider.value=String(Math.round(h*20)*5); renderStage1();e.preventDefault();
+    });
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])plot.addEventListener(event,e=>{
+      if(e.pointerId!==held)return;held=null;plot.classList.remove('dragging');
+    });
+
+    // Stage 2: Tangent line at x=1
+    function renderStage2() {
+      const canvas = document.getElementById('canvas2');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawGrid(ctx, canvas.width, canvas.height);
+      drawParabola(ctx);
+
+      const a = 1;
+      const slope = 2 * a; // derivative
+      drawPoint(ctx, a, a * a, true,'A');
+
+      // Tangent y = 2x - 1
+      ctx.setLineDash([9,3,2,3]);drawLine(ctx,-1,-3,2.8,4.6,false);
+      ctx.setLineDash([]);
+    }
+
+    // Stage 3: Point at x=2
+    function renderStage3() {
+      const canvas = document.getElementById('canvas3');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawGrid(ctx, canvas.width, canvas.height);
+      drawParabola(ctx);
+
+      const x = 2;
+      const y = x * x;
+      drawPoint(ctx, x, y, true,'C');
+    }
+
+    // Stage 4: Point at x=-1
+    function renderStage4() {
+      const canvas = document.getElementById('canvas4');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawGrid(ctx, canvas.width, canvas.height);
+      drawParabola(ctx);
+
+      const x = -1;
+      const y = x * x;
+      drawPoint(ctx, x, y, true,'D');
+    }
+
+    // Stage 5: Point at x=0.5
+    function renderStage5() {
+      const canvas = document.getElementById('canvas5');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawGrid(ctx, canvas.width, canvas.height);
+      drawParabola(ctx);
+
+      const x = 0.5;
+      const y = x * x;
+      drawPoint(ctx, x, y, true,'E');
+    }
+
+    const transfers={C:{x:2,stage:3},D:{x:-1,stage:4},E:{x:.5,stage:5}};
+    const attempts={C:0,D:0,E:0};
+    function exactInput(raw){
+      const s=raw.trim().replace('−','-').replace(',','.');
+      if(s.length>40)return null;
+      if(/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)){
+        const pieces=s.replace(/^[+-]/,'').split('.'),tail=pieces[1]||'';
+        return [BigInt((s.startsWith('-')?'-':'')+(pieces[0]||'0')+tail),10n**BigInt(tail.length)];
+      }
+      const frac=/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/.exec(s);
+      return frac&&BigInt(frac[2])!==0n?[BigInt(frac[1]),BigInt(frac[2])]:null;
+    }
+    function checkTransfer(k){
+      const t=transfers[k],field=document.getElementById('answer'+k),fb=document.getElementById('feedback'+k);
+      const typed=exactInput(field.value);
+      if(!typed){fb.className='feedback hint';fb.textContent='Введи число или обыкновенную дробь.';return;}
+      const correct=2*t.x;
+      if(typed[0]===BigInt(correct)*typed[1]){
+        fb.className='feedback correct';fb.textContent=(attempts[k]?'После разбора. ':'С первой попытки. ')+
+         (k==='D'?'При движении вправо слева от вершины высота уменьшается. ':k==='E'?'У вершины график положе. ':'Справа от вершины график поднимается. ')+
+         'Наклон в этой точке равен '+String(correct).replace('-','−')+'.';
+        field.readOnly=true;document.getElementById('check'+k).hidden=true;
+        const advance=document.getElementById('advance'+k);advance.hidden=false;advance.focus();
+        const ctx=document.getElementById('canvas'+t.stage).getContext('2d');
+        ctx.setLineDash([9,3,2,3]);drawLine(ctx,t.x-2,t.x*t.x-correct*2,t.x+2,t.x*t.x+correct*2,false);
+        return;
+      }
+      attempts[k]++;fb.className='feedback incorrect';
+      const h=(attempts[k]%2?0.5:0.25)*(t.x>=2||(t.x<0&&attempts[k]%2===0)?-1:1),q=t.x+h,ctx=document.getElementById('canvas'+t.stage).getContext('2d');
+      window['renderStage'+t.stage]();drawLine(ctx,t.x,t.x*t.x,q,q*q,true);drawDeltaArrows(ctx,t.x,t.x*t.x,q,q*q);drawPoint(ctx,q,q*q,false,'B');
+      const format=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:4});
+      fb.textContent='На чертеже появился соседний момент. При шаге '+format(h)+' высота меняется на '+format(q*q-t.x*t.x)+'. Сравни их отношение с наклоном в самой точке.';
+    }
+    Object.keys(transfers).forEach(k=>document.getElementById('answer'+k).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.readOnly){e.preventDefault();checkTransfer(k);}}));
+    function restart(){for(const k of Object.keys(transfers)){attempts[k]=0;const f=document.getElementById('answer'+k);f.value='';f.readOnly=false;
+      document.getElementById('check'+k).hidden=false;document.getElementById('advance'+k).hidden=true;document.getElementById('feedback'+k).textContent='';}
+      document.getElementById('reasonD').value='';resetStage(1);goToStage(1);}
+
+    // Initial render
+    renderStage1();
+  </script>
+</body>
+</html>

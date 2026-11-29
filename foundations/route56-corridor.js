@@ -41,7 +41,19 @@
     return {bounds: 'valid', position: 'inside'};
   }
 
-  const api = { parseRational, compareRationals, evaluate };
+  // Only a positive non-integer above one lies strictly between consecutive natural numbers.
+  function naturalEstimate(low, high, target) {
+    const answer = parseRational(target);
+    if (!answer || answer.num <= answer.den || answer.num % answer.den === 0n) return null;
+    const interval = evaluate(low, high, target);
+    if (interval.bounds !== 'valid') return interval.bounds;
+    const left = parseRational(low), right = parseRational(high);
+    if (left.num < left.den || left.num % left.den || right.num % right.den) return 'natural';
+    if (right.num / right.den - left.num / left.den !== 1n) return 'neighbours';
+    return interval.position === 'above' ? 'too-low' : interval.position === 'below' ? 'too-high' : 'valid';
+  }
+
+  const api = { parseRational, compareRationals, evaluate, naturalEstimate };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MathExamFoundation56Corridor = api;
 })(typeof window === 'undefined' ? globalThis : window);

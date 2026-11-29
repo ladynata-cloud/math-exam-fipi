@@ -345,10 +345,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "127634d83653c65cffa10a5c831125e0b3924e8bd222fcf54799f7b608b8ce2e",
-      "afterSha256": "052f7a0e4d8ea586a3122132beb097c0c7dc28d40aac7fef9543c2f944430302",
+      "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
+      "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
       "placement": "before-head-close",
-      "sourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21"
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -2166,9 +2166,10 @@
       "placement": "before-head-close"
     },
     "oge/geometry/task-15-external-angle.html": {
-      "beforeSha256": "77738f1ce534e65a83c86d6d57496d5c01d937323057e1348079d6d8d27a6a3e",
-      "afterSha256": "ac5aedeeb5948892862bb027db9dd4f162d36a8d08699f273f199ab4ffd3257a",
-      "placement": "before-head-close"
+      "beforeSha256": "0d895a79cb5675b2cbc58d05f302400c5c50831947f1a64ff44ff116e4e674d2",
+      "afterSha256": "766cf438f023d2d0d6d163c1aba54fef324c24d82d41173685b77f837982297a",
+      "placement": "before-head-close",
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "oge/variants/2027/index.html": {
       "beforeSha256": "9056ad871163b11caa63c206572b5e640baaa205146a84b660aa44a89d7fa74e",
@@ -2232,10 +2233,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "61bd39644310cb24adcb82f5119e86eb7dc3c68891e93fa22536d532e0497264",
-      "afterSha256": "882d9b05d90532834aca6cf3541d7f7e6d868bf501c8f7c96052943cfd5c3e49",
+      "beforeSha256": "c79c1f0d34dc781cfb74d66c6c31f70c81efdfda8a0fb9b5f054af371365430d",
+      "afterSha256": "415232d41952e8b7f6d1e58ccb05e97f9ac7de96b7ab1d24679891788a0e7a30",
       "placement": "before-head-close",
-      "sourceSha": "00a70523fa4d69dc815999f5de9c9918281e6d1d"
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -2301,10 +2302,10 @@
       "placement": "before-head-close"
     },
     "soviet-math/index.html": {
-      "beforeSha256": "d5f1fbd38369f67adc1f4fb52f746e0ce185960f2169c2766308bfbc9e841a4c",
-      "afterSha256": "0e402702244c6b2e1fc0157d0809f2b74ecad1606d9730680363a37b93b47cc4",
+      "beforeSha256": "ebb1d0b46cff3045d7fb00d67b3751d446f2ae1587cbbca75b6b215f5339a247",
+      "afterSha256": "3860e6e86f9f77f055aeb4c5527e9ecbd4f73edf9c22e52b69cad80100577523",
       "placement": "before-head-close",
-      "sourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151"
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/index.html": {
       "beforeSha256": "0487d4709a4df979876b962a436befae891424b3a961f5695cf93415f121f3a0",
@@ -2540,9 +2541,10 @@
       "placement": "before-head-close"
     },
     "trainers/grade6-nok.html": {
-      "beforeSha256": "ec58a04c76bd9a23c62318416be9f25cb5b7be2879bd15d7ec1b9a3587dd634b",
-      "afterSha256": "8c719cffc29024c93092ccd95607ba9c8a79376ed1274ebd046ec7088f8fdf52",
-      "placement": "before-head-close"
+      "beforeSha256": "e45c8f07390aab0e45bbf5bc9b84f5b4474da6cb8ae34258f3d805211d3ba7ae",
+      "afterSha256": "82a5330f6a6ed3d5f132b275ca257af9d1b97cdee310e14c86861090b3cdb668",
+      "placement": "before-head-close",
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "trainers/inequalities-number-line-reader.html": {
       "beforeSha256": "81df25cf7a63e29795e3018a98cccc7687f0ca831c17ebfc2e7b4a12197872fc",
@@ -2628,10 +2630,10 @@
       "placement": "before-head-close"
     },
     "trainers/negative-numbers-line.html": {
-      "beforeSha256": "144c517fc19264fb0c0709563689e7d4f5e016ed49fc15ac31c5c71e685cb464",
-      "afterSha256": "01774e5e6cc65b6eb2f30cd426ec27a6a442e66c78b350e7b12d88b65b977026",
+      "beforeSha256": "9f6e1b27d299a8b3384c129d3a880fa3c123388ab9d6c6dfe9cd238fd4579fcf",
+      "afterSha256": "d9c2b242c31a37c5c756ffc9e3a13b8d3ca5834a36e95908f733c12809cdf0b7",
       "placement": "before-head-close",
-      "sourceSha": "6dd70649627297a7a7d94a2317c937a272c23677"
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "trainers/negative-numbers.html": {
       "beforeSha256": "c345cbbf6cfa79e3c7cf51a82a6571cf411d79660d281c0c0ddd7499f110d7b0",
@@ -3245,9 +3247,10 @@
       "placement": "before-head-close"
     },
     "trainers/teatr-formul-daily.html": {
-      "beforeSha256": "9cb8a17c2c7916ed4048364120844fd51d86f89acee0a907f0092c609aa52028",
-      "afterSha256": "e9a4f7e9c9e4efb33ef2f593e3072c7a69de265727ceb51b446f10d621bb7eb8",
-      "placement": "before-head-close"
+      "beforeSha256": "075e09d579f54504cb620b3a09d8ca0f2666d7c8d5cd5dd2d39ddad04cc3586e",
+      "afterSha256": "caa7f7a9d3296491282648de14f4f2b05c5914a3767254d50779828e36ff1aa9",
+      "placement": "before-head-close",
+      "sourceSha": "ef5ef25b70e6632dce52c2f01d2e20245c3e5442"
     },
     "trainers/trainers/long-multiplication.html": {
       "beforeSha256": "9e4c07bdb24a737f37ab90848de40268b347c886b7ec70fd74bbca2e64280a66",
@@ -3311,10 +3314,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "equations/linear-pilot/index.html": {
-      "beforeSha256": "47522fbf405730000dafa80e960dfc96ea2f8fb38157eaabec04cc847f15258c",
-      "afterSha256": "0f060f7572c3301f90247d5db61fe29593c2719c6e9fa505227a09af5b10ed05",
+      "beforeSha256": "88ef56aa219afe810f8d044e107774254db04a0754b4bf3d1622b6122869cd91",
+      "afterSha256": "443870755a038c7fb63a2ec2edd70cb001db9459fb55d45c109ff9b363c8ff8d",
       "placement": "before-head-close",
-      "sourceSha": "ee164aa1bcdbb1421510da73239db5e8af992115"
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/literacy/index.html": {
       "beforeSha256": "8f2cc6c0a23dc3990847e586ed02af1af76d91fdbe3fb9dda37a6f99f4ea1268",
@@ -3393,6 +3396,12 @@
       "afterSha256": "17074569074bef943214987228bfbf4138bc1968ed0fbdf7af216a904403a7ec",
       "placement": "before-head-close",
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
+    },
+    "foundations/fraction-studio.html": {
+      "beforeSha256": "56c70503b61c2959fa0a3a66f304dbf860b2cff2d5c1c5d0e489c1ba0316ab16",
+      "afterSha256": "55260ff9ae1c5f3125c50c08023c70cf209a49244bb08c08e658459e2aa5c57f",
+      "placement": "before-head-close",
+      "sourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c"
     }
   },
   "provenance": {
@@ -4065,7 +4074,8 @@
     "topics/metod-arzhenikova/index.html": "sitemap",
     "trainers/tyurin-statistics/discrete-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
-    "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html"
+    "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
+    "foundations/fraction-studio.html": "index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7062,6 +7072,45 @@
       "reason": "Reviewed eighth lesson course entrance; preserve exact navigator pair.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "task": "PR #789",
+      "changedPaths": [
+        "ege-profil/part-two/index.html",
+        "equations/linear-pilot/index.html",
+        "oge/geometry/task-15-external-angle.html",
+        "school/index.html",
+        "soviet-math/index.html",
+        "trainers/grade6-nok.html",
+        "trainers/negative-numbers-line.html",
+        "trainers/teatr-formul-daily.html"
+      ],
+      "reason": "Bind the reviewed teaching changes in the evening release to the exact source for each page.",
+      "bindingScope": "Eight existing public pages.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "7038ab58138b08e1b6bda7f28657640a7613551c",
+      "task": "PR #789",
+      "changedPaths": [
+        "foundations/fraction-studio.html"
+      ],
+      "reason": "Bind the reviewed 44 px homepage link in the fraction studio.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "ef5ef25b70e6632dce52c2f01d2e20245c3e5442",
+      "task": "PR #789",
+      "changedPaths": [
+        "trainers/teatr-formul-daily.html"
+      ],
+      "reason": "Bind the reviewed line endings in the added formula theatre scene.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
     }
   ],
   "coverageUpdates": [
@@ -7227,6 +7276,14 @@
         "trainers/college-stereometry/solids-of-revolution/index.html"
       ],
       "reason": "New authored public college stereometry lesson with the exact existing navigator pair."
+    },
+    {
+      "sourceBaseSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "task": "PR #789",
+      "addedPages": [
+        "foundations/fraction-studio.html"
+      ],
+      "reason": "Cover the public fraction studio linked from the homepage and listed in the sitemap."
     }
   ]
 }

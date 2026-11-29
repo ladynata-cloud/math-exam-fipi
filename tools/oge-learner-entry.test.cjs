@@ -41,6 +41,9 @@ const reviewedSingleScripts={
   // The normal random route and the article example are exercised separately.
   'trainers/percent-part-whole-trainer.html':'1b1e2bbd1bc8a3f3ff60a584b183131ea1311ed2285d913f315266183ea0c631',
   'trainers/oge-task9-equations.html':'a8cae46b2d9730ee6de05e14abf3bbd07a842b06c598264b86cfd9351c1d6c02',
+  // Accepted external-angle transfer: bind its complete engine before the
+  // historical no-control page is compared below.
+  'oge/geometry/task-15-external-angle.html':'83c19ec398a577d779c7514e97ab76d6d033fb6d2be161459a8356225cf23bf3',
   // The labelled bisector, median and equal halves in d26f2e8. Original controls stay pinned.
   'trainers/oge-task25-geometry.html':'fe246b1d188a53ff3e88245a483edc3cb7321bac034fa9068d8dd2d7cad8e133'
 };
@@ -106,6 +109,16 @@ for(const p of routes.pages){
   assert([...d.scripts].some(s=>new URL(s.src||'https://mathexam.space/').pathname==='/assets/oge-wayfinding.js'));
   assert(d.querySelector('link[href^="/assets/oge-wayfinding.css"]'));
  }
+ if(p==='trainers/negative-numbers-line.html'){
+  const nodes=['head > #walk-style','main.page > .walk-entry','main.page > #walk-lesson','body > script#walk-author-route'].map(selector=>{
+   const matches=d.querySelectorAll(selector);
+   assert.equal(matches.length,1,p+' one reviewed signed-walk element '+selector);
+   return matches[0];
+  });
+  assert.equal(createHash('sha256').update(nodes.map(node=>node.outerHTML).join('\n')).digest('hex'),
+   '633a3c38086a12a01b9047804b09fc7f9be0997ce0622bbdff4036d1d681986a',p+' exact optional signed-walk lesson');
+  nodes.forEach(node=>node.remove());
+ }
  if(routes.wayfinding.includes(p)||parent){
   // Adding navigation must not alter the actual exercise, saved-work keys or controls.
   const scripts=doc=>[...doc.scripts].filter(s=>!s.src).map(s=>s.textContent.replace(/\r\n/g,'\n'));
@@ -156,6 +169,25 @@ for(const p of routes.pages){
   }
   const controls=(doc,externalPanel)=>[...doc.querySelectorAll('input,select,textarea,button')]
     .filter(e=>!externalPanel?.contains(e)).map(e=>[e.tagName,e.id,e.getAttribute('name'),e.getAttribute('type')]);
+  if(p==='soviet-math/index.html'){
+    // J10 has its own eight controls. Validate the complete reviewed fragment
+    // before comparing every other teaching control to the unchanged baseline.
+    const exercises=d.querySelectorAll('#practice-area > #ten-exchange-host');
+    assert.equal(exercises.length,1,p+' one integer regrouping exercise');
+    assert.equal(createHash('sha256').update(exercises[0].outerHTML).digest('hex'),
+      '86cbbb8d8fa46489a1d714311c51ff4df4f3d9caa90f8f781a6676e92a519ae5',p+' exact reviewed J10 exercise');
+    exercises[0].remove();
+  }
+  if(p==='oge/geometry/task-15-external-angle.html'){
+    // The accepted practice scene is the only addition to the historical
+    // static example. Pin the whole fragment, then require every older control
+    // outside it to remain byte-for-byte absent as before.
+    const practices=d.querySelectorAll('main > #practiceSection');
+    assert.equal(practices.length,1,p+' one reviewed external-angle practice');
+    assert.equal(createHash('sha256').update(practices[0].outerHTML).digest('hex'),
+      'fbcc20b0f1ca58d0de42a360a4a6f3fce52c5e1faddc6e1a809a7af9d10c58fb',p+' exact reviewed external-angle practice');
+    practices[0].remove();
+  }
   const oldControls=controls(baseline);
   if(p===analogue){
     const oldCheck=oldControls.findIndex(([,id])=>id==='check-all');

@@ -5,29 +5,29 @@
   const arithmetic = typeof module !== 'undefined' && module.exports ? require('./route56-corridor.js') : root.MathExamFoundation56Corridor;
   const phases = ['probe', 'worked', 'practice', 'transfer', 'done'];
   const marks = ['independent', 'supported'];
-  function createRecord() {
-    return {phase: 'probe', touched: false, checked: false, assisted: false, probeCorrect: false, variant: 0, outcomes: [null, null]};
+  function createRecord(lesson) {
+    return {phase: 'probe', touched: false, checked: false, assisted: false, probeCorrect: false, variant: 0, challengeVariant: lesson.transfer.findIndex(item => item.challenge === true), outcomes: lesson.transfer.map(() => null)};
   }
-  function restoreRecord(data) {
-    const record = createRecord();
+  function restoreRecord(data, lesson) {
+    const record = createRecord(lesson);
     if (!data || !phases.includes(data.phase)) return record;
     record.phase = data.phase;
-    record.variant = data.variant === 1 ? 1 : 0;
+    record.variant = Number.isInteger(data.variant) && data.variant >= 0 && data.variant < lesson.transfer.length ? data.variant : 0;
     record.outcomes = record.outcomes.map((_, index) => marks.includes(data.outcomes?.[index]) ? data.outcomes[index] : null);
     record.checked = data.checked === true;
     record.assisted = data.assisted === true;
     record.touched = data.touched === true;
     record.probeCorrect = data.probeCorrect === true;
-    if (record.phase === 'done' && !record.outcomes[record.variant]) return createRecord();
+    if (record.phase === 'done' && !record.outcomes[record.variant]) return createRecord(lesson);
     return record;
   }
   function create(lessons) {
-    return {lessonId: lessons[0].id, records: Object.fromEntries(lessons.map(lesson => [lesson.id, createRecord()]))};
+    return {lessonId: lessons[0].id, records: Object.fromEntries(lessons.map(lesson => [lesson.id, createRecord(lesson)]))};
   }
   function restore(data, lessons) {
     const state = create(lessons);
     if (!data || typeof data !== 'object') return state;
-    for (const lesson of lessons) state.records[lesson.id] = restoreRecord(data.records?.[lesson.id]);
+    for (const lesson of lessons) state.records[lesson.id] = restoreRecord(data.records?.[lesson.id], lesson);
     if (Object.hasOwn(state.records, data.lessonId)) state.lessonId = data.lessonId;
     return state;
   }
@@ -84,13 +84,23 @@
     if (record.phase === 'transfer' && record.checked) return enter(record, 'done');
     return false;
   }
+  function startTransfer(state) {
+    const record = active(state);
+    return record.phase === 'probe' && !record.checked && enter(record, 'transfer');
+  }
+  function nextVariant(record) {
+    if (record.phase !== 'done') return null;
+    const outcome = record.outcomes[record.variant], last = record.outcomes.length - 1;
+    const next = outcome === 'independent' ? record.challengeVariant : record.variant + 1;
+    return next > record.variant && next <= last && !record.outcomes[next] ? next : null;
+  }
   function canRetry(record) {
-    return record.phase === 'done' && record.variant === 0 && record.outcomes[0] === 'supported' && !record.outcomes[1];
+    return nextVariant(record) !== null;
   }
   function retry(state) {
-    const record = active(state);
-    if (!canRetry(record)) return false;
-    record.variant = 1;
+    const record = active(state), next = nextVariant(record);
+    if (next === null) return false;
+    record.variant = next;
     return enter(record, 'transfer');
   }
   function summary(state) {
@@ -99,7 +109,7 @@
       return [id, mark || (record.touched ? 'started' : 'unstarted')];
     }));
   }
-  const engine = {create, restore, setLesson, submit, requestHint, next, retry, canRetry, summary, parseAnswer: value => arithmetic.parseRational(value)};
+  const engine = {create, restore, setLesson, submit, requestHint, next, startTransfer, retry, canRetry, summary, parseAnswer: value => arithmetic.parseRational(value)};
   if (typeof module !== 'undefined' && module.exports) module.exports = engine;
   else root.MathExamFoundation56Engine = engine;
 })(typeof window !== 'undefined' ? window : globalThis);
