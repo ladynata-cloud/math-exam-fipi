@@ -200,13 +200,19 @@
           this._contentObserver.observe(doc.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
         }
       }
+      if (this.trainerId === 'negative-numbers-line') {
+        // The group assignment is the native number line. Solo lessons may
+        // appear before its card and must stay outside the group workspace.
+        const taskCard = doc.getElementById('svg')?.closest('main.page > .card');
+        if (taskCard) taskCard.setAttribute('data-group-number-line-task', '');
+      }
       if (!doc.getElementById('group-trainer-presentation')) {
         const style = doc.createElement('style');
         style.id = 'group-trainer-presentation';
         // Solo statistics are device-local, not this student's group results.
         style.textContent = '.download-panel,.back{display:none!important}' +
           (this.trainerId === 'negative-numbers-line'
-            ? '.page>.card~.card{display:none!important}.top{display:none!important}body{padding:10px!important}.card{margin-bottom:0!important}'
+            ? 'main.page>.card:not([data-group-number-line-task]),main.page>.walk-entry{display:none!important}.top{display:none!important}body{padding:10px!important}.card{margin-bottom:0!important}'
             : '.grid>aside{display:none!important}.grid{display:block!important}.hero{display:none!important}.page{padding:10px!important}.card{margin-bottom:0!important}') +
           (this.preview ? 'html{overflow:hidden!important}body{min-height:0!important}.card{padding:10px!important;border-radius:12px!important}' +
             (this.trainerId === 'negative-numbers-line'
