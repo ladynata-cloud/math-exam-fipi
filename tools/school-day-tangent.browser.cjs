@@ -16,6 +16,13 @@ async function exercise(browser, width) {
     await page.getByRole('link',{name:'Домашнее занятие · Наклон касательной'}).click();
     await page.getByRole('link',{name:'К домашним занятиям'}).click();
     await page.getByRole('link',{name:'Наклон касательной',exact:true}).click();
+    await page.getByRole('link',{name:'Откуда берётся наклон?'}).click();
+    await page.locator('#canvas1').waitFor();
+    const slider=page.locator('#hSlider');
+    await slider.press('Home');
+    assert.match(await page.locator('#ratioDisplay').innerText(),/1/);
+    await page.goBack();
+    await page.getByRole('link',{name:'Откуда берётся наклон?'}).waitFor();
     for (const [i,row] of lesson.cases.entries()) {
       const [x1,y1,x2,y2]=endpoints[i], correct=slopes[i];
       assert.equal((y2-y1)/(x2-x1),correct);

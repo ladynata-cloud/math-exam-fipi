@@ -56,6 +56,15 @@ async function checkModel(page,slug,q) {
         await page.goto(site+'school-discovery/atlas/practice/');
         await page.getByRole('link',{name:title,exact:true}).click();
         assert.equal(new URL(page.url()).pathname,href);
+        if(data.slug==='missing-factor-rows'){
+          await page.getByRole('heading',{name:'Сколько рядов получится?'}).waitFor();
+          assert.equal(await page.locator('#shelfSvg .chip').count(),24);
+          const put=page.locator('#addRowBtn');
+          await put.focus(); await page.keyboard.press('Enter');
+          assert.equal(await page.locator('#rowsContainer .chip').count(),6);
+          assert.equal(await page.locator('#shelfSvg .chip').count(),18);
+          await page.getByRole('link',{name:'Ещё три задачи о рядах'}).click();
+        }
         assert.equal(await page.getByRole('link',{name:'К домашним занятиям'}).getAttribute('href'),'/school-discovery/atlas/practice/');
         const modelSweep=width===1280 && ['clock-hour-bridge','against-the-current','grid-triangle-halves','crew-work-share'].includes(data.slug);
         for(const [i,q] of data.cases.entries()){
