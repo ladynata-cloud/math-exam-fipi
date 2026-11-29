@@ -156,6 +156,15 @@ for(const p of routes.pages){
   }
   const controls=(doc,externalPanel)=>[...doc.querySelectorAll('input,select,textarea,button')]
     .filter(e=>!externalPanel?.contains(e)).map(e=>[e.tagName,e.id,e.getAttribute('name'),e.getAttribute('type')]);
+  if(p==='soviet-math/index.html'){
+    // J10 has its own eight controls. Validate the complete reviewed fragment
+    // before comparing every other teaching control to the unchanged baseline.
+    const exercises=d.querySelectorAll('#practice-area > #ten-exchange-host');
+    assert.equal(exercises.length,1,p+' one integer regrouping exercise');
+    assert.equal(createHash('sha256').update(exercises[0].outerHTML).digest('hex'),
+      '86cbbb8d8fa46489a1d714311c51ff4df4f3d9caa90f8f781a6676e92a519ae5',p+' exact reviewed J10 exercise');
+    exercises[0].remove();
+  }
   const oldControls=controls(baseline);
   if(p===analogue){
     const oldCheck=oldControls.findIndex(([,id])=>id==='check-all');
