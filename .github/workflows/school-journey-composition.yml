@@ -31,7 +31,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_TARGET: ${{ github.event.pull_request.base.ref }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           EXPECTED_MAIN: 301d45859064164a2b30d0deff245460543bd575
           SCHOOL_PRODUCT: 35929749ada3351a7ed670e6f19684af7c36480f
@@ -40,8 +40,10 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse origin/main)" = "$EXPECTED_MAIN"
           if [[ "$EVENT_NAME" == pull_request ]]; then
-            test "$PR_BASE" = "$EXPECTED_MAIN"
-            test "$(git rev-parse HEAD^1)" = "$PR_BASE"
+            # The PR API can retain an older base.sha after GitHub refreshes
+            # its merge ref. Verify the actual checkout against current main.
+            test "$PR_TARGET" = main
+            test "$(git rev-parse HEAD^1)" = "$EXPECTED_MAIN"
             test "$(git rev-parse HEAD^2)" = "$PR_HEAD"
             tip="$PR_HEAD"
           else
