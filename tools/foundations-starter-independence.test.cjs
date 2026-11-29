@@ -149,3 +149,24 @@ test('an unreadable previous save starts a usable diagnostic and preserves unrel
   assert.equal(course.view().feedback.kind, 'correct');
   assert.equal(storage.get('mathExamFoundations.visits.v1'), 'older visits');
 });
+
+test('repeating the two used transfer tasks cannot turn supported evidence into independent evidence', () => {
+  const storage = new Map();
+  const {course, lessons} = session(storage);
+  const lesson = lessons[0];
+  course.act('answer', lesson.probe.answer);
+  course.act('next');
+  for (let variant = 0; variant < 2; variant++) {
+    assert.equal(course.view().transferIndex, variant);
+    course.act('hint');
+    course.act('answer', lesson.transfer[variant].answer);
+    course.act('next');
+    assert.equal(course.view().statuses[lesson.id], 'supported');
+    course.act('retry');
+  }
+  const restored = session(storage).course;
+  restored.act('retry');
+  restored.act('answer', lesson.transfer[1].answer);
+  assert.equal(restored.view().stage, 'done');
+  assert.equal(restored.view().statuses[lesson.id], 'supported');
+});

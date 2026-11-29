@@ -121,6 +121,12 @@ function checkManaged(file,html){
  assert.equal(nodes[1].attrs.trim(),'',file+': legacy fallback must remain an ordinary guarded script');
  new vm.Script(nodes[1].body,{filename:file});
  let body=unwrapManaged(nodes[1].body,file);
+ if(file===prefix+'decimal-division-natural.html'){
+  const display=block(body,'builtQuotient','renderDigits',file);
+  assert.equal(require('node:crypto').createHash('sha256').update(display).digest('hex'),
+    'ddafc50194f1a58d24c46def4b9754cb6afd03e880ab4782f6530b31d12d78bc',file+': reviewed decimal placement on the quotient display');
+  body=body.replace(display,()=>block(originals.get(file),'builtQuotient','renderDigits',file));
+ }
  if(file===decimalEntry)body=restoredDecimal(body);
  assert.equal(body,originals.get(file),file+': historical mathematical engine and teaching bank changed');
  assert(/<a\b[^>]*\bhref=["']division-lab\.html(?:#[^"']*)?["']/i.test(html),file+': laboratory route removed');

@@ -2901,9 +2901,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/decimal-division-natural.html": {
-      "beforeSha256": "a78121bfe10c435b57c5966ef1732180f79d76e15f160c85cb4d7e88f6410cff",
-      "afterSha256": "29e1a661c0001e9ed2da246a9569197cfe2d4078edc0234912a5b4021dac691d",
-      "placement": "before-head-close"
+      "beforeSha256": "67a437e64d32c7a95e3d6291db6c11305f1a4d3d6a25d1d0493be43091b27fee",
+      "afterSha256": "d1328a94f0eb0b9ae7c9c902dba3f3ef187837901eb17b1612d70253769b748d",
+      "placement": "before-head-close",
+      "sourceSha": "95564ea6d5a8f8f67d034a60b4c178d9e517982a"
     },
     "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": {
       "beforeSha256": "bcf3d505323e4862331ab67408441e51cec74aa6cad07904ff48346a6abf26f6",
