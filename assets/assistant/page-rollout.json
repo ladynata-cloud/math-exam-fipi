@@ -3072,9 +3072,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/units-area.html": {
-      "beforeSha256": "4cb1534ebb84db4dfd49005809d6e431a97016d70458fbc0e936a4aad5fef7ef",
-      "afterSha256": "cff344427349c85b0799754083997ccc0369f8ad1853a3fb4751cff403d3f8e4",
-      "placement": "before-head-close"
+      "beforeSha256": "33a3594d7bff50cd4571e1d85e1a0d12134d50ee16a42e1de2a0600c3db91542",
+      "afterSha256": "22112d50e72e4c83fffaec1485c9543ba118459941290d763a51054ae3e4ba12",
+      "placement": "before-head-close",
+      "sourceSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3"
     },
     "trainers/oge-basics/units-length-time.html": {
       "beforeSha256": "b90ed29f70764dfb7067db322ec8207c90258513bd04baf9daf272c07c3eb0e2",
@@ -7031,6 +7032,18 @@
       "reason": "Bind the four reviewed standalone fraction corrections; preserve the published bridge and existing navigator pair.",
       "bindingScope": "Per-page sourceSha; global base and shared runtime unchanged.",
       "boundary": "Exact committed source identity only; not mathematical or publication approval."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3",
+      "task": "docs/tasks/OGE_AREA_UNIT_ROWS_20261129.md",
+      "changedPaths": [
+        "trainers/oge-basics/units-area.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval.",
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "reason": "Bind the two reviewed square-unit area models and the independent conversion exercise.",
+      "bindingScope": "One existing public page."
     }
   ],
   "coverageUpdates": [

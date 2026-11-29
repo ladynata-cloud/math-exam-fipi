@@ -20,7 +20,7 @@ button, summary { cursor: pointer; font: inherit; }
 .sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .skip:focus { position: absolute; inset: .5rem auto auto .5rem; z-index: 2; padding: .5rem 1rem; background: white; }
 .masthead { border-bottom: 1px solid var(--line); }
-.masthead .shell, .masthead nav, .brand, .route-heading, .demo-actions, footer { display: flex; align-items: center; }
+.masthead .shell, .masthead nav, .brand, .route-heading, footer { display: flex; align-items: center; }
 .masthead .shell { min-height: 70px; justify-content: space-between; gap: 12px; }
 .masthead nav { gap: clamp(16px, 3vw, 36px); }
 .masthead nav a { font-size: .92rem; text-decoration: none; padding-block: .65rem; }
@@ -30,28 +30,7 @@ button, summary { cursor: pointer; font: inherit; }
 .subject, .grades { font-weight: 700; text-transform: uppercase; letter-spacing: .11em; font-size: .75rem; color: var(--green); }
 .introduction h1 { margin: .26em 0 .31em; font: 400 clamp(3.1rem, 5.3vw, 4.75rem)/1.015 var(--serif); letter-spacing: -.055em; text-wrap: balance; }
 .instruction { max-width: 38ch; color: var(--soft); font-size: clamp(1.02rem, 1.45vw, 1.19rem); line-height: 1.55; }
-.demo { background: #fffdf6; border: 1px solid #aeb8a6; border-top: 4px solid var(--green); border-radius: 5px; padding: clamp(18px, 3.2vw, 42px); box-shadow: 0 5px 0 #e6e7dc; }
-.demo h2, .route-heading h2, .routes h3 { font-family: var(--serif); font-weight: 400; line-height: 1.17; letter-spacing: -.035em; }
-.demo h2 { font-size: clamp(1.55rem, 2.35vw, 2.12rem); }
-.strip-container { margin-top: 21px; padding: 12px 0 8px; }
-.scale { display: flex; justify-content: space-between; color: var(--soft); font-size: .78rem; font-weight: 650; }
-.strip { position: relative; height: 48px; margin-top: 7px; }
-.strip + .strip { margin-top: 18px; }
-.strip-track { position: absolute; inset: 0; border: 1px solid #b8c2ac; border-radius: 4px; background: repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), #c5cdbd calc(25% - 1px) 25%), #eaf0e0; }
-.strip-visual { display: flex; width: 50%; height: 100%; padding: 0; position: relative; border: 0; border-radius: 4px; background: var(--green); color: white; }
-.segment { display: grid; place-items: center; flex: 1; }
-.segment-label { color: white; font: 1.64rem/1 var(--serif); pointer-events: none; }
-#strip2 { background: var(--orange); transform: translateY(var(--strip-offset, 0px)); touch-action: none; user-select: none; cursor: grab; }
-#strip2 .segment + .segment { border-left: 2px solid var(--paper); }
-.is-dragging #strip2 { cursor: grabbing; }
-.is-aligned #strip2 { outline: 3px solid var(--green); outline-offset: 1px; }
-.strip-equals { color: var(--green); font-size: .95rem; font-weight: 650; }
-.strip-equals:not(:empty) { margin-top: 12px; }
-.demo-actions { gap: 18px; margin-top: 16px; }
-.demo-actions button { min-height: 44px; font-weight: 600; font-size: .88rem; color: var(--green); }
-#toggle-strips { background: var(--green); color: white; border: 1px solid var(--green); border-radius: 5px; padding: 8px 18px; }
-#toggle-strips:hover { background: #173d2d; }
-.demo summary { margin-top: 14px; text-decoration: underline; }
+.route-heading h2, .routes h3 { font-family: var(--serif); font-weight: 400; line-height: 1.17; letter-spacing: -.035em; }
 .route-map { padding-block: 29px 38px; border-top: 1px solid var(--green); }
 .route-heading { justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
 .route-heading h2 { font-size: clamp(1.8rem, 2.8vw, 2.55rem); }
@@ -78,8 +57,5 @@ footer { gap: 10px 28px; flex-wrap: wrap; padding-block: 22px 32px; border-top: 
   .masthead nav { gap: 12px; }
   .masthead nav a { font-size: .82rem; }
   .route-heading { align-items: flex-start; }
-  .demo { padding: 18px; }
-  .strip-container { margin-top: 10px; }
-  .strip { height: 44px; }
   footer { padding-top: 14px; }
 }

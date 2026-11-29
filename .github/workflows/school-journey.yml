@@ -10,6 +10,8 @@ on:
       - 'assets/school-discovery.*'
       - 'school-discovery/index.html'
       - 'tools/school-discovery.browser.cjs'
+      - 'assets/school-discovery-model.css'
+      - 'tools/sync-school-discovery.cjs'
       - 'tools/school-journey.*'
       - '.github/workflows/school-journey.yml'
   workflow_dispatch:
@@ -26,6 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: node tools/sync-school-discovery.cjs --check
       - run: node --test tools/school-journey.test.cjs
       - run: |
           npm install --prefix "$RUNNER_TEMP/route-qa" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
