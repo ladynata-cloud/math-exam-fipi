@@ -2906,9 +2906,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": {
-      "beforeSha256": "4a962bcfaaa9677aae8ab8a0e09610d456fbfc20bcf4e5ce20091c4dc1ccd3c2",
-      "afterSha256": "6e36760303cae58a8d483b0eaef1010d26856ee3c71675eddc440287a7003674",
-      "placement": "before-head-close"
+      "beforeSha256": "bcf3d505323e4862331ab67408441e51cec74aa6cad07904ff48346a6abf26f6",
+      "afterSha256": "f937b0829e590c7226b5741efd631f017bbd8c10cf33f78220e2d5506939de43",
+      "placement": "before-head-close",
+      "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
       "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",

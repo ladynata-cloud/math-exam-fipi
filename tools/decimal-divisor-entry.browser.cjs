@@ -52,6 +52,9 @@ async function prepare(page) {
   assert.equal((await state(page)).phase, 'shiftDividend');
   assert.equal(await page.locator('#normalizeDividend').innerText(), '21,44 × 10 = ?');
   assert.equal(await page.locator('#normalizeDivisor').innerText(), '6,7 × 10 = ?');
+  await check(page,'21.440');
+  assert.match(await page.locator('#feedback').innerText(),/оба|обоих/);
+  assert.equal((await state(page)).phase, 'shiftDividend');
   await help(page, ['21,44','10','вправо']);
   await check(page, '214.4');
   assert.equal((await state(page)).phase, 'shiftDivisor');
@@ -112,7 +115,10 @@ async function prepare(page) {
         await help(page,['214,4','целой части 3']);
         await page.locator('#commaBtn').click();
         await page.locator('.multiple').nth(2).click();
-        await check(page,'134'); await check(page,'0');
+        await check(page,'134');
+        await check(page,'');
+        assert.equal((await state(page)).phase,'remainder','A blank field is not a zero remainder');
+        await check(page,'0');
         assert.equal((await state(page)).phase,'done');
         assert.match(await page.locator('#feedback').innerText(), /3,2/);
         assert.equal((await state(page)).supported,3);
