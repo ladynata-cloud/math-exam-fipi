@@ -35,7 +35,7 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           EXPECTED_MAIN: 301d45859064164a2b30d0deff245460543bd575
           SCHOOL_PRODUCT: 35929749ada3351a7ed670e6f19684af7c36480f
-          GROUP_PRODUCT: ab58cb69380daf7b98e33d80185402c9b15b560c
+          GROUP_PRODUCT: f01994bb4a4c7adcbc4c4d0cf87e77b2cc502867
         run: |
           set -euo pipefail
           test "$(git rev-parse origin/main)" = "$EXPECTED_MAIN"
@@ -53,7 +53,7 @@ jobs:
           # The staging ref is grouped. The school PR may be reviewed on its
           # own first, then advanced to this same group for one release.
           if git cat-file -e "$GROUP_PRODUCT^{commit}" 2>/dev/null && git merge-base --is-ancestor "$GROUP_PRODUCT" "$tip"; then
-            test "$(git rev-parse "$GROUP_PRODUCT^{tree}")" = 343e0ad741b9e2eb3aae10dedd577f345b3ee1d3
+            test "$(git rev-parse "$GROUP_PRODUCT^{tree}")" = b3a6e263fcbc2d120e34b0cf3341297a9097add1
             for source in "$EXPECTED_MAIN" "$SCHOOL_PRODUCT" \
                 bf57b49c86dd75eea2a72e7c9da0f834cc2fbad9 \
                 7c97005db5d652915619b1b772500b7e06311d83 \
@@ -61,7 +61,9 @@ jobs:
                 d3f0977b43f6fc444eab60fa72392fbda4e61160 \
                 005f9f6a27ba1f48c164b9e7c6a4c2f78bd0dfe7 \
                 0d9e60b3f38feb81b11385861ccee1a5c5c40cb3 \
-                01f38eab936f39ebf1b5aea227e13eda896b114b; do
+                01f38eab936f39ebf1b5aea227e13eda896b114b \
+                2b38745c91d452d411d2dbb6ad768e8f21903121 \
+                e23959cf8a0126c9f6963db87c56ee0577307631; do
               git merge-base --is-ancestor "$source" "$GROUP_PRODUCT"
             done
             expected="$GROUP_PRODUCT"
@@ -288,6 +290,18 @@ jobs:
           node tools/sync-school-discovery.cjs --check
           node tools/school-discovery.browser.cjs
           node tools/school-journey-composition.browser.cjs
+      - name: School map and visual practice from the homepage and offline file
+        if: steps.current.outputs.grouped == 'true'
+        run: |
+          node --test tools/school-atlas*.test.cjs
+          preview="$RUNNER_TEMP/school-map.html"
+          node tools/school-atlas-preview.cjs "$preview"
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/school-map-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
+          ATLAS_BASE_URL=http://127.0.0.1:4173/ node tools/school-atlas.browser.cjs "$preview"
+          node tools/school-atlas-visual-lab.browser.cjs
       - name: Paired board, child and family, area model, frozen catalog and navigator
         if: steps.current.outputs.grouped == 'true'
         run: |
@@ -298,6 +312,7 @@ jobs:
           node tools/learning-family-progress.browser.cjs
           BOOK_BASICS_MATCH='=/trainers/oge-basics/multiplication-division/' BOOK_BASICS_OUTPUT="$RUNNER_TEMP/catalog" node tools/oge-book-basics.browser.cjs
           python3 tools/book-edition/test_generator.py
+          node tools/learning-arithmetic-robots-compare.cjs
           node tools/oge-learner-entry.test.cjs
           node --test tools/public-navigator-preservation.test.cjs
           python3 tools/public_navigator_bindings.test.py
