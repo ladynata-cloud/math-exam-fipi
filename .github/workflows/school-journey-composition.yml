@@ -30,6 +30,7 @@ jobs:
         id: current
         env:
           EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           EXPECTED_MAIN: 301d45859064164a2b30d0deff245460543bd575
@@ -49,7 +50,7 @@ jobs:
 
           # The staging ref is grouped. The school PR may be reviewed on its
           # own first, then advanced to this same group for one release.
-          if git merge-base --is-ancestor "$GROUP_PRODUCT" "$tip"; then
+          if git cat-file -e "$GROUP_PRODUCT^{commit}" 2>/dev/null && git merge-base --is-ancestor "$GROUP_PRODUCT" "$tip"; then
             test "$(git rev-parse "$GROUP_PRODUCT^{tree}")" = 6d6a8ddd9068fd973c1b0828ededae0c40883559
             for source in "$EXPECTED_MAIN" "$SCHOOL_PRODUCT" \
                 bf57b49c86dd75eea2a72e7c9da0f834cc2fbad9 \
@@ -64,6 +65,7 @@ jobs:
             echo 'grouped=true' >> "$GITHUB_OUTPUT"
           else
             test "$EVENT_NAME" = pull_request
+            test "$PR_NUMBER" = 749
             git merge-base --is-ancestor "$SCHOOL_PRODUCT" "$tip"
             # A school-only PR does not necessarily contain the grouped
             # product object. Its reviewed source and main are sufficient.
