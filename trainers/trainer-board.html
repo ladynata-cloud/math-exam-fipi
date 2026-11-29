@@ -230,6 +230,19 @@
       const writer=controlHolder();
       if(current&&!drawing&&writer&&!participantOnline(writer)&&(writer.connected===false||writer.onlineCount===0)){current=null;scheduleRender()}
     }
+    // A disappearing notice must not move the pressed control away before the click.
+    let noticePointerId=null;
+    addEventListener('pointerdown',event=>{
+      if(event.isPrimary&&!$('roomNotice').hidden)noticePointerId=event.pointerId;
+    },true);
+    function finishNoticePointer(event){
+      if(noticePointerId===null||(event.type!=='blur'&&event.pointerId!==noticePointerId))return;
+      noticePointerId=null;
+      requestAnimationFrame(refreshRoomNotice);
+    }
+    addEventListener('pointerup',finishNoticePointer,true);
+    addEventListener('pointercancel',finishNoticePointer,true);
+    addEventListener('blur',finishNoticePointer);
     function refreshRoomNotice(){
       const notice=$('roomNotice'),action=$('roomNoticeAction');
       let message='',actionText='';
@@ -250,8 +263,10 @@
       // Ordinary local work uses the compact header status. Reserve the large
       // notice for connection loss, an offline pupil or failed room recovery.
       shareStatus.title=!shared.roomId&&shared.role==='teacher'?'Локальная доска: ученик не видит записи. Для общего урока создайте комнату.':'';
-      $('roomNoticeText').textContent=message;notice.hidden=!message;
-      action.textContent=actionText;action.hidden=!actionText;
+      if(message||noticePointerId===null){
+        $('roomNoticeText').textContent=message;notice.hidden=!message;
+        action.textContent=actionText;action.hidden=!actionText;
+      }
       const panel=$('roomRecovery'),choice=$('roomRecoveryChoice'),selected=choice.value;
       panel.hidden=!recovery.copies.length&&!recoveryStorageFailed;
       $('roomRecoveryText').textContent=recoveryStorageFailed?'Не удалось сохранить резервную копию в браузере. Не закрывайте вкладку.':'Сохранена локальная копия записей, не подтверждённых сервером. Общая доска не перезаписана.';

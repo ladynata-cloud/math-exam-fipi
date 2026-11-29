@@ -178,7 +178,7 @@ async function layout(page, label, illustration = false) {
     const prepared = await state(a);
     await privateAudit(a, teacherPersonal);
     await teacher.locator('#openShare').click();
-    await teacher.locator('#createRoom').click();
+    await teacher.locator('#continueRoom').click();
     await teacher.waitForFunction(() => document.querySelector('#studentLink').value.includes('room='));
     const studentURL = await teacher.locator('#studentLink').inputValue();
     await teacher.keyboard.press('Escape');

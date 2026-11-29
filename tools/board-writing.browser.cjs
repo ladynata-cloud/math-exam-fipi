@@ -649,8 +649,24 @@ async function automaticTeacherReconnect(browser, siteOrigin, boardOrigin) {
     const invite = new URL(await teacher.locator('#studentLink').inputValue());
     invite.searchParams.set('server', boardOrigin);
     await teacher.locator('#sharePanel [data-close-panel]').click();
-    await student.goto(invite.href);
-    await connected(student);
+    // The offline notice sits above the picker. A pupil joining between
+    // pointerdown and pointerup must not move the button out of the click.
+    await teacher.locator('#roomNotice').waitFor({ state: 'visible' });
+    const picker = teacher.locator('#chooseTrainer');
+    await picker.scrollIntoViewIfNeeded();
+    const box = await picker.boundingBox();
+    await teacher.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await teacher.mouse.down();
+    try {
+      await student.goto(invite.href);
+      await connected(student);
+      await teacher.waitForFunction(() => shared.participants.some(person =>
+        person.role === 'student' && (person.connected === true || person.onlineCount > 0)));
+      await framesSettled(teacher);
+    } finally { await teacher.mouse.up(); }
+    assert.equal(await teacher.locator('#trainerPicker').evaluate(dialog => dialog.open), true,
+      'the teacher can finish a picker click while a pupil joins');
+    await teacher.locator('#pickerClose').click();
     await handoff(teacher, student, true);
     const first = await drawStroke(student, 'pen', { x: 120, y: 100 }, { x: 180, y: 125 });
     const committed = await sameBoard(student, teacher, 'first pupil stroke is committed before transport loss');
