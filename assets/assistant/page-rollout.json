@@ -3247,10 +3247,10 @@
       "placement": "before-head-close"
     },
     "trainers/teatr-formul-daily.html": {
-      "beforeSha256": "78d40dee83b8c37283b37171ce58029661fdd8d66f28107890c299ca052eff8a",
-      "afterSha256": "f81216a1757c89e43a5c2410de4ac0493c367405c5e5a72f8d2690b34dc78f92",
+      "beforeSha256": "075e09d579f54504cb620b3a09d8ca0f2666d7c8d5cd5dd2d39ddad04cc3586e",
+      "afterSha256": "caa7f7a9d3296491282648de14f4f2b05c5914a3767254d50779828e36ff1aa9",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "ef5ef25b70e6632dce52c2f01d2e20245c3e5442"
     },
     "trainers/trainers/long-multiplication.html": {
       "beforeSha256": "9e4c07bdb24a737f37ab90848de40268b347c886b7ec70fd74bbca2e64280a66",
@@ -7098,6 +7098,17 @@
         "foundations/fraction-studio.html"
       ],
       "reason": "Bind the reviewed 44 px homepage link in the fraction studio.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "ef5ef25b70e6632dce52c2f01d2e20245c3e5442",
+      "task": "PR #789",
+      "changedPaths": [
+        "trainers/teatr-formul-daily.html"
+      ],
+      "reason": "Bind the reviewed line endings in the added formula theatre scene.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
     }
