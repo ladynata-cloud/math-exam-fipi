@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как найти число рядов по количеству фишек · MathExam</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Georgia, serif;
+      background: #faf8f3;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 320px;
+      background: white;
+      border: 2px solid #333;
+      border-radius: 4px;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      font-size: 18px;
+      font-weight: normal;
+      margin-bottom: 4px;
+      color: #333;
+    }
+    .stage-label {
+      font-size: 12px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .prompt {
+      font-size: 14px;
+      line-height: 1.4;
+      color: #333;
+      margin-bottom: 16px;
+      min-height: 32px;
+    }
+    .workspace {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      min-height: 180px;
+    }
+    .shelf-area, .rows-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .shelf-label, .rows-label {
+      font-size: 11px;
+      color: #999;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    svg {
+      display: block;
+      margin: 0 auto;
+    }
+    .chip {
+      fill: #e8e8e8;
+      stroke: #333;
+      stroke-width: 1.5;
+    }
+    .chip-hatch {
+      stroke: #333;
+      stroke-width: 0.8;
+      fill: none;
+    }
+    .row {
+      margin-bottom: 8px;
+    }
+    .info-box {
+      background: #f0f0f0;
+      border-left: 3px solid #333;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #333;
+      margin-bottom: 16px;
+      min-height: 48px;
+      display: none;
+    }
+    .info-box.visible {
+      display: block;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      font-size: 13px;
+      font-family: Georgia, serif;
+      background: white;
+      border: 2px solid #333;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #333;
+      font-weight: 500;
+    }
+    button:hover {
+      background: #f5f5f5;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="number"] {
+      flex: 1;
+      padding: 8px;
+      font-size: 13px;
+      font-family: Georgia, serif;
+      border: 2px solid #333;
+      border-radius: 2px;
+      text-align: center;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      background: #fff9f0;
+    }
+    .equation {
+      font-size: 14px;
+      text-align: center;
+      color: #333;
+      padding: 12px;
+      background: #fff9f0;
+      border: 1px solid #ddd;
+      border-radius: 2px;
+      margin-bottom: 12px;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+    }
+    .success-message {
+      text-align: center;
+      font-size: 13px;
+      color: #2d5016;
+      padding: 10px;
+      background: #f0f8e8;
+      border: 1px solid #c8e6c9;
+      border-radius: 2px;
+      margin-bottom: 12px;
+    }
+    .restart-btn {
+      width: 100%;
+      background: #333;
+      color: white;
+      margin-top: 8px;
+    }
+    .restart-btn:hover {
+      background: #555;
+    }
+    @media (max-width: 320px) {
+      .container { padding: 16px; }
+      .header h1 { font-size: 16px; }
+      .prompt { font-size: 13px; }
+    }
+
+    body {display:block;background:#f3f1e9;padding:clamp(10px,4vw,30px);color:#1f332b;font:16px/1.45 system-ui,sans-serif}
+    .container {max-width:610px;margin:0 auto;padding:clamp(13px,4vw,30px);border:1px solid #d4d4c4;border-radius:16px;box-shadow:0 7px 30px #352e1710}
+    .header{text-align:left;margin-bottom:12px}.header h1{font:600 clamp(23px,5vw,34px)/1.14 Georgia,serif;margin:3px 0}
+    .stage-label,.shelf-label,.rows-label{color:#526255;font-size:13px;letter-spacing:0;text-transform:none}.stage-label{font-weight:700}
+    .prompt,.info-box,.success-message{font:inherit}.workspace{border:1px solid #cabda4;border-radius:12px;padding:12px;gap:12px;background:#fcfaf3;align-items:flex-start;min-height:210px}
+    .shelf-area,.rows-area{min-width:0;align-items:stretch;text-align:center}.shelf-area{cursor:grab}.shelf-area:active{cursor:grabbing}
+    .rows-area{border-left:1px solid #cbbda3;padding-left:9px}.rows-area.over{outline:3px dashed #527f67}
+    #shelfSvg{max-width:100%;height:auto;min-height:100px}.chip{fill:#dd8a45;stroke:#814222}.chip-hatch{stroke:#7f4020}
+    .row,.tray-slot{background:#fff;border:1px solid #cdbca0;border-radius:6px;margin:0 auto 5px;width:min(100%,118px);padding:2px}
+    .tray-slot{background:#f1ecdf;border-style:dashed}.row svg,.tray-slot svg{width:100%;height:auto}
+    .tray-slot circle{fill:none;stroke:#938c72;stroke-width:1.1;stroke-dasharray:2 2}
+    button{font:600 .98rem/1.2 system-ui,sans-serif;border:1px solid #426650;border-radius:8px;min-height:44px}
+    button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #99501e;outline-offset:2px}
+    #addRowBtn,#toTransfer{color:#fff;background:#28654d}.back{background:#fff;color:#284f3e;margin:.4rem 0}
+    .input-row{align-items:stretch;flex-wrap:wrap}.input-row input{min-width:60px;width:6rem;max-width:100%;font:inherit}
+    .equation{white-space:pre-line;background:#fff4de;border:1px solid #d4b780;font:600 18px/1.5 system-ui,sans-serif}
+    .stock-count{margin-top:8px;color:#385241;font-size:14px}.success-message{color:#26523e}
+    nav{font-size:.88rem;margin:0 0 1rem}nav a{color:#315b48}#rowHelp{font-size:.86rem;color:#536053}
+    .flying-chip{position:fixed;z-index:5;border-radius:50%;background:#dd8a45;border:1px solid #814222;pointer-events:none}
+    [hidden]{display:none!important}
+  </style>
+<!-- mathexam-day-seo:start -->
+<meta name="description" content="Разложи фишки в прямоугольник. Зная общее число фишек и число фишек в каждом ряду, найди число полных рядов и проверь его умножением.">
+<meta name="robots" content="noindex, follow">
+<!-- mathexam-day-seo:end --></head>
+<body>
+  <main class="container"><nav><a href="/school-discovery/atlas/practice/">К домашним занятиям</a></nav>
+    <div class="header">
+      <div class="stage-label" id="stageLabel">Фишки и ряды</div>
+      <h1 id="title" tabindex="-1">Сколько рядов получится?</h1>
+    </div>
+
+    <div class="prompt" id="prompt">На полке 24 фишки. В лоток помещается по 6 фишек в ряд. Переложи первый ряд.</div>
+
+    <div class="info-box" id="infoBox" role="status" aria-live="polite"></div>
+
+    <div id="stage1">
+      <div class="workspace">
+        <div class="shelf-area" draggable="true" title="Перетащи один ряд в лоток">
+          <div class="shelf-label">На полке</div>
+          <svg width="80" height="112" viewBox="0 0 65 100" aria-hidden="true" id="shelfSvg"></svg><p class="stock-count" id="stockCount"></p>
+        </div>
+        <div class="rows-area">
+          <div class="rows-label">Лоток · по 6 фишек</div>
+          <div id="rowsContainer" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="addRowBtn" onclick="addRow()">Положить ряд</button>
+        <button id="undoRowBtn" onclick="undoRow()" disabled>Вернуть ряд</button>
+      </div>
+      <p id="rowHelp" role="status" aria-live="polite"></p><div class="equation" id="equationBox" style="display: none;"></div>
+      <div class="success-message" id="successMsg" style="display: none;"></div><button id="toTransfer" type="button" onclick="startStage2()" hidden>Попробовать на других фишках</button>
+    </div>
+
+    <div id="stage2" style="display: none;">
+      <div class="input-row">
+        <input type="text" inputmode="numeric" id="guessInput" aria-label="Число полных рядов из двадцати фишек" placeholder="Число рядов" autocomplete="off">
+        <button onclick="checkGuess()">Проверить</button>
+      </div>
+      <div class="equation" id="equation2Box" hidden></div>
+      <button id="nextBtn" onclick="moveToStage3()" style="display: none; width: 100%;">Дальше</button>
+    </div>
+
+    <div id="stage3" style="display: none;">
+      <div class="input-row">
+        <input type="text" inputmode="numeric" id="guess2Input" aria-label="Число полных рядов из восемнадцати фишек" placeholder="Число рядов" autocomplete="off">
+        <button onclick="checkGuess2()">Проверить</button>
+      </div>
+      <div class="equation" id="equation3Box" hidden></div>
+      <button id="finishBtn" onclick="finish()" style="display: none; width: 100%;">Готово</button>
+    </div>
+
+    <button id="backBoard" type="button" class="back" onclick="backToBoard()" hidden>Вернуться к фишкам</button><button class="restart-btn" onclick="restart()">Начать заново</button>
+    <footer><a href="./reviewed-practice.html">Ещё три задачи о рядах</a></footer>
+  </main>
+
+  <script>
+    // State
+    let state = {
+      stage: 1,
+      shelf: 24,
+      rows: [],
+      rowSize: 6,
+      current: null
+    };
+
+    function drawChip(x, y, size = 16) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+      circle.setAttribute('r', size / 2);
+      circle.setAttribute('class', 'chip');
+      svg.appendChild(circle);
+
+      for (let i = 0; i < 3; i++) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x - 4);
+        line.setAttribute('y1', y - 4 + i * 4);
+        line.setAttribute('x2', x + 4);
+        line.setAttribute('y2', y - 4 + i * 4);
+        line.setAttribute('class', 'chip-hatch');
+        svg.appendChild(line);
+      }
+      return svg;
+    }
+
+    function renderShelf() {
+      const svg = document.getElementById('shelfSvg');
+      svg.innerHTML = '';
+      const cols = 4, rows = 6;
+      const spacing = 15;
+      let count = 0;
+
+      for (let r = 0; r < rows && count < state.shelf; r++) {
+        for (let c = 0; c < cols && count < state.shelf; c++) {
+          const x = 10 + c * spacing;
+          const y = 10 + r * spacing;
+          svg.appendChild(drawChip(x, y, 12));
+          count++;
+        }
+      }
+
+      document.getElementById('stockCount').textContent = 'Осталось: ' + state.shelf;
+    }
+
+    function renderRows() {
+      const container = document.getElementById('rowsContainer');
+      container.innerHTML = '';
+
+      state.rows.forEach((rowNum, idx) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'row'; rowDiv.dataset.filled='true';
+        const rowSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        rowSvg.setAttribute('width', '90');
+        rowSvg.setAttribute('height', '24');rowSvg.setAttribute('viewBox','0 0 90 24');rowSvg.setAttribute('aria-hidden','true');
+
+        for (let i = 0; i < state.rowSize; i++) {
+          const x = 8 + i * 12;
+          rowSvg.appendChild(drawChip(x, 12, 10));
+        }
+
+        rowDiv.appendChild(rowSvg);
+        container.appendChild(rowDiv);
+      });
+      if(state.shelf>0) {
+        const slot=document.createElement('div');slot.className='tray-slot';slot.setAttribute('aria-hidden','true');
+        const tray=document.createElementNS('http://www.w3.org/2000/svg','svg');tray.setAttribute('viewBox','0 0 90 24');
+        for(let i=0;i<state.rowSize;i++){const c=document.createElementNS(tray.namespaceURI,'circle');c.setAttribute('cx',8+i*12);c.setAttribute('cy',12);c.setAttribute('r',5);tray.append(c);}
+        slot.append(tray);container.append(slot);
+      }
+    }
+
+    const get = id => document.getElementById(id);
+    function rowWord(n){return n===1?'ряд':n>=2&&n<=4?'ряда':'рядов';}
+    function paintBoard(){
+      const n=state.rows.length;renderShelf();renderRows();
+      get('addRowBtn').disabled=state.shelf<state.rowSize;get('undoRowBtn').disabled=n===0;
+      document.querySelector('.shelf-area').draggable=state.shelf>=6;
+      get('rowHelp').textContent=n ? 'Собрано: '+n+' '+rowWord(n)+'. В лотке '+(6*n)+', на полке '+state.shelf+'.' : 'Можно нажать «Положить ряд» или перетащить фишки с полки в лоток.';
+      get('equationBox').style.display=n?'block':'none';
+      get('equationBox').textContent=n ? (n>1?Array(n).fill('6').join(' + ')+' = '+(6*n)+'\n':'')+'6 × '+n+' = '+(6*n) : '';
+      get('successMsg').style.display=n===4?'block':'none';
+      get('successMsg').textContent=n===4?'Все фишки в лотке. В каждом ряду по 6. Получилось 4 ряда, поэтому 24 : 6 = 4.':'';
+      get('toTransfer').hidden=n!==4;
+    }
+    function flight(start,end){
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate)return;
+      start.forEach((a,i)=>{const b=end[i];if(!b)return;const chip=document.createElement('i');
+        chip.className='flying-chip';chip.setAttribute('aria-hidden','true');Object.assign(chip.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
+        document.body.appendChild(chip);const anim=chip.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+(b.x-a.x)+'px,'+(b.y-a.y)+'px)',opacity:.2}],{duration:260,delay:i*14,easing:'ease-out'});anim.finished.then(()=>chip.remove(),()=>chip.remove());});
+    }
+    function boxes(selector){return Array.from(document.querySelectorAll(selector),n=>n.getBoundingClientRect());}
+    function addRow(){
+      if(state.stage!==1||state.shelf<state.rowSize)return;
+      const start=boxes('#shelfSvg .chip').slice(-6);
+      state.shelf-=state.rowSize;state.rows.push(state.rows.length+1);paintBoard();
+      flight(start,boxes('#rowsContainer .row:last-of-type .chip').length?boxes('#rowsContainer .row:last-of-type .chip'):boxes('#rowsContainer .chip').slice(-6));
+    }
+    function undoRow(){
+      if(state.stage!==1||!state.rows.length)return;
+      const start=boxes('#rowsContainer .chip').slice(-6);
+      state.rows.pop();state.shelf+=state.rowSize;paintBoard();flight(start,boxes('#shelfSvg .chip').slice(-6));
+    }
+    function stage(number,title,prompt,label){
+      state.stage=number;for(let n=1;n<=3;n++)get('stage'+n).style.display=number===n?'block':'none';
+      get('stageLabel').textContent=label;get('title').textContent=title;get('prompt').textContent=prompt;
+      get('infoBox').classList.remove('visible');get('backBoard').hidden=number===1;
+    }
+    function backToBoard(){
+      stage(1,'Сколько рядов получится?','На полке 24 фишки. В лоток помещается по 6 фишек в ряд. Можно собрать или вернуть ряд.','Фишки и ряды');paintBoard();get('title').focus();
+    }
+    function startStage2(){
+      if(state.rows.length!==4)return;
+      stage(2,'20 фишек','Теперь раскладка скрыта. По 4 фишки в каждом полном ряду. Сколько рядов получится из 20 фишек?','Попробуй самостоятельно');
+      get('guessInput').value='';get('guessInput').disabled=false;get('equation2Box').hidden=true;get('nextBtn').style.display='none';get('guessInput').focus();
+    }
+    function verify(input,total,size,box,advance){
+      if(input.disabled)return;
+      const text=input.value.trim();const feedback=get('infoBox');feedback.classList.add('visible');
+      if(!/^[0-9]{1,5}$/.test(text)||Number(text)<1){feedback.textContent='Введи целое положительное число рядов.';input.focus();return;}
+      const count=Number(text);
+      if(count*size!==total){
+        feedback.textContent=count+' '+rowWord(count)+' по '+size+' — это '+count*size+' фишек. '+(count*size<total?'Ещё останутся фишки.':'Столько фишек нет.')+' Попробуй снова.';input.focus();return;
+      }
+      feedback.textContent='Все фишки уместились в полные ряды.';box.textContent=size+' × '+count+' = '+total+'; '+total+' : '+size+' = '+count;box.hidden=false;input.disabled=true;
+      advance.style.display='block';advance.focus();
+    }
+    function checkGuess(){verify(get('guessInput'),20,4,get('equation2Box'),get('nextBtn'));}
+    function moveToStage3(){
+      if(!get('guessInput').disabled)return;
+      stage(3,'18 фишек','Для игры нужно разложить 18 фишек, по 3 в каждом ряду. Сколько полных рядов понадобится?','Другой лоток');
+      get('guess2Input').value='';get('guess2Input').disabled=false;get('equation3Box').hidden=true;get('finishBtn').style.display='none';get('guess2Input').focus();
+    }
+    function checkGuess2(){verify(get('guess2Input'),18,3,get('equation3Box'),get('finishBtn'));}
+    function finish(){
+      if(!get('guess2Input').disabled)return;
+      stage(4,'Все фишки на месте','20 фишек по 4 дали 5 рядов. 18 фишек по 3 дали 6 рядов. Чтобы проверить число рядов, умножь его на число фишек в ряду.','Готово');
+      get('title').focus();
+    }
+    function restart(){state={stage:1,shelf:24,rows:[],rowSize:6,current:null};backToBoard();}
+    for(const [id,fn] of [['guessInput',checkGuess],['guess2Input',checkGuess2]])get(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn();}});
+    const shelf=document.querySelector('.shelf-area'),tray=document.querySelector('.rows-area');
+    shelf.addEventListener('dragstart',e=>{if(state.stage!==1||state.shelf<6){e.preventDefault();return;}e.dataTransfer.setData('text/plain','math-row-of-six');e.dataTransfer.effectAllowed='move';});
+    tray.addEventListener('dragover',e=>{if(state.stage===1&&state.shelf>=6){e.preventDefault();tray.classList.add('over');}});
+    tray.addEventListener('dragleave',()=>tray.classList.remove('over'));
+    tray.addEventListener('drop',e=>{e.preventDefault();tray.classList.remove('over');if(e.dataTransfer.getData('text/plain')==='math-row-of-six')addRow();});
+
+    // Initial render
+    paintBoard();
+  </script>
+</body>
+</html>

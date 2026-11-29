@@ -28,35 +28,51 @@
     const low = shortText(record.low), high = shortText(record.high);
     const valid = corridorMath.evaluate(low, high, '').bounds === 'valid';
     const step = valid && ['answer', 'outside'].includes(record.step) ? record.step : 'bounds';
-    return {step, low, high, reconsidered: !!record.reconsidered, position: ['inside','below','above'].includes(record.position) ? record.position : null, notice: shortText(record.notice)};
+    return {step, low, high, attempted: !!record.attempted, reconsidered: !!record.reconsidered, position: ['inside','below','above','edge'].includes(record.position) ? record.position : null, notice: typeof record.notice === 'string' ? record.notice.slice(0, 300) : ''};
   }
   const estimateNotices = {
-    empty: 'Введите обе границы своей оценки.',
-    invalid: 'Каждую границу можно записать целым числом, десятичной или обыкновенной дробью.',
-    equal: 'Выберите два разных числа, чтобы между ними был интервал.',
-    reversed: 'Проверьте порядок границ: первая должна быть меньше второй.'
+    empty: 'Заполни оба поля.',
+    invalid: 'Впиши в каждое поле число. Для долей подойдут и дроби.',
+    equal: 'В полях нужны два разных числа.',
+    reversed: 'Сначала впиши меньшее число, затем большее.'
+  };
+  const naturalNotices = {
+    invalid: 'Впиши два натуральных числа: 1, 2, 3 и так далее.',
+    natural: 'Выбери числа из ряда 1, 2, 3 и так далее.',
+    neighbours: 'Выбранные числа не идут подряд. Второе должно быть на один больше первого.',
+    'too-low': 'Сумма выше твоей оценки. Уже первое слагаемое равно 3,2, а к нему прибавляют ещё 0,15.',
+    'too-high': 'От 3,2 до 4 не хватает 0,8. Прибавляем 0,15. Хватит ли этого, чтобы дойти до 4?'
   };
   const positionText = {
-    inside: 'Число попало в выбранный интервал.',
-    below: 'Число ниже вашей нижней границы.',
-    above: 'Число выше вашей верхней границы.'
+    inside: 'Твой ответ попал в выбранный промежуток.',
+    below: 'Твой ответ меньше первого числа прикидки.',
+    above: 'Твой ответ больше второго числа прикидки.'
   };
+  function estimateKind(practice, low, high) {
+    return practice.estimate === 'decimal-neighbours' ? corridorMath.naturalEstimate(low, high, practice.answer) : null;
+  }
   function setBounds(c, value, commit) {
     c.low = shortText(value && value.low);
     c.high = shortText(value && value.high);
     c.position = null;
     c.notice = '';
     if (!commit) return;
-    const {bounds} = corridorMath.evaluate(c.low, c.high, '');
-    if (bounds === 'valid') c.step = 'answer';
-    else c.notice = estimateNotices[bounds];
+    const natural = estimateKind(lesson().practice, c.low, c.high);
+    const result = natural || corridorMath.evaluate(c.low, c.high, '').bounds;
+    if (corridorMath.parseRational(c.low) && corridorMath.parseRational(c.high)) c.attempted = true;
+    if (result === 'valid') c.step = 'answer';
+    else c.notice = (natural && naturalNotices[result]) || estimateNotices[result];
   }
   function compareEstimate(c, value) {
     if (c.step !== 'answer') return false;
     const result = corridorMath.evaluate(c.low, c.high, value);
     c.position = result.position;
-    c.notice = positionText[result.position] || '';
-    if (result.position && result.position !== 'inside' && !c.reconsidered) {
+    if (c.position === 'inside' && estimateKind(lesson().practice, c.low, c.high) === 'valid') {
+      const submitted = corridorMath.parseRational(value);
+      if ([c.low,c.high].some(bound => corridorMath.compareRationals(submitted,corridorMath.parseRational(bound)) === 0)) c.position = 'edge';
+    }
+    c.notice = c.position === 'edge' ? 'Сумма должна быть строго между выбранными числами.' : positionText[c.position] || '';
+    if (c.position && c.position !== 'inside' && !c.reconsidered) {
       c.step = 'outside';
       c.notice += ' Что хотите пересмотреть?';
       return false;
@@ -87,12 +103,14 @@
   }
 
   const lessonIds = lessons.map(lesson => lesson.id);
-  const freshFields = () => ({draft: '', feedback: null, corridor: null, microStep: 0, microHint: ''});
+  const freshFields = () => ({draft: '', feedback: null, corridor: null, microStep: 0, microHint: '', carryStep: 0, warmStep: -1});
   function readFields(record) {
     if (!record || typeof record !== 'object') return freshFields();
     const f = record.feedback;
     return {
       draft: shortText(record.draft),
+      warmStep: [0, 1, 2, 3, 4].includes(record.warmStep) ? record.warmStep : -1,
+      carryStep: [1, 2].includes(record.carryStep) ? record.carryStep : 0,
       microStep: Number.isInteger(record.microStep) && record.microStep >= 0 && record.microStep <= 3 ? record.microStep : 0,
       microHint: shortText(record.microHint),
       feedback: f && ['correct','incorrect','empty','hint'].includes(f.kind) && typeof f.text === 'string' ? {kind: f.kind, text: f.text.slice(0, 600)} : null,
@@ -107,7 +125,15 @@
   function prepareCorridor(stage) {
     if (stage !== 'practice' || !corridorLessons.has(selected)) return null;
     if (!field().corridor) field().corridor = readCorridor();
-    return field().corridor;
+    const c = field().corridor;
+    const natural = estimateKind(lesson().practice, c.low, c.high);
+    // A previously accepted broad estimate may be unfinished on this device.
+    if (natural && natural !== 'valid' && c.step !== 'bounds' && !coreView().canNext) {
+      c.step = 'bounds';
+      c.position = null;
+      c.notice = 'Проверь прежнюю прикидку: здесь нужны два соседних натуральных числа.';
+    }
+    return c;
   }
   function corridorAction(c, name, value) {
     if (!c) return false;
@@ -155,6 +181,32 @@
     }
     loadOtherLessons();
     const before = coreView();
+    if (name === 'startCarry' && selected === 'decimal-ops' && engine.startTransfer(state)) {
+      fields[selected] = {...freshFields(), warmStep: 0};
+      save();
+      return view();
+    }
+    const step = activeWarmStep();
+    if (step !== null) {
+      if (name === 'warmExchange' && step % 2 === 0) {
+        field().warmStep++;
+        field().feedback = null;
+        save();
+      } else if (name === 'warmRemainder' && step % 2 === 1) {
+        const correct = String(value) === (step === 1 ? '3' : '5');
+        if (correct) field().warmStep++;
+        field().feedback = correct ? null : {kind: 'hint', text: 'Сосчитай только кусочки за рамкой.'};
+        save();
+      }
+      return view();
+    }
+    if (name === 'exchange') {
+      if (selected === 'decimal-ops' && before.stage === 'transfer' && !before.canNext && field().carryStep === 1) {
+        field().carryStep = 2;
+        save();
+      }
+      return view();
+    }
     const repair = scaffold(before.stage);
     if (repair && !repair.done && (name === 'micro' || name === 'next')) {
       if (name === 'micro') {
@@ -184,12 +236,19 @@
     if (changed) save();
     return view();
   }
+  function activeWarmStep() {
+    const record = state.records[selected], step = field().warmStep;
+    return selected === 'decimal-ops' && record.phase === 'transfer' && record.variant === 0 &&
+      !record.checked && step >= 0 && step < 4 ? step : null;
+  }
   function view() {
-    const state = coreView();
+    const state = coreView(), warmStep = activeWarmStep();
+    const c = prepareCorridor(state.stage);
+    const natural = c && estimateKind(lesson().practice, c.low, c.high);
     return {
-      ...state, lessonIndex: lessonIds.indexOf(selected), draft: field().draft,
-      feedback: field().feedback, canNext: state.canNext,
-      storageOK, practiceLinks: practiceLinks(selected), corridor: prepareCorridor(state.stage), scaffold: scaffold(state.stage)
+      ...state, stage: warmStep === null ? state.stage : 'carry', warmStep, lessonIndex: lessonIds.indexOf(selected), draft: field().draft,
+      feedback: field().feedback, canNext: state.canNext, carryStep: field().carryStep,
+      storageOK, practiceLinks: practiceLinks(selected), corridor: c && {...c, natural: natural !== null, previousCompleted: state.canNext && natural !== null && natural !== 'valid'}, scaffold: scaffold(state.stage)
     };
   }
 
@@ -198,7 +257,7 @@
   function coreView() {
     const r = state.records[selected], statuses = engine.summary(state);
     return {
-      stage: r.phase, transferIndex: r.variant, statuses, canRetry: engine.canRetry(r), canNext: r.checked,
+      stage: r.phase, transferIndex: r.variant, currentOutcome: r.outcomes[r.variant], statuses, canRetry: engine.canRetry(r), canNext: r.checked,
       completed: lessonIds.filter(id => ['supported', 'independent'].includes(statuses[id]))
     };
   }
@@ -208,6 +267,15 @@
       const result = name === 'answer' ? engine.submit(state, lesson(), value) : engine.requestHint(state, lesson());
       if (!result) return false;
       field().feedback = result;
+      const record = state.records[selected];
+      if (selected === 'decimal-ops' && record.phase === 'transfer' && record.variant < 2 && !record.checked) {
+        // A wrong operation needs its own feedback. Open this model for a carry error or an explicit hint.
+        const errors = record.variant === 0 ? ['6,22'] : ['6,36', '6,311', '6,31'];
+        const valueAsNumber = corridorMath.parseRational(value);
+        const missedCarry = valueAsNumber && errors.some(error =>
+          corridorMath.compareRationals(valueAsNumber, corridorMath.parseRational(error)) === 0);
+        if (name === 'hint' || missedCarry) field().carryStep ||= 1;
+      }
       return true;
     }
     let moved = false;
@@ -215,7 +283,12 @@
       if (name === 'skipProbe' && state.records[selected].phase !== 'probe') return false;
       moved = engine.next(state, name === 'skipProbe');
     } else if (name === 'retry') moved = engine.retry(state);
-    if (moved) fields[selected] = freshFields();
+    if (moved) {
+      fields[selected] = freshFields();
+      if (name === 'next' && selected === 'decimal-ops' && state.records[selected].phase === 'transfer') {
+        field().warmStep = 0;
+      }
+    }
     return moved;
   }
   const phaseOrder = ['probe', 'worked', 'practice', 'transfer', 'done'];
@@ -237,6 +310,9 @@
         if (local.phase === previous.phase && local.variant === previous.variant) {
           local.assisted ||= previous.assisted;
           local.touched ||= previous.touched;
+          const earlier = readFields(current.fields?.[id]);
+          fields[id].warmStep = Math.max(fields[id].warmStep, earlier.warmStep);
+          fields[id].carryStep = Math.max(fields[id].carryStep, earlier.carryStep);
         }
         // A stale tab cannot erase an already demonstrated outcome for the same task.
         for (let i = 0; i < local.outcomes.length; i++) {

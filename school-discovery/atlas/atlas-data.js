@@ -38,6 +38,14 @@
     analysis:['derivative-graph','/ege-profil/trainers/derivative-t8.html?skills=1']
   };
   const labs = {divisibility:'witness', signed:'witness', proof:'witness', function:'growth', quadratic:'growth', modeling:'growth'};
+  // The course owns these lesson IDs. A specific atlas choice is kept when the existing course opens.
+  const foundationLessons = {
+    place: [['place-value','Определить разряд цифры после запятой']],
+    decimals: [['decimal-ops','Сложить десятичные числа']],
+    'fraction-meaning': [['fraction-meaning','Найти числитель равной дроби']],
+    fractions: [['fraction-add','Сложить доли одной полоски']],
+    ratio: [['ratio','Разделить в заданном отношении'],['proportion','Решить задачу на пропорцию']]
+  };
   function nodes(area) {
     const goal = graph.goal(area);
     if (!goal) return [];
@@ -77,5 +85,5 @@
     }
     return {href:graph.publicHref(href), action};
   }
-  return {graph, regions, nodes, groups, areaFor, route, labs};
+  return {graph, regions, nodes, groups, areaFor, route, labs, foundationLessons};
 });

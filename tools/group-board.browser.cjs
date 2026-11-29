@@ -270,12 +270,16 @@ async function main() {
 
     await teacher.locator('#backButton').click();
     await assign(teacher, 's2', 'negative-numbers-line');
+    assert.equal(Object.hasOwn((await work('s2')).trainerState, 'hintExpiresAt'), false,
+      'group assignment uses the deployed schema without the paired-board timer');
     const negative = await frameReady(students[1], 'negative-numbers-line');
     assert.equal(await negative.locator('#sTotal').textContent(), '0', 'group negative-number session does not read prior solo statistics');
     await teacher.locator('#sheetTabs [data-sheet="0"]').click();
     const negativeMirror = await visibleFrame(teacher, (await work('s2')).assignmentId);
     await negative.locator('#hint').click();
     await poll(async () => (await snapshotState(negativeMirror)).hintVisible === true, 'negative-number hint appears in teacher mirror');
+    assert.equal(Object.hasOwn((await work('s2')).trainerState, 'hintExpiresAt'), false,
+      'active group hints publish visibility without the paired-board timer');
     await poll(async () => (await work('s2')).trainerState.hintVisible === false && (await snapshotState(negativeMirror)).hintVisible === false, 'hint auto-hide reaches server and teacher mirror');
     const problem = await snapshotState(negative);
     await negative.locator('#svg g.pt').nth(problem.task.a + 10).click();

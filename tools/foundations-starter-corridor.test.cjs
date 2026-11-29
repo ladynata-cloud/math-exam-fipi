@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { parseRational, compareRationals, evaluate } = require('../foundations/route56-corridor.js');
+const { parseRational, compareRationals, evaluate, naturalEstimate } = require('../foundations/route56-corridor.js');
 
 test('integer, fraction and decimal forms represent the same exact value', () => {
   for (const [input, numerator, denominator] of [
@@ -48,4 +48,14 @@ test('fraction comparison agrees with all small signed integer cross products', 
       assert.equal(compareRationals(parseRational(a + '/' + b), parseRational(c + '/' + d)), Math.sign(a*d-c*b));
     }
   }
+});
+
+
+test('consecutive natural estimates are specific to a non-integral target above one', () => {
+  for (const [lo,hi,verdict] of [['3','4','valid'],['2','3','too-low'],['4','5','too-high'],['3','5','neighbours'],['0','1','natural'],['3,1','4','natural'],['4','3','reversed'],['3','3','equal'],['','4','empty']]) {
+    assert.equal(naturalEstimate(lo,hi,'3,35'),verdict);
+  }
+  for (const target of ['-2,5','0','1/2','1','3','4/2']) assert.equal(naturalEstimate('0','1',target),null);
+  assert.equal(evaluate('0','1','1/2').position,'inside');
+  assert.equal(evaluate('-1','0','0').position,'inside');
 });
