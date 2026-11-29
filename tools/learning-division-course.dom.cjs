@@ -36,17 +36,36 @@ function historicalFractionEnvelope(entry) {
   return [contentId, seed, old];
 }
 
-// A deliberate lesson-only correction for five new fraction envelopes.
-// The complete original frozen hash is retained after reversing only the
-// three reviewed fields. Pin the new full output too, not a new baseline alone.
-assert.equal(currentTasks.filter(([id]) => id === 'fraction-meaning').length, 5);
-assert.equal(crypto.createHash('sha256').update(JSON.stringify(currentTasks)).digest('hex'), 'f76318f48e29c4bca8ade70eeeecc2b0f0e513b6ff7930b3ab710a50a90985ee', 'Only the reviewed new fraction lessons may differ');
-const oldTasks = currentTasks.map(historicalFractionEnvelope);
+// Regenerate only the five versioned area envelopes through the public legacy factory.
+// Compare all task and state fields before accepting the three reviewed strings and version.
+function historicalAreaEnvelope(entry) {
+  const [contentId, seed, current] = entry;
+  if (contentId !== 'units-area') return entry;
+  const legacy = remediation.create(contentId, seed, {generatorVersion:1});
+  const inverse = clone(current);
+  assert.equal(inverse.taskSpec.generatorVersion, 2);
+  delete inverse.taskSpec.generatorVersion;
+  const lesson = inverse.taskSpec.lessons[1];
+  const older = legacy.taskSpec.lessons[1];
+  lesson.lead = older.lead;
+  lesson.html = older.html;
+  lesson.question.bad = older.question.bad;
+  assert.deepEqual(inverse, legacy, 'only the reviewed area instructions and version may differ');
+  return [contentId, seed, legacy];
+}
 
-assert.equal(crypto.createHash('sha256').update(JSON.stringify(oldTasks)).digest('hex'), '04ea262f68c4ebcf8d7d55e168871283885c3ca5f21af3601f26f5505a21c5df', 'The 180 historical saved-task identities must remain byte-for-byte unchanged after the exact lesson-only inverse');
+const hashTasks = tasks => crypto.createHash('sha256').update(JSON.stringify(tasks)).digest('hex');
+assert.equal(currentTasks.filter(([id]) => id === 'units-area').length, 5);
+assert.equal(hashTasks(currentTasks), '7e8a941ffc0d8ec25fcf57332c3b456c6bd4430018134364fee78f5010ea2cdf', 'reviewed current output for all 180 tasks');
+const beforeArea = currentTasks.map(historicalAreaEnvelope);
+assert.equal(currentTasks.filter(([id]) => id === 'fraction-meaning').length, 5);
+assert.equal(hashTasks(beforeArea), 'f76318f48e29c4bca8ade70eeeecc2b0f0e513b6ff7930b3ab710a50a90985ee', 'Only the reviewed new fraction lessons may differ');
+const oldTasks = beforeArea.map(historicalFractionEnvelope);
+
+assert.equal(hashTasks(oldTasks), '04ea262f68c4ebcf8d7d55e168871283885c3ca5f21af3601f26f5505a21c5df', 'The 180 historical saved-task identities must remain byte-for-byte unchanged after the exact lesson-only inverse');
 
 for (let i = 0; i < currentTasks.length; i++) {
-  const [id, , current] = currentTasks[i];
+  const [id, , current] = beforeArea[i];
   const legacy = oldTasks[i][2];
   if (id !== 'fraction-meaning') {
     assert.deepEqual(current, legacy);
