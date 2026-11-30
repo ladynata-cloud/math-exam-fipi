@@ -48,8 +48,13 @@ test('both front doors have an ordinary atlas anchor, seven no-script routes and
   for (const file of ['index.html','school-discovery/index.html']) {
     const html=fs.readFileSync(path.join(root,file),'utf8');
     assert.equal(html.split('href="/school-discovery/atlas/"').length,2);
-    const model=html.split('school-discovery:model-start')[1].split('school-discovery:model-end')[0];
-    assert.ok(!model.includes('/atlas/'));
+    if (file === 'index.html') {
+      assert.ok(!html.includes('school-discovery:model-start'), 'homepage does not embed the fraction workshop');
+      assert.ok(html.includes('href="/school-discovery/"'));
+    } else {
+      const model=html.split('school-discovery:model-start')[1].split('school-discovery:model-end')[0];
+      assert.ok(!model.includes('/atlas/'));
+    }
   }
   const preview=build();
   assert.equal(preview.match(/<noscript>([\s\S]+?)<\/noscript>/)[1].match(/<a /g).length,7);
