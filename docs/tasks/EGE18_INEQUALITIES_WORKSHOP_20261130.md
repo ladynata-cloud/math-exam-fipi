@@ -1,0 +1,23 @@
+# ЕГЭ база № 18 — публикация мастерской неравенств
+
+- Task: publish the owner-requested standalone inequalities workshop.
+- Date: 2026-11-30
+- Base branch: main
+- Base SHA: a7a307f3a83b8547b0f7654740a5dba53910e3c2
+- Branch: publish/ege18-inequalities-workshop-20261130
+- Review level: MEDIUM (isolated new trainer using existing static HTML pattern).
+
+## Goal and scope
+Publish the supplied autonomous HTML at `trainers/inequalities-workshop-ege18.html` for a direct student link. Preserve its 15 guided tasks and 4 matching exercises. Add only a return link to MathExam home. No student identifiers, lesson scan, account, API, board integration, catalogue or homepage changes.
+
+## Acceptance criteria and checks
+- HTML and inline JavaScript load; 15 guided and 4 matching tasks present.
+- Node syntax check passed. Local Chromium (390px viewport): no horizontal overflow or runtime errors; automated traversal of all 82 steps and 4 matching groups completed, 19/19 credited; home link points to /.
+- External review not performed under standing owner authorization. Real student pilot and browser persistence across reloads not verified in this run.
+- Required CI and live URL verification must pass before reporting publication.
+
+## Risk and rollback
+Independent static page; no existing routes or shared runtime modified. If necessary revert the isolated release. Progress is browser-local; no identifying data or server writes.
+
+## Permissions
+Owner explicitly requested publication in this conversation. Branch, commits, PR and release authorized under [standing owner policy](../OWNER_RELEASE_AUTHORIZATION.md) after applicable checks. No external audit required. No unrelated changes.
