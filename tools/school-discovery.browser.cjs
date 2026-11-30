@@ -40,6 +40,54 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
       await page.locator('a[href="/school-discovery/"]').click();
       await page.waitForURL(origin + '/school-discovery/');
     }
+    if (entry === '/' && javaScriptEnabled) {
+      const carousel = page.locator('#mx-discover');
+      await carousel.waitFor({state:'visible'});
+      assert(await page.locator('#school-discovery .demo').isHidden(), 'legacy model is only a fallback');
+      assert.equal(await carousel.locator('.scene').count(),10);
+      const visible = () => carousel.locator('.scene:visible');
+      const choose = async i => {
+        await page.locator('#mx-topic').selectOption(String(i));
+        assert.equal(await visible().count(),1);
+        assert.equal(await page.locator('#mx-current').innerText(),String(i+1));
+        assert(await visible().locator('.mx-practice').isVisible());
+      };
+      const click = id => page.locator('#'+id).click();
+      const range = async (id,value) => page.locator('#'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},String(value));
+      await click('balNext');
+      assert.match(await page.locator('#balEq').textContent(), /2x < 11/);
+      await click('balOther'); await click('balNext');
+      assert.match(await page.locator('#balEq').textContent(), /x = 4/);
+      await click('mx-next');
+      assert.equal(await page.locator('#mx-current').innerText(),'2');
+      await click('fracNext'); await click('fracNext');
+      assert(await page.locator('#fracResult').evaluate(el=>el.classList.contains('done')));
+      await choose(2); await range('numRange',5);
+      assert(await page.locator('#numResult').evaluate(el=>el.classList.contains('done')));
+      await choose(3); await click('decNext'); await click('decNext');
+      assert(await page.locator('#decResult').evaluate(el=>el.classList.contains('done')));
+      await choose(4); await range('pctRange',25);
+      assert.match(await page.locator('#pctResult').textContent(),/25/);
+      await choose(5); await click('pyNext');
+      assert.match(await page.locator('#pyResult').textContent(),/25/);
+      await choose(6); await range('graphK',-1); await range('graphB',2);
+      assert.match(await page.locator('#graphFormula').textContent(),/−x \+ 2/);
+      await choose(7); await click('probOne');
+      assert.match(await page.locator('#probResult').textContent(),/из 1/);
+      await choose(8); await range('derRange',0);
+      assert(await page.locator('#derResult').evaluate(el=>el.classList.contains('done')));
+      await choose(9); await click('cubeSix');
+      assert.match(await page.locator('#cubeName').textContent(),/Шестиугольник/);
+      await click('mx-next');
+      assert.equal(await page.locator('#mx-current').innerText(),'1');
+      assert.match(await page.locator('#balEq').textContent(),/x = 4/,'state survives changing scenes');
+      await click('balReset');
+      assert.match(await page.locator('#balEq').textContent(),/2x \+ 3 = 11/);
+      await click('mx-prev');
+      assert.equal(await page.locator('#mx-current').innerText(),'10');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
+      return;
+    }
     const model = page.locator('#school-discovery'), source = model.locator('#strip2'), target = model.locator('#strip1');
     const result = model.locator('#equals'), toggle = model.locator('#toggle-strips');
     if (!javaScriptEnabled) {
@@ -120,6 +168,6 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         for (const entry of ['/','/school-discovery/']) await run(browser,origin,{width,height},enabled,entry);
       }
     }
-    console.log('SCHOOL_DISCOVERY_BROWSER_OK: both pages at 320/390/1280, initial-screen action, keyboard, touch, partial drag, no-JS explanation and seven course links');
+    console.log('SCHOOL_DISCOVERY_BROWSER_OK: ten homepage discoveries at 320/390/1280, preserved state, standalone workshop keyboard/touch, no-JS explanation and seven course links');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode=1; });
