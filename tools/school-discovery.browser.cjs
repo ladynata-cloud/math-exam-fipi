@@ -36,6 +36,20 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         const routes = page.locator('#sj-fallback a:visible');
         assert.deepEqual(await routes.evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), courses);
       }
+      const hero = page.locator('#school-discovery');
+      assert.equal(await hero.locator('#toggle-strips').count(), 0);
+      assert(await hero.getByRole('heading', {name:'С чего начнём?'}).isVisible());
+      for (const href of ['/foundations/','/courses/','/vpr/','/oge/','/ege-baza/','/ege-profil/']) {
+        const link = hero.locator('.home-entry-panel a[href="'+href+'"]');
+        assert.equal(await link.count(), 1, 'direct entrance '+href);
+        assert(await link.isVisible());
+        assert.equal((await page.request.get(origin+href)).status(), 200);
+      }
+      const start = hero.locator('.home-start');
+      assert(await start.isVisible());
+      assert.equal(await start.getAttribute('href'), '/trainers/');
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      return;
     } else {
       await page.locator('a[href="/school-discovery/"]').click();
       await page.waitForURL(origin + '/school-discovery/');
@@ -52,18 +66,6 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
     }
     assert(await source.isEnabled());
     const difference = async () => (await source.boundingBox()).y - (await target.boundingBox()).y;
-    if (entry === '/') {
-      const bounds = await toggle.boundingBox();
-      assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.height,
-        'primary action inside the initial viewport at '+viewport.width+'px');
-      assert.equal(await page.evaluate(() => scrollY), 0);
-      // page.mouse.click deliberately avoids Playwright's automatic scroll-into-view.
-      await page.mouse.click(bounds.x + bounds.width/2, bounds.y + bounds.height/2);
-      assert.match(await result.innerText(), /Вы совместили/);
-      assert(Math.abs(await difference()) < 1);
-      assert.equal(await page.evaluate(() => scrollY), 0);
-      await toggle.click();
-    }
     await source.scrollIntoViewIfNeeded();
     const initial = await difference();
     assert(initial > 20, 'bands start separate');
@@ -120,6 +122,6 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         for (const entry of ['/','/school-discovery/']) await run(browser,origin,{width,height},enabled,entry);
       }
     }
-    console.log('SCHOOL_DISCOVERY_BROWSER_OK: both pages at 320/390/1280, initial-screen action, keyboard, touch, partial drag, no-JS explanation and seven course links');
+    console.log('SCHOOL_DISCOVERY_BROWSER_OK: homepage direct links and optional workshop at 320/390/1280, keyboard, touch, partial drag, no-JS explanation and seven course links');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode=1; });
