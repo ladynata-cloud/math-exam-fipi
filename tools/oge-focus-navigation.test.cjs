@@ -33,7 +33,8 @@ const vprEntries = [...home.querySelectorAll('.home-directions article')].filter
 assert.equal(vprEntries.length, 1, 'One VPR direction is added alongside all prior home directions');
 assert.equal(vprEntries[0].querySelector('h3').textContent.trim(), 'Подготовка к ВПР');
 assert.equal(vprEntries[0].querySelectorAll('a.go[href="/vpr/"]').length, 1);
-assert(home.querySelector('.hero a[href="/trainers/"]'), 'General home opens the catalog');
+assert(home.querySelector('.site-nav a[href="/trainers/"][data-home-view]'), 'General home opens the complete catalog');
+assert(home.querySelector('#home-picker .picker-card'), 'General home starts with topic selection');
 assert.equal(home.querySelectorAll('script[src*="oge-home"], script[src*="three.min.js"]').length, 0);
 assert.equal(oge.querySelector('link[rel="canonical"]').href, 'https://mathexam.space/oge/');
 assert(oge.querySelector('#oge-models canvas'), 'Models live on the OGE landing');
