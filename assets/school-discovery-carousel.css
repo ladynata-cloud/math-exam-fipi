@@ -37,6 +37,8 @@
 #mx-discover .smallsvg {font:12px system-ui;fill:#586960}
 #mx-discover .svgmath {font:italic 18px Georgia,serif;fill:#193d34}
 #mx-discover .animated {transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,fill .4s,x .45s,y .45s,stroke-dashoffset .4s}
+#mx-discover .fades {animation:mx-discovery-show .38s both}
+@keyframes mx-discovery-show{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 #mx-discover .key {font-size:12px;white-space:nowrap}
 #mx-discover .swatch {display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 #mx-discover .mx-practice {color:var(--green);font-weight:700;font-size:14px;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
