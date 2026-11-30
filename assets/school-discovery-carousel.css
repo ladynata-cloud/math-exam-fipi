@@ -7,21 +7,39 @@
 #school-discovery.mx-carousel-ready .home-experiment{padding:clamp(12px,1.8vw,25px);min-width:0}
 #mx-discover { --paper:#f7f5ee;--card:#fffef9;--ink:#193d34;--text:#20332e;--muted:#586960;--green:#1d5945;--light:#dfede1;--orange:#b64c32;--peach:#f7c6a7;--line:#d7ded4;--blue:#356b9a; font:16px/1.45 system-ui,sans-serif; color:var(--text); min-width:0; }
 #mx-discover * {box-sizing:border-box}
-#mx-discover .mx-nav {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:9px;align-items:center;margin-bottom:14px}
-#mx-discover .mx-picker {min-width:0;display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;font-weight:650;text-align:center}
-#mx-discover select {font:600 14px/1.3 system-ui,sans-serif;width:100%;min-width:0;min-height:40px;border:1px solid #b8c9ba;border-radius:7px;background:#fffef9;color:var(--ink);padding:5px 7px}
+#mx-discover .mx-nav {display:flex;justify-content:center;align-items:center;margin-bottom:10px}
+#mx-discover .mx-counter {color:var(--muted);font-size:13px;font-weight:650;text-align:center}
 #mx-discover button {font:650 14px/1.25 system-ui,sans-serif;min-height:44px;padding:9px 12px;border:1px solid transparent;border-radius:8px;background:var(--green);color:white;cursor:pointer;white-space:normal}
 #mx-discover button:hover {background:#144533}
 #mx-discover button:disabled {opacity:.48;cursor:default}
-#mx-discover .mx-arrow {font:400 30px/1 system-ui,sans-serif;min-width:44px;min-height:44px;padding:0}
+#mx-discover .mx-arrow {position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:grid;place-items:center;width:40px;height:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--ink);border-radius:0}
+#mx-discover .mx-arrow:hover {background:transparent}
+#mx-discover .mx-arrow span {display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#fffef9;border:1px solid #bdc9bf;box-shadow:0 1px 4px #193d3420;font:400 25px/1 system-ui,sans-serif}
+#mx-discover .mx-arrow:hover span {background:#e0ede1;border-color:#729581}
+#mx-discover .mx-arrow:focus-visible {outline-offset:-2px}
+#mx-discover #mx-prev {left:0}
+#mx-discover #mx-next {right:0}
 #mx-discover .mx-panels {min-width:0}
 #mx-discover .scene {display:flex;flex-direction:column;gap:10px;min-width:0;min-height:420px}
 #mx-discover .scene h3 {font:400 clamp(1.35rem,2.2vw,1.8rem)/1.16 Georgia,serif;color:var(--ink);margin:0;letter-spacing:-.02em}
 #mx-discover .meta {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-weight:650}
 #mx-discover .num {display:none}
 #mx-discover .prompt {font-size:15px;color:var(--muted);margin:0}
-#mx-discover .viz {background:#f2f5ec;border-radius:12px;padding:10px 8px;min-height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#mx-discover .viz {background:#f2f5ec;border-radius:12px;padding:10px 40px;min-height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
 #mx-discover .viz svg {width:100%;height:auto;max-height:230px;display:block;overflow:visible}
+#mx-discover #percent .viz {flex-direction:column;gap:10px}
+#mx-discover .pct-body {width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px}
+#mx-discover .pct-board {width:min(100%,210px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:2px}
+#mx-discover .pct-cell {border-radius:2px;transition:background-color .16s}
+#mx-discover .pct-paid {background:#1d5945}
+#mx-discover .pct-discount {background:#d98666}
+#mx-discover .pct-stats {flex:1 1 132px;min-width:0;display:grid;gap:8px;color:var(--ink);font-size:13px}
+#mx-discover .pct-stats strong {display:block;font-size:clamp(15px,1.5vw,21px);line-height:1.3}
+#mx-discover .pct-original span,#mx-discover .pct-unit {color:var(--muted)}
+#mx-discover .pct-legend span {display:flex;align-items:center;gap:4px}
+#mx-discover .pct-swatch {width:11px;height:11px;display:inline-block;border-radius:2px;flex:none}
+#mx-discover .pct-formula {font-weight:650;text-align:center;font-size:13px;margin:0;color:var(--ink)}
+#mx-discover .pct-adjust {min-width:40px}
 #mx-discover .controls {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
 #mx-discover .controls .reset {background:transparent;color:var(--muted);border:1px solid var(--line);padding:8px 12px}
 #mx-discover .controls .reset:hover {background:var(--light)}
@@ -49,7 +67,11 @@
 #school-discovery.mx-carousel-ready .home-experiment {padding:12px}
 #school-discovery .mx-intro{margin-top:10px;font-size:1rem}
 #mx-discover .scene{min-height:0}
-#mx-discover .viz{min-height:160px}
+#mx-discover .viz{min-height:160px;padding-inline:35px}
+#mx-discover .mx-arrow {width:35px}
+#mx-discover .pct-board {max-width:190px}
+#mx-discover .pct-stats {width:100%;flex:1 1 100%;grid-template-columns:1fr 1fr;gap:6px}
+#mx-discover .pct-original,#mx-discover .pct-unit {grid-column:1/-1}
 #mx-discover .mx-nav{margin-bottom:12px;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){#mx-discover *,#mx-discover *::before,#mx-discover *::after{transition:none!important;animation:none!important}}
