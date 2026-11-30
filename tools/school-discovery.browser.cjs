@@ -102,6 +102,12 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
       assert.match(await page.locator('#graphFormula').textContent(),/−x \+ 2/);
       await choose(7); await click('probOne');
       assert.match(await page.locator('#probResult').textContent(),/из 1/);
+      await choose(6);
+      assert.equal(await page.locator('#graphK').inputValue(), '-1');
+      assert.equal(await page.locator('#graphB').inputValue(), '2');
+      assert.match(await page.locator('#graphFormula').textContent(), /−x \+ 2/);
+      await choose(7);
+      assert.match(await page.locator('#probResult').textContent(), /из 1/, 'return preserves the recorded trial');
       await choose(8);
       assert.equal(await page.locator('#derSlopeLabel').textContent(),'Наклон секущей');
       assert.equal(await page.locator('#derSlope').textContent(),'3,50');
