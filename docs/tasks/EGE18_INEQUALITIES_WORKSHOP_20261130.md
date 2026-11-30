@@ -26,3 +26,6 @@ Owner explicitly requested publication in this conversation. Branch, commits, PR
 The navigator gate identified two new workshops without its standard home-return marker, including an independent page already merged into main. Both existing home anchors are normalized to href="/", target="_self", data-mathexam-home-link. The other workshop's learning content is unchanged. Preserve main's independent OGE release and rerun all checks on the composed candidate.
 
 The sitemap-wide navigator preservation gate also requires the exact standard deferred navigator pair on each public sitemap page. Added the pair to the new EGE workshop only. Its original inline trainer remains unchanged and independent of those optional website scripts.
+
+## Accessible return target
+The full browser gate reported the two direct home links were reachable but did not meet the 44px minimum target. Both now have a 48px minimum height and inline-flex layout; no teaching content changed. Local Chromium on the EGE workshop at 320px and 1280px measured 50px and 48px respectively and passed the trial click. Repeat the mandatory CI on the final head.
