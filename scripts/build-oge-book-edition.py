@@ -213,6 +213,13 @@ def sanitize(source, text, edition):
             raise ValueError("Public skill-support loader changed; review before packaging")
         text = text.replace(PUBLIC_SKILL_SUPPORT_LOADER, "", 1)
     if source == "trainers/oge-basics/learning-loader.js":
+        # The reviewed guided practice is a live-site feature, not a fixed book dependency.
+        # Restore the exact previous standalone loader; reject changed variants.
+        public_fraction_guided = " }catch(_){}\n // Scoped enhancement: leave all other routes, book editions and the saved bank unchanged.\n if(location.pathname==='/trainers/oge-basics/fraction-common-denominator.html'&&window.self===window.top&&!window.MathExamBookEdition&&new URLSearchParams(location.search).get('board')!=='1'){\n  try{await script('fraction-guided.js?v=20261130-guided');}catch(_){}\n }\n })();"
+        if "fraction-guided.js" in text:
+            if text.count(public_fraction_guided) != 1:
+                raise ValueError("Public fraction guided loader changed; review before packaging")
+            text = text.replace(public_fraction_guided, " }catch(_){} })();", 1)
         marker = "document.documentElement.classList.add('learning-remediation-mode');"
         if marker not in text:
             raise ValueError("Standalone loader boundary changed; review before packaging")

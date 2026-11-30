@@ -335,6 +335,20 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn(edition.prefix + name, output)
         self.assertNotIn(b"skill-support", output[edition.prefix + source])
 
+    def test_public_fraction_guided_stays_outside_fixed_edition(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        source = "trainers/oge-basics/learning-loader.js"
+        original = (ROOT / source).read_text(encoding="utf-8")
+        cleaned = builder.sanitize(source, original, edition)
+        self.assertNotIn("fraction-guided.js", cleaned)
+        self.assertIn("basics-standalone.js", cleaned)
+        with self.assertRaisesRegex(ValueError, "Public fraction guided loader changed"):
+            builder.sanitize(source, original.replace("fraction-guided.js?v=20261130-guided", "fraction-guided.js?v=unreviewed"), edition)
+        output, manifest = builder.build(edition)
+        asset = "trainers/oge-basics/fraction-guided.js"
+        self.assertNotIn(edition.prefix + asset, output)
+        self.assertFalse(any(asset == row["path"] or asset in row["dependencies"] for row in manifest["sourceFiles"]))
+
     def test_public_fraction_return_is_excluded_from_the_fixed_candidate(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
         route = "trainers/oge-task6-fractions.html"
