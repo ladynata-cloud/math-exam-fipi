@@ -21,3 +21,6 @@ Independent static page; no existing routes or shared runtime modified. If neces
 
 ## Permissions
 Owner explicitly requested publication in this conversation. Branch, commits, PR and release authorized under [standing owner policy](../OWNER_RELEASE_AUTHORIZATION.md) after applicable checks. No external audit required. No unrelated changes.
+
+## Public home-return compatibility
+The navigator gate identified two new workshops without its standard home-return marker, including an independent page already merged into main. Both existing home anchors are normalized to href="/", target="_self", data-mathexam-home-link. The other workshop's learning content is unchanged. Preserve main's independent OGE release and rerun all checks on the composed candidate.
