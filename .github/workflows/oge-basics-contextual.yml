@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'trainers/oge-basics/**'
+      - 'trainers/board-bridge.js'
+      - 'trainers/board-compat.json'
+      - 'trainers/board-picker*.js*'
+      - 'trainers/fraction-common-denominator-board.html'
+      - 'trainers/trainer-board.html'
       - 'tools/oge-basics-*'
       - 'tools/learning-*'
       - 'docs/tasks/OGE_BASICS_CONTEXTUAL*'
@@ -45,6 +50,10 @@ jobs:
           git diff --check
       - name: All course routes, deep help and mobile interactions
         run: node tools/oge-basics-contextual.browser.cjs
+      - name: Common denominator in two shared-board rooms
+        run: |
+          npm ci --prefix board-server --no-audit --no-fund
+          node tools/oge-basics-fraction-board.browser.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

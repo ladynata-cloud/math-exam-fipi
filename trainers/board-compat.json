@@ -744,6 +744,20 @@
       "notes": "Совместная работа: пример, разложение на простые множители, шаги, введённый ответ и подсказки."
     },
     {
+      "trainerId": "fraction-common-denominator",
+      "file": "trainers/fraction-common-denominator-board.html",
+      "title": "Общий знаменатель · пошаговая тренировка",
+      "group": "Математика / 6 класс",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Совместное разложение на простые множители, поиск НОК, приведение дробей и действия с ними."
+    },
+    {
       "trainerId": "grade6-nod",
       "file": "trainers/grade6-nod.html",
       "title": "НОД: наибольший общий делитель · 6 класс",
