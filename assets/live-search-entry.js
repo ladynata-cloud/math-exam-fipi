@@ -84,8 +84,8 @@ function geometry(el,w){
  input.addEventListener('input',()=>{render();status(el,assembled?'Углы изменились, а вместе по-прежнему образуют развёрнутый угол.':'Сравни три новых значения.');});
  w.querySelector('[data-action=wrong]').addEventListener('click',()=>status(el,'Проверь на двух разных формах: сложи три подписанных угла. Получаются разные суммы?'));
  w.querySelector('[data-action=guess]').addEventListener('click',()=>{w.querySelector('[data-assembly]').hidden=false;status(el,'Проверим предположение: мысленно перенесём три угла к одной точке.');w.querySelector('[data-action=assemble]').focus();});
- w.querySelector('[data-action=assemble]').addEventListener('click',()=>{assembled=true;wedges.hidden=false;render();status(el,'Получился развёрнутый угол. Это наглядное наблюдение; строгое доказательство — в следующем уроке.');});
- w.querySelector('[data-action=reset]').addEventListener('click',()=>{assembled=false;input.value=67;wedges.hidden=true;w.querySelector('[data-assembly]').hidden=true;w.querySelector('[data-expr]').textContent='';render();status(el,'');input.focus();});
+ w.querySelector('[data-action=assemble]').addEventListener('click',()=>{assembled=true;wedges.removeAttribute('hidden');render();status(el,'Получился развёрнутый угол. Это наглядное наблюдение; строгое доказательство — в следующем уроке.');});
+ w.querySelector('[data-action=reset]').addEventListener('click',()=>{assembled=false;input.value=67;wedges.setAttribute('hidden','');w.querySelector('[data-assembly]').hidden=true;w.querySelector('[data-expr]').textContent='';render();status(el,'');input.focus();});
  render();
 }
 function log(el,w){

@@ -67,6 +67,7 @@ const slugs=['delenie-ugolkom','obyknovennye-drobi','procenty','lineynye-uravnen
      await action('guess').click();await action('assemble').click();
      assert.equal(await card.locator('[data-expr]').innerText(),'48° + 75° + 57° = 180°');
      assert.equal(await card.locator('[data-wedges] path').count(),4);
+     assert(await card.locator('[data-wedges]').isVisible(),'assembled angle must be visible, not merely present in the DOM');
     }
     assert.deepEqual(errors,[],slug+' runtime errors');
    }
