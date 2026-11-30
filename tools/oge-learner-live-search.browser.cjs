@@ -1,0 +1,81 @@
+'use strict';
+// Exercise the actual public articles and their progressive enhancement in Chromium.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.gif':'image/gif','.webp':'image/webp'};
+const server=http.createServer((req,res)=>{
+ try{
+  const u=new URL(req.url,'http://localhost');
+  let f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
+  if(f!==root&&!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+  if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');
+  res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');
+  fs.createReadStream(f).on('error',()=>res.destroy()).pipe(res);
+ }catch{res.writeHead(404).end();}
+});
+const slugs=['delenie-ugolkom','obyknovennye-drobi','procenty','lineynye-uravneniya','oge-geometriya'];
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+server.address().port;
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true});
+  for(const width of [360,1280]){
+   const ctx=await browser.newContext({viewport:{width,height:850}});
+   await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+   const p=await ctx.newPage();
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   const card=p.locator('.me-live');
+   const action=id=>card.locator('[data-action="'+id+'"]');
+   const answer=()=>card.locator('.me-live-answer').innerText();
+   const fill=(sel,v)=>card.locator(sel).fill(String(v));
+   for(const slug of slugs){
+    errors.length=0;
+    await p.goto(base+'/topics/'+slug+'/',{waitUntil:'domcontentloaded'});
+    await card.locator('.me-live-work').waitFor({state:'visible'});
+    assert.equal(await card.count(),1,slug);
+    const dims=await card.evaluate(el=>({w:el.clientWidth,scroll:el.scrollWidth}));
+    assert(dims.scroll<=dims.w+2,slug+' has no horizontal overflow at '+width);
+    if(slug==='obyknovennye-drobi'){
+     await action('den-12').click();assert.match(await answer(),/не самое маленькое/);
+     await action('den-6').click();await fill('[data-first]',3);await fill('[data-second]',2);
+     await action('convert').click();await fill('[data-sum]',6);await action('sum').click();assert.match(await answer(),/Сложи 3 и 2/);
+     await fill('[data-sum]',5);await action('sum').click();assert.match(await answer(),/Верно/);
+     await action('next').click();assert.match(await card.innerText(),/Пример 2/);
+    }
+    if(slug==='delenie-ugolkom'){
+     await fill('[data-answer]',3);await action('check').click();assert.match(await answer(),/Пока нет/);
+     for(const x of [2,24,3,36,3,36,0]){await fill('[data-answer]',x);await action('check').click();}
+     assert.match(await answer(),/23 × 12 = 276/);await action('next').click();assert.match(await card.innerText(),/Пример 2/);
+    }
+    if(slug==='procenty'){
+     await card.locator('input[type=range]').evaluate(el=>{el.value='25';el.dispatchEvent(new Event('input',{bubbles:true}));});
+     assert.equal(await card.locator('.discount').count(),25);
+     await action('target').click();await fill('[data-answer]',500);await action('price').click();assert.match(await answer(),/скидку, а не новую цену/);
+     await fill('[data-answer]',1500);await action('price').click();assert.match(await answer(),/платим 1500/);
+     await action('next').click();assert.match(await card.innerText(),/Пример 2/);
+    }
+    if(slug==='lineynye-uravneniya'){
+     await action('wrong').click();assert.match(await answer(),/только слева/);
+     await action('next').click();await action('wrong').click();assert.match(await answer(),/не оставляет один x/);
+     await action('next').click();assert.match(await answer(),/x = 3/);
+     await action('new').click();assert.match(await card.innerText(),/Пример 2/);
+    }
+    if(slug==='oge-geometriya'){
+     await card.locator('input[type=range]').evaluate(el=>{el.value='75';el.dispatchEvent(new Event('input',{bubbles:true}));});
+     await action('wrong').click();assert.match(await answer(),/двух разных формах/);
+     await action('guess').click();await action('assemble').click();
+     assert.equal(await card.locator('[data-expr]').innerText(),'48° + 75° + 57° = 180°');
+     assert.equal(await card.locator('[data-wedges] path').count(),4);
+    }
+    assert.deepEqual(errors,[],slug+' runtime errors');
+   }
+   await ctx.close();
+  }
+  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:800}});
+  const p=await nojs.newPage();
+  for(const slug of slugs){await p.goto(base+'/topics/'+slug+'/');assert(await p.locator('.me-live-fallback').isVisible());assert(await p.locator('.me-live-primary').isVisible());}
+  await nojs.close();
+  console.log('LIVE_SEARCH_ENTRY_BROWSER_OK: five public entrances, two widths, wrong answers and successful routes, no-JS fallbacks');
+ }finally{if(browser)await browser.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
