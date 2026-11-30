@@ -45,7 +45,9 @@ function core(){
 }
 function app(){
  const M=core(),{fmt,eq,frac,v,edges,section,config,parse}=M;
- const $=id=>document.getElementById(id),key=new URLSearchParams(location.search).get("topic")||"percent",cfg=config[key]||config.percent,topic=config[key]?key:"percent";
+ const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
+ const requestedTopic=params.get("topic");
+ const topic=Object.hasOwn(config,requestedTopic)?requestedTopic:"percent", cfg=config[topic];
  const stage=$("stage"),viz=$("visual"),controls=$("controls"),obs=$("observation"),q=$("question"),input=$("answer"),feedback=$("feedback"),prompt=$("problem"),form=$("answer-form");
  let ci=0,si=0,mode="discover",helped=false,attempts=0,clean=0,assisted=0,passed=false,showModel=true,state={},round=0;
  const first=()=>cfg.cases[ci%cfg.cases.length];
@@ -106,9 +108,19 @@ function app(){
    const bag=elem("div","bag");for(let i=0;i<a+b;i++){const ball=elem("span",i<a?"ball green":"ball orange",String(i+1));bag.append(ball)}viz.append(bag);legend(`${a} зелёных, ${b} оранжевых. Все шары равновозможны.`);
    if(discover){const total=state.draws,green=state.green;const stats=elem("div","stats");stats.append(elem("span","",`Опыты: ${total}`),elem("span","",`Зелёных: ${green}`),elem("span","",`Оранжевых: ${total-green}`));viz.append(stats);if(total){const bar=elem("div","area-strip"),one=elem("div","area-a",`${green}`),two=elem("div","area-b",`${total-green}`);one.style.flex=String(green);two.style.flex=String(total-green);one.hidden=!green;two.hidden=total===green;bar.append(one,two);viz.append(bar);msg(`Последний шар: ${state.last}. Вернули в мешок. Частота зелёного: ${green}/${total} ≈ ${fmt(green/total*100)}%. Теоретическая вероятность: ${a}/${a+b}. Частота не обязана совпадать с вероятностью.`)}else msg("Начни опыт: вытягивай по одному шару.");setReady(total>=10)}
   }else if(topic==="derivative"){
-   const h=discover?state.h:1,bb=a+h,span=Math.max(3,Math.abs(a)+Math.abs(h)+1),X=x=>200+x*172/span,Y=y=>306-y*260/(span*span);
+   const h=discover?state.h:1,bb=a+h;
+   const visibleY=Math.max(6,a*a+1,bb*bb+1);
+   const unit=Math.min(42,260/visibleY);
+   const span=172/unit, X=x=>200+x*unit, Y=y=>306-y*unit;
    const p=svg("0 0 400 340"),defs=add(p,"defs"),cp=add(defs,"clipPath",{id:"der-clip"});add(cp,"rect",{x:20,y:15,width:360,height:310});
-   add(p,"line",{x1:20,x2:380,y1:Y(0),y2:Y(0),stroke:"#8a9b90"});add(p,"line",{x1:X(0),x2:X(0),y1:15,y2:325,stroke:"#8a9b90"});
+   add(p,"line",{x1:20,x2:380,y1:Y(0),y2:Y(0),stroke:"#8a9b90"});
+   add(p,"line",{x1:X(0),x2:X(0),y1:15,y2:325,stroke:"#8a9b90"});
+   for(const tick of [-1,1]){
+    add(p,"line",{x1:X(tick),x2:X(tick),y1:Y(0)-3,y2:Y(0)+3,stroke:"#8a9b90"});
+    boxtext(p,X(tick),Y(0)+15,String(tick),"#52635c",11);
+   }
+   add(p,"line",{x1:X(0)-3,x2:X(0)+3,y1:Y(1),y2:Y(1),stroke:"#8a9b90"});
+   boxtext(p,X(0)-11,Y(1)+4,"1","#52635c",11);
    const g=add(p,"g",{"clip-path":"url(#der-clip)"});let d="";for(let i=0;i<=160;i++){const x=-span+2*span*i/160;d+=(i?"L":"M")+X(x)+" "+Y(x*x)}add(g,"path",{d,fill:"none",stroke:"#24684f","stroke-width":2.7});
    const k=2*a+h;add(g,"line",{x1:X(-span),x2:X(span),y1:Y(a*a+k*(-span-a)),y2:Y(a*a+k*(span-a)),stroke:h===0?"#24684f":"#b65b39","stroke-width":2.4});add(g,"circle",{cx:X(a),cy:Y(a*a),r:5,fill:"#24684f"});
    if(h!==0)add(g,"circle",{cx:X(bb),cy:Y(bb*bb),r:5,fill:"#b65b39"});
@@ -136,7 +148,7 @@ function app(){
  }
  function startDiscovery(){mode="discover";ci=0;si=0;clean=assisted=0;resetState();stage.textContent="1. Открытие";$("discovery").hidden=false;$("practice").hidden=true;$("summary").hidden=true;viz.hidden=false;controls.hidden=false;obs.hidden=false;
  $("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Проведи хотя бы 10 опытов.",derivative:"Приблизь B к A, пока h не станет равным нулю.",section:"Получите шестиугольное сечение."}[topic];buildControls();draw()}
- function startPractice(nextMode){mode=nextMode;si=0;helped=false;attempts=0;passed=false;showModel=mode==="guided";$("discovery").hidden=true;$("practice").hidden=false;$("summary").hidden=true;controls.hidden=true;obs.hidden=true;stage.textContent=mode==="guided"?"2. По шагам":"3. Самостоятельно";renderStep()}
+ function startPractice(nextMode){mode=nextMode;si=0;helped=false;attempts=0;passed=false;showModel=mode==="guided";$("discovery").hidden=true;$("practice").hidden=false;$("summary").hidden=true;controls.hidden=true;obs.hidden=true;stage.textContent=mode==="guided"?"2. По шагам":"3. Новый пример";renderStep()}
  function renderStep(){
   const steps=cfg.steps(first()),step=steps[si];prompt.textContent=cfg.problem(first());q.textContent=step.q;$("step-number").textContent=`Шаг ${si+1} из ${steps.length}`;
   viz.hidden=!showModel;if(showModel)draw();else viz.replaceChildren();$("show-model").hidden=mode==="guided"||showModel;
@@ -144,7 +156,7 @@ function app(){
  }
  function finish(){
   $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} шагов с первой попытки без подсказок, ${assisted} шагов после помощи или исправления.`;
-  $("next-example").textContent=mode==="guided"?"Попробовать без модели":"Ещё самостоятельный пример";
+  $("next-example").textContent=mode==="guided"?"Новый пример по шагам без модели":"Ещё один пример";
   $("next-example").onclick=()=>{ci=(ci+1)%cfg.cases.length;startPractice("solo")};
   $("retry").onclick=()=>startPractice(mode);
  }
@@ -157,5 +169,10 @@ function app(){
  $("title").textContent=cfg.title;document.title=cfg.title+" · MathExam";$("level").textContent=cfg.level;$("intro").textContent=cfg.intro;$("advanced").href=cfg.link;$("advanced").textContent=cfg.linkLabel+" →";
  const nav=$("topics");for(let [id,c] of Object.entries(config)){const a=elem("a","",c.title);a.href="?topic="+id;if(id===topic)a.setAttribute("aria-current","page");nav.append(a)}
  startDiscovery();
+ // A learner arriving from the homepage has already tried this discovery.
+ if(params.get("start")==="practice"){
+  ci=1;
+  startPractice("guided");
+ }
 }
 if(typeof module==='object'&&module.exports)module.exports=core();else app();
