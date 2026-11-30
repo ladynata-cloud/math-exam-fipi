@@ -60,9 +60,10 @@
       "placement": "before-head-close"
     },
     "articles/moy-vzglyad-na-geometriyu-atanasyana/03-nalozhenie-figur/index.html": {
-      "beforeSha256": "712f87823a9ed6fac40ba92529dd7e1acf560552f22119602dc0f54cf9133dad",
-      "afterSha256": "d4b05680bcf8e2b3710741b565f810a636402f6bd37787c460c5fe627667d627",
-      "placement": "before-head-close"
+      "beforeSha256": "0249e6d976b97ca1e676e9ff08d26269df1fe5922d1d7cde2593ff78d93c4fe2",
+      "afterSha256": "2314a47c5f5570aeb23a825b04b5c344791d52f3e34123d25e5f1e627ad06d93",
+      "placement": "before-head-close",
+      "sourceSha": "edaab5362f4c028d94491884692892f41ebeb1ec"
     },
     "articles/moy-vzglyad-na-geometriyu-atanasyana/04-pervyi-priznak/index.html": {
       "beforeSha256": "923583fc087fa1c1a4a61bb3ec7bee195ed7f0407ccb67e16dde7fec3a041750",
@@ -123,10 +124,10 @@
       "sourceSha": "43894aa3dbbfa54c55e44751ddde39c4ef66a1c8"
     },
     "articles/stroynost-kursa-geometrii/04-ravenstvo-nalozhenie-dvizhenie/index.html": {
-      "beforeSha256": "5f37698418f74b89239f86f18c87e78593b5ae43bb3eb542a9e60e8c940bd363",
-      "afterSha256": "ae06f8a4af9abc763fb76d737d6a0750fb8013781b1faf4682d38ed134ea481e",
+      "beforeSha256": "15bff9cba16ecb73d8342f5789a384b6300d1751901b68ee9d71a348e5403f05",
+      "afterSha256": "fbf4a784d8e800456f10f733c59df33e0e89ffd829237e09c42e820e19143881",
       "placement": "before-head-close",
-      "sourceSha": "43894aa3dbbfa54c55e44751ddde39c4ef66a1c8"
+      "sourceSha": "edaab5362f4c028d94491884692892f41ebeb1ec"
     },
     "articles/stroynost-kursa-geometrii/05-pervyi-priznak-ravenstva/index.html": {
       "beforeSha256": "ee041784655c6b21636df7f30e9e7f09f574d45164daca5f1e63b1aaad6c17b9",
@@ -7111,6 +7112,17 @@
       "reason": "Bind the reviewed line endings in the added formula theatre scene.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "edaab5362f4c028d94491884692892f41ebeb1ec",
+      "task": "PR #802",
+      "changedPaths": [
+        "articles/moy-vzglyad-na-geometriyu-atanasyana/03-nalozhenie-figur/index.html",
+        "articles/stroynost-kursa-geometrii/04-ravenstvo-nalozhenie-dvizhenie/index.html"
+      ],
+      "reason": "Bind the two explicitly edited articles clarifying the premises of geometric superposition; preserve the exact navigator pair.",
+      "bindingScope": "Two existing public pages.",
+      "boundary": "Exact committed source identity only; not publication approval."
     }
   ],
   "coverageUpdates": [
