@@ -8,13 +8,13 @@
 - Review level: MEDIUM (isolated new trainer using existing static HTML pattern).
 
 ## Goal and scope
-Publish the supplied autonomous HTML at `trainers/inequalities-workshop-ege18.html` for a direct student link. Preserve its 15 guided tasks and 4 matching exercises. Add only a return link to MathExam home. No student identifiers, lesson scan, account, API, board integration, catalogue or homepage changes.
+Publish the supplied autonomous HTML at `trainers/inequalities-workshop-ege18.html` for a direct student link. Preserve its 15 guided tasks and 4 matching exercises. Add only a return link to MathExam home. No student identifiers, lesson scan, account, API, board integration, catalogue or homepage changes. Public SEO gate requires a sitemap entry: add the self-canonical and description, one reviewed seed, and its sorted generated sitemap URL.
 
 ## Acceptance criteria and checks
 - HTML and inline JavaScript load; 15 guided and 4 matching tasks present.
 - Node syntax check passed. Local Chromium (390px viewport): no horizontal overflow or runtime errors; automated traversal of all 82 steps and 4 matching groups completed, 19/19 credited; home link points to /.
 - External review not performed under standing owner authorization. Real student pilot and browser persistence across reloads not verified in this run.
-- Required CI and live URL verification must pass before reporting publication.
+- Initial CI exposed the missing sitemap URL. Corrected using the existing seed and sitemap generation format; rerun required CI and live URL verification before reporting publication.
 
 ## Risk and rollback
 Independent static page; no existing routes or shared runtime modified. If necessary revert the isolated release. Progress is browser-local; no identifying data or server writes.
