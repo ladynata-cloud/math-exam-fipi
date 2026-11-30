@@ -64,7 +64,7 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
       assert(await page.locator('#fracResult').evaluate(el=>el.classList.contains('done')));
       await choose(2); await range('numRange',5);
       assert(await page.locator('#numResult').evaluate(el=>el.classList.contains('done')));
-      await choose(3); await click('decNext');
+      await choose(3); await click('decNext'); await click('decNext');
       assert(await page.locator('#decResult').evaluate(el=>el.classList.contains('done')));
       await choose(4); await range('pctRange',25);
       assert.match(await page.locator('#pctResult').textContent(),/25/);
