@@ -62,8 +62,7 @@
 </style>
 <link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">
 <!-- school-home:assets-start -->
-<link rel="stylesheet" href="/assets/school-discovery-model.css">
-<script defer src="/assets/school-discovery.js"></script>
+<link rel="stylesheet" href="/assets/school-discovery-model.css?v=20261130-home2">
 <!-- school-home:assets-end -->
 <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
 </head>
@@ -97,38 +96,29 @@
     <div class="hero-inner">
       <h1 id="math-heading">Тренажёры по математике</h1>
       <p class="kicker">5–11 классы · Бесплатно</p>
-      <h2 class="home-question">Что длиннее — <em>половина</em> или <em>две четверти</em>?</h2>
+      <h2 class="home-question">Разберись в математике <em>шаг за шагом</em></h2>
+      <p class="home-intro">Не понял тему в школе? Хочешь научиться решать задачи самостоятельно или подготовиться к экзамену? Здесь можно разобрать пример, потренироваться и вернуться к трудному шагу.</p>
+      <a class="home-start" href="/trainers/">Выбрать тему <span aria-hidden="true">→</span></a>
     </div>
-    <div class="home-experiment">
-<!-- school-discovery:model-start -->
-      <div class="demo" role="group" aria-labelledby="model-heading">
-        <h2 id="model-heading">Сравните полоски</h2>
-        <div class="strip-container" data-strip-stage>
-          <div class="scale" aria-hidden="true"><span>0</span><span>1 целое</span></div>
-          <div class="strip"><div class="strip-track" aria-hidden="true"></div><div class="strip-visual" id="strip1" aria-label="Половина целого"><span class="segment" data-value="0.5"><span class="segment-label">½</span></span></div></div>
-          <div class="strip"><div class="strip-track" aria-hidden="true"></div><button class="strip-visual" type="button" id="strip2" disabled aria-label="Наложить две четверти на половину" aria-describedby="strip-help"><span class="segment" data-value="0.25"><span class="segment-label">¼</span></span><span class="segment" data-value="0.25"><span class="segment-label">¼</span></span></button></div>
-        </div>
-        <p id="strip-help" class="sr-only">Нажмите Enter, чтобы совместить полоски, или перемещайте нижнюю полоску стрелками вверх и вниз.</p>
-        <p class="strip-equals" id="equals" role="status" aria-live="polite"></p>
-        <div class="demo-actions" hidden><button type="button" id="toggle-strips" aria-controls="strip2 equals">Наложить полоски</button></div>
-        <details class="static-answer"><summary>Проверить сравнение</summary><p>Обе полоски начинаются и заканчиваются в одних и тех же точках шкалы. Две четверти равны одной половине.</p></details>
+    <nav class="home-entry-panel" aria-labelledby="home-entry-heading">
+      <h2 id="home-entry-heading">С чего начнём?</h2>
+      <a class="home-entry" href="/foundations/"><span class="home-entry-symbol" aria-hidden="true">½</span><span><strong>Подтянуть основы</strong><small>Счёт, дроби, проценты, деление</small></span><span aria-hidden="true">→</span></a>
+      <a class="home-entry" href="/courses/"><span class="home-entry-symbol" aria-hidden="true">x</span><span><strong>Разобраться в школьной теме</strong><small>Выбрать класс и учебник</small></span><span aria-hidden="true">→</span></a>
+      <a class="home-entry" href="/vpr/"><span class="home-entry-symbol" aria-hidden="true">✓</span><span><strong>Подготовиться к ВПР</strong><small>Задания для 5–8 и 10 классов</small></span><span aria-hidden="true">→</span></a>
+      <div class="home-exam-links" role="group" aria-label="Подготовка к экзаменам">
+        <a href="/oge/">ОГЭ <small>9 класс</small></a>
+        <a href="/ege-baza/">ЕГЭ база <small>11 класс</small></a>
+        <a href="/ege-profil/">ЕГЭ профиль <small>10–11 классы</small></a>
       </div>
-<!-- school-discovery:model-end -->
-      <a class="home-next-lesson" href="/foundations/fraction-studio.html#ribbon-play" aria-label="Сложить половину и треть">Сложить ½ и ⅓ <span aria-hidden="true">→</span></a>
-    </div>
+    </nav>
   </div>
   <div class="home-workshop-nav">
     <div class="actions"><a class="btn" href="#learning-journey">Найти свой учебный маршрут</a><a class="btn secondary" href="/trainers/">Выбрать тренажёр</a><a class="btn secondary" href="/foundations/">Начать с основ</a></div>
-    <a href="/school-discovery/">Открыть мастерскую отдельно</a>
     <a href="/school-discovery/atlas/">Карта навыков</a>
+    <a href="/school-discovery/">Мастерская дробей</a>
   </div>
   <div class="home-school-links">
-    <nav aria-label="Занятия по классу">
-      <a href="/foundations/"><strong>5–6 классы</strong> Числа и дроби</a>
-      <a href="/courses/"><strong>7–9 классы</strong> Школьный курс</a>
-      <span><strong>10–11 классы</strong> ЕГЭ · <a href="/ege-baza/">База</a> · <a href="/ege-profil/">Профиль</a></span>
-    </nav>
-    <nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>
+    <nav aria-label="Семье и учителю"><a href="/lessons/">Занятия с преподавателем</a><a href="/pedagogam/">Материалы педагогам</a></nav>
   </div>
 </div></section>
 <!-- school-home:hero-end -->
