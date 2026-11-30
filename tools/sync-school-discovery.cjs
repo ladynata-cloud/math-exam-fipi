@@ -1,7 +1,7 @@
 'use strict';
 
-// Keep the homepage's static, no-JavaScript model identical to the workshop.
-const { readFileSync, writeFileSync } = require('node:fs');
+// Check that the optional workshop has a complete static model and the homepage links to it.
+const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const start = '<!-- school-discovery:model-start -->';
@@ -21,13 +21,12 @@ function sync() {
   const [mode = '--check', ...extra] = process.argv.slice(2);
   if (!['--check', '--write'].includes(mode) || extra.length) throw new Error('Use --check or --write');
   const source = readFileSync(path.join(root, 'school-discovery/index.html'), 'utf8');
-  const targetPath = path.join(root, 'index.html'), target = readFileSync(targetPath, 'utf8');
-  const a = locate(source, 'school-discovery/index.html'), b = locate(target, 'index.html');
-  const expected = target.slice(0, b.from) + source.slice(a.from, a.to) + target.slice(b.to);
-  if (expected !== target) {
-    if (mode === '--check') throw new Error('Homepage model differs. Run node tools/sync-school-discovery.cjs --write');
-    writeFileSync(targetPath, expected);
+  const target = readFileSync(path.join(root, 'index.html'), 'utf8');
+  locate(source, 'school-discovery/index.html');
+  if (target.includes(start) || target.includes(end) || target.includes('id="toggle-strips"')) {
+    throw new Error('The fraction exercise belongs in its own workshop, not on the homepage');
   }
+  if (!target.includes('href="/school-discovery/"')) throw new Error('Homepage must link to the workshop');
   console.log('SCHOOL_DISCOVERY_MODEL_OK');
 }
 
