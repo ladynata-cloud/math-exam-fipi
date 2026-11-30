@@ -36,9 +36,23 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         const routes = page.locator('#sj-fallback a:visible');
         assert.deepEqual(await routes.evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), courses);
       }
+      assert(await page.locator('#home-title').isVisible(), 'the first screen starts with the skill picker');
+      assert.equal(await page.locator('.picker-card:visible').count(), 6);
+      assert(await page.locator('#mx-discover').isHidden(), 'examples open on demand');
+      if (javaScriptEnabled) {
+        await page.locator('.picker-card[href="#schet"]').click();
+        await page.locator('#schet a[href="/trainers/long-division-stepwise.html"]').click();
+        await page.locator('#home-view-stage iframe').waitFor({state:'visible'});
+        assert.equal(await page.locator('#home-view-stage iframe').getAttribute('src'), origin + '/trainers/long-division-stepwise.html');
+        await page.locator('#home-view-back').click();
+        await page.locator('#count-title').waitFor({state:'visible'});
+        await page.locator('#schet .picker-back').click();
+        await page.locator('#home-title').waitFor({state:'visible'});
+      }
+      await page.locator('.examples-link').click();
+      assert(await page.locator('.gallery-back').isVisible());
     } else {
-      await page.locator('a[href="/school-discovery/"]').click();
-      await page.waitForURL(origin + '/school-discovery/');
+      await page.goto(origin + '/school-discovery/');
     }
     if (entry === '/' && javaScriptEnabled) {
       const carousel = page.locator('#mx-discover');
@@ -83,6 +97,7 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
       assert.equal(await page.locator('#pctBoard .pct-paid').count(),100);
       await choose(5); await click('pyNext');
       assert.match(await page.locator('#pyResult').textContent(),/25/);
+      assert.equal(await page.locator('#pyTiles rect').count(), 25);
       await choose(6); await range('graphK',-1); await range('graphB',2);
       assert.match(await page.locator('#graphFormula').textContent(),/−x \+ 2/);
       await choose(7); await click('probOne');
@@ -102,8 +117,24 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
       assert.match(await page.locator('#balEq').textContent(),/x = 4/,'state survives changing scenes');
       await click('balReset');
       assert.match(await page.locator('#balEq').textContent(),/2x \+ 3 = 11/);
+      await click('balOther');
+      assert.match(await page.locator('#balEq').textContent(),/2x \+ 3 > 8/);
+      await click('balReset');
       await click('mx-prev');
       assert.equal(await page.locator('#mx-current').innerText(),'10');
+      for (const [i, topic] of ['percent','pythagoras','graph','probability','derivative','section'].entries()) {
+        await choose(i+4);
+        await visible().locator('.mx-practice').click();
+        const inside = page.frameLocator('#home-view-stage iframe');
+        await inside.locator('#question').waitFor({state:'visible'});
+        assert.equal(await inside.locator('#stage').textContent(), '2. По шагам', topic);
+        assert.match(await page.locator('#home-view-stage iframe').getAttribute('src'), new RegExp('topic=' + topic + '&start=practice'));
+        await page.locator('#home-view-back').click();
+        await carousel.waitFor({state:'visible'});
+        assert.equal(await page.locator('#mx-current').innerText(), String(i+5), 'return to the same scene');
+      }
+      await page.locator('.gallery-back').click();
+      await page.locator('#home-title').waitFor({state:'visible'});
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
       return;
     }
