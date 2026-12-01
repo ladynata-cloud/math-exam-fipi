@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+  "baseSha": "229222e32e49440d0b594597c8e9779f23fa4097",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -917,10 +917,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "215296704e24b496cc6ab9b6c48c243d04ddb19becc0129c5d63565393b709cc",
-      "afterSha256": "f3ac86319ecb5c0a8bae00b67ef356cc5f9a52e7b49690edba167842fa0ac5e6",
+      "beforeSha256": "7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b",
+      "afterSha256": "d01e20adc325590b7e8e425be211796b0ae985ad569210dd3500c309b3c29c65",
       "placement": "before-head-close",
-      "sourceSha": "4a7c2d1f1ef1c8fa7e97263269a74ce8df899772"
+      "sourceSha": "229222e32e49440d0b594597c8e9779f23fa4097"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -7111,6 +7111,15 @@
       "reason": "Bind the reviewed line endings in the added formula theatre scene.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "229222e32e49440d0b594597c8e9779f23fa4097",
+      "task": "docs/tasks/ATANASYAN_7_8_ROUTE_BOARD_20261201.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
