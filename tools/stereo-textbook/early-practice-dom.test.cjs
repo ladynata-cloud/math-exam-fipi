@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{JSDOM}=require('jsdom');
+const root=path.resolve(__dirname,'../..'),bundle=require(root+'/stereo-course/textbook/data/course.json');
+const dom=new JSDOM('<div id="app"></div>',{url:'https://example.test/stereo-course/textbook/',runScripts:'outside-only'}),w=dom.window,doc=w.document;
+w.TaskSceneViewer={mount(node){node.append(doc.createElement('svg'));return {destroy(){node.replaceChildren();},setView(){},getState(){return {yaw:0,pitch:0};}};}};
+for(const name of ['stereo-course/assets/math-text.js','stereo-course/textbook/assets/engine.js','stereo-course/textbook/assets/early-practice-data.js','stereo-course/textbook/assets/early-practice.js','stereo-course/textbook/assets/early-course.js'])w.eval(fs.readFileSync(root+'/'+name,'utf8'));
+let app=w.StereoTextbook.createApp(doc.querySelector('#app'),{...bundle,earlyCourse:w.AtanasyanEarly});
+assert.equal(doc.querySelectorAll('.early-stage').length,8);
+doc.querySelector('[data-early-lesson="atanasyan2024-theory-001"]').click();
+assert.ok(doc.querySelector('#early-practice'));
+function submit(value){
+ const input=doc.querySelector('#ep-answer');input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));
+ doc.querySelector('.ep-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+}
+function byText(selector,value){return [...doc.querySelectorAll(selector)].find(b=>b.textContent.trim()===value);}
+byText('.ep-point-buttons button','A').click();byText('.ep-point-buttons button','A1').click();
+assert.equal(doc.querySelector('#ep-answer').value,'AA1');
+doc.querySelector('.ep-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+assert.match(doc.querySelector('.ep-correct').textContent,/самостоятельно/);
+byText('.ep-control>button','Следующее действие →').click();submit('7');assert.match(doc.querySelector('.ep-feedback').textContent,/не совпало/);
+submit('6');assert.match(doc.querySelector('.ep-complete').textContent,/после исправления/);
+app.home();app.open('atanasyan2024-theory-001');assert.match(doc.querySelector('.ep-complete').textContent,/после исправления/);
+byText('.ep-complete button','Повторить с начала').click();submit('AA1');byText('.ep-control>button','Следующее действие →').click();submit('6');
+assert.match(doc.querySelector('.ep-complete').textContent,/повторено/);
+app.open('theory-022');assert.ok(doc.querySelector('.early-lab'));assert.ok(doc.querySelector('#early-practice'));
+byText('.ep-hint button','Подсказка').click();submit('AB');assert.match(doc.querySelector('.ep-correct').textContent,/с опорой/);
+app.open('ex-main-0175');assert.match(doc.querySelector('#early-practice h2').textContent,/175/);
+submit('3');assert.ok(doc.querySelector('.ep-correct'));
+app.open('ex-main-0177');assert.equal(doc.querySelector('#early-practice'),null);assert.equal(doc.querySelector('.early-lesson-nav'),null);
+app.destroy();console.log('Early route DOM: point selection, retry, retained work, repeat, hints, late exercises, boundary passed.');
