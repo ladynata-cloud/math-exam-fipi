@@ -2254,10 +2254,10 @@
       "placement": "before-head-close"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
-      "afterSha256": "761d3034881da8294f8ef77ef2de3bbe25ea34e1fb21d16e171f236740de51a0",
+      "beforeSha256": "1cae0c6c25067e37b14e7019bc73ab42bcd0c1d079ca5159c1bddf12e073cf32",
+      "afterSha256": "88d5763254a837e4626fc565820449605f36ba25457a385550dedee81c4991c2",
       "placement": "before-head-close",
-      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
+      "sourceSha": "8a84fa27134dfcbb481f26d6699bd4b0b4932bda"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -7149,6 +7149,17 @@
       ],
       "reason": "Bind the seven reviewed year-course cache-version updates, preserve exact navigator pair.",
       "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11",
+      "sourceBaseSha": "8a84fa27134dfcbb481f26d6699bd4b0b4932bda",
+      "task": "Makarychev 8: split middle term",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "reason": "Use the data version containing three authored factorisation tasks.",
+      "bindingScope": "One existing public course entrance.",
       "boundary": "Exact committed source identity only."
     }
   ],
