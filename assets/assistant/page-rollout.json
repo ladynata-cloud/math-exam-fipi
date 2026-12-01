@@ -2232,9 +2232,10 @@
       "placement": "before-head-close"
     },
     "school/alimov10-11/index.html": {
-      "beforeSha256": "f067b8e9c2fd646d9512d8229da7759e825e18da1c3182ec5538f210e8235094",
-      "afterSha256": "589620f440ed8d8aee2895aa8f9b74e4f442bded074775c69f11179b438644bb",
-      "placement": "before-head-close"
+      "beforeSha256": "dca68e0552fe2bc86b73158983b4d351ba3559e84ff60d711bacda57420c9b11",
+      "afterSha256": "bb6037398d55eb88a2709e082a5549a700472c454c05909808073faac3f501c5",
+      "placement": "before-head-close",
+      "sourceSha": "9cf2346befcee9dbb0888afd572aa77b6bfa7480"
     },
     "school/index.html": {
       "beforeSha256": "c79c1f0d34dc781cfb74d66c6c31f70c81efdfda8a0fb9b5f054af371365430d",
@@ -7139,6 +7140,15 @@
       "reason": "Bind the reviewed links to the current exam course and the prospective FIPI model.",
       "bindingScope": "Two existing public pages.",
       "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "9cf2346befcee9dbb0888afd572aa77b6bfa7480",
+      "task": "docs/tasks/ALIMOV11_SEMESTER_20261202.md",
+      "changedPaths": [
+        "school/alimov10-11/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
