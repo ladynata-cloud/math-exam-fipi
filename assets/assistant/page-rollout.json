@@ -337,10 +337,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "467edbcb0a87bf1d60d5b391ba27febb77d81f14be71bad6fe60b943c71f9f06",
-      "afterSha256": "9052e3ac693a73cdd8f9e68e88d980e825b7edd1e6148d2bac7cfba59b15934e",
+      "beforeSha256": "aa25c904bd45804387d56ee06daf84d3384910d9e529fc66570db5f85afdde9f",
+      "afterSha256": "74c4edafc006c33591b626c5fdf51c8a520c304f5ee19d0fdcf261e2c3c53f6d",
       "placement": "before-head-close",
-      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
+      "sourceSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -2164,9 +2164,10 @@
       "placement": "before-head-close"
     },
     "laboratory/index.html": {
-      "beforeSha256": "829ee197f165cafbe908000af632dc71bccbb47634c2e4ec25a1e34496ac5a17",
-      "afterSha256": "db6a8df9d6f2b0c20a9e1124c5e341da5a605cf509d21f8c0161e342a3c784a9",
-      "placement": "before-head-close"
+      "beforeSha256": "68ede9bdba2d1618ebed73b2b60f015c1b54cfd6ce777dd39274084bc1212aa3",
+      "afterSha256": "bc8de8bd394416bd548c6d9e82f5f4ac04d44ca7d922dec5e8c792a82a15e27a",
+      "placement": "before-head-close",
+      "sourceSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299"
     },
     "oge/geometry/task-15-external-angle.html": {
       "beforeSha256": "0d895a79cb5675b2cbc58d05f302400c5c50831947f1a64ff44ff116e4e674d2",
@@ -7126,6 +7127,17 @@
       ],
       "reason": "Bind the four reviewed exam-course entrances to their exact committed HTML.",
       "bindingScope": "Four existing public pages.",
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "sourceBaseSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299",
+      "task": "docs/tasks/PROFILE_FIPI_CURRENT_AND_PROSPECTIVE_20261202.md",
+      "changedPaths": [
+        "ege-profil/index.html",
+        "laboratory/index.html"
+      ],
+      "reason": "Bind the reviewed links to the current exam course and the prospective FIPI model.",
+      "bindingScope": "Two existing public pages.",
       "boundary": "Explicit committed source identity only."
     }
   ],
