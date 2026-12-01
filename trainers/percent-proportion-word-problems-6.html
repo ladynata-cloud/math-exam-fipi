@@ -841,8 +841,9 @@ function calculation(task, terms, type, complete) {
   const leftText = productText(left, leftColor);
   return `<div class="result-panel">
     <div class="math">${leftText}<span>=</span>${productText(right, rightColor)}</div>
-    ${type === "solve" || complete ? `<div class="equation">${leftText} = ${colored(task.knownProduct, rightColor)}</div>
-      <div class="math">x = ${fraction(fmt(task.knownProduct), fmt(task.coefficient))}${complete ? " = " + fmt(task.result) : ""}</div>` : ""}
+    ${type === "solve" || complete ? `<div class="equation">${leftText} = ${colored(task.knownProduct, rightColor)}</div>` : ""}
+    ${complete || (type === "solve" && task.stage !== "final")
+      ? `<div class="math">x = ${fraction(fmt(task.knownProduct), fmt(task.coefficient))}${complete ? " = " + fmt(task.result) : ""}</div>` : ""}
   </div>`;
 }
 
@@ -901,12 +902,16 @@ function feedback(message, error = true) {
 function showHint(task, step) {
   const hint = $("hint");
   if (step.type === "assembly") {
+    if (hint.childElementCount) return;
     if (task.kind === "direct") {
       hint.textContent = "Запиши мысленно две строки: количество и цену первой покупки, количество и цену второй. В обеих дробях сохрани одинаковый порядок.";
+    } else if (task.kind === "whole") {
+      const [percent, amount] = task.cells[1];
+      hint.textContent = `${fmt(amount)} ${task.unit} — это ${fmt(percent)}% от целого. С каким процентом нужно связать x?`;
     } else {
       hint.textContent = "100% — всё целое. С чем в условии сравнивают часть? Поставь процент и количество для целого на один уровень, для части — на другой.";
     }
-    if (task.stage === "independent" && !$("hint-table")) {
+    if (task.stage === "independent") {
       hint.insertAdjacentHTML("beforeend", '<div><button id="hint-table" type="button" style="margin-top:8px">Показать таблицу</button></div>');
       $("hint-table").onclick = event => {
         const holder = event.currentTarget.parentElement;
@@ -962,11 +967,11 @@ function checkAssembly(task) {
     feedback("Сверь порядок данных о покупках в обеих дробях. Стоимость должна соответствовать своему количеству.");
   } else {
     const unknown = {
-      part: "x — количество части.",
-      whole: "x — всё количество, которому соответствует 100%.",
-      percent: "x — процент части. Всё целое составляет 100%."
+      part: `x — количество части. Соедини ${fmt(task.cells[1][0])}% с x.`,
+      whole: `x — целое (100%). Соедини ${fmt(task.cells[1][1])} ${task.unit} с ${fmt(task.cells[1][0])}%.`,
+      percent: `x — процент части. Соедини 100% с полным количеством (${fmt(task.cells[0][1])}).`
     };
-    feedback(unknown[task.kind] + " Проверь, сохранился ли порядок «целое и часть» в обеих дробях.");
+    feedback(unknown[task.kind] + " Сверь соответствие величин и порядок членов в дробях.");
   }
   return false;
 }
@@ -996,14 +1001,29 @@ function checkProducts(terms) {
   return false;
 }
 
-function checkNumber(step) {
+function solveFeedback(task, answer) {
+  const [[, whole], [percent, part]] = task.cells;
+  if (task.kind === "whole" && percent > 0 && percent < 100 && answer <= part) {
+    return `Целое больше ${fmt(part)} ${task.unit}. Посмотри на равенство выше: на какой множитель нужно разделить, чтобы найти x?`;
+  }
+  if (task.kind === "part" && percent > 0 && percent < 100 && answer >= whole) {
+    return `Искомая часть меньше ${fmt(whole)} ${task.unit}. Посмотри на равенство выше и проверь деление.`;
+  }
+  if (task.kind === "percent" && part > 0 && part < whole && (answer <= 0 || answer >= 100)) {
+    return "Искомый процент больше 0% и меньше 100%. Посмотри на равенство выше и проверь деление.";
+  }
+  return "Посмотри на равенство выше. Раздели правую часть на число, которое умножено на x.";
+}
+
+function checkNumber(task, step) {
   const raw = $("value").value.trim().replace(",", ".");
   if (!/^-?\d+(?:\.\d+)?$/.test(raw)) {
     feedback("Введи число.");
     return false;
   }
-  if (Math.abs(Number(raw) - step.a) < 1e-8) return true;
-  feedback("Пока не получилось. Попробуй ещё раз.");
+  const answer = Number(raw);
+  if (Math.abs(answer - step.a) < 1e-8) return true;
+  feedback(step.type === "solve" ? solveFeedback(task, answer) : "Пока не получилось. Попробуй ещё раз.");
   return false;
 }
 
@@ -1047,7 +1067,7 @@ function bindStep(task, step, terms) {
     const valid = step.type === "assembly" ? checkAssembly(task)
       : step.type === "members" ? checkMembers()
       : step.type === "products" ? checkProducts(terms)
-      : checkNumber(step);
+      : checkNumber(task, step);
     if (valid) {
       advance();
     } else if (++attempts >= 2 && ["guided", "table", "ratio"].includes(task.stage)) {
