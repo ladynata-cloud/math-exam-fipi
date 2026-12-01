@@ -2237,10 +2237,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "55528d57b36dff05a61572c737828bcdcd497b9d369d1e4ca2d00cf057c0600f",
-      "afterSha256": "12516256bd910c755c61205d0a080b57fdb104c84bf9c12c558f95e1d8b653c8",
+      "beforeSha256": "b1663216a1689a50d2d8de95b1c8412e46535decf949d555f2655a5ce2519b65",
+      "afterSha256": "95952ee69b80c77fbcac61119e796a9e5cc3dab9794119bc8bb7b29c25717cc8",
       "placement": "before-head-close",
-      "sourceSha": "d0b932948adb99c9214132388330e00a736f69a3"
+      "sourceSha": "b075abe379208ee36cd81ea366abfaa6065df53f"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -7146,6 +7146,17 @@
       "reason": "Bind the reviewed links to the current exam course and the prospective FIPI model.",
       "bindingScope": "Two existing public pages.",
       "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "b075abe379208ee36cd81ea366abfaa6065df53f",
+      "task": "docs/tasks/VILENKIN5_NUMBERED_YEAR_20261201.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "reason": "Bind the Vilenkin 5 year-course school entry and exact reviewed script list.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only; not external review or publication approval."
     },
     {
       "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
