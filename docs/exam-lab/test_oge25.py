@@ -1,0 +1,33 @@
+from pathlib import Path
+from fractions import Fraction as F
+from playwright.sync_api import sync_playwright
+p=Path(__file__).with_name('oge25-parallel.html')
+math=0
+for a,b,l,r,n,d in [(15,5,6,8,48,1),(18,8,6,8,312,5),(24,9,9,12,594,5)]:
+    k=a-b; x=F(l*l,k); h=F(l*r,k); A=(0,0); B=(x,h); C=(x+b,h); D=(a,0); E=(k,0)
+    assertions=[l*l+r*r==k*k,x*x+h*h==l*l,(a-C[0])**2+h*h==r*r, (A[0]-B[0])*(E[0]-B[0])+(A[1]-B[1])*(E[1]-B[1])==0, (E[0]-B[0],E[1]-B[1])==(D[0]-C[0],D[1]-C[1]),F((a+b)*h,2)==F(n,d),abs(sum(u[0]*v[1]-u[1]*v[0] for u,v in zip([A,B,C,D],[B,C,D,A])))/2==F(n,d)]
+    assert all(assertions);math+=len(assertions)
+checks=0
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    for width in [320,390,768,1280]:
+        page=browser.new_page(viewport={'width':width,'height':850});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.set_content(p.read_text(),wait_until="load");
+        def ck(x):
+            global checks
+            assert x, (width, page.locator('#stage').inner_text(),page.locator('#feedback').inner_text());checks+=1
+        ck(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        ck(page.locator('#diagram polyline').count()==0)
+        page.locator('#show').click();ck(page.locator('#proof').is_hidden())
+        page.locator('#answer').fill('1/0');page.locator('#check').click();ck('ненулевым' in page.locator('#feedback').inner_text())
+        for _ in range(3):page.locator('#hintBtn').click()
+        ck(page.locator('#diagram polyline').count()==1);ck(page.locator('#hintBtn').is_disabled())
+        page.locator('#answer').fill('48');page.locator('#check').click();ck('Число верное' in page.locator('#feedback').inner_text())
+        page.locator('#reason').fill('BE параллельна CD');page.locator('#show').click();ck(page.locator('#proof').is_visible());page.locator('#next').click()
+        ck(page.locator('#diagram polyline').count()==0);ck(page.locator('#hint').is_hidden());ck(page.locator('#answer').input_value()=='')
+        page.locator('#answer').fill('312/5');page.locator('#check').click();ck('Число верное' in page.locator('#feedback').inner_text());page.locator('#show').click();page.locator('#next').click()
+        page.locator('#answer').fill('100');page.locator('#check').click();ck('Проверь' in page.locator('#feedback').inner_text());page.locator('#answer').fill('118,8');page.locator('#check').click();ck('Число верное' in page.locator('#feedback').inner_text());page.locator('#show').click();page.locator('#next').click()
+        ck('3 из 3' in page.locator('#result').inner_text() and '1 из 2' in page.locator('#result').inner_text());page.locator('#restart').click();ck(page.locator('#summary').is_hidden());ck('1 / 3' in page.locator('#stage').inner_text());ck(not errors)
+        page.close()
+    browser.close()
+print(f'{math}/{math} exact math; {checks}/{checks} Chromium checks, 4 widths')
