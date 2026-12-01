@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Петерсон 5–6 · повторение за полугодие | MathExam</title>
+  <meta name="description" content="Практикум по темам первой половины курса Петерсон. Два шага с подсказками, затем новая самостоятельная задача.">
+  <link rel="canonical" href="https://mathexam.space/school/peterson-review/">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../peterson6/math.js"></script>
+  <script defer src="problems.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Путь в курсе"><a href="/">На главную</a><a id="course-link" href="/courses/">К курсам</a></nav>
+    <p id="grade-label">Петерсон · 5–6 классы</p>
+    <h1>Повторение за полугодие</h1>
+    <div id="choose"><p>Выбери свой класс.</p><div class="actions"><a href="?grade=5">5 класс</a><a href="?grade=6">6 класс</a></div></div>
+    <noscript><p>Для ввода и проверки ответов включи JavaScript. Можно открыть <a href="../peterson5/">темы 5 класса</a> или <a href="../peterson6/">темы 6 класса</a>.</p></noscript>
+    <section id="work" hidden>
+      <div class="topics"><label for="topic">Тема</label><select id="topic"></select></div>
+      <article aria-labelledby="task-title">
+        <p id="step-label"></p>
+        <h2 id="task-title" tabindex="-1"></h2>
+        <p id="story"></p>
+        <p id="recap" hidden></p>
+        <form id="answer-form">
+          <label id="question" for="answer"></label>
+          <input id="answer" type="text" inputmode="text" autocomplete="off" maxlength="70" required aria-describedby="answer-help">
+          <small id="answer-help">Введи число. Дробь можно записать через запятую или знак /.</small>
+          <div class="actions"><button id="verify" type="submit">Проверить шаг</button><button id="hint" type="button" class="secondary">Подсказка</button></div>
+        </form>
+        <p id="help" hidden></p>
+        <p id="status" role="status" aria-live="polite"></p>
+        <button id="advance" type="button" hidden>Продолжить</button>
+      </article>
+      <p><a id="lesson-link" href="../">Открыть урок по этой теме</a></p>
+      <p id="summary" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

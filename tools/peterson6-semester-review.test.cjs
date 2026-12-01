@@ -1,0 +1,81 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {JSDOM} = require('jsdom');
+const root = path.resolve(__dirname, '..', 'school');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const app = ['peterson6/math.js', 'peterson-review/problems.js', 'peterson-review/app.js'].map(read).join('\n');
+
+// Independent arithmetic fixtures, in the order encountered by a learner.
+const answers = {
+  5: {
+    p03: [3 * 24, 3 * 24 - 12, 4 * 18 - 9],
+    p06: [2, 3 * 2, 4 * 3],
+    p08: [13, 13 % 3, 14],
+    p17: [4 + 3, 9 - 7, 18 - 13],
+    p19: [6, 24 / 6, 15],
+    p20: [6 * 3, 24, 36],
+    p21: [3 ** 4, 2 + 3 ** 4, 5 ** 2 - 2 ** 3]
+  },
+  6: {
+    p02: [2, 15, 14],
+    p08: [2, '0,75', '0,45'],
+    p09: [14 - 2, (14 - 2) * 3, 39 / (11 + 2)],
+    p10: [4 + 7 + 10, 21 / 3, 4 * 8 - 6 - 7 - 9],
+    p12: [100 / 25, 8 / 0.25, 9 / 0.3],
+    p16: [6 * 500, 6 * 500 / 100, 24 * 100 / 400],
+    p17: [12 * 3, 12 * 3 / 4, 5 * 16 / 10],
+    p20: [4 * 6, 4 * 6 / 6, 5 * 8 / 8]
+  }
+};
+function visit(grade, hash = '', saved = null) {
+  const dom = new JSDOM(read('peterson-review/index.html'), {
+    url: 'https://mathexam.space/school/peterson-review/?grade=' + grade + hash,
+    runScripts: 'outside-only'
+  });
+  if (saved) dom.window.sessionStorage.setItem('mathexam:peterson:review:v1:' + grade, saved);
+  dom.window.eval(app);
+  return dom;
+}
+for (const [grade, fixtures] of Object.entries(answers)) {
+  const home = new JSDOM(read('peterson' + grade + '/index.html'));
+  assert.ok(home.window.document.querySelector('a[href="/school/peterson-review/?grade=' + grade + '"]'));
+  const dom = visit(grade);
+  const win = dom.window;
+  const $ = id => win.document.getElementById(id);
+  function submit(value) {
+    $('answer').value = String(value);
+    $('answer').dispatchEvent(new win.Event('input'));
+    $('answer-form').dispatchEvent(new win.Event('submit', {cancelable: true}));
+  }
+  assert.equal($('topic').options.length, Object.keys(fixtures).length);
+  for (const [topic, steps] of Object.entries(fixtures)) {
+    win.history.replaceState(null, '', '#' + topic);
+    win.dispatchEvent(new win.HashChangeEvent('hashchange'));
+    const target = grade === '5' ? '#topic/' + topic + '/discover' : '#lesson/' + topic;
+    assert.equal(new URL($('lesson-link').href).hash, target);
+    for (const [index, number] of steps.entries()) {
+      if (index === 2 && ['p03', 'p02'].includes(topic)) {
+        submit(-999);
+        assert.match($('status').textContent, /попробуй ещё/);
+        $('hint').click();
+        assert.equal($('help').hidden, false);
+        const restored = visit(grade, '#' + topic, win.sessionStorage.getItem('mathexam:peterson:review:v1:' + grade));
+        assert.equal(restored.window.document.getElementById('answer').value, '-999');
+        assert.equal(restored.window.document.getElementById('help').hidden, false);
+        restored.window.close();
+      }
+      submit(number);
+      assert.match($('status').textContent, /Верно/);
+      if (index < 2) $('advance').click();
+    }
+  }
+  const total = Object.keys(fixtures).length;
+  assert.equal($('advance').hidden, true);
+  assert.equal($('summary').textContent, 'Новые задачи в этой вкладке: ' + total + ' из ' + total +
+    '. С первой попытки без подсказки: ' + (total - 1) + '.');
+  dom.window.close();
+  home.window.close();
+}
+console.log('PETERSON_SEMESTER_REVIEW_OK: 15 workshops, 45 steps, retry, hint, reload and course routes.');

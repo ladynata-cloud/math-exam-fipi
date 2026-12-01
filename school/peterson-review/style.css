@@ -1,0 +1,26 @@
+:root { color-scheme: light; font: 18px/1.5 system-ui, sans-serif; color: #17382f; background: #f4f7f4; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 42rem; margin: auto; padding: 1.1rem clamp(1rem, 4vw, 2.2rem) 4rem; }
+nav, .actions { display: flex; gap: 0.65rem 1.2rem; flex-wrap: wrap; align-items: center; }
+a { color: #125d4c; text-underline-offset: 0.15em; }
+h1 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.12; margin: 0.2em 0 0.75em; }
+h2 { font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.2; margin: .4rem 0 .8rem; }
+#grade-label, #step-label, #summary { font-size: .9rem; color: #42594f; }
+#grade-label { margin: 1.5rem 0 0; }
+.topics { display: flex; gap: .6em; align-items: center; flex-wrap: wrap; }
+button, input, select { font: inherit; min-height: 2.65em; max-width: 100%; border-radius: .5em; }
+select, input { border: 1px solid #788e82; background: white; color: inherit; padding: .4em .6em; }
+article { background: white; border: 1px solid #c3d4ca; border-radius: 1em; padding: clamp(.85rem, 3vw, 1.5rem); margin-top: 1rem; }
+label, #recap, #status { font-weight: 650; }
+form label { display: block; }
+input { width: 12em; display: block; margin: .6rem 0 .2rem; }
+small { display: block; color: #435a50; margin-bottom: .9rem; }
+button { display: inline-block; border: 1px solid #14624e; background: #14624e; color: white; padding: .4em .8em; cursor: pointer; }
+.secondary { color: #125d4c; background: white; }
+#help { border-left: .25em solid #e6a532; background: #fff6df; padding: .65em .9em; }
+#status:empty { margin: 0; }
+#story, #question { font-size: 1.1rem; }
+:focus-visible { outline: 3px solid #995200; outline-offset: 3px; }
+math { font-size: 1.08em; }
