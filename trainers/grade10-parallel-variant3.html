@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Параллельность и сечения · 10 класс · Вариант 3 — MathExam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;color:#1a2c44;font:18px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1120px;margin:auto;padding:20px}a{color:#245ca0}h1{font-size:clamp(24px,4vw,35px);line-height:1.15;margin:12px 0 8px}h2{font-size:23px;line-height:1.25;margin:0 0 12px}h3{font-size:21px;margin:0 0 12px}p{margin:8px 0}small,.muted{font-size:15px;color:#52677c}header{margin-bottom:16px}.bar,.nav,.actions,.modes{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.bar{justify-content:space-between}.nav{margin:12px 0}.nav button{flex:1 1 110px}.nav button[aria-current=true],.modes button[aria-pressed=true]{background:#254e7d;color:#fff;border-color:#254e7d}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.panel{background:#fff;border:1px solid #d5e0ea;border-radius:17px;padding:20px;min-width:0}.condition{font-size:17px}.diagram{width:100%;max-height:330px;display:block;margin:8px auto}.diagram text{font-size:13px;fill:#20364e;font-weight:600}.diagram .label-blue{fill:#175eb0}.diagram .label-green{fill:#16704b}.diagram .target{fill:#fff;stroke:#175eb0;stroke-width:2.4;cursor:pointer}.diagram .target:hover,.diagram .target:focus{fill:#d5e9ff;outline:none;stroke-width:4}.diagram .hit{fill:transparent;cursor:pointer}.diagram .hit:focus{outline:none}.diagram .hit:focus+.target,.diagram .hit:hover+.target{stroke-width:4;fill:#d5e9ff}button,input{font:inherit}button{border:1px solid #b5c7da;color:#244b72;background:white;border-radius:11px;padding:10px 15px;cursor:pointer;min-height:44px;font-weight:600}button:hover:not(:disabled){background:#eaf2fc}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #5996dd;outline-offset:3px}button:disabled{opacity:.48;cursor:default}.primary{background:#235dab;color:white;border-color:#235dab}.primary:hover:not(:disabled){background:#194c91}.choices{display:grid;gap:9px;margin:14px 0}.choices button{text-align:left;font-weight:500}.choices button.good{background:#e9f7ef;border-color:#228350;color:#135c37}.choices button.bad{background:#fff0ed;border-color:#cb6652;color:#8d2c22}.math{font-size:clamp(19px,3vw,25px);line-height:1.6;margin:12px 0}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;min-width:1.2em;margin:0 .13em}.frac span:first-child{border-bottom:1.6px solid currentColor;padding:0 .16em .1em}.frac span:last-child{padding:.1em .16em 0}.answer{width:120px;max-width:100%;padding:8px;border:2px solid #a8bdd2;border-radius:8px;background:#fff}.feedback{margin:14px 0;padding:12px 14px;border-radius:10px;background:#edf3f9;min-height:48px}.feedback:empty{display:none}.feedback.good{background:#e6f5eb;color:#155e38}.feedback.bad{background:#fff1e9;color:#8e3c21}.actions{margin-top:14px}.actions .primary{margin-left:auto}.track{height:8px;border-radius:9px;background:#dce7f0;overflow:hidden;margin:8px 0 14px}.track>div{height:100%;background:#268360;transition:width .2s}.proof{padding:12px 14px;background:#f3f7fa;border-radius:10px;margin:12px 0;font-size:17px}.proof:empty{display:none}.proof p{margin:5px 0}.ratio{display:flex;gap:3px;margin:10px 0 4px}.ratio i{flex:1;min-width:4px;height:16px;border-radius:3px;background:#2266af}.ratio i.first{background:#238357}.ratio-label{display:flex;font-size:15px;justify-content:space-between;gap:8px}.tag{color:#246343;font-size:15px;font-weight:600}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:#52677c}.legend i{display:inline-block;width:24px;border-top:2px solid #175eb0;vertical-align:middle}.legend .dash{border-top-style:dashed}.note{border-left:3px solid #238357;padding-left:12px;font-size:16px}.summary{margin-top:12px}.summary strong{color:#1a6845}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer{margin-top:18px}
+@media(max-width:740px){main{padding:12px}.layout{grid-template-columns:1fr}.panel{padding:15px}.diagram{max-height:260px}.nav button{flex-basis:80px}.condition{font-size:16px}.actions .primary{margin-left:0}.actions button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><div class="bar"><a href="/">← MathExam</a><span class="muted">Геометрия · 10 класс</span></div><h1>Параллельность и сечения</h1><p>Вариант 3. Решай по одному шагу. На чертеже постепенно появится всё решение.</p><div class="modes" id="modes" aria-label="Режим тренировки"><button type="button" data-mode="original" aria-pressed="true">По листочку</button><button type="button" data-mode="practice" aria-pressed="false">Похожие задачи</button></div></header>
+<nav class="nav" id="nav" aria-label="Задачи"></nav><p class="muted" id="overall"></p>
+<div class="layout"><section class="panel" aria-labelledby="task-title"><h2 id="task-title"></h2><div class="condition" id="condition"></div><div id="figure"></div><div class="legend" id="legend"></div><div id="ratio"></div><div id="proof" class="proof"></div></section>
+<section class="panel" aria-labelledby="step-title"><div id="step-count" class="muted"></div><div class="track" aria-hidden="true"><div id="progress"></div></div><h3 id="step-title"></h3><div id="prompt"></div><div id="interaction"></div><div id="feedback" class="feedback" aria-live="polite"></div><div class="actions" id="actions"></div><div class="summary muted" id="stats"></div></section></div>
+<footer class="muted">Задание № 3 на фотографии зачёркнуто — оно оставлено как дополнительное. Результаты сохраняются только в этом браузере. <button type="button" id="reset">Начать текущую задачу заново</button></footer>
+<noscript>Для пошаговой тренировки включите JavaScript.</noscript></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+const math=s=>'<div class="math">'+s+'</div>';
+const choose=(q,opts,correct,hint,why,record,errors={})=>({kind:'choice',q,opts,correct,hint,why,record,errors});
+const number=(q,correct,hint,why,record,unit='',errors={})=>({kind:'number',q,correct,hint,why,record,unit,errors});
+const point=(q,opts,correct,hint,why,record)=>({kind:'point',q,opts,correct,hint,why,record,errors:{}});
+function tasks(practice){
+ const p=practice?3:2,q=5,ef=practice?12:14,pk=ef*(p+q)/p;
+ const a=practice?4:3,b=practice?5:7,total=practice?36:20,one=total/(a+b),last=b*one;
+ return [
+ {id:1,title:'Средняя линия',condition:practice?'Точка M не принадлежит плоскости параллелограмма ABCD. Точки E и F — середины MA и MC. Докажи, что EF ∥ (ABCD).':'Точка M не принадлежит плоскости прямоугольника ABCD. Прямая a проходит через M и параллельна AC. Точки E и F — середины MA и MC. Докажи, что EF ∥ (ABCD).',steps:[
+ choose('Какой плоский треугольник содержит отрезки MA и MC?', ['ABC','AMC','MAB'],1,'Ищи треугольник, две стороны которого имеют общую вершину M.','В треугольнике AMC точки E и F лежат на двух его сторонах.','Рассмотрим △AMC.'),
+ choose('Как называется EF в этом треугольнике?', ['Медиана','Средняя линия','Высота'],1,'E и F — середины двух сторон.','Средняя линия соединяет середины двух сторон треугольника.','EF — средняя линия △AMC.'),
+ choose('Какому отрезку параллельна средняя линия EF?', ['MA','MC','AC'],2,'Средняя линия параллельна третьей стороне.','По теореме о средней линии EF ∥ AC.','EF ∥ AC.'),
+ choose('Почему EF параллельна всей плоскости ABCD?', ['EF ∥ AC, AC лежит в (ABCD), EF не лежит в (ABCD)','EF имеет общую точку с ABCD','EF ∥ AC, следовательно EF лежит в (ABCD)'],0,'Для признака нужно параллельное направление в плоскости и прямая вне неё.','E и F не лежат в плоскости ABCD: иначе MA или MC имели бы две точки в ней, а M лежала бы в ней. Значит, EF ∥ (ABCD).','По признаку параллельности прямой и плоскости EF ∥ (ABCD).')
+ ],end:'Доказано: EF ∥ (ABCD).'+(practice?'':' Прямая a в доказательстве не понадобилась.')},
+ {id:2,title:'Подобие',p,q,ef,condition:'Дан треугольник CKP. Плоскость, параллельная прямой PK, пересекает CP в E, а KC — в F. EF = '+ef+' дм, CE : EP = '+p+' : '+q+'. Найди PK.',steps:[
+ choose('Как расположены EF и PK?', ['EF ∥ PK','EF ⟂ PK','EF пересекает PK'],0,'EF — линия пересечения секущей плоскости с плоскостью треугольника.','Если плоскость параллельна прямой PK, её линия пересечения с плоскостью треугольника параллельна PK.','EF ∥ PK.'),
+ choose('Какие треугольники подобны?', ['△CEF и △CPK','△CEF и △EPK','△CEK и △CFP'],0,'У треугольников общая вершина C и параллельные основания.','У △CEF и △CPK равны соответствующие углы.','△CEF ∼ △CPK (по двум углам).'),
+ number('CE — '+p+' части, EP — '+q+' частей. Сколько частей составляет вся сторона CP?',p+q,'CP = CE + EP.','CP соответствует '+p+' + '+q+' = '+(p+q)+' частям.','CP = '+(p+q)+' частей.'),
+ choose('Выбери отношение части ко всей стороне.'+math(frac('CE','CP')+' = ?'),[frac(p,q),frac(p,p+q),frac(q,p+q)],1,'В знаменателе должна быть вся сторона CP, а не EP.','CE : CP = '+p+' : '+(p+q)+'.','CE/CP = '+p+'/'+(p+q)+'.',{0:'Это CE : EP, а требуется CE : CP.'}),
+ choose('Составь пропорцию для неизвестного PK.',[frac(ef,'PK')+' = '+frac(p,p+q),frac(ef,'PK')+' = '+frac(p+q,p),frac(ef,'PK')+' = '+frac(p,q)],0,'Малое основание / большое основание = малая сторона / большая сторона.','Соответствующие стороны подобных треугольников пропорциональны.','EF/PK = '+p+'/'+(p+q)+'.'),
+ number('Найди PK.'+math(frac(ef,'PK')+' = '+frac(p,p+q)),pk,'Умножь '+ef+' на '+(p+q)+' и раздели на '+p+'.','PK = '+ef+' · '+(p+q)+' : '+p+' = '+pk+' дм.','PK = '+pk+' дм.','дм',{[ef*q/p]:'Ты использовал EP вместо всей стороны CP.'})
+ ],end:'Ответ: '+pk+' дм.'},
+ {id:4,title:'Две плоскости',a,b,total,condition:'Через D между параллельными плоскостями α и β проведены прямые m и k. Они пересекают α в M₁, K₁ и β в M₂, K₂ соответственно. M₁M₂ = '+total+' дм, M₁K₁ : M₂K₂ = '+a+' : '+b+'. Найди DM₂.',steps:[
+ choose('Что можно сказать о M₁K₁ и M₂K₂?', ['Они параллельны','Они скрещиваются','Они перпендикулярны'],0,'Пересекающиеся m и k задают плоскость, которая пересекает две параллельные плоскости.','Линии пересечения двух параллельных плоскостей с третьей параллельны.','M₁K₁ ∥ M₂K₂.'),
+ choose('Какие треугольники подобны?', ['△DM₁M₂ и △DK₁K₂','△DM₁K₁ и △DM₂K₂','△DM₁K₂ и △DM₂K₁'],1,'Два треугольника с общей вершиной D и параллельными основаниями.','Углы при D вертикальные, углы при параллельных основаниях равны.','△DM₁K₁ ∼ △DM₂K₂.'),
+ choose('Каково отношение DM₁ : DM₂?',[a+' : '+b,b+' : '+a,a+' : '+(a+b)],0,'DM₁ соответствует M₁K₁, DM₂ соответствует M₂K₂.','Отношения соответствующих сторон подобных треугольников равны.','DM₁ : DM₂ = '+a+' : '+b+'.'),
+ number('Сколько частей в целом отрезке M₁M₂?',a+b,'D находится между M₁ и M₂: сложи числа в отношении.','Всего '+a+' + '+b+' = '+(a+b)+' частей.','M₁M₂ соответствует '+(a+b)+' частям.'),
+ number('Сколько дм приходится на одну часть?'+math(total+' : '+(a+b)+' = ?'),one,'Раздели всю длину на общее число частей.','Одна часть равна '+one+' дм.','Одна часть = '+one+' дм.','дм'),
+ number('В DM₂ содержится '+b+' частей. Найди его длину.',last,'Умножь длину одной части на '+b+'.','DM₂ = '+b+' · '+one+' = '+last+' дм.','DM₂ = '+last+' дм.','дм',{[a*one]:'Это длина DM₁. Нужно найти второй отрезок.'})
+ ],end:'Ответ: '+last+' дм.'},
+ {id:5,title:'Сечение',mirror:practice,condition:practice?'Дан параллелепипед MNPQM₁N₁P₁Q₁. Построй сечение через середину ребра NP параллельно плоскости QNN₁.':'Дан параллелепипед MNPQM₁N₁P₁Q₁. Построй сечение плоскостью через середину ребра MN, параллельной плоскости QNN₁.',steps:[
+ point('Отметь на чертеже середину ребра '+(practice?'NP':'MN')+'.',[['A','Середина '+(practice?'NP':'MN')],['B','Середина '+(practice?'PQ':'MQ')],['X','Середина '+(practice?'MN':'NP')]],'A','Найди нужное ребро и нажми на его середину.','Обозначим заданную точку A.','A — середина '+(practice?'NP':'MN')+'.'),
+ choose('По какой прямой плоскость QNN₁ пересекает нижнее основание?', ['NN₁','QN','MP'],1,'Линия пересечения лежит одновременно в нижнем основании и в заданной плоскости.','Q и N лежат в обеих плоскостях, поэтому след — QN.','След заданной плоскости — QN.'),
+ point('Через A проведи след, параллельный QN. Укажи вторую точку B.',[['B','Середина '+(practice?'PQ':'MQ')],['X','Середина '+(practice?'MN':'NP')],['Z','Вершина Q']],'B','Найди ребро, которое пересечёт прямая через A в направлении QN.','AB ∥ QN. Это средняя линия △'+(practice?'PNQ':'MNQ')+'.','AB ∥ QN; B — середина '+(practice?'PQ':'MQ')+'.'),
+ choose('В каком направлении нужно подняться из A и B?', ['Параллельно боковым рёбрам NN₁','Параллельно QN','Перпендикулярно листу бумаги'],0,'Плоскость QNN₁ содержит NN₁. Не нужно предполагать, что параллелепипед прямоугольный.','Проводим AA₁ и BB₁ параллельно NN₁.','AA₁ ∥ NN₁, BB₁ ∥ NN₁.'),
+ point('Выбери точку A₁ на верхнем основании.',[['A1','Середина '+(practice?'N₁P₁':'M₁N₁')],['B1','Середина '+(practice?'P₁Q₁':'M₁Q₁')],['X1','Середина '+(practice?'M₁N₁':'N₁P₁')]],'A1','Нужна точка прямо над A в направлении боковых рёбер.','Получили AA₁ — первую боковую сторону сечения.','A₁ — середина '+(practice?'N₁P₁':'M₁N₁')+'.'),
+ point('Выбери точку B₁, соответствующую B.',[['A1','Середина '+(practice?'N₁P₁':'M₁N₁')],['B1','Середина '+(practice?'P₁Q₁':'M₁Q₁')],['X1','Середина '+(practice?'M₁N₁':'N₁P₁')]],'B1','Поднимись из B параллельно боковым рёбрам.','Соединив A₁ и B₁, замыкаем сечение.','B₁ — середина '+(practice?'P₁Q₁':'M₁Q₁')+'; соединяем A₁B₁.'),
+ choose('Почему построенная плоскость параллельна QNN₁?', ['Потому что AB ∥ QN и AA₁ ∥ NN₁; эти пары прямых пересекаются','Потому что достаточно одной параллельной прямой','Потому что сечение обязательно квадрат'],0,'Воспользуйся признаком параллельности двух плоскостей: нужны две пересекающиеся прямые.','AB и AA₁ пересекаются; QN и NN₁ также пересекаются. Плоскости параллельны по признаку.','(ABA₁) ∥ (QNN₁).')
+ ],end:'Искомое сечение — параллелограмм ABB₁A₁.'},
+ {id:3,title:'Проекция (доп.)',mirror:practice,condition:'Треугольник A₁B₁C₁ — изображение равнобедренного треугольника ABC (AB = BC). M₁ — изображение точки M на '+(practice?'BC':'AB')+'. Построй изображение перпендикуляра из M на AC.',steps:[
+ choose('Какое свойство высоты равнобедренного треугольника нам поможет?', ['Высота к основанию одновременно медиана','Любая высота делит любую сторону пополам','При проектировании всегда сохраняется прямой угол'],0,'В исходном равнобедренном треугольнике высота из B проходит через середину AC.','Высота BD является медианой. Проекция сохраняет середину отрезка.','BD — высота и медиана исходного треугольника.'),
+ point('Отметь середину основания A₁C₁.',[['D','Середина основания'],['H','Другая точка основания'],['Z','Вершина C₁']],'D','Найди точку на одинаковом расстоянии от A₁ и C₁.','D₁ — середина A₁C₁. Соединяем B₁ и D₁.','D₁ — середина A₁C₁, B₁D₁ — изображение высоты.'),
+ choose('Как провести изображение перпендикуляра через M₁?', ['Параллельно B₁D₁','Под прямым углом к A₁C₁ на рисунке','Параллельно A₁C₁'],0,'Параллельное проектирование сохраняет параллельность, но не обязано сохранять углы.','В исходном треугольнике MH ∥ BD, поэтому M₁H₁ ∥ B₁D₁.','M₁H₁ ∥ B₁D₁.'),
+ point('Укажи точку пересечения этой прямой с основанием.',[['H','Точка на пересечении'],['D','Середина основания'],['Z','Вершина C₁']],'H','Продолжи показанное направление от M₁ до основания.','Получили M₁H₁ — изображение искомого перпендикуляра.','H₁ ∈ A₁C₁; M₁H₁ — искомый отрезок.')
+ ],end:'Построено изображение перпендикуляра M₁H₁. Прямой угол на проекции не отмечаем.'}
+ ];
+}
+const line=(a,b,color='#486078',width=1.6,dash=false)=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"'+(dash?' stroke-dasharray="6 5"':'')+'/>';
+const poly=(pts,fill,stroke='none')=>'<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.3"/>';
+const label=(p,t,dx=6,dy=-7,cls='')=>'<text x="'+(p[0]+dx)+'" y="'+(p[1]+dy)+'" class="'+cls+'">'+t+'</text>';
+const dot=(p,c='#20364e')=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+c+'"/>';
+const mark=(p,t,dx=6,dy=-7,c='#175eb0')=>dot(p,c)+label(p,t,dx,dy,'label-blue');
+const mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const svg=s=>'<svg class="diagram" viewBox="0 0 360 265" role="group" aria-label="Чертёж задачи">'+s+'</svg>';
+const blue='#175eb0',green='#238357',grey='#62758a';
+function targets(points,step){
+ if(!step||step.kind!=='point')return '';
+ return step.opts.map(([id,name],i)=>{let p=points[id];if(!p)return '';return '<circle class="hit" tabindex="0" role="button" aria-label="'+name+'" data-pick="'+id+'" cx="'+p[0]+'" cy="'+p[1]+'" r="14"/><circle class="target" data-pick="'+id+'" aria-hidden="true" cx="'+p[0]+'" cy="'+p[1]+'" r="7"/><text x="'+(p[0]+9)+'" y="'+(p[1]+19)+'" class="label-blue" pointer-events="none">'+(i+1)+'</text>';}).join('');
+}
+function figure(t,n,step){
+ let s='',r={};
+ if(t.id===1){
+ const A=[35,205],B=[242,205],C=[320,145],D=[113,145],M=[169,28],E=mid(A,M),F=mid(C,M);
+ s+=poly([A,B,C,D],'#e9eff5',grey);
+ if(n>=1)s+=poly([A,M,C],'#d9e8fa88');
+ s+=line(A,C,n>=3?green:grey,n>=3?3:1.5)+line(A,M)+line(M,C)+line(E,F,n>=2?blue:grey,n>=2?3:1.5);
+ if(!t.condition.includes('параллелограмма'))s+=line([91,44.4],[247,11.6],grey,1.2)+label([247,11.6],'a',4,8);
+ s+=mark(E,'E',-15,-7)+mark(F,'F',7,-6)+label(A,'A',-16,16)+label(B,'B',0,16)+label(C,'C',8,0)+label(D,'D',-12,-6)+label(M,'M',-5,-9);
+ }
+ if(t.id===2){
+ const C=[180,26],P=[48,211],K=[312,211],E=mid(C,P,t.p/(t.p+t.q)),F=mid(C,K,t.p/(t.p+t.q));
+ if(n>=2)s+=poly([C,E,F],'#d7ebfa')+poly([E,P,K,F],'#eff4f9');
+ s+=line(C,P)+line(C,K)+line(P,K,n>=1?blue:grey,n>=1?3:1.6)+line(E,F,n>=1?blue:grey,n>=1?3:1.6);
+ if(n>=3)s+=line(C,E,green,3)+line(E,P,'#ac6b24',3);
+ s+=label(C,'C',-5,-9)+label(P,'P',-13,17)+label(K,'K',5,17)+mark(E,'E',-18,0)+mark(F,'F',8,0)+label(mid(E,F),t.ef+' дм',-16,20,'label-blue')+label(mid(P,K),n>=t.steps.length?String(t.ef*(t.p+t.q)/t.p)+' дм':'?',-8,20,'label-blue');
+ }
+ if(t.id===4){
+ const sum=t.a+t.b,w=310,top=w*t.a/sum,bot=w*t.b/sum;
+ const M1=[180-top/2,50],K1=[180+top/2,50],M2=[180+bot/2,210],K2=[180-bot/2,210],D=mid(M1,M2,t.a/sum);
+ s+=poly([[38,67],[306,67],[337,30],[69,30]],'#e9eff5',grey)+poly([[12,228],[320,228],[349,190],[41,190]],'#e9eff5',grey);
+ if(n>=2)s+=poly([D,M1,K1],'#d9efdf')+poly([D,M2,K2],'#d9eafa');
+ s+=line(M1,M2)+line(K1,K2)+line(M1,K1,n>=1?green:grey,n>=1?3:1.6)+line(M2,K2,n>=1?blue:grey,n>=1?3:1.6);
+ if(n>=3)s+=line(M1,D,green,3.4)+line(D,M2,blue,3.4);
+ s+=label([55,60],'α')+label([25,220],'β')+label(M1,'M₁',-21,-7)+label(K1,'K₁',5,-7)+label(M2,'M₂',5,18)+label(K2,'K₂',-23,18)+mark(D,'D',7,-5)+label(mid(M1,K1),String(t.a),-4,-8,'label-green')+label(mid(M2,K2),String(t.b),-4,-9,'label-blue');
+ }
+ if(t.id===5){
+ const M=[50,226],N=[233,226],P=[311,165],Q=[128,165],up=p=>[p[0],p[1]-126],M1=up(M),N1=up(N),P1=up(P),Q1=up(Q);
+ const A=t.mirror?mid(N,P):mid(M,N),B=t.mirror?mid(P,Q):mid(M,Q),X=t.mirror?mid(M,N):mid(N,P),A1=up(A),B1=up(B),X1=up(X);
+ r={A,B,X,Z:Q,A1,B1,X1};
+ s+=poly([M,N,N1,M1],'#f0f5fa')+poly([N,P,P1,N1],'#e5edf5')+poly([M1,N1,P1,Q1],'#f8fbfe');
+ if(n>=2)s+=poly([Q,N,N1,Q1],'#d9efdf77');
+ if(n>=6)s+=poly([A,B,B1,A1],'#75a9e65c');
+ [[M,N],[N,P],[P,P1],[P1,Q1],[Q1,M1],[M1,M],[M1,N1],[N1,P1],[N,N1]].forEach(e=>s+=line(e[0],e[1],grey,1.7));
+ [[M,Q],[Q,P],[Q,Q1]].forEach(e=>s+=line(e[0],e[1],grey,1.5,true));
+ if(n>=2)s+=line(Q,N,green,2,true)+line(Q1,N1,green,2);
+ if(n>=1)s+=mark(A,'A',-8,18);
+ if(n>=3)s+=line(A,B,blue,3,true)+mark(B,'B',-16,-6);
+ if(n>=5)s+=line(A,A1,blue,3)+mark(A1,'A₁',7,-7);
+ if(n>=6)s+=line(B,B1,blue,3,true)+line(A1,B1,blue,3)+mark(B1,'B₁',-21,-9);
+ s+=label(M,'M',-17,16)+label(N,'N',4,17)+label(P,'P',8,5)+label(Q,'Q',-13,-6)+label(M1,'M₁',-28,0)+label(N1,'N₁',4,18)+label(P1,'P₁',7,-6)+label(Q1,'Q₁',-15,-9);
+ s+=targets(r,step);
+ }
+ if(t.id===3){
+ const A=[38,218],B=[138,28],C=[322,218],D=mid(A,C),M=t.mirror?mid(B,C,.47):mid(A,B,.47);
+ const h=(218-M[1])/(D[1]-B[1]),H=[M[0]+h*(D[0]-B[0]),218];r={D,H,Z:C};
+ s+=line(A,B)+line(B,C)+line(C,A)+label(A,'A₁',-20,17)+label(B,'B₁',-8,-10)+label(C,'C₁',5,17)+mark(M,'M₁',t.mirror?8:-28,-4);
+ if(n>=2)s+=line(B,D,green,2.6)+mark(D,'D₁',-7,18);
+ if(n===3)s+=line(M,mid(M,H,.83),blue,2.4,true);
+ if(n>=4)s+=line(M,H,blue,3)+mark(H,'H₁',-7,18);
+ s+=targets(r,step);
+ }
+ return svg(s);
+}
+const all={original:tasks(false),practice:tasks(true)};
+const fresh=()=>({original:{},practice:{}});
+let saved=fresh();
+try{let v=JSON.parse(localStorage.getItem('mx-grade10-parallel-v3-1')||'null');if(v&&v.original&&v.practice)saved=v}catch(e){}
+let mode='original',index=0,feedback='',fclass='',selected=null,assisted=false,locked=false;
+function state(t){
+ let s=saved[mode][t.id];
+ if(!s||!Number.isInteger(s.n)||s.n<0||s.n>t.steps.length||!Number.isInteger(s.hints)||!Number.isInteger(s.misses))s=saved[mode][t.id]={n:0,hints:0,misses:0};
+ return s;
+}
+function persist(){try{localStorage.setItem('mx-grade10-parallel-v3-1',JSON.stringify(saved))}catch(e){}}
+function current(){return all[mode][index]}
+function clear(){feedback='';fclass='';selected=null;assisted=false;locked=false}
+function render(){
+ const list=all[mode],t=current(),st=state(t),n=st.n,done=n===t.steps.length,step=t.steps[n];
+ $('modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ $('nav').innerHTML=list.map((u,i)=>'<button type="button" data-task="'+i+'" aria-current="'+(i===index)+'">№ '+u.id+(state(u).n===u.steps.length?' ✓':'')+'<br><small style="color:inherit">'+u.title+'</small></button>').join('');
+ const core=list.filter(x=>x.id!==3),complete=core.filter(x=>state(x).n===x.steps.length).length;
+ $('overall').textContent='Основные задачи: '+complete+' из '+core.length+' · № 3 — дополнительно';
+ $('task-title').textContent='№ '+t.id+'. '+t.title;
+ $('condition').textContent=t.condition;
+ $('figure').innerHTML=figure(t,n+(locked&&!done?1:0),locked?null:step);
+ $('legend').innerHTML=t.id===5?'<span><i></i> Видимая сторона сечения</span><span><i class="dash"></i> Скрытая сторона</span>':(t.id===3?'<span>Углы на изображении могут измениться.</span>':'');
+ $('ratio').innerHTML=t.id===2&&n>=2?ratio(t.p,t.q,'CE','EP'):t.id===4&&n>=3?ratio(t.a,t.b,'DM₁','DM₂'):'';
+ $('proof').innerHTML=t.steps.slice(0,n+(locked&&!done?1:0)).map((x,i)=>'<p>'+ (i+1)+'. '+x.record+'</p>').join('');
+ $('step-count').textContent=done?'Задача разобрана':'Шаг '+(n+1)+' из '+t.steps.length;
+ $('progress').style.width=(100*(n+(locked&&!done?1:0))/t.steps.length)+'%';
+ $('step-title').textContent=done?'Готово!':step.kind==='point'?'Построй на чертеже':step.kind==='number'?'Вычисли':'Продолжи решение';
+ $('prompt').innerHTML=done?'<p class="note">'+t.end+'</p><p>Закрой решение и попробуй похожую задачу без подсказок.</p>':step.q;
+ $('interaction').innerHTML=done?'':step.kind==='number'?'<form id="number-form"><label class="sr" for="number-answer">Введи число</label><input id="number-answer" class="answer" inputmode="decimal" autocomplete="off" placeholder="?" '+(locked?'disabled':'')+'> '+step.unit+' <button type="submit" '+(locked?'disabled':'')+'>Проверить</button></form>':'<div class="choices">'+step.opts.map((o,i)=>{let value=step.kind==='point'?o[0]:String(i),name=step.kind==='point'?(i+1)+'. '+o[1]:o,cl=selected===value?(locked?'good':'bad'):'';return '<button type="button" data-pick="'+value+'" class="'+cl+'" '+(locked?'disabled':'')+'>'+name+'</button>'}).join('')+'</div>';
+ $('feedback').className='feedback '+fclass;$('feedback').innerHTML=feedback;
+ $('actions').innerHTML=done?'<button type="button" data-action="retry">Ещё раз</button><button type="button" data-action="other">'+(mode==='original'?'Похожая задача':'Исходная задача')+'</button>'+(index<list.length-1?'<button type="button" class="primary" data-action="tasknext">Следующая задача →</button>':''):'<button type="button" data-action="hint" '+(locked?'disabled':'')+'>Подсказка</button><button type="button" data-action="explain" '+(locked?'disabled':'')+'>Разобрать шаг</button>'+(locked?'<button type="button" class="primary" data-action="advance">'+(n===t.steps.length-1?'Завершить задачу':'Следующий шаг →')+'</button>':'');
+ $('stats').textContent='Ошибок: '+st.misses+' · Шагов с помощью: '+st.hints+(done&&st.hints===0&&st.misses===0?' · Самостоятельно!':'');
+}
+function ratio(p,q,a,b){return '<div class="ratio" aria-hidden="true">'+Array.from({length:p+q},(_,i)=>'<i class="'+(i<p?'first':'')+'"></i>').join('')+'</div><div class="ratio-label"><span>'+a+' — '+p+' ч.</span><span>'+b+' — '+q+' ч.</span></div>'}
+function markHelp(st){if(!assisted){assisted=true;st.hints++;persist()}}
+function evaluate(value){
+ const t=current(),st=state(t),step=t.steps[st.n];if(!step||locked)return;
+ const ok=step.kind==='number'?typeof value==='number'&&Number.isFinite(value)&&Math.abs(value-step.correct)<1e-8:step.kind==='point'?value===step.correct:Number(value)===step.correct;
+ if(ok){locked=true;selected=String(value);feedback='<strong>Верно.</strong> '+step.why;fclass='good'}
+ else{st.misses++;selected=String(value);feedback='<strong>Попробуй ещё.</strong> '+(step.errors[value]||step.hint);fclass='bad';persist()}
+ render();
+ if(step.kind==='number'&&!ok){const input=$('number-answer');input.value=String(value).replace('.',',');input.focus();input.select()}
+ if(step.kind==='number'&&ok)$('number-answer').value=String(value).replace('.',',');
+}
+function act(a){
+ const t=current(),st=state(t),step=t.steps[st.n];
+ if(a==='retry'){saved[mode][t.id]={n:0,hints:0,misses:0};clear();persist();render();return}
+ if(a==='other'){mode=mode==='original'?'practice':'original';clear();render();return}
+ if(a==='tasknext'){index++;clear();render();return}
+ if(!step)return;
+ if(a==='hint'&&!locked){markHelp(st);feedback='<strong>Подсказка.</strong> '+step.hint;fclass='';render()}
+ if(a==='explain'&&!locked){markHelp(st);locked=true;selected=String(step.correct);feedback='<strong>Разбор.</strong> '+step.why;fclass='good';render();if(step.kind==='number')$('number-answer').value=String(step.correct)}
+ if(a==='advance'&&locked){st.n++;clear();persist();render();$('step-title').setAttribute('tabindex','-1');$('step-title').focus()}
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('[data-task],[data-mode],[data-pick],[data-action]');if(!b||b.disabled)return;
+ if(b.dataset.task!==undefined){index=Number(b.dataset.task);clear();render()}
+ else if(b.dataset.mode){mode=b.dataset.mode;clear();render()}
+ else if(b.dataset.pick!==undefined)evaluate(b.dataset.pick)
+ else if(b.dataset.action)act(b.dataset.action);
+});
+document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('svg [data-pick][tabindex]')){event.preventDefault();evaluate(event.target.dataset.pick)}});
+document.addEventListener('submit',event=>{if(event.target.id!=='number-form')return;event.preventDefault();const val=$('number-answer').value.trim().replace(',','.');if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(val)){feedback='Введи число, например 12 или 2,5.';fclass='bad';$('feedback').className='feedback bad';$('feedback').textContent=feedback;return}evaluate(Number(val))});
+$('reset').addEventListener('click',()=>{if(confirm('Начать текущую задачу заново?'))act('retry')});
+render();
+</script></body></html>
