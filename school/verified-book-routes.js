@@ -149,7 +149,7 @@
   algebra.verifiedSource=algebra.source.source_url; algebra.sourceLabel='Открыть карточку издания 2022 года';
   algebra.status='Практика по 24 из 24 параграфов';
   algebra.note='Найди свой параграф по печатной странице. Для каждого выбран авторский урок MathExam по указанному навыку. По ссылке «Решать на общей доске» открывается та же задача и её пошаговый разбор.';
-  algebra.remaining='У параграфов 11, 13, 14 и 23 сейчас доступна самостоятельная тренировка. В указателе по каждому параграфу выбран один навык.';
+  algebra.remaining='У параграфов 11, 13, 14 и 23 сейчас доступна самостоятельная тренировка. Пять параграфов дополнены самопроверкой. При темпе 3 часа в неделю первые 44 занятия занимают повторение, входная работа и глава 1. Затем § 11 занимает занятия 45–47, а с занятия 48 начинается § 12. Темп вашего класса может отличаться.';
   const algebraRows=[
     [1,5,'sec-domain','p01','Подставь заданное значение в дробь, вычисли числитель и сократи результат.'],
     [2,10,'core-fraction-reduce','p02','Сократи дробь с общим множителем и сохрани ограничения.'],
@@ -176,8 +176,15 @@
     [23,188,'m9f-biquadratic',null,'Введи новую переменную в биквадратном уравнении и вернись к исходной.'],
     [24,197,'m9f-work-equation','p27','Запиши рациональное уравнение по условию задачи и проверь ответ.']
   ];
+  const checkpointTitles = {
+    7:'Равносильность уравнений', 9:'Стандартный вид после деления',
+    10:'Гипербола и прямая', 11:'Обе ветви параболы', 12:'Корень между целыми'
+  };
   algebra.mapping=algebraRows.map(([section,page,skill,lesson,focus])=>({
     section,page,skill,focus,part:1,coverage:'partial',seed:0,
+    checkpoint:checkpointTitles[section] ? {
+      title:checkpointTitles[section], href:'../trainers/merzlyak8-2022/index.html#lesson/64-'+section
+    } : null,
     externalPath:lesson?'makarychev8/index.html#lesson/'+lesson+'/0':null,
     boardPath:lesson?'/trainers/makarychev8.html#lesson/'+lesson+'/0':null
   }));
