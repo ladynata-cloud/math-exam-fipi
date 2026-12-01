@@ -2249,9 +2249,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "30ff7761d8453683c4cbbe5ab3657fc4fbb087e074fe26781d0892e61da1c956",
-      "afterSha256": "88d62c85bb57c26a9eb0ef790b198db9e89a06ec61a217adaa090f0a8a98f84a",
-      "placement": "before-head-close"
+      "beforeSha256": "98d9b0834b5830a3861ed1c432837cb533b974b455594edbfcb1f021a7ccce8b",
+      "afterSha256": "0c46e3b5cb7ce2e09846c275f5f179fd211711d41314e18d4b169afaf9de8b6c",
+      "placement": "before-head-close",
+      "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "42a19a7e9ffacf60fee4f37fd5a931b5cf615cb148051975fd1152e6645803b1",
