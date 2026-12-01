@@ -101,7 +101,17 @@ async function run(browser,origin,serverOrigin,errors){
  for(const route of nativeFiles){
   const file=route.split('?')[0], wholeBook=route.endsWith('?scope=book');
   phase=route;
-  await teacher.locator('#chooseTrainer').click();if(!await teacher.locator('#manualTrainerEntry').evaluate(e=>e.open))await teacher.locator('#manualTrainerEntry summary').click();await teacher.locator('#trainerUrl').fill('/trainers/'+route);await teacher.locator('#openTrainer').click();if(await teacher.locator('#pickerClose').isVisible())await teacher.locator('#pickerClose').click();
+  // A newly joined pupil can move the teacher toolbar while the pointer is down.
+  // Wait for the actual picker binding and activate the same visible button by keyboard.
+  await teacher.waitForFunction(() => typeof document.querySelector('#chooseTrainer')?.onclick === 'function');
+  await teacher.locator('#chooseTrainer').focus();
+  await teacher.locator('#chooseTrainer').press('Enter');
+  await teacher.locator('#trainerPicker[open]').waitFor({state:'visible'});
+  const manual = teacher.locator('#manualTrainerEntry');
+  if (!await manual.evaluate(element => element.open)) await manual.locator('summary').click();
+  await teacher.locator('#trainerUrl').fill('/trainers/'+route);
+  await teacher.locator('#openTrainer').click();
+  if (await teacher.locator('#pickerClose').isVisible()) await teacher.locator('#pickerClose').click();
   await Promise.all([connected(teacher),connected(student)]);let t=await frameFor(teacher,file),s=await frameFor(student,file);await sync(t,s,file+' initial');
   if(file==='atanasyan-grade7.html'){
    await t.locator('#catalog-search').fill(wholeBook?'841':'161');await t.locator('[data-lesson]').first().click();await t.locator('#final-answer').fill('Синтетическое доказательство параллельности.');await t.locator('[data-main-help]>summary').click();await t.getByRole('button',{name:'Разобрать по шагам',exact:true}).click();await t.getByRole('button',{name:'Увеличить чертёж',exact:true}).click();
