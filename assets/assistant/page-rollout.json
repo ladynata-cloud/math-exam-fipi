@@ -2237,10 +2237,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "c79c1f0d34dc781cfb74d66c6c31f70c81efdfda8a0fb9b5f054af371365430d",
-      "afterSha256": "415232d41952e8b7f6d1e58ccb05e97f9ac7de96b7ab1d24679891788a0e7a30",
+      "beforeSha256": "55528d57b36dff05a61572c737828bcdcd497b9d369d1e4ca2d00cf057c0600f",
+      "afterSha256": "12516256bd910c755c61205d0a080b57fdb104c84bf9c12c558f95e1d8b653c8",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "d0b932948adb99c9214132388330e00a736f69a3"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -7138,6 +7138,15 @@
       ],
       "reason": "Bind the reviewed links to the current exam course and the prospective FIPI model.",
       "bindingScope": "Two existing public pages.",
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "d0b932948adb99c9214132388330e00a736f69a3",
+      "task": "docs/tasks/NIKOLSKY7_SEMESTER_20261202.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
       "boundary": "Explicit committed source identity only."
     }
   ],
