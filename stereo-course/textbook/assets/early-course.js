@@ -19,15 +19,15 @@ const actions={
  4:'Назови две прямые и плоскость, в которой они лежат. Проверь, нет ли точки пересечения.',
  5:'Проследи, какие прямые являются параллельными по условию, а какие — по теореме.',
  6:'Различи три случая: прямая лежит в плоскости, пересекает её, параллельна ей.',
- 7:'Найди общий или отсутствующий общий план для двух прямых. Непересечение ещё не означает параллельность.',
- 8:'Перенеси направление одной прямой параллельно самой себе. Угол измеряй после переноса.',
- 9:'Различай прямые с одинаково и противоположно направленными лучами; выбирай меньший угол между прямыми.',
+ 7:'Проверь, существует ли плоскость, содержащая обе прямые. Непересечение ещё не означает параллельность.',
+ 8:'Сравни пары сонаправленных лучей и объясни, почему соответствующие углы равны.',
+ 9:'Перенеси направление одной прямой параллельно самой себе. Выбери меньший угол между получившимися прямыми.',
  10:'Найди в одной плоскости две пересекающиеся прямые, параллельные другой плоскости.',
  11:'Укажи линию пересечения каждой из двух параллельных плоскостей с третьей.',
  12:'Назови вершины, рёбра и грани тетраэдра; найди рёбра, принадлежащие одной грани.',
  13:'Найди противоположные грани параллелепипеда и параллельные рёбра.',
  14:'Соединяй точки сечения только внутри общей грани; после выхода на ребро переходи к соседней грани.',
- 15:'Найди основание перпендикуляра. Угол с одной прямой плоскости ещё ничего не доказывает.',
+ 15:'Выдели две прямые и построй угол между ними. Проверь, по какому признаку он прямой.',
  16:'Выдели условия, связывающие параллельность прямых и перпендикулярность к плоскости.',
  17:'Укажи две пересекающиеся прямые плоскости и обоснуй перпендикулярность к обеим.',
  18:'Отдели построение перпендикуляра от доказательства его единственности.',
@@ -80,7 +80,7 @@ function create({doc,catalog,available,open,home,storage}){
   }catch{return '';}
  }
  function entryButton(entry){
-  const prefix=entry.source.collection==='main'?'№ '+entry.source.exercise+(entry.source.subpart?' '+entry.source.subpart:''):'П. '+entry.source.point;
+  const prefix=entry.source.collection==='main'?'№ '+entry.source.exercise+(entry.source.subpart?' '+entry.source.subpart:''):entry.source.collection==='selfcheck'?'Вопрос '+entry.source.exercise:'П. '+entry.source.point;
   const b=button(prefix+' · '+entry.title,()=>open(entry.id),{'data-early-lesson':entry.id});
   const status=outcome(entry);if(status)b.append(el('small',' — '+status,{class:'early-outcome'}));
   return b;
@@ -93,7 +93,7 @@ function create({doc,catalog,available,open,home,storage}){
   if(resume)panel.append(button('Продолжить: '+resume.title,()=>open(resume.id),{class:'early-primary'}));
   const grid=el('div',undefined,{class:'early-grid'});
   for(const g of groups){
-   const box=el('article',undefined,{class:'early-stage'});box.append(el('h3',g.name),el('p',g.goal),el('small','Пункты '+g.points.join('–')+' · № '+g.tasks.join('–')+' · '+(g.theory.length+g.exercises.length)+' карточек'));
+   const box=el('article',undefined,{class:'early-stage'});box.append(el('h3',g.name),el('p',g.goal),el('small','Пункты '+(g.points[0]===g.points[1]?g.points[0]:g.points.join('–'))+' · № '+g.tasks.join('–')+' · '+(g.theory.length+g.exercises.length)+' карточек'));
    if(g.theory[0])box.append(button('Начать теорию →',()=>open(g.theory[0].id),{class:'early-primary'}));
    const sections=[['Теория',g.theory],['Задачи',g.exercises]];
    for(const [name,entries] of sections){
@@ -117,7 +117,7 @@ function create({doc,catalog,available,open,home,storage}){
   const label=el('span',stage.name+' · '+(index+1)+' / '+all.length,{class:'early-position'});
   const prev=button('← Предыдущая',()=>open(all[index-1].id));prev.disabled=index===0;
   const next=button('Следующая →',()=>open(all[index+1].id));next.disabled=index===all.length-1;
-  bar.append(label,prev,button('К ступеням',()=>{home();doc.getElementById('early-route')?.scrollIntoView({block:'start'});}),next);
+  bar.append(label,prev,button('К ступеням',()=>{home();doc.getElementById('early-route')?.scrollIntoView?.({block:'start'});}),next);
   const direct=stage.theory.concat(stage.exercises),select=el('select',undefined,{'aria-label':'Перейти к карточке этой ступени'});
   for(const e of direct)select.append(el('option',(e.source.collection==='main'?'№ '+e.source.exercise:'П. '+e.source.point)+' · '+e.title,{value:e.id}));
   select.value=lesson.id;select.addEventListener('change',()=>open(select.value));bar.append(select);
@@ -133,7 +133,7 @@ function create({doc,catalog,available,open,home,storage}){
  function renderLab(lesson){
   if(lesson.kind!=='theory'||stageOf(lesson.source)<0)return null;
   const point=Number(lesson.source.point);
-  const mode=point===8?'skew':point===17?'normal':point===19||point===21?'projection':point===20?'three':point===22?'dihedral':null;
+  const mode=point===9?'skew':point===17?'normal':point===19||point===21?'projection':point===20?'three':point===22?'dihedral':null;
   if(!mode)return null;
   // One lab per concept, not duplicate labs on the example cards.
   if(lesson.id!=='theory-'+String(point).padStart(3,'0'))return null;
@@ -144,10 +144,10 @@ function create({doc,catalog,available,open,home,storage}){
   wrap.append(el('p',task,{class:'early-task'}));
   const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 380 260');svg.setAttribute('role','img');svg.setAttribute('aria-label',title);wrap.append(svg);
   const controls=el('div',undefined,{class:'early-controls'}),feedback=el('p',undefined,{class:'early-feedback',role:'status'});
-  const vars={a:45,b:4,h:3,x:2,y:2,t:40,o:0,show:false};
+  const vars={a:45,b:4,h:3,x:2,y:2,t:40,o:0,show:false,moved:false};
   function range(key,label,min,max,value){
    vars[key]=value;const l=el('label',label+' '),v=el('output',String(value)),input=el('input',undefined,{type:'range',min:String(min),max:String(max),step:'1','aria-label':label});input.value=String(value);
-   l.append(v,input);controls.append(l);input.addEventListener('input',()=>{vars[key]=Number(input.value);v.textContent=input.value;feedback.textContent='';draw();});
+   l.append(v,input);controls.append(l);input.addEventListener('input',()=>{if(key==='o'&&vars.show&&vars.o!==Number(input.value))vars.moved=true;vars[key]=Number(input.value);v.textContent=input.value;feedback.textContent='';draw();});
   }
   function shape(tag,attrs){const n=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));svg.append(n);return n;}
   const blue='#235ca7',red='#bf3f37',green='#16745d',ink='#263a4b';
@@ -211,7 +211,7 @@ function create({doc,catalog,available,open,home,storage}){
    if(mode==='normal'){ok=x===0&&y!==0;why='Для контрпримера нужен прямой угол с OX, но не с OY. Нужны две пересекающиеся прямые.';}
    if(mode==='projection'){ok=h===3&&b===4&&has&&n===5;why='Установи AH=3, HB=4. AH⊥HB: применяй теорему Пифагора к треугольнику AHB.';}
    if(mode==='three'){ok=t===90;why='Меняй направление BC, пока оно не станет перпендикулярным BH. По теореме о трёх перпендикулярах тогда BC⊥BA.';}
-   if(mode==='dihedral'){ok=show&&a===120&&has&&n===120;why='Нужны два луча из O, перпендикулярные CD. Установи 120°, передвинь O и сравни истинный угол в поперечном виде.';}
+   if(mode==='dihedral'){ok=show&&vars.moved&&a===120&&has&&n===120;why='Нужны два луча из O, перпендикулярные CD. Установи 120°, передвинь O и сравни истинный угол в поперечном виде.';}
    feedback.textContent=ok?'Верно. Теперь объясни, почему это следует из определения или теоремы, а не из внешнего вида рисунка.':why;
    feedback.dataset.result=ok?'correct':'retry';
   });
