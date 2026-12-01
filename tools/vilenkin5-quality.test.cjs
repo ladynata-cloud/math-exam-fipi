@@ -1988,5 +1988,27 @@ function publicYearMapRegression(){
   equal(f.errors,[]);f.close();dom.window.close();
 }
 
+function fullYearStoreRegression(){
+  const id='v5f-division-column',route='#lesson/'+id;
+  const original=boot(route);
+  original.input('#answer','42');
+  const store=plain(original.Q.exportState());
+  for(const lesson of original.C.lessons.filter(lesson=>lesson.v5Course)){
+    for(const mode of ['learn','practice','check','review']){
+      store.records[lesson.id+':'+mode]??=original.Q.freshScene(lesson.id,mode,0);
+    }
+  }
+  const count=Object.keys(store.records).length;
+  ok(count>536,'numbered exercises expand the store beyond the previous limit');
+  original.close();
+  const restored=boot(route,{[KEY]:JSON.stringify(store)});
+  equal(restored.$('#answer').value,'42','a full-year store restores the existing draft');
+  equal(Object.keys(restored.Q.exportState().records).length,count);
+  restored.input('#answer','43');
+  equal(JSON.parse(restored.w.localStorage.getItem(KEY)).records[id+':learn'].savedInput,'43');
+  equal(restored.errors,[]);restored.close();
+}
+
 publicYearMapRegression();
+fullYearStoreRegression();
 run().catch(error=>{console.error(error);process.exitCode=1;});

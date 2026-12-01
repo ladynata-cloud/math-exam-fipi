@@ -80,6 +80,7 @@
   const C=root.WorkshopCurriculum,M=root.WorkshopMath,Models=root.Vilenkin5QualityModels;
   if(!C||!M||!Models)return;
   const core=createCore({curriculum:C,math:M,models:Models});
+  const maxSavedScenes=Object.values(C.byId).filter(lesson=>lesson.v5Course).length*MODES.length;
   const memoryOnly=root.self!==root.top||root.document.body.hasAttribute('data-vilenkin5-board');
   let connection=null,readOnly=false,applying=false,storageOK=true,storeLoaded=false,lastRaw=null,cleanupModel=null;
   let records={},last='',listeners=new Set(),active=null,pendingWarning='';
@@ -87,7 +88,7 @@
   const isLegacy=session=>!!(session&&core.lesson(session.id)&&session.mode==='learn'&&session.legacySteps>0&&(!session.answers||session.answers.length<session.step||Array.from({length:session.step},(_,i)=>!session.answers[i]).some(Boolean)));
   function normalizeStore(raw){
     safe(raw);
-    if(!plain(raw)||raw.version!==1||!plain(raw.records)||Object.keys(raw.records).length>536||!text(raw.last,100))throw new TypeError('Invalid Vilenkin learning copy');
+    if(!plain(raw)||raw.version!==1||!plain(raw.records)||Object.keys(raw.records).length>maxSavedScenes||!text(raw.last,100))throw new TypeError('Invalid Vilenkin learning copy');
     const next={};for(const [key,value]of Object.entries(raw.records)){const s=core.normalizeScene(value);if(key!==s.id+':'+s.mode)throw new TypeError('Invalid saved lesson key');next[key]=s;}
     if(raw.last&&!next[raw.last])throw new TypeError('Invalid last lesson');
     return {version:1,records:next,last:raw.last};
