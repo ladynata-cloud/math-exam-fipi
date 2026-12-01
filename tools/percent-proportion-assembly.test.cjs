@@ -119,3 +119,52 @@ test('restore previous tables and ratio work, then save the new proportion separ
   reloaded.dom.window.close();
   dom.window.close();
 });
+
+test('diagnose a part mistaken for a whole without clearing the draft or giving the answer', () => {
+  const { $, dom, enter, enterTerms, submit } = open();
+  $('[data-task="14"]').click();
+  enterTerms([100, 60, 42, 'x']);
+  submit();
+  assert.match($('#feedback').textContent, /42 л с 60%/);
+  $('#help').click();
+  assert.match($('#hint').textContent, /42 л — это 60%/);
+  assert.equal($('#term-2').value, '42');
+  assert.equal($('#hint table'), null);
+
+  enterTerms([100, 60, 'х', 42]);
+  submit();
+  $('[data-term="0"]').click();
+  $('[data-term="3"]').click();
+  submit();
+  $('#continue').click();
+  enter('#left-product', '60х');
+  enter('#right-product', '100*42');
+  submit();
+  enter('#value', '4200');
+  submit();
+  assert.match($('.result-panel .equation').textContent, /60 · x = 4200/);
+  assert.equal($('.result-panel .frac'), null);
+  enter('#value', '25,2');
+  submit();
+  assert.match($('#feedback').textContent, /Целое больше 42 л/);
+  assert.doesNotMatch($('#feedback').textContent, /70/);
+  assert.equal($('#value').value, '25,2');
+  enter('#value', '70');
+  submit();
+  assert.match($('#answer').textContent, /70 л/);
+  assert.ok($('.result-panel .frac'));
+  dom.window.close();
+});
+
+test('reopening the help keeps a revealed table and the partial answer', () => {
+  const { $, dom, enter } = open();
+  $('[data-task="7"]').click();
+  enter('#term-0', '100');
+  $('#help').click();
+  $('#hint-table').click();
+  assert.equal($('#hint table').getAttribute('aria-label'), 'Данные задачи');
+  $('#help').click();
+  assert.ok($('#hint table'));
+  assert.equal($('#term-0').value, '100');
+  dom.window.close();
+});
