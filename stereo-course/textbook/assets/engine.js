@@ -375,7 +375,8 @@ function createApp(root,options){
    const {content,button}=catalogReturn;
    catalogReturn=null;
    view.append(content);
-   button?.focus();
+   const oldRoute=view.querySelector('#early-route');if(oldRoute&&early)oldRoute.replaceWith(early.renderHome());
+   if(button?.isConnected)button.focus();
    return;
   }
   view.append(el('h1','Курс к учебнику «'+catalog.book.title+'»'),el('p',catalog.book.edition));
