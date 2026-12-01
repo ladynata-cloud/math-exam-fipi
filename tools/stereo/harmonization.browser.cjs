@@ -80,6 +80,7 @@ async function experiment(page,u,width){
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||process.env.STEREO_CHROMIUM||undefined});
   let exported;
   for(const width of [320,1280]){
+   await require('./grade11-semester.browser.cjs')(browser,base,width);
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',acceptDownloads:true});
    // The entry's own document is allowed; no external script, font, image, or API.
    await context.route('**/*',route=>route.request().resourceType()==='document'&&route.request().url().startsWith(base)?route.continue():route.abort());
