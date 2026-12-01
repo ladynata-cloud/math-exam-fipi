@@ -181,9 +181,39 @@
   main.innerHTML='<p class="eyebrow">Общая основа</p><h1>Карта тем</h1><p class="lead">Каждый навык встречается один раз. Его результат сохраняется при переходе между маршрутами.</p><div class="filters">'+routeSelect()+'<input id="search" aria-label="Поиск темы" placeholder="Например, дроби или площадь" value="'+esc(filter)+'"><select id="area" aria-label="Раздел"><option value="">Все разделы</option>'+Array.from(new Set(C.lessons.map(function(l){return l.area;}))).map(function(a){return '<option '+(a===area?'selected':'')+'>'+esc(a)+'</option>';}).join('')+'</select></div><p class="tiny">'+list.length+' учебных блоков в выбранном маршруте. Это обзор тем, а не утверждение о полном прохождении годовой программы.</p><div class="skill-list">'+list.map(skillRow).join('')+'</div>';
  }
  var bookFilter='';
+ function printTopics(b) {
+  if (!b || !b.source || !C.printPractice) return [];
+  const entry = C.printPractice.bySource[b.source.number];
+  return entry && entry[0] === b.source.sha256 ? entry[1] : [];
+ }
+ function printLink(b) {
+  const count = printTopics(b).length;
+  return count ? '<p><a href="#print/'+esc(b.id)+'">Работы для печати</a></p>' : '';
+ }
+ function printEdition(id) {
+  const b = C.books.find(book => book.id === id);
+  const topics = printTopics(b);
+  if (!topics.length) return b ? book(id) : books();
+  const grades = [...new Set(topics.flatMap(topic => topic[1]))].sort((a,z) => a-z);
+  function packs(grade) {
+   return topics.filter(topic => topic[1].includes(grade)).map(([pack,,note]) => {
+    const title = esc(C.printPractice.packTitles[pack]);
+    const path = '../pedagogam/raboty/'+encodeURIComponent(pack)+'/';
+    const links = [['samostoyatelnaya','Самостоятельная работа'],['kontrolnaya','Контрольная работа']].map(([file,label]) =>
+     '<a class="button quiet" href="'+path+file+'.pdf" aria-label="'+label+' в PDF. '+title+'">'+label+' · PDF</a>');
+    return '<article class="skill-row" data-print-topic="'+esc(pack)+'"><div><h3>'+title+'</h3>'+
+     (note === undefined ? '' : '<p class="tiny">'+esc(C.printPractice.notes[note])+'</p>')+
+     '</div><div class="row">'+links.join(' ')+'</div></article>';
+   }).join('');
+  }
+  main.innerHTML = '<a href="#book/'+esc(b.id)+'">← К учебнику</a><p class="eyebrow section">Работы для печати</p>'+
+   '<h1>'+esc(b.title)+'</h1><p>Выбери тему и открой задания для ученика. Можно распечатать выбранный вариант.</p>'+
+   '<p><a href="'+esc(b.source.source_url)+'">Сведения об издании · '+esc(b.source.year)+'</a></p>'+
+   grades.map(grade => '<section data-print-grade="'+grade+'"><h2>'+grade+' класс</h2><div class="skill-list">'+packs(grade)+'</div></section>').join('');
+ }
  function books(){
   var list=C.books.filter(function(b){return bookFilter.toLowerCase().trim().split(/\s+/).every(function(q){return (b.title+' '+b.edition).toLowerCase().includes(q);});});
-  main.innerHTML='<p class="eyebrow">Разные учебники · общие навыки</p><h1>По своему учебнику</h1><p class="lead">Выбери автора и издание. Сверенные пункты и общие тренажёры показаны отдельно: наличие книги не означает, что курс по ней завершён.</p><label class="label" for="book-search">Найти автора, класс или год</label><input id="book-search" type="search" placeholder="Например, Мерзляк 8 или 2024" value="'+esc(bookFilter)+'"><p class="tiny">'+list.length+' из '+C.books.length+' карточек · '+C.lessons.length+' общих учебных блоков</p><div class="grid">'+list.map(function(b){return '<article class="card"><span class="badge">'+esc(b.status)+'</span><h2>'+esc(b.title)+'</h2><p>'+esc(b.edition)+'</p>'+(b.publicPath?'<p>'+esc(b.note)+'</p><a class="button quiet" href="'+esc(b.publicPath)+'">Открыть курс</a>':'<a class="button quiet" href="#book/'+b.id+'">Темы и состояние курса</a>')+'</article>';}).join('')+'</div><section class="panel section"><h2>Геометрия — отдельные мастерские</h2><p>Сохраняются их построения, модели и текущие карты покрытия.</p><div class="row"><a href="../geometry-course/index.html">Атанасян 7–9</a><a href="../stereo-course/index.html">Атанасян 10–11</a><a href="../courses/">Все курсы, в том числе Мерзляк и Погорелов</a></div></section>';
+  main.innerHTML='<p class="eyebrow">Разные учебники · общие навыки</p><h1>По своему учебнику</h1><p class="lead">Выбери автора и издание. Сверенные пункты и общие тренажёры показаны отдельно: наличие книги не означает, что курс по ней завершён.</p><label class="label" for="book-search">Найти автора, класс или год</label><input id="book-search" type="search" placeholder="Например, Мерзляк 8 или 2024" value="'+esc(bookFilter)+'"><p class="tiny">'+list.length+' из '+C.books.length+' карточек · '+C.lessons.length+' общих учебных блоков</p><div class="grid">'+list.map(function(b){return '<article class="card"><span class="badge">'+esc(b.status)+'</span><h2>'+esc(b.title)+'</h2><p>'+esc(b.edition)+'</p>'+(b.publicPath?'<p>'+esc(b.note)+'</p><a class="button quiet" href="'+esc(b.publicPath)+'">Открыть курс</a>':'<a class="button quiet" href="#book/'+b.id+'">Темы и состояние курса</a>')+printLink(b)+'</article>';}).join('')+'</div><section class="panel section"><h2>Геометрия — отдельные мастерские</h2><p>Сохраняются их построения, модели и текущие карты покрытия.</p><div class="row"><a href="../geometry-course/index.html">Атанасян 7–9</a><a href="../stereo-course/index.html">Атанасян 10–11</a><a href="../courses/">Все курсы, в том числе Мерзляк и Погорелов</a></div></section>';
  }
  function verifiedBook(b){
   var rows=b.mapping.map(function(m){
@@ -193,17 +223,17 @@
    var mirror=boardUrl?'<a class="button quiet" href="../trainers/trainer-board.html?trainer='+encodeURIComponent(boardUrl)+'">Решать на общей доске</a>':'';
    return '<article class="skill-row"><div><p class="eyebrow">'+label+'</p><h3>'+esc(m.title||m.focus)+'</h3>'+(m.title?'<p>'+esc(m.focus)+'</p>':'')+'</div><div class="row">'+entry+mirror+'</div></article>';
   }).join('');
-  main.innerHTML='<a href="#books">← Все учебники</a><h1>'+esc(b.title)+'</h1><p class="lead">'+esc(b.note)+'</p><p>'+esc(b.status)+'. '+esc(b.remaining)+'</p><p><a href="'+esc(b.verifiedSource)+'">'+esc(b.sourceLabel)+'</a></p><div class="skill-list">'+rows+'</div>';
+  main.innerHTML='<a href="#books">← Все учебники</a><h1>'+esc(b.title)+'</h1><p class="lead">'+esc(b.note)+'</p><p>'+esc(b.status)+'. '+esc(b.remaining)+'</p><p><a href="'+esc(b.verifiedSource)+'">'+esc(b.sourceLabel)+'</a></p>'+printLink(b)+'<div class="skill-list">'+rows+'</div>';
  }
  function book(id){
-  var b=C.books.find(function(b){return b.id===id;});if(!b)return books();if(b.verifiedSource)return verifiedBook(b);if(b.course)return course(b.course);
+  var b=C.books.find(function(b){return b.id===id;});if(!b)return books();if(b.verifiedSource)return verifiedBook(b);if(b.course){course(b.course);main.insertAdjacentHTML('beforeend',printLink(b));return;}
   if(b.publicPath){
-   main.innerHTML='<a href="#books">← Все учебники</a><h1 class="section">'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p><p class="lead">'+esc(b.note)+'</p><a class="button" href="'+esc(b.publicPath)+'">Открыть курс</a>';
+   main.innerHTML='<a href="#books">← Все учебники</a><h1 class="section">'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p><p class="lead">'+esc(b.note)+'</p><a class="button" href="'+esc(b.publicPath)+'">Открыть курс</a>'+printLink(b);
    return;
   }
   var common=b.common?C.lessons.filter(function(l){return b.source.section.indexOf('Вероятность')>=0?l.area==='Вероятность и статистика':b.grade>=10?l.grade>=10:l.grade===b.grade||(b.grade===7&&l.id.indexOf('alg-')===0);}):[];
   var routeId=b.source&&b.source.section.indexOf('Вероятность')>=0?'probability':String(b.grade);
-  main.innerHTML='<a href="#books">← Все учебники</a><h1 class="section">'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p><p class="lead">'+esc(b.note)+'</p>'+(b.common&&C.pathById[routeId]?'<div class="row"><a class="button" href="#course/'+routeId+'">Начать маршрут по уровню</a>'+finalCheckLink(routeId)+'</div>':'')+(b.source?'<p class="tiny">В исходном файле '+b.source.pages+' страниц. <a href="'+esc(b.source.source_url)+'" rel="noreferrer">Карточка источника ↗</a>. Полная сверка оглавления и учебных упражнений ещё не завершена.</p>':'')+(b.totalPoints?'<p class="tiny">Частичные связи: '+new Set(b.mapping.map(function(m){return m.section;})).size+' из '+b.totalPoints+' пунктов. Это не процент освоенного учебника.</p>':'')+(b.mapping.length?'<h2>Пункты с учебными материалами</h2><p class="tiny">Номера страниц — печатные. Даже отметка «модуль по теме» не означает разбора всех упражнений пункта.</p><div class="skill-list">'+b.mapping.map(function(m){return '<article class="skill-row"><div><span class="badge">Часть '+m.part+' · пункт '+m.section+' · с. '+m.page+'</span><span class="badge warm">'+(m.coverage==='partial'?'Часть темы':'Модуль по теме')+'</span><h3>'+esc(C.byId[m.skill].title)+'</h3></div>'+button('Заниматься','learn',m.skill,'quiet')+'</article>';}).join('')+'</div>':'')+(common.length?'<h2 class="section">Общие навыки для этого уровня</h2><p>Порядок ниже — учебный маршрут мастерской. Он не выдаётся за порядок параграфов этой книги.</p><div class="skill-list">'+common.map(function(l,i){return skillRow(l.id,i);}).join('')+'</div>':'')+(!common.length&&!b.mapping.length?'<a class="button quiet" href="#map">Выбрать общую тему</a>':'');
+  main.innerHTML='<a href="#books">← Все учебники</a><h1 class="section">'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p><p class="lead">'+esc(b.note)+'</p>'+printLink(b)+(b.common&&C.pathById[routeId]?'<div class="row"><a class="button" href="#course/'+routeId+'">Начать маршрут по уровню</a>'+finalCheckLink(routeId)+'</div>':'')+(b.source?'<p class="tiny">В исходном файле '+b.source.pages+' страниц. <a href="'+esc(b.source.source_url)+'" rel="noreferrer">Карточка источника ↗</a>. Полная сверка оглавления и учебных упражнений ещё не завершена.</p>':'')+(b.totalPoints?'<p class="tiny">Частичные связи: '+new Set(b.mapping.map(function(m){return m.section;})).size+' из '+b.totalPoints+' пунктов. Это не процент освоенного учебника.</p>':'')+(b.mapping.length?'<h2>Пункты с учебными материалами</h2><p class="tiny">Номера страниц — печатные. Даже отметка «модуль по теме» не означает разбора всех упражнений пункта.</p><div class="skill-list">'+b.mapping.map(function(m){return '<article class="skill-row"><div><span class="badge">Часть '+m.part+' · пункт '+m.section+' · с. '+m.page+'</span><span class="badge warm">'+(m.coverage==='partial'?'Часть темы':'Модуль по теме')+'</span><h3>'+esc(C.byId[m.skill].title)+'</h3></div>'+button('Заниматься','learn',m.skill,'quiet')+'</article>';}).join('')+'</div>':'')+(common.length?'<h2 class="section">Общие навыки для этого уровня</h2><p>Порядок ниже — учебный маршрут мастерской. Он не выдаётся за порядок параграфов этой книги.</p><div class="skill-list">'+common.map(function(l,i){return skillRow(l.id,i);}).join('')+'</div>':'')+(!common.length&&!b.mapping.length?'<a class="button quiet" href="#map">Выбрать общую тему</a>':'');
  }
  function begin(id,mode,opts){
   if(!C.byId[id])return;
@@ -441,7 +471,7 @@
   document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('active',a.dataset.nav===parts[0]||(parts[0]==='lesson'&&a.dataset.nav==='map'));});
   if(parts[0]==='lesson'){if(!C.byId[parts[1]]){location.hash='#map';return;}if(!session||session.id!==parts[1]){if(returns.length&&hasVilenkinSession())returns=[];return begin(parts[1],'learn',{resume:true});}lesson();}
   else if(parts[0]==='m9-check'){enterBoardFrame();if(C.byId[parts[1]])begin(parts[1],'check');else location.hash='#courses';}
-  else if(parts[0]==='m9-unit')m9Unit(parts[1]);else if(parts[0]==='v5-unit')v5Unit(parts[1]);else if(parts[0]==='v6-unit')v6Unit(parts[1]);else if(parts[0]==='courses')courses();else if(parts[0]==='course')course(parts[1]);else if(parts[0]==='map')map();else if(parts[0]==='books')books();else if(parts[0]==='book')book(parts[1]);else if(parts[0]==='progress')progress();else if(parts[0]==='review')review();else if(parts[0]==='teacher')teacherView();else if(parts[0]==='concept')concept();else if(parts[0]==='diagnostic-result')diagnosticResult();else home();
+  else if(parts[0]==='m9-unit')m9Unit(parts[1]);else if(parts[0]==='v5-unit')v5Unit(parts[1]);else if(parts[0]==='v6-unit')v6Unit(parts[1]);else if(parts[0]==='courses')courses();else if(parts[0]==='course')course(parts[1]);else if(parts[0]==='map')map();else if(parts[0]==='books')books();else if(parts[0]==='book')book(parts[1]);else if(parts[0]==='print')printEdition(parts[1]);else if(parts[0]==='progress')progress();else if(parts[0]==='review')review();else if(parts[0]==='teacher')teacherView();else if(parts[0]==='concept')concept();else if(parts[0]==='diagnostic-result')diagnosticResult();else home();
   if(V5Q)V5Q.routeRendered(main);
   if(parts[0]==='course'&&['7','8','makarychev7-start'].includes(parts[1])){var nativeGrade=parts[1]==='8'?'8':'7';main.insertAdjacentHTML('afterbegin','<p class="panel"><a href="makarychev'+nativeGrade+'/">Макарычев '+nativeGrade+': полный курс и тренажёры →</a><br><span class="tiny">Работа в этом обзорном маршруте сохранена отдельно.</span></p>');}
  }
