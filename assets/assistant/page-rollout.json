@@ -2324,9 +2324,10 @@
       "placement": "before-head-close"
     },
     "stereo-course/textbook/index.html": {
-      "beforeSha256": "9539a3f97374f41fd9caa49b6d25c4922096afd7d52d5010184f66536839fb3c",
-      "afterSha256": "c0bb328d34008c12b721d0cd1e4efb8fa95aa56c75747335cbf5246c56c46e11",
-      "placement": "before-head-close"
+      "beforeSha256": "c87389367a85f53282e69fc1836f4742559a71a263cfd0c28b7fe936ab8827c0",
+      "afterSha256": "cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f",
+      "placement": "before-head-close",
+      "sourceSha": "3eefd621849407c53013527cc72b7da6409a8423"
     },
     "topics/delenie-ugolkom/index.html": {
       "beforeSha256": "0a178260dd91ed5759e44c769528fa848a057187b0ee38f13187c8094c228779",
@@ -7111,6 +7112,22 @@
       "reason": "Bind the reviewed line endings in the added formula theatre scene.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "3eefd621849407c53013527cc72b7da6409a8423",
+      "task": "PR #806",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "reason": "Bind the authorized early-route teaching layer (points 1–22, exercises 1–176) to its reviewed exact HTML. Retain the exact original navigator pair and all negative mutation checks.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only.",
+      "previousBinding": {
+        "beforeSha256": "9539a3f97374f41fd9caa49b6d25c4922096afd7d52d5010184f66536839fb3c",
+        "afterSha256": "c0bb328d34008c12b721d0cd1e4efb8fa95aa56c75747335cbf5246c56c46e11",
+        "placement": "before-head-close"
+      }
     }
   ],
   "coverageUpdates": [
