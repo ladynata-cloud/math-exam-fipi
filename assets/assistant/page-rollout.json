@@ -2281,6 +2281,12 @@
       "afterSha256": "3664c63c1cbc5d7b4fc314cbfbe0fdb2b7db507ff233e2ea36496ba551f9b782",
       "placement": "before-head-close"
     },
+    "school/peterson-review/index.html": {
+      "beforeSha256": "fe35ddc98ea1c427c0eeb4946c1c6dabb99a923b8ae83145a5e9ec1f56154b97",
+      "afterSha256": "1c3765a74495f7426acd284beb2718f553c2be00dbb5c80b93d77e768df0e650",
+      "placement": "before-head-close",
+      "sourceSha": "a8454493d75c4727391e354304d45fd2a152bb45"
+    },
     "school/peterson5/index.html": {
       "beforeSha256": "9c19379a60dfdd21b857d69955adbdbc0043781024f35da13f406a694214c423",
       "afterSha256": "debb1ab826212ab3d17ae86edb94faaae0ee8ad5b55918ad331c9f3b75ee97b3",
@@ -3870,6 +3876,7 @@
     "school/makarychev8/topics/koren-iz-kvadrata/index.html": "sitemap",
     "school/makarychev8/topics/sokrashchenie-drobei-odz/index.html": "sitemap",
     "school/nikolsky10/index.html": "sitemap",
+    "school/peterson-review/index.html": "sitemap",
     "school/peterson5/index.html": "sitemap",
     "school/peterson6/topics/droby-i-desyatichnye/index.html": "sitemap",
     "school/peterson6/topics/dvizhenie-po-reke/index.html": "sitemap",
@@ -7455,6 +7462,14 @@
         "trainers/nikolsky7-2013/index.html"
       ],
       "reason": "Cover the course practice linked from the public catalog and listed in the sitemap."
+    },
+    {
+      "sourceBaseSha": "a8454493d75c4727391e354304d45fd2a152bb45",
+      "task": "docs/tasks/PETERSON_SEMESTER_PRACTICE_20261202.md",
+      "addedPages": [
+        "school/peterson-review/index.html"
+      ],
+      "reason": "Cover the semester review linked from both Peterson courses in the public catalog and listed in the sitemap."
     }
   ]
 }
