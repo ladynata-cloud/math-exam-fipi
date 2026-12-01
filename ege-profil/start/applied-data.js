@@ -13,15 +13,11 @@
     diagram: { rows, target, help }
   });
   const row = (name, value, unit = '') => ({ name, value: String(value), unit });
-  const proportionPractice = {
-    title: 'Разминка: составить пропорцию по задаче на проценты',
-    href: '/trainers/percent-proportion-word-problems-6.html'
-  };
   const L = (id, position, title, summary, intro, why, tasks) => ({
     id: 'applied-' + id, group: position === 13 ? 'finance' : 'applied', position,
     title, summary, intro, why,
     prereq: { title: 'Вспомнить одно правило', text: '<p>' + why + '</p>', href: '/trainers/oge-basics/' },
-    links: id === 'mixture' || id === 'percent' ? [proportionPractice] : [], tasks
+    links: [], tasks
   });
 
   function heat(id, mass, capacity, rise) {

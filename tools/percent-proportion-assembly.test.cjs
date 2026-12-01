@@ -4,7 +4,6 @@ const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const test = require('node:test');
-const vm = require('node:vm');
 const {JSDOM} = require('jsdom');
 
 const trainer = '/trainers/percent-proportion-word-problems-6.html';
@@ -49,17 +48,12 @@ test('the homepage and three exam courses point to the same canonical trainer', 
     ['trainers/oge-course/index.html', '[data-oge-foundation=percent] a'],
     ['ege-baza/index.html', 'nav a'],
     ['ege-baza/percent/index.html', 'main a'],
-    ['ege-profil/index.html', '.line-links a']
+    ['ege-profil/index.html', '#profile-2027 a']
   ];
   for (const [path, selector] of entrances) {
     const {window} = new JSDOM(read(path));
     assert.ok(Array.from(window.document.querySelectorAll(selector)).some(a => a.getAttribute('href') === trainer), path);
     window.close();
-  }
-  const profile = {};
-  vm.runInNewContext(read('ege-profil/start/applied-data.js'), profile);
-  for (const id of ['applied-mixture', 'applied-percent']) {
-    assert.ok(profile.ProfileLessons.find(lesson => lesson.id === id).links.some(link => link.href === trainer), id);
   }
   const page = open();
   assert.equal(page.$('link[rel=canonical]').href, url);
