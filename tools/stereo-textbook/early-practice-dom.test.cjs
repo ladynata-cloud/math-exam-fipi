@@ -2,7 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'../..'),bundle=require(root+'/stereo-course/textbook/data/course.json');
 const dom=new JSDOM('<div id="app"></div>',{url:'https://example.test/stereo-course/textbook/',runScripts:'outside-only'}),w=dom.window,doc=w.document;
-w.TaskSceneViewer={mount(node){node.append(doc.createElement('svg'));return {destroy(){node.replaceChildren();},setView(){},getState(){return {yaw:0,pitch:0};}};}};
+w.eval(fs.readFileSync(root+'/stereo-course/assets/task-scene-viewer.js','utf8'));
+w.TaskSceneViewer.mount=node=>{node.append(doc.createElement('svg'));return {destroy(){node.replaceChildren();},setView(){},getState(){return {yaw:0,pitch:0};}};};
 for(const name of ['stereo-course/assets/math-text.js','stereo-course/textbook/assets/engine.js','stereo-course/textbook/assets/early-practice-data.js','stereo-course/textbook/assets/early-practice.js','stereo-course/textbook/assets/early-course.js'])w.eval(fs.readFileSync(root+'/'+name,'utf8'));
 let app=w.StereoTextbook.createApp(doc.querySelector('#app'),{...bundle,earlyCourse:w.AtanasyanEarly});
 assert.equal(doc.querySelectorAll('.early-stage').length,8);
@@ -16,6 +17,13 @@ function submit(value){
  doc.querySelector('.ep-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
 }
 function byText(selector,value){return [...doc.querySelectorAll(selector)].find(b=>b.textContent.trim()===value);}
+function clickPoint(name){doc.querySelector('[data-ep-point="'+name+'"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));}
+function preview(){return doc.querySelector('[data-ep-selection]');}
+function assertStroke(line,dashed){
+ assert.ok(line,'Expected an SVG line');
+ assert.equal(line.getAttribute('stroke-dasharray'),dashed?'6 5':'none');
+ if(dashed)assert.equal(line.getAttribute('stroke-linecap'),'butt','Keep dash gaps open');
+}
 byText('.ep-point-buttons button','A').click();byText('.ep-point-buttons button','A1').click();
 assert.equal(doc.querySelector('#ep-answer').value,'AA1');
 doc.querySelector('.ep-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
@@ -49,16 +57,61 @@ assert.match(doc.querySelector('.ep-correct').textContent,/после испра
 byText('.ep-switch button','2. Сечение поперёк ребра').click();
 assert.match(doc.querySelector('.ep-given').textContent,/перпендикуляр AO на ребро/);
 submit('30');assert.ok(doc.querySelector('.ep-correct'));
+const construction=doc.querySelector('[data-dihedral-construction]');
+assert.ok(construction);
+const choice=name=>[...construction.querySelectorAll('button')].find(b=>b.textContent===name);
+const checkConstruction=()=>choice('Проверить построение').click();
+const constructionFeedback=()=>construction.querySelector('[role=status]').textContent;
+function chooseRays(edge,blue,red){
+ for(const name of [edge,blue,red])choice(name).click();
+ checkConstruction();
+}
+chooseRays('CA1','A1','B2');assert.match(constructionFeedback(),/общая прямая/);
+chooseRays('CD','A3','B2');assert.match(constructionFeedback(),/начинаться в O/);
+chooseRays('CD','A2','B2');assert.match(constructionFeedback(),/наклонён/);
+assert.equal(choice('Перенести O').disabled,true);
+chooseRays('CD','A1','B2');assert.match(constructionFeedback(),/120°/);
+choice('Перенести O').click();assert.match(constructionFeedback(),/120°.*120°/);
+choice('Новая конфигурация').click();assert.equal(construction.querySelectorAll('[aria-pressed="true"]').length,0);
+chooseRays('CD','A1','B2');assert.equal(choice('Перенести O').disabled,true);
+chooseRays('CD','A3','B1');assert.match(constructionFeedback(),/65°/);
+choice('Перенести O').click();assert.match(constructionFeedback(),/65°.*65°/);
 app.open('ex-main-0175');assert.match(doc.querySelector('#early-practice h2').textContent,/175/);
 submit('3');assert.ok(doc.querySelector('.ep-correct'));
 app.open('theory-014');
+for(const [edge,dashed] of [['M N',false],['N P',true],['P M',true]]){
+ assertStroke(doc.querySelector('[data-ep-edge="'+edge+'"]'),dashed);
+}
+const squareBtn=[...doc.querySelectorAll('.ep-switch button')].find(b=>b.textContent.includes('по параллельным граням'));assert.ok(squareBtn);squareBtn.click();
+for(const [edge,dashed] of [['M1 M2',false],['M2 M3',false],['M3 M4',true],['M4 M1',true]]){
+ assertStroke(doc.querySelector('[data-ep-edge="'+edge+'"]'),dashed);
+}
 const sectionBtn=[...doc.querySelectorAll('.ep-switch button')].find(b=>b.textContent.includes('шестистороннее сечение'));assert.ok(sectionBtn);sectionBtn.click();
 assert.equal(doc.querySelectorAll('[data-ep-built]').length,0);
-for(const [i,edge] of ['MN','NP','PQ','QR','RS','SM'].entries()){
+clickPoint('M');clickPoint('Q');
+assertStroke(preview(),true); // a wrong pair gives a diagonal through the cube
+doc.querySelector('.ep-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+assert.match(doc.querySelector('.ep-feedback').textContent,/не совпало/);
+assert.equal(doc.querySelectorAll('[data-ep-built]').length,0);
+const input=doc.querySelector('#ep-answer');
+input.value='';input.dispatchEvent(new w.Event('input',{bubbles:true}));
+assert.equal(preview(),null);
+for(const [i,edge] of ['M N','N P','P Q','Q R','R S','S M'].entries()){
  if(i)byText('.ep-control>button','Следующее действие →').click();
- submit(edge);
- const built=[...doc.querySelectorAll('[data-ep-built]')];assert.equal(built.length,i+1);
- assert.equal(built[i].getAttribute('stroke-dasharray'),i<3?'6 5':'none','Visible and hidden section sides '+edge);
+ const [a,b]=edge.split(' ');
+ clickPoint(b);assert.equal(preview(),null);clickPoint(a);
+ assert.equal(doc.querySelector('#ep-answer').value,b+a);
+ const selected=preview();
+ assertStroke(selected,i<3);
+ assert.equal(doc.querySelectorAll('[data-ep-built]').length,i);
+ doc.querySelector('.ep-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+ assert.equal(preview(),null);
+ assert.equal(doc.querySelectorAll('[data-ep-built]').length,i+1);
+ const built=doc.querySelector('[data-ep-built="'+edge+'"]');
+ assertStroke(built,i<3);
+ for(const attribute of ['x1','y1','x2','y2','stroke-dashoffset']){
+  assert.ok(Math.abs(Number(selected.getAttribute(attribute))-Number(built.getAttribute(attribute)))<1e-5,edge+' '+attribute);
+ }
 }
 assert.ok(doc.querySelector('.ep-complete'));
 app.open('theory-022');byText('.ep-switch button','1. Линейный угол на кубе').click();

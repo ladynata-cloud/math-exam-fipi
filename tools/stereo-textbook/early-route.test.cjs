@@ -52,11 +52,30 @@ assert.equal(groups[0].theory.find(e=>Number(e.source.point)===2).id,'atanasyan2
 assert.equal(groups[7].theory[0].id,'theory-022');
 const tasks=Object.values(data.topics).flatMap(t=>t.tasks);
 assert.equal(tasks.length,52);
-const six=practice.sceneFor('cube-six');assert.equal(six.construction.length,6);
+const six=practice.sceneFor('cube-six');
+const square=practice.sceneFor('cube-mid'),triangle=practice.sceneFor('tetra-mid');
+function checkBoundary(scene,assignments,edges){
+ const expected=[];
+ for(const [i,[name,first,last]] of assignments.entries()){
+  assert.deepEqual(scene.points[name],scene.points[first].map((x,j)=>(x+scene.points[last][j])/2),name+' is the stated midpoint');
+  const [next,nextFirst,nextLast]=assignments[(i+1)%assignments.length];
+  assert.ok(scene.faces.some(face=>[first,last,nextFirst,nextLast].every(label=>face.includes(label))),name+' '+next+' lies on one face');
+  expected.push(name+' '+next);
+ }
+ assert.deepEqual(edges,expected,'Section sides form the boundary in order');
+ if(scene.section)assert.deepEqual(scene.section,assignments.map(([name])=>name),'Section fill follows the same boundary');
+}
+checkBoundary(six,[['M','B','C'],['N','C','D'],['P','D','D1'],['Q','D1','A1'],['R','A1','B1'],['S','B','B1']],six.construction);
 for(const name of ['M','N','P','Q','R','S'])assert.equal(six.points[name].reduce((a,b)=>a+b,0),3,'All six points lie in x+y+z=3');
-const coordinateFaces=six.construction.map(e=>e.split(' ').map(v=>six.points[v]));
-for(const [a,b]of coordinateFaces)assert.ok(a.some((v,i)=>v===b[i]&&(v===0||v===2)),'Each section side lies on one cube face');
-const hidden=name=>practice.sceneFor(name).hidden.slice().sort();
+checkBoundary(square,[['M1','A','A1'],['M2','B','B1'],['M3','C','C1'],['M4','D','D1']],square.special);
+checkBoundary(triangle,[['M','D','A'],['N','D','B'],['P','D','C']],triangle.special);
+const hidden=name=>{
+ const scene=practice.sceneFor(name);
+ return [...scene.edges,...(scene.construction||[])].filter(edge=>{
+  const parts=scene.lineParts(...edge.split(' ').map(label=>scene.points[label]));
+  return parts.some(part=>part.hidden&&part.end-part.start>1-1e-6);
+ }).sort();
+};
 assert.deepEqual(hidden('cube'),['C D','D A','D D1'].sort());
 assert.deepEqual(hidden('tetra'),['B C','C A','C D'].sort());
 assert.deepEqual(hidden('cube-six'),['C D','D A','D D1','M N','N P','P Q'].sort());
@@ -64,6 +83,24 @@ assert.deepEqual(hidden('cube-mid'),['C D','D A','D D1','M3 M4','M4 M1'].sort())
 assert.deepEqual(hidden('tetra-mid'),['B C','C A','C D','N P','P M'].sort());
 assert.ok(hidden('cube-diagonal').includes('A D1'));
 assert.ok(!hidden('cube-dihedral').includes('B C1'));
+const cube=practice.sceneFor('cube');
+const diagonal=cube.lineParts(cube.points.A,cube.points.C1);
+assert.ok(diagonal.some(part=>part.hidden&&part.end-part.start>1-1e-6),'A space diagonal is hidden inside the cube');
+// For y=z=1 the ray first reaches the silhouette at x=-29/75 and
+// the line emerges at x=2. Check both orientations of the extended segment.
+for(const [a,b,cuts] of [
+ [[-1,1,1],[3,1,1],[23/150,3/4]],
+ [[3,1,1],[-1,1,1],[1/4,127/150]]
+]){
+ const parts=cube.lineParts(a,b);
+ assert.deepEqual(parts.map(part=>part.hidden),[false,true,false]);
+ assert.equal(parts[0].start,0);
+ assert.equal(parts[2].end,1);
+ for(const [i,cut] of cuts.entries()){
+  assert.ok(Math.abs(parts[i].end-cut)<1e-7,'Expected visibility transition at '+cut);
+  assert.equal(parts[i].end,parts[i+1].start);
+ }
+}
 const middle=practice.sceneFor('tetra-bm-bn');for(const [key,end] of [['M','D'],['N','C']])assert.deepEqual(middle.points[key],middle.points.B.map((v,i)=>(v+middle.points[end][i])/2));
 for(const [name,angle,ratio] of [['triangle-6-8',null,3/4],['triangle-at-a30',30,Math.sqrt(3)],['triangle-at-b30',60,1/Math.sqrt(3)],['triangle-at-a60',60,1/Math.sqrt(3)]]){
  const t=practice.sceneFor(name),h=t.points.A[2],b=t.points.B[0];
