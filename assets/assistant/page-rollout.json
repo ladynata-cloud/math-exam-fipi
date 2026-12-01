@@ -2237,10 +2237,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "b1663216a1689a50d2d8de95b1c8412e46535decf949d555f2655a5ce2519b65",
-      "afterSha256": "95952ee69b80c77fbcac61119e796a9e5cc3dab9794119bc8bb7b29c25717cc8",
+      "beforeSha256": "bdbd60d088b0676ea0e577530ff8b056072961d81aa87ad538a20bf5d9d70a53",
+      "afterSha256": "d947068c5c862c8cc38063704f46bf7961813fdb421edf418b6b65b6341fa52a",
       "placement": "before-head-close",
-      "sourceSha": "b075abe379208ee36cd81ea366abfaa6065df53f"
+      "sourceSha": "37babdb1a4f281cea9c450b20c18dc7614c754fb"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -7165,6 +7165,16 @@
       "changedPaths": [
         "school/index.html"
       ],
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "b075abe379208ee36cd81ea366abfaa6065df53f",
+      "sourceBaseSha": "37babdb1a4f281cea9c450b20c18dc7614c754fb",
+      "task": "docs/tasks/NIKOLSKY7_SEMESTER_20261202.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "reason": "Verify the school entry containing both Vilenkin and Nikolsky course scripts.",
       "boundary": "Explicit committed source identity only."
     }
   ],
