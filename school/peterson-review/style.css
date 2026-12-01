@@ -26,3 +26,8 @@ button { display: inline-block; border: 1px solid #14624e; background: #14624e; 
 math { font-size: 1.08em; }
 .outer-pair { color: #9d352e; }
 .inner-pair { color: #174f93; }
+
+.sequence { margin: 0 0 1.2rem; }
+.sequence summary { cursor: pointer; color: #125d4c; font-weight: 650; }
+.sequence li { margin-bottom: .65rem; }
+.sequence li span { color: #42594f; font-size: .9em; }

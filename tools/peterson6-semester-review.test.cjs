@@ -26,6 +26,7 @@ const answers = {
     p12: [100 / 25, 8 / 0.25, 9 / 0.3],
     p16: [6 * 500, 6 * 500 / 100, 24 * 100 / 400],
     p17: [12 * 3, 12 * 3 / 4, 5 * 16 / 10],
+    p18: [8, 2 * 12, 4],
     p20: [4 * 6, 4 * 6 / 6, 5 * 8 / 8]
   }
 };
@@ -79,6 +80,37 @@ for (const [grade, fixtures] of Object.entries(answers)) {
       if (index < 2) $('advance').click();
     }
   }
+  const version = {window:{}};
+  const vm = require('node:vm');
+  vm.runInNewContext(read('peterson' + grade + '/data.js'), version);
+  const lessons = version.window.PetersonCourse.lessons.slice(0,25);
+  const rows = [...win.document.querySelectorAll('#sequence-' + grade + ' li')];
+  assert.equal(rows.length, lessons.length);
+  if (grade === '5') vm.runInNewContext(read('peterson5/workshop-data.js'), version);
+  for (const [i, row] of rows.entries()) {
+    const lesson = lessons[i];
+    const [study, check] = row.querySelectorAll('a');
+    assert.equal(row.dataset.lesson, lesson.id);
+    assert.equal(study.textContent, lesson.title);
+    assert.ok(row.textContent.includes('ч. ' + (lesson.part || 1) + ', с. ' + lesson.page));
+    assert.ok(lesson.theory.length > 0 && lesson.model, lesson.id + ' theory and model');
+    if (grade === '5') {
+      const t = version.window.PetersonWorkshopData.topics.find(t => t.id === lesson.id);
+      assert.ok(t.discovery.steps.length && t.practice.length === 2 && t.check.length === 3);
+      assert.equal(study.hash, '#topic/' + lesson.id + '/discover');
+      assert.equal(check.hash, '#topic/' + lesson.id + '/check');
+    } else if (lesson.id === 'p18') {
+      assert.equal(check.hash, '#p18');
+      assert.ok(fixtures.p18);
+    } else {
+      const target = /^#lesson\/(p\d+)\/(\d+)$/.exec(check.hash);
+      assert.equal(study.hash,'#lesson/' + lesson.id + '/0');
+      assert.equal(target[1], lesson.id);
+      const independent = lesson.tasks[Number(target[2])];
+      assert.notEqual(independent.kind, 'manual');
+      assert.notEqual(independent.prompt, lesson.tasks[0].prompt);
+    }
+  }
   const total = Object.keys(fixtures).length;
   assert.equal($('advance').hidden, true);
   assert.equal($('summary').textContent, 'Новые задачи в этой вкладке: ' + total + ' из ' + total +
@@ -86,4 +118,4 @@ for (const [grade, fixtures] of Object.entries(answers)) {
   dom.window.close();
   home.window.close();
 }
-console.log('PETERSON_SEMESTER_REVIEW_OK: 15 workshops, 45 steps, retry, hint, reload and course routes.');
+console.log('PETERSON_SEMESTER_REVIEW_OK: 50 contiguous topics with theory, action and checks; 16 workshops, 48 steps, retry, hint, reload and course routes.');

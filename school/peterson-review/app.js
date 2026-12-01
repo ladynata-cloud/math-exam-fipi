@@ -47,6 +47,7 @@
   byId('grade-label').textContent = 'Дорофеев — Петерсон · ' + grade + ' класс';
   byId('choose').hidden = true;
   byId('work').hidden = false;
+  byId('sequence-' + grade).hidden = false;
   const select = byId('topic');
   topics.forEach(topic => select.add(new Option(topic.title, topic.id)));
   let topic, record;
@@ -110,6 +111,14 @@
   }
   byId('lesson-link').addEventListener('click', consultLesson);
   byId('lesson-link').addEventListener('auxclick', consultLesson);
+  const sequence = byId('sequence-' + grade);
+  function consultFromSequence(event) {
+    const link = event.target.closest('a');
+    if (link?.closest('[data-lesson]')?.dataset.lesson === topic.id && link.hash !== '#' + topic.id) consultLesson(event);
+    if (event.type === 'click' && link?.hash === '#' + topic.id && location.hash === link.hash) byId('task-title').focus();
+  }
+  sequence.addEventListener('click', consultFromSequence);
+  sequence.addEventListener('auxclick', consultFromSequence);
   byId('hint').addEventListener('click', () => {
     record.helped = true;
     save();
