@@ -125,6 +125,24 @@ async function run(browser,origin,serverOrigin,errors){
   assert.equal(await student.locator('#trainerFrame').evaluate(e=>e.inert),true);
   if(file==='geometry7-practice.html'){await t.locator('#exercise-choice').selectOption('ch2-constr-angle-bisector');const n=await native(teacher);await n.locator('#cv').scrollIntoViewIfNeeded();const box=await n.locator('#cv').boundingBox();await teacher.mouse.move(box.x+150/640*box.width,box.y+390/460*box.height);await teacher.mouse.down();await teacher.mouse.move(box.x+330/640*box.width,box.y+390/460*box.height,{steps:12});await teacher.mouse.up();await n.waitForFunction(()=>step===1);await sync(t,s,'native compass arc through room');const peer=await native(student);await peer.waitForFunction(()=>step===1&&P.some(p=>p.name==='A')&&P.some(p=>p.name==='B'));await n.locator('#cv').scrollIntoViewIfNeeded();}
   else await t.evaluate(()=>window.scrollTo(0,0));
+  if(file==='atanasyan-grade7.html'){
+   // Keep the original 161/841 reconnect scenario and verify newly accessible
+   // chapter V and the advanced grade 8 supplement in the same real room.
+   for(const number of wholeBook?[488,925]:[331,412]){
+    const id='atanasyan-7-9-main-'+number+'-part-1';
+    await t.getByRole('button',{name:'← Все материалы курса',exact:true}).click();
+    await t.locator('#catalog-search').fill(String(number));
+    await t.locator('[data-lesson="'+id+'"]').click();
+    await t.locator('#final-answer').fill('Работа учителя к №'+number);
+    await sync(t,s,'additional textbook card '+number);
+    assert.equal((await snapshot(s)).lessonId,id);
+    assert.equal(await t.locator('#textbook-personal-link').getAttribute('href'),'/geometry-course/textbook/#'+id);
+    await handoff(teacher,student,true);
+    await s.locator('#final-answer').fill('Работа ученика к №'+number);
+    await sync(s,t,'additional textbook pupil '+number);
+    await handoff(teacher,student,false);
+   }
+  }
   if(SHOTS){mkdirSync(SHOTS,{recursive:true});await teacher.screenshot({path:join(SHOTS,file.replace('.html','.png')),fullPage:true});}
  }
  phase='geometry-7/control-work.html';
