@@ -178,6 +178,7 @@
    return '<article class="skill-row"><div><p class="eyebrow">'+label+'</p><h3>'+esc(m.title||m.focus)+'</h3>'+(m.title?'<p>'+esc(m.focus)+'</p>':'')+'</div><div class="row">'+entry+mirror+'</div></article>';
   }).join('');
   main.innerHTML='<a href="#books">← Все учебники</a><h1>'+esc(b.title)+'</h1><p class="lead">'+esc(b.note)+'</p><p>'+esc(b.status)+'. '+esc(b.remaining)+'</p><p><a href="'+esc(b.verifiedSource)+'">'+esc(b.sourceLabel)+'</a></p><div class="skill-list">'+rows+'</div>';
+  if(b.alsoShowGradeRoute){const link=document.createElement('a');link.href='#course/'+b.workshopRoute;link.textContent='Все общие темы · '+b.grade+' класс';main.append(link);}
  }
  function book(id){
   var b=C.books.find(function(b){return b.id===id;});if(!b)return books();if(b.verifiedSource)return verifiedBook(b);if(b.course)return course(b.course);
