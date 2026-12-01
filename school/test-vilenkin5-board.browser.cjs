@@ -914,6 +914,24 @@ async function run(browser, origin, backend, failures) {
   await studentFrame.locator('[data-v5-prediction]').fill('1');
   await studentFrame.locator('[data-v5-predict] button').click();
   assert((await same(studentFrame,teacherFrame,'AB meets the edge at its endpoint')).scene.model.seen);
+  await studentFrame.locator('[data-v5-param=mode]').selectOption('2');
+  await studentFrame.locator('[data-v5-param=point]').selectOption('0');
+  await studentFrame.locator('[data-v5-param=segment]').selectOption({label:'20 мм'});
+  const position=studentFrame.getByRole('combobox',{name:/Где находится точка A/});
+  await position.selectOption({label:'Снаружи круга'});
+  await studentFrame.locator('[data-v5-predict] button').click();
+  const prediction=await same(studentFrame,teacherFrame,'first prediction shows the ruler on both devices');
+  assert.equal(prediction.scene.model.first,'2');assert.equal(prediction.scene.model.seen,false);
+  await teacherFrame.getByRole('img',{name:/Шкала в миллиметрах под отрезком OA/}).waitFor();
+  await teacher.reload({waitUntil:'domcontentloaded'});await waitConnected(teacher);teacherFrame=await frameFor(teacher);
+  assert.deepEqual((await same(studentFrame,teacherFrame,'radius and pending retry restored')).scene.model,prediction.scene.model);
+  await position.selectOption({label:'Внутри круга'});await studentFrame.locator('[data-v5-predict] button').click();
+  const correctedPosition=await same(studentFrame,teacherFrame,'inside accepted as zero after measurement');
+  assert.equal(correctedPosition.scene.model.prediction,'0');assert.equal(correctedPosition.scene.model.seen,true);
+  await narrow(student,studentFrame,'point-radius-forecast');
+  await studentFrame.locator('[data-v5-param=mode]').selectOption('1');
+  await studentFrame.locator('[data-v5-param=segment]').selectOption('1');
+
   await studentFrame.locator('#answer').fill('20');await studentFrame.locator('#answer-form button').click();
   assert.match((await same(studentFrame,teacherFrame,'radius confused with distance to A')).scene.message,/радиус/);
   await studentFrame.locator('#answer').fill('12');await studentFrame.locator('#answer-form button').click();

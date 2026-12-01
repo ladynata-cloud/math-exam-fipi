@@ -86,11 +86,42 @@
     return {prompt:'Две прямые встретили окружность в точках A, B, M и K. Радиус '+cm+' см '+mm+' мм. Чему равно OK в миллиметрах? В шагах проверь и три остальные длины.',inputPrompt:'OK в мм',answer:r,steps,errors:feedback,data:{secantRadii:f},conditionKey:'secants/'+r};
   }
   const choice=(key,title,labels)=>({key,title,values:labels.map((s,i)=>[i,s])});
+  const diskModes=['Приложить линейку','Проверить отрезок','Предсказать положение'];
+  function forecast(f,state){
+    const letter=names[state.point];
+    const distance=f.lengths[state.point];
+    // Each point stays put while the circle passes through it.
+    const opposite=distance+(distance<f.r?-3:3);
+    const radii=[f.r,distance,opposite];
+    const offset=(f.r+state.point)%radii.length;
+    const ordered=radii.slice(offset).concat(radii.slice(0,offset));
+    const radius=ordered[state.segment];
+    const scale=68/Math.max(...radii);
+    const cx=126,cy=107,x=cx+.8*distance*scale,y=cy-.6*distance*scale;
+    const body=`<circle cx="${cx}" cy="${cy}" r="${radius*scale}" fill="#e5f1ed" stroke="${line}" stroke-width="2.3"/>
+      <path d="M ${cx} ${cy} L ${x} ${y}" stroke="${accent}" stroke-width="2.5"/>
+      <circle cx="${cx}" cy="${cy}" r="3" fill="${ink}"/><text x="${cx-15}" y="${cy+16}">O</text>
+      <circle cx="${x}" cy="${y}" r="3.3" fill="${ink}"/><text x="${x+7}" y="${y-7}">${letter}</text>`;
+    const answer=distance<radius?0:distance===radius?1:2;
+    const positions=['Внутри круга','На окружности','Снаружи круга'];
+    const relation=['меньше','равно','больше'][answer];
+    const measured=state.seen||Boolean(state.first);
+    return {
+      title:'Измени радиус, оставь точку на месте',
+      controls:[choice('mode','Исследование',diskModes),choice('point','Точка',names),choice('segment','Радиус',ordered.map(r=>r+' мм'))],
+      visual:svg('Окружность с центром O и точкой '+letter,body,`Радиус ${radius} мм. От центра до ${letter} — ${distance} мм.`)+(measured?ruler(radius,distance,letter):''),
+      question:'Где находится точка '+letter+' при радиусе '+radius+' мм?',
+      predictionChoices:positions,answer,
+      retryHint:'Посмотри на линейку. Сравни длину O'+letter+' с радиусом '+radius+' мм.',
+      why:`O${letter} = ${distance} мм. Это расстояние ${relation} ${radius} мм. Точка ${positions[answer].toLowerCase()}. Оставь её на месте и выбери другой радиус.`
+    };
+  }
   function explore(task,state){
     const f=task.data.diskDistances;
     if(f){
+      if(state.mode===2)return forecast(f,state);
       const joined=Boolean(state.mode),i=joined?state.segment:state.point;
-      return {title:'Приложить линейку или обвести отрезок',controls:[choice('mode','Исследование',['Приложить линейку','Проверить отрезок']),joined?choice('segment','Отрезок',ends.map(p=>p.join(''))):choice('point','Измерить',names.map(n=>'O'+n))],
+      return {title:'Приложить линейку или обвести отрезок',controls:[choice('mode','Исследование',diskModes),joined?choice('segment','Отрезок',ends.map(p=>p.join(''))):choice('point','Измерить',names.map(n=>'O'+n))],
         visual:drawing(f,'disk',i,joined)+(joined?'':ruler(f.r,f.lengths[i],names[i])),question:joined?'Сколько общих точек у выделенного отрезка и окружности?':'Радиус '+f.r+' мм. На сколько миллиметров измеренная длина отличается от радиуса?',answer:joined?[0,1,1][i]:Math.abs(f.r-f.lengths[i]),
         why:joined?['Оба конца и весь отрезок между ними находятся внутри круга.','Конец B принадлежит границе. Других общих точек у этого отрезка и окружности нет.','По пути снаружи внутрь этот отрезок встречает край один раз.'][i]:'Сравни показание под концом отрезка с радиусом '+f.r+' мм.'};
     }
@@ -100,6 +131,6 @@
   function taskDrawing(task){
     return task.data.diskDistances?drawing(task.data.diskDistances,'disk',null,false):drawing(task.data.secantRadii,'secants',null,false);
   }
-  const api={lessons,generators:{'5.4':disk,'5.5':secants},bounds:{'5.4':{mode:[0,1,0],point:[0,3,0],segment:[0,2,0]},'5.5':{point:[0,3,0]}},taskDrawing,explore};
+  const api={lessons,generators:{'5.4':disk,'5.5':secants},bounds:{'5.4':{mode:[0,2,0],point:[0,3,0],segment:[0,2,0]},'5.5':{point:[0,3,0]}},taskDrawing,explore};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Vilenkin5Chords=api;
 })(typeof window!=='undefined'?window:globalThis);
