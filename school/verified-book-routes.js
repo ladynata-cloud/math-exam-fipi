@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const C = window.WorkshopCurriculum;
+  if (!C) return;
   // Each row refers to a printed page, not a PDF viewer's page number.
   // bookSkill picks the specific subproblem where a generator has several forms.
   const lower = [
@@ -225,6 +226,7 @@
 (function () {
   'use strict';
   const curriculum = window.WorkshopCurriculum;
+  if (!curriculum) return;
   function linkEdition(number, chapters) {
     const book = curriculum.books.find(b => b.id === 'source-' + number);
     const source = curriculum.sources.find(s => s.number === number);

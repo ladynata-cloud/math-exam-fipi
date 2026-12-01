@@ -26,6 +26,31 @@ function targetLesson(directory, key) {
   }
   return courseCache.get(directory).find(l => l.id === key);
 }
+test('standalone Muravin practice can load the shared route file without a school curriculum', () => {
+  const relative = 'trainers/muravin7/index.html';
+  const entry = path.join(root,relative);
+  const routeFile = '/school/verified-book-routes.js';
+  // The Muravin trainer is supplied by its own course change. On either branch
+  // exercise the same standalone script contract, then boot its actual page when present.
+  const hasTrainer = fs.existsSync(entry);
+  const html = hasTrainer ? read(entry) : '<script defer src="../../school/verified-book-routes.js"></script>';
+  const dom = new JSDOM(html,{url:'https://mathexam.space/'+relative+'#lesson/98-1',runScripts:'outside-only'});
+  const w = dom.window;
+  try {
+    assert.equal(w.WorkshopCurriculum,undefined);
+    const scripts = [...w.document.querySelectorAll('script[defer][src]')].map(tag=>new URL(tag.src).pathname);
+    assert.ok(scripts.includes(routeFile));
+    for (const file of scripts.filter(file=>!file.startsWith('/assets/'))) {
+      w.eval(read(path.join(root,file)));
+    }
+    assert.equal(w.WorkshopCurriculum,undefined);
+    if (hasTrainer) {
+      assert.equal(w.document.querySelector('#lesson').value,'98-1');
+      assert.equal(w.MathExamTopicPractice.lessons.size,18);
+    }
+  } finally {dom.window.close();}
+});
+
 test('seven catalogue entries resolve every printed reference to a real exercise', () => {
   const html = read(path.join(school,'index.html'));
   const dom = new JSDOM(html,{url:'https://mathexam.space/school/index.html#books',runScripts:'outside-only'});
