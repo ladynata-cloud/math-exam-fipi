@@ -47,7 +47,8 @@ function stageOf(source){
 }
 function group(catalog,available){
  const out=stages.map((stage,index)=>({...stage,index,theory:[],exercises:[],missing:[]}));
- const order=(a,b)=>Number(a.source.point||a.source.exercise)-Number(b.source.point||b.source.exercise)||a.id.localeCompare(b.id,'ru',{numeric:true});
+ const theoryRank=id=>({'atanasyan2024-theory-002-notation':0,'atanasyan2024-theory-002-a1':1,'atanasyan2024-theory-002-a2':2,'atanasyan2024-theory-002-a3':3,'atanasyan2024-theory-002-planimetry':4,'atanasyan2024-theory-003-line-point':0,'atanasyan2024-theory-003-intersecting-lines':1})[id]??(/^(?:theory-\d+)$/.test(id)?0:5);
+ const order=(a,b)=>Number(a.source.point||a.source.exercise)-Number(b.source.point||b.source.exercise)||(a.source.collection==='theory'?theoryRank(a.id)-theoryRank(b.id):0)||a.id.localeCompare(b.id,'ru',{numeric:true});
  for(const entry of catalog.entries){
   const i=stageOf(entry.source);if(i<0)continue;
   if(!available.has(entry.id)){out[i].missing.push(entry);continue;}
@@ -64,9 +65,10 @@ const geometry={
  three:(b,t)=>({dot:b*Math.cos(t*deg),perpendicular:t===90}),
  dihedral:a=>a
 };
-function create({doc,catalog,available,open,home,storage}){
+function create({doc,catalog,available,open,home,storage,math}){
  if(catalog.book.id!==BOOK)return null;
  const groups=group(catalog,available),all=groups.flatMap(g=>[...g.theory,...g.exercises]);
+ const practice=root.AtanasyanPractice?.create({doc,storage,math})||null;
  const prefix='mathexam.atanasyan.early.v1.';
  function read(k){try{return storage?.getItem(k)||'';}catch{return '';}}
  function write(k,v){try{storage?.setItem(k,v);}catch{/* navigation remains usable */}}
@@ -87,7 +89,7 @@ function create({doc,catalog,available,open,home,storage}){
  }
  function renderHome(){
   const panel=el('section',undefined,{id:'early-route',class:'early-route','aria-label':'Последовательный курс до двугранного угла'});
-  panel.append(el('h2','Стереометрия: от первой аксиомы до двугранного угла'),el('p','Выбери ступень. Сначала короткая теория и рисунок, затем задачи по номерам. Полный каталог остаётся ниже.'));
+  panel.append(el('h2','Стереометрия: от первой аксиомы до двугранного угла'),el('p','Выбери ступень. Теория с рисунком, пошаговые авторские упражнения и задачи учебника — в одном маршруте. Полный каталог ниже.'));
   const counts=all.length;panel.append(el('p',counts+' доступных карточек · пункты 1–22 · задачи 1–176',{class:'early-count'}));
   const resume=all.find(e=>e.id===read(prefix+'last'));
   if(resume)panel.append(button('Продолжить: '+resume.title,()=>open(resume.id),{class:'early-primary'}));
@@ -95,7 +97,7 @@ function create({doc,catalog,available,open,home,storage}){
   for(const g of groups){
    const box=el('article',undefined,{class:'early-stage'});box.append(el('h3',g.name),el('p',g.goal),el('small','Пункты '+(g.points[0]===g.points[1]?g.points[0]:g.points.join('–'))+' · № '+g.tasks.join('–')+' · '+(g.theory.length+g.exercises.length)+' карточек'));
    if(g.theory[0])box.append(button('Начать теорию →',()=>open(g.theory[0].id),{class:'early-primary'}));
-   const sections=[['Теория',g.theory],['Задачи',g.exercises]];
+   const sections=[['Теория и практика',g.theory],['Задачи учебника',g.exercises]];
    for(const [name,entries] of sections){
     const d=el('details',undefined,{class:'early-list'});d.append(el('summary',name+' · '+entries.length));
     for(const entry of entries)d.append(entryButton(entry));
@@ -121,6 +123,7 @@ function create({doc,catalog,available,open,home,storage}){
   const direct=stage.theory.concat(stage.exercises),select=el('select',undefined,{'aria-label':'Перейти к карточке этой ступени'});
   for(const e of direct)select.append(el('option',(e.source.collection==='main'?'№ '+e.source.exercise:'П. '+e.source.point)+' · '+e.title,{value:e.id}));
   select.value=lesson.id;select.addEventListener('change',()=>open(select.value));bar.append(select);
+  if(practice&&(lesson.kind==='theory'||root.AtanasyanPracticeData?.supplements[lesson.id]))bar.append(button('Пошаговая практика ↓',()=>doc.getElementById('early-practice')?.scrollIntoView?.({block:'start'}),{class:'early-primary'}));
   return bar;
  }
  function renderAction(lesson){
@@ -217,7 +220,7 @@ function create({doc,catalog,available,open,home,storage}){
   });
   controls.append(showButton,check);wrap.append(controls,feedback,el('p','Учебная модель: измерения берутся из координат, а не из перспективного рисунка. Это отдельное исследование, не зачёт задачи учебника.',{class:'early-note'}));draw();return wrap;
  }
- return {renderHome,renderHeader,renderAction,renderLab,contains:lesson=>stageOf(lesson.source)>=0};
+ return {renderHome,renderHeader,renderAction,renderLab,renderPractice:lesson=>practice?.render(lesson),contains:lesson=>stageOf(lesson.source)>=0};
 }
 const api={stages,stageOf,group,geometry,create};
 root.AtanasyanEarly=api;if(typeof module!=='undefined')module.exports=api;

@@ -229,7 +229,7 @@ function createApp(root,options){
  function el(tag,text,attrs={}){const node=doc.createElement(tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)math.appendText(node,String(text));return node;}
  function setDisplayText(node,text){node.replaceChildren();math.appendText(node,String(text));}
  const alerts=el('div',undefined,{class:'course-alerts','aria-live':'polite'}),view=el('main');root.replaceChildren(alerts,view);
- const early=options.earlyCourse?.create({doc,catalog,available,open,home,storage})||null;
+ const early=options.earlyCourse?.create({doc,catalog,available,open,home,storage,math:{classifyAnswer}})||null;
  function status(text){if(![...alerts.children].some(node=>node.tagName==='P'&&node.textContent===text))alerts.append(el('p',text));}
  function safeRead(k){try{return storage?.getItem(k)||null;}catch{status('Сохранение в браузере недоступно. Оставь страницу открытой, чтобы сохранить текущие записи.');return null;}}
  function initial(){return {draft:'',stepDrafts:{},revealed:0,assisted:false,checked:false,camera:null,wrongAttempts:0,firstAttempt:null,checkedWith:null};}
@@ -358,7 +358,7 @@ function createApp(root,options){
   next.addEventListener('click',()=>{if(!assisted()||state.revealed>=lesson.steps.length)return;const index=state.revealed;state.revealed++;if(!save())return;addStep(index);viewer?.setView(lesson.steps[index].view||'neutral');nextLabel();});
   if(lesson.answer?.mode==='exact'&&lesson.answer.feedback){const explanation=el('button','Сверить с объяснением ответа',{type:'button','data-answer-explanation':''});explanation.addEventListener('click',()=>{if(assisted())setDisplayText(main.querySelector('[data-final-feedback]'),lesson.answer.feedback);});helpBody.append(explanation);}
   if(early?.contains(lesson)){const start=el('button',lesson.kind==='theory'?'Изучить по шагам':'Потренироваться с опорой',{type:'button',class:'early-primary','data-early-start':''});start.addEventListener('click',()=>{if(!assisted())return;help.open=true;if(state.revealed===0)next.click();steps.scrollIntoView?.({block:'nearest'});});side.append(start);}
-   side.append(help);layout.append(main);view.append(layout);viewer=sceneViewer.mount(model,lesson.visualization.model,{
+   side.append(help);layout.append(main);view.append(layout);const earlyPractice=early?.renderPractice(lesson);if(earlyPractice)view.append(earlyPractice);viewer=sceneViewer.mount(model,lesson.visualization.model,{
    lessonId:lesson.id,
    // Volume lessons have a reviewed phone layout that keeps their full diagram above the fold.
    get compactPreview(){

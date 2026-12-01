@@ -11,22 +11,22 @@ function classify(step,input,math){
  if(step.kind==='number')return math.classifyAnswer(input,step.answers);
  return {status:step.answers.some(v=>normalize(v)===normalize(input))?'correct':'wrong'};
 }
-function initial(task){return {index:0,rows:task.steps.map(()=>({draft:'',wrong:0,hint:false,reveal:false,done:false,outcome:''}))};}
+function initial(task){return {index:0,repeat:false,rows:task.steps.map(()=>({draft:'',wrong:0,hint:false,reveal:false,reference:false,done:false,outcome:''}))};}
 function restore(task,raw){
  const fresh=initial(task);try{
   const old=JSON.parse(raw);if(!old||!Array.isArray(old.rows)||old.rows.length!==task.steps.length)return fresh;
-  let next=0;
+  fresh.repeat=old.repeat===true;let next=0;
   for(let i=0;i<old.rows.length;i++){
    const r=old.rows[i];if(!r||typeof r!=='object')break;
    const row=fresh.rows[i];row.draft=typeof r.draft==='string'?r.draft.slice(0,180):'';row.wrong=Number.isInteger(r.wrong)?Math.min(99,Math.max(0,r.wrong)):0;
-   row.hint=r.hint===true;row.reveal=r.reveal===true;row.done=r.done===true&&['independent','corrected','assisted'].includes(r.outcome);
-   if(row.done){row.outcome=row.hint||row.reveal?'assisted':row.wrong?'corrected':'independent';next=i+1;}else break;
+   row.hint=r.hint===true;row.reveal=r.reveal===true;row.reference=r.reference===true;row.done=r.done===true&&['independent','corrected','assisted'].includes(r.outcome);
+   if(row.done){row.outcome=row.hint||row.reveal||row.reference?'assisted':row.wrong?'corrected':'independent';next=i+1;}else break;
   }
   fresh.index=Math.min(Number.isInteger(old.index)?Math.max(0,old.index):0,next,task.steps.length-1);return fresh;
  }catch{return fresh;}
 }
 function allDone(state){return state.rows.every(r=>r.done);}
-function statusOf(state){return !allDone(state)?'в работе':state.rows.some(r=>r.outcome==='assisted')?'с подсказкой':state.rows.some(r=>r.outcome==='corrected')?'после исправления':'самостоятельно';}
+function statusOf(state){return !allDone(state)?'в работе':state.repeat?'повторено (знакомая задача)':state.rows.some(r=>r.outcome==='assisted')?'с подсказкой':state.rows.some(r=>r.outcome==='corrected')?'после исправления':'самостоятельно';}
 const scenes={
  cube:{points:{A:[0,0,0],B:[2,0,0],C:[2,2,0],D:[0,2,0],A1:[0,0,2],B1:[2,0,2],C1:[2,2,2],D1:[0,2,2]},edges:['A B','B C','C D','D A','A1 B1','B1 C1','C1 D1','D1 A1','A A1','B B1','C C1','D D1'],hidden:['C D','D A','D D1'],faces:[['A','B','B1','A1'],['B','C','C1','B1'],['A1','B1','C1','D1']]},
  tetra:{points:{A:[0,0,0],B:[2.3,0,0],C:[1.1,2,0],D:[1.1,.7,2.3]},edges:['A B','B C','C A','A D','B D','C D'],hidden:['C A'],faces:[['A','B','D'],['B','C','D']]},
@@ -50,7 +50,7 @@ function renderScene(doc,name,kind,choose){
  const wrap=doc.createElement('div');wrap.className='ep-scene';
  const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');
  svg.setAttribute('viewBox','0 0 320 242');svg.setAttribute('role','img');svg.setAttribute('aria-label',name.startsWith('cube')?'Схема параллелепипеда':name.startsWith('tetra')?'Схема тетраэдра':'Прямоугольный треугольник AHB');
- const project=([x,y,z])=>[92+74*x+32*y,202-20*x-38*y-58*z];
+ const project=([x,y,z])=>[70+69*x+28*y,202-20*x-37*y-56*z];
  function shape(tag,attrs){const n=doc.createElementNS(ns,tag);for(const [key,val]of Object.entries(attrs))n.setAttribute(key,String(val));svg.append(n);return n;}
  if(name==='triangle'){
   shape('polygon',{points:'37,198 248,198 302,151 94,151',fill:'#e4eee9',stroke:'#94b5a5','stroke-width':1});
@@ -98,7 +98,7 @@ function create({doc,storage,math,data=root.AtanasyanPracticeData}){
   const key=PREFIX+(topic?'point-'+p:lesson.id),tasks=topic?topic.tasks:[extra];
   const shell=el('section',undefined,{class:'ep-panel',id:'early-practice','aria-label':'Пошаговая самостоятельная тренировка'});
   shell.append(el('h2',topic?'Закрепи пункт '+p:'Пошаговая мастерская к задаче №'+source.exercise),el('p',topic?'Новые авторские задачи. Решай по одному действию.':'Дополнительная тренировка по условию или его числовому частному случаю.',{class:'ep-note'}));
-  if(topic){const rule=el('details',undefined,{class:'ep-rule'});rule.append(el('summary','Короткое правило'),el('p',topic.rule));shell.append(rule);}
+  let rule=null;if(topic){rule=el('details',undefined,{class:'ep-rule'});rule.append(el('summary','Короткое правило (опора)'),el('p',topic.rule));shell.append(rule);rule.addEventListener('toggle',()=>{if(rule.open&&current){current.rows[current.index].reference=true;save();}});}
   const switcher=el('nav',undefined,{class:'ep-switch','aria-label':'Выбор упражнения'}),body=el('div',undefined,{class:'ep-body'});shell.append(switcher,body);
   let active=Math.max(0,Math.min(tasks.length-1,Number(read(key+':last'))||0)),current;
   function save(){write(key+':'+active,JSON.stringify(current));if(!storageOK){let note=shell.querySelector('.ep-storage');if(!note){note=el('p','Сохранение в браузере недоступно. Результат останется только в этой открытой странице.',{class:'ep-note ep-storage'});shell.append(note);}}}
@@ -108,7 +108,7 @@ function create({doc,storage,math,data=root.AtanasyanPracticeData}){
   }
   function draw(){
    const task=tasks[active];current=get(key+':'+active,task);updateSwitcher();body.replaceChildren();
-   const row=current.rows[current.index],step=task.steps[current.index];
+   const row=current.rows[current.index],step=task.steps[current.index];if(rule?.open&&!row.done){row.reference=true;save();}
    body.append(el('h3',task.title),el('p',task.given,{class:'ep-given'}));
    const progress=el('div',undefined,{class:'ep-progress','aria-label':'Прогресс по шагам'});
    task.steps.forEach((s,i)=>{const r=current.rows[i],b=button(String(i+1),()=>{current.index=i;save();draw();},{'aria-label':'Шаг '+(i+1)+(r.done?' выполнен':''),'aria-current':i===current.index?'step':'false'});b.disabled=i>0&&!current.rows[i-1].done;b.dataset.outcome=r.outcome;progress.append(b);});body.append(progress);
@@ -125,19 +125,19 @@ function create({doc,storage,math,data=root.AtanasyanPracticeData}){
    for(const token of (step.kind==='number'?['√','/','°']:['⊥','∥','₁','∠']))insert.append(button(token,()=>{if(row.done)return;const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.setSelectionRange(start+token.length,start+token.length);row.draft=input.value;save();input.focus();}));
    input.addEventListener('input',()=>{row.draft=input.value;selected=[];fig?.highlight([]);save();feedback.textContent='';});
    form.addEventListener('submit',event=>{event.preventDefault();if(row.done)return;row.draft=input.value;const result=classify(step,input.value,math);
-    if(result.status==='correct'){row.done=true;row.outcome=row.hint||row.reveal?'assisted':row.wrong?'corrected':'independent';save();draw();return;}
+    if(result.status==='correct'){row.done=true;row.outcome=row.hint||row.reveal||row.reference?'assisted':row.wrong?'corrected':'independent';save();draw();return;}
     if(result.status==='wrong'){row.wrong=Math.min(99,row.wrong+1);save();feedback.textContent='Пока не совпало. '+(row.wrong>=2?'Открой подсказку к этому действию.':'Проверь обозначение и условие.');}
     else feedback.textContent=result.message||'Проверь запись.';
     feedback.dataset.result='retry';
    });
    form.append(input,insert,check,feedback);control.append(form);
-   if(row.done){const explain=el('div',undefined,{class:'ep-correct',role:'status'});explain.append(el('strong',row.outcome==='independent'?'Верно — самостоятельно':row.outcome==='corrected'?'Верно — после исправления':'Верно — с опорой'),el('p',step.why));control.append(explain);}
+   if(row.done){const explain=el('div',undefined,{class:'ep-correct',role:'status'});explain.append(el('strong',current.repeat?'Верно — повторение':row.outcome==='independent'?'Верно — самостоятельно':row.outcome==='corrected'?'Верно — после исправления':'Верно — с опорой'),el('p',step.why));control.append(explain);}
    else {if(row.hint){hintBox.append(el('p',step.hint));if(!row.reveal)hintBox.append(reveal);}else hintBox.append(hint);if(row.reveal)hintBox.append(el('p','Объяснение: '+step.why),el('p','Теперь введи ответ сам: '+step.answers[0]));control.append(hintBox);}
    if(row.done&&current.index<task.steps.length-1)control.append(button('Следующее действие →',()=>{current.index++;save();draw();},{class:'early-primary'}));
    if(allDone(current)){
     const done=el('div',undefined,{class:'ep-complete',role:'status'});done.append(el('strong','Упражнение завершено: '+statusOf(current)));
     if(active<tasks.length-1)done.append(button('Следующее упражнение →',()=>{active++;write(key+':last',String(active));draw();},{class:'early-primary'}));
-    const reset=button('Повторить с начала',()=>{memory.set(key+':'+active,initial(task));current=memory.get(key+':'+active);save();draw();});
+    const reset=button('Повторить с начала',()=>{const repeated=initial(task);repeated.repeat=true;memory.set(key+':'+active,repeated);current=repeated;save();draw();});
     done.append(reset);control.append(done);
    }
    taskGrid.append(control);body.append(taskGrid);
