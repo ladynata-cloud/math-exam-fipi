@@ -75,3 +75,13 @@
 #mx-discover .mx-nav{margin-bottom:12px;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){#mx-discover *,#mx-discover *::before,#mx-discover *::after{transition:none!important;animation:none!important}}
+
+#mx-discover .choices,
+#mx-discover .pct-tools {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#mx-discover .pct-tools {flex:1 1 100%}
+#mx-discover .choice {background:#fffef9;color:var(--ink);border-color:#9dae9f;min-width:46px;min-height:46px}
+#mx-discover .choice:hover {background:var(--light)}
+#mx-discover .prompt,#mx-discover .result {font-size:16px}
+#mx-discover .pct-adjust {min-width:46px}
+#mx-discover #numZero {transition:opacity .2s}
+@media(prefers-reduced-motion:reduce){#mx-discover #numZero {transition:none}}
