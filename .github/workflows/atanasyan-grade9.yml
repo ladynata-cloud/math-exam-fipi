@@ -7,6 +7,7 @@ on:
       - 'geometry-course/textbook/assets/planar-viewer.js'
       - 'assets/geometry-step-views.js'
       - 'tools/geometry-textbook/grade9-release*'
+      - 'tools/geometry-textbook/grade9-figure-descriptions.json'
       - 'tools/geometry-textbook/build_grade9_release.py'
       - '.github/workflows/atanasyan-grade9.yml'
 permissions:

@@ -35,6 +35,22 @@ def emit(source_dir, check):
     supplemental = []
     for name in names:
         supplemental.extend(read(textbook / 'data' / name)['lessons'])
+    captions = read(Path(__file__).with_name('grade9-figure-descriptions.json'))
+    source_caption = 'UV — единичный отрезок. Проследи движение от основания каждой стрелки к её острию.'
+    source_description = 'Начало вектора находится у основания отрезка, конец — у острия стрелки.'
+    revised = set()
+    for lesson in supplemental:
+        number = lesson['source'].get('exercise')
+        if number not in captions or lesson['id'] != f'atanasyan-7-9-main-{number}-part-1':
+            continue
+        figure = lesson['visualization']
+        expected_caption = captions[number][0] if number in ('983', '984') else source_caption
+        if figure['caption'] != expected_caption or figure['model']['description'] != source_description:
+            raise ValueError(f'Unexpected source description in {lesson["id"]}')
+        figure['caption'], figure['model']['description'] = captions[number]
+        revised.add(number)
+    if revised != set(captions):
+        raise ValueError('Missing source card for a reviewed figure description')
     theories = {lesson['id']: lesson for lesson in original['lessons'] + supplemental
                 if lesson['kind'] == 'theory'}
     for number, roman in CHAPTERS.items():

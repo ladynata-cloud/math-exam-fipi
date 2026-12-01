@@ -38,3 +38,18 @@ test('each grade-nine chapter has every published number, native models and comp
   }
   assert.equal(unique.size,599);
 });
+
+test('the nine scalar geometry problems describe the actual figure and the neighbouring vector lesson retains its vector annotation', () => {
+  const rows = require('../../learning/atanasyan-grade9/data/chapter-10.json').lessons;
+  const captions = require('./grade9-figure-descriptions.json');
+  for (const [number, [caption, description]] of Object.entries(captions)) {
+    const figure = rows.find(row => row.id === 'atanasyan-7-9-main-'+number+'-part-1').visualization;
+    assert.equal(figure.caption, caption);
+    assert.equal(figure.model.description, description);
+    assert.doesNotMatch(figure.caption+' '+figure.model.description, /стрелк|остри|начало вектора/i);
+  }
+  const figures = Object.fromEntries(rows.map(row=>[row.id,row.visualization]));
+  assert.match(figures['atanasyan-7-9-main-997-part-1'].caption,/биссектрисы AP и BP/);
+  assert.match(figures['atanasyan-7-9-main-997-part-1'].model.description,/PH, PK и PS/);
+  assert.match(figures['atanasyan-7-9-main-988-part-1'].model.description,/вектора/);
+});

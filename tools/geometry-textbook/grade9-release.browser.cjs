@@ -50,6 +50,14 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
         await page.waitForFunction(id=>document.querySelector('.lesson-permalink')?.hash==='#'+id,id);
         assert.match(page.url(),/\?chapter=1[023]#/);
       }
+      await page.goto(origin+prefix+'?chapter=10#atanasyan-7-9-main-997-part-1');
+      const figure=page.locator('[data-main-model] svg').first();
+      await figure.waitFor();
+      assert.match(await figure.getAttribute('aria-label'),/PH, PK и PS/);
+      assert(await page.getByText('Найди биссектрисы AP и BP.',{exact:false}).first().isVisible());
+      assert.doesNotMatch(await page.locator('#grade9-app').innerText(),/острия стрелки|стрелки к её острию/);
+      await page.goto(origin+prefix+'?chapter=13#atanasyan-7-9-main-1189-part-1');
+      await page.locator('[data-main-model] svg').first().waitFor();
       await page.route('**/data/chapter-13.json',route=>route.fulfill({status:503,body:'retry'}));
       await page.reload();await page.locator('#grade9-retry').waitFor();
       await page.unroute('**/data/chapter-13.json');await page.locator('#grade9-retry').click();
