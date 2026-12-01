@@ -149,6 +149,7 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
       await choose(9); await click('cubeSix');
       assert.equal(await page.locator('#cubeRange').inputValue(),'0.55','hint does not move the plane');
       await range('cubeRange',1.5);
+      assert.equal(await page.locator('#cubeTValue').innerText(),'t = 1,50');
       assert.match(await page.locator('#cubeName').textContent(),/Шестиугольник/);
       assert.equal(await page.locator('#cubeOutline line').count(),6);
       assert.equal(await page.locator('#cubeOutline line[stroke-dasharray="4 3"]').count(),3);
