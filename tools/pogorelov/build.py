@@ -1,6 +1,7 @@
 """Build a source-specific geometry course from checked-in content and assets."""
 from pathlib import Path
 import json,html
+from semester import build_semester
 ROOT=Path(__file__).resolve().parents[2]
 author=Path(__file__).parent.name
 D=ROOT/('geometry-'+author); A=D/'assets'
@@ -174,4 +175,5 @@ body='<div class="lesson-head"><p class="eyebrow">Для преподавате�
                                    data('CATALOG',catalog)+scripts(['store.js','teacher.js'])+'<script>document.getElementById("export-progress").hidden=true;</script>',
                                    head_scripts='<script defer src="/assets/assistant/home-link.js"></script>\n'))
 (D/'README.md').write_text('# '+c['name']+' 7–9\n\n'+c['edition']+'\n\n'+str(len(units))+' учебных узла и '+str(len(c['sources']))+' пунктов карты. Авторские уроки и задачи, не полный задачник. Письменные доказательства оценивает преподаватель. Прогресс хранится локально, отдельно от других курсов; доступен экспорт и импорт.\n\nСборка: `python tools/'+author+'/build.py`. Для автономного запуска сохраняйте всю папку курса. Исходные учебники в публикацию не входят.\n')
+build_semester(D, units)
 print(author,len(units),'lessons built')
