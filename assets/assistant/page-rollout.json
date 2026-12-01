@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "229222e32e49440d0b594597c8e9779f23fa4097",
+  "baseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -246,9 +246,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "c0b702a6267cd7ba88972fc415547eb17e2a48a4e268d3cef6bf45d5795b1bd5",
-      "afterSha256": "eb2ff7bf73e28312c6170b928a8c54775856489dd702cae4213e9035f99392ef",
-      "placement": "before-head-close"
+      "beforeSha256": "58249d35625bb9a6db16ab38ccee876c7a7ffdc064d0616e561195fddc7e6acd",
+      "afterSha256": "cbb64abd0b53356b5ff8a91c3f66d7e937b1809f587ae2672055c4ea62cd1088",
+      "placement": "before-head-close",
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -262,9 +263,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
-      "beforeSha256": "399c57c29db9632ae86dad4effa38a943235fd0c574cf1aa0e1b39ab454c9954",
-      "afterSha256": "049af422ba5ee240392ebe15fa9ed36543220b08e19ad887d5b2601aebeaf93a",
-      "placement": "before-head-close"
+      "beforeSha256": "2bca8f99180e8c457470cbf2c94d3a65b355ef19e5e988f965a7f8caf1624e1f",
+      "afterSha256": "975fc88a8e529aff8d64ce5d6bcc5f323003c76f9383211b0b32073280328690",
+      "placement": "before-head-close",
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "ege-baza/reasoning/index.html": {
       "beforeSha256": "deb9ff1291a57b82b976851885926622898eaea90060bd4e2ecaaf54f4ac9f8f",
@@ -335,9 +337,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "8916604f99ebda2b1f3c1f77728e02b46bd12b9b4c653e596fd7948436155870",
-      "afterSha256": "c4ba1a3994e776263b2ccfdaea81974b1db7cf5111ae338222cbcc582d18a137",
-      "placement": "before-head-close"
+      "beforeSha256": "aa25c904bd45804387d56ee06daf84d3384910d9e529fc66570db5f85afdde9f",
+      "afterSha256": "74c4edafc006c33591b626c5fdf51c8a520c304f5ee19d0fdcf261e2c3c53f6d",
+      "placement": "before-head-close",
+      "sourceSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -2161,9 +2164,10 @@
       "placement": "before-head-close"
     },
     "laboratory/index.html": {
-      "beforeSha256": "829ee197f165cafbe908000af632dc71bccbb47634c2e4ec25a1e34496ac5a17",
-      "afterSha256": "db6a8df9d6f2b0c20a9e1124c5e341da5a605cf509d21f8c0161e342a3c784a9",
-      "placement": "before-head-close"
+      "beforeSha256": "68ede9bdba2d1618ebed73b2b60f015c1b54cfd6ce777dd39274084bc1212aa3",
+      "afterSha256": "bc8de8bd394416bd548c6d9e82f5f4ac04d44ca7d922dec5e8c792a82a15e27a",
+      "placement": "before-head-close",
+      "sourceSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299"
     },
     "oge/geometry/task-15-external-angle.html": {
       "beforeSha256": "0d895a79cb5675b2cbc58d05f302400c5c50831947f1a64ff44ff116e4e674d2",
@@ -3085,10 +3089,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "bd86f7dee8dcf5c202de7ba07dc3b76bb9f18622bef3961e52789c60c4965934",
-      "afterSha256": "7d00f0323e05d6c0a0ecf4deca606dc939b739f0836d6d91bafa42295910c75b",
+      "beforeSha256": "891e3a8d2731b8c6e6d0720841de725842d4d3b4079848e3201562b4b2eec4a4",
+      "afterSha256": "ae1522b33a1d0bcaa9d722de741b545ec2bf3e9199f3c07fc944ff59473b1ddd",
       "placement": "before-head-close",
-      "sourceSha": "b5d9c22c25bd5497b487bb645dff5ad17f0600b4"
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -7113,13 +7117,37 @@
       "boundary": "Exact committed source identity only."
     },
     {
-      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "82d0b366a08c80078ab08e09362941b40565c160",
+      "task": "docs/tasks/PERCENT_PROPORTION_ASSEMBLY_20261202.md",
+      "changedPaths": [
+        "ege-baza/index.html",
+        "ege-baza/percent/index.html",
+        "ege-profil/index.html",
+        "trainers/oge-course/index.html"
+      ],
+      "reason": "Bind the four reviewed exam-course entrances to their exact committed HTML.",
+      "bindingScope": "Four existing public pages.",
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "sourceBaseSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299",
+      "task": "docs/tasks/PROFILE_FIPI_CURRENT_AND_PROSPECTIVE_20261202.md",
+      "changedPaths": [
+        "ege-profil/index.html",
+        "laboratory/index.html"
+      ],
+      "reason": "Bind the reviewed links to the current exam course and the prospective FIPI model.",
+      "bindingScope": "Two existing public pages.",
+      "boundary": "Explicit committed source identity only."
+    },
+    {
       "sourceBaseSha": "229222e32e49440d0b594597c8e9779f23fa4097",
       "task": "docs/tasks/ATANASYAN_7_8_ROUTE_BOARD_20261201.md",
       "changedPaths": [
         "geometry-course/textbook/index.html"
       ],
-      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval.",
+      "previousSourceSha": "4a7c2d1f1ef1c8fa7e97263269a74ce8df899772"
     }
   ],
   "coverageUpdates": [
