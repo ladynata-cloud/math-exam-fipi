@@ -34,6 +34,33 @@ app.home();app.open('atanasyan2024-theory-001');assert.match(doc.querySelector('
 byText('.ep-complete button','Повторить с начала').click();submit('AA1');byText('.ep-control>button','Следующее действие →').click();submit('6');
 assert.match(doc.querySelector('.ep-complete').textContent,/повторено/);
 app.open('theory-022');assert.ok(doc.querySelector('.early-lab'));assert.ok(doc.querySelector('#early-practice'));
+// The two sides already supplied by CD and OA/OB complete a 3D square in each face.
+const dihedralLab = doc.querySelector('details.early-lab');
+const labSvg = dihedralLab.querySelector('svg');
+assert.equal(labSvg.querySelector('polyline[data-perpendicular-ray]'), null);
+byText('details.early-lab button', 'Построить линейный угол').click();
+const project = ([x,y,z]) => [173 + 38*x - 29*y, 176 - 16*x - 12*y - 33*z];
+function changeControl(label, value) {
+ const control = dihedralLab.querySelector('[aria-label="' + label + '"]');
+ control.value = String(value);
+ control.dispatchEvent(new w.Event('input', {bubbles: true}));
+}
+for (const degrees of [15, 45, 90, 120, 144, 165]) {
+ changeControl('Раскрытие граней, °', degrees);
+ const radians = degrees * Math.PI / 180;
+ for (const offset of [-15, 0, 15]) {
+  changeControl('Положение O на ребре', offset);
+  const x = offset / 10, side = .24;
+  for (const [ray,sign,y,z] of [['OA', 1, 1, 0], ['OB', -1, Math.cos(radians), Math.sin(radians)]]) {
+   const mark = labSvg.querySelector('[data-perpendicular-ray="' + ray + '"]');
+   assert.equal(mark.getAttribute('fill'), 'none');
+   const actual = mark.getAttribute('points').split(' ').map(pair => pair.split(',').map(Number));
+   const expected = [[x+sign*side,0,0], [x+sign*side,side*y,side*z], [x,side*y,side*z]].map(project);
+   assert.equal(actual.length, 3);
+   for (let i=0;i<3;i++) assert.ok(Math.hypot(actual[i][0]-expected[i][0],actual[i][1]-expected[i][1]) < 1e-8);
+  }
+ }
+}
 const pointButton=label=>doc.querySelector(`.ep-point-buttons [aria-label="Точка ${label}"]`);
 pointButton('B').click();
 byText('.ep-hint button','Подсказка').click();

@@ -276,6 +276,19 @@ function create({doc,catalog,available,open,home,storage,math}){
     line([-1.8,0,0],[1.8,0,0],ink);label([-1.8,0,0],'C',ink,-12,12);label([1.8,0,0],'D',ink);
     const O=[o/10,0,0],U=[O[0],u[1],u[2]],V=[O[0],v[1],v[2]];pointAt(O,'O');
     if(show){line(O,U,blue);line(O,V,red);pointAt(U,'A',blue);pointAt(V,'B',red);
+     // Draw each right-angle symbol in its own face before projecting it.
+     // Opposite directions along CD keep the two symbols apart at small openings.
+     for (const [ray, tip, sign, color] of [['OA', U, 1, blue], ['OB', V, -1, red]]) {
+      const side = .24;
+      const alongEdge = [O[0] + sign * side, 0, 0];
+      const alongRay = [O[0], tip[1] * side / 1.75, tip[2] * side / 1.75];
+      const corner = [alongEdge[0], alongRay[1], alongRay[2]];
+      shape('polyline', {
+       points: [alongEdge, corner, alongRay].map(p => iso(p).join(',')).join(' '),
+       fill: 'none', stroke: color, 'stroke-width': 1.8, 'stroke-linejoin': 'round',
+       'data-perpendicular-ray': ray
+      });
+     }
      const cx=309,cy=194,r=43,ex=cx+r*Math.cos(a*deg),ey=cy-r*Math.sin(a*deg);
      shape('line',{x1:cx,y1:cy,x2:cx+r,y2:cy,stroke:blue,'stroke-width':3});
      shape('line',{x1:cx,y1:cy,x2:ex,y2:ey,stroke:red,'stroke-width':3});
