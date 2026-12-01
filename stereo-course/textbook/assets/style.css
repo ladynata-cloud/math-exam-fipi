@@ -69,3 +69,47 @@ button{max-width:100%;white-space:normal}
  .textbook-reading .textbook-lesson-header .companion-details{margin-left:auto}
  .textbook-reading .textbook-lesson-header .companion-details[open]{margin-left:0}
 }
+
+/* The early learning route is an addition to the existing textbook, not a parallel course. */
+.early-route{margin:1rem 0 2rem;padding:clamp(.8rem,2vw,1.5rem);border:1px solid #bcd1c9;border-radius:1.1rem;background:#f5faf7}
+.early-route>h2{margin:.1rem 0 .5rem;font-size:clamp(1.35rem,2.5vw,1.85rem);line-height:1.2}
+.early-count{font-weight:650;color:#235f48}
+.early-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:.8rem;margin-top:.9rem;align-items:start}
+.early-stage{background:white;border:1px solid #d9e4de;border-radius:.85rem;padding:.85rem;min-width:0}
+.early-stage h3{font-size:1.15rem;margin:0 0 .35rem;line-height:1.3}
+.early-stage p{margin:.35rem 0 .6rem;line-height:1.45}
+.early-stage small{display:block;color:#4a6758;margin-bottom:.55rem}
+.early-stage a,.early-action a{display:inline-block;margin:.5rem 0;font-weight:650}
+.early-primary{background:#24674e!important;color:white!important;border-color:#24674e!important;min-height:44px;font-size:1rem;font-weight:650}
+.early-primary:hover{background:#174d39!important}
+.early-list{margin:.5rem 0;border:1px solid #dce6e0;border-radius:.6rem;padding:.15rem .4rem}
+.early-list summary{padding:.4rem .25rem;min-height:44px;font-weight:650}
+.early-list button{display:block;width:100%;text-align:left;margin:.25rem 0;line-height:1.35;min-height:44px}
+.early-list small.early-outcome,.early-outcome{display:inline;font-size:.8rem;color:#236646}
+.early-note{font-size:.88rem;color:#52665e;line-height:1.4}
+.early-lesson-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.35rem 0 .85rem;padding:.55rem;background:#f2f7f4;border:1px solid #d7e6dd;border-radius:.7rem}
+.early-lesson-nav button{min-height:44px;padding:.4rem .65rem}
+.early-position{flex-basis:100%;font-weight:650;color:#315c47;font-size:.95rem}
+.early-lesson-nav select{flex:1;min-width:0;max-width:100%;min-height:44px;font:inherit;color:inherit}
+.early-action{margin:.8rem 0;padding:.7rem;border-left:4px solid #328768;background:#f2f8f5;border-radius:.3rem}
+.early-action p{margin:.35rem 0;line-height:1.45}
+.early-lab{margin:.75rem 0;padding:.6rem;border:1px solid #b9d4c7;border-radius:.75rem;background:#f8fbf9}
+.early-lab summary{font-weight:700;cursor:pointer;min-height:44px}
+.early-lab h3{margin:.35rem 0;font-size:1.15rem}
+.early-lab svg{display:block;width:100%;max-width:520px;height:auto;background:white;border:1px solid #dbe5df;border-radius:.5rem;margin:.5rem auto}
+.early-task{font-weight:600;line-height:1.45}
+.early-controls{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.early-controls label,.early-controls input:not([type=range]){grid-column:1/-1;min-width:0}
+.early-controls label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem;align-items:center;font-weight:600}
+.early-controls input[type=range]{width:100%;accent-color:#24674e;min-height:30px;margin:0}
+.early-controls output{font-variant-numeric:tabular-nums;color:#235f48;font-weight:700}
+.early-controls button{min-height:44px;text-align:center}
+.early-controls input:not([type=range]){width:100%;font:inherit;min-height:44px;box-sizing:border-box}
+.early-feedback:not(:empty){padding:.6rem;border-left:4px solid #ad7c35;background:#fff8eb;border-radius:.25rem}
+.early-feedback[data-result=correct]{border-color:#25815c;background:#edf8f0}
+.early-proof{display:grid;gap:.25rem;margin:.65rem 0}
+.early-proof label{font-weight:650}
+.early-proof textarea{min-height:3.5rem;width:100%;font:inherit;box-sizing:border-box;resize:vertical}
+.early-proof small{font-size:.83rem;color:#52665e}
+.textbook-help>[data-early-start]{margin:.35rem 0 .6rem;max-width:100%}
+@media(max-width:600px){.early-grid{grid-template-columns:1fr}.early-route{padding:.65rem}.early-lesson-nav select{flex-basis:100%}.early-controls{grid-template-columns:1fr}.early-lesson-nav button{font-size:.88rem;flex:1}.early-stage{padding:.7rem}}
