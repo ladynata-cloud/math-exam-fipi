@@ -246,9 +246,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "c0b702a6267cd7ba88972fc415547eb17e2a48a4e268d3cef6bf45d5795b1bd5",
-      "afterSha256": "eb2ff7bf73e28312c6170b928a8c54775856489dd702cae4213e9035f99392ef",
-      "placement": "before-head-close"
+      "beforeSha256": "58249d35625bb9a6db16ab38ccee876c7a7ffdc064d0616e561195fddc7e6acd",
+      "afterSha256": "cbb64abd0b53356b5ff8a91c3f66d7e937b1809f587ae2672055c4ea62cd1088",
+      "placement": "before-head-close",
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -262,9 +263,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
-      "beforeSha256": "399c57c29db9632ae86dad4effa38a943235fd0c574cf1aa0e1b39ab454c9954",
-      "afterSha256": "049af422ba5ee240392ebe15fa9ed36543220b08e19ad887d5b2601aebeaf93a",
-      "placement": "before-head-close"
+      "beforeSha256": "2bca8f99180e8c457470cbf2c94d3a65b355ef19e5e988f965a7f8caf1624e1f",
+      "afterSha256": "975fc88a8e529aff8d64ce5d6bcc5f323003c76f9383211b0b32073280328690",
+      "placement": "before-head-close",
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "ege-baza/reasoning/index.html": {
       "beforeSha256": "deb9ff1291a57b82b976851885926622898eaea90060bd4e2ecaaf54f4ac9f8f",
@@ -335,9 +337,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "8916604f99ebda2b1f3c1f77728e02b46bd12b9b4c653e596fd7948436155870",
-      "afterSha256": "c4ba1a3994e776263b2ccfdaea81974b1db7cf5111ae338222cbcc582d18a137",
-      "placement": "before-head-close"
+      "beforeSha256": "467edbcb0a87bf1d60d5b391ba27febb77d81f14be71bad6fe60b943c71f9f06",
+      "afterSha256": "9052e3ac693a73cdd8f9e68e88d980e825b7edd1e6148d2bac7cfba59b15934e",
+      "placement": "before-head-close",
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -2250,10 +2253,10 @@
       "placement": "before-head-close"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "42a19a7e9ffacf60fee4f37fd5a931b5cf615cb148051975fd1152e6645803b1",
-      "afterSha256": "f4d15bd1c0c1a39a615c80a3f15e1845fe071b28b8123ff241030c264436f2fd",
+      "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
+      "afterSha256": "761d3034881da8294f8ef77ef2de3bbe25ea34e1fb21d16e171f236740de51a0",
       "placement": "before-head-close",
-      "sourceSha": "81dd1b8f78d1043df5e4cae07da27aacf403815d"
+      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -3085,10 +3088,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "bd86f7dee8dcf5c202de7ba07dc3b76bb9f18622bef3961e52789c60c4965934",
-      "afterSha256": "7d00f0323e05d6c0a0ecf4deca606dc939b739f0836d6d91bafa42295910c75b",
+      "beforeSha256": "891e3a8d2731b8c6e6d0720841de725842d4d3b4079848e3201562b4b2eec4a4",
+      "afterSha256": "ae1522b33a1d0bcaa9d722de741b545ec2bf3e9199f3c07fc944ff59473b1ddd",
       "placement": "before-head-close",
-      "sourceSha": "b5d9c22c25bd5497b487bb645dff5ad17f0600b4"
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -7109,6 +7112,30 @@
         "trainers/teatr-formul-daily.html"
       ],
       "reason": "Bind the reviewed line endings in the added formula theatre scene.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "82d0b366a08c80078ab08e09362941b40565c160",
+      "task": "docs/tasks/PERCENT_PROPORTION_ASSEMBLY_20261202.md",
+      "changedPaths": [
+        "ege-baza/index.html",
+        "ege-baza/percent/index.html",
+        "ege-profil/index.html",
+        "trainers/oge-course/index.html"
+      ],
+      "reason": "Bind the four reviewed exam-course entrances to their exact committed HTML.",
+      "bindingScope": "Four existing public pages.",
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "81dd1b8f78d1043df5e4cae07da27aacf403815d",
+      "sourceBaseSha": "4ad4e2c30648e93427988d8c40eafb899c282c11",
+      "task": "PR #808",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "reason": "Bind the seven reviewed year-course cache-version updates, preserve exact navigator pair.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
     }
