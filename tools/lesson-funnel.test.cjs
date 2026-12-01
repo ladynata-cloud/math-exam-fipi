@@ -55,6 +55,33 @@ test('contacts and channels remain distinct, with page and placement', () => {
   b.click('https://t.me/other'); b.click('https://t.me/ladynata3000?private=secret');
   assert.equal(b.goals().length,4);
 });
+test('public cube topic records a sanitized visit and distinguishes the model link from lesson contacts', () => {
+  const topic = 'https://mathexam.space/topics/sechenie-kuba/';
+  const model = 'https://mathexam.space/trainers/discovery-workshop.html?topic=section';
+  const b = boot({url: topic + 'index.html?utm_source=SECRET#SECRET'});
+  assert.equal(b.calls.find(c => c[1] === 'hit')[2], topic);
+  assert.deepEqual(b.goals(), []);
+  b.click(model + '&ref=SECRET');
+  b.click('https://mathexam.space/lessons/');
+  assert.deepEqual(b.goals().map(c => [c[2], c[3].destination]), [
+    ['cube_model_open_click', 'section_model'], ['lesson_details_click', 'lessons']
+  ]);
+  assert(!JSON.stringify(b.calls).includes('SECRET'));
+  b.click(model, {defaultPrevented: true});
+  b.click(model.replace('mathexam.space', 'example.org'));
+  b.click(model.replace('section', 'graph'));
+  b.click(model + '&start=practice');
+  assert.equal(b.goals().length, 2);
+  const elsewhere = boot({url: 'https://mathexam.space/'});
+  elsewhere.click(model);
+  assert.deepEqual(elsewhere.goals(), []);
+  for (const options of [{url: model}, {url: topic, frame: true},
+    {url: topic, navigator: {globalPrivacyControl: true}}]) {
+    const excluded = boot(options);
+    assert.equal(excluded.tags.length, 0);
+    assert.equal(excluded.calls.length, 0);
+  }
+});
 test('normal/middle/keyboard clicks count once; canceled/right clicks do not', () => {
   const b=boot({url:'https://mathexam.space/'});
   b.click('https://mathexam.space/lessons/');

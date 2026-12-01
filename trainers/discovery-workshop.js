@@ -7,6 +7,10 @@ function core(){
  const v=Array.from({length:8},(_,i)=>[i&1,(i>>1)&1,(i>>2)&1]);
  const edges=[];for(let i=0;i<8;i++)for(let b of [1,2,4])if(!(i&b))edges.push([i,i|b]);
  function section(t){const pts=[];for(const [i,j] of edges){const a=v[i],b=v[j],s=a.reduce((x,y)=>x+y,0),e=b.reduce((x,y)=>x+y,0);if(t<s-1e-8||t>e+1e-8)continue;const p=a.map((x,k)=>x+(b[k]-x)*(t-s)/(e-s));if(!pts.some(q=>q.every((x,k)=>Math.abs(x-p[k])<1e-8)))pts.push(p)}const c=[0,1,2].map(k=>pts.reduce((s,p)=>s+p[k],0)/pts.length);const angle=p=>Math.atan2((p[0]+p[1]-2*p[2]-c[0]-c[1]+2*c[2])/Math.sqrt(6),(p[0]-p[1]-c[0]+c[1])/Math.sqrt(2));return pts.sort((a,b)=>angle(a)-angle(b))}
+ // This view looks at the three faces with coordinate 1.
+ function visibleCubeSegment(a,b){
+  return a.some((x,axis)=>Math.abs(x-1)<1e-8 && Math.abs(b[axis]-1)<1e-8);
+ }
  const st=(q,a,h,why,wrong={})=>({q,a,h,why,wrong});
  const config={
  percent:{title:"Цена со скидкой",level:"6–9 класс",intro:"Закрась нужный процент цены. Различай скидку и сумму, которую платишь.",link:"/trainers/oge-basics/percentages/percent-of-number-and-whole.html",linkLabel:"Три типа задач на проценты",cases:[[2000,25],[800,15],[1500,40],[2400,35],[600,10],[1250,12],[3600,30],[450,20],[2500,8],[1800,45]],problem:([p,d])=>`Товар стоит ${p} ₽. Скидка ${d}%. Сколько заплатим?`,steps:([p,d])=>[
@@ -41,10 +45,10 @@ function core(){
  st("Каково наибольшее возможное число сторон у сечения куба плоскостью?",6,"У куба шесть граней. Одна плоскость пересекает каждую грань не более чем по одному отрезку.","Шестиугольник возможен. Сечение не может иметь больше шести сторон.")]},
  };
  function parse(s){s=String(s).trim().replace(/\s+/g,'').replace(/−/g,'-').replace(/,/g,'.');if(/^[+-]?\d+\/[+-]?\d+$/.test(s)){const [n,d]=s.split('/').map(Number);return d?n/d:NaN}return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
- return {fmt,eq,frac,v,edges,section,config,parse};
+ return {fmt,eq,frac,v,edges,section,visibleCubeSegment,config,parse};
 }
 function app(){
- const M=core(),{fmt,eq,frac,v,edges,section,config,parse}=M;
+ const M=core(),{fmt,eq,frac,v,edges,section,visibleCubeSegment,config,parse}=M;
  const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
  const requestedTopic=params.get("topic");
  const topic=Object.hasOwn(config,requestedTopic)?requestedTopic:"percent", cfg=config[topic];
@@ -128,10 +132,20 @@ function app(){
    legend(`f(x) = x²; a = ${fmt(a)}; h = ${fmt(h)}`);
    if(discover){msg(h===0?`Точки совпали. Наклон секущей при h = 0 не определён; наклон касательной равен пределу ${fmt(2*a)}.`:`Наклон секущей: (f(a+h) − f(a))/h = 2a + h = ${fmt(k)}.`);setReady(h===0)}
   }else{
-   const t=discover?state.t:a,p=svg("0 0 400 320"),proj=z=>[200+100*(z[0]-z[1]),245-56*(z[0]+z[1])-130*z[2]],coords=z=>proj(z).join(",");
-   for(const [i,j] of edges){const A=proj(v[i]),B=proj(v[j]);add(p,"line",{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:"#7e958a","stroke-width":1.8,"stroke-dasharray":i===0?"5 4":""})}
-   const pts=section(t);add(p,"polygon",{points:pts.map(coords).join(" "),fill:"#eab095","fill-opacity":.76,stroke:"#ad5837","stroke-width":2.5});
-   for(const z of pts){const [x,y]=proj(z);add(p,"circle",{cx:x,cy:y,r:4,fill:"#934322"})}
+   const t=discover?state.t:a, p=svg("0 0 400 300");
+   const project=([x,y,z])=>[170+105*x-55*y,155+33*x+55*y-105*z];
+   function drawSegment(a,b,color,width){
+    const [x1,y1]=project(a),[x2,y2]=project(b);
+    const attrs={x1,y1,x2,y2,stroke:color,"stroke-width":width};
+    if(!visibleCubeSegment(a,b))attrs["stroke-dasharray"]="5 4";
+    add(p,"line",attrs);
+   }
+   const pts=section(t);
+   for(const [i,j] of edges)if(!visibleCubeSegment(v[i],v[j]))drawSegment(v[i],v[j],"#87998f",1.7);
+   add(p,"polygon",{points:pts.map(z=>project(z).join(",")).join(" "),fill:"#eab095","fill-opacity":.55});
+   for(const [i,j] of edges)if(visibleCubeSegment(v[i],v[j]))drawSegment(v[i],v[j],"#577266",1.9);
+   pts.forEach((point,i)=>drawSegment(point,pts[(i+1)%pts.length],"#a24627",2.7));
+   for(const z of pts){const [x,y]=project(z);add(p,"circle",{cx:x,cy:y,r:4,fill:"#934322"})}
    legend(`Плоскость x + y + z = ${fmt(t)}.`);
    if(discover){msg(`Сечение имеет ${pts.length} вершин и ${pts.length} сторон. Попробуй получить шестиугольник.`);setReady(pts.length===6)}
   }

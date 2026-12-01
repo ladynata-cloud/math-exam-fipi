@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Может ли сечение куба быть шестиугольником? Построение и модель | MathExam</title>
+  <meta name="description" content="Постройте сечение куба через три середины рёбер, проверьте чертёж на подвижной модели и узнайте, почему сторон может быть шесть. Пятиминутка по стереометрии для 10–11 классов.">
+  <link rel="canonical" href="https://mathexam.space/topics/sechenie-kuba/">
+  <meta property="og:image" content="https://mathexam.space/topics/sechenie-kuba/card.png">
+  <meta property="og:image:alt" content="Задача о сечении куба через три середины рёбер">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MathExam">
+  <meta property="og:title" content="Может ли сечение куба быть шестиугольником?">
+  <meta property="og:description" content="Три середины рёбер, одна секущая плоскость. Попробуйте построить сечение и проверить себя на модели.">
+  <meta property="og:url" content="https://mathexam.space/topics/sechenie-kuba/">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/topic-pages.css">
+  <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
+  <style>
+    .cube-task {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr);gap:1rem;align-items:center}
+    .cube-task svg {display:block;width:100%;max-width:340px;margin:auto;height:auto}
+    .cube-task svg text {font:16px system-ui,sans-serif;fill:#193c32}
+    .cube-answer summary {cursor:pointer;font-size:1.12rem;font-weight:700;padding:.8rem 0}
+    @media(max-width:680px){.cube-task {grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="topic-page">
+<a class="skip-link" href="#content">К задаче</a>
+<header class="site-header"><div class="container">
+  <a class="logo" href="/"><span class="logo-mark">∑</span><span>MathExam</span></a>
+  <nav class="site-nav" aria-label="Разделы сайта"><a href="/topics/">Разборы тем</a><a href="/stereo-course/textbook/">Атанасян 10–11</a></nav>
+</div></header>
+<main id="content" class="topic-main">
+  <header class="topic-hero">
+    <p class="kicker">Стереометрия · 10–11 класс · 5 минут</p>
+    <h1>Может ли сечение куба быть шестиугольником?</h1>
+    <div class="cube-task">
+      <div>
+        <p class="lead">В кубе ABCDA₁B₁C₁D₁ точки M, N и P — середины рёбер BB₁, DD₁ и A₁B₁. Через эти точки проходит плоскость. Сколько сторон у сечения?</p>
+        <p><strong>Первый шаг.</strong> Найдите две отмеченные точки на одной грани. Соедините их в тетради. С какой грани удобно продолжить построение?</p>
+        <div class="topic-actions"><a class="btn" href="/trainers/discovery-workshop.html?topic=section">Передвинуть плоскость в модели →</a></div>
+      </div>
+      <svg viewBox="0 0 280 285" role="img" aria-labelledby="cube-title cube-desc">
+        <title id="cube-title">Куб и три заданные середины рёбер</title>
+        <desc id="cube-desc">M на BB₁, N на DD₁, P на A₁B₁. Пунктиром показаны три скрытых ребра куба, сходящиеся в точке A.</desc>
+        <g fill="none" stroke="#758a83" stroke-width="2.4" stroke-dasharray="5 5">
+          <path d="M110 152 L215 185 M110 152 L55 207 M110 152 L110 47"/>
+        </g>
+        <g fill="none" stroke="#36574b" stroke-width="2.4" stroke-linejoin="round">
+          <path d="M110 47 L215 80 L160 135 L55 102 Z M215 80 V185 L160 240 L55 207 V102 M160 135 V240"/>
+        </g>
+        <g fill="#aa492e" stroke="white" stroke-width="1.5"><circle cx="215" cy="132.5" r="5"/><circle cx="55" cy="154.5" r="5"/><circle cx="162.5" cy="63.5" r="5"/></g>
+        <g><text x="87" y="154">A</text><text x="221" y="194">B</text><text x="156" y="260">C</text><text x="34" y="218">D</text><text x="94" y="35">A₁</text><text x="220" y="83">B₁</text><text x="165" y="129">C₁</text><text x="29" y="102">D₁</text><text x="224" y="136">M</text><text x="30" y="160">N</text><text x="165" y="55">P</text></g>
+      </svg>
+    </div>
+  </header>
+  <article class="lesson-copy">
+    <section><h2>Проверьте гипотезу</h2>
+      <p>В модели движется плоскость, перпендикулярная пространственной диагонали. В начале виден треугольник. Постепенно сдвигайте плоскость к центру и считайте точки встречи с рёбрами. Значение <i>t</i> = 1,5 соответствует сечению через середины.</p>
+    </section>
+    <details class="cube-answer"><summary>Открыть построение и ответ</summary>
+      <ol>
+        <li>На грани ABB₁A₁ соедините P и M. Через P на верхней грани проведите прямую, параллельную MN. Она попадёт в середину Q ребра A₁D₁: ведь MN параллельна диагонали B₁D₁, а PQ — средняя линия треугольника A₁B₁D₁.</li>
+        <li>Середина отрезка MN — центр куба. При отражении относительно центра плоскость сечения переходит в себя. Точка P переходит в середину R ребра CD, а Q — в середину S ребра BC.</li>
+        <li>Соедините точки в порядке <strong>P–M–S–R–N–Q–P</strong>. Каждая сторона лежит на своей грани. Получился шестиугольник.</li>
+      </ol>
+      <p>У куба шесть граней, а сечение может получить от одной грани не больше одной стороны. Шесть — наибольшее возможное число сторон.</p>
+    </details>
+    <h2>Материалы для урока</h2>
+    <ul><li><a href="worksheet.pdf">Скачать пятиминутку для печати (PDF)</a></li><li><a href="teacher.pdf">Построение и ответ для учителя (PDF)</a></li><li><a href="card.png">Карточка задачи для показа (PNG)</a></li></ul>
+    <p><a href="/stereo-course/sections/">Продолжить курс «Сечения с нуля»</a> · <a href="/lessons/">Занятия с Натальей Михайловной</a></p>
+  </article>
+</main>
+</body>
+</html>

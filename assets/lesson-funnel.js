@@ -3,9 +3,10 @@
   'use strict';
   var w = window, d = document, counter = 113810914;
   var page = w.location.pathname.replace(/index\.html$/, '');
+  var cubeTopic = '/topics/sechenie-kuba/';
   var pages = ['/', '/lessons/', '/courses/', '/foundations/', '/trainers/oge-course/',
     '/topics/', '/topics/delenie-ugolkom/', '/topics/obyknovennye-drobi/',
-    '/topics/procenty/', '/topics/lineynye-uravneniya/', '/topics/oge-geometriya/'];
+    '/topics/procenty/', '/topics/lineynye-uravneniya/', '/topics/oge-geometriya/', cubeTopic];
   if (w.location.hostname !== 'mathexam.space' || pages.indexOf(page) === -1 ||
       w.self !== w.top || w.navigator.doNotTrack === '1' || w.doNotTrack === '1' ||
       w.navigator.globalPrivacyControl === true || w.__mathExamLessonFunnel) return;
@@ -55,7 +56,11 @@
     try { url = new URL(a.href, w.location.href); } catch (_) { return; }
     var target = destinations[url.href];
     if (target) goal(target[0], placement(a), target[1]);
-    else if (url.origin === w.location.origin &&
+    else if (page === cubeTopic && url.origin === w.location.origin &&
+        url.pathname === '/trainers/discovery-workshop.html' &&
+        url.searchParams.get('topic') === 'section' && url.searchParams.get('start') !== 'practice') {
+      goal('cube_model_open_click', placement(a), 'section_model');
+    } else if (url.origin === w.location.origin &&
         url.pathname.replace(/index\.html$/, '') === '/lessons/' &&
         (page !== '/lessons/' || url.hash === '#contact')) {
       goal('lesson_details_click', placement(a), url.hash === '#contact' ? 'contact_section' : 'lessons');
