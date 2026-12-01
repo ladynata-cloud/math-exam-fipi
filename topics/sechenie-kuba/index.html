@@ -21,6 +21,13 @@
     .cube-task svg {display:block;width:100%;max-width:340px;margin:auto;height:auto}
     .cube-task svg text {font:16px system-ui,sans-serif;fill:#193c32}
     .cube-answer summary {cursor:pointer;font-size:1.12rem;font-weight:700;padding:.8rem 0}
+    .cube-pair {border:0;padding:0;margin:1rem 0;min-width:0}
+    .cube-pair legend {font-weight:700;margin-bottom:.4rem}
+    .cube-choice {margin:.2rem 0}
+    .cube-choice label {display:inline-block;cursor:pointer;padding:.35rem .4rem}
+    .cube-choice input {accent-color:#24684f}
+    .cube-choice p {display:none;margin:.15rem 0 .5rem 1.7rem}
+    .cube-choice input:checked ~ p {display:block}
     @media(max-width:680px){.cube-task {grid-template-columns:1fr}}
   </style>
 
@@ -39,11 +46,7 @@
     <p class="kicker">Стереометрия · 10–11 класс · 5 минут</p>
     <h1>Может ли сечение куба быть шестиугольником?</h1>
     <div class="cube-task">
-      <div>
-        <p class="lead">В кубе ABCDA₁B₁C₁D₁ точки M, N и P — середины рёбер BB₁, DD₁ и A₁B₁. Через эти точки проходит плоскость. Сколько сторон у сечения?</p>
-        <p><strong>Первый шаг.</strong> Найдите две отмеченные точки на одной грани. Соедините их в тетради. С какой грани удобно продолжить построение?</p>
-        <div class="topic-actions"><a class="btn" href="/trainers/discovery-workshop.html?topic=section">Передвинуть плоскость в модели →</a></div>
-      </div>
+      <p class="lead">В кубе ABCDA₁B₁C₁D₁ точки M, N и P — середины рёбер BB₁, DD₁ и A₁B₁. Через эти точки проходит плоскость. Сколько сторон у сечения?</p>
       <svg viewBox="0 0 280 285" role="img" aria-labelledby="cube-title cube-desc">
         <title id="cube-title">Куб и три заданные середины рёбер</title>
         <desc id="cube-desc">M на BB₁, N на DD₁, P на A₁B₁. Пунктиром показаны три скрытых ребра куба, сходящиеся в точке A.</desc>
@@ -57,6 +60,16 @@
         <g><text x="87" y="154">A</text><text x="221" y="194">B</text><text x="156" y="260">C</text><text x="34" y="218">D</text><text x="94" y="35">A₁</text><text x="220" y="83">B₁</text><text x="165" y="129">C₁</text><text x="29" y="102">D₁</text><text x="224" y="136">M</text><text x="30" y="160">N</text><text x="165" y="55">P</text></g>
       </svg>
     </div>
+    <fieldset id="cube-first-step" class="cube-pair">
+      <legend>Какие две заданные точки можно соединить на одной грани?</legend>
+      <div class="cube-choice"><input type="radio" id="pair-pm" name="cube-face-pair" aria-describedby="hint-pm"><label for="pair-pm">P и M</label>
+        <p id="hint-pm"><strong>Верно.</strong> Обе точки лежат на грани ABB₁A₁. Проведите в тетради отрезок PM — это первая сторона сечения.</p></div>
+      <div class="cube-choice"><input type="radio" id="pair-pn" name="cube-face-pair" aria-describedby="hint-pn"><label for="pair-pn">P и N</label>
+        <p id="hint-pn">У ребра A₁B₁ две грани — верхняя и ABB₁A₁. Ребро DD₁, на котором лежит N, не принадлежит ни одной из них. Попробуйте другую пару.</p></div>
+      <div class="cube-choice"><input type="radio" id="pair-mn" name="cube-face-pair" aria-describedby="hint-mn"><label for="pair-mn">M и N</label>
+        <p id="hint-mn">Рёбра BB₁ и DD₁ находятся в противоположных углах основания. Отрезок MN проходит внутри куба. Попробуйте другую пару.</p></div>
+    </fieldset>
+    <div class="topic-actions"><a class="btn" href="/trainers/discovery-workshop.html?topic=section">Передвинуть плоскость в модели →</a></div>
   </header>
   <article class="lesson-copy">
     <section><h2>Проверьте гипотезу</h2>

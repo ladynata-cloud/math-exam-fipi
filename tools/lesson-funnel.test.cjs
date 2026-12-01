@@ -7,10 +7,18 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../assets/lesson-funnel.js'), 'utf8');
 function boot(options = {}) {
   const listeners = {}, tags = [], calls = [];
+  const stepListeners = {};
+  const step = {
+    addEventListener: (event, listener) => { stepListeners[event] = listener; },
+    removeEventListener: (event, listener) => {
+      if (stepListeners[event] === listener) delete stepListeners[event];
+    }
+  };
   const cards = [false, true].map(channel => ({classList: {contains: () => channel}}));
   const document = {referrer: 'https://search.example/query?private=secret', visibilityState: 'visible',
     head: {appendChild: tag => tags.push(tag)}, createElement: () => ({}),
-    addEventListener: (event, fn) => { listeners[event] = fn; }, querySelectorAll: () => cards};
+    addEventListener: (event, fn) => { listeners[event] = fn; }, querySelectorAll: () => cards,
+    getElementById: id => id === 'cube-first-step' ? step : null};
   let observed;
   const window = {location: new URL(options.url || 'https://mathexam.space/lessons/?token=secret#private'),
     navigator: options.navigator || {}, ym: (...args) => calls.push(args),
@@ -23,7 +31,7 @@ function boot(options = {}) {
     const a = {href, closest: selector => selector === '.me-contacts' ? {} : null};
     listeners[event.type || 'click']?.({type: 'click', target: {closest: () => a}, ...event});
   }
-  return {window, document, listeners, tags, calls, cards, click,
+  return {window, document, listeners, stepListeners, tags, calls, cards, click,
     goals: () => calls.filter(c => c[1] === 'reachGoal'),
     observe: entries => observed(entries), rerun: () => vm.runInContext(source, context)};
 }
@@ -81,6 +89,19 @@ test('public cube topic records a sanitized visit and distinguishes the model li
     assert.equal(excluded.tags.length, 0);
     assert.equal(excluded.calls.length, 0);
   }
+});
+test('cube first step sends only one fixed event for a pupil choice', () => {
+  const b = boot({url: 'https://mathexam.space/topics/sechenie-kuba/'});
+  const target = {id: 'PRIVATE-ANSWER', matches: () => true};
+  b.stepListeners.change({isTrusted: false, target});
+  b.stepListeners.change({isTrusted: true, target: {matches: () => false}});
+  assert.equal(b.goals().length, 0);
+  b.stepListeners.change({isTrusted: true, target});
+  assert.equal(b.stepListeners.change, undefined);
+  assert.deepEqual(b.goals().map(c => [c[2], c[3].placement, c[3].destination]), [
+    ['cube_first_step', 'content', 'cube_face_pair']
+  ]);
+  assert(!JSON.stringify(b.calls).includes('PRIVATE-ANSWER'));
 });
 test('normal/middle/keyboard clicks count once; canceled/right clicks do not', () => {
   const b=boot({url:'https://mathexam.space/'});

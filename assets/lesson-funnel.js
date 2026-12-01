@@ -32,6 +32,14 @@
     send(counter, 'reachGoal', name, {page: page, placement: placement, destination: destination});
   }
   if (page === '/lessons/') goal('lesson_page_view', 'page', 'lessons');
+  if (page === cubeTopic) {
+    var firstStep = d.getElementById('cube-first-step');
+    if (firstStep) firstStep.addEventListener('change', function recordAttempt(event) {
+      if (!event.isTrusted || !event.target.matches('input[type="radio"][name="cube-face-pair"]:checked')) return;
+      firstStep.removeEventListener('change', recordAttempt);
+      goal('cube_first_step', 'content', 'cube_face_pair');
+    });
+  }
 
   var destinations = {
     'https://t.me/ladynata3000': ['lesson_contact_click', 'telegram'],
