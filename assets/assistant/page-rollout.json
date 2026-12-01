@@ -2232,15 +2232,16 @@
       "placement": "before-head-close"
     },
     "school/alimov10-11/index.html": {
-      "beforeSha256": "f067b8e9c2fd646d9512d8229da7759e825e18da1c3182ec5538f210e8235094",
-      "afterSha256": "589620f440ed8d8aee2895aa8f9b74e4f442bded074775c69f11179b438644bb",
-      "placement": "before-head-close"
+      "beforeSha256": "dca68e0552fe2bc86b73158983b4d351ba3559e84ff60d711bacda57420c9b11",
+      "afterSha256": "bb6037398d55eb88a2709e082a5549a700472c454c05909808073faac3f501c5",
+      "placement": "before-head-close",
+      "sourceSha": "9cf2346befcee9dbb0888afd572aa77b6bfa7480"
     },
     "school/index.html": {
-      "beforeSha256": "b1663216a1689a50d2d8de95b1c8412e46535decf949d555f2655a5ce2519b65",
-      "afterSha256": "95952ee69b80c77fbcac61119e796a9e5cc3dab9794119bc8bb7b29c25717cc8",
+      "beforeSha256": "fb03301f5a30ed6dec2092c7f10900b5e44e96f2e83cf5aafe33f7b5f22dda8b",
+      "afterSha256": "60261ca6a09004dcd137f28bc8652a5a870f1a1e920518bec6526003d9d6fda7",
       "placement": "before-head-close",
-      "sourceSha": "b075abe379208ee36cd81ea366abfaa6065df53f"
+      "sourceSha": "b1a762c93ba91121e7e62ad7fb189f050a13ad65"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -2249,9 +2250,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "30ff7761d8453683c4cbbe5ab3657fc4fbb087e074fe26781d0892e61da1c956",
-      "afterSha256": "88d62c85bb57c26a9eb0ef790b198db9e89a06ec61a217adaa090f0a8a98f84a",
-      "placement": "before-head-close"
+      "beforeSha256": "98d9b0834b5830a3861ed1c432837cb533b974b455594edbfcb1f021a7ccce8b",
+      "afterSha256": "0c46e3b5cb7ce2e09846c275f5f179fd211711d41314e18d4b169afaf9de8b6c",
+      "placement": "before-head-close",
+      "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
@@ -2280,10 +2282,10 @@
       "placement": "before-head-close"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "61d8df0b916d9a29bfd019c7ac25feded46f19a8739b274a947b1e6d0206c0e5",
-      "afterSha256": "281374e1aa874a1be4e4d91973d9084a1b5a62bef2015e23f7a688c0d11cb17e",
+      "beforeSha256": "9c19379a60dfdd21b857d69955adbdbc0043781024f35da13f406a694214c423",
+      "afterSha256": "debb1ab826212ab3d17ae86edb94faaae0ee8ad5b55918ad331c9f3b75ee97b3",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "2bc1a3a96fbc415321853def77a38e6ffcad5e5d"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -3407,6 +3409,18 @@
       "afterSha256": "55260ff9ae1c5f3125c50c08023c70cf209a49244bb08c08e658459e2aa5c57f",
       "placement": "before-head-close",
       "sourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c"
+    },
+    "courses/mordkovich-10/index.html": {
+      "beforeSha256": "26e253e7ef8e4a14a3d55041d0dac49a2d3b069134cae839aaac51392fe040fd",
+      "afterSha256": "8b8c3de6a94f972fd982fd57b250fd74f0d05c7991ad1160ce3c5349d1e9199c",
+      "placement": "before-head-close",
+      "sourceSha": "5b5697f12df41a49ea015b4a67bb3d7a36357895"
+    },
+    "trainers/nikolsky7-2013/index.html": {
+      "beforeSha256": "79318f69fc01bc194f25029f7be814aeafe961f0466e0f8ff302ac8e5575a5eb",
+      "afterSha256": "466ee3a6709580639a043ed993be2e9d660077a2ed56fe6010757b183bb34cdb",
+      "placement": "before-head-close",
+      "sourceSha": "7cc80da9cfadc6891d55b1ab037d123aeb7a8e1a"
     }
   },
   "provenance": {
@@ -4080,7 +4094,9 @@
     "trainers/tyurin-statistics/discrete-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
-    "foundations/fraction-studio.html": "index.html"
+    "foundations/fraction-studio.html": "index.html",
+    "courses/mordkovich-10/index.html": "courses/index.html",
+    "trainers/nikolsky7-2013/index.html": "courses/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7196,6 +7212,60 @@
       ],
       "reason": "Bind the grade-eleven topic route and worked cylinder example to their reviewed generated entry.",
       "boundary": "Exact source identity of the existing stereometry page."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "2bc1a3a96fbc415321853def77a38e6ffcad5e5d",
+      "task": "docs/tasks/PETERSON_SEMESTER_PRACTICE_20261202.md",
+      "changedPaths": [
+        "school/peterson5/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "0498472b8e3119f0d3b7542a00210b588fdce459",
+      "task": "docs/tasks/MAKARYCHEV7_SEMESTER_PRACTICE_20261202.md",
+      "changedPaths": [
+        "school/makarychev7/index.html"
+      ],
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "c9ce288a853aec681c2ca94d02f48d438ca44fac",
+      "task": "docs/tasks/MERZLYAK56_EDITION_ROUTES_20261202.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "9cf2346befcee9dbb0888afd572aa77b6bfa7480",
+      "task": "docs/tasks/ALIMOV11_SEMESTER_20261202.md",
+      "changedPaths": [
+        "school/alimov10-11/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "d0b932948adb99c9214132388330e00a736f69a3",
+      "task": "docs/tasks/NIKOLSKY7_SEMESTER_20261202.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "d0b932948adb99c9214132388330e00a736f69a3",
+      "sourceBaseSha": "b1a762c93ba91121e7e62ad7fb189f050a13ad65",
+      "task": "docs/tasks/NIKOLSKY7_SEMESTER_20261202.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "boundary": "Explicit committed source identity only."
     }
   ],
   "coverageUpdates": [
@@ -7369,6 +7439,22 @@
         "foundations/fraction-studio.html"
       ],
       "reason": "Cover the public fraction studio linked from the homepage and listed in the sitemap."
+    },
+    {
+      "sourceBaseSha": "5b5697f12df41a49ea015b4a67bb3d7a36357895",
+      "task": "docs/tasks/MORDKOVICH10_SEMESTER_20261202.md",
+      "addedPages": [
+        "courses/mordkovich-10/index.html"
+      ],
+      "reason": "Cover the course practice linked from the public catalog and listed in the sitemap."
+    },
+    {
+      "sourceBaseSha": "7cc80da9cfadc6891d55b1ab037d123aeb7a8e1a",
+      "task": "docs/tasks/NIKOLSKY7_SEMESTER_20261202.md",
+      "addedPages": [
+        "trainers/nikolsky7-2013/index.html"
+      ],
+      "reason": "Cover the course practice linked from the public catalog and listed in the sitemap."
     }
   ]
 }
