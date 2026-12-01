@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Докажи, что это параллелограмм · Атанасян, 8 класс · MathExam</title>
+  <link rel="canonical" href="https://mathexam.space/school-discovery/labs/parallelogram-signs/">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#19352f;font:1.06rem/1.5 system-ui,sans-serif}main,nav{max-width:44rem;margin:auto;padding:1rem}nav{display:flex;gap:1rem;flex-wrap:wrap}a{color:#155f4b;text-underline-offset:.17em}
+    h1{font:650 clamp(1.75rem,6vw,2.65rem)/1.15 system-ui;margin:.25rem 0 1rem}h2{font-size:1.25rem;margin:.5rem 0}p{margin:.5rem 0}
+    article{background:#fff;border:1px solid #d1dcd3;border-radius:1rem;padding:clamp(.8rem,3vw,1.5rem)}.case{font-size:.92rem;color:#445c53}svg{display:block;width:100%;max-width:25rem;margin:.3rem auto}.actions{display:flex;gap:.45rem;flex-wrap:wrap;margin:.5rem 0}
+    button{font:inherit;min-height:44px;border:1px solid #587365;border-radius:.5rem;color:#17392d;background:#fff;padding:.5rem .8rem;text-align:left;cursor:pointer}button:hover{background:#edf6ef}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #9a5311;outline-offset:3px}button.primary{background:#135b48;color:white}
+    .notice{color:#813c0e;font-weight:600}.notice:empty{display:none}textarea{width:100%;min-height:4rem;font:inherit;padding:.4rem}input[type=range]{width:min(100%,19rem);height:44px;vertical-align:middle}footer{margin:1rem 0}.evidence{color:#14543e}[hidden]{display:none!important}
+  </style>
+  <script defer src="practice.js"></script>
+</head>
+<body>
+<nav aria-label="Навигация"><a data-mathexam-home-link href="/">На главную</a><a href="../../atlas/practice/">Домашний практикум</a><a href="../../../geometry-course/textbook/#atanasyan-7-9-theory-49-part-1">Признаки параллелограмма · п. 49</a></nav>
+<main>
+  <h1>Докажи, что это параллелограмм</h1>
+  <article aria-label="Задача по чертежу">
+    <div id="case" class="case"></div>
+    <h2 id="condition" tabindex="-1"></h2>
+    <svg viewBox="0 0 310 200" role="img" id="figure"></svg>
+    <div id="construction" hidden>
+      <label for="tilt">Поверни CD вокруг C. Длина CD сохраняется.</label><br>
+      <input id="tilt" type="range" min="0" max="24" step="6" value="0"> <output id="tilt-value" for="tilt"></output>
+    </div>
+    <p id="prompt"></p>
+    <div id="actions" class="actions" role="group" aria-labelledby="prompt"></div>
+    <button id="hint" type="button">Подсказка</button>
+    <p id="feedback" class="notice" role="status"></p>
+    <div id="written" hidden>
+      <label for="reason">Запиши обоснование своими словами для обсуждения с учителем.</label>
+      <textarea id="reason" maxlength="1000"></textarea>
+    </div>
+    <button id="next" class="primary" type="button" hidden>Следующий чертёж</button>
+  </article>
+  <footer>8 класс · Глава VI, §2 · Авторская практика к признакам параллелограмма</footer>
+</main>
+</body>
+</html>
