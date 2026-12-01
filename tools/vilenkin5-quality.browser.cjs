@@ -265,6 +265,26 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.evaluate(()=>Vilenkin5Quality.getState().scene.step),1);await own.scrollIntoViewIfNeeded();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(shots,'printed-chosen-number-'+width+'.png')});
     }
+
+    // Leave while a restored animation is about to pause on its original lesson.
+    const mediaPage = await newLearnerPage();
+    await mediaPage.goto(base + '#lesson/v5f-printed-5-46');
+    await mediaPage.locator('.v5-media > summary').click();
+    await mediaPage.locator('[data-v5-gif-toggle]').click();
+    await mediaPage.waitForFunction(() => Vilenkin5Quality.getState().scene.media.playing);
+    await mediaPage.evaluate(() => { location.hash = '#course/vilenkin5'; });
+    await mediaPage.locator('.v5-unit-card').first().waitFor();
+    await mediaPage.evaluate(() => {
+      addEventListener('vilenkin5:scene-rendered', () => {
+        location.hash = '#lesson/v5f-printed-5-47';
+      }, { once: true });
+      location.hash = '#lesson/v5f-printed-5-46';
+    });
+    await mediaPage.waitForFunction(() => Vilenkin5Quality.getState().scene?.id === 'v5f-printed-5-47');
+    await mediaPage.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
+    assert.equal(await mediaPage.evaluate(() => Vilenkin5Quality.getState().scene.media.playing), false);
+    await mediaPage.close();
+
     assert.deepEqual(errors,[]);console.log(JSON.stringify({gate:'VILENKIN5_QUALITY_BROWSER_PASS',lessons:ids.length,numberedPart1:printedCounts[0].length,numberedPart2:printedCounts[1].length,printedAssessmentCards:assessmentCards.length,screenshots:157,journeys:'134 guided flows, long division, draft/note/model reload, learning detour, fractional portions, rounding, actual GIF play/stop, focused mobile diagrams and readable labels, right-angle marker, keyboard and zoom'}));
   }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;server.close();});
