@@ -13,4 +13,3 @@ for(let seed=0;seed<60;seed++)for(let level=1;level<=3;level++){
  assert(!C.check((q.leftOpen?'[':'(')+t.answer.slice(1),t));for(const s of t.steps)assert(C.check(s.answer,s));
 }
 console.log('PASS open and closed bounds, direction, exact endpoints and 180 generated estimates');
-

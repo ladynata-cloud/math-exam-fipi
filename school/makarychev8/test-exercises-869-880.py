@@ -23,4 +23,3 @@ for t in [t for t in ts if num(t)==880]:
  g=t['graph'];a,b,c=g['coefficients'];ban=list(map(F,g['excluded']))
  assert set(map(F,t['answer'].split(';')))==set(i for i in range(-20,21)if a*i*i+b*i+c==0 and i not in ban)
 print('PASS 37 source cards, 18 intervals, exact source comparisons, exclusions and endpoint images')
-
