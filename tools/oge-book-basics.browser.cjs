@@ -378,7 +378,21 @@ async function run(browser,row,width){
     else if(await page.locator('#guided-division').count()){rec.family='guided-division';await guided(page,rec);}
     else if(await page.locator('#p-q').count()){rec.family='percent';await percent(page,rec);}
     else if(await page.locator('#phaseText').count()){rec.family='legacy-division';await division(page,rec);}
-    else{rec.family='basic';await basic(page,rec);}
+    else{
+      // On the public common-denominator page the guided workshop is now the
+      // first visible activity. Check its real entrance, then use the exposed
+      // independent-practice control to retain every original book audit check.
+      // Frozen editions still exercise their unchanged original interface.
+      if(!PREFIX&&row.route==='/trainers/oge-basics/fraction-common-denominator.html'){
+        await page.locator('#fraction-guided').waitFor({state:'visible'});
+        const toggle=page.locator('#fg-toggle');
+        check(rec,'guided-entry',await toggle.isVisible()&&await page.locator('#fraction-guided .fg-expression .fg-frac').count()===2);
+        await toggle.click();
+        await page.locator('#practicePrompt').waitFor({state:'visible'});
+        check(rec,'independent-entry',await page.locator('#practiceAnswer input, #practiceAnswer button').first().isVisible()&&!(await page.locator('#fraction-guided').isVisible()));
+      }
+      rec.family='basic';await basic(page,rec);
+    }
   }catch(error){
     note(rec,'scenario',error instanceof OracleUnsupported?'NOT_RUN':'FAIL',{reason:error.message});
     rec.lastVisibleText=(await page.locator('body').innerText().catch(()=>'' )).slice(0,14000);
