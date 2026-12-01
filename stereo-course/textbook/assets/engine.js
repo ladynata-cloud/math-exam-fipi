@@ -229,6 +229,7 @@ function createApp(root,options){
  function el(tag,text,attrs={}){const node=doc.createElement(tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)math.appendText(node,String(text));return node;}
  function setDisplayText(node,text){node.replaceChildren();math.appendText(node,String(text));}
  const alerts=el('div',undefined,{class:'course-alerts','aria-live':'polite'}),view=el('main');root.replaceChildren(alerts,view);
+ const early=options.earlyCourse?.create({doc,catalog,available,open,home,storage})||null;
  function status(text){if(![...alerts.children].some(node=>node.tagName==='P'&&node.textContent===text))alerts.append(el('p',text));}
  function safeRead(k){try{return storage?.getItem(k)||null;}catch{status('Сохранение в браузере недоступно. Оставь страницу открытой, чтобы сохранить текущие записи.');return null;}}
  function initial(){return {draft:'',stepDrafts:{},revealed:0,assisted:false,checked:false,camera:null,wrongAttempts:0,firstAttempt:null,checkedWith:null};}
@@ -316,10 +317,13 @@ function createApp(root,options){
   win.history?.replaceState(null,'','#'+lesson.id);
   const back=el('button','← Все материалы',{type:'button','aria-label':'← Все материалы курса'});back.addEventListener('click',home);
   const header=el('header',undefined,{class:'textbook-lesson-header'});header.append(back,companionNode(lesson,true),el('h1',lesson.title));view.append(header);
+   const earlyNav=early?.renderHeader(lesson);if(earlyNav)view.append(earlyNav);
   const layout=el('div',undefined,{class:'textbook-layout'}),main=el('section',undefined,{class:'textbook-main'}),side=el('aside',undefined,{class:'textbook-help','aria-label':'Помощь к текущей задаче'}),model=el('div',undefined,{class:'textbook-model task-scene','data-main-model':''});
   const prompt=el('div',undefined,{class:'textbook-prompt'});
   prompt.append(el('p',lesson.statement.text,{class:'textbook-condition'}));if(lesson.statement.givens?.length){const list=el('ul');for(const text of lesson.statement.givens)list.append(el('li',text));prompt.append(list);}prompt.append(el('p',lesson.statement.goal,{class:'textbook-goal'}));
-  const figure=el('div',undefined,{class:'textbook-figure'});figure.append(model);
+  const earlyAction=early?.renderAction(lesson);if(earlyAction)prompt.append(earlyAction);
+   const figure=el('div',undefined,{class:'textbook-figure'});figure.append(model);
+   const earlyLab=early?.renderLab(lesson);if(earlyLab)figure.append(earlyLab);
   main.append(prompt,figure,side);
   if(lesson.answer){
    const form=el('form',undefined,{'data-final-form':''}),label=el('label',lesson.answer.prompt,{for:'final-answer'}),input=el(lesson.answer.mode==='manual'?'textarea':'input',undefined,{id:'final-answer',autocomplete:'off'}),check=el('button',lesson.answer.mode==='manual'?'Сохранить рассуждение':'Проверить ответ',{type:'submit'}),feedback=el('p',undefined,{role:'status','data-final-feedback':''});input.value=state.draft;
@@ -346,13 +350,15 @@ function createApp(root,options){
   const steps=el('section',undefined,{'data-steps':''}),next=el('button','Разобрать по шагам',{type:'button'});helpBody.append(steps,next);
   function addStep(index){const step=lesson.steps[index],section=el('section',undefined,{class:'textbook-step','data-step':step.id});section.append(el('h3',step.title),el('p',step.prompt));const explain=el('details');explain.append(el('summary','Показать объяснение'),el('p',step.explanation));justifications(step,explain);section.append(explain);
    if(step.input){const form=el('form'),fieldId='step-'+step.id,input=el('input',undefined,{id:fieldId,autocomplete:'off'}),feedback=el('p',undefined,{role:'status'});input.value=state.stepDrafts[step.id]||'';input.addEventListener('input',()=>{state.stepDrafts[step.id]=input.value;save();});form.append(el('label',step.input.prompt,{for:fieldId}),input,el('button','Проверить этот шаг',{type:'submit'}),feedback);form.addEventListener('submit',event=>{event.preventDefault();if(locked)return;const result=classifyAnswer(input.value,step.input.accepted);feedback.dataset.answerStatus=result.status;if(!['correct','wrong'].includes(result.status)){setDisplayText(feedback,result.message);return;}if(!assisted())return;setDisplayText(feedback,result.status==='correct'?'Ответ на этот шаг совпал.':step.input.feedback);});section.append(form);}
-   const onModel=el('button','Показать на рисунке',{type:'button'});onModel.addEventListener('click',()=>{if(assisted())viewer?.setView(step.view||'neutral');});section.append(onModel);steps.append(section);
+   if(early?.contains(lesson)&&!step.input){const id='early-proof-'+step.id,own=el('div',undefined,{class:'early-proof'}),field=el('textarea',undefined,{id,rows:'2','data-early-proof':step.id});field.value=state.stepDrafts[step.id]||'';field.addEventListener('input',()=>{state.stepDrafts[step.id]=field.value;save();});own.append(el('label',lesson.kind==='theory'?'Сформулируй своими словами':'Запиши свой довод перед сравнением',{for:id}),field,el('small','Запись сохраняется. Открой объяснение для самопроверки; доказательство оценивает учитель.'));section.insertBefore(own,explain);}
+    const onModel=el('button','Показать на рисунке',{type:'button'});onModel.addEventListener('click',()=>{if(assisted())viewer?.setView(step.view||'neutral');});section.append(onModel);steps.append(section);
   }
   for(let i=0;i<state.revealed;i++)addStep(i);if(state.revealed>0){help.open=true;state.assisted=true;}
   function nextLabel(){next.hidden=state.revealed>=lesson.steps.length;next.textContent=state.revealed?'Следующий шаг':'Разобрать по шагам';}nextLabel();
   next.addEventListener('click',()=>{if(!assisted()||state.revealed>=lesson.steps.length)return;const index=state.revealed;state.revealed++;if(!save())return;addStep(index);viewer?.setView(lesson.steps[index].view||'neutral');nextLabel();});
   if(lesson.answer?.mode==='exact'&&lesson.answer.feedback){const explanation=el('button','Сверить с объяснением ответа',{type:'button','data-answer-explanation':''});explanation.addEventListener('click',()=>{if(assisted())setDisplayText(main.querySelector('[data-final-feedback]'),lesson.answer.feedback);});helpBody.append(explanation);}
-  side.append(help);layout.append(main);view.append(layout);viewer=sceneViewer.mount(model,lesson.visualization.model,{
+  if(early?.contains(lesson)){const start=el('button',lesson.kind==='theory'?'Изучить по шагам':'Потренироваться с опорой',{type:'button',class:'early-primary','data-early-start':''});start.addEventListener('click',()=>{if(!assisted())return;help.open=true;if(state.revealed===0)next.click();steps.scrollIntoView?.({block:'nearest'});});side.append(start);}
+   side.append(help);layout.append(main);view.append(layout);viewer=sceneViewer.mount(model,lesson.visualization.model,{
    lessonId:lesson.id,
    // Volume lessons have a reviewed phone layout that keeps their full diagram above the fold.
    get compactPreview(){
@@ -372,7 +378,9 @@ function createApp(root,options){
    button?.focus();
    return;
   }
-  view.append(el('h1','Курс к учебнику «'+catalog.book.title+'»'),el('p',catalog.book.edition),el('p','В учебнике учтено задач: '+coverage.exercises+'; пунктов теории: '+coverage.theoryPoints+(coverage.selfchecks?'; вопросов самопроверки: '+coverage.selfchecks:'')+(coverage.appendices?'; приложений: '+coverage.appendices:'')+'. Полностью доступны задачи: '+coverage.availableExercises+'; пункты теории: '+coverage.availableTheoryPoints+(coverage.availableSelfchecks?'; вопросы самопроверки: '+coverage.availableSelfchecks:'')+'.'),el('p','Доступно разборов и частей задач: '+coverage.available+'. Остальные материалы готовятся.'));
+  view.append(el('h1','Курс к учебнику «'+catalog.book.title+'»'),el('p',catalog.book.edition));
+   if(early)view.append(early.renderHome(),el('h2','Полный каталог учебника'));
+   view.append(el('p','В учебнике учтено задач: '+coverage.exercises+'; пунктов теории: '+coverage.theoryPoints+(coverage.selfchecks?'; вопросов самопроверки: '+coverage.selfchecks:'')+(coverage.appendices?'; приложений: '+coverage.appendices:'')+'. Полностью доступны задачи: '+coverage.availableExercises+'; пункты теории: '+coverage.availableTheoryPoints+(coverage.availableSelfchecks?'; вопросы самопроверки: '+coverage.availableSelfchecks:'')+'.'),el('p','Доступно разборов и частей задач: '+coverage.available+'. Остальные материалы готовятся.'));
   if(!coverage.inventoryComplete)view.append(el('p','Список учебника ещё дополняется. Эти числа пока не означают полное покрытие книги.',{class:'course-note'}));
   if(!available.size)view.append(el('p','Проверенные материалы пока не опубликованы.'));
   const controls=el('section',undefined,{class:'catalog-filters','aria-label':'Найти материал'}),search=el('input',undefined,{id:'catalog-search',type:'search',placeholder:'Номер задачи, пункт, параграф или тема'});
