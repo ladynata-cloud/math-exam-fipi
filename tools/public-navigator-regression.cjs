@@ -69,6 +69,8 @@ const cases = [
  {id:'division-two-digit-followup', turns:['Хочу научиться делить','Да, именно на двузначное','Вот здесь я и запутался'], first:'/trainers/long-division-stepwise.html#twoDigit', text:/Помочь с этим шагом/},
  {id:'division-two-digit-direct', turns:['Хочу научиться делить на двузначное число'], first:'/trainers/long-division-stepwise.html#twoDigit'},
  {id:'division-remainder-followup', turns:['Деление уголком','С остатком','Что дальше?'], first:'/trainers/long-division-stepwise.html#remainder'},
+ {id:'division-remainder-where-next', turns:['Нужно потренироваться делить уголком.','С остатком.','И куда дальше?'], first:'/trainers/long-division-stepwise.html#remainder', text:/последнего вычитания/},
+ {id:'division-decimal-divisor-natural-language', turns:['Я шестиклассница. Как убрать запятую из числа, на которое делю уголком?'], first:'/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html'},
  {id:'division-choose-digit', turns:['Делить уголком','Подобрать цифру в тренажёре деления'], first:'/trainers/long-division-stepwise.html#quotientDigit'},
  {id:'division-switch-topic', turns:['Делить уголком','На двузначное','А теперь деление обыкновенных дробей'], first:'/topics/obyknovennye-drobi/'},
  {id:'division-forgets-after-topic-switch', turns:['Делить уголком','На двузначное','Уравнения','А дальше?'], notKind:'division'},
