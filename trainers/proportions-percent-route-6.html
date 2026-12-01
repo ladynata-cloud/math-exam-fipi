@@ -2,6 +2,10 @@
 <style>
 :root{--ink:#173044;--muted:#536979;--teal:#087c78;--light:#e4f5f1;--line:#c9dcd9;--paper:#fff;--bg:#f2f6f5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}main{max-width:880px;margin:auto;padding:24px 18px 48px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px}.brand{font-size:13px;letter-spacing:.14em;color:var(--teal);font-weight:800}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--muted);background:white}h1{font-size:clamp(27px,4.8vw,39px);line-height:1.13;margin:5px 0 14px;letter-spacing:-.025em}h2{font-size:25px;line-height:1.2;margin:8px 0 14px}h3{font-size:19px;margin:0 0 8px}p{margin:8px 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:21px;padding:clamp(16px,3.5vw,30px);box-shadow:0 4px 18px #143f3b08;margin:16px 0}.sub{color:var(--muted);font-size:15px}.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.route{margin:15px 0 0;display:flex;gap:5px}.route div{height:7px;flex:1;border-radius:6px;background:#d6e3e0}.route .done{background:var(--teal)}.route .now{background:#75b9b0}.progress{margin:8px 0 0;font-size:14px;color:var(--muted)}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:10px 16px;color:var(--ink);background:#fff;font-weight:650;min-height:44px}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #f0a834;outline-offset:3px}.twocol{display:grid;grid-template-columns:minmax(160px,260px) 1fr;gap:25px;align-items:center}.hundred{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;aspect-ratio:1}.cell{background:#eef4f2;border:1px solid #d0e0dc;border-radius:2px;transition:background .15s}.cell.on{background:#159d91;border-color:#087e76}.big{font-size:clamp(35px,8vw,60px);font-weight:800;line-height:1.1;letter-spacing:-.04em;color:var(--teal)}input[type=range]{width:100%;accent-color:var(--teal);height:30px}.chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{min-height:38px;padding:6px 12px}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.fact{background:#f5f9f8;padding:14px;border-radius:12px;border:1px solid var(--line)}.fact b{display:block;font-size:20px}.math{font-size:clamp(22px,4.8vw,32px);font-weight:700;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:64px}.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;min-width:48px;line-height:1.15}.frac>span:first-child{border-bottom:2px solid currentColor;padding:3px 10px 5px}.frac>span:last-child{padding:5px 10px 3px}.visual{background:#f2f8f7;border:1px solid var(--line);padding:16px;border-radius:14px;margin:14px 0}.visual table{width:100%;max-width:460px;margin:0 auto;border-collapse:collapse;text-align:center}.visual th{font-size:14px;color:var(--muted);font-weight:600}.visual td,.visual th{padding:9px;border-bottom:1px solid var(--line)}.visual td{font-size:20px;font-weight:700}.visual tr:last-child td{border-bottom:0}.steps{display:grid;gap:9px;margin:18px 0}.past{padding:10px 13px;border-radius:10px;background:#edf7f2;border-left:4px solid #399b76;color:#214c3a;font-size:16px}.active{padding:18px;border:2px solid #8bc9be;border-radius:14px;background:#fff}.active h3{line-height:1.35}.step-tag{font-size:12px;color:var(--teal);font-weight:800;letter-spacing:.07em}.answer-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.answer-row input{width:145px;min-width:100px;padding:10px;border:1.5px solid #9db7b4;border-radius:9px;min-height:46px}.options{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.feedback{margin:10px 0 0;font-size:16px;min-height:0}.feedback.error{color:#8d461a;background:#fff3df;padding:10px;border-radius:8px}.feedback.hint{color:#175857;background:#e8f5f3;padding:10px;border-radius:8px}.donebox{border-radius:12px;background:#e5f6ed;padding:16px;margin:14px 0}.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}.linkbtn{border:0;padding:6px;background:transparent;color:var(--muted);font-size:14px;font-weight:500}.stage{font-size:14px;font-weight:700;color:var(--teal)}.small-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:100%;max-width:190px;margin:10px auto}.small-grid .cell{aspect-ratio:1}.worked{font-size:18px;background:#f5f8f7;border-radius:10px;padding:12px;margin:12px 0}.splitbar{display:flex;gap:3px;margin:10px 0}.splitbar div{flex:1;height:32px;background:#bee3da;border-radius:5px}.splitbar div:nth-child(n+3){background:#9fc9e7}.splitbar div:nth-child(n+6){background:#e9cf94}@media(max-width:580px){.twocol{grid-template-columns:1fr;gap:12px}.hundred{width:min(100%,235px);margin:auto}.facts{grid-template-columns:1fr}.panel{border-radius:16px}.active{padding:12px}.answer-row input{width:125px}.math{gap:8px}}
 </style></head><body><main><header><div class="brand">MATHEXAM · 6 КЛАСС</div><span class="pill">Учебный маршрут</span></header><div id="app"></div><footer class="sub">Работает без интернета. Не торопись: главное — понять каждый шаг.</footer></main>
+<script type="application/json" id="board-preparation">
+{"trainerId":"proportions-percent-route-6","group":"Школа · математика · 6 класс","version":"1.0.0","stateSchemaVersion":1,"bridgeProtocolVersion":1}
+</script>
+<script src="board-bridge.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), fmt=n=>String(n).replace('.',','), frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`, math=s=>`<div class="math">${s}</div>`, grid=n=>`<div class="small-grid" aria-label="${n} процентов">${Array.from({length:100},(_,i)=>`<div class="cell ${i<n?'on':''}"></div>`).join('')}</div>`;
@@ -24,16 +28,166 @@ pct('percent','Из 200 страниц книги прочитано 30. Ско�
 pct('percent','В классе 25 учеников. На кружок ходят 10. Какой процент учеников ходит на кружок?',25,40,10,'чел.');
 add('Проценты · скидки','Книга стоила 800 рублей. Скидка 15%. Сколько стоит книга теперь?',i=>`<table><tr><th>Величина</th><th>Рубли</th><th>Проценты</th></tr><tr><td>Цена</td><td>800</td><td>100%</td></tr><tr><td>Скидка</td><td>${i>=3?'120':'x'}</td><td>15%</td></tr></table>`+(i>=1?math(`${frac(100,15)} = ${frac(800,'x')}`):''),[C('15% — это величина скидки или новая цена?',0,['Скидка','Новая цена'],'На 15% цена уменьшается. Мы сначала найдём, сколько рублей сэкономили.','Сначала находим скидку.'),N('Перемножь крест-накрест: 800 · 15 = ?',12000,'800 · (10 + 5) = 8000 + 4000.','100 · x = 12000'),N('Найди скидку: 12000 : 100 = ?',120,'Раздели на 100, передвинув запятую на два разряда влево.','Скидка 120 руб.'),N('Вычти скидку из первоначальной цены: 800 − 120 = ?',680,'От 800 отними 100 и ещё 20.','800 − 120 = 680 руб.')],'680 руб.');
 add('Пропорциональное распределение','Друзья вложили деньги в отношении 2 : 3 : 5. Их общая прибыль — 1500 рублей. Раздели прибыль пропорционально.',()=>`<div class="splitbar" aria-label="Десять долей, группы 2, 3 и 5">${'<div></div>'.repeat(10)}</div><div class="math">2 : 3 : 5</div><p class="sub" style="text-align:center">Каждая клетка — одна равная доля.</p>`,[N('Сколько всего равных долей? 2 + 3 + 5 = ?',10,'Сложи все числа в отношении.','Всего 10 долей.'),N('Сколько рублей в одной доле? 1500 : 10 = ?',150,'При делении на 10 запятая смещается влево на одну цифру.','Одна доля = 150 руб.'),N('Сколько рублей получит первый друг?',300,'У первого 2 доли: 150 · 2.','Первый: 300 руб.'),N('Сколько получит второй?',450,'У второго 3 доли: 150 · 3.','Второй: 450 руб.'),N('Сколько получит третий?',750,'У третьего 5 долей: 150 · 5.','Третий: 750 руб. Проверка: 300 + 450 + 750 = 1500.')],'300 руб., 450 руб., 750 руб.');
-let state={view:'intro',intro:0,task:0,step:0,completed:false,done:[],hints:0};let pval=14, feedback='',feedbackClass='';const key='mathExam-percent-prop-v1';try{let s=JSON.parse(localStorage.getItem(key));if(s&&s.task>=0&&s.task<tasks.length&&['intro','tasks','end'].includes(s.view)&&s.intro>=0&&s.intro<=3)state=s}catch(e){}function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
-function setState(p){Object.assign(state,p);feedback='';feedbackClass='';save();render()}
+const boardMode = (() => {
+  try {
+    return window.parent !== window && location.origin !== 'null'
+      && window.parent.location.origin === location.origin
+      && window.parent.location.pathname === '/trainers/trainer-board.html';
+  } catch {
+    return false;
+  }
+})();
+const storageKey = 'mathExam-percent-prop-v1';
+const initialProgress = () => ({view:'intro', intro:0, task:0, step:0, completed:false, done:[], hints:0});
+const initialDisplay = () => ({percent:14, draft:'', feedbackKind:''});
+const maxDraftLength = 32;
+let state = initialProgress();
+let display = initialDisplay();
+let bridge;
+
+function boundedInteger(value, max) {
+  return Number.isInteger(value) && value >= 0 && value <= max;
+}
+
+function readProgress(value) {
+  if (!value || !['intro', 'tasks', 'end'].includes(value.view)
+    || !boundedInteger(value.intro, 3) || !boundedInteger(value.task, tasks.length - 1)
+    || !boundedInteger(value.hints, Number.MAX_SAFE_INTEGER)
+    || !Array.isArray(value.done) || value.done.length > tasks.length
+    || value.done.some(task => !boundedInteger(task, tasks.length - 1))
+    || new Set(value.done).size !== value.done.length) return null;
+  const stepCount = tasks[value.task].steps.length;
+  if (!boundedInteger(value.step, stepCount) || value.completed !== (value.step === stepCount)
+    || (value.completed && !value.done.includes(value.task))
+    || (value.view === 'end' && (!value.completed || value.task !== tasks.length - 1))) return null;
+  const {view, intro, task, step, completed, done, hints} = value;
+  return {view, intro, task, step, completed, done:[...done], hints};
+}
+
+if (!boardMode) {
+  try {
+    state = readProgress(JSON.parse(localStorage.getItem(storageKey))) || state;
+  } catch {}
+}
+
+function storeProgress() {
+  if (boardMode) return;
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+}
+
+function setState(patch) {
+  Object.assign(state, patch);
+  Object.assign(display, {draft:'', feedbackKind:''});
+  storeProgress();
+  render();
+  bridge?.notifyStateChanged();
+}
+
+function validDraft(value) {
+  return typeof value === 'string' && value.length <= maxDraftLength && /^[0-9, .-]*$/.test(value);
+}
+
+function getBoardState() {
+  return {...state, done:[...state.done], ...display};
+}
+
+function applyBoardState(value) {
+  const progress = readProgress(value);
+  if (!progress || Object.keys(value).length !== 10
+    || !boundedInteger(value.percent, 100) || !validDraft(value.draft)
+    || !['', 'hint', 'error'].includes(value.feedbackKind)) throw new TypeError('Invalid percent route state');
+  const currentStep = tasks[progress.task].steps[progress.step];
+  if ((value.draft || value.feedbackKind) && (progress.view !== 'tasks' || !currentStep)
+    || (value.draft && currentStep.opts)) throw new TypeError('Invalid percent route display state');
+  state = progress;
+  display = {percent:value.percent, draft:value.draft, feedbackKind:value.feedbackKind};
+  render();
+}
 function progress(){let phase=state.view==='intro'?0:state.view==='end'?4:state.task<4?1:state.task<6?2:3;return `<div class="route" aria-hidden="true">${[0,1,2,3,4].map(i=>`<div class="${i<phase?'done':i===phase?'now':''}"></div>`).join('')}</div><div class="progress">${state.view==='intro'?'Объяснение процентов':state.view==='end'?'Маршрут завершён':`${state.done.length} из ${tasks.length} заданий завершено`}</div>`}
-const lessons=[{title:'Процент — это одна сотая часть',body:()=>`<p>Представь, что целое разделили на 100 одинаковых клеток. Каждая клетка — 1%.</p><div class="twocol"><div class="hundred" id="hundred" aria-label="Квадрат из ста клеток">${Array.from({length:100},(_,i)=>`<div class="cell ${i<pval?'on':''}"></div>`).join('')}</div><div><div class="big" id="percent-num">${pval}%</div><p id="percent-description">${pval} из 100 клеток.</p><label for="pct-range" class="sub">Передвинь ползунок</label><input type="range" id="pct-range" min="0" max="100" value="${pval}"><div class="chips">${[1,14,25,50,100].map(n=>`<button data-p="${n}">${n}%</button>`).join('')}</div></div></div><p class="worked"><b>100%</b> — всё целое. <b>50%</b> — половина. <b>1%</b> — одна сотая часть.</p><p class="sub">Попробуй 14%, как в задаче с урока, затем 100%.</p>`},{title:'Как найти часть по проценту',body:()=>`<p>Найди 20% от 150. Сначала выясни, сколько составляет 1%.</p><div class="twocol">${grid(20)}<div><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>100% = 150</b>Всё целое</div><div class="fact"><b>1% = 150 : 100 = 1,5</b>Делим на 100</div><div class="fact"><b>20% = 1,5 · 20 = 30</b>Умножаем на нужный процент</div></div></div></div>`},{title:'Как найти всё целое',body:()=>`<p>На уроке автомобиль проехал 70 км — это 14% пути.</p><div class="twocol">${grid(14)}<div><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>14% = 70 км</b>Известная часть</div><div class="fact"><b>1% = 70 : 14 = 5 км</b>Находим одну сотую</div><div class="fact"><b>100% = 5 · 100 = 500 км</b>Находим весь путь</div></div></div></div>`},{title:'Как найти процент',body:()=>`<p>Из 80 задач решено 20. Какой это процент?</p><div class="twocol">${grid(25)}<div><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>100% = 80</b>Все задачи</div><div class="fact"><b>1% = 80 : 100 = 0,8</b>Одна сотая целого</div><div class="fact"><b>20 : 0,8 = 25</b>Ответ: 25%</div></div></div></div><p class="worked">Дальше повторим умножение и деление десятичных дробей, а потом будем решать задачи через пропорции.</p>`}];
+const lessons=[{title:'Процент — это одна сотая часть',body:()=>`<p>Представь, что целое разделили на 100 одинаковых клеток. Каждая клетка — 1%.</p><div class="twocol"><div class="hundred" id="hundred" aria-label="Квадрат из ста клеток">${Array.from({length:100},(_,i)=>`<div class="cell ${i<display.percent?'on':''}"></div>`).join('')}</div><div><div class="big" id="percent-num">${display.percent}%</div><p id="percent-description">${display.percent} из 100 клеток.</p><label for="pct-range" class="sub">Передвинь ползунок</label><input type="range" id="pct-range" min="0" max="100" value="${display.percent}"><div class="chips">${[1,14,25,50,100].map(n=>`<button data-p="${n}">${n}%</button>`).join('')}</div></div></div><p class="worked"><b>100%</b> — всё целое. <b>50%</b> — половина. <b>1%</b> — одна сотая часть.</p><p class="sub">Попробуй 14%, как в задаче с урока, затем 100%.</p>`},{title:'Как найти часть по проценту',body:()=>`<p>Найди 20% от 150. Сначала выясни, сколько составляет 1%.</p><div class="twocol">${grid(20)}<div><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>100% = 150</b>Всё целое</div><div class="fact"><b>1% = 150 : 100 = 1,5</b>Делим на 100</div><div class="fact"><b>20% = 1,5 · 20 = 30</b>Умножаем на нужный процент</div></div></div></div>`},{title:'Как найти всё целое',body:()=>`<p>На уроке автомобиль проехал 70 км — это 14% пути.</p><div class="twocol">${grid(14)}<div><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>14% = 70 км</b>Известная часть</div><div class="fact"><b>1% = 70 : 14 = 5 км</b>Находим одну сотую</div><div class="fact"><b>100% = 5 · 100 = 500 км</b>Находим весь путь</div></div></div></div>`},{title:'Как найти процент',body:()=>`<p>Из 80 задач решено 20. Какой это процент?</p><div class="twocol">${grid(25)}<div><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>100% = 80</b>Все задачи</div><div class="fact"><b>1% = 80 : 100 = 0,8</b>Одна сотая целого</div><div class="fact"><b>20 : 0,8 = 25</b>Ответ: 25%</div></div></div></div><p class="worked">Дальше повторим умножение и деление десятичных дробей, а потом будем решать задачи через пропорции.</p>`}];
 function intro(){let i=state.intro,l=lessons[i];return `${progress()}<section class="panel"><div class="stage">Проценты с нуля · ${i+1} из 4</div><h1>${l.title}</h1>${l.body()}<div class="toolbar"><button id="back" ${i===0?'disabled':''}>← Назад</button><button class="primary" id="next">${i===3?'К разминке →':'Дальше →'}</button></div></section>`}
-function taskview(){let t=tasks[state.task],i=state.step;return `${progress()}<section class="panel"><div class="stage">${t.stage} · задание ${state.task+1} из ${tasks.length}</div><h2>${t.title}</h2><div class="visual">${t.visual(i)}</div><div class="steps">${t.steps.slice(0,i).map(s=>`<div class="past">✓ ${s.ex}</div>`).join('')}${state.completed?`<div class="donebox"><h3>Получилось!</h3>Ответ: <b>${t.answer}</b></div>`:`<div class="active"><div class="step-tag">ШАГ ${i+1} ИЗ ${t.steps.length}</div><h3>${t.steps[i].q}</h3>${t.steps[i].opts?`<div class="options">${t.steps[i].opts.map((x,j)=>`<button data-choice="${j}">${x}</button>`).join('')}</div>`:`<form class="answer-row" id="ansform"><input id="answer" inputmode="decimal" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ"><button class="primary" type="submit">Проверить шаг</button></form>`}<div id="feedback" role="status" class="feedback ${feedbackClass}">${feedback}</div><button class="linkbtn" id="hint">Нужна подсказка?</button></div>`}</div><div class="toolbar"><button id="explain">← К объяснениям</button>${state.completed?`<button class="primary" id="advance">${state.task===tasks.length-1?'Завершить маршрут →':'Следующее задание →'}</button>`:''}</div></section>`}
+function taskview(){let t=tasks[state.task],i=state.step;return `${progress()}<section class="panel"><div class="stage">${t.stage} · задание ${state.task+1} из ${tasks.length}</div><h2>${t.title}</h2><div class="visual">${t.visual(i)}</div><div class="steps">${t.steps.slice(0,i).map(s=>`<div class="past">✓ ${s.ex}</div>`).join('')}${state.completed?`<div class="donebox"><h3>Получилось!</h3>Ответ: <b>${t.answer}</b></div>`:`<div class="active"><div class="step-tag">ШАГ ${i+1} ИЗ ${t.steps.length}</div><h3>${t.steps[i].q}</h3>${t.steps[i].opts?`<div class="options">${t.steps[i].opts.map((x,j)=>`<button data-choice="${j}">${x}</button>`).join('')}</div>`:`<form class="answer-row" id="ansform"><input id="answer" inputmode="decimal" autocomplete="off" maxlength="${maxDraftLength}" aria-label="Твой ответ" placeholder="Ответ"><button class="primary" type="submit">Проверить шаг</button></form>`}<div id="feedback" role="status" class="feedback"></div><button class="linkbtn" id="hint">Нужна подсказка?</button></div>`}</div><div class="toolbar"><button id="explain">← К объяснениям</button>${state.completed?`<button class="primary" id="advance">${state.task===tasks.length-1?'Завершить маршрут →':'Следующее задание →'}</button>`:''}</div></section>`}
 function endview(){return `${progress()}<section class="panel"><h1>Маршрут пройден!</h1><p>Ты закончил ${state.done.length} из ${tasks.length} заданий. Теперь попробуй решить домашнюю работу самостоятельно.</p><p class="worked">Запомни: 100% — целое. В пропорции сохраняй одинаковый порядок величин, затем перемножай крест-накрест.</p><button class="primary" id="restart">Начать заново</button></section>`}
-function updateGrid(v){pval=Number(v);$('#pct-range').value=pval;$('#percent-num').textContent=pval+'%';$('#percent-description').textContent=pval+' из 100 клеток.';document.querySelectorAll('#hundred .cell').forEach((e,i)=>e.classList.toggle('on',i<pval))}
-function showFeedback(msg,kind){feedback=msg;feedbackClass=kind;const e=$('#feedback');e.textContent=msg;e.className='feedback '+kind}
-function check(val){let t=tasks[state.task],s=t.steps[state.step];let correct;if(s.opts){correct=typeof s.a==='number'&&s.opts[0].match(/^\d+$/)?Number(s.opts[val])===s.a:val===s.a;}else{let v=String(val).trim().replace(',','.');correct=/^-?\d+(\.\d+)?$/.test(v)&&Math.abs(Number(v)-s.a)<1e-8;}if(!correct){showFeedback('Пока не получилось. '+s.h,'error');return;}let next=state.step+1;if(next===t.steps.length){let done=Array.from(new Set([...state.done,state.task]));setState({step:next,completed:true,done});}else{setState({step:next});const a=$('#answer');if(a)a.focus()}}
-function render(){$('#app').innerHTML=state.view==='intro'?intro():state.view==='tasks'?taskview():endview();if(state.view==='intro'){let i=state.intro;$('#back').onclick=()=>setState({intro:i-1});$('#next').onclick=()=>i<3?setState({intro:i+1}):setState({view:'tasks'});if(i===0){$('#pct-range').oninput=e=>updateGrid(e.target.value);document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>updateGrid(b.dataset.p))}}else if(state.view==='tasks'){$('#explain').onclick=()=>setState({view:'intro',intro:0});if(state.completed){$('#advance').onclick=()=>state.task===tasks.length-1?setState({view:'end'}):setState({task:state.task+1,step:0,completed:false})}else{if($('#ansform'))$('#ansform').onsubmit=e=>{e.preventDefault();check($('#answer').value)};document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>check(Number(b.dataset.choice)));$('#hint').onclick=()=>{state.hints++;save();showFeedback(tasks[state.task].steps[state.step].h,'hint')}}}else $('#restart').onclick=()=>setState({view:'intro',intro:0,task:0,step:0,completed:false,done:[],hints:0})}
+function updateGrid(value) {
+  display.percent = Number(value);
+  $('#pct-range').value = display.percent;
+  $('#percent-num').textContent = display.percent + '%';
+  $('#percent-description').textContent = display.percent + ' из 100 клеток.';
+  document.querySelectorAll('#hundred .cell').forEach((cell, index) => {
+    cell.classList.toggle('on', index < display.percent);
+  });
+  bridge?.notifyStateChanged();
+}
+
+function renderFeedback() {
+  const feedback = $('#feedback');
+  const {feedbackKind} = display;
+  const hint = tasks[state.task].steps[state.step].h;
+  feedback.textContent = feedbackKind === 'error' ? 'Пока не получилось. ' + hint : feedbackKind ? hint : '';
+  feedback.className = 'feedback ' + feedbackKind;
+}
+
+function showFeedback(kind) {
+  display.feedbackKind = kind;
+  renderFeedback();
+  bridge?.notifyStateChanged();
+}
+
+function check(val){let t=tasks[state.task],s=t.steps[state.step];let correct;if(s.opts){correct=typeof s.a==='number'&&s.opts[0].match(/^\d+$/)?Number(s.opts[val])===s.a:val===s.a;}else{let v=String(val).trim().replace(',','.');correct=/^-?\d+(\.\d+)?$/.test(v)&&Math.abs(Number(v)-s.a)<1e-8;}if(!correct){showFeedback('error');return;}let next=state.step+1;if(next===t.steps.length){let done=Array.from(new Set([...state.done,state.task]));setState({step:next,completed:true,done});}else{setState({step:next});const a=$('#answer');if(a)a.focus()}}
+function render() {
+  $('#app').innerHTML = state.view === 'intro' ? intro() : state.view === 'tasks' ? taskview() : endview();
+  if (state.view === 'intro') {
+    $('#back').onclick = () => setState({intro:state.intro - 1});
+    $('#next').onclick = () => state.intro < 3 ? setState({intro:state.intro + 1}) : setState({view:'tasks'});
+    if (state.intro === 0) {
+      $('#pct-range').oninput = event => updateGrid(event.target.value);
+      document.querySelectorAll('[data-p]').forEach(button => button.onclick = () => updateGrid(button.dataset.p));
+    }
+    return;
+  }
+  if (state.view === 'end') {
+    $('#restart').onclick = () => setState(initialProgress());
+    return;
+  }
+  $('#explain').onclick = () => setState({view:'intro', intro:0});
+  if (state.completed) {
+    $('#advance').onclick = () => state.task === tasks.length - 1 ? setState({view:'end'})
+      : setState({task:state.task + 1, step:0, completed:false});
+    return;
+  }
+  const answer = $('#answer');
+  if (answer) {
+    answer.value = display.draft;
+    answer.oninput = () => {
+      if (!boardMode) return;
+      display.draft = answer.value.replace(/[^0-9, .-]/g, '').slice(0, maxDraftLength);
+      bridge?.notifyStateChanged();
+    };
+    $('#ansform').onsubmit = event => {
+      event.preventDefault();
+      check(answer.value);
+    };
+  }
+  document.querySelectorAll('[data-choice]').forEach(button => button.onclick = () => check(Number(button.dataset.choice)));
+  $('#hint').onclick = () => {
+    state.hints = Math.min(state.hints + 1, Number.MAX_SAFE_INTEGER);
+    storeProgress();
+    showFeedback('hint');
+  };
+  renderFeedback();
+}
+
 render();
+if (boardMode && window.MathExamBoard) {
+  const {trainerId, version, stateSchemaVersion, bridgeProtocolVersion} = JSON.parse($('#board-preparation').textContent);
+  if (bridgeProtocolVersion !== window.MathExamBoard.PROTOCOL_VERSION) throw new Error('Incompatible board bridge');
+  bridge = window.MathExamBoard.register({
+    id: trainerId,
+    version,
+    stateSchemaVersion,
+    parentOrigin: location.origin,
+    getState: getBoardState,
+    applyState: applyBoardState
+  });
+}
 </script></body></html>

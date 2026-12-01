@@ -1,0 +1,36 @@
+name: Trainer board preparation
+on:
+  pull_request:
+    paths:
+      - 'tools/trainer-board-prep/**'
+      - 'tools/trainer-inventory/index.mjs'
+      - 'tools/board-platform-preflight.cjs'
+      - 'tools/fixtures/board-registry-transitions.json'
+      - 'trainers/proportions-percent-route-6.html'
+      - 'trainers/board-*'
+      - 'trainers/trainer-board.html'
+      - 'board-server/**'
+      - '.github/workflows/trainer-board-preparation.yml'
+permissions:
+  contents: read
+jobs:
+  local-board-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Install local test dependencies
+        run: |
+          npm ci --prefix board-server --include=optional --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/board-qa" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          echo "NODE_PATH=$RUNNER_TEMP/board-qa/node_modules" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/board-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Inspect registry and test the paired lesson
+        run: |
+          node --test tools/trainer-board-prep/cli.test.mjs board-server/test/trainer-registry.test.js
+          node tools/trainer-board-prep/cli.mjs plan proportions-percent-route-6 --verify

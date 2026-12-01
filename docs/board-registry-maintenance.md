@@ -33,3 +33,6 @@ remain strict.
 After merging, deployment of both the static site and board server must be
 verified; check registry digest/health and a real two-client lesson before
 claiming synchronization works in production.
+
+For a local preparation plan and a tested registry and board-picker patch, see
+[trainer board preparation](tasks/TRAINER_BOARD_PREPARATION_20261201.md).
