@@ -3427,6 +3427,12 @@
       "afterSha256": "466ee3a6709580639a043ed993be2e9d660077a2ed56fe6010757b183bb34cdb",
       "placement": "before-head-close",
       "sourceSha": "7cc80da9cfadc6891d55b1ab037d123aeb7a8e1a"
+    },
+    "school/nelin/index.html": {
+      "beforeSha256": "01672abc0401870fa11f253528777c3d877dd0e7dc3a7ca1881127415a2c6f84",
+      "afterSha256": "c08bc8f9d111d8bd667b85c6fdf98b6055e6fab4c788083d846e72199702846e",
+      "placement": "before-head-close",
+      "sourceSha": "1f09674ce1b93ce158b4c4c37698bad166f77248"
     }
   },
   "provenance": {
@@ -4103,7 +4109,8 @@
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
     "foundations/fraction-studio.html": "index.html",
     "courses/mordkovich-10/index.html": "courses/index.html",
-    "trainers/nikolsky7-2013/index.html": "courses/index.html"
+    "trainers/nikolsky7-2013/index.html": "courses/index.html",
+    "school/nelin/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7470,6 +7477,14 @@
         "school/peterson-review/index.html"
       ],
       "reason": "Cover the semester review linked from both Peterson courses in the public catalog and listed in the sitemap."
+    },
+    {
+      "sourceBaseSha": "1f09674ce1b93ce158b4c4c37698bad166f77248",
+      "task": "docs/tasks/NELIN_LAZAREV_FIRST_SEMESTER_20261202.md",
+      "addedPages": [
+        "school/nelin/index.html"
+      ],
+      "reason": "Two edition-specific algebra routes share one public entrance and the existing navigator."
     }
   ]
 }

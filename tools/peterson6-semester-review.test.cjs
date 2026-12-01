@@ -39,6 +39,29 @@ function visit(grade, hash = '', saved = null) {
   dom.window.eval(app);
   return dom;
 }
+const catalog = new JSDOM(read('index.html'), {
+  url: 'https://mathexam.space/school/#books', runScripts: 'outside-only'
+});
+const window = catalog.window;
+window.TextEncoder = TextEncoder;
+window.scrollTo = () => {};
+window.HTMLElement.prototype.scrollIntoView = () => {};
+for (const script of window.document.querySelectorAll('script[defer][src]')) {
+  const pathname = new URL(script.src).pathname;
+  if (!pathname.startsWith('/assets/')) window.eval(read('..' + pathname));
+}
+const entry = 'a[href="/school/peterson-review/"]';
+assert(window.document.querySelector('#main .card ' + entry));
+window.history.replaceState(null, '', '#book/peterson');
+window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+assert(window.document.querySelector('#main ' + entry));
+assert.match(window.document.querySelector('#main').textContent, /2019/);
+catalog.window.close();
+const gradeChoice = new JSDOM(read('peterson-review/index.html'));
+for (const grade of [5, 6]) {
+  assert(gradeChoice.window.document.querySelector('#choose a[href="?grade=' + grade + '"]'));
+}
+gradeChoice.window.close();
 for (const [grade, fixtures] of Object.entries(answers)) {
   const home = new JSDOM(read('peterson' + grade + '/index.html'));
   assert.ok(home.window.document.querySelector('a[href="/school/peterson-review/?grade=' + grade + '"]'));

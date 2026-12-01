@@ -52,6 +52,8 @@ const catalogue=process.argv.includes('--nikolsky7-2013')?{
   directory:'nikolsky7-2013',entries:[[99,16,16]],search:'nikolsky7-2013',match:'первое полугодие',lesson:'99-4',chart:'.decimal-model',storage:'math:nikolsky7-2013:v1:'
 }:process.argv.includes('--kolmogorov')?{
   directory:'kolmogorov',entries:[[17,44,10]],search:'Колмогоров',match:'изменение функций',lesson:'17-7',chart:'svg[aria-label*="График по формуле"]',storage:'math:kolmogorov:v1:'
+}:process.argv.includes('--merzlyak8-2022')?{
+  directory:'merzlyak8-2022',entries:[[64,24,5]],search:'merzlyak8-2022',match:'пять самопроверок',lesson:'64-12',chart:'svg[aria-label*="Координата"]',storage:'math:merzlyak8-2022:v1:'
 }:process.argv.includes('--makarychev9-2017')?{
   directory:'makarychev9-2017',entries:[[50,36,36]],search:'makarychev9-2017',match:'36 пунктов',lesson:'50-4',chart:'svg[aria-label*="раскрытия скобок"]',storage:'math:makarychev9-2017:v1:'
 }:process.argv.includes('--merzlyak9-2014')?{

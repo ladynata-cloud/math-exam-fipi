@@ -188,7 +188,7 @@
   algebra.verifiedSource=algebra.source.source_url; algebra.sourceLabel='Открыть карточку издания 2022 года';
   algebra.status='Практика по 24 из 24 параграфов';
   algebra.note='Найди свой параграф по печатной странице. Для каждого выбран авторский урок MathExam по указанному навыку. По ссылке «Решать на общей доске» открывается та же задача и её пошаговый разбор.';
-  algebra.remaining='У параграфов 11, 13, 14 и 23 сейчас доступна самостоятельная тренировка. В указателе по каждому параграфу выбран один навык.';
+  algebra.remaining='У параграфов 11, 13, 14 и 23 сейчас доступна самостоятельная тренировка. Пять параграфов дополнены самопроверкой. При темпе 3 часа в неделю первые 44 занятия занимают повторение, входная работа и глава 1. Затем § 11 занимает занятия 45–47, а с занятия 48 начинается § 12. Темп вашего класса может отличаться.';
   const algebraRows=[
     [1,5,'sec-domain','p01','Подставь заданное значение в дробь, вычисли числитель и сократи результат.'],
     [2,10,'core-fraction-reduce','p02','Сократи дробь с общим множителем и сохрани ограничения.'],
@@ -215,11 +215,91 @@
     [23,188,'m9f-biquadratic',null,'Введи новую переменную в биквадратном уравнении и вернись к исходной.'],
     [24,197,'m9f-work-equation','p27','Запиши рациональное уравнение по условию задачи и проверь ответ.']
   ];
+  const checkpointTitles = {
+    7:'Равносильность уравнений', 9:'Стандартный вид после деления',
+    10:'Гипербола и прямая', 11:'Обе ветви параболы', 12:'Корень между целыми'
+  };
   algebra.mapping=algebraRows.map(([section,page,skill,lesson,focus])=>({
     section,page,skill,focus,part:1,coverage:'partial',seed:0,
+    checkpoint:checkpointTitles[section] ? {
+      title:checkpointTitles[section], href:'../trainers/merzlyak8-2022/index.html#lesson/64-'+section
+    } : null,
     externalPath:lesson?'makarychev8/index.html#lesson/'+lesson+'/0':null,
     boardPath:lesson?'/trainers/makarychev8.html#lesson/'+lesson+'/0':null
   }));
+  // Rubin–Chulkov. Each section and printed page belongs to this edition.
+  // Practice targets a particular skill inside that section.
+  const rubin = [
+    [94, 'https://www.alleng.org/d/math/math1586.htm', [
+      [1.1,8,'alg-variable','Подставь отрицательное число вместо переменной.'],
+      [1.2,15,'sec-powers','Собери произведение одинаковых множителей.'],
+      [1.6,39,'sec-powers','Умножь одночлены, отдельно вычисляя коэффициент и показатели.',true],
+      [1.8,48,'alg-identity','Найди и сложи коэффициенты при одинаковой буквенной части.'],
+      [2.2,57,'sec-polynomial','Раскрой скобки и собери подобные слагаемые.'],
+      [2.3,63,'core-brackets','Примени распределительное свойство к каждому слагаемому.'],
+      [3.1,77,'sec-square','Собери три слагаемых квадрата двучлена.'],
+      [3.2,85,'m9f-complete-square','Выдели квадрат двучлена, сохраняя значение выражения.']
+    ]],
+    [74, 'https://videouroki.net/razrabotki/raznoe-12/8-class/?uc=513&uct=40763', [
+      [1.1,7,'sec-domain','Найди запрещённые значения переменной.'],
+      [1.2,14,'core-fraction-reduce','Выдели общий множитель и укажи ограничение перед сокращением.'],
+      [1.3,20,'core-fraction-add','Приведи дроби к одному знаменателю.'],
+      [1.4,31,'core-fraction-divide','Раздели рациональные дроби и восстанови все ограничения.',true],
+      [2.3,78,'sec-line','Проследи, как изменение аргумента меняет значение линейной функции.'],
+      [2.4,86,'sec-parabola','Сопоставь значение аргумента и ординату точки параболы.'],
+      [2.5,90,'m9f-inverse','Проверь точку на графике обратной пропорциональности.'],
+      [3.1,100,'sec-root','Найди неотрицательное число по его квадрату.'],
+      [3.4,115,'core-radical-extract','Выдели полный квадрат под знаком корня.']
+    ]],
+    [54, 'https://my-uchebnik.ru/book/algebra/5/algebra-00000045.htm', [
+      [1.1,8,'m9f-complete-square','Выдели полный квадрат в трёхчлене.'],
+      [1.2,15,'m9f-parabola-coefficient','Восстанови коэффициент по точке параболы.'],
+      [1.3,26,'m9f-shift-vertex','Прочитай координаты вершины после сдвига.'],
+      [1.4,34,'m9f-quadratic-vertex','Найди вершину по коэффициентам.'],
+      [2.3,59,'sec-intervals','Отметь интервалы и их границы.'],
+      [2.5,76,'m9f-quadratic-sign','Выбери участок параболы выше или ниже оси.'],
+      [2.6,86,'m9f-interval-product','Определи знак произведения между нулями.'],
+      [2.7,92,'core-rational-inequality','Отличи нуль числителя от запрещённой точки знаменателя.',true],
+      [2.8,105,'core-inequality-system','Найди общую часть двух решений.']
+    ]],
+    [29, 'https://my-uchebnik.ru/book/algebra/5/algebra-00000021.htm', [
+      [4,28,'m9f-induction-step','Сделай переход от утверждения для k к утверждению для k + 1.'],
+      [5,38,'core-combinations','Реши, влияет ли порядок выбора на число сочетаний.'],
+      [8,57,'sec-linear','Примени одно и то же обратимое преобразование к обеим частям.'],
+      [10,72,'core-absolute-equation','Разбери два случая знака под модулем.'],
+      [11,99,'alg-rational','Подбери частное для отрицательного делимого и неотрицательного остатка.',true],
+      [12,104,'sec-powers','Вычисли остаток произведения по остаткам множителей.',true],
+      [16,135,'sec-polynomial','Приведи многочлен к стандартному виду.'],
+      [19,151,'sec-polynomial','Восстанови остаток при делении многочлена на линейный двучлен.',true],
+      [21,158,'core-viete','Используй сумму и произведение корней квадратного уравнения.']
+    ]],
+    [5, 'https://my-uchebnik.ru/book/algebra/5/algebra-00000004.htm', [
+      [1.1,4,'sec-powers','Проверь свойства натуральных степеней на примерах.'],
+      [1.2,12,'sec-root','Разбери случай квадратного корня.'],
+      [1.3,22,'core-radical-product','Примени свойства корней на примере корней второй степени.'],
+      [1.4,29,'core-power-domain','Свяжи числитель и знаменатель показателя с возведением в степень и извлечением корня.',true],
+      [1.6,58,'sec-logarithm','Восстанови показатель по основанию и результату.'],
+      [1.7,71,'core-log-domain','Укажи, при каких аргументах логарифм определён.'],
+      [2.2,98,'core-integral','Вычисли определённый интеграл как накопленное изменение.'],
+      [3.1,119,'core-log-equation','Реши логарифмическое уравнение и проверь допустимость корня.'],
+      [3.2,125,'core-log-inequality','Сопоставь направление неравенства и основание логарифма.']
+    ]]
+  ];
+  for (const [source, toc, rows] of rubin) {
+    const book = C.books.find(item => item.id === 'source-' + source);
+    book.verifiedSource = toc;
+    book.alsoShowGradeRoute = true;
+    book.sourceLabel = 'Оглавление этого издания';
+    book.workshopRoute = String(book.grade);
+    book.note = 'Найди пункт по номеру и печатной странице. В каждой строке указано, какой навык можно здесь отработать.';
+    book.status = 'Практика по выбранным пунктам: ' + rows.length;
+    book.remaining = 'Полный набор упражнений и календарный план полугодия пока не собраны.';
+    book.mapping = rows.map(([section,page,skill,focus,hasWorkshop]) => ({
+      section, page, focus, skill, part: 1, coverage: 'partial', seed: 0,
+      ...(hasWorkshop ? {externalPath: 'rubin/practice.html#' + source + '-' + section} : {})
+    }));
+  }
+
   const grade9=C.books.find(b=>b.id==='source-55');
   grade9.totalPoints=26; grade9.workshopRoute='9';
   grade9.verifiedSource='https://pdf.my-uchebnik.ru/pdf/algebra/00000040.pdf';
@@ -321,4 +401,220 @@
     return {paragraph,section,page,title,focus,skill,part:1,seed:0,coverage:own?'module':'partial',
       externalPath:'..' + target, boardPath:own ? target : null};
   });
+})();
+
+(function () {
+  'use strict';
+  const curriculum = window.WorkshopCurriculum;
+  if (!curriculum) return;
+  function linkEdition(number, chapters) {
+    const book = curriculum.books.find(b => b.id === 'source-' + number);
+    const source = curriculum.sources.find(s => s.number === number);
+    book.mapping = chapters.flatMap(([chapter, rows]) => rows.map(([section, page, externalPath, focus]) => ({
+      section, page, externalPath, focus, coverage: 'partial', printLabel: 'Глава ' + chapter + ', § ' + section
+    })));
+    book.verifiedSource = source.source_url.replace('/algebra/1/', '/algebra/5/');
+    book.sourceLabel = 'Оглавление этого издания';
+    book.common = false;
+    book.status = 'Сверенные темы: ' + book.mapping.length;
+    book.note = 'Выбери главу и параграф своего издания. Страница указывает место темы в печатной книге. Ссылка ведёт к упражнению по указанному навыку.';
+    book.remaining = 'В общих мастерских упражнения имеют собственную нумерацию. Указатель охватывает выбранные параграфы.';
+  }
+  linkEdition(100, [
+    ['I', [
+      [1, 6, "makarychev7/index.html#lesson/p02/0", "Порядок действий в числовом выражении"],
+      [2, 13, "makarychev7/index.html#lesson/p03/2", "Подстановка отрицательного числа вместо буквы"],
+      [3, 18, "makarychev7/index.html#lesson/p10/3", "Как выразить время из формулы пути"],
+      [4, 23, "makarychev7/index.html#lesson/p05/2", "Удобная перестановка множителей"],
+      [5, 29, "makarychev7/index.html#lesson/p06/1", "Что меняет минус перед скобками"],
+    ]],
+    ['II', [
+      [6, 42, "makarychev7/index.html#lesson/p07/2", "Проверка корня подстановкой"],
+      [7, 46, "makarychev7/index.html#lesson/p08/3", "Уравнение со скобками"],
+      [8, 53, "makarychev7/index.html#lesson/p09/2", "Уравнение для сторон прямоугольника"],
+    ]],
+    ['III', [
+      [9, 66, "makarychev7/index.html#lesson/p18/2", "Квадрат числа и минус перед квадратом"],
+      [10, 73, "makarychev7/index.html#lesson/p19/1", "Частное степеней с одинаковым основанием"],
+      [11, 82, "makarychev7/index.html#lesson/p21/0", "Коэффициент в стандартной записи"],
+      [12, 86, "makarychev7/index.html#lesson/p22/2", "Произведение двух одночленов"],
+      [13, 89, "makarychev7/index.html#lesson/p25/3", "Определение степени многочлена"],
+      [14, 93, "makarychev7/index.html#lesson/p25/2", "Две группы подобных слагаемых"],
+      [15, 97, "makarychev7/index.html#lesson/p26/1", "Вычитание многочлена со сменой знаков"],
+      [16, 101, "makarychev7/index.html#lesson/p27/1", "Распределение отрицательного множителя"],
+      [17, 104, "makarychev7/index.html#lesson/p29/2", "Раскрытие произведения двух скобок"],
+      [18, 109, "kolyagin-practice/index.html#lesson/100-18", "Деление на одночлен по слагаемым"],
+    ]],
+    ['IV', [
+      [19, 120, "makarychev7/index.html#lesson/p28/0", "Разложение с общим множителем"],
+      [20, 124, "makarychev7/index.html#lesson/p30/0", "Сборка общих скобок группировкой"],
+      [21, 128, "makarychev7/index.html#lesson/p35/0", "Два множителя разности квадратов"],
+      [22, 132, "makarychev7/index.html#lesson/p32/0", "Средний член квадрата двучлена"],
+      [23, 138, "makarychev7/index.html#lesson/p38/0", "Несколько шагов разложения на множители"],
+    ]],
+  ]);
+  linkEdition(79, [
+    ['I', [
+      [1, 6, "index.html#lesson/m9f-negative-compare", "Сравнение двух отрицательных чисел"],
+      [2, 14, "makarychev8/index.html#lesson/p34/3", "Сравнение двух обыкновенных дробей"],
+      [3, 17, "makarychev8/index.html#lesson/p35/0", "Знак неравенства после умножения на минус один"],
+      [4, 24, "makarychev8/index.html#lesson/p36/1", "Почленное умножение положительных неравенств"],
+      [5, 30, "makarychev8/index.html#lesson/p38/0", "Включена ли граничная точка в луч"],
+      [6, 34, "makarychev8/index.html#lesson/p39/2", "Линейное условие на неизвестное"],
+      [7, 38, "makarychev8/index.html#lesson/p39/0", "Деление неравенства на отрицательный коэффициент"],
+      [8, 47, "makarychev8/index.html#lesson/p40/0", "Пересечение двух лучей"],
+      [9, 54, "makarychev8/index.html#lesson/p40/3", "Решение системы и запись промежутка"],
+      [10, 61, "index.html#lesson/v6f-absolute-roots", "Как найти все числа с данным модулем"],
+    ]],
+    ['II', [
+      [11, 76, "index.html#lesson/m9f-absolute-error", "Расстояние от приближения до точного значения"],
+      [12, 80, "index.html#lesson/m9f-error-bound", "Границы по известной погрешности"],
+      [13, 85, "index.html#lesson/m9f-rounding", "Округление и возможная ошибка"],
+      [14, 89, "index.html#lesson/m9f-relative-error", "Доля ошибки в точной величине"],
+      [15, 92, "makarychev8/index.html#lesson/p10/1", "Оценка суммы с предварительным округлением"],
+      [16, 100, "index.html#lesson/v5f-calculator-order", "План вычисления на калькуляторе"],
+      [17, 106, "makarychev8/index.html#lesson/p49/4", "От стандартной записи к значению числа"],
+      [18, 111, "kolyagin-practice/index.html#lesson/79-18", "Клавиши квадрата и обратного числа"],
+      [19, 115, "kolyagin-practice/index.html#lesson/79-19", "Промежуточный результат и обратный ход команд"],
+    ]],
+    ['III', [
+      [20, 125, "makarychev8/index.html#lesson/p11/2", "Сумма арифметических квадратных корней"],
+      [21, 128, "makarychev8/index.html#lesson/p10/0", "Рациональные числа в множестве действительных"],
+      [22, 135, "makarychev8/index.html#lesson/p16/1", "Как знак переменной влияет на корень квадрата"],
+      [23, 140, "makarychev8/index.html#lesson/p15/0", "Корень произведения неотрицательных чисел"],
+      [24, 146, "makarychev8/index.html#lesson/p15/1", "Корень из дроби с квадратами в числителе и знаменателе"],
+    ]],
+  ]);
+  linkEdition(56, [
+    ['I', [
+      [1, 5, "makarychev8/index.html#lesson/p47/1", "Отрицательное основание и целый показатель"],
+      [2, 11, "alimov10-11/index.html#lesson/p04/0", "Вычисление арифметического квадратного и кубического корней"],
+      [3, 16, "nikolsky10/index.html#lesson/p27/2", "Произведение двух кубических корней"],
+      [4, 21, "nikolsky10/index.html#lesson/p31/0", "Дробный показатель через корень четвёртой степени"],
+      [5, 29, "kolyagin-practice/index.html#lesson/56-5", "Границы значений квадрата и куба на отрезке"],
+    ]],
+    ['II', [
+      [6, 42, "makarychev8/index.html#lesson/p42/2", "Запрещённое значение аргумента дроби"],
+      [7, 48, "makarychev8/index.html#lesson/p43/3", "Сравнение значений убывающей линейной функции"],
+      [8, 53, "index.html#lesson/m9f-even-odd", "Проверка чётности по формуле и области определения"],
+      [9, 59, "makarychev8/index.html#lesson/p08/0", "Точка на графике обратной пропорциональности"],
+      [10, 66, "makarychev8/index.html#lesson/p12/3", "Уравнение с квадратом сдвинутого аргумента"],
+    ]],
+    ['III', [
+      [11, 78, "index.html#lesson/m9f-sequence-formula", "Переход от номера к члену последовательности"],
+      [12, 87, "index.html#lesson/m9f-arithmetic-term", "Разность и общий член арифметической прогрессии"],
+      [13, 91, "index.html#lesson/m9f-arithmetic-sum", "Сумма последовательных членов арифметической прогрессии"],
+      [14, 96, "index.html#lesson/m9f-geometric-term", "Восстановление знаменателя по соседним членам"],
+      [15, 105, "index.html#lesson/m9f-geometric-sum", "Сумма конечной геометрической прогрессии"],
+    ]],
+  ]);
+  linkEdition(35, [
+    ['I', [
+      [2, 9, "makarychev7/index.html#lesson/p43/0", "Решение линейной системы подстановкой"],
+      [3, 16, "makarychev8/index.html#lesson/p39/0", "Неравенство с отрицательным коэффициентом"],
+      [4, 21, "makarychev7/index.html#lesson/p16/0", "Значения линейной функции"],
+      [5, 28, "makarychev8/index.html#lesson/p15/2", "Произведение квадратных корней"],
+      [6, 32, "makarychev8/index.html#lesson/p21/0", "Нахождение корней с помощью дискриминанта"],
+      [7, 38, "index.html#lesson/m9f-quadratic-vertex", "Поиск вершины параболы"],
+      [8, 43, "index.html#lesson/m9f-quadratic-sign", "Знак квадратного трёхчлена между корнями"],
+      [9, 47, "makarychev8/index.html#lesson/p42/3", "Область определения графика с корнем"],
+      [10, 54, "index.html#lesson/m9f-geometric-decay", "Последовательное уменьшение величины на заданный процент"],
+      [12, 61, "alimov10-11/index.html#lesson/p74/0", "Пересечение двух конечных множеств"],
+    ]],
+    ['II', [
+      [2, 78, "makarychev7/index.html#lesson/p31/1", "Деление отрицательного числа с остатком"],
+      [4, 83, "nikolsky10/index.html#lesson/p09/0", "Остаток большой степени по модулю"],
+      [5, 86, "nikolsky10/index.html#lesson/p10/1", "Существование целочисленных решений"],
+    ]],
+    ['III', [
+      [2, 97, "kolyagin-practice/index.html#lesson/35-2", "Схема Горнера с пропущенной степенью"],
+      [3, 99, "nikolsky10/index.html#lesson/p14/1", "Вычисление остатка по теореме Безу"],
+      [4, 102, "nikolsky10/index.html#lesson/p14/2", "Выбор коэффициента для делимости на двучлен"],
+      [10, 120, "nikolsky10/index.html#lesson/p17/0", "Система рациональных уравнений"],
+    ]],
+    ['IV', [
+      [2, 133, "alimov10-11/index.html#lesson/p03/0", "Сумма бесконечной убывающей геометрической прогрессии"],
+      [3, 140, "alimov10-11/index.html#lesson/p04/0", "Корни чётной и нечётной степени"],
+      [4, 148, "nikolsky10/index.html#lesson/p31/1", "Степень с отрицательным дробным показателем"],
+    ]],
+  ]);
+  linkEdition(36, [
+    ['I', [
+      [1, 5, "alimov10-11/index.html#lesson/p01/0", "Десятичная запись в виде несократимой дроби"],
+      [2, 8, "alimov10-11/index.html#lesson/p03/0", "Сумма бесконечной геометрической прогрессии"],
+      [3, 15, "alimov10-11/index.html#lesson/p02/0", "Оценка корня соседними целыми"],
+      [4, 18, "alimov10-11/index.html#lesson/p04/0", "Различие квадратного и кубического корней"],
+      [5, 25, "nikolsky10/index.html#lesson/p31/0", "Значение степени с дробным показателем"],
+      [6, 32, "nikolsky10/index.html#lesson/p37/0", "Сравнение степеней с иррациональным показателем"],
+    ]],
+    ['II', [
+      [7, 43, "alimov10-11/index.html#lesson/p11/0", "Значение показательной функции при отрицательном аргументе"],
+      [8, 51, "alimov10-11/index.html#lesson/p12/0", "Приведение показательного уравнения к одному основанию"],
+    ]],
+    ['III', [
+      [9, 60, "nikolsky10/index.html#lesson/p23/0", "Множество значений четвёртой степени"],
+      [10, 66, "alimov10-11/index.html#lesson/p07/0", "Значение обратной функции"],
+      [11, 71, "alimov10-11/index.html#lesson/p08/0", "Равносильное преобразование неравенства"],
+      [12, 77, "alimov10-11/index.html#lesson/p09/0", "Уравнение с квадратным корнем"],
+      [13, 81, "alimov10-11/index.html#lesson/p10/0", "Решение неравенства с корнем с учётом области определения"],
+    ]],
+    ['IV', [
+      [14, 92, "alimov10-11/index.html#lesson/p15/0", "Восстановление показателя степени по логарифму"],
+      [15, 96, "alimov10-11/index.html#lesson/p16/0", "Сложение логарифмов одного основания"],
+      [16, 100, "alimov10-11/index.html#lesson/p17/0", "Десятичный и натуральный логарифмы в одном выражении"],
+      [17, 105, "alimov10-11/index.html#lesson/p18/0", "Аргумент логарифмической функции по ординате"],
+      [18, 111, "alimov10-11/index.html#lesson/p19/0", "Сдвиг аргумента в логарифмическом уравнении"],
+      [19, 117, "alimov10-11/index.html#lesson/p20/0", "Границы решения логарифмического неравенства"],
+    ]],
+  ]);
+  linkEdition(15, [
+    ['I', [
+      [1, 3, "alimov10-11/index.html#lesson/p38/0", "Множество значений преобразованного синуса"],
+      [2, 7, "alimov10-11/index.html#lesson/p39/0", "Основной период синуса с множителем при аргументе"],
+      [3, 12, "alimov10-11/index.html#lesson/p40/0", "Максимум функции с косинусом"],
+      [4, 19, "alimov10-11/index.html#lesson/p41/0", "Минимум функции с синусом"],
+      [5, 26, "alimov10-11/index.html#lesson/p42/0", "Период тангенса с удвоенным аргументом"],
+      [6, 33, "alimov10-11/index.html#lesson/p43/0", "Главное значение арксинуса"],
+    ]],
+    ['II', [
+      [1, 44, "alimov10-11/index.html#lesson/p76/0", "Предел отношения линейных выражений от номера члена"],
+      [2, 53, "kolyagin-practice/index.html#lesson/15-2", "Предел в выколотой точке"],
+      [3, 60, "kolyagin-practice/index.html#lesson/15-3", "Непрерывность на стыке двух ветвей"],
+      [4, 66, "alimov10-11/index.html#lesson/p44/0", "Производная квадрата по определению"],
+      [5, 69, "alimov10-11/index.html#lesson/p46/0", "Производная квадрата линейной функции"],
+      [6, 74, "alimov10-11/index.html#lesson/p45/0", "Производная степенной функции в точке"],
+      [7, 78, "alimov10-11/index.html#lesson/p47/0", "Производная синуса сложного аргумента"],
+      [8, 84, "alimov10-11/index.html#lesson/p48/0", "Наклон касательной к параболе"],
+    ]],
+    ['III', [
+      [1, 98, "alimov10-11/index.html#lesson/p49/0", "Где убывание сменяется возрастанием"],
+      [2, 102, "alimov10-11/index.html#lesson/p50/0", "Значение функции в точке минимума"],
+      [3, 107, "alimov10-11/index.html#lesson/p52/0", "Сравнение значений на отрезке"],
+      [4, 113, "alimov10-11/index.html#lesson/p53/0", "Абсцисса точки перегиба"],
+      [5, 118, "alimov10-11/index.html#lesson/p51/0", "Значение функции в критической точке"],
+    ]],
+  ]);
+  linkEdition(16, [
+    ['I', [
+      [1, 3, "kolyagin-practice/index.html#lesson/16-1", "Односторонние пределы и непрерывность"],
+      [2, 11, "alimov10-11/index.html#lesson/p44/0", "Производная в точке как предел отношения приращений"],
+      [3, 14, "alimov10-11/index.html#lesson/p46/0", "Производная сложной функции"],
+      [4, 19, "alimov10-11/index.html#lesson/p45/0", "Значение производной степенной функции"],
+      [5, 23, "alimov10-11/index.html#lesson/p47/0", "Дифференцирование синуса"],
+      [6, 28, "alimov10-11/index.html#lesson/p48/0", "Геометрический смысл производной на параболе"],
+      [7, 36, "alimov10-11/index.html#lesson/p49/0", "Точка смены монотонности"],
+      [8, 40, "alimov10-11/index.html#lesson/p50/0", "Минимум квадратичной функции"],
+      [9, 45, "alimov10-11/index.html#lesson/p51/0", "Исследование графика по критическим точкам"],
+      [10, 50, "alimov10-11/index.html#lesson/p52/0", "Наибольшее значение на отрезке"],
+      [11, 57, "alimov10-11/index.html#lesson/p53/0", "Поиск точки перегиба"],
+    ]],
+    ['II', [
+      [12, 73, "alimov10-11/index.html#lesson/p54/0", "Выбор первообразной по начальному значению"],
+      [13, 76, "alimov10-11/index.html#lesson/p55/0", "Коэффициент при старшей степени первообразной"],
+      [14, 80, "alimov10-11/index.html#lesson/p57/0", "Определённый интеграл через разность значений первообразной"],
+      [15, 88, "alimov10-11/index.html#lesson/p58/0", "Площадь между двумя прямыми"],
+      [16, 92, "alimov10-11/index.html#lesson/p59/0", "Путь тела по закону изменения скорости"],
+      [17, 94, "kolyagin-practice/index.html#lesson/16-17", "Начальная задача для простого дифференциального уравнения"],
+    ]],
+  ]);
 })();
