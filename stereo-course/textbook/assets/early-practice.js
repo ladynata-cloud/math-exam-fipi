@@ -38,6 +38,10 @@ function sceneFor(name){
   const base=scenes.tetra,points={...base.points};for(const [label,vertex]of [['M','A'],['N','B'],['P','C']])points[label]=base.points.D.map((v,i)=>(v+base.points[vertex][i])/2);
   return {...base,points,edges:[...base.edges,'M N','N P','P M'],faces:[...base.faces,['M','N','P']],special:['M N','N P','P M']};
  }
+ if(name==='cube-six'){
+  const base=scenes.cube,points={...base.points,M:[2,1,0],N:[1,2,0],P:[0,2,1],Q:[0,1,2],R:[1,0,2],S:[2,0,1]};
+  return {...base,points,construction:['M N','N P','P Q','Q R','R S','S M']};
+ }
  if(name==='cube-mid'){
   const base=scenes.cube,points={...base.points};
   for(const [i,v]of ['A','B','C','D'].entries())points['M'+(i+1)]=[...base.points[v].slice(0,2),1];
@@ -45,15 +49,15 @@ function sceneFor(name){
  }
  return null;
 }
-function renderScene(doc,name,kind,choose){
+function renderScene(doc,name,kind,choose,completed=0){
  const data=sceneFor(name);if(!data)return null;
  const wrap=doc.createElement('div');wrap.className='ep-scene';
  const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');
  svg.setAttribute('viewBox','0 0 320 242');svg.setAttribute('role','img');svg.setAttribute('aria-label',name.startsWith('cube')?'Схема параллелепипеда':name.startsWith('tetra')?'Схема тетраэдра':'Прямоугольный треугольник AHB');
- const project=([x,y,z])=>[70+69*x+28*y,202-20*x-37*y-56*z];
+ const project=([x,y,z])=>[58+75*x+29*y,218-18*x-25*y-48*z];
  function shape(tag,attrs){const n=doc.createElementNS(ns,tag);for(const [key,val]of Object.entries(attrs))n.setAttribute(key,String(val));svg.append(n);return n;}
  if(name==='triangle'){
-  shape('polygon',{points:'37,198 248,198 302,151 94,151',fill:'#e4eee9',stroke:'#94b5a5','stroke-width':1});
+  shape('polygon',{points:[[-.4,-.4,0],[2.8,-.4,0],[2.8,1.4,0],[-.4,1.4,0]].map(p=>project(p).join(',')).join(' '),fill:'#e4eee9',stroke:'#94b5a5','stroke-width':1});
  }
  for(const [index,face] of data.faces.entries())shape('polygon',{points:face.map(v=>project(data.points[v]).join(',')).join(' '),fill:index===data.faces.length-1&&data.special?'#ffdca0':'#deebe7','fill-opacity':.65,stroke:'none'});
  for(const e of data.edges){
@@ -63,6 +67,12 @@ function renderScene(doc,name,kind,choose){
  if(name==='triangle'){
   const H=project(data.points.H);
   shape('polyline',{points:(H[0]+13)+','+(H[1]-3)+' '+(H[0]+13)+','+(H[1]-16)+' '+H[0]+','+(H[1]-13),fill:'none',stroke:'#187453','stroke-width':1.8});
+ }
+ if(data.construction){
+  for(const edge of data.construction.slice(0,completed)){
+   const [a,b]=edge.split(' '),A=project(data.points[a]),B=project(data.points[b]);
+   shape('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#b77315','stroke-width':3.4,'stroke-linecap':'round','data-ep-built':edge});
+  }
  }
  const nodes=new Map(),buttonList=doc.createElement('div');buttonList.className='ep-point-buttons';
  for(const [label,p]of Object.entries(data.points)){
@@ -84,7 +94,7 @@ function renderScene(doc,name,kind,choose){
 }
 function create({doc,storage,math,data=root.AtanasyanPracticeData}){
  if(!data||!math)return null;
- const el=(tag,text,attrs={})=>{const n=doc.createElement(tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;};
+ const el=(tag,text,attrs={})=>{const n=doc.createElement(tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined){if(['p','label'].includes(tag)&&root.StereoMath?.appendText)root.StereoMath.appendText(n,String(text));else n.textContent=text;}return n;};
  const button=(text,fn,attrs={})=>{const b=el('button',text,{type:'button',...attrs});b.addEventListener('click',fn);return b;};
  let storageOK=true;
  function read(key){try{return storage?.getItem(key)||null;}catch{storageOK=false;return null;}}
@@ -98,7 +108,7 @@ function create({doc,storage,math,data=root.AtanasyanPracticeData}){
   const key=PREFIX+(topic?'point-'+p:lesson.id),tasks=topic?topic.tasks:[extra];
   const shell=el('section',undefined,{class:'ep-panel',id:'early-practice','aria-label':'Пошаговая самостоятельная тренировка'});
   shell.append(el('h2',topic?'Закрепи пункт '+p:'Пошаговая мастерская к задаче №'+source.exercise),el('p',topic?'Новые авторские задачи. Решай по одному действию.':'Дополнительная тренировка по условию или его числовому частному случаю.',{class:'ep-note'}));
-  let rule=null;if(topic){rule=el('details',undefined,{class:'ep-rule'});rule.append(el('summary','Короткое правило (опора)'),el('p',topic.rule));shell.append(rule);rule.addEventListener('toggle',()=>{if(rule.open&&current){current.rows[current.index].reference=true;save();}});}
+  let rule=null;if(topic){rule=el('details',undefined,{class:'ep-rule'});rule.append(el('summary','Короткое правило (опора)'),el('p',topic.rule));shell.append(rule);rule.addEventListener('toggle',()=>{if(rule.open&&current&&!current.rows[current.index].done){current.rows[current.index].reference=true;save();}});}
   const switcher=el('nav',undefined,{class:'ep-switch','aria-label':'Выбор упражнения'}),body=el('div',undefined,{class:'ep-body'});shell.append(switcher,body);
   let active=Math.max(0,Math.min(tasks.length-1,Number(read(key+':last'))||0)),current;
   function save(){write(key+':'+active,JSON.stringify(current));if(!storageOK){let note=shell.querySelector('.ep-storage');if(!note){note=el('p','Сохранение в браузере недоступно. Результат останется только в этой открытой странице.',{class:'ep-note ep-storage'});shell.append(note);}}}
@@ -117,7 +127,7 @@ function create({doc,storage,math,data=root.AtanasyanPracticeData}){
    const form=el('form',undefined,{class:'ep-form'}),input=el('input',undefined,{id:'ep-answer',type:'text',autocomplete:'off',maxlength:'180',placeholder:step.kind==='number'?'Число, дробь или корень':'Обозначение или короткий ответ'});input.value=row.draft;input.readOnly=row.done;
    let selected=[];let fig;
    function choose(v){if(row.done)return;if(step.kind==='point')selected=[v];else if(step.kind==='edge'){if(selected.length===2||selected.includes(v))selected=[v];else selected.push(v);}else return;input.value=selected.join('');row.draft=input.value;fig?.highlight(selected);save();}
-   fig=renderScene(doc,task.scene,step.kind,choose);if(fig)taskGrid.append(fig.wrap);
+   fig=renderScene(doc,task.scene,step.kind,choose,current.rows.filter(r=>r.done).length);if(fig)taskGrid.append(fig.wrap);
    const feedback=el('p',undefined,{class:'ep-feedback',role:'status','aria-live':'polite'});
    const hintBox=el('div',undefined,{class:'ep-hint'});const hint=button('Подсказка',()=>{row.hint=true;save();draw();});const reveal=button('Показать решение шага',()=>{row.hint=true;row.reveal=true;save();draw();});
    const check=el('button','Проверить шаг',{type:'submit',class:'early-primary'});check.disabled=row.done;

@@ -26,5 +26,9 @@ app.open('theory-022');assert.ok(doc.querySelector('.early-lab'));assert.ok(doc.
 byText('.ep-hint button','Подсказка').click();submit('AB');assert.match(doc.querySelector('.ep-correct').textContent,/с опорой/);
 app.open('ex-main-0175');assert.match(doc.querySelector('#early-practice h2').textContent,/175/);
 submit('3');assert.ok(doc.querySelector('.ep-correct'));
+app.open('theory-014');
+const sectionBtn=[...doc.querySelectorAll('.ep-switch button')].find(b=>b.textContent.includes('шестистороннее сечение'));assert.ok(sectionBtn);sectionBtn.click();
+assert.equal(doc.querySelectorAll('[data-ep-built]').length,0);submit('MN');assert.equal(doc.querySelectorAll('[data-ep-built]').length,1);
+byText('.ep-control>button','Следующее действие →').click();submit('NP');assert.equal(doc.querySelectorAll('[data-ep-built]').length,2);
 app.open('ex-main-0177');assert.equal(doc.querySelector('#early-practice'),null);assert.equal(doc.querySelector('.early-lesson-nav'),null);
 app.destroy();console.log('Early route DOM: point selection, retry, retained work, repeat, hints, late exercises, boundary passed.');
