@@ -30,6 +30,10 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       await page.goto(origin+'/courses/');
       await page.locator('a[href="'+prefix+'"]').click();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), 'entry fits viewport');
+      const home=page.getByRole('link',{name:'На главную MathExam'});
+      assert.equal(await home.getAttribute('href'),'https://mathexam.space/');
+      assert.equal(await home.getAttribute('target'),'_self');
+      assert(await home.isVisible());
       await page.locator('#grade9-number').fill('1000');
       assert.deepEqual(downloads,[]);
       await page.locator('#grade9-finder button').click();
