@@ -15,16 +15,22 @@
   }
 
   // The author-supplied expressions are simple fractions, with at most one unknown.
-  function maths(node, value) {
+  function maths(node, value, markProportion = false) {
     node.replaceChildren();
     const ns = 'http://www.w3.org/1998/Math/MathML';
     let end = 0;
+    let position = 0;
     for (const match of value.matchAll(/(\d+|x)\/(\d+|x)/g)) {
       node.append(value.slice(end, match.index));
       const math = document.createElementNS(ns, 'math');
       const frac = document.createElementNS(ns, 'mfrac');
       for (const part of match.slice(1)) {
         const atom = document.createElementNS(ns, part === 'x' ? 'mi' : 'mn');
+        if (markProportion) {
+          const outer = position === 0 || position === 3;
+          atom.setAttribute('mathcolor', outer ? '#9d352e' : '#174f93');
+          position++;
+        }
         atom.textContent = part;
         frac.append(atom);
       }
@@ -58,20 +64,22 @@
     byId('task-title').textContent = topic.title;
     byId('lesson-link').href = course + (grade === '5' ? '#topic/' + topic.id + '/discover' : '#lesson/' + topic.id);
     byId('story').hidden = last;
-    maths(byId('story'), last ? '' : topic.story);
+    const proportion = grade === '6' && topic.id === 'p17';
+    byId('pairs').hidden = !proportion;
+    maths(byId('story'), last ? '' : topic.story, proportion);
     const recap = byId('recap');
     recap.hidden = record.step !== 1;
     if (!recap.hidden) maths(recap, 'Первый шаг: ' + topic.steps[0][1] + '.');
     const [question, , hint] = topic.steps[record.step];
-    maths(byId('question'), question);
+    maths(byId('question'), question, proportion);
     byId('answer').value = record.value;
     byId('answer').readOnly = !!record.done;
     byId('verify').hidden = byId('hint').hidden = !!record.done;
     byId('help').hidden = !record.helped;
     maths(byId('help'), hint);
-    const independent = !record.missed && !record.helped;
+    const independent = !record.missed && !record.helped && !record.consulted;
     byId('status').textContent = record.done
-      ? complete ? (independent ? 'Верно с первой попытки, без подсказки.' : 'Верно. Новую задачу удалось решить после повторной попытки или подсказки.') : 'Верно. Можно перейти к следующему шагу.'
+      ? complete ? (independent ? 'Верно с первой попытки, без подсказки.' : 'Верно. Новую задачу удалось решить после повторной попытки, подсказки или обращения к уроку.') : 'Верно. Можно перейти к следующему шагу.'
       : record.missed ? 'Пока не сходится. Проверь действие и попробуй ещё раз.' : '';
     const next = byId('advance');
     next.hidden = !record.done;
@@ -84,7 +92,7 @@
       }
     }
     const finished = topics.filter(t => records[t.id]?.step === 2 && records[t.id]?.done);
-    const first = finished.filter(t => !records[t.id].missed && !records[t.id].helped);
+    const first = finished.filter(t => !records[t.id].missed && !records[t.id].helped && !records[t.id].consulted);
     byId('summary').textContent = 'Новые задачи в этой вкладке: ' + finished.length + ' из ' + topics.length +
       '. С первой попытки без подсказки: ' + first.length + '.';
   }
@@ -93,6 +101,15 @@
     record.value = event.target.value;
     save();
   });
+  function consultLesson(event) {
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    if (record.step === 2 && !record.done) {
+      record.consulted = true;
+      save();
+    }
+  }
+  byId('lesson-link').addEventListener('click', consultLesson);
+  byId('lesson-link').addEventListener('auxclick', consultLesson);
   byId('hint').addEventListener('click', () => {
     record.helped = true;
     save();

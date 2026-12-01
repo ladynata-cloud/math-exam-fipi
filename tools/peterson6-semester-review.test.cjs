@@ -66,6 +66,14 @@ for (const [grade, fixtures] of Object.entries(answers)) {
         assert.equal(restored.window.document.getElementById('help').hidden, false);
         restored.window.close();
       }
+      if (index === 2 && topic === 'p17') {
+        // Fifth-grade p17 is divisibility; only the sixth-grade lesson is a proportion.
+        if (grade === '6') {
+          assert.deepEqual([...$('question').querySelectorAll('[mathcolor]')].map(a => a.getAttribute('mathcolor')),
+            ['#9d352e', '#174f93', '#174f93', '#9d352e']);
+        }
+        $('lesson-link').dispatchEvent(new win.MouseEvent('auxclick', {button: 1}));
+      }
       submit(number);
       assert.match($('status').textContent, /Верно/);
       if (index < 2) $('advance').click();
@@ -74,7 +82,7 @@ for (const [grade, fixtures] of Object.entries(answers)) {
   const total = Object.keys(fixtures).length;
   assert.equal($('advance').hidden, true);
   assert.equal($('summary').textContent, 'Новые задачи в этой вкладке: ' + total + ' из ' + total +
-    '. С первой попытки без подсказки: ' + (total - 1) + '.');
+    '. С первой попытки без подсказки: ' + (total - 2) + '.');
   dom.window.close();
   home.window.close();
 }
