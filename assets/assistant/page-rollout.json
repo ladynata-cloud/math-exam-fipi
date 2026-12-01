@@ -2312,10 +2312,10 @@
       "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/index.html": {
-      "beforeSha256": "0487d4709a4df979876b962a436befae891424b3a961f5695cf93415f121f3a0",
-      "afterSha256": "69aecef55fcb12b3255e2481e260c6fb47464cdb2f37b7e527dab88034bb34e4",
+      "beforeSha256": "013946a1f1db31f2f1028365b22f02291c1ca50bd2859ea54a289005fb44cf87",
+      "afterSha256": "074d36be6ad191ecb56e3d27d6f2b5de9eab44296666076dd17bbc34e626b741",
       "placement": "before-head-close",
-      "sourceSha": "a063e8a62817bbea594089453d28d24551b37371"
+      "sourceSha": "7e53b7585896567c2666c4719aa573c3f1e29fd7"
     },
     "stereo-course/merzlyak-10-base/index.html": {
       "beforeSha256": "5ec4467e0bffdc283921d9bc2aac8449f549474b77be4f7fbba7d29289758cfb",
@@ -7187,6 +7187,15 @@
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval.",
       "previousSourceSha": "4a7c2d1f1ef1c8fa7e97263269a74ce8df899772"
+    },
+    {
+      "sourceBaseSha": "7e53b7585896567c2666c4719aa573c3f1e29fd7",
+      "task": "docs/tasks/ATANASYAN_11_FIRST_SEMESTER_20261202.md",
+      "changedPaths": [
+        "stereo-course/index.html"
+      ],
+      "reason": "Bind the grade-eleven topic route and worked cylinder example to their reviewed generated entry.",
+      "boundary": "Exact source identity of the existing stereometry page."
     }
   ],
   "coverageUpdates": [

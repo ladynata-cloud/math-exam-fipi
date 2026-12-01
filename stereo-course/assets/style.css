@@ -46,3 +46,7 @@ h1,h2,h3{overflow-wrap:anywhere;min-width:0}input[type=file]{max-width:100%;min-
 .stereo-math-atom,.stereo-mixed-number{display:inline;white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none}
 .stereo-fraction,.stereo-numerator,.stereo-denominator{white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none}
 .stereo-denominator{border-top:2px solid currentColor}
+
+.semester-topics{display:grid;gap:.5rem;padding-inline-start:1.35rem}.semester-topics button{max-width:100%;text-align:left;white-space:normal}.semester-topics .muted{font-size:.9rem}#semester-coefficient{max-width:8rem;width:100%;min-height:44px}#semester-cylinder label{display:block;margin-bottom:.5rem}
+
+.semester-cylinder-model{display:block;width:min(100%,19rem);height:auto}

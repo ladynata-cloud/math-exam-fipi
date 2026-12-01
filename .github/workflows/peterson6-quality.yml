@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'school/peterson6/**'
+      - 'school/peterson-review/**'
       - 'trainers/maxim-peterson6/**'
       - 'trainers/peterson6.html'
       - 'trainers/peterson6-complete.html'
@@ -24,6 +25,7 @@ on:
     branches: [main]
     paths:
       - 'school/peterson6/**'
+      - 'school/peterson-review/**'
       - 'trainers/maxim-peterson6/**'
       - 'trainers/peterson6.html'
       - 'trainers/peterson6-complete.html'
@@ -79,6 +81,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/peterson-qa/node_modules"
           node school/peterson6/test-ui.cjs
           node school/peterson6/test-equation-state.cjs
+          node tools/peterson6-semester-review.test.cjs
           node --test tools/peterson6-exact-number-search.test.cjs tools/maxim-peterson6-entry.test.cjs
           node --test school/peterson6/test-continuation-ui.cjs
   board:
