@@ -122,7 +122,7 @@ function create({doc,catalog,available,open,home,storage,math}){
   bar.append(label,prev,button('К ступеням',()=>{home();doc.getElementById('early-route')?.scrollIntoView?.({block:'start'});}),next);
   const direct=stage.theory.concat(stage.exercises),select=el('select',undefined,{'aria-label':'Перейти к карточке этой ступени'});
   for(const e of direct)select.append(el('option',(e.source.collection==='main'?'№ '+e.source.exercise:'П. '+e.source.point)+' · '+e.title,{value:e.id}));
-  select.value=lesson.id;select.addEventListener('change',()=>open(select.value));bar.append(select,link('Эта карточка на доске','/trainers/atanasyan-stereo-textbook.html#'+encodeURIComponent(lesson.id)));
+  select.value=lesson.id;select.addEventListener('change',()=>open(select.value));bar.append(select,link('Карточка учебника на общей доске','/trainers/trainer-board.html?trainer='+encodeURIComponent('/stereo-course/textbook/#'+lesson.id)));
   if(practice&&(lesson.kind==='theory'||root.AtanasyanPracticeData?.supplements[lesson.id]))bar.append(button('Пошаговая практика ↓',()=>doc.getElementById('early-practice')?.scrollIntoView?.({block:'start'}),{class:'early-primary'}));
   return bar;
  }

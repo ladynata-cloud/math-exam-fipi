@@ -27,16 +27,34 @@ function restore(task,raw){
 }
 function allDone(state){return state.rows.every(r=>r.done);}
 function statusOf(state){return !allDone(state)?'в работе':state.repeat?'повторено (знакомая задача)':state.rows.some(r=>r.outcome==='assisted')?'с подсказкой':state.rows.some(r=>r.outcome==='corrected')?'после исправления':'самостоятельно';}
+const eye=[1392,-3600,1353]; // viewing direction from the fixed orthographic projection
+const minus=(a,b)=>a.map((v,i)=>v-b[i]);
+const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const scenes={
- cube:{points:{A:[0,0,0],B:[2,0,0],C:[2,2,0],D:[0,2,0],A1:[0,0,2],B1:[2,0,2],C1:[2,2,2],D1:[0,2,2]},edges:['A B','B C','C D','D A','A1 B1','B1 C1','C1 D1','D1 A1','A A1','B B1','C C1','D D1'],hidden:['C D','D A','D D1'],faces:[['A','B','B1','A1'],['B','C','C1','B1'],['A1','B1','C1','D1']]},
- tetra:{points:{A:[0,0,0],B:[2.3,0,0],C:[1.1,2,0],D:[1.1,.7,2.3]},edges:['A B','B C','C A','A D','B D','C D'],hidden:['C A'],faces:[['A','B','D'],['B','C','D']]},
+ cube:{points:{A:[0,0,0],B:[2,0,0],C:[2,2,0],D:[0,2,0],A1:[0,0,2],B1:[2,0,2],C1:[2,2,2],D1:[0,2,2]},edges:['A B','B C','C D','D A','A1 B1','B1 C1','C1 D1','D1 A1','A A1','B B1','C C1','D D1'],faces:[['A','B','C','D'],['A1','B1','C1','D1'],['A','B','B1','A1'],['B','C','C1','B1'],['C','D','D1','C1'],['D','A','A1','D1']]},
+ tetra:{points:{A:[0,0,0],B:[2.3,0,0],C:[1.1,2,0],D:[1.1,.7,2.3]},edges:['A B','B C','C A','A D','B D','C D'],faces:[['A','B','C'],['A','B','D'],['B','C','D'],['C','A','D']]},
  triangle:{points:{A:[0,0,2],H:[0,0,0],B:[2.4,0,0]},edges:['A H','H B','A B'],hidden:[],faces:[]}
 };
-function sceneFor(name){
+function rawScene(name){
  if(scenes[name])return scenes[name];
  if(name==='tetra-mid'){
   const base=scenes.tetra,points={...base.points};for(const [label,vertex]of [['M','A'],['N','B'],['P','C']])points[label]=base.points.D.map((v,i)=>(v+base.points[vertex][i])/2);
-  return {...base,points,edges:[...base.edges,'M N','N P','P M'],faces:[...base.faces,['M','N','P']],special:['M N','N P','P M']};
+  return {...base,points,edges:[...base.edges,'M N','N P','P M'],section:['M','N','P'],special:['M N','N P','P M']};
+ }
+ if(name==='tetra-bm-bn'){
+  const base=scenes.tetra,points={...base.points};
+  for(const [label,end] of [['M','D'],['N','C']])points[label]=base.points.B.map((v,i)=>(v+base.points[end][i])/2);
+  return {...base,points,edges:[...base.edges,'M N'],special:['M N']};
+ }
+ if(name==='cube-dihedral'||name==='cube-diagonal'){
+  const base=scenes.cube,e=name==='cube-dihedral'?'B C1':'A D1';
+  return {...base,edges:[...base.edges,e],special:[e]};
+ }
+ const sizes={'triangle-6-8':[1.8,2.4],'triangle-at-a30':[2.4,2.4/Math.sqrt(3)],'triangle-at-b30':[1.2,1.2*Math.sqrt(3)],'triangle-at-a60':[2.4/Math.sqrt(3),2.4],'triangle-three':[2,2.4]};
+ if(Object.hasOwn(sizes,name)){
+  const [h,b]=sizes[name];
+  return {...scenes.triangle,points:{A:[0,0,h],H:[0,0,0],B:[b,0,0]},perpendicularLine:name==='triangle-three'};
  }
  if(name==='cube-six'){
   const base=scenes.cube,points={...base.points,M:[2,1,0],N:[1,2,0],P:[0,2,1],Q:[0,1,2],R:[1,0,2],S:[2,0,1]};
@@ -45,9 +63,26 @@ function sceneFor(name){
  if(name==='cube-mid'){
   const base=scenes.cube,points={...base.points};
   for(const [i,v]of ['A','B','C','D'].entries())points['M'+(i+1)]=[...base.points[v].slice(0,2),1];
-  return {...base,points,edges:[...base.edges,'M1 M2','M2 M3','M3 M4','M4 M1'],faces:[...base.faces,['M1','M2','M3','M4']],special:['M1 M2','M2 M3','M3 M4','M4 M1']};
+  return {...base,points,edges:[...base.edges,'M1 M2','M2 M3','M3 M4','M4 M1'],section:['M1','M2','M3','M4'],special:['M1 M2','M2 M3','M3 M4','M4 M1']};
  }
  return null;
+}
+function sceneFor(name){
+ const data=rawScene(name);if(!data)return null;
+ // A convex-solid edge is hidden when every incident face faces away.
+ // Section sides and diagonals use the original solid faces, not the cut.
+ const all=Object.values(data.points),center=all[0].map((_,i)=>all.reduce((sum,p)=>sum+p[i],0)/all.length);
+ const faces=data.faces.map(vertices=>{
+  const [a,b,c]=vertices.map(v=>data.points[v]);let normal=cross(minus(b,a),minus(c,a));
+  if(dot(normal,minus(center,a))>0)normal=normal.map(v=>-v);
+  return {vertices,a,normal,visible:dot(normal,eye)>1e-8};
+ });
+ const hidden=[...data.edges,...(data.construction||[])].filter(edge=>{
+  const [a,b]=edge.split(' ').map(v=>data.points[v]);
+  const incident=faces.filter(f=>Math.abs(dot(f.normal,minus(a,f.a)))<1e-8&&Math.abs(dot(f.normal,minus(b,f.a)))<1e-8);
+  return incident.length>0&&incident.every(f=>!f.visible);
+ });
+ return {...data,visibleFaces:faces.filter(f=>f.visible).map(f=>f.vertices),hidden};
 }
 function renderScene(doc,name,kind,choose,completed=0){
  const data=sceneFor(name);if(!data)return null;
@@ -56,22 +91,29 @@ function renderScene(doc,name,kind,choose,completed=0){
  svg.setAttribute('viewBox','0 0 320 242');svg.setAttribute('role','img');svg.setAttribute('aria-label',name.startsWith('cube')?'Схема параллелепипеда':name.startsWith('tetra')?'Схема тетраэдра':'Прямоугольный треугольник AHB');
  const project=([x,y,z])=>[58+75*x+29*y,218-18*x-25*y-48*z];
  function shape(tag,attrs){const n=doc.createElementNS(ns,tag);for(const [key,val]of Object.entries(attrs))n.setAttribute(key,String(val));svg.append(n);return n;}
- if(name==='triangle'){
+ if(name.startsWith('triangle')){
   shape('polygon',{points:[[-.4,-.4,0],[2.8,-.4,0],[2.8,1.4,0],[-.4,1.4,0]].map(p=>project(p).join(',')).join(' '),fill:'#e4eee9',stroke:'#94b5a5','stroke-width':1});
  }
- for(const [index,face] of data.faces.entries())shape('polygon',{points:face.map(v=>project(data.points[v]).join(',')).join(' '),fill:index===data.faces.length-1&&data.special?'#ffdca0':'#deebe7','fill-opacity':.65,stroke:'none'});
- for(const e of data.edges){
+ if(data.section)shape('polygon',{points:data.section.map(v=>project(data.points[v]).join(',')).join(' '),fill:'#ffdca0','fill-opacity':.55,stroke:'none'});
+ for(const face of data.visibleFaces)shape('polygon',{points:face.map(v=>project(data.points[v]).join(',')).join(' '),fill:'#deebe7','fill-opacity':.55,stroke:'none'});
+ for(const e of [...data.edges].sort((a,b)=>Number(data.hidden.includes(b))-Number(data.hidden.includes(a)))){
   const [a,b]=e.split(' '),A=project(data.points[a]),B=project(data.points[b]),special=data.special?.includes(e);
-  shape('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:special?'#b77315':'#354e62','stroke-width':special?3:2.2,'stroke-dasharray':data.hidden.includes(e)?'6 5':'none','stroke-linecap':'round'});
+  shape('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:special?'#b77315':'#354e62','stroke-width':special?3:2.2,'stroke-dasharray':data.hidden.includes(e)?'6 5':'none','stroke-linecap':'round','data-ep-edge':e});
  }
- if(name==='triangle'){
-  const H=project(data.points.H);
-  shape('polyline',{points:(H[0]+13)+','+(H[1]-3)+' '+(H[0]+13)+','+(H[1]-16)+' '+H[0]+','+(H[1]-13),fill:'none',stroke:'#187453','stroke-width':1.8});
+ if(name.startsWith('triangle')){
+  const mark=points=>shape('polyline',{points:points.map(p=>project(p).join(',')).join(' '),fill:'none',stroke:'#187453','stroke-width':1.8});
+  mark([[.2,0,0],[.2,0,.2],[0,0,.2]]);
+  if(data.perpendicularLine){
+   const [b]=data.points.B,L=project([b,-.35,0]),R=project([b,1.2,0]);
+   shape('line',{x1:L[0],y1:L[1],x2:R[0],y2:R[1],stroke:'#16745d','stroke-width':2.2});
+   const l=shape('text',{x:R[0]+6,y:R[1]-5,fill:'#16745d','font-size':16});l.textContent='l';
+   mark([[b-.2,0,0],[b-.2,.2,0],[b,.2,0]]);
+  }
  }
  if(data.construction){
   for(const edge of data.construction.slice(0,completed)){
    const [a,b]=edge.split(' '),A=project(data.points[a]),B=project(data.points[b]);
-   shape('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#b77315','stroke-width':3.4,'stroke-linecap':'round','data-ep-built':edge});
+   shape('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#b77315','stroke-width':3.4,'stroke-linecap':'round','stroke-dasharray':data.hidden.includes(edge)?'6 5':'none','data-ep-built':edge});
   }
  }
  const nodes=new Map(),buttonList=doc.createElement('div');buttonList.className='ep-point-buttons';

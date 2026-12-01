@@ -39,6 +39,13 @@ for(const [name,row]of Object.entries(migration.files)){
  assert.equal(beforeEarlyRoute(name,corrupt),corrupt,'No projection of unknown runtime changes');
  assert.throws(()=>beforeEarlyRoute(name,bytes,()=>Buffer.from('CORRUPT')));
 }
+const {restorePublicNavigator}=require('../public-navigator-preservation.cjs');
+const page='stereo-course/textbook/index.html',pageBytes=fs.readFileSync(path.join(root,page)),oldPage=beforeEarlyRoute(page,pageBytes);
+assert.equal(digest(restorePublicNavigator(page,oldPage)),'9539a3f97374f41fd9caa49b6d25c4922096afd7d52d5010184f66536839fb3c','Historical exact HTML');
+for(const bytes of [oldPage,pageBytes]){
+ const altered=Buffer.concat([bytes,Buffer.from('UNREVIEWED')]);
+ assert.deepEqual(restorePublicNavigator(page,altered),altered,'Unknown HTML is never normalized');
+}
 assert.equal(Object.keys(data.topics).length,22);
 assert.ok(groups.every(g=>g.missing.length===0));
 assert.equal(groups[0].theory.find(e=>Number(e.source.point)===2).id,'atanasyan2024-theory-002-notation');
@@ -49,6 +56,20 @@ const six=practice.sceneFor('cube-six');assert.equal(six.construction.length,6);
 for(const name of ['M','N','P','Q','R','S'])assert.equal(six.points[name].reduce((a,b)=>a+b,0),3,'All six points lie in x+y+z=3');
 const coordinateFaces=six.construction.map(e=>e.split(' ').map(v=>six.points[v]));
 for(const [a,b]of coordinateFaces)assert.ok(a.some((v,i)=>v===b[i]&&(v===0||v===2)),'Each section side lies on one cube face');
+const hidden=name=>practice.sceneFor(name).hidden.slice().sort();
+assert.deepEqual(hidden('cube'),['C D','D A','D D1'].sort());
+assert.deepEqual(hidden('tetra'),['B C','C A','C D'].sort());
+assert.deepEqual(hidden('cube-six'),['C D','D A','D D1','M N','N P','P Q'].sort());
+assert.deepEqual(hidden('cube-mid'),['C D','D A','D D1','M3 M4','M4 M1'].sort());
+assert.deepEqual(hidden('tetra-mid'),['B C','C A','C D','N P','P M'].sort());
+assert.ok(hidden('cube-diagonal').includes('A D1'));
+assert.ok(!hidden('cube-dihedral').includes('B C1'));
+const middle=practice.sceneFor('tetra-bm-bn');for(const [key,end] of [['M','D'],['N','C']])assert.deepEqual(middle.points[key],middle.points.B.map((v,i)=>(v+middle.points[end][i])/2));
+for(const [name,angle,ratio] of [['triangle-6-8',null,3/4],['triangle-at-a30',30,Math.sqrt(3)],['triangle-at-b30',60,1/Math.sqrt(3)],['triangle-at-a60',60,1/Math.sqrt(3)]]){
+ const t=practice.sceneFor(name),h=t.points.A[2],b=t.points.B[0];
+ assert.ok(Math.abs(h/b-ratio)<1e-9,name+' true ratio');
+ if(angle!==null)assert.ok(Math.abs(Math.atan2(b,h)*180/Math.PI-angle)<1e-9,name+' true angle at A');
+}
 assert.equal(Object.keys(data.supplements).length,15);
 for(let n=166;n<=176;n++)assert.ok(data.supplements['ex-main-'+String(n).padStart(4,'0')]);
 for(const id of Object.keys(data.supplements))assert.ok(available.has(id),'Supplement must refer to an available card: '+id);

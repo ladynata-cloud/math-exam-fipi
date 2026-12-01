@@ -8,6 +8,9 @@ let app=w.StereoTextbook.createApp(doc.querySelector('#app'),{...bundle,earlyCou
 assert.equal(doc.querySelectorAll('.early-stage').length,8);
 doc.querySelector('[data-early-lesson="atanasyan2024-theory-001"]').click();
 assert.ok(doc.querySelector('#early-practice'));
+const boardLink=doc.querySelector('.early-lesson-nav a');
+assert.equal(new URL(boardLink.href).pathname,'/trainers/trainer-board.html');
+assert.equal(new URL(boardLink.href).searchParams.get('trainer'),'/stereo-course/textbook/#atanasyan2024-theory-001');
 function submit(value){
  const input=doc.querySelector('#ep-answer');input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));
  doc.querySelector('.ep-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
@@ -28,7 +31,15 @@ app.open('ex-main-0175');assert.match(doc.querySelector('#early-practice h2').te
 submit('3');assert.ok(doc.querySelector('.ep-correct'));
 app.open('theory-014');
 const sectionBtn=[...doc.querySelectorAll('.ep-switch button')].find(b=>b.textContent.includes('шестистороннее сечение'));assert.ok(sectionBtn);sectionBtn.click();
-assert.equal(doc.querySelectorAll('[data-ep-built]').length,0);submit('MN');assert.equal(doc.querySelectorAll('[data-ep-built]').length,1);
-byText('.ep-control>button','Следующее действие →').click();submit('NP');assert.equal(doc.querySelectorAll('[data-ep-built]').length,2);
+assert.equal(doc.querySelectorAll('[data-ep-built]').length,0);
+for(const [i,edge] of ['MN','NP','PQ','QR','RS','SM'].entries()){
+ if(i)byText('.ep-control>button','Следующее действие →').click();
+ submit(edge);
+ const built=[...doc.querySelectorAll('[data-ep-built]')];assert.equal(built.length,i+1);
+ assert.equal(built[i].getAttribute('stroke-dasharray'),i<3?'6 5':'none','Visible and hidden section sides '+edge);
+}
+assert.ok(doc.querySelector('.ep-complete'));
+app.open('theory-022');assert.equal(doc.querySelector('[data-ep-edge="B C1"]').getAttribute('stroke-dasharray'),'none');
+app.open('theory-020');assert.match(doc.querySelector('.ep-scene svg').textContent,/l/);
 app.open('ex-main-0177');assert.equal(doc.querySelector('#early-practice'),null);assert.equal(doc.querySelector('.early-lesson-nav'),null);
 app.destroy();console.log('Early route DOM: point selection, retry, retained work, repeat, hints, late exercises, boundary passed.');
