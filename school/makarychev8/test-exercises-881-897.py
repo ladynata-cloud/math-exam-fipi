@@ -21,4 +21,3 @@ for a in map(F,[1,F(1,3),F(3,2),6]): assert 9*a+1/a>=6 and (9*a+1/a==6)==(a==F(1
 for b in map(F,[-1,F(-1,5),F(-3,2),-6]): assert 25*b+1/b<=-10 and (25*b+1/b==-10)==(b==F(-1,5))
 assert 6*(6-5)==6 and 6>5
 print('PASS all 17 source numbers, 16 two-variable estimates against four corners, signed proofs, equation and expression restrictions')
-

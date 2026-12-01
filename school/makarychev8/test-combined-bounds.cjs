@@ -11,4 +11,3 @@ for(let seed=0;seed<60;seed++)for(let level=1;level<=3;level++){
  for(const s of t.steps)assert(C.check(s.answer,s));
 }
 console.log('PASS lower and upper bounds at all four corners, arbitrary medians and 180 practice variants');
-

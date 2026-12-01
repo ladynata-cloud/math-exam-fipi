@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const manifest = require('./harmonization-input-migration.json');
 const {beforeCombinedCatalogReturn} = require('./catalog-return-composition.cjs');
+const {beforeEarlyRoute}=require('./early-route-migration.cjs');
 const FILE = 'stereo-course/textbook/assets/engine.js';
 const BEFORE = '14cb7f4c44b7e6aa78da563503592cd97a8f62ae7d6e57dc23942565a7d3a413';
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -17,6 +18,7 @@ function replaceOnce(source, from, to) {
 }
 function beforeHarmonization(file, bytes, record = manifest) {
   if (file !== FILE) return bytes;
+  bytes=beforeEarlyRoute(file,bytes);
   if (hash(bytes) === '0645e81d2dcc53222f766fcb68e6cf28049f31d5568f93c0f5711ef3f6010d8c') {
     const scoped = `   // Volume lessons have a reviewed phone layout that keeps their full diagram above the fold.
    get compactPreview(){

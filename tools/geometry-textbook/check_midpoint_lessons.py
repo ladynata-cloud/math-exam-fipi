@@ -106,6 +106,8 @@ def assert_geometry(l):
     elif n in [893,894]:
         near(ratios(),1)
         for names in ['COX','AOY','BOZ']:near(area(names),0)
+        if n==893:
+            assert 'не совпадают с вершинами треугольника ABC' in l['statement']['text']
 
 
 def independent_examples():
@@ -117,6 +119,13 @@ def independent_examples():
     # All three finite traces of distinct parallel cevians; the signed product is +1.
     x,y,z=F(-2,3),F(1,2),F(-3)
     assert x*y*z==1 and 1+x+x*y==0
+    # Taking X=Y=B gives three distinct lines through B, but XB is zero.
+    A,B,C=(F(0),F(0)),(F(2),F(0)),(F(0),F(2))
+    X=Y=O=B
+    Z=tuple((a+c)/2 for a,c in zip(A,C))
+    slope=lambda p,q:(q[1]-p[1])/(q[0]-p[0])
+    assert X==Y==O and len({slope(C,X),slope(A,Y),slope(B,Z)})==3
+    assert X==B
 
 
 if __name__=='__main__':
