@@ -852,6 +852,14 @@
  const C=root.WorkshopCurriculum;
  C.sources=sources;
  for(const s of sources)C.books.push({id:"source-"+s.number,title:s.title,edition:s.section+" · "+s.level,status:"Файл получен; маршрут по пунктам не завершён",grade:parseInt(s.section),source:s,common:true,mapping:[],note:"Это имеющееся издание. Ниже доступны общие тренажёры по навыкам; их наличие не означает полного покрытия этого учебника. Авторские задачи не являются копией упражнений книги."});
+ for (const id of ['source-24', 'source-25']) {
+  const book = C.books.find(item => item.id === id);
+  Object.assign(book, {
+   publicPath: '/courses/mordkovich-10/',
+   status: 'Первое полугодие · 16 недель',
+   note: 'Маршрут по темам §§ 1–25 учебника 2020 года. Задачи MathExam составлены для практики. Номера задачника здесь не разбираются по порядку.'
+  });
+ }
  const alimov=C.books.find(b=>b.id==='source-18');
  Object.assign(alimov,{
   title:'Алимов, Колягин и др. · Алгебра и начала математического анализа · 10–11 классы',
