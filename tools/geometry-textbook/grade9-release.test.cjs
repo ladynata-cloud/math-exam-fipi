@@ -39,6 +39,36 @@ test('each grade-nine chapter has every published number, native models and comp
   assert.equal(unique.size,599);
 });
 
+test('semester topic steps open reviewed cards and the two new checks have independent answers', () => {
+  const {topics, lessonId, numeric} = require('../../learning/atanasyan-grade9/semester.js');
+  const expected = {
+    direction:[3*2,4*3], sum:[-7+4,-3+8], scale:[4*3,10*.5], components:[3-(-2),-3-5],
+    distance:[Math.hypot(3,4),Math.hypot(5,12)], circle:[-1+5,2+4],
+    trigonometry:[-Math.sqrt(1-(3/5)**2),-Math.sqrt(1-(4/5)**2)],
+    triangles:[.5*8*5*.5,.5*6*10*.5], 'sine-law':[5/.5,14*.5],
+    'cosine-law':[Math.sqrt(5**2+8**2-5*8),4**2+6**2-4*6], product:[2*3-4,-3+2*5]
+  };
+  assert.equal(new Set(topics.map(topic=>topic.key)).size,topics.length);
+  const banks = new Map();
+  for(const topic of topics) {
+    if (!banks.has(topic.chapter)) {
+      const bank=require('../../learning/atanasyan-grade9/data/chapter-'+topic.chapter+'.json');
+      banks.set(topic.chapter,new Set(bank.lessons.filter(card=>card.status==='reviewed').map(card=>card.id)));
+    }
+    for(const stage of ['theory','practice','independent']) assert(banks.get(topic.chapter).has(lessonId(topic,stage)));
+    assert.notEqual(topic.practice, topic.independent);
+    assert(topic.hint.length > 15);
+    assert.equal(topic.checks.length,2);
+    topic.checks.forEach(([question,answer,reason],variant)=>{
+      assert(question && reason);
+      assert(Math.abs(answer-expected[topic.key][variant])<1e-9);
+    });
+  }
+  assert.deepEqual(topics.map(t=>t.key),Object.keys(expected));
+  for(const token of ['−4/5',' -0,8 ', '-8 / 10']) assert.equal(numeric(token),-.8);
+  for(const token of ['',' ','abc','1/0','4//5','Infinity']) assert(Number.isNaN(numeric(token)));
+});
+
 test('the nine scalar geometry problems describe the actual figure and the neighbouring vector lesson retains its vector annotation', () => {
   const rows = require('../../learning/atanasyan-grade9/data/chapter-10.json').lessons;
   const captions = require('./grade9-figure-descriptions.json');

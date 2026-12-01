@@ -18,19 +18,30 @@
     .grade9-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.85rem;margin:1.5rem 0}
     .grade9-cards a{padding:1rem;border:1px solid #b5cbbb;border-radius:.6rem;background:#f4f8f4;text-decoration:none;display:grid;align-content:start;gap:.4rem}
     .grade9-cards a strong{font-size:1.15rem}.grade9 a:focus-visible,.grade9 input:focus-visible,.grade9 button:focus-visible{outline:3px solid #b7700e;outline-offset:2px}
+    .semester{margin:1rem 0;padding:.65rem .9rem;border:1px solid #abc1b1;border-radius:.6rem;background:white}
+    .semester summary{cursor:pointer;padding:.4rem 0;font-weight:650;line-height:1.4}
+    .semester details{border-top:1px solid #d4dfd6;padding:.2rem 0}.semester details details{border:0}
+    .semester-links,.semester-next{display:flex;flex-wrap:wrap;gap:.4rem 1rem}.semester-links a,.semester-next a{padding:.35rem 0}
+    .semester-check{margin:.5rem 0}.semester-check label,.semester-check p{flex-basis:100%;margin:0}
+    .semester-check p:empty{display:none}.semester-next{margin:.55rem 0}
   </style>
   <script defer src="/geometry-course/textbook/assets/math-text.js"></script>
   <script defer src="/geometry-course/textbook/assets/planar-viewer.js"></script>
   <script defer src="/geometry-course/textbook/assets/engine.js"></script>
   <script defer src="/assets/geometry-step-views.js"></script>
   <script defer src="entry.js"></script>
+  <script defer src="semester.js"></script>
 </head>
 <body>
-<nav class="course-nav" aria-label="Разделы"><a href="/">MathExam</a><a href="/courses/">Все курсы</a><a href="/geometry-course/textbook/">Задачник 7–8 классов</a><a href="./" id="grade9-back" hidden>Темы 9 класса</a></nav>
+<nav class="course-nav" aria-label="Разделы"><a href="https://mathexam.space/" data-mathexam-home-link target="_self">На главную</a><a href="/courses/">Все курсы</a><a href="/geometry-course/textbook/">Задачник 7–8 классов</a><a href="./" id="grade9-back" hidden>Темы 9 класса</a></nav>
 <section class="grade9" id="grade9-start" aria-labelledby="grade9-title">
   <h1 id="grade9-title">Геометрия, 9 класс</h1>
   <p>Атанасян и соавторы, издание 2023 года. Здесь можно открыть любой номер с 926 по 1189.</p>
   <form id="grade9-finder"><label for="grade9-number">Номер задачи</label><input id="grade9-number" type="number" inputmode="numeric" min="926" max="1189" step="1" required placeholder="Напр. 1000"><button type="submit">Открыть</button></form>
+  <details class="semester" id="semester-course">
+    <summary>Пройти первое полугодие по шагам</summary>
+    <p>Одиннадцать тем из глав X–XII. В каждой можно открыть теорию, разобрать задачу с чертежом и затем решить другую самостоятельно.</p>
+  </details>
   <div class="grade9-cards">
     <a href="?chapter=10#atanasyan-7-9-main-926-part-1"><strong>Векторы</strong><span>№926–997</span></a>
     <a href="?chapter=11#atanasyan-7-9-main-998-part-1"><strong>Метод координат</strong><span>№998–1097</span></a>
