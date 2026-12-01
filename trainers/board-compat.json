@@ -1402,6 +1402,20 @@
       "notes": "Общее состояние текущей задачи, подсказки и результат. Личные сохранения изолированы."
     },
     {
+      "trainerId": "nikolsky7-2013",
+      "file": "trainers/nikolsky7-2013/index.html",
+      "title": "Никольский · алгебра 7 · 2013 · первое полугодие",
+      "group": "Школьная мастерская",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Общее состояние текущей задачи, подсказки и результат. Личные сохранения изолированы."
+    },
+    {
       "trainerId": "notebook-math",
       "file": "trainers/notebook-math.html",
       "title": "Математика по школьной тетради · индивидуальный курс",

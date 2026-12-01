@@ -94,7 +94,7 @@
     else if(state.stage==='done'){
       const first=state.results.filter(x=>x==='first').length;
       const next=course.nextId&&lessons.get(course.nextId(l));
-      w.innerHTML='<section class="panel"><h2 tabindex="-1">'+(first>=2?'Тема пройдена':'Стоит повторить')+'</h2><p>Самостоятельно с первой попытки: '+first+' из 3. Для прохождения нужны два таких ответа.</p><ol>'+state.results.map(r=>'<li>'+labels[r]+'</li>').join('')+'</ol>'+button('again','Повторить с новыми данными')+(first>=2&&next?' '+button('advance','Перейти к § '+next.point+' · '+escape(next.title)):'')+'</section>';
+      w.innerHTML='<section class="panel"><h2 tabindex="-1">'+(first>=2?'Тема пройдена':'Стоит повторить')+'</h2><p>Самостоятельно с первой попытки: '+first+' из 3. Для прохождения нужны два таких ответа.</p><ol>'+state.results.map(r=>'<li>'+labels[r]+'</li>').join('')+'</ol>'+button('again','Повторить с новыми данными')+(first>=2&&next?' '+button('advance',(course.nextLabel||'Перейти к § ')+next.point+' · '+escape(next.title)):'')+'</section>';
     }else{
       const {data,question:q}=active(state),ready=state.feedback==='right',check=state.stage==='check';
       const diagnosis=q.mistakes?.find(([value])=>matches(state.draft,value))?.[1] || q.error;
