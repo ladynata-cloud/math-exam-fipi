@@ -27,14 +27,20 @@ function restore(task,raw){
 }
 function allDone(state){return state.rows.every(r=>r.done);}
 function statusOf(state){return !allDone(state)?'в работе':state.repeat?'повторено (знакомая задача)':state.rows.some(r=>r.outcome==='assisted')?'с подсказкой':state.rows.some(r=>r.outcome==='corrected')?'после исправления':'самостоятельно';}
-const eye=[1392,-3600,1353]; // viewing direction from the fixed orthographic projection
+const {visibilityParts}=typeof module!=='undefined'
+ ?require('../../assets/task-scene-viewer.js'):root.TaskSceneViewer;
 const minus=(a,b)=>a.map((v,i)=>v-b[i]);
 const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const horizontal=[75,29,0],vertical=[-18,-25,-48];
+const eye=cross(vertical,horizontal);
+const depth=eye.map(value=>48*value/Math.hypot(...eye));
+// The SVG projection and the visibility calculation share the same camera.
+const project=p=>[58+dot(horizontal,p),218+dot(vertical,p),dot(depth,p)];
 const scenes={
  cube:{points:{A:[0,0,0],B:[2,0,0],C:[2,2,0],D:[0,2,0],A1:[0,0,2],B1:[2,0,2],C1:[2,2,2],D1:[0,2,2]},edges:['A B','B C','C D','D A','A1 B1','B1 C1','C1 D1','D1 A1','A A1','B B1','C C1','D D1'],faces:[['A','B','C','D'],['A1','B1','C1','D1'],['A','B','B1','A1'],['B','C','C1','B1'],['C','D','D1','C1'],['D','A','A1','D1']]},
  tetra:{points:{A:[0,0,0],B:[2.3,0,0],C:[1.1,2,0],D:[1.1,.7,2.3]},edges:['A B','B C','C A','A D','B D','C D'],faces:[['A','B','C'],['A','B','D'],['B','C','D'],['C','A','D']]},
- triangle:{points:{A:[0,0,2],H:[0,0,0],B:[2.4,0,0]},edges:['A H','H B','A B'],hidden:[],faces:[]}
+ triangle:{points:{A:[0,0,2],H:[0,0,0],B:[2.4,0,0]},edges:['A H','H B','A B'],faces:[]}
 };
 function rawScene(name){
  if(scenes[name])return scenes[name];
@@ -58,7 +64,10 @@ function rawScene(name){
  }
  if(name==='cube-six'){
   const base=scenes.cube,points={...base.points,M:[2,1,0],N:[1,2,0],P:[0,2,1],Q:[0,1,2],R:[1,0,2],S:[2,0,1]};
-  return {...base,points,construction:['M N','N P','P Q','Q R','R S','S M']};
+  return {
+   ...base,points,construction:['M N','N P','P Q','Q R','R S','S M'],
+   labelOffsets:{B:[7,19],M:[8,17],N:[-15,19],P:[-17,16]}
+  };
  }
  if(name==='cube-mid'){
   const base=scenes.cube,points={...base.points};
@@ -69,39 +78,65 @@ function rawScene(name){
 }
 function sceneFor(name){
  const data=rawScene(name);if(!data)return null;
- // A convex-solid edge is hidden when every incident face faces away.
- // Section sides and diagonals use the original solid faces, not the cut.
- const all=Object.values(data.points),center=all[0].map((_,i)=>all.reduce((sum,p)=>sum+p[i],0)/all.length);
- const faces=data.faces.map(vertices=>{
-  const [a,b,c]=vertices.map(v=>data.points[v]);let normal=cross(minus(b,a),minus(c,a));
-  if(dot(normal,minus(center,a))>0)normal=normal.map(v=>-v);
-  return {vertices,a,normal,visible:dot(normal,eye)>1e-8};
+ const all=Object.values(data.points).map(project);
+ const center=all[0].map((_,i)=>all.reduce((sum,p)=>sum+p[i],0)/all.length);
+ const surfaces=data.faces.map(names=>{
+  const vertices=names.map(name=>project(data.points[name]));
+  const [a,b,c]=vertices,normal=cross(minus(b,a),minus(c,a));
+  const direction=dot(normal,minus(center,a))>0?-1:1;
+  return {names,vertices,normal:normal.map(value=>direction*value/Math.hypot(...normal))};
  });
- const hidden=[...data.edges,...(data.construction||[])].filter(edge=>{
-  const [a,b]=edge.split(' ').map(v=>data.points[v]);
-  const incident=faces.filter(f=>Math.abs(dot(f.normal,minus(a,f.a)))<1e-8&&Math.abs(dot(f.normal,minus(b,f.a)))<1e-8);
-  return incident.length>0&&incident.every(f=>!f.visible);
- });
- return {...data,visibleFaces:faces.filter(f=>f.visible).map(f=>f.vertices),hidden};
+ return {
+  ...data,
+  visibleFaces:surfaces.filter(face=>face.normal[2]>0).map(face=>face.names),
+  // The uncut solid occludes all lines, including section sides and selections.
+  lineParts:(a,b)=>visibilityParts(project(a),project(b),surfaces,1e-6)
+ };
 }
 function renderScene(doc,name,kind,choose,completed=0){
  const data=sceneFor(name);if(!data)return null;
  const wrap=doc.createElement('div');wrap.className='ep-scene';
  const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');
  svg.setAttribute('viewBox','0 0 320 242');svg.setAttribute('role','img');svg.setAttribute('aria-label',name.startsWith('cube')?'Схема параллелепипеда':name.startsWith('tetra')?'Схема тетраэдра':'Прямоугольный треугольник AHB');
- const project=([x,y,z])=>[58+75*x+29*y,218-18*x-25*y-48*z];
- function shape(tag,attrs){const n=doc.createElementNS(ns,tag);for(const [key,val]of Object.entries(attrs))n.setAttribute(key,String(val));svg.append(n);return n;}
+ function shape(tag,attrs,parent=svg){const n=doc.createElementNS(ns,tag);for(const [key,val]of Object.entries(attrs))n.setAttribute(key,String(val));parent.append(n);return n;}
+ const polygonPoints=points=>points.map(p=>project(p).slice(0,2).join(',')).join(' ');
  if(name.startsWith('triangle')){
-  shape('polygon',{points:[[-.4,-.4,0],[2.8,-.4,0],[2.8,1.4,0],[-.4,1.4,0]].map(p=>project(p).join(',')).join(' '),fill:'#e4eee9',stroke:'#94b5a5','stroke-width':1});
+  shape('polygon',{points:polygonPoints([[-.4,-.4,0],[2.8,-.4,0],[2.8,1.4,0],[-.4,1.4,0]]),fill:'#e4eee9',stroke:'#94b5a5','stroke-width':1});
  }
- if(data.section)shape('polygon',{points:data.section.map(v=>project(data.points[v]).join(',')).join(' '),fill:'#ffdca0','fill-opacity':.55,stroke:'none'});
- for(const face of data.visibleFaces)shape('polygon',{points:face.map(v=>project(data.points[v]).join(',')).join(' '),fill:'#deebe7','fill-opacity':.55,stroke:'none'});
- for(const e of [...data.edges].sort((a,b)=>Number(data.hidden.includes(b))-Number(data.hidden.includes(a)))){
-  const [a,b]=e.split(' '),A=project(data.points[a]),B=project(data.points[b]),special=data.special?.includes(e);
-  shape('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:special?'#b77315':'#354e62','stroke-width':special?3:2.2,'stroke-dasharray':data.hidden.includes(e)?'6 5':'none','stroke-linecap':'round','data-ep-edge':e});
+ if(data.section)shape('polygon',{points:polygonPoints(data.section.map(v=>data.points[v])),fill:'#ffdca0','fill-opacity':.55,stroke:'none'});
+ for(const face of data.visibleFaces)shape('polygon',{points:polygonPoints(face.map(v=>data.points[v])),fill:'#deebe7','fill-opacity':.55,stroke:'none'});
+ const layers={hidden:shape('g',{}),visible:shape('g',{})};
+ function drawSegment(edge,attrs,parents=layers){
+  const [a,b]=edge.split(' ').map(label=>data.points[label]);
+  const [x,y]=project(a),[endX,endY]=project(b);
+  const dx=endX-x,dy=endY-y,length=Math.hypot(dx,dy);
+  if(length<.001)return;
+  // A common direction and phase keep overlapping dashed lines in step,
+  // including when the student chooses the same endpoints in reverse order.
+  const forward=(Math.abs(dx)>length*1e-10?dx:dy)>0;
+  for(const part of data.lineParts(a,b)){
+   if((part.end-part.start)*length<.001)continue;
+   const [start,end]=forward?[part.start,part.end]:[part.end,part.start];
+   const x1=x+start*dx,y1=y+start*dy,x2=x+end*dx,y2=y+end*dy;
+   const dashOffset=(x1*dx+y1*dy)/length*(forward?1:-1);
+   shape('line',{
+    x1,y1,x2,y2,...attrs,
+    'stroke-dasharray':part.hidden?'6 5':'none',
+    'stroke-dashoffset':part.hidden?(dashOffset%11).toFixed(6):0,
+    'stroke-linecap':part.hidden?'butt':'round'
+   },part.hidden?parents.hidden:parents.visible);
+  }
  }
+ for(const edge of data.edges){
+  const special=data.special?.includes(edge);
+  drawSegment(edge,{stroke:special?'#b77315':'#354e62','stroke-width':special?3:2.2,'data-ep-edge':edge});
+ }
+ for(const edge of data.construction?.slice(0,completed)||[]){
+  drawSegment(edge,{stroke:'#b77315','stroke-width':3.4,'data-ep-built':edge});
+ }
+ const selectionLayers={hidden:shape('g',{},layers.hidden),visible:shape('g',{},layers.visible)};
  if(name.startsWith('triangle')){
-  const mark=points=>shape('polyline',{points:points.map(p=>project(p).join(',')).join(' '),fill:'none',stroke:'#187453','stroke-width':1.8});
+  const mark=points=>shape('polyline',{points:polygonPoints(points),fill:'none',stroke:'#187453','stroke-width':1.8});
   mark([[.2,0,0],[.2,0,.2],[0,0,.2]]);
   if(data.perpendicularLine){
    const [b]=data.points.B,L=project([b,-.35,0]),R=project([b,1.2,0]);
@@ -110,17 +145,12 @@ function renderScene(doc,name,kind,choose,completed=0){
    mark([[b-.2,0,0],[b-.2,.2,0],[b,.2,0]]);
   }
  }
- if(data.construction){
-  for(const edge of data.construction.slice(0,completed)){
-   const [a,b]=edge.split(' '),A=project(data.points[a]),B=project(data.points[b]);
-   shape('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#b77315','stroke-width':3.4,'stroke-linecap':'round','stroke-dasharray':data.hidden.includes(edge)?'6 5':'none','data-ep-built':edge});
-  }
- }
  const nodes=new Map(),buttonList=doc.createElement('div');buttonList.className='ep-point-buttons';
  for(const [label,p]of Object.entries(data.points)){
   const [x,y]=project(p),g=shape('g',{'data-ep-point':label});
   const c=doc.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',4.5);c.setAttribute('fill','#224a62');g.append(c);
-  const t=doc.createElementNS(ns,'text');t.setAttribute('x',x+(label.startsWith('D')?-17:7));t.setAttribute('y',y+(label==='A'||label==='H'?18:-8));t.setAttribute('font-size','16');t.setAttribute('font-weight','650');t.setAttribute('fill','#213c4d');t.textContent=label.replace(/1/g,'₁').replace(/2/g,'₂').replace(/3/g,'₃').replace(/4/g,'₄');g.append(t);
+  const [offsetX,offsetY]=data.labelOffsets?.[label]??[label.startsWith('D')?-17:7,label==='A'||label==='H'?18:-8];
+  const t=doc.createElementNS(ns,'text');t.setAttribute('x',x+offsetX);t.setAttribute('y',y+offsetY);t.setAttribute('font-size','16');t.setAttribute('font-weight','650');t.setAttribute('fill','#213c4d');t.textContent=label.replace(/1/g,'₁').replace(/2/g,'₂').replace(/3/g,'₃').replace(/4/g,'₄');g.append(t);
   if(kind==='point'||kind==='edge'){
    const hit=doc.createElementNS(ns,'circle');hit.setAttribute('cx',x);hit.setAttribute('cy',y);hit.setAttribute('r','14');hit.setAttribute('fill','transparent');g.prepend(hit);g.style.cursor='pointer';g.addEventListener('click',()=>choose(label));
    const b=doc.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label','Точка '+label);b.addEventListener('click',()=>choose(label));buttonList.append(b);nodes.set(label,{c,b});
@@ -131,6 +161,11 @@ function renderScene(doc,name,kind,choose,completed=0){
   const p=doc.createElement('p');p.className='ep-note';p.textContent=kind==='edge'?'Выбери две вершины по порядку или введи обозначение вручную.':'Выбери точку на рисунке или введи её обозначение.';wrap.append(p,buttonList);
  }
  return {wrap,highlight(selected){
+  selectionLayers.hidden.replaceChildren();selectionLayers.visible.replaceChildren();
+  if(selected.length===2){
+   const edge=selected.join(' ');
+   drawSegment(edge,{stroke:'#bf4b30','stroke-width':3.4,'data-ep-selection':edge},selectionLayers);
+  }
   for(const [v,{c,b}]of nodes){const on=selected.includes(v);c.setAttribute('fill',on?'#bf4b30':'#224a62');c.setAttribute('r',on?'7':'4.5');b.setAttribute('aria-pressed',String(on));}
  }};
 }
