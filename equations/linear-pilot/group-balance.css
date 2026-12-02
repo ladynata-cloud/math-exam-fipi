@@ -1,0 +1,15 @@
+#group-balance { margin-block: 14px; scroll-margin-top: 12px; }
+#group-balance summary { cursor: pointer; color: var(--deep); font-weight: 750; }
+#group-balance h3 { margin-block: 1rem .65rem; }
+#group-balance form, #group-balance label { display: grid; gap: .4rem; }
+#group-balance form { gap: .8rem; max-width: 26rem; }
+#group-balance input { width: 100%; min-width: 0; }
+#group-balance .gb-groups { display: flex; flex-wrap: wrap; gap: .5rem; }
+#group-balance .gb-groups button { flex: 1 1 9rem; border: 2px solid var(--green); }
+#group-balance .gb-groups [aria-disabled=true] { background: var(--pale); color: var(--deep); }
+#group-balance [data-gb-choice], #group-balance [data-gb-action=hint] { margin: .35rem .35rem 0 0; }
+#group-balance [data-gb-status]:not(:empty) { margin-top: .85rem; padding: .65rem; background: var(--pale); }
+#group-balance [hidden] { display: none; }
+#group-balance .gb-tiles { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: .16rem; margin-top: .35rem; }
+#group-balance .gb-unit, #group-balance .gb-minus { display: grid; place-items: center; min-width: 1.2rem; height: 1.35rem; border: 1px solid currentColor; border-radius: .2rem; font-size: .8rem; background: #fff; }
+#group-balance .gb-minus { min-width: 1.75rem; margin-left: .2rem; border-style: dashed; color: #713d1c; background: #fff6dc; }

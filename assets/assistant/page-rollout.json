@@ -3323,10 +3323,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "equations/linear-pilot/index.html": {
-      "beforeSha256": "88ef56aa219afe810f8d044e107774254db04a0754b4bf3d1622b6122869cd91",
-      "afterSha256": "443870755a038c7fb63a2ec2edd70cb001db9459fb55d45c109ff9b363c8ff8d",
+      "beforeSha256": "ef07ec4cd7d1d49a9d731f899d8da621de777273232a9b8fde3ceaa8732055a1",
+      "afterSha256": "ae9e47d378ce903ef286d3adbf309c6b1a9b301cef9c3428dce298be03e227b2",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "5facad16c39bd9c423c8af53f68d284152f6263b"
     },
     "stereo-course/literacy/index.html": {
       "beforeSha256": "8f2cc6c0a23dc3990847e586ed02af1af76d91fdbe3fb9dda37a6f99f4ea1268",
@@ -7264,6 +7264,18 @@
       ],
       "reason": "Bind the seven explicitly changed public HTML documents in PR #804 to their exact committed bytes. No teaching files, engines or tests changed by this binding maintenance.",
       "bindingScope": "Per-page sourceSha only; global base, every other page and all previous receipts retained. Candidate provenance only, not publication or independent interaction approval."
+    },
+    {
+      "sourceBaseSha": "5facad16c39bd9c423c8af53f68d284152f6263b",
+      "previousSourceShas": {
+        "equations/linear-pilot/index.html": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      },
+      "task": "docs/tasks/LINEAR_PILOT_GROUP_BALANCE_787.md",
+      "changedPaths": [
+        "equations/linear-pilot/index.html"
+      ],
+      "reason": "Bind the composed balance-lab and group-distribution pilot to its committed source.",
+      "bindingScope": "Per-page sourceSha; the global baseline and other page bindings are retained."
     }
   ],
   "coverageUpdates": [
