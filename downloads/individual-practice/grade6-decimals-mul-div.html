@@ -20,7 +20,7 @@ const tasks = [{"group":0,"formula":"3,8 + 0,47","rule":"Записывай за
 const names=["Разминка + и −", "Умножение", "Деление на целое", "Деление на дробь"];
 const order=[0,1,2,3,4,5,6,7,8,9,10,11,24,26,28,29,30,31,32,33,34,35,36,37,12,13,14,15,38,39,40,41,42,43,44,45,16,17,18,19,20,21,22,23,25,27,46,47,48,49,50,51,52,53,54,55];
 const ordinal=i=>order.indexOf(i)+1;
-const $=id=>document.getElementById(id); const key='mathexam-grade6-decimals-v3';
+const $=id=>document.getElementById(id); const key='mathexam-grade6-decimals-v4';
 const notebookKey=i=>'mathexam-grade6-decimals-notebook-v1:'+i;
 const emptyRecord=()=>({steps:0,hints:0,reveals:0,errors:0,done:false});
 const fresh=()=>({current:0,records:tasks.map(()=>({steps:0,hints:0,reveals:0,errors:0,done:false})),finished:false});

@@ -19,6 +19,7 @@ for(const [i,{answer,...t}] of Object.entries(bank)){assert.equal(tasks[i].formu
 const standalone=fs.readFileSync(path.join(root,'downloads/individual-practice/grade6-decimals-mul-div.html'),'utf8');
 const offlineTasks=JSON.parse(standalone.split('\n').find(l=>l.startsWith('const tasks = ')).slice(14,-1));
 assert.deepEqual(offlineTasks,tasks);
+assert(standalone.includes("const key='mathexam-grade6-decimals-v4';"));
 const templateLine=standalone.split('\n').find(l=>l.startsWith('const notebookTemplate='));
 const notebook=JSON.parse(templateLine.slice('const notebookTemplate='.length,-1));
 assert.deepEqual(JSON.parse(notebook.split('\n').find(l=>l.startsWith('const bank=')).slice(11,-1)),bank);
