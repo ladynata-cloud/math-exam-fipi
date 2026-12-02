@@ -3359,10 +3359,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/oge-basics/multiplication-division/arzhenikov-map.html": {
-      "beforeSha256": "2b58a7a8e4560aa5f094514f917e23384fa332bc41767f07f8ce613a2a7b1ab0",
-      "afterSha256": "e4e43301afef71e08c7bedca1e94207abd77cd6991c52aea88886afa806fac78",
+      "beforeSha256": "c9084e76877cf97c18739086b3d2e069f9a67eab1ca3bb8a55de3fe2af1403bc",
+      "afterSha256": "1ba0c6ce1e70286c0df974d27dc16b5af06dd4b094a075aa820b174faee989b2",
       "placement": "before-head-close",
-      "sourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4"
+      "sourceSha": "f64959b8855c54da282e90c16411ce7363850834"
     },
     "trainers/practice-topics/index.html": {
       "beforeSha256": "383ab0b95ae181aff973866c181d555e4f27bac17a4c038ca1be4b464556d72c",
@@ -7264,6 +7264,15 @@
       ],
       "reason": "Bind the seven explicitly changed public HTML documents in PR #804 to their exact committed bytes. No teaching files, engines or tests changed by this binding maintenance.",
       "bindingScope": "Per-page sourceSha only; global base, every other page and all previous receipts retained. Candidate provenance only, not publication or independent interaction approval."
+    },
+    {
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "f64959b8855c54da282e90c16411ce7363850834",
+      "task": "docs/tasks/ARZHENIKOV_ASSISTANT_20261124.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/arzhenikov-map.html"
+      ],
+      "boundary": "One reviewed contextual helper page; preserve both navigator includes."
     }
   ],
   "coverageUpdates": [
