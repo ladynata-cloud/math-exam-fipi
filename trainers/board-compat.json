@@ -1402,6 +1402,20 @@
       "notes": "Общее состояние текущей задачи, подсказки и результат. Личные сохранения изолированы."
     },
     {
+      "trainerId": "kolmogorov",
+      "file": "trainers/kolmogorov/index.html",
+      "title": "Колмогоров · 10–11 классы · графики и изменение функций",
+      "group": "Школьная мастерская",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Общее состояние текущей задачи, подсказки и результат. Личные сохранения изолированы."
+    },
+    {
       "trainerId": "makarychev9-2017",
       "file": "trainers/makarychev9-2017/index.html",
       "title": "Макарычев · алгебра 9 · 2017 · 36 пунктов",

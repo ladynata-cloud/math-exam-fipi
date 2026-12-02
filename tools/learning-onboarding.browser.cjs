@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const { LearningStore } = require('../board-server/learning-store');
 const { createLearningApi } = require('../board-server/learning-api');
 const { createTeachingRouter } = require('../board-server/learning-teaching');
-const { hashPassword } = require('../board-server/learning-auth');
+const { hashPassword, verifyPassword } = require('../board-server/learning-auth');
 const contracts = require('../board-server/learning-contracts');
 const units = ['A', 'B', 'C', 'D'].flatMap(part =>
   require('../courses/vilenkin-6-part-1/textbook-data/units-' + part + '.json'));
@@ -258,7 +258,9 @@ async function selectedCourses(page, ids) {
     assert.equal(createRequests.length, 2); assert(createRequests[0].operationId);
     assert.equal(createRequests[0].operationId, createRequests[1].operationId, 'Explicit retry retains its operation identity');
     const created = store.accountByLogin(PUPIL_LOGIN);
-    assert(created?.password_hash && !created.password_hash.includes(PUPIL_PASSWORD));
+    assert.match(created?.password_hash, /^scrypt1:[a-f0-9]{32}:[a-f0-9]{64}$/);
+    assert.equal(await verifyPassword(PUPIL_PASSWORD, created.password_hash), true);
+    assert.equal(await verifyPassword('0000', created.password_hash), false);
     const pupil = store.account(created.id);
     assert.deepEqual(store.studentProfile(teacher, pupil.id).program,
       { grade: 6, courseIds: ['vilenkin6-textbook', 'foundations'] });
