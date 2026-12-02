@@ -3264,9 +3264,10 @@
       "placement": "before-head-close"
     },
     "trainers/trenazher-mcko-linejka-progress.html": {
-      "beforeSha256": "5da322f7b08bdd2bfcd343ee834304e0ddbbb5afce5cf80628e8ba5d17024ce5",
-      "afterSha256": "1906ed4631a43a1b6f47c15ace39d90307dc7c63fd8606feffdb87bcc0b2f6d1",
-      "placement": "before-head-close"
+      "beforeSha256": "c3a85343ab49b285071b2bf967243afe6165a15642dcd3eb0069cec3697f0d2f",
+      "afterSha256": "b1e88dce75dad6581ce16224c826d56f352f556135094e08d0c05dbae23d610f",
+      "placement": "before-head-close",
+      "sourceSha": "39607e28e589f00e67b7aa72eed7a7b357bf95af"
     },
     "trainers/turing-trainer-modular-v3.html": {
       "beforeSha256": "858c58f6987d8444d471c3d139d4736d43d98c62087aea86fb6652a9418be7ac",
@@ -7235,6 +7236,17 @@
         "ege-profil/index.html"
       ],
       "reason": "Bind the reviewed direct written finance entry while retaining the prospective FIPI model link.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "39607e28e589f00e67b7aa72eed7a7b357bf95af",
+      "task": "docs/tasks/MCKO_ANSWER_FORMAT_20261203.md",
+      "changedPaths": [
+        "trainers/trenazher-mcko-linejka-progress.html"
+      ],
+      "reason": "Bind the reviewed whole-answer parser and its input feedback.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
     }
