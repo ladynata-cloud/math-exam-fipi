@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const workshop = require('../trainers/discovery-workshop.js');
+const school = require('../school/math.js');
 const motion = require('../trainers/motion-grade6/course-core.js');
 const probability = require('../trainers/tyurin-statistics/condition-data.js');
 
@@ -50,4 +51,22 @@ test('Движение — отношение десятичных величи�
   for (const raw of ['1/−0', '1  200', '- 2', '1\t200', '9'.repeat(400), '1/' + '9'.repeat(400)]) {
     assert.ok(Number.isNaN(motion.numeric(raw)), raw);
   }
+});
+
+test('Школьная мастерская — свободный числовой ответ хранит точное значение', () => {
+  for (const [raw, n, d] of accepted) {
+    assert.deepEqual(school.parse(raw), school.q(n, d), raw);
+    assert.equal(school.accepts(raw, {answer: school.q(n, d)}), true, raw);
+  }
+  for (const raw of ['−,5', '-.50', '-0 1/2']) {
+    assert.deepEqual(school.parse(raw), school.q(-1, 2), raw);
+  }
+  for (const raw of [...malformed, '.', ',', '-.', '+,', '.000000001', ', 5', '-.5e1']) {
+    assert.equal(school.parse(raw), null, raw);
+  }
+  assert.equal(school.accepts(',5', {answer: school.q(1, 4)}), false);
+  assert.deepEqual(school.parse('2 1/2'), school.q(5, 2));
+  assert.equal(school.accepts('.5', {answer: school.q(1, 2), answerFormat: 'reduced-fraction'}), false);
+  assert.equal(school.accepts('1/2', {answer: school.q(1, 2), answerFormat: 'decimal'}), false);
+  assert.equal(school.accepts('0,5', {answer: school.q(1, 2), answerFormat: 'decimal'}), true);
 });

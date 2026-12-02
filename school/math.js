@@ -2,7 +2,27 @@
  'use strict';
  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
  function q(n,d){d=d===undefined?1:d;if(!Number.isSafeInteger(n)||!Number.isSafeInteger(d)||!d)throw Error('Некорректная дробь');if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
- function parse(s){s=String(s).trim().replace(/−/g,'-').replace(/,/g,'.');if(s.length>60)return null;var m;if((m=s.match(/^([+-]?\d+)\s+(\d+)\/(\d+)$/))){var whole=Number(m[1]),n=Number(m[2]),d=Number(m[3]);if(!d||n>=d)return null;try{return q((whole<0||m[1][0]==='-'?-1:1)*(Math.abs(whole)*d+n),d);}catch(e){return null;}}if((m=s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/))){try{return q(Number(m[1]),Number(m[2]));}catch(e){return null;}}if((m=s.match(/^([+-]?)(\d+)(?:\.(\d{1,8}))?$/))){var den=Math.pow(10,(m[3]||'').length);try{return q((m[1]==='-'?-1:1)*(Number(m[2])*den+Number(m[3]||0)),den);}catch(e){return null;}}return null;}
+ function parse(input){
+  var text=String(input).trim().replace(/−/g,'-').replace(/,/g,'.');
+  if(text.length>60)return null;
+  var mixed=text.match(/^([+-]?\d+)\s+(\d+)\/(\d+)$/);
+  if(mixed){
+   var whole=Number(mixed[1]),numerator=Number(mixed[2]),denominator=Number(mixed[3]);
+   if(!denominator||numerator>=denominator)return null;
+   var sign=mixed[1][0]==='-'?-1:1;
+   try{return q(sign*(Math.abs(whole)*denominator+numerator),denominator);}catch(e){return null;}
+  }
+  var ratio=text.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+  if(ratio){
+   try{return q(Number(ratio[1]),Number(ratio[2]));}catch(e){return null;}
+  }
+  if(/^[+-]?\./.test(text))text=text.replace('.','0.');
+  var decimal=text.match(/^([+-]?)(\d+)(?:\.(\d{1,8}))?$/);
+  if(!decimal)return null;
+  var digits=decimal[3]||'',scale=Math.pow(10,digits.length);
+  var value=Number(decimal[2])*scale+Number(digits);
+  try{return q(decimal[1]==='-'?-value:value,scale);}catch(e){return null;}
+ }
  function as(x){return typeof x==='object'?x:q(x);}
  function add(a,b){a=as(a);b=as(b);return q(a.n*b.d+b.n*a.d,a.d*b.d);}
  function sub(a,b){a=as(a);b=as(b);return q(a.n*b.d-b.n*a.d,a.d*b.d);}
