@@ -716,6 +716,22 @@ function chordRegression(){
       equal(d.lengths[i]<d.r,i<2);equal(t.steps[2*i+1].answer,Math.abs(d.r-d.lengths[i]));
       equal(f.w.Vilenkin5Numbered.explore(f.C.byId[disk],{mode:0,point:i},t).answer,Math.abs(d.r-d.lengths[i]));
       equal(f.w.Vilenkin5Numbered.explore(f.C.byId[secant],{point:i},other).answer,other.data.secantRadii.r);
+      const positions=[];
+      let previousPoint;
+      for(let segment=0;segment<3;segment++){
+        const forecast=f.w.Vilenkin5Numbered.explore(f.C.byId[disk],{mode:2,point:i,segment},t);
+        const radius=Number(forecast.controls.find(c=>c.key==='segment').values[segment][1].split(' ')[0]);
+        positions.push(forecast.answer);
+        equal(forecast.answer,d.lengths[i]<radius?0:d.lengths[i]===radius?1:2);
+        const parsed=new f.w.DOMParser().parseFromString(forecast.visual,'text/html');
+        const circles=parsed.querySelectorAll('svg circle');
+        const point=['cx','cy'].map(k=>circles[2].getAttribute(k));
+        if(previousPoint)equal(point,previousPoint);
+        previousPoint=point;
+        ok(!parsed.querySelector('figure'),'measure after a prediction');
+      }
+      equal(positions.sort(),[0,1,2]);
+
     }
     for(let i=0;i<3;i++)equal(f.w.Vilenkin5Numbered.explore(f.C.byId[disk],{mode:1,segment:i},t).answer,[0,1,1][i]);
     equal(plain(other.steps.map(s=>s.answer)),Array(4).fill(other.answer));ok(f.M.accepts(other.answer,other));
