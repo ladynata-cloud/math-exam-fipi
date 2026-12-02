@@ -9,6 +9,8 @@
 /* Personal investigations retain the task and the first prediction. */
 .model-inquiry input{display:block;width:100%;max-width:22rem;box-sizing:border-box;font:inherit;padding:10px;margin:8px 0;border:1px solid #789d8d;border-radius:8px}.model-inquiry form{margin:16px 0}.model-inquiry h4{line-height:1.4}.model-inquiry [role="status"]{overflow-wrap:anywhere}.model-inquiry button{min-height:44px}.model-inquiry input:focus-visible{outline:3px solid #b07418;outline-offset:3px}
 
-@media (max-width: 380px) {
-  .grade5-entry h1 { font-size: 1.8rem; margin: 0 0 12px; }
+@media (max-width: 500px) {
+  .grade5-entry { display: flex; flex-direction: column; }
+  .grade5-entry h1 { order: -2; font-size: 1.8rem; margin: 0 0 12px; }
+  .grade5-entry .entry-start { order: -1; align-self: flex-start; }
 }
