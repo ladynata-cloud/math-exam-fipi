@@ -384,8 +384,9 @@
 <script>
 "use strict";
 /* ================= ХЕЛПЕРЫ ================= */
-const R = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
-const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+let taskRandom = () => Math.random();
+const R = (a,b)=> Math.floor(taskRandom()*(b-a+1))+a;
+const pick = arr => arr[Math.floor(taskRandom()*arr.length)];
 const N = x => (x<0?'−':'')+Math.abs(x);
 const el = id => document.getElementById(id);
 const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -417,24 +418,40 @@ function ansHint(spec){
   return 'Целое число, можно со знаком «−».';
 }
 function readAns(spec, prefix){
+  return checkAnswerValues(spec, answerFields(spec,prefix).map(field => field.value));
+}
+function answerFields(spec,prefix){
+  return spec.t==='frac' ? [el(prefix+'N'),el(prefix+'D')] : [el(prefix)];
+}
+function checkAnswerValues(spec,values){
+  const input = index => values[index].trim().replace(/−/g,'-');
+  const integer = /^[+-]?\d+$/;
   if(spec.t==='frac'){
-    let rn=(el(prefix+'N').value||'').replace(/−/g,'-').replace(/\s/g,'');
-    let rd=(el(prefix+'D').value||'').replace(/−/g,'-').replace(/\s/g,'');
-    if(rn==='') return {empty:true};
-    if(rd==='') rd='1';
-    if(!/^-?\d+$/.test(rn)||!/^-?\d+$/.test(rd)) return {empty:true};
-    let un=parseInt(rn,10), ud=parseInt(rd,10);
-    if(ud===0) return {empty:true};
-    if(ud<0){ ud=-ud; un=-un; }
-    let ok = un*spec.d === spec.n*ud;
-    if(ok && spec.strict) ok = (gcd(Math.abs(un),ud)===1);
-    return {ok};
+    const numerator=input(0), denominator=input(1) || '1';
+    if(!numerator) return {empty:true};
+    if(!integer.test(numerator) || !integer.test(denominator)) return {empty:true,invalid:true};
+    let n=BigInt(numerator), d=BigInt(denominator);
+    if(d===0n) return {empty:true,invalid:true};
+    if(d<0n){ d=-d; n=-n; }
+    const [expectedN,expectedD]=reduce(spec.n,spec.d);
+    if(spec.strict) return {ok:n===BigInt(expectedN) && d===BigInt(expectedD)};
+    return {ok:n*BigInt(expectedD)===BigInt(expectedN)*d};
   }
-  let raw=(el(prefix).value||'').replace(/−/g,'-').replace(',','.').replace(/\s/g,'');
-  if(raw==='') return {empty:true};
-  if(spec.t==='int'){ if(!/^-?\d+$/.test(raw)) return {empty:true}; return {ok: parseInt(raw,10)===spec.v}; }
-  let v=parseFloat(raw); if(isNaN(v)) return {empty:true};
-  return {ok: Math.abs(v-spec.v) < (spec.tol||0.0015)};
+  const raw=input(0);
+  if(!raw) return {empty:true};
+  if(spec.t==='int'){
+    if(!integer.test(raw)) return {empty:true,invalid:true};
+    return {ok:BigInt(raw)===BigInt(spec.v)};
+  }
+  if(!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)) return {empty:true,invalid:true};
+  const value=Number(raw.replace(',','.'));
+  if(!Number.isFinite(value)) return {empty:true,invalid:true};
+  return {ok:Math.abs(value-spec.v)<(spec.tol||0.0015)};
+}
+function inputMessage(spec,result,fallback){
+  if(!result.invalid) return fallback;
+  if(spec.t==='frac') return 'В числителе и знаменателе нужны целые числа. Знаменатель должен отличаться от нуля.';
+  return spec.t==='int' ? 'Введи одно целое число без пояснений.' : 'Введи одно число без пояснений. Для десятичной дроби используй запятую или точку.';
 }
 function specDisplay(spec){
   if(spec.t==='frac'){ if(spec.d===1) return N(spec.n); return frac(spec.n,spec.d); }
@@ -1072,7 +1089,7 @@ function genMix(diff){
     bracket=fSub(F1,F2); if(bracket[0]<=0) continue;
     M1=[w1*b+a,b]; div=fDiv(M1,bracket);
     K=R(kLo,kHi);
-    yMixed=(diff!=='easy') && (Math.random()<0.5);
+    yMixed=(diff!=='easy') && (taskRandom()<0.5);
     h=pick(ds); g=R(1,h-1); if(gcd(g,h)!==1) continue; w2=yMixed?R(1,3):0;
     Y=[w2*h+g,h]; prod=fMul([K,1],Y);
     op=pick(diff==='easy'?['+']:['+','+','−']);
@@ -1118,7 +1135,7 @@ function mixWarm(){
     return { type:'input', prompt:'Вычисли:', expr:frac(F1[0],F1[1])+' − '+frac(F2[0],F2[1]), ans:{t:'frac',n:r[0],d:r[1]}, explain:'Приведи к общему знаменателю и вычти.' }; }
   if(kind==='div'){ let A,B; do{ A=pfx(ds); B=pfx(ds); }while(!A||!B); const r=fDiv(A,B);
     return { type:'input', prompt:'Раздели дроби:', expr:frac(A[0],A[1])+' : '+frac(B[0],B[1]), ans:{t:'frac',n:r[0],d:r[1]}, explain:'Деление — умножение на перевёрнутую дробь.' }; }
-  const d=pick(ds); let n; do{ n=R(1,d-1); }while(gcd(n,d)!==1); const K=R(2,5); const yM=Math.random()<0.5; const w=yM?R(1,3):0; const Y=[w*d+n,d]; const r=fMul([K,1],Y);
+  const d=pick(ds); let n; do{ n=R(1,d-1); }while(gcd(n,d)!==1); const K=R(2,5); const yM=taskRandom()<0.5; const w=yM?R(1,3):0; const Y=[w*d+n,d]; const r=fMul([K,1],Y);
   return { type:'input', prompt:'Вычисли:', expr:N(K)+' · '+(yM?mixed(w,n,d):frac(n,d)), ans:{t:'frac',n:r[0],d:r[1]}, explain:'Целое умножь на числитель, знаменатель оставь.' };
 }
 const MOD6 = {
@@ -1227,7 +1244,7 @@ function divWarm(){
     const k=R(6,30), G=R(4,12), N=k*G; return { type:'input', prompt:'Раздели:', expr:N+' : '+k, ans:{t:'int',v:G}, explain:N+' : '+k+' = '+G+'.' };
   }
   const k=R(4,12), G=R(4,9), N=k*G; let d2; let tries=0; do{ d2=k+pick([-1,1,2,-2,3,-3]); tries++; }while((d2<=1 || N%d2===0) && tries<20); if(N%d2===0) d2=k+1;
-  const first=Math.random()<0.5;
+  const first=taskRandom()<0.5;
   return { type:'mc', prompt:'Какое число делит '+N+' нацело?', expr:''+N,
     options: first?[{t:String(k),v:'k'},{t:String(d2),v:'x'}]:[{t:String(d2),v:'x'},{t:String(k),v:'k'}], answer:'k',
     explain:''+N+' делится на '+k+', но не делится на '+d2+'.' };
@@ -1618,13 +1635,13 @@ function renderHub(){
     +'<div><h1>Линейка тренажёров МЦКО</h1><p>Математика · 6 класс · подготовка к диагностике</p></div></div>'
     +renderTeacherPanel('hub')
     +'<button class="cta-variant" onclick="startVariant()"><span class="cta-ic">📝</span>'
-    +'<span class="cta-txt"><b>Решить вариант</b><span>9 заданий подряд, как на диагностике — с итоговой оценкой</span></span>'
+    +'<span class="cta-txt"><b>Решить вариант</b><span>9 заданий, 10 ответов: в задании №2 два пункта</span></span>'
     +'<span class="cta-arrow">→</span></button>'
     +'<p class="sec-title">Выбери задание</p>'
     +'<div class="grid">'+cards+'</div>'
     +'<p class="sec-title" style="margin-top:26px">Твой прогресс</p>'
     + hud
-    +'<div class="foot">Каждое задание — отдельный тренажёр: теория, разминка и практика. Кнопка «Решить вариант» соберёт все девять заданий в одну диагностику. 🚀</div>';
+    +'<div class="foot">Каждое задание — отдельный тренажёр: теория, разминка и практика. Кнопка «Решить вариант» соберёт все девять заданий в одну диагностику. В задании №2 отдельно проверь обыкновенные и десятичные дроби. 🚀</div>';
 }
 
 /* ================= ЭКРАН ЗАДАНИЯ ================= */
@@ -1679,7 +1696,7 @@ function warmPick(v){
 }
 function warmCheck(){
   if(S.warmDone) return; const w=S.warm, r=readAns(w.ans,'winp');
-  if(r.empty){ el('wfb').className='fb no'; el('wfb').innerHTML='<div class="ic">?</div><div>Введи ответ.</div>'; shakeAns(w.ans,'winp'); return; }
+  if(r.empty){ el('wfb').className='fb no'; el('wfb').innerHTML='<div class="ic">?</div><div>'+inputMessage(w.ans,r,'Введи ответ.')+'</div>'; shakeAns(w.ans,'winp'); return; }
   if(r.ok){ disableAns(w.ans,'winp'); el('wcheck').classList.add('hidden'); warmFinishOK(); }
   else { S.warmAttempts++; el('wfb').className='fb no'; el('wfb').innerHTML='<div class="ic">✕</div><div>Не то — попробуй ещё раз.</div>'; shakeAns(w.ans,'winp'); }
 }
@@ -1754,11 +1771,11 @@ function checkPractice(){
   if(S.done) return; const p=S.cur;
   if(S.mode==='direct'){
     const r=readAns(p.answer,'pinp');
-    if(r.empty){ setFb('no','<div class="ic">?</div><div>Введи ответ, чтобы проверить.</div>'); shakeAns(p.answer,'pinp'); return; }
+    if(r.empty){ setFb('no','<div class="ic">?</div><div>'+inputMessage(p.answer,r,'Введи ответ, чтобы проверить.')+'</div>'); shakeAns(p.answer,'pinp'); return; }
     if(r.ok) finishProblem(); else wrongPractice(p.hint);
   } else {
     const st=p.stages[S.stageIdx], r=readAns(st.answer,'pinp');
-    if(r.empty){ setFb('no','<div class="ic">?</div><div>Введи ответ для этого шага.</div>'); shakeAns(st.answer,'pinp'); return; }
+    if(r.empty){ setFb('no','<div class="ic">?</div><div>'+inputMessage(st.answer,r,'Введи ответ для этого шага.')+'</div>'); shakeAns(st.answer,'pinp'); return; }
     if(r.ok){ S.stageVals.push(st.doneText); S.stageIdx++;
       if(S.stageIdx>=p.stages.length) finishProblem();
       else { S.fb=null; toast('Шаг зачтён ✓'); renderPracticeBody(); }
@@ -1882,7 +1899,18 @@ function fxGrand(reason){ fxFireworks();
 function fxLight(){ pick([function(){confetti(14);}, fxStars, fxFlowers, function(){emojiBurst(['✨','⭐','🎉'],8);}])(); }
 
 /* ================= РЕЖИМ «ВАРИАНТ» ================= */
-function buildVariant(){
+const VARIANT_SESSION_KEY = 'mcko-variant-v1:' + location.pathname;
+function buildVariant(seed=Math.floor(Math.random()*4294967296)){
+  // Recreate the same ten questions, including generated diagrams, after a tab reload.
+  let state=seed;
+  const previous=taskRandom;
+  taskRandom=()=>{
+    state=(Math.imul(1664525,state)+1013904223)>>>0;
+    return state / 4294967296;
+  };
+  try { return generateVariantItems(); } finally { taskRandom=previous; }
+}
+function generateVariantItems(){
   const D='medium', items=[];
   const add=(id,sub,label)=>{ const mod=catById(id).mod; items.push({ id, sub, label, title:catById(id).title, prob:mod.practice(D,sub) }); };
   add(1,null,'Задание 1');
@@ -1897,10 +1925,44 @@ function buildVariant(){
   add(9,null,'Задание 9');
   return items;
 }
+function newVariant(seed){
+  return {seed, items:buildVariant(seed), idx:0, recorded:[], answers:[], draft:[],
+    correct:0, xpGain:0, done:false};
+}
 function startVariant(){
   S.screen='variant';
-  S.variant={ items:buildVariant(), idx:0, recorded:[], correct:0, xpGain:0, done:false };
+  S.variant=newVariant(Math.floor(Math.random()*4294967296));
+  saveVariant();
   renderVariant(); window.scrollTo(0,0);
+}
+function forgetVariant(){
+  try { sessionStorage.removeItem(VARIANT_SESSION_KEY); } catch {}
+}
+function numericDraft(value){
+  return typeof value==='string' && /^[\d.,+−\-\s]*$/.test(value);
+}
+function saveVariant(){
+  const {seed,answers,draft}=S.variant;
+  try { sessionStorage.setItem(VARIANT_SESSION_KEY,JSON.stringify({seed,answers,draft})); } catch {}
+}
+function restoreVariant(){
+  try {
+    if(performance.getEntriesByType('navigation')[0]?.type!=='reload'){ forgetVariant(); return false; }
+    const raw=sessionStorage.getItem(VARIANT_SESSION_KEY);
+    if(!raw) return false;
+    const {seed,answers,draft}=JSON.parse(raw);
+    if(!Number.isInteger(seed) || seed<0 || seed>4294967295 || !Array.isArray(answers)) throw Error();
+    const V=newVariant(seed);
+    const validFields=values=>Array.isArray(values) && values.length===(V.items[V.idx].prob.answer.t==='frac' ? 2 : 1) && values.every(numericDraft);
+    if(answers.length>=V.items.length) throw Error();
+    for(const values of answers){
+      if(values!==null && (!validFields(values) || checkAnswerValues(V.items[V.idx].prob.answer,values).empty)) throw Error();
+      appendVariantAnswer(V,values);
+    }
+    if(!Array.isArray(draft) || (draft.length && !validFields(draft))) throw Error();
+    V.draft=draft;
+    S.variant=V; S.screen='variant'; renderVariant(); return true;
+  } catch { forgetVariant(); return false; }
 }
 function renderVariant(){
   const V=S.variant;
@@ -1920,27 +1982,47 @@ function renderVariant(){
     +'<div class="btns"><button class="btn btn-primary" onclick="variantAnswer()">'+(num<total?'Ответить и далее →':'Ответить и завершить')+'</button>'
     +'<button class="btn btn-ghost" onclick="variantSkip()">Пропустить</button></div></div>'
     +'<div class="var-foot">Отвечай на каждое задание — в конце будет результат и разбор. Пошаговых подсказок здесь нет, как на диагностике.</div>';
+  const fields=answerFields(p.answer,'vinp');
+  fields.forEach((field,i)=>{
+    field.value=V.draft[i]||'';
+    field.addEventListener('input',()=>{
+      V.draft=fields.map(input => numericDraft(input.value) ? input.value : '');
+      saveVariant();
+    });
+  });
   focusAns(p.answer,'vinp'); bindEnter(p.answer,'vinp',variantAnswer,variantAnswer,()=>false);
 }
-function readUserAnswer(spec,prefix){
-  if(spec.t==='frac'){ const n=(el(prefix+'N').value||'').trim(), d=(el(prefix+'D').value||'').trim(); if(n==='') return '—'; return d===''?n:(n+'/'+d); }
-  const v=(el(prefix).value||'').trim(); return v===''?'—':v.replace(/-/g,'−');
-}
-function recordVariant(correct, userAns){
-  const V=S.variant, it=V.items[V.idx], p=it.prob;
+function appendVariantAnswer(V,values){
+  const it=V.items[V.idx], p=it.prob;
+  const correct=values!==null && !!checkAnswerValues(p.answer,values).ok;
+  let userAns='—';
+  if(values){
+    const parts=values.map(value=>value.trim());
+    userAns=p.answer.t==='frac' ? parts.filter(Boolean).join('/') : parts[0].replace(/-/g,'−');
+  }
+  V.answers.push(values);
   V.recorded.push({ label:it.label, title:it.title, correct, userAns, correctAns:specDisplay(p.answer), steps:p.steps });
   if(correct){ V.correct++; V.xpGain+=8; }
-  V.idx++;
-  if(V.idx>=V.items.length) finishVariant(); else { renderVariant(); window.scrollTo(0,0); }
+  V.draft=[]; V.idx++;
+}
+function recordVariant(values){
+  const V=S.variant;
+  if(!V || V.done) return;
+  appendVariantAnswer(V,values);
+  if(V.idx>=V.items.length){ finishVariant(); return; }
+  saveVariant(); renderVariant(); window.scrollTo(0,0);
 }
 function variantAnswer(){
-  const V=S.variant, it=V.items[V.idx], p=it.prob, r=readAns(p.answer,'vinp');
-  if(r.empty){ el('vfb').className='fb no'; el('vfb').innerHTML='<div class="ic">?</div><div>Впиши ответ или нажми «Пропустить».</div>'; shakeAns(p.answer,'vinp'); return; }
-  recordVariant(!!r.ok, readUserAnswer(p.answer,'vinp'));
+  const V=S.variant;
+  if(!V || V.done) return;
+  const p=V.items[V.idx].prob, values=answerFields(p.answer,'vinp').map(field=>field.value);
+  const r=checkAnswerValues(p.answer,values);
+  if(r.empty){ el('vfb').className='fb no'; el('vfb').innerHTML='<div class="ic">?</div><div>'+inputMessage(p.answer,r,'Впиши ответ или нажми «Пропустить».')+'</div>'; shakeAns(p.answer,'vinp'); return; }
+  recordVariant(values);
 }
-function variantSkip(){ recordVariant(false,'—'); }
+function variantSkip(){ recordVariant(null); }
 function finishVariant(){
-  const V=S.variant; V.done=true;
+  const V=S.variant; V.done=true; forgetVariant();
   const tot=V.items.length, corr=V.correct;
   S.xp+=V.xpGain; S.solved+=corr; S.pCount+=tot; S.pFirst+=corr;
   let trail=0; for(let i=V.recorded.length-1;i>=0;i--){ if(V.recorded[i].correct) trail++; else break; }
@@ -1958,7 +2040,7 @@ function renderVariantResults(){
     +'<div class="vr-ans">Твой ответ: <b>'+r.userAns+'</b>'+(r.correct?'':' · Верно: <b class="math">'+r.correctAns+'</b>')+'</div>'
     +'<div class="vr-sol" id="vsol'+i+'" style="display:none"><div class="sol"><h4>Решение</h4>'
     + r.steps.map((s,j)=>'<div class="step"><span class="n">'+(j+1)+'</span><div>'+s+'</div></div>').join('')
-    +'</div></div></div>'
+    +(r.correct?'':'<button class="btn btn-primary" onclick="practiceVariantItem('+i+')">Потренироваться</button>')+'</div></div></div>'
     +'<button class="vr-toggle" onclick="toggleVarSol('+i+')">Разбор</button></div>'
   ).join('');
   el('app').innerHTML =
@@ -1972,13 +2054,18 @@ function renderVariantResults(){
     +'<button class="btn btn-ghost" onclick="goHub()">На главную</button></div>';
 }
 function toggleVarSol(i){ const e=el('vsol'+i); if(e) e.style.display = (e.style.display==='none')?'block':'none'; }
-function exitVariant(){ S.variant=null; goHub(); }
+function exitVariant(){ forgetVariant(); S.variant=null; goHub(); }
 
 /* ================= НАВИГАЦИЯ ================= */
-function openTask(id){
+function practiceVariantItem(index){
+  const item = S.variant.items[index];
+  openTask(item.id, item.sub);
+}
+function openTask(id, sub){
   const c=catById(id); if(!c.ready){ toast('Этот тренажёр скоро появится 🙂'); return; }
   S.taskId=id; S.tab='practice';
-  S.sub = c.mod.meta.subs ? c.mod.meta.subs[0].key : null;
+  const subs = c.mod.meta.subs;
+  S.sub = subs ? (subs.find(option => option.key === sub) || subs[0]).key : null;
   newPractice();
   S.warm=currentMod().warmup(S.sub); S.warmDone=false; S.warmAttempts=0;
   renderTask(); window.scrollTo(0,0);
@@ -2001,7 +2088,7 @@ window.checkPractice=checkPractice; window.revealSolution=revealSolution; window
 window.warmPick=warmPick; window.warmCheck=warmCheck; window.nextWarm=nextWarm;
 
 /* ================= СТАРТ ================= */
-renderHub();
+if(!restoreVariant()) renderHub();
 </script>
 </body>
 </html>
