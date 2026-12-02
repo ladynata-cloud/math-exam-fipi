@@ -151,6 +151,30 @@ test('room bounds reject a new write without disabling existing readable data', 
   assert.equal(fs.existsSync(path.join(directory, second.roomId + '.json')), false);
 });
 
+test('restart checks the full storage budget before loading any room or changing its file', t => {
+  const directory = fixture(t);
+  const records = [room(), { ...room(), roomId: 'room002ABCDE' }].map(value => {
+    const file = path.join(directory, value.roomId + '.json');
+    const contents = JSON.stringify({ schemaVersion: 1, room: value });
+    fs.writeFileSync(file, contents);
+    return { file, contents };
+  });
+
+  for (const limits of [{ rooms: 1 }, { totalBytes: Buffer.byteLength(records[0].contents) }]) {
+    let snapshotsRead = 0;
+    const io = { ...fs, readFileSync(file, ...args) {
+      if (records.some(record => record.file === file)) snapshotsRead++;
+      return fs.readFileSync(file, ...args);
+    } };
+    const store = new RoomStore({ directory, io, limits });
+    t.after(() => store.close());
+    assert.equal(store.available, false);
+    assert.equal(store.rooms.size, 0);
+    assert.equal(snapshotsRead, 0, 'check snapshot counts and sizes before allocating room objects');
+    for (const record of records) assert.equal(fs.readFileSync(record.file, 'utf8'), record.contents);
+  }
+});
+
 test('durably expired rooms do not reappear after restart', t => {
   const directory = fixture(t), store = new RoomStore({ directory }); t.after(() => store.close());
   store.save(room()); store.remove(room().roomId); store.close();

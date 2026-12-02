@@ -51,15 +51,23 @@ async function fixture(t, { durable = true } = {}) {
   let baseUrl;
   const output = [];
   async function stop(signal = 'SIGTERM') {
-    for (const socket of sockets) socket.disconnect();
-    sockets.clear();
-    if (!child || child.exitCode !== null || child.signalCode) return;
-    const stopped = new Promise(resolve => child.once('exit', resolve));
-    child.kill(signal);
-    await Promise.race([stopped, pause(3000).then(() => {
-      if (child.exitCode === null && !child.signalCode) child.kill('SIGKILL');
-    })]);
-    await stopped;
+    const processToStop = child;
+    if (!processToStop || processToStop.exitCode !== null || processToStop.signalCode) return;
+    const closed = [];
+    for (const socket of sockets) {
+      if (signal === 'SIGKILL' && socket.connected) closed.push(event(socket, 'disconnect'));
+      else socket.disconnect();
+    }
+    const stopped = new Promise(resolve => processToStop.once('exit', resolve));
+    const timer = setTimeout(() => processToStop.kill('SIGKILL'), 3000);
+    try {
+      processToStop.kill(signal);
+      await Promise.all([stopped, ...closed]);
+    } finally {
+      clearTimeout(timer);
+      for (const socket of sockets) socket.disconnect();
+      sockets.clear();
+    }
   }
   async function start() {
     const port = await freePort();
@@ -170,6 +178,51 @@ test('lost acknowledgement then process crash: restored room and exact retry con
   const publicJson = JSON.stringify(state);
   assert.ok(!publicJson.includes(room.teacherToken));
   assert.ok(!publicJson.includes(room.studentToken));
+});
+
+test('a hard restart with two live clients preserves student control and deduplicates a missed receipt', async t => {
+  const f = await fixture(t);
+  const room = await f.createRoom();
+  const teacher = await f.connect(room);
+  const student = await f.connect(room, 'student');
+  const granted = event(student.socket, 'control:changed');
+  teacher.socket.emit('control:grant', teacher.auth);
+  await granted;
+  const state = await snapshot(student);
+  const accepted = ink(student, state);
+  const unreceived = ink(student, state);
+  const visible = event(teacher.socket, 'board:stroke-end');
+  student.socket.emit('board:ink-commit', accepted);
+  assert.equal((await visible).stroke.objectId, accepted.stroke.objectId);
+  const teacherLost = event(teacher.socket, 'disconnect');
+  const studentLost = event(student.socket, 'disconnect');
+  await f.stop('SIGKILL');
+  // Both sockets must observe transport loss. An orderly client disconnect
+  // would let the server revoke the pupil's control before the process dies.
+  assert.equal(await teacherLost, 'transport close');
+  assert.equal(await studentLost, 'transport close');
+
+  await f.start();
+  const teacherBack = await f.connect(room);
+  const studentBack = await f.connect(room, 'student');
+  const restored = await snapshot(studentBack);
+  assert.equal(restored.control, state.control);
+  assert.equal(restored.controlVersion, state.controlVersion);
+  assert.deepEqual(restored.pages[0].strokes.map(stroke => stroke.objectId), [accepted.stroke.objectId]);
+  const revoked = event(studentBack.socket, 'control:changed');
+  teacherBack.socket.emit('control:revoke', teacherBack.auth);
+  await revoked;
+  teacherBack.socket.emit('board:clear-page', { ...teacherBack.auth, pageIndex: 0 });
+  await snapshot(teacherBack);
+  const receipt = await commit(studentBack, accepted);
+  confirmed(receipt, accepted);
+  assert.equal(receipt.duplicate, true);
+  const rejected = await commit(studentBack, unreceived);
+  refused(rejected, unreceived);
+  assert.equal(rejected.error, 'ROOM_CONTROL_CHANGED');
+  for (const client of [teacherBack, studentBack]) {
+    assert.equal((await snapshot(client)).pages[0].strokes.length, 0);
+  }
 });
 
 test('restart gives an old recovered room time to reconnect instead of expiring its last saved work immediately', async t => {

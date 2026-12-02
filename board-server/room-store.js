@@ -67,17 +67,24 @@ class RoomStore {
       io.mkdirSync(this.directory, { recursive: true, mode: 0o700 });
       if (!io.lstatSync(this.directory).isDirectory()) throw Error('Invalid directory');
       this.acquireLock();
+      const snapshots = [];
+      let bytes = 0;
       for (const name of io.readdirSync(this.directory)) {
         if (name.startsWith('.')) continue;
         if (!/^[A-Za-z0-9_-]{12}\.json$/.test(name)) throw Error('Invalid room file');
         const file = path.join(this.directory, name), stat = io.lstatSync(file);
         if (!stat.isFile() || stat.size > this.limits.roomBytes) throw Error('Invalid room file');
+        bytes += stat.size;
+        if (snapshots.length >= this.limits.rooms || bytes > this.limits.totalBytes) throw Error('Room limit');
+        snapshots.push({ name, file, size: stat.size });
+      }
+      // Reject oversized restores before allocating the room objects.
+      for (const { name, file, size } of snapshots) {
         const record = JSON.parse(io.readFileSync(file, 'utf8'));
         if (record.schemaVersion !== 1 || !validRoom(record.room) || `${record.room.roomId}.json` !== name) throw Error('Invalid room record');
         this.rooms.set(record.room.roomId, storedRoom(record.room));
-        this.sizes.set(record.room.roomId, stat.size);
+        this.sizes.set(record.room.roomId, size);
       }
-      if (this.rooms.size > this.limits.rooms || this.totalBytes() > this.limits.totalBytes) throw Error('Room limit');
       this.available = true; this.reason = null;
     } catch (_) {
       this.rooms.clear(); this.close();
