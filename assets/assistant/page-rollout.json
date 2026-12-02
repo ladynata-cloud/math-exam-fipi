@@ -231,10 +231,10 @@
       "sourceSha": "229f3617a44c093618626efc74fa01db4a4472af"
     },
     "courses/vilenkin-6-part-1/textbook.html": {
-      "beforeSha256": "e1e25cd055045760e4ca4e55f0e59239195c05491c3983bc12ca6389247f6bd7",
-      "afterSha256": "e4c74128ba2841dc982899340182ca636d9bc22e111ecab11a3bbf3e8b560537",
+      "beforeSha256": "4ba09b250295e5ddb7394cfb028dd95637b50b6b1928e1fb2fd171def6ec58b6",
+      "afterSha256": "31413a50ad8f5ab66d9151d8f718a7225d5df4f8a1e007319f69b0c56627963a",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "0b1001d3510c76373adec07ca7b322ec22b4ad55"
     },
     "credit-payment-table-trainer.html": {
       "beforeSha256": "84b0292aa95afb32b5e4416a9a0b0e5d65a18301d0721414a7f8147d3a8910a8",
@@ -7293,6 +7293,15 @@
       ],
       "reason": "Use the reviewed edition of fraction labels on interactive school diagrams.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "0b1001d3510c76373adec07ca7b322ec22b4ad55",
+      "task": "docs/tasks/VILENKIN6_FRACTIONS_20261203.md",
+      "changedPaths": [
+        "courses/vilenkin-6-part-1/textbook.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
