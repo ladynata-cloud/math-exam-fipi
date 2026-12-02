@@ -187,7 +187,7 @@ async function guidedCommonDenominator(page) {
   await page.locator('#practicePrompt').waitFor({state:'visible'});
   assert(await page.locator('#practicePrompt .fg-frac').count()>0);
   const original=page.locator('#practiceAnswer input');
-  await original.fill('7/'); 
+  await original.fill('7/');
   await page.locator('#fg-toggle').click();
   assert(await page.locator('#fraction-guided').isVisible());
   await page.locator('#fg-toggle').click();
