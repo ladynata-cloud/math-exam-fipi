@@ -2628,9 +2628,10 @@
       "placement": "before-head-close"
     },
     "trainers/negative-numbers-line.html": {
-      "beforeSha256": "9d5d27351841a39132224e1d9223612b6a59c944f48ee0de28a5c0fcac490f01",
-      "afterSha256": "138afefaaa4df157d140e164e396a65e5790d3ab2399c89be1c427460565043e",
-      "placement": "before-head-close"
+      "beforeSha256": "144c517fc19264fb0c0709563689e7d4f5e016ed49fc15ac31c5c71e685cb464",
+      "afterSha256": "01774e5e6cc65b6eb2f30cd426ec27a6a442e66c78b350e7b12d88b65b977026",
+      "placement": "before-head-close",
+      "sourceSha": "6dd70649627297a7a7d94a2317c937a272c23677"
     },
     "trainers/negative-numbers.html": {
       "beforeSha256": "c345cbbf6cfa79e3c7cf51a82a6571cf411d79660d281c0c0ddd7499f110d7b0",
@@ -6976,6 +6977,26 @@
       "reason": "Preserve both historical journal source receipts and bind the exact reviewed HTML to its existing source commit on the current composition.",
       "bindingScope": "One per-page sourceSha; global base and all other bindings unchanged.",
       "boundary": "Exact committed source identity only; not mathematical or publication approval."
+    },
+    {
+      "sourceBaseSha": "c2ac7dc3dcb1c903658f8dc39d8a61005e9d18ab",
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "task": "docs/tasks/NUMBER_LINE_STATE_ROUNDTRIP_20261125.md",
+      "changedPaths": [
+        "trainers/negative-numbers-line.html"
+      ],
+      "reason": "Bind exact number-line adapter class-state canonicalization; preserve all other source bindings and navigator runtime.",
+      "bindingScope": "Per-page sourceSha; global base and exact shared navigator pair unchanged."
+    },
+    {
+      "sourceBaseSha": "6dd70649627297a7a7d94a2317c937a272c23677",
+      "previousSourceSha": "c2ac7dc3dcb1c903658f8dc39d8a61005e9d18ab",
+      "task": "docs/tasks/NUMBER_LINE_STATE_ROUNDTRIP_20261125.md",
+      "changedPaths": [
+        "trainers/negative-numbers-line.html"
+      ],
+      "reason": "Bind the reviewed number-line state and hint expiry through reconnect and control transfer.",
+      "bindingScope": "Per-page source binding for the shared number-line trainer."
     }
   ],
   "coverageUpdates": [
