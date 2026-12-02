@@ -93,6 +93,12 @@ for (const id of own) {
   const variantCounts=[new Set(),new Set(),new Set()];
   for(let seed=1;seed<=11;seed++) {
     const expected=oracle(l,seed),data=l.make(seed);
+    if (data.chart === 'curve') {
+      const left = data.points[0][0], right = data.points.at(-1)[0];
+      const graph = new w.DOMParser().parseFromString(w.MathExamTopicEdition.figure(data), 'image/svg+xml');
+      const axes = graph.querySelector('path').getAttribute('d');
+      assert.equal(axes.includes('V133'), left <= 0 && right >= 0, id+' seed '+seed+' vertical axis');
+    }
     for(const [i,t] of data.questions.entries()){
       assert(Math.abs(t.answer-expected[i])<1e-9, id+' seed '+seed+' question '+i);
       variantCounts[i].add(t.answer); count++;

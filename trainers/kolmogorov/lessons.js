@@ -19,11 +19,11 @@
     const lo = pts[0][0], hi = pts.at(-1)[0], low = Math.min(0, ...ys), high = Math.max(0, ...ys);
     const X = x => 43 + (x-lo) * 201 / (hi-lo);
     const Y = y => 130 - (y-low) * 108 / (high-low || 1);
-    const axisX = X(Math.max(lo, Math.min(hi, 0)));
+    const verticalAxis = lo <= 0 && hi >= 0 ? ' M'+X(0)+' 17V133' : '';
     const axisY = Y(0);
     const path = pts.map(([x,y]) => X(x).toFixed(2)+','+Y(y).toFixed(2)).join(' ');
     const dots = data.marks.map(([x,y])=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="4" fill="#9c390b"/>').join('');
-    return '<svg viewBox="0 0 270 156" role="img" aria-label="График по формуле и данным таблицы"><g fill="none" stroke="#526775"><path d="M40 '+axisY+'H248 M'+axisX+' 17V133"/><polyline points="'+path+'" stroke="#12625d" stroke-width="3"/></g>'+dots+'<g font-size="11" fill="currentColor"><text x="7" y="24">'+f(high)+'</text><text x="7" y="131">'+f(low)+'</text><text x="40" y="148">'+f(lo)+'</text><text x="236" y="148">'+f(hi)+'</text></g></svg>';
+    return '<svg viewBox="0 0 270 156" role="img" aria-label="График по формуле и данным таблицы"><g fill="none" stroke="#526775"><path d="M40 '+axisY+'H248'+verticalAxis+'"/><polyline points="'+path+'" stroke="#12625d" stroke-width="3"/></g>'+dots+'<g font-size="11" fill="currentColor"><text x="7" y="24">'+f(high)+'</text><text x="7" y="131">'+f(low)+'</text><text x="40" y="148">'+f(lo)+'</text><text x="236" y="148">'+f(hi)+'</text></g></svg>';
   }
   window.MathExamTopicEdition = {
     trainerId:'kolmogorov', storePrefix:'math:kolmogorov:v1:', authors:'Колмогоров и др.',
