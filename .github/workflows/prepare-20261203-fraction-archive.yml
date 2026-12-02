@@ -1,0 +1,59 @@
+name: Prepare verified fraction PDF archive
+on:
+  push:
+    branches: [fix/printed-fraction-notation-20261203]
+    paths: ['.github/workflows/prepare-20261203-fraction-archive.yml']
+permissions:
+  contents: write
+jobs:
+  store-reviewed-archive:
+    if: github.repository == 'ladynata-cloud/math-exam-fipi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pedagogam/raboty/mathexam-raboty-pdf.zip
+          sparse-checkout-cone-mode: false
+      - name: Store the exact reviewed Git object without changing any ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import base64, hashlib, json, os, pathlib, tempfile, urllib.request, zipfile
+          api = 'https://api.github.com/repos/ladynata-cloud/math-exam-fipi/git/blobs'
+          def request(url, data=None):
+              req = urllib.request.Request(url, data=data, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'MathExam-print-build'})
+              with urllib.request.urlopen(req, timeout=120) as response:
+                  return json.load(response)
+          def git_hash(data):
+              return hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+          replacements = {
+              'kontrolnaya-otvety.pdf': '681c07c5710ba759c4aa8fd7a3f01bdf31a67285',
+              'kontrolnaya.pdf': '67519092d32a46f82d9baf3924e4c8ddfbfb8993',
+              'samostoyatelnaya-otvety.pdf': 'be972f95dfc9987fb31f5cb0c9130765879306bb',
+              'samostoyatelnaya.pdf': '6d9d19c6601dab0d8b204452d0a0f95905e5bff7',
+          }
+          new = {}
+          for name, sha in replacements.items():
+              obj = request(api + '/' + sha)
+              data = base64.b64decode(obj['content'])
+              assert obj['sha'] == git_hash(data) == sha
+              new['arith-fraction-add-subtract/' + name] = data
+          with tempfile.TemporaryDirectory() as folder:
+              local = pathlib.Path(folder) / 'combined.zip'
+              with zipfile.ZipFile('pedagogam/raboty/mathexam-raboty-pdf.zip') as old, zipfile.ZipFile(local, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as out:
+                  assert set(new) <= set(old.namelist()) and len(old.namelist()) == 580
+                  for name in old.namelist():
+                      info = zipfile.ZipInfo(name, (2026, 11, 5, 0, 0, 0))
+                      info.compress_type = zipfile.ZIP_DEFLATED
+                      out.writestr(info, new[name] if name in new else old.read(name))
+              data = local.read_bytes()
+          expected = '2e9fd434502044a69777b51015fded688270c5d9'
+          assert git_hash(data) == expected, 'Archive checksum differs from reviewed file'
+          payload = json.dumps({'encoding': 'base64', 'content': base64.b64encode(data).decode('ascii')}).encode()
+          result = request(api, payload)
+          assert result['sha'] == expected
+          print('Verified archive Git SHA:', result['sha'])
