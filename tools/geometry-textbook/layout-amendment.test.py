@@ -1,8 +1,9 @@
 """The layout exception is exact and reversible, never a wildcard hash bypass."""
 import hashlib,json,shutil,tempfile,unittest
 from pathlib import Path
-from layout_amendment import BASE,PATCH,historical_bytes,before_quantity_check
+from layout_amendment import BASE,PATCH,historical_bytes,before_grade_routes,before_quantity_check
 from build_course import ROOT,COURSE,compose
+from public_navigator_preservation import restore_public_navigator
 
 class LayoutAmendment(unittest.TestCase):
  def test_exact_two_file_boundary_and_original_bytes(self):
@@ -34,6 +35,16 @@ class LayoutAmendment(unittest.TestCase):
   else:
    self.assertEqual(len(actual['lessons']),1247)
   self.assertTrue(actual['build']['publicationReviewMatches'])
+ def test_grade_route_projection_is_exact_and_unknown_entry_changes_fail(self):
+  entry=COURSE/'index.html';current=entry.read_bytes()
+  without_navigator=restore_public_navigator('geometry-course/textbook/index.html',current)
+  before_routes=before_grade_routes(without_navigator)
+  self.assertNotEqual(before_routes,without_navigator)
+  self.assertNotIn(b'assets/grade-routes.js',before_routes)
+  self.assertEqual(historical_bytes(entry,current),historical_bytes(entry,before_routes))
+  changed=current.replace(b'GeometryGradeRoutes.mount',b'OtherGradeRoutes.mount',1)
+  self.assertNotEqual(changed,current)
+  self.assertEqual(historical_bytes(entry,changed),changed)
  def test_unbound_runtime_change_invalidates_publication(self):
   with tempfile.TemporaryDirectory() as folder:
    course=Path(folder)/'course';shutil.copytree(COURSE,course)

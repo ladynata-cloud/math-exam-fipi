@@ -142,7 +142,7 @@
       if (note) note.textContent = 'Задачник 7–9 классов. Выберите номер или тему. Ответы, шаги и чертёж видны участникам доски. Личный прогресс хранится отдельно.';
       root.document.title = 'Атанасян · задачник 7–9 · общая доска';
     } else {
-      const allowed = new Set(['I', 'II', 'III', 'IV', '7 класс · повышенная трудность']);
+      const allowed = new Set(['I', 'II', 'III', 'IV', 'V', '7 класс · повышенная трудность']);
       const inGrade7 = entry => allowed.has(entry.source.chapter);
       bundle = {
         ...bundle,
@@ -150,14 +150,28 @@
         catalog: { ...bundle.catalog, entries: bundle.catalog.entries.filter(inGrade7) },
         sourceInventory: {
           ...bundle.sourceInventory,
+          summary: { ...bundle.sourceInventory.summary, continuousNumberCount: 461, theoryPointCount: 45 },
           chapters: bundle.sourceInventory.chapters.filter(x => x.grade === 7),
           advanced: bundle.sourceInventory.advanced.filter(x => x.grade === 7)
         }
       };
     }
+    // Apply the same released presentation corrections as the personal textbook.
+    if (root.GeometryStepViews) bundle = root.GeometryStepViews.prepare(bundle);
     const session = create(bundle);
     const app = root.GeometryTextbook.createApp(element, { ...bundle, storage: session.storage, boardSession: session, sceneViewer:root.PlanarViewer, math:root.StereoMath });
-    session.start(); return { app, session };
+    session.start();
+    const personalLink = root.document.getElementById('textbook-personal-link');
+    if (personalLink) {
+      const update = () => {
+        const hash = /^#atanasyan-7-9-[a-z0-9-]+$/.test(root.location.hash) ? root.location.hash : '';
+        personalLink.href = '/geometry-course/textbook/' + hash;
+      };
+      update();
+      root.addEventListener('hashchange', update);
+      new root.MutationObserver(update).observe(element, {childList:true, subtree:true});
+    }
+    return { app, session };
   }
   root.AtanasyanGrade7Board = Object.freeze({ id: ID, path: PATH, create, boot });
   if (typeof module !== 'undefined' && module.exports) module.exports = root.AtanasyanGrade7Board;
