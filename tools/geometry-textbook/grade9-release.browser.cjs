@@ -34,6 +34,8 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       assert.equal(await home.getAttribute('href'),'https://mathexam.space/');
       assert.equal(await home.getAttribute('target'),'_self');
       assert(await home.isVisible());
+      const homeBox=await home.boundingBox();
+      assert(homeBox && homeBox.x>=0 && homeBox.y>=0 && homeBox.x+homeBox.width<=width+1 && homeBox.height>=44,'home link fits the viewport and is at least 44px high');
       await page.locator('#grade9-number').fill('1000');
       assert.deepEqual(downloads,[]);
       await page.locator('#grade9-finder button').click();
