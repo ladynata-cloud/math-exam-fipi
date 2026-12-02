@@ -4,7 +4,8 @@ From the repository root, with Python Playwright, Chromium and DejaVu fonts:
 
     python tools/build-print-supplements.py --chromium /usr/bin/chromium --output /tmp/print-supplements
 
-The two archives are built in the chosen output directory. The site catalog and
+Add --control to generate the four control-work sets and a separate student PDF.
+The archives are built in the chosen output directory. The site catalog and
 its existing PDF and ZIP manifests are never rewritten by this command.
 """
 
@@ -113,19 +114,20 @@ math{font-family:'DejaVu Math TeX Gyre',math;font-size:1.11em;white-space:nowrap
 footer{margin-top:4mm;padding-top:1.8mm;border-top:1px solid #95ac9c;font-size:9pt}a{color:inherit;text-decoration:none}
 """
 
-def build(packs, teacher):
+def build(packs, teacher, kind='sr'):
+    label = 'Контрольная работа' if kind == 'kr' else 'Самостоятельная работа' 
     out = ['<!doctype html><html lang="ru"><meta charset="utf-8"><title>MathExam · Самостоятельные работы</title><style>' + STYLE + '</style><body>']
     pages = 0
     for p in packs:
         for v in p['variants']:
             pages += 1
-            out.append('<section class="sheet' + (' teacher' if teacher else '') + '"><header><span class="brand">MathExam</span><span>' + ('Ключ для учителя' if teacher else 'Самостоятельная работа') + '</span></header><h1>' + html.escape(p['title']) + '</h1><div class="details"><h2>Вариант ' + v['name'] + '</h2><span>' + p['grade'] + ' · ' + str(p['sr_minutes']) + ' минут</span></div>')
+            out.append('<section class="sheet' + (' teacher' if teacher else '') + '"><header><span class="brand">MathExam</span><span>' + (('Ключ к контрольной' if kind == 'kr' else 'Ключ для учителя') if teacher else label) + '</span></header><h1>' + html.escape(p['title']) + '</h1><div class="details"><h2>Вариант ' + v['name'] + '</h2><span>' + p['grade'] + ' · ' + str(p[kind + '_minutes']) + ' минут</span></div>')
             if not teacher:
                 out.append('<p class="name">Имя _____________________________ &nbsp; Дата _____________</p><p class="note">Запишите ход решения и ответ.</p>')
             else:
                 out.append('<p class="note">Ответы, решения и критерии оценивания</p>')
             out.append('<div class="tasks">')
-            for i, t in enumerate(v['sr'], 1):
+            for i, t in enumerate(v[kind], 1):
                 idx = '<span class="idx">' + str(i) + '.</span>'
                 out.append('<div class="task">')
                 if teacher:
@@ -135,7 +137,7 @@ def build(packs, teacher):
                 out.append('</div>')
             out.append('</div>')
             if teacher:
-                out.append('<div class="criteria"><b>Всего ' + str(sum((t['points'] for t in v['sr']))) + ' баллов.</b><br>Задание на 1 балл: 1 за верное выполнение. Задание на 2 балла: 2 за верное решение; 1 за верный способ с одной вычислительной ошибкой или за содержательный незавершённый шаг доказательства; 0 при неверном способе. Равноценные верные способы принимаются. Одну ошибку, перенесённую в следующие действия, повторно не штрафуют. Баллы не задают обязательную школьную отметку.</div>')
+                out.append('<div class="criteria"><b>Всего ' + str(sum((t['points'] for t in v[kind]))) + ' баллов.</b><br>Задание на 1 балл: 1 за верное выполнение. Задание на 2 балла: 2 за верное решение; 1 за верный способ с одной вычислительной ошибкой или за содержательный незавершённый шаг доказательства; 0 при неверном способе. Равноценные верные способы принимаются. Одну ошибку, перенесённую в следующие действия, повторно не штрафуют. Баллы не задают обязательную школьную отметку.</div>')
             out.append('<footer><a href="https://mathexam.space/pedagogam/raboty/">mathexam.space/pedagogam/raboty/</a><span>' + str(pages) + '</span></footer></section>')
     return ''.join(out) + '</body></html>'
 def load_bank(path):
@@ -144,17 +146,18 @@ def load_bank(path):
     spec.loader.exec_module(module)
     return module.build()
 
-def export(browser, packs, archive_path):
+def export(browser, packs, archive_path, kind='sr'):
     with zipfile.ZipFile(archive_path, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
         for filename, teacher in [('01_Ucheniku.pdf', False), ('02_Uchitelyu.pdf', True)]:
             page = browser.new_page()
             try:
-                page.set_content(build(packs, teacher))
+                page.set_content(build(packs, teacher, kind))
                 page.emulate_media(media='print')
                 if page.locator('.sheet').count() != 4 * len(packs):
                     raise ValueError('Expected four printed variants per topic')
-                if page.locator('.task').count() != 16 * len(packs):
-                    raise ValueError('Expected four tasks per variant')
+                expected = len(packs) * 4 * (5 if kind == 'kr' else 4)
+                if page.locator('.task').count() != expected:
+                    raise ValueError('Wrong number of tasks for this assessment')
                 if not teacher and page.locator('mfrac').count() < 4:
                     raise ValueError('Missing fraction layout')
                 fits = page.locator('.sheet').evaluate_all(
@@ -164,6 +167,8 @@ def export(browser, packs, archive_path):
                     raise ValueError('Content overflows a printed page')
                 pdf = page.pdf(prefer_css_page_size=True, print_background=True, tagged=True)
                 archive.writestr(filename, pdf)
+                if kind == 'kr' and not teacher:
+                    (archive_path.parent / 'MathExam_KR_Stepeni_Logarifmy_Ucheniku.pdf').write_bytes(pdf)
             finally:
                 page.close()
 
@@ -172,6 +177,7 @@ def main():
     parser.add_argument('--chromium', required=True)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--bank-dir', type=Path, default=Path(__file__).resolve().parent / 'teacher-banks')
+    parser.add_argument('--control', action='store_true', help='Generate the separate 40-minute control works')
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     banks = load_bank(args.bank_dir / 'algebra.py') + load_bank(args.bank_dir / 'probability.py')
@@ -179,8 +185,12 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chromium, args=['--disable-dev-shm-usage'])
         try:
-            for topics, filename in [(TOPICS, 'MathExam_Stepeni_i_logarifmy_10.zip'), (EXTRA, 'MathExam_5_rabot_8_11.zip')]:
-                export(browser, [by_id[key] for key in topics], args.output / filename)
+            if args.control:
+                filename = 'MathExam_KR_Stepeni_Logarifmy_10.zip'
+                export(browser, [by_id[key] for key in TOPICS], args.output / filename, kind='kr')
+            else:
+                for topics, filename in [(TOPICS, 'MathExam_Stepeni_i_logarifmy_10.zip'), (EXTRA, 'MathExam_5_rabot_8_11.zip')]:
+                    export(browser, [by_id[key] for key in topics], args.output / filename)
         finally:
             browser.close()
 
