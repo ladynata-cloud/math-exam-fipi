@@ -8,7 +8,7 @@ const override=new Map([
 ]);
 const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname,file=override.get(pathname)||path.join(site,pathname);if(!path.resolve(file).startsWith(site)&&!path.resolve(file).startsWith(patch)){res.writeHead(403).end();return;}fs.readFile(file,(error,data)=>{if(error){res.writeHead(404).end();return;}res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(data);});});
 (async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const page=await browser.newPage({viewport:{width:1180,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'/trainers/ege-profile-derivative.html');const bridge=page.locator('fable-derivative-bridge');await bridge.locator('.act').waitFor();
  assert.equal(await bridge.locator('.choices button').first().isDisabled(),true);await bridge.locator('.act').click();assert.match(await bridge.locator('.first').innerText(),/Δx = 4 − 1 = 3/);await bridge.locator('.act').click();assert.match(await bridge.locator('.second').innerText(),/Δy = 9 − 3 = 6/);
