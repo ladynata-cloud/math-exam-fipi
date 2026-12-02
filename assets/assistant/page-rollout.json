@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+  "baseSha": "2a88fc546768dbe320163ec799ee959941df39f2",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -3174,8 +3174,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task25-geometry.html": {
-      "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
-      "afterSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
+      "beforeSha256": "5a6f17e998018035ce236a601dbf2eb943bc5d36b7aa0475ac1d2df1537a51c0",
+      "afterSha256": "382c51c5f152e680c1f7e13df72ecc0910b166368e385ca8e63f158467d0ea44",
       "placement": "before-head-close"
     },
     "trainers/oge-task6-fractions.html": {
@@ -7263,6 +7263,15 @@
       ],
       "reason": "Bind the seven explicitly changed public HTML documents in PR #804 to their exact committed bytes. No teaching files, engines or tests changed by this binding maintenance.",
       "bindingScope": "Per-page sourceSha only; global base, every other page and all previous receipts retained. Candidate provenance only, not publication or independent interaction approval."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "2a88fc546768dbe320163ec799ee959941df39f2",
+      "task": "docs/tasks/OGE25_NUMERIC_INPUT_20261203.md",
+      "changedPaths": [
+        "trainers/oge-task25-geometry.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
