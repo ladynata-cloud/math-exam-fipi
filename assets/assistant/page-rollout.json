@@ -2238,10 +2238,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "46b689002e42beb4a06a48bf5d9d7fbe1a0fc8b0062ad97bb2e87a5425968aef",
-      "afterSha256": "39a97ab7818b3cc7cd5052dd7721cb15dc3171be09f8d27c31a659f2a41702df",
+      "beforeSha256": "312be8ca526130be7629278b08a2abe95983fa8ed649833ed3f5e51117076485",
+      "afterSha256": "f8cf4b2d064467e688bcdf290786283d79349b910f4e7698b0abab74fdadb3d6",
       "placement": "before-head-close",
-      "sourceSha": "1b86582fd5e2d85b0247b6c2f130de1191afdede"
+      "sourceSha": "eaf625cbccec861f863b1dadc34e89ca07ff997e"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -7256,6 +7256,16 @@
         "school/index.html"
       ],
       "reason": "Bind workshop boot to the state version that preserves earlier pupil drafts.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "1b86582fd5e2d85b0247b6c2f130de1191afdede",
+      "sourceBaseSha": "eaf625cbccec861f863b1dadc34e89ca07ff997e",
+      "task": "docs/tasks/VILENKIN6_FRACTIONS_20261203.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "reason": "Use the reviewed edition of fraction labels on interactive school diagrams.",
       "boundary": "Exact committed source identity only."
     }
   ],
