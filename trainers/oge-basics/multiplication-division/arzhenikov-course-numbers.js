@@ -16,6 +16,29 @@
     result.append(el('span', 'course-numerator', String(numerator)), el('span', 'course-denominator', String(denominator)));
     return result;
   }
+  // Keep the authored text retrievable for copying, grading history and offline tests.
+  function setMathText(node, text) {
+    node.replaceChildren();
+    const tokens = /(?<![\d/])(?:(\d+)[ \u00a0]+)?(\d+)\/(\d+)(?![\d/])/g;
+    let cursor = 0;
+    for (const match of text.matchAll(tokens)) {
+      if (match.index > cursor) node.append(text.slice(cursor, match.index));
+      const written = fraction(match[2], match[3]);
+      const slash = el('span', '', '/');
+      slash.hidden = true;
+      written.firstElementChild.append(slash);
+      if (match[1]) {
+        const mixed = el('span', 'course-inline-mixed');
+        mixed.append(match[1] + ' ', written);
+        node.append(mixed);
+      } else {
+        node.append(written);
+      }
+      cursor = match.index + match[0].length;
+    }
+    node.append(text.slice(cursor));
+    return node;
+  }
   function strip(parent, numerator, parts, label, variant = '') {
     const figure = el('figure', 'course-number-strip ' + variant);
     const caption = el('figcaption', '', label ? label + ': ' : '');
@@ -243,7 +266,7 @@
       const history = el('details', 'course-step-history');
       history.append(el('summary', '', 'Проверенные шаги: ' + solved.length + ' из ' + task.steps.length));
       const list = el('ol');
-      for (const step of solved) list.append(el('li', '', step.label + ' — ' + decimal(draft.steps[step.id].input)));
+      for (const step of solved) list.append(setMathText(el('li'), step.label + ' — ' + decimal(draft.steps[step.id].input)));
       history.append(list); block.append(history);
     }
     const index = task.steps.findIndex(step => !draft.steps[step.id].solved);
@@ -273,9 +296,9 @@
         const next = document.getElementById('course-step-answer') || document.getElementById('course-answer');
         next?.focus({preventScroll: false});
         const note = document.getElementById('course-step-feedback') || document.getElementById('course-feedback');
-        if (note) { note.textContent = result.message; note.dataset.kind = 'correct'; }
+        if (note) { setMathText(note, result.message); note.dataset.kind = 'correct'; }
       } else {
-        feedback.textContent = result.message; feedback.dataset.kind = result.kind;
+        setMathText(feedback, result.message); feedback.dataset.kind = result.kind;
         input.setAttribute('aria-invalid', 'true'); input.focus({preventScroll: true});
       }
     });
@@ -283,11 +306,11 @@
     help.disabled = callbacks.disabled;
     help.addEventListener('click', () => {
       draft.helpUsed = true; entry.hint = true; callbacks.save();
-      feedback.textContent = step.hint; feedback.dataset.kind = '';
+      setMathText(feedback, step.hint); feedback.dataset.kind = '';
     });
     form.append(help);
-    if (entry.hint) feedback.textContent = step.hint;
+    if (entry.hint) setMathText(feedback, step.hint);
     block.append(form); return block;
   }
-  window.ArzhenikovCourseNumbers = {draw, stepsPanel, writtenBoard, fraction};
+  window.ArzhenikovCourseNumbers = {draw, stepsPanel, writtenBoard, fraction, setMathText};
 })();

@@ -29,6 +29,14 @@
     if (text !== undefined) item.textContent = text;
     return item;
   };
+  const setMathText = window.ArzhenikovCourseNumbers?.setMathText || ((node, text) => {
+    node.textContent = text;
+    return node;
+  });
+  function mathElement(tag, cls, text) {
+    const node = el(tag, cls);
+    return setMathText(node, text);
+  }
   const link = (text, href, cls = '') => { const a = el('a', cls, text); a.href = href; return a; };
   function button(text, action, handler, primary = false) {
     const b = el('button', primary ? 'course-primary' : '', text);
@@ -55,7 +63,7 @@
   }
   function feedback(message, kind = '') {
     const output = host.querySelector('#course-feedback');
-    if (output) { output.textContent = message; output.dataset.kind = kind; }
+    if (output) { setMathText(output, message); output.dataset.kind = kind; }
   }
   const hrefLesson = lesson => '#course-' + lesson.id;
   const courseRoute = () => location.hash === '#courses' ||
@@ -226,9 +234,9 @@
     lessonHeader(lesson, 'intro');
     host.append(el('p', 'course-goal', lesson.goal), el('p', 'course-lead', lesson.intro));
     const example = el('section', 'course-example');
-    example.append(el('h3', '', 'Разберём вместе'), el('p', '', lesson.worked.problem),
-      el('p', 'course-equation', lesson.worked.expression), el('p', '', lesson.worked.explanation));
-    host.append(example, el('p', 'course-rule', lesson.rule));
+    example.append(el('h3', '', 'Разберём вместе'), mathElement('p', '', lesson.worked.problem),
+      mathElement('p', 'course-equation', lesson.worked.expression), mathElement('p', '', lesson.worked.explanation));
+    host.append(example, mathElement('p', 'course-rule', lesson.rule));
     const actions = el('div', 'course-actions');
     actions.append(button('Попробовать самому →', 'start', () => {
       const rec = obtain(lesson); rec.phase = 'task'; rec.visits += 1;
@@ -391,7 +399,7 @@
   }
   function modelPanel(task, draft, required, locked) {
     const panel = el('section', 'course-model'); panel.dataset.courseModelKind = task.model.kind;
-    panel.append(el('h3', '', required ? 'Покажи условие на модели' : 'Модель в помощь'), el('p', '', task.model.caption));
+    panel.append(el('h3', '', required ? 'Покажи условие на модели' : 'Модель в помощь'), mathElement('p', '', task.model.caption));
     const picture = el('div', 'course-model-picture');
     const controls = el('div', 'course-model-controls');
     const redraw = () => draw(task.model, draft.model, picture, draft.solved);
@@ -450,7 +458,7 @@
       task.steps?.length ? (rec.cycle ? 'Новая проверка по шагам' : 'Проверка по шагам') :
         (rec.cycle ? 'Новая проверка без готового плана' : 'Проверка без готового плана');
     panel.append(el('p', 'course-task-position', subtitle + ' · задание ' + (rec.cursor + 1) + ' из ' + E.order(rec).length));
-    panel.append(el('h3', 'course-problem', task.prompt));
+    panel.append(mathElement('h3', 'course-problem', task.prompt));
     if (index >= 4) panel.append(el('p', 'course-check-note', draft.attempts ? 'Первый ответ на эту задачу уже сохранён. Исправления помогают разобраться.' : 'Попробуй сначала без помощи. Если понадобится подсказка, её можно открыть.'));
     if (required || draft.modelShown) panel.append(modelPanel(task, draft, required, draft.solved));
     const steps = window.ArzhenikovCourseNumbers?.stepsPanel(task, draft, {save, render, disabled: required && !draft.modelReady});
@@ -484,14 +492,14 @@
     });
     panel.append(form);
     const output = el('p', 'course-feedback'); output.id = 'course-feedback'; output.setAttribute('aria-live', 'polite');
-    if (draft.solved) { output.textContent = task.explanation; output.dataset.kind = 'correct'; }
+    if (draft.solved) { setMathText(output, task.explanation); output.dataset.kind = 'correct'; }
     panel.append(output);
     if (!draft.solved) {
       const help = el('div', 'course-help-actions');
       help.append(button('Подсказка', 'hint', () => { draft.hint = true; draft.helpUsed = true; save(); render(false); feedback(task.hint); }));
       if (!required && !draft.modelShown) help.append(button('Показать модель', 'show-model', () => { draft.modelShown = true; draft.helpUsed = true; save(); render(false); }));
       panel.append(help);
-      if (draft.hint) panel.append(el('p', 'course-hint', task.hint));
+      if (draft.hint) panel.append(mathElement('p', 'course-hint', task.hint));
     } else {
       panel.append(button(rec.cursor + 1 === E.order(rec).length ? (rec.cycle ? 'Посмотреть результат →' : 'Объяснить свой выбор →') : 'Следующая задача →', 'next-task', () => {
         if (rec.cursor + 1 < E.order(rec).length) { rec.cursor += 1; draftFor(lesson, rec, E.order(rec)[rec.cursor]); }
