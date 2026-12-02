@@ -367,9 +367,10 @@
       "sourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21"
     },
     "ege-profil/trainers/applied-t910.html": {
-      "beforeSha256": "b149755312de601e6e46def156145df0081a5f86d566925fd1c4b8ff504aeb85",
-      "afterSha256": "7cd621df2f4a66c26995f2f25c00ac6089910fd0c71aee888ef1a925dfaeb99a",
-      "placement": "before-head-close"
+      "beforeSha256": "d72780f235f07e363e06b3a04cc0a0bc57006bea043606680e238e296ffb2e77",
+      "afterSha256": "294cfac184303e60b91e002f04af28a757399f5d87fa0ea9547dd2efb3cdf376",
+      "placement": "before-head-close",
+      "sourceSha": "2b32dd1e453d2e918007fba72ca7ae2ccd6a6752"
     },
     "ege-profil/trainers/derivative-t8.html": {
       "beforeSha256": "c8c0815d57e56f71568873c373f34f86fcfae12f35c06d5431cd766ad3833c89",
@@ -7237,6 +7238,15 @@
       "reason": "Bind the reviewed direct written finance entry while retaining the prospective FIPI model link.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "2b32dd1e453d2e918007fba72ca7ae2ccd6a6752",
+      "task": "docs/tasks/PROFILE_MIXTURE_FEEDBACK_20261203.md",
+      "changedPaths": [
+        "ege-profil/trainers/applied-t910.html"
+      ],
+      "boundary": "One reviewed practice page; original navigator pair preserved."
     }
   ],
   "coverageUpdates": [
