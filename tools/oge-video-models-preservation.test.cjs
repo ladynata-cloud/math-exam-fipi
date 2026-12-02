@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
-const {entries, snippet, restoreVideoModels, restoreGraphScale, restoreGraphIntersections, restoreReviewedDrawing} = require('./oge-video-models-preservation.cjs');
+const {entries, snippet, restoreVideoModels, restoreGraphScale, restoreGraphIntersections, restoreReviewedDrawing, restoreReviewedEngine} = require('./oge-video-models-preservation.cjs');
 const {graphScale} = require('./fixtures/oge-video-models-native-bytes.json');
 const graphIntersections = require('./fixtures/oge22-intersections-display.json');
 const ROOT = path.resolve(__dirname, '..');
@@ -17,7 +17,7 @@ for (const [number, file] of Object.entries(entries)) {
     const baseline = restoreVideoModels(file, source);
     if (updates.pages[file]) assert.equal(require('node:crypto').createHash('sha256').update(baseline).digest('hex'), updates.pages[file].sha256, 'exact committed teaching revision');
     assert.equal(current.split(snippet(number)).length, 2);
-    assert.equal(restoreReviewedDrawing(file, restoreVideoModels(file, current)), baseline);
+    assert.equal(restoreReviewedEngine(file, restoreVideoModels(file, current)), baseline);
     assert.equal(restoreVideoModels(file, baseline), baseline);
     for (const changed of [snippet(number) + snippet(number), snippet(number).replace('defer', 'async'), snippet(number).replace('data-oge-video-task="' + number + '"', 'data-oge-video-task="0"')]) {
       assert.throws(() => restoreVideoModels(file, current.replace(snippet(number), changed)));
@@ -103,4 +103,27 @@ test('task17 square and rectangle signs are the only approved change to the nati
       assert.notEqual(native(changed), native(source));
     }
   }
+});
+
+test('task25: only the complete reviewed input parser and feedback match the historical engine', () => {
+  const {file, fragments} = require('./fixtures/oge25-numeric-input.json');
+  const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const historical = execFileSync('git', ['show', 'cd0ce84689950135b830eb0183c83191d78c594c:' + file], {cwd: ROOT, encoding: 'utf8'});
+  assert.equal(restoreReviewedEngine(file, source), historical);
+  assert.equal(restoreReviewedEngine(file, historical), historical);
+  assert.equal(restoreReviewedEngine('other.html', source), source);
+  for (const {before, after} of fragments) {
+    for (const replacement of [before, after + after]) {
+      const changed = source.replace(after, () => replacement);
+      assert.notEqual(changed, source);
+      assert.equal(restoreReviewedEngine(file, changed), changed);
+      assert.notEqual(changed, historical);
+    }
+  }
+  const altered = source.replace('const d=parts.length===2', 'const d=parts.length===3');
+  assert.notEqual(altered, source);
+  assert.equal(restoreReviewedEngine(file, altered), altered);
+  const elsewhere = source.replace('rel=1e-3', 'rel=1');
+  assert.notEqual(elsewhere, source);
+  assert.notEqual(restoreReviewedEngine(file, elsewhere), historical);
 });

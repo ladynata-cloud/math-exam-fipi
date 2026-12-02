@@ -1,0 +1,14 @@
+{
+  "file": "trainers/oge-task25-geometry.html",
+  "task": "docs/tasks/OGE25_NUMERIC_INPUT_20261203.md",
+  "fragments": [
+    {
+      "before": "function parseNum(s){\n  if(s==null) return NaN;\n  s=(''+s).trim().replace(',', '.').replace(/\\s+/g,'');\n  if(s==='') return NaN;\n  return Number(s);\n",
+      "after": "function parseNum(value){\n  if(typeof value==='number') return Number.isFinite(value) ? value : NaN;\n  if(typeof value!=='string') return NaN;\n  const parts=value.split('/');\n  if(parts.length>2) return NaN;\n  function decimal(part){\n    const s=part.trim().replace(/−/g,'-').replace(',', '.');\n    if(!/^[+-]?(?:(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d*)?|\\.\\d+)$/.test(s)) return NaN;\n    return Number(s.replace(/[ \\u00a0\\u202f]/g,''));\n  }\n  const n=decimal(parts[0]);\n  const d=parts.length===2 ? decimal(parts[1]) : 1;\n  if(!Number.isFinite(n)||!Number.isFinite(d)||d===0) return NaN;\n  const result=n/d;\n  return Number.isFinite(result) ? result : NaN;\n"
+    },
+    {
+      "before": "  if(r.bad) return 'Впишите число: целое или десятичную дробь, например 7,5.';\n",
+      "after": "  if(r.bad) return 'Впишите одно число, например 7,5 или 15/2.';\n"
+    }
+  ]
+}
