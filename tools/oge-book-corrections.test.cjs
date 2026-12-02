@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-const {corrections, restoreHistoricalBytes} = require('./oge-book-corrections.cjs');
+const {corrections, fractionMeaningCorrections, restoreHistoricalBytes} = require('./oge-book-corrections.cjs');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const sha = text => createHash('sha256').update(text).digest('hex');
@@ -92,14 +92,27 @@ test('preservation normalization rejects rollback, duplicates and any unrelated 
   const source = read(bankFile), expected = baseline.unchangedContent[bankFile];
   const preserved = value => assert.equal(sha(restoreHistoricalBytes(bankFile, value)), expected);
   preserved(source);
-  for (const {before, after} of Object.values(corrections)) {
+  for (const {before, after} of [...Object.values(corrections), ...fractionMeaningCorrections]) {
     assert.throws(() => preserved(source.replace(after, before)), {name:'AssertionError'});
     assert.throws(() => preserved(source.replace(after, after + after)), {name:'AssertionError'});
     assert.throws(() => preserved(source.replace(after, after + '/* extra change */')), {name:'AssertionError'});
   }
+  for (const mutated of [
+    source.replace('data-area-rows', 'data-missing'),
+    source.replace('data-area-grid', 'data-area-grid data-area-grid')
+  ]) assert.throws(() => preserved(mutated), {name:'AssertionError'});
   assert.throws(() => preserved(source + '\n// unrelated edit\n'), {name:'AssertionError'});
   for (const [file, expectedSha] of Object.entries(baseline.unchangedContent)) {
     if (file === bankFile) continue;
-    assert.equal(sha(read(file)), expectedSha, file + ': all five other engines remain strictly unchanged');
+    const input = read(file);
+    const check = value => assert.equal(sha(restoreHistoricalBytes(file, value)), expectedSha, file);
+    check(input);
+    if (file.endsWith('/learning-contracts.js')) {
+      for (const mutated of [
+        input.replace("||contentId==='units-area'", ''),
+        input.replace('const lesson=lessons[1];', 'const lesson=lessons[0];'),
+        input + '\n// unrelated change\n'
+      ]) assert.throws(() => check(mutated), {name:'AssertionError'});
+    }
   }
 });

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мастерская дробей — половина и четверти | MathExam</title>
+  <meta name="description" content="Сравните половину и две четверти на подвижной модели и выберите свой учебный маршрут по математике.">
+  <meta name="robots" content="noindex,follow">
+  <link rel="stylesheet" href="/assets/school-discovery.css">
+  <link rel="stylesheet" href="/assets/school-discovery-model.css">
+  <script defer src="/assets/school-discovery.js"></script>
+</head>
+<body id="school-discovery">
+  <a class="skip" href="#main-content">Перейти к заданию</a>
+  <header class="masthead"><div class="shell">
+    <a class="brand" href="/" aria-label="MathExam — главная"><span class="brand-mark" aria-hidden="true">∑</span> MathExam</a>
+    <nav aria-label="Разделы школы"><a href="/school-discovery/atlas/">Карта навыков</a><a class="home-link" href="/">Главная</a><a href="/#learning-journey">Мой маршрут</a><a href="https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route">Кабинет</a></nav>
+  </div></header>
+  <main id="main-content" class="shell">
+    <section class="workshop" aria-labelledby="math-heading">
+      <div class="introduction">
+        <p class="subject">Мастерская дробей</p>
+        <h1 id="math-heading">Что длиннее: половина или две четверти?</h1>
+        <p class="instruction">Сравните части одного целого. <span id="strip-instructions">Посмотрите, где заканчивается каждая полоска.</span></p>
+      </div>
+<!-- school-discovery:model-start -->
+      <div class="demo" role="group" aria-labelledby="model-heading">
+        <h2 id="model-heading">Сравните полоски</h2>
+        <div class="strip-container" data-strip-stage>
+          <div class="scale" aria-hidden="true"><span>0</span><span>1 целое</span></div>
+          <div class="strip"><div class="strip-track" aria-hidden="true"></div><div class="strip-visual" id="strip1" aria-label="Половина целого"><span class="segment" data-value="0.5"><span class="segment-label">½</span></span></div></div>
+          <div class="strip"><div class="strip-track" aria-hidden="true"></div><button class="strip-visual" type="button" id="strip2" disabled aria-label="Наложить две четверти на половину" aria-describedby="strip-help"><span class="segment" data-value="0.25"><span class="segment-label">¼</span></span><span class="segment" data-value="0.25"><span class="segment-label">¼</span></span></button></div>
+        </div>
+        <p id="strip-help" class="sr-only">Нажмите Enter, чтобы совместить полоски, или перемещайте нижнюю полоску стрелками вверх и вниз.</p>
+        <p class="strip-equals" id="equals" role="status" aria-live="polite"></p>
+        <div class="demo-actions" hidden><button type="button" id="toggle-strips" aria-controls="strip2 equals">Наложить полоски</button></div>
+        <details class="static-answer"><summary>Проверить сравнение</summary><p>Обе полоски начинаются и заканчиваются в одних и тех же точках шкалы. Две четверти равны одной половине.</p></details>
+      </div>
+<!-- school-discovery:model-end -->
+    </section>
+    <section class="route-map" aria-labelledby="route-title">
+      <div class="route-heading"><h2 id="route-title">Продолжить по классу</h2><a href="/#learning-journey">Подобрать свой маршрут <span aria-hidden="true">→</span></a></div>
+      <div class="routes">
+        <article><p class="grades">5–6 классы</p><h3><a href="/foundations/">Числа и дроби <span aria-hidden="true">→</span></a></h3><p><a href="/foundations/?lesson=fraction-add#course-5-6">Сложить доли одной полоски</a></p></article>
+        <article><p class="grades">7–9 классы</p><h3><a href="/courses/">Школьный курс <span aria-hidden="true">→</span></a></h3><p><a href="/geometry-course/">Геометрия</a> · <a href="/oge/">Подготовка к ОГЭ</a></p></article>
+        <article><p class="grades">10–11 классы</p><h3>Подготовка к ЕГЭ</h3><p><a href="/ege-baza/">Базовый уровень</a> · <a href="/ege-profil/">Профильный</a></p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="shell"><a href="/school-discovery/atlas/practice/">Домашний практикум</a><a href="/lessons/">Семьям: занятия с преподавателем</a><a href="/pedagogam/">Педагогам: материалы для урока</a><a href="/trainers/">Все тренажёры</a></footer>
+</body>
+</html>

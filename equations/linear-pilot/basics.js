@@ -107,7 +107,7 @@
     return `<section class="card basics-card"><p class="eyebrow">Первый урок</p>
       <h2>Как найти неизвестное число?</h2>
       <p>Сначала посмотрим на весы и разберём, что означает знак равенства. Потом решим несколько уравнений вместе. В конце ты попробуешь новые примеры самостоятельно.</p>
-      <div class="actions">${button('begin', 'Начать урок с нуля')}</div>
+      <div class="actions">${button('begin', 'Начать урок с нуля')} <a href="#balance-lab">Попробовать весы</a></div>
       <p class="saved">Можно остановиться и продолжить в этом браузере.</p>
     </section>`;
   }
@@ -144,6 +144,7 @@
       ${balanceView(after ? experiment.balance : scene.balance)}
       ${experiment ? `<div class="actions">${button('experiment', escape(after ? 'Показать до действия' : experiment.label), 'class="secondary"')}</div>
         <p id="basics-experiment" class="feedback" tabindex="-1" role="status">${escape(after ? experiment.text : '')}</p>` : ''}
+      ${index === 2 ? '<p><a href="#balance-lab">Попробовать обе чаши самому</a></p>' : ''}
       ${questionHtml}
       <div class="actions">${button('back', 'Назад', 'class="secondary"')}${button('next', nextLabel, canContinue ? '' : 'disabled')}</div>
     </section>`;

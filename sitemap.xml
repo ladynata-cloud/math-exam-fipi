@@ -100,6 +100,9 @@
     <loc>https://mathexam.space/ege-baza/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/ege-baza/inequality-match/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/ege-baza/path/</loc>
   </url>
   <url>
@@ -239,6 +242,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/foundations/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/foundations/fraction-studio.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/geometry-course/</loc>
@@ -1342,6 +1348,9 @@
     <loc>https://mathexam.space/topics/lineynye-uravneniya/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/topics/metod-arzhenikova/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/topics/obyknovennye-drobi/</loc>
   </url>
   <url>
@@ -1349,6 +1358,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/topics/procenty/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/topics/sechenie-kuba/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/</loc>
@@ -1382,6 +1394,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/college-stereometry/pyramids/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/college-stereometry/solids-of-revolution/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/credit-differential-payment-trainer.html</loc>
@@ -1468,6 +1483,9 @@
     <loc>https://mathexam.space/trainers/inequalities-number-line.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/inequalities-workshop-ege18.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/like-terms-factory.html</loc>
   </url>
   <url>
@@ -1502,6 +1520,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/motion-grade6/river-lab.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/muravin7/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/negative-numbers-line.html</loc>
@@ -1825,6 +1846,9 @@
     <loc>https://mathexam.space/trainers/oge-task9-equations.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/oge-written-practice.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/oge13-inequalities-series.html</loc>
   </url>
   <url>
@@ -1882,7 +1906,16 @@
     <loc>https://mathexam.space/trainers/tyurin-statistics/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/tyurin-statistics/discrete-lab.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/tyurin-statistics/sum-dependence-lab.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/vilenkin6-percent/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/vilenkin6-proportion/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/vpr-math/</loc>

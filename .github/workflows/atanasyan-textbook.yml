@@ -31,6 +31,8 @@ jobs:
           git diff --exit-code -- stereo-course/textbook/data/course.json
           python3 tools/stereo-textbook/catalog.test.py
           node tools/stereo-textbook/schema.test.cjs
+          node tools/stereo-textbook/early-route.test.cjs
+          node tools/stereo-textbook/early-practice-dom.test.cjs
           node tools/stereo-textbook/companion-migration.test.cjs
           node tools/stereo-textbook/mobile-layout-migration.test.cjs
           node tools/stereo-textbook/visibility-migration.test.cjs

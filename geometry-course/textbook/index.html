@@ -4,6 +4,9 @@
 <meta name="description" content="Курс к учебнику Атанасяна и соавторов: геометрия 7–9 классов, базовый уровень, 2023. Тренажёры к задачам, материалы к параграфам и главам, пошаговые разборы и отдельные чертежи. Курс дополняется.">
 <link rel="canonical" href="https://mathexam.space/geometry-course/textbook/">
 <link rel="stylesheet" href="assets/style.css">
+<style>
+.grade-route{margin:1rem 0 2rem;max-width:76rem}.grade-route>details{border:1px solid #9db8a6;background:#f8fbf8}.grade-route>details>summary{font-size:1.18rem;color:#174d30}.grade-route details details{margin:.5rem 0}.grade-route-links{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}.grade-route-links a,.grade-route-pending{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .65rem;border:1px solid #9db8a6;border-radius:.45rem;overflow-wrap:anywhere;max-width:100%}.grade-route-pending{border-style:dashed;color:#526057}.grade-route h4{margin:.7rem 0 .35rem;font-size:1rem}.grade-route a:focus-visible{outline:3px solid #dd951a;outline-offset:2px}
+</style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
@@ -13,9 +16,16 @@
 <script src="assets/math-text.js"></script><script src="assets/planar-viewer.js"></script><script src="assets/engine.js"></script>
 <script src="/assets/geometry-step-views.js"></script>
 <script src="assets/additional-lessons.js"></script>
+<script src="assets/grade-routes.js"></script>
 <script>
 'use strict';
 fetch('data/course.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Не удалось загрузить курс');return response.json();}).then(GeometryAdditionalLessons.forCourse).then(bundle=>{
- window.textbookApp=GeometryTextbook.createApp(document.getElementById('textbook-app'),GeometryStepViews.prepare(bundle));
+ const prepared=GeometryStepViews.prepare(bundle),container=document.getElementById('textbook-app');
+ window.textbookApp=GeometryTextbook.createApp(container,prepared);
+ // A navigation error must not make the original reviewed textbook unavailable.
+ try {
+   const verified=GeometryTextbook.inspectBundle(prepared.catalog,prepared.lessons,{sceneViewer:PlanarViewer});
+   GeometryGradeRoutes.mount(container,prepared,window.textbookApp,verified.available);
+ } catch (error) { console.warn('Не удалось построить оглавление по классам',error); }
 }).catch(()=>{document.getElementById('textbook-app').textContent='Материалы сейчас не удалось открыть. Попробуй обновить страницу.';});
 </script></body></html>

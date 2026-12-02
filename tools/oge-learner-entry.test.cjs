@@ -14,9 +14,15 @@ const root=path.resolve(__dirname,'..'),routes=require('./oge-learner-routes.jso
 // changes. The apartment exercise has a reviewed new feedback engine. Other pages
 // and link metrics retain the published baseline.
 const taskSources={"trainers/oge-1-5-trainers/practice-1-5-apartments.html":"18b44244753ac806d449a2040ad4b8c8af9acaf3","trainers/oge-task16-circle.html":"7a7169c35c54351ace4f7844b7730899b4a61831","trainers/oge-task17-quadrilaterals.html":"7a7169c35c54351ace4f7844b7730899b4a61831","trainers/task19-trainer.html":"7a7169c35c54351ace4f7844b7730899b4a61831","trainers/oge13-inequalities-series.html":"7a7169c35c54351ace4f7844b7730899b4a61831","trainers/oge-task18-grid.html":"7a7169c35c54351ace4f7844b7730899b4a61831",'trainers/simple-equations-stepwise.html':'7d4c3d03f833c1ceae43d18f3b62d15a7ec9e74a','trainers/oge-1-5-trainers/percent-table-trainer.html':'e258e438cd30e396c7741741384911f0a424581d'};
+// WORK-07 / #765: the algebra factory has a reviewed new lesson and legacy-mode engine.
+// Compare its complete inline scripts and teaching controls to the immutable source.
+taskSources['trainers/like-terms-factory.html']='72b8c03dcdd824979500c02ed662344394e8ee65';
 // The fraction controls were reviewed on this immutable published source. Keep
 // the complete inline engine and static controls comparison, including fixes.
 taskSources['trainers/oge-basics/fraction-meaning.html']='7a876fa9b80f22df458348d5460fdd940dc8cac3';
+// Exact reviewed source for number-line state and hint expiry. Preserve
+// the complete inline engine and controls; this is not a generic exemption.
+taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c937a272c23677';
 // PR #539/#548 behavior plus the reviewed explanation-only accuracy correction.
 // Exact source: 679421ce3057ffbcdab89b80fcd591337f67f9e8.
 // Evidence: docs/tasks/OGE9_EXPLANATION_ACCURACY_20261116.md and its report.
@@ -24,6 +30,10 @@ taskSources['trainers/oge-basics/fraction-meaning.html']='7a876fa9b80f22df458348
 // earlier mathematics review: docs/reports/OGE9_EXPANDED_REVIEW_20261110.md.
 // Controls retain the baseline; the complete inline engine remains pinned.
 const reviewedSingleScripts={
+  // Checked quotient rendering. All historical controls are still compared below.
+  'trainers/oge-basics/multiplication-division/decimal-division-natural.html':'2554edf86f5564457c5ffa896b31eb8a699a0f5f5bf504e6486783f802bb1a23',
+  // Reviewed decimal feedback at fbefba35; the historical controls remain pinned.
+  'trainers/oge-basics/multiplication-division/decimal-divisor-shift.html':'6882a30fe90de790d4f3102f63b8fa493bb1c422c9728f5b42143915d46859a7',
   // Reviewed interactive ruler and notebook. The historic HTML controls stay pinned;
   // the full arithmetic path, boundary positions and assistance are exercised in the standalone/browser suites.
   'trainers/oge-basics/multiplication-division/long-division-quotient-digit.html':'327e80f5188efa65bea0404e701c56342beae47766dd2f846ce708e2f7653941',
@@ -31,6 +41,9 @@ const reviewedSingleScripts={
   // The normal random route and the article example are exercised separately.
   'trainers/percent-part-whole-trainer.html':'1b1e2bbd1bc8a3f3ff60a584b183131ea1311ed2285d913f315266183ea0c631',
   'trainers/oge-task9-equations.html':'a8cae46b2d9730ee6de05e14abf3bbd07a842b06c598264b86cfd9351c1d6c02',
+  // Accepted external-angle transfer: bind its complete engine before the
+  // historical no-control page is compared below.
+  'oge/geometry/task-15-external-angle.html':'83c19ec398a577d779c7514e97ab76d6d033fb6d2be161459a8356225cf23bf3',
   // The labelled bisector, median and equal halves in d26f2e8. Original controls stay pinned.
   'trainers/oge-task25-geometry.html':'fe246b1d188a53ff3e88245a483edc3cb7321bac034fa9068d8dd2d7cad8e133'
 };
@@ -42,7 +55,7 @@ const foundationAuditScripts={
   "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": "1fd0ad712d475a8ec0d209df540ccb547ca6d9a4947bc5cf3977598af6a3d69a",
   "trainers/oge-basics/decimal-add-subtract.html": "5b29dec7331f20a06d1b4d2f13e3b1cc1e8037176c61875e63cf22f9d5d35e82",
   "trainers/oge-basics/fraction-common-denominator.html": "35d28ebf601603246777c91af8e46b7c23f54ccba32de45387acc9d57c90da5c",
-  "trainers/oge-basics/fraction-meaning.html": "79a9cc5f34d364d97ba341c718dab8aa3ee60e5edc82f86493740fe6173f35a7",
+  "trainers/oge-basics/fraction-meaning.html": "0de77144d86640682f0134832c4ac4ea26583ca6f08c55a8b9cde89b55e9f50b",
   "trainers/oge-basics/index.html": "bf06d6a1e1b657d1db183168bf9b8f647369b401a84e314e9b89543a7b3826bc",
   "trainers/oge-basics/multiplication-division.html": "13d8c60bdaadb67805ee7bc642af7a733d5c56a6782ea3fc60da0fc35a9ac193",
   "trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html": "f88b8b368ef68bc871c66b33ee387550eecf00148cfa7b76d829e6e9be311d94",
@@ -58,7 +71,7 @@ const foundationAuditScripts={
   "trainers/oge-basics/negative-number-line.html": "684aafc6f79aa1d2ecf6e5d523ba440eaef41990723835c49e65c401355598ff",
   "trainers/oge-basics/order-of-operations.html": "31809bfb5ec6f25865cc9b5e6f64adec7a43e6b5f15875da688a62cf91708958",
   "trainers/oge-basics/rounding.html": "b55415ff9db22b14147ed725f9fabca9f7196acb3c5946fb923a45ea04d50c23",
-  "trainers/oge-basics/units-area.html": "88468737e4f1ed5c06b8ba9363bdb06eada8f5e3380268b96cdc4b0632f00163",
+  "trainers/oge-basics/units-area.html": "9af5c76291c5a38a1580068efc05ac4b6c211c083e024679ad4a8d12540055f2",
   "trainers/oge-basics/units-length-time.html": "8cfa0c0556040ac07e629010814d0c5e8fc93558c6277e5cc0bad94017cf2a51"
 };
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
@@ -95,6 +108,16 @@ for(const p of routes.pages){
   const nav=d.querySelector('nav.oge-wayfinding');assert.equal(nav.querySelector('a').textContent,'← Все темы ОГЭ');assert.equal(nav.querySelectorAll('a').length,2);
   assert([...d.scripts].some(s=>new URL(s.src||'https://mathexam.space/').pathname==='/assets/oge-wayfinding.js'));
   assert(d.querySelector('link[href^="/assets/oge-wayfinding.css"]'));
+ }
+ if(p==='trainers/negative-numbers-line.html'){
+  const nodes=['head > #walk-style','main.page > .walk-entry','main.page > #walk-lesson','body > script#walk-author-route'].map(selector=>{
+   const matches=d.querySelectorAll(selector);
+   assert.equal(matches.length,1,p+' one reviewed signed-walk element '+selector);
+   return matches[0];
+  });
+  assert.equal(createHash('sha256').update(nodes.map(node=>node.outerHTML).join('\n')).digest('hex'),
+   '633a3c38086a12a01b9047804b09fc7f9be0997ce0622bbdff4036d1d681986a',p+' exact optional signed-walk lesson');
+  nodes.forEach(node=>node.remove());
  }
  if(routes.wayfinding.includes(p)||parent){
   // Adding navigation must not alter the actual exercise, saved-work keys or controls.
@@ -146,6 +169,25 @@ for(const p of routes.pages){
   }
   const controls=(doc,externalPanel)=>[...doc.querySelectorAll('input,select,textarea,button')]
     .filter(e=>!externalPanel?.contains(e)).map(e=>[e.tagName,e.id,e.getAttribute('name'),e.getAttribute('type')]);
+  if(p==='soviet-math/index.html'){
+    // J10 has its own eight controls. Validate the complete reviewed fragment
+    // before comparing every other teaching control to the unchanged baseline.
+    const exercises=d.querySelectorAll('#practice-area > #ten-exchange-host');
+    assert.equal(exercises.length,1,p+' one integer regrouping exercise');
+    assert.equal(createHash('sha256').update(exercises[0].outerHTML).digest('hex'),
+      '86cbbb8d8fa46489a1d714311c51ff4df4f3d9caa90f8f781a6676e92a519ae5',p+' exact reviewed J10 exercise');
+    exercises[0].remove();
+  }
+  if(p==='oge/geometry/task-15-external-angle.html'){
+    // The accepted practice scene is the only addition to the historical
+    // static example. Pin the whole fragment, then require every older control
+    // outside it to remain byte-for-byte absent as before.
+    const practices=d.querySelectorAll('main > #practiceSection');
+    assert.equal(practices.length,1,p+' one reviewed external-angle practice');
+    assert.equal(createHash('sha256').update(practices[0].outerHTML).digest('hex'),
+      'fbcc20b0f1ca58d0de42a360a4a6f3fce52c5e1faddc6e1a809a7af9d10c58fb',p+' exact reviewed external-angle practice');
+    practices[0].remove();
+  }
   const oldControls=controls(baseline);
   if(p===analogue){
     const oldCheck=oldControls.findIndex(([,id])=>id==='check-all');
@@ -172,3 +214,6 @@ for(const [embedded,search,hidden] of [[false,'',false],[false,'?board=1',true],
  vm.runInNewContext(source,{document:{querySelector:()=>nav},window,location:{search},URLSearchParams});assert.equal(nav.hidden,hidden);
 }
 console.log('OGE_LEARNER_ENTRY_STATIC_OK',JSON.stringify({documents:routes.pages.length,bars:routes.wayfinding.length,courseParents:Object.keys(courseParents).length,links,beforeDirectCourse:beforeDirect,beforeHome}));
+
+// Progressive-enhancement acceptance; original navigation and preservation gates above stay intact.
+execFileSync(process.execPath,[path.join(__dirname,'oge-learner-live-search.browser.cjs')],{stdio:'inherit'});
