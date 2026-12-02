@@ -5,11 +5,18 @@
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 <link rel="stylesheet" href="../style.css"><script defer src="../math.js"></script><script defer src="practice.js"></script>
-<style>main{max-width:48rem;margin:auto;padding:1rem}nav,.actions{display:flex;flex-wrap:wrap;gap:1rem}#answer{max-width:12rem;font:inherit}.panel{margin-top:1rem}input,button{min-height:44px}.status{min-height:1.5em}</style></head>
+<style>[hidden]{display:none!important}main{max-width:48rem;margin:auto;padding:1rem}nav,.actions{display:flex;flex-wrap:wrap;gap:1rem}#answer{max-width:12rem;font:inherit}.panel{margin-top:1rem}input,button{min-height:44px}.status{min-height:1.5em}#independent-fields label,#independent-fields input{display:block}#independent-fields label{margin:.8rem 0}#independent-fields input{font:inherit;max-width:12rem}#independent h2{font-size:1.2rem}#condition math,#independent-prompt math{font-size:1.35em}</style></head>
 <body><main><nav><a href="/">Главная</a><a id="back" href="../index.html#books">По учебнику</a></nav>
 <section id="lesson" hidden><p class="eyebrow" id="edition"></p><h1 id="heading"></h1><p class="lead" id="condition"></p>
-<form class="panel" id="exercise"><p id="step-count"></p><label for="answer" id="prompt"></label><div class="actions"><input id="answer" type="text" autocomplete="off" required><button type="submit">Проверить</button></div>
+<p id="variant-count"></p><form class="panel" id="exercise"><p id="step-count"></p><label for="answer" id="prompt"></label><div class="actions"><input id="answer" type="text" autocomplete="off" maxlength="60" required><button type="submit">Проверить</button></div>
 <p role="status" class="status" id="feedback"></p><details id="help"><summary>Подсказка</summary><p id="hint"></p></details></form>
-<p id="result" role="status"></p><button id="again" hidden>Другой вариант</button></section>
+<p id="assistance"></p><p id="result" role="status"></p>
+<button id="try-independent" type="button" hidden>Самостоятельная проба</button>
+<form class="panel" id="independent" hidden><h2>Самостоятельная проба</h2><p id="independent-prompt"></p>
+<div id="independent-fields"></div><button type="submit">Проверить ответ</button>
+<p id="independent-feedback" class="status" role="status"></p></form>
+<button id="again" type="button" hidden>Другой вариант</button></section>
 <section id="menu"><h1>Практика по темам Рубина и Чулкова</h1><ul id="choices"></ul></section>
+<p id="storage-status" role="status"></p>
+<p id="download"><a href="/downloads/individual-practice/rubin-workshops.zip">Скачать семь практикумов для работы без интернета (ZIP)</a></p>
 </main></body></html>
