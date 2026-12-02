@@ -3264,10 +3264,10 @@
       "placement": "before-head-close"
     },
     "trainers/trenazher-mcko-linejka-progress.html": {
-      "beforeSha256": "c3a85343ab49b285071b2bf967243afe6165a15642dcd3eb0069cec3697f0d2f",
-      "afterSha256": "b1e88dce75dad6581ce16224c826d56f352f556135094e08d0c05dbae23d610f",
+      "beforeSha256": "3715c7217cb129fc6477956b8b9c6cfb9b2c61bfa27b86ee274cc105b627c127",
+      "afterSha256": "22fc0ca615412bf9e0006e58f00c6d1acb8e57916fb72a4e478adf1f2ea58a20",
       "placement": "before-head-close",
-      "sourceSha": "39607e28e589f00e67b7aa72eed7a7b357bf95af"
+      "sourceSha": "d7ae2466acf9cedd47ccb2bd3b617285197d4fa8"
     },
     "trainers/turing-trainer-modular-v3.html": {
       "beforeSha256": "858c58f6987d8444d471c3d139d4736d43d98c62087aea86fb6652a9418be7ac",
@@ -7241,7 +7241,7 @@
     },
     {
       "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
-      "sourceBaseSha": "39607e28e589f00e67b7aa72eed7a7b357bf95af",
+      "sourceBaseSha": "d7ae2466acf9cedd47ccb2bd3b617285197d4fa8",
       "task": "docs/tasks/MCKO_ANSWER_FORMAT_20261203.md",
       "changedPaths": [
         "trainers/trenazher-mcko-linejka-progress.html"
