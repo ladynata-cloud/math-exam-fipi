@@ -111,6 +111,17 @@ async function checkHomes(page, base, viewport) {
   }
   assert.equal(await journey.getByRole('progressbar').count() > 0, true, '7–9 path includes chapter progress');
   await recordLayout(page, 'geometry-home-expanded', viewport);
+  const resume = journey.locator('[data-resume]');
+  for (const grade of [8, 9]) {
+    await page.locator('[data-grade="' + grade + '"]').click();
+    assert.equal(await resume.getAttribute('href'), 'atlas/merzlyak-base-' + grade + '-1.html');
+    await resume.click();
+    assert.equal(new URL(page.url()).pathname, '/geometry-merzlyak/atlas/merzlyak-base-' + grade + '-1.html');
+    await page.goBack();
+    assert.equal(await page.locator('[data-grade="' + grade + '"]').getAttribute('aria-pressed'), 'true');
+  }
+  await page.locator('[data-grade="all"]').click();
+
 
   await openPage(page, base + '/stereo-course/merzlyak-10-base/');
   journey = page.getByRole('region', { name: 'Мой путь по курсу', exact: true });

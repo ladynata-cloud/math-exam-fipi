@@ -153,3 +153,75 @@ test('№18 — вход из задания, учебная модель, от�
   assert(await paper.getByText('3421', { exact: true }).isVisible());
   await assertFits(paper, 'paper lesson overflows at 320');
 });
+
+test('Строгие границы — подстановка, выбор на оси и перенос в четыре сопоставления', async t => {
+  const site = await startSite(t);
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: ['--no-sandbox'] });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 760 }, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(site + lessonPath);
+  await page.locator('a[href$="strict-boundaries.html"]').click();
+  const practiceURL = page.url();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    await assertFits(page, 'Строгие границы: горизонтальная прокрутка ' + width);
+  }
+  await page.setViewportSize({ width: 320, height: 760 });
+  // Each test point is strictly inside its interval. These predicates are independent of the interface.
+  const cases = [
+    [[2, 4], x => x < 3], [[-3, 0], x => x > -2],
+    [[-5, 0, 2], x => -4 < x && x < 1], [[-4, 0], x => -2*x > 6],
+    [[2, 4], x => 2**x < 8], [[1, 3], x => 0.5**x > 0.25],
+    [[-2, 1, 7], x => x > -1 && Math.log2(x+1) < 2],
+    [[0, 2, 5], x => x > 1 && -Math.log2(x-1) > -1],
+    [[-2, 0, 3], x => (x-2)/(x+1) < 0], [[-4, 0, 2], x => (x+3)/(x-1) > 0],
+    [[-3, 0, 4], x => (x+2)*(x-3) > 0], [[0, 3, 6], x => (x-1)*(x-5) < 0],
+  ];
+  const feedback = page.locator('#message');
+  const check = page.locator('#check');
+  for (const [probes, isSolution] of cases) {
+    await check.click();
+    assert.match(await feedback.innerText(), /Осталась закрашенная граница/);
+    const points = page.locator('#axis [data-point]');
+    const count = await points.count();
+    assert.equal(count, probes.length - 1);
+    for (let i = 0; i < count; i++) await points.nth(i).tap();
+    await check.click();
+    const regions = page.locator('#axis [data-region]');
+    const buttons = page.locator('#controls button');
+    for (let i = 0; i < probes.length; i++) {
+      if (isSolution(probes[i])) await regions.nth(i).tap();
+      assert.equal(await buttons.nth(i).getAttribute('aria-pressed'), String(isSolution(probes[i])));
+    }
+    for (let i = 0; i < probes.length; i++) {
+      // A single omitted or extra interval must produce a true test value for that interval.
+      await regions.nth(i).tap();
+      await check.click();
+      assert.ok((await feedback.innerText()).includes('x = ' + String(probes[i]).replace('-', '−') + '.'));
+      await buttons.nth(i).focus();
+      await page.keyboard.press('Space');
+    }
+    await check.click();
+    assert.match(await feedback.innerText(), /Верно!/);
+    await check.click();
+  }
+  const selects = page.locator('.exam-row select');
+  await page.locator('#finish').click();
+  assert.match(await feedback.innerText(), /Заполни все/);
+  for (const [i, value] of ['2', '4', '1', '2'].entries()) await selects.nth(i).selectOption(value);
+  await page.locator('#finish').click();
+  assert.match(await feedback.innerText(), /Перепроверь строки Г/);
+  await selects.nth(3).selectOption('3');
+  await page.locator('#finish').click();
+  assert.match(await page.locator('#card').innerText(), /2413/);
+  await page.locator('#restart').click();
+  assert.match(await page.locator('#count').innerText(), /Карточка 1 из 12/);
+  assert.deepEqual(errors, []);
+  const paper = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
+  await paper.goto(practiceURL);
+  await paper.getByText('Сверить решение', {exact:true}).click();
+  assert.match(await paper.locator('details').innerText(), /пустую точку в −3/);
+  assert.equal(await paper.locator('[data-mathexam-home-link]').getAttribute('href'), '/');
+});

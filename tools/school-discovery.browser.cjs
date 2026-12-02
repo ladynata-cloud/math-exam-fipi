@@ -36,9 +36,150 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         const routes = page.locator('#sj-fallback a:visible');
         assert.deepEqual(await routes.evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), courses);
       }
+      assert(await page.locator('#home-title').isVisible(), 'the first screen starts with the skill picker');
+      assert.equal(await page.locator('.picker-card:visible').count(), 6);
+      assert(await page.locator('#mx-discover').isHidden(), 'examples open on demand');
+      if (javaScriptEnabled) {
+        await page.locator('.picker-card[href="#schet"]').click();
+        await page.locator('#schet a[href="/trainers/long-division-stepwise.html"]').click();
+        await page.locator('#home-view-stage iframe').waitFor({state:'visible'});
+        assert.equal(await page.locator('#home-view-stage iframe').getAttribute('src'), origin + '/trainers/long-division-stepwise.html');
+        await page.locator('#home-view-back').click();
+        await page.locator('#count-title').waitFor({state:'visible'});
+        await page.locator('#schet .picker-back').click();
+        await page.locator('#home-title').waitFor({state:'visible'});
+      }
+      await page.locator('.examples-link').click();
+      assert(await page.locator('.gallery-back').isVisible());
     } else {
-      await page.locator('a[href="/school-discovery/"]').click();
-      await page.waitForURL(origin + '/school-discovery/');
+      await page.goto(origin + '/school-discovery/');
+    }
+    if (entry === '/' && javaScriptEnabled) {
+      const carousel = page.locator('#mx-discover');
+      await carousel.waitFor({state:'visible'});
+      assert(await page.locator('#school-discovery .demo').isHidden(), 'legacy model is only a fallback');
+      assert.equal(await carousel.locator('.scene').count(),10);
+      const visible = () => carousel.locator('.scene:visible');
+      const choose = async i => {
+        const old=Number(await page.locator('#mx-current').innerText())-1;
+        for(let k=0;k<(i-old+10)%10;k++) await page.locator('#mx-next').click();
+        assert.equal(await visible().locator('.viz .mx-arrow').count(),2);
+        assert.equal(await visible().count(),1);
+        assert.equal(await page.locator('#mx-current').innerText(),String(i+1));
+        assert(await visible().locator('.mx-practice').isVisible());
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'scene fits viewport');
+      };
+      const click = id => page.locator('#'+id).click();
+      const answer = (id, value) => page.locator(`#${id}Choices button[value="${value}"]`);
+      const range = async (id,value) => page.locator('#'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},String(value));
+      await click('balNext');
+      assert.match(await page.locator('#balEq').textContent(), /2x < 11/);
+      await click('balOther'); await click('balNext');
+      assert.match(await page.locator('#balEq').textContent(), /x = 4/);
+      await click('mx-next');
+      assert.equal(await page.locator('#mx-current').innerText(),'2');
+      await answer('frac',4).tap();
+      assert.match(await page.locator('#fracResult').innerText(), /трети.*внутри кусочка/);
+      assert(await page.locator('#fracNext').isHidden());
+      await answer('frac',6).press('Space');
+      assert(await page.locator('#fracNext').evaluate(el=>el===document.activeElement));
+      await click('fracNext');
+      assert(await page.locator('#fracResult').evaluate(el=>el.classList.contains('done')));
+      await click('fracReset');
+      assert(await answer('frac',2).isVisible());
+      await choose(2); await range('numRange',2);
+      await page.locator('#numRange').press('ArrowRight');
+      assert.match(await page.locator('#numResult').innerText(), /Приземлились на ноль/);
+      assert.equal(await page.locator('#numZero').getAttribute('opacity'), '1');
+      await page.locator('#numRange').press('ArrowRight');
+      assert.match(await page.locator('#numResult').innerText(), /справа от нуля/);
+      await range('numRange',5);
+      assert(await page.locator('#numResult').evaluate(el=>el.classList.contains('done')));
+      await choose(3); await answer('dec',100).press('Enter');
+      assert.match(await page.locator('#decResult').innerText(), /умножили на 100/);
+      await answer('dec',10).tap();
+      assert.match(await page.locator('#decResult').innerText(), /вправо/);
+      await click('decNext');
+      assert(await page.locator('#decResult').evaluate(el=>el.classList.contains('done')));
+      await choose(4); await answer('pct',200).click();
+      assert.match(await page.locator('#pctResult').innerText(), /десять клеток/);
+      assert(await page.locator('#pctRange').isHidden());
+      await answer('pct',20).click();
+      await range('pctRange',25);
+      assert.match(await page.locator('#pctResult').textContent(),/25/);
+      assert.equal(await page.locator('#pctBoard .pct-cell').count(),100);
+      assert.equal(await page.locator('#pctBoard .pct-discount').count(),25);
+      assert.equal(await page.locator('#pctBoard .pct-paid').count(),75);
+      await click('pctPlus');
+      assert.equal(await page.locator('#pctBoard .pct-discount').count(),26);
+      assert.match(await page.locator('#pctPrice').textContent(),/1\s*480/);
+      await range('pctRange',100);
+      assert.equal(await page.locator('#pctBoard .pct-discount').count(),100);
+      assert.match(await page.locator('#pctPrice').textContent(),/0 ₽/);
+      await click('pctReset');
+      assert.equal(await page.locator('#pctBoard .pct-paid').count(),100);
+      assert(await answer('pct',20).isVisible());
+      await choose(5); await answer('py',24).click();
+      assert.match(await page.locator('#pyResult').innerText(), /шестнадцать/);
+      await answer('py',25).press('Enter');
+      assert.match(await page.locator('#pyResult').textContent(),/9 \+ 16 = 25/);
+      assert.equal(await page.locator('#pyTiles rect').count(), 25);
+      await choose(6); await range('graphK',-1); await range('graphB',2);
+      assert.match(await page.locator('#graphFormula').textContent(),/−x \+ 2/);
+      await choose(7); await click('probOne');
+      assert.match(await page.locator('#probResult').textContent(),/из 1/);
+      await choose(6);
+      assert.equal(await page.locator('#graphK').inputValue(), '-1');
+      assert.equal(await page.locator('#graphB').inputValue(), '2');
+      assert.match(await page.locator('#graphFormula').textContent(), /−x \+ 2/);
+      await choose(7);
+      assert.match(await page.locator('#probResult').textContent(), /из 1/, 'return preserves the recorded trial');
+      await choose(8);
+      assert.equal(await page.locator('#derSlopeLabel').textContent(),'Наклон секущей');
+      assert.equal(await page.locator('#derSlope').textContent(),'3,50');
+      await page.locator('#derStops button[value="-0.5"]').click();
+      assert.equal(await page.locator('#derSlope').textContent(),'1,50');
+      await page.locator('#derStops button[value="0.5"]').click();
+      assert.equal(await page.locator('#derSlope').textContent(),'2,50');
+      await page.locator('#derStops button[value="0"]').press('Enter');
+      assert.equal(await page.locator('#derSlopeLabel').textContent(),'Наклон касательной');
+      assert.equal(await page.locator('#derSlope').textContent(),'2,00');
+      assert.equal(await page.locator('#derLine').getAttribute('opacity'),'0');
+      assert(await page.locator('#derResult').evaluate(el=>el.classList.contains('done')));
+      await choose(9); await click('cubeSix');
+      assert.equal(await page.locator('#cubeRange').inputValue(),'0.55','hint does not move the plane');
+      await range('cubeRange',1.5);
+      assert.equal(await page.locator('#cubeTValue').innerText(),'t = 1,50');
+      assert.match(await page.locator('#cubeName').textContent(),/Шестиугольник/);
+      assert.equal(await page.locator('#cubeOutline line').count(),6);
+      assert.equal(await page.locator('#cubeOutline line[stroke-dasharray="4 3"]').count(),3);
+      await range('cubeRange',2);
+      assert.match(await page.locator('#cubeName').textContent(),/Треугольник/);
+      await click('mx-next');
+      assert.equal(await page.locator('#mx-current').innerText(),'1');
+      assert.match(await page.locator('#balEq').textContent(),/x = 4/,'state survives changing scenes');
+      await click('balReset');
+      assert.match(await page.locator('#balEq').textContent(),/2x \+ 3 = 11/);
+      await click('balOther');
+      assert.match(await page.locator('#balEq').textContent(),/2x \+ 3 > 8/);
+      await click('balReset');
+      await click('mx-prev');
+      assert.equal(await page.locator('#mx-current').innerText(),'10');
+      for (const [i, topic] of ['percent','pythagoras','graph','probability','derivative','section'].entries()) {
+        await choose(i+4);
+        await visible().locator('.mx-practice').click();
+        const inside = page.frameLocator('#home-view-stage iframe');
+        await inside.locator('#question').waitFor({state:'visible'});
+        assert.equal(await inside.locator('#stage').textContent(), '2. По шагам', topic);
+        assert.match(await page.locator('#home-view-stage iframe').getAttribute('src'), new RegExp('topic=' + topic + '&start=practice'));
+        await page.locator('#home-view-back').click();
+        await carousel.waitFor({state:'visible'});
+        assert.equal(await page.locator('#mx-current').innerText(), String(i+5), 'return to the same scene');
+      }
+      await page.locator('.gallery-back').click();
+      await page.locator('#home-title').waitFor({state:'visible'});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
+      return;
     }
     const model = page.locator('#school-discovery'), source = model.locator('#strip2'), target = model.locator('#strip1');
     const result = model.locator('#equals'), toggle = model.locator('#toggle-strips');
@@ -109,6 +250,48 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
   } finally { await context.close(); }
 }
 
+async function runWorkshopExperiments(browser, origin) {
+  const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  try {
+    await page.goto(origin + '/trainers/discovery-workshop.html?topic=probability');
+    for (const n of [20,200,2000]) await page.getByRole('button',{name:n+' опытов',exact:true}).tap();
+    for (const [i,n] of [20,200,2000].entries()) {
+      const label = await page.locator('.sample-results li').nth(i).innerText();
+      const count = Number(label.match(/: (\d+) /)?.[1]);
+      assert(label.startsWith(n+' опытов:') && count >= 0 && count <= n, label);
+    }
+    await page.getByRole('button',{name:'Заново',exact:true}).press('Enter');
+    assert.equal(await page.locator('.sample-results').count(),0);
+
+    await page.goto(origin + '/trainers/discovery-workshop.html?topic=section');
+    await page.getByRole('button',{name:'Параллельно грани'}).tap();
+    assert.match(await page.locator('#observation').innerText(),/Квадрат/);
+    await page.getByRole('button',{name:'По диагонали'}).press('Enter');
+    assert.match(await page.locator('#observation').innerText(),/Прямоугольник/);
+    await page.locator('#controls input').press('ArrowRight');
+    assert.match(await page.locator('#visual .legend').innerText(),/x \+ y \+ z/);
+
+    await page.goto(origin + '/trainers/discovery-workshop.html?topic=percent&start=practice');
+    const answer = page.locator('#answer');
+    const submit = async value => { await answer.fill(String(value)); await answer.press('Enter'); };
+    for (const value of [8,120,85]) {
+      await submit(value);
+      await page.locator('#next-step').press('Enter');
+    }
+    for (const [value,diagnosis] of [[120,/сумма скидки/],[800,/цена до скидки/],[15,/в процентах/]]) {
+      await submit(value);
+      assert.match(await page.locator('#feedback').innerText(),diagnosis);
+      assert.equal(await answer.inputValue(),String(value));
+    }
+    await submit(680);
+    await page.locator('#next-step').press('Enter');
+    assert.match(await page.locator('#summary-text').innerText(),/3 шагов с первой попытки.*1 шагов после помощи/);
+    await page.locator('#next-example').tap();
+    assert.match(await page.locator('#problem').innerText(),/1500 ₽/);
+    assert(await page.locator('#visual').isHidden());
+  } finally { await page.close(); }
+}
+
 (async () => {
   await new Promise((resolve, reject) => { server.once('error',reject); server.listen(0,'127.0.0.1',resolve); });
   let browser;
@@ -120,6 +303,7 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         for (const entry of ['/','/school-discovery/']) await run(browser,origin,{width,height},enabled,entry);
       }
     }
-    console.log('SCHOOL_DISCOVERY_BROWSER_OK: both pages at 320/390/1280, initial-screen action, keyboard, touch, partial drag, no-JS explanation and seven course links');
+    await runWorkshopExperiments(browser,origin);
+    console.log('SCHOOL_DISCOVERY_BROWSER_OK: ten homepage discoveries at 320/390/1280, preserved state, standalone workshop keyboard/touch, no-JS explanation and seven course links');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode=1; });
