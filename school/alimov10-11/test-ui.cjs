@@ -32,7 +32,8 @@ for(const l of w.AlimovCourse.lessons){for(let i=0;i<l.tasks.length;i++){
   assert.equal(d.querySelectorAll('.step.completed').length,k+1);walkedSteps++;
  }
  if(!t.lastStepIsFinal){
-  if(t.kind==='choice')click('[data-choice="'+t.choices.indexOf(t.answer)+'"]');else input('#final-answer',t.answer);
+  if(t.kind==='tuple')t.fields.forEach((f,i)=>input('#tuple-'+i,f.answer));
+  else if(t.kind==='choice')click('[data-choice="'+t.choices.indexOf(t.answer)+'"]');else input('#final-answer',t.answer);
   submit('#answer-form');
  }
  assert(state().tasks[t.id].correct,t.id);assert(!state().tasks[t.id].independent,t.id+' helped');renders++;
