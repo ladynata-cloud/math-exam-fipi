@@ -28,3 +28,9 @@ Draft until required gates and independent technical review complete.
 ## Follow-up: initial trainer-state race (2026-11-25)
 
 Fleet audit #755 run 45480897299: 60/74 passed, 14 observed real SDK state with no accepted host trainer state. Code review identified a possible shared initialization race: an explicit empty authoritative room snapshot may overwrite the initial SDK publication. Request the actual live adapter state again only for the current authorized writer and the same hydrated bridge when the authoritative initialized room explicitly has no trainer state. Never reuse a cached state, bypass permissions, or rehydrate the frame. Added deterministic late-empty, read-only and nonempty-authority regression cases. Existing reconnect checks remain in force. Main advanced through verified #752; merged its picker cache version without changing its trainer, catalog or SEO files. Full candidate CI and fleet evidence still required.
+
+## Room and recovery isolation (2026-11-29)
+
+“Новая комната с чистого листа” opens an empty sheet and reloads the selected trainer. “Новая комната с текущими записями” carries the teacher's sheet and supported prepared trainer state. Returning to a valid teacher room URL restores that room's authoritative state. Local recovery copies open as private drafts in the teacher tab and can be reloaded without joining a room. A terminal rejection detaches the tab from the room, including when local storage is full.
+
+The two-client local browser gate covers a teacher switching A → B → A, restoring a backup, losing a room permanently, and reconnecting automatically while the pupil holds control and continues writing. The room and registry gates cover fresh, continued and rejected sessions. A release rollback reverts the scoped PR and restores the previous static individual-board client. No server migration is involved.

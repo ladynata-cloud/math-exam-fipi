@@ -13,7 +13,7 @@
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:auto}.lesson{min-height:calc(100vh - 58px);height:auto;padding:12px;display:grid;grid-template-columns:minmax(360px,.92fr) minmax(480px,1.08fr);gap:12px}.lesson.hide-trainer{grid-template-columns:1fr}.hide-trainer .trainer{display:none}.trainer,.board{min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}.head,.board-head,.share,.toolbar{padding:12px;border-bottom:1px solid var(--line);background:#fff}.url-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}.share-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:end}label{display:block;color:var(--muted);font-size:13px;font-weight:800;margin-bottom:4px}input[type=text],input[type=url],select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:8px 10px}.btn,.tool,.quick{min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-weight:800;padding:8px 11px;cursor:pointer;white-space:nowrap}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.warn{color:var(--red);border-color:#f3cbd4;background:#fff7f9}.btn:disabled,.tool:disabled{opacity:.45;cursor:not-allowed}.btn:hover,.quick:hover,.tool[aria-pressed=true]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}.btn.primary:hover{background:#1d4ed8;color:#fff}.quick-row,.mirror-row,.sheet,.tools,.actions,.share-meta,.participants-list,.control-panel{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.quick-row,.mirror-row{margin-top:10px}.frame{width:100%;flex:1;min-height:0;border:0;background:#fff}.board-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.title h1{font-size:22px;margin:0 0 4px}.title p{margin:0;color:var(--muted);font-weight:700}.sheet-count{min-width:92px;text-align:center;color:var(--muted);font-weight:800}.share{background:#fbfcff}.share h2{font-size:16px;margin:0 0 10px}.share input{width:100%}.share-link{margin-top:8px}.share-link input{font-size:13px}.participants{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px}.participants b{display:block;margin-bottom:6px;font-size:13px}.participants-list{gap:6px}.participant{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;border-radius:999px;background:#f8fafc;padding:5px 8px;color:#334155;font-size:12px;font-weight:800}.participant-dot{width:9px;height:9px;border-radius:999px;display:inline-block;flex:0 0 auto}.participant-role{color:#64748b}.participant-status{color:#166534}.participant.offline{opacity:.72}.participant.offline .participant-status{color:#9f1239}.participant.local .participant-status{color:#64748b}.participants-empty{color:#64748b;font-size:12px;font-weight:800}.board-tip{margin:-2px 0 10px;color:#475569;font-size:13px;font-weight:800;line-height:1.4}.status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;background:#eef2ff;color:#3730a3;font-size:12px;font-weight:900}.status.ok{background:#dcfce7;color:#166534}.status.bad{background:#ffe4e6;color:#9f1239}.status.wait{background:#fef3c7;color:#92400e}.role{display:inline-flex;border-radius:999px;padding:5px 9px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:900}.viewer-note,.control-banner{display:none;margin-top:8px;border:1px solid #bae6fd;background:#f0f9ff;color:#075985;border-radius:8px;padding:8px 10px;font-weight:800}.control-banner{justify-content:space-between;gap:10px;align-items:center}.student-mode .viewer-note{display:block}.student-mode.control-owner .viewer-note{display:none}.student-mode.control-owner .control-banner{display:flex}.student-mode .teacher-only{display:none!important}.student-mode:not(.control-owner) .toolbar{display:none}.toolbar{display:grid;grid-template-columns:1fr auto;gap:10px;background:#f8fafc}.tools>span{height:32px;border-left:1px solid var(--line)}input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px}input[type=range]{width:112px}.size{min-width:42px;color:var(--muted);font-weight:800}.canvas-wrap{position:relative;flex:1 1 360px;min-height:360px;padding:12px;background:#eef2f7}canvas{display:block;width:100%;height:100%;min-height:0;border:1px solid var(--line);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}.viewer canvas{cursor:default}.viewer .frame{pointer-events:none}.editor{position:absolute;z-index:4;min-width:170px;min-height:42px;border:2px solid var(--blue);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);box-shadow:0 12px 28px rgba(23,32,51,.18);font:20px Inter,system-ui,sans-serif;resize:both}.hidden{display:none}@media(max-width:1050px){body{overflow:auto}.lesson{height:auto;min-height:calc(100vh - 58px);grid-template-columns:1fr;grid-template-rows:minmax(340px,42vh) minmax(620px,1fr)}.toolbar{grid-template-columns:1fr}.actions{justify-content:flex-start}}@media(max-width:720px){.lesson{padding:8px}.url-row,.share-row{grid-template-columns:1fr}.board-head{display:block}.sheet{margin-top:10px}.canvas-wrap{min-height:460px}}
   </style>
   <link rel="stylesheet" href="board-picker.css?v=20261025-oge-course-college-mirror-2">
-  <link rel="stylesheet" href="board-tools.css?v=20261125-eraser-widths">
+  <link rel="stylesheet" href="board-tools.css?v=20261127-follow-writing">
   <link rel="stylesheet" href="sections-course-navigation.css?v=20261108-mobile">
   <style>
     .ink-delivery { flex:none; padding:5px 8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; border-top:1px solid #e3e8e5; }
@@ -76,6 +76,7 @@
       <div class="board-viewbar" aria-label="Вид доски" title="Масштаб и положение записей меняются только у вас">
         <button class="tool" data-tool="hand" aria-pressed="false" type="button" title="Перемещать лист (H)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 4-3 6-6 6-3 0-4-1-6-3l-4-5a1.5 1.5 0 0 1 2-2l2 2"/></svg><span>Двигать</span></button>
         <div class="zoom-controls" role="group" aria-label="Масштаб"><button class="btn" id="zoomOut" type="button" aria-label="Уменьшить масштаб">−</button><button class="btn" id="zoomReset" type="button" title="Исходный масштаб и положение">100%</button><button class="btn" id="zoomIn" type="button" aria-label="Увеличить масштаб">+</button></div>
+        <button class="btn" id="followWriting" type="button" aria-pressed="true" title="Следовать за записями учителя" hidden>За учителем</button>
         <button class="btn" id="fitBoard" type="button" title="Показать все записи на текущем листе">Все записи</button>
         <span id="boardAnnouncement" class="board-sr-only" aria-live="polite"></span>
       </div>
@@ -86,7 +87,8 @@
 
         <div class="board-tip teacher-only">При подключении к комнате ученик видит общие записи. Состояние синхронизации самого тренажёра показано рядом с его названием. Чтобы ученик мог отвечать и писать, передайте ему ход.</div>
         <div class="share-row">
-          <button class="btn primary teacher-only" id="createRoom" type="button">Создать комнату</button>
+          <button class="btn primary teacher-only" id="createRoom" type="button">Новая комната с чистого листа</button>
+          <button class="btn teacher-only" id="continueRoom" type="button">Новая комната с текущими записями</button>
           <button class="btn teacher-only" id="connectRoom" type="button">Подключиться</button>
         </div>
         <details class="connection-settings teacher-only"><summary>Настройки подключения</summary>          <div class="teacher-only"><label for="serverUrl">Адрес сервера</label><input id="serverUrl" type="url" placeholder="https://mathexam-board-ladynata.msk1.amvera.tech"></div>
@@ -141,13 +143,14 @@
         </details>
 <p id="pickerInlineError" class="picker-error" role="alert" hidden></p>
   </dialog>
-  <script src="board-picker.js?v=20261124-vilenkin6-proportion"></script>
+  <script src="board-picker.js?v=20261128-profile-first-part"></script>
+  <script src="../learning/ratio-board-topics.js?v=20261127"></script>
   <script src="board-bridge.js"></script>
   <script src="board-ink.js?v=20261024-writing-1"></script>
   <script src="board-images.js?v=20261024-writing-1"></script>
   <script src="board-delivery.js?v=20261120"></script>
-  <script src="board-delivery-ui.js?v=20261120"></script>
-  <script src="board-writing.js?v=20261127-delivery-eraser"></script>
+  <script src="board-delivery-ui.js?v=20261203-snapshot"></script>
+  <script src="board-writing.js?v=20261203-durable-visible-lines"></script>
   <script>
     const KEY='mathexam.trainerBoard.v1';
     const SERVER_KEY='mathexam.trainerBoard.serverUrl';
@@ -156,7 +159,13 @@
     const DEFAULT_SERVER='https://mathexam-board-ladynata.msk1.amvera.tech';
     const params=new URLSearchParams(location.search);
     // Article demonstrations keep their sheets in this tab, separately from lesson work.
-    function sheetStorage(){return params.get('demo')==='1'?sessionStorage:localStorage}
+    function roomStorageKey(prefix,server,roomId){return prefix+'.'+JSON.stringify([normalizeServer(server),roomId])}
+    function privateSheetKey(id){return KEY+'.draft.'+id}
+    function sheetStorage(){return sheetRoom||privateDraftId||params.get('demo')==='1'?sessionStorage:localStorage}
+    function sheetKey(){
+      if(sheetRoom)return roomStorageKey(KEY,sheetRoom.server,sheetRoom.roomId);
+      return privateDraftId?privateSheetKey(privateDraftId):KEY;
+    }
     const initialRole=params.get('role')==='student'?'student':'teacher';
     const teacherRoomMarkerId=params.get('role')==='teacher'?params.get('room')||'':'';
     const hasTeacherRoomMarker=!!teacherRoomMarkerId;
@@ -166,7 +175,7 @@
     const lesson=$('lesson'),canvas=$('canvas'),ctx=canvas.getContext('2d'),wrap=$('wrap'),editor=$('editor');
     const trainerUrl=$('trainerUrl'),frame=$('trainerFrame'),trainerQuick=$('trainerQuick'),trainerQuickStatus=$('trainerQuickStatus'),mirrorStatus=$('mirrorStatus'),retryTrainerRegistry=$('retryTrainerRegistry'),color=$('color'),size=$('size'),sizeText=$('sizeText'),bg=$('bg'),sheetCount=$('sheetCount');
     const serverUrl=$('serverUrl'),shareStatus=$('shareStatus'),roleBadge=$('roleBadge'),roomBadge=$('roomBadge'),controlBadge=$('controlBadge'),controlToggle=$('controlToggle'),releaseControl=$('releaseControl'),studentLink=$('studentLink'),participantsList=$('participantsList');
-    let dpr=1,view={w:1,h:1},tool='pen',drawing=false,current=null,textPoint=null,timer=null,applyingRemote=false,frameLoaded=false,pendingTrainerState=null,roomStateReceived=false,latestTrainerState=null,bridgeSession=null,pausedTrainerBridge=null,readyCandidate=null,bridgeHydrationTimer=null,legacyTrainerTimer=null,frameGeneration=0,lastFrameLoadAt=0,automaticRecoveryGeneration=-1,bridgeReloadNeeded=false;
+    let dpr=1,view={w:1,h:1},tool='pen',drawing=false,current=null,timer=null,applyingRemote=false,frameLoaded=false,pendingTrainerState=null,roomStateReceived=false,latestTrainerState=null,bridgeSession=null,pausedTrainerBridge=null,readyCandidate=null,bridgeHydrationTimer=null,legacyTrainerTimer=null,frameGeneration=0,lastFrameLoadAt=0,automaticRecoveryGeneration=-1,bridgeReloadNeeded=false;
     let vprControlTransfer=null;
     const lessonTrainers=[
       {group:'Отрицательные числа',file:'trainers/negative-numbers-line.html',title:'Числовая прямая / отрицательные числа',boardCompatibility:'board-mirror'},
@@ -183,11 +192,22 @@
     ];
     const blank=()=>({id:`local-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,bg:'grid',strokes:[],redo:[]});
     const defaults=()=>({current:0,trainerUrl:'negative-numbers-line.html',trainerHidden:false,pages:[blank()]});
+    let sheetRoom=restoredTeacherRoomSession;
+    const historyDraft=history.state?.mathexamDraftId;
+    let privateDraftId=initialRole==='teacher'&&!params.has('room')&&typeof historyDraft==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(historyDraft)?historyDraft:'';
+    let creatingRoom=false;
     let state=load();
     const shared={role:initialRole,roomId:initialRole==='student'?params.get('room')||'':restoredTeacherRoomSession?.roomId||'',token:initialRole==='student'?params.get('token')||'':restoredTeacherRoomSession?.teacherToken||'',server:normalizeServer(restoredTeacherRoomSession?.server||params.get('server')||localStorage.getItem(SERVER_KEY)||DEFAULT_SERVER),studentToken:restoredTeacherRoomSession?.studentToken||'',studentLink:'',socket:null,connected:false,roomError:'',loadingClient:null,clientServer:'',participants:[],me:null,control:'',controlVersion:0,restoredTeacherSession:!!restoredTeacherRoomSession};
 
-    function load(){try{if(initialRole==='student')return defaults();const raw=sheetStorage().getItem(KEY);if(!raw)return defaults();const s=JSON.parse(raw);if(!s.pages?.length)return defaults();s.current=Math.min(Math.max(s.current||0,0),s.pages.length-1);s.pages.forEach((p,i)=>{p.id=p.id||`page-${i+1}`;p.bg=p.bg||'grid';p.strokes=Array.isArray(p.strokes)?p.strokes:[];p.redo=Array.isArray(p.redo)?p.redo:[]});s.trainerUrl=s.trainerUrl||'negative-numbers-line.html';return s}catch(_e){return defaults()}}
-    function persistLocalBoard(){try{sheetStorage().setItem(KEY,JSON.stringify(state))}catch(_){boardMessage('Не удалось сохранить копию в этом браузере. Скачайте текущий вид PNG.')}}
+    function load(){try{if(initialRole==='student'||missingTeacherRoomSession)return defaults();const raw=sheetStorage().getItem(sheetKey());if(!raw)return defaults();const s=JSON.parse(raw);if(!s.pages?.length)return defaults();s.current=Math.min(Math.max(s.current||0,0),s.pages.length-1);s.pages.forEach((p,i)=>{p.id=p.id||`page-${i+1}`;p.bg=p.bg||'grid';p.strokes=Array.isArray(p.strokes)?p.strokes:[];p.redo=Array.isArray(p.redo)?p.redo:[]});s.trainerUrl=s.trainerUrl||'negative-numbers-line.html';return s}catch(_e){return defaults()}}
+    function persistLocalBoard(){
+      if(missingTeacherRoomSession&&!sheetRoom&&!privateDraftId){
+        privateDraftId=storePrivateSheet(state,true)||'';
+        return !!privateDraftId;
+      }
+      try{sheetStorage().setItem(sheetKey(),JSON.stringify(state));return true}
+      catch(_){boardMessage('Не удалось сохранить копию в этом браузере. Скачайте текущий вид PNG.');return false}
+    }
     function save(){if(shared.role==='student'||applyingRemote)return;clearTimeout(timer);timer=setTimeout(persistLocalBoard,140)}
     function page(){return state.pages[state.current]}
     // A transport connection alone is not an authenticated room.
@@ -219,6 +239,19 @@
       const writer=controlHolder();
       if(current&&!drawing&&writer&&!participantOnline(writer)&&(writer.connected===false||writer.onlineCount===0)){current=null;scheduleRender()}
     }
+    // A disappearing notice must not move the pressed control away before the click.
+    let noticePointerId=null;
+    addEventListener('pointerdown',event=>{
+      if(event.isPrimary&&!$('roomNotice').hidden)noticePointerId=event.pointerId;
+    },true);
+    function finishNoticePointer(event){
+      if(noticePointerId===null||(event.type!=='blur'&&event.pointerId!==noticePointerId))return;
+      noticePointerId=null;
+      requestAnimationFrame(refreshRoomNotice);
+    }
+    addEventListener('pointerup',finishNoticePointer,true);
+    addEventListener('pointercancel',finishNoticePointer,true);
+    addEventListener('blur',finishNoticePointer);
     function refreshRoomNotice(){
       const notice=$('roomNotice'),action=$('roomNoticeAction');
       let message='',actionText='';
@@ -239,8 +272,10 @@
       // Ordinary local work uses the compact header status. Reserve the large
       // notice for connection loss, an offline pupil or failed room recovery.
       shareStatus.title=!shared.roomId&&shared.role==='teacher'?'Локальная доска: ученик не видит записи. Для общего урока создайте комнату.':'';
-      $('roomNoticeText').textContent=message;notice.hidden=!message;
-      action.textContent=actionText;action.hidden=!actionText;
+      if(message||noticePointerId===null){
+        $('roomNoticeText').textContent=message;notice.hidden=!message;
+        action.textContent=actionText;action.hidden=!actionText;
+      }
       const panel=$('roomRecovery'),choice=$('roomRecoveryChoice'),selected=choice.value;
       panel.hidden=!recovery.copies.length&&!recoveryStorageFailed;
       $('roomRecoveryText').textContent=recoveryStorageFailed?'Не удалось сохранить резервную копию в браузере. Не закрывайте вкладку.':'Сохранена локальная копия записей, не подтверждённых сервером. Общая доска не перезаписана.';
@@ -258,7 +293,8 @@
       if(shared.me&&shared.control===shared.me.participantId){
         const sheet=state.pages.find(p=>p.id===gesturePageId);
         if(drawing&&current&&sheet&&!sheet.strokes.some(s=>s.objectId===current.objectId))sheet.strokes.push(current);
-        if(!editor.classList.contains('hidden')&&editor.value.trim()&&textPoint&&textStyle)page().strokes.push({...newObjectMeta(),kind:'text',tool:'text',x:textPoint.x,y:textPoint.y,text:editor.value.trim(),...textStyle});
+        const text=currentTextStroke();
+        if(text&&!page().strokes.some(stroke=>stroke.objectId===text.objectId))page().strokes.push(text);
       }
       recovery.pending={roomId:shared.roomId,at:new Date().toISOString(),snapshot:JSON.parse(JSON.stringify(publicSnapshot()))};
       persistRecovery();clearTimeout(timer);persistLocalBoard();
@@ -291,14 +327,22 @@
     }
     function restoreRecovery(){
       const item=selectedRecovery();if(shared.role!=='teacher'||!item||!confirm('Открыть резервную копию вместо текущего локального вида? Подключение к текущей комнате будет закрыто только в этой вкладке. Для совместной работы потребуется новая комната.'))return;
-      if(shared.roomId)handleRoomError({message:'Открыта локальная копия'},true);
+      const recovered={...state,...snapshotSheet(item.snapshot)};
+      clearTimeout(timer);
+      if(!persistLocalBoard())return;
+      const draftId=storePrivateSheet(recovered,true);
+      if(!draftId)return;
+      if(shared.roomId){
+        captureInterruptedBoard();finishRecoveryForLostRoom();leaveRoom('Открыта локальная копия');
+      }
+      sheetRoom=null;privateDraftId=draftId;
       // Do not discard a newer local view when opening an older backup.
       const previous=publicSnapshot();
       if(snapshotHasUnconfirmed(previous,item.snapshot)){
         recovery.copies.push({roomId:'local',at:new Date().toISOString(),snapshot:JSON.parse(JSON.stringify(previous))});
         persistRecovery();
       }
-      applySnapshot(item.snapshot);clearTimeout(timer);persistLocalBoard();
+      applySnapshot(item.snapshot);clearTimeout(timer);
       setStatus('Открыта локальная копия. Создайте новую комнату.','wait');refreshRoomNotice();
     }
     function discardRecovery(){
@@ -308,8 +352,8 @@
     function readonly(){return !canWrite()}
     function normalizeTrainer(v){return BoardPicker.normalize(v)}
     function normalizeServer(v){const server=String(v||'').trim().replace(/\/+$/,'');return server==='https://mathexam-board-ladynata.amvera.io'?DEFAULT_SERVER:server}
-    function readTeacherRoomSession(roomId){try{const data=JSON.parse(sessionStorage.getItem(TEACHER_SESSION_KEY));const server=normalizeServer(data?.server);if(!data||data.role!=='teacher'||data.roomId!==roomId||typeof data.teacherToken!=='string'||!data.teacherToken||data.teacherToken.length>1024||typeof data.studentToken!=='string'||!data.studentToken||data.studentToken.length>1024||!server)return null;const parsed=new URL(server);if(parsed.protocol!=='http:'&&parsed.protocol!=='https:')return null;return{roomId:data.roomId,teacherToken:data.teacherToken,studentToken:data.studentToken,server,role:'teacher',savedAt:data.savedAt||''}}catch(_e){return null}}
-    function addBoardSeedToTrainerUrl(url,roomId){const raw=normalizeTrainer(url);if(!roomId)return raw;const isAbsolute=/^[a-z][a-z\d+.-]*:\/\//i.test(raw);try{const base=location.protocol==='file:'?'https://mathexam.space/trainers/trainer-board.html':location.href;const parsed=new URL(raw,base);const safeOrigin=parsed.origin===location.origin||parsed.origin==='https://mathexam.space'||(location.protocol==='file:'&&parsed.origin==='https://mathexam.space');if(isAbsolute&&!safeOrigin)return raw;if(!parsed.searchParams.has('seed'))parsed.searchParams.set('seed',roomId);if(!isAbsolute){const path=raw.startsWith('/')||raw.startsWith('trainers/')?parsed.pathname:parsed.pathname.replace(/^\/trainers\//,'');return `${path}${parsed.search}${parsed.hash}`}return parsed.href}catch(_e){return raw}}
+    function readTeacherRoomSession(roomId){try{const expected=normalizeServer(params.get('server'));const scoped=expected&&sessionStorage.getItem(roomStorageKey(TEACHER_SESSION_KEY,expected,roomId));const data=JSON.parse(scoped||sessionStorage.getItem(TEACHER_SESSION_KEY));const server=normalizeServer(data?.server);if((expected&&expected!==server)||!data||data.role!=='teacher'||data.roomId!==roomId||typeof data.teacherToken!=='string'||!data.teacherToken||data.teacherToken.length>1024||typeof data.studentToken!=='string'||!data.studentToken||data.studentToken.length>1024||!server)return null;const parsed=new URL(server);if(parsed.protocol!=='http:'&&parsed.protocol!=='https:')return null;return{roomId:data.roomId,teacherToken:data.teacherToken,studentToken:data.studentToken,server,role:'teacher',savedAt:data.savedAt||''}}catch(_e){return null}}
+    function addBoardSeedToTrainerUrl(url,roomId,previousRoomId=null){const raw=normalizeTrainer(url);if(!roomId)return raw;const isAbsolute=/^[a-z][a-z\d+.-]*:\/\//i.test(raw);try{const base=location.protocol==='file:'?'https://mathexam.space/trainers/trainer-board.html':location.href;const parsed=new URL(raw,base);const safeOrigin=parsed.origin===location.origin||parsed.origin==='https://mathexam.space'||(location.protocol==='file:'&&parsed.origin==='https://mathexam.space');if(isAbsolute&&!safeOrigin)return raw;if(!parsed.searchParams.has('seed')||(previousRoomId&&parsed.searchParams.get('seed')===previousRoomId))parsed.searchParams.set('seed',roomId);if(!isAbsolute){const path=raw.startsWith('/')||raw.startsWith('trainers/')?parsed.pathname:parsed.pathname.replace(/^\/trainers\//,'');return `${path}${parsed.search}${parsed.hash}`}return parsed.href}catch(_e){return raw}}
     function trainerUrlWithCurrentMerzlyakSelection(url){
       // Creating a room reloads the seeded iframe. Keep only its current public
       // lesson identity; cabinet identifiers, work and frame query stay outside.
@@ -330,6 +374,23 @@
         return raw.split('#',1)[0]+hash;
       }catch(_){return url}
     }
+    const roomSelectionAdapters = new Map([
+      ['trainers/ege-profile-log-trig.html', '__profileLogTrigBoard'],
+      ['trainers/ege-profile-circle.html', '__profileCircleBoard'],
+      ['trainers/ege-profile-planimetry.html', '__profilePlanimetryBoard'],
+      ['trainers/ege-profile-vectors.html', '__profileVectorsBoard'],
+      ['trainers/ege-profile-stereometry.html', '__profileStereoBoard'],
+      ['trainers/ege-profile-probability.html', '__profileProbabilityBoard'],
+      ['trainers/ege-profile-equations.html', '__profileEquationsBoard'],
+      ['trainers/ege-profile-expressions.html', '__profileExpressionsBoard'],
+      ['trainers/ege-profile-compound-probability.html', '__profileCompoundProbabilityBoard'],
+      ['trainers/ege-profile-derivative.html', '__profileDerivativeBoard'],
+      ['trainers/ege-profile-formulas.html', '__profileFormulasBoard'],
+      ['trainers/ege-profile-word-problems.html', '__profileWordProblemsBoard'],
+      ['trainers/ege-profile-functions.html', '__profileFunctionsBoard'],
+      ['trainers/ege-profile-extrema.html', '__profileExtremaBoard'],
+      ['trainers/vpr-math/index.html', 'VPRBoard']
+    ]);
     function prepareProfileTrainerForRoom(url){
       // Fixed courses choose tasks in memory, not from a random seed.
       // Carry only a validated public lesson snapshot across the room reload;
@@ -337,7 +398,7 @@
       try{
         const raw=normalizeTrainer(url),file=canonicalTrainerFileFromUrl(raw);
         const vpr=file==='trainers/vpr-math/index.html';
-        const key=vpr?'VPRBoard':file==='trainers/ege-profile-log-trig.html'?'__profileLogTrigBoard':file==='trainers/ege-profile-circle.html'?'__profileCircleBoard':null;
+        const key=roomSelectionAdapters.get(file);
         if(!key)return null;
         const child=frame.contentWindow,current=new URL(child.location.href),entry=mirrorEntryFromUrl(raw);
         if(!entry||current.origin!==location.origin||current.username||current.password||canonicalTrainerFileFromUrl(current.href)!==file)return null;
@@ -431,18 +492,27 @@
     }
     function clearActiveTrainerRegistry(server,status='pending'){trainerRegistry.status=status;trainerRegistry.server=server;trainerRegistry.digest='';trainerRegistry.byId=new Map();trainerRegistry.byFile=new Map();trainerRegistry.errorCode='';setMirrorStatus(status==='pending'?'pending':'registry-unavailable');document.dispatchEvent(new Event('mathexam:trainer-registry-change'))}
     async function fetchTrainerRegistryAttempt(server,requestGeneration,budgetMs){
-      const controller=new AbortController();trainerRegistry.controller=controller;let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;controller.abort()},Math.min(REGISTRY_ATTEMPT_TIMEOUT_MS,Math.max(1,budgetMs)));
+      const controller=new AbortController();if(requestGeneration!==null)trainerRegistry.controller=controller;let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;controller.abort()},Math.min(REGISTRY_ATTEMPT_TIMEOUT_MS,Math.max(1,budgetMs)));
       try{
         const response=await fetch(`${server}/api/trainer-registry`,{cache:'no-store',signal:controller.signal});
         if(!response.ok)throw registryFailure(response.status>=500?'REGISTRY_HTTP_5XX':'REGISTRY_HTTP_4XX',response.status>=500);
         let data;try{data=await response.json()}catch(_e){throw registryFailure('REGISTRY_JSON_INVALID')}
         return validateTrainerRegistryResponse(data)
       }catch(error){
-        if(requestGeneration!==trainerRegistry.requestGeneration)throw registryFailure('REGISTRY_REQUEST_SUPERSEDED');
+        if(requestGeneration!==null&&requestGeneration!==trainerRegistry.requestGeneration)throw registryFailure('REGISTRY_REQUEST_SUPERSEDED');
         if(error?.name==='AbortError')throw registryFailure(timedOut?'REGISTRY_TIMEOUT':'REGISTRY_REQUEST_SUPERSEDED',timedOut);
         if(error instanceof TypeError)throw registryFailure('REGISTRY_NETWORK',true);
         throw error
       }finally{clearTimeout(timeout);if(trainerRegistry.controller===controller)trainerRegistry.controller=null}
+    }
+    async function fetchTrainerRegistry(server,requestGeneration=null){
+      const startedAt=Date.now();
+      for(let attempt=0;attempt<2;attempt++){
+        const remaining=REGISTRY_TOTAL_BUDGET_MS-(Date.now()-startedAt);
+        if(remaining<=0)throw registryFailure('REGISTRY_TIMEOUT');
+        try{return await fetchTrainerRegistryAttempt(server,requestGeneration,remaining)}
+        catch(error){if(!error?.retryable||attempt===1)throw error}
+      }
     }
     function applyTrainerRegistry(projection,server){trainerRegistry.status='ready';trainerRegistry.server=server;trainerRegistry.digest=projection.digest;trainerRegistry.byId=projection.byId;trainerRegistry.byFile=projection.byFile;trainerRegistry.errorCode='';trainerRegistry.lastValid=projection;reconcileTrainerMirror();recoverExpiredBridgeOnce();document.dispatchEvent(new Event('mathexam:trainer-registry-change'))}
     async function loadTrainerRegistry({force=false}={}){
@@ -451,7 +521,15 @@
       if(trainerRegistry.status==='pending'&&trainerRegistry.server===server&&trainerRegistry.request)return trainerRegistry.request;
       if(!force&&trainerRegistry.status==='ready'&&trainerRegistry.server===server)return trainerRegistry.lastValid;
       trainerRegistry.controller?.abort();const requestGeneration=++trainerRegistry.requestGeneration;clearActiveTrainerRegistry(server);
-      const request=(async()=>{const startedAt=Date.now();let failure=null;for(let attempt=0;attempt<2;attempt++){const remaining=REGISTRY_TOTAL_BUDGET_MS-(Date.now()-startedAt);if(remaining<=0){failure=registryFailure('REGISTRY_TIMEOUT');break}try{const projection=await fetchTrainerRegistryAttempt(server,requestGeneration,remaining);if(requestGeneration!==trainerRegistry.requestGeneration)return null;applyTrainerRegistry(projection,server);return projection}catch(error){failure=error;if(error?.code==='REGISTRY_REQUEST_SUPERSEDED'||requestGeneration!==trainerRegistry.requestGeneration)return null;if(!error?.retryable||attempt>0)break}}if(requestGeneration===trainerRegistry.requestGeneration){clearActiveTrainerRegistry(server,'failed');trainerRegistry.errorCode=failure?.code||'REGISTRY_UNAVAILABLE'}return null})().finally(()=>{if(requestGeneration===trainerRegistry.requestGeneration)trainerRegistry.request=null});
+      const request=fetchTrainerRegistry(server,requestGeneration).then(projection=>{
+        if(requestGeneration!==trainerRegistry.requestGeneration)return null;
+        applyTrainerRegistry(projection,server);return projection;
+      }).catch(error=>{
+        if(requestGeneration===trainerRegistry.requestGeneration){
+          clearActiveTrainerRegistry(server,'failed');trainerRegistry.errorCode=error?.code||'REGISTRY_UNAVAILABLE';
+        }
+        return null;
+      }).finally(()=>{if(requestGeneration===trainerRegistry.requestGeneration)trainerRegistry.request=null});
       trainerRegistry.request=request;return request
     }
     async function retryTrainerRegistryLoad(){const generation=frameGeneration;const projection=await loadTrainerRegistry({force:true});if(projection&&frameGeneration===generation&&readyCandidate&&bridgeDeadlineExpired(readyCandidate))reloadTrainerFrameForBridge()}
@@ -495,9 +573,19 @@
     function postTrainerMessage(message,origin=trustedTrainerOrigin()){if(!origin||!frame.contentWindow)return false;try{frame.contentWindow.postMessage(message,origin);return true}catch(_e){setMirrorStatus('registry-unavailable');return false}}
     function bridgeEnvelope(type,extra={}){if(!bridgeSession)return null;return{type,protocolVersion:bridgeSession.protocolVersion,trainerId:bridgeSession.trainerId,trainerVersion:bridgeSession.trainerVersion,stateSchemaVersion:bridgeSession.stateSchemaVersion,bridgeInstanceId:bridgeSession.bridgeInstanceId,...extra}}
     function plainTextFromHtml(value){const template=document.createElement('template');template.innerHTML=String(value||'');return template.content.textContent||''}
-    function normalizeLegacyTrainerState(value){if(!value||typeof value!=='object'||Array.isArray(value))return null;let next;try{next=JSON.parse(JSON.stringify(value))}catch(_e){return null}if(Object.prototype.hasOwnProperty.call(next,'instrHtml')){next.instructionText=plainTextFromHtml(next.instrHtml);next.instructionClass=next.instrClass;delete next.instrHtml;delete next.instrClass}if(Object.prototype.hasOwnProperty.call(next,'numberLineHtml')){const sign=String(next.answerSign||''),number=Number(String(next.answerValue??'').replace(',','.'));next.numberLine={visible:!!next.numberLineHtml&&['lt','lte','gt','gte'].includes(sign)&&Number.isFinite(number),sign:['lt','lte','gt','gte'].includes(sign)?sign:null,value:Number.isFinite(number)?number:null};delete next.numberLineHtml}return next}
+    function normalizeLegacyTrainerState(value){if(!value||typeof value!=='object'||Array.isArray(value))return null;let next;try{next=JSON.parse(JSON.stringify(value))}catch(_e){return null}if(Object.prototype.hasOwnProperty.call(next,'instrHtml')){next.instructionText=plainTextFromHtml(next.instrHtml);if(Object.prototype.hasOwnProperty.call(next,'instrClass'))next.instructionClass=next.instrClass;delete next.instrHtml;delete next.instrClass}if(Object.prototype.hasOwnProperty.call(next,'numberLineHtml')){const sign=String(next.answerSign||''),number=Number(String(next.answerValue??'').replace(',','.'));next.numberLine={visible:!!next.numberLineHtml&&['lt','lte','gt','gte'].includes(sign)&&Number.isFinite(number),sign:['lt','lte','gt','gte'].includes(sign)?sign:null,value:Number.isFinite(number)?number:null};delete next.numberLineHtml}return next}
     function bridgeStateFromPayload(payload,trainer){const config=trainerRegistry.byId.get(trainer);if(trainerRegistry.status!=='ready'||!config||!payload||!payload.state||!isMirroredTrainerUrl(trainer,state.trainerUrl))return null;const metadataKeys=['protocolVersion','trainerVersion','stateSchemaVersion'];const hasMetadata=metadataKeys.some(key=>Object.prototype.hasOwnProperty.call(payload,key));let trainerState=payload.state;if(hasMetadata){if(payload.protocolVersion!==config.protocolVersion||payload.trainerVersion!==config.trainerVersion||payload.stateSchemaVersion!==config.stateSchemaVersion){setMirrorStatus('version-mismatch');return null}}else{if(!config.allowLegacyHtml)return null;trainerState=normalizeLegacyTrainerState(trainerState)}const validation=MathExamBoard.validateState(trainerState);if(!validation.ok){setMirrorStatus('state-invalid');return null}return trainerState}
-    function requestTrainerState(){if(!canWrite()||!roomStateReceived||trainerRegistry.status!=='ready')return;const entry=mirrorEntryFromUrl(state.trainerUrl);if(!entry)return;if(bridgeSession?.hydrated){postTrainerMessage(bridgeEnvelope('mathexam:request-trainer-state'),bridgeSession.origin);return}if(bridgeSession||readyCandidate){maybeHydrateTrainer();return}if(entry.allowLegacyHtml)postTrainerMessage({type:'mathexam:request-trainer-state'})}
+    function legacyReceiverLoaded(entry){
+      if(!entry?.allowLegacyHtml||!frameLoaded||readyCandidate||bridgeSession)return false;
+      try{
+        const child=frame.contentWindow;
+        if(!child||canonicalTrainerFileFromUrl(child.location.href)!==entry.file)return false;
+        // A current SDK installs its listener before the parent's ready event is delivered.
+        // Leave its snapshot queued for hydration, even when it came from an older room.
+        return typeof child.MathExamBoard?.register!=='function';
+      }catch(_e){return false}
+    }
+    function requestTrainerState(){if(!canWrite()||!roomStateReceived||trainerRegistry.status!=='ready')return;const entry=mirrorEntryFromUrl(state.trainerUrl);if(!entry)return;if(bridgeSession?.hydrated){postTrainerMessage(bridgeEnvelope('mathexam:request-trainer-state'),bridgeSession.origin);return}if(bridgeSession||readyCandidate){maybeHydrateTrainer();return}if(legacyReceiverLoaded(entry))postTrainerMessage({type:'mathexam:request-trainer-state'})}
     function flushVprControlState(){
       // The SDK debounces edits. Request its current snapshot before voluntarily
       // handing over the turn, so state and control leave on the same socket in
@@ -620,7 +708,7 @@
       promoteReadyCandidate();maybeHydrateTrainer()
     }
     function bridgeMessageMatches(event,data){const config=trainerRegistry.byId.get(bridgeSession?.trainerId);return trainerRegistry.status==='ready'&&!!config&&!!bridgeSession&&bridgeSession.hydrated&&event.source===bridgeSession.source&&event.origin===bridgeSession.origin&&bridgeSession.generation===frameGeneration&&config.file===canonicalTrainerFileFromUrl(state.trainerUrl)&&data.protocolVersion===bridgeSession.protocolVersion&&data.trainerId===bridgeSession.trainerId&&data.trainerVersion===bridgeSession.trainerVersion&&data.stateSchemaVersion===bridgeSession.stateSchemaVersion&&data.bridgeInstanceId===bridgeSession.bridgeInstanceId}
-    function flushPendingTrainerState(){if(bridgeSession||readyCandidate||!pendingTrainerState||!frame.contentWindow||!frameLoaded||trainerRegistry.status!=='ready')return;const entry=mirrorEntryFromPayload(pendingTrainerState),trainer=entry?.trainerId;if(canWrite()||!entry?.allowLegacyHtml||!isMirroredTrainerUrl(trainer,state.trainerUrl))return;const validation=MathExamBoard.validateState(pendingTrainerState.state,{allowHtml:true});if(!validation.ok)return;postTrainerMessage({type:'mathexam:apply-trainer-state',trainer,trainerId:trainer,state:pendingTrainerState.state});pendingTrainerState=null}
+    function flushPendingTrainerState(){if(bridgeSession||readyCandidate||!pendingTrainerState||!frame.contentWindow||!frameLoaded||trainerRegistry.status!=='ready')return;const entry=mirrorEntryFromPayload(pendingTrainerState),trainer=entry?.trainerId;if(canWrite()||!legacyReceiverLoaded(entry)||!isMirroredTrainerUrl(trainer,state.trainerUrl))return;const validation=MathExamBoard.validateState(pendingTrainerState.state,{allowHtml:true});if(!validation.ok)return;postTrainerMessage({type:'mathexam:apply-trainer-state',trainer,trainerId:trainer,state:pendingTrainerState.state});pendingTrainerState=null}
     function postBridgeTrainerState(payload){const trainer=mirrorTrainerFromPayload(payload);if(trainerRegistry.status!=='ready'||!bridgeSession?.hydrated||!payload||!trainer||!payload.state||!isMirroredTrainerUrl(trainer,state.trainerUrl))return false;const trainerState=bridgeStateFromPayload(payload,trainer);return !!trainerState&&postTrainerMessage(bridgeEnvelope('mathexam:apply-trainer-state',{state:trainerState}),bridgeSession.origin)}
     function applyTrainerStateToFrame(payload){if(!payload||!payload.state)return;latestTrainerState=payload;if(trainerRegistry.status!=='ready'||canWrite())return;const trainer=mirrorTrainerFromPayload(payload);if(!trainer||!isMirroredTrainerUrl(trainer,state.trainerUrl)){updateMirrorStatusForCurrentTrainer();return}if(bridgeSession||readyCandidate){if(!bridgeSession?.hydrated){maybeHydrateTrainer();return}postBridgeTrainerState(payload);return}pendingTrainerState=payload;flushPendingTrainerState()}
     function setStatus(text,kind=''){const local=shared.role==='teacher'&&!shared.roomId&&!shared.roomError&&!missingTeacherRoomSession&&params.get('demo')!=='1';shareStatus.textContent=local?(text==='локальный режим'?'Локально — ученик не видит':`Локально: ${text}`):text;shareStatus.className=`status ${kind}`.trim();refreshRoomNotice()}
@@ -633,7 +721,7 @@
     function setControlState(source={}){if(source.control!==undefined)shared.control=source.control||'';if(source.controlVersion!==undefined)shared.controlVersion=Number(source.controlVersion)||0}
     function controlHolder(){return(shared.participants||[]).find(item=>item?.id===shared.control)||null}
     function controlLabel(){const holder=controlHolder();return holder?.role==='student'?'Ученик':'Учитель'}
-    function closeTextEditor(){editor.classList.add('hidden');editor.value='';textPoint=null}
+    function closeTextEditor(){editor.classList.add('hidden');editor.value='';textDraft=null;textInkContext=null}
     function updateControlUi(){
       if(vprControlTransfer&&(shared.socket!==vprControlTransfer.socket||shared.roomId!==vprControlTransfer.room||!shared.connected||shared.roomError))vprControlTransfer.finish(false,false);
       const writable=canWrite()&&!vprControlTransfer,studentHasControl=controlHolder()?.role==='student';
@@ -659,7 +747,11 @@
     function renderParticipants(){if(!participantsList)return;participantsList.replaceChildren();const list=Array.isArray(shared.participants)?shared.participants:[];if(!shared.roomId&&!list.length){const pill=document.createElement('span');pill.className='participant local';const dot=document.createElement('span');dot.className='participant-dot';dot.style.background='#172033';const label=document.createElement('span');label.textContent='Локально: только вы';pill.append(dot,label);participantsList.append(pill);return}if(!list.length){const empty=document.createElement('span');empty.className='participants-empty';empty.textContent='Участники появятся после подключения';participantsList.append(empty);return}list.forEach(participant=>{const role=participantRole(participant?.role);const online=participant?.connected===true||Number(participant?.onlineCount)>0;const nameText=String(participant?.name||role);const pill=document.createElement('span');pill.className=`participant ${online?'online':'offline'}`;const dot=document.createElement('span');dot.className='participant-dot';dot.style.background=participantColor(participant?.color);const name=document.createElement('span');name.textContent=nameText;const roleText=document.createElement('span');roleText.className='participant-role';roleText.textContent=role;const status=document.createElement('span');status.className='participant-status';status.textContent=online?'в сети':'не в сети';pill.append(dot,name,roleText,document.createTextNode('—'),status);participantsList.append(pill)})}
     function roomPayload(extra={}){return{roomId:shared.roomId,token:shared.token,...extra}}
     function publicSnapshot(){return{currentPage:state.current,trainerUrl:state.trainerUrl,pages:state.pages.map((p,i)=>({id:ensurePageId(p)||`page-${i+1}`,bg:p.bg||'grid',strokes:p.strokes||[]}))}}
-    function applySnapshot(remote){if(remote)setControlState(remote);if(remote&&Array.isArray(remote.participants))setParticipants(remote.participants);if(remote&&Object.prototype.hasOwnProperty.call(remote,'latestTrainerState'))latestTrainerState=remote.latestTrainerState||null;if(!remote||!Array.isArray(remote.pages)||!remote.pages.length){if(bridgeSession){if(bridgeSession.hydrated&&latestTrainerState)postBridgeTrainerState(latestTrainerState);else maybeHydrateTrainer()}else if(latestTrainerState)applyTrainerStateToFrame(latestTrainerState);updateControlUi();return}applyingRemote=true;state.pages=remote.pages.map((p,i)=>remotePage(p,i));acknowledgeHistory();state.current=Math.min(Math.max(remote.currentPage||0,0),state.pages.length-1);state.trainerUrl=remote.trainerUrl||state.trainerUrl;trainerUrl.value=state.trainerUrl;setTrainerFrameSrc(state.trainerUrl);sync(false);applyingRemote=false;if(bridgeSession){if(bridgeSession.hydrated&&latestTrainerState)postBridgeTrainerState(latestTrainerState);else maybeHydrateTrainer()}else if(latestTrainerState)applyTrainerStateToFrame(latestTrainerState);updateControlUi()}
+    function snapshotSheet(remote){
+      const pages=remote.pages.map(remotePage);
+      return {pages,current:Math.min(Math.max(remote.currentPage||0,0),pages.length-1),trainerUrl:remote.trainerUrl||state.trainerUrl};
+    }
+    function applySnapshot(remote){if(remote)setControlState(remote);if(remote&&Array.isArray(remote.participants))setParticipants(remote.participants);if(remote&&Object.prototype.hasOwnProperty.call(remote,'latestTrainerState'))latestTrainerState=remote.latestTrainerState||null;if(!remote||!Array.isArray(remote.pages)||!remote.pages.length){if(bridgeSession){if(bridgeSession.hydrated&&latestTrainerState)postBridgeTrainerState(latestTrainerState);else maybeHydrateTrainer()}else if(latestTrainerState)applyTrainerStateToFrame(latestTrainerState);updateControlUi();return}applyingRemote=true;Object.assign(state,snapshotSheet(remote));acknowledgeHistory();trainerUrl.value=state.trainerUrl;setTrainerFrameSrc(state.trainerUrl);sync(false);applyingRemote=false;if(bridgeSession){if(bridgeSession.hydrated&&latestTrainerState)postBridgeTrainerState(latestTrainerState);else maybeHydrateTrainer()}else if(latestTrainerState)applyTrainerStateToFrame(latestTrainerState);updateControlUi()}
     function emit(name,data={}){
       if(!(roomReady()&&shared.role==='teacher'))return;
       const refresh=markInkStructurePending(name);
@@ -690,6 +782,13 @@
       catch(_e){return 'unsupported'}
     }
     let trainerSelectionRequest=0;
+    // Switch the exercise through the current room's teacher controls.
+    function openGrade6LessonTask(source, task) {
+      if (source !== frame.contentWindow || shared.role !== 'teacher' || !canWrite() || shared.roomError ||
+          (missingTeacherRoomSession && !shared.roomId) || (shared.roomId && !roomReady())) return false;
+      if (task !== 'ratio-division-tenths' && !window.RatioBoardTopics?.topics.some(topic => topic.taskId === task)) return false;
+      return openTrainer('/trainers/vilenkin6-proportion/index.html?task=' + task);
+    }
     function openTrainer(u){if(shared.role!=='teacher'||(shared.roomId&&!roomReady()))return false;const request=++trainerSelectionRequest;let next;try{next=normalizeTrainer(u||trainerUrl.value);
       if(protectedPetersonId(next)&&trainerRegistry.status==='pending'){
         const room=shared.roomId,previous=state.trainerUrl;
@@ -713,22 +812,42 @@
 
     function pageUrl(){if(location.protocol==='file:')return'https://mathexam.space/trainers/trainer-board.html';return new URL(location.pathname,location.origin).href}
     function makeStudentLink(){if(!shared.roomId||!shared.studentToken||!shared.server)return'';return `${pageUrl()}?room=${encodeURIComponent(shared.roomId)}&role=student&token=${encodeURIComponent(shared.studentToken)}&server=${encodeURIComponent(shared.server)}`}
-    function saveTeacherRoomSession(){if(shared.role!=='teacher'||!shared.roomId||!shared.token||!shared.studentToken||!shared.server)return false;try{sessionStorage.setItem(TEACHER_SESSION_KEY,JSON.stringify({roomId:shared.roomId,teacherToken:shared.token,studentToken:shared.studentToken,server:shared.server,role:'teacher',savedAt:new Date().toISOString()}));return true}catch(_e){return false}}
-    function clearTeacherRoomSession(roomId){try{const data=JSON.parse(sessionStorage.getItem(TEACHER_SESSION_KEY));if(data?.role==='teacher'&&data.roomId===roomId)sessionStorage.removeItem(TEACHER_SESSION_KEY)}catch(_e){}}
+    function saveTeacherRoomSession(){if(shared.role!=='teacher'||!shared.roomId||!shared.token||!shared.studentToken||!shared.server)return false;try{const record=JSON.stringify({roomId:shared.roomId,teacherToken:shared.token,studentToken:shared.studentToken,server:shared.server,role:'teacher',savedAt:new Date().toISOString()});sessionStorage.setItem(TEACHER_SESSION_KEY,record);sessionStorage.setItem(roomStorageKey(TEACHER_SESSION_KEY,shared.server,shared.roomId),record);return true}catch(_e){return false}}
+    function clearTeacherRoomSession(roomId){try{sessionStorage.removeItem(roomStorageKey(TEACHER_SESSION_KEY,shared.server,roomId));const data=JSON.parse(sessionStorage.getItem(TEACHER_SESSION_KEY));if(data?.role==='teacher'&&data.roomId===roomId&&normalizeServer(data.server)===shared.server)sessionStorage.removeItem(TEACHER_SESSION_KEY)}catch(_e){}}
     // The trainer query is an initial entry only. Once a room exists its saved
     // selection must not be reopened by the picker while restoring the bridge.
-    function replaceTeacherRoomUrl(){if(shared.role!=='teacher'||!shared.roomId)return;const url=new URL(location.href);url.searchParams.set('room',shared.roomId);url.searchParams.set('role','teacher');url.searchParams.delete('token');url.searchParams.delete('trainer');if(shared.server)url.searchParams.set('server',shared.server);history.replaceState(history.state,'',url.href)}
+    function replaceTeacherRoomUrl(){if(shared.role!=='teacher'||!shared.roomId)return;const url=new URL(location.href);url.searchParams.set('room',shared.roomId);url.searchParams.set('role','teacher');url.searchParams.delete('token');url.searchParams.delete('trainer');if(shared.server)url.searchParams.set('server',shared.server);const entry={...history.state};delete entry.mathexamDraftId;history.replaceState(entry,'',url.href)}
     function removeTeacherTokenFromUrl(){const url=new URL(location.href);if(!url.searchParams.has('token'))return;url.searchParams.delete('token');history.replaceState(history.state,'',url.href)}
-    function clearTeacherRoomMarker(){const url=new URL(location.href);url.searchParams.delete('room');url.searchParams.delete('role');url.searchParams.delete('token');history.replaceState(history.state,'',url.href)}
+    function storePrivateSheet(sheet,requireSaved){
+      const id=genObjectId(), key=privateSheetKey(id);
+      const url=new URL(location.href);
+      for(const name of ['room','role','token','trainer'])url.searchParams.delete(name);
+      let saved=false;
+      try{
+        sessionStorage.setItem(key,JSON.stringify(sheet));
+        saved=true;
+      }catch(_){recoveryStorageFailed=true;refreshRoomNotice();if(requireSaved)return false}
+      try{
+        history.replaceState({...history.state,mathexamDraftId:id},'',url.href);
+      }catch(_){
+        recoveryStorageFailed=true;refreshRoomNotice();
+        if(requireSaved){if(saved)sessionStorage.removeItem(key);return false}
+      }
+      return id;
+    }
     function isTerminalRoomError(message){return message==='Комната не найдена'||message==='Нет доступа к комнате'||message==='Нет участника комнаты'}
-    function handleRoomError(error,localRecovery=false){
-      clearPendingHistory();pruneSharedRedo();buttons();
+    function handleRoomError(error){
       const message=String(error?.message||'нет доступа');
-      if(localRecovery!==true&&!isTerminalRoomError(message)){setStatus(message,'bad');return}
-      if(shared.role==='teacher'){captureInterruptedBoard();finishRecoveryForLostRoom();clearTimeout(timer);persistLocalBoard()}
-      roomConnectGeneration++;
+      if(!isTerminalRoomError(message)){clearPendingHistory();pruneSharedRedo();buttons();setStatus(message,'bad');return}
+      if(shared.role==='teacher'){
+        captureInterruptedBoard();finishRecoveryForLostRoom();clearTimeout(timer);persistLocalBoard();
+        clearTeacherRoomSession(shared.roomId);privateDraftId=storePrivateSheet(state,false);sheetRoom=null;
+      }
+      leaveRoom(message);
+    }
+    function leaveRoom(message){
+      clearPendingHistory();pruneSharedRedo();buttons();roomConnectGeneration++;
       const restoredTeacher=shared.role==='teacher'&&shared.restoredTeacherSession;
-      if(shared.role==='teacher'){clearTeacherRoomSession(shared.roomId);clearTeacherRoomMarker()}
       // Retain only the live iframe's handshake metadata, never room state or
       // queued writes. A later accepted room can request its current contents.
       const paused=bridgeSession?.hydrated?bridgeSession:pausedTrainerBridge;
@@ -765,16 +884,134 @@
       $('guestRoomHint').textContent=text;
       $('guestRoomRetry').hidden=!retry;
     }
-    async function checkServer(){shared.server=normalizeServer(serverUrl.value||shared.server||DEFAULT_SERVER);serverUrl.value=shared.server;if(!shared.server){setStatus('укажите адрес сервера','bad');return}loadTrainerRegistry({force:trainerRegistry.server!==shared.server});setStatus('проверка сервера','wait');try{const res=await fetch(`${shared.server}/health`,{cache:'no-store'});const data=await res.json();if(!res.ok||data?.ok!==true)throw new Error('health');localStorage.setItem(SERVER_KEY,shared.server);setStatus('Сервер доступен','ok')}catch(_e){setStatus('Сервер недоступен, доска работает локально','bad')}}
-    async function createRoom(){if(!deliveryAllowsHistory())return;if(shared.roomId&&!roomReady()){setStatus('Сначала восстановите связь с текущей комнатой.','wait');return}shared.server=normalizeServer(serverUrl.value||shared.server||DEFAULT_SERVER);serverUrl.value=shared.server;if(!shared.server){setStatus('укажите адрес сервера','bad');return}const registryReady=loadTrainerRegistry({force:trainerRegistry.server!==shared.server});const requestedPeterson=protectedPetersonId(state.trainerUrl);if(requestedPeterson){
-        const previous=state.trainerUrl;await registryReady;
-        if(state.trainerUrl!==previous)return;
-        if(!trainerRegistry.byId.has(requestedPeterson)){
+    async function checkServer(){
+      const server=normalizeServer(serverUrl.value||shared.server||DEFAULT_SERVER);
+      serverUrl.value=server;
+      if(!server){setStatus('укажите адрес сервера','bad');return}
+      const previousAttempt=roomConnectGeneration;
+      setStatus('проверка сервера','wait');
+      try{
+        const res=await fetch(server+'/health',{cache:'no-store'});
+        if(!res.ok||(await res.json())?.ok!==true)throw new Error('health');
+        if(previousAttempt!==roomConnectGeneration||server!==normalizeServer(serverUrl.value))return;
+        if(!shared.roomId&&!creatingRoom){
+          shared.server=server;
+          localStorage.setItem(SERVER_KEY,server);
+        }
+        if(server===shared.server)loadTrainerRegistry({force:trainerRegistry.server!==server});
+        setStatus('Сервер доступен','ok');
+      }catch(_e){
+        if(previousAttempt===roomConnectGeneration&&server===normalizeServer(serverUrl.value))setStatus('Не удалось связаться с выбранным сервером.','bad');
+      }
+    }
+    async function createRoom(carryWork=false){
+      if(creatingRoom||shared.role!=='teacher'||!deliveryAllowsHistory())return;
+      creatingRoom=true;
+      try{await createTeacherRoom(carryWork===true)}finally{creatingRoom=false}
+    }
+    async function createTeacherRoom(carryWork){
+      if(shared.roomId&&!roomReady()){
+        setStatus('Сначала восстановите связь с текущей комнатой.','wait');
+        return;
+      }
+      const server=normalizeServer(serverUrl.value||shared.server||DEFAULT_SERVER);
+      if(!server){setStatus('укажите адрес сервера','bad');return}
+      serverUrl.value=server;
+      const previousAttempt=roomConnectGeneration,previousRoom=shared.roomId,previousServer=shared.server;
+      const changingServer=server!==previousServer;
+      const requestedTrainer=state.trainerUrl,requestedPeterson=protectedPetersonId(requestedTrainer);
+      const needsRegistry=requestedPeterson||roomSelectionAdapters.has(canonicalTrainerFileFromUrl(requestedTrainer));
+      // Checking another server must not replace the current room's live registry.
+      let projection=null;
+      if(changingServer){
+        if(needsRegistry)projection=await fetchTrainerRegistry(server).catch(()=>null);
+      }else{
+        const registryReady=loadTrainerRegistry({force:trainerRegistry.server!==server});
+        if(needsRegistry)projection=await registryReady;
+      }
+      const stillCurrent=()=>previousAttempt===roomConnectGeneration&&previousRoom===shared.roomId&&
+        previousServer===shared.server&&server===normalizeServer(serverUrl.value)&&
+        state.trainerUrl===requestedTrainer&&(!previousRoom||roomReady());
+      const canLeaveSheet=()=>{
+        if(drawing||textDraft||pendingHistory){
+          setStatus('Текущий лист остаётся открыт. Завершите запись и снова нажмите кнопку создания комнаты.','wait');
+          return false;
+        }
+        if(carryWork&&previousRoom&&inkDeliveryCapability&&!inkSnapshotConfirmed){
+          setStatus('Ждём подтверждённый лист. Когда он загрузится, повторите перенос записей.','wait');
+          return false;
+        }
+        return deliveryAllowsHistory();
+      };
+      if(!stillCurrent()||!canLeaveSheet())return;
+      if(requestedPeterson){
+        if(!projection?.byId.has(requestedPeterson)){
           setStatus(requestedPeterson==='peterson6-complete'?'Полная версия Петерсона пока недоступна на этом сервере. Откройте первую часть для общего урока. Текущая работа сохранена.':'Этот раздел Петерсона пока недоступен на сервере общей доски. Текущая работа сохранена.','bad');
           return;
         }
       }
-      if(['trainers/ege-profile-log-trig.html','trainers/ege-profile-circle.html','trainers/vpr-math/index.html'].includes(canonicalTrainerFileFromUrl(state.trainerUrl)))await registryReady;setStatus('подключение','wait');try{const res=await fetch(`${shared.server}/api/rooms`,{method:'POST',headers:{'Content-Type':'application/json'}});if(!res.ok)throw new Error(`HTTP ${res.status}`);const data=await res.json();shared.connected=false;roomStateReceived=false;shared.role='teacher';shared.roomId=data.roomId;shared.token=data.teacherToken;shared.studentToken=data.studentToken;shared.restoredTeacherSession=false;saveTeacherRoomSession();replaceTeacherRoomUrl();setControlState(data.state||{});setParticipants(data.state?.participants);const prepared=prepareProfileTrainerForRoom(state.trainerUrl);shared.preparedProfileTrainer=prepared?{roomId:shared.roomId,...prepared}:null;const selected=prepared?.url||trainerUrlWithCurrentMerzlyakSelection(state.trainerUrl);const seeded=addBoardSeedToTrainerUrl(selected,shared.roomId);if(seeded!==state.trainerUrl){state.trainerUrl=seeded;trainerUrl.value=seeded;setTrainerFrameSrc(seeded);save()}shared.studentLink=makeStudentLink();studentLink.value=shared.studentLink;localStorage.setItem(SERVER_KEY,shared.server);roomBadge.textContent=`комната ${shared.roomId}`;updateControlUi();await connectRoom()}catch(_e){setStatus('Сервер недоступен, доска работает локально','bad')}}
+      setStatus('подключение','wait');
+      try{
+        const res=await fetch(server+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'}});
+        if(!res.ok)throw new Error('Room creation failed');
+        const data=await res.json();
+        if(!stillCurrent()||!canLeaveSheet())return;
+        clearTimeout(timer);
+        if(!persistLocalBoard()){
+          setStatus('Сохраните текущий лист перед сменой комнаты.','bad');
+          return;
+        }
+        const oldId=sheetRoom?.roomId;
+        if(!carryWork&&privateDraftId){
+          recovery.copies.push({roomId:'local',at:new Date().toISOString(),snapshot:publicSnapshot()});
+          persistRecovery();
+          if(recoveryStorageFailed){recovery.copies.pop();refreshRoomNotice();return}
+        }
+        sheetRoom={roomId:data.roomId,server};privateDraftId='';
+        if(!carryWork){
+          imageImportEpoch++;
+          cancelGesture(false);
+          closeTextEditor();
+          clearPendingHistory();
+          invalidateTrainerBridge();
+          latestTrainerState=null;
+          current=null;
+          state.pages=[blank()];
+          state.current=0;
+          sync(false);
+        }
+        shared.connected=false;
+        roomStateReceived=false;
+        Object.assign(shared,{role:'teacher',server,roomId:data.roomId,token:data.teacherToken,
+          studentToken:data.studentToken,restoredTeacherSession:false});
+        if(changingServer){
+          if(projection){
+            trainerRegistry.controller?.abort();trainerRegistry.requestGeneration++;trainerRegistry.request=null;
+            applyTrainerRegistry(projection,server);
+          }else loadTrainerRegistry();
+        }
+        saveTeacherRoomSession();
+        replaceTeacherRoomUrl();
+        setControlState(data.state||{});
+        setParticipants(data.state?.participants);
+        const prepared=carryWork?prepareProfileTrainerForRoom(state.trainerUrl):null;
+        shared.preparedProfileTrainer=prepared?{roomId:shared.roomId,...prepared}:null;
+        const selected=prepared?.url||trainerUrlWithCurrentMerzlyakSelection(state.trainerUrl);
+        const seeded=addBoardSeedToTrainerUrl(selected,shared.roomId,carryWork?null:oldId);
+        if(!carryWork||seeded!==state.trainerUrl){
+          state.trainerUrl=seeded;
+          trainerUrl.value=seeded;
+          setTrainerFrameSrc(seeded,{force:!carryWork});
+          save();
+        }
+        shared.studentLink=makeStudentLink();
+        studentLink.value=shared.studentLink;
+        localStorage.setItem(SERVER_KEY,server);
+        roomBadge.textContent='комната '+shared.roomId;
+        updateControlUi();
+        await connectRoom();
+      }catch(_e){setStatus('Не удалось создать комнату на выбранном сервере.','bad')}
+    }
     function detachRoomSocket(socket){
       if(!socket)return;
       if(socket.boardReconnectListener)socket.io?.off('reconnect_attempt',socket.boardReconnectListener);
@@ -782,7 +1019,6 @@
       socket.disconnect();
     }
     async function connectRoom(){
-      shared.server=normalizeServer(serverUrl.value||shared.server||DEFAULT_SERVER);
       if(shared.role==='student'&&shared.roomId&&!shared.token.trim()){
         guestConnectionHint('Ссылка на урок неполная. Попросите учителя прислать её заново целиком.');
         setStatus('Ссылка ученика неполная','bad');
@@ -822,6 +1058,7 @@
         onLiveEvent('room:error',handleRoomError);
         onLiveEvent('room:state',payload=>{
           if(!shared.connected||liveSocket.connected!==true)return;
+          if((payload?.roomId&&payload.roomId!==room)||(payload?.state?.roomId&&payload.state.roomId!==room))return;
           clearPendingHistory();
           inkStructurePending=false;
           rememberUnconfirmed(payload?.state);
@@ -906,7 +1143,7 @@
       latestTrainerState={trainer,trainerId:trainer,state:data.state};
       emitWriter('board:trainer-state-change',latestTrainerState)
     });
-    $('openTrainer').onclick=()=>openTrainer();$('toggleTrainer').onclick=()=>setTrainerHidden(!lesson.classList.contains('hide-trainer'));$('toggleTrainerBoard').onclick=()=>setTrainerHidden(!lesson.classList.contains('hide-trainer'));retryTrainerRegistry.onclick=retryTrainerRegistryLoad;trainerUrl.onkeydown=e=>{if(e.key==='Enter')openTrainer()};document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>openTrainer(b.dataset.url));bg.onchange=()=>{if(!deliveryAllowsHistory()){bg.value=page().bg;return;}if(shared.role!=='teacher'||!canWrite()||pendingHistory){bg.value=page().bg;return;}page().bg=bg.value;render();save();emit('board:bg-change',{bg:bg.value,pageIndex:state.current})};$('undo').onclick=undo;$('redo').onclick=redo;$('clear').onclick=clearPage;$('export').onclick=exportPng;$('prevSheet').onclick=()=>switchSheet(-1);$('nextSheet').onclick=()=>switchSheet(1);$('addSheet').onclick=addSheet;$('deleteSheet').onclick=delSheet;$('checkServer').onclick=checkServer;$('createRoom').onclick=createRoom;$('connectRoom').onclick=connectRoom;$('copyStudentLink').onclick=copyLink;$('boardControlToggle').onclick=()=>controlToggle.click();controlToggle.onclick=()=>{if(vprControlTransfer)return;if(!roomReady()){boardMessage('Передать ход пока не удалось. Дождитесь восстановления связи с комнатой.');return;}const studentHasControl=controlHolder()?.role==='student';if(studentHasControl)shared.socket.emit('control:revoke',roomPayload());else return surrenderControl('control:grant')};releaseControl.onclick=()=>surrenderControl('control:release');bindBoardWriting();bindInkDelivery();addEventListener('beforeunload',()=>{if(shared.role!=='student')persistLocalBoard()});
+    $('openTrainer').onclick=()=>openTrainer();$('toggleTrainer').onclick=()=>setTrainerHidden(!lesson.classList.contains('hide-trainer'));$('toggleTrainerBoard').onclick=()=>setTrainerHidden(!lesson.classList.contains('hide-trainer'));retryTrainerRegistry.onclick=retryTrainerRegistryLoad;trainerUrl.onkeydown=e=>{if(e.key==='Enter')openTrainer()};document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>openTrainer(b.dataset.url));bg.onchange=()=>{if(!deliveryAllowsHistory()){bg.value=page().bg;return;}if(shared.role!=='teacher'||!canWrite()||pendingHistory){bg.value=page().bg;return;}page().bg=bg.value;render();save();emit('board:bg-change',{bg:bg.value,pageIndex:state.current})};$('undo').onclick=undo;$('redo').onclick=redo;$('clear').onclick=clearPage;$('export').onclick=exportPng;$('prevSheet').onclick=()=>switchSheet(-1);$('nextSheet').onclick=()=>switchSheet(1);$('addSheet').onclick=addSheet;$('deleteSheet').onclick=delSheet;$('checkServer').onclick=checkServer;$('createRoom').onclick=()=>createRoom();$('continueRoom').onclick=()=>createRoom(true);$('connectRoom').onclick=connectRoom;$('copyStudentLink').onclick=copyLink;$('boardControlToggle').onclick=()=>controlToggle.click();controlToggle.onclick=()=>{if(vprControlTransfer)return;if(!roomReady()){boardMessage('Передать ход пока не удалось. Дождитесь восстановления связи с комнатой.');return;}const studentHasControl=controlHolder()?.role==='student';if(studentHasControl)shared.socket.emit('control:revoke',roomPayload());else return surrenderControl('control:grant')};releaseControl.onclick=()=>surrenderControl('control:release');bindBoardWriting();bindInkDelivery();addEventListener('beforeunload',()=>{if(shared.role!=='student')persistLocalBoard()});
     if(hasTeacherRoomMarker){removeTeacherTokenFromUrl();if(restoredTeacherRoomSession){replaceTeacherRoomUrl();shared.studentLink=makeStudentLink();studentLink.value=shared.studentLink}}
     try{state.trainerUrl=normalizeTrainer(state.trainerUrl)}catch(_){state.trainerUrl='negative-numbers-line.html'}
     if(initialRole==='student'&&shared.roomId)document.body.classList.add('awaiting-room');

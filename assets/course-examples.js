@@ -97,6 +97,11 @@
   }
   root.MathExamCourseExamples={mount,equal,catalogue};
   init(document);
+  if (document.querySelector('form[data-ce-topic="baza-round"][data-ce-quiz="fresh"]')) {
+    const lab = document.createElement('script');
+    lab.src = '/assets/course-examples/pack-rounding-lab.js';
+    document.head.append(lab);
+  }
   root.addEventListener('hashchange',()=>stop());root.addEventListener('pagehide',()=>stop());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   root.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>stop());

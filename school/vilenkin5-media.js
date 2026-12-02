@@ -67,7 +67,8 @@
     // Personal reloads start quietly. A received classroom play state is kept.
     if (!quality.memoryOnly && scene.media.playing && !view.manualMotion) {
       root.setTimeout(() => {
-        if (view === identity) update({ ...current(), id, playing: false });
+        const media = current();
+        if (view === identity && media) update({ ...media, id, playing: false });
       }, 0);
     }
     paint();

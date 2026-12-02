@@ -109,7 +109,15 @@ async function flushPendingInk() {
     if (shared.socket !== socket || !shared.connected || shared.roomId !== roomId || !deliveryScopeMatches()) { reject(new Error('disconnected')); return; }
     const { opId, pageId, pageEpoch, controlVersion, eventName, stroke } = record;
     socket.timeout(5000).emit('board:ink-commit', roomPayload({ role: shared.role,
-      opId, pageId, pageEpoch, controlVersion, eventName, stroke }), (error, ack) => error ? reject(error) : resolve(ack));
+      opId, pageId, pageEpoch, controlVersion, eventName, stroke }), (error, ack) => {
+      if (error) { reject(error); return; }
+      // A receipt confirms persistence in the original room. Only a later
+      // ordered snapshot shows what to copy after an undo, erase or duplicate.
+      if (ack?.ok && ack.opId === opId && ack.roomId === roomId && shared.socket === socket && deliveryScopeMatches()) {
+        inkSnapshotConfirmed = false;
+      }
+      resolve(ack);
+    });
   }));
   if (queue !== inkOutbox || !shared.connected) return;
   if (shared.socket !== socket) {

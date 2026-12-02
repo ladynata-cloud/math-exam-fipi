@@ -11,16 +11,32 @@ function part(start, end) {
   const from = source.indexOf(start), to = source.indexOf(end, from + start.length);
   assert(from >= 0 && to > from, start); return source.slice(from, to);
 }
+const adapters = new Map([
+  ['ege-profile-circle', ['__profileCircleBoard', '#task/prep-negative/guided']],
+  ['ege-profile-log-trig', ['__profileLogTrigBoard', '#practice/expr-logarithms/guided']],
+  ['ege-profile-planimetry', ['__profilePlanimetryBoard', '#practice/geo-right/guided']],
+  ['ege-profile-vectors', ['__profileVectorsBoard', '#practice/vec-length/guided']],
+  ['ege-profile-stereometry', ['__profileStereoBoard', '#practice/stereo-box/guided']],
+  ['ege-profile-probability', ['__profileProbabilityBoard', '#practice/prob-count/guided']],
+  ['ege-profile-equations', ['__profileEquationsBoard', '#practice/eq-linear/guided']],
+  ['ege-profile-expressions', ['__profileExpressionsBoard', '#practice/expr-powers/guided']],
+  ['ege-profile-compound-probability', ['__profileCompoundProbabilityBoard', '#practice/prob-independent/guided']],
+  ['ege-profile-derivative', ['__profileDerivativeBoard', '#practice/calc-tangent/guided']],
+  ['ege-profile-formulas', ['__profileFormulasBoard', '#practice/applied-formula/guided']],
+  ['ege-profile-word-problems', ['__profileWordProblemsBoard', '#practice/applied-motion/guided']],
+  ['ege-profile-functions', ['__profileFunctionsBoard', '#practice/fn-line/guided']],
+  ['ege-profile-extrema', ['__profileExtremaBoard', '#practice/calc-extreme/guided']]
+]);
 function fixture(id) {
-  const file = 'trainers/' + id + '.html', key = id === 'ege-profile-circle' ? '__profileCircleBoard' : '__profileLogTrigBoard';
-  const route = id === 'ege-profile-circle' ? '#task/prep-negative/guided' : '#practice/expr-logarithms/guided';
+  const file = 'trainers/' + id + '.html', [key, route] = adapters.get(id);
   const selected = {route, progress:{taskId:'second-selected-task',draft:'private synthetic draft'}, view:{hintOpen:true}};
   const child = {location:new URL(origin + '/' + file + '?child-only=omit' + route),[key]:{getState:()=>selected,validateState:value=>value === selected}};
   const entry = {trainerId:id,file,trainerVersion:'1.0.0',protocolVersion:1,stateSchemaVersion:1,allowLegacyHtml:false};
   const p = vm.createContext({window:{},location:new URL(origin + '/trainers/trainer-board.html'),URL,TextEncoder,
     frame:{contentWindow:child},state:{trainerUrl:'/' + file + '?from=cabinet&note=%2B+%26#lesson/old'},
-    roomStateReceived:true,
-    shared:{role:'teacher',roomId:'new-room',connected:true,control:'teacher',me:{participantId:'teacher'},socket:{connected:true}},
+    drawing:false, textDraft:null, pendingHistory:null, creatingRoom:false,roomConnectGeneration:0,sheetRoom:null,privateDraftId:'',
+    timer:null,clearTimeout,persistLocalBoard:()=>true,roomStateReceived:true,
+    shared:{role:'teacher',server:'https://room.example',roomId:'new-room',connected:true,control:'teacher',me:{participantId:'teacher'},socket:{connected:true}},
     trainerRegistry:{status:'ready',server:'https://room.example',byId:new Map([[id,entry]]),byFile:new Map([[file,entry]])},
     setMirrorStatus(){}
   });
@@ -36,7 +52,7 @@ function fixture(id) {
     part('function roomReady(){', 'let roomConnectGeneration=0;'),
     part('function addBoardSeedToTrainerUrl(', 'function compatLabel('),
     part('function bridgeStateFromPayload(', 'function requestTrainerState('),
-    part('async function createRoom(){','async function connectRoom(){')
+    part('async function createRoom(','async function connectRoom(){')
   ].join('\n'),p);
   return {p,child,selected,key,entry,route,file};
 }
@@ -51,12 +67,12 @@ function roomCreationHarness(p, registry) {
   return calls;
 }
 const settle=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
-test('unrelated trainer room creation remains independent of a pending registry request', async () => {
+test('continuing an unrelated trainer remains independent of a pending registry request', async () => {
   const {p}=fixture('ege-profile-circle');
   p.state.trainerUrl='negative-numbers-line.html?seed=fixture-seed#local-draft';
   p.trainerRegistry.status='pending';
   const calls=roomCreationHarness(p,new Promise(()=>{}));
-  const creating=p.createRoom();
+  const creating=p.createRoom(true);
   await settle();
   assert.equal(calls.rooms,1,'room creation must not wait for an unrelated registry refresh');
   assert.equal(calls.connected,1,'room acceptance and registry arrival retain either ordering');
@@ -64,13 +80,35 @@ test('unrelated trainer room creation remains independent of a pending registry 
   assert.equal(p.shared.preparedProfileTrainer,null);
   assert.equal(p.state.trainerUrl,'negative-numbers-line.html?seed=fixture-seed#local-draft');
 });
-for (const id of ['ege-profile-log-trig','ege-profile-circle']) {
-  test(id + ': room creation waits for the registry and then captures the latest selected work', async () => {
+test('creating a fresh room saves the previous sheet and starts without its pages or profile draft', async () => {
+  const {p,child,key}=fixture('ege-profile-log-trig');
+  const previousPages=[{objects:['previous drawing']}], freshPage={objects:[]}, saved=[];
+  p.state.pages=previousPages;
+  p.sheetRoom={roomId:p.shared.roomId,server:'https://room.example'};
+  let reads=0;
+  const getState=child[key].getState;
+  child[key].getState=()=>{reads++;return getState();};
+  Object.assign(p,{
+    imageImportEpoch:0, cancelGesture(){}, closeTextEditor(){}, clearPendingHistory(){},
+    invalidateTrainerBridge(){}, latestTrainerState:null, current:null, sync(){}, blank:()=>freshPage,
+    persistLocalBoard(){saved.push({roomId:p.sheetRoom.roomId,pages:p.state.pages});return true;}
+  });
+  const calls=roomCreationHarness(p,Promise.resolve());
+  await p.createRoom();
+  assert.equal(calls.connected,1);
+  assert.deepEqual(saved,[{roomId:'new-room',pages:previousPages}]);
+  assert.equal(p.state.pages.length,1);
+  assert.equal(p.state.pages[0],freshPage);
+  assert.equal(p.shared.preparedProfileTrainer,null);
+  assert.equal(reads,0,'fresh creation never reads the previous profile draft');
+});
+for (const id of adapters.keys()) {
+  test(id + ': continuing work waits for the registry and then captures the latest selected work', async () => {
     const {p,selected,route}=fixture(id);
     p.trainerRegistry.status='pending';
     let resolveRegistry;
     const calls=roomCreationHarness(p,new Promise(resolve=>{resolveRegistry=resolve;}));
-    const creating=p.createRoom();
+    const creating=p.createRoom(true);
     await settle();
     assert.equal(calls.rooms,0,'selected profile state requires its authoritative registry entry');
     assert.equal(calls.connected,0);
@@ -81,14 +119,14 @@ for (const id of ['ege-profile-log-trig','ege-profile-circle']) {
     assert.equal(p.shared.preparedProfileTrainer.payload.state.progress.draft,'work edited while registry loads');
     assert.equal(new URL(calls.navigations[0],origin).hash,route);
   });
-  test(id + ': actual room handler carries an immutable validated selection separately from URL and credentials', async () => {
+  test(id + ': continuing a room carries an immutable validated selection separately from URL and credentials', async () => {
     const {p,selected,route,file}=fixture(id), navigations=[],settings=[];
     Object.assign(p,{serverUrl:{value:'https://room.example'},trainerUrl:{},studentLink:{},roomBadge:{},DEFAULT_SERVER:'https://room.example',SERVER_KEY:'server',
       normalizeServer:value=>value,loadTrainerRegistry:async()=>{},setStatus(){},saveTeacherRoomSession(){},replaceTeacherRoomUrl(){},setControlState(){},setParticipants(){},
       setTrainerFrameSrc:value=>navigations.push(value),save(){},makeStudentLink:()=> 'synthetic-invitation',updateControlUi(){},
       localStorage:{setItem:(key,value)=>settings.push([key,value])},fetch:async()=>({ok:true,json:async()=>({roomId:'fresh-room',teacherToken:'teacher-fixture',studentToken:'student-fixture'})}),connectRoom:async()=>{}
     });
-    await p.createRoom();
+    await p.createRoom(true);
     assert.equal(navigations.length,1);
     const url=new URL(navigations[0],origin);
     assert.equal(url.pathname,'/'+file);assert.equal(url.hash,route);

@@ -32,15 +32,16 @@
     "pedagogam/raboty/geo-ravenstvo-treugolnikov/index.html",
     "pedagogam/raboty/index.html",
     "pedagogam/raboty/istochniki.html",
+    "topics/sechenie-kuba/index.html",
     "trainers/index.html",
     "trainers/long-division-claude.html",
+    "trainers/makarychev9-2017/index.html",
     "trainers/merzlyak9-2014/index.html",
     "trainers/oge-basics/multiplication-division/division-checkpoint.html",
     "trainers/oge-basics/multiplication-division/division-path.html",
     "trainers/school-workshop-check/index.html",
-    "trainers/tyurin-statistics/index.html",
-    "trainers/makarychev9-2017/index.html",
     "trainers/tyurin-statistics/discrete-lab.html",
+    "trainers/tyurin-statistics/index.html",
     "trainers/tyurin-statistics/sum-dependence-lab.html"
   ],
   "addedPages": {
@@ -230,10 +231,10 @@
       "sourceSha": "229f3617a44c093618626efc74fa01db4a4472af"
     },
     "courses/vilenkin-6-part-1/textbook.html": {
-      "beforeSha256": "b56c7c95c71c8275c86047c8999529069a93c281ba204c1d9433e2f1c8714b67",
-      "afterSha256": "21b8954a025263c2aea47732e6bb14f2f27b2ab30aea26fe6eef866f74e630d4",
+      "beforeSha256": "e1e25cd055045760e4ca4e55f0e59239195c05491c3983bc12ca6389247f6bd7",
+      "afterSha256": "e4c74128ba2841dc982899340182ca636d9bc22e111ecab11a3bbf3e8b560537",
       "placement": "before-head-close",
-      "sourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "credit-payment-table-trainer.html": {
       "beforeSha256": "84b0292aa95afb32b5e4416a9a0b0e5d65a18301d0721414a7f8147d3a8910a8",
@@ -246,9 +247,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "c0b702a6267cd7ba88972fc415547eb17e2a48a4e268d3cef6bf45d5795b1bd5",
-      "afterSha256": "eb2ff7bf73e28312c6170b928a8c54775856489dd702cae4213e9035f99392ef",
-      "placement": "before-head-close"
+      "beforeSha256": "58249d35625bb9a6db16ab38ccee876c7a7ffdc064d0616e561195fddc7e6acd",
+      "afterSha256": "cbb64abd0b53356b5ff8a91c3f66d7e937b1809f587ae2672055c4ea62cd1088",
+      "placement": "before-head-close",
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -262,9 +264,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
-      "beforeSha256": "399c57c29db9632ae86dad4effa38a943235fd0c574cf1aa0e1b39ab454c9954",
-      "afterSha256": "049af422ba5ee240392ebe15fa9ed36543220b08e19ad887d5b2601aebeaf93a",
-      "placement": "before-head-close"
+      "beforeSha256": "2bca8f99180e8c457470cbf2c94d3a65b355ef19e5e988f965a7f8caf1624e1f",
+      "afterSha256": "975fc88a8e529aff8d64ce5d6bcc5f323003c76f9383211b0b32073280328690",
+      "placement": "before-head-close",
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "ege-baza/reasoning/index.html": {
       "beforeSha256": "deb9ff1291a57b82b976851885926622898eaea90060bd4e2ecaaf54f4ac9f8f",
@@ -335,9 +338,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "8916604f99ebda2b1f3c1f77728e02b46bd12b9b4c653e596fd7948436155870",
-      "afterSha256": "c4ba1a3994e776263b2ccfdaea81974b1db7cf5111ae338222cbcc582d18a137",
-      "placement": "before-head-close"
+      "beforeSha256": "a0ecb5a3a686e58a7c1cc0b9effe3215dc8dcbf11048eca2dadd690cef60f05f",
+      "afterSha256": "62e5e009eef256645b0d2514f0093a1e19fd7cbbbc503fb795fd3d9b7dbe812a",
+      "placement": "before-head-close",
+      "sourceSha": "06aebc52f852fad7f21a4de5d03293045296a457"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -345,10 +349,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "127634d83653c65cffa10a5c831125e0b3924e8bd222fcf54799f7b608b8ce2e",
-      "afterSha256": "052f7a0e4d8ea586a3122132beb097c0c7dc28d40aac7fef9543c2f944430302",
+      "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
+      "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
       "placement": "before-head-close",
-      "sourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21"
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -917,10 +921,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "215296704e24b496cc6ab9b6c48c243d04ddb19becc0129c5d63565393b709cc",
-      "afterSha256": "f3ac86319ecb5c0a8bae00b67ef356cc5f9a52e7b49690edba167842fa0ac5e6",
+      "beforeSha256": "7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b",
+      "afterSha256": "d01e20adc325590b7e8e425be211796b0ae985ad569210dd3500c309b3c29c65",
       "placement": "before-head-close",
-      "sourceSha": "4a7c2d1f1ef1c8fa7e97263269a74ce8df899772"
+      "sourceSha": "229222e32e49440d0b594597c8e9779f23fa4097"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -2161,14 +2165,16 @@
       "placement": "before-head-close"
     },
     "laboratory/index.html": {
-      "beforeSha256": "829ee197f165cafbe908000af632dc71bccbb47634c2e4ec25a1e34496ac5a17",
-      "afterSha256": "db6a8df9d6f2b0c20a9e1124c5e341da5a605cf509d21f8c0161e342a3c784a9",
-      "placement": "before-head-close"
+      "beforeSha256": "68ede9bdba2d1618ebed73b2b60f015c1b54cfd6ce777dd39274084bc1212aa3",
+      "afterSha256": "bc8de8bd394416bd548c6d9e82f5f4ac04d44ca7d922dec5e8c792a82a15e27a",
+      "placement": "before-head-close",
+      "sourceSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299"
     },
     "oge/geometry/task-15-external-angle.html": {
-      "beforeSha256": "77738f1ce534e65a83c86d6d57496d5c01d937323057e1348079d6d8d27a6a3e",
-      "afterSha256": "ac5aedeeb5948892862bb027db9dd4f162d36a8d08699f273f199ab4ffd3257a",
-      "placement": "before-head-close"
+      "beforeSha256": "0d895a79cb5675b2cbc58d05f302400c5c50831947f1a64ff44ff116e4e674d2",
+      "afterSha256": "766cf438f023d2d0d6d163c1aba54fef324c24d82d41173685b77f837982297a",
+      "placement": "before-head-close",
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "oge/variants/2027/index.html": {
       "beforeSha256": "9056ad871163b11caa63c206572b5e640baaa205146a84b660aa44a89d7fa74e",
@@ -2232,10 +2238,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "61bd39644310cb24adcb82f5119e86eb7dc3c68891e93fa22536d532e0497264",
-      "afterSha256": "882d9b05d90532834aca6cf3541d7f7e6d868bf501c8f7c96052943cfd5c3e49",
+      "beforeSha256": "b1663216a1689a50d2d8de95b1c8412e46535decf949d555f2655a5ce2519b65",
+      "afterSha256": "95952ee69b80c77fbcac61119e796a9e5cc3dab9794119bc8bb7b29c25717cc8",
       "placement": "before-head-close",
-      "sourceSha": "00a70523fa4d69dc815999f5de9c9918281e6d1d"
+      "sourceSha": "b075abe379208ee36cd81ea366abfaa6065df53f"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -2244,15 +2250,16 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "30ff7761d8453683c4cbbe5ab3657fc4fbb087e074fe26781d0892e61da1c956",
-      "afterSha256": "88d62c85bb57c26a9eb0ef790b198db9e89a06ec61a217adaa090f0a8a98f84a",
-      "placement": "before-head-close"
+      "beforeSha256": "98d9b0834b5830a3861ed1c432837cb533b974b455594edbfcb1f021a7ccce8b",
+      "afterSha256": "0c46e3b5cb7ce2e09846c275f5f179fd211711d41314e18d4b169afaf9de8b6c",
+      "placement": "before-head-close",
+      "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "42a19a7e9ffacf60fee4f37fd5a931b5cf615cb148051975fd1152e6645803b1",
-      "afterSha256": "f4d15bd1c0c1a39a615c80a3f15e1845fe071b28b8123ff241030c264436f2fd",
+      "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
+      "afterSha256": "761d3034881da8294f8ef77ef2de3bbe25ea34e1fb21d16e171f236740de51a0",
       "placement": "before-head-close",
-      "sourceSha": "81dd1b8f78d1043df5e4cae07da27aacf403815d"
+      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -2270,9 +2277,10 @@
       "placement": "before-head-close"
     },
     "school/nikolsky10/index.html": {
-      "beforeSha256": "fe483d9a9d47d5cfaa14afeba5d820f58dfe3cda3ae78a17d86ac2e0b066b2b8",
-      "afterSha256": "3664c63c1cbc5d7b4fc314cbfbe0fdb2b7db507ff233e2ea36496ba551f9b782",
-      "placement": "before-head-close"
+      "beforeSha256": "33ab3944f2afdd334b95f73505553dc1f9db4e9b4bc177faea3b21f3987f10e4",
+      "afterSha256": "bc330f92389122e08389305e6262be0870aca1afa189cce7836f7d16d97f16cd",
+      "placement": "before-head-close",
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "school/peterson5/index.html": {
       "beforeSha256": "61d8df0b916d9a29bfd019c7ac25feded46f19a8739b274a947b1e6d0206c0e5",
@@ -2301,10 +2309,10 @@
       "placement": "before-head-close"
     },
     "soviet-math/index.html": {
-      "beforeSha256": "d5f1fbd38369f67adc1f4fb52f746e0ce185960f2169c2766308bfbc9e841a4c",
-      "afterSha256": "0e402702244c6b2e1fc0157d0809f2b74ecad1606d9730680363a37b93b47cc4",
+      "beforeSha256": "ebb1d0b46cff3045d7fb00d67b3751d446f2ae1587cbbca75b6b215f5339a247",
+      "afterSha256": "3860e6e86f9f77f055aeb4c5527e9ecbd4f73edf9c22e52b69cad80100577523",
       "placement": "before-head-close",
-      "sourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151"
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/index.html": {
       "beforeSha256": "0487d4709a4df979876b962a436befae891424b3a961f5695cf93415f121f3a0",
@@ -2323,44 +2331,46 @@
       "placement": "before-head-close"
     },
     "stereo-course/textbook/index.html": {
-      "beforeSha256": "9539a3f97374f41fd9caa49b6d25c4922096afd7d52d5010184f66536839fb3c",
-      "afterSha256": "c0bb328d34008c12b721d0cd1e4efb8fa95aa56c75747335cbf5246c56c46e11",
-      "placement": "before-head-close"
+      "beforeSha256": "39145d4ec33f8e4ad12da23f2b0b0394203e767bd1c5e2fc19a4c759555373f5",
+      "afterSha256": "52f253621a0e2243ee88cc948cbd9c34ea149bafe20a07ddb55c11ad22f7a9c9",
+      "placement": "before-head-close",
+      "sourceSha": "6f91281913f41376b5fda73f386cfa329f43bd8d"
     },
     "topics/delenie-ugolkom/index.html": {
-      "beforeSha256": "0a178260dd91ed5759e44c769528fa848a057187b0ee38f13187c8094c228779",
-      "afterSha256": "d77ced9ab24437b8d1e6824854a6cf50ddd02beb8554123f2c21c89bdc4ec86c",
+      "beforeSha256": "2c0aa6e686e1789859f8aaf1425ac1456331da499f2349d22f525aac4dbd761c",
+      "afterSha256": "5e66915582f05abc0cdeed37597fc74c875523bf60d71d3a72b1c3dfdd93f513",
       "placement": "before-head-close",
-      "sourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/index.html": {
-      "beforeSha256": "300977027f7e20324abf2f0b40db0af2815ef712a6cd724fc08e7b3f798756b7",
-      "afterSha256": "d459ed54a81deeffae9d4fa33a83a51c88a97433c3f951fc54d54877c189d48f",
+      "beforeSha256": "ed0523c0d1d8f7144a4fcf39d8d34b7c72f122a637df8c271dbda02f0c1e267d",
+      "afterSha256": "dad71a07af83f465d40e7c208a82951db8e2dd01acaeea6cddea7cce84fe3df6",
       "placement": "before-head-close",
-      "sourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
     },
     "topics/lineynye-uravneniya/index.html": {
-      "beforeSha256": "3430e71bc56c8869d0c3489a330d115e47dd35466de9b5a2cb86e65d156f858e",
-      "afterSha256": "881b5640470d6c2b8b027f8fc44da63713220756eb39b7c0eb35a632aac129ec",
+      "beforeSha256": "b3c00cfa00ac16b27ff593bdac4f2bc145f8c85c3055f91f3c3877148943b593",
+      "afterSha256": "37c43e881d383f1219310f3157684b2d07ea4e96c845d32e15d1272d6f201ca6",
       "placement": "before-head-close",
-      "sourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/obyknovennye-drobi/index.html": {
-      "beforeSha256": "f5b297836f05c71e7534afe84550957256559801a4a0a285163046c90635e879",
-      "afterSha256": "b4772c0531e9dd314e07af778db8f97e58215fb962b6f63b1671b20a0ce3a31c",
+      "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
+      "afterSha256": "8c67a8be19a7ad180d79d7ec472cde9f65bc6c933232679451d6e50bf1890c3a",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/oge-geometriya/index.html": {
-      "beforeSha256": "8c24b421f25f994be3e7863a49d71d2a73ed33f8bba51beda99ab7388a931277",
-      "afterSha256": "9cbe789da774258517bb5026ae8a9f45b0e367204e06d6f7538257702b340286",
-      "placement": "before-head-close"
+      "beforeSha256": "a442ca055c4c31aa7e26393f05d4715cc3575bb75682f3a14ac31282b590c0a9",
+      "afterSha256": "6a822fdbd1e518d382f2582e6ab77043fdaf4d4c32ca96b15552f5c2e5908f08",
+      "placement": "before-head-close",
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "75a84cd5294aa324606a75da7f574b60ab1d0c73a680e95152c3c7ee99771d5d",
-      "afterSha256": "d0593519c47442de358ece5c8ae09fbb5bc84463c41ab9e2b98360b981dfced4",
+      "beforeSha256": "451be9e190215570e1881306a9b3ab74c7eccf9a7a81dac141416edf9e2f0f6d",
+      "afterSha256": "ee4611ea011f3e02b4c5f3b816e8eb870252aa2f3030652dcd18e0cee2ecebeb",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -2540,9 +2550,10 @@
       "placement": "before-head-close"
     },
     "trainers/grade6-nok.html": {
-      "beforeSha256": "ec58a04c76bd9a23c62318416be9f25cb5b7be2879bd15d7ec1b9a3587dd634b",
-      "afterSha256": "8c719cffc29024c93092ccd95607ba9c8a79376ed1274ebd046ec7088f8fdf52",
-      "placement": "before-head-close"
+      "beforeSha256": "e45c8f07390aab0e45bbf5bc9b84f5b4474da6cb8ae34258f3d805211d3ba7ae",
+      "afterSha256": "82a5330f6a6ed3d5f132b275ca257af9d1b97cdee310e14c86861090b3cdb668",
+      "placement": "before-head-close",
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "trainers/inequalities-number-line-reader.html": {
       "beforeSha256": "81df25cf7a63e29795e3018a98cccc7687f0ca831c17ebfc2e7b4a12197872fc",
@@ -2628,9 +2639,10 @@
       "placement": "before-head-close"
     },
     "trainers/negative-numbers-line.html": {
-      "beforeSha256": "9d5d27351841a39132224e1d9223612b6a59c944f48ee0de28a5c0fcac490f01",
-      "afterSha256": "138afefaaa4df157d140e164e396a65e5790d3ab2399c89be1c427460565043e",
-      "placement": "before-head-close"
+      "beforeSha256": "9f6e1b27d299a8b3384c129d3a880fa3c123388ab9d6c6dfe9cd238fd4579fcf",
+      "afterSha256": "d9c2b242c31a37c5c756ffc9e3a13b8d3ca5834a36e95908f733c12809cdf0b7",
+      "placement": "before-head-close",
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "trainers/negative-numbers.html": {
       "beforeSha256": "c345cbbf6cfa79e3c7cf51a82a6571cf411d79660d281c0c0ddd7499f110d7b0",
@@ -2723,9 +2735,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-meaning.html": {
-      "beforeSha256": "8c9d8c6fe7734e25566c913944829bef08dd62617f70fbfb6f6f9ae4096e8040",
-      "afterSha256": "aecd20992589f388cf11c163d590dff8e6eb7dd06302eab3e0424769c39b6f8e",
-      "placement": "before-head-close"
+      "beforeSha256": "8039ca6904e9caf5b416c96c803bc17a5a249d7d1000c1e89524eced0df4263d",
+      "afterSha256": "e0a73fa99035e320fadf7a130f90037a0a3e9b00aeb99d1ac927580930dde6ef",
+      "placement": "before-head-close",
+      "sourceSha": "3a23bc65bf7ba599b65d546887eaca05dcddbd34"
     },
     "trainers/oge-basics/index.html": {
       "beforeSha256": "ea88fae8bb68fb1cb7c5f7465b9e3d13933fac7372cc198e39f41db4aa46ecb6",
@@ -2901,14 +2914,16 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/decimal-division-natural.html": {
-      "beforeSha256": "a78121bfe10c435b57c5966ef1732180f79d76e15f160c85cb4d7e88f6410cff",
-      "afterSha256": "29e1a661c0001e9ed2da246a9569197cfe2d4078edc0234912a5b4021dac691d",
-      "placement": "before-head-close"
+      "beforeSha256": "67a437e64d32c7a95e3d6291db6c11305f1a4d3d6a25d1d0493be43091b27fee",
+      "afterSha256": "d1328a94f0eb0b9ae7c9c902dba3f3ef187837901eb17b1612d70253769b748d",
+      "placement": "before-head-close",
+      "sourceSha": "95564ea6d5a8f8f67d034a60b4c178d9e517982a"
     },
     "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": {
-      "beforeSha256": "4a962bcfaaa9677aae8ab8a0e09610d456fbfc20bcf4e5ce20091c4dc1ccd3c2",
-      "afterSha256": "6e36760303cae58a8d483b0eaef1010d26856ee3c71675eddc440287a7003674",
-      "placement": "before-head-close"
+      "beforeSha256": "bcf3d505323e4862331ab67408441e51cec74aa6cad07904ff48346a6abf26f6",
+      "afterSha256": "f937b0829e590c7226b5741efd631f017bbd8c10cf33f78220e2d5506939de43",
+      "placement": "before-head-close",
+      "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
       "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
@@ -2936,10 +2951,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/index.html": {
-      "beforeSha256": "3e328a20b9aef3fb4c848d7a76cf5232a502df126a050a6f4f568759203f1247",
-      "afterSha256": "15c97f6489721182ee9ad41998efe20dfb5529299670295d58cdf08837d6bfe7",
+      "beforeSha256": "22d9b1073e9eb1e3db0fd2cf9d5a7ca3647244cc40fa7fded6c51474ac41d118",
+      "afterSha256": "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
       "placement": "before-head-close",
-      "sourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151"
+      "sourceSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41"
     },
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": {
       "beforeSha256": "01685c0be741a9e8002822cd04ed2261456a17e19b856797ab0686d09031511e",
@@ -3068,9 +3083,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/units-area.html": {
-      "beforeSha256": "4cb1534ebb84db4dfd49005809d6e431a97016d70458fbc0e936a4aad5fef7ef",
-      "afterSha256": "cff344427349c85b0799754083997ccc0369f8ad1853a3fb4751cff403d3f8e4",
-      "placement": "before-head-close"
+      "beforeSha256": "33a3594d7bff50cd4571e1d85e1a0d12134d50ee16a42e1de2a0600c3db91542",
+      "afterSha256": "22112d50e72e4c83fffaec1485c9543ba118459941290d763a51054ae3e4ba12",
+      "placement": "before-head-close",
+      "sourceSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3"
     },
     "trainers/oge-basics/units-length-time.html": {
       "beforeSha256": "b90ed29f70764dfb7067db322ec8207c90258513bd04baf9daf272c07c3eb0e2",
@@ -3078,10 +3094,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "bd86f7dee8dcf5c202de7ba07dc3b76bb9f18622bef3961e52789c60c4965934",
-      "afterSha256": "7d00f0323e05d6c0a0ecf4deca606dc939b739f0836d6d91bafa42295910c75b",
+      "beforeSha256": "891e3a8d2731b8c6e6d0720841de725842d4d3b4079848e3201562b4b2eec4a4",
+      "afterSha256": "ae1522b33a1d0bcaa9d722de741b545ec2bf3e9199f3c07fc944ff59473b1ddd",
       "placement": "before-head-close",
-      "sourceSha": "b5d9c22c25bd5497b487bb645dff5ad17f0600b4"
+      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -3240,14 +3256,10 @@
       "placement": "before-head-close"
     },
     "trainers/teatr-formul-daily.html": {
-      "beforeSha256": "9cb8a17c2c7916ed4048364120844fd51d86f89acee0a907f0092c609aa52028",
-      "afterSha256": "e9a4f7e9c9e4efb33ef2f593e3072c7a69de265727ceb51b446f10d621bb7eb8",
-      "placement": "before-head-close"
-    },
-    "trainers/trainers/long-division.html": {
-      "beforeSha256": "9f4455406285ed768e2082d2260929caf315baeb686a73e945d3c7924694b809",
-      "afterSha256": "1ca25b2d556104c73780a6cf54a32efda652aa84e9a98fd59a5412dd48a6edac",
-      "placement": "before-head-close"
+      "beforeSha256": "075e09d579f54504cb620b3a09d8ca0f2666d7c8d5cd5dd2d39ddad04cc3586e",
+      "afterSha256": "caa7f7a9d3296491282648de14f4f2b05c5914a3767254d50779828e36ff1aa9",
+      "placement": "before-head-close",
+      "sourceSha": "ef5ef25b70e6632dce52c2f01d2e20245c3e5442"
     },
     "trainers/trainers/long-multiplication.html": {
       "beforeSha256": "9e4c07bdb24a737f37ab90848de40268b347c886b7ec70fd74bbca2e64280a66",
@@ -3311,10 +3323,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "equations/linear-pilot/index.html": {
-      "beforeSha256": "47522fbf405730000dafa80e960dfc96ea2f8fb38157eaabec04cc847f15258c",
-      "afterSha256": "0f060f7572c3301f90247d5db61fe29593c2719c6e9fa505227a09af5b10ed05",
+      "beforeSha256": "88ef56aa219afe810f8d044e107774254db04a0754b4bf3d1622b6122869cd91",
+      "afterSha256": "443870755a038c7fb63a2ec2edd70cb001db9459fb55d45c109ff9b363c8ff8d",
       "placement": "before-head-close",
-      "sourceSha": "ee164aa1bcdbb1421510da73239db5e8af992115"
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/literacy/index.html": {
       "beforeSha256": "8f2cc6c0a23dc3990847e586ed02af1af76d91fdbe3fb9dda37a6f99f4ea1268",
@@ -3323,10 +3335,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "c3ddb0045cc745a09c64354a193b8ec5d2b27bcf6b23c105b629f9c3238f4ddb",
-      "afterSha256": "36f0d33a898ed9f847b70442fbca10c2e97338f564501b3e3bdf66fb53e88dab",
+      "beforeSha256": "a6f6f56fd682b2fc900dbe0d3750aaeb232ff114a20b5b8b20b7da2e87449e3f",
+      "afterSha256": "21cca43c366133c0b573a45aef7646059a8d2b91044a072b9686c08e08991a53",
       "placement": "before-head-close",
-      "sourceSha": "2fc93633c9818d9a07c0aa9550fb945e0d7cbdb3"
+      "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
@@ -3387,6 +3399,18 @@
       "beforeSha256": "af5ee30887c654f7c310672d671c1aa35a204292aec7e2f522b1acec06a2e23e",
       "afterSha256": "d930cd7c99548e1fef75f664f5d3262aa995a1256068492828cd748c7b6cbeca",
       "sourceSha": "2a0a4813b45e9eb394cf5d82d4624ba4b3753440"
+    },
+    "trainers/college-stereometry/solids-of-revolution/index.html": {
+      "beforeSha256": "a4b705e0ac4510b8307fd1d1ce3c1977bcb705aff26ac5a64adb4e219f28a97b",
+      "afterSha256": "17074569074bef943214987228bfbf4138bc1968ed0fbdf7af216a904403a7ec",
+      "placement": "before-head-close",
+      "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
+    },
+    "foundations/fraction-studio.html": {
+      "beforeSha256": "56c70503b61c2959fa0a3a66f304dbf860b2cff2d5c1c5d0e489c1ba0316ab16",
+      "afterSha256": "55260ff9ae1c5f3125c50c08023c70cf209a49244bb08c08e658459e2aa5c57f",
+      "placement": "before-head-close",
+      "sourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c"
     }
   },
   "provenance": {
@@ -3852,6 +3876,7 @@
     "topics/obyknovennye-drobi/index.html": "sitemap",
     "topics/oge-geometriya/index.html": "sitemap",
     "topics/procenty/index.html": "sitemap",
+    "topics/sechenie-kuba/index.html": "sitemap",
     "trainers/algebra-7/control-work.html": "sitemap",
     "trainers/arifmetika.html": "sitemap",
     "trainers/attestaciya-1-kurs.html": "sitemap",
@@ -4024,7 +4049,6 @@
     "trainers/task14-progressions-trainer.html": "sitemap",
     "trainers/task19-trainer.html": "sitemap",
     "trainers/teatr-formul-daily.html": "sitemap",
-    "trainers/trainers/long-division.html": "trainers/index.html",
     "trainers/trainers/long-multiplication.html": "trainers/index.html",
     "trainers/trenazher-mcko-linejka-progress.html": "sitemap",
     "trainers/turing-trainer-modular-v3.html": "sitemap",
@@ -4059,7 +4083,9 @@
     "trainers/college-stereometry/polyhedra-sections/index.html": "trainers/college-stereometry/index.html",
     "topics/metod-arzhenikova/index.html": "sitemap",
     "trainers/tyurin-statistics/discrete-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
-    "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)"
+    "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
+    "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
+    "foundations/fraction-studio.html": "index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -6981,6 +7007,263 @@
       "reason": "Preserve both historical journal source receipts and bind the exact reviewed HTML to its existing source commit on the current composition.",
       "bindingScope": "One per-page sourceSha; global base and all other bindings unchanged.",
       "boundary": "Exact committed source identity only; not mathematical or publication approval."
+    },
+    {
+      "sourceBaseSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41",
+      "previousSourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151",
+      "task": "docs/tasks/SEO_ARITHMETIC_HUB_FABLE_20261129.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/index.html"
+      ],
+      "reason": "Reviewed search title, description and main heading for the arithmetic exercise directory.",
+      "bindingScope": "One existing public page."
+    },
+    {
+      "sourceBaseSha": "c2ac7dc3dcb1c903658f8dc39d8a61005e9d18ab",
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "task": "docs/tasks/NUMBER_LINE_STATE_ROUNDTRIP_20261125.md",
+      "changedPaths": [
+        "trainers/negative-numbers-line.html"
+      ],
+      "reason": "Bind exact number-line adapter class-state canonicalization; preserve all other source bindings and navigator runtime.",
+      "bindingScope": "Per-page sourceSha; global base and exact shared navigator pair unchanged."
+    },
+    {
+      "sourceBaseSha": "6dd70649627297a7a7d94a2317c937a272c23677",
+      "previousSourceSha": "c2ac7dc3dcb1c903658f8dc39d8a61005e9d18ab",
+      "task": "docs/tasks/NUMBER_LINE_STATE_ROUNDTRIP_20261125.md",
+      "changedPaths": [
+        "trainers/negative-numbers-line.html"
+      ],
+      "reason": "Bind the reviewed number-line state and hint expiry through reconnect and control transfer.",
+      "bindingScope": "Per-page source binding for the shared number-line trainer."
+    },
+    {
+      "sourceBaseSha": "3d1fb25cc9d367f8ac8e2f629acd6d0c2369b166",
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "task": "docs/tasks/UNIFIED_SCHOOL_JOURNEY_20261124.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-meaning.html"
+      ],
+      "reason": "Bind the exact reviewed noscript paper prerequisite, leaving the interactive lesson and navigator scripts unchanged.",
+      "bindingScope": "Per-page sourceSha; global base and shared runtime unchanged.",
+      "boundary": "Exact committed source identity only; not mathematical or publication approval."
+    },
+    {
+      "sourceBaseSha": "3a23bc65bf7ba599b65d546887eaca05dcddbd34",
+      "previousSourceSha": "3d1fb25cc9d367f8ac8e2f629acd6d0c2369b166",
+      "task": "docs/tasks/UNIFIED_SCHOOL_JOURNEY_20261124.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-meaning.html"
+      ],
+      "reason": "Bind the four reviewed standalone fraction corrections; preserve the published bridge and existing navigator pair.",
+      "bindingScope": "Per-page sourceSha; global base and shared runtime unchanged.",
+      "boundary": "Exact committed source identity only; not mathematical or publication approval."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3",
+      "task": "docs/tasks/OGE_AREA_UNIT_ROWS_20261129.md",
+      "changedPaths": [
+        "trainers/oge-basics/units-area.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval.",
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "reason": "Bind the two reviewed square-unit area models and the independent conversion exercise.",
+      "bindingScope": "One existing public page."
+    },
+    {
+      "sourceBaseSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8",
+      "previousSourceSha": "2fc93633c9818d9a07c0aa9550fb945e0d7cbdb3",
+      "task": "PR #788",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "reason": "Reviewed eighth lesson course entrance; preserve exact navigator pair.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "task": "PR #789",
+      "changedPaths": [
+        "ege-profil/part-two/index.html",
+        "equations/linear-pilot/index.html",
+        "oge/geometry/task-15-external-angle.html",
+        "school/index.html",
+        "soviet-math/index.html",
+        "trainers/grade6-nok.html",
+        "trainers/negative-numbers-line.html",
+        "trainers/teatr-formul-daily.html"
+      ],
+      "reason": "Bind the reviewed teaching changes in the evening release to the exact source for each page.",
+      "bindingScope": "Eight existing public pages.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "7038ab58138b08e1b6bda7f28657640a7613551c",
+      "task": "PR #789",
+      "changedPaths": [
+        "foundations/fraction-studio.html"
+      ],
+      "reason": "Bind the reviewed 44 px homepage link in the fraction studio.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "ef5ef25b70e6632dce52c2f01d2e20245c3e5442",
+      "task": "PR #789",
+      "changedPaths": [
+        "trainers/teatr-formul-daily.html"
+      ],
+      "reason": "Bind the reviewed line endings in the added formula theatre scene.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "82d0b366a08c80078ab08e09362941b40565c160",
+      "task": "docs/tasks/PERCENT_PROPORTION_ASSEMBLY_20261202.md",
+      "changedPaths": [
+        "ege-baza/index.html",
+        "ege-baza/percent/index.html",
+        "ege-profil/index.html",
+        "trainers/oge-course/index.html"
+      ],
+      "reason": "Bind the four reviewed exam-course entrances to their exact committed HTML.",
+      "bindingScope": "Four existing public pages.",
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "sourceBaseSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db",
+      "previousSourceShas": {
+        "stereo-course/textbook/index.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+        "topics/index.html": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      },
+      "task": "docs/tasks/CUBE_SECTION_SEARCH.md",
+      "changedPaths": [
+        "stereo-course/textbook/index.html",
+        "topics/index.html"
+      ],
+      "reason": "The reviewed static cube lesson adds a catalog link and a textbook HTML fallback. Both existing public navigators are byte-for-byte unchanged.",
+      "bindingScope": "Per-page sourceSha only; other page bindings retain their original values."
+    },
+    {
+      "sourceBaseSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299",
+      "task": "docs/tasks/PROFILE_FIPI_CURRENT_AND_PROSPECTIVE_20261202.md",
+      "changedPaths": [
+        "ege-profil/index.html",
+        "laboratory/index.html"
+      ],
+      "reason": "Bind the reviewed links to the current exam course and the prospective FIPI model.",
+      "bindingScope": "Two existing public pages.",
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "b075abe379208ee36cd81ea366abfaa6065df53f",
+      "task": "docs/tasks/VILENKIN5_NUMBERED_YEAR_20261201.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "reason": "Bind the Vilenkin 5 year-course school entry and exact reviewed script list.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only; not external review or publication approval."
+    },
+    {
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "3eefd621849407c53013527cc72b7da6409a8423",
+      "task": "PR #806",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "reason": "Bind the authorized early-route teaching layer (points 1–22, exercises 1–176) to its reviewed exact HTML. Retain the exact original navigator pair and all negative mutation checks.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only.",
+      "previousBinding": {
+        "beforeSha256": "9539a3f97374f41fd9caa49b6d25c4922096afd7d52d5010184f66536839fb3c",
+        "afterSha256": "c0bb328d34008c12b721d0cd1e4efb8fa95aa56c75747335cbf5246c56c46e11",
+        "placement": "before-head-close"
+      }
+    },
+    {
+      "previousSourceSha": "81dd1b8f78d1043df5e4cae07da27aacf403815d",
+      "sourceBaseSha": "4ad4e2c30648e93427988d8c40eafb899c282c11",
+      "task": "PR #808",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "reason": "Bind the seven reviewed year-course cache-version updates, preserve exact navigator pair.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "229222e32e49440d0b594597c8e9779f23fa4097",
+      "task": "docs/tasks/ATANASYAN_7_8_ROUTE_BOARD_20261201.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval.",
+      "previousSourceSha": "4a7c2d1f1ef1c8fa7e97263269a74ce8df899772"
+    },
+    {
+      "previousSourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db",
+      "sourceBaseSha": "6f91281913f41376b5fda73f386cfa329f43bd8d",
+      "task": "PR #827 / #822 exact composition",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "reason": "Preserve the reviewed cube fallback and both links with the early-course styles and runtime. Both parent bindings retained; no new navigator.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only.",
+      "previousBinding": {
+        "beforeSha256": "a4e6d7c24cc7f0c873ca5b28dbfb3d47804bdce3d17b07e230c97fca776eede5",
+        "afterSha256": "945f39f913a7790ef5ab5a045b0d6010cb20284227c33b56b3ac84877a8ee2da",
+        "placement": "before-head-close",
+        "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
+      },
+      "otherParentBinding": {
+        "beforeSha256": "c87389367a85f53282e69fc1836f4742559a71a263cfd0c28b7fe936ab8827c0",
+        "afterSha256": "cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f",
+        "placement": "before-head-close",
+        "sourceSha": "3eefd621849407c53013527cc72b7da6409a8423"
+      }
+    },
+    {
+      "previousSourceSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299",
+      "sourceBaseSha": "06aebc52f852fad7f21a4de5d03293045296a457",
+      "task": "docs/tasks/PROFILE_16_DIRECT_WRITTEN_ENTRY_20261202.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "reason": "Bind the reviewed direct written finance entry while retaining the prospective FIPI model link.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "69e58d478f96053f64198926f8b8bcbf397ca180",
+      "previousSourceShas": {
+        "courses/vilenkin-6-part-1/textbook.html": "85310a0bfbf82425ce945856381f19f1d6bd9776",
+        "school/nikolsky10/index.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+        "topics/delenie-ugolkom/index.html": "dad2377d9d0249c74a31c504c7d6dd1f6d515151",
+        "topics/lineynye-uravneniya/index.html": "85310a0bfbf82425ce945856381f19f1d6bd9776",
+        "topics/obyknovennye-drobi/index.html": "cbe62ee1943415e6c777f0a40bedb500fabaff11",
+        "topics/oge-geometriya/index.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+        "topics/procenty/index.html": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      },
+      "task": "docs/tasks/SEO_LIVE_ENTRANCE_BINDINGS_20261202.md",
+      "changedPaths": [
+        "courses/vilenkin-6-part-1/textbook.html",
+        "school/nikolsky10/index.html",
+        "topics/delenie-ugolkom/index.html",
+        "topics/lineynye-uravneniya/index.html",
+        "topics/obyknovennye-drobi/index.html",
+        "topics/oge-geometriya/index.html",
+        "topics/procenty/index.html"
+      ],
+      "reason": "Bind the seven explicitly changed public HTML documents in PR #804 to their exact committed bytes. No teaching files, engines or tests changed by this binding maintenance.",
+      "bindingScope": "Per-page sourceSha only; global base, every other page and all previous receipts retained. Candidate provenance only, not publication or independent interaction approval."
     }
   ],
   "coverageUpdates": [
@@ -7138,6 +7421,30 @@
         "trainers/tyurin-statistics/sum-dependence-lab.html"
       ],
       "reason": "Two author-written canonical Tyurin learning laboratories; each already carries the exact existing public navigator pair. Add explicit browser inventory and sitemap coverage; preserve all prior bindings."
+    },
+    {
+      "sourceBaseSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8",
+      "task": "PR #788",
+      "addedPages": [
+        "trainers/college-stereometry/solids-of-revolution/index.html"
+      ],
+      "reason": "New authored public college stereometry lesson with the exact existing navigator pair."
+    },
+    {
+      "sourceBaseSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "task": "PR #789",
+      "addedPages": [
+        "foundations/fraction-studio.html"
+      ],
+      "reason": "Cover the public fraction studio linked from the homepage and listed in the sitemap."
+    },
+    {
+      "sourceBaseSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db",
+      "task": "docs/tasks/CUBE_SECTION_SEARCH.md",
+      "addedPages": [
+        "topics/sechenie-kuba/index.html"
+      ],
+      "reason": "Publish the cube section lesson with the shared public navigator."
     }
   ]
 }

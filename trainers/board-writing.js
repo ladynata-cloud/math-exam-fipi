@@ -7,7 +7,8 @@ const inkCanvas = document.createElement('canvas');
 const inkContext = inkCanvas.getContext('2d');
 let camera = { scale: 1, x: 0, y: 0 };
 let fitViewport = false, cameraPageId = null, activePointerId = null;
-let gestureStart = null, gestureTool = null, gesturePageId = null, panOrigin = null, textStyle = null;
+let followTeacherWriting = true, followedStroke = null;
+let gestureStart = null, gestureTool = null, gesturePageId = null, panOrigin = null, textDraft = null;
 let renderRequest = 0, sharedRedo = [], historyIdentity = '', pendingHistory = null;
 let historyTimer = null;
 let importingImage = false, messageTimer = null, imageImportEpoch = 0;
@@ -225,6 +226,35 @@ function background(kind) {
   line(56.5, first.y, 56.5, last.y, 'rgba(190,18,60,.35)');
 }
 
+// The sender and observer can have different screen sizes and independent cameras.
+// Follow ink in world coordinates, preserving the observer's scale and stored strokes.
+function followRemoteInk() {
+  if (!followTeacherWriting || shared.role !== 'student' || !shared.connected || canWrite() ||
+      activePointerId !== null || document.querySelector('dialog[open]')) return;
+  const stroke = current || page().strokes.at(-1);
+  if (!stroke) return;
+  const tip = stroke.kind === 'path' ? stroke.points?.at(-1) : stroke.end || stroke;
+  if (!Number.isFinite(tip?.x) || !Number.isFinite(tip?.y)) return;
+  let box = canvas.getBoundingClientRect();
+  if (box.width < 2 || box.height < 2) return;
+  // A thin strip of paper still intersects the viewport, but cannot show a line of writing.
+  const visibleHeight = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+  const lineArea = Math.min(96, box.height, innerHeight / 2);
+  if (stroke !== followedStroke && visibleHeight < lineArea) {
+    canvas.scrollIntoView({ block: 'center', behavior: 'instant' });
+    box = canvas.getBoundingClientRect();
+  }
+  followedStroke = stroke;
+  const left = Math.max(0, -box.left), right = Math.min(view.w, innerWidth - box.left);
+  const top = Math.max(0, -box.top), bottom = Math.min(view.h, innerHeight - box.top);
+  if (right <= left || bottom <= top) return;
+  const point = BoardInk.worldToScreen(tip, camera);
+  // Leave space for the next letters, without moving the page on every pointer event.
+  const insetX = Math.min(16, (right - left) / 4), insetY = Math.min(16, (bottom - top) / 4);
+  if (point.x < left + insetX || point.x > right - insetX) camera.x += (left + right) / 2 - point.x;
+  if (point.y < top + insetY || point.y > bottom - insetY) camera.y += (top + bottom) / 2 - point.y;
+}
+
 function render() {
   if (cameraPageId !== page().id) {
     cameraPageId = page().id;
@@ -232,6 +262,7 @@ function render() {
     fitViewport = false;
   }
   if (fitViewport && !drawing && !current) fitCamera();
+  followRemoteInk();
   background(page().bg);
   ctx.setTransform(dpr * camera.scale, 0, 0, dpr * camera.scale, dpr * camera.x, dpr * camera.y);
   const visibleStrokes = strokesWithPendingInk(page());
@@ -255,6 +286,7 @@ function scheduleRender() {
 function changeView(action) {
   if (activePointerId !== null) return;
   finishText();
+  if (shared.role === 'student' && !canWrite()) followTeacherWriting = false;
   fitViewport = action === 'fit';
   if (action === 'reset') camera = { scale: 1, x: 0, y: 0 };
   else if (action !== 'fit') camera = BoardInk.zoomAt(camera,
@@ -310,6 +342,7 @@ function move(event, final = false) {
   event.preventDefault();
   if (panOrigin) {
     const next = screenPoint(event);
+    if (shared.role === 'student' && !canWrite() && (next.x !== panOrigin.point.x || next.y !== panOrigin.point.y)) followTeacherWriting = false;
     camera = BoardInk.pan(panOrigin.camera, next.x - panOrigin.point.x, next.y - panOrigin.point.y);
     scheduleRender();
     return;
@@ -360,26 +393,29 @@ function up(event) {
 function openText(position) {
   const wr = wrap.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
   const screen = BoardInk.worldToScreen(position, camera);
-  textPoint = position;
+  textDraft = { ...newObjectMeta(), kind: 'text', tool: 'text', x: position.x, y: position.y,
+    color: color.value, size: +size.value };
   textInkContext = deliveryContext();
-  textStyle = { color: color.value, size: +size.value };
   editor.value = '';
   editor.style.left = `${cr.left - wr.left + Math.max(0, Math.min(screen.x, view.w - 180))}px`;
   editor.style.top = `${cr.top - wr.top + Math.max(0, Math.min(screen.y, view.h - 60))}px`;
   editor.style.maxWidth = `${Math.max(170, view.w - 20)}px`;
-  editor.style.color = textStyle.color;
-  editor.style.fontSize = `${Math.max(12, (textStyle.size * 3 + 12) * camera.scale)}px`;
+  editor.style.color = textDraft.color;
+  editor.style.fontSize = `${Math.max(12, (textDraft.size * 3 + 12) * camera.scale)}px`;
   editor.classList.remove('hidden');
   editor.focus();
+}
+
+function currentTextStroke() {
+  const value = editor.value.trim();
+  return textDraft && value && !editor.classList.contains('hidden') ? { ...textDraft, text: value } : null;
 }
 
 function finishText() {
   if (editor.classList.contains('hidden')) return;
   if ((!canWrite() && !textInkContext) || pendingHistory) { closeTextEditor(); return; }
-  const value = editor.value.trim();
-  if (value && textPoint) addStroke({ ...newObjectMeta(), kind: 'text', tool: 'text',
-    x: textPoint.x, y: textPoint.y, text: value, ...textStyle }, false, state.current, textInkContext);
-  textInkContext = null;
+  const stroke = currentTextStroke();
+  if (stroke) addStroke(stroke, false, state.current, textInkContext);
   closeTextEditor();
 }
 
@@ -509,6 +545,11 @@ function buttons() {
   color.disabled = size.disabled = !writable;
   $('undo').disabled = !historyWritable || !!pendingHistory || ownUndoIndex() < 0;
   $('redo').disabled = !historyWritable || !!pendingHistory || (shared.connected ? sharedRedo.length === 0 : page().redo.length === 0);
+  const followButton = $('followWriting');
+  if (followButton) {
+    followButton.hidden = shared.role !== 'student' || !shared.connected || canWrite();
+    followButton.setAttribute('aria-pressed', String(followTeacherWriting));
+  }
   $('clear').disabled = !historyWritable;
   $('addBoardImage').disabled = !writable || importingImage;
 }
@@ -546,6 +587,11 @@ function bindBoardWriting() {
   $('zoomOut').onclick = () => changeView('out');
   $('zoomReset').onclick = () => changeView('reset');
   $('fitBoard').onclick = () => changeView('fit');
+  $('followWriting')?.addEventListener('click', () => {
+    followTeacherWriting = !followTeacherWriting;
+    if (followTeacherWriting) { fitViewport = false; followedStroke = null; }
+    render();
+  });
   editor.onblur = finishText;
   editor.onkeydown = event => {
     if (event.key === 'Escape') { event.preventDefault(); closeTextEditor(); canvas.focus(); }
