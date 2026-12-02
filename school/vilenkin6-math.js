@@ -98,11 +98,64 @@ function generate(id,seed,M){
   else{const plus=key==='fraction-add';T(`Вычисли: ${F(u)} ${plus?'+':'−'} ${F(w)}.`,plus?add(u,w):sub(u,w),'fraction',{plus});commonDenominatorSteps(u.d,w.d);convertDenominatorSteps(u,w,lcd);const raw=plus?un+wn:un-wn;S('Числитель результата до сокращения?',raw,'Знаменатель уже общий и не меняется.');if(raw!==0&&gcd(Math.abs(raw),lcd)>1)commonDenominatorSteps(Math.abs(raw),lcd,'gcd');E(q(plus?u.n+w.n:u.n-w.n,u.d+w.d),'Знаменатели задают размер долей, их нельзя складывать.','fraction-lcd');}break;
  }
  case 'mixed-convert':case 'mixed-add':case 'mixed-subtract':case 'mixed-borrow':case 'whole-minus-fraction':{
-  const den=pick([5,7,8,9]),n1=R(1,den-2),n2=R(n1+1,den-1),whole=a+b;let u=q(whole*den+n1,den),w=q(b*den+n2,den);data.u=u;data.w=w;data.den=den;data.whole=whole;data.n1=n1;data.n2=n2;const mix=z=>Math.floor(z.n/z.d)+' '+z.n%z.d+'/'+z.d;
-  if(key==='mixed-convert'){const n=whole*den+n1;T(`Запиши ${whole} ${n1}/${den} неправильной дробью.`,u,'fraction');format='improper-fraction';S('Сколько долей в целой части?',whole*den,'Каждая единица содержит знаменатель долей.');S('Какой числитель получится после добавления дробной части?',n,'Складываем все доли.');}
-  else if(key==='mixed-add'){T(`Вычисли ${mix(u)} + ${mix(w)}.`,add(u,w),'fraction');S('Сумма целых частей?',whole+b,'Дробные части пока оставь отдельно.');S('Сумма дробных частей?',q(n1+n2,den),'Если сумма не меньше единицы, выдели целую часть.');}
-  else if(key==='whole-minus-fraction'){T(`Вычисли ${whole} − ${mix(w)}.`,sub(whole,w),'fraction',{u:q(whole)});S('Какую целую часть получим у уменьшаемого после занимания единицы?',whole-1,'Одну единицу превращаем в d/d.');S('Числитель дробной части уменьшаемого после занимания?',den,'В целой единице d долей по 1/d.');}
-  else{if(key==='mixed-subtract'){u=q(whole*den+n2,den);w=q(b*den+n1,den);data.u=u;data.w=w;}T(`Вычисли ${mix(u)} − ${mix(w)}.`,sub(u,w),'fraction');if(key==='mixed-borrow'){S('Целая часть уменьшаемого после занимания единицы?',whole-1,'Дробной части не хватает: уменьшаем целую на 1.');S('Числитель дробной части после занимания?',n1+den,'Одна целая даёт d/d, а не 1/d.');S('Числитель дробной части результата?',n1+den-n2,'Теперь долей хватает для вычитания.');}else{S('Разность целых частей?',whole-b,'Дробной части хватает, занимание не требуется.');S('Разность дробных частей?',q(n2-n1,den),'Одинаковые доли вычитаем по числителям.');}}break;
+  const whole=a+b,other=b,gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x);
+  const proper=[q(1,2),q(1,3),q(2,3),q(1,4),q(3,4),q(1,5),q(2,5),q(3,5),q(4,5),q(1,6),q(5,6),q(3,8),q(5,8),q(7,8),q(5,12),q(7,12)];
+  const mixed=(i,f)=>i+' '+f.n+'/'+f.d;
+  const den=pick([5,7,8,9]),n1=R(1,den-2),n2=R(n1+1,den-1);
+  let f=q(n1,den),g=q(n2,den);
+  if(key==='mixed-convert'){
+   const n=whole*den+n1,u=q(n,den);
+   T(`Запиши ${whole} ${n1}/${den} неправильной дробью.`,u,'fraction',{u,w:q(other*den+n2,den),den,whole,n1,n2});format='improper-fraction';
+   S('Сколько долей в целой части?',whole*den,'Каждая единица содержит столько долей, сколько указано в знаменателе.');S('Какой числитель получится после добавления дробной части?',n,'Складываем все доли.');
+  }else{
+   // Same-denominator examples first, then unlike denominators. Select only valid
+   // pairs: subtraction with and without borrowing, addition with and without carry.
+   if(seed%4!==0){
+    const choices=[];
+    for(const x of proper)for(const y of proper){
+     if(x.d===y.d)continue;
+     const cmp=x.n*y.d-y.n*x.d,carry=x.n*y.d+y.n*x.d>=x.d*y.d;
+     if(key==='mixed-add'?(seed%3===0? !carry:carry):key==='mixed-borrow'?cmp<0:key==='mixed-subtract'?cmp>=0:true)choices.push([x,y]);
+    }
+    [f,g]=pick(choices);
+   }else if(key==='mixed-subtract'){[f,g]=[g,f];}
+   else if(key==='mixed-add'&&seed%3===0){f=q(1,den);g=q(1,den);}
+   let u=add(whole,f),w=add(other,g);
+   if(key==='whole-minus-fraction'){u=q(whole);f=q(0);}
+   const lcd=f.d*g.d/gcd(f.d,g.d),un=f.n*lcd/f.d,wn=g.n*lcd/g.d;
+   const minus=key!=='mixed-add',borrow=minus&&un<wn,carry=!minus&&un+wn>=lcd;
+   T(`Вычисли ${key==='whole-minus-fraction'?whole:mixed(whole,f)} ${minus?'−':'+'} ${mixed(other,g)}.`,minus?sub(u,w):add(u,w),'fraction',{u,w,den:lcd,whole,other,n1:un,n2:wn});
+   const base={whole,other,den:lcd,un,wn,minus,borrow,carry};
+   function stage(prompt,answer,why,phase){S(prompt,answer,why);steps.at(-1).mixedWork={...base,phase};}
+   if(key!=='whole-minus-fraction'){
+    if(f.d!==g.d){commonDenominatorSteps(f.d,g.d);convertDenominatorSteps(f,g,lcd);}
+    else S('Какой общий знаменатель уже есть у обеих дробных частей?',lcd,'Знаменатели одинаковые. НОК равен этому знаменателю.');
+   }
+   if(minus){
+    stage('Хватает ли дробной части уменьшаемого? Ответь да или нет.',borrow?'нет':'да','Сравни числители после приведения к общему знаменателю.','compare');
+    if(borrow){
+     stage('Уменьши целую часть уменьшаемого на единицу. Сколько целых осталось?',whole-1,'Занимаем ровно одну целую единицу, а не превращаем всё число в неправильную дробь.','borrow-whole');
+     stage('Сколько долей со знаменателем '+lcd+' содержит одна целая единица?',lcd,'Одна целая единица равна '+lcd+'/'+lcd+'.','borrow-unit');
+     stage('Какой числитель получится после прибавления занятых долей?',un+lcd,'К исходному числителю прибавь знаменатель.','borrow-fraction');
+    }
+    stage('Найди разность целых частей.',whole-other-Number(borrow),'Вычитай целые части отдельно, учитывая занятую единицу.','whole-result');
+    stage('Найди числитель разности дробных частей.',un+(borrow?lcd:0)-wn,'Знаменатель не меняется.','fraction-result');
+   }else{
+    stage('Найди сумму целых частей.',whole+other,'Складывай целые отдельно от дробных частей.','whole-result');
+    stage('Найди числитель суммы дробных частей.',un+wn,'Складывай только числители.','fraction-result');
+    if(carry){
+     stage('Сколько целых единиц можно выделить из дробной суммы?',1,'Когда числитель не меньше знаменателя, выдели одну целую единицу.','carry-unit');
+     stage('Сколько целых частей получится после переноса единицы?',whole+other+1,'Прибавь выделенную единицу к сумме целых частей.','carry-whole');
+     stage('Какой числитель останется в дробной части?',un+wn-lcd,'Вычти один знаменатель из числителя дробной суммы.','carry-fraction');
+    }
+   }
+   const remainder=minus?un+(borrow?lcd:0)-wn:(un+wn)%lcd;
+   if(remainder>0&&gcd(remainder,lcd)>1){
+    const d=gcd(remainder,lcd);commonDenominatorSteps(remainder,lcd,'gcd');
+    S('Числитель после сокращения на НОД?',remainder/d,'Раздели числитель на НОД.');
+    S('Знаменатель после сокращения на НОД?',lcd/d,'Раздели знаменатель на тот же НОД.');
+   }
+  }break;
  }
  case 'fraction-times-int':case 'fraction-multiply':case 'fraction-cancel':case 'mixed-multiply':case 'fraction-area':case 'fraction-part':case 'fraction-remain':case 'fraction-of-remainder':case 'fraction-volume':{
   let u=q(a,b+9),w=q(c,b+3);data.u=u;data.w=w;
