@@ -1,0 +1,57 @@
+:root { color-scheme: light; font: 112.5%/1.5 system-ui, sans-serif; color: #1e312c; background: #f7f8f3; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, footer { background: #153f37; color: white; }
+nav, main, footer a { max-width: 48rem; margin: auto; padding: 1rem; }
+nav { display: flex; align-items: center; gap: 1.25rem; }
+a { color: #086051; text-underline-offset: .18em; }
+nav a, footer a { color: white; }
+footer a { display: block; }
+main { padding-bottom: 2rem; }
+.edition, .scope, .week-label { color: #4a6259; }
+h1 { font: 600 clamp(2rem, 7vw, 3.2rem)/1.1 Georgia, serif; margin: .4rem 0 .8rem; }
+h2 { font-size: 1.08rem; margin: .5rem 0; }
+.week { background: white; border: 1px solid #c5d4ca; border-radius: .65rem; margin: .65rem 0; }
+summary { cursor: pointer; }
+.week > summary { padding: .85rem 1rem; }
+.week-label { font-size: .85rem; }
+.week strong { display: block; font-size: 1.15rem; }
+.lesson { padding: 0 1rem 1rem; }
+.question { border-top: 1px solid #d9e4dd; padding: .9rem 0; }
+.question > p { margin: .4rem 0 .7rem; }
+.question form { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+input, button { font: inherit; min-height: 2.6rem; border-radius: .4rem; }
+input { width: 6.5rem; border: 1px solid #728479; padding: .3rem .6rem; }
+button { border: 0; padding: .3rem .85rem; background: #105b4e; color: white; cursor: pointer; }
+.hint { margin: .7rem 0; }
+.hint summary, .next { color: #105b4e; }
+.feedback:empty { display: none; }
+.feedback { font-weight: 600; }
+.solution { border-left: .2rem solid #29816b; padding-left: .7rem; }
+a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible { outline: .18rem solid #af570f; outline-offset: .15rem; }
+math { font-size: 1.12em; }
+
+#induction-practice { padding: .9rem; margin: 1rem 0; border: 1px solid #647787; border-radius: .6rem; }
+#induction-practice summary { cursor: pointer; font-weight: 650; }
+#induction-practice h3, #induction-practice h4 { margin: 1.35rem 0 .45rem; }
+#induction-practice .ind-formula { font-size: clamp(1.15rem, 4vw, 1.55rem); }
+#induction-practice .ind-model { width: min(100%, 17rem); margin: .4rem 0; }
+#induction-practice .ind-model svg { width: 100%; max-height: 14rem; display: block; }
+#induction-practice label, #induction-practice input, #induction-practice textarea { display: block; }
+#induction-practice label { margin: .6rem 0; }
+#induction-practice input[type=text], #induction-practice textarea { max-width: 100%; box-sizing: border-box; font: inherit; padding: .4rem; }
+#induction-practice input[type=text] { width: 7rem; }
+#induction-practice textarea { width: 100%; }
+#induction-practice button { font: inherit; min-height: 44px; padding: .35rem .7rem; cursor: pointer; }
+#induction-practice .ind-transfer { padding: .6rem 0; }
+#induction-practice .ind-print-answer { display: none; }
+@media print {
+  body:has(#week-4 #induction-practice[open]) main > :not(#week-4),
+  body:has(#week-4 #induction-practice[open]) #week-4 > summary,
+  body:has(#week-4 #induction-practice[open]) #week-4 .lesson > :not(#induction-practice),
+  body:has(#week-4 #induction-practice[open]) header, body:has(#week-4 #induction-practice[open]) footer,
+  #induction-practice button, #induction-practice input, #induction-practice textarea,
+  #induction-practice [role=status] { display: none; }
+  #induction-practice .ind-print-answer { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #induction-practice { border: 0; }
+}

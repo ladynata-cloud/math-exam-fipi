@@ -3411,6 +3411,12 @@
       "afterSha256": "55260ff9ae1c5f3125c50c08023c70cf209a49244bb08c08e658459e2aa5c57f",
       "placement": "before-head-close",
       "sourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c"
+    },
+    "courses/mordkovich-10/index.html": {
+      "beforeSha256": "26e253e7ef8e4a14a3d55041d0dac49a2d3b069134cae839aaac51392fe040fd",
+      "afterSha256": "8b8c3de6a94f972fd982fd57b250fd74f0d05c7991ad1160ce3c5349d1e9199c",
+      "placement": "before-head-close",
+      "sourceSha": "5b5697f12df41a49ea015b4a67bb3d7a36357895"
     }
   },
   "provenance": {
@@ -4085,7 +4091,8 @@
     "trainers/tyurin-statistics/discrete-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
-    "foundations/fraction-studio.html": "index.html"
+    "foundations/fraction-studio.html": "index.html",
+    "courses/mordkovich-10/index.html": "courses/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7445,6 +7452,14 @@
         "topics/sechenie-kuba/index.html"
       ],
       "reason": "Publish the cube section lesson with the shared public navigator."
+    },
+    {
+      "sourceBaseSha": "5b5697f12df41a49ea015b4a67bb3d7a36357895",
+      "task": "docs/tasks/MORDKOVICH10_SEMESTER_20261202.md",
+      "addedPages": [
+        "courses/mordkovich-10/index.html"
+      ],
+      "reason": "Cover the course practice linked from the public catalog and listed in the sitemap."
     }
   ]
 }
