@@ -3410,10 +3410,10 @@
       "sourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c"
     },
     "trainers/nikolsky7-2013/index.html": {
-      "beforeSha256": "79318f69fc01bc194f25029f7be814aeafe961f0466e0f8ff302ac8e5575a5eb",
-      "afterSha256": "466ee3a6709580639a043ed993be2e9d660077a2ed56fe6010757b183bb34cdb",
+      "beforeSha256": "87d7709af3eeab32118b91b7c07ff4c3f43684de41b7fcd7e20500807860d5f9",
+      "afterSha256": "54cf93deb5fe2bdb96d4c6d2ca3dce7920df86ee55047f15f4d8afad6573a0fd",
       "placement": "before-head-close",
-      "sourceSha": "7cc80da9cfadc6891d55b1ab037d123aeb7a8e1a"
+      "sourceSha": "f4ee109394681dccfdf9ee7a603bc5772693132a"
     }
   },
   "provenance": {
@@ -7263,6 +7263,16 @@
       ],
       "reason": "Verify the school entry containing both Vilenkin and Nikolsky course scripts.",
       "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "7cc80da9cfadc6891d55b1ab037d123aeb7a8e1a",
+      "sourceBaseSha": "f4ee109394681dccfdf9ee7a603bc5772693132a",
+      "task": "docs/tasks/NIKOLSKY7_SEMESTER_20261202.md",
+      "changedPaths": [
+        "trainers/nikolsky7-2013/index.html"
+      ],
+      "reason": "Bind the tested course entry after the exact-answer or home-navigation correction.",
+      "boundary": "Exact committed source identity only."
     }
   ],
   "coverageUpdates": [
