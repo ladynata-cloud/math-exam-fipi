@@ -382,9 +382,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/finance.html": {
-      "beforeSha256": "52a88b87260fa112486c0c22661d27052fcfe63edebddcb1cef9b845a6b85ac1",
-      "afterSha256": "50bd7a90bc24b7195380b9e6ad4cf71ce39f22f692b1ebbacfa987fa320f52ed",
-      "placement": "before-head-close"
+      "beforeSha256": "c1689493b09090d086c22b42c51db01bc7c8ed78d589e3dbc10d060a6fd95822",
+      "afterSha256": "c7d53066bc11f0c551f7368c07673877e62bf248a0712c638b20059daa234c2a",
+      "placement": "before-head-close",
+      "sourceSha": "a0403b9f5b0b508f645d16a52f41cdb97ef42d1d"
     },
     "ege-profil/trainers/functions-t1112.html": {
       "beforeSha256": "774663d15b54d7c50588c91cb566c881a48eec9b755050f17998b51e782a8324",
@@ -7264,6 +7265,18 @@
       ],
       "reason": "Bind the seven explicitly changed public HTML documents in PR #804 to their exact committed bytes. No teaching files, engines or tests changed by this binding maintenance.",
       "bindingScope": "Per-page sourceSha only; global base, every other page and all previous receipts retained. Candidate provenance only, not publication or independent interaction approval."
+    },
+    {
+      "sourceBaseSha": "a0403b9f5b0b508f645d16a52f41cdb97ef42d1d",
+      "previousSourceShas": {
+        "ege-profil/trainers/finance.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4"
+      },
+      "task": "docs/tasks/PROFILE16_REPAYMENT_PLANS_20261203.md",
+      "changedPaths": [
+        "ege-profil/trainers/finance.html"
+      ],
+      "reason": "Bind the finance trainer's single new lesson link to its reviewed source.",
+      "bindingScope": "Per-page sourceSha only; global base and all previous receipts retained."
     }
   ],
   "coverageUpdates": [
