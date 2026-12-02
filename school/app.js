@@ -85,7 +85,7 @@
   var w=part.mixedWork;if(!w)return '';
   var d=w.den,n=w.un,m=w.wn,phase=w.phase,borrow=w.borrow,minus=w.minus;
   function frac(a,b){return '<span class="v6-stacked-fraction" role="math" aria-label="'+esc(a)+' из '+esc(b)+'"><span>'+esc(a)+'</span><span>'+esc(b)+'</span></span>';}
-  function mixed(i,a){return '<span class="v6-mixed-whole">'+esc(i)+'</span> '+frac(a,d);}
+  function mixed(i,a){if(a===0)return esc(i);if(i===0)return frac(a,d);return '<span class="v6-mixed-whole">'+esc(i)+'</span> '+frac(a,d);}
   function strip(k,extra){var html='<div class="v6-mixed-strip" style="--cells:'+d+'" aria-hidden="true">';for(var j=0;j<d;j++)html+='<span class="'+(j<k?(extra?'borrowed':'filled'):'')+'"></span>';return html+'</div>';}
   var original=mixed(w.whole,n)+(minus?' − ':' + ')+mixed(w.other,m);
   var eq=original,visual='',label='';
@@ -95,20 +95,20 @@
   }else if(phase==='borrow-whole'||phase==='borrow-unit'||phase==='borrow-fraction'){
    label='Занимаем одну целую единицу';
    var whole=phase==='borrow-whole'&&!correct?'?':w.whole-1;
-   var unit=phase==='borrow-unit'&&!correct?'?':d;
+   var unit=phase==='borrow-whole'||phase==='borrow-unit'&&!correct?'?':d;
    eq=mixed(w.whole,n)+' = '+esc(whole)+' + '+frac(unit,d)+' + '+frac(n,d);
    visual='<div class="v6-mixed-bars"><div><b>Одна целая единица</b>'+strip(d,true)+'</div><div><b>Исходная дробная часть</b>'+strip(n,false)+'</div></div>';
    if(phase==='borrow-fraction')eq+=' = '+esc(w.whole-1)+' + '+frac(correct?n+d:'?',d);
   }else if(phase==='carry-unit'||phase==='carry-whole'||phase==='carry-fraction'){
    label='Из дробной суммы выделяем целую единицу';
    var sum=n+m,total=w.whole+w.other;
-   eq=esc(total)+' + '+frac(sum,d)+' = '+esc(phase==='carry-whole'&&!correct?'?':phase==='carry-unit'&&!correct?total:total+1)+' + '+frac(phase==='carry-fraction'&&!correct?'?':phase==='carry-unit'&&!correct?sum-d:sum-d,d);
+   eq=esc(total)+' + '+frac(sum,d)+' = '+esc(phase==='carry-whole'&&!correct?'?':phase==='carry-unit'&&!correct?total:total+1)+' + '+frac(phase!=='carry-fraction'||!correct?'?':sum-d,d);
    if(phase==='carry-unit'&&!correct)eq=esc(total)+' + '+frac(sum,d)+' = '+esc(total)+' + ? + '+frac('?',d);
    visual='<div class="v6-mixed-bars"><div><b>Одна целая единица</b>'+strip(d,true)+'</div><div><b>Остаток дробной части</b>'+strip(sum-d,false)+'</div></div>';
   }else{
    label='Целые части отдельно, дробные части отдельно';
    var leftWhole=w.whole-(borrow?1:0),leftNum=n+(borrow?d:0);
-   eq='('+esc(leftWhole)+(minus?' − ':' + ')+esc(w.other)+') '+(minus?' + ':' + ')+'('+frac(leftNum,d)+(minus?' − ':' + ')+frac(m,d)+')';
+   eq='('+esc(leftWhole)+(minus?' − ':' + ')+esc(w.other)+') '+' + '+'('+frac(leftNum,d)+(minus?' − ':' + ')+frac(m,d)+')';
   }
   return '<section class="v6-mixed-work"><p class="tiny">'+label+'</p><div class="v6-mixed-equation">'+eq+'</div>'+visual+'</section>';
  }
