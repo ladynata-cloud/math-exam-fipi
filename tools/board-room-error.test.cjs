@@ -1132,6 +1132,10 @@ test('a teacher link without its tab session retains new local writing privately
   try {
     const legacy = f.w.localStorage.getItem('mathexam.trainerBoard.v1');
     assert.equal(f.evaluate('missingTeacherRoomSession && canWrite() && !shared.roomId'),true);
+    const notice = f.w.document.getElementById('roomNoticeText').textContent;
+    assert.match(notice, /вкладка урока ещё открыта/);
+    assert.doesNotMatch(notice, /PNG|с текущими записями/);
+    assert.equal(f.w.document.getElementById('roomNoticeAction').hidden, false);
     f.evaluate("state.pages[0].strokes.push({kind:'text',text:'local only'})");
     assert.equal(f.evaluate('persistLocalBoard()'),true);
     const key=f.evaluate('sheetKey()');
