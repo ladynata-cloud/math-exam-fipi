@@ -1,4 +1,6 @@
 *.pdf
+!/topics/sechenie-kuba/worksheet.pdf
+!/topics/sechenie-kuba/teacher.pdf
 !/trainers/college-stereometry/lessons/Stereometriya_*.pdf
 !/downloads/trainers/college-stereometry-lesson-7/college-stereometry-lesson-7-homework.pdf
 !/pedagogam/raboty/**/*.pdf
