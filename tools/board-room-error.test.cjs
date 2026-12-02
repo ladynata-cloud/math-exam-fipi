@@ -519,6 +519,15 @@ for (const role of ['student', 'teacher', 'restored']) for (const message of TER
       const before = f.snapshot(), draft = copy(f.child.draft), navigationCount = f.child.navigations.length;
       socket.deliver('room:error', { message });
       assertDisconnected(f, role);
+      const notice = f.w.document.getElementById('roomNoticeText').textContent;
+      if (role === 'student') {
+        assert.match(notice, /Попросите учителя прислать новую ссылку/);
+        assert.doesNotMatch(notice, /PNG|Новая комната с текущими записями/);
+      } else {
+        for (const instruction of ['вкладку открытой', 'Скачать текущий вид PNG', 'Новая комната с текущими записями', 'новую ссылку']) {
+          assert.ok(notice.includes(instruction), instruction);
+        }
+      }
       assert.deepEqual(f.snapshot(), before);
       assert.deepEqual(f.child.draft, draft);
       assert.equal(f.child.navigations.length, navigationCount, 'terminal error does not reload the iframe');
