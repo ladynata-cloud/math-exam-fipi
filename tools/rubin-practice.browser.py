@@ -11,7 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-COUNTS = {94: 8, 74: 9, 54: 9, 29: 9, 5: 9}
+EDITIONS = {94: (7, 8), 74: (8, 9), 54: (9, 9), 29: (10, 9), 5: (11, 9)}
 REVISED = {'74-1.4', '54-2.7', '29-11', '29-12'}
 
 
@@ -185,10 +185,17 @@ if __name__ == '__main__':
             page.locator('#book-search').fill('Рубин')
             assert page.locator('#main .card').count() == 5
             seen = set()
-            for source, count in COUNTS.items():
+            for source, (grade, count) in EDITIONS.items():
                 url = entry + '#book/source-' + str(source)
                 page.goto(url)
                 page.wait_for_function("n => document.querySelectorAll('#main .skill-row').length === n", arg=count)
+                grade_link = page.get_by_role('link', name=f'Все общие темы · {grade} класс', exact=True)
+                grade_link.click()
+                expect(page).to_have_url(entry + f'?course={grade}#course/{grade}')
+                expect(page.locator('#main h1')).to_contain_text(f'{grade} класс')
+                page.go_back()
+                expect(page).to_have_url(url)
+                expect(grade_link).to_be_visible()
                 mapping = page.evaluate("(n)=>WorkshopCurriculum.books.find(b=>b.id==='source-'+n).mapping", source)
                 assert len({row['section'] for row in mapping}) == count
                 for index, row in enumerate(mapping):
