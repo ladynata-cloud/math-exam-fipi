@@ -1,0 +1,20 @@
+name: Numeric answer regression
+on:
+  pull_request:
+    paths:
+      - 'trainers/discovery-workshop.js'
+      - 'trainers/motion-grade6/course-core.js'
+      - 'trainers/tyurin-statistics/condition-data.js'
+      - 'tools/numeric-answer-regression.test.cjs'
+      - '.github/workflows/numeric-answer-regression.yml'
+permissions:
+  contents: read
+jobs:
+  answer-formats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node --test tools/numeric-answer-regression.test.cjs
