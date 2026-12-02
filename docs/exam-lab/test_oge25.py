@@ -3,7 +3,7 @@ from fractions import Fraction as F
 from playwright.sync_api import sync_playwright
 p=Path(__file__).with_name('oge25-parallel.html')
 math=0
-for a,b,l,r,n,d in [(15,5,6,8,48,1),(18,8,6,8,312,5),(24,9,9,12,594,5)]:
+for a,b,l,r,n,d in [(15,5,6,8,48,1),(18,8,6,8,312,5),(22,9,5,12,930,13)]:
     k=a-b; x=F(l*l,k); h=F(l*r,k); A=(0,0); B=(x,h); C=(x+b,h); D=(a,0); E=(k,0)
     assertions=[l*l+r*r==k*k,x*x+h*h==l*l,(a-C[0])**2+h*h==r*r, (A[0]-B[0])*(E[0]-B[0])+(A[1]-B[1])*(E[1]-B[1])==0, (E[0]-B[0],E[1]-B[1])==(D[0]-C[0],D[1]-C[1]),F((a+b)*h,2)==F(n,d),abs(sum(u[0]*v[1]-u[1]*v[0] for u,v in zip([A,B,C,D],[B,C,D,A])))/2==F(n,d)]
     assert all(assertions);math+=len(assertions)
@@ -30,8 +30,18 @@ with sync_playwright() as pw:
         page.locator('#next').click()
         ck(not page.locator('#reason').evaluate('element => element.readOnly'))
         ck(page.locator('#diagram polyline').count()==0);ck(page.locator('#hint').is_hidden());ck(page.locator('#answer').input_value()=='')
-        page.locator('#answer').fill('312/5');page.locator('#check').click();ck('Число верное' in page.locator('#feedback').inner_text());page.locator('#show').click();page.locator('#next').click()
-        page.locator('#answer').fill('100');page.locator('#check').click();ck('Проверь' in page.locator('#feedback').inner_text());page.locator('#answer').fill('118,8');page.locator('#check').click();ck('Число верное' in page.locator('#feedback').inner_text());page.locator('#show').click();page.locator('#next').click()
+        page.locator('#answer').fill('62,4');page.locator('#check').click();ck('Число верное' in page.locator('#feedback').inner_text());page.locator('#show').click();page.locator('#next').click()
+        ck('AD = 22' in page.locator('#condition').inner_text() and 'AB = 5' in page.locator('#condition').inner_text())
+        for wrong in ('118,8', '71,53846153846'):
+            page.locator('#answer').fill(wrong);page.locator('#check').click()
+            ck('Проверь' in page.locator('#feedback').inner_text())
+        ck('без округления' in page.locator('#feedback').inner_text())
+        page.locator('#answer').fill('1860 / 26');page.locator('#check').click()
+        ck('Число верное' in page.locator('#feedback').inner_text())
+        page.locator('#show').click()
+        ck(page.locator('#proof .fraction span').all_text_contents()==['60','13','930','13'])
+        ck(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        page.locator('#next').click()
         ck('3 из 3' in page.locator('#result').inner_text() and '1 из 2' in page.locator('#result').inner_text());notes = page.locator('#written li')
         ck(notes.count() == 3)
         ck(reason in notes.nth(0).inner_text())
