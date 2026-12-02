@@ -81,6 +81,37 @@
   }
   return '<div class="v6-factor-work" aria-label="Разложение на простые множители"><div class="v6-factor-columns">'+column(w.x,left,w.leftCount,'left')+column(w.y,right,w.rightCount,'right')+'</div>'+(matching?'<div class="v6-factor-legend"><span class="factor-common">Одинаковые множители</span><span class="factor-extra">Оставшиеся множители</span></div>':'<p class="tiny">Дели на простое число, пока слева не получится 1.</p>')+'</div>';
  }
+ function v6MixedWork(part,correct){
+  var w=part.mixedWork;if(!w)return '';
+  var d=w.den,n=w.un,m=w.wn,phase=w.phase,borrow=w.borrow,minus=w.minus;
+  function frac(a,b){return '<span class="v6-stacked-fraction" role="math" aria-label="'+esc(a)+' из '+esc(b)+'"><span>'+esc(a)+'</span><span>'+esc(b)+'</span></span>';}
+  function mixed(i,a){return '<span class="v6-mixed-whole">'+esc(i)+'</span> '+frac(a,d);}
+  function strip(k,extra){var html='<div class="v6-mixed-strip" style="--cells:'+d+'" aria-hidden="true">';for(var j=0;j<d;j++)html+='<span class="'+(j<k?(extra?'borrowed':'filled'):'')+'"></span>';return html+'</div>';}
+  var original=mixed(w.whole,n)+(minus?' − ':' + ')+mixed(w.other,m);
+  var eq=original,visual='',label='';
+  if(phase==='compare'){
+   label='После приведения к общему знаменателю';
+   visual='<div class="v6-mixed-bars"><div>'+frac(n,d)+strip(n,false)+'</div><div>'+frac(m,d)+strip(m,false)+'</div></div>';
+  }else if(phase==='borrow-whole'||phase==='borrow-unit'||phase==='borrow-fraction'){
+   label='Занимаем одну целую единицу';
+   var whole=phase==='borrow-whole'&&!correct?'?':w.whole-1;
+   var unit=phase==='borrow-unit'&&!correct?'?':d;
+   eq=mixed(w.whole,n)+' = '+esc(whole)+' + '+frac(unit,d)+' + '+frac(n,d);
+   visual='<div class="v6-mixed-bars"><div><b>Одна целая единица</b>'+strip(d,true)+'</div><div><b>Исходная дробная часть</b>'+strip(n,false)+'</div></div>';
+   if(phase==='borrow-fraction')eq+=' = '+esc(w.whole-1)+' + '+frac(correct?n+d:'?',d);
+  }else if(phase==='carry-unit'||phase==='carry-whole'||phase==='carry-fraction'){
+   label='Из дробной суммы выделяем целую единицу';
+   var sum=n+m,total=w.whole+w.other;
+   eq=esc(total)+' + '+frac(sum,d)+' = '+esc(phase==='carry-whole'&&!correct?'?':phase==='carry-unit'&&!correct?total:total+1)+' + '+frac(phase==='carry-fraction'&&!correct?'?':phase==='carry-unit'&&!correct?sum-d:sum-d,d);
+   if(phase==='carry-unit'&&!correct)eq=esc(total)+' + '+frac(sum,d)+' = '+esc(total)+' + ? + '+frac('?',d);
+   visual='<div class="v6-mixed-bars"><div><b>Одна целая единица</b>'+strip(d,true)+'</div><div><b>Остаток дробной части</b>'+strip(sum-d,false)+'</div></div>';
+  }else{
+   label='Целые части отдельно, дробные части отдельно';
+   var leftWhole=w.whole-(borrow?1:0),leftNum=n+(borrow?d:0);
+   eq='('+esc(leftWhole)+(minus?' − ':' + ')+esc(w.other)+') '+(minus?' + ':' + ')+'('+frac(leftNum,d)+(minus?' − ':' + ')+frac(m,d)+')';
+  }
+  return '<section class="v6-mixed-work"><p class="tiny">'+label+'</p><div class="v6-mixed-equation">'+eq+'</div>'+visual+'</section>';
+ }
  function v6NumberTheoryLinks(l){
   if(!l.v6Course||l.point<6||l.point>11)return '';
   return '<aside class="panel v6-prerequisite-links"><b>'+(l.point===7?'Сокращение и НОД':l.point===8||l.point>=9?'НОК и общий знаменатель':'Разложение на простые множители')+'</b><p>Разложи числа столбиком, сопоставь одинаковые множители. Для НОК возьми все множители одного числа и добавь недостающие из другого; для НОД — только общие.</p><div class="row"><a class="button quiet" href="/trainers/grade6-nok.html" target="_blank" rel="noopener noreferrer">НОК по шагам ↗</a><a class="button quiet" href="/trainers/grade6-nod.html" target="_blank" rel="noopener noreferrer">НОД по шагам ↗</a></div></aside>';
@@ -301,7 +332,7 @@
    (isLearn?'<section class="panel">'+(l.edition||(l.v6Course||l.v5Course||l.m9Course)?'':'<h2>Идея</h2><p>'+display(l.explanation)+'</p>')+'<p><b>Проверь мысль:</b> '+display(l.claim)+'</p><div class="row">'+button('Верно','claim','true','quiet')+button('Неверно','claim','false','quiet')+'</div><p id="claim-feedback" role="status"></p></section><div id="model" class="model"></div>':'<p class="tiny">'+(session.exposed?'Это условие уже открывалось: результат будет отмечен как работа со знакомым заданием.':'Успех с первой попытки без помощи отмечается как самостоятельный.')+'</p>')+
    ((l.v6Course||l.v5Course||l.m9Course)?'<p><a href="#'+(l.m9Course?'m9-unit/':l.v5Course?'v5-unit/':'v6-unit/')+l.point+'">← Занятия этого пункта</a></p>':'')+(isLearn?v6NumberTheoryLinks(l):'')+'<section class="panel" id="task-panel"><p class="eyebrow">'+(isLearn?'Решаем по шагам':'Решаем самостоятельно')+'</p><p class="question">'+display(t.prompt)+'</p>'+
    (isLearn&&(l.v6Course||l.v5Course||l.m9Course||l.m7Course)&&session.step?'<details class="v6-history"'+(l.m7Course?' open':'')+'><summary>Уже выполненные шаги ('+session.step+')</summary><ol>'+parts.slice(0,session.step).map(function(p,i){var value=session.answers&&session.answers[i]||(!isVilenkin(l.id)&&answerText(p));return '<li>'+display(p.inputPrompt||p.prompt)+(value?' <b>'+display(value)+'</b>':'')+'<p>'+display(p.why)+'</p></li>';}).join('')+'</ol></details>':'')+(isLearn?'<ol class="steps">'+parts.map(function(s,i){return '<li class="'+(i===session.step?'current':'')+'">'+(i+1)+'</li>';}).join('')+'</ol><h2>Шаг '+(session.step+1)+' из '+parts.length+'</h2><p>'+display(current.inputPrompt||current.prompt)+'</p>':'')+
-   (isLearn?v6FactorWork(current,session.correct):'')+'<form id="answer-form"><label for="answer" class="label">'+(t.unit&&!isLearn?'Ответ, '+esc(t.unit):'Твой ответ')+'</label><div class="answer-line"><input id="answer" autocomplete="off" autocapitalize="none" aria-describedby="format-note" '+(session.correct?'disabled':'')+'><button type="submit" '+(session.correct?'disabled':'')+'>Проверить</button></div><p class="tiny" id="format-note">'+display(formatNote(current))+'</p></form>'+
+   (isLearn?v6FactorWork(current,session.correct)+v6MixedWork(current,session.correct):'')+'<form id="answer-form"><label for="answer" class="label">'+(t.unit&&!isLearn?'Ответ, '+esc(t.unit):'Твой ответ')+'</label><div class="answer-line"><input id="answer" autocomplete="off" autocapitalize="none" aria-describedby="format-note" '+(session.correct?'disabled':'')+'><button type="submit" '+(session.correct?'disabled':'')+'>Проверить</button></div><p class="tiny" id="format-note">'+display(formatNote(current))+'</p></form>'+
    (session.message?'<div class="feedback '+(session.correct?'':'error')+'" role="status">'+display(session.message)+'</div>':'')+
    (session.remedy?'<p>'+button('Вернуться к основе: '+esc(C.byId[session.remedy].title),'prerequisite',session.remedy,'quiet')+'</p>':'')+'<div class="row section">'+(!session.correct?button('Подсказка','hint','','quiet'):'')+
    (session.correct?button(isLearn&&session.step<parts.length-1?'Следующий шаг':session.diagnostic?'Следующий вопрос':isLearn?'Перейти к тренировке':'Следующая задача','next'):'')+
