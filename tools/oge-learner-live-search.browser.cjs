@@ -29,6 +29,16 @@ const slugs=['delenie-ugolkom','obyknovennye-drobi','procenty','lineynye-uravnen
    const action=id=>card.locator('[data-action="'+id+'"]');
    const answer=()=>card.locator('.me-live-answer').innerText();
    const fill=(sel,v)=>card.locator(sel).fill(String(v));
+   // Exercise a physical Enter press as well as the original button path.
+   const submit = (field, buttonId) => width === 360
+    ? card.locator(field).press('Enter')
+    : action(buttonId).click();
+   async function advanceAfterFeedback() {
+    assert(await action('next').evaluate(button => button === document.activeElement));
+    if (width === 360) await action('next').press('Enter');
+    else await action('next').click();
+    assert.match(await card.innerText(), /Пример 2/);
+   }
    for(const slug of slugs){
     errors.length=0;
     await p.goto(base+'/topics/'+slug+'/',{waitUntil:'domcontentloaded'});
@@ -39,21 +49,21 @@ const slugs=['delenie-ugolkom','obyknovennye-drobi','procenty','lineynye-uravnen
     if(slug==='obyknovennye-drobi'){
      await action('den-12').click();assert.match(await answer(),/не самое маленькое/);
      await action('den-6').click();await fill('[data-first]',3);await fill('[data-second]',2);
-     await action('convert').click();await fill('[data-sum]',6);await action('sum').click();assert.match(await answer(),/Сложи 3 и 2/);
-     await fill('[data-sum]',5);await action('sum').click();assert.match(await answer(),/Верно/);
-     await action('next').click();assert.match(await card.innerText(),/Пример 2/);
+     await submit('[data-second]','convert');await fill('[data-sum]',6);await action('sum').click();assert.match(await answer(),/Сложи 3 и 2/);
+     await fill('[data-sum]',5);await submit('[data-sum]','sum');assert.match(await answer(),/Верно/);
+     await advanceAfterFeedback();
     }
     if(slug==='delenie-ugolkom'){
      await fill('[data-answer]',3);await action('check').click();assert.match(await answer(),/Пока нет/);
-     for(const x of [2,24,3,36,3,36,0]){await fill('[data-answer]',x);await action('check').click();}
-     assert.match(await answer(),/23 × 12 = 276/);await action('next').click();assert.match(await card.innerText(),/Пример 2/);
+     for(const x of [2,24,3,36,3,36,0]){await fill('[data-answer]',x);await submit('[data-answer]','check');}
+     assert.match(await answer(),/23 × 12 = 276/);await advanceAfterFeedback();
     }
     if(slug==='procenty'){
      await card.locator('input[type=range]').evaluate(el=>{el.value='25';el.dispatchEvent(new Event('input',{bubbles:true}));});
      assert.equal(await card.locator('.discount').count(),25);
      await action('target').click();await fill('[data-answer]',500);await action('price').click();assert.match(await answer(),/скидку, а не новую цену/);
-     await fill('[data-answer]',1500);await action('price').click();assert.match(await answer(),/платим 1500/);
-     await action('next').click();assert.match(await card.innerText(),/Пример 2/);
+     await fill('[data-answer]',1500);await submit('[data-answer]','price');assert.match(await answer(),/платим 1500/);
+     await advanceAfterFeedback();
     }
     if(slug==='lineynye-uravneniya'){
      await action('wrong').click();assert.match(await answer(),/только слева/);
