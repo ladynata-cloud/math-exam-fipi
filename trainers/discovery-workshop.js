@@ -235,7 +235,8 @@ function app(){
  $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true};
  $("next-step").onclick=()=>{si++;if(si>=cfg.steps(first()).length){finish();return}attempts=0;helped=mode==="solo"&&showModel;passed=false;renderStep()};
  $("to-practice").onclick=()=>startPractice("guided");$("restart").onclick=()=>startDiscovery();$("again").onclick=()=>startDiscovery();
- $("title").textContent=cfg.title;document.title=cfg.title+" · MathExam";$("level").textContent=cfg.level;$("intro").textContent=cfg.intro;$("advanced").href=cfg.link;$("advanced").textContent=cfg.linkLabel+" →";
+ if(Object.hasOwn(config,requestedTopic)) document.title=cfg.title+" · MathExam";
+ $("title").textContent=cfg.title;$("level").textContent=cfg.level;$("intro").textContent=cfg.intro;$("advanced").href=cfg.link;$("advanced").textContent=cfg.linkLabel+" →";
  const nav=$("topics");for(let [id,c] of Object.entries(config)){const a=elem("a","",c.title);a.href="?topic="+id;if(id===topic)a.setAttribute("aria-current","page");nav.append(a)}
  startDiscovery();
  // A learner arriving from the homepage has already tried this discovery.
