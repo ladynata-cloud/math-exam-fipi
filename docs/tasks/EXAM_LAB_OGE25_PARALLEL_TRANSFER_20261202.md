@@ -22,7 +22,7 @@ Only docs/exam-lab/oge25-parallel.html, docs/exam-lab/test_oge25.py and this spe
 
 ## Math and technical evidence
 Exact reference: d = AD−BC, right triangle legs AB and CD, h = AB×CD/d, S = (AD+BC)×h/2. Three fixtures: 48, 312/5, 594/5. Coordinates verify the parallelogram translation, both leg lengths, perpendicular vectors and polygon shoelace area independently. Local command: python docs/exam-lab/test_oge25.py (Python Playwright and /usr/bin/chromium required). 21/21 exact mathematics checks; 72/72 Chromium assertions at 320/390/768/1280 px using page.set_content of the HTML. Browser navigation via file:// blocked in execution environment; in-memory HTML was tested, not public URL. Checks cover malformed denominator, no construction initially, three hints, right-angle mark, no premature reveal without an idea or correct number, resetting state, accepted exact fraction and comma decimal, wrong answer guidance and separate independent transfer count. HTML blob bcac671104c824fee8effa69eff85ef3142fcf45 verified identical to local tested file. Full repo CI and live integration not yet checked; actual pupil proof and retention not measured. No claim of ready release.
- 
+
 ## External review
 Fable consultation requested: not run; FABLE_API_KEY absent in current execution environment, no authorized terminal in fuzzy space yodel. 0 calls, 0 attributable tokens and spending. No substitute API, no private data. When available: sanitized problem/solution/hint sequence, critique disclosure timing, alternate geometric strategies, check mathematical edge cases and compare prototype with contrasting method. Record actual provider/model/request/usage and review exact candidate; do not call this current pilot externally reviewed.
 
@@ -98,3 +98,9 @@ print(f'{checks}/{checks} exact assertions; {fixtures} rational nondegenerate tr
 ```
 
 Fable: вызовов 0, токенов 0, в текущей среде ключ отсутствует, browser connector требует исходного авторизованного контекста. Кредиты не приобретались. Не менять main, не выпускать без #807.
+
+## 3 декабря. Проверка письменных решений на уроке
+
+Перед открытием образца ученик записывает своё рассуждение. После открытия текст остаётся доступен для чтения. В итогах учитель видит все три исходные записи и число открытых подсказок по каждой задаче. Пустая запись обозначена явно. Итог можно распечатать перед перезапуском или закрытием страницы. Новая попытка очищает все записи.
+
+На содержимом, полученном по локальному HTTP, прошли 21 точная математическая проверка и 112 браузерных проверок при ширине 320, 390, 768 и 1280 пикселей. Учительский комплект дополнительно проверен 6146 точными утверждениями. Реальная проба на уроке и включение эксперимента в курс остаются отдельными этапами.
