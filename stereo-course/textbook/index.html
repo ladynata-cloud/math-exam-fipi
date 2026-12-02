@@ -3,7 +3,7 @@
 <title>Курс к учебнику Атанасяна · геометрия 10–11</title>
 <meta name="description" content="Курс к учебнику Атанасяна, геометрия 10–11, издание 2024: подписи к задачам, параграфам и главам, видимые пространственные модели, помощь на той же странице и обоснованные шаги решения. Готовые материалы отделены от ещё готовящихся.">
 <link rel="canonical" href="https://mathexam.space/stereo-course/textbook/">
-<link rel="stylesheet" href="../assets/task-scenes.css"><link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="../assets/task-scenes.css"><link rel="stylesheet" href="assets/style.css?v=20261201b">
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
@@ -17,13 +17,13 @@
   <p id="textbook-load-status" role="status">Загружаем материалы учебника…</p>
 </main></div>
 <noscript>Для интерактивных моделей нужен JavaScript.</noscript>
-<script src="../assets/math-text.js"></script><script src="../assets/task-scene-viewer.js"></script><script src="assets/engine.js"></script>
+<script src="../assets/math-text.js"></script><script src="../assets/task-scene-viewer.js"></script><script src="assets/early-practice-data.js?v=20261201b"></script><script src="assets/early-practice.js?v=20261201b"></script><script src="assets/early-course.js?v=20261201b"></script><script src="assets/engine.js?v=20261201b"></script>
 <script>
 'use strict';
 const textbookRoot=document.getElementById('textbook-app');
 const introductoryLesson=textbookRoot.firstElementChild;
 fetch('data/course.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Не удалось загрузить курс');return response.json();}).then(bundle=>{
- window.textbookApp=StereoTextbook.createApp(textbookRoot,bundle);
+ window.textbookApp=StereoTextbook.createApp(textbookRoot,{...bundle,earlyCourse:window.AtanasyanEarly});
 }).catch(()=>{
  textbookRoot.replaceChildren(introductoryLesson);
  document.getElementById('textbook-load-status').textContent='Каталог учебника сейчас не загрузился. Можно открыть задачу о кубе или обновить страницу.';

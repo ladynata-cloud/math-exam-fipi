@@ -921,10 +921,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "215296704e24b496cc6ab9b6c48c243d04ddb19becc0129c5d63565393b709cc",
-      "afterSha256": "f3ac86319ecb5c0a8bae00b67ef356cc5f9a52e7b49690edba167842fa0ac5e6",
+      "beforeSha256": "7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b",
+      "afterSha256": "d01e20adc325590b7e8e425be211796b0ae985ad569210dd3500c309b3c29c65",
       "placement": "before-head-close",
-      "sourceSha": "4a7c2d1f1ef1c8fa7e97263269a74ce8df899772"
+      "sourceSha": "229222e32e49440d0b594597c8e9779f23fa4097"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -2255,10 +2255,10 @@
       "placement": "before-head-close"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "42a19a7e9ffacf60fee4f37fd5a931b5cf615cb148051975fd1152e6645803b1",
-      "afterSha256": "f4d15bd1c0c1a39a615c80a3f15e1845fe071b28b8123ff241030c264436f2fd",
+      "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
+      "afterSha256": "761d3034881da8294f8ef77ef2de3bbe25ea34e1fb21d16e171f236740de51a0",
       "placement": "before-head-close",
-      "sourceSha": "81dd1b8f78d1043df5e4cae07da27aacf403815d"
+      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -2329,10 +2329,10 @@
       "placement": "before-head-close"
     },
     "stereo-course/textbook/index.html": {
-      "beforeSha256": "a4e6d7c24cc7f0c873ca5b28dbfb3d47804bdce3d17b07e230c97fca776eede5",
-      "afterSha256": "945f39f913a7790ef5ab5a045b0d6010cb20284227c33b56b3ac84877a8ee2da",
+      "beforeSha256": "39145d4ec33f8e4ad12da23f2b0b0394203e767bd1c5e2fc19a4c759555373f5",
+      "afterSha256": "52f253621a0e2243ee88cc948cbd9c34ea149bafe20a07ddb55c11ad22f7a9c9",
       "placement": "before-head-close",
-      "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
+      "sourceSha": "6f91281913f41376b5fda73f386cfa329f43bd8d"
     },
     "topics/delenie-ugolkom/index.html": {
       "beforeSha256": "0a178260dd91ed5759e44c769528fa848a057187b0ee38f13187c8094c228779",
@@ -7167,6 +7167,65 @@
       "reason": "Bind the Vilenkin 5 year-course school entry and exact reviewed script list.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only; not external review or publication approval."
+    },
+    {
+      "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "3eefd621849407c53013527cc72b7da6409a8423",
+      "task": "PR #806",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "reason": "Bind the authorized early-route teaching layer (points 1–22, exercises 1–176) to its reviewed exact HTML. Retain the exact original navigator pair and all negative mutation checks.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only.",
+      "previousBinding": {
+        "beforeSha256": "9539a3f97374f41fd9caa49b6d25c4922096afd7d52d5010184f66536839fb3c",
+        "afterSha256": "c0bb328d34008c12b721d0cd1e4efb8fa95aa56c75747335cbf5246c56c46e11",
+        "placement": "before-head-close"
+      }
+    },
+    {
+      "previousSourceSha": "81dd1b8f78d1043df5e4cae07da27aacf403815d",
+      "sourceBaseSha": "4ad4e2c30648e93427988d8c40eafb899c282c11",
+      "task": "PR #808",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "reason": "Bind the seven reviewed year-course cache-version updates, preserve exact navigator pair.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "229222e32e49440d0b594597c8e9779f23fa4097",
+      "task": "docs/tasks/ATANASYAN_7_8_ROUTE_BOARD_20261201.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval.",
+      "previousSourceSha": "4a7c2d1f1ef1c8fa7e97263269a74ce8df899772"
+    },
+    {
+      "previousSourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db",
+      "sourceBaseSha": "6f91281913f41376b5fda73f386cfa329f43bd8d",
+      "task": "PR #827 / #822 exact composition",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "reason": "Preserve the reviewed cube fallback and both links with the early-course styles and runtime. Both parent bindings retained; no new navigator.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only.",
+      "previousBinding": {
+        "beforeSha256": "a4e6d7c24cc7f0c873ca5b28dbfb3d47804bdce3d17b07e230c97fca776eede5",
+        "afterSha256": "945f39f913a7790ef5ab5a045b0d6010cb20284227c33b56b3ac84877a8ee2da",
+        "placement": "before-head-close",
+        "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
+      },
+      "otherParentBinding": {
+        "beforeSha256": "c87389367a85f53282e69fc1836f4742559a71a263cfd0c28b7fe936ab8827c0",
+        "afterSha256": "cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f",
+        "placement": "before-head-close",
+        "sourceSha": "3eefd621849407c53013527cc72b7da6409a8423"
+      }
     }
   ],
   "coverageUpdates": [
