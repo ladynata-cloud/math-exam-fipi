@@ -159,6 +159,37 @@ function controls(q){
  const singleDigit=state.view!=='learn'&&q.kind==='digit';
  return '<div class="lm-answer-row"><input id="lm-answer" class="lm-answer" inputmode="'+(singleDigit?'numeric':'decimal')+'" autocomplete="off" maxlength="4000" aria-label="'+(singleDigit?'Одна цифра от 0 до 9':'Ваш ответ')+'" placeholder="'+(singleDigit?'Одна цифра':'Ваш ответ')+'" value="'+esc(raw())+'"'+disabled+'><span>'+esc(q.unit||'')+'</span><button type="button" class="lm-primary" id="lm-check"'+disabled+'>Проверить</button></div>';
 }
+// This diagram is scratch work. Only the independent answer goes through the learning bridge.
+let areaRows=null;
+function mountAreaDiagram(){
+ const panel=host.querySelector('[data-area-rows]');
+ if(!panel)return;
+ const grid=panel.querySelector('[data-area-grid]'),action=name=>panel.querySelector('[data-area-action="'+name+'"]');
+ if(!areaRows || areaRows.seed!==spec.seed)areaRows={seed:spec.seed,rows:0,metre:false};
+ const cells=Array.from({length:100},()=>grid.appendChild(document.createElement('span')));
+ const row=action('row'),all=action('all'),reset=action('reset'),scale=action('scale');
+ if(readOnly){
+  panel.querySelector('.area-model-buttons').hidden=true;
+  scale.hidden=true;
+  panel.querySelector('[data-area-count]').textContent='Модель состоит из десяти рядов по десять клеток.';
+  return;
+ }
+ function paint(){
+  const {rows,metre}=areaRows;
+  panel.querySelector('[data-area-heading]').textContent='Квадрат со стороной 1 '+(metre?'м':'дм');
+  panel.querySelector('[data-area-unit]').textContent=metre?'Теперь одна клетка — квадрат площадью 1 дм² со стороной 10 см.':'Каждая клетка — квадрат со стороной 1 см. В одном ряду их десять.';
+  cells.forEach((cell,i)=>cell.classList.toggle('filled',i<rows*10));
+  panel.querySelector('[data-area-count]').textContent=rows?'Рядов: '+rows+' из 10. Площадь закрашенной части: '+rows+' × 10 = '+(rows*10)+(metre?' дм².':' см².'):'Добавьте первый ряд.';
+  row.disabled=all.disabled=rows===10;reset.disabled=rows===0;
+  scale.hidden=rows!==10&&!metre;
+  scale.textContent=metre?'Вернуться к квадрату со стороной 1 дм':'Рассмотреть квадрат со стороной 1 м';
+ }
+ row.onclick=()=>{areaRows.rows=Math.min(10,areaRows.rows+1);paint();};
+ all.onclick=()=>{areaRows.rows=10;paint();};
+ reset.onclick=()=>{areaRows.rows=0;paint();};
+ scale.onclick=()=>{areaRows.metre=!areaRows.metre;areaRows.rows=areaRows.metre?0:10;paint();};
+ paint();
+}
 function render(focus){
  if(!spec)return;
  const previous=host.contains(document.activeElement)?{node:document.activeElement,id:document.activeElement.id,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd}:null;
@@ -187,6 +218,7 @@ function render(focus){
  const reference=state.referenceOpen?'<div class="lm-reference">'+(spec.contentId==='multiplication-division/long-division-quotient-digit'?'Умножай на цифры от 0 до 9. Получилось больше нашего числа — цифра не подходит. Из остальных результатов бери самый большой. Ровно столько же — тоже подходит.':displayText(spec.rule))+'</div>':'';
  const rail=learn?'<div class="lm-rail">'+spec.lessons.map((l,i)=>'<button data-lesson="'+i+'" class="'+(state.lessonIndex===i?'lm-selected':'')+'"'+disabled+'>'+(state.lessonChecked[i]?'✓ ':'')+esc(shownLesson(i).short)+'</button>').join('')+'</div>':'';
  host.innerHTML='<div class="lm-header"><div><h1>'+esc(shownTitle())+'</h1></div></div>'+(readOnly?'<p class="lm-readonly-note">Наблюдение. Вы видите текущую работу. Управление включается на доске преподавателя.</p>':'')+'<div class="lm-layout"><section class="lm-card">'+content+'</section></div><details id="lm-tools" class="lm-secondary"'+(toolsOpen||state.referenceOpen?' open':'')+'><summary>Тема и другие действия</summary><div class="lm-label">'+courseLabel()+'</div>'+nav+reference+rail+(!done?'<div class="lm-actions"><button id="lm-new"'+disabled+'>Запросить другое условие</button></div>':'')+'</details><details id="lm-notes" class="lm-secondary"'+(notesOpen?' open':'')+'><summary>Мои записи</summary><p class="lm-muted">'+(local?'Записи сохраняются в этом браузере.':'Можно записать вычисления или вопрос. Преподаватель увидит их.')+'</p><label for="lm-note">Заметки к решению</label><textarea id="lm-note" class="lm-note" maxlength="4000"'+(readOnly?' readonly':'')+'>'+esc(state.note)+'</textarea></details>';
+ if(learn && spec.contentId==='units-area' && state.lessonIndex===1)mountAreaDiagram();
  // Without the optional helper, an observer needs only the serialized view.
  if(staticObservation)return;
  mountHelp();

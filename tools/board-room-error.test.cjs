@@ -1149,3 +1149,41 @@ test('a teacher link without its tab session retains new local writing privately
     assert.equal(f.w.localStorage.getItem('mathexam.trainerBoard.v1'),legacy);
   } finally { f.close(); }
 });
+
+
+test('the two historical documents still accept bare snapshots, while their SDK replacements hydrate after delayed ready', async () => {
+  for (const trainer of ['negative-numbers-line','linear-inequalities-stepwise']) {
+    const trainerUrl = trainer + '.html';
+    const registry = { ...REGISTRY, trainers: [{...REGISTRY.trainers[0], trainerId:trainer, file:'trainers/'+trainerUrl, allowLegacyHtml:true}] };
+    for (const sdk of [false,true]) {
+      const f = await createBoardFixture({trainer,trainerUrl,registry});
+      try {
+        if (sdk) f.frame.contentWindow.MathExamBoard = {PROTOCOL_VERSION:1, register() {}};
+        const socket = f.socket();
+        socket.deliver('connect');
+        f.accept(socket);
+        await tick();
+        f.frame.onload();
+        const type = name => f.child.messages.filter(m => m.type === 'mathexam:'+name);
+        f.evaluate('requestTrainerState()');
+        assert.equal(type('request-trainer-state').some(m => !m.bridgeInstanceId),!sdk);
+        socket.deliver('control:changed',{control:'fixture-teacher',controlVersion:5});
+        assert.equal(f.evaluate('canWrite()'),false);
+        const state = {instrHtml:'<strong>Решите пример</strong>',value:'8'};
+        socket.deliver('board:trainer-state-change',{trainerId:trainer, trainer, state});
+        assert.equal(type('apply-trainer-state').some(m => !m.bridgeInstanceId),!sdk);
+        if (sdk) {
+          f.sendFrame('mathexam:trainer-ready');
+          await tick();
+          assert.equal(type('hydrate').length,1,JSON.stringify({trainer,sdk,status:f.status(),session:f.evaluate('bridgeSession?.hydrated'),candidate:f.evaluate('!!readyCandidate')}));
+          const hydrate = type('hydrate')[0];
+          assert.equal(hydrate.mode,'state');
+          assert.equal(hydrate.state.instructionText,'Решите пример');
+          assert.equal(hydrate.state.value,'8');
+          assert.ok(!Object.hasOwn(hydrate.state,'instrHtml'));
+          assert.equal(hydrate.bridgeInstanceId,f.child.instanceId);
+        } else assert.deepEqual(type('apply-trainer-state').at(-1).state,state);
+      } finally { f.dom.window.close(); }
+    }
+  }
+});

@@ -295,7 +295,7 @@ async function homepageEntry(browser, width) {
   try {
     await page.goto(base + '/', {waitUntil:'load'});
     await fits(page, 'homepage ' + width);
-    assert.match(await page.locator('.hero-inner .kicker').innerText(), /5–11 классы.*Бесплатно/i);
+    assert.match(await page.locator('.home-picker .picker-kicker').innerText(), /5–11 классы.*Бесплатно/i);
     assert.equal(await page.locator('.home-directions article').count(),7);
     for(const href of ['/trainers/','/foundations/','/courses/','/oge/','/ege-baza/','/ege-profil/','/geometry-course/']) {
       assert(await page.locator('a[href="'+href+'"]').first().isVisible(), 'home direction '+href);
@@ -306,8 +306,8 @@ async function homepageEntry(browser, width) {
     assert.equal(await vprCard.locator('a.go[href="/vpr/"]').count(), 1);
     assert(await vprCard.locator('a.go[href="/vpr/"]').isVisible(), 'the VPR course catalogue is reachable from its card');
     assert.equal(await page.locator('script[src*="oge-home"],script[src*="three.min.js"]').count(),0);
-    await inViewport(page, '.hero-inner .kicker', 'homepage mathematics offer');
-    await inViewport(page, '.hero-inner h1', 'homepage heading');
+    await inViewport(page, '.home-picker .picker-kicker', 'homepage mathematics offer');
+    await inViewport(page, '#home-title', 'homepage heading');
     assert.deepEqual(await page.locator('.lesson-entry .actions a').evaluateAll(links => links.map(a => a.getAttribute('href'))), entries.map(entry => entry.route));
     await screenshot(page, `homepage-${width}-initial`);
     for (const entry of entries) {

@@ -1,0 +1,19 @@
+#jump-launch {margin-top:.6rem}
+#lcm-jumps {scroll-margin-top:1rem}
+#lcm-jumps[hidden] {display:none}
+#lcm-jumps [data-jump] {display:block;width:100%;border:2px solid #acd2bb;background:#f2f8f4;border-radius:14px;color:#194c37;text-align:left;margin:.5rem 0;padding:.55rem .75rem;touch-action:manipulation;font-size:1rem}
+#lcm-jumps [data-jump="1"] {border-color:#b4c8e1;background:#f3f7fb;color:#214d7c}
+#lcm-jumps output {float:right;font-weight:750}
+#lcm-jumps svg {display:block;width:100%;height:auto;max-height:5rem;overflow:visible}
+#lcm-jumps svg text {fill:#394740;font:15px system-ui,sans-serif}
+#lcm-jumps .jl-axis {stroke:#849689;stroke-width:1.5}
+#lcm-jumps .jl-arc {fill:none;stroke:currentColor;stroke-width:2.5}
+#lcm-jumps .jl-landing,#lcm-jumps .jl-current {fill:currentColor}
+#lcm-jumps .jump-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+#lcm-jumps button {min-height:44px}
+#lcm-jumps [role="status"] {min-height:1.5em}
+
+#lcm-jumps [hidden] {display:none!important}
+#lcm-jumps form {display:block}
+#lcm-jumps form input {display:block;margin:.7rem 0}
+#lcm-jumps [data-tally] {font-size:1rem}
