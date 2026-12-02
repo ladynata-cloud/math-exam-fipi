@@ -63,6 +63,24 @@
   }
   return out+esc(source.slice(last));
  }
+ function v6FactorWork(part,correct){
+  var w=part.factorWork;if(!w)return '';
+  function factors(n){var a=[];for(var p=2;p*p<=n;p++){while(n%p===0){a.push(p);n/=p;}}if(n>1)a.push(n);return a;}
+  var left=factors(w.x),right=factors(w.y),matchLeft=[],matchRight=[],used=new Set();
+  left.forEach(function(p,i){var j=right.findIndex(function(q,k){return q===p&&!used.has(k);});if(j>=0){used.add(j);matchLeft.push(i);matchRight.push(j);}});
+  var matching=w.phase!=='divide';
+  function column(n,parts,count,side){
+   var shown=Math.min(parts.length,count+(correct&&w.phase==='divide'&&w.side===side?1:0)),rows='',remaining=n;
+   for(var i=0;i<shown;i++){
+    var common=(side==='left'?matchLeft:matchRight).includes(i),cls=matching?(common?' factor-common':' factor-extra'):'';
+    rows+='<div class="v6-factor-row"><span>'+remaining+'</span><span class="v6-factor-chip'+cls+'">'+parts[i]+'</span></div>';
+    remaining/=parts[i];
+   }
+   rows+='<div class="v6-factor-row"><span>'+remaining+'</span><span>'+(remaining!==1&&w.side===side&&!correct?'?':'')+'</span></div>';
+   return '<div class="v6-factor-col"><strong>'+n+'</strong><div>'+rows+'</div></div>';
+  }
+  return '<div class="v6-factor-work" aria-label="Разложение на простые множители"><div class="v6-factor-columns">'+column(w.x,left,w.leftCount,'left')+column(w.y,right,w.rightCount,'right')+'</div>'+(matching?'<div class="v6-factor-legend"><span class="factor-common">Одинаковые множители</span><span class="factor-extra">Оставшиеся множители</span></div>':'<p class="tiny">Дели на простое число, пока слева не получится 1.</p>')+'</div>';
+ }
  function v6NumberTheoryLinks(l){
   if(!l.v6Course||l.point<6||l.point>11)return '';
   return '<aside class="panel v6-prerequisite-links"><b>'+(l.point===7?'Сокращение и НОД':l.point===8||l.point>=9?'НОК и общий знаменатель':'Разложение на простые множители')+'</b><p>Разложи числа столбиком, сопоставь одинаковые множители. Для НОК возьми все множители одного числа и добавь недостающие из другого; для НОД — только общие.</p><div class="row"><a class="button quiet" href="/trainers/grade6-nok.html" target="_blank" rel="noopener noreferrer">НОК по шагам ↗</a><a class="button quiet" href="/trainers/grade6-nod.html" target="_blank" rel="noopener noreferrer">НОД по шагам ↗</a></div></aside>';
@@ -283,7 +301,7 @@
    (isLearn?'<section class="panel">'+(l.edition||(l.v6Course||l.v5Course||l.m9Course)?'':'<h2>Идея</h2><p>'+display(l.explanation)+'</p>')+'<p><b>Проверь мысль:</b> '+display(l.claim)+'</p><div class="row">'+button('Верно','claim','true','quiet')+button('Неверно','claim','false','quiet')+'</div><p id="claim-feedback" role="status"></p></section><div id="model" class="model"></div>':'<p class="tiny">'+(session.exposed?'Это условие уже открывалось: результат будет отмечен как работа со знакомым заданием.':'Успех с первой попытки без помощи отмечается как самостоятельный.')+'</p>')+
    ((l.v6Course||l.v5Course||l.m9Course)?'<p><a href="#'+(l.m9Course?'m9-unit/':l.v5Course?'v5-unit/':'v6-unit/')+l.point+'">← Занятия этого пункта</a></p>':'')+(isLearn?v6NumberTheoryLinks(l):'')+'<section class="panel" id="task-panel"><p class="eyebrow">'+(isLearn?'Решаем по шагам':'Решаем самостоятельно')+'</p><p class="question">'+display(t.prompt)+'</p>'+
    (isLearn&&(l.v6Course||l.v5Course||l.m9Course||l.m7Course)&&session.step?'<details class="v6-history"'+(l.m7Course?' open':'')+'><summary>Уже выполненные шаги ('+session.step+')</summary><ol>'+parts.slice(0,session.step).map(function(p,i){var value=session.answers&&session.answers[i]||(!isVilenkin(l.id)&&answerText(p));return '<li>'+display(p.inputPrompt||p.prompt)+(value?' <b>'+display(value)+'</b>':'')+'<p>'+display(p.why)+'</p></li>';}).join('')+'</ol></details>':'')+(isLearn?'<ol class="steps">'+parts.map(function(s,i){return '<li class="'+(i===session.step?'current':'')+'">'+(i+1)+'</li>';}).join('')+'</ol><h2>Шаг '+(session.step+1)+' из '+parts.length+'</h2><p>'+display(current.inputPrompt||current.prompt)+'</p>':'')+
-   '<form id="answer-form"><label for="answer" class="label">'+(t.unit&&!isLearn?'Ответ, '+esc(t.unit):'Твой ответ')+'</label><div class="answer-line"><input id="answer" autocomplete="off" autocapitalize="none" aria-describedby="format-note" '+(session.correct?'disabled':'')+'><button type="submit" '+(session.correct?'disabled':'')+'>Проверить</button></div><p class="tiny" id="format-note">'+display(formatNote(current))+'</p></form>'+
+   (isLearn?v6FactorWork(current,session.correct):'')+'<form id="answer-form"><label for="answer" class="label">'+(t.unit&&!isLearn?'Ответ, '+esc(t.unit):'Твой ответ')+'</label><div class="answer-line"><input id="answer" autocomplete="off" autocapitalize="none" aria-describedby="format-note" '+(session.correct?'disabled':'')+'><button type="submit" '+(session.correct?'disabled':'')+'>Проверить</button></div><p class="tiny" id="format-note">'+display(formatNote(current))+'</p></form>'+
    (session.message?'<div class="feedback '+(session.correct?'':'error')+'" role="status">'+display(session.message)+'</div>':'')+
    (session.remedy?'<p>'+button('Вернуться к основе: '+esc(C.byId[session.remedy].title),'prerequisite',session.remedy,'quiet')+'</p>':'')+'<div class="row section">'+(!session.correct?button('Подсказка','hint','','quiet'):'')+
    (session.correct?button(isLearn&&session.step<parts.length-1?'Следующий шаг':session.diagnostic?'Следующий вопрос':isLearn?'Перейти к тренировке':'Следующая задача','next'):'')+
