@@ -106,6 +106,69 @@ def diagnostic_to_practice(page):
     assert '10 ответов' in start.inner_text()
 
 
+def accidental_reload(page):
+    start = page.get_by_role('button', name='Решить вариант')
+    skip = page.get_by_role('button', name='Пропустить', exact=True)
+    send = page.get_by_role('button', name='Ответить и далее')
+    variants_before = page.evaluate('Daily.variants')
+    start.click()
+    signature = """S.variant.items.map(({sub,prob:p})=>[sub,p.cap,p.display,p.answer,p.steps,
+        typeof p.scene === 'function' ? p.scene(0,false) : null])"""
+    original = page.evaluate(signature)
+    page.locator('#vinp').fill(str(original[0][3]['v']))
+    send.click()
+    page.locator('#vinpN').fill('−12')
+    page.locator('#vinpD').fill('−')
+    page.reload()
+    assert page.locator('.var-pnum').count() == 1, 'Обновление потеряло незавершённый вариант'
+    assert page.locator('.var-pnum').inner_text() == '2 / 10'
+    assert page.evaluate(signature) == original
+    assert page.locator('#vinpN').input_value() == '−12'
+    assert page.locator('#vinpD').input_value() == '−'
+    page.locator('#vinpD').fill('997')
+    send.click()
+    skip.click()  # №2.2
+    assert page.locator('.var-pnum').inner_text() == '4 / 10'
+    page.reload()
+    assert page.evaluate(signature) == original
+    assert page.locator('.var-pnum').inner_text() == '4 / 10'
+    assert page.evaluate('Daily.variants') == variants_before
+    # A fresh tab has its own attempt, even within the same browser context.
+    other = page.context.new_page()
+    other.goto(page.url)
+    assert other.get_by_role('button', name='Решить вариант').is_visible()
+    other.close()
+    for _ in range(7):
+        skip.click()
+    assert page.locator('.vr-big').inner_text() == '1'
+    rows = page.locator('.vr-row')
+    assert rows.nth(0).locator('.vr-ic').inner_text() == '✓'
+    assert rows.nth(1).locator('.vr-ans b').first.inner_text() == '−12/997'
+    assert rows.nth(2).locator('.vr-ans b').first.inner_text() == '—'
+    assert page.evaluate('Daily.variants') == variants_before + 1
+    page.get_by_role('button', name='Пройти заново').click()
+    assert page.locator('.var-pnum').inner_text() == '1 / 10'
+    assert page.evaluate(signature) != original
+    page.get_by_role('button', name='Выйти').click()
+    page.reload()
+    assert start.is_visible() and page.evaluate('Daily.variants') == variants_before + 1
+    start.click()
+    for _ in range(10):
+        skip.click()
+    assert page.locator('.vr-big').inner_text() == '0'
+    page.reload()
+    assert start.is_visible() and page.evaluate('Daily.variants') == variants_before + 2
+    # Corrupt draft and blocked session storage both leave normal entry available.
+    page.evaluate("sessionStorage.setItem(VARIANT_SESSION_KEY, '{')")
+    page.reload()
+    assert start.is_visible() and page.evaluate('Daily.variants') == variants_before + 2
+    page.evaluate("Object.defineProperty(window, 'sessionStorage', {get(){throw Error('blocked')}})")
+    start.click()
+    skip.click()
+    assert page.locator('.var-pnum').inner_text() == '2 / 10'
+    page.get_by_role('button', name='Выйти').click()
+
+
 with ZipFile(DOWNLOAD / "mcko-linejka-package.zip") as package:
     assert package.testzip() is None
     for member in package.namelist():
@@ -114,13 +177,17 @@ with ZipFile(DOWNLOAD / "mcko-linejka-package.zip") as package:
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE_PATH"))
     for source, width in ((WEB, 360), (OFFLINE, 1280)):
-        page = browser.new_page(viewport={"width": width, "height": 850})
-        page.route("https://test.invalid/**", lambda route: route.fulfill(
+        context = browser.new_context(viewport={"width": width, "height": 850})
+        page = context.new_page()
+        context.route("https://test.invalid/**", lambda route: route.fulfill(
             status=200 if route.request.resource_type == "document" else 204,
             content_type="text/html", body=source.read_bytes() if route.request.resource_type == "document" else b""))
         page.goto("https://test.invalid/trainer")
+        if source == OFFLINE:
+            page.goto(source.as_uri())
         pupil_journey(page)
         diagnostic_to_practice(page)
-        page.close()
+        accidental_reload(page)
+        context.close()
     browser.close()
-print("MCKO pupil journeys, numeric formats, tolerances and offline ZIP passed")
+print("MCKO practice, diagnostic reload, single credit, numeric formats and offline ZIP passed")
