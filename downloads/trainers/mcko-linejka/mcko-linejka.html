@@ -417,24 +417,34 @@ function ansHint(spec){
   return 'Целое число, можно со знаком «−».';
 }
 function readAns(spec, prefix){
+  const input = id => el(id).value.trim().replace(/−/g,'-');
+  const integer = /^[+-]?\d+$/;
   if(spec.t==='frac'){
-    let rn=(el(prefix+'N').value||'').replace(/−/g,'-').replace(/\s/g,'');
-    let rd=(el(prefix+'D').value||'').replace(/−/g,'-').replace(/\s/g,'');
-    if(rn==='') return {empty:true};
-    if(rd==='') rd='1';
-    if(!/^-?\d+$/.test(rn)||!/^-?\d+$/.test(rd)) return {empty:true};
-    let un=parseInt(rn,10), ud=parseInt(rd,10);
-    if(ud===0) return {empty:true};
-    if(ud<0){ ud=-ud; un=-un; }
-    let ok = un*spec.d === spec.n*ud;
-    if(ok && spec.strict) ok = (gcd(Math.abs(un),ud)===1);
-    return {ok};
+    const numerator=input(prefix+'N'), denominator=input(prefix+'D') || '1';
+    if(!numerator) return {empty:true};
+    if(!integer.test(numerator) || !integer.test(denominator)) return {empty:true,invalid:true};
+    let n=BigInt(numerator), d=BigInt(denominator);
+    if(d===0n) return {empty:true,invalid:true};
+    if(d<0n){ d=-d; n=-n; }
+    const [expectedN,expectedD]=reduce(spec.n,spec.d);
+    if(spec.strict) return {ok:n===BigInt(expectedN) && d===BigInt(expectedD)};
+    return {ok:n*BigInt(expectedD)===BigInt(expectedN)*d};
   }
-  let raw=(el(prefix).value||'').replace(/−/g,'-').replace(',','.').replace(/\s/g,'');
-  if(raw==='') return {empty:true};
-  if(spec.t==='int'){ if(!/^-?\d+$/.test(raw)) return {empty:true}; return {ok: parseInt(raw,10)===spec.v}; }
-  let v=parseFloat(raw); if(isNaN(v)) return {empty:true};
-  return {ok: Math.abs(v-spec.v) < (spec.tol||0.0015)};
+  const raw=input(prefix);
+  if(!raw) return {empty:true};
+  if(spec.t==='int'){
+    if(!integer.test(raw)) return {empty:true,invalid:true};
+    return {ok:BigInt(raw)===BigInt(spec.v)};
+  }
+  if(!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)) return {empty:true,invalid:true};
+  const value=Number(raw.replace(',','.'));
+  if(!Number.isFinite(value)) return {empty:true,invalid:true};
+  return {ok:Math.abs(value-spec.v)<(spec.tol||0.0015)};
+}
+function inputMessage(spec,result,fallback){
+  if(!result.invalid) return fallback;
+  if(spec.t==='frac') return 'В числителе и знаменателе нужны целые числа. Знаменатель должен отличаться от нуля.';
+  return spec.t==='int' ? 'Введи одно целое число без пояснений.' : 'Введи одно число без пояснений. Для десятичной дроби используй запятую или точку.';
 }
 function specDisplay(spec){
   if(spec.t==='frac'){ if(spec.d===1) return N(spec.n); return frac(spec.n,spec.d); }
@@ -1679,7 +1689,7 @@ function warmPick(v){
 }
 function warmCheck(){
   if(S.warmDone) return; const w=S.warm, r=readAns(w.ans,'winp');
-  if(r.empty){ el('wfb').className='fb no'; el('wfb').innerHTML='<div class="ic">?</div><div>Введи ответ.</div>'; shakeAns(w.ans,'winp'); return; }
+  if(r.empty){ el('wfb').className='fb no'; el('wfb').innerHTML='<div class="ic">?</div><div>'+inputMessage(w.ans,r,'Введи ответ.')+'</div>'; shakeAns(w.ans,'winp'); return; }
   if(r.ok){ disableAns(w.ans,'winp'); el('wcheck').classList.add('hidden'); warmFinishOK(); }
   else { S.warmAttempts++; el('wfb').className='fb no'; el('wfb').innerHTML='<div class="ic">✕</div><div>Не то — попробуй ещё раз.</div>'; shakeAns(w.ans,'winp'); }
 }
@@ -1754,11 +1764,11 @@ function checkPractice(){
   if(S.done) return; const p=S.cur;
   if(S.mode==='direct'){
     const r=readAns(p.answer,'pinp');
-    if(r.empty){ setFb('no','<div class="ic">?</div><div>Введи ответ, чтобы проверить.</div>'); shakeAns(p.answer,'pinp'); return; }
+    if(r.empty){ setFb('no','<div class="ic">?</div><div>'+inputMessage(p.answer,r,'Введи ответ, чтобы проверить.')+'</div>'); shakeAns(p.answer,'pinp'); return; }
     if(r.ok) finishProblem(); else wrongPractice(p.hint);
   } else {
     const st=p.stages[S.stageIdx], r=readAns(st.answer,'pinp');
-    if(r.empty){ setFb('no','<div class="ic">?</div><div>Введи ответ для этого шага.</div>'); shakeAns(st.answer,'pinp'); return; }
+    if(r.empty){ setFb('no','<div class="ic">?</div><div>'+inputMessage(st.answer,r,'Введи ответ для этого шага.')+'</div>'); shakeAns(st.answer,'pinp'); return; }
     if(r.ok){ S.stageVals.push(st.doneText); S.stageIdx++;
       if(S.stageIdx>=p.stages.length) finishProblem();
       else { S.fb=null; toast('Шаг зачтён ✓'); renderPracticeBody(); }
@@ -1935,7 +1945,7 @@ function recordVariant(correct, userAns){
 }
 function variantAnswer(){
   const V=S.variant, it=V.items[V.idx], p=it.prob, r=readAns(p.answer,'vinp');
-  if(r.empty){ el('vfb').className='fb no'; el('vfb').innerHTML='<div class="ic">?</div><div>Впиши ответ или нажми «Пропустить».</div>'; shakeAns(p.answer,'vinp'); return; }
+  if(r.empty){ el('vfb').className='fb no'; el('vfb').innerHTML='<div class="ic">?</div><div>'+inputMessage(p.answer,r,'Впиши ответ или нажми «Пропустить».')+'</div>'; shakeAns(p.answer,'vinp'); return; }
   recordVariant(!!r.ok, readUserAnswer(p.answer,'vinp'));
 }
 function variantSkip(){ recordVariant(false,'—'); }
