@@ -146,7 +146,12 @@ function generate(id,seed,M){
   }else{
    // Same-denominator examples first, then unlike denominators. Select only valid
    // pairs: subtraction with and without borrowing, addition with and without carry.
-   if(seed%4!==0){
+   if(key==='mixed-subtract'&&seed%5===0){
+    // Equal in value: sometimes written alike, sometimes in larger equivalent parts.
+    f=pick(proper);
+    const factor=seed%10===0?1:2;
+    g={n:f.n*factor,d:f.d*factor};
+   }else if(seed%4!==0){
     const choices=[];
     for(const x of proper)for(const y of proper){
      if(x.d===y.d)continue;
@@ -174,8 +179,8 @@ function generate(id,seed,M){
      stage('Сколько долей со знаменателем '+lcd+' содержит одна целая единица?',lcd,'Одна целая единица равна '+lcd+'/'+lcd+'.','borrow-unit');
      stage('Какой числитель получится после прибавления занятых долей?',un+lcd,'К исходному числителю прибавь знаменатель.','borrow-fraction');
     }
-    stage('Найди разность целых частей.',whole-other-Number(borrow),'Вычитай целые части отдельно, учитывая занятую единицу.','whole-result');
-    stage('Найди числитель разности дробных частей.',un+(borrow?lcd:0)-wn,'Знаменатель не меняется.','fraction-result');
+    stage('Найди разность целых частей.',whole-other-Number(borrow),(un===wn?'Дробные части равны. Можно сразу вычесть целые части.':'Вычитай целые части отдельно, учитывая занятую единицу.'),'whole-result');
+    stage('Найди числитель разности дробных частей.',un+(borrow?lcd:0)-wn,(un===wn?'Из одинакового числа долей вычитаем столько же. Сколько долей останется?':'Знаменатель не меняется.'),'fraction-result');
    }else{
     stage('Найди сумму целых частей.',whole+other,'Складывай целые отдельно от дробных частей.','whole-result');
     stage('Найди числитель суммы дробных частей.',un+wn,'Складывай только числители.','fraction-result');

@@ -33,3 +33,17 @@ test('Vilenkin 6: exact arithmetic, regrouping phases and draft size',()=>{
  }
  assert.ok(borrowed>0&&carried>0&&small>0);
 });
+
+test('equal fractional parts leave an integer, both before and after finding the LCM', () => {
+ const cases = [M.generate('v6f-mixed-subtract', 0), M.generate('v6f-mixed-subtract', 5)];
+ for (const [i, task] of cases.entries()) {
+  const work = task.steps.find(step => step.mixedWork).mixedWork;
+  assert.equal(work.un, work.wn);
+  assert.equal(work.borrow, false);
+  assert.equal(task.answer.d, 1);
+  assert.equal(task.answer.n, work.whole - work.other);
+  assert.equal(task.steps.find(step => step.mixedWork?.phase === 'fraction-result').answer, 0);
+  assert.ok(!task.steps.some(step => step.mixedWork?.phase.startsWith('borrow-')));
+  assert.equal(task.steps.some(step => step.factorWork?.phase === 'build'), i === 1);
+ }
+});

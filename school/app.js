@@ -92,6 +92,11 @@
   if(phase==='compare'){
    label='После приведения к общему знаменателю';
    visual='<div class="v6-mixed-bars"><div>'+frac(n,d)+strip(n,false)+'</div><div>'+frac(m,d)+strip(m,false)+'</div></div>';
+  }else if(phase==='fraction-result'&&minus&&n===m){
+   label='Вычитаем одинаковые дробные части';
+   eq=frac(n,d)+' − '+frac(m,d)+' = '+(correct?'0':'?');
+   visual='<div class="v6-mixed-bars"><div>'+strip(n,false)+'</div><div>'+strip(m,false)+'</div></div>';
+   if(correct)visual+='<p>Дробная часть равна нулю. Осталась разность целых частей.</p>';
   }else if(phase==='borrow-whole'||phase==='borrow-unit'||phase==='borrow-fraction'){
    label='Занимаем одну целую единицу';
    var whole=phase==='borrow-whole'&&!correct?'?':w.whole-1;

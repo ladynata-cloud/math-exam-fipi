@@ -11,7 +11,13 @@ const ids=await page.evaluate(()=>WorkshopCurriculum.pathById.vilenkin6.ids);awa
 for(const [index,id]of ids.entries()){
  await go('lesson/'+id);await page.locator('.v6-lab').waitFor();assert.equal(await page.locator('.v6-worked li').count(),3,id+' example');
  const answers=await page.evaluate(id=>{const t=WorkshopMath.generate(id,0),fmt=a=>Array.isArray(a)?a.map(fmt).join(';'):typeof a==='object'?WorkshopMath.fmt(a):String(a);return [...t.steps,t].map(s=>s.answerFormat==='prime-factors'?s.answer.join('*'):fmt(s.answer));},id);
- for(const [i,a]of answers.entries()){await page.locator('#answer').fill(a);await page.locator('#answer-form button').click();assert.equal(await page.locator('.feedback.error').count(),0,id+' step '+i);if(i<answers.length-1)await page.locator('[data-cmd=next]').click();}
+ for(const [i,a]of answers.entries()){await page.locator('#answer').fill(a);await page.locator('#answer-form button').click();assert.equal(await page.locator('.feedback.error').count(),0,id+' step '+i);
+ if(id==='v6f-mixed-subtract' && a==='0' && i<answers.length-1) {
+   assert.match(await page.locator('.v6-mixed-work').innerText(),/Дробная часть равна нулю/);
+   const lengths=await page.locator('.v6-mixed-bars .v6-mixed-strip').evaluateAll(bars=>bars.map(bar=>bar.querySelectorAll('.filled').length));
+   assert.equal(lengths.length,2);assert.equal(lengths[0],lengths[1]);
+ }
+ if(i<answers.length-1)await page.locator('[data-cmd=next]').click();}
  if((index+1)%40===0)console.log('Vilenkin full browser guided flows',index+1);
 }
 const field=async(key,val)=>{await page.locator('#model [data-field='+key+']').evaluate((e,v)=>e.value=String(v),val);await page.locator('#model [data-field='+key+']').dispatchEvent('input');};
