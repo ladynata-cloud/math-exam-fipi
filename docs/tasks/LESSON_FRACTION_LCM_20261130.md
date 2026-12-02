@@ -18,3 +18,11 @@
 - CI: check applicable PR gates on exact head; merge only after successful checks and fresh base verification.
 - Rollback: revert the isolated addition; no saved learner state to migrate.
 - Publication authorized by current user request and docs/OWNER_RELEASE_AUTHORIZATION.md. No additional spending or background development authorized.
+
+## Fraction entry and release acceptance, 3 December
+
+The four arithmetic tasks now end with two numeric fields positioned above and below the fraction bar. A pupil can type the numerator, press the slash key to reach the denominator and press Enter to check. Pasting a fraction in the upper field splits it between the fields. An empty lower field prompts for the denominator. A zero denominator and an equivalent unreduced answer receive different feedback. When the pupil adds both numerators and denominators, the feedback explains that the two fractions already count equally sized parts. The 24 assignments and their order are preserved.
+
+Actual local HTTP route and Chromium at widths 320, 390 and 1280 px: all 12 tasks per width through completion; two intentionally incorrect tasks recorded as assisted/retried, leaving 10 of 12 clean; keyboard and pasted input, missing and zero denominator, both forms of the added-denominators error, fraction reduction, restart, 12 printable assignments, layout and page errors checked. Exact HTML blob `a04344e1a6c6bac9d9ddd84a24edf1e65f43de78`.
+
+The superseded navigator CI failed on three pre-existing proportion pages. Their home links were fixed upstream. Recomposition with main `1be75f4859bbecb5c99634af2fc3ab5fbd115abf` passed the full repository home-link coverage test (790 eligible pages, 782 direct returns, eight redirects, zero missing). Existing PR #792 retains its original direct URL. Hosting will be checked after CI and merge.
