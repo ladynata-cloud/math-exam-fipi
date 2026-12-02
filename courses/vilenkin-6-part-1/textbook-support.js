@@ -54,10 +54,11 @@
     let alive = true;
     const current = () => alive && host.isConnected && (typeof options.isCurrent !== 'function' || options.isCurrent());
     const report = reason => { if (current() && typeof options.onUse === 'function') options.onUse(reason); };
-    const primeContext = Number(options.unitId) >= 6 && Number(options.unitId) <= 9;
+    const primeContext = Number(options.unitId) >= 6 && Number(options.unitId) <= 11;
     const modelUnit = Number(options.unitId), model = modelLessons[modelUnit];
     host.classList.add('v6-study-support');
     host.innerHTML = `<p class="v6-support-intro">${esc(recommendation(options.unitId))}</p>
+      ${primeContext?`<aside class="v6-context-practice" aria-label="НОК и НОД по шагам"><a class="button-link secondary" data-v6-practice="lcm" href="/trainers/grade6-nok.html" target="_blank" rel="noopener noreferrer">НОК: разложение и сборка ↗</a> <a class="button-link secondary" data-v6-practice="gcd" href="/trainers/grade6-nod.html" target="_blank" rel="noopener noreferrer">НОД: общие множители ↗</a><p>Перед сложением, вычитанием или сравнением дробей найди НОК знаменателей. Для сокращения дроби найди НОД числителя и знаменателя.</p></aside>`:''}
       ${model?`<aside class="v6-context-practice" aria-label="Исследование модели темы"><a class="button-link secondary" data-v6-model="${model.key}" href="https://mathexam.space/courses/vilenkin-6-part-1/?legacy=1#lesson/${modelUnit}/theory" target="_blank" rel="noopener noreferrer">Исследовать на модели: ${esc(model.title)} ↗</a><p>Сделай прогноз на отдельном примере MathExam. Модель откроется в новой вкладке; затем вернись к этой задаче.</p></aside>`:''}
       <details data-v6-support="prime-table"${primeContext?' class="v6-support-recommended"':''}>
         <summary>${primeContext?'Таблица простых чисел и признаки делимости':'Открыть таблицу простых чисел'}</summary>
