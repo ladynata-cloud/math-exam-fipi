@@ -133,6 +133,12 @@ async function mirrored(writer, reader) {
 
 async function run(browser, origin, socketOrigin) {
   const errors = [];
+  const direct = await browser.newPage();
+  await direct.goto(origin + TRAINER);
+  const home = direct.locator('#mathexam-home-navigation a');
+  await home.waitFor({timeout: 4000});
+  assert.equal(await home.getAttribute('href'), '/');
+  await direct.close();
   const teacher = await client(browser, errors);
   const student = await client(browser, errors);
   await teacher.goto(origin + '/trainers/trainer-board.html?server=' + encodeURIComponent(socketOrigin));
@@ -140,6 +146,7 @@ async function run(browser, origin, socketOrigin) {
   await chooseTrainer(teacher, student);
   await mirrored(teacher, student);
   const f = page => frame(page);
+  assert.equal(await f(student).locator('#mathexam-home-navigation').count(), 0, 'the board keeps its own navigation');
   const check = page => f(page).locator('#fg-check').click();
   const fill = (page, field, answer) => f(page).locator('#fg-' + field).fill(String(answer));
   const click = (page, selector) => f(page).locator(selector).click();
