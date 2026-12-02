@@ -24,6 +24,11 @@ function typedEqual(user,answer){
 function check(user,target){
  if(typeof user!=='string'||user.length>1000||!user.trim()||!target)return false;
  const answers=[target.answer,...(target.accepts||[])].map(String);
+ if(target.kind==='tuple'){
+  const parts=user.split(';');
+  return parts.length===target.fields.length&&target.fields.every((f,i)=>
+   f.options ? normalize(parts[i])===normalize(f.answer) : Boolean(parts[i].trim())&&M.equal(parts[i],f.answer));
+ }
  if(target.kind==='choice')return user===String(target.answer);
  if(target.kind==='set')return answers.some(a=>setEqual(user,a));
  if(target.kind==='text')return answers.some(a=>typedEqual(user,a));
