@@ -68,6 +68,44 @@ def pupil_journey(page):
     assert all(checks), checks
 
 
+def diagnostic_to_practice(page):
+    page.reload()
+    start = page.get_by_role('button', name='Решить вариант', exact=False)
+    start.click()
+    for index in range(10):
+        assert page.locator('.var-pnum').inner_text() == f'{index+1} / 10'
+        if index == 2:
+            assert '2.2' in page.locator('.var-tag').inner_text()
+            page.locator('#vinp').fill('99999999')
+            page.get_by_role('button', name='Ответить и далее').click()
+        else:
+            page.get_by_role('button', name='Пропустить').click()
+    row = page.locator('.vr-row').filter(has_text='Задание 2.2')
+    row.get_by_role('button', name='Разбор').click()
+    assert row.locator('.vr-sol').is_visible()
+    practice = row.get_by_role('button', name='Потренироваться')
+    assert practice.count() == 1, 'Из ошибки №2.2 нужен вход в упражнения на десятичные дроби'
+    practice.click()
+    assert page.evaluate('S.taskId === 2 && S.sub === "dec"')
+    page.get_by_role('button', name='Сразу', exact=True).click()
+    send = page.get_by_role('button', name='Проверить', exact=True)
+    def submit(text):
+        page.locator('#pinp').fill(text)
+        send.click()
+    submit('99999999')
+    assert 'Подсказка:' in page.locator('#pfb').inner_text()
+    submit(str(page.evaluate('S.cur.answer.v')))
+    page.get_by_role('button', name='Следующая задача').click()
+    submit(str(page.evaluate('S.cur.answer.v')))
+    stats = page.locator('#daily-panel .teacher-stat .v').all_inner_texts()
+    history = page.evaluate('Daily.history.slice(0,2).map(x=>x.note)')
+    assert history == ['с первого раза', 'после попыток']
+    page.reload()
+    assert page.locator('#daily-panel .teacher-stat .v').all_inner_texts() == stats
+    assert page.evaluate('Daily.variants') == 1
+    assert '10 ответов' in start.inner_text()
+
+
 with ZipFile(DOWNLOAD / "mcko-linejka-package.zip") as package:
     assert package.testzip() is None
     for member in package.namelist():
@@ -82,6 +120,7 @@ with sync_playwright() as playwright:
             content_type="text/html", body=source.read_bytes() if route.request.resource_type == "document" else b""))
         page.goto("https://test.invalid/trainer")
         pupil_journey(page)
+        diagnostic_to_practice(page)
         page.close()
     browser.close()
 print("MCKO pupil journeys, numeric formats, tolerances and offline ZIP passed")

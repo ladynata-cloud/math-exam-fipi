@@ -1628,13 +1628,13 @@ function renderHub(){
     +'<div><h1>Линейка тренажёров МЦКО</h1><p>Математика · 6 класс · подготовка к диагностике</p></div></div>'
     +renderTeacherPanel('hub')
     +'<button class="cta-variant" onclick="startVariant()"><span class="cta-ic">📝</span>'
-    +'<span class="cta-txt"><b>Решить вариант</b><span>9 заданий подряд, как на диагностике — с итоговой оценкой</span></span>'
+    +'<span class="cta-txt"><b>Решить вариант</b><span>9 заданий, 10 ответов: в задании №2 два пункта</span></span>'
     +'<span class="cta-arrow">→</span></button>'
     +'<p class="sec-title">Выбери задание</p>'
     +'<div class="grid">'+cards+'</div>'
     +'<p class="sec-title" style="margin-top:26px">Твой прогресс</p>'
     + hud
-    +'<div class="foot">Каждое задание — отдельный тренажёр: теория, разминка и практика. Кнопка «Решить вариант» соберёт все девять заданий в одну диагностику. 🚀</div>';
+    +'<div class="foot">Каждое задание — отдельный тренажёр: теория, разминка и практика. Кнопка «Решить вариант» соберёт все девять заданий в одну диагностику. В задании №2 отдельно проверь обыкновенные и десятичные дроби. 🚀</div>';
 }
 
 /* ================= ЭКРАН ЗАДАНИЯ ================= */
@@ -1968,7 +1968,7 @@ function renderVariantResults(){
     +'<div class="vr-ans">Твой ответ: <b>'+r.userAns+'</b>'+(r.correct?'':' · Верно: <b class="math">'+r.correctAns+'</b>')+'</div>'
     +'<div class="vr-sol" id="vsol'+i+'" style="display:none"><div class="sol"><h4>Решение</h4>'
     + r.steps.map((s,j)=>'<div class="step"><span class="n">'+(j+1)+'</span><div>'+s+'</div></div>').join('')
-    +'</div></div></div>'
+    +(r.correct?'':'<button class="btn btn-primary" onclick="practiceVariantItem('+i+')">Потренироваться</button>')+'</div></div></div>'
     +'<button class="vr-toggle" onclick="toggleVarSol('+i+')">Разбор</button></div>'
   ).join('');
   el('app').innerHTML =
@@ -1985,10 +1985,15 @@ function toggleVarSol(i){ const e=el('vsol'+i); if(e) e.style.display = (e.style
 function exitVariant(){ S.variant=null; goHub(); }
 
 /* ================= НАВИГАЦИЯ ================= */
-function openTask(id){
+function practiceVariantItem(index){
+  const item = S.variant.items[index];
+  openTask(item.id, item.sub);
+}
+function openTask(id, sub){
   const c=catById(id); if(!c.ready){ toast('Этот тренажёр скоро появится 🙂'); return; }
   S.taskId=id; S.tab='practice';
-  S.sub = c.mod.meta.subs ? c.mod.meta.subs[0].key : null;
+  const subs = c.mod.meta.subs;
+  S.sub = subs ? (subs.find(option => option.key === sub) || subs[0]).key : null;
   newPractice();
   S.warm=currentMod().warmup(S.sub); S.warmDone=false; S.warmAttempts=0;
   renderTask(); window.scrollTo(0,0);
