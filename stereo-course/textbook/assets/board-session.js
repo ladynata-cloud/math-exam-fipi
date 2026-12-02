@@ -112,6 +112,11 @@
       content.replaceChildren();
       const { card, hints } = cards.get(state.id);
       el('h2', card.title);
+      const returnLink=el('a','К этой карточке в личном курсе');
+      returnLink.href='/stereo-course/textbook/#'+encodeURIComponent(card.id);
+      returnLink.target=window.top===window?'_self':'_blank';
+      if(returnLink.target==='_blank')returnLink.rel='noopener';
+      returnLink.dataset.textbookReturn='true';
       const figure = el('div');
       figure.className = 'task-scene';
       viewer = TaskSceneViewer.mount(figure, card.visualization.model, {
