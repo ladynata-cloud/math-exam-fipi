@@ -5,6 +5,7 @@ The source modules contain original exercises; publisher books are never bundled
 Run from any directory. Requires reportlab. Output PDFs have deterministic metadata.
 """
 from pathlib import Path
+import argparse
 import hashlib
 import html
 import importlib.util
@@ -91,6 +92,54 @@ def para(c, text, y, *, size=12, leading=17, bold=False, width=CONTENT, x=LEFT):
         raise ValueError(f'PDF page overflow: {text[:100]}')
     p.drawOn(c, x, y - h)
     return y - h
+
+
+def fraction_paragraph(c, text, y, *, size, leading, bold=False):
+    """Draw school fractions and retain each a/b as selectable PDF text."""
+    if not re.search(r'\d+/\d+', text):
+        return para(c, text, y, size=size, leading=leading, bold=bold)
+
+    font = 'TeacherBold' if bold else 'TeacherSans'
+    digit_size = size * .9
+    line_height = max(leading, size * 2.45)
+    space = pdfmetrics.stringWidth(' ', font, size)
+    x = LEFT
+    c.saveState()
+    c.setFillColor(INK)
+    c.setStrokeColor(INK)
+    c.setLineWidth(.7)
+    for word in text.split():
+        segments = []
+        for token in filter(None, re.split(r'(\d+/\d+)', word)):
+            if re.fullmatch(r'\d+/\d+', token):
+                top, bottom = token.split('/')
+                width = max(pdfmetrics.stringWidth(d, font, digit_size) for d in (top, bottom)) + 3.6
+            else:
+                width = pdfmetrics.stringWidth(token, font, size)
+            segments.append((token, width))
+        if x > LEFT and x + sum(width for _, width in segments) > RIGHT:
+            x = LEFT
+            y -= line_height
+        mid = y - size * 1.16
+        for token, width in segments:
+            if re.fullmatch(r'\d+/\d+', token):
+                top, bottom = token.split('/')
+                logical = token.encode('utf-16-be').hex()
+                c.addLiteral(f'/Span << /ActualText <FEFF{logical}> >> BDC')
+                c.setFont(font, digit_size)
+                c.drawCentredString(x + width / 2, mid + .24 * size, top)
+                c.line(x, mid, x + width, mid)
+                c.drawCentredString(x + width / 2, mid - .88 * size, bottom)
+                c.addLiteral('EMC')
+            else:
+                c.setFont(font, size)
+                c.drawString(x, mid - .32 * size, token)
+            x += width
+        x += space
+    c.restoreState()
+    if y - line_height < 46:
+        raise ValueError(f'PDF page overflow: {text[:100]}')
+    return y - line_height
 
 
 def footer(c, pack, teacher, page):
@@ -182,13 +231,14 @@ def make_pdf(pack, kind, teacher=False):
                + ('Самостоятельная' if kind == 'sr' else 'Контрольная')
                + (' - ответы и критерии' if teacher else ' - четыре варианта'))
     c.setAuthor('MathExam')
+    task_text = fraction_paragraph if pack['id'] == 'arith-fraction-add-subtract' else para
     for page, variant in enumerate(pack['variants'], 1):
         y = heading(c, pack, kind, variant, teacher)
         tasks = variant[kind]
         if teacher:
             for i, task in enumerate(tasks, 1):
-                y = para(c, f'{i}. {task["a"]} ({task["points"]} б.)', y, size=11, leading=15, bold=True)
-                y = para(c, task['solution'], y - 4, size=10.5, leading=14) - 11
+                y = task_text(c, f'{i}. {task["a"]} ({task["points"]} б.)', y, size=11, leading=15, bold=True)
+                y = task_text(c, task['solution'], y - 4, size=10.5, leading=14) - 11
             total = sum(t['points'] for t in tasks)
             y = para(c, f'Всего: {total} баллов.', y - 1, size=11, leading=16, bold=True)
             y = para(c, 'Задание на 1 балл: 1 за верное выполнение. Задание на 2 балла: '
@@ -205,7 +255,7 @@ def make_pdf(pack, kind, teacher=False):
             for i, task in enumerate(tasks, 1):
                 row = available * weights[i-1] / sum(weights)
                 start = y
-                y = para(c, f'{i}. {task["q"]}', y, size=12, leading=17)
+                y = task_text(c, f'{i}. {task["q"]}', y, size=12, leading=17)
                 if task.get('workspace') == 'grid':
                     rows, cols = task['grid_rows'], task['grid_columns']
                     cell = min(9, (row - (start-y) - 13) / rows)
@@ -415,25 +465,36 @@ details{{font-size:14px}}summary{{cursor:pointer;font-weight:bold}}.note{{paddin
 {numbering_markup()}<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script><script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script></body></html>'''
 
 
+def build_pack(pack):
+    assert len(pack['variants']) == 4, pack['id']
+    paths = [make_pdf(pack, kind, teacher) for kind in FILES for teacher in (False, True)]
+    zip_files(OUT / pack['id'] / 'komplekt.zip', paths)
+    return {'id': pack['id'], 'title': pack['title'], 'grade': pack['grade'],
+            'subject': pack['subject'], 'books': pack['books'],
+            'files': [{'path': p.relative_to(OUT).as_posix(),
+                       'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in paths]}
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pack', help='Rebuild one PDF set, its manifest entry and both archives.')
+    options = parser.parse_args()
     packs = load_packs()
     OUT.mkdir(parents=True, exist_ok=True)
-    paths = []
-    manifest = []
-    for pack in packs:
-        paths_for_pack = []
-        assert len(pack['variants']) == 4, pack['id']
-        for kind in FILES:
-            for teacher in (False, True):
-                path = make_pdf(pack, kind, teacher)
-                paths.append(path)
-                paths_for_pack.append(path)
-        zip_files(OUT / pack['id'] / 'komplekt.zip', paths_for_pack)
-        manifest.append({'id': pack['id'], 'title': pack['title'], 'grade': pack['grade'],
-                         'subject': pack['subject'], 'books': pack['books'],
-                         'files': [{'path': str(p.relative_to(OUT)),
-                                    'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
-                                   for p in paths_for_pack]})
+    if options.pack:
+        selected = next((p for p in packs if p['id'] == options.pack), None)
+        if selected is None:
+            parser.error(f'Unknown pack: {options.pack}')
+        manifest_file = OUT / 'manifest.json'
+        manifest = json.loads(manifest_file.read_text())
+        index = next(i for i, row in enumerate(manifest) if row['id'] == options.pack)
+        manifest[index] = build_pack(selected)
+        paths = [OUT / f['path'] for row in manifest for f in row['files']]
+        zip_files(OUT / 'mathexam-raboty-pdf.zip', paths)
+        manifest_file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+        return
+    manifest = [build_pack(pack) for pack in packs]
+    paths = [OUT / f['path'] for row in manifest for f in row['files']]
     (OUT / 'bank.json').write_text(json.dumps(packs, ensure_ascii=False, indent=2) + '\n')
     (OUT / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     (OUT / 'index.html').write_text(page_html(packs))
