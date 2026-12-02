@@ -30,3 +30,28 @@ button { border: 0; padding: .3rem .85rem; background: #105b4e; color: white; cu
 .solution { border-left: .2rem solid #29816b; padding-left: .7rem; }
 a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible { outline: .18rem solid #af570f; outline-offset: .15rem; }
 math { font-size: 1.12em; }
+
+#induction-practice { padding: .9rem; margin: 1rem 0; border: 1px solid #647787; border-radius: .6rem; }
+#induction-practice summary { cursor: pointer; font-weight: 650; }
+#induction-practice h3, #induction-practice h4 { margin: 1.35rem 0 .45rem; }
+#induction-practice .ind-formula { font-size: clamp(1.15rem, 4vw, 1.55rem); }
+#induction-practice .ind-model { width: min(100%, 17rem); margin: .4rem 0; }
+#induction-practice .ind-model svg { width: 100%; max-height: 14rem; display: block; }
+#induction-practice label, #induction-practice input, #induction-practice textarea { display: block; }
+#induction-practice label { margin: .6rem 0; }
+#induction-practice input[type=text], #induction-practice textarea { max-width: 100%; box-sizing: border-box; font: inherit; padding: .4rem; }
+#induction-practice input[type=text] { width: 7rem; }
+#induction-practice textarea { width: 100%; }
+#induction-practice button { font: inherit; min-height: 44px; padding: .35rem .7rem; cursor: pointer; }
+#induction-practice .ind-transfer { padding: .6rem 0; }
+#induction-practice .ind-print-answer { display: none; }
+@media print {
+  body:has(#week-4 #induction-practice[open]) main > :not(#week-4),
+  body:has(#week-4 #induction-practice[open]) #week-4 > summary,
+  body:has(#week-4 #induction-practice[open]) #week-4 .lesson > :not(#induction-practice),
+  body:has(#week-4 #induction-practice[open]) header, body:has(#week-4 #induction-practice[open]) footer,
+  #induction-practice button, #induction-practice input, #induction-practice textarea,
+  #induction-practice [role=status] { display: none; }
+  #induction-practice .ind-print-answer { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #induction-practice { border: 0; }
+}

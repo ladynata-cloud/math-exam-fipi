@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { beforeHarmonization } = require('./harmonization-input-migration.cjs');
+const { beforeEarlyRoute } = require('./early-route-migration.cjs');
 const { restorePublicNavigator } = require('../public-navigator-preservation.cjs');
 const { historicalRead } = require('./mobile-layout-migration.cjs');
 
@@ -15,7 +16,7 @@ function sphereReviewBytes(file) {
   if (file === 'stereo-course/textbook/assets/engine.js' ||
       file === 'stereo-course/textbook/index.html') {
     const bytes = fs.readFileSync(path.join(courseRoot, file));
-    return beforeHarmonization(file, restorePublicNavigator(file, bytes));
+    return beforeHarmonization(file, restorePublicNavigator(file, beforeEarlyRoute(file, bytes)));
   }
   return historicalRead(file);
 }

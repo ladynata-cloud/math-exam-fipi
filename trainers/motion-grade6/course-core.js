@@ -35,7 +35,21 @@ function task(k,n){
  if(k===11){b=2+j;a=3*b;s=hard?6*b:8*b;let down=s/(a+b),up=s/(a-b);set(`Катер прошёл ${s} км по течению и вернулся обратно. Его собственная скорость ${a} км/ч, скорость течения ${b} км/ч. Сколько часов занял весь путь без остановок?`,[step('Найди скорость по течению.',a+b,'км/ч',`${a} + ${b} = ${a+b} км/ч.`),step('Найди время движения туда.',down,'ч',`${s} : ${a+b} = ${F(down)} ч.`),step('Найди скорость против течения.',a-b,'км/ч',`${a} − ${b} = ${a-b} км/ч.`),step('Найди время движения обратно.',up,'ч',`${s} : ${a-b} = ${F(up)} ч.`),step('Сложи время двух участков.',down+up,'ч',`${F(down)} + ${F(up)} = ${F(down+up)} ч.`)],{kind:'trip',v1:a+b,v2:a-b,river:b,own:a,route:s,turn:down,duration:down+up,labelA:'Катер'})}
  return x;
 }
-function numeric(str){str=str.trim().replace(/\s/g,'').replace(',','.');if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)\/[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(str)){const [a,b]=str.split('/').map(Number);return b!==0?a/b:NaN}return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(str)?Number(str):NaN}
+function numeric(str) {
+ if (typeof str !== 'string') return NaN;
+ const parts = str.split('/');
+ if (parts.length > 2) return NaN;
+ function readDecimal(part) {
+  const text = part.trim().replace(/−/g, '-').replace(',', '.');
+  if (!/^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:\.\d*)?|\.\d+)$/.test(text)) return NaN;
+  return Number(text.replace(/[ \u00a0\u202f]/g, ''));
+ }
+ const numerator = readDecimal(parts[0]);
+ const denominator = parts.length === 2 ? readDecimal(parts[1]) : 1;
+ if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) return NaN;
+ const answer = numerator / denominator;
+ return Number.isFinite(answer) ? answer : NaN;
+}
 function geometry(q,t){let p1=q.v1*t,p2=0,min=0,max=q.v1*q.duration,distance=p1;if(q.kind==='meet'){p2=q.gap-q.v2*t;max=q.gap;distance=p2-p1}if(q.kind==='away'){p1=-q.v1*t;p2=q.v2*t;min=-q.v1*q.duration;max=q.v2*q.duration;distance=p2-p1}if(q.kind==='catch'){p2=q.gap+q.v2*t;max=q.v1*q.duration;distance=p2-p1}if(q.kind==='lag'){p1=q.gap+q.v1*t;p2=q.v2*t;max=q.gap+q.v1*q.duration;distance=p1-p2}if(q.kind==='compare'){max=q.v1*q.duration;p2=max-q.v2*t;distance=q.v1*t-q.v2*t}if(q.kind==='up'){p1=max-q.v1*t}if(q.kind==='trip'){max=q.route;p1=t<=q.turn?q.v1*t:q.route-q.v2*(t-q.turn);distance=t<=q.turn?q.v1*t:q.route+q.v2*(t-q.turn)}return {p1,p2,min,max,distance:Math.max(0,distance)}}
 
 const ids=["distance", "speed", "time", "time-units", "meeting", "opposite-directions", "catch-up", "falling-behind", "downstream", "upstream", "river-speeds", "round-trip"];

@@ -76,6 +76,47 @@ async function main() {
     await page.reload();
     assert(await page.locator('#week-16').evaluate(e => e.open));
     assert.equal(await page.locator('.solution:not([hidden])').count(), solved);
+    await page.goto(origin + entry + '#week-4');
+    const activity = page.locator('#induction-practice');
+    await activity.locator('> summary').click();
+    assert.equal(await page.locator('#w4-3-input').inputValue(), '120');
+    for (const k of [1, 3, 8]) {
+      await page.locator('#ind-k').fill(String(k));
+      assert.equal(await activity.locator('rect').count(), k * (k + 1));
+      await page.locator('#ind-next').click();
+      assert.equal(await activity.locator('rect').count(), (k + 1) ** 2);
+      assert.equal(await activity.locator('svg path').count(), k + 1);
+      await page.locator('#ind-next').click();
+      assert.equal(await activity.locator('rect').count(), (k + 1) * (k + 2));
+      assert.equal(await activity.locator('circle').count(), k + 1);
+      await page.locator('#ind-next').click();
+    }
+    await activity.locator('.ind-transfer summary').click();
+    for (const [part, answers] of Object.entries({
+      base: [2, 1 * (1 + 1)], step: [2, 2], trap: [2, 1 * (1 + 1) + 1],
+      transfer: [1, 1 ** 2 + 4, 2, 1]
+    })) {
+      const form = activity.locator('form[data-part="' + part + '"]');
+      const fields = form.locator('input');
+      await form.locator('button').click();
+      assert.match(await form.getByRole('status').innerText(), /Заполни поле/);
+      await fields.first().fill('120');
+      await form.locator('button').click();
+      assert.doesNotMatch(await form.getByRole('status').innerText(), /верны|доказано/i);
+      for (const [index,answer] of answers.entries()) await fields.nth(index).fill(String(answer));
+      await form.locator('button').click();
+      assert.equal(await form.getByRole('status').innerText(), 'Вычисления верны.');
+    }
+    assert.equal(await page.locator('#ind-reason').inputValue(), '');
+    await page.locator('#ind-reason').fill('Аргумент для проверки учителем');
+    await page.reload();
+    await activity.locator('> summary').click();
+    assert.equal(await page.locator('#ind-reason').inputValue(), 'Аргумент для проверки учителем');
+    assert.equal(await page.locator('#ind-square').inputValue(), '5');
+    assert.equal(await page.locator('.solution:not([hidden])').count(), solved);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal((await page.request.get(await activity.locator('a').getAttribute('href')
+      .then(pathname => origin + pathname))).status(), 200);
     const wide = await browser.newPage({ viewport: { width: 1280, height: 850 } });
     wide.on('pageerror', err => errors.push(err.message));
     for (const href of resources) {

@@ -65,3 +65,24 @@ for (const question of document.querySelectorAll('.question')) {
     }
   });
 }
+
+const induction = document.createElement('details');
+induction.id = 'induction-practice';
+const inductionTitle = document.createElement('summary');
+inductionTitle.textContent = '§ 6. Собери прямоугольник и проверь доказательство';
+induction.append(inductionTitle);
+document.getElementById('w4-3').after(induction);
+const inductionScript = new URL('induction.js', document.currentScript.src).href;
+function loadInduction() {
+  if (!induction.open) return;
+  induction.removeEventListener('toggle', loadInduction);
+  const script = document.createElement('script');
+  script.src = inductionScript;
+  script.onerror = () => {
+    inductionTitle.textContent = 'Не удалось загрузить упражнение. Закрой и открой его снова.';
+    induction.addEventListener('toggle', loadInduction);
+  };
+  script.onload = () => { inductionTitle.textContent = '§ 6. Собери прямоугольник и проверь доказательство'; };
+  document.head.append(script);
+}
+induction.addEventListener('toggle', loadInduction);
