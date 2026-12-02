@@ -5,12 +5,18 @@ const num=x=>x&&typeof x==='object'?x.n/x.d:Number(x||0),fmt=x=>Number.isInteger
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),lcm=(a,b)=>a*b/gcd(a,b);
 const line=(x,y,X,Y,color='#285e62',dash=false)=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${color}" stroke-width="2" ${dash?'stroke-dasharray="6 5"':''}/>`;
 function modelText(value) {
-  return esc(value).replace(/(\d+)\/(\d+)/g, (_match, numerator, denominator) =>
-    '<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mfrac><mn>' +
-    numerator + '</mn><mn>' + denominator + '</mn></mfrac></math>');
+  return esc(value).replace(/(\d*x|\d+)\/(\d+)/g, (_match, top, bottom) => {
+    let numerator = '<mn>' + top + '</mn>';
+    if (top.endsWith('x')) {
+      const coefficient = top.slice(0, -1);
+      numerator = coefficient ? '<mrow><mn>' + coefficient + '</mn><mi>x</mi></mrow>' : '<mi>x</mi>';
+    }
+    return '<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mfrac>' +
+      numerator + '<mn>' + bottom + '</mn></mfrac></math>';
+  });
 }
 function text(x, y, value, size = 18) {
-  if (!/\d+\/\d+/.test(value)) {
+  if (!/(?:\d|x)\/\d+/.test(value)) {
     return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}">${esc(value)}</text>`;
   }
   // Let the browser typeset the whole label as one line, including mixed numbers.
@@ -122,7 +128,7 @@ function install(Models,M){const old=Models.mount;Models.mount=function(el,m){
 function mountEquation(el,m,M){
  const d=m.data;let initial={A:d.A,B:d.B,C:d.C,D:d.D};if(m.key==='divide-unknown')initial={A:d.quotient,B:0,C:0,D:d.dividend};
  let s=Object.fromEntries(Object.entries(initial).map(([k,v])=>[k,typeof v==='object'?v:M.q(v)])),history=[];
- el.innerHTML='<section class="v6-lab"><p class="eyebrow">Равновесие уравнения</p><p>Выполни одно и то же действие с обеими частями. Цель — оставить x слева и число справа. При переносе знаки меняются потому, что с обеих сторон вычитается одно слагаемое.</p>'+(d.expr?'<p class="v6-original">Исходная запись: '+esc(d.expr)+'. Ниже скобки раскрыты.</p>':'')+'<div class="v6-eq-display"></div><div class="v6-eq-controls"><label>Операция<select id="v6-op"><option value="constant">Прибавить число к обеим частям</option><option value="x">Прибавить несколько x к обеим частям</option><option value="divide">Разделить обе части на число</option></select></label><label>Число (можно отрицательное или дробь)<input id="v6-operand" value="1" autocomplete="off"></label><div class="row"><button type="button" data-eq="apply">Применить</button><button type="button" data-eq="undo" class="quiet">Отменить шаг</button><button type="button" data-eq="reset" class="quiet">Начать заново</button></div></div><p class="v6-result" role="status"></p><ol class="v6-eq-history"></ol><p class="tiny">Для вычитания прибавь отрицательное число. Делить на ноль нельзя. Эти действия не засчитываются как самостоятельная проверка.</p></section>';
+ el.innerHTML='<section class="v6-lab"><p class="eyebrow">Равновесие уравнения</p><p>Выполни одно и то же действие с обеими частями. Цель — оставить x слева и число справа. При переносе знаки меняются потому, что с обеих сторон вычитается одно слагаемое.</p>'+(d.expr?'<p class="v6-original">Исходная запись: '+modelText(d.expr)+'. Ниже скобки раскрыты.</p>':'')+'<div class="v6-eq-display"></div><div class="v6-eq-controls"><label>Операция<select id="v6-op"><option value="constant">Прибавить число к обеим частям</option><option value="x">Прибавить несколько x к обеим частям</option><option value="divide">Разделить обе части на число</option></select></label><label>Число (можно отрицательное или дробь)<input id="v6-operand" value="1" autocomplete="off"></label><div class="row"><button type="button" data-eq="apply">Применить</button><button type="button" data-eq="undo" class="quiet">Отменить шаг</button><button type="button" data-eq="reset" class="quiet">Начать заново</button></div></div><p class="v6-result" role="status"></p><ol class="v6-eq-history"></ol><p class="tiny">Для вычитания прибавь отрицательное число. Делить на ноль нельзя. Эти действия не засчитываются как самостоятельная проверка.</p></section>';
  const expr=(a,b)=>M.fmt(a)+'x '+(b.n<0?'− '+M.fmt(M.mul(b,-1)):'+ '+M.fmt(b));
  function draw(){el.querySelector('.v6-eq-display').innerHTML='<div>'+modelText(expr(s.A,s.B))+'</div><strong>=</strong><div>'+modelText(expr(s.C,s.D))+'</div>';el.querySelector('.v6-eq-history').innerHTML=history.map(h=>'<li>'+modelText(h.label)+'</li>').join('');}
  el.onclick=e=>{const b=e.target.closest('[data-eq]');if(!b)return;const out=el.querySelector('.v6-result');if(b.dataset.eq==='reset'){s=Object.fromEntries(Object.entries(initial).map(([k,v])=>[k,typeof v==='object'?v:M.q(v)]));history=[];out.textContent='Начальное уравнение восстановлено.';draw();return;}if(b.dataset.eq==='undo'){const h=history.pop();if(h)s=h.before;out.textContent='Последний шаг отменён.';draw();return;}const z=M.parse(el.querySelector('#v6-operand').value),op=el.querySelector('#v6-op').value;if(!z||op==='divide'&&!z.n){out.textContent='Введи число или дробь. Деление на ноль недопустимо.';return;}try{const before={...s};if(op==='constant'){s={...s,B:M.add(s.B,z),D:M.add(s.D,z)};}else if(op==='x'){s={...s,A:M.add(s.A,z),C:M.add(s.C,z)};}else s=Object.fromEntries(Object.entries(s).map(([k,v])=>[k,M.div(v,z)]));history.push({before,label:(op==='divide'?'Обе части разделены на ':op==='x'?'К обеим частям прибавлено x · ':'К обеим частям прибавлено ')+M.fmt(z)});out.innerHTML=modelText(s.A.n===s.A.d&&!s.B.n&&!s.C.n?'Получено x = '+M.fmt(s.D)+'. Проверь подстановкой в исходное уравнение.':!s.A.n&&!s.C.n?(M.equal(M.fmt(s.B),s.D)?'Равенство верно при любом x.':'Получилось неверное числовое равенство: решений нет.'):'Равенство сохранено. Какое слагаемое удобнее убрать следующим?');draw();}catch(err){out.textContent='Числа стали слишком большими. Отмени шаг или начни заново.';}};draw();
