@@ -403,6 +403,8 @@
     const guided = button('mode-guided', 'По шагам'); guided.setAttribute('aria-pressed', String(state.mode === 'guided'));
     const independent = button('mode-independent', 'Попробовать самостоятельно'); independent.setAttribute('aria-pressed', String(state.mode === 'independent'));
     modes.append(guided, independent); card.append(modes);
+    const jumpLink = window.NumberTheoryJumpLines?.launcher(item, state.mode);
+    if (jumpLink) card.append(jumpLink);
     return card;
   }
   function renderSettings() {

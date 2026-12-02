@@ -67,9 +67,45 @@
   </details>
 </div>
 <script src="data.js"></script><script src="store.js"></script><script src="app.js"></script>
+<template id="balance-lab-template">
+<dialog id="balance-lab" aria-labelledby="balance-lab-title">
+  <header class="balance-lab-head"><h2 id="balance-lab-title">Можно ли снять груз с одной чаши?</h2><button type="button" id="balance-close" class="secondary" aria-label="Вернуться к уроку">К уроку</button></header>
+  <section id="balance-discovery">
+    <p>Три одинаковые коробки и гиря весят 11. Сними гирю слева. Что изменится справа?</p>
+    <p id="balance-equation" class="basics-math" aria-live="polite"></p>
+    <div class="basics-balance" id="balance-pans" data-tilt="0">
+      <div class="basics-tray"><b>Левая чаша</b><div id="balance-left-load" class="basics-tiles"></div></div>
+      <div class="basics-tray"><b>Правая чаша</b><div id="balance-right-load" class="basics-tiles"></div></div>
+      <div class="basics-beam" aria-hidden="true"></div>
+    </div>
+    <div class="balance-pan-buttons"><button type="button" id="balance-left"></button><button type="button" id="balance-right"></button></div>
+    <p id="balance-observation" role="status"></p>
+    <form id="balance-groups" hidden novalidate>
+      <label for="balance-groups-answer">На сколько равных групп разделить обе чаши, чтобы в группе осталась одна коробка?</label>
+      <div class="balance-entry"><input id="balance-groups-answer" inputmode="numeric" maxlength="12" autocomplete="off"><button type="submit">Разделить</button></div>
+    </form>
+    <p id="balance-group-feedback" role="status"></p>
+    <div id="balance-group-view" hidden><p>Каждая коробка уравновешена своей группой грузов.</p><div id="balance-matches"></div><button type="button" id="balance-transfer">Решить новое уравнение</button></div>
+  </section>
+  <section id="balance-independent" hidden>
+    <p id="balance-task" class="basics-math"></p>
+    <form id="balance-answer" novalidate>
+      <fieldset><legend>Убери добавленное число из левой части. Справа запиши вычитание или его результат. Затем найди корень.</legend>
+        <label for="balance-rhs" id="balance-rhs-label"></label><input id="balance-rhs" maxlength="18" autocomplete="off">
+        <label for="balance-x">x =</label><input id="balance-x" inputmode="numeric" maxlength="18" autocomplete="off">
+      </fieldset>
+      <div class="actions"><button type="submit">Проверить</button><button type="button" id="balance-hint" class="secondary">Подсказка</button></div>
+      <p id="balance-feedback" role="status"></p>
+    </form>
+  </section>
+  <section id="balance-summary" hidden><p id="balance-outcome" role="status"></p><button type="button" id="balance-retry">Другие числа без подсказки</button></section>
+</dialog>
+</template>
+
+<script src="balance-lab.js"></script>
 <script src="basics-data.js"></script><script src="basics.js"></script>
-<script defer src="group-balance-core.js?v=20261129-1"></script>
-<script defer src="group-balance-ui.js?v=20261129-1"></script>
+<script defer src="group-balance-core.js?v=20261203-1"></script>
+<script defer src="group-balance-ui.js?v=20261203-1"></script>
 <script defer src="fraction-bridge-core.js?v=20261124-1"></script>
 <script defer src="fraction-bridge.js?v=20261124-1"></script>
 <script defer src="/assets/assistant/home-link.js?v=20261110"></script>

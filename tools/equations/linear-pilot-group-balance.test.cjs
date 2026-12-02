@@ -25,6 +25,15 @@ test('distribution and roots match an independent integer oracle', () => {
   }
 });
 
+test('spaces separate digits but may surround a coefficient and its variable', () => {
+  const task = lesson.tasks[1];
+  for (const space of [' ', '\u00a0', '\u202f', '\t', '\n']) {
+    assert.equal(lesson.checkExpansion(task, '1' + space + '2−3x'), 'format');
+    assert.equal(lesson.checkExpansion(task, '−3x+1' + space + '2'), 'format');
+    assert.equal(lesson.checkExpansion(task, '12 − 3' + space + 'х'), 'correct');
+  }
+});
+
 test('a root must use the entire numeric entry', () => {
   for (const input of ['2', ' 2 ', '+2', '2,00']) assert.equal(lesson.integer(input), 2);
   for (const input of ['', ' ', '2x', '2.7', '2e2', '2/3', 'Infinity']) assert.equal(lesson.integer(input), null);

@@ -29,6 +29,7 @@
   }
 
   function checkExpansion(task, text) {
+    if (/\d\s+\d/.test(String(text))) return 'format';
     const expr = String(text).toLowerCase().replace(/\s+/g, '').replace(/−/g, '-')
       .replace(/х/g, 'x').replace(/(\d)[*·×]x/g, '$1x');
     const constantFirst = /^([+-]?\d+)([+-])(\d*)x$/.exec(expr);

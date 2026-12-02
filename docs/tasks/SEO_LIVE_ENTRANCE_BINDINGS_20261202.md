@@ -1,0 +1,23 @@
+# SEO #804 — exact-source binding repair (02.12.2026)
+
+Continuation of [the existing task](../seo/live-entrance-audit-2026-12-01.md) and [PR #804](https://github.com/ladynata-cloud/math-exam-fipi/pull/804), not a separate release or competing branch. Owner's 02.12 autonomous-development assignment explicitly prioritizes this PR. [Standing authorization](../OWNER_RELEASE_AUTHORIZATION.md) applies after all gates. Review level MEDIUM for the bounded provenance correction; the complete learning/UI candidate still requires its risk-appropriate review.
+
+- Existing branch: `seo/live-search-entrances-20261201`; inspected PR source `69e58d478f96053f64198926f8b8bcbf397ca180`; reported old PR base `0b5ecf909dd8cbd17000b3578bddfa168b642d35`; authoritative main `4e51deb223839da8ec64d5bb606cec9fa1d27296`. The previously returned virtual merge has a different main parent, so its evidence is stale for this main.
+- Exact-head workflow [Public navigator visibility](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/46543571909) failed in all four shards at historical payload/negative controls; five public-entrance route checks ran successfully in [OGE learner entrances](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/46543570756), on that old candidate only. Other workflows: 15/16 returned PR workflows success, one failure. Fresh composition still required.
+- Seven actual changed HTML documents are already registered as addedPages. Each has exactly one preserved snippet. Independently computed SHA-256 (known-answer control abc; Vilenkin actual and stripped hashes also match the failing CI log). Source-bound change names and hashes below. Each source is the existing exact committed head, not an invented approval marker. GGB is outside this addedPages set; no expansion of coverage. Atanasyan textbook HTML is not modified. Do not alter test expectations or normalization rules.
+- Independently recalculated 262 numerical assertions on exact live-search-entry.js literal cases and geometry coordinate formula: fractions, division, percentage, equations, 56 triangle positions with three angle and viewport checks each, eight powers/logarithms; zero numerical failures; max angular discrepancy 2.85e-14 degrees. This is math reevaluation only, not a Chromium or pupil test.
+- Review follow-up: log slider reveals answer, equations use choice rather than a new independent equation. These are demonstrations, not evidence of mastery. Recheck real textbook deep links, no-JS, iframe/board mode, focus, actual return and 360/768/1280. External full Fable review not performed by this pass; earlier title advice does not approve the exact candidate.
+- Only per-page binding maintenance and this evidence note; retain all previous receipt history and global base. No changes to HTML, learning engines, user data, test code, main or deployment.
+- Before release: coordinate per-page union of this patch with current main and #827/#805/other active work; preserve every other row/provenance and all concurrent changes; ordinary history-preserving synchronization, fresh full applicable gates and independent review. Rollback on branch by ordinary revert of this maintenance commit; no force, reset, rebase, or weakened gates. Publication remains HOLD.
+
+| Path | Current SHA-256 | Without exact navigator snippet SHA-256 |
+| --- | --- | --- |
+| `courses/vilenkin-6-part-1/textbook.html` | `e4c74128ba2841dc982899340182ca636d9bc22e111ecab11a3bbf3e8b560537` | `e1e25cd055045760e4ca4e55f0e59239195c05491c3983bc12ca6389247f6bd7` |
+| `school/nikolsky10/index.html` | `bc330f92389122e08389305e6262be0870aca1afa189cce7836f7d16d97f16cd` | `33ab3944f2afdd334b95f73505553dc1f9db4e9b4bc177faea3b21f3987f10e4` |
+| `topics/delenie-ugolkom/index.html` | `5e66915582f05abc0cdeed37597fc74c875523bf60d71d3a72b1c3dfdd93f513` | `2c0aa6e686e1789859f8aaf1425ac1456331da499f2349d22f525aac4dbd761c` |
+| `topics/lineynye-uravneniya/index.html` | `37c43e881d383f1219310f3157684b2d07ea4e96c845d32e15d1272d6f201ca6` | `b3c00cfa00ac16b27ff593bdac4f2bc145f8c85c3055f91f3c3877148943b593` |
+| `topics/obyknovennye-drobi/index.html` | `8c67a8be19a7ad180d79d7ec472cde9f65bc6c933232679451d6e50bf1890c3a` | `97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920` |
+| `topics/oge-geometriya/index.html` | `6a822fdbd1e518d382f2582e6ab77043fdaf4d4c32ca96b15552f5c2e5908f08` | `a442ca055c4c31aa7e26393f05d4715cc3575bb75682f3a14ac31282b590c0a9` |
+| `topics/procenty/index.html` | `ee4611ea011f3e02b4c5f3b816e8eb870252aa2f3030652dcd18e0cee2ecebeb` | `451be9e190215570e1881306a9b3ab74c7eccf9a7a81dac141416edf9e2f0f6d` |
+
+No paid API call, no live publication or real student test in this pass.

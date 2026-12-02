@@ -1,0 +1,66 @@
+.j6-substitution .j6-equation {
+  font: 600 clamp(1.3rem, 4vw, 2rem)/1.3 "Cambria Math", Georgia, serif;
+  margin-block: 0.6rem;
+}
+
+.j6-substitution .j6-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.7rem;
+  margin-block: 0.7rem;
+}
+
+.j6-substitution .j6-numbers p,
+.j6-substitution .j6-numbers label {
+  border: 1px solid #a3c2b2;
+  border-radius: 0.6rem;
+  margin: 0;
+  padding: 0.65rem;
+}
+
+.j6-substitution input {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  margin-block-start: 0.25rem;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding: 0.35rem 0.55rem;
+  width: 100%;
+}
+
+.j6-substitution button {
+  border: 1px solid #526e63;
+  border-radius: 0.5rem;
+  background: #e9f2ed;
+  color: #182d22;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.35;
+  margin: 0.35rem 0;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  text-align: start;
+}
+
+.j6-substitution button:focus-visible,
+.j6-substitution input:focus-visible {
+  outline: 3px solid #216342;
+  outline-offset: 2px;
+}
+
+.j6-substitution .j6-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.j6-substitution [data-j6-status]:empty,
+.j6-substitution .j6-checked:empty {
+  margin: 0;
+}
+
+.j6-substitution [data-j6-hint] {
+  border-inline-start: 3px solid #668477;
+  padding-inline-start: 0.65rem;
+}

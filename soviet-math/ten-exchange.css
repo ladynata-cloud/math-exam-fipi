@@ -1,0 +1,20 @@
+#ten-exchange-host {margin:1rem 0}
+#ten-exchange-host[hidden],#ten-exchange-host [hidden] {display:none!important}
+#ten-exchange-panel {max-width:39rem;margin:.6rem 0;padding:clamp(.75rem,3vw,1.5rem);background:#fffdf6;border:2px solid #8baca0;border-radius:16px;color:#203b35}
+#ten-exchange-panel h2 {margin:0 0 .3rem;font-size:1.4rem}
+#ten-exchange-panel p {margin:.4rem 0}
+#ten-exchange-panel .ten-rods {display:flex;flex-wrap:wrap;gap:.4rem}
+#ten-exchange-panel .ten-rods span {display:inline-grid;place-content:center;height:1.7rem;width:4.5rem;border:2px solid #1a5b4a;color:#143e32;border-radius:4px;font-size:.85rem;font-weight:750;background:repeating-linear-gradient(90deg,#d5ebd8,#d5ebd8 calc(10% - 1px),#729b83 calc(10% - 1px),#729b83 10%)}
+#ten-exchange-panel .ten-rods .ten-new {outline:2px solid #a75c19;outline-offset:1px}
+#ten-exchange-panel .ten-units {display:grid;grid-template-columns:repeat(5, minmax(38px,44px));gap:4px;margin:.5rem 0}
+#ten-exchange-panel button.ten-chip {display:grid;place-content:center;width:100%;min-width:0;min-height:40px;padding:0;border:2px solid #a5bead;color:#174f41;background:#eff6eb;border-radius:7px;touch-action:manipulation}
+#ten-exchange-panel .ten-chip::before {display:block;content:"";width:17px;height:17px;border:2px solid #2c604a;border-radius:50%;background:#81b99b}
+#ten-exchange-panel .ten-chip.ten-added::before {border-radius:4px;background:#f3b05c;border-color:#875114}
+#ten-exchange-panel .ten-chip[aria-pressed=true] {outline:2px solid #235850;outline-offset:-3px;background:#d2e8dd}
+#ten-exchange-panel .ten-chip[aria-pressed=true]::before {content:"✓";font:bold 14px/17px system-ui;color:#123e33}
+#ten-exchange-panel .ten-chip:focus-visible {outline:3px solid #99590b;outline-offset:1px}
+#ten-exchange-panel .ten-chip:disabled {opacity:1}
+#ten-exchange-panel .ten-actions {display:flex;flex-wrap:wrap;gap:.4rem}
+#ten-exchange-panel input {display:block;width:8rem;margin:.6rem 0}
+#ten-exchange-panel [role=status]:empty {margin:0}
+@media(min-width:380px){#ten-exchange-panel button.ten-chip{min-height:44px}}

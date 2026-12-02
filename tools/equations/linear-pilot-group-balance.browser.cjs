@@ -65,7 +65,16 @@ async function exercise(browser, base, width) {
       if (i === 0 && width === 320) {
         await expression.fill('12−x'); await submit(value, answer);
         assert.match(await status.innerText(), /один раз/);
+      }
+      if (i === 1 && width === 1280) {
+        await expression.fill('-2х+1 4'); await submit(value, answer);
+        assert.match(await status.innerText(), /цифры слитно/);
+      }
+      if (width === 320) {
         await action('hint').click();
+        assert.match(await status.innerText(), /Сколько раз/);
+        assert.doesNotMatch(await status.innerText(), /12|14|[23]\s*[xх]/i);
+        assert.equal(await value.inputValue(), i === 0 ? answer : '');
       }
       await expression.fill(expansion); await submit(value, answer);
       assert.match(await status.innerText(), / = 6 и .* = 6/);
@@ -75,7 +84,7 @@ async function exercise(browser, base, width) {
     const results = await card.locator('[data-gb-summary] li').allTextContents();
     assert.equal(results.length, 3); assert.match(results[0], /с разбором/);
     assert.match(results[1], width === 320 ? /с подсказкой/ : /с первой попытки без подсказки/);
-    assert.match(results[2], /с первой попытки без подсказки/);
+    assert.match(results[2], width === 320 ? /с подсказкой/ : /после исправления/);
     assert.deepEqual(errors, []);
   } finally {await page.close();}
 }

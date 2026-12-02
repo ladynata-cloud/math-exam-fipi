@@ -264,6 +264,10 @@ async function run(browser, origin, serverOrigin, errors) {
   await teacher.locator('#sharePanel [data-close-panel]').click();
   assert.equal(new URL(teacher.url()).searchParams.has('token'), false);
   await student.goto(pupilLink);
+  // Joining removes the teacher's offline notice. Let that layout change
+  // finish before pointing at the trainer picker below it.
+  await teacher.waitForFunction(() => shared.participants.some(person =>
+    person.role === 'student' && (person.connected === true || person.onlineCount > 0)));
 
   for (const kind of ['nok', 'nod']) {
     phase = kind + ': select and hydrate';
