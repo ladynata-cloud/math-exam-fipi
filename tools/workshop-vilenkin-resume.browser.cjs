@@ -205,7 +205,7 @@ async function exercise(page, origin) {
 }
 
 const legacyRef = '7fe55249048e6cd2b88d1b2e6e8b459b7e480506';
-const recoveryState = '20261118-vilenkin-resume';
+const recoveryState = '20261203-v6-archive-recovery';
 
 async function legacyFile(name) {
   const file = 'school/' + name + '.js';
@@ -336,6 +336,41 @@ async function mixedCache(page, origin) {
   assert.equal((await readState(page)).events.length, result.events.length);
 }
 
+async function sixthGradeFractions(browser, origin) {
+  const page = await browser.newPage({viewport: {width: 320, height: 740}});
+  try {
+    const base = origin + '/school/index.html?course=vilenkin6';
+    await page.goto(base + '#lesson/v6f-mixed-add');
+    await page.locator('[data-cmd="mode"][data-value="practice"]').click();
+    const controls = page.locator('.v6-fraction-entry');
+    await controls.locator('summary').click();
+    await controls.locator('[data-part="whole"]').fill('13');
+    await controls.locator('[data-part="top"]').fill('1');
+    await controls.locator('[data-part="bottom"]').fill('12');
+    assert.equal(await page.locator('#answer').inputValue(), '13 1/12');
+    await page.reload();
+    await controls.locator('summary').click();
+    assert.equal(await controls.locator('[data-part="bottom"]').inputValue(), '12');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.locator('#answer-form button[type="submit"]').click();
+    assert.match(await page.locator('.feedback').innerText(), /Ответ верный/);
+    const fresh = await readState(page);
+    const old = fresh.vilenkinDrafts['v6f-mixed-add'];
+    old.signature = 'older fraction generator';
+    old.savedInput = 'ещё считаю';
+    old.correct = false;
+    await page.evaluate(record => localStorage.setItem(WorkshopState.KEY, JSON.stringify(record)), fresh);
+    await page.reload();
+    await page.locator('#answer').fill('новая запись');
+    await page.goto(base + '#progress');
+    const archive = page.getByText('Черновики до обновления задач', {exact: true}).locator('..');
+    await archive.locator('summary').click();
+    assert.match(await archive.innerText(), /ещё считаю/);
+    assert.equal((await downloadJson(page, 'backup')).priorV6FractionDrafts['v6f-mixed-add'].savedInput, 'ещё считаю');
+    assert.equal((await downloadJson(page, 'report')).progress.priorV6FractionDrafts, undefined);
+  } finally { await page.close(); }
+}
+
 (async () => {
   const server = await startServer();
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -350,6 +385,7 @@ async function mixedCache(page, origin) {
     await page.context().route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await exercise(page, origin);
     await mixedCache(page, origin);
+    await sixthGradeFractions(browser, origin);
     assert.deepEqual(errors, []);
     console.log('PASS Vilenkin 5/6 workshop resume: saved steps, per-skill input, hints, retries, independent credit, board isolation, actual downloads and both mixed-cache combinations');
   } finally {

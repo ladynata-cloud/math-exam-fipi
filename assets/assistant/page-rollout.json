@@ -2238,10 +2238,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "51f3debd103e5855304d369bdfcce1316d1672a12b27144243928006733bddca",
-      "afterSha256": "14fd3ea1a5b75f4ca400daf29d9a8540f43a2741664ae8c22621aa7ef1530d64",
+      "beforeSha256": "46b689002e42beb4a06a48bf5d9d7fbe1a0fc8b0062ad97bb2e87a5425968aef",
+      "afterSha256": "39a97ab7818b3cc7cd5052dd7721cb15dc3171be09f8d27c31a659f2a41702df",
       "placement": "before-head-close",
-      "sourceSha": "9766a2db099753409271c0456a56d78ec44a0071"
+      "sourceSha": "1b86582fd5e2d85b0247b6c2f130de1191afdede"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -7246,6 +7246,16 @@
         "school/index.html"
       ],
       "reason": "Bind the reviewed Vilenkin fraction course and textbook script versions.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "1b86582fd5e2d85b0247b6c2f130de1191afdede",
+      "previousSourceSha": "9766a2db099753409271c0456a56d78ec44a0071",
+      "task": "PR #858",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "reason": "Bind workshop boot to the state version that preserves earlier pupil drafts.",
       "boundary": "Exact committed source identity only."
     }
   ],

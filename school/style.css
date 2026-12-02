@@ -64,3 +64,11 @@ body:has(#model [data-model-inquiry]) #maxexam-public-assistant{display:block;po
 
 /* Regroup exactly one whole; the orange cells represent the transferred unit. */
 .v6-mixed-work{border:1px solid #cbd5e1;border-radius:14px;background:#fff;margin:1rem 0;padding:1rem}.v6-mixed-equation{font-size:clamp(1.15rem,3vw,1.7rem);line-height:2.1;text-align:center;overflow-wrap:anywhere}.v6-mixed-whole{font-weight:650}.v6-mixed-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1rem;margin-top:.7rem}.v6-mixed-bars>div{text-align:center}.v6-mixed-strip{display:grid;grid-template-columns:repeat(var(--cells),minmax(0,1fr));gap:1px;margin:.45rem auto;border:1px solid #94a3b8;background:#94a3b8;max-width:320px;border-radius:4px;overflow:hidden}.v6-mixed-strip>span{height:30px;background:#f8fafc}.v6-mixed-strip>span.filled{background:#75c6b1}.v6-mixed-strip>span.borrowed{background:#fbbf67}
+
+.v6-fraction-entry { margin: .5rem 0; }
+.v6-fraction-entry summary { cursor: pointer; }
+.v6-entry-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: .6rem 0; }
+.v6-entry-fields label { display: grid; gap: .15rem; font-size: .9rem; }
+.v6-entry-fields input { width: 7rem; max-width: 100%; min-height: 44px; text-align: center; }
+.v6-entry-fraction { display: grid; gap: .25rem; text-align: center; }
+.v6-entry-fraction label:first-child { border-bottom: 2px solid currentColor; padding-bottom: .3rem; }

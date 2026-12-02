@@ -6,7 +6,7 @@
  main.dataset.workshopBoot='starting';
  function readyState(){
   var api=window.WorkshopState;
-  return api&&typeof api.checkpointVilenkin==='function'&&typeof api.restoreVilenkin==='function'&&typeof api.clearVilenkin==='function';
+  return api&&api.preservesV6FractionDrafts===true&&typeof api.checkpointVilenkin==='function'&&typeof api.restoreVilenkin==='function'&&typeof api.clearVilenkin==='function';
  }
  function loadState(event){
   if(main.dataset.workshopBoot==='loading'||main.dataset.workshopBoot==='ready')return;
@@ -15,7 +15,7 @@
   main.replaceChildren();
   notice.textContent='Загружаем мастерскую…';
   var script=document.createElement('script');
-  script.src=new URL('state.js?v=20261118-vilenkin-resume',window.location.href).href;
+  script.src=new URL('state.js?v=20261203-v6-archive-recovery',window.location.href).href;
   script.onload=script.onerror=function(){
    script.onload=script.onerror=null;
    script.remove();
@@ -43,7 +43,7 @@
  main.dataset.workshopBoot='ready';
  var C=window.WorkshopCurriculum,M=window.WorkshopMath,ids=C.lessons.map(function(l){return l.id;}),V5Q=window.Vilenkin5Quality;
  var boardFrame=document.body.hasAttribute('data-vilenkin5-board')||window.self!==window.top&&(/^(?:#lesson\/(?:m9|v[56]f-)|#(?:m9-check|m9-unit|v[56]-unit)\/|#course\/(?:makarychev9|vilenkin[56])$)/.test(location.hash)||['makarychev9','vilenkin5','vilenkin6'].includes(new URLSearchParams(location.search).get('course')));
- var restored=boardFrame?{state:S.blank(),warning:''}:S.load(localStorage,ids),state=restored.state,blocked=restored.blocked||false,session=null,returns=[],filter='',area='',teacher=S.teacherBlank(),filePurpose='',activeGroup='',assignmentCode='',flash='',teacherBlocked=false,lastDiagnostic=null;
+ var restored=boardFrame?{state:S.blank(),warning:''}:S.load(localStorage,ids,M),state=restored.state,blocked=restored.blocked||false,session=null,returns=[],filter='',area='',teacher=S.teacherBlank(),filePurpose='',activeGroup='',assignmentCode='',flash='',teacherBlocked=false,lastDiagnostic=null;
  // A bounded history must not freeze practice at one seed after 3000 answers.
  // Remember the last practice seed before opening the lesson's explanation.
  var practiceSeeds=Object.create(null);if(state.last&&state.last.mode==='practice')practiceSeeds[state.last.skill]=state.last.seed;
@@ -319,6 +319,28 @@
  }
  function steps(){var task=session.task;return task.steps.concat([{alternatives:task.alternatives,columnRules:task.columnRules,scheduleRules:task.scheduleRules,weekRules:task.weekRules,clarifications:task.clarifications,nearSets:task.nearSets,arcNames:task.arcNames,otherArc:task.otherArc,prompt:'Теперь запиши окончательный ответ к задаче.',answer:session.task.answer,answerFormat:session.task.answerFormat,why:'Сопоставь результат с условием и единицами.',v6Full:session.task.v6Full,errors:session.task.errors,hints:[session.task.m9Full?'Сверь результат с вопросом. Все корни и допустимые границы учтены?':'Сопоставь ответ с вопросом: часть, целое, значение или изменение?','Используй результаты предыдущих шагов. Проверь знак и единицы.']}]);}
  function formatNote(target){return {'v5-ray-label':'Запиши букву точки с луча.','v5-clock-time':'Укажи часы и две цифры минут, например 3:05.','v5-object-shape':'Назови форму: окружность, круг, цилиндр или шар.','v5-length-pairs':'Запиши обе единицы в каждой строке, а между строками поставь точку с запятой.','v5-equal-segments':'Разделяй две равные длины знаком =, а два равенства — точкой с запятой.','v5-segments':'Запиши пары букв через пробел. Можно поменять порядок отрезков и концов каждой пары.','v5-line-points':'Перечисли буквы точек в любом порядке.','v5-classes':'Отделяй группы по три цифры, начиная справа.','v5-natural':'Можно ставить пробелы между классами по три цифры.','v5-reading':'Запиши, как число звучит целиком.','v5-list':'Запиши числа в порядке вопроса, разделяя их точкой с запятой.','v5-arc':'Три буквы по порядку. Можно начать с любого конца дуги.','v5-point-set':'Перечисли буквы в любом порядке. Можно писать подряд, через пробел или запятую.','v5-triple':'Запиши три целых числа через точку с запятой в порядке вопроса.','v5-pair':'Запиши два числа через точку с запятой в порядке вопроса.','m9-pairs':'Все пары: (1;2);(3;4). Порядок пар не важен, порядок координат в паре важен.','m9-set':'Интервалы: (1;3), [1;3], (-∞;1)∪[3;+∞). Вместо ∪ можно U или «или»; вместо ∞ — inf. Отдельная точка: {2}.','decimal':'Запиши десятичную дробь с запятой или точкой, например 0,25.','improper-fraction':'Запиши неправильную дробь, например 7/3.','reduced-fraction':'Запиши несократимую дробь или целое число.','unordered':'Запиши все ответы через точку с запятой; порядок не важен.','prime-factors':'Запиши произведение простых чисел, например 2 · 2 · 3. Вместо · можно использовать * или ×.'}[target.answerFormat]||'Можно ввести целое число, десятичную дробь (с запятой), обычную дробь 3/4 или смешанное число 2 1/3. Для координат: 2; −3. Для вопроса словами — указанный в нём ответ.';}
+ function mountV6FractionInput(input,target){
+  if(!target.answer||!Number.isSafeInteger(target.answer.d)||target.answer.d<=1||input.disabled)return;
+  var extra=document.createElement('details');
+  extra.className='v6-fraction-entry';
+  extra.innerHTML='<summary>Вписать дробь по частям</summary><div class="v6-entry-fields"><label>Целая часть<input data-part="whole" inputmode="text" maxlength="16" placeholder="если есть"></label><div class="v6-entry-fraction"><label>Числитель<input data-part="top" inputmode="text" maxlength="16"></label><label>Знаменатель<input data-part="bottom" inputmode="numeric" maxlength="16"></label></div></div>';
+  input.closest('.answer-line').before(extra);
+  var whole=extra.querySelector('[data-part="whole"]'),top=extra.querySelector('[data-part="top"]'),bottom=extra.querySelector('[data-part="bottom"]');
+  function readInput(){
+   var match=input.value.trim().match(/^(?:([+−-]?\d+)\s+)?([+−-]?\d*)\s*\/\s*([+−-]?\d*)$/);
+   whole.value=match?match[1]||'':'';top.value=match?match[2]:'';bottom.value=match?match[3]:'';
+  }
+  var editingParts=false;
+  input.addEventListener('input',function(){if(!editingParts)readInput();});
+  readInput();
+  extra.addEventListener('input',function(){
+   var fraction=top.value||bottom.value?top.value+'/'+bottom.value:'';
+   input.value=(whole.value+(whole.value&&fraction?' ':'')+fraction).trim();
+   editingParts=true;
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   editingParts=false;
+  });
+ }
  function lesson(){
   if(!session){var id=location.hash.split('/')[1];return begin(id,'learn');}
   var l=C.byId[session.id],t=session.task,isLearn=session.mode==='learn',parts=steps(),current=isLearn?parts[Math.min(session.step,parts.length-1)]:t,display=l.v6Course||l.edition==='v6'?v6Display:esc;
@@ -358,6 +380,7 @@
     };
    }
   }
+  if(l.v6Course)mountV6FractionInput(input,current);
   document.getElementById('answer-form').onsubmit=function(e){e.preventDefault();check(document.getElementById('answer').value);};
   if(t.v6Full&&boardFrame)main.querySelector('.lesson-head').insertAdjacentHTML('beforeend','<p class="tiny">На доске: общий разбор. Личный прогресс в этом окне не читается и не записывается.</p>');
   if(t.m9Full&&window.WorkshopM9Learning)window.WorkshopM9Learning.bind(main,l,session,save,M,answerText);
@@ -424,11 +447,21 @@
  }
  function diagnostic(courseId){var courseDef=C.pathById[courseId||activeCourse],list=courseDef?courseDef.diagnostic:state.route==='6'?['fraction','unlike','decimaldiv','percent','signed','equation','area','ratio']:['place','add','divide','fraction','decimal','segment','area','motion'],d={list:list,index:0,seed:6000+state.events.length,results:[]};begin(list[0],'diagnostic',{seed:d.seed,diagnostic:d});}
  function diagnosticResult(){if(!lastDiagnostic){main.innerHTML='<h1>Проверка отправной точки</h1><p>Подробный итог диагностики доступен до закрытия вкладки. Сохранённые успехи и ошибки остаются в прогрессе.</p>'+button('Пройти диагностику','diagnostic','','quiet');return;}main.innerHTML='<h1>Отправная точка найдена</h1><p class="lead">Один вопрос показывает направление для работы, но не доказывает освоение всей темы.</p><div class="skill-list">'+lastDiagnostic.results.map(function(e){return '<div class="skill-row"><div><h3>'+esc(C.byId[e.skill].title)+'</h3><p>'+(e.independent?'Первая самостоятельная попытка успешна':e.correct?'Получилось с помощью или после исправления':'Стоит начать с объяснения')+'</p></div>'+button('Разобраться','learn',e.skill,'quiet')+'</div>';}).join('')+'</div><a href="#home" class="button section">Продолжить маршрут</a>';}
+ function previousFractionWork(){
+  if(boardFrame||state.assignment||!state.priorV6FractionDrafts)return '';
+  var rows=Object.values(state.priorV6FractionDrafts).map(function(draft){
+   var prompt=draft.fingerprint.slice(draft.skill.length+1).split('|')[0];
+   var answers=draft.answers.map(function(value,i){return '<li>Шаг '+(i+1)+': '+v6Display(value)+'</li>';}).join('');
+   return '<details><summary>'+esc(C.byId[draft.skill].title)+'</summary><p>'+v6Display(prompt)+'</p>'+
+    (answers?'<ol>'+answers+'</ol>':'')+(draft.savedInput?'<p>В поле ответа: '+v6Display(draft.savedInput)+'</p>':'')+'</details>';
+  });
+  return '<section class="panel section"><h2>Черновики до обновления задач</h2>'+rows.join('')+'</section>';
+ }
  function progress(){
   var st=stats();
   main.innerHTML='<p class="eyebrow">Три разных результата</p><h1>Мой прогресс</h1>'+(flash?'<p class="feedback">'+esc(flash)+'</p>':'')+'<div class="grid three"><div class="card stat"><span class="number">'+st.learned+'</span><p>тем разобрано</p></div><div class="card stat"><span class="number">'+st.independent+'</span><p>тем с двумя самостоятельными решениями</p></div><div class="card stat"><span class="number">'+st.retained+'</span><p>тем подтверждено повторением спустя день или больше</p></div></div>'+
    '<section class="panel section"><h2>Сохранить и передать</h2><p>Результаты находятся только в этом браузере. Отчёт передаёт их преподавателю файлом; автоматической отправки нет.</p><label for="alias" class="label">Как подписать отчёт (имя или условное обозначение)</label><input id="alias" maxlength="60" placeholder="Например, Ученик 1"><div class="row section">'+button('Скачать отчёт','report')+button('Резервная копия','backup','','quiet')+button('Загрузить копию','import-progress','','quiet')+'</div><p class="tiny">Импорт заменяет только данные этой мастерской. Результаты остальных тренажёров не меняются. Импортированные файлы не подтверждают личность и самостоятельность работы.</p>'+(blocked?button('Скачать исходную запись','raw-progress','','quiet')+' '+button('Разрешить новую запись в этом браузере','unblock','','quiet'):'')+'</section>'+
-   (activeCourse?'<section class="panel section"><h2>Продолжить курс</h2><p>'+esc(C.byId[nextSkill()].title)+'</p>'+button('К следующему шагу','learn',nextSkill())+' <a href="#course/'+activeCourse+'">Карта курса</a></section>':'')+
+   previousFractionWork()+(activeCourse?'<section class="panel section"><h2>Продолжить курс</h2><p>'+esc(C.byId[nextSkill()].title)+'</p>'+button('К следующему шагу','learn',nextSkill())+' <a href="#course/'+activeCourse+'">Карта курса</a></section>':'')+
    '<section class="section"><h2>Темы, с которыми ты работал</h2><div class="skill-list">'+Object.keys(state.skills).map(function(id){return skillRow(id);}).join('')+'</div></section>';flash='';
  }
  function review(){var due=S.due(state,ids,Date.now());main.innerHTML='<p class="eyebrow">Проверяем, что осталось в памяти</p><h1>Время вспомнить</h1><p class="lead">Первое повторение появляется через день после самостоятельного успеха. Дальше интервалы постепенно увеличиваются.</p>'+(due.length?'<div class="skill-list">'+due.map(function(id){return '<article class="skill-row"><div><h3>'+esc(C.byId[id].title)+'</h3><p>Попробуй новое условие без подсказки.</p></div>'+button('Вспомнить','review',id)+'</article>';}).join('')+'</div>':'<div class="empty-state">Пока обязательных повторений нет. Можно продолжить занятия или выбрать тему на карте.</div>');}
@@ -449,7 +482,7 @@
  document.getElementById('file-input').addEventListener('change',async function(e){
   var f=e.target.files[0];if(!f)return;if(f.size>3000000){notice.textContent='Файл слишком большой: предел 3 МБ.';return;}
   try{var data=JSON.parse(await f.text()),prepared;
-   if(filePurpose==='progress'){var qualityCopy=V5Q?V5Q.validateStore(Object.hasOwn(data,'vilenkin5Quality')?data.vilenkin5Quality:{version:1,records:{},last:''}):null;prepared=S.validate(data,ids);if(!confirm('Заменить прогресс только этой мастерской данными файла?'))return;state=prepared;if(V5Q)V5Q.importState(qualityCopy);forgetVilenkinSession();if(session?.task.m9Full)session=null;practiceSeeds=Object.create(null);if(state.last&&state.last.mode==='practice')practiceSeeds[state.last.skill]=state.last.seed;blocked=false;save();flash='Резервная копия загружена.';location.hash='#progress';progress();}
+   if(filePurpose==='progress'){var qualityCopy=V5Q?V5Q.validateStore(Object.hasOwn(data,'vilenkin5Quality')?data.vilenkin5Quality:{version:1,records:{},last:''}):null;prepared=S.validate(data,ids,M);if(!confirm('Заменить прогресс только этой мастерской данными файла?'))return;state=prepared;if(V5Q)V5Q.importState(qualityCopy);forgetVilenkinSession();if(session?.task.m9Full)session=null;practiceSeeds=Object.create(null);if(state.last&&state.last.mode==='practice')practiceSeeds[state.last.skill]=state.last.seed;blocked=false;save();flash='Резервная копия загружена.';location.hash='#progress';progress();}
    else if(filePurpose==='teacher'){prepared=S.validateTeacher(data,ids);if(!confirm('Заменить локальный кабинет преподавателя данными файла?'))return;teacher=prepared;teacherBlocked=false;activeGroup='';saveTeacher();teacherView();}
    else if(filePurpose==='report'){prepared=S.validateReport(data,ids);var g=getGroup();if(!g)throw Error('Сначала создайте группу.');var sameReport=function(r){return r.groupId===g.id&&r.data.alias===prepared.alias&&r.data.assignmentId===prepared.assignmentId;},existing=teacher.reports.find(sameReport);if(existing&&existing.data.createdAt>prepared.createdAt){notice.textContent='В кабинете уже есть более новый отчёт этого ученика по заданию. Сохранена более новая запись.';return;}var updatedReports=teacher.reports.filter(function(r){return !sameReport(r);});if(updatedReports.length>=300)throw Error('Достигнут предел 300 отчётов. Сохраните отдельную копию кабинета.');updatedReports.push({groupId:g.id,data:prepared});teacher.reports=updatedReports;saveTeacher();teacherView();}
    notice.textContent='';
@@ -484,7 +517,7 @@
    else if(cmd==='raw-teacher')download('MathExam-teacher-recovery.txt',localStorage.getItem(S.TEACHER)||'',true);
    else if(cmd==='backup')download('MathExam-progress.json',V5Q?Object.assign({},state,{vilenkin5Quality:V5Q.exportState()}):state);
    else if(cmd==='import-progress')fileLoad('progress');
-   else if(cmd==='report'){var reportProgress=Object.assign({},state);delete reportProgress.vilenkinDrafts;download('MathExam-report.json',{schema:'mathexam-report',version:1,alias:document.getElementById('alias').value.trim(),assignmentId:state.assignment?state.assignment.id:'',createdAt:Date.now(),progress:reportProgress});}
+   else if(cmd==='report'){var reportProgress=Object.assign({},state);delete reportProgress.vilenkinDrafts;delete reportProgress.priorV6FractionDrafts;download('MathExam-report.json',{schema:'mathexam-report',version:1,alias:document.getElementById('alias').value.trim(),assignmentId:state.assignment?state.assignment.id:'',createdAt:Date.now(),progress:reportProgress});}
    else if(cmd==='unblock'){if(confirm('Начать новую запись прогресса мастерской? Повреждённая запись будет заменена.')){blocked=false;save();notice.textContent='';progress();}}
    else if(cmd==='new-group'){var name=document.getElementById('group-name').value.trim();if(!name)throw Error('Введите название группы.');if(teacher.groups.length>=100)throw Error('Достигнут предел 100 групп.');activeGroup='g-'+Date.now().toString(36);teacher.groups.push({id:activeGroup,name:name});saveTeacher();teacherView();}
    else if(cmd==='assignment'){var skills=Array.from(main.querySelectorAll('input[name=skills]:checked')).map(function(el){return el.value;}),g=getGroup(),a=S.validateAssignment({schema:'mathexam-assignment',version:1,id:'a-'+Date.now().toString(36),title:document.getElementById('assignment-title').value.trim()||'Занятие',skills:skills,seed:1+Date.now()%999999},ids);teacher.assignments.push({groupId:g.id,data:a});if(teacher.assignments.length>300)teacher.assignments.shift();assignmentCode=encode(a);saveTeacher();teacherView();}

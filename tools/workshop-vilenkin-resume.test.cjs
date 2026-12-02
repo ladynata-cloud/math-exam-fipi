@@ -195,3 +195,22 @@ test('only results from the same personal attempt can close a stale checkpoint',
   assert.deepEqual(duplicate, completed);
   assert.equal(JSON.stringify(state), beforeDuplicate, 'replayed completion cannot promote or add another result');
 });
+
+test('an older Vilenkin 6 fraction draft survives new work, export and import without credit', () => {
+  const state = S.blank();
+  const task = M.generate(sixth, 0);
+  const oldTask = {...task, steps: [{prompt: 'Прежний шаг', answer: 3}, ...task.steps]};
+  const old = session(sixth, {task: oldTask, step: 1, answers: ['3'], savedInput: '7/', assisted: true});
+  S.checkpointVilenkin(state, old);
+  const original = JSON.parse(JSON.stringify(state.vilenkinDrafts[sixth]));
+  const migrated = S.validate(state, ids, M);
+  assert.deepEqual(migrated.priorV6FractionDrafts[sixth], original);
+  assert.equal(S.restoreVilenkin(migrated, sixth, M), null);
+  S.checkpointVilenkin(migrated, session(sixth, {savedInput: '12'}));
+  const imported = S.validate(JSON.parse(JSON.stringify(migrated)), ids, M);
+  assert.equal(S.restoreVilenkin(imported, sixth, M).savedInput, '12');
+  assert.deepEqual(imported.priorV6FractionDrafts[sixth], original);
+  assert.deepEqual(imported.events, []);
+  const teacher = S.validateReport({schema: 'mathexam-report', version: 1, alias: '', assignmentId: '', createdAt: 0, progress: imported}, ids);
+  assert.equal(teacher.progress.priorV6FractionDrafts, undefined);
+});
