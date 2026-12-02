@@ -5,6 +5,38 @@ const idOK=x=>typeof x==='string'&&/^[a-z][a-z0-9-]*$/.test(x)&&!reserved.has(x)
 const textOK=x=>typeof x==='string'&&x.trim().length>0;
 const stable=x=>JSON.stringify(x&&typeof x==='object'?Array.isArray(x)?x.map(v=>JSON.parse(stable(v))):Object.fromEntries(Object.keys(x).sort().map(k=>[k,JSON.parse(stable(x[k]))])):x);
 const normalized=x=>String(x).trim().replace(/\s+/g,' ').replace(/−/g,'-').replace(/,/g,'.').replace(/\*/g,'·').replace(/\s*([/·;:+()=\-])\s*/g,'$1');
+// Same exact decimal arithmetic as the Merzlyak textbook engine. This course
+// keeps authored coordinate pairs, ratios and symbolic answers as written.
+function decimalParts(text) {
+ const match = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(text);
+ if (!match) return null;
+ const decimal = match[3] || '';
+ return [BigInt(match[1]+match[2]+decimal), 10n ** BigInt(decimal.length)];
+}
+function rational(text) {
+ if (text.length > 256) return null;
+ const parts = text.split('/');
+ if (parts.length === 1) return decimalParts(text);
+ if (parts.length !== 2) return null;
+ const left = decimalParts(parts[0]), right = decimalParts(parts[1]);
+ if (!left || !right || right[0] === 0n) return null;
+ return [left[0] * right[1], left[1] * right[0]];
+}
+function matchesAnswer(value, contract) {
+ const input = normalized(value);
+ const references = contract.accepted.map(normalized);
+ if (references.includes(input)) return true;
+ // A requested written form is part of the exercise. In this edition some
+ // prompts optionally allow decimal notation, while others require it.
+ if (/координаты/iu.test(contract.prompt)) return false;
+ if (/\(десятичное число\)/iu.test(contract.prompt) && !/^[+-]?\d+\.\d+$/.test(input)) return false;
+ if (/\(дробь\)/iu.test(contract.prompt) && !/^[+-]?\d+\/[+-]?\d+$/.test(input)) return false;
+ const actual = rational(input);
+ if (!actual) return false;
+ const expected = references.map(rational);
+ if (expected.some(number => !number)) return false;
+ return expected.some(([n,d]) => actual[0] * d === n * actual[1]);
+}
 const localChapter=source=>['main','theory'].includes(source.collection)?null:source.chapter||null;
 const sourceGroup=entry=>stable([entry.kind,entry.source.bookId,entry.source.collection,localChapter(entry.source),entry.source.examTask||null,entry.kind==='theory'?entry.source.point:entry.source.exercise,entry.source.collection==='example'?entry.source.point||null:null]);
 function coverageGroups(entries,available){
@@ -174,15 +206,15 @@ function createApp(root,options){
     if(side.querySelector('details[open]'))state.assisted=true;
     if(!save())return;
     if(lesson.answer.mode==='manual'){setDisplayText(feedback,'Рассуждение сохранено. Его обоснованность нужно обсудить с учителем.');return;}
-    const correct=lesson.answer.accepted.some(value=>normalized(value)===normalized(input.value));
+    const correct=matchesAnswer(input.value,lesson.answer);
     setDisplayText(feedback,correct?(state.checked?'Этот ответ уже проверен.':state.assisted?'Ответ совпал с проверенным после обращения к помощи.':'Ответ совпал с проверенным. Решено самостоятельно.'):(lesson.answer.feedback||'Проверь ответ. Можно раскрыть помощь рядом с условием.'));if(correct){state.checked=true;state.successMode=state.successMode||(state.assisted?'assisted':'independent');}else{state.checked=false;state.successMode=null;state.assisted=true;}save();
-   });if(lesson.answer.mode==='exact'&&state.checked&&lesson.answer.accepted.some(value=>normalized(value)===normalized(state.draft))){setDisplayText(feedback,state.successMode==='independent'?'Ранее решено самостоятельно.':'Ранее решено с помощью.');}
+   });if(lesson.answer.mode==='exact'&&state.checked&&matchesAnswer(state.draft,lesson.answer)){setDisplayText(feedback,state.successMode==='independent'?'Ранее решено самостоятельно.':'Ранее решено с помощью.');}
    form.append(label,input,check,feedback);main.append(form);
   }
   const help=el('details',undefined,{'data-main-help':''}),summary=el('summary','Хочешь подсказку?'),helpBody=el('div');summary.addEventListener('click',event=>{if(!help.open&&!assisted())event.preventDefault();});help.addEventListener('toggle',()=>{if(help.isConnected&&help.open)assisted();});help.append(summary,helpBody);mountHelp(lesson.help,helpBody);
   const steps=el('section',undefined,{'data-steps':''}),next=el('button','Разобрать по шагам',{type:'button'});helpBody.append(steps,next);
   function addStep(index){const step=lesson.steps[index],section=el('section',undefined,{class:'textbook-step','data-step':step.id});section.append(el('h3',step.title),el('p',step.prompt));const explain=el('details');explain.append(el('summary','Показать объяснение'),el('p',step.explanation));justifications(step,explain);section.append(explain);
-   if(step.input){const form=el('form'),fieldId='step-'+step.id,input=el('input',undefined,{id:fieldId,autocomplete:'off'}),feedback=el('p',undefined,{role:'status'});input.value=state.stepDrafts[step.id]||'';input.addEventListener('input',()=>{state.stepDrafts[step.id]=input.value;save();});form.append(el('label',step.input.prompt,{for:fieldId}),input,el('button','Проверить этот шаг',{type:'submit'}),feedback);form.addEventListener('submit',event=>{event.preventDefault();if(!assisted())return;setDisplayText(feedback,step.input.accepted.some(value=>normalized(value)===normalized(input.value))?'Ответ на этот шаг совпал.':step.input.feedback);});section.append(form);}
+   if(step.input){const form=el('form'),fieldId='step-'+step.id,input=el('input',undefined,{id:fieldId,autocomplete:'off'}),feedback=el('p',undefined,{role:'status'});input.value=state.stepDrafts[step.id]||'';input.addEventListener('input',()=>{state.stepDrafts[step.id]=input.value;save();});form.append(el('label',step.input.prompt,{for:fieldId}),input,el('button','Проверить этот шаг',{type:'submit'}),feedback);form.addEventListener('submit',event=>{event.preventDefault();if(!assisted())return;setDisplayText(feedback,matchesAnswer(input.value,step.input)?'Ответ на этот шаг совпал.':step.input.feedback);});section.append(form);}
    const onModel=el('button','Показать на рисунке',{type:'button'});onModel.addEventListener('click',()=>{if(assisted())viewer?.setView(step.view||'neutral');});section.append(onModel);steps.append(section);
   }
   for(let i=0;i<state.revealed;i++)addStep(i);if(state.revealed>0){help.open=true;state.assisted=true;}
