@@ -132,7 +132,7 @@ async function solveBasic(prompt,answers) {
   else if(/^Приведите/.test(p)) answer=values[0]*values[2]/values[1];
   else if(/^Сократите/.test(p)) answer=fraction(values[0],values[1]);
   else if(/^Заполните пропуск/.test(p)) answer=values[0]*values[2]/values[1];
-  else if(/^Вычислите(?: и сократите:)? \d+\/\d+ [+-] \d+\/\d+\./.test(p)) {
+  else if(/^Вычислите(?: и сократите:)? \d+\s*\/\s*\d+ [+-] \d+\s*\/\s*\d+\s*\./.test(p)) {
     const [leftNumerator,leftDenominator,rightNumerator,rightDenominator]=values;
     const sign=p.includes(' - ')?-1:1;
     answer=fraction(leftNumerator*rightDenominator+sign*rightNumerator*leftDenominator,leftDenominator*rightDenominator);
@@ -197,7 +197,14 @@ async function basic(page,rec) {
   await page.locator('#checkResult').waitFor({state:'visible'});
   const score=await observed(page.locator('#resultScore'));
   check(rec,'finish',score==='5/5',{score});await layout(page,rec,'completed-check');
-  const durable=await snapshotStorage(page);await page.reload();await page.locator('.bh-toggle').waitFor();await menu(page,'home');
+  const durable=await snapshotStorage(page);
+  await page.reload();
+  if (!PREFIX && rec.route === '/trainers/oge-basics/fraction-common-denominator.html') {
+    await page.locator('#fraction-guided').waitFor({state:'visible'});
+  } else {
+    await page.locator('.bh-toggle').waitFor();
+  }
+  await menu(page,'home');
   check(rec,'saved-result',await observed(page.locator('#statBest'))==='5/5',{visibleBest:await observed(page.locator('#statBest')),storageKeys:Object.keys(durable),scope:'Saved best score and counters. An unfinished legacy practice is not promised to resume.'});
   await layout(page,rec,'saved-result-after-reload');
 }
