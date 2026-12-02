@@ -24,9 +24,10 @@ function answers(point, rows) {
       return [m-n,coefficient,exponent];
     }
     case 10: {
-      const [[x,y]]=rows, slope=y/x, k=x*y;
-      const hits=m=>Array.from({length:41},(_,i)=>i-20).filter(u=>u!==0&&Math.abs(k/u-m*u)<1e-12);
-      return [k,hits(slope).find(u=>u!==x),hits(-slope).length];
+      const [[x,y,,secondLine]]=rows, slope=y/x, k=x*y;
+      const secondSlope=Number(/^y = (-?\d+)x$/.exec(secondLine)[1]);
+      const hits=m=>Array.from({length:81},(_,i)=>(i-40)/2).filter(u=>u!==0&&Math.abs(k/u-m*u)<1e-12);
+      return [k,hits(slope).find(u=>u!==x),hits(secondSlope).length];
     }
     case 11: {
       const [[,horizontal,bound]]=rows, y=Number(horizontal.split(' = ')[1]), limit=Number(bound.split(' ≤ ')[1]);
@@ -54,6 +55,25 @@ for(const l of bank.values()) for(let seed=1;seed<=11;seed++){
     count++;
   });
 }
+// Cover all phases of the 11-seed, 3-question independent check.
+const decisions={9:new Set(),10:new Set(),11:new Set()};
+for(let variant=0;variant<33;variant++){
+  for(let step=0;step<3;step++){
+    if((variant+step)%3!==2) continue;
+    const sample=1+(variant+3+step)%11;
+    for(const point of [9,10,11]){
+      const rows=bank.get('64-'+point).make(sample).rows;
+      if(point===9){
+        decisions[point].add(Math.sign(rows[0][1]-rows[1][1]));
+      }else{
+        decisions[point].add(answers(point,rows)[2]);
+      }
+    }
+  }
+}
+assert.deepEqual([...decisions[9]].sort(),[-1,0,1]);
+assert.deepEqual([...decisions[10]].sort(),[0,2]);
+assert.deepEqual([...decisions[11]].sort(),[0,1,2]);
 const html=read('trainers/merzlyak8-2022/index.html');
 const app=read('trainers/tyurin-statistics/app.js');
 for(const l of bank.values()){

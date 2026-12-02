@@ -113,6 +113,29 @@ async function ready(host, id) {
     assert.equal(await right.locator('#work-step-1').inputValue(), '7');
     assert.equal(await right.locator('[data-step-feedback="step-1"]').getAttribute('data-answer-status'), 'correct');
     for (const frame of [left,right]) assert.equal(await frame.evaluate(key => localStorage.getItem(key), localKey), 'isolated-personal-record');
+    // A second independent room, launched from the actual early lesson link.
+    const earlyTeacher=await page(1280),earlyPupil=await page(390),earlyId='ex-main-0175';
+    await earlyTeacher.goto(origin+'/stereo-course/textbook/#'+earlyId);
+    const launch=earlyTeacher.getByRole('link',{name:'Карточка учебника на общей доске',exact:true});
+    await launch.waitFor();
+    assert.equal(new URL(await launch.getAttribute('href'),origin).searchParams.get('trainer'),'/stereo-course/textbook/#'+earlyId);
+    await launch.click();
+    await earlyTeacher.locator('#openShare').click();
+    await earlyTeacher.locator('#createRoom').click();
+    await earlyTeacher.waitForFunction(()=>document.querySelector('#studentLink')?.value.includes('role=student'));
+    const earlyInvitation=await earlyTeacher.locator('#studentLink').inputValue();
+    assert.notEqual(earlyInvitation,invitation);
+    await earlyTeacher.locator('#sharePanel [data-close-panel]').click();
+    await earlyPupil.goto(earlyInvitation);
+    const earlyLeft=await ready(earlyTeacher,earlyId),earlyRight=await ready(earlyPupil,earlyId);
+    for(const frame of [earlyLeft,earlyRight]){
+      assert.equal(await frame.locator('[data-textbook-return]').getAttribute('href'),'/stereo-course/textbook/#'+earlyId);
+      assert.equal(await frame.locator('#work').inputValue(),'');
+    }
+    await earlyLeft.locator('#work').fill('Линейный угол правильного тетраэдра');
+    await earlyRight.waitForFunction(()=>document.querySelector('#work').value==='Линейный угол правильного тетраэдра');
+    assert.equal(await left.locator('#card').inputValue(),'ex-main-0017');
+    assert.equal(await right.locator('#work-step-1').inputValue(),'7');
     assert.deepEqual(errors, []);
     console.log('ATANASYAN_STEREO_BOARD_OK: two room participants, rotated 3D, hints, checked step answers, final draft, transfer of control, reload, personal records isolated');
   } finally {

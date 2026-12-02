@@ -1346,6 +1346,20 @@
       "notes": "Общее состояние текущей задачи, подсказки и результат. Личные сохранения изолированы."
     },
     {
+      "trainerId": "muravin7",
+      "file": "trainers/muravin7/index.html",
+      "title": "Муравин · алгебра 7 · первое полугодие",
+      "group": "Школьная мастерская",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Модель, введённый ответ, подсказки и результат передаются через общий учебный движок."
+    },
+    {
       "trainerId": "tyurin-statistics",
       "file": "trainers/tyurin-statistics/index.html",
       "title": "Тюрин · вероятность и статистика · 7–11 классы",
