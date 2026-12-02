@@ -113,14 +113,19 @@ def is_lesson_funnel(script):
     return attrs == {"defer": None, "src": "/assets/lesson-funnel.js?v=20261026"} and not text.strip()
 
 
-def static_topic_scripts(scripts):
+def static_topic_scripts(scripts, relative=None):
     # The article still renders entirely without JavaScript. Only the existing
     # observer and the exact, deferred navigator data/widget pair may execute.
+    # Five existing topic pages may additionally load one exact local enhancement;
+    # the article, fallback explanation and links remain static without JS.
     if scripts and is_lesson_funnel(scripts[0]):
         scripts = scripts[1:]
     urls = ("/assets/assistant/navigator-data.js?v=20261105-site1",
             "/assets/assistant/navigator-widget.js?v=20261105-site1")
-    return len(scripts) == 2 and all(
+    live_topics = set(TOPICS) - {"topics/index.html"}
+    if relative in live_topics:
+        urls += ("/assets/live-search-entry.js?v=20261201b",)
+    return len(scripts) == len(urls) and all(
         attrs == {"defer": None, "src": url} and not body.strip()
         for (attrs, body), url in zip(scripts, urls))
 
@@ -218,8 +223,11 @@ def run(base=None):
         if relative in TOPICS:
             require(page.h1 == 1, label + "one H1")
             require(len(page.ids) == len(set(page.ids)), label + "duplicate DOM IDs")
-            require(static_topic_scripts(page.scripts),
-                    label + "expected only the optional funnel observer and the exact deferred navigator pair")
+            require(static_topic_scripts(page.scripts, relative),
+                    label + "expected exact deferred public scripts; one scoped live model on five topic pages")
+            if relative != "topics/index.html":
+                require(text.count('data-live-lesson="') == 1 and 'class="me-live-fallback"' in text,
+                        label + "one live model and a static explanation")
             require(page.schemas, label + "missing breadcrumbs")
             graph = page.schemas[0]["@graph"]
             crumb = next(node for node in graph if node.get("@type") == "BreadcrumbList")
