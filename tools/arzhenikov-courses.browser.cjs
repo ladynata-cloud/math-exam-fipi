@@ -111,7 +111,19 @@ async function assertTask(page, task, index) {
   await phase(page, 'task');
   await page.locator('#arz-courses [data-course-task="' + task.id + '"]').waitFor({state: 'visible'});
   assert.equal(await page.locator('#arz-courses [data-course-task]').getAttribute('data-course-task-index'), String(index));
-  assert((await page.locator('#arz-courses').innerText()).includes(task.prompt), task.id + ': condition is visible');
+  const prompt = page.locator('#arz-courses .course-problem');
+  assert(await prompt.isVisible(), task.id + ': condition is visible');
+  assert.equal(await prompt.textContent(), task.prompt, task.id + ': exact condition');
+  const expectedFractions = task.prompt.match(/(?<![\d/])\d+\/\d+(?![\d/])/g) || [];
+  const stacks = prompt.locator('.course-rational');
+  assert.equal(await stacks.count(), expectedFractions.length, task.id + ': every fraction is drawn');
+  for (const stack of await stacks.all()) {
+    assert(await stack.isVisible(), task.id + ': fraction is visible');
+    const numerator = await stack.locator('.course-numerator').boundingBox();
+    const denominator = await stack.locator('.course-denominator').boundingBox();
+    assert(numerator.y + numerator.height <= denominator.y + 1, task.id + ': numerator above denominator');
+    assert.equal(await stack.locator('.course-numerator [hidden]').isVisible(), false);
+  }
 }
 
 async function configureModel(page, task, options = {}) {
@@ -497,7 +509,7 @@ async function offlineBrowser(browser) {
       await navigate(page, '#course-' + lesson.id); await phase(page, 'intro');
       await button(page, 'start').click();
       await numericTask(page, lesson, 0, {reloadModel: true});
-      assert((await page.locator('#arz-courses').innerText()).includes(lesson.tasks[1].prompt));
+      await assertTask(page, lesson.tasks[1], 1);
     }
     await geometry(page, 390, 'courses-offline');
     assert.deepEqual(network, [], 'All course resources work without HTTP requests');
@@ -580,6 +592,21 @@ async function domCourses() {
   const flow = new DomCourse();
   try {
     await flow.load();
+    const fractionLessons = require(path.join(root, folder, 'arzhenikov-course-fractions.js')).lessons;
+    const sample = flow.doc.createElement('p');
+    const setMathText = flow.window.ArzhenikovCourseNumbers.setMathText;
+    for (const lesson of fractionLessons) {
+      for (const task of lesson.tasks) {
+        setMathText(sample, task.prompt);
+        assert.equal(sample.textContent, task.prompt, 'Keep the complete authored condition');
+        assert.equal(sample.querySelectorAll('.course-rational').length, (task.prompt.match(/(?<![\d/])\d+\/\d+(?![\d/])/g) || []).length);
+      }
+    }
+    setMathText(sample, '2 1/4 − 3/4 м. 01/12/2026. <b>7/8</b>');
+    assert.equal(sample.querySelectorAll('.course-rational').length, 3, 'Dates are not fractions');
+    assert.equal(sample.querySelector('.course-inline-mixed').textContent, '2 1/4');
+    assert.equal(sample.querySelector('.course-rational').getAttribute('aria-label'), '1 / 4');
+    assert.equal(sample.querySelector('b'), null, 'Mathematical prose remains text');
     const old = Object.fromEntries(oldKeys.map(name => [name, flow.window.localStorage.getItem(name)]));
     assert.equal(flow.getProgress().completed.length, 0);
     for (let n = 0; n < lessons.length; n++) {
