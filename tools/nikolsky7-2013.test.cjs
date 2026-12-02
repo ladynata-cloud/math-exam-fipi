@@ -7,7 +7,7 @@ const {JSDOM} = require('jsdom');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const api = {window: {}};
-const libraries = ['trainers/tyurin-statistics/content.js', 'trainers/nikolsky7-2013/lessons.js'];
+const libraries = ['school/peterson6/math.js', 'trainers/tyurin-statistics/content.js', 'trainers/nikolsky7-2013/lessons.js'];
 for (const source of libraries) vm.runInNewContext(read(source), api);
 const bank = api.window.MathExamTopicPractice.lessons;
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
@@ -100,11 +100,17 @@ for(const l of bank.values()){
       if(pos===-1)action('hint');
     }
     const answer=answers(l.point,data.rows[0],data.questions)[type];
-    submit(String(answer).replace('.',','));
+    const exact=data.questions[type].exactAnswer;
+    if(exact){
+      submit(String(answer+0.0000004));
+      assert.match(doc.getElementById('feedback').textContent,/Проверь ещё раз/);
+    }
+    submit(exact || String(answer).replace('.',','));
     assert.match(doc.getElementById('feedback').textContent,/Верно/);
     action('next');
   }
-  assert.deepEqual(state().results,['fixed','first','first']);
+  const expectedResults = [0,1,2].map(pos => pos===0 || (l.point===16 && (state().variant+pos)%3===0) ? 'fixed' : 'first');
+  assert.deepEqual(state().results,expectedResults);
   assert.equal(state().stage,'done');
   if(l.point<16){action('advance');assert.equal(doc.getElementById('lesson').value,'99-'+(l.point+1));}
   dom.window.close();
