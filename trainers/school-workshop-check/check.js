@@ -17,8 +17,12 @@
     vilenkin5: ['v5f-table-total','v5f-division-column','v5f-area-missing','v5f-mixed-borrow','v5f-fraction-divide','v5f-decimal-money'],
     vilenkin6: ['v6f-percent-increase','v6f-gcd-list','v6f-fraction-subtract','v6f-scale-map','v6f-multiply-many','v6f-equation-both'],
     makarychev9: ['m9f-relative-error','m9f-parabola-value','m9f-rational-solve','m9f-interval-product','m9f-arithmetic-index','m9f-geometric-term'],
+    'makarychev9-semester1': ['m9f-absolute-error', 'm9f-quadratic-vertex', 'm9f-rational-solve', 'm9f-motion-equation', 'm9f-interval-rational', 'm9f-circle-graph'],
     probability: ['core-frequency', 'core-weighted', 'core-combinations', 'core-independence', 'core-binomial', 'core-variance']
   };
+  const semester = 'makarychev9-semester1';
+  const semesterTitle = 'Макарычев · 9 класс · первое полугодие';
+  const parentCourse = id => id === semester ? 'makarychev9' : id;
   const statuses = {
     first: 'С первой попытки', corrected: 'После исправления', helped: 'С опорой', skipped: 'Пропущено'
   };
@@ -83,12 +87,18 @@
   }
   function route() {
     select.value=state.course;
+    document.querySelector('#semester-scope').hidden = state.course !== semester;
+    document.querySelector('h1').textContent = state.course === semester ? 'Первое полугодие · Макарычев 9' : 'Итоговая работа';
+    const back = document.querySelector('header.top a:last-child');
+    back.href = '../../school/index.html#' + (state.course === semester ? 'course/makarychev9' : 'courses');
+    back.textContent = state.course === semester ? 'К курсу Макарычева 9' : 'К курсам';
     const url=new URL(location.href); url.searchParams.set('course',state.course);
     if (!embedded && location.protocol !== 'file:') history.replaceState(null,'',url);
     board.href='../trainer-board.html?trainer='+encodeURIComponent('/trainers/school-workshop-check/index.html?course='+state.course);
     board.hidden=embedded;
   }
   function format(t) {
+    if(t.answerFormat==='m9-set') return 'Границы интервала разделяй точкой с запятой. Для объединения можно набрать U, для бесконечности — inf.';
     if(t.answerFormat==='decimal') return 'Запиши десятичную дробь через запятую.';
     if(t.answerFormat==='reduced-fraction') return 'Сократи дробь и запиши её через / или введи целое число.';
     if(t.answerFormat==='improper-fraction') return 'Запиши неправильную дробь через /.';
@@ -108,7 +118,7 @@
   function summary() {
     const weak=state.items.filter((_,i)=>state.results[i]!=='first');
     const rows=state.items.map((id,i)=>'<li><strong>'+safe(curriculum.byId[id].title)+'</strong>'+statuses[state.results[i]]+
-      (!embedded && state.results[i]!=='first'?' · <a href="../../school/index.html?course='+state.course+'#lesson/'+id+'">Разобрать тему на модели</a>':'')+'</li>').join('');
+      (!embedded && state.results[i]!=='first'?' · <a href="../../school/index.html?course='+parentCourse(state.course)+'#lesson/'+id+'">Разобрать тему на модели</a>':'')+'</li>').join('');
     work.innerHTML='<section class="panel"><h2 tabindex="-1">Работа завершена</h2><p>С первой попытки без помощи: '+(state.items.length-weak.length)+' из '+state.items.length+'.</p><ul class="result-list">'+rows+'</ul><div class="row">'+
       (weak.length?'<button data-action="retry">Новые задания по трудным темам</button>':'')+'<button class="quiet" data-action="again">Новая полная работа</button></div></section>';
   }
@@ -161,6 +171,7 @@
     state=load(id); persist(); render('question');
   }
   for (const id of ['foundation','5','6','7','8','9','10','11','probability','vilenkin5','vilenkin6','makarychev7-start','makarychev9']) select.add(new Option(curriculum.pathById[id].title,id));
+  select.add(new Option(semesterTitle, semester));
   select.addEventListener('change',()=>changeCourse(select.value));
   work.addEventListener('input',e=>{
     if(e.target.id==='model-slider') {state.modelPosition=Number(e.target.value);drawModel(task(state));persist();return;}
