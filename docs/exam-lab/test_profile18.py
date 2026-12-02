@@ -45,7 +45,11 @@ with sync_playwright() as p:
             page.locator('#proof').fill('Моё обоснование '+str(i));ck(page.locator('#checkCounts').is_disabled())
             if i==1:
                 page.locator('#solutionBtn').click();ck(page.locator('#solution').is_visible());ck('с помощью' in page.locator('#progress').inner_text());ck('подсказок/разборов: 2' in page.locator('#progress').inner_text())
-            else:ck('верно с первой попытки без помощи' in page.locator('#progress').inner_text().splitlines()[i])
-        page.locator('#nav button').nth(1).click();ck(page.locator('#proof').input_value()=='Моё обоснование 1');ck(page.locator('#solution').is_visible());ck(not errors);ck(page.evaluate('document.documentElement.scrollWidth <= innerWidth'));page.close()
+            else:ck('верно с первой содержательной попытки без запроса подсказки' in page.locator('#progress').inner_text().splitlines()[i])
+        page.locator('#nav button').nth(1).click();ck(page.locator('#proof').input_value()=='Моё обоснование 1');ck(page.locator('#solution').is_visible());ck(not errors);ck(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        page.close();page=b.new_page(viewport={'width':width,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(F.read_text());page.locator('#nav button').nth(2).click();page.locator('#levels').fill('0');page.locator('#checkLevels').click();ck(not page.locator('#graphBox').is_visible())
+        page.locator('#levels').fill('0;4');page.locator('#checkLevels').click()
+        for j,n in enumerate(ts[2]['expected']):page.locator('#r'+str(j)).fill(str(n))
+        page.locator('#checkCounts').click();ck('исправлено после обратной связи, без запроса подсказки' in page.locator('#progress').inner_text());ck('подсказок/разборов: 0' in page.locator('#progress').inner_text().splitlines()[2]);ck(not errors);page.close()
     b.close()
 print(f'MATH {math}/{math}; CHROMIUM {browser}/{browser}; 4 widths')
