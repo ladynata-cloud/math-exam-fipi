@@ -33,6 +33,24 @@ for (const [name, parse] of engines) {
   });
 }
 
+test('Школьная мастерская — свободный числовой ответ хранит точное значение', () => {
+  for (const [raw, n, d] of accepted) {
+    assert.deepEqual(school.parse(raw), school.q(n, d), raw);
+    assert.equal(school.accepts(raw, {answer: school.q(n, d)}), true, raw);
+  }
+  for (const raw of ['−,5', '-.50', '-0 1/2']) {
+    assert.deepEqual(school.parse(raw), school.q(-1, 2), raw);
+  }
+  for (const raw of [...malformed, '.', ',', '-.', '+,', '.000000001', ', 5', '-.5e1']) {
+    assert.equal(school.parse(raw), null, raw);
+  }
+  assert.equal(school.accepts(',5', {answer: school.q(1, 4)}), false);
+  assert.deepEqual(school.parse('2 1/2'), school.q(5, 2));
+  assert.equal(school.accepts('.5', {answer: school.q(1, 2), answerFormat: 'reduced-fraction'}), false);
+  assert.equal(school.accepts('1/2', {answer: school.q(1, 2), answerFormat: 'decimal'}), false);
+  assert.equal(school.accepts('0,5', {answer: school.q(1, 2), answerFormat: 'decimal'}), true);
+});
+
 test('Условная вероятность — те же вводы в проверке ответа ученика', () => {
   for (const [raw, n, d] of accepted) {
     const pA = d === 1 ? String(n) : n + '/' + d;
@@ -51,22 +69,4 @@ test('Движение — отношение десятичных величи�
   for (const raw of ['1/−0', '1  200', '- 2', '1\t200', '9'.repeat(400), '1/' + '9'.repeat(400)]) {
     assert.ok(Number.isNaN(motion.numeric(raw)), raw);
   }
-});
-
-test('Школьная мастерская — свободный числовой ответ хранит точное значение', () => {
-  for (const [raw, n, d] of accepted) {
-    assert.deepEqual(school.parse(raw), school.q(n, d), raw);
-    assert.equal(school.accepts(raw, {answer: school.q(n, d)}), true, raw);
-  }
-  for (const raw of ['−,5', '-.50', '-0 1/2']) {
-    assert.deepEqual(school.parse(raw), school.q(-1, 2), raw);
-  }
-  for (const raw of [...malformed, '.', ',', '-.', '+,', '.000000001', ', 5', '-.5e1']) {
-    assert.equal(school.parse(raw), null, raw);
-  }
-  assert.equal(school.accepts(',5', {answer: school.q(1, 4)}), false);
-  assert.deepEqual(school.parse('2 1/2'), school.q(5, 2));
-  assert.equal(school.accepts('.5', {answer: school.q(1, 2), answerFormat: 'reduced-fraction'}), false);
-  assert.equal(school.accepts('1/2', {answer: school.q(1, 2), answerFormat: 'decimal'}), false);
-  assert.equal(school.accepts('0,5', {answer: school.q(1, 2), answerFormat: 'decimal'}), true);
 });
