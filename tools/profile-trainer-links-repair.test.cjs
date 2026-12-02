@@ -40,6 +40,11 @@ test('nineteen official entries, two extra topics and the earlier catalogue are 
  const entries=[...d.querySelectorAll('#profile-2027 .first-three-link[data-exam-number]')];
  assert.deepEqual(entries.map(a=>a.getAttribute('href')),Array.from({length:19},(_,i)=>(i<12||i===15?'start':'part-two')+'/index.html#fipi/2027/'+(i+1)));
  assert.deepEqual(entries.map(a=>Number(a.dataset.examNumber)),Array.from({length:19},(_,i)=>i+1));
+ const written=d.querySelector('#profile-2027 a[href="part-two/index.html#fipi/2027/16"]');
+ assert.ok(written,'direct written finance entry exists alongside the preparation card');
+ assert.equal(written.closest('details:not([open])'),null);
+ assert.match(written.textContent,/письменные финансовые задачи/);
+ assert.equal(entries[15].getAttribute('href'),'start/index.html#fipi/2027/16');
  for(const link of entries)assert.equal(link.closest('details:not([open])'),null,'each current number is directly available');
  const extras=[...d.querySelectorAll('#profile-2027 .first-three-link:not([data-exam-number])')];
  assert.deepEqual(extras.map(a=>a.getAttribute('href')),['start/index.html#topic/random-variables','part-two/index.html#topic/optimization']);

@@ -83,3 +83,31 @@ test('an equation must model the two purchases and can use either orientation or
   wrong.works[start.taskId].answers[0]='80:4=7:x';
   assert.throws(() => core.normalize(wrong));
 });
+
+test('third pair distinguishes two candidate rules and preserves old board work', async () => {
+  const {unit}=await import('./third-pair.mjs');
+  const extended=makeCore(units,math,{tasks:[...workshop.tasks,...unit.tasks]});
+  for(const id of [units[0].tasks[0].id,workshop.tasks[0].id]){
+    const saved=core.change(core.initial(id),'input','черновик');
+    assert.deepEqual(extended.normalize(saved),saved);
+  }
+  const fixtures=[
+    ['a',['прямая',3,3,3,12,48,75,'прямая']],
+    ['b',['обратная',9,4,1,36,36,36,'обратная']],
+    ['c',['прямая','3;16/5','ни та ни другая',1]],
+    ['d',['обратная','48;54','ни та ни другая',1]]
+  ];
+  for(const [key,answers] of fixtures){
+    const id='third-pair-'+key;
+    let state=extended.initial(id);
+    for(const [i,answer] of answers.entries()){
+      const incorrect=String(answer).includes(';')?String(answer).split(';').reverse().join(';'):'0';
+      state=extended.change(extended.change(state,'input',incorrect),'check');
+      assert.equal(state.works[id].step,i);
+      state=extended.change(extended.change(state,'input',String(answer)),'check');
+      assert.equal(state.works[id].step,i+1);
+      assert.deepEqual(extended.normalize(JSON.parse(JSON.stringify(state))),state);
+    }
+    assert.equal(state.works[id].complete,true);
+  }
+});

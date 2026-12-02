@@ -87,6 +87,14 @@ for (const [id, printedPages] of Object.entries(juniorPages)) {
   for (const [index, row] of book.mapping.entries()) {
     assert.equal(row.section, index+1);
     assert(cards[index].textContent.includes('§ '+row.section+' · с. '+row.page));
+    if (book.grade===6 && row.section===22) {
+      assert.equal(row.skill,'v6f-proportion-choice');
+      assert.equal(row.seed,0);
+      const link=cards[index].querySelector('a[href*="third-pair-a"]');
+      assert.equal(link.textContent,'Проверить третью пару');
+      const board=cards[index].querySelector('a[href*="trainer-board.html"]');
+      assert.equal(new URL(board.href).searchParams.get('trainer'),link.pathname+link.search);
+    }
     if (row.externalPath) {
       const link = cards[index].querySelector('a');
       assert.equal(link.hash, '#lesson/p01/4');

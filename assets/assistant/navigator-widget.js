@@ -668,3 +668,24 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })(window);
+
+/* Public textbook entrance: no changes to the reviewed exercise engine. */
+(function(root){
+ 'use strict';
+ const d=root.document,p=root.location.pathname.replace(/\/index\.html$/,'/'),q=new URLSearchParams(root.location.search);
+ if(p!=='/geometry-course/textbook/'||root.self!==root.top||q.has('board')||q.has('embed')||q.has('embedded'))return;
+ const load=()=>{
+  const app=d.getElementById('textbook-app');
+  if(!app||d.getElementById('me-atanasyan-entry'))return;
+  const box=d.createElement('section');box.id='me-atanasyan-entry';box.className='me-live me-live-course';box.dataset.liveLesson='geometry';box.setAttribute('data-root-only','');box.setAttribute('aria-labelledby','me-live-heading');
+  box.innerHTML='<p class="me-live-kicker">Геометрия Атанасяна · 7–9 классы</p><h2 id="me-live-heading">Смотри, что меняется на чертеже</h2><p>Авторские разборы выбранных задач, доказательства и интерактивные чертежи.</p><div class="me-live-links"><button type="button" data-open-book>Перейти к темам и номерам</button></div><details><summary>Открыть чертёж треугольника</summary><h3>Сумма углов треугольника</h3><p class="me-live-fallback">48° + 67° + 65° = 180°. Изменение формы не меняет сумму.</p><div class="me-live-work"></div><div class="me-live-answer" role="status" aria-live="polite"></div><div class="me-live-links"><a class="me-live-primary" href="/geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Исследовать на чертеже →</a><a href="/geometry-course/trainers/ch4-p1-t2-proof-angle-sum.html">Собрать доказательство</a><a href="/topics/oge-geometriya/">Геометрия ОГЭ</a></div></details>';
+  app.before(box);
+  box.querySelector('[data-open-book]').addEventListener('click',()=>app.scrollIntoView({block:'start'}));
+  const visible=()=>{box.hidden=Boolean(root.location.hash&&root.location.hash!=='#home'&&root.location.hash!=='#book');};
+  visible();root.addEventListener('hashchange',visible);root.addEventListener('popstate',visible);
+  if(typeof root.MutationObserver==='function')new root.MutationObserver(visible).observe(app,{childList:true,subtree:true});
+  const css=d.createElement('link');css.rel='stylesheet';css.href='/assets/live-search-entry.css?v=20261201b';d.head.append(css);
+  const script=d.createElement('script');script.src='/assets/live-search-entry.js?v=20261201b';script.dataset.liveGeometry='1';d.head.append(script);
+ };
+ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',load,{once:true});else load();
+})(window);

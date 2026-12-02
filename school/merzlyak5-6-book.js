@@ -72,5 +72,10 @@
   const fifthBook = catalog.books.find(book => book.id === 'merzlyak');
   const sixthId = 'merzlyak6-2022';
   Object.assign(fifthBook, edition(5, fifth, '00000097', {id:sixthId, grade:6}, fifthBook.id));
-  catalog.books.push(edition(6, sixth, '00000107', {id:fifthBook.id, grade:5}, sixthId));
+  const sixthBook=edition(6, sixth, '00000107', {id:fifthBook.id, grade:5}, sixthId);
+  const proportions=sixthBook.mapping.find(row=>row.section===22);
+  proportions.practicePath='/trainers/vilenkin6-proportion/index.html?task=third-pair-a';
+  proportions.practiceLabel='Проверить третью пару';
+  proportions.boardPath=proportions.practicePath;
+  catalog.books.push(sixthBook);
 })();
