@@ -3266,10 +3266,10 @@
       "placement": "before-head-close"
     },
     "trainers/trenazher-mcko-linejka-progress.html": {
-      "beforeSha256": "3715c7217cb129fc6477956b8b9c6cfb9b2c61bfa27b86ee274cc105b627c127",
-      "afterSha256": "22fc0ca615412bf9e0006e58f00c6d1acb8e57916fb72a4e478adf1f2ea58a20",
+      "beforeSha256": "8088f1fa17d62910ebc7013b5e47edba0439bed09457524ff3dc4879cfacb0f5",
+      "afterSha256": "bef7bbc5a8267231df20270d30266c8e3ddfb7e55b6b7b1c1fb92567684bc0e7",
       "placement": "before-head-close",
-      "sourceSha": "d7ae2466acf9cedd47ccb2bd3b617285197d4fa8"
+      "sourceSha": "63d57089c14df10dfd5da4609c776c57f26c0eb1"
     },
     "trainers/turing-trainer-modular-v3.html": {
       "beforeSha256": "858c58f6987d8444d471c3d139d4736d43d98c62087aea86fb6652a9418be7ac",
@@ -7273,6 +7273,17 @@
         "trainers/trenazher-mcko-linejka-progress.html"
       ],
       "reason": "Bind the reviewed whole-answer parser and its input feedback.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "d7ae2466acf9cedd47ccb2bd3b617285197d4fa8",
+      "sourceBaseSha": "63d57089c14df10dfd5da4609c776c57f26c0eb1",
+      "task": "docs/tasks/MCKO_ANSWER_FORMAT_20261203.md",
+      "changedPaths": [
+        "trainers/trenazher-mcko-linejka-progress.html"
+      ],
+      "reason": "Bind the diagnostic review handoff and its item count to the reviewed MCKO page.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
     }
