@@ -25,7 +25,7 @@
        ||!integer(s.hint,2)||!['','wrong','right'].includes(s.feedback)) return false;
     if(s.stage==='learn'||s.stage==='done') return s.results.length===(s.stage==='learn'?0:3)&&!s.draft&&!s.attempts&&!s.hint&&!s.feedback;
     if((s.stage==='practice' && s.results.length)||s.results.length===3) return false;
-    return !s.feedback || (s.attempts>0 && (s.feedback==='right')===matches(s.draft,active(s).question.answer));
+    return !s.feedback || (s.attempts>0 && (s.feedback==='right')===answerMatches(s.draft,active(s).question));
   }
   function resetAnswer(){Object.assign(state,{draft:'',attempts:0,hint:0,feedback:''});}
   function number(raw) {
@@ -34,6 +34,9 @@
     const [top,bottom]=s.split('/').map(Number); return top/(bottom??1);
   }
   function matches(raw,n) {const v=number(raw);return Number.isFinite(v)&&Math.abs(v-n)<=0.00000051;}
+  function answerMatches(raw,question) {
+    return question.exactAnswer ? window.PetersonMath.equal(raw,question.exactAnswer) : matches(raw,question.answer);
+  }
   function active(s) {
     const l=lessons.get(s.id),step=s.stage==='check'?s.results.length:0;
     const sample=1+(s.variant+(s.stage==='check'?3+step:1))%11;
@@ -44,7 +47,15 @@
     prior=null;locked=false;$('storage').textContent='';
     if(!embedded) try {
       prior=localStorage.getItem(key(id)); const parsed=prior&&JSON.parse(prior);
-      if(parsed&&parsed.id===id&&valid(parsed)) return parsed;
+      if(parsed&&parsed.id===id) {
+        if(valid(parsed)) return parsed;
+        // Before exact fractions were required the old matcher could mark
+        // a nearby decimal right. Keep its question, attempts and earlier results.
+        if(parsed.feedback==='right') {
+          const corrected={...parsed,feedback:'wrong'};
+          if(valid(corrected) && active(corrected).question.exactAnswer && matches(parsed.draft, active(corrected).question.answer)) return corrected;
+        }
+      }
     } catch(_) {locked=true;$('storage').textContent='Сохранение недоступно. Можно заниматься в этой вкладке.';}
     return fresh(id);
   }
@@ -76,7 +87,7 @@
   }
   function workedData(l) {
     const n=1+(state.variant+state.model)%11,data=l.make(n),q=data.questions[state.model%3];
-    return table(data)+'<h3>Разберём вопрос</h3><p>'+escape(q.prompt)+'</p><p>'+escape(q.calculation)+' Ответ: <b>'+escape(f(q.answer))+'</b>.</p>';
+    return table(data)+'<h3>Разберём вопрос</h3><p>'+escape(q.prompt)+'</p><p>'+escape(q.calculation)+' Ответ: <b>'+escape(q.exactAnswer || f(q.answer))+'</b>.</p>';
   }
   const button=(id,title)=>'<button type="button" data-action="'+id+'">'+title+'</button>';
   const embeddedPath=id=>'/trainers/'+course.trainerId+'/index.html#lesson/'+id;
@@ -94,7 +105,8 @@
     else if(state.stage==='done'){
       const first=state.results.filter(x=>x==='first').length;
       const next=course.nextId&&lessons.get(course.nextId(l));
-      w.innerHTML='<section class="panel"><h2 tabindex="-1">'+(first>=2?'Тема пройдена':'Стоит повторить')+'</h2><p>Самостоятельно с первой попытки: '+first+' из 3. Для прохождения нужны два таких ответа.</p><ol>'+state.results.map(r=>'<li>'+labels[r]+'</li>').join('')+'</ol>'+button('again','Повторить с новыми данными')+(first>=2&&next?' '+button('advance','Перейти к '+(course.unit==='пункт'?'пункту ':'§ ')+next.point+' · '+escape(next.title)):'')+'</section>';
+      const nextLabel=course.nextLabel || (course.unit==='пункт'?'Перейти к пункту ':'Перейти к § ');
+      w.innerHTML='<section class="panel"><h2 tabindex="-1">'+(first>=2?'Тема пройдена':'Стоит повторить')+'</h2><p>Самостоятельно с первой попытки: '+first+' из 3. Для прохождения нужны два таких ответа.</p><ol>'+state.results.map(r=>'<li>'+labels[r]+'</li>').join('')+'</ol>'+button('again','Повторить с новыми данными')+(first>=2&&next?' '+button('advance',nextLabel+next.point+' · '+escape(next.title)):'')+'</section>';
     }else{
       const {data,question:q}=active(state),ready=state.feedback==='right',check=state.stage==='check';
       const diagnosis=q.mistakes?.find(([value])=>matches(state.draft,value))?.[1] || q.error;
@@ -126,7 +138,7 @@
   $('work').addEventListener('submit',e=>{
     e.preventDefault();if(state.feedback==='right')return;
     if(!state.draft.trim()){$('feedback').textContent='Сначала введи свой ответ.';return;}
-    state.attempts=Math.min(state.attempts+1,9999);state.feedback=matches(state.draft,active(state).question.answer)?'right':'wrong';
+    state.attempts=Math.min(state.attempts+1,9999);state.feedback=answerMatches(state.draft,active(state).question)?'right':'wrong';
     save();render(state.feedback==='right'?'next':'answer');
   });
   $('work').addEventListener('click',e=>{
