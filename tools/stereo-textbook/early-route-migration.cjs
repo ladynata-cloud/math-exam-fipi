@@ -12,6 +12,18 @@ function beforeEarlyRoute(file,raw,read=name=>fs.readFileSync(path.join(root,nam
  assert.equal(manifest.base,"00d4181548a8e60d24bcf26660fac2582dc5dda8");
  assert.deepEqual(Object.keys(manifest.files),names);
  if(hash(raw)!==row.afterSHA256)return raw;
+ // #827 + #822: undo exactly the three early-route spans and preserve both parent receipts.
+ if(file===names[2]){
+  assert.equal(row.composedFromSHA256,'cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f','original early-route receipt');
+  assert.equal(row.cubeParentSHA256,'945f39f913a7790ef5ab5a045b0d6010cb20284227c33b56b3ac84877a8ee2da','original cube receipt');
+  let restored=raw.toString('utf8');
+  for(const [before,after] of [["href=\"assets/style.css\"","href=\"assets/style.css?v=20261201b\""],["<script src=\"assets/engine.js\"></script>","<script src=\"assets/early-practice-data.js?v=20261201b\"></script><script src=\"assets/early-practice.js?v=20261201b\"></script><script src=\"assets/early-course.js?v=20261201b\"></script><script src=\"assets/engine.js?v=20261201b\"></script>"],["StereoTextbook.createApp(textbookRoot,bundle)","StereoTextbook.createApp(textbookRoot,{...bundle,earlyCourse:window.AtanasyanEarly})"]]){
+   assert.equal(restored.split(after).length,2,'unique composed early-route span');
+   restored=restored.replace(after,before);
+  }
+  assert.equal(hash(restored),row.cubeParentSHA256,'all remaining bytes equal the reviewed cube shell');
+ }
+
  assert.equal(row.beforeFixture,'tools/stereo-textbook/fixtures/early-route-before/'+path.basename(file));
  const archived=read(row.beforeFixture);
  assert.equal(hash(archived),row.beforeSHA256,'exact reviewed companion migration / early route archived original: '+file);
