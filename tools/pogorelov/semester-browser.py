@@ -62,6 +62,35 @@ def check_route(page, base):
         assert page.locator(f'#grade-{grade}').get_attribute('open') is not None
 
 
+def check_resume(page, origin):
+    url = origin + '/geometry-pogorelov/semester/#grade-8'
+    page.goto(url)
+    form = page.locator('#grade-8 form').last
+    card = form.locator('..')
+    card.locator(':scope > summary').click()
+    inputs = form.locator('input')
+    def answer(step, value):
+        inputs.nth(step).fill(value)
+        inputs.nth(step).press('Enter')
+    answer(0, '0,6005')
+    assert inputs.first.get_attribute('aria-invalid') == 'true' and not inputs.last.is_visible()
+    answer(0, '6/10')
+    page.reload()
+    card.locator(':scope > summary').click()
+    assert inputs.first.input_value() == '6/10' and inputs.last.is_enabled()
+    answer(1, '0,7995')
+    assert inputs.last.get_attribute('aria-invalid') == 'true'
+    answer(1, '4/5')
+    assert 'с помощью' in form.locator('.feedback').inner_text()
+    page.reload()
+    card.locator(':scope > summary').click()
+    assert 'с помощью' in form.locator('.feedback').inner_text()
+    form.get_by_role('button', name='Решить ещё раз').click()
+    answer(0, '0,6')
+    answer(1, '0,8')
+    assert 'самостоятельно' in form.locator('.feedback').inner_text()
+
+
 if __name__ == '__main__':
     handler = partial(QuietHandler, directory=str(ROOT))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
@@ -73,6 +102,7 @@ if __name__ == '__main__':
                 errors = []
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 check_route(page, f'http://127.0.0.1:{server.server_port}/geometry-pogorelov/')
+                check_resume(page, f'http://127.0.0.1:{server.server_port}')
                 assert not errors, errors
                 page.close()
             browser.close()

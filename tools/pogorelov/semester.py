@@ -47,8 +47,8 @@ ROUTES = {
         (70, 'Синус и косинус острого угла', 67,
          'В прямоугольном треугольнике синус острого угла равен отношению противолежащего катета к гипотенузе. При смене угла катеты меняются ролями.',
          'В треугольнике ABC угол C прямой, AC = 8 см, BC = 6 см, AB = 10 см.',
-         [('Чему равен sin A? Введи дробь.', 0.6, 'Против угла A лежит BC, гипотенуза — AB. Найди BC / AB.'),
-          ('Чему равен sin B? Введи дробь.', 0.8, 'Теперь противолежащий катет — AC. Гипотенуза осталась прежней.')]),
+         [('Чему равен sin A? Запиши точное значение без округления.', 0.6, 'Против угла A лежит BC, гипотенуза — AB. Найди BC / AB.'),
+          ('Чему равен sin B? Запиши точное значение без округления.', 0.8, 'Теперь противолежащий катет — AC. Гипотенуза осталась прежней.')]),
     ],
     9: [
         (106, 'Подобие и высота к гипотенузе', 106,
@@ -113,7 +113,7 @@ def build_semester(directory, units):
                 figure = f'<figure><img src="figures/{name}.svg" alt="{escape(caption)}"></figure>'
             groups.append(f'<section class="panel block"><h3>{escape(title)}</h3>'
                           f'<ul>{"".join(links)}</ul><details class="practice"><summary>Проверить себя</summary>'
-                          f'<p>{escape(problem)}</p>{figure}<form>{fields}<p role="status" class="feedback"></p><button type="reset" hidden>Решить ещё раз</button></form>'
+                          f'<p>{escape(problem)}</p>{figure}<form data-checkpoint="{grade}-{target}">{fields}<p role="status" class="feedback"></p><button type="reset" hidden>Решить ещё раз</button></form>'
                           f'<details><summary>Похожий пример</summary><p>{escape(example)}</p></details>'
                           f'<p><a href="{support}">Разобрать тему на чертеже →</a></p></details></section>')
             first = last + 1
