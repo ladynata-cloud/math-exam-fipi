@@ -134,7 +134,7 @@ function generate(id,seed,M){
   else{const plus=key==='fraction-add';T(`Вычисли: ${F(u)} ${plus?'+':'−'} ${F(w)}.`,plus?add(u,w):sub(u,w),'fraction',{plus});commonDenominatorSteps(u.d,w.d);convertDenominatorSteps(u,w,lcd);const raw=plus?un+wn:un-wn;S('Числитель результата до сокращения?',raw,'Знаменатель уже общий и не меняется.');reduceSteps(raw,lcd);E(q(plus?u.n+w.n:u.n-w.n,u.d+w.d),'Знаменатели задают размер долей, их нельзя складывать.','fraction-lcd');}break;
  }
  case 'mixed-convert':case 'mixed-add':case 'mixed-subtract':case 'mixed-borrow':case 'whole-minus-fraction':{
-  const whole=a+b,other=b,gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x);
+  const other=b,whole=(key==='mixed-borrow'||key==='whole-minus-fraction')&&seed%5===0?other+1:a+b,gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x);
   const proper=[q(1,2),q(1,3),q(2,3),q(1,4),q(3,4),q(1,5),q(2,5),q(3,5),q(4,5),q(1,6),q(5,6),q(3,8),q(5,8),q(7,8),q(5,12),q(7,12)];
   const mixed=(i,f)=>i+' '+f.n+'/'+f.d;
   const den=pick([5,7,8,9]),n1=R(1,den-2),n2=R(n1+1,den-1);
