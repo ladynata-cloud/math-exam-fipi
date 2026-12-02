@@ -41,6 +41,9 @@ let browser;
      }
    }
  }
+ const timeUnit = units.find(unit => unit.id === 15);
+ await nav(timeUnit, timeUnit.tasks.find(task => task.id === 'v6-book-2-421-time-2'));
+ assert.equal(await page.locator('.source .fraction[aria-label="1 разделить на 2"]').count(), 1);
  const intro = units.find(unit => unit.id === 0);
  await nav(intro, intro.tasks.find(task => task.id === 'v6-book-0-intro-mixed-subtract'));
  await page.locator('.book-fraction-entry summary').click();
