@@ -50,8 +50,10 @@ def browser_checks(base):
         for width in (320, 390, 768, 1280):
             page = browser.new_page(viewport={'width': width, 'height': 840})
             errors = []
-            page.goto(base + '/ege-profil/trainers/finance.html')
-            page.get_by_role('link', name='Сравнить два графика погашения кредита').click()
+            response = page.goto(base + '/docs/exam-lab/profile16-repayment-plans.html')
+            assert response.ok
+            back_link = page.get_by_role('link', name='К финансовым задачам')
+            assert back_link.get_attribute('href') == '../../ege-profil/trainers/finance.html'
             page.on('pageerror', lambda exc: errors.append(str(exc)))
             el = page.locator
             assert not el('#help').is_enabled() and not el('#solved').is_visible()
