@@ -230,10 +230,10 @@
       "sourceSha": "229f3617a44c093618626efc74fa01db4a4472af"
     },
     "courses/vilenkin-6-part-1/textbook.html": {
-      "beforeSha256": "b56c7c95c71c8275c86047c8999529069a93c281ba204c1d9433e2f1c8714b67",
-      "afterSha256": "21b8954a025263c2aea47732e6bb14f2f27b2ab30aea26fe6eef866f74e630d4",
+      "beforeSha256": "e1e25cd055045760e4ca4e55f0e59239195c05491c3983bc12ca6389247f6bd7",
+      "afterSha256": "e4c74128ba2841dc982899340182ca636d9bc22e111ecab11a3bbf3e8b560537",
       "placement": "before-head-close",
-      "sourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "credit-payment-table-trainer.html": {
       "beforeSha256": "84b0292aa95afb32b5e4416a9a0b0e5d65a18301d0721414a7f8147d3a8910a8",
@@ -2271,9 +2271,10 @@
       "placement": "before-head-close"
     },
     "school/nikolsky10/index.html": {
-      "beforeSha256": "fe483d9a9d47d5cfaa14afeba5d820f58dfe3cda3ae78a17d86ac2e0b066b2b8",
-      "afterSha256": "3664c63c1cbc5d7b4fc314cbfbe0fdb2b7db507ff233e2ea36496ba551f9b782",
-      "placement": "before-head-close"
+      "beforeSha256": "33ab3944f2afdd334b95f73505553dc1f9db4e9b4bc177faea3b21f3987f10e4",
+      "afterSha256": "bc330f92389122e08389305e6262be0870aca1afa189cce7836f7d16d97f16cd",
+      "placement": "before-head-close",
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "school/peterson5/index.html": {
       "beforeSha256": "61d8df0b916d9a29bfd019c7ac25feded46f19a8739b274a947b1e6d0206c0e5",
@@ -2329,10 +2330,10 @@
       "placement": "before-head-close"
     },
     "topics/delenie-ugolkom/index.html": {
-      "beforeSha256": "0a178260dd91ed5759e44c769528fa848a057187b0ee38f13187c8094c228779",
-      "afterSha256": "d77ced9ab24437b8d1e6824854a6cf50ddd02beb8554123f2c21c89bdc4ec86c",
+      "beforeSha256": "2c0aa6e686e1789859f8aaf1425ac1456331da499f2349d22f525aac4dbd761c",
+      "afterSha256": "5e66915582f05abc0cdeed37597fc74c875523bf60d71d3a72b1c3dfdd93f513",
       "placement": "before-head-close",
-      "sourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/index.html": {
       "beforeSha256": "300977027f7e20324abf2f0b40db0af2815ef712a6cd724fc08e7b3f798756b7",
@@ -2341,27 +2342,28 @@
       "sourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776"
     },
     "topics/lineynye-uravneniya/index.html": {
-      "beforeSha256": "3430e71bc56c8869d0c3489a330d115e47dd35466de9b5a2cb86e65d156f858e",
-      "afterSha256": "881b5640470d6c2b8b027f8fc44da63713220756eb39b7c0eb35a632aac129ec",
+      "beforeSha256": "b3c00cfa00ac16b27ff593bdac4f2bc145f8c85c3055f91f3c3877148943b593",
+      "afterSha256": "37c43e881d383f1219310f3157684b2d07ea4e96c845d32e15d1272d6f201ca6",
       "placement": "before-head-close",
-      "sourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/obyknovennye-drobi/index.html": {
-      "beforeSha256": "f5b297836f05c71e7534afe84550957256559801a4a0a285163046c90635e879",
-      "afterSha256": "b4772c0531e9dd314e07af778db8f97e58215fb962b6f63b1671b20a0ce3a31c",
+      "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
+      "afterSha256": "8c67a8be19a7ad180d79d7ec472cde9f65bc6c933232679451d6e50bf1890c3a",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/oge-geometriya/index.html": {
-      "beforeSha256": "8c24b421f25f994be3e7863a49d71d2a73ed33f8bba51beda99ab7388a931277",
-      "afterSha256": "9cbe789da774258517bb5026ae8a9f45b0e367204e06d6f7538257702b340286",
-      "placement": "before-head-close"
+      "beforeSha256": "a442ca055c4c31aa7e26393f05d4715cc3575bb75682f3a14ac31282b590c0a9",
+      "afterSha256": "6a822fdbd1e518d382f2582e6ab77043fdaf4d4c32ca96b15552f5c2e5908f08",
+      "placement": "before-head-close",
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "75a84cd5294aa324606a75da7f574b60ab1d0c73a680e95152c3c7ee99771d5d",
-      "afterSha256": "d0593519c47442de358ece5c8ae09fbb5bc84463c41ab9e2b98360b981dfced4",
+      "beforeSha256": "451be9e190215570e1881306a9b3ab74c7eccf9a7a81dac141416edf9e2f0f6d",
+      "afterSha256": "ee4611ea011f3e02b4c5f3b816e8eb870252aa2f3030652dcd18e0cee2ecebeb",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -7111,6 +7113,30 @@
       "reason": "Bind the reviewed line endings in the added formula theatre scene.",
       "bindingScope": "One existing public page.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "69e58d478f96053f64198926f8b8bcbf397ca180",
+      "previousSourceShas": {
+        "courses/vilenkin-6-part-1/textbook.html": "85310a0bfbf82425ce945856381f19f1d6bd9776",
+        "school/nikolsky10/index.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+        "topics/delenie-ugolkom/index.html": "dad2377d9d0249c74a31c504c7d6dd1f6d515151",
+        "topics/lineynye-uravneniya/index.html": "85310a0bfbf82425ce945856381f19f1d6bd9776",
+        "topics/obyknovennye-drobi/index.html": "cbe62ee1943415e6c777f0a40bedb500fabaff11",
+        "topics/oge-geometriya/index.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+        "topics/procenty/index.html": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      },
+      "task": "docs/tasks/SEO_LIVE_ENTRANCE_BINDINGS_20261202.md",
+      "changedPaths": [
+        "courses/vilenkin-6-part-1/textbook.html",
+        "school/nikolsky10/index.html",
+        "topics/delenie-ugolkom/index.html",
+        "topics/lineynye-uravneniya/index.html",
+        "topics/obyknovennye-drobi/index.html",
+        "topics/oge-geometriya/index.html",
+        "topics/procenty/index.html"
+      ],
+      "reason": "Bind the seven explicitly changed public HTML documents in PR #804 to their exact committed bytes. No teaching files, engines or tests changed by this binding maintenance.",
+      "bindingScope": "Per-page sourceSha only; global base, every other page and all previous receipts retained. Candidate provenance only, not publication or independent interaction approval."
     }
   ],
   "coverageUpdates": [
