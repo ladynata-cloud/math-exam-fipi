@@ -67,3 +67,11 @@
 
 /* Task-specific fraction coach, with the original graded step left intact. */
 .book-fraction-coach{border:1px solid #cbd5e1;border-radius:12px;padding:1rem;margin:1rem 0;background:#fff}.book-factor-columns{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(16px,5vw,40px);margin:.7rem 0}.book-factor-column{font-size:1.2rem;min-width:96px;text-align:center;padding:.5rem;border:2px solid transparent;border-radius:8px}.book-factor-column.active{border-color:#16805d}.book-factor-column>div{display:grid;grid-template-columns:1fr 1fr}.book-factor-column>div>span{padding:.2em .5em}.book-factor-column>div>span:first-child{border-right:2px solid #334155;text-align:right}.book-factor-column>div>span:last-child{text-align:left}.book-factor-column .common{background:#d1fae5;color:#065f46}.book-factor-column .extra{background:#fef3c7;color:#92400e}.book-fraction-equation{font-size:clamp(1.15rem,3vw,1.6rem);line-height:2;text-align:center}.book-fraction-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1rem;text-align:center}.book-fraction-strip{display:grid;grid-template-columns:repeat(var(--cells),minmax(0,1fr));gap:1px;background:#94a3b8;border:1px solid #94a3b8;margin:.45rem auto;border-radius:4px;overflow:hidden}.book-fraction-strip span{height:28px;background:#f8fafc}.book-fraction-strip .filled{background:#75c6b1}.book-fraction-strip .borrowed{background:#fbbf67}
+
+.book-fraction-entry { margin: .5rem 0; }
+.book-fraction-entry summary { cursor: pointer; }
+.book-fraction-entry fieldset { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .8rem; vertical-align: middle; border: 0; margin: .5rem .5rem .5rem 0; padding: 0; min-width: 0; }
+.book-fraction-entry label { display: grid; gap: .2em; font-size: 1rem; }
+.book-fraction-entry input { width: 6em; max-width: 100%; text-align: center; font: inherit; }
+.book-fraction-stack { display: grid; gap: .3rem; }
+.book-fraction-stack label:first-child { border-bottom: 2px solid currentColor; padding-bottom: .3rem; }

@@ -213,6 +213,67 @@
     const draft=key==='final'?p.draft:p.stepDrafts[key] || '';
     return `<label class="entry-label" for="answer">${fmt(item.inputLabel || item.prompt || 'Твой ответ')}${item.unit?` (${text(item.unit)})`:''}</label>${item.options?.length?`<div class="options" aria-label="Варианты ответа">${item.options.map(option=>`<button type="button" data-option="${text(option)}" class="${draft===option?'selected':''}" aria-pressed="${draft===option}">${fmt(option)}</button>`).join('')}</div>`:''}<div class="answer-row"><input id="answer" name="answer" type="text" maxlength="180" autocomplete="off" spellcheck="false" aria-describedby="answer-format" value="${text(draft)}"><button class="primary" type="submit">Проверить</button></div><p class="format-help" id="answer-format">${fmt(M.formats[item.answerType || 'number'])}</p>`;
   }
+  function mountFractionEntry(input, type) {
+    const pair = type === 'fixed-denominator-pair';
+    if (!input || !['number', 'fraction', 'reduced-fraction', 'improper-fraction', 'mixed', 'reduced-mixed', 'fixed-denominator-pair'].includes(type)) return;
+    const mixed = ['number', 'mixed', 'reduced-mixed'].includes(type);
+    const details = document.createElement('details');
+    details.className = 'book-fraction-entry';
+    const summary = document.createElement('summary');
+    summary.textContent = pair ? 'Вписать две дроби по частям' : 'Вписать дробь по частям';
+    details.append(summary);
+    const groups = [];
+    function field(parent, caption) {
+      const label = document.createElement('label');
+      label.textContent = caption;
+      const value = document.createElement('input');
+      value.type = 'text';
+      value.autocomplete = 'off';
+      value.maxLength = 18;
+      label.append(value);
+      parent.append(label);
+      return value;
+    }
+    for (let index = 0; index < (pair ? 2 : 1); index++) {
+      const group = document.createElement('fieldset');
+      if (pair) {
+        const legend = document.createElement('legend');
+        legend.textContent = index === 0 ? 'Первая дробь' : 'Вторая дробь';
+        group.append(legend);
+      }
+      const whole = mixed ? field(group, 'Целая часть, если есть') : null;
+      const stack = document.createElement('div');
+      stack.className = 'book-fraction-stack';
+      group.append(stack);
+      groups.push({whole, top: field(stack, 'Числитель'), bottom: field(stack, 'Знаменатель')});
+      details.append(group);
+    }
+    input.closest('.answer-row').before(details);
+    function showDraft() {
+      const pieces = input.value.split(';');
+      groups.forEach(({whole, top, bottom}, i) => {
+        const part = (pieces[i] || '').trim();
+        const match = part.match(/^(?:([+−-]?\d+)\s+)?([+−-]?\d*)\s*\/\s*([+−-]?\d*)$/);
+        if (whole) whole.value = match ? match[1] || '' : (/^[+−-]?\d+$/.test(part) ? part : '');
+        top.value = match ? match[2] : '';
+        bottom.value = match ? match[3] : '';
+      });
+    }
+    let editingParts = false;
+    details.addEventListener('input', () => {
+      const values = groups.map(({whole, top, bottom}) => {
+        const fraction = top.value || bottom.value ? top.value + '/' + bottom.value : '';
+        return [whole && whole.value, fraction].filter(Boolean).join(' ');
+      });
+      input.value = values.some(Boolean) ? values.join('; ') : '';
+      editingParts = true;
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      editingParts = false;
+    });
+    input.addEventListener('input', () => { if (!editingParts) showDraft(); });
+    showDraft();
+    details.open = input.value.includes('/');
+  }
   function complete(task,p,manual=false) {
     if(state.activeCheck===task.id)delete state.activeCheck;
     p.status=resultStatus(task,p,manual);
@@ -310,6 +371,7 @@
     guardLinks(epoch,hash);
     if(isComplete)return;
     const input=main.querySelector('#answer');
+    mountFractionEntry(input, item.answerType || 'number');
     input?.addEventListener('input',()=>{if(!live())return;input.value=input.value.slice(0,180);if(key==='final')p.draft=input.value;else p.stepDrafts[key]=input.value;delete p.feedback[String(key)];save();});
     main.querySelectorAll('[data-option]').forEach(button=>button.addEventListener('click',()=>{if(!live())return;const v=button.dataset.option;if(key==='final')p.draft=v;else p.stepDrafts[key]=v;delete p.feedback[String(key)];save();renderTask(unit,task,true);}));
     main.querySelectorAll('[data-criterion]').forEach(box=>box.addEventListener('change',()=>{if(!live())return;const previous=p.manualChecks[String(key)] || [],list=Array.from({length:(item.selfCheck||[]).length},(_,i)=>previous[i]===true);list[Number(box.dataset.criterion)]=box.checked;p.manualChecks[String(key)]=list;delete p.feedback[String(key)];save();}));
@@ -333,7 +395,7 @@
     // Answer checking never needs native form navigation. Explicit UI actions
     // also work when this renderer is hosted in a form-restricted frame.
     answerForm.querySelector('[type=submit]')?.addEventListener('click',submitAnswer);
-    answerForm.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.target===input)submitAnswer(event);});
+    answerForm.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&(event.target===input||event.target.closest('.book-fraction-entry input')))submitAnswer(event);});
     main.querySelector('[data-action="hint"]')?.addEventListener('click',()=>{if(!live())return;if(hintVisible)p.hiddenHints.push(key);else{p.hiddenHints=p.hiddenHints.filter(k=>k!==key);if(!p.hintKeys.includes(key))p.hintKeys.push(key);}p.helped=true;save();renderTask(unit,task);});
     main.querySelector('[data-action="reveal-step"]')?.addEventListener('click',()=>{if(!live())return;if(!p.revealedSteps.includes(key))p.revealedSteps.push(key);p.helped=true;save();renderTask(unit,task);});
     main.querySelector('[data-action="continue-step"]')?.addEventListener('click',()=>{if(!live()||!p.revealedSteps.includes(key))return;p.step++;if(p.step>=task.steps.length)complete(task,p,task.answerType==='self-check');save('check',{scope:'guided'});renderTask(unit,task,true);});
