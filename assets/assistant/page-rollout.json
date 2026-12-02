@@ -32,15 +32,16 @@
     "pedagogam/raboty/geo-ravenstvo-treugolnikov/index.html",
     "pedagogam/raboty/index.html",
     "pedagogam/raboty/istochniki.html",
+    "topics/sechenie-kuba/index.html",
     "trainers/index.html",
     "trainers/long-division-claude.html",
+    "trainers/makarychev9-2017/index.html",
     "trainers/merzlyak9-2014/index.html",
     "trainers/oge-basics/multiplication-division/division-checkpoint.html",
     "trainers/oge-basics/multiplication-division/division-path.html",
     "trainers/school-workshop-check/index.html",
-    "trainers/tyurin-statistics/index.html",
-    "trainers/makarychev9-2017/index.html",
     "trainers/tyurin-statistics/discrete-lab.html",
+    "trainers/tyurin-statistics/index.html",
     "trainers/tyurin-statistics/sum-dependence-lab.html"
   ],
   "addedPages": {
@@ -2328,10 +2329,10 @@
       "placement": "before-head-close"
     },
     "stereo-course/textbook/index.html": {
-      "beforeSha256": "c87389367a85f53282e69fc1836f4742559a71a263cfd0c28b7fe936ab8827c0",
-      "afterSha256": "cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f",
+      "beforeSha256": "39145d4ec33f8e4ad12da23f2b0b0394203e767bd1c5e2fc19a4c759555373f5",
+      "afterSha256": "52f253621a0e2243ee88cc948cbd9c34ea149bafe20a07ddb55c11ad22f7a9c9",
       "placement": "before-head-close",
-      "sourceSha": "3eefd621849407c53013527cc72b7da6409a8423"
+      "sourceSha": "6f91281913f41376b5fda73f386cfa329f43bd8d"
     },
     "topics/delenie-ugolkom/index.html": {
       "beforeSha256": "0a178260dd91ed5759e44c769528fa848a057187b0ee38f13187c8094c228779",
@@ -2340,10 +2341,10 @@
       "sourceSha": "dad2377d9d0249c74a31c504c7d6dd1f6d515151"
     },
     "topics/index.html": {
-      "beforeSha256": "300977027f7e20324abf2f0b40db0af2815ef712a6cd724fc08e7b3f798756b7",
-      "afterSha256": "d459ed54a81deeffae9d4fa33a83a51c88a97433c3f951fc54d54877c189d48f",
+      "beforeSha256": "ed0523c0d1d8f7144a4fcf39d8d34b7c72f122a637df8c271dbda02f0c1e267d",
+      "afterSha256": "dad71a07af83f465d40e7c208a82951db8e2dd01acaeea6cddea7cce84fe3df6",
       "placement": "before-head-close",
-      "sourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
     },
     "topics/lineynye-uravneniya/index.html": {
       "beforeSha256": "3430e71bc56c8869d0c3489a330d115e47dd35466de9b5a2cb86e65d156f858e",
@@ -3872,6 +3873,7 @@
     "topics/obyknovennye-drobi/index.html": "sitemap",
     "topics/oge-geometriya/index.html": "sitemap",
     "topics/procenty/index.html": "sitemap",
+    "topics/sechenie-kuba/index.html": "sitemap",
     "trainers/algebra-7/control-work.html": "sitemap",
     "trainers/arifmetika.html": "sitemap",
     "trainers/attestaciya-1-kurs.html": "sitemap",
@@ -7131,6 +7133,20 @@
       "boundary": "Explicit committed source identity only."
     },
     {
+      "sourceBaseSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db",
+      "previousSourceShas": {
+        "stereo-course/textbook/index.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+        "topics/index.html": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      },
+      "task": "docs/tasks/CUBE_SECTION_SEARCH.md",
+      "changedPaths": [
+        "stereo-course/textbook/index.html",
+        "topics/index.html"
+      ],
+      "reason": "The reviewed static cube lesson adds a catalog link and a textbook HTML fallback. Both existing public navigators are byte-for-byte unchanged.",
+      "bindingScope": "Per-page sourceSha only; other page bindings retain their original values."
+    },
+    {
       "sourceBaseSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299",
       "task": "docs/tasks/PROFILE_FIPI_CURRENT_AND_PROSPECTIVE_20261202.md",
       "changedPaths": [
@@ -7140,6 +7156,17 @@
       "reason": "Bind the reviewed links to the current exam course and the prospective FIPI model.",
       "bindingScope": "Two existing public pages.",
       "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "b075abe379208ee36cd81ea366abfaa6065df53f",
+      "task": "docs/tasks/VILENKIN5_NUMBERED_YEAR_20261201.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "reason": "Bind the Vilenkin 5 year-course school entry and exact reviewed script list.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only; not external review or publication approval."
     },
     {
       "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
@@ -7169,17 +7196,6 @@
       "boundary": "Exact committed source identity only."
     },
     {
-      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
-      "sourceBaseSha": "b075abe379208ee36cd81ea366abfaa6065df53f",
-      "task": "docs/tasks/VILENKIN5_NUMBERED_YEAR_20261201.md",
-      "changedPaths": [
-        "school/index.html"
-      ],
-      "reason": "Bind the Vilenkin 5 year-course school entry and exact reviewed script list.",
-      "bindingScope": "One existing public page.",
-      "boundary": "Exact committed source identity only; not external review or publication approval."
-    },
-    {
       "sourceBaseSha": "229222e32e49440d0b594597c8e9779f23fa4097",
       "task": "docs/tasks/ATANASYAN_7_8_ROUTE_BOARD_20261201.md",
       "changedPaths": [
@@ -7187,6 +7203,29 @@
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval.",
       "previousSourceSha": "4a7c2d1f1ef1c8fa7e97263269a74ce8df899772"
+    },
+    {
+      "previousSourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db",
+      "sourceBaseSha": "6f91281913f41376b5fda73f386cfa329f43bd8d",
+      "task": "PR #827 / #822 exact composition",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "reason": "Preserve the reviewed cube fallback and both links with the early-course styles and runtime. Both parent bindings retained; no new navigator.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only.",
+      "previousBinding": {
+        "beforeSha256": "a4e6d7c24cc7f0c873ca5b28dbfb3d47804bdce3d17b07e230c97fca776eede5",
+        "afterSha256": "945f39f913a7790ef5ab5a045b0d6010cb20284227c33b56b3ac84877a8ee2da",
+        "placement": "before-head-close",
+        "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
+      },
+      "otherParentBinding": {
+        "beforeSha256": "c87389367a85f53282e69fc1836f4742559a71a263cfd0c28b7fe936ab8827c0",
+        "afterSha256": "cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f",
+        "placement": "before-head-close",
+        "sourceSha": "3eefd621849407c53013527cc72b7da6409a8423"
+      }
     }
   ],
   "coverageUpdates": [
@@ -7360,6 +7399,14 @@
         "foundations/fraction-studio.html"
       ],
       "reason": "Cover the public fraction studio linked from the homepage and listed in the sitemap."
+    },
+    {
+      "sourceBaseSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db",
+      "task": "docs/tasks/CUBE_SECTION_SEARCH.md",
+      "addedPages": [
+        "topics/sechenie-kuba/index.html"
+      ],
+      "reason": "Publish the cube section lesson with the shared public navigator."
     }
   ]
 }
