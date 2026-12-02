@@ -43,24 +43,53 @@
     const feedback = make('p'); feedback.className = 'feedback'; feedback.setAttribute('role','status');
     form.append(label,row,hint,feedback);
     const key = 'mathexam.nelin.v1.' + grade + '.' + id;
-    function showCorrect() {
-      feedback.replaceChildren(make('span','Верно. ' + (question.solution || 'Переходи к самостоятельной задаче.')));
+    const attemptKey = key + '.attempt';
+    let helped = false;
+    let last = null;
+    function persist() {
+      try { localStorage.setItem(attemptKey, JSON.stringify({helped, last})); } catch { /* Optional. */ }
+    }
+    function showCorrect(mode) {
+      const prefix = mode === 'independent' ? 'Верно с первой попытки. ' : mode === 'assisted' ? 'Верно после помощи. ' : 'Верно. ';
+      feedback.replaceChildren(make('span',prefix + (question.solution || 'Переходи к самостоятельной задаче.')));
       input.setAttribute('aria-invalid','false');
+    }
+    function showError() {
+      feedback.replaceChildren(make('span', PetersonMath.parse(input.value) ? question.hint : 'Запиши число, десятичную дробь или дробь в виде a/b.'));
+      input.setAttribute('aria-invalid','true');
     }
     try {
       const saved = localStorage.getItem(key);
-      if (saved !== null && PetersonMath.equal(saved,question.answer)) { input.value=saved; showCorrect(); }
+      const attempt = JSON.parse(localStorage.getItem(attemptKey));
+      helped = attempt?.helped === true;
+      if (attempt?.last && typeof attempt.last.value === 'string') {
+        last = attempt.last;
+        input.value = last.value;
+        if (PetersonMath.equal(input.value, question.answer)) showCorrect(last.mode);
+        else showError();
+      } else if (saved !== null && PetersonMath.equal(saved,question.answer)) {
+        input.value = saved;
+        showCorrect();
+      }
     } catch { /* Interactive checks also work with browser storage disabled. */ }
+    hint.addEventListener('toggle', () => {
+      if (hint.open) { helped = true; persist(); }
+    });
     input.addEventListener('input', () => { feedback.textContent=''; input.removeAttribute('aria-invalid'); });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      if (!PetersonMath.equal(input.value,question.answer)) {
-        feedback.replaceChildren(make('span', PetersonMath.parse(input.value) ? question.hint : 'Запиши число, десятичную дробь или дробь в виде a/b.'));
-        input.setAttribute('aria-invalid','true');
-        return;
+      const value = input.value.trim();
+      if (!PetersonMath.equal(value,question.answer)) {
+        helped = true;
+        last = {value};
+        showError();
+      } else {
+        const mode = helped || hint.open ? 'assisted' : 'independent';
+        last = {value, mode};
+        showCorrect(mode);
+        try { localStorage.setItem(key,value); } catch { /* Keep the historical success when a later attempt fails. */ }
       }
-      showCorrect();
-      try { localStorage.setItem(key,input.value.trim()); } catch { /* Device storage is optional. */ }
+      persist();
     });
     return form;
   }
@@ -74,6 +103,11 @@
       lesson.questions.forEach((q,i) => {
         const step=make('section'); step.append(make('h2',i?'Самостоятельно':'Первый шаг'),questionForm(q,unit.id+'-'+i));unit.append(step);
       });
+      if (lesson.transfer) {
+        const step=make('section');
+        step.append(make('h2','Проверка на новых данных'),questionForm(lesson.transfer,unit.id+'-transfer'));
+        unit.append(step);
+      }
       topics.append(unit);
     }
     function reveal() {

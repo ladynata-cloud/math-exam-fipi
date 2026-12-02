@@ -53,6 +53,22 @@ const server = createServer((req,res)=>{
           }
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
         }
+        const transferAnswers=grade===10 ? [[3,'4'],[4,'8']] : [[2,'8'],[11,'0']];
+        for (const [section, answer] of transferAnswers) {
+          const form=page.locator('#unit-'+section+' form').last();
+          await form.locator('input').fill(answer);
+          await form.locator('button').click();
+          assert.match(await form.locator('.feedback').innerText(), /первой попытки/);
+          await form.locator('input').fill('999');
+          await form.locator('button').click();
+          await page.goto(origin+'/school/nelin/?grade='+grade+'#unit-'+section);
+          assert.equal(await form.locator('input').inputValue(),'999');
+          assert.equal(await form.locator('input').getAttribute('aria-invalid'),'true');
+          await form.locator('input').fill(answer);await form.locator('button').click();
+          assert.match(await form.locator('.feedback').innerText(), /после помощи/);
+          const next=transferAnswers[1][0];
+          if(section!==next) await page.goto(origin+'/school/nelin/?grade='+grade+'#unit-'+next);
+        }
         await page.goto(origin+'/school/nelin/?grade='+grade+'#unit-16');
         const saved=page.locator('#unit-16-1');await saved.waitFor();
         assert(await page.locator('#unit-16').evaluate(n=>n.open));
