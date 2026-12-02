@@ -297,7 +297,7 @@
 - https://mathexam.space/topics/lineynye-uravneniya/ — Линейные уравнения по шагам: тренажёр ОГЭ №9 | MathExam
 - https://mathexam.space/topics/procenty/ — Задачи на проценты через пропорции: 3 типа | MathExam
 - https://mathexam.space/topics/obyknovennye-drobi/ — Обыкновенные дроби: действия и тренажёры ОГЭ №6 | MathExam
-- https://mathexam.space/topics/oge-geometriya/ — Геометрия ОГЭ: задания 15–19 и разборы | MathExam 
+- https://mathexam.space/topics/oge-geometriya/ — Геометрия ОГЭ: задания 15–19 и разборы | MathExam
 
 ### Учебник: класс + тема/номер + авторский пример (4)
 - https://mathexam.space/stereo-course/textbook/ — Курс к учебнику Атанасяна · геометрия 10–11

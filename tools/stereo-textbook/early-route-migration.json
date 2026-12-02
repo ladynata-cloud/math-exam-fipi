@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "base": "00d4181548a8e60d24bcf26660fac2582dc5dda8",
+  "files": {
+    "stereo-course/textbook/assets/engine.js": {
+      "beforeSHA256": "0645e81d2dcc53222f766fcb68e6cf28049f31d5568f93c0f5711ef3f6010d8c",
+      "afterSHA256": "f12b6f87a4bdf2a440becd420a39b2260926dd1239f586663f52100e2adb3de5",
+      "beforeFixture": "tools/stereo-textbook/fixtures/early-route-before/engine.js"
+    },
+    "stereo-course/textbook/assets/style.css": {
+      "beforeSHA256": "a105ca117d3a452d04788042c1c7b417336705c3677139f878d084edaf77d98b",
+      "afterSHA256": "ab78a3500b0778711695ecded2d21a45561920c0746584a4179169ad498f2743",
+      "beforeFixture": "tools/stereo-textbook/fixtures/early-route-before/style.css"
+    },
+    "stereo-course/textbook/index.html": {
+      "beforeSHA256": "c0bb328d34008c12b721d0cd1e4efb8fa95aa56c75747335cbf5246c56c46e11",
+      "afterSHA256": "52f253621a0e2243ee88cc948cbd9c34ea149bafe20a07ddb55c11ad22f7a9c9",
+      "beforeFixture": "tools/stereo-textbook/fixtures/early-route-before/index.html",
+      "composedFromSHA256": "cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f",
+      "cubeParentSHA256": "945f39f913a7790ef5ab5a045b0d6010cb20284227c33b56b3ac84877a8ee2da"
+    }
+  }
+}

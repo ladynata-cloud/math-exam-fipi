@@ -7,17 +7,25 @@ function core(){
  const v=Array.from({length:8},(_,i)=>[i&1,(i>>1)&1,(i>>2)&1]);
  const edges=[];for(let i=0;i<8;i++)for(let b of [1,2,4])if(!(i&b))edges.push([i,i|b]);
  function section(t){const pts=[];for(const [i,j] of edges){const a=v[i],b=v[j],s=a.reduce((x,y)=>x+y,0),e=b.reduce((x,y)=>x+y,0);if(t<s-1e-8||t>e+1e-8)continue;const p=a.map((x,k)=>x+(b[k]-x)*(t-s)/(e-s));if(!pts.some(q=>q.every((x,k)=>Math.abs(x-p[k])<1e-8)))pts.push(p)}const c=[0,1,2].map(k=>pts.reduce((s,p)=>s+p[k],0)/pts.length);const angle=p=>Math.atan2((p[0]+p[1]-2*p[2]-c[0]-c[1]+2*c[2])/Math.sqrt(6),(p[0]-p[1]-c[0]+c[1])/Math.sqrt(2));return pts.sort((a,b)=>angle(a)-angle(b))}
+ // This view looks at the three faces with coordinate 1.
+ function visibleCubeSegment(a,b){
+  return a.some((x,axis)=>Math.abs(x-1)<1e-8 && Math.abs(b[axis]-1)<1e-8);
+ }
  const st=(q,a,h,why,wrong={})=>({q,a,h,why,wrong});
+ const sectionExamples={
+  diagonal:{label:"По диагонали", equation:"x = y", points:[[0,0,0],[1,1,0],[1,1,1],[0,0,1]], note:"Прямоугольник. Две его стороны идут по вертикальным рёбрам куба."},
+  parallel:{label:"Параллельно грани", equation:"x = 0,5", points:[[.5,0,0],[.5,1,0],[.5,1,1],[.5,0,1]], note:"Квадрат. Его стороны параллельны сторонам грани."}
+ };
  const config={
  percent:{title:"Цена со скидкой",level:"6–9 класс",intro:"Закрась нужный процент цены. Различай скидку и сумму, которую платишь.",link:"/trainers/oge-basics/percentages/percent-of-number-and-whole.html",linkLabel:"Три типа задач на проценты",cases:[[2000,25],[800,15],[1500,40],[2400,35],[600,10],[1250,12],[3600,30],[450,20],[2500,8],[1800,45]],problem:([p,d])=>`Товар стоит ${p} ₽. Скидка ${d}%. Сколько заплатим?`,steps:([p,d])=>[
  st("Сколько рублей составляет 1% первоначальной цены?",p/100,`Раздели ${p} на 100.`,"Одна клетка — сотая часть всей цены."),
  st(`Сколько рублей составляет скидка ${d}%?`,p*d/100,`Умножь стоимость одной клетки на ${d}.`,"Это стоимость оранжевой части.",{[p*(100-d)/100]:"Это цена после скидки. Сейчас нужна сумма экономии."}),
  st("Сколько процентов первоначальной цены мы платим?",100-d,`Вычти ${d} из 100.`,"Зелёная часть — то, что осталось после скидки."),
- st("Сколько рублей заплатит покупатель?",p*(100-d)/100,`Из ${p} вычти сумму скидки.`, "Первоначальная цена минус экономия — итоговая цена.",{[p*d/100]:"Это сумма скидки, а не цена после скидки."})]},
- graph:{title:"Линейная функция",level:"7–9 класс",intro:"Измени наклон и высоту прямой. Найди смысл коэффициентов k и b.",link:"/trainers/oge-task22-functions-graphs.html",linkLabel:"Сложные графики ОГЭ №22",cases:[[-1,2],[2,-1],[-2,1],[1,-3],[3,0],[-3,2],[0,3],[2,2],[-1,-2],[1,0]],problem:([k,b])=>`Дана функция ${eq(k,b)}. Найди значения y и объясни наклон.`,steps:([k,b])=>[
+ st("Сколько рублей заплатит покупатель?",p*(100-d)/100,`Из ${p} вычти сумму скидки.`, "Первоначальная цена минус экономия — итоговая цена.",{[p*d/100]:"Это сумма скидки. Вычти её из первоначальной цены.",[p]:"Это цена до скидки. Уменьши её на сумму скидки.",[d]:"Это размер скидки в процентах. Запиши сумму оплаты в рублях."})]},
+ graph:{title:"Линейная функция",level:"7–9 класс",intro:"Измени наклон и высоту прямой. Найди смысл коэффициентов k и b.",link:"/trainers/oge-task22-functions-graphs.html",linkLabel:"Сложные графики ОГЭ №22",cases:[[-1,2],[2,-1],[-2,1],[1,-3],[3,0],[-3,2],[0,3],[2,2],[-1,-2],[1,0]],problem:([k,b])=>`Прямая проходит через (0; ${fmt(b)}) и (1; ${fmt(k+b)}). Восстанови её наклон и предскажи следующую точку.`,steps:([k,b])=>[
  st("Чему равен y при x = 0?",b,"Подставь x = 0: произведение kx станет нулём.","b — ордината пересечения с вертикальной осью."),
- st("На сколько изменится y, если x увеличить на 1? Сохрани знак.",k,"Вычти y(0) из y(1).","k — изменение y при одном шаге вправо."),
- st("Чему равен y при x = 1?",k+b,`Умножь ${fmt(k)} на 1 и прибавь ${fmt(b)}.`,"Подставляем координату x в формулу."),
+ st("Найди k: на сколько изменится y за один шаг вправо? Сохрани знак.",k,"Вычти ординату первой точки из ординаты второй.","k — изменение y при одном шаге вправо."),
+ st("Проверь формулу: чему равен y при x = 1?",k+b,`Умножь ${fmt(k)} на 1 и прибавь ${fmt(b)}.`,`Подставили x = 1 в ${eq(k,b)} и получили ординату второй точки.`),
  st("Чему равен y при x = 2?",2*k+b,`Умножь ${fmt(k)} на 2 и прибавь ${fmt(b)}.`,"Две точки позволяют проверить построение прямой.")]},
  pythagoras:{title:"Теорема Пифагора",level:"8–9 класс",intro:"Сравни площади квадратов, построенных на сторонах прямоугольного треугольника.",link:"/trainers/oge-task15-triangles.html",linkLabel:"Треугольники ОГЭ №15",cases:[[3,4,5,0],[6,8,10,0],[5,12,13,0],[9,12,15,1],[8,15,17,1],[7,24,25,1],[12,16,20,0],[15,20,25,1]],problem:([a,b,c,m])=>m?`Гипотенуза ${c}, один катет ${a}. Найди второй катет.`:`Катеты ${a} и ${b}. Найди гипотенузу.`,steps:([a,b,c,m])=>[
  st(`Найди площадь квадрата на катете ${a}.`,a*a,`Умножь ${a} на ${a}.`,"Площадь квадрата равна квадрату длины стороны."),
@@ -41,10 +49,10 @@ function core(){
  st("Каково наибольшее возможное число сторон у сечения куба плоскостью?",6,"У куба шесть граней. Одна плоскость пересекает каждую грань не более чем по одному отрезку.","Шестиугольник возможен. Сечение не может иметь больше шести сторон.")]},
  };
  function parse(s){s=String(s).trim().replace(/\s+/g,'').replace(/−/g,'-').replace(/,/g,'.');if(/^[+-]?\d+\/[+-]?\d+$/.test(s)){const [n,d]=s.split('/').map(Number);return d?n/d:NaN}return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
- return {fmt,eq,frac,v,edges,section,config,parse};
+ return {fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse};
 }
 function app(){
- const M=core(),{fmt,eq,frac,v,edges,section,config,parse}=M;
+ const M=core(),{fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse}=M;
  const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
  const requestedTopic=params.get("topic");
  const topic=Object.hasOwn(config,requestedTopic)?requestedTopic:"percent", cfg=config[topic];
@@ -62,7 +70,7 @@ function app(){
  const boxtext=(p,x,y,t,fill="#193d34",size=18)=>add(p,"text",{x,y,fill,"font-size":size,"font-weight":600,"text-anchor":"middle"},t);
  function msg(t){obs.textContent=t}
  function setReady(ok){$("to-practice").disabled=!ok}
- function resetState(){const [a,b]=first();state={pct:0,k:1,b:0,move:false,draws:0,green:0,last:"",h:1,t:.5};if(topic==="graph")state.k=0;if(topic==="section")state.t=.5;passed=false;setReady(false)}
+ function resetState(){state={pct:0,k:1,b:0,move:false,draws:0,green:0,last:"",samples:[],h:1,t:.5,plane:"slanted",hexFound:false};if(topic==="graph")state.k=0;passed=false;setReady(false)}
  function draw(){
   viz.replaceChildren();const [a,b,c,m]=first(),discover=mode==="discover";
   if(topic==="percent"){
@@ -106,7 +114,12 @@ function app(){
    }else legend("Знак ? обозначает неизвестную сторону.");
   }else if(topic==="probability"){
    const bag=elem("div","bag");for(let i=0;i<a+b;i++){const ball=elem("span",i<a?"ball green":"ball orange",String(i+1));bag.append(ball)}viz.append(bag);legend(`${a} зелёных, ${b} оранжевых. Все шары равновозможны.`);
-   if(discover){const total=state.draws,green=state.green;const stats=elem("div","stats");stats.append(elem("span","",`Опыты: ${total}`),elem("span","",`Зелёных: ${green}`),elem("span","",`Оранжевых: ${total-green}`));viz.append(stats);if(total){const bar=elem("div","area-strip"),one=elem("div","area-a",`${green}`),two=elem("div","area-b",`${total-green}`);one.style.flex=String(green);two.style.flex=String(total-green);one.hidden=!green;two.hidden=total===green;bar.append(one,two);viz.append(bar);msg(`Последний шар: ${state.last}. Вернули в мешок. Частота зелёного: ${green}/${total} ≈ ${fmt(green/total*100)}%. Теоретическая вероятность: ${a}/${a+b}. Частота не обязана совпадать с вероятностью.`)}else msg("Начни опыт: вытягивай по одному шару.");setReady(total>=10)}
+   if(discover){const total=state.draws,green=state.green;const stats=elem("div","stats");stats.append(elem("span","",`Опыты: ${total}`),elem("span","",`Зелёных: ${green}`),elem("span","",`Оранжевых: ${total-green}`));viz.append(stats);if(state.samples.length){
+     const results=elem("ul","sample-results");
+     for(const {n,count} of state.samples)results.append(elem("li","",`${n} опытов: ${count} зелёных (${fmt(Math.round(1000*count/n)/10)}%)`));
+     viz.append(results);
+    }
+    if(total){const bar=elem("div","area-strip"),one=elem("div","area-a",`${green}`),two=elem("div","area-b",`${total-green}`);one.style.flex=String(green);two.style.flex=String(total-green);one.hidden=!green;two.hidden=total===green;bar.append(one,two);viz.append(bar);msg(`Последний шар: ${state.last}. Вернули в мешок. Частота: ${green} из ${total} (≈ ${fmt(Math.round(1000*green/total)/10)}%). Вероятность: ${a} из ${a+b} (${fmt(a/(a+b)*100)}%). Частота не обязана совпадать с вероятностью.`)}else msg("Начни опыт: вытягивай по одному шару.");setReady(total>=10||state.samples.length>0)}
   }else if(topic==="derivative"){
    const h=discover?state.h:1,bb=a+h;
    const visibleY=Math.max(6,a*a+1,bb*bb+1);
@@ -128,12 +141,28 @@ function app(){
    legend(`f(x) = x²; a = ${fmt(a)}; h = ${fmt(h)}`);
    if(discover){msg(h===0?`Точки совпали. Наклон секущей при h = 0 не определён; наклон касательной равен пределу ${fmt(2*a)}.`:`Наклон секущей: (f(a+h) − f(a))/h = 2a + h = ${fmt(k)}.`);setReady(h===0)}
   }else{
-   const t=discover?state.t:a,p=svg("0 0 400 320"),proj=z=>[200+100*(z[0]-z[1]),245-56*(z[0]+z[1])-130*z[2]],coords=z=>proj(z).join(",");
-   for(const [i,j] of edges){const A=proj(v[i]),B=proj(v[j]);add(p,"line",{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:"#7e958a","stroke-width":1.8,"stroke-dasharray":i===0?"5 4":""})}
-   const pts=section(t);add(p,"polygon",{points:pts.map(coords).join(" "),fill:"#eab095","fill-opacity":.76,stroke:"#ad5837","stroke-width":2.5});
-   for(const z of pts){const [x,y]=proj(z);add(p,"circle",{cx:x,cy:y,r:4,fill:"#934322"})}
-   legend(`Плоскость x + y + z = ${fmt(t)}.`);
-   if(discover){msg(`Сечение имеет ${pts.length} вершин и ${pts.length} сторон. Попробуй получить шестиугольник.`);setReady(pts.length===6)}
+   const t=discover?state.t:a;
+   const example=discover?sectionExamples[state.plane]:null;
+   const p=svg("0 0 400 300");
+   const project=([x,y,z])=>[170+105*x-55*y,155+33*x+55*y-105*z];
+   function drawSegment(a,b,color,width){
+    const [x1,y1]=project(a),[x2,y2]=project(b);
+    const attrs={x1,y1,x2,y2,stroke:color,"stroke-width":width};
+    if(!visibleCubeSegment(a,b))attrs["stroke-dasharray"]="5 4";
+    add(p,"line",attrs);
+   }
+   const pts=example?example.points:section(t);
+   for(const [i,j] of edges)if(!visibleCubeSegment(v[i],v[j]))drawSegment(v[i],v[j],"#87998f",1.7);
+   add(p,"polygon",{points:pts.map(z=>project(z).join(",")).join(" "),fill:"#eab095","fill-opacity":.55});
+   for(const [i,j] of edges)if(visibleCubeSegment(v[i],v[j]))drawSegment(v[i],v[j],"#577266",1.9);
+   pts.forEach((point,i)=>drawSegment(point,pts[(i+1)%pts.length],"#a24627",2.7));
+   for(const z of pts){const [x,y]=project(z);add(p,"circle",{cx:x,cy:y,r:4,fill:"#934322"})}
+   legend(`Плоскость ${example?example.equation:`x + y + z = ${fmt(t)}`}.`);
+   if(discover){
+    if(!example&&pts.length===6)state.hexFound=true;
+    msg(example?example.note:`Вершин: ${pts.length}. ${pts.length===6?"Шестиугольник найден!":"Ищи шесть точек между t = 1 и t = 2."}`);
+    setReady(state.hexFound);
+   }
   }
  }
  function buildControls(){
@@ -141,13 +170,36 @@ function app(){
   if(topic==="percent"){range("Скидка, %",0,100,1,state.pct,n=>{state.pct=n;draw()});}
   if(topic==="graph"){range("k =", -3,3,1,state.k,n=>{state.k=n;draw()});range("b =", -3,3,1,state.b,n=>{state.b=n;draw()});}
   if(topic==="pythagoras")controls.append(button("Сложить площади",()=>{state.move=true;draw()}));
-  if(topic==="probability"){const run=n=>{const [a,b]=first();for(let i=0;i<n;i++){const green=Math.random()*(a+b)<a;state.green+=Number(green);state.draws++;state.last=green?"зелёный":"оранжевый"}draw()};controls.append(button("Вытянуть шар",()=>run(1)),button("50 опытов",()=>run(50),"secondary"))}
-  if(topic==="derivative")range("h =", -1.5,1.5,.05,state.h,n=>{state.h=Math.abs(n)<1e-8?0:n;draw()});
-  if(topic==="section")range("Высота плоскости t =",.25,2.75,.05,state.t,n=>{state.t=n;draw()});
-  controls.append(button("Заново",()=>{resetState();buildControls();draw()},"secondary"));
+  if(topic==="probability"){
+   const [green,orange]=first();
+   const drawGreen=()=>Math.random()*(green+orange)<green;
+   controls.append(button("Вытянуть шар",()=>{
+    const found=drawGreen();state.green+=Number(found);state.draws++;
+    state.last=found?"зелёный":"оранжевый";draw();
+   }));
+   for(const n of [20,200,2000])controls.append(button(`${n} опытов`,()=>{
+    let count=0;for(let i=0;i<n;i++)count+=Number(drawGreen());
+    state.samples=state.samples.filter(sample=>sample.n!==n);
+    state.samples.push({n,count});state.samples.sort((a,b)=>a.n-b.n);
+    draw();msg(`Серия из ${n}: ${count} зелёных. Для сравнения вероятность зелёного — ${green} из ${green+orange}.`);
+   },"secondary"));
+  }
+  if(topic==="derivative"){
+   const setH=n=>{state.h=n;draw()};
+   const slider=range("h =", -1.5,1.5,.05,state.h,setH);
+   for(const h of [-.5,.5,0])controls.append(button(`h = ${fmt(h)}`,()=>{
+    slider.value=h;slider.dispatchEvent(new Event("input"));
+   },"secondary"));
+  }
+  if(topic==="section"){
+   range("Высота наклонной плоскости t =",.25,2.75,.05,state.t,n=>{state.t=n;state.plane="slanted";draw()});
+   for(const [key,example] of Object.entries(sectionExamples))controls.append(button(example.label,()=>{state.plane=key;draw()},"secondary"));
+   controls.append(button("Вернуть наклонную плоскость",()=>{state.plane="slanted";draw()},"secondary"));
+  }
+  controls.append(button("Заново",()=>{resetState();buildControls();draw();controls.querySelector("input,button").focus()},"secondary"));
  }
  function startDiscovery(){mode="discover";ci=0;si=0;clean=assisted=0;resetState();stage.textContent="1. Открытие";$("discovery").hidden=false;$("practice").hidden=true;$("summary").hidden=true;viz.hidden=false;controls.hidden=false;obs.hidden=false;
- $("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Проведи хотя бы 10 опытов.",derivative:"Приблизь B к A, пока h не станет равным нулю.",section:"Получите шестиугольное сечение."}[topic];buildControls();draw()}
+ $("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Сравни один опыт и несколько серий.",derivative:"Приблизь B к A с разных сторон. К чему стремится наклон?",section:"Поймай шестиугольник и сравни его с другими срезами."}[topic];buildControls();draw()}
  function startPractice(nextMode){mode=nextMode;si=0;helped=false;attempts=0;passed=false;showModel=mode==="guided";$("discovery").hidden=true;$("practice").hidden=false;$("summary").hidden=true;controls.hidden=true;obs.hidden=true;stage.textContent=mode==="guided"?"2. По шагам":"3. Новый пример";renderStep()}
  function renderStep(){
   const steps=cfg.steps(first()),step=steps[si];prompt.textContent=cfg.problem(first());q.textContent=step.q;$("step-number").textContent=`Шаг ${si+1} из ${steps.length}`;
