@@ -69,3 +69,61 @@ button{max-width:100%;white-space:normal}
  .textbook-reading .textbook-lesson-header .companion-details{margin-left:auto}
  .textbook-reading .textbook-lesson-header .companion-details[open]{margin-left:0}
 }
+
+/* The early learning route is an addition to the existing textbook, not a parallel course. */
+.early-route{margin:1rem 0 2rem;padding:clamp(.8rem,2vw,1.5rem);border:1px solid #bcd1c9;border-radius:1.1rem;background:#f5faf7}
+.early-route>h2{margin:.1rem 0 .5rem;font-size:clamp(1.35rem,2.5vw,1.85rem);line-height:1.2}
+.early-count{font-weight:650;color:#235f48}
+.early-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:.8rem;margin-top:.9rem;align-items:start}
+.early-stage{background:white;border:1px solid #d9e4de;border-radius:.85rem;padding:.85rem;min-width:0}
+.early-stage h3{font-size:1.15rem;margin:0 0 .35rem;line-height:1.3}
+.early-stage p{margin:.35rem 0 .6rem;line-height:1.45}
+.early-stage small{display:block;color:#4a6758;margin-bottom:.55rem}
+.early-stage a,.early-action a{display:inline-block;margin:.5rem 0;font-weight:650}
+.early-primary{background:#24674e!important;color:white!important;border-color:#24674e!important;min-height:44px;font-size:1rem;font-weight:650}
+.early-primary:hover{background:#174d39!important}
+.early-list{margin:.5rem 0;border:1px solid #dce6e0;border-radius:.6rem;padding:.15rem .4rem}
+.early-list summary{padding:.4rem .25rem;min-height:44px;font-weight:650}
+.early-list button{display:block;width:100%;text-align:left;margin:.25rem 0;line-height:1.35;min-height:44px}
+.early-list small.early-outcome,.early-outcome{display:inline;font-size:.8rem;color:#236646}
+.early-note{font-size:.88rem;color:#52665e;line-height:1.4}
+.early-lesson-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.35rem 0 .85rem;padding:.55rem;background:#f2f7f4;border:1px solid #d7e6dd;border-radius:.7rem}
+.early-lesson-nav button{min-height:44px;padding:.4rem .65rem}
+.early-position{flex-basis:100%;font-weight:650;color:#315c47;font-size:.95rem}
+.early-lesson-nav select{flex:1;min-width:0;max-width:100%;min-height:44px;font:inherit;color:inherit}
+.early-action{margin:.8rem 0;padding:.7rem;border-left:4px solid #328768;background:#f2f8f5;border-radius:.3rem}
+.early-action p{margin:.35rem 0;line-height:1.45}
+.early-lab{margin:.75rem 0;padding:.6rem;border:1px solid #b9d4c7;border-radius:.75rem;background:#f8fbf9}
+.early-lab summary{font-weight:700;cursor:pointer;min-height:44px}
+.early-lab h3{margin:.35rem 0;font-size:1.15rem}
+.early-lab svg{display:block;width:100%;max-width:520px;height:auto;background:white;border:1px solid #dbe5df;border-radius:.5rem;margin:.5rem auto}
+.early-task{font-weight:600;line-height:1.45}
+.early-controls{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.early-controls label,.early-controls input:not([type=range]){grid-column:1/-1;min-width:0}
+.early-controls label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem;align-items:center;font-weight:600}
+.early-controls input[type=range]{width:100%;accent-color:#24674e;min-height:30px;margin:0}
+.early-controls output{font-variant-numeric:tabular-nums;color:#235f48;font-weight:700}
+.early-controls button{min-height:44px;text-align:center}
+.early-controls input:not([type=range]){width:100%;font:inherit;min-height:44px;box-sizing:border-box}
+.early-feedback:not(:empty){padding:.6rem;border-left:4px solid #ad7c35;background:#fff8eb;border-radius:.25rem}
+.early-feedback[data-result=correct]{border-color:#25815c;background:#edf8f0}
+.early-proof{display:grid;gap:.25rem;margin:.65rem 0}
+.early-proof label{font-weight:650}
+.early-proof textarea{min-height:3.5rem;width:100%;font:inherit;box-sizing:border-box;resize:vertical}
+.early-proof small{font-size:.83rem;color:#52665e}
+.textbook-help>[data-early-start]{margin:.35rem 0 .6rem;max-width:100%}
+@media(max-width:600px){.early-grid{grid-template-columns:1fr}.early-route{padding:.65rem}.early-lesson-nav select{flex-basis:100%}.early-controls{grid-template-columns:1fr}.early-lesson-nav button{font-size:.88rem;flex:1}.early-stage{padding:.7rem}}
+
+/* Interactive practice is separate from the numbered textbook answer. */
+.ep-panel{margin:1rem 0 2rem;padding:clamp(.65rem,2vw,1.4rem);border:1px solid #b9d4c7;border-radius:1rem;background:#fff;scroll-margin-top:1rem}
+.ep-panel h2{margin:.1rem 0 .4rem;font-size:1.45rem}.ep-panel h3{margin:.35rem 0;font-size:1.2rem}
+.ep-note{font-size:.9rem;color:#4b665b;line-height:1.45}.ep-given{font-weight:650;margin:.4rem 0 .8rem;line-height:1.45}
+.ep-rule{background:#f6faf7;margin:.5rem 0}.ep-rule p{margin:.4rem 0 .65rem}
+.ep-switch,.ep-progress,.ep-symbols,.ep-point-buttons{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
+.ep-switch button{flex:1 1 230px}.ep-switch button[aria-pressed=true]{border-color:#21674a;background:#e1f1e8;font-weight:700}
+.ep-progress button{padding:.2rem .6rem;min-width:44px;text-align:center}.ep-progress button[aria-current=step]{border:2px solid #205d47}.ep-progress button[data-outcome=independent]{background:#d5f0df}.ep-progress button[data-outcome=corrected]{background:#e5edf6}.ep-progress button[data-outcome=assisted]{background:#fff0cd}
+.ep-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:1rem}.ep-grid>.ep-control:only-child{grid-column:1/-1;max-width:48rem}
+.ep-scene{min-width:0;background:#f9fbfa;border:1px solid #dbe7e0;border-radius:.7rem;padding:.45rem}.ep-scene svg{display:block;width:100%;height:auto;max-height:340px;overflow:visible}.ep-point-buttons button{min-width:44px;padding:.3rem .5rem;text-align:center}.ep-point-buttons button[aria-pressed=true]{background:#ffe8dd;color:#8c2e1a;border-color:#bf4b30}
+.ep-control{min-width:0}.ep-prompt{font-size:1.1rem;font-weight:700;line-height:1.4}.ep-form{margin:.5rem 0}.ep-form input{font-size:1.1rem;margin:.45rem 0;min-height:48px}.ep-symbols button{padding:.1rem .6rem;min-height:38px;font-size:1.05rem;min-width:44px;text-align:center}
+.ep-feedback:not(:empty),.ep-hint,.ep-correct,.ep-complete{padding:.6rem;border-radius:.5rem;margin:.55rem 0;line-height:1.45}.ep-feedback:not(:empty){background:#fff3da;border-left:4px solid #be8c27}.ep-hint{background:#f8faf9;border:1px solid #e0e9e2}.ep-correct,.ep-complete{background:#edf8ef;border-left:4px solid #297551}.ep-correct p,.ep-hint p{margin:.3rem 0}.ep-complete button{display:block;margin:.5rem 0}.ep-control>button{margin:.4rem 0}
+@media(max-width:760px){.ep-grid{grid-template-columns:1fr}.ep-panel{padding:.65rem}.ep-scene svg{max-height:265px}.ep-switch button{flex:1 1 100%}}
