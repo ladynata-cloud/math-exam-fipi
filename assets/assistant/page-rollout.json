@@ -338,10 +338,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "aa25c904bd45804387d56ee06daf84d3384910d9e529fc66570db5f85afdde9f",
-      "afterSha256": "74c4edafc006c33591b626c5fdf51c8a520c304f5ee19d0fdcf261e2c3c53f6d",
+      "beforeSha256": "a0ecb5a3a686e58a7c1cc0b9effe3215dc8dcbf11048eca2dadd690cef60f05f",
+      "afterSha256": "62e5e009eef256645b0d2514f0093a1e19fd7cbbbc503fb795fd3d9b7dbe812a",
       "placement": "before-head-close",
-      "sourceSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299"
+      "sourceSha": "06aebc52f852fad7f21a4de5d03293045296a457"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -7226,6 +7226,17 @@
         "placement": "before-head-close",
         "sourceSha": "3eefd621849407c53013527cc72b7da6409a8423"
       }
+    },
+    {
+      "previousSourceSha": "1fb5cacd1bcb8c792e7cde8db7cf832361a07299",
+      "sourceBaseSha": "06aebc52f852fad7f21a4de5d03293045296a457",
+      "task": "docs/tasks/PROFILE_16_DIRECT_WRITTEN_ENTRY_20261202.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "reason": "Bind the reviewed direct written finance entry while retaining the prospective FIPI model link.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Exact committed source identity only."
     }
   ],
   "coverageUpdates": [
