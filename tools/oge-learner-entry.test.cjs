@@ -214,3 +214,6 @@ for(const [embedded,search,hidden] of [[false,'',false],[false,'?board=1',true],
  vm.runInNewContext(source,{document:{querySelector:()=>nav},window,location:{search},URLSearchParams});assert.equal(nav.hidden,hidden);
 }
 console.log('OGE_LEARNER_ENTRY_STATIC_OK',JSON.stringify({documents:routes.pages.length,bars:routes.wayfinding.length,courseParents:Object.keys(courseParents).length,links,beforeDirectCourse:beforeDirect,beforeHome}));
+
+// Progressive-enhancement acceptance; original navigation and preservation gates above stay intact.
+execFileSync(process.execPath,[path.join(__dirname,'oge-learner-live-search.browser.cjs')],{stdio:'inherit'});
