@@ -73,10 +73,51 @@ const slugs=['delenie-ugolkom','obyknovennye-drobi','procenty','lineynye-uravnen
    }
    await ctx.close();
   }
+  const books=[
+   {path:'/courses/vilenkin-6-part-1/textbook.html',lesson:'fraction',hash:'#unit/8',heading:/кратное/i},
+   {path:'/school/nikolsky10/',lesson:'log',hash:'#lesson/p39',heading:/логарифм/i},
+   {path:'/geometry-course/textbook/',lesson:'geometry',target:'/geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html'}
+  ];
+  for(const width of [360,768,1280]){
+   const ctx=await browser.newContext({viewport:{width,height:850}});
+   await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+   const p=await ctx.newPage();
+   for(const book of books){
+    await p.goto(base+book.path);
+    const demo=p.locator('[data-live-lesson="'+book.lesson+'"]');
+    await demo.waitFor({state:'visible'});
+    if(book.lesson==='fraction'){
+     await demo.locator('[data-action="den-6"]').click();
+     assert.match(await demo.innerText(),/НОК = 6/);
+    }else if(book.lesson==='log'){
+     const slider=demo.locator('input[type="range"]');
+     await slider.focus();await slider.press('Home');
+     for(let i=0;i<5;i++)await slider.press('ArrowRight');
+     assert.match(await demo.locator('[data-log]').innerText(),/8 = 3/);
+    }else{
+     await demo.locator('summary').click();
+     await demo.locator('[data-action="guess"]').click();
+     await demo.locator('[data-action="assemble"]').click();
+     assert.match(await demo.locator('[data-expr]').innerText(),/180°/);
+    }
+    await demo.locator('.me-live-primary').click();
+    if(book.hash){
+     await p.waitForURL(url=>url.hash===book.hash);
+     await demo.waitFor({state:'hidden'});
+     assert.match(await p.locator('body').innerText(),book.heading);
+    }else{
+     await p.waitForURL(url=>url.pathname===book.target);
+     assert.match(await p.title(),/угл/i);
+    }
+    await p.goto(base+book.path+'?embed=1');
+    assert.equal(await demo.isVisible(),false,'embedded textbook keeps its own workspace');
+   }
+   await ctx.close();
+  }
   const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:800}});
   const p=await nojs.newPage();
   for(const slug of slugs){await p.goto(base+'/topics/'+slug+'/');assert(await p.locator('.me-live-fallback').isVisible());assert(await p.locator('.me-live-primary').isVisible());}
   await nojs.close();
-  console.log('LIVE_SEARCH_ENTRY_BROWSER_OK: five public entrances, two widths, wrong answers and successful routes, no-JS fallbacks');
+  console.log('LIVE_SEARCH_ENTRY_BROWSER_OK: five public entrances, two widths, wrong answers and successful routes, no-JS fallbacks; three textbook routes and embed isolation at three widths');
  }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
