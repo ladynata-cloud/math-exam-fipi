@@ -48,7 +48,23 @@ function core(){
  st("Сколько сторон у полученного многоугольника?",section(t).length,"Соедини соседние точки в общих гранях. Число сторон равно числу вершин.","Сторона сечения лежит в плоскости грани куба."),
  st("Каково наибольшее возможное число сторон у сечения куба плоскостью?",6,"У куба шесть граней. Одна плоскость пересекает каждую грань не более чем по одному отрезку.","Шестиугольник возможен. Сечение не может иметь больше шести сторон.")]},
  };
- function parse(s){s=String(s).trim().replace(/\s+/g,'').replace(/−/g,'-').replace(/,/g,'.');if(/^[+-]?\d+\/[+-]?\d+$/.test(s)){const [n,d]=s.split('/').map(Number);return d?n/d:NaN}return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
+ function parse(s){
+  const normalize=value=>{
+   const text=value.trim().replace(/−/g,'-').replace(/,/g,'.');
+   if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:\.\d*)?$/.test(text))return text.replace(/[ \u00a0\u202f]/g,'');
+   return text;
+  };
+  const parts=String(s).trim().split('/');
+  if(parts.length===2){
+   const [a,b]=parts.map(normalize);
+   if(!/^[+-]?\d+$/.test(a)||!/^[+-]?\d+$/.test(b))return NaN;
+   const n=Number(a),d=Number(b);
+   return d?n/d:NaN;
+  }
+  if(parts.length!==1)return NaN;
+  const n=normalize(parts[0]);
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n)?Number(n):NaN;
+ }
  return {fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse};
 }
 function app(){
@@ -58,6 +74,7 @@ function app(){
  const topic=Object.hasOwn(config,requestedTopic)?requestedTopic:"percent", cfg=config[topic];
  const stage=$("stage"),viz=$("visual"),controls=$("controls"),obs=$("observation"),q=$("question"),input=$("answer"),feedback=$("feedback"),prompt=$("problem"),form=$("answer-form");
  let ci=0,si=0,mode="discover",helped=false,attempts=0,clean=0,assisted=0,passed=false,showModel=true,state={},round=0;
+ const credited=new Set();
  const first=()=>cfg.cases[ci%cfg.cases.length];
  const button=(label,fn,kind)=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(kind)b.className=kind;b.onclick=fn;return b};
  const elem=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
@@ -198,7 +215,7 @@ function app(){
   }
   controls.append(button("Заново",()=>{resetState();buildControls();draw();controls.querySelector("input,button").focus()},"secondary"));
  }
- function startDiscovery(){mode="discover";ci=0;si=0;clean=assisted=0;resetState();stage.textContent="1. Открытие";$("discovery").hidden=false;$("practice").hidden=true;$("summary").hidden=true;viz.hidden=false;controls.hidden=false;obs.hidden=false;
+ function startDiscovery(){mode="discover";ci=0;si=0;clean=assisted=0;credited.clear();resetState();stage.textContent="1. Открытие";$("discovery").hidden=false;$("practice").hidden=true;$("summary").hidden=true;viz.hidden=false;controls.hidden=false;obs.hidden=false;
  $("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Сравни один опыт и несколько серий.",derivative:"Приблизь B к A с разных сторон. К чему стремится наклон?",section:"Поймай шестиугольник и сравни его с другими срезами."}[topic];buildControls();draw()}
  function startPractice(nextMode){mode=nextMode;si=0;helped=false;attempts=0;passed=false;showModel=mode==="guided";$("discovery").hidden=true;$("practice").hidden=false;$("summary").hidden=true;controls.hidden=true;obs.hidden=true;stage.textContent=mode==="guided"?"2. По шагам":"3. Новый пример";renderStep()}
  function renderStep(){
@@ -207,13 +224,13 @@ function app(){
   form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";input.focus({preventScroll:true});
  }
  function finish(){
-  $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} шагов с первой попытки без подсказок, ${assisted} шагов после помощи или исправления.`;
+  $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} разных шагов самостоятельно с первой числовой попытки без модели и подсказок, ${assisted} разных шагов с моделью, подсказкой или исправлением. Повтор уже зачтённого шага не увеличивает счётчики.`;
   $("next-example").textContent=mode==="guided"?"Новый пример по шагам без модели":"Ещё один пример";
   $("next-example").onclick=()=>{ci=(ci+1)%cfg.cases.length;startPractice("solo")};
   $("retry").onclick=()=>startPractice(mode);
  }
  form.onsubmit=e=>{e.preventDefault();if(passed)return;const raw=input.value,n=parse(raw),step=cfg.steps(first())[si];if(!Number.isFinite(n)){feedback.textContent="Введи число. Для дроби можно использовать запись 3/5.";feedback.className="feedback error";return}
- attempts++;if(Math.abs(n-step.a)<1e-8){passed=true;if(helped||attempts>1)assisted++;else clean++;feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;$("next-step").focus({preventScroll:true})}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
+ attempts++;if(Math.abs(n-step.a)<1e-8){passed=true;const key=`${ci%cfg.cases.length}:${si}`;if(!credited.has(key)){credited.add(key);if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;}feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;$("next-step").focus({preventScroll:true})}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
  $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";input.focus({preventScroll:true})};
  $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true};
  $("next-step").onclick=()=>{si++;if(si>=cfg.steps(first()).length){finish();return}attempts=0;helped=mode==="solo"&&showModel;passed=false;renderStep()};
