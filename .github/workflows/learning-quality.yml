@@ -142,6 +142,7 @@ jobs:
           node tools/learning-rounding-preparation.dom.cjs
           node tools/rounding-stepwise.dom.cjs
           node tools/rounding-stepwise.browser.cjs
+          node tools/grade6-decimal-route.browser.cjs
           node tools/learning-column-multiplication.dom.cjs
           node tools/learning-parallel-public.dom.cjs
           node tools/learning-public-continuation.dom.cjs
