@@ -2238,10 +2238,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "b1663216a1689a50d2d8de95b1c8412e46535decf949d555f2655a5ce2519b65",
-      "afterSha256": "95952ee69b80c77fbcac61119e796a9e5cc3dab9794119bc8bb7b29c25717cc8",
+      "beforeSha256": "9abcb5b92537c56b7b234d5da8ad3ec1d8757237271fd21dd218cd9bbd0b3fcc",
+      "afterSha256": "a2b832eff3a3a90f6b638130dbfece26f75e27d0f3c62ad372d52c4542167718",
       "placement": "before-head-close",
-      "sourceSha": "b075abe379208ee36cd81ea366abfaa6065df53f"
+      "sourceSha": "4e94b8919b7cb3800490b44edfd9ade7c12d298b"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -7264,6 +7264,28 @@
       ],
       "reason": "Bind the seven explicitly changed public HTML documents in PR #804 to their exact committed bytes. No teaching files, engines or tests changed by this binding maintenance.",
       "bindingScope": "Per-page sourceSha only; global base, every other page and all previous receipts retained. Candidate provenance only, not publication or independent interaction approval."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "c9ce288a853aec681c2ca94d02f48d438ca44fac",
+      "task": "docs/tasks/MERZLYAK56_EDITION_ROUTES_20261202.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "reason": "Record the reviewed Merzlyak grade 5 and 6 school entry before composing the Vilenkin changes.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Explicit committed source identity only."
+    },
+    {
+      "previousSourceSha": "b075abe379208ee36cd81ea366abfaa6065df53f",
+      "sourceBaseSha": "4e94b8919b7cb3800490b44edfd9ade7c12d298b",
+      "task": "docs/tasks/MERZLYAK56_EDITION_ROUTES_20261202.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "reason": "Bind the combined Vilenkin and Merzlyak school entry to its exact reviewed script list.",
+      "bindingScope": "One existing public page.",
+      "boundary": "Explicit committed source identity only."
     }
   ],
   "coverageUpdates": [

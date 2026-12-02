@@ -63,3 +63,51 @@ for(const [name,sourcePages] of Object.entries(pages)){
  dom.window.close();
 }
 console.log('Verified '+all+' textbook section entries and '+mirrors+' mirrored lesson links in '+Object.keys(pages).length+' editions.');
+
+// The legacy Merzlyak 5–6 URL still opens the book, with a link to the other class.
+const juniorPages = {
+  merzlyak: [5,8,16,27,34,40,49,55,63,69,73,77,85,89,95,106,114,119,131,135,138,145,153,160],
+  'merzlyak6-2022': [5,10,15,21,28,35,43,48,52,58,67,76,83,86,94,100,103,107,114,120,127,134,141],
+};
+for (const [id, printedPages] of Object.entries(juniorPages)) {
+  const dom = new JSDOM(entry, {url:'https://mathexam.space/school/index.html#book/'+id, runScripts:'outside-only'});
+  const w = dom.window;
+  w.scrollTo = () => {};
+  for (const match of entry.matchAll(/<script defer src="([^"?]+\.js)/g)) {
+    const file = match[1];
+    if (!file.startsWith('/') || file.startsWith('/courses/')) {
+      w.eval(fs.readFileSync(file.startsWith('/') ? path.join(root,file) : path.join(school,file), 'utf8'));
+    }
+  }
+  const book = w.WorkshopCurriculum.books.find(b => b.id === id);
+  const cards = [...w.document.querySelectorAll('.skill-row')];
+  assert.deepEqual(Array.from(book.mapping, row => row.page), printedPages);
+  assert.equal(cards.length, printedPages.length);
+  assert(w.document.querySelector('a[href="#book/'+book.companion.id+'"]'));
+  for (const [index, row] of book.mapping.entries()) {
+    assert.equal(row.section, index+1);
+    assert(cards[index].textContent.includes('§ '+row.section+' · с. '+row.page));
+    if (book.grade===6 && row.section===22) {
+      assert.equal(row.skill,'v6f-proportion-choice');
+      assert.equal(row.seed,0);
+      const link=cards[index].querySelector('a[href*="third-pair-a"]');
+      assert.equal(link.textContent,'Проверить третью пару');
+      const board=cards[index].querySelector('a[href*="trainer-board.html"]');
+      assert.equal(new URL(board.href).searchParams.get('trainer'),link.pathname+link.search);
+    }
+    if (row.externalPath) {
+      const link = cards[index].querySelector('a');
+      assert.equal(link.hash, '#lesson/p01/4');
+      const src = JSON.parse(fs.readFileSync(path.join(school,'makarychev7/ch1.json')));
+      assert.equal(src[0].tasks[4].answer, '27');
+    } else {
+      assert(w.WorkshopCurriculum.byId[row.skill],row.skill);
+      const task = w.WorkshopMath.generate(row.skill, row.seed);
+      assert(task.prompt && task.steps.length);
+      assert(cards[index].querySelector('[data-value="'+id+'/'+row.section+'"]'));
+      if (book.grade === 6 && row.section === 2) assert([2,5,10].includes(task.data.divisor));
+    }
+  }
+  dom.window.close();
+}
+console.log('47 Merzlyak sections checked, including the period task and last-digit divisibility.');
