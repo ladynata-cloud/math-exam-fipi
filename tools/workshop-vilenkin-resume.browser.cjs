@@ -336,7 +336,7 @@ async function mixedCache(page, origin) {
   assert.equal((await readState(page)).events.length, result.events.length);
 }
 
-async function sixthGradeFractions(browser, origin) {
+async function sixthGradeFractions(browser, origin, assigned) {
   const page = await browser.newPage({viewport: {width: 320, height: 740}});
   try {
     const base = origin + '/school/index.html?course=vilenkin6';
@@ -359,8 +359,15 @@ async function sixthGradeFractions(browser, origin) {
     old.signature = 'older fraction generator';
     old.savedInput = 'ещё считаю';
     old.correct = false;
+    if (assigned) fresh.assignment = {schema: 'mathexam-assignment', version: 1, id: 'a-1',
+      title: 'Повторение', skills: ['v6f-mixed-add'], seed: 17};
     await page.evaluate(record => localStorage.setItem(WorkshopState.KEY, JSON.stringify(record)), fresh);
     await page.reload();
+    if (assigned) {
+      await page.evaluate(() => { location.hash = 'home'; });
+      await command(page, 'leave-assignment').click();
+      await page.evaluate(() => { location.hash = 'lesson/v6f-mixed-add'; });
+    }
     await page.locator('#answer').fill('новая запись');
     await page.goto(base + '#progress');
     const archive = page.getByText('Черновики до обновления задач', {exact: true}).locator('..');
@@ -385,7 +392,8 @@ async function sixthGradeFractions(browser, origin) {
     await page.context().route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await exercise(page, origin);
     await mixedCache(page, origin);
-    await sixthGradeFractions(browser, origin);
+    await sixthGradeFractions(browser, origin, false);
+    await sixthGradeFractions(browser, origin, true);
     assert.deepEqual(errors, []);
     console.log('PASS Vilenkin 5/6 workshop resume: saved steps, per-skill input, hints, retries, independent credit, board isolation, actual downloads and both mixed-cache combinations');
   } finally {

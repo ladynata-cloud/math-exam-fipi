@@ -16,7 +16,7 @@
   // Keep each original typed answer in personal backups across future attempts.
   var previous=sanitizeVilenkinDrafts(data.priorV6FractionDrafts,known);
   Object.keys(previous).forEach(function(id){if(vilenkinCourse(id)!=='vilenkin6')delete previous[id];});
-  if(math&&!data.assignment){
+  if(math){
    for(var id of Object.keys(s.vilenkinDrafts)){
     if(vilenkinCourse(id)!=='vilenkin6')continue;
     var draft=s.vilenkinDrafts[id],task=math.generate(id,draft.seed);

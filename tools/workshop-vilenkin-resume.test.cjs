@@ -203,7 +203,11 @@ test('an older Vilenkin 6 fraction draft survives new work, export and import wi
   const old = session(sixth, {task: oldTask, step: 1, answers: ['3'], savedInput: '7/', assisted: true});
   S.checkpointVilenkin(state, old);
   const original = JSON.parse(JSON.stringify(state.vilenkinDrafts[sixth]));
+  state.assignment = {schema: 'mathexam-assignment', version: 1, id: 'a-1',
+    title: 'Повторение', skills: [sixth], seed: 17};
   const migrated = S.validate(state, ids, M);
+  assert.equal(S.restoreVilenkin(migrated, sixth, M), null);
+  migrated.assignment = null;
   assert.deepEqual(migrated.priorV6FractionDrafts[sixth], original);
   assert.equal(S.restoreVilenkin(migrated, sixth, M), null);
   S.checkpointVilenkin(migrated, session(sixth, {savedInput: '12'}));
