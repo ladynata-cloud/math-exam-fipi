@@ -63,6 +63,9 @@ const restored=boot(saved);
 assert.match(restored.document.querySelector('main').textContent,/2 из 21/);
 assert.equal(restored.document.querySelector('header a[aria-current]').hash, '#grade11');
 nav('#grade11');
+const handout=d.querySelector('#integral-check a[download]');
+assert.equal(handout.getAttribute('href'),'worksheets/integral-area-student.pdf');
+assert.equal(fs.readFileSync(path.join(__dirname,handout.getAttribute('href'))).subarray(0,5).toString(),'%PDF-');
 const tupleLinks = [...d.querySelectorAll('#integral-check li a')].map(a => a.hash);
 assert.equal(tupleLinks.length, 3);
 function enterTuple(values) {
