@@ -5,6 +5,7 @@ const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=requ
 const root=path.resolve(__dirname,'../..'),manifest=require('./mobile-layout-migration.json');
 const {restorePublicNavigator}=require('../public-navigator-preservation.cjs');
 const {beforeHarmonization}=require('./harmonization-input-migration.cjs');
+const {beforeEarlyRoute}=require('./early-route-migration.cjs');
 const {beforeCompactPreview}=require('./harmonization-preview-migration.cjs');
 const {beforeRightAngles}=require('./right-angle-renderer-migration.cjs');
 const {beforeProfileComposition}=require('./visibility-profile-runtime-migration.cjs');
@@ -44,7 +45,7 @@ function historicalRead(file,read=name=>fs.readFileSync(path.join(root,name))){
  const row=manifest.files[file];assert.equal(row.beforeSHA256,originals[file]);
  assert.equal(row.beforeFixture,'tools/stereo-textbook/fixtures/mobile-layout-before/'+path.basename(file));
  assert.match(row.afterSHA256,/^[a-f0-9]{64}$/);
- const bytes = beforeHarmonization(file, restorePublicNavigator(file, read(file)));
+ const bytes = beforeHarmonization(file, restorePublicNavigator(file, beforeEarlyRoute(file,read(file),read)));
  assert.equal(hash(bytes),row.afterSHA256,'exact reviewed companion migration / reading layout: '+file);
  const before=read(row.beforeFixture);assert.equal(hash(before),originals[file],'archived pre-layout bytes: '+file);
  return before;
