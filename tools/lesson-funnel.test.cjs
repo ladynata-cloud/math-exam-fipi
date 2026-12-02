@@ -7,10 +7,18 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../assets/lesson-funnel.js'), 'utf8');
 function boot(options = {}) {
   const listeners = {}, tags = [], calls = [];
+  const stepListeners = {};
+  const step = {
+    addEventListener: (event, listener) => { stepListeners[event] = listener; },
+    removeEventListener: (event, listener) => {
+      if (stepListeners[event] === listener) delete stepListeners[event];
+    }
+  };
   const cards = [false, true].map(channel => ({classList: {contains: () => channel}}));
   const document = {referrer: 'https://search.example/query?private=secret', visibilityState: 'visible',
     head: {appendChild: tag => tags.push(tag)}, createElement: () => ({}),
-    addEventListener: (event, fn) => { listeners[event] = fn; }, querySelectorAll: () => cards};
+    addEventListener: (event, fn) => { listeners[event] = fn; }, querySelectorAll: () => cards,
+    getElementById: id => id === 'cube-first-step' ? step : null};
   let observed;
   const window = {location: new URL(options.url || 'https://mathexam.space/lessons/?token=secret#private'),
     navigator: options.navigator || {}, ym: (...args) => calls.push(args),
@@ -23,7 +31,7 @@ function boot(options = {}) {
     const a = {href, closest: selector => selector === '.me-contacts' ? {} : null};
     listeners[event.type || 'click']?.({type: 'click', target: {closest: () => a}, ...event});
   }
-  return {window, document, listeners, tags, calls, cards, click,
+  return {window, document, listeners, stepListeners, tags, calls, cards, click,
     goals: () => calls.filter(c => c[1] === 'reachGoal'),
     observe: entries => observed(entries), rerun: () => vm.runInContext(source, context)};
 }
@@ -54,6 +62,46 @@ test('contacts and channels remain distinct, with page and placement', () => {
   for(const c of b.goals()) {assert.equal(c[3].page,'/topics/procenty/');assert.equal(c[3].placement,'invitation');}
   b.click('https://t.me/other'); b.click('https://t.me/ladynata3000?private=secret');
   assert.equal(b.goals().length,4);
+});
+test('public cube topic records a sanitized visit and distinguishes the model link from lesson contacts', () => {
+  const topic = 'https://mathexam.space/topics/sechenie-kuba/';
+  const model = 'https://mathexam.space/trainers/discovery-workshop.html?topic=section';
+  const b = boot({url: topic + 'index.html?utm_source=SECRET#SECRET'});
+  assert.equal(b.calls.find(c => c[1] === 'hit')[2], topic);
+  assert.deepEqual(b.goals(), []);
+  b.click(model + '&ref=SECRET');
+  b.click('https://mathexam.space/lessons/');
+  assert.deepEqual(b.goals().map(c => [c[2], c[3].destination]), [
+    ['cube_model_open_click', 'section_model'], ['lesson_details_click', 'lessons']
+  ]);
+  assert(!JSON.stringify(b.calls).includes('SECRET'));
+  b.click(model, {defaultPrevented: true});
+  b.click(model.replace('mathexam.space', 'example.org'));
+  b.click(model.replace('section', 'graph'));
+  b.click(model + '&start=practice');
+  assert.equal(b.goals().length, 2);
+  const elsewhere = boot({url: 'https://mathexam.space/'});
+  elsewhere.click(model);
+  assert.deepEqual(elsewhere.goals(), []);
+  for (const options of [{url: model}, {url: topic, frame: true},
+    {url: topic, navigator: {globalPrivacyControl: true}}]) {
+    const excluded = boot(options);
+    assert.equal(excluded.tags.length, 0);
+    assert.equal(excluded.calls.length, 0);
+  }
+});
+test('cube first step sends only one fixed event for a pupil choice', () => {
+  const b = boot({url: 'https://mathexam.space/topics/sechenie-kuba/'});
+  const target = {id: 'PRIVATE-ANSWER', matches: () => true};
+  b.stepListeners.change({isTrusted: false, target});
+  b.stepListeners.change({isTrusted: true, target: {matches: () => false}});
+  assert.equal(b.goals().length, 0);
+  b.stepListeners.change({isTrusted: true, target});
+  assert.equal(b.stepListeners.change, undefined);
+  assert.deepEqual(b.goals().map(c => [c[2], c[3].placement, c[3].destination]), [
+    ['cube_first_step', 'content', 'cube_face_pair']
+  ]);
+  assert(!JSON.stringify(b.calls).includes('PRIVATE-ANSWER'));
 });
 test('normal/middle/keyboard clicks count once; canceled/right clicks do not', () => {
   const b=boot({url:'https://mathexam.space/'});

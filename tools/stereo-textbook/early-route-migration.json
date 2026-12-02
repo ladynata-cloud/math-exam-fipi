@@ -14,8 +14,10 @@
     },
     "stereo-course/textbook/index.html": {
       "beforeSHA256": "c0bb328d34008c12b721d0cd1e4efb8fa95aa56c75747335cbf5246c56c46e11",
-      "afterSHA256": "cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f",
-      "beforeFixture": "tools/stereo-textbook/fixtures/early-route-before/index.html"
+      "afterSHA256": "52f253621a0e2243ee88cc948cbd9c34ea149bafe20a07ddb55c11ad22f7a9c9",
+      "beforeFixture": "tools/stereo-textbook/fixtures/early-route-before/index.html",
+      "composedFromSHA256": "cfe6f23621deaafb0d1714f1c4b07858c4d0eddcd1c6ea37740c0ff56254501f",
+      "cubeParentSHA256": "945f39f913a7790ef5ab5a045b0d6010cb20284227c33b56b3ac84877a8ee2da"
     }
   }
 }

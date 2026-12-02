@@ -7,13 +7,25 @@
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
-</head><body><details class="textbook-navigation"><summary>Другие курсы</summary><nav class="course-nav"><a href="../">Курсы геометрии</a><a href="/ege-profil/atanasyan-10-11/">К профильной математике</a></nav></details>
-<div id="textbook-app"><p>Загружаем материалы курса…</p></div>
+</head><body><details class="textbook-navigation"><summary>Другие курсы</summary><nav class="course-nav"><a href="../">Курсы геометрии</a><a href="/topics/sechenie-kuba/">Задача о сечении куба</a><a href="/ege-profil/atanasyan-10-11/">К профильной математике</a></nav></details>
+<div id="textbook-app"><main class="textbook-intro">
+  <h1>Геометрия Атанасяна, 10–11 классы</h1>
+  <p>Начните со стереометрии: исследуйте взаимное положение прямых и плоскостей и постройте сечение многогранника.</p>
+  <h2><a href="/topics/sechenie-kuba/">Может ли сечение куба быть шестиугольником?</a></h2>
+  <p>Через середины трёх рёбер куба проведена плоскость. Найдите первую сторону сечения, соединяя точки на одной грани. Чертёж и построение доступны на странице задачи.</p>
+  <p><a href="../sections/">Перейти к курсу «Сечения с нуля»</a></p>
+  <p id="textbook-load-status" role="status">Загружаем материалы учебника…</p>
+</main></div>
 <noscript>Для интерактивных моделей нужен JavaScript.</noscript>
 <script src="../assets/math-text.js"></script><script src="../assets/task-scene-viewer.js"></script><script src="assets/early-practice-data.js?v=20261201b"></script><script src="assets/early-practice.js?v=20261201b"></script><script src="assets/early-course.js?v=20261201b"></script><script src="assets/engine.js?v=20261201b"></script>
 <script>
 'use strict';
+const textbookRoot=document.getElementById('textbook-app');
+const introductoryLesson=textbookRoot.firstElementChild;
 fetch('data/course.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Не удалось загрузить курс');return response.json();}).then(bundle=>{
- window.textbookApp=StereoTextbook.createApp(document.getElementById('textbook-app'),{...bundle,earlyCourse:window.AtanasyanEarly});
-}).catch(()=>{document.getElementById('textbook-app').textContent='Материалы сейчас не удалось открыть. Попробуй обновить страницу.';});
+ window.textbookApp=StereoTextbook.createApp(textbookRoot,{...bundle,earlyCourse:window.AtanasyanEarly});
+}).catch(()=>{
+ textbookRoot.replaceChildren(introductoryLesson);
+ document.getElementById('textbook-load-status').textContent='Каталог учебника сейчас не загрузился. Можно открыть задачу о кубе или обновить страницу.';
+});
 </script></body></html>

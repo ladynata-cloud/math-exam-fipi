@@ -7,6 +7,10 @@ function core(){
  const v=Array.from({length:8},(_,i)=>[i&1,(i>>1)&1,(i>>2)&1]);
  const edges=[];for(let i=0;i<8;i++)for(let b of [1,2,4])if(!(i&b))edges.push([i,i|b]);
  function section(t){const pts=[];for(const [i,j] of edges){const a=v[i],b=v[j],s=a.reduce((x,y)=>x+y,0),e=b.reduce((x,y)=>x+y,0);if(t<s-1e-8||t>e+1e-8)continue;const p=a.map((x,k)=>x+(b[k]-x)*(t-s)/(e-s));if(!pts.some(q=>q.every((x,k)=>Math.abs(x-p[k])<1e-8)))pts.push(p)}const c=[0,1,2].map(k=>pts.reduce((s,p)=>s+p[k],0)/pts.length);const angle=p=>Math.atan2((p[0]+p[1]-2*p[2]-c[0]-c[1]+2*c[2])/Math.sqrt(6),(p[0]-p[1]-c[0]+c[1])/Math.sqrt(2));return pts.sort((a,b)=>angle(a)-angle(b))}
+ // This view looks at the three faces with coordinate 1.
+ function visibleCubeSegment(a,b){
+  return a.some((x,axis)=>Math.abs(x-1)<1e-8 && Math.abs(b[axis]-1)<1e-8);
+ }
  const st=(q,a,h,why,wrong={})=>({q,a,h,why,wrong});
  const sectionExamples={
   diagonal:{label:"По диагонали", equation:"x = y", points:[[0,0,0],[1,1,0],[1,1,1],[0,0,1]], note:"Прямоугольник. Две его стороны идут по вертикальным рёбрам куба."},
@@ -44,16 +48,33 @@ function core(){
  st("Сколько сторон у полученного многоугольника?",section(t).length,"Соедини соседние точки в общих гранях. Число сторон равно числу вершин.","Сторона сечения лежит в плоскости грани куба."),
  st("Каково наибольшее возможное число сторон у сечения куба плоскостью?",6,"У куба шесть граней. Одна плоскость пересекает каждую грань не более чем по одному отрезку.","Шестиугольник возможен. Сечение не может иметь больше шести сторон.")]},
  };
- function parse(s){s=String(s).trim().replace(/\s+/g,'').replace(/−/g,'-').replace(/,/g,'.');if(/^[+-]?\d+\/[+-]?\d+$/.test(s)){const [n,d]=s.split('/').map(Number);return d?n/d:NaN}return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
- return {fmt,eq,frac,v,edges,section,sectionExamples,config,parse};
+ function parse(s){
+  const normalize=value=>{
+   const text=value.trim().replace(/−/g,'-').replace(/,/g,'.');
+   if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:\.\d*)?$/.test(text))return text.replace(/[ \u00a0\u202f]/g,'');
+   return text;
+  };
+  const parts=String(s).trim().split('/');
+  if(parts.length===2){
+   const [a,b]=parts.map(normalize);
+   if(!/^[+-]?\d+$/.test(a)||!/^[+-]?\d+$/.test(b))return NaN;
+   const n=Number(a),d=Number(b);
+   return d?n/d:NaN;
+  }
+  if(parts.length!==1)return NaN;
+  const n=normalize(parts[0]);
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n)?Number(n):NaN;
+ }
+ return {fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse};
 }
 function app(){
- const M=core(),{fmt,eq,frac,v,edges,section,sectionExamples,config,parse}=M;
+ const M=core(),{fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse}=M;
  const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
  const requestedTopic=params.get("topic");
  const topic=Object.hasOwn(config,requestedTopic)?requestedTopic:"percent", cfg=config[topic];
  const stage=$("stage"),viz=$("visual"),controls=$("controls"),obs=$("observation"),q=$("question"),input=$("answer"),feedback=$("feedback"),prompt=$("problem"),form=$("answer-form");
  let ci=0,si=0,mode="discover",helped=false,attempts=0,clean=0,assisted=0,passed=false,showModel=true,state={},round=0;
+ const credited=new Set();
  const first=()=>cfg.cases[ci%cfg.cases.length];
  const button=(label,fn,kind)=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(kind)b.className=kind;b.onclick=fn;return b};
  const elem=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
@@ -139,22 +160,20 @@ function app(){
   }else{
    const t=discover?state.t:a;
    const example=discover?sectionExamples[state.plane]:null;
-   const p=svg("0 0 400 285"),proj=([x,y,z])=>[200+100*(x-y),263-56*(x+y)-130*z];
-   const pts=example?example.points:section(t);
-   const visibleCorner=[1,1,0];
-   const hiddenFace=(a,b,axis)=>Math.abs(a[axis]-b[axis])<1e-8&&Math.abs(a[axis]-(1-visibleCorner[axis]))<1e-8;
-   function edge(a,b,stroke,width,hidden){
-    const [x1,y1]=proj(a), [x2,y2]=proj(b);
-    add(p,"line",{x1,y1,x2,y2,stroke,"stroke-width":width,"stroke-dasharray":hidden?"5 4":"none"});
+   const p=svg("0 0 400 300");
+   const project=([x,y,z])=>[170+105*x-55*y,155+33*x+55*y-105*z];
+   function drawSegment(a,b,color,width){
+    const [x1,y1]=project(a),[x2,y2]=project(b);
+    const attrs={x1,y1,x2,y2,stroke:color,"stroke-width":width};
+    if(!visibleCubeSegment(a,b))attrs["stroke-dasharray"]="5 4";
+    add(p,"line",attrs);
    }
-   for(const [i,j] of edges)edge(v[i],v[j],"#7e958a",1.8,[0,1,2].filter(axis=>hiddenFace(v[i],v[j],axis)).length===2);
-   add(p,"polygon",{points:pts.map(z=>proj(z).join(",")).join(" "),fill:"#eab095","fill-opacity":.44});
-   pts.forEach((point,i)=>{
-    const next=pts[(i+1)%pts.length];
-    const onVisibleFace=[0,1,2].some(axis=>point[axis]===visibleCorner[axis]&&next[axis]===visibleCorner[axis]);
-    edge(point,next,"#ad5837",2.5,!onVisibleFace&&[0,1,2].some(axis=>hiddenFace(point,next,axis)));
-    const [cx,cy]=proj(point);add(p,"circle",{cx,cy,r:4,fill:"#934322"});
-   });
+   const pts=example?example.points:section(t);
+   for(const [i,j] of edges)if(!visibleCubeSegment(v[i],v[j]))drawSegment(v[i],v[j],"#87998f",1.7);
+   add(p,"polygon",{points:pts.map(z=>project(z).join(",")).join(" "),fill:"#eab095","fill-opacity":.55});
+   for(const [i,j] of edges)if(visibleCubeSegment(v[i],v[j]))drawSegment(v[i],v[j],"#577266",1.9);
+   pts.forEach((point,i)=>drawSegment(point,pts[(i+1)%pts.length],"#a24627",2.7));
+   for(const z of pts){const [x,y]=project(z);add(p,"circle",{cx:x,cy:y,r:4,fill:"#934322"})}
    legend(`Плоскость ${example?example.equation:`x + y + z = ${fmt(t)}`}.`);
    if(discover){
     if(!example&&pts.length===6)state.hexFound=true;
@@ -196,7 +215,7 @@ function app(){
   }
   controls.append(button("Заново",()=>{resetState();buildControls();draw();controls.querySelector("input,button").focus()},"secondary"));
  }
- function startDiscovery(){mode="discover";ci=0;si=0;clean=assisted=0;resetState();stage.textContent="1. Открытие";$("discovery").hidden=false;$("practice").hidden=true;$("summary").hidden=true;viz.hidden=false;controls.hidden=false;obs.hidden=false;
+ function startDiscovery(){mode="discover";ci=0;si=0;clean=assisted=0;credited.clear();resetState();stage.textContent="1. Открытие";$("discovery").hidden=false;$("practice").hidden=true;$("summary").hidden=true;viz.hidden=false;controls.hidden=false;obs.hidden=false;
  $("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Сравни один опыт и несколько серий.",derivative:"Приблизь B к A с разных сторон. К чему стремится наклон?",section:"Поймай шестиугольник и сравни его с другими срезами."}[topic];buildControls();draw()}
  function startPractice(nextMode){mode=nextMode;si=0;helped=false;attempts=0;passed=false;showModel=mode==="guided";$("discovery").hidden=true;$("practice").hidden=false;$("summary").hidden=true;controls.hidden=true;obs.hidden=true;stage.textContent=mode==="guided"?"2. По шагам":"3. Новый пример";renderStep()}
  function renderStep(){
@@ -205,13 +224,13 @@ function app(){
   form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";input.focus({preventScroll:true});
  }
  function finish(){
-  $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} шагов с первой попытки без подсказок, ${assisted} шагов после помощи или исправления.`;
+  $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} разных шагов самостоятельно с первой числовой попытки без модели и подсказок, ${assisted} разных шагов с моделью, подсказкой или исправлением. Повтор уже зачтённого шага не увеличивает счётчики.`;
   $("next-example").textContent=mode==="guided"?"Новый пример по шагам без модели":"Ещё один пример";
   $("next-example").onclick=()=>{ci=(ci+1)%cfg.cases.length;startPractice("solo")};
   $("retry").onclick=()=>startPractice(mode);
  }
  form.onsubmit=e=>{e.preventDefault();if(passed)return;const raw=input.value,n=parse(raw),step=cfg.steps(first())[si];if(!Number.isFinite(n)){feedback.textContent="Введи число. Для дроби можно использовать запись 3/5.";feedback.className="feedback error";return}
- attempts++;if(Math.abs(n-step.a)<1e-8){passed=true;if(helped||attempts>1)assisted++;else clean++;feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;$("next-step").focus({preventScroll:true})}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
+ attempts++;if(Math.abs(n-step.a)<1e-8){passed=true;const key=`${ci%cfg.cases.length}:${si}`;if(!credited.has(key)){credited.add(key);if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;}feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;$("next-step").focus({preventScroll:true})}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
  $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";input.focus({preventScroll:true})};
  $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true};
  $("next-step").onclick=()=>{si++;if(si>=cfg.steps(first()).length){finish();return}attempts=0;helped=mode==="solo"&&showModel;passed=false;renderStep()};
