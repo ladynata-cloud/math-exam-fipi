@@ -7,7 +7,8 @@
     const response=await fetch('../../courses/vilenkin-6-part-1/textbook-data/units-D.json',{cache:'no-cache'});if(!response.ok)throw Error('SOURCE_UNAVAILABLE');
     const bookUnits=(await response.json()).filter(item=>[18,19,20,21].includes(item.id));
     const params=new URLSearchParams(location.search);
-    const pairs=params.get('task')?.startsWith('third-pair-') ? await import('./third-pair.mjs') : null;
+    const personalPairs = !embedded && params.get('workshop') === 'third-pair';
+    const pairs = personalPairs || params.get('task')?.startsWith('third-pair-') ? await import('./third-pair.mjs') : null;
     const workshop=window.RatioDivisionUnit,extras=pairs?[workshop,pairs.unit]:[workshop],units=bookUnits.concat(extras);
     const C=window.VilenkinProportionCore(bookUnits,M,{tasks:extras.flatMap(unit=>unit.tasks)});
     const unitByTask=new Map(units.flatMap(unit=>unit.tasks.map(task=>[task.id,unit])));
@@ -59,8 +60,12 @@
       state=C.change(state,action,value);
       if(pairs&&!embedded){
         try{sessionStorage.setItem(draftKey,JSON.stringify(state));}catch{/* Practice also works without storage. */}
-        if(action==='task' && pairs.unit.tasks.some(task=>task.id===state.taskId)){
-          const url=new URL(location.href);url.searchParams.set('task',state.taskId);history.replaceState(null,'',url);
+        if(action==='task'){
+          const url = new URL(location.href);
+          url.searchParams.set('task', state.taskId);
+          if (unitByTask.get(state.taskId) !== pairs.unit) url.searchParams.set('workshop', 'third-pair');
+          else if (url.searchParams.get('workshop') === 'third-pair') url.searchParams.delete('workshop');
+          history.replaceState(null, '', url);
         }
       }
       render();notify();

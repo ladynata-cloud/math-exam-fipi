@@ -11,7 +11,7 @@ const site=http.createServer((req,res)=>{try{
   const u=new URL(req.url,'http://localhost');let file=path.resolve(ROOT,'.'+decodeURIComponent(u.pathname));
   if(!file.startsWith(ROOT+path.sep))throw Error('outside root');
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
-  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json'})[path.extname(file)]||'application/octet-stream');
+  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json'})[path.extname(file)]||'application/octet-stream');
   res.end(fs.readFileSync(file));
 }catch(_){res.writeHead(404).end();}});
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -142,6 +142,28 @@ const strokes=p=>p.evaluate(()=>publicSnapshot().pages[0].strokes.map(({createdA
     const condition=await mobile.locator('#condition').boundingBox();assert(condition&&condition.y+condition.height<900);
     if(process.env.PROPORTION_SCREENSHOT_DIR){fs.mkdirSync(process.env.PROPORTION_SCREENSHOT_DIR,{recursive:true});await mobile.screenshot({path:path.join(process.env.PROPORTION_SCREENSHOT_DIR,'unit-'+units[i].id+'-'+width+'.png')});}
   }
+  // A personal §22 lesson can visit another task in the same chooser and resume either draft.
+  await mobile.goto(origin+FILE+'?task=third-pair-a');
+  const taskPicker=mobile.locator('#task'), answer=mobile.locator('#answer'), notes=mobile.locator('#notes');
+  await mobile.getByRole('button',{name:'прямая',exact:true}).click();
+  await notes.fill('Первое частное равно трём.');
+  await taskPicker.selectOption('ratio-division-tenths');
+  await answer.fill('2');await answer.press('Enter');
+  await answer.fill('3');await notes.fill('Проверяю верхнюю границу.');
+  await mobile.reload();await mobile.locator('#workspace').waitFor({state:'visible'});
+  assert.equal(await taskPicker.inputValue(),'ratio-division-tenths');
+  assert.equal(await mobile.locator('#history li').count(),1);
+  assert.equal(await answer.inputValue(),'3');
+  assert.equal(await notes.inputValue(),'Проверяю верхнюю границу.');
+  await taskPicker.selectOption('third-pair-a');await mobile.reload();
+  await mobile.locator('#workspace').waitFor({state:'visible'});
+  assert.equal(await taskPicker.inputValue(),'third-pair-a');
+  assert.equal(await mobile.locator('#history li').count(),1);
+  assert.equal(await notes.inputValue(),'Первое частное равно трём.');
+  await mobile.goto(origin+FILE+'?task=ratio-division-tenths');
+  await mobile.locator('#workspace').waitFor({state:'visible'});
+  assert.equal(await notes.inputValue(),'');
+  assert.equal(await taskPicker.locator('option[value="third-pair-a"]').count(),0);
   // Follow the actual six rendered board links, each with a fresh teacher
   // browser context. Only the backend origin changes in the local harness.
   await mobile.goto(origin+FILE);
