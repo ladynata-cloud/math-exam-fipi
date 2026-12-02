@@ -30,14 +30,45 @@ const answers = {
     p20: [4 * 6, 4 * 6 / 6, 5 * 8 / 8]
   }
 };
-function visit(grade, hash = '', saved = null) {
+function visit(grade, hash = '', saved = null, lessonReturn = null) {
   const dom = new JSDOM(read('peterson-review/index.html'), {
     url: 'https://mathexam.space/school/peterson-review/?grade=' + grade + hash,
     runScripts: 'outside-only'
   });
   if (saved) dom.window.sessionStorage.setItem('mathexam:peterson:review:v1:' + grade, saved);
+  if (lessonReturn) dom.window.sessionStorage.setItem('mathexam:peterson:review:v1:' + grade + ':lesson-return', lessonReturn);
   dom.window.eval(app);
   return dom;
+}
+// A learner returns through the course menu, which links to the review without a hash.
+for (const grade of ['5', '6']) {
+  const key = 'mathexam:peterson:review:v1:' + grade;
+  const origin = visit(grade, '#p17');
+  const doc = origin.window.document;
+  const answer = doc.getElementById('answer');
+  answer.value = '33';
+  answer.dispatchEvent(new origin.window.Event('input'));
+  doc.getElementById('hint').click();
+  const link = doc.getElementById('lesson-link');
+  link.addEventListener('click', event => event.preventDefault());
+  link.click();
+  const pending = origin.window.sessionStorage.getItem(key + ':lesson-return');
+  assert.equal(pending, 'p17');
+  const saved = origin.window.sessionStorage.getItem(key);
+  const back = visit(grade, '', saved, pending);
+  assert.equal(back.window.location.hash, '#p17');
+  assert.equal(back.window.document.getElementById('answer').value, '33');
+  assert.equal(back.window.document.getElementById('help').hidden, false);
+  assert.equal(back.window.sessionStorage.getItem(key + ':lesson-return'), null);
+  assert.equal(back.window.document.activeElement.id, 'task-title');
+  back.window.close();
+  const explicit = visit(grade, '#p20', saved, pending);
+  assert.equal(explicit.window.document.getElementById('topic').value, 'p20');
+  explicit.window.close();
+  const invalid = visit(grade, '', saved, 'missing-topic');
+  assert.equal(invalid.window.location.hash, '');
+  invalid.window.close();
+  origin.window.close();
 }
 const catalog = new JSDOM(read('index.html'), {
   url: 'https://mathexam.space/school/#books', runScripts: 'outside-only'

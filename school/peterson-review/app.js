@@ -4,6 +4,7 @@
   if (grade !== '5' && grade !== '6') return;
   const topics = reviewCourses[grade];
   const storageKey = 'mathexam:peterson:review:v1:' + grade;
+  const lessonReturnKey = storageKey + ':lesson-return';
   const byId = id => document.getElementById(id);
   let records;
   try {
@@ -51,6 +52,16 @@
   const select = byId('topic');
   topics.forEach(topic => select.add(new Option(topic.title, topic.id)));
   let topic, record;
+  // The course menu leads back to the grade without a topic fragment.
+  let returningTopic;
+  try {
+    const previous = sessionStorage.getItem(lessonReturnKey);
+    sessionStorage.removeItem(lessonReturnKey);
+    if (!location.hash && topics.some(item => item.id === previous)) {
+      history.replaceState(history.state, '', '#' + previous);
+      returningTopic = previous;
+    }
+  } catch { /* A direct link still works when session storage is unavailable. */ }
   function render() {
     topic = topics.find(item => item.id === location.hash.slice(1)) || topics[0];
     select.value = topic.id;
@@ -104,6 +115,9 @@
   });
   function consultLesson(event) {
     if (event.type === 'auxclick' && event.button !== 1) return;
+    if (event.type === 'click' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      try { sessionStorage.setItem(lessonReturnKey, topic.id); } catch { /* Storage is optional. */ }
+    }
     if (record.step === 2 && !record.done) {
       record.consulted = true;
       save();
@@ -152,4 +166,5 @@
   });
   window.addEventListener('hashchange', () => { render(); byId('task-title').focus(); });
   render();
+  if (returningTopic) byId('task-title').focus();
 })();
