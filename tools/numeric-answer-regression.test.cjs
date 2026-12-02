@@ -51,3 +51,16 @@ test('Движение — отношение десятичных величи�
     assert.ok(Number.isNaN(motion.numeric(raw)), raw);
   }
 });
+
+test('Геометрия ОГЭ №25 — общий ввод в полях ответа и промежуточных шагах', async () => {
+  const {loadTrainer} = await import('./oge-geometry-contract.lib.mjs');
+  const {run} = loadTrainer('trainers/oge-task25-geometry.html');
+  const parse = run('parseNum');
+  for (const [raw, n, d] of accepted) assert.equal(parse(raw), n / d, raw);
+  for (const raw of [...malformed, '0 7,21', '0x10', '0b10', '1/−0', '1  000']) {
+    assert.ok(Number.isNaN(parse(raw)), raw);
+  }
+  assert.equal(parse('−3 / 2'), -1.5);
+  assert.equal(parse('12\u202f300,5'), 12300.5);
+  assert.equal(parse(0), 0);
+});
