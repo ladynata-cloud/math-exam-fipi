@@ -143,3 +143,53 @@ test('placement reports accept fixed public codes only on campaign entrances', (
     assert(!boot({url:'https://mathexam.space' + route}).calls.some(c => c[1] === 'params'));
   }
 });
+
+test('only approved page, source and variant combinations qualify a visit', () => {
+  const expected = new Set([
+    '/lessons/ vk_services ege_profile_a',
+    '/lessons/ vk_services ege_profile_b',
+    '/lessons/ vk_services oge_graph',
+    '/lessons/ vk_parents ege_roots',
+    '/topics/sechenie-kuba/ vk_parents cube',
+  ]);
+  for (const route of ['/lessons/', '/topics/sechenie-kuba/']) {
+    for (const source of ['vk_services', 'vk_parents', 'tg_parents', 'avito', 'board_1', 'board_2', 'board_3']) {
+      for (const variant of ['cube', 'ege_roots', 'oge_graph', 'ege_profile_a', 'ege_profile_b', 'PRIVATE-NAME']) {
+        const url = new URL('https://mathexam.space' + route + 'index.html');
+        url.search = new URLSearchParams({utm_source: source, utm_content: variant,
+          name: 'PRIVATE-NAME', answer: 'PRIVATE-ANSWER'}).toString();
+        url.hash = 'PRIVATE-BOOKMARK';
+        const b = boot({url: url.href});
+        b.click('https://t.me/ladynata3000');
+        const fields = [['placement_source', source]];
+        if (expected.has([route, source, variant].join(' '))) fields.push(['placement_variant', variant]);
+        assert.deepEqual(b.calls.filter(c => c[1] === 'params').map(c => Object.entries(c[2])), [fields]);
+        assert.equal(b.calls.find(c => c[1] === 'hit')[2], 'https://mathexam.space' + route);
+        assert(!JSON.stringify(b.calls).includes('PRIVATE-'));
+        assert.deepEqual(Object.entries(b.goals().at(-1)[3]), [
+          ['page', route], ['placement', 'invitation'], ['destination', 'telegram']
+        ]);
+      }
+    }
+  }
+});
+
+test('ambiguous tags preserve the existing source-only behavior, and untracked entrances remain private', () => {
+  for (const query of [
+    'utm_source=vk_parents&utm_content=ege_roots&utm_content=PRIVATE-ANSWER',
+    'utm_source=vk_parents&utm_source=PRIVATE-NAME&utm_content=ege_roots',
+    'utm_source=vk_parents&utm_content=',
+    'utm_source=vk_parents&utm_content=ege_roots%20PRIVATE-NAME'
+  ]) {
+    const b = boot({url: 'https://mathexam.space/lessons/?' + query});
+    assert.deepEqual(b.calls.filter(c => c[1] === 'params').map(c => Object.entries(c[2])),
+      [[['placement_source', 'vk_parents']]]);
+    assert(!JSON.stringify(b.calls).includes('PRIVATE-'));
+  }
+  for (const url of ['/lessons/?utm_content=ege_roots', '/lessons/?utm_source=PRIVATE-NAME&utm_content=ege_roots',
+    '/?utm_source=vk_parents&utm_content=ege_roots', '/exam-lab/profile13.html?utm_source=vk_parents&utm_content=ege_roots']) {
+    const b = boot({url: 'https://mathexam.space' + url});
+    assert(!b.calls.some(c => c[1] === 'params'));
+    assert(!JSON.stringify(b.calls).includes('PRIVATE-'));
+  }
+});
