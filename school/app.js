@@ -228,7 +228,22 @@
   main.querySelector('.v6-hero').insertAdjacentHTML('beforebegin',finalCheckLink(p.id));
   document.getElementById('v6-search').oninput=function(e){var q=e.target.value.trim().toLowerCase(),results=document.getElementById('v6-search-results');if(q.length<2){results.innerHTML='';return;}var found=p.ids.filter(function(id){var l=C.byId[id];return (l.title+' '+l.explanation+' пункт '+l.point).toLowerCase().includes(q);});results.innerHTML='<p>Найдено занятий: '+found.length+(found.length>30?'. Показаны первые 30 — уточни запрос.':'')+'</p>'+found.slice(0,30).map(function(id){return '<p><a href="#lesson/'+id+'">Пункт '+C.byId[id].point+' · '+esc(C.byId[id].title)+'</a></p>';}).join('');};
  }
- function v6Unit(point){enterBoardFrame();var p=C.pathById.vilenkin6,u=p.units&&p.units[Number(point)-1];if(!u)return course('vilenkin6');selectCourse('vilenkin6');main.innerHTML='<a href="#course/vilenkin6">← Весь курс Виленкина</a><p class="eyebrow section">'+(u.point<=44?'Пункт '+u.point+' · часть '+u.part+' · с. '+u.page:'Практикум')+'</p><h1>'+esc(u.title)+'</h1><p class="lead">Иди по порядку или выбери нужный навык. В каждом занятии: смысл, пример, исследование, решение по шагам и новые задачи.</p><div class="skill-list">'+u.ids.map(skillRow).join('')+'</div>'+(u.point<=44?'<p><a href="#lesson/v6-'+String(u.point).padStart(2,'0')+'">Краткий обзор пункта и прежние результаты →</a></p>':'')+boardLink('#v6-unit/'+u.point)+(u.point<46?'<p><a href="#v6-unit/'+(u.point+1)+'">Следующий пункт →</a></p>':'');}
+ function v6Unit(point){enterBoardFrame();var p=C.pathById.vilenkin6,u=p.units&&p.units[Number(point)-1];if(!u)return course('vilenkin6');selectCourse('vilenkin6');main.innerHTML='<a href="#course/vilenkin6">← Весь курс Виленкина</a><p class="eyebrow section">'+(u.point<=44?'Пункт '+u.point+' · часть '+u.part+' · с. '+u.page:'Практикум')+'</p><h1>'+esc(u.title)+'</h1><p class="lead">Иди по порядку или выбери нужный навык. В каждом занятии: смысл, пример, исследование, решение по шагам и новые задачи.</p>'+(u.point===11?'<section class="panel featured"><p class="eyebrow">Короткий маршрут</p><h2>Вычитание смешанных чисел: три случая</h2><p>Одинаковые дробные части, вычитание без размена и размен одной целой — по порядку, затем новые самостоятельные примеры.</p><a class="button" href="#mixed-subtraction">Пройти три случая →</a></section>':'')+'<div class="skill-list">'+u.ids.map(skillRow).join('')+'</div>'+(u.point<=44?'<p><a href="#lesson/v6-'+String(u.point).padStart(2,'0')+'">Краткий обзор пункта и прежние результаты →</a></p>':'')+boardLink('#v6-unit/'+u.point)+(u.point<46?'<p><a href="#v6-unit/'+(u.point+1)+'">Следующий пункт →</a></p>':'');}
+ function mixedSubtraction(){
+  enterBoardFrame();selectCourse('vilenkin6');
+  var stages=[
+   ['1','Одинаковые дробные части','После приведения дробные части взаимно уничтожаются.'],
+   ['2','Дробной части хватает','Сначала НОК, затем вычитание целых и дробных частей.'],
+   ['3','Нужно разменять одну целую','Одна целая превращается в доли общего знаменателя.'],
+   ['4','Новые числа без подсказки','Три самостоятельных примера; помощь учитывается отдельно.']
+  ];
+  main.innerHTML='<a href="#v6-unit/11">← Пункт 11 Виленкина 6</a><p class="eyebrow section">Смешанные числа · вычитание</p>'+
+   (flash?'<p class="feedback">'+esc(flash)+'</p>':'')+
+   '<h1>Три случая — одно решение</h1><p class="lead">Сравни дробные части после приведения к общему знаменателю. Так станет видно, нужен ли размен одной целой.</p>'+
+   '<ol class="mixed-route-list">'+stages.map(function(stage){return '<li><span class="badge">Шаг '+stage[0]+'</span><h2>'+stage[1]+'</h2><p>'+stage[2]+'</p></li>';}).join('')+'</ol>'+
+   '<section class="panel featured"><h2>Начать с первого случая</h2><p>На каждом шаге вводи ответ сама. Дроби показаны с горизонтальной чертой; для разных знаменателей маршрут начинается с НОК.</p>'+
+   button('Начать маршрут','mixed-route','0')+'</section><p><a href="#v6-unit/11">Вернуться ко всем занятиям пункта 11</a></p>';
+ }
  function v6Theory(l){var display=l.v6Course?v6Display:esc;return '<section class="panel v6-theory" id="v6-theory"><p class="eyebrow">Понять</p><h2>В чём смысл</h2><p class="lead">'+display(l.explanation)+'</p><h2>Разберём на примере</h2><ol class="v6-worked">'+l.worked.map(function(step){return '<li>'+display(step)+'</li>';}).join('')+'</ol><details><summary>Частая ошибка — проверь себя</summary><p><b>Неверное рассуждение:</b> '+display(l.misconception)+'</p><p>'+display(l.explanation)+'</p></details><details><summary>Остановись и объясни</summary>'+l.reflect.map(function(q){return '<p>'+display(q)+'</p>';}).join('')+'</details></section>';}
   function m9Course(p){
   selectCourse(p.id);var next=nextSkill(),done=p.coreIds.filter(function(id){return state.skills[id]&&state.skills[id].checks.length>=2;}).length;
@@ -338,7 +353,7 @@
   seed=chosen.seed;
   if(mode==='practice')practiceSeeds[id]=seed;
   var t=chosen.task,f=S.fingerprint(id,t),seen=S.expose(state,f);
-  session={id:id,mode:mode,seed:seed,task:t,step:0,attempt:0,assisted:false,exposed:seen,correct:false,message:'',claimAnswered:false,diagnostic:opts.diagnostic||null,checkIndex:opts.checkIndex||0};
+  session={id:id,mode:mode,seed:seed,task:t,step:0,attempt:0,assisted:false,exposed:seen,correct:false,message:'',claimAnswered:false,diagnostic:opts.diagnostic||null,checkIndex:opts.checkIndex||0,mixedRoute:Number.isInteger(opts.mixedRoute)?opts.mixedRoute:null};
   state.last={skill:id,mode:mode,seed:seed};
   if(opts.resume&&personalVilenkin()&&state.vilenkinDrafts[id]){
    // The stored task failed restore. Leave its text available for backup until the new attempt starts.
@@ -395,7 +410,7 @@
    (isLearn?v6FactorWork(current,session.correct)+v6MixedWork(current,session.correct):'')+'<form id="answer-form"><label for="answer" class="label">'+(t.unit&&!isLearn?'Ответ, '+esc(t.unit):'Твой ответ')+'</label><div class="answer-line"><input id="answer" autocomplete="off" autocapitalize="none" aria-describedby="format-note" '+(session.correct?'disabled':'')+'><button type="submit" '+(session.correct?'disabled':'')+'>Проверить</button></div><p class="tiny" id="format-note">'+display(formatNote(current))+'</p></form>'+
    (session.message?'<div class="feedback '+(session.correct?'':'error')+'" role="status">'+display(session.message)+'</div>':'')+
    (session.remedy?'<p>'+button('Вернуться к основе: '+esc(C.byId[session.remedy].title),'prerequisite',session.remedy,'quiet')+'</p>':'')+'<div class="row section">'+(!session.correct?button('Подсказка','hint','','quiet'):'')+
-   (session.correct?button(isLearn&&session.step<parts.length-1?'Следующий шаг':session.diagnostic?'Следующий вопрос':isLearn?'Перейти к тренировке':'Следующая задача','next'):'')+
+   (session.correct?button(isLearn&&session.step<parts.length-1?'Следующий шаг':session.diagnostic?'Следующий вопрос':isLearn&&Number.isInteger(session.mixedRoute)?(session.mixedRoute<2?'Следующий случай':'Новые числа без подсказки'):isLearn?'Перейти к тренировке':'Следующая задача','next'):'')+
    (session.diagnostic&&!session.correct?button('Пока не знаю','skip','','quiet'):'')+'</div><div id="help"></div></section>'+
    ((l.v6Course||l.v5Course||l.m9Course)&&l.next?'<section class="panel"><p class="eyebrow">Дальше по маршруту</p><a href="#lesson/'+l.next+'">'+esc(C.byId[l.next].title)+' →</a><p class="tiny">Лучше переходить после тренировки и самостоятельной проверки.</p></section>':'')+(l.edition==='v6'&&C.pathById.vilenkin6.fullCourse?'<section class="panel featured"><h2>Этот пункт теперь разобран подробнее</h2><a href="#v6-unit/'+Number(l.id.slice(-2))+'">Открыть подробные занятия →</a><p>Результат этого обзорного урока сохранится отдельно.</p></section>':'')+(l.related&&l.related.length?'<section class="panel"><h2>Связано с этим уроком</h2><p>Открой объяснение или другой способ решения. Кнопка возврата вернёт тебя к текущему шагу.</p><div class="row">'+l.related.map(function(id){return button(esc(C.byId[id].title),'prerequisite',id,'quiet');}).join('')+'</div></section>':'')+
    '<section class="panel"><h2>Если не хватает основы</h2><p class="tiny">Открой нужную тему и вернись на этот же шаг. Условие и введённый ход работы сохранятся на время перехода.</p><div class="row">'+(l.requires.length?l.requires.map(function(id){return button(esc(C.byId[id].title),'prerequisite',id,'quiet');}).join(''):'<p>Для этого занятия специальных предварительных тем нет.</p>')+'</div></section>';
@@ -476,10 +491,16 @@
  }
  function next(){
   if(session.mode==='learn'&&session.step<steps().length-1){session.step++;session.remedy='';session.correct=false;session.message='';session.savedInput='';session.attempt=0;if(session.task.v6Full)saveLesson();return lesson();}
+  if(Number.isInteger(session.mixedRoute)&&session.mode==='learn'){
+   var routeStage=session.mixedRoute+1;
+   if(routeStage===1)return begin('v6f-mixed-subtract','learn',{seed:1,mixedRoute:1});
+   if(routeStage===2)return begin('v6f-mixed-borrow','learn',{seed:1,mixedRoute:2});
+   return begin('v6f-mixed-borrow','check',{seed:1001,mixedRoute:3});
+  }
   if(session.diagnostic){var d=session.diagnostic;d.results.push({skill:session.id,correct:session.correct,independent:session.correct&&!session.assisted&&!session.exposed&&session.attempt===1});d.index++;if(d.index>=d.list.length){lastDiagnostic=d;session=null;location.hash='#diagnostic-result';return diagnosticResult();}return begin(d.list[d.index],'diagnostic',{seed:d.seed+d.index,diagnostic:d});}
   if(session.mode==='check'||session.mode==='review'){
-   var idx=session.checkIndex+1;if(idx>=3){if(V5Q&&C.byId[session.id]?.v5Course)V5Q.finish(session);if(personalVilenkin()){S.clearVilenkin(state,session.id);save();}flash='Проверка завершена. В прогрессе отдельно показаны самостоятельные успехи и работа с помощью.';session=null;location.hash='#progress';return;}
-   return begin(session.id,session.mode,{seed:session.seed+79,checkIndex:idx});
+   var idx=session.checkIndex+1;if(idx>=3){if(V5Q&&C.byId[session.id]?.v5Course)V5Q.finish(session);if(personalVilenkin()){S.clearVilenkin(state,session.id);save();}flash='Проверка завершена. В прогрессе отдельно показаны самостоятельные успехи и работа с помощью.';var mixedDone=Number.isInteger(session.mixedRoute);session=null;location.hash=mixedDone?'#mixed-subtraction':'#progress';return;}
+   return begin(session.id,session.mode,{seed:session.seed+79,checkIndex:idx,mixedRoute:session.mixedRoute});
   }
   begin(session.id,'practice');
  }
@@ -534,6 +555,7 @@
   try{
    if(cmd==='jump'){var target=document.getElementById(val);if(target){if(session?.task.m9Full&&val==='model'){var disclosure=target.closest('details');if(disclosure)disclosure.open=true;}target.scrollIntoView({block:'start'});if(val==='task-panel')document.getElementById('answer').focus({preventScroll:true});}}
    else if(cmd==='learn'){returns=[];begin(val,'learn',{resume:true});}
+   else if(cmd==='mixed-route'){returns=[];begin('v6f-mixed-subtract','learn',{seed:0,mixedRoute:0});}
    else if(cmd==='book-skill'){
     var pair=val.split('/'),bookEntry=C.books.find(function(b){return b.id===pair[0]&&b.verifiedSource;});
     var mapped=bookEntry&&bookEntry.mapping.find(function(m){return m.section===Number(pair[1]);});
@@ -576,7 +598,7 @@
   document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('active',a.dataset.nav===parts[0]||(parts[0]==='lesson'&&a.dataset.nav==='map'));});
   if(parts[0]==='lesson'){if(!C.byId[parts[1]]){location.hash='#map';return;}if(!session||session.id!==parts[1]){if(returns.length&&hasVilenkinSession())returns=[];return begin(parts[1],'learn',{resume:true});}lesson();}
   else if(parts[0]==='m9-check'){enterBoardFrame();if(C.byId[parts[1]])begin(parts[1],'check');else location.hash='#courses';}
-  else if(parts[0]==='m9-unit')m9Unit(parts[1]);else if(parts[0]==='v5-unit')v5Unit(parts[1]);else if(parts[0]==='v6-unit')v6Unit(parts[1]);else if(parts[0]==='courses')courses();else if(parts[0]==='course')course(parts[1]);else if(parts[0]==='map')map();else if(parts[0]==='books')books();else if(parts[0]==='book')book(parts[1]);else if(parts[0]==='print')printEdition(parts[1]);else if(parts[0]==='progress')progress();else if(parts[0]==='review')review();else if(parts[0]==='teacher')teacherView();else if(parts[0]==='concept')concept();else if(parts[0]==='diagnostic-result')diagnosticResult();else home();
+  else if(parts[0]==='m9-unit')m9Unit(parts[1]);else if(parts[0]==='v5-unit')v5Unit(parts[1]);else if(parts[0]==='v6-unit')v6Unit(parts[1]);else if(parts[0]==='mixed-subtraction')mixedSubtraction();else if(parts[0]==='courses')courses();else if(parts[0]==='course')course(parts[1]);else if(parts[0]==='map')map();else if(parts[0]==='books')books();else if(parts[0]==='book')book(parts[1]);else if(parts[0]==='print')printEdition(parts[1]);else if(parts[0]==='progress')progress();else if(parts[0]==='review')review();else if(parts[0]==='teacher')teacherView();else if(parts[0]==='concept')concept();else if(parts[0]==='diagnostic-result')diagnosticResult();else home();
   if(parts[0]==='book'){
    const link=printLink(C.books.find(b=>b.id===parts[1]));
    if(link)main.querySelector('h1').insertAdjacentHTML('afterend',link);
