@@ -30,9 +30,27 @@
 
   // Only these public placement codes enter visit parameters. Keep the hit URL clean.
   if (page === cubeTopic || page === '/lessons/') {
-    var source = new URL(w.location.href).searchParams.get('utm_source');
+    var query = new URL(w.location.href).searchParams;
+    var source = query.get('utm_source');
     var placements = ['vk_parents', 'tg_parents', 'vk_services', 'avito', 'board_1', 'board_2', 'board_3'];
-    if (placements.indexOf(source) !== -1) send(counter, 'params', {placement_source: source});
+    if (placements.indexOf(source) !== -1) {
+      var params = {placement_source: source};
+      var variants = [
+        [cubeTopic, 'vk_parents', 'cube'],
+        ['/lessons/', 'vk_parents', 'ege_roots'],
+        ['/lessons/', 'vk_services', 'oge_graph'],
+        ['/lessons/', 'vk_services', 'ege_profile_a'],
+        ['/lessons/', 'vk_services', 'ege_profile_b']
+      ];
+      var content = query.getAll('utm_content');
+      if (content.length === 1 && query.getAll('utm_source').length === 1) {
+        var variant = variants.find(function (item) {
+          return item[0] === page && item[1] === source && item[2] === content[0];
+        });
+        if (variant) params.placement_variant = variant[2];
+      }
+      send(counter, 'params', params);
+    }
   }
 
   function goal(name, placement, destination) {
