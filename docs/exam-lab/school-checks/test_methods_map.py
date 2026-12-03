@@ -31,7 +31,7 @@ def main(site,archive,assets,exe):
         assert x,label;n+=1
     with TemporaryDirectory(prefix='methods-offline-') as tmp,ZipFile(archive) as z,sync_playwright() as pw:
         extracted=Path(tmp)
-        check(set(z.namelist())==set(FILES.values()) and z.testzip() is None,'five-page archive; ZIP CRC')
+        check(set(z.namelist())==set(FILES.values()) and z.testzip() is None,'complete methods archive; ZIP CRC')
         z.extractall(extracted)
         for source,name in FILES.items():
             source_html=(site/source).read_text()
@@ -64,6 +64,26 @@ def main(site,archive,assets,exe):
             page.goto(start)
             check(page.locator('.method').count()==10,'ten questions')
             check(page.locator('a[href*="MathExam_10_Strategies.zip"]').count()==(0 if offline else 1),'download visibility')
+            courses = page.locator('.course-start')
+            expected_courses = set(FILES.values()) - {
+                'index.html', 'strategies.html', 'ideas-proof.html',
+                'ideas-models.html', 'ideas-patterns.html',
+            }
+            links = courses.evaluate_all('(links) => links.map(a => a.href)')
+            check({Path(urlsplit(h).path).name for h in links} == expected_courses,
+                  'complete encyclopedia on web and offline')
+            for href in links:
+                page.goto(href)
+                check(page.locator('h1:visible').count() >= 1, 'open course ' + href)
+                check(page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'course viewport')
+                page.goto(start)
+            page.locator('#course-exam').select_option('profile10')
+            direct = page.locator('.course[data-course="profile-diagnosis"] .course-start')
+            check(direct.is_visible() and direct.evaluate('a=>a.hash') == '#speed', 'speed diagnostic')
+            page.locator('#course-section').select_option('geometry')
+            check(page.locator('#course-empty').is_visible(), 'empty intersection of filters')
+            page.locator('#course-empty-reset').click()
+            check(page.locator('.course:visible').count() == len(expected_courses), 'recover from empty choice')
             for bucket,count in [('start',4),('structure',3),('proof',3),('',10)]:
                 page.locator('#need').select_option(bucket)
                 check(page.locator('.method:visible').count()==count,'map filter '+bucket)

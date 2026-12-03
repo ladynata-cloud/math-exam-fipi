@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как выбрать модуль и найти инвариант · MathExam</title>
+<meta name="description" content="Два хода, лента остатков и десять задач. Выберите модуль, докажите невозможность, проверьте достижимость и перенесите метод на новое правило.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/remainders.html">
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<style>
+:root{color-scheme:light;--ink:#17393a;--teal:#16554e;--muted:#4b6460;--line:#b8c9bf;--paper:#f5f5ee}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--paper);font:18px/1.5 system-ui,sans-serif}
+main,nav{max-width:870px;margin:auto;padding:0 clamp(12px,4vw,36px)}nav,.row{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+nav a,.links a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal)}header{margin:12px 0 16px}
+h1,h2,h3{line-height:1.13;margin:0 0 .45em}h1,h2{font-family:Georgia,serif}h1{font-size:clamp(32px,5vw,47px)}h2{font-size:clamp(25px,4vw,34px)}h3{font-size:21px}
+p{margin:.45em 0 .8em}.sub{color:var(--muted);font-size:.92em}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,26px);margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}select,textarea,input,button{font:inherit;color:inherit;max-width:100%}select,textarea,input[type=text]{border:1px solid #79988b;border-radius:6px;padding:8px;background:#fff}select{width:100%;height:auto;min-height:44px}textarea{width:100%;min-height:72px}input[type=text]{width:min(100%,36em)}
+button,summary{min-height:44px;cursor:pointer}button{border:1px solid #739184;border-radius:7px;background:white;padding:7px 12px}.primary{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #1675b0;outline-offset:3px}input[type=range]{width:100%;height:44px;accent-color:var(--teal)}.row{margin:.65em 0}
+.board{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#eef3eb;border-radius:8px;padding:12px 16px}.board strong{display:block;font:36px Georgia,serif}.board button{font-weight:650}#ruler{display:flex;gap:5px;margin:12px 0;flex-wrap:wrap}.residue{min-width:36px;text-align:center;border:1px solid #79988b;padding:5px;border-radius:5px}.residue.now{background:#16554e;color:white;font-weight:700}.msg{border-left:4px solid #347669;padding:8px 12px;background:#eef5f0}.issue{border-color:#ad632b;background:#fff5e7}
+details{margin:.6em 0}summary{display:list-item;padding:8px 0;color:var(--teal);font-weight:650}#menuTitle{font-size:16px}noscript{display:block;padding:10px}footer{margin:18px 0 30px}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style></head>
+<body><nav aria-label="Навигация"><a href="./index.html">Карта методов</a><a href="/" target="_self" data-mathexam-home-link>На главную</a></nav>
+<main><header><h1>Какой остаток переживёт любой ход?</h1><label for="stage" id="menuTitle">Занятие</label><select id="stage"></select></header>
+<noscript>Для проверки решений включите JavaScript. Страницу можно сохранить и проходить без сети.</noscript>
+<section class="card" aria-labelledby="title"><h2 id="title"></h2><p id="question"></p>
+<div id="model" hidden><div class="board"><div><span class="sub">Сейчас на табло</span><strong id="display">1</strong></div><div class="row"><button id="moveA" type="button"></button><button id="moveB" type="button"></button><button id="undo" type="button">Шаг назад</button></div></div>
+<label for="modulus">Разложите числа по остаткам</label><select id="modulus"></select><div id="ruler" aria-label="Остатки" aria-live="polite"></div><p id="trail" class="sub"></p>
+</div><div id="firstWrap" hidden><label for="first">Мой первый ход</label><textarea id="first" rows="2" maxlength="1600" placeholder="Что вы попробуете проверить? Можно записать формулой."></textarea></div>
+<form id="answerForm"><div id="fields"></div><div class="row"><button class="primary" type="submit">Проверить</button>
+<button type="button" id="hint">Наводящий вопрос</button></div></form>
+<p id="feedback" role="status" hidden></p><p id="hintText" class="msg" hidden></p>
+<button id="remediate" hidden>Разобрать один шаг</button><div id="clinic" hidden class="card"><h3>Один шаг</h3><label for="micro" id="microLabel"></label><input id="micro" type="text" autocomplete="off">
+<div class="row"><button id="microCheck">Проверить шаг</button></div><p id="microMsg" role="status"></p></div>
+<div class="row"><button id="next" class="primary" hidden>Следующее занятие →</button></div><p id="record" class="sub"></p></section>
+<section class="card" id="reasonSection" hidden><h3>Обоснование</h3><label id="whyLabel" for="reason"></label><textarea id="reason" maxlength="3600"></textarea><p class="sub">Доказательство проверяет преподаватель. Запись хранится в этом браузере, если доступно сохранение.</p></section>
+<details class="card" id="board"><summary>Условие для общей доски</summary><label for="boardText">Карточка для учеников</label><textarea id="boardText" readonly rows="5"></textarea><button id="copyBoard">Скопировать условие</button><p id="copyStatus" role="status"></p></details>
+<details class="card" id="teacher"><summary>Вопросы для преподавателя и решение</summary><p id="coach"></p><button id="key">Посмотреть решение этого занятия</button><p id="solution" hidden></p></details>
+<footer class="links"><a href="../../trainers/oge-basics/multiplication-division/division-with-remainder.html">Деление с остатком</a> · <a href="./examples.html">Примеры и невозможность</a> · <a href="../base21.html">База №21</a> · <a href="../../ege-profil/trainers/numbers-t19.html">Профиль №19</a></footer>
+</main><script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const field=(label,kind='text')=>({label,kind});
+const tasks=[
+ {id:'land',name:'Наблюдение',title:'Попадите точно на 13',q:'На табло 1. Каждая кнопка увеличивает число. Нажмите кнопки в любом порядке, чтобы получить 13, и проверьте результат.',model:[4,8],fields:[],
+ hint:'Сколько нужно прибавить к начальной единице? Если промахнулись, отмените последний ход.',micro:'Чтобы попасть с 1 на 9, сколько надо прибавить?',ma:'8',
+ coach:'Предложите добраться до 13 второй дорогой. Какие остатки на ленте вы вообще посещали при делении на 4?',key:'Например, 1 → 5 → 13 или 1 → 9 → 13. Подойдёт и 1 → 5 → 9 → 13. Каждый ход прибавляет число, кратное четырём.'},
+ {id:'lab',name:'Эксперимент',title:'Выберите линейку остатков',q:'Теперь кнопки прибавляют 6 и 9. Смените делитель, нажмите каждую кнопку и посмотрите, меняется ли подсвеченный остаток. Найдите наибольший делитель, при котором любой ход сохраняет остаток.',
+ model:[6,9],fields:[field('Наибольший делитель')],hint:'Начальное число можно мысленно заменить нулём. Какой делитель подходит для обеих прибавок?',micro:'Какие остатки у 6 и 9 при делении на 3? Введите их общим числом.',ma:'0',
+ coach:'Если ученик называет 2, предложите нажать кнопку +9. Почему требуется проверить каждую разрешённую кнопку?',key:'Наибольший такой делитель — НОД(6, 9) = 3. Обе прибавки кратны трём. Один и тот же остаток сохраняется и при любой цепочке ходов.'},
+ {id:'select',name:'Признак применимости',title:'Ищем делитель, который различит две цели',q:'Стартуем с 3. Ходы прибавляют 8 или 12. Найдите делитель больше 1, при котором остаток после любого хода прежний, а у цели 29 он отличается от стартового.',
+ fields:[field('Подходящий делитель')],why:'Покажите, почему вывод относится к цепочке любой длины.',hint:'Сначала выпишите общие делители двух прибавок. Затем сравните остатки чисел 3 и 29.',micro:'Числа 3 и 29 оба нечётны. Какой остаток у 29 при делении на 4?',ma:'1',
+ coach:'Спросите, верно ли, что остаток по модулю 2 сохраняется. Почему именно для цели 29 этого наблюдения мало?',key:'Подходит 4. Обе прибавки кратны 4, поэтому остаток от старта всегда 3. Но 29 = 4 · 7 + 1. Цель недостижима.'},
+ {id:'construct',name:'Построение пути',title:'Покажите, что 28 достижимо',q:'Из нуля можно прибавлять 6 или 10. Укажите числа нажатий первой и второй кнопок, при которых на табло получится 28. Ноль нажатий разрешён.',
+ fields:[field('Число нажатий +6 и число нажатий +10 через пробел')],hint:'Вычитайте 10 из цели, пока остаток не станет кратен 6.',micro:'Цель 22. После одного нажатия +10 сколько нажатий +6 ещё потребуется?',ma:'2',
+ coach:'Для утверждения «можно» попросите показать настоящие разрешённые ходы. Обязателен ли здесь полный перебор?',key:'Три раза прибавляем 6 и один раз 10. Получаем 3 · 6 + 10 = 28.'},
+ {id:'necessary',name:'Граница метода',title:'Совпал остаток. Есть ли путь?',q:'Из 0 разрешено только прибавлять 8 или 12. У цели 4 остаток по модулю 4 такой же, как у старта. Можно ли попасть на 4? Какое наименьшее положительное число вообще может появиться на табло?',
+ fields:[field('Цель достижима?', 'yesno'),field('Первое возможное положительное значение')],why:'Что добавляет ваш довод к проверке остатков?',hint:'Как изменяется число после первого хода? Получается ли затем вернуться назад?',micro:'Из 0 разрешены только +5 и +15. Каково наименьшее значение после хотя бы одного хода?',ma:'5',
+ coach:'Один и тот же остаток даёт право продолжить поиск. Какое ещё свойство здесь завершает доказательство?',key:'Нет. Первый ход приводит минимум на 8, дальше число строго увеличивается. Само число 8 получается одним нажатием.'},
+ {id:'counter',name:'Самостоятельная задача',title:'Придумайте недостижимую цель',q:'Старт 0, ходы +10 и +14. Найдите любое чётное число больше 14, которое получить невозможно. Обоснуйте, почему ни одна комбинация нажатий не подходит.',
+ fields:[field('Мой пример')],why:'Как вы ограничили число вариантов? Если использовали перебор, докажите его полноту.',independent:true,hint:'Выберите небольшую цель. Сколько раз для неё в принципе можно нажать +14? Что останется на долю десяток?',micro:'Для цели 26 сколько раз можно прибавить 14, не превысив цель? Введите наибольшее число нажатий.',ma:'1',
+ coach:'Примите любое верное число. Для проверки просите назвать верхнюю границу числа нажатий одной кнопки, затем разобрать все оставшиеся случаи.',key:'Например, 26. Нажатий +14 не больше одного. Если таких нажатий нет, 26 должно делиться на 10. Если оно одно, на долю десяток останется 12. Оба случая невозможны.'},
+ {id:'exchange',name:'Скрытый инвариант',title:'Обмен цветных билетов',q:'Начинаем с одного синего билета. За ход можно обменять один синий на три золотых или один золотой на два синих. Можно ли закончить с ровно одним золотым и без синих? Присвойте золотому вес 1. Выберите целый вес синего так, чтобы первый обмен сохранял общий вес точно. При втором обмене найдите наибольший модуль, который сохраняет остаток веса.',
+ fields:[field('Можно закончить с единственным золотым?', 'yesno'),field('Вес синего билета'),field('Модуль')],why:'Сравните старт и цель. Объясните, почему ни один разрешённый обмен не может устранить разницу остатков.',hint:'Если синий весит как три золотых, то сколько весят два синих? На сколько меняется вес при втором обмене?',micro:'Один старый жетон весит 1, два новых по 3. Найдите увеличение общего веса.',ma:'5',
+ coach:'Спросите, почему обычное количество билетов оказалось неудобно. Что именно сохраняется после второго обмена?',key:'Вес синего равен 3. Первый обмен не меняет вес, второй увеличивает его на 2 · 3 − 1 = 5. Остаток по модулю 5 всегда равен начальному, то есть 3. Вес желаемого состояния равен 1, поэтому оно недостижимо.'},
+ {id:'choose',name:'Выбор способа',title:'Две цели с одним остатком',q:'Из 2 прибавляют 6 или 9. Сравните цели 5 и 17: обе дают тот же остаток по модулю 3, что и старт. Какая из них достижима? Укажите для неё число нажатий каждой кнопки.',
+ fields:[field('Достижимая цель'),field('Числа нажатий +6 и +9 через пробел')],why:'Предъявите путь для одной цели и общий запрет для другой. Где достаточно первого шага?',hint:'Какова минимальная положительная прибавка? Сколько нужно добавить для большей цели?',micro:'Нажали +6 и +9 по разу. Какова общая прибавка?',ma:'15',
+ coach:'До вычисления попросите выбрать между остатками, оценкой первого хода и построением примера. Достаточно ли одного из этих способов для обеих целей?',key:'17 достижимо: 2 → 8 → 17. Для 5 нужна прибавка 3, а любой непустой путь прибавляет как минимум 6.'},
+ {id:'exam',name:'Экзаменационная задача',title:'Самый большой пробел',q:'Табло начинает с нуля. Кнопки прибавляют 9 и 15. а) Получите 57 и укажите числа нажатий. б) Найдите наибольшее положительное кратное 3, которое получить нельзя. в) Докажите, что все бóльшие кратные 3 достижимы.',
+ fields:[field('а) Числа нажатий +9 и +15'),field('б) Наибольшая недостижимая цель среди кратных 3')],why:'Запишите запрет для найденной цели, затем объясните достижимость бесконечного семейства бóльших целей.',independent:true,hint:'Если три соседних кратных 3 уже достигнуты, куда приведёт добавление 9 к каждому? Найдите начало такого непрерывного ряда.',micro:'Если 33 достигнуто и есть кнопка +9, какое следующее значение этой же цепочки точно достижимо?',ma:'42',
+ coach:'После нескольких примеров остановитесь. Как одним рассуждением покрыть все последующие кратные 3? Почему в данном случае достаточно трёх соседних кратных?',key:'а) 3 · 9 + 2 · 15 = 57. б) 21 невозможно: после нуля или одного нажатия +15 остаются 21 или 6, оба не делятся на 9. Два нажатия +15 уже слишком много. в) 24 = 9 + 15, 27 = 3 · 9, 30 = 2 · 15. Прибавляя к этим трём числам по 9, получаем каждое кратное 3 начиная с 24.'},
+ {id:'transfer',name:'Перенос на новую задачу',title:'Кнопка теперь удваивает',q:'Стартуем с числа 2. Одна кнопка прибавляет 3, другая удваивает текущее число. Найдите наименьшее недостижимое двузначное число и количество достижимых двузначных чисел. Предъявите любой путь от 2 до 22.',
+ fields:[field('Наименьшее недостижимое двузначное число'),field('Сколько двузначных чисел достижимы?'),field('Значения табло вдоль пути, от 2 до 22, через пробел')],why:'Какие остатки могут переходить друг в друга? Докажите запрет для остальных и достижимость каждого посчитанного числа.',independent:true,hint:'Начальный остаток по модулю 3 может измениться при удвоении. Сможет ли он стать нулём? Постройте по одному старту для каждой из двух возможных цепочек.',micro:'Какой остаток по модулю 3 получится при удвоении числа с остатком 2?',ma:'1',
+ coach:'Если ученик ищет постоянный остаток, попросите проверить первое удвоение. Что может сохраняться, даже когда сам остаток меняется?',key:'Старт 2 имеет остаток 2 по модулю 3. Прибавление 3 его сохраняет, удвоение меняет 1 на 2 и 2 на 1, но никогда не даёт 0. Все числа двух нужных классов от 10 до 99 достигаются: прибавляем тройки от 2 или от 4, полученного удвоением. Первое двузначное кратное 3 — 12. Из 90 двузначных чисел 30 делятся на 3, остаётся 60. Пример пути: 2 → 5 → 8 → 11 → 22.'}
+];
+function integers(value){
+ const t=(value||'').trim();
+ if(!/^[+]?\d+(?:(?:\s*[,;]\s*|\s+)[+]?\d+)*$/.test(t))return [];
+ return t.split(/[\s,;]+/).map(x=>BigInt(x));
+}
+function single(v){const a=integers(v);return a.length===1?a[0]:null;}
+function buttons(v,a,b,goal){
+ const pair=integers(v);if(pair.length!==2)return 'Укажите два неотрицательных целых числа, по одному для каждой кнопки.';
+ const got=BigInt(a)*pair[0]+BigInt(b)*pair[1];
+ return got===BigInt(goal)?'':'Эти нажатия прибавляют '+got+'. Сравните с нужной прибавкой '+goal+'.';
+}
+function check(id,v,at){
+ switch(id){
+ case 'land':return at===13?'':'Сейчас на табло '+at+'. Цель равна 13. Можно отменить ход.';
+ case 'lab':{
+  const d=single(v[0]);
+  if(d===null||d<1n)return 'Нужен положительный целый делитель.';
+  if(6n%d!==0n)return 'После +6 остаток изменится. Испытайте это на ленте.';
+  if(9n%d!==0n)return 'После +9 остаток изменится. Испытайте обе кнопки.';
+  return d===3n?'':'Этот делитель подходит. Есть ли больший общий делитель у 6 и 9?';
+ }
+ case 'select':{
+  const d=single(v[0]);
+  if(d===null||d<=1n)return 'Здесь нужен целый делитель больше 1.';
+  if(8n%d!==0n||12n%d!==0n)return 'Обе прибавки должны делиться на ваш модуль. Проверьте отдельно 8 и 12.';
+  return 3n%d===29n%d?'Старт и цель дали одинаковый остаток. Ищите другой общий делитель.':'';
+ }
+ case 'construct':return buttons(v[0],6,10,28);
+ case 'necessary':return v[0]!=='no'?'Каким может быть число сразу после первого хода? Оно когда-нибудь уменьшается?':single(v[1])===8n?'':'Сравните результаты двух возможных первых ходов.';
+ case 'counter':{
+  const n=single(v[0]);if(n===null||n<=14n||n%2n!==0n)return 'В вашем примере нужно чётное целое число строго больше 14.';
+  // Search at most five residues: five +14 moves may be replaced by seven +10 moves.
+  for(let b=0n;b<5n;b++){
+   const rest=n-14n*b;
+   if(rest>=0n&&rest%10n===0n)return 'Ваше число достижимо: нажатий +10 — '+rest/10n+', нажатий +14 — '+b+'. Найдите другой пример.';
+  }
+  return '';
+ }
+ case 'exchange':
+  if(single(v[1])!==3n)return 'Первый обмен должен сохранять общий вес: один синий весит как три золотых.';
+  if(single(v[2])!==5n)return 'При втором обмене вычтите вес сданного золотого из веса двух полученных синих. Ищите наибольший делитель этой разности.';
+  return v[0]==='no'?'':'У цели и старта разные остатки при вашем модуле. Что это говорит о пути?';
+ case 'choose':return single(v[0])!==17n?'Для первой цели нужна прибавка 3. Сравните её с наименьшим разрешённым ходом.':buttons(v[1],6,9,15);
+ case 'exam':{
+  const part=buttons(v[0],9,15,57);if(part)return 'а) '+part;
+  const n=single(v[1]);if(n===null||n<=0n||n%3n!==0n)return 'б) Ищем положительную цель, кратную трём.';
+  if(n>21n)return 'Проверьте вашу цель: вычитайте 9, пока не попадёте в 24, 27 или 30. Можно ли построить это начальное значение?';
+  if(n===9n||n===15n||n===18n)return 'Предложенная цель достижима за одно или два нажатия.';
+  return n===21n?'':'Этот пробел существует. Теперь проверьте, остались ли пробелы выше него.';
+ }
+ case 'transfer':{
+  if(single(v[0])!==12n)return 'Проверьте подряд 10, 11 и 12. Для каждого либо постройте цепочку, либо исключите её для любой длины.';
+  if(single(v[1])!==60n)return 'Считайте двузначные числа от 10 до 99 включительно. Учитывайте оба достижимых остатка.';
+  const path=integers(v[2]);if(path.length<2||path[0]!==2n||path[path.length-1]!==22n)return 'Путь должен начинаться с 2 и заканчиваться на 22. Запишите все промежуточные значения.';
+  for(let i=1;i<path.length;i++){
+   const prev=path[i-1];if(path[i]!==prev+3n&&path[i]!==2n*prev)return 'Переход '+prev+' → '+path[i]+' не получается ни прибавлением 3, ни удвоением.';
+  }
+  return '';
+ }
+ default:throw Error('Неизвестная задача');
+ }
+}
+const key='mx-methods-remainder-language-v1';
+let progress={};
+try{
+ const saved=JSON.parse(localStorage.getItem(key)||'{}');
+ if(saved&&typeof saved==='object'&&!Array.isArray(saved))progress=saved;
+}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(progress));}catch{}}
+let task,state;
+function repairFor(t,values){
+ if(t.id==='lab'&&single(values[0])===2n)return ['Прибавьте 9 к нечётному числу 1. Какой остаток даст результат при делении на 2?','0'];
+ if(t.id==='select'&&single(values[0])===2n)return ['Разность цели 29 и старта 3 равна 26. Какой остаток у 26 при делении на 2?','0'];
+ if(t.id==='exchange'&&single(values[1])!==3n)return ['Один золотой весит 1. Сколько весят три золотых?','3'];
+ if(t.id==='transfer'&&single(values[0])===12n&&single(values[1])===60n)return ['На табло 11. Какое число получится после удвоения?','22'];
+ return [t.micro,t.ma];
+}
+function fresh(){return {values:[],first:'',locked:false,reason:'',history:[1],modulus:4,wrong:0,help:false,result:'',feedback:'',correct:false};}
+function rememberFirst(){state.locked=true;byId('first').readOnly=true;}
+function assisted(){rememberFirst();state.help=true;save();record();}
+function record(){
+ const lines=[];
+ if(state.result)lines.push('Числовая часть: '+state.result+'.');
+ if(task.why&&state.locked)lines.push(state.first.trim()?'Первый ход сохранён.':'Первый ход до проверки не записан.');
+ if(task.why&&state.reason.trim())lines.push('Обоснование записано для преподавателя.');
+ byId('record').textContent=lines.join(' ');
+}
+function showFeedback(){
+ const node=byId('feedback');
+ node.hidden=!state.feedback;node.textContent=state.feedback;
+ node.className=state.correct?'msg':'msg issue';
+ byId('next').hidden=!state.correct||tasks.indexOf(task)===tasks.length-1;
+ byId('remediate').hidden=!state.wrong||state.correct;
+ byId('hint').hidden=!!task.independent&&!state.wrong;
+}
+function draw(){
+ const hist=state.history,n=hist[hist.length-1],m=state.modulus;
+ byId('display').textContent=n;byId('undo').disabled=hist.length===1;
+ byId('trail').textContent='Ваш путь: '+(hist.length>12?'… → ':'')+hist.slice(-12).join(' → ');
+ byId('ruler').replaceChildren(...Array.from({length:m},(_,r)=>{
+   const el=document.createElement('span');el.className='residue'+(r===n%m?' now':'');
+   el.textContent=r;el.setAttribute('aria-label',(r===n%m?'Текущий остаток ':'Остаток ')+r);return el;
+ }));
+}
+function inputChanged(){
+ if(state.feedback){state.feedback='';state.correct=false;showFeedback();}
+ save();
+}
+function render(){
+ const hash=location.hash.slice(1);
+ task=tasks.find(t=>t.id===hash)||tasks[0];
+ state=Object.assign(fresh(),progress[task.id]);
+ if(!Array.isArray(state.values))state.values=[];
+ if(!Array.isArray(state.history)||!state.history.length)state.history=[1];
+ progress[task.id]=state;
+ byId('stage').value=task.id;byId('title').textContent=task.title;byId('question').textContent=task.q;
+ byId('model').hidden=!task.model;
+ if(task.model){
+  if(task.id==='lab'&&!progress.lab?.modulusChosen)state.modulus=2;
+  byId('moveA').textContent='Прибавить '+task.model[0];byId('moveB').textContent='Прибавить '+task.model[1];
+  byId('modulus').value=String(state.modulus);draw();
+ }
+ byId('fields').replaceChildren();
+ task.fields.forEach((f,i)=>{
+  const lbl=document.createElement('label'),id='entry'+i;lbl.htmlFor=id;lbl.textContent=f.label;
+  const input=document.createElement(f.kind==='text'?'input':'select');
+  if(f.kind==='text'){input.type='text';input.autocomplete='off';input.maxLength=800;}
+  else {
+   const choices=[['','Выберите ответ'],['yes','Да'],['no','Нет']];
+   for(const [v,title] of choices)input.add(new Option(title,v));
+  }
+  input.id=id;input.value=state.values[i]||'';
+  input.addEventListener('input',()=>{state.values[i]=input.value;inputChanged();});
+  byId('fields').append(lbl,input);
+ });
+ byId('firstWrap').hidden=!task.why;byId('first').value=state.first;byId('first').readOnly=state.locked;
+ byId('reasonSection').hidden=!task.why;byId('whyLabel').textContent=task.why||'';byId('reason').value=state.reason;
+ byId('board').open=false;byId('copyStatus').textContent='';byId('boardText').value=[task.title,task.q,task.why||''].filter(Boolean).join('\n\n');
+ byId('teacher').open=false;byId('solution').hidden=true;byId('solution').textContent='';
+ byId('coach').textContent=task.coach;byId('hintText').hidden=true;byId('clinic').hidden=true;
+ byId('micro').value='';byId('microMsg').textContent='';
+ showFeedback();record();
+}
+for(const [i,t] of tasks.entries())byId('stage').add(new Option((i+1)+' из 10 · '+t.name,t.id));
+byId('stage').onchange=e=>{location.hash=e.target.value;};
+window.addEventListener('hashchange',render);
+for(let m=2;m<=9;m++)byId('modulus').add(new Option('Остатки при делении на '+m,m));
+byId('modulus').onchange=e=>{state.modulus=Number(e.target.value);state.modulusChosen=true;draw();save();};
+function move(k){
+ const last=state.history[state.history.length-1];state.history.push(last+k);
+ if(task.id==='land')inputChanged();draw();save();
+}
+byId('moveA').onclick=()=>move(task.model[0]);byId('moveB').onclick=()=>move(task.model[1]);
+byId('undo').onclick=()=>{if(state.history.length>1)state.history.pop();if(task.id==='land')inputChanged();draw();save();};
+byId('first').oninput=e=>{state.first=e.target.value;save();};
+byId('reason').oninput=e=>{state.reason=e.target.value;save();record();};
+byId('answerForm').onsubmit=e=>{
+ e.preventDefault();
+ const values=task.fields.map((_,i)=>byId('entry'+i).value);
+ if(values.some(v=>!v.trim())){
+   const i=values.findIndex(v=>!v.trim());
+   const node=byId('feedback');node.hidden=false;node.className='msg issue';node.textContent='Заполните поле «'+task.fields[i].label+'».';byId('entry'+i).focus();return;
+ }
+ rememberFirst();const error=check(task.id,values,state.history[state.history.length-1]);
+ state.correct=!error;state.values=values;
+ if(error){state.wrong++;state.feedback=error;}
+ else {
+  if(!state.result)state.result=state.help?'решено с помощью':state.wrong?'исправлено после обратной связи':'выполнено с первой попытки';
+  state.feedback=task.why?'Числовая часть верна. Запишите ниже, почему ваш вывод следует из условия.':'Верно. '+(task.id==='land'?'Вы построили путь до 13.':'Можно переходить дальше.');
+ }
+ byId('clinic').hidden=true;save();showFeedback();record();
+};
+byId('hint').onclick=()=>{assisted();const el=byId('hintText');el.textContent=task.hint;el.hidden=false;};
+byId('remediate').onclick=()=>{
+ assisted();const [question,answer]=repairFor(task,state.values);byId('microLabel').textContent=question;byId('microCheck').dataset.answer=answer;byId('clinic').hidden=false;
+ byId('micro').value='';byId('microMsg').textContent='';byId('micro').focus();
+};
+const microCheck=()=>{
+ const ns=integers(byId('micro').value);
+ if(ns.length!==1||ns[0]!==BigInt(byId('microCheck').dataset.answer)){byId('microMsg').textContent='Пока не совпало. Проверьте числа именно в коротком упражнении.';return;}
+ byId('clinic').hidden=true;state.feedback='Короткий шаг выполнен. Вернитесь к своему условию и проверьте ответ заново.';
+ save();showFeedback();(byId('entry0')||byId('moveA')).focus();
+};
+byId('microCheck').onclick=microCheck;
+byId('micro').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();microCheck();}};
+byId('copyBoard').onclick=async()=>{
+ const box=byId('boardText');
+ try{await navigator.clipboard.writeText(box.value);byId('copyStatus').textContent='Условие скопировано.';}
+ catch{box.focus();box.select();byId('copyStatus').textContent='Текст выделен. Скопируйте его с клавиатуры или через меню устройства.';}
+};
+byId('teacher').ontoggle=()=>{if(byId('teacher').open)assisted();};
+byId('key').onclick=()=>{assisted();byId('solution').textContent=task.key;byId('solution').hidden=false;};
+byId('next').onclick=()=>{
+ const next=tasks[tasks.indexOf(task)+1];
+ if(next){location.hash=next.id;window.scrollTo(0,0);byId('stage').focus();}
+};
+render();
+</script></body></html>

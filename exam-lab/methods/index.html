@@ -1,13 +1,65 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Десять стратегий решения задач · MathExam</title><meta name="description" content="От вопроса к подходу: десять математических стратегий, интерактивные задачи, самостоятельный перенос и повторение через неделю.">
+<title>Энциклопедия математических идей: методы решения задач ОГЭ и ЕГЭ · MathExam</title><meta name="description" content="Как догадаться о построении, выбрать замену, исследовать параметр и доказать невозможность. Интерактивные практикумы по методам и номерам ОГЭ и ЕГЭ, с подсказками и проверкой переноса.">
 <link rel="canonical" href="https://mathexam.space/exam-lab/methods/">
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 <style>
-*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f3f6f1;color:#142e2c;font:17px/1.52 system-ui,sans-serif}header,main,footer{max-width:1060px;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}nav,.stages{display:flex;gap:.55rem 1.2rem;flex-wrap:wrap}a{color:#075f4e;text-underline-offset:.2em}a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bd6417;outline-offset:3px}header{border-bottom:1px solid #bdcfc6}h1{font-size:clamp(2rem,5.8vw,3.7rem);line-height:1.07;letter-spacing:-.045em;max-width:23ch;margin:.8rem 0}main>p{max-width:65ch}.picker{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;margin:1.25rem 0}label{font-weight:700}select{font:inherit;max-width:100%;background:white;border:1px solid #779387;border-radius:.5rem;padding:.55rem .65rem}.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem}.method{background:white;border-top:4px solid #237560;border-radius:.45rem;padding:1rem 1.2rem;box-shadow:0 1px 3px #172c2814}.method[data-bucket=structure]{border-color:#4b6eaa}.method[data-bucket=proof]{border-color:#ad671b}.name{color:#52645a;font-size:.93rem;font-weight:700}.method p{margin:.35rem 0}.method h2{font-size:1.35rem;line-height:1.27;margin:.3rem 0 .65rem}.method h2 a{color:inherit}.method details{margin:.75rem 0 0}.method summary{color:#075f4e;cursor:pointer;font-weight:650}.method details p{margin:.65rem 0;font-size:.97rem}footer{padding-bottom:2rem}.stages{margin:.5rem 0}[hidden]{display:none!important}@media print{body{background:white;font-size:10pt}header,.picker,footer{display:none}main{padding:0}.methods{display:block}.method{break-inside:avoid;border:0;box-shadow:none;padding:.4rem 0}.method h2{font-size:14pt}.name{font-size:9pt}}
-</style></head><body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="../index.html">Школа решения сложных задач</a></nav></header><main>
-<h1>Десять стратегий решения задач</h1><p>Выберите вопрос, который похож на ваше затруднение. Он откроет задачу для исследования. Для самостоятельной работы и повторения через неделю у каждой стратегии есть два отдельных входа.</p>
-<div id="choose" class="picker" hidden><label for="need">Что нужно сделать?</label><select id="need"><option value="">Посмотреть все стратегии</option><option value="start">Найти первый ход</option><option value="structure">Заметить закономерность</option><option value="proof">Построить доказательство</option></select><output id="found" aria-live="polite"></output></div>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f3f6f1;color:#142e2c;font:17px/1.52 system-ui,sans-serif}header,main,footer{max-width:1060px;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}nav,.stages{display:flex;gap:.55rem 1.2rem;flex-wrap:wrap}a{color:#075f4e;text-underline-offset:.2em}a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bd6417;outline-offset:3px}header{border-bottom:1px solid #bdcfc6}h1{font-size:clamp(2rem,5.8vw,3.7rem);line-height:1.07;letter-spacing:-.045em;max-width:24rem;margin:.8rem 0}main>p{max-width:41rem}.picker{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;margin:1.25rem 0}label{font-weight:700}select{font:inherit;max-width:100%;background:white;border:1px solid #779387;border-radius:.5rem;padding:.55rem .65rem}.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem}.method{background:white;border-top:4px solid #237560;border-radius:.45rem;padding:1rem 1.2rem;box-shadow:0 1px 3px #172c2814}.method[data-bucket=structure]{border-color:#4b6eaa}.method[data-bucket=proof]{border-color:#ad671b}.name{color:#52645a;font-size:.93rem;font-weight:700}.method p{margin:.35rem 0}.method h2{font-size:1.35rem;line-height:1.27;margin:.3rem 0 .65rem}.method h2 a{color:inherit}.method details{margin:.75rem 0 0}.method summary{color:#075f4e;cursor:pointer;font-weight:650}.method details p{margin:.65rem 0;font-size:.97rem}footer{padding-bottom:2rem}.stages{margin:.5rem 0}[hidden]{display:none!important}@media print{body{background:white;font-size:10pt}header,.picker,footer{display:none}main{padding:0}.methods{display:block}.method{break-inside:avoid;border:0;box-shadow:none;padding:.4rem 0}.method h2{font-size:14pt}.name{font-size:9pt}}
+
+.course-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:.6rem 1rem;align-items:end;margin:1.2rem 0 .4rem}.course-tools label,.course-tools select{display:block;width:100%}.course-tools label{margin-bottom:.25rem}.course-tools button,.empty-action{font:inherit;background:#f9fbf7;color:#134c41;border:1px solid #79988b;border-radius:.5rem;min-height:44px;padding:.45rem .8rem;cursor:pointer}.course-tools button:focus-visible,.empty-action:focus-visible{outline:3px solid #bd6417;outline-offset:3px}.course-count{display:block;color:#4d625b;min-height:1.6em;margin:.45rem 0}.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:.8rem;margin:0 0 1.4rem}
+.course{background:#fff;border:1px solid #c4d2c8;border-radius:.5rem;padding:1rem 1.1rem}.course h3{line-height:1.25;font-size:1.26rem;margin:.25rem 0 .45rem}.course h3 a{color:inherit;display:flex;align-items:center;min-height:44px}.course-entries{display:flex;flex-wrap:wrap;gap:0 .7rem}.course-entries a,.method h2 a,.stages a,header nav a,footer nav a{display:inline-flex;align-items:center;min-height:44px}.course .exam-tag{font-size:.92em;color:#3e6057;margin:0}.course p{margin:.4rem 0}.course .prereq{margin:.6rem 0 0;font-size:.95em}.course .prereq a,.map-links a,.jump a{display:inline-flex;align-items:center;min-height:44px}.jump,.map-links{display:flex;align-items:center;gap:0 1rem;flex-wrap:wrap}.map-links{border-block:1px solid #bfcec6;padding:.25rem 0;margin:1rem 0}.map-links span{font-weight:650}.subheading{font:700 clamp(1.45rem,3.8vw,2rem)/1.2 Georgia,serif;margin:1.25rem 0 .6rem}#course-empty{border:1px dashed #7e9e8e;border-radius:.5rem;padding:1rem;margin:1rem 0}#course-empty p{margin:0 0 .55rem}
+@media(max-width:650px){.course-tools{grid-template-columns:1fr}.course-tools button{justify-self:start}.jump,.map-links{gap:0 .7rem}.course-count{margin:.35rem 0}}
+@media print{.course-tools,.course-count,.map-links,.jump,#course-empty{display:none!important}.course-grid{display:block}.course{break-inside:avoid;border:0;padding:.4rem 0}}
+.jump .start-now{background:#145b4c;color:white;border-radius:.45rem;padding:.55rem .9rem;text-decoration:none}.jump{align-items:center}.jump a{min-height:44px}header nav a{padding:.35rem 0}header nav{column-gap:.8rem;row-gap:0}@media(max-width:650px){header{padding-top:.25rem;padding-bottom:.25rem}h1{margin-top:.5rem}.course-tools{margin-top:.6rem}}
+</style></head><body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="../index.html">Школа задач</a><a href="../help.html#errors">Разобрать ошибку</a></nav></header><main>
+<h1>Энциклопедия математических идей</h1>
+<nav class="jump" aria-label="Разделы энциклопедии"><a class="start-now" href="./construction.html">Начать с построения</a><a href="#strategies">Десять стратегий</a></nav>
+<section aria-labelledby="courses"><h2 class="subheading" id="courses">Выберите практикум</h2>
+<div id="course-tools" class="course-tools" hidden><div><label for="course-section">Раздел математики</label><select id="course-section"><option value="">Все разделы</option><option value="geometry">Геометрия</option><option value="algebra">Алгебра</option><option value="numbers">Числа и доказательства</option><option value="models">Модели и подсчёт</option><option value="diagnosis">Диагностика первой части</option></select></div>
+<div><label for="course-exam">Задание экзамена</label><select id="course-exam"><option value="">Все задания</option><option value="oge22">ОГЭ №22</option><option value="oge25">ОГЭ №25</option><option value="base21">ЕГЭ база №21</option><option value="profile2">ЕГЭ профиль №2</option><option value="profile5">ЕГЭ профиль №5</option><option value="profile10">ЕГЭ профиль №10</option><option value="profile12">ЕГЭ профиль №12</option><option value="profile13">ЕГЭ профиль №13</option><option value="profile14">ЕГЭ профиль №14</option><option value="profile15">ЕГЭ профиль №15</option><option value="profile17">ЕГЭ профиль №17</option><option value="profile18">ЕГЭ профиль №18</option><option value="profile19">ЕГЭ профиль №19</option></select></div>
+<button id="course-reset" type="button">Сбросить выбор</button></div><output id="course-count" class="course-count" aria-live="polite" hidden></output>
+<div id="course-empty" hidden><p>Для такого сочетания пока нет практикума. Измените раздел или номер задания.</p><button class="empty-action" id="course-empty-reset" type="button">Показать все практикумы</button></div>
+<div class="course-grid" id="course-list"><article class="course" data-course="construction" data-section="geometry" data-exams="oge25">
+<p class="exam-tag">ОГЭ №25</p><h3><a class="course-start" href="./construction.html">Как догадаться о дополнительной линии</a></h3>
+<p>Продлите медиану, чтобы в задаче о площади появился треугольник с известными сторонами.</p><p class="prereq">Повторить <a href="/school-discovery/labs/parallelogram-signs/index.html">признаки параллелограмма</a></p></article>
+<article class="course" data-course="similarity" data-section="geometry" data-exams="oge25 profile17">
+<p class="exam-tag">ОГЭ №25 · ЕГЭ профиль №17</p><h3><a class="course-start" href="./similarity.html">Как заметить скрытое подобие</a></h3>
+<p>Выберите два треугольника, сопоставьте их вершины и только потом составьте пропорцию.</p><p class="prereq">Повторить <a href="/geometry-course/atlas/similarity-signs.html">признаки подобия</a></p></article>
+<article class="course" data-course="area-symmetry" data-section="geometry" data-exams="oge25 profile17">
+<p class="exam-tag">ОГЭ №25 · ЕГЭ профиль №17</p><h3><a class="course-start" href="./area-symmetry.html">Когда помогают площадь и симметрия</a></h3>
+<p>Измените фигуру и проверьте, где сохраняется высота, а где помогает отражение.</p><p class="prereq">Повторить <a href="/geometry-course/atlas/area-triangle.html">площадь треугольника</a></p></article>
+<article class="course" data-course="coordinates-vectors" data-section="geometry" data-exams="profile2 profile14">
+<p class="exam-tag">ЕГЭ профиль №2 · ЕГЭ профиль №14</p><h3><a class="course-start" href="./coordinates-vectors.html">Когда стоит ввести координаты или вектор</a></h3>
+<p>Выберите оси, постройте направления и найдите угол между скрещивающимися прямыми.</p><p class="prereq">Повторить <a href="/geometry-course/atlas/coordinates.html">координаты точки</a></p></article>
+<article class="course" data-course="substitution" data-section="algebra" data-exams="profile13">
+<p class="exam-tag">ЕГЭ профиль №13</p><h3><a class="course-start" href="./substitution.html">Как выбрать замену переменной</a></h3>
+<p>Найдите повторяющееся выражение. Определите допустимые значения новой переменной, затем вернитесь к исходной.</p><p class="prereq">Повторить <a href="../profile13.html">уравнения и отбор корней</a></p></article>
+<article class="course" data-course="square-bounds" data-section="algebra" data-exams="oge22 profile18">
+<p class="exam-tag">ОГЭ №22 · ЕГЭ профиль №18</p><h3><a class="course-start" href="./square-bounds.html">Как выделить полный квадрат</a></h3>
+<p>Превратите выражение в квадрат с добавкой и проверьте, достигается ли найденная граница.</p><p class="prereq">Повторить <a href="/trainers/oge-task22-functions-graphs.html">графики функций</a></p></article>
+<article class="course" data-course="parameters" data-section="algebra" data-exams="profile18">
+<p class="exam-tag">ЕГЭ профиль №18</p><h3><a class="course-start" href="./parameters.html">Где меняется число корней</a></h3>
+<p>Двигайте прямую, находите касания и концы графика. Проверьте каждый критический уровень отдельно.</p><p class="prereq">Повторить <a href="/ege-profil/trainers/parameters-18/graphic.html">параметр на графике</a></p></article>
+<article class="course" data-course="sign-changes" data-section="algebra" data-exams="profile15">
+<p class="exam-tag">ЕГЭ профиль №15</p><h3><a class="course-start" href="./sign-changes.html">Как использовать монотонность и рационализацию</a></h3>
+<p>Сохраните область допустимых значений и определите, где выражение меняет знак.</p><p class="prereq">Повторить <a href="/ege-profil/trainers/interval-method.html">метод интервалов</a></p></article>
+<article class="course" data-course="examples" data-section="numbers" data-exams="base21 profile19">
+<p class="exam-tag">ЕГЭ база №21 · ЕГЭ профиль №19</p><h3><a class="course-start" href="./examples.html">Когда достаточно одного примера</a></h3>
+<p>Постройте контрпример. В задаче на максимум предъявите допустимый ряд и исключите все более длинные.</p><p class="prereq">Повторить <a href="./ideas-proof.html#counterexample">проверка утверждений</a></p></article>
+<article class="course" data-course="remainders" data-section="numbers" data-exams="base21 profile19">
+<p class="exam-tag">ЕГЭ база №21 · ЕГЭ профиль №19</p><h3><a class="course-start" href="./remainders.html">Как выбрать модуль и найти инвариант</a></h3>
+<p>Изучите кнопки счётчика. Предскажите достижимость числа, докажите запрет или предъявите путь.</p><p class="prereq">Повторить <a href="/trainers/oge-basics/multiplication-division/division-with-remainder.html">деление с остатком</a></p></article>
+<article class="course" data-course="backward-model" data-section="models" data-exams="base21">
+<p class="exam-tag">ЕГЭ база №21</p><h3><a class="course-start" href="./backward-model.html">От текста к модели и обратно</a></h3>
+<p>Проверьте, можно ли собрать нужное число наборов при двух ограничениях. Найдите допустимую раскладку и докажите, почему больше получить нельзя.</p><p class="prereq">Повторить <a href="../strategies.html?method=reverse&amp;phase=lesson">обратный ход</a></p></article>
+<article class="course" data-course="recurrence" data-section="models" data-exams="base21 profile19">
+<p class="exam-tag">ЕГЭ база №21 · ЕГЭ профиль №19</p><h3><a class="course-start" href="./recurrence.html">Как считать способы по последнему ходу</a></h3>
+<p>Разбейте пути на группы по последнему шагу. Задайте начальные значения и выведите правило подсчёта.</p><p class="prereq">Повторить <a href="./ideas-models.html#small">упрощение задачи</a></p></article>
+<article class="course" data-course="profile-diagnosis" data-section="diagnosis" data-exams="profile5 profile10 profile12">
+<p class="exam-tag">ЕГЭ профиль №5 · ЕГЭ профиль №10 · ЕГЭ профиль №12</p><h3><a class="course-start" href="./profile-diagnosis.html">Где теряется первый шаг в первой части</a></h3>
+<p>Выберите вероятность, среднюю скорость или экстремум функции. После короткой коррекции вернитесь к исходной задаче.</p><nav class="course-entries" aria-label="Начать диагностику"><a href="./profile-diagnosis.html#probability">Вероятность</a><a href="./profile-diagnosis.html#speed">Движение</a><a href="./profile-diagnosis.html#extremum">Экстремум</a></nav><p class="prereq">Повторить <a href="../rescue.html">маршруты первой части</a></p></article></div></section>
+<nav class="map-links" aria-label="Карты навыков и заданий"><span>Карты навыков и заданий</span><a href="/oge/skills/">ОГЭ</a><a href="/ege-baza/index.html">ЕГЭ база</a><a href="/ege-profil/index.html#profile-skill-entry">ЕГЭ профиль</a></nav>
+<h2 id="strategies" class="subheading">Десять стратегий первого хода</h2><div id="choose" class="picker" hidden><label for="need">Что нужно сделать?</label><select id="need"><option value="">Посмотреть все стратегии</option><option value="start">Найти первый ход</option><option value="structure">Заметить закономерность</option><option value="proof">Построить доказательство</option></select><output id="found" aria-live="polite"></output></div>
 <div class="methods"><article class="method" id="reverse" data-bucket="start"><p class="name">Обратный ход</p>
 <h2><a href="../strategies.html?method=reverse&amp;phase=lesson" data-phase="lesson">Как узнать, какое число было в самом начале?</a></h2><p>Известны конечный результат и обратимые действия, которые к нему привели.</p><details><summary>Условие и повторение</summary>
 <p>После удвоения, прибавления пяти и утроения получилось 57.</p><div class="stages"><a href="../strategies.html?method=reverse&amp;phase=transfer" data-phase="transfer">Новая задача</a><a href="../strategies.html?method=reverse&amp;phase=week" data-phase="week">Через неделю</a></div></details></article>
@@ -44,4 +96,31 @@
 const pick=document.getElementById('need'), cards=Array.from(document.querySelectorAll('.method'));
 function show(){let count=0;for(const card of cards){card.hidden=Boolean(pick.value)&&card.dataset.bucket!==pick.value;if(!card.hidden)count++;}document.getElementById('found').value='Показано: '+count+' из '+cards.length;}
 pick.addEventListener('change',show);document.getElementById('choose').hidden=false;show();
+
+const sectionFilter=document.getElementById('course-section');
+const examFilter=document.getElementById('course-exam');
+const courseCards=Array.from(document.querySelectorAll('#course-list .course'));
+const courseCount=document.getElementById('course-count');
+const diagnosticStart=document.querySelector('[data-course="profile-diagnosis"] .course-start');
+const diagnosticUrl=diagnosticStart.getAttribute('href');
+const diagnosticRoutes={profile5:'#probability',profile10:'#speed',profile12:'#extremum'};
+function showCourses(){
+ let count=0;
+ for(const card of courseCards){
+  const sectionOK=!sectionFilter.value||card.dataset.section===sectionFilter.value;
+  const examOK=!examFilter.value||card.dataset.exams.split(' ').includes(examFilter.value);
+  card.hidden=!(sectionOK&&examOK);
+  if(!card.hidden)count++;
+ }
+ diagnosticStart.setAttribute('href',diagnosticUrl+(diagnosticRoutes[examFilter.value]||''));
+ courseCount.textContent='Практикумов найдено: '+count+' из '+courseCards.length;
+ document.getElementById('course-empty').hidden=count!==0;
+}
+function resetCourses(){sectionFilter.value='';examFilter.value='';showCourses();sectionFilter.focus();}
+sectionFilter.addEventListener('change',showCourses);
+examFilter.addEventListener('change',showCourses);
+document.getElementById('course-reset').addEventListener('click',resetCourses);
+document.getElementById('course-empty-reset').addEventListener('click',resetCourses);
+document.getElementById('course-tools').hidden=false;
+courseCount.hidden=false;showCourses();
 </script></body></html>

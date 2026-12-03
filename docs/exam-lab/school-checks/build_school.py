@@ -24,7 +24,20 @@ COINS = 'docs/exam-lab/worksheets/profile19-coins/'
 BUNDLE_URL = '/downloads/exam-lab/MathExam_School_Labs.zip'
 METHODS_BUNDLE_URL = '/downloads/exam-lab/MathExam_10_Strategies.zip'
 METHOD_PAGES = ('methods/index.html', 'methods/ideas-models.html',
-                'methods/ideas-patterns.html', 'methods/ideas-proof.html')
+                'methods/ideas-patterns.html', 'methods/ideas-proof.html',
+                'methods/construction.html',
+                'methods/similarity.html',
+                'methods/area-symmetry.html',
+                'methods/coordinates-vectors.html',
+                'methods/substitution.html',
+                'methods/square-bounds.html',
+                'methods/parameters.html',
+                'methods/sign-changes.html',
+                'methods/examples.html',
+                'methods/remainders.html',
+                'methods/backward-model.html',
+                'methods/recurrence.html',
+                'methods/profile-diagnosis.html')
 REFERENCE_PDFS = [f'pedagogam/materialy/ege-profil-13-19/{name}.pdf' for name in ('uchenik','uchitel')]
 ATTACHMENTS = (
     ('docs/exam-lab/profile-two-draws-student-files.zip','Два извлечения · три ученических HTML'),
