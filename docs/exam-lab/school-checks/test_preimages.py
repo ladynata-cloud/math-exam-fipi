@@ -57,7 +57,13 @@ def test(page, url, use_help):
         page.locator('#transfer summary').first.press('Enter')
         page.locator('#transfer summary').first.press('Enter')
         assert 'открыта помощь' in page.locator('#transfer .status').inner_text()
+        page.locator('#transfer summary').last.press('Enter')
+        page.reload()
+        assert page.locator('#transfer').is_visible()
+        assert 'открыта помощь' in page.locator('#transfer .status').inner_text()
     page.locator('#firstMove').fill('Рассмотрю обе стороны от нуля.')
+    page.reload()
+    assert page.locator('#firstMove').input_value() == 'Рассмотрю обе стороны от нуля.'
     for field, value in [('low','0'),('high','3')]:
         page.locator('#'+field).fill(value)
     page.locator('#includeLow').select_option('yes')
@@ -65,6 +71,10 @@ def test(page, url, use_help):
     submit = page.locator('#transfer button[type=submit]')
     submit.press('Enter')
     if use_help:
+        assert 'границ' in page.locator('#transfer .feedback').inner_text()
+        page.reload()
+        assert page.locator('#high').input_value() == '3'
+        assert page.locator('#includeHigh').input_value() == 'no'
         assert 'границ' in page.locator('#transfer .feedback').inner_text()
         page.locator('#includeHigh').select_option('yes')
         submit.press('Enter')
@@ -75,7 +85,17 @@ def test(page, url, use_help):
     page.locator('[data-page=demo]').click()
     page.locator('[data-page=transfer]').click()
     assert page.locator('#firstMove').input_value().startswith('Рассмотрю')
+    page.reload()
+    assert page.locator('#transfer .status').inner_text()==status
+    assert submit.is_disabled()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('#newLesson summary').click()
+    page.locator('#resetLesson').click()
+    page.reload()
+    assert page.locator('#demo').is_visible() and not page.locator('#n1').input_value()
+    page.locator('[data-page=transfer]').click()
+    assert not page.locator('#firstMove').input_value() and submit.is_enabled()
+    assert 'ещё не проверен' in page.locator('#transfer .status').inner_text()
 
 
 if __name__ == '__main__':
@@ -90,5 +110,15 @@ if __name__ == '__main__':
                 test(page,url,assisted)
                 assert not errors,errors
                 page.close()
+        blocked=browser.new_page(offline=True)
+        blocked.add_init_script("Object.defineProperty(window,'sessionStorage',{get(){throw Error('blocked')}})")
+        blocked.goto(url)
+        assert 'не сохраняет' in blocked.locator('#storageNote').inner_text()
+        blocked.locator('[data-page=guided]').click()
+        blocked.locator('#guidedIdea').fill('Свой ход')
+        blocked.locator('#levels').fill('3;0')
+        blocked.locator('#levels').press('Enter')
+        assert 'первой' in blocked.locator('#guided .status').inner_text()
+        assert blocked.locator('#guidedIdea').input_value()=='Свой ход'
         browser.close()
     print('315 interval and count checks, both endpoint sets, six offline Chromium journeys passed.')

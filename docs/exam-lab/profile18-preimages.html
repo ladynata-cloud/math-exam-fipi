@@ -69,18 +69,57 @@ small,.small{color:#41575f}.small{font-size:.92em}.table{display:grid;grid-templ
 <p>Три точки получаются, когда меньший радиус положителен и меньше 4, а больший лежит от 4 до 5 включительно. У двух различных радиусов сумма равна 6, поэтому меньший тогда лежит от 1 до 2. Такое случается ровно при 0 ≤ a ≤ 3. Одна радиусная ветвь даст максимум два корня, а случай t = 0 соответствует второму радиусу 6, который не подходит.</p>
 <p>При a = 0 корни −2, 2, 4. При a = 3 корни −1, 1, 5. Обе границы входят. Ответ [0; 3].</p></details>
 <p class="feedback" role="status"></p><p class="status">Числовой ответ ещё не проверен.</p>
-<p class="small">Обоснование обсуждается с преподавателем. Отметьте, объяснены ли обе границы и полнота ответа. Запись остаётся на открытой странице.</p></article>
+<p class="small">Обоснование обсуждается с преподавателем. Отметьте, объяснены ли обе границы и полнота ответа. </p></article>
+<p class="small" id="storageNote">Ответы и черновик сохраняются в этой вкладке до завершения занятия.</p>
+<details id="newLesson"><summary>Начать занятие заново</summary><p>Будут очищены ответы, черновики и отметки о подсказках для всех трёх задач.</p>
+<button type="button" id="resetLesson">Очистить и начать новое занятие</button></details>
 <noscript><p>Для интерактивной проверки включите JavaScript. Решения открываются под условиями.</p><style>article[hidden]{display:block!important}nav{display:none}</style></noscript>
 </main><script>
 'use strict';
 const byId = id => document.getElementById(id);
 const articles = [...document.querySelectorAll('article')];
 const picks = [...document.querySelectorAll('[data-page]')];
-picks.forEach(button => button.addEventListener('click', () => {
-  articles.forEach(article => { article.hidden = article.id !== button.dataset.page; });
-  picks.forEach(pick => pick.setAttribute('aria-pressed', String(pick === button)));
-  byId(button.dataset.page).querySelector('h2').focus();
+const storageKey = 'mathexam.profile18.preimages.session.v1';
+let storage, saved = {};
+function storageUnavailable() {
+  storage = null;
+  byId('storageNote').textContent = 'Браузер не сохраняет это занятие. До обновления страницы можно решать и писать. Перед закрытием скопируй обоснование.';
+}
+try {
+  storage = window.sessionStorage;
+  const raw = storage.getItem(storageKey);
+  if (raw) {
+    try { saved = JSON.parse(raw) || {}; } catch { saved = {}; }
+  }
+  storage.setItem(storageKey,JSON.stringify(saved));
+} catch { storageUnavailable(); }
+const states = {};
+let active = 'demo';
+function show(id, focus = false) {
+  active = id;
+  articles.forEach(article => { article.hidden = article.id !== id; });
+  picks.forEach(pick => pick.setAttribute('aria-pressed',String(pick.dataset.page === id)));
+  if (focus) byId(id).querySelector('h2').focus();
+}
+function save() {
+  if (!storage) return;
+  const values = {};
+  document.querySelectorAll('input[id],select[id],textarea[id]').forEach(field => { values[field.id] = field.value; });
+  try { storage.setItem(storageKey,JSON.stringify({active,values,states})); }
+  catch { storageUnavailable(); }
+}
+picks.forEach(button => button.addEventListener('click',() => {
+  show(button.dataset.page,true);
+  save();
 }));
+if (saved.values && typeof saved.values === 'object') {
+  document.querySelectorAll('input[id],select[id],textarea[id]').forEach(field => {
+    if (typeof saved.values[field.id] === 'string') field.value = saved.values[field.id];
+  });
+}
+show(articles.some(article=>article.id===saved.active) ? saved.active : 'demo');
+document.querySelector('main').addEventListener('input',save);
+document.querySelector('main').addEventListener('change',save);
 function draw() {
   const a = Number(byId('level').value);
   const radii = a < -1 ? [] : [2-Math.sqrt(a+1), 2+Math.sqrt(a+1)];
@@ -127,12 +166,33 @@ function readAnswer(id) {
   return {ok:low===0 && high===3 && left==='yes' && right==='yes',feedback:low===0 && high===3?'Числа границ верны. Проверь число допустимых x на каждой границе.':'Промежуток пока не совпал. Проверь найденные значения на исходном условии.'};
 }
 articles.forEach(article => {
-  const state = {attempts:0,help:false,solved:false};
+  const previous = saved.states?.[article.id] || {};
+  const state = states[article.id] = {
+    attempts:Number.isSafeInteger(previous.attempts) && previous.attempts>0 ? previous.attempts : 0,
+    help:previous.help===true, solved:previous.solved===true,
+    feedback:typeof previous.feedback==='string' ? previous.feedback : ''
+  };
   const status = article.querySelector('.status'), feedback = article.querySelector('.feedback');
+  const initialStatus = status.textContent;
+  function render() {
+    feedback.textContent = state.feedback;
+    status.textContent = !state.solved ? (state.help ? 'До верного ответа открыта помощь.' : initialStatus) :
+      article.id === 'demo' ? 'Проверили подсчёт вместе.' : state.help ? 'Верный ответ после помощи.' :
+      state.attempts===1 ? 'Числовой ответ с первой попытки без подсказки.' : 'Верный ответ после исправления без открытия подсказки.';
+    article.querySelectorAll('form input, form select, form button').forEach(control=>{control.disabled=state.solved;});
+  }
+  render();
+  article.addEventListener('new-lesson',() => {
+    Object.assign(state,{attempts:0,help:false,solved:false,feedback:''});
+    article.querySelector('form').reset();
+    article.querySelectorAll('details').forEach(detail=>{detail.open=false;});
+    render();
+  });
   function recordHelp() {
     if (state.solved) return;
     state.help = true;
-    status.textContent = 'До верного ответа открыта помощь.';
+    render();
+    save();
   }
   article.querySelectorAll('.help').forEach(detail => {
     // Browsers may combine consecutive toggle events when a hint is closed immediately.
@@ -147,14 +207,21 @@ articles.forEach(article => {
     event.preventDefault();
     if (state.solved) return;
     const answer = readAnswer(article.id);
-    if (answer.prompt) {feedback.textContent=answer.prompt;return;}
+    if (answer.prompt) {state.feedback=answer.prompt;render();save();return;}
     state.help ||= Boolean(article.querySelector('.help[open]'));
     state.attempts++;
-    if (!answer.ok) {feedback.textContent=answer.feedback;return;}
-    state.solved=true;
-    feedback.textContent = 'Числовой ответ верен.';
-    status.textContent = article.id === 'demo' ? 'Проверили подсчёт вместе.' : state.help ? 'Верный ответ после помощи.' : state.attempts===1 ? 'Числовой ответ с первой попытки без подсказки.' : 'Верный ответ после исправления без открытия подсказки.';
-    article.querySelectorAll('form input, form select, form button').forEach(control=>{control.disabled=true;});
+    state.solved = answer.ok;
+    state.feedback = answer.ok ? 'Числовой ответ верен.' : answer.feedback;
+    render();
+    save();
   });
+});
+byId('resetLesson').addEventListener('click',() => {
+  articles.forEach(article=>article.dispatchEvent(new Event('new-lesson')));
+  byId('level').value='0';
+  draw();
+  byId('newLesson').open=false;
+  show('demo',true);
+  save();
 });
 </script></body></html>

@@ -167,6 +167,100 @@ def classroom_checks(page, url):
     return len(CASES)
 
 
+
+def first_move_history(page, url):
+    record = page.locator('#record')
+    page.goto(url + '?view=lesson#lesson')
+    page.locator('#moveM').fill('10')
+    page.locator('#saveGuess').click()
+    page.locator('#retry').click()
+    page.locator('#moveM').fill('8')
+    page.locator('#saveGuess').click()
+    page.reload()
+    report = record.inner_text()
+    assert 'HM = 10' in report and 'HM = 8' in report, report
+    assert 'до подсказок' in report and 'до ключа' in report
+
+    page.goto(url + '#lesson')
+    page.get_by_text('Записать свой первый ход', exact=True).click()
+    original = 'Сравню обе длины с длиной одного отрезка.'
+    page.locator('#idea').fill(original)
+    page.locator('#saveIdea').click()
+    page.locator('#teacher > summary').click()
+    page.locator('#keyBtn').click()
+    page.locator('#idea').fill('Теперь построю отражение.')
+    page.locator('#saveIdea').click()
+    page.locator('#retry').click()
+    page.reload()
+    assert original in record.inner_text()
+    assert 'до ключа' in record.inner_text()
+    assert 'Ключ открыт' in record.inner_text()
+    assert 'HM = 10' not in record.inner_text()
+
+    page.goto(url + '#week')
+    page.locator('#teacher > summary').click()
+    page.locator('#keyBtn').click()
+    page.get_by_text('Записать свой первый ход', exact=True).click()
+    page.locator('#idea').fill('После разбора построю точку.')
+    page.locator('#saveIdea').click()
+    assert 'после открытия ключа' in record.inner_text()
+
+    # A previous release kept editable text and counters. They cannot establish
+    # what the initial idea said or whether it preceded opening the answer key.
+    page.evaluate("""() => {
+      const key = 'mathexam.oge25.reflect.v1';
+      const data = JSON.parse(localStorage.getItem(key));
+      const previous = {...data.week};
+      delete previous.initialMove;
+      previous.ideas = 'Старая отредактированная запись';
+      data.later = previous;
+      localStorage.setItem(key, JSON.stringify(data));
+    }""")
+    page.goto(url + '#later')
+    page.reload()
+    assert 'Первоначальный ход не был сохранён' in record.inner_text()
+    assert page.locator('#idea').input_value() == 'Старая отредактированная запись'
+    page.locator('#retry').click()
+    assert 'Первоначальный ход не был сохранён' in record.inner_text()
+    page.goto(url + '?view=lesson#lesson')
+    assert 'HM = 10' in record.inner_text()
+
+
+    # Two tabs may both load before any answer has been saved.
+    peer = page.context.new_page()
+    page.goto(url + '?view=lesson#transfer')
+    peer.goto(url + '?view=lesson#transfer')
+    page.locator('#moveM').fill('10')
+    page.locator('#saveGuess').click()
+    peer.locator('#moveM').fill('8')
+    peer.locator('#saveGuess').click()
+    assert 'HM = 10' in peer.locator('#savedGuess').inner_text()
+    page.reload()
+    assert 'HM = 10' in record.inner_text() and 'HM = 8' not in record.inner_text()
+
+    # Opening the key in another tab cannot erase answers, or give the first
+    # tab credit for solving unaided after that key was shown.
+    page.goto(url + '#transfer')
+    peer.goto(url + '#transfer')
+    page.get_by_text('Записать свой первый ход', exact=True).click()
+    page.locator('#idea').fill('Отражу точку и сравню длины.')
+    page.locator('#saveIdea').click()
+    page.locator('#proof').fill('Кратчайший путь проходит вдоль отрезка.')
+    page.locator('#xAns').fill('8')
+    page.locator('#sumAns').fill('20')
+    peer.locator('#teacher > summary').click()
+    peer.locator('#keyBtn').click()
+    page.locator('#check').click()
+    page.reload()
+    assert page.locator('#proof').input_value().startswith('Кратчайший')
+    assert page.locator('#xAns').input_value() == '8'
+    assert page.locator('#sumAns').input_value() == '20'
+    report = record.inner_text()
+    assert 'Ключ открыт' in report and 'Длины найдены с помощью' in report, report
+    assert 'Длины найдены без подсказок' not in report
+    peer.close()
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('file',nargs='?',default=str(Path(__file__).with_name('oge25.html')))
@@ -179,4 +273,8 @@ if __name__=='__main__':
             print('Chromium:', ui_checks(browser.new_page(), url))
             mobile = browser.new_page(viewport={'width':320,'height':640})
             print('Classroom Chromium:', classroom_checks(mobile, url), 'scenarios passed')
+            for width in (320, 390, 1280):
+                with browser.new_context(viewport={'width': width, 'height': 820}) as context:
+                    first_move_history(context.new_page(), url)
+            print('First move, retry, key, legacy records: 3 widths passed')
         finally:browser.close()

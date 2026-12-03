@@ -17,6 +17,7 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 .lesson-start #stage{display:block}
 #fullStatement{padding:7px 10px;margin:12px 0 0}
 .lesson-start .grid{grid-template-columns:minmax(0,40rem);justify-content:center}
+#record{overflow-wrap:anywhere}
 #afterLesson{display:block;width:fit-content;margin-top:10px;padding-block:5px}
 #lessonTools{margin:12px 0;padding:10px 14px}
 #lessonTools p{margin-block:8px}#lessonLinkText{width:100%}
@@ -87,14 +88,38 @@ if(lessonView){
 }else{
  $('lessonTools').hidden=false;
 }
-let all={};try{all=JSON.parse(localStorage.getItem(keyName)||'{}')||{}}catch{}
+let storageWritable=true;
+let all=readSaved();
 let t,s;
-const fresh=()=>({p:null,to:'',m:null,guess:null,first:'',last:'',builds:0,ideas:'',h:0,tries:0,proof:'',oral:false,ans:['',''],out:'',fb:'',solved:false,key:false,grade:'',replays:0,seenHelp:false,diagnosed:0});
-function save(){try{localStorage.setItem(keyName,JSON.stringify(all))}catch{}}
+const fresh=()=>({p:null,to:'',m:null,guess:null,initialMove:null,first:'',last:'',builds:0,ideas:'',h:0,tries:0,proof:'',oral:false,ans:['',''],out:'',fb:'',solved:false,key:false,grade:'',replays:0,seenHelp:false,diagnosed:0});
+function readSaved(){
+ if(!storageWritable)return {};
+ try{return JSON.parse(localStorage.getItem(keyName)||'{}')||{}}catch{return {}}
+}
+// Another tab can open the key or submit a proof before this tab's next action.
+// Update the model before reading counters or deciding whether a result was independent.
+// Leave the input fields intact so that the action still receives the text just typed.
+function syncBeforeAction(){
+ const latest=readSaved()[t.id];
+ if(latest)Object.assign(s,latest);
+}
+for(const name of ['click','input','change'])document.addEventListener(name,syncBeforeAction,true);
+function save(){
+ const latest=readSaved(), prior=latest[t.id];
+ if(prior?.initialMove)s.initialMove=prior.initialMove;
+ if(prior?.key)s.key=true;
+ if(prior?.seenHelp)s.seenHelp=true;
+ all={...all,...latest,[t.id]:s};
+ try{localStorage.setItem(keyName,JSON.stringify(all))}catch{storageWritable=false}
+}
 const ru=n=>Number(n.toFixed(2)).toLocaleString('ru-RU');
 function statement(){return 'Точки A и B лежат по одну сторону прямой. AH и BK — перпендикуляры к ней, AH = '+t.a+', BK = '+t.b+', HK = '+t.L+'. '+(t.lo||t.hi!==t.L?'Ворота M должны лежать на HK, причём '+t.lo+' ≤ HM ≤ '+t.hi+'. ':'Ворота M можно поставить в любой точке отрезка HK. ')+'Найдите HM и наименьшую длину ломаной AMB. Докажите минимальность.'}
 const hints=()=>['Для любого положения M хочется заменить одно звено равным ему отрезком с другой стороны ограды. Где должна стоять его новая конечная точка?','Отразите A относительно прямой HK. Соедините отражение с B. В каком случае сумма звеньев равна этому отрезку?',t.lo||t.hi!==t.L?'Найдите точку пересечения прямого пути с HK. Если она за пределами разрешённого участка, сравните пути на одной стороне от неё с помощью неравенства треугольника.':'Сравните прямоугольные треугольники по обе стороны ограды. Как относятся расстояния от H и K до точки пересечения?'];
 function load(){t=tasks.find(v=>v.id===location.hash.slice(1))||tasks[0];s=all[t.id]||fresh();all[t.id]=s;
+ if(!Object.hasOwn(s,'initialMove')){
+   s.initialMove=s.first||s.replays?{unknown:true}:null;
+   save();
+ }
  if(lessonView){
    document.querySelector('h1').textContent=t.id==='lesson'?'Где поставить ворота?':t.name;
    $('fullStatement').open=false;
@@ -126,7 +151,7 @@ function updateLesson(){
  $('firstQuestion').hidden=hasGuess;
  $('saveGuess').hidden=hasGuess;
  $('savedGuess').hidden=!hasGuess;
- $('savedGuess').textContent=hasGuess?'Ваша первая догадка: HM = '+ru(s.guess)+'.':'';
+ $('savedGuess').textContent=hasGuess?'Ваша догадка в этой попытке: HM = '+ru(s.guess)+'.':'';
  $('stage').style.cursor=hasGuess?'crosshair':'default';
  $('stage').setAttribute('viewBox',hasGuess?'0 0 420 350':'0 18 420 228');
  $('stage').setAttribute('aria-label',hasGuess?'Чертёж на сетке. Для точного положения точки доступны поля координат.':'Точки A и B над оградой HK. Ползунок меняет положение ворот M и длину пути AMB.');
@@ -137,7 +162,22 @@ function updateLesson(){
    $('afterLesson').textContent='Следующая задача · '+next.tab;
  }
 }
-function refresh(){if(lessonView)updateLesson();$('lines').hidden=!s.p;$('hint').disabled=!s.first||s.h>=3;$('mathBox').hidden=!s.first;$('record').textContent=(s.first?'Первый ход — '+s.first+'. ':'Первый ход пока не записан. ')+'Проб построения — '+s.builds+'. Подсказок — '+s.h+'. Разборов ошибки — '+(s.diagnosed||0)+'. Проверок длин — '+s.tries+'. '+(s.replays?'Повторных прохождений — '+s.replays+'. ':'')+(s.key?'Ключ открыт. ':'')+(s.solved?s.out:'')+(s.grade?' Доказательство — '+s.grade+' из 2.':'');}
+function rememberInitialMove(move){
+ if(s.initialMove!==null)return;
+ const prior=readSaved()[t.id];
+ s.initialMove=prior?.initialMove||{move,usedKey:!!(s.key||prior?.key),usedHelp:!!(s.seenHelp||prior?.seenHelp)};
+}
+function moveReport(){
+ const initial=s.initialMove;
+ const current=s.first?'В этой попытке — '+s.first+'. ':'В этой попытке ход пока не записан. ';
+ if(!initial)return current;
+ if(initial.unknown)return 'Первоначальный ход не был сохранён. '+current;
+ const help=initial.usedKey?'после открытия ключа':initial.usedHelp?'после подсказки, до ключа':'до подсказок и до ключа';
+ const original='Первоначальный ход ('+help+') — '+initial.move+'. ';
+ const sameMove=initial.move===s.first||initial.move==='собственная запись «'+s.ideas+'»';
+ return s.replays||!sameMove?original+current:original;
+}
+function refresh(){if(lessonView)updateLesson();$('lines').hidden=!s.p;$('hint').disabled=!s.first||s.h>=3;$('mathBox').hidden=!s.first;$('record').textContent=moveReport()+'Проб построения — '+s.builds+'. Подсказок — '+s.h+'. Разборов ошибки — '+(s.diagnosed||0)+'. Проверок длин — '+s.tries+'. '+(s.replays?'Повторных прохождений — '+s.replays+'. ':'')+(s.key?'Ключ открыт. ':'')+(s.solved?s.out:'')+(s.grade?' Доказательство — '+s.grade+' из 2.':'');}
 function scale(){return Math.min(344/(t.L+3),132/Math.max(t.a,t.b));}
 function xy(x,y){const z=scale();return [210+(x-t.L/2)*z,178-y*z]}
 function line(x1,y1,x2,y2,cl){const [a,b]=xy(x1,y1),[c,d]=xy(x2,y2);return '<line class="'+cl+'" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'"/>'}
@@ -163,20 +203,30 @@ function draw(){$('stage').innerHTML=diagram();const m=Number($('moveM').value);
  $('routeText').textContent=lessonView?'По рисунку: AM + MB ≈ '+length+'.':'Длина AM + MB ≈ '+length+' (измерение по рисунку).';}
 $('moveM').oninput=()=>{s.m=Number($('moveM').value);save();draw()};
 $('saveGuess').onclick=()=>{
- if(!lessonView||Number.isFinite(s.guess))return;
+ if(!lessonView)return;
+ if(Number.isFinite(s.guess)){load();return}
  s.guess=Number($('moveM').value);
  s.first='предположение HM = '+ru(s.guess);
+ rememberInitialMove(s.first);
  s.last='Что можно построить, чтобы подтвердить или изменить догадку?';
  $('moveMsg').textContent=s.last;
  save();refresh();draw();
  $('buildHeading').focus();
 };
-function commit(first,msg){if(!s.first)s.first=first;s.builds++;s.last=msg;$('moveMsg').textContent=msg;save();refresh();draw();}
+function commit(first,msg,diagnosis=false){
+ if(!s.first){
+   s.first=first;
+   rememberInitialMove(first==='собственная запись'?first+' «'+s.ideas+'»':first);
+ }
+ if(diagnosis){s.seenHelp=true;s.diagnosed=(s.diagnosed||0)+1}
+ s.builds++;s.last=msg;$('moveMsg').textContent=msg;save();refresh();draw();
+}
 function number(val){const n=val.trim().replace('−','-').replace(',','.');return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(n)?Number(n):NaN}
 function place(x,y){const [px,py]=xy(x,y);if(!Number.isFinite(x)||!Number.isFinite(y)||px<9||px>410||py<12||py>332){$('moveMsg').textContent='Укажите две координаты в пределах показанной сетки.';return}
  s.p=[x,y];s.to='';$('px').value=x;$('py').value=y;let msg='С какой из заданных точек соединить P? Проверьте, какое звено можно заменить равным.';
- if(y===0&&(x===0||x===t.L)){msg='P совпала с основанием перпендикуляра. Будет ли PM равно исходному звену, если M совпадёт с P?';s.seenHelp=true;s.diagnosed=(s.diagnosed||0)+1;}
- commit('точка P('+ru(x)+'; '+ru(y)+')',msg);}
+ const diagnosis=y===0&&(x===0||x===t.L);
+ if(diagnosis)msg='P совпала с основанием перпендикуляра. Будет ли PM равно исходному звену, если M совпадёт с P?';
+ commit('точка P('+ru(x)+'; '+ru(y)+')',msg,diagnosis);}
 $('place').onclick=()=>place(number($('px').value),number($('py').value));
 $('stage').onclick=e=>{if(lessonView&&!Number.isFinite(s.guess))return;const mat=$('stage').getScreenCTM();if(!mat)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(mat.inverse()),z=scale();
  place(Math.round(t.L/2+(p.x-210)/z),Math.round((178-p.y)/z))};
@@ -193,7 +243,7 @@ $('check').onclick=()=>{const [x,f]=s.ans.map(number);if(!Number.isFinite(x)||!N
  s.tries++;s.solved=x===t.ans[0]&&f===t.ans[1];s.fb=s.solved?'Обе длины верны. Доказательство оценивает преподаватель.':x<t.lo||x>t.hi?'Выбранная точка за пределами разрешённого участка.':x!==t.ans[0]?'Сравните ваш выбор с точкой, где выпрямляется ломаная, и с границами участка.':'Проверьте длины обоих звеньев по теореме Пифагора.';
  if(s.solved&&!s.out)s.out=s.seenHelp||s.key?'Длины найдены с помощью.':s.tries>1||s.replays?'Длины найдены после повтора.':'Длины найдены без подсказок с первой проверки.';
  $('fb').textContent=s.fb;save();refresh()};
-$('retry').onclick=()=>{const {replays,seenHelp,key}=s;Object.assign(s,fresh(),{replays:replays+1,seenHelp,key});save();load()};
+$('retry').onclick=()=>{const {replays,seenHelp,key,initialMove}=s;Object.assign(s,fresh(),{replays:replays+1,seenHelp,key,initialMove});save();load()};
 const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
 function solution(){const {a,b,L,lo,hi,ans:[x,f]}=t,u=L*a/(a+b),bound=u<lo||u>hi;
  return '<h3>Доказательство и ответ</h3><ol><li>Отразим A относительно прямой HK в точку P. Для любой точки M на прямой AM = PM. По неравенству треугольника PM + MB ≥ PB. Равенство возможно только при M на отрезке PB. Этот отрезок пересекает HK в точке U. Симметрично можно отразить B и соединить её образ с A.</li><li>Прямоугольные треугольники PHU и BKU подобны по двум углам. Поэтому '+frac('HU','UK')+' = '+frac(a,b)+', а HU = '+frac(L+' · '+a,a+b)+(Number.isInteger(u)?' = '+u:' ≈ '+ru(u))+'.</li>'+
