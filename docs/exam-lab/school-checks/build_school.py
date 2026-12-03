@@ -22,6 +22,9 @@ LEGACY_HTML = (
 )
 COINS = 'docs/exam-lab/worksheets/profile19-coins/'
 BUNDLE_URL = '/downloads/exam-lab/MathExam_School_Labs.zip'
+METHODS_BUNDLE_URL = '/downloads/exam-lab/MathExam_10_Strategies.zip'
+METHOD_PAGES = ('methods/index.html', 'methods/ideas-models.html',
+                'methods/ideas-patterns.html', 'methods/ideas-proof.html')
 REFERENCE_PDFS = [f'pedagogam/materialy/ege-profil-13-19/{name}.pdf' for name in ('uchenik','uchitel')]
 ATTACHMENTS = (
     ('docs/exam-lab/profile-two-draws-student-files.zip','Два извлечения · три ученических HTML'),
@@ -57,7 +60,7 @@ def rewrite_html(source, target, original, mapping):
         if not attr:
             return match.group()
         address=unescape(attr[2])
-        if urlsplit(urljoin(SITE+source,address)).path==BUNDLE_URL:
+        if urlsplit(urljoin(SITE+source,address)).path in (BUNDLE_URL, METHODS_BUNDLE_URL):
             return ''
         href, external=translated(address,source,target,mapping)
         anchor=anchor[:attr.start(2)]+escape(href,quote=True)+anchor[attr.end(2):]
@@ -92,7 +95,7 @@ def build(repo,out,preview=False):
     expected={'index.html','tutor.html','strategies.html','profile13.html','profile14.html','profile17.html','rescue.html','oge25.html','base21.html'}
     if not preview: expected.add('help.html')
     if missing:=expected.difference(pages): raise FileNotFoundError('Missing school pages: '+', '.join(sorted(missing)))
-    mapping={PUBLIC_PREFIX+p:p for p in pages}
+    mapping={PUBLIC_PREFIX+p:p for p in [*pages,*METHOD_PAGES]}
     mapping.update({path:path for path in LEGACY_HTML})
     mapping.update({path:path for path,_ in ATTACHMENTS})
     mapping.update({path:path for path in REFERENCE_PDFS})
