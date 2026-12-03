@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
+  "baseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2731,8 +2731,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-common-denominator.html": {
-      "beforeSha256": "07289a0127e049d37911bd0fdeb3b7e03f1a91d9564d53516e9dde8d8d208eb6",
-      "afterSha256": "da7056688fff7b1a17cd78841134f83012b5f82663ad7404d77f85716b6ad5d8",
+      "beforeSha256": "275ecb6b2255386da2086096c391f22bb04ecdad5f60957ebbdf4b29d358c13b",
+      "afterSha256": "64ec5e6018773b5f34370b7b189d20541f5444859e54dae415d08b25ce6a425c",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-meaning.html": {
@@ -3069,8 +3069,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/percent-of-number-and-whole.html": {
-      "beforeSha256": "b7ff49ad002ce1f4bc0a2c8be00b6c1f913e2fd607a33a6d08d029ca016d24eb",
-      "afterSha256": "c6027f60f37471e8bab5d764a5490dc581fb6ef734f287a21202ca5839b5205b",
+      "beforeSha256": "7cd7306e4232c531428ff8519505bd40da3934169179b39b7a75ef56440faf39",
+      "afterSha256": "5524be9c4a9e33f9219f2690915fed205c2abb056279fca2b19ccfdd701ae791",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/proportion.html": {
@@ -7363,6 +7363,16 @@
         "ege-profil/index.html",
         "ege-profil/trainers/applied-t910.html",
         "ege-profil/trainers/derivative-t8.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
+      "sourceBaseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "task": "docs/tasks/2026-12-04-night-lesson-entry.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-common-denominator.html",
+        "trainers/oge-basics/percentages/percent-of-number-and-whole.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
