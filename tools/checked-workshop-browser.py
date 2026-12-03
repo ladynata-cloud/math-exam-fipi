@@ -40,6 +40,12 @@ def check_layout(page):
         titles = [s.split(". ", 1)[-1] for s in options.all_text_contents()]
         for width in (320, 390, 1280):
             page.set_viewport_size({"width": width, "height": 800})
+            home = page.locator("[data-mathexam-home-link]")
+            home.scroll_into_view_if_needed()
+            box = home.bounding_box()
+            assert box and box["height"] >= 44 and box["x"] >= 0 and box["x"] + box["width"] <= width + 1
+            expect(home).to_have_attribute("target", "_self")
+
             for index in range(count):
                 page.locator("#picker").select_option(str(index))
                 expect(page.locator("#taskTitle")).to_have_text(titles[index])
