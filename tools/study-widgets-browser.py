@@ -236,7 +236,10 @@ def proof(page, base, variant):
     active_step(page,'Проверить число и сверить доводы')
     expect(notes).to_have_value('Мой локальный черновик')
     expect(page.get_by_text('Число верно. Сверьте своё обоснование')).to_have_count(0)
-    field.fill('18,0' if b else '90')
+    field.fill(('18' if b else '90') + '.000000000000000000001')
+    field.press('Enter')
+    expect(page.get_by_text('Число верно. Сверьте своё обоснование')).to_have_count(0)
+    field.fill('0018,00000' if b else '090.0')
     field.press('Enter')
     expect(page.get_by_role('heading',name='Число верно. Сверьте своё обоснование')).to_be_visible()
     assert page.locator('.step').last.locator('li').count()==3

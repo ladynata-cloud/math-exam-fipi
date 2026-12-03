@@ -42,9 +42,13 @@ function medianModel(area, ui) {
   const slider = node('input', undefined, 'proof-range');
   Object.assign(slider, {type:'range',min:'-2',max:'2',step:'0.5',value:'0',id:'proof-move'});
   const caption = node('label', 'Положение вершины A');
+  const instruction = node('p', 'Перетащите вершину или передвиньте ползунок. Стрелки на клавиатуре сдвигают A на 0,5 единицы.');
+  instruction.id = 'proof-move-help';
+  slider.setAttribute('aria-describedby', instruction.id+' proof-reading');
   caption.htmlFor = slider.id;
   const reading = node('p', '', 'proof-measures');
-  area.append(svg, caption, slider, reading);
+  reading.id = 'proof-reading';
+  area.append(svg, instruction, caption, slider, reading);
   function paint() {
     const x = Number(slider.value), px = 160 + 36*x;
     outline.setAttribute('d', 'M52 140 L'+px+' 32 L268 140 Z');
@@ -54,7 +58,7 @@ function medianModel(area, ui) {
     corner.style.display = x === 0 ? '' : 'none';
     const direction = baseX => Math.atan2(baseX-x, 3)*180/Math.PI;
     const left = direction(0)-direction(-3), right = direction(3)-direction(0);
-    slider.setAttribute('aria-valuetext',x === 0 ? 'Над серединой основания' : Math.abs(x)+' ед. '+(x<0?'влево':'вправо'));
+    slider.setAttribute('aria-valuetext',x === 0 ? 'Над серединой основания' : String(Math.abs(x)).replace('.',',')+' ед. '+(x<0?'влево':'вправо'));
     reading.textContent = setB
       ? 'Площади ABM и ACM — по 4,5 кв. ед. Боковые стороны AB ≈ '+decimal.format(Math.hypot(x+3,3))+' и AC ≈ '+decimal.format(Math.hypot(x-3,3))+' ед.'
       : 'BM = MC = 3 ед. Углы при вершине A: ∠BAM ≈ '+decimal.format(left)+'°, ∠MAC ≈ '+decimal.format(right)+'°.';
@@ -167,7 +171,7 @@ export function startProof(ui) {
     const input = node('input');
     input.type='text'; input.id='proof-number'; input.inputMode='decimal'; input.autocomplete='off'; lab.htmlFor=input.id;
     const row=node('div',undefined,'row'); row.append(lab,input);
-    const notesLabel = node('label','Ваше обоснование. Можно записать здесь или рассказать вслух.');
+    const notesLabel = node('label','Расскажите обоснование вслух или запишите здесь. Черновик виден только в этой вкладке.');
     notesLabel.htmlFor='proof-reason';
     const notes = node('textarea',undefined,'proof-notes');
     notes.id='proof-reason'; notes.maxLength=1200;
@@ -176,8 +180,10 @@ export function startProof(ui) {
     const note = feedback(step);
     form.addEventListener('submit',e=>{
       e.preventDefault();
-      const raw=input.value.trim().replace(',','.');
-      if (!/^\d+(?:\.\d+)?$/.test(raw) || Number(raw)!==(setB?18:90)) {
+      if (submit.disabled) return;
+      const raw=input.value.trim();
+      const exact=raw.match(/^0*(\d+?)(?:[,.]0+)?$/);
+      if (!exact || exact[1] !== (setB ? '18' : '90')) {
         note.textContent = setB ? 'Проверьте, какой части соответствует площадь 12. Основание DT длиннее RD.' : 'Сравните углы PNQ и PNR. Чему равна их сумма?';
         input.focus();
         return;
