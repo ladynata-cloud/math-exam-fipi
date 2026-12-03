@@ -3,11 +3,13 @@ window.makePercentPartEntry = function () {
   'use strict';
 
   document.documentElement.classList.add('percent-part-entry');
+  const courseLinks = document.querySelector('body > nav.oge-wayfinding');
+  const footer = document.querySelector('.wrap > footer');
+  if (courseLinks && footer) footer.before(courseLinks);
   const style = document.createElement('style');
   style.textContent = `
     .percent-part-entry body {display:flex;flex-direction:column}
     .percent-part-entry body > .wrap {order:-1;width:min(100%,760px)}
-    .percent-part-entry body > .oge-wayfinding {order:-2}
     .percent-part-entry .wrap:has(.part-intro-strip) header.card {padding:10px 14px}
     .percent-part-entry .wrap:has(.part-intro-strip) #doc-title {font-size:clamp(18px,4vw,24px);margin:0}
     .percent-part-entry .wrap:has(.part-intro-strip) .bs-navigation {margin-top:4px}
