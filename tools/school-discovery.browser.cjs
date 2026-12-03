@@ -273,22 +273,55 @@ async function runWorkshopExperiments(browser, origin) {
 
     await page.goto(origin + '/trainers/discovery-workshop.html?topic=percent&start=practice');
     const answer = page.locator('#answer');
+    const model = page.locator('#visual');
+    const next = page.locator('#next-step');
     const submit = async value => { await answer.fill(String(value)); await answer.press('Enter'); };
-    for (const value of [8,120,85]) {
+    const solve = async value => {
       await submit(value);
-      await page.locator('#next-step').press('Enter');
-    }
+      assert(await answer.isDisabled(), 'accepted answer is locked');
+      await next.press('Enter');
+    };
+    const expectScore = async (independent, assisted) => {
+      const text = await page.locator('#summary-text').innerText();
+      assert.match(text, new RegExp('\\b' + independent + ' разных шагов самостоятельно с первой числовой попытки'));
+      assert.match(text, new RegExp('\\b' + assisted + ' разных шагов с моделью, подсказкой или исправлением'));
+    };
+    assert(await model.isVisible(), 'the guided example starts with its model');
+    for (const value of [8,120,85]) await solve(value);
     for (const [value,diagnosis] of [[120,/сумма скидки/],[800,/цена до скидки/],[15,/в процентах/]]) {
       await submit(value);
       assert.match(await page.locator('#feedback').innerText(),diagnosis);
       assert.equal(await answer.inputValue(),String(value));
     }
-    await submit(680);
-    await page.locator('#next-step').press('Enter');
-    assert.match(await page.locator('#summary-text').innerText(),/3 шагов с первой попытки.*1 шагов после помощи/);
+    await solve(680);
+    await expectScore(0,4);
+
     await page.locator('#next-example').tap();
     assert.match(await page.locator('#problem').innerText(),/1500 ₽/);
-    assert(await page.locator('#visual').isHidden());
+    assert(await model.isHidden(), 'the new example starts unaided');
+    for (const value of [15,600,60]) await solve(value);
+    await submit(600);
+    assert.match(await page.locator('#feedback').innerText(),/сумма скидки/);
+    await solve(900);
+    await expectScore(3,5);
+
+    await page.locator('#retry').tap();
+    for (const value of [15,600,60,900]) await solve(value);
+    await expectScore(3,5); // A clean replay cannot reclassify a credited step.
+
+    await page.locator('#next-example').tap();
+    assert.match(await page.locator('#problem').innerText(),/2400 ₽/);
+    assert(await model.isHidden());
+    await page.locator('#hint').tap();
+    assert.match(await page.locator('#feedback').innerText(), /2400/);
+    await solve(24);
+    await solve(840); // The preceding step's hint does not carry over.
+    await page.locator('#show-model').tap();
+    assert(await model.isVisible());
+    await solve(65);
+    assert(await model.isVisible(), 'an opened model remains available on the next step');
+    await solve(1560);
+    await expectScore(4,8);
   } finally { await page.close(); }
 }
 

@@ -1,0 +1,121 @@
+"""Mathematical certificates and offline Chromium exercise of the reflection laboratory."""
+import argparse
+from fractions import Fraction
+from math import hypot, isclose
+from pathlib import Path
+import os
+import shutil
+from playwright.sync_api import sync_playwright
+
+CASES = [
+    ('lesson',6,9,20,0,20,8,25),
+    ('transfer',6,8,14,8,12,8,20),
+    ('later',3,9,16,3,9,4,20),
+    ('week',12,5,21,4,9,9,28),
+]
+
+def math_checks():
+    n=0
+    for a in range(1,11):
+        for b in range(1,11):
+            for L in range(3,21):
+                U=Fraction(a*L,a+b)
+                assert U*(a+b)==a*L;n+=1
+                # Squared slopes certify the sign of the change in broken length
+                # without roundoff, including endpoints and exact minimizers.
+                for m in range(L+1):
+                    sign_expression=m*m*(b*b+(L-m)**2)-(L-m)**2*(a*a+m*m)
+                    assert (sign_expression>0)-(sign_expression<0)==(m>U)-(m<U);n+=1
+                assert isclose(hypot(a,U)+hypot(b,L-U),hypot(L,a+b));n+=1
+    for case,a,b,L,lo,hi,x,length in CASES:
+        assert max(lo,min(hi,Fraction(a*L,a+b)))==x;n+=1
+        assert hypot(a,x)+hypot(b,L-x)==length;n+=1
+        for quarter in range(4*lo,4*hi+1):
+            at=quarter/4
+            assert hypot(a,at)+hypot(b,L-at)>=length;n+=1
+    # The second A/B form is an isometry, not a harder task.
+    for quarter in range(49):
+        p=quarter/4
+        assert isclose(hypot(3,p)+hypot(6,12-p),hypot(6,12-p)+hypot(3,p));n+=1
+        assert (7<=p<=12)==(0<=12-p<=5);n+=1
+    for a,b,free,edge in [(3,6,4,7),(6,3,8,5)]:
+        assert Fraction(12*a,a+b)==free and hypot(a,free)+hypot(b,12-free)==15;n+=1
+        assert isclose(hypot(a,edge)+hypot(b,12-edge),58**.5+61**.5);n+=1
+    return n
+
+def ui_checks(page,url):
+    n=0; errors=[]
+    page.on('pageerror',lambda err: errors.append(str(err)))
+    for width in [320,390,768,1280]:
+        page.set_viewport_size({'width':width,'height':820})
+        for case,a,b,L,lo,hi,x,f in CASES:
+            page.goto(url+'#'+case)
+            assert page.locator('#hint').is_disabled();n+=1
+            assert page.locator('#mathBox').is_hidden();n+=1
+            assert page.locator('#stage .aux').count()==0;n+=1
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');n+=1
+    for i,(case,a,b,L,lo,hi,x,f) in enumerate(CASES):
+        page.goto(url+'#'+case)
+        # On alternating cases, create the mirror of A or B through the actual inputs.
+        a_mirror=(i%2==0)
+        page.locator('#px').fill(str(0 if a_mirror else L))
+        page.locator('#py').fill(str(-a if a_mirror else -b))
+        page.locator('#place').click()
+        assert 'точка P' in page.locator('#record').inner_text();n+=1
+        page.locator('[data-to="'+('B' if a_mirror else 'A')+'"]').click()
+        assert page.locator('#stage text').filter(has_text='U').count()==1;n+=1
+        assert 'пересёк' in page.locator('#moveMsg').inner_text();n+=1
+        page.locator('#xAns').fill(str(x));page.locator('#sumAns').fill(str(f))
+        page.locator('#check').click();assert 'обоснование' in page.locator('#fb').inner_text();n+=1
+        page.locator('#oral').check()
+        if i==1:
+            page.locator('#xAns').fill('6');page.locator('#check').click()
+            assert 'пределами' in page.locator('#fb').inner_text();n+=1
+            page.locator('#hint').click();assert 'заменить' in page.locator('#hintText').inner_text();n+=1
+            page.locator('#xAns').fill(str(x))
+        page.locator('#check').click();assert 'Обе длины верны' in page.locator('#fb').inner_text();n+=1
+        assert ('с помощью' if i==1 else 'без подсказок') in page.locator('#record').inner_text();n+=1
+        page.reload();assert page.locator('#sumAns').input_value()==str(f);n+=1
+        page.locator('#teacher > summary').click();page.locator('#keyBtn').click()
+        assert ('луч PE' in page.locator('#key').inner_text())==(case in ['transfer','week']);n+=1
+        page.locator('#grade').select_option('2');assert '2 из 2' in page.locator('#record').inner_text();n+=1
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        page.emulate_media(media='print')
+        assert page.locator('#printCard').is_visible() and page.locator('#key').is_hidden();n+=1
+        assert 'Отразим' not in page.locator('#printCard').inner_text();n+=1
+        page.emulate_media(media='screen')
+    page.locator('#retry').click();assert page.locator('#hint').is_disabled();n+=1
+    page.locator('#px').fill('not-a-number');page.locator('#place').click()
+    assert 'две координаты' in page.locator('#moveMsg').inner_text();n+=1
+    page.get_by_text('Записать свой первый ход',exact=True).click()
+    page.locator('#idea').fill('Сравню длины геометрически.');page.locator('#saveIdea').click()
+    assert 'собственная запись' in page.locator('#record').inner_text();n+=1
+    # Both routes get both forms. Only the order of measurements and construction changes.
+    page.locator('#teacher > summary').first.click();page.locator('#trial > summary').click()
+    for form,free,edge in [('one',4,'7 ≤ p ≤ 12'),('two',8,'0 ≤ p ≤ 5')]:
+        page.locator('#trialForm').select_option(form)
+        for route in ['experiment','construction']:
+            page.locator('#trialRoute').select_option(route)
+            page.locator('#trialReset').click()
+            assert page.locator('#trialMeasure').is_visible()==(route=='experiment');n+=1
+            assert page.locator('#trialHoldout').is_hidden();n+=1
+            if route=='construction':page.locator('#trialNext').click()
+            page.locator('#trialSlider').fill(str(free))
+            assert '≈ 15.' in page.locator('#trialReading').inner_text();n+=1
+            if route=='experiment':
+                page.locator('#trialNext').click();assert page.locator('#trialMeasure').is_hidden();n+=1
+            page.locator('#trialTransfer').click()
+            assert edge in page.locator('#trialHoldout').inner_text();n+=1
+            assert page.locator('#trialMeasure').is_hidden() and page.locator('#trialNext').is_hidden();n+=1
+    assert not errors, errors;n+=1
+    return n
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('file',nargs='?',default=str(Path(__file__).with_name('oge25.html')))
+    args=parser.parse_args()
+    print('Math:',math_checks())
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'),args=['--no-sandbox'])
+        try:print('Chromium:',ui_checks(browser.new_page(),Path(args.file).resolve().as_uri()))
+        finally:browser.close()

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Где измерить двугранный угол? · ЕГЭ профиль №14 · MathExam</title>
+<style>
+:root{--ink:#182e39;--teal:#08695c;--paper:#f7f7ef;--muted:#465c60;--line:#cbd5ce;--orange:#a14922;color:var(--ink);font:18px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper)}main{max-width:1040px;margin:auto;padding:18px clamp(12px,3vw,36px) 56px}nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem;font-size:.9rem}a{color:var(--teal);text-underline-offset:.15em}
+h1,h2,h3,p{margin:0 0 .6rem}h1{font:700 clamp(1.8rem,5vw,3rem)/1.05 Georgia,serif;letter-spacing:-.04em;margin:.65rem 0}h2{font:700 1.4rem/1.18 Georgia,serif}.kicker{margin:1.4rem 0 .3rem;color:var(--teal);font-weight:700}
+#tabs{margin:1.1rem 0}#tabs a{border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;text-decoration:none;font-weight:650}#tabs a[aria-current]{background:var(--ink);color:white}
+.sheet{padding:clamp(12px,2vw,24px);background:white;border:1px solid var(--line);border-radius:16px}.condition{font:500 clamp(1.05rem,2.4vw,1.28rem)/1.42 Georgia,serif}.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:1rem;align-items:start}figure{background:#eff5f1;border-radius:14px;margin:0;padding:.6rem}.figuretop,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}.figuretop{justify-content:space-between}.figuretop span{font-size:.85rem;color:var(--muted)}svg{width:100%;height:auto;display:block;touch-action:manipulation}svg text{font-family:system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:#f0f5f1;stroke-width:4px;stroke-linejoin:round}.side{min-width:0}.sub{font-size:.89rem;color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button{border:1px solid #9bacaa;border-radius:8px;padding:.44rem .7rem;cursor:pointer;background:white;font-weight:650}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d17c17;outline-offset:2px}button:disabled{opacity:.54;cursor:default}.primary{background:var(--teal);color:white;border-color:var(--teal)}button[aria-pressed=true]{background:#f8dac3;border-color:var(--orange);color:#692707}.pair{min-width:3rem;font-size:1.12rem}.steps{margin:.8rem 0}.line{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}input[type=range]{width:100%;accent-color:var(--teal);min-height:32px}input[type=number],input[type=text],textarea{border:1px solid #91a5a3;border-radius:7px;background:#fff;padding:.4rem;max-width:100%}input[type=number]{width:6rem}textarea{width:100%;min-height:80px}
+#feedback,#numericFeedback{padding:.45rem .6rem;margin:.5rem 0;border-left:3px solid var(--teal);background:#eff6f1}#feedback:empty,#numericFeedback:empty{display:none}
+#proofBox,#result,details{margin-top:1rem}details{border-top:1px solid var(--line);padding-top:.65rem}summary{cursor:pointer;font-weight:650}.proof{background:#f8f5eb;padding:.75rem;border-radius:8px}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:stretch;text-align:center;font:1.1em/1.05 Georgia,serif;margin:0 .08em}.frac span:first-child{border-bottom:1.4px solid currentColor;padding:0 .12em .07em}.frac span:last-child{padding-top:.04em}label{font-weight:600}.room{margin:.7rem 0}.key{margin:.5rem 0 1rem}.pill{color:var(--teal);font-weight:700}
+@media(max-width:730px){.cols{grid-template-columns:1fr;gap:.6rem}main{padding-top:12px}figure{padding:.35rem}#tabs{gap:.35rem}#tabs a{font-size:.84rem}svg{max-height:260px}}
+@media print{body{background:white}main{padding:0}nav,#tabs,.actions,button,.figuretop,.inputline,details,.control,.kicker,#proofBox,#result{display:none!important}.cols{display:block}figure{max-width:15cm;margin:1rem auto;break-inside:avoid}.sheet{border:0}.side{display:none!important}.printLines{display:block!important;border-bottom:1px solid #999;height:38mm}}
+</style>
+<link rel="canonical" href="https://mathexam.space/exam-lab/profile14.html">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body><main>
+<nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></nav>
+<p class="kicker">ЕГЭ профиль · №14</p><h1>Где измерить двугранный угол?</h1>
+<nav id="tabs" aria-label="Задачи лаборатории"><a href="#lesson">На уроке</a><a href="#transfer">Перенос</a><a href="#later">Через 1–3 дня</a><a href="#week">Через неделю</a></nav>
+<article class="sheet"><h2 id="caseTitle"></h2><p id="condition" class="condition"></p><p id="question"></p>
+<div class="cols"><figure><div class="figuretop"><span id="viewLabel">Пространственный чертёж</span><button id="view" type="button">Вид сверху</button></div><svg id="drawing" viewBox="0 0 460 278" aria-labelledby="diagramDesc" role="img"></svg><figcaption id="caption" class="sub"></figcaption></figure>
+<section class="side"><h2>Соберите угол</h2><p id="instruction"></p><div class="control"><label id="rangeTitle" for="location"></label><input id="location" type="range"><div class="line"><label id="distanceTitle" for="distance"></label><input id="distance" type="number" step="0.5" inputmode="decimal"></div>
+<div class="steps"><p>Какие два луча выходят из T?</p><div id="rays" class="actions" aria-label="Выбор лучей"></div></div><div class="actions"><button id="check" class="primary">Проверить построение</button><button id="hint" disabled>Подсказка</button></div></div>
+<p id="feedback" aria-live="polite"></p></section></div>
+<section id="proofBox" hidden><h2>Обоснуйте построение и найдите ответ</h2><p id="proofPrompt"></p><label for="proof">Моё обоснование</label><textarea id="proof" placeholder="Можно записать словами или формулами. На бумаге — указать «в тетради»."></textarea><p class="sub">Обоснование оценивает преподаватель. Можно использовать координаты, подобие или площади.</p><label id="valueLabel" for="answer"></label><div class="line inputline"><input id="answer" type="text" inputmode="text" autocomplete="off" placeholder="Число или дробь"><button id="checkAnswer" class="primary">Проверить число</button></div><p id="numericFeedback" aria-live="polite"></p></section>
+<section id="result" class="proof" hidden><h2>Итог попытки</h2><p id="score"></p><a id="next">Следующая задача</a></section>
+<div class="printLines" hidden>Построение и доказательство</div></article>
+<details id="board"><summary>Карточка для совместной доски</summary><p id="boardText" class="room"></p><button id="copy">Скопировать условие</button> <button id="print">Распечатать карточку</button><span id="copied" aria-live="polite"></span></details>
+<details id="teacher"><summary>Преподавателю · сценарий, ключ текущей задачи и отметка помощи</summary><div class="key"><p>Дайте 90 секунд на первый ход. Зафиксируйте, где ученик поставил T и какие лучи выбрал. Предложите сравнить вид сверху с объёмным. После построения попросите доказать обе перпендикулярности и назвать прямоугольный треугольник для вычисления.</p><button id="reveal">Открыть ключ текущей задачи</button><p class="sub">Открытие ключа до окончания попытки фиксируется как помощь.</p><div id="teacherKey" class="proof" hidden></div><p><strong>Оценка доказательства.</strong> 0 — выбран угол по рисунку. 1 — доказана одна перпендикулярность. 2 — доказаны обе и установлено, что выбран линейный угол. Число проверяется отдельно. Отметьте в журнале дату, первую попытку, число подсказок и качество обоснования. Проверьте перенос по другой задаче, затем повторите через неделю.</p></div></details>
+<p class="sub">Результаты хранятся в этом браузере. Учитель может открыть исходный профильный курс. <a href="https://mathexam.space/ege-profil/trainers/stereo-t14.html">Стереометрия с доказательством</a></p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const frac = (a,b) => '<span class="frac" aria-label="'+a+' делить на '+b+'"><span>'+a+'</span><span>'+b+'</span></span>';
+const tasks = [
+ {id:'lesson', title:'Пирамида с разными катетами', names:'ABCS', c:25, u:9, v:12, h:9, atRight:true, ans:[3,4],
+  condition:'В пирамиде SABC основание ABC прямоугольное, ∠ABC = 90°. AB = 15, BC = 20. Ребро SB перпендикулярно основанию, SB = 9.',
+  ask:'Докажите, что выбранный угол измеряет угол α между плоскостями SAC и ABC. Найдите tg α.', value:'Тангенс α', calc:'AC = 25, AT = AB² : AC = 9. Из равенства площадей BT = AB · BC : AC = 12. В треугольнике SBT тангенс α равен '+frac(9,12)+' = '+frac(3,4)+'.',
+  foot:'Сравните площадь основания, вычисленную по катетам и по гипотенузе с высотой. Для положения основания высоты используйте подобие.', numeric:'Тангенс — отношение высоты пирамиды к расстоянию от B до ребра AC.'},
+ {id:'transfer', title:'Высота опоры над настилом', names:'DEFK', c:25,u:16,v:12,h:10, atRight:true,ans:[10,1],
+  condition:'D, E, F — три последовательные вершины горизонтального прямоугольного настила. DE = 20, EF = 15. Из E вертикально вверх выходит опора EK. Наклонная плоскость проходит через K и диагональ DF.',
+  ask:'Тангенс угла наклона этой плоскости к настилу равен '+frac(5,6)+'. Постройте угол и определите высоту EK.', value:'Высота EK', calc:'DF = 25, DT = DE² : DF = 16. Площадь треугольника DEF даёт ET = 20 · 15 : 25 = 12. Высота EK = ET · tg α = 12 · '+frac(5,6)+' = 10.',
+  foot:'Посмотрите сверху на прямоугольный треугольник DEF. С какой его стороны отсчитывается положение T?',numeric:'Высота EK — противолежащий катет. Умножьте расстояние от E до диагонали на тангенс.'},
+ {id:'later', title:'Угол наклонной створки',names:'MNPK',c:169,u:25,v:60,h:80,atRight:true,ans:[4,5],
+  condition:'На горизонтальном основании отмечен прямоугольный треугольник MNP, ∠MNP = 90°, MN = 65, NP = 156. Из N проведена вертикаль NK = 80. Створка лежит в плоскости MKP, её ось — MP.',
+  ask:'Постройте угол поворота створки относительно основания и найдите его синус.',value:'Синус угла',calc:'MP = 169, MT = 65² : 169 = 25, NT = 65 · 156 : 169 = 60. KT = 100 по теореме Пифагора. Синус равен '+frac(80,100)+' = '+frac(4,5)+'.',foot:'Отрезок MT — проекция катета MN на гипотенузу. Найдите длину гипотенузы.',numeric:'Для синуса нужен наклонный отрезок KT. Найдите его по двум катетам сечения.'},
+ {id:'week',title:'Косоугольное основание',names:'LPMQ',c:14,u:5,v:12,h:16,atRight:false,ans:[3,5],
+  condition:'У пирамиды QLPM основание имеет стороны LP = 13, PM = 15, LM = 14. Ребро PQ = 16 перпендикулярно плоскости основания.',
+  ask:'Найдите косинус угла между плоскостью QLM и основанием. Обоснуйте положение сечения, в котором измеряете угол.',value:'Косинус угла',calc:'Пусть LT = x. Из PT² = 13² − x² = 15² − (14 − x)² получаем x = 5. Тогда PT = 12, QT = 20. Косинус равен '+frac(12,20)+' = '+frac(3,5)+'.',foot:'Запишите квадрат расстояния от P до ребра двумя способами через LT и TM. Основание здесь косоугольное.',numeric:'Косинус равен отношению горизонтального катета PT к наклонной QT.'}
+];
+const key='mx-exam14-hinge-v1';
+let records={};try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw && typeof raw==='object')records=raw}catch{}
+let task, rec, topView=false;
+const fresh = () => ({x:null,rays:[],tries:0,hints:0,numTries:0,built:false,done:false,teacher:false,proof:'',answer:'',feedback:'',numeric:'',first:null});
+function save(){try{localStorage.setItem(key,JSON.stringify(records))}catch{}}
+
+function openTask(){
+ task=tasks.find(t=>t.id===location.hash.slice(1))||tasks[0];rec=Object.assign(fresh(),records[task.id]);records[task.id]=rec;topView=false;
+ if(rec.x===null)rec.x=task.c/2;const [a,b,c,s]=task.names;
+ $('caseTitle').textContent=task.title;$('condition').innerHTML=task.condition;$('question').innerHTML=task.ask;
+ $('rangeTitle').textContent='Положение T на '+a+c;$('distanceTitle').textContent=a+'T =';$('instruction').textContent='Расстояние вдоль '+a+c+' отсчитывается от '+a+'. Поставьте T так, чтобы сечение через '+b+', '+s+' и T показало угол между плоскостями.';
+ for(const id of ['location','distance']){const el=$(id);el.min=0;el.max=task.c;el.step=.5;el.value=rec.x}
+ $('rays').replaceChildren();
+ for(const n of task.names){const bt=document.createElement('button');bt.textContent='T'+n;bt.className='pair';bt.dataset.ray=n;bt.onclick=()=>toggleRay(n);$('rays').append(bt)}
+ $('proofPrompt').textContent='Почему оба луча перпендикулярны '+a+c+'? Какие стороны сечения нужны для вычисления?';
+ $('proof').value=rec.proof;$('answer').value=rec.answer;$('valueLabel').textContent=task.value;
+ $('teacherKey').hidden=true;$('teacherKey').innerHTML='';$('teacher').open=false;$('board').open=false;$('copied').textContent='';
+ $('boardText').innerHTML='<strong>'+task.title+'.</strong> '+task.condition+' '+task.ask+' Обозначьте найденную точку на ребре буквой T. Покажите оба луча и запишите обоснование.';
+ document.querySelectorAll('#tabs a').forEach(link=>{if(link.hash==='#'+task.id)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});render();
+}
+function setX(raw){if(rec.built||raw==='')return;const val=Number(raw);if(!Number.isFinite(val)||val<0||val>task.c)return;rec.x=val;$('distance').value=val;$('location').value=val;rec.feedback='';save();render()}
+$('location').oninput=e=>setX(e.target.value);$('distance').onchange=e=>{const old=rec.x;setX(e.target.value);if(old===rec.x)e.target.value=old};
+function toggleRay(n){if(rec.built)return;if(rec.rays.includes(n))rec.rays=rec.rays.filter(p=>p!==n);else if(rec.rays.length<2)rec.rays.push(n);else{rec.feedback='Сначала снимите один из выбранных лучей.';render();return}rec.feedback='';save();render()}
+function check(){
+ const [a,b,c,s]=task.names;
+ if(rec.rays.length!==2){rec.feedback='Для угла нужны два луча. Выберите две кнопки.';render();return}
+ if(!rec.tries)rec.first={x:rec.x,rays:[...rec.rays]};rec.tries++;
+ if(rec.rays.includes(a)||rec.rays.includes(c))rec.feedback='Один из лучей идёт вдоль ребра или имеет нулевую длину. Выберите направление поперёк ребра в каждой грани.';
+ else if(Math.abs(rec.x-task.u)>1e-8)rec.feedback=Math.abs(rec.x-task.c/2)<1e-8?'Середина делит ребро поровну. Что в условии гарантирует, что отрезок из '+b+' образует здесь прямой угол? Проверьте его проекцию.':'Проверьте положение T в основании. При таком расстоянии прямая '+b+'T не перпендикулярна '+a+c+'.';
+ else{rec.built=true;rec.feedback='Построение принято. Обоснуйте показанные прямые углы.'}
+ save();render();
+}
+function hint(){
+ if(!rec.tries||rec.built)return;const [a,b,c,s]=task.names;
+ const messages=['Как должны идти лучи линейного угла относительно ребра '+a+c+'?',task.foot,'Сначала опустите из '+b+' перпендикуляр на '+a+c+'. Соедините его основание с '+s+'. Почему второй отрезок тоже перпендикулярен ребру?'];
+ if(rec.hints<messages.length)rec.hints++;rec.feedback=messages[rec.hints-1];save();render();
+}
+function readNumber(raw){const t=raw.trim().replaceAll(',','.').replaceAll('−','-');const m=t.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);if(!m)return null;const d=m[2]===undefined?1:Number(m[2]),n=Number(m[1]);return d&&Number.isFinite(n/d)?n/d:null}
+function checkValue(){
+ if(rec.done||!rec.built)return;rec.proof=$('proof').value;rec.answer=$('answer').value;const n=readNumber(rec.answer);
+ if(n===null){rec.numeric='Введите число или обыкновенную дробь, например 2/7.';save();render();return}
+ if(!rec.proof.trim()){rec.numeric='Запишите довод или укажите, что обоснование оставили в тетради.';save();render();return}
+ rec.numTries++;
+ if(Math.abs(n-task.ans[0]/task.ans[1])<1e-10){rec.done=true;rec.numeric='Числовой ответ верен. Доказательство проверяет преподаватель.'}
+ else rec.numeric=task.numeric;save();render()
+}
+function render(){
+ const [a,b,c,s]=task.names;
+ $('check').disabled=rec.built;$('hint').disabled=rec.built||!rec.tries||rec.hints>=3;
+ $('location').disabled=$('distance').disabled=rec.built;
+ for(const bt of $('rays').children){bt.setAttribute('aria-pressed',String(rec.rays.includes(bt.dataset.ray)));bt.disabled=rec.built}
+ $('feedback').textContent=rec.feedback;$('proofBox').hidden=!rec.built;$('result').hidden=!rec.done;$('numericFeedback').textContent=rec.numeric;
+ $('proof').readOnly=$('answer').readOnly=rec.done;$('checkAnswer').disabled=rec.done;
+ $('view').textContent=topView?'В объёме':'Вид сверху';$('viewLabel').textContent=topView?'Вид на основание сверху':'Пространственный чертёж';
+ $('caption').textContent=topView?'Точки '+b+' и '+s+' имеют одну проекцию.':'Пунктир обозначает невидимые отрезки. Чертёж дан в проекции.';
+ if(rec.done){const status=rec.teacher?'С открытым ключом':rec.hints?'С подсказкой':(rec.tries>1||rec.numTries>1)?'После обратной связи':'С первой попытки без подсказок';
+ $('score').textContent=status+'. Попыток построения — '+rec.tries+', подсказок — '+rec.hints+', числовых попыток — '+rec.numTries+'. Обоснование ожидает оценки.';
+ const next=tasks[tasks.indexOf(task)+1];$('next').href=next?'#'+next.id:'./index.html';$('next').textContent=next?'Перейти к задаче «'+next.title+'»':'Вернуться к карте';}
+ draw();
+}
+const add=(p,q)=>p.map((x,i)=>x+q[i]), sub=(p,q)=>p.map((x,i)=>x-q[i]), mul=(p,k)=>p.map(x=>x*k), dot=(p,q)=>p.reduce((v,x,i)=>v+x*q[i],0), cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
+function draw(forPrint=false){
+ const {c,u,v,h,names}=task;const pts=[[0,0,0],[u,v,0],[c,0,0],[u,v,h],[rec.x,0,0]];
+ const project=topView?p=>[p[0],-p[1]]:p=>[p[0]+.52*p[1],.40*p[1]-p[2]];
+ const flat=pts.map(project),xs=flat.map(p=>p[0]),ys=flat.map(p=>p[1]),xMin=Math.min(...xs),yMin=Math.min(...ys),w=Math.max(...xs)-xMin,hh=Math.max(...ys)-yMin;
+ const scale=Math.min(375/w,191/hh),ox=(460-w*scale)/2,oy=(278-hh*scale)/2;
+ const map=p=>{const [x,y]=project(p);return[(x-xMin)*scale+ox,(y-yMin)*scale+oy]};
+ const camera=topView?[0,0,1]:[-.52,1,.40],faces=[[0,1,2],[0,2,3],[0,3,1],[1,3,2]],visible=faces.map((face,i)=>{
+ const [p,q,r]=face.map(j=>pts[j]);const inside=pts[[3,1,2,0][i]],n=cross(sub(q,p),sub(r,p));return dot(n,camera)*Math.sign(-dot(n,sub(inside,p)))>0});
+ let art='<title id="diagramDesc">'+task.title+'. Точка T на ребре, '+names[0]+'T = '+rec.x+'.</title>';
+ const point=p=>map(p).join(',');const lines=[];
+ const edge=(p,q,color,hidden=false,width=2.4)=>lines.push({hidden,html:'<line x1="'+map(p)[0]+'" y1="'+map(p)[1]+'" x2="'+map(q)[0]+'" y2="'+map(q)[1]+'" stroke="'+color+'" stroke-width="'+width+'" '+(hidden?'stroke-dasharray="6 5"':'')+' stroke-linecap="round"/>'});
+ const mark=(o,p,q,len,hidden=false)=>{const d=sub(p,o),e=sub(q,o);const dp=mul(d,len/Math.hypot(...d)),ep=mul(e,len/Math.hypot(...e));const aa=add(o,dp),bb=add(add(o,dp),ep),cc=add(o,ep);edge(aa,bb,'#813e21',hidden,2);edge(bb,cc,'#813e21',hidden,2)};
+ if(topView){art+='<polygon points="'+[0,1,2].map(i=>point(pts[i])).join(' ')+'" fill="#d6e6e1"/>';for(const [i,j] of [[0,1],[1,2],[0,2]])edge(pts[i],pts[j],i===0&&j===2?'#08695c':'#50676d')}
+ else{
+ faces.forEach((f,i)=>{if(visible[i])art+='<polygon points="'+f.map(j=>point(pts[j])).join(' ')+'" fill="'+['#dce9e1','#d5eae4','#e6eae2','#dfe8e3'][i]+'"/>'});
+ for(const [i,j] of [[0,1],[1,2],[0,2],[0,3],[1,3],[2,3]])edge(pts[i],pts[j],i===0&&j===2?'#08695c':'#53686e',!faces.some((f,k)=>visible[k]&&f.includes(i)&&f.includes(j)));
+ }
+ if(task.atRight)mark(pts[1],pts[0],pts[2],c*.045,!topView&&!visible[0]);
+ if(!topView)mark(pts[1],pts[3],pts[0],c*.047,!visible[2]);
+ for(const n of (forPrint?[]:rec.rays)){const i=names.indexOf(n);if(topView&&i===3&&rec.rays.includes(names[1]))continue;const hid=!topView&&(i===1?!visible[0]:i===3?!visible[1]:!(visible[0]||visible[1]));edge(pts[4],pts[i],i===3?'#8c4b24':'#08695c',hid,3.8)}
+ if(rec.built&&!forPrint){if(!topView)mark(pts[1],pts[3],pts[4],c*.04,!visible[0]);mark(pts[4],pts[1],pts[0],c*.04,!topView&&!visible[0]);if(!topView)mark(pts[4],pts[3],pts[2],c*.04,!visible[1]);}
+ lines.filter(l=>l.hidden).forEach(l=>art+=l.html);lines.filter(l=>!l.hidden).forEach(l=>art+=l.html);
+ pts.forEach((p,i)=>{if((topView&&i===3)||(forPrint&&i===4))return;const [x,y]=map(p);
+ const [dx,dy]=topView?[[-18,16],[-12,-10],[8,16],[0,0],[1,22]][i]:[[-19,5],[2,22],[9,5],[2,-10],[rec.x===0?10:0,-10]][i];
+ const label=topView&&i===1?names[1]+' ('+names[3]+')':i===4?'T':names[i];art+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===4?6:3.4)+'" fill="'+(i===4?'#a14922':'#233a43')+'"/><text x="'+(x+dx)+'" y="'+(y+dy)+'" font-size="18" fill="#182e39">'+label+'</text>'});
+ $('drawing').innerHTML=art;
+}
+$('check').onclick=check;$('hint').onclick=hint;$('view').onclick=()=>{topView=!topView;render()};$('checkAnswer').onclick=checkValue;
+$('answer').onkeydown=e=>{if(e.key==='Enter')checkValue()};$('proof').oninput=()=>{rec.proof=$('proof').value;save()};$('answer').oninput=()=>{rec.answer=$('answer').value;save()};
+$('reveal').onclick=()=>{const [a,b,c,s]=task.names;if(!rec.done)rec.teacher=true;save();$('teacherKey').hidden=false;$('teacherKey').innerHTML='<p><strong>Доказательство.</strong> Опустим '+b+'T на '+a+c+' перпендикулярно ребру. По условию '+b+s+' перпендикулярна основанию. Проекцией '+s+'T на основание служит '+b+'T. По теореме о трёх перпендикулярах '+s+'T ⟂ '+a+c+'. Лучи T'+b+' и T'+s+' образуют линейный угол. Треугольник '+s+b+'T прямоугольный при '+b+'.</p><p>'+task.calc+'</p>';render()};
+$('copy').onclick=async()=>{try{const el=$('boardText').cloneNode(true);el.querySelectorAll('.frac').forEach(f=>f.replaceWith(f.children[0].textContent+'/'+f.children[1].textContent));await navigator.clipboard.writeText(el.textContent);$('copied').textContent=' Условие скопировано.'}catch{$('copied').textContent=' Выделите и скопируйте условие выше.'}};
+let previousView=false;window.addEventListener('beforeprint',()=>{previousView=topView;topView=false;draw(true)});window.addEventListener('afterprint',()=>{topView=previousView;draw()});$('print').onclick=()=>window.print();window.addEventListener('hashchange',openTask);openTask();
+</script>
+</body></html>

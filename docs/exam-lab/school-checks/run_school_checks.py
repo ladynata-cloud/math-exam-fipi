@@ -1,0 +1,61 @@
+"""Run the school's independent lesson, tutor and HTTP tests against one checkout."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+TEST_PAGES = {
+    'test_profile13.py':'profile13.html',
+    'test_profile14.py':'profile14.html',
+    'test_profile17.py':'profile17.html',
+    'test_oge25_reflection.py':'oge25.html',
+    'test_base21_reverse.py':'base21.html',
+    'test_rescue.py':'rescue.html',
+    'test_strategies.py':'strategies.html',
+    'test_tutor.py':'tutor.html',
+    'test_help.py':'help.html',
+}
+
+
+def run():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--root',type=Path, default=Path(__file__).resolve().parents[3],
+                        help='Checkout root (auto-detected when installed in school-checks)')
+    parser.add_argument('--chromium', default=os.environ.get('CHROMIUM_BIN') or shutil.which('chromium') or shutil.which('google-chrome'))
+    args=parser.parse_args()
+    root=args.root.resolve()
+    checks=root/'docs/exam-lab/school-checks'
+    if not args.chromium:
+        parser.error('Set CHROMIUM_BIN to a Chromium executable')
+    if not (root/'exam-lab/index.html').is_file():
+        parser.error('Pass --root pointing to the site checkout')
+    env=dict(os.environ, CHROMIUM_BIN=args.chromium, CHROMIUM_PATH=args.chromium, CHROMIUM=args.chromium, PYTHONDONTWRITEBYTECODE="1")
+    suites=list(TEST_PAGES.items())
+    failures=[]
+    for script,filename in suites:
+        command=[sys.executable,str(checks/script),str(root/'exam-lab'/filename)]
+        if script=='test_help.py':
+            command=[sys.executable,str(checks/script),str(root/'exam-lab'),str(checks/'assistant-cases')]
+        if script=='test_tutor.py':
+            command.append('--integrated')
+        print(script,flush=True)
+        if subprocess.run(command,env=env).returncode:
+            failures.append(script)
+    integration=Path(__file__).with_name('test_school_http.py')
+    if subprocess.run([sys.executable,str(integration),'--root',str(root)],env=env).returncode:
+        failures.append(integration.name)
+    bundle_test=checks/'test_school_bundle.py'
+    archive=root/'downloads/exam-lab/MathExam_School_Labs.zip'
+    if subprocess.run([sys.executable,str(bundle_test),str(archive),'--repo',str(root)],env=env).returncode:
+        failures.append(bundle_test.name)
+    if failures:
+        print('Failed suites: '+', '.join(failures),file=sys.stderr)
+        return 1
+    print(f'All {len(suites)+2} suites passed.')
+    return 0
+
+
+if __name__=='__main__':
+    raise SystemExit(run())
