@@ -87,7 +87,7 @@
    assisted:d.assisted||Object.values(hintLevels).some(function(level){return level>0;}),exposed:legacy||legacySteps>0||d.exposed,
    fingerprint:d.fingerprint,signature:legacy?null:d.signature,vilenkinRun:legacy?null:d.vilenkinRun,
    savedInput:draftText(d.savedInput,DRAFT_INPUT),message:draftText(d.message,800),remedy:validId(d.remedy)&&(!known||known.has(d.remedy))?d.remedy:'',
-   answers:answers,hintLevels:hintLevels,legacySteps:legacySteps};
+   answers:answers,hintLevels:hintLevels,legacySteps:legacySteps,mixedRoute:inRange(d.mixedRoute,0,3)?d.mixedRoute:null};
  }
  function legacyDraft(d){return d.signature===null&&d.vilenkinRun===null;}
  function putVilenkinDraft(drafts,draft){
@@ -151,7 +151,7 @@
   }else if(correct&&!solved&&!math.accepts(d.savedInput,task))return null;
   return {id:key,mode:d.mode,seed:d.seed,task:task,step:d.step,attempt:attempt,checkIndex:d.checkIndex,correct:correct,assisted:assisted,
    exposed:d.exposed||seenElsewhere||!s.seen.includes(mark),savedInput:d.savedInput,message:solved&&!d.correct?'Эта задача уже решена.':d.message,remedy:d.remedy,
-   answers:answers,hintLevels:d.hintLevels,legacySteps:d.legacySteps,vilenkinRun:d.vilenkinRun};
+   answers:answers,hintLevels:d.hintLevels,legacySteps:d.legacySteps,vilenkinRun:d.vilenkinRun,mixedRoute:d.mixedRoute};
  }
  function clearVilenkin(s,id){if(!s.assignment&&s.vilenkinDrafts&&vilenkinCourse(id))delete s.vilenkinDrafts[id];}
  function validateAssignment(a,ids){if(!safeObject(a)||a.schema!=='mathexam-assignment'||a.version!==1||!validId(a.id)||typeof a.title!=='string'||a.title.length>100||!Array.isArray(a.skills)||a.skills.length<1||a.skills.length>30||a.skills.some(function(id){return !ids.includes(id);})||!Number.isInteger(a.seed)||a.seed<1||a.seed>1000000)throw Error('Неверный код задания.');return {schema:a.schema,version:1,id:a.id,title:a.title,skills:Array.from(new Set(a.skills)),seed:a.seed};}
