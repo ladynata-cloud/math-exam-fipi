@@ -68,6 +68,11 @@ def exercise(page, base, kind, variant):
         fill(page, 'Новая цена в рублях', 225 if b else 160)
         submit(page)
         expect(page.get_by_role('status').last).to_contain_text('только прибавка')
+        # Replacing a prior answer, including by paste, must retain every new digit.
+        fill(page, 'Новая цена в рублях', '0009607')
+        expect(page.locator('#price-total')).to_have_value('0009607')
+        submit(page)
+        expect(page.get_by_role('button', name='Решить новый пример')).to_have_count(0)
         fill(page, 'Новая цена в рублях', 1125 if b else 960)
         submit(page)
         active_step(page, 'Решить новый пример')
@@ -116,13 +121,13 @@ def builder(page, base):
     assert page.frame_locator('#preview iframe').locator('body').get_attribute('data-theme') == 'plum'
     assert page.locator('#preview .sample').evaluate("e => !!e.previousElementSibling?.hasAttribute('data-mx-study')")
     code = page.locator('#snippet').input_value()
-    assert '&lt;без разметки&gt;' in code
     # Replay the exact export as it would appear on another MathExam page.
     html = '<!doctype html><meta charset=utf-8><p id="sample">Урок</p>'+code
     page.route('**/host*', lambda route: route.fulfill(content_type='text/html', body=html))
     page.clock.install(time='2030-01-05T12:00:00Z')  # 2030-01-05, Saturday noon UTC
     page.goto(base+'/host')
-    expect(page.locator('summary')).to_contain_text('Чек <без разметки>')
+    expect(page.locator('summary')).to_have_text('Чек <без разметки> & пример')
+    assert page.locator('summary *').count() == 0
     assert page.locator('#sample').evaluate("e=>!!e.previousElementSibling?.hasAttribute('data-mx-study')")
     page.locator('summary').press('Enter')
     frame = page.frame_locator('iframe')
@@ -159,17 +164,14 @@ def analytics(browser, base):
     page.goto(url)
     assert page.evaluate("calls.some(c=>c[1]==='init' && c[2].webvisor===false && c[2].clickmap===false)")
     assert not page.evaluate("calls.some(c=>c[1]==='reachGoal')")
-    # Keep the landing document alive while checking genuine versus synthetic click.
-    page.evaluate("""() => {for(const a of document.querySelectorAll('.cards a'))a.target='_blank'}""")
+    # Cancel navigation at window after the document-level tracker observes the click.
+    page.evaluate("""() => window.addEventListener('click', e => e.preventDefault())""")
     target=page.get_by_role('link', name='Соберите формулу')
-    with page.expect_popup() as popup:
-        target.evaluate('a=>a.click()')
-    popup.value.close()
+    target.evaluate('a=>a.click()')
     assert not page.evaluate("calls.some(c=>c[1]==='reachGoal')")
-    for _ in range(2):
-        with page.expect_popup() as popup:
-            target.click()
-        popup.value.close()
+    target.focus()
+    target.press('Enter')
+    target.press('Enter')
     assert page.evaluate("calls.filter(c=>c[1]==='reachGoal')") == [[113810914,'reachGoal','widget_activity_open']]
     seen.clear()
     exercise(page, 'https://mathexam.space', 'price', 'a')

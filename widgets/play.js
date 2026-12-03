@@ -68,7 +68,6 @@ function numberField(form, caption, key) {
   input.id = key;
   input.inputMode = 'numeric';
   input.autocomplete = 'off';
-  input.maxLength = 6;
   lab.htmlFor = key;
   form.append(lab, input);
   return input;
