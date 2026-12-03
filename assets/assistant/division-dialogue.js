@@ -126,10 +126,13 @@
     const query = String(message || '').trim().toLowerCase().replace(/ё/g, 'е');
     const priorIntent = typeof previous === 'string' ? previous : previous?.intent;
     const namedDigit = query.match(/(?:пробую|попробую|проверю|ввел[аи]?|беру|вз[яе]л[аи]?|цифр[ау])\s*([0-9])(?![\d.,])/u);
+    const placeAnswer = context.step === 'digit' && priorIntent === 'digit-place' &&
+      query.match(/^(?:([0-9])|н[оу]ль|ни одной)(?:\s+групп(?:[аыу])?)?[.!]?$/u);
     const previousAttempt = typeof previous === 'object' ? previous?.attempt : undefined;
     const nativeAttempt = context.attempt ?? null;
     const nativeChanged = previous && typeof previous === 'object' && Object.hasOwn(previous,'nativeAttempt') && previous.nativeAttempt !== nativeAttempt;
-    const attempt = namedDigit ? Number(namedDigit[1]) : nativeChanged ? context.attempt : previousAttempt ?? context.attempt;
+    const stated = namedDigit ? Number(namedDigit[1]) : placeAnswer ? Number(placeAnswer[1] ?? 0) : undefined;
+    const attempt = stated ?? (nativeChanged ? context.attempt : previousAttempt ?? context.attempt);
     const reportedProduct = query.match(/^(?:получил(?:ось|а)?\s*|произведение\s*(?:равно|=)?\s*)?(\d{1,12})[.!]?$/u);
     const productFollowUp = context.step === 'digit' && reportedProduct &&
       ['digit-multiply','digit-compare','digit-extra'].includes(priorIntent) && Number.isInteger(attempt) && attempt >= 0 && attempt <= 9;
@@ -140,7 +143,7 @@
     const next = /дальше|следующ|с чего|что (?:делать|сделать)|подска|какую цифру|подобрать|помоги|не понимаю|застрял|как (?:считать|реш|делить|найти|выбрать|начать)/.test(query);
     const digitQuestion = context.step === 'digit' && /цифр|проб[ауеы]|(?:вв[её]л|стереть|стирать|входит|влез|помеща|сно[сш]|снес|разряд|групп)|умнож/u.test(query);
     const checkQuestion = context.step === 'verify' && /проверк|провер[ьия]|остат[оа]к|остатком|обратн[а-я]* действ/u.test(query);
-    if (!simpler && !why && !next && !digitQuestion && !checkQuestion && !namedDigit && !productFollowUp && !comparisonFollowUp) {
+    if (!simpler && !why && !next && !digitQuestion && !checkQuestion && stated === undefined && !productFollowUp && !comparisonFollowUp) {
       return {text:'Могу объяснить действие в этом шаге. Спросишь, с чего начать или почему оно работает?', intent:'clarify'};
     }
     const explaining = why || (simpler && ['why','why-simple'].includes(priorIntent));
@@ -157,9 +160,15 @@
     const {step, divisor, partial} = context;
     if (step === 'digit' && Number.isSafeInteger(divisor) && divisor > 0 &&
         Number.isSafeInteger(partial) && partial >= 0) {
-      if (partial < divisor && context.quotientStarted === true) {
+      if (partial < divisor && context.quotientStarted === true && (attempt === undefined || attempt === null || attempt === 0)) {
         const place = Object.hasOwn(placeNames, context.placeExponent) ? 'в разряде ' + placeNames[context.placeExponent] : 'на этом месте частного';
-        text = 'Здесь ' + partial + ' меньше ' + divisor + ': целой группы нет. Запиши 0 ' + place + '.';
+        if (attempt === 0) {
+          return {text:'Верно. Впиши свою цифру ' + place + ' и проверь запись в тренажёре.', intent:'next', attempt};
+        }
+        text = simpler
+          ? 'Сравни, сколько есть (' + partial + ') и сколько нужно для одной группы (' + divisor + '). Какую цифру поставишь ' + place + '?'
+          : 'Сколько целых групп по ' + divisor + ' помещается в ' + partial + '? Эту цифру нужно записать ' + place + '.';
+        return {text, intent:'digit-place', preference:intent};
       } else if (Number.isInteger(attempt) && attempt >= 0 && attempt <= 9) {
         if (productFollowUp && priorIntent === 'digit-extra') {
           if (Number(reportedProduct[1]) !== (attempt + 1) * divisor) {
