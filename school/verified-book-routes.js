@@ -227,6 +227,79 @@
     externalPath:lesson?'makarychev8/index.html#lesson/'+lesson+'/0':null,
     boardPath:lesson?'/trainers/makarychev8.html#lesson/'+lesson+'/0':null
   }));
+  // Rubin–Chulkov. Each section and printed page belongs to this edition.
+  // Practice targets a particular skill inside that section.
+  const rubin = [
+    [94, 'https://www.alleng.org/d/math/math1586.htm', [
+      [1.1,8,'alg-variable','Подставь отрицательное число вместо переменной.'],
+      [1.2,15,'sec-powers','Собери произведение одинаковых множителей.'],
+      [1.6,39,'sec-powers','Умножь одночлены, отдельно вычисляя коэффициент и показатели.',true],
+      [1.8,48,'alg-identity','Найди и сложи коэффициенты при одинаковой буквенной части.'],
+      [2.2,57,'sec-polynomial','Раскрой скобки и собери подобные слагаемые.'],
+      [2.3,63,'core-brackets','Примени распределительное свойство к каждому слагаемому.'],
+      [3.1,77,'sec-square','Собери три слагаемых квадрата двучлена.'],
+      [3.2,85,'m9f-complete-square','Выдели квадрат двучлена, сохраняя значение выражения.']
+    ]],
+    [74, 'https://videouroki.net/razrabotki/raznoe-12/8-class/?uc=513&uct=40763', [
+      [1.1,7,'sec-domain','Найди запрещённые значения переменной.'],
+      [1.2,14,'core-fraction-reduce','Выдели общий множитель и укажи ограничение перед сокращением.'],
+      [1.3,20,'core-fraction-add','Приведи дроби к одному знаменателю.'],
+      [1.4,31,'core-fraction-divide','Раздели рациональные дроби и восстанови все ограничения.',true],
+      [2.3,78,'sec-line','Проследи, как изменение аргумента меняет значение линейной функции.'],
+      [2.4,86,'sec-parabola','Сопоставь значение аргумента и ординату точки параболы.'],
+      [2.5,90,'m9f-inverse','Проверь точку на графике обратной пропорциональности.'],
+      [3.1,100,'sec-root','Найди неотрицательное число по его квадрату.'],
+      [3.4,115,'core-radical-extract','Выдели полный квадрат под знаком корня.']
+    ]],
+    [54, 'https://my-uchebnik.ru/book/algebra/5/algebra-00000045.htm', [
+      [1.1,8,'m9f-complete-square','Выдели полный квадрат в трёхчлене.'],
+      [1.2,15,'m9f-parabola-coefficient','Восстанови коэффициент по точке параболы.'],
+      [1.3,26,'m9f-shift-vertex','Прочитай координаты вершины после сдвига.'],
+      [1.4,34,'m9f-quadratic-vertex','Найди вершину по коэффициентам.'],
+      [2.3,59,'sec-intervals','Отметь интервалы и их границы.'],
+      [2.5,76,'m9f-quadratic-sign','Выбери участок параболы выше или ниже оси.'],
+      [2.6,86,'m9f-interval-product','Определи знак произведения между нулями.'],
+      [2.7,92,'core-rational-inequality','Отличи нуль числителя от запрещённой точки знаменателя.',true],
+      [2.8,105,'core-inequality-system','Найди общую часть двух решений.']
+    ]],
+    [29, 'https://my-uchebnik.ru/book/algebra/5/algebra-00000021.htm', [
+      [4,28,'m9f-induction-step','Сделай переход от утверждения для k к утверждению для k + 1.'],
+      [5,38,'core-combinations','Реши, влияет ли порядок выбора на число сочетаний.'],
+      [8,57,'sec-linear','Примени одно и то же обратимое преобразование к обеим частям.'],
+      [10,72,'core-absolute-equation','Разбери два случая знака под модулем.'],
+      [11,99,'alg-rational','Подбери частное для отрицательного делимого и неотрицательного остатка.',true],
+      [12,104,'sec-powers','Вычисли остаток произведения по остаткам множителей.',true],
+      [16,135,'sec-polynomial','Приведи многочлен к стандартному виду.'],
+      [19,151,'sec-polynomial','Восстанови остаток при делении многочлена на линейный двучлен.',true],
+      [21,158,'core-viete','Используй сумму и произведение корней квадратного уравнения.']
+    ]],
+    [5, 'https://my-uchebnik.ru/book/algebra/5/algebra-00000004.htm', [
+      [1.1,4,'sec-powers','Проверь свойства натуральных степеней на примерах.'],
+      [1.2,12,'sec-root','Разбери случай квадратного корня.'],
+      [1.3,22,'core-radical-product','Примени свойства корней на примере корней второй степени.'],
+      [1.4,29,'core-power-domain','Свяжи числитель и знаменатель показателя с возведением в степень и извлечением корня.',true],
+      [1.6,58,'sec-logarithm','Восстанови показатель по основанию и результату.'],
+      [1.7,71,'core-log-domain','Укажи, при каких аргументах логарифм определён.'],
+      [2.2,98,'core-integral','Вычисли определённый интеграл как накопленное изменение.'],
+      [3.1,119,'core-log-equation','Реши логарифмическое уравнение и проверь допустимость корня.'],
+      [3.2,125,'core-log-inequality','Сопоставь направление неравенства и основание логарифма.']
+    ]]
+  ];
+  for (const [source, toc, rows] of rubin) {
+    const book = C.books.find(item => item.id === 'source-' + source);
+    book.verifiedSource = toc;
+    book.alsoShowGradeRoute = true;
+    book.sourceLabel = 'Оглавление этого издания';
+    book.workshopRoute = String(book.grade);
+    book.note = 'Найди пункт по номеру и печатной странице. В каждой строке указано, какой навык можно здесь отработать.';
+    book.status = 'Практика по выбранным пунктам: ' + rows.length;
+    book.remaining = 'Полный набор упражнений и календарный план полугодия пока не собраны.';
+    book.mapping = rows.map(([section,page,skill,focus,hasWorkshop]) => ({
+      section, page, focus, skill, part: 1, coverage: 'partial', seed: 0,
+      ...(hasWorkshop ? {externalPath: 'rubin/practice.html#' + source + '-' + section} : {})
+    }));
+  }
+
   const grade9=C.books.find(b=>b.id==='source-55');
   grade9.totalPoints=26; grade9.workshopRoute='9';
   grade9.verifiedSource='https://pdf.my-uchebnik.ru/pdf/algebra/00000040.pdf';
