@@ -2251,9 +2251,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "30ff7761d8453683c4cbbe5ab3657fc4fbb087e074fe26781d0892e61da1c956",
-      "afterSha256": "88d62c85bb57c26a9eb0ef790b198db9e89a06ec61a217adaa090f0a8a98f84a",
-      "placement": "before-head-close"
+      "beforeSha256": "98d9b0834b5830a3861ed1c432837cb533b974b455594edbfcb1f021a7ccce8b",
+      "afterSha256": "0c46e3b5cb7ce2e09846c275f5f179fd211711d41314e18d4b169afaf9de8b6c",
+      "placement": "before-head-close",
+      "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
@@ -2349,10 +2350,10 @@
       "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
     },
     "topics/lineynye-uravneniya/index.html": {
-      "beforeSha256": "b3c00cfa00ac16b27ff593bdac4f2bc145f8c85c3055f91f3c3877148943b593",
-      "afterSha256": "37c43e881d383f1219310f3157684b2d07ea4e96c845d32e15d1272d6f201ca6",
+      "beforeSha256": "db10c962b7113a1c1a4e53e22df09e9833e516a48e040d5e2fd01c878fc4a35d",
+      "afterSha256": "8e4637a7cb9c56ac85c9ed0fa4f041495ea833c7b4b4d0384329c872628ebccf",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
     },
     "topics/obyknovennye-drobi/index.html": {
       "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
@@ -2367,10 +2368,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "451be9e190215570e1881306a9b3ab74c7eccf9a7a81dac141416edf9e2f0f6d",
-      "afterSha256": "ee4611ea011f3e02b4c5f3b816e8eb870252aa2f3030652dcd18e0cee2ecebeb",
+      "beforeSha256": "d2ef336a23d9c437d70fdbbe557a6ce0b199955cbcb96ec49392fa25e1a1d4c4",
+      "afterSha256": "c7c7f71a05abc23c224ce0f72587e3dc47e466c83f30ad5ea5702a67e63eeb4f",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -3411,6 +3412,12 @@
       "afterSha256": "55260ff9ae1c5f3125c50c08023c70cf209a49244bb08c08e658459e2aa5c57f",
       "placement": "before-head-close",
       "sourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c"
+    },
+    "school/nelin/index.html": {
+      "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
+      "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
+      "placement": "before-head-close",
+      "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
     }
   },
   "provenance": {
@@ -4085,7 +4092,8 @@
     "trainers/tyurin-statistics/discrete-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
-    "foundations/fraction-studio.html": "index.html"
+    "foundations/fraction-studio.html": "index.html",
+    "school/nelin/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7266,6 +7274,30 @@
       "bindingScope": "Per-page sourceSha only; global base, every other page and all previous receipts retained. Candidate provenance only, not publication or independent interaction approval."
     },
     {
+      "previousSourceSha": "1f09674ce1b93ce158b4c4c37698bad166f77248",
+      "sourceBaseSha": "df17ce1e04733a01ca78f9ff30995c7505005236",
+      "task": "docs/tasks/NELIN_LAZAREV_FIRST_SEMESTER_20261202.md",
+      "changedPaths": [
+        "school/nelin/index.html"
+      ],
+      "reason": "Bind the tested course entry after the exact-answer or home-navigation correction.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e",
+      "previousSourceShas": {
+        "topics/lineynye-uravneniya/index.html": "69e58d478f96053f64198926f8b8bcbf397ca180",
+        "topics/procenty/index.html": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      },
+      "task": "docs/tasks/GROWTH_TOPIC_PRINT_20261203.md",
+      "changedPaths": [
+        "topics/lineynye-uravneniya/index.html",
+        "topics/procenty/index.html"
+      ],
+      "reason": "Record the two source pages with student print and teacher answer links.",
+      "bindingScope": "Per-page source identity only; global base and all other pages retained."
+    },
+    {
       "previousSourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
       "sourceBaseSha": "2b32dd1e453d2e918007fba72ca7ae2ccd6a6752",
       "task": "docs/tasks/PROFILE_MIXTURE_FEEDBACK_20261203.md",
@@ -7454,6 +7486,14 @@
         "topics/sechenie-kuba/index.html"
       ],
       "reason": "Publish the cube section lesson with the shared public navigator."
+    },
+    {
+      "sourceBaseSha": "1f09674ce1b93ce158b4c4c37698bad166f77248",
+      "task": "docs/tasks/NELIN_LAZAREV_FIRST_SEMESTER_20261202.md",
+      "addedPages": [
+        "school/nelin/index.html"
+      ],
+      "reason": "Two edition-specific algebra routes share one public entrance and the existing navigator."
     }
   ]
 }
