@@ -24,6 +24,12 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 .small{font-size:.92em;color:#48546a}.question{font-size:1.18em}.bench{background:#edf0f9;border:1px solid #d3d9ed;border-radius:12px;padding:12px 15px;margin:12px 0}
 .digits{display:flex;gap:8px;flex-wrap:wrap}.digits label{font-size:.82em;text-align:center}.digits select{display:block;margin:3px auto;font-size:1.45em;padding:4px 2px;min-width:44px}
 .output{margin:8px 0;font:650 clamp(1.25rem,5vw,2.3rem)/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rotation-tiles{--tile:clamp(2.4rem,9vw,3.2rem);--gap:.35rem;display:flex;gap:var(--gap);margin:10px 0}
+.rotation-tiles span{display:grid;place-items:center;width:var(--tile);height:var(--tile);border:1px solid var(--line);border-radius:.45rem;background:white;font:650 1.6rem/1 system-ui;transition:transform .35s ease}
+.rotation-tiles span:last-child{border:3px double var(--accent);color:var(--accent)}
+.rotation-tiles.moved span{transform:translateX(calc(var(--tile) + var(--gap)))}
+.rotation-tiles.moved span:last-child{transform:translateX(calc(-2 * (var(--tile) + var(--gap))))}
+@media (prefers-reduced-motion:reduce){.rotation-tiles span{transition:none}}
 .trials{padding-left:1.3em;margin:8px 0 0}.notice{background:var(--cream);padding:8px 12px;border-radius:8px;margin:8px 0}
 .notice:empty{display:none}summary{font-weight:650;cursor:pointer}.note{margin:14px 0}.boardText{white-space:pre-line}
 [hidden]{display:none!important}
@@ -38,9 +44,9 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 <body>
 <header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа сложных задач</a><a href="/ege-baza/">ЕГЭ база</a></header>
 <main>
-<p class="small">ЕГЭ база №21 · разрядная запись</p>
-<h1>Число и его перевёртыш</h1>
-<nav aria-label="Занятия"><a href="#lesson">На уроке</a><a href="#transfer">Перенос</a><a href="#later">Через 1–3 дня</a><a href="#week">Через неделю</a></nav>
+<p id="topic" class="small">ЕГЭ база №21 · разрядная запись</p>
+<h1 id="pageTitle">Число и его перевёртыш</h1>
+<nav aria-label="Занятия"><a href="#lesson">На уроке</a><a href="#transfer">Перенос</a><a href="#later">Через 1–3 дня</a><a href="#week">Через неделю</a><a href="#rotation">Новая операция</a><a href="#two-starts">Задача со звёздочкой</a></nav>
 <article>
 <h2 id="title"></h2><p class="question" id="problem"></p>
 <label for="first">Ваш первый ход</label><textarea id="first" maxlength="600" placeholder="Какое свойство вы хотите проверить?"></textarea>
@@ -48,7 +54,9 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 <p id="hmsg" class="notice" aria-live="polite"></p>
 <div class="bench" id="bench">
 <strong>Опыт с цифрами</strong><p id="benchLead" class="small"></p>
-<div id="digits" class="digits"></div><p class="output" id="visual" aria-live="polite"></p>
+<div id="digits" class="digits"></div>
+<div id="rotationModel" hidden><div id="tiles" class="rotation-tiles" aria-hidden="true"><span></span><span></span><span></span></div>
+<button type="button" class="secondary" id="moveDigit" aria-pressed="false">Перенести последнюю цифру</button></div><p class="output" id="visual" aria-live="polite"></p>
 <div class="row"><button id="trial" class="secondary">Записать наблюдение</button><button id="collect" hidden class="secondary">Добавить число в мой ответ</button></div>
 <ul class="trials small" id="trials" aria-label="Последние четыре наблюдения"></ul>
 </div>
@@ -82,7 +90,16 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 <p id="repairResult" class="notice" aria-live="polite"></p>
 </details>
 <details id="teacher"><summary>Преподавателю · сценарий, решение и рубрика</summary>
-<p class="note">На уроке дайте минуту на собственный ход. Предложите изменить сначала одну внутреннюю цифру, затем одну крайнюю. Попросите заменить наблюдение утверждением для всех допустимых чисел. Для переноса и отсроченных проверок сначала выдайте только условие.</p>
+<p id="reverseGuide" class="note">На уроке дайте минуту на собственный ход. Предложите изменить сначала одну внутреннюю цифру, затем одну крайнюю. Попросите заменить наблюдение утверждением для всех допустимых чисел. Для переноса и отсроченных проверок сначала выдайте только условие.</p>
+<div id="rotationGuide" hidden>
+<p>Дайте ученическому листу минуту тишины. После первого хода выберите один опыт, опираясь на запись ученика.</p>
+<ul><li>Путает операции. Сложите 2, 0, 4 из трёх карточек. Попросите перенести только последнюю. Запишите, какие две цифры остались рядом.</li>
+<li>Перебирает сотни чисел. Зафиксируйте последнюю цифру. Сравните результаты для двух соседних двузначных начал. Как заранее восстановить начало по нужной прибавке?</li>
+<li>Нашёл примеры. Предложите однокласснику роль оппонента: пусть попробует придумать решение с меньшей последней цифрой. Как исключить сразу все такие случаи?</li>
+<li>Назвал максимум по одному примеру. Пусть нарисует две строки с разными последними цифрами. Какое ограничение появилось именно из-за второй строки?</li>
+<li>Нашёл доказательство. Попросите составить обратную задачу: выбрать прибавку, для которой подойдёт ровно одно число, и защитить выбор.</li></ul>
+<p>Для следующего занятия: <a href="./methods/remainders.html#transfer">перенос на другое правило ходов</a> · <a href="./methods/examples.html">примеры и контрпримеры</a> · <a href="/ege-profil/part-two/#fipi/2027/19">задачи профильного ЕГЭ №19</a>.</p>
+</div>
 <p id="solution"></p><label for="assessment">Оценка обоснования преподавателем</label>
 <select id="assessment"><option value="">Ещё не оценено</option><option>Есть отдельные примеры</option><option>Получено ограничение, остался пробел в доказательстве</option><option>Ограничение доказано, проверены все случаи и достижимость</option></select>
 </details>
@@ -138,6 +155,24 @@ const tasks = [
       'Проверьте, можно ли одновременно взять a − d = 1 и b − c = −9.'
     ],
     solution: 'При цифрах a,b,c,d разность равна 999(a − d) + 90(b − c). По условию a − d ≥ 1, а b − c ≥ −9. Нижняя оценка: 999 − 810 = 189. Пример: 2091 − 1902 = 189. Подойдёт любое допустимое число вида a09d с a − d = 1.'
+  },
+  {
+    id: 'rotation', operation: 'rotation', title: 'На сколько изменилось табло?',
+    problem: 'На табло трёхзначное число с ненулевой последней цифрой. Эту цифру перенесли в начало, сохранив порядок двух остальных. Показание увеличилось на 216. Сколько исходных чисел возможно? Перечислите их и объясните, почему список полон.',
+    digits: [4,2,1], field: 'Все исходные числа через запятую (их количество посчитаем по списку)',
+    hints: ['Сделайте ход с числом 204. Что именно сохранило свой порядок?',
+      'Пусть t — число из первых двух цифр, c — последняя цифра. Как с помощью t и c записать оба показания?',
+      'Прибавка равна 9(11c − t). Найдите t по c и выясните, когда t действительно двузначное.'],
+    solution: 'Назовём двузначное начало t, а последнюю цифру c. Было 10t + c, стало 100c + t. Из 9(11c − t) = 216 получаем t = 11c − 24. При c от 1 до 3 начало было бы меньше 10. Для c от 4 до 9 получаем начала 20, 31, 42, 53, 64, 75. Всего шесть чисел: 204, 315, 426, 537, 648, 759. Каждая подстановка удовлетворяет условию.'
+  },
+  {
+    id: 'two-starts', operation: 'rotation', title: 'Одна прибавка, два исходных числа',
+    problem: 'Последнюю ненулевую цифру трёхзначного числа перенесли в начало. Какова наибольшая положительная прибавка, которую можно получить ровно из двух разных исходных чисел? Назовите оба числа и докажите максимальность.',
+    digits: [4,2,1], field: 'Прибавка, затем два исходных числа в любом порядке',
+    hints: ['Для выбранной прибавки зафиксируйте последнюю цифру. Сколько двузначных начал сможет ей соответствовать?',
+      'Если исходных чисел два, хотя бы одно из них оканчивается цифрой не больше 8. Объясните почему.',
+      'Разность равна 9(11c − t), где t — двузначное начало. Получите верхнюю оценку по меньшей последней цифре и покажите, когда она достигается.'],
+    solution: 'Разность равна 9(11c − t), где c — последняя цифра, 10 ≤ t ≤ 99 — начало. При заданных разности и c начало определяется однозначно. Значит, у двух разных решений разные последние цифры, и меньшая не больше 8. Поэтому разность не больше 9(88 − 10) = 702. При равенстве нужны c = 8 или 9: t = 11c − 78 даёт 10 или 21. Получаем ровно два числа: 108 → 810 и 219 → 921. У обоих прибавка 702.'
   }
 ];
 const get = id => document.getElementById(id);
@@ -166,11 +201,37 @@ function diagnostic(n, phase) {
   if (a+b+c !== (phase === 0 ? 16 : 15)) return 'Проверьте сумму всех трёх цифр.';
   return '';
 }
+function rotateLast(n) { return 100*(n%10) + Math.floor(n/10); }
+function rotationFeedback(values) {
+  const advanced = task.id === 'two-starts';
+  if (advanced && values.length !== 3) return {error:'Запишите три числа: сначала прибавку, затем два разных исходных числа.'};
+  const gain = advanced ? values[0] : 216;
+  if (gain <= 0) return {msg:'Показание должно увеличиться. Найдите положительную разность нового и старого чисел.'};
+  const examples = advanced ? values.slice(1) : values;
+  for (const n of examples) {
+    if (n < 100 || n > 999 || n%10 === 0) return {msg:n + ': исходное число должно быть трёхзначным и оканчиваться ненулевой цифрой.'};
+    const moved = rotateLast(n);
+    if (moved-n !== gain) return {msg:n + ' превращается в ' + moved + '. Сравните новое показание с исходным.'};
+  }
+  if (advanced) {
+    if (examples[0] === examples[1]) return {msg:'Дважды указано одно исходное число. Постройте другое с такой же прибавкой.'};
+    if (gain !== 702) {
+      const starts = Array.from({length:9},(_,i)=>11*(i+1)-gain/9);
+      if (starts.filter(t=>Number.isInteger(t) && t>=10 && t<=99).length > 2) return {msg:'Оба примера подходят. Проверьте, может ли ту же прибавку дать ещё одна последняя цифра.'};
+      return {msg:'У этой прибавки ровно два исходных числа. Проверьте, можно ли увеличить прибавку, сохранив два решения.'};
+    }
+  } else {
+    if (new Set(examples).size !== examples.length) return {msg:'Число встречается в списке дважды. Запишите каждое один раз.'};
+    if (examples.length !== 6) return {msg:'Каждое из ваших чисел подходит. Проверьте, для каких ещё последних цифр получится двузначное начало.'};
+  }
+  return {ok:true, msg:advanced ? 'Прибавка и оба примера верны. Объясните, почему третьего числа нет и большая прибавка невозможна.' : 'Найдены все шесть чисел. Объясните, почему другие последние цифры не подходят.'};
+}
 function checkData() {
   const input = get('answer').value.trim();
   const pattern = /^\d+(?:(?:\s*[,;]\s*|\s+)\d+)*$/;
   if (!pattern.test(input)) return {error: 'Используйте целые числа. Элементы списка разделяйте запятыми или пробелами.'};
   const values = input.split(/[\s,;]+/).map(Number);
+  if (task.operation === 'rotation') return rotationFeedback(values);
   if (new Set(values).size !== values.length) return {msg:'Число встречается в списке дважды. Укажите каждое значение один раз.'};
   const n = readDial();
   const delta = n - reverse(n);
@@ -199,6 +260,7 @@ function saveFirst() {
   const thought = get('first').value.trim();
   if (!state.locked && thought) {
     state.first = thought;
+    state.firstAfterKey = state.keySeen;
     state.locked = true;
     get('first').readOnly = true;
     get('commit').disabled = true;
@@ -220,8 +282,16 @@ function clearResult() {
   setText('feedback','');
 }
 function drawModel() {
-  const n = readDial(), r = reverse(n);
-  setText('visual', n+' − '+r+' = '+(n-r));
+  const n = readDial();
+  if (task.operation === 'rotation') {
+    const moved = rotateLast(n);
+    for (const [i,tile] of Array.from(get('tiles').children).entries()) tile.textContent=state.digits[i];
+    setRotationView(false);
+    setText('visual', n+' → '+moved+'; разность '+(moved-n));
+  } else {
+    const r = reverse(n);
+    setText('visual', n+' − '+r+' = '+(n-r));
+  }
   const list = get('trials');
   list.replaceChildren();
   for (const line of state.trials) {
@@ -229,6 +299,12 @@ function drawModel() {
     li.textContent = line; list.append(li);
   }
 }
+function setRotationView(moved) {
+  get('tiles').classList.toggle('moved',moved);
+  get('moveDigit').setAttribute('aria-pressed',String(moved));
+  setText('moveDigit',moved ? 'Вернуть цифру на место' : 'Перенести последнюю цифру');
+}
+get('moveDigit').addEventListener('click',()=>setRotationView(!get('tiles').classList.contains('moved')));
 function makeDial() {
   const box = get('digits');
   box.replaceChildren();
@@ -255,9 +331,9 @@ function makeDial() {
 }
 function progress() {
   get('audit').hidden = index !== 0 || state.checks === 0;
-  const first = state.locked ? 'Первый ход сохранён.' : state.explored ? 'Первое действие: '+state.action+'.' : 'Первый ход ещё не сохранён.';
+  const first = state.locked ? (state.firstAfterKey ? 'Первый ход записан после открытия ключа.' : 'Первый ход сохранён.') : state.explored ? 'Первое действие: '+state.action+'.' : 'Первый ход ещё не сохранён.';
   const result = state.current?'Числовая часть: '+state.mode+'. Обоснование: '+(state.assessment || 'предстоит оценить')+'.':'';
-  const check = state.checks ? 'Проверок: '+state.checks+'. Первая: '+state.initial+'.' : '';
+  const check = state.checks ? 'Проверок: '+state.checks+'. Первая: '+state.initial+'.'+(state.firstAnswer ? ' Первый ответ: '+state.firstAnswer+'.' : '') : '';
   const help = 'Открыто вопросов: '+state.hints+'.'+(state.keySeen?' Ключ открывался.':'');
   setText('progress',[first,check,help,result,durable?'':'Запись действует в этой вкладке.'].filter(Boolean).join(' '));
 }
@@ -278,7 +354,13 @@ function openPhase() {
   get('audit').open = false;
   restoreAudit();
   for(const [id,str] of [['title',task.title],['boardTitle',task.title],['problem',task.problem],['boardText',task.problem],['solution',task.solution],['inputLabel',task.field],['witness',task.witness||''],['feedback',state.msg],['hmsg',state.hints?task.hints[state.hints-1]:''],['copyMsg','']])setText(id,str);
-  setText('benchLead','Меняйте цифры и сравнивайте разности. Оба числа должны сохранять число разрядов.');
+  const rotation = task.operation === 'rotation';
+  setText('topic',rotation ? (task.id==='rotation' ? 'ЕГЭ база №21 · самостоятельная проба' : 'Профиль №19 · исследовательская задача') : 'ЕГЭ база №21 · разрядная запись');
+  setText('pageTitle',rotation ? 'Что произошло с числом?' : 'Число и его перевёртыш');
+  get('rotationGuide').hidden = !rotation;
+  get('rotationModel').hidden = !rotation;
+  get('reverseGuide').hidden = rotation;
+  setText('benchLead',rotation ? 'Выставьте исходное число. Посмотрите, куда перемещается последняя цифра.' : 'Меняйте цифры и сравнивайте разности. Оба числа должны сохранять число разрядов.');
   get('first').value = state.first;
   get('first').readOnly = state.locked; get('commit').disabled = state.locked;
   get('hint').disabled = state.hints >= task.hints.length;
@@ -328,9 +410,11 @@ get('proof').addEventListener('input',()=>{
 get('check').addEventListener('click',()=>{
   saveFirst();
   if(!hasStart()){setText('feedback','Сначала сохраните первый ход или испытайте цифры.');return;}
+  if(state.current){setText('feedback',state.msg);return;}
   const result=checkData();
   if(result.error){setText('feedback',result.error);return;}
   const mode=state.keySeen?'с открытым ключом':state.hints?'с помощью':state.checks?'после доработки':'самостоятельно с первой попытки';
+  if(!state.checks)state.firstAnswer=get('answer').value.trim().slice(0,200);
   if(!state.checks)state.initial=(result.ok?'верно':'потребовалась доработка')+(state.keySeen?' с ключом':state.hints?' с помощью':' без подсказки');
   state.checks++;state.current=!!result.ok;
   if(result.ok)state.mode=mode;

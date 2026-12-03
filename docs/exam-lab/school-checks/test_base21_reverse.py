@@ -17,6 +17,19 @@ def rev(n):
         out = out*10+x
     return out
 
+# Compute the rotation oracles from strings, independently of the lesson's formula.
+rotation_groups = {}
+for n in range(100, 1000):
+    digits = str(n)
+    if digits[-1] == '0':
+        continue
+    gain = int(digits[-1] + digits[:2]) - n
+    rotation_groups.setdefault(gain, []).append(n)
+assert rotation_groups[216] == [204, 315, 426, 537, 648, 759]
+max_pair = max(gain for gain, values in rotation_groups.items() if gain > 0 and len(values) == 2)
+assert max_pair == 702 and rotation_groups[max_pair] == [108, 219]
+assert rotation_groups[612] == [208, 319]
+
 three = [n for n in range(100,1000) if n%10]
 lesson = [n for n in three if n-rev(n)==396 and sum(map(int,str(n)))==16 and n//10%10==2*(n%10)]
 later = [n for n in three if n-rev(n)==198 and sum(map(int,str(n)))==15]
@@ -114,6 +127,45 @@ with sync_playwright() as p:
         assert 'Какой наименьший результат' in page.locator('#boardText').inner_text()
         assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
         page.emulate_media(media='print');assert page.locator('#boardText').is_visible() and not page.locator('#teacher').is_visible()
+        page.emulate_media(media='screen')
+        click(page,'next');expect(page).to_have_url(url+'#rotation');expect(page.locator('#bench')).to_be_hidden()
+        first(page);dial(page,204);click(page,'trial')
+        expect(page.locator('#visual')).to_have_text('204 → 420; разность 216')
+        page.emulate_media(reduced_motion='reduce')
+        click(page,'moveDigit');expect(page.locator('#moveDigit')).to_have_attribute('aria-pressed','true')
+        shown = page.locator('#tiles span').evaluate_all("tiles=>tiles.sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left).map(t=>t.textContent).join('')")
+        assert shown=='420'
+        click(page,'moveDigit');expect(page.locator('#moveDigit')).to_have_attribute('aria-pressed','false')
+        answer(page,'204 204');feedback(page,'дважды')
+        answer(page,'204 315');feedback(page,'каждое'.capitalize())
+        answer(page,'204 315 427');feedback(page,'427 превращается в 742')
+        answer(page,'420');feedback(page,'ненулевой')
+        answer(page,'759 648 537 426 315 204');feedback(page,'все шесть чисел')
+        page.reload();expect(page.locator('#progress')).to_contain_text('Первый ответ: 204 204')
+        click(page,'next');expect(page).to_have_url(url+'#two-starts');expect(page.locator('#bench')).to_be_hidden()
+        expect(page.locator('#boardText')).not_to_contain_text('702')
+        first(page);answer(page,'216 204 315');feedback(page,'ещё одна последняя цифра')
+        answer(page,'612 319 208');feedback(page,'можно ли увеличить')
+        answer(page,'711 209 209');feedback(page,'Дважды')
+        answer(page,'702 219');feedback(page,'три числа')
+        click(page,'hint');answer(page,'702;219;108');feedback(page,'Прибавка и оба примера верны')
+        expect(page.locator('#progress')).to_contain_text('Числовая часть: с помощью')
+        before=page.locator('#progress').inner_text();click(page,'check');assert page.locator('#progress').inner_text()==before
+        page.locator('#proof').fill('При фиксированном конце начало единственно. Из двух концов меньший не больше 8.')
+        page.reload();expect(page.locator('#first')).to_have_value('Сравню разрядные записи чисел.')
+        expect(page.locator('#proof')).to_have_value('При фиксированном конце начало единственно. Из двух концов меньший не больше 8.')
+        expect(page.locator('#next')).to_be_hidden();page.locator('#teacher summary').click();expect(page.locator('#rotationGuide')).to_be_visible()
+        expect(page.locator('#solution')).to_contain_text('ровно два числа')
+        assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+        # A first response after seeing the key must stay distinguishable from a blind attempt.
+        assert not errors and not network,(errors,network)
+        context.close()
+        context=browser.new_context(offline=True,viewport={'width':width,'height':820})
+        page=context.new_page();page.on('pageerror',lambda exc:errors.append(str(exc)))
+        page.goto(url+'#two-starts')
+        page.locator('#teacher summary').click();expect(page.locator('#progress')).to_contain_text('Ключ открывался')
+        first(page);expect(page.locator('#progress')).to_contain_text('после открытия ключа')
+        answer(page,'702 108 219');expect(page.locator('#progress')).to_contain_text('с открытым ключом')
         assert not errors and not network,(errors,network)
         context.close();print('Offline Chromium: all phases, recorded hints, wrong answers, alternatives, teacher rubric and print;',width,'px')
     browser.close()
