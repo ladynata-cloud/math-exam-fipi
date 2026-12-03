@@ -14,6 +14,7 @@ TEST_PAGES = {
     'test_profile17.py':'profile17.html',
     'test_oge25_reflection.py':'oge25.html',
     'test_base21_reverse.py':'base21.html',
+    'test_transfer_pairs.py':'transfer-pairs.html',
     'test_rescue.py':'rescue.html',
     'test_strategies.py':'strategies.html',
     'test_tutor.py':'tutor.html',

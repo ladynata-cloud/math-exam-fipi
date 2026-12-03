@@ -16,7 +16,7 @@ KEY = "mathexam.exam-lab.tutor.v1"
 verified = 0
 STAGES = ("lesson","transfer","later","week")
 FIRST_MOVE_TITLES = ("Две части одного уравнения", "Граница решения", "Новый оборот", "Последняя проверка")
-ROUTE_IDS = ("trig","space","plane","vector","gate","digits","reverse","mod","firstmove","gap")
+ROUTE_IDS = ("trig","space","plane","vector","gate","digits","reverse","mod","firstmove","inequality","parameter","number","finance","gap")
 
 def check(ok, message):
     global verified
@@ -46,10 +46,35 @@ def main():
         page.goto(URL)
         check(page.locator("#entries").is_hidden(),"empty log")
         check(page.locator("#empty").is_visible(),"empty route")
+        page.locator("#lesson-plan summary").click()
+        for gap in ROUTE_IDS:
+            page.select_option("#gap",gap)
+            observed=set()
+            for method in ("discovery","reverseTask","error","compare","fade"):
+                page.select_option("#plan-method",method)
+                steps=page.locator("#timing li")
+                check(steps.count()==6 and "50–55" in steps.last.inner_text(),"55-minute plan "+gap)
+                observed.add(steps.nth(2).locator("p").inner_text())
+            check(len(observed)==5,"five distinct techniques "+gap)
+        page.select_option("#gap","trig")
+        page.select_option("#plan-method","error")
+        page.click("#observe-plan")
+        check(page.locator("#value-method").input_value()=="error","plan creates a technique observation")
+        value(page,"baseline","no")
+        value(page,"hints","0")
+        value(page,"proof","part")
+        value(page,"first","solo")
+        value(page,"solution","hint")
+        page.locator("#report summary").click()
+        for metric,expected in [("hints","1 из 1"),("proof","0 из 1"),("solution","0 из 1"),("first","1 из 1"),("transfer","Нет проверенных")]:
+            page.select_option("#report-measure",metric)
+            check(page.locator("#report-body tr").last.locator("td").first.inner_text()==expected,metric)
+        page.evaluate("key=>localStorage.removeItem(key)",KEY)
+        page.reload()
         set_route(page)
         check(page.locator("#add").is_disabled(),"dedup")
         rows=tuples(page)
-        check(len(rows)==10,"ten available gaps")
+        check(len(rows)==14,"fourteen available gaps")
         check(rows[ROUTE_IDS.index("firstmove")]["links"]==["./first-move.html#"+stage for stage in STAGES],"four phases of the mixed route")
         check(rows[1]["links"]==["./profile14.html#"+x for x in STAGES],"stereo deep links")
         for method in ("reverse","mod","gap"):
@@ -67,7 +92,7 @@ def main():
         page.locator("#path li").first.get_by_text("Ниже").click()
         check(tuples(page)[0]["title"].startswith("№13"),"move down")
         page.locator("#path li").last.get_by_text("Убрать").click()
-        check(len(tuples(page))==9,"remove")
+        check(len(tuples(page))==13,"remove")
         check(page.locator("#add").is_enabled(),"restore after removal")
         page.locator("#report summary").click()
         page.select_option("#observed","trig")
@@ -115,7 +140,7 @@ def main():
                 if tag in {"select","textarea","input","script","button"}: self.controls.append(tag)
         check('<meta charset="utf-8"' in handout,"downloaded Russian text encoding")
         restored_sheet=SheetParser();restored_sheet.feed(handout)
-        expected_links=[href for row in tuples(page) for href in row["links"]]
+        expected_links=[href.removeprefix("../") for row in tuples(page) for href in row["links"]]
         check(restored_sheet.links==expected_links and not restored_sheet.controls,"self-contained student route without teacher state")
         page.click("#share")
         address=page.evaluate("navigator.clipboard.readText()")
@@ -128,7 +153,7 @@ def main():
         page.emulate_media(media="screen")
         page.goto(address)
         page.wait_for_selector("#journal",state="hidden")
-        check(page.locator("h1").text_content()=="Мой маршрут" and len(tuples(page))==9,"same-tab share isolates teacher")
+        check(page.locator("h1").text_content()=="Мой маршрут" and len(tuples(page))==13,"same-tab share isolates teacher")
         check(page.locator("#entries").is_hidden() and page.locator("#path button").count()==0,"pupil view read only")
         check(page.locator("#value-week").count()==0,"no journal values rendered")
         check(page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).observations.length",KEY)==2,"share preserves teacher state")
@@ -137,7 +162,7 @@ def main():
         check("повреждена" in page.locator("#empty").inner_text(),"unknown id rejected")
         page.goto(URL)
         page.wait_for_selector("#builder")
-        check(len(tuples(page))==9 and page.locator("#entry option").count()==2,"private original restored")
+        check(len(tuples(page))==13 and page.locator("#entry option").count()==2,"private original restored")
         page.evaluate("(key)=>localStorage.setItem(key,JSON.stringify({version:1,route:['evil','trig','trig'],observations:[{topic:'trig',hints:'99'}],active:9}))",KEY)
         page.reload()
         check(len(tuples(page))==1 and page.locator("#value-hints").input_value()=="","invalid stored data normalized")
@@ -167,7 +192,13 @@ def main():
                     check((PAGE.parent/urlparse(destination).path).is_file(),"pack contains "+destination)
                     link.click()
                     check(local.url==local_url,"offline route "+destination)
-                    visible=local.locator("main").inner_text()
+                    active_content="main"
+                    if route_id=="finance" and stage in ("later","week"):
+                        active_content="#"+stage
+                        check(local.locator(active_content).is_visible(),"assigned finance homework")
+                        other="week" if stage=="later" else "later"
+                        check(local.locator("#"+other).is_hidden(),"only assigned finance task shown")
+                    visible=local.locator(active_content).inner_text()
                     check(visible not in observed_conditions and len(visible)>100,"distinct task "+destination)
                     if route_id == "firstmove":
                         check(urlparse(local.url).fragment==stage,"mixed route phase "+stage)
@@ -176,7 +207,7 @@ def main():
                         check(bool(formula) and formula not in mixed_formulas,"distinct mathematical condition "+stage)
                         mixed_formulas.add(formula)
                     observed_conditions.add(visible)
-            check(len(observed_conditions)==40,"forty distinct tasks from the student route")
+            check(len(observed_conditions)==56,"fifty-six distinct tasks from the student route")
         browser.close()
     print(f"PASS: {verified} checks, 4 viewport widths, offline local file, print PDF")
 
