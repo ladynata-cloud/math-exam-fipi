@@ -128,3 +128,18 @@ test('blocked counter queues safely; throwing counter never cancels a link', () 
   b.click('https://t.me/ladynata3000');assert.equal(b.window.ym.a.length,4);
   b.window.ym=()=>{throw Error('blocked');};assert.doesNotThrow(()=>b.click('https://vk.ru/ladynata3000'));
 });
+
+test('placement reports accept fixed public codes only on campaign entrances', () => {
+  for (const route of ['/lessons/', '/topics/sechenie-kuba/']) {
+    for (const code of ['vk_parents', 'tg_parents', 'vk_services', 'avito', 'board_1', 'board_2', 'board_3']) {
+      const b = boot({url: `https://mathexam.space${route}?utm_source=${code}&note=SECRET#SECRET`});
+      assert.deepEqual(b.calls.filter(c => c[1] === 'params').map(c => Object.entries(c[2])),
+        [[['placement_source', code]]]);
+      assert.equal(b.calls.find(c => c[1] === 'hit')[2], 'https://mathexam.space' + route);
+      assert(!JSON.stringify(b.calls).includes('SECRET'));
+    }
+  }
+  for (const route of ['/lessons/?utm_source=SECRET', '/?utm_source=vk_parents', '/lessons/']) {
+    assert(!boot({url:'https://mathexam.space' + route}).calls.some(c => c[1] === 'params'));
+  }
+});

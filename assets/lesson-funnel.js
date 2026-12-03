@@ -28,6 +28,13 @@
   send(counter, 'hit', 'https://mathexam.space' + page,
     {title: 'MathExam', referer: referrer});
 
+  // Only these public placement codes enter visit parameters. Keep the hit URL clean.
+  if (page === cubeTopic || page === '/lessons/') {
+    var source = new URL(w.location.href).searchParams.get('utm_source');
+    var placements = ['vk_parents', 'tg_parents', 'vk_services', 'avito', 'board_1', 'board_2', 'board_3'];
+    if (placements.indexOf(source) !== -1) send(counter, 'params', {placement_source: source});
+  }
+
   function goal(name, placement, destination) {
     send(counter, 'reachGoal', name, {page: page, placement: placement, destination: destination});
   }
