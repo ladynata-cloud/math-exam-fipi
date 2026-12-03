@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Число и его перевёртыш · ЕГЭ база №21 · MathExam</title>
+<style>
+:root{color-scheme:light;--ink:#1f263c;--accent:#32458c;--paper:#f6f6f3;--line:#c9cdd8;--cream:#fff2ce}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main,header{max-width:850px;margin:auto;padding:14px clamp(12px,4vw,36px)}
+header,nav,.row{display:flex;flex-wrap:wrap;gap:.65em;align-items:center}
+header{font-size:.93rem}a{color:var(--accent)}h1,h2,p{margin:0 0 .55em}
+h1{font-size:clamp(1.9rem,6vw,3.1rem);letter-spacing:-.035em;line-height:1.04}
+h2{font-size:clamp(1.36rem,4vw,1.85rem);line-height:1.2}
+nav{margin:12px 0}nav a{padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:white;text-decoration:none}
+nav a[aria-current=page]{background:var(--accent);color:white}
+article,details{margin:15px 0;padding:clamp(13px,3vw,25px);border:1px solid var(--line);border-radius:16px;background:white}
+button,textarea,input,select{font:inherit}button{padding:8px 13px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:white;cursor:pointer}
+button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.55;cursor:default}
+label{display:block;margin:8px 0 4px}textarea,input,select{border:1px solid #818ca1;border-radius:7px;max-width:100%;padding:7px 9px;color:var(--ink);background:white}
+textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:inherit}
+:focus-visible{outline:3px solid #c47b00;outline-offset:3px}
+.small{font-size:.92em;color:#48546a}.question{font-size:1.18em}.bench{background:#edf0f9;border:1px solid #d3d9ed;border-radius:12px;padding:12px 15px;margin:12px 0}
+.digits{display:flex;gap:8px;flex-wrap:wrap}.digits label{font-size:.82em;text-align:center}.digits select{display:block;margin:3px auto;font-size:1.45em;padding:4px 2px;min-width:44px}
+.output{margin:8px 0;font:650 clamp(1.25rem,5vw,2.3rem)/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.trials{padding-left:1.3em;margin:8px 0 0}.notice{background:var(--cream);padding:8px 12px;border-radius:8px;margin:8px 0}
+.notice:empty{display:none}summary{font-weight:650;cursor:pointer}.note{margin:14px 0}.boardText{white-space:pre-line}
+[hidden]{display:none!important}
+@media print{body{background:white}header,nav,h1,main>p,article,#teacher,#audit,.controls{display:none!important}#board{display:block!important;border:none}#boardText{font-size:14pt}}
+#board p,#boardCard p{overflow-wrap:anywhere}
+</style>
+<link rel="canonical" href="https://mathexam.space/exam-lab/base21.html">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа сложных задач</a><a href="/ege-baza/">ЕГЭ база</a></header>
+<main>
+<p class="small">ЕГЭ база №21 · разрядная запись</p>
+<h1>Число и его перевёртыш</h1>
+<nav aria-label="Занятия"><a href="#lesson">На уроке</a><a href="#transfer">Перенос</a><a href="#later">Через 1–3 дня</a><a href="#week">Через неделю</a></nav>
+<article>
+<h2 id="title"></h2><p class="question" id="problem"></p>
+<label for="first">Ваш первый ход</label><textarea id="first" maxlength="600" placeholder="Какое свойство вы хотите проверить?"></textarea>
+<div class="row"><button id="commit" class="secondary">Сохранить первый ход</button><button id="hint" class="secondary">Нужен наводящий вопрос</button></div>
+<p id="hmsg" class="notice" aria-live="polite"></p>
+<div class="bench" id="bench">
+<strong>Опыт с цифрами</strong><p id="benchLead" class="small"></p>
+<div id="digits" class="digits"></div><p class="output" id="visual" aria-live="polite"></p>
+<div class="row"><button id="trial" class="secondary">Записать наблюдение</button><button id="collect" hidden class="secondary">Добавить число в мой ответ</button></div>
+<ul class="trials small" id="trials" aria-label="Последние четыре наблюдения"></ul>
+</div>
+<label id="inputLabel" for="answer"></label><input id="answer" autocomplete="off">
+<p id="witness" class="small"></p>
+<label for="proof">Обоснование. Почему ответ верен и все случаи учтены?</label>
+<textarea id="proof" maxlength="1600"></textarea>
+<div class="row"><button id="check">Проверить числовую часть</button><a id="next" hidden>Следующее занятие</a></div>
+<div id="feedback" class="notice" aria-live="polite"></div><p id="progress" class="small" aria-live="polite"></p>
+</article>
+<details id="audit" hidden>
+<summary>Проверить условие автора</summary>
+<p class="small note">Дополнительная авторская проба</p>
+<p>Двузначное число на 54 больше своего перевёртыша. Первая цифра на 2 больше второй. Сколько таких чисел?</p>
+<form id="auditForm">
+<p>Обозначьте цифру десятков через <i>a</i>, цифру единиц через <i>b</i>. Сопоставьте два условия.</p>
+<label for="gapFromNumbers"><i>a − b</i> по разности чисел</label>
+<input id="gapFromNumbers" inputmode="numeric" autocomplete="off" required>
+<label for="gapFromDigits"><i>a − b</i> по условию о цифрах</label>
+<input id="gapFromDigits" inputmode="numeric" autocomplete="off" required>
+<label for="candidateCount">Сколько чисел удовлетворяют обоим условиям?</label>
+<input id="candidateCount" inputmode="numeric" autocomplete="off" required>
+<p class="note"><button type="submit" class="secondary">Проверить совместимость</button></p>
+</form>
+<p id="auditResult" class="notice" aria-live="polite"></p>
+<form id="repairForm" hidden>
+<p><strong>Исправленный вариант.</strong> Двузначное число на 27 больше своего перевёртыша. Цифра десятков вдвое больше цифры единиц. Найдите число.</p>
+<label for="repaired">Число</label><input id="repaired" inputmode="numeric" autocomplete="off" required>
+<p class="note"><button type="submit" class="secondary">Проверить исправленный вариант</button></p>
+</form>
+<p id="repairResult" class="notice" aria-live="polite"></p>
+</details>
+<details id="teacher"><summary>Преподавателю · сценарий, решение и рубрика</summary>
+<p class="note">На уроке дайте минуту на собственный ход. Предложите изменить сначала одну внутреннюю цифру, затем одну крайнюю. Попросите заменить наблюдение утверждением для всех допустимых чисел. Для переноса и отсроченных проверок сначала выдайте только условие.</p>
+<p id="solution"></p><label for="assessment">Оценка обоснования преподавателем</label>
+<select id="assessment"><option value="">Ещё не оценено</option><option>Есть отдельные примеры</option><option>Получено ограничение, остался пробел в доказательстве</option><option>Ограничение доказано, проверены все случаи и достижимость</option></select>
+</details>
+<details id="board"><summary>Карточка для доски или печати</summary><h2 id="boardTitle"></h2><p id="boardText" class="boardText"></p><p>Первый ход __________________________________________</p><p>Доказательство _______________________________________</p>
+<div class="controls row"><button id="copy" class="secondary">Скопировать</button><button id="print" class="secondary">Распечатать</button></div><p id="copyMsg" class="small"></p>
+</details>
+</main>
+<script>
+'use strict';
+const tasks = [
+  {
+    id: 'lesson', title: 'Восстановите исходное число',
+    problem: 'У трёхзначного числа сумма цифр 16. Цифра десятков вдвое больше цифры единиц. Если прочитать число справа налево, получим трёхзначное число на 396 меньше. Найдите исходное число.',
+    digits: [4,2,1], field: 'Исходное трёхзначное число',
+    hints: [
+      'Измените только цифру десятков. Что случится с разностью? Как это объяснить разрядами?',
+      'Вычтите запись перевёртыша из исходной. Проверьте, во сколько раз разность чисел больше разности крайних цифр.',
+      'Разность крайних цифр равна 4. Выразите сотни и десятки через цифру единиц и используйте сумму 16.'
+    ],
+    solution: 'Пусть цифры a, b, c. При вычитании имеем (100a + 10b + c) − (100c + 10b + a) = 99(a − c). Отсюда a − c = 4, а b = 2c. Сумма цифр даёт 4c + 4 = 16. Единственный кандидат 763. Проверка: 763 − 367 = 396, сумма 16, а 6 = 2 · 3.'
+  },
+  {
+    id: 'transfer', title: 'Какие разности бывают на табло?',
+    problem: 'Два табло показывают двузначные числа с ненулевыми цифрами. На втором табло те же две цифры в обратном порядке. Первое число больше. Перечислите все возможные разности показаний и приведите пример для наибольшей.',
+    digits: [5,4], field: 'Все положительные разности через запятую',
+    witness: 'На модели выставьте первое табло для наибольшей разности.',
+    hints: [
+      'Чем отличаются записи, когда цифра десятков переезжает на место единиц?',
+      'Разность табло равна 9(a − b). Какую наибольшую положительную разность могут иметь две ненулевые цифры?',
+      'Оставьте единицы равными 1 и меняйте десятки. Какие из найденных разностей так достигаются?'
+    ],
+    solution: 'Для 10a + b разность с перевёртышем равна 9(a − b). При ненулевых цифрах положительная разность a − b принимает ровно значения от 1 до 8. Все достигаются числами 21, 31, …, 91. Список: 9, 18, 27, 36, 45, 54, 63, 72. Пример для максимума: 91 − 19 = 72.'
+  },
+  {
+    id: 'later', title: 'Найдите все решения',
+    problem: 'Трёхзначное число на 198 больше числа, полученного чтением его цифр справа налево. Оба числа трёхзначные. Сумма цифр исходного числа равна 15. Найдите все возможные исходные числа.',
+    digits: [3,2,1], field: 'Все подходящие исходные числа через запятую',
+    hints: [
+      'Какое равенство между сотнями и единицами даёт разность 198?',
+      'Пусть единицы равны c. Тогда сотни равны c + 2. Выразите десятки из суммы цифр.',
+      'Десятки равны 13 − 2c, а каждая цифра лежит от 0 до 9. Проверьте края полученного диапазона.'
+    ],
+    solution: 'Если c — единицы, то сотни c + 2, а десятки 13 − 2c. Условия на цифры дают 2 ≤ c ≤ 6. Подстановка даёт ровно пять чисел: 492, 573, 654, 735, 816. Каждое удовлетворяет разности 198 и сумме 15.'
+  },
+  {
+    id: 'week', title: 'Найдите наименьшую разность',
+    problem: 'У четырёхзначного числа цифра тысяч больше цифры единиц, а единицы ненулевые. Из числа вычли четырёхзначный перевёртыш. Какой наименьший результат возможен? Докажите нижнюю оценку и постройте пример.',
+    digits: [4,3,2,1], field: 'Наименьшая возможная разность',
+    witness: 'На модели постройте четырёхзначное число, для которого достигается ваш результат.',
+    hints: [
+      'Что получится, если отдельно собрать вклад крайних цифр и вклад двух внутренних?',
+      'Разность равна 999(a − d) + 90(b − c). Насколько малым может быть каждое из двух слагаемых?',
+      'Проверьте, можно ли одновременно взять a − d = 1 и b − c = −9.'
+    ],
+    solution: 'При цифрах a,b,c,d разность равна 999(a − d) + 90(b − c). По условию a − d ≥ 1, а b − c ≥ −9. Нижняя оценка: 999 − 810 = 189. Пример: 2091 − 1902 = 189. Подойдёт любое допустимое число вида a09d с a − d = 1.'
+  }
+];
+const get = id => document.getElementById(id);
+const key = 'mathexam.reverse-digits.v1';
+let db = {};
+let durable = true;
+try {
+  const value = JSON.parse(localStorage.getItem(key) || '{}');
+  if (value && typeof value === 'object' && !Array.isArray(value)) db = value;
+} catch { durable = false; }
+let task, state, index;
+function persist() {
+  try { localStorage.setItem(key, JSON.stringify(db)); } catch { durable = false; }
+}
+const setText = (id, str) => { get(id).textContent = str; };
+const reverse = n => Number(String(n).split('').reverse().join(''));
+function readDial() { return Number(state.digits.join('')); }
+function digitsOf(n) { return Array.from(String(n), Number); }
+function diagnostic(n, phase) {
+  if (!Number.isInteger(n) || n < 100 || n > 999) return 'Проверьте, что исходное число трёхзначное.';
+  const [a,b,c] = digitsOf(n);
+  if (!c) return 'С нулём в разряде единиц перевёртыш станет двузначным.';
+  const target = phase === 0 ? 396 : 198;
+  if (n - reverse(n) !== target) return 'Сравните разность исходного числа и перевёртыша с условием.';
+  if (phase === 0 && b !== 2*c) return 'Проверьте, ровно ли вдвое десятки больше единиц.';
+  if (a+b+c !== (phase === 0 ? 16 : 15)) return 'Проверьте сумму всех трёх цифр.';
+  return '';
+}
+function checkData() {
+  const input = get('answer').value.trim();
+  const pattern = /^\d+(?:(?:\s*[,;]\s*|\s+)\d+)*$/;
+  if (!pattern.test(input)) return {error: 'Используйте целые числа. Элементы списка разделяйте запятыми или пробелами.'};
+  const values = input.split(/[\s,;]+/).map(Number);
+  if (new Set(values).size !== values.length) return {msg:'Число встречается в списке дважды. Укажите каждое значение один раз.'};
+  const n = readDial();
+  const delta = n - reverse(n);
+  if ([0,3].includes(index) && values.length !== 1) return {error: 'Здесь нужен один числовой ответ.'};
+  if (index === 0) {
+    const why = diagnostic(values[0],0);
+    if (why) return {msg:why};
+  } else if (index === 1) {
+    if (values.some(v => v <= 0 || v > 72 || v%9)) return {msg:'Проверьте, получается ли каждое значение из разрядов двух ненулевых цифр.'};
+    if (values.length !== 8) return {msg:'В списке есть пропуск. Проверьте разности крайних цифр от наименьшей до наибольшей.'};
+    if (delta !== Math.max(...values)) return {msg:'Список верен. Выставьте на модели пример, который даёт самое большое значение.'};
+  } else if (index === 2) {
+    for (const v of values) {
+      const why = diagnostic(v,2);
+      if (why) return {msg:v + ': ' + why};
+    }
+    if (values.length !== 5) return {msg:'Все названные числа подходят. Проверьте ещё не использованные возможные цифры единиц.'};
+  } else {
+    if (values[0] <= 0) return {msg:'Сравните цифры тысяч исходного числа и перевёртыша.'};
+    if (state.digits[0] <= state.digits[3] || delta !== values[0]) return {msg:'Проверьте крайние цифры и постройте на модели пример именно с указанной разностью.'};
+    if (values[0] !== 189) return {msg:'Такой результат достижим. Попробуйте уменьшить вклад пары внутренних цифр при наименьшей разности крайних.'};
+  }
+  return {ok:true, msg:'Числовая часть верна.'+(task.witness?' Пример на модели подходит.':'')+' Полноту обоснования оценивает преподаватель.'};
+}
+function saveFirst() {
+  const thought = get('first').value.trim();
+  if (!state.locked && thought) {
+    state.first = thought;
+    state.locked = true;
+    get('first').readOnly = true;
+    get('commit').disabled = true;
+    showStage();
+  }
+}
+function hasStart() { return state.locked || state.explored; }
+function showStage() {
+  const blind = index > 0 && !state.locked;
+  for (const id of ['bench','inputLabel','answer','witness','proof','check']) get(id).hidden = blind;
+  document.querySelector('label[for=proof]').hidden = blind;
+}
+function clearResult() {
+  state.current = false;
+  state.msg = '';
+  state.assessment = '';
+  get('assessment').value = '';
+  get('next').hidden = true;
+  setText('feedback','');
+}
+function drawModel() {
+  const n = readDial(), r = reverse(n);
+  setText('visual', n+' − '+r+' = '+(n-r));
+  const list = get('trials');
+  list.replaceChildren();
+  for (const line of state.trials) {
+    const li = document.createElement('li');
+    li.textContent = line; list.append(li);
+  }
+}
+function makeDial() {
+  const box = get('digits');
+  box.replaceChildren();
+  const labels = ['Тысячи','Сотни','Десятки','Единицы'].slice(-task.digits.length);
+  labels.forEach((label,i) => {
+    const wrap = document.createElement('label');
+    wrap.textContent = label;
+    const select = document.createElement('select');
+    select.id = 'd'+i;
+    const bottom = (i===0 || i===labels.length-1) ? 1 : 0;
+    for (let v=bottom;v<=9;v++) select.add(new Option(String(v), String(v)));
+    select.value = String(state.digits[i]);
+    select.addEventListener('change', () => {
+      state.digits[i] = Number(select.value);
+      if (!state.explored) state.action = label+' → '+select.value;
+      state.explored = true;
+      saveFirst();
+      if (task.witness) clearResult();
+      persist(); drawModel(); progress();
+    });
+    wrap.append(select); box.append(wrap);
+  });
+  drawModel();
+}
+function progress() {
+  get('audit').hidden = index !== 0 || state.checks === 0;
+  const first = state.locked ? 'Первый ход сохранён.' : state.explored ? 'Первое действие: '+state.action+'.' : 'Первый ход ещё не сохранён.';
+  const result = state.current?'Числовая часть: '+state.mode+'. Обоснование: '+(state.assessment || 'предстоит оценить')+'.':'';
+  const check = state.checks ? 'Проверок: '+state.checks+'. Первая: '+state.initial+'.' : '';
+  const help = 'Открыто вопросов: '+state.hints+'.'+(state.keySeen?' Ключ открывался.':'');
+  setText('progress',[first,check,help,result,durable?'':'Запись действует в этой вкладке.'].filter(Boolean).join(' '));
+}
+function openPhase() {
+  index = Math.max(0,tasks.findIndex(x=>location.hash==='#'+x.id));
+  task = tasks[index];
+  state = db[task.id] = Object.assign({
+    digits:[...task.digits],trials:[],first:'',locked:false,action:'',explored:false,
+    hints:0,keySeen:false,checks:0,initial:'',answer:'',proof:'',assessment:'',
+    msg:'',current:false,mode:''
+  },db[task.id]||{});
+  for (const link of document.querySelectorAll('nav a')) {
+    if (link.hash==='#'+task.id) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  get('teacher').open = false;
+  get('board').open = false;
+  get('audit').open = false;
+  restoreAudit();
+  for(const [id,str] of [['title',task.title],['boardTitle',task.title],['problem',task.problem],['boardText',task.problem],['solution',task.solution],['inputLabel',task.field],['witness',task.witness||''],['feedback',state.msg],['hmsg',state.hints?task.hints[state.hints-1]:''],['copyMsg','']])setText(id,str);
+  setText('benchLead','Меняйте цифры и сравнивайте разности. Оба числа должны сохранять число разрядов.');
+  get('first').value = state.first;
+  get('first').readOnly = state.locked; get('commit').disabled = state.locked;
+  get('hint').disabled = state.hints >= task.hints.length;
+  get('answer').value = state.answer; get('proof').value = state.proof;
+  get('assessment').value = state.assessment;
+  get('collect').hidden = index!==2;
+  get('next').hidden = !(state.current && index < tasks.length-1);
+  if(index<tasks.length-1)get('next').href='#'+tasks[index+1].id;
+  makeDial();showStage();progress();
+}
+window.addEventListener('hashchange',openPhase);
+get('first').addEventListener('input',()=>{if(!state.locked){state.first=get('first').value;persist();}});
+get('commit').addEventListener('click',()=>{
+  saveFirst();
+  if(!state.locked){setText('feedback','Запишите идею или укажите, с чего пока неясно начать.');return;}
+  persist();progress();setText('feedback','Первый ход сохранён.');
+});
+get('trial').addEventListener('click',()=>{
+  saveFirst();
+  const text=get('visual').textContent;
+  if(!state.explored)state.action='проверен пример '+readDial();
+  state.explored=true;
+  state.trials=[text,...state.trials.filter(x=>x!==text)].slice(0,4);
+  persist();drawModel();progress();
+});
+get('hint').addEventListener('click',()=>{
+  saveFirst();
+  if(!hasStart()){setText('hmsg','Сначала запишите, какой ход пробовали или где возник вопрос.');return;}
+  if(state.hints>=task.hints.length)return;
+  setText('hmsg',task.hints[state.hints++]);
+  get('hint').disabled=state.hints===task.hints.length;
+  persist();progress();
+});
+get('answer').addEventListener('input',()=>{
+  state.answer=get('answer').value;
+  clearResult();persist();progress();
+});
+get('collect').addEventListener('click',()=>{
+  const answer=get('answer');
+  answer.value=[answer.value.trim(),String(readDial())].filter(Boolean).join(', ');
+  answer.dispatchEvent(new Event('input'));
+});
+get('proof').addEventListener('input',()=>{
+  state.proof=get('proof').value;
+  state.assessment='';get('assessment').value='';persist();progress();
+});
+get('check').addEventListener('click',()=>{
+  saveFirst();
+  if(!hasStart()){setText('feedback','Сначала сохраните первый ход или испытайте цифры.');return;}
+  const result=checkData();
+  if(result.error){setText('feedback',result.error);return;}
+  const mode=state.keySeen?'с открытым ключом':state.hints?'с помощью':state.checks?'после доработки':'самостоятельно с первой попытки';
+  if(!state.checks)state.initial=(result.ok?'верно':'потребовалась доработка')+(state.keySeen?' с ключом':state.hints?' с помощью':' без подсказки');
+  state.checks++;state.current=!!result.ok;
+  if(result.ok)state.mode=mode;
+  state.msg=result.msg;
+  get('next').hidden=!(result.ok && index<tasks.length-1);
+  persist();setText('feedback',state.msg);progress();
+});
+get('teacher').addEventListener('toggle',()=>{
+  if(get('teacher').open){state.keySeen=true;persist();progress();}
+});
+get('assessment').addEventListener('change',()=>{
+  state.assessment=get('assessment').value;persist();progress();
+});
+get('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(task.problem);setText('copyMsg','Условие скопировано.');}
+  catch{setText('copyMsg','Выделите условие и скопируйте его вручную.');}
+});
+get('print').addEventListener('click',()=>window.print());
+const auditFields = ['gapFromNumbers','gapFromDigits','candidateCount','repaired'];
+
+function restoreAudit() {
+  const audit = state.audit || {};
+  for (const id of auditFields) get(id).value = audit[id] || '';
+  get('repairForm').hidden = !audit.compatibilityChecked;
+  setText('auditResult', audit.result || '');
+  setText('repairResult', audit.repairResult || '');
+}
+
+for (const id of auditFields) {
+  get(id).addEventListener('input', () => {
+    const audit = state.audit ||= {};
+    audit[id] = get(id).value;
+    audit.repairResult = '';
+    setText('repairResult','');
+    if (id !== 'repaired') {
+      audit.compatibilityChecked = false;
+      audit.result = '';
+      setText('auditResult','');
+      get('repairForm').hidden = true;
+    }
+    persist();
+  });
+}
+
+get('auditForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const audit = state.audit ||= {};
+  const raw = auditFields.slice(0,3).map(id => get(id).value.trim());
+  const [fromNumbers, fromDigits, count] = raw.map(Number);
+  if (raw.some(value => !/^[+-]?\d+$/.test(value))) {
+    audit.result = 'Для каждого поля укажите целое число.';
+  } else if (fromNumbers !== 6) {
+    audit.result = 'Распишите число и перевёртыш через десятки и единицы. Что останется при вычитании?';
+  } else if (fromDigits !== 2) {
+    audit.result = 'Перечитайте второе предложение и выразите прямо названную разность цифр.';
+  } else if (count !== 0) {
+    audit.result = 'Вы получили разные значения одной и той же разности. Возможны ли они одновременно?';
+  } else {
+    audit.compatibilityChecked = true;
+    audit.result = 'Верно. Из 9(a − b) = 54 следует a − b = 6, а по второму условию a − b = 2. Эти требования противоречат друг другу.';
+  }
+  get('repairForm').hidden = !audit.compatibilityChecked;
+  setText('auditResult',audit.result);
+  persist();
+});
+
+get('repairForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const audit = state.audit ||= {};
+  if (!audit.compatibilityChecked) return;
+  const raw = get('repaired').value.trim();
+  const n = Number(raw);
+  if (!/^[1-9]\d$/.test(raw)) {
+    audit.repairResult = 'Укажите двузначное число.';
+  } else if (Math.floor(n/10) !== 2*(n%10)) {
+    audit.repairResult = 'Проверьте, вдвое ли цифра десятков больше цифры единиц.';
+  } else if (n - reverse(n) !== 27) {
+    audit.repairResult = 'Разрядное отношение выполнено. Проверьте разность числа и его перевёртыша.';
+  } else {
+    audit.repairResult = 'Верно: 63 − 36 = 27 и 6 = 2 · 3. Решение единственно: a − b = 3 и a = 2b дают b = 3, a = 6.';
+  }
+  setText('repairResult',audit.repairResult);
+  persist();
+});
+openPhase();
+</script>
+</body></html>

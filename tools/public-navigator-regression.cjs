@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path');
 const api = require(path.resolve(process.argv[2] || 'assets/assistant/navigator-data.js'));
 const cabinet = 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
 const cases = [
+ {id:'exam-discovery-school', turns:['Где школа решения сложных задач?'], first:'/exam-lab/'},
  {id:'informatics-short-oge', turns:['Информатика','ОГЭ'], kind:'informatics', first:'/trainers/oge-informatics-1-10-tutor.html'},
  {id:'informatics-short-ege', turns:['Информатика','ЕГЭ'], kind:'informatics', first:'/trainers/ege-informatics-task1-graphs-trainer.html'},
  {id:'informatics-polite-oge', turns:['Информатика','Мне нужен ОГЭ, пожалуйста!'], kind:'informatics', first:'/trainers/oge-informatics-1-10-tutor.html'},

@@ -70,6 +70,7 @@
     "/ege-profil/trainers/vectors-t2.html",
     "/ege-profil/trainers/vectors-yashchenko-t2.html",
     "/ege-profil/trigonometry/",
+    "/exam-lab/",
     "/equations/",
     "/equations/linear-pilot/",
     "/foundations/",
@@ -350,6 +351,7 @@
     "/vpr/"
   ],
   "follow_prefixes": [
+    "/exam-lab/",
     "/articles/",
     "/pedagogam/",
     "/geometry-course/atlas/",
