@@ -8,6 +8,7 @@ import sys
 
 TEST_PAGES = {
     'test_profile13.py':'profile13.html',
+    'test_first_move.py':'first-move.html',
     'test_profile14.py':'profile14.html',
     'test_profile17.py':'profile17.html',
     'test_oge25_reflection.py':'oge25.html',

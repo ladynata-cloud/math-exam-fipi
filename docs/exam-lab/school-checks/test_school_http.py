@@ -47,7 +47,7 @@ def test_in_browser(origin, binary):
         assert value, message
         assertions += 1
 
-    expected_labs = {'profile13.html','profile14.html','profile17.html','oge25.html',
+    expected_labs = {'first-move.html','profile13.html','profile14.html','profile17.html','oge25.html',
                      'base21.html','rescue.html','strategies.html','tutor.html','help.html'}
     catalogue = origin+'/exam-lab/'
     all_links = set()
@@ -89,7 +89,7 @@ def test_in_browser(origin, binary):
             check(page.locator('#filters').is_visible()==js,'Progressive enhancement of filter controls')
             cards=page.locator('article.route')
             count=cards.count()
-            check(count>=15,'Expected integrated programme inventory')
+            check(count>=16,'Expected integrated programme inventory')
             check(page.locator('article.route:visible').count()==count,'All static routes initially reachable')
             check(page.evaluate('document.documentElement.scrollWidth <= innerWidth'),'Landing fits viewport')
             page.locator('a[href="#routes"]').click()
@@ -110,6 +110,11 @@ def test_in_browser(origin, binary):
                 check(page.locator('article.route:visible').count()==0 and 'нет' in page.locator('#count').inner_text(),'Empty intersection')
                 page.get_by_role('button',name='Сбросить').click()
                 check(page.locator('article.route:visible').count()==count and not urlparse(page.url).query,'Reset all criteria')
+                mixed=page.locator('article.route a[href="./first-move.html"]')
+                for number in ('13', '15', '14'):
+                    page.locator('#number').select_option(number)
+                    check(mixed.is_visible()==(number in ('13','15')), 'Mixed route belongs to exam '+number)
+                page.get_by_role('button',name='Сбросить').click()
             hrefs=page.locator('a[href]').evaluate_all('(as)=>as.map(a=>a.href)')
             all_links.update(u.split('#')[0] for u in hrefs if urlparse(u).netloc==urlparse(origin).netloc)
             linked={urlparse(u).path.split('/')[-1] for u in hrefs if urlparse(u).path.startswith('/exam-lab/')}
@@ -121,6 +126,10 @@ def test_in_browser(origin, binary):
                 check(bool(page.locator('h1:visible').first.inner_text().strip()),'Lesson title of '+file)
                 check(page.locator('a[href="/"]').first.is_visible(),'Homepage entrance from '+file)
                 check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'Viewport of '+file)
+                if file == 'profile13.html':
+                    page.locator('a[href="./first-move.html"]').click()
+                    check(urlparse(page.url).path=='/exam-lab/first-move.html','Independent route from №13')
+                    page.go_back(wait_until='domcontentloaded')
                 if file == 'strategies.html':
                     page.locator('a[href="./methods/"]').click()
                     check(page.locator('.method').count()==10, 'Ten strategies from the original course')
