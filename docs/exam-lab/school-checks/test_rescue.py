@@ -164,6 +164,7 @@ with sync_playwright() as p:
         ok(page.locator('#gapShare').get_attribute('href').endswith('#gapPanel'))
         ok(page.locator('#gapShare').get_attribute('href')!=page.url)
     page.locator('#gapOverview summary').click()
+    page.locator('#gapMapRows li').last.wait_for(state='visible')
     ok(page.locator('#gapMapRows li').count()==12)
     ok('перенос — с первой попытки без помощи' in page.locator('#gapMapRows li').last.inner_text())
     ok('Ещё не проверено' in page.locator('#gapMapRows li').first.inner_text())
