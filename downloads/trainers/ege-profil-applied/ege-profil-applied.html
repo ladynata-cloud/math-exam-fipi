@@ -103,6 +103,7 @@
   .feedback.ok{background:var(--okbg);color:var(--ok)}
   .feedback.bad{background:var(--badbg);color:var(--red)}
   .feedback.hint{background:rgba(30,58,159,.08);color:var(--ink-strong)}
+  #dFb a{display:block;width:fit-content;min-height:44px;padding:8px 0}
   table.tbl{border-collapse:collapse;margin:12px 0;background:#fff;font-size:15px}
   table.tbl th,table.tbl td{border:1.5px solid var(--ink);padding:9px 14px;text-align:center;min-width:104px}
   table.tbl th{background:rgba(30,58,159,.08);font-weight:700;color:var(--ink-strong)}
@@ -511,7 +512,7 @@ var AP = (function(){
   function f9decay(){
     var T = pick([5,10,15,20,30,45,60]), k = rnd(2,5), mEnd = pick([1,2,3,5,10]);
     var m0 = mEnd*Math.pow(2,k);
-    return { line:9, type:"decay", answer:k*T,
+    return { line:9, type:"decay", answer:k*T, periods:k, periodMinutes:T,
       text:"В ходе распада радиоактивного изотопа его масса уменьшается по закону m = m₀ · 2^(−t/T), где m₀ — начальная масса, T — период полураспада, t — время в минутах.",
       formula:"m = m₀ · 2^(−t/T)",
       ask:"Начальная масса изотопа " + m0 + " мг, период полураспада " + T + " мин. Через сколько минут масса станет равной " + mEnd + " мг?",
@@ -773,6 +774,15 @@ if (typeof module !== "undefined") module.exports = AP;
       if (D.type === "alloy" && answer === D.meanPercent) {
         drillHelped = true;
         fb.textContent = D.massHint;
+      } else if (D.type === "decay" && answer === D.periods) {
+        drillHelped = true;
+        fb.textContent = "Число периодов найдено верно. Один период длится " + D.periodMinutes + " мин. Сколько минут займут все периоды вместе? ";
+        var lesson = document.createElement("a");
+        lesson.href = location.protocol === "file:" ? "https://mathexam.space/ege-profil/trainers/model-period.html" : "model-period.html";
+        lesson.target = "_blank";
+        lesson.rel = "noopener";
+        lesson.textContent = "Разобрать на шкале времени (в новой вкладке)";
+        fb.appendChild(lesson);
       } else {
         fb.textContent = "Пока неверно. Проверьте вычисления и единицы. Разбор можно открыть отдельно.";
       }

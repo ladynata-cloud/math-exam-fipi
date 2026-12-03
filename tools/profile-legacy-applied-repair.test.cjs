@@ -155,6 +155,30 @@ test('applied wrong answer stays private; help and repeated click/Enter are coun
   } finally {p.close();}
 });
 
+test('half-life practice distinguishes a period count from elapsed minutes and records the hint', async () => {
+  const p = await page('applied-t910', '?topic=formulas');
+  const {w} = p;
+  try {
+    w.Math.random = () => 0.4;
+    const next = w.document.querySelector('#dNext');
+    const check = w.document.querySelector('#dCheck');
+    const feedback = w.document.querySelector('#dFb');
+    next.click();
+    assert.match(w.document.querySelector('#dAsk').textContent, /24 мг.*15 мин.*3 мг/);
+    input(w, 'dAnswer', 42); check.click();
+    assert.equal(feedback.querySelector('a'), null);
+    input(w, 'dAnswer', '3,0'); check.click();
+    assert.match(feedback.textContent, /Число периодов найдено верно.*15 мин/);
+    assert.doesNotMatch(feedback.textContent, /45/);
+    assert.equal(feedback.querySelector('a').getAttribute('href'), 'model-period.html');
+    input(w, 'dAnswer', 45); check.click();
+    assert.equal(progress(w, 'applied-t910').assisted, 1);
+    next.click();
+    input(w, 'dAnswer', 45); check.click();
+    assert.equal(progress(w, 'applied-t910').independent, 1);
+  } finally { p.close(); }
+});
+
 test('one applied exam question cannot produce eight marks; restart cancels pending transition', async () => {
   const p = await page('applied-t910'); const {w} = p;
   try {
