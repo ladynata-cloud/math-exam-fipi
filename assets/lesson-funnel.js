@@ -65,7 +65,7 @@
     try { url = new URL(a.href, w.location.href); } catch (_) { return; }
     if (page === '/widgets/' && !widgetOpened && event.isTrusted &&
         url.origin === w.location.origin && url.pathname === '/widgets/play.html' &&
-        ['formula','price','counter'].indexOf(url.searchParams.get('kind')) !== -1) {
+        ['formula','price','counter','proof'].indexOf(url.searchParams.get('kind')) !== -1) {
       widgetOpened = true;
       send(counter, 'reachGoal', 'widget_activity_open');
     }

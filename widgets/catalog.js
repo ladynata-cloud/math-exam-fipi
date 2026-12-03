@@ -1,6 +1,7 @@
 export const activities = {
   formula: { title: 'Соберите формулу', subject: 'Закономерности', route: '/topics/lineynye-uravneniya/', next: 'Потренироваться с уравнениями' },
   price: { title: 'Найдите ошибку в чеке', subject: 'Проценты', route: '/topics/procenty/', next: 'Разобрать задачи на проценты' },
+  proof: { title: 'Где впервые сломалось доказательство?', subject: 'Геометрия · ОГЭ №25', route: '/trainers/oge-task25-geometry.html', next: 'Перейти к задачам №25' },
   counter: { title: 'Поймайте контрпример', subject: 'Делимость', route: '/foundations/', next: 'Перейти к математическим основам' }
 };
 export const palettes = { pine: 'Хвоя', plum: 'Слива', ink: 'Чернила' };
