@@ -2344,10 +2344,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/index.html": {
-      "beforeSha256": "ed0523c0d1d8f7144a4fcf39d8d34b7c72f122a637df8c271dbda02f0c1e267d",
-      "afterSha256": "dad71a07af83f465d40e7c208a82951db8e2dd01acaeea6cddea7cce84fe3df6",
+      "beforeSha256": "496bdad207565ed05aaa597ada0ef15e94df8eb2fb3b9d897e96ac5db283daac",
+      "afterSha256": "5ba5b4e69cd794debd01e9265b626fffa28ca6e0f12bd61e0a1024f21434c25e",
       "placement": "before-head-close",
-      "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
+      "sourceSha": "6531ca627ab707bb3139e595663532004af43521"
     },
     "topics/lineynye-uravneniya/index.html": {
       "beforeSha256": "db10c962b7113a1c1a4e53e22df09e9833e516a48e040d5e2fd01c878fc4a35d",
@@ -2368,10 +2368,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "d2ef336a23d9c437d70fdbbe557a6ce0b199955cbcb96ec49392fa25e1a1d4c4",
-      "afterSha256": "c7c7f71a05abc23c224ce0f72587e3dc47e466c83f30ad5ea5702a67e63eeb4f",
+      "beforeSha256": "aecd690fcc142749eb5a6f3ccacf8ba407f25da0934f3ec6c433e74c0e52c47f",
+      "afterSha256": "1b23db1b74561bd73ff4406bdf48fb6ca36570bb315314c09e95d67939e3ce03",
       "placement": "before-head-close",
-      "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
+      "sourceSha": "6531ca627ab707bb3139e595663532004af43521"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",

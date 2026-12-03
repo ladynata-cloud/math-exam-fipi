@@ -5,7 +5,7 @@
   var page = w.location.pathname.replace(/index\.html$/, '');
   var cubeTopic = '/topics/sechenie-kuba/';
   var pages = ['/', '/lessons/', '/courses/', '/foundations/', '/trainers/oge-course/',
-    '/topics/', '/topics/delenie-ugolkom/', '/topics/obyknovennye-drobi/',
+    '/widgets/', '/topics/', '/topics/delenie-ugolkom/', '/topics/obyknovennye-drobi/',
     '/topics/procenty/', '/topics/lineynye-uravneniya/', '/topics/oge-geometriya/', cubeTopic];
   if (w.location.hostname !== 'mathexam.space' || pages.indexOf(page) === -1 ||
       w.self !== w.top || w.navigator.doNotTrack === '1' || w.doNotTrack === '1' ||
@@ -56,12 +56,19 @@
     if (a.closest('.hero, .me-lesson-intro')) return 'hero';
     return 'content';
   }
+  var widgetOpened = false;
   function click(event) {
     if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
     var a = event.target.closest && event.target.closest('a[href]');
     if (!a) return;
     var url;
     try { url = new URL(a.href, w.location.href); } catch (_) { return; }
+    if (page === '/widgets/' && !widgetOpened && event.isTrusted &&
+        url.origin === w.location.origin && url.pathname === '/widgets/play.html' &&
+        ['formula','price','counter'].indexOf(url.searchParams.get('kind')) !== -1) {
+      widgetOpened = true;
+      send(counter, 'reachGoal', 'widget_activity_open');
+    }
     var target = destinations[url.href];
     if (target) goal(target[0], placement(a), target[1]);
     else if (page === cubeTopic && url.origin === w.location.origin &&
