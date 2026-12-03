@@ -20,6 +20,19 @@ TEST_PAGES = {
     'test_ideas_models.py':'methods/ideas-models.html',
     'test_ideas_patterns.py':'methods/ideas-patterns.html',
     'test_ideas_proof.py':'methods/ideas-proof.html',
+    'test_construction.py': 'methods/construction.html',
+    'test_similarity_route.py': 'methods/similarity.html',
+    'test_area_symmetry_route.py': 'methods/area-symmetry.html',
+    'test_coordinates_vectors.py': 'methods/coordinates-vectors.html',
+    'test_substitution.py': 'methods/substitution.html',
+    'test_square_bounds.py': 'methods/square-bounds.html',
+    'test_parameters_course.py': 'methods/parameters.html',
+    'test_sign_changes.py': 'methods/sign-changes.html',
+    'test_examples.py': 'methods/examples.html',
+    'test_remainders.py': 'methods/remainders.html',
+    'test_backward_model.py': 'methods/backward-model.html',
+    'test_recurrence.py': 'methods/recurrence.html',
+    'test_profile_diagnosis.py': 'methods/profile-diagnosis.html',
 }
 
 
@@ -35,11 +48,13 @@ def run():
         parser.error('Set CHROMIUM_BIN to a Chromium executable')
     if not (root/'exam-lab/index.html').is_file():
         parser.error('Pass --root pointing to the site checkout')
-    env=dict(os.environ, CHROMIUM_BIN=args.chromium, CHROMIUM_PATH=args.chromium, CHROMIUM=args.chromium, PYTHONDONTWRITEBYTECODE="1")
+    env=dict(os.environ, CHROMIUM_BIN=args.chromium, CHROMIUM_PATH=args.chromium, CHROMIUM=args.chromium, CHROME_BIN=args.chromium, PYTHONDONTWRITEBYTECODE="1")
     suites=list(TEST_PAGES.items())
     failures=[]
     for script,filename in suites:
         command=[sys.executable,str(checks/script),str(root/'exam-lab'/filename)]
+        if script in ('test_examples.py', 'test_remainders.py'):
+            command = [sys.executable, str(checks/script), '--url', (root/'exam-lab'/filename).as_uri()]
         if script=='test_help.py':
             command=[sys.executable,str(checks/script),str(root/'exam-lab'),str(checks/'assistant-cases')]
         if script=='test_tutor.py':

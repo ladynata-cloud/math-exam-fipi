@@ -73,7 +73,54 @@ with sync_playwright() as p:
                 cue=page.locator('#cue').inner_text()
                 assert cue and cue!=simpler
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # The error library lives alongside the topic selector. Each destination
+    # must activate the intended exercise, including on a flattened export.
+    cases = {
+        'count': (9, '#stage', ['4','5']),
+        'height': (4, '#stage', ['0','5']),
+        'roots': (2, '#stages', ['3','5']),
+        'example': (1, '#stage', ['recognise','choose']),
+        'boundary': (1, '#stage', ['3','5']),
+        'midpoint': (5, '#stage', ['point','perpendicular']),
+    }
+    guide=(ROOT/'help.html').as_uri()
+    for width in (320,390,1280):
+        page.set_viewport_size({'width':width,'height':800})
+        page.goto(guide+'#profile17')
+        page.locator('a[href="#errors"]').click()
+        page.locator('#caseSelect').wait_for()
+        assert page.locator('#topic').is_hidden()
+        assert page.locator('#caseSelect option').count()==len(cases)+1
+        for key,(expected, control, values) in cases.items():
+            page.locator('#caseSelect').select_option(key)
+            assert page.locator('#caseFollow').is_hidden()
+            page.locator('#caseNumber').fill('bad');page.locator('#caseNumber').press('Enter')
+            assert page.locator('#caseFollow').is_hidden()
+            page.locator('#caseNumber').fill('44');page.locator('#caseNumber').press('Enter')
+            wrong=page.locator('#caseFeedback').inner_text()
+            assert wrong.startswith('Проверьте')
+            page.locator('#caseHint').click()
+            assert page.locator('#caseFeedback').inner_text() in wrong
+            page.locator('#caseNumber').fill(str(expected));page.locator('#caseNumber').press('Enter')
+            assert page.locator('#caseFeedback').inner_text()!=wrong
+            page.locator('#caseTeacher summary').click()
+            assert page.locator('#caseReason').is_visible() and page.locator('#caseTeacherTip').inner_text()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            for pos, value in enumerate(values):
+                links=page.locator('.caseLinks:visible a')
+                assert links.count()==2
+                target=links.nth(pos).evaluate('(a)=>a.href')
+                assert urlparse(target).fragment and urlparse(target).scheme=='file'
+                links.nth(pos).click()
+                assert page.url==target and page.locator(control).input_value()==value
+                page.go_back()
+                page.locator('.caseLinks:visible a').first.wait_for()
+                assert page.url.endswith('#errors/'+key) and page.locator('#caseSelect').input_value()==key
+        page.goto(guide+'#profile17');page.locator('a[href="#errors"]').click()
+        page.locator('#backTopics').click()
+        page.locator('#topic').wait_for()
+        assert page.locator('#topic').input_value()=='profile17' and page.locator('#prompts button').count()==2
     assert not errors,errors
     assert not any(r.startswith(('http:','https:')) for r in requests)
     browser.close()
-print('14 multi-turn examples, 7 disjoint holdouts, 21 locations, all 42 topic/width paths passed; circle feedback, endpoints, keyboard control, zero network requests.')
+print('14 multi-turn examples, 7 disjoint holdouts, 21 locations, all 42 topic/width paths passed; circle feedback, endpoints, keyboard control, 6 error clinics with 12 verified target stages at three widths, zero network requests.')

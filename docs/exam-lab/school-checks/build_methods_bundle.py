@@ -1,4 +1,4 @@
-"""Build a five-page offline course from a release tree, keeping every lesson script verbatim."""
+"""Build the offline methods course from a release tree, keeping every lesson script verbatim."""
 import argparse
 from html import unescape,escape
 from pathlib import Path
@@ -6,11 +6,13 @@ import re
 from urllib.parse import urlsplit,urljoin,urlunsplit
 import zipfile
 
+from build_school import METHOD_PAGES
+
 SITE='https://mathexam.space'
 BASE='exam-lab/'
 METHODS=BASE+'methods/'
 BUNDLE_HREF='/downloads/exam-lab/MathExam_10_Strategies.zip'
-FILES={METHODS+name:name for name in ('index.html','ideas-models.html','ideas-proof.html','ideas-patterns.html')}
+FILES = {BASE + page: Path(page).name for page in METHOD_PAGES}
 FILES[BASE+'strategies.html']='strategies.html'
 NAV=re.compile(r'<script\s+defer\s+src=["\']/assets/assistant/navigator-(?:data|widget)\.js\?v=20261105-site1["\']\s*>\s*</script>',re.I)
 ELEMENTS=re.compile(r'<(script|style)\b[^>]*>.*?</\1\s*>|<!--.*?-->|(?P<tag><a\b[^>]*>)(?P<label>.*?)</a\s*>',re.S|re.I)
