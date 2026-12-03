@@ -124,6 +124,7 @@ function makeButton(label,action,disabled=false){
  const button=document.createElement('button');button.type='button';button.textContent=label;button.disabled=disabled;button.addEventListener('click',action);return button;
 }
 function taskLink(item,stage){
+ if(item.id==='gate')return './oge25.html?view=lesson#'+stage;
  const suffix=item.method?'?'+new URLSearchParams({method:item.method,phase:stage}):'#'+stage;
  return './'+item.file+suffix;
 }

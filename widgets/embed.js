@@ -22,7 +22,7 @@ export function mount(slot, preview=false) {
   const href=new URL('/widgets/play.html',location.origin);
   for (const key of ['kind','variant','theme']) href.searchParams.set(key,config[key]);
   const fallback=document.createElement('a');
-  fallback.href=href.href;
+  fallback.href=href.pathname+href.search;
   fallback.textContent='Открыть в отдельной вкладке';
   fallback.target='_blank';
   fallback.rel='noopener noreferrer';

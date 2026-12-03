@@ -110,6 +110,63 @@ def ui_checks(page,url):
     assert not errors, errors;n+=1
     return n
 
+def classroom_checks(page, url):
+    errors = []
+    page.on('pageerror', lambda err: errors.append(str(err)))
+    for case, _, _, _, lo, hi, answer, length in CASES:
+        page.goto(url + '#' + case)
+        page.locator('#lessonTools > summary').click()
+        link = page.locator('#lessonLink')
+        assert link.get_attribute('href') == '?view=lesson#' + case
+        # The input fallback also works from an extracted, offline ZIP.
+        page.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true})")
+        page.locator('#copyLesson').click()
+        assert page.locator('#lessonLinkText').input_value() == (
+            'https://mathexam.space/exam-lab/oge25.html?view=lesson#' + case)
+        link.click()
+        assert page.locator('#stage').is_visible() and page.locator('#firstQuestion').is_visible()
+        assert page.locator('#buildBox').is_hidden() and page.locator('#mathBox').is_hidden()
+        assert page.locator('#teacher, #key, #trial, #lessonTools').count() == 0
+        assert page.locator('#tabs').is_hidden()
+        page.evaluate('window.scrollTo(0, 0)')
+        for control in ['#firstQuestion', '#moveM', '#saveGuess']:
+            assert page.locator(control).evaluate(
+                'el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight')
+        page.locator('#fullStatement summary').click()
+        assert 'AH и BK' in page.locator('#condition').inner_text()
+        page.locator('#fullStatement summary').click()
+        page.locator('#stage').click()
+        assert page.locator('#mathBox').is_hidden()
+        guess = lo if lo != answer else hi
+        page.locator('#moveM').fill(str(guess))
+        assert page.locator('#mathBox').is_hidden()
+        page.locator('#saveGuess').click()
+        assert page.locator('#buildBox').is_visible() and page.locator('#mathBox').is_visible()
+        assert page.locator('#buildHeading').evaluate('el => el === document.activeElement')
+        assert str(guess) in page.locator('#savedGuess').inner_text()
+        page.locator('#proof').fill('Своё обоснование обсужу с преподавателем.')
+        page.locator('#xAns').fill(str(answer))
+        page.locator('#sumAns').fill(str(length))
+        page.locator('#check').click()
+        assert 'Обе длины верны' in page.locator('#fb').inner_text()
+        page.reload()
+        assert page.locator('#proof').input_value().startswith('Своё')
+        assert page.locator('#key').count() == 0 and page.locator('#saveGuess').is_hidden()
+        if case == 'lesson':
+            page.locator('#afterLesson').click()
+            page.wait_for_url('**/*?view=lesson#transfer')
+            page.locator('#mathBox').wait_for(state='hidden')
+            page.go_back()
+            page.locator('#savedGuess').wait_for(state='visible')
+        if case == 'week':
+            assert page.locator('#afterLesson').is_hidden()
+        page.locator('#retry').click()
+        assert page.locator('#saveGuess').is_visible() and page.locator('#mathBox').is_hidden()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not errors, errors
+    return len(CASES)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('file',nargs='?',default=str(Path(__file__).with_name('oge25.html')))
@@ -117,5 +174,9 @@ if __name__=='__main__':
     print('Math:',math_checks())
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'),args=['--no-sandbox'])
-        try:print('Chromium:',ui_checks(browser.new_page(),Path(args.file).resolve().as_uri()))
+        try:
+            url = Path(args.file).resolve().as_uri()
+            print('Chromium:', ui_checks(browser.new_page(), url))
+            mobile = browser.new_page(viewport={'width':320,'height':640})
+            print('Classroom Chromium:', classroom_checks(mobile, url), 'scenarios passed')
         finally:browser.close()

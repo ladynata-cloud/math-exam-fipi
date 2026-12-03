@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
+  "baseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2344,10 +2344,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/index.html": {
-      "beforeSha256": "ed0523c0d1d8f7144a4fcf39d8d34b7c72f122a637df8c271dbda02f0c1e267d",
-      "afterSha256": "dad71a07af83f465d40e7c208a82951db8e2dd01acaeea6cddea7cce84fe3df6",
+      "beforeSha256": "496bdad207565ed05aaa597ada0ef15e94df8eb2fb3b9d897e96ac5db283daac",
+      "afterSha256": "5ba5b4e69cd794debd01e9265b626fffa28ca6e0f12bd61e0a1024f21434c25e",
       "placement": "before-head-close",
-      "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
+      "sourceSha": "6531ca627ab707bb3139e595663532004af43521"
     },
     "topics/lineynye-uravneniya/index.html": {
       "beforeSha256": "db10c962b7113a1c1a4e53e22df09e9833e516a48e040d5e2fd01c878fc4a35d",
@@ -2368,10 +2368,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "d2ef336a23d9c437d70fdbbe557a6ce0b199955cbcb96ec49392fa25e1a1d4c4",
-      "afterSha256": "c7c7f71a05abc23c224ce0f72587e3dc47e466c83f30ad5ea5702a67e63eeb4f",
+      "beforeSha256": "aecd690fcc142749eb5a6f3ccacf8ba407f25da0934f3ec6c433e74c0e52c47f",
+      "afterSha256": "1b23db1b74561bd73ff4406bdf48fb6ca36570bb315314c09e95d67939e3ce03",
       "placement": "before-head-close",
-      "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
+      "sourceSha": "6531ca627ab707bb3139e595663532004af43521"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -2731,8 +2731,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-common-denominator.html": {
-      "beforeSha256": "07289a0127e049d37911bd0fdeb3b7e03f1a91d9564d53516e9dde8d8d208eb6",
-      "afterSha256": "da7056688fff7b1a17cd78841134f83012b5f82663ad7404d77f85716b6ad5d8",
+      "beforeSha256": "275ecb6b2255386da2086096c391f22bb04ecdad5f60957ebbdf4b29d358c13b",
+      "afterSha256": "64ec5e6018773b5f34370b7b189d20541f5444859e54dae415d08b25ce6a425c",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-meaning.html": {
@@ -3069,8 +3069,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/percent-of-number-and-whole.html": {
-      "beforeSha256": "b7ff49ad002ce1f4bc0a2c8be00b6c1f913e2fd607a33a6d08d029ca016d24eb",
-      "afterSha256": "c6027f60f37471e8bab5d764a5490dc581fb6ef734f287a21202ca5839b5205b",
+      "beforeSha256": "7cd7306e4232c531428ff8519505bd40da3934169179b39b7a75ef56440faf39",
+      "afterSha256": "5524be9c4a9e33f9219f2690915fed205c2abb056279fca2b19ccfdd701ae791",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/proportion.html": {
@@ -7363,6 +7363,16 @@
         "ege-profil/index.html",
         "ege-profil/trainers/applied-t910.html",
         "ege-profil/trainers/derivative-t8.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
+      "sourceBaseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "task": "docs/tasks/2026-12-04-night-lesson-entry.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-common-denominator.html",
+        "trainers/oge-basics/percentages/percent-of-number-and-whole.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }

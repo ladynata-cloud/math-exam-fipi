@@ -55,11 +55,13 @@ REMOVED = {
     "assets/assistant/navigator-widget.js",
     "assets/assistant/widget.css",
     "assets/oge-fractions-return.js",
+    "trainers/oge-basics/fraction-strips.js",
     # Live prerequisite detours may leave the fixed inventory. They are public
     # navigation, like the navigator above; the original in-trainer help stays.
     "trainers/oge-basics/skill-support.js",
     "trainers/oge-basics/skill-support.css",
     "ege-baza/return-to-course.js", "learning/practice-entry.js",
+    "trainers/oge-basics/percentages/percent-part-entry.js",
     "trainers/learning-bridge.js", "trainers/oge-learning.js",
     "trainers/task19-board-session.js", "trainers/oge-geometry-board-mode.js",
     "trainers/oge-geometry-board.js",
@@ -169,7 +171,7 @@ def restore_book_home_hero(text):
 
 
 PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">\n'
-                        '<script defer src="/assets/home-topic-picker.js?v=20261201"></script>\n')
+                        '<script defer src="/assets/home-topic-picker.js?v=20261204"></script>\n')
 PUBLIC_PICKER_MENU = '<a href="/trainers/" data-home-view>Все тренажёры</a>'
 PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-labelledby="home-view-title" hidden>
   <header class="home-view-bar">
@@ -187,7 +189,7 @@ PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-lab
 '''
 PUBLIC_PICKER_START = '<div class="container home-picker" id="home-picker">\n'
 PUBLIC_PICKER_END = '<nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>\n  </div>\n</div>\n'
-PUBLIC_PICKER_SHA = '32e75c46251d8ff809cec4709a9cce4437aced1289291e2233081862c5990cf0'
+PUBLIC_PICKER_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
 
 
 def strip_public_topic_picker(text):
