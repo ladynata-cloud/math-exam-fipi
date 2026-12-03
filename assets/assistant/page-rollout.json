@@ -46,9 +46,10 @@
   ],
   "addedPages": {
     "articles/index.html": {
-      "beforeSha256": "2a528e5e2335f74cd11b0a09069c9fc1c7379674e8465e2378dcf9204486ec2c",
-      "afterSha256": "e8744a0200f90748113aa04d96f2cbdd39693a2866c5cf99ef4eaf06ecee83aa",
-      "placement": "before-head-close"
+      "beforeSha256": "f9222e39f0652b8437675ceb68ab9a85f74f8393e72df6017db1470ed9580585",
+      "afterSha256": "68ddf6bb2aaa7f4edf732e06d189e34cd71f54f5d4541e7e6a91594858ced00c",
+      "placement": "before-head-close",
+      "sourceSha": "5945f06f615e898f47dbad563c117364aef5dae0"
     },
     "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html": {
       "beforeSha256": "2fad3c8ac7c17e0da27f88d82ed6db548d8ec1562e9784c23f8e76b7dfe8f821",
@@ -7388,6 +7389,20 @@
       "previousBinding": {
         "beforeSha256": "ce1654e9302f13a29a03e6688461cfef2483c677adadef28569c7c65160c5a17",
         "afterSha256": "5059be62f0d5ca01652e9162934b6b6faa1277e9c9a6eadee39c5c071e8c694f",
+        "placement": "before-head-close"
+      },
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousBaseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "5945f06f615e898f47dbad563c117364aef5dae0",
+      "task": "docs/tasks/TEACHING_INDEPENDENT_SOLUTIONS_20261204.md",
+      "changedPaths": [
+        "articles/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2a528e5e2335f74cd11b0a09069c9fc1c7379674e8465e2378dcf9204486ec2c",
+        "afterSha256": "e8744a0200f90748113aa04d96f2cbdd39693a2866c5cf99ef4eaf06ecee83aa",
         "placement": "before-head-close"
       },
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
