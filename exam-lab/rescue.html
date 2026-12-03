@@ -17,7 +17,7 @@
 <defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#d6e3dd" stroke-width="1"/></pattern></defs><rect width="286" height="260" fill="url(#grid)"/>
 <path d="M0 160H286M100 0V260" stroke="#94aba9"/><g id="geometry"></g></svg>
 <label for="slider">Измените искомую величину</label><input type="range" id="slider" min="-4" max="12" step="1"><p id="reading" aria-live="polite"></p></details></section>
-<p><a id="next"></a></p><details class="card"><summary>Репетитору и для доски</summary><p>Для общей доски скопируйте условие. Новую попытку для другого ученика можно открыть в отдельной вкладке.</p><div class="row"><button id="copy">Скопировать условие</button><button id="paper">Печатать карточку</button><a id="fresh" target="_blank" rel="noopener">Открыть чистый лист</a><button id="keyBtn">Показать ключ</button></div><textarea hidden id="clip" readonly aria-label="Карточка для копирования"></textarea><p id="copyMsg" role="status"></p><div id="keys" class="teacher" hidden></div></details></div>
+<p><a id="next"></a></p><details class="card"><summary>Репетитору и для доски</summary><p>Для общей доски скопируйте условие. Новую попытку для другого ученика можно открыть в отдельной вкладке. Открытие ключа фиксирует первый ход и не позволяет выдать последующую запись за самостоятельную.</p><div class="row"><button id="copy">Скопировать условие</button><button id="paper">Печатать карточку</button><a id="fresh" target="_blank" rel="noopener">Открыть чистый лист</a><button id="keyBtn">Показать ключ</button></div><textarea hidden id="clip" readonly aria-label="Карточка для копирования"></textarea><p id="copyMsg" role="status"></p><div id="keys" class="teacher" hidden></div></details></div>
 <div class="printonly"><p>MathExam · Векторы · Профиль №2</p><h1 id="printTitle"></h1><p class="equation" id="printTask"></p><h2>Первый ход</h2><div class="space"></div><h2>Вычисления и проверка прямого угла</h2><div class="space"></div></div>
 </main><script>
 'use strict';
@@ -36,7 +36,7 @@ const order=Object.keys(tasks),$=id=>document.getElementById(id);
 const attempt=new URLSearchParams(location.search).get('attempt')||'',storage='mathexam.rescue.vector.v1.'+(/^[a-z0-9-]{1,80}$/.test(attempt)?attempt:'default');
 let records={};try{records=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{}
 function save(){try{localStorage.setItem(storage,JSON.stringify(records))}catch{}}
-const initial=()=>({idea:'',first:'',raw:'',tries:0,stage:0,repair:false,inSteps:false,assisted:false,model:false,key:false,done:false,solo:false,feedback:'',fixed:[]});
+const initial=()=>({idea:'',first:'',ideaFrozen:false,keyBeforeAnswer:false,raw:'',tries:0,stage:0,repair:false,inSteps:false,assisted:false,model:false,key:false,done:false,solo:false,feedback:'',fixed:[]});
 let id,t,s;
 function num(v){const n=v.trim().replace('−','-').replace(',','.');return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n)&&Number.isFinite(Number(n))?Number(n):NaN}
 function endPoint(v){return t.C.map((value,i)=>value==='t'?v:value==='dy'?t.B[i]+v:value)}
@@ -49,7 +49,7 @@ function draw(){
  [A,B,P].forEach(([x,y],i)=>{img+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#183b43"/><text x="'+(x+4)+'" y="'+(y-7)+'" fill="#183b43" font-size="12">'+['A','B','C'][i]+'</text>'});$('geometry').innerHTML=img;
  $('reading').textContent=t.answerLabel+' = '+v+'. Приращения AB '+coords(u)+', BC '+coords(w)+'. Сумма произведений = '+dot+'. '+(dot===0?'Угол прямой.':'Измените положение C.');
 }
-function status(){const parts=['Попыток исходной задачи — '+s.tries];if(s.inSteps||s.assisted)parts.push('открыта диагностика');if(s.fixed.length)parts.push('разобрали: '+s.fixed.map(i=>skills[i].name.toLowerCase()).join(', '));if(s.model)parts.push('использован чертёж');if(s.key)parts.push('открыт ключ');if(s.done)parts.push(s.solo?'ответ с первой попытки без помощи':'ответ после помощи или повторной попытки');$('record').textContent=s.tries||s.assisted||s.key?parts.join(' · ')+'.':''}
+function status(){const parts=['Попыток исходной задачи — '+s.tries];if(s.inSteps||s.assisted)parts.push('открыта диагностика');if(s.fixed.length)parts.push('разобрали: '+s.fixed.map(i=>skills[i].name.toLowerCase()).join(', '));if(s.model)parts.push('использован чертёж');if(s.key)parts.push(s.keyBeforeAnswer?'ключ открыт до первой числовой попытки':'открыт ключ');if(s.keyBeforeAnswer)parts.push(s.ideaFrozen&&s.idea!=='Первый ход не записан'?'первый ход зафиксирован до ключа':'нет подтверждённого первого хода до ключа');if(s.done)parts.push(s.solo?'ответ с первой попытки без помощи':'ответ после помощи или повторной попытки');$('record').textContent=s.tries||s.assisted||s.key?parts.join(' · ')+'.':''}
 function exampleDrawing(stage){
  const drawing=[
  '<path d="M40 30H130V90" fill="none" stroke="#a3430e" stroke-width="3" stroke-dasharray="5 3"/><path d="M40 30L130 90" stroke="#18588e" stroke-width="3"/><circle cx="40" cy="30" r="4"/><circle cx="130" cy="90" r="4"/><text x="6" y="22">P</text><text x="138" y="93">Q</text><text x="62" y="22">+3 →</text><text x="140" y="62">−2 ↓</text>',
@@ -59,9 +59,10 @@ function exampleDrawing(stage){
  return '<svg viewBox="0 0 235 100" width="235" style="max-width:100%" aria-hidden="true" font-family="system-ui" font-size="15">'+drawing[stage]+'</svg>';
 }
 function stepview(){$('repair').hidden=!s.inSteps;if(!s.inSteps)return;const part=skills[s.stage];$('stepTitle').textContent=s.repair?'Короткий разбор · '+part.name:'Уточним причину · '+part.name;$('question').textContent=s.repair?part.follow:part.q;$('rebuild').hidden=!s.repair;$('remedy').textContent=part.repair;$('remedyFigure').innerHTML=s.repair?exampleDrawing(s.stage):'';$('fields').replaceChildren();for(const [i,label] of part.labels.entries()){const l=document.createElement('label');l.className='field';l.textContent=label;const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.className='stepField';input.id='field'+i;input.autocomplete='off';input.onkeydown=e=>{if(e.key==='Enter')$('testStep').click()};l.append(input);$('fields').append(l)}$('stepResult').textContent=''}
-function enable(){const locked=s.inSteps||s.done;$('answer').disabled=$('check').disabled=locked;$('stuck').hidden=locked;$('extra').hidden=!s.tries&&!s.assisted;$('idea').readOnly=!!s.first||s.assisted}
+function enable(){const locked=s.inSteps||s.done;$('answer').disabled=$('check').disabled=locked;$('stuck').hidden=locked;$('extra').hidden=!s.tries&&!s.assisted;$('idea').readOnly=!!s.first||s.assisted||s.ideaFrozen||s.key}
+function freezeIdea(){if(s.ideaFrozen||s.first||s.assisted||s.key)return;s.idea=$('idea').value.trim()||'Первый ход не записан';s.ideaFrozen=true;$('idea').value=s.idea;$('idea').readOnly=true}
 function render(){
- id=order.includes(location.hash.slice(1))?location.hash.slice(1):'lesson';t=tasks[id];s=Object.assign(initial(),records[id]||{});records[id]=s;$('mode').value=id;
+ id=order.includes(location.hash.slice(1))?location.hash.slice(1):'lesson';t=tasks[id];s=Object.assign(initial(),records[id]||{});if(s.key&&!s.tries)s.keyBeforeAnswer=true;records[id]=s;$('mode').value=id;
  $('title').textContent=$('printTitle').textContent=t.title;$('condition').textContent=$('printTask').textContent=t.prompt;$('answerLabel').textContent=t.answerLabel;$('answer').value=s.raw;$('idea').value=s.idea;$('result').textContent=s.feedback;
  $('model').open=false;$('modelText').textContent=id==='transfer'?'Старт примем за начало координат. Ползунок задаёт вертикальное смещение второго звена.':'Первая точка и поворот закреплены. Ползунок задаёт неизвестную координату конца второго звена.';$('slider').value=0;draw();
  const next=order[order.indexOf(id)+1];$('next').hidden=!next;if(next){$('next').href='#'+next;$('next').textContent={transfer:'Самостоятельно решить задачу про дрон',later:'Открыть проверку через 1–3 дня',week:'Открыть проверку через неделю'}[next]}
@@ -69,16 +70,16 @@ function render(){
  enable();stepview();status();
 }
 $('mode').onchange=()=>location.hash=$('mode').value;window.addEventListener('hashchange',render);
-$('idea').oninput=()=>{s.idea=$('idea').value;save()};$('answer').oninput=()=>{s.raw=$('answer').value;save()};$('answer').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
+$('idea').oninput=()=>{if($('idea').readOnly)return;s.idea=$('idea').value;save()};$('answer').oninput=()=>{s.raw=$('answer').value;save()};$('answer').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
 function diagnose(){s.assisted=true;if(s.stage>=skills.length){s.feedback='Три отдельных навыка уже проверены. Запишите на листе обе пары приращений, составьте одно равенство и проверьте, что именно спрашивается. Можно исследовать чертёж.'}else{s.inSteps=true;s.feedback='Проверим один короткий пример, чтобы найти причину затруднения.'}save();render();if(s.inSteps)$('field0').focus()}
 $('check').onclick=()=>{
  const answer=num($('answer').value);if(!Number.isFinite(answer)){$('result').textContent='Введите число или нажмите «Пока не знаю».';return}
- if(!s.first){s.first=s.raw;s.idea=$('idea').value.trim()||'Первый ход не записан'}
+ if(!s.first){freezeIdea();s.first=$('answer').value}
  s.tries++;
  if(answer===t.ans){s.done=true;s.solo=s.tries===1&&!s.assisted&&!s.model&&!s.key;s.feedback='Верно. Подставьте своё значение и объясните, почему угол прямой.';save();render()}
  else{diagnose()}
 };
-$('stuck').onclick=()=>{if(!s.first){s.first='Пока не знаю';s.idea=$('idea').value.trim()||'Пока не знаю'}diagnose()};
+$('stuck').onclick=()=>{if(!s.first){freezeIdea();s.first='Пока не знаю'}diagnose()};
 $('testStep').onclick=()=>{
  const part=skills[s.stage],inputs=Array.from(document.querySelectorAll('.stepField')).map(x=>num(x.value));if(inputs.some(x=>!Number.isFinite(x))){$('stepResult').textContent='Заполните каждую координату числом.';return}
  const want=s.repair?part.again:part.ans;if(!inputs.every((n,i)=>n===want[i])){if(s.repair){$('stepResult').textContent=part.miss;return}s.repair=true;save();stepview();$('field0').focus();return}
@@ -87,6 +88,6 @@ $('testStep').onclick=()=>{
  else{save();stepview();$('field0').focus()}
 };
 $('slider').oninput=draw;$('model').ontoggle=()=>{if($('model').open){s.model=true;save();status()}};
-$('keyBtn').onclick=()=>{s.key=true;save();status();$('keys').hidden=false;$('keyBtn').hidden=true;$('keys').innerHTML='<h3>Решение</h3><p>'+t.key+'</p><h3>Как вести пробу</h3><p>Сначала дайте 90 секунд на самостоятельную попытку. Зафиксируйте первый ход. При затруднении предложите короткую диагностику. После исправления одного пробела ученик снова решает исходную задачу. Допустимы поворот направления на 90°, подобные прямоугольные треугольники или уравнение скалярного произведения.</p><p>На переносе отдельно отметьте, отличил ли ученик координату от смещения, нашёл ли верное направление и проверил ли прямой угол. На двух отсроченных пробах зафиксируйте первый ответ до помощи.</p>'};
+$('keyBtn').onclick=()=>{freezeIdea();if(!s.tries)s.keyBeforeAnswer=true;s.key=true;enable();save();status();$('keys').hidden=false;$('keyBtn').hidden=true;$('keys').innerHTML='<h3>Решение</h3><p>'+t.key+'</p><h3>Как вести пробу</h3><p>Сначала дайте 90 секунд на самостоятельную попытку. Зафиксируйте первый ход. При затруднении предложите короткую диагностику. После исправления одного пробела ученик снова решает исходную задачу. Допустимы поворот направления на 90°, подобные прямоугольные треугольники или уравнение скалярного произведения.</p><p>На переносе отдельно отметьте, отличил ли ученик координату от смещения, нашёл ли верное направление и проверил ли прямой угол. На двух отсроченных пробах зафиксируйте первый ответ до помощи.</p>'};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(t.prompt);$('copyMsg').textContent='Условие скопировано.'}catch{$('clip').hidden=false;$('clip').value=t.prompt;$('clip').select();$('copyMsg').textContent='Скопируйте выделенный текст.'}};$('paper').onclick=()=>window.print();render();
 </script></body></html>
