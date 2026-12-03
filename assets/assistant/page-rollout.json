@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+  "baseSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -338,8 +338,8 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "a0ecb5a3a686e58a7c1cc0b9effe3215dc8dcbf11048eca2dadd690cef60f05f",
-      "afterSha256": "62e5e009eef256645b0d2514f0093a1e19fd7cbbbc503fb795fd3d9b7dbe812a",
+      "beforeSha256": "740c8d4171a5c054bce5f095f271aa3cf4f1b7217b7ca7a9e23a3579869a6278",
+      "afterSha256": "9ff43ab78d49579a15af6064897d1b8c94ad3c00027df8226fbe13b8b0ff7d6b",
       "placement": "before-head-close",
       "sourceSha": "06aebc52f852fad7f21a4de5d03293045296a457"
     },
@@ -367,14 +367,14 @@
       "sourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21"
     },
     "ege-profil/trainers/applied-t910.html": {
-      "beforeSha256": "d72780f235f07e363e06b3a04cc0a0bc57006bea043606680e238e296ffb2e77",
-      "afterSha256": "294cfac184303e60b91e002f04af28a757399f5d87fa0ea9547dd2efb3cdf376",
+      "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
+      "afterSha256": "376c0d02cdbaef6c1f0bd708d3612eabb059cdc4b04ebebbb15c62e4ce8eced4",
       "placement": "before-head-close",
       "sourceSha": "2b32dd1e453d2e918007fba72ca7ae2ccd6a6752"
     },
     "ege-profil/trainers/derivative-t8.html": {
-      "beforeSha256": "c8c0815d57e56f71568873c373f34f86fcfae12f35c06d5431cd766ad3833c89",
-      "afterSha256": "15eb0dbe12f23582e67a1408536251fb95c5085846c9eaa13deda4e707fdc4d2",
+      "beforeSha256": "62a5fdc7acdf926eca555f741df62502150083fc1a5455e442b5b94978b5e6f5",
+      "afterSha256": "da9349fdeb9dbc0fb21d0c0e8f7f39a4909906cd8c78c00681470609e3257305",
       "placement": "before-head-close"
     },
     "ege-profil/trainers/expert.html": {
@@ -7352,6 +7352,17 @@
       "task": "docs/tasks/VILENKIN6_FRACTIONS_20261203.md",
       "changedPaths": [
         "courses/vilenkin-6-part-1/textbook.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
+      "task": "docs/tasks/2026-12-04-thinking-school-audit.md",
+      "changedPaths": [
+        "ege-profil/index.html",
+        "ege-profil/trainers/applied-t910.html",
+        "ege-profil/trainers/derivative-t8.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }

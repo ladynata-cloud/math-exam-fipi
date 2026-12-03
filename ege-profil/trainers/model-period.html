@@ -12,7 +12,7 @@
     body { margin:0; background:var(--paper); color:var(--ink); font:1.13rem/1.5 system-ui,sans-serif; }
     main { max-width:790px; margin:auto; padding:24px clamp(14px,4vw,36px) 60px; }
     a { color:var(--blue); text-underline-offset:.2em; }
-    nav { font-size:1rem; }
+    nav { display:flex; flex-wrap:wrap; gap:.3rem 1rem; justify-content:space-between; font-size:1rem; }
     h1 { font-size:clamp(1.8rem,5vw,2.8rem); margin:1.05rem 0 .7rem; line-height:1.1; letter-spacing:-.035em; }
     h2 { font-size:clamp(1.45rem,3.8vw,1.95rem); line-height:1.16; margin:.4rem 0 .65rem; }
     p { margin:.6rem 0; }
@@ -47,10 +47,12 @@
     [hidden] { display:none !important; }
     @media(max-width:420px) { main { padding-top:14px; } .fields { grid-template-columns:1fr; } .timeline { padding:.55rem .35rem; } }
   </style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body>
 <main>
-  <nav aria-label="Раздел курса"><a href="applied-t910.html?topic=formulas">← ЕГЭ профиль · задачи по формулам</a></nav>
+  <nav aria-label="Раздел курса"><a href="applied-t910.html?topic=formulas">← К задачам по формулам</a><a href="/" target="_self" data-mathexam-home-link>На главную MathExam</a></nav>
   <h1>Сколько раз изменилась величина?</h1>
   <ol class="track" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
   <section id="lesson" aria-labelledby="title">
@@ -192,6 +194,10 @@
         return `<li><strong>${name}</strong> — ${status}.</li>`;
       });
       content.innerHTML=`<ul class="summary">${results.join('')}</ul>`;
+      const nextMethod=document.createElement('a');
+      nextMethod.href='/docs/exam-lab/profile16-repayment-plans.html';
+      nextMethod.textContent='Испытать метод в задаче №16 о двух графиках платежей';
+      content.append(nextMethod);
       after.append(button('Ещё одна задача на перенос',freshTransfer,true,'fresh'));
       const a=document.createElement('a'); a.href='applied-t910.html?topic=formulas'; a.textContent='К задачам по формулам'; byId('back').append(a);
     } else {
