@@ -2390,9 +2390,10 @@
       "placement": "before-head-close"
     },
     "trainers/bisector-trainer-v2.html": {
-      "beforeSha256": "576622d778180e31cfae8c72c361ec82a31eb5489a38ee4b54044049677de13a",
-      "afterSha256": "54ca1135e390fbba23d47a039fa863e0193cc6ed7bb81ce5457ceab75d28ee2e",
-      "placement": "before-head-close"
+      "beforeSha256": "da7e4d80e74aaf47fdba18469a6f2e80024ac56c5ad89b7b47faf92f111d0454",
+      "afterSha256": "ae8b74497ff4423adc46a2df60b3bc7d855724085b04a69a287546a08b6e6f87",
+      "placement": "before-head-close",
+      "sourceSha": "889f54609b851945ccbb7a3eb8ce15667c26d3dc"
     },
     "trainers/college-functions/index.html": {
       "beforeSha256": "be0a282652e15b480fc803dacd6aef711e96796730f2e5a841cd46977f269490",
@@ -7390,6 +7391,16 @@
         "placement": "before-head-close"
       },
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "889f54609b851945ccbb7a3eb8ce15667c26d3dc",
+      "task": "docs/tasks/2026-12-04-bisector-radius.md",
+      "changedPaths": [
+        "trainers/bisector-trainer-v2.html"
+      ],
+      "reason": "Bind the reviewed circle intersection criterion and the tangency construction.",
+      "boundary": "Exact committed source identity only."
     }
   ],
   "coverageUpdates": [
