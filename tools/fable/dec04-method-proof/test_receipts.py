@@ -1,4 +1,5 @@
 """Offline regression tests for the two real entry points. No provider traffic."""
+import http.client
 import io
 import itertools
 from fractions import Fraction
@@ -130,6 +131,30 @@ class ReceiptTests(unittest.TestCase):
             self.send()
         self.assertTrue((self.directory / "draft.pending.json").is_file())
         self.assertFalse((self.directory / "draft.json").exists())
+
+    def test_incomplete_chunked_response_halts_siblings(self):
+        self.transport.open.side_effect = http.client.IncompleteRead(b"partial")
+        with self.assertRaises(RuntimeError):
+            self.send()
+        self.assertTrue(self.halt.is_set())
+        self.assertTrue((self.directory / "draft.pending.json").exists())
+
+    def test_truncated_429_body_halts_siblings(self):
+        body = Mock()
+        body.read.side_effect = http.client.IncompleteRead(b"partial")
+        self.transport.open.side_effect = HTTPError(run.ENDPOINT, 429, "", {}, body)
+        with self.assertRaises(RuntimeError):
+            self.send()
+        self.assertTrue(self.halt.is_set())
+        self.assertEqual(self.transport.open.call_count, 1)
+        self.assertEqual(run.load(self.directory / "draft.pending.json")["http_status"], 429)
+
+    def test_reservation_write_failure_sends_nothing(self):
+        with patch("run.write_json", side_effect=OSError("read-only")):
+            with self.assertRaisesRegex(RuntimeError, "no request sent"):
+                self.send()
+        self.assertTrue(self.halt.is_set())
+        self.transport.open.assert_not_called()
 
     def test_no_retry_for_unconfirmed_usage(self):
         for billing in (None, {}, {"chargedTokens": False}, {"chargedTokens": 1},

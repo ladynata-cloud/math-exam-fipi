@@ -5,6 +5,7 @@ import concurrent.futures
 import email.utils
 import fcntl
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -102,7 +103,7 @@ def unbilled_delay(error):
         if value.isascii() and value.isdecimal():
             return max(1, int(value))
         return max(1, email.utils.parsedate_to_datetime(value).timestamp() - time.time())
-    except (AttributeError, KeyError, TypeError, ValueError, OSError, OverflowError):
+    except (AttributeError, KeyError, TypeError, ValueError, OSError, OverflowError, http.client.HTTPException):
         return None
 
 
@@ -141,7 +142,11 @@ def get_stage(directory, name, data, key, halt):
         "Authorization": "Bearer " + key, "Idempotency-Key": fingerprint}, method="POST")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     started = time.time()
-    write_json(pending, {"sha256": fingerprint, "attempt": attempt, "started": started})
+    try:
+        write_json(pending, {"sha256": fingerprint, "attempt": attempt, "started": started})
+    except OSError:
+        halt.set()
+        raise RuntimeError(f"{name}: reservation could not be saved; no request sent") from None
     try:
         with opener.open(req, timeout=360) as response:
             raw = response.read(4_000_001)
@@ -168,7 +173,7 @@ def get_stage(directory, name, data, key, halt):
         write_json(pending, {"sha256": fingerprint, "attempt": attempt, "http_status": error.code,
                              "started": started})
         raise RuntimeError(f"{name}: HTTP {error.code}, sending paused; reconcile delivery") from None
-    except (OSError, ValueError, TypeError, AttributeError):
+    except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException):
         halt.set()
         raise RuntimeError(f"{name}: indeterminate response or local write; inspect checkpoints") from None
     return checked_receipt(record, halt)
