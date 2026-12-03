@@ -2,6 +2,7 @@
 """Run the MathExam assignment manifest in the owner's Codespace, with local checkpoints."""
 import argparse
 import concurrent.futures
+import contextlib
 import email.utils
 import fcntl
 import hashlib
@@ -10,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import sys
 import tempfile
 import threading
@@ -22,6 +24,38 @@ MODEL = "claude-fable-5-2"
 ENDPOINT = "https://cheapdev.store/v1/chat/completions"
 stage_limits = {"draft": 12288, "review": 6144, "revision": 12288, "recheck": 6144}
 paused = threading.Event()
+
+
+stop_signal = 0
+
+
+class BatchStopped(Exception):
+    """The operator stopped admission of new paid stages."""
+
+
+@contextlib.contextmanager
+def stop_on_signals():
+    global stop_signal
+    previous = {}
+    stop_signal = 0
+
+    def request_stop(number, frame):
+        global stop_signal
+        # A plain assignment is safe if a signal arrives while a worker holds an event lock.
+        stop_signal = number
+
+    try:
+        for number in (signal.SIGINT, signal.SIGTERM):
+            previous[number] = signal.signal(number, request_stop)
+        yield
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+        stop_signal = 0
+
+
+def stop_exit_code():
+    return 128 + stop_signal if stop_signal else 0
 
 
 ROLE_BRIEFS = {
@@ -108,6 +142,8 @@ def unbilled_delay(error):
 
 
 def get_stage(directory, name, data, key, halt):
+    if stop_signal:
+        raise BatchStopped
     checkpoint = directory / (name + ".json")
     pending = directory / (name + ".pending.json")
     payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -129,8 +165,13 @@ def get_stage(directory, name, data, key, halt):
         if delay > 120:
             halt.set()
             raise RuntimeError(f"{name}: confirmed unbilled 429; resume after the recorded retry time")
-        if delay > 0 and halt.wait(delay):
-            raise RuntimeError("Provider batch paused")
+        while delay > 0:
+            if stop_signal:
+                raise BatchStopped
+            interval = min(delay, 1)
+            if halt.wait(interval):
+                raise RuntimeError("Provider batch paused")
+            delay -= interval
     elif reservation:
         halt.set()
         raise RuntimeError(f"{name}: previous delivery unconfirmed; pending checkpoint preserved")
@@ -147,6 +188,13 @@ def get_stage(directory, name, data, key, halt):
     except OSError:
         halt.set()
         raise RuntimeError(f"{name}: reservation could not be saved; no request sent") from None
+    if stop_signal:
+        # A paid request has not begun. Preserve any previous proven-free retry count.
+        if pending_exists:
+            write_json(pending, reservation)
+        else:
+            pending.unlink()
+        raise BatchStopped
     try:
         with opener.open(req, timeout=360) as response:
             raw = response.read(4_000_001)
@@ -251,7 +299,7 @@ def main():
         parser.exit(2, "Run paid jobs in the authorized Codespace with its configured key\n")
     root = args.manifest.resolve().parent / "results"
     root.mkdir(mode=0o700, exist_ok=True)
-    with (root / ".lock").open("a") as lock:
+    with (root / ".lock").open("a") as lock, stop_on_signals():
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
@@ -259,19 +307,25 @@ def main():
         # Validate a real authoring response before releasing the other workers.
         try:
             run_job(root, manifest["common"], jobs[0], key, draft_only=True)
+        except BatchStopped:
+            return stop_exit_code()
         except Exception as error:
             print(jobs[0]["id"], str(error), file=sys.stderr, flush=True)
             return 1
+        if stop_signal:
+            return stop_exit_code()
         errors = 0
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
             futures = {pool.submit(run_job, root, manifest["common"], job, key): job["id"] for job in jobs}
             for future in concurrent.futures.as_completed(futures):
                 try:
                     future.result()
+                except BatchStopped:
+                    continue
                 except Exception as error:
                     print(futures[future], str(error), file=sys.stderr, flush=True)
                     errors += 1
-        return int(errors > 0)
+        return stop_exit_code() or int(errors > 0)
 
 
 if __name__ == "__main__":

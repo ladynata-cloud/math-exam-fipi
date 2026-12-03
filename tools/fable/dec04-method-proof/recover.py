@@ -18,7 +18,7 @@ import time
 
 import checkpoint
 import export as ed
-from run import MODEL, get_stage, has_receipt, stage_limits, write_json
+from run import BatchStopped, MODEL, get_stage, has_receipt, stage_limits, stop_exit_code, stop_on_signals, write_json
 
 BASE = Path(__file__).resolve().parent
 REC = BASE / "recovery"
@@ -354,15 +354,17 @@ def main():
         with lock(BASE/"results"/".lock",wait=True):
             snapshot(jobs)
         failures=0
-        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+        with stop_on_signals(), concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
             futures={pool.submit(run_job,common,j,key):j["id"] for j in jobs}
             for f in concurrent.futures.as_completed(futures):
                 try:
                     f.result()
+                except BatchStopped:
+                    continue
                 except Exception as e:
                     failures+=1
                     print(futures[f],type(e).__name__,str(e),file=sys.stderr,flush=True)
-        return int(failures>0)
+            return stop_exit_code() or int(failures>0)
 
 
 if __name__=="__main__":
