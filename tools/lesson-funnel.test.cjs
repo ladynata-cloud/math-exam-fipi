@@ -193,3 +193,23 @@ test('ambiguous tags preserve the existing source-only behavior, and untracked e
     assert(!JSON.stringify(b.calls).includes('PRIVATE-'));
   }
 });
+
+test('each published audience entry has an attributable visit only for the matching public fragment', () => {
+  const sheet = fs.readFileSync(path.join(__dirname, '../docs/growth-lab/advertising-entries-2026-12-07.md'), 'utf8');
+  const routes = [...sheet.matchAll(/\((https:\/\/mathexam\.space\/lessons\/\?[^)]+)\)/g)].map(match => new URL(match[1]));
+  const pairs = new Set();
+  for (const route of routes) {
+    const source = route.searchParams.get('utm_source');
+    const variant = route.searchParams.get('utm_content');
+    assert.equal(route.hash, '#start-' + variant);
+    pairs.add(source + '/' + variant);
+    let run = boot({url:route.href});
+    assert.deepEqual(Object.entries(run.calls.find(c => c[1] === 'params')[2]),
+      [['placement_source', source], ['placement_variant', variant]]);
+    route.hash = 'PRIVATE';
+    run = boot({url:route.href});
+    assert.deepEqual(Object.entries(run.calls.find(c => c[1] === 'params')[2]), [['placement_source', source]]);
+    assert(!JSON.stringify(run.calls).includes('PRIVATE'));
+  }
+  assert.equal(pairs.size, 16);
+});

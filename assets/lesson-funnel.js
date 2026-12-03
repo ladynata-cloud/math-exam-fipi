@@ -48,6 +48,11 @@
           return item[0] === page && item[1] === source && item[2] === content[0];
         });
         if (variant) params.placement_variant = variant[2];
+        var entryCodes = ['school56', 'gaps', 'oge', 'base', 'profile', 'hard', 'geometry', 'format'];
+        if (page === '/lessons/' && (source === 'avito' || source === 'vk_services') &&
+            entryCodes.indexOf(content[0]) !== -1 && w.location.hash === '#start-' + content[0]) {
+          params.placement_variant = content[0];
+        }
       }
       send(counter, 'params', params);
     }

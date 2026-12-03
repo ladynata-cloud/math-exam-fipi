@@ -137,6 +137,12 @@ async function metadataAndLinks(page) {
     assert.equal(links.filter(link => link.href === href).length, 1, 'one reviewed MathExam activity link: ' + href);
     allowed.add(href);
   }
+  const entryDemos = ['fractions', 'decimals', 'percent', 'probability', 'trig', 'oge25', 'profile18', 'section', 'equations'];
+  for (const topic of entryDemos) allowed.add('/lessons/demos/#' + topic);
+  for (const track of ['school', 'oge', 'base', 'profile']) allowed.add('/lessons/diagnostika/?track=' + track);
+  allowed.add('/lessons/demos/');
+  allowed.add('/lessons/diagnostika/');
+  allowed.add('https://www.avito.ru/profile/messenger');
   for (const link of links) {
     if (link.href.startsWith('#')) {
       assert(link.href.length > 1 && await page.locator(link.href).count() === 1, 'native anchor has one real target: ' + link.href);
@@ -203,7 +209,7 @@ async function responsiveCase(browser, width) {
     await inViewport(page, '#hero-title', 'initial heading');
     await inViewport(page, '.hero-subjects', 'grades and exam offer');
     await inViewport(page, '.hero .button[href="#contact"]', 'initial booking action');
-    assert.equal(await page.locator('.hero-author img').evaluate(img => img.complete && img.naturalWidth > 0), true);
+    assert.equal(await page.locator('.hero .hero-author img').evaluate(img => img.complete && img.naturalWidth > 0), true);
     assert.match(await page.locator('.hero-prices').innerText(), /1\s600.*55 минут/s);
     assert.match(await page.locator('.hero-prices').innerText(), /до 4 человек.*800/s);
     await page.locator('.hero .button[href="#exam-samples"]').click();

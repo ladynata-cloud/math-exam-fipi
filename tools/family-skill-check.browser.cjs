@@ -1,0 +1,80 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const origin = 'http://mathexam.test';
+const entry = '/lessons/diagnostika/';
+const files = new Map([
+  [entry, 'lessons/diagnostika/index.html'],
+  [entry + 'diagnostika.css', 'lessons/diagnostika/diagnostika.css'],
+  [entry + 'diagnostika.js', 'lessons/diagnostika/diagnostika.js'],
+  ['/learning/school-journey.js', 'learning/school-journey.js']
+]);
+const cases = [
+  {
+    track: 'oge', answers: ['0', '0', '?', '0'],
+    statuses: ['Стоит разобрать', 'Верно', 'Пропущено', 'Верно'],
+    feedback: 'сложены и числители, и знаменатели',
+    practice: '/trainers/oge-basics/fraction-common-denominator.html'
+  },
+  {
+    track: 'base', answers: ['1', '0', '1', '?'],
+    statuses: ['Верно', 'Стоит разобрать', 'Верно', 'Пропущено'],
+    feedback: 'вычесть 10% от новой цены',
+    practice: '/trainers/oge-basics/percentages/percent-of-number-and-whole.html'
+  },
+  {
+    track: 'school', answers: ['?', '?', '?', '?'],
+    statuses: Array(4).fill('Пропущено'), feedback: 'Все четыре задачи пропущены',
+    practice: '/trainers/oge-basics/fraction-meaning.html'
+  }
+];
+
+async function run() {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_BIN || undefined});
+  try {
+    const page = await browser.newPage({viewport: {width: 320, height: 740}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      const file = files.get(url.pathname);
+      if (url.origin !== origin || !file) return route.abort();
+      return route.fulfill({path: path.join(root, file)});
+    });
+    for (const test of cases) {
+      await page.goto(origin + entry + '?track=' + test.track);
+      await page.locator('#submit').click();
+      assert.match(await page.locator('#validation').innerText(), /Выберите ответ/);
+      for (const answer of test.answers) {
+        await page.locator('input[name="choice"][value="' + answer + '"]').check();
+        await page.locator('#submit').click();
+      }
+      const review = page.locator('#review details');
+      assert.equal(await review.count(), test.statuses.length);
+      for (const [index, status] of test.statuses.entries()) {
+        const item = review.nth(index);
+        const summary = item.locator('summary');
+        assert.equal((await summary.innerText()).split(' · ').pop(), status);
+        await summary.click();
+        assert.match(await item.innerText(), /Разбор:/);
+        if (status === 'Пропущено') assert.match(await item.innerText(), /Вы выбрали «Пока не знаю»/);
+        if (status === 'Стоит разобрать') assert.ok((await item.innerText()).includes(test.feedback));
+      }
+      const feedback = test.statuses.includes('Стоит разобрать') ? '#step-why' : '#observation';
+      assert.ok((await page.locator(feedback).innerText()).includes(test.feedback));
+      assert.equal(await page.locator('#practice').getAttribute('href'), test.practice);
+      assert.ok(await page.locator('#contact').isVisible());
+      assert.equal(await page.locator('#contact').getAttribute('href'), '/lessons/#contact');
+    }
+    assert.deepEqual(errors, []);
+    console.log('PASS family skill check: mixed answers, chosen-error feedback and skipped-only route');
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; });

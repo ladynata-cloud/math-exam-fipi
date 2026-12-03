@@ -169,8 +169,24 @@ function show(next,announce=true){
 }
 tap('mx-prev',()=>show(index-1));tap('mx-next',()=>show(index+1));
 root.addEventListener('keydown',event=>{if(event.target===prev||event.target===nextArrow){if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();show(index+(event.key==='ArrowLeft'?-1:1));}}});
-show(0,false);
+const requestedScene = new URLSearchParams(location.search).get('discovery');
+const requestedIndex = panels.findIndex(panel => panel.id === requestedScene);
+show(Math.max(0,requestedIndex),false);
 const hero=root.closest('#school-discovery');
+if (requestedIndex >= 0) {
+  const overview = hero.querySelector('.gallery-back');
+  overview.href = '/lessons/demos/';
+  overview.textContent = '← Все 12 примеров';
+  const discuss = document.createElement('a');
+  discuss.className = 'mx-practice';
+  discuss.href = '/lessons/#contact';
+  discuss.textContent = 'Обсудить эту тему с преподавателем';
+  root.after(discuss);
+  // A shared sample opens at its question, including on narrow screens.
+  if (location.hash === '#school-discovery') {
+    requestAnimationFrame(() => root.scrollIntoView({block:'start'}));
+  }
+}
 const title=hero.querySelector('.home-question');
 title.innerHTML='Не заучивай.<br><em>Открой сам.</em>';
 hero.querySelector('.mx-intro').hidden=false;

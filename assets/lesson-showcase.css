@@ -200,3 +200,24 @@ summary::marker{color:var(--green)}
   .hero .actions {margin-top:14px}.hero-prices {margin-top:10px}
 }
 @media print{.showcase-header,.hero-visual,.demo-picture,.showcase-footer{display:none}body{background:#fff;font-size:12pt}.hero,.section,.examples-section,.contact-section{padding-top:18px;padding-bottom:18px}.contact-section,.contact-copy>p:not(.eyebrow),.contact-copy .eyebrow{background:#fff;color:#000}.contact-grid,.section-heading{display:block}.demo-card,.direction-card,.contact-panel{break-inside:avoid}.button{background:#fff!important;color:#000!important;border-color:#888}.teacher-profile{grid-template-columns:150px 1fr}.teacher-portrait{max-width:150px}}
+
+/* Campaign links use native fragments so the same entry works without JavaScript. */
+.audience-entries { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); column-gap: clamp(24px, 5vw, 72px); }
+.audience-entry, .entry-profile { display: none; }
+.audience-entry:target, .audience-entry:target ~ .entry-profile { display: block; }
+.audience-entries:has(.audience-entry:target) + .hero { display: none; }
+.audience-entry { padding-block: clamp(22px, 5vw, 54px); }
+.audience-entry .eyebrow { margin-bottom: 12px; }
+.audience-entry h2 { max-width: 24ch; }
+.entry-lesson { margin-top: 16px; max-width: 54ch; line-height: 1.5; }
+.audience-entry .actions { margin: 20px 0 8px; }
+.audience-entry .text-link, .entry-profile a, .avito-note a { display: inline-flex; min-height: 44px; align-items: center; }
+.entry-profile { align-self: center; margin-block: 20px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: #f0f5eb; }
+.entry-profile p + p { margin-top: 14px; }
+.entry-profile p, .entry-profile a { font-size: 16px; line-height: 1.5; }
+@media (max-width: 700px) {
+  .audience-entries { grid-template-columns: minmax(0, 1fr); }
+  .audience-entry { scroll-margin-block-start: 100px; }
+  .audience-entry .actions .button { width: 100%; }
+  .entry-profile { margin: 0 0 22px; }
+}
