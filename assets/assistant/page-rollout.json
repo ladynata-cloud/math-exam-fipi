@@ -2349,10 +2349,10 @@
       "sourceSha": "04cd9ea891b65bd98b1cd98769c32460d13a84db"
     },
     "topics/lineynye-uravneniya/index.html": {
-      "beforeSha256": "b3c00cfa00ac16b27ff593bdac4f2bc145f8c85c3055f91f3c3877148943b593",
-      "afterSha256": "37c43e881d383f1219310f3157684b2d07ea4e96c845d32e15d1272d6f201ca6",
+      "beforeSha256": "db10c962b7113a1c1a4e53e22df09e9833e516a48e040d5e2fd01c878fc4a35d",
+      "afterSha256": "8e4637a7cb9c56ac85c9ed0fa4f041495ea833c7b4b4d0384329c872628ebccf",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
     },
     "topics/obyknovennye-drobi/index.html": {
       "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
@@ -2367,10 +2367,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "451be9e190215570e1881306a9b3ab74c7eccf9a7a81dac141416edf9e2f0f6d",
-      "afterSha256": "ee4611ea011f3e02b4c5f3b816e8eb870252aa2f3030652dcd18e0cee2ecebeb",
+      "beforeSha256": "d2ef336a23d9c437d70fdbbe557a6ce0b199955cbcb96ec49392fa25e1a1d4c4",
+      "afterSha256": "c7c7f71a05abc23c224ce0f72587e3dc47e466c83f30ad5ea5702a67e63eeb4f",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -7281,6 +7281,20 @@
       ],
       "reason": "Bind the tested course entry after the exact-answer or home-navigation correction.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "sourceBaseSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e",
+      "previousSourceShas": {
+        "topics/lineynye-uravneniya/index.html": "69e58d478f96053f64198926f8b8bcbf397ca180",
+        "topics/procenty/index.html": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      },
+      "task": "docs/tasks/GROWTH_TOPIC_PRINT_20261203.md",
+      "changedPaths": [
+        "topics/lineynye-uravneniya/index.html",
+        "topics/procenty/index.html"
+      ],
+      "reason": "Record the two source pages with student print and teacher answer links.",
+      "bindingScope": "Per-page source identity only; global base and all other pages retained."
     }
   ],
   "coverageUpdates": [
