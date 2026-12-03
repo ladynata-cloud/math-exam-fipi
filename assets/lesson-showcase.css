@@ -139,6 +139,7 @@ summary::marker{color:var(--green)}
 .contact-copy>p:not(.eyebrow){font-size:16px;line-height:1.8;color:#d5e2d6}
 .contact-copy .contact-caption{font-size:12px!important;margin-top:30px;color:#b8cfb6!important}
 .contact-panel{padding:30px;background:#fcfcf8;border-radius:var(--radius);color:var(--ink)}
+.sample-message{display:none}.sample-message:target{display:block;scroll-margin-block-start:5rem;margin:0 0 16px;line-height:1.55}
 .contact-panel h3{font-size:25px;margin-bottom:20px}
 .contact-buttons{display:flex;flex-direction:column;gap:10px}
 .contact-buttons .button{width:100%}

@@ -20,6 +20,10 @@ const demos = [
   {id:'demo-ege', route:'/ege-profil/start/index.html#practice/geo-right/guided', ready:'#answer-form'},
   {id:'demo-cone', route:'/stereo-course/textbook/#ex-main-0346', ready:'[data-main-model] svg'}
 ];
+const examSamples = [
+  {route:'/exam-lab/rescue.html', topic:'vectors', prompt:'векторам', fresh:'#fresh'},
+  {route:'/exam-lab/profile13.html', topic:'roots', prompt:'отборе корней', fresh:'#freshSheet'}
+];
 const contacts = ['https://t.me/ladynata3000', 'https://vk.ru/ladynata3000'];
 const homeTopics = '/#topic-explanations';
 const reviewProfiles = new Map([
@@ -83,7 +87,7 @@ async function createContext(browser, width, javaScriptEnabled = true, height = 
   });
   return context;
 }
-async function popup(page, link, expected, ready) {
+async function popup(page, link, expected, ready, inspect) {
   const original = page.url();
   const promised = page.waitForEvent('popup');
   await link.click();
@@ -95,6 +99,7 @@ async function popup(page, link, expected, ready) {
   assert.equal(page.url(), original, 'the showcase and booking route remain in the original tab');
   assert(!page.isClosed(), 'the original landing tab is still open');
   if (ready) assert.equal(await tab.evaluate(() => window.opener), null, 'the demo has no opener access');
+  if (inspect) await inspect(tab);
   await tab.close();
 }
 async function homeReturns(page, width) {
@@ -127,7 +132,7 @@ async function metadataAndLinks(page) {
   assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /5–11.*ОГЭ.*ЕГЭ/);
   const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => ({href:a.getAttribute('href'), target:a.target, rel:a.rel})));
   const allowed = new Set(['/', ...demos.map(d => d.route), ...contacts, ...reviewProfiles.keys(), 'mailto:nata4os@bk.ru']);
-  const studyLinks = ['/exam-lab/rescue.html', '/exam-lab/profile13.html', '/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
+  const studyLinks = [...examSamples.map(sample => sample.route + '?from=lessons'), '/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
   for (const href of studyLinks) {
     assert.equal(links.filter(link => link.href === href).length, 1, 'one reviewed MathExam activity link: ' + href);
     allowed.add(href);
@@ -202,8 +207,33 @@ async function responsiveCase(browser, width) {
     assert.match(await page.locator('.hero-prices').innerText(), /1\s600.*55 минут/s);
     assert.match(await page.locator('.hero-prices').innerText(), /до 4 человек.*800/s);
     await page.locator('.hero .button[href="#exam-samples"]').click();
-    for (const route of ['/exam-lab/rescue.html', '/exam-lab/profile13.html']) {
-      await popup(page, page.locator('.exam-sample[href="' + route + '"]'), base + route, '#condition:not(:empty)');
+    for (const sample of examSamples) {
+      const entrance = sample.route + '?from=lessons';
+      await popup(page, page.locator('.exam-sample[href="' + entrance + '"]'), base + entrance, '#condition:not(:empty)', async tab => {
+        await tab.locator('#idea').fill('Свой первый ход');
+        if (sample.topic === 'vectors') {
+          await tab.locator('#answer').fill('5');
+          await tab.locator('#check').click();
+          assert.match(await tab.locator('#result').innerText(), /Верно/);
+        } else {
+          await tab.locator('#start').click();
+          await tab.locator('#work').waitFor();
+        }
+        const fresh = new URL(await tab.locator(sample.fresh).getAttribute('href'));
+        assert(fresh.searchParams.has('attempt') && !fresh.searchParams.has('from'));
+        const target = '#contact-' + sample.topic;
+        const back = tab.locator('#family-return a');
+        assert.equal(await back.getAttribute('href'), '/lessons/' + target);
+        await back.focus();
+        await back.press('Enter');
+        await tab.waitForURL(base + '/lessons/' + target);
+        await inViewport(tab, target, 'sample message', true);
+        assert((await tab.locator(target).innerText()).includes(sample.prompt));
+        assert.equal(await tab.locator('.sample-message:visible').count(), 1);
+        await inViewport(tab, '.contact-buttons a', 'contact after sample');
+        await tab.goto(base + sample.route);
+        assert.equal(await tab.locator('#family-return').isVisible(), false);
+      });
     }
     await page.goto(base + '/lessons/');
     await screenshot(page, `landing-${width}-initial`);
