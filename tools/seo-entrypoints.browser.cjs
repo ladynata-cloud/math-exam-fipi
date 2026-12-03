@@ -97,6 +97,7 @@ async function checkRootSelection(page, origin, javaScriptEnabled) {
     await page.getByRole('heading', {name: 'Отобрать корни на заданном отрезке', exact: true}).waitFor();
     await page.goto(entry + '#report');
     await page.getByRole('link', {name: 'К заданиям', exact: true}).click();
+    await practice.waitFor({state: 'visible'});
     assert.equal(await sample.count(), 1);
     assert(await practice.isVisible());
   }
