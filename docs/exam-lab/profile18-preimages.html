@@ -129,12 +129,20 @@ function readAnswer(id) {
 articles.forEach(article => {
   const state = {attempts:0,help:false,solved:false};
   const status = article.querySelector('.status'), feedback = article.querySelector('.feedback');
-  article.querySelectorAll('.help').forEach(detail => detail.addEventListener('toggle',() => {
-    if (detail.open && !state.solved) {
-      state.help = true;
-      status.textContent = 'До верного ответа открыта помощь.';
-    }
-  }));
+  function recordHelp() {
+    if (state.solved) return;
+    state.help = true;
+    status.textContent = 'До верного ответа открыта помощь.';
+  }
+  article.querySelectorAll('.help').forEach(detail => {
+    // Browsers may combine consecutive toggle events when a hint is closed immediately.
+    detail.querySelector('summary').addEventListener('click',() => {
+      if (!detail.open) recordHelp();
+    });
+    detail.addEventListener('toggle',() => {
+      if (detail.open) recordHelp();
+    });
+  });
   article.querySelector('form').addEventListener('submit',event => {
     event.preventDefault();
     if (state.solved) return;
