@@ -115,6 +115,11 @@
       grade.append(advanced);
       section.append(grade);
     }
+    const teacherGuide = el('p');
+    teacherGuide.append(el('a', 'Для преподавателя. Как найти вспомогательную линию в задаче о серединах сторон', {
+      href: '/articles/samostoyatelnoe-reshenie/serediny/'
+    }));
+    section.append(teacherGuide);
     function attach() {
       const heading=main.querySelector(':scope > h1');
       if(heading&&!section.isConnected)heading.after(section);
