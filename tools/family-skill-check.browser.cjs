@@ -11,7 +11,10 @@ const files = new Map([
   [entry, 'lessons/diagnostika/index.html'],
   [entry + 'diagnostika.css', 'lessons/diagnostika/diagnostika.css'],
   [entry + 'diagnostika.js', 'lessons/diagnostika/diagnostika.js'],
-  ['/learning/school-journey.js', 'learning/school-journey.js']
+  ['/learning/school-journey.js', 'learning/school-journey.js'],
+  ['/assets/assistant/navigator-data.js', 'assets/assistant/navigator-data.js'],
+  ['/assets/assistant/navigator-widget.js', 'assets/assistant/navigator-widget.js'],
+  ['/assets/assistant/widget.css', 'assets/assistant/widget.css']
 ]);
 const cases = [
   {
@@ -38,11 +41,16 @@ async function run() {
   try {
     const page = await browser.newPage({viewport: {width: 320, height: 740}});
     const errors = [];
+    let requests = 0;
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/*', route => {
+      requests++;
       const url = new URL(route.request().url());
       const file = files.get(url.pathname);
-      if (url.origin !== origin || !file) return route.abort();
+      if (url.origin !== origin || !file || route.request().method() !== 'GET') {
+        errors.push('Unexpected request: ' + url.origin + url.pathname);
+        return route.abort();
+      }
       return route.fulfill({path: path.join(root, file)});
     });
     for (const test of cases) {
@@ -70,6 +78,13 @@ async function run() {
       assert.ok(await page.locator('#contact').isVisible());
       assert.equal(await page.locator('#contact').getAttribute('href'), '/lessons/#contact');
     }
+    const navigator = page.locator('#maxexam-public-assistant');
+    await navigator.getByRole('button', {name:'Открыть навигатор по MathExam'}).click();
+    const beforeQuestion = requests;
+    await navigator.getByLabel('Что хотите найти?').fill('Как складывать дроби с разными знаменателями?');
+    await navigator.getByRole('button', {name:'Найти материал'}).click();
+    assert.ok(await navigator.locator('.message.navigator').count() >= 2);
+    assert.equal(requests, beforeQuestion, 'Free-text navigation stays on this page');
     assert.deepEqual(errors, []);
     console.log('PASS family skill check: mixed answers, chosen-error feedback and skipped-only route');
   } finally {

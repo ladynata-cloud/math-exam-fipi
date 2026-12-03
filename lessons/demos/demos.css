@@ -3,7 +3,7 @@
 body{margin:0;background:#f8f6f0;color:var(--ink);font:1.04rem/1.5 system-ui,sans-serif}
 main,nav,footer{width:min(100% - 32px,880px);margin:auto}header{border-bottom:1px solid var(--line)}
 nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
-a{color:var(--green);text-underline-offset:3px}nav a:first-child{font:bold 1.25rem Georgia,serif;text-decoration:none}
+a{color:var(--green);text-underline-offset:3px}nav a{min-height:44px;display:inline-flex;align-items:center}nav a:first-child{font:bold 1.25rem Georgia,serif;text-decoration:none}
 main{padding:clamp(24px,5vw,55px) 0}
 h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.15;letter-spacing:-.025em}
 h1{max-width:22em;font-size:clamp(2rem,4.8vw,3.8rem);margin:.2em 0}

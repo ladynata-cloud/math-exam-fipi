@@ -6,7 +6,7 @@
 body { margin: 0; color: var(--ink); background: #f7f7f1; font: 18px/1.5 system-ui, sans-serif }
 header, main { width: min(45rem, calc(100% - 2rem)); margin: auto }
 header { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: 1rem 0; border-bottom: 1px solid var(--line); font-size: .92em }
-.brand { color: var(--ink); font: bold 1.4rem Georgia, serif; text-decoration: none }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: bold 1.4rem Georgia, serif; text-decoration: none }
 main { padding: clamp(1.3rem, 5vw, 3rem) 0 3rem }
 a { color: var(--green); text-underline-offset: .22em }
 a:focus-visible, button:focus-visible, label:has(input:focus-visible) { outline: 3px solid #995a00; outline-offset: 3px }
