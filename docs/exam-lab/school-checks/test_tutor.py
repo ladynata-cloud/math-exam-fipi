@@ -55,7 +55,8 @@ def main():
         for method in ("reverse","mod","gap"):
             check(rows[ROUTE_IDS.index(method)]["links"]==[f"./strategies.html?method={method}&phase={x}" for x in STAGES],method)
         for i,filename in enumerate(("profile13","profile14","profile17","rescue","oge25","base21")):
-            check(rows[i]["links"]==[f"./{filename}.html#{x}" for x in STAGES],filename)
+            suffix = "?view=lesson" if filename == "oge25" else ""
+            check(rows[i]["links"]==[f"./{filename}.html{suffix}#{x}" for x in STAGES],filename)
         check(page.locator("math").evaluate("node => node.namespaceURI")=="http://www.w3.org/1998/Math/MathML","horizontal fraction")
         for width in (320,390,768,1280):
             page.set_viewport_size({'width':width,'height':800})
