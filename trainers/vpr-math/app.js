@@ -450,7 +450,31 @@ function updateMotion(action,data){
 }
 function addPlotPoint(point){if(!canEdit())return;const cur=current();if(!cur?.task.plot||!window.VPRPlot.validPoints([point],cur.task.plot))return;const points=window.VPRPlot.validPoints(cur.state.plotPoints,cur.task.plot)?cur.state.plotPoints:[];cur.state.plotPoints=points.length<window.VPRPlot.count(cur.task.plot)?[...points,point]:[point];cur.state.updated=Date.now();panels.plot=true;if(save()===false)return;render();}
 document.addEventListener('click',e=>{if(!canEdit()){e.preventDefault();return;}const svg=e.target.closest('#interactive-plot');if(svg){const cur=current();if(cur?.task.plot){const p=window.VPRPlot.point(e,svg,cur.task.plot);if(p)addPlotPoint(p);}return;}const el=e.target.closest('[data-action]');if(!el||el.disabled)return;e.preventDefault();processAction(el);});
-document.addEventListener('input',e=>{if(!canEdit())return;const el=e.target;if(el.matches('[data-answer]')){if(!safeSharedInput(el))return;feedback=null;}if(el.matches('[data-answer]')){const i=Number(el.dataset.index);if(el.dataset.answer==='task'){const c=current();if(c&&i===C.stage(c.state,c.task)){c.state.answers[i]=el.value.slice(0,160);c.state.updated=Date.now();save();}}else if(store.session&&!store.session.finished&&store.session.index===i){store.session.answers[i]=el.value.slice(0,160);save();}}else if(el.id==='task-notes'){if(!safeSharedInput(el))return;const c=current();if(c){c.state.notes=el.value.slice(0,10000);c.state.updated=Date.now();save();}}});
+document.addEventListener('input',e=>{
+ if(!canEdit())return;
+ const el=e.target;
+ if(el.matches('[data-answer]')){
+  if(!safeSharedInput(el))return;
+  feedback=null;
+  el.closest('.step.current')?.querySelector('.feedback[role="status"]')?.remove();
+  const i=Number(el.dataset.index);
+  if(el.dataset.answer==='task'){
+   const c=current();
+   if(c&&i===C.stage(c.state,c.task)){
+    c.state.answers[i]=el.value.slice(0,160);
+    c.state.updated=Date.now();
+    save();
+   }
+  }else if(store.session&&!store.session.finished&&store.session.index===i){
+   store.session.answers[i]=el.value.slice(0,160);
+   save();
+  }
+ }else if(el.id==='task-notes'){
+  if(!safeSharedInput(el))return;
+  const c=current();
+  if(c){c.state.notes=el.value.slice(0,10000);c.state.updated=Date.now();save();}
+ }
+});
 document.addEventListener('submit',e=>{if(!canEdit()){e.preventDefault();return;}const f=e.target;if(f.dataset.submit){e.preventDefault();if(f.dataset.submit==='answer')check(Number(f.dataset.index));else diagnosticNext(false);}});
 document.addEventListener('change',async e=>{if(!canEdit())return;const el=e.target;if(el.id==='lesson-select'){const l=LESSON.get(el.value);if(l)go({view:'lesson',route:el.dataset.route,lesson:l.id,task:l.tasks[0].id,mode:routeView.mode});}else if(!BOARD&&el.id==='progress-file'){const f=el.files[0];if(!f)return;if(f.size>8*1024*1024){feedback={import:true,text:'Этот файл слишком большой. Выбери сохранённый файл прогресса MathExam.',ok:false};render();return;}try{const raw=JSON.parse(await f.text());if(raw.version!==1||!raw.attempts)throw Error('format');mergeStoredProgress(sanitize(raw));save();feedback={import:true,text:'Прогресс загружен. Существующие результаты сохранены; добавлены новые и более поздние попытки.',ok:true};}catch(_){feedback={import:true,text:'Не удалось прочитать прогресс. Нужен JSON-файл, скачанный из этих курсов.',ok:false};}render();}});
 document.addEventListener('toggle',e=>{
