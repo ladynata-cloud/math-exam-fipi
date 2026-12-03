@@ -83,12 +83,14 @@ textarea{width:100%;resize:vertical;min-height:4rem;padding:.6rem .72rem;border:
 @media(max-width:620px){:root{font-size:16px}.shell{width:calc(100% - 1.2rem)}main{padding-top:1rem}.tools{align-items:flex-start}.tools .group:first-child{width:100%}.tools label{width:100%}select{width:100%}.card,.teacher{border-radius:.7rem}.card{padding:1rem}.foot button{flex:1}.switch a{font-size:.86rem}.utilities{min-height:40px}}
 @media print{@page{margin:14mm}body{background:#fff;color:#000;font-family:system-ui,sans-serif;font-size:11pt}header,main{display:none!important}#printArea{display:block}#printArea h1{font-size:22pt;margin-bottom:8mm}#printArea h2{font-size:15pt;margin:.7em 0 .25em}#printArea .question,#printArea .prompt,#printArea .work{font-size:11pt}#printArea li{margin:.2rem 0}.print-task{break-inside:avoid;padding:0 0 .65rem}.lines{height:2.4em;border-bottom:1px solid #999;margin:.2rem 0 .5rem}.figure svg{width:58mm;max-height:38mm}.work{border-color:#777;background:#fff}.ball{width:24px;height:24px;font-size:8pt}}
 </style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body>
-<header><div class="shell"><a class="brand home-link" id="homeLink" href="/">∑ MathExam · На главную</a><a class="back" id="schoolLink" href="/exam-lab/">Школа решения сложных задач</a></div></header>
+<header><div class="shell"><a class="brand home-link" id="homeLink" href="/" target="_self" data-mathexam-home-link>∑ MathExam · На главную</a><a class="back" id="schoolLink" href="/exam-lab/">Школа решения сложных задач</a></div></header>
 <main class="shell">
 <nav class="switch" aria-label="Занятия"><a href="?lesson=diagnosis" id="link-diagnosis">ЕГЭ · Вероятность</a><a href="?lesson=proof" id="link-proof">ОГЭ · Доказательство</a></nav>
-<h1 id="lessonTitle"></h1><p id="subtitle" class="lead"></p>
+<h1 id="lessonTitle">Вероятность и геометрическое доказательство</h1><p id="subtitle" class="lead"></p>
 <div class="tools"><div class="group"><label for="picker">Задание</label><select id="picker"></select></div><div class="group"><span class="small">Печать</span><button class="utilities" id="print" type="button">На урок</button><button class="utilities" id="printLater" type="button">Через несколько дней</button></div></div>
 <article class="card" id="task" aria-labelledby="taskTitle"></article>
 <div class="foot"><button id="prev" type="button">← Назад</button><button id="next" type="button">Дальше →</button></div>
