@@ -4,6 +4,7 @@ a {color:#11685d;text-underline-offset:.18em}
 a:focus-visible {outline:3px solid #aa5a1d;outline-offset:3px}
 nav,main,footer {max-width:48rem;margin:auto;padding:1rem clamp(1.1rem,5vw,3rem)}
 nav {display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;border-bottom:1px solid #b5c6bf;font:1rem/1.6 system-ui,sans-serif}
+nav a {display:inline-flex;align-items:center;min-height:44px}
 main {padding-top:2rem;padding-bottom:2.5rem}
 h1,h2 {line-height:1.15;text-wrap:balance}
 h1 {font-size:clamp(2rem,4.7vw,3.3rem);margin:.1em 0 .45em}
