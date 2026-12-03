@@ -35,6 +35,23 @@ class CanonicalSignalTests(unittest.TestCase):
         page = self.generator.Page("<html><head>" + head + "</head></html>")
         self.seo.check_canonical_signals(page, url, "fixture")
 
+    def test_public_workshop_uses_one_url_for_all_entry_modes(self):
+        root = GENERATOR.parent.parent
+        path = "/trainers/discovery-workshop.html"
+        url = ORIGIN + path
+        page = self.generator.Page((root / path.lstrip("/")).read_text(encoding="utf-8"))
+        self.assertEqual(page.canonicals, [url])
+        self.assertFalse(page.noindex or page.refresh)
+
+        catalogue = self.generator.Page((root / "trainers/index.html").read_text(encoding="utf-8"))
+        self.assertIn(path, catalogue.links)
+        self.assertIn("/trainers/", page.links)
+
+        locations = [item.text for item in ET.parse(root / "sitemap.xml").iter(NS + "loc")]
+        self.assertEqual([loc for loc in locations if loc.startswith(url)], [url])
+        for variant in ("?topic=section", "?topic=percent&start=practice", "#practice"):
+            self.assertIsNone(self.generator.local_path(url + variant), variant)
+
     def test_redirect_self_canonical_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "conflicts with meta refresh"):
             self.check('<link rel="canonical" href="/public/old.html">'
