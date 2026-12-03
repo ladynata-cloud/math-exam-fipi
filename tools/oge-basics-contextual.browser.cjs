@@ -584,6 +584,7 @@ async function supplementalDivisionContracts(page) {
   try {
     browser = await chromium.launch({headless:true,
       ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {})});
+    await require('./fraction-strips.browser.cjs').checkFractionStripRoutes(browser);
     const routePage = await browser.newPage({viewport:{width:1280,height:900}});
     routePage.on('pageerror', error => errors.push({route:routePage.url(),message:error.message}));
     for (const relative of contextualRoutes) {
