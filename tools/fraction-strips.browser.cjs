@@ -28,10 +28,17 @@ async function answerSum(lesson, numerator, denominator) {
   await lesson.locator('#fs-bottom').press('Enter');
 }
 
+async function checkFirstAction(lesson, width) {
+  const box = await lesson.locator('form button').boundingBox();
+  assert(box && box.y >= 0 && box.y + box.height <= 640,
+    'Первая кнопка при ширине ' + width + ' должна помещаться на экране высотой 640, координаты: ' + JSON.stringify(box));
+}
+
 async function checkPractice(page, lesson, width) {
   // A pupil opening the homework link for the first time has no introductory result.
   await page.goto(practiceUrl);
   await lesson.locator('#fs-top').waitFor();
+  await checkFirstAction(lesson, width);
   await lesson.locator('#fs-top').fill('2');
   await page.reload();
   assert.equal(await lesson.locator('#fs-top').inputValue(), '2');
@@ -99,10 +106,12 @@ async function exercise(browser, width) {
   try {
     await checkPractice(page, lesson, width);
     await page.evaluate(() => localStorage.clear());
+    await page.goto('about:blank');
     await page.goto(pageUrl + '?start=strips');
     await field('parts').waitFor();
     assert(await page.locator('#view-home').isHidden());
-    assert(await lesson.locator('form button').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+    assert.equal(await field('parts').inputValue(), '');
+    await checkFirstAction(lesson, width);
     for (const [grid, feedback, lines] of [[10,'внутри',18],[24,'Подходит!',46],[4,'нижней',6]]) {
       await fill('parts', grid);
       await check();

@@ -77,7 +77,7 @@ async function offerStripLesson() {
   url.hash = '';
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('fraction-strips.css?v=20261204-practice', location.href).href;
+  css.href = new URL('fraction-strips.css?v=20261204-practice-screen', location.href).href;
   const styled = new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; });
   document.head.append(css);
   await styled;
@@ -227,7 +227,7 @@ function mountStripLesson(host, practiceUrl) {
     const number = practiceIndex() + 1;
     const practiceTitle = (state.support ? 'Пример с полосками ' : 'Самостоятельный пример ') + number + ' из ' + practiceSet.length;
     const title = inPractice ? completedSeries ? 'Серия завершена' : practiceTitle :
-      p === guided ? 'Сложи дроби на полосках' : done ? 'Оба примера решены' : independent ? 'Попробуй самостоятельно' : 'Разбери второй пример на полосках';
+      p === guided ? 'Сложи дроби' : done ? 'Оба примера решены' : independent ? 'Попробуй самостоятельно' : 'Разбери второй пример на полосках';
     let body;
     if (done) {
       const introResult = state.support ? 'Второй пример решён с полосками.' : state.retried ?
@@ -243,7 +243,7 @@ function mountStripLesson(host, practiceUrl) {
       }
       body += '<button type="button" class="fs-action fs-next">' + nextLabel + '</button>';
     } else {
-      const question = grid ? 'Раздели обе полоски на равные клетки. При каком наименьшем числе клеток оба цветных края попадут на линии?' :
+      const question = grid ? 'Подбери наименьшее число равных клеток, чтобы оба цветных края попали на линии.' :
         convert ? 'Сколько новых клеток заняла каждая дробь?' :
         independent ? 'Запиши сумму двух дробей.' : 'Сколько клеток получилось вместе? Запиши сумму дробью.';
       const controls = grid ? '<label for="fs-parts">Число частей</label>' + input('parts','Число частей') :
@@ -252,7 +252,7 @@ function mountStripLesson(host, practiceUrl) {
           frac(input('top','Числитель суммы'),input('bottom','Знаменатель суммы'));
       body = '<div class="fs-expression">' + addends(p) + '</div><p class="fs-question" id="fs-question">' + question + '</p>' +
         (independent ? '' : grid || convert ? strips(p) : combined(p)) +
-        '<form aria-labelledby="fs-question"><div class="fs-answer">' + controls + '</div><button class="fs-action">' +
+        '<form aria-labelledby="fs-question"' + (grid ? ' class="fs-grid-form"' : '') + '><div class="fs-answer">' + controls + '</div><button class="fs-action">' +
         (grid ? 'Разделить полоски' : 'Проверить') + '</button></form>';
       if (independent) body += '<button type="button" class="fs-support">Показать полоски</button>';
     }
@@ -295,7 +295,14 @@ function mountStripLesson(host, practiceUrl) {
         render(true);
       }
     });
-    if (focus) (host.querySelector('input') || host.querySelector('h1')).focus({preventScroll:true});
+    if (focus) {
+      const next = host.querySelector('input') || host.querySelector('h1');
+      next.focus({preventScroll:true});
+      const rect = next.getBoundingClientRect();
+      const top = window.visualViewport?.offsetTop || 0;
+      const bottom = top + (window.visualViewport?.height || window.innerHeight);
+      if (rect.top < top || rect.bottom > bottom) next.scrollIntoView({block:'nearest', behavior:'instant'});
+    }
   }
   window.addEventListener('hashchange', route);
   route();
