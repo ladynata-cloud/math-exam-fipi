@@ -38,7 +38,9 @@ let records={};try{records=JSON.parse(localStorage.getItem(storage)||'{}')||{}}c
 function save(){try{localStorage.setItem(storage,JSON.stringify(records))}catch{}}
 const initial=()=>({idea:'',first:'',ideaFrozen:false,keyBeforeAnswer:false,raw:'',tries:0,stage:0,repair:false,inSteps:false,assisted:false,model:false,key:false,done:false,solo:false,feedback:'',fixed:[]});
 let id,t,s;
-function num(v){const n=v.trim().replace('−','-').replace(',','.');return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n)&&Number.isFinite(Number(n))?Number(n):NaN}
+function num(v){const raw=v.trim().replaceAll('−','-').replace(',','.');if(raw.length>120)return null;let m=raw.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);if(m){const d=BigInt(m[2]);return d?[BigInt(m[1]),d]:null}m=raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);if(!m)return null;const frac=m[3]??m[4]??'',whole=m[2]??'0';return [BigInt((m[1]==='-'?'-':'')+whole+frac),10n**BigInt(frac.length)]}
+function eqInt(value,want){return !!value&&value[0]===BigInt(want)*value[1]}
+function confusionCue(value){const alternative=id==='transfer'?t.B[1]+t.ans:t.ans-t.B[t.C.indexOf('t')];if(!eqInt(value,alternative))return '';return id==='transfer'?'Возможно, вы нашли координату конца относительно старта. Здесь спрашивается только второе смещение. ':'Возможно, вы нашли приращение, а не координату конца. Проверьте, от какой координаты точки B нужно отсчитывать. '}
 function endPoint(v){return t.C.map((value,i)=>value==='t'?v:value==='dy'?t.B[i]+v:value)}
 function coords(z){return '('+z.join('; ').replaceAll('-','−')+')'}
 function draw(){
@@ -71,18 +73,18 @@ function render(){
 }
 $('mode').onchange=()=>location.hash=$('mode').value;window.addEventListener('hashchange',render);
 $('idea').oninput=()=>{if($('idea').readOnly)return;s.idea=$('idea').value;save()};$('answer').oninput=()=>{s.raw=$('answer').value;save()};$('answer').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
-function diagnose(){s.assisted=true;if(s.stage>=skills.length){s.feedback='Три отдельных навыка уже проверены. Запишите на листе обе пары приращений, составьте одно равенство и проверьте, что именно спрашивается. Можно исследовать чертёж.'}else{s.inSteps=true;s.feedback='Проверим один короткий пример, чтобы найти причину затруднения.'}save();render();if(s.inSteps)$('field0').focus()}
+function diagnose(cue=''){s.assisted=true;if(s.stage>=skills.length){s.feedback=cue+'Три отдельных навыка уже проверены. Запишите на листе обе пары приращений, составьте одно равенство и проверьте, что именно спрашивается. Можно исследовать чертёж.'}else{s.inSteps=true;s.feedback=cue+'Проверим один короткий пример, чтобы найти причину затруднения.'}save();render();if(s.inSteps)$('field0').focus()}
 $('check').onclick=()=>{
- const answer=num($('answer').value);if(!Number.isFinite(answer)){$('result').textContent='Введите число или нажмите «Пока не знаю».';return}
+ const answer=num($('answer').value);if(!answer){$('result').textContent='Введите число (например, 5, 5,0 или 10/2) или нажмите «Пока не знаю».';return}
  if(!s.first){freezeIdea();s.first=$('answer').value}
  s.tries++;
- if(answer===t.ans){s.done=true;s.solo=s.tries===1&&!s.assisted&&!s.model&&!s.key;s.feedback='Верно. Подставьте своё значение и объясните, почему угол прямой.';save();render()}
- else{diagnose()}
+ if(eqInt(answer,t.ans)){s.done=true;s.solo=s.tries===1&&!s.assisted&&!s.model&&!s.key;s.feedback='Верно. Подставьте своё значение и объясните, почему угол прямой.';save();render()}
+ else{diagnose(confusionCue(answer))}
 };
 $('stuck').onclick=()=>{if(!s.first){freezeIdea();s.first='Пока не знаю'}diagnose()};
 $('testStep').onclick=()=>{
- const part=skills[s.stage],inputs=Array.from(document.querySelectorAll('.stepField')).map(x=>num(x.value));if(inputs.some(x=>!Number.isFinite(x))){$('stepResult').textContent='Заполните каждую координату числом.';return}
- const want=s.repair?part.again:part.ans;if(!inputs.every((n,i)=>n===want[i])){if(s.repair){$('stepResult').textContent=part.miss;return}s.repair=true;save();stepview();$('field0').focus();return}
+ const part=skills[s.stage],inputs=Array.from(document.querySelectorAll('.stepField')).map(x=>num(x.value));if(inputs.some(x=>!x)){$('stepResult').textContent='Заполните каждую координату числом.';return}
+ const want=s.repair?part.again:part.ans;if(!inputs.every((n,i)=>eqInt(n,want[i]))){if(s.repair){$('stepResult').textContent=part.miss;return}s.repair=true;save();stepview();$('field0').focus();return}
  const finished=s.repair;if(finished&&!s.fixed.includes(s.stage))s.fixed.push(s.stage);s.repair=false;s.stage++;
  if(finished||s.stage===skills.length){s.inSteps=false;s.raw='';s.feedback='Вернитесь к исходной задаче вверху. Используйте проверенный шаг и найдите ответ заново.';save();render();$('answer').focus()}
  else{save();stepview();$('field0').focus()}

@@ -9,7 +9,7 @@ function verify(html,baseline=false){
  function boot(store={},hash="#lesson"){
    const nodes=new Map(), handlers={};
    function element(){return {value:"",textContent:"",innerHTML:"",hidden:false,open:false,readOnly:false,children:[],focus(){},append(x){this.children.push(x)},replaceChildren(){this.children=[]}}}
-   const document={getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},createElement:element,querySelectorAll(){return []}};
+   const document={getElementById(id){if(/^field\d+$/.test(id)){const input=nodes.get('fields')?.children.flatMap(l=>l.children).find(el=>el.id===id);if(input)return input}if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},createElement:element,querySelectorAll(){return nodes.get('fields')?.children.flatMap(l=>l.children)||[]}};
    const location={hash,search:"",href:"https://mathexam.space/exam-lab/rescue.html"+hash};
    const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v}};
    const window={addEventListener:(k,v)=>{handlers[k]=v}};
@@ -32,7 +32,30 @@ function verify(html,baseline=false){
  for(const [mode,t] of Object.entries(c.api.tasks)){
    let u=t.B.map((n,i)=>n-t.A[i]);function dot(v){let C=t.C.map((x,i)=>x==="t"?v:x==="dy"?t.B[i]+v:x);return u.reduce((sum,n,i)=>sum+n*(C[i]-t.B[i]),0)}
    eq(dot(t.ans),0,mode+" dot zero");eq(dot(t.ans+1)!==0,true,mode+" unique root");let g=boot({},'#'+mode);g.write("answer",String(t.ans));g.click("check");eq(g.api.state().solo,true,mode+" fresh first correct");eq(g.api.state().first,String(t.ans),mode+" first answer");
+ } // D07: test exact inputs and adaptive response on the actual handlers.
+ for(const [mode,t] of Object.entries(c.api.tasks)){
+   const n=t.ans, alt=mode==='transfer'?t.B[1]+n:n-t.B[t.C.indexOf('t')];
+   for(const raw of [String(n),n+',0',n+'.',3*n+'/3','+00'+n,' '+n+' / 1 ']){
+     const p=boot({},'#'+mode);p.write('answer',raw);p.click('check');eq(p.api.state().done,true,mode+' exact '+raw);eq(p.api.state().solo,true,'independent '+raw);
+   }
+   for(const raw of [n+'.00000000000000001',n+',00000000000000001',String(10000000000000001n*BigInt(n)+1n)+'/10000000000000001']){
+     const p=boot({},'#'+mode);p.write('answer',raw);p.click('check');eq(p.api.state().done,false,mode+' no approximate credit '+raw);eq(p.api.state().tries,1,'valid wrong attempt');eq(p.api.state().first,raw,'raw answer preserved');eq(p.api.state().assisted,true,'diagnostic after wrong answer');
+   }
+   for(const raw of ['2x','1/0','1 2','NaN','5e0','9'.repeat(121)]){
+     const p=boot({},'#'+mode);p.write('answer',raw);p.click('check');eq(p.api.state().tries,0,mode+' invalid '+raw);eq(p.api.state().first,'','no false first attempt');
+   }
+   const p=boot({},'#'+mode);p.write('answer',String(alt));p.click('check');eq(p.api.state().feedback.includes('Возможно, вы нашли'),true,mode+' adaptive cue');eq(p.api.state().first,String(alt),'original wrong answer remains');
+   const q=boot({},'#'+mode);q.write('answer','0');q.click('check');eq(q.api.state().feedback.includes('Возможно, вы нашли'),false,'generic wrong does not assume cause');
  }
+ let g=boot();g.click('stuck');g.node('field0').value='3.00000000000000001';g.node('field1').value='-2';g.click('testStep');
+ eq(g.api.state().repair,true,'near integer in micro-skill is wrong');g.node('field0').value='-8/2';g.node('field1').value='4';g.click('testStep');
+ eq(g.api.state().stage,1,'exact fraction passes repaired micro-skill');eq(g.api.state().inSteps,false,'return to original');g.write('answer','10/2');g.click('check');eq(g.api.state().done,true,'original exact fraction');eq(g.api.state().solo,false,'not independent after repair');
+ // Separate author transfer: exact integer arithmetic, independent Pythagoras oracle.
+ for(const [A,B,C,want] of [[[1,-2],[4,2],x=>[-4,x],8],[[1,2],[5,5],x=>[-1,5+x],8]]){
+   const dist=(X,Y)=>X.reduce((sum,v,i)=>sum+(v-Y[i])**2,0);
+   for(let x=-100;x<=100;x++){const P=C(x),dot=B.reduce((sum,v,i)=>sum+(A[i]-v)*(P[i]-v),0);eq(dot===0,x===want,'transfer unique dot root');eq(dist(A,P)===dist(A,B)+dist(B,P),x===want,'independent transfer Pythagoras')}
+ }
+
  return count;
 }
 const html=fs.readFileSync(process.argv[2]||'exam-lab/rescue.html','utf8');
