@@ -4,7 +4,7 @@ import shutil
 import sys
 from itertools import product
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def solutions(cost_a, cost_b, budget):
@@ -49,7 +49,7 @@ def check_browser(file):
             values={1:[],2:[2,3],3:[5,22,31],4:[5,4],5:[6,5],6:[11,5,6],7:[9,5,4],
                     8:[3],9:[18,9,9,8,11],10:[22,13,9] if width<1000 else [22,12,10]}
             for step, answers in values.items():
-                assert ' · '+str(step)+' из 10' in page.locator('#panel .note').inner_text()
+                expect(page.locator('#panel .note')).to_have_text(f'ЕГЭ база №21 · {step} из 10')
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 if step==1:
                     page.locator('#form button').click()
