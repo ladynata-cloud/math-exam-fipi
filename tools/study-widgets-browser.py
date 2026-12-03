@@ -1,0 +1,207 @@
+"""Run the public widget flows in Chromium, with all traffic confined to the checkout."""
+from contextlib import contextmanager
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+import shutil
+import threading
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+@contextmanager
+def site():
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield 'http://127.0.0.1:' + str(server.server_port)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+def submit(page):
+    page.get_by_role('button', name='Проверить', exact=True).last.click()
+
+def fill(page, label, value):
+    page.get_by_label(label, exact=True).fill(str(value))
+
+def active_step(page, label):
+    page.get_by_role('button', name=label, exact=True).click()
+
+def exercise(page, base, kind, variant):
+    b = variant == 'b'
+    page.goto(f'{base}/widgets/play.html?kind={kind}&variant={variant}')
+    expect(page.locator('h1')).to_be_visible()
+    if kind == 'formula':
+        area = page.locator('.step').first
+        for n in range(1, 5):
+            area.get_by_role('button', name=str(n), exact=True).click()
+            assert area.locator('line').count() == 3*n+1
+        fill(page, 'Множитель при n', 4)
+        fill(page, 'Сколько прибавить', 0)
+        submit(page)
+        expect(page.get_by_role('status').last).to_contain_text('даёт 8')
+        page.get_by_text('Нужна подсказка?', exact=True).click()
+        expect(page.locator('#factor')).to_have_value('4')
+        fill(page, 'Множитель при n', 3)
+        fill(page, 'Сколько прибавить', 1)
+        submit(page)
+        active_step(page, 'Попробовать с треугольниками')
+        for n in range(1, 5):
+            area = page.locator('.step').last
+            area.get_by_role('button', name=str(n), exact=True).click()
+            assert area.locator('line').count() == 2*n+1
+        fill(page, 'Число треугольников', 9 if b else 7)
+        page.get_by_label('Число треугольников').press('Enter')
+    elif kind == 'price':
+        active_step(page, '1200 ₽' if b else '1000 ₽')
+        expect(page.get_by_role('status')).to_contain_text('до скидки')
+        active_step(page, '900 ₽' if b else '800 ₽')
+        active_step(page, 'Рассчитать цену')
+        fill(page, 'Новая цена в рублях', 225 if b else 160)
+        submit(page)
+        expect(page.get_by_role('status').last).to_contain_text('только прибавка')
+        fill(page, 'Новая цена в рублях', 1125 if b else 960)
+        submit(page)
+        active_step(page, 'Решить новый пример')
+        fill(page, 'Цена после двух скидок в рублях', 330 if b else 520)
+        submit(page)
+        expect(page.get_by_role('status').last).to_contain_text('сложили проценты')
+        fill(page, 'Цена после двух скидок в рублях', 360 if b else 540)
+        submit(page)
+    else:
+        def pair(x, y):
+            step = page.locator('.step').last
+            step.get_by_label('Первое число').fill(str(x))
+            step.get_by_label('Второе число').fill(str(y))
+            submit(page)
+        pair(2, 1)
+        expect(page.get_by_role('status').last).to_contain_text('нечётными')
+        pair(1, 5 if b else 3)
+        expect(page.get_by_role('status').last).to_contain_text('нацело')
+        pair(1, 1)
+        active_step(page, 'Проверить другое утверждение')
+        pair(2, 2)
+    result = 'Получилось после исправления' if kind == 'price' else 'Новый пример решён с первой попытки'
+    expect(page.get_by_role('heading', name=result)).to_be_visible()
+    assert page.get_by_role('link', name='Другой набор задач').get_attribute('href').endswith('variant=' + ('a' if b else 'b'))
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert page.evaluate('localStorage.length + sessionStorage.length') == 0
+
+def builder(page, base):
+    page.goto(base+'/widgets/builder.html')
+    form = page.locator('#settings')
+    form.locator('summary').click()
+    form.locator('#kind').select_option('price')
+    form.locator('#variant').select_option('b')
+    form.locator('#theme').select_option('plum')
+    form.locator('#title').fill('Чек <без разметки> & пример')
+    form.locator('#align').select_option('center')
+    form.locator('#width').select_option('narrow')
+    form.locator('#position').select_option('before')
+    form.locator('#anchor').fill('sample')
+    form.locator('#days').select_option('weekend')
+    form.locator('#path').fill('/host')
+    active_step(page, 'Применить настройки')
+    assert not page.locator('#preview iframe').count()
+    page.locator('#preview summary').click()
+    expect(page.frame_locator('#preview iframe').locator('h1')).to_have_text('Найдите ошибку в чеке')
+    assert page.frame_locator('#preview iframe').locator('body').get_attribute('data-theme') == 'plum'
+    assert page.locator('#preview .sample').evaluate("e => !!e.previousElementSibling?.hasAttribute('data-mx-study')")
+    code = page.locator('#snippet').input_value()
+    assert '&lt;без разметки&gt;' in code
+    # Replay the exact export as it would appear on another MathExam page.
+    html = '<!doctype html><meta charset=utf-8><p id="sample">Урок</p>'+code
+    page.route('**/host*', lambda route: route.fulfill(content_type='text/html', body=html))
+    page.clock.install(time='2030-01-05T12:00:00Z')  # 2030-01-05, Saturday noon UTC
+    page.goto(base+'/host')
+    expect(page.locator('summary')).to_contain_text('Чек <без разметки>')
+    assert page.locator('#sample').evaluate("e=>!!e.previousElementSibling?.hasAttribute('data-mx-study')")
+    page.locator('summary').press('Enter')
+    frame = page.frame_locator('iframe')
+    expect(frame.locator('h1')).to_be_visible()
+    before = page.locator('iframe').element_handle()
+    page.locator('summary').click()
+    page.locator('summary').click()
+    assert before.evaluate('e=>e===document.querySelector("iframe")')
+    page.goto(base+'/host-other')
+    expect(page.locator('[data-mx-study]')).to_be_hidden()
+    page.clock.set_system_time('2030-01-07T12:00:00Z')  # Monday
+    page.goto(base+'/host')
+    expect(page.locator('[data-mx-study]')).to_be_hidden()
+    page.goto(base+'/widgets/builder.html')
+    page.locator('#settings summary').click()
+    page.locator('#show').select_option('inline')
+    active_step(page, 'Применить настройки')
+    expect(page.frame_locator('#preview iframe').locator('h1')).to_be_visible()
+
+def analytics(browser, base):
+    ctx = browser.new_context()
+    page = ctx.new_page()
+    page.add_init_script("window.calls=[];window.ym=(...args)=>window.calls.push(args)")
+    seen = []
+    def network(route):
+        u = urlsplit(route.request.url)
+        seen.append((u.hostname, u.path, route.request.method))
+        if u.hostname == 'mathexam.space':
+            response = route.fetch(url=base + u.path + ('?'+u.query if u.query else ''))
+            return route.fulfill(response=response)
+        return route.abort()
+    ctx.route('**/*', network)
+    url = 'https://mathexam.space/widgets/'
+    page.goto(url)
+    assert page.evaluate("calls.some(c=>c[1]==='init' && c[2].webvisor===false && c[2].clickmap===false)")
+    assert not page.evaluate("calls.some(c=>c[1]==='reachGoal')")
+    # Keep the landing document alive while checking genuine versus synthetic click.
+    page.evaluate("""() => {for(const a of document.querySelectorAll('.cards a'))a.target='_blank'}""")
+    target=page.get_by_role('link', name='Соберите формулу')
+    with page.expect_popup() as popup:
+        target.evaluate('a=>a.click()')
+    popup.value.close()
+    assert not page.evaluate("calls.some(c=>c[1]==='reachGoal')")
+    for _ in range(2):
+        with page.expect_popup() as popup:
+            target.click()
+        popup.value.close()
+    assert page.evaluate("calls.filter(c=>c[1]==='reachGoal')") == [[113810914,'reachGoal','widget_activity_open']]
+    seen.clear()
+    exercise(page, 'https://mathexam.space', 'price', 'a')
+    assert not page.evaluate('calls.length')
+    assert all(host=='mathexam.space' and method=='GET' for host, _, method in seen)
+    for endpoint in ['builder.html','play.html']:
+        page.goto(url+endpoint)
+        assert not page.evaluate('calls.length')
+    ctx.close()
+
+def main():
+    with site() as base, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
+        context = browser.new_context(viewport={'width': 360, 'height': 820}, timezone_id='UTC')
+        context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+        errors = []
+        page = context.new_page()
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        for kind in ['formula','price','counter']:
+            for variant in ['a','b']:
+                exercise(page,base,kind,variant)
+        page.goto(base+'/lessons/')
+        expect(page.locator('[data-mx-study] summary')).to_be_visible()
+        assert not page.locator('[data-mx-study] iframe').count()
+        page.locator('[data-mx-study] summary').click()
+        expect(page.frame_locator('[data-mx-study] iframe').locator('h1')).to_be_visible()
+        page.set_viewport_size({'width': 1280, 'height': 900})
+        builder(page,base)
+        assert not errors, errors
+        analytics(browser,base)
+        browser.close()
+    print('PASS: six learning routes, retry/transfer, mobile, embed, builder and private analytics')
+
+if __name__ == '__main__':
+    main()
