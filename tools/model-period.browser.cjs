@@ -27,6 +27,9 @@ async function exercise(browser, width) {
   }
 
   await page.goto(url);
+  const home = page.locator('a[data-mathexam-home-link]');
+  assert.ok((await home.boundingBox()).height >= 44, 'home link touch target');
+  await home.click({trial:true});
   await checkLayout();
   await page.locator('#tick').press('Enter');
   await submit('120', '120');
