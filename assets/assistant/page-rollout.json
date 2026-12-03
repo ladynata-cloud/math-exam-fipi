@@ -341,7 +341,7 @@
       "beforeSha256": "740c8d4171a5c054bce5f095f271aa3cf4f1b7217b7ca7a9e23a3579869a6278",
       "afterSha256": "9ff43ab78d49579a15af6064897d1b8c94ad3c00027df8226fbe13b8b0ff7d6b",
       "placement": "before-head-close",
-      "sourceSha": "06aebc52f852fad7f21a4de5d03293045296a457"
+      "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -370,7 +370,7 @@
       "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
       "afterSha256": "376c0d02cdbaef6c1f0bd708d3612eabb059cdc4b04ebebbb15c62e4ce8eced4",
       "placement": "before-head-close",
-      "sourceSha": "2b32dd1e453d2e918007fba72ca7ae2ccd6a6752"
+      "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
     },
     "ege-profil/trainers/derivative-t8.html": {
       "beforeSha256": "62a5fdc7acdf926eca555f741df62502150083fc1a5455e442b5b94978b5e6f5",
