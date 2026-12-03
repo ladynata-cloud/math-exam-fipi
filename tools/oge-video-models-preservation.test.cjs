@@ -106,10 +106,10 @@ test('task17 square and rectangle signs are the only approved change to the nati
 });
 
 test('task25: only the complete reviewed input parser and feedback match the historical engine', () => {
-  const {file, fragments} = require('./fixtures/oge25-numeric-input.json');
+  const {file, fragments, sourceSha256} = require('./fixtures/oge25-numeric-input.json');
   const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
-  const historical = execFileSync('git', ['show', 'cd0ce84689950135b830eb0183c83191d78c594c:' + file], {cwd: ROOT, encoding: 'utf8'});
-  assert.equal(restoreReviewedEngine(file, source), historical);
+  const historical = restoreReviewedEngine(file, source);
+  assert.equal(require('node:crypto').createHash('sha256').update(historical).digest('hex'), sourceSha256, 'entire historical file matches the reviewed revision');
   assert.equal(restoreReviewedEngine(file, historical), historical);
   assert.equal(restoreReviewedEngine('other.html', source), source);
   for (const {before, after} of fragments) {

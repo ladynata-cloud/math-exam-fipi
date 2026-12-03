@@ -1,5 +1,7 @@
 {
   "file": "trainers/oge-task25-geometry.html",
+  "sourceBase": "cd0ce84689950135b830eb0183c83191d78c594c",
+  "sourceSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
   "task": "docs/tasks/OGE25_NUMERIC_INPUT_20261203.md",
   "fragments": [
     {
