@@ -130,6 +130,39 @@
     const a = 80 + 80 * round;
     return {text:`В начале анимации узор содержит ${a} точек. Каждые 15 минут их число удваивается. Сколько точек будет через полчаса?`,start:a,factor:2,periods:2, unit:'точек',hint:'Вырази полчаса в минутах. Найди, сколько в нём промежутков по 15 минут. За каждый промежуток текущее количество умножается на два.',times:'30 : 15 = 2',factorLabel:'2'};
   }
+  function inverseTask() {
+    const index = Number.isSafeInteger(state.inverseCount) && state.inverseCount > 0 ? state.inverseCount - 1 : 0;
+    const cases = [
+      {initial:80, periods:4, minutes:10},
+      {initial:96, periods:3, minutes:6},
+      {initial:160, periods:5, minutes:4}
+    ];
+    const {initial, periods, minutes} = cases[index % cases.length];
+    const start = initial * (1 + Math.floor(index / cases.length));
+    const readings = Array.from({length:periods+1}, (_,i) => start / 2**i);
+    const times = readings.map((_,i) => minutes*i);
+    const target = readings[periods];
+    const duration = times[periods];
+    const diagram = (isSolved) => axis(times.map((time,i) => isSolved || i < 2 ? time : '?'), readings, 'мин')
+      + `<p>Отметок — ${readings.length}. Промежутков между ними — ${periods}.</p>`;
+    return {
+      text:`Сейчас на индикаторе число ${start}. Каждые ${minutes} мин число уменьшается вдвое. Через сколько минут на индикаторе впервые появится ${target}?`,
+      fields:['Число периодов','Множитель за период','Время (мин)'],
+      answers:[periods,0.5,duration],
+      visual:state.records[2].done ? diagram(true) : '',
+      hint:'Начни с первого показания и дели его пополам до нужного значения. Сосчитай переходы между показаниями.',
+      hintVisual:diagram(false),
+      example:`Первый переход занимает ${minutes} мин. За это время показание меняется с ${start} до ${readings[1]}.`,
+      error:(n,i) => {
+        if (i===0) return close(n,readings.length) ? 'Ты сосчитал отметки. Начальное показание сняли до первого перехода. Сколько промежутков между отметками?' : 'Запиши показания по порядку. Сколько раз пришлось разделить на два?';
+        if (i===1) return 'Если значение уменьшается вдвое, какая часть предыдущего показания останется?';
+        if (close(n,periods)) return `Это число переходов. Один переход занимает ${minutes} мин. Как найти всё время?`;
+        if (close(n,duration-minutes)) return `Через ${duration-minutes} мин прибор ещё показывает ${readings[periods-1]}. Сколько минут нужно до следующей отметки?`;
+        return 'Посчитай, сколько времени займут все переходы, если известна длительность одного.';
+      },
+      solution:`От ${start} до ${target} число переходов равно ${periods}. Каждый занял ${minutes} мин. Всё время: ${periods} · ${minutes} = ${duration} мин.`
+    };
+  }
   function task(stage) {
     if (stage === 0) return {
       text:'Каждые 4 минуты счётчик А прибавляет 20 единиц, а счётчик Б прибавляет 25% своего последнего показания.',
@@ -146,6 +179,7 @@
       solution:'Три промежутка по 3 минуты. За каждый сохраняются три четверти: 640 → 480 → 360 → 270.'
     };
     if (stage === 2) {
+      if (state.inverseActive) return inverseTask();
       const t = transfer(state.variant);
       const answer = t.start * t.factor ** t.periods;
       return {text:t.text,visual:'',fields:['Число периодов','Множитель за период',`Результат (${t.unit})`],answers:[t.periods,t.factor,answer],hint:t.hint,
@@ -160,6 +194,7 @@
   function showHint(t, stage) {
     const panel=byId('hint');
     panel.textContent=t.hint;
+    if (t.hintVisual) panel.insertAdjacentHTML('beforeend',t.hintVisual);
     const details=document.createElement('details');
     const summary=document.createElement('summary'); summary.textContent='Разобрать один период';
     const example=document.createElement('p');
@@ -167,7 +202,7 @@
     example.textContent=[
       'За первые четыре минуты Б прибавил 80 : 4 = 20. На следующем шаге делить на четыре нужно уже 100.',
       'За первые три минуты прибор потерял 640 : 4 = 160. Осталось 480. Теперь найди четверть от 480 и вычти её.',
-      transferTask ? `Один переход: ${num(transferTask.start)} · ${transferTask.factorLabel} = ${num(transferTask.start*transferTask.factor)}. Для следующего перехода возьми полученное число.` : '',
+      t.example || (transferTask ? `Один переход: ${num(transferTask.start)} · ${transferTask.factorLabel} = ${num(transferTask.start*transferTask.factor)}. Для следующего перехода возьми полученное число.` : ''),
       'Вначале модель теплее комнаты на 64 °C. Через пять минут эта разность станет 32 °C, а модель будет иметь температуру 52 °C. Продолжи ряд разностей.'
     ][stage];
     details.append(summary,example); panel.append(details);
@@ -180,7 +215,18 @@
     byId('feedback').className='feedback '+type;
     byId('feedback').textContent=text;
   }
-  function freshTransfer() { state.variant++; state.records[2]=freshRecord(); move(2); }
+  function freshTransfer() {
+    state.inverseActive=false;
+    state.variant++;
+    state.records[2]=freshRecord();
+    move(2);
+  }
+  function newInverse() {
+    state.inverseActive=true;
+    state.inverseCount=(state.inverseCount || 0)+1;
+    state.records[2]=freshRecord();
+    move(2);
+  }
   function render(focus=false) {
     const stage = state.stage;
     const content = byId('content'); const after=byId('after');
@@ -198,7 +244,7 @@
       nextMethod.href='/docs/exam-lab/profile16-repayment-plans.html';
       nextMethod.textContent='Испытать метод в задаче №16 о двух графиках платежей';
       content.append(nextMethod);
-      after.append(button('Ещё одна задача на перенос',freshTransfer,true,'fresh'));
+      after.append(button('Найти время по показанию',newInverse,true,'inverse'),button('Ещё одна задача на перенос',freshTransfer,false,'fresh'));
       const a=document.createElement('a'); a.href='applied-t910.html?topic=formulas'; a.textContent='К задачам по формулам'; byId('back').append(a);
     } else {
       const r=state.records[stage]; const t=task(stage);
