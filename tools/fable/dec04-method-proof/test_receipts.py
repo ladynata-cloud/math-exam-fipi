@@ -4,6 +4,9 @@ import io
 import itertools
 from fractions import Fraction
 import json
+import os
+import signal
+import sys
 from pathlib import Path
 import tempfile
 import threading
@@ -169,6 +172,51 @@ class ReceiptTests(unittest.TestCase):
         self.assertIsNone(export.receipt_usage(dict(row, id=None), seen))
         with self.assertRaisesRegex(ValueError, "Inconsistent"):
             export.receipt_usage(dict(row, model="other"), seen)
+
+    def test_operator_signals_close_paid_admission_and_resume(self):
+        for number in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(signal=number), tempfile.TemporaryDirectory() as work:
+                previous = signal.getsignal(number)
+                root = Path(work)
+                manifest = root / "manifest.json"
+                manifest.write_text(json.dumps({"common": "topic", "jobs": [
+                    {"id": key, "theme": key, "brief": "public exercise"} for key in ("one", "two")]}))
+                def interrupt_while_reading(request, **kwargs):
+                    os.kill(os.getpid(), number)
+                    return reply()
+                self.transport.open.reset_mock()
+                self.transport.open.side_effect = interrupt_while_reading
+                args = ["run.py", "--manifest", str(manifest), "--workers", "1"]
+                with patch.object(sys, "argv", args), patch.dict(os.environ, {
+                        "CODESPACE_NAME":"fuzzy-space-yodel-4g74965v5w2pr9","FABLE_API_KEY":"fixture"}):
+                    self.assertEqual(run.main(), 128 + number)
+                    self.transport.open.assert_called_once()
+                    self.assertTrue((root/"results"/"one"/"draft.json").is_file())
+                    self.assertFalse((root/"results"/"two").exists())
+                    self.assertEqual(signal.getsignal(number), previous)
+                    self.transport.open.reset_mock()
+                    self.transport.open.side_effect = [reply(identifier="r-one"), reply(identifier="d-two"),
+                                                       reply(identifier="r-two")]
+                    self.assertEqual(run.main(), 0)
+                    self.assertEqual(self.transport.open.call_count, 3)
+
+    def test_signal_after_reservation_before_post_leaves_no_ambiguous_request(self):
+        original = run.write_json
+        def stop_before_post(path, value):
+            original(path, value)
+            os.kill(os.getpid(), signal.SIGTERM)
+        with run.stop_on_signals(), patch("run.write_json", side_effect=stop_before_post):
+            with self.assertRaises(run.BatchStopped):
+                self.send()
+        self.assertFalse((self.directory / "draft.pending.json").exists())
+        self.transport.open.assert_not_called()
+
+    def test_recovery_honours_the_same_signal_guard(self):
+        with run.stop_on_signals():
+            os.kill(os.getpid(), signal.SIGINT)
+            with self.assertRaises(run.BatchStopped):
+                recover.call(self.directory, "draft", "test", "fixture")
+        self.transport.open.assert_not_called()
 
     def test_manifest_and_teacher_keys(self):
         with Path(__file__).with_name("four-schools").joinpath("manifest.json").open() as src:
