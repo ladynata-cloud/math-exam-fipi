@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как сравнить два графика погашения кредита · ЕГЭ профиль №16 · MathExam</title>
+<style>
+:root{color-scheme:light;--ink:#192f35;--teal:#115e59;--paper:#fcfaf4;--line:#bdcac3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1.125rem/1.55 system-ui,sans-serif}
+main,aside,nav{max-width:49rem;margin:1rem auto;padding:0 1rem}a{color:var(--teal)}h1,h2{line-height:1.16}
+h1{font: bold clamp(1.85rem,5vw,3rem)/1.12 Georgia,serif;margin:.5rem 0 1rem}h2{font-size:1.4rem}
+section,details,article{padding:clamp(.75rem,3vw,1.6rem);background:white;border:1px solid var(--line);border-radius:.7rem;margin:.85rem 0}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;margin:.5rem 0}td,th{border-bottom:1px solid var(--line);padding:.4rem .15rem;text-align:center}
+th:first-child{text-align:left;width:38%}thead{background:#e5efea}
+fieldset{margin:1rem 0;border:0;padding:0}label{font-weight:600;display:block;margin:.6rem 0}
+input,select,button,textarea{font:inherit;max-width:100%}input,select,textarea{border:1px solid #5e746d;border-radius:.4rem;padding:.5rem}input{width:9rem}
+button{border:1px solid var(--teal);color:var(--teal);background:white;border-radius:.5rem;padding:.55rem .85rem;margin:.3rem .2rem .3rem 0;cursor:pointer}
+button[type=submit],#next{background:var(--teal);color:white}button:disabled{opacity:.55;cursor:default}summary{cursor:pointer;font-weight:650}
+#feedback,#guidance{padding-left:.6rem;border-left:.22rem solid #aa662a}#feedback:empty,#guidance:empty{display:none}
+:focus-visible{outline:3px solid #a65012;outline-offset:3px}#sketch{accent-color:var(--teal);width:min(23rem,100%)}.small{font-size:.93rem}textarea{width:100%}details p:last-child{margin-bottom:0}
+@media(max-width:390px){body{font-size:1rem}th,td{font-size:.97rem}}
+@media print{@page{size:A4;margin:17mm}body{background:white;color:black;font:12pt/1.5 Georgia,serif}body>*:not(#homework){display:none!important}#homework{max-width:none;margin:0;padding:0}#homework button{display:none}#homework section{break-inside:avoid;padding:0;border:0}#homework section::after{content:'';display:block;height:32mm;background:repeating-linear-gradient(to bottom,transparent 0 7mm,#aaa 7mm 7.2mm)}}
+</style>
+</head>
+<body>
+<nav><a href="../../ege-profil/trainers/finance.html">← К финансовым задачам</a></nav>
+<main>
+<div class="small">ЕГЭ профиль · №16</div>
+<h1>Какой график погашения дешевле?</h1>
+<p>Каждый год банк начисляет проценты на остаток долга, затем заёмщик делает платёж. Все суммы — в тысячах рублей. Комиссий нет.</p>
+<article id="task">
+<div id="progress" class="small"></div><h2 id="heading" tabindex="-1"></h2><p id="intro"></p>
+<table><caption id="caption"></caption><thead><tr><th scope="col">Год</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead><tbody id="rows"></tbody></table>
+<form id="answer">
+<label for="value" id="question"></label><input id="value" inputmode="decimal" autocomplete="off" required>
+<fieldset id="comparison" hidden><label for="relation">При какой ставке план А дешевле?</label>
+<select id="relation"><option value="">Выберите условие</option><option value="lt">Ниже найденной</option><option value="gt">Выше найденной</option></select></fieldset>
+<div><button type="submit">Проверить</button><button type="button" id="help" disabled>Подсказка</button></div>
+</form>
+<p id="feedback" role="status"></p><p id="guidance" aria-live="polite"></p>
+<div id="explore" hidden><label for="sketch">Исследуйте ставку третьего года <output id="rate"></output></label>
+<input type="range" min="0" max="30" step="1" value="15" id="sketch"><p id="costs" aria-live="polite"></p></div>
+<div id="solved" hidden><label for="reason">Как вы это обоснуете?</label>
+<textarea id="reason" rows="3" placeholder="Запишите ход решения для обсуждения с учителем."></textarea>
+<p class="small">Пояснение остаётся в этой вкладке. Его оценивает учитель.</p><details id="worked"><summary>Сверить своё обоснование</summary><p id="derivation"></p></details><button id="next">Следующая задача →</button></div>
+</article>
+<article id="summary" hidden><h2 tabindex="-1" id="finalTitle">Результат трёх задач</h2><ol id="results"></ol><button id="restart">Пройти ещё раз</button></article>
+</main>
+<aside id="homework"><h2>Домашняя работа</h2>
+<p>Запишите расчёт и объясните, почему вывод верен. Все суммы — в тысячах рублей. Раз в год сначала начисляют проценты на остаток, затем вносят платёж. Комиссий нет.</p>
+<section><h3>1. Через день</h3><p>Кредит 600. Ставки по годам 10%, 15%, 5%. По плану А после первых двух платежей останется 400 и 150, по плану Б — 350 и 250. Последний платёж закрывает долг. Какой план дешевле и на сколько? При какой ставке третьего года расходы сравняются?</p></section>
+<section><h3>2. Через неделю</h3><p>Кредит 900. Ставки 10%, 20%, 5%. Каждый год основной долг уменьшается на сумму от 200 до 400 включительно. После третьего платежа долг погашен. Найдите наименьшую сумму платежей. Докажите нижнюю границу и предъявите график, на котором она достигается.</p></section>
+<button id="print">Печать домашней работы</button>
+</aside>
+<aside><details><summary>Учителю · сценарий и ключи</summary>
+<p>Дайте 90 секунд на первый шаг. Спросите, какое число в строке таблицы обозначает долг до начисления. Зафиксируйте, кто первым предложил сравнить суммы процентов. В третьей задаче сначала попросите восстановить остатки из сумм погашения.</p>
+<p>Обозначьте остатки после платежей D₁, D₂, D₃ = 0. За год платёж равен Dₖ₋₁(1 + rₖ) − Dₖ, где ставка выражена в долях. После сложения останутся первоначальная сумма и проценты на три начальных остатка.</p>
+<p>Домашняя 1. А: 600 + 60 + 60 + 7,5 = 727,5. Б: 600 + 60 + 52,5 + 12,5 = 725. Б дешевле на 2,5. При ставке r процентов разность А − Б равна 7,5 − r, равенство при 7,5%.</p>
+<p>Домашняя 2. После первого платежа останется хотя бы 500, перед последним — хотя бы 200. Общая выплата ≥ 900 + 90 + 100 + 10 = 1100. Одновременно достичь обеих границ можно, уменьшая основной долг на 400, 300, 200. Тогда платежи равны 490, 400, 210.</p>
+<p>Отдельно отметьте первый самостоятельный шаг, результат и письменное обоснование. Для обоснования проверьте, на какой долг начислены проценты, корректно ли сравнение и доказана ли достижимость. Открытие ключей считается помощью для текущей незавершённой задачи.</p>
+</details></aside>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const tasks = [
+  {
+    title:'Сравните два плана', intro:'Кредит 1000. После третьего платежа долг погашен.',
+    caption:'Ставки и остатки после платежа', rows:[['Ставка','10%','12%','15%'],['План А',600,300,0],['План Б',700,200,0]],
+    question:'На сколько выплата по плану А больше выплаты по плану Б? Введите разность А − Б.', answer:3,
+    hints:['Разбейте каждый платёж на погашение долга и проценты. Какая часть общей суммы одинакова?',
+      'Для процентов второго года нужны остатки после первого платежа. В каком плане этот остаток меньше?',
+      'Сопоставьте разность процентов второго года с разностью процентов третьего. Учитывайте знак каждой.'],
+    worked:'А: проценты 100 + 72 + 45 = 217. Б: 100 + 84 + 30 = 214. Основной долг одинаков, поэтому план Б дешевле на 3.'
+  },{
+    title:'Найдите границу', intro:'Кредит и остатки прежние. Теперь ставка третьего года меняется и может быть любым неотрицательным числом процентов.',
+    caption:'Ставки и остатки после платежа', rows:[['Ставка','10%','12%','r%'],['План А',600,300,0],['План Б',700,200,0]],
+    question:'При какой ставке третьего года расходы сравняются? Введите число процентов.',answer:12,
+    hints:['Сравните расходы отдельно по каждому году. Что изменится при росте ставки?',
+      'За второй год А экономит проценты со 100, а за третий платит проценты с лишних 100.',
+      'Проверьте на ползунке, как меняются знак разности и точка равенства.'],
+    worked:'Разность А − Б равна −100 · 0,12 + 100 · r/100 = r − 12. План А дешевле при 0 ≤ r < 12, при 12 расходы равны.'
+  },{
+    title:'Самостоятельный перенос', intro:'Кредит 800. В таблице показано, на сколько уменьшается основной долг за каждый год. Сначала восстановите остатки.',
+    caption:'Ставки и уменьшение основного долга', rows:[['Ставка','8%','20%','10%'],['План В',400,100,300],['План Г',300,400,100]],
+    question:'Чему равна разность общих выплат В − Г?', answer:0,
+    hints:['Как получить остаток на конец первого года из суммы кредита и уменьшения основного долга?',
+      'После первого года в плане В останется 400. Найдите оставшийся долг ещё через год.',
+      'Найдите проценты по остаткам на начало каждого года. Сравните их суммы.'],
+    worked:'Начальные остатки В: 800, 400, 300. У Г: 800, 500, 100. Обе суммы процентов равны 174, обе суммы выплат — 974.'
+  }
+];
+const key='mathexam.profile16.repayment.v1';
+const fresh=()=>({index:0,records:tasks.map(()=>({attempts:0,hints:0,keys:false,done:false,independent:false,reason:'',value:'',relation:''}))});
+let state=fresh();
+try{
+  const saved=JSON.parse(sessionStorage.getItem(key));
+  if(saved && Number.isInteger(saved.index) && saved.index>=0 && saved.index<=tasks.length &&
+     Array.isArray(saved.records) && saved.records.length===tasks.length &&
+     saved.records.every(r=>r && Number.isInteger(r.hints) && r.hints>=0 && r.hints<=3 && Number.isInteger(r.attempts) && r.attempts>=0)) state=saved;
+}catch{}
+function save(){try{sessionStorage.setItem(key,JSON.stringify(state));}catch{}}
+function totals(){const rate=Number(byId('sketch').value);byId('rate').textContent=rate+'%';
+  byId('costs').textContent='Общая выплата А: '+(1172+3*rate)+'. Общая выплата Б: '+(1184+2*rate)+'.';}
+const teacher=document.querySelector('aside details');
+function show(){
+  const i=state.index;const end=i===tasks.length;
+  byId('task').hidden=end;byId('summary').hidden=!end;
+  if(end){
+    byId('results').replaceChildren(...state.records.map((r,j)=>{const li=document.createElement('li');
+      li.textContent=tasks[j].title+' — '+(r.independent?'верно с первой попытки самостоятельно':'верно после повторной попытки или помощи')+'.';return li;}));return;
+  }
+  const t=tasks[i],r=state.records[i];byId('progress').textContent='Задача '+(i+1)+' из '+tasks.length;
+  byId('heading').textContent=t.title;byId('intro').textContent=t.intro;byId('caption').textContent=t.caption;
+  byId('rows').replaceChildren(...t.rows.map(row=>{const tr=document.createElement('tr');
+    row.forEach((v,j)=>{const cell=document.createElement(j?'td':'th');if(j===0)cell.scope='row';cell.textContent=v;tr.append(cell);});return tr;}));
+  byId('question').textContent=t.question;byId('value').value=r.value;byId('relation').value=r.relation;
+  byId('comparison').hidden=i!==1;byId('relation').required=i===1;
+  byId('value').disabled=r.done;byId('relation').disabled=r.done;document.querySelector('[type=submit]').disabled=r.done;
+  byId('help').disabled=r.done||r.attempts===0||r.hints===t.hints.length;
+  byId('help').textContent='Подсказка'+(r.hints?' · '+r.hints+' из 3':'');
+  byId('feedback').textContent=r.done?'Верно.':'';byId('guidance').textContent=r.hints?t.hints[r.hints-1]:'';
+  byId('explore').hidden=i!==1||r.hints<3||r.done;if(!byId('explore').hidden)totals();
+  byId('solved').hidden=!r.done;byId('derivation').textContent=r.done?t.worked:'';
+  byId('worked').open=!!r.worked;byId('reason').value=r.reason;byId('next').textContent=i===tasks.length-1?'Посмотреть результат':'Следующая задача →';
+}
+function exactValue(raw){
+  const text=raw.trim().replace(/−/g,'-').replace(',','.');
+  const fractional=/^([+-]?\d{1,40})\/([+-]?\d{1,40})$/.exec(text);
+  if(fractional){
+    const denominator=BigInt(fractional[2]);
+    return denominator===0n?null:[BigInt(fractional[1]),denominator];
+  }
+  const match=/^([+-]?)(\d{0,40})(?:\.(\d{1,40}))?$/.exec(text);
+  if(!match||(!match[2]&&!match[3]))return null;
+  const decimals=match[3]||'';
+  return [BigInt((match[1]||'')+(match[2]||'0')+decimals),10n**BigInt(decimals.length)];
+}
+function equals(pair,expected){return pair[0]===BigInt(expected)*pair[1];}
+byId('answer').addEventListener('submit',e=>{
+  e.preventDefault();const i=state.index,r=state.records[i],n=exactValue(byId('value').value);
+  if(r.done)return;
+  if(!n){byId('feedback').textContent='Введите одно число, например 2,5 или 5/2.';return;}
+  r.value=byId('value').value;r.relation=byId('relation').value;r.attempts++;
+  r.done=equals(n,tasks[i].answer)&&(i!==1||r.relation==='lt');
+  if(r.done)r.independent=r.attempts===1&&r.hints===0&&!r.keys&&!teacher.open;
+  save();show();
+  if(!r.done)byId('feedback').textContent=i===0&&equals(n,-3)?'Проверьте порядок вычитания: требуется А минус Б.':
+    i===1&&equals(n,12)?'Граница найдена. Проверьте, чей платёж меньше при более низкой ставке.':
+    i===2?'Уменьшение долга и остаток — разные суммы. Восстановите остатки по годам.':'Проверьте, на какой остаток начислены проценты каждого года.';
+});
+byId('help').addEventListener('click',()=>{state.records[state.index].hints++;save();show();});
+byId('worked').querySelector('summary').addEventListener('click',()=>{const r=state.records[state.index];r.worked=!byId('worked').open;save();});
+byId('value').addEventListener('input',()=>{state.records[state.index].value=byId('value').value;save();});
+byId('relation').addEventListener('change',()=>{state.records[state.index].relation=byId('relation').value;save();});
+byId('sketch').addEventListener('input',totals);
+byId('reason').addEventListener('input',()=>{state.records[state.index].reason=byId('reason').value;save();});
+teacher.querySelector('summary').addEventListener('click',()=>{const r=state.records[state.index];if(!teacher.open&&r&&!r.done){r.keys=true;save();}});
+byId('next').addEventListener('click',()=>{state.index++;if(teacher.open&&state.records[state.index])state.records[state.index].keys=true;
+  save();show();byId(state.index===tasks.length?'finalTitle':'heading').focus();});
+byId('restart').addEventListener('click',()=>{state=fresh();teacher.open=false;save();show();byId('heading').focus();});
+byId('print').addEventListener('click',()=>window.print());show();
+</script>
+</body>
+</html>
