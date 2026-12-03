@@ -24,8 +24,6 @@ taskSources['trainers/oge-basics/fraction-meaning.html']='7a876fa9b80f22df458348
 // Exact reviewed source for number-line state and hint expiry. Preserve
 // the complete inline engine and controls; this is not a generic exemption.
 taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c937a272c23677';
-// Pin the entire reviewed compass engine and the exact opening control.
-taskSources['trainers/bisector-trainer-v2.html']='889f54609b851945ccbb7a3eb8ce15667c26d3dc';
 // PR #539/#548 behavior plus the reviewed explanation-only accuracy correction.
 // Exact source: 679421ce3057ffbcdab89b80fcd591337f67f9e8.
 // Evidence: docs/tasks/OGE9_EXPLANATION_ACCURACY_20261116.md and its report.
@@ -33,6 +31,8 @@ taskSources['trainers/bisector-trainer-v2.html']='889f54609b851945ccbb7a3eb8ce15
 // earlier mathematics review: docs/reports/OGE9_EXPANDED_REVIEW_20261110.md.
 // Controls retain the baseline; the complete inline engine remains pinned.
 const reviewedSingleScripts={
+  // Complete reviewed crossing/tangency engine at 889f5460. Existing controls stay pinned below.
+  'trainers/bisector-trainer-v2.html':'b1df9ca81468eb455a60ea63d85a903493d6779abdb4b574faa2203475215f05',
   // Checked quotient rendering. All historical controls are still compared below.
   'trainers/oge-basics/multiplication-division/decimal-division-natural.html':'2554edf86f5564457c5ffa896b31eb8a699a0f5f5bf504e6486783f802bb1a23',
   // Reviewed decimal feedback at fbefba35; the historical controls remain pinned.
@@ -196,6 +196,12 @@ for(const p of routes.pages){
     practices[0].remove();
   }
   const oldControls=controls(baseline);
+  if(p==='trainers/bisector-trainer-v2.html'){
+    const undoIndex=oldControls.findIndex(([,id])=>id==='undoBtn');
+    assert(undoIndex>=0,p+' original undo control');
+    assert.equal(d.querySelector('#halfAB')?.outerHTML,'<button id="halfAB" hidden="">Взять раствор ½ AB</button>',p+' exact compass opening control');
+    oldControls.splice(undoIndex,0,['BUTTON','halfAB',null,null]);
+  }
   if(p===analogue){
     const oldCheck=oldControls.findIndex(([,id])=>id==='check-all');
     assert(oldCheck>=0,p+' original check button');

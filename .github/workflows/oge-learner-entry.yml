@@ -56,8 +56,6 @@ jobs:
         run: git fetch --no-tags --depth=1 origin 72b8c03dcdd824979500c02ed662344394e8ee65
       - name: Fetch reviewed number-line state source
         run: git fetch --no-tags --depth=1 origin 6dd70649627297a7a7d94a2317c937a272c23677
-      - name: Fetch reviewed bisector compass source
-        run: git fetch --no-tags --depth=1 origin 889f54609b851945ccbb7a3eb8ce15667c26d3dc
       - name: Fetch reviewed fraction controls source
         run: git fetch --no-tags --depth=1 origin 7a876fa9b80f22df458348d5460fdd940dc8cac3
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
