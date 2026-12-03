@@ -67,7 +67,7 @@ def test(archive,repo,tutor_test,chrome):
                 page.goto(index)
                 page.locator('.route h3 a').nth(card_links.index(href)).click()
                 check(page.url==href and page.locator('main').count()>0,'open map card '+href)
-            legacy_widgets={'oge25-parallel.html':'#condition','base21-bounded-search.html':'#heading','profile-two-draws.html':'#card h1','profile-fraction-bridge.html':'#question','profile16-repayment-plans.html':'#heading','profile18-critical-levels.html':'#formula','index.html':'#task'}
+            legacy_widgets={'oge25-parallel.html':'#condition','base21-bounded-search.html':'#heading','profile-two-draws.html':'#card h1','profile-fraction-bridge.html':'#question','profile16-repayment-plans.html':'#heading','profile18-critical-levels.html':'#formula','profile18-preimages.html':'#points','index.html':'#task'}
             for name in (n for n in names if n.endswith('.html')):
                 school_page = name not in LEGACY_HTML
                 src=(repo/('exam-lab/'+name if school_page else name)).read_text(encoding='utf-8')

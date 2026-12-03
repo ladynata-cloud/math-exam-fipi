@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сколько корней вернёт замена? · ЕГЭ профиль №18 · MathExam</title>
+<meta name="description" content="Три задачи с параметром. Вернитесь от модуля к исходным корням, проверьте запрет и границы промежутка.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#172e35;font:18px/1.5 system-ui,sans-serif}
+main{width:min(100%,48rem);margin:auto;padding:1rem}a{color:#145766}h1,h2{line-height:1.16}h1{font-size:clamp(1.7rem,5vw,2.4rem);margin:.35em 0}
+nav,.row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}nav{margin:1rem 0}article{background:white;border:1px solid #bfd1cf;border-radius:12px;padding:clamp(.8rem,3vw,1.6rem)}
+h2{font-size:1.3rem;margin-top:0}.equation{font:1.42rem/1.55 Georgia,serif}.fraction{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.3}
+.fraction span:first-child{border-bottom:1.5px solid;padding:0 .2rem .15rem}.fraction span+span{padding-top:.1rem}
+button,input,select,textarea,summary{font:inherit}button,select,input,textarea{border:1px solid #7a9496;border-radius:6px;padding:.47rem .6rem;background:white;color:inherit}
+button,summary{cursor:pointer}button[type=submit],button[aria-pressed=true]{background:#145766;color:white}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #ad5c00;outline-offset:3px}
+input[type=text]{width:5rem}input[type=range],textarea{width:100%}textarea{min-height:4rem}.feedback{font-weight:650}.hint{background:#fff5da;padding:.6rem .8rem}
+.row label{display:flex;gap:.4em;align-items:center}fieldset{border:1px solid #b6c8c8;padding:.75rem;margin:.75rem 0}details{margin:.75rem 0}summary{color:#145766;font-weight:650}
+svg{display:block;width:100%;height:auto;color:#145766}button{min-height:44px}label,legend{font-weight:560}
+small,.small{color:#41575f}.small{font-size:.92em}.table{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.45rem}
+[hidden]{display:none!important}.status{border-top:1px solid #d5dfde;margin:1.25rem 0 0;padding-top:.7rem}.bounds{display:flex;gap:.45rem;flex-wrap:wrap}
+@media print{body{background:white}nav,.actions,main>a,button,input[type=range]{display:none!important}article[hidden]{display:block!important}article{border:0;break-inside:avoid;padding:0;margin:1rem 0}.status{display:none}}
+</style>
+</head>
+<body><main>
+<a href="profile18-critical-levels.html">← Где меняется число корней?</a>
+<p class="small">ЕГЭ профиль · №18 · три задачи на 30 минут</p>
+<h1>Сколько корней вернёт замена?</h1>
+<nav aria-label="Задачи"><button type="button" aria-pressed="true" data-page="demo">1. Вместе</button><button type="button" aria-pressed="false" data-page="guided">2. С запретом</button><button type="button" aria-pressed="false" data-page="transfer">3. Самостоятельно</button></nav>
+<article id="demo"><h2 tabindex="-1">Сколько точек стоит за одним числом?</h2>
+<p class="equation">x² − 4|x| + 3 = a</p>
+<p>Положи <i>t</i> = |<i>x</i>|. Получится (<i>t</i> − 2)² − 1 = <i>a</i>, где <i>t</i> ≥ 0. При <i>a</i> = 0 возможны <i>t</i> = 1 и <i>t</i> = 3. Покажи на прямой все значения <i>x</i>.</p>
+<label for="level">Проверь свой рисунок. Уровень a = <output id="levelLabel" for="level">0</output></label>
+<input id="level" type="range" min="-2" max="6" step=".5" value="0">
+<svg viewBox="0 0 500 68" role="img" aria-labelledby="pictureTitle"><title id="pictureTitle">Допустимые значения x</title><path d="M22 30H478" stroke="currentColor"/><g id="marks"></g></svg>
+<p id="points" aria-live="polite"></p>
+<form><p>Теперь заполни пять строк для всех значений <i>a</i>.</p>
+<div class="table">
+<label for="n1">a &lt; −1</label><input id="n1" aria-label="Число корней при a меньше минус одного" type="text" inputmode="numeric">
+<label for="n2">a = −1</label><input id="n2" type="text" inputmode="numeric">
+<label for="n3">−1 &lt; a &lt; 3</label><input id="n3" type="text" inputmode="numeric">
+<label for="n4">a = 3</label><input id="n4" type="text" inputmode="numeric">
+<label for="n5">a &gt; 3</label><input id="n5" type="text" inputmode="numeric"></div>
+<p class="actions"><button type="submit">Проверить числа</button></p></form>
+<details class="help"><summary>Подсказка к подсчёту</summary><p class="hint">Положительное t даёт точки −t и t. Нулевое t даёт одну точку. Отрицательное t не подходит.</p></details>
+<details class="help"><summary>Разобрать решение</summary><p>Горизонталь ниже −1 не встречает параболу. На уровне −1 получаем только t = 2, откуда x = ±2. Между −1 и 3 есть два положительных t и четыре x. При a = 3 получаем t = 0 и 4, всего три x. Выше 3 остаётся одно положительное t и два x.</p></details>
+<p class="feedback" role="status"></p><p class="status">Работаем вместе.</p></article>
+
+<article id="guided" hidden><h2 tabindex="-1">Какая из симметричных точек исчезнет?</h2>
+<p class="equation"><span class="fraction" role="math" aria-label="Дробь. Числитель: икс минус один в скобках в квадрате минус четыре модуля икс минус один плюс три минус а. Знаменатель: икс плюс два."><span>(x − 1)² − 4|x − 1| + 3 − a</span><span>x + 2</span></span> = 0</p>
+<p>При каких <i>a</i> это уравнение имеет ровно три различных действительных корня?</p>
+<form><label for="guidedIdea">Запиши, какую точку исключает знаменатель и как ты учтёшь её после замены.</label>
+<textarea id="guidedIdea"></textarea><label for="levels">Все подходящие a через точку с запятой</label>
+<p><input id="levels" style="width:min(18rem,100%)" type="text" autocomplete="off"></p>
+<button type="submit">Проверить значения</button></form>
+<details class="help"><summary>Подсказка про запрет</summary><p class="hint">Подставь запрещённый x в t = |x − 1|, затем в a = (t − 2)² − 1. Какой второй x даёт то же t?</p></details>
+<details class="help"><summary>Разобрать решение</summary><p>Без запрета три корня возникают при a = 3. В этом случае x = −3, 1, 5, и все допустимы. Корень x = −2 исчезает только при t = 3 и a = 0. Тогда из четырёх кандидатов −2, 0, 2, 4 остаются три. На всех прочих уровнях число корней такое же, как в первой задаче. Ответ {0, 3}.</p></details>
+<p class="feedback" role="status"></p><p class="status">Числовой ответ ещё не проверен.</p></article>
+
+<article id="transfer" hidden><h2 tabindex="-1">Самостоятельная задача</h2>
+<p class="equation">x² − 6|x| + 8 = a, &nbsp;−4 &lt; x ≤ 5.</p><p>Найди все <i>a</i>, при которых уравнение на указанном промежутке имеет ровно три различных корня.</p>
+<form><label for="firstMove">Твой первый ход и обоснование</label><textarea id="firstMove"></textarea>
+<fieldset><legend>Промежуток значений a</legend><div class="bounds">
+<label>Левая граница <input id="low" type="text" inputmode="decimal"></label>
+<select id="includeLow" aria-label="Включение левой границы"><option value="">Выбери</option><option value="yes">входит</option><option value="no">не входит</option></select></div>
+<div class="bounds"><label>Правая граница <input id="high" type="text" inputmode="decimal"></label><select id="includeHigh" aria-label="Включение правой границы"><option value="">Выбери</option><option value="yes">входит</option><option value="no">не входит</option></select></div>
+</fieldset><button type="submit">Проверить промежуток</button></form>
+<details class="help"><summary>Нужна подсказка</summary><p class="hint">Для каждого t = |x| отметь, какие из точек −t и t лежат на заданном промежутке. Отдельно проверь t = 4 и t = 5.</p></details>
+<details class="help"><summary>Сверить доказательство</summary><p>После замены t = |x| имеем a = (t − 3)² − 1. Радиус 0 даёт одну точку. Радиусы 0 &lt; t &lt; 4 дают по две, а 4 ≤ t ≤ 5 — только +t. Больше 5 не годится.</p>
+<p>Три точки получаются, когда меньший радиус положителен и меньше 4, а больший лежит от 4 до 5 включительно. У двух различных радиусов сумма равна 6, поэтому меньший тогда лежит от 1 до 2. Такое случается ровно при 0 ≤ a ≤ 3. Одна радиусная ветвь даст максимум два корня, а случай t = 0 соответствует второму радиусу 6, который не подходит.</p>
+<p>При a = 0 корни −2, 2, 4. При a = 3 корни −1, 1, 5. Обе границы входят. Ответ [0; 3].</p></details>
+<p class="feedback" role="status"></p><p class="status">Числовой ответ ещё не проверен.</p>
+<p class="small">Обоснование обсуждается с преподавателем. Отметьте, объяснены ли обе границы и полнота ответа. Запись остаётся на открытой странице.</p></article>
+<noscript><p>Для интерактивной проверки включите JavaScript. Решения открываются под условиями.</p><style>article[hidden]{display:block!important}nav{display:none}</style></noscript>
+</main><script>
+'use strict';
+const byId = id => document.getElementById(id);
+const articles = [...document.querySelectorAll('article')];
+const picks = [...document.querySelectorAll('[data-page]')];
+picks.forEach(button => button.addEventListener('click', () => {
+  articles.forEach(article => { article.hidden = article.id !== button.dataset.page; });
+  picks.forEach(pick => pick.setAttribute('aria-pressed', String(pick === button)));
+  byId(button.dataset.page).querySelector('h2').focus();
+}));
+function draw() {
+  const a = Number(byId('level').value);
+  const radii = a < -1 ? [] : [2-Math.sqrt(a+1), 2+Math.sqrt(a+1)];
+  const roots = [...new Set(radii.filter(t => t >= 0).flatMap(t => [-t,t]))].sort((x,y) => x-y);
+  const format = x => x.toLocaleString('ru-RU',{maximumFractionDigits:2});
+  byId('levelLabel').textContent = format(a);
+  const layer = byId('marks');
+  layer.replaceChildren();
+  function add(tag,attrs,label) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    Object.entries(attrs).forEach(([key,value]) => node.setAttribute(key,value));
+    if (label !== undefined) node.textContent = label;
+    layer.append(node);
+  }
+  for(let n=-5;n<=5;n++) {
+    const pos = 250+43*n;
+    add('line',{x1:pos,x2:pos,y1:26,y2:34,stroke:'currentColor'});
+    add('text',{x:pos,y:56,'text-anchor':'middle','font-size':16},String(n));
+  }
+  roots.forEach(x => add('circle',{cx:250+43*x,cy:30,r:6,fill:'#ae4a24'}));
+  byId('points').textContent = roots.length ? 'Точки x (округление до сотых): '+roots.map(format).join('; ')+'. Всего: '+roots.length+'.' : 'Точек нет.';
+}
+byId('level').addEventListener('input',draw);
+draw();
+const numeric = s => /^[+\-−]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s.trim()) ? Number(s.trim().replace('−','-').replace(',','.')) : NaN;
+function readAnswer(id) {
+  if (id === 'demo') {
+    const values = ['n1','n2','n3','n4','n5'].map(key => byId(key).value.trim());
+    if (values.some(v=>!/^\d+$/.test(v))) return {prompt:'Заполни все пять строк целыми неотрицательными числами.'};
+    const expected = [0,2,4,3,2];
+    const wrong = values.findIndex((v,i)=>Number(v)!==expected[i]);
+    return {ok:wrong===-1,feedback:'Проверь строку '+(wrong+1)+'.'};
+  }
+  if (id === 'guided') {
+    const answer = byId('levels').value.trim();
+    if (!answer) return {prompt:'Введи найденные значения параметра.'};
+    const values = answer.split(/\s*;\s*|\s+/).map(numeric);
+    if (values.some(v=>!Number.isFinite(v))) return {prompt:'Введи числа через точку с запятой.'};
+    return {ok:values.length===2 && values.includes(0) && values.includes(3),feedback:'Набор значений пока не совпал. Проверь полноту и каждое указанное значение.'};
+  }
+  const low = numeric(byId('low').value), high = numeric(byId('high').value);
+  const left = byId('includeLow').value, right = byId('includeHigh').value;
+  if (![low,high].every(Number.isFinite)||!left||!right) return {prompt:'Введи обе границы и укажи для каждой, входит ли она.'};
+  return {ok:low===0 && high===3 && left==='yes' && right==='yes',feedback:low===0 && high===3?'Числа границ верны. Проверь число допустимых x на каждой границе.':'Промежуток пока не совпал. Проверь найденные значения на исходном условии.'};
+}
+articles.forEach(article => {
+  const state = {attempts:0,help:false,solved:false};
+  const status = article.querySelector('.status'), feedback = article.querySelector('.feedback');
+  article.querySelectorAll('.help').forEach(detail => detail.addEventListener('toggle',() => {
+    if (detail.open && !state.solved) {
+      state.help = true;
+      status.textContent = 'До верного ответа открыта помощь.';
+    }
+  }));
+  article.querySelector('form').addEventListener('submit',event => {
+    event.preventDefault();
+    if (state.solved) return;
+    const answer = readAnswer(article.id);
+    if (answer.prompt) {feedback.textContent=answer.prompt;return;}
+    state.help ||= Boolean(article.querySelector('.help[open]'));
+    state.attempts++;
+    if (!answer.ok) {feedback.textContent=answer.feedback;return;}
+    state.solved=true;
+    feedback.textContent = 'Числовой ответ верен.';
+    status.textContent = article.id === 'demo' ? 'Проверили подсчёт вместе.' : state.help ? 'Верный ответ после помощи.' : state.attempts===1 ? 'Числовой ответ с первой попытки без подсказки.' : 'Верный ответ после исправления без открытия подсказки.';
+    article.querySelectorAll('form input, form select, form button').forEach(control=>{control.disabled=true;});
+  });
+});
+</script></body></html>
