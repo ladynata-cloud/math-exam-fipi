@@ -68,6 +68,41 @@ const slugs=['delenie-ugolkom','obyknovennye-drobi','procenty','lineynye-uravnen
      assert.equal(await card.locator('[data-expr]').innerText(),'48° + 75° + 57° = 180°');
      assert.equal(await card.locator('[data-wedges] path').count(),4);
      assert(await card.locator('[data-wedges]').isVisible(),'assembled angle must be visible, not merely present in the DOM');
+     await action('predict').click();
+     const guess=card.locator('[data-answer]'), slider=card.locator('input[type=range]');
+     assert.equal(await slider.inputValue(),'55','use a fresh shape after exploring B=75');
+     assert.equal(await card.locator('[data-c]').textContent(),'C: ?');
+     assert.equal(await card.locator('[data-expr]').textContent(),'');
+     assert(!await card.locator('[data-wedges]').isVisible());
+     assert(await guess.evaluate(e=>e===document.activeElement));
+     assert(await guess.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=16&&e.getBoundingClientRect().width>=44));
+     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+     await guess.fill('103');await guess.press('Enter');assert.match(await answer(),/сумма двух/);
+     await guess.fill('125');await guess.press('Enter');assert.match(await answer(),/только один/);
+     await guess.fill('7 7');await guess.press('Enter');assert.match(await answer(),/Введи число/);
+     assert.equal(await card.locator('[data-c]').textContent(),'C: ?');
+     await guess.fill('77,0');await guess.press('Enter');
+     assert.equal(await card.locator('[data-c]').textContent(),'C: 77°');
+     assert.equal(await card.locator('[data-expr]').textContent(),'48° + 55° + 77° = 180°');
+     assert(await action('predict').evaluate(e=>e===document.activeElement));
+     await action('predict').press('Enter');assert.equal(await slider.inputValue(),'82');
+     for(const b of [30,64,75,85]){
+      await slider.evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));},String(b));
+      assert.equal(await guess.inputValue(),'');
+      assert.equal(await card.locator('[data-c]').textContent(),'C: ?');
+      assert(!await card.locator('[data-wedges]').isVisible());
+      // Recover the angle from actual SVG vertex vectors independently of the lesson's answer key.
+      const measured=await card.locator('[data-tr]').evaluate(poly=>{
+       const [a,b,c]=Array.from(poly.points), ax=a.x-c.x,ay=a.y-c.y,bx=b.x-c.x,by=b.y-c.y;
+       return Math.acos((ax*bx+ay*by)/(Math.hypot(ax,ay)*Math.hypot(bx,by)))*180/Math.PI;
+      });
+      assert(Math.abs(measured-(180-48-b))<0.001);
+      await guess.fill(String(Math.round(measured)));await guess.press('Enter');
+      assert.match(await answer(),/Верно/);
+     }
+     await action('reset').click();
+     assert.equal(await card.locator('[data-c]').textContent(),'C: 65°');
+     assert(!await guess.isVisible());assert.equal(await slider.inputValue(),'67');
     }
     assert.deepEqual(errors,[],slug+' runtime errors');
    }

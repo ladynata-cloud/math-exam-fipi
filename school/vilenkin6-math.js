@@ -10,6 +10,72 @@ function generate(id,seed,M){
  function T(p,z,family,raw){prompt=p;answer=z;model.family=family;Object.assign(data,raw||{});}
  function E(z,text,remedy){errors.push({value:z,text,remedy:remedy?'v6f-'+remedy:''});}
  function Q(p,z,why,method){S(p,z,why,method);}
+ // Keep the original division-column / matching-multiplicity algorithm in the guided path.
+ function primeParts(n){const parts=[];for(let p=2;p*p<=n;p++){while(n%p===0){parts.push(p);n/=p;}}if(n>1)parts.push(n);return parts;}
+ function commonDenominatorSteps(x,y,kind='lcm'){
+  const left=primeParts(x),right=primeParts(y),unused=right.slice(),common=[],missing=[];
+  for(const p of left){const i=unused.indexOf(p);if(i!==-1){common.push(p);unused.splice(i,1);}}
+  missing.push(...unused);
+  const all=left.concat(missing),product=xs=>xs.reduce((a,b)=>a*b,1),base={x,y,kind};
+  function mark(phase,extra={}){steps.at(-1).factorWork={...base,phase,...extra};}
+  for(const [side,n,parts] of [['left',x,left],['right',y,right]]){
+   let remain=n;
+   for(let i=0;i<parts.length;i++){
+    S('Какой наименьший простой делитель у числа '+remain+'?',parts[i],'Проверяй делимость на 2, 3, 5, 7 и следующие простые числа. Повторяй один и тот же делитель, если он ещё подходит.');
+    mark('divide',{side,leftCount:side==='left'?i:left.length,rightCount:side==='right'?i:0});
+    remain/=parts[i];
+   }
+  }
+  S('Перемножь только общие множители двух разложений. Чему равен НОД('+x+', '+y+')?',product(common),'Соедини одинаковые множители попарно. Учитывай каждую пару только один раз. Если пар нет, НОД равен 1.');
+  mark('match',{leftCount:left.length,rightCount:right.length});
+  if(kind==='gcd')return product(common);
+  S('Найди НОК('+x+', '+y+'). Возьми все множители первого числа и добавь только недостающие из второго.',product(all),'Общие множители нельзя брать дважды. Полученное число должно делиться на оба исходных числа.');
+  mark('build',{leftCount:left.length,rightCount:right.length});
+  return product(all);
+ }
+ function convertDenominatorSteps(u,w,lcd){
+  const k1=lcd/u.d,k2=lcd/w.d;
+  S('Дополнительный множитель первой дроби: '+lcd+' : '+u.d+'?',k1,'Раздели НОК на старый знаменатель первой дроби.');
+  S('Дополнительный множитель второй дроби: '+lcd+' : '+w.d+'?',k2,'Раздели НОК на старый знаменатель второй дроби.');
+  S('Новый числитель первой дроби?',u.n*k1,'Умножь исходный числитель на первый дополнительный множитель.');
+  S('Новый числитель второй дроби?',w.n*k2,'Умножь исходный числитель на второй дополнительный множитель.');
+ }
+ function mixedLabel(z){const whole=Math.trunc(z.n/z.d),rest=Math.abs(z.n)%z.d;return rest&&whole?whole+' '+rest+'/'+z.d:F(z);}
+ function reduceSteps(n,d){
+  if(!n||d===1)return;
+  const g=M.gcd(Math.abs(n),d);
+  if(g===1)return;
+  commonDenominatorSteps(Math.abs(n),d,'gcd');
+  S('Числитель после сокращения на НОД?',n/g,'Раздели числитель на НОД.');
+  S('Знаменатель после сокращения на НОД?',d/g,'Раздели знаменатель на тот же НОД.');
+ }
+ function fractionSumSteps(u,w,minus=false){
+  const d=u.d*w.d/M.gcd(u.d,w.d),n=u.n*d/u.d,m=w.n*d/w.d;
+  if(u.d!==w.d){commonDenominatorSteps(u.d,w.d);convertDenominatorSteps(u,w,d);}
+  else S('Какой общий знаменатель?',d,'Знаменатели уже одинаковы, поэтому их НОК равен этому знаменателю.');
+  const raw=minus?n-m:n+m;
+  S('Числитель результата до сокращения?',raw,'Знаменатель сохраняется. Выполни действие с числителями, учитывая знаки.');
+  reduceSteps(raw,d);
+  return q(raw,d);
+ }
+ function productSteps(u,w){
+  const g1=M.gcd(Math.abs(u.n),w.d),g2=M.gcd(Math.abs(w.n),u.d);
+  // Cross-cancel only within a product; never cancel terms of a sum.
+  if(g1>1){
+   commonDenominatorSteps(Math.abs(u.n),w.d,'gcd');
+   S('Числитель первой дроби после сокращения?',u.n/g1,'Раздели его на найденный НОД.');
+   S('Знаменатель второй дроби после сокращения?',w.d/g1,'Раздели его на тот же НОД.');
+  }
+  if(g2>1){
+   commonDenominatorSteps(Math.abs(w.n),u.d,'gcd');
+   S('Числитель второй дроби после сокращения?',w.n/g2,'Сокращай числитель второй дроби со знаменателем первой.');
+   S('Знаменатель первой дроби после сокращения?',u.d/g2,'Раздели на тот же НОД.');
+  }
+  const n=u.n/g1*(w.n/g2),d=u.d/g2*(w.d/g1);
+  S('Числитель произведения после предварительного сокращения?',n,'Перемножь оставшиеся числители.');
+  S('Знаменатель произведения после предварительного сокращения?',d,'Перемножь оставшиеся знаменатели.');
+  reduceSteps(n,d);
+ }
  function fractionPair(){const den=pick([4,6,8,10,12]),n1=R(1,den-1),n2=R(1,den-1);return {u:q(n1,den),w:q(n2,den+pick([2,4,6]))};}
  switch(key){
  case 'mean-share':case 'mean-calculate':case 'mean-missing':case 'mean-weighted':{
@@ -55,31 +121,89 @@ function generate(id,seed,M){
   else{const x=a*c,y=b*c,g=gcd(x,y),l=x*y/g;data.x=x;data.y=y;if(key==='coprime'){const xx=a+3,yy=v===0?xx+1:2*xx;T(`Числа ${xx} и ${yy} взаимно простые? Ответь да или нет.`,gcd(xx,yy)===1?'да':'нет','factors',{x:xx,y:yy});S('Найди НОД этих чисел.',gcd(xx,yy),'Взаимная простота означает НОД=1.');S('Какой НОД у взаимно простых чисел?',1,'Составные числа тоже могут быть взаимно простыми.');}
   else if(key==='gcd-packs'){T(`Из ${x} карандашей и ${y} наклеек делают наибольшее число одинаковых наборов, без остатка. Сколько наборов получится?`,g,'factors');S('Число наборов должно делить оба запаса? Ответь да или нет.','да','Каждый предмет должен войти в одинаковые наборы.');S('Найди наибольший общий делитель запасов.',g,'Ищем наибольшее число наборов, не размер одного набора.');}
   else if(key==='lcm-events'){T(`Два сигнала звучат каждые ${x} и ${y} секунд. Сейчас прозвучали вместе. Через сколько секунд впервые снова прозвучат вместе?`,l,'factors');S('Найди НОД периодов.',g,'НОК можно вычислить через произведение и НОД.');S('Найди произведение периодов.',x*y,'Теперь раздели произведение на НОД.');}
-  else{const isL=key.startsWith('lcm');T(`Найди ${isL?'НОК':'НОД'} чисел ${x} и ${y}.`,isL?l:g,'factors');if(isL){S('Найди НОД этих чисел.',g,'Для НОК используем все нужные простые множители.');S('Найди произведение чисел.',x*y,'НОК равен произведению, делённому на НОД.');E(g,'Это НОД — общий делитель. НОК должен делиться на оба исходных числа.','lcm-find');}else{if(key==='gcd-primes'){const factors=n=>{const result=[];for(let d=2;d<=n;d++)while(n%d===0){result.push(d);n/=d;}return result;};S('Разложи '+x+' на простые множители.',factors(x),'Дели последовательно на наименьший простой делитель.');steps.at(-1).answerFormat='prime-factors';S('Разложи '+y+' на простые множители.',factors(y),'Для НОД возьми только общие множители с наименьшим числом повторений.');steps.at(-1).answerFormat='prime-factors';}else{S('Выпиши все общие делители через точку с запятой.',Array.from({length:Math.min(x,y)},(_,i)=>i+1).filter(d=>x%d===0&&y%d===0),'Проверь каждый делитель меньшего числа и на втором числе.');steps.at(-1).answerFormat='unordered';S('Сколько общих делителей ты нашёл?',Array.from({length:g},(_,i)=>i+1).filter(d=>g%d===0).length,'Из списка выбери наибольший.');}E(l,'Это общее кратное. НОД, напротив, должен делить исходные числа.','gcd-list');}}}break;
+  else{const isL=key.startsWith('lcm');T(`Найди ${isL?'НОК':'НОД'} чисел ${x} и ${y}.`,isL?l:g,'factors');if(isL){commonDenominatorSteps(x,y);E(g,'Это НОД — общий делитель. НОК должен делиться на оба исходных числа.','lcm-find');}else{if(key==='gcd-primes'){commonDenominatorSteps(x,y,'gcd');}else{S('Выпиши все общие делители через точку с запятой.',Array.from({length:Math.min(x,y)},(_,i)=>i+1).filter(d=>x%d===0&&y%d===0),'Проверь каждый делитель меньшего числа и на втором числе.');steps.at(-1).answerFormat='unordered';S('Сколько общих делителей ты нашёл?',Array.from({length:g},(_,i)=>i+1).filter(d=>g%d===0).length,'Из списка выбери наибольший.');}E(l,'Это общее кратное. НОД, напротив, должен делить исходные числа.','gcd-list');}}}break;
  }
  case 'fraction-equivalent':case 'fraction-lcd':case 'fraction-convert':case 'fraction-compare':case 'fraction-add':case 'fraction-subtract':case 'fraction-decimal':case 'fraction-brackets':{
   let {u,w}=fractionPair();if(key==='fraction-subtract'&&N(u)<N(w))[u,w]=[w,u];data.u=u;data.w=w;
   const gcd=(x,y)=>y?gcd(y,x%y):x,lcd=u.d*w.d/gcd(u.d,w.d),un=u.n*lcd/u.d,wn=w.n*lcd/w.d;
   if(key==='fraction-equivalent'||key==='fraction-convert'){const factor=c,den=u.d*factor;T(`Заполни пропуск: ${F(u)} = ?/${den}. Введи числитель.`,u.n*factor,'fraction',{factor,den});S('Дополнительный множитель?',factor,'Новый знаменатель раздели на старый.');S('На что умножаем числитель?',factor,'Долю сохраняет одинаковое изменение числителя и знаменателя.');}
-  else if(key==='fraction-lcd'){T(`Найди наименьший общий знаменатель дробей ${F(u)} и ${F(w)}.`,lcd,'fraction');S('Найди НОД знаменателей.',gcd(u.d,w.d),'Можно использовать простые множители.');S('Найди произведение знаменателей.',u.d*w.d,'НОК — произведение, делённое на НОД.');}
-  else if(key==='fraction-compare'){T(`Сравни ${F(u)} и ${F(w)}. Введи <, > или =.`,N(u)>N(w)?'>':N(u)<N(w)?'<':'=','fraction');S('Общий знаменатель?',lcd,'Приведи к одинаковому размеру долей.');S('Новый числитель первой дроби?',un,'Умножь числитель на дополнительный множитель.');S('Новый числитель второй дроби?',wn,'Теперь сравни два числителя.');}
-  else if(key==='fraction-decimal'){u=q(pick([1,3,7,9]),10);data.u=u;T(`Вычисли точно: ${D(u)} + ${F(w)}. Ответ можно записать обыкновенной дробью.`,add(u,w),'fraction');S('Запиши десятичное слагаемое обыкновенной дробью.',u,'Десятые имеют знаменатель 10.');S('Первое слагаемое изменило значение при переводе? Ответь да или нет.','нет','Изменилась только запись.');}
-  else if(key==='fraction-brackets'){const outer=add(add(u,w),q(1,c)),inside=add(u,w);T(`Вычисли: ${F(outer)} − (${F(u)} + ${F(w)}).`,q(1,c),'fraction',{outer});S('Значение в скобках?',inside,'Сначала сложи дроби.');S('Какое действие осталось выполнить: сложение или вычитание?','вычитание','От первого числа вычитаем всю сумму.');}
-  else{const plus=key==='fraction-add';T(`Вычисли: ${F(u)} ${plus?'+':'−'} ${F(w)}.`,plus?add(u,w):sub(u,w),'fraction',{plus});S('Наименьший общий знаменатель?',lcd,'Нужно складывать или вычитать доли одного размера.');S('Числитель первой дроби после приведения?',un,'Умножь числитель на lcd/старый знаменатель.');S('Числитель результата до сокращения?',plus?un+wn:un-wn,'Знаменатель уже общий и не меняется.');E(q(plus?u.n+w.n:u.n-w.n,u.d+w.d),'Знаменатели задают размер долей, их нельзя складывать.','fraction-lcd');}break;
+  else if(key==='fraction-lcd'){T(`Найди наименьший общий знаменатель дробей ${F(u)} и ${F(w)}.`,lcd,'fraction');commonDenominatorSteps(u.d,w.d);}
+  else if(key==='fraction-compare'){T(`Сравни ${F(u)} и ${F(w)}. Введи <, > или =.`,N(u)>N(w)?'>':N(u)<N(w)?'<':'=','fraction');commonDenominatorSteps(u.d,w.d);convertDenominatorSteps(u,w,lcd);}
+  else if(key==='fraction-decimal'){u=q(pick([1,3,7,9]),10);data.u=u;T(`Вычисли точно: ${D(u)} + ${F(w)}. Ответ можно записать обыкновенной дробью.`,add(u,w),'fraction');S('Запиши десятичное слагаемое обыкновенной дробью.',u,'Десятые имеют знаменатель 10.');S('Первое слагаемое изменило значение при переводе? Ответь да или нет.','нет','Изменилась только запись.');fractionSumSteps(u,w);}
+  else if(key==='fraction-brackets'){const outer=add(add(u,w),q(1,c)),inside=add(u,w);T(`Вычисли: ${F(outer)} − (${F(u)} + ${F(w)}).`,q(1,c),'fraction',{outer});fractionSumSteps(u,w);S('Значение в скобках?',inside,'Сначала сложи дроби.');S('Какое действие осталось выполнить: сложение или вычитание?','вычитание','От первого числа вычитаем всю сумму.');fractionSumSteps(outer,inside,true);}
+  else{const plus=key==='fraction-add';T(`Вычисли: ${F(u)} ${plus?'+':'−'} ${F(w)}.`,plus?add(u,w):sub(u,w),'fraction',{plus});commonDenominatorSteps(u.d,w.d);convertDenominatorSteps(u,w,lcd);const raw=plus?un+wn:un-wn;S('Числитель результата до сокращения?',raw,'Знаменатель уже общий и не меняется.');reduceSteps(raw,lcd);E(q(plus?u.n+w.n:u.n-w.n,u.d+w.d),'Знаменатели задают размер долей, их нельзя складывать.','fraction-lcd');}break;
  }
  case 'mixed-convert':case 'mixed-add':case 'mixed-subtract':case 'mixed-borrow':case 'whole-minus-fraction':{
-  const den=pick([5,7,8,9]),n1=R(1,den-2),n2=R(n1+1,den-1),whole=a+b;let u=q(whole*den+n1,den),w=q(b*den+n2,den);data.u=u;data.w=w;data.den=den;data.whole=whole;data.n1=n1;data.n2=n2;const mix=z=>Math.floor(z.n/z.d)+' '+z.n%z.d+'/'+z.d;
-  if(key==='mixed-convert'){const n=whole*den+n1;T(`Запиши ${whole} ${n1}/${den} неправильной дробью.`,u,'fraction');format='improper-fraction';S('Сколько долей в целой части?',whole*den,'Каждая единица содержит знаменатель долей.');S('Какой числитель получится после добавления дробной части?',n,'Складываем все доли.');}
-  else if(key==='mixed-add'){T(`Вычисли ${mix(u)} + ${mix(w)}.`,add(u,w),'fraction');S('Сумма целых частей?',whole+b,'Дробные части пока оставь отдельно.');S('Сумма дробных частей?',q(n1+n2,den),'Если сумма не меньше единицы, выдели целую часть.');}
-  else if(key==='whole-minus-fraction'){T(`Вычисли ${whole} − ${mix(w)}.`,sub(whole,w),'fraction',{u:q(whole)});S('Какую целую часть получим у уменьшаемого после занимания единицы?',whole-1,'Одну единицу превращаем в d/d.');S('Числитель дробной части уменьшаемого после занимания?',den,'В целой единице d долей по 1/d.');}
-  else{if(key==='mixed-subtract'){u=q(whole*den+n2,den);w=q(b*den+n1,den);data.u=u;data.w=w;}T(`Вычисли ${mix(u)} − ${mix(w)}.`,sub(u,w),'fraction');if(key==='mixed-borrow'){S('Целая часть уменьшаемого после занимания единицы?',whole-1,'Дробной части не хватает: уменьшаем целую на 1.');S('Числитель дробной части после занимания?',n1+den,'Одна целая даёт d/d, а не 1/d.');S('Числитель дробной части результата?',n1+den-n2,'Теперь долей хватает для вычитания.');}else{S('Разность целых частей?',whole-b,'Дробной части хватает, занимание не требуется.');S('Разность дробных частей?',q(n2-n1,den),'Одинаковые доли вычитаем по числителям.');}}break;
+  const other=b,whole=(key==='mixed-borrow'||key==='whole-minus-fraction')&&seed%5===0?other+1:a+b,gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x);
+  const proper=[q(1,2),q(1,3),q(2,3),q(1,4),q(3,4),q(1,5),q(2,5),q(3,5),q(4,5),q(1,6),q(5,6),q(3,8),q(5,8),q(7,8),q(5,12),q(7,12)];
+  const mixed=(i,f)=>i+' '+f.n+'/'+f.d;
+  const den=pick([5,7,8,9]),n1=R(1,den-2),n2=R(n1+1,den-1);
+  let f=q(n1,den),g=q(n2,den);
+  if(key==='mixed-convert'){
+   const n=whole*den+n1,u=q(n,den);
+   T(`Запиши ${whole} ${n1}/${den} неправильной дробью.`,u,'fraction',{u,w:q(other*den+n2,den),den,whole,n1,n2});format='improper-fraction';
+   S('Сколько долей в целой части?',whole*den,'Каждая единица содержит столько долей, сколько указано в знаменателе.');S('Какой числитель получится после добавления дробной части?',n,'Складываем все доли.');
+  }else{
+   // Same-denominator examples first, then unlike denominators. Select only valid
+   // pairs: subtraction with and without borrowing, addition with and without carry.
+   if(key==='mixed-subtract'&&seed%5===0){
+    // Equal in value: sometimes written alike, sometimes in larger equivalent parts.
+    f=pick(proper);
+    const factor=seed%10===0?1:2;
+    g={n:f.n*factor,d:f.d*factor};
+   }else if(seed%4!==0){
+    const choices=[];
+    for(const x of proper)for(const y of proper){
+     if(x.d===y.d)continue;
+     const cmp=x.n*y.d-y.n*x.d,carry=x.n*y.d+y.n*x.d>=x.d*y.d;
+     if(key==='mixed-add'?(seed%3===0? !carry:carry):key==='mixed-borrow'?cmp<0:key==='mixed-subtract'?cmp>=0:true)choices.push([x,y]);
+    }
+    [f,g]=pick(choices);
+   }else if(key==='mixed-subtract'){[f,g]=[g,f];}
+   else if(key==='mixed-add'&&seed%3===0){f=q(1,den);g=q(1,den);}
+   let u=add(whole,f),w=add(other,g);
+   if(key==='whole-minus-fraction'){u=q(whole);f=q(0);}
+   const lcd=f.d*g.d/gcd(f.d,g.d),un=f.n*lcd/f.d,wn=g.n*lcd/g.d;
+   const minus=key!=='mixed-add',borrow=minus&&un<wn,carry=!minus&&un+wn>=lcd;
+   T(`Вычисли ${key==='whole-minus-fraction'?whole:mixed(whole,f)} ${minus?'−':'+'} ${mixed(other,g)}.`,minus?sub(u,w):add(u,w),'fraction',{u,w,den:lcd,whole,other,n1:un,n2:wn});
+   const base={whole,other,den:lcd,un,wn,minus,borrow,carry};
+   function stage(prompt,answer,why,phase){S(prompt,answer,why);steps.at(-1).mixedWork={...base,phase};}
+   if(key!=='whole-minus-fraction'){
+    if(f.d!==g.d){commonDenominatorSteps(f.d,g.d);convertDenominatorSteps(f,g,lcd);}
+    else S('Какой общий знаменатель уже есть у обеих дробных частей?',lcd,'Знаменатели одинаковые. НОК равен этому знаменателю.');
+   }
+   if(minus){
+    stage('Хватает ли дробной части уменьшаемого? Ответь да или нет.',borrow?'нет':'да','Сравни числители после приведения к общему знаменателю.','compare');
+    if(borrow){
+     stage('Уменьши целую часть уменьшаемого на единицу. Сколько целых осталось?',whole-1,'Занимаем ровно одну целую единицу, а не превращаем всё число в неправильную дробь.','borrow-whole');
+     stage('Сколько долей со знаменателем '+lcd+' содержит одна целая единица?',lcd,'Одна целая единица равна '+lcd+'/'+lcd+'.','borrow-unit');
+     stage('Какой числитель получится после прибавления занятых долей?',un+lcd,'К исходному числителю прибавь знаменатель.','borrow-fraction');
+    }
+    stage('Найди разность целых частей.',whole-other-Number(borrow),(un===wn?'Дробные части равны. Можно сразу вычесть целые части.':'Вычитай целые части отдельно, учитывая занятую единицу.'),'whole-result');
+    stage('Найди числитель разности дробных частей.',un+(borrow?lcd:0)-wn,(un===wn?'Из одинакового числа долей вычитаем столько же. Сколько долей останется?':'Знаменатель не меняется.'),'fraction-result');
+   }else{
+    stage('Найди сумму целых частей.',whole+other,'Складывай целые отдельно от дробных частей.','whole-result');
+    stage('Найди числитель суммы дробных частей.',un+wn,'Складывай только числители.','fraction-result');
+    if(carry){
+     stage('Сколько целых единиц можно выделить из дробной суммы?',1,'Когда числитель не меньше знаменателя, выдели одну целую единицу.','carry-unit');
+     stage('Сколько целых частей получится после переноса единицы?',whole+other+1,'Прибавь выделенную единицу к сумме целых частей.','carry-whole');
+     stage('Какой числитель останется в дробной части?',un+wn-lcd,'Вычти один знаменатель из числителя дробной суммы.','carry-fraction');
+    }
+   }
+   const remainder=minus?un+(borrow?lcd:0)-wn:(un+wn)%lcd;
+   if(remainder>0&&gcd(remainder,lcd)>1){
+    const d=gcd(remainder,lcd);commonDenominatorSteps(remainder,lcd,'gcd');
+    S('Числитель после сокращения на НОД?',remainder/d,'Раздели числитель на НОД.');
+    S('Знаменатель после сокращения на НОД?',lcd/d,'Раздели знаменатель на тот же НОД.');
+   }
+  }break;
  }
  case 'fraction-times-int':case 'fraction-multiply':case 'fraction-cancel':case 'mixed-multiply':case 'fraction-area':case 'fraction-part':case 'fraction-remain':case 'fraction-of-remainder':case 'fraction-volume':{
   let u=q(a,b+9),w=q(c,b+3);data.u=u;data.w=w;
   if(key==='fraction-part'||key==='fraction-remain'){const total=u.d*a*4,remain=key==='fraction-remain';T(remain?`Из ${total} л использовали ${F(u)} всего запаса. Сколько литров осталось?`:`Найди ${F(u)} от ${total}.`,mul(total,remain?sub(1,u):u),'fraction',{total,remain});if(remain)S('Какая доля осталась?',sub(1,u),'Из всего целого вычти потраченную долю.');S('Сколько в одной доле 1/'+u.d+'?',total/u.d,'Делим всё количество на знаменатель.');S('Сколько долей берём?',remain?u.d-u.n:u.n,'Числитель сообщает количество выбранных частей.');}
   else if(key==='fraction-of-remainder'){u=q(1,c);w=q(1,b);const total=c*b*a,first=mul(total,sub(1,u)),used=mul(first,w);T(`Из ${total} страниц прочитали ${F(u)} всей книги, затем ${F(w)} оставшихся страниц. Сколько страниц осталось после двух дней?`,sub(first,used),'fraction',{u,w,total,first});S('Сколько страниц осталось после первого дня?',first,'Вычти прочитанную долю всего.');S('Сколько страниц прочитали во второй день?',used,'Вторая доля берётся от остатка, а не от всей книги.');E(mul(total,sub(sub(1,u),w)),'Ты взял обе доли от всей книги. Во второй день целым является остаток.','fraction-remain');}
   else if(key==='fraction-volume'){const length=a*10,width=q(length*3,5),height=div(width,2);T(`Длина помещения ${length} м, ширина составляет 3/5 длины, высота — 1/2 ширины. Найди объём в м³.`,mul(mul(length,width),height),'solid',{length,width,height});S('Ширина помещения?',width,'Пять равных частей длины, берём три.');S('Высота помещения?',height,'Половина уже найденной ширины.');S('Площадь пола?',mul(length,width),'Для объёма останется умножить площадь на высоту.');}
-  else{if(key==='fraction-times-int')w=q(c);if(key==='fraction-cancel'){u=q(a*c,(b+1)*3);w=q((b+1)*2,a*5);}if(key==='mixed-multiply'||key==='fraction-area'){u=q(a*2+1,2);w=q(b*3+1,3);}data.u=u;data.w=w;T(key==='fraction-area'?`Прямоугольник имеет длину ${F(u)} м и ширину ${F(w)} м. Найди площадь в м².`:`Вычисли ${F(u)} · ${F(w)}.`,mul(u,w),'fraction-area');S('Числитель произведения до сокращения?',u.n*w.n,'Перемножаем количества выбранных долей.');S('Знаменатель произведения до сокращения?',u.d*w.d,'Вся сетка состоит из произведения чисел долей.');E(add(u,w),'Это сумма, а нужна доля от доли или несколько одинаковых долей.','fraction-multiply');}break;
+  else{if(key==='fraction-times-int')w=q(c);if(key==='fraction-cancel'){u=q(a*c,(b+1)*3);w=q((b+1)*2,a*5);}if(key==='mixed-multiply'||key==='fraction-area'){u=q(a*2+1,2);w=q(b*3+1,3);}data.u=u;data.w=w;T(key==='fraction-area'?`Прямоугольник имеет длину ${mixedLabel(u)} м и ширину ${mixedLabel(w)} м. Найди площадь в м².`:`Вычисли ${key==='mixed-multiply'?mixedLabel(u):F(u)} · ${key==='mixed-multiply'?mixedLabel(w):F(w)}.`,mul(u,w),'fraction-area');if(key==='mixed-multiply'||key==='fraction-area'){S('Первое смешанное число в виде неправильной дроби?',u,'При умножении этот переход удобен: целую часть умножь на знаменатель и прибавь числитель.');steps.at(-1).answerFormat='improper-fraction';S('Второе смешанное число в виде неправильной дроби?',w,'Знаменатель сохраняется.');steps.at(-1).answerFormat='improper-fraction';}productSteps(u,w);E(add(u,w),'Это сумма, а нужна доля от доли или несколько одинаковых долей.','fraction-multiply');}break;
  }
  case 'distribute-add':case 'distribute-sub':case 'distribute-factor':case 'distribute-fractions':{
   const minus=key==='distribute-sub',x=20+b,y=c,outer=a;
@@ -91,11 +215,11 @@ function generate(id,seed,M){
   if(key==='reciprocal'){u=v%2?q(a*b+1,b):u;data.u=u;T(`Найди число, обратное к ${F(u)}.`,div(1,u),'division');S('Чему равно произведение взаимно обратных чисел?',1,'Это определение обратных чисел.');S('Какой числитель у обратной дроби?',u.d,'Числитель и знаменатель меняются местами.');}
   else if(key.startsWith('whole-')){u=q(1,c);w=q(1,b+2);const total=c*(b+2)*a*3,share=key==='whole-from-fraction'?u:key==='whole-from-remainder'?sub(1,u):sub(sub(1,u),w),known=mul(total,share);T(key==='whole-from-fraction'?`${F(u)} пути составляют ${F(known)} км. Найди весь путь.`:key==='whole-from-remainder'?`Потратили ${F(u)} запаса, осталось ${F(known)} л. Сколько было?`:`Прочитали ${F(u)} всей книги и ещё ${F(w)} всей книги. Осталось ${F(known)} страниц. Сколько страниц в книге?`,total,'fraction',{u,w,total,share,known});S('Какая доля соответствует известному количеству?',share,'Для остатка вычти потраченные доли из 1.');S('Сколько приходится на одну долю 1/'+share.d+'?',div(known,share.n),'Известное количество соответствует числителю доли.');E(mul(known,share),'Ты снова нашёл часть. Здесь нужно восстановить весь запас.','whole-from-fraction');}
   else if(key==='fraction-complex'){T(`Вычисли 1 / (1 + ${F(u)}). Всю сумму в скобках считаем знаменателем.`,div(1,add(1,u)),'division');S('Значение всего знаменателя?',add(1,u),'Сначала сложение в знаменателе.');S('На какое число нужно разделить 1?',add(1,u),'Дробная черта — деление на весь знаменатель.');}
-  else if(key==='fraction-bar'){const numerator=add(u,w),denominator=add(w,1);T(`Вычисли (${F(u)} + ${F(w)}) / (${F(w)} + 1).`,div(numerator,denominator),'division',{numerator,denominator});S('Значение числителя?',numerator,'Сначала вся верхняя сумма.');S('Значение знаменателя?',denominator,'Теперь вся нижняя сумма.');}
-  else if(key==='fraction-order'){T(`Вычисли слева направо: ${F(u)} : ${F(w)} · ${c}.`,mul(div(u,w),c),'division',{factor:c});S('Результат первого действия — деления?',div(u,w),'Умножение и деление равноправны; идём слева направо.');S('На какое число умножаем найденное частное?',c,'Последний множитель не входит в предыдущий делитель.');}
+  else if(key==='fraction-bar'){const numerator=add(u,w),denominator=add(w,1);T(`Вычисли (${F(u)} + ${F(w)}) / (${F(w)} + 1).`,div(numerator,denominator),'division',{numerator,denominator});fractionSumSteps(u,w);S('Значение числителя?',numerator,'Сначала вся верхняя сумма.');S('Значение знаменателя?',denominator,'Теперь вся нижняя сумма.');productSteps(numerator,div(1,denominator));}
+  else if(key==='fraction-order'){T(`Вычисли слева направо: ${F(u)} : ${F(w)} · ${c}.`,mul(div(u,w),c),'division',{factor:c});S('Дробь, обратная делителю?',div(1,w),'Переворачиваем только делитель.');productSteps(u,div(1,w));S('Результат первого действия — деления?',div(u,w),'Умножение и деление равноправны; идём слева направо.');S('На какое число умножаем найденное частное?',c,'Последний множитель не входит в предыдущий делитель.');}
   else{if(key==='fraction-divide-int')w=q(c);if(key==='mixed-divide'){u=q(a*2+1,2);w=q(b*3+1,3);}if(key==='fraction-unit-rate')u=q(a*30);data.u=u;data.w=w;
    if(key==='fraction-unknown'){const x=div(u,w);T(`Реши уравнение x · ${F(w)} = ${F(u)}.`,x,'division');S('Какое действие находит неизвестный множитель: умножение или деление?','деление','Произведение делим на известный множитель.');S('Число, обратное известному множителю?',div(1,w),'Деление можно заменить умножением на обратное.');}
-   else{T(key==='fraction-unit-rate'?`За ${F(w)} кг продукта заплатили ${F(u)} рублей. Какова цена одного килограмма?`:`Вычисли ${F(u)} : ${F(w)}.`,div(u,w),'division');S('Число, обратное делителю?',div(1,w),'Переворачиваем только делитель.');S('Знак действия после замены: умножение или сложение?','умножение','Деление заменили умножением на обратное число.');E(mul(u,w),'Ты умножил на сам делитель, а нужно на обратное число.','reciprocal');}}break;
+   else{T(key==='fraction-unit-rate'?`За ${F(w)} кг продукта заплатили ${F(u)} рублей. Какова цена одного килограмма?`:`Вычисли ${key==='mixed-divide'?mixedLabel(u):F(u)} : ${key==='mixed-divide'?mixedLabel(w):F(w)}.`,div(u,w),'division');if(key==='mixed-divide'){S('Первое смешанное число в виде неправильной дроби?',u,'При делении сначала вырази смешанное число одной дробью.');steps.at(-1).answerFormat='improper-fraction';S('Второе смешанное число в виде неправильной дроби?',w,'Знаменатель сохраняется.');steps.at(-1).answerFormat='improper-fraction';}S('Число, обратное делителю?',div(1,w),'Переворачиваем только делитель.');S('Знак действия после замены: умножение или сложение?','умножение','Деление заменили умножением на обратное число.');productSteps(u,div(1,w));E(mul(u,w),'Ты умножил на сам делитель, а нужно на обратное число.','reciprocal');}}break;
  }
  case 'ratio-units':case 'ratio-reduce':case 'ratio-split':case 'ratio-difference':case 'proportion-check':case 'proportion-missing':case 'proportion-recipe':case 'proportion-percent':case 'direct':case 'inverse':case 'proportion-choice':case 'work-gardens':case 'joint-work':case 'motion-meeting':case 'scale-real':case 'scale-map':case 'scale-find':{
   const gcd=(x,y)=>y?gcd(y,x%y):x;
@@ -135,7 +259,7 @@ function generate(id,seed,M){
   else if(key==='absolute-roots'){T(`Найди все решения |x|=${a}. Запиши их через точку с запятой.`,[-a,a],'line',{radius:a});format='unordered';S('Сколько точек на расстоянии '+a+' от нуля?',2,'Одна слева, другая справа.');S('Координата левой точки?',-a,'В окончательном ответе укажи обе точки.');}
   else if(key==='absolute-shift'){const center=c-3;T(`Найди все решения |x−(${center})|=${a}. Ответы через точку с запятой.`,[center-a,center+a],'line',{center,radius:a});format='unordered';S('От какой точки отсчитывается расстояние?',center,'Выражение x−c связано с расстоянием до c.');S('Координата точки слева от неё?',center-a,'Для второго решения отступи вправо на ту же величину.');}
   else if(key==='distance-points'){T(`Найди расстояние между точками с координатами ${-a} и ${b}.`,a+b,'line',{x:-a,y:b});S('Расстояние от левой точки до нуля?',a,'Расстояния неотрицательны.');S('Расстояние от нуля до правой точки?',b,'Обе части вместе дают весь отрезок.');}
-  else if(key==='negative-compare'||key==='negative-fractions'){const u=key==='negative-compare'?q(-a):q(-a,a+b),w=key==='negative-compare'?q(-b-1):q(-b,b+c);T(`Сравни ${F(u)} и ${F(w)}. Введи <, > или =.`,N(u)<N(w)?'<':N(u)>N(w)?'>':'=','line',{u,w});S('Модуль первого числа?',mul(u,-1),'Модуль отрицательного числа положителен.');S('Модуль второго числа?',mul(w,-1),'Большему модулю соответствует меньшее отрицательное число.');}
+  else if(key==='negative-compare'||key==='negative-fractions'){const u=key==='negative-compare'?q(-a):q(-a,a+b),w=key==='negative-compare'?q(-b-1):q(-b,b+c);T(`Сравни ${F(u)} и ${F(w)}. Введи <, > или =.`,N(u)<N(w)?'<':N(u)>N(w)?'>':'=','line',{u,w});S('Модуль первого числа?',mul(u,-1),'Модуль отрицательного числа положителен.');S('Модуль второго числа?',mul(w,-1),'Большему модулю соответствует меньшее отрицательное число.');if(key==='negative-fractions'){const x=mul(u,-1),y=mul(w,-1),lcd=x.d*y.d/M.gcd(x.d,y.d);if(x.d!==y.d){commonDenominatorSteps(x.d,y.d);convertDenominatorSteps(x,y,lcd);}S('Какой знак сравнения между положительными модулями?',N(x)<N(y)?'<':N(x)>N(y)?'>':'=','После приведения сравни числители, затем поменяй направление для двух отрицательных чисел.');}}
   else if(key==='integers-between'){const left=-a,right=b,include=v===1;T(`Сколько целых чисел удовлетворяют ${left} ${include?'≤':'<'} x < ${right}?`,right-left-1+(include?1:0),'line',{left,right,include});S('Наименьшее подходящее целое?',left+(include?0:1),'Проверь знак у левой границы.');S('Наибольшее подходящее целое?',right-1,'Правая граница не включена.');}
   else if(key==='line-positive'||key==='line-negative'){const start=-a,move=key==='line-positive'?b:-b;T(`Вычисли ${start} + (${move}), используя числовую прямую.`,start+move,'line',{start,move});S('Начальная координата?',start,'Начинаем с первого слагаемого.');S('Длина перемещения?',Math.abs(move),'Знак второго слагаемого задаёт направление.');}
   else if(key==='line-chain'){const start=-a,m1=b+3,m2=-c;T(`Старт в точке ${start}. Затем переместились на ${m1} вправо и на ${c} влево. Найди конечную координату.`,start+m1+m2,'line',{start,m1,m2});S('Координата после первого перемещения?',start+m1,'Движение вправо увеличивает координату.');S('Общее изменение координаты?',m1+m2,'Изменения складываем со знаками.');}
@@ -151,7 +275,7 @@ function generate(id,seed,M){
   else if(key==='subtract-chain'){const values=[-a,b,c,-a-b];T(`Вычисли −${a} − (−${b}) + ${c} − ${a+b}.`,-2*a+c,'chips',{values,op:'+'});S('Во что превращается −(−'+b+')?',b,'Вычитание отрицательного заменяется прибавлением положительного.');S('Сумма всех положительных слагаемых?',b+c,'Отдельно собери отрицательные.');S('Сумма отрицательных слагаемых?',-2*a-b,'Теперь сложи две группы.');}
   else if(key==='multiply-many'){const values=v===0?[-a,-b,c,-1]:v===1?[-a,-b,-c,-1]:[-a,b,0,-c],prod=values.reduce((p,z)=>p*z,1);T(`Вычисли ${values.map(x=>'('+x+')').join(' · ')}.`,prod,'signs',{values,op:'·'});S('Сколько отрицательных множителей?',values.filter(x=>x<0).length,'При отсутствии нуля чётность определяет знак.');S('Есть ли нулевой множитель? Ответь да или нет.',values.includes(0)?'да':'нет','Любое произведение с нулём равно нулю.');}
   else if(key==='divide-unknown'){const x=v===0?-c:c,dividend=-a*x;T(`Найди x: ${dividend} : x = ${-a}.`,x,'equation',{A:0,B:0,C:0,D:0,solution:x,dividend,quotient:-a});S('Делимое в уравнении?',dividend,'Неизвестен делитель.');S('Известное частное?',-a,'Раздели делимое на частное.');}
-  else{const ans=op==='+'?add(u,w):op==='−'?sub(u,w):op==='·'?mul(u,w):div(u,w);T(`Вычисли (${F(u)}) ${op} (${F(w)}).`,ans,op==='+'||op==='−'?'chips':'signs',{u,w,op});if(op==='−'){S('Число, противоположное вычитаемому?',mul(w,-1),'Вычитание заменяем сложением противоположного.');S('Модуль первого числа?',q(Math.abs(u.n),u.d),'Теперь используй правило сложения со знаками.');}else if(op==='+'&&N(u)*N(w)<0){S('Модуль первого слагаемого?',mul(u,-1),'При разных знаках модули вычитаются.');S('Модуль второго слагаемого?',q(Math.abs(w.n),w.d),'Знак результата принадлежит большему модулю.');}else{S('Модуль первого числа?',q(Math.abs(u.n),u.d),'Сначала удобно отделить знак от величины.');S('Модуль второго числа?',q(Math.abs(w.n),w.d),'Примени нужное действие к модулям, затем поставь знак.');}if(N(ans)!==0)E(mul(ans,-1),'Модуль получился верно, но знак — нет. Различи сложение и умножение.','mixed-sign-add');}break;
+  else{const ans=op==='+'?add(u,w):op==='−'?sub(u,w):op==='·'?mul(u,w):div(u,w);T(`Вычисли (${F(u)}) ${op} (${F(w)}).`,ans,op==='+'||op==='−'?'chips':'signs',{u,w,op});if(op==='−'){S('Число, противоположное вычитаемому?',mul(w,-1),'Вычитание заменяем сложением противоположного.');S('Модуль первого числа?',q(Math.abs(u.n),u.d),'Теперь используй правило сложения со знаками.');}else if(op==='+'&&N(u)*N(w)<0){S('Модуль первого слагаемого?',mul(u,-1),'При разных знаках модули вычитаются.');S('Модуль второго слагаемого?',q(Math.abs(w.n),w.d),'Знак результата принадлежит большему модулю.');}else{S('Модуль первого числа?',q(Math.abs(u.n),u.d),'Сначала удобно отделить знак от величины.');S('Модуль второго числа?',q(Math.abs(w.n),w.d),'Примени нужное действие к модулям, затем поставь знак.');}if(/fraction/.test(key)){if(op==='+'||op==='−')fractionSumSteps(u,w,op==='−');else{const x=q(Math.abs(u.n),u.d),y=q(Math.abs(w.n),w.d);S('Какой знак у результата: + или −?',N(ans)<0?'−':'+','Одинаковые знаки дают плюс, разные — минус.');if(op===':'){S('Дробь, обратная модулю делителя?',div(1,y),'Переворачиваем только делитель.');productSteps(x,div(1,y));}else productSteps(x,y);}}if(N(ans)!==0)E(mul(ans,-1),'Модуль получился верно, но знак — нет. Различи сложение и умножение.','mixed-sign-add');}break;
  }
  case 'rational-decimal':case 'rational-finite':case 'rational-period':case 'properties-group':case 'properties-product':case 'properties-factor':case 'properties-order':{
   if(key==='rational-decimal'){const value=q((v===1?1:-1)*(pick([125,175,375,625,875])+a*1000),1000);T(`Запиши ${D(value)} несократимой обыкновенной дробью.`,value,'fraction',{u:value,w:q(1)});format='reduced-fraction';S('Какой знаменатель соответствует трём знакам после запятой?',1000,'Тысячные доли имеют знаменатель тысячу.');S('Какой числитель получится до сокращения?',value.n*(1000/value.d),'Теперь раздели числитель и знаменатель на их НОД.');}
@@ -212,7 +336,7 @@ function generate(id,seed,M){
  }
  case 'review-numbers':case 'review-fractions':case 'review-ratios':case 'review-signed':case 'project-budget':case 'project-garden':case 'project-route':{
   if(key==='review-numbers'){const count=b,mean=a*100,p=pick([10,15,20,25]),total=count*mean;T(`Средняя цена ${count} товаров — ${mean} руб. На всю покупку скидка ${p}%. Сколько заплатят?`,total*(100-p)/100,'percent',{total,percent:100-p});S('Стоимость до скидки?',total,'Среднее умножаем на количество.');S('Сколько процентов цены останется?',100-p,'Скидка вычитается из 100%.');}
-  if(key==='review-fractions'){const u=q(1,a),w=q(1,b),den=q(c,a*b);T(`Вычисли (${F(u)} + ${F(w)}) : ${F(den)}.`,div(add(u,w),den),'fraction',{u,w,divisor:den});S('Общий знаменатель первых двух дробей?',a*b/M.gcd(a,b),'Найди НОК знаменателей.');S('Сумма в скобках?',add(u,w),'Сначала скобки, затем деление.');S('Дробь, обратная делителю?',div(1,den),'Деление заменяем умножением на обратную.');}
+  if(key==='review-fractions'){const u=q(1,a),w=q(1,b),den=q(c,a*b);T(`Вычисли (${F(u)} + ${F(w)}) : ${F(den)}.`,div(add(u,w),den),'fraction',{u,w,divisor:den});fractionSumSteps(u,w);S('Сумма в скобках?',add(u,w),'Сначала скобки, затем деление.');S('Дробь, обратная делителю?',div(1,den),'Деление заменяем умножением на обратную.');productSteps(add(u,w),div(1,den));}
   if(key==='review-ratios'){const workers=a,days=b,gardens=c,newWorkers=a*c,newGardens=b;T(`${workers} землекопов обрабатывают ${gardens} одинаковых огородов за ${days} дней. Сколько дней нужно ${newWorkers} таким землекопам для ${newGardens} огородов?`,q(workers*days*newGardens,gardens*newWorkers),'work',{workers,days,gardens,newWorkers,newGardens});S('Человеко-дней на один огород?',q(workers*days,gardens),'Сначала приведи работу к одному огороду.');S('Человеко-дней на новый объём?',q(workers*days*newGardens,gardens),'Умножь на число новых огородов.');}
   if(key==='review-signed'){T(`Вычисли −${a} − (−${b}) · ${c}.`,-a+b*c,'chips',{u:q(-a),w:q(b*c),op:'+',values:[-a,b*c]});S('Произведение в выражении?',-b*c,'Умножение раньше вычитания.');S('Число, которое теперь прибавим к −'+a+'?',b*c,'Вычитание отрицательного заменяем сложением.');}
   if(key==='project-budget'){const price=a*100,count=c,p=pick([10,15,20,25]),delivery=b*20,total=price*count;T(`${count} наборов по ${price} руб. продают со скидкой ${p}%. Доставка ${delivery} руб. без скидки. Найди весь платёж.`,total*(100-p)/100+delivery,'percent',{total,percent:100-p,delivery});S('Цена наборов до скидки?',total,'Количество умножь на цену.');S('Цена наборов после скидки?',total*(100-p)/100,'Доставку ещё не включаем.');S('Стоимость доставки?',delivery,'Её прибавляем полностью.');}

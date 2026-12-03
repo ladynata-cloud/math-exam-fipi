@@ -178,12 +178,39 @@ test('the zero belongs to the current trainer cycle and does not advance or reve
   }
   const before = f.snapshot().sessions.zero;
   f.openHelp(); f.ask('Можно сносить следующую цифру?');
-  assert.match(f.last(), /Запиши 0 в разряде десятков\./);
+  assert.match(f.last(), /Сколько целых групп.*в разряде десятков/);
+  assert.doesNotMatch(f.last(), /запиши 0|н[оу]ль|группы нет/iu);
+  f.ask('Объясни проще');
+  assert.match(f.last(), /Сравни.*Какую цифру поставишь в разряде десятков/);
+  f.ask('ноль');
+  assert.match(f.last(), /Верно.*свою цифру в разряде десятков/);
   assert.doesNotMatch(f.last(), /затем|снеси|201/);
   assert.equal(f.snapshot().sessions.zero.step,before.step);
   assert.equal(f.snapshot().sessions.zero.reveals,0);
   assert.match(reply('Что дальше?',{step:'digit',divisor:8,partial:1,quotientStarted:true,placeExponent:-2}).text,/разряде сотых/);
   assert.match(reply('Что дальше?',{step:'digit',divisor:8,partial:1,quotientStarted:true}).text,/на этом месте частного/);
+});
+
+test('the place hint leaves the digit open and checks a pupil proposal against whole groups', () => {
+  for (const partial of [0, 1, 7]) {
+    const ctx = {step:'digit', divisor:8, partial, quotientStarted:true, placeExponent:-2};
+    const hint = reply('Подскажи', ctx);
+    assert.match(hint.text, new RegExp('по 8 помещается в ' + partial + '.*в разряде сотых'));
+    assert.doesNotMatch(hint.text, /запиши 0|н[оу]ль|группы нет/iu);
+    for (const question of ['0', 'ноль', 'Ни одной группы.', '0 групп', 'Пробую 0']) {
+      assert.match(reply(question, ctx, hint).text, /Верно.*свою цифру в разряде сотых/);
+    }
+    for (const digit of [1, 2, 9]) {
+      const probe = reply(String(digit), ctx, hint);
+      assert.equal(probe.intent, 'digit-multiply');
+      assert.equal(probe.attempt, digit);
+      const comparison = reply(String(digit * 8), ctx, probe);
+      assert.equal(comparison.intent, 'digit-compare');
+      assert.match(reply('Больше', ctx, comparison).text, /Выбери цифру меньше своей пробы/);
+    }
+  }
+  const nextPlace = {step:'digit', divisor:8, partial:8, quotientStarted:true};
+  assert.doesNotMatch(reply('Пробую 0', nextPlace).text, /Верно/);
 });
 
 test('opt-in remembers only the explanation preference, reload uses it and reset clears it', t => {

@@ -5,8 +5,8 @@ Static course at `/school/makarychev7/`, using the published grade-eight course 
 ## Coverage
 
 - All 46 numbered topics in six chapters, including the six advanced topics.
-- 160 concise theory blocks, 276 tasks and 795 worked steps.
-- 92 selected textbook tasks/subparts, each with number and printed page; 184 explicitly labelled authored exercises.
+- 160 concise theory blocks, 285 tasks and 813 worked steps.
+- 92 selected textbook tasks/subparts, each with number and printed page; 193 explicitly labelled authored exercises, including nine cumulative applications in chapters I–III.
 - Navigator for all 1247 exercise numbers, with exact header-page mapping. It distinguishes available solutions from links to matching topics. Individual solutions are not claimed for every exercise or subpart.
 - Ten interactive model families: number line, expressions, equations, functions, powers, divisibility, polynomials, identities, systems and half-planes.
 - Twenty computation skills at three levels, with return to the same task, unfinished input and notes.

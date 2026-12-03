@@ -62,6 +62,10 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1 jsdom@26.1.0
       - run: npx playwright install --with-deps chromium
+      - name: Verify first-semester routes and saved checkpoints
+        run: |
+          python -m pip install playwright
+          GEOMETRY_CHROMIUM="$(node -p 'require("playwright").chromium.executablePath()')" python tools/pogorelov/semester-browser.py
       - run: node tools/pogorelov/check.cjs
       - run: node tools/pogorelov/browser.cjs
       - run: node tools/pogorelov/tab-conflict.browser.cjs
