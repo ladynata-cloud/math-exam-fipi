@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Первый ход · ЕГЭ №13 и №15 · MathExam</title>
+<meta name="description" content="Шесть задач профильного ЕГЭ. Запишите свой первый ход, соберите все корни или промежутки и проверьте идею через неделю.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/first-move.html">
+<style>
+:root{color-scheme:light;--ink:#202e36;--muted:#536461;--green:#0f6259;--border:#c4cec5;--paper:#fffef9;--bg:#f3f3e9;--red:#943926}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.52 system-ui,sans-serif}header,main{width:min(900px,94%);margin:auto}header{padding:15px 0;display:flex;gap:20px;flex-wrap:wrap}a{color:var(--green);text-underline-offset:.19em}h1,h2,h3,p{margin:.3em 0 .55em}h1{font:clamp(2.1rem,5vw,3.7rem)/1.04 Georgia,serif}h2{font-size:1.22rem}h3{font-size:1.06rem}main{padding-bottom:40px}.top{border-top:3px solid var(--green);padding-top:16px}.kicker{font-weight:700;font-size:.84rem;letter-spacing:.035em;color:var(--green)}.phases{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.phases a{padding:7px 10px;border:1px solid var(--border);border-radius:8px;text-decoration:none;font-size:.91rem}.phases a[aria-current]{background:var(--green);color:white;border-color:var(--green)}.card{margin:14px 0;padding:clamp(15px,3.5vw,32px);background:var(--paper);border:1px solid var(--border);border-radius:16px}.formula{font:clamp(1.4rem,3.9vw,2.18rem)/1.5 Georgia,serif;overflow-wrap:anywhere}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .13em .05em}.frac>span+span{padding:.05em .13em 0}.formula sup{font-size:.67em}.domain,.quiet,.count{color:var(--muted)}.rule{height:1px;background:var(--border);margin:18px 0}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}button,textarea,input,select{font:inherit;color:inherit}button,select{min-height:44px;border:1px solid #81938b;background:white;border-radius:8px;padding:7px 13px;cursor:pointer}button:disabled{opacity:.55;cursor:default}.primary{border-color:var(--green);background:var(--green);color:white;font-weight:650}button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ba6317;outline-offset:3px}label{font-weight:600;display:block}textarea,input[type=text]{display:block;width:100%;max-width:100%;background:white;border:1px solid #84978e;border-radius:8px;padding:10px;margin:4px 0 10px}textarea{min-height:64px;resize:vertical}.row input{flex:1;min-width:120px;margin:0}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}.controls button[aria-pressed=true]{background:#d6ece1;border:2px solid var(--green);padding:6px 12px;font-weight:700}.model{display:block;max-width:100%;margin:4px auto}#circle{width:min(235px,100%);height:auto}.status{font-size:.9rem;color:var(--muted)}.result{border-left:4px solid var(--green);padding:3px 12px;font-weight:600}.error{border-color:var(--red);color:var(--red)}.support{margin:15px 0;padding:12px 0;border-top:1px solid var(--border)}.support summary,details>summary{cursor:pointer;color:var(--green);font-weight:650}#key-text,#mini,.note{margin:9px 0 12px;padding:12px 14px;background:#f2f4e9;border-radius:7px}#interval-line{width:100%;height:auto;max-height:100px}.buttons-note{font-size:.92rem}.proof-area{margin-top:18px}.small{font-size:.92rem}.hidden,[hidden],.print-only{display:none!important}.nav-foot{display:flex;gap:16px;flex-wrap:wrap;align-items:center}#next{padding:9px 15px;background:var(--green);border-radius:7px;color:white;font-weight:600;text-decoration:none}#key-text{white-space:pre-line}.tickrow{display:flex;gap:6px;flex-wrap:wrap}.tickrow button{min-width:43px}.tickrow button[aria-pressed=true]{background:#d6ece1;color:#09463e}
+@media(max-width:420px){.card{padding:13px}header{gap:12px}.phases{gap:4px}.phases a{font-size:.81rem}.formula{font-size:1.32rem}.controls{grid-template-columns:repeat(5,minmax(0,1fr))}.controls button,.controls button[aria-pressed=true]{padding:4px 2px}.tickrow{gap:3px}}
+@media(max-width:600px){header{padding:8px 0;gap:6px 15px;font-size:.88rem}.top{padding-top:9px}.phases{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:1px 1px 4px;margin:8px 0;scrollbar-width:thin}.phases a{white-space:nowrap;flex:none}.card{margin:9px 0}.kicker{margin:2px 0}.formula{line-height:1.35}}
+@media print{body{background:white;font-size:11pt}header,.top,.phases,#active,.nav-foot,.screen{display:none!important}.print-only{display:block!important}main{width:100%;padding:0}.paper-task{break-inside:avoid;border-bottom:1px solid #aab2ae;padding:.6em 0 1em}.paper-task h2,.paper-task p{margin:.2em 0}.paper-task .formula{font-size:15pt}.writing{height:3em}.answers .writing{display:none}}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html" data-school-home>Школа решения сложных задач</a></header>
+<main>
+<div class="top"><p class="kicker">Профильный ЕГЭ · №13 и №15</p><h1>Первый ход</h1></div>
+<nav class="phases" id="phases" aria-label="Задачи маршрута"></nav>
+<noscript><p>Включите JavaScript для проверки. Решите на бумаге sin(2x) = sin x при 0 ≤ x ≤ 2π. Запишите первый ход, найдите все корни и обоснуйте их полноту.</p></noscript>
+<div id="active">
+<article class="card"><p class="kicker" id="phase-label"></p><h2 id="task-title"></h2><div id="formula" class="formula"></div><p id="domain" class="domain"></p>
+<label for="first">С чего начнёте решение?</label><textarea id="first" maxlength="700" placeholder="Запишите действие, равенство или идею."></textarea>
+<div class="row"><button id="commit" class="primary">Записать первый ход</button><button id="stuck">Нужен первый шаг</button></div><p id="first-msg" class="quiet small" role="status"></p>
+</article>
+<section id="work" class="card" hidden>
+<h2 id="build-title"></h2>
+<div id="angles" hidden><svg id="circle" class="model" viewBox="0 0 204 204" role="img" aria-label="Единичная окружность с выбранными корнями"></svg><div id="angle-buttons" class="controls"></div><p class="quiet buttons-note">Отметьте все подходящие углы. Значения 0 и 2π выбираются отдельно.</p><details id="angle-entry"><summary>Ввести корни с листа</summary>
+<label for="raw-roots">Углы в радианах через точку с запятой</label><input type="text" id="raw-roots" maxlength="190" spellcheck="false" autocomplete="off" placeholder="Например, π/4; 3π/4"><button id="apply-roots">Отметить введённые углы</button><p id="raw-msg" aria-live="polite"></p></details></div>
+<div id="intervals" hidden><label for="interval-answer">Множество решений</label><input type="text" id="interval-answer" maxlength="190" autocomplete="off" spellcheck="false" placeholder="Например, (−∞;−4] ∪ (5;+∞)">
+<p class="quiet buttons-note">Прямоугольная скобка включает границу, круглая — исключает. Для объединения можно ввести U. Кнопки вставляют знак в строку.</p>
+<div id="symbols" class="tickrow" aria-label="Знаки для записи ответа"></div><svg id="interval-line" class="model" viewBox="0 0 640 74" role="img" aria-label="Числовая прямая введённого ответа"></svg></div>
+<button id="check" class="primary">Проверить множество</button><p id="feedback" role="status" aria-live="polite"></p>
+<div class="support"><div class="row"><button id="hint">Наводящий вопрос</button><button id="bridge">Короткое упражнение</button></div><p id="hint-text" class="quiet" aria-live="polite"></p>
+<section id="mini" hidden><label id="mini-label" for="mini-input"></label><div class="row"><input type="text" id="mini-input" maxlength="80" autocomplete="off"><button id="mini-check">Проверить шаг</button></div><p id="mini-feedback" role="status"></p></section></div>
+<details id="audit"><summary>Проверить чужое рассуждение</summary><p id="claim"></p><label for="witness" id="witness-label"></label><div class="row"><input id="witness" type="text" maxlength="80" autocomplete="off"><button id="audit-check">Проверить довод</button></div><p id="audit-msg" aria-live="polite"></p></details>
+<div class="proof-area"><label for="proof">Почему ваше множество содержит все решения?</label><textarea id="proof" maxlength="1500" placeholder="Запишите объяснение или приготовьтесь обосновать его устно."></textarea></div>
+<p id="done" class="result" hidden>Множество решений верно. Объяснение можно обсудить с преподавателем.</p>
+<div class="nav-foot"><a id="next" hidden></a></div>
+</section>
+<section class="card"><h2>Результат попытки</h2><p id="statusline" class="status" aria-live="polite"></p><details id="teacher"><summary>Для преподавателя и печати</summary>
+<p>Отдельно отметьте, обосновал ли ученик преобразование и проверил ли все границы. Примите и другой строгий способ, изложенный письменно или устно. Для недельной пробы дайте прямую ссылку на последнее условие и запишите первый ход до обсуждения метода.</p>
+<label for="grade">Оценка обоснования преподавателем</label><select id="grade"><option value="">Ещё не оценено</option><option value="part">Нужно дополнение</option><option value="full">Полное обоснование</option></select>
+<p><button id="key">Показать решение текущей задачи</button></p><p id="key-text" hidden></p>
+<p class="small">Ключ, открытый до верного ответа, учитывается как помощь в этой задаче. Карточки ученика печатаются без ответов. Результаты сохраняются в этом браузере.</p>
+<div class="row"><button id="print-student">Напечатать шесть задач</button><button id="print-key">Напечатать решения</button></div></details></section>
+</div><section id="paper" class="print-only"></section>
+</main><script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fraction = (a,b) => '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+const tasks = [
+ {id:'lesson',label:'Занятие 1',title:'Две части одного уравнения',formula:'sin(2x) = sin x',angles:[0,2,6,10,12],
+  hints:['Как раскрыть синус двойного угла? Посмотрите, что появится с обеих сторон.','Перенесите всё влево. Когда произведение обращается в ноль?'],
+  mini:'На отрезке от 0 до 2π два нуля sin x уже названы: 0 и π. Чему равен третий?',miniType:'twopi',miniHelp:'После полного оборота точка снова лежит на горизонтальной оси.',back:'Вернитесь к равенству. Проверьте, что происходит в каждом из этих трёх углов.',
+  claim:'«Разделю на sin x. Получаю cos x = ½, значит, нашёл все решения».',witness:'Укажите любой потерянный угол.',wtype:'sinezero',reject:'Нужен угол из отрезка, где исходное равенство верно, а делитель sin x равен нулю.',
+  key:'sin x · (2cos x − 1) = 0. Из sin x = 0 на данном отрезке получаем 0, π, 2π. Из cos x = ½ получаем π/3 и 5π/3. Оба множителя проверены, всего пять корней.'},
+ {id:'second',label:'Занятие 2',title:'Похожая запись',formula:'(2 + sin x) cos x = '+fraction('2 + sin x','2'),angles:[2,10],
+  hints:['Встречается ли один и тот же множитель по обе стороны? Каков самый маленький его возможный размер?','Синус лежит между −1 и 1. Может ли 2 + sin x обратиться в ноль?'],
+  mini:'Каково наименьшее значение выражения 2 + sin x?',miniType:'one',miniHelp:'Подставьте самое маленькое значение синуса.',back:'Сравните этот минимум с нулём. Объясните, какие действия теперь допустимы.',
+  claim:'«Поделю обе части на 2 + sin x и получу cos x = ½».',witness:'Каким точным минимумом делителя можно обосновать этот ход?',wtype:'one',reject:'Найдите наименьшее значение именно 2 + sin x на всём указанном отрезке.',
+  key:'При любом x верно 2 + sin x ≥ 1. Делитель положителен. Остаётся cos x = ½, откуда π/3 и 5π/3 на заданном отрезке. Другой путь: вынести множитель и доказать, что его нулевая ветвь пуста.'},
+ {id:'transfer',label:'Перенос 1',title:'Граница решения',formula:'(x − 2)(x + 3) ≥ (x − 2)(2x − 1)',corners:[2,4],set:[[2,4,true,true]],
+  hints:['Что можно сказать о знаке x − 2 для разных x? Проверьте также точку, где обе части равны нулю.','После переноса влево остаётся произведение (x − 2)(4 − x). Где его множители одного знака?'],
+  mini:'При x = 0 выражение x − 2 имеет какой знак? Введите + или −.',miniType:'negative',miniHelp:'При подстановке получается 0 − 2.',back:'На той части прямой, где делитель отрицателен, как поведёт себя знак неравенства?',
+  claim:'«Убираю общий множитель x − 2. Остаётся x + 3 ≥ 2x − 1, то есть x ≤ 4».',witness:'Введите любое значение, которое этот ответ ошибочно добавляет.',wtype:'belowtwo',reject:'Проверьте число строго меньше 2. Утверждение x ≤ 4 для него верно, а исходное неравенство должно оказаться неверным.',
+  key:'Вычитаем правую часть: (x − 2)(4 − x) ≥ 0. Вне [2; 4] произведение отрицательно, внутри положительно, обе границы дают ноль. Ответ [2; 4]. Также годится разбор случаев x < 2, x = 2, x > 2.'},
+ {id:'fourth',label:'Перенос 2',title:'Одно условие на всю запись',formula:fraction('(x − 1)(x + 2)','x − 1')+' ≤ 4',corners:[1,2],set:[[-Infinity,1,false,false],[1,2,false,true]],
+  hints:['Для какого числа левая часть исходного условия вообще не определена?','Решите сокращённое неравенство и пересеките полученное множество с областью определения.'],
+  mini:'При каком x знаменатель x − 1 обращается в ноль?',miniType:'one',miniHelp:'Приравняйте x − 1 к нулю.',back:'На вашей числовой прямой это должна быть выколотая точка.',
+  claim:'«После сокращения получаю x + 2 ≤ 4. Подойдут все числа до 2 включительно».',witness:'Назовите число, которое прошло проверку упрощённой записи, но не входит в область определения исходной.',wtype:'one',reject:'Проверьте, при каком x знаменатель исходной дроби равен нулю.',
+  key:'Область определения: x ≠ 1. На ней сокращение верно. Из x + 2 ≤ 4 получаем x ≤ 2. Вычитаем точку 1: (−∞; 1) ∪ (1; 2].'},
+ {id:'later',label:'Через 1–3 дня',title:'Новый оборот',formula:'sin(2x) = −cos x',angles:[3,7,9,11],
+  hints:['Можно ли записать обе части через sin x и cos x?','После переноса получится cos x · (2sin x + 1) = 0. Рассмотрите каждую ветвь.'],
+  mini:'Сколько нулей cos x лежит между 0 и 2π включительно?',miniType:'two',miniHelp:'У каких двух точек окружности горизонтальная координата равна нулю?',back:'Проверьте оба значения в исходном уравнении.',
+  claim:'«После деления на cos x остаётся sin x = −½; других решений нет».',witness:'Укажите один потерянный корень в радианах.',wtype:'coszero',reject:'Ищите на вертикальной оси единичной окружности.',
+  key:'cos x · (2sin x + 1) = 0. Из cos x = 0 получаем π/2 и 3π/2; из sin x = −½ получаем 7π/6 и 11π/6. Обе ветви входят в исходное равенство.'},
+ {id:'week',label:'Через неделю',title:'Последняя проверка',formula:fraction('(2<sup>x</sup> − 1)(2<sup>x</sup> − 2)(2<sup>x</sup> − 8)','2<sup>x</sup> − 2')+' ≤ 0',corners:[0,1,3],set:[[0,1,true,false],[1,3,false,true]],
+  hints:['Какое выражение повторяется несколько раз? Что запрещает знаменатель?','Обозначьте t = 2ˣ. На допустимых t остаётся (t − 1)(t − 8) ≤ 0. Возвращаясь к x, сохраните исключение.'],
+  mini:'Какое значение x даёт 2ˣ = 8?',miniType:'three',miniHelp:'Запишите 8 как степень двойки.',back:'Переведите и остальные границы на ось x. Вспомните, какая из них запрещена в исходном условии.',
+  claim:'«При t = 2ˣ получаю промежуток 1 ≤ t ≤ 8, значит, все x из [0; 3] подходят».',witness:'Укажите значение x в этом промежутке, при котором исходное выражение не определено.',wtype:'one',reject:'Проверьте не значение t, а показатель x, при котором 2ˣ − 2 = 0.',
+  key:'t = 2ˣ > 0, t ≠ 2. После сокращения (t − 1)(t − 8) ≤ 0, откуда 1 ≤ t ≤ 8 с исключением 2. Поскольку 2ˣ строго возрастает, получаем [0; 1) ∪ (1; 3]. Точки 0 и 3 допустимы. В первом ходе отметьте, когда ученик сам записал запрет 2ˣ ≠ 2. Обоснование через знаки исходных множителей также принимается.'}
+];
+const prefix='mathexam.firstmove.v1.';
+const phases=$('phases'), svgNS='http://www.w3.org/2000/svg';
+const angular=['0','π/6','π/3','π/2','2π/3','5π/6','π','7π/6','4π/3','3π/2','5π/3','11π/6','2π'];
+const records=new Map(); let task,state,storageAvailable=true;
+function fresh(){return {started:false,first:'',stuck:false,roots:[],extraAngles:[],rawRoots:'',invalidRoots:false,interval:'',attempts:0,firstResult:'',solved:false,hints:0,bridge:false,audit:false,key:false,proof:'',grade:'',mini:'',miniMessage:'',witness:'',auditMessage:'',feedback:''};}
+function read(id){
+ if(!records.has(id)){
+  let saved={};try{saved=JSON.parse(localStorage.getItem(prefix+id)||'{}')||{};}catch{storageAvailable=false;}
+  const item=Object.assign(fresh(),saved);
+  item.roots=Array.isArray(item.roots)?[...new Set(item.roots.filter(k=>Number.isInteger(k)&&k>=0&&k<=12))]:[];
+   item.extraAngles=Array.isArray(item.extraAngles)?item.extraAngles.filter(x=>x&&typeof x.label==='string'&&Number.isFinite(x.p)):[];
+  records.set(id,item);
+ }
+ return records.get(id);
+}
+function write(id){try{localStorage.setItem(prefix+id,JSON.stringify(read(id)));}catch{storageAvailable=false;}}
+function save(){write(task.id);}
+function element(tag,text){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;}
+function svg(root,tag,attrs,text){
+ const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ if(text!==undefined)el.textContent=text;root.append(el);return el;
+}
+function prettyAngle(value){
+ const label=angular[value];if(!label.includes('/'))return label;
+ const [a,b]=label.split('/');return fraction(a,b);
+}
+function renderCircle(){
+ const root=$('circle');root.replaceChildren();
+ svg(root,'circle',{cx:102,cy:102,r:72,fill:'#f4f5ea',stroke:'#87978e','stroke-width':2});
+ svg(root,'path',{d:'M18 102H186 M102 18V186',stroke:'#a4afa6'});
+ for(let k=0;k<12;k++){
+  const a=k*Math.PI/6,x=102+72*Math.cos(a),y=102-72*Math.sin(a);
+  const on=state.roots.includes(k)||(k===0&&state.roots.includes(12));
+  if(on)svg(root,'path',{d:'M102 102L'+x+' '+y,stroke:'#81ad99','stroke-width':2});
+  svg(root,'circle',{cx:x,cy:y,r:on?6:3,fill:on?'#0f6259':'#788980'});
+ }
+ svg(root,'text',{x:179,y:120,'font-size':12,fill:'#334e49'},'0');
+ svg(root,'text',{x:8,y:121,'font-size':13,fill:'#334e49'},'π');
+ if(state.roots.includes(0)&&state.roots.includes(12))svg(root,'circle',{cx:174,cy:102,r:10,fill:'none',stroke:'#0f6259','stroke-width':2});
+ for(const e of state.extraAngles){
+  const x=102+72*Math.cos(Math.PI*e.p),y=102-72*Math.sin(Math.PI*e.p);
+  svg(root,'line',{x1:102,y1:102,x2:x,y2:y,stroke:'#81ad99','stroke-width':2});
+  svg(root,'circle',{cx:x,cy:y,r:6,fill:'#0f6259'});
+ }
+ for(const b of $('angle-buttons').children)b.setAttribute('aria-pressed',String(state.roots.includes(Number(b.dataset.k))));
+}
+function toBound(s){
+ const text=s.trim().replaceAll('−','-').replaceAll('∞','inf').toLowerCase();
+ if(/^[+]?inf(?:inity)?$/.test(text))return Infinity;
+ if(/^-inf(?:inity)?$/.test(text))return -Infinity;
+ if(!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(text))return NaN;
+ if(text.replace(/[^0-9]/g,'').replace(/^0+/,'').length>14)return NaN;
+ const n=Number(text.replace(',','.'));return Number.isFinite(n)&&Math.abs(n)<=Number.MAX_SAFE_INTEGER?n:NaN;
+}
+function normalize(parts){
+ parts.sort((a,b)=>a[0]-b[0]||Number(b[2])-Number(a[2]));
+ const list=[];
+ for(const p of parts){
+  const last=list.at(-1);
+  if(!last||last[1]<p[0]||(last[1]===p[0]&&!last[3]&&!p[2])){list.push([...p]);continue;}
+  if(p[1]>last[1]){last[1]=p[1];last[3]=p[3];}
+  else if(p[1]===last[1])last[3]=last[3]||p[3];
+ }
+ return list;
+}
+function intervalSet(raw){
+ const segments=[];
+ for(const chunk of raw.trim().split(/\s*(?:∪|[Uu]|объединение)\s*/i)){
+  const part=chunk.trim();
+  if(part[0]==='{'&&part.at(-1)==='}'){
+   const n=toBound(part.slice(1,-1));if(!Number.isFinite(n))return null;
+   segments.push([n,n,true,true]);continue;
+  }
+  if(!['[','('].includes(part[0])||![']',')'].includes(part.at(-1)))return null;
+  const inside=part.slice(1,-1),bounds=inside.split(inside.includes(';')?';':',');
+  if(bounds.length!==2)return null;
+  const a=toBound(bounds[0]),b=toBound(bounds[1]),lc=part[0]==='[',rc=part.at(-1)===']';
+  if(Number.isNaN(a)||Number.isNaN(b)||a>b||(!Number.isFinite(a)&&lc)||(!Number.isFinite(b)&&rc)||a===Infinity||b===-Infinity)return null;
+  if(a!==b||(lc&&rc))segments.push([a,b,lc,rc]);
+ }
+ return normalize(segments);
+}
+function includesPoint(parts,x){return parts.some(([a,b,l,r])=>(x>a||l&&x===a)&&(x<b||r&&x===b));}
+function sameSet(a,b){return a.length===b.length&&a.every((p,i)=>p.every((v,j)=>v===b[i][j]));}
+function numberLine(){
+ const chart=$('interval-line');chart.replaceChildren();
+ const parts=intervalSet(state.interval)||[];
+ const lo=-4,hi=6,pos=x=>35+(x-lo)*57;
+ svg(chart,'line',{x1:12,x2:627,y1:30,y2:30,stroke:'#7d8b83','stroke-width':2});
+ svg(chart,'path',{d:'M12 30l7 -3m-7 3l7 3M627 30l-7 -3m7 3l-7 3',fill:'none',stroke:'#7d8b83'});
+ for(let k=lo;k<=hi;k++){
+  const x=pos(k);svg(chart,'line',{x1:x,x2:x,y1:24,y2:37,stroke:'#708179'});
+  svg(chart,'text',{x,y:58,'text-anchor':'middle','font-size':16,fill:'#314440'},String(k).replace('-','−'));
+ }
+ for(const [a,b,l,r] of parts){
+  if(b<lo||a>hi)continue;
+  const x1=a<lo?13:pos(a),x2=b>hi?626:pos(b);
+  svg(chart,'line',{x1,x2,y1:30,y2:30,stroke:'#0f6259','stroke-width':5});
+  for(const [n,x,closed] of [[a,x1,l],[b,x2,r]]){
+   if(n>=lo&&n<=hi)svg(chart,'circle',{cx:x,cy:30,r:6,fill:closed?'#0f6259':'#fffef9',stroke:'#0f6259','stroke-width':2.6});
+  }
+  if(a<lo)svg(chart,'path',{d:'M20 24l-7 6 7 6',stroke:'#0f6259','stroke-width':3,fill:'none'});
+  if(b>hi)svg(chart,'path',{d:'M619 24l7 6 -7 6',stroke:'#0f6259','stroke-width':3,fill:'none'});
+ }
+}
+function intervalMistake(actual,expected){
+ if(task.id==='transfer'&&includesPoint(actual,0))return 'Подставьте x = 0 в обе части исходного неравенства. Входит ли он в ваш ответ?';
+ if((task.id==='fourth'||task.id==='week')&&includesPoint(actual,1))return 'Проверьте исходный знаменатель при x = 1. Определена ли дробь в этой точке?';
+ for(const x of task.corners){
+  if(includesPoint(actual,x)!==includesPoint(expected,x))return 'Проверьте граничную точку x = '+x+'. Подставьте её в исходную запись и выберите скобку.';
+ }
+ const bounds=[...new Set([...actual,...expected].flatMap(p=>p.slice(0,2)).filter(Number.isFinite))].sort((a,b)=>a-b);
+ const sample=bounds.flatMap((b,i)=>i?[b,(b+bounds[i-1])/2]:[b]);
+ if(bounds.length)sample.push(bounds[0]-1,bounds.at(-1)+1);
+ const x=sample.find(v=>includesPoint(expected,v)!==includesPoint(actual,v));
+ return x===undefined?'Сверьте все промежутки и граничные точки.':'Проверьте x = '+String(x).replace('.',',')+'. Сравните исходное неравенство с отмеченным множеством.';
+}
+function angleMistake(){
+ const extra=state.roots.find(k=>!task.angles.includes(k));
+ if(extra!==undefined)return 'Подставьте выбранный угол '+angular[extra]+' в исходное уравнение. Получается ли равенство?';
+ if(task.id==='lesson'&&state.roots.includes(2)&&state.roots.includes(10)&&![0,6,12].some(k=>state.roots.includes(k)))return 'Проверьте x = 0 непосредственно в исходной записи. Какая ветвь могла пропасть?';
+ if(task.id==='lesson'&&state.roots.includes(0)&&!state.roots.includes(12))return 'Совпадение точек на окружности ещё не означает равенства углов. Проверьте правый конец отрезка.';
+ return 'Отмеченные углы подходят. Проверьте, охвачены ли все решения, включая концы отрезка.';
+}
+function evidence(){
+ const t=[];
+ if(state.firstResult)t.push('Первый верный ответ: '+state.firstResult+'.');
+ else if(state.started)t.push(state.stuck?'Первый шаг потребовал помощи.':'Свой первый ход записан.');
+ else t.push('Первый ход ещё не записан.');
+ if(state.attempts)t.push('Проверок множества: '+state.attempts+'.');
+ if(state.hints)t.push('Наводящих вопросов: '+state.hints+'.');
+ if(state.bridge)t.push('Открыто короткое упражнение.');
+ if(state.audit)t.push('Просмотрен чужой ход.');
+ if(state.key)t.push('Открывался ключ.');
+ if(state.firstResult&&!state.solved)t.push('После изменения ответ ещё не подтверждён.');
+ if(state.grade)t.push(state.grade==='full'?'Преподаватель принял обоснование.':'Обоснование требует дополнения.');
+ if(!storageAvailable)t.push('В этой вкладке результат доступен до закрытия.');
+ $('statusline').textContent=t.join(' ');
+ $('done').hidden=!state.solved;$('next').hidden=!state.solved;$('grade').disabled=!state.solved;
+ $('feedback').textContent=state.feedback;$('feedback').className=state.feedback?'result '+(state.solved?'':'error'):'';
+}
+function changeAnswer(){
+ state.solved=false;state.grade='';state.feedback='';$('grade').value='';save();evidence();
+}
+function check(){
+ let ok=false,error='';
+ if(task.angles){
+  if(state.invalidRoots){
+   if(state.invalidRoots==='outside')state.attempts++;
+   state.feedback=state.invalidRoots==='outside'?'Введённый угол вне заданного отрезка. Проверьте границы до замены на сонаправленный угол.':'Исправьте запись углов: используйте точные радианные значения.';
+   save();evidence();return;
+  }
+  if(!state.roots.length&&!state.extraAngles.length){state.feedback='Сначала отметьте на окружности хотя бы один угол.';save();evidence();return;}
+  ok=!state.extraAngles.length&&state.roots.length===task.angles.length&&task.angles.every(k=>state.roots.includes(k));
+  if(!ok)error=state.extraAngles.length?'Подставьте введённый угол '+state.extraAngles[0].label+' в исходное уравнение и сравните обе части.':angleMistake();
+ }else{
+  const actual=intervalSet(state.interval);
+  if(!actual){state.feedback='Запишите каждый промежуток в скобках, разделите его границы точкой с запятой. Объединение обозначьте ∪ или U.';save();evidence();return;}
+  ok=sameSet(actual,task.set);if(!ok)error=intervalMistake(actual,task.set);
+ }
+ if(state.solved&&ok){evidence();return;}
+ state.attempts++;state.solved=ok;
+ if(ok&&!state.firstResult){
+  const help=state.stuck||state.hints||state.bridge||state.audit||state.key;
+  state.firstResult=help?'С помощью':state.attempts===1?'С первой попытки без помощи':'После исправления';
+ }
+ state.feedback=ok?'Все решения отмечены верно.':error;
+ save();evidence();
+}
+function simple(s){return s.toLowerCase().trim().replaceAll('−','-').replaceAll('π','pi').replaceAll(/[\s·*]/g,'');}
+function angleFactor(raw){
+ const s=raw.trim().toLowerCase().replaceAll('−','-').replaceAll('π','pi');
+ if(s==='0')return 0;
+ const m=/^([+-]?(?:\d{1,6})?)\s*(?:([·×*])\s*)?pi(?:\s*\/\s*([1-9]\d{0,5}))?$/.exec(s);
+ if(!m||(m[2]&&!/\d/.test(m[1])))return NaN;
+ const n=m[1]===''||m[1]==='+'?1:m[1]==='-'?-1:Number(m[1]);
+ return n/Number(m[3]||1);
+}
+function readAngles(){
+ const raw=$('raw-roots').value;
+ state.rawRoots=raw;
+ const all=raw.trim()?raw.split(/[;,]/).map(t=>({label:t.trim(),p:angleFactor(t)})):[];
+ const malformed=all.some(e=>!Number.isFinite(e.p));
+ const outside=all.some(e=>e.p<0||e.p>2);
+ state.invalidRoots=malformed?'syntax':outside?'outside':false;
+ if(state.invalidRoots){
+  $('raw-msg').textContent=malformed?'Запишите углы как 0, π или целое кратное π с возможным делением через /. Разделите углы точкой с запятой.':'Отбирайте углы на [0; 2π]. Значение вне этого отрезка нельзя заменить совпадающей точкой окружности.';
+ }else{
+  state.roots=[];state.extraAngles=[];
+  for(const e of all){
+   const k=angular.findIndex((_,j)=>e.p===j/6);
+   if(k>=0){if(!state.roots.includes(k))state.roots.push(k);}
+   else if(!state.extraAngles.some(v=>v.p===e.p))state.extraAngles.push(e);
+  }
+  $('raw-msg').textContent='';
+ }
+ changeAnswer();renderCircle();return !state.invalidRoots;
+}
+function meets(raw,kind){
+ const s=simple(raw),v=toBound(raw),p=angleFactor(raw);
+ switch(kind){
+  case 'twopi':return p===2;
+  case 'sinezero':return [0,1,2].includes(p);
+  case 'coszero':return [.5,1.5].includes(p);
+  case 'one':return v===1;
+  case 'two':return v===2;
+  case 'three':return v===3;
+  case 'negative':return ['-','минус','отрицательный','отрицательное','отрицателен'].includes(s);
+  case 'belowtwo':return Number.isFinite(v)&&v<2;
+  default:return false;
+ }
+}
+function firstHelp(){
+ state.started=true;state.stuck=true;state.first=$('first').value;
+ state.hints=Math.max(1,state.hints);save();render();
+ $('hint-text').scrollIntoView({block:'nearest'});$('hint').focus({preventScroll:true});
+}
+function domMath(node,html){node.innerHTML=html;}
+function displayMathText(node,text){
+ node.replaceChildren();
+ for(const token of text.split(/(½|(?:\d*π|\d+)\/\d+)/g)){
+  if(!token)continue;
+  if(token==='½'||token.includes('/')){
+   const [a,b]=token==='½'?['1','2']:token.split('/');
+   const fr=element('span');fr.className='frac';fr.setAttribute('aria-label',a+' делённое на '+b);
+   fr.append(element('span',a),element('span',b));node.append(fr);
+  }else node.append(document.createTextNode(token));
+ }
+}
+function printContent(keys){
+ const out=$('paper');out.classList.toggle('answers',keys);out.replaceChildren();
+ out.append(element('h1',keys?'Первый ход · решения преподавателю':'Первый ход · лист ученика'));
+ for(const t of tasks){
+  const s=element('section');s.className='paper-task';s.append(element('h2',t.label+' · '+t.title));
+  const formula=element('p');formula.className='formula';domMath(formula,t.formula);s.append(formula,element('p',t.angles?'Решите уравнение на [0; 2π].':'Решите неравенство в действительных числах.'));
+  if(keys){const solution=element('p');displayMathText(solution,t.key);s.append(solution);}else{s.append(element('p','Первый ход, множество решений и обоснование:'),element('div'));s.lastChild.className='writing';}
+  out.append(s);
+ }
+}
+function render(){
+ const slot=tasks.findIndex(t=>t.id===location.hash.slice(1));task=tasks[slot<0?0:slot];state=read(task.id);
+ for(const a of phases.children){if(a.hash==='#'+task.id)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');}
+ const active=phases.querySelector('[aria-current]');
+ if(active&&phases.scrollWidth>phases.clientWidth)phases.scrollLeft+=active.getBoundingClientRect().left-phases.getBoundingClientRect().left-6;
+ $('phase-label').textContent=task.label;$('task-title').textContent=task.title;domMath($('formula'),task.formula);
+ $('domain').textContent=task.angles?'Решите уравнение. Найдите все значения x на отрезке [0; 2π].':'Решите неравенство в действительных числах. Укажите полное множество решений.';
+ $('first').value=state.first;$('first').readOnly=state.started;$('commit').hidden=state.started;$('stuck').hidden=state.started;
+ $('first-msg').textContent=state.started?(state.stuck?'Начали с наводящего вопроса.':'Первый ход записан. Теперь проверьте его в задаче.'):'';
+ $('work').hidden=!state.started;$('angles').hidden=!task.angles;$('intervals').hidden=!!task.angles;
+ $('build-title').textContent=task.angles?'Соберите корни на окружности':'Постройте множество решений';
+ if(task.angles){$('raw-roots').value=state.rawRoots;$('raw-msg').textContent=state.invalidRoots?'Проверьте запись углов и область отбора.':'';$('angle-entry').open=!!state.rawRoots&&!!(state.extraAngles.length||state.invalidRoots);renderCircle();}else{$('interval-answer').value=state.interval;numberLine();}
+ $('proof').value=state.proof;$('grade').value=state.grade;
+ $('hint-text').textContent=task.hints.slice(0,state.hints).join(' ');$('hint').disabled=state.hints>=task.hints.length;
+ $('mini').hidden=!state.bridge;$('mini-label').textContent=task.mini;$('mini-input').value=state.mini;$('mini-feedback').textContent=state.miniMessage;
+ $('audit').open=false;displayMathText($('claim'),task.claim);$('witness-label').textContent=task.witness;$('witness').value=state.witness;$('audit-msg').textContent=state.auditMessage;
+ $('teacher').open=false;$('key-text').hidden=true;displayMathText($('key-text'),task.key);
+ const next=tasks[tasks.indexOf(task)+1];$('next').href=next?'#'+next.id:document.querySelector('[data-school-home]').getAttribute('href');$('next').textContent=next?'Далее · '+next.label:'Вернуться к карте школы';
+ evidence();printContent(false);
+}
+for(const t of tasks){const a=element('a',t.label);a.href='#'+t.id;phases.append(a);}
+for(let k=0;k<angular.length;k++){
+ const b=element('button');b.type='button';b.dataset.k=k;b.setAttribute('aria-label',angular[k]);domMath(b,prettyAngle(k));
+ b.addEventListener('click',()=>{state.roots=state.roots.includes(k)?state.roots.filter(n=>n!==k):[...state.roots,k];state.invalidRoots=false;state.rawRoots=[...state.roots.map(n=>angular[n]),...state.extraAngles.map(e=>e.label)].join('; ');$('raw-roots').value=state.rawRoots;$('raw-msg').textContent='';changeAnswer();renderCircle();});$('angle-buttons').append(b);
+}
+for(const sym of ['(','[',';',']',')','−∞','+∞','∪']){
+ const b=element('button',sym);b.type='button';b.setAttribute('aria-label','Вставить '+sym);b.onclick=()=>{
+  const entry=$('interval-answer');entry.setRangeText(sym,entry.selectionStart,entry.selectionEnd,'end');entry.focus();entry.dispatchEvent(new Event('input'));
+ };$('symbols').append(b);
+}
+$('first').oninput=()=>{if(!state.started){state.first=$('first').value;save();}};
+$('commit').onclick=()=>{if(!$('first').value.trim()){$('first-msg').textContent='Запишите свой ход или откройте первый вопрос.';$('first').focus();return;}
+ state.first=$('first').value.trim();state.started=true;save();render();$('work').scrollIntoView({block:'nearest'});};
+$('stuck').onclick=firstHelp;
+$('check').onclick=check;
+$('raw-roots').oninput=readAngles;
+$('apply-roots').onclick=()=>{if(!state.invalidRoots)$('raw-msg').textContent='Углы отмечены на окружности. Проверьте множество.';};
+$('raw-roots').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('apply-roots').click();}};
+$('interval-answer').oninput=()=>{state.interval=$('interval-answer').value;changeAnswer();numberLine();};
+$('interval-answer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};
+$('hint').onclick=()=>{state.hints=Math.min(task.hints.length,state.hints+1);$('hint-text').textContent=task.hints.slice(0,state.hints).join(' ');$('hint').disabled=state.hints>=task.hints.length;save();evidence();};
+$('bridge').onclick=()=>{state.bridge=true;$('mini').hidden=false;$('mini-input').focus();save();evidence();};
+$('mini-input').oninput=()=>{state.mini=$('mini-input').value;state.miniMessage='';$('mini-feedback').textContent='';save();};
+$('mini-check').onclick=()=>{state.miniMessage=meets(state.mini,task.miniType)?'Верно. '+task.back:task.miniHelp;$('mini-feedback').textContent=state.miniMessage;save();};
+$('audit').ontoggle=()=>{if($('audit').open){state.audit=true;save();evidence();}};
+$('witness').oninput=()=>{state.witness=$('witness').value;state.auditMessage='';$('audit-msg').textContent='';save();};
+$('audit-check').onclick=()=>{state.audit=true;state.auditMessage=meets(state.witness,task.wtype)?'Довод верен. Теперь вернитесь к полному множеству решений.':task.reject;$('audit-msg').textContent=state.auditMessage;save();evidence();};
+$('proof').oninput=()=>{state.proof=$('proof').value;state.grade='';$('grade').value='';save();evidence();};
+$('grade').onchange=()=>{if(state.solved)state.grade=$('grade').value;save();evidence();};
+$('key').onclick=()=>{state.key=true;$('key-text').hidden=false;save();evidence();};
+$('print-student').onclick=()=>{printContent(false);window.print();};
+$('print-key').onclick=()=>{for(const t of tasks){read(t.id).key=true;write(t.id);}evidence();printContent(true);window.print();};
+window.addEventListener('afterprint',()=>printContent(false));
+window.addEventListener('hashchange',render);render();
+</script></body></html>

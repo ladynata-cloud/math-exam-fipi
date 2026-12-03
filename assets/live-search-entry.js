@@ -76,24 +76,75 @@ function equation(el,w){
  }render();
 }
 function geometry(el,w){
- let assembled=false;
- w.innerHTML='<div class="me-live-columns"><svg class="me-live-geometry" viewBox="0 0 340 225" role="img" aria-label="Треугольник с изменяемым углом B"><polygon data-tr fill="#d9eee8" stroke="#256f66" stroke-width="3" stroke-linejoin="round"/><g font-size="15" font-family="system-ui" fill="#193d40" font-weight="650"><text data-a>A: 48°</text><text data-b></text><text data-c></text></g></svg><div class="me-live-question"><label>Измени угол B: <b data-bval>67°</b><br><input type="range" min="30" max="85" value="67" step="1" aria-label="Угол B в градусах"></label><p class="me-live-task">Измени форму треугольника. Как думаешь, меняется ли сумма его углов?</p><div class="me-live-controls">'+button('Меняется','wrong')+button('Всегда 180°','guess')+'</div><div data-assembly hidden><button type="button" data-action="assemble">Сложить три угла рядом</button><svg data-wedges viewBox="0 0 280 130" role="img" aria-label="Три угла складываются в развёрнутый угол" hidden></svg><p class="me-live-example" data-expr></p></div>'+button('Заново','reset')+'</div></div>';
- const input=w.querySelector('input'),wedges=w.querySelector('[data-wedges]');
+ let assembled=false, transferring=false, checked=false;
+ w.innerHTML='<div class="me-live-columns"><svg class="me-live-geometry" viewBox="0 0 340 225" role="img" aria-label="Треугольник с изменяемым углом B"><polygon data-tr fill="#d9eee8" stroke="#256f66" stroke-width="3" stroke-linejoin="round"/><g font-size="15" font-family="system-ui" fill="#193d40" font-weight="650"><text data-a>A: 48°</text><text data-b></text><text data-c></text></g></svg><div class="me-live-question"><label>Измени угол B: <b data-bval>67°</b><br><input type="range" min="30" max="85" value="67" step="1" aria-label="Угол B в градусах"></label><div data-discovery><p class="me-live-task">Измени форму треугольника. Как думаешь, меняется ли сумма его углов?</p><div class="me-live-controls">'+button('Меняется','wrong')+button('Всегда 180°','guess')+'</div></div><div data-assembly hidden><button type="button" data-action="assemble">Сложить три угла рядом</button><svg data-wedges viewBox="0 0 280 130" role="img" aria-label="Три угла складываются в развёрнутый угол" hidden></svg><p class="me-live-example" data-expr></p><button type="button" data-action="predict" hidden>Предсказать третий угол</button></div><form data-prediction hidden><label>Чему теперь равен угол C? <input data-answer type="text" inputmode="decimal" size="5" autocomplete="off"> °</label><button type="submit">Проверить угол</button></form>'+button('Заново','reset')+'</div></div>';
+ const input=w.querySelector('input[type=range]'),wedges=w.querySelector('[data-wedges]');
+ const prediction=w.querySelector('[data-prediction]'), response=prediction.querySelector('[data-answer]');
+ const transfer=w.querySelector('[data-action=predict]'), assembly=w.querySelector('[data-assembly]');
  const rad=n=>n*Math.PI/180;
  function sector(start,end,color){const x=140,y=110,r=85;const pt=t=>[x+r*Math.cos(rad(t)),y-r*Math.sin(rad(t))].join(' ');return '<path d="M '+x+' '+y+' L '+pt(start)+' A '+r+' '+r+' 0 0 0 '+pt(end)+' Z" fill="'+color+'" stroke="#fff" stroke-width="2"/>';}
  function render(){
  const b=Number(input.value),c=132-b,A=[42,185],B=[288,185],side=246*Math.sin(rad(b))/Math.sin(rad(c)),C=[42+side*Math.cos(rad(48)),185-side*Math.sin(rad(48))];
  const factor=Math.min(1,155/Math.max(1,185-C[1])),map=p=>[165+(p[0]-165)*factor,185+(p[1]-185)*factor],a=map(A),bb=map(B),cc=map(C);
  w.querySelector('[data-tr]').setAttribute('points',[a,bb,cc].map(p=>p.join(',')).join(' '));
- for(const [attr,p,label,color] of [['data-a',a,'A: 48°','#256f66'],['data-b',bb,'B: '+b+'°','#a76316'],['data-c',cc,'C: '+c+'°','#476b9d']]){const t=w.querySelector('['+attr+']');t.textContent=label;t.setAttribute('fill',color);t.setAttribute('x',Math.min(265,Math.max(8,p[0]-28)));t.setAttribute('y',attr==='data-c'?Math.max(16,p[1]-9):p[1]+22);}
+ for(const [attr,p,label,color] of [['data-a',a,'A: 48°','#256f66'],['data-b',bb,'B: '+b+'°','#a76316'],['data-c',cc,transferring&&!checked?'C: ?':'C: '+c+'°','#476b9d']]){const t=w.querySelector('['+attr+']');t.textContent=label;t.setAttribute('fill',color);t.setAttribute('x',Math.min(265,Math.max(8,p[0]-28)));t.setAttribute('y',attr==='data-c'?Math.max(16,p[1]-9):p[1]+22);}
  w.querySelector('[data-bval]').textContent=b+'°';
- if(assembled){wedges.innerHTML=sector(0,48,'#75b5ac')+sector(48,48+b,'#e3a55c')+sector(48+b,180,'#7798c9')+'<path d="M55 110H225" stroke="#193d40" stroke-width="2"/>';w.querySelector('[data-expr]').textContent='48° + '+b+'° + '+c+'° = 180°';}
+ if(assembled&&(!transferring||checked)){wedges.innerHTML=sector(0,48,'#75b5ac')+sector(48,48+b,'#e3a55c')+sector(48+b,180,'#7798c9')+'<path d="M55 110H225" stroke="#193d40" stroke-width="2"/>';w.querySelector('[data-expr]').textContent='48° + '+b+'° + '+c+'° = 180°';}
  }
- input.addEventListener('input',()=>{render();status(el,assembled?'Углы изменились, а вместе по-прежнему образуют развёрнутый угол.':'Сравни три новых значения.');});
+ function hideMeasurement(){
+  checked=false;
+  response.value='';
+  wedges.setAttribute('hidden','');
+  w.querySelector('[data-expr]').textContent='';
+  assembly.hidden=true;
+  prediction.hidden=false;
+  render();
+ }
+ input.addEventListener('input',()=>{
+  if(transferring){
+   hideMeasurement();
+   status(el,'Угол B изменился. Найди новый угол C.');
+  }else{
+   render();
+   status(el,assembled?'Углы изменились, а вместе по-прежнему образуют развёрнутый угол.':'Сравни три новых значения.');
+  }
+ });
+ transfer.addEventListener('click',()=>{
+  transferring=true;
+  // Use fresh angles even when the learner already explored the first transfer value.
+  const alternatives=[75,55,82];
+  const next=(alternatives.indexOf(Number(input.value))+1)%alternatives.length;
+  input.value=alternatives[next];
+  w.querySelector('[data-discovery]').hidden=true;
+  w.querySelector('[data-action=assemble]').hidden=true;
+  hideMeasurement();
+  status(el,'Угол A остался равен 48°. Посмотри, каким стал угол B, и рассчитай угол C.');
+  response.focus();
+ });
+ prediction.addEventListener('submit',event=>{
+  event.preventDefault();
+  const raw=response.value.trim(), b=Number(input.value), c=180-48-b;
+  if(!/^\d+(?:[,.]0+)?$/.test(raw)){
+   status(el,'Введи число градусов, например 42.');return;
+  }
+  const value=Number(raw.replace(',','.'));
+  if(value!==c){
+   status(el,value===48+b?'Это сумма двух известных углов. Сколько градусов осталось до 180°?':value===180-b||value===132?'Ты вычел только один угол. Из 180° нужно вычесть оба известных угла.':'У трёх углов вместе 180°. Сложи 48° и угол B, затем найди остаток.');
+   return;
+  }
+  checked=true;
+  assembly.hidden=false;
+  prediction.hidden=true;
+  wedges.removeAttribute('hidden');
+  transfer.textContent='Ещё один угол';
+  render();
+  status(el,'Верно! Угол C равен '+c+'°. Все три угла снова образуют развёрнутый угол.');
+  transfer.focus();
+ });
  w.querySelector('[data-action=wrong]').addEventListener('click',()=>status(el,'Проверь на двух разных формах: сложи три подписанных угла. Получаются разные суммы?'));
  w.querySelector('[data-action=guess]').addEventListener('click',()=>{w.querySelector('[data-assembly]').hidden=false;status(el,'Проверим предположение: мысленно перенесём три угла к одной точке.');w.querySelector('[data-action=assemble]').focus();});
- w.querySelector('[data-action=assemble]').addEventListener('click',()=>{assembled=true;wedges.removeAttribute('hidden');render();status(el,'Получился развёрнутый угол. Это наглядное наблюдение; строгое доказательство — в следующем уроке.');});
- w.querySelector('[data-action=reset]').addEventListener('click',()=>{assembled=false;input.value=67;wedges.setAttribute('hidden','');w.querySelector('[data-assembly]').hidden=true;w.querySelector('[data-expr]').textContent='';render();status(el,'');input.focus();});
+ w.querySelector('[data-action=assemble]').addEventListener('click',()=>{assembled=true;wedges.removeAttribute('hidden');transfer.hidden=false;render();status(el,'Получился развёрнутый угол. Это наглядное наблюдение; строгое доказательство — в следующем уроке.');});
+ w.querySelector('[data-action=reset]').addEventListener('click',()=>{assembled=false;transferring=false;checked=false;transfer.hidden=true;transfer.textContent='Предсказать третий угол';w.querySelector('[data-action=assemble]').hidden=false;w.querySelector('[data-discovery]').hidden=false;prediction.hidden=true;response.value='';input.value=67;wedges.setAttribute('hidden','');w.querySelector('[data-assembly]').hidden=true;w.querySelector('[data-expr]').textContent='';render();status(el,'');input.focus();});
  render();
 }
 function log(el,w){

@@ -119,7 +119,12 @@ if(!managed){
   await contextualHelp();
   style('basics-standalone.css?v=fraction-controls-20261114');
   await script('basics-standalone.js?v=standalone-checkpoint-20261118');
- }catch(_){} })();
+ }catch(_){}
+ // Scoped enhancement: leave all other routes, book editions and the saved bank unchanged.
+ if(location.pathname==='/trainers/oge-basics/fraction-common-denominator.html'&&window.self===window.top&&!window.MathExamBookEdition&&new URLSearchParams(location.search).get('board')!=='1'){
+  try{await script('fraction-guided.js?v=20261130-guided');}catch(_){}
+ }
+ })();
  return;
 }
 document.documentElement.classList.add('learning-remediation-mode');

@@ -441,7 +441,7 @@
         <button class="btn ghost" id="dSol">Разбор</button>
         <button class="btn ghost" id="dNext">Другая задача</button>
       </div>
-      <div class="feedback" id="dFb"></div>
+      <div class="feedback" id="dFb" role="status" aria-live="polite"></div>
       <p class="stat" style="margin-top:12px">решено всего: <b id="stSolved">0</b> · самостоятельно: <b id="stIndependent">0</b> · с помощью: <b id="stAssisted">0</b> · серия самостоятельных ответов: <b id="stStreak">0</b></p>
     </div>
   </section>
@@ -590,6 +590,8 @@ var AP = (function(){
     } while ((q !== Math.floor(q) || q <= 0 || q >= 100 || q === p) && guard < 400);
     if (guard >= 400){ a = 4; b = 6; p = 15; q = 25; r = 21; }
     return { line:10, type:"alloy", answer:r,
+      meanPercent:(p+q)/2,
+      massHint:"У растворов разные массы: " + a + " кг и " + b + " кг. Среднее двух процентов подходит при равных массах. Сколько килограммов кислоты в каждой порции? Найди " + p + "% от " + a + " кг и " + q + "% от " + b + " кг.",
       text:"Смешали " + a + " кг раствора, содержащего " + p + " % кислоты, и " + b + " кг раствора, содержащего " + q + " % кислоты.",
       ask:"Сколько процентов кислоты содержится в получившемся растворе?",
       sol:"Кислоты стало " + a + " · 0," + (p < 10 ? "0" + p : p) + " + " + b + " · 0," + (q < 10 ? "0" + q : q) + " = " + num((a*p + b*q)/100) + " кг, а всего раствора " + a + " + " + b + " = " + (a+b) + " кг. Доля кислоты: " + num((a*p+b*q)/100) + " : " + (a+b) + " = " + num(r/100) + ", то есть " + r + " %." };
@@ -754,10 +756,12 @@ if (typeof module !== "undefined") module.exports = AP;
   document.getElementById("dCheck").addEventListener("click", function(){
     if (drillLocked) return;
     var fb = document.getElementById("dFb");
-    if (isNaN(AP.parse(document.getElementById("dAnswer").value))) {
+    var input = document.getElementById("dAnswer").value;
+    var answer = AP.parse(input);
+    if (isNaN(answer)) {
       fb.className = 'feedback on bad'; fb.textContent = 'Введите число целиком, например 0,5. Единицы указаны в вопросе.'; return;
     }
-    if (AP.check(document.getElementById("dAnswer").value, D)){
+    if (AP.check(input, D)){
       drillLocked = true; document.getElementById("dCheck").disabled = true;
       fb.className = "feedback on ok"; fb.textContent = drillHelped ? "Верно. Решено с помощью." : "Верно. Решено самостоятельно.";
       streak = drillHelped ? 0 : streak + 1;
@@ -766,7 +770,12 @@ if (typeof module !== "undefined") module.exports = AP;
       drillTimer = setTimeout(newTask, 950);
     } else {
       fb.className = "feedback on bad";
-      fb.textContent = "Пока неверно. Проверьте вычисления и единицы. Разбор можно открыть отдельно.";
+      if (D.type === "alloy" && answer === D.meanPercent) {
+        drillHelped = true;
+        fb.textContent = D.massHint;
+      } else {
+        fb.textContent = "Пока неверно. Проверьте вычисления и единицы. Разбор можно открыть отдельно.";
+      }
       streak = 0; refreshStats();
     }
   });

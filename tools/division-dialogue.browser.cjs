@@ -91,6 +91,29 @@ const server = http.createServer((request, response) => {
           assert(box && box.x >= -1 && box.x + box.width <= width + 1, 'help stays inside viewport');
           await page.screenshot({path:path.join(output, `entry-${entryIndex}-${width}-digit.png`), fullPage:true});
 
+          // First task in this topic is 1005 : 5. Work through the first digit normally.
+          await open('zero');
+          for (const value of ['10', '3', '2', '10', '0', 'да', '0', '0']) {
+            if (value === 'да') await page.locator('[data-option="да"]').click();
+            else await page.locator('#answer').fill(value);
+            await page.locator('#primary').click();
+          }
+          const beforeZeroHint = (await snapshot()).sessions.zero;
+          assert.equal(beforeZeroHint.step, 8);
+          await openHelp();
+          await ask('Можно сносить дальше?');
+          assert.match(await last(), /Сколько целых групп по 5.*в разряде десятков/);
+          assert.doesNotMatch(await last(), /запиши 0|н[оу]ль|группы нет|201/iu);
+          await ask('Пробую 1');
+          assert.match(await last(), /1 × 5/);
+          await ask('Пробую 0');
+          assert.match(await last(), /Верно.*свою цифру в разряде десятков/);
+          assert.equal((await snapshot()).sessions.zero.step, beforeZeroHint.step);
+          assert.equal((await snapshot()).sessions.zero.reveals, 0);
+          await page.locator('#answer').fill('0');
+          await page.locator('#primary').click();
+          assert.equal((await snapshot()).sessions.zero.step, beforeZeroHint.step + 1);
+
           await open('decimalDivisor');
           await openHelp();
           await ask('Почему оба числа меняются?');
@@ -116,7 +139,7 @@ const server = http.createServer((request, response) => {
           assert.equal(await page.locator('#division-remember-help').isChecked(), false);
           assert.deepEqual(errors, [], 'no page exceptions');
           results.push({entry, viewport, passed:true,
-            scenarios:['numeric-dialogue','native-progress','why-simpler','preference-reload-reset']});
+            scenarios:['numeric-dialogue','zero-place-attempt','native-progress','why-simpler','preference-reload-reset']});
         } catch (error) {
           failures.push({entry, viewport, error:error.message, pageErrors:errors});
           await page.screenshot({path:path.join(output, `entry-${entryIndex}-${width}-failure.png`), fullPage:true}).catch(() => {});

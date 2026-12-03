@@ -156,6 +156,44 @@ async function shot(page, name) {
 function activeFrame(page) { return page.locator('.bh-frame:visible'); }
 function helper(page) { return page.locator('.bh-toggle:visible').first(); }
 
+
+async function guidedCommonDenominator(page) {
+  await open(page, 'fraction-common-denominator.html');
+  await page.locator('#fraction-guided').waitFor({state:'visible'});
+  assert.equal(await page.locator('#fraction-guided .fg-expression .fg-frac').count(), 2);
+  const check = () => page.locator('#fg-check').click();
+  const fill = (name,value) => page.locator('#fg-'+name).fill(String(value));
+  await page.locator('#fg-select').selectOption('1'); // 7/8 − 5/6
+  await page.locator('[data-prime="3"]').click();
+  assert.match(await page.locator('#fg-feedback').innerText(), /не делится/);
+  for (const [divisor,quotient] of [[2,4],[2,2],[2,1],[2,3],[3,1]]) {
+    await page.locator('[data-prime="'+divisor+'"]').click();
+    await fill('quot',quotient);
+    await page.locator('#fg-quot').press('Enter');
+  }
+  await check();
+  assert.match(await page.locator('#fg-feedback').innerText(), /остались/);
+  await page.locator('[data-pair-side="0"][data-pair-index="0"]').click();
+  await page.locator('[data-pair-side="1"][data-pair-index="0"]').click();
+  await check();
+  await page.locator('[data-chip]:not([disabled])').click();
+  await fill('lcm',24); await check();
+  await fill('m',3); await fill('k',4); await check();
+  await fill('u',21); await fill('v',20); await check();
+  await fill('n',1); await check();
+  assert.match(await page.locator('#fraction-guided h2').innerText(), /Пример решён/);
+  await noOverflow(page,'guided common denominator');
+  await page.locator('#fg-toggle').click();
+  await page.locator('#practicePrompt').waitFor({state:'visible'});
+  assert(await page.locator('#practicePrompt .fg-frac').count()>0);
+  const original=page.locator('#practiceAnswer input');
+  await original.fill('7/');
+  await page.locator('#fg-toggle').click();
+  assert(await page.locator('#fraction-guided').isVisible());
+  await page.locator('#fg-toggle').click();
+  assert.equal(await original.inputValue(),'7/');
+}
+
 async function fractionControls(page, pointerAction = 'click') {
   const activate = button => pointerAction === 'tap' ? button.tap() : button.click();
   const width = page.viewportSize().width;
@@ -499,6 +537,7 @@ async function supplementalDivisionContracts(page) {
       page.on('pageerror', error => errors.push({width,route:page.url(),message:error.message}));
       try {
         await fractionControls(page);
+        await guidedCommonDenominator(page);
         await retainDraftInHelp(page, {name:'order', route:'order-of-operations.html',
           answer:'#practiceAnswer input', prompt:'#practicePrompt', practice:'#view-practice'});
         await deepHelp(page);

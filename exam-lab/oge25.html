@@ -1,0 +1,151 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Где поставить ворота? · ОГЭ №25 · MathExam</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#152f31;font:17px/1.55 system-ui,sans-serif}main,nav{max-width:1060px;margin:auto;padding:0 18px}
+nav{display:flex;gap:22px;margin-block:14px;flex-wrap:wrap}a{color:#125b5c}header{margin:26px 0 16px}header p{margin:4px 0;color:#526466}
+h1,h2,h3,p{margin:0 0 10px}h1{font:600 clamp(32px,5vw,54px)/1.1 Georgia,serif;letter-spacing:-.03em}h2{font:600 clamp(23px,3vw,32px)/1.18 Georgia,serif}h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}button,select{border:1px solid #829798;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}button:hover,button:focus-visible{background:#dff4ef}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #186aab;outline-offset:2px}
+button.primary{background:#146463;color:white;border-color:#146463}button[disabled]{opacity:.55;cursor:default}button[aria-pressed=true]{background:#d3ebe5;border-color:#146463;font-weight:650}button[aria-current=step]{color:white;background:#203e42}
+#tabs,.bar,.pointpad{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1.13fr 1fr;gap:14px;margin:14px 0}.card,details{background:white;border:1px solid #c4d2cc;border-radius:13px;padding:clamp(13px,2.4vw,22px);margin-bottom:12px;min-width:0}
+#stage,.svgBoard{background:#f1f7f4;width:100%;height:auto;border-radius:11px}#stage .node{cursor:pointer}svg text{font:600 16px system-ui,sans-serif;fill:#16393e;paint-order:stroke;stroke:#f1f7f4;stroke-width:4px;stroke-linejoin:round}svg .given{stroke:#244b50;stroke-width:2.1;fill:none}svg .aux{stroke:#ac512b;stroke-width:2.7;fill:none;stroke-dasharray:9 4}svg .rotate{stroke:#a8522d;stroke-width:2;fill:none;stroke-dasharray:4 4}svg .circ{stroke:#749b92;stroke-width:1.8;fill:none}svg .moving{animation:stroke-in .55s ease-out both}@keyframes stroke-in{from{opacity:.2}to{opacity:1}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.muted,small,.tag{color:#435f5e}.tag{font-size:.92rem}.banner{border-left:4px solid #3a7a72;background:#eff7f2;padding:8px 12px;border-radius:3px;margin:8px 0}.prompt{font-weight:650}.pointpad{margin:7px 0}#answers label{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0 12px 10px 0;font-weight:650}input[type=text]{min-width:0;width:8.5em;max-width:100%;padding:6px 9px;border:1px solid #829798;border-radius:6px}textarea{width:100%;min-height:83px;padding:8px;border:1px solid #829798;border-radius:8px}#proofBox{margin-top:12px}.note{font-size:.93rem;margin:8px 0}
+details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bottom:12px}ol,ul{padding-left:24px;margin:7px 0}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;margin:0 .1em}.frac>span:first-child{border-bottom:1.6px solid}#printCard,[hidden]{display:none!important}
+@media(max-width:710px){.grid{display:block}nav{gap:13px}main,nav{padding:0 12px}header{margin:18px 0 12px}.card{margin-bottom:10px}}
+@media print{@page{size:A4;margin:17mm}body{background:white;font-size:13pt}nav,main{display:none!important}#printCard{display:block!important}#printCard svg{width:78%;max-height:100mm}#printCard p{margin:12px 0}#printCard .space{height:35mm;border-bottom:1px solid #aaa}}
+</style>
+<style>svg .thin{stroke:#77918f;fill:none;stroke-width:1.4}svg .route{stroke:#174e51;stroke-width:2.8;fill:none}svg .allowed{stroke:#286f52;stroke-width:6;stroke-linecap:round}svg .aux{stroke:#b35130;stroke-width:2.3}svg .gridline{stroke:#dae7e1;stroke-width:.7}svg text{font-size:13px}.xy{display:flex;gap:10px;flex-wrap:wrap}.xy input{width:6em}input[type=range]{width:100%;accent-color:#12665f}#stage{touch-action:manipulation;cursor:crosshair}.compact{margin:6px 0}.bignum{font-size:1.14em;font-weight:650}.legend{display:block;margin:5px 0;padding-left:8px;border-left:5px solid #286f52}.hot{color:#8a3a20}#printCard svg{width:92%}</style><link rel="canonical" href="https://mathexam.space/exam-lab/oge25.html">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body><nav><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></nav>
+<main><header><p>ОГЭ · №25 · Планиметрия</p><h1>Где поставить ворота?</h1></header><div id="tabs" class="bar"></div>
+<div class="grid"><section class="card"><h2 id="name"></h2><p id="condition"></p>
+<svg id="stage" viewBox="0 0 420 350" role="img" aria-label="Чертёж на сетке. Для точного положения точки доступны поля координат."></svg>
+<p class="legend" id="rangeText"></p><label for="moveM">Передвинуть ворота M · HM = <output id="hm"></output></label>
+<input id="moveM" type="range" step="0.5"><p class="note" id="routeText"></p>
+<div class="bar"><button id="copy">Карточка для доски</button><button id="print">Печать условия</button></div><p role="status" id="copyInfo"></p><textarea id="copyText" readonly aria-label="Карточка для доски" hidden></textarea></section>
+<section class="card"><h2>Первый ход</h2><p>Поставьте вспомогательную точку P щелчком по сетке или задайте её положение числами. Допустим и свой способ.</p>
+<p class="note">Начало сетки — H. Вправо и вверх от H координаты положительны. Один шаг сетки — одна единица.</p>
+<div class="xy"><label>Вправо от H<br><input type="text" inputmode="text" id="px" aria-label="Горизонтальная координата P"></label><label>Вверх от H<br><input type="text" inputmode="text" id="py" aria-label="Вертикальная координата P"></label></div>
+<button id="place" class="primary">Поставить точку P</button>
+<div class="bar compact" id="lines" hidden><button data-to="A">Провести PA</button><button data-to="B">Провести PB</button></div>
+<details><summary>Записать свой первый ход</summary><textarea id="idea" maxlength="900" aria-label="Свой первый ход"></textarea><button id="saveIdea">Сохранить ход</button></details>
+<p id="moveMsg" class="banner" aria-live="polite"></p><button id="hint">Наводящий вопрос</button><p id="hintText" aria-live="polite"></p></section></div>
+<section class="card" id="mathBox" hidden><h2>Где достигается минимум?</h2><p>Объясните, почему никакое другое положение ворот не даст меньшую длину. Проверьте, попадает ли выбранная точка на разрешённый участок.</p><label for="proof">Ваше доказательство</label><textarea id="proof" maxlength="2300"></textarea><label><input id="oral" type="checkbox"> Доказательство дано устно</label>
+<div id="answers"><label>HM<input id="xAns" type="text" inputmode="decimal"></label><label>AM + MB<input id="sumAns" type="text" inputmode="decimal"></label></div>
+<button id="check" class="primary">Проверить длины</button><p id="fb" aria-live="polite"></p></section>
+<section class="card"><h3>Моя попытка</h3><p id="record"></p><button id="retry">Повторить задачу</button></section>
+<details id="teacher"><summary>Преподавателю · сценарий и ключ</summary>
+<p>Сначала предложите подвигать M и сформулировать догадку. Затем попросите построить отрезок, длина которого ограничивает все маршруты снизу. В самостоятельном переносе ученик встречает ограничение на положение ворот.</p>
+<p>Оцените первый ход, доказательство и расчёт отдельно. Для доказательства поставьте 2 за обоснованную оценку с доказательством достижимости, 1 за правильное построение с пробелом, 0 при отсутствии обоснования. В задаче с границей попросите обосновать, почему нельзя улучшить результат движением вдоль разрешённого участка.</p>
+<button id="keyBtn">Открыть ключ к этой задаче (учтётся помощь)</button><div id="key" hidden></div>
+<details id="trial"><summary>Сравнить два способа начала урока</summary>
+<p>До занятия распределите учеников поровну между двумя процедурами. В каждой процедуре чередуйте формы 1 и 2. Формы зеркальны. Каждый ученик решает одну форму и задачу переноса к ней. Проводите пробу до основной лаборатории.</p>
+<div class="bar"><label>Форма <select id="trialForm"><option value="one">1</option><option value="two">2</option></select></label>
+<label>Порядок <select id="trialRoute"><option value="experiment">Сначала ползунок</option><option value="construction">Сначала построение</option></select></label></div>
+<p id="trialProblem" class="banner"></p><p id="trialPrompt"></p>
+<svg id="trialFig" viewBox="0 0 320 150" width="320" style="max-width:100%;display:block" role="img" aria-label="Две точки и ворота на прямой"></svg>
+<div id="trialMeasure"><label>Положение ворот <input id="trialSlider" type="range" min="0" max="12" step="0.25" value="6"></label><p id="trialReading"></p></div>
+<button id="trialNext">Перейти ко второму действию</button><button id="trialTransfer" hidden>Дать отдельную задачу переноса</button>
+<p id="trialHoldout" hidden></p><button id="trialReset">Начать пробу заново</button>
+<p class="note">На каждый из первых двух этапов дайте по две минуты. На самостоятельный перенос — три минуты без измерений и подсказок. В обычном журнале пробы отметьте первый предложенный ход, запросы помощи, попадание в допустимый участок и доказательство по шкале 0–2 выше. Сравнивайте только одинаковые показатели и время.</p>
+<details><summary>Преподавателю · ответы пробы</summary><p>Продлите путь от отражения A к B. В форме 1 прямая пересечёт ограду при p = 4, в форме 2 — при p = 8. Минимальная длина в обеих формах равна 15. В задаче переноса эти положения запрещены. Минимум достигается в ближайшем разрешённом конце — p = 7 для формы 1 и p = 5 для формы 2. Длина в обоих случаях равна √58 + √61. Довод о границе можно провести по двум неравенствам треугольника, как в решении задачи «Участок ограды закрыли».</p></details></details><label>Доказательство <select id="grade"><option value="">Ещё не проверено</option><option value="0">0 · нет обоснования</option><option value="1">1 · есть пробел</option><option value="2">2 · доказано</option></select></label></details>
+</main><section id="printCard"></section><script>
+'use strict';
+const tasks=[
+ {id:'lesson',tab:'Лаборатория',name:'Ворота на ограде',a:6,b:9,L:20,lo:0,hi:20,ans:[8,25]},
+ {id:'transfer',tab:'Перенос',name:'Участок ограды закрыли',a:6,b:8,L:14,lo:8,hi:12,ans:[8,20]},
+ {id:'later',tab:'Через 1–3 дня',name:'Окно допуска',a:3,b:9,L:16,lo:3,hi:9,ans:[4,20]},
+ {id:'week',tab:'Через неделю',name:'Ворота у другого края',a:12,b:5,L:21,lo:4,hi:9,ans:[9,28]}];
+const $=id=>document.getElementById(id), keyName='mathexam.oge25.reflect.v1';
+let all={};try{all=JSON.parse(localStorage.getItem(keyName)||'{}')||{}}catch{}
+let t,s;
+const fresh=()=>({p:null,to:'',m:null,first:'',last:'',builds:0,ideas:'',h:0,tries:0,proof:'',oral:false,ans:['',''],out:'',fb:'',solved:false,key:false,grade:'',replays:0,seenHelp:false,diagnosed:0});
+function save(){try{localStorage.setItem(keyName,JSON.stringify(all))}catch{}}
+const ru=n=>Number(n.toFixed(2)).toLocaleString('ru-RU');
+function statement(){return 'Точки A и B лежат по одну сторону прямой. AH и BK — перпендикуляры к ней, AH = '+t.a+', BK = '+t.b+', HK = '+t.L+'. '+(t.lo||t.hi!==t.L?'Ворота M должны лежать на HK, причём '+t.lo+' ≤ HM ≤ '+t.hi+'. ':'Ворота M можно поставить в любой точке отрезка HK. ')+'Найдите HM и наименьшую длину ломаной AMB. Докажите минимальность.'}
+const hints=()=>['Для любого положения M хочется заменить одно звено равным ему отрезком с другой стороны ограды. Где должна стоять его новая конечная точка?','Отразите A относительно прямой HK. Соедините отражение с B. В каком случае сумма звеньев равна этому отрезку?',t.lo||t.hi!==t.L?'Найдите точку пересечения прямого пути с HK. Если она за пределами разрешённого участка, сравните пути на одной стороне от неё с помощью неравенства треугольника.':'Сравните прямоугольные треугольники по обе стороны ограды. Как относятся расстояния от H и K до точки пересечения?'];
+function load(){t=tasks.find(v=>v.id===location.hash.slice(1))||tasks[0];s=all[t.id]||fresh();all[t.id]=s;
+ $('tabs').replaceChildren(...tasks.map(z=>{const e=document.createElement('button');e.textContent=z.tab;e.setAttribute('aria-current',t===z?'step':'false');e.onclick=()=>location.hash=z.id;return e}));
+ $('name').textContent=t.name;$('condition').textContent=statement();$('moveM').min=t.lo;$('moveM').max=t.hi;$('moveM').value=s.m??((t.lo+t.hi)/2);
+ $('rangeText').textContent='Зелёным выделен допустимый участок: '+t.lo+' ≤ HM ≤ '+t.hi+'.';
+ for(const [id,val] of [['px',s.p?.[0]],['py',s.p?.[1]],['idea',s.ideas],['proof',s.proof],['xAns',s.ans[0]],['sumAns',s.ans[1]],['grade',s.grade]])$(id).value=val??'';
+ $('oral').checked=s.oral;$('moveMsg').textContent=s.last||'Начните со своего построения или запишите идею.';$('hintText').textContent=s.h?hints()[s.h-1]:'';
+ $('fb').textContent=s.fb;$('teacher').open=false;$('key').hidden=!s.key;$('key').innerHTML=s.key?solution():'';
+ $('copyInfo').textContent='';$('copyText').hidden=true;refresh();draw();}
+function refresh(){$('lines').hidden=!s.p;$('hint').disabled=!s.first||s.h>=3;$('mathBox').hidden=!s.first;$('record').textContent=(s.first?'Первый ход — '+s.first+'. ':'Первый ход пока не записан. ')+'Проб построения — '+s.builds+'. Подсказок — '+s.h+'. Разборов ошибки — '+(s.diagnosed||0)+'. Проверок длин — '+s.tries+'. '+(s.replays?'Повторных прохождений — '+s.replays+'. ':'')+(s.key?'Ключ открыт. ':'')+(s.solved?s.out:'')+(s.grade?' Доказательство — '+s.grade+' из 2.':'');}
+function scale(){return Math.min(344/(t.L+3),132/Math.max(t.a,t.b));}
+function xy(x,y){const z=scale();return [210+(x-t.L/2)*z,178-y*z]}
+function line(x1,y1,x2,y2,cl){const [a,b]=xy(x1,y1),[c,d]=xy(x2,y2);return '<line class="'+cl+'" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'"/>'}
+function dot(x,y,txt,dx=5,dy=-7,color='#174e51'){const [a,b]=xy(x,y);return '<circle cx="'+a+'" cy="'+b+'" r="3.6" fill="'+color+'"/><text x="'+(a+dx)+'" y="'+(b+dy)+'">'+txt+'</text>'}
+function square(x,sign){const [a,b]=xy(x,0),k=7;return '<path class="thin" d="M '+(a+sign*k)+' '+b+' v -'+k+' h '+(-sign*k)+'"/>'}
+function diagram(clean=false){let out='',z=scale(),m=clean?(t.lo+t.hi)/2:Number($('moveM').value);
+ const minX=Math.floor(t.L/2-202/z),maxX=Math.ceil(t.L/2+202/z),minY=Math.floor(-160/z),maxY=Math.ceil(167/z);
+ for(let x=minX;x<=maxX;x++)out+=line(x,minY,x,maxY,'gridline');
+ for(let y=minY;y<=maxY;y++)out+=line(minX,y,maxX,y,'gridline');
+ out+=line(minX,0,maxX,0,'thin')+line(t.lo,0,t.hi,0,'allowed')+line(0,0,0,t.a,'thin')+line(t.L,0,t.L,t.b,'thin')+square(0,1)+square(t.L,-1);
+ out+=line(0,t.a,m,0,'route')+line(m,0,t.L,t.b,'route');
+ if(!clean&&s.p){const [x,y]=s.p;
+ if(s.to){let tx=s.to==='A'?0:t.L,ty=s.to==='A'?t.a:t.b;out+=line(x,y,tx,ty,'aux');
+ if(y*ty<0){const u=x-y*(tx-x)/(ty-y);out+=dot(u,0,'U',6,29,'#a74823')}}
+ out+=dot(x,y,'P',7,16,'#a74823')}
+ const [left,yl]=xy(0,t.a/2),[right,yr]=xy(t.L,t.b/2);out+='<text x="'+(left-7)+'" y="'+yl+'" text-anchor="end">'+t.a+'</text><text x="'+(right+7)+'" y="'+yr+'">'+t.b+'</text><text x="210" y="342" text-anchor="middle">HK = '+t.L+'</text>';
+ out+=dot(0,t.a,'A')+dot(t.L,t.b,'B')+dot(0,0,'H',-15,17)+dot(t.L,0,'K',5,17)+dot(m,0,'M',4,-8);
+ return out;}
+function draw(){$('stage').innerHTML=diagram();const m=Number($('moveM').value);
+ $('hm').textContent=ru(m);$('routeText').textContent='Длина AM + MB ≈ '+ru(Math.hypot(m,t.a)+Math.hypot(t.L-m,t.b))+' (измерение по рисунку).';}
+$('moveM').oninput=()=>{s.m=Number($('moveM').value);save();draw()};
+function commit(first,msg){if(!s.first)s.first=first;s.builds++;s.last=msg;$('moveMsg').textContent=msg;save();refresh();draw();}
+function number(val){const n=val.trim().replace('−','-').replace(',','.');return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(n)?Number(n):NaN}
+function place(x,y){const [px,py]=xy(x,y);if(!Number.isFinite(x)||!Number.isFinite(y)||px<9||px>410||py<12||py>332){$('moveMsg').textContent='Укажите две координаты в пределах показанной сетки.';return}
+ s.p=[x,y];s.to='';$('px').value=x;$('py').value=y;let msg='С какой из заданных точек соединить P? Проверьте, какое звено можно заменить равным.';
+ if(y===0&&(x===0||x===t.L)){msg='P совпала с основанием перпендикуляра. Будет ли PM равно исходному звену, если M совпадёт с P?';s.seenHelp=true;s.diagnosed=(s.diagnosed||0)+1;}
+ commit('точка P('+ru(x)+'; '+ru(y)+')',msg);}
+$('place').onclick=()=>place(number($('px').value),number($('py').value));
+$('stage').onclick=e=>{const mat=$('stage').getScreenCTM();if(!mat)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(mat.inverse()),z=scale();
+ place(Math.round(t.L/2+(p.x-210)/z),Math.round((178-p.y)/z))};
+document.querySelectorAll('[data-to]').forEach(el=>el.onclick=()=>{if(!s.p)return;s.to=el.dataset.to;const [x,y]=s.p;const mirror=(x===0&&y===-t.a&&s.to==='B')||(x===t.L&&y===-t.b&&s.to==='A');
+ commit('отрезок P'+s.to,mirror?'Отрезок пересёк ограду в U. Совпадает ли он с каким-либо допустимым маршрутом по длине? Обоснуйте.':'Сравните построенный отрезок с AM + MB. Какое равенство или неравенство действует для любого M?');});
+$('saveIdea').onclick=()=>{const v=$('idea').value.trim();if(!v){$('moveMsg').textContent='Запишите собственную идею в поле.';return}s.ideas=v;commit('собственная запись','Ход сохранён. Запишите расчёт и обоснование, преподаватель проверит его отдельно.');};
+$('hint').onclick=()=>{if(!s.first||s.h>=3)return;$('hintText').textContent=hints()[s.h++];s.seenHelp=true;save();refresh()};
+$('proof').oninput=()=>{s.proof=$('proof').value;s.grade='';$('grade').value='';save();refresh()};
+$('oral').onchange=()=>{s.oral=$('oral').checked;s.grade='';$('grade').value='';save();refresh()};
+$('grade').onchange=()=>{s.grade=$('grade').value;save();refresh()};
+for(const [i,id] of ['xAns','sumAns'].entries())$(id).oninput=()=>{s.ans[i]=$(id).value;s.fb='';$('fb').textContent='';s.solved=false;save();refresh()};
+$('check').onclick=()=>{const [x,f]=s.ans.map(number);if(!Number.isFinite(x)||!Number.isFinite(f)){$('fb').textContent='Введите два числовых ответа.';return}
+ if(!s.proof.trim()&&!s.oral){$('fb').textContent='Добавьте обоснование или отметьте устный ответ.';return}
+ s.tries++;s.solved=x===t.ans[0]&&f===t.ans[1];s.fb=s.solved?'Обе длины верны. Доказательство оценивает преподаватель.':x<t.lo||x>t.hi?'Выбранная точка за пределами разрешённого участка.':x!==t.ans[0]?'Сравните ваш выбор с точкой, где выпрямляется ломаная, и с границами участка.':'Проверьте длины обоих звеньев по теореме Пифагора.';
+ if(s.solved&&!s.out)s.out=s.seenHelp||s.key?'Длины найдены с помощью.':s.tries>1||s.replays?'Длины найдены после повтора.':'Длины найдены без подсказок с первой проверки.';
+ $('fb').textContent=s.fb;save();refresh()};
+$('retry').onclick=()=>{const {replays,seenHelp,key}=s;Object.assign(s,fresh(),{replays:replays+1,seenHelp,key});save();load()};
+const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+function solution(){const {a,b,L,lo,hi,ans:[x,f]}=t,u=L*a/(a+b),bound=u<lo||u>hi;
+ return '<h3>Доказательство и ответ</h3><ol><li>Отразим A относительно прямой HK в точку P. Для любой точки M на прямой AM = PM. По неравенству треугольника PM + MB ≥ PB. Равенство возможно только при M на отрезке PB. Этот отрезок пересекает HK в точке U. Симметрично можно отразить B и соединить её образ с A.</li><li>Прямоугольные треугольники PHU и BKU подобны по двум углам. Поэтому '+frac('HU','UK')+' = '+frac(a,b)+', а HU = '+frac(L+' · '+a,a+b)+(Number.isInteger(u)?' = '+u:' ≈ '+ru(u))+'.</li>'+
+ (bound?'<li>Точка U лежит '+(u<lo?'левее':'правее')+' допустимого участка. Обозначим его ближний к U конец E. Для любой другой разрешённой точки T точка E лежит внутри отрезка UT. В треугольнике PBT луч PE пересекает сторону TB в N, поскольку U лежит на стороне PB. Тогда PE + EB &lt; PE + EN + NB = PN + NB &lt; PT + TN + NB = PT + TB. Следовательно, минимум достигается только в E.</li>':'<li>Точка U принадлежит разрешённому участку, поэтому нижняя граница PB достигается именно при M = U.</li>')+
+ '<li>HM = '+x+'. '+(bound?'AM = √('+a+'² + '+x+'²) = '+Math.hypot(a,x)+', MB = √('+b+'² + '+(L-x)+'²) = '+Math.hypot(b,L-x)+'. Сумма равна '+f: 'Кратчайшая длина PB = √('+L+'² + ('+a+' + '+b+')²) = '+f)+'.</li></ol>'};
+$('keyBtn').onclick=()=>{s.key=true;s.seenHelp=true;$('key').innerHTML=solution();$('key').hidden=false;save();refresh()};
+$('copy').onclick=async()=>{const text=statement()+'\nМой первый ход: …\nОбоснование минимума: …\nВычисления: …';try{await navigator.clipboard.writeText(text);$('copyInfo').textContent='Карточка скопирована.'}catch{$('copyText').value=text;$('copyText').hidden=false;$('copyText').select();$('copyInfo').textContent='Можно скопировать выделенный текст.'}};
+function printCard(){$('printCard').innerHTML='<h2>'+t.name+'</h2><p>'+statement()+'</p><svg viewBox="0 0 420 350" aria-label="Исходный чертёж">'+diagram(true)+'</svg><p>Мой первый ход</p><div class="space"></div><p>Доказательство и вычисления</p>'}
+$('print').onclick=()=>{printCard();window.print()};window.addEventListener('beforeprint',printCard);window.addEventListener('hashchange',load);load();
+let trialStep=0;
+function showTrial() {
+ const mirror=$('trialForm').value==='two', hA=mirror?6:3, hB=mirror?3:6, p=Number($('trialSlider').value);
+ const experimental=$('trialRoute').value==='experiment';
+ const measure=trialStep<2 && ((trialStep===0)===experimental);
+ const condition='A(0; '+hA+'), B(12; '+hB+'), ворота P(p; 0).';
+ $('trialProblem').textContent=condition+' При 0 ≤ p ≤ 12 найдите наименьшую длину AP + PB и обоснуйте её.';
+ $('trialPrompt').textContent=trialStep===2?'Самостоятельный перенос. Закройте предыдущие записи.':measure?(trialStep===0?'Испытайте несколько положений ползунком и запишите предполагаемый минимум.':'Проверьте построенный путь ползунком. Объясните, почему измерения согласуются с доказательством.'):trialStep===0?'На бумаге предложите вспомогательное построение и запишите, почему оно даёт минимум. Измерения откроются на следующем этапе.':'Уберите ползунок. Самостоятельно придумайте построение и запишите, почему предполагаемый минимум достижим.';
+ $('trialMeasure').hidden=!measure;$('trialFig').setAttribute('aria-label',measure?'Две точки и текущий маршрут через ворота':'Исходные точки и прямая для самостоятельного построения');
+ const x=n=>35+20*n, y=n=>130-16*n;
+ $('trialFig').innerHTML='<line x1="10" x2="310" y1="130" y2="130" class="thin"/>'+
+ (measure?'<polyline points="'+x(0)+','+y(hA)+' '+x(p)+',130 '+x(12)+','+y(hB)+'" class="route"/><text x="'+(x(p)+3)+'" y="145">P</text>':'')+
+ '<circle cx="35" cy="'+y(hA)+'" r="3"/><text x="14" y="'+y(hA)+'">A</text><circle cx="275" cy="'+y(hB)+'" r="3"/><text x="281" y="'+y(hB)+'">B</text>';
+ $('trialReading').textContent='p = '+ru(p)+'. AP + PB ≈ '+ru(Math.hypot(hA,p)+Math.hypot(hB,12-p))+'.';
+ $('trialHoldout').hidden=trialStep!==2;
+ $('trialHoldout').textContent=condition+' Теперь '+(mirror?'0 ≤ p ≤ 5':'7 ≤ p ≤ 12')+'. Укажите новые p и длину. Объясните, почему другие допустимые положения хуже.';
+ $('trialNext').hidden=trialStep!==0;$('trialTransfer').hidden=trialStep!==1;
+}
+function resetTrial(){trialStep=0;$('trialSlider').value=6;showTrial()}
+$('trialForm').onchange=resetTrial;$('trialRoute').onchange=resetTrial;$('trialReset').onclick=resetTrial;
+$('trialNext').onclick=()=>{trialStep=1;showTrial()};$('trialTransfer').onclick=()=>{trialStep=2;showTrial()};$('trialSlider').oninput=showTrial;
+resetTrial();
+</script></body></html>

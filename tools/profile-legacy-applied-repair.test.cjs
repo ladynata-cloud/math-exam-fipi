@@ -240,3 +240,39 @@ test('finance keeps task choice and derived tables requested while essential giv
     assert.equal(progress(w).stats.helpedTasks.D1,undefined);
   } finally {p.close();}
 });
+
+test('a mean of unequal mixture percentages prompts constituent masses and marks the repair as assisted', async () => {
+  const panel = await page('applied-t910', '?topic=text');
+  const {w} = panel;
+  try {
+    // These four deterministic draws give 4 kg at 15% and 6 kg at 25%.
+    w.AP.task = () => {
+      const series = [2/14, 0.3, 10/36, 0.12];
+      w.Math.random = () => series.length ? series.shift() : 0;
+      return w.AP.G10[4]();
+    };
+    w.document.querySelector('#dNext').click();
+    assert.match(w.document.querySelector('#dText').textContent, /4 кг.*15 %.*6 кг.*25 %/);
+    const submit = answer => {input(w,'dAnswer',answer); w.document.querySelector('#dCheck').click();};
+    const feedback = () => w.document.querySelector('#dFb').textContent;
+    submit('20%'); assert.match(feedback(), /Введите число/);
+    submit('17'); assert.doesNotMatch(feedback(), /Среднее двух процентов/);
+    submit('20,0'); assert.match(feedback(), /разные массы: 4 кг и 6 кг/);
+    assert.match(feedback(), /15% от 4 кг и 25% от 6 кг/);
+    assert.doesNotMatch(feedback(), /21/);
+    assert.equal(w.document.querySelector('#dAnswer').value, '20,0');
+    submit('21');
+    assert.equal(progress(w,'applied-t910').assisted, 1);
+    assert.equal(progress(w,'applied-t910').independent, 0);
+
+    // The arithmetic mean is exact for equal masses and should earn full independence.
+    w.AP.task = () => {
+      w.Math.random = () => 0;
+      return w.AP.G10[4]();
+    };
+    w.document.querySelector('#dNext').click();
+    assert.match(w.document.querySelector('#dText').textContent, /2 кг.*5 %.*2 кг.*7 %/);
+    submit('6'); assert.match(feedback(), /самостоятельно/);
+    assert.equal(progress(w,'applied-t910').independent, 1);
+  } finally {panel.close();}
+});
