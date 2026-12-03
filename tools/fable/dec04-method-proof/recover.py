@@ -15,12 +15,10 @@ import sys
 import tempfile
 import threading
 import time
-import urllib.error
-import urllib.request
 
 import checkpoint
 import export as ed
-from run import ENDPOINT, MODEL, NoRedirect, stage_limits, write_json
+from run import MODEL, get_stage, has_receipt, stage_limits, write_json
 
 BASE = Path(__file__).resolve().parent
 REC = BASE / "recovery"
@@ -78,55 +76,9 @@ def snapshot(jobs):
 
 
 def call(folder, stage, prompt, key):
-    destination = folder / (stage + ".json")
-    pending = folder / (stage + ".pending.json")
-    data = json.dumps({"model": MODEL, "messages": [{"role": "user", "content": prompt}],
-                       "max_tokens": stage_limits[stage], "stream": False}, ensure_ascii=False).encode()
-    digest = hashlib.sha256(data).hexdigest()
-    if destination.exists():
-        result = ed.read(destination)
-        if result.get("sha256") != digest:
-            raise ValueError("Prior response has different input")
-        return result
-    if pending.exists():
-        raise RuntimeError("Prior delivery uncertain; local record retained")
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-    req = urllib.request.Request(ENDPOINT, data=data, headers={"Content-Type": "application/json",
-                                 "Accept": "application/json", "Authorization": "Bearer " + key})
-    for tries in range(4):
-        if HALT.is_set():
-            raise RuntimeError("Provider batch paused")
-        write_json(pending, {"sha256": digest, "started": time.time()})
-        try:
-            with opener.open(req, timeout=360) as resp:
-                raw = resp.read(4_000_001)
-                if len(raw) > 4_000_000:
-                    raise ValueError("Oversized response")
-                body = json.loads(raw)
-            break
-        except urllib.error.HTTPError as error:
-            if error.code == 429:
-                pending.unlink(missing_ok=True)
-                delay = error.headers.get("Retry-After", "")
-                delay = int(delay) if delay.isdigit() else 8 * 2**tries
-                if tries < 3 and delay <= 120:
-                    time.sleep(max(1, delay))
-                    continue
-            if error.code in (400, 401, 402, 403, 404, 422):
-                pending.unlink(missing_ok=True)
-            HALT.set()
-            raise RuntimeError(f"Provider returned HTTP {error.code}") from None
-        except (OSError, ValueError):
-            HALT.set()
-            raise RuntimeError("Uncertain delivery; pending record retained") from None
-    choice = (body.get("choices") or [{}])[0]
-    message = choice.get("message") or {}
-    result = {"sha256": digest, "completed": time.time(), "id": body.get("id"), "model": body.get("model"),
-              "usage": body.get("usage"), "finish_reason": choice.get("finish_reason"),
-              "refusal": bool(message.get("refusal")), "content": message.get("content")}
-    write_json(destination, result)
-    pending.unlink(missing_ok=True)
-    return result
+    data = {"model": MODEL, "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": stage_limits[stage], "stream": False}
+    return get_stage(folder, stage, data, key, HALT)
 
 
 def filtered(record):
@@ -136,7 +88,8 @@ def filtered(record):
 
 
 def good(record):
-    return record.get("model") == MODEL and record.get("finish_reason") == "stop" and not filtered(record)
+    return (has_receipt(record) and record.get("model") == MODEL
+            and record.get("finish_reason") == "stop" and not filtered(record))
 
 
 def material(record):
@@ -200,6 +153,8 @@ def run_job(common, j, key):
         write_json(state_path, {"state": state, "material": location, "review": rec_source})
         print(job_id, state, flush=True)
     old = {s: ed.read(ARCH / job_id / (s + ".json")) for s in STAGES}
+    if any(record and not has_receipt(record) for record in old.values()):
+        return mark("receipt_review_required")
     if any(filtered(record) for record in old.values()):
         return mark("provider_review_required")
     for mat, crit in (("revision", "recheck"), ("draft", "review")):
@@ -247,15 +202,22 @@ def merged_export():
     fields, pending_fields, lanes, grouped_usage = Counter(), Counter(), {}, {}
     rows, material_names = [], set()
 
+    seen_receipts = {}
+    duplicate_receipts = Counter()
+
     def charge(bucket, row):
         stats[bucket] += 1
-        counts = dict(ed.numeric_usage(row["usage"])) if isinstance(row.get("usage"), dict) else {}
+        counts = ed.receipt_usage(row, seen_receipts)
+        if counts is None:
+            missing[bucket] += 1
+            return
+        if not counts:
+            duplicate_receipts[bucket] += 1
+            return
         model = row.get("model")
         model = model if isinstance(model, str) and re.fullmatch(r"[a-zA-Z0-9._:-]+",model) else "не указана"
         grouped_usage.setdefault((bucket,model), Counter()).update(counts)
         totals[bucket] += counts.get("total_tokens",0)
-        if "total_tokens" not in counts:
-            missing[bucket] += 1
 
     source = ARCH if (ARCH / "archive.json").is_file() else BASE / "results"
     for idx, job in enumerate(jobs, 1):
@@ -278,7 +240,8 @@ def merged_export():
         ls["responses"] += actual
         ls["pending"] += len(pending)
         status = ed.read(REC / "jobs" / k / "status.json")
-        labels = {"provider_review_required":"нужна проверка ответа сервиса",
+        labels = {"receipt_review_required":"нужна сверка квитанции провайдера",
+                  "provider_review_required":"нужна проверка ответа сервиса",
                   "needs_editor_review":"нужна редакторская доработка",
                   "delivery_unconfirmed":"результат отправки требует сверки"}
         label = labels.get(status.get("state"), "ожидает обработки")
@@ -312,7 +275,8 @@ def merged_export():
            "", "| Направление | Заданий | Ответов | Ожидается подтверждение | Передано редактору |",
            "|---|---:|---:|---:|---:|"]
     lines += [f"| {lane} | {v['jobs']} | {v['responses']} | {v['pending']} | {v['ready']} |" for lane,v in lanes.items()]
-    lines += ["", "| Поток | Сохранённых ответов | Учтено total_tokens | Без total_tokens |",
+    lines += ["", f"Уникальных квитанций — {len(seen_receipts)}, повторных копий — {sum(duplicate_receipts.values())}."]
+    lines += ["", "| Поток | Сохранённых ответов | Токены по уникальным квитанциям | Квитанции на сверке |",
               "|---|---:|---:|---:|"]
     for bucket,label in (("v1","Первоначальный запуск"),("recovery","Повторная обработка"),("калибровка","Отдельные пробы")):
         lines.append(f"| {label} | {stats[bucket]} | {totals[bucket]} | {missing[bucket]} |")
@@ -377,8 +341,8 @@ def main():
         print(" ".join(f"{k}={v}" for k,v in merged_export().items()))
         return 0
     key=os.environ.get("FABLE_API_KEY","").strip()
-    if not key:
-        parser.exit(2,"FABLE_API_KEY unavailable\n")
+    if not key or os.environ.get("CODESPACE_NAME") != "fuzzy-space-yodel-4g74965v5w2pr9":
+        parser.exit(2, "Run paid jobs in the authorized Codespace with its configured key\n")
     common,jobs=safe_jobs()
     with lock(REC/".lock"):
         if args.v1_pid_file:
