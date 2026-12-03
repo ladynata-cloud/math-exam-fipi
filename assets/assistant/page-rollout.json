@@ -2241,10 +2241,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "312be8ca526130be7629278b08a2abe95983fa8ed649833ed3f5e51117076485",
-      "afterSha256": "f8cf4b2d064467e688bcdf290786283d79349b910f4e7698b0abab74fdadb3d6",
+      "beforeSha256": "0eef1c76878819420686b92f3b4b9d7327d84c9d56da52dab27f79c78fe04980",
+      "afterSha256": "61a358e81562c8f23e47d783ddb982d8fbdf6e9deae453caee82892d04846845",
       "placement": "before-head-close",
-      "sourceSha": "eaf625cbccec861f863b1dadc34e89ca07ff997e"
+      "sourceSha": "8c3c351324f58b734e47e34227026aaf179fda35"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -7416,6 +7416,20 @@
       ],
       "reason": "Bind the reviewed circle intersection criterion and the tangency construction.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "eaf625cbccec861f863b1dadc34e89ca07ff997e",
+      "sourceBaseSha": "8c3c351324f58b734e47e34227026aaf179fda35",
+      "task": "docs/tasks/2026-12-04-mixed-subtraction-route.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "312be8ca526130be7629278b08a2abe95983fa8ed649833ed3f5e51117076485",
+        "afterSha256": "f8cf4b2d064467e688bcdf290786283d79349b910f4e7698b0abab74fdadb3d6",
+        "placement": "before-head-close"
+      },
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
   "coverageUpdates": [
