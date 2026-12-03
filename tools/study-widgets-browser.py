@@ -39,6 +39,8 @@ def exercise(page, base, kind, variant):
     b = variant == 'b'
     page.goto(f'{base}/widgets/play.html?kind={kind}&variant={variant}')
     expect(page.locator('h1')).to_be_visible()
+    discussion = page.get_by_text('Обсудить ещё один вопрос', exact=True)
+    expect(discussion).to_have_count(0)
     if kind == 'formula':
         area = page.locator('.step').first
         for n in range(1, 5):
@@ -96,6 +98,19 @@ def exercise(page, base, kind, variant):
         pair(2, 2)
     result = 'Получилось после исправления' if kind == 'price' else 'Новый пример решён с первой попытки'
     expect(page.get_by_role('heading', name=result)).to_be_visible()
+    oral_answers = {
+        'formula': ('17 спичек.', '31 спичка.'),
+        'price': ('На 25%.', '50 ₽.'),
+        'counter': ('Подходит 5.', 'Например, 1 и 5.')
+    }
+    solution = page.get_by_text('Сверить объяснение', exact=True)
+    answer = page.get_by_text(oral_answers[kind][int(b)], exact=False)
+    expect(solution).to_be_hidden()
+    discussion.press('Enter')
+    expect(solution).to_be_visible()
+    expect(answer).to_be_hidden()
+    solution.press('Enter')
+    expect(answer).to_be_visible()
     assert page.get_by_role('link', name='Другой набор задач').get_attribute('href').endswith('variant=' + ('a' if b else 'b'))
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert page.evaluate('localStorage.length + sessionStorage.length') == 0

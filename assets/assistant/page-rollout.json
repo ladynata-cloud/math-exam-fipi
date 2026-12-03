@@ -509,9 +509,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trigonometry/index.html": {
-      "beforeSha256": "ce1654e9302f13a29a03e6688461cfef2483c677adadef28569c7c65160c5a17",
-      "afterSha256": "5059be62f0d5ca01652e9162934b6b6faa1277e9c9a6eadee39c5c071e8c694f",
-      "placement": "before-head-close"
+      "beforeSha256": "40daaebdf51adc9dc4648376cbf426eb486ce49bed121325dd33cacd390a30b0",
+      "afterSha256": "750c95238732f923fe0565f9011daa76488cb84f83ade38c32742fa6af39915c",
+      "placement": "before-head-close",
+      "sourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434"
     },
     "equations/index.html": {
       "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
@@ -7376,6 +7377,20 @@
         "trainers/oge-basics/percentages/percent-of-number-and-whole.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "d913403f4635eec52a8bd65bcf92d0772be97434",
+      "task": "docs/tasks/EGE13_ROOT_SELECTION_ENTRY.md",
+      "changedPaths": [
+        "ege-profil/trigonometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ce1654e9302f13a29a03e6688461cfef2483c677adadef28569c7c65160c5a17",
+        "afterSha256": "5059be62f0d5ca01652e9162934b6b6faa1277e9c9a6eadee39c5c071e8c694f",
+        "placement": "before-head-close"
+      },
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     },
     {
       "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",

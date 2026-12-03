@@ -18,6 +18,7 @@ LEGACY_HTML = (
     'docs/tasks/exam-lab/profile-fraction-bridge.html',
     'docs/exam-lab/profile16-repayment-plans.html',
     'docs/exam-lab/profile18-critical-levels.html',
+    'docs/exam-lab/profile18-preimages.html',
     'docs/exam-lab/worksheets/profile19-coins/index.html',
 )
 COINS = 'docs/exam-lab/worksheets/profile19-coins/'

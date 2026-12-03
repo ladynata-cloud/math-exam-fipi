@@ -63,6 +63,46 @@ async function checkWorkshopEntrance(page, origin, javaScriptEnabled) {
   assert.equal(await page.locator('#feedback').getAttribute('class'), 'feedback ok');
 }
 
+async function checkRootSelection(page, origin, javaScriptEnabled) {
+  const entry = origin + '/ege-profil/trigonometry/';
+  await page.goto(origin + '/pedagogam/');
+  await page.getByRole('link', {name: 'ЕГЭ №13. Отбор корней на окружности', exact: true}).click();
+  assert.equal(page.url(), entry);
+  assert.match(await page.title(), /ЕГЭ №13.*отбор корней/);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),
+    'https://mathexam.space/ege-profil/trigonometry/');
+
+  const sample = page.locator('#root-selection');
+  const practice = sample.getByRole('link', {name: 'Тренировать отбор корней'});
+  const pdf = sample.getByRole('link', {name: /Скачать лист и ключ/});
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    for (const link of [practice, pdf]) {
+      const box = await link.boundingBox();
+      assert(box && box.width > 0 && box.x >= -1 && box.x + box.width <= width + 1);
+    }
+  }
+  assert.equal(await page.locator('main h1').count(), 1);
+  await sample.getByText('Как увидеть оба угла?', {exact: true}).click();
+  await sample.getByText('Сверить корни и проверить границы', {exact: true}).click();
+  assert.equal(await sample.locator('math').count(), 2);
+  assert(await sample.locator('math').last().isVisible());
+  const file = await page.request.get(new URL(await pdf.getAttribute('href'), entry).href);
+  assert.equal(file.status(), 200);
+  assert.equal((await file.body()).subarray(0, 5).toString(), '%PDF-');
+
+  const target = origin + '/ege-profil/part-two/index.html#fipi/2027/13/school/interval';
+  await Promise.all([page.waitForURL(target), practice.click()]);
+  if (javaScriptEnabled) {
+    await page.getByRole('heading', {name: 'Отобрать корни на заданном отрезке', exact: true}).waitFor();
+    await page.goto(entry + '#report');
+    await page.getByRole('link', {name: 'К заданиям', exact: true}).click();
+    await practice.waitFor({state: 'visible'});
+    assert.equal(await sample.count(), 1);
+    assert(await practice.isVisible());
+  }
+}
+
 async function checkVilenkinEntrances(page, origin, javaScriptEnabled) {
   for (const grade of [5, 6]) {
     const id = `vilenkin${grade}`;
@@ -188,6 +228,7 @@ async function checkLearningEntries(page, origin, javaScriptEnabled) {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
+      await checkRootSelection(page, origin, javaScriptEnabled);
       await checkWorkshopEntrance(page, origin, javaScriptEnabled);
       await checkLearningEntries(page, origin, javaScriptEnabled);
       await checkVilenkinEntrances(page, origin, javaScriptEnabled);

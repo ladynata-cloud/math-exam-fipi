@@ -44,7 +44,9 @@ jobs:
           node --test tools/oge-basics-fraction-controls.test.cjs
           git diff --check
       - name: All course routes, deep help and mobile interactions
-        run: node tools/oge-basics-contextual.browser.cjs
+        run: |
+          node tools/oge-basics-contextual.browser.cjs
+          node tools/oge-basics-percent-entry-layout.browser.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
