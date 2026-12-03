@@ -2,8 +2,10 @@
 """Run the MathExam assignment manifest in the owner's Codespace, with local checkpoints."""
 import argparse
 import concurrent.futures
+import email.utils
 import fcntl
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -22,6 +24,18 @@ stage_limits = {"draft": 12288, "review": 6144, "revision": 12288, "recheck": 61
 paused = threading.Event()
 
 
+ROLE_BRIEFS = {
+    "Research": "Сопоставь разные технологии объяснения и предложи проверяемое сравнение.",
+    "Math": "Заново реши задачи, проверь область определения, границы и полноту ответа.",
+    "Creative": "Спроектируй интерактивное исследование и способ проверить его гипотезу.",
+    "Dev": "Подготовь реализацию и проверяемые сценарии для согласованного входа.",
+    "Critic": "Независимо проверь результат, приведи проверяемые возражения и критерии приёмки.",
+    "Student": "Разбери правдоподобные учебные ошибки. Все примеры поведения синтетические.",
+    "Teacher": "Составь сценарий занятия, снятия помощи и самостоятельного переноса.",
+    "Growth": "Исследуй поисковый вход и путь к занятию, отдели факты от гипотез.",
+}
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
@@ -38,67 +52,140 @@ def write_json(path, value):
             os.unlink(f.name)
             raise
     os.replace(f.name, path)
+    parent_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(parent_fd)
+    finally:
+        os.close(parent_fd)
 
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def fetch_stage(directory, name, system, prompt, key):
+def has_receipt(record):
+    identifier = record.get("id")
+    usage = record.get("usage")
+    if not isinstance(identifier, str) or not identifier.strip() or not isinstance(usage, dict):
+        return False
+    if not all(type(usage.get(k)) is int and usage[k] >= 0
+               for k in ("prompt_tokens", "completion_tokens", "total_tokens")):
+        return False
+    return (usage["total_tokens"] > 0 and
+            usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"])
+
+
+def checked_receipt(record, halt):
+    if not has_receipt(record):
+        halt.set()
+        raise RuntimeError("Missing or inconsistent provider receipt; saved response requires reconciliation")
+    return record
+
+
+def unbilled_delay(error):
+    # Same explicit zero-charge envelope used by the earlier #818 intake worker.
+    try:
+        raw = error.read(8193)
+        if len(raw) > 8192:
+            return None
+        obj = json.loads(raw)
+        if not isinstance(obj, dict) or set(obj) - {"billing", "usage", "error"}:
+            return None
+        billing, usage, problem = obj["billing"], obj.get("usage", {}), obj["error"]
+        if not all(isinstance(part, dict) for part in (billing, usage, problem)):
+            return None
+        if "chargedTokens" not in billing or problem.get("code") not in {
+                "rate_limit", "too_many_requests", "rate_limit_exceeded"}:
+            return None
+        if any(type(n) is not int or n != 0 for n in (*billing.values(), *usage.values())):
+            return None
+        value = (error.headers.get("Retry-After") or "60").strip()
+        if value.isascii() and value.isdecimal():
+            return max(1, int(value))
+        return max(1, email.utils.parsedate_to_datetime(value).timestamp() - time.time())
+    except (AttributeError, KeyError, TypeError, ValueError, OSError, OverflowError, http.client.HTTPException):
+        return None
+
+
+def get_stage(directory, name, data, key, halt):
     checkpoint = directory / (name + ".json")
     pending = directory / (name + ".pending.json")
-    data = {"model": MODEL, "messages": [{"role": "system", "content": system},
-            {"role": "user", "content": prompt}], "max_tokens": stage_limits[name], "stream": False}
     payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
     fingerprint = hashlib.sha256(payload).hexdigest()
     if checkpoint.exists():
         record = load(checkpoint)
-        if record["sha256"] != fingerprint:
+        if record.get("sha256") != fingerprint:
+            halt.set()
             raise RuntimeError(f"{name}: checkpoint belongs to a different prompt")
-    else:
-        if pending.exists():
-            raise RuntimeError(f"{name}: prior attempt has uncertain delivery; inspect pending checkpoint")
-        req = urllib.request.Request(ENDPOINT, data=payload, headers={
-            "Content-Type": "application/json", "Authorization": "Bearer " + key,
-            "Accept": "application/json"}, method="POST")
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-        for attempt in range(4):
-            if paused.is_set():
-                raise RuntimeError("batch paused after a provider or authorization error")
-            write_json(pending, {"sha256": fingerprint, "attempt": attempt + 1, "started": time.time()})
-            try:
-                with opener.open(req, timeout=360) as response:
-                    raw = response.read(4_000_001)
-                    if len(raw) > 4_000_000:
-                        raise ValueError("provider response exceeds 4MB")
-                    result = json.loads(raw)
-                break
-            except urllib.error.HTTPError as error:
-                if error.code == 429:
-                    pending.unlink(missing_ok=True)
-                    if attempt < 3:
-                        delay = error.headers.get("Retry-After", "")
-                        wait = int(delay) if str(delay).isdigit() else 8 * 2**attempt
-                        if wait <= 120:
-                            time.sleep(max(1, wait))
-                            continue
-                    paused.set()
-                if error.code in (400, 401, 402, 403, 404, 422):
-                    pending.unlink(missing_ok=True)
-                    paused.set()
-                raise RuntimeError(f"{name}: provider HTTP {error.code}") from None
-            except (OSError, ValueError):
-                paused.set()
-                raise RuntimeError(f"{name}: ambiguous provider response; pending checkpoint preserved") from None
+        return checked_receipt(record, halt)
+    pending_exists = pending.exists()
+    reservation = load(pending) if pending_exists else {}
+    if pending_exists and (not isinstance(reservation, dict) or reservation.get("sha256") != fingerprint):
+        halt.set()
+        raise RuntimeError(f"{name}: pending checkpoint belongs to a different prompt")
+    attempt = reservation.get("attempt", 0) + 1
+    if reservation.get("retry_at") and reservation.get("confirmed_free") is True and attempt <= 3:
+        delay = reservation["retry_at"] - time.time()
+        if delay > 120:
+            halt.set()
+            raise RuntimeError(f"{name}: confirmed unbilled 429; resume after the recorded retry time")
+        if delay > 0 and halt.wait(delay):
+            raise RuntimeError("Provider batch paused")
+    elif reservation:
+        halt.set()
+        raise RuntimeError(f"{name}: previous delivery unconfirmed; pending checkpoint preserved")
+    if halt.is_set():
+        raise RuntimeError("Provider batch paused")
+
+    req = urllib.request.Request(ENDPOINT, data=payload, headers={
+        "Content-Type": "application/json", "Accept": "application/json",
+        "Authorization": "Bearer " + key, "Idempotency-Key": fingerprint}, method="POST")
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    started = time.time()
+    try:
+        write_json(pending, {"sha256": fingerprint, "attempt": attempt, "started": started})
+    except OSError:
+        halt.set()
+        raise RuntimeError(f"{name}: reservation could not be saved; no request sent") from None
+    try:
+        with opener.open(req, timeout=360) as response:
+            raw = response.read(4_000_001)
+            if len(raw) > 4_000_000:
+                raise ValueError("provider response exceeds 4MB")
+            result = json.loads(raw)
         choice = next(iter(result.get("choices") or [{}]), {})
+        message = choice.get("message") or {}
         record = {"sha256": fingerprint, "completed": time.time(), "id": result.get("id"),
                   "model": result.get("model"), "usage": result.get("usage"),
                   "finish_reason": choice.get("finish_reason"),
-                  "content": (choice.get("message") or {}).get("content")}
+                  "refusal": bool(message.get("refusal")), "content": message.get("content")}
         write_json(checkpoint, record)
-        pending.unlink(missing_ok=True)
-    # A truncated answer remains available for manual review and is never auto-reissued.
-    if record.get("model") != MODEL or not record.get("content") or record.get("finish_reason") != "stop":
+        pending.unlink()
+    except urllib.error.HTTPError as error:
+        # Retry-After alone is not evidence that the submitted work was unbilled.
+        if error.code == 429:
+            wait = unbilled_delay(error)
+            if wait is not None and attempt < 3:
+                write_json(pending, {"sha256": fingerprint, "attempt": attempt, "started": started,
+                                     "confirmed_free": True, "retry_at": time.time() + wait})
+                return get_stage(directory, name, data, key, halt)
+        halt.set()
+        write_json(pending, {"sha256": fingerprint, "attempt": attempt, "http_status": error.code,
+                             "started": started})
+        raise RuntimeError(f"{name}: HTTP {error.code}, sending paused; reconcile delivery") from None
+    except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException):
+        halt.set()
+        raise RuntimeError(f"{name}: indeterminate response or local write; inspect checkpoints") from None
+    return checked_receipt(record, halt)
+
+
+def fetch_stage(directory, name, system, prompt, key):
+    data = {"model": MODEL, "messages": [{"role": "system", "content": system},
+            {"role": "user", "content": prompt}], "max_tokens": stage_limits[name], "stream": False}
+    record = get_stage(directory, name, data, key, paused)
+    if (record.get("model") != MODEL or record.get("refusal") or not record.get("content")
+            or record.get("finish_reason") != "stop"):
+        paused.set()
         raise RuntimeError(f"{name}: incomplete or unexpected provider result; inspect saved response")
     return record["content"]
 
@@ -108,6 +195,8 @@ def run_job(root, common, job, key, draft_only=False):
     directory.mkdir(mode=0o700, exist_ok=True)
     brief = common + "\n\nТема: " + job["theme"] + "\n\n" + job["brief"]
     author = "Ты автор и методист MathExam. Выполни поручение на русском, выдай готовые материалы, точные условия, проверяемые ключи и основания каждого решения. Отмечай непроверенные предположения."
+    if job.get("role"):
+        author = ROLE_BRIEFS[job["role"]]
     critic = ("Ты независимый математический рецензент. Заново реши задачи по условиям, "
               "проверь границы, примеры, обоснования, альтернативные пути и полноту поставки. "
               "Первая строка должна содержать ровно PASS или REVISE. Далее приведи свои "
@@ -151,13 +240,15 @@ def main():
     ids = [job["id"] for job in jobs]
     if not jobs or len(set(ids)) != len(ids) or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", i) for i in ids):
         parser.error("manifest needs distinct, filename-safe job ids")
+    if any(job.get("role") and job["role"] not in ROLE_BRIEFS for job in jobs):
+        parser.error("unknown Fable role in manifest")
     if args.only:
         if set(args.only) - set(ids):
             parser.error("unknown --only job id")
         jobs = [job for job in jobs if job["id"] in args.only]
     key = os.environ.get("FABLE_API_KEY", "").strip()
-    if not key:
-        parser.exit(2, "FABLE_API_KEY unavailable in this environment\n")
+    if not key or os.environ.get("CODESPACE_NAME") != "fuzzy-space-yodel-4g74965v5w2pr9":
+        parser.exit(2, "Run paid jobs in the authorized Codespace with its configured key\n")
     root = args.manifest.resolve().parent / "results"
     root.mkdir(mode=0o700, exist_ok=True)
     with (root / ".lock").open("a") as lock:

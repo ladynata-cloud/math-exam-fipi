@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import tempfile
 
+from run import has_receipt
+
 BASE = Path(__file__).resolve().parent
 STAGES = {"draft": "авторский материал", "review": "рецензия",
           "revision": "исправление", "recheck": "повторная рецензия"}
@@ -49,6 +51,21 @@ def numeric_usage(values, prefix=""):
             yield name, value
 
 
+def receipt_usage(record, seen):
+    """Return None for unverified usage, {} for an exact copy, or new numeric fields."""
+    if not has_receipt(record):
+        return None
+    response_id = record["id"]
+    fields = dict(numeric_usage(record["usage"]))
+    signature = (record.get("model"), record.get("sha256"), fields)
+    if response_id in seen:
+        if signature != seen[response_id]:
+            raise ValueError("Inconsistent copies of a provider receipt; reconcile before reporting usage")
+        return {}
+    seen[response_id] = signature
+    return fields
+
+
 def clean(text):
     return re.sub(r"\b(?:chatcmpl[-_]|req[-_]|msg[-_])[A-Za-z0-9_-]+", "[скрыто]", text)
 
@@ -78,6 +95,8 @@ def export(manifest_path, output):
     rows = []
     written = set()
     seen = set()
+    receipt_ids = {}
+    duplicate_receipts = 0
     for index, job in enumerate(jobs, 1):
         key = job["id"]
         if not re.fullmatch(r"[A-Za-z0-9_-]+", key) or key in seen:
@@ -100,10 +119,13 @@ def export(manifest_path, output):
             stage_counts[stage] += 1
             model = record.get("model")
             model = model if isinstance(model, str) and re.fullmatch(r"[A-Za-z0-9._:-]+", model) else "не указана"
-            counts = dict(numeric_usage(record["usage"])) if isinstance(record.get("usage"), dict) else {}
-            usage[model].update(counts)
-            if "total_tokens" not in counts:
+            counts = receipt_usage(record, receipt_ids)
+            if counts is None:
                 missing[model] += 1
+            elif counts:
+                usage[model].update(counts)
+            else:
+                duplicate_receipts += 1
 
         state = read(directory / "status.json")
         final = {"draft.json": ("draft", "review"), "revision.json": ("revision", "recheck")}.get(state.get("material"))
@@ -120,7 +142,8 @@ def export(manifest_path, output):
             review = verdict.get("content")
             first_line = next((line.strip(" *`#.:\t\r") for line in (review or "").splitlines() if line.strip()), "") if isinstance(review, str) else ""
             if (isinstance(body, str) and body.strip() and first_line.upper() == "PASS"
-                    and all(x.get("finish_reason") == "stop" and x.get("model") == MODEL for x in (material, verdict))):
+                    and all(has_receipt(x) and not x.get("refusal") and x.get("finish_reason") == "stop"
+                            and x.get("model") == MODEL for x in (material, verdict))):
                 name = f"material-{index:02}.md"
                 write(output / name, f"# {clean(job['theme'])}\n\n**Черновик для редакторской проверки.** "
                       "Получена положительная автоматическая рецензия. Математические ключи "
@@ -155,14 +178,10 @@ def export(manifest_path, output):
         for model, values in usage.items():
             lines += [f"| {model} | {k} | {v} |" for k,v in sorted(values.items())]
         lines.append("")
-        if missing:
-            for model, n in missing.items():
-                lines.append(f"Для модели {model} в {n} сохранённых ответах поле total_tokens отсутствует. "
-                             "Суммы охватывают только полученные числовые поля.")
-        else:
-            lines.append("Для каждого сохранённого ответа получено поле total_tokens.")
-    else:
-        lines.append("Сохранённых ответов пока нет.")
+    for model, n in missing.items():
+        lines.append(f"Для модели {model} ожидают сверки идентификатора или расхода {n} записей.")
+    lines.append(f"Подтверждённых уникальных квитанций — {len(receipt_ids)}. "
+                 f"Повторных копий — {duplicate_receipts}.")
     lines += ["", "## Задания", "", "| № | Направление | Тема | Состояние | Ответов | Ожидаемый этап |",
               "|---:|---|---|---|---:|---|"]
     lines += ["| " + " | ".join(str(x) for x in row) + " |" for row in rows]
