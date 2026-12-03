@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from math import atan2, degrees, hypot
 import os
 from pathlib import Path
 import shutil
@@ -188,7 +189,14 @@ def analytics(browser, base):
     target.press('Enter')
     target.press('Enter')
     assert page.evaluate("calls.filter(c=>c[1]==='reachGoal')") == [[113810914,'reachGoal','widget_activity_open']]
+    page.goto(url)
+    page.evaluate("() => window.addEventListener('click', e => e.preventDefault())")
+    page.get_by_role('link',name='Где впервые сломалось доказательство?').press('Enter')
+    assert page.evaluate("calls.filter(c=>c[1]==='reachGoal')") == [[113810914,'reachGoal','widget_activity_open']]
     seen.clear()
+    proof(page,'https://mathexam.space','b')
+    assert not page.evaluate('calls.length')
+    assert all(host=='mathexam.space' and method=='GET' for host, _, method in seen)
     exercise(page, 'https://mathexam.space', 'price', 'a')
     assert not page.evaluate('calls.length')
     assert all(host=='mathexam.space' and method=='GET' for host, _, method in seen)
@@ -196,6 +204,63 @@ def analytics(browser, base):
         page.goto(url+endpoint)
         assert not page.evaluate('calls.length')
     ctx.close()
+
+def proof(page, base, variant):
+    b = variant == 'b'
+    page.goto(base+'/widgets/play.html?kind=proof&variant='+variant)
+    page.get_by_role('button', name='1. BM', exact=False).click()
+    expect(page.get_by_role('status').last).to_contain_text('определением')
+    page.locator('.proof-options button').nth(3 if b else 2).click()
+    expect(page.get_by_role('status').last).to_contain_text('предыдущей')
+    page.locator('.proof-options button').nth(2 if b else 1).click()
+    active_step(page, 'Проверить на чертеже')
+    check = page.get_by_role('button',name='Проверить мой чертёж')
+    check.click()
+    expect(page.get_by_role('status').last).to_contain_text('симметричен')
+    slider = page.get_by_label('Положение вершины A')
+    slider.press('Home')
+    for i in range(9):
+        x = -2 + i*0.5
+        reading = page.locator('.proof-measures').inner_text()
+        nums = [hypot(x+3,3),hypot(x-3,3)] if b else [degrees(atan2(-x,3)-atan2(-3-x,3)),degrees(atan2(3-x,3)-atan2(-x,3))]
+        for n in nums:
+            assert f'{n:.1f}'.replace('.',',') in reading,(x,n,reading)
+        corner = page.locator('.proof-figure path').last
+        if x == 0:
+            expect(corner).to_be_visible()
+        else:
+            expect(corner).to_be_hidden()
+        slider.press('ArrowRight')
+    pos=page.locator('.proof-figure .apex').bounding_box()
+    page.mouse.move(pos['x']+pos['width']/2,pos['y']+pos['height']/2)
+    page.mouse.down()
+    page.mouse.move(pos['x']-pos['width'],pos['y']+pos['height']/2,steps=4)
+    page.mouse.up()
+    assert float(slider.input_value()) < 2
+    slider.press('Home')
+    check.click()
+    active_step(page, 'Исправить доказательство')
+    active_step(page, 'AM — общая сторона')
+    expect(page.get_by_role('status').last).to_contain_text('контрпримере')
+    active_step(page, 'AB = AC')
+    active_step(page, 'Самостоятельная задача')
+    field=page.get_by_label('Площадь KDT в квадратных единицах' if b else 'Величина угла PNQ в градусах')
+    notes=page.locator('#proof-reason')
+    notes.fill('Мой локальный черновик')
+    field.fill('12' if b else '45')
+    active_step(page,'Проверить число и сверить доводы')
+    expect(notes).to_have_value('Мой локальный черновик')
+    expect(page.get_by_text('Число верно. Сверьте своё обоснование')).to_have_count(0)
+    field.fill(('18' if b else '90') + '.000000000000000000001')
+    field.press('Enter')
+    expect(page.get_by_text('Число верно. Сверьте своё обоснование')).to_have_count(0)
+    field.fill('0018,00000' if b else '090.0')
+    field.press('Enter')
+    expect(page.get_by_role('heading',name='Число верно. Сверьте своё обоснование')).to_be_visible()
+    assert page.locator('.step').last.locator('li').count()==3
+    assert page.get_by_role('link',name='Другой набор задач').get_attribute('href').endswith('a' if b else 'b')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
 
 def main():
     with site() as base, sync_playwright() as pw:
@@ -208,6 +273,20 @@ def main():
         for kind in ['formula','price','counter']:
             for variant in ['a','b']:
                 exercise(page,base,kind,variant)
+        page.set_viewport_size({'width':320,'height':720})
+        proof(page,base,'a')
+        page.goto(base+'/trainers/oge-course/')
+        page.locator('#skill-course-topics summary').click()
+        page.get_by_role('link',name='К №25 · Найти пробел в доказательстве').click()
+        expect(page.locator('.proof-options')).to_be_visible()
+        page.goto(base+'/widgets/builder.html')
+        page.select_option('#kind','proof')
+        page.select_option('#variant','b')
+        active_step(page,'Применить настройки')
+        page.locator('#preview summary').click()
+        expect(page.frame_locator('#preview iframe').locator('.proof-options button')).to_have_count(4)
+        page.set_viewport_size({'width':1280,'height':900})
+        proof(page,base,'b')
         page.goto(base+'/lessons/')
         expect(page.locator('[data-mx-study] summary')).to_be_visible()
         assert not page.locator('[data-mx-study] iframe').count()
@@ -218,7 +297,7 @@ def main():
         assert not errors, errors
         analytics(browser,base)
         browser.close()
-    print('PASS: six learning routes, retry/transfer, mobile, embed, builder and private analytics')
+    print('PASS: eight learning routes, retry/transfer, mobile, embed, builder and private analytics')
 
 if __name__ == '__main__':
     main()

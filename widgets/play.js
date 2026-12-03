@@ -313,7 +313,12 @@ function counter(transfer=false) {
   });
 }
 
-({formula,price,counter})[options.kind]();
+if (options.kind === 'proof') {
+  const {startProof} = await import('./proof.js');
+  startProof({setB, section, node, button, feedback, hint, advance, link, activity});
+} else {
+  ({formula,price,counter})[options.kind]();
+}
 
 if (embedded && 'ResizeObserver' in window) {
   // Only layout crosses the frame boundary. No exercise state leaves this page.

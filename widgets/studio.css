@@ -12,3 +12,12 @@ button,input,select,textarea{font:inherit;color:inherit}button,select,input{min-
 .builder{max-width:70rem;margin:auto;padding:1.5rem 1rem}.columns{display:grid;grid-template-columns:minmax(15rem,.84fr) minmax(0,1.16fr);gap:1rem;align-items:start}.builder label{display:block;margin:.75rem 0 .2rem;font-weight:640}.builder input,.builder select,.builder textarea{width:100%}.builder textarea{resize:vertical;min-height:6rem;padding:.7rem}.builder .panel{min-width:0}.builder .sample{border:1px dashed var(--line);padding:.7rem;border-radius:.5rem;margin:.5rem 0;color:var(--muted);font-size:.9rem}.builder h2{margin-top:0}.embed-box{width:100%;border:0;display:block}.note{font-size:.93rem;color:var(--muted)}[hidden]{display:none!important}
 @media(max-width:700px){.cards,.columns{grid-template-columns:1fr}.tile-figure{height:4rem}.play{padding:0 .55rem}.embedded{padding:0}.paper{padding:1rem}.intro{margin:2rem 0}.cards article{padding:1.15rem}}
 @media print{.mast,.skip,footer,.hint,button{display:none}}
+.proof-figure{display:block;width:100%;max-width:28rem;height:auto;margin:.6rem auto;color:var(--ink);background:var(--tint);border-radius:.65rem}
+.proof-figure text{font:600 16px system-ui;fill:currentColor;stroke:none}
+.proof-figure .apex{cursor:ew-resize;touch-action:none}
+.proof-figure .split{stroke:var(--accent)}
+.proof-options{display:grid;gap:.45rem;margin:.75rem 0}.proof-options button{text-align:left}
+.proof-range{display:block;width:100%;max-width:28rem;margin:.2rem auto;accent-color:var(--accent)}
+.proof-notes{display:block;width:100%;min-height:5rem;border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin:.4rem 0}
+.proof-measures{font-variant-numeric:tabular-nums;min-height:3em}
+@media(min-width:54rem){.cards:has(article:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -2369,10 +2369,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "aecd690fcc142749eb5a6f3ccacf8ba407f25da0934f3ec6c433e74c0e52c47f",
-      "afterSha256": "1b23db1b74561bd73ff4406bdf48fb6ca36570bb315314c09e95d67939e3ce03",
+      "beforeSha256": "c73bc7721add61237708258005c4db5099b4c815d87044f6dac922c551af977c",
+      "afterSha256": "ab6b9bd3758f4d449f512a3a0438ecb65c56bfe5beac08904894b79cd91ba1be",
       "placement": "before-head-close",
-      "sourceSha": "6531ca627ab707bb3139e595663532004af43521"
+      "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -3097,10 +3097,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "891e3a8d2731b8c6e6d0720841de725842d4d3b4079848e3201562b4b2eec4a4",
-      "afterSha256": "ae1522b33a1d0bcaa9d722de741b545ec2bf3e9199f3c07fc944ff59473b1ddd",
+      "beforeSha256": "028a5f1cde863cb7dde3cb5487284d63e1ed4503ad06cfdc35aac76fb14e3eab",
+      "afterSha256": "3b7309f4fc529fd4587a7a89deef4998071bfaf27dd82ca76050b1d623464ee3",
       "placement": "before-head-close",
-      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
+      "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
