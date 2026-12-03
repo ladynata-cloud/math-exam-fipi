@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
@@ -199,6 +200,28 @@ class ReceiptTests(unittest.TestCase):
                                                        reply(identifier="r-two")]
                     self.assertEqual(run.main(), 0)
                     self.assertEqual(self.transport.open.call_count, 3)
+
+    def test_ctrl_c_while_worker_owns_review_does_not_drain_paid_queue(self):
+        manifest = self.directory / "manifest.json"
+        manifest.write_text(json.dumps({"common": "topic", "jobs": [
+            {"id": key, "theme": key, "brief": "public exercise"} for key in ("first", "queued")]}))
+        def terminate_during_review(request, **kwargs):
+            if self.transport.open.call_count == 1:
+                return reply(identifier="draft-first")
+            os.kill(os.getpid(), signal.SIGINT)
+            deadline = time.monotonic() + 2
+            while not run.stop_signal and time.monotonic() < deadline:
+                time.sleep(0.001)
+            self.assertTrue(run.stop_signal)
+            return reply(identifier="review-first")
+        self.transport.open.side_effect = terminate_during_review
+        args = ["run.py", "--manifest", str(manifest), "--workers", "1"]
+        with patch.object(sys, "argv", args), patch.dict(os.environ, {
+                "CODESPACE_NAME":"fuzzy-space-yodel-4g74965v5w2pr9","FABLE_API_KEY":"fixture"}):
+            self.assertEqual(run.main(), 130)
+        self.assertEqual(self.transport.open.call_count, 2)
+        self.assertTrue((self.directory/"results"/"first"/"review.json").is_file())
+        self.assertFalse((self.directory/"results"/"queued"/"draft.pending.json").exists())
 
     def test_signal_after_reservation_before_post_leaves_no_ambiguous_request(self):
         original = run.write_json
