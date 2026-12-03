@@ -16,7 +16,7 @@ const homepageOnly = process.env.SHOWCASE_HOME_ONLY === '1';
 const widths = [320, 390, 768, 1280];
 const demos = [
   {id:'demo-division', route:'/trainers/long-division-stepwise.html#start', ready:'#answer'},
-  {id:'demo-graphs', route:'/trainers/oge-task11-graphs-trainer.html', ready:'#m4-graphs svg'},
+  {id:'demo-graphs', route:'/trainers/oge-task11-graphs-trainer.html?from=lessons', ready:'#m4-graphs svg'},
   {id:'demo-ege', route:'/ege-profil/start/index.html#practice/geo-right/guided', ready:'#answer-form'},
   {id:'demo-cone', route:'/stereo-course/textbook/#ex-main-0346', ready:'[data-main-model] svg'}
 ];
@@ -255,7 +255,26 @@ async function responsiveCase(browser, width) {
     for (const demo of demos) {
       const link = page.locator('#' + demo.id + ' .demo-link');
       assert.equal(await link.getAttribute('href'), demo.route);
-      await popup(page, link, base + demo.route, demo.ready);
+      await popup(page, link, base + demo.route, demo.ready, demo.id === 'demo-graphs' ? async tab => {
+        const back = tab.locator('a[href="/lessons/#contact-graphs"]');
+        assert.equal(await back.count(), 0, 'graph invitation waits for an actual attempt');
+        await tab.locator('#m4-check').click();
+        assert.equal(await back.count(), 0, 'incomplete answer leaves the task undisturbed');
+        await tab.locator('#m4-answer').fill('123');
+        await tab.locator('#m4-check').click();
+        assert.equal(await back.count(), 1);
+        const downloaded = tab.waitForEvent('download');
+        await tab.locator('#dl-html').evaluate(button => button.click());
+        const offline = await downloaded;
+        const html = fs.readFileSync(await offline.path(), 'utf8');
+        assert(!html.includes('/lessons/#contact-graphs'), 'downloaded copy keeps its standalone navigation');
+        await back.waitFor();
+        await back.focus();
+        await back.press('Enter');
+        await tab.waitForURL(base + '/lessons/#contact-graphs');
+        await inViewport(tab, '#contact-graphs', 'graph contact message', true);
+        assert.match(await tab.locator('#contact-graphs').innerText(), /№ 11 ОГЭ/);
+      } : undefined);
     }
     const topicLink = page.locator('.examples-after a[href="' + homeTopics + '"]');
     assert.equal(await topicLink.count(), 1, 'one link to the homepage topic collection');
