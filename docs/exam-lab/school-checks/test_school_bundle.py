@@ -13,7 +13,7 @@ from urllib.parse import unquote,urlsplit
 import zipfile
 import fitz
 from playwright.sync_api import sync_playwright
-from build_school import ATTACHMENTS, COINS, LEGACY_HTML, NAVIGATOR, REFERENCE_PDFS
+from build_school import ATTACHMENTS, COINS, LEGACY_HTML, METHOD_PAGES, NAVIGATOR, REFERENCE_PDFS
 
 def test(archive,repo,tutor_test,chrome):
     checked=0
@@ -26,6 +26,7 @@ def test(archive,repo,tutor_test,chrome):
         names=z.namelist()
         check(len(names)==len(set(names)) and z.testzip() is None,'ZIP integrity')
         check(all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in names),'relative entries')
+        check(all(name in names for name in METHOD_PAGES), 'all four strategy atlas pages present')
         z.extractall(root)
         for src in [r[0] for r in ATTACHMENTS]+REFERENCE_PDFS:
             data=(root/src).read_bytes()
@@ -68,10 +69,11 @@ def test(archive,repo,tutor_test,chrome):
                 check(page.url==href and page.locator('main').count()>0,'open map card '+href)
             legacy_widgets={'oge25-parallel.html':'#condition','base21-bounded-search.html':'#heading','profile-two-draws.html':'#card h1','profile-fraction-bridge.html':'#question','profile16-repayment-plans.html':'#heading','profile18-critical-levels.html':'#formula','index.html':'#task'}
             for name in (n for n in names if n.endswith('.html')):
-                src=(repo/(name if '/' in name else 'exam-lab/'+name)).read_text(encoding='utf-8')
+                school_page = name not in LEGACY_HTML
+                src=(repo/('exam-lab/'+name if school_page else name)).read_text(encoding='utf-8')
                 bundled=(root/name).read_text(encoding='utf-8')
                 scripts=lambda doc:re.findall(r'<script\b[^>]*>(.*?)</script\s*>',doc,re.I|re.S)
-                if '/' not in name:
+                if school_page:
                     check(src.count(NAVIGATOR)==1 and 'navigator-widget.js' not in bundled,name+' offline navigator removal')
                     src=src.replace(NAVIGATOR,'',1)
                 check(scripts(src)==scripts(bundled),name+' original exercise scripts')
@@ -90,7 +92,7 @@ def test(archive,repo,tutor_test,chrome):
                     check(bool(page.locator(legacy_widgets[Path(name).name]).inner_text()),name+' active original exercise')
                     page.locator('.offline-nav a').click()
                     check(page.url==index,name+' working back link')
-                for width in [320,1240] if '/' not in name else []:
+                for width in [320,1240] if school_page else []:
                     page.set_viewport_size({'height':800,'width':width})
                     check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),name+' width '+str(width))
             if 'help.html' in names:

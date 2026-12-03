@@ -121,6 +121,18 @@ def test_in_browser(origin, binary):
                 check(bool(page.locator('h1:visible').first.inner_text().strip()),'Lesson title of '+file)
                 check(page.locator('a[href="/"]').first.is_visible(),'Homepage entrance from '+file)
                 check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'Viewport of '+file)
+                if file == 'strategies.html':
+                    page.locator('a[href="./methods/"]').click()
+                    check(page.locator('.method').count()==10, 'Ten strategies from the original course')
+                    check(page.locator('a[download]').is_visible(), 'Strategy ZIP offered at the hub')
+                    all_links.add(page.locator('a[download]').evaluate('(a)=>a.href'))
+                    for slug in ('ideas-models', 'ideas-patterns', 'ideas-proof'):
+                        link = page.locator('a[href^="./'+slug+'.html#"][data-phase=lesson]').first
+                        all_links.add(link.evaluate('(a)=>a.href.split("#")[0]'))
+                        link.click()
+                        check(urlparse(page.url).path.endswith('/methods/'+slug+'.html'), 'Strategy lesson '+slug)
+                        page.go_back(wait_until='domcontentloaded')
+                    page.go_back(wait_until='domcontentloaded')
                 page.locator('a[href="./index.html"]').first.click()
                 check(page.locator('#routes').is_visible(),'Return to map from '+file)
             # Native details only expose their links when opened; actually click the published routes.

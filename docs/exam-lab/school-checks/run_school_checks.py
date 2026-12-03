@@ -16,6 +16,9 @@ TEST_PAGES = {
     'test_strategies.py':'strategies.html',
     'test_tutor.py':'tutor.html',
     'test_help.py':'help.html',
+    'test_ideas_models.py':'methods/ideas-models.html',
+    'test_ideas_patterns.py':'methods/ideas-patterns.html',
+    'test_ideas_proof.py':'methods/ideas-proof.html',
 }
 
 
@@ -50,10 +53,15 @@ def run():
     archive=root/'downloads/exam-lab/MathExam_School_Labs.zip'
     if subprocess.run([sys.executable,str(bundle_test),str(archive),'--repo',str(root)],env=env).returncode:
         failures.append(bundle_test.name)
+    methods=checks/'test_methods_map.py'
+    methods_archive=root/'downloads/exam-lab/MathExam_10_Strategies.zip'
+    if subprocess.run([sys.executable,str(methods),'--site',str(root),
+                       '--archive',str(methods_archive)],env=env).returncode:
+        failures.append(methods.name)
     if failures:
         print('Failed suites: '+', '.join(failures),file=sys.stderr)
         return 1
-    print(f'All {len(suites)+2} suites passed.')
+    print(f'All {len(suites)+3} suites passed.')
     return 0
 
 
