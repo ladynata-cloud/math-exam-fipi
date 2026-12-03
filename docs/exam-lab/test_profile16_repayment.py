@@ -7,7 +7,7 @@ from os import environ
 from shutil import which
 from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -119,6 +119,29 @@ def browser_checks(base):
             answer('0')
             el('#next').click()
             assert 'повторной' in el('#results li').first.inner_text()
+            # Open a teacher's direct transfer assignment in a fresh session.
+            address=base + '/docs/exam-lab/profile16-repayment-plans.html'
+            page.evaluate('sessionStorage.clear()');page.reload();page.goto(address+'#transfer')
+            expect(el('#heading')).to_have_text('Самостоятельный перенос')
+            assert 'уменьшение основного долга' in el('#caption').inner_text().lower()
+            answer('1');el('#help').click()
+            page.goto(address+'#lesson');expect(el('#heading')).to_have_text('Сравните два плана')
+            page.goto(address+'#transfer');expect(el('#guidance')).to_contain_text('остаток')
+            answer('0');el('#next').click();page.reload()
+            assert 'после повторной' in el('#results li').nth(2).inner_text()
+            assert 'не проверена' in el('#results li').nth(0).inner_text()
+            for anchor,amount in [('later','600'),('week','900')]:
+                page.goto(address+'#'+anchor)
+                assert amount in el('#'+anchor).inner_text()
+                expect(el('#teacher-panel')).to_be_hidden();expect(el('main')).to_be_hidden()
+                assert el('#homework section:visible').count()==1
+                page.emulate_media(media='print')
+                assert el('#homework section:visible').count()==1 and not el('#back-to-lesson').is_visible()
+                page.emulate_media(media='screen')
+            el('#back-to-lesson').click();expect(el('#heading')).to_have_text('Сравните два плана')
+            answer('3');el('#next').click();page.reload()
+            assert 'Найдите границу' in el('#heading').inner_text() and '#boundary' in page.url
+            assert el('#homework section:visible').count()==2
             assert not errors, errors
             page.close()
         browser.close()

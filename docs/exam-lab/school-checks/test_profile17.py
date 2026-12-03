@@ -40,6 +40,17 @@ def check_geometry():
     for u,v,d in [(3,5,7),(7,8,13),(8,7,13),(5,16,19)]:
         assert d*d==u*u+u*v+v*v
         checks+=1
+    # Construct an equilateral apex across the base, independently of the slider.
+    for theta in range(1, 180):
+        left = complex(4, 0)
+        right = 4 * complex(math.cos(math.radians(theta)), math.sin(math.radians(theta)))
+        apex = left + (right-left)*rot.conjugate()
+        assert close(abs(apex), 8*math.cos(math.radians(theta/2 - 60)))
+        assert close(abs(apex), 8) == (theta == 120)
+        if theta == 60:
+            assert close(abs(apex)**2, 48)
+            checks += 1
+        checks += 2
     return checks
 
 def ui(page, url):
@@ -98,6 +109,56 @@ def ui(page, url):
         page.locator('#own').fill('Попробую доказать равенство произведений через подобие.');page.locator('#ownSave').click()
         page.locator('#oral').check();enter(0,ans[0]);enter(1,ans[1]);page.locator('#check').click();check('Обе длины верны')
         assert 'без подсказок с первой попытки' in page.locator('#record').inner_text();n+=1
+    # A recorded initial conjecture survives opening the key, rewrites, retry and reload.
+    page.goto(url+'#week')
+    page.get_by_role('button',name='Свой способ',exact=True).click()
+    page.locator('#own').fill('Новая версия после разбора.');page.locator('#ownSave').click()
+    page.locator('#retry').click();page.reload()
+    assert 'равенство произведений' in page.locator('#record').inner_text(); n+=1
+    assert 'Новая версия' not in page.locator('#record').inner_text(); n+=1
+    page.goto(url+'#lesson')
+    assert 'поворот M вокруг B на 60°' in page.locator('#record').inner_text(); n+=1
+    page.set_viewport_size({'width':320,'height':750})
+    page.locator('#angleLab summary').first.click()
+    page.locator('#transferCheck').click()
+    assert 'заполните' in page.locator('#transferResult').inner_text(); n+=1
+    page.locator('#transferProof').fill('Хочу применить Птолемея.');page.locator('#transferSquare').fill('64');page.locator('#transferAngle').fill('60')
+    page.locator('#transferCheck').click()
+    assert 'противоположных углов' in page.locator('#transferResult').inner_text(); n+=1
+    assert 'до помощи' in page.locator('#transferRecord').inner_text(); n+=1
+    page.locator('#angleModel summary').click();page.locator('#theta').fill('120')
+    assert '8,000' in page.locator('#measure').inner_text(); n+=1
+    page.locator('#theta').fill('60')
+    assert '6,928' in page.locator('#measure').inner_text(); n+=1
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'); n+=1
+    page.locator('#angleKey summary').click();page.locator('#transferProof').fill('Проведу высоты через O.')
+    page.locator('#transferSquare').fill('48');page.locator('#transferAngle').fill('120');page.locator('#transferCheck').click()
+    assert 'проверить' in page.locator('#transferResult').inner_text(); n+=1
+    page.reload();page.locator('#angleLab summary').first.click()
+    assert page.locator('#transferProof').input_value()=='Проведу высоты через O.'; n+=1
+    assert 'Птолемея' in page.locator('#transferRecord').inner_text() and '64' in page.locator('#transferRecord').inner_text(); n+=1
+    state=page.evaluate("JSON.parse(localStorage.getItem('mathexam.profile17.chords.v1'))")
+    assert state['angleTransfer']['checks']==2 and state['angleTransfer']['key'] and state['angleTransfer']['model']; n+=1
+    # An old snapshot has no provable first text or opening chronology.
+    del state['week']['initialMove']
+    page.evaluate("s => localStorage.setItem('mathexam.profile17.chords.v1', JSON.stringify(s))",state)
+    page.goto(url+'#week');page.reload()
+    assert 'неизвестен' in page.locator('#record').inner_text(); n+=1
+    # Opening help in another tab must mark the next submission as assisted.
+    page.evaluate("localStorage.removeItem('mathexam.profile17.chords.v1')")
+    page.goto(url+'#lesson');page.reload()
+    second=page.context.new_page();second.goto(url+'#lesson')
+    page.locator('#teacher summary').click();page.locator('#keyBtn').click()
+    second.get_by_role('button',name='Свой способ',exact=True).click()
+    second.locator('#own').fill('Отражу вершину.');second.locator('#ownSave').click()
+    assert 'после открытия ключа' in second.locator('#record').inner_text(); n+=1
+    page.locator('#angleLab summary').first.click();page.locator('#angleKey summary').click()
+    second.locator('#angleLab summary').first.click();second.locator('#transferProof').fill('Проведу высоты.')
+    second.locator('#transferSquare').fill('48');second.locator('#transferAngle').fill('120');second.locator('#transferCheck').click()
+    assert 'после помощи' in second.locator('#transferRecord').inner_text(); n+=1
+    page.reload()
+    assert 'Отражу вершину.' in page.locator('#record').inner_text(); n+=1
+    second.close()
     assert not errors,errors;n+=1
     return n
 
@@ -110,7 +171,7 @@ if __name__=='__main__':
         executable=os.environ.get('CHROMIUM') or shutil.which('chromium') or shutil.which('google-chrome')
         browser=pw.chromium.launch(executable_path=executable,args=['--no-sandbox'])
         try:
-            page=browser.new_page()
+            page=browser.new_context().new_page()
             print('Chromium:',ui(page,Path(args.file).resolve().as_uri()))
         finally:
             browser.close()
