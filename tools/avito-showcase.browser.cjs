@@ -127,7 +127,7 @@ async function metadataAndLinks(page) {
   assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /5–11.*ОГЭ.*ЕГЭ/);
   const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => ({href:a.getAttribute('href'), target:a.target, rel:a.rel})));
   const allowed = new Set(['/', ...demos.map(d => d.route), ...contacts, ...reviewProfiles.keys(), 'mailto:nata4os@bk.ru']);
-  const studyLinks = ['/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
+  const studyLinks = ['/exam-lab/rescue.html', '/exam-lab/profile13.html', '/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
   for (const href of studyLinks) {
     assert.equal(links.filter(link => link.href === href).length, 1, 'one reviewed MathExam activity link: ' + href);
     allowed.add(href);
@@ -198,6 +198,14 @@ async function responsiveCase(browser, width) {
     await inViewport(page, '#hero-title', 'initial heading');
     await inViewport(page, '.hero-subjects', 'grades and exam offer');
     await inViewport(page, '.hero .button[href="#contact"]', 'initial booking action');
+    assert.equal(await page.locator('.hero-author img').evaluate(img => img.complete && img.naturalWidth > 0), true);
+    assert.match(await page.locator('.hero-prices').innerText(), /1\s600.*55 минут/s);
+    assert.match(await page.locator('.hero-prices').innerText(), /до 4 человек.*800/s);
+    await page.locator('.hero .button[href="#exam-samples"]').click();
+    for (const route of ['/exam-lab/rescue.html', '/exam-lab/profile13.html']) {
+      await popup(page, page.locator('.exam-sample[href="' + route + '"]'), base + route, '#condition:not(:empty)');
+    }
+    await page.goto(base + '/lessons/');
     await screenshot(page, `landing-${width}-initial`);
     if (width === 1280 || width === 390) await screenshot(page, `landing-${width}-full`, true);
     await page.locator('.showcase-nav a[href="#directions"]').click();

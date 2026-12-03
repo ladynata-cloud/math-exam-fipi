@@ -172,4 +172,30 @@ summary::marker{color:var(--green)}
  .faq-section{padding-bottom:43px}.faq-list summary{font-size:15px}.contact-copy h2{font-size:34px}.contact-copy>p:not(.eyebrow){font-size:15px}.contact-panel{padding:23px 21px}.contact-panel h3{font-size:24px}.contact-buttons .button{font-size:14px}.contact-copy .contact-caption{font-size:11px!important}.showcase-footer{padding-top:24px;padding-bottom:24px}.showcase-footer p{font-size:11px}.showcase-footer .text-link{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* The introduction and the two public exam examples share one screen on desktop. */
+.hero-author {display:flex;align-items:center;gap:12px;margin-bottom:18px;font-size:17px;font-weight:650;line-height:1.35}
+.hero-author img {flex:none;border-radius:12px;object-fit:cover}
+.hero-author small {font-size:14px;font-weight:400;color:var(--muted)}
+.hero-prices {margin-top:14px;font-size:16px;line-height:1.5}
+.exam-samples {min-width:0;background:#eff4eb;border:1px solid #cbd9c7;border-radius:var(--radius);padding:clamp(18px,3vw,34px)}
+.exam-samples .eyebrow {margin-bottom:8px}
+.exam-samples h2 {font-size:clamp(24px,3vw,35px);margin-bottom:16px}
+.exam-sample {display:block;margin-bottom:12px;padding:14px 16px;background:#fff;border:1px solid #cbd9c7;border-radius:12px;text-decoration:none}
+.exam-sample strong,.exam-sample>span {display:block}
+.exam-sample strong {display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:18px;line-height:1.35}
+.exam-sample strong span {flex:none;font-family:Arial,sans-serif}
+.exam-sample>span {margin-top:4px;color:var(--ink);font-size:16px;line-height:1.5}
+.exam-sample:hover strong {text-decoration:underline}
+.teacher-intro {border-block:1px solid var(--line);padding-block:26px}
+@media (max-width:520px) {
+  .header-inner {display:grid;grid-template-columns:repeat(4,auto);gap:0 6px;padding-block:6px;align-items:center}
+  .showcase-nav {display:contents}
+  .header-inner .brand {grid-column:1 / 3;grid-row:1}
+  .showcase-nav .nav-contact {grid-column:3 / 5;grid-row:1;justify-self:end;padding-inline:8px}
+  .showcase-nav a {grid-row:2;font-size:12px;min-height:44px}
+  .hero {padding-top:18px}
+  .hero-author {margin-bottom:12px;font-size:15px}.hero-author img {width:52px;height:52px}
+  .hero .hero-subjects {margin-top:8px}.hero .hero-lead {line-height:1.45}
+  .hero .actions {margin-top:14px}.hero-prices {margin-top:10px}
+}
 @media print{.showcase-header,.hero-visual,.demo-picture,.showcase-footer{display:none}body{background:#fff;font-size:12pt}.hero,.section,.examples-section,.contact-section{padding-top:18px;padding-bottom:18px}.contact-section,.contact-copy>p:not(.eyebrow),.contact-copy .eyebrow{background:#fff;color:#000}.contact-grid,.section-heading{display:block}.demo-card,.direction-card,.contact-panel{break-inside:avoid}.button{background:#fff!important;color:#000!important;border-color:#888}.teacher-profile{grid-template-columns:150px 1fr}.teacher-portrait{max-width:150px}}
