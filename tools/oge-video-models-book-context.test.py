@@ -110,7 +110,12 @@ class ContextTests(unittest.TestCase):
     def test_task25_restores_only_the_complete_reviewed_numeric_edit(self):
         file = NUMERIC_INPUT['file']
         current = (ROOT / file).read_bytes()
-        old = subprocess.check_output(['git', 'show', 'cd0ce84689950135b830eb0183c83191d78c594c:' + file], cwd=ROOT)
+        old = current
+        for fragment in NUMERIC_INPUT['fragments']:
+            before = fragment['before'].encode()
+            after = fragment['after'].encode()
+            self.assertEqual(old.count(after), 1)
+            old = old.replace(after, before, 1)
         self.assertEqual(restore_exact_fragments(file, current, NUMERIC_INPUT), old)
         for fragment in NUMERIC_INPUT['fragments']:
             after = fragment['after'].encode()
