@@ -3408,10 +3408,10 @@
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "foundations/fraction-studio.html": {
-      "beforeSha256": "56c70503b61c2959fa0a3a66f304dbf860b2cff2d5c1c5d0e489c1ba0316ab16",
-      "afterSha256": "55260ff9ae1c5f3125c50c08023c70cf209a49244bb08c08e658459e2aa5c57f",
+      "beforeSha256": "8601117bb1ae69ca38b2a4ae05aa5f368d06ca5c1a881691dc9b9ebb67f781a6",
+      "afterSha256": "b4ba63900a14027d94ef48d3fe46a601e6e8968a3adb2113670e99c7a8b1c8df",
       "placement": "before-head-close",
-      "sourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c"
+      "sourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e"
     },
     "school/nelin/index.html": {
       "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
@@ -4136,6 +4136,16 @@
   },
   "originBaseSha": "f9f3aae35e6f35efcf55b0fc5f70019c906d3245",
   "sourceBindingUpdates": [
+    {
+      "previousSourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c",
+      "sourceBaseSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e",
+      "task": "PR #892 / #850",
+      "changedPaths": [
+        "foundations/fraction-studio.html"
+      ],
+      "reason": "Bind the reviewed first-submission outcome fix to the exact committed fraction studio source.",
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
     {
       "previousBaseSha": "f9f3aae35e6f35efcf55b0fc5f70019c906d3245",
       "sourceBaseSha": "a7a9355b72e2a65ec97105e4658063a9c65dd908",
