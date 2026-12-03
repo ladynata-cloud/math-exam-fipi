@@ -24,6 +24,8 @@ taskSources['trainers/oge-basics/fraction-meaning.html']='7a876fa9b80f22df458348
 // Exact reviewed source for number-line state and hint expiry. Preserve
 // the complete inline engine and controls; this is not a generic exemption.
 taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c937a272c23677';
+// Pin the entire reviewed compass engine and the exact opening control.
+taskSources['trainers/bisector-trainer-v2.html']='889f54609b851945ccbb7a3eb8ce15667c26d3dc';
 // PR #539/#548 behavior plus the reviewed explanation-only accuracy correction.
 // Exact source: 679421ce3057ffbcdab89b80fcd591337f67f9e8.
 // Evidence: docs/tasks/OGE9_EXPLANATION_ACCURACY_20261116.md and its report.
