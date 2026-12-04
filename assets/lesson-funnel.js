@@ -45,7 +45,7 @@
       params.get('utm_medium') === 'listing' && params.get('utm_campaign') === 'dec7_math' && !!listingCard(content);
   }
   function topicContact(hash) {
-    return hash === '#contact-vectors' || entryCodes.some(function (code) { return hash === '#contact-start-' + code; }) ||
+    return entryCodes.some(function (code) { return hash === '#contact-start-' + code; }) ||
       /^#contact-demo-(balance|pythagoras|division|proportion|oge25|profile18)$/.test(hash);
   }
   var publicScenes = /^(?:\?discovery=(?:fractions|decimal|percent|balance|pythagoras|section3d|probability))?$/;
@@ -177,7 +177,7 @@
       widgetOpened = true;
       send(counter, 'reachGoal', 'widget_activity_open');
     }
-    var contactAnchor = url.hash === '#contact' || topicContact(url.hash);
+    var contactAnchor = url.hash === '#contact' || url.hash === '#contact-vectors' || topicContact(url.hash);
     var target = destinations[url.href];
     if (target) goal(target[0], placement(a), target[1]);
     else if (page === cubeTopic && url.origin === w.location.origin &&

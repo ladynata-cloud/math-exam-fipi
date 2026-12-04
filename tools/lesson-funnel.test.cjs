@@ -244,6 +244,12 @@ test('the vectors creative is limited to the two December listings, without free
   assert.equal(matched.calls.find(call => call[1] === 'hit')[2], 'https://mathexam.space/lessons/');
   const otherCard = boot({url: campaign + '#start-hard'});
   assert.deepEqual(Object.entries(otherCard.calls.find(call => call[1] === 'params')[2]), [['placement_source','avito']]);
+  // A landing-card link classifies one click. It does not introduce a new
+  // location from which to forward any pending study-page counters.
+  const draft = boot({url: 'https://mathexam.space/lessons/#contact-vectors'});
+  draft.window.sessionStorage = {getItem: () => 'queued'};
+  draft.window.MathExamStudyEvents = {flush: () => assert.fail('unexpected study relay')};
+  draft.tags[0].onload();
 });
 
 test('eight campaign invitations count a contact section visit and keep draft content private', () => {
