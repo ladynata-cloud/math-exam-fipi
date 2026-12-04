@@ -33,6 +33,9 @@ button[type=submit],#next{background:var(--teal);color:white}button:disabled{opa
 <div id="progress" class="small"></div><h2 id="heading" tabindex="-1"></h2><p id="intro"></p>
 <table><caption id="caption"></caption><thead><tr><th scope="col">Год</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead><tbody id="rows"></tbody></table>
 <form id="answer">
+<fieldset id="yearPayments" hidden><legend>Сколько заплатят во втором году, тыс. руб.?</legend>
+<label for="paymentV">По плану В</label><input id="paymentV" inputmode="decimal" autocomplete="off">
+<label for="paymentG">По плану Г</label><input id="paymentG" inputmode="decimal" autocomplete="off"></fieldset>
 <label for="value" id="question"></label><input id="value" inputmode="decimal" autocomplete="off" required>
 <fieldset id="comparison" hidden><label for="relation">При какой ставке план А дешевле?</label>
 <select id="relation"><option value="">Выберите условие</option><option value="lt">Ниже найденной</option><option value="gt">Выше найденной</option></select></fieldset>
@@ -55,7 +58,7 @@ button[type=submit],#next{background:var(--teal);color:white}button:disabled{opa
 <a id="back-to-lesson" href="#lesson" hidden>К задаче занятия</a>
 </aside>
 <aside id="teacher-panel"><details><summary>Учителю · сценарий и ключи</summary>
-<p>Дайте 90 секунд на первый шаг. Спросите, какое число в строке таблицы обозначает долг до начисления. Зафиксируйте, кто первым предложил сравнить суммы процентов. В третьей задаче сначала попросите восстановить остатки из сумм погашения.</p>
+<p>Дайте 90 секунд на первый шаг. Спросите, какое число в строке таблицы обозначает долг до начисления. Зафиксируйте, кто первым предложил сравнить суммы процентов. В третьей задаче дайте ученику самостоятельно выбрать способ. После первой попытки спросите, чем уменьшение основного долга отличается от платежа клиента.</p>
 <p>Обозначьте остатки после платежей D₁, D₂, D₃ = 0. За год платёж равен Dₖ₋₁(1 + rₖ) − Dₖ, где ставка выражена в долях. После сложения останутся первоначальная сумма и проценты на три начальных остатка.</p>
 <p>Домашняя 1. А: 600 + 60 + 60 + 7,5 = 727,5. Б: 600 + 60 + 52,5 + 12,5 = 725. Б дешевле на 2,5. При ставке r процентов разность А − Б равна 7,5 − r, равенство при 7,5%.</p>
 <p>Домашняя 2. После первого платежа останется хотя бы 500, перед последним — хотя бы 200. Общая выплата ≥ 900 + 90 + 100 + 10 = 1100. Одновременно достичь обеих границ можно, уменьшая основной долг на 400, 300, 200. Тогда платежи равны 490, 400, 210.</p>
@@ -82,13 +85,13 @@ const tasks = [
       'Проверьте на ползунке, как меняются знак разности и точка равенства.'],
     worked:'Разность А − Б равна −100 · 0,12 + 100 · r/100 = r − 12. План А дешевле при 0 ≤ r < 12, при 12 расходы равны.'
   },{
-    title:'Самостоятельный перенос', intro:'Кредит 800. В таблице показано, на сколько уменьшается основной долг за каждый год. Сначала восстановите остатки.',
+    title:'Самостоятельный перенос', intro:'Кредит 800. В таблице показано, на сколько уменьшается основной долг за каждый год.',
     caption:'Ставки и уменьшение основного долга', rows:[['Ставка','8%','20%','10%'],['План В',400,100,300],['План Г',300,400,100]],
     question:'Чему равна разность общих выплат В − Г?', answer:0,
     hints:['Как получить остаток на конец первого года из суммы кредита и уменьшения основного долга?',
       'После первого года в плане В останется 400. Найдите оставшийся долг ещё через год.',
       'Найдите проценты по остаткам на начало каждого года. Сравните их суммы.'],
-    worked:'Начальные остатки В: 800, 400, 300. У Г: 800, 500, 100. Обе суммы процентов равны 174, обе суммы выплат — 974.'
+    worked:'Во втором году в плане В платёж 100 + 0,20 · 400 = 180, в плане Г — 400 + 0,20 · 500 = 500. Проценты В равны 64 + 80 + 30 = 174, Г — 64 + 100 + 10 = 174. Оба плана стоят 974, разность выплат равна 0.'
   }
 ];
 const key='mathexam.profile16.repayment.v1';
@@ -129,24 +132,32 @@ function followTask(){
   if(taskFragments.includes(location.hash.slice(1)))history.replaceState(null,'','#'+(taskFragments[state.index]||'summary'));
 }
 window.addEventListener('hashchange',openFragment);
+function earlierTransfer(record){
+  return record.done && !Object.hasOwn(record,'paymentV');
+}
 function show(){
   const i=state.index;const end=i===tasks.length;
   byId('task').hidden=end;byId('summary').hidden=!end;
   if(end){
     byId('results').replaceChildren(...state.records.map((r,j)=>{const li=document.createElement('li');
       const outcome=r.done?(r.independent?'верно с первой попытки самостоятельно':'верно после повторной попытки или помощи'):(r.attempts?'пока не решена':'не проверена');
-      li.textContent=tasks[j].title+' — '+outcome+'.';return li;}));return;
+      li.textContent=tasks[j].title+' — '+outcome+'.'+(j===2&&earlierTransfer(r)?' В прошлой версии проверялась только итоговая разность.':'');return li;}));return;
   }
   const t=tasks[i],r=state.records[i];byId('progress').textContent='Задача '+(i+1)+' из '+tasks.length;
   byId('heading').textContent=t.title;byId('intro').textContent=t.intro;byId('caption').textContent=t.caption;
   byId('rows').replaceChildren(...t.rows.map(row=>{const tr=document.createElement('tr');
     row.forEach((v,j)=>{const cell=document.createElement(j?'td':'th');if(j===0)cell.scope='row';cell.textContent=v;tr.append(cell);});return tr;}));
   byId('question').textContent=t.question;byId('value').value=r.value;byId('relation').value=r.relation;
+  const legacy=i===2&&earlierTransfer(r);
+  byId('yearPayments').hidden=i!==2||legacy;
+  for(const id of ['paymentV','paymentG']){
+    byId(id).value=r[id]||'';byId(id).disabled=r.done||i!==2;
+  }
   byId('comparison').hidden=i!==1;byId('relation').required=i===1;
   byId('value').disabled=r.done;byId('relation').disabled=r.done;document.querySelector('[type=submit]').disabled=r.done;
   byId('help').disabled=r.done||r.attempts===0||r.hints===t.hints.length;
   byId('help').textContent='Подсказка'+(r.hints?' · '+r.hints+' из 3':'');
-  byId('feedback').textContent=r.done?'Верно.':'';byId('guidance').textContent=r.hints?t.hints[r.hints-1]:'';
+  byId('feedback').textContent=legacy?'Ранее проверена итоговая разность.':r.done?'Верно.':'';byId('guidance').textContent=r.hints?t.hints[r.hints-1]:'';
   byId('explore').hidden=i!==1||r.hints<3||r.done;if(!byId('explore').hidden)totals();
   byId('solved').hidden=!r.done;byId('derivation').textContent=r.done?t.worked:'';
   byId('worked').open=!!r.worked;byId('reason').value=r.reason;byId('next').textContent=i===tasks.length-1?'Посмотреть результат':'Следующая задача →';
@@ -168,17 +179,27 @@ byId('answer').addEventListener('submit',e=>{
   e.preventDefault();const i=state.index,r=state.records[i],n=exactValue(byId('value').value);
   if(r.done)return;
   if(!n){byId('feedback').textContent='Введите одно число, например 2,5 или 5/2.';return;}
+  let paymentsOK=true;
+  if(i===2){
+    const v=exactValue(byId('paymentV').value),g=exactValue(byId('paymentG').value);
+    if(!v||!g){byId('feedback').textContent='Введите оба платежа второго года и разность всех выплат.';return;}
+    r.paymentV=byId('paymentV').value;r.paymentG=byId('paymentG').value;
+    if(!r.firstTransfer)r.firstTransfer={paymentV:r.paymentV,paymentG:r.paymentG,difference:byId('value').value};
+    paymentsOK=equals(v,180)&&equals(g,500);
+  }
   r.value=byId('value').value;r.relation=byId('relation').value;r.attempts++;
-  r.done=equals(n,tasks[i].answer)&&(i!==1||r.relation==='lt');
+  r.done=paymentsOK&&equals(n,tasks[i].answer)&&(i!==1||r.relation==='lt');
   if(r.done)r.independent=r.attempts===1&&r.hints===0&&!r.keys&&!teacher.open;
   save();show();
   if(!r.done)byId('feedback').textContent=i===0&&equals(n,-3)?'Проверьте порядок вычитания: требуется А минус Б.':
     i===1&&equals(n,12)?'Граница найдена. Проверьте, чей платёж меньше при более низкой ставке.':
-    i===2?'Уменьшение долга и остаток — разные суммы. Восстановите остатки по годам.':'Проверьте, на какой остаток начислены проценты каждого года.';
+    i===2?(paymentsOK?'Оба платежа второго года верны. Сравните выплаты за все три года.':'Проверьте, какие суммы во втором году получит банк. Учтены ли проценты?'):'Проверьте, на какой остаток начислены проценты каждого года.';
 });
 byId('help').addEventListener('click',()=>{state.records[state.index].hints++;save();show();});
 byId('worked').querySelector('summary').addEventListener('click',()=>{const r=state.records[state.index];r.worked=!byId('worked').open;save();});
-byId('value').addEventListener('input',()=>{state.records[state.index].value=byId('value').value;save();});
+for(const id of ['value','paymentV','paymentG']){
+  byId(id).addEventListener('input',()=>{state.records[state.index][id]=byId(id).value;save();});
+}
 byId('relation').addEventListener('change',()=>{state.records[state.index].relation=byId('relation').value;save();});
 byId('sketch').addEventListener('input',totals);
 byId('reason').addEventListener('input',()=>{state.records[state.index].reason=byId('reason').value;save();});
