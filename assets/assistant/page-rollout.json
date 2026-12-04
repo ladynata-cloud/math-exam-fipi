@@ -3180,9 +3180,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task25-geometry.html": {
-      "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
-      "afterSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
-      "placement": "before-head-close"
+      "beforeSha256": "5a6f17e998018035ce236a601dbf2eb943bc5d36b7aa0475ac1d2df1537a51c0",
+      "afterSha256": "382c51c5f152e680c1f7e13df72ecc0910b166368e385ca8e63f158467d0ea44",
+      "placement": "before-head-close",
+      "sourceSha": "2a88fc546768dbe320163ec799ee959941df39f2"
     },
     "trainers/oge-task6-fractions.html": {
       "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
@@ -7461,6 +7462,18 @@
       },
       "reason": "Return keyboard focus to the slider when the arrow button becomes disabled at a boundary.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "sourceBaseSha": "2a88fc546768dbe320163ec799ee959941df39f2",
+      "previousSourceShas": {
+        "trainers/oge-task25-geometry.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4"
+      },
+      "task": "docs/tasks/OGE25_NUMERIC_INPUT_20261203.md",
+      "changedPaths": [
+        "trainers/oge-task25-geometry.html"
+      ],
+      "reason": "Bind the reviewed OGE task 25 numeric input and format message to their committed source.",
+      "bindingScope": "Per-page source identity only; global base and all other pages retained."
     }
   ],
   "coverageUpdates": [
