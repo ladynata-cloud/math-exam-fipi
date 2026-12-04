@@ -82,9 +82,10 @@
       "placement": "before-head-close"
     },
     "articles/moy-vzglyad-na-geometriyu-atanasyana/07-chitat-chertezh/index.html": {
-      "beforeSha256": "a2f4698eed6b3f855706e1380c35f480a84092731b1c40abaf1790048bb4e6d3",
-      "afterSha256": "213ad20a48661b6cc16cfacca9a248ebbffd649e6d0ab693161573942400277e",
-      "placement": "before-head-close"
+      "beforeSha256": "fd78e39fcd64bcc4dbc99ba3dff20e4b9180b75458c05f889ef10c54cccb1d04",
+      "afterSha256": "26243b40d05a58d6f4e9513b07cea890649bedf767063a3acccedab1bca67207",
+      "placement": "before-head-close",
+      "sourceSha": "dd98d83b89bc4b9f766cffa7c1119708f57c9ffd"
     },
     "articles/moy-vzglyad-na-geometriyu-atanasyana/08-marshrut-po-geometrii/index.html": {
       "beforeSha256": "bf37896ad3b36c63a86da7580cfae64d0f51f90b51851b0dac6dbe83b7e5c43b",
@@ -7460,6 +7461,20 @@
         "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
       },
       "bindingScope": "Retain the exact verified Peterson home link from the existing backend stage on the current page inventory."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "dd98d83b89bc4b9f766cffa7c1119708f57c9ffd",
+      "task": "docs/tasks/ANGLE_ARTICLE_PRACTICE_20261204.md",
+      "changedPaths": [
+        "articles/moy-vzglyad-na-geometriyu-atanasyana/07-chitat-chertezh/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a2f4698eed6b3f855706e1380c35f480a84092731b1c40abaf1790048bb4e6d3",
+        "afterSha256": "213ad20a48661b6cc16cfacca9a248ebbffd649e6d0ab693161573942400277e",
+        "placement": "before-head-close"
+      },
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
   "coverageUpdates": [
