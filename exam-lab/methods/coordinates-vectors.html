@@ -1,0 +1,186 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как выбрать координаты и векторы для доказательства · MathExam</title>
+<meta name="description" content="Десять опытов: перенос начала координат, симметрия, скалярное произведение, проекция и угол между прямыми в пространстве.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/coordinates-vectors.html">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f3f6f0;color:#19352e;font:18px/1.48 system-ui,sans-serif}
+main,nav{max-width:970px;margin:auto;padding:16px clamp(14px,4vw,36px)}nav,.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}nav{border-bottom:1px solid #bfd0c5}
+a{color:#09594b;text-underline-offset:.18em}nav a,summary{display:inline-flex;align-items:center;min-height:44px}
+h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.13;margin:.3em 0}h2{font-size:clamp(1.3rem,4vw,1.8rem);line-height:1.2;margin:.5em 0}
+p{margin:.5em 0}.card{padding:clamp(14px,3vw,25px);border:1px solid #c1cfc3;border-radius:12px;background:white;margin:14px 0}
+.grid{display:grid;grid-template-columns:1.16fr 1fr;gap:20px;align-items:start}.grid>*{min-width:0}.tag{color:#445e53;font-weight:650;font-size:.92em}
+svg{display:block;width:100%;height:auto;background:#f4f8f2;border-radius:10px;touch-action:manipulation}svg text{font:600 16px system-ui;paint-order:stroke;stroke:#f4f8f2;stroke-width:4px;stroke-linejoin:round}svg line,svg polyline{stroke-linecap:round;stroke-linejoin:round}
+button,select,input,textarea{font:inherit;border:1px solid #799384;border-radius:7px;max-width:100%;color:inherit;background:white}
+button,select,input{min-height:44px;padding:.38em .6em}button{cursor:pointer}button.primary{color:white;background:#176453;border-color:#176453}button:disabled{opacity:.55;cursor:default}
+textarea{width:100%;padding:8px}input[type=range]{width:100%;padding:0;accent-color:#176453}input[type=text]{width:11em}label{display:block;font-weight:650;margin-top:8px}
+details{margin:.5em 0}summary{cursor:pointer;color:#115e4b;text-decoration:underline}details[open] summary{font-weight:bold}.reply{color:#784100}.positive{color:#14644d}
+:focus-visible{outline:3px solid #94500b;outline-offset:3px}.steps{margin-top:16px;border-top:1px solid #cfdbd0;padding-top:12px}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.1}.frac>span:first-child{border-bottom:1px solid}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:5px}.card{margin:9px 0}main{padding-top:6px}svg{max-height:300px}}
+@media print{body{background:white;font-size:12pt}.card{border:none}.grid{display:block}nav,button,select,.controls,.steps,details,#record,.noprint{display:none!important}svg{width:90mm}textarea{min-height:6em}}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические методы</a><a href="/ege-profil/trainers/vectors-t2.html">ЕГЭ · векторы</a></nav>
+<main><h1>Координаты и векторы для доказательства</h1>
+<label for="stage" class="noprint">Задача</label><select id="stage" class="noprint"></select>
+<section class="card"><span class="tag" id="phase"></span><h2 id="title"></h2><p id="given"></p>
+<div class="grid"><div><svg id="figure" viewBox="0 0 400 290" role="img"></svg><p id="figStatus" class="tag" aria-live="polite"></p></div>
+<div class="controls">
+<div id="sliderBox"><label id="vl" for="v"></label><input id="v" type="range"><output id="vOut" for="v"></output></div>
+<div id="wBox" hidden><label id="wl" for="w"></label><input id="w" type="range"><output id="wOut" for="w"></output></div>
+<div id="selectBox" hidden><label id="sl" for="model"></label><select id="model"></select></div>
+<label for="plan">С чего начнёте?</label><textarea id="plan" rows="2" placeholder="Например, укажу начало и положительное направление оси…"></textarea>
+<button id="save">Записать первый ход</button><p id="firstStatus" aria-live="polite"></p></div></div>
+<div class="steps"><label for="answer" id="question"></label>
+<form class="row" id="form"><input id="answer" type="text" autocomplete="off" required><button class="primary">Проверить</button></form>
+<p id="feedback" aria-live="polite"></p><div class="row"><button id="hint">Наводящий вопрос</button><button id="repairBtn" hidden>Разобрать затруднение</button></div><p id="hintText" aria-live="polite"></p>
+<div class="card" id="repair" hidden><label for="mini" id="miniQ"></label><div class="row"><input id="mini" type="text"><button id="miniCheck">Проверить и вернуться</button></div><p id="miniStatus" aria-live="polite"></p></div>
+<label for="proof">Обоснование</label><textarea id="proof" rows="2" placeholder="Почему выбранная ось, уравнение или геометрический довод дают ответ?"></textarea>
+</div></section>
+<section class="card"><p id="record" aria-live="polite"></p><div class="row"><button id="next">Следующая задача</button><button id="print">Печать задачи</button></div>
+<details id="teacher"><summary>Репетитору</summary><p id="teacherQ"></p><button id="key">Открыть решение</button><p id="solution"></p><label for="grade">Оценка доказательства преподавателем</label><select id="grade"><option>Ещё не проверено</option><option>Нет обоснования</option><option>Остался пробел</option><option>Доказательство полное</option></select></details>
+<details><summary>Предварительные навыки</summary><p><a href="/geometry-course/atlas/coordinates.html">Координаты точек</a> · <a href="/geometry-course/atlas/vectors.html">Вектор</a> · <a href="/geometry-course/atlas/vector-basis.html">Разложение по базису</a> · <a href="./construction.html">Дополнительное построение</a></p></details></section>
+</main><script>
+"use strict";
+const lessons=[
+ {id:"arrow",phase:"Наблюдение",title:"Перенесите стрелку",given:"A(−2; 1), B(3; 4). Постройте из начала координат O вектор, равный AB. Укажите его конец щелчком по сетке или ползунками.",v:["Координата x конца", -3,7,1,1],w:["Координата y конца",-2,6,1,1],q:"Координаты конца через точку с запятой",a:[5,3],hint:"Как меняются координаты от A к B?",mini:["Точка сдвинулась от x = −4 до x = 2. Каково приращение x?",6,"Из конечной координаты вычтите начальную."],teacher:"Что при переносе стрелки сохраняется?",key:"От A к B нужно пройти 5 вправо и 3 вверх. Из O тот же вектор ведёт в точку (5; 3)."},
+ {id:"origin",phase:"Эксперимент",title:"Сдвиньте начало координат",given:"Концы отрезка в исходной системе: A(1; 2), B(5; 5). Перенесите начало в A, затем в B. Направления осей сохраняются. Какова длина отрезка в каждой системе?",select:["Начало отсчёта",["O","Исходное O"],["A","В точке A"],["B","В точке B"]],q:"Длина AB",a:[5],hint:"Сравните разности координат, а затем примените теорему Пифагора.",mini:["Вектор имеет координаты (5; 12). Какова его длина?",13,"Длина — квадратный корень из суммы квадратов координат."],teacher:"Почему при переносе начала меняются координаты концов, а разность сохраняется?",key:"Приращения координат равны 4 и 3. Вычитание координат нового начала из обоих концов сохраняет обе разности. По Пифагору AB² = 4² + 3² = 25 и AB = 5."},
+ {id:"axes",phase:"Распознавание",title:"Выберите начало на оси симметрии",given:"Равнобедренный треугольник PQR имеет основание PQ = 8. M — середина PQ. Ось x проходит через P и Q и направлена от P к Q. Выберите начало так, чтобы у R была нулевая абсцисса.",select:["Начало осей",["P","P"],["M","M"],["Q","Q"]],q:"Абсциссы P и Q через точку с запятой в найденной системе",a:[-4,4],hint:"Где проходит высота из R в равнобедренном треугольнике?",mini:["На сколько единиц нужно сдвинуться влево от центра отрезка длины 12 до его левого конца? Введите положительную длину.",6,"Разделите длину пополам."],teacher:"Что именно сделало начало в середине выгодным?",key:"Высота из вершины равнобедренного треугольника проходит через M. Выбираем M началом и ось y вдоль MR. Тогда R лежит на оси y, а абсциссы концов основания равны −4 и 4."},
+ {id:"dot",phase:"С направляющим вопросом",title:"Увидеть прямой угол по координатам",given:"Даны два ненулевых вектора a = (3; −1) и b = (1; 3). Вычислите их скалярное произведение и объясните, какой угол оно обнаруживает.",select:["Как расположить стрелки",["same","Из одного начала"],["tip","Последовательно"]],q:"Скалярное произведение a · b",a:[0],hint:"Попарно перемножьте координаты по одной и той же оси.",mini:["Для u = (2; 1), v = (1; −2) чему равна сумма попарных произведений?",0,"Сложите 2 · 1 и 1 · (−2)."],teacher:"Можно ли делать вывод об угле между векторами, если один из них нулевой?",key:"a · b = 3 · 1 + (−1) · 3 = 0. Оба вектора ненулевые, значит, угол между ними равен 90°. Их взаимный перенос не меняет направления."},
+ {id:"perpendicular",phase:"Частичная подсказка",title:"Постройте перпендикулярное направление",given:"Вектор a = (2; 3) закреплён. У вектора b = (t; −4) можно менять первую координату. Найдите t, при котором направления перпендикулярны.",v:["Первая координата t",-4,8,1,0],q:"Значение t",a:[6],hint:"Запишите скалярное произведение и приравняйте его к нулю.",mini:["Решите 3s − 15 = 0. Чему равно s?",5,"Перенесите 15 вправо и разделите на 3."],teacher:"Как убедиться в прямом угле при любом масштабе рисунка?",key:"Произведение a · b = 2t + 3 · (−4). Из условия перпендикулярности 2t − 12 = 0, откуда t = 6. Оба вектора ненулевые."},
+ {id:"equal",phase:"Самостоятельно",title:"Равноудалённая точка",given:"Даны A(−2; 0), B(4; 0). Точка C имеет координаты (t; 5). Найдите t, если CA = CB. Попробуйте решить вычислением или геометрически.",v:["Абсцисса t",-3,6,.5,-1],q:"Значение t",a:[1],mini:["Какова абсцисса середины отрезка с концами x = −4 и x = 10?",3,"Среднее арифметическое равно сумме, делённой на 2."],teacher:"Какие слагаемые исчезнут в равенстве квадратов? Какой прямой соответствует результат?",key:"Равноудалённые от A и B точки лежат на серединном перпендикуляре. Его абсцисса равна (−2 + 4) ÷ 2 = 1. Координатная проверка приводит к тому же результату: (t + 2)² + 25 = (t − 4)² + 25."},
+ {id:"projection",phase:"Замаскированный метод",title:"Где подойти к кабелю?",given:"Прямой кабель проходит через O(0; 0) и T(3; 4). От датчика P(7; 1) прокладывают кратчайший отрезок до кабеля. Найдите точку подключения H.",v:["Положение H на прямой: множитель при OT",-1,2.5,.1,.4],q:"Координаты H через точку с запятой",a:[3,4],mini:["Вектор (−4; 3) перпендикулярен вектору (3; 4). Чему равно их скалярное произведение?",0,"Перемножьте соответствующие координаты и сложите."],teacher:"Какую особенность кратчайшего отрезка можно перенести в одно уравнение?",key:"Основание перпендикуляра H имеет координаты (3s; 4s). Вектор PH = (3s − 7; 4s − 1) перпендикулярен OT. Поэтому 3(3s − 7) + 4(4s − 1) = 0, то есть 25s = 25. Получаем H(3; 4). Для любой другой точки прямой расстояние больше по теореме Пифагора."},
+ {id:"choice",phase:"Выбор способа",title:"Какая система нужна для площади?",given:"В параллелограмме диагонали длиной 10 и 14 пересекаются под углом 30°. Выберите удобный способ и найдите площадь. Можно использовать одну диагональ как ось или разбить фигуру на четыре треугольника.",select:["Вид чертежа",["plain","Две диагонали"],["axis","Ось вдоль длинной диагонали"],["four","Четыре треугольника"]],q:"Площадь параллелограмма",a:[35],mini:["Половина короткой диагонали равна 5. Какова её проекция на перпендикуляр к другой диагонали при угле 30°?",2.5,"Умножьте 5 на синус 30°."],teacher:"Для какого решения понадобится меньше неизвестных? Почему получаются четыре равновеликие части?",key:"Диагонали делятся пополам. Каждая из четырёх частей имеет стороны 5 и 7 и угол 30° или 150° между ними. Синус обоих углов равен половине. Площадь части равна 5 · 7 ÷ 4. Четыре части дают 35. Можно взять диагональ 14 за ось: каждая половина фигуры имеет высоту 5 · sin 30° = 2,5 и основание 14."},
+ {id:"space",phase:"Экзаменационная задача · стереометрия",title:"Угол между скрещивающимися прямыми",given:"У прямоугольного параллелепипеда ABCDA₁B₁C₁D₁ рёбра AB = 4, AD = 3, AA₁ = 12. Найдите косинус угла между прямыми AC и BD₁. Укажите направления и объясните выбор знака.",select:["Положение модели",["front","Вид спереди и справа"],["side","Вид справа и сверху"]],q:"Косинус угла между прямыми (можно ввести дробь)",a:[7/65],mini:["Косинус угла между выбранными векторами равен −0,6. Чему равен косинус меньшего угла между прямыми?",.6,"Меньший угол между прямыми не превосходит 90°."],teacher:"От направления какой стрелки зависит знак? Может ли от него зависеть угол между прямыми?",key:"Возьмём начало в A, оси вдоль AB, AD, AA₁. Тогда AC = (4; 3; 0), BD₁ = (−4; 3; 12). Скалярное произведение равно −7, длины равны 5 и 13. Для меньшего угла между прямыми берём модуль скалярного произведения, поэтому искомый косинус равен {7|65}."},
+ {id:"transfer",phase:"Перенос в новую задачу",title:"Где сделать отметку на ребре?",given:"В прямоугольном параллелепипеде AB = 5, AD = 7, AA₁ = 12. Точку P выбирают на ребре CC₁ так, чтобы угол между прямыми AP и B₁D был прямым. Найдите CP и докажите, что такое положение единственно.",v:["Высота точки P на ребре CC₁",0,12,.5,6],q:"Длина CP",a:[2],mini:["Если u = (1; 2; 3) и v = (−1; 2; −1), чему равно u · v?",0,"Сложите три произведения соответствующих координат."],teacher:"Почему уравнение задаёт именно точку на ребре, а не только на его продолжении?",key:"Возьмём A началом, оси вдоль трёх рёбер при A. Пусть CP = h. Тогда AP = (5; 7; h), B₁D = (−5; 7; −12). Условие перпендикулярности даёт −25 + 49 − 12h = 0. Единственный корень h = 2 лежит в отрезке от 0 до 12. Обе прямые имеют ненулевые направляющие векторы, поэтому найденное положение подходит."}
+];
+const $=id=>document.getElementById(id);
+let all={},task,state,projectClick=null;
+try{all=JSON.parse(localStorage.getItem("mx-coordinates-vectors-v1")||"{}")||{};}catch{}
+function persist(){try{localStorage.setItem("mx-coordinates-vectors-v1",JSON.stringify(all));}catch{}}
+function scalar(str){const m=String(str).trim().replace(/−/g,"-").replace(",",".").match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);return m?Number(m[1])/(m[2]===undefined?1:Number(m[2])):NaN;}
+const fmt=x=>Number(x.toFixed(2)).toLocaleString("ru-RU");
+const match=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<1e-10;
+function rich(el,text){el.replaceChildren();for(const t of text.split(/(\{\d+\|\d+\})/)){
+ if(t[0]!=="{"){el.append(document.createTextNode(t));continue;}
+ const [n,d]=t.slice(1,-1).split("|"),frac=document.createElement("span");frac.className="frac";frac.setAttribute("aria-label",n+" делённое на "+d);
+ for(const x of [n,d]){const e=document.createElement("span");e.textContent=x;frac.append(e);}el.append(frac);
+}}
+function figure(blank=false){
+ const name=task.id,v=Number(blank?task.v?.[4]:$("v").value),w=Number(blank?task.w?.[4]:$("w").value);
+ const mode=blank?task.select?.[1][0]:$("model").value, svg=$("figure");svg.replaceChildren();
+ svg.setAttribute("aria-label",task.given);projectClick=null;
+ let project, bounds;const green="#276754",ink="#233f38",rust="#b7481b",blue="#175b88";
+ function el(tag,props){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,val] of Object.entries(props))e.setAttribute(k,String(val));svg.append(e);return e;}
+ function seg(a,b,color=ink,dash="",width=2){const [x1,y1]=project(a),[x2,y2]=project(b);el("line",{x1,y1,x2,y2,stroke:color,"stroke-width":width,"stroke-dasharray":dash});}
+ function label(a,text,dx=7,dy=-8,color=ink){const [x,y]=project(a);el("text",{x:x+dx,y:y+dy,fill:color,"text-anchor":dx<0?"end":dx===0?"middle":"start"}).textContent=text;}
+ function dot(a,text,dx,dy){const [cx,cy]=project(a);el("circle",{cx,cy,r:3.4,fill:ink});if(text)label(a,text,dx,dy);}
+ function arrow(a,b,color){seg(a,b,color,"",3);const [x,y]=project(b),[x0,y0]=project(a),len=Math.hypot(x-x0,y-y0);if(len<1)return;const u=(x-x0)/len,t=(y-y0)/len;el("polygon",{points:[[x,y],[x-10*u-4*t,y-10*t+4*u],[x-10*u+4*t,y-10*t-4*u]].map(p=>p.join(",")).join(" "),fill:color});}
+ // The mark lies in the actual coordinate plane of the two perpendicular rays.
+ function square(o,a,b,size=.36){const l=a.map((x,i)=>x-o[i]),r=b.map((x,i)=>x-o[i]);const ll=Math.hypot(...l),rr=Math.hypot(...r);if(!ll||!rr)return;
+  const u=o.map((x,i)=>x+size*l[i]/ll),vv=o.map((x,i)=>x+size*r[i]/rr),corner=u.map((x,i)=>x+size*r[i]/rr);seg(u,corner,green);seg(corner,vv,green);
+ }
+ function frame(x0,x1,y0,y1){bounds=[x0,x1,y0,y1];const k=Math.min(333/(x1-x0),235/(y1-y0));
+  project=([x,y])=>[200+k*(x-(x0+x1)/2),144-k*(y-(y0+y1)/2)];
+  projectClick=(x,y)=>[(x-200)/k+(x0+x1)/2,(144-y)/k+(y0+y1)/2];}
+ function grid(o=[0,0]){
+  const [x0,x1,y0,y1]=bounds;for(let x=Math.ceil(x0);x<=x1;x++)seg([x,y0],[x,y1],"#d4dfd5","",1);
+  for(let y=Math.ceil(y0);y<=y1;y++)seg([x0,y],[x1,y],"#d4dfd5","",1);
+  seg([x0,o[1]],[x1,o[1]],green);seg([o[0],y0],[o[0],y1],green);
+  label([x1,o[1]],"x",5,-5);label([o[0],y1],"y",6,4);label(o,"0", -5,16);
+  if(o[0]+1<x1)label([o[0]+1,o[1]],"1",0,16);if(o[1]+1<y1)label([o[0],o[1]+1],"1",-4,-1);
+ }
+ const O=[0,0];let desc="";
+ if(name==="arrow"){frame(-3,7,-2,6);grid();arrow([-2,1],[3,4],blue);dot([-2,1],"A",-6,-6);dot([3,4],"B");arrow(O,[v,w],rust);dot([v,w],"K",8,15);desc="Цветная стрелка из O заканчивается в K("+fmt(v)+"; "+fmt(w)+").";}
+ if(name==="origin"){const A=[1,2],B=[5,5],orig=mode==="A"?A:mode==="B"?B:O;frame(-1,7,-1,7);grid(orig);arrow(A,B,blue);dot(A,"A",8,14);dot(B,"B",8,-7);desc="В этой системе A("+fmt(1-orig[0])+"; "+fmt(2-orig[1])+"), B("+fmt(5-orig[0])+"; "+fmt(5-orig[1])+").";}
+ if(name==="axes"){frame(-6,6,-1,6);const P=[-4,0],Q=[4,0],M=O,R=[0,4],orig=mode==="M"?M:mode==="Q"?Q:P;grid(orig);seg(P,R);seg(R,Q);seg(Q,P);seg(M,R,green,"4 4");square(M,R,Q);dot(P,"P",-8,14);dot(Q,"Q",9,14);dot(M,"M",9,22);dot(R,"R");desc="Ось x направлена вправо. Начало системы в "+mode+".";}
+ if(name==="dot"||name==="perpendicular"){const c=name==="dot"?[3,-1]:[2,3],d=name==="dot"?[1,3]:[v,-4],o2=mode==="tip"?c:O,b=o2.map((x,i)=>x+d[i]);frame(name==="dot"?-2:-4,name==="dot"?6:8,-5,4);grid();arrow(O,c,blue);arrow(o2,b,rust);label(c,"a",7,14,blue);label(b,"b",8,-8,rust);
+ if(state.solved && !blank && Math.abs(c[0]*d[0]+c[1]*d[1])<1e-9)square(o2,mode==="tip"?O:c,b);desc=name==="dot"?"Одна клетка — одна единица.":"Вектор b = ("+fmt(v)+"; −4).";}
+ if(name==="equal"){const A=[-2,0],B=[4,0],C=[v,5];frame(-4,7,-1,6);grid();seg(A,C,blue);seg(B,C,rust);dot(A,"A",-7,-7);dot(B,"B");dot(C,"C");desc="C("+fmt(v)+"; 5).";}
+ if(name==="projection"){const P=[7,1],T=[3,4],H=[3*v,4*v];frame(-4,9,-5,11);grid();seg([-3,-4],[7.5,10],blue);seg(P,H,rust);dot(T,"T",-6,-8);dot(P,"P");dot(H,"H",7,16);if(state.solved&&!blank&&match(v,1))square(H,P,O,.55);desc="H("+fmt(H[0])+"; "+fmt(H[1])+").";}
+ if(name==="choice"){
+  const A=[-7,0],B=[5*Math.cos(Math.PI/6),2.5],C=[7,0],D=B.map(x=>-x);frame(-8,8,-4,4);
+  if(mode==="four"){for(const [a,b,color] of [[A,B,"#cbe2d7"],[B,C,"#f1d8b8"],[C,D,"#cbe2d7"],[D,A,"#f1d8b8"]])el("polygon",{points:[O,a,b].map(q=>project(q).join(",")).join(" "),fill:color});}
+  if(mode==="axis")grid();for(const [a,b] of [[A,B],[B,C],[C,D],[D,A]])seg(a,b);
+  seg(A,C,blue);seg(B,D,rust);dot(O,"O",0,18);dot(A,"A",-6,-6);dot(B,"B");dot(C,"C",7,15);dot(D,"D",-8,14);
+  label([2,.4],"30°",0,-2);if(mode==="axis"){const H=[B[0],0];seg(B,H,green,"4 4");square(H,B,O);}desc="AC = 14, BD = 10.";
+ }
+ if(name==="space"||name==="transfer"){
+  const box=name==="space"?[4,3,12]:[5,7,12], [x,y,z]=box,pts={A:[0,0,0],B:[x,0,0],C:[x,y,0],D:[0,y,0],A1:[0,0,z],B1:[x,0,z],C1:[x,y,z],D1:[0,y,z]};
+  const depth=mode==="side"?[.92,.68]:[.6,.4],flat=([x,y,z])=>[x+depth[0]*y,z+depth[1]*y];
+  frame(-1,x+y*depth[0]+1,-1,z+y*depth[1]+1);const planar=project;project=v=>planar(flat(v));
+  for(const [a,b,hidden] of [["A","D",1],["D","C",1],["D","D1",1],["A","B"],["B","C"],["A","A1"],["B","B1"],["C","C1"],["A1","B1"],["B1","C1"],["C1","D1"],["D1","A1"]])seg(pts[a],pts[b],hidden?"#8b9b92":ink,hidden?"4 4":"");
+  square(pts.A,pts.B,pts.D,.65);square(pts.A,pts.B,pts.A1,.75);
+  if(name==="space"){arrow(pts.A,pts.C,blue);arrow(pts.B,pts.D1,rust);}else{const P=[x,y,v];arrow(pts.A,P,blue);arrow(pts.B1,pts.D,rust);dot(P,"P",8,-2);}
+  for(const [key,p] of Object.entries(pts)){const left=key==="A"||key==="A1"||key==="D"||key==="D1";const ln=key.replace("1","₁");dot(p,ln,left?-6:6,key.includes("1")?-5:15);}
+  desc=name==="space"?"Синим — AC, оранжевым — BD₁.":"Синим — AP, оранжевым — B₁D. CP = "+fmt(v)+".";
+ }
+ $("figStatus").textContent=desc;if(task.v)$("vOut").textContent=fmt(v);if(task.w)$("wOut").textContent=fmt(w);
+}
+function note(){const t=state.first?"Первый ход: "+state.first+(state.firstHelp?" · после помощи.":" · до подсказки."):"Первый ход пока не записан.";$("firstStatus").textContent=t;
+ const count=lessons.filter(s=>all[s.id]?.solved).length;
+ $("record").textContent="Ответ: "+(state.solved?"проверен":"ожидает решения")+". "+(state.help?"Использована помощь. ":"Без открытой помощи. ")+"Обоснование: "+state.grade+". Решено: "+count+" из 10.";
+}
+function saveFirst(text){if(!state.first && text.trim()){state.first=text.trim();state.firstHelp=state.help;persist();note();}return !!state.first;}
+function feedback(){const el=$("feedback");el.textContent=state.last||"";el.className=state.solved?"positive":"reply";$("repairBtn").hidden=!(state.errors && !state.solved);}
+function informedError(values){const id=task.id;
+ if(id==="arrow"&&values[0]===-5&&values[1]===-3)return "Получились координаты BA. Проследите путь от A к B.";
+ if(id==="origin"&&values[0]===25)return "Это квадрат длины. Что требуется сделать в конце?";
+ if(id==="axes"&&values.every(x=>x===4))return "P стоит слева от начала. Проверьте знак её абсциссы.";
+ if(id==="equal"&&values[0]===3)return "Три — расстояние от A до середины. Прибавьте его к исходной абсциссе A.";
+ if(id==="projection"&&values.length===1)return "Найдите координаты H, а не только множитель при OT.";
+ if(id==="choice"&&values[0]===70)return "Проверьте площадь одной из четырёх частей. Обе стороны этой части — половины диагоналей.";
+ if(id==="space"&&match(values[0],-7/65))return "Это косинус угла между выбранными векторами. Какой из двух смежных углов берут для прямых?";
+ if(id==="transfer"&&values[0]===-2)return "Проверьте направление вертикальной составляющей B₁D: здесь спускаются.";
+ return "Вернитесь к направлению стрелок, выбору начала или равенству, которое связывает длины.";
+}
+function defaultState(){return {plan:"",first:"",firstHelp:false,proof:"",answer:"",grade:"Ещё не проверено",errors:0,key:false,solved:false,help:false,last:""};}
+function loadLesson(){
+ task=lessons.find(x=>x.id===location.hash.slice(1))||lessons[0];state=all[task.id]=Object.assign(defaultState(),all[task.id]);
+ $("stage").value=task.id;$("phase").textContent=(lessons.indexOf(task)+1)+" / 10 · "+task.phase;
+ for(const [id,k] of [["title","title"],["given","given"],["question","q"],["teacherQ","teacher"]])$(id).textContent=task[k];
+ for(const [id,box,label] of [["v","sliderBox","vl"],["w","wBox","wl"]]){
+   const config=task[id];$(box).hidden=!config;
+   if(config){const [title,min,max,step,v]=config;$(label).textContent=title;Object.assign($(id),{min,max,step,value:state[id]??v});}
+ }
+ $("selectBox").hidden=!task.select;$("model").replaceChildren();
+ if(task.select){$("sl").textContent=task.select[0];for(const [v,t] of task.select.slice(1))$("model").add(new Option(t,v));$("model").value=state.mode||task.select[1][0];}
+ $("plan").value=state.plan;$("answer").value=state.answer;$("proof").value=state.proof;$("grade").value=state.grade;
+ $("answer").placeholder=task.a.length===2?"x; y":"Число";
+ $("save").disabled=!!state.first;$("hint").hidden=!task.hint;$("hintText").textContent="";$("teacher").open=false;$("key").disabled=!!state.key;rich($("solution"),state.key?task.key:"");
+ $("repair").hidden=true;$("miniQ").textContent=task.mini[0];$("mini").value="";$("miniStatus").textContent="";$("next").hidden=task===lessons.at(-1);
+ figure();note();feedback();
+}
+$("stage").replaceChildren(...lessons.map((s,i)=>new Option((i+1)+". "+s.title,s.id)));$("stage").onchange=()=>{location.hash=$("stage").value;};window.onhashchange=loadLesson;
+$("next").onclick=()=>{const n=lessons[lessons.indexOf(task)+1];if(n){location.hash=n.id;$("stage").focus();}};
+function changedBuild(){if(state.solved && (task.id==="arrow"||task.id==="axes")){state.solved=false;state.last="Чертёж изменён. Проверьте ответ ещё раз.";feedback();note();}}
+for(const id of ["v","w"])$(id).oninput=()=>{state[id]=Number($(id).value);changedBuild();persist();figure();};
+$("model").onchange=()=>{state.mode=$("model").value;changedBuild();persist();figure();};
+$("figure").onclick=e=>{if(task.id!=="arrow"||!projectClick)return;const svg=$("figure"),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const target=p.matrixTransform(svg.getScreenCTM().inverse());
+ const [x,y]=projectClick(target.x,target.y);$("v").value=Math.round(x);$("w").value=Math.round(y);state.v=Number($("v").value);state.w=Number($("w").value);changedBuild();persist();figure();};
+for(const id of ["plan","proof","answer"])$(id).oninput=()=>{state[id]=$(id).value;if(id==="answer"){state.solved=false;state.last="";feedback();note();}persist();};
+$("save").onclick=()=>{if(!saveFirst($("plan").value)){$("firstStatus").textContent="Запишите, какое построение или равенство используете.";$("plan").focus();}else $("save").disabled=true;};
+$("form").onsubmit=e=>{
+ e.preventDefault();const raw=$("answer").value.trim(), values=raw.split(/\s*;\s*/).map(scalar);
+ let built="",configOK=true;
+ if(task.id==="arrow"){const x=Number($("v").value),y=Number($("w").value);built="построена стрелка до ("+fmt(x)+"; "+fmt(y)+")";configOK=x===5&&y===3;}
+ if(task.id==="axes"){built="выбрано начало "+$("model").value;configOK=$("model").value==="M";}
+ if(!saveFirst($("plan").value||built)){$("firstStatus").textContent="Сначала запишите, с чего начали решение.";$("plan").focus();return;}
+ $("save").disabled=true;
+ const good=values.length===task.a.length&&values.every((x,i)=>match(x,task.a[i]));state.solved=good&&configOK;
+ if(state.solved){state.last="Ответ проверен. Обоснование оценивает преподаватель.";}
+ else if(good&&!configOK){state.last=task.id==="arrow"?"Координаты верны. Поставьте конец стрелки на сетке в указанной точке и проверьте снова.":"Абсциссы верны. На чертеже выберите подходящее начало и проверьте снова.";state.errors++;}
+ else {state.last=!values.every(Number.isFinite)?"Введите число или дробь. Для пары используйте точку с запятой.":informedError(values);state.errors++;}
+ persist();feedback();figure();note();
+};
+$("hint").onclick=()=>{state.help=true;$("hintText").textContent=task.hint;persist();note();};
+$("repairBtn").onclick=()=>{state.help=true;$("repair").hidden=false;$("mini").focus();persist();note();};
+$("miniCheck").onclick=()=>{if(!match(scalar($("mini").value),task.mini[1])){$("miniStatus").textContent=task.mini[2];return;}$("repair").hidden=true;$("hintText").textContent="Промежуточный шаг верен. Теперь проверьте исходную задачу.";$("answer").focus();};
+$("key").onclick=()=>{state.help=true;state.key=true;rich($("solution"),task.key);$("key").disabled=true;persist();note();};
+$("grade").onchange=()=>{state.grade=$("grade").value;persist();note();};
+$("print").onclick=()=>window.print();window.addEventListener("beforeprint",()=>figure(true));window.addEventListener("afterprint",()=>figure());loadLesson();
+</script></body></html>

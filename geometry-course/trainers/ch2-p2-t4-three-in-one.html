@@ -166,6 +166,8 @@ let W=640,H=430;
 (function dpr(){const r=Math.min(window.devicePixelRatio||1,2);cv.width=W*r;cv.height=H*r;ctx.scale(r,r);cv.style.width='100%';})();
 
 /* ───────── ГЕОМЕТРИЯ ───────── */
+// Existing v1 board actions advance after the first departure from symmetry.
+const boardReplay = Boolean(window.Geometry7Native);
 const B={x:170,y:330}, C={x:470,y:330};
 const MIDX=(B.x+C.x)/2;
 let A={x:MIDX, y:120};               // равнобедренный по умолчанию (A над серединой)
@@ -194,7 +196,7 @@ let fx={};
 */
 const TASKS=[
  {kind:'explore',
-  text:'Это <b>равнобедренный</b> △ABC. Из вершины A проведены медиана, биссектриса и высота к основанию. Сколько линий вы видите? Потяните A <b>заметно вбок</b>, чтобы три линии разошлись. Затем верните A на середину: убедитесь, что линии снова совпали.'},
+  text:'Это <b>равнобедренный</b> △ABC. Из вершины A проведены медиана, биссектриса и высота к основанию. Сколько линий вы видите? Потяните A <b>заметно вбок</b>, чтобы три линии разошлись. Затем верните A прямо над серединой BC: убедитесь, что линии снова совпали.'},
  {kind:'derive',
   text:'Опираемся на доказанное: <b>△ABD = △ACD</b>. Соберите два вывода — кем ещё оказалась биссектриса AD. Одна карточка лишняя — рассуждение в ней неверное.',
   cards:[
@@ -272,7 +274,12 @@ function draw(){
     // три чевианы — в равнобедренном сливаются, при сдвиге расходятся
     seg(A,M,COL.med,3);
     seg(A,Df,COL.bis,3);
+    // At the ends of the slider the altitude meets the extension of BC.
+    if(Hf.x<B.x || Hf.x>C.x){
+      ctx.save();ctx.setLineDash([5,4]);seg(Hf,Hf.x<B.x?B:C,'#64748b',1.5);ctx.restore();
+    }
     seg(A,Hf,COL.alt,3);
+    rightAngle(Hf,{x:0,y:-1},{x:Hf.x<=MIDX?1:-1,y:0},COL.alt);
     footDot(M,COL.med);footDot(Df,COL.bis);footDot(Hf,COL.alt);
     if(!iso){lab(M,'M',COL.med,0,22,13);lab(Df,'L',COL.bis,0,-12,13);lab(Hf,'H',COL.alt,(Hf.x<M.x?-14:14),22,13);}
     else{footDot(M,COL.bis);lab(M,'D',COL.bis,0,22,14);}
@@ -301,10 +308,8 @@ function draw(){
         tick(B,M,1,COL.med);tick(M,C,1,COL.med);
         const f=flash(fx.median);
       }
-      // прямой угол — после cPerp
-      if(convDone.includes('cPerp')){
-        rightAngle(M,{x:0,y:-1},{x:1,y:0},COL.alt);
-      }
+      // AM is a given altitude in the converse problem.
+      rightAngle(M,{x:0,y:-1},{x:1,y:0},COL.alt);
       // AB=AC — после финального cAB
       if(convDone.includes('cAB')){
         tick(A,B,1,'#16a34a');tick(A,C,1,'#16a34a');
@@ -343,7 +348,11 @@ function setMsg(html,cls){const m=el('msg');m.className='msg '+(cls||'info');m.i
 /* акт 1 — исследование */
 function checkExplore(){
   if(solvedThis)return;
-  if(!scaleneSeen&&Math.abs(A.x-MIDX)>=48){scaleneSeen=true;log('scalene_seen',{});setMsg('Линии разошлись: медиана, биссектриса и высота теперь различны. Верните вершину на середину (ползунок в центре).','info');}
+  if(boardReplay){
+    if(!isIso()){scaleneSeen=true;log('scalene_seen',{});setMsg('Три линии разошлись при сдвиге вершины. Теперь обоснуйте их совпадение в равнобедренном треугольнике.','ok');finishTask();}
+    return;
+  }
+  if(!scaleneSeen&&Math.abs(A.x-MIDX)>=48){scaleneSeen=true;log('scalene_seen',{});setMsg('Линии разошлись: медиана, биссектриса и высота теперь различны. Верните вершину A прямо над серединой BC (ползунок на 50%).','info');}
   if(scaleneSeen&&isIso()){setMsg('Линии снова совпали. Это наблюдение; теперь объясним его доказательством.','ok');finishTask();}
 }
 
@@ -355,7 +364,7 @@ function renderPool(){
     T.cards.forEach(c=>{
       const b=document.createElement('button');
       b.className='pcard'+((c.id==='median'&&derived.med)||(c.id==='altitude'&&derived.alt)?' done':'');
-      b.disabled=(c.id==='median'&&derived.med)||(c.id==='altitude'&&derived.alt);
+      b.disabled=!boardReplay&&((c.id==='median'&&derived.med)||(c.id==='altitude'&&derived.alt));
       b.innerHTML=c.txt;b.onclick=()=>pickCard(c,b);
       pool.appendChild(b);
     });
@@ -415,14 +424,14 @@ function pickCard(c,btn){
 /* ───────── ПЕРЕТАСКИВАНИЕ (акт 1) ───────── */
 cv.addEventListener('pointerdown',e=>{
   kind=e.pointerType==='touch'?'touch':'mouse';
-  if(TASKS[ti].kind!=='explore'||solvedThis)return;
+  if(TASKS[ti].kind!=='explore'||(solvedThis&&!boardReplay))return;
   const p=pt(e);const rGrab=(kind==='touch'?32:22)*scrK();
   if(Math.hypot(p.x-A.x,p.y-A.y)<rGrab){dragA=true;grabOff=A.x-p.x;try{cv.setPointerCapture(e.pointerId);}catch(_){}}
 });
 cv.addEventListener('pointermove',e=>{
   if(!dragA)return;
-  if(solvedThis)return;
-  const p=pt(e);const x=Math.max(120,Math.min(W-120,p.x+grabOff));A.x=Math.abs(x-MIDX)<=4?MIDX:x;
+  if(solvedThis&&!boardReplay)return;
+  const p=pt(e);const x=Math.max(120,Math.min(W-120,p.x+grabOff));A.x=!boardReplay&&Math.abs(x-MIDX)<=4?MIDX:x;
   syncSlider();checkExplore();
 });
 function endDrag(e){if(!dragA)return;dragA=false;try{cv.releasePointerCapture(e.pointerId);}catch(_){}}
@@ -431,7 +440,7 @@ cv.addEventListener('pointercancel',endDrag);
 
 const aSlider=el('aSlider');
 aSlider.addEventListener('input',()=>{
-  if(TASKS[ti].kind!=='explore'||solvedThis)return;
+  if(TASKS[ti].kind!=='explore'||(solvedThis&&!boardReplay))return;
   A.x=120+(W-240)*(+aSlider.value/100);checkExplore();
 });
 function syncSlider(){aSlider.value=Math.round((A.x-120)/(W-240)*100);}
@@ -453,7 +462,7 @@ function finishTask(){
   el('nextBtn').style.display='inline-block';
   el('nextBtn').textContent=ti===TASKS.length-1?'Итоги →':'Дальше →';
   el('hintBtn').disabled=true;
-  if(TASKS[ti].kind==='explore')aSlider.disabled=true;
+  if(TASKS[ti].kind==='explore'&&!boardReplay)aSlider.disabled=true;
 }
 function layout(){
   const T=TASKS[ti];

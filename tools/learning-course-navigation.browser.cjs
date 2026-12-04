@@ -60,7 +60,11 @@ async function navigate(page, route) {
       await page.goto(origin + '/learning/#route');
       await page.locator('[name=login]').fill(login); await page.locator('[name=password]').fill(password);
       await page.locator('#auth-form [type=submit]').click(); await page.locator('#navigation').waitFor();
-      if (await page.locator('[data-mw-close]').isVisible()) await page.locator('[data-mw-close]').click();
+      if (login === pupil.login) {
+        const welcome = page.getByRole('dialog');
+        await welcome.getByRole('button', { name: 'Пропустить знакомство' }).click();
+        await welcome.waitFor({ state: 'hidden' });
+      }
       return page;
     }
     const page = await login(pupil.login);

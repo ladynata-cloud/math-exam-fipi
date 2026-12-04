@@ -15,7 +15,8 @@ const supplements = [
   require('./preservation-supplement-651-ci.json'),
   require('./preservation-supplement-651-legacy-segments.json'),
   require('./preservation-supplement-693-board.json'),
-  require('./preservation-supplement-incident-edges.json')
+  require('./preservation-supplement-incident-edges.json'),
+  require('./preservation-supplement-810-route.json')
 ];
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 assert.equal(baseline.schemaVersion, 1);
@@ -51,6 +52,11 @@ assert.equal(legacySegmentsSupplement.task, 'FINAL651_LEGACY_VIEW_SEGMENTS_20261
 assert.deepEqual(Object.keys(legacySegmentsSupplement.files), ['ege-profil/atanasyan-10-11/model.js']);
 assert.deepEqual(Object.keys(supplements[4].files), ['geometry-course/textbook/assets/grade7-board-session.js']);
 assert.deepEqual(Object.keys(supplements[5].files), ['ege-profil/atanasyan-10-11/model.js'], 'synchronize only the generated legacy viewer');
+const gradeRoute = supplements[6];
+assert.equal(gradeRoute.sourceCommit, '229222e32e49440d0b594597c8e9779f23fa4097');
+assert.equal(gradeRoute.task, 'ATANASYAN_7_8_ROUTE_BOARD_20261201');
+assert.deepEqual(Object.keys(gradeRoute.files), ['geometry-course/textbook/assets/grade7-board-session.js']);
+assert.deepEqual(Object.keys(gradeRoute.additions), ['geometry-course/textbook/assets/grade-routes.js']);
 const sphere = require('./preservation-sphere-414.json');
 const { ids: sphereIds } = require('../stereo-textbook/additional414-baseline.cjs');
 assert.deepEqual(Object.keys(sphere.additions).sort(), [...sphereIds].map(id => 'stereo-course/textbook/lessons/' + id + '.json').sort());
@@ -88,7 +94,25 @@ const approvedAreaFiles = {
   "geometry-course/textbook/data/area-similarity-lessons.json": "a03d352a79dda749b3ed61d60c1ac40460a4a4e5f5eabdccaadd4bbe9401aa43",
   "geometry-course/textbook/data/midpoint-lessons.json": "e61b548a9e236e0d8dcabb90dc0ca2820b8dd344fb3b6c85a1e9faf9427dbe71"
 };
-const newGroups = {geometry_textbook: approvedAreaFiles, stereo_textbook: {...sphere.additions, ...extraCards}};
+// Task 893 now states the non-vertex hypothesis before the learner starts.
+// Keep the released unit's original binding and accept only the new exact unit.
+const midpointCorrection = {
+  file: 'geometry-course/textbook/data/midpoint-lessons.json',
+  beforeSHA256: 'e61b548a9e236e0d8dcabb90dc0ca2820b8dd344fb3b6c85a1e9faf9427dbe71',
+  afterSHA256: 'fc19090cb07916adcea019d2adfe75f4cbc672741a2cf3e3af6ff069dae19454'
+};
+assert.equal(approvedAreaFiles[midpointCorrection.file], midpointCorrection.beforeSHA256);
+const newGroups = {geometry_textbook: {...approvedAreaFiles, ...gradeRoute.additions}, stereo_textbook: {...sphere.additions, ...extraCards}};
+const viewportStyle = 'geometry-course/textbook/assets/style.css';
+function restoreViewportSelector(bytes) {
+  // #828 allows the grade navigation between the course nav and textbook.
+  const selector = '.course-nav:has(~ #textbook-app .textbook-lesson-header)';
+  const css = bytes.toString('utf8');
+  assert.equal(css.split(selector).length, 2, 'expected one reviewed textbook navigation selector');
+  const restored = Buffer.from(css.replace(selector, '.course-nav:has(+ #textbook-app .textbook-lesson-header)'));
+  assert.equal(hash(restored), 'b7f5ef3408a2cd8c0fe82ba33f5a3bddc076b6b7bd6dd5f5424f6f9406dedee5', 'restore the exact pre-828 textbook stylesheet');
+  return restored;
+}
 function verify(group, read = file => fs.readFileSync(path.join(root, file)), extra = []) {
   const files = [...new Set(group.paths.flatMap(filesAt).concat(extra))].filter(file => !group.excluded.includes(file)).sort();
   const additions = newGroups[group.group] || {};
@@ -96,9 +120,11 @@ function verify(group, read = file => fs.readFileSync(path.join(root, file)), ex
   for (const file of Object.keys(additions)) assert(files.includes(file), 'required reviewed addition: ' + file);
   const digest = crypto.createHash('sha256');
   for (const file of files) {
-    const current = hash(read(file)), chain = amendmentChains[file];
+    const bytes = read(file);
+    const current = hash(file === viewportStyle ? restoreViewportSelector(bytes) : bytes), chain = amendmentChains[file];
     if (Object.hasOwn(additions, file)) {
-      assert.equal(current, additions[file], 'exact reviewed new source: ' + file);
+      const expected = file === midpointCorrection.file ? midpointCorrection.afterSHA256 : additions[file];
+      assert.equal(current, expected, 'exact reviewed new source: ' + file);
       continue;
     }
     if (chain) {
@@ -137,4 +163,13 @@ for (const group of baseline.groups.filter(group => newGroups[group.group])) {
   const sample = Object.keys(newGroups[group.group])[0];
   assert.throws(() => verify(group, file => file === sample ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
 }
-console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, negativeControls: 2 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));
+const geometryGroup = baseline.groups.find(group => group.group === 'geometry_textbook');
+const stylesheet = fs.readFileSync(path.join(root, viewportStyle), 'utf8');
+const readModifiedStyle = css => file => file === viewportStyle ? Buffer.from(css) : fs.readFileSync(path.join(root, file));
+assert.throws(() => verify(geometryGroup, readModifiedStyle(stylesheet + '\n')), /restore the exact pre-828 textbook stylesheet/);
+assert.throws(() => verify(geometryGroup, readModifiedStyle(stylesheet.replace('.course-nav:has(~ #textbook-app', '.course-nav:has(> #textbook-app'))), /expected one reviewed textbook navigation selector/);
+const routeFile = Object.keys(gradeRoute.additions)[0];
+for (const amended of [routeFile, midpointCorrection.file]) {
+  assert.throws(() => verify(geometryGroup, file => file === amended ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
+}
+console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, negativeControls: 4 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));

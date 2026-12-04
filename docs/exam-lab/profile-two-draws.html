@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Два извлечения · MathExam</title>
+<meta name="robots" content="noindex"><style>
+:root{color-scheme:light;--ink:#172e36;--muted:#405b64;--line:#afc6c8;--teal:#006553;--paper:#fffef8;--bg:#eaf1ec}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.45 system-ui,sans-serif}main{width:min(100%,710px);margin:auto;padding:clamp(12px,4vw,32px)}header{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:1rem;font-weight:700;color:var(--muted)}header b{color:var(--teal)}article{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3.5vw,30px)}h1{font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.12;margin:0 0 1rem}h1:focus{outline:none}.slots input::placeholder{font:14px system-ui,sans-serif;color:#405b64}h2{font-size:1.24rem;margin:1rem 0 .5rem}p{margin:.6rem 0}button,input,textarea{font:inherit}button{border:1px solid var(--teal);border-radius:10px;min-height:44px;padding:.45rem .8rem;background:white;color:var(--teal);font-weight:650;cursor:pointer}button.primary{background:var(--teal);color:white}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d56a15;outline-offset:3px}input,textarea{border:1px solid #647f84;border-radius:7px;background:white;color:var(--ink);padding:.4rem;min-width:0}textarea{width:100%;resize:vertical;min-height:54px}input{text-align:center}label{display:block}form{margin:.8rem 0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}.slots{display:inline-grid;grid-template-rows:auto auto;align-items:center;justify-items:stretch;width:6rem;grid-template-rows:auto 3px auto;gap:.16rem}.slots input{width:100%;font:1.35rem Georgia,serif}.slots input:first-child{border-radius:7px 7px 2px 2px}.slots:before{content:none}.slots input:last-child{border-radius:2px 2px 7px 7px}.frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;line-height:1.05;vertical-align:middle;font:1.2em/1.05 Georgia,serif}.frac span:first-child{border-bottom:2px solid;padding:0 .22em .1em}.frac span:last-child{padding:.08em .22em 0}.slots i{height:3px;background:var(--ink)}.math{font:1.35rem/1.7 Georgia,serif}.rack{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:.65rem 0}.chip{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#f8cfc3;color:#632813;border:2px solid #ad6042;font-weight:800}.chip.b{background:#d6e7fa;border-color:#3674a1;color:#163f59}.chip.empty{background:transparent;border:2px dashed #93a5a1;color:transparent}.chip.draw{min-height:44px;width:44px;height:44px;padding:0}.legend{font-size:.92rem;color:var(--muted)}.panel,.feedback{background:#edf5ed;border-inline-start:4px solid var(--teal);border-radius:4px;padding:.6rem .8rem;margin:.8rem 0}.feedback:empty{display:none}.muted{color:var(--muted)}.choice{margin-top:.6rem}.count{width:4rem}.row{display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap}.row label{font-size:1rem}.row input{display:block}.progress{margin-top:.8rem}.sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}.wrap{overflow-wrap:anywhere}#dec{width:8rem}details{margin:.8rem 0}summary{cursor:pointer;color:var(--teal);font-weight:650}li{margin:.45rem 0}hr{border:0;border-top:1px solid var(--line);margin:1rem 0}[hidden]{display:none!important}
+</style></head><body><main><header><b>MathExam</b><span id="stage"></span></header><article id="card"></article></main>
+<script type="application/json" id="cases">
+[
+{"id":"bag","title":"Жетоны из мешка","n":5,"g":3,"back":false,"condition":"В мешке 3 красных и 2 синих жетона. На ощупь они одинаковы. Случайно достают два жетона по очереди. Первый в мешок не возвращают.","question":"Какова вероятность, что хотя бы один жетон окажется красным?","good":"К","bad":"С","labels":"К — красный, С — синий","firstBad":"первый жетон синий","badCount":"Синих","item":"жетонов","opposite":"оба жетона синие","twice":"оба жетона красные","removal":"синий жетон"},
+{"id":"replace","title":"Тот же мешок","n":5,"g":3,"back":true,"condition":"В мешке снова 3 красных и 2 синих жетона. Теперь после первого случайного извлечения жетон возвращают и перемешивают содержимое. Затем достают второй.","question":"Какова теперь вероятность получить хотя бы один красный жетон?","good":"К","bad":"С","labels":"К — красный, С — синий","firstBad":"первый жетон синий","badCount":"Синих","item":"жетонов","opposite":"оба жетона синие","twice":"оба жетона красные","removal":"синий жетон"},
+{"id":"parts","title":"Проверка деталей","n":5,"g":2,"back":false,"condition":"Из пяти деталей две бракованные, остальные исправны. Контролёр случайно выбирает две различные детали одну за другой. Все пары различных деталей равновероятны.","question":"Какова вероятность обнаружить хотя бы одну бракованную деталь?","good":"Б","bad":"И","labels":"Б — бракованная, И — исправная","firstBad":"первая деталь исправна","badCount":"Исправных","item":"деталей","opposite":"обе детали исправны","twice":"обе детали бракованные","removal":"исправную деталь"},
+{"id":"tickets","title":"Билеты для двоих","n":5,"g":1,"back":false,"condition":"В коробке пять одинаковых на ощупь билетов. Один выигрышный. Два участника по очереди случайно вытягивают по одному билету, каждый оставляет свой билет себе.","question":"Какова вероятность, что хотя бы один участник выиграет?","good":"В","bad":"П","labels":"В — выигрышный, П — пустой","firstBad":"первый билет пустой","badCount":"Пустых","item":"билетов","opposite":"оба билета пустые","twice":"оба билета выигрышные","removal":"пустой билет"},
+{"id":"tickets-back","title":"Две попытки в лотерее","n":5,"g":1,"back":true,"condition":"В лототроне пять билетов, один выигрышный. Билет выбирают случайно, записывают результат, возвращают и перемешивают. Затем проводят ещё одно такое же извлечение.","question":"Какова вероятность получить хотя бы один выигрыш за две попытки?","good":"В","bad":"П","labels":"В — выигрышный, П — пустой","firstBad":"первый билет пустой","badCount":"Пустых","item":"билетов","opposite":"оба извлечённых билета пустые","twice":"оба извлечённых билета выигрышные","removal":"пустой билет"}
+]
+</script>
+<script>
+'use strict';
+const cases=JSON.parse(document.getElementById('cases').textContent);
+let pack;
+const card=document.getElementById('card'), by=id=>document.getElementById(id);
+const results=[];
+let index=0, c, mode, turns, helps, firstIdea, firstAnswer, firstReason, firstModel, simulation, heldIndex;
+const frac=(a,b)=>'<span class="frac" aria-label="'+a+' из '+b+'"><span>'+a+'</span><span>'+b+'</span></span>';
+const lens=()=>{const bad=c.n-c.g, next=c.back?bad:bad-1, total=c.back?c.n:c.n-1;return {bad,next,total,num:c.n*total-bad*next,den:c.n*total}};
+function equal(a,b,num,den){return a*BigInt(den)===b*BigInt(num)}
+function readValue(){
+ if(mode==='fraction'){
+  const a=by('num').value.trim(),b=by('den').value.trim();
+  if(!/^\d{1,12}$/.test(a)||!/^\d{1,12}$/.test(b)||BigInt(b)===0n)return null;
+  return [BigInt(a),BigInt(b),a+' / '+b];
+ }
+ const value=by('dec').value.trim().replace(',','.');
+ if(!/^(?:\d{1,10}(?:\.\d{1,10})?|\.\d{1,10})$/.test(value))return null;
+ const [whole,part='']=value.split('.');return [BigInt((whole||'0')+part),10n**BigInt(part.length),value.replace('.',',')];
+}
+function simple(a,b){let x=a,y=b;while(y){[x,y]=[y,x%y]}return [a/x,b/x]}
+function showFeedback(message){by('feedback').textContent=message}
+function switchMode(next){mode=next;by('fraction-fields').hidden=mode!=='fraction';by('dec').hidden=mode!=='decimal';by('notation').textContent=mode==='fraction'?'Десятичная запись':'Обыкновенная дробь';}
+function renderCase(){
+ c=pack[index];turns={answer:0,reason:0};helps=0;firstIdea='';firstAnswer='';firstReason='';firstModel=false;simulation=0;heldIndex=-1;
+ by('stage').textContent=pack.length>1?'Задача '+(index+1)+' из '+pack.length:'Самостоятельная задача';
+ card.innerHTML='<h1 tabindex="-1">'+c.title+'</h1><p>'+c.condition+'</p><p><strong>'+c.question+'</strong></p><div id="startModel"></div><div id="work"></div><p class="feedback" id="feedback" aria-live="polite"></p><div id="aid"></div><div id="result"></div>';
+ if(['bag','replace'].includes(c.id)){
+  by('startModel').innerHTML='<div class="rack" aria-hidden="true">'+Array.from({length:c.n},(_,i)=>'<span class="chip '+(i<c.g?'':'b')+'">'+(i<c.g?c.good:c.bad)+'</span>').join('')+'</div><p class="legend">'+c.labels+'</p>';
+ }
+ by('work').innerHTML='<form id="ans"><label for="idea">С чего начнёшь?</label><textarea id="idea" maxlength="300" placeholder="Запиши первый шаг своими словами"></textarea><h2>Вероятность</h2><div class="bar"><div class="slots" id="fraction-fields"><input id="num" inputmode="numeric" aria-label="Числитель" placeholder="числитель"><i></i><input id="den" inputmode="numeric" aria-label="Знаменатель" placeholder="знаменатель"></div><input id="dec" aria-label="Десятичная вероятность" inputmode="decimal" hidden><button type="button" id="notation"></button><button class="primary">Проверить</button></div><button class="choice" id="stuck" type="button">Пока не знаю, как считать</button></form>';
+ switchMode('fraction');by('notation').onclick=()=>{switchMode(mode==='fraction'?'decimal':'fraction');by(mode==='fraction'?'num':'dec').focus()};
+ by('stuck').onclick=()=>{const idea=by('idea').value.trim();if(!idea){showFeedback('Запиши, что ты уже знаешь или где возник вопрос.');by('idea').focus();return}
+  turns.answer++;if(turns.answer===1){firstAnswer='Пока не знаю';firstIdea=idea}
+  assistance('Какое сочетание двух предметов точно не подходит по условию? Проверь, осталось ли хотя бы что-то ещё за пределами события.');
+ };
+ by('ans').onsubmit=e=>{e.preventDefault();checkAnswer()};
+ card.querySelector('h1').focus();
+}
+function correction(a,b){
+ const {bad,next,total,den}=lens(),otherNext=c.back?bad-1:bad,otherTotal=c.back?c.n-1:c.n;
+ if(equal(a,b,c.n*otherTotal-bad*otherNext,c.n*otherTotal))return 'Посмотри, что делают с первым предметом. Состав перед вторым извлечением остался прежним или изменился?';
+ if(equal(a,b,bad*next,den))return 'Какое событие ты посчитал? Сравни его с тем, о котором спрашивают.';
+ const exactly=2*c.g*bad;
+ if(equal(a,b,exactly,den) && !equal(a,b,lens().num,den))return 'Входит ли случай «'+c.twice+'» в слова «хотя бы один»?';
+ if(a>b)return 'Вероятность лежит между нулём и единицей. Проверь, как ты посчитал подходящие пары и все возможные пары.';
+ if(equal(a,b,2*c.g,c.n))return 'Можно ли просто сложить вероятности двух попаданий? Проверь, есть ли исход, который оказался посчитан дважды.';
+ return 'Перечитай слова «хотя бы один». Какие исходы подходят? Какие останутся за пределами этого события?';
+}
+function assistance(text){
+ helps=Math.max(helps,1);showFeedback(text);
+ by('aid').innerHTML='<button type="button" id="model">Разложить предметы перед вторым выбором</button><div id="modelArea"></div>';
+ by('model').onclick=()=>{helps=2;simulation=0;showModel()};
+}
+function checkAnswer(){
+ const idea=by('idea').value.trim(),v=readValue();if(!idea){showFeedback('Сначала запиши свой первый шаг. Можно написать «пока не знаю».');by('idea').focus();return}
+ if(!v){showFeedback(mode==='fraction'?'Впиши целые числа в оба поля. Знаменатель должен быть больше нуля.':'Впиши число, например 0,5.');return}
+ const [a,b,shown]=v;turns.answer++;if(turns.answer===1){firstAnswer=shown;firstIdea=idea}
+ const {num,den}=lens();if(!equal(a,b,num,den)){assistance(correction(a,b));return}
+ by('aid').replaceChildren();by('startModel').replaceChildren();showFeedback('');
+ by('work').innerHTML='<h2>Проверь модель второго выбора</h2><p>Предположим, '+c.firstBad+'. Сколько предметов доступно непосредственно перед вторым извлечением?</p><form id="modelCounts"><div class="row"><label>'+c.badCount+'<input class="count" id="next" inputmode="numeric"></label><label>Всего '+c.item+'<input class="count" id="total" inputmode="numeric"></label><button class="primary">Проверить состав</button></div></form>';
+ by('next').focus();by('modelCounts').onsubmit=e=>{e.preventDefault();checkReason()};
+}
+function checkReason(){
+ const a=by('next').value.trim(),b=by('total').value.trim();
+ if(!/^\d{1,3}$/.test(a)||!/^\d{1,3}$/.test(b)){showFeedback('Впиши два целых количества предметов.');return}
+ const {next,total}=lens(),correct=Number(a)===next&&Number(b)===total;turns.reason++;
+ if(turns.reason===1){firstReason=a+' из '+b;firstModel=correct}
+ if(!correct){assistance('Проследи один предмет от первого извлечения до второго. Посчитай по отдельности все доступные предметы и предметы нужного вида.');return}
+ finish();
+}
+function showModel(){
+ const area=by('modelArea');if(!area)return;
+ let chips='';for(let i=0;i<c.n;i++){const bad=i>=c.g,held=i===heldIndex&&simulation===1;
+ if(bad&&simulation===0)chips+='<button type="button" class="chip b draw" data-index="'+i+'" aria-label="Вынуть '+c.removal+'">'+c.bad+'</button>';
+ else chips+='<span class="chip '+(bad?'b ':'')+(held?'empty':'')+'" aria-hidden="true">'+(bad?c.bad:c.good)+'</span>'}
+ area.innerHTML='<div class="panel"><strong>'+(simulation===0?'Нажми на '+c.removal:simulation===1&&c.back?'Первый предмет вынут. Что предписано перед вторым выбором?':'Посчитай предметы, доступные для второго извлечения.')+'</strong><div class="rack">'+chips+'</div><div class="legend">'+c.labels+'</div>'+(simulation===1&&c.back?'<button id="putBack">Вернуть и перемешать</button>':'')+'</div>';
+ area.querySelectorAll('.draw').forEach(button=>button.onclick=()=>{heldIndex=Number(button.dataset.index);simulation=1;showModel()});
+ if(by('putBack'))by('putBack').onclick=()=>{simulation=2;showModel()};
+}
+function finish(){
+ const {bad,next,total,num,den}=lens(),[x,y]=simple(num,den);
+ results.push({title:c.title,answer:firstAnswer,idea:firstIdea,reason:firstReason,independent:turns.answer===1&&firstModel&&helps===0,help:helps,answers:turns.answer,models:turns.reason});
+ by('work').replaceChildren();by('aid').replaceChildren();showFeedback('');
+ by('result').innerHTML='<h2>Ответ '+frac(x,y)+'</h2><p>Противоположное событие — '+c.opposite+'. Для него сначала подходят '+bad+' из '+c.n+', затем '+next+' из '+total+'.</p><div class="math">1 − '+frac(bad,c.n)+' · '+frac(next,total)+' = '+frac(x,y)+'</div><p class="muted">'+(results.at(-1).independent?'Число и состав верны с первой попытки без подсказки.':'Задача завершена после исправления или подсказки.')+'</p><button id="continue" class="primary">'+(index+1<pack.length?'Следующая задача':'Посмотреть запись работы')+'</button>';
+ by('continue').focus();by('continue').onclick=()=>{if(++index<pack.length)renderCase();else summary()};
+}
+function summary(){
+ by('stage').textContent='Итог';card.innerHTML='<h1>Запись работы</h1><p>Покажи учителю свой первый ход. Его обоснование проверяется на занятии.</p><div id="rows"></div>';
+ results.forEach(r=>{const s=document.createElement('section');s.innerHTML='<hr><h2></h2><p class="idea wrap"></p><p class="evidence"></p><p class="muted"></p>';s.querySelector('h2').textContent=r.title;s.querySelector('.idea').textContent='Первый ход: '+r.idea;const ev=s.querySelector('.evidence');ev.append('Первый ответ: ');
+ const pair=r.answer.match(/^(\d+) \/ (\d+)$/);if(pair){const display=document.createElement('span');display.innerHTML=frac(pair[1],pair[2]);ev.append(display)}else ev.append(r.answer);
+ ev.append('. Первый состав: '+r.reason+'.');s.querySelector('.muted').textContent='Попытки: ответ — '+r.answers+', состав — '+r.models+'. Помощь: '+['без подсказки','вопрос','наглядная модель'][r.help]+'.';by('rows').append(s)});
+}
+function openRoute(){
+ const selected=cases.find(item=>item.id===location.hash.slice(1));
+ pack=selected?[selected]:cases.filter(item=>['bag','replace','parts'].includes(item.id));
+ if(!pack.length)pack=[...cases];
+ index=0;results.length=0;renderCase();
+}
+addEventListener('hashchange',openRoute);
+openRoute();
+</script></body></html>

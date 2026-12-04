@@ -144,6 +144,16 @@ function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TI
 function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
+// Board v1 records the ordinal of each control. Keep its original controls
+// and completion rule so previously saved room actions still reach their target.
+const boardReplay = Boolean(window.Geometry7Native);
+const compareReason = document.getElementById('compareReason');
+if (boardReplay) {
+  compareReason.remove();
+  document.getElementById('alignBtn').remove();
+  document.getElementById('neqBtn').textContent = '✕ Треугольники не равны';
+}
+
 /* ───────── ТРЕУГОЛЬНИКИ (локальные координаты, вершина A — в начале) ───────── */
 const TRI_A=[{x:0,y:0},{x:150,y:0},{x:58,y:-98}];     // AB=150, AC≈114, ∠A≈59°
 const LEN_AC=Math.hypot(TRI_A[2].x,TRI_A[2].y);
@@ -326,10 +336,11 @@ function doFlip(){
 function sayNotEqual(){
   if(solvedThis)return;
   if(!T().equal){
+    if(boardReplay){succeed(true);return;}
     if(flipAnim)return;
     if(!comparisonReady()){setMsg('Сначала совместите A с A₁ и сторону AB с A₁B₁. При необходимости переверните фигуру или воспользуйтесь кнопкой помощи.','warn');return;}
     alignExactly();
-    document.getElementById('compareReason').hidden=false;
+    compareReason.hidden=false;
     setMsg('Посмотрите на обе вершины C. Выберите причину, по которой эти треугольники не совпадают.','info');
   }
   else{mistakes++;log('neq_wrong');
@@ -338,7 +349,7 @@ function sayNotEqual(){
 function comparisonReady(){const v=vMatch();return !flipAnim&&mov.k===T().T.k&&v[0]&&v[1];}
 function alignExactly(){const p=tgtPts(),b=T().m[1];mov.x=p[0].x;mov.y=p[0].y;mov.a=Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x)-Math.atan2(b.y,b.x*mov.k);}
 function helpAlign(){if(solvedThis||flipAnim)return;hintsUsed++;log('align_help');alignExactly();setMsg('Стороны AB совмещены. Проверьте направление другой стороны и при необходимости переверните фигуру.','info');tryFinish();}
-function chooseReason(reason){if(solvedThis||T().equal)return;if(!comparisonReady()){document.getElementById('compareReason').hidden=true;setMsg('Верните совмещение стороны AB.','warn');return;}if(reason!==T().arcAt){mistakes++;log('reason_wrong',{reason});setMsg('Посмотрите, в какой вершине отмечен угол и где лежат две отмеченные стороны.','err');return;}document.getElementById('compareReason').hidden=true;log('reason_ok',{reason});succeed(true);}
+function chooseReason(reason){if(solvedThis||T().equal)return;if(!comparisonReady()){compareReason.hidden=true;setMsg('Верните совмещение стороны AB.','warn');return;}if(reason!==T().arcAt){mistakes++;log('reason_wrong',{reason});setMsg('Посмотрите, в какой вершине отмечен угол и где лежат две отмеченные стороны.','err');return;}compareReason.hidden=true;log('reason_ok',{reason});succeed(true);}
 function tryFinish(){
   if(solvedThis||flipAnim)return;
   if(mov.k!==T().T.k||!vMatch().every(v=>v))return;
@@ -355,7 +366,8 @@ function succeed(byNeq){
   sb.style.display='block';
   const pr=document.getElementById('proof');pr.innerHTML='<b>Вывод.</b> '+T().done;pr.style.display='block';
   document.getElementById('hintbox').style.display='none';
-  setMsg(byNeq?'Вы совместили сторону и назвали причину несовпадения. Это контрпример, а не просто впечатление от рисунка.':'Все три пары соответственных вершин совпали.','ok');
+  const result = byNeq ? (boardReplay ? 'В этих треугольниках вершины C не совпадают.' : 'Вы совместили сторону и назвали причину несовпадения.') : 'Все три пары соответственных вершин совпали.';
+  setMsg(result,'ok');
   const nb=document.getElementById('nextBtn');
   nb.style.display='inline-block';
   nb.textContent=ti<TASKS.length-1?'Следующая →':'Итоги →';
@@ -373,7 +385,7 @@ function initTask(keepStats){
   document.getElementById('successBar').style.display='none';
   document.getElementById('proof').style.display='none';
   document.getElementById('hintbox').style.display='none';
-  document.getElementById('compareReason').hidden=true;
+  compareReason.hidden=true;
   document.getElementById('nextBtn').style.display='none';
   document.getElementById('flipBtn').disabled=!t.flip;
   document.getElementById('neqBtn').style.display=t.neq?'inline-block':'none';

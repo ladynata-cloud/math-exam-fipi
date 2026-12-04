@@ -113,14 +113,19 @@ def is_lesson_funnel(script):
     return attrs == {"defer": None, "src": "/assets/lesson-funnel.js?v=20261026"} and not text.strip()
 
 
-def static_topic_scripts(scripts):
+def static_topic_scripts(scripts, relative=None):
     # The article still renders entirely without JavaScript. Only the existing
     # observer and the exact, deferred navigator data/widget pair may execute.
+    # Five existing topic pages may additionally load one exact local enhancement;
+    # the article, fallback explanation and links remain static without JS.
     if scripts and is_lesson_funnel(scripts[0]):
         scripts = scripts[1:]
     urls = ("/assets/assistant/navigator-data.js?v=20261105-site1",
             "/assets/assistant/navigator-widget.js?v=20261105-site1")
-    return len(scripts) == 2 and all(
+    live_topics = set(TOPICS) - {"topics/index.html"}
+    if relative in live_topics:
+        urls += ("/assets/live-search-entry.js?v=20261201b",)
+    return len(scripts) == len(urls) and all(
         attrs == {"defer": None, "src": url} and not body.strip()
         for (attrs, body), url in zip(scripts, urls))
 
@@ -173,7 +178,30 @@ def check_public_canonical_signals(root=ROOT):
     return checked, redirects
 
 
+def check_social_previews():
+    for route, image_name, image_type in (
+        ("lessons/index.html", "lessons-social.jpg", "image/jpeg"),
+        ("topics/sechenie-kuba/index.html", "cube-social.png", "image/png"),
+    ):
+        page = Page((ROOT / route).read_text(encoding="utf-8"))
+        url = public_url(route)
+        image = urljoin(url, image_name)
+        expected = {
+            "og:url": url, "og:image": image, "og:image:type": image_type,
+            "og:image:width": "1200", "og:image:height": "630",
+            "twitter:card": "summary_large_image", "twitter:image": image,
+        }
+        for key, value in expected.items():
+            require(page.meta.get(key) == [value], f"{route}: invalid {key}")
+        for field in ("title", "description", "image:alt"):
+            values = page.meta.get("og:" + field, [])
+            require(len(values) == 1 and values[0].strip(), f"{route}: missing social {field}")
+            require(page.meta.get("twitter:" + field) == values, f"{route}: inconsistent social {field}")
+        require(local_path(image).is_file(), f"{route}: missing preview image")
+
+
 def run(base=None):
+    check_social_previews()
     canonical_count, redirect_count = check_public_canonical_signals()
     # Catch generated public pages that lose their canonical on a later rebuild.
     # The existing sitemap policy still excludes technical and alternate routes.
@@ -218,8 +246,11 @@ def run(base=None):
         if relative in TOPICS:
             require(page.h1 == 1, label + "one H1")
             require(len(page.ids) == len(set(page.ids)), label + "duplicate DOM IDs")
-            require(static_topic_scripts(page.scripts),
-                    label + "expected only the optional funnel observer and the exact deferred navigator pair")
+            require(static_topic_scripts(page.scripts, relative),
+                    label + "expected exact deferred public scripts; one scoped live model on five topic pages")
+            if relative != "topics/index.html":
+                require(text.count('data-live-lesson="') == 1 and 'class="me-live-fallback"' in text,
+                        label + "one live model and a static explanation")
             require(page.schemas, label + "missing breadcrumbs")
             graph = page.schemas[0]["@graph"]
             crumb = next(node for node in graph if node.get("@type") == "BreadcrumbList")

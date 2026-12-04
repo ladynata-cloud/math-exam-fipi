@@ -9,3 +9,12 @@
 .topic-guide-body [data-guide-readout]{font-size:1rem;font-variant-numeric:tabular-nums}
 .topic-guide-controls{display:flex;flex-wrap:wrap;gap:.4rem}
 @media print{[data-pogorelov-topic-guide]{display:none}}
+
+.sine-model svg { display: block; width: min(100%, 320px); height: auto; }
+.sine-model .sine-angle { stroke: #a53e12; stroke-width: 5; }
+.sine-model .sine-picked { stroke: var(--teal); stroke-width: 7; }
+.sine-choices { display: flex; gap: .5rem; margin-top: .5rem; }
+.sine-choices button { min-height: 44px; min-width: 52px; }
+.sine-model [data-observation]:empty { margin: 0; }
+.sine-transfer { margin-top: 1rem; border-top: 1px solid var(--line); }
+.sine-transfer h4 { font-size: 1.15rem; margin-bottom: .5rem; }
