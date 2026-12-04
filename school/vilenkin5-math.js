@@ -3,7 +3,8 @@
 const FAMILIES={
  'fraction-parts':'parts','fraction-line':'parts','fraction-same-compare':'compare','fraction-unit-compare':'compare','fraction-kind':'parts','fraction-same-add':'add','fraction-same-sub':'subtract','fraction-sharing':'divide','mixed-extract':'parts','mixed-convert':'parts','mixed-add':'add','mixed-subtract':'subtract','mixed-borrow':'subtract','whole-minus-fraction':'subtract','fraction-equivalent':'equivalent','fraction-convert':'equivalent','fraction-reduce':'equivalent','fraction-reduce-check':'equivalent','fraction-lcd':'equivalent','fraction-compare':'compare','fraction-add':'add','fraction-subtract':'subtract','fraction-brackets':'subtract','fraction-times-int':'multiply','fraction-multiply':'multiply','fraction-cancel':'multiply','mixed-multiply':'multiply','fraction-area':'multiply','fraction-part':'multiply','fraction-remain':'subtract','fraction-of-remainder':'multiply','reciprocal':'divide','fraction-divide-int':'divide','fraction-divide':'divide','mixed-divide':'divide','fraction-unit-rate':'divide','whole-from-fraction':'divide','whole-from-remainder':'divide','whole-two-parts':'divide','review-fractions':'divide'
 };
-function generate(id,seed,M,old,C){
+function revisedPlacePrompts(id){return id==='v5f-place-value'||id==='v5f-decimal-place';}
+function generate(id,seed,M,old,C,previousPlacePrompts=false){
  const k=id.slice(4),R=M.rng(seed*4201+[...k].reduce((s,c)=>s+c.charCodeAt(0)*19,1709)),pick=xs=>xs[R(0,xs.length-1)],q=M.q,F=M.fmt,add=M.add,sub=M.sub,mul=M.mul,div=M.div,N=x=>typeof x==='object'?x.n/x.d:x,D=x=>String(N(x)).replace('.',',');
  const a=R(2,9),b=R(2,8),c=R(2,6);let data={key:k,a,b,c},steps=[],errors=[],answer,prompt,model={kind:'v5lab',family:'number'},format='';
  const S=(p,z,why,extra)=>steps.push({prompt:p,answer:z,why,hints:[why,extra||p],v6Full:true}),T=(p,z,f,raw)=>{prompt=p;answer=z;if(f)model={kind:'v5lab',family:f};Object.assign(data,raw||{});},E=(value,text,remedy)=>errors.push({value,text,remedy:remedy?'v5f-'+remedy:''});
@@ -18,7 +19,24 @@ function generate(id,seed,M,old,C){
  }
  case 'place-value':case 'place-build':case 'place-neighbors':{
   const digits=[a,0,b,c],n=1000*a+10*b+c;data.digits=digits;data.n=n;
-  if(k==='place-value'){const pos=R(0,3),units=[1000,100,10,1];T(`Каков вклад цифры ${digits[pos]} в разряде ${['тысяч','сотен','десятков','единиц'][pos]} числа ${n}?`,digits[pos]*units[pos],'number',{pos});S('Сколько единиц в одном таком разряде?',units[pos],'Разряд определяет вес цифры.');S('Какую цифру умножаем на этот вес?',digits[pos],'Цифра может быть нулём.');}
+  if(k==='place-value'){
+   const pos=R(0,3),units=[1000,100,10,1],name=['тысяч','сотен','десятков','единиц'][pos];
+   if(previousPlacePrompts){
+    T(`Каков вклад цифры ${digits[pos]} в разряде ${name} числа ${n}?`,digits[pos]*units[pos],'number',{pos});
+    S('Сколько единиц в одном таком разряде?',units[pos],'Разряд определяет вес цифры.');
+    S('Какую цифру умножаем на этот вес?',digits[pos],'Цифра может быть нулём.');
+   }
+   else if(pos===3){
+    T(`Какая цифра стоит в разряде единиц числа ${n}?`,digits[pos],'number',{pos});
+    S(prompt,answer,'Посмотри на крайнюю правую цифру числа.');
+   }
+   else{
+    const group=['одна тысяча','одна сотня','один десяток'][pos];
+    T(`Какое значение имеет цифра в разряде ${name} числа ${n}?`,digits[pos]*units[pos],'number',{pos});
+    S(`Сколько единиц составляет ${group}?`,units[pos],'Считаем единицы в одной группе. Число таких групп узнаем по цифре.');
+    S(`Какая цифра стоит в разряде ${name}?`,digits[pos],'Посмотри в нужный столбец таблицы. Цифра может быть нулём.');
+   }
+  }
   else if(k==='place-build'){T(`Запиши число: ${a} тысячи, 0 сотен, ${b} десятков и ${c} единиц.`,n,'number');S('Вклад тысяч?',a*1000,'Умножь число тысяч на тысячу.');S('Вклад десятков?',b*10,'Не теряй нулевой разряд сотен.');E(a*100+b*10+c,'Пропущен ноль сотен: тысячи стали сотнями.','place-value');}
   else{const center=a*1000;T(`Запиши предыдущее и следующее натуральные числа для ${center} через точку с запятой.`,[center-1,center+1],'number',{center});S('На сколько соседние натуральные числа отличаются?',1,'Делаем один шаг по числовому ряду.');S('Предыдущее число?',center-1,'Вычитаем единицу с переходом через нули.');}break;
  }
@@ -101,7 +119,13 @@ function generate(id,seed,M,old,C){
   else{const g=M.gcd(n,den),nn=n/g,dd=den/g,factor=k==='fraction-reduce-check'?a*c:a;T(`Сократи ${nn*factor}/${dd*factor} до несократимой дроби.`,q(nn,dd),'fraction',{num:nn*factor,den:dd*factor});format='reduced-fraction';S('Наибольший общий делитель числителя и знаменателя?',factor,'Можно делить постепенно или сразу на НОД.');S('Новый знаменатель после деления на НОД?',dd,'На этот же делитель делится и числитель.');}break;
  }
  case 'decimal-place':case 'decimal-fraction':case 'decimal-zeros':case 'decimal-compare':case 'decimal-between':{
-  if(k==='decimal-place'){const num=a*1000+b*100+c;T(`Каков вклад цифры ${c} в числе ${D(q(num,1000))}? Запиши её значение десятичной дробью.`,q(c,1000),'decimal',{num,scale:1000});S('Какой это разряд: десятые, сотые или тысячные?','тысячные','После запятой считаем три позиции.');S('Знаменатель дроби этого разряда?',1000,'Цифра показывает число тысячных.');}
+  if(k==='decimal-place'&&previousPlacePrompts){
+   const num=a*1000+b*100+c;
+   T(`Каков вклад цифры ${c} в числе ${D(q(num,1000))}? Запиши её значение десятичной дробью.`,q(c,1000),'decimal',{num,scale:1000});
+   S('Какой это разряд: десятые, сотые или тысячные?','тысячные','После запятой считаем три позиции.');
+   S('Знаменатель дроби этого разряда?',1000,'Цифра показывает число тысячных.');
+  }
+  else if(k==='decimal-place'){const num=a*1000+b*100+c;format='decimal';T(`Какое значение имеет цифра в разряде тысячных числа ${D(q(num,1000))}? Запиши ответ десятичной дробью.`,q(c,1000),'decimal',{num,scale:1000});S('Какая цифра стоит в разряде тысячных?',c,'Найди третью цифру после запятой.');S('Сколько тысячных составляет одну целую?',1000,'Чтобы записать найденное число тысячных дробью, поставь 1000 в знаменателе.');}
   else if(k==='decimal-fraction'){const num=a*10+c;T(`Запиши ${D(q(num,1000))} обыкновенной несократимой дробью.`,q(num,1000),'decimal',{num,scale:1000});format='reduced-fraction';S('Знаменатель до сокращения?',1000,'В записи три знака после запятой, включая ведущий ноль.');S('Числитель до сокращения?',num,'Сколько всего тысячных?');}
   else if(k==='decimal-zeros'){const x=q(a*10+b,10);T(`Записи ${D(x)} и ${D(x)}00 равны? Ответь да или нет.`,'да','decimal',{x});S('Меняется ли значение при добавлении нулей справа после запятой? Ответь да или нет.','нет','Десятые можно раздробить на сотые.');S('Одна десятая — сколько сотых?',10,'Смена записи сохраняет величину.');}
   else if(k==='decimal-compare'){const x=q(a,10),y=q(a*10-c,100);T(`Сравни ${D(x)} и ${D(y)}. Введи <, > или =.`,'>','decimal',{x,y});S('Сколько сотых в первом числе?',a*10,'Десятые переводим в сотые.');S('Сколько сотых во втором?',a*10-c,'Теперь можно сравнить целые количества сотых.');}
@@ -170,8 +194,17 @@ function generate(id,seed,M,old,C){
  default:throw Error('No V5 generator: '+k);
  }
  if(FAMILIES[k]){model.family='fraction';model.op=FAMILIES[k];}
- model.data=data;return {prompt,answer,steps,errors,answerFormat:format,model,data,v6Full:true,v5Full:true};
+ model.data=data;
+ const task={prompt,answer,steps,errors,answerFormat:format,model,data,v6Full:true,v5Full:true};
+ if(previousPlacePrompts)task.previousPlacePrompts=true;
+ else if(k==='place-value'&&data.pos===3)task.singleGuidedAnswer=true;
+ return task;
 }
-function install(M,C){const old=M.generate;M.generate=(id,seed)=>id.startsWith('v5f-')?generate(id,seed,M,old,C):old(id,seed);}
+function install(M,C){
+ const old=M.generate;
+ M.revisedPlacePrompts=revisedPlacePrompts;
+ M.previousPlaceTask=(id,seed)=>revisedPlacePrompts(id)?generate(id,seed,M,old,C,true):null;
+ M.generate=(id,seed)=>id.startsWith('v5f-')?generate(id,seed,M,old,C):old(id,seed);
+}
 const API={generate,install,FAMILIES};if(typeof module!=='undefined'&&module.exports)module.exports=API;else{root.WorkshopV5Math=API;install(root.WorkshopMath,root.WorkshopCurriculum);}
 })(typeof window!=='undefined'?window:globalThis);

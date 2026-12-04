@@ -7,10 +7,67 @@ const page=await browser.newPage({viewport:{width:1280,height:900}});page.setDef
 const go=async(route)=>{await page.goto(base+'#'+route);await page.locator('h1').waitFor();};
 const answerFor=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem(WorkshopState.KEY)),t=WorkshopMath.generate(s.last.skill,s.last.seed),fmt=a=>Array.isArray(a)?a.map(fmt).join(';'):typeof a==='object'?WorkshopMath.fmt(a):String(a);return t.answerFormat==='prime-factors'?t.answer.join('*'):fmt(t.answer);});
 await go('course/vilenkin5');assert.equal(await page.locator('.v5-unit-card').count(),53);assert.equal(await page.locator('.v5-fraction-links a').count(),8);assert.equal(await page.locator('.v5-achievement.unlocked').count(),0);await page.locator('#v5-search').fill('запят');assert(await page.locator('#v5-search-results a').count()>3);
+// Captured with the previous published generator. The last lesson and the other
+// lesson share one store. A single rejected legacy scene used to hide both.
+const previous=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/vilenkin5-place-progress-v1.json'),'utf8'));
+const savedContext=await browser.newContext();
+try{
+ const saved=await savedContext.newPage();await saved.goto(base+'#course/vilenkin5');
+ await saved.evaluate(({workshop,quality})=>{
+  localStorage.setItem(WorkshopState.KEY,JSON.stringify(workshop));
+  localStorage.setItem(Vilenkin5Quality.key,JSON.stringify(quality));
+ },previous);
+ await saved.reload();
+ const records=await saved.evaluate(()=>Vilenkin5Quality.exportState().records);
+ assert.deepEqual(records,previous.quality.records);
+ await saved.locator('[data-cmd="resume-vilenkin"]').first().click();
+ assert.equal(await saved.locator('#answer').inputValue(),'2');
+ assert.deepEqual(await saved.evaluate(()=>Vilenkin5Quality.getState().scene.firstWrong),{value:'9',step:1});
+ await saved.locator('#answer-form button').click();await saved.locator('[data-cmd=next]').click();
+ await saved.locator('#answer').fill('2');await saved.locator('#answer-form button').click();
+ await saved.reload();
+ const restored=await saved.evaluate(()=>({scene:Vilenkin5Quality.getState().scene,records:Vilenkin5Quality.exportState().records}));
+ assert.deepEqual(restored.scene.answers,['1','2','2']);assert(restored.scene.correct);
+ assert.deepEqual(restored.records['v5f-place-build:learn'],previous.quality.records['v5f-place-build:learn']);
+ // Re-importing only the workshop file must not attach a first attempt from the other wording.
+ await saved.evaluate(({workshop,quality})=>{
+  const id='v5f-place-value';
+  const fresh=Vilenkin5Quality.freshScene(id,'learn',1);
+  Object.assign(fresh,{attempt:1,firstAttempt:{value:'8',correct:false,assisted:false},savedInput:'8'});
+  quality.records[id+':learn']=fresh;
+  localStorage.setItem(WorkshopState.KEY,JSON.stringify(workshop));
+  localStorage.setItem(Vilenkin5Quality.key,JSON.stringify(quality));
+ },previous);
+ await saved.goto(base+'#course/vilenkin5');await saved.reload();
+ await saved.locator('[data-cmd="resume-vilenkin"]').first().click();
+ assert.equal(await saved.locator('#answer').inputValue(),'2');
+ assert.equal(await saved.evaluate(()=>Vilenkin5Quality.getState().scene.firstAttempt),null);
+}finally{await savedContext.close();}
+const mirror=await browser.newContext();
+try{
+ const viewer=await mirror.newPage();await viewer.goto(origin+'/trainers/vilenkin5.html');await viewer.waitForFunction(()=>!!window.__vilenkin5Board);
+ const same=await viewer.evaluate(scene=>{__vilenkin5Board.applyState(scene);return __vilenkin5Board.getState();},previous.board);
+ assert.deepEqual(same,previous.board);
+ await viewer.locator('#answer').fill('2');await viewer.locator('#answer-form button').click();
+ assert(await viewer.evaluate(()=>__vilenkin5Board.getState().scene.correct));
+ assert.equal(await viewer.evaluate(()=>localStorage.length),0);
+}finally{await mirror.close();}
 const ids=await page.evaluate(()=>WorkshopCurriculum.pathById.vilenkin5.ids);
 for(const [index,id]of ids.entries()){
- await go('lesson/'+id);await page.locator('#model svg, #model table, #model .arithmetic-model, #model .g5-lab, #model .v5q-equality').first().waitFor();assert.equal(await page.locator('.v6-worked li').count(),3,id+' theory');
- const answers=await page.evaluate(id=>{const t=WorkshopMath.generate(id,0),fmt=a=>Array.isArray(a)?a.map(fmt).join(';'):typeof a==='object'?WorkshopMath.fmt(a):String(a);return [...t.steps,t].map(s=>s.answerFormat==='prime-factors'?s.answer.join('*'):s.answerFormat==='decimal'?(Number.isInteger(typeof s.answer==='object'?s.answer.n/s.answer.d:s.answer)?(typeof s.answer==='object'?s.answer.n/s.answer.d:s.answer)+'.0':fmt(s.answer)):fmt(s.answer));},id);
+ await go('lesson/'+id);await page.locator('#model svg, #model table, #model .arithmetic-model, #model .g5-lab, #model .v5q-equality, #model .v5-place, #model .v5-equivalence').first().waitFor();assert.equal(await page.locator('.v6-worked li').count(),3,id+' theory');
+ const answers=await page.evaluate(id=>{
+  const task=WorkshopMath.generate(id,0);
+  const fmt=a=>Array.isArray(a)?a.map(fmt).join(';'):typeof a==='object'?WorkshopMath.fmt(a):String(a);
+  const parts=id==='v5f-place-value'&&task.data.pos===3?[task]:[...task.steps,task];
+  return parts.map(part=>{
+   if(part.answerFormat==='prime-factors')return part.answer.join('*');
+   if(part.answerFormat==='decimal'){
+    const value=typeof part.answer==='object'?part.answer.n/part.answer.d:part.answer;
+    return Number.isInteger(value)?value+'.0':String(value);
+   }
+   return fmt(part.answer);
+  });
+ },id);
  for(const [i,a]of answers.entries()){await page.locator('#answer').fill(a);await page.locator('#answer-form button').click();assert.equal(await page.locator('.feedback.error').count(),0,id+' step '+i);if(i<answers.length-1)await page.locator('[data-cmd=next]').click();}
  if((index+1)%30===0)console.log('V5 guided flows',index+1);
 }
