@@ -11,6 +11,16 @@
     data.chart='lines'; data.lines=lines; return data;
   }
   function figure(data) {
+    if (data.chart === 'fraction') {
+      const [a, b, d] = data.rows[0];
+      const difference = d === 0 ? '<mi>x</mi>' :
+        '<mrow><mo>(</mo><mi>x</mi><mo>' + (d < 0 ? '+' : '−') +
+        '</mo><mn>' + Math.abs(d) + '</mn><mo>)</mo></mrow>';
+      const shared = '<mn>' + b + '</mn><mo>·</mo>';
+      return '<math display="block" style="font-size:1.4em;margin:0.75em 0"><mfrac>' +
+        '<mrow><mn>' + a + '</mn><mo>·</mo>' + shared + '<msup>' + difference + '<mn>2</mn></msup></mrow>' +
+        '<mrow>' + shared + difference + '</mrow></mfrac></math>';
+    }
     if (data.chart === 'rectangle') {
       const [height, first, second] = data.rows[0], width = first+second;
       const scale = Math.min(180/width,82/height);
@@ -168,10 +178,10 @@
   });
   lesson(18,'В дроби с ненулевым знаменателем можно разделить числитель и знаменатель на общий ненулевой множитель. Исходные исключения сохраняются.',s=>{
     const a=2+s, b=2+s%4, d=s-5, x=d+1+s%3;
-    return example('Дана дробь a·b·(x−d)² / [b·(x−d)]. Один и тот же множитель x−d встречается в числителе и знаменателе.',['a','b','d','Значение x'],[[a,b,d,x]],[
+    return example('Значения для этого варианта подставлены в дробь под таблицей.',['a','b','d','Значение x'],[[a,b,d,x]],[
       q('При каком x дробь не определена?',d,'Приравняй b·(x−d) к нулю.','Коэффициент b положителен. Проверяй исходный знаменатель.'),
       q('Вычисли дробь при x из таблицы.',a*(x-d),'После сокращения остаётся a·(x−d). Подставь указанное x.','Сокращаются b и только один из двух множителей x−d.'),
       q('При каком допустимом x значение дроби равно '+(a*(s+2))+'?',d+s+2,'Реши a·(x−d)='+a*(s+2)+', затем проверь исходный знаменатель.','Раздели на a, прибавь d и проверь, что x отличается от d.')
-    ]);
+    ],'fraction');
   });
 })();

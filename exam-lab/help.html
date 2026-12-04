@@ -1,0 +1,132 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Не получается первый ход · MathExam</title>
+<style>
+:root{font:18px/1.5 system-ui,sans-serif;color:#1b3438;background:#f6f6ef}*{box-sizing:border-box}body{margin:0}main{max-width:820px;margin:auto;padding:24px clamp(13px,4vw,38px) 54px}nav{display:flex;gap:1em;flex-wrap:wrap}a{color:#086153;text-underline-offset:.15em}header{margin:2rem 0 1.3rem}h1,h2{font-family:Georgia,serif;line-height:1.1;margin:0 0 .55rem}h1{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.045em}h2{font-size:1.5rem}p{margin:.55rem 0}.work{border:1px solid #c2cfc7;background:white;border-radius:16px;padding:clamp(12px,3vw,24px)}label{display:block;font-weight:700}select,button{font:inherit;color:inherit;border:1px solid #94aaa3;border-radius:8px;padding:.5rem;background:white}select{max-width:100%;width:100%;margin:.35rem 0 1.1rem}.list{display:grid;gap:.55rem}.list button{text-align:left;cursor:pointer}button[aria-pressed=true]{background:#dcece4;border-color:#477569}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bc7017;outline-offset:3px}button:hover{background:#eff4ed}#talk{border-top:1px solid #c2cfc7;margin-top:1.15rem;padding-top:1.1rem}#question,#cue{font-size:1.15rem}#action{background:#edf5ee;border-left:4px solid #076452;margin:.8rem 0;padding:.65rem .85rem}#go{display:inline-block;padding:.6rem .85rem;color:white;background:#076452;border-radius:8px;text-decoration:none;font-weight:650}small{display:block;color:#486061;margin-top:1rem}.fine{font-size:.88rem;color:#4d5e5c}
+#experiment{padding:.7rem;background:#f5f8f5;margin:.6rem 0}#circle{max-width:360px;width:100%;max-height:235px;display:block;cursor:crosshair;touch-action:manipulation}#circle text{font:12px system-ui;fill:#25433d}#experiment input{accent-color:#076452;max-width:100%}.tools{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.tools label{font-size:.92rem}
+#caseWork{border-top:1px solid #c2cfc7;margin-top:1rem;padding-top:1rem}#caseWork input{font:inherit;border:1px solid #789088;border-radius:6px;padding:.45rem;width:6em}#caseWork button,#caseWork summary,.caseLinks a{min-height:44px}.caseLinks a,#caseWork summary{display:inline-flex;align-items:center;margin-right:1rem}#caseWork summary{cursor:pointer;color:#086153}#caseWork form{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}#caseWork form label{flex-basis:100%}#caseWork output{display:block;color:#175748}#caseWork .fine{margin-top:.7rem}[hidden]{display:none!important}
+</style><link rel="canonical" href="https://mathexam.space/exam-lab/help.html">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head><body><main><nav><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Карта лабораторий</a><a href="#errors">Найти по ошибке</a></nav>
+<header><h1>Не получается первый ход</h1><p>Найдите свою задачу и выберите фразу, которая похожа на вашу попытку.</p></header>
+<section class="work"><div id="topicPanel"><label for="topic">Над чем вы работаете?</label><select id="topic"></select>
+<div id="prompts" class="list" aria-label="Что вызывает затруднение"></div></div>
+<div id="caseChooser" hidden><label for="caseSelect">Что произошло при решении?</label><select id="caseSelect"><option value="">Выберите свою ошибку</option></select><a id="backTopics" href="#profile13">Вернуться к выбору задачи</a></div>
+<section id="caseWork" hidden aria-labelledby="caseTitle"><h2 id="caseTitle" tabindex="-1">Проверьте на маленьком примере</h2>
+<form id="caseForm"><label for="caseNumber" id="caseQuestion"></label><input id="caseNumber" type="text" inputmode="numeric" autocomplete="off"><button type="submit">Проверить</button><button type="button" id="caseHint">Нужен вопрос</button></form>
+<p><output id="caseFeedback" aria-live="polite"></output></p>
+<div id="caseFollow" hidden><div class="caseLinks" data-path="count" hidden><a href="./methods/similarity.html#5">Вычислить отрезок хорды</a><a href="./methods/similarity.html#6">Новая проверка · высота</a></div>
+<div class="caseLinks" data-path="height" hidden><a href="./methods/area-symmetry.html#1">Передвинуть основание высоты</a><a href="./methods/area-symmetry.html#6">Новая проверка · параллелограмм</a></div>
+<div class="caseLinks" data-path="roots" hidden><a href="./methods/substitution.html#guided">Вернуть обе точки на прямой</a><a href="./methods/substitution.html#solo">Новая проверка · обратная замена</a></div>
+<div class="caseLinks" data-path="example" hidden><a href="./methods/examples.html#recognise">Подобрать исключение</a><a href="./methods/examples.html#choose">Новая проверка · верна ли гипотеза?</a></div>
+<div class="caseLinks" data-path="boundary" hidden><a href="./methods/parameters.html#step-4">Исследовать выколотый конец</a><a href="./methods/parameters.html#step-6">Новая проверка · график с изломом</a></div>
+<div class="caseLinks" data-path="midpoint" hidden><a href="./methods/construction.html#point">Построить точку за серединой</a><a href="./methods/construction.html#perpendicular">Новая проверка · медиана и прямой угол</a></div>
+<details id="caseTeacher"><summary>Репетитору · возможная причина</summary><p id="caseReason"></p><p id="caseTeacherTip"></p></details>
+<p class="fine">Первое упражнение помогает исправить шаг. Второе дайте на новом условии и отдельно отметьте, понадобилась ли помощь.</p></div></section>
+<section id="talk" hidden><h2 tabindex="-1" id="talkTitle">Вопрос к вашей попытке</h2><p id="question"></p><div id="experiment" hidden><svg id="circle" viewBox="0 0 280 208" role="img" aria-label="Единичная окружность с координатными осями"><path d="M32 104H247M140 7V200" fill="none" stroke="#91a69f"/><circle cx="140" cy="104" r="84" fill="none" stroke="#274e46" stroke-width="2.5"/><line id="level" x1="35" x2="244" stroke="#ad522a" stroke-width="2"/><text x="249" y="107">x</text><text x="146" y="12">y</text><text x="143" y="118">0</text><text x="227" y="118">1</text><text x="120" y="22">1</text><g id="dots"></g><circle id="pointer" r="4" fill="white" stroke="#123f63" stroke-width="2"/></svg><div id="marking"><p class="fine">Отметьте точки щелчком на рисунке. С клавиатуры выберите x стрелками и нажмите «Отметить».</p><div class="tools"><label for="cx">x = <output id="xLabel">0</output></label><input id="cx" type="range" min="-10" max="10" value="0"><button id="mark">Отметить</button><button id="undo">Убрать последнюю</button></div><button id="verify">Готово, проверить</button></div><p aria-live="polite" id="circleStatus"></p><div id="heights" hidden><label for="cy">Попробуйте другую высоту y = <output id="yLabel">0,6</output></label><input id="cy" type="range" min="-10" max="10" value="6"></div></div><div class="list" id="replies"><button id="realized"></button><button id="stuck">Пока не вижу. Нужен шаг поменьше.</button></div>
+<div id="action" hidden><p id="cue" aria-live="polite"></p></div>
+<p><a id="go">Проверить идею на задаче</a></p><small>Для учёта самостоятельности отметьте эту помощь в протоколе урока. В лаборатории отдельно учитываются подсказки, открытые на её странице.</small></section></section>
+<p class="fine">Вопросы и подсказки подготовлены для этих задач. Выбор реплик остаётся на устройстве.</p>
+</main><script>
+'use strict';
+const topics={"profile13":"Профиль №13 · Две стрелки","profile14":"Профиль №14 · Двугранный угол","profile17":"Профиль №17 · Хорды","oge25":"ОГЭ №25 · Ворота на ограде","base21":"База №21 · Число и перевёртыш","rescue":"Профиль №2 · Поворот вектора","strategies":"Математические стратегии"};
+const dialogues=[{"topic":"oge25","trigger":"Нашёл короткий путь на глаз","q":"Если передвинуть ворота между двумя проверенными точками, что гарантирует, что путь не станет ещё короче?","reply":"Проверка точек этого не гарантирует","cue":"Попробуйте назвать расстояние между двумя неподвижными точками, которое будет нижней границей длины пути при любом положении ворот.","smaller":"Передвиньте ворота совсем немного. Проверьте, изменились ли оба звена ломаной.","href":"oge25.html#lesson"},{"topic":"oge25","trigger":"Прямая пересекает ограду за разрешённым участком","q":"Поставьте мысленно ворота в точку пересечения. Какое условие задачи надо проверить прежде, чем записывать ответ?","reply":"Точка должна попасть на открытый участок","cue":"Отметьте на одной прямой свободное пересечение и оба конца разрешённого участка. В какую сторону можно приближаться к пересечению? Обоснуйте выбор.","smaller":"Перепишите границы разрешённых значений HM под своим рисунком.","href":"oge25.html#transfer"},{"topic":"profile13","trigger":"Одинаковый синус — значит одинаковые углы?","q":"На единичной окружности проведите горизонталь на высоте 0,6 и отметьте все её пересечения с окружностью.","reply":"Я отметил все пересечения","cue":"Почему у этой прямой не может быть третьего пересечения с окружностью? Проверьте также высоты +1 и −1. Затем объясните, почему вы рассмотрели все положения стрелок.","smaller":"Ведите карандаш слева направо по горизонтали на высоте 0,6; ставьте точку каждый раз, когда она встречает окружность.","href":"profile13.html#lesson"},{"topic":"profile13","trigger":"Один угол пришёл из двух серий","q":"На числовой прямой вы отметили две разные точки или на одно место положили две метки?","reply":"Метки совпали","cue":"Проверьте совпавшее значение в исходном уравнении и обведите соответствующую точку один раз. Продолжите отбор для остальных точек.","smaller":"Запишите два полученных значения рядом и приведите их к одному знаменателю.","href":"profile13.html#transfer"},{"topic":"profile14","trigger":"Кажется, T всегда посередине","q":"Если бы высота основания из B и медиана совпали, какими были бы длины AB и BC?","reply":"Они должны были бы быть равными","cue":"Сверьте это требование с условием. Затем на виде сверху определите, к какой стороне надо опустить высоту.","smaller":"Нарисуйте треугольник с двумя разными катетами и выделите его гипотенузу.","href":"profile14.html#lesson"},{"topic":"profile14","trigger":"Не понимаю, какое расстояние относится к наклону опоры","q":"Представьте тень наклонного отрезка KT при свете строго сверху. В какую точку попадёт K на настиле?","reply":"В основание опоры E","cue":"Нарисуйте тень всего KT. Какой отрезок в полученном прямоугольном треугольнике лежит напротив угла при T?","smaller":"Проведите вертикаль от верхушки опоры до настила и подпишите её нижний конец.","href":"profile14.html#transfer"},{"topic":"profile17","trigger":"Не понимаю, как сумма длин появляется на одном отрезке","q":"Если длинный отрезок действительно складывается из двух коротких, где по отношению к его концам должна находиться точка стыка?","reply":"Между концами","cue":"На черновике отметьте на длинном отрезке кусок, равный одной хорде. Какое равенство осталось обосновать для второго куска?","smaller":"Нарисуйте прямой отрезок и отметьте внутри точку X. Запишите его длину как сумму двух частей.","href":"profile17.html#lesson"},{"topic":"profile17","trigger":"В новой задаче нет окружности","q":"Выпишите углы при вершинах S и Q четырёхугольника PQRS из условия. Как связаны эти противоположные углы?","reply":"В сумме они дают развёрнутый угол","cue":"Вспомните обратный признак вписанного выпуклого четырёхугольника. Проверьте порядок вершин перед применением.","smaller":"Поставьте отметку у данного угла в 120° и у угла равностороннего треугольника при S.","href":"profile17.html#transfer"},{"topic":"base21","trigger":"Перебираю все трёхзначные числа подряд","q":"Оставьте крайние цифры прежними. При изменении десятков на одну единицу на сколько изменится каждое из двух чисел?","reply":"Оба меняются на десять","cue":"Сравните новую разность со старой. Какие две цифры теперь стоит связать в первую очередь?","smaller":"Напишите под исходным числом его перевёртыш так, чтобы столбцы одинаковых разрядов совпали.","href":"base21.html#lesson"},{"topic":"base21","trigger":"Нашёл несколько разностей, но не знаю, все ли","q":"Можете упорядочить найденные разности по разности цифр на одном табло?","reply":"Каждый разрыв цифр даёт одну разность","cue":"Запишите наименьший и наибольший положительный разрыв для двух ненулевых цифр. Как получить каждый промежуточный разрыв?","smaller":"Напишите над разрядами первого табло буквы a и b, а над разрядами второго поменяйте их местами.","href":"base21.html#transfer"},{"topic":"rescue","trigger":"Подставляю координаты B и C вместо координат стрелки","q":"Если сдвинуть оба конца стрелки на одну клетку вправо, что изменится в самой стрелке?","reply":"Её длина и направление останутся такими же","cue":"Выпишите начало и конец. Посчитайте, сколько клеток и куда надо пройти по каждой оси от начала до конца.","smaller":"Нарисуйте короткую стрелку вправо и рядом такую же стрелку, начинающуюся в другой точке.","href":"rescue.html#lesson"},{"topic":"rescue","trigger":"После поворота дрона знак смещения теряется","q":"Дрон должен сместиться влево. Каким будет знак изменения его горизонтальной координаты?","reply":"Отрицательным","cue":"Запишите два перемещения отдельными парами со знаками. Как проверить, что стрелки перпендикулярны?","smaller":"На горизонтальной оси поставьте две отметки, двигаясь от первой налево. Сравните их координаты.","href":"rescue.html#transfer"},{"topic":"strategies","trigger":"Несколько неудачных ходов кажутся доказательством","q":"Можно ли из неудачи нескольких маршрутов узнать, что случится при всех возможных следующих ходах?","reply":"Нужно общее свойство","cue":"Сравните два разрешённых изменения. По какому модулю ни одно из них не меняет остатка?","smaller":"Выпишите два изменения за один ход отдельно, сохраняя их знаки.","href":"strategies.html?method=mod#lesson"},{"topic":"strategies","trigger":"Плотный календарь выглядит оптимальным","q":"При фиксированном числе тренировок сколько промежутков между соседними тренировками надо разместить?","reply":"Промежутков на один меньше","cue":"Подпишите под каждым промежутком наименьшее расстояние между его концами. Сколько дней требуется от первой тренировки до последней?","smaller":"Отметьте на линии три тренировочных дня и сосчитайте промежутки между соседними отметками.","href":"strategies.html?method=gap#transfer"}];
+const errorCases=[
+ {id:'count',say:'Пропорцию записал, а вычисленная длина не проходит проверку',probe:'Длины дали равенство 4x = 36. Какое число надо подставить вместо x?',answer:9,ask:'Какое действие отменит умножение на 4? Проверьте ответ обратным умножением.',ok:'Вычисление верно. Вернитесь к исходной пропорции и проверьте отдельно порядок сторон.',reason:'Если способ составить пропорцию верен, затруднение может быть вычислительным. Неверный ответ сам по себе не устанавливает причину.',teacher:'Попросите ученика проверить своё число умножением до того, как он поменяет чертёж или пропорцию.'},
+ {id:'height',say:'Для площади беру наклонную сторону, когда высота за пределами фигуры',probe:'От вершины до прямой основания провели перпендикуляр длиной 4 и наклонный отрезок длиной 5. Какую длину подставить как высоту?',answer:4,ask:'На каком отрезке у основания отмечен прямой угол? Продолжите прямую основания в обе стороны.',ok:'Высота выбрана верно. Проверьте это же правило на рисунке с вынесенной точкой H.',reason:'Возможен пробел в понятии расстояния от точки до прямой. Ученик также мог не разглядеть отметку прямого угла.',teacher:'Дайте повернуть лист. Попросите показать основание и перпендикуляр прежде, чем называть длины.'},
+ {id:'roots',say:'После замены квадратом у меня остаётся только один корень',probe:'Точка x находится на числовой прямой на расстоянии 2 от числа 3. Сколько разных положений у x?',answer:2,ask:'Отметьте число 3. Отсчитайте по два деления в каждом из двух направлений.',ok:'Вы учли оба направления. В исходной задаче проверьте количество прообразов у каждого значения замены.',reason:'Возможно, требуется предварительный навык: восстановление точки по расстоянию. Иногда второй корень теряется только при переписывании.',teacher:'Попросите назвать обе точки вслух и отдельно разобрать случай нулевого расстояния.'},
+ {id:'example',say:'Три подходящих примера кажутся доказательством правила',probe:'Про все натуральные числа высказали утверждение. Сколько подходящих под условие исключений достаточно, чтобы его опровергнуть?',answer:1,ask:'Если допустимое число нарушает правило, сохранится ли слово «все», как бы много примеров ни подошло?',ok:'Одного исключения достаточно. Проверьте ещё, что ваш пример действительно удовлетворяет всем условиям.',reason:'Возможна ошибка выбора метода: проверка нескольких случаев подменяет общее доказательство. Отдельно проверяется принадлежность контрпримера нужному множеству.',teacher:'Попросите назвать условие и вывод утверждения. Для контрпримера нужно выполнить условие и нарушить вывод.'},
+ {id:'boundary',say:'Интервал нашёл, а включать ли граничное значение — не знаю',probe:'Для x ≥ 0 рассматривают x² = a. Сколько допустимых решений при a = 0?',answer:1,ask:'Подставьте граничное значение прямо в исходное уравнение и проверьте ограничение для каждого полученного x.',ok:'На этом уровне есть одна точка. В новом уравнении отдельно проверьте, открыт ли конец графика.',reason:'Ученик мог выбрать верный метод разбиения на интервалы и пропустить проверку самих границ. Возможна также путаница между строгим и нестрогим условием.',teacher:'Замените x ≥ 0 на x > 0 в том же примере. Попросите объяснить, что именно исчезло.'},
+ {id:'midpoint',say:'Продлеваю медиану за середину, но не знаю, где остановиться',probe:'Точка N лежит за M на луче AM. Длина AM равна 5. Какой должна быть MN, чтобы M была серединой AN?',answer:5,ask:'Отметьте на одной прямой A, M, N. Какие именно две части должны быть равны?',ok:'Равные половины построены. Теперь проверьте, какой новый треугольник это позволяет использовать.',reason:'Возможно, отсутствует опора на определение середины отрезка. Если две длины названы верно, затруднение может быть в поиске подходящего вспомогательного треугольника.',teacher:'Попросите обозначить отрезки одинаковыми штрихами и назвать равные углы при пересечении прямых.'}
+];
+const $=id=>document.getElementById(id);
+let active=null, marks=[], passed=false, level=.6;
+const ns='http://www.w3.org/2000/svg';
+const spell=n=>String(n).replace('.',',');
+function redraw(){
+ const y=104-84*level,x=Number($('cx').value)/10;
+ $('level').setAttribute('y1',y);$('level').setAttribute('y2',y);$('yLabel').value=spell(level);
+ $('pointer').setAttribute('cx',140+84*x);$('pointer').setAttribute('cy',y);$('pointer').style.display=passed?'none':'';$('xLabel').value=spell(x);
+ $('dots').replaceChildren();
+ for(const v of marks){
+   const shape=document.createElementNS(ns,'circle');shape.setAttribute('cx',140+84*v);shape.setAttribute('cy',y);shape.setAttribute('r',5);shape.setAttribute('fill','#075e52');$('dots').append(shape);
+ }
+}
+function resetCircle(item){
+ const show=item.href==='profile13.html#lesson';
+ $('experiment').hidden=!show;$('realized').disabled=show;$('stuck').disabled=show;
+ passed=false;level=.6;marks=[];$('cx').value=0;$('cy').value=6;$('circleStatus').textContent='';$('marking').hidden=false;$('heights').hidden=true;redraw();
+}
+function mark(x){
+ if(passed)return;
+ if(!marks.some(v=>Math.abs(v-x)<.03))marks.push(x);
+ $('circleStatus').textContent='Отмечено точек: '+marks.length+'.';redraw();
+}
+$('circle').onclick=e=>{
+ if(passed)return;const svg=$('circle'),v=svg.createSVGPoint();v.x=e.clientX;v.y=e.clientY;
+ const p=v.matrixTransform(svg.getScreenCTM().inverse());
+ if(Math.abs(p.y-(104-84*level))>13){$('circleStatus').textContent='Выберите точку на заданной горизонтали.';return}mark((p.x-140)/84);
+};
+$('cx').oninput=redraw;$('mark').onclick=()=>mark(Number($('cx').value)/10);
+$('undo').onclick=()=>{marks.pop();$('circleStatus').textContent='Отмечено точек: '+marks.length+'.';redraw()};
+$('verify').onclick=()=>{
+ const close=v=>marks.some(x=>Math.abs(x-v)<.095);
+ const checked=marks.length===2&&close(.8)&&close(-.8);
+ if(!checked){$('circleStatus').textContent='Проверьте, что каждая отмеченная точка лежит и на окружности, и на прямой, а других общих точек не осталось.';$('stuck').disabled=false;return}
+ passed=true;$('circleStatus').textContent='Все пересечения отмечены. Объясните, почему здесь не может быть третьей точки.';$('realized').disabled=$('stuck').disabled=false;$('marking').hidden=true;$('heights').hidden=false;redraw()
+};
+$('cy').oninput=()=>{level=Number($('cy').value)/10;marks=[];$('circleStatus').textContent='Сколько пересечений на этой высоте? Обоснуйте свой ответ.';redraw()};
+for(const [id,name] of Object.entries(topics))$('topic').add(new Option(name,id));
+let activeError=null;
+function openError(item){
+ activeError=item;$('caseWork').hidden=false;$('caseFollow').hidden=true;$('caseTeacher').open=false;
+ $('caseNumber').value='';$('caseQuestion').textContent=item.probe;$('caseFeedback').textContent='';
+ $('caseReason').textContent=item.reason;$('caseTeacherTip').textContent=item.teacher;
+ for(const links of document.querySelectorAll('.caseLinks'))links.hidden=links.dataset.path!==item.id;
+ $('caseTitle').focus();
+}
+function showErrorStep(item,kind){
+ $('caseFeedback').textContent=kind==='ok'?item.ok:kind==='retry'?'Проверьте ещё раз. '+item.ask:item.ask;
+ $('caseFollow').hidden=false;
+ history.replaceState({errorCase:item.id,kind},'', '#errors/'+item.id);
+}
+$('caseForm').onsubmit=e=>{
+ e.preventDefault();if(!activeError)return;
+ const raw=$('caseNumber').value.trim();
+ if(!/^[+]?[0-9]+$/.test(raw)){$('caseFeedback').textContent='Введите целое число.';return;}
+ const correct=Number(raw)===activeError.answer;
+ showErrorStep(activeError,correct?'ok':'retry');
+};
+$('caseHint').onclick=()=>{if(activeError)showErrorStep(activeError,'hint');};
+function chooseTopic(){
+ $('talk').hidden=true;$('action').hidden=true;active=null;activeError=null;$('caseWork').hidden=true;$('prompts').replaceChildren();
+ $('caseChooser').hidden=true;$('topicPanel').hidden=false;
+ for(const item of dialogues.filter(d=>d.topic===$('topic').value)){
+   const btn=document.createElement('button');btn.textContent=item.trigger;btn.setAttribute('aria-pressed','false');
+   btn.onclick=()=>{active=item;resetCircle(item);for(const other of $('prompts').children)other.setAttribute('aria-pressed',String(other===btn));
+     $('question').textContent=item.q;$('realized').textContent=item.reply;$('cue').textContent='';$('action').hidden=true;
+     $('talk').hidden=false;$('go').href='./'+item.href;
+     for(const r of $('replies').children)r.setAttribute('aria-pressed','false');$('talkTitle').focus();};
+   $('prompts').append(btn);
+ }
+}
+function step(smaller){if(!active)return;$('cue').textContent=smaller?active.smaller:active.cue;$('action').hidden=false;$('realized').setAttribute('aria-pressed',String(!smaller));$('stuck').setAttribute('aria-pressed',String(smaller));}
+$('topic').onchange=chooseTopic;$('realized').onclick=()=>step(false);$('stuck').onclick=()=>step(true);
+for(const c of errorCases)$('caseSelect').add(new Option(c.say,c.id));
+$('caseSelect').onchange=()=>{
+ const item=errorCases.find(c=>c.id===$('caseSelect').value);
+ history.replaceState(null,'',item?'#errors/'+item.id:'#errors');
+ if(item)openError(item);else{$('caseWork').hidden=true;activeError=null;}
+};
+function fromHash(){
+ if(location.hash==='#errors'||location.hash.startsWith('#errors/')){
+   $('caseChooser').hidden=false;$('topicPanel').hidden=$('talk').hidden=$('caseWork').hidden=true;
+   const item=errorCases.find(c=>location.hash==='#errors/'+c.id);
+   $('caseSelect').value=item?item.id:'';$('backTopics').href='#'+$('topic').value;activeError=null;
+   if(item){openError(item);const receipt=history.state;if(receipt?.errorCase===item.id && ['ok','retry','hint'].includes(receipt.kind))showErrorStep(item,receipt.kind);}
+   return;
+ }
+ if(Object.hasOwn(topics,location.hash.slice(1)))$('topic').value=location.hash.slice(1);chooseTopic();
+}
+window.addEventListener('hashchange',fromHash);fromHash();
+</script></body></html>

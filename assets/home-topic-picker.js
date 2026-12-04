@@ -11,7 +11,7 @@
   let displayedLink = null;
 
   for (const [index, link] of links.entries()) {
-    if (link.origin !== location.origin) continue;
+    if (link.origin !== location.origin || link.hasAttribute('data-open-page')) continue;
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -54,6 +54,11 @@
     const route = /^#otkryt-(\d+)$/.exec(location.hash);
     const link = route && links[Number(route[1]) - 1];
     if (link && link.origin === location.origin) {
+      // Preserve previously bookmarked picker positions for full-page lessons.
+      if (link.hasAttribute('data-open-page')) {
+        location.replace(link.href);
+        return;
+      }
       mount(link);
       if (moveFocus) viewerTitle.focus({ preventScroll: true });
       return;

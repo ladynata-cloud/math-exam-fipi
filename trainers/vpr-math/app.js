@@ -212,8 +212,14 @@ function diagram(item, constructed = false) {
  const caption = constructed && item.constructionNote;
  return `<figure class="diagram${caption ? ' constructed' : ''}">${item.svg}${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
 }
+function lessonText(lesson, text) {
+ const safe=esc(text);
+ if(lesson.id!=='g5-fractions' && lesson.id!=='g6-fractions')return safe;
+ return safe.replace(/(\d+)\/(\d+)/g, (_,n,d)=>
+  `<math displaystyle="true" aria-label="дробь ${n} на ${d}"><mfrac><mn>${n}</mn><mn>${d}</mn></mfrac></math>`);
+}
 function taskStatement(lesson, item, meta = '', constructed = false) {
- const prompt = `<p class="task-prompt">${esc(item.prompt)}</p>`;
+ const prompt = `<p class="task-prompt">${lessonText(lesson,item.prompt)}</p>`;
  const figure = diagram(item, constructed);
  return isGeometry(lesson, item) ? figure + prompt + meta : meta + prompt + figure;
 }
@@ -260,7 +266,7 @@ function setAchievement(s,t){
  if(s.mode==='solo')P.verify(store,t.id,at);
  store.achievements[key]={assisted:old?old.assisted&&assisted:assisted,updated:at};
 }
-function renderAnswer(step,value,context,index){const id=`answer-${context}-${index}`;return step.answer.kind==='choice'?`<div class="choices" role="radiogroup" aria-label="Варианты ответа">${step.options.map((o,i)=>`<button type="button" class="choice ${value===i?'chosen':''}" role="radio" aria-checked="${value===i}" data-action="choice" data-context="${context}" data-index="${index}" data-choice="${i}">${esc(o)}</button>`).join('')}</div>`:`<label class="visually-hidden" for="${id}">${esc(step.prompt)}</label><input id="${id}" class="answer-input" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="160" aria-describedby="format-${context}-${index}" data-answer="${context}" data-index="${index}" value="${esc(value)}" placeholder="${['set','tuple'].includes(step.answer.kind)?'Например: −2; 3':'Введи ответ'}"><div class="format-help" id="format-${context}-${index}">${step.answer.kind==='tuple'?'Запиши все значения в указанном порядке через ; .':step.answer.kind==='set'?'Все числа через ; . Запятая внутри числа — десятичная.':'Число, десятичная или обыкновенная дробь. Без единиц.'}</div>`;}
+function renderAnswer(step,value,context,index,lesson){const id=`answer-${context}-${index}`;return step.answer.kind==='choice'?`<div class="choices" role="radiogroup" aria-label="Варианты ответа">${step.options.map((o,i)=>`<button type="button" class="choice ${value===i?'chosen':''}" role="radio" aria-checked="${value===i}" data-action="choice" data-context="${context}" data-index="${index}" data-choice="${i}">${lessonText(lesson,o)}</button>`).join('')}</div>`:`<label class="visually-hidden" for="${id}">${esc(step.prompt)}</label><input id="${id}" class="answer-input" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="160" aria-describedby="format-${context}-${index}" data-answer="${context}" data-index="${index}" value="${esc(value)}" placeholder="${['set','tuple'].includes(step.answer.kind)?'Например: −2; 3':'Введи ответ'}"><div class="format-help" id="format-${context}-${index}">${step.answer.kind==='tuple'?'Запиши все значения в указанном порядке через ; .':step.answer.kind==='set'?'Все числа через ; . Запятая внутри числа — десятичная.':'Число, десятичная или обыкновенная дробь. Без единиц.'}</div>`;}
 function taskPage(v){
  const r=ROUTE.get(v.route),l=LESSON.get(v.lesson),t=TASK.get(v.task).task,ls=routeLessons(v.route),li=ls.indexOf(l),ti=l.tasks.indexOf(t);
  store.last[v.route]=t.id;
@@ -272,15 +278,15 @@ function taskPage(v){
  const isReview=isMotionReview(t.id);
  const geometry = isGeometry(l, t);
  const meta = `<div class="task-top"><span class="task-level">${({start:'Первые шаги',practice:'Закрепление',exam:'Применяем способ'})[t.level]}</span><span class="task-index">${isReview?"Проверка после паузы":`Задание ${ti+1} из ${l.tasks.length}`}</span></div>`;
- const theory=`<details class="theory"><summary>Коротко о теме · правило и пример</summary><div class="theory-inside">${l.theory.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="worked-example"><h3>Разберём пример</h3>${diagram(l.example)}<p>${esc(l.example.prompt)}</p><ol>${l.example.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><strong>Ответ: ${esc(l.example.answer)}</strong></p></div></div></details>`;
+ const theory=`<details class="theory"><summary>Коротко о теме · правило и пример</summary><div class="theory-inside">${l.theory.map(p=>`<p>${lessonText(l,p)}</p>`).join('')}<div class="worked-example"><h3>Разберём пример</h3>${diagram(l.example)}<p>${lessonText(l,l.example.prompt)}</p><ol>${l.example.steps.map(x=>`<li>${lessonText(l,x)}</li>`).join('')}</ol><p><strong>Ответ: ${lessonText(l,l.example.answer)}</strong></p></div></div></details>`;
  const indices=v.mode==='solo'&&!t.assessAllSteps?[t.steps.length-1]:t.steps.map((_,i)=>i).filter(i=>i<=st||isDone);
  const workWithFigure=v.mode==='learn'&&Boolean(t.workWithFigure);
  const showKnownLengths=workWithFigure&&s.solved[0];
  const statement=showKnownLengths?{...t,prompt:t.workWithFigure}:t;
  const fullCondition=showKnownLengths?`<details class="figure-condition"><summary>Полное условие</summary><p>${esc(t.prompt)}</p></details>`:'';
- const stepCards=indices.map(i=>{const p=t.steps[i];if(s.solved[i])return `<section class="step done ${s.shown[i]?'assisted':''}" data-step="${i}"><div class="step-head">${s.shown[i]?'Разобрано с помощью':'✓ Верно'} · ${v.mode==='solo'?'самостоятельный ответ':`шаг ${i+1}`}</div><h3>${esc(p.prompt)}</h3><div class="correct-answer">${esc(C.format(p.answer,p.options))}</div><p class="solution-note">${esc(p.solution)}</p></section>`;
-  const hints=v.mode==='learn'?`<div class="hint-area">${s.mistakes[i]>=2?action('hint',s.hints[i]?'Подсказка открыта':'Нужна подсказка',`data-index="${i}" ${s.hints[i]?'disabled':''}`,'btn small secondary'):'<span class="hint-locked">Подсказка появится после двух неверных попыток.</span>'}${s.hints[i]?action('solution','Показать этот шаг',`data-index="${i}"`,'text-btn'):''}</div>${s.hints[i]?`<div class="hint-text">${esc(p.hint)}</div>`:''}`:'';
-  return `<section class="step current" data-step="${i}"><div class="step-head"><span class="number">${v.mode==='solo'?'?':i+1}</span>${v.mode==='solo'?(t.assessAllSteps?`самостоятельный шаг ${i+1} из ${t.steps.length}`:'Самостоятельный ответ'):`шаг ${i+1} из ${t.steps.length}`}</div><h3>${esc(p.prompt)}</h3><form data-submit="answer" data-index="${i}"><div class="answer-form"><div style="flex:1;min-width:0">${renderAnswer(p,s.answers[i],'task',i)}</div>${action('check','Проверить',`data-index="${i}"`,'btn')}</div></form>${feedback&&feedback.task===t.id&&feedback.index===i?`<div class="feedback" role="status">${esc(feedback.text)}</div>`:''}${hints}</section>`;});
+ const stepCards=indices.map(i=>{const p=t.steps[i];if(s.solved[i])return `<section class="step done ${s.shown[i]?'assisted':''}" data-step="${i}"><div class="step-head">${s.shown[i]?'Разобрано с помощью':'✓ Верно'} · ${v.mode==='solo'?'самостоятельный ответ':`шаг ${i+1}`}</div><h3>${lessonText(l,p.prompt)}</h3><div class="correct-answer">${lessonText(l,C.format(p.answer,p.options))}</div><p class="solution-note">${lessonText(l,p.solution)}</p></section>`;
+  const hints=v.mode==='learn'?`<div class="hint-area">${s.mistakes[i]>=2?action('hint',s.hints[i]?'Подсказка открыта':'Нужна подсказка',`data-index="${i}" ${s.hints[i]?'disabled':''}`,'btn small secondary'):'<span class="hint-locked">Подсказка появится после двух неверных попыток.</span>'}${s.hints[i]?action('solution','Показать этот шаг',`data-index="${i}"`,'text-btn'):''}</div>${s.hints[i]?`<div class="hint-text">${lessonText(l,p.hint)}</div>`:''}`:'';
+  return `<section class="step current" data-step="${i}"><div class="step-head"><span class="number">${v.mode==='solo'?'?':i+1}</span>${v.mode==='solo'?(t.assessAllSteps?`самостоятельный шаг ${i+1} из ${t.steps.length}`:'Самостоятельный ответ'):`шаг ${i+1} из ${t.steps.length}`}</div><h3>${lessonText(l,p.prompt)}</h3><form data-submit="answer" data-index="${i}"><div class="answer-form"><div style="flex:1;min-width:0">${renderAnswer(p,s.answers[i],'task',i,l)}</div>${action('check','Проверить',`data-index="${i}"`,'btn')}</div></form>${feedback&&feedback.task===t.id&&feedback.index===i?`<div class="feedback" role="status">${lessonText(l,feedback.text)}</div>`:''}${hints}</section>`;});
  const currentFigureStep=workWithFigure&&!isDone?stepCards.pop():'';
  const steps=stepCards.join('');
  const nextTask=isReview?null:l.tasks[ti+1]||ls[li+1]?.tasks[0],nextLesson=l.tasks[ti+1]?l:ls[li+1];
@@ -289,7 +295,7 @@ function taskPage(v){
  const soloHeading=BOARD?'Ответ найден самостоятельно':verified?'Новая задача решена самостоятельно':'Ответ верный';
  const retry=BOARD?action('mode','Попробовать самостоятельно','data-mode="solo"','btn secondary'):
   fresh?taskButton(r.id,l.id,fresh.id,'Решить новую задачу по теме','solo','btn','fresh'):'';
- const complete=isDone?`<section class="complete"><h3>${v.mode==='solo'?soloHeading:s.shown.some(Boolean)?'Задание разобрано':'Все шаги выполнены'}</h3><p>${esc(t.finalExplanation)}</p>${!BOARD&&v.mode==='learn'&&s.shown.some(Boolean)?'<p>Один или несколько шагов разобраны с помощью.</p>':''}<div class="self-check"><label><input type="checkbox">Я могу объяснить ход решения и записать его в тетради.</label></div><div class="complete-actions">${v.mode==='learn'?retry:''}${nextTask?taskButton(r.id,nextLesson.id,nextTask.id,'Следующее задание →',v.mode,fresh?'btn secondary':'btn'):routeButton(r.id,'Вернуться к программе',fresh?'btn secondary':'btn')}${v.mode==='solo'&&!isReview?action('mode','Посмотреть шаги','data-mode="learn"','btn secondary'):''}</div></section>`:'';
+ const complete=isDone?`<section class="complete"><h3>${v.mode==='solo'?soloHeading:s.shown.some(Boolean)?'Задание разобрано':'Все шаги выполнены'}</h3><p>${lessonText(l,t.finalExplanation)}</p>${!BOARD&&v.mode==='learn'&&s.shown.some(Boolean)?'<p>Один или несколько шагов разобраны с помощью.</p>':''}<div class="self-check"><label><input type="checkbox">Я могу объяснить ход решения и записать его в тетради.</label></div><div class="complete-actions">${v.mode==='learn'?retry:''}${nextTask?taskButton(r.id,nextLesson.id,nextTask.id,'Следующее задание →',v.mode,fresh?'btn secondary':'btn'):routeButton(r.id,'Вернуться к программе',fresh?'btn secondary':'btn')}${v.mode==='solo'&&!isReview?action('mode','Посмотреть шаги','data-mode="learn"','btn secondary'):''}</div></section>`:'';
  const motion=motionAvailable(v)?window.VPRMotionPilot.render(store.learning.motion):'';
  const motionTask=motion&&store.learning.motion?.stop===2?P.freshTask(store,l,null,'exam'):null;
  const experiment=motionTask?motion+`<div class="motion-next">${taskButton(r.id,l.id,motionTask.id,'Проверить себя на новой задаче','solo','btn','fresh')}</div>`:motion;
@@ -304,7 +310,7 @@ function startDiagnostic(route){
 }
 function diagnosticPage(route){const r=ROUTE.get(route),s=store.session?.route===route?store.session:(store.pendingSessions[route]||store.diagnostics[route]);if(!s)return `${crumb(r)}<div class="empty"><h2>Проверим, с чего начать?</h2><p>По одной задаче из каждой темы. Можно пропускать задания; разбор появится в конце.</p>${action('diagnostic','Начать диагностику',`data-route="${route}"`)}</div>`;if(s.finished)return diagnosticResult(s);store.session=s;save();
  const {task:t,lesson}=TASK.get(s.ids[s.index]),p=t.steps.at(-1),i=s.index,pct=Math.round(100*i/s.ids.length);
- return `${crumb(r)}<section class="assessment"><div class="assessment-head"><div><h1>Проверяем основу</h1><p>${esc(r.title)}. По одной задаче на тему. Решай самостоятельно, любую задачу можно пропустить. В конце увидишь результат и следующий шаг.</p></div><span class="assessment-count">${i+1} / ${s.ids.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><article class="task-card">${taskStatement(lesson,t)}</article><section class="step current"><h3>${esc(p.prompt)}</h3><form data-submit="diagnostic"><div class="answer-form"><div style="flex:1;min-width:0">${renderAnswer(p,s.answers[i]??'','diagnostic',i)}</div></div><div class="route-actions">${action('diagnostic-next',i===s.ids.length-1?'Завершить диагностику':'Сохранить ответ →')}${action('diagnostic-skip','Пропустить','','btn secondary')}</div></form>${feedback?.diagnostic?`<p class="feedback" role="status">${esc(feedback.text)}</p>`:''}</section><p class="inline-note">Это учебная диагностика, а не официальный вариант ВПР. Черновик решения веди в тетради.</p></section>`;
+ return `${crumb(r)}<section class="assessment"><div class="assessment-head"><div><h1>Проверяем основу</h1><p>${esc(r.title)}. По одной задаче на тему. Решай самостоятельно, любую задачу можно пропустить. В конце увидишь результат и следующий шаг.</p></div><span class="assessment-count">${i+1} / ${s.ids.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><article class="task-card">${taskStatement(lesson,t)}</article><section class="step current"><h3>${lessonText(lesson,p.prompt)}</h3><form data-submit="diagnostic"><div class="answer-form"><div style="flex:1;min-width:0">${renderAnswer(p,s.answers[i]??'','diagnostic',i,lesson)}</div></div><div class="route-actions">${action('diagnostic-next',i===s.ids.length-1?'Завершить диагностику':'Сохранить ответ →')}${action('diagnostic-skip','Пропустить','','btn secondary')}</div></form>${feedback?.diagnostic?`<p class="feedback" role="status">${esc(feedback.text)}</p>`:''}</section><p class="inline-note">Это учебная диагностика, а не официальный вариант ВПР. Черновик решения веди в тетради.</p></section>`;
 }
 function diagnosticResult(s){
  const r=ROUTE.get(s.route);
@@ -370,6 +376,43 @@ function writeBoardState(value){
 }
 
 function current(){if(routeView.view!=='lesson')return null;const t=TASK.get(routeView.task).task;return {task:t,state:getState(t,routeView.mode)};}
+function integerCue(task, index, answer, value) {
+ const step = task.steps[index];
+ const target = step.answer.value;
+ const first = task.steps[0].answer.value;
+ const last = index === task.steps.length - 1;
+
+ if (task.id === 'g6-integers-1') {
+  if (index === 0 && step.options[answer] === 'Минус') return 'Начни на числовой прямой в отрицательной точке. Хватит ли шагов вправо, чтобы перейти через ноль?';
+  if (index === 0) return 'В нуле закончился бы путь из двух одинаковых по длине отрезков. Сравни модули слагаемых.';
+  if (C.near(value, -target)) return 'Расстояние до нуля получилось верным. По какую сторону от нуля заканчивается движение?';
+ }
+ if (task.id === 'g6-integers-2' && index === 0) return 'Посчитай отрицательные множители. Как меняется знак произведения при замене знака второго множителя?';
+ if (task.id === 'g6-integers-3' && index === 0) {
+  if (step.options[answer]?.startsWith('−')) return 'Сравни первое число в условии и в своей записи. Какое число меняют на противоположное при замене вычитания сложением?';
+  return 'Ты записал вычитание положительного числа. При вычитании отрицательного результат должен стать больше или меньше начального числа?';
+ }
+ if ((task.id === 'g6-integers-2' || index === 0 && (task.id === 'g6-integers-4' || task.id === 'g6-integers-6')) &&
+     C.near(value, -target)) return 'Модуль произведения совпал. Сколько в произведении отрицательных множителей и какой знак это даёт?';
+ if (step.prompt.includes('|') && value < 0) return 'Отметь число и ноль на прямой. Может ли расстояние между этими отметками иметь знак минус?';
+ if (task.id === 'g6-integers-4' && last) {
+  if (C.near(value, first)) return 'Это произведение из первого шага. Какое действие осталось выполнить с ним?';
+  if (C.near(value, -target)) return 'Модуль совпал. Начни от найденного произведения и двигайся вправо: перейдёшь ли ты через ноль?';
+ }
+ if (task.id === 'g6-integers-5' && last) {
+  const second = task.steps[1].answer.value;
+  if (C.near(value, first + second)) return 'Получилась сумма двух расстояний. Какое действие записано между знаками модуля в условии?';
+  if (C.near(value, second - first)) return 'Сравни порядок действий: какое из двух расстояний записано перед знаком вычитания?';
+ }
+ if (task.id === 'g6-integers-6' && last) {
+  const second = task.steps[1].answer.value;
+  if (C.near(value, first - second)) return 'Проверь знак второго слагаемого. Подставь в выражение найденный модуль вместе с его знаком.';
+  if (C.near(value, Math.abs(first) + second)) return 'Ты сложил величины двух модулей. Есть ли знак модуля у первого слагаемого?';
+  if (C.near(value, -target)) return 'Расстояние до нуля верное. У какого слагаемого модуль больше и какой у него знак?';
+ }
+ return '';
+}
+
 function check(index){
  if(!canEdit())return;
  const cur=current();if(!cur)return;
@@ -390,7 +433,7 @@ function check(index){
   let message='Проверь решение в тетради и попробуй ещё раз.';
   if(s.mode==='learn'){
    const value=C.number(answer);
-   let cue='';
+   let cue=t.id.startsWith('g6-integers-') ? integerCue(t,index,answer,value) : '';
    if(t.id==='g7-process-graphs-5'||t.id==='g7-process-graphs-6'){
     const option=p.options?.[answer];
     const path=t.steps[1].answer.value,oneWay=path/2,totalTime=t.steps[2].answer.value;
@@ -444,7 +487,31 @@ function updateMotion(action,data){
 }
 function addPlotPoint(point){if(!canEdit())return;const cur=current();if(!cur?.task.plot||!window.VPRPlot.validPoints([point],cur.task.plot))return;const points=window.VPRPlot.validPoints(cur.state.plotPoints,cur.task.plot)?cur.state.plotPoints:[];cur.state.plotPoints=points.length<window.VPRPlot.count(cur.task.plot)?[...points,point]:[point];cur.state.updated=Date.now();panels.plot=true;if(save()===false)return;render();}
 document.addEventListener('click',e=>{if(!canEdit()){e.preventDefault();return;}const svg=e.target.closest('#interactive-plot');if(svg){const cur=current();if(cur?.task.plot){const p=window.VPRPlot.point(e,svg,cur.task.plot);if(p)addPlotPoint(p);}return;}const el=e.target.closest('[data-action]');if(!el||el.disabled)return;e.preventDefault();processAction(el);});
-document.addEventListener('input',e=>{if(!canEdit())return;const el=e.target;if(el.matches('[data-answer]')){if(!safeSharedInput(el))return;feedback=null;}if(el.matches('[data-answer]')){const i=Number(el.dataset.index);if(el.dataset.answer==='task'){const c=current();if(c&&i===C.stage(c.state,c.task)){c.state.answers[i]=el.value.slice(0,160);c.state.updated=Date.now();save();}}else if(store.session&&!store.session.finished&&store.session.index===i){store.session.answers[i]=el.value.slice(0,160);save();}}else if(el.id==='task-notes'){if(!safeSharedInput(el))return;const c=current();if(c){c.state.notes=el.value.slice(0,10000);c.state.updated=Date.now();save();}}});
+document.addEventListener('input',e=>{
+ if(!canEdit())return;
+ const el=e.target;
+ if(el.matches('[data-answer]')){
+  if(!safeSharedInput(el))return;
+  feedback=null;
+  el.closest('.step.current')?.querySelector('.feedback[role="status"]')?.remove();
+  const i=Number(el.dataset.index);
+  if(el.dataset.answer==='task'){
+   const c=current();
+   if(c&&i===C.stage(c.state,c.task)){
+    c.state.answers[i]=el.value.slice(0,160);
+    c.state.updated=Date.now();
+    save();
+   }
+  }else if(store.session&&!store.session.finished&&store.session.index===i){
+   store.session.answers[i]=el.value.slice(0,160);
+   save();
+  }
+ }else if(el.id==='task-notes'){
+  if(!safeSharedInput(el))return;
+  const c=current();
+  if(c){c.state.notes=el.value.slice(0,10000);c.state.updated=Date.now();save();}
+ }
+});
 document.addEventListener('submit',e=>{if(!canEdit()){e.preventDefault();return;}const f=e.target;if(f.dataset.submit){e.preventDefault();if(f.dataset.submit==='answer')check(Number(f.dataset.index));else diagnosticNext(false);}});
 document.addEventListener('change',async e=>{if(!canEdit())return;const el=e.target;if(el.id==='lesson-select'){const l=LESSON.get(el.value);if(l)go({view:'lesson',route:el.dataset.route,lesson:l.id,task:l.tasks[0].id,mode:routeView.mode});}else if(!BOARD&&el.id==='progress-file'){const f=el.files[0];if(!f)return;if(f.size>8*1024*1024){feedback={import:true,text:'Этот файл слишком большой. Выбери сохранённый файл прогресса MathExam.',ok:false};render();return;}try{const raw=JSON.parse(await f.text());if(raw.version!==1||!raw.attempts)throw Error('format');mergeStoredProgress(sanitize(raw));save();feedback={import:true,text:'Прогресс загружен. Существующие результаты сохранены; добавлены новые и более поздние попытки.',ok:true};}catch(_){feedback={import:true,text:'Не удалось прочитать прогресс. Нужен JSON-файл, скачанный из этих курсов.',ok:false};}render();}});
 document.addEventListener('toggle',e=>{
