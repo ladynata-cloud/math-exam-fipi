@@ -1,0 +1,140 @@
+"""Exercise real learner controls with multiple tabs and the original storage format."""
+import os
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(browser, content, use_locks=True):
+    ctx = browser.new_context()
+    ctx.route('**/*', lambda route: route.abort())
+    ctx.route('https://rescue.test/exam-lab/rescue.html?**',
+              lambda route: route.fulfill(body=content, content_type='text/html'))
+    if not use_locks:
+        ctx.add_init_script("Object.defineProperty(navigator,'locks',{value:undefined})")
+    errors = []
+    def new(url, stale=False):
+        page = ctx.new_page()
+        page.on('pageerror', lambda err: errors.append(str(err)))
+        if stale:
+            # Simulate an inactive tab which has not yet received the storage event.
+            page.add_init_script("addEventListener('storage',e=>e.stopImmediatePropagation(),true)")
+        page.goto('https://rescue.test/exam-lab/rescue.html?' + url)
+        return page
+    def settle(page):
+        page.wait_for_function('()=>pendingSaves.size===0')
+    def saved(page, scope):
+        return page.evaluate("(scope)=>JSON.parse(localStorage.getItem(storage))[scope]", scope)
+    for vector in (True, False):
+        args = ('attempt=stale-vector#lesson' if vector else 'probe=2&attempt=stale-gap#gapPanel')
+        first, stale = new(args), new(args, stale=True)
+        settle(stale)
+        idea, answer, submit = ('#idea','#answer','#check') if vector else ('#gapIdea','#gapValue','#gapSubmit')
+        correct = '5' if vector else '-4'
+        first.locator(idea).fill('Мой первоначальный ход')
+        first.locator(answer).fill(correct)
+        first.locator(submit).click()
+        settle(first)
+        scope = 'lesson' if vector else 'probe2'
+        get_part = lambda p: p if vector else p['parts']['entry']
+        winner = get_part(saved(first, scope))
+        assert winner['done'] and winner['tries']==1 and winner['first']==correct
+        stale.locator(answer).fill('17')
+        settle(stale)
+        first.reload()
+        assert get_part(saved(first, scope))==winner
+        if vector:
+            expect(first.locator('#answer')).to_be_disabled()
+            expect(first.locator('#idea')).to_have_value('Мой первоначальный ход')
+        else:
+            expect(first.locator('#gapForm')).to_be_hidden()
+            expect(first.locator('#gapIdea')).to_have_value('Мой первоначальный ход')
+        # A genuinely new attempt still starts with editable, empty fields.
+        address = first.locator('#fresh' if vector else '#gapShare').get_attribute('href')
+        fresh = new(address.split('?',1)[1])
+        expect(fresh.locator(answer)).to_be_editable()
+        expect(fresh.locator(answer)).to_have_value('')
+        fresh.close()
+        first.close()
+        stale.close()
+    # Different diagnostics share a storage envelope but must retain their own work.
+    one = new('probe=1&attempt=collection#gapPanel')
+    two = new('probe=2&attempt=collection#gapPanel')
+    for page, value in ((one,'105'),(two,'-4')):
+        page.locator('#gapIdea').fill('Наблюдение для ' + value)
+        page.locator('#gapValue').fill(value)
+    two.locator('#gapSubmit').click()
+    one.locator('#gapSubmit').click()
+    settle(one)
+    assert saved(one,'probe2')['parts']['entry']['done']
+    assert saved(one,'probe1')['parts']['entry']['first']=='105'
+    assert saved(one,'probe1')['parts']['entry']['done']
+    assert saved(one,'probe2')['parts']['entry']['idea']=='Наблюдение для -4'
+    # Historical solutions have no journal or completion date.
+    old = new('attempt=legacy#lesson')
+    settle(old)
+    old.evaluate("""()=>localStorage.setItem(storage,JSON.stringify({lesson:{
+     idea:'Старая запись',raw:'5',first:'5',tries:1,done:true,solo:true,fixed:[]}}))""")
+    old.reload()
+    expect(old.locator('#idea')).to_have_value('Старая запись')
+    expect(old.locator('#answer')).to_be_disabled()
+    assert 'completedDay' not in saved(old,'lesson')
+    if use_locks:
+        # Hold the storage lock, submit, then close the writing tab before it can commit.
+        locker, pupil = new('attempt=interruption#lesson'), new('attempt=interruption#lesson')
+        settle(pupil)
+        locker.evaluate("""()=>{navigator.locks.request(storage,()=>new Promise(resolve=>{
+          window.releaseWriteLock=resolve;
+        }));}""")
+        locker.wait_for_function('()=>typeof window.releaseWriteLock==="function"')
+        pupil.locator('#idea').fill('Ход до закрытия вкладки')
+        pupil.locator('#answer').fill('5')
+        pupil.locator('#check').click()
+        expect(pupil.locator('#answer')).to_be_disabled()
+        pupil.close()
+        resumed = new('attempt=interruption#lesson')
+        expect(resumed.locator('#idea')).to_have_value('Ход до закрытия вкладки')
+        expect(resumed.locator('#answer')).to_be_disabled()
+        locker.evaluate('()=>window.releaseWriteLock()')
+        settle(resumed)
+        recovered = saved(resumed, 'lesson')
+        assert recovered['done'] and recovered['first']=='5' and recovered['tries']==1
+        assert not resumed.evaluate("()=>Object.keys(localStorage).some(k=>k.startsWith(storage+'.pending.'))")
+        # Both tabs submit the same numeric answer under a held lock. Keep the
+        # first pupil's recorded reason even if the second tab then opens the key.
+        one = new('attempt=simultaneous#lesson')
+        two = new('attempt=simultaneous#lesson', stale=True)
+        settle(one)
+        settle(two)
+        one.evaluate("""()=>{navigator.locks.request(storage,()=>new Promise(resolve=>{
+          window.releaseWriteLock=resolve;
+        }));}""")
+        one.wait_for_function('()=>typeof window.releaseWriteLock==="function"')
+        for page, idea in ((one,'Первый ход до блокировки'),(two,'Конкурирующий ход')):
+            page.locator('#idea').fill(idea)
+            page.locator('#answer').fill('5')
+            page.locator('#check').click()
+        two.get_by_text('Репетитору и для доски', exact=True).click()
+        two.locator('#keyBtn').click()
+        one.evaluate('()=>window.releaseWriteLock()')
+        settle(one)
+        settle(two)
+        winner = saved(one, 'lesson')
+        assert winner['idea']=='Первый ход до блокировки' and winner['first']=='5'
+        assert winner['tries']==1 and winner['done'] and winner['solo']
+    assert not errors, errors
+    ctx.close()
+
+
+if __name__=='__main__':
+    html = Path(sys.argv[1]).resolve()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'), args=['--no-sandbox'])
+        check(browser, html.read_bytes())
+        check(browser, html.read_bytes(), use_locks=False)
+        if len(sys.argv)>2:
+            with ZipFile(sys.argv[2]) as bundle:
+                check(browser, bundle.read('rescue.html'))
+        browser.close()
+    print('RESCUE_TWO_TABS_OK: active and stale tabs, independent topics, new attempts, legacy records and closure during a pending save.')

@@ -57,13 +57,130 @@ const skills=[
 ];
 const order=Object.keys(tasks),$=id=>document.getElementById(id);
 const attempt=new URLSearchParams(location.search).get('attempt')||'',storage='mathexam.rescue.vector.v1.'+(/^[a-z0-9-]{1,80}$/.test(attempt)?attempt:'default');
-let records={};try{records=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{}
-function save(scope=id){
- try{
-   const latest=JSON.parse(localStorage.getItem(storage)||'{}')||{};
-   latest[scope]=records[scope];localStorage.setItem(storage,JSON.stringify(latest));
- }catch{}
+function readRecords(){
+ try {
+   const saved=JSON.parse(localStorage.getItem(storage)||'{}');
+   return saved && typeof saved==='object' && !Array.isArray(saved) ? saved : {};
+ } catch { return null; }
 }
+let records=readRecords()||{};
+const lastStored=new Map(Object.entries(records).map(([key,value])=>[key,JSON.stringify(value)]));
+const pendingSaves=new Set(),writePrefix=storage+'.pending.';
+const writerId=Math.random().toString(36).slice(2);
+let sequence=0;
+let syncProbe=()=>{};
+function progressOnly(key,value){
+ const frozen=this.ideaFrozen||this.first||this.tries||this.assisted||this.key||this.help||this.done;
+ if((key==='raw'&&!this.done)||(key==='idea'&&!frozen))return undefined;
+ return value;
+}
+function updateDraft(input,value){
+ if(document.activeElement!==input)input.value=value||'';
+}
+function syncSaved(latest=readRecords()){
+ const advanced=new Set();
+ if(!latest||pendingSaves.size)return advanced;
+ for(const [key,value] of Object.entries(latest)){
+   const encoded=JSON.stringify(value),previous=lastStored.get(key);
+   if(encoded===previous)continue;
+   const changed=JSON.stringify(previous?JSON.parse(previous):null,progressOnly)!==JSON.stringify(value,progressOnly);
+   lastStored.set(key,encoded);records[key]=value;
+   if(changed)advanced.add(key);
+   if(key===id){
+     if(changed)render();
+     else{
+       s=Object.assign(initial(),value);records[key]=s;
+       updateDraft($('idea'),s.idea);updateDraft($('answer'),s.raw);
+     }
+   }else syncProbe(key,changed);
+ }
+ if(id&&[...advanced].some(key=>order.includes(key)))showCalendar();
+ return advanced;
+}
+function compatible(saved,expected){
+ if(saved===expected)return true;
+ if(!saved||!expected)return false;
+ // Typing in another tab may change a draft, but cannot reverse a recorded action.
+ return JSON.stringify(JSON.parse(saved),progressOnly)===JSON.stringify(JSON.parse(expected),progressOnly);
+}
+let writerDatabase;
+function queueCommit(commit){
+ function databaseLock(){
+   if(typeof indexedDB==='undefined'){commit();return}
+   if(!writerDatabase){
+     writerDatabase=new Promise(resolve=>{
+       let request;
+       try{request=indexedDB.open('mathexam.rescue.vector.writes',1)}catch{resolve(null);return}
+       request.onupgradeneeded=()=>request.result.createObjectStore('writers');
+       request.onsuccess=()=>resolve(request.result);
+       request.onerror=()=>resolve(null);
+     });
+   }
+   writerDatabase.then(db=>{
+     if(!db){commit();return}
+     try{
+       const transaction=db.transaction('writers','readwrite');
+       const turn=transaction.objectStore('writers').put(0,'current');
+       turn.onsuccess=commit;transaction.onabort=commit;
+     }catch{commit()}
+   });
+ }
+ if(navigator.locks)navigator.locks.request(storage,commit).catch(databaseLock);
+ else databaseLock();
+}
+function scheduleWrite(key,change){
+ pendingSaves.add(key);
+ const commit=()=>{
+   if(!pendingSaves.delete(key))return;
+   const latest=readRecords();
+   if(!latest)return;
+   try{
+     // Another tab may already have replayed this write after a reload.
+     const stillPending=localStorage.getItem(key)!==null;
+     if(stillPending&&compatible(JSON.stringify(latest[change.scope]),change.expected)){
+       latest[change.scope]=JSON.parse(change.next);
+       localStorage.setItem(storage,JSON.stringify(latest));
+     }
+     localStorage.removeItem(key);
+   }catch{return}
+   syncSaved(latest);
+ };
+ // Only the persistent read/compare/write is asynchronous. Classroom feedback is immediate.
+ queueCommit(commit);
+}
+function save(scope=id){
+ const expected=lastStored.get(scope),next=JSON.stringify(records[scope]);
+ if(expected===next)return;
+ const key=writePrefix+Date.now()+'.'+writerId+'.'+String(sequence++).padStart(8,'0');
+ const change={scope,expected,next};
+ try{localStorage.setItem(key,JSON.stringify(change))}catch{return}
+ lastStored.set(scope,next);
+ scheduleWrite(key,change);
+}
+function resumeWrites(){
+ // Retain the last keystroke or confirmed answer even when its tab closes before its lock runs.
+ let keys;
+ try{keys=Object.keys(localStorage).filter(key=>key.startsWith(writePrefix)).sort()}catch{return}
+ for(const key of keys){
+   let change;
+   try{change=JSON.parse(localStorage.getItem(key))}catch{continue}
+   if(!change||typeof change.next!=='string'||!(order.includes(change.scope)||/^probe(?:[1-9]|1[0-2])$/.test(change.scope)))continue;
+   if(compatible(lastStored.get(change.scope),change.expected)){
+     try{records[change.scope]=JSON.parse(change.next);lastStored.set(change.scope,change.next)}catch{continue}
+   }
+   scheduleWrite(key,change);
+ }
+}
+function protectInput(name,eventName,activeScope){
+ const node=$(name),handle=node[eventName];
+ node[eventName]=event=>{
+   if(eventName==='onsubmit')event.preventDefault();
+   const advanced=syncSaved();
+   if(advanced.has(activeScope())||node.disabled||node.readOnly||node.closest?.('[hidden]'))return;
+   return handle.call(node,event);
+ };
+}
+window.addEventListener('storage',event=>{if(event.key===storage)syncSaved()});
 const initial=()=>({idea:'',first:'',ideaFrozen:false,keyBeforeAnswer:false,raw:'',tries:0,stage:0,repair:false,inSteps:false,assisted:false,model:false,key:false,done:false,solo:false,feedback:'',fixed:[]});
 let id,t,s;
 function num(v){const raw=v.trim().replaceAll('−','-').replace(',','.');if(raw.length>120)return null;let m=raw.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);if(m){const d=BigInt(m[2]);return d?[BigInt(m[1]),d]:null}m=raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);if(!m)return null;const frac=m[3]??m[4]??'',whole=m[2]??'0';return [BigInt((m[1]==='-'?'-':'')+whole+frac),10n**BigInt(frac.length)]}
@@ -148,7 +265,11 @@ $('testStep').onclick=()=>{
 };
 $('slider').oninput=draw;$('model').ontoggle=()=>{if($('model').open){s.model=true;save();status()}};
 $('keyBtn').onclick=()=>{freezeIdea();if(!s.tries)s.keyBeforeAnswer=true;s.key=true;enable();save();status();$('keys').hidden=false;$('keyBtn').hidden=true;$('keys').innerHTML='<h3>Решение</h3><p>'+t.key+'</p><h3>Как вести пробу</h3><p>Сначала дайте 90 секунд на самостоятельную попытку. Зафиксируйте первый ход. При затруднении предложите короткую диагностику. После исправления одного пробела ученик снова решает исходную задачу. Допустимы поворот направления на 90°, подобные прямоугольные треугольники или уравнение скалярного произведения.</p><p>На переносе отдельно отметьте, отличил ли ученик координату от смещения, нашёл ли верное направление и проверил ли прямой угол. На трёх отсроченных пробах зафиксируйте первый ответ до помощи.</p>'};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(t.prompt);$('copyMsg').textContent='Условие скопировано.'}catch{$('clip').hidden=false;$('clip').value=t.prompt;$('clip').select();$('copyMsg').textContent='Скопируйте выделенный текст.'}};$('paper').onclick=()=>window.print();render();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(t.prompt);$('copyMsg').textContent='Условие скопировано.'}catch{$('clip').hidden=false;$('clip').value=t.prompt;$('clip').select();$('copyMsg').textContent='Скопируйте выделенный текст.'}};$('paper').onclick=()=>window.print();
+for(const [name,event] of [['idea','oninput'],['answer','oninput'],['check','onclick'],['stuck','onclick'],['testStep','onclick'],['model','ontoggle'],['keyBtn','onclick']]){
+ protectInput(name,event,()=>id);
+}
+resumeWrites();render();
 </script>
 <script>
 'use strict';
@@ -408,6 +529,13 @@ $('gapTopic').onchange=()=>{
  selectGap();
 };
 $('gapBoard').onfocus=()=>$('gapBoard').select();
+syncProbe=(key,changed)=>{
+ if(key===scope&&records[scope]?.parts){
+   progress=records[scope];
+   if(changed)showGap();
+   else{updateDraft($('gapIdea'),part().idea);updateDraft($('gapValue'),part().raw)}
+ }else if(changed&&$('gapOverview').open)drawGapMap();
+};
 const requested=new URLSearchParams(location.search).get('probe');
 if(/^(?:[1-9]|1[0-2])$/.test(requested)){$('gapTopic').value=requested;$('gapPanel').open=true;selectGap()}
 $('gapPanel').addEventListener('toggle',()=>{if($('gapPanel').open && !progress)selectGap()});
@@ -436,4 +564,7 @@ $('gapForm').onsubmit=event=>{
  }else{r.help=true;r.message='Перепроверьте вычисление и единицы в ответе.'}
  save(scope);showGap();
 };
+for(const [name,event] of [['gapIdea','oninput'],['gapValue','oninput'],['gapLinks','onclick'],['gapNext','onclick'],['gapHelp','onclick'],['gapForm','onsubmit'],['bagDraw','onclick']]){
+ protectInput(name,event,()=>scope);
+}
 </script></body></html>

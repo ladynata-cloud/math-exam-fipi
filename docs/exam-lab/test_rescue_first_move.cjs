@@ -4,16 +4,14 @@ const fs=require('node:fs');
 function verify(html,baseline=false){
  const script=html.match(/<main>[\s\S]*?<script>([\s\S]*?)<\/script>/)[1];
  let count=0; const eq=(a,b,label)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(label+": "+JSON.stringify(a)+" != "+JSON.stringify(b));count++};
- class Params{get(){return null}set(){}}
- class MockURL{constructor(href){this.href=href;this.searchParams=new Params()}}
  function boot(store={},hash="#lesson"){
    const nodes=new Map(), handlers={};
    function element(){return {value:"",textContent:"",innerHTML:"",hidden:false,open:false,readOnly:false,children:[],focus(){},append(x){this.children.push(x)},replaceChildren(){this.children=[]}}}
    const document={getElementById(id){if(/^field\d+$/.test(id)){const input=nodes.get('fields')?.children.flatMap(l=>l.children).find(el=>el.id===id);if(input)return input}if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},createElement:element,querySelectorAll(){return nodes.get('fields')?.children.flatMap(l=>l.children)||[]}};
    const location={hash,search:"",href:"https://mathexam.space/exam-lab/rescue.html"+hash};
-   const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v}};
+   const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
    const window={addEventListener:(k,v)=>{handlers[k]=v}};
-   const api=new Function("document","location","localStorage","window","URL","URLSearchParams","navigator",script+"\nreturn {state:()=>s,tasks,skills,render};")(document,location,localStorage,window,MockURL,Params,{});
+   const api=new Function("document","location","localStorage","window","URL","URLSearchParams","navigator",script+"\nreturn {state:()=>s,tasks,skills,render};")(document,location,localStorage,window,URL,URLSearchParams,{});
    const node=id=>document.getElementById(id), write=(id,value)=>{node(id).value=value;node(id).oninput()},click=id=>node(id).onclick();
    return {node,write,click,api,store};
  }
