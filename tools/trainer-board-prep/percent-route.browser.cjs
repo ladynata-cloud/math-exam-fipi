@@ -157,6 +157,18 @@ async function testLesson(site, backend, browser) {
     [0,'12000','120','680'], ['10','150','300','450','750']
   ];
   for (const [task, answers] of solutions.entries()) {
+    if (task === 2 || task === 3) {
+      const divisorInHundredths = task === 2 ? 60 : 15;
+      const question = await viewer.locator('.active h3').innerText();
+      assert.match(question, /наименьший из предложенных множителей/i);
+      const options = (await viewer.locator('[data-choice]').allTextContents()).map(Number);
+      const integerDivisors = options.filter(factor => (divisorInHundredths * factor) % 100 === 0);
+      assert.equal(integerDivisors.length, 2);
+      assert.equal(Math.min(...integerDivisors), Number(answers[0]));
+      await writer.getByRole('button', {name:String(Math.max(...integerDivisors)), exact:true}).click();
+      await same(writer, viewer);
+      assert.match(await viewer.locator('#feedback').innerText(), /Пока не получилось/);
+    }
     for (const answer of task === 0 ? answers.slice(1) : answers) {
       if (typeof answer === 'number') {
         await writer.locator('[data-choice]').nth(answer).click();

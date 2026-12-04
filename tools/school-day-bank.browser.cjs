@@ -43,6 +43,46 @@ async function checkModel(page,slug,q) {
     assert.equal(await box.locator('.filled').count()/cells,number(q.choices[q.correct]));
   }
 }
+async function checkParallelogramProof(page){
+  const answer=name=>page.getByRole('button',{name,exact:true}).click();
+  const points=()=>page.locator('#figure polygon').evaluate(p=>Array.from(p.points,({x,y})=>[x,y]));
+  const subtract=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+  const cross=(u,v)=>u[0]*v[1]-u[1]*v[0];
+  const length=v=>Math.hypot(...v);
+  const sides=p=>p.map((a,i)=>subtract(p[(i+1)%4],a));
+  const parallel=(u,v)=>Math.abs(cross(u,v))<.01;
+  const equal=(u,v)=>Math.abs(length(u)-length(v))<.01;
+  const checkConvex=edges=>{
+    const turns=edges.map((a,i)=>Math.sign(cross(a,edges[(i+1)%4])));
+    assert.notEqual(turns[0],0);assert.ok(turns.every(t=>t===turns[0]));
+  };
+  const pair='Две противоположные стороны и параллельны, и равны.';
+  let side=sides(await points());checkConvex(side);assert.ok(parallel(side[0],side[2])&&equal(side[0],side[2]));
+  await answer('Подсказка');await answer('Недостаточно');assert.equal(await page.locator('#next').isVisible(),false);
+  await answer('Достаточно');await answer(pair);await answer('Следующий чертёж');
+  await answer('Недостаточно');
+  const slider=page.getByRole('slider');await slider.focus();
+  for(let tilt=0;tilt<=24;tilt+=6){
+    if(tilt)await slider.press('ArrowRight');
+    side=sides(await points());checkConvex(side);
+    assert.ok(equal(side[0],side[2]));assert.equal(parallel(side[0],side[2]),tilt===0);
+  }
+  await page.reload();assert.equal(await slider.inputValue(),'24');
+  await answer('Одного равенства противоположных сторон недостаточно.');
+  assert.equal(await slider.isDisabled(),true);await answer('Следующий чертёж');
+  const [a,b,c,d]=await points();
+  assert.deepEqual(a.map((v,i)=>v+c[i]),b.map((v,i)=>v+d[i]));
+  await answer('Достаточно');await answer('Обе диагонали точкой пересечения делятся пополам.');await answer('Следующий чертёж');
+  side=sides(await points());checkConvex(side);assert.ok(parallel(side[1],side[3])&&equal(side[1],side[3]));
+  assert.equal(await page.locator('#hint').isVisible(),false);
+  await answer('Достаточно');await page.getByRole('textbox').fill('AD и BC равны и параллельны.');
+  await answer(pair);await answer('Завершить');await page.reload();
+  assert.match(await page.locator('#prompt').innerText(),/3 из 4/);
+  assert.match(await page.locator('#actions').innerText(),/AD и BC равны/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.equal(await page.getByRole('link',{name:/п. 49/}).getAttribute('href'),'../../../geometry-course/textbook/#atanasyan-7-9-theory-49-part-1');
+  await answer('Решить ещё раз');assert.match(await page.locator('#case').innerText(),/1 из 4/);
+}
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
   try {
@@ -52,10 +92,14 @@ async function checkModel(page,slug,q) {
       page.on('pageerror',e=>errors.push(String(e)));
       await ctx.route('**/*',r=>r.request().url().startsWith(site)?r.continue():r.abort());
       for(const [href,title] of available){
-        const data=JSON.parse(fs.readFileSync(path.join(root,href,'lesson.json'),'utf8'));
         await page.goto(site+'school-discovery/atlas/practice/');
         await page.getByRole('link',{name:title,exact:true}).click();
         assert.equal(new URL(page.url()).pathname,href);
+        if(href==='/school-discovery/labs/parallelogram-signs/'){
+          await checkParallelogramProof(page);
+          continue;
+        }
+        const data=JSON.parse(fs.readFileSync(path.join(root,href,'lesson.json'),'utf8'));
         if(data.slug==='missing-factor-rows'){
           await page.getByRole('heading',{name:'Сколько рядов получится?'}).waitFor();
           assert.equal(await page.locator('#shelfSvg .chip').count(),24);
@@ -84,6 +128,16 @@ async function checkModel(page,slug,q) {
             assert.equal(await page.locator('#message').innerText(),fix.notice);
             await page.getByRole('button',{name:'Вторая подсказка'}).click();
             assert.equal(await page.locator('#message').innerText(),fix.action);
+          }
+          if(data.slug==='equally-likely-pairs' && i===0){
+            // In the guided example the existing lesson requires the marked outcomes first.
+            const {left,right,op,sum}=q.visual_data;
+            const cells=page.locator('.instrument .grid button');
+            for(const [r,a] of left.entries())for(const [k,b] of right.entries()){
+              if(op==='='?a+b===sum:a+b>sum)await cells.nth(r*right.length+k).click();
+            }
+            await page.getByRole('button',{name:'Проверить пары'}).click();
+            assert.match(await page.locator('#message').innerText(),/ни одна не пропущена/);
           }
           if(data.slug==='crew-work-share' && width===320){
             const [n,d]=q.choices[q.correct].split('/').map(Number);

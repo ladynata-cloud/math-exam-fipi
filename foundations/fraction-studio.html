@@ -593,7 +593,7 @@
     });
 
     // An offset is an integer number of grid cells, shared by touch, mouse and keyboard.
-    const ribbon = {den:6, green:3, copper:2, position:4, challenge:false, tried:false, result:'', draft:''};
+    const ribbon = {den:6, green:3, copper:2, position:4, challenge:false, tried:false, firstOutcome:null, result:'', draft:''};
     const ribbonStorage = 'mathExam.foundations.ribbon-join.v1';
     let drag = null;
     const maxRibbon = () => ribbon.den - ribbon.copper;
@@ -602,7 +602,7 @@
       try {
         sessionStorage.setItem(ribbonStorage, JSON.stringify({
           den:ribbon.den, challenge:ribbon.challenge, position:ribbon.position,
-          tried:ribbon.tried, draft:el('ribbon-value').value, result:ribbon.result
+          tried:ribbon.tried, firstOutcome:ribbon.firstOutcome, draft:el('ribbon-value').value, result:ribbon.result
         }));
       } catch {}
     }
@@ -631,15 +631,21 @@
       el('ribbon-result').textContent=joined&&r.challenge?r.result:'';
     }
     function positionRibbon(n,moving=false){
+      const active=document.activeElement;
       ribbon.position=Math.max(0,Math.min(maxRibbon(),n));
       paintRibbon(moving);
-      if(!moving)rememberRibbon();
+      if(!moving){
+        if((active===el('ribbon-left')||active===el('ribbon-right'))&&active.disabled)el('ribbon-handle').focus({preventScroll:true});
+        rememberRibbon();
+      }
     }
     function mountRibbon(host,den=6,challenge=false,saved=null){
       const pane=el('ribbon-play');
       host.prepend(pane);pane.hidden=false;drag=null;
       Object.assign(ribbon,{den,green:challenge?den/4:den/2,copper:challenge?den/6:den/3,
-        challenge,tried:saved?.tried===true,result:'',draft:''});
+        challenge,tried:saved?.tried===true,
+        firstOutcome:challenge&&saved?([null,'correct','incorrect','unknown'].includes(saved.firstOutcome)?saved.firstOutcome:'unknown'):null,
+        result:'',draft:''});
       const initial=challenge?0:Math.min(maxRibbon(),ribbon.green+1);
       ribbon.position=Number.isInteger(saved?.position)?Math.max(0,Math.min(maxRibbon(),saved.position)):initial;
       el('ribbon-value').value=typeof saved?.draft==='string'?saved.draft.slice(0,100):'';
@@ -655,7 +661,9 @@
       return !!f&&f.num*BigInt(ribbon.den)===BigInt(ribbonSum())*f.den;
     }
     function ribbonSuccess(){
-      return ribbon.tried?'Верно. После исправления получилось 5/12.':'Верно. С первой попытки получилось 5/12.';
+      if(ribbon.firstOutcome==='correct')return 'Верно. С первой попытки получилось 5/12.';
+      if(ribbon.firstOutcome==='incorrect')return 'Верно. После исправления получилось 5/12.';
+      return 'Верно. Получилось 5/12. Результат первой попытки неизвестен.';
     }
     const handle=el('ribbon-handle');
     handle.addEventListener('pointerdown',e=>{
@@ -692,10 +700,15 @@
     el('ribbon-answer').addEventListener('submit',e=>{
       e.preventDefault();if(!ribbon.challenge||ribbon.position!==ribbon.green)return;
       if(!el('ribbon-value').value.trim())ribbon.result='Запиши, сколько клеток из целого заняли обе ленты.';
-      else if(correctRibbon())ribbon.result=ribbonSuccess();
       else {
-        ribbon.tried=true;
-        ribbon.result='Пока не сходится. Знаменатель показывает, на сколько клеток разбито целое. Числитель — сколько заняли ленты.';
+        const correct=correctRibbon();
+        // Record only the first nonempty submission; later edits and reloads cannot rewrite it.
+        if(ribbon.firstOutcome===null)ribbon.firstOutcome=correct?'correct':'incorrect';
+        if(correct)ribbon.result=ribbonSuccess();
+        else {
+          ribbon.tried=true;
+          ribbon.result='Пока не сходится. Знаменатель показывает, на сколько клеток разбито целое. Числитель — сколько заняли ленты.';
+        }
       }
       paintRibbon();rememberRibbon();
     });

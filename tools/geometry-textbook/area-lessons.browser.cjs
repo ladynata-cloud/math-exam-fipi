@@ -21,6 +21,25 @@ const server=http.createServer((req,res)=>{
   const errors=[]; catalog.on('pageerror',e=>errors.push(e.message));
   await catalog.goto(base);
   await catalog.getByText(/Полностью доступны задачи: 925/).waitFor();
+  const route=catalog.locator('[data-grade-routes]');
+  await route.waitFor();
+  assert.equal(await route.locator('[data-route-grade]').count(),2);
+  await route.locator('[data-route-grade="7"] > summary').click();
+  await route.locator('[data-route-chapter="V"] > summary').click();
+  await route.locator('[data-route-chapter="V"] [data-route-paragraph="1"] > summary').click();
+  await route.locator('[data-route-card="atanasyan-7-9-main-331-part-1"]').click();
+  await catalog.locator('#final-answer').waitFor();
+  await catalog.waitForFunction(()=>new URL(document.querySelector('#textbook-board-link').href).searchParams.get('trainer')==='/geometry-course/textbook/#atanasyan-7-9-main-331-part-1');
+  assert.equal(await route.count(),0);
+  await catalog.getByRole('button',{name:'← Все материалы курса',exact:true}).click();
+  await route.waitFor();
+  assert.equal(await route.locator('[data-route-chapter="V"]').evaluate(el=>el.open),true);
+  await route.locator('[data-route-grade="8"] > summary').click();
+  await route.locator('[data-route-advanced="8"] > summary').click();
+  await route.locator('[data-route-card="atanasyan-7-9-main-925-part-1"]').click();
+  await catalog.locator('#final-answer').waitFor();
+  await catalog.waitForFunction(()=>new URL(document.querySelector('#textbook-board-link').href).searchParams.get('trainer')==='/geometry-course/textbook/#atanasyan-7-9-main-925-part-1');
+  assert.equal(await catalog.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   await catalog.close();
   for(const [n,value] of Object.entries(answers)) {
    const page=await browser.newPage({viewport:{width,height:900}});

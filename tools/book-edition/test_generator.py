@@ -335,6 +335,20 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn(edition.prefix + name, output)
         self.assertNotIn(b"skill-support", output[edition.prefix + source])
 
+    def test_public_fraction_guided_stays_outside_fixed_edition(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        source = "trainers/oge-basics/learning-loader.js"
+        original = (ROOT / source).read_text(encoding="utf-8")
+        cleaned = builder.sanitize(source, original, edition)
+        self.assertNotIn("fraction-guided.js", cleaned)
+        self.assertIn("basics-standalone.js", cleaned)
+        with self.assertRaisesRegex(ValueError, "Public fraction guided loader changed"):
+            builder.sanitize(source, original.replace("fraction-guided.js?v=20261130-guided", "fraction-guided.js?v=unreviewed"), edition)
+        output, manifest = builder.build(edition)
+        asset = "trainers/oge-basics/fraction-guided.js"
+        self.assertNotIn(edition.prefix + asset, output)
+        self.assertFalse(any(asset == row["path"] or asset in row["dependencies"] for row in manifest["sourceFiles"]))
+
     def test_public_fraction_return_is_excluded_from_the_fixed_candidate(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
         route = "trainers/oge-task6-fractions.html"
@@ -351,9 +365,10 @@ class GeneratorTests(unittest.TestCase):
     def test_live_school_journey_is_excluded_from_fixed_book_home(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        current_cta = builder.PUBLIC_SCHOOL_HOME_CTA.replace('href="/trainers/"','href="#vybor"')
         for fragment in (builder.PUBLIC_SCHOOL_HOME_INCLUDES,
                          builder.PUBLIC_SCHOOL_HOME_SECTION,
-                         builder.PUBLIC_SCHOOL_HOME_CTA):
+                         current_cta):
             self.assertEqual(raw.count(fragment), 1)
         stripped = builder.strip_public_school_home(raw)
         self.assertEqual(builder.strip_public_school_home(stripped), stripped)
@@ -368,8 +383,8 @@ class GeneratorTests(unittest.TestCase):
         for broken in (
             raw.replace(builder.PUBLIC_SCHOOL_HOME_INCLUDES, "", 1),
             raw.replace(builder.PUBLIC_SCHOOL_HOME_SECTION, "", 1),
-            raw.replace(builder.PUBLIC_SCHOOL_HOME_CTA, "", 1),
-            raw.replace(builder.PUBLIC_SCHOOL_HOME_CTA, builder.PUBLIC_SCHOOL_HOME_CTA * 2, 1),
+            raw.replace(current_cta, "", 1),
+            raw.replace(current_cta, current_cta * 2, 1),
             raw + '<script src="/learning/school-journey.js"></script>',
         ):
             with self.subTest(broken=broken[-100:]), self.assertRaisesRegex(
@@ -390,6 +405,18 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn(b'where-to-start', page)
         self.assertEqual(len(output), 240)
         self.assertEqual(manifest["storageNamespace"], "mathExamBook:oge-2026-10-31-v2:")
+
+    def test_picker_boundaries_reject_unreviewed_content_and_duplicate_assets(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        for broken in (
+            raw.replace("Что сейчас трудно?", "Подменённая тема", 1),
+            raw.replace(builder.PUBLIC_PICKER_VIEWER, builder.PUBLIC_PICKER_VIEWER + "<div id=\"home-viewer\"></div>", 1),
+            raw.replace(builder.PUBLIC_PICKER_ASSETS, builder.PUBLIC_PICKER_ASSETS * 2, 1),
+            raw.replace(builder.PUBLIC_PICKER_MENU, "", 1),
+            builder.PUBLIC_PICKER_VIEWER,
+        ):
+            with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(broken)
 
     def test_workshop_boundaries_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -414,6 +441,8 @@ class GeneratorTests(unittest.TestCase):
     def test_earlier_journey_and_opt_in_pilot_restore_the_same_home(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
         expected = builder.strip_public_school_home(raw)
+        raw, removed = builder.strip_public_topic_picker(raw)
+        self.assertTrue(removed)
         assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES
         before_assets, rest = raw.split(assets_start + "\n")
         _, rest = rest.split(assets_end + "\n")

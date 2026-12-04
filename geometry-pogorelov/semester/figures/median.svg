@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 260 195">
+<title id="title">Равнобедренный треугольник ABC, M — середина BC</title>
+<g fill="none" stroke="#264b57" stroke-width="2.5" stroke-linejoin="round">
+<path d="M130 21 40 141H220Z"/><path stroke="#157763" d="M130 21V141m0-9h9v9"/>
+<path d="m77 78 10 8m86 0 10-8m-100 59 0 8m94-8v8"/>
+</g><g fill="#143744" font-family="sans-serif" font-size="16" text-anchor="middle">
+<text x="130" y="17">A</text><text x="29" y="151">B</text><text x="230" y="151">C</text>
+<text x="130" y="160">M</text><text x="130" y="183">BC = 18 см</text>
+</g></svg>

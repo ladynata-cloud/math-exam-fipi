@@ -125,6 +125,7 @@ async function graphs(page, width) {
   for (let i = 0; i < correct.length; i++) await page.locator(`#m4-desc select[data-i="${i}"]`).selectOption(correct[i]);
   await page.locator('#m4-check').click();
   assert.match(await page.locator('#m4-good').innerText(), /Верно!/);
+  assert.equal(await page.locator('a[href="/lessons/#contact-graphs"]').count(), 0, 'direct practice stays focused on the exercise');
   await fits(page, 'graphs completed');
   await shot(page, 'graphs', width, 'completed');
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('mathExamCourseProgress.v1'))['oge-t11-grafiki']);

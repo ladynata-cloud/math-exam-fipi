@@ -42,6 +42,11 @@ window.MathExamHomePractice = {
   ],
   "geometry": [
     {
+      "title": "Докажи, что это параллелограмм",
+      "href": "/school-discovery/labs/parallelogram-signs/",
+      "age": "7–9"
+    },
+    {
       "title": "Дострой треугольник",
       "href": "/school-discovery/labs/grid-triangle-halves/",
       "age": "7–9"
