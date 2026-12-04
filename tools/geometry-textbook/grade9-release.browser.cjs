@@ -60,6 +60,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       const figure=page.locator('[data-main-model] svg').first();
       await figure.waitFor();
       assert.match(await figure.getAttribute('aria-label'),/PH, PK и PS/);
+      assert.equal(await figure.locator('polyline.planar-marker').count(),3,'three visible perpendiculars from P');
       assert(await page.getByText('Найди биссектрисы AP и BP.',{exact:false}).first().isVisible());
       assert.doesNotMatch(await page.locator('#grade9-app').innerText(),/острия стрелки|стрелки к её острию/);
       await page.goto(origin+prefix+'?chapter=13#atanasyan-7-9-main-1189-part-1');

@@ -35,6 +35,7 @@
     })
     .then(bank => {
       const lessons = bank.lessons.concat(bank.supportingTheory);
+      addGrade9RightAngles(lessons);
       const entries = lessons.map(({id, revision, kind, title, status, source}) => ({id, revision, kind, title, status, source}));
       const bundle = GeometryStepViews.prepare({
         catalog: {schemaVersion: 1, inventoryComplete: false, book: bank.book, entries},
