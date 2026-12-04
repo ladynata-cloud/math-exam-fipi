@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дроби: половина и треть | MathExam</title>
+  <meta name="description" content="Интерактивный практикум MathExam: сложите половину и треть на общей сетке, исправьте ошибку и решите новую задачу самостоятельно.">
+  <link rel="canonical" href="https://mathexam.space/foundations/fraction-studio.html">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Georgia', serif;
+      background: #faf8f3;
+      color: #2c2c2c;
+      padding: 12px;
+      max-width: 320px;
+      margin: 0 auto;
+      line-height: 1.4;
+    }
+    body > a[data-mathexam-home-link] { display: inline-flex; align-items: center; min-height: 44px; }
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .scene {
+      background: white;
+      border: 1px solid #d0ccc8;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 2px;
+    }
+    .instruction {
+      font-size: 13px;
+      margin-bottom: 12px;
+      font-style: italic;
+      color: #5a5a5a;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+    }
+    .canvas-wrapper {
+      background: #fefdfb;
+      border: 1px solid #e8e4df;
+      padding: 12px 8px;
+      margin-bottom: 12px;
+      border-radius: 1px;
+      display: flex;
+      justify-content: center;
+    }
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    .controls {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      min-width: 60px;
+      padding: 8px 10px;
+      font-size: 12px;
+      border: 1px solid #ccc;
+      background: #f9f7f3;
+      color: #2c2c2c;
+      cursor: pointer;
+      border-radius: 2px;
+      font-family: inherit;
+      transition: background 0.15s, border 0.15s;
+    }
+    button:hover {
+      background: #efefea;
+      border-color: #999;
+    }
+    button:active {
+      background: #e8e3db;
+    }
+    button:focus {
+      outline: 2px solid #666;
+      outline-offset: -1px;
+    }
+    button.active {
+      background: #d4cfc7;
+      border-color: #666;
+    }
+    input[type="number"], input[type="text"] {
+      flex: 1;
+      min-width: 50px;
+      padding: 6px 8px;
+      font-size: 12px;
+      border: 1px solid #ccc;
+      border-radius: 2px;
+      font-family: inherit;
+    }
+    input[type="number"]:focus, input[type="text"]:focus {
+      outline: 2px solid #666;
+      outline-offset: -1px;
+    }
+    .feedback {
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 20px;
+      color: #666;
+      font-style: italic;
+    }
+    .feedback.error {
+      color: #c44;
+    }
+    .feedback.success {
+      color: #4a4;
+    }
+    .action-button {
+      background: #e8ddd1;
+      border-color: #999;
+      margin-top: 8px;
+      width: 100%;
+      flex: none;
+      min-width: unset;
+    }
+    .action-button:hover {
+      background: #dccfc1;
+    }
+    .reset-button {
+      background: #f0f0f0;
+      font-size: 11px;
+      padding: 6px 8px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .hidden, [hidden] { display: none !important; }
+    body { max-width: 40rem; padding: clamp(10px, 3vw, 26px); }
+    .header { font-size: clamp(22px, 4vw, 32px); }
+    .scene { padding: clamp(12px, 3vw, 23px); }
+    .instruction { font-size: 16px; display: block; }
+    .canvas-wrapper svg { width: 100%; max-width: 32rem; }
+    .controls { align-items: stretch; }
+    .controls button, .action-button, .reset-button { min-height: 44px; }
+    button, input[type="number"], input[type="text"], .feedback, .reset-button { font-size: 15px; }
+    button:disabled { color: #5e5a56; background: #eeeae5; }
+    input[type="text"] { width: 9rem; min-height: 44px; }
+    .feedback.success { color: #295636; }
+    .feedback.error { color: #8c342f; }
+    label { display: block; margin: 6px 0; }
+    #compareReason { margin-block: 8px; }
+    .header:focus, .scene:focus { outline: none; }
+    .action-button:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #235c4e; outline-offset: 1px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+    #ribbon-play { --ink:#164638; --teal:#207665; --clay:#ab522c; margin:0 0 1.2rem; color:var(--ink); }
+    #ribbon-task { font:650 clamp(1.25rem,4vw,1.7rem)/1.2 system-ui,sans-serif; margin-bottom:.35rem; }
+    #ribbon-prompt,#ribbon-status,#ribbon-result { margin:.45rem 0; font:1rem/1.45 system-ui,sans-serif; }
+    .ribbon-ruler { margin:.75rem 0 .45rem; padding:.65rem .65rem .55rem; background:#fbf5e7; border:1px solid #ddcdb0; border-radius:.55rem; }
+    .ribbon-marks,#ribbon-caption { font:600 .84rem/1.35 system-ui,sans-serif; color:#594d3e; }
+    .ribbon-marks { display:flex; justify-content:space-between; margin-bottom:.3rem; }
+    #ribbon-caption { margin-top:.35rem; }
+    #ribbon-track { position:relative; height:56px; border-block:2px solid #998b73; background:repeating-linear-gradient(to right,#bcb19b 0 1px,transparent 1px calc(100% / var(--cells))); }
+    .ribbon-piece { position:absolute; top:4px; height:44px; border-radius:5px; box-shadow:inset 0 -3px 0 #0002; }
+    #ribbon-green { left:0; background-color:var(--teal); }
+    #ribbon-handle { touch-action:none; user-select:none; cursor:grab; z-index:2; color:white; background-color:var(--clay); }
+    #ribbon-handle[data-dragging] { cursor:grabbing; box-shadow:0 2px 4px #392a18aa; }
+    .ribbon-piece { background-image:repeating-linear-gradient(to right,#fff8 0 1px,transparent 1px calc(100% / var(--parts))); }
+    #ribbon-handle:before { content:""; position:absolute; top:13px; left:50%; transform:translateX(-50%); width:9px; height:17px; background:repeating-linear-gradient(to right,#fff 0 1px,transparent 1px 4px); }
+    #ribbon-handle:after { content:""; position:absolute; inset:0 -3px; }
+    #ribbon-handle:focus-visible { outline:3px solid #272a62; outline-offset:2px; }
+    #ribbon-overlap { position:absolute; z-index:3; pointer-events:none; top:4px; height:44px; background:repeating-linear-gradient(45deg,#4b282355 0 4px,transparent 4px 8px); }
+    .ribbon-nudge { display:flex; gap:.45rem; }
+    .ribbon-nudge button { flex:0 0 3rem; min-width:44px; min-height:44px; font-size:1.25rem; }
+    #ribbon-next,#ribbon-answer button { margin-top:.25rem; min-height:44px; border-radius:.45rem; color:white; background:#1b6657; }
+    #ribbon-result:empty { display:none; }
+  </style>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+  <a data-mathexam-home-link href="/" target="_self">← На главную</a>
+  <h1 class="header">Как сложить дроби?</h1>
+
+  <noscript>
+    <style>.scene,body>.reset-button {display:none!important}</style>
+    <section class="scene-paper">
+      <h2>Соедини две бумажные ленты</h2>
+      <p>Нарисуй полоску из шести равных клеток. Вырежи зелёную полоску из трёх таких клеток и медную из двух. Приложи их конец к концу. Где на шкале закончилась медная?</p>
+      <details><summary>Сверить мой рисунок</summary><p>Половина занимает 3 из 6 клеток, треть — ещё 2. Вместе 5 из 6.</p></details>
+      <p>Теперь сделай шкалу из 12 клеток. Приложи четверть и шестую. Какую часть целого они займут?</p>
+      <details><summary>Проверить вторую ленту</summary><p>Четверть занимает 3 клетки, шестая — 2. Вместе это 5/12 целого.</p></details>
+    </section>
+  </noscript>
+  <div class="scene" tabindex="-1" id="scene-initial">
+    <div id="ribbon-initial">
+    <section id="ribbon-play" aria-labelledby="ribbon-task" hidden>
+      <h2 id="ribbon-task">Соедини половину и треть</h2>
+      <p id="ribbon-prompt">Подвинь медную ленту к зелёной. Соедини концы без щели.</p>
+      <div class="ribbon-ruler">
+        <div class="ribbon-marks"><span>0</span><span>1 целое</span></div>
+        <div id="ribbon-track">
+          <div id="ribbon-green" class="ribbon-piece" aria-hidden="true"></div>
+          <div id="ribbon-handle" class="ribbon-piece" data-ribbon-handle tabindex="0" role="slider"
+               aria-label="Начало медной ленты" aria-describedby="ribbon-prompt" aria-valuemin="0"></div>
+          <div id="ribbon-overlap" aria-hidden="true"></div>
+        </div>
+        <div id="ribbon-caption"></div>
+      </div>
+      <div class="ribbon-nudge" aria-label="Подвинуть ленту на клетку">
+        <button id="ribbon-left" type="button" aria-label="Ленту на клетку влево">←</button>
+        <button id="ribbon-right" type="button" aria-label="Ленту на клетку вправо">→</button>
+      </div>
+      <p id="ribbon-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <button id="ribbon-next" type="button" hidden>Попробовать с другими лентами</button>
+      <form id="ribbon-answer" hidden>
+        <label for="ribbon-value">Где конец двух лент? Запиши дробь.</label>
+        <input id="ribbon-value" autocomplete="off" maxlength="100" type="text">
+        <button type="submit">Проверить длину</button>
+      </form>
+      <p id="ribbon-result" role="status"></p>
+    </section>
+    </div>
+    <div class="instruction" id="choose-grid-note">Хочешь выбрать сетку самостоятельно?</div>
+    <div class="canvas-wrapper">
+      <svg role="img" aria-label="Половина и треть от двух одинаковых целых" id="initialCanvas" width="280" height="100" viewBox="0 0 280 100" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <button class="action-button" aria-describedby="choose-grid-note" onclick="startProblem()">Начнём</button>
+  </div>
+
+  <div class="scene" tabindex="-1" id="scene-grid" hidden>
+    <div class="instruction" id="grid-instruction">На сколько одинаковых частей разделить каждую полоску, чтобы оба цветных края попали на линии?</div>
+    <div class="controls">
+      <button onclick="selectDivisor(2, event)">2</button>
+      <button onclick="selectDivisor(3, event)">3</button>
+      <button onclick="selectDivisor(5, event)">5</button>
+      <button onclick="selectDivisor(6, event)">6</button>
+      <button onclick="selectDivisor(12, event)">12</button>
+    </div>
+    <label for="customDivisor">Или введи своё число от 1 до 20</label>
+    <div class="controls">
+      <input type="number" id="customDivisor" min="1" max="20" step="1" inputmode="numeric" />
+    </div>
+    <button class="action-button" onclick="confirmDivisor()">Разделить</button>
+    <div class="feedback" role="status" id="feedback-grid"></div>
+  </div>
+
+  <div class="scene" tabindex="-1" id="scene-verify" hidden>
+    <div class="instruction">Где кончается цвет? Проверь оба края на одной и той же сетке.</div>
+    <div class="canvas-wrapper">
+      <svg role="img" aria-label="Цветные полосы с наложенной одинаковой сеткой" id="verifyCanvas" width="280" height="120" viewBox="0 0 280 120" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="feedback" role="status" id="feedback-verify"></div>
+    <button class="action-button" id="compareButton" aria-controls="comparison" aria-expanded="false" onclick="toggleComparison()">Проверить догадку: может, 2/5?</button>
+    <div id="comparison" hidden>
+      <div class="canvas-wrapper"><svg id="compareCanvas" width="280" height="88" viewBox="0 0 280 88" role="img" aria-label="Две пятых заканчиваются левее половины"></svg></div>
+      <p id="compareReason">Две пятых короче половины. Когда к половине приложим ещё треть, конец окажется правее половины. Значит, 2/5 не может быть суммой.</p>
+    </div>
+    <button class="action-button" id="composeButton" onclick="beginCompose()" hidden>Собрать сумму</button>
+    <button class="reset-button" type="button" onclick="startProblem()">Изменить сетку</button>
+  </div>
+
+  <div class="scene" tabindex="-1" id="scene-compose" hidden>
+    <div id="ribbon-compose"></div>
+    <div class="instruction" id="compose-instruction">Возьми правильное число частей и сложи конец в конец:</div>
+    <div class="canvas-wrapper">
+      <svg role="img" aria-label="Части двух цветов, поставленные конец в конец" id="composeCanvas" width="280" height="100" viewBox="0 0 280 100" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="controls">
+      <button id="addGreen" onclick="addPart('green')">+ зелёная</button>
+      <button id="addCopper" onclick="addPart('copper')">+ медная</button>
+      <button onclick="undoPart()" id="undoPiece">Убрать последнюю</button>
+    </div>
+    <div class="feedback" role="status" id="feedback-compose"></div>
+    <button class="action-button" id="toTransfer" onclick="openTransfer(1)" hidden>К самостоятельной задаче</button>
+    <button class="reset-button" type="button" onclick="startProblem()">Изменить сетку</button>
+  </div>
+
+  <div class="scene" tabindex="-1" id="scene-answer" hidden>
+    <div class="instruction" id="answer-instruction">Какой будет результат?</div>
+    <div class="canvas-wrapper" id="answer-model" hidden>
+      <svg role="img" aria-label="Две исходные доли от одинакового целого" id="answerCanvas" width="280" height="120" viewBox="0 0 280 120" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <label for="answerInput">Твой ответ дробью или десятичным числом</label>
+    <div class="controls">
+      <input type="text" id="answerInput" maxlength="100" autocomplete="off" spellcheck="false" />
+      <button onclick="checkAnswer()">Проверить</button>
+    </div>
+    <div class="feedback" role="status" id="feedback-answer"></div>
+    <button class="reset-button" id="answerHelp" onclick="showAnswerModel()" hidden>Показать две полосы</button>
+    <button class="action-button" id="nextTransfer" onclick="openTransfer(2)" hidden>Следующая задача</button>
+  </div>
+
+  <button class="reset-button" onclick="restart()">Начать заново</button>
+  <p id="courseReturn" hidden><a href="./?lesson=fraction-add#course-5-6">К уроку «Сложение дробей»</a></p>
+
+  <!-- Автор исходного урока и его второй редакции: Fable 5.2. Редактура MathExam:
+       точная геометрия и арифметика, ручная смена сцен, самостоятельный перенос. -->
+  <script>
+    let state = {
+      currentProblem: 0, // 0: 1/2+1/3, 1: 1/2+1/4, 2: 1/3+1/4
+      selectedDivisor: null,
+      composedParts: [],
+      divisorCorrect: false
+    };
+
+    const problems = [
+      { num1: 1, den1: 2, num2: 1, den2: 3, color1: '#8fbe8f', color2: '#d4a574', label: '1/2 + 1/3' },
+      { num1: 1, den1: 2, num2: 1, den2: 4, color1: '#8fbe8f', color2: '#d4a574', label: '1/2 + 1/4' },
+      { num1: 1, den1: 3, num2: 1, den2: 4, color1: '#8fbe8f', color2: '#d4a574', label: '1/3 + 1/4' }
+    ];
+
+    const el = (id) => document.getElementById(id);
+    const getExpectedParts = (p) => {
+      const totalDivisions = state.selectedDivisor;
+      const green = p.num1 * totalDivisions / p.den1;
+      const copper = p.num2 * totalDivisions / p.den2;
+      return { green, copper, total: green + copper };
+    };
+
+    function showScene(name, moveFocus = true) {
+      document.querySelectorAll('.scene').forEach(scene => { scene.hidden = scene.id !== 'scene-' + name; });
+      if (moveFocus) el('scene-' + name).focus();
+    }
+
+    function svgNode(canvas, tag, attrs, label) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      if (label !== undefined) node.textContent = label;
+      canvas.appendChild(node);
+      return node;
+    }
+
+    // One scale for the whole, its coloured portion and the separate grid overlay.
+    function drawStrip(canvas, row, fraction, color, key, divisions = 0) {
+      const x = 15, width = 240, height = 15;
+      const [num, den] = fraction;
+      svgNode(canvas, 'text', { x, y: row - 4, 'font-size': 12, fill: '#2c2c2c' }, num + '/' + den);
+      svgNode(canvas, 'rect', { x, y: row, width, height, fill: '#f5f2ec', 'data-track': key });
+      svgNode(canvas, 'rect', { x, y: row, width: width * num / den, height, fill: color, 'data-color': key });
+      svgNode(canvas, 'rect', { x, y: row, width, height, fill: 'none', stroke: '#645e55', 'stroke-width': 0.8 });
+      for (let i = 1; i < divisions; i++) {
+        const stop = x + width * i / divisions;
+        svgNode(canvas, 'line', { x1: stop, x2: stop, y1: row - 1, y2: row + height + 2, stroke: '#777166', 'stroke-width': 0.65, 'data-cut': key });
+      }
+      const edge = x + width * num / den;
+      svgNode(canvas, 'line', { x1: edge, x2: edge, y1: row - 2, y2: row + height + 3, stroke: '#292722', 'stroke-width': 1.4 });
+    }
+
+    function drawProblem(canvas, problem, divisions = 0) {
+      canvas.replaceChildren();
+      drawStrip(canvas, 23, [problem.num1, problem.den1], problem.color1, 'green', divisions);
+      drawStrip(canvas, 67, [problem.num2, problem.den2], problem.color2, 'copper', divisions);
+    }
+
+    const verifyDivisor = (divisor) => {
+      const p = problems[state.currentProblem];
+      return (divisor % p.den1 === 0 && divisor % p.den2 === 0);
+    };
+
+    function drawInitialStrips() {
+      drawProblem(el('initialCanvas'), problems[0]);
+    }
+
+    function startProblem() {
+      state.currentProblem = 0;
+      state.selectedDivisor = null;
+      state.divisorCorrect = false;
+      state.composedParts = [];
+      el('customDivisor').value = '';
+      el('feedback-grid').textContent = '';
+      document.querySelectorAll('[onclick^="selectDivisor"]').forEach(button => {
+        button.classList.remove('active');
+        button.setAttribute('aria-pressed', 'false');
+      });
+      showScene('grid');
+    }
+
+    function selectDivisor(n, evt) {
+      state.selectedDivisor = n;
+      el('customDivisor').value = '';
+      document.querySelectorAll('[onclick^="selectDivisor"]').forEach(button => {
+        const active = button === evt.currentTarget;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      el('feedback-grid').textContent = '';
+    }
+
+    function confirmDivisor() {
+      const custom = el('customDivisor');
+      const raw = custom.value.trim();
+      const divisor = raw ? Number(raw) : state.selectedDivisor;
+      if (custom.validity.badInput || (raw && !/^\d+$/.test(raw)) || !Number.isInteger(divisor) || divisor < 1 || divisor > 20) {
+        el('feedback-grid').textContent = 'Выбери или введи целое число от 1 до 20.';
+        return;
+      }
+      state.selectedDivisor = divisor;
+      state.divisorCorrect = verifyDivisor(divisor);
+      el('comparison').hidden = true;
+      el('compareButton').setAttribute('aria-expanded', 'false');
+      drawVerifyStrips();
+      showScene('verify');
+    }
+
+    function drawVerifyStrips() {
+      const p = problems[0], n = state.selectedDivisor;
+      drawProblem(el('verifyCanvas'), p, n);
+      const half = n % p.den1 === 0;
+      const third = n % p.den2 === 0;
+      const message = half && third ? 'Оба цветных края попали на линии сетки. Из её одинаковых частей можно собрать обе полосы.'
+        : half ? 'Край половины на линии. Край трети внутри клетки: целыми клетками треть не набрать.'
+        : third ? 'Край трети на линии. Край половины внутри клетки: целыми клетками половину не набрать.'
+        : 'Оба цветных края внутри клеток. Длины полос остались прежними. Попробуй другую сетку.';
+      el('feedback-verify').textContent = 'Число делений: ' + n + '. ' + message;
+      el('composeButton').hidden = !state.divisorCorrect;
+    }
+
+    function toggleComparison() {
+      const box = el('comparison'), canvas = el('compareCanvas');
+      box.hidden = !box.hidden;
+      el('compareButton').setAttribute('aria-expanded', String(!box.hidden));
+      if (box.hidden) return;
+      canvas.replaceChildren();
+      drawStrip(canvas, 19, [2,5], '#7da4b6', 'guess', 5);
+      drawStrip(canvas, 60, [1,2], problems[0].color1, 'half', 2);
+      svgNode(canvas, 'line', { x1: 135, x2: 135, y1: 17, y2: 77, stroke: '#403b36', 'stroke-dasharray': '2 2' });
+    }
+
+    function beginCompose() {
+      if (!state.divisorCorrect) return;
+      state.composedParts = [];
+      mountRibbon(el('ribbon-compose'),state.selectedDivisor);
+      el('compose-instruction').textContent = 'Или собери те же ленты по одной клетке.';
+      drawCompositionBase();
+      showScene('compose');
+    }
+
+    function drawCompositionBase() {
+      const canvas = document.getElementById('composeCanvas');
+      canvas.innerHTML = '';
+      const divisor = state.selectedDivisor;
+      const stripH = 16;
+      const startX = 15;
+      const stripY = 50;
+      const len = 240;
+      const partW = len / divisor;
+
+      svgNode(canvas, 'rect', { x: startX, y: stripY, width: len, height: stripH, fill: '#f5f2ec', stroke: '#696258', 'data-track': 'compose' });
+      svgNode(canvas, 'text', { x: startX, y: stripY - 17, 'font-size': 12 }, '0');
+      svgNode(canvas, 'text', { x: startX + len, y: stripY - 17, 'font-size': 12, 'text-anchor': 'end' }, '1 целое');
+      // Grid
+      for (let i = 0; i <= divisor; i++) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', startX + i * partW);
+        line.setAttribute('y1', stripY - 8);
+        line.setAttribute('x2', startX + i * partW);
+        line.setAttribute('y2', stripY + stripH + 8);
+        line.setAttribute('stroke', '#666');
+        line.setAttribute('stroke-width', '0.5');
+        canvas.appendChild(line);
+      }
+
+      // Draw composed parts
+      const p = problems[state.currentProblem];
+      state.composedParts.forEach((part, idx) => {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('data-piece', part);
+        rect.setAttribute('x', startX + idx * partW);
+        rect.setAttribute('y', stripY);
+        rect.setAttribute('width', partW);
+        rect.setAttribute('height', stripH);
+        rect.setAttribute('fill', part === 'green' ? p.color1 : p.color2);
+        rect.setAttribute('stroke', '#2c2c2c');
+        rect.setAttribute('stroke-width', '1');
+        canvas.appendChild(rect);
+      });
+
+      const exp = getExpectedParts(p);
+      const greenCount = state.composedParts.filter(part => part === 'green').length;
+      const copperCount = state.composedParts.length - greenCount;
+      const complete = greenCount === exp.green && copperCount === exp.copper;
+      el('addGreen').disabled = greenCount === exp.green;
+      el('addCopper').disabled = copperCount === exp.copper || greenCount < exp.green;
+      el('undoPiece').disabled = !state.composedParts.length;
+      el('toTransfer').hidden = !complete;
+      const result = exp.total + '/' + divisor;
+      const equivalence = divisor === 6 ? result : result + ' = 5/6';
+      el('feedback-compose').textContent = complete
+        ? greenCount + ' + ' + copperCount + ' = ' + exp.total + ' частей. Сумма длин: ' + equivalence + '.'
+        : 'Положено зелёных: ' + greenCount + ', медных: ' + copperCount + '. ' +
+          (greenCount === exp.green ? 'Половина готова. Приставь к ней треть.' : 'Дострой зелёную половину.');
+    }
+
+    function addPart(color) {
+      const exp = getExpectedParts(problems[state.currentProblem]);
+      const greenCount = state.composedParts.filter(p => p === 'green').length;
+      const copperCount = state.composedParts.filter(p => p === 'copper').length;
+
+      if (color === 'green' && greenCount >= exp.green) return;
+      if (color === 'copper' && copperCount >= exp.copper) return;
+
+      state.composedParts.push(color);
+      document.getElementById('feedback-compose').textContent = '';
+      document.getElementById('feedback-compose').classList.remove('error', 'success');
+      drawCompositionBase();
+    }
+
+    function undoPart() {
+      state.composedParts.pop();
+      drawCompositionBase();
+    }
+
+    function openTransfer(index) {
+      state.currentProblem = index;
+      el('answer-instruction').textContent = 'Самостоятельно сложи ' + problems[index].label + '. Какую часть целого получишь?';
+      el('answerInput').value = '';
+      el('answer-model').hidden = el('answerHelp').hidden = el('nextTransfer').hidden = true;
+      el('answerCanvas').replaceChildren();
+      const feedback = el('feedback-answer');
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      showScene('answer', false);
+      el('answerInput').focus();
+    }
+
+    function showAnswerModel() {
+      drawProblem(el('answerCanvas'), problems[state.currentProblem]);
+      el('answer-model').hidden = false;
+      el('answerHelp').hidden = true;
+    }
+
+    // Keep both fractional and finite decimal answers exact.
+    function parseFraction(text) {
+      const input = text.trim();
+      if (input.length > 100) return null;
+      const fraction = /^([+-]?\d+)\s*\/\s*([+-]?\d+)$/.exec(input);
+      if (fraction) {
+        const den = BigInt(fraction[2]);
+        return den === 0n ? null : { num: BigInt(fraction[1]), den };
+      }
+      const decimal = /^([+-]?)(\d+)(?:[.,](\d+))?$/.exec(input);
+      if (!decimal) return null;
+      const digits = decimal[3] || '';
+      return { num: BigInt(decimal[1] + decimal[2] + digits), den: 10n ** BigInt(digits.length) };
+    }
+
+    function checkAnswer() {
+      const value = el('answerInput').value.trim();
+      const parsed = parseFraction(value);
+      const p = problems[state.currentProblem];
+      const num = BigInt(p.num1 * p.den2 + p.num2 * p.den1);
+      const den = BigInt(p.den1 * p.den2);
+      const correct = parsed !== null && parsed.num * den === num * parsed.den;
+      const feedback = el('feedback-answer');
+      feedback.className = 'feedback ' + (correct ? 'success' : 'error');
+      el('nextTransfer').hidden = !(correct && state.currentProblem === 1);
+      el('answerHelp').hidden = !value || correct || !el('answer-model').hidden;
+      if (!value) feedback.textContent = 'Запиши свой ответ.';
+      else if (!parsed) feedback.textContent = 'Введи дробь с ненулевым знаменателем или десятичное число без посторонних знаков.';
+      else if (correct) feedback.textContent = state.currentProblem === 1
+        ? 'Верно. Две четверти и ещё четверть дают три четверти целого.'
+        : 'Верно. Треть — четыре двенадцатых, четверть — три двенадцатых. Вместе семь двенадцатых целого.';
+      else feedback.textContent = 'Пока не совпало. Сколько одинаковых частей занимает каждая доля? Можно посмотреть на полосы.';
+    }
+
+    function restart() {
+      state.currentProblem = 0;
+      state.selectedDivisor = null;
+      state.composedParts = [];
+      state.divisorCorrect = false;
+      el('customDivisor').value = '';
+      try {sessionStorage.removeItem(ribbonStorage);}catch{}
+      initialRibbon();
+      drawInitialStrips();
+      showScene('initial');
+    }
+
+    el('customDivisor').addEventListener('input', () => {
+      state.selectedDivisor = null;
+      document.querySelectorAll('[onclick^="selectDivisor"]').forEach(button => {
+        button.classList.remove('active');
+        button.setAttribute('aria-pressed', 'false');
+      });
+    });
+    el('customDivisor').addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); confirmDivisor(); }
+    });
+    el('answerInput').addEventListener('input', () => {
+      el('feedback-answer').textContent = '';
+      el('nextTransfer').hidden = true;
+    });
+    el('answerInput').addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); checkAnswer(); }
+    });
+
+    // An offset is an integer number of grid cells, shared by touch, mouse and keyboard.
+    const ribbon = {den:6, green:3, copper:2, position:4, challenge:false, tried:false, firstOutcome:null, result:'', draft:''};
+    const ribbonStorage = 'mathExam.foundations.ribbon-join.v1';
+    let drag = null;
+    const maxRibbon = () => ribbon.den - ribbon.copper;
+    const ribbonSum = () => ribbon.green + ribbon.copper;
+    function rememberRibbon(){
+      try {
+        sessionStorage.setItem(ribbonStorage, JSON.stringify({
+          den:ribbon.den, challenge:ribbon.challenge, position:ribbon.position,
+          tried:ribbon.tried, firstOutcome:ribbon.firstOutcome, draft:el('ribbon-value').value, result:ribbon.result
+        }));
+      } catch {}
+    }
+    function paintRibbon(moving=false){
+      const r=ribbon, track=el('ribbon-track'), grip=el('ribbon-handle');
+      const pct=n=>(100*n/r.den)+'%';
+      track.style.setProperty('--cells',r.den);
+      const green=el('ribbon-green');
+      green.style.width=pct(r.green);green.style.setProperty('--parts',r.green);
+      grip.style.width=pct(r.copper);grip.style.left=pct(r.position);grip.style.setProperty('--parts',r.copper);
+      const overlap=Math.min(r.copper,Math.max(0,r.green-r.position));
+      const stripe=el('ribbon-overlap');stripe.style.left=pct(r.position);stripe.style.width=pct(overlap);
+      grip.setAttribute('aria-valuemax',maxRibbon());grip.setAttribute('aria-valuenow',r.position);
+      grip.setAttribute('aria-valuetext',r.position+' из '+r.den+' клеток от нуля');
+      el('ribbon-left').disabled=r.position===0;el('ribbon-right').disabled=r.position===maxRibbon();
+      const joined=r.position===r.green;
+      el('ribbon-answer').hidden=!joined||!r.challenge||moving;
+      el('ribbon-next').hidden=!joined||r.challenge||moving;
+      const gap=r.position-r.green;
+      const text=gap>0?'Между лентами щель. Подвинь медную влево.'
+        :gap<0?'Штриховка показывает нахлёст. Подвинь медную вправо.'
+        : moving?'Края сошлись. Отпусти ленту.'
+        :r.challenge?'Края сошлись. Отсчитай длину от нуля до конца медной ленты.'
+        :'Края сошлись. '+r.green+'/'+r.den+' + '+r.copper+'/'+r.den+' = '+ribbonSum()+'/'+r.den+'.';
+      if(el('ribbon-status').textContent!==text)el('ribbon-status').textContent=text;
+      el('ribbon-result').textContent=joined&&r.challenge?r.result:'';
+    }
+    function positionRibbon(n,moving=false){
+      ribbon.position=Math.max(0,Math.min(maxRibbon(),n));
+      paintRibbon(moving);
+      if(!moving)rememberRibbon();
+    }
+    function mountRibbon(host,den=6,challenge=false,saved=null){
+      const pane=el('ribbon-play');
+      host.prepend(pane);pane.hidden=false;drag=null;
+      Object.assign(ribbon,{den,green:challenge?den/4:den/2,copper:challenge?den/6:den/3,
+        challenge,tried:saved?.tried===true,
+        firstOutcome:challenge&&saved?([null,'correct','incorrect','unknown'].includes(saved.firstOutcome)?saved.firstOutcome:'unknown'):null,
+        result:'',draft:''});
+      const initial=challenge?0:Math.min(maxRibbon(),ribbon.green+1);
+      ribbon.position=Number.isInteger(saved?.position)?Math.max(0,Math.min(maxRibbon(),saved.position)):initial;
+      el('ribbon-value').value=typeof saved?.draft==='string'?saved.draft.slice(0,100):'';
+      // Recheck a restored result against the mathematical task; saved text is never inserted as markup.
+      if(challenge&&typeof saved?.result==='string'&&saved.result.startsWith('Верно.')&&correctRibbon())ribbon.result=ribbonSuccess();
+      el('ribbon-task').textContent=challenge?'Четверть и шестая':'Соедини половину и треть';
+      el('ribbon-prompt').textContent=challenge?'Собери 1/4 + 1/6 на этой шкале. Затем запиши длину.':'Подвинь медную треть к зелёной половине. Соедини концы без щели.';
+      el('ribbon-caption').textContent=challenge?'Зелёная — 1/4. Медная — 1/6. Клетка — 1/12.':'Зелёная — 1/2. Медная — 1/3. Клетка — 1/'+den+'.';
+      paintRibbon();
+    }
+    function correctRibbon(){
+      const f=parseFraction(el('ribbon-value').value);
+      return !!f&&f.num*BigInt(ribbon.den)===BigInt(ribbonSum())*f.den;
+    }
+    function ribbonSuccess(){
+      if(ribbon.firstOutcome==='correct')return 'Верно. С первой попытки получилось 5/12.';
+      if(ribbon.firstOutcome==='incorrect')return 'Верно. После исправления получилось 5/12.';
+      return 'Верно. Получилось 5/12. Результат первой попытки неизвестен.';
+    }
+    const handle=el('ribbon-handle');
+    handle.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      drag={pointer:e.pointerId,x:e.clientX,start:ribbon.position};
+      handle.setPointerCapture(e.pointerId);handle.dataset.dragging='';handle.focus({preventScroll:true});
+    });
+    function dragPosition(e){
+      return drag.start+Math.round((e.clientX-drag.x)*ribbon.den/el('ribbon-track').getBoundingClientRect().width);
+    }
+    handle.addEventListener('pointermove',e=>{if(drag?.pointer===e.pointerId)positionRibbon(dragPosition(e),true);});
+    handle.addEventListener('pointerup',e=>{
+      if(drag?.pointer!==e.pointerId)return;
+      const n=dragPosition(e);drag=null;delete handle.dataset.dragging;positionRibbon(n);
+    });
+    handle.addEventListener('pointercancel',e=>{
+      if(drag?.pointer!==e.pointerId)return;
+      const n=drag.start;drag=null;delete handle.dataset.dragging;positionRibbon(n);
+    });
+    handle.addEventListener('keydown',e=>{
+      const keys={ArrowLeft:ribbon.position-1,ArrowRight:ribbon.position+1,Home:0,End:maxRibbon()};
+      if(!Object.hasOwn(keys,e.key))return;
+      e.preventDefault();positionRibbon(keys[e.key]);
+    });
+    el('ribbon-left').onclick=()=>positionRibbon(ribbon.position-1);
+    el('ribbon-right').onclick=()=>positionRibbon(ribbon.position+1);
+    el('ribbon-next').onclick=()=>{
+      if(ribbon.position!==ribbon.green)return;
+      mountRibbon(el('ribbon-play').parentElement,12,true);rememberRibbon();handle.focus();
+    };
+    el('ribbon-value').addEventListener('input',()=>{
+      ribbon.result='';el('ribbon-result').textContent='';rememberRibbon();
+    });
+    el('ribbon-answer').addEventListener('submit',e=>{
+      e.preventDefault();if(!ribbon.challenge||ribbon.position!==ribbon.green)return;
+      if(!el('ribbon-value').value.trim())ribbon.result='Запиши, сколько клеток из целого заняли обе ленты.';
+      else {
+        const correct=correctRibbon();
+        // Record only the first nonempty submission; later edits and reloads cannot rewrite it.
+        if(ribbon.firstOutcome===null)ribbon.firstOutcome=correct?'correct':'incorrect';
+        if(correct)ribbon.result=ribbonSuccess();
+        else {
+          ribbon.tried=true;
+          ribbon.result='Пока не сходится. Знаменатель показывает, на сколько клеток разбито целое. Числитель — сколько заняли ленты.';
+        }
+      }
+      paintRibbon();rememberRibbon();
+    });
+    function initialRibbon(restore=false){
+      let saved=null;
+      if(restore){
+        try {saved=JSON.parse(sessionStorage.getItem(ribbonStorage));}catch{}
+      }
+      const challenge=saved?.challenge===true;
+      const den=challenge?12:([6,12,18].includes(saved?.den)?saved.den:6);
+      mountRibbon(el('ribbon-initial'),den,challenge,saved);
+    }
+
+    if (location.pathname.endsWith('/foundations/fraction-studio.html')) el('courseReturn').hidden = false;
+    window.addEventListener('DOMContentLoaded', () => {
+      drawInitialStrips();
+      el('initialCanvas').parentElement.hidden=true;
+      const reloaded=performance.getEntriesByType('navigation')[0]?.type==='reload';
+      initialRibbon(location.hash==='#ribbon-play'||reloaded);
+    });
+  </script>
+</body>
+</html>

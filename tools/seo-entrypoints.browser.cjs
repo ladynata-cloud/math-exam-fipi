@@ -32,6 +32,77 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
+async function checkWorkshopEntrance(page, origin, javaScriptEnabled) {
+  const path = '/trainers/discovery-workshop.html';
+  const canonical = 'https://mathexam.space' + path;
+  await page.goto(origin + '/trainers/');
+  if (javaScriptEnabled) await page.locator('#search').fill('сечения куба');
+  await page.locator('#catalog a[href="' + path + '"]').click();
+  assert.equal(page.url(), origin + path);
+  assert.match(await page.title(), /Математическая мастерская/);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonical);
+  await page.getByRole('link', {name: 'Все тренажёры', exact: true}).click();
+  assert.equal(page.url(), origin + '/trainers/');
+  if (!javaScriptEnabled) return;
+
+  await page.goto(origin + '/topics/sechenie-kuba/');
+  await page.locator('a[href="' + path + '?topic=section"]').click();
+  assert.equal(await page.locator('#title').innerText(), 'Сечения куба');
+  assert.equal(await page.locator('#discovery').isVisible(), true);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonical);
+
+  await page.goto(origin + '/');
+  const practice = await page.locator('a[href="' + path + '?topic=section&start=practice"]').getAttribute('href');
+  await page.goto(origin + practice);
+  assert.match(await page.title(), /Сечения куба/);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonical);
+  assert.equal(await page.locator('#practice').isVisible(), true);
+  // x + y + z = 0.5 crosses the three edges at the origin.
+  await page.locator('#answer').fill('3');
+  await page.locator('#check').click();
+  assert.equal(await page.locator('#feedback').getAttribute('class'), 'feedback ok');
+}
+
+async function checkRootSelection(page, origin, javaScriptEnabled) {
+  const entry = origin + '/ege-profil/trigonometry/';
+  await page.goto(origin + '/pedagogam/');
+  await page.getByRole('link', {name: 'ЕГЭ №13. Отбор корней на окружности', exact: true}).click();
+  assert.equal(page.url(), entry);
+  assert.match(await page.title(), /ЕГЭ №13.*отбор корней/);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),
+    'https://mathexam.space/ege-profil/trigonometry/');
+
+  const sample = page.locator('#root-selection');
+  const practice = sample.getByRole('link', {name: 'Тренировать отбор корней'});
+  const pdf = sample.getByRole('link', {name: /Скачать лист и ключ/});
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    for (const link of [practice, pdf]) {
+      const box = await link.boundingBox();
+      assert(box && box.width > 0 && box.x >= -1 && box.x + box.width <= width + 1);
+    }
+  }
+  assert.equal(await page.locator('main h1').count(), 1);
+  await sample.getByText('Как увидеть оба угла?', {exact: true}).click();
+  await sample.getByText('Сверить корни и проверить границы', {exact: true}).click();
+  assert.equal(await sample.locator('math').count(), 2);
+  assert(await sample.locator('math').last().isVisible());
+  const file = await page.request.get(new URL(await pdf.getAttribute('href'), entry).href);
+  assert.equal(file.status(), 200);
+  assert.equal((await file.body()).subarray(0, 5).toString(), '%PDF-');
+
+  const target = origin + '/ege-profil/part-two/index.html#fipi/2027/13/school/interval';
+  await Promise.all([page.waitForURL(target), practice.click()]);
+  if (javaScriptEnabled) {
+    await page.getByRole('heading', {name: 'Отобрать корни на заданном отрезке', exact: true}).waitFor();
+    await page.goto(entry + '#report');
+    await page.getByRole('link', {name: 'К заданиям', exact: true}).click();
+    await practice.waitFor({state: 'visible'});
+    assert.equal(await sample.count(), 1);
+    assert(await practice.isVisible());
+  }
+}
+
 async function checkVilenkinEntrances(page, origin, javaScriptEnabled) {
   for (const grade of [5, 6]) {
     const id = `vilenkin${grade}`;
@@ -97,6 +168,54 @@ async function checkVilenkinEntrances(page, origin, javaScriptEnabled) {
   console.log(`SEO_VILENKIN_ENTRANCES_OK: two catalog entrances, eight topic links and original workshop routes, JavaScript ${javaScriptEnabled}`);
 }
 
+async function checkLearningEntries(page, origin, javaScriptEnabled) {
+  const textbook = '/courses/vilenkin-6-part-1/textbook.html';
+  const units = ['units-A', 'units-B', 'units-C', 'units-D', 'supplement-lcm-multi'].flatMap(name =>
+    JSON.parse(fs.readFileSync(path.join(root, 'courses/vilenkin-6-part-1/textbook-data', name + '.json'), 'utf8')));
+  await page.setViewportSize({width: 360, height: 800});
+  await page.goto(origin + textbook);
+  if (!javaScriptEnabled) {
+    const links = page.locator('#book a[href^="#unit/"]');
+    assert.deepEqual(await links.evaluateAll(items => items.map(a => a.hash)), units.map(u => '#unit/' + u.id));
+    for (const unit of units) {
+      const content = await page.locator('[id="unit/' + unit.id + '"]').innerText();
+      const rule = unit.rules[0].text.replace(/\[\[([^\]]+)\]\]/g, '$1');
+      assert(content.includes(unit.title) && content.includes(rule), 'static unit ' + unit.id);
+    }
+  }
+  for (const id of [1, 19, 1008]) {
+    const unit = units.find(u => u.id === id);
+    await page.goto(origin + textbook + '#unit/' + id);
+    const heading = javaScriptEnabled ? page.locator('main h1') : page.locator(':target h3');
+    await page.waitForFunction(title => document.querySelector('main h1')?.textContent === title ||
+      document.querySelector(':target h3')?.textContent.includes(title), unit.title);
+    assert((await heading.innerText()).includes(unit.title));
+  }
+
+  const decimal = '/trainers/desyatichnye-drobi-level-1.html';
+  await page.goto(origin + '/topics/');
+  await page.locator('a[href="' + decimal + '"]').click();
+  assert.equal(new URL(page.url()).pathname, decimal);
+  assert.equal(await page.locator('#quiz').isVisible(), javaScriptEnabled);
+  if (javaScriptEnabled) {
+    await page.locator('#ans').fill('12,4');
+    await page.locator('#check').click();
+    assert.equal(await page.locator('#fb').innerText(), 'Верно!');
+  }
+  await page.getByText('Сверить решение', {exact: true}).click();
+  assert((await page.locator('details[open]').innerText()).includes('3,45'));
+  await page.locator('a[href="/trainers/oge-basics/decimal-add-subtract.html"]').click();
+  assert.equal(new URL(page.url()).pathname, '/trainers/oge-basics/decimal-add-subtract.html');
+
+  for (const destination of ['/equations/linear-pilot/', '/trainers/oge-task9-equations.html']) {
+    await page.goto(origin + '/topics/lineynye-uravneniya/');
+    await page.locator('.topic-hero a[href="' + destination + '"]').click();
+    assert.equal(new URL(page.url()).pathname, destination);
+    assert.match(await page.locator('h1').first().innerText(), /уравнен/i);
+  }
+  console.log('SEO_FIRST_LEARNING_ENTRIES_OK: JavaScript ' + javaScriptEnabled);
+}
+
 (async () => {
   let browser;
   try {
@@ -109,6 +228,9 @@ async function checkVilenkinEntrances(page, origin, javaScriptEnabled) {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
+      await checkRootSelection(page, origin, javaScriptEnabled);
+      await checkWorkshopEntrance(page, origin, javaScriptEnabled);
+      await checkLearningEntries(page, origin, javaScriptEnabled);
       await checkVilenkinEntrances(page, origin, javaScriptEnabled);
       for (let i = 0; i < legacy.length; i++) {
         await page.goto(`${origin}/trainers/multiplication-table/${legacy[i]}?source=compat-check#saved-route`, { waitUntil: 'commit' });

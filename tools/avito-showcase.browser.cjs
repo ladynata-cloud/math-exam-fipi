@@ -16,11 +16,33 @@ const homepageOnly = process.env.SHOWCASE_HOME_ONLY === '1';
 const widths = [320, 390, 768, 1280];
 const demos = [
   {id:'demo-division', route:'/trainers/long-division-stepwise.html#start', ready:'#answer'},
-  {id:'demo-graphs', route:'/trainers/oge-task11-graphs-trainer.html', ready:'#m4-graphs svg'},
+  {id:'demo-graphs', route:'/trainers/oge-task11-graphs-trainer.html?from=lessons', ready:'#m4-graphs svg'},
   {id:'demo-ege', route:'/ege-profil/start/index.html#practice/geo-right/guided', ready:'#answer-form'},
   {id:'demo-cone', route:'/stereo-course/textbook/#ex-main-0346', ready:'[data-main-model] svg'}
 ];
+const examSamples = [
+  {route:'/exam-lab/rescue.html', topic:'vectors', prompt:'векторам', fresh:'#fresh'},
+  {route:'/exam-lab/profile13.html', topic:'roots', prompt:'отборе корней', fresh:'#freshSheet'}
+];
 const contacts = ['https://t.me/ladynata3000', 'https://vk.ru/ladynata3000'];
+const campaignDrafts = [
+  {code:'school56', subject:'Дроби в 5–6 классе',
+    body:'Здравствуйте, Наталья Михайловна! Как на полосках показать, зачем при сложении дробей нужен общий знаменатель? Можно разобрать похожий пример на занятии?'},
+  {code:'gaps', subject:'Пробелы в вычислениях',
+    body:'Здравствуйте, Наталья Михайловна! Почему при делении 4,8 на 0,6 можно перенести обе запятые? Как вы объясняете это на занятии?'},
+  {code:'oge', subject:'Подготовка к ОГЭ',
+    body:'Здравствуйте, Наталья Михайловна! Как от рисунка на сто клеток перейти к расчёту цены со скидкой? Встречаются ли похожие задачи на ОГЭ?'},
+  {code:'base', subject:'Математика на базовом ЕГЭ',
+    body:'Здравствуйте! Почему при шансе 3 из 5 зелёный шар за 50 вытягиваний с возвращением не обязательно выпадет ровно 30 раз?'},
+  {code:'profile', subject:'Тригонометрия профильного ЕГЭ',
+    body:'Здравствуйте, Наталья Михайловна! Как перейти от двух углов с одинаковым синусом к отбору корней на отрезке в № 13 профильного ЕГЭ?'},
+  {code:'hard', subject:'Первый ход в сложной задаче',
+    body:'Здравствуйте, Наталья Михайловна! Хочу научиться находить первый ход в сложных экзаменационных задачах. Можно обсудить мой уровень и выбрать пример для занятия?'},
+  {code:'geometry', subject:'Сечения в стереометрии',
+    body:'Здравствуйте, Наталья Михайловна! Как по объёмной модели куба построить шестиугольное сечение на бумаге? Можно разобрать это на занятии?'},
+  {code:'format', subject:'Формат занятий',
+    body:'Здравствуйте, Наталья Михайловна! Подбираю занятия по математике. Хочу обсудить индивидуальный формат и возможность присоединиться к мини-группе.'}
+];
 const homeTopics = '/#topic-explanations';
 const reviewProfiles = new Map([
   ['https://profi.ru/profile/AlyabevaNM/', /профи\.ру/i],
@@ -83,7 +105,7 @@ async function createContext(browser, width, javaScriptEnabled = true, height = 
   });
   return context;
 }
-async function popup(page, link, expected, ready) {
+async function popup(page, link, expected, ready, inspect) {
   const original = page.url();
   const promised = page.waitForEvent('popup');
   await link.click();
@@ -95,6 +117,7 @@ async function popup(page, link, expected, ready) {
   assert.equal(page.url(), original, 'the showcase and booking route remain in the original tab');
   assert(!page.isClosed(), 'the original landing tab is still open');
   if (ready) assert.equal(await tab.evaluate(() => window.opener), null, 'the demo has no opener access');
+  if (inspect) await inspect(tab);
   await tab.close();
 }
 async function homeReturns(page, width) {
@@ -127,6 +150,45 @@ async function metadataAndLinks(page) {
   assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /5–11.*ОГЭ.*ЕГЭ/);
   const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => ({href:a.getAttribute('href'), target:a.target, rel:a.rel})));
   const allowed = new Set(['/', ...demos.map(d => d.route), ...contacts, ...reviewProfiles.keys(), 'mailto:nata4os@bk.ru']);
+  for (const draft of campaignDrafts) {
+    const selector = '#contact-start-' + draft.code;
+    const panel = page.locator(selector);
+    const mailto = 'mailto:nata4os@bk.ru?subject=' + encodeURIComponent(draft.subject) + '&body=' + encodeURIComponent(draft.body);
+    assert.equal(await panel.locator('strong').textContent(), draft.subject);
+    assert.equal(await panel.locator('span').textContent(), draft.body);
+    assert.equal(await panel.locator('a').getAttribute('href'), mailto);
+    assert.equal(links.filter(link => link.href === mailto).length, 1);
+    assert.equal(await page.locator('#start-' + draft.code + ' a[href="' + selector + '"]').count(), 1);
+    allowed.add(mailto);
+  }
+  for (const [topic, label] of [
+    ['balance', /весах/], ['pythagoras', /Пифагора/], ['division', /84 на 3/],
+    ['proportion', /Пропорция/], ['oge25', /ОГЭ № 25/], ['profile18', /ЕГЭ № 18/]
+  ]) {
+    const panel = page.locator('#contact-demo-' + topic);
+    const subject = await panel.locator('strong').innerText();
+    const body = await panel.locator('span').textContent();
+    const href = await panel.locator('.draft-email').getAttribute('href');
+    const url = new URL(href);
+    assert.match(subject, label);
+    assert.equal(url.protocol, 'mailto:');
+    assert.equal(url.pathname, 'nata4os@bk.ru');
+    assert.equal(url.hash, '');
+    assert.deepEqual([...url.searchParams], [['subject', subject], ['body', body]]);
+    allowed.add(href);
+  }
+  const studyLinks = [...examSamples.map(sample => sample.route + '?from=lessons'), '/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
+  for (const href of studyLinks) {
+    const expectedEntries = href === '/exam-lab/rescue.html?from=lessons' ? 2 : 1;
+    assert.equal(links.filter(link => link.href === href).length, expectedEntries, 'reviewed MathExam activity links: ' + href);
+    allowed.add(href);
+  }
+  const entryDemos = ['fractions', 'decimals', 'percent', 'probability', 'trig', 'oge25', 'profile18', 'section', 'equations'];
+  for (const topic of entryDemos) allowed.add('/lessons/demos/#' + topic);
+  for (const track of ['school', 'oge', 'base', 'profile']) allowed.add('/lessons/diagnostika/?track=' + track);
+  allowed.add('/lessons/demos/');
+  allowed.add('/lessons/diagnostika/');
+  allowed.add('https://www.avito.ru/profile/messenger');
   for (const link of links) {
     if (link.href.startsWith('#')) {
       assert(link.href.length > 1 && await page.locator(link.href).count() === 1, 'native anchor has one real target: ' + link.href);
@@ -190,9 +252,51 @@ async function responsiveCase(browser, width) {
     await homeReturns(page, width);
     await page.goto(base + '/lessons/', {waitUntil:'load'});
     await metadataAndLinks(page);
+    await page.goto(base + '/lessons/?utm_source=avito&utm_medium=listing&utm_campaign=dec7_math&utm_content=profile#start-profile');
+    const profile = page.locator('#start-profile');
+    const firstPart = profile.getByRole('link', {name:/Первая часть.*Векторы/});
+    assert(await firstPart.isVisible());
+    assert.equal(await firstPart.getAttribute('href'), '/exam-lab/rescue.html?from=lessons');
+    assert(await profile.getByRole('link', {name:/Вторая часть.*второй угол/}).isVisible());
+    assert.equal(await page.locator('#exam-samples').isVisible(), false);
+    await fits(page, 'profile campaign ' + width);
+    await page.goto(base + '/lessons/', {waitUntil:'load'});
     await inViewport(page, '#hero-title', 'initial heading');
     await inViewport(page, '.hero-subjects', 'grades and exam offer');
     await inViewport(page, '.hero .button[href="#contact"]', 'initial booking action');
+    assert.equal(await page.locator('.hero .hero-author img').evaluate(img => img.complete && img.naturalWidth > 0), true);
+    assert.match(await page.locator('.hero-prices').innerText(), /1\s600.*55 минут/s);
+    assert.match(await page.locator('.hero-prices').innerText(), /до 4 человек.*800/s);
+    await page.locator('.hero .button[href="#exam-samples"]').click();
+    for (const sample of examSamples) {
+      const entrance = sample.route + '?from=lessons';
+      await popup(page, page.locator('.exam-sample[href="' + entrance + '"]'), base + entrance, '#condition:not(:empty)', async tab => {
+        await tab.locator('#idea').fill('Свой первый ход');
+        if (sample.topic === 'vectors') {
+          await tab.locator('#answer').fill('5');
+          await tab.locator('#check').click();
+          assert.match(await tab.locator('#result').innerText(), /Верно/);
+        } else {
+          await tab.locator('#start').click();
+          await tab.locator('#work').waitFor();
+        }
+        const fresh = new URL(await tab.locator(sample.fresh).getAttribute('href'));
+        assert(fresh.searchParams.has('attempt') && !fresh.searchParams.has('from'));
+        const target = '#contact-' + sample.topic;
+        const back = tab.locator('#family-return a');
+        assert.equal(await back.getAttribute('href'), '/lessons/' + target);
+        await back.focus();
+        await back.press('Enter');
+        await tab.waitForURL(base + '/lessons/' + target);
+        await inViewport(tab, target, 'sample message', true);
+        assert((await tab.locator(target).innerText()).includes(sample.prompt));
+        assert.equal(await tab.locator('.sample-message:visible').count(), 1);
+        await inViewport(tab, '.contact-buttons a', 'contact after sample');
+        await tab.goto(base + sample.route);
+        assert.equal(await tab.locator('#family-return').isVisible(), false);
+      });
+    }
+    await page.goto(base + '/lessons/');
     await screenshot(page, `landing-${width}-initial`);
     if (width === 1280 || width === 390) await screenshot(page, `landing-${width}-full`, true);
     await page.locator('.showcase-nav a[href="#directions"]').click();
@@ -212,7 +316,26 @@ async function responsiveCase(browser, width) {
     for (const demo of demos) {
       const link = page.locator('#' + demo.id + ' .demo-link');
       assert.equal(await link.getAttribute('href'), demo.route);
-      await popup(page, link, base + demo.route, demo.ready);
+      await popup(page, link, base + demo.route, demo.ready, demo.id === 'demo-graphs' ? async tab => {
+        const back = tab.locator('a[href="/lessons/#contact-graphs"]');
+        assert.equal(await back.count(), 0, 'graph invitation waits for an actual attempt');
+        await tab.locator('#m4-check').click();
+        assert.equal(await back.count(), 0, 'incomplete answer leaves the task undisturbed');
+        await tab.locator('#m4-answer').fill('123');
+        await tab.locator('#m4-check').click();
+        assert.equal(await back.count(), 1);
+        const downloaded = tab.waitForEvent('download');
+        await tab.locator('#dl-html').evaluate(button => button.click());
+        const offline = await downloaded;
+        const html = fs.readFileSync(await offline.path(), 'utf8');
+        assert(!html.includes('/lessons/#contact-graphs'), 'downloaded copy keeps its standalone navigation');
+        await back.waitFor();
+        await back.focus();
+        await back.press('Enter');
+        await tab.waitForURL(base + '/lessons/#contact-graphs');
+        await inViewport(tab, '#contact-graphs', 'graph contact message', true);
+        assert.match(await tab.locator('#contact-graphs').innerText(), /№ 11 ОГЭ/);
+      } : undefined);
     }
     const topicLink = page.locator('.examples-after a[href="' + homeTopics + '"]');
     assert.equal(await topicLink.count(), 1, 'one link to the homepage topic collection');
@@ -239,8 +362,86 @@ async function responsiveCase(browser, width) {
     throw error;
   } finally { await context.close(); }
 }
+async function mobileCampaignDrafts(browser, javaScriptEnabled) {
+  const context = await createContext(browser, 320, javaScriptEnabled, 568);
+  const page = await context.newPage();
+  try {
+    const entry = base + '/lessons/?utm_source=avito';
+    for (const draft of campaignDrafts) {
+      await page.goto(entry + '#start-' + draft.code);
+      const selector = '#contact-start-' + draft.code;
+      const actions = page.locator('#start-' + draft.code + ' .actions a');
+      for (const action of await actions.all()) {
+        const box = await action.boundingBox();
+        assert(box && box.y >= 0 && box.y + box.height <= 569, draft.code + ': both actions in first 320×568 viewport');
+      }
+      await actions.last().focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(entry + selector);
+      assert.equal(await page.locator('.sample-message:visible').count(), 1);
+      assert.equal(await page.locator(selector).evaluate(node => document.activeElement === node), true);
+      await inViewport(page, selector, 'themed draft', true);
+      for (const url of contacts) {
+        const contact = page.locator('.contact-buttons a[href="' + url + '"]');
+        const box = await contact.boundingBox();
+        assert(box && box.y >= 0 && box.y + box.height <= 569, draft.code + ': contact visible beside the prepared message');
+      }
+      await fits(page, 'themed draft at 320px');
+      if (javaScriptEnabled && draft.code === 'school56') {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin:new URL(base).origin});
+        const panel = page.locator(selector);
+        const copy = panel.getByRole('button', {name:'Скопировать вопрос'});
+        await copy.focus();
+        await page.keyboard.press('Enter');
+        await panel.getByRole('status').getByText(/Скопировано/).waitFor();
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), draft.body);
+        await page.evaluate(() => {
+          navigator.clipboard.writeText = async () => { throw new Error('Clipboard access denied'); };
+        });
+        await copy.click();
+        await panel.getByRole('status').getByText(/вручную/).waitFor();
+        assert.equal(await page.evaluate(() => window.getSelection().toString()), draft.body);
+      }
+      await page.locator('.showcase-nav a[href="#contact"]').click();
+      assert.equal(await page.locator('.sample-message:visible').count(), 0, 'generic contact clears the previous topic');
+    }
+    report.cases.push({page:'campaign messages',width:320,height:568,javaScriptEnabled,drafts:campaignDrafts.length});
+  } finally { await context.close(); }
+}
+async function mobileDemoQuestions(browser) {
+  const context = await createContext(browser, 390);
+  try {
+    const page = await context.newPage();
+    const topics = [
+      ['fractions', 'start-school56'], ['decimals', 'start-gaps'], ['percent', 'start-oge'],
+      ['equations', 'demo-balance'], ['geometry', 'demo-pythagoras'], ['section', 'start-geometry'],
+      ['probability', 'start-base'], ['division', 'demo-division'], ['proportion', 'demo-proportion'],
+      ['trig', 'start-profile'], ['oge25', 'demo-oge25'], ['profile18', 'demo-profile18']
+    ];
+    const ask = page.locator('#workbench:visible #ask-topic, .scene:visible .mx-ask');
+    for (const [demo, question] of topics) {
+      await page.goto(base + '/lessons/demos/#' + demo);
+      const target = '#contact-' + question;
+      await ask.waitFor();
+      assert.equal(await ask.getAttribute('href'), '/lessons/' + target, demo);
+      await ask.click();
+      await page.waitForURL(base + '/lessons/' + target);
+      const draft = page.locator('.sample-message:visible');
+      assert.equal(await draft.count(), 1, demo);
+      assert.equal(await draft.getAttribute('id'), target.slice(1), demo);
+    }
+    await page.goto(base + '/lessons/demos/#equations');
+    await ask.waitFor();
+    await page.locator('#mx-next').press('ArrowRight');
+    await ask.click();
+    await page.waitForURL(base + '/lessons/#contact-start-school56');
+    assert(await page.locator('#contact-start-school56').isVisible(), 'question follows the active slide');
+    report.cases.push({page:'demo question to teacher', width:390, topics:topics.length, keyboardSwitch:true});
+  } finally { await context.close(); }
+}
 async function keyboardAndNoJs(browser) {
   for (const javaScriptEnabled of [true, false]) {
+    await mobileCampaignDrafts(browser, javaScriptEnabled);
     const context = await createContext(browser, 390, javaScriptEnabled);
     const page = await context.newPage();
     try {
@@ -295,7 +496,7 @@ async function homepageEntry(browser, width) {
   try {
     await page.goto(base + '/', {waitUntil:'load'});
     await fits(page, 'homepage ' + width);
-    assert.match(await page.locator('.hero-inner .kicker').innerText(), /5–11 классы.*Бесплатно/i);
+    assert.match(await page.locator('.home-picker .picker-kicker').innerText(), /5–11 классы.*Бесплатно/i);
     assert.equal(await page.locator('.home-directions article').count(),7);
     for(const href of ['/trainers/','/foundations/','/courses/','/oge/','/ege-baza/','/ege-profil/','/geometry-course/']) {
       assert(await page.locator('a[href="'+href+'"]').first().isVisible(), 'home direction '+href);
@@ -306,8 +507,8 @@ async function homepageEntry(browser, width) {
     assert.equal(await vprCard.locator('a.go[href="/vpr/"]').count(), 1);
     assert(await vprCard.locator('a.go[href="/vpr/"]').isVisible(), 'the VPR course catalogue is reachable from its card');
     assert.equal(await page.locator('script[src*="oge-home"],script[src*="three.min.js"]').count(),0);
-    await inViewport(page, '.hero-inner .kicker', 'homepage mathematics offer');
-    await inViewport(page, '.hero-inner h1', 'homepage heading');
+    await inViewport(page, '.home-picker .picker-kicker', 'homepage mathematics offer');
+    await inViewport(page, '#home-title', 'homepage heading');
     assert.deepEqual(await page.locator('.lesson-entry .actions a').evaluateAll(links => links.map(a => a.getAttribute('href'))), entries.map(entry => entry.route));
     await screenshot(page, `homepage-${width}-initial`);
     for (const entry of entries) {
@@ -358,6 +559,7 @@ async function homepageEntry(browser, width) {
     for (const width of report.homepageWidths) await homepageEntry(browser, width);
     if (!homepageOnly) {
       for (const width of widths) await responsiveCase(browser, width);
+      await mobileDemoQuestions(browser);
       await keyboardAndNoJs(browser);
     }
     assert.deepEqual(report.errors, []);

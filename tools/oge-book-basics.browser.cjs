@@ -132,7 +132,7 @@ async function solveBasic(prompt,answers) {
   else if(/^Приведите/.test(p)) answer=values[0]*values[2]/values[1];
   else if(/^Сократите/.test(p)) answer=fraction(values[0],values[1]);
   else if(/^Заполните пропуск/.test(p)) answer=values[0]*values[2]/values[1];
-  else if(/^Вычислите(?: и сократите:)? \d+\/\d+ [+-] \d+\/\d+\./.test(p)) {
+  else if(/^Вычислите(?: и сократите:)? \d+\s*\/\s*\d+ [+-] \d+\s*\/\s*\d+\s*\./.test(p)) {
     const [leftNumerator,leftDenominator,rightNumerator,rightDenominator]=values;
     const sign=p.includes(' - ')?-1:1;
     answer=fraction(leftNumerator*rightDenominator+sign*rightNumerator*leftDenominator,leftDenominator*rightDenominator);
@@ -197,7 +197,14 @@ async function basic(page,rec) {
   await page.locator('#checkResult').waitFor({state:'visible'});
   const score=await observed(page.locator('#resultScore'));
   check(rec,'finish',score==='5/5',{score});await layout(page,rec,'completed-check');
-  const durable=await snapshotStorage(page);await page.reload();await page.locator('.bh-toggle').waitFor();await menu(page,'home');
+  const durable=await snapshotStorage(page);
+  await page.reload();
+  if (!PREFIX && rec.route === '/trainers/oge-basics/fraction-common-denominator.html') {
+    await page.locator('#fraction-guided').waitFor({state:'visible'});
+  } else {
+    await page.locator('.bh-toggle').waitFor();
+  }
+  await menu(page,'home');
   check(rec,'saved-result',await observed(page.locator('#statBest'))==='5/5',{visibleBest:await observed(page.locator('#statBest')),storageKeys:Object.keys(durable),scope:'Saved best score and counters. An unfinished legacy practice is not promised to resume.'});
   await layout(page,rec,'saved-result-after-reload');
 }
@@ -266,7 +273,7 @@ async function percent(page,rec){
 async function divisionStep(page,rec,wrong=false){
   const phase=await observed(page.locator('#phaseText')),ns=nums(phase);let answer;
   if(/Пример решён/.test(phase))return false;
-  if(/Подберите цифру/.test(phase)){
+  if(/Подберите цифру|Сколько раз по/.test(phase)){
     const part=number(await observed(page.locator('#partialValue'))),d=number(await observed(page.locator('#divisorDisplay')));answer=Math.floor(part/d);
     await page.locator('#multiples button').nth(wrong?(answer+1)%10:answer).click();
   }else if(/Снесите/.test(phase)){await page.locator('#bringBtn').click();answer='bring';}
@@ -378,7 +385,21 @@ async function run(browser,row,width){
     else if(await page.locator('#guided-division').count()){rec.family='guided-division';await guided(page,rec);}
     else if(await page.locator('#p-q').count()){rec.family='percent';await percent(page,rec);}
     else if(await page.locator('#phaseText').count()){rec.family='legacy-division';await division(page,rec);}
-    else{rec.family='basic';await basic(page,rec);}
+    else{
+      // On the public common-denominator page the guided workshop is now the
+      // first visible activity. Check its real entrance, then use the exposed
+      // independent-practice control to retain every original book audit check.
+      // Frozen editions still exercise their unchanged original interface.
+      if(!PREFIX&&row.route==='/trainers/oge-basics/fraction-common-denominator.html'){
+        await page.locator('#fraction-guided').waitFor({state:'visible'});
+        const toggle=page.locator('#fg-toggle');
+        check(rec,'guided-entry',await toggle.isVisible()&&await page.locator('#fraction-guided .fg-expression .fg-frac').count()===2);
+        await toggle.click();
+        await page.locator('#practicePrompt').waitFor({state:'visible'});
+        check(rec,'independent-entry',await page.locator('#practiceAnswer input, #practiceAnswer button').first().isVisible()&&!(await page.locator('#fraction-guided').isVisible()));
+      }
+      rec.family='basic';await basic(page,rec);
+    }
   }catch(error){
     note(rec,'scenario',error instanceof OracleUnsupported?'NOT_RUN':'FAIL',{reason:error.message});
     rec.lastVisibleText=(await page.locator('body').innerText().catch(()=>'' )).slice(0,14000);

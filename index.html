@@ -38,6 +38,11 @@
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/math-home.css?v=20261105">
+<link rel="stylesheet" href="/assets/school-journey-home.css">
+<script defer src="/learning/division-course-map.js?v=multiplication-complete-20261019"></script>
+<script defer src="/learning/preparation-map.js?v=multiplication-complete-20261019"></script>
+<script defer src="/learning/school-journey.js?v=20261124-pilot3"></script>
+<script defer src="/assets/school-journey-home.js?v=20261125-pilot4"></script>
 <style>
   .actions { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0; }
   #where-to-start { margin-top:36px; }
@@ -56,6 +61,16 @@
   }
 </style>
 <link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">
+<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261204">
+<script defer src="/assets/home-topic-picker.js?v=20261204"></script>
+<!-- school-home:assets-start -->
+<link rel="stylesheet" href="/assets/school-discovery-model.css">
+<script defer src="/assets/school-discovery.js"></script>
+<link rel="stylesheet" href="/assets/school-discovery-carousel.css?v=20261204-questions">
+<script defer src="/assets/school-discovery-carousel.js?v=20261204-questions"></script>
+<!-- school-home:assets-end -->
+<script defer src="/assets/study-events.js"></script>
+<script defer src="/assets/showcase-events.js"></script>
 <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
 </head>
 <body class="math-home">
@@ -70,7 +85,7 @@
     </a>
     <nav class="site-nav" aria-label="Основные разделы">
       <a href="/" aria-current="page">Главная</a>
-      <a href="/trainers/">Все тренажёры</a>
+      <a href="/trainers/" data-home-view>Все тренажёры</a>
       <a href="/oge/">ОГЭ</a>
       <a href="/ege-baza/">ЕГЭ база</a>
       <a href="/ege-profil/">ЕГЭ профиль</a>
@@ -82,12 +97,240 @@
 </header>
 
 <main id="main-content">
-<section class="hero" aria-labelledby="math-heading"><div class="container">
-  <div class="hero-inner">
-    <p class="kicker">5–11 классы · Бесплатно · В своём темпе</p>
-    <h1 id="math-heading">Тренажёры по математике</h1>
-    <p class="lead">От деления столбиком до ОГЭ и ЕГЭ.<br>Выберите тему, разберите пример и попробуйте сами.</p>
-    <div class="actions"><a class="btn" href="/trainers/">Выбрать тренажёр</a><a class="btn secondary" href="/foundations/">Начать с основ</a></div>
+<div class="container home-picker" id="home-picker">
+    <section class="picker-home" id="vybor" aria-labelledby="home-title">
+      <div class="picker-introduction">
+        <div>
+          <p class="picker-kicker">Тренажёры по математике · 5–11 классы · Бесплатно</p>
+          <h1 id="home-title" tabindex="-1">Что сейчас трудно?</h1>
+          <p class="picker-intro">На занятии мы разбираем трудный шаг вместе. Потом ученик решает похожую задачу сам.</p>
+          <div class="picker-teacher">
+            <a class="picker-author" href="/lessons/"><img src="/lessons/natalya-alyabeva.webp" alt="" width="44" height="44"><span><strong>Наталья Алябьева</strong><small>Репетитор, автор MathExam</small></span></a>
+            <div class="picker-first-actions"><a class="picker-contact" href="/lessons/#contact">Обсудить занятия</a><a class="picker-try" href="#sample-action">Попробовать задачу</a></div>
+          </div>
+        </div>
+        <section class="picker-sample" aria-labelledby="sample-title">
+          <h2 id="sample-title">Что больше — половина или две четверти?</h2>
+          <div class="picker-strips" role="img" aria-label="Две полоски одной длины. У верхней закрашена одна из двух частей, у нижней две из четырёх.">
+            <span class="fraction" aria-hidden="true"><span>1</span><span>2</span></span><span class="picker-strip half" aria-hidden="true"><i></i><i></i></span>
+            <span class="fraction" aria-hidden="true"><span>2</span><span>4</span></span><span class="picker-strip quarters" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <details class="picker-fold">
+            <summary id="sample-action"><span class="fold-action">Разделить верхнюю полоску на четверти</span><span class="fold-again">Вернуть половины</span></summary>
+            <p>Обе закрашенные части заканчиваются в одном месте. Половина равна двум четвертям.</p>
+          </details>
+          <a class="picker-next-demo" href="/lessons/demos/">Попробовать другие темы →</a>
+        </section>
+      </div>
+      <ul class="choices">
+        <li><a class="picker-card" href="#drobi">
+          <span class="symbol fraction-tone" aria-hidden="true"><span class="fraction"><span>3</span><span>4</span></span></span>
+          <span><span class="card-title">Не понимаю дроби</span><span class="card-note">Доли, общий знаменатель, запятая</span></span>
+        </a></li>
+        <li><a class="picker-card" href="#schet">
+          <span class="symbol count-tone" aria-hidden="true">6 × 7</span>
+          <span><span class="card-title">Путаюсь в счёте</span><span class="card-note">Таблица, столбик, уголок</span></span>
+        </a></li>
+        <li><a class="picker-card" href="#uravneniya">
+          <span class="symbol equation-tone" aria-hidden="true">x = ?</span>
+          <span><span class="card-title">Не умею решать уравнения</span><span class="card-note">Найти x, раскрыть скобки</span></span>
+        </a></li>
+        <li><a class="picker-card" href="#procenty">
+          <span class="symbol percent-tone" aria-hidden="true">%</span>
+          <span><span class="card-title">Путаюсь в процентах</span><span class="card-note">Проценты, отношения, пропорции</span></span>
+        </a></li>
+        <li><a class="picker-card" href="#geometriya">
+          <span class="symbol geometry-tone" aria-hidden="true">∠</span>
+          <span><span class="card-title">Трудно с геометрией</span><span class="card-note">Углы, треугольники, окружность</span></span>
+        </a></li>
+        <li><a class="picker-card" href="#ekzameny">
+          <span class="symbol exam-tone" aria-hidden="true">✓</span>
+          <span><span class="card-title">Трудно с ОГЭ или ЕГЭ</span><span class="card-note">Дроби, схемы, диаграммы, векторы</span></span>
+        </a></li>
+      </ul>
+
+      <div class="picker-more">
+        <a href="/lessons/diagnostika/">Не знаю, с чего начать — пройти короткую диагностику</a>
+        <a class="examples-link" href="#school-discovery">Посмотреть интерактивные примеры</a>
+        <a href="/widgets/#daily">Решить задачу дня</a>
+      </div>
+    </section>
+
+    <section class="picker-topic" id="drobi" aria-labelledby="fraction-title">
+      <a class="picker-back" href="#vybor">К выбору тренажёра</a>
+      <h2 id="fraction-title" class="picker-title" tabindex="-1">Не понимаю дроби</h2>
+      <a class="picker-lesson picker-primary" href="/trainers/oge-basics/fraction-meaning.html">
+        <span class="lesson-title">Разобраться, что показывает дробь</span>
+        <span class="lesson-note">Начни с короткого разбора про часть и целое.</span>
+      </a>
+      <h2>Если уже знаешь, что такое дробь</h2>
+      <ul class="lesson-list">
+        <li><a class="picker-lesson" data-open-page href="/trainers/oge-basics/fraction-common-denominator.html?start=strips"><span class="lesson-title">Сложить дроби с разными знаменателями</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/grade6-nok.html"><span class="lesson-title">Найти НОК двух чисел</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/oge-basics/decimal-add-subtract.html"><span class="lesson-title">Сложить или вычесть числа с запятой</span></a></li>
+      </ul>
+    </section>
+
+    <section class="picker-topic" id="schet" aria-labelledby="count-title">
+      <a class="picker-back" href="#vybor">К выбору тренажёра</a>
+      <h2 id="count-title" class="picker-title" tabindex="-1">Путаюсь в счёте</h2>
+      <a class="picker-lesson picker-primary" href="/trainers/oge-basics/multiplication-division/multiplication-mixed.html">
+        <span class="lesson-title">Повторить таблицу умножения</span>
+        <span class="lesson-note">Умножай, дели и находи пропущенное число.</span>
+      </a>
+      <h2>Что ещё потренировать</h2>
+      <ul class="lesson-list">
+        <li><a class="picker-lesson" href="/trainers/oge-basics/multiplication-division/arithmetic-foundations.html#sub-borrow"><span class="lesson-title">Вычесть с переходом через разряд</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/oge-basics/multiplication-division/course-column-one-digit.html"><span class="lesson-title">Умножить столбиком</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/long-division-stepwise.html"><span class="lesson-title">Разделить уголком</span></a></li>
+      </ul>
+    </section>
+
+    <section class="picker-topic" id="uravneniya" aria-labelledby="equation-title">
+      <a class="picker-back" href="#vybor">К выбору тренажёра</a>
+      <h2 id="equation-title" class="picker-title" tabindex="-1">Не умею решать уравнения</h2>
+      <a class="picker-lesson picker-primary" href="/trainers/simple-equations-stepwise.html">
+        <span class="lesson-title">Найти x за один шаг</span>
+        <span class="lesson-note">Выбери действие и проверь ответ.</span>
+      </a>
+      <h2>Если простые уравнения уже получаются</h2>
+      <ul class="lesson-list">
+        <li><a class="picker-lesson" href="/ege-baza/path/index.html?practice=1#lesson=grade7-a-equation-two-brackets"><span class="lesson-title">Решить уравнение со скобками</span><span class="lesson-note">Задача 7 класса.</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/oge-task9-equations.html"><span class="lesson-title">Решить уравнение из ОГЭ № 9</span></a></li>
+      </ul>
+    </section>
+
+    <section class="picker-topic" id="procenty" aria-labelledby="percent-title">
+      <a class="picker-back" href="#vybor">К выбору тренажёра</a>
+      <h2 id="percent-title" class="picker-title" tabindex="-1">Путаюсь в процентах</h2>
+      <a class="picker-lesson picker-primary" data-open-page href="/trainers/oge-basics/percentages/percent-of-number-and-whole.html?start=part">
+        <span class="lesson-title">Найти процент от числа</span>
+        <span class="lesson-note">Например, сколько будет 25% от 80.</span>
+      </a>
+      <h2>Задачи на проценты и отношения</h2>
+      <ul class="lesson-list">
+        <li><a class="picker-lesson" href="/trainers/percent-proportion-word-problems-6.html"><span class="lesson-title">Составить пропорцию по задаче на проценты</span><span class="lesson-note">Заполнить обе дроби и записать уравнение.</span></a></li>
+        <li><a class="picker-lesson" href="/school/index.html?course=vilenkin6#lesson/v6f-ratio-split"><span class="lesson-title">Разделить целое в заданном отношении</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/oge-basics/percentages/proportion.html"><span class="lesson-title">Решить задачу с пропорцией</span></a></li>
+      </ul>
+    </section>
+
+    <section class="picker-topic" id="geometriya" aria-labelledby="geometry-title">
+      <a class="picker-back" href="#vybor">К выбору тренажёра</a>
+      <h2 id="geometry-title" class="picker-title" tabindex="-1">Трудно с геометрией</h2>
+      <a class="picker-lesson picker-primary" href="/trainers/geometry-7/control-work.html">
+        <span class="lesson-title">Потренироваться на углах и треугольниках</span>
+        <span class="lesson-note">Задания 7 класса с чертежами и подсказками.</span>
+      </a>
+      <h2>Другие задания</h2>
+      <ul class="lesson-list">
+        <li><a class="picker-lesson" href="/trainers/bisector-trainer-v2.html"><span class="lesson-title">Построить биссектрису угла</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/oge-task15-triangles.html"><span class="lesson-title">Решить задачу про треугольник · ОГЭ № 15</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/oge-task16-circle.html"><span class="lesson-title">Найти угол в окружности · ОГЭ № 16</span></a></li>
+      </ul>
+    </section>
+
+    <section class="picker-topic" id="ekzameny" aria-labelledby="exam-title">
+      <a class="picker-back" href="#vybor">К выбору тренажёра</a>
+      <h2 id="exam-title" class="picker-title" tabindex="-1">Трудно с ОГЭ или ЕГЭ</h2>
+      <p class="picker-intro">Выбери знакомый тип задания.</p>
+      <ul class="lesson-list">
+        <li><a class="picker-card" href="/exam-lab/"><span><span class="card-title">Найти первый ход в сложной задаче</span><span class="card-note">Школа решения сложных задач · ОГЭ и ЕГЭ</span></span></a></li>
+        <li><a class="picker-lesson" href="/trainers/oge-task6-fractions.html"><span class="lesson-title">Посчитать выражение с дробями</span><span class="lesson-note">ОГЭ · № 6</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html"><span class="lesson-title">Попробовать задачу с планом или схемой</span><span class="lesson-note">ОГЭ · задания 1–5</span></a></li>
+        <li><a class="picker-lesson" href="/ege-baza/path/index.html#lesson=practice-chart"><span class="lesson-title">Прочитать диаграмму</span><span class="lesson-note">ЕГЭ база</span></a></li>
+        <li><a class="picker-lesson" href="/trainers/ege-profile-vectors-trainer.html"><span class="lesson-title">Решить задачу с векторами</span><span class="lesson-note">ЕГЭ профиль · № 2</span></a></li>
+      </ul>
+    </section>
+</div>
+<div class="container home-picker-resources">
+  <div class="home-workshop-nav">
+    <div class="actions"><a class="btn" href="#learning-journey">Найти свой учебный маршрут</a><a class="btn secondary" href="#vybor">Выбрать тренажёр</a><a class="btn secondary" href="/foundations/">Начать с основ</a></div>
+    <a href="/school-discovery/">Открыть мастерскую отдельно</a>
+    <a href="/school-discovery/atlas/">Карта навыков</a>
+  </div>
+  <div class="home-school-links">
+    <nav aria-label="Занятия по классу">
+      <a href="/foundations/"><strong>5–6 классы</strong> Числа и дроби</a>
+      <a href="/courses/"><strong>7–9 классы</strong> Школьный курс</a>
+      <span><strong>10–11 классы</strong> ЕГЭ · <a href="/ege-baza/">База</a> · <a href="/ege-profil/">Профиль</a></span>
+    </nav>
+    <nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>
+  </div>
+</div>
+<!-- school-home:hero-start -->
+<section class="hero" id="school-discovery" aria-labelledby="math-heading"><div class="container">
+  <div class="workshop-layout">
+    <div class="hero-inner">
+      <a class="gallery-back" href="#vybor">К выбору тренажёра</a>
+      <h2 id="math-heading" tabindex="-1">Интерактивные примеры</h2>
+      <p class="kicker">5–11 классы · Бесплатно</p>
+      <h2 class="home-question">Что длиннее — <em>половина</em> или <em>две четверти</em>?</h2>
+      <p class="mx-intro" hidden>Передвигай числа, разрезай дроби, исследуй графики и сечения. Сделай математическое открытие своими руками.</p>
+    </div>
+    <div class="home-experiment">
+      <div id="mx-discover" role="region" aria-roledescription="карусель" aria-label="Десять математических открытий" hidden>
+  <div class="mx-nav"><span class="mx-counter">Открытие <span id="mx-current">1</span> из 10</span>
+    <button type="button" id="mx-prev" class="mx-arrow" aria-label="Предыдущее открытие"><span aria-hidden="true">‹</span></button>
+    <button type="button" id="mx-next" class="mx-arrow" aria-label="Следующее открытие"><span aria-hidden="true">›</span></button>
+  </div>
+  <div class="mx-panels"><article class="scene" role="group" aria-label="Открытие 1 из 10" id="balance"><div class="meta"><span>Уравнения · 6–7 класс</span><span class="num">01 / 10</span></div><h3>Как найти неизвестное, не нарушив равновесие?</h3><p class="prompt">Сними три единичных груза с любой чаши. Затем восстанови равновесие.</p><div class="viz"><svg id="balanceSvg" viewBox="0 0 440 222" role="img" aria-label="Весы с двумя неизвестными грузами и числами"><path d="M220 119L194 190H246Z" fill="#a9b8a9"/><rect x="179" y="190" width="82" height="9" rx="4" fill="#193d34"/><g id="balBeam" class="animated"><path d="M62 117H378" stroke="#193d34" stroke-width="6" stroke-linecap="round"/><circle cx="220" cy="117" r="8" fill="#f4c09c" stroke="#193d34" stroke-width="2"/><path d="M62 117L45 142H193L176 117M264 117L247 142H395L378 117" fill="none" stroke="#6c8277" stroke-width="2"/><rect x="45" y="142" width="148" height="8" rx="4" fill="#6c8277"/><rect x="247" y="142" width="148" height="8" rx="4" fill="#6c8277"/><g id="balObjects"></g></g><text id="balEq" x="220" y="34" class="bigsvg" text-anchor="middle">2x + 3 = 11</text></svg></div><div class="controls"><button type="button" id="balNext">Снять 3 слева</button><button type="button" id="balOther">Снять 3 справа</button><button type="button" class="reset" id="balReset" aria-label="Начать уравнение заново">Заново</button></div><p class="result" id="balResult" aria-live="polite">С обеих сторон нужно выполнить одно и то же действие.</p><a class="mx-practice" href="/equations/linear-pilot/#balance-lab">Продолжить: уравнения →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 2 из 10" id="fractions"><div class="meta"><span>Дроби · 5–6 класс</span><span class="num">02 / 10</span></div><h3>Как сложить половину и треть?</h3><p class="prompt">Сколько равных кусочков нужно в каждой полоске? Попробуй совместить разрезы с концами цветных частей.</p><div class="viz"><svg id="fracSvg" viewBox="0 0 440 220" role="img" aria-label="Сложение дробей полосками"><g id="fracDraw"></g></svg></div><div class="controls"><div class="choices" role="group" aria-label="Разделить каждую полоску" id="fracChoices"><button type="button" class="choice" value="2">2 доли</button><button type="button" class="choice" value="3">3 доли</button><button type="button" class="choice" value="4">4 доли</button><button type="button" class="choice" value="6">6 долей</button></div><button type="button" id="fracNext" hidden>Сложить цветные части</button><button type="button" class="reset" id="fracReset">Заново</button></div><p class="result" id="fracResult" aria-live="polite">Нужны одинаковые по размеру доли.</p><a class="mx-practice" href="/foundations/fraction-studio.html#ribbon-play">Продолжить: дроби →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 3 из 10" id="negative"><div class="meta"><span>Целые числа · 6 класс</span><span class="num">03 / 10</span></div><h3>Что получится из −3 + 5?</h3><p class="prompt">Где остановится фишка? Проведи её на пять шагов вправо от −3.</p><div class="viz"><svg viewBox="0 0 440 210" role="img" aria-label="Числовая прямая от минус шести до плюс шести"><line x1="30" y1="122" x2="415" y2="122" stroke="#193d34" stroke-width="2"/><path d="M415 122l-9 -5v10z" fill="#193d34"/><circle id="numZero" class="animated" cx="220" cy="122" r="15" fill="#f7c6a7" opacity="0"/><g id="numTicks"></g><line id="numTrail" x1="127" x2="127" y1="87" y2="87" stroke="#b64c32" stroke-width="6" stroke-linecap="round"/><path id="numArrow" d="" fill="#b64c32"/><g id="numPawn" class="animated"><circle cx="127" cy="122" r="11" fill="#1d5945" stroke="#fff" stroke-width="3"/><path d="M127 102l-7 -10h14z" fill="#1d5945"/></g><text id="numEq" x="220" y="38" class="bigsvg" text-anchor="middle">−3 + 0 = −3</text><text x="127" y="170" text-anchor="middle" class="smallsvg">старт −3</text><text x="220" y="197" text-anchor="middle" class="smallsvg">прибавляем положительное → вправо</text></svg></div><div class="controls"><div class="range-line"><span>0</span><input id="numRange" type="range" min="0" max="5" step="1" value="0" aria-label="Количество шагов вправо"><span>5 шагов</span></div><button type="button" class="reset" id="numReset">Заново</button></div><p class="result" id="numResult" aria-live="polite">Начинаем слева от нуля.</p><a class="mx-practice" href="/trainers/negative-numbers-line.html">Продолжить: отрицательные числа →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 4 из 10" id="decimal"><div class="meta"><span>Десятичные дроби · 5–6 класс</span><span class="num">04 / 10</span></div><h3>Куда исчезают запятые при делении?</h3><p class="prompt">Умножь оба числа на 10. Что получится вместо 4,8 и 0,6?</p><div class="viz"><svg viewBox="0 0 440 220" role="img" aria-label="Перенос запятых в делимом и делителе"><text x="220" y="28" class="smallsvg" text-anchor="middle">Одновременно умножаем оба числа на 10</text><g id="decNums"></g><g id="decGroups"></g></svg></div><div class="controls"><div class="choices" role="group" aria-label="Числа после умножения на 10" id="decChoices"><button type="button" class="choice" value="1">4,8 и 0,6</button><button type="button" class="choice" value="10">48 и 6</button><button type="button" class="choice" value="100">480 и 60</button></div><button type="button" id="decNext" hidden>Собрать группы по 6</button><button type="button" class="reset" id="decReset">Заново</button></div><p class="result" id="decResult" aria-live="polite">Если оба числа умножить на 10, частное сохранится.</p><a class="mx-practice" href="/trainers/long-division-stepwise.html#decimalDivisor">Продолжить: деление десятичных →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 5 из 10" id="percent"><div class="meta"><span>Проценты · 6–9 класс</span><span class="num">05 / 10</span></div><h3>Сколько стоит вещь со скидкой?</h3><p class="prompt" id="pctPrompt">Все 100 клеток стоят 2 000 ₽. Сколько стоит одна?</p><div class="viz"><div class="pct-body"><div class="pct-board" id="pctBoard" role="img" aria-label="100 клеток по одному проценту"></div><div class="pct-stats"><div class="pct-original"><span>Первоначальная цена</span><strong>2 000 ₽ = 100%</strong></div><div class="pct-legend"><span><i class="pct-swatch pct-paid"></i>Платим <b id="pctKeepText">100%</b></span><strong id="pctPrice">2 000 ₽</strong></div><div class="pct-legend"><span><i class="pct-swatch pct-discount"></i>Скидка <b id="pctCutText">0%</b></span><strong id="pctSaved">0 ₽</strong></div><span class="pct-unit" id="pctUnit" hidden>1 клетка = 1% = 20 ₽</span></div></div><p id="pctFormula" class="pct-formula" hidden>2 000 × 100 / 100 = 2 000 ₽</p></div><div class="controls"><div class="choices" role="group" aria-label="Цена одной клетки" id="pctChoices"><button type="button" class="choice" value="2">2 ₽</button><button type="button" class="choice" value="20">20 ₽</button><button type="button" class="choice" value="200">200 ₽</button></div><div class="pct-tools" id="pctTools" hidden><div class="range-line"><span>0%</span><input id="pctRange" type="range" min="0" max="100" step="1" value="0" aria-label="Размер скидки в процентах"><span>100%</span></div><button type="button" class="reset pct-adjust" id="pctMinus" aria-label="Уменьшить скидку на 1 процентный пункт">−</button><span class="stage" id="pctLabel">Скидка 0%</span><button type="button" class="reset pct-adjust" id="pctPlus" aria-label="Увеличить скидку на 1 процентный пункт">+</button></div><button type="button" class="reset" id="pctReset">Заново</button></div><p class="result" id="pctResult" aria-live="polite">100% — это вся первоначальная цена.</p><a class="mx-practice" href="/trainers/discovery-workshop.html?topic=percent&amp;start=practice">Продолжить: цена со скидкой →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 6 из 10" id="pythagoras"><div class="meta"><span>Геометрия · 8 класс, ОГЭ</span><span class="num">06 / 10</span></div><h3>Почему 3² + 4² = 5²?</h3><p class="prompt">Хватит ли клеток из двух маленьких квадратов, чтобы заполнить большой? Сначала посчитай их.</p><div class="viz"><svg viewBox="0 0 440 245" role="img" aria-label="Прямоугольный треугольник и три квадрата на его сторонах"><g id="pySquares"></g><g id="pyTiles"></g></svg></div><div class="controls"><div class="choices" role="group" aria-label="Количество клеток для переноса" id="pyChoices"><button type="button" class="choice" value="20">20 клеток</button><button type="button" class="choice" value="24">24 клетки</button><button type="button" class="choice" value="25">25 клеток</button></div><button type="button" class="reset" id="pyReset">Заново</button></div><p class="result" id="pyResult" tabindex="-1" aria-live="polite">Квадраты катетов содержат 9 и 16 клеток.</p><a class="mx-practice" href="/trainers/discovery-workshop.html?topic=pythagoras&amp;start=practice">Продолжить: теорема Пифагора →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 7 из 10" id="graph"><div class="meta"><span>Функции · 7–9 класс, ОГЭ</span><span class="num">07 / 10</span></div><h3>Почему прямая меняет наклон?</h3><p class="prompt">Проведи прямую через (0; 2) и (1; 1). Какая получится формула?</p><div class="viz"><svg viewBox="0 0 440 240" role="img" aria-label="График линейной функции"><defs><clipPath id="graphClip"><rect x="44" y="12" width="252" height="216"/></clipPath></defs><g id="graphAxes"></g><line id="graphLine" x1="0" x2="0" y1="0" y2="0" stroke="#1d5945" stroke-width="3.5" clip-path="url(#graphClip)"/><g id="graphSlope"></g><circle id="graphPoint" r="5" fill="#b64c32"/><text x="312" y="43" class="bigsvg" id="graphFormula">y = x</text><text x="312" y="71" class="smallsvg" id="graphKText">k = 1</text><text x="312" y="90" class="smallsvg" id="graphBText">b = 0</text><text x="312" y="129" class="smallsvg">k — наклон</text><text x="312" y="149" class="smallsvg">b — высота</text><text x="312" y="165" class="smallsvg">на оси y</text></svg></div><div class="controls"><div class="range-line"><span class="key">k</span><input id="graphK" type="range" min="-3" max="3" step="1" value="1" aria-label="Коэффициент наклона k"><span id="graphKValue">1</span></div><div class="range-line"><span class="key">b</span><input id="graphB" type="range" min="-3" max="3" step="1" value="0" aria-label="Свободный член b"><span id="graphBValue">0</span></div><button type="button" class="reset" id="graphReset">Заново</button></div><p class="result" id="graphResult" aria-live="polite">k поворачивает прямую, b сдвигает её вверх и вниз.</p><a class="mx-practice" href="/trainers/discovery-workshop.html?topic=graph&amp;start=practice">Продолжить: линейная функция →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 8 из 10" id="probability"><div class="meta"><span>Вероятность · 7–11 класс, ОГЭ/ЕГЭ</span><span class="num">08 / 10</span></div><h3>Насколько вероятен зелёный шар?</h3><p class="prompt">В мешке 3 зелёных и 2 оранжевых шара. Будет ли ровно 60% зелёных? Сравни один опыт и серию.</p><div class="viz"><svg viewBox="0 0 440 220" role="img" aria-label="Мешок с пятью шарами и статистика вытягиваний"><path d="M60 53Q43 100 48 165Q92 202 166 165Q171 100 154 53Z" fill="#e0e7db" stroke="#a4b3a3" stroke-width="2"/><path d="M58 53h98" stroke="#193d34" stroke-width="4" stroke-linecap="round"/><g id="probBalls"></g><circle id="probDrawn" cx="211" cy="105" r="19" fill="#e0e7db" stroke="#a4b3a3" stroke-dasharray="4 4"/><text x="211" y="141" text-anchor="middle" class="smallsvg">вытянули</text><text x="272" y="37" class="smallsvg">Теория</text><rect x="272" y="48" width="143" height="22" rx="5" fill="#d98666"/><rect x="272" y="48" width="85.8" height="22" rx="5" fill="#1d5945"/><text x="272" y="87" class="smallsvg">3 из 5 = 60%</text><text x="272" y="113" class="smallsvg">Эксперимент</text><rect x="272" y="124" width="143" height="22" rx="5" fill="#d98666"/><rect id="probBar" x="272" y="124" width="0" height="22" rx="5" fill="#1d5945"/><text id="probStat" x="272" y="166" class="smallsvg">пока нет опытов</text><text x="272" y="195" class="smallsvg">Каждый шар возвращаем.</text></svg></div><div class="controls"><button type="button" id="probOne">Вытянуть шар</button><button type="button" id="probMany">50 опытов</button><button type="button" class="reset" id="probReset">Заново</button></div><p class="result" id="probResult" aria-live="polite">Вероятность зелёного — 3/5. Результаты опыта могут отличаться.</p><a class="mx-practice" href="/trainers/discovery-workshop.html?topic=probability&amp;start=practice">Продолжить: случайный опыт →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 9 из 10" id="derivative"><div class="meta"><span>Производная · 10–11 класс, ЕГЭ профиль</span><span class="num">09 / 10</span></div><h3>Как найти наклон касательной по секущей?</h3><p class="prompt">Сблизь A и B с двух сторон. К какому числу приближается наклон секущей?</p><div class="viz"><svg viewBox="0 0 440 240" role="img" aria-label="График параболы с одинаковым масштабом осей, секущей и касательной"><defs><clipPath id="derClip"><rect x="36" y="12" width="269" height="210"/></clipPath></defs><g id="derAxes"></g><path id="derCurve" fill="none" stroke="#193d34" stroke-width="3" clip-path="url(#derClip)"/><line id="derTangent" stroke="#52765e" stroke-width="2" stroke-dasharray="5 5" clip-path="url(#derClip)"/><line id="derLine" stroke="#b64c32" stroke-width="3" clip-path="url(#derClip)"/><path id="derDelta" fill="none" stroke="#b64c32" stroke-width="1.4" stroke-dasharray="3 3" clip-path="url(#derClip)"/><circle id="derA" r="5" fill="#193d34"/><circle id="derB" r="5" fill="#b64c32"/><text id="derAText" class="smallsvg">A</text><text id="derBText" class="smallsvg">B</text><text x="314" y="30" class="bigsvg">y = x²</text><text x="314" y="55" class="smallsvg" id="derH">h = 1,50</text><text x="314" y="80" class="smallsvg" id="derSlopeLabel">Наклон секущей</text><text x="314" y="105" class="bigsvg" id="derSlope">3,50</text><text x="314" y="125" class="smallsvg" id="derRatio">Δy / Δx = 2 + h</text><line x1="314" y1="149" x2="333" y2="149" stroke="#52765e" stroke-width="2" stroke-dasharray="4 3"/><text x="339" y="153" class="smallsvg">Касательная</text><g id="derAnswer" visibility="hidden"><text x="314" y="203" class="bigsvg">f′(1) = 2</text><text x="314" y="221" class="smallsvg">наклон касательной</text></g></svg></div><div class="controls"><div class="range-line"><span>−1,5</span><input id="derRange" type="range" min="-1.5" max="1.5" step="0.05" value="1.5" aria-label="Разность абсцисс точек B и A"><span>1,5</span></div><div class="choices" role="group" aria-label="Сравнить три положения точки B" id="derStops"><button type="button" class="choice" value="-0.5">h = −0,5</button><button type="button" class="choice" value="0.5">h = 0,5</button><button type="button" class="choice" value="0">h = 0</button></div><button type="button" class="reset" id="derReset">Заново</button></div><p class="result" id="derResult" aria-live="polite">Наклон секущей стремится к наклону касательной.</p><a class="mx-practice" href="/trainers/discovery-workshop.html?topic=derivative&amp;start=practice">Продолжить: производная →</a></article>
+<article class="scene" hidden role="group" aria-label="Открытие 10 из 10" id="section3d"><div class="meta"><span>Стереометрия · 10–11 класс, ЕГЭ профиль</span><span class="num">10 / 10</span></div><h3>Может ли сечение куба быть шестиугольником?</h3><p class="prompt">У нижней вершины видно треугольник. Сдвинь плоскость и попробуй поймать шесть вершин.</p><div class="viz"><svg viewBox="0 0 440 240" role="img" aria-label="Куб, пересечённый движущейся наклонной плоскостью"><g id="cubeBack"></g><polygon id="cubePlane" fill="#e6a07e" fill-opacity=".12" stroke="#c67d5d" stroke-dasharray="4 4"/><polygon id="cubeSection" fill="#e9a07a" fill-opacity=".47"/><g id="cubeOutline"></g><g id="cubeFront"></g><g id="cubeDots"></g><g id="flatSection"></g><text x="343" y="33" text-anchor="middle" class="smallsvg">Вид сечения</text><text id="cubeName" x="343" y="188" text-anchor="middle" class="bigsvg">Треугольник</text><text id="cubeCount" x="343" y="208" text-anchor="middle" class="smallsvg">3 стороны</text></svg></div><div class="controls"><div class="range-line"><span>Ниже</span><input id="cubeRange" type="range" min="0.2" max="2.8" step="0.05" value="0.55" aria-label="Положение секущей плоскости t"><span id="cubeTValue">t = 0,55</span></div><button type="button" id="cubeSix">Где искать?</button><button type="button" class="reset" id="cubeReset">Заново</button></div><p class="result" id="cubeResult" aria-live="polite">Сечение — фигура, общая для плоскости и куба.</p><a class="mx-practice" href="/trainers/discovery-workshop.html?topic=section&amp;start=practice">Продолжить: сечения куба →</a></article></div>
+  <p id="mx-announcement" class="mx-sr" aria-live="polite"></p>
+</div>
+<!-- school-discovery:model-start -->
+      <div class="demo" role="group" aria-labelledby="model-heading">
+        <h2 id="model-heading">Сравните полоски</h2>
+        <div class="strip-container" data-strip-stage>
+          <div class="scale" aria-hidden="true"><span>0</span><span>1 целое</span></div>
+          <div class="strip"><div class="strip-track" aria-hidden="true"></div><div class="strip-visual" id="strip1" aria-label="Половина целого"><span class="segment" data-value="0.5"><span class="segment-label">½</span></span></div></div>
+          <div class="strip"><div class="strip-track" aria-hidden="true"></div><button class="strip-visual" type="button" id="strip2" disabled aria-label="Наложить две четверти на половину" aria-describedby="strip-help"><span class="segment" data-value="0.25"><span class="segment-label">¼</span></span><span class="segment" data-value="0.25"><span class="segment-label">¼</span></span></button></div>
+        </div>
+        <p id="strip-help" class="sr-only">Нажмите Enter, чтобы совместить полоски, или перемещайте нижнюю полоску стрелками вверх и вниз.</p>
+        <p class="strip-equals" id="equals" role="status" aria-live="polite"></p>
+        <div class="demo-actions" hidden><button type="button" id="toggle-strips" aria-controls="strip2 equals">Наложить полоски</button></div>
+        <details class="static-answer"><summary>Проверить сравнение</summary><p>Обе полоски начинаются и заканчиваются в одних и тех же точках шкалы. Две четверти равны одной половине.</p></details>
+      </div>
+<!-- school-discovery:model-end -->
+      <a class="home-next-lesson" href="/foundations/fraction-studio.html#ribbon-play" aria-label="Сложить половину и треть">Сложить ½ и ⅓ <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+
+</div></section>
+<!-- school-home:hero-end -->
+<section class="section sj" id="learning-journey" aria-labelledby="sj-heading"><div class="container">
+  <p class="kicker">Бесплатно · Без обязательной регистрации</p>
+  <h2 id="sj-heading">Мой маршрут по математике</h2>
+  <p>Выберите цель и текущую тему. Можно начинать с любой точки, возвращаться к основам и продолжать работу в знакомом курсе.</p>
+  <p class="sj-note">Первая версия общей карты. Короткие пробы помогают выбрать занятие; они не заменяют полную диагностику. Старшие темы пока соединены ссылками на действующие курсы.</p>
+  <div id="sj-fallback" role="navigation" aria-label="Быстрые переходы к учебным курсам"><p><strong>Быстрые переходы:</strong> <a href="/foundations/">Основы</a> · <a href="/equations/linear-pilot/">Уравнения</a> · <a href="/geometry-course/">Геометрия</a> · <a href="/courses/">Курсы по классам</a> · <a href="/oge/">ОГЭ</a> · <a href="/ege-baza/">ЕГЭ база</a> · <a href="/ege-profil/">ЕГЭ профиль</a></p></div>
+  <div id="sj-details" hidden>
+    <div class="sj-controls">
+      <label>Моя цель<select id="sj-goal"></select></label>
+      <label>Тема, с которой хочу начать<select id="sj-topic"></select></label>
+    </div>
+    <div class="sj-columns">
+      <div class="sj-card">
+        <h3 id="sj-title"></h3><p>Открыть действующие учебные материалы:</p><ul id="sj-resources"></ul>
+        <div id="sj-before-wrap"><p>Если здесь трудно, можно проверить:</p><ul id="sj-before"></ul></div>
+        <p id="sj-probe-note"></p><form id="sj-probe" novalidate></form>
+        <div id="sj-result" role="status" aria-live="polite" hidden></div>
+      </div>
+      <div class="sj-card">
+        <h3>Рекомендуемая последовательность</h3><p>Это не обязательные ступени. Можно выбрать любую тему и сразу перейти к экзамену или учебнику.</p>
+        <details><summary>Показать карту тем для моей цели</summary><ol id="sj-map"></ol></details>
+        <p id="sj-target"></p><p id="sj-storage" class="sj-note"></p>
+        <p><a href="/trainers/oge-basics/multiplication-division/arzhenikov-map.html#journey">Открыть пространственную карту Арженикова</a></p>
+      </div>
+    </div>
   </div>
 </div></section>
 <section class="section home-directions" aria-labelledby="where-to-start"><div class="container">
@@ -101,13 +344,14 @@
     <article class="entry"><span class="kicker">10–11 классы</span><h3><a href="/ege-profil/">ЕГЭ · профильный уровень</a></h3><p>Алгебра, геометрия и задачи с развёрнутым решением.</p><a class="go" href="/ege-profil/">Открыть профильный ЕГЭ</a></article>
     <article class="entry"><span class="kicker">7–11 классы</span><h3><a href="/geometry-course/">Геометрия</a></h3><p>Чертежи, построения и доказательства. От первых признаков равенства до стереометрии.</p><a class="go" href="/geometry-course/">Геометрия 7–9 классов</a><a class="route-more" href="/geometry-course/textbook/">Задачи по номерам учебника Атанасяна</a><a class="route-more" href="/stereo-course/textbook/">Геометрия 10–11 классов</a></article>
   </div>
+  <p class="home-catalog-link"><a href="/books/">Книги для подготовки к ОГЭ и ЕГЭ по математике · PDF</a></p>
   <p class="home-catalog-link"><a href="/trainers/">Все тренажёры — поиск по теме →</a></p>
 </div></section>
 <section class="section lesson-entry" aria-labelledby="other-lessons-title"><div class="container">
   <p class="kicker">5–11 классы · ОГЭ · ЕГЭ базовый и профильный</p>
   <h2 id="other-lessons-title">Если нужна помощь преподавателя</h2>
   <p>Индивидуальные онлайн-занятия с Натальей Михайловной: от школьных тем до экзаменационных задач.</p>
-  <div class="actions"><a class="btn" href="/lessons/">Занятия для 5–11 классов</a><a class="btn secondary" href="/lessons/#examples">Попробовать задания</a><a class="btn secondary" href="/lessons/#contact">Обсудить занятия</a></div>
+  <div class="actions"><a class="btn" href="/lessons/">Форматы и стоимость занятий</a><a class="btn secondary" href="/lessons/#examples">Попробовать задания</a><a class="btn secondary" href="/lessons/#contact">Обсудить занятия</a></div>
 </div></section>
 
 <!-- seo-topic-links:start -->
@@ -116,6 +360,7 @@
     <h2 id="topic-explanations">Разобраться в одной теме</h2>
     <p>Нажмите на название темы, чтобы посмотреть разбор, или сразу откройте тренировку.</p>
     <div class="entry-grid">
+      <article class="entry"><h3><a href="/topics/metod-arzhenikova/">Метод Арженикова: считать и понимать</a></h3><p>Житейские задачи, действия с предметами и 24 исследования. Бесплатно онлайн и без интернета.</p><a class="go" href="/trainers/oge-basics/multiplication-division/arzhenikov-map.html">Открыть математический город →</a></article>
       <article class="entry"><h3><a href="/topics/delenie-ugolkom/">Деление столбиком (уголком)</a></h3><p>От выбора первой цифры частного до деления десятичных дробей.</p><a class="go" href="/trainers/long-division-stepwise.html">Решать деление по шагам →</a></article>
       <article class="entry"><h3><a href="/topics/obyknovennye-drobi/">Обыкновенные дроби</a></h3><p>Общий знаменатель, четыре действия и сокращение ответа.</p><a class="go" href="/trainers/oge-task6-fractions.html">Решать дроби из №6 ОГЭ →</a></article>
       <article class="entry"><h3><a href="/topics/procenty/">Задачи на проценты</a></h3><p>Часть, целое и процент — три типа задач через пропорции.</p><a class="go" href="/trainers/oge-basics/percentages/percent-of-number-and-whole.html">Решать задачи на проценты →</a></article>
@@ -234,6 +479,19 @@
 
 
 <!-- MathExam public navigator -->
+<section id="home-viewer" class="home-viewer" aria-labelledby="home-view-title" hidden>
+  <header class="home-view-bar">
+    <div class="container">
+      <h2 id="home-view-title" class="home-view-sr" tabindex="-1"></h2>
+      <nav aria-label="Возврат к тренажёрам">
+        <a href="#vybor">К выбору тренажёра</a>
+        <a id="home-view-back" href="#vybor" hidden>Назад к теме</a>
+      </nav>
+      <a id="home-view-link" target="_blank" rel="noopener">Открыть в новой вкладке</a>
+    </div>
+  </header>
+  <div id="home-view-stage"></div>
+</section>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </body>

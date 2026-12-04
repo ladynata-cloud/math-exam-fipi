@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Куда повернуть после точки B? · ЕГЭ №2 · MathExam</title><meta name="description" content="Как из координат точек получить направления и найти неизвестную координату перпендикулярного пути."><style>
+*{box-sizing:border-box}body{margin:0;color:#152e39;background:#f5f5ef;font:18px/1.45 system-ui,sans-serif}main,header{max-width:880px;margin:auto;padding:16px}header{display:flex;gap:18px;flex-wrap:wrap}a{color:#165467}h1,h2,h3,p{margin:.35em 0}h1{font:clamp(2rem,6vw,3.35rem)/1.08 Georgia,serif;margin:.15em 0 .3em}h2{font-size:1.28rem}h3{font-size:1.06rem}button,input,textarea,select{font:inherit;color:inherit}button,select{border:1px solid #849c9c;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer;min-height:44px}button.primary{background:#195667;color:white;border-color:#195667}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #cb610c;outline-offset:2px}button:disabled{color:#5e6c6e;background:#e9ede9;cursor:default}section,.card{padding:clamp(12px,3vw,25px);background:#fff;border:1px solid #cad5cf;border-radius:14px;margin:14px 0}small,.muted{color:#496168}.context{font-weight:650;color:#2f666a;font-size:.86em}.equation{font:clamp(1.5rem,5vw,2.35rem)/1.45 Georgia,serif;margin:.4em 0}.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.06;font-size:.87em}.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .08em}.frac>span+span{padding-top:.05em}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{max-width:100%}.tools{display:grid;grid-template-columns:minmax(190px,300px) minmax(180px,1fr);gap:20px;align-items:center}.tools svg{width:100%;height:auto}.chip{display:inline-block;padding:3px 9px;margin:3px;border:1px solid #bfcfcd;border-radius:8px}.angle{font:1.25em Georgia,serif}.live{min-height:1.55em;font-weight:600}.info{border-left:4px solid #c56826;padding:8px 12px;margin:10px 0;background:#fff5ea}.help{background:#f6f7ef;border-radius:8px;padding:10px}.lab{border-top:1px solid #d3ddd7;padding-top:12px;margin-top:12px}input[type=text],textarea{display:block;width:100%;padding:9px;border:1px solid #829797;border-radius:7px;margin:6px 0 10px}textarea{min-height:66px}input[type=range]{width:100%;accent-color:#195667}summary{cursor:pointer;padding:6px 0;font-weight:650}label{display:block;margin:.5em 0}.legend-a{color:#174f8d}.legend-b{color:#a3430e}.proof{white-space:pre-wrap;overflow-wrap:anywhere}.teacher{border-top:1px solid #cad5cf;padding-top:10px}.printonly,[hidden]{display:none!important}@media(max-width:580px){.tools{grid-template-columns:1fr;gap:5px}.tools svg{width:min(100%,250px);display:block;margin:auto}main,header{padding:10px}.row{gap:6px}}
+@media print{body{background:white;font-size:12pt}.screen,header{display:none!important}.printonly{display:block!important}section,.card{border:0;padding:0}h1{font-size:24pt}.space{height:12em;border-bottom:1px solid #ccc}body,main{margin:0;width:100%;max-width:none}}
+
+.diagram{display:block;width:min(100%,380px);height:auto;background:#f9fcfa;border:1px solid #cbdbd5;border-radius:10px;margin:8px auto}.num{width:7em;max-width:100%}.equation{font-size:clamp(1.2rem,4vw,1.65rem)}.field{display:inline-block;margin-right:8px}.field input{width:6em}.shortlabel{margin:3px 0}.stage{color:#276867;font-weight:650}#rebuild{background:#eff7f5}.printonly .space{height:9em}
+#family-return a{display:inline-flex;align-items:center;min-height:44px}
+</style><link rel="canonical" href="https://mathexam.space/exam-lab/rescue.html">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head><body><header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></header><main>
+<div class="screen"><div class="context">Профиль ЕГЭ · Первая часть · №2</div><h1>Куда повернуть после точки B?</h1>
+<details class="card" id="gapPanel"><summary>Найти пробел по номеру ЕГЭ · №1–12</summary>
+<label for="gapTopic">Что на уроке вызвало трудность?</label><select id="gapTopic" style="width:100%"><option value="1">№1 · Углы</option><option value="2">№2 · Векторы</option><option value="3">№3 · Объём</option><option value="4">№4 · Простая вероятность</option><option value="5">№5 · Сложная вероятность</option><option value="6">№6 · Уравнения</option><option value="7">№7 · Степени и дроби</option><option value="8">№8 · Производная</option><option value="9">№9 · Прикладные формулы</option><option value="10">№10 · Текстовые задачи</option><option value="11">№11 · Функции</option><option value="12">№12 · Экстремумы</option></select>
+<p id="gapSuspect" class="muted"></p><p id="gapPhase" class="context"></p><h2 id="gapTask"></h2>
+<label for="gapIdea">Ваш первый ход</label><textarea id="gapIdea" maxlength="600" placeholder="Что вы попробуете сначала?"></textarea>
+<form id="gapForm"><label for="gapValue">Числовой ответ</label><input id="gapValue" type="text" inputmode="text" maxlength="120" autocomplete="off" placeholder="Например, −3 или 1/4"><div class="row"><button id="gapSubmit" class="primary">Проверить ответ</button><button type="button" id="gapHelp">Нужна помощь</button></div></form>
+<div id="bagModel" class="help" hidden><p id="bagTitle"></p><div id="bagTiles" class="row" aria-label="Состав мешка"></div><button id="bagDraw" type="button"></button></div>
+<p id="gapMessage" role="status" class="live"></p><button id="gapNext" hidden></button>
+<p id="gapRecord" class="muted"></p><div id="gapReviews" class="row"></div>
+<div id="gapLinks"><p>Потренироваться на заданиях номера</p><a id="gapLink1" href="/ege-profil/start/#fipi/2027/1" hidden>№1 · Углы</a><a id="gapLink2" href="/ege-profil/start/#fipi/2027/2" hidden>№2 · Векторы</a><a id="gapLink3" href="/ege-profil/start/#fipi/2027/3" hidden>№3 · Объём</a><a id="gapLink4" href="/ege-profil/start/#fipi/2027/4" hidden>№4 · Простая вероятность</a><a id="gapLink5" href="/ege-profil/start/#fipi/2027/5" hidden>№5 · Сложная вероятность</a><a id="gapLink6" href="/ege-profil/start/#fipi/2027/6" hidden>№6 · Уравнения</a><a id="gapLink7" href="/ege-profil/start/#fipi/2027/7" hidden>№7 · Степени и дроби</a><a id="gapLink8" href="/ege-profil/start/#fipi/2027/8" hidden>№8 · Производная</a><a id="gapLink9" href="/ege-profil/start/#fipi/2027/9" hidden>№9 · Прикладные формулы</a><a id="gapLink10" href="/ege-profil/start/#fipi/2027/10" hidden>№10 · Текстовые задачи</a><a id="gapLink11" href="/ege-profil/start/#fipi/2027/11" hidden>№11 · Функции</a><a id="gapLink12" href="/ege-profil/start/#fipi/2027/12" hidden>№12 · Экстремумы</a></div>
+<details class="card"><summary>Занятие на 55 минут и домашняя работа</summary>
+<ol><li>0–5 мин. Дайте входную задачу и попросите ученика записать первый ход на доске.</li><li>5–15 мин. Если возникла трудность, предложите короткое упражнение по выбранной теме. Попросите ученика обозначить, что изменилось после объяснения.</li><li>15–25 мин. Вернитесь к исходному условию. Закройте образец и попросите объяснить каждый переход.</li><li>25–40 мин. Откройте тренажёр выбранного номера. Разберите один подходящий пример, затем попросите решить следующий самостоятельно.</li><li>40–50 мин. Проведите пробу на новом условии в этой карточке.</li><li>50–55 мин. Сверьте способ проверки и запишите даты домашней работы. Через 1, 3 и 7 дней ученик открывает по одной новой задаче в этом же браузере.</li></ol>
+<label for="gapBoard">Условие для общей доски</label><textarea id="gapBoard" readonly></textarea><a id="gapShare" target="_blank" rel="noopener">Открыть отдельную попытку по этой теме для ученика</a></details>
+<details class="card" id="gapOverview"><summary>Карта результатов по 12 номерам</summary>
+<p>Здесь видны задачи, которые ученик пробовал на этом устройстве в этой попытке. Одна проба помогает выбрать следующий шаг.</p><ol id="gapMapRows"></ol></details>
+<p><a href="./tutor.html">К плану занятия и журналу преподавателя</a></p></details>
+<label for="mode">Задание <select id="mode"><option value="lesson">На уроке</option><option value="transfer">Самостоятельный перенос</option><option value="later">Через 1 день</option><option value="third">Через 3 дня</option><option value="week">Через неделю</option></select></label>
+<section><h2 id="title"></h2><p id="condition" class="equation"></p><label for="idea">С чего начнёте?</label><textarea id="idea" maxlength="1400" placeholder="Короткий первый ход"></textarea>
+<label for="answer" id="answerLabel"></label><input id="answer" class="num" type="text" inputmode="decimal" autocomplete="off"><div class="row"><button class="primary" id="check">Проверить</button><button id="stuck">Пока не знаю</button></div><p id="result" class="live" aria-live="polite"></p><p id="record" class="muted"></p></section>
+<section id="repair" hidden><p class="stage" id="stepTitle"></p><h2 id="question"></h2><div id="rebuild" class="info" hidden><p id="remedy"></p><div id="remedyFigure"></div></div><div id="fields" class="row"></div><button class="primary" id="testStep">Проверить шаг</button><p id="stepResult" class="live" role="status"></p></section>
+<section id="extra" hidden><details id="model"><summary>Повернуть второе звено на чертеже</summary><p id="modelText"></p><svg id="drawing" class="diagram" viewBox="0 0 286 260" role="img" aria-label="Маршрут от A через B до C на квадратной сетке">
+<defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#d6e3dd" stroke-width="1"/></pattern></defs><rect width="286" height="260" fill="url(#grid)"/>
+<path d="M0 160H286M100 0V260" stroke="#94aba9"/><g id="geometry"></g></svg>
+<label for="slider">Измените искомую величину</label><input type="range" id="slider" min="-4" max="12" step="1"><p id="reading" aria-live="polite"></p></details></section>
+<p><a id="next"></a></p>
+
+<p id="family-return" hidden><a href="/lessons/#contact-vectors" rel="noreferrer">Обсудить с Натальей Михайловной задачу на векторы</a></p>
+<details class="card" id="vectorCalendar"><summary>Когда вернуться к векторам</summary>
+<p id="calendarNote"></p><ul id="dueList"></ul></details><details class="card"><summary>Репетитору и для доски</summary><p>Для общей доски скопируйте условие. Новую попытку для другого ученика можно открыть в отдельной вкладке. Открытие ключа фиксирует первый ход и не позволяет выдать последующую запись за самостоятельную.</p><div class="row"><button id="copy">Скопировать условие</button><button id="paper">Печатать карточку</button><a id="fresh" target="_blank" rel="noopener">Открыть чистый лист</a><button id="keyBtn">Показать ключ</button></div><textarea hidden id="clip" readonly aria-label="Карточка для копирования"></textarea><p id="copyMsg" role="status"></p><div id="keys" class="teacher" hidden></div></details></div>
+<div class="printonly"><p>MathExam · Векторы · Профиль №2</p><h1 id="printTitle"></h1><p class="equation" id="printTask"></p><h2>Первый ход</h2><div class="space"></div><h2>Вычисления и проверка прямого угла</h2><div class="space"></div></div>
+</main><script>
+'use strict';
+document.getElementById('family-return').hidden = new URLSearchParams(location.search).get('from') !== 'lessons';
+const tasks={
+ lesson:{title:'Неизвестная ордината',prompt:'A(−2; 3), B(2; 1), C(4; t). Угол ABC прямой. Найдите t.',answerLabel:'Ордината t',A:[-2,3],B:[2,1],C:[4,'t'],ans:5,key:'AB = (4; −2), BC = (2; t − 1). Условие 4 · 2 − 2(t − 1) = 0 даёт t = 5. Вторая стрелка смещается вверх на 4, а её конец имеет ординату 1 + 4 = 5.'},
+ transfer:{title:'Поворот дрона',prompt:'Дрон пролетел от старта 3 клетки вправо и 2 вверх. После поворота под прямым углом он сместился на 4 клетки влево. На сколько клеток вверх он сместился после поворота?',answerLabel:'Вертикальное смещение вверх',A:[0,0],B:[3,2],C:[-1,'dy'],ans:6,key:'Перемещения равны (3; 2) и (−4; h). Из 3 · (−4) + 2h = 0 получаем h = 6. Высота конца относительно старта равна 8, но спрашивается только второе смещение.'},
+ later:{title:'Другая ломаная',prompt:'A(−4; −2), B(2; 1), C(−1; t). Звенья AB и BC перпендикулярны. Найдите ординату C.',answerLabel:'Ордината C',A:[-4,-2],B:[2,1],C:[-1,'t'],ans:7,key:'AB = (6; 3), BC = (−3; t − 1). Из −18 + 3(t − 1) = 0 следует t = 7. Приращение по вертикали равно 6.'},
+ third:{title:'Поворот на схеме парка',prompt:'Тропинка идёт из A(1; −2) в B(4; 2), затем поворачивает под прямым углом к C(−4; t). На какой ординате закончится тропинка?',answerLabel:'Ордината C',A:[1,-2],B:[4,2],C:[-4,'t'],ans:8,key:'AB = (3; 4), BC = (−8; t − 2). Из −24 + 4(t − 2) = 0 получаем t = 8. Приращение равно 6, конечная ордината равна 2 + 6 = 8.'},
+ week:{title:'Дорожка на плане',prompt:'Первая дорожка идёт от A(−1; 3) до B(2; 7). Из точки B вторая дорожка идёт под прямым углом к первой до точки C(t; 1). Найдите абсциссу C.',answerLabel:'Абсцисса C',A:[-1,3],B:[2,7],C:['t',1],ans:10,key:'AB = (3; 4), BC = (t − 2; −6). Условие 3(t − 2) − 24 = 0 даёт t = 10. Контроль: (3; 4) · (8; −6) = 24 − 24 = 0.'}
+};
+const skills=[
+ {name:'Координаты стрелки',q:'Стрелка идёт из P(−1; 2) в Q(2; 0). Каковы её приращения?',labels:['Δx','Δy'],ans:[3,-2],repair:'По каждой оси считайте от старта к финишу. От −1 до 2 нужно пройти вправо 3 клетки, от 2 до 0 — вниз 2 клетки. У стрелки получаются координаты (3; −2).',follow:'Попробуйте на другой стрелке. Из R(2; −1) в S(−2; 3) — какие приращения?',again:[-4,4],miss:'Проверьте порядок «конец минус начало» отдельно по каждой оси.'},
+ {name:'Прямой угол и произведения',q:'Стрелки (2; −3) и (3; k) перпендикулярны. Найдите k.',labels:['k'],ans:[2],repair:'Вклад по горизонтали равен 2 · 3 = 6. По вертикали получаем −3k. При прямом угле эти вклады в сумме дают ноль, поэтому k = 2.',follow:'Для стрелок (1; 2) и (−6; v) какой v сделает угол прямым?',again:[3],miss:'Запишите сумму двух произведений. Первые координаты умножаются друг на друга, вторые — друг на друга.'},
+ {name:'От приращения к точке',q:'Из H(2; −3) поднялись на 5 клеток. Какой стала ордината?',labels:['y конца'],ans:[2],repair:'Приращение показывает пройденный путь со знаком. Конечная координата складывается из начальной координаты и приращения: −3 + 5 = 2.',follow:'Из точки с ординатой 4 прошли вниз на 7 клеток. Где оказались?',again:[-3],miss:'Возьмите начальную ординату. Движение вниз уменьшает её.'}
+];
+const order=Object.keys(tasks),$=id=>document.getElementById(id);
+const attempt=new URLSearchParams(location.search).get('attempt')||'',storage='mathexam.rescue.vector.v1.'+(/^[a-z0-9-]{1,80}$/.test(attempt)?attempt:'default');
+let records={};try{records=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{}
+function save(scope=id){
+ try{
+   const latest=JSON.parse(localStorage.getItem(storage)||'{}')||{};
+   latest[scope]=records[scope];localStorage.setItem(storage,JSON.stringify(latest));
+ }catch{}
+}
+const initial=()=>({idea:'',first:'',ideaFrozen:false,keyBeforeAnswer:false,raw:'',tries:0,stage:0,repair:false,inSteps:false,assisted:false,model:false,key:false,done:false,solo:false,feedback:'',fixed:[]});
+let id,t,s;
+function num(v){const raw=v.trim().replaceAll('−','-').replace(',','.');if(raw.length>120)return null;let m=raw.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);if(m){const d=BigInt(m[2]);return d?[BigInt(m[1]),d]:null}m=raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);if(!m)return null;const frac=m[3]??m[4]??'',whole=m[2]??'0';return [BigInt((m[1]==='-'?'-':'')+whole+frac),10n**BigInt(frac.length)]}
+function eqInt(value,want){return !!value&&value[0]===BigInt(want)*value[1]}
+function confusionCue(value){const alternative=id==='transfer'?t.B[1]+t.ans:t.ans-t.B[t.C.indexOf('t')];if(!eqInt(value,alternative))return '';return id==='transfer'?'Возможно, вы нашли координату конца относительно старта. Здесь спрашивается только второе смещение. ':'Возможно, вы нашли приращение, а не координату конца. Проверьте, от какой координаты точки B нужно отсчитывать. '}
+function endPoint(v){return t.C.map((value,i)=>value==='t'?v:value==='dy'?t.B[i]+v:value)}
+function coords(z){return '('+z.join('; ').replaceAll('-','−')+')'}
+function draw(){
+ const v=Number($('slider').value),C=endPoint(v),u=t.B.map((n,i)=>n-t.A[i]),w=C.map((n,i)=>n-t.B[i]),dot=u[0]*w[0]+u[1]*w[1];
+ const pt=([x,y])=>[100+10*x,160-10*y],A=pt(t.A),B=pt(t.B),P=pt(C);
+ let img='<polyline points="'+A.join(',')+' '+B.join(',')+'" fill="none" stroke="#18588e" stroke-width="4"/><polyline points="'+B.join(',')+' '+P.join(',')+'" fill="none" stroke="#a3430e" stroke-width="4"/>';
+ if(dot===0){const h=Math.hypot(A[0]-B[0],A[1]-B[1]),j=Math.hypot(P[0]-B[0],P[1]-B[1]),m=A.map((n,i)=>(n-B[i])*8/h),n=P.map((z,i)=>(z-B[i])*8/j);img+='<polyline points="'+[B.map((z,i)=>z+m[i]),B.map((z,i)=>z+m[i]+n[i]),B.map((z,i)=>z+n[i])].map(Z=>Z.join(',')).join(' ')+'" fill="none" stroke="#214f42" stroke-width="2"/>'}
+ [A,B,P].forEach(([x,y],i)=>{img+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#183b43"/><text x="'+(x+4)+'" y="'+(y-7)+'" fill="#183b43" font-size="12">'+['A','B','C'][i]+'</text>'});$('geometry').innerHTML=img;
+ $('reading').textContent=t.answerLabel+' = '+v+'. Приращения AB '+coords(u)+', BC '+coords(w)+'. Сумма произведений = '+dot+'. '+(dot===0?'Угол прямой.':'Измените положение C.');
+}
+function status(){const parts=['Попыток исходной задачи — '+s.tries];if(s.inSteps||s.assisted)parts.push('открыта диагностика');if(s.fixed.length)parts.push('разобрали: '+s.fixed.map(i=>skills[i].name.toLowerCase()).join(', '));if(s.model)parts.push('использован чертёж');if(s.key)parts.push(s.keyBeforeAnswer?'ключ открыт до первой числовой попытки':'открыт ключ');if(s.keyBeforeAnswer)parts.push(s.ideaFrozen&&s.idea!=='Первый ход не записан'?'первый ход зафиксирован до ключа':'нет подтверждённого первого хода до ключа');if(s.done)parts.push(s.solo?'ответ с первой попытки без помощи':'ответ после помощи или повторной попытки');$('record').textContent=s.tries||s.assisted||s.key?parts.join(' · ')+'.':''}
+function exampleDrawing(stage){
+ const drawing=[
+ '<path d="M40 30H130V90" fill="none" stroke="#a3430e" stroke-width="3" stroke-dasharray="5 3"/><path d="M40 30L130 90" stroke="#18588e" stroke-width="3"/><circle cx="40" cy="30" r="4"/><circle cx="130" cy="90" r="4"/><text x="6" y="22">P</text><text x="138" y="93">Q</text><text x="62" y="22">+3 →</text><text x="140" y="62">−2 ↓</text>',
+ '<rect x="70" y="16" width="84" height="24" fill="#c9e1ed"/><text x="80" y="34">2 · 3 = 6</text><rect x="70" y="52" width="84" height="24" fill="#eddbcc"/><text x="72" y="70">−3 · 2 = −6</text><text x="8" y="34">ось x</text><text x="8" y="70">ось y</text><text x="167" y="53">сумма 0</text>',
+ '<path d="M12 65H215M24 59V71M120 59V71M184 59V71" stroke="#718d91" fill="none"/><path d="M24 54Q104 0 184 54l-13 -3m13 3l-6 -11" stroke="#18588e" fill="none" stroke-width="3"/><text x="15" y="89">−3</text><text x="117" y="89">0</text><text x="178" y="89">2</text><text x="89" y="23">+5</text>'
+ ];
+ return '<svg viewBox="0 0 235 100" width="235" style="max-width:100%" aria-hidden="true" font-family="system-ui" font-size="15">'+drawing[stage]+'</svg>';
+}
+function stepview(){$('repair').hidden=!s.inSteps;if(!s.inSteps)return;const part=skills[s.stage];$('stepTitle').textContent=s.repair?'Короткий разбор · '+part.name:'Уточним причину · '+part.name;$('question').textContent=s.repair?part.follow:part.q;$('rebuild').hidden=!s.repair;$('remedy').textContent=part.repair;$('remedyFigure').innerHTML=s.repair?exampleDrawing(s.stage):'';$('fields').replaceChildren();for(const [i,label] of part.labels.entries()){const l=document.createElement('label');l.className='field';l.textContent=label;const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.className='stepField';input.id='field'+i;input.autocomplete='off';input.onkeydown=e=>{if(e.key==='Enter')$('testStep').click()};l.append(input);$('fields').append(l)}$('stepResult').textContent=''}
+function enable(){const locked=s.inSteps||s.done;$('answer').disabled=$('check').disabled=locked;$('stuck').hidden=locked;$('extra').hidden=!s.tries&&!s.assisted;$('idea').readOnly=!!s.first||s.assisted||s.ideaFrozen||s.key}
+function freezeIdea(){if(s.ideaFrozen||s.first||s.assisted||s.key)return;s.idea=$('idea').value.trim()||'Первый ход не записан';s.ideaFrozen=true;$('idea').value=s.idea;$('idea').readOnly=true}
+const reviewDays={later:1,third:3,week:7};
+function localDate(date=new Date()){
+ return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function addDays(day,span){
+ const [year,month,date]=day.split('-').map(Number);
+ return localDate(new Date(year,month-1,date+span,12));
+}
+function displayDay(day){return day.split('-').reverse().join('.')}
+function showCalendar(){
+ const start=records.lesson?.completedDay;
+ $('calendarNote').textContent=start?'Даты отсчитаны от решения исходной задачи '+displayDay(start)+'. Сохраните ссылку на эту попытку и откройте её в том же браузере.':'Решите исходную задачу, чтобы назначить даты. Для прежних попыток без даты расписание не рассчитывается.';
+ const list=$('dueList');list.replaceChildren();
+ for(const [key,days] of Object.entries(reviewDays)){
+  const link=document.createElement('a'),item=document.createElement('li'),due=start?addDays(start,days):'';
+  const entry=records[key]||{};
+  link.href='#'+key;link.textContent=tasks[key].title+(due?' · '+displayDay(due):'');item.append(link);
+  let status='';
+  if(entry.done){
+   status=entry.completedDay?'Решено '+displayDay(entry.completedDay):'Решено ранее, дата неизвестна';
+   status+=entry.solo?' с первой попытки без помощи.':' после помощи или новой попытки.';
+  }else if(due){status=due===localDate()?'Сегодня.':due<localDate()?'Срок наступил.':'Запланировано.'}
+  if(due&&entry.seenDay&&entry.seenDay<due)status+=' Условие открыто до назначенного дня.';
+  if(status){const note=document.createElement('span');note.textContent=' '+status;item.append(note)}
+  list.append(item);
+ }
+}
+function render(){
+ id=order.includes(location.hash.slice(1))?location.hash.slice(1):'lesson';t=tasks[id];s=Object.assign(initial(),records[id]||{});if(s.key&&!s.tries)s.keyBeforeAnswer=true;records[id]=s;$('mode').value=id;
+ if(!s.seenDay && !s.done && !s.first && !s.key && !s.assisted){s.seenDay=localDate();save()}
+ showCalendar();
+ $('title').textContent=$('printTitle').textContent=t.title;$('condition').textContent=$('printTask').textContent=t.prompt;$('answerLabel').textContent=t.answerLabel;$('answer').value=s.raw;$('idea').value=s.idea;$('result').textContent=s.feedback;
+ $('model').open=false;$('modelText').textContent=id==='transfer'?'Старт примем за начало координат. Ползунок задаёт вертикальное смещение второго звена.':'Первая точка и поворот закреплены. Ползунок задаёт неизвестную координату конца второго звена.';$('slider').value=0;draw();
+ const next=order[order.indexOf(id)+1];$('next').hidden=!next;if(next){$('next').href='#'+next;$('next').textContent={transfer:'Самостоятельно решить задачу про дрон',later:'Открыть проверку через день',third:'Открыть проверку через три дня',week:'Открыть проверку через неделю'}[next]}
+ $('keyBtn').hidden=false;$('keys').hidden=true;$('clip').hidden=true;$('copyMsg').textContent='';let url=new URL(location.href);url.searchParams.delete('from');url.searchParams.set('attempt',Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));url.hash=id;$('fresh').href=url.href;
+ enable();stepview();status();
+}
+$('mode').onchange=()=>location.hash=$('mode').value;window.addEventListener('hashchange',render);
+$('idea').oninput=()=>{if($('idea').readOnly)return;s.idea=$('idea').value;save()};$('answer').oninput=()=>{s.raw=$('answer').value;save()};$('answer').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
+function diagnose(cue=''){s.assisted=true;if(s.stage>=skills.length){s.feedback=cue+'Три отдельных навыка уже проверены. Запишите на листе обе пары приращений, составьте одно равенство и проверьте, что именно спрашивается. Можно исследовать чертёж.'}else{s.inSteps=true;s.feedback=cue+'Проверим один короткий пример, чтобы найти причину затруднения.'}save();render();if(s.inSteps)$('field0').focus()}
+$('check').onclick=()=>{
+ const answer=num($('answer').value);if(!answer){$('result').textContent='Введите число (например, 5, 5,0 или 10/2) или нажмите «Пока не знаю».';return}
+ if(!s.first){freezeIdea();s.first=$('answer').value}
+ s.tries++;
+ if(eqInt(answer,t.ans)){s.completedDay=localDate();s.done=true;s.solo=s.tries===1&&!s.assisted&&!s.model&&!s.key;s.feedback='Верно. Подставьте своё значение и объясните, почему угол прямой.';save();render()}
+ else{diagnose(confusionCue(answer))}
+};
+$('stuck').onclick=()=>{if(!s.first){freezeIdea();s.first='Пока не знаю'}diagnose()};
+$('testStep').onclick=()=>{
+ const part=skills[s.stage],inputs=Array.from(document.querySelectorAll('.stepField')).map(x=>num(x.value));if(inputs.some(x=>!x)){$('stepResult').textContent='Заполните каждую координату числом.';return}
+ const want=s.repair?part.again:part.ans;if(!inputs.every((n,i)=>eqInt(n,want[i]))){if(s.repair){$('stepResult').textContent=part.miss;return}s.repair=true;save();stepview();$('field0').focus();return}
+ const finished=s.repair;if(finished&&!s.fixed.includes(s.stage))s.fixed.push(s.stage);s.repair=false;s.stage++;
+ if(finished||s.stage===skills.length){s.inSteps=false;s.raw='';s.feedback='Вернитесь к исходной задаче вверху. Используйте проверенный шаг и найдите ответ заново.';save();render();$('answer').focus()}
+ else{save();stepview();$('field0').focus()}
+};
+$('slider').oninput=draw;$('model').ontoggle=()=>{if($('model').open){s.model=true;save();status()}};
+$('keyBtn').onclick=()=>{freezeIdea();if(!s.tries)s.keyBeforeAnswer=true;s.key=true;enable();save();status();$('keys').hidden=false;$('keyBtn').hidden=true;$('keys').innerHTML='<h3>Решение</h3><p>'+t.key+'</p><h3>Как вести пробу</h3><p>Сначала дайте 90 секунд на самостоятельную попытку. Зафиксируйте первый ход. При затруднении предложите короткую диагностику. После исправления одного пробела ученик снова решает исходную задачу. Допустимы поворот направления на 90°, подобные прямоугольные треугольники или уравнение скалярного произведения.</p><p>На переносе отдельно отметьте, отличил ли ученик координату от смещения, нашёл ли верное направление и проверил ли прямой угол. На трёх отсроченных пробах зафиксируйте первый ответ до помощи.</p>'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(t.prompt);$('copyMsg').textContent='Условие скопировано.'}catch{$('clip').hidden=false;$('clip').value=t.prompt;$('clip').select();$('copyMsg').textContent='Скопируйте выделенный текст.'}};$('paper').onclick=()=>window.print();render();
+</script>
+<script>
+'use strict';
+const gaps = [
+ {
+  observation: "Путает угол треугольника с внешним",
+  hint: "На прямой два соседних угла дают 180°. Отметьте на рисунке третий угол треугольника и смежный с ним внешний угол.",
+  tasks: {
+   entry: ["Два угла треугольника равны 34° и 71°. Найдите внешний угол при третьей вершине.", 105],
+   repair: ["Внутренний угол равен 62°. Сколько градусов в смежном внешнем угле?", 118],
+   transfer: ["Внешний угол треугольника равен 123°, один из двух несмежных с ним внутренних углов равен 48°. Найдите другой.", 75],
+   d1: ["При вершине треугольника внешний угол равен 111°. Найдите внутренний угол при этой вершине.", 69],
+   d3: ["Два внутренних угла равны 32° и 61°. Найдите внешний угол при оставшейся вершине.", 93],
+   d7: ["Внешний угол при основании равнобедренного треугольника равен 116°. Найдите угол при вершине между боковыми сторонами.", 52]
+  }
+ },
+ {
+  observation: "Вычитает координаты в обратном порядке",
+  hint: "Запишите две координаты по вертикали. Какая была в начале, какая стала в конце? При движении вниз приращение отрицательно.",
+  tasks: {
+   entry: ["Стрелка идёт из A(−3; 5) в B(2; 1). Найдите её вертикальное приращение.", -4],
+   repair: ["Из ординаты −2 поднялись до 1. Каково приращение?", 3],
+   transfer: ["При движении из C в D вертикальное приращение равно −7. Ордината D равна −2. Найдите ординату C.", 5],
+   d1: ["Стрелка идёт из (−2; 4) в (3; 1). Найдите горизонтальное приращение.", 5],
+   d3: ["Робот стартовал в точке с абсциссой 2 и закончил на 6 единиц левее. Найдите конечную абсциссу.", -4],
+   d7: ["Приращение ординаты из M в N равно 3. Из какой ординаты стартовали, если у N она равна −4?", -7]
+  }
+ },
+ {
+  observation: "Масштабирует объём как длину",
+  hint: "Запишите объём как длина × ширина × высота. Обведите каждую величину, которая изменилась.",
+  tasks: {
+   entry: ["Все рёбра прямоугольного параллелепипеда увеличили в 3 раза. Во сколько раз вырос объём?", 27],
+   repair: ["У коробки удвоили только длину и ширину. Во сколько раз вырос объём?", 4],
+   transfer: ["Радиус основания цилиндра удвоили, а высоту уменьшили вдвое. Во сколько раз вырос объём?", 2],
+   d1: ["Все рёбра куба удвоили. Во сколько раз вырос его объём?", 8],
+   d3: ["Высоту призмы увеличили втрое при прежней площади основания. Во сколько раз вырос объём?", 3],
+   d7: ["При прежней высоте объём цилиндра вырос в 9 раз. Во сколько раз увеличили радиус?", 3]
+  }
+ },
+ {
+  observation: "Берёт число неподходящих исходов за общее",
+  hint: "Положите жетоны в две группы. В знаменателе посчитайте обе группы вместе, в числителе — только подходящую.",
+  tasks: {
+   entry: ["В мешке 3 красных и 9 белых одинаковых на ощупь шаров. Наугад берут один. Какова вероятность красного?", "1/4"],
+   repair: ["Есть 2 синих и 3 серых жетона. Каждый жетон выбирается с одинаковой вероятностью. Сколько отдельных жетонов может выпасть?", 5],
+   transfer: ["В 20 лотерейных билетах 5 выигрышных. Какова вероятность купить один проигрышный билет при случайном выборе?", "3/4"],
+   d1: ["Из 8 карт две отмечены. Какова вероятность взять одну отмеченную карту наугад?", "1/4"],
+   d3: ["В классе 7 учащихся из 28 ездят на автобусе. Какова вероятность, что случайно выбранный ученик не ездит на автобусе?", "3/4"],
+   d7: ["Из 15 шаров мешка каждый выбирается с одинаковой вероятностью. Вероятность выбрать красный шар равна 0,4. Сколько красных?", 6]
+  }
+ },
+ {
+  observation: "Оставляет прежний состав после первого выбора",
+  hint: "Нарисуйте две коробки: до первого выбора и после одного красного. Убавьте один красный шар и один шар в общем количестве.",
+  tasks: {
+   entry: ["В коробке 3 красных и 2 белых шара. Наугад достают два без возвращения. Какова вероятность, что оба красные?", "3/10"],
+   repair: ["Было 4 красных и 2 белых. Один красный вынут. Какова вероятность красного при следующем случайном выборе?", "3/5"],
+   transfer: ["Из 4 зелёных и 2 синих жетонов без возвращения случайно берут два. Какова вероятность двух синих?", "1/15"],
+   d1: ["В мешке 2 белых и 2 чёрных шара. Наугад вынули два без возвращения. Какова вероятность двух белых?", "1/6"],
+   d3: ["Из трёх чёрных и двух белых без возвращения наугад взяли два шара. Какова вероятность взять сначала белый, затем чёрный?", "3/10"],
+   d7: ["Из 3 красных и 1 белого шаров наугад достают шар, возвращают его и перемешивают, затем достают снова. Какова вероятность двух красных?", "9/16"]
+  }
+ },
+ {
+  observation: "Теряет знак при раскрытии скобок",
+  hint: "Запишите произведение −2 на каждое слагаемое в скобках. Проверьте подстановкой найденного x в левую часть.",
+  tasks: {
+   entry: ["Решите уравнение 4 − 2(x − 3) = 18.", -4],
+   repair: ["Подставьте x = −1 и вычислите −2(x − 3).", 8],
+   transfer: ["При каком t выражение 5 − 3(2 − t) равно 14?", 5],
+   d1: ["Решите 6 − (x − 2) = 3.", 5],
+   d3: ["Решите 3 − 2(1 − x) = 13.", 6],
+   d7: ["Число уменьшили на 4 и результат умножили на −3. Получилось 18. Какое число взяли?", -2]
+  }
+ },
+ {
+  observation: "Путает минус в показателе со знаком числа",
+  hint: "Поделите соседние значения 2², 2¹ и 2⁰ на 2. Продолжите тот же переход в область отрицательных показателей.",
+  tasks: {
+   entry: ["Вычислите 2⁻³.", "1/8"],
+   repair: ["Какое число при умножении на 5 даёт 1?", "1/5"],
+   transfer: ["Найдите значение 3² · 3⁻⁴.", "1/9"],
+   d1: ["Вычислите 4⁻¹.", "1/4"],
+   d3: ["При каком целом k верно 2ᵏ = 0,125?", -3],
+   d7: ["Бактерий стало в 2 раза больше за каждый час. Сейчас их 160. Сколько было три часа назад?", 20]
+  }
+ },
+ {
+  observation: "Смешивает наклон касательной и её высоту",
+  hint: "Отметьте две точки именно на касательной. Приращение ординаты разделите на приращение абсциссы, сохраняя один порядок вычитания.",
+  tasks: {
+   entry: ["Касательная к графику проходит через точки (1; 5) и (3; 1). Найдите производную в точке касания.", -2],
+   repair: ["На прямой при росте x на 2 значение y выросло на 6. Найдите наклон.", 3],
+   transfer: ["Касательная имеет уравнение y = 7 − 3x. Найдите производную в точке касания.", -3],
+   d1: ["На касательной при увеличении x на 4 значение y уменьшилось на 2. Найдите производную функции в точке касания.", "-1/2"],
+   d3: ["Касательная проходит через точки (−2; 1) и (2; 2). Найдите производную функции в точке касания.", "1/4"],
+   d7: ["Производная равна −4. При увеличении абсциссы на 3 на сколько единиц уменьшится ордината на самой касательной?", 12]
+  }
+ },
+ {
+  observation: "Неверно выражает неизвестную из формулы",
+  hint: "Подставьте известные числа, оставив букву вместо неизвестного. Теперь решите числовое уравнение одной операцией деления.",
+  tasks: {
+   entry: ["Путь при разгоне из покоя вычисляется по формуле s = at²/2. При s = 36 м и t = 3 с найдите ускорение a в м/с².", 8],
+   repair: ["В равенстве 15 = 3k какое число стоит на месте k?", 5],
+   transfer: ["Кинетическая энергия E = mv²/2. При E = 54 Дж и v = 6 м/с найдите массу в кг.", 3],
+   d1: ["Мощность P = A/t. Работа 90 Дж совершена за 6 с. Найдите мощность в ваттах.", 15],
+   d3: ["По закону Ома U = IR. При U = 12 В и I = 0,5 А найдите сопротивление в омах.", 24],
+   d7: ["Площадь круга S = πr². Если S = 49π см², каков радиус в сантиметрах?", 7]
+  }
+ },
+ {
+  observation: "Считает среднюю скорость как среднее скоростей",
+  hint: "Начертите две строки «путь, скорость, время». Найдите весь путь и всё время, включая остановки, если они даны.",
+  tasks: {
+   entry: ["Первые 60 км ехали 30 км/ч, следующие 60 км — 60 км/ч. Найдите среднюю скорость на всём пути в км/ч.", 40],
+   repair: ["Весь путь равен 90 км, всё время — 3 часа. Какова средняя скорость в км/ч?", 30],
+   transfer: ["За первые 2 часа лодка прошла 36 км, ещё 1 час стояла. Какова средняя скорость за все три часа в км/ч?", 12],
+   d1: ["Поезд прошёл 150 км за 2,5 часа. Найдите среднюю скорость в км/ч.", 60],
+   d3: ["Велосипедист 1 час ехал 12 км/ч и 2 часа — 18 км/ч. Найдите среднюю скорость в км/ч.", 16],
+   d7: ["Пешеход прошёл 6 км со скоростью 3 км/ч и 6 км со скоростью 6 км/ч. Найдите среднюю скорость всего пути в км/ч.", 4]
+  }
+ },
+ {
+  observation: "Берёт абсциссу вместо значения функции",
+  hint: "На паре координат подпишите «аргумент» под первой и «значение» под второй. При запросе f(a) найдите сначала строку с x = a.",
+  tasks: {
+   entry: ["Точка A(−2; 5) лежит на графике y = f(x). Найдите f(−2).", 5],
+   repair: ["График проходит через (4; −3). Какова ордината этой точки?", -3],
+   transfer: ["На графике y = g(x) есть точки (−1; 3) и (2; −4). Найдите g(−1) − g(2).", 7],
+   d1: ["Точка (−3; −8) лежит на графике y = h(x). Найдите h(−3).", -8],
+   d3: ["График прямой проходит через (0; 2) и (2; 8). Найдите значение функции при x = 1.", 5],
+   d7: ["Прямая y = 2x + b проходит через точку (−1; 1). Найдите b.", 3]
+  }
+ },
+ {
+  observation: "Останавливается в вершине и забывает границы отрезка",
+  hint: "Отметьте на числовой прямой вершину параболы и концы отрезка. Вычислите значения во всех точках-кандидатах и сравните.",
+  tasks: {
+   entry: ["Найдите наибольшее значение (x − 2)² на отрезке [0; 5].", 9],
+   repair: ["Для y = (x − 2)² при x = 0 и x = 3 получились 4 и 1. Какое из этих двух значений больше?", 4],
+   transfer: ["Найдите наименьшее значение 10 − (x + 1)² на отрезке [−3; 2].", 1],
+   d1: ["Найдите максимум x² на отрезке [−4; 1].", 16],
+   d3: ["Найдите минимум (x − 5)² на отрезке [1; 3].", 4],
+   d7: ["При каком x функция 9 − (x − 2)² принимает наибольшее значение на отрезке [1; 4]?", 2]
+  }
+ }
+];
+const stages=['entry','repair','return','transfer','d1','d3','d7'];
+const captions={entry:'Входная проба',repair:'Восстановление шага',return:'Вернитесь к исходной задаче',transfer:'Новое условие',d1:'Через 1 день',d3:'Через 3 дня',d7:'Через 7 дней'};
+function currentProblem(){return gap.tasks[progress.stage==='return'?'entry':progress.stage]}
+let topic=0, gap, scope, progress;
+function part(){return progress.parts[progress.stage]}
+function pickStage(stage){
+ progress.stage=stage;
+ if(!progress.parts[stage])progress.parts[stage]={seen:localDate(),tries:0};
+ save(scope);showGap();
+}
+function drawBag(){
+ const active=progress.stage==='repair'&&(topic===3||topic===4);
+ $('bagModel').hidden=!active;if(!active)return;
+ const drawn=!!part().drawn;
+ const groups=topic===3?[[2,'С','#1c5386'],[3,'Сер','#545c62']]:[[drawn?3:4,'К','#a13d2a'],[2,'Б','#3c5c53']];
+ $('bagTitle').textContent=topic===3?'Две синие и три серые фишки. Обведите все возможные исходы.':drawn?'Один красный шар убран. Пересчитайте оставшиеся шары.':'В мешке четыре красных и два белых шара.';
+ const tiles=$('bagTiles');tiles.replaceChildren();
+ for(const [count,label,color] of groups){
+  for(let n=0;n<count;n++){
+   const tile=document.createElement('span');tile.textContent=label;tile.setAttribute('aria-hidden','true');
+   tile.style.cssText='display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:bold;background:'+color+';color:white';
+   if(label==='Б')tile.style.cssText+=';background:white;color:'+color+';border:2px solid currentColor';
+   tiles.append(tile);
+  }
+ }
+ $('bagDraw').hidden=topic===3;$('bagDraw').textContent=drawn?'Вернуть красный шар':'Вынуть один красный шар';
+}
+$('bagDraw').onclick=()=>{part().drawn=!part().drawn;save(scope);drawBag()};
+function showGap(){
+ const stage=progress.stage, current=part(), attempt=currentProblem();drawBag();
+ $('gapSuspect').hidden=!current.help && stage!=='repair';
+ $('gapSuspect').textContent='Возможная трудность: '+gap.observation.charAt(0).toLowerCase()+gap.observation.slice(1)+'.';
+ $('gapPhase').textContent=captions[stage];$('gapTask').replaceChildren();
+ const fragments=attempt[0].split(/(at²\/2|mv²\/2|A\/t)/);
+ for(const fragment of fragments){
+  if(!['at²/2','mv²/2','A/t'].includes(fragment)){$('gapTask').append(fragment);continue}
+  const [a,b]=fragment.split('/'), ns='http://www.w3.org/1998/Math/MathML', math=document.createElementNS(ns,'math'),frac=document.createElementNS(ns,'mfrac');
+  for(const text of [a,b]){const value=document.createElementNS(ns,'mtext');value.textContent=text;frac.append(value)}
+  math.append(frac);$('gapTask').append(math);
+ }
+ $('gapBoard').value=attempt[0];
+ $('gapIdea').value=current.idea||'';$('gapIdea').readOnly=!!(current.tries||current.help||current.done);
+ $('gapValue').value=current.raw||'';$('gapForm').hidden=!!current.done||(stage==='entry'&&current.help);
+ $('gapHelp').hidden=!!current.help||stage==='repair'||stage==='return';
+ $('gapMessage').textContent=(stage==='repair'||current.help?gap.hint+' ':'')+(current.message||'');
+ if($('gapOverview').open)drawGapMap();
+ const next=nextStage();$('gapNext').hidden=!next;
+ if(next)$('gapNext').textContent=captions[next];
+ const parts=progress.parts;
+ const describe=(title,r)=>r?.done?title+' — '+(r.tries===1&&!r.help?'верно с первой попытки':'с помощью или после повторной попытки'):title+' — ещё нет верного ответа';
+ const observations=[describe('Вход',parts.entry)];
+ if(parts.entry?.help)observations[0]='Вход — понадобилась помощь';
+ if(parts.return?.done)observations.push('После короткого упражнения исходная задача решена');
+ if(parts.transfer?.idea)observations.push('Записан первый ход на переносе');
+ observations.push(describe('Перенос',parts.transfer));$('gapRecord').textContent=observations.join(' · ')+'.';
+ for(let i=1;i<=gaps.length;i++)$('gapLink'+i).hidden=i!==topic+1;
+ const panel=$('gapReviews');panel.replaceChildren();
+ if(progress.start){
+  for(const days of [1,3,7]){
+   const key='d'+days,due=addDays(progress.start,days),r=parts[key],btn=document.createElement('button');
+   let label=displayDay(due)+' · '+captions[key];
+   if(r?.done)label+=' · '+(r.tries===1&&!r.help?'самостоятельно':'после помощи или повторной попытки');
+   if(r?.seen<due)label+=' · открыто заранее';
+   if(r?.done)label+=' · решено '+displayDay(r.done);
+   btn.textContent=label;btn.disabled=stage===key;
+   btn.onclick=()=>{pickStage(key);$('gapTask').focus()};panel.append(btn);
+  }
+ }
+}
+function drawGapMap(){
+ const list=$('gapMapRows');list.replaceChildren();
+ Array.from($('gapTopic').options).forEach(option=>{
+  const parts=records['probe'+option.value]?.parts||{};
+  const labels=[];
+  for(const [key,name] of [['entry','вход'],['transfer','перенос'],['d7','неделя']]){
+   const record=parts[key];
+   if(!record || !(record.tries || record.help || record.done))continue;
+   let outcome='ответ пока не получен';
+   if(record.done)outcome=record.tries===1&&!record.help?'с первой попытки без помощи':'верно после помощи или повтора';
+   else if(record.help)outcome='потребовалась помощь';
+   if(key==='d7'&&record.seen&&record.seen<addDays(records['probe'+option.value].start,7))outcome+=' (открыто досрочно)';
+   labels.push(name+' — '+outcome);
+  }
+  const li=document.createElement('li'),button=document.createElement('button');
+  button.type='button';button.textContent=option.textContent;button.onclick=()=>{
+   $('gapTopic').value=option.value;$('gapTopic').dispatchEvent(new Event('change'));$('gapTask').focus();
+  };
+  li.append(button,document.createTextNode(' '+(labels.length?labels.join('. '):'Ещё не проверено.')));list.append(li);
+ });
+}
+$('gapOverview').addEventListener('toggle',()=>{if($('gapOverview').open)drawGapMap()});
+function nextStage(){
+ const stage=progress.stage,r=part();
+ if(stage==='entry' && r.help && !r.done)return 'repair';
+ if(!r.done)return '';
+ return {entry:'transfer',repair:'return',return:'transfer'}[stage]||'';
+}
+function selectGap(){
+ topic=Number($('gapTopic').value)-1;gap=gaps[topic];scope='probe'+(topic+1);
+ progress=records[scope]||{stage:'entry',parts:{}};records[scope]=progress;
+ const link=new URL(location.href);link.search='';link.searchParams.set('probe',String(topic+1));
+ link.searchParams.set('attempt',Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));link.hash='gapPanel';$('gapShare').href=link.href;
+ pickStage(stages.includes(progress.stage)?progress.stage:'entry');
+}
+$('gapTopic').onchange=()=>{
+ const url=new URL(location.href);url.searchParams.set('probe',$('gapTopic').value);url.hash='gapPanel';
+ try{history.replaceState(null,'',url.href)}catch{}
+ selectGap();
+};
+$('gapBoard').onfocus=()=>$('gapBoard').select();
+const requested=new URLSearchParams(location.search).get('probe');
+if(/^(?:[1-9]|1[0-2])$/.test(requested)){$('gapTopic').value=requested;$('gapPanel').open=true;selectGap()}
+$('gapPanel').addEventListener('toggle',()=>{if($('gapPanel').open && !progress)selectGap()});
+$('gapTask').tabIndex=-1;
+$('gapIdea').oninput=()=>{if(!$('gapIdea').readOnly){part().idea=$('gapIdea').value;save(scope)}};
+$('gapValue').oninput=()=>{part().raw=$('gapValue').value;save(scope)};
+$('gapLinks').onclick=event=>{
+ if(!event.target.closest('a')||part().done)return;
+ part().help=true;part().message='Открыт связанный тренажёр.';save(scope);showGap();
+};
+$('gapNext').onclick=()=>{const next=nextStage();if(next){pickStage(next);$('gapTask').focus()}};
+$('gapHelp').onclick=()=>{
+ part().help=true;part().message=progress.stage==='entry'?'Откройте короткое упражнение, затем снова решите исходную задачу.':'Примените подсказку к этому условию.';
+ save(scope);showGap();
+};
+$('gapForm').onsubmit=event=>{
+ event.preventDefault();const raw=$('gapValue').value.trim(),x=num(raw),w=num(String(currentProblem()[1])),r=part();
+ if(r.done)return;
+ if(!x){$('gapMessage').textContent='Введите целое число, десятичную дробь или дробь вида 1/4.';return}
+ r.tries++;if(r.tries===1)r.first=raw;r.raw=raw;
+ if(x[0]*w[1]===w[0]*x[1]){
+  r.done=localDate();r.message='Верно. Объясните, как вы проверили ответ.';
+  if(progress.stage==='transfer'&&!progress.start)progress.start=r.done;
+ }else if(progress.stage==='entry'){
+  r.help=true;r.message='Откройте короткое упражнение и вернитесь к этой задаче.';
+ }else{r.help=true;r.message='Перепроверьте вычисление и единицы в ответе.'}
+ save(scope);showGap();
+};
+</script></body></html>

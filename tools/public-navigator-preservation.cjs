@@ -11,8 +11,22 @@ const hash=raw=>crypto.createHash('sha256').update(raw).digest('hex');
 function restorePublicNavigator(file,input){
   const raw=Buffer.isBuffer(input)?input:Buffer.from(input);
   const name=path.isAbsolute(file)?path.relative(root,file).split(path.sep).join('/'):file;
-  const row=rollout.addedPages[name];
-  if(!row||hash(raw)!==row.afterSha256)return raw;
+  let row=rollout.addedPages[name];
+  const digest=hash(raw);
+  // The early-course migration projects its exact new HTML to the archived
+  // navigator-bearing predecessor before older release gates run. Preserve
+  // that predecessor's frozen receipt independently of the live binding.
+  // The live-page test still requires the CURRENT exact hash and source.
+  if(name==='stereo-course/textbook/index.html'&&
+     digest==='c0bb328d34008c12b721d0cd1e4efb8fa95aa56c75747335cbf5246c56c46e11'){
+    const updates=rollout.sourceBindingUpdates.filter(x=>x.task==='PR #806'&&
+      x.changedPaths.length===1&&x.changedPaths[0]===name);
+    assert.equal(updates.length,1,'One explicit early-route navigator binding');
+    row=updates[0].previousBinding;
+    assert.equal(row.afterSha256,digest,'Frozen predecessor with navigator');
+    assert.equal(row.beforeSha256,'9539a3f97374f41fd9caa49b6d25c4922096afd7d52d5010184f66536839fb3c','Frozen predecessor without navigator');
+  }
+  if(!row||digest!==row.afterSha256)return raw;
   const text=raw.toString('utf8');
   assert.equal(text.split(snippet).length,2,'One exact navigator include pair: '+name);
   const restored=Buffer.from(text.replace(snippet,''));

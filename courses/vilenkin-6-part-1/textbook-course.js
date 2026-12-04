@@ -108,8 +108,8 @@
   }
   function sourceHTML(task,unit) {
     const s=task.source;
-    if(s.kind==='author')return `<p class="source source-author"><strong>${text(Sources.taskLabel(task))}</strong><br>К теме НОК · пункт ${text(unit.relatedPoint)}</p>`;
-    return `<p class="source"><strong>${text(Sources.taskLabel(task))}</strong><br>${text(Sources.sectionLabel(unit.id))}<br><a href="textbook.pdf#page=${Number(s.page)+1}" target="_blank" rel="noopener">с. ${Number(s.page)} учебника</a></p>`;
+    if(s.kind==='author')return `<p class="source source-author"><strong>${fmt(Sources.taskLabel(task))}</strong><br>К теме НОК · пункт ${text(unit.relatedPoint)}</p>`;
+    return `<p class="source"><strong>${fmt(Sources.taskLabel(task))}</strong><br>${text(Sources.sectionLabel(unit.id))}<br><a href="textbook.pdf#page=${Number(s.page)+1}" target="_blank" rel="noopener">с. ${Number(s.page)} учебника</a></p>`;
   }
   function mountSupport(unit,epoch,hash,task=null,p=null) {
     const host=main.querySelector('[data-study-support]');
@@ -172,7 +172,17 @@
     setSupplementView(false);
     const epoch=++renderEpoch,hash=location.hash,live=()=>viewIsCurrent(epoch,hash);
     const progress=progressSummary(unit), next=unit.tasks.find(t=>!state.tasks[t.id]?.status) || unit.tasks[0];
-    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a><span>›</span><span>${text(Sources.pointLabel(unit.id))}</span></nav><p class="eyebrow">${text(Sources.sectionLabel(unit.id))} · с. ${unit.page}–${unit.endPage}</p><h1>${text(unit.title)}</h1><p class="intro">${fmt(unit.goal)}</p>${unit.prereq?.length?`<p class="unit-rule-link">Пригодится: ${unit.prereq.map(id=>unitMap.get(id)).filter(Boolean).map(u=>`<a href="${unitURL(u)}">${text(u.title)}</a>`).join(' · ')}.</p>`:''}<section class="card rules" aria-label="Коротко о главном">${unit.rules.map(r=>`<article><h2>${text(r.title)}</h2><p>${fmt(r.text)}</p></article>`).join('')}${unit.pitfalls?.length?`<details data-disclosure="pitfalls"><summary>Где легко ошибиться</summary><ul>${unit.pitfalls.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul></details>`:''}</section><aside class="card" data-study-support aria-label="Справка и повторение"></aside><a class="button-link" href="${taskURL(unit,next)}">${progress.total?'Продолжить задания':'Начать с решения по шагам'}</a><div class="task-groups">${['learn','practice','check'].map(role=>`<section class="card"><h2>${roleLabels[role]}</h2><ol>${unit.tasks.filter(t=>t.role===role).map(t=>`<li><a href="${taskURL(unit,t)}">${text(Sources.taskLabel(t))}</a><small>${statusLabels[state.tasks[t.id]?.status] || (role==='learn'?'Один шаг за другим':'Попробуй решить сам')}</small></li>`).join('')}</ol></section>`).join('')}</div>${progress.total?`<p class="status-detail">Выполнено ${progress.total} из ${unit.tasks.length}. Самостоятельно с первого прохождения: ${progress.counts.independent}. По шагам и с помощью: ${progress.counts.learned+progress.counts.assisted}. По памятке: ${progress.counts.manual}. Повторно: ${progress.counts.repeated}.</p>`:''}<p class="muted">После этой подборки попробуй ещё одно задание того же вида в учебнике. Не торопись переходить дальше, если пока нужна помощь.</p><div class="reset"><button type="button" data-action="ask-reset">Начать эту тему заново</button>${resetPending?`<div class="reset-confirm"><p>Очистить только ответы и отметки этой темы в этом браузере?</p><button type="button" data-action="confirm-reset">Да, начать заново</button> <button type="button" data-action="cancel-reset">Отмена</button></div>`:''}</div>`;
+    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a><span>›</span><span>${text(Sources.pointLabel(unit.id))}</span></nav><p class="eyebrow">${text(Sources.sectionLabel(unit.id))} · с. ${unit.page}–${unit.endPage}</p><h1>${text(unit.title)}</h1><p class="intro">${fmt(unit.goal)}</p>${!managed && [18,19,20].includes(unit.id)?'<div data-ratio-board-links></div>':''}${unit.prereq?.length?`<p class="unit-rule-link">Пригодится: ${unit.prereq.map(id=>unitMap.get(id)).filter(Boolean).map(u=>`<a href="${unitURL(u)}">${text(u.title)}</a>`).join(' · ')}.</p>`:''}<section class="card rules" aria-label="Коротко о главном">${unit.rules.map(r=>`<article><h2>${text(r.title)}</h2><p>${fmt(r.text)}</p></article>`).join('')}${unit.pitfalls?.length?`<details data-disclosure="pitfalls"><summary>Где легко ошибиться</summary><ul>${unit.pitfalls.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul></details>`:''}</section><aside class="card" data-study-support aria-label="Справка и повторение"></aside><a class="button-link" href="${taskURL(unit,next)}">${progress.total?'Продолжить задания':'Начать с решения по шагам'}</a><div class="task-groups">${['learn','practice','check'].map(role=>`<section class="card"><h2>${roleLabels[role]}</h2><ol>${unit.tasks.filter(t=>t.role===role).map(t=>`<li><a href="${taskURL(unit,t)}">${fmt(Sources.taskLabel(t))}</a><small>${statusLabels[state.tasks[t.id]?.status] || (role==='learn'?'Один шаг за другим':'Попробуй решить сам')}</small></li>`).join('')}</ol></section>`).join('')}</div>${progress.total?`<p class="status-detail">Выполнено ${progress.total} из ${unit.tasks.length}. Самостоятельно с первого прохождения: ${progress.counts.independent}. По шагам и с помощью: ${progress.counts.learned+progress.counts.assisted}. По памятке: ${progress.counts.manual}. Повторно: ${progress.counts.repeated}.</p>`:''}<p class="muted">После этой подборки попробуй ещё одно задание того же вида в учебнике. Не торопись переходить дальше, если пока нужна помощь.</p><div class="reset"><button type="button" data-action="ask-reset">Начать эту тему заново</button>${resetPending?`<div class="reset-confirm"><p>Очистить только ответы и отметки этой темы в этом браузере?</p><button type="button" data-action="confirm-reset">Да, начать заново</button> <button type="button" data-action="cancel-reset">Отмена</button></div>`:''}</div>`;
+    const boardLinks=main.querySelector('[data-ratio-board-links]');
+    if(boardLinks){
+      const showBoardLinks=()=>{
+        if(live())boardLinks.innerHTML=window.RatioBoardTopics.linksForUnit(unit.id);
+      };
+      if(window.RatioBoardTopics)showBoardLinks();
+      else import('../../learning/ratio-board-topics.js?v=20261127-topics').then(showBoardLinks).catch(()=>{
+        if(live())boardLinks.textContent='Переходы на доску временно недоступны.';
+      });
+    }
     mountSupport(unit,epoch,hash);
     main.querySelector('[data-action="ask-reset"]').addEventListener('click',()=>{if(!live())return;resetPending=true;renderUnit(unit);});
     main.querySelector('[data-action="cancel-reset"]')?.addEventListener('click',()=>{if(!live())return;resetPending=false;renderUnit(unit);});
@@ -201,11 +211,122 @@
       return `<p class="manual-note">Это задание с построением в тетради. Программа не проверяет рисунок: ты сверяешь его с памяткой. Если есть сомнение, покажи рисунок учителю.</p><div class="checklist">${criteria.map((c,i)=>`<label><input type="checkbox" data-criterion="${i}" ${checks[i]?'checked':''}> <span>${fmt(c)}</span></label>`).join('')}</div><button class="primary" type="submit">Я проверил каждый пункт</button>`;
     }
     const draft=key==='final'?p.draft:p.stepDrafts[key] || '';
-    return `<label class="entry-label" for="answer">${fmt(item.inputLabel || item.prompt || 'Твой ответ')}${item.unit?` (${text(item.unit)})`:''}</label>${item.options?.length?`<div class="options" aria-label="Варианты ответа">${item.options.map(option=>`<button type="button" data-option="${text(option)}" class="${draft===option?'selected':''}" aria-pressed="${draft===option}">${fmt(option)}</button>`).join('')}</div>`:''}<div class="answer-row"><input id="answer" name="answer" type="text" maxlength="180" autocomplete="off" spellcheck="false" aria-describedby="answer-format" value="${text(draft)}"><button class="primary" type="submit">Проверить</button></div><p class="format-help" id="answer-format">${text(M.formats[item.answerType || 'number'])}</p>`;
+    return `<label class="entry-label" for="answer">${fmt(item.inputLabel || item.prompt || 'Твой ответ')}${item.unit?` (${text(item.unit)})`:''}</label>${item.options?.length?`<div class="options" aria-label="Варианты ответа">${item.options.map(option=>`<button type="button" data-option="${text(option)}" class="${draft===option?'selected':''}" aria-pressed="${draft===option}">${fmt(option)}</button>`).join('')}</div>`:''}<div class="answer-row"><input id="answer" name="answer" type="text" maxlength="180" autocomplete="off" spellcheck="false" aria-describedby="answer-format" value="${text(draft)}"><button class="primary" type="submit">Проверить</button></div><p class="format-help" id="answer-format">${fmt(M.formats[item.answerType || 'number'])}</p>`;
+  }
+  function mountFractionEntry(input, type) {
+    const pair = type === 'fixed-denominator-pair';
+    if (!input || !['number', 'fraction', 'reduced-fraction', 'improper-fraction', 'mixed', 'reduced-mixed', 'fixed-denominator-pair'].includes(type)) return;
+    const mixed = ['number', 'mixed', 'reduced-mixed'].includes(type);
+    const details = document.createElement('details');
+    details.className = 'book-fraction-entry';
+    const summary = document.createElement('summary');
+    summary.textContent = pair ? 'Вписать две дроби по частям' : 'Вписать дробь по частям';
+    details.append(summary);
+    const groups = [];
+    function field(parent, caption) {
+      const label = document.createElement('label');
+      label.textContent = caption;
+      const value = document.createElement('input');
+      value.type = 'text';
+      value.autocomplete = 'off';
+      value.maxLength = 18;
+      label.append(value);
+      parent.append(label);
+      return value;
+    }
+    for (let index = 0; index < (pair ? 2 : 1); index++) {
+      const group = document.createElement('fieldset');
+      if (pair) {
+        const legend = document.createElement('legend');
+        legend.textContent = index === 0 ? 'Первая дробь' : 'Вторая дробь';
+        group.append(legend);
+      }
+      const whole = mixed ? field(group, 'Целая часть, если есть') : null;
+      const stack = document.createElement('div');
+      stack.className = 'book-fraction-stack';
+      group.append(stack);
+      groups.push({whole, top: field(stack, 'Числитель'), bottom: field(stack, 'Знаменатель')});
+      details.append(group);
+    }
+    input.closest('.answer-row').before(details);
+    function showDraft() {
+      const pieces = input.value.split(';');
+      groups.forEach(({whole, top, bottom}, i) => {
+        const part = (pieces[i] || '').trim();
+        const match = part.match(/^(?:([+−-]?\d+)\s+)?([+−-]?\d*)\s*\/\s*([+−-]?\d*)$/);
+        if (whole) whole.value = match ? match[1] || '' : (/^[+−-]?\d+$/.test(part) ? part : '');
+        top.value = match ? match[2] : '';
+        bottom.value = match ? match[3] : '';
+      });
+    }
+    let editingParts = false;
+    details.addEventListener('input', () => {
+      const values = groups.map(({whole, top, bottom}) => {
+        const fraction = top.value || bottom.value ? top.value + '/' + bottom.value : '';
+        return [whole && whole.value, fraction].filter(Boolean).join(' ');
+      });
+      input.value = values.some(Boolean) ? values.join('; ') : '';
+      editingParts = true;
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      editingParts = false;
+    });
+    input.addEventListener('input', () => { if (!editingParts) showDraft(); });
+    showDraft();
+    details.open = input.value.includes('/');
   }
   function complete(task,p,manual=false) {
     if(state.activeCheck===task.id)delete state.activeCheck;
     p.status=resultStatus(task,p,manual);
+  }
+  // Contextual teaching model: it does not change textbook step indices or
+  // cloud source identities, so earlier pupil responses remain valid.
+  function mountFractionCoach(unit,task,item,p,live){
+    const host=main.querySelector('[data-fraction-coach]');
+    if(!host||!item||![9,10,11].includes(unit.id))return;
+    const matches=Array.from(task.prompt.matchAll(/\[\[(\d+)\/(\d+)\]\]/g));
+    const operands=matches.map(m=>({n:Number(m[1]),d:Number(m[2]),whole:Number(task.prompt.slice(0,m.index).match(/(\d+)\s*$/)?.[1]||0)}));
+    if(operands.length===1&&unit.id===11&&/−/.test(task.prompt)){
+      const w=Number(task.prompt.match(/(\d+)\s*−/)?.[1]||0);
+      if(w>0)operands.unshift({n:0,d:1,whole:w});
+    }
+    if(operands.length!==2||operands.some(x=>x.d<1||x.d>10000))return;
+    const gcd=(a,b)=>b?gcd(b,a%b):a,den=operands[0].d*operands[1].d/gcd(operands[0].d,operands[1].d);
+    const frac=(n,d)=>fmt('[['+n+'/'+d+']]');
+    if(/НОК|наименьший общий знаменатель/i.test(item.prompt)){
+      const primes=n=>{const a=[];for(let i=2;i*i<=n;i++){while(n%i===0){a.push(i);n/=i;}}if(n>1)a.push(n);return a;};
+      const columns=operands.map(x=>({start:x.d,remaining:x.d,rows:[]}));
+      const choices=[...new Set([2,3,5,7,11,13,17,19,...columns.flatMap(c=>primes(c.start))])].sort((a,b)=>a-b);
+      let used=false,note='Выбери простой делитель для выделенного числа.';
+      function draw(){
+        const side=columns.findIndex(c=>c.remaining>1),done=side===-1;
+        const left=columns[0].rows.map(r=>r[1]),right=columns[1].rows.map(r=>r[1]);
+        const matched=new Set(),common=left.map(p=>{const j=right.findIndex((q,i)=>q===p&&!matched.has(i));if(j>=0)matched.add(j);return j>=0;});
+        const columnsHTML=columns.map((c,i)=>'<div class="book-factor-column '+(i===side?'active':'')+'"><b>'+c.start+'</b>'+c.rows.map((r,j)=>'<div><span>'+r[0]+'</span><span class="'+(done?((i===0?common[j]:matched.has(j))?'common':'extra'):'')+'">'+r[1]+'</span></div>').join('')+'<div><span>'+c.remaining+'</span><span>'+(c.remaining>1&&i===side?'?':'')+'</span></div></div>').join('');
+        host.innerHTML='<section class="book-fraction-coach"><h3>НОК по шагам — знаменатели этого примера</h3><div class="book-factor-columns">'+columnsHTML+'</div>'+(done?'<p><b>Зелёные множители — общие, жёлтые — оставшиеся.</b> Для НОК возьми все множители первого знаменателя и только недостающие из второго. Введи НОК в основном поле ниже.</p>':'<p>Какой наименьший простой делитель у '+columns[side].remaining+'?</p><div class="options">'+choices.map(q=>'<button type="button" data-coach-prime="'+q+'">'+q+'</button>').join('')+'</div>')+'<p class="status-detail" role="status">'+text(note)+'</p></section>';
+      }
+      host.addEventListener('click',e=>{
+        const button=e.target.closest('[data-coach-prime]');if(!button||!live())return;
+        if(!used){used=true;p.helped=true;save('hint',{resource:'practice-link'});}
+        const c=columns.find(c=>c.remaining>1);if(!c)return;
+        const q=Number(button.dataset.coachPrime);
+        if(q!==primes(c.remaining)[0]){note='Проверь делимость и начни с наименьшего подходящего простого числа.';draw();return;}
+        c.rows.push([c.remaining,q]);c.remaining/=q;note='Верно! Продолжай, пока не получится 1.';draw();
+      });draw();
+    }else if(unit.id===11&&/Уменьши целую часть|Собери ответ/.test(item.prompt)){
+      const [a,b]=operands,un=a.n*den/a.d,wn=b.n*den/b.d;
+      const minus=/−/.test(task.prompt),borrow=minus&&un<wn,carry=!minus&&un+wn>=den;
+      if(!borrow&&!carry)return;
+      const strip=(n,orange)=>den<=80?'<div class="book-fraction-strip" style="--cells:'+den+'" aria-hidden="true">'+Array.from({length:den},(_,j)=>'<span class="'+(j<n?(orange?'borrowed':'filled'):'')+'"></span>').join('')+'</div>':'';
+      let label,body;
+      if(borrow&&/Уменьши целую часть/.test(item.prompt)){
+        label='Занимаем ровно одну целую';
+        body='<p class="book-fraction-equation">'+a.whole+' + '+frac(un,den)+' = '+(a.whole-1)+' + '+frac(den,den)+' + '+frac(un,den)+'</p><div class="book-fraction-bars"><div>Занятая единица'+strip(den,true)+'</div><div>Прежняя дробная часть'+strip(un,false)+'</div></div><p>Теперь сложи два числителя. Только после этого вычитай дробную часть второго числа.</p>';
+      }else if(carry&&/Собери ответ/.test(item.prompt)){
+        label='Возвращаем целую единицу в целую часть';
+        body='<p class="book-fraction-equation">'+(a.whole+b.whole)+' + '+frac(un+wn,den)+' = '+(a.whole+b.whole)+' + '+frac(den,den)+' + '+frac('?',den)+'</p><div class="book-fraction-bars"><div>Одна целая единица'+strip(den,true)+'</div><div>Остаток'+strip(un+wn-den,false)+'</div></div><p>Прибавь единицу к целым. Найди оставшийся числитель и сократи дробь, если это возможно.</p>';
+      }else return;
+      host.innerHTML='<section class="book-fraction-coach"><h3>'+label+'</h3>'+body+'</section>';
+    }
   }
   function renderTask(unit,task,focusAnswer=false) {
     const author=isSupplement(unit);
@@ -215,7 +336,7 @@
     const doneSteps=guided?task.steps.slice(0,p.step):[];
     const live=()=>viewIsCurrent(epoch,hash)&&state.tasks[task.id]===p&&!p.status&&p.mode===(guided?'guided':'independent')&&itemKey(p)===key;
     const hintVisible=p.hintKeys.includes(key)&&!p.hiddenHints.includes(key);
-    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a><span>›</span><a href="${unitURL(unit)}">${text(unit.title)}</a></nav><p class="eyebrow">${author?supplementStages[task.stage]:roleLabels[task.role]} · задание ${managed?(managedUnits.find(u=>u.id===unit.id)?.tasks.findIndex(t=>t.id===task.id)??idx)+1:idx+1} из ${managed?(managedUnits.find(u=>u.id===unit.id)?.tasks.length??unit.tasks.length):unit.tasks.length}</p><div class="task-layout"><section class="card condition">${author?`<h1>Найди НОК</h1><p class="prompt">${fmt(task.prompt)}</p>${sourceHTML(task,unit)}`:`<h1>Условие задания</h1>${sourceHTML(task,unit)}<p class="prompt">${fmt(task.prompt)}</p>`}${visualHTML(task.visual)}<details data-disclosure="rule" ${p.ruleOpen?'open':''}><summary>Вспомнить правило</summary>${unit.rules.map(r=>`<h3>${text(r.title)}</h3><p>${fmt(r.text)}</p>`).join('')}</details>${author?'<details class="supplement-support"><summary>Вспомнить простые числа и действия</summary><aside data-study-support aria-label="Справка и повторение"></aside></details>':'<aside data-study-support aria-label="Справка и повторение"></aside>'}</section><section class="card work" aria-label="Решение">${p.repeated?'<p class="pill">Повторное решение знакомого задания</p>':''}${doneSteps.length?`<ol class="step-history">${doneSteps.map((step,i)=>`<li><span class="step-label">Шаг ${i+1} ${p.revealedSteps.includes(i)?'разобран с объяснением':'выполнен'}</span><p>${fmt(step.prompt)}</p><p class="equation">${fmt(step.explain || p.stepDrafts[i] || '')}</p>${step.answerType==='self-check'?'<small>Отмечено по памятке, без автоматической проверки рисунка.</small>':''}</li>`).join('')}</ol>`:''}${isComplete?`<h2>${text(statusLabels[p.status])}</h2>${!guided&&task.answerType!=='self-check'?`<p>Твой ответ: <strong>${fmt(p.draft)}</strong>${task.unit?` ${text(task.unit)}`:''}.</p>`:''}<p class="status-detail">${p.status==='independent'?'Ты справился без подсказки в этом задании.':p.status==='manual'?'Сохранена твоя отметка самопроверки. Правильность рисунка программа не оценивала.':p.status==='repeated'?'Это повтор знакомого задания. Для проверки темы реши ещё одно из учебника.':p.status==='learned'?'Теперь попробуй похожее задание самостоятельно.':'Подсказки помогли выполнить задание. Позже попробуй ещё одно без помощи.'}</p><div class="actions">${next?`<a class="button-link" href="${taskURL(unit,next)}">${next.role!==task.role?roleLabels[next.role]:'Следующее задание'}</a>`:`<a class="button-link" href="${unitURL(unit)}">К итогам темы</a>`}<button type="button" data-action="repeat">Решить ещё раз</button>${task.solution.length&&!p.solution?`<button type="button" data-action="review-solution">${p.reviewedAfter?'Скрыть решение':'Посмотреть решение после ответа'}</button>`:''}</div>`:`<h2>${guided?`Шаг ${p.step+1} из ${task.steps.length}`:task.answerType==='self-check'?'Выполни и проверь построение':'Попробуй решить самостоятельно'}</h2>${guided&&item.answerType==='self-check'?`<p>${fmt(item.prompt)}</p>`:''}<form id="answer-form" novalidate>${entryHTML(item,p,key)}</form>${feedbackHTML(item,p,key,author)}${hintVisible&&item.hint?`<div class="hint"><strong>Подсказка.</strong> ${fmt(item.hint)}</div>`:''}<div class="help-actions">${item.hint?`<button type="button" data-action="hint">${hintVisible?'Скрыть подсказку':'Подсказка к этому шагу'}</button>`:''}${guided&&item.answerType!=='self-check'?'<button type="button" data-action="reveal-step">Показать этот шаг</button>':''}${!guided&&task.steps.length?'<button type="button" data-action="guide">Разобрать по шагам</button>':''}${p.hintKeys.includes(key)||guided&&p.step>0?'<button type="button" data-action="solution">Посмотреть всё решение</button>':''}</div>${guided&&p.revealedSteps.includes(key)?`<div class="solution"><h3>Разбор этого шага</h3><p>${fmt(item.explain || `Ответ: ${Array.isArray(item.answer)?item.answer[0]:item.answer}`)}</p><button type="button" data-action="continue-step">Понятно, перейти дальше</button></div>`:''}${p.helped?'<p class="status-detail">Это задание выполняется с помощью.</p>':''}`}${p.solution||p.reviewedAfter?`<div class="solution"><h3>Решение для проверки</h3>${p.reviewedAfter?'<p class="status-detail">Ты открыл решение после ответа. Отметка за выполненное задание сохранена.</p>':''}${task.solution.map(line=>`<p>${fmt(line)}</p>`).join('')}</div>`:''}</section></div>${alternativeMethodHTML(unit,task)}<div class="actions">${idx>0?`<a class="button-link secondary" href="${taskURL(unit,unit.tasks[idx-1])}">Предыдущее задание</a>`:''}<a href="${unitURL(unit)}">К правилу и списку заданий</a>${!isComplete&&next?`<a href="${taskURL(unit,next)}">Пропустить пока</a>`:''}</div>`;
+    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a><span>›</span><a href="${unitURL(unit)}">${text(unit.title)}</a></nav><p class="eyebrow">${author?supplementStages[task.stage]:roleLabels[task.role]} · задание ${managed?(managedUnits.find(u=>u.id===unit.id)?.tasks.findIndex(t=>t.id===task.id)??idx)+1:idx+1} из ${managed?(managedUnits.find(u=>u.id===unit.id)?.tasks.length??unit.tasks.length):unit.tasks.length}</p><div class="task-layout"><section class="card condition">${author?`<h1>Найди НОК</h1><p class="prompt">${fmt(task.prompt)}</p>${sourceHTML(task,unit)}`:`<h1>Условие задания</h1>${sourceHTML(task,unit)}<p class="prompt">${fmt(task.prompt)}</p>`}${visualHTML(task.visual)}<details data-disclosure="rule" ${p.ruleOpen?'open':''}><summary>Вспомнить правило</summary>${unit.rules.map(r=>`<h3>${text(r.title)}</h3><p>${fmt(r.text)}</p>`).join('')}</details>${author?'<details class="supplement-support"><summary>Вспомнить простые числа и действия</summary><aside data-study-support aria-label="Справка и повторение"></aside></details>':'<aside data-study-support aria-label="Справка и повторение"></aside>'}</section><section class="card work" aria-label="Решение">${p.repeated?'<p class="pill">Повторное решение знакомого задания</p>':''}${doneSteps.length?`<ol class="step-history">${doneSteps.map((step,i)=>`<li><span class="step-label">Шаг ${i+1} ${p.revealedSteps.includes(i)?'разобран с объяснением':'выполнен'}</span><p>${fmt(step.prompt)}</p><p class="equation">${fmt(step.explain || p.stepDrafts[i] || '')}</p>${step.answerType==='self-check'?'<small>Отмечено по памятке, без автоматической проверки рисунка.</small>':''}</li>`).join('')}</ol>`:''}${isComplete?`<h2>${text(statusLabels[p.status])}</h2>${!guided&&task.answerType!=='self-check'?`<p>Твой ответ: <strong>${fmt(p.draft)}</strong>${task.unit?` ${text(task.unit)}`:''}.</p>`:''}<p class="status-detail">${p.status==='independent'?'Ты справился без подсказки в этом задании.':p.status==='manual'?'Сохранена твоя отметка самопроверки. Правильность рисунка программа не оценивала.':p.status==='repeated'?'Это повтор знакомого задания. Для проверки темы реши ещё одно из учебника.':p.status==='learned'?'Теперь попробуй похожее задание самостоятельно.':'Подсказки помогли выполнить задание. Позже попробуй ещё одно без помощи.'}</p><div class="actions">${next?`<a class="button-link" href="${taskURL(unit,next)}">${next.role!==task.role?roleLabels[next.role]:'Следующее задание'}</a>`:`<a class="button-link" href="${unitURL(unit)}">К итогам темы</a>`}<button type="button" data-action="repeat">Решить ещё раз</button>${task.solution.length&&!p.solution?`<button type="button" data-action="review-solution">${p.reviewedAfter?'Скрыть решение':'Посмотреть решение после ответа'}</button>`:''}</div>`:`<h2>${guided?`Шаг ${p.step+1} из ${task.steps.length}`:task.answerType==='self-check'?'Выполни и проверь построение':'Попробуй решить самостоятельно'}</h2>${guided&&item.answerType==='self-check'?`<p>${fmt(item.prompt)}</p>`:''}<div data-fraction-coach></div><form id="answer-form" novalidate>${entryHTML(item,p,key)}</form>${feedbackHTML(item,p,key,author)}${hintVisible&&item.hint?`<div class="hint"><strong>Подсказка.</strong> ${fmt(item.hint)}</div>`:''}<div class="help-actions">${item.hint?`<button type="button" data-action="hint">${hintVisible?'Скрыть подсказку':'Подсказка к этому шагу'}</button>`:''}${guided&&item.answerType!=='self-check'?'<button type="button" data-action="reveal-step">Показать этот шаг</button>':''}${!guided&&task.steps.length?'<button type="button" data-action="guide">Разобрать по шагам</button>':''}${p.hintKeys.includes(key)||guided&&p.step>0?'<button type="button" data-action="solution">Посмотреть всё решение</button>':''}</div>${guided&&p.revealedSteps.includes(key)?`<div class="solution"><h3>Разбор этого шага</h3><p>${fmt(item.explain || `Ответ: ${Array.isArray(item.answer)?item.answer[0]:item.answer}`)}</p><button type="button" data-action="continue-step">Понятно, перейти дальше</button></div>`:''}${p.helped?'<p class="status-detail">Это задание выполняется с помощью.</p>':''}`}${p.solution||p.reviewedAfter?`<div class="solution"><h3>Решение для проверки</h3>${p.reviewedAfter?'<p class="status-detail">Ты открыл решение после ответа. Отметка за выполненное задание сохранена.</p>':''}${task.solution.map(line=>`<p>${fmt(line)}</p>`).join('')}</div>`:''}</section></div>${alternativeMethodHTML(unit,task)}<div class="actions">${idx>0?`<a class="button-link secondary" href="${taskURL(unit,unit.tasks[idx-1])}">Предыдущее задание</a>`:''}<a href="${unitURL(unit)}">К правилу и списку заданий</a>${!isComplete&&next?`<a href="${taskURL(unit,next)}">Пропустить пока</a>`:''}</div>`;
     if(author){
       // Keep the condition and active entry first on small screens. Help remains
       // available below the work area and still records assistance normally.
@@ -234,6 +355,7 @@
       }
     }
     mountSupport(unit,epoch,hash,task,p);
+    if(guided&&!isComplete)mountFractionCoach(unit,task,item,p,live);
     const consultSource=event=>{
       if(event.type==='auxclick'&&event.button!==1)return;
       if(!viewIsCurrent(epoch,hash)||state.tasks[task.id]!==p){event.preventDefault();return;}
@@ -249,6 +371,7 @@
     guardLinks(epoch,hash);
     if(isComplete)return;
     const input=main.querySelector('#answer');
+    mountFractionEntry(input, item.answerType || 'number');
     input?.addEventListener('input',()=>{if(!live())return;input.value=input.value.slice(0,180);if(key==='final')p.draft=input.value;else p.stepDrafts[key]=input.value;delete p.feedback[String(key)];save();});
     main.querySelectorAll('[data-option]').forEach(button=>button.addEventListener('click',()=>{if(!live())return;const v=button.dataset.option;if(key==='final')p.draft=v;else p.stepDrafts[key]=v;delete p.feedback[String(key)];save();renderTask(unit,task,true);}));
     main.querySelectorAll('[data-criterion]').forEach(box=>box.addEventListener('change',()=>{if(!live())return;const previous=p.manualChecks[String(key)] || [],list=Array.from({length:(item.selfCheck||[]).length},(_,i)=>previous[i]===true);list[Number(box.dataset.criterion)]=box.checked;p.manualChecks[String(key)]=list;delete p.feedback[String(key)];save();}));
@@ -272,7 +395,7 @@
     // Answer checking never needs native form navigation. Explicit UI actions
     // also work when this renderer is hosted in a form-restricted frame.
     answerForm.querySelector('[type=submit]')?.addEventListener('click',submitAnswer);
-    answerForm.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.target===input)submitAnswer(event);});
+    answerForm.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&(event.target===input||event.target.closest('.book-fraction-entry input')))submitAnswer(event);});
     main.querySelector('[data-action="hint"]')?.addEventListener('click',()=>{if(!live())return;if(hintVisible)p.hiddenHints.push(key);else{p.hiddenHints=p.hiddenHints.filter(k=>k!==key);if(!p.hintKeys.includes(key))p.hintKeys.push(key);}p.helped=true;save();renderTask(unit,task);});
     main.querySelector('[data-action="reveal-step"]')?.addEventListener('click',()=>{if(!live())return;if(!p.revealedSteps.includes(key))p.revealedSteps.push(key);p.helped=true;save();renderTask(unit,task);});
     main.querySelector('[data-action="continue-step"]')?.addEventListener('click',()=>{if(!live()||!p.revealedSteps.includes(key))return;p.step++;if(p.step>=task.steps.length)complete(task,p,task.answerType==='self-check');save('check',{scope:'guided'});renderTask(unit,task,true);});
@@ -290,7 +413,7 @@
     setSupplementView(false);
     const epoch=++renderEpoch,hash=location.hash;
     const practiced=units.filter(u=>progressSummary(u).total>0);
-    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a></nav><h1>Моя работа</h1><p class="intro">Здесь видны выполненные задания. Отдельно отмечены решения с помощью, самопроверка рисунков и повторные решения знакомых примеров. Эти отметки не заменяют проверку понимания всей темы.</p>${practiced.length?practiced.map(u=>`<section class="card rules"><h2><a href="${unitURL(u)}">${text(u.title)}</a></h2><ul>${u.tasks.filter(t=>state.tasks[t.id]?.status).map(t=>`<li><a href="${taskURL(u,t)}">${t.source.kind==='author'?text(Sources.taskLabel(t)):t.source.number?`№ ${text(t.source.number)}`:text(t.source.kind==='question'?'Вопрос из учебника':t.source.kind==='check'?'Проверочная работа из учебника':'Пример из учебника')}${t.source.part?` · ${text(t.source.part)}`:''}</a> — ${text(statusLabels[state.tasks[t.id].status])}</li>`).join('')}</ul></section>`).join(''):'<p>Пока нет выполненных заданий. Начни с нужной темы — ответы сохранятся в этом браузере.</p>'}<a class="button-link" href="#">Выбрать тему</a>`;
+    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a></nav><h1>Моя работа</h1><p class="intro">Здесь видны выполненные задания. Отдельно отмечены решения с помощью, самопроверка рисунков и повторные решения знакомых примеров. Эти отметки не заменяют проверку понимания всей темы.</p>${practiced.length?practiced.map(u=>`<section class="card rules"><h2><a href="${unitURL(u)}">${text(u.title)}</a></h2><ul>${u.tasks.filter(t=>state.tasks[t.id]?.status).map(t=>`<li><a href="${taskURL(u,t)}">${t.source.kind==='author'?fmt(Sources.taskLabel(t)):t.source.number?`№ ${text(t.source.number)}`:text(t.source.kind==='question'?'Вопрос из учебника':t.source.kind==='check'?'Проверочная работа из учебника':'Пример из учебника')}${t.source.part?` · ${fmt(t.source.part)}`:''}</a> — ${text(statusLabels[state.tasks[t.id].status])}</li>`).join('')}</ul></section>`).join(''):'<p>Пока нет выполненных заданий. Начни с нужной темы — ответы сохранятся в этом браузере.</p>'}<a class="button-link" href="#">Выбрать тему</a>`;
     guardLinks(epoch,hash);
   }
   function renderBook() {

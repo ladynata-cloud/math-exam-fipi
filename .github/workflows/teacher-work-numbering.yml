@@ -6,6 +6,9 @@ on:
       - 'tools/teacher-work-*'
       - 'tools/teacher-numbered-downloads.test.cjs'
       - 'tools/teacher-textbook-coverage.json'
+      - 'tools/build-school-print-practice.py'
+      - 'tools/school-print-practice.test.cjs'
+      - 'school/textbooks.js'
       - 'tools/build-pedagogam-textbook-pdfs.py'
       - 'tools/build-pedagogam-topic-pages.py'
       - 'tools/teacher-topic-content-*.json'
@@ -31,6 +34,7 @@ jobs:
           NUMBERING_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
           python3 -m pip install PyMuPDF==1.26.6 reportlab==4.4.9
+          python3 tools/build-school-print-practice.py --check
           python3 tools/teacher-work-numbering.py --check --baseline-ref "$NUMBERING_BASE_SHA"
           python3 tools/teacher-work-numbering-check.py
           python3 tools/build-pedagogam-topic-pages.py --check
@@ -39,8 +43,9 @@ jobs:
           git diff --check
       - name: Browser numbering and actual PDF Word ZIP downloads
         run: |
-          npm install --prefix "$RUNNER_TEMP/teacher-numbering-qa" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          npm install --prefix "$RUNNER_TEMP/teacher-numbering-qa" --no-save --no-package-lock --ignore-scripts playwright@1.62.1 jsdom@26.1.0
           "$RUNNER_TEMP/teacher-numbering-qa/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/teacher-numbering-qa/node_modules" node tools/school-print-practice.test.cjs
           NODE_PATH="$RUNNER_TEMP/teacher-numbering-qa/node_modules" ARTIFACT_DIR="$RUNNER_TEMP/teacher-numbering-downloads" node tools/teacher-numbered-downloads.test.cjs
           python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/teacher-numbering-server.log" 2>&1 &
           NUMBERING_SERVER_PID=$!

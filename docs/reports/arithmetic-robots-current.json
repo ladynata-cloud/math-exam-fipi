@@ -6,8 +6,8 @@
   "mode": "after",
   "runtime": "jsdom",
   "source": {
-    "commit": "64ce01049377b4289f46979c52f2c50daf84b92f",
-    "trainers/oge-basics/learning-managed.js": "14310f6c77a2d6022f918b47ce6412123a2dc6882d217697b6c5b6b1e307eac3",
+    "commit": "586031e575aa578315a10121906996f0ba43736c",
+    "trainers/oge-basics/learning-managed.js": "cae1bb7a5dd9cbd90bfde5106359c22600b5b57a21039d14f1c44a5f9cb4ae87",
     "trainers/oge-basics/learning-scaffolds.js": "6cd33b0b37a3faf6b8e666dab1f4dc6806ebe73476b8ff8e746106f05445d2ae",
     "trainers/oge-basics/multiplication-division/multiplication-column-core.js": "e0279cf2b8a0b8ce05d8396fe52e9e91e14fb8d9b56dbce70874325539869f9b",
     "trainers/oge-basics/multiplication-division/division-course-core.js": "304556eb1e7d5f8171294392aff931960799ed0e3f13f0169dbe917fdc4f0f47",

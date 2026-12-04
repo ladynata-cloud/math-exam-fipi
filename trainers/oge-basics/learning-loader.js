@@ -119,7 +119,12 @@ if(!managed){
   await contextualHelp();
   style('basics-standalone.css?v=fraction-controls-20261114');
   await script('basics-standalone.js?v=standalone-checkpoint-20261118');
- }catch(_){} })();
+ }catch(_){}
+ // Scoped enhancement: leave all other routes, book editions and the saved bank unchanged.
+ if(location.pathname==='/trainers/oge-basics/fraction-common-denominator.html'&&window.self===window.top&&!window.MathExamBookEdition&&new URLSearchParams(location.search).get('board')!=='1'){
+  try{await script('fraction-guided.js?v=20261130-guided');}catch(_){}
+ }
+ })();
  return;
 }
 document.documentElement.classList.add('learning-remediation-mode');
@@ -139,4 +144,16 @@ const hide=document.createElement('style');hide.textContent='html.learning-remed
  }
  catch(error){main.textContent='Тренажёр не загрузился. Обновите страницу: сохранённая работа останется в кабинете.';}
 })();
+})();
+
+// The room link belongs to the live site. Fixed books use the standalone loader above.
+(function () {
+  'use strict';
+  if (window.MathExamRemediationManaged || window.MathExamBookEdition) return;
+  if (!/\/multiplication-division\/(?:long-division-one-digit|long-division-from-simple-to-decimals|decimal-division-natural|decimal-divisor-shift)\.html$/.test(location.pathname)) return;
+  const loader = document.currentScript;
+  if (!loader?.src) return;
+  const adapter = document.createElement('script');
+  adapter.src = new URL('../long-division-entry.js?v=20261127-classroom', loader.src).href;
+  document.head.append(adapter);
 })();

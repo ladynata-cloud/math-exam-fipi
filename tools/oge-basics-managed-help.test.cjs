@@ -196,3 +196,46 @@ test('public wrapper opens the saved task immediately without rewriting its reco
   assert.equal(window.document.querySelector('.course-local-notice').hidden, true);
   assert.deepEqual(writes, []);
 });
+
+test('square-area rows in a real managed lesson support exploration without credit or observer writes', t => {
+  const f=mount(t,'units-area');
+  f.$('#lm-learn').click(); f.$('[data-lesson="1"]').click();
+  const doc=f.window.document, selector='[data-area-grid]';
+  const button=name=>f.$('[data-area-action="'+name+'"]');
+  assert.equal(doc.querySelectorAll(selector+' span').length,100);
+  const before=f.state(), n=f.events.length;
+  button('row').click();
+  assert.equal(doc.querySelectorAll(selector+' .filled').length,10);
+  assert.match(f.$('[data-area-count]').textContent,/10 см²/);
+  f.echo(false); assert.equal(doc.querySelectorAll(selector+' .filled').length,10);
+  button('all').click(); button('scale').click(); button('all').click();
+  assert.match(f.$('[data-area-count]').textContent,/100 дм²/);
+  assert.deepEqual(f.state(),before); assert.equal(f.events.length,n);
+  f.type('#lm-answer','200'); f.$('#lm-check').click();
+  assert(!f.state().lessonChecked[1]);
+  assert.doesNotMatch(f.$('.lm-feedback').textContent,/20\s?000/);
+  f.type('#lm-answer','20000'); f.$('#lm-check').click();
+  assert.equal(f.state().lessonChecked[1],true);
+  assert.equal(f.state().completed,false);
+  f.echo(true);
+  const observed=f.state(), events=f.events.length;
+  for(const name of ['row','all','reset','scale']){
+    assert(button(name).closest('[hidden]')||button(name).disabled);
+    button(name).click();
+  }
+  assert.deepEqual(f.state(),observed); assert.equal(f.events.length,events);
+});
+
+test('unversioned saved square-area task retains its complete original conditions, draft and lesson checks',t=>{
+ const {createHash}=require('node:crypto');
+ const old=remediation.create('units-area',17,{generatorVersion:1});
+ assert.equal(createHash('sha256').update(JSON.stringify(old.taskSpec)).digest('hex'),
+  '93055b617823c112acb53cdd31f85e834508491f5734ae07d83219eefefbe454');
+ assert.equal(remediation.create('units-area',17).taskSpec.generatorVersion,2);
+ old.taskSpec.trainerId='oge-basics'; old.taskSpec.id='units-area';
+ Object.assign(old.state,{view:'learn',lessonIndex:1,lessonAnswers:['1','200'],lessonChecked:[true,false]});
+ const f=mount(t,'units-area',{envelope:old});
+ assert.equal(f.$('#lm-answer').value,'200'); assert.equal(f.state().lessonChecked[0],true);
+ assert.equal(f.$('[data-area-grid]'),null);
+ f.type('#lm-answer','20000'); f.$('#lm-check').click(); assert.equal(f.state().lessonChecked[1],true);
+});

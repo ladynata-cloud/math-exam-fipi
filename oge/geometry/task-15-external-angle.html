@@ -35,6 +35,7 @@
 <article class="task" aria-labelledby="taskHeading">
 <h2 id="taskHeading">Найди угол</h2>
 <p id="condition">В треугольнике ABC угол C равен 142°. Найдите внешний угол при вершине C. Ответ дайте в градусах.</p>
+<p><a href="#practiceSection">Попробовать на другом треугольнике</a></p>
 <details class="hint" id="hintPanel"><summary>Хочешь подсказку?</summary><div class="hint-body">
 <figure class="diagram">
 <svg class="geometry-figure" viewBox="0 0 440 230" role="img" aria-labelledby="fig15-title fig15-desc" xmlns="http://www.w3.org/2000/svg">
@@ -60,6 +61,179 @@
 </details>
 </div></details>
 </article>
+<section id="practiceSection" aria-labelledby="practiceHeading">
+<style>
+#practiceSection{margin:20px 0;padding:clamp(12px,3vw,22px);background:#fff;border:1px solid var(--line);border-radius:12px;scroll-margin-top:15px}
+#practiceSection h3{margin:0 0 .3rem}
+#practiceSection p{margin:.45rem 0;line-height:1.45}
+#practiceSection [hidden]{display:none!important}
+#practiceSection button{border:1px solid #45735c;border-radius:8px;background:#245b43;color:white;font:inherit;font-weight:650;min-height:44px;padding:.35rem .8rem;cursor:pointer}
+#practiceSection #practiceHintBtn{color:#244c3e;background:#fff}
+#angleDiagram{display:block;max-width:480px;width:100%;height:auto;margin:.4rem auto;border:1px solid #dbe1da;border-radius:8px;background:#fafbf7}
+#angleDiagram .angle-choice{cursor:pointer;touch-action:manipulation}
+#angleDiagram .angle-choice .arc-fill{fill:#ceddce;fill-opacity:.85;stroke:none;pointer-events:all}
+#angleDiagram .angle-choice .angle-arc{fill:none;stroke:#315743;stroke-width:2.4;pointer-events:none}
+#angleDiagram .angle-choice .label-pad{fill:transparent;stroke:none;pointer-events:all}
+#angleDiagram .angle-choice .angle-label{font:700 15px system-ui;fill:#203a32;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+#angleDiagram .angle-choice[aria-pressed=true] .arc-fill{fill:#67bc91}
+#angleDiagram .angle-choice[data-error=true] .arc-fill{fill:#ffbd84}
+#angleDiagram .angle-choice:focus-visible{outline:0}
+#angleDiagram .angle-choice:focus-visible .arc-fill{stroke:#4c3599;stroke-width:3}
+#angleDiagram .angle-choice[aria-disabled=true]{cursor:default}
+#practiceSection .practice-controls{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+#practiceInput{box-sizing:border-box;padding:.45rem .6rem;border:1px solid #597765;border-radius:6px;font:inherit;width:8rem;max-width:100%}
+#practiceSection #warningMsg,#practiceSection #practiceFeedback[data-error=true]{color:#8b3f0e}
+#practiceSection #practiceScore{color:#475c52;font-size:.9rem;margin-top:1rem}
+#practiceSection p:empty{display:none}
+</style>
+<h3 id="practiceHeading">Попробуй сам на другом треугольнике</h3>
+<p id="practicePrompt">Сторону AC продолжили за C до D. Какие два внутренних угла в сумме дают отмеченный внешний угол при C? Выбери углы на рисунке.</p>
+<p id="angleGivens"></p>
+<noscript><p>Для бумажного опыта возьми углы A = 38° и B = 64°. Нарисуй треугольник и продолжи сторону AC за C. Подпиши два угла, которые дают внешний угол при C, и найди их сумму.</p></noscript>
+<div id="practiceInteractive" hidden>
+<svg id="angleDiagram" viewBox="0 0 334 254" role="group" aria-labelledby="sceneAngleTitle sceneAngleDesc">
+<title id="sceneAngleTitle">Треугольник ABC и внешний угол BCD</title>
+<desc id="sceneAngleDesc">Сторона AC продолжена до D. Кнопки A, B и C расположены внутри соответствующих углов. Выбирай их касанием или с клавиатуры.</desc>
+<polygon id="triangleShape" fill="#edf3e6" stroke="#243d32" stroke-width="2"/>
+<line id="side-extension" stroke="#47544e" stroke-width="2" stroke-dasharray="5 4"/>
+<path id="arcExt-fill" fill="#f3d399" opacity=".65"/><path id="arcExt-stroke" fill="none" stroke="#8d600e" stroke-width="2"/>
+<g id="btnA" class="angle-choice" role="button" tabindex="0" aria-pressed="false"><path id="arcA-fill" class="arc-fill"/><path id="arcA-stroke" class="angle-arc"/><circle class="label-pad" r="20"/><text class="angle-label">A</text></g>
+<g id="btnB" class="angle-choice" role="button" tabindex="0" aria-pressed="false"><path id="arcB-fill" class="arc-fill"/><path id="arcB-stroke" class="angle-arc"/><circle class="label-pad" r="20"/><text class="angle-label">B</text></g>
+<g id="btnC" class="angle-choice" role="button" tabindex="0" aria-pressed="false"><path id="arcC-fill" class="arc-fill"/><path id="arcC-stroke" class="angle-arc"/><circle class="label-pad" r="20"/><text class="angle-label">C</text></g>
+<text id="extLabel" fill="#714804" text-anchor="middle" dominant-baseline="middle" font-size="15">?</text>
+<text x="302" y="226" font-size="14" fill="#304a3b">D</text>
+</svg>
+<p id="selectedAngles" role="status"></p><p id="warningMsg" role="status"></p>
+<form id="angleAnswer" hidden novalidate>
+<label for="practiceInput">Внешний угол BCD, в градусах</label>
+<div class="practice-controls"><input id="practiceInput" inputmode="decimal" maxlength="30" autocomplete="off"><button id="practiceCheck" type="submit">Проверить</button></div>
+</form>
+<button id="practiceHintBtn" type="button">Подсказка</button>
+<p id="practiceHint" hidden>Представь прямую ACD. Внутренний угол при C и отмеченный внешний дополняют друг друга до 180°. Все три внутренних угла треугольника тоже дают 180°.</p>
+<p id="practiceFeedback" role="status"></p>
+<button id="practiceNext" type="button" hidden>Дальше →</button>
+<p id="practiceScore">Самостоятельно: <span id="scoreCount">0</span> · С помощью или после исправления: <span id="hintCount">0</span></p>
+</div>
+<script>
+(function () {
+  'use strict';
+  // The two exercises are the author's sets. Geometry, selection and receipt of progress share these IDs.
+  const datasets = [
+    { A: 38, B: 64, C: 78, external: 102, id: 'set1' },
+    { A: 44, B: 53, C: 83, external: 97, id: 'set2' }
+  ];
+  const names=['A','B','C'];
+  const key='mathexam.oge15.exteriorPractice.v2';
+  const section=document.getElementById('practiceSection');
+  const el=id=>section.querySelector('#'+id);
+  function blank(){return {selected:[],draft:'',assisted:false,hint:false,done:false,note:''};}
+  function correct(value,target){
+    const parts=/^\+?(\d+)(?:[.,](\d+)|\/(\d+))?\s*°?$/.exec(value.trim());
+    if(!parts)return false;
+    const n=BigInt(parts[1]+(parts[2]||'')),d=parts[3]?BigInt(parts[3]):10n**BigInt((parts[2]||'').length);
+    return d>0n && n===BigInt(target)*d;
+  }
+  function read(){
+    let raw;try{raw=JSON.parse(localStorage.getItem(key));}catch{}
+    const records=datasets.map(t=>{
+      const saved=raw?.records?.[t.id];if(!saved)return blank();
+      const selected=['A','B'].filter(k=>Array.isArray(saved.selected)&&saved.selected.includes(k));
+      const draft=typeof saved.draft==='string'?saved.draft.slice(0,30):'';
+      const hint=saved.hint===true;
+      return {selected,draft,hint,assisted:hint||saved.assisted===true,
+        done:saved.done===true&&selected.length===2&&correct(draft,t.external),
+        note:['adjacent','numeric','empty','value'].includes(saved.note)?saved.note:''};
+    });
+    return {records,index:raw?.current===datasets[1].id&&records[0].done?1:0};
+  }
+  let state=read();
+  const task=()=>datasets[state.index], attempt=()=>state.records[state.index];
+  function save(){
+    try{
+      const old=read();
+      datasets.forEach((_,i)=>{if(old.records[i].done)state.records[i]=old.records[i];});
+      if(old.index>state.index)state.index=old.index;
+      localStorage.setItem(key,JSON.stringify({current:task().id,records:Object.fromEntries(datasets.map((t,i)=>[t.id,state.records[i]]))}));
+    }catch{}
+  }
+
+  const radians=n=>n*Math.PI/180;
+  function sector(vertex,start,end,radius){
+    const a=Math.atan2(start.y-vertex.y,start.x-vertex.x), b=Math.atan2(end.y-vertex.y,end.x-vertex.x);
+    const span=Math.atan2(Math.sin(b-a),Math.cos(b-a));
+    const point=(angle,r)=>({x:vertex.x+r*Math.cos(angle),y:vertex.y+r*Math.sin(angle)});
+    const first=point(a,radius),last=point(a+span,radius),center=point(a+span/2,radius+8);
+    const arc='M '+first.x+' '+first.y+' A '+radius+' '+radius+' 0 0 '+(span>0?1:0)+' '+last.x+' '+last.y;
+    return {arc,fill:arc+' L '+vertex.x+' '+vertex.y+' Z',center};
+  }
+  function position(node,p,x='x',y='y'){node.setAttribute(x,p.x);node.setAttribute(y,p.y);}
+  function drawDiagram(data){
+    const A={x:31,y:207},C={x:224,y:207},D={x:307,y:207};
+    // Sine rule in ABC: AB/sin(C) = AC/sin(B). Draw the actual triangle for this question.
+    const length=(C.x-A.x)*Math.sin(radians(data.C))/Math.sin(radians(data.B));
+    const B={x:A.x+length*Math.cos(radians(data.A)),y:A.y-length*Math.sin(radians(data.A))};
+    el('triangleShape').setAttribute('points',[A,B,C].map(p=>p.x+','+p.y).join(' '));
+    position(el('side-extension'),C,'x1','y1');position(el('side-extension'),D,'x2','y2');
+    const shapes={A:sector(A,C,B,49),B:sector(B,A,C,35),C:sector(C,A,B,38),Ext:sector(C,B,D,38)};
+    for(const [id,shape] of Object.entries(shapes)){
+      el('arc'+id+'-stroke').setAttribute('d',shape.arc);el('arc'+id+'-fill').setAttribute('d',shape.fill);
+      if(id==='Ext'){position(el('extLabel'),shape.center);continue;}
+      const group=el('btn'+id);position(group.querySelector('text'),shape.center);position(group.querySelector('circle'),shape.center,'cx','cy');
+      group.setAttribute('aria-label',id==='C'?'Внутренний угол C':'Внутренний угол '+id+', '+data[id]+' градусов');
+    }
+    el('angleGivens').textContent='∠A = '+data.A+'°, ∠B = '+data.B+'°. Найди ∠BCD.';
+  }
+  function render(){
+    const a=attempt(),t=task(),ready=a.selected.length===2;
+    drawDiagram(t);
+    for(const id of names){
+      const g=el('btn'+id);g.setAttribute('aria-pressed',String(a.selected.includes(id)));g.setAttribute('aria-disabled',String(a.done));
+      g.dataset.error=String(id==='C'&&a.note==='adjacent');g.setAttribute('tabindex',a.done?'-1':'0');
+    }
+    el('selectedAngles').textContent=a.selected.length?'Выбрано: '+a.selected.join(' и '):'Выбрано: —';
+    el('warningMsg').textContent=a.note==='adjacent'?'Угол C внутренний, но у той же вершины, что и искомый внешний. Они смежные. Попробуй угол у другой вершины.':'';
+    el('angleAnswer').hidden=!ready||a.done;el('practiceInput').value=a.draft;
+    el('practiceHint').hidden=!a.hint;el('practiceHintBtn').hidden=a.hint||a.done;
+    const notes={empty:'Введи число градусов.',value:'Проверь запись числа целиком.',numeric:'Посмотри на значения выбранных углов. Какую сумму они дают?'};
+    const feedback=el('practiceFeedback');feedback.dataset.error=String(!a.done&&!!notes[a.note]);
+    feedback.textContent=a.done?(a.assisted?'Верно после помощи или исправления. ':'Верно самостоятельно. ')+t.A+'° + '+t.B+'° = '+t.external+'°.':notes[a.note]||'';
+    el('practiceNext').hidden=!a.done||state.index===datasets.length-1;
+    el('scoreCount').textContent=state.records.filter(r=>r.done&&!r.assisted).length;
+    el('hintCount').textContent=state.records.filter(r=>r.done&&r.assisted).length;
+    el('practiceInteractive').hidden=false;
+  }
+  function selectAngle(id){
+    const a=attempt();if(a.done)return;
+    if(id==='C'){a.assisted=true;a.note='adjacent';}
+    else{
+      a.selected=a.selected.includes(id)?a.selected.filter(x=>x!==id):[...a.selected,id].sort();
+      a.note='';
+    }
+    save();render();
+  }
+  for(const id of names){
+    const g=el('btn'+id);
+    g.addEventListener('click',()=>selectAngle(id));
+    g.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectAngle(id);}});
+  }
+  el('practiceInput').addEventListener('input',e=>{const a=attempt();if(a.done)return;a.draft=e.target.value;a.note='';el('practiceFeedback').textContent='';save();});
+  el('angleAnswer').addEventListener('submit',e=>{
+    e.preventDefault();const a=attempt();if(a.done||a.selected.length!==2)return;
+    const value=el('practiceInput').value;a.draft=value;
+    if(!value.trim())a.note='empty';
+    else if(correct(value,task().external)){a.done=true;a.note='';}
+    else{a.assisted=true;a.note=/^\+?\d+(?:[.,]\d+|\/\d+)?\s*°?$/.test(value.trim())?'numeric':'value';}
+    save();render();
+    if(a.done){const next=el('practiceNext');if(!next.hidden)next.focus();else{el('practiceFeedback').tabIndex=-1;el('practiceFeedback').focus();}}
+  });
+  el('practiceHintBtn').addEventListener('click',()=>{const a=attempt();if(a.done)return;a.hint=true;a.assisted=true;save();render();});
+  el('practiceNext').addEventListener('click',()=>{if(!attempt().done||state.index+1>=datasets.length)return;state.index++;save();render();el('btnA').focus();});
+  window.addEventListener('storage',event=>{if(event.key===key){state=read();render();}});
+  render();
+})();
+</script>
+</section>
+
 <details id="settings"><summary>Другие задания · об этом примере</summary>
 <nav aria-label="Другие задания"><a href="/trainers/oge-task14-progressions.html">← Задание 14</a><a href="/oge/">К заданиям ОГЭ</a><a href="/trainers/oge-task16-circle.html">Задание 16 →</a></nav>
 <footer>MathExam · Один пример с разбором. Тип задания — из открытого банка ФИПИ; чертёж построен по условию.</footer>

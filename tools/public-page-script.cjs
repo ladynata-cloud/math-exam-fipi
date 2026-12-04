@@ -23,7 +23,7 @@ const shell = new Set(['/assets/oge-wayfinding.js', '/assets/assistant/navigator
 // The full Vilenkin 5 course reuses these exact first-part pure math/model
 // modules. Execute them in the model world; unknown absolute scripts still fail.
 const courseModels = new Set(['/courses/vilenkin-5-part-1/math.js?v=20261120',
-  '/courses/vilenkin-5-part-1/labs.js?v=20261120', '/courses/vilenkin-5-part-1/practice.js?v=20261120']);
+  '/courses/vilenkin-5-part-1/labs.js?v=20261122-forecast-retry', '/courses/vilenkin-5-part-1/practice.js?v=20261120']);
 function loadSchoolModels(root, html, world) {
   const directory = path.join(root, 'school');
   for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)) {
@@ -65,7 +65,7 @@ function canonicalProfileLearningScripts(canonical, wrapper) {
   const sharedPrefix = ['../exam-map.js?v=20261115-fipi-map'];
   const publicModules = ['../skill-map-data.js?v=20261115-fipi-map', '../azbuka-metodov/catalog.js?v=20261115-fipi-map',
     '../skill-map.js?v=20261115-fipi-map',
-    'journey.js?v=20261115-fipi-map', 'second-part.js?v=20261115-fipi-map', 'practice-feedback.js?v=20261109-active',
+    'journey.js?v=20261115-fipi-map', 'second-part.js?v=20261117-equation-sets', 'practice-feedback.js?v=20261109-active',
     'practice-coach.js?v=20261109-integrity', 'vector-basics-data.js?v=20261118-opposites',
     'vector-basics-models.js?v=20261112-vectors', '/assets/trainer-skill-gif.js?v=20261117-research'];
   const pathname = src => new URL(src, 'https://mathexam.space/ege-profil/start/index.html').pathname;

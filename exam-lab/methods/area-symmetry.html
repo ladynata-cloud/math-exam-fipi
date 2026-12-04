@@ -1,0 +1,198 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как увидеть площадь через общую высоту и отражение · MathExam</title>
+<meta name="description" content="Десять шагов метода площадей. Передвиньте вершину, отразите точку и докажите соотношение площадей в незнакомом четырёхугольнике.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/area-symmetry.html">
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7ef;color:#1f342d;font:18px/1.5 system-ui,sans-serif}
+main,header{max-width:980px;margin:auto;padding:16px clamp(14px,4vw,36px)}nav,.actions{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+a,summary{color:#075c4f;min-height:44px;display:inline-flex;align-items:center}h1{font-size:clamp(1.7rem,5vw,2.9rem);line-height:1.13;margin:0 0 .45em;letter-spacing:-.04em}h2{font-size:1.3rem;line-height:1.24;margin:.3em 0 .7em}p{margin:.5em 0 .75em}
+.grid{display:grid;grid-template-columns:1.04fr 1fr;gap:16px;margin:16px 0}.card,details{min-width:0;background:white;border:1px solid #c7d6ca;border-radius:12px;padding:clamp(13px,2.2vw,24px)}details{margin-top:12px}
+svg{width:100%;height:auto;max-height:300px;display:block;background:#f7faf4;border-radius:8px}figure{margin:0}figcaption,.note{font-size:.92em;color:#3e5c4c}figcaption{margin:8px 0}
+input,select,textarea,button{font:inherit;color:inherit;background:white;border:1px solid #6c8378;border-radius:7px;padding:.5rem .65rem;max-width:100%}button,select{min-height:44px}button,summary{cursor:pointer;font-weight:650}button.go{background:#096249;color:white;border-color:#096249}
+label{display:block;font-weight:650;margin-top:.4em}input{width:8em}input[type=range],textarea{width:100%}input[type=range]{accent-color:#096249;min-height:44px;padding:0}
+textarea{min-height:5rem}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #a5500d;outline-offset:3px}
+#feedback,#helpText{border-left:3px solid #aa631e;padding-left:9px}#feedback:empty,#helpText:empty{display:none}#feedback.ok{border-color:#146b4e}[hidden]{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.actions{gap:7px 12px}}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style></head>
+<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические идеи</a><a href="../oge25.html">ОГЭ №25</a></nav></header>
+<main><h1>Как увидеть площадь без лишних вычислений?</h1>
+<label for="stage">Шаг маршрута</label><select id="stage"></select>
+<div class="grid"><section class="card"><h2 id="heading"></h2><p id="condition"></p>
+<figure><svg id="figure" viewBox="0 0 400 255" role="img" aria-labelledby="pictureTitle pictureDesc"></svg><figcaption id="caption"></figcaption></figure>
+<div id="lab" hidden><label for="slider" id="sliderLabel"></label><input id="slider" type="range"><output id="measure"></output></div></section>
+<section class="card"><h2>Ваше решение</h2>
+<div id="cold" hidden><label for="opening">Как начнёте? Запишите свою идею до разбора.</label><textarea id="opening" maxlength="450"></textarea>
+<div class="actions"><button id="submitOpening" class="go">Записать замысел</button><button id="guide">Нужен вопрос</button></div><p id="openingMessage" aria-live="polite"></p></div>
+<div id="work"><label for="first" id="firstLabel"></label><input id="first" autocomplete="off" maxlength="24">
+<label for="operation" id="operationLabel" hidden>Как связаны площади?</label><select id="operation" hidden><option value="">Выберите действие</option><option value="sum">Сложить</option><option value="diff">Найти разность</option><option value="equal">Взять одну из них</option></select>
+<p><label for="answer" id="question"></label><input id="answer" inputmode="decimal" autocomplete="off"></p>
+<button id="check" class="go">Проверить</button><p id="feedback" aria-live="polite"></p>
+<div class="actions"><button id="hint">Наводящий вопрос</button><button id="clinic">Другой пример</button></div>
+<p id="helpText" aria-live="polite"></p><section id="mini" hidden><label for="miniAnswer" id="miniLabel"></label><input id="miniAnswer" inputmode="decimal"><button id="miniCheck">Проверить пример</button><p id="miniFeedback" aria-live="polite"></p></section>
+</div></section></div>
+<section class="card" id="proofSection"><h2>Почему это работает?</h2><label for="proof" id="proofLabel"></label><textarea maxlength="1600" id="proof"></textarea><p class="note">Обоснование оценивает преподаватель. Записи хранятся на этом устройстве.</p><p id="record" aria-live="polite"></p><button id="next" class="go" hidden>Следующая задача</button></section>
+<details id="tutor"><summary>Преподавателю · вопросы и разбор</summary><p id="teacher"></p><button id="key">Открыть решение</button><p id="solution" hidden></p>
+<label for="grade">Доказательство</label><select id="grade"><option value="">Ещё не проверено</option><option>Нужен первый довод</option><option>Идея верна, есть пробел</option><option>Обосновано полностью</option></select></details>
+<details><summary>Связанные темы и экзамены</summary><nav><a href="/geometry-course/atlas/area-triangle.html">Площадь треугольника</a><a href="/geometry-course/atlas/symmetry-method.html">Осевая симметрия</a><a href="/geometry-course/atlas/area-parallelogram.html">Площадь параллелограмма</a><a href="/oge/skills/">Карта навыков ОГЭ</a><a href="../profile17.html">ЕГЭ профиль №17</a></nav></details>
+<noscript>Для подвижных чертежей и проверки ответа включите JavaScript.</noscript></main>
+<script>
+'use strict';
+const tasks = [
+ {title:'Вершина уходит за основание',type:'slide',given:'AB = 10. Вершина P скользит по прямой на расстоянии 6 от AB. Передвиньте P так, чтобы основание высоты H оказалось за пределами отрезка AB.',question:'Площадь ABP в этом положении',answer:30,idea:'Высота всё ещё опущена на какую прямую? Введите две буквы.',first:'AB',hint:'Основание высоты может выйти за пределы стороны. Изменилось ли расстояние между параллельными прямыми?',mini:['Основание равно 8, высота к прямой основания равна 5. Какова площадь?',20],proof:'Почему положение H за пределами стороны не меняет формулу площади?',sol:'Основание по-прежнему равно 10, расстояние до его прямой равно 6. Площадь равна половине их произведения, то есть 30.',error:{60:'Произведение основания на высоту даёт площадь соответствующего параллелограмма.'}},
+ {title:'Отражение в прямой',type:'reflect',given:'Над прямой AB лежит C, расстояние CH до прямой равно 3. AB = 8. Точка K движется по перпендикуляру CH ниже прямой. Поставьте K в точку отражения C.',question:'Площадь треугольника ABK после отражения',answer:12,hint:'В какую точку перейдёт C при сгибе вдоль AB? Какие отрезки совпадут?',mini:['Точка находится в 5 клетках от оси. На каком расстоянии от оси будет её отражение?',5],proof:'Почему совпадают площади треугольников ABC и ABK?',sol:'При отражении H становится серединой CK, поэтому HK = HC = 3. Обе площади равны половине произведения 8 и 3, то есть 12.'},
+ {title:'Одного основания мало',type:'heights',given:'Треугольники ABC и ABD стоят на одной стороне от AB = 8. Расстояния C и D до AB равны 3 и 4. На сколько площадь ABD больше площади ABC?',idea:'На сколько отличаются высоты?',first:1,question:'Разность площадей',answer:4,hint:'У двух произведений общий множитель — половина длины AB. Какой множитель меняется?',mini:['При основании 6 высота выросла на 1. На сколько выросла площадь?',3],proof:'Как изменятся площади, если сдвинуть D параллельно AB?',sol:'Общее основание равно 8, разность высот равна 1. Разность площадей равна 8 · 1 : 2 = 4.'},
+ {title:'Разделённое основание',type:'partition',given:'На стороне AB треугольника ABC отметили D. Дано AB = 15, AD = 6, площадь ABC равна 45. Найдите площадь ACD.',idea:'Какую долю AB составляет AD? Можно ввести дробь.',first:.4,question:'Площадь ACD',answer:18,hint:'Мысленно опустите из C перпендикуляр на AB. Какой множитель одинаков в формулах двух площадей?',mini:['Основания двух треугольников на одной прямой равны 4 и 12, вершина общая. Площадь большего — 21. Какова площадь меньшего?',7],proof:'Почему доля основания совпадает с долей площади?',sol:'Высота из C общая. Площадь ACD составляет две пятых площади ABC, то есть 18.',error:{27:'Это площадь второй части с основанием DB. Сверьте обозначения.'}},
+ {title:'Невидимая пара',type:'kite',given:'Вершины B и D четырёхугольника ABCD симметричны относительно прямой AC. Длина AC равна 11, расстояние от B до AC равно 4. Найдите площадь ABCD.',idea:'Какая диагональ разделит фигуру на зеркальные половины? Введите две буквы.',first:'AC',question:'Площадь ABCD',answer:44,hint:'Какая прямая останется на месте при сгибе? Какую фигуру вы получите из треугольника ABC?',mini:['Два треугольника совпадают при сгибе. Площадь одного 17. Какова площадь обеих деталей вместе?',34],proof:'Почему вторую площадь можно прибавить, не вычисляя новую высоту?',sol:'Диагональ AC делит фигуру на два треугольника, один получается отражением другого. Каждая площадь равна 11 · 4 : 2 = 22, вместе 44.',error:{22:'Вы нашли площадь одной половины.'}},
+ {title:'Любая точка на стороне',type:'parallelogram',given:'Площадь параллелограмма ABCD равна 66. Точка P лежит на CD. Найдите площадь ABP при любом положении P. Для проверки можно подвигать P.',idea:'Какую долю параллелограмма занимает ABP? Можно ввести дробь.',first:.5,question:'Площадь ABP',answer:33,hint:'У треугольника и параллелограмма одна нижняя сторона. Сравните их высоты.',mini:['Площадь параллелограмма 28. Диагональ делит его на два равных треугольника. Сколько занимает один?',14],proof:'Ваш довод работает и у края CD? Объясните, где используется параллельность.',sol:'P лежит на прямой CD, параллельной AB. Высоты к AB у фигур одинаковы. Площадь ABP равна половине 66, то есть 33.'},
+ {title:'Участок у дороги',type:'road',given:'В плане поля отрезок MN длиной 20 м лежит на прямой дороге. Землемер снял точки C и D по разные стороны дороги, на расстояниях 7 м и 3 м от неё. Найдите площадь четырёхугольного участка MCND.',operation:'sum',question:'Площадь участка, м²',answer:100,hint:'Линия MN внутри участка. Что получается после разреза по ней?',mini:['Полоса разделяет участок на две части площадью 24 и 10. Какова площадь их объединения?',34],proof:'Почему расстояния до дороги можно использовать как высоты?',sol:'Треугольники MCN и MDN имеют общее основание MN, а их внутренние области лежат с противоположных сторон MN. Площади складываются: 20 · (7 + 3) : 2 = 100 м².',error:{40:'Разность подошла бы для выреза. Здесь оба треугольника входят в участок.'}},
+ {title:'Вырез внутри фигуры',type:'cut',given:'Внутри треугольника ABC отметили D и провели отрезки AD, BD и CD. AB = 12. Расстояния от C и D до прямой AB равны 10 и 4. Найдите сумму площадей ACD и BCD.',operation:'diff',question:'Площадь двух оставшихся частей',answer:36,hint:'Если из всего ABC убрать ABD, какие две части останутся?',mini:['Из фигуры площадью 45 вырезали внутреннюю часть площадью 17. Какова оставшаяся площадь?',28],proof:'Почему на этот раз площади двух треугольников с основанием AB надо вычитать?',sol:'ABC разбит на ABD, ACD и BCD. Последние две части вместе занимают разность площадей ABC и ABD. Получается 12 · (10 − 4) : 2 = 36.',error:{84:'Проверьте расположение закрашенных частей. Меньший треугольник уже входит в большой.'}},
+ {title:'Четыре части',type:'quadrilateral',cold:true,given:'Диагонали выпуклого четырёхугольника ABCD пересекаются в O. Площади AOB, BOC и COD равны соответственно 6, 9 и 15. Найдите площадь AOD и докажите ответ.',idea:'Запишите отношение AO к OC как число или дробь.',first:2/3,question:'Площадь AOD',answer:10,hint:'Сравните сначала две части с вершиной B, а затем две части с вершиной D. Какие основания повторяются?',mini:['Площади двух треугольников с общей высотой равны 4 и 12. У другой пары то же отношение оснований. Большая площадь второй пары 21. Какова меньшая?',7],proof:'Обоснуйте два равенства отношений. Какие высоты общие внутри каждой пары?',sol:'У AOB и BOC общая высота из B к AC. Отношение AO к OC равно 6 к 9, то есть 2 к 3. У AOD и COD общая высота из D к AC. Поэтому искомая площадь составляет две трети от 15, то есть 10. Высоты из B и D могут быть разными.'},
+ {title:'Перенос на выкройку',type:'fold',cold:true,given:'Линия сгиба AC делит выкройку на половины ABC и AB′C. После сгиба B′ совмещается с B. На шве отмечена M, причём AM : MC = 2 : 3. Площадь половины ABC равна 65 см². Сколько ткани занимает деталь с контуром A–B–M–B′?',idea:'Какую долю половины ABC занимает ABM? Можно ввести дробь.',first:.4,question:'Площадь детали, см²',answer:52,hint:'Где находится точка M после сгиба? Найдите часть детали с одной стороны шва, затем раскройте выкройку.',mini:['Отрезок разделили на части в отношении 3 к 2. Какую долю от всего отрезка составляет первая часть?',.6],proof:'Поясните отдельно, зачем дано отношение на шве и что сохраняется при сгибе.',sol:'AM занимает две пятых AC. Треугольники ABM и ABC имеют одну высоту из B к AC, значит площадь ABM равна 65 · 2 : 5 = 26. Сгиб совмещает AB′M с ABM. Деталь состоит из этих двух частей и занимает 52 см².',error:{26:'Это часть детали с одной стороны шва. Что к ней добавляется после раскрытия?'}}
+];
+const $=id=>document.getElementById(id);
+const storageKey='mx-area-symmetry-v1';
+let progress={};try{progress=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
+let index=0,position=3;
+const state=()=>progress[index]||(progress[index]={});
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{}}
+function readNumber(raw){
+  const s=raw.trim().replaceAll(',','.');
+  if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(s))return NaN;
+  const [a,b=1]=s.split('/');return Number(b)===0?NaN:Number(a)/Number(b);
+}
+function getScene() {
+  switch(tasks[index].type){
+    case 'slide':return {points:{A:[0,0],B:[10,0],P:[position,6],H:[position,0]},box:[[-4,0],[14,6]],areas:['ABP'],edges:['AB','BP','PA'],guides:['PH',...(position<0?['HA']:position>10?['BH']:[])],right:['P', 'H',position<=5?'B':'A'],label:'P перемещается вдоль параллели к прямой AB.'};
+    case 'reflect':return {points:{A:[0,0],B:[8,0],C:[3,3],H:[3,0],K:[3,position]},box:[[0,-6],[8,3]],areas:['ABC','ABK'],edges:['AC','CB','AB','AK','KB'],guides:['CK'],right:['C','H','B'],label:'C и K принадлежат одному перпендикуляру к оси AB.'};
+    case 'heights':return {points:{A:[0,0],B:[8,0],C:[2,3],D:[6,4],H:[2,0],K:[6,0]},edges:['AB','AC','CB','AD','DB'],guides:['CH','DK'],rights:['CHB','DKB'],label:'Обе вершины находятся с одной стороны основания. Пунктиром показаны расстояния до его прямой.'};
+    case 'partition':return {points:{A:[0,0],B:[15,0],D:[6,0],C:[8,6]},areas:['ADC'],edges:['AB','BC','CA','CD'],label:'D делит основание. Закрашена часть ACD.'};
+    case 'kite':return {points:{A:[0,0],C:[11,0],B:[3,4],D:[3,-4]},areas:['ABCD'],edges:['AB','BC','CD','DA'],label:'Четырёхугольник симметричен относительно прямой через A и C.'};
+    case 'parallelogram':return {points:{A:[0,0],B:[11,0],C:[14,6],D:[3,6],P:[position,6]},areas:['ABP'],edges:['AB','BC','CD','DA','AP','PB'],label:'P перемещается по стороне, противоположной AB.'};
+    case 'road':return {points:{M:[0,0],N:[20,0],C:[7,7],D:[14,-3],H:[7,0],K:[14,0]},areas:['MCN','MND'],edges:['MC','CN','ND','DM','MN'],guides:['CH','DK'],rights:['CHN','DKN'],label:'Отрезок дороги MN проходит внутри четырёхугольного участка.'};
+    case 'cut':return {points:{A:[0,0],B:[12,0],C:[5,10],D:[7,4]},areas:['ACD','BCD'],edges:['AB','BC','CA','AD','BD','CD'],label:'Закрашены две части, которые остались после удаления ABD.'};
+    case 'quadrilateral':return {points:{A:[-4,0],B:[-1,3],C:[6,0],D:[5/3,-5],O:[0,0]},areas:['AOD'],edges:['AB','BC','CD','DA','AC','BD'],legend:{AOB:'6',BOC:'9',COD:'15'},label:'Внутри трёх треугольников указаны их площади. Закрашена четвёртая часть.'};
+    default:return {points:{A:[0,0],M:[4,0],C:[10,0],B:[2.3,13],Q:[2.3,-13]},areas:['ABM','AMQ'],edges:['AB','BC','CQ','QA','AC','BM','QM'],label:'B′ — вторая вершина выкройки. Закрашена деталь ABMB′.'};
+  }
+}
+function draw(){
+  const s=getScene(), pts=Object.values(s.points).concat(s.box||[]), xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const xMin=Math.min(...xs),xMax=Math.max(...xs),yMin=Math.min(...ys),yMax=Math.max(...ys);
+  const k=Math.min(326/(xMax-xMin),188/(yMax-yMin));
+  const xy=Object.fromEntries(Object.entries(s.points).map(([v,[x,y]])=>[v,[200+(x-(xMin+xMax)/2)*k,126-(y-(yMin+yMax)/2)*k]]));
+  const svg=$('figure'); svg.replaceChildren();
+  function add(tag,attrs={},text=''){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [attr,v] of Object.entries(attrs))el.setAttribute(attr,v);el.textContent=text;svg.append(el);}
+  add('title',{id:'pictureTitle'},tasks[index].title);add('desc',{id:'pictureDesc'},s.label);
+  (s.areas||[]).forEach((a,i)=>add('polygon',{points:[...a].map(l=>xy[l].join(',')).join(' '),fill:i?'#e1b987':'#9acbb3','fill-opacity':.6}));
+  function line(a,dashed=false){const [p,q]=[...a].map(l=>xy[l]);if(p[0]===q[0]&&p[1]===q[1])return;add('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:dashed?'#8a551d':'#2c5146','stroke-width':dashed?1.8:2.5,'stroke-dasharray':dashed?'5 4':'none'});}
+  s.edges.forEach(a=>line(a));(s.guides||[]).forEach(a=>line(a,true));
+  (s.rights||[s.right].filter(Boolean)).forEach(triple=>{
+    const [a,b,c]=[...triple].map(l=>xy[l]),vec=p=>{const d=Math.hypot(p[0]-b[0],p[1]-b[1]);return [(p[0]-b[0])*9/d,(p[1]-b[1])*9/d];};
+    const [u,v]=vec(a),[w,z]=vec(c);
+    add('polyline',{points:[[b[0]+u,b[1]+v],[b[0]+u+w,b[1]+v+z],[b[0]+w,b[1]+z]].map(p=>p.join(',')).join(' '),stroke:'#1b493e','stroke-width':1.7,fill:'none'});
+  });
+  const letters={A:[-12,16],B:[12,18],C:[0,-9],D:[8,17],H:[0,24],K:[0,21],P:[0,-9],M:[-11,18],N:[10,18],O:[5,-7],Q:[0,21]};
+  const type=tasks[index].type;
+  if(type==='reflect')letters.H=[-12,-6];
+  if(type==='heights')letters.D=[0,-9];if(type==='kite'){letters.B=[0,-9];letters.C=[10,10];}
+  if(type==='parallelogram'){letters.D=[-12,0];letters.C=[12,-2];}
+  if(type==='fold'){letters.B=[0,-8];letters.C=[12,10];letters.M=[7,18];}
+  if(type==='quadrilateral'){letters.B=[-4,-9];letters.C=[11,11];}
+  if(type==='partition')letters.D=[0,24];
+  const skipped=new Set();
+  for(const [letter,p] of Object.entries(xy)){
+    if(skipped.has(letter))continue;
+    const coincident=Object.keys(xy).filter(l=>dist2(p,xy[l])<.001);
+    coincident.forEach(l=>skipped.add(l));
+    const label=coincident.map(l=>l==='Q'?'B′':l).join(' = ');
+    const [dx,dy]=letters[letter];
+    add('circle',{cx:p[0],cy:p[1],r:3.2,fill:'#245044'});add('text',{x:p[0]+dx,y:p[1]+dy,'font-size':17,'font-weight':650,'text-anchor':'middle',fill:'#193e38',stroke:'#f7faf4','stroke-width':3,'paint-order':'stroke'},label);
+  }
+  for(const [tri,n] of Object.entries(s.legend||{})){const ps=[...tri].map(c=>xy[c]);add('text',{x:ps.reduce((a,p)=>a+p[0],0)/3,y:ps.reduce((a,p)=>a+p[1],0)/3+4,'text-anchor':'middle','font-size':16,fill:'#55381c'},n);}
+  $('caption').textContent=s.label;
+  const t=tasks[index];if(t.type==='slide')$('measure').textContent='Координата H на оси AB: '+position+' (A = 0, B = 10).';
+  if(t.type==='reflect')$('measure').textContent='HK = '+(-position)+', HC = 3.';
+  if(t.type==='parallelogram')$('measure').textContent='DP = '+(position-3)+', PC = '+(14-position)+'.';
+}
+function dist2(a,b){return (a[0]-b[0])**2+(a[1]-b[1])**2;}
+function updateRecord(){
+  const s=state(), bits=[];
+  if(s.opening)bits.push('Замысел до разбора: «'+s.opening+'» (оценивает преподаватель)');
+  if(s.firstTry)bits.push('Первая проверка хода: '+s.firstTry);
+  if(s.moveOk)bits.push('Ход подтверждён '+(s.moveAlone?'самостоятельно':'после помощи или исправления'));
+  if(s.solved)bits.push('Расчёт подтверждён '+(s.calcAlone?'самостоятельно':'после помощи или исправления'));
+  if(s.help)bits.push('Открыта помощь');
+  if(s.proof)bits.push('Обоснование записано');
+  bits.push('Доказательство: '+(s.grade||'ожидает оценки'));$('record').textContent=bits.join(' · ')+'.';
+}
+function markHelp(){state().help=true;save();updateRecord();}
+function lock(){
+  const s=state();$('first').disabled=$('operation').disabled=!!s.moveOk;
+  $('answer').disabled=$('check').disabled=!!s.solved;
+  $('slider').disabled=!!s.moveOk && ['slide','reflect'].includes(tasks[index].type);
+}
+function show(){
+  $('tutor').open=false;
+  const number=Number(location.hash.slice(1));index=Number.isInteger(number)&&number>0&&number<=tasks.length?number-1:0;
+  const t=tasks[index],s=state();$('stage').value=index;$('heading').textContent=t.title;$('condition').textContent=t.given;$('question').textContent=t.question;
+  const cold=t.cold&&!s.opening&&!s.guided;$('cold').hidden=!cold;$('work').hidden=$('proofSection').hidden=!!cold;
+  $('firstLabel').textContent=t.idea||'';$('firstLabel').hidden=$('first').hidden=!Object.hasOwn(t,'first');
+  $('operationLabel').hidden=$('operation').hidden=!t.operation;
+  for(const item of ['first','operation','answer','proof','grade','opening'])$(item).value=s[item]||'';
+  $('opening').value=s.opening||s.draft||'';
+  $('openingMessage').textContent='';$('miniLabel').textContent=t.mini[0];$('miniFeedback').textContent='';$('miniAnswer').value='';$('mini').hidden=true;
+  $('helpText').textContent=s.hinted?t.hint:'';$('solution').hidden=!s.key;$('solution').textContent=t.sol;
+  $('proofLabel').textContent=t.proof;$('teacher').textContent='Спросите: «Какое основание вы сравниваете? Что остаётся постоянным при преобразовании?» Затем дайте ученику обосновать свой ход на чертеже. Число и доказательство оцениваются отдельно.';
+  $('feedback').textContent=s.solved?'Ход и расчёт проверены. Обоснуйте ответ.':'';$('feedback').className=s.solved?'ok':'';
+  $('next').hidden=!s.solved||index===tasks.length-1;
+  const settings={slide:[-4,14,3,'Передвиньте P'],reflect:[-6,-1,-1,'Разместите точку K'],parallelogram:[3,14,8,'Передвиньте P по CD']}[t.type];
+  $('lab').hidden=!settings;if(settings){const [min,max,initial,label]=settings;position=s.position??initial;Object.assign($('slider'),{min,max,step:1,value:position});$('sliderLabel').textContent=label;}
+  draw();lock();updateRecord();
+}
+function check(){
+  const t=tasks[index],s=state(),out=$('feedback'),raw=$('first').value.trim(),v=readNumber($('answer').value);
+  let moveOK=true,why='',entered='';
+  if(t.type==='reflect'){
+    entered='HK = '+(-position);moveOK=position===-3;why='Сравните расстояния C и K до H. Равны ли они?';
+  } else if(t.operation){
+    if(!$('operation').value){out.textContent='Выберите действие с площадями.';return;}
+    entered=$('operation').selectedOptions[0].textContent;moveOK=$('operation').value===t.operation;why='Покажите на чертеже обе части. Они лежат рядом или одна входит в другую?';
+  } else {
+    if(!raw){out.textContent='Сначала укажите, какую связь вы используете.';return;}
+    entered=raw;
+    if(typeof t.first==='number'){
+      moveOK=Math.abs(readNumber(raw)-t.first)<1e-9;why=index===9?'Нужно сравнить AM со всем швом AC. Из скольких равных частей состоит весь шов?':'Сверьте порядок отрезков и целую фигуру. Какая из величин сравнивается с какой?';
+    }else{
+      const normalized=raw.toUpperCase().replaceAll('А','A').replaceAll('В','B').replaceAll('Б','B').replaceAll('С','C').replaceAll(' ','');
+      moveOK=[t.first,[...t.first].reverse().join('')].includes(normalized);why='Какая прямая служит основанием или осью? Проверьте обозначения её концов.';
+    }
+    if(t.type==='slide' && !(position<0||position>10)){moveOK=false;why='Передвиньте P дальше A или B, чтобы H оказался снаружи.';}
+  }
+  if(!s.firstTry)s.firstTry=entered;
+  if(!moveOK){out.className='';out.textContent=why;s.moveError=true;save();updateRecord();return;}
+  if(!s.moveOk){s.moveOk=true;s.moveAlone=!(s.moveError||s.help);}
+  lock();
+  if(!Number.isFinite(v)){out.textContent='Ход верный. Введите числовой результат.';save();updateRecord();return;}
+  if(Math.abs(v-t.answer)>1e-9){s.calcError=true;out.className='';out.textContent='Ход верный. '+(t.error?.[v]||'Проверьте длины и единицы. Входит ли в искомую площадь один треугольник или несколько?');save();updateRecord();return;}
+  s.solved=true;s.calcAlone=!(s.calcError||s.help||s.moveError);out.className='ok';out.textContent='Ход и расчёт верны. '+(index===9?'Перенос завершён. Обоснуйте оба перехода.':'Теперь объясните свой выбор.');
+  $('next').hidden=index===tasks.length-1;lock();save();updateRecord();
+}
+tasks.forEach((v,i)=>$('stage').add(new Option((i+1)+' из 10 · '+v.title,String(i))));
+$('stage').onchange=()=>{location.hash=Number($('stage').value)+1;};window.addEventListener('hashchange',show);
+for(const id of ['first','operation','answer','proof','grade','opening'])$(id).oninput=()=>{let s=state();if(id==='opening'){s.draft=$(id).value;}else{s[id]=$(id).value;}if(['first','operation','answer'].includes(id))$('feedback').textContent='';save();updateRecord();};
+$('slider').oninput=()=>{position=Number($('slider').value);state().position=position;save();draw();};
+$('submitOpening').onclick=()=>{const v=$('opening').value.trim();if(!v){$('openingMessage').textContent='Запишите хотя бы одну связь, которую хотите проверить.';return;}state().opening=v;save();show();$('first').focus();};
+$('guide').onclick=()=>{state().guided=true;state().hinted=true;markHelp();show();};
+$('hint').onclick=()=>{state().hinted=true;markHelp();$('helpText').textContent=tasks[index].hint;};
+$('clinic').onclick=()=>{markHelp();$('mini').hidden=false;$('miniAnswer').focus();};
+$('miniCheck').onclick=()=>{if(Math.abs(readNumber($('miniAnswer').value)-tasks[index].mini[1])<1e-9){$('mini').hidden=true;$('helpText').textContent='Пример решён. Вернитесь к исходному чертежу.';$('answer').focus();}else $('miniFeedback').textContent='Проверьте результат на данных короткого примера.';};
+$('tutor').ontoggle=()=>{if($('tutor').open&&!state().solved)markHelp();};
+$('key').onclick=()=>{state().key=true;markHelp();$('solution').hidden=false;};
+$('next').onclick=()=>{if(index<tasks.length-1)location.hash=index+2;};
+$('check').onclick=check;$('answer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};
+show();
+</script></body></html>

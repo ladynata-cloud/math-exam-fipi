@@ -1,0 +1,116 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-uuqEuZuX9X6lg0ekvkY0H0q14Jk0Q5G8Pk35S9FkY/s='; style-src 'unsafe-inline'"><title>Как найти длительность поездки в минутах · MathExam</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#17372c;font:1rem/1.6 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}header,article{padding:clamp(1rem,4vw,2rem);border-radius:1rem;background:white;margin-bottom:1rem}h1,h2{line-height:1.17;overflow-wrap:anywhere}p{overflow-wrap:anywhere}.formula,.instrument{padding:.8rem;background:#e8f1e8;border-radius:.6rem}.actions{display:flex;gap:.45rem;flex-wrap:wrap;margin:.7rem 0}button{font:inherit;font-weight:650;padding:.5rem .85rem;border-radius:.45rem;border:1px solid #436d55;background:#fff;color:#17372c;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid #b45513;outline-offset:2px}button:disabled{opacity:.65}.figure{max-width:32rem}.line{height:4px;background:#345541;position:relative;margin:1.6rem .7rem}.dot{width:1rem;height:1rem;background:#b34918;border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%)}.bar{display:flex;max-width:30rem;margin:.4rem 0}.bar i{flex:1;height:1.25rem;border:1px solid #45584b;background:white}.bar .filled,.tile{background:#76ad83}.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));position:relative;max-width:min(100%,24rem)}.grid .tile{aspect-ratio:1;border:1px solid #385e42}.grid button{padding:0;min-height:32px;border-radius:0;font-size:.8rem}.grid [aria-pressed=true]{background:#19573d;color:white}.grid.halved:after{content:'';position:absolute;inset:0;background:#d87935b0;clip-path:polygon(0 0,0 100%,100% 100%);pointer-events:none}#message:not(:empty){border-left:3px solid #427555;padding-left:.7rem}[hidden]{display:none!important}</style><!-- mathexam-day-seo:start -->
+<meta name="description" content="Отметь отправление и прибытие на шкале времени. Сосчитай минуты до начала следующего часа и после него, чтобы найти длительность поездки.">
+<meta name="robots" content="noindex, follow">
+<!-- mathexam-day-seo:end --></head><body><main><nav><a href="/school-discovery/atlas/practice/">К домашним занятиям</a> · <a href="/trainers/oge-basics/units-length-time.html">Исходное занятие</a></nav><header><h1>Сколько минут в пути?</h1><p>Отметь начало и конец поездки на ленте времени.</p></header><article><h2 id="part" tabindex="-1">Задача</h2><div id="work"></div><p id="message" role="status" aria-live="polite"></p><noscript>Для управления моделью и проверки ответа включите JavaScript.</noscript></article></main><script id="payload" type="application/json">{"version":1,"slug":"clock-hour-bridge","title":"Сколько минут в пути?","goal":"Отметь начало и конец поездки на ленте времени.","cases":[{"id":"step-1","stage":"guided","prompt":"Лодка в пути с 14:45 до 15:20. Сколько минут заняла поездка?","choices":["20","35","75"],"correct":1,"hints":[{"wrong":0,"notice":"Это минуты после круглого часа.","action":"Отметь ещё участок от отправления до круглого часа."},{"wrong":2,"notice":"Если вычитать время как обычные числа, в часе получится сто минут.","action":"На ленте дойди до круглого часа и добавь оставшийся отрезок."}],"explanation":"До 15:00 прошло 15 мин, затем ещё 20 мин. Всего 15 + 20 = 35 мин.","visual":"number-line","check":{"type":"difference","minuend":"920","subtrahend":"885"},"formula":"920 − (885)","model":{"marks":[{"label":"14:45","percent":0.0},{"label":"15:00","percent":42.857142857142854},{"label":"15:20","percent":100.0}],"instruction":"Отправление 14:45, прибытие 15:20. Отметь полный час между ними и сложи два промежутка."}},{"id":"step-2","stage":"transfer","prompt":"Электричка в пути с 09:35 до 10:15. Сколько минут заняла поездка?","choices":["15","80","40"],"correct":2,"hints":[{"wrong":0,"notice":"Это минуты после круглого часа.","action":"Отметь ещё участок от отправления до круглого часа."},{"wrong":1,"notice":"Если вычитать время как обычные числа, в часе получится сто минут.","action":"На ленте дойди до круглого часа и добавь оставшийся отрезок."}],"explanation":"До 10:00 прошло 25 мин, затем ещё 15 мин. Всего 25 + 15 = 40 мин.","visual":"number-line","check":{"type":"difference","minuend":"615","subtrahend":"575"},"formula":"615 − (575)","model":{"marks":[{"label":"09:35","percent":0.0},{"label":"10:00","percent":62.5},{"label":"10:15","percent":100.0}],"instruction":"Отправление 09:35, прибытие 10:15. Отметь полный час между ними и сложи два промежутка."}},{"id":"step-3","stage":"transfer","prompt":"Автобус в пути с 11:20 до 12:05. Сколько минут заняла поездка?","choices":["45","5","85"],"correct":0,"hints":[{"wrong":1,"notice":"Это минуты после круглого часа.","action":"Отметь ещё участок от отправления до круглого часа."},{"wrong":2,"notice":"Если вычитать время как обычные числа, в часе получится сто минут.","action":"На ленте дойди до круглого часа и добавь оставшийся отрезок."}],"explanation":"До 12:00 прошло 40 мин, затем ещё 5 мин. Всего 40 + 5 = 45 мин.","visual":"number-line","check":{"type":"difference","minuend":"725","subtrahend":"680"},"formula":"725 − (680)","model":{"marks":[{"label":"11:20","percent":0.0},{"label":"12:00","percent":88.88888888888889},{"label":"12:05","percent":100.0}],"instruction":"Отправление 11:20, прибытие 12:05. Отметь полный час между ними и сложи два промежутка."}}]}</script><script>
+'use strict';
+const lab=JSON.parse(document.getElementById('payload').textContent);
+const work=document.getElementById('work'), log=document.getElementById('message'), title=document.getElementById('part');
+let at=0, results=[], mistakes=0, used=false, branch=null, depth=0, solved=false;
+function el(tag,txt){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;}
+function button(label,fn){const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;}
+function say(s){log.textContent=s;}
+function showModel(c,host){
+ const m=c.model,d=el('div');d.className='instrument';host.append(d);
+ const status=el('p');status.setAttribute('aria-live','polite');
+ const figure=el('div');figure.className='figure';
+ const tools=el('div');tools.className='actions';d.append(figure,status,tools);
+ let pos=0;
+ function move(min,max,paint,prev='Уменьшить',next='Увеличить'){
+  const left=button(prev,()=>{pos--; draw();}),right=button(next,()=>{pos++; draw();});
+  function draw(){left.disabled=pos<=min;right.disabled=pos>=max;figure.replaceChildren();paint();}
+  tools.append(left,right);draw();
+ }
+ if(c.visual==='number-line'){
+  d.prepend(el('p',m.instruction||('Передвинь точку по прямой и сравни её с исходными величинами. '+c.formula)));
+  if(m.start)pos=m.start;
+  if(m.sketch){
+   const g=m.sketch,scale=Math.min(210/Math.abs(g.width),g.height===0?Infinity:102/Math.abs(g.height));
+   const dx=g.width*scale,dy=-g.height*scale,x1=150-dx/2,x2=150+dx/2,y1=80-dy/2,y2=80+dy/2;
+   // Both axes use the same scale. r=0,1,2 builds the horizontal and vertical changes in order.
+   const ns='http://www.w3.org/2000/svg';
+   function shape(tag,atts,text){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(atts))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n;}
+   move(0,2,()=>{
+    const svg=shape('svg',{viewBox:'0 0 300 165',role:'img','aria-label':'Касательная через A и B, этап '+pos,'data-slope-step':pos});
+    svg.style.width='100%';
+    const stroke=(xa,ya,xb,yb,color,kind)=>svg.append(shape('line',{x1:xa,y1:ya,x2:xb,y2:yb,stroke:color,'stroke-width':kind?3:2,'data-segment':kind||'tangent'}));
+    stroke(x1,y1,x2,y2,'#365e52','');
+    if(pos>=1)stroke(x1,y1,x2,y1,'#915215','dx');
+    if(pos===2)stroke(x2,y1,x2,y2,'#2a638a','dy');
+    for(const [x,y,name] of [[x1,y1,'A'],[x2,y2,'B']]){
+     svg.append(shape('circle',{cx:x,cy:y,r:3.3,fill:'#173c34'}));
+     svg.append(shape('text',{x:x-5,y:y-8,'font-size':12,fill:'#173c34'},name));
+    }
+    if(pos>=1)svg.append(shape('text',{x:(x1+x2)/2,y:y1+(dy<0?17:-7),'font-size':11,'text-anchor':'middle',fill:'#713d14'},'Δx = '+g.dx));
+    if(pos===2)svg.append(shape('text',{x:x2+(dx>0?-5:5),y:(y1+y2)/2+2,'font-size':11,'text-anchor':dx>0?'end':'start',fill:'#174f70'},'Δy = '+g.dy));
+    figure.append(svg);const a='A('+g.a.join('; ')+')',b='B('+g.b.join('; ')+')',turn='('+g.b[0]+'; '+g.a[1]+')';
+    status.textContent=pos===0?'Начало в '+a+'. Конец в '+b+'. Сначала пройди горизонтально.':pos===1?
+      'Из '+a+' в '+turn+'. Горизонтальный шаг Δx = '+g.dx+'.':
+      'Из '+turn+' в '+b+'. Вертикальный шаг Δy = '+g.dy+'. Для наклона раздели Δy на Δx.';
+   },'На шаг назад','Построить следующий шаг');
+   return;
+  }
+  move(0,m.marks.length-1,()=>{
+   const line=el('div');line.className='line';const dot=el('span');dot.className='dot';dot.style.left=m.marks[pos].percent+'%';line.append(dot);figure.append(line);
+   status.textContent='Точка '+m.marks[pos].label+' · от '+m.marks[0].label+' до '+m.marks.at(-1).label;
+  },'Влево','Вправо');
+ }else if(c.visual==='balance'){
+  d.prepend(el('p','Выбирай пробное значение x и сравнивай стороны исходного равенства.'));
+  move(0,m.values.length-1,()=>{const [x,l,r]=m.values[pos];figure.append(el('strong',l+'   |   '+r));status.textContent='При x = '+x+' слева '+l+', справа '+r;});
+ }else if(c.visual==='fraction-bars'){
+  d.prepend(el('p',m.instruction||('Одна полоска — одно целое. Добавляй равные доли. '+c.formula)));
+  move(0,2*m.parts,()=>{for(let j=0;j<2;j++){const bar=el('div');bar.className='bar';for(let i=0;i<m.parts;i++){const piece=el('i');if(j*m.parts+i<pos)piece.className='filled';bar.append(piece);}figure.append(bar);}status.textContent='Закрашено '+pos+'/'+m.parts+' целого.';},'Убрать долю','Добавить долю');
+ }else if(m.total){
+  d.prepend(el('p','Клетка — одна равновозможная упорядоченная пара. '+(m.event||'Отметь благоприятные исходы.')));
+  const grid=el('div');grid.className='grid';grid.style.setProperty('--cols',m.columns);figure.append(grid);
+  const chosen=new Set();const update=()=>{status.textContent='Отмечено '+chosen.size+' из '+m.total+'.';};update();
+  for(let k=1;k<=m.total;k++){const label=m.labels?m.labels[k-1]:String(k);const cell=button(label,()=>{if(chosen.has(k))chosen.delete(k);else chosen.add(k);cell.setAttribute('aria-pressed',String(chosen.has(k)));update();});cell.setAttribute('aria-pressed','false');cell.setAttribute('aria-label','Исход '+label);grid.append(cell);}
+ }else{
+  d.prepend(el('p',m.triangle?'Дострой прямоугольник до нужной высоты. Диагональ делит его на два равных треугольника.':'В одном ряду '+m.columns+' клеток. Собирай прямоугольник полными рядами.'));
+  move(0,m.rows||12,()=>{
+   const grid=el('div');grid.className='grid';grid.style.setProperty('--cols',m.columns);
+   for(let n=0;n<pos*m.columns;n++){const cell=el('i');cell.className='tile';grid.append(cell);}
+   if(m.triangle&&pos)grid.classList.add('halved');figure.append(grid);
+   status.textContent='Основание '+m.columns+', высота '+pos+'. Клеток '+m.columns*pos+(m.triangle?' · половина '+(m.columns*pos/2):'')+'.';
+  },'Убрать ряд','Добавить ряд');
+ }
+}
+function render(focus=false){
+ work.replaceChildren();say('');branch=null;depth=0;mistakes=0;used=false;solved=false;
+ if(at===lab.cases.length){
+  title.textContent='Результат';const list=el('ol');for(const [i,r] of results.entries())list.append(el('li','Задача '+(i+1)+' · '+r));
+  work.append(list);work.append(button('Пройти заново',()=>{at=0;results=[];render(true);}));
+  if(focus)title.focus();return;
+ }
+ const c=lab.cases[at];title.textContent=(at===0?'Разбор':'Самостоятельная задача '+at)+' · '+(at+1)+' из '+lab.cases.length;
+ work.append(el('p',c.prompt));if(at===0){const f=el('p',c.formula);f.className='formula';work.append(f);}
+ const model=el('div'),toggle=button('Открыть модель',()=>{used=true;toggle.hidden=true;showModel(c,model);});
+ work.append(toggle,model);if(at===0){toggle.hidden=true;showModel(c,model);}
+ const opts=el('div');opts.className='actions';work.append(opts);
+ const hint=button('Первая подсказка',()=>{
+  if(!branch||solved)return;used=true;
+  say(depth===0?branch.notice:branch.action);depth++;hint.textContent='Вторая подсказка';hint.hidden=depth>=2;
+ });
+ hint.hidden=true;
+ function choose(i){
+   if(i===-1){mistakes++;say('Эта запись не равна корню или числовому ответу задания. Проверь вычисление.');return;}
+   if(solved)return;
+   if(i!==c.correct){mistakes++;branch=c.hints.find(h=>h.wrong===i);depth=0;hint.hidden=false;hint.textContent='Первая подсказка';
+    say('Этот ответ не подходит. Можно проверить свой шаг или открыть подсказку.');return;}
+   solved=true;Array.from(opts.children).forEach(x=>x.disabled=true);hint.hidden=true;toggle.hidden=true;say(c.explanation);
+   results.push(at===0?'с разбором':used?'с помощью':mistakes?'после исправления':'с первой попытки');
+   const next=button(at===lab.cases.length-1?'Посмотреть результат':'Следующая задача',()=>{at++;render(true);});work.append(next);next.focus();
+ }
+ for(const [i,answer] of c.choices.entries())opts.append(button(answer,()=>choose(i)));
+ if(c.check.type==='fraction'){
+   const form=el('form'), label=el('label','Или запиши свою дробь '), field=el('input'),submit=el('button','Проверить дробь');
+   field.name='fraction';field.required=true;field.maxLength=100;label.append(field);form.append(label,submit);work.append(form);
+   function frac(s){s=s.trim().replace(/−/g,'-').replace(',','.');let m=/^([+-]?)([0-9]+)(?:[.]([0-9]+))?$/.exec(s);
+    if(m){const tail=m[3]||'';return [BigInt((m[1]==='-'?'-':'')+m[2]+tail),10n**BigInt(tail.length)];}
+    m=/^([+-]?[0-9]+)\s*\/\s*([+-]?[0-9]+)$/.exec(s);if(!m||BigInt(m[2])===0n)return null;return [BigInt(m[1]),BigInt(m[2])];}
+   form.addEventListener('submit',e=>{e.preventDefault();if(solved)return;const a=frac(field.value);if(!a){say('Запиши число или дробь, например 3/8.');return;}
+    choose(c.choices.findIndex(v=>{const b=frac(v);return b&&a[0]*b[1]===a[1]*b[0];}));if(solved){field.disabled=true;submit.disabled=true;}});
+ }
+ work.append(hint);if(focus)title.focus();
+}
+render();
+</script></body></html>

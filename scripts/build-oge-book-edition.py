@@ -55,11 +55,13 @@ REMOVED = {
     "assets/assistant/navigator-widget.js",
     "assets/assistant/widget.css",
     "assets/oge-fractions-return.js",
+    "trainers/oge-basics/fraction-strips.js",
     # Live prerequisite detours may leave the fixed inventory. They are public
     # navigation, like the navigator above; the original in-trainer help stays.
     "trainers/oge-basics/skill-support.js",
     "trainers/oge-basics/skill-support.css",
     "ege-baza/return-to-course.js", "learning/practice-entry.js",
+    "trainers/oge-basics/percentages/percent-part-entry.js",
     "trainers/learning-bridge.js", "trainers/oge-learning.js",
     "trainers/task19-board-session.js", "trainers/oge-geometry-board-mode.js",
     "trainers/oge-geometry-board.js",
@@ -108,7 +110,134 @@ def local_path(source, reference):
     return file_path(target.path)
 
 
+# The school-journey pilot belongs to the live site, not the fixed-edition
+# entry. Restore exactly the reviewed predecessor; fail on partial or
+# unexpected live-pilot markup instead of silently stripping other lessons.
+PUBLIC_SCHOOL_HOME_INCLUDES = "<link rel=\"stylesheet\" href=\"/assets/school-journey-home.css\">\n<script defer src=\"/learning/division-course-map.js?v=multiplication-complete-20261019\"></script>\n<script defer src=\"/learning/preparation-map.js?v=multiplication-complete-20261019\"></script>\n<script defer src=\"/learning/school-journey.js?v=20261124-pilot3\"></script>\n<script defer src=\"/assets/school-journey-home.js?v=20261125-pilot4\"></script>\n"
+PUBLIC_SCHOOL_HOME_SECTION = "<section class=\"section sj\" id=\"learning-journey\" aria-labelledby=\"sj-heading\"><div class=\"container\">\n  <p class=\"kicker\">Бесплатно · Без обязательной регистрации</p>\n  <h2 id=\"sj-heading\">Мой маршрут по математике</h2>\n  <p>Выберите цель и текущую тему. Можно начинать с любой точки, возвращаться к основам и продолжать работу в знакомом курсе.</p>\n  <p class=\"sj-note\">Первая версия общей карты. Короткие пробы помогают выбрать занятие; они не заменяют полную диагностику. Старшие темы пока соединены ссылками на действующие курсы.</p>\n  <div id=\"sj-fallback\" role=\"navigation\" aria-label=\"Быстрые переходы к учебным курсам\"><p><strong>Быстрые переходы:</strong> <a href=\"/foundations/\">Основы</a> · <a href=\"/equations/linear-pilot/\">Уравнения</a> · <a href=\"/geometry-course/\">Геометрия</a> · <a href=\"/courses/\">Курсы по классам</a> · <a href=\"/oge/\">ОГЭ</a> · <a href=\"/ege-baza/\">ЕГЭ база</a> · <a href=\"/ege-profil/\">ЕГЭ профиль</a></p></div>\n  <div id=\"sj-details\" hidden>\n    <div class=\"sj-controls\">\n      <label>Моя цель<select id=\"sj-goal\"></select></label>\n      <label>Тема, с которой хочу начать<select id=\"sj-topic\"></select></label>\n    </div>\n    <div class=\"sj-columns\">\n      <div class=\"sj-card\">\n        <h3 id=\"sj-title\"></h3><p>Открыть действующие учебные материалы:</p><ul id=\"sj-resources\"></ul>\n        <div id=\"sj-before-wrap\"><p>Если здесь трудно, можно проверить:</p><ul id=\"sj-before\"></ul></div>\n        <p id=\"sj-probe-note\"></p><form id=\"sj-probe\" novalidate></form>\n        <div id=\"sj-result\" role=\"status\" aria-live=\"polite\" hidden></div>\n      </div>\n      <div class=\"sj-card\">\n        <h3>Рекомендуемая последовательность</h3><p>Это не обязательные ступени. Можно выбрать любую тему и сразу перейти к экзамену или учебнику.</p>\n        <details><summary>Показать карту тем для моей цели</summary><ol id=\"sj-map\"></ol></details>\n        <p id=\"sj-target\"></p><p id=\"sj-storage\" class=\"sj-note\"></p>\n        <p><a href=\"/trainers/oge-basics/multiplication-division/arzhenikov-map.html#journey\">Открыть пространственную карту Арженикова</a></p>\n      </div>\n    </div>\n  </div>\n</div></section>\n"
+PUBLIC_SCHOOL_HOME_CTA = "<a class=\"btn\" href=\"#learning-journey\">Найти свой учебный маршрут</a><a class=\"btn secondary\" href=\"/trainers/\">Выбрать тренажёр</a>"
+BOOK_HOME_CTA = "<a class=\"btn\" href=\"/trainers/\">Выбрать тренажёр</a>"
+# Exact public hero preceding the school journey (85a99711:index.html).
+BOOK_HOME_HERO = '''<section class="hero" aria-labelledby="math-heading"><div class="container">
+  <div class="hero-inner">
+    <p class="kicker">5–11 классы · Бесплатно · В своём темпе</p>
+    <h1 id="math-heading">Тренажёры по математике</h1>
+    <p class="lead">От деления столбиком до ОГЭ и ЕГЭ.<br>Выберите тему, разберите пример и попробуйте сами.</p>
+    <div class="actions"><a class="btn" href="/trainers/">Выбрать тренажёр</a><a class="btn secondary" href="/foundations/">Начать с основ</a></div>
+  </div>
+</div></section>
+'''
+PILOT_WORKSHOP_LINK = '    <p><a href="/school-discovery/">Попробовать мастерскую дробей</a></p>\n'
+WORKSHOP_BOUNDARIES = (
+    "<!-- school-home:assets-start -->", "<!-- school-home:assets-end -->",
+    "<!-- school-home:hero-start -->", "<!-- school-home:hero-end -->",
+)
+PUBLIC_SCHOOL_HOME_ASSETS = {
+    "assets/home-topic-picker.css",
+    "assets/home-topic-picker.js",
+    "assets/school-discovery-carousel.css",
+    "assets/school-discovery-carousel.js",
+    "assets/school-discovery-model.css",
+    "assets/school-discovery.js",
+    "assets/school-journey-home.css",
+    "assets/school-journey-home.js",
+    "learning/division-course-map.js",
+    "learning/preparation-map.js",
+    "learning/school-journey.js",
+}
+
+
+def restore_book_home_hero(text):
+    if "school-home:" in text:
+        lines = re.findall(r"^.*school-home:.*\n?", text, re.M)
+        if lines != [line + "\n" for line in WORKSHOP_BOUNDARIES]:
+            raise ValueError("Public school workshop has malformed fixed-book boundaries")
+        assets_start, assets_end, hero_start, hero_end = lines
+        before_assets, rest = text.split(assets_start)
+        assets, rest = rest.split(assets_end)
+        between, rest = rest.split(hero_start)
+        hero, after_hero = rest.split(hero_end)
+        if (not assets or any("assets/school-discovery" not in line for line in assets.splitlines())
+                or '<main id="main-content">' not in between or hero.count("<section") != 1
+                or not hero.startswith('<section class="hero"') or not hero.endswith('</section>\n')):
+            raise ValueError("Public school workshop boundaries encompass unexpected content")
+        text = before_assets + between + BOOK_HOME_HERO + after_hero
+    else:
+        # The opt-in pilot used this one extra link inside the old hero.
+        text = text.replace(PILOT_WORKSHOP_LINK, "", 1)
+    if "school-discovery" in text or "school-home:" in text:
+        raise ValueError("Public school workshop has additional references; review before packaging")
+    return text
+
+
+PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">\n'
+                        '<script defer src="/assets/home-topic-picker.js?v=20261204"></script>\n')
+PUBLIC_PICKER_MENU = '<a href="/trainers/" data-home-view>Все тренажёры</a>'
+PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-labelledby="home-view-title" hidden>
+  <header class="home-view-bar">
+    <div class="container">
+      <h2 id="home-view-title" class="home-view-sr" tabindex="-1"></h2>
+      <nav aria-label="Возврат к тренажёрам">
+        <a href="#vybor">К выбору тренажёра</a>
+        <a id="home-view-back" href="#vybor" hidden>Назад к теме</a>
+      </nav>
+      <a id="home-view-link" target="_blank" rel="noopener">Открыть в новой вкладке</a>
+    </div>
+  </header>
+  <div id="home-view-stage"></div>
+</section>
+'''
+PUBLIC_PICKER_START = '<div class="container home-picker" id="home-picker">\n'
+PUBLIC_PICKER_END = '<nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>\n  </div>\n</div>\n'
+PUBLIC_PICKER_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
+
+
+def strip_public_topic_picker(text):
+    markers = ('home-picker', 'home-topic-picker', 'home-viewer', 'data-home-view')
+    if not any(marker in text for marker in markers):
+        return text, False
+    error = "Public school journey changed; review the topic picker before packaging"
+    for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_ASSETS, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
+        if text.count(marker) != 1:
+            raise ValueError(error)
+    start = text.index(PUBLIC_PICKER_START)
+    end = text.index(PUBLIC_PICKER_END) + len(PUBLIC_PICKER_END)
+    # The reviewed block may be stripped only in its original order and exact bytes.
+    if hashlib.sha256(text[start:end].encode('utf-8')).hexdigest() != PUBLIC_PICKER_SHA:
+        raise ValueError(error)
+    restored = (text[:start] + text[end:]).replace(PUBLIC_PICKER_ASSETS, '', 1)
+    restored = restored.replace(PUBLIC_PICKER_VIEWER, '', 1)
+    restored = restored.replace(PUBLIC_PICKER_MENU, PUBLIC_PICKER_MENU.replace(' data-home-view', ''), 1)
+    if any(marker in restored for marker in markers):
+        raise ValueError(error)
+    return restored, True
+
+
+def strip_public_school_home(text):
+    text, removed_picker = strip_public_topic_picker(text)
+    markers = ('id="learning-journey"', 'href="#learning-journey"',
+               "assets/school-journey-home.", "learning/school-journey.js",
+               "learning/preparation-map.js", "learning/division-course-map.js")
+    if not any(marker in text for marker in markers):
+        return restore_book_home_hero(text)
+    required = (PUBLIC_SCHOOL_HOME_INCLUDES, PUBLIC_SCHOOL_HOME_SECTION)
+    if not removed_picker:
+        required += (PUBLIC_SCHOOL_HOME_CTA,)
+    for block in required:
+        if text.count(block) != 1:
+            raise ValueError("Public school journey changed; review the fixed-book boundary")
+    text = text.replace(PUBLIC_SCHOOL_HOME_INCLUDES, "", 1)
+    text = text.replace(PUBLIC_SCHOOL_HOME_SECTION, "", 1)
+    if not removed_picker:
+        text = text.replace(PUBLIC_SCHOOL_HOME_CTA, BOOK_HOME_CTA, 1)
+    if any(marker in text for marker in markers):
+        raise ValueError("Public school journey has additional references; review before packaging")
+    return restore_book_home_hero(text)
+
+
 def sanitize(source, text, edition):
+    if source == "index.html":
+        text = strip_public_school_home(text)
     # External font services are decoration, not a learning dependency. Existing
     # system font fallbacks remain in each stylesheet.
     def script(match):
@@ -138,6 +267,13 @@ def sanitize(source, text, edition):
             raise ValueError("Public skill-support loader changed; review before packaging")
         text = text.replace(PUBLIC_SKILL_SUPPORT_LOADER, "", 1)
     if source == "trainers/oge-basics/learning-loader.js":
+        # The reviewed guided practice is a live-site feature, not a fixed book dependency.
+        # Restore the exact previous standalone loader; reject changed variants.
+        public_fraction_guided = " }catch(_){}\n // Scoped enhancement: leave all other routes, book editions and the saved bank unchanged.\n if(location.pathname==='/trainers/oge-basics/fraction-common-denominator.html'&&window.self===window.top&&!window.MathExamBookEdition&&new URLSearchParams(location.search).get('board')!=='1'){\n  try{await script('fraction-guided.js?v=20261130-guided');}catch(_){}\n }\n })();"
+        if "fraction-guided.js" in text:
+            if text.count(public_fraction_guided) != 1:
+                raise ValueError("Public fraction guided loader changed; review before packaging")
+            text = text.replace(public_fraction_guided, " }catch(_){} })();", 1)
         marker = "document.documentElement.classList.add('learning-remediation-mode');"
         if marker not in text:
             raise ValueError("Standalone loader boundary changed; review before packaging")

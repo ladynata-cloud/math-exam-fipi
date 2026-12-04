@@ -124,6 +124,71 @@ async function open(page, relative) {
   const response = await page.goto(origin + '/trainers/oge-basics/' + relative, {waitUntil:'load'});
   assert.equal(response.status(), 200, relative + ' is available');
 }
+async function percentPartEntry(page) {
+  const relative = 'percentages/percent-of-number-and-whole.html';
+  await page.evaluate(() => localStorage.removeItem('ogeBasicsPercentParts.v2'));
+  await open(page, relative + '?start=part');
+  const model = page.locator('.part-intro-strip');
+  await model.waitFor();
+  await page.locator('body[data-basics-standalone="percent"]').waitFor();
+  assert.equal(await model.locator('.part-intro-quarters span').count(), 4);
+  assert.match(await page.locator('#p-q .prompt').innerText(), /80 тетрадей/);
+  const input = page.locator('#practice-in');
+  const feedback = page.locator('#p-fb');
+  for (const control of [input, page.locator('#p-check')]) {
+    const box = await control.boundingBox();
+    assert(box && box.y >= 0 && box.y + box.height <= 640, 'first action is visible on a short phone');
+  }
+  for (const [value, expected] of [['25', /четырёх равных частей/], ['60', /три светлые части/]]) {
+    await input.fill(value);
+    await input.press('Enter');
+    assert(await feedback.isVisible());
+    assert.match(await feedback.innerText(), expected);
+  }
+  await noOverflow(page, 'percentage quarter model');
+  await input.fill('20');
+  await page.locator('#p-check').click();
+  assert.match(await feedback.innerText(), /с поддержкой/);
+  assert.equal(await page.locator('#s-sup').textContent(), '1');
+  assert.equal(await page.locator('#s-ind').textContent(), '0');
+  await page.locator('#p-next').click();
+  assert.equal(await model.count(), 0);
+  assert.equal(await page.locator('#p-badge').textContent(), 'Процент от числа');
+  const numbers = (await page.locator('#p-q .prompt b').allTextContents()).map(parseFloat);
+  assert.equal(numbers.length, 2);
+  await input.fill(String(numbers[0] * numbers[1] / 100).replace('.', ','));
+  await input.press('Enter');
+  assert.equal(await page.locator('#s-ind').textContent(), '1');
+  await page.reload();
+  await page.locator('body[data-basics-standalone="percent"]').waitFor();
+  assert.equal(await model.count(), 0, 'completed introduction is not replayed for credit');
+  assert.equal(await page.locator('#p-badge').textContent(), 'Процент от числа');
+  await page.evaluate(() => {
+    const key = 'ogeBasicsPercentParts.v2';
+    const old = JSON.parse(localStorage.getItem(key));
+    delete old.partIntroDone;
+    old.streak.part = 2;
+    localStorage.setItem(key, JSON.stringify(old));
+  });
+  await page.reload();
+  await page.locator('body[data-basics-standalone="percent"]').waitFor();
+  assert.equal(await model.count(), 0, 'an existing series continues with an independent problem');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('ogeBasicsPercentParts.v2')).streak.part), 2);
+  await open(page, relative);
+  await page.locator('body[data-basics-standalone="percent"]').waitFor();
+  assert.equal(await model.count(), 0);
+  assert.equal(await page.locator('html.percent-part-entry').count(), 0);
+
+  await page.route('**/percent-part-entry.js', route => route.abort());
+  try {
+    await open(page, relative + '?start=part');
+    await page.locator('#practice-in').waitFor();
+    assert.equal(await model.count(), 0);
+    assert.equal(await page.locator('#p-badge').textContent(), 'Процент от числа');
+    assert(await page.locator('#p-check').isEnabled(), 'native practice works when the model cannot load');
+  } finally { await page.unroute('**/percent-part-entry.js'); }
+}
+
 async function noOverflow(page, label) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     label + ': no horizontal page overflow at ' + page.viewportSize().width);
@@ -155,6 +220,44 @@ async function shot(page, name) {
 }
 function activeFrame(page) { return page.locator('.bh-frame:visible'); }
 function helper(page) { return page.locator('.bh-toggle:visible').first(); }
+
+
+async function guidedCommonDenominator(page) {
+  await open(page, 'fraction-common-denominator.html');
+  await page.locator('#fraction-guided').waitFor({state:'visible'});
+  assert.equal(await page.locator('#fraction-guided .fg-expression .fg-frac').count(), 2);
+  const check = () => page.locator('#fg-check').click();
+  const fill = (name,value) => page.locator('#fg-'+name).fill(String(value));
+  await page.locator('#fg-select').selectOption('1'); // 7/8 − 5/6
+  await page.locator('[data-prime="3"]').click();
+  assert.match(await page.locator('#fg-feedback').innerText(), /не делится/);
+  for (const [divisor,quotient] of [[2,4],[2,2],[2,1],[2,3],[3,1]]) {
+    await page.locator('[data-prime="'+divisor+'"]').click();
+    await fill('quot',quotient);
+    await page.locator('#fg-quot').press('Enter');
+  }
+  await check();
+  assert.match(await page.locator('#fg-feedback').innerText(), /остались/);
+  await page.locator('[data-pair-side="0"][data-pair-index="0"]').click();
+  await page.locator('[data-pair-side="1"][data-pair-index="0"]').click();
+  await check();
+  await page.locator('[data-chip]:not([disabled])').click();
+  await fill('lcm',24); await check();
+  await fill('m',3); await fill('k',4); await check();
+  await fill('u',21); await fill('v',20); await check();
+  await fill('n',1); await check();
+  assert.match(await page.locator('#fraction-guided h2').innerText(), /Пример решён/);
+  await noOverflow(page,'guided common denominator');
+  await page.locator('#fg-toggle').click();
+  await page.locator('#practicePrompt').waitFor({state:'visible'});
+  assert(await page.locator('#practicePrompt .fg-frac').count()>0);
+  const original=page.locator('#practiceAnswer input');
+  await original.fill('7/');
+  await page.locator('#fg-toggle').click();
+  assert(await page.locator('#fraction-guided').isVisible());
+  await page.locator('#fg-toggle').click();
+  assert.equal(await original.inputValue(),'7/');
+}
 
 async function fractionControls(page, pointerAction = 'click') {
   const activate = button => pointerAction === 'tap' ? button.tap() : button.click();
@@ -265,6 +368,42 @@ async function retainDraftInHelp(page, {name, route, answer, prompt, practice, p
   if (verifyAccepted) await verifyAccepted();
   reports.push({scenario:name, width:page.viewportSize().width, retainedMainDraft:true});
   return {input, beforePrompt};
+}
+
+async function useQuotientRuler(page) {
+  await open(page, 'multiplication-division/long-division-quotient-digit.html');
+  await helper(page).waitFor();
+  const buttons = page.locator('#multiples button');
+  assert.equal(await buttons.count(), 10);
+  for (const tick of await buttons.all()) await hitTarget(tick, 'Ruler tick');
+  const target = page.locator('#partialValue');
+  const targetNumber = Number(await target.innerText());
+  const divisor = Number(await page.locator('#divisorDisplay').innerText());
+  const digit = Math.floor(targetNumber / divisor);
+  const bounds = await Promise.all([target, buttons.nth(0), buttons.nth(9)].map(node => node.boundingBox()));
+  const center = rect => rect.x + rect.width / 2;
+  const gap = (center(bounds[2]) - center(bounds[1])) / 9;
+  assert(Math.abs(center(bounds[0]) - center(bounds[1]) - targetNumber / divisor * gap) < 1);
+  await noOverflow(page, 'Quotient ruler');
+  await shot(page, 'quotient-ruler-' + page.viewportSize().width);
+  const wrong = digit === 9 ? 8 : digit + 1;
+  await buttons.nth(wrong).click();
+  assert(await page.locator('#feedback.bad').isVisible());
+  assert.equal(await page.locator('#quotientDisplay').innerText(), '?');
+  await helper(page).click();
+  const lastTick = await buttons.last().boundingBox(), helpPanel = await page.locator('.bh-panel:visible').boundingBox();
+  assert(helpPanel.y >= lastTick.y + lastTick.height, 'Opening hints leaves the ruler above them');
+  await helper(page).click();
+  await buttons.nth(digit).press('Enter');
+  assert.equal(await page.locator('#quotientDisplay').innerText(), String(digit));
+  const answer = page.locator('#answerArea input');
+  await answer.fill(String(digit * divisor));
+  await answer.press('Enter');
+  assert(await page.locator('#writtenProduct').isVisible());
+  await answer.fill(String(targetNumber % divisor));
+  await answer.press('Enter');
+  assert.equal(await page.locator('#writtenRemainder').innerText(), String(targetNumber % divisor));
+  assert(await page.locator('#feedback.good').isVisible());
 }
 
 async function chooseLegacyQuotientDigit(page) {
@@ -445,6 +584,7 @@ async function supplementalDivisionContracts(page) {
   try {
     browser = await chromium.launch({headless:true,
       ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {})});
+    await require('./fraction-strips.browser.cjs').checkFractionStripRoutes(browser);
     const routePage = await browser.newPage({viewport:{width:1280,height:900}});
     routePage.on('pageerror', error => errors.push({route:routePage.url(),message:error.message}));
     for (const relative of contextualRoutes) {
@@ -463,9 +603,12 @@ async function supplementalDivisionContracts(page) {
       page.on('pageerror', error => errors.push({width,route:page.url(),message:error.message}));
       try {
         await fractionControls(page);
+        await guidedCommonDenominator(page);
         await retainDraftInHelp(page, {name:'order', route:'order-of-operations.html',
           answer:'#practiceAnswer input', prompt:'#practicePrompt', practice:'#view-practice'});
         await deepHelp(page);
+        await percentPartEntry(page);
+        await useQuotientRuler(page);
         await retainDraftInHelp(page, {name:'legacy-division', route:'multiplication-division/long-division-one-digit.html',
           answer:'#answerArea input', prompt:'#taskTitle', practice:'#view-practice', prepare:chooseLegacyQuotientDigit});
         await retainDraftInHelp(page, {name:'managed-public', route:'multiplication-division/course-first-part.html',
