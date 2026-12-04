@@ -208,7 +208,7 @@ test('each published audience entry has an attributable visit only for the match
   for (const route of routes) {
     const source = route.searchParams.get('utm_source');
     const variant = route.searchParams.get('utm_content');
-    assert.equal(route.hash, '#start-' + variant);
+    assert.equal(route.hash, '#start-' + (variant === 'profile_vectors' ? 'profile' : variant));
     pairs.add(source + '/' + variant);
     let run = boot({url:route.href});
     assert.deepEqual(Object.entries(run.calls.find(c => c[1] === 'params')[2]),
@@ -221,19 +221,41 @@ test('each published audience entry has an attributable visit only for the match
     assert.equal(run.tags.length, 0);
     assert.deepEqual(run.calls, []);
   }
-  assert.equal(pairs.size, 16);
+  assert.equal(pairs.size, 18);
+  for (const source of ['avito', 'vk_services']) {
+    assert(pairs.has(source + '/profile'));
+    assert(pairs.has(source + '/profile_vectors'));
+  }
 });
 
+test('the vectors creative is limited to the two December listings, without free text', () => {
+  const campaign = 'https://mathexam.space/lessons/?utm_source=avito&utm_medium=listing&utm_campaign=dec7_math&utm_content=profile_vectors';
+  for (const url of [campaign.replace('avito', 'vk_parents'), campaign.replace('dec7_math', 'unknown'),
+    campaign.replace('listing', 'private'), campaign + '&utm_content=profile_vectors',
+    campaign + '_private', campaign + '&answer=private', campaign.replace('/lessons/', '/topics/sechenie-kuba/'),
+    'https://mathexam.space/lessons/?utm_source=avito&utm_content=profile_vectors']) {
+    const run = boot({url: url + '#start-profile'});
+    assert.equal(run.tags.length, 0);
+    assert.deepEqual(run.calls, []);
+  }
+  const matched = boot({url: campaign + '#start-profile'});
+  assert.deepEqual(matched.calls.filter(call => call[1] === 'params').map(call => Object.entries(call[2])),
+    [[['placement_source','avito'], ['placement_variant','profile_vectors']]]);
+  assert.equal(matched.calls.find(call => call[1] === 'hit')[2], 'https://mathexam.space/lessons/');
+  const otherCard = boot({url: campaign + '#start-hard'});
+  assert.deepEqual(Object.entries(otherCard.calls.find(call => call[1] === 'params')[2]), [['placement_source','avito']]);
+});
 
 test('eight campaign invitations count a contact section visit and keep draft content private', () => {
   const page = 'https://mathexam.space/lessons/';
   const b = boot({url:page});
   const codes = ['school56','gaps','oge','base','profile','hard','geometry','format'];
   for (const code of codes) b.click(page + '#contact-start-' + code, {placement:'content'});
+  b.click(page + '#contact-vectors', {placement:'content'});
   for (const url of [page + '#contact-start-PRIVATE', page + '#contact-start-oge-extra',
     'https://example.com/lessons/#contact-start-oge', 'mailto:nata4os@bk.ru?body=PRIVATE']) b.click(url);
   const goals = b.goals().slice(1);
-  assert.equal(goals.length, codes.length);
+  assert.equal(goals.length, codes.length + 1);
   for (const call of goals) {
     assert.equal(call[2], 'lesson_details_click');
     assert.equal(call[3].destination, 'contact_section');

@@ -259,6 +259,11 @@ async function responsiveCase(browser, width) {
     assert.equal(await firstPart.getAttribute('href'), '/exam-lab/rescue.html?from=lessons');
     assert(await profile.getByRole('link', {name:/Вторая часть.*второй угол/}).isVisible());
     assert.equal(await page.locator('#exam-samples').isVisible(), false);
+    await page.goto(base + '/lessons/?utm_source=avito&utm_medium=listing&utm_campaign=dec7_math&utm_content=profile_vectors#start-profile');
+    assert.equal(await profile.getByRole('link', {name:'Спросить преподавателя о задаче № 13'}).getAttribute('href'), '#contact-start-profile');
+    await profile.getByRole('link', {name:'Спросить преподавателя о задаче № 2'}).click();
+    assert(await page.locator('#contact-vectors').isVisible());
+    assert.match(await page.locator('#contact-vectors').innerText(), /координатами/);
     await fits(page, 'profile campaign ' + width);
     await page.goto(base + '/lessons/', {waitUntil:'load'});
     await inViewport(page, '#hero-title', 'initial heading');

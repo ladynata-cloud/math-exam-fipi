@@ -20,6 +20,13 @@
     ['/lessons/', 'vk_services', 'ege_profile_b']
   ];
 
+  // Both December profile ads share one landing card. Only the fixed creative
+  // code distinguishes the vectors example from the existing trigonometry ad.
+  function listingCard(content) {
+    if (content === 'profile_vectors') return 'profile';
+    return entryCodes.indexOf(content) >= 0 ? content : '';
+  }
+
   // The actual tag's initial configuration request uses the browser's entry
   // URL and referrer. The explicit hit below cannot sanitize that request.
   function campaignQueryIsPublic(url, path) {
@@ -35,10 +42,10 @@
       return item[0] === path && item[1] === source && item[2] === content;
     }) || (path === '/lessons/' && (source === 'avito' || source === 'vk_services') && entryCodes.indexOf(content) >= 0);
     return keys.length === 4 && path === '/lessons/' && (source === 'avito' || source === 'vk_services') &&
-      params.get('utm_medium') === 'listing' && params.get('utm_campaign') === 'dec7_math' && entryCodes.indexOf(content) >= 0;
+      params.get('utm_medium') === 'listing' && params.get('utm_campaign') === 'dec7_math' && !!listingCard(content);
   }
   function topicContact(hash) {
-    return entryCodes.some(function (code) { return hash === '#contact-start-' + code; }) ||
+    return hash === '#contact-vectors' || entryCodes.some(function (code) { return hash === '#contact-start-' + code; }) ||
       /^#contact-demo-(balance|pythagoras|division|proportion|oge25|profile18)$/.test(hash);
   }
   var publicScenes = /^(?:\?discovery=(?:fractions|decimal|percent|balance|pythagoras|section3d|probability))?$/;
@@ -119,8 +126,9 @@
           return item[0] === page && item[1] === source && item[2] === content[0];
         });
         if (variant) params.placement_variant = variant[2];
+        var card = listingCard(content[0]);
         if (page === '/lessons/' && (source === 'avito' || source === 'vk_services') &&
-            entryCodes.indexOf(content[0]) !== -1 && w.location.hash === '#start-' + content[0]) {
+            card && w.location.hash === '#start-' + card) {
           params.placement_variant = content[0];
         }
       }
