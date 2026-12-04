@@ -160,6 +160,13 @@ for(const p of routes.pages){
     assert.equal(actualScripts.length,2,p+' one model and one app');
     assert.equal(actualScripts[0],scripts(baseline)[0],p+' task data and grading preserved');
     assert.equal(createHash('sha256').update(actualScripts[1]).digest('hex'),analogueReviewedApp,p+' exact reviewed practice route');
+  }else if(p==='trainers/simple-equations-stepwise.html'){
+    // Only the numeric-entry script changed. Free equation work still has its complete historic engine.
+    const historicalScripts=scripts(baseline);
+    const scriptHash=script=>createHash('sha256').update(script).digest('hex');
+    assert.equal(scriptHash(historicalScripts[0]),'59de8a35c7af564ca783da2d5d325b9ef83294924c325e837cc4b6ddd3ed914a',p+' historic numeric-entry script');
+    assert.equal(scriptHash(actualScripts[0]),'ea0ff835f55c1ed183e1c3806d2caf1e73ff833fadeeeb86f1dc2984b5207066',p+' exact reviewed numeric-entry script');
+    assert.deepEqual(actualScripts.slice(1),historicalScripts.slice(1),p+' free equation engines preserved');
   }else if(Object.hasOwn(foundationAuditScripts,p)){
     assert.equal(createHash('sha256').update(JSON.stringify(scripts(d))).digest('hex'),foundationAuditScripts[p],p+' exact reviewed foundation scripts');
   }else{
