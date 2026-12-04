@@ -22,17 +22,100 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const frac=(n,d)=>`<span class="fg-frac" role="math"><span>${n}</span><span class="fg-slash">/</span><span>${d}</span></span>`;
 const blank=(id,label)=>`<input class="fg-blank" id="fg-${id}" aria-label="${esc(label)}" inputmode="numeric" autocomplete="off" maxlength="8">`;
 const eq=p=>`${frac(p.a,p.b)} <span>${p.op==='<'?'□':p.op}</span> ${frac(p.c,p.d)}`;
+const stageFields = {
+  pair: [], build: ['lcm'], multipliers: ['m', 'k'], convert: ['u', 'v'],
+  operate: ['n'], reduce: ['rn', 'rd'], finish: []
+};
+const isIndex = (value, length) => Number.isInteger(value) && value >= 0 && value < length;
+const isPlainText = (value, max) => typeof value === 'string' && value.length <= max && !/[<>]/.test(value);
+
+function validateProgress(state) {
+  const { index, rows, div, stage, chosen, pairs, pending, solved, help, draft, feedback } = state ?? {};
+  function requireValid(condition) {
+    if (!condition) throw new Error('Invalid common denominator trainer state');
+  }
+  requireValid(isIndex(index, exercises.length) && (stage === 'factor' || Object.hasOwn(stageFields, stage)));
+  const exercise = plan(exercises[index]);
+  requireValid(Array.isArray(rows) && rows.length === 2);
+  const remainders = [exercise.b, exercise.d].map((denominator, column) => {
+    requireValid(Array.isArray(rows[column]) && rows[column].length <= factors(denominator).length);
+    return rows[column].reduce((remainder, divisor) => {
+      requireValid(prime(divisor) && remainder % divisor === 0);
+      return remainder / divisor;
+    }, denominator);
+  });
+  const activeSide = remainders[0] === 1 ? 1 : 0;
+  const complete = remainders.every(remainder => remainder === 1);
+  requireValid((stage !== 'factor') === complete && (activeSide === 1 || rows[1].length === 0));
+  requireValid(div === null || (stage === 'factor' && prime(div) && remainders[activeSide] % div === 0));
+
+  requireValid(Array.isArray(pairs) && pairs.length <= Math.min(rows[0].length, rows[1].length));
+  const paired = [new Set(), new Set()];
+  for (const pair of pairs) {
+    requireValid(Array.isArray(pair) && pair.length === 2 &&
+      pair.every((i, j) => isIndex(i, rows[j].length) && !paired[j].has(i)) &&
+      rows[0][pair[0]] === rows[1][pair[1]]);
+    pair.forEach((i, j) => paired[j].add(i));
+  }
+  const pastPairs = stage !== 'factor' && stage !== 'pair';
+  requireValid(stage !== 'factor' || pairs.length === 0);
+  requireValid(!pastPairs || pairs.length === factors(gcd(exercise.b, exercise.d)).length);
+  requireValid(Array.isArray(pending) && pending.length === 2 && pending.filter(i => i !== null).length <= 1 &&
+    pending.every((i, j) => i === null || (stage === 'pair' && isIndex(i, rows[j].length) && !paired[j].has(i))));
+  const smallerSide = exercise.b >= exercise.d ? 1 : 0;
+  const smallerRow = rows[smallerSide];
+  requireValid(Array.isArray(chosen) && new Set(chosen).size === chosen.length &&
+    chosen.every(i => isIndex(i, smallerRow.length) && !paired[smallerSide].has(i)) &&
+    (pastPairs || chosen.length === 0));
+  requireValid(!pastPairs || stage === 'build' || chosen.length === smallerRow.length - paired[smallerSide].size);
+  requireValid(stage !== 'reduce' || (exercise.op !== '<' && exercise.g > 1));
+  requireValid(Array.isArray(solved) && new Set(solved).size === solved.length &&
+    solved.every(i => isIndex(i, exercises.length)) && (stage !== 'finish' || solved.includes(index)));
+  requireValid(typeof help === 'boolean' && (stage !== 'finish' || !help) && isPlainText(feedback, 160));
+
+  const fields = stage === 'factor' ? [div === null ? 'div' : 'quot']
+    : stage === 'operate' && exercise.op === '<' ? [] : stageFields[stage];
+  requireValid(draft && typeof draft === 'object' && !Array.isArray(draft) &&
+    Object.entries(draft).every(([key, value]) => fields.includes(key) && isPlainText(value, 8)));
+  return { exercise, remainders, activeSide };
+}
+
 function mount(host){
  if(!host||host.dataset.fgMounted)return;host.dataset.fgMounted='1';
  const doc=host.ownerDocument;const style=doc.createElement('style');style.textContent=css;doc.head.append(style);
- let index=0,p,rows,rem,div,side,stage,chosen,pairs,pending,solved=new Set(),help=false,draft={};
+ let index=0,p,rows,rem,div,side,stage,chosen,pairs,pending,solved=new Set(),help=false,draft={},feedback='';
+ let notify = () => {};
  const $=id=>host.querySelector('#fg-'+id);
  function reset(i){index=i;p=plan(exercises[i]);rows=[[],[]];rem=[p.b,p.d];div=null;side=0;stage='factor';chosen=new Set();pairs=[];pending=[null,null];help=false;draft={};render()}
- const result=(s,ok=false)=>{const box=$('feedback');box.textContent=s;box.className='fg-feedback '+(ok?'fg-ok':'fg-error')};
+ function paintFeedback() {
+   const box = $('feedback');
+   box.textContent = feedback;
+   box.classList.toggle('fg-error', Boolean(feedback));
+ }
+ function result(message) {
+   feedback = message;
+   paintFeedback();
+   notify();
+ }
+ function getState() {
+   return structuredClone({ index, rows, div, stage, chosen: [...chosen], pairs, pending,
+     solved: [...solved], help, draft, feedback });
+ }
+ function applyState(state) {
+   const { exercise, remainders, activeSide } = validateProgress(state);
+   const next = structuredClone(state);
+   ({ index, rows, div, stage, pairs, pending, help, draft, feedback } = next);
+   p = exercise;
+   rem = remainders;
+   side = activeSide;
+   chosen = new Set(next.chosen);
+   solved = new Set(next.solved);
+   render(false, true);
+ }
  function value(id){const raw=$(id)?.value.trim()||'';return /^\d+$/.test(raw)?Number(raw):NaN}
  function col(j){let n=j?p.d:p.b;let r=rows[j].map(f=>{const html=`<tr><td>${n}</td><td>${f}</td></tr>`;n/=f;return html}).join('');return `<div class="fg-column ${stage==='factor'&&side===j?'active':''}"><table aria-label="Разложение числа ${j?p.d:p.b}">${r}<tr><td>${n}</td><td>${stage==='factor'&&side===j&&div!==null?div:''}</td></tr></table></div>`}
- function advance(next){stage=next;draft={};help=false;render(true)}
- function render(focus=false){const step={factor:1,pair:2,build:3,multipliers:4,convert:5,operate:6,reduce:7,finish:7}[stage];let body='',title='',hint='',action='Проверить шаг';const fs=rows[0],gs=rows[1];const big=p.b>=p.d?fs:gs,small=p.b>=p.d?gs:fs;const common=`${frac(p.u,p.L)} <span>${p.op==='<'?'□':p.op}</span> ${frac(p.v,p.L)}`;
+ function advance(next){stage=next;draft={};help=false;pending=[null,null];render(true)}
+ function render(focus=false, fromRoom=false){const step={factor:1,pair:2,build:3,multipliers:4,convert:5,operate:6,reduce:7,finish:7}[stage];let body='',title='',hint='',action='Проверить шаг';const fs=rows[0],gs=rows[1];const big=p.b>=p.d?fs:gs,small=p.b>=p.d?gs:fs;const common=`${frac(p.u,p.L)} <span>${p.op==='<'?'□':p.op}</span> ${frac(p.v,p.L)}`;
  if(stage==='factor'){title='Разложи знаменатели столбиком';body=`<div class="fg-columns">${col(0)}${col(1)}</div>`;if(div===null){body+=`<p>На какой простой делитель разделим <b>${rem[side]}</b>?</p><div class="fg-primes">${[2,3,5,7,11,13].map(q=>`<button type="button" data-prime="${q}">${q}</button>`).join('')}${blank('div','Простой делитель')}</div>`;hint=`Проверь делимость ${rem[side]} на простые числа, начиная с 2.`}else{body+=`<div class="fg-math">${rem[side]} : ${div} = ${blank('quot','Частное')}</div>`;hint=`Какое число при умножении на ${div} даёт ${rem[side]}?`}}
  if(stage==='pair'){title='Найди одинаковые множители';const row=(j)=>`<div class="fg-pair-row"><b>${j?p.d:p.b}</b><div class="fg-chips">${rows[j].map((v,i)=>{const pair=pairs.findIndex(q=>q[j]===i);return `<button type="button" data-pair-side="${j}" data-pair-index="${i}" ${pair>=0?'disabled':''} aria-pressed="${pending[j]===i}" ${pair>=0?`class="fg-paired" style="--fg-pair-color:${['#dcebd7','#ffebc8','#e2e8fc','#f4dce9','#d6eeee'][pair%5]}"`:''}>${v}${pair>=0?' ✓':''}</button>`}).join('')}</div></div>`;body=`<div class="fg-columns">${col(0)}${col(1)}</div><p>Соедини одинаковые простые множители: нажми число в одной строке, затем такое же в другой.</p>${row(0)}${row(1)}`;hint='Каждое вхождение простого множителя участвует не более чем в одной паре. Если в одной строке одинаковые множители закончились, оставшиеся в другой не имеют пары.';action='Все пары найдены'}
  if(stage==='build'){title='Собери НОК';body=`<div class="fg-columns">${col(0)}${col(1)}</div><p>Берём большее число <b>${p.base}</b>. Выбери множители меньшего числа, которые остались без пары.</p><div class="fg-math">${p.base}${[...chosen].map(i=>' · '+small[i]).join('')}</div><div class="fg-chips">${small.map((v,i)=>`<button type="button" data-chip="${i}" ${pairs.some(q=>q[p.b>=p.d?1:0]===i)?'disabled class="fg-paired"':''} aria-pressed="${chosen.has(i)}">${v}${pairs.some(q=>q[p.b>=p.d?1:0]===i)?' ✓':''}</button>`).join('')}</div><div class="fg-math">НОК = ${blank('lcm','Наименьшее общее кратное')}</div>`;hint=`У большего числа множители: ${big.join(' · ')}. У меньшего: ${small.join(' · ')}. Сопоставь одинаковые по одному; добавь только оставшиеся у меньшего.`}
@@ -43,10 +126,19 @@ function mount(host){
  if(stage==='finish'){title='Пример решён!';body=`<div class="fg-math">${p.op==='<'?`${frac(p.a,p.b)} ${esc(p.compare)} ${frac(p.c,p.d)}`:`${common} = ${frac(p.N,p.L)}${p.g>1?' = '+frac(p.N/p.g,p.L/p.g):''}`}</div><p class="fg-mark">Все шаги выполнены.</p>`;action='Следующий пример →'}
  host.innerHTML=`<div class="fg-top"><span class="fg-count">Пример ${index+1} из ${exercises.length} · решено ${solved.size}</span><select id="fg-select" aria-label="Выбрать пример">${exercises.map((_,i)=>`<option value="${i}" ${i===index?'selected':''}>Пример ${i+1}${i>=8&&i<=9?' · большие знаменатели':''}</option>`).join('')}</select></div><div class="fg-math fg-expression" aria-label="Исходные дроби">${eq(p)}</div><section class="fg-panel"><p class="fg-stage">${stage==='finish'?'Готово':`Шаг ${step} из ${p.op==='<'?6:p.g>1?7:6}`}</p><h2>${title}</h2>${body}<p id="fg-feedback" class="fg-feedback" role="status" aria-live="polite"></p><div class="fg-actions">${action?`<button type="button" class="primary" id="fg-check">${action}</button>`:''}${stage!=='finish'?`<button type="button" id="fg-help" aria-expanded="${help}">${help?'Скрыть подсказку':'Подсказка'}</button>`:''}</div><p id="fg-hint" class="fg-note" ${help?'':'hidden'}>${hint}</p></section>`;
  for(const [id,v] of Object.entries(draft))if($(id))$(id).value=v;
- host.querySelectorAll('input').forEach(el=>{el.oninput=()=>{draft[el.id.slice(3)]=el.value};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}}});
- $('select').onchange=()=>reset(Number($('select').value));if($('check'))$('check').onclick=check;if($('help'))$('help').onclick=()=>{help=!help;$('hint').hidden=!help;$('help').textContent=help?'Скрыть подсказку':'Подсказка';$('help').setAttribute('aria-expanded',String(help))};
+ host.querySelectorAll('input').forEach(el=>{el.oninput=()=>{
+   if (host.hasAttribute('data-board-trainer') && /[<>]/.test(el.value)) {
+     el.value = el.value.replaceAll('<', '＜').replaceAll('>', '＞');
+   }
+   draft[el.id.slice(3)] = el.value;
+   notify();
+ };el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}}});
+ $('select').onchange=()=>reset(Number($('select').value));if($('check'))$('check').onclick=check;if($('help'))$('help').onclick=()=>{help=!help;$('hint').hidden=!help;$('help').textContent=help?'Скрыть подсказку':'Подсказка';$('help').setAttribute('aria-expanded',String(help));notify()};
  host.querySelectorAll('[data-prime]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.prime);choosePrime(n)});host.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chip);if(chosen.has(i))chosen.delete(i);else chosen.add(i);render();host.querySelector('[data-chip="'+i+'"]').focus()});host.querySelectorAll('[data-pair-side]').forEach(b=>b.onclick=()=>pairClick(Number(b.dataset.pairSide),Number(b.dataset.pairIndex)));host.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>{if(b.dataset.sign!==p.compare){result('Сравни новые числители ещё раз.');return}finish()});
  if(focus)host.querySelector('input:not([disabled]),[data-sign],#fg-check')?.focus({preventScroll:true});
+ if (!fromRoom) feedback = '';
+ paintFeedback();
+ if (!fromRoom) notify();
  }
  function choosePrime(n){if(!prime(n)){result('Нужно простое число.');return}if(rem[side]%n!==0){result(`${rem[side]} не делится на ${n} без остатка.`);return}div=n;draft={};render(true)}
  function pairClick(j,i){if(pairs.some(q=>q[j]===i))return;pending[j]=pending[j]===i?null:i;if(pending.every(x=>x!==null)){if(rows[0][pending[0]]!==rows[1][pending[1]]){pending=[null,null];render();result('Для пары нужны одинаковые простые множители.');return}pairs.push(pending.slice());pending=[null,null]}render();host.querySelector('[data-pair-side="'+j+'"]:not([disabled])')?.focus({preventScroll:true})}
@@ -59,9 +151,32 @@ function mount(host){
  if(stage==='operate'){if(p.op==='<')return;if(value('n')!==p.N){result('Проверь действие над числителями.');return}if(p.g>1)advance('reduce');else finish();return}
  if(stage==='reduce'){if(value('rn')!==p.N/p.g||value('rd')!==p.L/p.g){result('Дробь должна быть равной исходной и несократимой.');return}finish()}}
  reset(0);
+ return {
+   getState,
+   applyState,
+   subscribe(callback) {
+     notify = callback;
+     return () => { notify = () => {}; };
+   }
+ };
 }
 // Turn visible textual fraction notation into stacked notation, without changing source strings or inputs.
 function typeset(container){const doc=container.ownerDocument;function scan(node){if(node.nodeType===3){const s=node.nodeValue;if(!/\d+\s*\/\s*\d+/.test(s))return;const frag=doc.createDocumentFragment();let end=0;for(const m of s.matchAll(/(?<![\w/])([−-]?\d+)\s*\/\s*(\d+)(?![\w/])/g)){frag.append(doc.createTextNode(s.slice(end,m.index)));const span=doc.createElement('span');span.className='fg-frac';span.setAttribute('role','math');for(const [i,v] of [m[1],'/',m[2]].entries()){const a=doc.createElement('span');a.textContent=v;if(i===1)a.className='fg-slash';span.append(a)}frag.append(span);end=m.index+m[0].length}if(end){frag.append(doc.createTextNode(s.slice(end)));node.replaceWith(frag)}return}if(node.nodeType!==1||node.matches('script,style,input,textarea,select,svg,.fg-frac,#fraction-guided,#homePct,#statBest,#statLearn,#resultScore,#practiceTarget,.check-progress,.meter-top'))return;[...node.childNodes].forEach(scan)}scan(container)}
 function boot(){if(root.MathExamRemediationManaged||root.self!==root.top||new URLSearchParams(root.location.search).get('board')==='1'||root.MathExamBookEdition)return;const doc=root.document,practice=doc.getElementById('view-practice');if(!practice||practice.querySelector('#fraction-guided'))return;const host=doc.createElement('section');host.id='fraction-guided';host.setAttribute('aria-label','Пошаговое приведение к общему знаменателю');const toggle=doc.createElement('button');toggle.id='fg-toggle';toggle.type='button';toggle.textContent='Отдельные упражнения и самостоятельная проверка';practice.prepend(host,toggle);practice.dataset.fgMode='guided';mount(host);toggle.onclick=()=>{const guided=practice.dataset.fgMode==='guided';practice.dataset.fgMode=guided?'legacy':'guided';toggle.textContent=guided?'Вернуться к пошаговой тренировке':'Отдельные упражнения и самостоятельная проверка'};if(practice.hidden)doc.querySelector('[data-route="practice"]')?.click();const main=doc.querySelector('main');if(main){typeset(main);new MutationObserver(records=>{for(const record of records){if(record.type==='characterData'){if(!record.target.parentElement?.closest('#fraction-guided,.fg-frac,script,style,textarea,select,#homePct,#statBest,#statLearn,#resultScore,#practiceTarget,.check-progress,.meter-top'))typeset(record.target.parentElement)}else for(const node of record.addedNodes){const el=node.nodeType===1?node:node.parentElement;if(el&&!el.closest('#fraction-guided,.fg-frac,script,style,textarea,select,#homePct,#statBest,#statLearn,#resultScore,#practiceTarget,.check-progress,.meter-top'))typeset(el)}}}).observe(main,{childList:true,subtree:true,characterData:true})}}
-root.MathExamFractionGuided={mount,plan,factors,missing,exercises};if(root.document){if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',boot,{once:true});else boot()}
+function start() {
+  const boardHost = root.document.querySelector('#fraction-guided[data-board-trainer]');
+  if (!boardHost) {
+    boot();
+    return;
+  }
+  const adapter = mount(boardHost);
+  root.MathExamBoard.register({
+    id: 'fraction-common-denominator',
+    version: '1.0.0',
+    stateSchemaVersion: 1,
+    parentOrigin: root.location.origin,
+    ...adapter
+  });
+}
+root.MathExamFractionGuided={mount,plan,factors,missing,exercises};if(root.document){if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',start,{once:true});else start()}
 })(typeof window==='undefined'?globalThis:window);
