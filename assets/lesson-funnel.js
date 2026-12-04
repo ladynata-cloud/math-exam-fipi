@@ -37,6 +37,10 @@
     return keys.length === 4 && path === '/lessons/' && (source === 'avito' || source === 'vk_services') &&
       params.get('utm_medium') === 'listing' && params.get('utm_campaign') === 'dec7_math' && entryCodes.indexOf(content) >= 0;
   }
+  function topicContact(hash) {
+    return entryCodes.some(function (code) { return hash === '#contact-start-' + code; }) ||
+      /^#contact-demo-(balance|pythagoras|division|proportion|oge25|profile18)$/.test(hash);
+  }
   var publicScenes = /^(?:\?discovery=(?:fractions|decimal|percent|balance|pythagoras|section3d|probability))?$/;
   function publicReferrer(origin, allowCampaignTags) {
     if (!d.referrer) return true;
@@ -75,7 +79,7 @@
   function safeStudyReturn() {
     var url = new URL(w.location.href);
     if (url.search && (page !== '/' || !publicScenes.test(url.search))) return false;
-    var anchoredContact = page === '/lessons/' && /^#contact-start-(school56|gaps|oge|base|profile|hard|geometry|format)$/.test(url.hash);
+    var anchoredContact = page === '/lessons/' && topicContact(url.hash);
     if (!anchoredContact && ['', '#contact', '#examples', '#school-discovery', '#learning-journey'].indexOf(url.hash) < 0) return false;
     return publicReferrer(url.origin, false);
   }
@@ -165,9 +169,7 @@
       widgetOpened = true;
       send(counter, 'reachGoal', 'widget_activity_open');
     }
-    var contactAnchor = url.hash === '#contact' || entryCodes.some(function (code) {
-      return url.hash === '#contact-start-' + code;
-    });
+    var contactAnchor = url.hash === '#contact' || topicContact(url.hash);
     var target = destinations[url.href];
     if (target) goal(target[0], placement(a), target[1]);
     else if (page === cubeTopic && url.origin === w.location.origin &&

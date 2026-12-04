@@ -27,19 +27,19 @@ const examSamples = [
 const contacts = ['https://t.me/ladynata3000', 'https://vk.ru/ladynata3000'];
 const campaignDrafts = [
   {code:'school56', subject:'Дроби в 5–6 классе',
-    body:'Здравствуйте, Наталья Михайловна! Ищу занятия для ребёнка в 5–6 классе. Сейчас трудно складывать дроби. Можно начать с этой темы?'},
+    body:'Здравствуйте, Наталья Михайловна! Как на полосках показать, зачем при сложении дробей нужен общий знаменатель? Можно разобрать похожий пример на занятии?'},
   {code:'gaps', subject:'Пробелы в вычислениях',
-    body:'Здравствуйте, Наталья Михайловна! Ребёнок путает запятые при вычислениях. Можно узнать, как на занятиях вы находите и разбираете такой трудный шаг?'},
+    body:'Здравствуйте, Наталья Михайловна! Почему при делении 4,8 на 0,6 можно перенести обе запятые? Как вы объясняете это на занятии?'},
   {code:'oge', subject:'Подготовка к ОГЭ',
-    body:'Здравствуйте, Наталья Михайловна! Нужна подготовка к ОГЭ с начального уровня. Проценты пока даются трудно. С чего можно начать на занятии?'},
+    body:'Здравствуйте, Наталья Михайловна! Как от рисунка на сто клеток перейти к расчёту цены со скидкой? Встречаются ли похожие задачи на ОГЭ?'},
   {code:'base', subject:'Математика на базовом ЕГЭ',
-    body:'Здравствуйте, Наталья Михайловна! Готовлюсь к базовой математике ЕГЭ. Пока трудно решать задачи на вероятность. Можно разобрать это на занятии?'},
+    body:'Здравствуйте! Почему при шансе 3 из 5 зелёный шар за 50 вытягиваний с возвращением не обязательно выпадет ровно 30 раз?'},
   {code:'profile', subject:'Тригонометрия профильного ЕГЭ',
-    body:'Здравствуйте, Наталья Михайловна! Готовлюсь к профильному ЕГЭ. В № 13 трудно находить все подходящие углы. Можно разобрать отбор корней?'},
+    body:'Здравствуйте, Наталья Михайловна! Как перейти от двух углов с одинаковым синусом к отбору корней на отрезке в № 13 профильного ЕГЭ?'},
   {code:'hard', subject:'Первый ход в сложной задаче',
     body:'Здравствуйте, Наталья Михайловна! Хочу научиться находить первый ход в сложных экзаменационных задачах. Можно обсудить мой уровень и выбрать пример для занятия?'},
   {code:'geometry', subject:'Сечения в стереометрии',
-    body:'Здравствуйте, Наталья Михайловна! Трудно понять, как проходит плоскость через куб. Можно разобрать построение сечения на занятии?'},
+    body:'Здравствуйте, Наталья Михайловна! Как по объёмной модели куба построить шестиугольное сечение на бумаге? Можно разобрать это на занятии?'},
   {code:'format', subject:'Формат занятий',
     body:'Здравствуйте, Наталья Михайловна! Подбираю занятия по математике. Хочу обсудить индивидуальный формат и возможность присоединиться к мини-группе.'}
 ];
@@ -160,6 +160,22 @@ async function metadataAndLinks(page) {
     assert.equal(links.filter(link => link.href === mailto).length, 1);
     assert.equal(await page.locator('#start-' + draft.code + ' a[href="' + selector + '"]').count(), 1);
     allowed.add(mailto);
+  }
+  for (const [topic, label] of [
+    ['balance', /весах/], ['pythagoras', /Пифагора/], ['division', /84 на 3/],
+    ['proportion', /Пропорция/], ['oge25', /ОГЭ № 25/], ['profile18', /ЕГЭ № 18/]
+  ]) {
+    const panel = page.locator('#contact-demo-' + topic);
+    const subject = await panel.locator('strong').innerText();
+    const body = await panel.locator('span').textContent();
+    const href = await panel.locator('.draft-email').getAttribute('href');
+    const url = new URL(href);
+    assert.match(subject, label);
+    assert.equal(url.protocol, 'mailto:');
+    assert.equal(url.pathname, 'nata4os@bk.ru');
+    assert.equal(url.hash, '');
+    assert.deepEqual([...url.searchParams], [['subject', subject], ['body', body]]);
+    allowed.add(href);
   }
   const studyLinks = [...examSamples.map(sample => sample.route + '?from=lessons'), '/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
   for (const href of studyLinks) {
@@ -361,6 +377,21 @@ async function mobileCampaignDrafts(browser, javaScriptEnabled) {
         assert(box && box.y >= 0 && box.y + box.height <= 569, draft.code + ': contact visible beside the prepared message');
       }
       await fits(page, 'themed draft at 320px');
+      if (javaScriptEnabled && draft.code === 'school56') {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin:new URL(base).origin});
+        const panel = page.locator(selector);
+        const copy = panel.getByRole('button', {name:'Скопировать вопрос'});
+        await copy.focus();
+        await page.keyboard.press('Enter');
+        await panel.getByRole('status').getByText(/Скопировано/).waitFor();
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), draft.body);
+        await page.evaluate(() => {
+          navigator.clipboard.writeText = async () => { throw new Error('Clipboard access denied'); };
+        });
+        await copy.click();
+        await panel.getByRole('status').getByText(/вручную/).waitFor();
+        assert.equal(await page.evaluate(() => window.getSelection().toString()), draft.body);
+      }
       await page.locator('.showcase-nav a[href="#contact"]').click();
       assert.equal(await page.locator('.sample-message:visible').count(), 0, 'generic contact clears the previous topic');
     }
