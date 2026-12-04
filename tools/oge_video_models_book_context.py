@@ -9,6 +9,7 @@ PINS = json.loads((ROOT / 'tools/fixtures/oge-video-models-native-bytes.json').r
 UPDATES = json.loads((ROOT / 'tools/fixtures/oge-worked-steps-native-bytes.json').read_text())
 GRAPH_INTERSECTIONS = json.loads((ROOT / 'tools/fixtures/oge22-intersections-display.json').read_text())
 QUADRILATERAL_ANGLES = json.loads((ROOT / 'tools/fixtures/oge17-right-angles-display.json').read_text())
+NUMERIC_INPUT = json.loads((ROOT / 'tools/fixtures/oge25-numeric-input.json').read_text())
 LABEL = 'Разобраться на модели'
 SUMMARY_HTML = '<summary data-ovm-open="">' + LABEL + '</summary>'
 ASSETS = ['/trainers/oge-video-models.css', '/trainers/oge-video-graphs.js',
@@ -27,14 +28,14 @@ def sha(raw):
 
 def restore_graph_intersections(file, raw):
     """Invert all three exact display fragments; original engine pins stay sealed."""
-    return restore_display_fragments(file, raw, GRAPH_INTERSECTIONS)
+    return restore_exact_fragments(file, raw, GRAPH_INTERSECTIONS)
 
 
 def restore_quadrilateral_angles(file, raw):
-    return restore_display_fragments(file, raw, QUADRILATERAL_ANGLES)
+    return restore_exact_fragments(file, raw, QUADRILATERAL_ANGLES)
 
 
-def restore_display_fragments(file, raw, rule):
+def restore_exact_fragments(file, raw, rule):
     if file != rule['file']:
         return raw
     fragments = rule['fragments']
@@ -98,6 +99,7 @@ def verified_context(record):
             native = native.replace(graph_scale['after'].encode(), graph_scale['before'].encode(), 1)
             native = restore_graph_intersections(file, native)
         native = restore_quadrilateral_angles(file, native)
+        native = restore_exact_fragments(file, native, NUMERIC_INPUT)
         if sha(native) != pin['sha256'] or context['nativeSha256'] != pin['sha256']: return None
         if sha(raw) != context['sourceSha256']: return None
         if record['resources'][route]['sha256'] != context['sourceSha256']: return None

@@ -5,6 +5,8 @@ on:
       - 'trainers/discovery-workshop.js'
       - 'trainers/motion-grade6/course-core.js'
       - 'trainers/tyurin-statistics/condition-data.js'
+      - 'trainers/oge-task25-geometry.html'
+      - 'tools/oge-geometry-contract.lib.mjs'
       - 'tools/numeric-answer-regression.test.cjs'
       - '.github/workflows/numeric-answer-regression.yml'
 permissions:

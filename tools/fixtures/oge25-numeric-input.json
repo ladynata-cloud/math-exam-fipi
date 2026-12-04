@@ -1,0 +1,16 @@
+{
+  "file": "trainers/oge-task25-geometry.html",
+  "sourceBase": "cd0ce84689950135b830eb0183c83191d78c594c",
+  "sourceSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
+  "task": "docs/tasks/OGE25_NUMERIC_INPUT_20261203.md",
+  "fragments": [
+    {
+      "before": "function parseNum(s){\n  if(s==null) return NaN;\n  s=(''+s).trim().replace(',', '.').replace(/\\s+/g,'');\n  if(s==='') return NaN;\n  return Number(s);\n",
+      "after": "function parseNum(value){\n  if(typeof value==='number') return Number.isFinite(value) ? value : NaN;\n  if(typeof value!=='string') return NaN;\n  const parts=value.split('/');\n  if(parts.length>2) return NaN;\n  function decimal(part){\n    const s=part.trim().replace(/−/g,'-').replace(',', '.');\n    if(!/^[+-]?(?:(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d*)?|\\.\\d+)$/.test(s)) return NaN;\n    return Number(s.replace(/[ \\u00a0\\u202f]/g,''));\n  }\n  const n=decimal(parts[0]);\n  const d=parts.length===2 ? decimal(parts[1]) : 1;\n  if(!Number.isFinite(n)||!Number.isFinite(d)||d===0) return NaN;\n  const result=n/d;\n  return Number.isFinite(result) ? result : NaN;\n"
+    },
+    {
+      "before": "  if(r.bad) return 'Впишите число: целое или десятичную дробь, например 7,5.';\n",
+      "after": "  if(r.bad) return 'Впишите одно число, например 7,5 или 15/2.';\n"
+    }
+  ]
+}

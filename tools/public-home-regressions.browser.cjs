@@ -151,7 +151,25 @@ const server = http.createServer((req, res) => {
         };
         try {
           await page.goto(origin+'/foundations/fraction-studio.html#ribbon-play');
-          await page.locator('#ribbon-handle').waitFor();
+          const handle = page.locator('#ribbon-handle');
+          await handle.waitFor();
+          if (first === 'correct') {
+            const checkBoundary = async (buttonId, edgeKey, awayKey, boundary, adjacent) => {
+              await handle.press(edgeKey);
+              await handle.press(awayKey);
+              const button = page.locator(buttonId);
+              await button.press('Enter');
+              eq(await button.isDisabled(), true, buttonId + ' disabled at boundary');
+              eq(await handle.evaluate(node => node === document.activeElement), true, 'focus returns to slider');
+              eq(await handle.getAttribute('aria-valuenow'), String(boundary), 'at requested boundary');
+              await page.keyboard.press(awayKey);
+              eq(await handle.getAttribute('aria-valuenow'), String(adjacent), 'arrow reverses immediately');
+            };
+            const maximum = Number(await handle.getAttribute('aria-valuemax'));
+            await checkBoundary('#ribbon-left', 'Home', 'ArrowRight', 0, 1);
+            await checkBoundary('#ribbon-right', 'End', 'ArrowLeft', maximum, maximum - 1);
+            await handle.press('End');
+          }
           await page.locator('#ribbon-left').click();
           await page.locator('#ribbon-next').click();
           for(let i=0;i<3;i++) await page.locator('#ribbon-right').click();
