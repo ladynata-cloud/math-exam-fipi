@@ -186,7 +186,91 @@
     byId('back').hidden = current === 0;
     if (moveFocus) byId('question').focus();
   }
-  function report() {
+  // A completed result belongs to this history entry. Opening the same link afresh starts a new check.
+  const questionKey = JSON.stringify(questions.map(q => [q.prompt, q.choices, q.answer]));
+  const trialStates = ['fresh', 'model', 'independent', 'after-model'];
+  let trialState = 'fresh';
+  let practiceOpened = false;
+  function saveResult() {
+    try {
+      history.replaceState({...history.state, mathExamResult: {
+        trackId, questionKey, answers: answers.slice(), trialState, practiceOpened
+      }}, '');
+    } catch (_) { /* The result still works in this document when history is unavailable. */ }
+  }
+  function readResult() {
+    let saved;
+    try { saved = history.state?.mathExamResult; } catch (_) { return false; }
+    if (saved?.trackId !== trackId || saved.questionKey !== questionKey ||
+        !Array.isArray(saved.answers) || saved.answers.length !== questions.length ||
+        !saved.answers.every((a, i) => a === '?' || questions[i].choices.some((_, j) => a === String(j)))) return false;
+    answers = saved.answers;
+    trialState = trialStates.includes(saved.trialState) ? saved.trialState : 'fresh';
+    practiceOpened = saved.practiceOpened === true;
+    return true;
+  }
+  function decimalProbe() {
+    const form = element('form');
+    form.id = 'decimal-probe';
+    form.innerHTML = `<label for="probe-answer">Какое число больше — 0,7 или 0,68?</label>
+      <div class="probe-fields"><input id="probe-answer" type="text" maxlength="20" inputmode="decimal" autocomplete="off">
+      <button type="submit">Проверить</button></div>
+      <p id="probe-feedback" role="status" tabindex="-1"></p><div id="probe-squares" hidden></div>`;
+    const squares = form.querySelector('#probe-squares');
+    function showSquares() {
+      if (!squares.childElementCount) {
+        for (const [number, count] of [['0,7', 70], ['0,68', 68]]) {
+          const figure = element('figure');
+          const grid = element('div');
+          grid.className = 'hundred-grid';
+          grid.setAttribute('role', 'img');
+          grid.setAttribute('aria-label', 'Закрашено ' + count + ' клеток из ста');
+          for (let i = 0; i < 100; i++) {
+            const cell = element('i');
+            if (i < count) cell.className = 'filled';
+            grid.append(cell);
+          }
+          figure.append(element('figcaption', number), grid);
+          squares.append(figure);
+        }
+      }
+      squares.hidden = false;
+    }
+    const field = form.querySelector('input');
+    const feedback = form.querySelector('[role=status]');
+    function render() {
+      if (trialState === 'model' || trialState === 'after-model') showSquares();
+      if (trialState === 'model') {
+        feedback.textContent = 'Посмотри на два одинаковых квадрата. В каком закрашено больше сотых? Попробуй ещё раз.';
+        field.value = '0,68';
+      } else if (trialState !== 'fresh') {
+        feedback.textContent = (trialState === 'independent' ? 'Верно с первой попытки. ' : 'Верно после работы с квадратами. ') +
+          'В 0,7 — 70 сотых, а в 0,68 — 68 сотых.';
+        field.value = '0,7';
+        field.readOnly = true;
+        form.querySelector('button').disabled = true;
+      }
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (field.readOnly) return;
+      const value = field.value.trim().replace(',', '.');
+      if (!/^0?\.(?:70*|680*)$/.test(value)) {
+        feedback.textContent = 'Введи одно из двух чисел. Можно использовать запятую или точку.';
+        field.focus();
+        return;
+      }
+      const bigger = /^0?\.7/.test(value);
+      trialState = bigger ? (trialState === 'model' ? 'after-model' : 'independent') : 'model';
+      render();
+      saveResult();
+      if (bigger) feedback.focus({preventScroll:true});
+      else { field.focus(); field.select(); }
+    });
+    render();
+    return form;
+  }
+  function report(restored = false) {
     byId('quiz').hidden = true;
     byId('report').hidden = false;
     byId('report-track').textContent = track.name + ' · Итог четырёх задач';
@@ -204,6 +288,10 @@
     byId('step-why').replaceChildren(math(feedback || (first ? first.step[1] : 'Возьмите другую задачу и попробуйте объяснить ход решения своими словами.')));
     byId('practice').href = first ? first.step[2] : track.next[1];
     byId('practice').textContent = first ? 'Открыть бесплатное упражнение' : track.next[0];
+    if (first?.step === steps.decimals[0]) {
+      byId('practice').before(decimalProbe());
+      byId('practice').textContent = 'Открыть полный разбор по Виленкину';
+    }
     questions.forEach((q, i) => {
       const item = element('details');
       const state = answers[i] === '?' ? 'Пропущено' : answers[i] === q.answer ? 'Верно' : 'Стоит разобрать';
@@ -229,8 +317,11 @@
     });
     byId('sample').textContent = '«Здравствуйте, Наталья Михайловна! Прошли диагностику (' + track.name + '). ' +
       (first ? 'Хотим разобрать, как ' + first.step[0].toLocaleLowerCase('ru') + '.' : 'Хотим попробовать следующую задачу с преподавателем.') + '»';
-    forgetDraft();
-    window.MathExamStudyEvents?.record('diagnostic_complete');
+    if (!restored) {
+      forgetDraft();
+      saveResult();
+      window.MathExamStudyEvents?.record('diagnostic_complete');
+    }
     byId('report-title').focus();
   }
   byId('answer').addEventListener('change', event => {
@@ -264,11 +355,11 @@
     resumed = false;
     renderQuestion();
   });
-  let practiceOpened = false;
   function recordPractice(event) {
     if (practiceOpened || !event.isTrusted || event.defaultPrevented ||
         (event.type === 'auxclick' && event.button !== 1)) return;
     practiceOpened = true;
+    saveResult();
     window.MathExamStudyEvents?.record('diagnostic_practice_open');
   }
   byId('practice').addEventListener('click', recordPractice);
@@ -287,6 +378,10 @@
     }
   });
   byId('intro').hidden = true;
-  byId('quiz').hidden = false;
-  renderQuestion(false);
+  if (readResult()) {
+    report(true);
+  } else {
+    byId('quiz').hidden = false;
+    renderQuestion(false);
+  }
 })();

@@ -18,6 +18,7 @@ on:
       - 'assets/oge-illustrations/**'
       - 'trainers/oge-course/index.html'
       - 'tools/oge-home.browser.cjs'
+      - 'tools/family-skill-check.browser.cjs'
       - 'tools/oge-home-orbits.test.cjs'
       - 'assets/lesson-funnel.js'
       - 'assets/site.css'
@@ -71,6 +72,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/showcase-qa/node_modules
         run: node tools/avito-showcase.browser.cjs
+      - name: Family diagnostic, immediate practice and return to result
+        env:
+          NODE_PATH: ${{ runner.temp }}/showcase-qa/node_modules
+        run: node tools/family-skill-check.browser.cjs
       - name: Four complete public example journeys on three screen widths
         env:
           NODE_PATH: ${{ runner.temp }}/showcase-qa/node_modules
