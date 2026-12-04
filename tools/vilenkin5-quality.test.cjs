@@ -2025,6 +2025,38 @@ function fullYearStoreRegression(){
   equal(restored.errors,[]);restored.close();
 }
 
+function decimalComparisonTransfer() {
+  const route = '#lesson/v5f-decimal-compare';
+  const link = 'a[href="/ege-baza/path/index.html#lesson=pre7-decimal-compare"]';
+  const first = boot(route);
+  first.submit('70');
+  ok(!first.$(link), 'the first correct step stays inside the lesson');
+  first.click('[data-cmd=next]');
+  first.input('#answer', '68');
+  const resumed = boot(route, first.saved());
+  first.close();
+  equal(resumed.$('#answer').value, '68');
+  resumed.submit('68');
+  resumed.click('[data-cmd=next]');
+  resumed.submit('<');
+  ok(!resumed.$(link), 'a wrong sign keeps the current pair open');
+  resumed.submit('>');
+  equal(resumed.$(link).target, '_blank');
+  equal(resumed.snapshot().scene.answers, ['70', '68', '>']);
+  const completed = boot(route, resumed.saved());
+  equal(completed.snapshot().scene.answers, ['70', '68', '>']);
+  ok(completed.$(link), 'a saved complete lesson keeps the next exercise');
+  completed.close();
+  resumed.close();
+
+  const board = boot(route, {}, true);
+  for (const answer of ['70', '68']) { board.submit(answer); board.click('[data-cmd=next]'); }
+  board.submit('>');
+  ok(board.$('[data-cmd=next]') && !board.$(link), 'the shared lesson keeps its native next action');
+  board.close();
+}
+
+decimalComparisonTransfer();
 publicYearMapRegression();
 fullYearStoreRegression();
 run().catch(error=>{console.error(error);process.exitCode=1;});
