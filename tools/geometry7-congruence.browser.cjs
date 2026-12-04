@@ -27,6 +27,7 @@ async function overlay(page, site) {
   await page.goto(site + '/articles/moy-vzglyad-na-geometriyu-atanasyana/03-nalozhenie-figur/');
   await page.getByRole('link', {name: 'опыте с наложением треугольников', exact: true}).click();
   assert.equal(new URL(page.url()).pathname, '/geometry-course/trainers/ch2-p1-t2-overlay-sas.html');
+  await page.locator('#taskText').filter({hasText: /\S/}).waitFor();
   const models = await page.evaluate(() => [TRI_A, TRI_B, TRI_S1, TRI_S2].map(([a,b,c]) => {
     const side = (p,q) => Math.hypot(p.x-q.x,p.y-q.y);
     const ab=side(a,b), ac=side(a,c), bc=side(b,c);
@@ -53,6 +54,7 @@ async function proof(page, site) {
   await page.goto(site + '/articles/stroynost-kursa-geometrii/04-ravenstvo-nalozhenie-dvizhenie/');
   await page.getByRole('link', {name: 'конструкторе доказательства первого признака', exact: true}).click();
   assert.equal(new URL(page.url()).pathname, '/geometry-course/trainers/ch2-p1-t3-proof-sas.html');
+  await page.locator('#pool').getByRole('button').first().waitFor();
   await pickCard(page,'proof','overlay'); assert.deepEqual(await page.evaluate(()=>done),[]);
   for(const id of ['premise','overlay','B','C','BC','fin']) await pickCard(page,'proof',id);
   assert.deepEqual(await page.evaluate(()=>done),['premise','overlay','B','C','BC','fin']);
