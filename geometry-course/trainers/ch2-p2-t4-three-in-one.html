@@ -166,6 +166,8 @@ let W=640,H=430;
 (function dpr(){const r=Math.min(window.devicePixelRatio||1,2);cv.width=W*r;cv.height=H*r;ctx.scale(r,r);cv.style.width='100%';})();
 
 /* ───────── ГЕОМЕТРИЯ ───────── */
+// Existing v1 board actions advance after the first departure from symmetry.
+const boardReplay = Boolean(window.Geometry7Native);
 const B={x:170,y:330}, C={x:470,y:330};
 const MIDX=(B.x+C.x)/2;
 let A={x:MIDX, y:120};               // равнобедренный по умолчанию (A над серединой)
@@ -174,7 +176,7 @@ const COL={med:'#2d70b3', bis:'#0e9f6e', alt:'#c2410c'};
 function midBC(){return {x:MIDX,y:330};}
 function footAlt(){const dx=C.x-B.x,dy=C.y-B.y,L2=dx*dx+dy*dy;const t=((A.x-B.x)*dx+(A.y-B.y)*dy)/L2;return {x:B.x+t*dx,y:B.y+t*dy};}
 function footBis(){const dx=C.x-B.x,dy=C.y-B.y;const ab=Math.hypot(A.x-B.x,A.y-B.y),ac=Math.hypot(A.x-C.x,A.y-C.y);const r=ab/(ab+ac);return {x:B.x+r*dx,y:B.y+r*dy};}
-function isIso(){return Math.abs(A.x-MIDX)<3;}
+function isIso(){return A.x===MIDX;}
 
 /* ───────── СОСТОЯНИЕ ───────── */
 let ti=0;
@@ -194,7 +196,7 @@ let fx={};
 */
 const TASKS=[
  {kind:'explore',
-  text:'Это <b>равнобедренный</b> △ABC. Из вершины A проведены медиана, биссектриса и высота к основанию. Сколько линий вы видите? Потяните A <b>вбок</b> — что станет с ними?'},
+  text:'Это <b>равнобедренный</b> △ABC. Из вершины A проведены медиана, биссектриса и высота к основанию. Сколько линий вы видите? Потяните A <b>заметно вбок</b>, чтобы три линии разошлись. Затем верните A прямо над серединой BC: убедитесь, что линии снова совпали.'},
  {kind:'derive',
   text:'Опираемся на доказанное: <b>△ABD = △ACD</b>. Соберите два вывода — кем ещё оказалась биссектриса AD. Одна карточка лишняя — рассуждение в ней неверное.',
   cards:[
@@ -266,13 +268,18 @@ function draw(){
   // стороны
   seg(A,B,'#1a1a2e',2.8);seg(A,C,'#1a1a2e',2.8);seg(B,C,'#1a1a2e',2.8);
   // засечки равных боковых (равнобедренный)
-  if(iso){tick(A,B,1,'#1a1a2e');tick(A,C,1,'#1a1a2e');}
+  if(iso&&T.kind!=='converse'){tick(A,B,1,'#1a1a2e');tick(A,C,1,'#1a1a2e');}
 
   if(T.kind==='explore'){
     // три чевианы — в равнобедренном сливаются, при сдвиге расходятся
     seg(A,M,COL.med,3);
     seg(A,Df,COL.bis,3);
+    // At the ends of the slider the altitude meets the extension of BC.
+    if(Hf.x<B.x || Hf.x>C.x){
+      ctx.save();ctx.setLineDash([5,4]);seg(Hf,Hf.x<B.x?B:C,'#64748b',1.5);ctx.restore();
+    }
     seg(A,Hf,COL.alt,3);
+    rightAngle(Hf,{x:0,y:-1},{x:Hf.x<=MIDX?1:-1,y:0},COL.alt);
     footDot(M,COL.med);footDot(Df,COL.bis);footDot(Hf,COL.alt);
     if(!iso){lab(M,'M',COL.med,0,22,13);lab(Df,'L',COL.bis,0,-12,13);lab(Hf,'H',COL.alt,(Hf.x<M.x?-14:14),22,13);}
     else{footDot(M,COL.bis);lab(M,'D',COL.bis,0,22,14);}
@@ -301,10 +308,8 @@ function draw(){
         tick(B,M,1,COL.med);tick(M,C,1,COL.med);
         const f=flash(fx.median);
       }
-      // прямой угол — после cPerp
-      if(convDone.includes('cPerp')){
-        rightAngle(M,{x:0,y:-1},{x:1,y:0},COL.alt);
-      }
+      // AM is a given altitude in the converse problem.
+      rightAngle(M,{x:0,y:-1},{x:1,y:0},COL.alt);
       // AB=AC — после финального cAB
       if(convDone.includes('cAB')){
         tick(A,B,1,'#16a34a');tick(A,C,1,'#16a34a');
@@ -343,11 +348,12 @@ function setMsg(html,cls){const m=el('msg');m.className='msg '+(cls||'info');m.i
 /* акт 1 — исследование */
 function checkExplore(){
   if(solvedThis)return;
-  if(!isIso()){
-    if(!scaleneSeen){scaleneSeen=true;log('scalene_seen',{});}
-    setMsg('Видите: чуть нарушили симметрию — и три линии <b>разъехались</b>, как в обычном треугольнике. Значит их слияние — свойство именно <b>равнобедренного</b>. Вернём симметрию и докажем, почему.','ok');
-    finishTask();
+  if(boardReplay){
+    if(!isIso()){scaleneSeen=true;log('scalene_seen',{});setMsg('Три линии разошлись при сдвиге вершины. Теперь обоснуйте их совпадение в равнобедренном треугольнике.','ok');finishTask();}
+    return;
   }
+  if(!scaleneSeen&&Math.abs(A.x-MIDX)>=48){scaleneSeen=true;log('scalene_seen',{});setMsg('Линии разошлись: медиана, биссектриса и высота теперь различны. Верните вершину A прямо над серединой BC (ползунок на 50%).','info');}
+  if(scaleneSeen&&isIso()){setMsg('Линии снова совпали. Это наблюдение; теперь объясним его доказательством.','ok');finishTask();}
 }
 
 /* акт 2 — мини-конструктор выводов; акт 3 — конструктор обратной */
@@ -358,6 +364,7 @@ function renderPool(){
     T.cards.forEach(c=>{
       const b=document.createElement('button');
       b.className='pcard'+((c.id==='median'&&derived.med)||(c.id==='altitude'&&derived.alt)?' done':'');
+      b.disabled=!boardReplay&&((c.id==='median'&&derived.med)||(c.id==='altitude'&&derived.alt));
       b.innerHTML=c.txt;b.onclick=()=>pickCard(c,b);
       pool.appendChild(b);
     });
@@ -417,13 +424,14 @@ function pickCard(c,btn){
 /* ───────── ПЕРЕТАСКИВАНИЕ (акт 1) ───────── */
 cv.addEventListener('pointerdown',e=>{
   kind=e.pointerType==='touch'?'touch':'mouse';
-  if(TASKS[ti].kind!=='explore'||solvedThis)return;
+  if(TASKS[ti].kind!=='explore'||(solvedThis&&!boardReplay))return;
   const p=pt(e);const rGrab=(kind==='touch'?32:22)*scrK();
   if(Math.hypot(p.x-A.x,p.y-A.y)<rGrab){dragA=true;grabOff=A.x-p.x;try{cv.setPointerCapture(e.pointerId);}catch(_){}}
 });
 cv.addEventListener('pointermove',e=>{
   if(!dragA)return;
-  const p=pt(e);A.x=Math.max(120,Math.min(W-120,p.x+grabOff));
+  if(solvedThis&&!boardReplay)return;
+  const p=pt(e);const x=Math.max(120,Math.min(W-120,p.x+grabOff));A.x=!boardReplay&&Math.abs(x-MIDX)<=4?MIDX:x;
   syncSlider();checkExplore();
 });
 function endDrag(e){if(!dragA)return;dragA=false;try{cv.releasePointerCapture(e.pointerId);}catch(_){}}
@@ -432,7 +440,7 @@ cv.addEventListener('pointercancel',endDrag);
 
 const aSlider=el('aSlider');
 aSlider.addEventListener('input',()=>{
-  if(TASKS[ti].kind!=='explore')return;
+  if(TASKS[ti].kind!=='explore'||(solvedThis&&!boardReplay))return;
   A.x=120+(W-240)*(+aSlider.value/100);checkExplore();
 });
 function syncSlider(){aSlider.value=Math.round((A.x-120)/(W-240)*100);}
@@ -440,7 +448,7 @@ function syncSlider(){aSlider.value=Math.round((A.x-120)/(W-240)*100);}
 /* ───────── ПОДСКАЗКА ───────── */
 function showHint(){
   const T=TASKS[ti];hintUsedThis=true;log('hint',{});
-  if(T.kind==='explore')setMsg('💡 Сейчас три линии лежат одна на другой — видна одна. Потяните A вбок за светящийся кружок, и они разъедутся.','warn');
+  if(T.kind==='explore')setMsg(scaleneSeen?'💡 Верните ползунок точно в центр, чтобы линии опять совпали.':'💡 Потяните A заметно вбок за светящийся кружок или сдвиньте ползунок.','warn');
   else if(T.kind==='derive')setMsg('💡 Оба вывода идут из равенства △ABD = △ACD: одна про равные отрезки BD и DC, другая — про равные углы при D.','warn');
   else setMsg('💡 Постройте равенство △ABM = △ACM: что у них равно? BM=MC, прямые углы при M, общая AM — и какой это признак?','warn');
 }
@@ -454,6 +462,7 @@ function finishTask(){
   el('nextBtn').style.display='inline-block';
   el('nextBtn').textContent=ti===TASKS.length-1?'Итоги →':'Дальше →';
   el('hintBtn').disabled=true;
+  if(TASKS[ti].kind==='explore'&&!boardReplay)aSlider.disabled=true;
 }
 function layout(){
   const T=TASKS[ti];
@@ -464,7 +473,8 @@ function layout(){
   el('hintBtn').disabled=false;
   el('slCard').style.display=(T.kind==='explore')?'block':'none';
   el('legend').style.display=(T.kind==='explore')?'flex':'none';
-  el('givenCard').style.display=(T.kind==='derive'||T.kind==='converse')?'block':'none';
+  el('givenCard').style.display=T.kind==='derive'?'block':'none';
+  dragA=false;aSlider.disabled=false;
   if(T.kind!=='explore'){A.x=MIDX;A.y=120;}   // вне исследования — равнобедренный, A на вертикали
   if(T.kind==='converse'&&convOrder.length===0)convOrder=shuffle(T.cards.map(c=>c.id));
   const cc=el('convChain');if(cc&&T.kind!=='converse')cc.remove();
@@ -504,7 +514,7 @@ function finish(){
   results.forEach(r=>{const e=document.createElement('div');e.className='dot '+(r||'r');fd.appendChild(e);});
   el('lawBox').innerHTML=
     '<b>Теорема.</b> В равнобедренном треугольнике <b>биссектриса</b>, проведённая к основанию, является <b>медианой</b> и <b>высотой</b>.'+
-    '<div style="margin-top:7px">Следствия (те же три линии, с любого конца): высота к основанию — это медиана и биссектриса; медиана к основанию — это высота и биссектриса.</div>'+
+    '<div style="margin-top:7px">Следствия: единственность медианы и высоты из вершины между равными сторонами означает, что каждая из этих линий к основанию совпадает с биссектрисой.</div>'+
     '<div style="margin-top:7px"><b>Обратное (задача 115).</b> Если медиана треугольника является его высотой, то треугольник равнобедренный.</div>'+
     '<div class="bridge">Вот и разгадка из тренажёра про чевианы: в обычном треугольнике три линии расходятся, а в равнобедренном — <span class="star">к основанию они сливаются в одну</span>. Дальше потренируемся применять это в задачах.</div>';
   const s=lS();s.runs=(s.runs||0)+1;s.passed=true;s.best=Math.max(s.best||0,g);sS(s);

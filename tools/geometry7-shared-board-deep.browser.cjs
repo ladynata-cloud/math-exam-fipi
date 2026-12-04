@@ -28,6 +28,7 @@ async function restore(page,state){await page.evaluate(s=>Geometry7Practice.appl
    const trap=await f.evaluate(()=>CARDS.find(c=>c.distract).txt);await f.getByRole('button',{name:trap,exact:true}).click();await wait(500);
    for(const key of order){const label=await f.evaluate(key=>CARDS.find(c=>c.id===key).txt,key);await f.getByRole('button',{name:label,exact:true}).click();await wait(key==='overlay'?1400:70);const {peer}=await mirror();await sameBody(f,peer,id+':'+key);}
   }
+  await require('./geometry7-congruence.browser.cjs')(browser,SITE);
   let f=await open('ch2-constr-angle-bisector');
   async function position(f,p){const box=await f.locator('#cv').boundingBox(),size=await f.evaluate(()=>({w:W,h:typeof HT==='number'?HT:H}));return {x:box.x+p.x/size.w*box.width,y:box.y+p.y/size.h*box.height};}
   async function drag(from,to){await f.locator('#cv').scrollIntoViewIfNeeded();const a=await position(f,from),b=await position(f,to);await pages[0].mouse.move(a.x,a.y);await pages[0].mouse.down();await pages[0].mouse.move(b.x,b.y,{steps:12});await pages[0].mouse.up();}

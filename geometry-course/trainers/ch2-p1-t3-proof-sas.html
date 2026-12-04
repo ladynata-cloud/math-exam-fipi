@@ -103,7 +103,7 @@ button:hover{background:#f3f4f6}
         <h2>Доказательство</h2>
         <div class="chain" id="chain"><div class="chempty">Шагов пока нет — выберите первый.</div></div>
       </div>
-      <div id="msg" class="msg info">Доказывать будем тем же наложением, которое вы делали руками. С чего оно начиналось?</div>
+      <div id="msg" class="msg info">Сначала найдите исходное свойство, которое разрешает наложение. Затем обоснуйте совпадение каждой вершины.</div>
       <div class="card">
         <h2>Правила игры</h2>
         <p class="small">Среди карточек есть <b>две лишних</b> — они звучат убедительно, но доказательству не принадлежат. Порядок шагов важен: каждый опирается на предыдущие.</p>
@@ -117,7 +117,7 @@ button:hover{background:#f3f4f6}
     <div class="law">
       <b>Теорема (первый признак равенства треугольников).</b><br>
       Если две стороны и угол <b>между ними</b> одного треугольника соответственно равны двум сторонам и углу между ними другого треугольника, то такие треугольники равны.<br><br>
-      Доказательство — то самое наложение, которое вы делали руками в тренажёре 2, только теперь записанное словами. Угол даёт направление лучей, стороны «прибивают» точки B и C — и треугольник совмещается целиком.
+      Модель в предыдущем тренажёре помогла увидеть идею. В доказательстве мы используем исходное свойство наложения и единственность точки на луче на заданном расстоянии. Полное совпадение — вывод, а не предположение.
     </div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <button class="primary" onclick="restart()">Собрать ещё раз</button>
@@ -140,16 +140,17 @@ function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t
 
 /* ───────── КАРТОЧКИ ДОКАЗАТЕЛЬСТВА ───────── */
 const CARDS=[
- {id:'overlay',need:[],
+ {id:'premise',need:[],txt:'Принимаем исходное свойство наложения: оно сохраняет расстояния, а равные углы можно совместить с указанным соответствием лучей. Совместим вершины и первые лучи. Если вторые лучи окажутся по разные стороны прямой A₁B₁, отразим фигуру относительно этой прямой.',ok:'Это исходное допущение данного способа доказательства, а не вывод о равенстве треугольников.'},
+ {id:'overlay',need:['premise'],
   txt:'Так как ∠A = ∠A₁, наложим △ABC на △A₁B₁C₁ так, чтобы вершина A совместилась с A₁, а стороны AB и AC пошли по лучам A₁B₁ и A₁C₁.',
-  early:'',
-  ok:'Наложение началось с равных углов: они дают направления лучей.'},
+  early:'Сначала назовите исходное свойство наложения. Мы ещё не доказали равенство треугольников.',
+  ok:'Совместили только вершины углов и направления лучей. Остальные совпадения предстоит обосновать.'},
  {id:'B',need:['overlay'],
-  txt:'AB = A₁B₁, поэтому при наложении точка B совместится с точкой B₁.',
+  txt:'AB = A₁B₁. На луче A₁B₁ есть только одна точка на данном расстоянии от A₁, значит, образ B — это B₁.',
   early:'Рано: треугольники ещё не наложены. Сначала нужно совместить вершины углов A и A₁.',
   ok:'Равенство сторон AB «прибило» точку B к точке B₁.'},
  {id:'C',need:['overlay'],
-  txt:'AC = A₁C₁, поэтому точка C совместится с точкой C₁.',
+  txt:'AC = A₁C₁. На луче A₁C₁ есть только одна точка на данном расстоянии от A₁, значит, образ C — это C₁.',
   early:'Рано: треугольники ещё не наложены. Сначала нужно совместить вершины углов A и A₁.',
   ok:'И точка C встала на своё место — благодаря равенству сторон AC.'},
  {id:'BC',need:['B','C'],
@@ -165,6 +166,14 @@ const CARDS=[
  {id:'d2',distract:'Ловушка! Измерение — не доказательство: линейка проверяет один конкретный чертёж, а теорема должна быть верна для всех треугольников сразу.',
   txt:'Измерим стороны BC и B₁C₁ линейкой и убедимся, что они равны.'}
 ];
+// A v1 room replays a seeded shuffle of the original seven cards. Keep
+// that order and teach the premise as part of the original overlay card.
+if (window.Geometry7Native) {
+  const premise = CARDS.shift();
+  const overlay = CARDS[0];
+  overlay.need = [];
+  overlay.txt = premise.txt + ' ' + overlay.txt;
+}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 
 /* ───────── СОСТОЯНИЕ ───────── */
@@ -285,6 +294,7 @@ function renderChain(){
   }).join('');
 }
 function pick(id,btn){
+  if(done.includes('fin')||done.includes(id))return;
   const c=CARDS.find(x=>x.id===id);
   hintId=null;
   if(c.distract){
@@ -305,7 +315,7 @@ function pick(id,btn){
   setMsg(c.ok,'ok');
   if(id==='overlay'){
     const t0=performance.now();
-    ovAnim=function step(now){const p=Math.min(1,(now-t0)/1100);ovP=p;
+    ovAnim=function step(now){if(ovAnim!==step)return;const p=Math.min(1,(now-t0)/1100);ovP=p;
       if(p<1)requestAnimationFrame(step);else ovAnim=null};
     requestAnimationFrame(ovAnim);
   }
@@ -375,7 +385,7 @@ function showFin(){
 }
 function restart(){
   order=shuffle(CARDS.map(c=>c.id));
-  done=[];dead=[];mistakes=0;hintId=null;quizDone=false;ovP=0;
+  done=[];dead=[];mistakes=0;hintId=null;quizDone=false;ovP=0;ovAnim=null;
   fxB=fxC=fxBC=fxFin=0;
   document.getElementById('fin').style.display='none';
   document.getElementById('mainArea').style.display='grid';
@@ -383,7 +393,7 @@ function restart(){
   document.getElementById('successBar').style.display='none';
   document.getElementById('nextBtn').style.display='none';
   document.getElementById('poolTtl').textContent='Какой шаг следующий? Нажмите на карточку';
-  setMsg('Доказывать будем тем же наложением, которое вы делали руками. С чего оно начиналось?','info');
+  setMsg('Сначала найдите исходное свойство, которое разрешает наложение. Затем обоснуйте совпадение каждой вершины.','info');
   renderPool();renderChain();
   log('start');
 }
