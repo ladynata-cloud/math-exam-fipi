@@ -2287,10 +2287,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "61d8df0b916d9a29bfd019c7ac25feded46f19a8739b274a947b1e6d0206c0e5",
-      "afterSha256": "281374e1aa874a1be4e4d91973d9084a1b5a62bef2015e23f7a688c0d11cb17e",
+      "beforeSha256": "9c19379a60dfdd21b857d69955adbdbc0043781024f35da13f406a694214c423",
+      "afterSha256": "debb1ab826212ab3d17ae86edb94faaae0ee8ad5b55918ad331c9f3b75ee97b3",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "2bc1a3a96fbc415321853def77a38e6ffcad5e5d"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -3423,6 +3423,12 @@
       "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
       "placement": "before-head-close",
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
+    },
+    "school/peterson-review/index.html": {
+      "beforeSha256": "fe35ddc98ea1c427c0eeb4946c1c6dabb99a923b8ae83145a5e9ec1f56154b97",
+      "afterSha256": "1c3765a74495f7426acd284beb2718f553c2be00dbb5c80b93d77e768df0e650",
+      "placement": "before-head-close",
+      "sourceSha": "a8454493d75c4727391e354304d45fd2a152bb45"
     }
   },
   "provenance": {
@@ -4098,7 +4104,8 @@
     "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
     "foundations/fraction-studio.html": "index.html",
-    "school/nelin/index.html": "sitemap"
+    "school/nelin/index.html": "sitemap",
+    "school/peterson-review/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7496,6 +7503,15 @@
       "reason": "Keep the full course runtime at one checked version as the fourth authored card is added.",
       "bindingScope": "One existing public course entrance.",
       "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "2bc1a3a96fbc415321853def77a38e6ffcad5e5d",
+      "task": "docs/tasks/PETERSON_SEMESTER_PRACTICE_20261202.md",
+      "changedPaths": [
+        "school/peterson5/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
@@ -7685,6 +7701,14 @@
         "school/nelin/index.html"
       ],
       "reason": "Two edition-specific algebra routes share one public entrance and the existing navigator."
+    },
+    {
+      "sourceBaseSha": "a8454493d75c4727391e354304d45fd2a152bb45",
+      "task": "docs/tasks/PETERSON_SEMESTER_PRACTICE_20261202.md",
+      "addedPages": [
+        "school/peterson-review/index.html"
+      ],
+      "reason": "Cover the semester review linked from both Peterson courses in the public catalog and listed in the sitemap."
     }
   ]
 }
