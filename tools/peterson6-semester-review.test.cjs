@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
 const root = path.resolve(__dirname, '..', 'school');
@@ -172,4 +173,31 @@ for (const [grade, fixtures] of Object.entries(answers)) {
   dom.window.close();
   home.window.close();
 }
-console.log('PETERSON_SEMESTER_REVIEW_OK: 50 contiguous topics with theory, action and checks; 16 workshops, 48 steps, retry, hint, reload and course routes.');
+async function checkDownloadedReview() {
+  const folder = path.join(root, '../downloads/trainers/peterson6-math');
+  const name = 'peterson6-math.html';
+  const html = fs.readFileSync(path.join(folder, name));
+  const zipped = execFileSync('python3', ['-c',
+    'import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1]) as z:\n    sys.stdout.buffer.write(z.read(sys.argv[2]))',
+    path.join(folder, 'peterson6-math-package.zip'), name], {maxBuffer: html.length + 1024});
+  assert.deepEqual(zipped, html, 'The teacher receives the same course in the HTML and the ZIP');
+  const stored = new JSDOM(html.toString('utf8'));
+  const runtime = stored.window.document.querySelector('script[data-offline-runtime]');
+  const nav = stored.window.document.querySelector('header nav');
+  assert(runtime && nav, 'The downloaded course includes its own link runtime and lesson menu');
+  const offline = new JSDOM(runtime.outerHTML + nav.outerHTML, {
+    url: 'file:///download/peterson6-math.html', runScripts: 'dangerously'
+  });
+  await new Promise(resolve => offline.window.addEventListener('load', resolve, {once:true}));
+  const entry = [...offline.window.document.querySelectorAll('nav a')].find(a => a.textContent === 'Повторение за полугодие');
+  assert(entry, 'The semester review opens from the downloaded sixth-grade course');
+  assert.equal(entry.href, 'https://mathexam.space/school/peterson-review/?grade=6');
+  offline.window.close();
+  stored.window.close();
+}
+checkDownloadedReview().then(() => {
+  console.log('PETERSON_SEMESTER_REVIEW_OK: 50 contiguous topics, 16 workshops, 48 steps, retry, hint, reload and verified HTML and ZIP course routes.');
+}).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
