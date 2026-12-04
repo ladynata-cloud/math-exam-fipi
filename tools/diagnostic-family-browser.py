@@ -23,7 +23,7 @@ def local_response(route):
         route.abort()
         return
     if url.path == "/lessons/":
-        route.fulfill(status=200, content_type="text/html", body='<script defer src="/assets/lesson-funnel.js"></script>')
+        route.fulfill(status=200, content_type="text/html", body='<main id="contact">Связь</main><script defer src="/assets/lesson-funnel.js"></script>')
         return
     rel = url.path.strip("/")
     path = ROOT / rel
