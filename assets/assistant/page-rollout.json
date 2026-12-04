@@ -2260,10 +2260,10 @@
       "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
-      "afterSha256": "761d3034881da8294f8ef77ef2de3bbe25ea34e1fb21d16e171f236740de51a0",
+      "beforeSha256": "9d069bcf28f61e0bdda7f7d9aeac68bbb119b2e194a32fa02010103887a400f2",
+      "afterSha256": "3c7900588b2d4a51d7e4558a0d02a890a43295c21116c16ab7e622ef279c184e",
       "placement": "before-head-close",
-      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
+      "sourceSha": "9041f1c1f5503e4acf60f031737b1101a178c4db"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -7474,6 +7474,28 @@
       ],
       "reason": "Bind the reviewed OGE task 25 numeric input and format message to their committed source.",
       "bindingScope": "Per-page source identity only; global base and all other pages retained."
+    },
+    {
+      "previousSourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11",
+      "sourceBaseSha": "8a84fa27134dfcbb481f26d6699bd4b0b4932bda",
+      "task": "Makarychev 8: split middle term",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "reason": "Use the data version containing three authored factorisation tasks.",
+      "bindingScope": "One existing public course entrance.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "8a84fa27134dfcbb481f26d6699bd4b0b4932bda",
+      "sourceBaseSha": "9041f1c1f5503e4acf60f031737b1101a178c4db",
+      "task": "Makarychev 8: verify the leading factor",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "reason": "Keep the full course runtime at one checked version as the fourth authored card is added.",
+      "bindingScope": "One existing public course entrance.",
+      "boundary": "Exact committed source identity only."
     }
   ],
   "coverageUpdates": [
