@@ -225,6 +225,13 @@
     oge25:['Где поставить ворота?','Первый ход · ОГЭ №25','Из A в B нужно пройти через ворота M. Основания перпендикуляров H и K отстоят друг от друга на 12. Передвинь ворота так, чтобы путь стал короче.',oge],
     profile18:['Сколько корней останется?','ЕГЭ профиль · №18','Для уравнения (x − 2)² = a, где x ≠ 1, найди два уровня с одним корнем. Передвигай горизонталь.',profile]
   };
+  const questions = {
+    division: ['demo-division', 'Спросить о делении уголком'],
+    proportion: ['demo-proportion', 'Спросить о пропорции'],
+    trig: ['start-profile', 'Спросить о двух углах с одним синусом'],
+    oge25: ['demo-oge25', 'Спросить о кратчайшем пути'],
+    profile18: ['demo-profile18', 'Спросить о числе корней с параметром']
+  };
   const practice = new Map();
   for (const link of document.querySelectorAll('[data-try]')) {
     practice.set(link.dataset.try, link.href);
@@ -239,8 +246,12 @@
     if(elsewhere){location.replace(elsewhere.href);return;}
     const task=Object.hasOwn(lessons,key)?lessons[key]:null;
     byId('catalog').hidden=Boolean(task);byId('workbench').hidden=!task;
+    document.querySelector('footer').hidden = Boolean(task);
     experiment.replaceChildren();
     if(task){
+      const [contact, caption] = questions[key];
+      byId('ask-topic').href = '/lessons/#contact-' + contact;
+      byId('ask-topic').textContent = caption;
       const [question,subject,instruction,run]=task;
       byId('question').textContent=question;byId('subject').textContent=subject;
       byId('instruction').textContent=instruction;byId('lesson').href=practice.get(key);

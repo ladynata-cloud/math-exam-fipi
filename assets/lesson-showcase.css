@@ -140,8 +140,11 @@ summary::marker{color:var(--green)}
 .contact-copy .contact-caption{font-size:12px!important;margin-top:30px;color:#b8cfb6!important}
 .contact-panel{padding:30px;background:#fcfcf8;border-radius:var(--radius);color:var(--ink)}
 .sample-message{display:none}.sample-message:target{display:block;scroll-margin-block-start:5rem;margin:0 0 16px;line-height:1.55}
-.campaign-message:target { scroll-margin-block-start: 0; }
+.campaign-message:target, .sample-message[id^="contact-demo-"]:target { scroll-margin-block-start: 0; }
 .draft-email { display: inline-flex; align-items: center; min-height: 44px; }
+.draft-copy { margin: .4rem .8rem .4rem 0; cursor: pointer; }
+.draft-copy:focus-visible { outline: 3px solid #ad4c27; outline-offset: 3px; }
+.sample-message [role="status"]:not(:empty) { display: block; margin-top: .35rem; }
 .contact-panel h3{font-size:25px;margin-bottom:20px}
 .contact-buttons{display:flex;flex-direction:column;gap:10px}
 .contact-buttons .button{width:100%}

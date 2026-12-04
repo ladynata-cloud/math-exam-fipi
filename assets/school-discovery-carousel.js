@@ -177,11 +177,23 @@ if (requestedIndex >= 0) {
   const overview = hero.querySelector('.gallery-back');
   overview.href = '/lessons/demos/';
   overview.textContent = '← Все 12 примеров';
-  const discuss = document.createElement('a');
-  discuss.className = 'mx-practice';
-  discuss.href = '/lessons/#contact';
-  discuss.textContent = 'Обсудить эту тему с преподавателем';
-  root.after(discuss);
+  const questions = {
+    balance: ['demo-balance', 'Спросить об уравнении на весах'],
+    fractions: ['start-school56', 'Спросить о сложении дробей'],
+    decimal: ['start-gaps', 'Спросить о переносе запятой'],
+    percent: ['start-oge', 'Спросить о задаче на проценты'],
+    pythagoras: ['demo-pythagoras', 'Спросить о теореме Пифагора'],
+    probability: ['start-base', 'Спросить о вероятности'],
+    section3d: ['start-geometry', 'Спросить о сечении куба']
+  };
+  for (const panel of panels) {
+    const question = questions[panel.id];
+    const discuss = document.createElement('a');
+    discuss.className = 'mx-ask';
+    discuss.href = question ? '/lessons/#contact-' + question[0] : '/lessons/#contact';
+    discuss.textContent = question ? question[1] : 'Задать вопрос преподавателю';
+    panel.querySelector('.mx-practice').after(discuss);
+  }
   // A shared sample opens at its question, including on narrow screens.
   if (location.hash === '#school-discovery') {
     requestAnimationFrame(() => root.scrollIntoView({block:'start'}));

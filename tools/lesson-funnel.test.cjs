@@ -241,6 +241,27 @@ test('eight campaign invitations count a contact section visit and keep draft co
   assert(!JSON.stringify(b.calls).includes('PRIVATE'));
 });
 
+test('only the six named demo drafts relay study events and classify a contact visit', () => {
+  const page = 'https://mathexam.space/lessons/';
+  for (const code of ['balance','pythagoras','division','proportion','oge25','profile18']) {
+    const href = page + '#contact-demo-' + code;
+    const b = boot({url: href, referrer: 'https://mathexam.space/lessons/demos/'});
+    let sent = false;
+    b.window.sessionStorage = {getItem: () => 'queued'};
+    b.window.MathExamStudyEvents = {flush: () => { sent = true; }};
+    b.tags[0].onload();
+    assert(sent, code);
+    b.click(href);
+    assert.equal(b.goals().at(-1)[3].destination, 'contact_section');
+    assert(!JSON.stringify(b.calls).includes('contact-demo-'));
+  }
+  const fake = page + '#contact-demo-free-text';
+  assert.deepEqual(boot({url: fake}).tags, []);
+  const direct = boot({url: page});
+  direct.click(fake);
+  assert.equal(direct.goals().length, 1);
+});
+
 test('unsafe campaign entry never loads the real tag, including configuration before manual hit', () => {
   const campaign = 'https://mathexam.space/lessons/';
   const addresses = [
