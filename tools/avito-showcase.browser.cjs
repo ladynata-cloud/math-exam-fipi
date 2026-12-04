@@ -26,6 +26,8 @@ const examSamples = [
 ];
 const contacts = ['https://t.me/ladynata3000', 'https://vk.ru/ladynata3000'];
 const campaignDrafts = [
+  {code:'profile', contactId:'contact-vectors', subject:'О занятиях по векторам',
+    body:'Здравствуйте! Попробовали задачу № 2 ЕГЭ с координатами. Можно разобрать такую на занятии?'},
   {code:'school56', subject:'Дроби в 5–6 классе',
     body:'Здравствуйте, Наталья Михайловна! Как на полосках показать, зачем при сложении дробей нужен общий знаменатель? Можно разобрать похожий пример на занятии?'},
   {code:'gaps', subject:'Пробелы в вычислениях',
@@ -151,7 +153,7 @@ async function metadataAndLinks(page) {
   const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => ({href:a.getAttribute('href'), target:a.target, rel:a.rel})));
   const allowed = new Set(['/', ...demos.map(d => d.route), ...contacts, ...reviewProfiles.keys(), 'mailto:nata4os@bk.ru']);
   for (const draft of campaignDrafts) {
-    const selector = '#contact-start-' + draft.code;
+    const selector = '#' + (draft.contactId || 'contact-start-' + draft.code);
     const panel = page.locator(selector);
     const mailto = 'mailto:nata4os@bk.ru?subject=' + encodeURIComponent(draft.subject) + '&body=' + encodeURIComponent(draft.body);
     assert.equal(await panel.locator('strong').textContent(), draft.subject);
@@ -374,13 +376,13 @@ async function mobileCampaignDrafts(browser, javaScriptEnabled) {
     const entry = base + '/lessons/?utm_source=avito';
     for (const draft of campaignDrafts) {
       await page.goto(entry + '#start-' + draft.code);
-      const selector = '#contact-start-' + draft.code;
+      const selector = '#' + (draft.contactId || 'contact-start-' + draft.code);
       const actions = page.locator('#start-' + draft.code + ' .actions a');
       for (const action of await actions.all()) {
         const box = await action.boundingBox();
         assert(box && box.y >= 0 && box.y + box.height <= 569, draft.code + ': both actions in first 320×568 viewport');
       }
-      await actions.last().focus();
+      await page.locator('#start-' + draft.code + ' .actions a[href="' + selector + '"]').focus();
       await page.keyboard.press('Enter');
       await page.waitForURL(entry + selector);
       assert.equal(await page.locator('.sample-message:visible').count(), 1);
@@ -392,7 +394,7 @@ async function mobileCampaignDrafts(browser, javaScriptEnabled) {
         assert(box && box.y >= 0 && box.y + box.height <= 569, draft.code + ': contact visible beside the prepared message');
       }
       await fits(page, 'themed draft at 320px');
-      if (javaScriptEnabled && draft.code === 'school56') {
+      if (javaScriptEnabled && (draft.code === 'school56' || draft.contactId === 'contact-vectors')) {
         await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin:new URL(base).origin});
         const panel = page.locator(selector);
         const copy = panel.getByRole('button', {name:'Скопировать вопрос'});
@@ -403,9 +405,11 @@ async function mobileCampaignDrafts(browser, javaScriptEnabled) {
         await page.evaluate(() => {
           navigator.clipboard.writeText = async () => { throw new Error('Clipboard access denied'); };
         });
-        await copy.click();
+        await copy.focus();
+        await page.keyboard.press('Enter');
         await panel.getByRole('status').getByText(/вручную/).waitFor();
         assert.equal(await page.evaluate(() => window.getSelection().toString()), draft.body);
+        await page.evaluate(() => { delete navigator.clipboard.writeText; });
       }
       await page.locator('.showcase-nav a[href="#contact"]').click();
       assert.equal(await page.locator('.sample-message:visible').count(), 0, 'generic contact clears the previous topic');
