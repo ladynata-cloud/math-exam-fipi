@@ -37,6 +37,27 @@
     <loc>https://mathexam.space/articles/pedagogicheskiy-webcoding/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/articles/samostoyatelnoe-reshenie/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/articles/samostoyatelnoe-reshenie/chuzhoe-reshenie/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/articles/samostoyatelnoe-reshenie/diagnoz/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/articles/samostoyatelnoe-reshenie/oge25/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/articles/samostoyatelnoe-reshenie/parametr/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/articles/samostoyatelnoe-reshenie/pervaya-chast/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/articles/samostoyatelnoe-reshenie/serediny/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/articles/stroynost-kursa-geometrii/</loc>
   </url>
   <url>
@@ -175,6 +196,9 @@
     <loc>https://mathexam.space/ege-profil/trainers/interval-method.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/ege-profil/trainers/model-period.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/ege-profil/trainers/numbers-t19.html</loc>
   </url>
   <url>
@@ -242,6 +266,93 @@
   </url>
   <url>
     <loc>https://mathexam.space/equations/linear-pilot/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/base21.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/first-move.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/help.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/area-symmetry.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/backward-model.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/construction.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/coordinates-vectors.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/examples.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/ideas-models.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/ideas-patterns.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/ideas-proof.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/parameters.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/profile-diagnosis.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/recurrence.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/remainders.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/sign-changes.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/similarity.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/square-bounds.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/methods/substitution.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/oge25.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/profile13.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/profile14.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/profile17.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/rescue.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/strategies.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/transfer-pairs.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/tutor.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/foundations/</loc>
@@ -1186,6 +1297,9 @@
     <loc>https://mathexam.space/geometry-pogorelov/atlas/pogorelov-base-9-136.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/geometry-pogorelov/semester/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/geometry-pogorelov/textbook/</loc>
   </url>
   <url>
@@ -1199,6 +1313,12 @@
   </url>
   <url>
     <loc>https://mathexam.space/lessons/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/lessons/demos/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/lessons/diagnostika/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/oge/</loc>
@@ -1229,6 +1349,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/pedagogam/materialy/obyknovennye-drobi/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/pedagogam/materialy/pervyi-hod-i-dokazatelstvo/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/pedagogam/materialy/procenty/</loc>
@@ -1301,6 +1424,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/school/makarychev8/topics/sokrashchenie-drobei-odz/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/nelin/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/school/nikolsky10/</loc>
@@ -1411,6 +1537,9 @@
     <loc>https://mathexam.space/trainers/desyatichnye-drobi-level-1.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/discovery-workshop.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/drobi-oge-trainer.html</loc>
   </url>
   <url>
@@ -1514,6 +1643,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/makarychev9-2017/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/merzlyak8-2022/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/merzlyak9-2014/</loc>
@@ -1928,5 +2060,8 @@
   </url>
   <url>
     <loc>https://mathexam.space/vpr/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/widgets/</loc>
   </url>
 </urlset>

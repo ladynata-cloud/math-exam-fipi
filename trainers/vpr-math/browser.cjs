@@ -194,6 +194,23 @@ async function layout(page, label, illustration = false) {
     await action(a, b, async () => { await a.locator('.step.current [data-answer]').fill('-1'); await a.locator('.step.current [data-action=check]').click(); });
     await action(a, b, () => a.locator('.step.current [data-action=check]').click());
     await action(a, b, () => a.locator('[data-action=hint]').click());
+    await teacher.locator('#boardControlToggle').click();
+    await student.waitForFunction(() => canWrite());
+    const revised = b.locator('.step.current [data-answer]');
+    const earlier = (await state(b)).attempt;
+    await revised.fill('266');
+    assert.equal(await b.locator('.step.current .feedback').count(), 0, 'Editing removes the previous verdict from the pupil screen');
+    assert.equal(await revised.evaluate(el => document.activeElement === el), true, 'Editing retains focus');
+    await same(b, a);
+    const corrected = (await state(a)).attempt;
+    assert.equal(corrected.answers[0], '266');
+    assert.deepEqual(corrected.solved, earlier.solved);
+    assert.deepEqual(corrected.mistakes, earlier.mistakes);
+    assert.deepEqual(corrected.hints, earlier.hints);
+    assert.equal(await a.locator('.hint-text').count(), 1);
+    await student.locator('#releaseControl').click();
+    await teacher.waitForFunction(() => canWrite());
+    await same(a, b);
     await action(a, b, () => a.locator('[data-action=solution]').click());
     await action(a, b, () => a.locator('.theory > summary').click());
     const observerState = await state(b);
@@ -312,6 +329,17 @@ async function layout(page, label, illustration = false) {
       await mobile.reload(); await mobile.locator('.notes > summary').click();
       assert.equal(await mobile.locator('#task-notes').inputValue(), 'Самостоятельное решение ' + width);
     }
+    await mobile.goto(origin + URL_PATH + '?route=g5');
+    await mobile.locator('[data-action=diagnostic]').click();
+    const diagnosticAnswer = mobile.locator('[data-answer=diagnostic]');
+    await diagnosticAnswer.fill('17/');
+    await mobile.locator('[data-action=diagnostic-next]').click();
+    assert.ok(await mobile.locator('.step.current .feedback').isVisible());
+    await diagnosticAnswer.fill('17/2');
+    assert.equal(await mobile.locator('.step.current .feedback').count(), 0);
+    assert.equal(await mobile.evaluate(() => VPRApp.snapshot().session.index), 0);
+    await mobile.locator('[data-action=diagnostic-next]').click();
+    assert.equal(await mobile.evaluate(() => VPRApp.snapshot().session.index), 1);
     assert.deepEqual(errors, [], 'No browser runtime exceptions');
     console.log('VPR_BROWSER_OK: seven routes, public selected-task link, pre-room draft, full host/SDK/Socket.IO, immediate grant/release, prior-task roundtrips, graph, tuple, notes, retained ink, both reloads, private isolation, and 320/390/1280 layout');
   } catch (error) {

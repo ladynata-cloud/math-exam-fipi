@@ -230,13 +230,27 @@ test('Разобранные примеры, модель и задача на �
   }
 });
 
-test('Для модели logₐ(x − 1) ≤ 1 проверены ОДЗ, обе границы и вся шкала', () => {
-  for (const base of [2, 0.5]) {
-    const boundary = 1 + base;
+test('Для модели logₐ(x − 1) ≤ 1 и < 1 проверены ОДЗ, границы и соседние числа', () => {
+  const cases = [
+    { base: 2, strict: false, text: '(1; 3]', inside: 2, outside: 4 },
+    { base: 2, strict: true, text: '(1; 3)', inside: 2, outside: 3 },
+    { base: 0.5, strict: false, text: '[1,5; +∞)', inside: 2, outside: 1.25 },
+    { base: 0.5, strict: true, text: '(1,5; +∞)', inside: 2, outside: 1.5 }
+  ];
+  for (const c of cases) {
+    const boundary = 1 + c.base;
+    assert.equal(intervalText(modelAt(c.base, c.inside, c.strict).solution), c.text);
+    assert.equal(modelAt(c.base, 1, c.strict).defined, false, 'x=1 is outside domain');
+    assert.equal(modelAt(c.base, 1, c.strict).matches, null);
+    assert.equal(modelAt(c.base, boundary, c.strict).matches, !c.strict, 'boundary inclusion');
+    assert.equal(modelAt(c.base, c.inside, c.strict).matches, true, 'inside neighbour');
+    assert.equal(modelAt(c.base, c.outside, c.strict).matches, false, 'outside neighbour');
     for (let quarter = -4; quarter <= 20; quarter++) {
       const x = quarter / 4;
-      const result = modelAt(base, x);
-      const expected = base === 2 ? x > 1 && x <= 3 : x >= 1.5;
+      const result = modelAt(c.base, x, c.strict);
+      const expected = c.base === 2
+        ? x > 1 && (c.strict ? x < 3 : x <= 3)
+        : c.strict ? x > 1.5 : x >= 1.5;
       assert.equal(result.boundary, boundary);
       assert.equal(result.defined, x > 1);
       assert.equal(contains(result.solution, x), expected);
@@ -244,8 +258,8 @@ test('Для модели logₐ(x − 1) ≤ 1 проверены ОДЗ, об�
         assert.equal(result.value, null);
         assert.equal(result.matches, null);
       } else {
-        assert.equal(result.matches, expected, 'a=' + base + ', x=' + x);
-        const exact = Math.log2(x - 1) * (base === 2 ? 1 : -1);
+        assert.equal(result.matches, expected, 'a=' + c.base + ', strict=' + c.strict + ', x=' + x);
+        const exact = Math.log2(x - 1) * (c.base === 2 ? 1 : -1);
         assert.ok(Math.abs(result.value - exact) < 1e-10);
       }
     }

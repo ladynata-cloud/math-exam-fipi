@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'assets/oge-wayfinding.*'
+      - 'assets/live-search-entry.*'
       - 'trainers/**/*.html'
       - 'trainers/oge-course/index.html'
       - 'ege-baza/**'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'ege-baza/**'
       - 'assets/oge-wayfinding.*'
+      - 'assets/live-search-entry.*'
       - 'tools/oge-learner-*'
       - 'trainers/oge-course/index.html'
       - '.github/workflows/oge-learner-entry.yml'
@@ -71,6 +73,9 @@ jobs:
           node tools/oge-learner-entry.test.cjs
           node tools/oge-focus-navigation.test.cjs
           git diff --check
+      - name: Interactive examples with keyboard and pointer
+        if: github.event_name != 'workflow_run'
+        run: node tools/oge-learner-live-search.browser.cjs
       - name: Wait for the exact public release assets
         if: github.event_name == 'workflow_run'
         run: node tools/oge-learner-release.cjs

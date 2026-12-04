@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 260 170">
+<title id="title">Трапеция, верхнее основание 8 см, средняя линия 13 см</title>
+<g fill="none" stroke="#264b57" stroke-width="2.5" stroke-linejoin="round">
+<path d="M62 35h80l72 100H34Z"/><path stroke="#157763" d="M48 85h130"/>
+</g><g fill="#157763"><circle cx="48" cy="85" r="4"/><circle cx="178" cy="85" r="4"/></g>
+<g fill="#143744" font-family="sans-serif" font-size="16" text-anchor="middle">
+<text x="102" y="27">8 см</text><text x="113" y="77">13 см</text><text x="124" y="157">?</text>
+</g></svg>

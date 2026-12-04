@@ -791,3 +791,29 @@ test('recognizable errors get specific feedback only during guided practice', as
   assert.match(ui.find('.feedback').textContent, /От какой цены берутся вторые 20%/);
   ui.assertClean();
 });
+
+test('stacked fractions and regrouping preserve earlier accepted work', async () => {
+  const item = BY_ID.get('g6-fractions-4');
+  const ui = open();
+  let saved;
+  try {
+    await ui.task(item);
+    const terms = Array.from(ui.d.querySelectorAll('.task-prompt mfrac'), term =>
+      Array.from(term.children, child => child.textContent).join('/'));
+    assert.deepEqual(terms, ['2/3','3/4']);
+    assert.match(ui.find('.step.current h3').textContent, /Займи одну целую/);
+    ui.enter(item.task.steps[0], 0, 'task', '5/3');
+    ui.click('[data-action="check"]');
+    assert.equal(ui.state().attempts['learn:' + item.task.id].solved[0], true);
+    saved = ui.saved();
+  } finally { ui.close(); }
+  const resumed = open({saved});
+  try {
+    await resumed.task(item);
+    assert.equal(resumed.find('.correct-answer mfrac mn').textContent, '20');
+    resumed.enter(item.task.steps[1], 1, 'task', '11/12');
+    resumed.click('[data-action="check"]');
+    assert.ok(resumed.find('.complete mfrac'));
+    resumed.assertClean();
+  } finally { resumed.close(); }
+});

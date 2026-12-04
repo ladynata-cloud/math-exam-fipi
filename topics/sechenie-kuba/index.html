@@ -6,13 +6,22 @@
   <title>Может ли сечение куба быть шестиугольником? Построение и модель | MathExam</title>
   <meta name="description" content="Постройте сечение куба через три середины рёбер, проверьте чертёж на подвижной модели и узнайте, почему сторон может быть шесть. Пятиминутка по стереометрии для 10–11 классов.">
   <link rel="canonical" href="https://mathexam.space/topics/sechenie-kuba/">
-  <meta property="og:image" content="https://mathexam.space/topics/sechenie-kuba/card.png">
-  <meta property="og:image:alt" content="Задача о сечении куба через три середины рёбер">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="MathExam">
-  <meta property="og:title" content="Может ли сечение куба быть шестиугольником?">
-  <meta property="og:description" content="Три середины рёбер, одна секущая плоскость. Попробуйте построить сечение и проверить себя на модели.">
+  <meta property="og:locale" content="ru_RU">
   <meta property="og:url" content="https://mathexam.space/topics/sechenie-kuba/">
+  <meta property="og:title" content="Сечение куба: какие две точки соединить первыми?">
+  <meta property="og:description" content="Три точки отмечены на рёбрах куба. Выберите первый отрезок, затем проверьте построение на подвижной модели. Стереометрия для 10–11 классов.">
+  <meta property="og:image" content="https://mathexam.space/topics/sechenie-kuba/cube-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Куб с тремя отмеченными серединами рёбер M, N и P. Какие точки соединить?">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Сечение куба: какие две точки соединить первыми?">
+  <meta name="twitter:description" content="Три точки отмечены на рёбрах куба. Выберите первый отрезок, затем проверьте построение на подвижной модели. Стереометрия для 10–11 классов.">
+  <meta name="twitter:image" content="https://mathexam.space/topics/sechenie-kuba/cube-social.png">
+  <meta name="twitter:image:alt" content="Куб с тремя отмеченными серединами рёбер M, N и P. Какие точки соединить?">
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/assets/topic-pages.css">
   <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
@@ -29,6 +38,11 @@
     .cube-choice input {accent-color:#24684f}
     .cube-choice p {display:none;margin:.15rem 0 .5rem 1.7rem}
     .cube-choice input:checked ~ p {display:block}
+    .cube-invite {max-width:52ch;margin:1.1rem 0 0;padding-left:.9rem;border-left:3px solid #b9cbbf}
+    .cube-invite a {display:inline-flex;align-items:center;min-height:44px}
+    @supports selector(:has(*)) {
+      .topic-hero:not(:has(.cube-choice input:checked)) .cube-invite {display:none}
+    }
     @media(max-width:680px){.cube-task {grid-template-columns:1fr}}
   </style>
 
@@ -70,7 +84,11 @@
       <div class="cube-choice"><input type="radio" id="pair-mn" name="cube-face-pair" aria-describedby="hint-mn"><label for="pair-mn">M и N</label>
         <p id="hint-mn">Рёбра BB₁ и DD₁ находятся в противоположных углах основания. Отрезок MN проходит внутри куба. Попробуйте другую пару.</p></div>
     </fieldset>
-    <div class="topic-actions"><a class="btn" href="/trainers/discovery-workshop.html?topic=section">Передвинуть плоскость в модели →</a></div>
+    <div class="topic-actions"><a class="btn" href="/trainers/discovery-workshop.html?topic=section">Продолжить задачу в 3D-модели →</a></div>
+    <aside class="cube-invite" aria-label="Помощь преподавателя">
+      <p>Готовый чертёж понятен, а первую линию провести трудно? На занятии я помогу найти её, а затем предложу похожую задачу для самостоятельной проверки.</p>
+      <a href="/lessons/#contact">Обсудить стереометрию с Натальей Михайловной</a>
+    </aside>
   </header>
   <article class="lesson-copy">
     <section><h2>Проверьте гипотезу</h2>

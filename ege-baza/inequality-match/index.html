@@ -6,8 +6,8 @@
   <title>Неравенства и промежутки · ЕГЭ база №18 · MathExam</title>
   <meta name="description" content="Как сопоставить показательные и логарифмические неравенства с промежутками. Два разбора, опыт на числовой оси и самостоятельная проверка к заданию №18 базового ЕГЭ.">
   <link rel="canonical" href="https://mathexam.space/ege-baza/inequality-match/">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="lesson.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261204-strict-boundary">
+  <script defer src="lesson.js?v=20261204-strict-boundary"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
@@ -70,18 +70,54 @@
     </section>
 
     <section id="model-panel" hidden aria-labelledby="model-title">
-      <h2 id="model-title">Проверь число на оси</h2>
-      <p>Исследуй <span class="formula">log<sub>a</sub>(<var>x</var> − 1) ≤ 1</span>. При основании 2 попробуй <var>x</var> = 1, 2 и 3. Какая точка запрещена, а в какой обе стороны равны? Оставь <var>x</var> = 2 и смени основание на ½. Затем проверь <var>x</var> = 1,25 при каждом основании.</p>
+      <h2 id="model-title">Предскажи границу и проверь подстановкой</h2>
+      <p>Исследуй <span class="formula" id="model-formula">log<sub>2</sub>(<var>x</var> − 1) ≤ 1</span>. Сначала сделай собственный прогноз. Затем подставь границу: равен ли логарифм единице и допускает ли это выбранный знак?</p>
       <div class="model-controls">
         <label for="base-select">Основание <var>a</var>
           <select id="base-select"><option value="2">2</option><option value="0.5">½</option></select>
         </label>
+        <fieldset class="relation-control">
+          <legend>Знак перед 1</legend>
+          <label><input type="radio" name="model-relation" value="closed" checked> ≤</label>
+          <label><input type="radio" name="model-relation" value="strict"> &lt;</label>
+        </fieldset>
         <label for="test-x">Проверяемое число <var>x</var>
           <input id="test-x" type="range" min="-1" max="5" step="0.25" value="1.5">
         </label>
       </div>
+      <form id="boundary-prediction" class="prediction-card">
+        <h3>Твоё предположение</h3>
+        <div class="prediction-grid">
+          <label for="boundary-value">Граничная точка <var>x</var> =
+            <input id="boundary-value" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 3">
+          </label>
+          <fieldset>
+            <legend>Как отметить границу ответа?</legend>
+            <label><input type="radio" name="point-prediction" value="closed"> Закрашенная</label>
+            <label><input type="radio" name="point-prediction" value="open"> Пустая</label>
+          </fieldset>
+          <label for="interval-prediction">Какой получится промежуток?
+            <select id="interval-prediction"></select>
+          </label>
+        </div>
+        <button type="submit">Проверить предположение</button>
+        <p id="prediction-feedback" class="prediction-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <div class="compare-cases" aria-labelledby="compare-title">
+        <h3 id="compare-title">Сравни два знака</h3>
+        <div class="compare-grid">
+          <p><strong>≤ 1</strong><span id="compare-closed">Ещё не проверено</span></p>
+          <p><strong>&lt; 1</strong><span id="compare-strict">Ещё не проверено</span></p>
+        </div>
+      </div>
       <svg id="model-line" viewBox="0 0 620 120" role="img" aria-label="Числовая ось с границами промежутка и проверяемой точкой"></svg>
-      <p class="axis-key">Толстая линия показывает решения. Закрашенная точка входит в ответ, пустая исключена. Стрелка сверху отмечает выбранное число.</p>
+      <p class="axis-key">После проверки толстая линия покажет решения. Закрашенная точка входит в ответ, пустая исключена. Точка <var>x</var> = 1 всегда пустая: там аргумент равен нулю.</p>
+      <div class="probe-buttons" aria-label="Быстрые подстановки">
+        <button type="button" data-probe="domain">Проверить <var>x</var> = 1</button>
+        <button type="button" data-probe="boundary">Подставить границу</button>
+        <button type="button" data-probe="inside">Соседнее число внутри</button>
+        <button type="button" data-probe="outside">Соседнее число снаружи</button>
+      </div>
       <p id="model-readout" role="status" aria-live="polite"></p>
     </section>
 

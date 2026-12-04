@@ -1,0 +1,30 @@
+name: Exam discovery school
+on:
+  pull_request:
+    paths:
+      - 'exam-lab/**'
+      - 'docs/exam-lab/school-checks/**'
+      - 'downloads/exam-lab/**'
+      - '.github/workflows/exam-discovery-school.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  school:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install browser test dependencies
+        run: |
+          python3 -m pip install playwright==1.62.0 pymupdf
+          python3 -m playwright install --with-deps chromium
+      - name: Check mathematics, student paths, teacher sheets and offline delivery
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          CHROMIUM_BIN="$(python3 -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          export CHROMIUM_BIN
+          python3 docs/exam-lab/school-checks/run_school_checks.py
