@@ -93,6 +93,9 @@ def run(page_file):
             context = browser.new_context(viewport={'width':width, 'height':850}, offline=url.startswith('file:'))
             if url.startswith('https:'):
                 context.route(url, lambda route: route.fulfill(content_type='text/html; charset=utf-8', body=source))
+            if url.startswith('file:'):
+                # Simulate Chromium assigning the reloaded file an empty session store.
+                context.add_init_script(f"sessionStorage.removeItem('{KEY}')")
             exercise(context, url)
             context.close()
         # Malformed state or blocked browser storage must not prevent solving the task.

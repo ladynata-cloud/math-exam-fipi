@@ -127,6 +127,21 @@ function checkCounts(){const s=S(),t=T();save();if(!s.levelOK||s.countOK)return;
 tasks.forEach((t,i)=>{const b=document.createElement('button');b.textContent='Задача '+(i+1);b.className='secondary';b.addEventListener('click',()=>{save();idx=i;render()});$('nav').append(b)});$('checkLevels').onclick=checkLevels;$('checkCounts').onclick=checkCounts;$('aSlider').oninput=draw;$('hintBtn').onclick=()=>{save();S().help++;render()};$('proof').oninput=()=>{S().proof=$('proof').value;progress()};$('solutionBtn').onclick=()=>{save();if(!S().reveal){S().reveal=true;S().help++}render()};
 // The tab owns this draft. Entering the lesson in another browser session starts fresh.
 const draftKey = 'mathexam.profile18.critical-levels.tab.v1';
+
+// Reloading a file can create a new storage origin in the same browser tab.
+function offlineEntryDraft() {
+  try { return location.protocol === 'file:' ? history.state?.[draftKey] : null; }
+  catch { return null; }
+}
+function rememberOfflineEntry(raw) {
+  if (location.protocol !== 'file:') return;
+  try {
+    const entry = {...history.state};
+    if (raw === null) delete entry[draftKey];
+    else entry[draftKey] = raw;
+    history.replaceState(entry, '');
+  } catch { /* The tab can still use its regular session storage. */ }
+}
 const notice = $('draftInfo');
 const unavailable = 'Браузер не сохраняет черновик в этой вкладке. Для продолжения оставьте страницу открытой.';
 let resetting = false;
@@ -149,7 +164,7 @@ function validRow(row, task) {
 }
 function readDraft() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(draftKey));
+    const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? offlineEntryDraft());
     if (!saved || saved.version !== 1 || !Number.isInteger(saved.idx) || !tasks[saved.idx] ||
         !Array.isArray(saved.rows) || saved.rows.length !== tasks.length ||
         !saved.rows.every((row, i) => validRow(row, tasks[i]))) return null;
@@ -172,7 +187,9 @@ function rememberDraft() {
   if (resetting) return;
   save();
   try {
-    sessionStorage.setItem(draftKey, JSON.stringify({version:1, idx, rows:state, repair:repairDraft()}));
+    const raw = JSON.stringify({version:1, idx, rows:state, repair:repairDraft()});
+    sessionStorage.setItem(draftKey, raw);
+    rememberOfflineEntry(raw);
   } catch { notice.textContent = unavailable; }
 }
 function restoreRepair(saved) {
@@ -205,6 +222,7 @@ document.addEventListener('click', rememberDraft);
 window.addEventListener('pagehide', rememberDraft);
 $('resetDraft').onclick = () => {
   if (!window.confirm('Начать заново и удалить черновики всех трёх задач в этой вкладке?')) return;
+  rememberOfflineEntry(null);
   try { sessionStorage.removeItem(draftKey); } catch { /* In-memory practice still resets. */ }
   resetting = true;
   location.reload();

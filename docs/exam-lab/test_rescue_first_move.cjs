@@ -11,7 +11,9 @@ function verify(html,baseline=false){
    const location={hash,search:"",href:"https://mathexam.space/exam-lab/rescue.html"+hash};
    const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
    const window={addEventListener:(k,v)=>{handlers[k]=v}};
-   const api=new Function("document","location","localStorage","window","URL","URLSearchParams","navigator",script+"\nreturn {state:()=>s,tasks,skills,render};")(document,location,localStorage,window,URL,URLSearchParams,{});
+   // This single-client harness grants its write turn immediately; real concurrency has a browser test.
+   const navigator={locks:{request(key,action){action();return Promise.resolve()}}};
+   const api=new Function("document","location","localStorage","window","URL","URLSearchParams","navigator",script+"\nreturn {state:()=>s,tasks,skills,render};")(document,location,localStorage,window,URL,URLSearchParams,navigator);
    const node=id=>document.getElementById(id), write=(id,value)=>{node(id).value=value;node(id).oninput()},click=id=>node(id).onclick();
    return {node,write,click,api,store};
  }

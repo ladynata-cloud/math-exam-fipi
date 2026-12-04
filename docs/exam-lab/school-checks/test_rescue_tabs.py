@@ -71,6 +71,58 @@ def check(browser, content, use_locks=True):
     assert saved(one,'probe1')['parts']['entry']['first']=='105'
     assert saved(one,'probe1')['parts']['entry']['done']
     assert saved(one,'probe2')['parts']['entry']['idea']=='Наблюдение для -4'
+    one.close();two.close()
+    # Both numbered questions are confirmed before either renderer sees its peer's write.
+    for index in range(5):
+        first = new(f'probe=1&attempt=same-time-{index}#gapPanel')
+        second = new(f'probe=2&attempt=same-time-{index}#gapPanel')
+        for tab, value in ((first,'105'),(second,'-4')):
+            tab.locator('#gapIdea').fill('Собственное наблюдение для '+value)
+            tab.locator('#gapValue').fill(value)
+            settle(tab)
+        due = first.evaluate('Date.now()+180')
+        for tab in (first,second):
+            tab.evaluate("(t)=>setTimeout(()=>document.querySelector('#gapSubmit').click(),t-Date.now())",due)
+        for tab in (first,second):
+            expect(tab.locator('#gapForm')).to_be_hidden()
+            settle(tab)
+        for tab in (first,second):
+            for key,value in (('probe1','105'),('probe2','-4')):
+                tab.wait_for_function("""([key,value])=>{
+                   const part=JSON.parse(localStorage.getItem(storage))[key]?.parts?.entry;
+                   return part?.done && part.first===value && part.tries===1;
+                }""",arg=[key,value])
+            tab.reload()
+            expect(tab.locator('#gapForm')).to_be_hidden()
+            tab.close()
+    # Two different review dates from one topic keep both work and each tab's view.
+    first = new('probe=2&attempt=two-dates#gapPanel')
+    first.locator('#gapValue').fill('-4');first.locator('#gapSubmit').click()
+    first.locator('#gapNext').click()
+    first.locator('#gapValue').fill('5');first.locator('#gapSubmit').click()
+    settle(first)
+    third = new('probe=2&attempt=two-dates#gapPanel')
+    first.locator('#gapReviews button').nth(0).click()
+    first.locator('#gapIdea').fill('Горизонтальный шаг первого дня')
+    settle(first)
+    third.locator('#gapReviews button').nth(1).click()
+    settle(third)
+    expect(first.locator('#gapPhase')).to_have_text('Через 1 день')
+    expect(first.locator('#gapIdea')).to_have_value('Горизонтальный шаг первого дня')
+    third.locator('#gapIdea').fill('Конечная координата третьего дня')
+    first.locator('#gapValue').fill('5');first.locator('#gapSubmit').click()
+    third.locator('#gapValue').fill('-4');third.locator('#gapSubmit').click()
+    settle(first);settle(third)
+    for page, phase, idea in ((first,'Через 1 день','Горизонтальный шаг первого дня'),
+                              (third,'Через 3 дня','Конечная координата третьего дня')):
+        page.reload()
+        expect(page.locator('#gapPhase')).to_have_text(phase)
+        expect(page.locator('#gapIdea')).to_have_value(idea)
+        expect(page.locator('#gapForm')).to_be_hidden()
+    parts=saved(first,'probe2')['parts']
+    assert parts['d1']['first']=='5' and parts['d3']['first']=='-4'
+    assert parts['d1']['tries']==parts['d3']['tries']==1
+    first.close();third.close()
     # Historical solutions have no journal or completion date.
     old = new('attempt=legacy#lesson')
     settle(old)
@@ -80,6 +132,7 @@ def check(browser, content, use_locks=True):
     expect(old.locator('#idea')).to_have_value('Старая запись')
     expect(old.locator('#answer')).to_be_disabled()
     assert 'completedDay' not in saved(old,'lesson')
+    old.close()
     if use_locks:
         # Hold the storage lock, submit, then close the writing tab before it can commit.
         locker, pupil = new('attempt=interruption#lesson'), new('attempt=interruption#lesson')
@@ -101,6 +154,7 @@ def check(browser, content, use_locks=True):
         recovered = saved(resumed, 'lesson')
         assert recovered['done'] and recovered['first']=='5' and recovered['tries']==1
         assert not resumed.evaluate("()=>Object.keys(localStorage).some(k=>k.startsWith(storage+'.pending.'))")
+        resumed.close();locker.close()
         # Both tabs submit the same numeric answer under a held lock. Keep the
         # first pupil's recorded reason even if the second tab then opens the key.
         one = new('attempt=simultaneous#lesson')
@@ -126,6 +180,37 @@ def check(browser, content, use_locks=True):
     assert not errors, errors
     ctx.close()
 
+def check_private(browser,content):
+    ctx=browser.new_context()
+    ctx.route('**/*',lambda route:route.fulfill(body=content,content_type='text/html'))
+    ctx.add_init_script("""Object.defineProperty(navigator,'locks',{value:undefined});
+        Object.defineProperty(window,'indexedDB',{value:undefined})""")
+    a,b=ctx.new_page(),ctx.new_page()
+    for tab,topic,value in ((a,1,'105'),(b,2,'-4')):
+        tab.goto(f'https://rescue.test/exam-lab/rescue.html?probe={topic}&attempt=private#gapPanel')
+        expect(tab.locator('#saveMode')).to_contain_text('только в этой вкладке')
+        tab.locator('#gapIdea').fill('Первый ход номера '+str(topic))
+        tab.locator('#gapValue').fill(value)
+        tab.locator('#gapSubmit').click()
+        expect(tab.locator('#gapForm')).to_be_hidden()
+    for tab,topic,value in ((a,1,'105'),(b,2,'-4')):
+        tab.reload()
+        expect(tab.locator('#gapForm')).to_be_hidden()
+        assert tab.evaluate("(k)=>JSON.parse(sessionStorage.getItem(storage))[k].parts.entry.first",'probe'+str(topic))==value
+        assert tab.evaluate("()=>localStorage.getItem(storage)") is None
+    ctx.close()
+    ctx=browser.new_context()
+    ctx.route('**/*',lambda route:route.fulfill(body=content,content_type='text/html'))
+    ctx.add_init_script("""for(const key of ['localStorage','sessionStorage'])
+        Object.defineProperty(window,key,{get(){throw Error('blocked')}})""")
+    page=ctx.new_page()
+    page.goto('https://rescue.test/exam-lab/rescue.html?attempt=memory#lesson')
+    expect(page.locator('#saveMode')).to_contain_text('Перед закрытием или обновлением страницы')
+    page.locator('#answer').fill('5')
+    page.locator('#check').click()
+    expect(page.locator('#answer')).to_be_disabled()
+    ctx.close()
+
 
 if __name__=='__main__':
     html = Path(sys.argv[1]).resolve()
@@ -133,8 +218,10 @@ if __name__=='__main__':
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'), args=['--no-sandbox'])
         check(browser, html.read_bytes())
         check(browser, html.read_bytes(), use_locks=False)
+        check_private(browser, html.read_bytes())
         if len(sys.argv)>2:
             with ZipFile(sys.argv[2]) as bundle:
                 check(browser, bundle.read('rescue.html'))
+                check_private(browser, bundle.read('rescue.html'))
         browser.close()
-    print('RESCUE_TWO_TABS_OK: active and stale tabs, independent topics, new attempts, legacy records and closure during a pending save.')
+    print('RESCUE_TWO_TABS_OK: active and stale tabs, simultaneous topics, independent review dates, isolated-tab fallback, new attempts, legacy records and closure during a pending save.')
