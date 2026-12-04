@@ -97,12 +97,38 @@ function restoreAreaBankBytes(source) {
   return source.slice(0, start) + inverseFragments(line, areaFields) + source.slice(end);
 }
 
+function restorePercentPartScript(source) {
+  const fragments = [
+      ['if(task.partIntro)state.partIntroDone=true;', ''],
+      [`  const entryParams=new URLSearchParams(location.search);
+  if(entryParams.get('start')==='part'&&entryParams.get('board')!=='1'&&window.self===window.top&&!window.MathExamBookEdition){
+    mode='part';
+    const intro=window.makePercentPartEntry?.();
+    if(intro&&!state.partIntroDone&&!state.streak.part){
+      task=intro;
+      hint=1; // The initial quarter-strip is a scaffold. Count the following task independently.
+    }
+    setView('practice');
+  }else setView('home')}`, "  setView('home')}"]
+  ];
+  for (const [current, historical] of fragments) {
+    assert.equal(source.split(current).length, 2, 'one exact first-task integration');
+    source = source.replace(current, historical);
+  }
+  return source;
+}
+
 function restoreHistoricalBytes(file, source) {
   const permitted = file === 'trainers/oge-basics/learning-bank.js'
     ? ['negativeComparison', 'percentDecrease']
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
   let restored = String(source);
+  if (file === 'trainers/oge-basics/percentages/percent-of-number-and-whole.html') {
+    const include = '<script defer src="percent-part-entry.js"></script>';
+    assert.equal(restored.split(include).length, 2, 'one exact first-task script include');
+    restored = restorePercentPartScript(restored.replace(include, ''));
+  }
   if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreAreaBankBytes(restoreFractionMeaningBytes(restored));
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, areaContracts);
   for (const key of permitted) {
@@ -114,4 +140,4 @@ function restoreHistoricalBytes(file, source) {
   return restored;
 }
 
-module.exports = {corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes};
+module.exports = {corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};

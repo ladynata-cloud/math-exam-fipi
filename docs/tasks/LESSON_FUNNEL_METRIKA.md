@@ -29,6 +29,24 @@ No no-JS pixel: requests without JS and opted-out browsers are not measured.
 
 ## Goals to create in counter 113810914
 
+### Cube section teaching resource (2026-12-02)
+
+The public page `/topics/sechenie-kuba/` uses the same query-free page hit as
+the other topic pages. The JavaScript goal `cube_model_open_click` records
+activation of its link to the section model (destination `section_model`).
+The JavaScript goal `cube_first_step` counts the first choice of a pair of
+points on the public worksheet once per page load, including an unsuccessful
+attempt. Its parameters are fixed; the chosen option and correctness stay
+on the page. Deduplication adds no cookie, identifier or other stored state.
+The activity and its feedback also work with JavaScript disabled.
+The existing `lesson_details_click` and `lesson_contact_click` keep their
+original meanings. A direct QR visit to the trainer, a slider move there,
+and a received message or booking are outside these site events. Verify
+goal setup in Metrika before reporting counts, and confirm inquiries from
+messages received by the teacher.
+
+### Original lesson funnel
+
 Type: target event (JavaScript event), exact identifier match.
 
 | Identifier | Meaning |

@@ -103,6 +103,7 @@
   .feedback.ok{background:var(--okbg);color:var(--ok)}
   .feedback.bad{background:var(--badbg);color:var(--red)}
   .feedback.hint{background:rgba(30,58,159,.08);color:var(--ink-strong)}
+  #dFb a{display:block;width:fit-content;min-height:44px;padding:8px 0}
   table.tbl{border-collapse:collapse;margin:12px 0;background:#fff;font-size:15px}
   table.tbl th,table.tbl td{border:1.5px solid var(--ink);padding:9px 14px;text-align:center;min-width:104px}
   table.tbl th{background:rgba(30,58,159,.08);font-weight:700;color:var(--ink-strong)}
@@ -441,7 +442,7 @@
         <button class="btn ghost" id="dSol">Разбор</button>
         <button class="btn ghost" id="dNext">Другая задача</button>
       </div>
-      <div class="feedback" id="dFb"></div>
+      <div class="feedback" id="dFb" role="status" aria-live="polite"></div>
       <p class="stat" style="margin-top:12px">решено всего: <b id="stSolved">0</b> · самостоятельно: <b id="stIndependent">0</b> · с помощью: <b id="stAssisted">0</b> · серия самостоятельных ответов: <b id="stStreak">0</b></p>
     </div>
   </section>
@@ -511,7 +512,7 @@ var AP = (function(){
   function f9decay(){
     var T = pick([5,10,15,20,30,45,60]), k = rnd(2,5), mEnd = pick([1,2,3,5,10]);
     var m0 = mEnd*Math.pow(2,k);
-    return { line:9, type:"decay", answer:k*T,
+    return { line:9, type:"decay", answer:k*T, periods:k, periodMinutes:T,
       text:"В ходе распада радиоактивного изотопа его масса уменьшается по закону m = m₀ · 2^(−t/T), где m₀ — начальная масса, T — период полураспада, t — время в минутах.",
       formula:"m = m₀ · 2^(−t/T)",
       ask:"Начальная масса изотопа " + m0 + " мг, период полураспада " + T + " мин. Через сколько минут масса станет равной " + mEnd + " мг?",
@@ -590,6 +591,8 @@ var AP = (function(){
     } while ((q !== Math.floor(q) || q <= 0 || q >= 100 || q === p) && guard < 400);
     if (guard >= 400){ a = 4; b = 6; p = 15; q = 25; r = 21; }
     return { line:10, type:"alloy", answer:r,
+      meanPercent:(p+q)/2,
+      massHint:"У растворов разные массы: " + a + " кг и " + b + " кг. Среднее двух процентов подходит при равных массах. Сколько килограммов кислоты в каждой порции? Найди " + p + "% от " + a + " кг и " + q + "% от " + b + " кг.",
       text:"Смешали " + a + " кг раствора, содержащего " + p + " % кислоты, и " + b + " кг раствора, содержащего " + q + " % кислоты.",
       ask:"Сколько процентов кислоты содержится в получившемся растворе?",
       sol:"Кислоты стало " + a + " · 0," + (p < 10 ? "0" + p : p) + " + " + b + " · 0," + (q < 10 ? "0" + q : q) + " = " + num((a*p + b*q)/100) + " кг, а всего раствора " + a + " + " + b + " = " + (a+b) + " кг. Доля кислоты: " + num((a*p+b*q)/100) + " : " + (a+b) + " = " + num(r/100) + ", то есть " + r + " %." };
@@ -754,10 +757,12 @@ if (typeof module !== "undefined") module.exports = AP;
   document.getElementById("dCheck").addEventListener("click", function(){
     if (drillLocked) return;
     var fb = document.getElementById("dFb");
-    if (isNaN(AP.parse(document.getElementById("dAnswer").value))) {
+    var input = document.getElementById("dAnswer").value;
+    var answer = AP.parse(input);
+    if (isNaN(answer)) {
       fb.className = 'feedback on bad'; fb.textContent = 'Введите число целиком, например 0,5. Единицы указаны в вопросе.'; return;
     }
-    if (AP.check(document.getElementById("dAnswer").value, D)){
+    if (AP.check(input, D)){
       drillLocked = true; document.getElementById("dCheck").disabled = true;
       fb.className = "feedback on ok"; fb.textContent = drillHelped ? "Верно. Решено с помощью." : "Верно. Решено самостоятельно.";
       streak = drillHelped ? 0 : streak + 1;
@@ -766,7 +771,21 @@ if (typeof module !== "undefined") module.exports = AP;
       drillTimer = setTimeout(newTask, 950);
     } else {
       fb.className = "feedback on bad";
-      fb.textContent = "Пока неверно. Проверьте вычисления и единицы. Разбор можно открыть отдельно.";
+      if (D.type === "alloy" && answer === D.meanPercent) {
+        drillHelped = true;
+        fb.textContent = D.massHint;
+      } else if (D.type === "decay" && answer === D.periods) {
+        drillHelped = true;
+        fb.textContent = "Число периодов найдено верно. Один период длится " + D.periodMinutes + " мин. Сколько минут займут все периоды вместе? ";
+        var lesson = document.createElement("a");
+        lesson.href = location.protocol === "file:" ? "https://mathexam.space/ege-profil/trainers/model-period.html" : "model-period.html";
+        lesson.target = "_blank";
+        lesson.rel = "noopener";
+        lesson.textContent = "Разобрать на шкале времени (в новой вкладке)";
+        fb.appendChild(lesson);
+      } else {
+        fb.textContent = "Пока неверно. Проверьте вычисления и единицы. Разбор можно открыть отдельно.";
+      }
       streak = 0; refreshStats();
     }
   });

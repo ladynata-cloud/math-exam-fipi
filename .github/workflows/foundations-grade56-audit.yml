@@ -5,6 +5,7 @@ on:
       - 'school/app.js'
       - 'school/state.js'
       - 'tools/workshop-vilenkin-resume.*.cjs'
+      - 'tools/mixed-subtraction-route.browser.cjs'
       - 'school/models.js'
       - 'school/style.css'
       - 'school/peterson5/**'
@@ -25,6 +26,7 @@ on:
       - 'school/app.js'
       - 'school/state.js'
       - 'tools/workshop-vilenkin-resume.*.cjs'
+      - 'tools/mixed-subtraction-route.browser.cjs'
       - 'school/models.js'
       - 'school/style.css'
       - 'school/peterson5/**'
@@ -73,6 +75,7 @@ jobs:
         run: |
           node tools/foundations-grade56.browser.cjs
           node tools/grade56-attempts.browser.cjs
+          node tools/mixed-subtraction-route.browser.cjs
       - name: Fetch the two previously published workshop scripts for the cache regression
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

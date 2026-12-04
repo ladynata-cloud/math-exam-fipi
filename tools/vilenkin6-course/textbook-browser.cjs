@@ -47,6 +47,38 @@ let browser;
      }
    }
  }
+ const timeUnit = units.find(unit => unit.id === 15);
+ await nav(timeUnit, timeUnit.tasks.find(task => task.id === 'v6-book-2-421-time-2'));
+ assert.equal(await page.locator('.source .fraction[aria-label="1 разделить на 2"]').count(), 1);
+ const intro = units.find(unit => unit.id === 0);
+ await nav(intro, intro.tasks.find(task => task.id === 'v6-book-0-intro-mixed-subtract'));
+ await page.locator('.book-fraction-entry summary').click();
+ await page.getByLabel('Целая часть, если есть').fill('2');
+ await page.getByLabel('Числитель', {exact: true}).fill('5');
+ assert.equal(await page.locator('#answer').inputValue(), '2 5/');
+ await page.reload();
+ await page.waitForFunction(() => window.VilenkinTextbook?.ready);
+ assert.equal(await page.getByLabel('Числитель', {exact: true}).inputValue(), '5');
+ await page.getByLabel('Знаменатель', {exact: true}).fill('7');
+ await page.getByLabel('Знаменатель', {exact: true}).press('Enter');
+ assert.match(await page.locator('.work h2').innerText(), /Решено самостоятельно/);
+
+ const pairUnit = units.find(unit => unit.id === 9);
+ const pairTask = pairUnit.tasks.find(task => task.id === 'v6-book-2-134-а');
+ await nav(pairUnit, pairTask);
+ for (const step of pairTask.steps.slice(0, -1)) {
+   await page.locator('#answer').fill(step.answer);
+   await page.locator('#answer-form button[type=submit]').click();
+ }
+ await page.locator('.book-fraction-entry summary').click();
+ for (const [label, digits] of [['Первая дробь', '7'], ['Вторая дробь', '6']]) {
+   const group = page.getByRole('group', {name: label, exact: true});
+   await group.getByLabel('Числитель').fill(digits);
+   await group.getByLabel('Знаменатель').fill('16');
+ }
+ assert.equal(await page.locator('#answer').inputValue(), '7/16; 6/16');
+ await page.locator('#answer-form button[type=submit]').click();
+ assert.equal(await page.locator('#answer').count(), 0);
  const u=units.find(x=>x.id===11),t=u.tasks[1];await nav(u,t);
  const taskLocation=page.url();await page.locator('.skip-link').focus();await page.keyboard.press('Enter');
  assert.equal(page.url(),taskLocation,'keyboard skip link must preserve the current task');
@@ -82,6 +114,6 @@ let browser;
  await page.goto(base+'?learning=1');await page.waitForLoadState('domcontentloaded');
  assert(!page.url().includes('textbook.html'),'managed entry must retain legacy contract');
  assert.deepEqual(errors,[]);
- const result={status:'PASS',gate:'VILENKIN6_TEXTBOOK_BROWSER_OK',viewports:[1280,390],taskViews:views,flows:['public default','all source figures load','no page overflow','keyboard skip preserves task','step/hint/draft reload','optional help after two mistakes','self-correction stays independent','post-answer solution review reload','managed entry preserved'],screenshots:5};
+ const result={status:'PASS',gate:'VILENKIN6_TEXTBOOK_BROWSER_OK',viewports:[1280,390],taskViews:views,flows:['public default','all source figures load','no page overflow','keyboard skip preserves task','step/hint/draft reload','optional help after two mistakes','self-correction stays independent','post-answer solution review reload','managed entry preserved','separate fraction fields, mixed draft reload and exact denominator pair'],screenshots:5};
  fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();server.close()});

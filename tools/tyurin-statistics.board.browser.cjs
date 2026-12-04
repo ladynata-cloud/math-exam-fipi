@@ -48,10 +48,14 @@ async function healthy(url, child, logs) {
   throw new Error('Local server not ready: ' + logs());
 }
 
-const catalogue=process.argv.includes('--makarychev9-2017')?{
+const catalogue=process.argv.includes('--merzlyak8-2022')?{
+  directory:'merzlyak8-2022',entries:[[64,24,5]],search:'merzlyak8-2022',match:'пять самопроверок',lesson:'64-12',chart:'svg[aria-label*="Координата"]',storage:'math:merzlyak8-2022:v1:'
+}:process.argv.includes('--makarychev9-2017')?{
   directory:'makarychev9-2017',entries:[[50,36,36]],search:'makarychev9-2017',match:'36 пунктов',lesson:'50-4',chart:'svg[aria-label*="раскрытия скобок"]',storage:'math:makarychev9-2017:v1:'
 }:process.argv.includes('--merzlyak9-2014')?{
   directory:'merzlyak9-2014',entries:[[55,26,26]],search:'merzlyak9-2014',match:'все параграфы',lesson:'55-13',chart:'svg[aria-label*="штриховая"]',storage:'math:merzlyak9-2014:v1:'
+}:process.argv.includes('--muravin7')?{
+  directory:'muravin7',entries:[[98,18,18]],search:'Муравин',match:'первое полугодие',lesson:'98-12',chart:'svg[aria-label*="График зависимости"]',storage:'math:muravin7:v1:'
 }:{
   directory:'tyurin-statistics',entries:[[113,67,23],[114,29,10]],search:'Тюрин',match:'вероятность и статистика',lesson:'114-28',chart:'svg[aria-label*="рассеивания"]',storage:'math:tyurin-stats:v1:'
 };
