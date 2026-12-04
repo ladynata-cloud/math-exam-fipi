@@ -103,8 +103,28 @@
   const track = tracks[trackId];
   const questions = track.topics.flatMap(topic => (supplemental[topic] || journey.find(topic).questions)
     .map((item, index) => ({...item, topic, step: steps[topic][index], contrasts: contrasts[topic][index]})));
-  const answers = Array(questions.length).fill(null);
+  const draftKey = 'mathexam.diagnostic.v1.' + trackId;
+  let answers = Array(questions.length).fill(null);
   let current = 0;
+  let resumed = false;
+  function persistDraft() {
+    try { sessionStorage.setItem(draftKey, JSON.stringify({current, answers})); } catch (_) {}
+  }
+  function forgetDraft() {
+    try { sessionStorage.removeItem(draftKey); } catch (_) {}
+  }
+  // Tabs keep separate short-lived drafts. An incompatible or corrupt draft is ignored.
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
+    if (draft && Number.isInteger(draft.current) && draft.current >= 0 && draft.current < questions.length &&
+        Array.isArray(draft.answers) && draft.answers.length === questions.length &&
+        draft.answers.every((v, i) => (v === null && i >= draft.current) || v === '?' ||
+          questions[i].choices.some((_, j) => v === String(j)))) {
+      answers = draft.answers;
+      current = draft.current;
+      resumed = answers.some(answer => answer !== null);
+    }
+  } catch (_) {}
   function element(tag, value) {
     const node = document.createElement(tag);
     if (value !== undefined) node.textContent = value;
@@ -159,6 +179,9 @@
       byId('answers').append(label);
     }
     byId('validation').textContent = '';
+    byId('restart').hidden = !answers.some(answer => answer !== null);
+    byId('resume-note').hidden = !resumed;
+    if (resumed) byId('resume-note').textContent = 'Прогресс в этой вкладке сохранён. Можно продолжить с этого шага.';
     byId('submit').textContent = current === questions.length - 1 ? 'Посмотреть результат' : 'Дальше';
     byId('back').hidden = current === 0;
     if (moveFocus) byId('question').focus();
@@ -206,10 +229,21 @@
     });
     byId('sample').textContent = '«Здравствуйте, Наталья Михайловна! Прошли диагностику (' + track.name + '). ' +
       (first ? 'Хотим разобрать, как ' + first.step[0].toLocaleLowerCase('ru') + '.' : 'Хотим попробовать следующую задачу с преподавателем.') + '»';
+    forgetDraft();
+    window.MathExamStudyEvents?.record('diagnostic_complete');
     byId('report-title').focus();
   }
   byId('answer').addEventListener('change', event => {
-    answers[current] = event.target.value;
+    const choice = event.target;
+    if (!choice.matches('input[type="radio"][name="choice"]:checked')) return;
+    if (event.isTrusted && answers.every(answer => answer === null)) {
+      window.MathExamStudyEvents?.record('diagnostic_start');
+    }
+    answers[current] = choice.value;
+    persistDraft();
+    resumed = false;
+    byId('resume-note').hidden = true;
+    byId('restart').hidden = false;
     byId('validation').textContent = '';
   });
   byId('answer').addEventListener('submit', event => {
@@ -220,9 +254,38 @@
       return;
     }
     if (current === questions.length - 1) report();
-    else { current++; renderQuestion(); }
+    else { current++; persistDraft(); renderQuestion(); }
   });
-  byId('back').addEventListener('click', () => { current--; renderQuestion(); });
+  byId('back').addEventListener('click', () => { current--; persistDraft(); renderQuestion(); });
+  byId('restart').addEventListener('click', () => {
+    forgetDraft();
+    answers = Array(questions.length).fill(null);
+    current = 0;
+    resumed = false;
+    renderQuestion();
+  });
+  let practiceOpened = false;
+  function recordPractice(event) {
+    if (practiceOpened || !event.isTrusted || event.defaultPrevented ||
+        (event.type === 'auxclick' && event.button !== 1)) return;
+    practiceOpened = true;
+    window.MathExamStudyEvents?.record('diagnostic_practice_open');
+  }
+  byId('practice').addEventListener('click', recordPractice);
+  byId('practice').addEventListener('auxclick', recordPractice);
+  byId('copy-message').addEventListener('click', async () => {
+    const sample = byId('sample');
+    try {
+      await navigator.clipboard.writeText(sample.textContent.replace(/^«|»$/g, ''));
+      byId('copy-status').textContent = 'Скопировано.';
+    } catch (_) {
+      const range = document.createRange();
+      range.selectNodeContents(sample);
+      const selection = window.getSelection();
+      if (selection) { selection.removeAllRanges(); selection.addRange(range); }
+      byId('copy-status').textContent = 'Скопируйте выделенную фразу вручную.';
+    }
+  });
   byId('intro').hidden = true;
   byId('quiz').hidden = false;
   renderQuestion(false);

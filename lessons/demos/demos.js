@@ -159,13 +159,19 @@
   function oge() {
     const svg=canvas('Две точки A и B и прямая ограды. Ворота M можно перемещать вдоль ограды.',360,220);
     let mirrored=false, position=0;
-    const x=value=>40+21*value, y=value=>142-17*value;
+    const unit=19, x=value=>52+unit*value, y=value=>142-unit*value;
     function draw(value){
       position=value; svg.replaceChildren();
       const length=Math.hypot(value,3)+Math.hypot(12-value,6);
       line(svg,18,y(0),338,y(0)); label(svg,329,y(0)+30,'ограда','end');
       line(svg,x(0),y(3),x(0),y(0),muted,'3 4');
       line(svg,x(12),y(6),x(12),y(0),muted,'3 4');
+      // AH and BK are perpendicular to the fence. Mark both feet inside HK.
+      for (const [foot, direction] of [[0, 1], [12, -1]]) {
+        const cornerX = x(foot) + 8 * direction;
+        line(svg, x(foot), y(0)-8, cornerX, y(0)-8, green);
+        line(svg, cornerX, y(0)-8, cornerX, y(0), green);
+      }
       label(svg,x(0)-7,y(1.5),'3','end'); label(svg,x(12)+8,y(3),'6','start');
       label(svg,x(0)-7,y(0)+15,'H','end'); label(svg,x(12),y(0)+15,'K');
       if(mirrored){

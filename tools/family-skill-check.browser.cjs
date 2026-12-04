@@ -9,6 +9,7 @@ const origin = 'http://mathexam.test';
 const entry = '/lessons/diagnostika/';
 const files = new Map([
   [entry, 'lessons/diagnostika/index.html'],
+  ['/assets/study-events.js', 'assets/study-events.js'],
   [entry + 'diagnostika.css', 'lessons/diagnostika/diagnostika.css'],
   [entry + 'diagnostika.js', 'lessons/diagnostika/diagnostika.js'],
   ['/learning/school-journey.js', 'learning/school-journey.js'],

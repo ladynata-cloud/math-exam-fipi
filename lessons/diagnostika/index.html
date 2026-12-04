@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="origin">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'">
   <title>С чего начать математику? Бесплатная экспресс-диагностика | MathExam</title>
   <meta name="description" content="Четыре короткие задачи для 5–6 классов, ОГЭ, ЕГЭ базы или профиля. Результат с объяснениями и бесплатным упражнением для самостоятельной практики без регистрации.">
   <link rel="canonical" href="https://mathexam.space/lessons/diagnostika/">
   <link rel="stylesheet" href="./diagnostika.css">
+  <script defer src="/assets/study-events.js"></script>
   <script defer src="/learning/school-journey.js"></script>
   <script defer src="./diagnostika.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -33,12 +35,14 @@
       <p class="eyebrow" id="progress"></p>
       <h1 id="question" tabindex="-1"></h1>
       <div id="visual"></div>
+      <p id="resume-note" role="status" hidden></p>
       <form id="answer">
         <fieldset><legend>Выберите один ответ</legend><div class="answers" id="answers"></div></fieldset>
         <p id="validation" role="status"></p>
         <div class="actions"><button id="submit" class="primary" type="submit">Дальше</button><button type="button" id="back" hidden>Назад</button></div>
       </form>
       <a class="change" href="./">Выбрать другую цель</a>
+      <button id="restart" type="button" hidden>Начать заново</button>
     </section>
     <section id="report" hidden aria-labelledby="report-title">
       <p class="eyebrow" id="report-track"></p>
@@ -51,7 +55,10 @@
         <h2>Разобрать результат с преподавателем</h2>
         <p>Если хотите продолжить с Натальей Михайловной, напишите, какая задача вызвала вопрос. Можно взять фразу ниже.</p>
         <p class="sample" id="sample"></p>
-        <a href="/lessons/#contact" id="contact">Выбрать способ связи →</a>
+        <button id="copy-message" type="button">Скопировать фразу</button>
+        <span id="copy-status" role="status"></span>
+        <p><a href="https://t.me/ladynata3000" target="_blank" rel="noopener noreferrer">Написать в Telegram ↗</a> · <a href="https://vk.ru/ladynata3000" target="_blank" rel="noopener noreferrer">Написать во ВКонтакте ↗</a></p>
+        <a href="/lessons/#contact" id="contact">Все способы связи →</a>
       </div>
       <a class="change" href="./">Выбрать другую цель</a>
     </section>

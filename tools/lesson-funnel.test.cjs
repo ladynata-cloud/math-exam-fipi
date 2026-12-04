@@ -213,3 +213,20 @@ test('each published audience entry has an attributable visit only for the match
   }
   assert.equal(pairs.size, 16);
 });
+
+
+test('eight campaign invitations count a contact section visit and keep draft content private', () => {
+  const page = 'https://mathexam.space/lessons/';
+  const b = boot({url:page});
+  const codes = ['school56','gaps','oge','base','profile','hard','geometry','format'];
+  for (const code of codes) b.click(page + '#contact-start-' + code, {placement:'content'});
+  for (const url of [page + '#contact-start-PRIVATE', page + '#contact-start-oge-extra',
+    'https://example.com/lessons/#contact-start-oge', 'mailto:nata4os@bk.ru?body=PRIVATE']) b.click(url);
+  const goals = b.goals().slice(1);
+  assert.equal(goals.length, codes.length);
+  for (const call of goals) {
+    assert.equal(call[2], 'lesson_details_click');
+    assert.equal(call[3].destination, 'contact_section');
+  }
+  assert(!JSON.stringify(b.calls).includes('PRIVATE'));
+});
