@@ -6,6 +6,8 @@ import shutil
 import sys
 from playwright.sync_api import sync_playwright
 
+from method_draft_checks import check_drafts
+
 root = Path(__file__).resolve().parents[3]
 lesson = (Path(sys.argv[1]) if len(sys.argv)>1 else root/'exam-lab/methods/area-symmetry.html').resolve()
 
@@ -85,5 +87,6 @@ with sync_playwright() as pw:
                 page.reload();assert page.locator('#grade').input_value()=='Обосновано полностью'
         assert not errors,errors
         page.close()
+    check_drafts(browser, lesson)
     browser.close()
 print('Ten area routes passed at 320, 390 and 1280 px. Numeric answers, polygon areas, moving feet, mirror, correction, cold transfer and restored proof records verified.')

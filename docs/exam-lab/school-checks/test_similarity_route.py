@@ -8,6 +8,8 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
+from method_draft_checks import check_drafts
+
 root = Path(__file__).resolve().parents[3]
 lesson = (Path(sys.argv[1]) if len(sys.argv) > 1 else root / "exam-lab/methods/similarity.html").resolve()
 # Compute each requested value independently of the trainer configuration.
@@ -118,5 +120,6 @@ with sync_playwright() as pw:
             else:assert page.locator('#grade').input_value()=='Обосновано полностью'
         assert not failures,failures
         page.close()
+    check_drafts(browser, lesson)
     browser.close()
 print('Passed all ten tasks at 320, 390 and 1280 px; Euclidean figures, saved responses, proof rubric, individual help and transfer.')

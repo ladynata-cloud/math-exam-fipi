@@ -22,6 +22,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические идеи</a><a href="../oge25.html">ОГЭ №25</a></nav></header>
 <main><h1>Как увидеть площадь без лишних вычислений?</h1>
 <label for="stage">Шаг маршрута</label><select id="stage"></select>
+<button type="button" id="restore-old-work" hidden>Восстановить мою работу из прежней версии</button>
 <div class="grid"><section class="card"><h2 id="heading"></h2><p id="condition"></p>
 <figure><svg id="figure" viewBox="0 0 400 255" role="img" aria-labelledby="pictureTitle pictureDesc"></svg><figcaption id="caption"></figcaption></figure>
 <div id="lab" hidden><label for="slider" id="sliderLabel"></label><input id="slider" type="range"><output id="measure"></output></div></section>
@@ -56,10 +57,132 @@ const tasks = [
 ];
 const $=id=>document.getElementById(id);
 const storageKey='mx-area-symmetry-v1';
-let progress={};try{progress=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
 let index=0,position=3;
-const state=()=>progress[index]||(progress[index]={});
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{}}
+// Preserve independent work on each of the ten tasks, including records from the original format.
+const taskDrafts = new Map();
+const fileScope = location.protocol === 'file:' ? location.host + location.pathname : '';
+const localPrefix = fileScope ? storageKey + ':file:' + fileScope : storageKey;
+const taskKey = () => localPrefix + ':task:' + index;
+const legacyOwner = storageKey + ':legacy-file';
+const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
+function storedValue(key) {
+  const raw = localStorage.getItem(key);
+  try { return JSON.parse(raw); } catch { return null; }
+}
+function validEntry(entry) {
+  return Number.isSafeInteger(entry?.time) && entry.time >= 0 && isRecord(entry.data);
+}
+// A removal before leaving is different from missing local keys on the next file load.
+const epochKey = localPrefix + ':file-generation';
+const receiptKey = localPrefix + ':last-departure';
+const markerFor = id => epochKey + ':' + id;
+let fileEpoch = null;
+function dropFileBackup() {
+  if (!history.state?.methodTask?.key?.startsWith(localPrefix + ':task:')) return;
+  const state = {...history.state};
+  delete state.methodTask;
+  try { history.replaceState(state, ''); } catch {}
+}
+if (fileScope) {
+  let departure = null;
+  try { departure = sessionStorage.getItem(receiptKey); sessionStorage.removeItem(receiptKey); } catch {}
+  try {
+    const backup = history.state?.methodTask;
+    if (backup?.key?.startsWith(localPrefix + ':task:') && typeof backup.epoch === 'string' && backup.epoch.length < 100) {
+      const marker = markerFor(backup.epoch);
+      // Independent file renderers can both see an empty store at first. Their markers must coexist.
+      if (localStorage.getItem(marker) === '1' || departure === backup.epoch ||
+          localStorage.getItem(epochKey) === backup.epoch) {
+        localStorage.setItem(marker, '1');
+        fileEpoch = backup.epoch;
+      }
+    }
+  } catch { fileEpoch = null; }
+  if (!fileEpoch || history.state?.methodTask?.epoch !== fileEpoch) dropFileBackup();
+  function rememberDeparture() {
+    if (!fileEpoch) return;
+    try {
+      const present = localStorage.getItem(markerFor(fileEpoch)) === '1';
+      try { sessionStorage.setItem(receiptKey, present ? fileEpoch : 'cleared'); } catch {}
+      if (!present) dropFileBackup();
+    } catch {}
+  }
+  window.addEventListener('beforeunload', rememberDeparture);
+  window.addEventListener('pagehide', rememberDeparture);
+  window.addEventListener('storage', event => { if (event.key === null) rememberDeparture(); });
+}
+function ensureFileEpoch() {
+  if (!fileScope) return;
+  if (!fileEpoch || localStorage.getItem(markerFor(fileEpoch)) !== '1') {
+    fileEpoch = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    localStorage.setItem(markerFor(fileEpoch), '1');
+  }
+}
+
+function readTask() {
+  try {
+    const stored = storedValue(taskKey());
+    let entry = validEntry(stored) ? stored : null;
+    if (location.protocol === 'file:') {
+      const backup = history.state?.methodTask;
+      if (fileEpoch && backup?.epoch === fileEpoch && backup.key === taskKey() && validEntry(backup) && (!entry || backup.time > entry.time)) entry = backup;
+    }
+    const ownsLegacy = !fileScope || localStorage.getItem(legacyOwner) === fileScope;
+    const old = ownsLegacy ? storedValue(storageKey)?.[index] : null;
+    if (!isRecord(old)) return entry;
+    return entry ? {time: entry.time, data: {...old, ...entry.data}} : {time: 0, data: old};
+  } catch { return null; }
+}
+// Older offline copies wrote one key without identifying the file.
+function offerLegacyWork() {
+  if (!fileScope) return;
+  const button = document.getElementById('restore-old-work');
+  try {
+    const old = storedValue(storageKey);
+    if (localStorage.getItem(legacyOwner) !== null || !isRecord(old) ||
+        !tasks.some((_, i) => isRecord(old[i]) && Object.keys(old[i]).length)) return;
+  } catch { return; }
+  button.hidden = false;
+  button.onclick = () => {
+    try {
+      if (localStorage.getItem(legacyOwner) === null) localStorage.setItem(legacyOwner, fileScope);
+      if (localStorage.getItem(legacyOwner) === fileScope) {
+        const old = storedValue(storageKey);
+        for (const [i, draft] of taskDrafts) {
+          if (!isRecord(old?.[i])) continue;
+          draft.data = {...old[i], ...draft.data};
+          draft.saved = {...old[i], ...draft.saved};
+        }
+        show();
+      }
+      button.hidden = true;
+      document.getElementById('stage').focus();
+    } catch { button.textContent = 'Браузер не разрешил восстановить записи'; }
+  };
+}
+function state() {
+  if (!taskDrafts.has(index)) {
+    const data = readTask()?.data || {};
+    taskDrafts.set(index, {data: {...data}, saved: {...data}});
+  }
+  return taskDrafts.get(index).data;
+}
+function save() {
+  const data = state(), draft = taskDrafts.get(index);
+  const changes = Object.entries(data).filter(([key, value]) => value !== draft.saved[key]);
+  if (!changes.length) return;
+  const latest = readTask();
+  const merged = Object.assign({}, latest?.data || draft.saved, Object.fromEntries(changes));
+  const entry = {time: Math.max(Date.now(), (latest?.time || 0) + 1), data: merged};
+  try { ensureFileEpoch(); localStorage.setItem(taskKey(), JSON.stringify(entry)); }
+  catch { return; } // Keep unsaved fields dirty for the next edit.
+  Object.assign(data, merged);
+  draft.saved = {...merged};
+  if (location.protocol === 'file:') {
+    try { history.replaceState({...history.state, methodTask: {key: taskKey(), epoch: fileEpoch, ...entry}}, ''); }
+    catch { /* The task is still saved in local storage. */ }
+  }
+}
 function readNumber(raw){
   const s=raw.trim().replaceAll(',','.');
   if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(s))return NaN;
@@ -195,4 +318,5 @@ $('key').onclick=()=>{state().key=true;markHelp();$('solution').hidden=false;};
 $('next').onclick=()=>{if(index<tasks.length-1)location.hash=index+2;};
 $('check').onclick=check;$('answer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};
 show();
+offerLegacyWork();
 </script></body></html>
