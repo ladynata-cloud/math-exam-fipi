@@ -370,7 +370,7 @@ async function createRoom(browser, siteOrigin, boardOrigin, config) {
     // initial ten-second bridge handshake without changing the selected work.
     await wait(11000); assert.deepEqual(await snapshot(t), selected, 'prepared task remains intact while waiting to create a room');
   }
-  await teacher.page.locator('#openShare').click(); await teacher.page.locator('#createRoom').click();
+  await teacher.page.locator('#openShare').click(); await teacher.page.locator('#continueRoom').click();
   await teacher.page.waitForFunction(() => document.querySelector('#studentLink')?.value.includes('role=student'), null, { polling: 25 });
   const invite = await teacher.page.locator('#studentLink').inputValue();
   assert.equal(new URL(invite).origin, siteOrigin); assert.equal(new URL(invite).searchParams.get('server'), boardOrigin);

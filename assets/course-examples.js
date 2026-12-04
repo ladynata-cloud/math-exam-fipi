@@ -71,7 +71,18 @@
       if(!value.trim()){result.textContent='Сначала введи свой ответ. Пустое поле не считается ошибкой.';return;}
       const correct=equal(value,fresh?t.freshAnswer:t.answer);
       if(correct===null){result.textContent='Введи число или дробь: например, 0,5 или 1/2. Знаменатель не может быть нулём. Формат не считается математической ошибкой.';return;}
-      if(correct){result.textContent=(fresh?'Верный ответ на новое условие. ':'Верно. ')+(fresh?t.freshWhy:'Теперь проверь способ на другом примере ниже.')+(help?' Разбор был открыт — закрепи навык на новых числах в курсе.':'');return;}
+      if (correct) {
+        result.textContent = (fresh ? 'Верный ответ на новое условие. ' : 'Верно. ')
+          + (fresh ? t.freshWhy : 'Теперь проверь способ на другом примере ниже.')
+          + (help ? ' Разбор был открыт — закрепи навык на новых числах в курсе.' : '');
+        if (fresh && t.id === 'm8-quadratic' && /^https?:$/.test(root.location.protocol)) {
+          const practice = document.createElement('a');
+          practice.href = '/downloads/trainers/parabola-intersections-8.html';
+          practice.textContent = 'Исследовать пересечения параболы с прямой';
+          result.append(' ', practice);
+        }
+        return;
+      }
       mistakes++;result.textContent=(fresh?'Пока не совпало. Прочитай, какую величину спрашивают в новом условии.':t.mistake)+(mistakes>=2?' Можно открыть подсказку или наглядный разбор.':' Попробуй исправить свою запись.');
     });
   }
@@ -97,6 +108,11 @@
   }
   root.MathExamCourseExamples={mount,equal,catalogue};
   init(document);
+  if (document.querySelector('form[data-ce-topic="baza-round"][data-ce-quiz="fresh"]')) {
+    const lab = document.createElement('script');
+    lab.src = '/assets/course-examples/pack-rounding-lab.js';
+    document.head.append(lab);
+  }
   root.addEventListener('hashchange',()=>stop());root.addEventListener('pagehide',()=>stop());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   root.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>stop());

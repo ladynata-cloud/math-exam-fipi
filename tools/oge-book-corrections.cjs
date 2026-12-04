@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
 
 // The 2026-10-31 book audit reproduced these two mathematical defects through
 // the learner UI. Historical preservation gates retain their original hashes:
@@ -16,12 +17,120 @@ const corrections = Object.freeze({
   })
 });
 
+
+/* Exact inverse of the reviewed fraction-meaning correction only.
+ * The original book audit hashes are still checked after this inverse;
+ * no unrelated source change, missing correction or duplicate is allowed. */
+const fractionMeaningCorrections = Object.freeze([
+  {
+    "before": "\"Если умножить числитель и знаменатель на одно и то же число, значение не изменится.\"",
+    "after": "\"Если умножить числитель и знаменатель на одно и то же натуральное число, значение дроби не изменится. На ноль умножать нельзя: знаменатель станет нулём.\""
+  },
+  {
+    "before": "\"Сократите дробь <strong>4/10</strong>. Ответ запишите через /.\", \"answer\": {\"n\": 2, \"d\": 5}, \"unit\": \"\"",
+    "after": "\"Сократите дробь <strong>4/10</strong> до несократимой. Ответ запишите через /.\", \"answer\": {\"n\": 2, \"d\": 5}, \"strict\": true, \"unit\": \"\""
+  },
+  {
+    "before": "",
+    "after": "      if(Number.isSafeInteger(answer)){\n        const s=normalize(raw);\n        if(/^[-+]?\\d+\\/[-+]?\\d+$/.test(s)){\n          const [n,d]=s.split('/').map(BigInt);\n          return d!==0n && n===BigInt(answer)*d;\n        }\n        if(!/^[-+]?\\d+(?:\\.0+)?$/.test(s))return false;\n        return BigInt(s.split('.')[0])===BigInt(answer);\n      }\n"
+  }
+].map(Object.freeze));
+
+function restoreFractionMeaningBytes(source) {
+  const marker = 'definitions["fraction-meaning"]=function(seed){';
+  assert.equal(source.split(marker).length, 2, 'exactly one fraction-meaning definition');
+  const start = source.indexOf(marker);
+  const end = source.indexOf('\ndefinitions[', start + marker.length);
+  assert.equal(end > start, true, 'fraction-meaning definition must have its original boundary');
+  let definition = source.slice(start, end);
+  for (const {before, after} of fractionMeaningCorrections) {
+    assert.equal(definition.split(after).length, 2, 'exactly one reviewed fraction correction');
+    assert.equal(source.split(after).length, 2, 'fraction correction must not be duplicated in another definition');
+    if (before) assert.equal(definition.includes(before), false, 'unfixed fraction fragment must be absent');
+    definition = definition.replace(after, before);
+  }
+  return source.slice(0, start) + definition + source.slice(end);
+}
+
+// The source trainer changes three strings in the second units-area lesson.
+const areaFields = [
+  {
+    "before": "\"1 м = 100 см, значит 1 м² = 100 · 100 см².\"",
+    "after": "\"Соберите квадрат рядами и проверьте, как единицы длины связаны с единицами площади.\""
+  },
+  {
+    "before": "\"<div class=\\\"formula\\\">1 м² = 10 000 см²</div><div class=\\\"callout\\\">Главная ловушка: нельзя переводить площадь только умножением на 100.</div>\"",
+    "after": "\"<section class=\\\"area-rows\\\" data-area-rows aria-label=\\\"Модель перевода квадратных единиц\\\"><p class=\\\"area-model-heading\\\" data-area-heading>Квадрат со стороной 1 дм</p><p data-area-unit>Каждая клетка — квадрат со стороной 1 см. В одном ряду их десять.</p><div class=\\\"area-grid\\\" data-area-grid aria-hidden=\\\"true\\\"></div><div class=\\\"area-model-buttons\\\"><button type=\\\"button\\\" class=\\\"btn small\\\" data-area-action=\\\"row\\\">Добавить ряд</button><button type=\\\"button\\\" class=\\\"btn small\\\" data-area-action=\\\"all\\\">Заполнить квадрат</button><button type=\\\"button\\\" class=\\\"btn small\\\" data-area-action=\\\"reset\\\">Очистить</button></div><p class=\\\"area-model-count\\\" data-area-count role=\\\"status\\\" aria-live=\\\"polite\\\"></p><button type=\\\"button\\\" class=\\\"btn small\\\" data-area-action=\\\"scale\\\" hidden>Рассмотреть квадрат со стороной 1 м</button></section>\""
+  },
+  {
+    "before": "\"Проверьте вычисление и попробуйте ещё раз.\"",
+    "after": "\"Сколько рядов квадратов со стороной 1 см поместится по высоте одного метра? В каждом ряду тоже сто квадратов. Учтите оба квадратных метра.\""
+  }
+];
+const areaContracts = [
+  {
+    "before": " const varied=contentId===ESTIMATE||!!courseStage(contentId);\n",
+    "after": " const varied=contentId===ESTIMATE||contentId==='units-area'||!!courseStage(contentId);\n"
+  },
+  {
+    "before": "",
+    "after": "   // Version 1 envelopes are stored with their complete original explanation.\n   if(contentId==='units-area' && generatorVersion===1){\n    const lesson=lessons[1];\n    lesson.lead='1 м = 100 см, значит 1 м² = 100 · 100 см².';\n    lesson.html='<div class=\"formula\">1 м² = 10 000 см²</div><div class=\"callout\">Главная ловушка: нельзя переводить площадь только умножением на 100.</div>';\n    lesson.question.bad='Проверьте вычисление и попробуйте ещё раз.';\n   }\n"
+  }
+];
+
+function inverseFragments(source, fragments) {
+  for (const {before, after} of fragments) {
+    assert.equal(source.split(after).length, 2, 'exactly one reviewed units-area fragment');
+    source = source.replace(after, () => before);
+  }
+  return source;
+}
+
+function restoreAreaBankBytes(source) {
+  const marker = 'definitions["units-area"]=function(seed){';
+  assert.equal(source.split(marker).length, 2, 'exactly one units-area trainer');
+  const start = source.indexOf('const SPEC = ', source.indexOf(marker) + marker.length);
+  const end = source.indexOf('\n', start);
+  const line = source.slice(start, end);
+  assert.equal(createHash('sha256').update(line).digest('hex'),
+    '359a7c16e1b2447fa89d36efac80c4d307f18ba5a3637f8cb9c476a663604d2c', 'exact reviewed units-area SPEC line');
+  return source.slice(0, start) + inverseFragments(line, areaFields) + source.slice(end);
+}
+
+function restorePercentPartScript(source) {
+  const fragments = [
+      ['if(task.partIntro)state.partIntroDone=true;', ''],
+      [`  const entryParams=new URLSearchParams(location.search);
+  if(entryParams.get('start')==='part'&&entryParams.get('board')!=='1'&&window.self===window.top&&!window.MathExamBookEdition){
+    mode='part';
+    const intro=window.makePercentPartEntry?.();
+    if(intro&&!state.partIntroDone&&!state.streak.part){
+      task=intro;
+      hint=1; // The initial quarter-strip is a scaffold. Count the following task independently.
+    }
+    setView('practice');
+  }else setView('home')}`, "  setView('home')}"]
+  ];
+  for (const [current, historical] of fragments) {
+    assert.equal(source.split(current).length, 2, 'one exact first-task integration');
+    source = source.replace(current, historical);
+  }
+  return source;
+}
+
 function restoreHistoricalBytes(file, source) {
   const permitted = file === 'trainers/oge-basics/learning-bank.js'
     ? ['negativeComparison', 'percentDecrease']
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
   let restored = String(source);
+  if (file === 'trainers/oge-basics/percentages/percent-of-number-and-whole.html') {
+    const include = '<script defer src="percent-part-entry.js"></script>';
+    assert.equal(restored.split(include).length, 2, 'one exact first-task script include');
+    restored = restorePercentPartScript(restored.replace(include, ''));
+  }
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreAreaBankBytes(restoreFractionMeaningBytes(restored));
+  if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, areaContracts);
   for (const key of permitted) {
     const {before, after} = corrections[key];
     assert.equal(restored.split(after).length, 2, file + ': exactly one corrected ' + key + ' fragment');
@@ -31,4 +140,4 @@ function restoreHistoricalBytes(file, source) {
   return restored;
 }
 
-module.exports = {corrections, restoreHistoricalBytes};
+module.exports = {corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};

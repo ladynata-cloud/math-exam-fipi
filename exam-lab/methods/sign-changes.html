@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как применять рационализацию и монотонность · ЕГЭ №15 · MathExam</title>
+<meta name="description" content="Сравнивайте степени и логарифмы по знаку, учитывайте область определения и смену основания. Десять задач с графиком и переносом на переменное основание.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/sign-changes.html">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182f32;background:#f5f6ef;font:18px/1.53 system-ui,sans-serif}
+header,main,footer{max-width:870px;margin:auto;padding:.85rem clamp(.8rem,4vw,2rem)}header{border-bottom:1px solid #becdc3}
+h1,h2,h3{line-height:1.16}h1{font-size:clamp(1.9rem,6vw,3rem);margin:.55rem 0 1rem}h2{font-size:clamp(1.42rem,4vw,1.95rem);margin:.4rem 0 .75rem}
+h3{font-size:1.15rem}p{margin:.5rem 0}nav,.row,.buttons{display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center}
+a,summary{color:#075746}a,button,summary,select{min-height:44px}nav a,footer a{display:inline-flex;align-items:center}label{display:block;font-weight:650}
+button,input,textarea,select{font:inherit;color:inherit}button,select,input,textarea{border:1px solid #718a81;border-radius:.45rem;background:white;padding:.5rem .7rem}button,summary,select{cursor:pointer}button:disabled{opacity:.7;cursor:default}input,textarea,select{max-width:100%;min-width:0}input[type=text]{min-height:44px;width:10rem}textarea{width:100%;min-height:3.3rem}
+button.primary{color:white;background:#096451;border-color:#096451}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #a34a15;outline-offset:3px}
+.card{background:#fff;border:1px solid #c9d6cb;border-radius:.85rem;padding:clamp(.85rem,3vw,1.6rem);margin:.7rem 0}.formula{font:clamp(1.25rem,3.8vw,1.6rem)/1.65 Georgia,serif;overflow-wrap:anywhere;margin:.3rem 0 .45rem}.num{font-variant-numeric:tabular-nums}
+.status,.tag{font-size:.94rem;color:#476055}.tag{font-weight:bold;margin:0}#workAnchor:focus{outline:none}.note{border-left:4px solid #ae622e;padding:.3rem .7rem}
+.graph{display:block;width:100%;max-width:600px;height:auto;margin:auto;background:#fbfcf9;border:1px solid #cad7cd;border-radius:.4rem}
+#level{width:100%;accent-color:#a04a24;min-height:44px;display:block}details>summary{display:flex;align-items:center;gap:.5em;font-weight:650}summary:before{content:"▸"}details[open]>summary:before{content:"▾"}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}#fields label{margin-bottom:.22rem}
+small{display:block;color:#4d625a;font-size:.88rem}#feedback:not(:empty),#microFeedback:not(:empty){border-left:4px solid #a65d2a;padding:.4rem .8rem;margin:.75rem 0}#feedback.ok{border-color:#17775b}#repair{background:#f3f6ed;padding:.7rem .85rem}
+#next{margin-top:.7rem}.buttons{margin-top:.9rem}.formula sub{line-height:1}.fraction{max-width:100%;display:inline-grid;vertical-align:middle;line-height:1.13;text-align:center}.fraction>span:first-child{border-bottom:1.4px solid currentColor}.fraction>span{min-width:0;padding:.1em .2em}ol{padding-left:1.35rem}
+[hidden]{display:none!important}@media(max-width:420px){.row,.buttons{gap:.45rem}header a,footer a{min-height:44px}.card{padding:.8rem}#fields{grid-template-columns:1fr}}@media(prefers-reduced-motion:no-preference){circle.point{transition:r .15s}}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Энциклопедия идей</a><a href="../../ege-profil/trainers/inequalities.html">Профиль №15</a></nav></header>
+<main><h1>Когда меняется знак сравнения?</h1>
+<div class="row"><label for="stage">Шаг курса</label><select id="stage"></select></div>
+<noscript><p>Для графика и проверки ответов включите JavaScript. <a href="../../ege-profil/trainers/inequalities.html">Открыть тему неравенств</a>.</p></noscript>
+<section class="card" aria-labelledby="workAnchor"><p class="tag" id="phase"></p><h2 id="workAnchor" tabindex="-1"></h2>
+<p id="setup"></p><div class="formula" id="formula"></div><p id="question"></p>
+<div id="firstArea" hidden><label for="first">С чего начнёте?</label><textarea id="first" rows="2" placeholder="Запишите первый ход, если он уже появился."></textarea><small id="firstStatus"></small></div>
+<div id="graphBox" hidden><svg id="plot" class="graph" viewBox="0 0 500 254" role="img"></svg>
+<label for="level">Показатель <span id="levelLabel" class="num"></span></label><input id="level" type="range" min="0" max="6" step=".5">
+<p id="observation" aria-live="polite"></p><button id="sweep" type="button" aria-pressed="false">Провести точку по кривой</button></div>
+<form id="answerForm"><div id="fields"></div><p id="format" class="status"></p><div id="symbols" class="row" aria-label="Символы для интервалов" hidden><button type="button" value="∪" aria-label="Вставить знак объединения">∪</button><button type="button" value="∞" aria-label="Вставить знак бесконечности">∞</button></div><div class="buttons"><button type="submit" class="primary" id="check">Проверить</button><button type="button" id="help">Нужен ориентир</button></div></form>
+<p id="feedback" aria-live="polite"></p>
+<div id="repair" hidden><h3>Разберём одно место</h3><p id="microQuestion"></p><form id="microForm"><label for="micro">Ваш ответ</label><div class="row"><input id="micro" type="text" autocomplete="off"><button type="submit">Проверить этот шаг</button></div></form><p id="microFeedback" aria-live="polite"></p><button id="back" type="button">Вернуться к задаче</button></div>
+<details id="proofArea" hidden><summary>Мои вычисления и обоснование</summary><label for="proof">Почему получились именно эти ответы?</label><textarea id="proof" rows="3"></textarea><p class="status">Полноту рассуждения проверяет преподаватель.</p></details>
+<div id="after" hidden><details id="reason"><summary>Сверить своё рассуждение</summary><p id="solution"></p></details><button id="next" type="button" class="primary">Следующий шаг</button></div>
+</section>
+<section class="card"><details id="teacher"><summary>Вопросы репетитора и запись результата</summary><p id="tutor"></p><p id="record"></p><p class="status">Записи сохраняются в этой вкладке.</p></details>
+<details id="boardCard"><summary>Условие для общей доски</summary>
+<label for="boardPrompt">Карточка текущего шага</label><textarea id="boardPrompt" rows="6" readonly></textarea>
+<div class="row"><button id="copyBoard" type="button">Скопировать условие</button><a href="../../trainers/trainer-board.html" target="_blank" rel="noopener">Открыть доску</a></div>
+<p class="status">На доске выберите инструмент «Текст», нажмите на лист и вставьте условие.</p><p id="boardMessage" role="status"></p></details>
+<details id="stats"><summary>Мои результаты</summary><ol id="results"></ol></details></section>
+</main><footer><nav aria-label="Темы для повторения"><a href="../../ege-profil/trainers/inequalities.html">Профиль №15 · неравенства</a><a href="../../trainers/ege-profile/log-inequalities/index.html">Тренажёр логарифмических неравенств</a><a href="parameters.html">Критические значения параметра</a></nav></footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const number=(label,value,error)=>({label,value,error,type:'number'});
+const set=(label,value,error)=>({label,value,error,type:'set'});
+const union=(label,value,error)=>({label,value,error,type:'union'});
+const frac=(top,bot)=>'<span class="fraction"><span>'+top+'</span><span>'+bot+'</span></span>';
+const half=frac('1','2'),third=frac('1','3'),quarter=frac('1','4');
+const log=(base,arg)=>'log<sub>'+base+'</sub> '+arg;
+const lessons=[
+{phase:'Наблюдение',title:'Где степень выше единицы?',setup:'Двигайте точку по кривой. Сравните её высоту с пунктирной прямой.',formula:'y = 2<sup>u</sup>,　−2 ≤ u ≤ 2',q:'Перечислите целые показатели u на этом отрезке, при которых 2ᵘ строго больше 1.',graph:'growth',fields:[set('Показатели u',[1,2],'Линия соответствует нулевому показателю. По какую сторону от него график идёт выше?')],micro:['У числа 2⁰ какая высота на графике?',1,'Любое положительное основание в нулевой степени даёт единицу.'],solution:'При u = 0 получаем 1. Степень с основанием 2 возрастает: из целых показателей на отрезке подходят 1 и 2.',tutor:'Попросите сравнить две высоты графика без вычисления степеней.'},
+{phase:'Эксперимент',title:'Основание стало меньше единицы',setup:'Исследуйте тот же отрезок показателей после замены основания.',formula:'y = ('+half+')<sup>u</sup>,　−2 ≤ u ≤ 2',q:'Для каких целых u на этом отрезке значение строго больше единицы?',graph:'decay',fields:[set('Показатели u',[-2,-1],'Проверьте показатель −1, затем сравните направление движения с предыдущим опытом.')],micro:['Какому целому числу равна степень с основанием одна вторая и показателем −1?',2,'Возьмите число, обратное основанию.'],solution:'При увеличении u степень с основанием между нулём и единицей убывает. Над прямой y = 1 лежат точки с u < 0: подходят −2 и −1.',tutor:'Пусть u > v. Какая из двух степеней больше при основании 2? Какая — при основании одна вторая?'},
+{phase:'Распознавание условий',title:'Какие аргументы можно сравнивать?',setup:'До решения определите, где одновременно существуют оба логарифма.',formula:log('3','(x − 1)')+'　и　'+log('3','(5 − x)'),q:'Запишите общую область определения и найдите x, при котором логарифмы равны.',fields:[union('Общая область x',[[1,5,false,false]],'Оба аргумента должны быть строго положительными в одной и той же точке.'),number('Точка равенства',3,'При одном и том же основании равным логарифмам соответствуют равные аргументы.')],micro:['При x = 5 чему равен аргумент 5 − x?',0,'Подставьте 5 вместо x. Нулевой аргумент не входит в область логарифма.'],solution:'Оба логарифма существуют при x − 1 > 0 и 5 − x > 0, то есть 1 < x < 5. Равенство x − 1 = 5 − x даёт x = 3, и эта точка допустима.',tutor:'Можно ли сравнить логарифмы аргументов −1 и −2 в действительных числах? Обязательно ли аргументы больше единицы?'},
+{phase:'С направлением',title:'Сохранить знак или повернуть?',setup:'Укажите область, определите направление монотонности по основанию, затем сравните аргументы.',formula:log(half,'(x + 1)')+' ≥ '+log(half,'(7 − x)'),q:'Запишите все решения.',fields:[union('Множество решений',[[-1,3,false,true]],'На области −1 < x < 7 функция с таким основанием убывает. Какой аргумент должен быть меньше?')],micro:['Какому показателю степени с основанием одна вторая соответствует число 4?',-2,'Дважды умножьте 1 на число, обратное одной второй.'],solution:'Из области −1 < x < 7 оставляем точки, где x + 1 ≤ 7 − x. Ответ (−1; 3]. Равенство разрешено в исходном сравнении, поэтому 3 входит.',tutor:'При x = 0 какой аргумент меньше? Какой логарифм больше? Согласуется ли это с вашим интервалом?'},
+{phase:'С частичной подсказкой',title:'Что сохраняет рационализация?',boardGivens:'Сравните величины bᵘ − bᵛ и (b − 1)(u − v).',setup:'Сравните величины в одной и той же точке. Для положительного основания b разность степеней и произведение (b − 1)(u − v) имеют одинаковый знак.',formula:'b = 3,　u = 3,　v = 1',q:'Вычислите обе величины. Можно ли подставить вторую вместо первой в сумму с числом −10 и сохранить знак суммы?',fields:[number('Значение bᵘ − bᵛ',24,'Сначала вычислите 3³ и 3¹ по отдельности.'),number('Значение (b − 1)(u − v)',4,'Подставьте в каждый множитель соответствующую пару чисел.'),number('Сколько из двух сумм положительны?',1,'Сравните каждое из двух значений с десятью.')],micro:['Сколько положительных чисел среди разностей 12 − 10 и 3 − 10?',1,'Сравните каждое первое слагаемое с десятью.'],solution:'3³ − 3¹ = 24, а (3 − 1)(3 − 1) = 4. Обе величины положительны, но 24 − 10 > 0 и 4 − 10 < 0. Замена по знаку годится для сравнения с нулём и анализа множителей. Для слагаемого внутри суммы нужна дополнительная аргументация.',tutor:'Какие сравнения останутся верными, если положительный множитель заменить любым другим положительным числом? Что произойдёт при прибавлении −10?'},
+{phase:'Самостоятельная задача',title:'Сравните две степени',boardGivens:'Дано x > −3.',setup:'В условии дано x > −3. Это задаёт положительное основание для всех действительных показателей.',formula:'(x + 3)<sup>x − 2</sup> ≥ (x + 3)<sup>0</sup>',q:'Найдите все решения и проверьте границы интервалов.',first:true,fields:[union('Множество решений',[[-3,-2,false,true],[2,Infinity,true,false]],'Сравните основание с единицей по разные стороны от x = −2. Проверьте и саму точку в исходных степенях.')],micro:['При x = −2 чему равна левая часть исходного неравенства?',1,'Основание равно 1. Возведите его в степень −4.'],solution:'Нужен неотрицательный знак у (x + 2)(x − 2), потому что таков знак разности степеней. Получаем (−3; −2] ∪ [2; +∞). При x = −2 основание степени равно 1, обе части равны.',tutor:'Сравните допустимость единичного основания у степеней и у логарифмов. Что говорит именно условие задачи?'},
+{phase:'Замаскированный метод',title:'Внутри логарифма — расстояние',setup:'',formula:log('2','|x − 1|')+' < '+log('2','3'),q:'Найдите все x. Поясните роль точки 1.',first:true,fields:[union('Множество решений',[[-2,1,false,false],[1,4,false,false]],'Аргумент слева — расстояние до точки 1. Проверьте, где оно положительно и строго меньше трёх.')],micro:['Для скольких из точек 0, 1, 2 расстояние до 1 положительно и меньше 3?',2,'Проверьте каждую точку отдельно: в самой точке 1 расстояние нулевое.'],solution:'Логарифм с основанием 2 возрастает, поэтому 0 < |x − 1| < 3. Из интервала (−2; 4) выколота точка 1. Ответ (−2; 1) ∪ (1; 4).',tutor:'Ученик просто убрал модуль. Какое отрицательное значение x позволит проверить такой ход?'},
+{phase:'Выбор метода',title:'Как обойти вычисление огромных степеней?',setup:'Выберите способ получить знак числителя на всей прямой.',formula:frac('('+quarter+')<sup>x²</sup> − ('+quarter+')<sup>4</sup>','x − 1')+' > 0',q:'Найдите все решения. Запишите, где меняют знак числитель и знаменатель.',first:true,fields:[union('Множество решений',[[-Infinity,-2,false,false],[1,2,false,false]],'Нуль числителя возможен при x² = 4. Проанализируйте оба корня, знаменатель и направление монотонности степени.')],micro:['При x = 0 какой показатель больше у двух степеней в числителе? Запишите этот показатель.',4,'Сравните 0² и 4. При основании между нулём и единицей степень убывает с ростом показателя.'],solution:'Числитель положителен при x² < 4 и отрицателен при x² > 4. Знаменатель меняет знак в точке 1, где дробь не определена. Одинаковые ненулевые знаки получаются при x < −2 и при 1 < x < 2.',tutor:'Как найти знак числителя при x = −3, не вычисляя степени? Покажите, почему точку −2 нельзя потерять.'},
+{phase:'Экзаменационная задача · профиль №15',title:'Логарифмы в числителе',boardGivens:'Решите неравенство.',setup:'Авторская задача для подготовки ко второй части. Решите неравенство.',formula:frac(log(third,'(x + 4)')+' − '+log(third,'(2x + 1)'),'x − 2')+' ≥ 0',q:'Сохраните область определения и обоснуйте включение точек равенства.',first:true,fields:[union('Множество решений',[[-.5,2,false,false],[3,Infinity,true,false]],'Начните с двух условий на аргументы и запрета из знаменателя. Для числителя проверьте монотонность на его области.')],micro:['В точке x = 3 оба аргумента равны 7. Чему равна вся дробь?',0,'Равные логарифмы дают нулевую разность. Знаменатель в этой точке ненулевой.'],solution:'Область x > −0,5, x ≠ 2. Основание между 0 и 1, поэтому знак числителя совпадает со знаком (2x + 1) − (x + 4) = x − 3. Остаются точки области, где числитель x − 3 и знаменатель x − 2 одного знака, а также допустимые нули числителя. Ответ (−0,5; 2) ∪ [3; +∞).',tutor:'Что случится при умножении на x − 2 без разбора его знака? На каком основании вы заменили числитель при исследовании знака?'},
+{phase:'Перенос на новую задачу',title:'Основание зависит от x',setup:'',formula:log('x + 3','(x + 4)')+' ≤ '+log('x + 3','(2x + 5)'),q:'Найдите все решения. Запишите условия существования обоих логарифмов.',first:true,fields:[union('Множество решений',[[-2.5,-2,false,false],[-1,Infinity,true,false]],'Проверьте допустимость основания, оба аргумента и направление сравнения с обеих сторон от единичного основания.')],micro:['При каком x основание x + 3 обращается в единицу?',-2,'Из равенства x + 3 = 1 выразите x.'],solution:'Условия x + 3 > 0, x + 3 ≠ 1, x + 4 > 0 и 2x + 5 > 0 дают x > −2,5, x ≠ −2. На этой области знак разности логарифмов совпадает со знаком (x + 2)((x + 4) − (2x + 5)). Требуется (x + 2)(x + 1) ≥ 0. Ответ (−2,5; −2) ∪ [−1; +∞).',tutor:'Попросите объяснить каждый из трёх порогов: −2,5, −2 и −1. Почему −2 исключён здесь, хотя в задаче со степенями входил в ответ?'}
+];
+const graphSpecs={growth:{b:2,low:-2,high:2,start:-1},decay:{b:.5,low:-2,high:2,start:-1}};
+const svgNS='http://www.w3.org/2000/svg';
+function paint(spec,u){
+  const svg=byId('plot'),left=38,right=480,top=14,bottom=220;
+  const X=x=>left+(x+2.25)*(right-left)/4.5;
+  const Y=y=>bottom-y*(bottom-top)/4.8;
+  svg.replaceChildren();
+  function shape(tag,attrs,label=''){
+    const el=document.createElementNS(svgNS,tag);
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+    el.textContent=label;svg.append(el);return el;
+  }
+  for(let y=0;y<=4;y++){
+    shape('line',{x1:left,y1:Y(y),x2:right,y2:Y(y),stroke:y===0?'#687a73':'#d5e0d8','stroke-width':y===0?2:1});
+    shape('text',{x:14,y:Y(y)+5,'font-size':16,fill:'#30433b'},y);
+  }
+  for(let x=-2;x<=2;x++){
+    shape('line',{x1:X(x),y1:top,x2:X(x),y2:bottom,stroke:x===0?'#687a73':'#d5e0d8','stroke-width':x===0?2:1});
+    shape('text',{x:X(x),y:244,'text-anchor':'middle','font-size':16,fill:'#30433b'},x);
+  }
+  shape('text',{x:5,y:14,'font-size':16,fill:'#30433b'},'y');shape('text',{x:485,y:246,'font-size':16,fill:'#30433b'},'u');
+  const path=[];
+  for(let i=0;i<=200;i++){const t=-2+i/50;path.push((i?'L':'M')+X(t)+' '+Y(spec.b**t))}
+  shape('path',{d:path.join(' '),fill:'none',stroke:'#066353','stroke-width':4});
+  shape('line',{x1:left,y1:Y(1),x2:right,y2:Y(1),stroke:'#a0441e','stroke-width':2,'stroke-dasharray':'8 5'});
+  const height=spec.b**u;
+  shape('line',{x1:X(u),y1:bottom,x2:X(u),y2:Y(height),stroke:'#50695f','stroke-width':2,'stroke-dasharray':'4 4'});
+  shape('circle',{cx:X(u),cy:Y(height),r:7,fill:'#a0441e',stroke:'white','stroke-width':2});
+  const display=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:2});
+  const desc='При u = '+display(u)+' значение степени '+(height>1?'выше':height<1?'ниже':'на уровне')+' единицы. Высота '+(Number.isInteger(2*height)||Number.isInteger(u)?'':'примерно ')+display(height)+'.';
+  svg.setAttribute('aria-label','График показательной функции. '+desc);
+  byId('levelLabel').textContent='u = '+display(u);
+  byId('observation').textContent=desc;
+}
+const storageKey='mx-sign-changes-course-v1';
+function blank(){return {values:[],first:'',proof:'',started:false,frozen:false,helped:false,attempts:0,done:false,message:'',microValue:'',microMessage:'',repair:false,height:null}}
+let state=lessons.map(blank);
+try{
+  const saved=JSON.parse(sessionStorage.getItem(storageKey)||'null');
+  if(Array.isArray(saved)&&saved.length===lessons.length)state=saved.map(item=>({...blank(),...item}));
+}catch{/* The page still works in restricted/offline contexts. */}
+function save(){try{sessionStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
+const formatHint='Для нескольких чисел используйте точку с запятой или пробел.';
+function parseNum(raw){
+  const s=raw.trim().replace(/−/g,'-').replace(/,/g,'.');
+  const m=s.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)))?$/);
+  if(!m||(m[2]!==undefined&&Number(m[2])===0))return null;
+  const v=Number(m[1])/(m[2]===undefined?1:Number(m[2]));return Number.isFinite(v)?v:null;
+}
+function parseSet(raw){
+  const s=raw.trim().replace(/^\{(.*)\}$/,'$1').trim();
+  if(!s)return null;
+  const pieces=s.includes(';')?s.split(';'):s.split(/\s+/);
+  const numbers=pieces.map(parseNum);
+  if(numbers.some(v=>v===null))return null;
+  return [...new Set(numbers)].sort((a,b)=>a-b);
+}
+// Points, intervals and rays are compared as sets, regardless of component order.
+function parseUnion(raw){
+  const text=raw.toLowerCase().replace(/или/g,'∪').replace(/−/g,'-').replace(/\s+/g,'').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/х/g,'x');
+  if(!text)return null;
+  if(text==='∅'||text==='нетрешений')return [];
+  const segments=[];
+  const point=x=>segments.push([x,x,true,true]);
+  const bound=s=>s==='∞'||s==='+∞'?Infinity:s==='-∞'?-Infinity:parseNum(s);
+  function ray(op,value){
+    if(op==='=')point(value);
+    else segments.push(op[0]==='>'?[value,Infinity,op==='>=',false]:[-Infinity,value,false,op==='<=']);
+  }
+  for(const part of text.split(/[∪u]/)){
+    if(!part)return null;
+    if(/^[[(]/.test(part)){
+      const range=part.match(/^([[(])([^;]+);([^;]+)([)\]])$/);
+      if(!range)return null;
+      const lo=bound(range[2]),hi=bound(range[3]),lc=range[1]==='[',rc=range[4]===']';
+      if(lo===null||hi===null||lo>hi||(!Number.isFinite(lo)&&lc)||(!Number.isFinite(hi)&&rc))return null;
+      if(lo<hi||(lc&&rc))segments.push([lo,hi,lc,rc]);
+      continue;
+    }
+    const items=part.startsWith('{')&&part.endsWith('}')?part.slice(1,-1).split(';'):part.split(';');
+    for(const term of items){
+      const chain=term.match(/^([^<>=]+)(<=|<|>=|>)x(<=|<|>=|>)([^<>=]+)$/);
+      if(chain){
+        const left=parseNum(chain[1]),right=parseNum(chain[4]);
+        if(left===null||right===null||chain[2][0]!==chain[3][0])return null;
+        const segment=chain[2][0]==='<'?[left,right,chain[2]==='<=',chain[3]==='<=']:[right,left,chain[3]==='>=',chain[2]==='>='];
+        if(segment[0]<segment[1]||(segment[0]===segment[1]&&segment[2]&&segment[3]))segments.push(segment);
+        continue;
+      }
+      const direct=term.match(/^x(>=|<=|>|<|=)(.+)$/),reverse=term.match(/^(.+?)(>=|<=|>|<)x$/);
+      if(direct||reverse){
+        const val=parseNum(direct?direct[2]:reverse[1]);
+        if(val===null)return null;
+        ray(direct?direct[1]:({'>':'<','<':'>','>=':'<=','<=':'>='})[reverse[2]],val);
+      }else{
+        const val=parseNum(term);
+        if(val===null)return null;point(val);
+      }
+    }
+  }
+  segments.sort((a,b)=>a[0]-b[0]||Number(b[2])-Number(a[2]));
+  const merged=[];
+  for(const part of segments){
+    const prev=merged[merged.length-1];
+    if(!prev||part[0]>prev[1]||(part[0]===prev[1]&&!prev[3]&&!part[2])){merged.push(part);continue}
+    if(part[1]>prev[1]){prev[1]=part[1];prev[3]=part[3]}else if(part[1]===prev[1]){prev[3]=prev[3]||part[3]}
+  }
+  return merged;
+}
+function decode(field,raw){
+  if(field.type==='set')return parseSet(raw);
+  if(field.type==='union')return parseUnion(raw);
+  return parseNum(raw);
+}
+function equal(value,field){
+  if(field.type==='union')return value.length===field.value.length&&value.every((segment,i)=>segment.every((v,j)=>v===field.value[i][j]));
+  return field.type==='set'?value.length===field.value.length&&value.every((n,i)=>n===field.value[i]):value===field.value}
+function diagnostic(index,field,value){
+  if(index===1&&value.includes(1))return 'Подставьте u = 1. Одна вторая расположена ниже горизонтальной прямой.';
+  if(index===4&&field===1&&value===24)return 'Здесь нужно произведение двух разностей. Сравнение знаков не гарантирует совпадения величин.';
+  if(lessons[index].fields[field].type==='union'){
+    const includes=x=>value.some(([lo,hi,lc,rc])=>(x>lo||x===lo&&lc)&&(x<hi||x===hi&&rc));
+    if(index===2&&(includes(1)||includes(5)))return 'На одном из концов ваш интервал допускает нулевой аргумент. Посмотрите, где логарифм определён.';
+    if(index===3&&includes(5))return 'Проверьте x = 5: аргументы равны 6 и 2. Основание между 0 и 1 — сравните логарифмы этих чисел.';
+    if(index===5&&!includes(-2))return 'Подставьте x = −2 в обе исходные степени. Их основание равно единице.';
+    if(index===6&&includes(1))return 'Ваш интервал содержит x = 1. Найдите аргумент логарифма в этой точке.';
+    if(index===6&&includes(-3))return 'При x = −3 расстояние до 1 равно четырём. Можно ли просто убрать вертикальные черты?';
+    if((index===7||index===8)&&includes(index===7?1:2))return 'Среди ваших решений есть нуль знаменателя. В исходной дроби он запрещён.';
+    if(index===8&&!includes(3))return 'Проверьте x = 3. Возможно ли равенство с нулём при таком знаменателе?';
+    if(index===9&&includes(-2))return 'Подставьте x = −2 в основание логарифма. Проверьте его допустимость.';
+    if(index===9&&!includes(-2.25))return 'Посмотрите отдельно на x между −2,5 и −2. Здесь положительное основание меньше единицы.';
+  }
+  return lessons[index].fields[field].error;
+}
+function labelStatus(s){
+  if(s.done)return s.helped?'решено с помощью':s.attempts===1?'верно с первой попытки':'исправлено после проверки';
+  return s.started?'в работе':'ещё не решено';
+}
+function stageFromHash(){
+  const hash=location.hash.slice(1);
+  if(hash==='exam')return 8;if(hash==='transfer')return 9;
+  return /^step-(10|[1-9])$/.test(hash)?Number(hash.slice(5))-1:0;
+}
+let idx=stageFromHash();
+const L=()=>lessons[idx],S=()=>state[idx];
+function freeze(){S().frozen=true;byId('first').readOnly=true;updateFirst();}
+function updateFirst(){
+  const s=S();byId('firstStatus').textContent=s.frozen?(s.first.trim()?'Записан до первой проверки или подсказки.':'До проверки или подсказки первый ход не записан.'):'Первый ход сохранится при проверке или при обращении за помощью.';
+}
+function refreshSummary(){
+  const s=S();byId('record').textContent='Результат: '+labelStatus(s)+'. Содержательных попыток: '+s.attempts+'. '+(L().first?(s.first.trim()?'Первый ход записан.':'Первый ход пока не записан.'):'');
+  byId('results').replaceChildren(...state.map((entry,i)=>{
+    const li=document.createElement('li'),a=document.createElement('a');
+    a.href='#step-'+(i+1);a.textContent=lessons[i].title;a.addEventListener('click',()=>{if(i===idx)byId('workAnchor').focus()});
+    li.append(a,' — '+labelStatus(entry));return li;
+  }));
+}
+function inputFor(field,i,s){
+  const wrap=document.createElement('div'),lab=document.createElement('label');
+  lab.textContent=field.label;lab.htmlFor='answer-'+i;wrap.append(lab);
+  const control=document.createElement('input');control.type='text';control.autocomplete='off';control.spellcheck=false;
+  control.id='answer-'+i;control.value=s.values[i]??'';control.disabled=s.done;
+  control.addEventListener('input',()=>{s.values[i]=control.value;s.started=true;save()});wrap.append(control);return wrap;
+}
+// Build the shared prompt from authored givens only, never from learner state or the live form.
+function plainMath(node){
+  if(node.nodeType===Node.TEXT_NODE)return node.textContent;
+  const parts=Array.from(node.childNodes,plainMath);
+  if(node.matches('sup'))return '^('+parts.join('')+')';
+  if(node.matches('sub'))return '(основание '+parts.join('')+')';
+  if(node.classList.contains('fraction')){
+    const ratio=parts.join('/');
+    return ({'1/2':'½','1/3':'⅓','1/4':'¼'})[ratio]||'('+parts[0]+') / ('+parts[1]+')';
+  }
+  return parts.join('');
+}
+function boardPrompt(i){
+  const lesson=lessons[i],formula=document.createElement('span');
+  formula.innerHTML=lesson.formula;
+  const first=formula.firstChild;
+  let math;
+  if(first?.nodeType===Node.ELEMENT_NODE&&first.classList.contains('fraction')){
+    const [top,bottom]=first.children;
+    math=['Числитель — '+plainMath(top)+'.','Знаменатель — '+plainMath(bottom)+'.',
+      'Дробь '+Array.from(formula.childNodes).slice(1).map(plainMath).join('').trim()+'.'].join('\n');
+  }else{math=plainMath(formula)}
+  const link=document.querySelector('link[rel="canonical"]').href+'#step-'+(i+1);
+  return ['MathExam · Рационализация и монотонность · Шаг '+(i+1)+' из 10',lesson.title,
+    lesson.boardGivens,math,lesson.q,link].filter(Boolean).join('\n');
+}
+byId('copyBoard').onclick=async()=>{
+  const copiedStage=idx,card=boardPrompt(copiedStage);
+  try{
+    await navigator.clipboard.writeText(card);
+    if(idx===copiedStage)byId('boardMessage').textContent='Условие шага '+(idx+1)+' скопировано.';
+  }catch{
+    if(idx!==copiedStage)return;
+    const field=byId('boardPrompt');field.focus();field.select();
+    byId('boardMessage').textContent='Текст выделен. Выберите «Копировать» в меню устройства.';
+  }
+};
+function render(){
+  const l=L(),s=S();
+  byId('boardPrompt').value=boardPrompt(idx);byId('boardMessage').textContent='';
+  byId('stage').value=String(idx);byId('phase').textContent=(idx+1)+' из 10 · '+l.phase;byId('workAnchor').textContent=l.title;
+  byId('setup').textContent=l.setup;byId('formula').innerHTML=l.formula;byId('question').textContent=l.q;
+  byId('firstArea').hidden=!l.first;byId('first').value=s.first;byId('first').readOnly=s.frozen;updateFirst();
+  byId('graphBox').hidden=!l.graph;
+  if(l.graph){const spec=graphSpecs[l.graph],slider=byId('level');slider.min=spec.low;slider.max=spec.high;slider.value=s.height??spec.start;paint(spec,Number(slider.value));}
+  byId('fields').replaceChildren(...l.fields.map((field,i)=>inputFor(field,i,s)));
+  byId('format').textContent=l.fields.some(f=>f.type==='union')?'Интервал можно записать как (−2; 5] или −2 < x ≤ 5. Несколько частей соедините знаком ∪ или словом «или».':l.fields.some(f=>f.type==='set')?formatHint:'';
+  byId('symbols').hidden=s.done||!l.fields.some(f=>f.type==='union');
+  byId('help').hidden=s.done;byId('check').hidden=s.done;
+  byId('feedback').textContent=s.message;byId('feedback').classList.toggle('ok',s.done);
+  byId('repair').hidden=!s.repair;byId('micro').value=s.microValue;byId('microFeedback').textContent=s.microMessage;byId('microQuestion').textContent=l.micro[0];
+  byId('proof').value=s.proof;byId('proofArea').hidden=!l.first;byId('proofArea').open=Boolean(s.proof);
+  byId('after').hidden=!s.done;byId('solution').textContent=l.solution;byId('reason').open=false;
+  byId('tutor').textContent=l.tutor;byId('next').textContent=idx===9?'Показать результаты курса':'Следующий шаг';refreshSummary();
+}
+let sweepTimer=null;
+function stopSweep(){
+  if(sweepTimer!==null)clearInterval(sweepTimer);
+  sweepTimer=null;byId('sweep').textContent='Провести точку по кривой';byId('sweep').setAttribute('aria-pressed','false');
+}
+function moveLevel(height){
+  byId('level').value=height;S().height=height;S().started=true;paint(graphSpecs[L().graph],height);save();
+}
+byId('sweep').onclick=()=>{
+  if(sweepTimer!==null){stopSweep();return}
+  const spec=graphSpecs[L().graph];moveLevel(spec.low);
+  byId('sweep').textContent='Остановить точку';byId('sweep').setAttribute('aria-pressed','true');
+  sweepTimer=setInterval(()=>{
+    const next=Number(byId('level').value)+0.5;
+    moveLevel(next);if(next>=spec.high)stopSweep();
+  },650);
+};
+function navigate(i){
+  if(i<0||i>=lessons.length)return;
+  stopSweep();idx=i;byId('teacher').open=false;byId('stats').open=false;render();byId('workAnchor').focus();
+}
+for(let i=0;i<lessons.length;i++)byId('stage').add(new Option((i+1)+'. '+lessons[i].title,String(i)));
+byId('stage').onchange=()=>{location.hash='step-'+(Number(byId('stage').value)+1)};
+window.addEventListener('hashchange',()=>navigate(stageFromHash()));
+byId('first').oninput=e=>{if(!S().frozen){S().first=e.target.value;S().started=true;save()}};
+byId('proof').oninput=e=>{S().proof=e.target.value;save()};
+byId('level').oninput=e=>{stopSweep();moveLevel(Number(e.target.value))};
+byId('symbols').onclick=event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  const field=L().fields.findIndex(f=>f.type==='union');
+  const input=byId('answer-'+field);
+  input.setRangeText(button.value,input.selectionStart,input.selectionEnd,'end');
+  input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+};
+byId('answerForm').onsubmit=e=>{
+  e.preventDefault();stopSweep();const l=L(),s=S();if(s.done)return;
+  const values=l.fields.map((field,i)=>decode(field,byId('answer-'+i).value));
+  let i=values.indexOf(null);
+  if(i>=0){s.message='Заполните поле «'+l.fields[i].label+'». '+(l.fields[i].type==='set'?formatHint:'Проверьте запись ответа.');byId('answer-'+i).focus()}
+  else{
+    freeze();s.started=true;s.attempts++;i=l.fields.findIndex((f,i)=>!equal(values[i],f));
+    if(i===-1){
+      s.done=true;s.repair=false;s.message='Верно. '+(s.helped?'Задача решена с помощью.':s.attempts===1?'Ответ найден с первой попытки.':'Вы исправили ответ.');
+    }else{
+      s.helped=true;s.message=diagnostic(idx,i,values[i])+' Для короткой тренировки нажмите «Нужен ориентир».';
+    }
+  }
+  save();render();if(i>=0)byId('answer-'+i).focus();else byId('next').focus();
+};
+byId('help').onclick=()=>{
+  const s=S();if(s.done)return;freeze();s.helped=true;s.repair=true;s.started=true;save();render();byId('micro').focus();
+};
+byId('micro').oninput=e=>{S().microValue=e.target.value;save()};
+byId('microForm').onsubmit=e=>{
+  e.preventDefault();const l=L(),s=S(),value=parseNum(byId('micro').value);
+  s.microMessage=value===null?'Введите число.':value===l.micro[1]?'Верно. Вернитесь к исходной задаче и примените этот шаг.':l.micro[2];
+  byId('microFeedback').textContent=s.microMessage;save();if(value===l.micro[1])byId('back').focus();
+};
+byId('back').onclick=()=>{S().repair=false;save();render();byId('answer-0').focus()};
+byId('teacher').addEventListener('toggle',()=>{
+  if(byId('teacher').open&&!S().done){freeze();S().helped=true;S().started=true;save();refreshSummary();}
+});
+byId('next').onclick=()=>{
+  if(idx<9){location.hash='step-'+(idx+2)}
+  else{byId('stats').open=true;byId('stats').querySelector('summary').focus()}
+};
+render();
+</script></body></html>

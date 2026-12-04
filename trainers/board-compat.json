@@ -478,6 +478,90 @@
       "notes": "Совместная работа по темам №7: маршрут, задача, ответы, шаги, подсказки и рисунки. Личный прогресс курса не изменяется."
     },
     {
+      "trainerId": "ege-profile-compound-probability",
+      "file": "trainers/ege-profile-compound-probability.html",
+      "title": "ЕГЭ профиль №5 · Вероятности сложных событий",
+      "group": "ЕГЭ профиль · понятный старт 2027",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Независимость, условная вероятность и вероятность заданного числа событий."
+    },
+    {
+      "trainerId": "ege-profile-derivative",
+      "file": "trainers/ege-profile-derivative.html",
+      "title": "ЕГЭ профиль №8 · Производная и первообразная",
+      "group": "ЕГЭ профиль · понятный старт 2027",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Касательная, знаки производной, чтение графика и площадь."
+    },
+    {
+      "trainerId": "ege-profile-formulas",
+      "file": "trainers/ege-profile-formulas.html",
+      "title": "ЕГЭ профиль №9 · Прикладные формулы",
+      "group": "ЕГЭ профиль · понятный старт 2027",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Подстановка чисел в формулу и расчёты с ограничением."
+    },
+    {
+      "trainerId": "ege-profile-word-problems",
+      "file": "trainers/ege-profile-word-problems.html",
+      "title": "ЕГЭ профиль №10 · Текстовые задачи",
+      "group": "ЕГЭ профиль · понятный старт 2027",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Модели движения, совместной работы и смесей."
+    },
+    {
+      "trainerId": "ege-profile-functions",
+      "file": "trainers/ege-profile-functions.html",
+      "title": "ЕГЭ профиль №11 · Функции и графики",
+      "group": "ЕГЭ профиль · понятный старт 2027",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Прямая, парабола, гипербола, показательный и логарифмический графики."
+    },
+    {
+      "trainerId": "ege-profile-extrema",
+      "file": "trainers/ege-profile-extrema.html",
+      "title": "ЕГЭ профиль №12 · Наибольшее и наименьшее значение",
+      "group": "ЕГЭ профиль · понятный старт 2027",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Нахождение экстремумов и сравнение значений функции."
+    },
+    {
       "trainerId": "profile-log-inequalities",
       "file": "trainers/ege-profile/log-inequalities/index.html",
       "title": "Логарифмические неравенства — по шагам",
@@ -1262,6 +1346,20 @@
       "notes": "Общее состояние текущей задачи, подсказки и результат. Личные сохранения изолированы."
     },
     {
+      "trainerId": "muravin7",
+      "file": "trainers/muravin7/index.html",
+      "title": "Муравин · алгебра 7 · первое полугодие",
+      "group": "Школьная мастерская",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Модель, введённый ответ, подсказки и результат передаются через общий учебный движок."
+    },
+    {
       "trainerId": "tyurin-statistics",
       "file": "trainers/tyurin-statistics/index.html",
       "title": "Тюрин · вероятность и статистика · 7–11 классы",
@@ -1290,6 +1388,20 @@
       "notes": "Общие условия, чертёж, введённые ответы, принятые шаги, подсказки и записи."
     },
     {
+      "trainerId": "merzlyak8-2022",
+      "file": "trainers/merzlyak8-2022/index.html",
+      "title": "Мерзляк · алгебра 8 · пять самопроверок",
+      "group": "Школьная мастерская",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Общее состояние текущей задачи, подсказки и результат. Личные сохранения изолированы."
+    },
+    {
       "trainerId": "merzlyak9-2014",
       "file": "trainers/merzlyak9-2014/index.html",
       "title": "Мерзляк · алгебра 9 · 2014 · все параграфы",
@@ -1316,6 +1428,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "Общее состояние текущей задачи, подсказки и результат. Личные сохранения изолированы."
+    },
+    {
+      "trainerId": "notebook-math",
+      "file": "trainers/notebook-math.html",
+      "title": "Математика по школьной тетради · индивидуальный курс",
+      "group": "Старшие классы · индивидуальные курсы",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Семантическое состояние урока, задания, ответа, шага, подсказки и модели. Личный прогресс вне комнаты."
     }
   ]
 }

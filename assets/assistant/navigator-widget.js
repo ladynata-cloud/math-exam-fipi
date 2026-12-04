@@ -214,6 +214,7 @@
       // Start with the new reply, including its explanation. Jumping to the
       // very bottom can leave only action buttons visible for a long reply.
       log.scrollTop += article.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
+      return article;
     }
     function greet() {
       if (greeted) return;
@@ -260,6 +261,8 @@
       let text = input.value.trim();
       if (!text) { status.textContent = 'Напишите тему или выберите подсказку.'; input.focus(); return; }
       if (text.length > 400) { status.textContent = 'Сократите вопрос до 400 символов.'; return; }
+      const sender = shadow.activeElement;
+      let reply;
       input.value = ''; status.textContent = '';
       try {
         const preceding = dialog;
@@ -273,7 +276,7 @@
         // The local boundary runs first, including the filter for credentials and private links.
         if (!useService.checked || !serviceAvailable() || response.kind === 'privacy' || response.kind === 'cabinet' || /(?:https?:\/\/|пароль|password|логин|пин[- ]?код|bearer |токен|api[-_ ]?key)/i.test(text)) {
           serverState = null;
-          showResponse(response);
+          reply = showResponse(response);
         } else {
           const controller = new AbortController();
           const request = {controller, local:response};
@@ -293,11 +296,11 @@
             const remoteLinks = (Array.isArray(remote.links) ? remote.links : []).map(link => ({
               title:link?.label, url:safeLink(link?.url)
             })).filter(link => link.url && data.catalogue.some(row => row.url === link.url));
-            showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
+            reply = showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
             status.textContent = '';
           } else {
             serverState = null;
-            showResponse(response);
+            reply = showResponse(response);
             status.textContent = 'Серверный ответ недоступен. Показан результат поиска в браузере.';
           }
         }
@@ -305,7 +308,14 @@
       } catch (_) {
         text = ''; status.textContent = 'Не удалось подобрать материал. Попробуйте написать тему и класс.';
       }
-      input.focus();
+      // A delayed answer must respect a new draft or a newer focus choice.
+      const removedChoice = sender && !sender.isConnected && document.activeElement === document.body;
+      if (!open || input.value || (shadow.activeElement !== sender && !removedChoice)) return;
+      if (reply?.querySelector('a, button')) {
+        // Read from the explanation; the next Tab reaches its first lesson or choice.
+        reply.tabIndex = -1;
+        reply.focus({preventScroll:true});
+      } else input.focus();
     }
     function reset(showWelcome) {
       cancelPending(false);
@@ -657,4 +667,25 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
+})(window);
+
+/* Public textbook entrance: no changes to the reviewed exercise engine. */
+(function(root){
+ 'use strict';
+ const d=root.document,p=root.location.pathname.replace(/\/index\.html$/,'/'),q=new URLSearchParams(root.location.search);
+ if(p!=='/geometry-course/textbook/'||root.self!==root.top||q.has('board')||q.has('embed')||q.has('embedded'))return;
+ const load=()=>{
+  const app=d.getElementById('textbook-app');
+  if(!app||d.getElementById('me-atanasyan-entry'))return;
+  const box=d.createElement('section');box.id='me-atanasyan-entry';box.className='me-live me-live-course';box.dataset.liveLesson='geometry';box.setAttribute('data-root-only','');box.setAttribute('aria-labelledby','me-live-heading');
+  box.innerHTML='<p class="me-live-kicker">Геометрия Атанасяна · 7–9 классы</p><h2 id="me-live-heading">Смотри, что меняется на чертеже</h2><p>Авторские разборы выбранных задач, доказательства и интерактивные чертежи.</p><div class="me-live-links"><button type="button" data-open-book>Перейти к темам и номерам</button></div><details><summary>Открыть чертёж треугольника</summary><h3>Сумма углов треугольника</h3><p class="me-live-fallback">48° + 67° + 65° = 180°. Изменение формы не меняет сумму.</p><div class="me-live-work"></div><div class="me-live-answer" role="status" aria-live="polite"></div><div class="me-live-links"><a class="me-live-primary" href="/geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Исследовать на чертеже →</a><a href="/geometry-course/trainers/ch4-p1-t2-proof-angle-sum.html">Собрать доказательство</a><a href="/topics/oge-geometriya/">Геометрия ОГЭ</a></div></details>';
+  app.before(box);
+  box.querySelector('[data-open-book]').addEventListener('click',()=>app.scrollIntoView({block:'start'}));
+  const visible=()=>{box.hidden=Boolean(root.location.hash&&root.location.hash!=='#home'&&root.location.hash!=='#book');};
+  visible();root.addEventListener('hashchange',visible);root.addEventListener('popstate',visible);
+  if(typeof root.MutationObserver==='function')new root.MutationObserver(visible).observe(app,{childList:true,subtree:true});
+  const css=d.createElement('link');css.rel='stylesheet';css.href='/assets/live-search-entry.css?v=20261201b';d.head.append(css);
+  const script=d.createElement('script');script.src='/assets/live-search-entry.js?v=20261201b';script.dataset.liveGeometry='1';d.head.append(script);
+ };
+ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',load,{once:true});else load();
 })(window);

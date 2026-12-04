@@ -143,7 +143,9 @@ async function probe(browser,site,backend,row){
     await teacher.waitForFunction(()=>document.querySelector('#studentLink')?.value.includes('room='));
     const invitation=new URL(await teacher.locator('#studentLink').inputValue());
     assert.equal(invitation.origin,site,'local invitation only');
-    await teacher.keyboard.press('Escape');
+    const sharePanel = teacher.locator('#sharePanel');
+    await sharePanel.locator('[data-close-panel]').click();
+    await sharePanel.waitFor({state:'hidden'});
     await accepted(teacher,row.trainerId,true);
     stage('teacher-state');
     // Normal hydration already requests the initial state. Do not require an

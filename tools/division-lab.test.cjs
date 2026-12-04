@@ -85,6 +85,21 @@ function block(body,start,end,file){
 }
 const acceptedDecimal=scripts(historical(decimalUICommit,decimalEntry)).find(s=>s.body.trim()).body;
 function restoredDecimal(body){
+ // PR #783 changed only these two reviewed UI blocks and the public debug binding.
+ // Reverse those exact changes before comparing all historical mathematics byte for byte.
+ const digest = text => require('node:crypto').createHash('sha256').update(text).digest('hex');
+ for(const [start,oldStart,end,expected] of [
+  ['decimalKey','checkPhase','bringNext','2c54352ea79767fba9efe08ebbd3119bce40a906752a5f2d1f7dc8538fbdf860'],
+  ['renderCheck','renderCheck','finishCheck','9126db17a8034c8172337d1918c76e7964c0463d58ed092aa92eb5455d880eeb']
+ ]){
+  const changed=block(body,start,end,decimalEntry);
+  assert.equal(digest(changed),expected,decimalEntry+': unreviewed '+start+' change');
+  body=body.replace(changed,()=>block(acceptedDecimal,oldStart,end,decimalEntry));
+ }
+ const hook='window.__trainerDebug={gen,computeSteps,finalMatches:matchesPublicTask,CONFIG,state:()=>state};';
+ assert.equal(body.split(hook).length,2,decimalEntry+': exact checked answer binding');
+ body=body.replace(hook,'window.__trainerDebug={gen,computeSteps,finalMatches,CONFIG,state:()=>state};');
+
  // #377 changed presentation and contextual hints, not the generator, answer
  // checker, teaching bank, saved progress or completion accounting.
  for(const [newStart,oldStart,end] of [
@@ -106,6 +121,12 @@ function checkManaged(file,html){
  assert.equal(nodes[1].attrs.trim(),'',file+': legacy fallback must remain an ordinary guarded script');
  new vm.Script(nodes[1].body,{filename:file});
  let body=unwrapManaged(nodes[1].body,file);
+ if(file===prefix+'decimal-division-natural.html'){
+  const display=block(body,'builtQuotient','renderDigits',file);
+  assert.equal(require('node:crypto').createHash('sha256').update(display).digest('hex'),
+    'ddafc50194f1a58d24c46def4b9754cb6afd03e880ab4782f6530b31d12d78bc',file+': reviewed decimal placement on the quotient display');
+  body=body.replace(display,()=>block(originals.get(file),'builtQuotient','renderDigits',file));
+ }
  if(file===decimalEntry)body=restoredDecimal(body);
  assert.equal(body,originals.get(file),file+': historical mathematical engine and teaching bank changed');
  assert(/<a\b[^>]*\bhref=["']division-lab\.html(?:#[^"']*)?["']/i.test(html),file+': laboratory route removed');

@@ -62,6 +62,7 @@
     ["geometry-parallel", "Признаки параллельности прямых", "/geometry-course/trainers/ch3-p1-t3-sign-lab.html", "Геометрия", ["параллельные прямые", "признаки параллельности", "секущая"], {"grades": [7], "textbook": "Атанасян"}],
     ["geometry-cevians", "Медиана, биссектриса и высота", "/geometry-course/trainers/ch2-p2-t0-three-cevians.html", "Геометрия", ["медиана", "биссектриса", "высота", "три линии"], {"grades": [7], "textbook": "Атанасян"}],
     ["geometry-sas-proof", "Доказательство первого признака равенства треугольников", "/geometry-course/trainers/ch2-p1-t3-proof-sas.html", "Геометрия", ["две стороны и угол между ними", "первый признак", "доказательство равенства", "sas"], {"grades": [7], "textbook": "Атанасян"}],
+    ['exam-discovery-school', 'Школа решения сложных задач', '/exam-lab/', 'Навигация', ['первый ход', 'школа решения сложных задач', 'лаборатория математических открытий']],
     ['trainers', 'Каталог тренажёров', '/trainers/', 'Навигация', ['все тренажеры', 'каталог', 'поиск']],
     ['courses', 'Курсы по учебникам и темам', '/courses/', 'Навигация', ['учебники', 'курсы']],
     ['topics', 'Разборы тем', '/topics/', 'Навигация', ['объяснение', 'правило', 'темы']],
@@ -110,7 +111,6 @@
     ['division-remainder', 'Деление с остатком по шагам', '/trainers/long-division-stepwise.html#remainder', 'Письменные алгоритмы', ['делить с остатком']],
     ['division-quotient-digit', 'Подобрать одну цифру частного по шагам', '/trainers/long-division-stepwise.html#quotientDigit', 'Письменные алгоритмы', ['цифра частного в тренажёре']],
     ['division-digit', 'Подобрать цифру частного', '/trainers/oge-basics/multiplication-division/course-digit-choice.html', 'Письменные алгоритмы', ['выбрать цифру частного при делении']],
-    ['division-notebook', 'Деление столбиком (уголком): тетрадный тренажёр', '/trainers/trainers/long-division.html', 'Письменные алгоритмы', ['тетрадный формат', 'деление']],
     ['multiplication-notebook', 'Умножение столбиком', '/trainers/trainers/long-multiplication.html', 'Письменные алгоритмы', ['умножение столбиком']],
     // The compatibility URLs now redirect to these published lessons. Use the
     // direct routes and retain the existing compatibility pages unchanged.
@@ -481,7 +481,8 @@
     if (!oge && !ege && /процент|скидк/.test(text) && !/вероятност|ставк[аи]|кредит/.test(text) && !/не (?:хочу|нужны?) (?:эти )?процент|без процент/.test(text))
       return one('percentages', 'percentages', 'Здесь можно потренироваться находить процент от числа и само число по проценту.');
     if (decimal && !ege && skillOnly) {
-      if (divide && /на\s+(?:число|дроб[ьия])\s+с\s+запят|перен[ое]с|передви[нг]|сдви[нг]|уезжа|на\s*-?\d+[,.]\d+/.test(text))
+      var namesDivisor = /(?:в|из|у) (?:делител[ея]|числ[аео],? на котор[а-я]+ дел(?:ю|им|ишь|ят|ить))/.test(text);
+      if (divide && (namesDivisor || /на\s+(?:число|дроб[ьия])\s+с\s+запят|перен[ое]с|передви[нг]|сдви[нг]|уезжа|на\s*-?\d+[,.]\d+/.test(text)))
         return one('decimals', 'decimal-divisor', 'Здесь можно потренироваться переносить запятую при делении на десятичную дробь.');
       if (multiply) return one('decimals', 'decimal-multiply', 'Потренируйтесь ставить запятую при умножении десятичных дробей.');
       if (/запят/.test(text) && /куда|где|как\s+(?:по)?став|место|стави|постав|пута/.test(text) && !/округл|слож|склад|вычит|отним|разряд|дел|множ/.test(text))
@@ -584,6 +585,9 @@
   function directDestination(text, context, state, studyGoal) {
     function one(id, message) { return byId[id] ? result('topic', message, [id], state) : null; }
     var oge = hasExam(text, 'огэ'), ege = hasExam(text, 'егэ');
+    if (/школ[ауые] (?:решения )?сложных (?:математических )?задач|лаборатори[яюи] математических открытий/.test(text)) {
+      return one('exam-discovery-school', 'Выберите задачу на карте. Сначала попробуйте своё построение или запишите первый ход.');
+    }
     if (oge && ege) return null;
     if (!oge && /вектор/.test(text) && !/баз/.test(text) && rejectsPrint(text))
       return one('ege-vectors', 'Откройте интерактивный тренажёр по векторам.');
@@ -936,7 +940,7 @@
     return '';
   }
   function asksNextDivisionStep(text) {
-    return /^(?:объясни(?:те)? проще|я не понял[а]?|(?:вот )?(?:здесь|тут) я и запутал(?:ся|ась)|как начать|а дальше|что дальше|где потренироваться)$/.test(text);
+    return /^(?:объясни(?:те)? проще|я не понял[а]?|(?:вот )?(?:здесь|тут) я и запутал(?:ся|ась)|как начать|(?:а |и )?(?:(?:что|куда) )?дальше|где потренироваться)$/.test(text);
   }
   function divisionFollowup(text, topic) {
     if (!Object.hasOwn(divisionTopics, topic)) return '';
@@ -949,12 +953,17 @@
   }
   function choiceForReply(text, choices) {
     var s = shortReply(text), g = gradeReply(s);
+    // Only an exam selection may reuse a prepared choice. Named subjects,
+    // topics and task numbers must reach the normal responder unchanged.
+    var examAnswer = s.replace(/^(?:(?:мне|нам) )?(?:нужен|нужна|нужно|хочу|хотим|выбираю|выберу) /, '').replace(/,? пожалуйста$/, '');
+    var levelAnswer = examAnswer.replace(/ (?:уровень|уровня)$/, '')
+      .replace(/^(базов(?:ый|ая|ого)|профильн(?:ый|ая|ого)) егэ$/, 'егэ $1');
     var matches = choices.filter(function (a) {
       var label = shortReply(a.label);
       if (s === label) return true;
-      if (label === 'огэ' && hasExam(s,'огэ') && !hasExam(s,'егэ')) return true;
-      if (label === 'егэ база' && hasExam(s,'егэ') && /баз/.test(s) && !/профил/.test(s)) return true;
-      if (label === 'егэ профиль' && hasExam(s,'егэ') && /профил/.test(s) && !/баз/.test(s)) return true;
+      if (/^(?:огэ|егэ)$/.test(examAnswer) && (label === examAnswer || label === examAnswer + ' по информатике')) return true;
+      if (label === 'егэ база' && /^егэ (?:база|базов(?:ый|ая|ого))$/.test(levelAnswer)) return true;
+      if (label === 'егэ профиль' && /^егэ (?:профиль|профильн(?:ый|ая|ого))$/.test(levelAnswer)) return true;
       if (/^(?:виленкин|петерсон|макарычев|атанасян|мерзляк)$/.test(s)) return label.startsWith(s + ' ');
       if (/^(?:база|базов(?:ый|ая|ого))$/.test(s)) return label === 'егэ база';
       if (/^(?:профиль|профильн(?:ый|ая|ого))$/.test(s)) return label === 'егэ профиль';

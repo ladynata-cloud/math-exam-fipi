@@ -2,6 +2,7 @@
 
 // End-to-end pilot gate: the real board, real trainer bridge and eight isolated
 // student browsers. Install board-server dependencies and Playwright before use.
+// GROUP_BOARD_SECTION=negative runs the number-line assignment with one teacher and one pupil.
 // A system browser can be supplied with GROUP_BOARD_CHROMIUM or BROWSER_EXECUTABLE_PATH.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -115,6 +116,54 @@ async function watchFrame(page, assignmentId) {
   }, 'student explanation mirror');
 }
 
+async function exerciseNegativeAssignment(teacher, student, seat, work) {
+  await assign(teacher, seat, 'negative-numbers-line');
+  const workspace = await poll(async () => {
+    const current = await work(seat);
+    return current.trainerId === 'negative-numbers-line' && current;
+  }, 'negative trainer assigned');
+  const assignment = workspace.assignmentId;
+  assert.equal(Object.hasOwn(workspace.trainerState, 'hintExpiresAt'), false,
+    'group assignment uses the deployed schema without the paired-board timer');
+
+  await teacher.locator('#sheetTabs [data-sheet="0"]').click();
+  const learner = await visibleFrame(student, assignment);
+  const mirror = await visibleFrame(teacher, assignment);
+  for (const [role, frame] of [['student', learner], ['teacher preview', mirror]]) {
+    assert(await frame.locator('#svg').isVisible(), role + ': the assigned number line is visible after ready');
+    assert.equal(await frame.locator('#walk-lesson').isVisible(), false, role + ': standalone introductory lesson is hidden');
+    assert.equal(await frame.locator('#history').isVisible(), false, role + ': standalone history is hidden');
+  }
+  assert(await learner.locator('#hint').isVisible(), 'student can use the native hint');
+  assert.equal(await learner.locator('#sTotal').textContent(), '0', 'group session ignores existing solo statistics');
+  await learner.locator('#hint').click();
+  await poll(async () => (await snapshotState(mirror)).hintVisible && await mirror.locator('#hintBox').isVisible(),
+    'student hint appears in the teacher preview');
+  assert.equal(Object.hasOwn((await work(seat)).trainerState, 'hintExpiresAt'), false,
+    'active group hints publish visibility without the paired-board timer');
+  await poll(async () => (await work(seat)).trainerState.hintVisible === false && (await snapshotState(mirror)).hintVisible === false,
+    'hint auto-hide reaches server and teacher preview');
+
+  const {task} = await snapshotState(learner);
+  const points = learner.locator('#svg g.pt');
+  await points.nth(task.a === -10 ? 1 : 0).click();
+  assert.match(await learner.locator('#instr').innerText(), /Не то/);
+  assert.equal((await snapshotState(learner)).phase, 'start', 'wrong starting point can be retried');
+  await points.nth(task.a + 10).click();
+  await poll(async () => (await snapshotState(mirror)).phase === 'end', 'teacher sees the correct start');
+  await points.nth(task.res + 10).click();
+  await learner.locator('#ans').fill(String(task.res));
+  await learner.locator('#check').click();
+  await poll(async () => (await work(seat)).trainerState.phase === 'done' && (await snapshotState(mirror)).phase === 'done',
+    'server and teacher see completed work');
+  await student.reload();
+  const restored = await visibleFrame(student, assignment);
+  await poll(async () => (await snapshotState(restored)).phase === 'done', 'student reload restores completed work');
+  assert(await restored.locator('#svg').isVisible(), 'restored assignment remains visible');
+  assert.match(await restored.locator('#feedback').innerText(), /Верно/);
+  console.log('PASS negative assignment visible to both roles; native hints, wrong point, recovery, answer and reload');
+}
+
 async function drawStroke(page, dx = 100) {
   const canvas = page.locator('#boardCanvas');
   await canvas.scrollIntoViewIfNeeded();
@@ -127,6 +176,8 @@ async function drawStroke(page, dx = 100) {
 }
 
 async function main() {
+  const negativeOnly = process.env.GROUP_BOARD_SECTION === 'negative';
+  const seatCount = negativeOnly ? 1 : 8;
   const site = await staticServer();
   const backendPort = await freePort();
   const store = fs.mkdtempSync(path.join(ARTIFACTS, 'store-'));
@@ -143,6 +194,12 @@ async function main() {
   async function pageFor(viewport = { width: 1280, height: 800 }) {
     const context = await browser.newContext({ viewport });
     contexts.push(context);
+    if (negativeOnly) {
+      await context.route('**/*', route => {
+        const origin = new URL(route.request().url()).origin;
+        return origin === site.origin || origin === api.origin ? route.continue() : route.abort();
+      });
+    }
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => requests.push(request.url()));
@@ -155,7 +212,7 @@ async function main() {
     teacher = await pageFor();
     await teacher.goto(`${site.origin}/trainers/group-board.html`);
     await teacher.locator('#lessonTitle').fill('Проверка группового урока');
-    await teacher.locator('#studentNames').fill(Array.from({ length: 8 }, (_, i) => `Ученик ${i + 1}`).join('\n'));
+    await teacher.locator('#studentNames').fill(Array.from({ length: seatCount }, (_, i) => `Ученик ${i + 1}`).join('\n'));
     await teacher.locator('.connection-settings summary').click();
     await teacher.locator('#serverUrl').fill(api.origin);
     await teacher.locator('#serverUrl').press('Tab');
@@ -170,9 +227,9 @@ async function main() {
     const work = async seat => (await read()).students.find(student => student.id === seat).workspace;
     await teacher.locator('#app').waitFor({ state: 'visible' });
     if (await teacher.locator('#inviteDialog').isVisible()) await teacher.locator('#inviteDialog [data-close-dialog]').first().click();
-    assert.equal((await read()).students.length, 8);
-    assert.equal(await teacher.locator('#studentGrid [data-seat]').count(), 4, 'four cards per sheet');
-    console.log('PASS create teacher lesson with eight seats');
+    assert.equal((await read()).students.length, seatCount);
+    assert.equal(await teacher.locator('#studentGrid [data-seat]').count(), Math.min(4, seatCount), 'up to four cards per sheet');
+    console.log('PASS create teacher lesson with', seatCount, 'seats');
 
     const students = await Promise.all(created.invites.map(async invite => {
       const page = await pageFor();
@@ -187,12 +244,22 @@ async function main() {
       assert.deepEqual(own.presentation, { target: null }, 'peer work is not disclosed before the teacher starts presenting');
       return page;
     }));
-    await poll(async () => (await read()).students.every(student => student.online), 'all eight students online');
+    await poll(async () => (await read()).students.every(student => student.online), 'all invited students online');
     const soloProgress = JSON.stringify({ marker: 'existing-solo-progress', topics: {
       linearInequalitiesStepwise: { total: 23, right: 17, streak: 5, best: 8, date: null, history: [{ text: 'Самостоятельная работа' }] },
       negativeNumbersAlternative: { total: 31, right: 20, streak: 4, best: 9, date: null, history: [{ text: 'Самостоятельная работа', ok: true }] }
     } });
     await Promise.all([teacher, ...students].map(page => page.evaluate(value => localStorage.setItem('mathExamCourseProgress.v1', value), soloProgress)));
+    if (negativeOnly) {
+      await exerciseNegativeAssignment(teacher, students[0], 's1', work);
+      assert.deepEqual(errors, [], 'no uncaught errors in either role');
+      for (const page of [teacher, students[0]]) {
+        assert.equal(await page.evaluate(() => localStorage.getItem('mathExamCourseProgress.v1')), soloProgress,
+          'group assignment preserves the independent solo record');
+      }
+      console.log('GROUP_BOARD_NEGATIVE_OK');
+      return;
+    }
     console.log('PASS eight isolated student browsers joined');
 
     await assign(teacher, 'all', 'linear-inequalities-stepwise');
@@ -269,25 +336,8 @@ async function main() {
     console.log('PASS recorded history is replayed without changing live work');
 
     await teacher.locator('#backButton').click();
-    await assign(teacher, 's2', 'negative-numbers-line');
-    const negative = await frameReady(students[1], 'negative-numbers-line');
-    assert.equal(await negative.locator('#sTotal').textContent(), '0', 'group negative-number session does not read prior solo statistics');
-    await teacher.locator('#sheetTabs [data-sheet="0"]').click();
-    const negativeMirror = await visibleFrame(teacher, (await work('s2')).assignmentId);
-    await negative.locator('#hint').click();
-    await poll(async () => (await snapshotState(negativeMirror)).hintVisible === true, 'negative-number hint appears in teacher mirror');
-    await poll(async () => (await work('s2')).trainerState.hintVisible === false && (await snapshotState(negativeMirror)).hintVisible === false, 'hint auto-hide reaches server and teacher mirror');
-    const problem = await snapshotState(negative);
-    await negative.locator('#svg g.pt').nth(problem.task.a + 10).click();
-    await negative.locator('#svg g.pt').nth(problem.task.res + 10).click();
-    await negative.locator('#ans').fill(String(problem.task.res));
-    await negative.locator('#check').click();
-    await poll(async () => (await work('s2')).trainerState.phase === 'done', 'negative number trainer completed');
+    await exerciseNegativeAssignment(teacher, students[1], 's2', work);
     assert.equal((await work('s1')).assignmentId, beforeHistory.assignmentId, 'individual reassignment keeps other work');
-    await students[1].reload();
-    const reloadedNegative = await frameReady(students[1], 'negative-numbers-line');
-    await poll(async () => (await snapshotState(reloadedNegative)).phase === 'done', 'student reload restores completed trainer');
-    console.log('PASS individual trainer assignment and restored student state');
 
     await assign(teacher, 'common', 'linear-inequalities-stepwise');
     await teacher.locator('#sheetTabs [data-sheet="common"]').click();
