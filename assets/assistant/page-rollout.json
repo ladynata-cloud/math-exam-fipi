@@ -3411,10 +3411,10 @@
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "foundations/fraction-studio.html": {
-      "beforeSha256": "8601117bb1ae69ca38b2a4ae05aa5f368d06ca5c1a881691dc9b9ebb67f781a6",
-      "afterSha256": "b4ba63900a14027d94ef48d3fe46a601e6e8968a3adb2113670e99c7a8b1c8df",
+      "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
+      "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
       "placement": "before-head-close",
-      "sourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e"
+      "sourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4"
     },
     "school/nelin/index.html": {
       "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
@@ -7429,6 +7429,22 @@
         "afterSha256": "f8cf4b2d064467e688bcdf290786283d79349b910f4e7698b0abab74fdadb3d6",
         "placement": "before-head-close"
       },
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e",
+      "sourceBaseSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4",
+      "task": "docs/tasks/2026-12-04-fraction-ribbon-focus.md",
+      "changedPaths": [
+        "foundations/fraction-studio.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8601117bb1ae69ca38b2a4ae05aa5f368d06ca5c1a881691dc9b9ebb67f781a6",
+        "afterSha256": "b4ba63900a14027d94ef48d3fe46a601e6e8968a3adb2113670e99c7a8b1c8df",
+        "placement": "before-head-close",
+        "sourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e"
+      },
+      "reason": "Return keyboard focus to the slider when the arrow button becomes disabled at a boundary.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
