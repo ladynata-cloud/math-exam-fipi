@@ -639,6 +639,7 @@ const legacyOwner = storageKey + ':legacy-file';
 // A removal before leaving is different from missing local keys on the next file load.
 const epochKey = prefix + ':file-generation';
 const receiptKey = prefix + ':last-departure';
+const markerFor = id => epochKey + ':' + id;
 let fileEpoch = null;
 function dropFileBackup() {
   if (!history.state?.squareDraft?.key?.startsWith(prefix + ':step:')) return;
@@ -650,20 +651,24 @@ if (fileScope) {
   let departure = null;
   try { departure = sessionStorage.getItem(receiptKey); sessionStorage.removeItem(receiptKey); } catch {}
   try {
-    fileEpoch = localStorage.getItem(epochKey);
     const backup = history.state?.squareDraft;
-    if (!fileEpoch && departure && departure === backup?.epoch && backup.key?.startsWith(prefix + ':step:')) {
-      localStorage.setItem(epochKey, departure);
-      fileEpoch = departure;
+    if (backup?.key?.startsWith(prefix + ':step:') && typeof backup.epoch === 'string' && backup.epoch.length < 100) {
+      const marker = markerFor(backup.epoch);
+      // Independent file renderers can both see an empty store at first. Their markers must coexist.
+      if (localStorage.getItem(marker) === '1' || departure === backup.epoch ||
+          localStorage.getItem(epochKey) === backup.epoch) {
+        localStorage.setItem(marker, '1');
+        fileEpoch = backup.epoch;
+      }
     }
   } catch { fileEpoch = null; }
   if (!fileEpoch || history.state?.squareDraft?.epoch !== fileEpoch) dropFileBackup();
   function rememberDeparture() {
     if (!fileEpoch) return;
     try {
-      const current = localStorage.getItem(epochKey);
-      try { sessionStorage.setItem(receiptKey, current === fileEpoch ? fileEpoch : 'cleared'); } catch {}
-      if (current !== fileEpoch) dropFileBackup();
+      const present = localStorage.getItem(markerFor(fileEpoch)) === '1';
+      try { sessionStorage.setItem(receiptKey, present ? fileEpoch : 'cleared'); } catch {}
+      if (!present) dropFileBackup();
     } catch {}
   }
   window.addEventListener('beforeunload', rememberDeparture);
@@ -672,10 +677,9 @@ if (fileScope) {
 }
 function ensureFileEpoch() {
   if (!fileScope) return;
-  fileEpoch = localStorage.getItem(epochKey);
-  if (!fileEpoch) {
+  if (!fileEpoch || localStorage.getItem(markerFor(fileEpoch)) !== '1') {
     fileEpoch = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-    localStorage.setItem(epochKey, fileEpoch);
+    localStorage.setItem(markerFor(fileEpoch), '1');
   }
 }
 const fields = ['choice', 'move', 'filled', 'slider', 'proof', 'wrong', 'aided', 'first', 'finish', 'revisedProof', 'v0', 'v1', 'v2', 'v3'];

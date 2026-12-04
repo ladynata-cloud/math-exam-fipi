@@ -95,6 +95,22 @@ def check_drafts(browser, lesson):
         expect(transfer_tab.locator('#finish')).to_be_visible()
         next_version.reload()
         expect(next_version.locator('#move')).to_have_value('')
+        if offline:
+            left_copy = context.new_page()
+            right_copy = context.new_page()
+            left_copy.goto(url + '?attempt=parallel#segment')
+            right_copy.goto(url + '?attempt=parallel#transfer')
+            left_copy.locator('#proof').fill(proof)
+            right_copy.locator('#move').fill('Проверю двух соседей.')
+            right_copy.locator('#check').click()
+            assert left_copy.evaluate('fileEpoch') != right_copy.evaluate('fileEpoch')
+            for page in (left_copy, right_copy):
+                assert page.evaluate("localStorage.getItem(markerFor(fileEpoch)) === '1'")
+                page.add_init_script("for(const k of Object.keys(localStorage)) if(k.includes('.parallel:') && k.includes(':step:'))localStorage.removeItem(k)")
+            left_copy.reload()
+            right_copy.reload()
+            expect(left_copy.locator('#proof')).to_have_value(proof)
+            expect(right_copy.locator('#move')).to_have_value('Проверю двух соседей.')
         # Two independently entered fields in the same problem survive concurrent input events.
         left_tab, right_tab = context.new_page(), context.new_page()
         left_tab.goto(url + '?attempt=same#segment')

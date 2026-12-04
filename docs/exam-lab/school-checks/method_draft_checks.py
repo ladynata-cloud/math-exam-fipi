@@ -137,3 +137,20 @@ def check_file_return(browser, url):
     assert earlier.locator('#proof').input_value() == ''
     assert earlier.locator('#answer').input_value() == '19'
     context.close()
+
+    context = browser.new_context(offline=True)
+    one, ten = context.new_page(), context.new_page()
+    one.goto(url + '#1')
+    ten.goto(url + '#10')
+    one.locator('#proof').fill(proof)
+    ten.locator('#opening').fill('Найду соответствующие отрезки.')
+    ten.locator('#submitOpening').click()
+    assert one.evaluate('fileEpoch') != ten.evaluate('fileEpoch')
+    for page in (one, ten):
+        assert page.evaluate("localStorage.getItem(markerFor(fileEpoch)) === '1'")
+        page.add_init_script('localStorage.removeItem(' + repr(page.evaluate('taskKey()')) + ')')
+    one.reload()
+    ten.reload()
+    assert one.locator('#proof').input_value() == proof
+    assert ten.evaluate('state().opening') == 'Найду соответствующие отрезки.'
+    context.close()

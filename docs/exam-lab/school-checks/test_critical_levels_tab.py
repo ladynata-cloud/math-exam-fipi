@@ -1,3 +1,4 @@
+import json
 """Exercise the real lesson and its offline copy using separate synthetic student tabs."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -78,10 +79,62 @@ def exercise(context, url):
     page.close()
 
 
+def check_snapshot_order(browser, url, key, preimages):
+    """A stale, nonempty primary must not undo a later proof or a confirmed reset."""
+    field = '#firstMove' if preimages else '#levels'
+    first = 'Сначала сравню ветви.' if preimages else '0;4'
+    edited = 'Сопоставлю обе границы.' if preimages else '0;4;9'
+    context = browser.new_context(offline=True)
+    page = context.new_page()
+    page.goto(url)
+    page.evaluate("history.replaceState({otherLesson:17}, '')")
+    if preimages:
+        page.locator('[data-page=transfer]').click()
+    page.locator(field).fill(first)
+    old = page.evaluate('key=>sessionStorage.getItem(key)', key)
+    assert old
+    page.locator(field).fill(edited)
+    page.add_init_script('sessionStorage.setItem(' + json.dumps(key) + ',' + json.dumps(old) + ')')
+    page.reload()
+    assert page.locator(field).input_value() == edited
+    if preimages:
+        page.locator('#newLesson summary').click()
+        page.locator('#resetLesson').click()
+        page.reload()
+        assert page.locator('#demo').is_visible()
+    else:
+        page.locator('summary').filter(has_text='Новая работа').click()
+        page.once('dialog', lambda dialog: dialog.dismiss())
+        page.locator('#resetDraft').click()
+        assert page.locator(field).input_value() == edited
+        page.once('dialog', lambda dialog: dialog.accept())
+        with page.expect_navigation():
+            page.locator('#resetDraft').click()
+    assert page.locator(field).input_value() == ''
+    assert page.evaluate('history.state.otherLesson') == 17
+    assert edited not in str(page.evaluate('history.state'))
+    # An older first-party snapshot has no revision field.
+    legacy = json.loads(old)
+    legacy.pop('revision', None)
+    context.close()
+    context = browser.new_context(offline=True)
+    page = context.new_page()
+    page.add_init_script('sessionStorage.setItem(' + json.dumps(key) + ',' + json.dumps(json.dumps(legacy)) + ')')
+    page.goto(url)
+    assert page.locator(field).input_value() == first
+    page.locator(field).fill(edited)
+    page.evaluate('sessionStorage.clear()')
+    page.reload()
+    assert page.locator(field).input_value() == ''
+    assert edited not in str(page.evaluate('history.state'))
+    context.close()
+
+
 def run(page_file):
     root = page_file.parents[2]
     with ZipFile(root / 'downloads/exam-lab/MathExam_School_Labs.zip') as archive:
         standalone = archive.read(ROUTE)
+        preimages = archive.read('docs/exam-lab/profile18-preimages.html')
     source = page_file.read_bytes()
     # The ZIP builder rewrites links for files on disk. It must preserve the entire lesson script.
     assert standalone.split(b'<script>')[-1] == source.split(b'<script>')[-1]
@@ -112,6 +165,10 @@ def run(page_file):
             page.locator('#checkLevels').click()
             assert page.locator('#r0').is_visible()
             context.close()
+        preimage_path = Path(temp) / 'preimages.html'
+        preimage_path.write_bytes(preimages)
+        check_snapshot_order(browser, archived.as_uri(), KEY, False)
+        check_snapshot_order(browser, preimage_path.as_uri(), 'mathexam.profile18.preimages.session.v1', True)
         browser.close()
     print('Critical levels: live markup and offline ZIP, reload, back, other tab, reset, format and unavailable storage passed.')
 
