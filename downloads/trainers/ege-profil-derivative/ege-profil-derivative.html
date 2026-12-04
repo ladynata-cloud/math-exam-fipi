@@ -109,6 +109,9 @@
   .feedback.hint{background:rgba(30,58,159,.08);color:var(--ink-strong)}
   .figure{margin:12px 0;overflow-x:auto}
   svg{display:block;max-width:100%}
+  #signPlot svg{width:min(100%,360px);height:auto}
+  #signNext{margin-top:12px}
+  #tangent-sign [hidden]{display:none}
   .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
   .rule{border:1px dashed var(--line);border-radius:8px;padding:12px;background:rgba(255,255,255,.6)}
   .rule b{color:var(--ink-strong)}
@@ -386,9 +389,22 @@
 
   <!-- ИДЕЯ -->
   <section class="view on" id="view-idea">
+    <div class="card" id="tangent-sign">
+      <h2 tabindex="-1" id="signQuestion">Какой знак у производной в точке A?</h2>
+      <p>Сплошная линия — график функции. Пунктир — касательная в точке A.</p>
+      <div class="figure" id="signPlot"></div>
+      <div class="opts" id="signOptions" role="group" aria-labelledby="signQuestion">
+        <button type="button" class="opt" data-sign="1">Плюс</button>
+        <button type="button" class="opt" data-sign="0">Ноль</button>
+        <button type="button" class="opt" data-sign="-1">Минус</button>
+      </div>
+      <button type="button" class="btn ghost" id="signHelp">Показать шаг вправо</button>
+      <div class="feedback" id="signFeedback" role="status" aria-live="polite"></div>
+      <button type="button" class="btn" id="signNext" hidden>Другой график</button>
+    </div>
     <div class="card">
       <h2>Одна картинка — два графика</h2>
-      <p>Двигайте точку: наверху — функция <b>f</b> и касательная к ней, внизу — производная <b>f′</b>. Следите, как знак нижнего графика повторяет наклон верхнего.</p>
+      <p>Двигайте точку. На первом графике видна касательная к <b>f</b>, на втором — значение <b>f′</b> при том же x.</p>
       <div class="row"><label for="heroX" class="mono small">x₀</label><input type="range" id="heroX" min="-2.2" max="2.2" step="0.05" value="-1.6"><span id="heroInfo" class="mono small"></span></div>
       <div class="figure" id="heroFig"></div>
     </div>
@@ -636,7 +652,7 @@ if (typeof module !== "undefined") module.exports = T8;
     });
   }
   function caption(p, txt, ymax){
-    var t = el("text",{x:p.X(-5.6),y:p.Y(ymax)+14,"font-size":13,fill:"#16307F","font-weight":"700"});
+    var t = el("text",{x:14,y:p.Y(ymax)+14,"font-size":13,fill:"#16307F","font-weight":"700"});
     t.textContent = txt; p.svg.appendChild(t);
   }
   function drawPoly(host, g, opts){
@@ -700,6 +716,98 @@ if (typeof module !== "undefined") module.exports = T8;
     caption(p, "касательная к y = f(x)", 4.4);
     host.innerHTML = ""; host.appendChild(p.svg);
   }
+
+  /* Знак читаем по направлению касательной. В следующих двух заданиях
+     высота отмеченной точки и наклон касательной имеют разные знаки. */
+  var signCases = [
+    { x:0, f:x => x*x*x + 1, k:0 },
+    { x:1, f:x => 2 - x*x/2, k:-1 },
+    { x:1, f:x => x*x/2 - 2, k:1 },
+    { x:1, f:x => -Math.pow(x-1, 3) - 1, k:0 }
+  ];
+  var signIndex = 0, signHelped = false, signMissed = false;
+  var signButtons = Array.from(document.querySelectorAll("#signOptions button"));
+  var signHelp = document.getElementById("signHelp");
+  var signNext = document.getElementById("signNext");
+  var signFeedback = document.getElementById("signFeedback");
+
+  function drawSignCase(showStep){
+    var task = signCases[signIndex], x0 = task.x, y0 = task.f(x0);
+    var plot = makePlot(-3, 3, -3, 3);
+    var path = "", connected = false;
+    for (var i = -150; i <= 150; i++){
+      var x = i / 50, y = task.f(x);
+      if (y < -3 || y > 3){ connected = false; continue; }
+      path += (connected ? " L" : " M") + plot.X(x) + " " + plot.Y(y);
+      connected = true;
+    }
+    plot.svg.appendChild(el("path", {d:path, fill:"none", stroke:"#1E3A9F", "stroke-width":2.4}));
+    var left = x0 - 1.4, right = x0 + 1.4;
+    plot.svg.appendChild(el("line", {x1:plot.X(left), y1:plot.Y(y0-1.4*task.k),
+      x2:plot.X(right), y2:plot.Y(y0+1.4*task.k), stroke:"#a42728", "stroke-width":2, "stroke-dasharray":"5 3"}));
+    plot.svg.appendChild(el("circle", {cx:plot.X(x0), cy:plot.Y(y0), r:3.3, fill:"#a42728"}));
+    var label = el("text", {x:plot.X(x0)-11, y:plot.Y(y0)-6, "font-size":10, fill:"#2A2F38"});
+    label.textContent = "A"; plot.svg.appendChild(label);
+    if (showStep){
+      var point = [plot.X(x0+1), plot.Y(y0+task.k)];
+      plot.svg.appendChild(el("path", {d:"M"+plot.X(x0)+" "+plot.Y(y0)+" H"+point[0]+" V"+point[1],
+        fill:"none", stroke:"#21653c", "stroke-width":1.5}));
+      plot.svg.appendChild(el("circle", {cx:point[0], cy:point[1], r:3, fill:"#21653c"}));
+    }
+    plot.svg.setAttribute("aria-label", "Точка A имеет координаты (" + T8.fmt(x0) + "; " + T8.fmt(y0)
+      + "). На одну клетку правее касательная проходит на высоте " + T8.fmt(y0+task.k) + ".");
+    document.getElementById("signPlot").replaceChildren(plot.svg);
+  }
+  function signMessage(kind, text){
+    signFeedback.className = "feedback on " + kind;
+    signFeedback.textContent = text;
+  }
+  function startSignCase(){
+    signHelped = false; signMissed = false;
+    signNext.hidden = true; signHelp.hidden = false;
+    signFeedback.className = "feedback"; signFeedback.textContent = "";
+    signButtons.forEach(function(b){ b.disabled = false; b.className = "opt"; });
+    drawSignCase(false);
+  }
+  signHelp.addEventListener("click", function(){
+    var task = signCases[signIndex], y = task.f(task.x);
+    signHelped = true; signHelp.hidden = true;
+    drawSignCase(true);
+    signMessage("hint", "Высота касательной в A равна " + T8.fmt(y) + ", на клетку правее — " + T8.fmt(y+task.k)
+      + ". Что произошло с высотой за этот шаг?");
+    signButtons.find(function(b){ return !b.disabled; }).focus();
+  });
+  signButtons.forEach(function(button){
+    button.addEventListener("click", function(){
+      var task = signCases[signIndex], answer = Number(button.dataset.sign);
+      var correct = Math.sign(task.k);
+      if (answer !== correct){
+        signMissed = true;
+        button.classList.add("bad"); button.disabled = true;
+        var level = task.f(task.x) > 0 ? "выше" : "ниже";
+        signMessage("bad", answer === Math.sign(task.f(task.x))
+          ? "Точка действительно " + level + " оси x. Это знак значения функции. Проследи за пунктиром от A вправо."
+          : "Посмотри только на пунктир у A. Если сделать шаг вправо, он поднимется, опустится или останется на той же высоте?");
+        signButtons.find(function(b){ return !b.disabled; }).focus();
+        return;
+      }
+      var reason = correct === 0
+        ? "Касательная горизонтальна. Производная равна нулю, хотя кривая продолжает " + (signIndex === 0 ? "возрастать." : "убывать.")
+        : "Вправо касательная идёт " + (correct > 0 ? "вверх. Производная положительна." : "вниз. Производная отрицательна.");
+      var result = signHelped ? "С подсказкой." : signMissed ? "После исправления." : "С первой попытки.";
+      signMessage("ok", reason + " " + result);
+      button.classList.add("ok");
+      signButtons.forEach(function(b){ b.disabled = true; });
+      signHelp.hidden = true; signNext.hidden = false;
+      signNext.textContent = signIndex === signCases.length-1 ? "Повторить с первого графика" : "Другой график";
+      signNext.focus();
+    });
+  });
+  signNext.addEventListener("click", function(){
+    signIndex = (signIndex + 1) % signCases.length;
+    startSignCase(); document.getElementById("signQuestion").focus();
+  });
+  startSignCase();
 
   /* ---------- герой на вкладке «Идея» ---------- */
   var heroFig = document.getElementById("heroFig");
@@ -961,7 +1069,7 @@ if (typeof module !== "undefined") module.exports = T8;
       var up = marks.filter(function(m){ return T8.valAt(g,m) > 0; });
       var down = marks.filter(function(m){ return T8.valAt(g,m) < 0; });
       var flat = marks.filter(function(m){ return T8.valAt(g,m) === 0; });
-      var sortLine = "Возрастает (f′ > 0): " + (up.length ? listMarks(up, marks) : "таких точек нет") + ". Убывает (f′ < 0): " + (down.length ? listMarks(down, marks) : "таких точек нет") + "." + (flat.length ? " В " + (flat.length === 1 ? "точке " : "точках ") + listMarks(flat, marks) + " касательная горизонтальна: f′ = 0." : "");
+      var sortLine = "Касательная поднимается (f′ > 0): " + (up.length ? listMarks(up, marks) : "таких точек нет") + ". Касательная опускается (f′ < 0): " + (down.length ? listMarks(down, marks) : "таких точек нет") + "." + (flat.length ? " В " + (flat.length === 1 ? "точке " : "точках ") + listMarks(flat, marks) + " касательная горизонтальна: f′ = 0." : "");
       if (mode === "argmax"){
         var best = marks[0];
         marks.forEach(function(m){ if (T8.valAt(g,m) > T8.valAt(g,best)) best = m; });
@@ -977,7 +1085,7 @@ if (typeof module !== "undefined") module.exports = T8;
           steps: [
             { q: "Что изображено на рисунке? Что означает значение производной в точке геометрически?",
               a: "Дан график самой функции f. Значение f′(x₀) — это угловой коэффициент касательной в точке x₀: где график поднимается круче, производная больше; где график идёт вниз, производная отрицательна; при горизонтальной касательной она равна нулю; такая точка не обязательно является экстремумом." },
-            { q: "Разберите отмеченные точки: в каких функция возрастает, в каких убывает?",
+            { q: "Разберите отмеченные точки. Где касательная поднимается, а где опускается?",
               a: sortLine },
             { q: "В какой точке производная наибольшая?",
               a: bv > 0
@@ -994,12 +1102,12 @@ if (typeof module !== "undefined") module.exports = T8;
         text: "На рисунке изображён график функции y = f(x). На нём отмечены точки x₁ … x₆. В скольких из этих точек производная функции " + (neg ? "отрицательна" : "положительна") + "?",
         draw: function(host){ drawSmooth(host, g, { marks: marks }); },
         answer: n,
-        hint: neg ? "Производная отрицательна там, где график убывает (идёт вниз слева направо)." : "Производная положительна там, где график возрастает.",
+        hint: "Посмотрите на касательную в каждой отмеченной точке. Считайте те, где она " + (neg ? "опускается" : "поднимается") + " слева направо. Горизонтальные касательные пропустите.",
         params: { vals: g.vals.slice(), marks: marks.slice(), mode: mode },
         steps: [
           { q: "Что изображено на рисунке? Как по графику функции судить о знаке её производной?",
             a: "Дан график самой функции f. Смотрим на наклон касательной в отмеченной точке: вверх — производная положительна, вниз — отрицательна, горизонтально — равна нулю. Горизонтальная касательная возможна и без экстремума." },
-          { q: "Разберите отмеченные точки: в каких график идёт вверх, в каких — вниз?",
+          { q: "Где касательная поднимается, где опускается и где горизонтальна?",
             a: sortLine },
           { q: "Сколько точек, в которых производная " + (neg ? "отрицательна" : "положительна") + "?",
             a: "Таких точек " + n + ": " + listMarks(sel, marks) + "." }

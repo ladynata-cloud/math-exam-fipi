@@ -30,3 +30,9 @@
 ## Risk and rollback
 
 - Risk: long fragment links in messengers, input constraints, layout and browser behavior. No backend/data migration. Rollback by reverting the three added files; this will invalidate issued links, so do not issue links before live verification.
+
+## Проверка прототипа 4 декабря
+
+На актуальной основной ветке после #792 и #926 воспроизведена техническая приёмка исходной автономной страницы. Команда `node --test tests/individual-trainer-constructor.test.cjs` проходит пять групп, включая десять тысяч независимых сравнений для НОК. Исполняемый сценарий `tests/individual-trainer-constructor-browser.py` открывает локальный HTTP-адрес в двух независимых контекстах Chromium. На 320, 390 и 1280 px преподаватель собрал свою ссылку; ученик прошёл все семь типов с известными числовыми эталонами, получил ожидаемый итог 5/7 самостоятельно после одной ошибки и одной подсказки. Проверены отрицательный результат, эквивалентная десятичная запись, повреждённая ссылка, печатный PDF с отдельной домашней работой, системный буфер и ручное копирование при отказе.
+
+Воспроизведение требует Python Playwright, Chromium и pdftotext. Путь к отдельному Chromium задаётся переменной CHROMIUM_EXECUTABLE_PATH. [Проект решения о версии индивидуальной ссылки](../adr/individual-lesson-practice-links.md) описывает поддержку старых ссылок и последствия отката. Проверка пройдена на синтетических примерах. Апробация учениками и решение о публичном принятии формата остаются отдельными этапами.

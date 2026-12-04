@@ -77,7 +77,17 @@
     return {format:format && !!actual,ok:format && !!actual && targets.some(t=>equal(actual,parse(t)))};
   }
   function fmt(value) {
-    return esc(value).replace(/\[\[([^\[\]]+)\/([^\[\]]+)\]\]/g,(_,n,d)=>`<span class="fraction" role="math" aria-label="${n} разделить на ${d}"><span>${n}</span><span>${d}</span></span>`).replace(/\n/g,'<br>');
+    const source=String(value ?? ''), token=/\[\[([^\[\]]+)\/([^\[\]]+)\]\]|(\([^()\n]+\)|\d+|[a-zA-Z]|\?)\s*\/\s*(\([^()\n]+\)|\d+|[a-zA-Z]|\?)/g;
+    let out='', last=0, m;
+    const plain=x=>esc(x).replace(/\n/g,'<br>');
+    while((m=token.exec(source))){
+      if(!m[1]&&(/[\w/]/.test(source[m.index-1]||'')||/[\w/]/.test(source[token.lastIndex]||'')))continue;
+      const n=m[1]||m[3], d=m[2]||m[4];
+      const part=x=>x.startsWith('(')&&x.endsWith(')')?fmt(x.slice(1,-1)):plain(x);
+      out+=plain(source.slice(last,m.index))+'<span class="fraction" role="math" aria-label="'+esc(n+' разделить на '+d)+'"><span>'+part(n)+'</span><span>'+part(d)+'</span></span>';
+      last=token.lastIndex;
+    }
+    return out+plain(source.slice(last));
   }
   global.TextbookMath={check,parse,primeProduct,esc,fmt,formats};
   if(typeof module==='object'&&module.exports)module.exports=global.TextbookMath;

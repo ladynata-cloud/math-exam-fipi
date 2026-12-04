@@ -13,7 +13,7 @@ function lesson(id='merzlyak-base-7-2',saved){
 function submit(c,value){const input=c.w.document.getElementById('answer');input.value=value;input.dispatchEvent(new c.w.Event('input',{bubbles:true}));c.w.document.getElementById('answer-form').dispatchEvent(new c.w.Event('submit',{bubbles:true,cancelable:true}));}
 function independent(c){c.w.document.querySelector('[data-stage="4"]').click();}
 function answer(c){return c.w.GeoTasks.format(c.w.GeoTasks.task(c.w.COURSE_CONFIG.unit.calc,c.get().seed).answer);}
-function catalog(saved){const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),dom=new JSDOM(html,{url:'https://mathexam.space/geometry-merzlyak/',runScripts:'outside-only'}),w=dom.window;if(saved)w.localStorage.setItem(S.KEY,JSON.stringify(saved));w.eval(html.match(/<script>window.CATALOG=([\s\S]*?);<\/script>/)[0].slice(8,-9));for(const f of ['store.js','catalog.js'])w.eval(fs.readFileSync(path.join(dir,'assets',f),'utf8'));return {dom,w};}
+function catalog(saved,query=''){const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),dom=new JSDOM(html,{url:'https://mathexam.space/geometry-merzlyak/'+query,runScripts:'outside-only'}),w=dom.window;if(saved)w.localStorage.setItem(S.KEY,JSON.stringify(saved));w.eval(html.match(/<script>window.CATALOG=([\s\S]*?);<\/script>/)[0].slice(8,-9));for(const f of ['store.js','catalog.js'])w.eval(fs.readFileSync(path.join(dir,'assets',f),'utf8'));return {dom,w};}
 test('first success is credited once, not on repeated submission or reload',()=>{const c=lesson();independent(c);submit(c,answer(c));assert.equal(c.get().independent,1);submit(c,answer(c));assert.equal(c.get().independent,1);const saved=JSON.parse(c.w.localStorage.getItem(S.KEY));c.dom.window.close();const again=lesson(c.id,saved);submit(again,answer(again));assert.equal(again.get().independent,1);again.dom.window.close();});
 test('wrong answer then correction is independent self-correction without help',()=>{const c=lesson();independent(c);submit(c,'неверный ответ');assert.equal(c.get().assisted,false);assert.equal(c.get().tries,1);submit(c,answer(c));assert.equal(c.get().independent,0);assert.equal(c.get().selfCorrected,1);assert.match(c.w.document.getElementById('answer-feedback').textContent,/исправил.*самостоятельно/);submit(c,answer(c));assert.equal(c.get().selfCorrected,1);c.dom.window.close();});
 test('opened solution remains help after reload and correction',()=>{let c=lesson();independent(c);c.w.document.querySelector('[data-action="show-solution"]').click();submit(c,'неверно');const saved=JSON.parse(c.w.localStorage.getItem(S.KEY));c.dom.window.close();c=lesson(c.id,saved);submit(c,answer(c));assert.equal(c.get().independent,0);assert.equal(c.get().selfCorrected,0);assert.equal(c.get().assistedSolved,1);assert.equal(c.get().result,'helped');c.dom.window.close();});
@@ -115,4 +115,31 @@ test('an older solved attempt without its original response does not infer it fr
  c=lesson(c.id,saved);assert.equal(c.get().solvedDraft,'');submit(c,'0');click(c,'[data-action="new-task"]');
  assert.equal(c.get().recentAttempts[0].solvedDraft,'');assert.equal(c.get().recentAttempts[0].draft,'0');assert.equal(c.get().independent,1);
  assert.match(c.w.document.getElementById('attempt-history').textContent,/Успешный ответ в прежней записи не сохранён/);assert.match(c.w.document.getElementById('attempt-history').textContent,/Последняя запись: 0/);c.dom.window.close();
+});
+
+test('class selection, resume, chapter map and progress use the same lessons', () => {
+ const saved = {version:1, units:{
+  'merzlyak-base-7-2': {...fresh(), stage:4, updated:200, draft:'Работа по седьмому классу'},
+  'merzlyak-base-9-3': {...fresh(), stage:1, updated:100, observation:'Работа по девятому классу'},
+ }};
+ const {dom, w} = catalog(saved, '?grade=8&from=school');
+ const page = w.document;
+ const resume = () => page.querySelector('[data-resume]').getAttribute('href');
+ const total = grade => w.CATALOG.filter(unit => unit.grade === grade).length;
+ assert.equal(resume(), 'atlas/merzlyak-base-8-1.html');
+ assert.equal(page.querySelector('.path-grade summary').textContent.startsWith('8 класс'), true);
+ assert.equal(page.querySelector('.path-counts strong').textContent, '0 / ' + total(8));
+ page.querySelector('[data-grade="9"]').click();
+ assert.equal(resume(), 'atlas/merzlyak-base-9-3.html');
+ assert.equal(page.querySelectorAll('.path-grade').length, 1);
+ assert.equal(page.querySelector('.path-counts strong').textContent, '1 / ' + total(9));
+ assert.equal(page.querySelector('[data-grade="9"]').getAttribute('aria-pressed'), 'true');
+ assert.equal(new URL(w.location.href).searchParams.get('from'), 'school');
+ assert.equal(new URL(w.location.href).searchParams.get('grade'), '9');
+ page.querySelector('[data-grade="all"]').click();
+ assert.equal(resume(), 'atlas/merzlyak-base-7-2.html');
+ assert.equal(page.querySelectorAll('.path-grade').length, 3);
+ assert.equal(new URL(w.location.href).searchParams.has('grade'), false);
+ assert.deepEqual(JSON.parse(w.localStorage.getItem(S.KEY)), saved);
+ dom.window.close();
 });

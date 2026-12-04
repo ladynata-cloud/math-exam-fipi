@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вероятность и геометрическое доказательство — два занятия | MathExam</title>
+<meta name="description" content="Подготовка к профильному ЕГЭ №5 и ОГЭ №25. Ученик записывает первый ход, исследует ошибку и решает новую задачу. Есть ключи преподавателя и печатные листы.">
+<link rel="canonical" href="https://mathexam.space/pedagogam/materialy/pervyi-hod-i-dokazatelstvo/">
+<style>
+:root{color-scheme:light;--text:#142f37;--muted:#49606a;--brand:#006d65;--ink:#124b49;--paper:#fff;--line:#cbd9d5;--light:#eff6f2;--focus:#bc5700;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f1;color:var(--text);line-height:1.55}
+button,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+a{color:var(--ink);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button{border:1px solid #acbfba;border-radius:.58rem;background:#fff;padding:.46rem .82rem;min-height:44px;font-weight:600;line-height:1.3}
+button:hover{background:#edf5f1}
+button:disabled{opacity:.55;cursor:default}
+.primary{color:#fff;background:var(--brand);border-color:var(--brand)}
+.primary:hover{background:#03554f}
+.shell{width:min(100% - 2rem,1000px);margin:auto}
+header{border-bottom:1px solid var(--line);background:#fff}
+header .shell,.tools,.row,.foot,.switch{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header .shell{justify-content:space-between;min-height:56px;padding:.45rem 0}
+.brand,.back{display:inline-flex;align-items:center;min-height:44px}
+.brand{font-family:Georgia,serif;font-weight:bold;font-size:1.12rem;text-decoration:none}
+.back{font-size:.87rem}
+main{padding:1.55rem 0 2.5rem}
+.switch{gap:.4rem;margin-bottom:.9rem}
+.switch a{font-size:.94rem;color:var(--ink);font-weight:650;border:1px solid var(--line);background:#fff;padding:.42rem .75rem;border-radius:20px;text-decoration:none}
+.switch a[aria-current="page"]{color:#fff;background:var(--ink);border-color:var(--ink)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.025em;line-height:1.17}
+h1{font-size:clamp(2rem,4vw,3rem);margin:.2rem 0 .45rem}
+h2{font-size:clamp(1.48rem,3vw,2.1rem);margin:0 0 .85rem}
+h3{font-size:1.06rem;margin:.75rem 0 .3rem}
+.lead{max-width:70ch;color:var(--muted);margin-bottom:1.1rem}
+.tools{justify-content:space-between;gap:.55rem .85rem;margin:.4rem 0 .9rem}
+.tools .group{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.tools label,.eyebrow{font-weight:650;font-size:.81rem;color:var(--muted)}
+select{padding:.49rem .45rem;font-weight:600;line-height:1.3;border-radius:.45rem;background:#fff;border:1px solid #aebfb9;max-width:100%;min-height:44px}
+.utilities{font-size:.86rem}
+.card,.teacher{border:1px solid var(--line);border-radius:1rem;background:var(--paper);padding:clamp(1rem,3.8vw,2.15rem);box-shadow:0 4px 18px #20443609}
+.card .eyebrow{margin-bottom:.4rem}
+.prompt,.work,.question{font-size:1.13rem;line-height:1.56;max-width:70ch}
+.question{font-weight:650;margin-top:.7rem}
+.work{margin:.65rem 0;padding:.6rem .8rem .6rem 2.4rem;background:#f4f6f3;border-inline-start:3px solid #a8beb3}
+.work li{margin:.24rem 0}
+.first{border-top:1px solid var(--line);padding-top:1.15rem;margin-top:1.25rem}
+textarea{width:100%;resize:vertical;min-height:4rem;padding:.6rem .72rem;border:1px solid #aabdb5;border-radius:.55rem;background:#fff;line-height:1.4;margin:.32rem 0}
+.label{display:block;font-weight:680}
+.small,.saved{font-size:.88rem;color:var(--muted)}
+.saved{overflow-wrap:anywhere;white-space:pre-wrap}
+.box{padding:.8rem 1rem;margin:.8rem 0;background:var(--light);border:1px solid #c9ded6;border-radius:.65rem}
+.box p+p{margin-top:.45rem}
+.row{margin-top:.55rem}
+.hintlist{padding-left:1.4rem;margin:.3rem 0}
+.hintlist li{padding:.2rem 0}
+.frac{display:inline-flex;vertical-align:-.39em;flex-direction:column;align-items:stretch;line-height:1.03;text-align:center;font-size:.92em;white-space:nowrap;margin:0 .06em}
+.frac .top{padding:0 .13em .07em;border-bottom:1.3px solid currentColor}
+.frac .bottom{padding:.06em .13em 0}
+.figure{max-width:26rem;margin:.8rem 0}
+.figure svg{display:block;width:100%;max-height:210px;background:#f7faf6;border:1px solid #d5e0d9;border-radius:.6rem}
+.solid,.dashed{stroke:#245c55;stroke-width:2.1;fill:none}
+.dashed{stroke-dasharray:6 4}
+.point{fill:#fff;stroke:#245c55;stroke-width:1.7}
+.geo-label{fill:#183c37;font:italic 600 16px Georgia,serif;paint-order:stroke;stroke:#f7faf6;stroke-width:4px;stroke-linejoin:round}
+.balls{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.6rem 0}
+.ball{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:.96rem;border-radius:50%;border:2px solid currentColor;font-weight:700}
+.ball.r{color:#862c2e;background:#ffdfdb}.ball.b{color:#204d79;background:#d9ebff}
+.ball.used{text-decoration:line-through;opacity:.5;border-style:dashed}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.5rem;margin:.6rem 0}
+.choices button{font-weight:560;text-align:left;background:#f7faf7}
+.choices button[aria-pressed=true]{background:#e2f1e8;border:2px solid #2e7465}
+.foot{justify-content:space-between;margin-top:.9rem}
+.teacher{margin-top:.9rem;box-shadow:none;background:#fffdf6}
+.teacher summary{font-weight:bold;cursor:pointer;padding:.2rem}
+.teacher p,.teacher li{max-width:75ch}
+.teacher ul,.teacher ol{margin:.5rem 0 .5rem 1.4rem;padding:0}
+#status{min-height:1.4em;font-size:.85rem;color:var(--ink);margin-top:.55rem}
+#printArea{display:none}
+[hidden]{display:none!important}
+@media(max-width:620px){:root{font-size:16px}.shell{width:calc(100% - 1.2rem)}main{padding-top:1rem}.tools{align-items:flex-start}.tools .group:first-child{width:100%}.tools label{width:100%}select{width:100%}.card,.teacher{border-radius:.7rem}.card{padding:1rem}.foot button{flex:1}.switch a{font-size:.86rem}.utilities{min-height:40px}}
+@media print{@page{margin:14mm}body{background:#fff;color:#000;font-family:system-ui,sans-serif;font-size:11pt}header,main{display:none!important}#printArea{display:block}#printArea h1{font-size:22pt;margin-bottom:8mm}#printArea h2{font-size:15pt;margin:.7em 0 .25em}#printArea .question,#printArea .prompt,#printArea .work{font-size:11pt}#printArea li{margin:.2rem 0}.print-task{break-inside:avoid;padding:0 0 .65rem}.lines{height:2.4em;border-bottom:1px solid #999;margin:.2rem 0 .5rem}.figure svg{width:58mm;max-height:38mm}.work{border-color:#777;background:#fff}.ball{width:24px;height:24px;font-size:8pt}}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header><div class="shell"><a class="brand home-link" id="homeLink" href="/" target="_self" data-mathexam-home-link>∑ MathExam · На главную</a><a class="back" id="schoolLink" href="/exam-lab/">Школа решения сложных задач</a></div></header>
+<main class="shell">
+<nav class="switch" aria-label="Занятия"><a href="?lesson=diagnosis" id="link-diagnosis">ЕГЭ · Вероятность</a><a href="?lesson=proof" id="link-proof">ОГЭ · Доказательство</a></nav>
+<h1 id="lessonTitle">Вероятность и геометрическое доказательство</h1><p id="subtitle" class="lead"></p>
+<div class="tools"><div class="group"><label for="picker">Задание</label><select id="picker"></select></div><div class="group"><span class="small">Печать</span><button class="utilities" id="print" type="button">На урок</button><button class="utilities" id="printLater" type="button">Через несколько дней</button></div></div>
+<article class="card" id="task" aria-labelledby="taskTitle"></article>
+<div class="foot"><button id="prev" type="button">← Назад</button><button id="next" type="button">Дальше →</button></div>
+<details class="teacher" id="keys"><summary>Ключ преподавателя</summary><div id="teacherContent"></div></details>
+<p id="status" role="status" aria-live="polite"></p>
+</main><section id="printArea" aria-hidden="true"></section>
+<script type="application/json" id="lessons">{"diagnosis":{"id":"probability","title":"Два шара из мешка","subtitle":"Профильный ЕГЭ №5 · 15–20 минут на уроке и одна задача через несколько дней","source":"Первая задача и две возможные причины ошибки взяты из разбора Fable. Упражнения и контрольные условия вычитаны отдельно.","tasks":[{"id":"bag","title":"Первая попытка","prompt":"В мешке два красных и два синих шара. Случайно достают один шар, откладывают его и затем достают второй. Какова вероятность, что оба красные?","question":"Запиши ответ и одну строку вычислений или покажи, какие исходы ты считал.","hints":["Представь, что первый красный шар уже лежит на столе. Что осталось в мешке?","Если тебе удобнее считать пары, подпиши шары К₁, К₂, С₁ и С₂."],"answer":"1/6","solution":["Вероятность первого красного — 2/4. После него в мешке один красный из трёх оставшихся. Вероятность двух красных равна (2/4) · (1/3) = 1/6.","Другой способ — считать пары конкретных шаров. Из четырёх шаров можно составить шесть разных пар без учёта порядка. Только одна пара, К₁ и К₂, подходит. Все шесть пар равновероятны."],"accept":"Примите дерево, перебор или действие с дробями. При ответе 1/4 сначала спросите: «Покажи в своей записи, откуда взялась четвёрка». Упражнение ниже выбирайте после объяснения. Число само по себе причину ошибки не показывает. После упражнения предложите заново решить исходную задачу и отметить изменившуюся строку.","choices":[{"label":"Я умножил две половины","question":"Что описывает вторая половина в твоём произведении?","exercise":"Положи на стол две красные и одну синюю фишку. Одну красную отложи. Какова теперь вероятность получить красную, если выбрать одну из оставшихся наугад?","solution":"Остались одна красная и одна синяя фишки. Вероятность равна 1/2. До первого выбора она была 2/3. Вернись к мешку с четырьмя шарами и исправь второй множитель."},{"label":"Я перечислил КК, КС, СК, СС","question":"Сколько пар конкретных шаров стоит за каждой цветовой записью?","exercise":"Есть три красных шара К₁, К₂, К₃ и один синий С. Два шара достают подряд без возвращения. Сколько пар с учётом порядка скрывается за КК и сколько за КС? Найди вероятность КК.","solution":"За КК стоят 3 · 2 = 6 пар, за КС — 3 · 1 = 3. Ещё три пары начинаются с синего. Всего 12 равновероятных пар, вероятность КК — 6/12 = 1/2. Вернись к исходным четырём шарам и так же пересчитай записи: за КК, КС, СК, СС стоят 2, 4, 4 и 2 исхода."},{"label":"У меня другой способ","question":"Покажи на одной паре шаров, что именно ты называешь одним исходом.","exercise":"Обозначь шары как тебе удобно. Найди один подходящий исход и один неподходящий. Объясни, какие исходы в твоём подсчёте равновероятны.","solution":"Например, при подсчёте без учёта порядка К₁К₂ подходит, а К₁С₁ — нет. Получается одна подходящая пара из шести. Возможен любой другой обоснованный подсчёт."}],"balls":true},{"id":"relay","title":"Новая задача на уроке","prompt":"В эстафете участвуют трое ребят в белых футболках и двое в синих. Из пятерых участников случайно выбирают пару, все пары равновероятны. Какова вероятность, что в паре окажется ровно один участник в синей футболке?","question":"Как ты проверишь, что учёл все подходящие пары?","hints":["Сколько напарников в белой футболке есть у каждого участника в синей?","Выпиши все пары без повторений или рассмотри оба возможных порядка выбора."],"answer":"3/5","solution":["Для каждого из двоих в синем есть три напарника в белом. Получается шесть подходящих пар. Всего пар 5 · 4 / 2 = 10. Вероятность равна 6/10 = 3/5.","При последовательном выборе первый может быть в синем или в белом: (2/5) · (3/4) + (3/5) · (2/4) = 3/5."],"accept":"Запись 3/10 приглашает спросить, какой порядок выбора уже посчитан. Если ученик группирует пары без порядка, попросите показать, какими двумя людьми задаётся каждая пара."},{"id":"cards-later","title":"Через несколько дней","prompt":"Шесть карточек с числами 1, 2, 3, 4, 5 и 6 перемешали и наугад взяли две сразу. Какова вероятность того, что произведение чисел на них нечётно?","question":"Запиши свой первый ход и ответ. К прошлым разборам можно вернуться после решения.","hints":["Какие два множителя дают нечётное произведение?","Посчитай пары подходящих карточек, затем все пары."],"answer":"1/5","solution":["Нечётное произведение дают две нечётные карточки. Подходят пары (1, 3), (1, 5) и (3, 5). Всего пар 6 · 5 / 2 = 15, поэтому вероятность равна 3/15 = 1/5.","Можно мысленно вскрывать выбранные карточки по одной: (3/6) · (2/5) = 1/5."],"accept":"Самостоятельный перенос виден по двум действиям: ученик перевёл свойство произведения в условие на пару и верно сосчитал исходы или условные вероятности. Если потребовалась подсказка, укажите, на каком из этих шагов."}]},"proof":{"id":"proof","title":"Где в чертеже спрятан нужный треугольник?","subtitle":"Геометрия к ОГЭ №25. Две задачи на 15–20 минут, задача со звёздочкой и самостоятельный повтор через несколько дней.","source":"По материалу Fable 5.2 «Скрытый треугольник». Условия, чертежи и доказательства прошли редакторскую проверку MathExam.","tasks":[{"id":"parallel","title":"Чью сторону взял ученик?","prompt":"В параллелограмме ABCD даны AB = 6, BC = 8, AC = 7. На стороне AD отмечена точка M, причём AM = 2. Через M провели прямую, параллельную AC. Она пересекает сторону CD в точке N. Найди MN.","work":["AD = BC = 8.","Так как MN ∥ AC, треугольники AMN и DAC подобны, а AM соответствует DA.","Следовательно, MN = 7 · 2/8 = 1,75."],"question":"Укажи первую необоснованную строку. Назови вершины двух треугольников в соответствующем порядке и закончи решение.","hints":["Обведи треугольник, у которого одна сторона — AC, а две другие лежат на AD и CD.","Какая вершина сохраняется, когда AC заменяют параллельным отрезком MN?"],"answer":"Первая ошибка в строке 2. MN = 5,25.","solution":["AD = BC = 8, поэтому DM = 8 − 2 = 6.","У треугольников DMN и DAC общий угол при D, а углы DMN и DAC равны, поскольку MN ∥ AC. По двум углам треугольники подобны. Здесь DM соответствует DA, а MN соответствует AC.","Получаем MN = AC · DM/DA = 7 · 6/8 = 5,25. В строке 2 параллельность задаёт лишь одно направление, а треугольник AMN взят без основания."],"accept":"Засчитывается и решение через гомотетию с центром D, если ученик объяснил соответствие A → M, C → N.","draw":{"points":{"A":[0,0],"B":[-3.1875,5.083290641897235],"C":[4.8125,5.083290641897235],"D":[8,0],"M":[2,0],"N":[5.609375,3.812467981422926]},"edges":[["A","B"],["B","C"],["C","D"],["D","A"],["M","N"]],"dashes":[["A","C"]]}},{"id":"midpoint","title":"Можно ли сделать такой чертёж?","prompt":"В тексте задачи записано: «На стороне BC треугольника ABC расположена точка D. Известно, что BD = 3, DC = 5. Медиана AD перпендикулярна BC. На продолжении AB за B взята точка E, причём BE = AB».","question":"Может ли существовать такой треугольник? Замени слово «медиана» подходящим названием отрезка AD, сохранив все числа и перпендикулярность. В исправленной задаче найди расстояние от E до прямой AD.","hints":["Что по определению делает медиана с противоположной стороной?","В исправленной задаче B — середина AE. Продли AD за D и отложи DH = AD. Какие две середины появились?"],"answer":"Исходное условие противоречиво. После замены «медиана» на «высота» расстояние равно 6.","solution":["Медиана делит сторону BC пополам. Здесь BD = 3 и DC = 5. В исправленном условии AD — высота с основанием D.","На луче AD за D возьмём точку H так, чтобы DH = AD. Тогда D — середина AH. Из порядка A, B, E и равенства AB = BE следует, что B — середина AE.","В треугольнике AEH отрезок BD — средняя линия. Отсюда EH ∥ BD и EH = 2 · BD = 6. Так как BD ⟂ AD и H лежит на прямой AD, EH — искомый перпендикуляр."],"accept":"Засчитывается доказательство через координаты с началом в D: при B = (3, 0), A = (0, h) продолжение даёт E = (6, −h). Объяснение должно отдельно установить противоречие исходного условия.","draw":{"points":{"A":[0,3],"B":[3,0],"C":[-5,0],"D":[0,0],"E":[6,-3]},"edges":[["A","B"],["B","C"],["C","A"],["B","E"]],"dashes":[["A","D"]],"rightAngles":[["D","B","A"]],"caption":"Чертёж по числам и перпендикулярности."}},{"id":"distance","title":"Со звёздочкой. Расстояние до прямой","prompt":"В треугольнике ABC угол C прямой, AC = 5, BC = 12. Точка K на гипотенузе делит её в отношении AK : KB = 2 : 1. Через K проходит прямая ℓ, перпендикулярная AB. Найди расстояние от C до ℓ.","question":"Какие отрезки на гипотенузе понадобятся? После вычисления установи, где прямая ℓ встречает прямую AC.","hints":["Опусти из C высоту CH на гипотенузу. Как расположены CH и ℓ?","Какие треугольники позволяют связать AH с катетом AC и гипотенузой AB?"],"answer":"Расстояние равно 263/39. Прямые встречаются на продолжении AC за точкой C.","solution":["По теореме Пифагора AB = 13, поэтому AK = 26/3. Опустим CH ⟂ AB. По общему углу A и прямым углам треугольники AHC и ACB подобны. Значит, AH · AB = AC², откуда AH = 25/13.","На луче AB точка H ближе к A, чем K. Параллельные прямые CH и ℓ перпендикулярны AB. Перпендикуляр из C к ℓ параллелен HK и равен ему по свойству прямоугольника. Его длина AK − AH = 26/3 − 25/13 = 263/39.","Гомотетия с центром A, переводящая H в K, имеет коэффициент AK/AH \u003e 1. Она переводит прямую CH в ℓ, а точку C — в точку на луче AC за C. Это и есть искомое пересечение."],"accept":"Подходит координатное решение или доказательство через подобие AHC и AKD. Принимается любой выбор осей с обоснованным расстоянием до ℓ.","draw":{"points":{"A":[0,0],"B":[13,0],"C":[1.9230769230769231,4.615384615384615],"K":[8.666666666666666,0]},"edges":[["A","B"],["B","C"],["C","A"]],"dashes":[],"extraLines":[{"a":[8.666666666666666,-1.2],"b":[8.666666666666666,5.3],"label":"ℓ"}],"rightAngles":[["C","A","B"],["K","B",[8.666666666666666,5.3]]]}},{"id":"delayed","title":"Самостоятельно через несколько дней","prompt":"В треугольнике ABC даны AB = 13, BC = 14, CA = 15. Точка M — середина BC. Точка P лежит на BC, причём BP = 5. Через P провели прямую, параллельную AM. Она пересекла сторону AB в точке Q. Найди BQ.","question":"Запиши свой первый ход. Обоснуй, почему выбранная пропорция связывает именно эти отрезки.","hints":["Отметь на стороне BC все точки в порядке от B к C.","У каких двух треугольников общая вершина B и параллельны противоположные стороны?"],"answer":"BQ = 65/7.","solution":["BM = 7. Так как BP = 5, точки расположены в порядке B, P, M, C.","Угол QBP равен углу ABM, а угол BQP равен углу BAM при QP ∥ AM. По двум углам треугольники BQP и BAM подобны.","Следовательно, BQ/BA = BP/BM = 5/7. Отсюда BQ = 13 · 5/7 = 65/7."],"accept":"Ученик сам выделяет треугольник BAM внутри ABC и объясняет, почему в знаменателе стоит BM = 7. Отметьте отдельно, возникла ли эта идея до подсказки.","draw":{"points":{"A":[5,12],"B":[0,0],"C":[14,0],"M":[7,0],"P":[5,0],"Q":[3.5714285714285716,8.571428571428571]},"edges":[["A","B"],["B","C"],["C","A"],["P","Q"]],"dashes":[["A","M"]]}}]}}</script>
+<script>
+'use strict';
+const lessons=JSON.parse(document.getElementById('lessons').textContent);
+const param=new URLSearchParams(location.search).get('lesson');
+const name=Object.prototype.hasOwnProperty.call(lessons,param)?param:'diagnosis',lesson=lessons[name],tasks=lesson.tasks;
+const localKey='mx-workshop-dec04-v1:'+name;
+const el=id=>document.getElementById(id);
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(s){return escapeHTML(s).replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>'<span class="frac" role="math" aria-label="'+a+' делить на '+b+'"><span class="top">'+a+'</span><span class="bottom">'+b+'</span></span>').replace(/\n/g,'<br>');}
+function list(items,cname=''){return Array.isArray(items)&&items.length?'<ol class="'+cname+'">'+items.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</ol>':'';}
+function button(id,text,css=''){return '<button type="button" id="'+id+'" class="'+css+'">'+escapeHTML(text)+'</button>';}
+function bind(id,func){const control=el(id);if(control)control.addEventListener('click',func);}
+function status(text){el('status').textContent=text;}
+let memory={index:0,entries:{}},disk=true;
+try{const saved=JSON.parse(localStorage.getItem(localKey)||'null');if(saved&&typeof saved.entries==='object'&&saved.entries)memory=saved;}catch(e){disk=false;}
+const snapshots=JSON.parse(JSON.stringify(memory.entries));
+let index=Number.isInteger(memory.index)&&memory.index>=0&&memory.index<tasks.length?memory.index:0;
+function readStore(){const value=JSON.parse(localStorage.getItem(localKey)||'null');return value&&value.entries&&typeof value.entries==='object'?value:{entries:{}};}
+function combined(remote,local,seen){
+ if(remote.generation&&remote.generation!==(local.generation||''))return remote;
+ const next={...remote};
+ for(const [key,value] of Object.entries(local)){
+  if(JSON.stringify(seen?.[key])===JSON.stringify(value))continue;
+  if((key==='first'||key==='sealed')&&remote.sealed)continue;
+  if(key==='keyWhen'&&remote.keyWhen)continue;
+  if(key==='hints'){next.hints=Math.max(remote.hints||0,value);continue;}
+  if(key==='repairs'){const repairs={...remote.repairs};for(const [id,q] of Object.entries(value)){
+   if(JSON.stringify(seen?.repairs?.[id])!==JSON.stringify(q))repairs[id]={...q,shown:q.shown||Boolean(repairs[id]?.shown)};}next.repairs=repairs;continue;}
+  next[key]=value;
+ }
+ return next;
+}
+function save(reset=false){
+ const id=tasks[index].id,local=memory.entries[id];
+ try{
+  const fresh=readStore(),remote=fresh.entries[id]||{};
+  if(local){const result=reset?local:combined(remote,local,snapshots[id]);
+   Object.assign(local,result);fresh.entries[id]=result;snapshots[id]=JSON.parse(JSON.stringify(result));}
+  localStorage.setItem(localKey,JSON.stringify({index,entries:fresh.entries}));
+ }catch(e){disk=false;}
+}
+window.addEventListener('storage',e=>{
+ if(e.key!==localKey)return;
+ try{const id=tasks[index].id,remote=readStore().entries[id];if(!remote||JSON.stringify(remote)===JSON.stringify(snapshots[id]))return;
+  const local=record(),priorSealed=local.sealed,oldGen=local.generation;
+  const changed=combined(remote,local,snapshots[id]);Object.assign(local,changed);snapshots[id]=JSON.parse(JSON.stringify(remote));
+  if(!priorSealed&&local.sealed||oldGen!==local.generation||!el('task').contains(document.activeElement)){renderTask(null);}
+ }catch(e){/* Editing remains available with browser storage disabled. */}
+});
+function record(){const id=tasks[index].id;return memory.entries[id]||(memory.entries[id]={draft:'',sealed:false,first:'',hints:0,note:'',branch:-1,repairs:{}});}
+function seal(s){if(!s.sealed){s.first=(s.draft||'').trim();s.sealed=true;}save();}
+function line(p,q,style){return '<line class="'+style+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'"/>';}
+function figure(d){
+ if(!d||!d.points)return '';
+ const entries=Object.entries(d.points),all=entries.map(e=>e[1]).concat((d.extraLines||[]).flatMap(l=>[l.a,l.b])),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+ if(!entries.length)return '';
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const scale=Math.min(310/(maxX-minX||1),141/(maxY-minY||1));
+ const project=([x,y])=>[180+(x-(maxX+minX)/2)*scale,95-(y-(maxY+minY)/2)*scale];
+ const points=Object.fromEntries(entries.map(([n,p])=>[n,project(p)]));
+ const center=Object.values(points).reduce((a,p)=>[a[0]+p[0]/entries.length,a[1]+p[1]/entries.length],[0,0]);
+ const lines=(edges,style)=>(edges||[]).map(([a,b])=>points[a]&&points[b]?line(points[a],points[b],style):'').join('');
+ const labels=Object.entries(points).map(([n,p])=>{
+  const dx=p[0]-center[0],dy=p[1]-center[1],norm=Math.hypot(dx,dy)||1;
+  let lx=p[0]+dx/norm*9,ly=Math.max(16,Math.min(182,p[1]+dy/norm*12+(dy<0?0:8)));
+  const anchor=Math.abs(dx)<9?'middle':dx>0?'start':'end';
+  return '<circle class="point" cx="'+p[0]+'" cy="'+p[1]+'" r="2.9"/><text class="geo-label" text-anchor="'+anchor+'" x="'+lx+'" y="'+ly+'">'+escapeHTML(n)+'</text>';
+ }).join('');
+ const extra=(d.extraLines||[]).map(l=>{const a=project(l.a),b=project(l.b);return line(a,b,'solid')+'<text class="geo-label" x="'+(b[0]+5)+'" y="'+(b[1]+3)+'">'+escapeHTML(l.label)+'</text>';}).join('');
+ const corner=(ray,o)=>{const dx=ray[0]-o[0],dy=ray[1]-o[1],norm=Math.hypot(dx,dy)||1;return [dx/norm*9,dy/norm*9];};
+ const marks=(d.rightAngles||[]).map(([z,p,q])=>{const o=points[z],a=corner(Array.isArray(p)?project(p):points[p],o),b=corner(Array.isArray(q)?project(q):points[q],o);const v=[o[0]+a[0]+b[0],o[1]+a[1]+b[1]];return line([o[0]+a[0],o[1]+a[1]],v,'solid')+line(v,[o[0]+b[0],o[1]+b[1]],'solid');}).join('');
+ const desc=d.alt||('Чертёж к условию. Точки '+entries.map(e=>e[0]).join(', ')+'. Отрезки '+(d.edges||[]).map(e=>e.join('')).join(', ')+'.');
+ return '<figure class="figure"><svg viewBox="0 0 360 190" role="img" aria-label="'+escapeHTML(desc)+'">'+extra+lines(d.edges,'solid')+lines(d.dashes,'dashed')+marks+labels+'</svg>'+(d.caption?'<figcaption class="small">'+escapeHTML(d.caption)+'</figcaption>':'')+'</figure>';
+}
+function hasBalls(t){return t.balls===true;}
+function balls(used){return '<div class="balls" aria-label="Два красных шара и два синих">'+['К₁','К₂','С₁','С₂'].map((v,i)=>'<span class="ball '+(i<2?'r':'b')+(used&&i===0?' used':'')+'"'+(used&&i===0?' aria-label="К₁ вынут"':'')+'>'+v+'</span>').join('')+'</div>';}
+function statement(t){return '<p class="prompt">'+fmt(t.prompt)+'</p>'+list(t.work,'work')+figure(t.draw)+(hasBalls(t)?balls(false):'')+(t.question?'<p class="question">'+fmt(t.question)+'</p>':'');}
+function repair(s,b){const id=String(b);s.repairs=s.repairs||{};return s.repairs[id]||(s.repairs[id]={text:'',shown:false});}
+function help(t,s){
+ let html='';
+ const hs=t.hints||[],n=s.hints||0;
+ if(n)html+='<section class="box"><h3>Подсказки</h3>'+list(hs.slice(0,n),'hintlist')+'</section>';
+ if(s.choicesOpen&&t.choices?.length){
+  html+='<section class="box"><h3>Как ты рассуждал?</h3><div class="choices">'+t.choices.map((c,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+(s.branch===i)+'">'+fmt(c.label)+'</button>').join('')+'</div>';
+  if(Number.isInteger(s.branch)&&s.branch>=0&&s.branch<t.choices.length){const c=t.choices[s.branch],q=repair(s,s.branch);
+   html+='<h3>'+fmt(c.question)+'</h3><p>'+fmt(c.exercise)+'</p><label for="repairNote" class="label">Мой ответ</label><textarea id="repairNote" rows="2">'+escapeHTML(q.text)+'</textarea><div class="row">'+(q.shown?'':button('showRepair','Сверить упражнение'))+button('backTask','Вернуться к исходной задаче')+'</div>';
+   if(q.shown)html+='<p class="small"><strong>Разбор упражнения.</strong> '+fmt(c.solution)+'</p>';
+  }
+  html+='</section>';
+ }
+ if(s.ballOpen&&hasBalls(t)){html+='<section class="box"><h3>Убери один красный шар</h3>'+balls(s.removed)+button('removeBall',s.removed?'Вернуть шар':'Вынуть К₁')+'<p class="small">'+(s.removed?'Сколько теперь красных среди оставшихся шаров?':'Первым достали красный шар.')+'</p></section>';}
+ return html;
+}
+function renderTask(focus){
+ const t=tasks[index],s=record(),hs=t.hints||[];
+ el('task').innerHTML='<p class="eyebrow">Задание '+(index+1)+' из '+tasks.length+'</p><h2 tabindex="-1" id="taskTitle">'+fmt(t.title)+'</h2>'+statement(t)+
+ '<div class="first">'+(s.sealed?'<p class="saved"><strong>Первый ход.</strong> '+(s.first?fmt(s.first):(s.keyWhen==='before'?'Ключ преподавателя открыт до первой записи.':'Понадобилась помощь до записи.'))+'</p>':'<label class="label" for="firstNote">Запиши свой первый ход</label><textarea id="firstNote" rows="2">'+escapeHTML(s.draft)+'</textarea>')+
+ '<div class="row">'+(!s.sealed?button('fix','Сохранить первый ход','primary'):'')+(s.hints<hs.length?button('hint',s.hints?'Следующая подсказка':'Нужна подсказка'):'')+(!s.choicesOpen&&t.choices?.length?button('choices','Разобрать свой способ'):'')+(hasBalls(t)&&!s.ballOpen?button('explore','Попробовать с шарами'):'')+'</div></div>'+help(t,s)+
+ (s.sealed?'<div class="first"><label class="label" for="note">Решение и ответ</label><textarea rows="3" id="note">'+escapeHTML(s.note)+'</textarea><p class="small">'+(disk?'Запись сохраняется в этом браузере.':'Запись доступна, пока открыта страница.')+'</p></div>':'');
+ const first=el('firstNote'),note=el('note'),small=el('repairNote');
+ if(first)first.addEventListener('input',()=>{s.draft=first.value;save();});
+ if(note)note.addEventListener('input',()=>{s.note=note.value;save();});
+ if(small)small.addEventListener('input',()=>{repair(s,s.branch).text=small.value;save();});
+ function change(action,target,msg=''){action();save();renderTask(target);status(msg);}
+ bind('fix',()=>{if(!(s.draft||'').trim()){first.focus();status('Запиши свой ход или открой подсказку.');return;}change(()=>seal(s),'note','Первый ход сохранён.');});
+ bind('hint',()=>change(()=>{seal(s);s.hints++;},null,'Открыта подсказка '+(s.hints+1)+' из '+hs.length+'.'));
+ bind('choices',()=>change(()=>{seal(s);s.choicesOpen=true;},null,'Выбери запись, похожую на твою.'));
+ for(const btn of el('task').querySelectorAll('[data-choice]'))btn.addEventListener('click',()=>change(()=>{s.branch=Number(btn.dataset.choice);},'repairNote'));
+ bind('showRepair',()=>change(()=>{repair(s,s.branch).shown=true;},null,'Открыт разбор упражнения.'));
+ bind('backTask',()=>change(()=>{s.choicesOpen=false;},'note','Вернись к условию и допиши решение.'));
+ bind('explore',()=>change(()=>{seal(s);s.ballOpen=true;},null,'Модель шаров открыта.'));
+ bind('removeBall',()=>change(()=>{s.removed=!s.removed;},'removeBall'));
+ el('teacherContent').innerHTML='<p><strong>Ответ.</strong> '+fmt(t.answer)+'</p>'+list(t.solution)+(t.accept?'<p><strong>На что обратить внимание.</strong> '+fmt(t.accept)+'</p>':'');
+ if(s.keyWhen){el('teacherContent').insertAdjacentHTML('beforeend','<p class="small"><strong>Наблюдение.</strong> '+(s.keyWhen==='before'?'Ключ открыт до первой записи.':'Первый ход записан до открытия ключа.')+' Открыто подсказок: '+(s.hints||0)+'.</p>');}
+ if(s.sealed||s.draft){el('teacherContent').insertAdjacentHTML('beforeend','<div class="row">'+button('newAttempt','Начать это задание заново')+'</div>');
+ bind('newAttempt',()=>{if(confirm('Очистить записи только этого задания и начать новую попытку?')){delete memory.entries[t.id];const fresh=record();fresh.generation=Date.now().toString(36)+Math.random().toString(36).slice(2);save(true);navigate(index,true);}});}
+ if(focus&&el(focus))el(focus).focus();
+}
+function navigate(i,move=false){index=i;memory.index=i;
+ try{const id=tasks[index].id,current=readStore().entries[id];if(current){memory.entries[id]=current;snapshots[id]=JSON.parse(JSON.stringify(current));}}catch(e){disk=false;}
+ save();el('picker').value=String(i);el('keys').open=false;el('prev').disabled=i===0;el('next').disabled=i===tasks.length-1;status('');renderTask(move?'taskTitle':null);}
+el('lessonTitle').textContent=lesson.title;el('subtitle').textContent=lesson.subtitle;
+el('link-'+name).setAttribute('aria-current','page');
+if(location.protocol==='file:'){el('homeLink').href='https://mathexam.space/';el('schoolLink').href='https://mathexam.space/exam-lab/';}
+el('picker').innerHTML=tasks.map((t,i)=>'<option value="'+i+'">'+(i+1)+'. '+escapeHTML(t.title)+'</option>').join('');
+el('picker').addEventListener('change',()=>navigate(Number(el('picker').value),true));
+bind('prev',()=>navigate(Math.max(0,index-1),true));bind('next',()=>navigate(Math.min(tasks.length-1,index+1),true));
+let printDelayed=false;
+function preparePrint(){const selected=tasks.filter((t,i)=>(i===tasks.length-1)===printDelayed);
+ el('printArea').innerHTML='<h1>'+fmt(lesson.title)+'</h1>'+selected.map((t,i)=>'<section class="print-task"><h2>'+(i+1)+'. '+fmt(t.title)+'</h2>'+statement(t)+'<div class="lines"></div></section>').join('');
+}
+preparePrint();
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('afterprint',()=>{printDelayed=false;preparePrint();});
+el('keys').querySelector('summary').addEventListener('click',()=>{
+ if(el('keys').open)return;
+ const s=record();
+ if(!s.keyWhen){const attempt=s.sealed?s.first:(s.draft||'').trim();s.keyWhen=attempt?'after':'before';seal(s);renderTask(null);}
+});
+function printSet(delayed){printDelayed=delayed;preparePrint();window.print();}
+bind('print',()=>printSet(false));bind('printLater',()=>printSet(true));
+navigate(index);
+</script>
+</body></html>
