@@ -4,6 +4,7 @@ on:
     paths:
       - 'exam-lab/**'
       - 'docs/exam-lab/school-checks/**'
+      - 'docs/exam-lab/paired-proofs/**'
       - 'downloads/exam-lab/**'
       - '.github/workflows/exam-discovery-school.yml'
   workflow_dispatch:
@@ -27,4 +28,5 @@ jobs:
         run: |
           CHROMIUM_BIN="$(python3 -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           export CHROMIUM_BIN
+          python3 docs/exam-lab/paired-proofs/check.py
           python3 docs/exam-lab/school-checks/run_school_checks.py

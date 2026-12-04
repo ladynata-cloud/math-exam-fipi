@@ -111,9 +111,10 @@ def check_browser(chrome):
                         expect(page.locator('#support')).to_be_hidden()
                     page.locator('#proof').fill('Доказательство на проверку преподавателю')
                     wrongs = ['13abc', '13/0', '13'] if family=='geometry' else ['x', '(4,0)', '(3,2)']
-                    for wrong in wrongs:
+                    for tries, wrong in enumerate(wrongs,1):
                         page.locator('#answer').fill(wrong)
                         page.locator('#answerForm button').click()
+                        expect(page.locator('#aid')).to_contain_text('Попыток ответа: '+str(tries)+'.')
                         assert 'Ответ совпал' not in page.locator('#feedback').inner_text()
                         assert page.locator('#feedback').inner_text()
                     if family=='number' and stage=='lesson':
@@ -145,6 +146,35 @@ def check_browser(chrome):
                 expect(page.locator('#'+family+' tbody tr')).to_have_count(6)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             context.close()
+        # Two copies of one exercise must keep the first submission and all attempts.
+        context = browser.new_context()
+        context.route('**/*', serve)
+        first_tab, second_tab = context.new_page(), context.new_page()
+        url = 'https://lesson.local/docs/exam-lab/paired-proofs/index.html?family=geometry'
+        for tab in (first_tab, second_tab):
+            tab.goto(url)
+        first_tab.locator('#idea').fill('Первый ход A')
+        first_tab.locator('#ideaForm [type=submit]').click()
+        expect(second_tab.locator('#first')).to_contain_text('Первый ход A')
+        first_tab.locator('#hint').click()
+        expect(second_tab.locator('#hints li')).to_have_count(1)
+        for tab, answer, proof in ((second_tab, '13', 'Первая запись B'), (first_tab, '7,8', 'Исправление A')):
+            tab.locator('#answer').fill(answer)
+            tab.locator('#proof').fill(proof)
+            tab.locator('#answerForm button').click()
+            expect(tab.locator('#feedback')).not_to_be_empty()
+        expect(second_tab.locator('#aid')).to_contain_text('Попыток ответа: 2')
+        # Both forms submit at the same wall-clock time, before receiving the peer's update.
+        start = first_tab.evaluate('Date.now() + 400')
+        for tab in (first_tab, second_tab):
+            tab.evaluate('(time)=>setTimeout(()=>document.querySelector("#answerForm").requestSubmit(),time-Date.now())', start)
+        expect(first_tab.locator('#aid')).to_contain_text('Попыток ответа: 4')
+        first_tab.reload()
+        record = first_tab.evaluate('JSON.parse(localStorage.getItem("mx.paired-proofs.v1.geometry.lesson"))')
+        assert (record['first'],record['firstAnswer'],record['firstProof'],record['hints'],record['attempts']) == (
+            'Первый ход A','13','Первая запись B',1,4)
+        assert 'подсказок — 1' in record['firstSupport']
+        context.close()
         # Blocked browser storage must still permit work for the current lesson.
         context = browser.new_context()
         context.route('**/*',serve)
@@ -156,7 +186,7 @@ def check_browser(chrome):
         expect(page.locator('#answer')).to_be_visible()
         browser.close()
     assert not errors, errors
-    print('Browser: two map entrances, eight independent tasks × three screen widths, three-level help, two models, persistence, guarded keys, exact feedback, blocked storage.')
+    print('Browser: two map entrances, eight independent tasks × three screen widths, three-level help, two models, persistence, guarded keys, two simultaneous tabs, exact feedback, blocked storage.')
 
 
 if __name__ == '__main__':

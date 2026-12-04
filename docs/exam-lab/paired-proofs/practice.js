@@ -14,22 +14,58 @@ const emptyRecord = () => ({
 });
 let record = emptyRecord();
 let persistent = true;
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved && typeof saved === 'object') {
-    for (const key of Object.keys(record)) {
-      if (typeof saved[key] === typeof record[key] ||
-          (record[key] === null && typeof saved[key] === 'string')) record[key] = saved[key];
-    }
-    record.hints = Math.max(0, Math.min(task.hints?.length || 0, Math.trunc(record.hints) || 0));
+const draftFields = {idea:'draft',answer:'answer',proof:'proof'};
+function readRecord() {
+  if (!persistent) return record;
+  let raw;
+  try { raw = localStorage.getItem(storageKey); }
+  catch { persistent = false; return record; }
+  const result = emptyRecord();
+  let saved;
+  try { saved = JSON.parse(raw); } catch { return result; }
+  if (!saved || typeof saved !== 'object') return result;
+  for (const [key,initial] of Object.entries(result)) {
+    const value = saved[key];
+    if (initial === null ? typeof value === 'string' : typeof value === typeof initial) result[key] = value;
   }
-} catch { persistent = false; }
-function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify(record)); }
-  catch { persistent = false; }
+  result.hints = Math.max(0, Math.min(task.hints?.length || 0, Math.trunc(result.hints) || 0));
+  return result;
+}
+function storageStatus() {
   get('storage').textContent = persistent
     ? 'Черновик и первая попытка сохраняются в этом браузере.'
     : 'Хранилище браузера недоступно. Перед закрытием страницы перепиши решение.';
+}
+function underLock(action) {
+  if (persistent && navigator.locks) return navigator.locks.request(storageKey,action);
+  return action();
+}
+function changeRecord(change, after) {
+  return underLock(()=>{
+    record = readRecord();
+    change(record);
+    try { localStorage.setItem(storageKey, JSON.stringify(record)); }
+    catch { persistent = false; }
+    reflectRecord();
+    if (after) after();
+  });
+}
+function restoreDraft(id) {
+  let value = null;
+  try { value = localStorage.getItem(storageKey+'.'+id); }
+  catch { persistent = false; }
+  get(id).value = value ?? record[draftFields[id]];
+}
+function matchesDraft() {
+  return get('answer').value===record.answer && get('proof').value===record.proof;
+}
+function reflectRecord() {
+  if (record.first!==null) showWork();
+  if (task.hints) {
+    get('hints').replaceChildren();
+    for (const hint of task.hints.slice(0,record.hints)) showHint(hint);
+  }
+  feedback(); status(); nextLink(); storageStatus();
 }
 function drawTriangle(angle, b, c, circle) {
   const rad = angle * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
@@ -124,6 +160,10 @@ function verdict(value) {
 }
 function feedback() {
   if (!record.attempts || record.result === null) return;
+  if (!matchesDraft()) {
+    get('feedback').textContent = 'Черновик изменён. Проверь эту версию.';
+    return;
+  }
   get('feedback').textContent = record.result === 'match'
     ? 'Ответ совпал. Обоснование сохранено для проверки преподавателем.'
     : record.result;
@@ -158,15 +198,12 @@ function render() {
     get('initialFigure').hidden = false;
     get('initialFigure').innerHTML = drawTriangle(Math.acos(0.6)*180/Math.PI,15,14,false);
   }
-  get('idea').value = record.draft;
-  get('answer').value = record.answer;
-  get('proof').value = record.proof;
+  record = readRecord();
+  for (const id of Object.keys(draftFields)) restoreDraft(id);
   get('answerLabel').textContent = task.label;
   get('support').hidden = !task.hints;
-  if (record.first!==null) showWork();
   if (record.explored && task.hints) showModel();
-  for (const hint of (task.hints||[]).slice(0,record.hints)) showHint(hint);
-  feedback(); status(); nextLink(); save();
+  reflectRecord();
 }
 function showWork() {
   get('first').textContent = record.wasStuck ? 'Первая попытка: «Пока не вижу хода».' : 'Твой первый ход: '+record.first;
@@ -177,9 +214,11 @@ function first(stuck) {
   if (record.first!==null) return;
   const draft = get('idea').value.trim();
   if (!stuck && !draft) { get('idea').focus(); return; }
-  record.first = stuck ? '' : draft;
-  record.wasStuck = stuck; showWork(); save(); status();
-  (task.hints ? get('modelButton') : get('answer')).focus();
+  changeRecord(current=>{
+    if (current.first!==null) return;
+    current.first = stuck ? '' : draft;
+    current.wasStuck = stuck;
+  }, ()=>(task.hints ? get('modelButton') : get('answer')).focus());
 }
 function showModel() {
   if (!get('model').childElementCount) makeModel();
@@ -195,48 +234,61 @@ function nextLink() {
   const order = Object.keys(stages);
   const nextStage = order[order.indexOf(stage)+1];
   const anchor = get('next');
-  anchor.hidden = record.result !== 'match' || !nextStage;
+  anchor.hidden = record.result !== 'match' || !matchesDraft() || !nextStage;
   if (nextStage) { anchor.href = link(nextStage); anchor.textContent = 'Перейти: '+stages[nextStage]; }
 }
 get('ideaForm').onsubmit = event=>{event.preventDefault();first(false)};
 get('stuck').onclick = ()=>first(true);
 get('modelButton').onclick = ()=>{
-  if (get('model').hidden) { showModel();record.explored = true;save();status(); }
+  if (get('model').hidden) { changeRecord(current=>{ current.explored = true; },showModel); }
   else {
     get('model').hidden = true; get('modelButton').setAttribute('aria-expanded','false');
     get('modelButton').textContent = 'Исследовать похожий случай';
   }
 };
 get('hint').onclick = ()=>{
-  if (record.hints >= task.hints.length) return;
-  showHint(task.hints[record.hints++]); save(); status();
+  changeRecord(current=>{ current.hints = Math.min(current.hints+1,task.hints.length); });
 };
-for (const [id,key] of [['idea','draft'],['answer','answer'],['proof','proof']]) {
+for (const id of Object.keys(draftFields)) {
   get(id).oninput = ()=>{
-    record[key] = get(id).value;
-    if (id!=='idea' && record.result!==null) {
-      record.result = null;get('feedback').textContent = 'Черновик изменён. Проверь эту версию.';nextLink();
-    }
-    save();
+    // Each draft field has its own key. Typing never rewrites another tab's attempt.
+    try { localStorage.setItem(storageKey+'.'+id, get(id).value); }
+    catch { persistent = false; }
+    feedback(); nextLink(); storageStatus();
   };
 }
 get('answerForm').onsubmit = event=>{
   event.preventDefault();
-  if (!get('proof').value.trim()) {get('proof').focus();return;}
-  record.answer = get('answer').value; record.proof = get('proof').value;
-  if (record.firstAnswer === null) {
-    record.firstAnswer = record.answer;
-    record.firstProof = record.proof;
-    record.firstSupport = 'До первой проверки: '+
-      (record.explored ? 'модель открыта' : 'без модели')+', подсказок — '+record.hints+'.';
-  }
-  record.attempts++;
-  record.submittedProof = record.proof;
-  record.result = verdict(record.answer) || 'match';
-  feedback();status();nextLink();save();
+  const answer = get('answer').value, proof = get('proof').value;
+  if (!proof.trim()) {get('proof').focus();return;}
+  changeRecord(current=>{
+    if (current.firstAnswer === null) {
+      current.firstAnswer = answer;
+      current.firstProof = proof;
+      current.firstSupport = 'До первой проверки: '+
+        (current.explored ? 'модель открыта' : 'без модели')+', подсказок — '+current.hints+'.';
+    }
+    current.attempts++;
+    current.answer = answer; current.proof = proof;
+    current.submittedProof = proof;
+    current.result = verdict(answer) || 'match';
+  });
 };
+window.addEventListener('storage',event=>{
+  if (event.key===storageKey) {
+    if (event.newValue===null) { location.reload(); return; }
+    record = readRecord();
+    reflectRecord();
+  }
+});
 get('restart').onclick = ()=>{
   if (!confirm('Удалить черновик и попытки только этой задачи на этом устройстве?')) return;
-  record = emptyRecord();save(); location.reload();
+  underLock(()=>{
+    try {
+      for (const id of Object.keys(draftFields)) localStorage.removeItem(storageKey+'.'+id);
+      localStorage.removeItem(storageKey);
+    } catch { persistent = false; }
+    location.reload();
+  });
 };
 render();
