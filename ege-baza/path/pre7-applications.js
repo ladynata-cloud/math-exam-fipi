@@ -133,6 +133,15 @@ D.correct=function(t,value){
  let a=got[0]<0n?-got[0]:got[0],b=got[1];while(b){[a,b]=[b,a%b];}
  return a===1n&&got[0]*expected[1]===expected[0]*got[1];
 };
-D.pre7Applications={families,count,variantsPerMode,modes:3,has:id=>ids.has(id)};
+// Rotate the three existing comparison families only when a personal learner requests
+// a fresh independent task. A saved seed still recreates the exact original pair.
+function independentComparisonSeed(serial, previousSeed) {
+ const slot = serial % count;
+ const mode = slot % 3;
+ let row = Math.floor(slot / 3);
+ if (mode * variantsPerMode + row === previousSeed % count) row = (row + 1) % variantsPerMode;
+ return mode * variantsPerMode + row;
+}
+D.pre7Applications={families,count,variantsPerMode,modes:3,independentComparisonSeed,has:id=>ids.has(id)};
 if(typeof module!=='undefined')module.exports=D;
 })(typeof window==='undefined'?globalThis:window);
