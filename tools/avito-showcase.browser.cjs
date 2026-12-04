@@ -398,6 +398,37 @@ async function mobileCampaignDrafts(browser, javaScriptEnabled) {
     report.cases.push({page:'campaign messages',width:320,height:568,javaScriptEnabled,drafts:campaignDrafts.length});
   } finally { await context.close(); }
 }
+async function mobileDemoQuestions(browser) {
+  const context = await createContext(browser, 390);
+  try {
+    const page = await context.newPage();
+    const topics = [
+      ['fractions', 'start-school56'], ['decimals', 'start-gaps'], ['percent', 'start-oge'],
+      ['equations', 'demo-balance'], ['geometry', 'demo-pythagoras'], ['section', 'start-geometry'],
+      ['probability', 'start-base'], ['division', 'demo-division'], ['proportion', 'demo-proportion'],
+      ['trig', 'start-profile'], ['oge25', 'demo-oge25'], ['profile18', 'demo-profile18']
+    ];
+    const ask = page.locator('#workbench:visible #ask-topic, .scene:visible .mx-ask');
+    for (const [demo, question] of topics) {
+      await page.goto(base + '/lessons/demos/#' + demo);
+      const target = '#contact-' + question;
+      await ask.waitFor();
+      assert.equal(await ask.getAttribute('href'), '/lessons/' + target, demo);
+      await ask.click();
+      await page.waitForURL(base + '/lessons/' + target);
+      const draft = page.locator('.sample-message:visible');
+      assert.equal(await draft.count(), 1, demo);
+      assert.equal(await draft.getAttribute('id'), target.slice(1), demo);
+    }
+    await page.goto(base + '/lessons/demos/#equations');
+    await ask.waitFor();
+    await page.locator('#mx-next').press('ArrowRight');
+    await ask.click();
+    await page.waitForURL(base + '/lessons/#contact-start-school56');
+    assert(await page.locator('#contact-start-school56').isVisible(), 'question follows the active slide');
+    report.cases.push({page:'demo question to teacher', width:390, topics:topics.length, keyboardSwitch:true});
+  } finally { await context.close(); }
+}
 async function keyboardAndNoJs(browser) {
   for (const javaScriptEnabled of [true, false]) {
     await mobileCampaignDrafts(browser, javaScriptEnabled);
@@ -518,6 +549,7 @@ async function homepageEntry(browser, width) {
     for (const width of report.homepageWidths) await homepageEntry(browser, width);
     if (!homepageOnly) {
       for (const width of widths) await responsiveCase(browser, width);
+      await mobileDemoQuestions(browser);
       await keyboardAndNoJs(browser);
     }
     assert.deepEqual(report.errors, []);
