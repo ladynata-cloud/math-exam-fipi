@@ -20,7 +20,7 @@ button[type=submit],#next{background:var(--teal);color:white}button:disabled{opa
 #feedback,#guidance{padding-left:.6rem;border-left:.22rem solid #aa662a}#feedback:empty,#guidance:empty{display:none}
 :focus-visible{outline:3px solid #a65012;outline-offset:3px}#sketch{accent-color:var(--teal);width:min(23rem,100%)}.small{font-size:.93rem}textarea{width:100%}details p:last-child{margin-bottom:0}
 @media(max-width:390px){body{font-size:1rem}th,td{font-size:.97rem}}
-@media print{@page{size:A4;margin:17mm}body{background:white;color:black;font:12pt/1.5 Georgia,serif}body>*:not(#homework){display:none!important}#homework{max-width:none;margin:0;padding:0}#homework button{display:none}#homework section{break-inside:avoid;padding:0;border:0}#homework section::after{content:'';display:block;height:32mm;background:repeating-linear-gradient(to bottom,transparent 0 7mm,#aaa 7mm 7.2mm)}}
+@media print{@page{size:A4;margin:17mm}body{background:white;color:black;font:12pt/1.5 Georgia,serif}body>*:not(#homework){display:none!important}#homework{max-width:none;margin:0;padding:0}#homework button,#back-to-lesson{display:none}#homework section{break-inside:avoid;padding:0;border:0}#homework section::after{content:'';display:block;height:32mm;background:repeating-linear-gradient(to bottom,transparent 0 7mm,#aaa 7mm 7.2mm)}}
 </style>
 </head>
 <body>
@@ -49,11 +49,12 @@ button[type=submit],#next{background:var(--teal);color:white}button:disabled{opa
 </main>
 <aside id="homework"><h2>Домашняя работа</h2>
 <p>Запишите расчёт и объясните, почему вывод верен. Все суммы — в тысячах рублей. Раз в год сначала начисляют проценты на остаток, затем вносят платёж. Комиссий нет.</p>
-<section><h3>1. Через день</h3><p>Кредит 600. Ставки по годам 10%, 15%, 5%. По плану А после первых двух платежей останется 400 и 150, по плану Б — 350 и 250. Последний платёж закрывает долг. Какой план дешевле и на сколько? При какой ставке третьего года расходы сравняются?</p></section>
-<section><h3>2. Через неделю</h3><p>Кредит 900. Ставки 10%, 20%, 5%. Каждый год основной долг уменьшается на сумму от 200 до 400 включительно. После третьего платежа долг погашен. Найдите наименьшую сумму платежей. Докажите нижнюю границу и предъявите график, на котором она достигается.</p></section>
+<section id="later" tabindex="-1"><h3>1. Через день</h3><p>Кредит 600. Ставки по годам 10%, 15%, 5%. По плану А после первых двух платежей останется 400 и 150, по плану Б — 350 и 250. Последний платёж закрывает долг. Какой план дешевле и на сколько? При какой ставке третьего года расходы сравняются?</p></section>
+<section id="week" tabindex="-1"><h3>2. Через неделю</h3><p>Кредит 900. Ставки 10%, 20%, 5%. Каждый год основной долг уменьшается на сумму от 200 до 400 включительно. После третьего платежа долг погашен. Найдите наименьшую сумму платежей. Докажите нижнюю границу и предъявите график, на котором она достигается.</p></section>
 <button id="print">Печать домашней работы</button>
+<a id="back-to-lesson" href="#lesson" hidden>К задаче занятия</a>
 </aside>
-<aside><details><summary>Учителю · сценарий и ключи</summary>
+<aside id="teacher-panel"><details><summary>Учителю · сценарий и ключи</summary>
 <p>Дайте 90 секунд на первый шаг. Спросите, какое число в строке таблицы обозначает долг до начисления. Зафиксируйте, кто первым предложил сравнить суммы процентов. В третьей задаче сначала попросите восстановить остатки из сумм погашения.</p>
 <p>Обозначьте остатки после платежей D₁, D₂, D₃ = 0. За год платёж равен Dₖ₋₁(1 + rₖ) − Dₖ, где ставка выражена в долях. После сложения останутся первоначальная сумма и проценты на три начальных остатка.</p>
 <p>Домашняя 1. А: 600 + 60 + 60 + 7,5 = 727,5. Б: 600 + 60 + 52,5 + 12,5 = 725. Б дешевле на 2,5. При ставке r процентов разность А − Б равна 7,5 − r, равенство при 7,5%.</p>
@@ -102,13 +103,39 @@ try{
 function save(){try{sessionStorage.setItem(key,JSON.stringify(state));}catch{}}
 function totals(){const rate=Number(byId('sketch').value);byId('rate').textContent=rate+'%';
   byId('costs').textContent='Общая выплата А: '+(1172+3*rate)+'. Общая выплата Б: '+(1184+2*rate)+'.';}
-const teacher=document.querySelector('aside details');
+const teacher=document.querySelector('#teacher-panel details');
+const taskFragments=['lesson','boundary','transfer'];
+function openFragment(){
+  const fragment=location.hash.slice(1);
+  const homework=fragment==='later'||fragment==='week';
+  document.querySelector('main').hidden=homework;
+  byId('teacher-panel').hidden=homework;
+  for(const name of ['later','week'])byId(name).hidden=homework&&name!==fragment;
+  byId('back-to-lesson').hidden=!homework;
+  if(homework){
+    teacher.open=false;
+    byId(fragment).focus();
+  }else{
+    const index=taskFragments.indexOf(fragment);
+    if(index>=0){
+      state.index=index;
+      if(teacher.open&&!state.records[index].done)state.records[index].keys=true;
+      save();
+    }
+  }
+  show();
+}
+function followTask(){
+  if(taskFragments.includes(location.hash.slice(1)))history.replaceState(null,'','#'+(taskFragments[state.index]||'summary'));
+}
+window.addEventListener('hashchange',openFragment);
 function show(){
   const i=state.index;const end=i===tasks.length;
   byId('task').hidden=end;byId('summary').hidden=!end;
   if(end){
     byId('results').replaceChildren(...state.records.map((r,j)=>{const li=document.createElement('li');
-      li.textContent=tasks[j].title+' — '+(r.independent?'верно с первой попытки самостоятельно':'верно после повторной попытки или помощи')+'.';return li;}));return;
+      const outcome=r.done?(r.independent?'верно с первой попытки самостоятельно':'верно после повторной попытки или помощи'):(r.attempts?'пока не решена':'не проверена');
+      li.textContent=tasks[j].title+' — '+outcome+'.';return li;}));return;
   }
   const t=tasks[i],r=state.records[i];byId('progress').textContent='Задача '+(i+1)+' из '+tasks.length;
   byId('heading').textContent=t.title;byId('intro').textContent=t.intro;byId('caption').textContent=t.caption;
@@ -157,9 +184,11 @@ byId('sketch').addEventListener('input',totals);
 byId('reason').addEventListener('input',()=>{state.records[state.index].reason=byId('reason').value;save();});
 teacher.querySelector('summary').addEventListener('click',()=>{const r=state.records[state.index];if(!teacher.open&&r&&!r.done){r.keys=true;save();}});
 byId('next').addEventListener('click',()=>{state.index++;if(teacher.open&&state.records[state.index])state.records[state.index].keys=true;
-  save();show();byId(state.index===tasks.length?'finalTitle':'heading').focus();});
-byId('restart').addEventListener('click',()=>{state=fresh();teacher.open=false;save();show();byId('heading').focus();});
-byId('print').addEventListener('click',()=>window.print());show();
+  save();followTask();show();byId(state.index===tasks.length?'finalTitle':'heading').focus();});
+byId('restart').addEventListener('click',()=>{state=fresh();teacher.open=false;
+  if(location.hash==='#summary')history.replaceState(null,'','#lesson');
+  save();show();byId('heading').focus();});
+byId('print').addEventListener('click',()=>window.print());openFragment();
 </script>
 </body>
 </html>

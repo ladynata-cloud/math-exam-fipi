@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Сумма двух хорд · Профиль №17 · MathExam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#152f31;font:17px/1.55 system-ui,sans-serif}main,nav{max-width:1060px;margin:auto;padding:0 18px}
+nav{display:flex;gap:22px;margin-block:14px;flex-wrap:wrap}a{color:#125b5c}header{margin:26px 0 16px}header p{margin:4px 0;color:#526466}
+h1,h2,h3,p{margin:0 0 10px}h1{font:600 clamp(32px,5vw,54px)/1.1 Georgia,serif;letter-spacing:-.03em}h2{font:600 clamp(23px,3vw,32px)/1.18 Georgia,serif}h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}button,select{border:1px solid #829798;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}button:hover,button:focus-visible{background:#dff4ef}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #186aab;outline-offset:2px}
+button.primary{background:#146463;color:white;border-color:#146463}button[disabled]{opacity:.55;cursor:default}button[aria-pressed=true]{background:#d3ebe5;border-color:#146463;font-weight:650}button[aria-current=step]{color:white;background:#203e42}
+#tabs,.bar,.pointpad{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1.13fr 1fr;gap:14px;margin:14px 0}.card,details{background:white;border:1px solid #c4d2cc;border-radius:13px;padding:clamp(13px,2.4vw,22px);margin-bottom:12px;min-width:0}
+#stage,.svgBoard{background:#f1f7f4;width:100%;height:auto;border-radius:11px}#stage .node{cursor:pointer}svg text{font:600 16px system-ui,sans-serif;fill:#16393e;paint-order:stroke;stroke:#f1f7f4;stroke-width:4px;stroke-linejoin:round}svg .given{stroke:#244b50;stroke-width:2.1;fill:none}svg .aux{stroke:#ac512b;stroke-width:2.7;fill:none;stroke-dasharray:9 4}svg .rotate{stroke:#a8522d;stroke-width:2;fill:none;stroke-dasharray:4 4}svg .circ{stroke:#749b92;stroke-width:1.8;fill:none}svg .moving{animation:stroke-in .55s ease-out both}@keyframes stroke-in{from{opacity:.2}to{opacity:1}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.muted,small,.tag{color:#435f5e}.tag{font-size:.92rem}.banner{border-left:4px solid #3a7a72;background:#eff7f2;padding:8px 12px;border-radius:3px;margin:8px 0}.prompt{font-weight:650}.pointpad{margin:7px 0}#answers label{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0 12px 10px 0;font-weight:650}input[type=text]{min-width:0;width:8.5em;max-width:100%;padding:6px 9px;border:1px solid #829798;border-radius:6px}textarea{width:100%;min-height:83px;padding:8px;border:1px solid #829798;border-radius:8px}#proofBox{margin-top:12px}#record,#transferRecord{overflow-wrap:anywhere;white-space:pre-wrap}#angleFigure{max-width:440px;display:block;margin:auto}#angleLab .bar label{display:flex;flex-direction:column}#angleLab details{margin:10px 0}#angleLab output{display:block}.note{font-size:.93rem;margin:8px 0}
+details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bottom:12px}ol,ul{padding-left:24px;margin:7px 0}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;margin:0 .1em}.frac>span:first-child{border-bottom:1.6px solid}#printCard,[hidden]{display:none!important}
+@media(max-width:710px){.grid{display:block}nav{gap:13px}main,nav{padding:0 12px}header{margin:18px 0 12px}.card{margin-bottom:10px}}
+@media print{@page{size:A4;margin:17mm}body{background:white;font-size:13pt}nav,main{display:none!important}#printCard{display:block!important}#printCard svg{width:78%;max-height:100mm}#printCard p{margin:12px 0}#printCard .space{height:35mm;border-bottom:1px solid #aaa}}
+</style><link rel="canonical" href="https://mathexam.space/exam-lab/profile17.html">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head><body>
+<nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></nav>
+<main><header><p>ЕГЭ профиль · №17 · Планиметрия</p><h1>Сумма двух хорд</h1></header>
+<div id="tabs" aria-label="Выберите задачу"></div>
+<div class="grid"><section class="card"><h2 id="name"></h2><p id="condition"></p>
+<svg id="stage" viewBox="0 0 400 305" role="img" aria-label="Геометрический чертёж. Точки также доступны кнопками под рисунком."></svg>
+<p id="figNote" class="note muted"></p><div class="bar"><button id="copy">Скопировать карточку для доски</button><button id="print">Печать условия</button></div><p id="copyMsg" role="status"></p><textarea id="copyText" aria-label="Текст для доски" readonly hidden></textarea></section>
+<section class="card"><h2>Первый ход</h2><p id="movePrompt"></p>
+<div class="bar" id="tools"></div>
+<div id="work"><p id="pick" class="prompt"></p><div id="pad" class="pointpad"></div>
+<div id="params" hidden><label>Угол поворота <select id="angle"><option value="60">+60°</option><option value="-60">−60°</option><option value="120">+120°</option><option value="-120">−120°</option></select></label></div>
+<div class="bar"><button id="apply" class="primary">Построить</button><button id="clearSel">Снять выбор</button></div></div>
+<div id="ownBox" hidden><label for="own">Какой факт или построение вы используете?</label><textarea id="own" maxlength="900"></textarea><button id="ownSave" class="primary">Записать первый ход</button></div>
+<p id="moveMsg" class="banner" aria-live="polite">Попробуйте построение или запишите свою идею.</p>
+<button id="hint" disabled>Наводящий вопрос</button><p id="hintText" aria-live="polite"></p></section></div>
+<section class="card" id="proofBox" hidden><h2>Доказательство и расчёт</h2><p id="proofAsk"></p>
+<label for="proof">Запишите довод или проговорите его преподавателю.</label><textarea id="proof" maxlength="2200"></textarea>
+<label><input id="oral" type="checkbox"> Обоснование дано устно</label>
+<div id="answers"></div><button id="check" class="primary">Проверить длины</button><p id="feedback" aria-live="polite"></p></section>
+<section class="card"><h3>Моя попытка</h3><p id="record"></p><button id="retry">Попробовать ещё раз</button></section>
+<details class="card" id="angleLab"><summary>Новая задача · когда перестаёт работать сумма?</summary>
+<p>BM = CM = 4. По другую сторону от M относительно прямой BC построили равносторонний треугольник BAC. Угол BMC теперь может меняться.</p>
+<p>При угле 60° найдите AM². При каких углах из интервала (0°; 180°) верно AM = BM + CM? Докажите, что нашли все возможности.</p>
+<label for="transferProof">Ваш первый ход и обоснование</label><textarea id="transferProof" maxlength="1800"></textarea>
+<div class="bar"><label>AM² при 60° <input id="transferSquare" type="text" inputmode="decimal"></label>
+<label>Угол равенства, ° <input id="transferAngle" type="text" inputmode="decimal"></label></div>
+<button id="transferCheck" class="primary">Проверить числа</button>
+<p id="transferResult" role="status"></p>
+<details id="angleModel"><summary>Исследовать на чертеже (помощь)</summary>
+<label>Угол BMC <input id="theta" type="range" min="1" max="179" value="90" step="1"></label>
+<output id="measure" for="theta"></output>
+<svg id="angleFigure" viewBox="0 0 310 235" class="svgBoard" role="img" aria-label="Два треугольника с общей стороной BC"></svg></details>
+<details id="angleKey"><summary>Сверить доказательство (помощь)</summary>
+<p>Обозначим середину BC через O. Точки A, O и M лежат на серединном перпендикуляре, O находится между A и M. При угле 60° оба треугольника равносторонние со стороной 4. Поэтому AM = 4√3 и AM² = 48.</p>
+<p>Пусть x — половина угла BMC. Тогда BO = 4 sin x, OM = 4 cos x, AO = √3 · BO. Складывая высоты, получим AM = 4(cos x + √3 sin x) = 8 cos(x − 60°). На интервале 0° &lt; x &lt; 90° косинус в последней формуле равен единице ровно при x = 60°. Искомый угол BMC равен 120°.</p>
+<p>Только при этом угле противоположные углы BMC и BAC в сумме дают 180° и можно применить теорему Птолемея. При угле 60° четыре точки не лежат на одной окружности.</p></details>
+<p class="note muted" id="transferRecord"></p></details>
+<details id="teacher"><summary>Преподавателю · сценарий и проверка</summary>
+<p>Дайте ученику минуту на собственный первый ход. Попросите показать на рисунке, какие длины он хочет собрать в один отрезок. Выдавайте по одному наводящему вопросу по запросу.</p>
+<p>На переносе уберите предыдущий рисунок. Спросите, какой факт новой задачи заменяет условие о точках одной окружности. Для отложенной проверки отправьте распечатку выбранного дня без ключа.</p>
+<p>Оцените отдельно первый ход, точность чисел и полноту доказательства. Для доказательства поставьте 2 за непрерывную цепочку, 1 за верную идею с пробелом, 0 при отсутствии обоснования. Устное обоснование оценивается так же.</p>
+<button id="keyBtn">Открыть решение текущей задачи (учтётся помощь)</button><div id="key" hidden></div>
+<label>Оценка доказательства преподавателем <select id="grade"><option value="">Ещё не проверено</option><option value="0">0 · обоснование отсутствует</option><option value="1">1 · остался пробел</option><option value="2">2 · полное доказательство</option></select></label>
+</details>
+</main><section id="printCard"></section>
+<script>
+'use strict';
+const tasks=[
+{id:'lesson',tab:'Лаборатория',name:'Соберите два отрезка в один',lab:true,n:['A','B','C','M'],u:3,v:5,
+q:'Докажите, что AM = BM + CM. Найдите AM и BC.'},
+{id:'transfer',tab:'Перенос',name:'Треугольник снаружи',lab:false,n:['S','P','R','Q'],u:7,v:8,
+q:'Докажите, что QS = QP + QR. Найдите QS и PR.'},
+{id:'later',tab:'Через 1–3 дня',name:'Восстановите неизвестную хорду',lab:true,n:['D','K','L','T'],u:8,v:7,reverse:true,
+q:'Докажите связь между TK, TL и TD. Найдите TL и KL.'},
+{id:'week',tab:'Через неделю',name:'Где заканчивается второй отрезок?',lab:false,n:['F','U','V','W'],u:5,v:16,
+q:'Докажите, что четыре вершины лежат на одной окружности. Найдите WF и UV и обоснуйте оба вычисления.'}];
+const by=id=>document.getElementById(id), ids=['A','B','C','M'];
+const idx=k=>ids.indexOf(k), letter=k=>task.n[idx(k)];
+function condition(t){const [a,b,c,m]=t.n,s=t.u+t.v;
+ if(t.lab)return 'В окружность вписан равносторонний треугольник '+a+b+c+'. Точка '+m+' лежит на меньшей дуге '+b+c+' между её концами. '+m+b+' = '+t.u+', '+(t.reverse?m+a+' = '+s:m+c+' = '+t.v)+'. '+t.q;
+ return 'В треугольнике '+b+m+c+' угол '+b+m+c+' равен 120°, '+m+b+' = '+t.u+', '+m+c+' = '+t.v+'. По другую сторону прямой '+b+c+' от '+m+' построен равносторонний треугольник '+b+a+c+'. '+t.q;}
+const storage='mathexam.profile17.chords.v1';
+const blank=()=>({moves:0,tries:0,hints:0,key:false,usedHint:false,initialMove:null,first:'',last:'',proof:'',oral:false,numbers:[],solved:false,lastCheck:'',replays:0,construction:null,own:'',grade:'',outcome:''});
+function readSaved(){
+ try{return JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{return {}}
+}
+let saved=readSaved();
+let task,s,tool,sel=[],coords;let arcAnim=0;
+function persist(){
+ const latest=readSaved();
+ const prior=latest[task.id];
+ if(prior?.initialMove)s.initialMove=prior.initialMove;
+ if(prior?.key)s.key=true;
+ if(prior?.usedHint)s.usedHint=true;
+ saved={...saved,...latest,[task.id]:s};
+ try{localStorage.setItem(storage,JSON.stringify(saved))}catch{}
+}
+function syncCurrent(){
+ const latest=readSaved()[task.id];
+ if(latest)Object.assign(s,latest);
+}
+for(const event of ['click','input','change'])document.addEventListener(event,syncCurrent,true);
+function load(){task=tasks.find(t=>t.id===location.hash.slice(1))||tasks[0];s=readSaved()[task.id]||saved[task.id]||blank();saved[task.id]=s;
+ if(s.hints)s.usedHint=true;
+ if(!Object.hasOwn(s,'initialMove')) s.initialMove=(s.first||s.replays)?{unknown:true}:null;
+ by('tabs').replaceChildren(...tasks.map(t=>{const b=document.createElement('button');b.textContent=t.tab;b.setAttribute('aria-current',t===task?'step':'false');b.onclick=()=>{location.hash=t.id};return b}));
+ by('name').textContent=task.name;by('condition').textContent=condition(task);
+ by('movePrompt').textContent='Поверните точку вокруг выбранного центра'+(task.lab?'':', проведите окружность через три точки')+' или предложите свой способ.';
+ by('proofAsk').textContent=task.q;by('proof').value=s.proof;by('oral').checked=s.oral;by('grade').value=s.grade||'';by('own').value=s.own;by('feedback').textContent=s.lastCheck;by('copyMsg').textContent='';by('copyText').hidden=true;
+ by('hintText').textContent=s.hints?hints()[s.hints-1]:'';by('teacher').open=false;
+ by('moveMsg').textContent=s.last||'Попробуйте построение или запишите свою идею.';by('key').hidden=!s.key;by('key').innerHTML=s.key?solution():'';
+ buildAnswers();setTool('rotate');refresh();draw();}
+function points(){const {u,v}=task,a=Math.sqrt(u*u+u*v+v*v),x=(u*u-v*v+a*a)/(2*a),y=-Math.sqrt(u*u-x*x);
+ return {A:[.5,Math.sqrt(3)/2],B:[0,0],C:[1,0],M:[x/a,y/a]};}
+function rot(p,c,deg){const a=deg*Math.PI/180,x=p[0]-c[0],y=p[1]-c[1];return [c[0]+x*Math.cos(a)-y*Math.sin(a),c[1]+x*Math.sin(a)+y*Math.cos(a)]}
+function world(p){return [200+(p[0]-.5)*193,196-p[1]*193];}
+function line(p,q,cls){const [x,y]=world(p),[xx,yy]=world(q);return '<line class="'+cls+'" x1="'+x+'" y1="'+y+'" x2="'+xx+'" y2="'+yy+'"/>'}
+function diagram(c=null,selected=[],f=1){coords=points();const {A,B,C,M}=coords;let out='';
+ if(task.lab||c?.type==='circle'){const [x,y]=world([.5,Math.sqrt(3)/6]);out+='<circle class="circ" cx="'+x+'" cy="'+y+'" r="'+193/Math.sqrt(3)+'"/>';}
+ for(const [p,q] of [[A,B],[B,C],[C,A],[B,M],[M,C]])out+=line(p,q,'given');
+ if(task.lab||c)out+=line(A,M,task.lab?'given':'aux');
+ if(!task.lab){const d1=Math.atan2(B[1]-M[1],B[0]-M[0]),d2=Math.atan2(C[1]-M[1],C[0]-M[0]);const [p,q]=world(M),r=17;
+ out+='<path class="circ" d="M '+(p+r*Math.cos(d1))+' '+(q-r*Math.sin(d1))+' A '+r+' '+r+' 0 0 1 '+(p+r*Math.cos(d2))+' '+(q-r*Math.sin(d2))+'"/>';}
+ let vb=[0,0,400,305];
+ if(c?.type==='rotate'){const p=coords[c.source],center=coords[c.center],target=rot(p,center,c.deg*f),[x,y]=world(target),end=world(rot(p,center,c.deg));const minX=Math.min(0,end[0]-24),minY=Math.min(0,end[1]-24);
+ vb=[minX,minY,Math.max(400,end[0]+35)-minX,Math.max(305,end[1]+30)-minY];
+ out+=line(center,target,'rotate')+line(p,target,'aux')+'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ab4b28"/><text x="'+(x+8)+'" y="'+(y+13)+'">X</text>';
+ }
+ const offsets={A:[8,-5],B:[-20,0],C:[9,0],M:[6,19]};
+ for(const k of ids){const [x,y]=world(coords[k]),[dx,dy]=offsets[k];out+='<g class="node" data-p="'+k+'"><circle cx="'+x+'" cy="'+y+'" r="11" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="'+(selected.includes(k)?7:4)+'" fill="'+(selected.includes(k)?'#ab4b28':'#174e51')+'"/><text x="'+(x+dx)+'" y="'+(y+dy)+'">'+letter(k)+'</text></g>';}
+ return {out,vb:vb.join(' ')};}
+function draw(f=1){const d=diagram(s.construction,sel,f),el=by('stage');el.innerHTML=d.out;el.setAttribute('viewBox',d.vb);
+ by('figNote').textContent=s.construction?.type==='rotate'?'Штриховой отрезок соединяет исходную точку и её образ X.':(s.construction?.type==='circle'?'Окружность построена. Обоснуйте принадлежность четвёртой точки.':'Рисунок дан для поиска идеи. Длины обоснуйте вычислением.');}
+function animate(){const id=++arcAnim,begin=performance.now();draw(0);if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw();return}
+ function frame(t){if(id!==arcAnim)return;let f=Math.min(1,Math.max(0,(t-begin)/390));draw(f);if(f<1)requestAnimationFrame(frame)}requestAnimationFrame(frame);}
+function setTool(next){tool=next;sel=[];by('ownBox').hidden=next!=='own';by('work').hidden=next==='own';by('params').hidden=next!=='rotate';by('tools').replaceChildren();
+ for(const [k,txt] of [['rotate','Поворот'],['circle','Окружность'],['own','Свой способ']]){if(k==='circle'&&task.lab)continue;let b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-pressed',k===tool);b.onclick=()=>{setTool(k);draw()};by('tools').append(b)}picks();}
+function picks(){by('pad').replaceChildren();for(const k of ids){let b=document.createElement('button');b.textContent=letter(k);b.setAttribute('aria-pressed',sel.includes(k));b.onclick=()=>choose(k);by('pad').append(b)}
+ let prompt=tool==='circle'?'Укажите три точки':sel.length===0?'Выберите точку, которую повернёте':sel.length===1?'Выберите центр поворота':'Точка '+letter(sel[0])+', центр '+letter(sel[1]);by('pick').textContent=prompt+(tool==='circle'&&sel.length?' · '+sel.map(letter).join(', '):'');by('apply').disabled=sel.length!==(tool==='circle'?3:2);}
+function choose(k){if(tool==='own')return;if(sel.includes(k))sel.splice(sel.indexOf(k),1);else if(sel.length<(tool==='circle'?3:2))sel.push(k);picks();draw();}
+by('stage').onclick=e=>{const node=e.target.closest('[data-p]');if(node)choose(node.dataset.p)};
+by('clearSel').onclick=()=>{sel=[];picks();draw()};
+function firstMoveReport(){
+ const first=s.initialMove;
+ if(!first)return 'Первый ход пока не записан. ';
+ if(first.unknown)return 'Первоначальный ход в старой записи неизвестен. ';
+ return 'Первоначальный ход '+(first.afterKey?'после открытия ключа':'до открытия ключа')+' — '+first.text+'. ';
+}
+function commitMove(msg,desc,original=desc){
+ if(!s.initialMove)s.initialMove={text:original,afterKey:!!s.key};
+ if(!s.moves)s.first=desc;s.moves++;s.last=msg;by('moveMsg').textContent=msg;persist();refresh()}
+by('apply').onclick=()=>{if(by('apply').disabled)return;
+ if(tool==='circle'){s.construction={type:'circle',points:[...sel]};draw();commitMove('Через выбранные три точки проходит окружность. Из каких двух углов следует, что четвёртая на ней?', 'окружность через '+sel.map(letter).join(', '));}
+ else {let [source,center]=sel,deg=Number(by('angle').value);s.construction={type:'rotate',source,center,deg};let m='Проверьте, какие данные отрезки стали смежными. Можно выбрать другие точки или записать своё обоснование.';if(source==='M'&&((center==='B'&&deg===60)||(center==='C'&&deg===-60)))m='Сопоставьте отрезки до и после поворота. Какие три точки лежат на одной прямой и почему?';
+ animate();commitMove(m,'поворот '+letter(source)+' вокруг '+letter(center)+' на '+deg+'°');}};
+by('ownSave').onclick=()=>{if(!by('own').value.trim()){by('moveMsg').textContent='Запишите свою идею в поле над кнопкой.';return} s.own=by('own').value.trim();commitMove('Ход записан. Примените его и обоснуйте каждый переход. Ваш довод проверит преподаватель.','собственный записанный ход',s.own);};
+function hints(){const [a,b,c,m]=task.n;return [task.lab?'Какая фигура на рисунке подсказывает угол, при котором поворот сохраняет длину и совмещает две вершины?':'Сложите угол 120° с углом равностороннего треугольника, противоположным ему. Что следует из суммы?', 'Поверните '+m+' вокруг '+b+' так, чтобы '+c+' перешла в '+a+'. Сравните '+m+'X, X'+a+' и данные отрезки.','Обоснуйте, что X лежит на отрезке '+m+a+'. Для расчёта основания примените теорему косинусов к углу 120°.'];}
+by('hint').onclick=()=>{if(!s.moves||s.hints>=3)return;s.usedHint=true;by('hintText').textContent=hints()[s.hints++];persist();refresh();};
+function buildAnswers(){let a=by('answers');a.replaceChildren();const [x,b,c,m]=task.n;[task.reverse?m+c:m+x,b+c].forEach((label,i)=>{let l=document.createElement('label');l.textContent=label;let input=document.createElement('input');input.type='text';input.inputMode='decimal';input.maxLength=25;input.id='num'+i;input.value=s.numbers[i]||'';input.oninput=()=>{s.numbers[i]=input.value;s.solved=false;s.lastCheck='';by('feedback').textContent='';persist();refresh()};l.append(input);a.append(l)});}
+function numeric(v){v=v.trim().replace(',','.');return /^\d+(?:\.\d+)?$/.test(v)?Number(v):NaN}
+by('check').onclick=()=>{const expected=[task.reverse?task.v:task.u+task.v,Math.sqrt(task.u**2+task.u*task.v+task.v**2)],got=[0,1].map(i=>numeric(by('num'+i).value));
+ if(got.some(v=>!Number.isFinite(v))){by('feedback').textContent='Заполните оба поля положительными числами.';return}
+ const needsProof=!s.proof.trim()&&!s.oral;if(needsProof){by('feedback').textContent='Добавьте обоснование или отметьте, что оно дано устно.';return}
+ s.tries++;s.solved=got.every((v,i)=>v===expected[i]);
+ if(s.solved)s.outcome=(s.key||s.usedHint||s.hints)?'Длины найдены с помощью.':(s.tries>1||s.replays||s.moves>1)?'Длины найдены после повторной попытки.':'Длины найдены без подсказок с первой попытки.';s.lastCheck=s.solved?'Обе длины верны. Обоснование ещё предстоит проверить преподавателю.':got[0]!==expected[0]?'Первая длина требует проверки. Уточните, какой отрезок равен сумме двух других.':'Проверьте вторую длину. Какой знак у косинуса угла между известными сторонами?';
+ by('feedback').textContent=s.lastCheck;persist();refresh();};
+by('oral').onchange=()=>{s.oral=by('oral').checked;s.grade='';by('grade').value='';persist();refresh()};
+by('grade').onchange=()=>{s.grade=by('grade').value;persist();refresh()};
+by('proof').oninput=()=>{s.proof=by('proof').value;s.grade='';by('grade').value='';persist();refresh()};
+function refresh(){by('proofBox').hidden=!s.moves;by('hint').disabled=!s.moves||s.hints===3;by('hint').textContent=s.hints===3?'Все вопросы открыты':'Наводящий вопрос';by('record').textContent=firstMoveReport()+'Построений и версий — '+s.moves+'. Подсказок — '+s.hints+'. Проверок длин — '+s.tries+'. '+(s.key?'Ключ открыт. ':'')+(s.replays?'Повторных прохождений — '+s.replays+'. ':'')+(s.solved?s.outcome:'')+(s.grade?' Оценка доказательства — '+s.grade+' из 2.':'');}
+by('retry').onclick=()=>{const n=s.replays+1,wasKey=s.key,initialMove=s.initialMove,usedHint=s.usedHint;Object.assign(s,blank(),{replays:n,key:wasKey,initialMove,usedHint});persist();load()};
+function frac(n,d){return '<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>'}
+function solution(){const [a,b,c,m]=task.n,u=task.u,v=task.v,d=Math.sqrt(u*u+u*v+v*v);
+ return '<h3>Ключ к текущему условию</h3><ol><li>'+(task.lab?'Вписанный угол '+b+m+c+' опирается на большую дугу '+b+c+' величиной 240°, значит, он равен 120°.':'Углы '+b+m+c+' и '+b+a+c+' равны 120° и 60°. Их вершины по разные стороны от '+b+c+', поэтому выпуклый четырёхугольник '+b+m+c+a+' вписан.')+
+ '</li><li>По теореме Птолемея в четырёхугольнике '+b+m+c+a+' имеем '+b+c+' · '+m+a+' = '+b+m+' · '+c+a+' + '+m+c+' · '+a+b+'. Стороны равностороннего треугольника равны. Сокращение даёт '+m+a+' = '+m+b+' + '+m+c+'.</li><li>Другой ход. На отрезке '+m+a+' отложим '+m+'X = '+m+b+'. Для этого хватает места: в треугольнике '+a+m+b+' угол при '+a+' опирается на часть меньшей дуги '+b+c+' и меньше 60°, тогда как угол при '+m+' равен 60°. Значит, угол при '+b+' больше 60°, а '+m+a+' &gt; '+m+b+'. Треугольник '+b+m+'X равносторонний. Поворот вокруг '+b+' на +60° на данном рисунке переводит '+m+' в X, а '+c+' в '+a+'; поэтому X'+a+' = '+m+c+'. Симметричный поворот вокруг '+c+' тоже подходит.</li><li>'+ (task.reverse?m+c+' = '+(u+v)+' − '+u+' = '+v:m+a+' = '+u+' + '+v+' = '+(u+v))+'. По теореме косинусов cos 120° = −'+frac(1,2)+', поэтому '+b+c+'² = '+u+'² + '+v+'² + '+u+' · '+v+' = '+d*d+', откуда '+b+c+' = '+d+'.</li></ol><p>Проверяйте порядок вершин при Птолемее или принадлежность X отрезку при повороте. Ссылка только на внешний вид рисунка оставляет пробел.</p>';}
+by('keyBtn').onclick=()=>{s.key=true;by('key').hidden=false;by('key').innerHTML=solution();persist();refresh()};
+function cardText(){return task.name+'\n'+condition(task)+'\nПервый ход: …\nДоказательство: …\nВычисления: …';}
+by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cardText());by('copyMsg').textContent='Карточка скопирована.'}catch{by('copyText').value=cardText();by('copyText').hidden=false;by('copyText').focus();by('copyText').select();by('copyMsg').textContent='Выделенный текст можно скопировать.'}};
+function printCard(){const svg=diagram(null).out;by('printCard').innerHTML='<h2>'+task.name+'</h2><p>'+condition(task)+'</p><svg viewBox="0 0 400 305" role="img" aria-label="Исходный чертёж">'+svg+'</svg><p>Первый ход</p><div class="space"></div><p>Доказательство и вычисления</p>'}
+by('print').onclick=()=>{printCard();window.print()};window.addEventListener('beforeprint',printCard);
+// The transfer belongs to the whole chord family and shares the existing progress record.
+const transfer=saved.angleTransfer||{proof:'',square:'',angle:'',model:false,key:false,first:null,checks:0,result:''};
+function saveTransfer(patch){
+ const latest=readSaved();
+ Object.assign(transfer,latest.angleTransfer,patch);
+ saved={...saved,...latest,angleTransfer:transfer};
+ try{localStorage.setItem(storage,JSON.stringify(saved))}catch{}
+}
+function transferSummary(){
+ by('transferResult').textContent=transfer.result;
+ const first=transfer.first;
+ by('transferRecord').textContent=first?'Первоначальная запись '+(first.help?'после помощи':'до помощи в этой задаче')+' — «'+first.proof+'». AM²: '+first.square+', угол: '+first.angle+'°. Проверок: '+transfer.checks+'.':'';
+}
+for(const [field,id] of [['proof','transferProof'],['square','transferSquare'],['angle','transferAngle']]){
+ by(id).value=transfer[field];
+ by(id).oninput=()=>{saveTransfer({[field]:by(id).value,result:''});transferSummary()};
+}
+function renderAngle(){
+ const theta=Number(by('theta').value), half=theta*Math.PI/360;
+ const radius=24, base=4*Math.sin(half), height=4*Math.cos(half), top=Math.sqrt(3)*base;
+ const x=155,y=23+radius*top;
+ const vertex=(name,px,py,dx,dy)=>'<circle cx="'+px+'" cy="'+py+'" r="3"/><text x="'+(px+dx)+'" y="'+(py+dy)+'">'+name+'</text>';
+ const a=[x,23],m=[x,y+radius*height],b=[x-radius*base,y],c=[x+radius*base,y];
+ by('angleFigure').innerHTML='<polygon class="given" points="'+[a,b,m,c].map(p=>p.join(',')).join(' ')+'"/><line class="given" x1="'+b[0]+'" y1="'+y+'" x2="'+c[0]+'" y2="'+y+'"/>'+vertex('A',...a,6,-3)+vertex('B',...b,-20,2)+vertex('C',...c,8,2)+vertex('M',...m,6,14);
+ by('measure').textContent=theta+'° · AM ≈ '+(top+height).toLocaleString('ru-RU',{minimumFractionDigits:3,maximumFractionDigits:3})+' · BM + CM = 8';
+}
+by('theta').oninput=renderAngle;
+function noteTransferHelp(){
+ const patch={};
+ if(by('angleModel').open)patch.model=true;
+ if(by('angleKey').open)patch.key=true;
+ saveTransfer(patch);
+}
+by('angleModel').ontoggle=noteTransferHelp;
+by('angleKey').ontoggle=noteTransferHelp;
+by('transferCheck').onclick=()=>{
+ const proof=by('transferProof').value.trim(),squareText=by('transferSquare').value,angleText=by('transferAngle').value;
+ const square=numeric(squareText),angle=numeric(angleText);
+ if(!Number.isFinite(square)||!Number.isFinite(angle)||!proof){
+   by('transferResult').textContent='Запишите свой ход и заполните оба числовых поля.';return;
+ }
+ noteTransferHelp();
+ const first=transfer.first||{proof,square:squareText,angle:angleText,help:transfer.model||transfer.key};
+ let result;
+ if(square!==48) result=square===64?'Вы использовали равенство AM = BM + CM. Проверьте сумму противоположных углов именно при 60°.':'При 60° сравните высоты двух равносторонних треугольников. В поле требуется квадрат длины.';
+ else if(angle!==120) result='Квадрат длины верен. Для равенства проверьте, когда два противоположных угла дают 180°.';
+ else result='Оба числа верны. Попросите преподавателя проверить, объяснили ли вы единственность угла.';
+ saveTransfer({proof,square:squareText,angle:angleText,first,checks:transfer.checks+1,result});transferSummary();
+};
+renderAngle();transferSummary();
+window.addEventListener('hashchange',()=>{arcAnim++;load()});load();
+</script></body></html>

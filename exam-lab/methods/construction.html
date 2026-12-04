@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как догадаться о дополнительном построении · Геометрия MathExam</title>
+<meta name="description" content="Десять геометрических задач с подвижными чертежами. Откройте, как середина, расстояние и прямой угол подсказывают дополнительное построение.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/construction.html">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f2f5ef;color:#19352e;font:18px/1.48 system-ui,sans-serif}
+main,nav{max-width:950px;margin:auto;padding:16px clamp(14px,4vw,36px)}nav,.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}nav{border-bottom:1px solid #bdcec5}
+a{color:#09594b;text-underline-offset:.18em}nav a,summary{display:inline-flex;align-items:center;min-height:44px}h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.13;margin:.3em 0}h2{font-size:clamp(1.3rem,4vw,1.8rem);line-height:1.2;margin:.5em 0}p{margin:.5em 0}.card{padding:clamp(14px,3vw,26px);border:1px solid #c1cfc3;border-radius:12px;background:white;margin:14px 0}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}.grid>*{min-width:0}.tag{color:#445e53;font-weight:650;font-size:.92em}
+svg{display:block;width:100%;height:auto;background:#f3f7f1;border-radius:12px}svg line,svg path,svg polyline{stroke-linecap:round;stroke-linejoin:round;fill:none}svg text{font:600 16px system-ui;paint-order:stroke;stroke:#f3f7f1;stroke-width:4px;stroke-linejoin:round}
+button,select,input,textarea{font:inherit;border:1px solid #799384;border-radius:7px;max-width:100%;color:inherit;background:white}
+button,select,input{min-height:44px;padding:.38em .6em}button{cursor:pointer}button.primary{color:white;background:#176453;border-color:#176453}button:disabled{opacity:.55;cursor:default}
+textarea{width:100%;padding:8px}input[type=range]{width:100%;padding:0;accent-color:#176453}input[type=text]{width:11em}label{display:block;font-weight:650;margin-top:8px}details{margin:.5em 0}summary{cursor:pointer;color:#115e4b;text-decoration:underline}details[open] summary{font-weight:bold}.reply{color:#674000;white-space:pre-line}.positive{color:#14644d}
+:focus-visible{outline:3px solid #9a4e00;outline-offset:3px}.steps{margin-top:20px;border-top:1px solid #ced8d0;padding-top:12px}small{font-size:.92em}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:8px}.card{margin:9px 0}main{padding-top:6px}svg{max-height:300px}}
+.printonly{display:none}@media print{.printonly{display:block}body{background:white;font-size:12pt}.card{border:none}.grid{display:block}section.card:last-of-type{display:none}nav,button,select,.controls,.steps,details,#record,.noprint{display:none!important}svg{width:85mm}textarea{min-height:6em}}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические методы</a><a href="../oge25.html">ОГЭ №25</a></nav>
+<main><h1>Как догадаться о дополнительном построении</h1>
+<label for="stage" class="noprint">Задача</label><select id="stage" class="noprint"></select>
+<section class="card"><span class="tag" id="phase"></span><h2 id="title"></h2><p id="given"></p><p class="printonly" id="printQ"></p>
+<div class="grid"><div><svg id="figure" viewBox="0 0 360 264" role="img"></svg>
+<div class="controls" id="experiment"><label for="slider" id="sliderLabel"></label><input id="slider" type="range"><output id="measure" for="slider"></output></div></div>
+<div class="controls"><label for="tool" id="moveLabel">Что добавите на чертёж?</label><select id="tool"></select>
+<div id="sidePick" hidden><label for="side">Середину какой стороны добавить?</label><select id="side"><option value="">Выберите сторону</option><option>AB</option><option>BC</option><option>CD</option><option>AD</option></select></div>
+<p><button class="primary" id="draw">Построить</button></p><p id="drawReply" class="reply" aria-live="polite"></p>
+<label for="reason">Почему это поможет?</label><textarea rows="3" id="reason" placeholder="Из условия я знаю… После построения получу…"></textarea>
+</div></div>
+<div class="steps"><label for="answer" id="question"></label>
+<form id="answerForm" class="row"><input id="answer" type="text" inputmode="text" autocomplete="off" required><button class="primary">Проверить число</button></form>
+<p id="feedback" aria-live="polite" class="reply"></p>
+<div class="row"><button id="hint">Наводящий вопрос</button><button id="repairBtn" hidden>Разобрать затруднение</button></div><p id="prompt" aria-live="polite"></p>
+<div id="repair" hidden class="card"><label for="mini" id="miniQuestion"></label><div class="row"><input id="mini" type="text"><button id="miniCheck">Проверить и вернуться</button></div><p id="miniReply" aria-live="polite"></p></div>
+</div></section>
+<section class="card"><p id="record" aria-live="polite"></p><div class="row"><button id="next">Следующая задача</button><button id="print">Печать условия</button></div>
+<details id="teacher"><summary>Репетитору</summary><p id="teacherQuestion"></p><p>Попросите ученика обосновать каждый переход. Свой способ можно оценить по устному или письменному решению.</p>
+<button id="key">Открыть решение этой задачи</button><p id="solution"></p>
+<label for="rating">Обоснование · оценка преподавателя</label><select id="rating"><option value="">Ещё не проверено</option><option>Пока нет обоснования</option><option>Остался пробел</option><option>Полное доказательство</option></select>
+</details><details><summary>Предварительные навыки</summary><p><a href="/school-discovery/labs/parallelogram-signs/index.html">Как распознать параллелограмм</a> · <a href="/geometry-course/atlas/pythagoras.html">Теорема Пифагора</a> · <a href="/geometry-course/atlas/parallelogram.html">Свойства диагоналей</a></p></details></section>
+</main><script>
+"use strict";
+const lessons = [
+ {id:"point", phase:"1 / 10 · Наблюдение", title:"Где кончается вторая половина?", given:"M — середина BC, AM = 3. На луче AM движется точка P. Поставьте её так, чтобы M делила пополам ещё один отрезок.", scene:"point", moves:["place","alt","own"], correct:"place", q:"Чему равно AP в найденном положении?", a:6, hint:"Следите за расстояниями слева и справа от M.", mini:["Если середина делит отрезок на две части по 4, какова вся длина?",8,"Сложите длины двух равных частей."], typical:{3:"Это одна половина AP. Сколько таких половин?"}, teacher:"Что нужно совместить при повороте на 180° вокруг M?", proof:"Нужное положение находится за M. Тогда MA = MP = 3, поэтому AP = AM + MP = 6. Поворот на 180° вокруг M переводит A в P, а B в C."},
+ {id:"turn", phase:"2 / 10 · Эксперимент", title:"Как перенести сторону в соседний треугольник?", given:"M — середина BC, AC = 7. Попробуйте сделать так, чтобы поворот вокруг M переводил AC в отрезок с концом B. Затем измените форму треугольника.", scene:"turn", moves:["alt","double","own"], correct:"double", q:"Какова длина образа AC при повороте?", a:7, hint:"Точка C переходит в B. Куда при этом попадает A?", mini:["Поворот переводит отрезок длины 11 в другой отрезок. Какова его длина?",11,"Поворот сохраняет расстояния."],teacher:"Какие отрезки остаются равными при любом положении вершины?", proof:"Продлим AM за M на MP = AM. Поворот на 180° переводит A в P и C в B. Следовательно, AC переходит в PB и PB = 7. То же следует из равенства треугольников AMC и PMB по двум сторонам и углу между ними."},
+ {id:"bound",phase:"3 / 10 · Признак метода",title:"Как оценить медиану по двум сторонам?",given:"В треугольнике ABC стороны AB = 9, AC = 5, M — середина BC. Поверните AC и понаблюдайте за AM. Какое число задаёт точную верхнюю границу длины медианы?",scene:"bound",moves:["alt","double","own"],correct:"double",q:"К какому числу может приблизиться AM?",a:7,hint:"Поместите 2 · AM, AB и копию AC в один треугольник.",mini:["В треугольнике две стороны равны 4 и 8. Какой суммы третья сторона строго меньше?",12,"Любая сторона треугольника меньше суммы двух других."],typical:{14:"Сумма ограничивает всю удвоенную медиану AP. Требуется длина AM."},teacher:"Почему граница точная? При каком взаимном положении сторон к ней приближаются?",proof:"Отразим A относительно M в P. В треугольнике ABP имеем BP = AC = 5, AP = 2 · AM. Поэтому 2 · AM < 9 + 5 = 14. При сближении лучей AB и AC вектор AP как сумма векторов AB и AC приближается по длине к 14, а AM к 7. Равенство потребовало бы вырожденного треугольника."},
+ {id:"rectangle",phase:"4 / 10 · С направляющим вопросом",title:"Медиана к гипотенузе",given:"В треугольнике ABC угол A прямой. Медиана AM равна 5. Как увидеть длину BC, достроив четырёхугольник?",scene:"rectangle",moves:["double","alt","own"],correct:"double",q:"Чему равна гипотенуза BC?",a:10,hint:"Какой параллелограмм получится, если один из его углов прямой?",mini:["У прямоугольника диагональ длины 8. Какова длина другой диагонали?",8,"Диагонали прямоугольника равны."],typical:{5:"AM — только половина одной из диагоналей."},teacher:"Почему достроенная фигура обязательно прямоугольник?",proof:"Продлим AM до P, взяв MP = AM. Диагонали AP и BC четырёхугольника ABPC делятся пополам в M, значит, это параллелограмм. Угол BAC прямой, поэтому ABPC — прямоугольник. Его диагонали равны, откуда BC = AP = 10."},
+ {id:"height",phase:"5 / 10 · С частичной подсказкой",title:"Как превратить две длины в прямоугольный треугольник?",given:"AB = AC = 13, BC = 10. Найдите высоту из A. Постройте линию, на которой будет лежать искомый отрезок.",scene:"height",moves:["bisB","alt","own"],correct:"alt",q:"Какова длина высоты?",a:12,hint:"В какой точке высота равнобедренного треугольника встречает основание?",mini:["Половина основания равна 3, боковая сторона равна 5. Чему равна высота?",4,"Вычтите 3² из 5² и извлеките квадратный корень."],typical:{5:"Это половина основания. Искомая высота — второй катет.",144:"Получен квадрат высоты. Нужна её длина."},teacher:"Откуда известно, что H — середина BC?",proof:"Опустим высоту AH. Прямоугольные треугольники ABH и ACH равны по гипотенузе и общему катету. Поэтому BH = HC = 5. По теореме Пифагора AH² = 13² − 5² = 144, значит, AH = 12."},
+ {id:"perpendicular",phase:"6 / 10 · Самостоятельно",title:"Прямой угол при медиане",given:"В треугольнике ABC медиана AM равна 4, сторона AB равна 6. Известно, что AB перпендикулярна AM. Найдите AC.",scene:"perpendicular",moves:["alt","double","own"],correct:"double",q:"Длина AC",a:10,hint:null,mini:["Катеты равны 8 и 6. Чему равен квадрат гипотенузы?",100,"Сложите квадраты обоих катетов."],typical:{8:"Это длина AP. Найдите сторону, в которую переходит AC при повороте."},teacher:"Где после построения видны оба известных катета?",proof:"Отразим A в точку P относительно M. Тогда BP = AC и AP = 8. Угол BAP прямой, следовательно, BP² = 6² + 8² = 100. Отсюда AC = 10."},
+ {id:"midpoints",phase:"7 / 10 · Метод спрятан",title:"Дорожка через участок",given:"Четырёхугольный участок ABCD имеет диагональ AC длины 14 м. Калитка E стоит посередине AB. Соедините её прямой дорожкой с серединой BC. Как узнать длину дорожки?",scene:"midpoints",moves:["diag","middle","own"],correct:"middle",q:"Длина дорожки в метрах",a:7,hint:null,mini:["Средняя линия треугольника параллельна стороне длины 20. Какова длина средней линии?",10,"Длина средней линии равна половине соответствующей стороны."],typical:{14:"AC — вся сторона большого треугольника. Сравните с ней дорожку."},teacher:"Какую часть исходного чертежа можно закрыть рукой?",proof:"Обозначим середину BC через G. В треугольнике ABC отрезок EG соединяет середины AB и BC. По теореме о средней линии EG параллелен AC и равен половине AC, то есть 7 м."},
+ {id:"bisector",phase:"8 / 10 · Выбор способа",title:"Как измерить расстояние до второго луча?",given:"Точка D на биссектрисе острого угла BAC. Расстояние от D до луча AB равно 4. Найдите расстояние от D до луча AC.",scene:"bisector",moves:["joinBC","feet","own"],correct:"feet",q:"Расстояние от D до луча AC",a:4,hint:null,mini:["В двух равных прямоугольных треугольниках соответствующий катет первого равен 6. Какова длина соответствующего катета второго?",6,"Соответствующие стороны равных треугольников равны."],teacher:"Почему расстояние измеряется именно этим отрезком?",proof:"Опустим перпендикуляры DX и DY на лучи AB и AC. Их основания лежат на лучах, поскольку углы BAD и DAC острые. Прямоугольные треугольники ADX и ADY равны по общей гипотенузе AD и равным острым углам при A. Отсюда DY = DX = 4."},
+ {id:"exam",phase:"9 / 10 · Задача уровня ОГЭ №25",title:"Площадь по двум сторонам и медиане",given:"В треугольнике ABC стороны AB и AC равны 13 и 15, медиана AM равна 7. Найдите площадь ABC. Обоснуйте, почему площадь найденного вами вспомогательного треугольника подходит для исходной фигуры.",scene:"exam",moves:["alt","double","own"],correct:"double",q:"Площадь ABC",a:84,hint:null,mini:["Два треугольника имеют общую высоту, а основания равны 7 и 14. Во сколько раз площадь второго больше площади первого?",2,"Площади относятся как основания при общей высоте."],typical:{42:"Это площадь половины исходного треугольника. Сравните площади ABM и ACM.",168:"Проверьте, где при вычислении площади появляется половина произведения основания и высоты."},teacher:"Какое построение даёт треугольник с тремя известными сторонами? Как связаны его площадь и исходная?",proof:"Отразим A относительно M в P. Тогда AP = 14, BP = AC = 15, AB = 13. Обозначим через H основание перпендикуляра из B к AP. Треугольник ABP остроугольный, так как 15² < 13² + 14². Пусть AH = x. Тогда 13² − x² = BH² = 15² − (14 − x)². Отсюда x = 5, BH = 12. Площадь ABP равна 14 · 12 ÷ 2 = 84. Треугольники ABM и ACM равновелики по равным основаниям BM и CM и общей высоте из A. Треугольники ABM и PBM также равновелики по равным основаниям AM и MP и общей высоте из B. Значит, ABC и ABP имеют удвоенную площадь ABM, то есть 84."},
+ {id:"transfer",phase:"10 / 10 · Перенос в новую фигуру",title:"Расстояние через четырёхугольник",given:"В выпуклом четырёхугольнике ABCD диагонали перпендикулярны. AC = 18, BD = 24. E — середина AB, F — середина CD. Найдите EF. Объясните, почему положение точки пересечения диагоналей не влияет на ответ.",scene:"transfer",moves:["diag","middle","own"],correct:"middle",q:"Длина EF",a:15,hint:null,mini:["Катеты вспомогательного прямоугольного треугольника равны 5 и 12. Чему равна гипотенуза?",13,"Сложите квадраты, затем извлеките корень."],typical:{30:"Вы использовали обе диагонали целиком. Проверьте, какие части диагоналей равны катетам.",21:"Вы сложили катеты. Искомый отрезок — гипотенуза."},teacher:"Можно соединить середины через середину ещё одной стороны. Какие углы наследуют эти отрезки?",proof:"Обозначим середину BC через G. В треугольниках ABC и BCD отрезки EG и GF являются средними линиями. Значит, EG параллелен AC и равен 9, GF параллелен BD и равен 12. Из перпендикулярности диагоналей следует, что угол EGF прямой. По теореме Пифагора EF² = 9² + 12² = 225 и EF = 15. Рассуждение использует только длины диагоналей и угол между ними."}
+];
+const $ = id => document.getElementById(id);
+const toolLabel = {place:"Зафиксировать положение P",alt:"Опустить высоту из A на BC",double:"Отразить A относительно M",bisB:"Провести биссектрису из B",middle:"Добавить ещё одну середину и провести отрезки",diag:"Провести обе диагонали",feet:"Опустить из D перпендикуляры к сторонам угла",joinBC:"Соединить B и C",own:"Записать своё построение"};
+const initial = () => ({move:"",first:"",own:"",reason:"",answer:"",replied:false,errors:0,help:false,key:false,solved:false,grade:"",corrected:false});
+let all = {};
+try { all = JSON.parse(localStorage.getItem("mx-construction-v1") || "{}") || {}; } catch {}
+let lesson, state;
+function persist() { try { localStorage.setItem("mx-construction-v1",JSON.stringify(all)); } catch {} }
+function number(text) {
+  const match=String(text).trim().replace(",",".").match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);
+  if (!match) return NaN;
+  return Number(match[1])/(match[2]===undefined?1:Number(match[2]));
+}
+const midpoint = (a,b) => a.map((v,i)=>(v+b[i])/2);
+const reflect = (a,m) => a.map((v,i)=>2*m[i]-v);
+const foot = (a,b,c) => {
+  const dx=c[0]-b[0],dy=c[1]-b[1],t=((a[0]-b[0])*dx+(a[1]-b[1])*dy)/(dx*dx+dy*dy);
+  return [b[0]+t*dx,b[1]+t*dy];
+};
+const distance = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
+function scene(id,value) {
+  const s=Math.sin(value*Math.PI/180),c=Math.cos(value*Math.PI/180),p={};
+  if (id==="midpoints" || id==="transfer") {
+    p.A=[-7,0]; p.C=[id==="transfer"?11:7,0]; p.B=[0,id==="transfer"?value:6]; p.D=[id==="transfer"?0:-1,id==="transfer"?value-24:-8];
+    p.E=midpoint(p.A,p.B);p.F=midpoint(p.C,p.D);p.G=midpoint(p.B,p.C);p.O=[0,0];return p;
+  }
+  if (id==="bisector") {
+    const k=Math.sqrt(3);p.A=[0,0];p.B=[9*k,9];p.C=[9*k,-9];p.D=[8,0];p.X=foot(p.D,p.A,p.B);p.Y=foot(p.D,p.A,p.C);return p;
+  }
+  if(id==="height"){
+    p.A=[0,12];p.B=[-5,0];p.C=[5,0];p.H=[0,0];p.M=p.H;
+    const t=13/(13+10);p.I=[0+5*t,12*(1-t)];return p;
+  }
+  p.A=[0,0];
+  switch(id){
+    case "point": p.M=[3,0];p.B=[1.6,2.7];break;
+    case "turn": p.M=[4,0];p.B=[8-7*c,7*s];break;
+    case "bound":p.B=[9,0];p.C=[5*c,5*s];p.M=midpoint(p.B,p.C);break;
+    case "rectangle":p.M=[5,0];p.B=[5+5*Math.cos(1.95),5*Math.sin(1.95)];break;
+    case "perpendicular":p.M=[4,0];p.B=[0,6];break;
+    case "exam":p.M=[7,0];p.B=[5,12];break;
+  }
+  p.C=p.C||reflect(p.B,p.M);p.P=id==="point"?[value,0]:reflect(p.A,p.M);
+  p.H=foot(p.A,p.B,p.C);p.K=foot(p.B,p.A,reflect(p.A,p.M));return p;
+}
+function renderFigure(blank=false){
+ const id=lesson.scene, t=blank&&id==="point"?4:Number($("slider").value), p=scene(id,t), svg=$("figure"), m=blank?"":state.move;
+ const fixed=id==="midpoints"||id==="transfer", angle=id==="bisector", height=id==="height";
+ const visible=new Set(fixed?["A","B","C","D","E"]:angle?["A","B","C","D"]:height?["A","B","C"]:["A","B","C","M"]);
+ if (fixed && m==="middle" && state.side){const [u,v]=state.side;p.G=midpoint(p[u],p[v]);}
+ if(id==="transfer")visible.add("F");
+ const edges=[],marks=[],square=[];
+ const add=(a,b,kind="shape")=>edges.push([a,b,kind]);
+ const aux=(a,b)=>{add(a,b,"aux");visible.add(a);visible.add(b);};
+ if(fixed){
+  add("A","B");add("B","C");add("C","D");add("D","A");
+  if(id==="transfer" || m==="diag"){add("A","C","guide");add("B","D","guide");}
+  if(id==="midpoints" && m!=="diag")add("A","C","guide");
+  if(id==="transfer"){square.push(["C","O","B"]);add("E","F","target");}
+  if(m==="middle"){aux("E","G");if(id==="transfer"){aux("G","F");if(["AD","BC"].includes(state.side))square.push(["E","G","F"]);}}
+  marks.push(["A","E",1],["E","B",1]);
+  if(id==="transfer")marks.push(["C","F",2],["F","D",2]);
+ } else if(angle){
+  add("A","B");add("A","C");add("A","D","guide");
+  if(m==="feet"){aux("D","X");aux("D","Y");square.push(["D","X","A"],["A","Y","D"]);}
+  if(m==="joinBC")aux("B","C");
+ } else {
+  add("A","B");add("A","C");add("B","C");
+  if(!height){add("A","M","guide");marks.push(["B","M",1],["M","C",1]);}
+  if(id==="rectangle")square.push(["B","A","C"]);
+  if(id==="perpendicular")square.push(["B","A","M"]);
+  if(id==="point"){add("A","P","aux");visible.add("P");}
+  if(m==="double" || (m==="place" && t===6)){aux("M","P");aux("P","B");aux("P","C");marks.push(["A","M",2],["M","P",2]);}
+  if(m==="alt"){aux("A","H");square.push(["A","H",distance(p.H,p.B)>0.001?"B":"C"]);
+    const v=p.C.map((x,i)=>x-p.B[i]),pos=(p.H[0]-p.B[0])*v[0]+(p.H[1]-p.B[1])*v[1];
+    if(pos<0)add("H","B","guide");else if(pos>v[0]*v[0]+v[1]*v[1])add("H","C","guide");
+  }
+  if(m==="bisB")aux("B","I");
+  if(id==="exam" && m==="double" && state.second){aux("B","K");square.push(["B","K","A"]);}
+ }
+ const pts=[...visible].map(n=>p[n]);
+ if(id==="point")pts.push([9,0]);
+ const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const scale=Math.min(284/Math.max(1,x1-x0),204/Math.max(1,y1-y0));
+ const xy=n=>[180+(p[n][0]-(x0+x1)/2)*scale,132-(p[n][1]-(y0+y1)/2)*scale];
+ function node(tag,attrs,parent=svg){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));parent.append(el);return el;}
+ svg.replaceChildren();svg.setAttribute("aria-label",lesson.given+" "+(m && m!=="own"?"Построение: "+toolLabel[m]+".":""));
+ const color={shape:"#243d38",guide:"#677e74",aux:"#b34c16",target:"#1a6283"};
+ function line(q,r,stroke,w=2,dash=""){const el=node("line",{x1:q[0],y1:q[1],x2:r[0],y2:r[1],stroke,"stroke-width":w});if(dash)el.setAttribute("stroke-dasharray",dash);}
+ edges.forEach(([a,b,k])=>line(xy(a),xy(b),color[k],k==="aux"?3:2,k==="guide"?"5 4":""));
+ const unit=(a,b)=>{const d=distance(a,b)||1;return [(b[0]-a[0])/d,(b[1]-a[1])/d];};
+ for(const [a,b,n] of marks){
+  const aa=xy(a),bb=xy(b),d=unit(aa,bb),h=midpoint(aa,bb);
+  for(let i=0;i<n;i++){const u=(i-(n-1)/2)*4, x=h[0]+u*d[0],y=h[1]+u*d[1];line([x-3*d[1],y+3*d[0]],[x+3*d[1],y-3*d[0]],"#37473d",1.6);}
+ }
+ for(const [a,o,b] of square){
+  const v=xy(o),l=unit(v,xy(a)),r=unit(v,xy(b));let k=8;
+  const l1=v.map((w,i)=>w+k*l[i]),r1=v.map((w,i)=>w+k*r[i]),c1=l1.map((w,i)=>w+k*r[i]);
+  node("polyline",{points:[l1,c1,r1].map(q=>q.join(",")).join(" "),stroke:"#304b40","stroke-width":1.5});
+ }
+ for(const n of visible){
+   const q=xy(n);let dx=q[0]>=180?9:-9,dy=q[1]>=132?16:-7;
+   if(n==="M"){dx=0;dy=20;}if(n==="P"&&id==="point"){dy=-8;dx=0;}
+   if(n==="H"||n==="K"){dx=n==="K"?-5:0;dy=19;}
+   if(n==="G"){dx=12;dy=-6;}if(n==="E"){dx=-10;dy=-6;}
+   node("circle",{cx:q[0],cy:q[1],r:3.2,fill:n==="P"||n==="G"?"#a23c12":"#223b33"});
+   const label=node("text",{x:q[0]+dx,y:q[1]+dy,"text-anchor":dx===0?"middle":dx>0?"start":"end",fill:"#20362e"});label.textContent=n==="K"?"H":n;
+ }
+ if(id==="point")$("measure").textContent="AM = 3  ·  MP = "+Math.abs(3-t).toLocaleString("ru-RU")+(t<3?" (P между A и M)":"");
+ if(id==="turn")$("measure").textContent="∠APB = "+t+"°"+(m==="double"?" · BP = "+distance(p.B,p.P).toFixed(1).replace(".",","):"");
+ if(id==="bound")$("measure").textContent="∠BAC = "+t+"° · AM ≈ "+distance(p.A,p.M).toFixed(2).replace(".",",");
+ if(id==="transfer")$("measure").textContent="От B до пересечения диагоналей: "+t;
+}
+function correctMove(m){
+ if(m!==lesson.correct)return false;
+ if(m==="place")return Number($("slider").value)===6;
+ if(m==="middle")return state.side==="BC" || (lesson.id==="transfer" && state.side==="AD");
+ return true;
+}
+function record(){
+ const first=state.first?state.first==="own"?"свой способ":toolLabel[state.first]:"ещё не записан";
+ const firstEvidence=!state.first?"":state.first==="own"?" · оценивает преподаватель":state.firstOK?state.firstHelp?" · после помощи":" · найден самостоятельно":" · обсудить выбор с преподавателем";
+ const count=lessons.filter(s=>all[s.id]?.solved).length;
+ $("record").textContent="Первый ход: "+first+(state.first==="middle"&&state.firstSide?" ("+state.firstSide+")":state.first==="place"?" (AP = "+state.firstPosition+")":"")+firstEvidence+". Число: "+(state.solved?"проверено":"ожидает решения")+". "+(state.help?"Использована помощь. ":state.errors?"Было исправление. ":"Без открытой помощи. ")+"Обоснование: "+(state.grade||"ожидает проверки")+". Числовых задач решено: "+count+" из 10.";
+}
+function feedback(){const correct=state.solved, raw=number(state.answer);$("feedback").textContent=!state.replied?"":correct?"Число верно. Обоснуйте построение и вычисление.":Number.isFinite(raw)?lesson.typical?.[raw]||"Проверьте, как связан найденный вами отрезок с искомой величиной.":"Введите одно число. Можно ввести десятичную или обыкновенную дробь.";$("feedback").className=correct?"positive":"reply";$("repairBtn").hidden=!(state.errors>0 && !correct);}
+function drawReply(){
+ const m=state.move;let t="";
+ if(m==="own")t="Сохранён свой способ. Запишите линии и доводы в поле обоснования. Их проверяет преподаватель.";
+ else if(m==="place" && Number($("slider").value)!==6)t="Сравните AP и AM, а также положение P относительно M.";
+ else if(m==="middle"&&!correctMove(m))t="Проверьте, даёт ли выбранная середина новую среднюю линию в нужном треугольнике.";
+ else if(m===lesson.correct)t="Построение показано. Какой новый факт теперь следует из условия?";
+ else if(m==="alt")t="Высота даёт прямой угол. Какие две длины или угла позволят использовать его здесь?";
+ else if(m==="bisB")t="Биссектриса делит угол B. Как из этого получить расстояние от A до BC?";
+ else if(m==="diag")t="Диагонали видны. Каким отрезком можно связать их с серединами сторон?";
+ else if(m==="joinBC")t="Отрезок BC соединяет лучи. Как получить именно расстояние от D до луча?";
+ $("drawReply").textContent=m?t:"";$("second").hidden=!(lesson.id==="exam"&&m==="double");$("second").textContent=state.second?"Убрать высоту к AP":"Провести из B высоту к AP";
+}
+function loadLesson(){
+ lesson=lessons.find(x=>x.id===location.hash.slice(1))||lessons[0];state=all[lesson.id]=Object.assign(initial(),all[lesson.id]);
+ $("stage").value=lesson.id;for(const [element,key] of [["phase","phase"],["title","title"],["given","given"],["question","q"],["teacherQuestion","teacher"],["printQ","q"]])$(element).textContent=lesson[key];
+ $("tool").replaceChildren(new Option("Выберите построение",""),...lesson.moves.map(m=>new Option(toolLabel[m],m)));
+ $("tool").value=state.move;$("sidePick").hidden=state.move!=="middle";$("side").value=state.side||"";$("draw").disabled=!state.move;
+ $("reason").value=state.reason;$("answer").value=state.answer;$("repair").hidden=true;$("mini").value="";$("miniReply").textContent="";$("prompt").textContent="";
+ $("solution").textContent=state.key?lesson.proof:"";$("key").disabled=!!state.key;$("teacher").open=false;$("rating").value=state.grade;
+ const ranges={point:[1,9,.5,4,"Положение P: расстояние AP"],turn:[25,75,1,45,"Измените положение стороны AC"],bound:[1,160,1,65,"Угол между AB и AC"],transfer:[5,19,1,9,"Сместите пересечение вдоль BD"]};
+ const config=ranges[lesson.id];$("experiment").hidden=!config;
+ if(config){let [min,max,step,v,label]=config;Object.assign($("slider"),{min,max,step,value:state.slider??v});$("sliderLabel").textContent=label;}
+ $("hint").hidden=!lesson.hint;$("next").hidden=lesson===lessons.at(-1);$("miniQuestion").textContent=lesson.mini[0];renderFigure();drawReply();feedback();record();
+}
+const second=document.createElement("button");second.id="second";second.type="button";$("drawReply").after(second);
+second.onclick=()=>{state.second=!state.second;persist();renderFigure();drawReply();};
+$("stage").replaceChildren(...lessons.map((s,i)=>new Option((i+1)+". "+s.title,s.id)));
+$("stage").onchange=()=>{location.hash=$("stage").value;};window.onhashchange=loadLesson;
+$("next").onclick=()=>{const n=lessons[lessons.indexOf(lesson)+1];if(n){location.hash=n.id;$("stage").focus();}};
+$("slider").oninput=()=>{state.slider=Number($("slider").value);persist();renderFigure();drawReply();};
+$("tool").onchange=()=>{$("sidePick").hidden=$("tool").value!=="middle";$("draw").disabled=!$("tool").value;};
+$("draw").onclick=()=>{
+ const m=$("tool").value;if(!m)return;
+ if(m==="own"&&!$("reason").value.trim()){ $("drawReply").textContent="Сначала запишите свой первый ход в поле ниже."; $("reason").focus();return;}
+ if(m==="middle"){if(!$("side").value){$("drawReply").textContent="Укажите сторону, середину которой хотите отметить.";$("side").focus();return;}state.side=$("side").value;}
+ const correct=correctMove(m);
+ if(!state.first){state.first=m;state.firstOK=correct;state.firstHelp=state.help;state.firstSide=state.side;state.firstPosition=Number($("slider").value);if(m==="own")state.own=$("reason").value.trim();}
+ state.move=m;
+ if(!correct&&m!=="own")state.errors++;
+ persist();renderFigure();drawReply();feedback();record();
+};
+$("reason").oninput=()=>{state.reason=$("reason").value;persist();};
+$("answer").oninput=()=>{state.answer=$("answer").value;state.replied=false;state.solved=false;persist();feedback();record();};
+$("answerForm").onsubmit=e=>{
+ e.preventDefault();if(!state.first){$("feedback").textContent="Сначала предложите построение или запишите свой способ.";return;}
+ state.replied=true;state.solved=number(state.answer)===lesson.a;
+ if(!state.solved)state.errors++;persist();feedback();record();
+};
+$("hint").onclick=()=>{state.help=true;$("prompt").textContent=lesson.hint;persist();record();};
+$("repairBtn").onclick=()=>{state.help=true;$("repair").hidden=false;$("mini").focus();persist();record();};
+$("miniCheck").onclick=()=>{if(number($("mini").value)!==lesson.mini[1]){$("miniReply").textContent=lesson.mini[2];return;}state.corrected=true;$("repair").hidden=true;$("prompt").textContent="Промежуточный шаг верен. Теперь вернитесь к исходному условию и пересчитайте ответ.";$("answer").focus();persist();record();};
+$("key").onclick=()=>{state.key=true;state.help=true;$("solution").textContent=lesson.proof;$("key").disabled=true;persist();record();};
+$("rating").onchange=()=>{state.grade=$("rating").value;persist();record();};
+window.addEventListener("beforeprint",()=>renderFigure(true));window.addEventListener("afterprint",()=>renderFigure());
+$("print").onclick=()=>window.print();loadLesson();
+</script></body></html>
