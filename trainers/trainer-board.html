@@ -712,6 +712,7 @@
     function controlLabel(){const holder=controlHolder();return holder?.role==='student'?'Ученик':'Учитель'}
     function closeTextEditor(){editor.classList.add('hidden');editor.value='';textPoint=null}
     function updateControlUi(){
+      $('copyStudentLink').disabled=!studentLink.value;
       if(vprControlTransfer&&(shared.socket!==vprControlTransfer.socket||shared.roomId!==vprControlTransfer.room||!shared.connected||shared.roomError))vprControlTransfer.finish(false,false);
       const writable=canWrite()&&!vprControlTransfer,studentHasControl=controlHolder()?.role==='student';
       frame.inert=!writable;
@@ -1081,7 +1082,6 @@
     }
     function showStudentLink(value){
       studentLink.value=value;
-      $('copyStudentLink').disabled=!value;
       $('studentLinkFeedback').textContent='';
     }
     async function copyLink(){
@@ -1128,7 +1128,7 @@
       emitWriter('board:trainer-state-change',latestTrainerState)
     });
     $('openTrainer').onclick=()=>openTrainer();$('toggleTrainer').onclick=()=>setTrainerHidden(!lesson.classList.contains('hide-trainer'));$('toggleTrainerBoard').onclick=()=>setTrainerHidden(!lesson.classList.contains('hide-trainer'));retryTrainerRegistry.onclick=retryTrainerRegistryLoad;trainerUrl.onkeydown=e=>{if(e.key==='Enter')openTrainer()};document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>openTrainer(b.dataset.url));bg.onchange=()=>{if(shared.role!=='teacher'||!canWrite()||pendingHistory){bg.value=page().bg;return;}page().bg=bg.value;render();save();emit('board:bg-change',{bg:bg.value,pageIndex:state.current})};$('undo').onclick=undo;$('redo').onclick=redo;$('clear').onclick=clearPage;$('export').onclick=exportPng;$('prevSheet').onclick=()=>switchSheet(-1);$('nextSheet').onclick=()=>switchSheet(1);$('addSheet').onclick=addSheet;$('deleteSheet').onclick=delSheet;$('checkServer').onclick=checkServer;$('createRoom').onclick=()=>createRoom();$('continueRoom').onclick=()=>createRoom(true);$('connectRoom').onclick=connectRoom;$('copyStudentLink').onclick=copyLink;$('boardControlToggle').onclick=()=>controlToggle.click();controlToggle.onclick=()=>{if(vprControlTransfer)return;if(!roomReady()){boardMessage('Передать ход пока не удалось. Дождитесь восстановления связи с комнатой.');return;}const studentHasControl=controlHolder()?.role==='student';if(studentHasControl)shared.socket.emit('control:revoke',roomPayload());else return surrenderControl('control:grant')};releaseControl.onclick=()=>surrenderControl('control:release');bindBoardWriting();addEventListener('beforeunload',()=>{if(shared.role!=='student')persistLocalBoard()});
-    if(hasTeacherRoomMarker){removeTeacherTokenFromUrl();if(restoredTeacherRoomSession){replaceTeacherRoomUrl();shared.studentLink=makeStudentLink();showStudentLink(shared.studentLink)}}
+    if(hasTeacherRoomMarker){removeTeacherTokenFromUrl();if(restoredTeacherRoomSession){replaceTeacherRoomUrl();shared.studentLink=makeStudentLink();studentLink.value=shared.studentLink}}
     try{state.trainerUrl=normalizeTrainer(state.trainerUrl)}catch(_){state.trainerUrl='negative-numbers-line.html'}
     if(initialRole==='student'&&shared.roomId)document.body.classList.add('awaiting-room');
     $('guestRoomRetry').onclick=connectRoom;

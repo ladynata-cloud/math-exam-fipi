@@ -1236,3 +1236,12 @@ test('late clipboard denial after a room change leaves the new invitation alone'
     assert.deepEqual(f.errors, []);
   } finally { f.close(); }
 });
+
+test('a restored teacher can copy the existing invitation before creating another room', async () => {
+  const f = await createBoardFixture({ role: 'restored' });
+  try {
+    const input = f.w.document.getElementById('studentLink');
+    assert.equal(new URL(input.value).searchParams.get('room'), 'fixture-room');
+    assert.equal(f.w.document.getElementById('copyStudentLink').disabled, false);
+  } finally { f.close(); }
+});
