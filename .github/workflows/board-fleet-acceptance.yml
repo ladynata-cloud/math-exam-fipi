@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'trainers/**'
+      - '**/*.js'
+      - '**/*.mjs'
       - 'board-server/**'
       - 'tools/board-fleet*'
       - '.github/workflows/board-fleet-acceptance.yml'

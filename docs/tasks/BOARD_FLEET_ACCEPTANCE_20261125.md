@@ -26,10 +26,12 @@ persistent stores, external model calls or authentication credentials.
 
 Six independent deterministic shards. A manual dispatch or shared board/registry
 implementation change runs the entire current mirror manifest. Ordinary PRs
-select added/changed mirror authorizations and directly related trainer files;
-an empty selection runs the planner and reports zero. Cross-tree course
-dependencies are not exhaustively inferred; retain trainer-specific CI and use
-the full scan for release candidates as appropriate. This is a common transport
+select added or changed mirror authorizations, existing trainer filename matches,
+and local JavaScript modules loaded directly by a registered HTML page through
+`script src`. A change to `trainers/oge-1-5-trainers/percent-board.js` selects
+`percent-table-trainer`. A shared script selects every registered page that loads
+it. An empty selection reports zero. Use trainer-specific CI or a full scan for
+transitive imports and dynamically constructed URLs. This is a common transport
 and state-retention test, not a proof of mathematical correctness or all
 possible interactions. A historical adapter may legitimately expose a failing
 case; preserve the evidence and repair that adapter or record a separately

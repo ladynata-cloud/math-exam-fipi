@@ -2,6 +2,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
+const {analyzeHtml}=require('./trainer-inventory/index.mjs');
 const ROOT=path.resolve(__dirname,'..');
 const MANIFEST='trainers/board-compat.json';
 function project(row) {
@@ -24,16 +25,27 @@ function directChange(file, changed) {
   return false;
 }
 
-function selectMirrors(current, previous, changed, all=false) {
+function scriptSources(file) {
+  const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  return analyzeHtml(html, file).dependencies.scriptSources;
+}
+
+function selectMirrors(current, previous, changed, all=false, scriptsFor=scriptSources) {
   const list=mirrors(current);
   const shared=changed.some(file=>/^tools\/board-fleet(?:[-.]|$)/.test(file)||
-    file==='.github/workflows/board-fleet-acceptance.yml'||
+    file==='.github/workflows/board-fleet-acceptance.yml'||file==='tools/trainer-inventory/index.mjs'||
     file==='trainers/trainer-board.html'||
     /^trainers\/board-(?:bridge|picker|writing|layout|workspace|ink|images|tools)\.(?:js|css)$/.test(file)||
     /^board-server\/(?:index|trainer-registry|room-store)\.js$/.test(file));
   if(all||shared)return {mode:all?'full-manual':'full-shared-change',entries:list};
   const old=new Map(mirrors(previous).map(row=>[row.trainerId,JSON.stringify(project(row))]));
-  return {mode:'changed-mirrors',entries:list.filter(row=>old.get(row.trainerId)!==JSON.stringify(project(row))||changed.some(file=>directChange(row.file,file)))};
+  const changedScripts = new Set(changed.filter(file => /\.m?js$/i.test(file)));
+  const entries = list.filter(row => {
+    if (old.get(row.trainerId) !== JSON.stringify(project(row))) return true;
+    if (changed.some(file => directChange(row.file, file))) return true;
+    return changedScripts.size > 0 && scriptsFor(row.file).some(file => changedScripts.has(file));
+  });
+  return {mode:'changed-mirrors',entries};
 }
 
 function partition(entries,index,total) {

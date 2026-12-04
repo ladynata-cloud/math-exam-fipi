@@ -14,12 +14,28 @@ test('new mirror and changed capability are selected without hard-coded size',()
   assert.deepEqual(ids(selectMirrors(old,old,['trainers/board-compat.json'])),[]);
 });
 test('local source changes select the matching nested and flat trainers',()=>{
-  assert.deepEqual(ids(selectMirrors(old,old,['trainers/a/core.js'])),['a']);
-  assert.deepEqual(ids(selectMirrors(old,old,['trainers/b-app.js'])),['b']);
+  assert.deepEqual(ids(selectMirrors(old,old,['trainers/a/core.js'],false,()=>[])),['a']);
+  assert.deepEqual(ids(selectMirrors(old,old,['trainers/b-app.js'],false,()=>[])),['b']);
   assert.deepEqual(ids(selectMirrors(old,old,['trainers/solo.html','docs/notes.md'])),[]);
 });
+test('a directly loaded adapter selects its registered trainer, even with a different basename', () => {
+  const manifest = require('../trainers/board-compat.json');
+  const adapter = 'trainers/oge-1-5-trainers/percent-board.js';
+  const result = selectMirrors(manifest, manifest, [adapter]);
+  assert.deepEqual(ids(result), ['percent-table-trainer']);
+});
+test('shared lesson scripts select all consumers, without adding unrelated or standalone lessons', () => {
+  const sources = file => ({
+    'trainers/a/index.html':['assets/common.mjs', 'assets/model-a.js'],
+    'trainers/b.html':['assets/common.mjs'],
+    'trainers/solo.html':['assets/common.mjs']
+  })[file];
+  assert.deepEqual(ids(selectMirrors(old, old, ['assets/common.mjs'], false, sources)), ['a', 'b']);
+  assert.deepEqual(ids(selectMirrors(old, old, ['assets/model-a.js'], false, sources)), ['a']);
+  assert.deepEqual(ids(selectMirrors(old, old, ['assets/unused.js'], false, sources)), []);
+});
 test('shared host, bridge and audit changes require a full scan',()=>{
-  for(const file of ['trainers/trainer-board.html','trainers/board-bridge.js','trainers/board-picker.js','board-server/index.js','tools/board-fleet-audit.cjs','.github/workflows/board-fleet-acceptance.yml']){
+  for(const file of ['trainers/trainer-board.html','trainers/board-bridge.js','trainers/board-picker.js','board-server/index.js','tools/board-fleet-audit.cjs','tools/trainer-inventory/index.mjs','.github/workflows/board-fleet-acceptance.yml']){
     assert.deepEqual(ids(selectMirrors(old,old,[file])),['a','b'],file);
   }
 });
