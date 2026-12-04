@@ -128,6 +128,7 @@ jobs:
           node school/makarychev8/test-applied-review.cjs
           node school/makarychev8/test-vieta-review.cjs
           node school/makarychev8/test-trinomial-review.cjs
+          node school/makarychev8/test-split-middle.cjs
           node school/makarychev8/test-rational-graphs.cjs
           node school/makarychev8/test-mixtures-work.cjs
           node school/makarychev8/test-lines-review.cjs

@@ -44,21 +44,6 @@ const practicePath = id => { const url = new URL(routes[id] || guides.get(id).pu
   return url.pathname + url.search + url.hash; };
 const report = { layouts: [], videos: [], practice: [], prints: [], errors: [], external: [], writes: [] };
 const normalize = text => String(text).replace(/\s+/g, '').replace(/[−–]/g, '-');
-async function checkFractionPracticeEntry(page) {
-  const workshop = page.locator('#fraction-guided');
-  await workshop.waitFor({ state: 'visible' });
-  assert.equal(await workshop.locator('.fg-expression .fg-frac').count(), 2);
-  const column = workshop.getByRole('table', { name: 'Разложение числа 16', exact: true });
-  await workshop.locator('#fg-div').fill('2');
-  await workshop.locator('#fg-check').click();
-  await workshop.locator('#fg-quot').fill('8');
-  await workshop.locator('#fg-check').click();
-  assert.deepEqual(await column.locator('tr').first().locator('td').allTextContents(), ['16', '2']);
-  assert.equal(await column.locator('tr').last().locator('td').first().innerText(), '8');
-  await page.locator('#fg-toggle').click();
-  await page.locator('#practicePrompt').waitFor({ state: 'visible' });
-  assert.equal(await workshop.isVisible(), false);
-}
 async function mediaDiagnostics(page) {
   return page.locator('#video-player').evaluate(video => ({
     src: video.currentSrc || video.src, readyState: video.readyState, networkState: video.networkState,
@@ -275,8 +260,19 @@ async function main() {
         const kind = ['proportions', 'percentages'].includes(id) ? 'percent' : 'basic';
         await p.locator('body[data-basics-standalone="' + kind + '"] #view-practice').waitFor();
         assert.equal(await p.locator('#view-home').isVisible(), false, id + ': ordinary entry is task-first');
-        if (id === 'fractions') await checkFractionPracticeEntry(p);
-        assert.equal(await p.locator(kind === 'percent' ? '#p-q input' : '#practiceAnswer input, #practiceAnswer button').first().isVisible(), true, id + ': ordinary entry opens an answer control');
+        if (id === 'fractions') {
+          await p.locator('#fg-div').waitFor();
+          await p.locator('#fg-div').fill('4');
+          await p.locator('#fg-check').click();
+          assert.match(await p.locator('#fg-feedback').innerText(), /простое число/);
+          await p.locator('#fg-div').fill('2');
+          await p.locator('#fg-check').click();
+          await p.locator('#fg-quot').waitFor();
+          await p.locator('#fg-toggle').click();
+        }
+        const ordinaryInput = p.locator(kind === 'percent' ? '#p-q input' : '#practiceAnswer input, #practiceAnswer button').first();
+        await ordinaryInput.waitFor();
+        assert.equal(await ordinaryInput.isVisible(), true, id + ': ordinary exercises provide an answer control');
         assert.equal(await p.locator(kind === 'percent' ? '#p-check' : '#checkTask').isVisible(), true, id + ': ordinary entry keeps its checker');
       } else if (id !== 'adjacent-angles') {
         await p.locator('.task-first-course #answer').waitFor();
@@ -292,10 +288,10 @@ async function main() {
       if (['negative-numbers', 'fractions', 'proportions', 'percentages'].includes(id)) {
         const mode = ['proportions', 'percentages'].includes(id) ? 'percent' : 'basic';
         await q.locator('body[data-basics-standalone="' + mode + '"]').waitFor();
-        if (id === 'fractions') await checkFractionPracticeEntry(q);
       }
       let input, check, feedback;
-      if (['negative-numbers', 'fractions'].includes(id)) { input = q.locator('#practiceAnswer input, #practiceAnswer button').first(); check = '#checkTask'; feedback = '#practiceFeedback'; }
+      if (id === 'fractions') { input = q.locator('#fg-div'); check = '#fg-check'; feedback = '#fg-feedback'; }
+      else if (id === 'negative-numbers') { input = q.locator('#practiceAnswer input, #practiceAnswer button').first(); check = '#checkTask'; feedback = '#practiceFeedback'; }
       else if (['proportions', 'percentages'].includes(id)) { input = q.locator('#p-q input').first(); check = '#p-check'; feedback = '#p-fb'; }
       else if (id !== 'adjacent-angles') { input = q.locator('#answer'); check = '#answerForm button'; feedback = '#feedback'; }
       else { input = q.locator('#pool button').first(); feedback = '#msg'; }

@@ -631,9 +631,13 @@
       el('ribbon-result').textContent=joined&&r.challenge?r.result:'';
     }
     function positionRibbon(n,moving=false){
+      const active=document.activeElement;
       ribbon.position=Math.max(0,Math.min(maxRibbon(),n));
       paintRibbon(moving);
-      if(!moving)rememberRibbon();
+      if(!moving){
+        if((active===el('ribbon-left')||active===el('ribbon-right'))&&active.disabled)el('ribbon-handle').focus({preventScroll:true});
+        rememberRibbon();
+      }
     }
     function mountRibbon(host,den=6,challenge=false,saved=null){
       const pane=el('ribbon-play');

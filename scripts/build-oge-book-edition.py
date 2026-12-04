@@ -170,7 +170,7 @@ def restore_book_home_hero(text):
     return text
 
 
-PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">\n'
+PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261204">\n'
                         '<script defer src="/assets/home-topic-picker.js?v=20261204"></script>\n')
 PUBLIC_PICKER_MENU = '<a href="/trainers/" data-home-view>Все тренажёры</a>'
 PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-labelledby="home-view-title" hidden>
@@ -189,7 +189,14 @@ PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-lab
 '''
 PUBLIC_PICKER_START = '<div class="container home-picker" id="home-picker">\n'
 PUBLIC_PICKER_END = '<nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>\n  </div>\n</div>\n'
-PUBLIC_PICKER_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
+# Only the two reviewed topic pickers may be removed from a fixed edition.
+PUBLIC_PICKER_SHA = '83b7bdcdf3281381bb93b4308e8a9484bf06fd9789d3f27fac60ed1908ad1e31'
+PRE_SHOWCASE_PICKER_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
+PRE_SHOWCASE_PICKER_ASSETS = PUBLIC_PICKER_ASSETS.replace('picker.css?v=20261204', 'picker.css?v=20261201')
+SHOWCASE_EVENTS = ('<script defer src="/assets/study-events.js"></script>\n'
+                   '<script defer src="/assets/showcase-events.js"></script>\n')
+SHOWCASE_CONTACT = '<a class="btn" href="/lessons/">Форматы и стоимость занятий</a>'
+FIXED_CONTACT = '<a class="btn" href="/lessons/">Занятия для 5–11 классов</a>'
 
 
 def strip_public_topic_picker(text):
@@ -197,15 +204,26 @@ def strip_public_topic_picker(text):
     if not any(marker in text for marker in markers):
         return text, False
     error = "Public school journey changed; review the topic picker before packaging"
-    for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_ASSETS, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
+    for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
         if text.count(marker) != 1:
             raise ValueError(error)
     start = text.index(PUBLIC_PICKER_START)
     end = text.index(PUBLIC_PICKER_END) + len(PUBLIC_PICKER_END)
     # The reviewed block may be stripped only in its original order and exact bytes.
-    if hashlib.sha256(text[start:end].encode('utf-8')).hexdigest() != PUBLIC_PICKER_SHA:
+    digest = hashlib.sha256(text[start:end].encode('utf-8')).hexdigest()
+    rest = text[:start] + text[end:]
+    if digest == PUBLIC_PICKER_SHA:
+        assets = PUBLIC_PICKER_ASSETS
+        if rest.count(SHOWCASE_EVENTS) != 1 or rest.count(SHOWCASE_CONTACT) != 1:
+            raise ValueError(error)
+        rest = rest.replace(SHOWCASE_EVENTS, '', 1).replace(SHOWCASE_CONTACT, FIXED_CONTACT, 1)
+    elif digest == PRE_SHOWCASE_PICKER_SHA:
+        assets = PRE_SHOWCASE_PICKER_ASSETS
+    else:
         raise ValueError(error)
-    restored = (text[:start] + text[end:]).replace(PUBLIC_PICKER_ASSETS, '', 1)
+    if rest.count(assets) != 1 or 'src="/assets/study-events.js"' in rest or 'src="/assets/showcase-events.js"' in rest:
+        raise ValueError(error)
+    restored = rest.replace(assets, '', 1)
     restored = restored.replace(PUBLIC_PICKER_VIEWER, '', 1)
     restored = restored.replace(PUBLIC_PICKER_MENU, PUBLIC_PICKER_MENU.replace(' data-home-view', ''), 1)
     if any(marker in restored for marker in markers):
@@ -235,7 +253,22 @@ def strip_public_school_home(text):
     return restore_book_home_hero(text)
 
 
+# Before 5ca79211 the fixed candidate contained only the embedded-board navigation.
+FIXED_WAYFINDING = """/* The board/cabinet owns navigation inside its embedded trainer. */
+(function(){
+  'use strict';
+  const nav=document.querySelector('nav.oge-wayfinding');
+  if(nav&&(window.self!==window.top||new URLSearchParams(location.search).get('board')==='1'))nav.hidden=true;
+})();
+"""
+LIVE_GRAPH_CONTACT_SHA = 'd0c207761fba5c727777c593833d07c5fcca6cd15ffc1a4c574d8f7dde0bb448'
+
+
 def sanitize(source, text, edition):
+    if source == "assets/oge-wayfinding.js" and text != FIXED_WAYFINDING:
+        if hashlib.sha256(text.encode('utf-8')).hexdigest() != LIVE_GRAPH_CONTACT_SHA:
+            raise ValueError("Unreviewed graph-contact navigation in the fixed book")
+        text = FIXED_WAYFINDING
     if source == "index.html":
         text = strip_public_school_home(text)
     # External font services are decoration, not a learning dependency. Existing

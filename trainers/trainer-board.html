@@ -98,7 +98,7 @@
           <b>Участники</b>
           <div class="participants-list" id="participantsList"></div>
         </div>
-        <div class="share-link teacher-only"><label for="studentLink">Ссылка ученика</label><div class="url-row"><input id="studentLink" type="text" readonly placeholder="Создайте комнату, чтобы получить ссылку"><button class="btn" id="copyStudentLink" type="button">Скопировать ссылку ученика</button></div></div>
+        <div class="share-link teacher-only"><label for="studentLink">Ссылка ученика</label><div class="url-row"><input id="studentLink" type="text" readonly placeholder="Создайте комнату, чтобы получить ссылку"><button class="btn" id="copyStudentLink" type="button" disabled>Скопировать ссылку ученика</button></div><div id="studentLinkFeedback" role="status"></div></div>
       </div>
 
 
@@ -1079,7 +1079,33 @@
         guestConnectionHint('Не удалось войти в комнату. Проверьте соединение и попробуйте ещё раз.',true);
       }
     }
-    function copyLink(){const value=studentLink.value.trim();if(!value)return;navigator.clipboard?.writeText(value).then(()=>setStatus('ссылка скопирована','ok')).catch(()=>{studentLink.select();document.execCommand('copy');setStatus('ссылка скопирована','ok')})}
+    // Room creation, restoration and exit update the badge together with the invitation.
+    let previousInvitation='';
+    const invitationStatus=$('studentLinkFeedback');
+    new MutationObserver(()=>{
+      const value=studentLink.value;
+      if(value===previousInvitation)return;
+      previousInvitation=value;
+      $('copyStudentLink').disabled=!value;
+      invitationStatus.textContent='';
+    }).observe(roomBadge,{childList:true});
+    async function copyLink(){
+      const value=studentLink.value;
+      if(!value)return;
+      try{
+        if(navigator.clipboard?.writeText){
+          await navigator.clipboard.writeText(value);
+          if(studentLink.value===value)invitationStatus.textContent='Ссылка скопирована.';
+          return;
+        }
+      }catch(_){ /* Try the selected input when clipboard access is denied. */ }
+      if(studentLink.value!==value)return;
+      studentLink.focus();
+      studentLink.select();
+      let copied=false;
+      try{copied=document.execCommand?.('copy')===true}catch(_){ /* Keep the link selected for manual copying. */ }
+      invitationStatus.textContent=copied?'Ссылка скопирована.':'Ссылка выделена. Скопируйте её вручную и отправьте ученику.';
+    }
     function applyRole(){document.body.classList.toggle('student-mode',shared.role==='student');roleBadge.textContent=shared.role==='teacher'?'Учитель':'Ученик';serverUrl.value=shared.server||DEFAULT_SERVER;trainerUrl.readOnly=shared.role!=='teacher';roomBadge.textContent=shared.roomId?`комната ${shared.roomId}`:'комната не создана';if(shared.role==='student')setStatus(shared.server?'подключение':'режим просмотра','wait');renderParticipants();updateControlUi()}
 
     frame.onload=()=>{pausedTrainerBridge=null;const previousLoadAt=lastFrameLoadAt;lastFrameLoadAt=Date.now();if(readyCandidate&&readyCandidate.readyReceivedAt<=previousLoadAt)invalidateTrainerBridge();frameLoaded=true;reconcileTrainerMirror();flushPendingTrainerState();scheduleLegacyTrainerRequest()};

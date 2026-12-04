@@ -5,7 +5,7 @@ import json
 import subprocess
 import unittest
 from unittest.mock import patch
-from oge_video_models_book_context import ROOT, PINS, UPDATES, LABEL, SUMMARY_HTML, ASSETS, GRAPH_INTERSECTIONS, sha, restore_graph_intersections, without_closed_video_summary, without_closed_video_geometry
+from oge_video_models_book_context import ROOT, PINS, UPDATES, LABEL, SUMMARY_HTML, ASSETS, GRAPH_INTERSECTIONS, NUMERIC_INPUT, restore_exact_fragments, sha, restore_graph_intersections, without_closed_video_summary, without_closed_video_geometry
 
 spec = importlib.util.spec_from_file_location('book_math', ROOT / 'tools/oge-book-exam-math.py')
 math = importlib.util.module_from_spec(spec)
@@ -106,6 +106,21 @@ class ContextTests(unittest.TestCase):
         for hidden in [[],[item,item]]:
             changed=copy.deepcopy(record);changed['videoModelContext']['closedSvg']=hidden;self.assertIsNone(without_closed_video_geometry(changed))
         changed=copy.deepcopy(record);changed['visibleSvgLabels'][1]['svg']=svg.replace('130 0','131 0');self.assertIsNone(without_closed_video_geometry(changed))
+
+    def test_task25_restores_only_the_complete_reviewed_numeric_edit(self):
+        file = NUMERIC_INPUT['file']
+        current = (ROOT / file).read_bytes()
+        old = restore_exact_fragments(file, current, NUMERIC_INPUT)
+        self.assertEqual(sha(old), NUMERIC_INPUT['sourceSha256'])
+        for fragment in NUMERIC_INPUT['fragments']:
+            after = fragment['after'].encode()
+            for replacement in (fragment['before'].encode(), after * 2):
+                changed = current.replace(after, replacement, 1)
+                self.assertNotEqual(changed, current)
+                self.assertEqual(restore_exact_fragments(file, changed, NUMERIC_INPUT), changed)
+        changed = current.replace(b'rel=1e-3', b'rel=1', 1)
+        self.assertNotEqual(changed, current)
+        self.assertNotEqual(restore_exact_fragments(file, changed, NUMERIC_INPUT), old)
 
     def test_mutated_or_missing_source_block_cannot_be_excused_by_forged_dom_receipt(self):
         original_read=type(ROOT).read_bytes;target=ROOT/self.record['route'][1:]
