@@ -364,6 +364,18 @@
   }
   byId('practice').addEventListener('click', recordPractice);
   byId('practice').addEventListener('auxclick', recordPractice);
+  const contactGoals = new Map([
+    ['https://t.me/ladynata3000', 'diagnostic_contact_telegram'],
+    ['https://vk.ru/ladynata3000', 'diagnostic_contact_vk']
+  ]);
+  function recordContact(event) {
+    if (!event.isTrusted || event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
+    const link = event.target.closest('a[href]');
+    const goal = link && contactGoals.get(link.href);
+    if (goal) window.MathExamStudyEvents?.record(goal);
+  }
+  byId('report').addEventListener('click', recordContact);
+  byId('report').addEventListener('auxclick', recordContact);
   byId('copy-message').addEventListener('click', async () => {
     const sample = byId('sample');
     try {
