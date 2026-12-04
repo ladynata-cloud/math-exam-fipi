@@ -142,6 +142,61 @@ function rememberOfflineEntry(raw) {
     history.replaceState(entry, '');
   } catch { /* The tab can still use its regular session storage. */ }
 }
+let tabRevision = 0, wroteDraft = false, clearedOnDeparture = false;
+const clearOrderKey = draftKey + '.clearedAt';
+function orderOf(record) {
+  return Number.isSafeInteger(record?.revision) && record.revision >= 0 ? record.revision : 0;
+}
+function nextRevision() {
+  tabRevision = Math.max(Date.now(), tabRevision + 1);
+  return tabRevision;
+}
+function loadNewest(area, valid) {
+  function decode(raw) {
+    if (!raw) return null;
+    try { const value = JSON.parse(raw); return valid(value) ? value : null; }
+    catch { return null; }
+  }
+  const current = decode(area.getItem(draftKey));
+  const backup = decode(offlineEntryDraft());
+  const clearedAt = location.protocol === 'file:' ? history.state?.[clearOrderKey] || 0 : 0;
+  const item = backup && (!current || orderOf(backup) > orderOf(current)) ? backup : current;
+  tabRevision = Math.max(orderOf(item), clearedAt);
+  if (!item || (clearedAt && orderOf(item) <= clearedAt)) return null;
+  area.setItem(draftKey, JSON.stringify(item));
+  wroteDraft = true;
+  return item;
+}
+function storeSnapshot(area, data) {
+  const raw = JSON.stringify({...data, revision: nextRevision()});
+  area.setItem(draftKey, raw);
+  wroteDraft = true;
+  clearedOnDeparture = false;
+  rememberOfflineEntry(raw);
+}
+function clearSnapshot() {
+  const revision = nextRevision();
+  if (location.protocol === 'file:') {
+    try {
+      const entry = {...history.state, [clearOrderKey]:revision};
+      delete entry[draftKey];
+      history.replaceState(entry, '');
+    } catch {}
+  }
+  try { sessionStorage.removeItem(draftKey); } catch {}
+  wroteDraft = false;
+}
+if (location.protocol === 'file:') {
+  window.addEventListener('beforeunload', () => {
+    try {
+      if (wroteDraft && sessionStorage.getItem(draftKey) === null) {
+        clearedOnDeparture = true;
+        clearSnapshot();
+      }
+    } catch { /* A denied getter never grants access to the offline backup. */ }
+  });
+}
+
 const notice = $('draftInfo');
 const unavailable = 'Браузер не сохраняет черновик в этой вкладке. Для продолжения оставьте страницу открытой.';
 let resetting = false;
@@ -164,11 +219,9 @@ function validRow(row, task) {
 }
 function readDraft() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? offlineEntryDraft());
-    if (!saved || saved.version !== 1 || !Number.isInteger(saved.idx) || !tasks[saved.idx] ||
-        !Array.isArray(saved.rows) || saved.rows.length !== tasks.length ||
-        !saved.rows.every((row, i) => validRow(row, tasks[i]))) return null;
-    return saved;
+    return loadNewest(sessionStorage, saved => saved && saved.version === 1 && Number.isInteger(saved.idx) && tasks[saved.idx] &&
+      Array.isArray(saved.rows) && saved.rows.length === tasks.length &&
+      saved.rows.every((row, i) => validRow(row, tasks[i])));
   } catch (error) {
     if (!(error instanceof SyntaxError)) notice.textContent = unavailable;
     return null;
@@ -184,12 +237,10 @@ function repairDraft() {
   };
 }
 function rememberDraft() {
-  if (resetting) return;
+  if (resetting || clearedOnDeparture) return;
   save();
   try {
-    const raw = JSON.stringify({version:1, idx, rows:state, repair:repairDraft()});
-    sessionStorage.setItem(draftKey, raw);
-    rememberOfflineEntry(raw);
+    storeSnapshot(sessionStorage, {version:1, idx, rows:state, repair:repairDraft()});
   } catch { notice.textContent = unavailable; }
 }
 function restoreRepair(saved) {
@@ -222,9 +273,8 @@ document.addEventListener('click', rememberDraft);
 window.addEventListener('pagehide', rememberDraft);
 $('resetDraft').onclick = () => {
   if (!window.confirm('Начать заново и удалить черновики всех трёх задач в этой вкладке?')) return;
-  rememberOfflineEntry(null);
-  try { sessionStorage.removeItem(draftKey); } catch { /* In-memory practice still resets. */ }
   resetting = true;
+  try { clearSnapshot(); } catch { /* In-memory practice still resets. */ }
   location.reload();
 };
 
