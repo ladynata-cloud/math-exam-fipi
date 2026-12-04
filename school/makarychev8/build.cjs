@@ -115,6 +115,11 @@ for(const lesson of lessons.filter(l=>l.order>=20&&l.order<=29)){
  const authored=oldOrder.findIndex(i=>lesson.tasks[i].source.type==='authored');
  const order=[...oldOrder];order.splice(authored<0?order.length:authored,0,...additional.map((t,i)=>start+i));lesson.studyOrder=order;
 }
+const splitMiddlePractice = read('practice-split-middle.json');
+for (const task of splitMiddlePractice) {
+ factorLesson.studyOrder.push(factorLesson.tasks.length);
+ factorLesson.tasks.push(task);
+}
 // Preserve the original №842а/б tasks and saved addresses; insert the
 // new source rows in book order ahead of the optional authored review.
 const inequalitiesLesson=lessons.find(l=>l.id==='p34'),signTasks=[...read('exercises-838-845.json'),...read('exercises-846-859.json')];

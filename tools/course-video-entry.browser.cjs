@@ -260,7 +260,19 @@ async function main() {
         const kind = ['proportions', 'percentages'].includes(id) ? 'percent' : 'basic';
         await p.locator('body[data-basics-standalone="' + kind + '"] #view-practice').waitFor();
         assert.equal(await p.locator('#view-home').isVisible(), false, id + ': ordinary entry is task-first');
-        assert.equal(await p.locator(kind === 'percent' ? '#p-q input' : '#practiceAnswer input, #practiceAnswer button').first().isVisible(), true, id + ': ordinary entry opens an answer control');
+        if (id === 'fractions') {
+          await p.locator('#fg-div').waitFor();
+          await p.locator('#fg-div').fill('4');
+          await p.locator('#fg-check').click();
+          assert.match(await p.locator('#fg-feedback').innerText(), /простое число/);
+          await p.locator('#fg-div').fill('2');
+          await p.locator('#fg-check').click();
+          await p.locator('#fg-quot').waitFor();
+          await p.locator('#fg-toggle').click();
+        }
+        const ordinaryInput = p.locator(kind === 'percent' ? '#p-q input' : '#practiceAnswer input, #practiceAnswer button').first();
+        await ordinaryInput.waitFor();
+        assert.equal(await ordinaryInput.isVisible(), true, id + ': ordinary exercises provide an answer control');
         assert.equal(await p.locator(kind === 'percent' ? '#p-check' : '#checkTask').isVisible(), true, id + ': ordinary entry keeps its checker');
       } else if (id !== 'adjacent-angles') {
         await p.locator('.task-first-course #answer').waitFor();
@@ -278,7 +290,8 @@ async function main() {
         await q.locator('body[data-basics-standalone="' + mode + '"]').waitFor();
       }
       let input, check, feedback;
-      if (['negative-numbers', 'fractions'].includes(id)) { input = q.locator('#practiceAnswer input, #practiceAnswer button').first(); check = '#checkTask'; feedback = '#practiceFeedback'; }
+      if (id === 'fractions') { input = q.locator('#fg-div'); check = '#fg-check'; feedback = '#fg-feedback'; }
+      else if (id === 'negative-numbers') { input = q.locator('#practiceAnswer input, #practiceAnswer button').first(); check = '#checkTask'; feedback = '#practiceFeedback'; }
       else if (['proportions', 'percentages'].includes(id)) { input = q.locator('#p-q input').first(); check = '#p-check'; feedback = '#p-fb'; }
       else if (id !== 'adjacent-angles') { input = q.locator('#answer'); check = '#answerForm button'; feedback = '#feedback'; }
       else { input = q.locator('#pool button').first(); feedback = '#msg'; }

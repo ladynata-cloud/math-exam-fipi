@@ -74,6 +74,17 @@ by_lesson['p42']['tasks'].extend(read('exercises-1080-1087.json'))
 for t in read('exercises-743-752.json')+read('exercises-753-763.json')+read('exercises-764-782.json')+read('exercises-783-797.json')+read('exercises-798-805.json')+read('exercises-806-821.json')+read('exercises-822-831.json')+read('exercises-832-837.json')+read('exercises-838-845.json')+read('exercises-846-859.json')+read('exercises-860-868.json')+read('exercises-869-880.json')+read('exercises-881-897.json')+read('exercises-898-910.json')+read('exercises-911-931.json')+read('exercises-932-955.json')+read('exercises-956-972.json')+read('exercises-973-990.json')+read('exercises-991-1003.json')+read('exercises-1004-1013.json')+read('exercises-1014-1021.json')+read('exercises-1022-1031.json')+read('exercises-1032-1038.json')+read('exercises-1039-1048.json')+read('exercises-1049-1062.json'):
     by_lesson[t['id'][:3]]['tasks'].append(t)
 
+authored_factor_cards = read('practice-split-middle.json')
+ok([card['id'] for card in authored_factor_cards] == [
+    'p25-author-split-middle-20261202-a',
+    'p25-author-split-middle-20261202-b',
+    'p25-author-split-middle-20261202-c',
+    'p25-author-check-leading-20261202-d',
+], 'four reviewed factorisation cards in their stable order')
+ok(all(card['source']['type'] == 'authored' for card in authored_factor_cards),
+   'factorisation practice must remain separate from the numbered source bank')
+by_lesson['p25']['tasks'].extend(authored_factor_cards)
+
 ranges = []
 for first, last in RANGES:
     name = f'roots-{first}-{last}.json'

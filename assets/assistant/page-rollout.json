@@ -2260,10 +2260,10 @@
       "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
-      "afterSha256": "761d3034881da8294f8ef77ef2de3bbe25ea34e1fb21d16e171f236740de51a0",
+      "beforeSha256": "9d069bcf28f61e0bdda7f7d9aeac68bbb119b2e194a32fa02010103887a400f2",
+      "afterSha256": "3c7900588b2d4a51d7e4558a0d02a890a43295c21116c16ab7e622ef279c184e",
       "placement": "before-head-close",
-      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
+      "sourceSha": "9041f1c1f5503e4acf60f031737b1101a178c4db"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -2287,10 +2287,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "61d8df0b916d9a29bfd019c7ac25feded46f19a8739b274a947b1e6d0206c0e5",
-      "afterSha256": "281374e1aa874a1be4e4d91973d9084a1b5a62bef2015e23f7a688c0d11cb17e",
+      "beforeSha256": "9c19379a60dfdd21b857d69955adbdbc0043781024f35da13f406a694214c423",
+      "afterSha256": "debb1ab826212ab3d17ae86edb94faaae0ee8ad5b55918ad331c9f3b75ee97b3",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "2bc1a3a96fbc415321853def77a38e6ffcad5e5d"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -3180,9 +3180,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task25-geometry.html": {
-      "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
-      "afterSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
-      "placement": "before-head-close"
+      "beforeSha256": "5a6f17e998018035ce236a601dbf2eb943bc5d36b7aa0475ac1d2df1537a51c0",
+      "afterSha256": "382c51c5f152e680c1f7e13df72ecc0910b166368e385ca8e63f158467d0ea44",
+      "placement": "before-head-close",
+      "sourceSha": "2a88fc546768dbe320163ec799ee959941df39f2"
     },
     "trainers/oge-task6-fractions.html": {
       "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
@@ -3412,16 +3413,22 @@
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "foundations/fraction-studio.html": {
-      "beforeSha256": "8601117bb1ae69ca38b2a4ae05aa5f368d06ca5c1a881691dc9b9ebb67f781a6",
-      "afterSha256": "b4ba63900a14027d94ef48d3fe46a601e6e8968a3adb2113670e99c7a8b1c8df",
+      "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
+      "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
       "placement": "before-head-close",
-      "sourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e"
+      "sourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4"
     },
     "school/nelin/index.html": {
       "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
       "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
       "placement": "before-head-close",
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
+    },
+    "school/peterson-review/index.html": {
+      "beforeSha256": "fe35ddc98ea1c427c0eeb4946c1c6dabb99a923b8ae83145a5e9ec1f56154b97",
+      "afterSha256": "1c3765a74495f7426acd284beb2718f553c2be00dbb5c80b93d77e768df0e650",
+      "placement": "before-head-close",
+      "sourceSha": "a8454493d75c4727391e354304d45fd2a152bb45"
     }
   },
   "provenance": {
@@ -4097,7 +4104,8 @@
     "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
     "foundations/fraction-studio.html": "index.html",
-    "school/nelin/index.html": "sitemap"
+    "school/nelin/index.html": "sitemap",
+    "school/peterson-review/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7447,6 +7455,65 @@
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     },
     {
+      "previousSourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e",
+      "sourceBaseSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4",
+      "task": "docs/tasks/2026-12-04-fraction-ribbon-focus.md",
+      "changedPaths": [
+        "foundations/fraction-studio.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8601117bb1ae69ca38b2a4ae05aa5f368d06ca5c1a881691dc9b9ebb67f781a6",
+        "afterSha256": "b4ba63900a14027d94ef48d3fe46a601e6e8968a3adb2113670e99c7a8b1c8df",
+        "placement": "before-head-close",
+        "sourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e"
+      },
+      "reason": "Return keyboard focus to the slider when the arrow button becomes disabled at a boundary.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "sourceBaseSha": "2a88fc546768dbe320163ec799ee959941df39f2",
+      "previousSourceShas": {
+        "trainers/oge-task25-geometry.html": "2a5b85523dc89e734f77443685b7a3f0a530fab4"
+      },
+      "task": "docs/tasks/OGE25_NUMERIC_INPUT_20261203.md",
+      "changedPaths": [
+        "trainers/oge-task25-geometry.html"
+      ],
+      "reason": "Bind the reviewed OGE task 25 numeric input and format message to their committed source.",
+      "bindingScope": "Per-page source identity only; global base and all other pages retained."
+    },
+    {
+      "previousSourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11",
+      "sourceBaseSha": "8a84fa27134dfcbb481f26d6699bd4b0b4932bda",
+      "task": "Makarychev 8: split middle term",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "reason": "Use the data version containing three authored factorisation tasks.",
+      "bindingScope": "One existing public course entrance.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousSourceSha": "8a84fa27134dfcbb481f26d6699bd4b0b4932bda",
+      "sourceBaseSha": "9041f1c1f5503e4acf60f031737b1101a178c4db",
+      "task": "Makarychev 8: verify the leading factor",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "reason": "Keep the full course runtime at one checked version as the fourth authored card is added.",
+      "bindingScope": "One existing public course entrance.",
+      "boundary": "Exact committed source identity only."
+    },
+    {
+      "previousBaseSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4",
+      "sourceBaseSha": "2bc1a3a96fbc415321853def77a38e6ffcad5e5d",
+      "task": "docs/tasks/PETERSON_SEMESTER_PRACTICE_20261202.md",
+      "changedPaths": [
+        "school/peterson5/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
       "previousSourceSha": "4ec5e7d460108011de95df7361a9bd7b6dab1020",
       "sourceBaseSha": "abc311bec4c91e2909d3caa03dd979e0af7b81d3",
       "task": "docs/tasks/SIMPLE_EQUATION_NUMERIC_ANSWER_20261204.md",
@@ -7648,6 +7715,14 @@
         "school/nelin/index.html"
       ],
       "reason": "Two edition-specific algebra routes share one public entrance and the existing navigator."
+    },
+    {
+      "sourceBaseSha": "a8454493d75c4727391e354304d45fd2a152bb45",
+      "task": "docs/tasks/PETERSON_SEMESTER_PRACTICE_20261202.md",
+      "addedPages": [
+        "school/peterson-review/index.html"
+      ],
+      "reason": "Cover the semester review linked from both Peterson courses in the public catalog and listed in the sitemap."
     }
   ]
 }
