@@ -81,18 +81,23 @@ function syncSaved(latest=readRecords()){
  const advanced=new Set();
  if(!latest||pendingSaves.size)return advanced;
  for(const [key,value] of Object.entries(latest)){
+   if(!value||typeof value!=='object'||Array.isArray(value))continue;
    const encoded=JSON.stringify(value),previous=lastStored.get(key);
    if(encoded===previous)continue;
-   const changed=JSON.stringify(previous?JSON.parse(previous):null,progressOnly)!==JSON.stringify(value,progressOnly);
+   const prior=previous?JSON.parse(previous):null;
+   const changed=JSON.stringify(prior,progressOnly)!==JSON.stringify(value,progressOnly);
    lastStored.set(key,encoded);records[key]=value;
    if(changed)advanced.add(key);
+   for(const [stage,part] of Object.entries(value.parts||{})){
+     if(!compatible(JSON.stringify(prior?.parts?.[stage]),JSON.stringify(part)))advanced.add(key+'.'+stage);
+   }
    if(key===id){
      if(changed)render();
      else{
        s=Object.assign(initial(),value);records[key]=s;
        updateDraft($('idea'),s.idea);updateDraft($('answer'),s.raw);
      }
-   }else syncProbe(key,changed);
+   }else syncProbe(key,advanced);
  }
  if(id&&[...advanced].some(key=>order.includes(key)))showCalendar();
  return advanced;
@@ -128,6 +133,18 @@ function queueCommit(commit){
  if(navigator.locks)navigator.locks.request(storage,commit).catch(databaseLock);
  else databaseLock();
 }
+function applyWrite(saved,change){
+ const next=JSON.parse(change.next);
+ if(!change.part)return compatible(JSON.stringify(saved),change.expected)?next:saved;
+ // Review days within the same diagnostic are independent pieces of work.
+ const previous=change.expected?JSON.parse(change.expected):{};
+ const stage=change.part,current=saved?.parts?.[stage];
+ if(!compatible(JSON.stringify(current),JSON.stringify(previous.parts?.[stage])))return saved;
+ const merged={...saved,parts:{...saved?.parts,[stage]:next.parts[stage]}};
+ if(!merged.stage||change.navigation)merged.stage=stage;
+ if(stage==='transfer'&&!merged.start&&next.start)merged.start=next.start;
+ return merged;
+}
 function scheduleWrite(key,change){
  pendingSaves.add(key);
  const commit=()=>{
@@ -137,9 +154,11 @@ function scheduleWrite(key,change){
    try{
      // Another tab may already have replayed this write after a reload.
      const stillPending=localStorage.getItem(key)!==null;
-     if(stillPending&&compatible(JSON.stringify(latest[change.scope]),change.expected)){
-       latest[change.scope]=JSON.parse(change.next);
-       localStorage.setItem(storage,JSON.stringify(latest));
+     if(stillPending){
+       const updated=applyWrite(latest[change.scope],change);
+       if(updated!==latest[change.scope]){
+         latest[change.scope]=updated;localStorage.setItem(storage,JSON.stringify(latest));
+       }
      }
      localStorage.removeItem(key);
    }catch{return}
@@ -148,11 +167,12 @@ function scheduleWrite(key,change){
  // Only the persistent read/compare/write is asynchronous. Classroom feedback is immediate.
  queueCommit(commit);
 }
-function save(scope=id){
+function save(scope=id,navigation=false){
  const expected=lastStored.get(scope),next=JSON.stringify(records[scope]);
  if(expected===next)return;
  const key=writePrefix+Date.now()+'.'+writerId+'.'+String(sequence++).padStart(8,'0');
  const change={scope,expected,next};
+ if(records[scope]?.parts){change.part=records[scope].stage;change.navigation=navigation}
  try{localStorage.setItem(key,JSON.stringify(change))}catch{return}
  lastStored.set(scope,next);
  scheduleWrite(key,change);
@@ -165,9 +185,10 @@ function resumeWrites(){
    let change;
    try{change=JSON.parse(localStorage.getItem(key))}catch{continue}
    if(!change||typeof change.next!=='string'||!(order.includes(change.scope)||/^probe(?:[1-9]|1[0-2])$/.test(change.scope)))continue;
-   if(compatible(lastStored.get(change.scope),change.expected)){
-     try{records[change.scope]=JSON.parse(change.next);lastStored.set(change.scope,change.next)}catch{continue}
-   }
+   try{
+     const updated=applyWrite(records[change.scope],change);
+     if(updated){records[change.scope]=updated;lastStored.set(change.scope,JSON.stringify(updated))}
+   }catch{continue}
    scheduleWrite(key,change);
  }
 }
@@ -424,10 +445,13 @@ const captions={entry:'Входная проба',repair:'Восстановле
 function currentProblem(){return gap.tasks[progress.stage==='return'?'entry':progress.stage]}
 let topic=0, gap, scope, progress;
 function part(){return progress.parts[progress.stage]}
-function pickStage(stage){
+function pickStage(stage,navigation=true){
  progress.stage=stage;
  if(!progress.parts[stage])progress.parts[stage]={seen:localDate(),tries:0};
- save(scope);showGap();
+ if(navigation){
+   try{sessionStorage.setItem(storage+'.view.'+scope,stage)}catch{}
+ }
+ save(scope,navigation);showGap();
 }
 function drawBag(){
  const active=progress.stage==='repair'&&(topic===3||topic===4);
@@ -521,7 +545,10 @@ function selectGap(){
  progress=records[scope]||{stage:'entry',parts:{}};records[scope]=progress;
  const link=new URL(location.href);link.search='';link.searchParams.set('probe',String(topic+1));
  link.searchParams.set('attempt',Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));link.hash='gapPanel';$('gapShare').href=link.href;
- pickStage(stages.includes(progress.stage)?progress.stage:'entry');
+ let viewed;
+ try{viewed=sessionStorage.getItem(storage+'.view.'+scope)}catch{}
+ const resume=stages.includes(viewed)&&progress.parts[viewed]?viewed:progress.stage;
+ pickStage(stages.includes(resume)?resume:'entry',false);
 }
 $('gapTopic').onchange=()=>{
  const url=new URL(location.href);url.searchParams.set('probe',$('gapTopic').value);url.hash='gapPanel';
@@ -529,12 +556,14 @@ $('gapTopic').onchange=()=>{
  selectGap();
 };
 $('gapBoard').onfocus=()=>$('gapBoard').select();
-syncProbe=(key,changed)=>{
+syncProbe=(key,advanced)=>{
  if(key===scope&&records[scope]?.parts){
-   progress=records[scope];
-   if(changed)showGap();
+   const saved=records[scope];
+   const viewed=progress?.stage;
+   progress={...saved,stage:saved.parts[viewed]?viewed:saved.stage};records[scope]=progress;
+   if(advanced.has(key+'.'+progress.stage))showGap();
    else{updateDraft($('gapIdea'),part().idea);updateDraft($('gapValue'),part().raw)}
- }else if(changed&&$('gapOverview').open)drawGapMap();
+ }else if(advanced.has(key)&&$('gapOverview').open)drawGapMap();
 };
 const requested=new URLSearchParams(location.search).get('probe');
 if(/^(?:[1-9]|1[0-2])$/.test(requested)){$('gapTopic').value=requested;$('gapPanel').open=true;selectGap()}
@@ -565,6 +594,6 @@ $('gapForm').onsubmit=event=>{
  save(scope);showGap();
 };
 for(const [name,event] of [['gapIdea','oninput'],['gapValue','oninput'],['gapLinks','onclick'],['gapNext','onclick'],['gapHelp','onclick'],['gapForm','onsubmit'],['bagDraw','onclick']]){
- protectInput(name,event,()=>scope);
+ protectInput(name,event,()=>scope+'.'+progress?.stage);
 }
 </script></body></html>

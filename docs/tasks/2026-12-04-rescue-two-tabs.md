@@ -1,6 +1,6 @@
 # Сохранение решённых заданий в двух вкладках спасательного маршрута ЕГЭ
 
-Задание владельца от 4 декабря 2026 года по направлениям B и D. Резервация находится в [#852](https://github.com/ladynata-cloud/math-exam-fipi/issues/852#issuecomment-7403614995). Полномочия на выпуск определены [OWNER_RELEASE_AUTHORIZATION](../OWNER_RELEASE_AUTHORIZATION.md).
+Задание владельца от 4 декабря 2026 года по направлениям B и D. Резервация находится в [#852](https://github.com/ladynata-cloud/math-exam-fipi/issues/852#issuecomment-7403614995). После слияния #937 к общему архиву последовательно подключаются #941 и #944. Полномочия на выпуск определены [OWNER_RELEASE_AUTHORIZATION](../OWNER_RELEASE_AUTHORIZATION.md).
 
 ## Воспроизведение и границы
 
@@ -12,7 +12,7 @@
 
 - `node docs/exam-lab/test_rescue_first_move.cjs exam-lab/rescue.html` выполняет 1 053 проверки первого хода и числовой приемки.
 - `python docs/exam-lab/school-checks/test_rescue.py exam-lab/rescue.html` проверяет 2 505 точных математических соотношений и 586 действий ученика в Chromium.
-- `python docs/exam-lab/school-checks/test_rescue_tabs.py exam-lab/rescue.html downloads/exam-lab/MathExam_School_Labs.zip` проверяет старую вкладку, две разные темы, чистый лист, историю без даты, одновременно отправленные ответы и закрытие вкладки до сброса очереди записи. Проверяются исходный HTML и учебная страница из ZIP. Среда Python использует Playwright, путь к Chromium задаёт `CHROMIUM_BIN`.
+- `python docs/exam-lab/school-checks/test_rescue_tabs.py exam-lab/rescue.html downloads/exam-lab/MathExam_School_Labs.zip` проверяет старую вкладку, две разные темы, первый и третий день одной темы в разных вкладках, чистый лист, историю без даты, одновременно отправленные ответы и закрытие вкладки до сброса очереди записи. Проверяются исходный HTML и учебная страница из ZIP. Среда Python использует Playwright, путь к Chromium задаёт `CHROMIUM_BIN`.
 - При доступном Web Locks сохранения одной попытки проходят по очереди. Если Web Locks недоступен, используется транзакция IndexedDB. Неоконченная запись сохраняется локально и восстанавливается при повторном открытии.
 - Тестовый draft поставлен поверх ветки [#937](https://github.com/ladynata-cloud/math-exam-fipi/pull/937) с проверенной финансовой задачей. В полном школьном архиве относительно её `aecb84cd` отличается только `rescue.html`. Перед выпуском собрать архив из актуального main штатным `build_school.py` и сверить изменившиеся элементы, включая прежние маршруты.
 - Апробация на учениках в эту инженерную проверку не входила. На ближайшем занятии можно продолжить одну и ту же попытку после перехода из кабинета на карточку и обратно и сверить сохранённое обоснование.

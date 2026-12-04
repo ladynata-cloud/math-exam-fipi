@@ -71,6 +71,33 @@ def check(browser, content, use_locks=True):
     assert saved(one,'probe1')['parts']['entry']['first']=='105'
     assert saved(one,'probe1')['parts']['entry']['done']
     assert saved(one,'probe2')['parts']['entry']['idea']=='Наблюдение для -4'
+    # Two different review dates from one topic keep both work and each tab's view.
+    first = new('probe=2&attempt=two-dates#gapPanel')
+    first.locator('#gapValue').fill('-4');first.locator('#gapSubmit').click()
+    first.locator('#gapNext').click()
+    first.locator('#gapValue').fill('5');first.locator('#gapSubmit').click()
+    settle(first)
+    third = new('probe=2&attempt=two-dates#gapPanel')
+    first.locator('#gapReviews button').nth(0).click()
+    first.locator('#gapIdea').fill('Горизонтальный шаг первого дня')
+    settle(first)
+    third.locator('#gapReviews button').nth(1).click()
+    settle(third)
+    expect(first.locator('#gapPhase')).to_have_text('Через 1 день')
+    expect(first.locator('#gapIdea')).to_have_value('Горизонтальный шаг первого дня')
+    third.locator('#gapIdea').fill('Конечная координата третьего дня')
+    first.locator('#gapValue').fill('5');first.locator('#gapSubmit').click()
+    third.locator('#gapValue').fill('-4');third.locator('#gapSubmit').click()
+    settle(first);settle(third)
+    for page, phase, idea in ((first,'Через 1 день','Горизонтальный шаг первого дня'),
+                              (third,'Через 3 дня','Конечная координата третьего дня')):
+        page.reload()
+        expect(page.locator('#gapPhase')).to_have_text(phase)
+        expect(page.locator('#gapIdea')).to_have_value(idea)
+        expect(page.locator('#gapForm')).to_be_hidden()
+    parts=saved(first,'probe2')['parts']
+    assert parts['d1']['first']=='5' and parts['d3']['first']=='-4'
+    assert parts['d1']['tries']==parts['d3']['tries']==1
     # Historical solutions have no journal or completion date.
     old = new('attempt=legacy#lesson')
     settle(old)
@@ -137,4 +164,4 @@ if __name__=='__main__':
             with ZipFile(sys.argv[2]) as bundle:
                 check(browser, bundle.read('rescue.html'))
         browser.close()
-    print('RESCUE_TWO_TABS_OK: active and stale tabs, independent topics, new attempts, legacy records and closure during a pending save.')
+    print('RESCUE_TWO_TABS_OK: active and stale tabs, independent topics and review dates, new attempts, legacy records and closure during a pending save.')
