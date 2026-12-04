@@ -155,6 +155,30 @@ test('applied wrong answer stays private; help and repeated click/Enter are coun
   } finally {p.close();}
 });
 
+test('half-life practice distinguishes a period count from elapsed minutes and records the hint', async () => {
+  const p = await page('applied-t910', '?topic=formulas');
+  const {w} = p;
+  try {
+    w.Math.random = () => 0.4;
+    const next = w.document.querySelector('#dNext');
+    const check = w.document.querySelector('#dCheck');
+    const feedback = w.document.querySelector('#dFb');
+    next.click();
+    assert.match(w.document.querySelector('#dAsk').textContent, /24 мг.*15 мин.*3 мг/);
+    input(w, 'dAnswer', 42); check.click();
+    assert.equal(feedback.querySelector('a'), null);
+    input(w, 'dAnswer', '3,0'); check.click();
+    assert.match(feedback.textContent, /Число периодов найдено верно.*15 мин/);
+    assert.doesNotMatch(feedback.textContent, /45/);
+    assert.equal(feedback.querySelector('a').getAttribute('href'), 'model-period.html');
+    input(w, 'dAnswer', 45); check.click();
+    assert.equal(progress(w, 'applied-t910').assisted, 1);
+    next.click();
+    input(w, 'dAnswer', 45); check.click();
+    assert.equal(progress(w, 'applied-t910').independent, 1);
+  } finally { p.close(); }
+});
+
 test('one applied exam question cannot produce eight marks; restart cancels pending transition', async () => {
   const p = await page('applied-t910'); const {w} = p;
   try {
@@ -239,4 +263,40 @@ test('finance keeps task choice and derived tables requested while essential giv
     assert.match(w.document.querySelector('.task-goal').textContent,/2-й декабрь/);
     assert.equal(progress(w).stats.helpedTasks.D1,undefined);
   } finally {p.close();}
+});
+
+test('a mean of unequal mixture percentages prompts constituent masses and marks the repair as assisted', async () => {
+  const panel = await page('applied-t910', '?topic=text');
+  const {w} = panel;
+  try {
+    // These four deterministic draws give 4 kg at 15% and 6 kg at 25%.
+    w.AP.task = () => {
+      const series = [2/14, 0.3, 10/36, 0.12];
+      w.Math.random = () => series.length ? series.shift() : 0;
+      return w.AP.G10[4]();
+    };
+    w.document.querySelector('#dNext').click();
+    assert.match(w.document.querySelector('#dText').textContent, /4 кг.*15 %.*6 кг.*25 %/);
+    const submit = answer => {input(w,'dAnswer',answer); w.document.querySelector('#dCheck').click();};
+    const feedback = () => w.document.querySelector('#dFb').textContent;
+    submit('20%'); assert.match(feedback(), /Введите число/);
+    submit('17'); assert.doesNotMatch(feedback(), /Среднее двух процентов/);
+    submit('20,0'); assert.match(feedback(), /разные массы: 4 кг и 6 кг/);
+    assert.match(feedback(), /15% от 4 кг и 25% от 6 кг/);
+    assert.doesNotMatch(feedback(), /21/);
+    assert.equal(w.document.querySelector('#dAnswer').value, '20,0');
+    submit('21');
+    assert.equal(progress(w,'applied-t910').assisted, 1);
+    assert.equal(progress(w,'applied-t910').independent, 0);
+
+    // The arithmetic mean is exact for equal masses and should earn full independence.
+    w.AP.task = () => {
+      w.Math.random = () => 0;
+      return w.AP.G10[4]();
+    };
+    w.document.querySelector('#dNext').click();
+    assert.match(w.document.querySelector('#dText').textContent, /2 кг.*5 %.*2 кг.*7 %/);
+    submit('6'); assert.match(feedback(), /самостоятельно/);
+    assert.equal(progress(w,'applied-t910').independent, 1);
+  } finally {panel.close();}
 });

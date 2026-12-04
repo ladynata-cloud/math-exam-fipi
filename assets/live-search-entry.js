@@ -5,6 +5,14 @@ const esc=s=>String(s);
 const frac=(n,d)=>'<span class="me-live-fraction" aria-label="'+n+'/'+d+'"><span>'+n+'</span><span>'+d+'</span></span>';
 const button=(label,id)=>'<button type="button" data-action="'+id+'">'+label+'</button>';
 const status=(el,txt)=>{el.querySelector('.me-live-answer').textContent=txt;};
+function checkOnEnter(check) {
+ return event => {
+  if (event.key !== 'Enter' || event.isComposing) return;
+  // Checking may focus the next button. Consume this keystroke before changing focus.
+  event.preventDefault();
+  check();
+ };
+}
 function fraction(el,w){
  const cases=[[1,2,1,3],[1,4,1,6],[2,3,1,4]];
  let idx=0,stage=0,den=0;
@@ -15,8 +23,8 @@ function fraction(el,w){
   const choices=[...new Set([b+d-1,b+d,l,l*2])].sort((a,b)=>a-b);
   w.innerHTML='<div class="me-live-stage">Пример '+(idx+1)+' · '+['Найди одинаковые доли','Приведи дроби','Сложи доли','Получилось!'][stage]+'</div><div class="me-live-example">'+frac(a,b)+' + '+frac(c,d)+(stage>=2?' = '+frac(n1,l)+' + '+frac(n2,l):'')+(stage===3?' = '+frac(n1+n2,l):'')+'</div><div class="me-live-strip-row"><span>'+frac(stage>=2?n1:a,stage>=2?l:b)+'</span>'+strip(b,a,den||b)+'</div><div class="me-live-strip-row"><span>'+frac(stage>=2?n2:c,stage>=2?l:d)+'</span>'+strip(d,c,den||d)+'</div><div class="me-live-controls">'+(stage===0?'<p class="me-live-task">На сколько одинаковых частей разрезать каждое целое?</p>'+choices.map(x=>button(String(x),'den-'+x)).join(''):stage===1?'<p class="me-live-task">НОК = '+l+'. Сколько долей нового размера в каждой дроби?</p><label>Первая: <input type="number" inputmode="numeric" data-first min="0"></label><label>Вторая: <input type="number" inputmode="numeric" data-second min="0"></label>'+button('Проверить','convert'):stage===2?'<p class="me-live-task">Сколько одинаковых долей вместе?</p><label>Числитель <input type="number" inputmode="numeric" data-sum min="0"></label>'+button('Проверить','sum'):button('Другой пример','next'))+button('Заново','reset')+'</div>';
   if(stage===0)for(const n of choices)w.querySelector('[data-action=den-'+n+']').addEventListener('click',()=>{den=n;if(n===l){stage=1;render();status(el,'Совпали границы обеих закрашенных частей. Это наименьший общий знаменатель.');w.querySelector('input').focus();}else{render();status(el,n%b===0&&n%d===0?'Доли совпадают, но '+n+' не самое маленькое общее кратное. Найди меньше.':'Посмотри на границы закрашенных частей и линии разреза. Число должно делиться и на '+b+', и на '+d+'.');w.querySelector('[data-action=den-'+n+']').focus();}});
-  if(stage===1){const check=()=>{const x=w.querySelector('[data-first]'),y=w.querySelector('[data-second]');if(x.value!==''&&y.value!==''&&Number(x.value)===n1&&Number(y.value)===n2){stage=2;render();status(el,'Точно! Теперь обе дроби выражены в одинаковых долях.');w.querySelector('input').focus();}else status(el,'Посчитай закрашенные новые клетки на каждой полоске. Знаменатель меняется, закрашенная длина — нет.');};w.querySelector('[data-action=convert]').addEventListener('click',check);w.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')check();}));}
-  if(stage===2){const check=()=>{let i=w.querySelector('[data-sum]');if(i.value!==''&&Number(i.value)===n1+n2){stage=3;render();status(el,'Верно! Складываем число одинаковых долей, не их размер.');w.querySelector('[data-action=next]').focus();}else status(el,'Сложи '+n1+' и '+n2+'. Знаменатель '+l+' остаётся тем же.');};w.querySelector('[data-action=sum]').addEventListener('click',check);w.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter')check();});}
+  if(stage===1){const check=()=>{const x=w.querySelector('[data-first]'),y=w.querySelector('[data-second]');if(x.value!==''&&y.value!==''&&Number(x.value)===n1&&Number(y.value)===n2){stage=2;render();status(el,'Точно! Теперь обе дроби выражены в одинаковых долях.');w.querySelector('input').focus();}else status(el,'Посчитай закрашенные новые клетки на каждой полоске. Знаменатель меняется, закрашенная длина — нет.');};w.querySelector('[data-action=convert]').addEventListener('click',check);w.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',checkOnEnter(check)));}
+  if(stage===2){const check=()=>{let i=w.querySelector('[data-sum]');if(i.value!==''&&Number(i.value)===n1+n2){stage=3;render();status(el,'Верно! Складываем число одинаковых долей, не их размер.');w.querySelector('[data-action=next]').focus();}else status(el,'Сложи '+n1+' и '+n2+'. Знаменатель '+l+' остаётся тем же.');};w.querySelector('[data-action=sum]').addEventListener('click',check);w.querySelector('input').addEventListener('keydown',checkOnEnter(check));}
   w.querySelector('[data-action=next]')?.addEventListener('click',()=>{idx=(idx+1)%cases.length;stage=0;den=0;render();status(el,'Попробуй теперь сам, на других дробях.');w.querySelector('button').focus();});
   w.querySelector('[data-action=reset]').addEventListener('click',()=>{stage=0;den=0;render();status(el,'');w.querySelector('button').focus();});
  }render();
@@ -37,7 +45,7 @@ function division(el,w){
   const notebook='<div class="me-live-notebook" role="img" aria-label="Деление '+a+' на '+b+', частное '+(step===0?'пока неизвестно':step<5?q1:q)+'"><div class="me-live-long-left"><div> '+a+'</div><div class="me-live-long-line">'+(step>=2?'−'+String(m1).padStart(2,' ')+' ':'　')+'</div><div>'+(step>=4?' '+String(next).padStart(3,' '):step>=3?' '+String(r1).padStart(2,' ')+' ':'　')+'</div><div class="me-live-long-line">'+(step>=6?'−'+String(m2).padStart(3,' '):'　')+'</div><div>'+(step>=7?' '+String(next-m2).padStart(3,' '):'　')+'</div></div><div class="me-live-long-right"><div>'+b+'</div><div>'+(step>=5?q:step>=1?q1+'?':'?')+'</div></div></div>';
   w.innerHTML='<div class="me-live-columns">'+notebook+'<div class="me-live-question">'+(step===stages.length?'<div class="me-live-example">'+a+' : '+b+' = '+q+'</div>'+button('Другой пример','next'):'<div class="me-live-stage">Пример '+(idx+1)+' · шаг '+(step+1)+' из '+stages.length+'</div><label class="me-live-task">'+stages[step][0]+' <input type="number" inputmode="numeric" data-answer min="0"></label><div class="me-live-controls">'+button('Проверить шаг','check')+button('Подсказка','hint')+'</div>')+button('Заново','reset')+'</div></div>';
   const check=()=>{const i=w.querySelector('input'),s=stages[step];if(i.value.trim()!==''&&Number(i.value)===s[1]){step++;render();status(el,step===stages.length?'Готово. Проверка: '+q+' × '+b+' = '+a+'.':'Верно. Запись в уголке обновилась.');w.querySelector('input,button').focus();}else status(el,'Пока нет. '+s[2]);};
-  w.querySelector('[data-action=check]')?.addEventListener('click',check);w.querySelector('[data-action=hint]')?.addEventListener('click',()=>status(el,stages[step][2]));w.querySelector('input')?.addEventListener('keydown',e=>{if(e.key==='Enter')check();});w.querySelector('[data-action=next]')?.addEventListener('click',()=>{idx=(idx+1)%cases.length;step=0;render();status(el,'Теперь такой же цикл на другом примере.');w.querySelector('input').focus();});w.querySelector('[data-action=reset]').addEventListener('click',()=>{step=0;render();status(el,'');w.querySelector('input').focus();});
+  w.querySelector('[data-action=check]')?.addEventListener('click',check);w.querySelector('[data-action=hint]')?.addEventListener('click',()=>status(el,stages[step][2]));w.querySelector('input')?.addEventListener('keydown',checkOnEnter(check));w.querySelector('[data-action=next]')?.addEventListener('click',()=>{idx=(idx+1)%cases.length;step=0;render();status(el,'Теперь такой же цикл на другом примере.');w.querySelector('input').focus();});w.querySelector('[data-action=reset]').addEventListener('click',()=>{step=0;render();status(el,'');w.querySelector('input').focus();});
  }render();
 }
 function percent(el,w){
@@ -51,7 +59,7 @@ function percent(el,w){
  range.addEventListener('input',draw);draw();
  w.querySelector('[data-action=target]')?.addEventListener('click',()=>{if(Number(range.value)===target){stage=1;render();status(el,'Скидка '+target+'% составляет '+price*target/100+' ₽. Сколько осталось заплатить?');w.querySelector('[data-answer]').focus();}else status(el,'Нужно закрасить ровно '+target+' клеток из 100.');});
  const check=()=>{const i=w.querySelector('[data-answer]');let val=Number(i.value);if(i.value!==''&&val===price*(100-target)/100){stage=2;render();status(el,'Верно! Скидка — '+price*target/100+' ₽, платим '+val+' ₽.');w.querySelector('[data-action=next]').focus();}else status(el,val===price*target/100?'Ты нашёл скидку, а не новую цену. Вычти скидку из первоначальной цены.':'Посчитай стоимость зелёных клеток: осталось '+(100-target)+'%.');};
- w.querySelector('[data-action=price]')?.addEventListener('click',check);w.querySelector('[data-answer]')?.addEventListener('keydown',e=>{if(e.key==='Enter')check();});w.querySelector('[data-action=next]')?.addEventListener('click',()=>{idx=(idx+1)%cases.length;stage=0;render();});w.querySelector('[data-action=reset]').addEventListener('click',()=>{stage=0;render();});
+ w.querySelector('[data-action=price]')?.addEventListener('click',check);w.querySelector('[data-answer]')?.addEventListener('keydown',checkOnEnter(check));w.querySelector('[data-action=next]')?.addEventListener('click',()=>{idx=(idx+1)%cases.length;stage=0;render();});w.querySelector('[data-action=reset]').addEventListener('click',()=>{stage=0;render();});
  }render();
 }
 function equation(el,w){
@@ -68,24 +76,75 @@ function equation(el,w){
  }render();
 }
 function geometry(el,w){
- let assembled=false;
- w.innerHTML='<div class="me-live-columns"><svg class="me-live-geometry" viewBox="0 0 340 225" role="img" aria-label="Треугольник с изменяемым углом B"><polygon data-tr fill="#d9eee8" stroke="#256f66" stroke-width="3" stroke-linejoin="round"/><g font-size="15" font-family="system-ui" fill="#193d40" font-weight="650"><text data-a>A: 48°</text><text data-b></text><text data-c></text></g></svg><div class="me-live-question"><label>Измени угол B: <b data-bval>67°</b><br><input type="range" min="30" max="85" value="67" step="1" aria-label="Угол B в градусах"></label><p class="me-live-task">Измени форму треугольника. Как думаешь, меняется ли сумма его углов?</p><div class="me-live-controls">'+button('Меняется','wrong')+button('Всегда 180°','guess')+'</div><div data-assembly hidden><button type="button" data-action="assemble">Сложить три угла рядом</button><svg data-wedges viewBox="0 0 280 130" role="img" aria-label="Три угла складываются в развёрнутый угол" hidden></svg><p class="me-live-example" data-expr></p></div>'+button('Заново','reset')+'</div></div>';
- const input=w.querySelector('input'),wedges=w.querySelector('[data-wedges]');
+ let assembled=false, transferring=false, checked=false;
+ w.innerHTML='<div class="me-live-columns"><svg class="me-live-geometry" viewBox="0 0 340 225" role="img" aria-label="Треугольник с изменяемым углом B"><polygon data-tr fill="#d9eee8" stroke="#256f66" stroke-width="3" stroke-linejoin="round"/><g font-size="15" font-family="system-ui" fill="#193d40" font-weight="650"><text data-a>A: 48°</text><text data-b></text><text data-c></text></g></svg><div class="me-live-question"><label>Измени угол B: <b data-bval>67°</b><br><input type="range" min="30" max="85" value="67" step="1" aria-label="Угол B в градусах"></label><div data-discovery><p class="me-live-task">Измени форму треугольника. Как думаешь, меняется ли сумма его углов?</p><div class="me-live-controls">'+button('Меняется','wrong')+button('Всегда 180°','guess')+'</div></div><div data-assembly hidden><button type="button" data-action="assemble">Сложить три угла рядом</button><svg data-wedges viewBox="0 0 280 130" role="img" aria-label="Три угла складываются в развёрнутый угол" hidden></svg><p class="me-live-example" data-expr></p><button type="button" data-action="predict" hidden>Предсказать третий угол</button></div><form data-prediction hidden><label>Чему теперь равен угол C? <input data-answer type="text" inputmode="decimal" size="5" autocomplete="off"> °</label><button type="submit">Проверить угол</button></form>'+button('Заново','reset')+'</div></div>';
+ const input=w.querySelector('input[type=range]'),wedges=w.querySelector('[data-wedges]');
+ const prediction=w.querySelector('[data-prediction]'), response=prediction.querySelector('[data-answer]');
+ const transfer=w.querySelector('[data-action=predict]'), assembly=w.querySelector('[data-assembly]');
  const rad=n=>n*Math.PI/180;
  function sector(start,end,color){const x=140,y=110,r=85;const pt=t=>[x+r*Math.cos(rad(t)),y-r*Math.sin(rad(t))].join(' ');return '<path d="M '+x+' '+y+' L '+pt(start)+' A '+r+' '+r+' 0 0 0 '+pt(end)+' Z" fill="'+color+'" stroke="#fff" stroke-width="2"/>';}
  function render(){
  const b=Number(input.value),c=132-b,A=[42,185],B=[288,185],side=246*Math.sin(rad(b))/Math.sin(rad(c)),C=[42+side*Math.cos(rad(48)),185-side*Math.sin(rad(48))];
  const factor=Math.min(1,155/Math.max(1,185-C[1])),map=p=>[165+(p[0]-165)*factor,185+(p[1]-185)*factor],a=map(A),bb=map(B),cc=map(C);
  w.querySelector('[data-tr]').setAttribute('points',[a,bb,cc].map(p=>p.join(',')).join(' '));
- for(const [attr,p,label,color] of [['data-a',a,'A: 48°','#256f66'],['data-b',bb,'B: '+b+'°','#a76316'],['data-c',cc,'C: '+c+'°','#476b9d']]){const t=w.querySelector('['+attr+']');t.textContent=label;t.setAttribute('fill',color);t.setAttribute('x',Math.min(265,Math.max(8,p[0]-28)));t.setAttribute('y',attr==='data-c'?Math.max(16,p[1]-9):p[1]+22);}
+ for(const [attr,p,label,color] of [['data-a',a,'A: 48°','#256f66'],['data-b',bb,'B: '+b+'°','#a76316'],['data-c',cc,transferring&&!checked?'C: ?':'C: '+c+'°','#476b9d']]){const t=w.querySelector('['+attr+']');t.textContent=label;t.setAttribute('fill',color);t.setAttribute('x',Math.min(265,Math.max(8,p[0]-28)));t.setAttribute('y',attr==='data-c'?Math.max(16,p[1]-9):p[1]+22);}
  w.querySelector('[data-bval]').textContent=b+'°';
- if(assembled){wedges.innerHTML=sector(0,48,'#75b5ac')+sector(48,48+b,'#e3a55c')+sector(48+b,180,'#7798c9')+'<path d="M55 110H225" stroke="#193d40" stroke-width="2"/>';w.querySelector('[data-expr]').textContent='48° + '+b+'° + '+c+'° = 180°';}
+ if(assembled&&(!transferring||checked)){wedges.innerHTML=sector(0,48,'#75b5ac')+sector(48,48+b,'#e3a55c')+sector(48+b,180,'#7798c9')+'<path d="M55 110H225" stroke="#193d40" stroke-width="2"/>';w.querySelector('[data-expr]').textContent='48° + '+b+'° + '+c+'° = 180°';}
  }
- input.addEventListener('input',()=>{render();status(el,assembled?'Углы изменились, а вместе по-прежнему образуют развёрнутый угол.':'Сравни три новых значения.');});
+ function hideMeasurement(){
+  checked=false;
+  response.value='';
+  wedges.setAttribute('hidden','');
+  w.querySelector('[data-expr]').textContent='';
+  assembly.hidden=true;
+  prediction.hidden=false;
+  render();
+ }
+ input.addEventListener('input',()=>{
+  if(transferring){
+   hideMeasurement();
+   status(el,'Угол B изменился. Найди новый угол C.');
+  }else{
+   render();
+   status(el,assembled?'Углы изменились, а вместе по-прежнему образуют развёрнутый угол.':'Сравни три новых значения.');
+  }
+ });
+ transfer.addEventListener('click',()=>{
+  transferring=true;
+  // Use fresh angles even when the learner already explored the first transfer value.
+  const alternatives=[75,55,82];
+  const next=(alternatives.indexOf(Number(input.value))+1)%alternatives.length;
+  input.value=alternatives[next];
+  w.querySelector('[data-discovery]').hidden=true;
+  w.querySelector('[data-action=assemble]').hidden=true;
+  hideMeasurement();
+  status(el,'Угол A остался равен 48°. Посмотри, каким стал угол B, и рассчитай угол C.');
+  response.focus();
+ });
+ prediction.addEventListener('submit',event=>{
+  event.preventDefault();
+  const raw=response.value.trim(), b=Number(input.value), c=180-48-b;
+  if(!/^\d+(?:[,.]0+)?$/.test(raw)){
+   status(el,'Введи число градусов, например 42.');return;
+  }
+  const value=Number(raw.replace(',','.'));
+  if(value!==c){
+   status(el,value===48+b?'Это сумма двух известных углов. Сколько градусов осталось до 180°?':value===180-b||value===132?'Ты вычел только один угол. Из 180° нужно вычесть оба известных угла.':'У трёх углов вместе 180°. Сложи 48° и угол B, затем найди остаток.');
+   return;
+  }
+  checked=true;
+  assembly.hidden=false;
+  prediction.hidden=true;
+  wedges.removeAttribute('hidden');
+  transfer.textContent='Ещё один угол';
+  render();
+  status(el,'Верно! Угол C равен '+c+'°. Все три угла снова образуют развёрнутый угол.');
+  transfer.focus();
+ });
  w.querySelector('[data-action=wrong]').addEventListener('click',()=>status(el,'Проверь на двух разных формах: сложи три подписанных угла. Получаются разные суммы?'));
  w.querySelector('[data-action=guess]').addEventListener('click',()=>{w.querySelector('[data-assembly]').hidden=false;status(el,'Проверим предположение: мысленно перенесём три угла к одной точке.');w.querySelector('[data-action=assemble]').focus();});
- w.querySelector('[data-action=assemble]').addEventListener('click',()=>{assembled=true;wedges.removeAttribute('hidden');render();status(el,'Получился развёрнутый угол. Это наглядное наблюдение; строгое доказательство — в следующем уроке.');});
- w.querySelector('[data-action=reset]').addEventListener('click',()=>{assembled=false;input.value=67;wedges.setAttribute('hidden','');w.querySelector('[data-assembly]').hidden=true;w.querySelector('[data-expr]').textContent='';render();status(el,'');input.focus();});
+ w.querySelector('[data-action=assemble]').addEventListener('click',()=>{assembled=true;wedges.removeAttribute('hidden');transfer.hidden=false;render();status(el,'Получился развёрнутый угол. Это наглядное наблюдение; строгое доказательство — в следующем уроке.');});
+ w.querySelector('[data-action=reset]').addEventListener('click',()=>{assembled=false;transferring=false;checked=false;transfer.hidden=true;transfer.textContent='Предсказать третий угол';w.querySelector('[data-action=assemble]').hidden=false;w.querySelector('[data-discovery]').hidden=false;prediction.hidden=true;response.value='';input.value=67;wedges.setAttribute('hidden','');w.querySelector('[data-assembly]').hidden=true;w.querySelector('[data-expr]').textContent='';render();status(el,'');input.focus();});
  render();
 }
 function log(el,w){

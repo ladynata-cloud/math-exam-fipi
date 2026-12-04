@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как увидеть подобные треугольники на сложном чертеже · MathExam</title>
+<meta name="description" content="От параллельного среза до двух секущих. Десять задач учат находить равные углы, сопоставлять стороны и самостоятельно доказывать подобие.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/similarity.html">
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f1;color:#182f2d;font:18px/1.5 system-ui,sans-serif}
+main,header,footer{max-width:980px;margin:auto;padding:16px clamp(14px,3vw,34px)}
+header nav,.row{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}a{color:#075e56}a,summary{display:inline-flex;align-items:center;min-height:44px}
+h1{font-size:clamp(1.7rem,5vw,2.9rem);line-height:1.13;margin:0 0 .45em;letter-spacing:-.035em}h2{font-size:1.3rem;line-height:1.25;margin:.2em 0 .7em}
+p{margin:.5em 0 .75em}label{display:block;font-weight:650}summary{cursor:pointer;color:#115e56;font-weight:650}
+input,select,textarea,button{font:inherit;color:inherit;max-width:100%;border:1px solid #6f8883;border-radius:.42rem;padding:.45rem .65rem;background:white}
+button{min-height:44px;cursor:pointer;font-weight:650}button.primary{color:white;background:#096357;border-color:#096357}
+:focus-visible{outline:3px solid #a5500d;outline-offset:3px}input.short{width:7.5rem}textarea{width:100%;min-height:5rem}input[type=range]{width:100%;padding:0;accent-color:#096357;min-height:44px}
+.grid{display:grid;grid-template-columns:1fr 1.05fr;gap:1rem;margin:16px 0}.card,details.panel{background:white;border:1px solid #cbdbd4;border-radius:.75rem;padding:clamp(12px,2.2vw,24px);min-width:0}
+.svg{display:block;width:100%;height:auto;color:#204940;background:#f7faf6;border-radius:8px}figure{margin:0}figcaption,.small{font-size:.92em;color:#3b5c53}figcaption{margin-top:8px}
+.feedback{border-left:3px solid #af6927;padding-left:9px}.ok{border-left-color:#137562}.feedback:empty{display:none}
+details.panel{margin:12px 0}#nearby{margin-top:24px}#stage{min-width:0}fieldset{margin:12px 0;padding:0;border:0}legend{font-weight:650}select{width:auto}#record{font-size:.93em}button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.05}.frac>span:first-child{border-bottom:1px solid;padding:0 .14em .09em}.frac>span+span{padding-top:.08em}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.card{padding:14px}header{padding-bottom:4px}svg.svg{max-height:270px}.row{gap:7px 12px}}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style></head>
+<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические идеи</a><a href="../oge25.html">ОГЭ №25</a></nav></header>
+<main><h1>Как увидеть подобные треугольники?</h1>
+<label for="stage">Шаг маршрута</label><select id="stage"></select>
+<div class="grid"><section class="card"><h2 id="heading"></h2><p id="condition"></p>
+<figure><svg id="figure" class="svg" viewBox="0 0 400 255" role="img" aria-labelledby="pictureTitle pictureDesc"></svg><figcaption id="caption"></figcaption></figure>
+<div id="experiment" hidden><label for="slider" id="sliderLabel"></label><input id="slider" type="range"><output id="measure" for="slider"></output></div></section>
+<section class="card"><h2>Ваше решение</h2>
+<div id="coldTransfer" hidden><label for="opening">С чего вы начнёте и почему?</label><textarea id="opening" maxlength="400"></textarea><div class="row"><button id="submitOpening" class="primary">Записать первый ход</button><button id="guideOpening">Нужен наводящий вопрос</button></div><p id="openingMessage" aria-live="polite"></p></div>
+<div id="structured"><p id="prompt"></p>
+<div id="triangles"><label for="left">Первый треугольник</label><input placeholder="ABC" class="short" id="left" maxlength="12" autocomplete="off" spellcheck="false">
+<label for="right">Второй в соответствующем порядке</label><input placeholder="DEF" class="short" id="right" maxlength="12" autocomplete="off" spellcheck="false"><p class="small">Например, ABC и DEF означают A ↔ D, B ↔ E, C ↔ F. Можно использовать кнопки букв.</p>
+<div id="letters" class="row" aria-label="Буквы чертежа"></div></div>
+<div id="method" hidden><label for="strategy">Чем воспользоваться?</label><select id="strategy"><option value="">Выберите способ</option><option value="aa">Подобие по двум углам</option><option value="sas">Две пропорциональные стороны и угол между ними</option><option value="pyth">Теорема Пифагора</option></select></div>
+<p><label for="answer" id="asking"></label><input id="answer" class="short" inputmode="decimal" autocomplete="off"></p>
+<button id="check" class="primary">Проверить ход и число</button><p id="message" class="feedback" aria-live="polite"></p>
+<div class="row"><button id="hint">Наводящий вопрос</button><button id="repair">Короткое упражнение</button></div><p id="hintText" aria-live="polite"></p>
+<section id="clinic" hidden><h2>На другом примере</h2><p id="clinicTask"></p><label for="clinicAnswer">Ответ на упражнение</label><input id="clinicAnswer" class="short" inputmode="decimal"><button id="clinicCheck">Проверить упражнение</button><p id="clinicMsg" aria-live="polite"></p></section>
+</div></section></div>
+<section class="card" id="proofCard"><h2>Обоснование</h2><label for="proof" id="proofQuestion"></label><textarea id="proof" maxlength="1600"></textarea><p class="small">Запись сохраняется на этом устройстве. Письменное или устное доказательство оценивает преподаватель.</p>
+<p id="record" aria-live="polite"></p><button id="next" class="primary" hidden>Следующая задача</button></section>
+<details class="panel" id="tutor"><summary>Репетитору · вопросы и разбор</summary><p id="teacher"></p><button id="key">Посмотреть разбор этой задачи</button><p id="solution" hidden></p>
+<label for="grade">Оценка доказательства преподавателем</label><select id="grade"><option value="">Ещё не проверено</option><option>Нужен первый довод</option><option>Есть идея, нужно уточнить переход</option><option>Обосновано полностью</option></select></details>
+<details class="panel"><summary>Какие навыки повторить</summary><div class="row"><a href="/geometry-course/atlas/similarity-signs.html">Признаки подобия</a><a href="/geometry-course/atlas/chord-angles.html">Углы в окружности</a><a href="/learning/grade6-ratios-proportions.html">Пропорции</a><a href="/oge/skills/">Карта навыков ОГЭ</a><a href="../profile17.html">Планиметрия ЕГЭ №17</a></div></details><noscript>Для подвижных чертежей и проверки ответов включите JavaScript. Предварительные темы доступны по ссылкам выше.</noscript>
+</main><script>
+'use strict';
+const tasks = [
+ {title:'Два контура',shape:'nested',condition:'Прямая DE параллельна BC. Точка D — середина AB, BC = 16. На чертеже найдите маленький и большой треугольники с одинаковыми углами.',pair:['ADE','ABC'],ask:'Чему равно DE?',answer:8,prompt:'Назовите два контура. Начните оба названия с общей вершины или выберите свой порядок.',proof:'Какие два угла позволяют считать один контур уменьшенной копией другого?',hint:'Попробуйте провести пальцем от A по двум лучам. Какие углы образует каждый луч с параллельными отрезками?',repair:['Один треугольник в три раза меньше другого по всем длинам. Длина стороны большого равна 18. Какова соответствующая сторона малого?',6],sol:'Угол A общий, а ADE и ABC равны как соответственные. Треугольники ADE и ABC подобны. AD вдвое меньше AB, поэтому DE = 8.',errors:{'16':'Вы перенесли длину без изменения. Сравните AD и AB.'}},
+ {title:'Опыт с высотой',shape:'alt',p:4,q:9,condition:'В треугольнике ABC угол C прямой. Высота CH опущена на AB. Подвигайте H и сравните два маленьких треугольника. Само задание относится к положению AH = 4, HB = 9.',pair:['ACH','CBH'],ask:'Какова высота CH при AH = 4, HB = 9?',answer:6,prompt:'Сопоставьте левую и правую части чертежа. Под ними можно мысленно повернуть лист.',proof:'Какие острые углы совпадают? Как из соответствия сторон получить длину высоты?',hint:'У обоих треугольников прямой угол при H. Сумма острых углов каждого равна 90°. С каким углом правой части совпадает угол A?',repair:['Если в положительной пропорции x к 2 равно 8 к x, чему равно x?',4],sol:'Угол ACH дополняет угол A до 90° и равен углу B. Оба угла при H прямые. Поэтому ACH и CBH подобны. Из AH : CH = CH : HB получаем CH² = 36, CH = 6.',errors:{'36':'Вы нашли квадрат высоты. Какую положительную длину нужно возвести в квадрат?' }},
+ {title:'Достаточно ли одного угла?',shape:'cross',condition:'Две прямые пересекаются в E. На одном луче EA = 3, на противоположном EC = 6. На второй прямой EB = 4, ED = 9. Углы AEB и CED вертикальные. Передвиньте мысленно D, сохраняя луч ED.',method:'sas',ask:'При какой длине ED получится AEB ∼ CED?',answer:8,prompt:'Выберите признак, который можно проверить по известным длинам и вертикальным углам.',proof:'Объясните, почему исходное значение 9 не подходит при соответствии A ↔ C, B ↔ D.',hint:'Во сколько раз EC длиннее EA? Во столько же раз должно измениться второе ребро угла.',repair:['Сторона 5 увеличена до 15. До какой длины в том же масштабе увеличится сторона 2?',6],sol:'Один угол уже равен. По двум сторонам и углу между ними нужно EC : EA = ED : EB. Масштаб равен 2, поэтому ED = 8. При длине 9 это соответствие не работает.',errors:{'9':'Вертикальные углы останутся равными при любом ED. Проверьте масштаб второй пары сторон.'}},
+ {title:'Большой и малый',shape:'alt',p:9,q:7,condition:'Угол ACB прямой, CH — высота. Известно AH = 9 и HB = 7. Найдите катет AC.',pair:['AHC','ACB'],ask:'Какова длина AC?',answer:12,prompt:'Выберите большой треугольник и тот маленький, где встречается AH. Сверьте места обоих прямых углов.',proof:'Запишите пропорцию и объясните, почему в ней появилась длина всей гипотенузы.',hint:'Какой угол общий у треугольника ABC и его левой части? Чему равно AB?',repair:['Гипотенуза разделена на части 8 и 10. Чему равна вся гипотенуза?',18],sol:'Угол A общий, AHC и ACB прямые. Поэтому AHC ∼ ACB. Из AH : AC = AC : AB, AB = 16. Получаем AC² = 144, AC = 12.',errors:{'144':'Это квадрат катета. Извлеките положительный корень.'}},
+ {title:'Две хорды',shape:'chord',a:3,b:10,c:5,d:6,condition:'Хорды AB и CD пересекаются в точке P. Проведены AC и DB. Известно PA = 3, PB = 10, PC = 5. Найдите PD.',pair:['APC','DPB'],ask:'Какова длина PD?',answer:6,prompt:'Найдите пару треугольников с вершиной P. Начните с углов, опирающихся на одну дугу.',proof:'Какая дуга даёт вторую пару равных углов? Как из подобия получить равенство произведений?',hint:'Углы PAC и PDB опираются на дугу BC. Как расположены углы при P?',repair:['Произведение двух положительных длин равно 28. Одна длина равна 7. Найдите вторую.',4],sol:'Углы APC и DPB вертикальны, PAC и PDB опираются на дугу BC. Из APC ∼ DPB следует PA : PD = PC : PB. Отсюда PD = 3 · 10 : 5 = 6.'},
+ {title:'Найдите отрезок',shape:'alt',p:9,q:16,condition:'В прямоугольном треугольнике ABC из вершины C опустили высоту CH. Известно AH = 9, CH = 12. Найдите HB.',pair:['ACH','CBH'],ask:'Какова длина HB?',answer:16,prompt:'Какая пара свяжет две известные длины и искомую одной пропорцией?',proof:'Почему 12 участвует в пропорции дважды?',hint:'У одного малого треугольника CH противолежит углу A. Где во втором расположена соответствующая сторона?',repair:['Положительные числа 3, 6 и x образуют пропорцию 3 : 6 = 6 : x. Найдите x.',12],sol:'ACH ∼ CBH по двум углам. Отсюда AH : CH = CH : HB. Получаем HB = 144 : 9 = 16.'},
+ {title:'Перевёрнутое изображение',shape:'camera',condition:'Луч от верхушки A и луч от основания B дерева проходят через точечное отверстие E и попадают в C и D на экране. Дерево и экран параллельны. EA = 8 м, EC = 3 м, высота дерева AB = 24 дм. Найдите высоту изображения в дециметрах.',pair:['AEB','CED'],ask:'Высота изображения CD, дм',answer:9,prompt:'Выберите треугольники до и после отверстия. Найдите соответствие меток, даже если изображение перевёрнуто.',proof:'Почему можно использовать отношение длин в метрах и получить ответ в дециметрах?',hint:'Какой луч соединяет A с её изображением? Запишите коэффициент от предмета к экрану.',repair:['С высоты 20 дм сделали копию в масштабе один к четырём. Какова её высота в дм?',5],sol:'Углы при E вертикальны, а углы при A и C равны как накрест лежащие при параллельных AB и CD. AEB ∼ CED. Отношение EC к EA равно трём восьмым, поэтому CD = 24 · 3 : 8 = 9 дм.',errors:{'64':'Вы применили увеличение. Изображение ближе к E, значит оно меньше.'}},
+ {title:'Выберите короткий путь',shape:'pyth',condition:'В треугольнике ABC угол C прямой, AC = 5, BC = 12. Как получить длину AB одним вычислением, используя только данные условия?',method:'pyth',ask:'Какова длина AB?',answer:13,prompt:'Выберите подход и выполните вычисление.',proof:'Какая сторона является гипотенузой и как это видно из условия?',hint:'Сколько треугольников задано? Какая теорема сразу связывает все три стороны?',repair:['Катеты равны 6 и 8. Чему равна гипотенуза?',10],sol:'Из прямого угла при C следует AB² = AC² + BC² = 25 + 144 = 169. Длина AB равна 13.',errors:{'17':'Сумма катетов — длина ломаной. Нужна длина прямого отрезка.'}},
+ {title:'Задача с доказательством',shape:'chord',a:4,b:9,c:3,d:12,condition:'Хорды AB и CD пересекаются в P. Известно AB = 13, PC = 3 и PD = 12. Докажите через подобие, что произведения частей обеих хорд равны, и найдите бо́льшую из частей хорды AB.',pair:['APC','DPB'],ask:'Длина бо́льшей части AB',answer:9,prompt:'На рисунке оставлены две хорды. Мысленно соедините нужные точки и укажите пару треугольников.',also:[['APD','CPB']],proof:'Приведите обе пары равных углов, запишите равенство произведений и найдите все возможные длины частей AB.',hint:'Известны произведение и сумма двух положительных чисел. Какое квадратное уравнение имеет такие корни?',repair:['Два отрезка вместе составляют 11, а произведение их длин равно 24. Найдите бо́льшую длину.',8],sol:'Соединим A с C и B с D. Вертикальные углы при P равны, PAC и PDB опираются на дугу BC. Значит, APC ∼ DPB и PA · PB = PC · PD = 36. Если PA = x, то x(13 − x) = 36. Корни 4 и 9, искомая длина равна 9. Вторая пара треугольников APD и CPB даёт то же равенство.',errors:{'4':'Это меньшая часть. Проверьте, какую просит условие.'}},
+ {title:'Новый чертёж',shape:'secant',a:6,b:15,c:5,d:18,condition:'Из точки P вне окружности проведены две секущие. На первой точки идут в порядке P, A, B, на второй — P, C, D. Известно PA = 6, AB = 9, PC = 5. Найдите длину части второй секущей, лежащей внутри окружности. Обоснуйте ответ.',pair:['PAC','PDB'],also:[['PAD','PCB']],ask:'Длина внутреннего отрезка CD',answer:13,prompt:'Выберите три вершины для каждого треугольника. Отрезки между отмеченными точками можно мысленно дорисовать.',proof:'Назовите равный угол помимо угла P. Какие целые отрезки секущих нужны в пропорции?',hint:'Угол PAC внешний для вписанного угла BAC. Пара противоположных углов вписанного четырёхугольника в сумме даёт 180°. Найдите второй угол, равный PAC.',repair:['У внешней точки расстояние до ближнего пересечения 7, до дальнего 19. Какова длина части внутри окружности?',12],sol:'Соединим A с C и D с B. Угол P общий. Углы BAC и BDC противоположны во вписанном четырёхугольнике ABDC, а угол PAC смежный с BAC. Отсюда PAC = PDB и PAC ∼ PDB. Поэтому PA · PB = PC · PD. PB = 6 + 9 = 15, PD = 6 · 15 : 5 = 18, CD = 18 − 5 = 13.',errors:{'18':'Вы нашли весь отрезок от P до D. Какой участок лежит вне окружности?'}}
+];
+const $ = id => document.getElementById(id);
+const storageKey = 'mx-similarity-route-v1';
+let memory = {};
+try { memory = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+let index = 0, targetBox = 'left', currentPoints = {}, sliderValue = 4;
+const state = () => memory[index] || (memory[index] = {});
+function save() { try { localStorage.setItem(storageKey,JSON.stringify(memory)); } catch {} }
+function lengthValue(s) {
+  const clean = s.trim().replaceAll(',','.');
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(clean)) return NaN;
+  const [a,b='1'] = clean.split('/');
+  return Number(b) === 0 ? NaN : Number(a)/Number(b);
+}
+function nameOf(s) {
+  const translit = {'А':'A','В':'B','Б':'B','С':'C','Д':'D','Е':'E','Н':'H','П':'P','Р':'P'};
+  return s.toUpperCase().replace(/\s|△/g,'').replace(/[А-Я]/g,ch => translit[ch] || ch);
+}
+function matches(a,b,first,second) {
+  if (new Set(a).size !== 3 || a.length !== 3 || b.length !== 3) return false;
+  return [...a].every((letter,i) => first.includes(letter) && second[first.indexOf(letter)] === b[i]);
+}
+function correspondence(t) {
+  if(t.method) return $('strategy').value === t.method;
+  const a=nameOf($('left').value), b=nameOf($('right').value);
+  return [t.pair,...t.also||[]].some(([one,two]) => matches(a,b,one,two)||matches(a,b,two,one));
+}
+function circleDiagram(t,secant) {
+  const angle=secant ? .57 : 1.12, u=Math.cos(angle),v=Math.sin(angle);
+  const x1=secant?t.a:-t.a, z1=secant?t.c:-t.c;
+  const cx=(x1+t.b)/2,cy=((z1+t.d)/2-cx*u)/v, radius=Math.hypot(x1-cx,cy);
+  return {points:{A:[x1,0],B:[t.b,0],C:[z1*u,z1*v],D:[t.d*u,t.d*v],P:[0,0]},
+    circle:[cx,cy,radius],edges:secant?['PB','PD']:['AB','CD'],
+    sides:index===4?['AC','DB']:[],desc:secant?'P снаружи окружности, на лучах отмечены ближняя и дальняя точки.':'На двух хордах отмечена общая внутренняя точка P.'};
+}
+function scene(t) {
+  if(t.shape==='chord'||t.shape==='secant') return circleDiagram(t,t.shape==='secant');
+  if(t.shape==='alt') {
+    const p=index===1?sliderValue:t.p, q=index===1?13-p:t.q;
+    return {points:{A:[0,0],B:[p+q,0],H:[p,0],C:[p,Math.sqrt(p*q)]},
+      edges:['AB','BC','CA'],sides:['CH'],rights:['ACB','CHB'],desc:'Высота CH делит прямоугольный треугольник на два треугольника.'};
+  }
+  if(t.shape==='nested') return {points:{A:[0,8],B:[-5,0],C:[11,0],D:[-2.5,4],E:[5.5,4]},edges:['AB','AC','BC'],sides:['DE'],desc:'D и E лежат внутри сторон AB и AC, DE параллелен BC.'};
+  if(t.shape==='pyth') return {points:{A:[0,5],C:[0,0],B:[12,0]},edges:['AC','CB','BA'],rights:['ACB'],desc:'Прямоугольный треугольник, катеты AC и BC.'};
+  if(t.shape==='camera') return {points:{A:[-Math.sqrt(60),2],B:[-Math.sqrt(60),-.4],E:[0,0],C:[.375*Math.sqrt(60),-.75],D:[.375*Math.sqrt(60),.15]},edges:['AC','BD'],sides:['AB','CD'],desc:'Две вертикали пересекают лучи по разные стороны от отверстия E. Верх дерева A отображается внизу экрана в C.'};
+  const u=Math.cos(1.13), v=Math.sin(1.13);
+  return {points:{E:[0,0],A:[-3,0],C:[6,0],B:[-4*u,-4*v],D:[9*u,9*v]},edges:['AC','BD'],sides:['AB','CD'],desc:'Линии AC и BD пересекаются в E. На рисунке показано начальное положение ED = 9.'};
+}
+function draw() {
+  const t=tasks[index], s=state(), g=scene(t), points=Object.values(g.points), bounds=[...points];
+  if(g.circle){const [x,y,r]=g.circle; bounds.push([x-r,y-r],[x+r,y+r]);}
+  const xs=bounds.map(p=>p[0]),ys=bounds.map(p=>p[1]), loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys);
+  const scale=Math.min(325/(hiX-loX),190/(hiY-loY));
+  const map=([x,y])=>[200+(x-(loX+hiX)/2)*scale,125-(y-(loY+hiY)/2)*scale];
+  currentPoints=Object.fromEntries(Object.entries(g.points).map(([k,p])=>[k,map(p)]));
+  const elem=(tag,attrs,txt)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(txt)el.textContent=txt;$('figure').append(el);return el};
+  $('figure').replaceChildren();elem('title',{id:'pictureTitle'},t.title);elem('desc',{id:'pictureDesc'},g.desc);
+  if(g.circle){const [cx,cy,r]=g.circle,[x,y]=map([cx,cy]);elem('circle',{cx:x,cy:y,r:r*scale,fill:'none',stroke:'#9baea5','stroke-width':2});}
+  const poly=(letters,fill)=>elem('polygon',{points:[...letters].map(k=>currentPoints[k].join(',')).join(' '),fill,'fill-opacity':.14,stroke:fill,'stroke-width':2,'stroke-dasharray':'5 3'});
+  const selected=[nameOf(s.left||''),nameOf(s.right||'')];
+  if(t.pair && s.pairOk && correspondence(t)){poly(selected[0],'#095f58');poly(selected[1],'#a44f18');}
+  const line=(edge,color)=>{const [a,b]=[...edge].map(k=>currentPoints[k]);elem('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':2.8});};
+  g.edges.forEach(edge=>line(edge,'#304d47'));(g.sides||[]).forEach(edge=>line(edge,'#a04f1b'));
+  for(const angle of g.rights||[]){
+    const [a,o,b]=[...angle].map(k=>currentPoints[k]);
+    const vec=p=>{const d=Math.hypot(p[0]-o[0],p[1]-o[1]);return [(p[0]-o[0])*10/d,(p[1]-o[1])*10/d]};
+    const [ax,ay]=vec(a),[bx,by]=vec(b);
+    elem('polyline',{points:[[o[0]+ax,o[1]+ay],[o[0]+ax+bx,o[1]+ay+by],[o[0]+bx,o[1]+by]].map(p=>p.join(',')).join(' '),fill:'none',stroke:'#203e39','stroke-width':1.8});
+  }
+  const offsets={A:[-12,16],B:[12,17],C:[1,-10],D:[10,-8],E:[11,18],H:[0,24],P:[-6,21]};
+  if(t.shape==='nested')Object.assign(offsets,{A:[0,-10],B:[-12,15],C:[12,15],D:[-13,-3],E:[12,-2]});
+  if(t.shape==='camera')Object.assign(offsets,{A:[-13,-4],B:[-13,12],C:[12,15],D:[11,-5]});
+  if(t.shape==='pyth')Object.assign(offsets,{A:[-10,-9],C:[-11,19]});
+  if(t.shape==='chord')Object.assign(offsets,{A:[-13,-6],C:[-5,20],D:[9,-7],P:[8,-7]});
+  if(t.shape==='secant')Object.assign(offsets,{A:[0,20],B:[9,17],C:[-10,-8],P:[-11,16]});
+  for(const [letter,[x,y]] of Object.entries(currentPoints)){const [dx,dy]=offsets[letter];elem('circle',{cx:x,cy:y,r:3.4,fill:'#193e38'});elem('text',{x:x+dx,y:y+dy,'font-size':18,'font-weight':650,'text-anchor':'middle',fill:'#193e38',stroke:'#f7faf6','stroke-width':3,'paint-order':'stroke'},letter);}
+  $('caption').textContent=g.desc;
+  if(index===1){const angle=Math.atan(Math.sqrt((13-sliderValue)/sliderValue))*180/Math.PI;
+    $('measure').textContent='AH = '+sliderValue+', HB = '+(13-sliderValue)+'. Угол CAH и угол HCB равны '+angle.toLocaleString('ru-RU',{maximumFractionDigits:1})+'° (округлённо).';}
+}
+function lockCheckedFields(){
+  const s=state();for(const id of ['left','right','strategy'])$(id).disabled=!!s.pairOk;
+  for(const button of $('letters').children)button.disabled=!!s.pairOk;
+  $('answer').disabled=!!s.solved;$('check').disabled=!!s.solved;
+}
+function record(){
+  const s=state(), bits=[];
+  if(s.opening)bits.push('Замысел до разбора: «'+s.opening+'» (оценивает преподаватель)');
+  if(s.firstMove)bits.push((index===9?'Проверяемый ход: ':'Первый ход: ')+s.firstMove);
+  if(s.pairOk)bits.push('Выбор проверен'+(s.moveIndependent?' самостоятельно':' после помощи или исправления'));
+  if(s.solved)bits.push('Число проверено'+(s.numberIndependent?' самостоятельно':' после помощи или исправления'));
+  if(s.help)bits.push('Открыта помощь');
+  if(s.proof)bits.push('Обоснование записано');
+  bits.push('Доказательство: '+(s.grade||'ожидает оценки'));
+  $('record').textContent=bits.join(' · ')+'.';
+}
+function noteHelp(){state().help=true;save();record();}
+function applyStage(){
+  $('tutor').open=false;
+  const n=Number(location.hash.slice(1));index=Number.isInteger(n)&&n>=1&&n<=tasks.length?n-1:0;
+  const t=tasks[index],s=state();targetBox='left';sliderValue=s.sliderValue||4;
+  $('stage').value=index;$('heading').textContent=t.title;$('condition').textContent=t.condition;$('prompt').textContent=t.prompt;$('asking').textContent=t.ask;$('proofQuestion').textContent=t.proof;
+  const cold=index===9&&!s.opening&&!s.guided;
+  $('coldTransfer').hidden=!cold;$('structured').hidden=cold;$('proofCard').hidden=cold;
+  $('openingMessage').textContent='';$('opening').value=s.openingDraft||'';
+  $('triangles').hidden=!!t.method;$('method').hidden=!t.method;
+  for(const key of ['left','right','answer','proof','grade'])$(key).value=s[key]||'';
+  $('strategy').value=s.strategy||'';$('message').textContent=s.solved?'Ход и число проверены. Перейдите к обоснованию.':'';
+  $('message').className='feedback'+(s.solved?' ok':'');$('next').hidden=!s.solved||index===tasks.length-1;
+  $('hintText').textContent=s.hinted?t.hint:'';$('clinic').hidden=true;$('clinicMsg').textContent='';$('clinicAnswer').value='';
+  $('clinicTask').textContent=t.repair[0];$('solution').textContent=t.sol;$('solution').hidden=!s.key;
+  $('teacher').textContent=t.proof+' Попросите ученика показать соответствие на рисунке до записи формулы. Спросите, где он воспользовался каждым условием.';
+  $('experiment').hidden=index!==1;$('sliderLabel').textContent='Передвиньте основание высоты H';Object.assign($('slider'),{min:'1',max:'12',step:'1',value:String(sliderValue)});
+  $('letters').replaceChildren();draw();
+  for(const letter of Object.keys(currentPoints).sort()){const b=document.createElement('button');b.type='button';b.textContent=letter;b.setAttribute('aria-label','Вставить '+letter);b.onclick=()=>{const el=$(targetBox);if(nameOf(el.value).length>=3)el.value='';el.value+=letter;el.dispatchEvent(new Event('input'));if(nameOf(el.value).length===3 && targetBox==='left'){targetBox='right';$('right').focus();}};$('letters').append(b);}
+  lockCheckedFields();record();
+}
+function check(){
+  const t=tasks[index],s=state(), msg=$('message'), number=lengthValue($('answer').value);
+  if(!t.method && (!nameOf($('left').value)||!nameOf($('right').value)) || t.method&&!$('strategy').value){msg.textContent='Сначала укажите свой первый ход.';return;}
+  if(!s.firstMove)s.firstMove=t.method?$('strategy').selectedOptions[0].textContent:nameOf($('left').value)+' и '+nameOf($('right').value);
+  if(!correspondence(t)){
+    s.moveErrors=true;
+    let why='Выбранные треугольники или порядок вершин пока не дают нужного соответствия.';
+    if(!t.method){
+      const a=nameOf($('left').value),b=nameOf($('right').value);
+      if(a.length!==3||b.length!==3||new Set(a).size!==3||new Set(b).size!==3)why='Каждый треугольник должен содержать три разные вершины.';
+      else if([t.pair,...t.also||[]].some(([x,y])=>[x,y].some(n=>[...a].sort().join('')===[...n].sort().join('')) && [x,y].some(n=>[...b].sort().join('')===[...n].sort().join(''))))why='Сверьте порядок букв. Вершины равных углов должны занимать одинаковое место в обоих названиях.';
+    }else why=index===2?'Среди известных данных только одна пара равных углов. Как проверить одинаковый масштаб обеих сторон угла?':'Какой способ сразу использует два известных катета?';
+    msg.textContent=why;msg.className='feedback';save();record();return;
+  }
+  if(!s.pairOk){s.pairOk=true;s.moveIndependent=!(s.help||s.moveErrors);}
+  lockCheckedFields();draw();
+  if(!Number.isFinite(number)){msg.textContent='Ход верный. Введите число или обыкновенную дробь.';save();record();return;}
+  if(Math.abs(number-t.answer)>1e-9){s.numberErrors=true;msg.className='feedback';msg.textContent='Ход верный. '+(t.errors?.[number]||'Проверьте, какие стороны стоят на одинаковых местах и какую величину нужно найти.');save();record();return;}
+  if(!s.solved){s.numberIndependent=!(s.help||s.numberErrors||s.moveErrors);s.solved=true;}
+  msg.className='feedback ok';msg.textContent='Ход и число верны. '+(index===tasks.length-1?'Перенос завершён. Обоснуйте ответ и обсудите его с преподавателем.':'Объясните, почему этот ход сработал.');
+  $('next').hidden=index===tasks.length-1;lockCheckedFields();save();record();
+}
+tasks.forEach((t,i)=>{const option=new Option((i+1)+' из 10 · '+t.title,String(i));$('stage').add(option);});
+$('stage').onchange=()=>{location.hash=Number($('stage').value)+1;};window.addEventListener('hashchange',applyStage);
+for(const key of ['left','right','answer','proof','strategy','grade'])$(key).addEventListener('input',()=>{
+  const s=state();s[key]=$(key).value;save();if(!['proof','grade'].includes(key)){$('message').textContent='';$('next').hidden=true;}record();
+});
+for(const key of ['left','right'])$(key).onfocus=()=>targetBox=key;
+for(const key of ['left','right','answer'])$(key).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};
+$('opening').oninput=()=>{state().openingDraft=$('opening').value;save();};
+$('submitOpening').onclick=()=>{
+  const text=$('opening').value.trim();
+  if(!text){$('openingMessage').textContent='Назовите хотя бы одну связь, которую хотите проверить.';return;}
+  state().opening=text;save();applyStage();$('left').focus();
+};
+$('guideOpening').onclick=()=>{state().guided=true;state().hinted=true;noteHelp();applyStage();$('left').focus();};
+$('check').onclick=check;
+$('hint').onclick=()=>{state().hinted=true;noteHelp();$('hintText').textContent=tasks[index].hint;};
+$('repair').onclick=()=>{noteHelp();$('clinic').hidden=false;$('clinicAnswer').focus();};
+$('clinicCheck').onclick=()=>{
+  const right=lengthValue($('clinicAnswer').value)===tasks[index].repair[1];
+  if(right){$('clinic').hidden=true;$('hintText').textContent='Упражнение решено. Вернитесь к исходным данным и проверьте свой ответ.';$('answer').focus();}
+  else $('clinicMsg').textContent='Пока не совпало. Повторите вычисление с числами короткого примера.';
+};
+$('tutor').ontoggle=()=>{if($('tutor').open&&!state().solved)noteHelp();};
+$('key').onclick=()=>{state().key=true;noteHelp();$('solution').hidden=false;};
+$('slider').oninput=()=>{sliderValue=Number($('slider').value);state().sliderValue=sliderValue;save();draw();};
+$('next').onclick=()=>{if(index<tasks.length-1){location.hash=index+2;$('stage').focus();}};
+applyStage();
+</script></body></html>

@@ -482,7 +482,7 @@ function renderStats(){const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 function practiceCheck(){if(done)return;const v=readAns(task,$('p-q'),'practice'),fb=$('p-fb');
   if(v===null||Number.isNaN(v)){fb.className='fb show tip';fb.textContent='Сначала введите или выберите ответ.';return}
   tries++;
-  if(right(task,v)){done=true;const solo=tries===1&&!hint&&!solved;
+  if(right(task,v)){done=true;if(task.partIntro)state.partIntroDone=true;const solo=tries===1&&!hint&&!solved;
     if(solo){state.independent[task.skill]++;state.streak[task.skill]=(state.streak[task.skill]||0)+1}
     else{state.supported[task.skill]++;state.streak[task.skill]=0}
     save();fb.className='fb show good';
@@ -550,9 +550,18 @@ function boot(){document.title=TITLE+' · Математический ликб�
   $('p-h1').onclick=()=>showHint(1);$('p-h2').onclick=()=>showHint(2);$('p-sol').onclick=showSolution;
   $('check-start').onclick=startCheck;$('check-finish').onclick=finishCheck;
   $('check-again').onclick=startCheck;$('copy-btn').onclick=copyResult;
-  setView('home')}
+  const entryParams=new URLSearchParams(location.search);
+  if(entryParams.get('start')==='part'&&entryParams.get('board')!=='1'&&window.self===window.top&&!window.MathExamBookEdition){
+    mode='part';
+    const intro=window.makePercentPartEntry?.();
+    if(intro&&!state.partIntroDone&&!state.streak.part){
+      task=intro;
+      hint=1; // The initial quarter-strip is a scaffold. Count the following task independently.
+    }
+    setView('practice');
+  }else setView('home')}
 document.addEventListener('DOMContentLoaded',boot);
 
 
 }
-</script><script src="../../../ege-baza/return-to-course.js"></script><script src="../../../learning/practice-entry.js"></script></body></html>
+</script><script src="../../../ege-baza/return-to-course.js"></script><script src="../../../learning/practice-entry.js"></script><script defer src="percent-part-entry.js"></script></body></html>

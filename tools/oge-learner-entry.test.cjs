@@ -6,6 +6,7 @@ const {restoreRootAcceptance}=require('./oge8-root-acceptance-preservation.cjs')
 const {restoreOge7Input}=require('./oge7-number-input-preservation.cjs');
 const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction.cjs');
 const {restoreReviewedDrawing}=require('./oge-video-models-preservation.cjs');
+const {restorePercentPartScript}=require('./oge-book-corrections.cjs');
 const {tyrePage,restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
 // Published homework support from PR459 is part of the preserved source; keep
 // this immutable default aligned with the workflow's fetched baseline.
@@ -30,6 +31,8 @@ taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c9
 // earlier mathematics review: docs/reports/OGE9_EXPANDED_REVIEW_20261110.md.
 // Controls retain the baseline; the complete inline engine remains pinned.
 const reviewedSingleScripts={
+  // Complete reviewed crossing/tangency engine at 889f5460. Existing controls stay pinned below.
+  'trainers/bisector-trainer-v2.html':'b1df9ca81468eb455a60ea63d85a903493d6779abdb4b574faa2203475215f05',
   // Checked quotient rendering. All historical controls are still compared below.
   'trainers/oge-basics/multiplication-division/decimal-division-natural.html':'2554edf86f5564457c5ffa896b31eb8a699a0f5f5bf504e6486783f802bb1a23',
   // Reviewed decimal feedback at fbefba35; the historical controls remain pinned.
@@ -125,6 +128,10 @@ for(const p of routes.pages){
   const taskSource=taskSources[p]?parse(execFileSync('git',['show',taskSources[p]+':'+p],{cwd:root,encoding:'utf8',maxBuffer:8e6}),p):null;
   const baseline=taskSource?taskSource.window.document:od;
   const actualScripts=scripts(d).map(script=>restoreReviewedDrawing(p,script));
+  if(p==='trainers/oge-basics/percentages/percent-of-number-and-whole.html'){
+    assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
+    actualScripts[0]=restorePercentPartScript(actualScripts[0]);
+  }
   if(p===tyrePage){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
     actualScripts[0]=restoreTyreHints(p,actualScripts[0]);
@@ -189,6 +196,12 @@ for(const p of routes.pages){
     practices[0].remove();
   }
   const oldControls=controls(baseline);
+  if(p==='trainers/bisector-trainer-v2.html'){
+    const undoIndex=oldControls.findIndex(([,id])=>id==='undoBtn');
+    assert(undoIndex>=0,p+' original undo control');
+    assert.equal(d.querySelector('#halfAB')?.outerHTML,'<button id="halfAB" hidden="">Взять раствор ½ AB</button>',p+' exact compass opening control');
+    oldControls.splice(undoIndex,0,['BUTTON','halfAB',null,null]);
+  }
   if(p===analogue){
     const oldCheck=oldControls.findIndex(([,id])=>id==='check-all');
     assert(oldCheck>=0,p+' original check button');

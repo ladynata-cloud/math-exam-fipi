@@ -28,7 +28,8 @@ const source=fs.readFileSync(path.join(root,'assets/lesson-funnel.js'),'utf8');
    const page=await context.newPage();await page.setViewportSize({width,height:900});
    for(const route of routes) {
     const errors=[];const onError=e=>errors.push(e.message);page.on('pageerror',onError);
-    await page.goto('https://mathexam.space'+route+'?private=secret#private',{waitUntil:'load'});
+    const suffix=route==='/lessons/'?'?utm_source=vk_services&utm_content=oge_graph#demo-graphs':'?private=secret#private';
+    await page.goto('https://mathexam.space'+route+suffix,{waitUntil:'load'});
     await page.waitForFunction(()=>window.__metricCalls?.some(c=>c[1]==='hit'));
     const calls=await page.evaluate(()=>window.__metricCalls);
     assert.equal(calls.filter(c=>c[1]==='init').length,1);
@@ -49,7 +50,14 @@ const source=fs.readFileSync(path.join(root,'assets/lesson-funnel.js'),'utf8');
    }
    await page.close();
   }
-  const page=await context.newPage();await page.goto('https://mathexam.space/lessons/');
+  const page=await context.newPage();
+  for(const entry of ['/lessons/?utm_source=avito&note=CANARY', '/topics/sechenie-kuba/#CANARY']) {
+    await page.goto('https://mathexam.space'+entry);
+    assert.equal(await page.evaluate(()=>typeof window.ym),'undefined');
+    assert.equal(await page.locator('script[src*="mc.yandex"]').count(),0);
+    assert.equal(page.url(),'https://mathexam.space'+entry);
+  }
+  await page.goto('https://mathexam.space/lessons/',{referer:'https://vk.com/'});
   await page.waitForFunction(()=>window.__metricCalls);
   await page.getByRole('link',{name:'Обсудить занятия',exact:true}).focus();await page.keyboard.press('Enter');
   assert(page.url().endsWith('#contact'));

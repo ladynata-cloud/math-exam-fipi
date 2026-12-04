@@ -2,11 +2,13 @@ name: Grade 6 individual practice — focused browser and offline export
 on:
   pull_request:
     paths:
+      - 'learning/grade6-ratios-proportions.html'
       - 'learning/grade6-decimals-mul-div.html'
       - 'learning/grade6-division-assignment.js'
       - 'learning/grade6-division-notebook.html'
       - 'downloads/individual-practice/grade6-decimals-mul-div.html'
       - 'tools/grade6-decimal-route.browser.cjs'
+      - 'tools/grade6-number-spacing.browser.cjs'
       - '.github/workflows/grade6-individual-practice.yml'
   workflow_dispatch:
 permissions:
@@ -36,3 +38,5 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/grade6-browser/node_modules" >> "$GITHUB_ENV"
       - name: Exact assigned examples, native notebook and offline file
         run: node tools/grade6-decimal-route.browser.cjs
+      - name: Spacing in decimal answers and fraction fields
+        run: node tools/grade6-number-spacing.browser.cjs
