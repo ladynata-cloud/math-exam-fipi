@@ -52,8 +52,16 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(first[edition.prefix + "assets/math-home.css"],
                          (ROOT / "assets/math-home.css").read_bytes())
         # The navigation-only continuation adds exactly these two dependencies.
-        for asset in ("assets/oge-wayfinding.css", "assets/oge-wayfinding.js"):
-            self.assertEqual(first[edition.prefix + asset], (ROOT / asset).read_bytes())
+        asset = "assets/oge-wayfinding.css"
+        self.assertEqual(first[edition.prefix + asset], (ROOT / asset).read_bytes())
+        # Exact public JS before the teacher-contact extension (5ca79211^).
+        fixed_js = first[edition.prefix + "assets/oge-wayfinding.js"]
+        self.assertEqual(hashlib.sha256(fixed_js).hexdigest(),
+                         "1eb57ccd65596e7497ec6bac02bb86cba21a2f9e64b6f8a4917b935c1953138e")
+        self.assertEqual(builder.sanitize("assets/oge-wayfinding.js", fixed_js.decode(), edition), fixed_js.decode())
+        current_js = (ROOT / "assets/oge-wayfinding.js").read_text(encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Unreviewed graph-contact"):
+            builder.sanitize("assets/oge-wayfinding.js", current_js.replace("m4-check", "m4-other", 1), edition)
         # Provenance is public navigation, not a missing file in a future copy.
         task12 = first[edition.prefix + "trainers/oge-task12-formulas-trainer.html"]
         self.assertTrue(b"link.href='https://mathexam.space/trainers/oge-task12-sources.html'+'#'+task.generatorId" in task12)
@@ -335,6 +343,20 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn(edition.prefix + name, output)
         self.assertNotIn(b"skill-support", output[edition.prefix + source])
 
+    def test_public_fraction_guided_stays_outside_fixed_edition(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        source = "trainers/oge-basics/learning-loader.js"
+        original = (ROOT / source).read_text(encoding="utf-8")
+        cleaned = builder.sanitize(source, original, edition)
+        self.assertNotIn("fraction-guided.js", cleaned)
+        self.assertIn("basics-standalone.js", cleaned)
+        with self.assertRaisesRegex(ValueError, "Public fraction guided loader changed"):
+            builder.sanitize(source, original.replace("fraction-guided.js?v=20261130-guided", "fraction-guided.js?v=unreviewed"), edition)
+        output, manifest = builder.build(edition)
+        asset = "trainers/oge-basics/fraction-guided.js"
+        self.assertNotIn(edition.prefix + asset, output)
+        self.assertFalse(any(asset == row["path"] or asset in row["dependencies"] for row in manifest["sourceFiles"]))
+
     def test_public_fraction_return_is_excluded_from_the_fixed_candidate(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
         route = "trainers/oge-task6-fractions.html"
@@ -399,6 +421,9 @@ class GeneratorTests(unittest.TestCase):
             raw.replace(builder.PUBLIC_PICKER_VIEWER, builder.PUBLIC_PICKER_VIEWER + "<div id=\"home-viewer\"></div>", 1),
             raw.replace(builder.PUBLIC_PICKER_ASSETS, builder.PUBLIC_PICKER_ASSETS * 2, 1),
             raw.replace(builder.PUBLIC_PICKER_MENU, "", 1),
+            raw.replace(builder.SHOWCASE_EVENTS, builder.SHOWCASE_EVENTS * 2, 1),
+            raw.replace(builder.SHOWCASE_CONTACT, builder.FIXED_CONTACT, 1),
+            raw.replace(builder.PUBLIC_PICKER_ASSETS, builder.PRE_SHOWCASE_PICKER_ASSETS, 1),
             builder.PUBLIC_PICKER_VIEWER,
         ):
             with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как найти критические значения параметра · ЕГЭ №18 · MathExam</title>
+<meta name="description" content="Передвигайте прямую, находите границы и разбирайте особые случаи. Десять задач от первого касания до самостоятельного решения задачи с параметром.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/parameters.html">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182f32;background:#f5f6ef;font:18px/1.53 system-ui,sans-serif}
+header,main,footer{max-width:870px;margin:auto;padding:.85rem clamp(.8rem,4vw,2rem)}header{border-bottom:1px solid #becdc3}
+h1,h2,h3{line-height:1.16}h1{font-size:clamp(1.9rem,6vw,3rem);margin:.55rem 0 1rem}h2{font-size:clamp(1.42rem,4vw,1.95rem);margin:.4rem 0 .75rem}
+h3{font-size:1.15rem}p{margin:.5rem 0}nav,.row,.buttons{display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center}
+a,summary{color:#075746}a,button,summary,select{min-height:44px}nav a,footer a{display:inline-flex;align-items:center}label{display:block;font-weight:650}
+button,input,textarea,select{font:inherit;color:inherit}button,select,input,textarea{border:1px solid #718a81;border-radius:.45rem;background:white;padding:.5rem .7rem}button,summary,select{cursor:pointer}button:disabled{opacity:.7;cursor:default}input,textarea,select{max-width:100%;min-width:0}input[type=text]{min-height:44px;width:10rem}textarea{width:100%;min-height:3.3rem}
+button.primary{color:white;background:#096451;border-color:#096451}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #a34a15;outline-offset:3px}
+.card{background:#fff;border:1px solid #c9d6cb;border-radius:.85rem;padding:clamp(.85rem,3vw,1.6rem);margin:.7rem 0}.formula{font:clamp(1.25rem,3.8vw,1.6rem)/1.65 Georgia,serif;overflow-wrap:anywhere;margin:.3rem 0 .45rem}.num{font-variant-numeric:tabular-nums}
+.status,.tag{font-size:.94rem;color:#476055}.tag{font-weight:bold;margin:0}#workAnchor:focus{outline:none}.note{border-left:4px solid #ae622e;padding:.3rem .7rem}
+.graph{display:block;width:100%;max-width:600px;height:auto;margin:auto;background:#fbfcf9;border:1px solid #cad7cd;border-radius:.4rem}
+#level{width:100%;accent-color:#a04a24;min-height:44px;display:block}details>summary{display:flex;align-items:center;gap:.5em;font-weight:650}summary:before{content:"▸"}details[open]>summary:before{content:"▾"}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}#fields label{margin-bottom:.22rem}
+small{display:block;color:#4d625a;font-size:.88rem}#feedback:not(:empty),#microFeedback:not(:empty){border-left:4px solid #a65d2a;padding:.4rem .8rem;margin:.75rem 0}#feedback.ok{border-color:#17775b}#repair{background:#f3f6ed;padding:.7rem .85rem}
+#next{margin-top:.7rem}.buttons{margin-top:.9rem}.fraction{display:inline-grid;vertical-align:middle;line-height:1.13;text-align:center}.fraction>span:first-child{border-bottom:1.4px solid currentColor}.fraction>span{padding:.1em .2em}ol{padding-left:1.35rem}
+[hidden]{display:none!important}@media(max-width:420px){.row,.buttons{gap:.45rem}header a,footer a{min-height:44px}.card{padding:.8rem}#fields{grid-template-columns:1fr}}@media(prefers-reduced-motion:no-preference){circle.point{transition:r .15s}}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Энциклопедия идей</a><a href="../../ege-profil/trainers/parameters-18/index.html">Профиль №18</a></nav></header>
+<main><h1>Где меняется число корней?</h1>
+<div class="row"><label for="stage">Шаг курса</label><select id="stage"></select></div>
+<noscript><p>Для графика и проверки ответов включите JavaScript. <a href="../../ege-profil/trainers/parameters-18/index.html">Открыть тему параметров</a>.</p></noscript>
+<section class="card" aria-labelledby="workAnchor"><p class="tag" id="phase"></p><h2 id="workAnchor" tabindex="-1"></h2>
+<p id="setup"></p><div class="formula" id="formula"></div><p id="question"></p>
+<div id="firstArea" hidden><label for="first">С чего начнёте?</label><textarea id="first" rows="2" placeholder="Запишите первый ход, если он уже появился."></textarea><small id="firstStatus"></small></div>
+<div id="graphBox" hidden><svg id="plot" class="graph" viewBox="0 0 500 254" role="img"></svg>
+<label for="level">Высота прямой <span id="levelLabel" class="num"></span></label><input id="level" type="range" min="0" max="6" step=".5">
+<p id="observation" aria-live="polite"></p><button id="sweep" type="button" aria-pressed="false">Провести прямую снизу вверх</button></div>
+<form id="answerForm"><div id="fields"></div><p id="format" class="status"></p><div class="buttons"><button type="submit" class="primary" id="check">Проверить</button><button type="button" id="help">Нужен ориентир</button></div></form>
+<p id="feedback" aria-live="polite"></p>
+<div id="repair" hidden><h3>Разберём одно место</h3><p id="microQuestion"></p><form id="microForm"><label for="micro">Ваш ответ</label><div class="row"><input id="micro" type="text" autocomplete="off"><button type="submit">Проверить этот шаг</button></div></form><p id="microFeedback" aria-live="polite"></p><button id="back" type="button">Вернуться к задаче</button></div>
+<details id="proofArea" hidden><summary>Мои вычисления и обоснование</summary><label for="proof">Почему получились именно эти ответы?</label><textarea id="proof" rows="3"></textarea><p class="status">Полноту рассуждения проверяет преподаватель.</p></details>
+<div id="after" hidden><details id="reason"><summary>Сверить своё рассуждение</summary><p id="solution"></p></details><button id="next" type="button" class="primary">Следующий шаг</button></div>
+</section>
+<section class="card"><details id="teacher"><summary>Вопросы репетитора и запись результата</summary><p id="tutor"></p><p id="record"></p><p class="status">Записи сохраняются в этой вкладке.</p></details>
+<details id="stats"><summary>Мои результаты</summary><ol id="results"></ol></details></section>
+</main><footer><nav aria-label="Темы для повторения"><a href="../../ege-profil/trainers/parameters-18/linear.html">Вырождение уравнения</a><a href="../../ege-profil/trainers/parameters-18/graphic.html">Графический метод</a><a href="../../docs/exam-lab/profile18-critical-levels.html">Практикум с исключённой точкой</a></nav></footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const n=(label,value,error)=>({label,value,error,type:'number'});
+const set=(label,value,error)=>({label,value,error,type:'set'});
+const bracket=(label,value,error,left)=>({label,value,error,type:left?'left':'right'});
+const infCount=(label)=>({label,value:Infinity,type:'count',error:'Проверьте все моменты от 2 до 5, включая промежуточные.'});
+const interval=(lo,hi,lc,rc)=>[n('Левая граница',lo,'Найдите наименьший уровень, у которого может быть нужное число пересечений.'),bracket('Левая граница входит?',lc,'Подставьте левую границу и пересчитайте различные решения.',true),n('Правая граница',hi,'Посчитайте значение функции на краю допустимой области.'),bracket('Правая граница входит?',rc,'Подставьте правую границу. Допустима ли крайняя точка?',false)];
+const numerator='<span class="fraction" aria-label="дробь"><span>x² − 6x + 8 − a</span><span>x − 2</span></span>';
+const lessons=[
+{phase:'Наблюдение',title:'Поймайте одно пересечение',setup:'Передвигайте прямую вверх от нуля. Следите за общими точками прямой и параболы.',formula:'y = x² + 1,　y = a',q:'При какой высоте уравнение имеет ровно один корень?',graph:'birth',fields:[n('Высота a',1,'Найдите высоту, на которой две точки сливаются.')],micro:['У другой параболы y = x² + 3 нижняя точка имеет абсциссу 0. Какова её высота?',3,'Подставьте x = 0 в x² + 3.'],solution:'При a < 1 линия идёт ниже параболы. При a = 1 пересечение одно, а выше появляются два различных корня.',tutor:'Если медленно опускать прямую с двух пересечений до нуля, какое положение нельзя перепрыгнуть?'},
+{phase:'Эксперимент',title:'Что делает край графика?',setup:'Оставили только часть параболы при x ≥ 0. Слева от закрашенной начальной точки графика нет.',formula:'y = (x − 2)² + 1,　x ≥ 0',q:'Поднимайте прямую. Назовите все высоты, на которых или при переходе через которые меняется число корней.',graph:'edge',fields:[set('Особые высоты a',[1,5],'Ищите высоту нижней точки и высоту начала кривой.'),n('Число корней при a = 5',2,'Закрашенная граничная точка тоже даёт корень.')],micro:['В точке x = 0 высота равна (0 − 2)² + 1. Какова она?',5,'Сначала возведите разность в квадрат, затем прибавьте один.'],solution:'У вершины высота 1. На уровне 5 пересечения ещё два, x = 0 и x = 4. Чуть выше остаётся только правое.',tutor:'Можно ли потерять пересечение вдали от вершины? Покажите, через какой конец оно уйдёт.'},
+{phase:'Распознавание',title:'Два конца и одна вершина',setup:'График параболы обрезали с обеих сторон. Ищите уровни событий прежде, чем решать квадратное уравнение.',formula:'(x − 1)² = a,　0 ≤ x ≤ 3',q:'Найдите все критические значения a и проверьте, сколько корней остаётся на самом верхнем из этих уровней.',fields:[set('Критические значения a',[0,1,4],'Посчитайте высоты при x = 0, x = 1 и x = 3. В ответ идут значения a.'),n('Число корней наверху',1,'Проверьте, попадают ли оба решения (x − 1)² = 4 в отрезок.')],micro:['У отрезка графика y = x², −1 ≤ x ≤ 2, правый конец находится на какой высоте?',4,'Возведите 2 в квадрат.'],solution:'При вершине a = 0, на концах a = 1 и a = 4. Число корней по порядку равно 0 ниже 0, затем 1 при 0, 2 до 1 включительно, 1 до 4 включительно и 0 выше 4.',tutor:'Почему между соседними отмеченными высотами число пересечений сохраняется? На какие монотонные дуги разбит график?'},
+{phase:'С направлением',title:'Выколотый конец',setup:'Отметьте вершину и значение у левого конца области. Пустая точка на краю не входит в график.',formula:'(x − 3)² = a,　x > 1',q:'При каких a уравнение имеет два различных допустимых корня? Задайте интервал и проверьте его концы.',fields:interval(0,4,false,false),micro:['Если a = 4, формальные корни равны 1 и 5. Сколько из них удовлетворяют x > 1?',1,'Сравните каждый из двух корней с 1 строгим знаком.'],solution:'Корни 3 ± √a различны при a > 0. Меньший остаётся правее 1, пока √a < 2. Поэтому 0 < a < 4.',tutor:'Какой из двух корней мы потеряем первым? Чем отличаются x > 1 и x ≥ 1 на рисунке?'},
+{phase:'С частичной подсказкой',title:'Граница спряталась под корнем',setup:'Для каждого допустимого x переменная √x принимает одно неотрицательное значение.',formula:'x − 4√x + 1 = a',q:'Найдите все a, при которых уравнение имеет два различных корня.',fields:interval(-3,1,false,true),micro:['Положим u = √x. Чему равен u² − 4u + 1 в точке u = 0?',1,'Нулевой корень допустим: √0 существует.'],solution:'При u = √x область u ≥ 0. Выражение (u − 2)² − 3 достигает минимума −3, в нуле равно 1. Два различных u и два x получаются при −3 < a ≤ 1.',tutor:'В чём соответствие между корнями по u и по x? Как проверить, что u = 0 допустимо?'},
+{phase:'Самостоятельная задача',title:'График с изломом',setup:'',formula:'|x − 3| + 2 = a,　x ≤ 5',q:'Найдите все a, при которых уравнение имеет два различных решения.',first:true,fields:interval(2,4,false,true),micro:['У графика |x − 2| на полупрямой x ≤ 4 сколько допустимых решений при высоте 2?',2,'Посмотрите отдельно на x = 0 и x = 4.'],solution:'Минимум равен 2 при x = 3. У правого конца высота 4. При a = 4 возможны x = 1 и x = 5, а выше пропадает правая ветвь. Ответ 2 < a ≤ 4.',tutor:'После самостоятельного решения попросите показать, какая ветвь остаётся при очень большом a.'},
+{phase:'Замаскированный метод',title:'Когда прибор дважды даст одно показание?',setup:'Запись прибора длилась с момента t = 0 до t = 5 включительно. Его показание менялось по закону',formula:'s(t) = (t − 2)² + 3.',q:'Какие показания a прибор принял ровно в два разных момента?',first:true,fields:interval(3,7,false,true),micro:['Короткую запись s(t) = (t − 1)² ведут на отрезке от 0 до 4. На какой высоте заканчивается более короткая ветвь?',1,'Высота в вершине равна нулю. Сравните высоты при t = 0 и t = 4.'],solution:'Показания убывают от 7 до 3, а затем растут до 12. Уровень посещается на обеих ветвях при 3 < a ≤ 7. В самой вершине обе ветви дают один и тот же момент.',tutor:'Как переписать вопрос «ровно в два момента» на языке уравнений? Почему высота более длинной ветви не задаёт верхнюю границу ответа?'},
+{phase:'Выбор метода',title:'Что проверить в этом уравнении?',setup:'',formula:'(a − 2)x² − 4x + 1 = 0',q:'Найдите все a, при которых существует ровно один действительный корень. Объясните выбор метода.',first:true,fields:[set('Все значения a',[2,6],'Проверьте отдельно, когда уравнение линейное и когда квадратное с двойным корнем.')],micro:['В примере (b − 3)x² + x − 1 = 0 при каком b исчезает слагаемое с квадратом?',3,'Приравняйте коэффициент b − 3 к нулю.'],solution:'При a = 2 остаётся −4x + 1 = 0. При a ≠ 2 квадратное уравнение имеет единственный корень, когда 16 − 4(a − 2) = 0, то есть a = 6. Оба значения подходят.',tutor:'Какой шаг пропустит ученик, сразу приравнявший дискриминант к нулю? Как проверить особое значение подстановкой?'},
+{phase:'Экзаменационная задача · профиль №18',title:'Ровно один неотрицательный корень',setup:'Авторская задача для подготовки ко второй части. Найдите все значения параметра a, при каждом из которых уравнение',formula:numerator+' = 0',q:'имеет ровно один неотрицательный корень. Запишите рассуждение и множество ответов.',first:true,fields:[{label:'Все подходящие значения a',type:'union',value:[[-1,-1,true,true],[0,0,true,true],[8,Infinity,false,false]],error:'Исследуйте отдельно вершину, край x = 0 и исключённую точку. Повторно проверьте границы интервалов.'}],micro:['Если x = 2 исключён и a = 0, у числителя два нуля, 2 и 4. Сколько остаётся неотрицательных корней исходного уравнения?',1,'Знаменатель обращается в ноль только при x = 2.'],solution:'Рассмотрим a = (x − 3)² − 1 при x ≥ 0, x ≠ 2. Ниже −1 нет корней, при −1 один, а между −1 и 8 два, кроме уровня 0, где запрещён x = 2. При a = 8 допустимы x = 0 и x = 6. Выше 8 остаётся только правая ветвь. Ответ {−1; 0} ∪ (8; +∞).',tutor:'Попросите обосновать полноту списка особых уровней и отдельно проверить каждый из них. Разрешите алгебраический или графический способ.'},
+{phase:'Перенос на новую задачу',title:'Две станции и время наблюдения',setup:'Датчик движется по прямой. В момент t его координата равна t. Станции стоят в точках 2 и 5. Наблюдение ведут с момента 0 включительно до момента 8, не включая 8.',formula:'0 ≤ t < 8',q:'При каких a сумма расстояний от датчика до двух станций равна a ровно в один момент? Сколько моментов дают сумму 3?',first:true,fields:[...interval(7,9,false,false),infCount('Число моментов с суммой 3')],micro:['Датчик стоит между станциями, в точке 4. Чему равна сумма расстояний до точек 2 и 5?',3,'Сложите длины двух отрезков, из которых составлен отрезок от 2 до 5.'],solution:'Сумма |t − 2| + |t − 5| убывает от 7 до 3, затем равна 3 на всём отрезке [2; 5], затем возрастает до 9, не достигая 9. Уровни (3; 7] встречаются дважды. Единственный момент получается при 7 < a < 9. Уровню 3 соответствует бесконечно много моментов.',tutor:'Какие слова подсказывают записать сумму модулей? Как изменится ответ при включении момента 8? Почему на высоте 3 нельзя просто сложить числа пересечений двух наклонных ветвей?'}
+];
+const graphSpecs={
+  birth:{h:0,k:1,xmin:-3.3,xmax:3.3,ymin:-1.6,ymax:8.7,low:0,high:7,start:0},
+  edge:{h:2,k:1,xmin:-1.2,xmax:5.4,ymin:-1.6,ymax:9.2,low:0,high:8,start:3,edge:0}
+};
+const svgNS='http://www.w3.org/2000/svg';
+function paint(spec,a){
+  const svg=byId('plot'),left=34,right=485,top=14,bottom=226;
+  const X=x=>left+(x-spec.xmin)*(right-left)/(spec.xmax-spec.xmin);
+  const Y=y=>bottom-(y-spec.ymin)*(bottom-top)/(spec.ymax-spec.ymin);
+  svg.replaceChildren();
+  function shape(tag,attrs,label=''){
+    const el=document.createElementNS(svgNS,tag);
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+    el.textContent=label;svg.append(el);return el;
+  }
+  for(let y=0;y<spec.ymax;y++){
+    shape('line',{x1:left,y1:Y(y),x2:right,y2:Y(y),stroke:y===0?'#687a73':'#d5e0d8','stroke-width':y===0?2:1});
+    if(y%2===0)shape('text',{x:8,y:Y(y)+5,'font-size':16,fill:'#30433b'},y);
+  }
+  for(let x=Math.ceil(spec.xmin);x<spec.xmax;x++){
+    shape('line',{x1:X(x),y1:top,x2:X(x),y2:bottom,stroke:x===0?'#687a73':'#d5e0d8','stroke-width':x===0?2:1});
+    shape('text',{x:X(x),y:246,'text-anchor':'middle','font-size':16,fill:'#30433b'},x);
+  }
+  shape('text',{x:5,y:14,'font-size':16,fill:'#30433b'},'y');
+  shape('text',{x:489,y:246,'font-size':16,fill:'#30433b'},'x');
+  const radius=Math.sqrt(spec.ymax-spec.k);
+  const from=Math.max(spec.edge??spec.xmin,spec.h-radius),to=Math.min(spec.xmax,spec.h+radius);
+  const path=[];
+  for(let i=0;i<=200;i++){const x=from+(to-from)*i/200;path.push((i?'L':'M')+X(x)+' '+Y((x-spec.h)**2+spec.k))}
+  shape('path',{d:path.join(' '),fill:'none',stroke:'#066353','stroke-width':4});
+  if(spec.edge!==undefined){const y=(spec.edge-spec.h)**2+spec.k;shape('circle',{cx:X(spec.edge),cy:Y(y),r:5,fill:'#066353'});}
+  shape('line',{x1:left,y1:Y(a),x2:right,y2:Y(a),stroke:'#a0441e','stroke-width':3,'stroke-dasharray':'9 4'});
+  const roots=a<spec.k?[]:a===spec.k?[spec.h]:[spec.h-Math.sqrt(a-spec.k),spec.h+Math.sqrt(a-spec.k)];
+  const valid=roots.filter(x=>spec.edge===undefined||x>=spec.edge);
+  for(const x of valid)shape('circle',{class:'point',cx:X(x),cy:Y(a),r:6,fill:'#a0441e',stroke:'white','stroke-width':2});
+  const height=a.toLocaleString('ru-RU');
+  const desc='Высота '+height+'. Точек пересечения: '+valid.length+'.';
+  svg.setAttribute('aria-label','Парабола и горизонтальная прямая. '+desc);
+  byId('levelLabel').textContent='a = '+height;
+  byId('observation').textContent=desc;
+}
+const storageKey='mx-critical-parameters-course-v1';
+function blank(){return {values:[],first:'',proof:'',started:false,frozen:false,helped:false,attempts:0,done:false,message:'',microValue:'',microMessage:'',repair:false,height:null}}
+let state=lessons.map(blank);
+try{
+  const saved=JSON.parse(sessionStorage.getItem(storageKey)||'null');
+  if(Array.isArray(saved)&&saved.length===lessons.length)state=saved.map(item=>({...blank(),...item}));
+}catch{/* The page still works in restricted/offline contexts. */}
+function save(){try{sessionStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
+const formatHint='Для нескольких чисел используйте точку с запятой или пробел.';
+function parseNum(raw){
+  const s=raw.trim().replace(/−/g,'-').replace(/,/g,'.');
+  const m=s.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)))?$/);
+  if(!m||(m[2]!==undefined&&Number(m[2])===0))return null;
+  const v=Number(m[1])/(m[2]===undefined?1:Number(m[2]));return Number.isFinite(v)?v:null;
+}
+function parseSet(raw){
+  const s=raw.trim().replace(/^\{(.*)\}$/,'$1').trim();
+  if(!s)return null;
+  const pieces=s.includes(';')?s.split(';'):s.split(/\s+/);
+  const numbers=pieces.map(parseNum);
+  if(numbers.some(v=>v===null))return null;
+  return [...new Set(numbers)].sort((a,b)=>a-b);
+}
+// Points, intervals and rays are compared as sets, regardless of component order.
+function parseUnion(raw){
+  const text=raw.toLowerCase().replace(/−/g,'-').replace(/\s+/g,'').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/а/g,'a');
+  if(!text)return null;
+  const segments=[];
+  const point=x=>segments.push([x,x,true,true]);
+  const bound=s=>s==='∞'||s==='+∞'?Infinity:s==='-∞'?-Infinity:parseNum(s);
+  function ray(op,value){
+    if(op==='=')point(value);
+    else segments.push(op[0]==='>'?[value,Infinity,op==='>=',false]:[-Infinity,value,false,op==='<=']);
+  }
+  for(const part of text.split(/[∪u]/)){
+    if(!part)return null;
+    if(/^[[(]/.test(part)){
+      const range=part.match(/^([[(])([^;]+);([^;]+)([)\]])$/);
+      if(!range)return null;
+      const lo=bound(range[2]),hi=bound(range[3]),lc=range[1]==='[',rc=range[4]===']';
+      if(lo===null||hi===null||lo>hi||(!Number.isFinite(lo)&&lc)||(!Number.isFinite(hi)&&rc))return null;
+      if(lo<hi||(lc&&rc))segments.push([lo,hi,lc,rc]);
+      continue;
+    }
+    const items=part.startsWith('{')&&part.endsWith('}')?part.slice(1,-1).split(';'):part.split(';');
+    for(const term of items){
+      const direct=term.match(/^a(>=|<=|>|<|=)(.+)$/),reverse=term.match(/^(.+?)(>=|<=|>|<)a$/);
+      if(direct||reverse){
+        const val=parseNum(direct?direct[2]:reverse[1]);
+        if(val===null)return null;
+        ray(direct?direct[1]:({'>':'<','<':'>','>=':'<=','<=':'>='})[reverse[2]],val);
+      }else{
+        const val=parseNum(term);
+        if(val===null)return null;point(val);
+      }
+    }
+  }
+  segments.sort((a,b)=>a[0]-b[0]||Number(b[2])-Number(a[2]));
+  const merged=[];
+  for(const part of segments){
+    const prev=merged[merged.length-1];
+    if(!prev||part[0]>prev[1]||(part[0]===prev[1]&&!prev[3]&&!part[2])){merged.push(part);continue}
+    if(part[1]>prev[1]){prev[1]=part[1];prev[3]=part[3]}else if(part[1]===prev[1]){prev[3]=prev[3]||part[3]}
+  }
+  return merged;
+}
+function decode(field,raw){
+  if(field.type==='set')return parseSet(raw);
+  if(field.type==='union')return parseUnion(raw);
+  if(field.type==='number'||field.type==='count'){
+    if(field.type==='count'&&/^(∞|\+∞|бесконечность|бесконечно(?:\s+много)?|inf(?:inity)?)$/i.test(raw.trim()))return Infinity;
+    return parseNum(raw);
+  }
+  if(raw==='')return null;
+  return field.type==='ray'?raw:raw==='1';
+}
+function equal(value,field){
+  if(field.type==='union')return value.length===field.value.length&&value.every((segment,i)=>segment.every((v,j)=>v===field.value[i][j]));
+  return field.type==='set'?value.length===field.value.length&&value.every((n,i)=>n===field.value[i]):value===field.value}
+function diagnostic(index,field,value){
+  if(index===1&&field===0&&value.length===1)
+    return value[0]===1?'Вы нашли вершину. Ведите прямую дальше и следите за левой ветвью у её начала.':'Вы нашли один уровень. Что происходит, когда линия снизу впервые достигает параболы?';
+  if(index===2&&field===0&&value.includes(3)&&!value.includes(4))
+    return 'Число 3 — правая граница для x. Нужна высота при этом x.';
+  if(index===4&&field===0&&value===-4)
+    return 'После выделения квадрата остаётся ещё +1. Раскройте (u − 2)² и сравните свободные члены.';
+  if(index===6&&field===2&&value===12)
+    return 'Число 12 встречается только в конце записи. Как высоко поднимаются обе ветви?';
+  if(index===7&&value.length===1&&value[0]===6)
+    return 'Двойной корень учтён. Всегда ли коэффициент при x² отличен от нуля?';
+  if(index===7&&value.length===1&&value[0]===2)
+    return 'Линейный случай учтён. Когда два корня квадратного уравнения сливаются?';
+  if(index===8){
+    const has=x=>value.some(([lo,hi,lc,rc])=>(x>lo||x===lo&&lc)&&(x<hi||x===hi&&rc));
+    if(has(8))return 'Подставьте a = 8. Разложите числитель на множители x(x − 6) и отдельно проверьте оба корня.';
+    if(!has(-1))return 'Проверьте уровень вершины. Подходит ли её абсцисса по всем ограничениям?';
+    if(!has(0))return 'При a = 0 числитель обращается в ноль в двух точках. Посмотрите, в обеих ли определена дробь.';
+  }
+  return lessons[index].fields[field].error;
+}
+function labelStatus(s){
+  if(s.done)return s.helped?'решено с помощью':s.attempts===1?'верно с первой попытки':'исправлено после проверки';
+  return s.started?'в работе':'ещё не решено';
+}
+function stageFromHash(){
+  const hash=location.hash.slice(1);
+  if(hash==='exam')return 8;if(hash==='transfer')return 9;
+  return /^step-(10|[1-9])$/.test(hash)?Number(hash.slice(5))-1:0;
+}
+let idx=stageFromHash();
+const L=()=>lessons[idx],S=()=>state[idx];
+function freeze(){S().frozen=true;byId('first').readOnly=true;updateFirst();}
+function updateFirst(){
+  const s=S();byId('firstStatus').textContent=s.frozen?(s.first.trim()?'Записан до первой проверки или подсказки.':'До проверки или подсказки первый ход не записан.'):'Первый ход сохранится при проверке или при обращении за помощью.';
+}
+function refreshSummary(){
+  const s=S();byId('record').textContent='Результат: '+labelStatus(s)+'. Содержательных попыток: '+s.attempts+'. '+(L().first?(s.first.trim()?'Первый ход записан.':'Первый ход пока не записан.'):'');
+  byId('results').replaceChildren(...state.map((entry,i)=>{
+    const li=document.createElement('li'),a=document.createElement('a');
+    a.href='#step-'+(i+1);a.textContent=lessons[i].title;a.addEventListener('click',()=>{if(i===idx)byId('workAnchor').focus()});
+    li.append(a,' — '+labelStatus(entry));return li;
+  }));
+}
+function inputFor(field,i,s){
+  const wrap=document.createElement('div'),lab=document.createElement('label');
+  lab.textContent=field.label;lab.htmlFor='answer-'+i;wrap.append(lab);
+  let control;
+  if(['left','right','ray'].includes(field.type)){
+    control=document.createElement('select');control.add(new Option('Выберите',''));
+    const opts=field.type==='ray'?[['Больше','>'],['Больше или равно','>='],['Меньше','<'],['Меньше или равно','<=']]:[['Да','1'],['Нет','0']];
+    for(const [caption,value] of opts)control.add(new Option(caption,value));
+  }else{control=document.createElement('input');control.type='text';control.autocomplete='off';control.spellcheck=false}
+  control.id='answer-'+i;control.value=s.values[i]??'';control.disabled=s.done;
+  control.addEventListener('input',()=>{s.values[i]=control.value;s.started=true;save()});wrap.append(control);return wrap;
+}
+function render(){
+  const l=L(),s=S();
+  byId('stage').value=String(idx);byId('phase').textContent=(idx+1)+' из 10 · '+l.phase;byId('workAnchor').textContent=l.title;
+  byId('setup').textContent=l.setup;byId('formula').innerHTML=l.formula;byId('question').textContent=l.q;
+  byId('firstArea').hidden=!l.first;byId('first').value=s.first;byId('first').readOnly=s.frozen;updateFirst();
+  byId('graphBox').hidden=!l.graph;
+  if(l.graph){const spec=graphSpecs[l.graph],slider=byId('level');slider.min=spec.low;slider.max=spec.high;slider.value=s.height??spec.start;paint(spec,Number(slider.value));}
+  byId('fields').replaceChildren(...l.fields.map((field,i)=>inputFor(field,i,s)));
+  byId('format').textContent=l.fields.some(f=>f.type==='union')?'Можно ввести числа и неравенства через точку с запятой или объединить интервалы и отдельные точки знаком ∪. Бесконечность: ∞.':l.fields.some(f=>f.type==='set')?formatHint:l.fields.some(f=>f.type==='count')?'Если моментов бесконечно много, можно ввести слово «бесконечно» или знак ∞.':'';
+  byId('help').hidden=s.done;byId('check').hidden=s.done;
+  byId('feedback').textContent=s.message;byId('feedback').classList.toggle('ok',s.done);
+  byId('repair').hidden=!s.repair;byId('micro').value=s.microValue;byId('microFeedback').textContent=s.microMessage;byId('microQuestion').textContent=l.micro[0];
+  byId('proof').value=s.proof;byId('proofArea').hidden=!l.first;byId('proofArea').open=Boolean(s.proof);
+  byId('after').hidden=!s.done;byId('solution').textContent=l.solution;byId('reason').open=false;
+  byId('tutor').textContent=l.tutor;byId('next').textContent=idx===9?'Показать результаты курса':'Следующий шаг';refreshSummary();
+}
+let sweepTimer=null;
+function stopSweep(){
+  if(sweepTimer!==null)clearInterval(sweepTimer);
+  sweepTimer=null;byId('sweep').textContent='Провести прямую снизу вверх';byId('sweep').setAttribute('aria-pressed','false');
+}
+function moveLevel(height){
+  byId('level').value=height;S().height=height;S().started=true;paint(graphSpecs[L().graph],height);save();
+}
+byId('sweep').onclick=()=>{
+  if(sweepTimer!==null){stopSweep();return}
+  const spec=graphSpecs[L().graph];moveLevel(spec.low);
+  byId('sweep').textContent='Остановить прямую';byId('sweep').setAttribute('aria-pressed','true');
+  sweepTimer=setInterval(()=>{
+    const next=Number(byId('level').value)+0.5;
+    moveLevel(next);if(next>=spec.high)stopSweep();
+  },650);
+};
+function navigate(i){
+  if(i<0||i>=lessons.length)return;
+  stopSweep();idx=i;byId('teacher').open=false;byId('stats').open=false;render();byId('workAnchor').focus();
+}
+for(let i=0;i<lessons.length;i++)byId('stage').add(new Option((i+1)+'. '+lessons[i].title,String(i)));
+byId('stage').onchange=()=>{location.hash='step-'+(Number(byId('stage').value)+1)};
+window.addEventListener('hashchange',()=>navigate(stageFromHash()));
+byId('first').oninput=e=>{if(!S().frozen){S().first=e.target.value;S().started=true;save()}};
+byId('proof').oninput=e=>{S().proof=e.target.value;save()};
+byId('level').oninput=e=>{stopSweep();moveLevel(Number(e.target.value))};
+byId('answerForm').onsubmit=e=>{
+  e.preventDefault();stopSweep();const l=L(),s=S();if(s.done)return;
+  const values=l.fields.map((field,i)=>decode(field,byId('answer-'+i).value));
+  let i=values.indexOf(null);
+  if(i>=0){s.message='Заполните поле «'+l.fields[i].label+'». '+(l.fields[i].type==='set'?formatHint:'Проверьте запись ответа.');byId('answer-'+i).focus()}
+  else{
+    freeze();s.started=true;s.attempts++;i=l.fields.findIndex((f,i)=>!equal(values[i],f));
+    if(i===-1){
+      s.done=true;s.repair=false;s.message='Верно. '+(s.helped?'Задача решена с помощью.':s.attempts===1?'Ответ найден с первой попытки.':'Вы исправили ответ.');
+    }else{
+      s.helped=true;s.message=diagnostic(idx,i,values[i])+' Для короткой тренировки нажмите «Нужен ориентир».';
+    }
+  }
+  save();render();if(i>=0)byId('answer-'+i).focus();else byId('next').focus();
+};
+byId('help').onclick=()=>{
+  const s=S();if(s.done)return;freeze();s.helped=true;s.repair=true;s.started=true;save();render();byId('micro').focus();
+};
+byId('micro').oninput=e=>{S().microValue=e.target.value;save()};
+byId('microForm').onsubmit=e=>{
+  e.preventDefault();const l=L(),s=S(),value=parseNum(byId('micro').value);
+  s.microMessage=value===null?'Введите число.':value===l.micro[1]?'Верно. Вернитесь к исходной задаче и примените этот шаг.':l.micro[2];
+  byId('microFeedback').textContent=s.microMessage;save();if(value===l.micro[1])byId('back').focus();
+};
+byId('back').onclick=()=>{S().repair=false;save();render();byId('answer-0').focus()};
+byId('teacher').addEventListener('toggle',()=>{
+  if(byId('teacher').open&&!S().done){freeze();S().helped=true;S().started=true;save();refreshSummary();}
+});
+byId('next').onclick=()=>{
+  if(idx<9){location.hash='step-'+(idx+2)}
+  else{byId('stats').open=true;byId('stats').querySelector('summary').focus()}
+};
+render();
+</script></body></html>

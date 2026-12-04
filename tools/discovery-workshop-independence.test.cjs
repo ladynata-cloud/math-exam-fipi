@@ -15,6 +15,24 @@ function regression(source,legacy=false){
  const valid=[[" 3 / 5 ",.6],["−3 / 5",-.6],["3 / −5",-.6],["1 200",1200],["1\u00a0200",1200],["1\u202f200",1200],["1 234 567,5",1234567.5],["−1 200,5",-1200.5],["1 200 / 2 000",.6],["0,5",.5],[".5",.5],["1.",1],["+12",12],["-0",0],["1,25",1.25]];
  for(const s of malformed)assert(Number.isNaN(core.parse(s)),"reject "+s);
  for(const [s,a] of valid)assert(core.parse(s)===a,"parse "+s);
+ // Exact rational acceptance: no implicit rounding of an exact exercise.
+ for(const [raw,target] of [["119,999999999",120],["63,999999999",64],["1/"+"9".repeat(310),0],["1.000000000000000000000000001",1]])assert(!core.matchesExact(raw,target),"reject near/overflow "+raw);
+ for(const [raw,target] of valid)assert(core.matchesExact(raw,target),"accept equivalent "+raw);
+ for(const raw of malformed)assert(!core.matchesExact(raw,0),"invalid is not zero");
+ for(const [topic,c] of Object.entries(core.config))for(const ca of c.cases)for(const {a} of c.steps(ca)){
+  const s=String(a),k=10n**BigInt(s.split(".")[1]?.length||0),n=BigInt(s.replace(".",""));
+  assert(core.matchesExact(s,a),topic+" exact decimal");
+  assert(core.matchesExact(s.replace(".",","),a),topic+" exact comma");
+  assert(core.matchesExact((n*7n)+"/"+(k*7n),a),topic+" equivalent fraction");
+  assert(core.matchesExact((-n*7n)+"/"+(-k*7n),a),topic+" signed equivalent fraction");
+  for(const sign of [-1n,1n])assert(!core.matchesExact((n*1000000000n+sign)+"/"+(k*1000000000n),a),topic+" near miss");
+  assert(!core.matchesExact((n*100000000000000000000n+1n)+"/"+(k*100000000000000000000n),a),topic+" beyond float");
+ }
+ for(const [topic,first,near,exact] of [["percent","8","119,999999999","120"],["pythagoras","36","63,999999999","64"]]){
+  const $=harness(topic);assert(submit($,first)==="feedback ok",topic+" first");$("next-step").onclick();
+  assert(submit($,near)==="feedback error",topic+" near miss form");assert($("next-step").hidden,topic+" no progression");
+  assert(submit($,exact)==="feedback ok",topic+" exact form");assert(!$("next-step").hidden,topic+" progression");
+ }
  for(const [topic,c] of Object.entries(core.config)){
  for(const ca of c.cases)for(const step of c.steps(ca)){const a=step.a,s=String(a);assert(core.parse(s)===a,topic+" plain");assert(core.parse(s.replace(".",","))===a,topic+" comma");assert(core.parse(" "+s+" ")===a,topic+" trim");if(Number.isInteger(a)){assert(core.parse(a*2+" / 2")===a,topic+" fraction");if(a>=10&&a<1000)assert(Number.isNaN(core.parse(s.split("").join(" "))),topic+" broken")}}
  const $=harness(topic);

@@ -133,6 +133,67 @@ const server = http.createServer((req, res) => {
         }
       } finally {await context.close();}
     }
+    // #850 / #892: native sessionStorage and real reload on the full authored page.
+    // No injected application code, mocked storage, or network outside local checkout.
+    evidence.ribbonFirstAttempt = [];
+    for (const viewport of [{width:320,height:900},{width:390,height:844},{width:1280,height:900}]) {
+      for (const first of ['correct','incorrect','legacy']) {
+        const {context,page} = await open(viewport);
+        let checks = 0;
+        const eq = (a,b,label) => { assert.equal(a,b,first+' '+viewport.width+' '+label); checks++; };
+        const has = (a,b,label) => { assert(a.includes(b),first+' '+viewport.width+' '+label+': '+a); checks++; };
+        const key='mathExam.foundations.ribbon-join.v1';
+        const saved = () => page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),key);
+        const result = () => page.locator('#ribbon-result').textContent();
+        const submit = async v => {
+          await page.locator('#ribbon-value').fill(v);
+          await page.locator('#ribbon-answer button').click();
+        };
+        try {
+          await page.goto(origin+'/foundations/fraction-studio.html#ribbon-play');
+          await page.locator('#ribbon-handle').waitFor();
+          await page.locator('#ribbon-left').click();
+          await page.locator('#ribbon-next').click();
+          for(let i=0;i<3;i++) await page.locator('#ribbon-right').click();
+          await page.locator('#ribbon-answer').waitFor();
+          if(first==='legacy'){
+            await page.evaluate(k=>sessionStorage.setItem(k,JSON.stringify({den:12,challenge:true,position:3,tried:true,draft:'5/12',result:'Верно.'})),key);
+            await page.reload();
+            await page.locator('#ribbon-answer').waitFor();
+            has(await result(),'неизвестен','legacy result');
+            await submit('5/12');
+            has(await result(),'неизвестен','legacy cannot claim first');
+            eq((await saved()).firstOutcome,'unknown','legacy persisted');
+          } else {
+            await submit('');
+            has(await result(),'Запиши','empty feedback');
+            eq((await saved()).firstOutcome,null,'empty does not count');
+            await submit(first==='correct'?'5/12':'1/2');
+            eq((await saved()).firstOutcome,first,'first saved');
+            has(await result(),first==='correct'?'С первой попытки':'Пока','first feedback');
+            await submit('10/24');
+            const expected=first==='correct'?'С первой попытки':'После исправления';
+            has(await result(),expected,'equivalent fraction');
+            await page.reload();
+            await page.locator('#ribbon-answer').waitFor();
+            eq(await page.locator('#ribbon-value').inputValue(),'10/24','restored answer');
+            has(await result(),expected,'native reload feedback');
+            await page.locator('#ribbon-value').fill('11/12');
+            await page.reload();
+            await page.locator('#ribbon-answer').waitFor();
+            eq(await page.locator('#ribbon-value').inputValue(),'11/12','restored unsubmitted draft');
+            eq(await result(),'','draft has no success feedback');
+            eq((await saved()).firstOutcome,first,'draft does not rewrite first');
+            await page.locator('#ribbon-answer button').click();
+            has(await result(),'Пока','wrong draft submitted');
+            await submit('5/12');
+            has(await result(),expected,'first preserved after error');
+            eq((await saved()).firstOutcome,first,'first immutable');
+          }
+          evidence.ribbonFirstAttempt.push({viewport,first,checks,nativeReload:true});
+        } finally {await context.close();}
+      }
+    }
     console.log('PUBLIC_HOME_REGRESSIONS_PASS', JSON.stringify(evidence));
   } finally {
     fs.writeFileSync(path.join(output,'regressions.json'),JSON.stringify(evidence,null,2)+'\n');
