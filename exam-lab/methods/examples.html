@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как построить контрпример и доказать невозможность · MathExam</title>
+<meta name="description" content="Интерактивная мастерская к ЕГЭ: составляйте числовые ряды, опровергайте гипотезы и доказывайте границы. Десять шагов от опыта с карточками до новой задачи.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/examples.html">
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<style>
+:root{color-scheme:light;--ink:#17393a;--teal:#16554e;--muted:#4b6460;--line:#b8c9bf;--paper:#f5f5ee}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--paper);font:18px/1.5 system-ui,sans-serif}
+main,nav{max-width:870px;margin:auto;padding:0 clamp(12px,4vw,36px)}nav,.row{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+nav a,.links a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal)}header{margin:12px 0 16px}
+h1,h2,h3{line-height:1.13;margin:0 0 .45em}h1,h2{font-family:Georgia,serif}h1{font-size:clamp(32px,5vw,47px)}h2{font-size:clamp(25px,4vw,34px)}h3{font-size:21px}
+p{margin:.45em 0 .8em}.sub{color:var(--muted);font-size:.92em}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,26px);margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}select,textarea,input,button{font:inherit;color:inherit;max-width:100%}select,textarea,input[type=text]{border:1px solid #79988b;border-radius:6px;padding:8px;background:#fff}select{width:100%;height:auto;min-height:44px}textarea{width:100%;min-height:72px}input[type=text]{width:min(100%,36em)}
+button,summary{min-height:44px;cursor:pointer}button{border:1px solid #739184;border-radius:7px;background:white;padding:7px 12px}.primary{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #1675b0;outline-offset:3px}input[type=range]{width:100%;height:44px;accent-color:var(--teal)}.row{margin:.65em 0}
+#coins{display:flex;align-items:end;gap:5px;height:110px;padding:7px 10px 0;background:#edf3e9;border-radius:9px;overflow:hidden}
+.bar{flex:1;max-width:78px;background:#287569;text-align:center;color:#fff;border-radius:5px 5px 0 0;transition:height .25s ease;display:grid;align-items:start;font-weight:650;font-size:16px}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}.msg{border-left:4px solid #347669;padding:8px 12px;background:#eef5f0}.issue{border-color:#ad632b;background:#fff5e7}
+details{margin:.6em 0}summary{display:list-item;padding:8px 0;color:var(--teal);font-weight:650}#menuTitle{font-size:16px}noscript{display:block;padding:10px}footer{margin:18px 0 30px}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style></head>
+<body><nav aria-label="Навигация"><a href="./index.html">Карта методов</a><a href="/" target="_self" data-mathexam-home-link>На главную</a></nav>
+<main><header><h1>Когда числа стоят подряд</h1><label for="stage" id="menuTitle">Занятие</label><select id="stage"></select></header>
+<noscript>Для проверки решений включите JavaScript. Страницу можно сохранить и проходить без сети.</noscript>
+<section class="card" aria-labelledby="title"><h2 id="title"></h2><p id="question"></p>
+<div id="model" hidden><div id="coins" aria-hidden="true"></div><p id="expression" aria-live="polite"></p>
+<label for="start">Первое число <output id="startOut" for="start"></output></label><input id="start" type="range" min="1" max="12" value="1">
+<div id="vary" hidden><label for="length">Карточек в ряду <output id="lengthOut" for="length"></output></label><input id="length" type="range" min="2" max="6" value="3"></div></div>
+<div id="firstWrap" hidden><label for="first">Мой первый ход</label><textarea id="first" rows="2" maxlength="1600" placeholder="Что вы попробуете проверить? Можно записать формулой."></textarea></div>
+<form id="answerForm"><div id="fields"></div><div class="row"><button class="primary" type="submit">Проверить</button>
+<button type="button" id="hint">Наводящий вопрос</button></div></form>
+<p id="feedback" role="status" hidden></p><p id="hintText" class="msg" hidden></p>
+<button id="remediate" hidden>Разобрать один шаг</button><div id="clinic" hidden class="card"><h3>Один шаг</h3><label for="micro" id="microLabel"></label><input id="micro" type="text" autocomplete="off">
+<div class="row"><button id="microCheck">Проверить шаг</button></div><p id="microMsg" role="status"></p></div>
+<div class="row"><button id="next" class="primary" hidden>Следующее занятие →</button></div><p id="record" class="sub"></p></section>
+<section class="card" id="reasonSection" hidden><h3>Обоснование</h3><label id="whyLabel" for="reason"></label><textarea id="reason" maxlength="3600"></textarea><p class="sub">Доказательство проверяет преподаватель. Запись хранится в этом браузере, если доступно сохранение.</p></section>
+<details class="card" id="board"><summary>Условие для общей доски</summary><label for="boardText">Карточка для учеников</label><textarea id="boardText" readonly rows="5"></textarea><button id="copyBoard">Скопировать условие</button><p id="copyStatus" role="status"></p></details>
+<details class="card" id="teacher"><summary>Вопросы для преподавателя и решение</summary><p id="coach"></p><button id="key">Посмотреть решение этого занятия</button><p id="solution" hidden></p></details>
+<footer class="links"><a href="./ideas-proof.html#counterexample">Проверка утверждений</a> · <a href="../base21.html">База №21</a> · <a href="../../ege-profil/trainers/numbers-t19.html">Профиль №19</a></footer>
+</main><script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const field=(label,kind='text')=>({label,kind});
+const tasks=[
+ {id:'discover',name:'Собрать сумму',title:'Соберите 18 из трёх соседних чисел',q:'Передвигайте начало ряда. Сдвигаются сразу три карточки. Остановитесь, когда их сумма станет равна 18.',fields:[],model:true,
+ hint:'Какое число должно оказаться в середине? У соседей отклонения от него взаимно уничтожаются.',micro:'Три карточки с числами 2, 3, 4 сдвинули на один вправо. На сколько выросла их сумма?',ma:'3',
+ coach:'Попросите предсказать следующий результат до движения ползунка. Как можно вычислить сумму без трёх сложений?',key:'5 + 6 + 7 = 18. Левая карточка на 1 меньше средней, правая на 1 больше.'},
+ {id:'slide',name:'Опыт со сдвигом',title:'Что меняется при сдвиге?',q:'Измените длину ряда, затем сдвиньте начало на одно деление вправо. На сколько выросла бы сумма, если бы карточек было 20?',
+ model:true,fields:[field('Прибавка для двадцати карточек')],hint:'Следите за каждой карточкой отдельно. Затем сложите все прибавки.',micro:'Сдвиньте ряд 3, 4, 5, 6 на одно место вправо. Найдите разность новой и старой сумм.',ma:'4',
+ coach:'Можно закрыть выражение и попросить предсказать прибавку для четырёх, затем для двадцати карточек.',key:'Каждое из двадцати слагаемых увеличится на 1. Сумма увеличится на 20.'},
+ {id:'recognise',name:'Исключение из правила',title:'Как остановить утверждение «для каждого»?',q:'Утверждают, что каждое нечётное число больше 3 можно получить как сумму трёх последовательных натуральных чисел. Назовите любое нечётное число больше 3, для которого это неверно.',
+ fields:[field('Мой контрпример')],why:'Почему выбранное число нельзя получить ни при каком начале ряда?',hint:'Как связана сумма трёх соседей со средним числом?',micro:'В ряду 8, 9, 10 разделите сумму на среднее число. Какое число получится?',ma:'3',
+ coach:'Какие два условия предъявлены к самому числу? Почему несколько неудачных рядов ещё не доказывают, что разложения нет?',key:'Например, 7. Сумма трёх соседей равна утроенному среднему числу, а 7 на 3 не делится. Одного допустимого исключения достаточно.'},
+ {id:'guided',name:'Пример с опорой',title:'Соберите ряд из четырёх чисел',q:'Запишите четыре последовательных натуральных числа с суммой 34 по возрастанию. Разделяйте числа пробелами.',
+ fields:[field('Мой ряд')],hint:'Числа попарно равноудалены от середины ряда. Чему равна сумма крайних? А сумма внутренних?',micro:'Начнём с 1, 2, 3, 4. На сколько надо увеличить их общую сумму, чтобы получить 34?',ma:'24',
+ coach:'Дайте ученику выбрать между сдвигом ряда и попарным сложением. Что останется одинаковым у сумм двух пар?',key:'7, 8, 9, 10. У крайних и внутренних одна сумма 17.'},
+ {id:'partial',name:'Свой пример',title:'Два условия одновременно',q:'Придумайте два последовательных натуральных числа. Их сумма должна делиться на 5 и давать ненулевой остаток при делении на 3.',
+ fields:[field('Числа по возрастанию через пробел')],hint:'Можно сначала выбрать подходящую нечётную сумму, потом разложить её на двух соседей.',micro:'Какой остаток даёт 25 при делении на 3?',ma:'1',
+ coach:'Какие условия принадлежат слагаемым, а какие их сумме? Почему одна выбранная пара доказывает существование?',key:'Например, 12 и 13. Сумма 25 делится на 5, при делении на 3 даёт остаток 1. Подходит также 2 и 3.'},
+ {id:'alone',name:'Самостоятельная задача',title:'Три нечётных соседа',q:'Запишите три идущих подряд положительных нечётных числа в порядке возрастания. Их сумма должна делиться на 9, но не на 27.',
+ fields:[field('Три числа через пробел')],why:'Проверьте оба условия для вашей тройки.',independent:true,hint:'Сумма трёх таких чисел в три раза больше среднего. Какому условию должно удовлетворять среднее?',micro:'Сумма равна 3m. Чтобы сумма делилась на 9, на какое наименьшее натуральное число больше 1 обязательно делится m?',ma:'3',
+ coach:'Попросите проверить каждое из двух условий вслух. Можно ли найти совсем другую тройку?',key:'Например, 1, 3, 5 дают сумму 9. У тройки 13, 15, 17 сумма 45. Обе суммы делятся на 9 и не делятся на 27.'},
+ {id:'masked',name:'Скрытый признак',title:'Места в трёх рядах',q:'Во втором ряду зала на два места больше, чем в первом, а в третьем ещё на два больше. Организатор предлагает расставить так ровно 103 места. Возможна ли такая расстановка? Найдите число больше 1, на которое обязательно делится общее число мест при любой расстановке по этому правилу.',
+ fields:[field('Можно расставить 103 места?', 'yesno'), field('Обязательный делитель (больше 1)')],why:'Какая запись числа мест позволяет исключить сразу все расстановки?',hint:'Отнимите два места у последнего ряда и мысленно добавьте их первому. Что изменилось в общем числе мест?',micro:'В рядах x − 2, x и x + 2 мест. Сколько таких одинаковых слагаемых x получится после переноса двух мест?',ma:'3',
+ coach:'Что сохраняет мысленный перенос мест? Какой довод подходит для всех размеров зала?',key:'103 = 3 · 34 + 1. Если во втором ряду x мест, то в сумме (x − 2) + x + (x + 2) = 3x. Такое число обязано давать остаток 0.'},
+ {id:'choose',name:'Выбор метода',title:'Проверка редакторской гипотезы',q:'«Любое чётное число от 12 и больше можно получить как сумму четырёх последовательных натуральных чисел». Выберите, что достаточно предъявить для опровержения, и укажите своё число.',
+ fields:[field('Что предъявите?', 'choice'),field('Подходящее чётное число')],why:'Как вы исключите все возможные ряды для вашего числа?',hint:'Запишите сумму ряда, начинающегося с a. Какие остатки она может давать при делении на 4?',micro:'У суммы 5 + 6 + 7 + 8 какой остаток при делении на 4?',ma:'2',
+ coach:'Попросите объяснить отличие примера разложения от контрпримера к слову «любое».',key:'Достаточно одного допустимого числа и доказательства, что разложения нет. Например, 12 делится на 4. Но сумма a + (a + 1) + (a + 2) + (a + 3) равна 4a + 6 и даёт остаток 2.'},
+ {id:'exam',name:'Экзаменационная задача',title:'Сколько чисел может дать 90?',q:'Число 90 представляют суммой последовательных натуральных чисел. а) Приведите пример с четырьмя числами. б) Возможен ли ряд из шести? в) Найдите самую большую возможную длину и укажите первое число такого ряда.',
+ fields:[field('а) Четыре числа через пробел'),field('б) Ряд из шести возможен?', 'yesno'),field('в) Длина и первое число через пробел')],why:'Докажите ответ для шести чисел, достижимость максимума и невозможность большей длины.',independent:true,hint:'У шести последовательных чисел найдите остаток суммы при делении на 6. Для максимума оцените самую маленькую сумму ряда данной длины.',micro:'Ряд из 5 натуральных чисел, начинающийся с 1, даёт 15. Какова минимальная сумма ряда из 6 последовательных натуральных чисел?',ma:'21',
+ coach:'Если назван максимум, попросите отдельно показать такой ряд и исключить более длинные. Затем разберите случай шести чисел.',key:'а) 21 + 22 + 23 + 24 = 90. б) Нет. Сумма шести чисел от a до a + 5 равна 6a + 15 и даёт остаток 3 при делении на 6. У 90 остаток 0. в) Сумма от 2 до 13 равна 6 · 15 = 90, здесь 12 чисел. Для 13 или более чисел сумма не меньше 1 + … + 13 = 91.'},
+ {id:'transfer',name:'Перенос на новую задачу',title:'Лестница фонарей',q:'На сцене 128 фонарей. Их размещают по ступеням. На нижней ступени положительное нечётное число фонарей, на каждой следующей на два больше. Нужно использовать все фонари. Сколько ступеней можно осветить в лучшем случае?',
+ fields:[field('Наибольшее число ступеней'),field('Число фонарей на нижней ступени в вашем примере')],why:'Покажите расстановку. Обоснуйте, почему невозможна каждая большая длина, даже если на неё хватает фонарей.',independent:true,hint:'Сколько фонарей нужно самой экономной лестнице каждой длины? Если начать её на два фонаря выше, как изменится сумма?',micro:'На четырёх ступенях минимальные нечётные количества 1, 3, 5, 7. Найдите их общую сумму.',ma:'16',
+ coach:'Дайте на новом занятии до обсуждения прежнего решения. Ученик остановился на оценке? Попросите предъявить ряд максимальной длины, которую допускает его оценка. Что ещё ограничивает длину?',key:'Восемь ступеней с 9, 11, …, 23 фонарями: четыре пары по 32 дают 128. Для k ступеней с первым числом b сумма равна k(b + k − 1), потому что среднее крайних чисел равно b + k − 1. Значит, k делит 128. Также b ≥ 1, откуда сумма не меньше k². При k ≥ 12 требуется минимум 144 фонаря. Длины 9, 10 и 11 оценка ещё допускает, но ни одно из этих чисел не делит 128. Максимум равен 8.'}
+];
+// Check mathematical properties directly. BigInt preserves residues for long integers.
+function integers(value){
+ const t=value.trim();
+ if(!/^[+]?\d+(?:(?:\s*[,;]\s*|\s+)[+]?\d+)*$/.test(t))return [];
+ return t.split(/[\s,;]+/).map(x=>BigInt(x));
+}
+function series(value,n,step=1n){
+ const ns=integers(value);
+ if(ns.length!==n)return [null,'Введите ровно '+n+' целых чисел через пробел.'];
+ if(ns.some(a=>a<=0n))return [null,'По условию все числа должны быть натуральными и больше нуля.'];
+ if(ns.some((a,i)=>i>0&&a-ns[i-1]!==step))return [null,'Прочитайте ряд слева направо. Разность каждой пары соседей должна равняться '+step+'.'];
+ return [ns,''];
+}
+const total=ns=>ns.reduce((s,n)=>s+n,0n);
+function check(id,v,start){
+ const a=integers(v[0]||''),one=a.length===1?a[0]:null;
+ const number=(answer)=> one===null?'Нужно одно целое неотрицательное число.':one!==BigInt(answer)?'Проверьте вычисление и повторите.':'';
+ if(id==='discover')return 3*(start+1)===18?'':'Сумма ряда равна '+(3*(start+1))+'. Сравните её с 18 и решите, куда сдвинуть начало.';
+ if(id==='slide')return number(20);
+ if(id==='recognise'){
+   if(one===null||one<=3n||one%2n===0n)return 'Контрпример должен сам подходить под условие: нечётное число больше 3.';
+   return one%3n===0n?'Это число получается: возьмите средним '+(one/3n)+'. Подберите число с другим остатком.':'';
+ }
+ if(id==='guided'||id==='partial'||id==='alone'){
+   const [ns,err]=series(v[0],{guided:4,partial:2,alone:3}[id],id==='alone'?2n:1n);
+   if(err)return err;
+   if(id==='alone'&&ns[0]%2n===0n)return 'Шаг равен двум, но все члены чётные. Нужен ряд нечётных.';
+   const s=total(ns);
+   if(id==='guided')return s===34n?'':'Соседи выбраны верно. Их сумма '+s+', нужна 34.';
+   const yes=id==='partial'?5n:9n,no=id==='partial'?3n:27n;
+   if(s%yes!==0n)return 'Сумма '+s+' при делении на '+yes+' даёт остаток '+(s%yes)+'. Нужен остаток 0.';
+   return s%no===0n?'Сумма делится и на '+no+'. Проверьте второе условие.':'';
+ }
+ if(id==='masked'){
+   if(v[0]!=='no')return 'Как выразить размеры трёх рядов через число мест в среднем ряду? Сложите три выражения.';
+   const d=integers(v[1]||'');
+   return d.length===1&&d[0]===3n?'':'Делитель должен подходить для всех залов. Попробуйте ряды 2, 4, 6 и ряды 3, 5, 7: на какое число делятся обе суммы?';
+ }
+ if(id==='choose'){
+   if(v[0]!=='counter')return 'Для опровержения общего утверждения достаточно одного случая, нарушающего вывод. Что нужно показать об этом случае?';
+   const ns=integers(v[1]||'');
+   if(ns.length!==1||ns[0]<12n||ns[0]%2n!==0n)return 'Проверьте исходные условия: одно чётное число, не меньше 12.';
+   return ns[0]%4n===0n?'':'Ваше число получается, если начать ряд с '+((ns[0]-6n)/4n)+'. Нужен случай, в котором разложение невозможно.';
+ }
+ if(id==='exam'){
+   const [ns,e]=series(v[0],4); if(e)return 'а) '+e;
+   if(total(ns)!==90n)return 'а) Получилась сумма '+total(ns)+'. Нужна сумма 90.';
+   if(v[1]!=='no')return 'б) Запишите шесть членов от a до a + 5. Какой остаток при делении на 6 даёт их сумма?';
+   const row=integers(v[2]||'');
+   if(row.length!==2||row.some(x=>x<=0n))return 'в) Введите два положительных числа: длину, затем начало ряда.';
+   const [k,b]=row;
+   if(k*(2n*b+k-1n)!==180n)return 'в) При такой длине и таком начале сумма отличается от 90. Сложите первый и последний члены и посчитайте пары.';
+   return k===12n?'':'в) Ваш ряд действительно даёт 90. Чтобы найти максимум, проверьте, может ли ряд быть длиннее.';
+ }
+ if(id==='transfer'){
+   const b=integers(v[1]||'');
+   if(one===null||one<1n||b.length!==1||b[0]<=0n||b[0]%2n===0n)return 'Укажите положительную длину и положительное нечётное число фонарей на первой ступени.';
+   if(one*(b[0]+one-1n)!==128n)return 'Проверьте сумму вашего ряда. Сначала найдите число на последней ступени, затем объедините крайние ступени в пары.';
+   return one===8n?'':'Этот пример использует все фонари. Проверьте, возможно ли увеличить число ступеней.';
+ }
+ throw Error('Неизвестная задача');
+}
+const key='mx-methods-row-witness-v1';
+let progress={};
+try{
+ const saved=JSON.parse(localStorage.getItem(key)||'{}');
+ if(saved&&typeof saved==='object'&&!Array.isArray(saved))progress=saved;
+}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(progress));}catch{}}
+let task,state;
+function repairFor(t,values){
+ const normal=[t.micro,t.ma], row=integers(values[0]||'');
+ if(['guided','partial','alone'].includes(t.id)){
+   const size={guided:4,partial:2,alone:3}[t.id],gap=t.id==='alone'?2n:1n;
+   if(row.length!==size||row.some(n=>n<1n))return ['Назовите наименьшее натуральное число в этом курсе.','1'];
+   if(row.some((n,i)=>i>0&&n-row[i-1]!==gap))return gap===2n?['Нечётный ряд начинается с 5 и 7. Какое число следует дальше?','9']:['Ряд соседних натуральных чисел начинается с 7 и 8. Какое число следует дальше?','9'];
+   if(t.id==='alone'&&row[0]%2n===0n)return ['При делении любого положительного нечётного числа на 2 получится один и тот же остаток. Какой?','1'];
+   if(t.id==='partial'&&total(row)%5n!==0n)return ['У суммы 6 + 7 какой остаток при делении на 5?','3'];
+   if(t.id==='alone'&&total(row)%27n===0n)return ['Сумма 81 делится на 9. Какой остаток у неё при делении на 27?','0'];
+ }
+ if(t.id==='choose'&&values[0]!=='counter')return ['Для опровержения общего утверждения сколько правильно обоснованных исключений достаточно?','1'];
+ if(t.id==='exam'){
+   if(row.length!==4||total(row)!==90n||series(values[0],4)[1])return ['В ряду 3, 4, 5, 6 сложите крайние числа. Сколько получится?','9'];
+   if(values[1]!=='no')return ['Сложите 1, 2, 3, 4, 5, 6. Какой остаток получится при делении суммы на 6?','3'];
+ }
+ return normal;
+}
+function fresh(){return {values:[],first:'',locked:false,reason:'',start:1,length:3,wrong:0,help:false,result:'',feedback:'',correct:false};}
+function rememberFirst(){state.locked=true;byId('first').readOnly=true;}
+function assisted(){rememberFirst();state.help=true;save();record();}
+function record(){
+ const lines=[];
+ if(state.result)lines.push('Числовая часть: '+state.result+'.');
+ if(task.why&&state.locked)lines.push(state.first.trim()?'Первый ход сохранён.':'Первый ход до проверки не записан.');
+ if(task.why&&state.reason.trim())lines.push('Обоснование записано для преподавателя.');
+ byId('record').textContent=lines.join(' ');
+}
+function showFeedback(){
+ const node=byId('feedback');
+ node.hidden=!state.feedback;node.textContent=state.feedback;
+ node.className=state.correct?'msg':'msg issue';
+ byId('next').hidden=!state.correct||tasks.indexOf(task)===tasks.length-1;
+ byId('remediate').hidden=!state.wrong||state.correct;
+ byId('hint').hidden=!!task.independent&&!state.wrong;
+}
+function draw(){
+ const n=task.id==='discover'?3:state.length;
+ byId('startOut').value=state.start;byId('lengthOut').value=n;
+ const seq=Array.from({length:n},(_,i)=>state.start+i);
+ byId('coins').replaceChildren(...seq.map(x=>{
+  const bar=document.createElement('span');bar.className='bar';bar.style.height=(26+4*x)+'px';bar.textContent=x;return bar;
+ }));
+ byId('expression').textContent=seq.join(' + ')+' = '+seq.reduce((x,y)=>x+y,0);
+}
+function inputChanged(){
+ if(state.feedback){state.feedback='';state.correct=false;showFeedback();}
+ save();
+}
+function render(){
+ const hash=location.hash.slice(1);
+ task=tasks.find(t=>t.id===hash)||tasks[0];
+ state=Object.assign(fresh(),progress[task.id]);
+ if(!Array.isArray(state.values))state.values=[];
+ progress[task.id]=state;
+ byId('stage').value=task.id;byId('title').textContent=task.title;byId('question').textContent=task.q;
+ byId('model').hidden=!task.model;byId('vary').hidden=task.id!=='slide';
+ byId('start').value=state.start;byId('length').value=state.length;
+ if(task.model)draw();
+ byId('fields').replaceChildren();
+ task.fields.forEach((f,i)=>{
+  const lbl=document.createElement('label'),id='entry'+i;lbl.htmlFor=id;lbl.textContent=f.label;
+  const input=document.createElement(f.kind==='text'?'input':'select');
+  if(f.kind==='text'){input.type='text';input.autocomplete='off';input.maxLength=800;}
+  else {
+   const choices=f.kind==='yesno'?[['','Выберите ответ'],['yes','Да'],['no','Нет']]:
+   [['','Выберите способ'],['fits','Несколько чисел с разложениями'],['counter','Одно число и доказательство, что оно не раскладывается'],['search','Несколько неудачных попыток разложить число']];
+   for(const [v,title] of choices)input.add(new Option(title,v));
+  }
+  input.id=id;input.value=state.values[i]||'';
+  input.addEventListener('input',()=>{state.values[i]=input.value;inputChanged();});
+  byId('fields').append(lbl,input);
+ });
+ byId('firstWrap').hidden=!task.why;byId('first').value=state.first;byId('first').readOnly=state.locked;
+ byId('reasonSection').hidden=!task.why;byId('whyLabel').textContent=task.why||'';byId('reason').value=state.reason;
+ byId('board').open=false;byId('copyStatus').textContent='';byId('boardText').value=[task.title,task.q,task.why||''].filter(Boolean).join('\n\n');
+ byId('teacher').open=false;byId('solution').hidden=true;byId('solution').textContent='';
+ byId('coach').textContent=task.coach;byId('hintText').hidden=true;byId('clinic').hidden=true;
+ byId('micro').value='';byId('microMsg').textContent='';
+ showFeedback();record();
+}
+for(const [i,t] of tasks.entries())byId('stage').add(new Option((i+1)+' из 10 · '+t.name,t.id));
+byId('stage').onchange=e=>{location.hash=e.target.value;};
+window.addEventListener('hashchange',render);
+byId('start').oninput=e=>{state.start=Number(e.target.value);if(task.id==='discover')inputChanged();draw();save();};
+byId('length').oninput=e=>{state.length=Number(e.target.value);draw();save();};
+byId('first').oninput=e=>{state.first=e.target.value;save();};
+byId('reason').oninput=e=>{state.reason=e.target.value;save();record();};
+byId('answerForm').onsubmit=e=>{
+ e.preventDefault();
+ const values=task.fields.map((_,i)=>byId('entry'+i).value);
+ if(values.some(v=>!v.trim())){
+   const i=values.findIndex(v=>!v.trim());
+   const node=byId('feedback');node.hidden=false;node.className='msg issue';node.textContent='Заполните поле «'+task.fields[i].label+'».';byId('entry'+i).focus();return;
+ }
+ rememberFirst();const error=check(task.id,values,state.start);
+ state.correct=!error;state.values=values;
+ if(error){state.wrong++;state.feedback=error;}
+ else {
+  if(!state.result)state.result=state.help?'решено с помощью':state.wrong?'исправлено после обратной связи':'выполнено с первой попытки';
+  state.feedback=task.why?'Числовая часть верна. Запишите ниже, почему ваш вывод следует из условия.':'Верно. '+(task.id==='discover'?'Сумма трёх соседей равна утроенной средней карточке.':'Можно переходить дальше.');
+ }
+ byId('clinic').hidden=true;save();showFeedback();record();
+};
+byId('hint').onclick=()=>{assisted();const el=byId('hintText');el.textContent=task.hint;el.hidden=false;};
+byId('remediate').onclick=()=>{
+ assisted();const [question,answer]=repairFor(task,state.values);byId('microLabel').textContent=question;byId('microCheck').dataset.answer=answer;byId('clinic').hidden=false;
+ byId('micro').value='';byId('microMsg').textContent='';byId('micro').focus();
+};
+const microCheck=()=>{
+ const ns=integers(byId('micro').value);
+ if(ns.length!==1||ns[0]!==BigInt(byId('microCheck').dataset.answer)){byId('microMsg').textContent='Пока не совпало. Проверьте числа именно в коротком упражнении.';return;}
+ byId('clinic').hidden=true;state.feedback='Короткий шаг выполнен. Вернитесь к своему условию и проверьте ответ заново.';
+ save();showFeedback();(byId('entry0')||byId('start')).focus();
+};
+byId('microCheck').onclick=microCheck;
+byId('micro').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();microCheck();}};
+byId('copyBoard').onclick=async()=>{
+ const box=byId('boardText');
+ try{await navigator.clipboard.writeText(box.value);byId('copyStatus').textContent='Условие скопировано.';}
+ catch{box.focus();box.select();byId('copyStatus').textContent='Текст выделен. Скопируйте его с клавиатуры или через меню устройства.';}
+};
+byId('teacher').ontoggle=()=>{if(byId('teacher').open)assisted();};
+byId('key').onclick=()=>{assisted();byId('solution').textContent=task.key;byId('solution').hidden=false;};
+byId('next').onclick=()=>{
+ const next=tasks[tasks.indexOf(task)+1];
+ if(next){location.hash=next.id;window.scrollTo(0,0);byId('stage').focus();}
+};
+render();
+</script></body></html>
