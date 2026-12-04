@@ -49,7 +49,9 @@ jobs:
           node --test tools/oge-basics-fraction-controls.test.cjs
           git diff --check
       - name: All course routes, deep help and mobile interactions
-        run: node tools/oge-basics-contextual.browser.cjs
+        run: |
+          node tools/oge-basics-contextual.browser.cjs
+          node tools/oge-basics-percent-entry-layout.browser.cjs
       - name: Common denominator in two shared-board rooms
         run: |
           npm ci --prefix board-server --no-audit --no-fund

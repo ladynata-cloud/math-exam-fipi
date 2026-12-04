@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12 математических открытий · MathExam</title>
+  <meta name="description" content="Попробуйте математику руками. Разрежьте дробь, передвиньте сечение куба или найдите первый ход в сложной задаче ОГЭ и ЕГЭ.">
+  <link rel="canonical" href="https://mathexam.space/lessons/demos/">
+  <link rel="stylesheet" href="demos.css">
+  <script defer src="/assets/study-events.js"></script>
+  <script defer src="/assets/showcase-events.js"></script>
+  <script defer src="demos.js"></script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+  <header><nav aria-label="Основная навигация"><a href="/" target="_self" data-mathexam-home-link aria-label="MathExam · На главную">∑ MathExam</a><a href="/lessons/">О занятиях</a></nav></header>
+  <main>
+    <section id="catalog">
+      <h1>Математика своими руками</h1>
+      <p class="lead">Выберите вопрос. В каждом примере можно что-то изменить и увидеть, как изменится результат.</p>
+      <noscript><p>Для интерактивных моделей нужен JavaScript. Сейчас ссылки ниже ведут прямо к материалам по теме.</p></noscript>
+      <h2>Числа и уравнения</h2>
+      <div class="grid">
+        <a href="/topics/obyknovennye-drobi/" data-scene="fractions" data-key="fractions"><small>Обыкновенные дроби</small>Как сложить половину и треть?</a>
+        <a href="/learning/grade6-decimals-mul-div.html" data-scene="decimal" data-key="decimals"><small>Десятичные дроби</small>Куда сдвинутся обе запятые?</a>
+        <a href="/trainers/long-division-stepwise.html#start" data-try="division"><small>Деление уголком</small>Куда деть оставшиеся десятки?</a>
+        <a href="/topics/procenty/" data-scene="percent" data-key="percent"><small>Проценты</small>Как увидеть скидку на клетчатом квадрате?</a>
+        <a href="/learning/grade6-ratios-proportions.html" data-try="proportion"><small>Пропорции</small>Как сохранить вкус напитка?</a>
+        <a href="/topics/lineynye-uravneniya/" data-scene="balance" data-key="equations"><small>Линейные уравнения</small>Как убрать груз и сохранить равновесие?</a>
+      </div>
+      <h2>Чертежи и экзаменационные задачи</h2>
+      <div class="grid">
+        <a href="/topics/oge-geometriya/" data-scene="pythagoras" data-key="geometry"><small>Геометрия</small>Как клетки заполняют квадрат гипотенузы?</a>
+        <a href="/topics/sechenie-kuba/" data-scene="section3d" data-key="section"><small>Сечения куба</small>Где спрятан шестиугольник?</a>
+        <a href="/ege-baza/topics/veroyatnost/" data-scene="probability" data-key="probability"><small>Теория вероятностей</small>Обязательно ли зелёный шар выпадет ровно 30 раз из 50?</a>
+        <a href="/ege-profil/trigonometry/" data-try="trig"><small>Тригонометрия</small>У каких углов одинаковый синус?</a>
+        <a href="/exam-lab/oge25.html?view=lesson" data-try="oge25"><small>Сложная геометрия · ОГЭ №25</small>Где поставить ворота, чтобы сократить путь?</a>
+        <a href="/docs/exam-lab/profile18-critical-levels.html" data-try="profile18"><small>ЕГЭ профиль · вторая часть, №18</small>Как одна выколотая точка меняет число корней?</a>
+      </div>
+    </section>
+    <section id="workbench" hidden>
+      <a class="back" href="#">← Все примеры</a>
+      <p id="subject" class="subject"></p>
+      <h1 id="question" tabindex="-1"></h1>
+      <p id="instruction" class="lead"></p>
+      <div id="experiment"></div>
+      <p id="feedback" aria-live="polite"></p>
+      <div class="actions"><button id="restart" type="button">Заново</button><a id="lesson" href="/trainers/">Продолжить тему →</a><a id="ask-topic" href="/lessons/#contact">Задать вопрос преподавателю</a></div>
+    </section>
+
+  </main>
+  <footer><a href="/lessons/#contact">Обсудить трудную тему с Натальей Михайловной →</a></footer>
+</body>
+</html>
