@@ -179,7 +179,8 @@ async function metadataAndLinks(page) {
   }
   const studyLinks = [...examSamples.map(sample => sample.route + '?from=lessons'), '/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
   for (const href of studyLinks) {
-    assert.equal(links.filter(link => link.href === href).length, 1, 'one reviewed MathExam activity link: ' + href);
+    const expectedEntries = href === '/exam-lab/rescue.html?from=lessons' ? 2 : 1;
+    assert.equal(links.filter(link => link.href === href).length, expectedEntries, 'reviewed MathExam activity links: ' + href);
     allowed.add(href);
   }
   const entryDemos = ['fractions', 'decimals', 'percent', 'probability', 'trig', 'oge25', 'profile18', 'section', 'equations'];
@@ -251,6 +252,15 @@ async function responsiveCase(browser, width) {
     await homeReturns(page, width);
     await page.goto(base + '/lessons/', {waitUntil:'load'});
     await metadataAndLinks(page);
+    await page.goto(base + '/lessons/?utm_source=avito&utm_medium=listing&utm_campaign=dec7_math&utm_content=profile#start-profile');
+    const profile = page.locator('#start-profile');
+    const firstPart = profile.getByRole('link', {name:/Первая часть.*Векторы/});
+    assert(await firstPart.isVisible());
+    assert.equal(await firstPart.getAttribute('href'), '/exam-lab/rescue.html?from=lessons');
+    assert(await profile.getByRole('link', {name:/Вторая часть.*второй угол/}).isVisible());
+    assert.equal(await page.locator('#exam-samples').isVisible(), false);
+    await fits(page, 'profile campaign ' + width);
+    await page.goto(base + '/lessons/', {waitUntil:'load'});
     await inViewport(page, '#hero-title', 'initial heading');
     await inViewport(page, '.hero-subjects', 'grades and exam offer');
     await inViewport(page, '.hero .button[href="#contact"]', 'initial booking action');

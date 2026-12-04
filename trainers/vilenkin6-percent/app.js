@@ -18,7 +18,7 @@
       $('answer-form').hidden=p.complete;$('question').innerHTML=(guided?'Шаг '+(p.step+1)+' из '+task.steps.length+'. ':'')+M.fmt(item.inputLabel||item.prompt)+(item.unit?' ('+M.esc(item.unit)+')':'');
       const answer=guided?p.answers[index]:p.final;if($('answer').value!==answer)$('answer').value=answer;
       $('format').textContent=M.formats[item.answerType||'number'];
-      $('feedback').dataset.kind=p.feedback;$('feedback').textContent=p.complete?'Задание выполнено вместе.':p.feedback==='correct'?'Верно. Продолжим.':p.feedback==='format'?'Проверь запись ответа.':p.feedback==='wrong'?'Пока не получилось. Попробуй ещё раз.':'';
+      $('feedback').dataset.kind=p.feedback;$('feedback').textContent=C.feedbackText(state);
       $('hint').hidden=p.complete||p.wrong[index]<2;$('hint').textContent=p.hints[index]?'Скрыть подсказку':'Подсказка';$('hint-text').hidden=p.complete||!p.hints[index];$('hint-text').innerHTML=M.fmt(item.hint||'Вспомни, какое количество принято за 100 %.');
       $('previous').disabled=idx===0;$('next').disabled=idx===C.tasks.length-1;$('repeat').hidden=!p.complete;
       if($('notes').value!==p.notes)$('notes').value=p.notes;

@@ -22,7 +22,7 @@
       ['Записать долю от целого', 'Нарисуйте три метровые полоски и разделите каждую на четыре равные части.', '/trainers/oge-basics/fraction-meaning.html']
     ],
     decimals: [
-      ['Сравнить десятые и сотые', 'Запишите обе дроби в сотых и сравните количество сотых.', '/trainers/oge-basics/decimal-add-subtract.html'],
+      ['Сравнить десятые и сотые', 'Запишите обе дроби в сотых и сравните количество сотых.', '/school/index.html?course=vilenkin5#lesson/v5f-decimal-compare'],
       ['Сдвинуть запятую в двух числах', 'Сделайте делитель целым. Во сколько раз он вырос, во столько же увеличьте делимое.', '/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html']
     ],
     fractions: [
