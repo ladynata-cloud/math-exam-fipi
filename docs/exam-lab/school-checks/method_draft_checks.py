@@ -93,3 +93,47 @@ def check_drafts(browser, lesson):
     tab.reload()
     assert tab.locator('#proof').input_value() == ''
     ctx.close()
+    check_file_return(browser, url)
+
+
+def check_file_return(browser, url):
+    """Compare clearing an open file with losing the file store during navigation."""
+    proof = 'Мой довод о равных углах и соответствующих отрезках.'
+    cases = (
+        ('localStorage.clear()', None, False),
+        ('localStorage.clear(); sessionStorage.clear()', None, False),
+        (None, 'localStorage.clear()', True),
+        (None, 'localStorage.clear(); sessionStorage.clear()', False),
+        (None, "Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}})", False),
+    )
+    for before_leaving, before_loading, should_restore in cases:
+        context = browser.new_context(offline=True)
+        pupil = context.new_page()
+        pupil.goto(url + '#1')
+        pupil.evaluate("history.replaceState({otherLesson:17}, '')")
+        pupil.locator('#proof').fill(proof)
+        if before_leaving:
+            pupil.evaluate(before_leaving)
+        if before_loading:
+            pupil.add_init_script(before_loading)
+        for _ in range(2):
+            pupil.reload()
+            assert pupil.locator('#proof').input_value() == (proof if should_restore else '')
+            assert pupil.evaluate('history.state?.otherLesson') == 17
+            assert pupil.evaluate('!!history.state?.methodTask') == should_restore
+        context.close()
+    # After clearing, a new write by the other tab starts a fresh local generation.
+    context = browser.new_context(offline=True)
+    earlier = context.new_page()
+    later = context.new_page()
+    earlier.goto(url + '#1')
+    earlier.locator('#proof').fill(proof)
+    later.goto(earlier.url)
+    later.evaluate('localStorage.clear()')
+    later.reload()
+    assert later.locator('#proof').input_value() == ''
+    later.locator('#answer').fill('19')
+    earlier.reload()
+    assert earlier.locator('#proof').input_value() == ''
+    assert earlier.locator('#answer').input_value() == '19'
+    context.close()

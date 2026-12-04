@@ -80,13 +80,56 @@ function storedValue(key) {
 function validEntry(entry) {
   return Number.isSafeInteger(entry?.time) && entry.time >= 0 && isRecord(entry.data);
 }
+// A removal before leaving is different from missing local keys on the next file load.
+const epochKey = localPrefix + ':file-generation';
+const receiptKey = localPrefix + ':last-departure';
+let fileEpoch = null;
+function dropFileBackup() {
+  if (!history.state?.methodTask?.key?.startsWith(localPrefix + ':task:')) return;
+  const state = {...history.state};
+  delete state.methodTask;
+  try { history.replaceState(state, ''); } catch {}
+}
+if (fileScope) {
+  let departure = null;
+  try { departure = sessionStorage.getItem(receiptKey); sessionStorage.removeItem(receiptKey); } catch {}
+  try {
+    fileEpoch = localStorage.getItem(epochKey);
+    const backup = history.state?.methodTask;
+    if (!fileEpoch && departure && departure === backup?.epoch && backup.key?.startsWith(localPrefix + ':task:')) {
+      localStorage.setItem(epochKey, departure);
+      fileEpoch = departure;
+    }
+  } catch { fileEpoch = null; }
+  if (!fileEpoch || history.state?.methodTask?.epoch !== fileEpoch) dropFileBackup();
+  function rememberDeparture() {
+    if (!fileEpoch) return;
+    try {
+      const current = localStorage.getItem(epochKey);
+      try { sessionStorage.setItem(receiptKey, current === fileEpoch ? fileEpoch : 'cleared'); } catch {}
+      if (current !== fileEpoch) dropFileBackup();
+    } catch {}
+  }
+  window.addEventListener('beforeunload', rememberDeparture);
+  window.addEventListener('pagehide', rememberDeparture);
+  window.addEventListener('storage', event => { if (event.key === null) rememberDeparture(); });
+}
+function ensureFileEpoch() {
+  if (!fileScope) return;
+  fileEpoch = localStorage.getItem(epochKey);
+  if (!fileEpoch) {
+    fileEpoch = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    localStorage.setItem(epochKey, fileEpoch);
+  }
+}
+
 function readTask() {
   try {
     const stored = storedValue(taskKey());
     let entry = validEntry(stored) ? stored : null;
     if (location.protocol === 'file:') {
       const backup = history.state?.methodTask;
-      if (backup?.key === taskKey() && validEntry(backup) && (!entry || backup.time > entry.time)) entry = backup;
+      if (fileEpoch && backup?.epoch === fileEpoch && backup.key === taskKey() && validEntry(backup) && (!entry || backup.time > entry.time)) entry = backup;
     }
     const ownsLegacy = !fileScope || localStorage.getItem(legacyOwner) === fileScope;
     const old = ownsLegacy ? storedValue(storageKey)?.[index] : null;
@@ -135,12 +178,12 @@ function save() {
   const latest = readTask();
   const merged = Object.assign({}, latest?.data || draft.saved, Object.fromEntries(changes));
   const entry = {time: Math.max(Date.now(), (latest?.time || 0) + 1), data: merged};
-  try { localStorage.setItem(taskKey(), JSON.stringify(entry)); }
+  try { ensureFileEpoch(); localStorage.setItem(taskKey(), JSON.stringify(entry)); }
   catch { return; } // Keep unsaved fields dirty for the next edit.
   Object.assign(data, merged);
   draft.saved = {...merged};
   if (location.protocol === 'file:') {
-    try { history.replaceState({...history.state, methodTask: {key: taskKey(), ...entry}}, ''); }
+    try { history.replaceState({...history.state, methodTask: {key: taskKey(), epoch: fileEpoch, ...entry}}, ''); }
     catch { /* The task is still saved in local storage. */ }
   }
 }
