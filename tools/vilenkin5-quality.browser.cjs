@@ -40,7 +40,8 @@ const server=http.createServer((req,res)=>{
         return [...task.steps,task].map(part=>{
           if(part.answerFormat==='prime-factors')return part.answer.join('*');
           const number=part.answer&&typeof part.answer==='object'?part.answer.n/part.answer.d:Number(part.answer);
-          return part.answerFormat==='decimal'&&Number.isInteger(number)?number+'.0':fmt(part.answer);
+          if(part.answerFormat==='decimal')return Number.isInteger(number)?number+',0':String(number).replace('.',',');
+          return fmt(part.answer);
         });
       });
       for(const [step,answer]of answers.entries()){
