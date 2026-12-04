@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const { createReadStream, mkdirSync, statSync } = require('node:fs');
 const { createServer } = require('node:http');
-const { createServer: createNetServer } = require('node:net');
+const { createConnection, createServer: createNetServer } = require('node:net');
 const { extname, join, resolve, sep } = require('node:path');
 const { chromium } = require('playwright');
 const ROOT = resolve(__dirname, '..');
@@ -305,6 +305,25 @@ async function localWriting(browser, siteOrigin, boardOrigin) {
   assert.equal(pen.size, selectedSize, 'quick thickness is used by real handwriting');
   const ink = await bitmap(page); assert.notEqual(ink.hash, blank.hash, 'pen creates visible ink');
   await chooseTool(page, 'eraser');
+  assert.equal(await page.locator('.pen-widths').getAttribute('aria-label'), 'Ширина ластика');
+  assert.equal(await page.locator('#size').inputValue(), '24', 'initial eraser width is independent of the pen');
+  for (const width of [8, 24, 34]) {
+    const preset = page.locator('[data-eraser-size="' + width + '"]');
+    assert.equal(await preset.isVisible(), true);
+    assert.equal(await preset.getAttribute('aria-label'), 'Ластик ' + width + ' пикселей');
+    await preset.click();
+    assert.equal(await preset.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#size').inputValue(), String(width));
+    const erased = await drawStroke(page, 'eraser', { x: 88, y: 140 }, { x: 232, y: 140 });
+    assert.equal(erased.size, width, 'real eraser stroke uses the selected width');
+    assert.deepEqual(await bitmap(page), blank, 'eraser at each preset retains the grid and opaque paper');
+    await page.locator('#undo').click();
+    assert.deepEqual(await bitmap(page), ink, 'undo retains original ink');
+  }
+  await chooseTool(page, 'pen');
+  assert.equal(await page.locator('#size').inputValue(), String(selectedSize), 'eraser changes do not alter the pen width');
+  await chooseTool(page, 'eraser');
+  assert.equal(await page.locator('#size').inputValue(), '34', 'returning to the eraser restores its last width');
   await boardSettings(page, async () => { await page.locator('#size').focus(); await page.keyboard.press('End'); });
   await drawStroke(page, 'eraser', { x: 88, y: 140 }, { x: 232, y: 140 });
   assert.deepEqual(await bitmap(page), blank, 'eraser removes only ink: grid, paper and opacity match the blank sheet');
@@ -459,6 +478,25 @@ async function localWriting(browser, siteOrigin, boardOrigin) {
   assert.equal(await rawPages(page), localBytes, 'local reload preserves the stored stroke bytes');
   assert(await page.locator('#lesson').evaluate(element => element.classList.contains('hide-trainer')), 'local board-only preference survives reload');
   await imageVisible(page, uploaded);
+
+  phase = 'visible clear action preserves neighboring sheets and trainer';
+  const firstSheet = (await snapshot(page)).pages[0], trainerAtClear = await frameState(page);
+  await page.locator('#addSheet').click();
+  await drawStroke(page, 'pen', { x: 110, y: 120 }, { x: 200, y: 150 });
+  const beforeClear = await rawPages(page);
+  assert.equal(await page.locator('.toolbar #clear').count(), 1, 'clear is on the primary writing toolbar');
+  assert.equal(await page.locator('#boardPanel #clear').count(), 0, 'single clear control');
+  assert.equal(await page.locator('#clear').isVisible(), true);
+  page.once('dialog', async dialog => { assert.match(dialog.message(), /Очистить текущий лист/); await dialog.dismiss(); });
+  await page.locator('#clear').click();
+  assert.equal(await rawPages(page), beforeClear, 'cancel preserves all records');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#clear').click();
+  const afterClear = await snapshot(page);
+  assert.equal(afterClear.currentPage, 1);
+  assert.deepEqual(afterClear.pages[0], firstSheet, 'clearing page two preserves page one');
+  assert.deepEqual(afterClear.pages[1].strokes, [], 'clear removes every object on the current page');
+  assert.equal(await frameState(page), trainerAtClear, 'clear never resets the trainer');
   await session.context.close();
   console.log('PASS local writing: opaque eraser/PNG; screenshot and ink layers; tools/shapes; split/camera; pen/secondary touch; reload');
 }
@@ -498,18 +536,196 @@ async function undoOrRedo(source, observer, command) {
   await acknowledged(source, 'board:page-state', beforeSource); await acknowledged(observer, 'board:page-state', beforeObserver);
   return sameBoard(source, observer, command + ' acknowledgement agrees on both clients');
 }
+// Read the actual displayed pixel, including the intersection with the browser window.
+async function expectVisibleInk(observer, position) {
+  await framesSettled(observer);
+  const result = await observer.evaluate(world => {
+    const p = BoardInk.worldToScreen(world, camera), box = canvas.getBoundingClientRect();
+    const x = box.left + p.x, y = box.top + p.y;
+    if (p.x < 0 || p.y < 0 || p.x >= view.w || p.y >= view.h ||
+        document.elementFromPoint(x, y) !== canvas) return 'outside visible canvas';
+    const pixel = ctx.getImageData(Math.round(p.x * dpr), Math.round(p.y * dpr), 1, 1).data;
+    return pixel[0] < 80 && pixel[1] < 80 && pixel[2] < 100 ? 'ink' : 'paper';
+  }, position);
+  assert.equal(result, 'ink', 'the pupil can see the received handwriting at ' + JSON.stringify(position));
+}
+
+async function lowerLineWriting(teacher, student) {
+  phase = 'pupil sees the next line below the original sheet view';
+  await teacher.locator('#addSheet').click();
+  await sameBoard(teacher, student, 'new page before the lower line');
+  await student.setViewportSize({ width: 1100, height: 530 });
+  const first = await drawStroke(teacher, 'pen', { x: 80, y: 80 }, { x: 130, y: 80 });
+  await sameBoard(teacher, student, 'upper line arrives');
+  await expectVisibleInk(student, first.points.at(-1));
+  // Drag the paper upwards twice to continue writing below the original viewport.
+  await chooseTool(teacher, 'hand');
+  for (let i = 0; i < 2; i++) await mouseGesture(teacher, { x: 150, y: 490 }, { x: 150, y: 90 });
+  await chooseTool(teacher, 'pen');
+  await mouseGesture(teacher, { x: 80, y: 160 }, { x: 180, y: 160 }, { keepDown: true });
+  const lower = await teacher.evaluate(() => current.points.at(-1));
+  await student.waitForFunction(p => current?.points?.at(-1)?.x === p.x && current.points.at(-1).y === p.y, lower);
+  await expectVisibleInk(student, lower);
+  await teacher.mouse.up();
+  await sameBoard(teacher, student, 'lower line committed');
+  await expectVisibleInk(student, lower);
+  await student.reload({ waitUntil: 'domcontentloaded' }); await connected(student);
+  await expectVisibleInk(student, lower);
+  const follow = student.locator('#followWriting');
+  await student.locator('#zoomReset').click();
+  assert.equal(await follow.getAttribute('aria-pressed'), 'false', 'manual view stays independent');
+  const manualView = await cameraState(student);
+  const next = await drawStroke(teacher, 'pen', { x: 200, y: 180 }, { x: 250, y: 180 });
+  await sameBoard(teacher, student, 'manual observer still receives lower ink');
+  assert.deepEqual(await cameraState(student), manualView);
+  await follow.click();
+  await expectVisibleInk(student, next.points.at(-1));
+  await student.setViewportSize({ width: 390, height: 640 });
+  await student.locator('[data-workspace-view="split"]').click();
+  await student.evaluate(() => window.scrollTo(0, 0));
+  await mouseGesture(teacher, { x: 280, y: 160 }, { x: 330, y: 160 }, { keepDown: true });
+  const mobileTip = await teacher.evaluate(() => current.points.at(-1));
+  await student.waitForFunction(p => current?.points?.at(-1)?.x === p.x, mobileTip);
+  await expectVisibleInk(student, mobileTip);
+  await teacher.mouse.up();
+  await sameBoard(teacher, student, 'mobile observer receives the same completed line');
+  // A mobile pupil reading the exercise can have a sliver of paper on screen.
+  const visibleHeight = await student.evaluate(() => {
+    const top = canvas.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top - innerHeight + 6, behavior: 'instant' });
+    return innerHeight - canvas.getBoundingClientRect().top;
+  });
+  assert(visibleHeight > 0 && visibleHeight < 10, 'only the edge of the paper is showing, visible height ' + visibleHeight);
+  const tall = await drawStroke(teacher, 'pen', { x: 100, y: 190 }, { x: 100, y: 230 });
+  await sameBoard(teacher, student, 'vertical writing arrives at the lower line');
+  await expectVisibleInk(student, tall.points[0]);
+  await expectVisibleInk(student, tall.points.at(-1));
+
+  await student.setViewportSize({ width: 1440, height: 1000 });
+  // A pupil moving the paper while holding the pen has not opted out of following.
+  await handoff(teacher, student, true);
+  await student.locator('#zoomIn').click();
+  await chooseTool(student, 'hand');
+  await mouseGesture(student, { x: 100, y: 220 }, { x: 100, y: 100 });
+  await handoff(teacher, student, false);
+  assert.equal(await follow.getAttribute('aria-pressed'), 'true', 'follow resumes after the writing turn');
+  const afterTurn = await drawStroke(teacher, 'pen', { x: 160, y: 245 }, { x: 240, y: 245 });
+  await sameBoard(teacher, student, 'teacher continues on the lower line after handoff');
+  await expectVisibleInk(student, afterTurn.points.at(-1));
+  teacher.once('dialog', dialog => dialog.accept());
+  await boardSettings(teacher, () => teacher.locator('#deleteSheet').click());
+  await sameBoard(teacher, student, 'original page restored');
+}
+
+async function automaticTeacherReconnect(browser, siteOrigin, boardOrigin) {
+  phase = 'automatic reconnect while the pupil holds the pen';
+  // Only the teacher uses this loopback relay. Closing both sides drops the
+  // real transport while the server and the pupil continue the same lesson.
+  const connections = new Set();
+  let online = true;
+  const relay = createNetServer(client => {
+    if (!online) { client.destroy(); return; }
+    const upstream = createConnection(Number(new URL(boardOrigin).port), '127.0.0.1');
+    connections.add(client);
+    client.on('error', () => client.destroy());
+    upstream.on('error', () => upstream.destroy());
+    client.once('close', () => { connections.delete(client); upstream.destroy(); });
+    upstream.once('close', () => client.destroy());
+    client.pipe(upstream).pipe(client);
+  });
+  await new Promise((resolveListen, reject) => {
+    relay.once('error', reject);
+    relay.listen(0, '127.0.0.1', resolveListen);
+  });
+  try {
+    const relayOrigin = 'http://127.0.0.1:' + relay.address().port;
+    const teacherSession = await newSession(browser, siteOrigin, relayOrigin, 'auto-reconnect-teacher');
+    const studentSession = await newSession(browser, siteOrigin, boardOrigin, 'auto-reconnect-pupil');
+    const teacher = teacherSession.page, student = studentSession.page;
+    await openBoard(teacherSession, siteOrigin, relayOrigin);
+    await teacher.locator('#openShare').click();
+    await teacher.locator('#createRoom').click();
+    await connected(teacher);
+    const invite = new URL(await teacher.locator('#studentLink').inputValue());
+    invite.searchParams.set('server', boardOrigin);
+    await teacher.locator('#sharePanel [data-close-panel]').click();
+    // The offline notice sits above the picker. A pupil joining between
+    // pointerdown and pointerup must not move the button out of the click.
+    await teacher.locator('#roomNotice').waitFor({ state: 'visible' });
+    const picker = teacher.locator('#chooseTrainer');
+    await picker.scrollIntoViewIfNeeded();
+    const box = await picker.boundingBox();
+    await teacher.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await teacher.mouse.down();
+    try {
+      await student.goto(invite.href);
+      await connected(student);
+      await teacher.waitForFunction(() => shared.participants.some(person =>
+        person.role === 'student' && (person.connected === true || person.onlineCount > 0)));
+      await framesSettled(teacher);
+    } finally { await teacher.mouse.up(); }
+    assert.equal(await teacher.locator('#trainerPicker').evaluate(dialog => dialog.open), true,
+      'the teacher can finish a picker click while a pupil joins');
+    await teacher.locator('#pickerClose').click();
+    await handoff(teacher, student, true);
+    const first = await drawStroke(student, 'pen', { x: 120, y: 100 }, { x: 180, y: 125 });
+    const committed = await sameBoard(student, teacher, 'first pupil stroke is committed before transport loss');
+    const previousSocketId = await teacher.evaluate(() => {
+      shared.socket.once('connect', () => {
+        window.__beforeRoomAcceptance = { accepted: roomStateReceived, writer: canWrite() };
+      });
+      return shared.socket.id;
+    });
+    online = false;
+    for (const client of connections) client.destroy();
+    await teacher.waitForFunction(() => !shared.socket.connected && !roomStateReceived);
+    assert.equal(await teacher.evaluate(() => canWrite()), false, 'offline observer cannot acquire the pen');
+    await mouseGesture(teacher, { x: 180, y: 160 }, { x: 220, y: 180 });
+    assert.deepEqual(semantic(await snapshot(teacher)), committed, 'offline gesture leaves no local mark');
+
+    const second = await drawStroke(student, 'pen', { x: 220, y: 200 }, { x: 285, y: 220 });
+    online = true;
+    await connected(teacher);
+    assert.notEqual(await teacher.evaluate(() => shared.socket.id), previousSocketId);
+    assert.deepEqual(await teacher.evaluate(() => window.__beforeRoomAcceptance), { accepted: false, writer: false });
+    assert.equal(await teacher.evaluate(() => canWrite()), false);
+    assert.equal(await student.evaluate(() => canWrite()), true);
+    const restored = await sameBoard(student, teacher, 'both clients agree after automatic authenticated rejoin');
+    assert.deepEqual(restored.pages[restored.currentPage].strokes.map(stroke => stroke.objectId),
+      [first.objectId, second.objectId], 'both pupil strokes survive exactly once and in order');
+    await Promise.all([teacherSession.context.close(), studentSession.context.close()]);
+    console.log('PASS automatic transport reconnect: pupil keeps control and both committed marks survive');
+  } finally {
+    online = false;
+    for (const client of connections) client.destroy();
+    await new Promise(resolveClose => relay.close(resolveClose));
+  }
+}
+
 async function sharedWriting(browser, siteOrigin, boardOrigin) {
   phase = 'real local room and observer permissions';
   const teacherSession = await newSession(browser, siteOrigin, boardOrigin, 'teacher'), teacher = teacherSession.page;
   await openBoard(teacherSession, siteOrigin, boardOrigin);
   await teacher.locator('#openShare').click(); await teacher.locator('#createRoom').click(); await connected(teacher);
-  const studentLink = await teacher.locator('#studentLink').inputValue();
+  // A teacher can still invite the pupil when both programmatic copy paths are denied.
+  await teacher.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    document.execCommand = () => false;
+  });
+  await teacher.locator('#copyStudentLink').click();
+  await teacher.getByText('Ссылка выделена. Скопируйте её вручную и отправьте ученику.', { exact: true }).waitFor();
+  const studentLink = await teacher.locator('#studentLink').evaluate(input => {
+    if (document.activeElement !== input) throw new Error('The invitation is not focused for manual copying');
+    return input.value.slice(input.selectionStart, input.selectionEnd);
+  });
+  assert.equal(studentLink, await teacher.locator('#studentLink').inputValue());
   assert.equal(new URL(studentLink).origin, siteOrigin, 'invite remains on the local site');
   assert.equal(new URL(studentLink).searchParams.get('server'), boardOrigin, 'invite targets only the local server');
   await teacher.locator('#sharePanel [data-close-panel]').click();
   const studentSession = await newSession(browser, siteOrigin, boardOrigin, 'student'), student = studentSession.page;
   await student.goto(studentLink, { waitUntil: 'domcontentloaded' }); await connected(student);
   await sameBoard(teacher, student, 'initial room hydration');
+  await lowerLineWriting(teacher, student);
   const teacherStroke = await drawStroke(teacher, 'pen', { x: 100, y: 120 }, { x: 220, y: 160 });
   await sameBoard(teacher, student, 'teacher handwriting appears on the observer');
   const observerBefore = await rawPages(student), observerOutgoing = await student.evaluate(() => JSON.stringify(window.__writingOutgoing));
@@ -575,6 +791,64 @@ async function sharedWriting(browser, siteOrigin, boardOrigin) {
   assert.deepEqual([teacherSession.iframeNavigations, studentSession.iframeNavigations], navigations, 'view changes do not reload either trainer');
   if (ARTIFACTS) await teacher.screenshot({ path: join(ARTIFACTS, 'writing-teacher-shared.png') });
 
+  phase = 'real two-client transport loss and authenticated rejoin';
+  const beforeLoss=semantic(await snapshot(teacher));
+  await teacher.evaluate(()=>shared.socket.disconnect());
+  await teacher.waitForFunction(()=>!shared.connected&&!canWrite()&&!document.getElementById('roomNotice').hidden);
+  assert.match(await teacher.locator('#roomNoticeText').textContent(),/Ученик не получает/);
+  assert.equal(await teacher.locator('#addSheet').isEnabled(),false);
+  assert.equal(await teacher.locator('[data-tool="pen"]').isEnabled(),false);
+  await mouseGesture(teacher,{x:100,y:120},{x:200,y:150});
+  assert.deepEqual(semantic(await snapshot(teacher)),beforeLoss);
+  assert.deepEqual(semantic(await snapshot(student)),beforeLoss);
+  await teacher.evaluate(()=>shared.socket.connect());
+  await connected(teacher);
+  await sameBoard(teacher,student,'rejoin restores both clients without replaying stale state');
+  assert.equal(await teacher.locator('#roomNotice').isVisible(),false);
+  await teacher.locator('#zoomReset').click();
+  await drawStroke(teacher,'pen',{x:110,y:110},{x:170,y:135});
+  await sameBoard(teacher,student,'new handwriting reaches pupil after reconnect');
+
+  phase = 'real interrupted handwriting is retained privately and remote preview disappears';
+  {
+    await chooseTool(teacher,'pen');
+    const beforeInterrupted=semantic(await snapshot(teacher));
+    const priorCopies=await teacher.evaluate(()=>recovery.copies.length);
+    await mouseGesture(teacher,{x:100,y:120},{x:200,y:150},{keepDown:true});
+    const interruptedId=await teacher.evaluate(()=>drawing&&current?.objectId);
+    assert(interruptedId,'real in-progress gesture has an object ID');
+    await student.waitForFunction(id=>current?.objectId===id,interruptedId);
+    await teacher.evaluate(()=>shared.socket.disconnect());
+    await teacher.mouse.up();
+    await student.waitForFunction(()=>current===null&&document.getElementById('roomNoticeText').textContent.includes('Учитель не в сети'));
+    assert.deepEqual(semantic(await snapshot(student)),beforeInterrupted,'no incomplete stroke becomes a confirmed object');
+    assert(await teacher.evaluate(id=>recovery.pending?.snapshot.pages.some(p=>p.strokes.some(s=>s.objectId===id)),interruptedId),'local interrupted gesture is retained');
+    await teacher.evaluate(()=>shared.socket.connect());
+    await connected(teacher);
+    await sameBoard(teacher,student,'only confirmed records remain after interrupted stroke');
+    assert.deepEqual(semantic(await snapshot(teacher)),beforeInterrupted);
+    assert.equal(await teacher.evaluate(()=>recovery.copies.length),priorCopies+1);
+    assert(await teacher.evaluate(id=>recovery.copies.at(-1).snapshot.pages.some(p=>p.strokes.some(s=>s.objectId===id)),interruptedId));
+    await student.waitForFunction(()=>document.getElementById('roomNotice').hidden);
+    // Remove only the synthetic test copy so subsequent viewport and reload
+    // scenarios are evaluated against the same setup as before.
+    await teacher.locator('#roomRecoveryChoice').selectOption(String(priorCopies));
+    teacher.once('dialog',dialog=>dialog.accept());
+    await teacher.locator('#roomRecoveryDiscard').click();
+    assert.equal(await teacher.evaluate(()=>recovery.copies.length),priorCopies);
+    assert.deepEqual(semantic(await snapshot(teacher)),beforeInterrupted);
+  }
+
+  phase = 'real pupil disconnect leaves teacher room authoritative and reports pupil offline';
+  await student.evaluate(()=>shared.socket.disconnect());
+  await teacher.waitForFunction(()=>document.getElementById('roomNoticeText').textContent.includes('Ученик не в сети'));
+  assert.equal(await teacher.evaluate(()=>canWrite()),true);
+  await drawStroke(teacher,'pen',{x:180,y:110},{x:240,y:135});
+  await student.evaluate(()=>shared.socket.connect());
+  await connected(student);
+  await sameBoard(teacher,student,'pupil gets the current board after reconnect');
+  await teacher.waitForFunction(()=>document.getElementById('roomNotice').hidden);
+
   phase = 'authoritative stroke bytes survive teacher/student reload and late join';
   // Observer objects already contain the server timestamp; compare all bytes.
   const canonicalBytes = await rawPages(student);
@@ -592,6 +866,33 @@ async function sharedWriting(browser, siteOrigin, boardOrigin) {
   await imageVisible(lateSession.page, screenshot);
   await teacher.locator('#prevSheet').click(); await lateSession.page.waitForFunction(() => publicSnapshot().currentPage === 0);
   await sameBoard(teacher, lateSession.page, 'late join follows subsequent sheet navigation');
+
+  phase = 'visible shared clear respects ownership, confirmation and page scope';
+  await sameBoard(teacher, student, 'all participants agree before clear');
+  const beforeClear = semantic(await snapshot(teacher)), currentTrainer = await frameState(teacher);
+  const clearCommands = await teacher.evaluate(() => window.__writingOutgoing['board:clear-page'] || 0);
+  assert.equal(await teacher.locator('.toolbar #clear').isVisible(), true, 'teacher finds clear without opening settings');
+  assert.equal(await student.locator('#clear').isEnabled(), false, 'read-only pupil cannot clear');
+  await chooseTool(teacher, 'eraser');
+  await teacher.locator('[data-eraser-size="24"]').click();
+  const eraserStateBefore = semantic(await snapshot(teacher));
+  assert.deepEqual(eraserStateBefore, beforeClear, 'choosing a width is local and never changes records');
+  assert.equal(await student.locator('[data-eraser-size="24"]').isEnabled(), false, 'observer cannot change drawing widths');
+  {
+    teacher.once('dialog', dialog => dialog.dismiss());
+    await teacher.locator('#clear').click();
+    assert.deepEqual(semantic(await snapshot(teacher)), beforeClear);
+    assert.equal(await teacher.evaluate(() => window.__writingOutgoing['board:clear-page'] || 0), clearCommands);
+  }
+  teacher.once('dialog', dialog => dialog.accept());
+  await teacher.locator('#clear').click();
+  await sameBoard(teacher, student, 'confirmed clear reaches pupil');
+  const cleared = await sameBoard(teacher, lateSession.page, 'confirmed clear reaches late viewer');
+  assert.equal(cleared.currentPage, beforeClear.currentPage);
+  assert.deepEqual(cleared.pages[cleared.currentPage].strokes, []);
+  for (let i=0;i<cleared.pages.length;i++) if(i!==cleared.currentPage) assert.deepEqual(cleared.pages[i], beforeClear.pages[i], 'other pages untouched');
+  assert.equal(await teacher.evaluate(() => window.__writingOutgoing['board:clear-page'] || 0), clearCommands+1, 'one confirmed clear sends one event');
+  assert.equal(await frameState(teacher), currentTrainer, 'clear preserves trainer');
   await lateSession.context.close(); await studentSession.context.close(); await teacherSession.context.close();
   console.log('PASS shared writing: owner-only input; real handoff; own undo/redo across sheets; mid-gesture revoke; screenshot bytes/pixels; reload/late join');
 }
@@ -693,7 +994,7 @@ async function terminalRoomErrors(browser, siteOrigin, boardOrigin) {
       return socket;
     };
   });
-  await teacher.locator('#openShare').click(); await teacher.locator('#createRoom').click(); await connected(teacher);
+  await teacher.locator('#openShare').click(); await teacher.locator('#continueRoom').click(); await connected(teacher);
   await teacher.waitForFunction(() => window.__newRoomTrainerPackets.length > 0);
   assert.equal(await teacher.evaluate(() => window.__newRoomTrainerPackets.every(packet => packet.roomId === shared.roomId && packet.answer === '59')), true);
   assert.equal(await teacherFrame.locator('#ans').inputValue(), '59');
@@ -719,6 +1020,112 @@ async function terminalRoomErrors(browser, siteOrigin, boardOrigin) {
   assert.equal(await teacher.evaluate(() => shared.roomError), '');
   await studentSession.context.close(); await teacherSession.context.close();
   console.log('PASS room errors: recoverable denial; terminal student lock; stale callbacks; fresh teacher reset; current offline trainer in a new room');
+}
+
+async function roomIsolation(browser, siteOrigin, boardOrigin) {
+  phase = 'A to B to A with the same teacher tab and two isolated pupils';
+  const owner = await newSession(browser, siteOrigin, boardOrigin, 'room-switch-teacher');
+  const a = await newSession(browser, siteOrigin, boardOrigin, 'room-switch-a');
+  const b = await newSession(browser, siteOrigin, boardOrigin, 'room-switch-b');
+  const teacher = owner.page;
+  await openBoard(owner, siteOrigin, boardOrigin);
+  async function create(pupil) {
+    await teacher.locator('#openShare').click();
+    const previous = await teacher.evaluate(() => shared.roomId);
+    await teacher.locator('#createRoom').click();
+    await teacher.waitForFunction(id => shared.roomId && shared.roomId !== id && roomReady(), previous);
+    const link = await teacher.locator('#studentLink').inputValue();
+    await teacher.locator('#sharePanel [data-close-panel]').click();
+    await pupil.goto(link, {waitUntil:'domcontentloaded'});
+    await pupil.waitForFunction(() => roomReady());
+  }
+  await create(a.page);
+  const first = teacher.url();
+  await drawStroke(teacher, 'pen', {x:100,y:110}, {x:220,y:160});
+  await sameBoard(teacher, a.page, 'A has its own ink');
+  const aInk = await rawPages(a.page);
+  const firstTrainer = await trainerFrame(teacher);
+  await firstTrainer.evaluate(() => {
+    const selection = window.getBoardTrainerState();
+    clickPoint(selection.task.a); clickPoint(selection.task.res);
+  });
+  await firstTrainer.locator('#ans').fill('117');
+  const aFrame = await trainerFrame(a.page);
+  await aFrame.waitForFunction(() => document.querySelector('#ans').value === '117');
+  await teacher.evaluate(() => { window.retiredTestSocket = shared.socket; });
+  await create(b.page);
+  await sameBoard(teacher, b.page, 'B starts empty');
+  await b.page.waitForFunction(() => bridgeSession?.hydrated && latestTrainerState?.state);
+  const bFrame = await trainerFrame(b.page);
+  assert.notEqual(await bFrame.locator('#ans').inputValue(), '117');
+  assert.deepEqual(await b.page.evaluate(() => state.pages.map(p=>p.strokes)), [[]]);
+  await teacher.evaluate(() => {
+    window.retiredTestSocket.emitEvent(['room:error', {message:'Комната не найдена'}]);
+    openTrainer('linear-inequalities-stepwise.html');
+  });
+  await b.page.waitForFunction(() => state.trainerUrl.includes('linear-inequalities-stepwise') && bridgeSession?.hydrated);
+  await drawStroke(teacher,'pen',{x:180,y:220},{x:260,y:280});
+  await sameBoard(teacher, b.page, 'B receives its own drawing and trainer');
+  const bInk = await rawPages(b.page);
+  // Restore a synthetic private backup from A while B is still a live room.
+  const second = teacher.url();
+  const legacy = await teacher.evaluate(() => localStorage.getItem(KEY));
+  const bKey = await teacher.evaluate(() => sheetKey());
+  const aBackup = await a.page.evaluate(() => publicSnapshot());
+  await teacher.evaluate(backup => {
+    recovery.copies.push({roomId:'synthetic-A',at:'fixture',snapshot:backup});
+    persistRecovery();refreshRoomNotice();
+  }, aBackup);
+  teacher.once('dialog',dialog=>dialog.accept());
+  await teacher.locator('#roomRecoveryRestore').click();
+  await teacher.waitForFunction(()=>!shared.roomId);
+  assert.equal(await rawPages(teacher),aInk);
+  await teacher.reload({waitUntil:'domcontentloaded'});
+  await teacher.waitForFunction(()=>typeof shared==='object' && !shared.roomId);
+  assert.equal(await rawPages(teacher),aInk,'private backup A survives reload in B’s former tab');
+  assert.equal(await teacher.evaluate(()=>localStorage.getItem(KEY)),legacy);
+  assert.equal(await teacher.evaluate(()=>shared.socket),null);
+  assert.equal(await rawPages(b.page),bInk);
+  assert.equal(await teacher.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).pages[0].strokes[0].objectId,bKey),
+               JSON.parse(bInk)[0].strokes[0].objectId);
+  await teacher.goto(second,{waitUntil:'domcontentloaded'});
+  await teacher.waitForFunction(()=>roomReady());
+  assert.equal(await rawPages(teacher),bInk,'B still opens with its own authoritative ink');
+  await teacher.evaluate(()=>shared.socket.emit('room:join',{...roomPayload(),role:'teacher',token:'invalid-synthetic-token',proto:2}));
+  await teacher.waitForFunction(()=>!shared.roomId && !shared.socket);
+  await teacher.reload({waitUntil:'domcontentloaded'});
+  await teacher.waitForFunction(()=>typeof shared==='object' && !shared.roomId);
+  assert.equal(await rawPages(teacher),bInk,'terminal room error and reload retain B privately');
+  assert.equal(await teacher.evaluate(()=>localStorage.getItem(KEY)),legacy);
+
+  assert.equal(await rawPages(a.page), aInk);
+  await teacher.goto(first,{waitUntil:'domcontentloaded'});
+  await connected(teacher);
+  await sameBoard(teacher, a.page, 'returning to A restores its original trainer and ink');
+  assert.equal(await rawPages(teacher), aInk);
+  assert.equal(await rawPages(b.page), bInk);
+  const lostSession=await newSession(browser,siteOrigin,boardOrigin,'missing-teacher-session');
+  const local=lostSession.page;
+  await local.goto(first,{waitUntil:'domcontentloaded'});
+  await local.waitForFunction(()=>typeof shared==='object' && missingTeacherRoomSession && !shared.roomId);
+  await drawStroke(local,'pen',{x:100,y:180},{x:230,y:210});
+  const privateInk=await rawPages(local);
+  await local.waitForFunction(()=>history.state?.mathexamDraftId &&
+    JSON.parse(sessionStorage.getItem(sheetKey())).pages[0].strokes.length===1);
+  await local.reload({waitUntil:'domcontentloaded'});
+  await local.waitForFunction(()=>typeof shared==='object' && !shared.roomId && canWrite());
+  assert.equal(await rawPages(local),privateInk,'missing-session writing survives a private reload');
+  await local.locator('#openShare').click();await local.locator('#createRoom').click();
+  await connected(local);
+  assert.deepEqual(await local.evaluate(()=>state.pages.map(p=>p.strokes)),[[]]);
+  await local.locator('#sharePanel [data-close-panel]').click();
+  local.once('dialog',dialog=>dialog.accept());
+  await local.locator('#roomRecoveryRestore').click();
+  await local.waitForFunction(()=>!shared.roomId && !!privateDraftId);
+  assert.equal(await rawPages(local),privateInk,'the private dry-run notes can be reopened after a clean start');
+  assert.equal(await rawPages(a.page),aInk,'the original room never received the private notes');
+  for (const s of [a,b,owner,lostSession]) await s.context.close();
+  console.log('PASS A to B to A: isolated sheets and trainers, private backup and terminal error across reload, original B retained');
 }
 
 async function diagnostics() {
@@ -764,7 +1171,9 @@ async function diagnostics() {
         await waitForHealth(boardOrigin, child, () => serverErrors);
         browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.BROWSER_EXECUTABLE_PATH, headless: true, args: ['--no-sandbox'], timeout: 15000 });
         await localWriting(browser, siteOrigin, boardOrigin); await sharedWriting(browser, siteOrigin, boardOrigin);
+        await automaticTeacherReconnect(browser, siteOrigin, boardOrigin);
         await terminalRoomErrors(browser, siteOrigin, boardOrigin);
+        await roomIsolation(browser, siteOrigin, boardOrigin);
         assert.deepEqual(failures, [], 'no browser errors, failed local assets or external requests');
         console.log('BOARD_WRITING_BROWSER_OK: opaque eraser and PNG; screenshot import/layers/synchronization; compatible shapes; split/zoom/pan/fit; trusted pen and secondary touch; real local teacher/student; acknowledged own undo/redo across sheets; mid-gesture revoke; byte-identical reload and late join; terminal room errors and retained trainer recovery; notRun=' + JSON.stringify(notRun));
       })(),

@@ -279,6 +279,32 @@
          opacity:0;pointer-events:none;transition:.3s;z-index:50;display:flex;align-items:center;gap:9px}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  #w-square{margin-bottom:18px;border:1px solid var(--gold-bd);border-radius:16px;background:#fffdf8}
+  #w-square summary{padding:11px 14px;min-height:44px;font-weight:800;cursor:pointer}
+  #w-square .square-body{padding:0 14px 14px}
+  #w-square .square-body p{margin:0 0 10px}
+  #w-square .square-board{display:grid;grid-template-columns:1.25rem minmax(0,1fr);width:min(100%,15rem);margin:0 auto 14px;text-align:center}
+  #w-square .square-x,#w-square .square-y{display:grid;place-items:center;font-weight:800;font-style:italic}
+  #w-square .square-x{grid-area:1 / 2;grid-template-columns:2fr 1fr}
+  #w-square .square-y{grid-area:2 / 1;grid-template-rows:2fr 1fr}
+  #w-square .square-scene{display:grid;grid-area:2 / 2;grid-template:2fr 1fr / 2fr 1fr;aspect-ratio:1;border:2px solid var(--ink)}
+  #w-square .square-scene button{appearance:none;min-height:44px;min-width:0;padding:2px;border:1px dashed #8d7d9e;border-radius:0;background:white;color:#443559;font:800 clamp(13px,4vw,17px) var(--ui);cursor:pointer}
+  #w-square .square-scene button[aria-pressed="true"]{border-style:solid;color:var(--ink);background:var(--gold-bg)}
+  #w-square .square-scene button[data-piece="aa"][aria-pressed="true"]{background:var(--a-bg)}
+  #w-square .square-scene button[data-piece="bb"][aria-pressed="true"]{background:var(--b-bg)}
+  #w-square .square-scene button[data-gap="true"]{border-color:#97323a;background:repeating-linear-gradient(135deg,#fff 0 6px,#f7cfd3 6px 12px);color:#702129}
+  #w-square .square-scene button:focus-visible{position:relative;z-index:1;outline-offset:-4px}
+  #w-square .square-controls,#w-square .square-inputs{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+  #w-square .btn{min-height:44px}
+  #w-square .square-inputs{margin-bottom:10px}
+  #w-square .square-inputs label{display:grid;gap:3px;font-weight:750;flex:1 1 10rem}
+  #w-square .square-inputs input{width:100%;min-height:44px;padding:7px 10px;border:1px solid var(--ring);border-radius:8px;font:inherit}
+  #w-square .square-inputs input[aria-invalid="true"]{border-color:#a1303a;background:#fff7f7}
+  #w-square .square-controls + p,#w-square form + p{margin-top:10px}
+  #w-square .square-expression{font:800 clamp(17px,4vw,22px) var(--serif)}
+  #w-square [hidden],#w-square[hidden]{display:none!important}
+  @media(prefers-reduced-motion:no-preference){#w-square .square-scene button{transition:background-color .16s ease-in-out}}
+
   :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
 </style>
 <link rel="stylesheet" href="/assets/download-panel.css">
@@ -308,6 +334,46 @@
       <button id="w-sum"  aria-pressed="true"  onclick="wSetType('sum')"><span class="dot"></span><span class="mini">(<span class="ra">a</span> + <span class="rb">b</span>)<sup>2</sup></span> квадрат суммы</button>
       <button id="w-diff" aria-pressed="false" onclick="wSetType('diff')"><span class="dot"></span><span class="mini">(<span class="ra">a</span> &minus; <span class="rb">b</span>)<sup>2</sup></span> квадрат разности</button>
     </div>
+    <details id="w-square">
+      <summary>Собери квадрат</summary>
+      <div class="square-body">
+        <section id="w-square-build" aria-label="Собери квадрат со стороной a плюс b">
+          <p>Каждую сторону квадрата разделили на отрезки длиной <b>a</b> и <b>b</b>. Нажимай на части, чтобы заполнить сцену.</p>
+          <div class="square-board">
+            <div class="square-x" aria-hidden="true"><span class="ra">a</span><span class="rb">b</span></div>
+            <div class="square-y" aria-hidden="true"><span class="ra">a</span><span class="rb">b</span></div>
+            <div class="square-scene" role="group" aria-label="Части квадрата">
+              <button type="button" data-piece="aa" aria-pressed="false" aria-label="Верхняя левая часть, стороны a и a">a × a</button>
+              <button type="button" data-piece="ab" aria-pressed="false" aria-label="Верхняя правая часть, стороны a и b">a × b</button>
+              <button type="button" data-piece="ba" aria-pressed="false" aria-label="Нижняя левая часть, стороны b и a">b × a</button>
+              <button type="button" data-piece="bb" aria-pressed="false" aria-label="Нижняя правая часть, стороны b и b">b × b</button>
+            </div>
+          </div>
+          <div class="square-controls">
+            <button class="btn btn-primary" id="w-square-check" type="button">Проверить квадрат</button>
+            <button class="btn btn-primary" id="w-square-next" type="button" hidden>Новый пример →</button>
+          </div>
+          <p id="w-square-feedback" role="status"></p>
+        </section>
+        <section id="w-square-transfer" hidden>
+          <p class="square-expression" id="w-square-question">Сторона нового квадрата — 2 + 3. Найди его площадь.</p>
+          <form id="w-square-form" aria-labelledby="w-square-question" novalidate>
+            <div class="square-inputs">
+              <label>Площадь двух прямоугольников<input id="w-square-middle" type="text" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+              <label>Площадь всего квадрата<input id="w-square-total" type="text" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+            </div>
+            <button class="btn btn-primary" type="submit">Проверить пример</button>
+          </form>
+          <p id="w-square-try" role="status"></p>
+          <div id="w-square-result" hidden tabindex="-1">
+            <p id="w-square-mark"></p>
+            <p class="square-expression">(2 + 3)² = 4 + 12 + 9 = 25</p>
+            <p id="w-square-areas"></p>
+            <p><a href="/school/makarychev7/#lesson/p32">Квадрат суммы у Макарычева, § 32</a></p>
+          </div>
+        </section>
+      </div>
+    </details>
     <div class="narr"><span class="masks">🎭</span><p id="w-narr"></p></div>
     <div class="card" id="w-stage"></div>
     <div class="nav">
@@ -487,6 +553,7 @@ function renderAct1(){
   var d=wData(w.type), base=d.base, k=d.k, N=d.N, sum=(d.sign>0);
   var op=sum?'+':MINUS(), mop=sum?'+':MINUS();
   var a2=base*base, mid=2*base*k, b2=k*k, res=N*N;
+  $('w-square').hidden=!sum;
   var opWord=sum?'квадрат суммы':'квадрат разности';
 
   // нарратор
@@ -1030,6 +1097,131 @@ function finishSimp(){
   if(streak>=3) toast('🔥 '+streak+' подряд!');
   br.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+
+(function () {
+  const scene = $('w-square');
+  const tiles = Array.from(scene.querySelectorAll('[data-piece]'));
+  const products = ['a²', 'ab', 'ab', 'b²'];
+  const all = (1 << tiles.length) - 1;
+  const squares = (1 << 0) | (1 << 3);
+  const key = 'formulaTheaterSquare.v1';
+  const middle = $('w-square-middle');
+  const total = $('w-square-total');
+  const a = 2, b = 3;
+  const areas = [0, 1, 2].map(count => squareAreaWithStrips(a, b, count));
+  const pairArea = areas[2] - areas[0], fullArea = areas[2];
+  const messages = {
+    empty: 'Заполни оба поля.',
+    middle: 'Посчитай площадь одного прямоугольника. Сколько таких прямоугольников в квадрате?',
+    total: 'Сложи площадь обоих квадратов и обоих прямоугольников.',
+    both: 'Начни с прямоугольников. Какая площадь у одного?'
+  };
+
+  function squareAreaWithStrips(a, b, stripCount) {
+    return [0, 1, 2].includes(stripCount) ? a * a + b * b + stripCount * a * b : NaN;
+  }
+  function number(value) {
+    const text = value.trim();
+    return /^\+?\d+(?:[.,]0+)?$/.test(text) ? Number(text.replace(',', '.')) : NaN;
+  }
+  function load() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+    const chosen = Number.isInteger(saved?.chosen) && saved.chosen >= 0 && saved.chosen <= all ? saved.chosen : 0;
+    const checked = saved?.checked === true;
+    const draft = name => typeof saved?.[name] === 'string' ? saved[name].slice(0, 12) : '';
+    const left = draft('left'), right = draft('right');
+    let phase = checked && chosen === all && ['transfer', 'done'].includes(saved?.phase) ? saved.phase : 'build';
+    if (phase === 'done' && (number(left) !== pairArea || number(right) !== fullArea)) phase = 'transfer';
+    return {open: saved?.open === true, chosen, checked, phase, left, right,
+      corrected: saved?.corrected === true, error: Object.hasOwn(messages, saved?.error) ? saved.error : ''};
+  }
+  const state = load();
+
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+  }
+  function buildFeedback(complete) {
+    if (!state.checked) return '';
+    if (complete) return '(a + b)² = a² + ab + ab + b² = a² + 2ab + b². В квадрате два одинаковых прямоугольника.';
+    if (state.chosen === squares) return 'Площади двух квадратов — a² и b². Всё? Между ними ещё две щели.';
+    if ((state.chosen & squares) === squares) return 'Один прямоугольник уже на месте. Найди второй с такой же площадью.';
+    return 'Посмотри, где остались щели. Какие части их закроют?';
+  }
+  function draw() {
+    const building = state.phase === 'build';
+    const complete = state.checked && state.chosen === all;
+    const done = state.phase === 'done';
+    $('w-square-build').hidden = !building;
+    $('w-square-transfer').hidden = building;
+    $('w-square-form').hidden = done;
+    $('w-square-result').hidden = !done;
+    $('w-square-check').hidden = complete;
+    $('w-square-next').hidden = !complete;
+    tiles.forEach((tile, index) => {
+      const filled = Boolean(state.chosen & (1 << index));
+      tile.setAttribute('aria-pressed', String(filled));
+      tile.dataset.gap = String(state.checked && !filled);
+      if (!tile.dataset.sides) tile.dataset.sides = tile.textContent;
+      tile.textContent = filled ? products[index] : tile.dataset.sides;
+    });
+    $('w-square-feedback').textContent = buildFeedback(complete);
+    $('w-square-try').textContent = messages[state.error] || '';
+    middle.setAttribute('aria-invalid', String(['middle', 'both'].includes(state.error)));
+    total.setAttribute('aria-invalid', String(['total', 'both'].includes(state.error)));
+    $('w-square-mark').textContent = state.corrected ? 'Решено после исправления.' : 'Решено самостоятельно.';
+  }
+
+  scene.open = state.open;
+  middle.value = state.left;
+  total.value = state.right;
+  $('w-square-areas').textContent = 'Два квадрата — ' + areas[0] + '. С одним прямоугольником — ' + areas[1] + '. С обоими — ' + areas[2] + '.';
+  draw();
+  scene.addEventListener('toggle', () => { state.open = scene.open; save(); });
+  tiles.forEach((tile, index) => tile.addEventListener('click', () => {
+    state.chosen ^= 1 << index;
+    if (state.chosen === all) state.checked = false;
+    save();
+    draw();
+  }));
+  $('w-square-check').addEventListener('click', () => {
+    state.checked = true;
+    save();
+    draw();
+    if (state.chosen === all) $('w-square-next').focus();
+    else tiles.find(tile => tile.dataset.gap === 'true').focus();
+  });
+  $('w-square-next').addEventListener('click', () => {
+    state.phase = 'transfer';
+    save();
+    draw();
+    middle.focus();
+  });
+  function draft() {
+    state.left = middle.value;
+    state.right = total.value;
+    state.error = '';
+    save();
+    draw();
+  }
+  middle.addEventListener('input', draft);
+  total.addEventListener('input', draft);
+  $('w-square-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (state.phase !== 'transfer') return;
+    const badMiddle = number(state.left) !== pairArea;
+    const badTotal = number(state.right) !== fullArea;
+    if (!state.left.trim() || !state.right.trim()) state.error = 'empty';
+    else if (!badMiddle && !badTotal) state.phase = 'done';
+    else {
+      state.corrected = true;
+      state.error = badMiddle && badTotal ? 'both' : badMiddle ? 'middle' : 'total';
+    }
+    save();
+    draw();
+    if (state.phase === 'done') $('w-square-result').focus();
+  });
+})();
 
 /* ---------------- старт ---------------- */
 parseDailyAssignment();

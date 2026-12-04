@@ -51,6 +51,15 @@ const sourcePath=(script,file)=>{
 // engine. Keep every historical dependency and reject any changed/extra tag.
 function exerciseScripts(html,file){
  html=require('./public-navigator-preservation.cjs').restorePublicNavigator(file,html).toString('utf8');
+ // Permit only the reviewed return adapter on the decimal entry. Preserve
+ // every mathematical source pin and reject altered or extra executable tags.
+ if(file===decimalEntry){
+  const tag='<script src="../../../ege-baza/return-to-course.js"></script>';
+  assert.equal(html.split(tag).length,2,file+': exactly one course return adapter');
+  assert(html.includes(tag+'</body>'),file+': return adapter follows the legacy engine');
+  assert.equal(sourcePath(scripts(tag)[0],file),'/ege-baza/return-to-course.js');
+  html=html.replace(tag,'');
+ }
  const nodes=scripts(html),navigation=nodes.filter(node=>node.attrs.includes('oge-wayfinding'));
  assert.equal(navigation.length,1,file+': exactly one reviewed public navigation script');
  const node=navigation[0];
@@ -76,6 +85,21 @@ function block(body,start,end,file){
 }
 const acceptedDecimal=scripts(historical(decimalUICommit,decimalEntry)).find(s=>s.body.trim()).body;
 function restoredDecimal(body){
+ // PR #783 changed only these two reviewed UI blocks and the public debug binding.
+ // Reverse those exact changes before comparing all historical mathematics byte for byte.
+ const digest = text => require('node:crypto').createHash('sha256').update(text).digest('hex');
+ for(const [start,oldStart,end,expected] of [
+  ['decimalKey','checkPhase','bringNext','2c54352ea79767fba9efe08ebbd3119bce40a906752a5f2d1f7dc8538fbdf860'],
+  ['renderCheck','renderCheck','finishCheck','9126db17a8034c8172337d1918c76e7964c0463d58ed092aa92eb5455d880eeb']
+ ]){
+  const changed=block(body,start,end,decimalEntry);
+  assert.equal(digest(changed),expected,decimalEntry+': unreviewed '+start+' change');
+  body=body.replace(changed,()=>block(acceptedDecimal,oldStart,end,decimalEntry));
+ }
+ const hook='window.__trainerDebug={gen,computeSteps,finalMatches:matchesPublicTask,CONFIG,state:()=>state};';
+ assert.equal(body.split(hook).length,2,decimalEntry+': exact checked answer binding');
+ body=body.replace(hook,'window.__trainerDebug={gen,computeSteps,finalMatches,CONFIG,state:()=>state};');
+
  // #377 changed presentation and contextual hints, not the generator, answer
  // checker, teaching bank, saved progress or completion accounting.
  for(const [newStart,oldStart,end] of [
@@ -97,6 +121,12 @@ function checkManaged(file,html){
  assert.equal(nodes[1].attrs.trim(),'',file+': legacy fallback must remain an ordinary guarded script');
  new vm.Script(nodes[1].body,{filename:file});
  let body=unwrapManaged(nodes[1].body,file);
+ if(file===prefix+'decimal-division-natural.html'){
+  const display=block(body,'builtQuotient','renderDigits',file);
+  assert.equal(require('node:crypto').createHash('sha256').update(display).digest('hex'),
+    'ddafc50194f1a58d24c46def4b9754cb6afd03e880ab4782f6530b31d12d78bc',file+': reviewed decimal placement on the quotient display');
+  body=body.replace(display,()=>block(originals.get(file),'builtQuotient','renderDigits',file));
+ }
  if(file===decimalEntry)body=restoredDecimal(body);
  assert.equal(body,originals.get(file),file+': historical mathematical engine and teaching bank changed');
  assert(/<a\b[^>]*\bhref=["']division-lab\.html(?:#[^"']*)?["']/i.test(html),file+': laboratory route removed');
@@ -147,6 +177,11 @@ rejects(oneDigit,'</body>','<script>window.unexpected=true;</script></body>','re
 rejects(decimalEntry,"const preparing=['shiftCount'","const preparing=['wrongPhase'",'reject unapproved normalization UI delta');
 rejects(decimalEntry,'factor=pow10(t.shift),places','factor=pow10(t.shift+1),places','reject wrong decimal hint factor');
 rejects(decimalEntry,'Math.floor(cur/d)','Math.ceil(cur/d)','reject decimal generator changes outside the approved UI delta');
+const returnTag='<script src="../../../ege-baza/return-to-course.js"></script>';
+rejects(decimalEntry,returnTag,'','reject missing course return adapter');
+rejects(decimalEntry,returnTag,returnTag+returnTag,'reject duplicate course return adapter');
+rejects(decimalEntry,returnTag,returnTag.replace('<script src=','<script async src='),'reject changed course return attributes');
+rejects(decimalEntry,returnTag,returnTag.replace('</script>','window.unexpected=true;</script>'),'reject course return inline payload');
 rejects(course,'"answer": "147"','"answer": "148"','reject changed retained course bank');
 rejects(course,'type="text/plain"','type="text/javascript"','reject reactivated legacy teaching source');
 rejects(course,'division-guided-core.js','division-lab-core.js','reject missing guided core or duplicate dependency');

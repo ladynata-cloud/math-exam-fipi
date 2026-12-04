@@ -62,13 +62,14 @@ function parent(child, boardOrigin = origin) {
   vm.runInContext([
     productionPart('const TRAINER_PATH_LIMITS=', 'const trainerRegistry='),
     productionPart('function unsafePathText(', 'function trainerIdFromPayload('),
+    productionPart('function protectedPetersonId(', 'function trainerSelectionForRegistry('),
     productionPart('function addBoardSeedToTrainerUrl(', 'function compatLabel('),
-    productionPart('async function createRoom(){', 'async function connectRoom(){')
+    productionPart('async function createRoom(', 'async function connectRoom(){')
   ].join('\n'), context);
   return context;
 }
 
-test('the actual createRoom retains the selected exercise while adding its normal seed', async () => {
+test('continuing work retains the selected exercise while adding its normal seed', async () => {
   const f = course();
   try {
     f.app.open('ex-02-019');
@@ -77,7 +78,9 @@ test('the actual createRoom retains the selected exercise while adding its norma
     const workBefore = JSON.stringify(f.api.getState());
     const p = parent(f.w), navigations = [], savedSettings = [];
     Object.assign(p, {
-      state: {trainerUrl: wrapper + '?from=assigned&note=%2B+%26'}, shared: {server: 'https://room-fixture.invalid'}, trainerRegistry: {server: 'https://room-fixture.invalid'},
+      state: {trainerUrl: wrapper + '?from=assigned&note=%2B+%26'}, shared: {role: 'teacher', server: 'https://room-fixture.invalid'}, trainerRegistry: {server: 'https://room-fixture.invalid'},
+      creatingRoom: false, roomConnectGeneration: 0, sheetRoom: null, privateDraftId: '',
+      timer: null, clearTimeout, persistLocalBoard: () => true,
       serverUrl: {value: 'https://room-fixture.invalid'}, trainerUrl: {}, studentLink: {}, roomBadge: {},
       SERVER_KEY: 'mathexam.trainerBoard.serverUrl', DEFAULT_SERVER: 'https://room-fixture.invalid',
       normalizeServer: value => value, loadTrainerRegistry() {}, setStatus() {}, saveTeacherRoomSession() {},
@@ -87,7 +90,7 @@ test('the actual createRoom retains the selected exercise while adding its norma
       fetch: async () => ({ok: true, json: async () => ({roomId: 'fixture-room', teacherToken: 'fixture-teacher', studentToken: 'fixture-pupil'})}),
       connectRoom: async () => {p.connectedByHandler = true;}
     });
-    await p.createRoom();
+    await p.createRoom(true);
     assert.equal(navigations.length, 1, 'The established iframe reload still runs');
     const selected = new URL(navigations[0], origin);
     assert.equal(selected.pathname, wrapper); assert.equal(selected.hash, '#ex-02-019');

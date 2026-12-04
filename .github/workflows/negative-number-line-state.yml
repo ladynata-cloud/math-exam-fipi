@@ -1,0 +1,55 @@
+name: Number line mirror state roundtrip
+on:
+  pull_request:
+    paths:
+      - 'trainers/negative-numbers-line.html'
+      - 'trainers/group-trainer-frame.js'
+      - 'trainers/group-board.html'
+      - 'trainers/group-board.js'
+      - 'trainers/group-board.css'
+      - 'tools/group-board.browser.cjs'
+      - 'tools/negative-number-line-state.test.cjs'
+      - '.github/workflows/negative-number-line-state.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'trainers/negative-numbers-line.html'
+      - 'trainers/group-trainer-frame.js'
+      - 'trainers/group-board.html'
+      - 'trainers/group-board.js'
+      - 'trainers/group-board.css'
+      - 'tools/group-board.browser.cjs'
+      - 'tools/negative-number-line-state.test.cjs'
+      - '.github/workflows/negative-number-line-state.yml'
+permissions:
+  contents: read
+jobs:
+  state-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - run: node --test tools/negative-number-line-state.test.cjs
+
+  group-assignment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Install the locked server and browser
+        run: |
+          npm ci --prefix board-server --include=optional
+          npm install --prefix "$RUNNER_TEMP/group-number-line" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/group-number-line/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Assign, use, mirror and reopen the number line
+        run: NODE_PATH="$RUNNER_TEMP/group-number-line/node_modules" GROUP_BOARD_SECTION=negative node tools/group-board.browser.cjs

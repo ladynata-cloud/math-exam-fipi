@@ -1,0 +1,210 @@
+{
+  "workshop": {
+    "schema": "mathexam-workshop",
+    "version": 1,
+    "route": "5",
+    "last": null,
+    "vilenkinDrafts": {
+      "v5f-place-build": {
+        "skill": "v5f-place-build",
+        "mode": "learn",
+        "seed": 3,
+        "step": 0,
+        "attempt": 1,
+        "checkIndex": 0,
+        "correct": false,
+        "assisted": false,
+        "exposed": false,
+        "fingerprint": "v5f-place-build|Запиши число: 7 тысячи, 0 сотен, 7 десятков и 3 единиц.",
+        "signature": "[[\"Запиши число: 7 тысячи, 0 сотен, 7 десятков и 3 единиц.\",7073,\"\",[],\"\"],[[\"Вклад тысяч?\",7000,\"\",[],\"\"],[\"Вклад десятков?\",70,\"\",[],\"\"]],{\"kind\":\"v5lab\",\"family\":\"number\",\"data\":{\"key\":\"place-build\",\"a\":7,\"b\":7,\"c\":3,\"digits\":[7,0,7,3],\"n\":7073}}]",
+        "vilenkinRun": "fixture-run-0",
+        "savedInput": "937",
+        "message": "Пока не совпало. Проверь смысл действия, знак и единицы. Подсказка поможет разобрать именно этот шаг.",
+        "remedy": "",
+        "answers": [],
+        "hintLevels": {},
+        "legacySteps": 0,
+        "mixedRoute": null
+      },
+      "v5f-place-value": {
+        "skill": "v5f-place-value",
+        "mode": "learn",
+        "seed": 1,
+        "step": 1,
+        "attempt": 1,
+        "checkIndex": 0,
+        "correct": false,
+        "assisted": false,
+        "exposed": false,
+        "fingerprint": "v5f-place-value|Каков вклад цифры 2 в разряде единиц числа 8022?",
+        "signature": "[[\"Каков вклад цифры 2 в разряде единиц числа 8022?\",2,\"\",[],\"\"],[[\"Сколько единиц в одном таком разряде?\",1,\"\",[],\"\"],[\"Какую цифру умножаем на этот вес?\",2,\"\",[],\"\"]],{\"kind\":\"v5lab\",\"family\":\"number\",\"data\":{\"key\":\"place-value\",\"a\":8,\"b\":2,\"c\":2,\"digits\":[8,0,2,2],\"n\":8022,\"pos\":3}}]",
+        "vilenkinRun": "fixture-run-1",
+        "savedInput": "2",
+        "message": "Пока не совпало. Проверь смысл действия, знак и единицы. Подсказка поможет разобрать именно этот шаг.",
+        "remedy": "",
+        "answers": [
+          "1"
+        ],
+        "hintLevels": {},
+        "legacySteps": 0,
+        "mixedRoute": null
+      }
+    },
+    "seen": [],
+    "events": [],
+    "skills": {},
+    "assignment": null,
+    "m9Drafts": {},
+    "m9History": []
+  },
+  "quality": {
+    "version": 1,
+    "records": {
+      "v5f-place-build:learn": {
+        "id": "v5f-place-build",
+        "mode": "learn",
+        "seed": 3,
+        "step": 0,
+        "attempt": 1,
+        "correct": false,
+        "assisted": false,
+        "exposed": false,
+        "savedInput": "937",
+        "answers": [],
+        "hintLevels": {},
+        "checkIndex": 0,
+        "model": {
+          "h": 3,
+          "t": 0,
+          "u": 7
+        },
+        "media": {
+          "id": "",
+          "frame": 0,
+          "open": false,
+          "playing": false
+        },
+        "firstAttempt": {
+          "value": "937",
+          "correct": false,
+          "assisted": false
+        },
+        "firstWrong": {
+          "value": "937",
+          "step": 0
+        },
+        "note": "",
+        "message": "Пока не совпало. Проверь смысл действия, знак и единицы. Подсказка поможет разобрать именно этот шаг.",
+        "remedy": "",
+        "claim": "",
+        "panels": {
+          "notes": false,
+          "theory": false,
+          "claim": false,
+          "error": false,
+          "history": false
+        }
+      },
+      "v5f-place-value:learn": {
+        "id": "v5f-place-value",
+        "mode": "learn",
+        "seed": 1,
+        "step": 1,
+        "attempt": 1,
+        "correct": false,
+        "assisted": false,
+        "exposed": false,
+        "savedInput": "2",
+        "answers": [
+          "1"
+        ],
+        "hintLevels": {},
+        "checkIndex": 0,
+        "model": {
+          "h": 3,
+          "t": 0,
+          "u": 7
+        },
+        "media": {
+          "id": "",
+          "frame": 0,
+          "open": false,
+          "playing": false
+        },
+        "firstAttempt": {
+          "value": "9",
+          "correct": false,
+          "assisted": false
+        },
+        "firstWrong": {
+          "value": "9",
+          "step": 1
+        },
+        "note": "",
+        "message": "Пока не совпало. Проверь смысл действия, знак и единицы. Подсказка поможет разобрать именно этот шаг.",
+        "remedy": "",
+        "claim": "",
+        "panels": {
+          "notes": false,
+          "theory": false,
+          "claim": false,
+          "error": false,
+          "history": false
+        }
+      }
+    },
+    "last": "v5f-place-value:learn"
+  },
+  "board": {
+    "version": 1,
+    "route": "#lesson/v5f-place-value",
+    "scene": {
+      "id": "v5f-place-value",
+      "mode": "learn",
+      "seed": 1,
+      "step": 2,
+      "attempt": 1,
+      "correct": false,
+      "assisted": true,
+      "exposed": false,
+      "savedInput": "9",
+      "answers": [
+        "1",
+        "2"
+      ],
+      "hintLevels": {},
+      "checkIndex": 0,
+      "model": {
+        "h": 3,
+        "t": 0,
+        "u": 7
+      },
+      "media": {
+        "id": "",
+        "frame": 0,
+        "open": false,
+        "playing": false
+      },
+      "firstAttempt": {
+        "value": "9",
+        "correct": false,
+        "assisted": true
+      },
+      "firstWrong": {
+        "value": "9",
+        "step": 2
+      },
+      "note": "",
+      "message": "Пока не совпало. Проверь смысл действия, знак и единицы. Подсказка поможет разобрать именно этот шаг.",
+      "remedy": "",
+      "claim": "",
+      "panels": {
+        "notes": false,
+        "theory": false,
+        "claim": false,
+        "error": false,
+        "history": false
+      }
+    }
+  }
+}

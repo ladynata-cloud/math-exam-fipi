@@ -9,6 +9,9 @@
   <link rel="stylesheet" href="number-theory/style.css?v=20261028-public-explanation">
   <script defer src="board-bridge.js"></script>
   <script defer src="number-theory/math.js?v=20261025-advanced"></script>
+  <link rel="stylesheet" href="number-theory/jump-lines.css">
+  <script defer src="number-theory/jump-lesson.js"></script>
+  <script defer src="number-theory/jump-lines.js"></script>
   <script defer src="number-theory/trainer.js?v=20261025-advanced"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -19,6 +22,29 @@
   <header class="site-header"><a href="/">MathExam</a><span>6 класс · Делимость</span><a class="other-topic" href="grade6-nod.html">Тренировка НОД →</a></header>
   <main id="main" tabindex="-1">
     <div id="trainer"><h1>Наименьшее общее кратное</h1><p>Открываем задание…</p></div>
+    <section id="lcm-jumps" class="work-card" aria-labelledby="jump-heading" hidden>
+      <h2 id="jump-heading" tabindex="-1">Где впервые встретятся прыжки?</h2>
+      <div data-rails>
+      <p>Нажимай на линейки. У каждой точки свой шаг. Останови обе на первом общем числе после нуля.</p>
+      <button type="button" data-jump="0"><span></span><output aria-hidden="true"></output><svg viewBox="0 0 440 68" aria-hidden="true" focusable="false"></svg></button>
+      <button type="button" data-jump="1"><span></span><output aria-hidden="true"></output><svg viewBox="0 0 440 68" aria-hidden="true" focusable="false"></svg></button>
+      <div class="jump-actions"><button type="button" data-meet>Это первая встреча?</button><button type="button" data-back>Один прыжок назад</button></div>
+      <p role="status" aria-live="polite" aria-atomic="true"></p>
+      <p data-model-equivalence hidden></p>
+      <p data-authored-case hidden><a href="grade6-nok.html?task=nt-1-5#lcm-jumps">От прыжков к дробям со знаменателями 12 и 18</a></p>
+      <button type="button" data-transfer-start hidden>Попробовать другую пару самостоятельно</button>
+      </div>
+      <form data-transfer-form hidden>
+        <label for="jump-transfer-answer">Найди НОК(5, 8). Какой самый маленький общий знаменатель у 1/5 и 1/8?</label>
+        <input id="jump-transfer-answer" name="answer" type="text" inputmode="text" autocomplete="off" maxlength="50" aria-describedby="jump-transfer-feedback">
+        <button type="submit">Проверить</button>
+        <button type="button" data-transfer-hint>Подсказка</button>
+        <p id="jump-transfer-feedback" data-transfer-feedback role="status" aria-live="polite"></p>
+        <p data-transfer-equivalence hidden></p>
+      </form>
+      <p data-tally hidden></p>
+      <button type="button" data-return>Вернуться к примеру</button>
+    </section>
     <section class="work-card public-explanation" aria-labelledby="about-nok">
       <h2 id="about-nok">Как находить НОК</h2>
       <p>Наименьшее общее кратное — самое маленькое положительное целое число, которое делится на оба данных числа без остатка. В тренажёре для 6 класса ты раскладываешь числа на простые множители, находишь одинаковые пары и собираешь ответ по шагам.</p>

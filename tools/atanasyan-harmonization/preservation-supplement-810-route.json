@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "base": "5f25f75b6e7178ad1d492c7bcb28ed9e63c97bae",
+  "sourceCommit": "229222e32e49440d0b594597c8e9779f23fa4097",
+  "task": "ATANASYAN_7_8_ROUTE_BOARD_20261201",
+  "files": {
+    "geometry-course/textbook/assets/grade7-board-session.js": {
+      "beforeSHA256": "ee1bffb713e7bd8f513bd98f66da1f76f01cf005ee79e037d72e7cf6b1e17bbc",
+      "afterSHA256": "3d138a86e96b292d441f2ba203884a79b3c1462cb64adbe67d1b3c3e175edbf1"
+    }
+  },
+  "additions": {
+    "geometry-course/textbook/assets/grade-routes.js": "5270ef884eb6e024a62375cff0b3b21d8762792b9bca539bf1646185f6689e6a"
+  }
+}

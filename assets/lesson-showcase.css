@@ -139,6 +139,12 @@ summary::marker{color:var(--green)}
 .contact-copy>p:not(.eyebrow){font-size:16px;line-height:1.8;color:#d5e2d6}
 .contact-copy .contact-caption{font-size:12px!important;margin-top:30px;color:#b8cfb6!important}
 .contact-panel{padding:30px;background:#fcfcf8;border-radius:var(--radius);color:var(--ink)}
+.sample-message{display:none}.sample-message:target{display:block;scroll-margin-block-start:5rem;margin:0 0 16px;line-height:1.55}
+.campaign-message:target, .sample-message[id^="contact-demo-"]:target { scroll-margin-block-start: 0; }
+.draft-email { display: inline-flex; align-items: center; min-height: 44px; }
+.draft-copy { margin: .4rem .8rem .4rem 0; cursor: pointer; }
+.draft-copy:focus-visible { outline: 3px solid #ad4c27; outline-offset: 3px; }
+.sample-message [role="status"]:not(:empty) { display: block; margin-top: .35rem; }
 .contact-panel h3{font-size:25px;margin-bottom:20px}
 .contact-buttons{display:flex;flex-direction:column;gap:10px}
 .contact-buttons .button{width:100%}
@@ -164,7 +170,7 @@ summary::marker{color:var(--green)}
  .lesson-steps{gap:23px}.lesson-steps h3{font-size:20px}.lesson-steps p{font-size:14px}.faq-section{grid-template-columns:1fr;gap:24px;padding-bottom:54px}.contact-grid{grid-template-columns:1fr;gap:30px}.contact-copy>p:not(.eyebrow){max-width:540px}.contact-copy .contact-caption{margin-top:15px}.contact-section{padding:45px 0}.contact-panel{max-width:540px;width:100%;padding:27px}.showcase-footer{flex-wrap:wrap;justify-content:flex-start;gap:16px 28px}.demo-card,.direction-card{scroll-margin-top:25px}
 }
 @media(max-width:520px){
- .wrap{padding-left:18px;padding-right:18px}.header-inner{gap:8px}.showcase-nav{width:100%;justify-content:space-between;gap:5px}.showcase-nav a{min-height:42px}.showcase-nav .nav-contact{border:none;padding:6px 0;gap:10px}.brand-mark{width:31px;height:33px;font-size:24px}
+ .wrap{padding-left:18px;padding-right:18px}.header-inner{gap:8px}.showcase-nav{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.showcase-nav a{justify-content:center;min-width:0;min-height:42px;text-align:center;overflow-wrap:anywhere}.showcase-nav .nav-contact{border:none;padding:6px 0;gap:10px}.brand-mark{width:31px;height:33px;font-size:24px}
  .hero{padding-top:27px;gap:20px}.hero .eyebrow{font-size:10px;letter-spacing:.065em;margin-bottom:15px}h1{font-size:clamp(34px,9vw,45px);line-height:1.13}.hero-subjects{font-size:17px;margin-top:18px}.hero-subjects span{margin:0 4px}.hero-lead{font-size:16px;line-height:1.7;margin-top:10px}.actions{flex-direction:column;gap:9px;margin-top:22px}.hero .button{font-size:15px;min-height:48px;padding:11px 14px}.hero-note{font-size:11px;margin-top:12px}
  .hero-visual{padding:16px 7px 48px 5px}.notebook{padding:19px 18px 22px}.notebook-heading{margin-bottom:15px;padding-bottom:14px}.notebook-heading .small-label{font-size:9px}.notebook-question{font-size:16px}.notebook-equation{font-size:31px;margin:14px 0 18px}.notebook-step{gap:9px}.notebook-step p{font-size:12px}.notebook-answer{font-size:11px;padding:9px 7px}.geometry-note{bottom:12px;right:3px;padding:8px 12px}.geometry-note svg{width:77px;height:60px}.geometry-note span{font-size:12px}.visual-caption{font-size:10px;max-width:145px}
  .section{padding-top:45px;padding-bottom:45px}h2{font-size:31px}.eyebrow{font-size:10px;letter-spacing:.07em}.directions-grid{gap:15px}.direction-card{padding:23px}
@@ -172,4 +178,51 @@ summary::marker{color:var(--green)}
  .faq-section{padding-bottom:43px}.faq-list summary{font-size:15px}.contact-copy h2{font-size:34px}.contact-copy>p:not(.eyebrow){font-size:15px}.contact-panel{padding:23px 21px}.contact-panel h3{font-size:24px}.contact-buttons .button{font-size:14px}.contact-copy .contact-caption{font-size:11px!important}.showcase-footer{padding-top:24px;padding-bottom:24px}.showcase-footer p{font-size:11px}.showcase-footer .text-link{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* The introduction and the two public exam examples share one screen on desktop. */
+.hero-author {display:flex;align-items:center;gap:12px;margin-bottom:18px;font-size:17px;font-weight:650;line-height:1.35}
+.hero-author img {flex:none;border-radius:12px;object-fit:cover}
+.hero-author small {font-size:14px;font-weight:400;color:var(--muted)}
+.hero-prices {margin-top:14px;font-size:16px;line-height:1.5}
+.exam-samples {min-width:0;background:#eff4eb;border:1px solid #cbd9c7;border-radius:var(--radius);padding:clamp(18px,3vw,34px)}
+.exam-samples .eyebrow {margin-bottom:8px}
+.exam-samples h2 {font-size:clamp(24px,3vw,35px);margin-bottom:16px}
+.exam-sample {display:block;margin-bottom:12px;padding:14px 16px;background:#fff;border:1px solid #cbd9c7;border-radius:12px;text-decoration:none}
+.exam-sample strong,.exam-sample>span {display:block}
+.exam-sample strong {display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:18px;line-height:1.35}
+.exam-sample strong span {flex:none;font-family:Arial,sans-serif}
+.exam-sample>span {margin-top:4px;color:var(--ink);font-size:16px;line-height:1.5}
+.exam-sample:hover strong {text-decoration:underline}
+.teacher-intro {border-block:1px solid var(--line);padding-block:26px}
+@media (max-width:520px) {
+  .header-inner {display:grid;grid-template-columns:repeat(4,auto);gap:0 6px;padding-block:6px;align-items:center}
+  .showcase-nav {display:contents}
+  .header-inner .brand {grid-column:1 / 3;grid-row:1}
+  .showcase-nav .nav-contact {grid-column:3 / 5;grid-row:1;justify-self:end;padding-inline:8px}
+  .showcase-nav a {grid-row:2;font-size:12px;min-height:44px}
+  .hero {padding-top:18px}
+  .hero-author {margin-bottom:12px;font-size:15px}.hero-author img {width:52px;height:52px}
+  .hero .hero-subjects {margin-top:8px}.hero .hero-lead {line-height:1.45}
+  .hero .actions {margin-top:14px}.hero-prices {margin-top:10px}
+}
 @media print{.showcase-header,.hero-visual,.demo-picture,.showcase-footer{display:none}body{background:#fff;font-size:12pt}.hero,.section,.examples-section,.contact-section{padding-top:18px;padding-bottom:18px}.contact-section,.contact-copy>p:not(.eyebrow),.contact-copy .eyebrow{background:#fff;color:#000}.contact-grid,.section-heading{display:block}.demo-card,.direction-card,.contact-panel{break-inside:avoid}.button{background:#fff!important;color:#000!important;border-color:#888}.teacher-profile{grid-template-columns:150px 1fr}.teacher-portrait{max-width:150px}}
+
+/* Campaign links use native fragments so the same entry works without JavaScript. */
+.audience-entries { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); column-gap: clamp(24px, 5vw, 72px); }
+.audience-entry, .entry-profile { display: none; }
+.audience-entry:target, .audience-entry:target ~ .entry-profile { display: block; }
+.audience-entries:has(.audience-entry:target) + .hero { display: none; }
+.audience-entry { padding-block: clamp(22px, 5vw, 54px); }
+.audience-entry .eyebrow { margin-bottom: 12px; }
+.audience-entry h2 { max-width: 24ch; }
+.entry-lesson { margin-top: 16px; max-width: 54ch; line-height: 1.5; }
+.audience-entry .actions { margin: 20px 0 8px; }
+.audience-entry .text-link, .entry-profile a, .avito-note a { display: inline-flex; min-height: 44px; align-items: center; }
+.entry-profile { align-self: center; margin-block: 20px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: #f0f5eb; }
+.entry-profile p + p { margin-top: 14px; }
+.entry-profile p, .entry-profile a { font-size: 16px; line-height: 1.5; }
+@media (max-width: 700px) {
+  .audience-entries { grid-template-columns: minmax(0, 1fr); }
+  .audience-entry { scroll-margin-block-start: 0; }
+  .audience-entry .actions .button { width: 100%; }
+  .entry-profile { margin: 0 0 22px; }
+}

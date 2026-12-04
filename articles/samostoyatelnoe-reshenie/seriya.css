@@ -1,0 +1,22 @@
+* {box-sizing:border-box}
+body {margin:0;overflow-wrap:anywhere;hyphens:auto;color:#1c3335;background:#fbfaf6;font:clamp(18px,2.1vw,21px)/1.62 Georgia,serif}
+a {color:#11685d;text-underline-offset:.18em}
+a:focus-visible {outline:3px solid #aa5a1d;outline-offset:3px}
+nav,main,footer {max-width:48rem;margin:auto;padding:1rem clamp(1.1rem,5vw,3rem)}
+nav {display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;border-bottom:1px solid #b5c6bf;font:1rem/1.6 system-ui,sans-serif}
+nav a {display:inline-flex;align-items:center;min-height:44px}
+main {padding-top:2rem;padding-bottom:2.5rem}
+h1,h2 {line-height:1.15;text-wrap:balance}
+h1 {font-size:clamp(2rem,4.7vw,3.3rem);margin:.1em 0 .45em}
+h2 {font-size:clamp(1.35rem,3vw,1.8rem);margin:1.5em 0 .4em}
+p {margin:.75em 0}
+.intro {font-size:1.12em;color:#3d5655}
+.byline,footer {font:1rem/1.6 system-ui,sans-serif;color:#435759}
+ul {padding-left:1.2em}
+li + li {margin-top:.7em}
+math {font-size:1.55em;math-style:normal;vertical-align:middle}
+figure {margin:1.2rem 0;padding:1rem;background:#edf3ed;border-radius:.5rem}
+svg {width:100%;height:auto;max-height:14rem}
+figcaption {font:1rem/1.5 system-ui,sans-serif}
+footer {border-top:1px solid #b5c6bf}
+@media print {body{background:white;color:black;font-size:12pt} nav,footer {display:none} main {max-width:100%;padding:0} h1 {font-size:21pt} h2 {break-after:avoid;font-size:15pt} p {orphans:3;widows:3} figure {break-inside:avoid} a {color:black} .works a::after{content:" (" attr(href) ")";font-size:8pt;overflow-wrap:anywhere}}

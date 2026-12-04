@@ -1,0 +1,99 @@
+name: Atanasyan 7–9 numbered area lessons
+on:
+  pull_request:
+    paths:
+      - 'content-drafts/atanasyan-grade8-area-842-844/**'
+      - 'geometry-course/textbook/assets/additional-lessons.js'
+      - 'geometry-course/textbook/data/area*lessons.json'
+      - 'geometry-course/textbook/index.html'
+      - 'geometry-course/textbook/assets/grade-routes.js'
+      - 'tools/geometry-textbook/grade-routes.test.cjs'
+      - 'tools/geometry-textbook/*area*'
+      - 'tools/geometry-textbook/similarity_proofs.py'
+      - 'tools/geometry-textbook/*midpoint*'
+      - 'tools/geometry-textbook/construction_followup.py'
+      - 'tools/geometry-textbook/menelaus_ceva_lessons.py'
+      - 'tools/geometry-textbook/concurrency_lessons.py'
+      - 'geometry-course/textbook/data/midpoint-lessons.json'
+      - 'geometry-course/textbook/data/circle-lessons.json'
+      - 'tools/geometry-textbook/*circle*'
+      - 'tools/geometry-textbook/chord_followup.py'
+      - '.github/workflows/atanasyan-area-lessons.yml'
+permissions:
+  contents: read
+jobs:
+  practice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1 && npx playwright install --with-deps chromium
+      - run: python3 content-drafts/atanasyan-grade8-area-842-844/verify_areas.py && python3 tools/geometry-textbook/build_area_lessons.py --check && python3 tools/geometry-textbook/build_area_similarity.py --check && python3 tools/geometry-textbook/check_area_supplement.py && python3 tools/geometry-textbook/check_area_similarity.py && python3 tools/geometry-textbook/build_midpoint_lessons.py --check && python3 tools/geometry-textbook/check_midpoint_lessons.py
+      - run: python3 tools/geometry-textbook/build_circle_lessons.py --check && python3 tools/geometry-textbook/check_circle_lessons.py
+      - run: node --test tools/geometry-textbook/grade-routes.test.cjs
+      - run: node tools/geometry-textbook/area-lessons.browser.cjs
+        env:
+          AREA_SCREENSHOTS: artifacts/numbered-area-lessons
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: numbered-area-lessons
+          path: artifacts/numbered-area-lessons
+
+  offline-package-candidate:
+    # Read-only recovery of the generated archive; no branch write or deployment.
+    if: github.event.pull_request.number == 810 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Rebuild only the geometry archive and verify reproducibility
+        run: |
+          set -eu
+          zip=downloads/trainers/geometry-course/geometry-course-package.zip
+          node scripts/build-trainer-downloads.mjs --only=geometry-course --downloads-only
+          git diff --exit-code -- . ':(exclude)downloads/trainers/geometry-course/geometry-course-package.zip' ':(exclude)downloads/trainers-manifest.json'
+          first=$(sha256sum "$zip" | cut -d ' ' -f 1)
+          node scripts/build-trainer-downloads.mjs --only=geometry-course --downloads-only
+          test "$first" = "$(sha256sum "$zip" | cut -d ' ' -f 1)"
+          mkdir -p artifacts/geometry-package-candidate
+          cp "$zip" artifacts/geometry-package-candidate/
+          {
+            git rev-parse HEAD
+            git hash-object "$zip"
+            sha256sum "$zip"
+            wc -c < "$zip"
+          } | tee artifacts/geometry-package-candidate/receipt.txt
+          node tools/atanasyan-harmonization/download.test.cjs
+      - name: Keep exact generated archive for coordinator
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: geometry-package-candidate-${{ github.event.pull_request.head.sha }}
+          path: artifacts/geometry-package-candidate/
+          if-no-files-found: error
+      - name: Install browser dependencies
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1 && npx playwright install --with-deps chromium
+      - name: Native file protocol, retained work and embedded banks
+        run: node tools/atanasyan-harmonization/download.browser.cjs
+        env:
+          HARMONIZATION_DOWNLOAD_ARTIFACTS: artifacts/geometry-package-native
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: geometry-package-native-${{ github.event.pull_request.head.sha }}
+          path: artifacts/geometry-package-native/
+          if-no-files-found: ignore

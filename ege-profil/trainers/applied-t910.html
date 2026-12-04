@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<script defer src="../exam-map.js?v=20261115-fipi-map"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Формулы и текстовые задачи · ЕГЭ профиль</title>
@@ -48,6 +49,7 @@
   .feedback.ok{background:var(--okbg);color:var(--ok)}
   .feedback.bad{background:var(--badbg);color:var(--red)}
   .feedback.hint{background:rgba(30,58,159,.08);color:var(--ink-strong)}
+  #dFb a{display:block;width:fit-content;min-height:44px;padding:8px 0}
   table.tbl{border-collapse:collapse;margin:12px 0;background:#fff;font-size:15px}
   table.tbl th,table.tbl td{border:1.5px solid var(--ink);padding:9px 14px;text-align:center;min-width:104px}
   table.tbl th{background:rgba(30,58,159,.08);font-weight:700;color:var(--ink-strong)}
@@ -101,10 +103,16 @@
     table.tbl th{-webkit-hyphens:manual;hyphens:manual}
   }
 </style>
-<link rel="stylesheet" href="../start/course-links.css?v=20261101-trainer-repair"><script defer src="../start/course-links.js?v=20261101-trainer-repair"></script>
+<link rel="stylesheet" href="../start/course-links.css?v=20261101-trainer-repair"><script defer src="../start/course-links.js?v=20261115-fipi-map"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../skill-map.css?v=20261111-skills">
+<script defer src="../skill-map-data.js?v=20261115-fipi-map"></script>
+<script defer src="../skill-map.js?v=20261115-fipi-map" data-profile-skill-map="10 11" data-profile-skill-topics="formulas=10 text=11"></script>
+<link rel="stylesheet" href="/assets/download-panel.css">
+<link rel="stylesheet" href="/assets/download-adaptation.css">
+<script defer src="/assets/download-adaptation.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -113,7 +121,7 @@
   <h1>Формулы и текстовые задачи</h1>
   <p class="lede">В задачах с формулой нужно подставить данные и найти неизвестное. В текстовых задачах сначала составляем модель. Начните с условия и текущего действия; справку и разбор можно открыть отдельно.</p>
 
-  <p class="small muted">№9–10 по материалам ЕГЭ-2026; в проекте ЕГЭ-2027 — №10–11. Проект не является утверждёнными требованиями 2027 года.</p>
+  <p class="small muted">ФИПИ-2027: №9 — прикладные формулы, №10 — текстовые задачи. Тренажёр помогает отработать эти темы; условия авторские.</p>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="false" data-view="idea">Идея</button>
     <button class="tab" role="tab" aria-selected="true" data-view="drill">Тренажёр</button>
@@ -137,8 +145,8 @@
     </div>
     <div class="card">
       <h2>Что спрашивают в каждой линии</h2>
-      <details class="support"><summary>Формулы (№9 в 2026 году) — формула уже дана</summary><p>В условии написана формула из физики или экономики и значения всех величин, кроме одной. Работа механическая: подставить и решить уравнение. Три ловушки — единицы измерения (минуты против часов), отбор корня по смыслу (время положительно) и вопрос «наибольшее/наименьшее значение», требующий взять нужный конец промежутка.</p></details>
-      <details class="support"><summary>Текстовые задачи (№10 в 2026 году) — уравнение надо составить</summary><p>Обозначьте буквой то, что спрашивают, и заполните таблицу: для движения это «расстояние — скорость — время», для работы «объём — производительность — время», для смесей «масса — доля — масса вещества». Уравнение возникает из последнего неиспользованного условия: «на час меньше», «встретились», «вместе за».</p></details>
+      <details class="support"><summary>Формулы (№9) — формула уже дана</summary><p>В условии написана формула из физики или экономики и значения всех величин, кроме одной. Работа механическая: подставить и решить уравнение. Три ловушки — единицы измерения (минуты против часов), отбор корня по смыслу (время положительно) и вопрос «наибольшее/наименьшее значение», требующий взять нужный конец промежутка.</p></details>
+      <details class="support"><summary>Текстовые задачи (№10) — уравнение надо составить</summary><p>Обозначьте буквой то, что спрашивают, и заполните таблицу: для движения это «расстояние — скорость — время», для работы «объём — производительность — время», для смесей «масса — доля — масса вещества». Уравнение возникает из последнего неиспользованного условия: «на час меньше», «встретились», «вместе за».</p></details>
       <details class="support"><summary>Три типовые таблицы</summary><p>Движение: t = s/v, при встречном движении скорости складываются, при движении по течению прибавляется скорость течения. Работа: производительность = 1/время, при совместной работе производительности складываются. Смеси: масса вещества = масса раствора × долю.</p></details>
       <details class="support"><summary>Проверка ответа</summary><p>Всегда подставляйте найденное обратно в условие: скорость 60 и 80, время 4 и 3, разница час — сходится. Эта проверка занимает двадцать секунд и ловит почти все ошибки знака и потерянного корня.</p></details>
     </div>
@@ -158,7 +166,7 @@
         <button class="btn ghost" id="dSol">Разбор</button>
         <button class="btn ghost" id="dNext">Другая задача</button>
       </div>
-      <div class="feedback" id="dFb"></div>
+      <div class="feedback" id="dFb" role="status" aria-live="polite"></div>
       <p class="stat" style="margin-top:12px">решено всего: <b id="stSolved">0</b> · самостоятельно: <b id="stIndependent">0</b> · с помощью: <b id="stAssisted">0</b> · серия самостоятельных ответов: <b id="stStreak">0</b></p>
     </div>
   </section>
@@ -228,7 +236,7 @@ var AP = (function(){
   function f9decay(){
     var T = pick([5,10,15,20,30,45,60]), k = rnd(2,5), mEnd = pick([1,2,3,5,10]);
     var m0 = mEnd*Math.pow(2,k);
-    return { line:9, type:"decay", answer:k*T,
+    return { line:9, type:"decay", answer:k*T, periods:k, periodMinutes:T,
       text:"В ходе распада радиоактивного изотопа его масса уменьшается по закону m = m₀ · 2^(−t/T), где m₀ — начальная масса, T — период полураспада, t — время в минутах.",
       formula:"m = m₀ · 2^(−t/T)",
       ask:"Начальная масса изотопа " + m0 + " мг, период полураспада " + T + " мин. Через сколько минут масса станет равной " + mEnd + " мг?",
@@ -307,6 +315,8 @@ var AP = (function(){
     } while ((q !== Math.floor(q) || q <= 0 || q >= 100 || q === p) && guard < 400);
     if (guard >= 400){ a = 4; b = 6; p = 15; q = 25; r = 21; }
     return { line:10, type:"alloy", answer:r,
+      meanPercent:(p+q)/2,
+      massHint:"У растворов разные массы: " + a + " кг и " + b + " кг. Среднее двух процентов подходит при равных массах. Сколько килограммов кислоты в каждой порции? Найди " + p + "% от " + a + " кг и " + q + "% от " + b + " кг.",
       text:"Смешали " + a + " кг раствора, содержащего " + p + " % кислоты, и " + b + " кг раствора, содержащего " + q + " % кислоты.",
       ask:"Сколько процентов кислоты содержится в получившемся растворе?",
       sol:"Кислоты стало " + a + " · 0," + (p < 10 ? "0" + p : p) + " + " + b + " · 0," + (q < 10 ? "0" + q : q) + " = " + num((a*p + b*q)/100) + " кг, а всего раствора " + a + " + " + b + " = " + (a+b) + " кг. Доля кислоты: " + num((a*p+b*q)/100) + " : " + (a+b) + " = " + num(r/100) + ", то есть " + r + " %." };
@@ -471,10 +481,12 @@ if (typeof module !== "undefined") module.exports = AP;
   document.getElementById("dCheck").addEventListener("click", function(){
     if (drillLocked) return;
     var fb = document.getElementById("dFb");
-    if (isNaN(AP.parse(document.getElementById("dAnswer").value))) {
+    var input = document.getElementById("dAnswer").value;
+    var answer = AP.parse(input);
+    if (isNaN(answer)) {
       fb.className = 'feedback on bad'; fb.textContent = 'Введите число целиком, например 0,5. Единицы указаны в вопросе.'; return;
     }
-    if (AP.check(document.getElementById("dAnswer").value, D)){
+    if (AP.check(input, D)){
       drillLocked = true; document.getElementById("dCheck").disabled = true;
       fb.className = "feedback on ok"; fb.textContent = drillHelped ? "Верно. Решено с помощью." : "Верно. Решено самостоятельно.";
       streak = drillHelped ? 0 : streak + 1;
@@ -483,7 +495,21 @@ if (typeof module !== "undefined") module.exports = AP;
       drillTimer = setTimeout(newTask, 950);
     } else {
       fb.className = "feedback on bad";
-      fb.textContent = "Пока неверно. Проверьте вычисления и единицы. Разбор можно открыть отдельно.";
+      if (D.type === "alloy" && answer === D.meanPercent) {
+        drillHelped = true;
+        fb.textContent = D.massHint;
+      } else if (D.type === "decay" && answer === D.periods) {
+        drillHelped = true;
+        fb.textContent = "Число периодов найдено верно. Один период длится " + D.periodMinutes + " мин. Сколько минут займут все периоды вместе? ";
+        var lesson = document.createElement("a");
+        lesson.href = location.protocol === "file:" ? "https://mathexam.space/ege-profil/trainers/model-period.html" : "model-period.html";
+        lesson.target = "_blank";
+        lesson.rel = "noopener";
+        lesson.textContent = "Разобрать на шкале времени (в новой вкладке)";
+        fb.appendChild(lesson);
+      } else {
+        fb.textContent = "Пока неверно. Проверьте вычисления и единицы. Разбор можно открыть отдельно.";
+      }
       streak = 0; refreshStats();
     }
   });
@@ -573,5 +599,28 @@ if (typeof module !== "undefined") module.exports = AP;
   zDots();
 })();
 </script>
+<!-- download-panel:start:ege-profil-applied -->
+<section class="download-panel" id="download" data-trainer-download="ege-profil-applied">
+  <details>
+    <summary>Скачать и изменить</summary>
+    <p>HTML открывается в браузере без интернета. В ZIP тот же тренажёр, промпт, инструкция и GIF.</p>
+    <p class="download-note">Личный кабинет, синхронная доска и переходы к другим материалам MathExam доступны на сайте. Загруженная копия хранит работу в браузере, если браузер разрешает это для локальных файлов.</p>
+    <div class="download-actions">
+      <a href="/downloads/trainers/ege-profil-applied/ege-profil-applied.html" download>Скачать тренажёр HTML</a>
+      <a class="secondary" href="/downloads/trainers/ege-profil-applied/ege-profil-applied-deepseek-prompt.md" download>Скачать промпт для DeepSeek</a>
+      <a class="secondary" href="/downloads/trainers/ege-profil-applied/ege-profil-applied-package.zip" download>Скачать комплект ZIP</a>
+    </div>
+    <div class="download-prompt" hidden>
+      <label>Что хотите изменить?
+        <textarea class="download-wish" rows="2" maxlength="1000" placeholder="Добавь авторский пример на совместную работу: первый выполняет работу за 6 часов, второй за 12 часов; найти время совместной работы."></textarea>
+      </label>
+      <button type="button" class="download-copy">Скопировать промпт для DeepSeek</button>
+      <textarea class="download-prompt-text" rows="5" readonly hidden aria-label="Промпт для ручного копирования"></textarea>
+      <p class="download-copy-status" role="status"></p>
+    </div>
+    <p class="download-note"><a href="/pedagogam/kak-skachat-i-adaptirovat-trenazher/#adaptation-example">Как изменить и проверить · GIF и шаги</a></p>
+  </details>
+</section>
+<!-- download-panel:end:ege-profil-applied -->
 </body>
 </html>

@@ -43,6 +43,26 @@ let count=0;for(const id of P.ids){const l=C.byId[id];assert.equal(l.worked.leng
  }else assert(t.steps.length>=2,id);
  for(const s of [...t.steps,t]){const text=s.answerFormat==='prime-factors'?s.answer.join('*'):s.answerFormat==='decimal'?String(n(s.answer)).includes('.')?String(n(s.answer)):n(s.answer)+'.0':fmt(s.answer);assert(M.accepts(text,s),id+' rejects its valid answer '+text);assert(!M.accepts('не знаю',s),id);assert(!/NaN|Infinity|undefined/.test(s.prompt));}count++;
 }}
+// These exact signatures were recorded from the previous public generator,
+// independently of the compatibility path. Seeds 0–3 cover all four positions.
+const previousSignatures=[
+ ['v5f-place-value',0,'72436aa0ed69de0891d30c1f993086719ee1fe8a75e57f0b63642ba42a1291b3'],
+ ['v5f-place-value',1,'3e7bb55b63dbcb45475a405df0d73de8c5397387012e9213c789c7af71008c10'],
+ ['v5f-place-value',2,'9495fd972fb984f7ec05818ebb4c1faea0d004af1b45baa7b221c179d5c812d4'],
+ ['v5f-place-value',3,'1e642e55228fc217247374e5e1b755c73d911c7576303231a81ef8d40bf5634a'],
+ ['v5f-decimal-place',0,'d270f33d723c230eb848ea62d58f266967ff2a8bb0c521766d014929c167bff7']
+];
+for(const [id,seed,checksum] of previousSignatures){
+ const task=M.previousPlaceTask(id,seed),state=S.blank(),answer=fmt(task.steps[0].answer);
+ S.checkpointVilenkin(state,{id,task,seed,mode:'learn',step:1,attempt:0,checkIndex:0,
+  correct:false,assisted:false,exposed:false,savedInput:'',message:'',remedy:'',answers:[answer],hintLevels:{},vilenkinRun:'recorded-place-run'});
+ const draft=state.vilenkinDrafts[id];
+ assert.equal(require('node:crypto').createHash('sha256').update(draft.signature).digest('hex'),checksum);
+ assert.deepEqual(S.restoreVilenkin(state,id,M).answers,[answer]);
+ assert.notEqual(task.prompt,M.generate(id,seed).prompt);
+ draft.signature+=' ';assert.equal(S.restoreVilenkin(state,id,M),null);
+}
+assert.equal(M.previousPlaceTask('v5f-place-build',0),null);
 // Cross-class links preserve a one-way prerequisite graph and two-way optional navigation.
 for(const l of C.lessons.filter(l=>l.foundation5)){assert(l.requires.includes(l.foundation5));assert(C.byId[l.foundation5].related.includes(l.id));}
 assert(C.lessons.filter(l=>l.foundation5).length>=25);

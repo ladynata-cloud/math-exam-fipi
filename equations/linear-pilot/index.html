@@ -8,7 +8,11 @@
 <title>Линейные уравнения · MathExam</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="basics.css">
+<link rel="stylesheet" href="fraction-bridge.css?v=20261124-1">
 <link rel="canonical" href="https://mathexam.space/equations/linear-pilot/">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 
 <body>
@@ -25,7 +29,7 @@
   </div>
 </header>
 <div class="wrap">
-  <div class="backlinks"><a href="/equations/">← Курс уравнений</a><a href="/trainers/oge-course/">Все темы ОГЭ</a></div>
+  <div class="backlinks"><a href="/equations/">← Курс уравнений</a><a href="/trainers/oge-course/">Все темы ОГЭ</a><a href="#fraction-bridge">Дроби → уравнения</a></div>
   <nav class="basics-routes" aria-label="Уровень урока">
     <button id="basics-route" type="button" class="secondary" aria-pressed="true" aria-controls="basics-content">С самого начала <small id="basics-count"></small></button>
     <button id="advanced-route" type="button" class="secondary" aria-pressed="false" aria-controls="advanced-content">Уже знаю основы <small id="advanced-count"></small></button>
@@ -42,6 +46,57 @@
   <details id="teacher"><summary>Отчёт ученика и преподавателя</summary><p>Числовые ответы проверяет программа. Объяснения и равносильные записи проверяет преподаватель; автоматической оценки текста нет. Самостоятельность здесь означает отсутствие зарегистрированной помощи, а не наблюдение за учеником.</p><button id="report-button">Показать отчёт</button> <button id="download-button">Скачать отчёт</button><pre id="report"></pre></details>
   </div>
   </main>
+  <details id="fraction-bridge" class="card" aria-labelledby="fraction-bridge-label">
+    <summary id="fraction-bridge-label">Дроби → уравнения: пройти связанный маршрут</summary>
+    <p>Дополнительный бесплатный маршрут внутри курса: сначала своё решение, при затруднении — короткая проверка возможной основы, затем возвращение к той же задаче и новое условие.</p>
+    <p class="muted">Восемь пар заданий. Если задача уже знакома, отметь это; повтор не считается новой независимой проверкой. Основной курс и его записи не меняются.</p>
+    <p id="fraction-bridge-storage" class="muted" role="status"></p>
+    <div id="fraction-bridge-app" hidden></div>
+    <div id="fraction-bridge-fallback">
+      <p>Для интерактивного маршрута нужен JavaScript. Можно сразу открыть существующие занятия:</p>
+      <ul><li><a href="/trainers/oge-basics/fraction-meaning.html">Смысл дроби</a></li><li><a href="/trainers/oge-basics/multiplication-division/arzhenikov-map.html#course-c-quotient">Дробь — результат деления</a></li><li><a href="/trainers/simple-equations-stepwise.html">Простые уравнения по шагам</a></li></ul>
+    </div>
+  </details>
 </div>
 <script src="data.js"></script><script src="store.js"></script><script src="app.js"></script>
-<script src="basics-data.js"></script><script src="basics.js"></script></body></html>
+<template id="balance-lab-template">
+<dialog id="balance-lab" aria-labelledby="balance-lab-title">
+  <header class="balance-lab-head"><h2 id="balance-lab-title">Можно ли снять груз с одной чаши?</h2><button type="button" id="balance-close" class="secondary" aria-label="Вернуться к уроку">К уроку</button></header>
+  <section id="balance-discovery">
+    <p>Три одинаковые коробки и гиря весят 11. Сними гирю слева. Что изменится справа?</p>
+    <p id="balance-equation" class="basics-math" aria-live="polite"></p>
+    <div class="basics-balance" id="balance-pans" data-tilt="0">
+      <div class="basics-tray"><b>Левая чаша</b><div id="balance-left-load" class="basics-tiles"></div></div>
+      <div class="basics-tray"><b>Правая чаша</b><div id="balance-right-load" class="basics-tiles"></div></div>
+      <div class="basics-beam" aria-hidden="true"></div>
+    </div>
+    <div class="balance-pan-buttons"><button type="button" id="balance-left"></button><button type="button" id="balance-right"></button></div>
+    <p id="balance-observation" role="status"></p>
+    <form id="balance-groups" hidden novalidate>
+      <label for="balance-groups-answer">На сколько равных групп разделить обе чаши, чтобы в группе осталась одна коробка?</label>
+      <div class="balance-entry"><input id="balance-groups-answer" inputmode="numeric" maxlength="12" autocomplete="off"><button type="submit">Разделить</button></div>
+    </form>
+    <p id="balance-group-feedback" role="status"></p>
+    <div id="balance-group-view" hidden><p>Каждая коробка уравновешена своей группой грузов.</p><div id="balance-matches"></div><button type="button" id="balance-transfer">Решить новое уравнение</button></div>
+  </section>
+  <section id="balance-independent" hidden>
+    <p id="balance-task" class="basics-math"></p>
+    <form id="balance-answer" novalidate>
+      <fieldset><legend>Убери добавленное число из левой части. Справа запиши вычитание или его результат. Затем найди корень.</legend>
+        <label for="balance-rhs" id="balance-rhs-label"></label><input id="balance-rhs" maxlength="18" autocomplete="off">
+        <label for="balance-x">x =</label><input id="balance-x" inputmode="numeric" maxlength="18" autocomplete="off">
+      </fieldset>
+      <div class="actions"><button type="submit">Проверить</button><button type="button" id="balance-hint" class="secondary">Подсказка</button></div>
+      <p id="balance-feedback" role="status"></p>
+    </form>
+  </section>
+  <section id="balance-summary" hidden><p id="balance-outcome" role="status"></p><button type="button" id="balance-retry">Другие числа без подсказки</button></section>
+</dialog>
+</template>
+
+<script src="balance-lab.js"></script>
+<script src="basics-data.js"></script><script src="basics.js"></script>
+<script defer src="fraction-bridge-core.js?v=20261124-1"></script>
+<script defer src="fraction-bridge.js?v=20261124-1"></script>
+<script defer src="/assets/assistant/home-link.js?v=20261110"></script>
+</body></html>

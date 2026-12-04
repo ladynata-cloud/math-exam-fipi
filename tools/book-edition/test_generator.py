@@ -89,9 +89,14 @@ class GeneratorTests(unittest.TestCase):
         page = output[edition.prefix + entry].decode()
         bootstrap = '<script src="/' + edition.prefix + 'edition-assets/bootstrap.js"></script>'
         self.assertEqual(page.count(bootstrap), 1)
+        # The selected-topic return in #642 versioned the view script alone.
+        source_page = (ROOT / entry).read_text()
         for asset in reviewed:
-            frozen = '/' + edition.prefix + asset + '?v=20261109'
-            self.assertEqual(page.count(frozen), 1)
+            version = '20261117' if asset == 'oge/learning-map-view.js' else '20261109'
+            ref = asset + '?v=' + version
+            self.assertEqual(source_page.count('"/' + ref + '"'), 1, asset)
+            frozen = '/' + edition.prefix + ref
+            self.assertEqual(page.count('"' + frozen + '"'), 1, asset)
             self.assertNotIn('"/' + asset, page)
             self.assertLess(page.index(bootstrap), page.index(frozen))
         # The map reads localStorage only after the fixed-edition bootstrap has
@@ -159,9 +164,15 @@ class GeneratorTests(unittest.TestCase):
                      '<script defer src="oge-video-graphs.js"></script>\n'
                      '<script defer src="oge-video-geometry.js"></script>\n'
                      f'<script defer src="oge-video-models.js" data-oge-video-task="{number}"></script>\n')
+            if number == 15:
+                block += '<script defer src="oge-task15-model.js"></script>\n'
             raw = (ROOT / entry).read_bytes()
             self.assertEqual(raw.count(block.encode()), 1)
-            self.assertIn(block.encode() + b"</head>", raw)
+            adaptation = (b'<link rel="stylesheet" href="/assets/download-panel.css">\n'
+                          b'<link rel="stylesheet" href="/assets/download-adaptation.css">\n'
+                          b'<script defer src="/assets/download-adaptation.js"></script>\n')
+            self.assertTrue(block.encode() + b"</head>" in raw or
+                            block.encode() + adaptation + b"</head>" in raw)
             old_html[ROOT / entry] = raw.replace(block.encode(), b"", 1)
             if number == 15:
                 # The established 71-entry book maps no source to this newer
@@ -190,6 +201,16 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(set(sources) - old_sources, reviewed)
         self.assertEqual(old_sources - set(sources), set())
         self.assertEqual(manifest["storageNamespace"], "mathExamBook:oge-2026-10-31-v2:")
+
+    def test_live_download_adaptation_is_outside_the_fixed_edition(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        output, manifest = builder.build(edition)
+        paths = {record["path"] for record in manifest["sourceFiles"]}
+        for asset in ("assets/download-adaptation.css", "assets/download-adaptation.js"):
+            self.assertNotIn(asset, paths)
+            self.assertNotIn(edition.prefix + asset, output)
+        for source in ("trainers/oge-task6-fractions.html", "trainers/oge-task11-graphs-trainer.html", "trainers/oge-task24-proofs.html"):
+            self.assertNotIn(b"data-trainer-download", output[edition.prefix + source])
 
     def test_course_entry_stylesheets_add_only_reviewed_dependencies(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
@@ -313,6 +334,126 @@ class GeneratorTests(unittest.TestCase):
         for name in excluded:
             self.assertNotIn(edition.prefix + name, output)
         self.assertNotIn(b"skill-support", output[edition.prefix + source])
+
+    def test_public_fraction_guided_stays_outside_fixed_edition(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        source = "trainers/oge-basics/learning-loader.js"
+        original = (ROOT / source).read_text(encoding="utf-8")
+        cleaned = builder.sanitize(source, original, edition)
+        self.assertNotIn("fraction-guided.js", cleaned)
+        self.assertIn("basics-standalone.js", cleaned)
+        with self.assertRaisesRegex(ValueError, "Public fraction guided loader changed"):
+            builder.sanitize(source, original.replace("fraction-guided.js?v=20261130-guided", "fraction-guided.js?v=unreviewed"), edition)
+        output, manifest = builder.build(edition)
+        asset = "trainers/oge-basics/fraction-guided.js"
+        self.assertNotIn(edition.prefix + asset, output)
+        self.assertFalse(any(asset == row["path"] or asset in row["dependencies"] for row in manifest["sourceFiles"]))
+
+    def test_public_fraction_return_is_excluded_from_the_fixed_candidate(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        route = "trainers/oge-task6-fractions.html"
+        asset = "assets/oge-fractions-return.js"
+        original = (ROOT / route).read_bytes()
+        loader = b'<script defer src="/assets/oge-fractions-return.js?v=20261118-drafts"></script>'
+        self.assertEqual(original.count(loader), 1)
+        output, manifest = builder.build(edition)
+        self.assertNotIn(edition.prefix + asset, output)
+        self.assertNotIn(asset, {record["path"] for record in manifest["sourceFiles"]})
+        self.assertFalse(any(asset in record["dependencies"] for record in manifest["sourceFiles"]))
+        self.assertNotIn(asset.encode(), output[edition.prefix + route])
+
+    def test_live_school_journey_is_excluded_from_fixed_book_home(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        current_cta = builder.PUBLIC_SCHOOL_HOME_CTA.replace('href="/trainers/"','href="#vybor"')
+        for fragment in (builder.PUBLIC_SCHOOL_HOME_INCLUDES,
+                         builder.PUBLIC_SCHOOL_HOME_SECTION,
+                         current_cta):
+            self.assertEqual(raw.count(fragment), 1)
+        stripped = builder.strip_public_school_home(raw)
+        self.assertEqual(builder.strip_public_school_home(stripped), stripped)
+        # SHA-256 of the full original index.html at 85a99711 (before #749).
+        self.assertEqual(hashlib.sha256(stripped.encode()).hexdigest(),
+                         "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
+        self.assertIn(builder.BOOK_HOME_HERO, stripped)
+        self.assertIn(builder.BOOK_HOME_CTA, stripped)
+        self.assertIn('href="/foundations/">Начать с основ', stripped)
+        self.assertIn('id="where-to-start"', stripped)
+        self.assertNotIn("learning-journey", stripped)
+        for broken in (
+            raw.replace(builder.PUBLIC_SCHOOL_HOME_INCLUDES, "", 1),
+            raw.replace(builder.PUBLIC_SCHOOL_HOME_SECTION, "", 1),
+            raw.replace(current_cta, "", 1),
+            raw.replace(current_cta, current_cta * 2, 1),
+            raw + '<script src="/learning/school-journey.js"></script>',
+        ):
+            with self.subTest(broken=broken[-100:]), self.assertRaisesRegex(
+                    ValueError, "Public school journey"):
+                builder.strip_public_school_home(broken)
+        output, manifest = builder.build(edition)
+        paths = {record["path"] for record in manifest["sourceFiles"]}
+        dependencies = {path for record in manifest["sourceFiles"] for path in record["dependencies"]}
+        self.assertFalse(builder.PUBLIC_SCHOOL_HOME_ASSETS & paths)
+        self.assertFalse(builder.PUBLIC_SCHOOL_HOME_ASSETS & dependencies)
+        for asset in builder.PUBLIC_SCHOOL_HOME_ASSETS:
+            self.assertNotIn(edition.prefix + asset, output)
+        page = output[edition.prefix + "index.html"]
+        self.assertNotIn(b"learning-journey", page)
+        self.assertNotIn(b"school-journey-home", page)
+        self.assertNotIn(b"school-discovery", page)
+        self.assertNotIn(b"school-home:", page)
+        self.assertIn(b'where-to-start', page)
+        self.assertEqual(len(output), 240)
+        self.assertEqual(manifest["storageNamespace"], "mathExamBook:oge-2026-10-31-v2:")
+
+    def test_picker_boundaries_reject_unreviewed_content_and_duplicate_assets(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        for broken in (
+            raw.replace("Что сейчас трудно?", "Подменённая тема", 1),
+            raw.replace(builder.PUBLIC_PICKER_VIEWER, builder.PUBLIC_PICKER_VIEWER + "<div id=\"home-viewer\"></div>", 1),
+            raw.replace(builder.PUBLIC_PICKER_ASSETS, builder.PUBLIC_PICKER_ASSETS * 2, 1),
+            raw.replace(builder.PUBLIC_PICKER_MENU, "", 1),
+            builder.PUBLIC_PICKER_VIEWER,
+        ):
+            with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(broken)
+
+    def test_workshop_boundaries_fail_closed(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES
+        for marker in builder.WORKSHOP_BOUNDARIES:
+            self.assertEqual(raw.count(marker), 1)
+            for substitute in ["", marker + "\n" + marker, marker.replace(" -->", "-->")]:
+                with self.subTest(marker=marker, substitute=substitute), self.assertRaisesRegex(
+                        ValueError, "Public school workshop"):
+                    builder.strip_public_school_home(raw.replace(marker, substitute, 1))
+        for broken in (
+            raw.replace(assets_end, hero_start).replace(hero_start + "\n<section", assets_end + "\n<section"),
+            raw.replace(assets_start, assets_start + "\n<script src=\"/assets/unrelated.js\"></script>"),
+            raw + '<script src="/assets/school-discovery.js"></script>',
+            raw + '<a href="/school-discovery/">Урок</a>',
+            raw.replace(hero_end, "<section></section>\n" + hero_end),
+        ):
+            with self.subTest(broken=broken[-100:]), self.assertRaisesRegex(
+                    ValueError, "Public school workshop"):
+                builder.strip_public_school_home(broken)
+
+    def test_earlier_journey_and_opt_in_pilot_restore_the_same_home(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        expected = builder.strip_public_school_home(raw)
+        raw, removed = builder.strip_public_topic_picker(raw)
+        self.assertTrue(removed)
+        assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES
+        before_assets, rest = raw.split(assets_start + "\n")
+        _, rest = rest.split(assets_end + "\n")
+        between, rest = rest.split(hero_start + "\n")
+        _, after_hero = rest.split(hero_end + "\n")
+        old_hero = builder.BOOK_HOME_HERO.replace(builder.BOOK_HOME_CTA, builder.PUBLIC_SCHOOL_HOME_CTA)
+        pilot_hero = old_hero.replace("  </div>\n", builder.PILOT_WORKSHOP_LINK + "  </div>\n", 1)
+        for hero in (old_hero, pilot_hero):
+            with self.subTest(hero=hero):
+                self.assertEqual(builder.strip_public_school_home(before_assets + between + hero + after_hero),
+                                 expected)
 
     def test_no_implicit_write_base(self):
         with self.assertRaisesRegex(ValueError, "explicit full --base"):

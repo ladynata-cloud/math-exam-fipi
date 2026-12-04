@@ -3,7 +3,8 @@
 const FAMILIES={
  'fraction-parts':'parts','fraction-line':'parts','fraction-same-compare':'compare','fraction-unit-compare':'compare','fraction-kind':'parts','fraction-same-add':'add','fraction-same-sub':'subtract','fraction-sharing':'divide','mixed-extract':'parts','mixed-convert':'parts','mixed-add':'add','mixed-subtract':'subtract','mixed-borrow':'subtract','whole-minus-fraction':'subtract','fraction-equivalent':'equivalent','fraction-convert':'equivalent','fraction-reduce':'equivalent','fraction-reduce-check':'equivalent','fraction-lcd':'equivalent','fraction-compare':'compare','fraction-add':'add','fraction-subtract':'subtract','fraction-brackets':'subtract','fraction-times-int':'multiply','fraction-multiply':'multiply','fraction-cancel':'multiply','mixed-multiply':'multiply','fraction-area':'multiply','fraction-part':'multiply','fraction-remain':'subtract','fraction-of-remainder':'multiply','reciprocal':'divide','fraction-divide-int':'divide','fraction-divide':'divide','mixed-divide':'divide','fraction-unit-rate':'divide','whole-from-fraction':'divide','whole-from-remainder':'divide','whole-two-parts':'divide','review-fractions':'divide'
 };
-function generate(id,seed,M,old,C){
+function revisedPlacePrompts(id){return id==='v5f-place-value'||id==='v5f-decimal-place';}
+function generate(id,seed,M,old,C,previousPlacePrompts=false){
  const k=id.slice(4),R=M.rng(seed*4201+[...k].reduce((s,c)=>s+c.charCodeAt(0)*19,1709)),pick=xs=>xs[R(0,xs.length-1)],q=M.q,F=M.fmt,add=M.add,sub=M.sub,mul=M.mul,div=M.div,N=x=>typeof x==='object'?x.n/x.d:x,D=x=>String(N(x)).replace('.',',');
  const a=R(2,9),b=R(2,8),c=R(2,6);let data={key:k,a,b,c},steps=[],errors=[],answer,prompt,model={kind:'v5lab',family:'number'},format='';
  const S=(p,z,why,extra)=>steps.push({prompt:p,answer:z,why,hints:[why,extra||p],v6Full:true}),T=(p,z,f,raw)=>{prompt=p;answer=z;if(f)model={kind:'v5lab',family:f};Object.assign(data,raw||{});},E=(value,text,remedy)=>errors.push({value,text,remedy:remedy?'v5f-'+remedy:''});
@@ -20,7 +21,12 @@ function generate(id,seed,M,old,C){
   const digits=[a,0,b,c],n=1000*a+10*b+c;data.digits=digits;data.n=n;
   if(k==='place-value'){
    const pos=R(0,3),units=[1000,100,10,1],name=['тысяч','сотен','десятков','единиц'][pos];
-   if(pos===3){
+   if(previousPlacePrompts){
+    T(`Каков вклад цифры ${digits[pos]} в разряде ${name} числа ${n}?`,digits[pos]*units[pos],'number',{pos});
+    S('Сколько единиц в одном таком разряде?',units[pos],'Разряд определяет вес цифры.');
+    S('Какую цифру умножаем на этот вес?',digits[pos],'Цифра может быть нулём.');
+   }
+   else if(pos===3){
     T(`Какая цифра стоит в разряде единиц числа ${n}?`,digits[pos],'number',{pos});
     S(prompt,answer,'Посмотри на крайнюю правую цифру числа.');
    }
@@ -113,7 +119,13 @@ function generate(id,seed,M,old,C){
   else{const g=M.gcd(n,den),nn=n/g,dd=den/g,factor=k==='fraction-reduce-check'?a*c:a;T(`Сократи ${nn*factor}/${dd*factor} до несократимой дроби.`,q(nn,dd),'fraction',{num:nn*factor,den:dd*factor});format='reduced-fraction';S('Наибольший общий делитель числителя и знаменателя?',factor,'Можно делить постепенно или сразу на НОД.');S('Новый знаменатель после деления на НОД?',dd,'На этот же делитель делится и числитель.');}break;
  }
  case 'decimal-place':case 'decimal-fraction':case 'decimal-zeros':case 'decimal-compare':case 'decimal-between':{
-  if(k==='decimal-place'){const num=a*1000+b*100+c;format='decimal';T(`Какое значение имеет цифра в разряде тысячных числа ${D(q(num,1000))}? Запиши ответ десятичной дробью.`,q(c,1000),'decimal',{num,scale:1000});S('Какая цифра стоит в разряде тысячных?',c,'Найди третью цифру после запятой.');S('Сколько тысячных составляет одну целую?',1000,'Чтобы записать найденное число тысячных дробью, поставь 1000 в знаменателе.');}
+  if(k==='decimal-place'&&previousPlacePrompts){
+   const num=a*1000+b*100+c;
+   T(`Каков вклад цифры ${c} в числе ${D(q(num,1000))}? Запиши её значение десятичной дробью.`,q(c,1000),'decimal',{num,scale:1000});
+   S('Какой это разряд: десятые, сотые или тысячные?','тысячные','После запятой считаем три позиции.');
+   S('Знаменатель дроби этого разряда?',1000,'Цифра показывает число тысячных.');
+  }
+  else if(k==='decimal-place'){const num=a*1000+b*100+c;format='decimal';T(`Какое значение имеет цифра в разряде тысячных числа ${D(q(num,1000))}? Запиши ответ десятичной дробью.`,q(c,1000),'decimal',{num,scale:1000});S('Какая цифра стоит в разряде тысячных?',c,'Найди третью цифру после запятой.');S('Сколько тысячных составляет одну целую?',1000,'Чтобы записать найденное число тысячных дробью, поставь 1000 в знаменателе.');}
   else if(k==='decimal-fraction'){const num=a*10+c;T(`Запиши ${D(q(num,1000))} обыкновенной несократимой дробью.`,q(num,1000),'decimal',{num,scale:1000});format='reduced-fraction';S('Знаменатель до сокращения?',1000,'В записи три знака после запятой, включая ведущий ноль.');S('Числитель до сокращения?',num,'Сколько всего тысячных?');}
   else if(k==='decimal-zeros'){const x=q(a*10+b,10);T(`Записи ${D(x)} и ${D(x)}00 равны? Ответь да или нет.`,'да','decimal',{x});S('Меняется ли значение при добавлении нулей справа после запятой? Ответь да или нет.','нет','Десятые можно раздробить на сотые.');S('Одна десятая — сколько сотых?',10,'Смена записи сохраняет величину.');}
   else if(k==='decimal-compare'){const x=q(a,10),y=q(a*10-c,100);T(`Сравни ${D(x)} и ${D(y)}. Введи <, > или =.`,'>','decimal',{x,y});S('Сколько сотых в первом числе?',a*10,'Десятые переводим в сотые.');S('Сколько сотых во втором?',a*10-c,'Теперь можно сравнить целые количества сотых.');}
@@ -145,8 +157,30 @@ function generate(id,seed,M,old,C){
   else prompt=`Вычисли ${D(x)} ${ {add:'+',subtract:'−',multiply:'·',divide:':'}[op]} ${D(y)}.`;
   answer=result;model={kind:'v5lab',family:'decimal',op};
   if(op==='add'||op==='subtract'){const scale=100;S('Сколько сотых в первом числе?',Math.round(N(x)*scale),'Целые и десятые тоже вырази в сотых.');S('Сколько сотых во втором числе?',Math.round(N(y)*scale),'Теперь обе величины в одинаковых единицах.');S(`Сколько сотых ${op==='add'?'в сумме':'в разности'}?`,Math.round(N(result)*scale),'Останется вернуться к десятичной записи.');E(q(Math.round(N(result)*100),10),'Сотые превращены в десятые: ответ изменился в 10 раз.','decimal-place');}
-  else if(op==='multiply'){S('Знаменатель первого числа при записи в выбранных мелких долях?',sx,'Здесь используем '+sx+' долей в единице; нули можно дописать справа.');S('Произведение целых числителей в этих долях?',Math.round(N(x)*sx)*Math.round(N(y)*sy),'Первое число × '+sx+', второе × '+sy+'.');S('Знаменатель произведения?',sx*sy,'Перемножаются и числители, и знаменатели.');E(mul(result,10),'Проверь размер доли: в произведении потерян один десятичный разряд.','decimal-multiply');}
-  else{let factor=1;while(!Number.isInteger(N(y)*factor)&&factor<10000)factor*=10;S('На что умножить оба числа, чтобы делитель стал целым?',factor,'Увеличиваем оба числа одинаково; если делитель уже целый, множитель 1.');S('Новый делитель?',Math.round(N(y)*factor),'Теперь деление на натуральное число.');S('Новое делимое?',mul(x,factor),'Меняется и делимое, иначе частное изменилось бы.');E(div(result,10),'Проверь, одинаково ли изменены оба числа. Умножь ответ на исходный делитель.','decimal-divide');}break;
+  else if(op==='multiply'){
+   // The stored draft signature uses the original prompts and answers.
+   const portions={1:'целых единицах',10:'десятых',100:'сотых',1000:'тысячных'};
+   S('Знаменатель первого числа при записи в выбранных мелких долях?',sx,'Здесь используем '+sx+' долей в единице; нули можно дописать справа.');
+   steps[0].inputPrompt=`Запиши первый множитель ${D(x)} в ${portions[sx]}. Какой знаменатель будет у этой записи?`;
+   S('Произведение целых числителей в этих долях?',Math.round(N(x)*sx)*Math.round(N(y)*sy),'Первое число × '+sx+', второе × '+sy+'.');
+   steps[1].inputPrompt=`Запиши ${D(x)} со знаменателем ${sx}, а ${D(y)} — со знаменателем ${sy}. Чему равно произведение числителей?`;
+   S('Знаменатель произведения?',sx*sy,'Перемножаются и числители, и знаменатели.');
+   steps[2].inputPrompt=`Чему равен знаменатель произведения дробей со знаменателями ${sx} и ${sy} до сокращения?`;
+   E(mul(result,10),'Проверь размер доли: в произведении потерян один десятичный разряд.','decimal-multiply');
+  }else{
+   const powers=[1,10,100,1000];
+   const factor=powers.find(power=>y.n*power%y.d===0);
+   S('На что умножить оба числа, чтобы делитель стал целым?',factor,'Увеличиваем оба числа одинаково; если делитель уже целый, множитель 1.');
+   steps[0].inputPrompt=`Выбери из 1, 10, 100, 1000 наименьший множитель, с которым делитель ${D(y)} станет целым.`;
+   steps[0].scaleChoice={divisor:y,powers};
+   const larger=powers[powers.indexOf(factor)+1];
+   steps[0].errors=[];
+   if(larger)steps[0].errors.push({value:larger,text:'Делитель уже стал целым, но подходит и меньший множитель. Проверь числа списка слева направо.'});
+   S('Новый делитель?',y.n*factor/y.d,'Теперь деление на натуральное число.');
+   S('Новое делимое?',mul(x,factor),'Меняется и делимое, иначе частное изменилось бы.');
+   if(factor!==1)steps[2].errors=[{value:x,text:`Это прежнее делимое. Делитель увеличили в ${factor} раз. Во сколько раз нужно увеличить делимое, чтобы частное сохранилось?`}];
+   E(div(result,10),'Проверь, одинаково ли изменены оба числа. Умножь ответ на исходный делитель.','decimal-divide');
+  }break;
  }
  case 'round-decimal':case 'round-carry':{const raw=k==='round-carry'?a*100+96:a*1000+b*100+c*10+R(0,9),scale=k==='round-carry'?100:1000,places=k==='round-carry'?1:2,power=10**places,result=q(Math.floor(raw/(scale/power)+0.5),power);T(`Округли ${D(q(raw,scale))} до ${places===1?'десятых':'сотых'}.`,result,'decimal',{raw,scale,places});S('Какая цифра сразу после сохраняемого разряда?',raw%10,'Именно она определяет направление округления.');S('Нужно увеличить сохраняемый разряд? Ответь да или нет.',raw%10>=5?'да':'нет','Пять и больше округляются вверх.');break;}
  case 'angle-kind':case 'angle-measure':case 'angle-build':case 'angle-sum':{
@@ -160,8 +194,17 @@ function generate(id,seed,M,old,C){
  default:throw Error('No V5 generator: '+k);
  }
  if(FAMILIES[k]){model.family='fraction';model.op=FAMILIES[k];}
- model.data=data;return {prompt,answer,steps,errors,answerFormat:format,model,data,v6Full:true,v5Full:true};
+ model.data=data;
+ const task={prompt,answer,steps,errors,answerFormat:format,model,data,v6Full:true,v5Full:true};
+ if(previousPlacePrompts)task.previousPlacePrompts=true;
+ else if(k==='place-value'&&data.pos===3)task.singleGuidedAnswer=true;
+ return task;
 }
-function install(M,C){const old=M.generate;M.generate=(id,seed)=>id.startsWith('v5f-')?generate(id,seed,M,old,C):old(id,seed);}
+function install(M,C){
+ const old=M.generate;
+ M.revisedPlacePrompts=revisedPlacePrompts;
+ M.previousPlaceTask=(id,seed)=>revisedPlacePrompts(id)?generate(id,seed,M,old,C,true):null;
+ M.generate=(id,seed)=>id.startsWith('v5f-')?generate(id,seed,M,old,C):old(id,seed);
+}
 const API={generate,install,FAMILIES};if(typeof module!=='undefined'&&module.exports)module.exports=API;else{root.WorkshopV5Math=API;install(root.WorkshopMath,root.WorkshopCurriculum);}
 })(typeof window!=='undefined'?window:globalThis);

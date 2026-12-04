@@ -44,6 +44,33 @@ def equal(left, right):
     return s.simplify(left - right) == 0
 
 
+def check_fraction_layout(page, tasks, teacher):
+    """Check the visible glyphs and bars separately from PDF ActualText."""
+    expected = [fraction for task in tasks
+                for key in (('a', 'solution') if teacher else ('q',))
+                for fraction in re.findall(r'\d+/\d+', task[key])]
+    digits = []
+    for span in page.get_texttrace():
+        text = ''.join(chr(char[0]) for char in span['chars'])
+        if text.isdigit():
+            left, top, right, bottom = span['bbox']
+            digits.append((text, (left + right) / 2, (top + bottom) / 2))
+    visible = []
+    for drawing in page.get_drawings():
+        for item in drawing['items']:
+            if item[0] != 'l':
+                continue
+            start, end = item[1:3]
+            if abs(start.y - end.y) > .1 or not 5 < end.x - start.x < 35:
+                continue
+            center = (start.x + end.x) / 2
+            above = [text for text, x, y in digits if abs(x - center) < 1 and 1 < start.y - y < 12]
+            below = [text for text, x, y in digits if abs(x - center) < 1 and 1 < y - start.y < 12]
+            assert len(above) == len(below) == 1, ('Misaligned fraction', start, end)
+            visible.append(f'{above[0]}/{below[0]}')
+    assert visible == expected, ('Visible fractions differ from bank', page.number+1, visible, expected)
+
+
 def main():
     packs = json.loads((OUT/'bank.json').read_text())
     specification = importlib.util.spec_from_file_location('teacher_pdf_builder', ROOT/'tools/build-pedagogam-textbook-pdfs.py')
@@ -125,6 +152,8 @@ def main():
                 pack = by_id[item['id']]
                 kind = 'sr' if path.name.startswith('samostoyatelnaya') else 'kr'
                 teacher = 'otvety' in path.name
+                if pack['id'] == 'arith-fraction-add-subtract':
+                    check_fraction_layout(page, pack['variants'][n-1][kind], teacher)
                 assert normalize(pack['grade']) in normalize(text), (path,n,'stale grade')
                 for task_index, task in enumerate(pack['variants'][n-1][kind], 1):
                     for key in (('a','solution') if teacher else ('q',)):

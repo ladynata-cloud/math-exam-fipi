@@ -91,7 +91,8 @@ const contextualRoutes = Object.freeze([
 ]);
 const supplementalRoutes = Object.freeze({
   divisionRoute: 'multiplication-division/division-path.html',
-  independentCheckpoint: 'multiplication-division/division-checkpoint.html'
+  independentCheckpoint: 'multiplication-division/division-checkpoint.html',
+  arzhenikovMap: 'multiplication-division/arzhenikov-map.html'
 });
 
 function htmlFiles(folder) {
@@ -123,6 +124,71 @@ async function open(page, relative) {
   const response = await page.goto(origin + '/trainers/oge-basics/' + relative, {waitUntil:'load'});
   assert.equal(response.status(), 200, relative + ' is available');
 }
+async function percentPartEntry(page) {
+  const relative = 'percentages/percent-of-number-and-whole.html';
+  await page.evaluate(() => localStorage.removeItem('ogeBasicsPercentParts.v2'));
+  await open(page, relative + '?start=part');
+  const model = page.locator('.part-intro-strip');
+  await model.waitFor();
+  await page.locator('body[data-basics-standalone="percent"]').waitFor();
+  assert.equal(await model.locator('.part-intro-quarters span').count(), 4);
+  assert.match(await page.locator('#p-q .prompt').innerText(), /80 тетрадей/);
+  const input = page.locator('#practice-in');
+  const feedback = page.locator('#p-fb');
+  for (const control of [input, page.locator('#p-check')]) {
+    const box = await control.boundingBox();
+    assert(box && box.y >= 0 && box.y + box.height <= 640, 'first action is visible on a short phone');
+  }
+  for (const [value, expected] of [['25', /четырёх равных частей/], ['60', /три светлые части/]]) {
+    await input.fill(value);
+    await input.press('Enter');
+    assert(await feedback.isVisible());
+    assert.match(await feedback.innerText(), expected);
+  }
+  await noOverflow(page, 'percentage quarter model');
+  await input.fill('20');
+  await page.locator('#p-check').click();
+  assert.match(await feedback.innerText(), /с поддержкой/);
+  assert.equal(await page.locator('#s-sup').textContent(), '1');
+  assert.equal(await page.locator('#s-ind').textContent(), '0');
+  await page.locator('#p-next').click();
+  assert.equal(await model.count(), 0);
+  assert.equal(await page.locator('#p-badge').textContent(), 'Процент от числа');
+  const numbers = (await page.locator('#p-q .prompt b').allTextContents()).map(parseFloat);
+  assert.equal(numbers.length, 2);
+  await input.fill(String(numbers[0] * numbers[1] / 100).replace('.', ','));
+  await input.press('Enter');
+  assert.equal(await page.locator('#s-ind').textContent(), '1');
+  await page.reload();
+  await page.locator('body[data-basics-standalone="percent"]').waitFor();
+  assert.equal(await model.count(), 0, 'completed introduction is not replayed for credit');
+  assert.equal(await page.locator('#p-badge').textContent(), 'Процент от числа');
+  await page.evaluate(() => {
+    const key = 'ogeBasicsPercentParts.v2';
+    const old = JSON.parse(localStorage.getItem(key));
+    delete old.partIntroDone;
+    old.streak.part = 2;
+    localStorage.setItem(key, JSON.stringify(old));
+  });
+  await page.reload();
+  await page.locator('body[data-basics-standalone="percent"]').waitFor();
+  assert.equal(await model.count(), 0, 'an existing series continues with an independent problem');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('ogeBasicsPercentParts.v2')).streak.part), 2);
+  await open(page, relative);
+  await page.locator('body[data-basics-standalone="percent"]').waitFor();
+  assert.equal(await model.count(), 0);
+  assert.equal(await page.locator('html.percent-part-entry').count(), 0);
+
+  await page.route('**/percent-part-entry.js', route => route.abort());
+  try {
+    await open(page, relative + '?start=part');
+    await page.locator('#practice-in').waitFor();
+    assert.equal(await model.count(), 0);
+    assert.equal(await page.locator('#p-badge').textContent(), 'Процент от числа');
+    assert(await page.locator('#p-check').isEnabled(), 'native practice works when the model cannot load');
+  } finally { await page.unroute('**/percent-part-entry.js'); }
+}
+
 async function noOverflow(page, label) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     label + ': no horizontal page overflow at ' + page.viewportSize().width);
@@ -155,6 +221,125 @@ async function shot(page, name) {
 function activeFrame(page) { return page.locator('.bh-frame:visible'); }
 function helper(page) { return page.locator('.bh-toggle:visible').first(); }
 
+
+async function guidedCommonDenominator(page) {
+  await open(page, 'fraction-common-denominator.html');
+  await page.locator('#fraction-guided').waitFor({state:'visible'});
+  assert.equal(await page.locator('#fraction-guided .fg-expression .fg-frac').count(), 2);
+  const check = () => page.locator('#fg-check').click();
+  const fill = (name,value) => page.locator('#fg-'+name).fill(String(value));
+  await page.locator('#fg-select').selectOption('1'); // 7/8 − 5/6
+  await page.locator('[data-prime="3"]').click();
+  assert.match(await page.locator('#fg-feedback').innerText(), /не делится/);
+  for (const [divisor,quotient] of [[2,4],[2,2],[2,1],[2,3],[3,1]]) {
+    await page.locator('[data-prime="'+divisor+'"]').click();
+    await fill('quot',quotient);
+    await page.locator('#fg-quot').press('Enter');
+  }
+  await check();
+  assert.match(await page.locator('#fg-feedback').innerText(), /остались/);
+  await page.locator('[data-pair-side="0"][data-pair-index="0"]').click();
+  await page.locator('[data-pair-side="1"][data-pair-index="0"]').click();
+  await check();
+  await page.locator('[data-chip]:not([disabled])').click();
+  await fill('lcm',24); await check();
+  await fill('m',3); await fill('k',4); await check();
+  await fill('u',21); await fill('v',20); await check();
+  await fill('n',1); await check();
+  assert.match(await page.locator('#fraction-guided h2').innerText(), /Пример решён/);
+  await noOverflow(page,'guided common denominator');
+  await page.locator('#fg-toggle').click();
+  await page.locator('#practicePrompt').waitFor({state:'visible'});
+  assert(await page.locator('#practicePrompt .fg-frac').count()>0);
+  const original=page.locator('#practiceAnswer input');
+  await original.fill('7/');
+  await page.locator('#fg-toggle').click();
+  assert(await page.locator('#fraction-guided').isVisible());
+  await page.locator('#fg-toggle').click();
+  assert.equal(await original.inputValue(),'7/');
+}
+
+async function fractionControls(page, pointerAction = 'click') {
+  const activate = button => pointerAction === 'tap' ? button.tap() : button.click();
+  const width = page.viewportSize().width;
+  const screenshotSuffix = pointerAction === 'tap' ? width + '-touch' : width;
+  await open(page, 'fraction-meaning.html');
+  await helper(page).waitFor({state:'visible'});
+  await activate(page.locator('.bs-navigation > summary'));
+  await activate(page.locator('.bs-navigation [data-route="learn"]'));
+  assert.match(await page.locator('#lessonQuestion').innerText(), /на сколько равных частей разделили целое/);
+  assert.doesNotMatch(await page.locator('#view-learn').innerText(), /количество всех равных частей/);
+  const choices = page.locator('#lessonQuestion .choice');
+  const colors = button => button.evaluate(node => {
+    const css = getComputedStyle(node);
+    return {background:css.backgroundColor,border:css.borderTopColor,color:css.color};
+  });
+  const plain = await colors(choices.first());
+  await hitTarget(choices.first(), 'Fraction wrong choice');
+  await activate(choices.first());
+  assert.match(await page.locator('#lessonFeedback').getAttribute('class'), /bad/);
+  const wrong = await colors(choices.first());
+  assert.notDeepEqual(wrong, plain, 'A wrong fraction answer has visible feedback on its button');
+  await hitTarget(choices.nth(1), 'Fraction correct choice');
+  await activate(choices.nth(1));
+  assert.match(await page.locator('#lessonFeedback').getAttribute('class'), /good/);
+  assert.equal(await choices.nth(1).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#lessonNext').isDisabled(), false);
+  const correct = await colors(choices.nth(1));
+  assert.notDeepEqual(correct, plain, 'A correct fraction answer has visible feedback on its button');
+  assert.notDeepEqual(correct, wrong, 'Correct and wrong button colors are distinct');
+  await noOverflow(page, 'Fraction lesson');
+  await shot(page, 'fraction-denominator-' + screenshotSuffix);
+  const lessonAnswers = ['4', '4', '2/5', '5/7'];
+  for (const answer of lessonAnswers) {
+    await activate(page.locator('#lessonNext'));
+    const input = page.locator('#lessonQuestion input');
+    if (await input.count()) {
+      await input.press('Enter');
+      assert.match(await page.locator('#lessonQuestion .feedback').innerText(), /Пустое поле/);
+      await input.fill(answer); await input.press('Enter');
+    } else {
+      const option = page.locator('#lessonQuestion .choice').filter({hasText:new RegExp('^' + answer.replace('/', '\\/') + '$')});
+      await hitTarget(option, 'Fraction lesson option ' + answer);
+      await activate(option);
+    }
+    assert.match(await page.locator('#lessonFeedback').getAttribute('class'), /good/);
+    assert.equal(await page.locator('#lessonNext').isDisabled(), false);
+  }
+  await activate(page.locator('#lessonNext'));
+  await page.locator('#view-practice').waitFor({state:'visible'});
+  // Reach a native choice using normal solves and the visible Next button.
+  for (let guard = 0; !await page.locator('#practiceAnswer .choice').count(); guard++) {
+    assert(guard < 20, 'A choice exercise must be reachable');
+    const value = await page.evaluate(() => window.__trainerDebug.fmtAnswer(window.__trainerDebug.state().current.answer));
+    await page.locator('#practiceAnswer input').fill(value);
+    await page.locator('#practiceAnswer input').press('Enter');
+    await activate(page.locator('#nextTask'));
+  }
+  const option = page.locator('#practiceAnswer .choice').first();
+  const initial = await colors(option);
+  const attempts = await page.evaluate(() => window.__trainerDebug.state().attempts);
+  await activate(page.locator('#checkTask'));
+  assert.match(await page.locator('#practiceFeedback').innerText(), /Сначала выберите/);
+  assert.equal(await page.evaluate(() => window.__trainerDebug.state().attempts), attempts);
+  await hitTarget(option, 'Fraction practice choice');
+  await activate(option);
+  assert.equal(await option.getAttribute('aria-pressed'), 'true');
+  assert.notDeepEqual(await colors(option), initial, 'Pointer selection must visibly change the practice button');
+  const otherOption = page.locator('#practiceAnswer .choice').nth(1);
+  const otherInitial = await colors(otherOption);
+  await otherOption.press('Space');
+  assert.equal(await option.getAttribute('aria-pressed'), 'false');
+  assert.equal(await otherOption.getAttribute('aria-pressed'), 'true');
+  assert.notDeepEqual(await colors(otherOption), otherInitial, 'Keyboard selection must visibly change the practice button');
+  await shot(page, 'fraction-choice-selected-' + screenshotSuffix);
+  await page.reload({waitUntil:'load'});
+  await helper(page).waitFor({state:'visible'});
+  assert.deepEqual(await page.evaluate(() => window.__trainerDebug.state().learnDone), [true,true,true,true,true]);
+  reports.push({scenario:'fraction-controls',width,pointerAction,
+    fiveLessons:true,visibleSelection:true,wrongCorrectColors:true,pointerAndKeyboard:true,emptyAnswerNoAttempt:true,retainedLessonProgress:true});
+}
+
 async function retainDraftInHelp(page, {name, route, answer, prompt, practice, prepare}) {
   await open(page, route);
   if (practice) await page.locator(practice).waitFor({state:'visible'});
@@ -183,6 +368,42 @@ async function retainDraftInHelp(page, {name, route, answer, prompt, practice, p
   if (verifyAccepted) await verifyAccepted();
   reports.push({scenario:name, width:page.viewportSize().width, retainedMainDraft:true});
   return {input, beforePrompt};
+}
+
+async function useQuotientRuler(page) {
+  await open(page, 'multiplication-division/long-division-quotient-digit.html');
+  await helper(page).waitFor();
+  const buttons = page.locator('#multiples button');
+  assert.equal(await buttons.count(), 10);
+  for (const tick of await buttons.all()) await hitTarget(tick, 'Ruler tick');
+  const target = page.locator('#partialValue');
+  const targetNumber = Number(await target.innerText());
+  const divisor = Number(await page.locator('#divisorDisplay').innerText());
+  const digit = Math.floor(targetNumber / divisor);
+  const bounds = await Promise.all([target, buttons.nth(0), buttons.nth(9)].map(node => node.boundingBox()));
+  const center = rect => rect.x + rect.width / 2;
+  const gap = (center(bounds[2]) - center(bounds[1])) / 9;
+  assert(Math.abs(center(bounds[0]) - center(bounds[1]) - targetNumber / divisor * gap) < 1);
+  await noOverflow(page, 'Quotient ruler');
+  await shot(page, 'quotient-ruler-' + page.viewportSize().width);
+  const wrong = digit === 9 ? 8 : digit + 1;
+  await buttons.nth(wrong).click();
+  assert(await page.locator('#feedback.bad').isVisible());
+  assert.equal(await page.locator('#quotientDisplay').innerText(), '?');
+  await helper(page).click();
+  const lastTick = await buttons.last().boundingBox(), helpPanel = await page.locator('.bh-panel:visible').boundingBox();
+  assert(helpPanel.y >= lastTick.y + lastTick.height, 'Opening hints leaves the ruler above them');
+  await helper(page).click();
+  await buttons.nth(digit).press('Enter');
+  assert.equal(await page.locator('#quotientDisplay').innerText(), String(digit));
+  const answer = page.locator('#answerArea input');
+  await answer.fill(String(digit * divisor));
+  await answer.press('Enter');
+  assert(await page.locator('#writtenProduct').isVisible());
+  await answer.fill(String(targetNumber % divisor));
+  await answer.press('Enter');
+  assert.equal(await page.locator('#writtenRemainder').innerText(), String(targetNumber % divisor));
+  assert(await page.locator('#feedback.good').isVisible());
 }
 
 async function chooseLegacyQuotientDigit(page) {
@@ -291,6 +512,13 @@ async function miniCheckWithoutHelp(page) {
 async function supplementalDivisionContracts(page) {
   // These are a route map and an independent answer check, not contextual
   // lesson pages. Dedicated division suites cover their complete journeys.
+  await open(page, supplementalRoutes.arzhenikovMap + '#transfer');
+  assert.equal(await page.locator('#skills a').count(), 8);
+  assert.equal(await page.locator('#skills a[aria-current]').getAttribute('href'), '#transfer');
+  assert.equal(await page.getByRole('button', {name:'Подсказка', exact:true}).count(), 0);
+  await hitTarget(page.getByRole('button', {name:'Проверить', exact:true}), 'Independent skill check');
+  await noOverflow(page, 'Arzhenikov transfer');
+
   await open(page, supplementalRoutes.divisionRoute);
   await page.locator('#continue-division').waitFor({state:'visible'});
   const topics = ['start','oneDigit','zero','remainder','twoDigit','decimalNatural','appendZeros','decimalDivisor'];
@@ -345,7 +573,7 @@ async function supplementalDivisionContracts(page) {
 (async () => {
   const inventory = checkInventory();
   if (process.argv.includes('--inventory-only')) {
-    console.log('OGE_BASICS_CONTEXTUAL_INVENTORY_OK: 70 unchanged routes + explicit division route and independent checkpoint; no missing or unclassified HTML.');
+    console.log('OGE_BASICS_CONTEXTUAL_INVENTORY_OK: 70 unchanged routes + division route, independent checkpoint and Arzhenikov map; no missing or unclassified HTML.');
     return;
   }
   const {chromium} = require('playwright');
@@ -356,6 +584,7 @@ async function supplementalDivisionContracts(page) {
   try {
     browser = await chromium.launch({headless:true,
       ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {})});
+    await require('./fraction-strips.browser.cjs').checkFractionStripRoutes(browser);
     const routePage = await browser.newPage({viewport:{width:1280,height:900}});
     routePage.on('pageerror', error => errors.push({route:routePage.url(),message:error.message}));
     for (const relative of contextualRoutes) {
@@ -373,9 +602,13 @@ async function supplementalDivisionContracts(page) {
       const page = await context.newPage();
       page.on('pageerror', error => errors.push({width,route:page.url(),message:error.message}));
       try {
+        await fractionControls(page);
+        await guidedCommonDenominator(page);
         await retainDraftInHelp(page, {name:'order', route:'order-of-operations.html',
           answer:'#practiceAnswer input', prompt:'#practicePrompt', practice:'#view-practice'});
         await deepHelp(page);
+        await percentPartEntry(page);
+        await useQuotientRuler(page);
         await retainDraftInHelp(page, {name:'legacy-division', route:'multiplication-division/long-division-one-digit.html',
           answer:'#answerArea input', prompt:'#taskTitle', practice:'#view-practice', prepare:chooseLegacyQuotientDigit});
         await retainDraftInHelp(page, {name:'managed-public', route:'multiplication-division/course-first-part.html',
@@ -393,11 +626,19 @@ async function supplementalDivisionContracts(page) {
         await supplementalDivisionContracts(page);
       } finally { await context.close(); }
     }
+    for (const width of [320, 390]) {
+      const context = await browser.newContext({viewport:{width,height:900},isMobile:true,hasTouch:true});
+      const page = await context.newPage();
+      page.on('pageerror', error => errors.push({width,route:page.url(),message:error.message}));
+      try {
+        await fractionControls(page, 'tap');
+      } finally { await context.close(); }
+    }
     assert.deepEqual(errors, [], 'No browser runtime errors');
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({routes:inventory.total,
       contextualRoutes:inventory.contextualRoutes, supplementalRoutes:inventory.supplementalRoutes,
       widths, reports, errors}, null, 2));
-    console.log('OGE_BASICS_CONTEXTUAL_BROWSER_OK: all original 70 routes + division route and independent checkpoint; 320/360/1280; deep help, draft retention, diagnostic boundaries and hit targets.');
+    console.log('OGE_BASICS_CONTEXTUAL_BROWSER_OK: all original 70 routes + division route, independent checkpoint and Arzhenikov map; 320/360/1280; fraction touch at 320/390; deep help, draft retention, diagnostic boundaries and hit targets.');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

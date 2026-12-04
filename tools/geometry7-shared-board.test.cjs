@@ -5,27 +5,93 @@ const {resolve}=require('node:path');
 const {JSDOM}=require('jsdom');
 const {test}=require('node:test');
 const ROOT=resolve(__dirname,'..');
-function fixture(){
- const dom=new JSDOM(readFileSync(resolve(ROOT,'trainers/atanasyan-grade7.html'),'utf8'),{url:'https://local.example/trainers/atanasyan-grade7.html',runScripts:'outside-only',pretendToBeVisual:true});
+function fixture(scope = ''){
+ const dom=new JSDOM(readFileSync(resolve(ROOT,'trainers/atanasyan-grade7.html'),'utf8'),{url:'https://local.example/trainers/atanasyan-grade7.html'+scope,runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window;w.TextEncoder=TextEncoder;w.HTMLElement.prototype.scrollIntoView=()=>{};
  let config;w.MathExamBoard={register:c=>{config=c;return {destroy(){}};}};
  Object.defineProperty(w,'localStorage',{get(){throw Error('Private storage access');}});
- for(const p of ['geometry-course/textbook/assets/math-text.js','geometry-course/textbook/assets/planar-viewer.js','geometry-course/textbook/assets/grade7-board-engine.js','geometry-course/textbook/assets/grade7-board-session.js'])w.eval(readFileSync(resolve(ROOT,p),'utf8'));
- const bundle=w.JSON.parse(readFileSync(resolve(ROOT,'geometry-course/textbook/data/course.json'),'utf8'));
+ for(const p of ['geometry-course/textbook/assets/math-text.js','geometry-course/textbook/assets/planar-viewer.js','geometry-course/textbook/assets/grade7-board-engine.js','geometry-course/textbook/assets/additional-lessons.js','assets/geometry-step-views.js','geometry-course/textbook/assets/grade7-board-session.js'])w.eval(readFileSync(resolve(ROOT,p),'utf8'));
+ let bundle=w.JSON.parse(readFileSync(resolve(ROOT,'geometry-course/textbook/data/course.json'),'utf8'));
+ if(new URL(w.location.href).searchParams.get('scope')==='book'){
+  for(const f of ['area-lessons','area-similarity-lessons','midpoint-lessons','circle-lessons']){
+   const unit=w.JSON.parse(readFileSync(resolve(ROOT,'geometry-course/textbook/data/'+f+'.json'),'utf8'));
+   bundle=w.GeometryAdditionalLessons.append(bundle,unit);
+  }
+ }
  const app=w.AtanasyanGrade7Board.boot(bundle,w.document.getElementById('textbook-app'));
  return {dom,w,app,get config(){return config;},close(){app.app.destroy();app.session.destroy();w.close();}};
 }
-test('grade 7 textbook: all 619 cards, private isolation, catalog and reasoning round trip',()=>{
+test('grade 7 textbook: 619 previous plus 136 chapter V cards, private isolation, catalog and reasoning round trip',()=>{
  const f=fixture();try{
- assert.equal(f.app.app.coverage.available,619);assert.equal(f.app.app.issues.length,0);
+ assert.equal(f.app.app.coverage.available,755);assert.equal(f.app.app.issues.length,0);
+ const raw=JSON.parse(readFileSync(resolve(ROOT,'geometry-course/textbook/data/course.json'),'utf8'));
+ assert.equal(raw.lessons.filter(x=>['I','II','III','IV','7 класс · повышенная трудность'].includes(x.source.chapter)).length,619);
+ assert.equal(raw.lessons.filter(x=>x.source.chapter==='V').length,136);
+ assert.equal(f.app.app.coverage.availableExercises,461);
+ assert.equal(f.app.app.coverage.availableTheoryPoints,45);
+ assert.equal(f.app.app.open('atanasyan-7-9-main-462-part-1'),false);
  let s=f.config.getState();assert.equal(s.lessonId,null);assert(f.w.__atanasyanGrade7Board.validateState(s));
  const search=f.w.document.getElementById('catalog-search');search.value='161';search.dispatchEvent(new f.w.Event('input',{bubbles:true}));s=f.config.getState();f.config.applyState(s);assert.deepEqual(JSON.parse(JSON.stringify(f.config.getState())),JSON.parse(JSON.stringify(s)));
- for(const id of ['atanasyan-7-9-main-92-part-1','atanasyan-7-9-main-161-part-1','atanasyan-7-9-main-223-part-1']){
+ for(const id of ['atanasyan-7-9-main-92-part-1','atanasyan-7-9-main-161-part-1','atanasyan-7-9-main-223-part-1','atanasyan-7-9-main-331-part-1','atanasyan-7-9-main-412-part-1','atanasyan-7-9-main-461-part-1']){
  assert(f.app.app.open(id),id);const input=f.w.document.getElementById('final-answer');input.value='Синтетическое рассуждение: равные стороны.';input.dispatchEvent(new f.w.Event('input',{bubbles:true}));
  s=f.config.getState();assert(f.w.__atanasyanGrade7Board.validateState(s),JSON.stringify(s));f.config.applyState(s);assert.deepEqual(JSON.parse(JSON.stringify(f.config.getState())),JSON.parse(JSON.stringify(s)));
  }
  }finally{f.close();}
 });
+test('personal textbook opens the current exercise on the board', async () => {
+ const dom = new JSDOM(readFileSync(resolve(ROOT,'geometry-course/textbook/index.html'),'utf8'), {
+  url:'https://local.example/geometry-course/textbook/', runScripts:'outside-only'
+ });
+ try {
+  const w = dom.window;
+  w.eval(readFileSync(resolve(ROOT,'assets/geometry-step-views.js'),'utf8'));
+  const link = w.document.getElementById('textbook-board-link');
+  const destination = () => new URL(link.href).searchParams.get('trainer');
+  assert.equal(destination(), '/geometry-course/textbook/');
+  w.history.replaceState(null, '', '#atanasyan-7-9-main-841-part-1');
+  w.document.getElementById('textbook-app').replaceChildren(w.document.createElement('article'));
+  await new Promise(resolve => w.setTimeout(resolve,0));
+  assert.equal(destination(), '/geometry-course/textbook/#atanasyan-7-9-main-841-part-1');
+ } finally { dom.window.close(); }
+});
+
+test('whole textbook mirrors grade 8 drafts and filtered catalog pages into another window', () => {
+ const teacher = fixture('?scope=book');
+ const pupil = fixture('?scope=book');
+ try {
+  const book = JSON.parse(readFileSync(resolve(ROOT,'geometry-course/textbook/data/course.json'),'utf8'));
+  const supplements=['area-lessons','area-similarity-lessons','midpoint-lessons','circle-lessons'].map(f=>JSON.parse(readFileSync(resolve(ROOT,'geometry-course/textbook/data/'+f+'.json'),'utf8')).lessons.length);
+  assert.equal(teacher.app.app.coverage.available, book.lessons.length+supplements.reduce((a,b)=>a+b,0));
+  assert.equal(teacher.app.app.coverage.availableExercises,925);
+  assert.equal(teacher.app.app.issues.length, 0);
+  const mirror = () => {
+   const snapshot = JSON.stringify(teacher.config.getState());
+   pupil.config.applyState(pupil.w.JSON.parse(snapshot));
+   assert.deepEqual(JSON.parse(JSON.stringify(pupil.config.getState())), JSON.parse(snapshot));
+  };
+  const doc = teacher.w.document;
+  const search = doc.getElementById('catalog-search');
+  search.value = 'окружность';
+  search.dispatchEvent(new teacher.w.Event('input',{bubbles:true}));
+  doc.querySelector('[data-catalog-ready] nav button:last-child').click();
+  assert.equal(teacher.config.getState().catalog.readyPage, 1);
+  mirror();
+  for (const n of [462, 488, 823, 841, 842, 878, 925]) {
+   const id = 'atanasyan-7-9-main-'+n+'-part-1';
+   assert(teacher.app.app.open(id), id);
+   const draft = doc.getElementById('final-answer');
+   draft.value = 'Моя запись к задаче №'+n;
+   draft.dispatchEvent(new teacher.w.Event('input',{bubbles:true}));
+   mirror();
+   assert.equal(pupil.w.document.getElementById('final-answer').value, draft.value);
+   assert.equal(pupil.config.getState().lessonId,id);
+  }
+  const invalid = pupil.w.JSON.parse(JSON.stringify(teacher.config.getState()));
+  invalid.lessonId = 'unpublished-card';
+  assert.equal(pupil.w.__atanasyanGrade7Board.validateState(invalid), false);
+ } finally { teacher.close(); pupil.close(); }
+});
+
 test('all native entries and board metadata are complete',()=>{
  const catalog=JSON.parse(readFileSync(resolve(ROOT,'geometry-course/board/catalog.json')));assert.equal(catalog.length,70);assert.equal(new Set(catalog.map(x=>x.id)).size,70);
  for(const x of catalog){const text=readFileSync(resolve(ROOT,'geometry-course/trainers/'+x.id+'.html'),'utf8');assert(text.includes('/geometry-course/board/native-session.js'));assert(text.includes('/geometry-course/board/learning-support.js'));assert(!/addEventListener\(['"](?:mousedown|touchstart)/.test(text),'All '+x.id+' canvas input uses captured pointer events');}
