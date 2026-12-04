@@ -10,6 +10,7 @@
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body><header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></header><main>
+<p id="saveMode" role="status" hidden></p>
 <div class="screen"><div class="context">Профиль ЕГЭ · Первая часть · №2</div><h1>Куда повернуть после точки B?</h1>
 <details class="card" id="gapPanel"><summary>Найти пробел по номеру ЕГЭ · №1–12</summary>
 <label for="gapTopic">Что на уроке вызвало трудность?</label><select id="gapTopic" style="width:100%"><option value="1">№1 · Углы</option><option value="2">№2 · Векторы</option><option value="3">№3 · Объём</option><option value="4">№4 · Простая вероятность</option><option value="5">№5 · Сложная вероятность</option><option value="6">№6 · Уравнения</option><option value="7">№7 · Степени и дроби</option><option value="8">№8 · Производная</option><option value="9">№9 · Прикладные формулы</option><option value="10">№10 · Текстовые задачи</option><option value="11">№11 · Функции</option><option value="12">№12 · Экстремумы</option></select>
@@ -57,11 +58,44 @@ const skills=[
 ];
 const order=Object.keys(tasks),$=id=>document.getElementById(id);
 const attempt=new URLSearchParams(location.search).get('attempt')||'',storage='mathexam.rescue.vector.v1.'+(/^[a-z0-9-]{1,80}$/.test(attempt)?attempt:'default');
+let recordStore=null,isolated=false;
+let observedRevision=-1,observedSnapshot='{}';
+function showStorageMode(){
+ $('saveMode').hidden=false;
+ $('saveMode').textContent=recordStore
+   ?'Общее сохранение недоступно. Черновик и результаты останутся только в этой вкладке до её закрытия.'
+   :'Хранилище браузера недоступно. Перед закрытием или обновлением страницы перепишите решение.';
+}
+function isolateStorage(){
+ if(isolated)return;
+ isolated=true;
+ const previous=recordStore;
+ recordStore=null;
+ try{
+   const tab=sessionStorage;
+   tab.setItem(storage+'.tab-available','1');
+   if(tab.getItem(storage)===null){
+     let original;
+     try{original=previous?.getItem(storage)}catch{}
+     if(original!==null&&original!==undefined)tab.setItem(storage,original);
+   }
+   recordStore=tab;
+ }catch{}
+ showStorageMode();
+}
+try{recordStore=localStorage;recordStore.getItem(storage)}catch{isolateStorage()}
+if(!navigator.locks&&typeof indexedDB==='undefined')isolateStorage();
 function readRecords(){
- try {
-   const saved=JSON.parse(localStorage.getItem(storage)||'{}');
-   return saved && typeof saved==='object' && !Array.isArray(saved) ? saved : {};
- } catch { return null; }
+ if(!recordStore)return null;
+ try{
+   const raw=recordStore.getItem(storage)||'{}';
+   const saved=JSON.parse(raw);
+   if(!saved||typeof saved!=='object'||Array.isArray(saved))return {};
+   const revision=Number(saved.writerRevision)||0;
+   if(revision<observedRevision)return JSON.parse(observedSnapshot);
+   observedRevision=revision;observedSnapshot=raw;
+   return saved;
+ }catch{return null}
 }
 let records=readRecords()||{};
 const lastStored=new Map(Object.entries(records).map(([key,value])=>[key,JSON.stringify(value)]));
@@ -110,28 +144,42 @@ function compatible(saved,expected){
 }
 let writerDatabase;
 function queueCommit(commit){
- function databaseLock(){
-   if(typeof indexedDB==='undefined'){commit();return}
+ function privateTurn(){
+   isolateStorage();
+   commit();
+ }
+ function databaseTurn(hasWebLock){
+   const otherwise=hasWebLock?()=>commit():privateTurn;
+   if(typeof indexedDB==='undefined'){otherwise();return}
    if(!writerDatabase){
      writerDatabase=new Promise(resolve=>{
        let request;
        try{request=indexedDB.open('mathexam.rescue.vector.writes',1)}catch{resolve(null);return}
        request.onupgradeneeded=()=>request.result.createObjectStore('writers');
        request.onsuccess=()=>resolve(request.result);
-       request.onerror=()=>resolve(null);
+       request.onerror=request.onblocked=()=>resolve(null);
      });
    }
-   writerDatabase.then(db=>{
-     if(!db){commit();return}
-     try{
-       const transaction=db.transaction('writers','readwrite');
-       const turn=transaction.objectStore('writers').put(0,'current');
-       turn.onsuccess=commit;transaction.onabort=commit;
-     }catch{commit()}
+   return writerDatabase.then(db=>{
+     if(!db){otherwise();return}
+     return new Promise(resolve=>{
+       try{
+         const transaction=db.transaction('writers','readwrite');
+         const writers=transaction.objectStore('writers');
+         const turn=writers.get(storage);
+         turn.onsuccess=()=>{
+           const updated=commit(turn.result,true);
+           if(updated)writers.put(updated,storage);
+         };
+         transaction.oncomplete=()=>resolve();
+         transaction.onabort=()=>{otherwise();resolve()};
+       }catch{otherwise();resolve()}
+     });
    });
  }
- if(navigator.locks)navigator.locks.request(storage,commit).catch(databaseLock);
- else databaseLock();
+ if(isolated){commit();return}
+ if(navigator.locks)navigator.locks.request(storage,()=>databaseTurn(true)).catch(()=>databaseTurn(false));
+ else databaseTurn(false);
 }
 function applyWrite(saved,change){
  const next=JSON.parse(change.next);
@@ -147,24 +195,31 @@ function applyWrite(saved,change){
 }
 function scheduleWrite(key,change){
  pendingSaves.add(key);
- const commit=()=>{
+ const source=recordStore;
+ const commit=(prior,transactional=false)=>{
    if(!pendingSaves.delete(key))return;
-   const latest=readRecords();
-   if(!latest)return;
+   const local=readRecords();
+   if(!local)return;
+   const oldRevision=Number(prior?.writerRevision)||0;
+   const latest=prior&&oldRevision>(Number(local.writerRevision)||0)?prior:local;
    try{
-     // Another tab may already have replayed this write after a reload.
-     const stillPending=localStorage.getItem(key)!==null;
-     if(stillPending){
+     // A fallback transaction reads the committed document, even when localStorage in
+     // this renderer has not received the other tab's just-written diagnostic yet.
+     if(recordStore!==source||source.getItem(key)!==null){
        const updated=applyWrite(latest[change.scope],change);
        if(updated!==latest[change.scope]){
-         latest[change.scope]=updated;localStorage.setItem(storage,JSON.stringify(latest));
+         latest[change.scope]=updated;
+         latest.writerRevision=Math.max(Number(latest.writerRevision)||0,oldRevision)+1;
        }
      }
-     localStorage.removeItem(key);
+     const snapshot=JSON.stringify(latest);
+     if(recordStore.getItem(storage)!==snapshot)recordStore.setItem(storage,snapshot);
+     observedRevision=Number(latest.writerRevision)||0;observedSnapshot=snapshot;
+     recordStore.removeItem(key);
    }catch{return}
    syncSaved(latest);
+   if(transactional)return latest;
  };
- // Only the persistent read/compare/write is asynchronous. Classroom feedback is immediate.
  queueCommit(commit);
 }
 function save(scope=id,navigation=false){
@@ -173,17 +228,25 @@ function save(scope=id,navigation=false){
  const key=writePrefix+Date.now()+'.'+writerId+'.'+String(sequence++).padStart(8,'0');
  const change={scope,expected,next};
  if(records[scope]?.parts){change.part=records[scope].stage;change.navigation=navigation}
- try{localStorage.setItem(key,JSON.stringify(change))}catch{return}
+ if(!recordStore)return;
+ const message=JSON.stringify(change);
+ try{recordStore.setItem(key,message)}
+ catch{
+   isolateStorage();
+   try{recordStore?.setItem(key,message)}
+   catch{recordStore=null;showStorageMode();return}
+ }
+ if(!recordStore)return;
  lastStored.set(scope,next);
  scheduleWrite(key,change);
 }
 function resumeWrites(){
  // Retain the last keystroke or confirmed answer even when its tab closes before its lock runs.
  let keys;
- try{keys=Object.keys(localStorage).filter(key=>key.startsWith(writePrefix)).sort()}catch{return}
+ try{keys=Object.keys(recordStore||{}).filter(key=>key.startsWith(writePrefix)).sort()}catch{return}
  for(const key of keys){
    let change;
-   try{change=JSON.parse(localStorage.getItem(key))}catch{continue}
+   try{change=JSON.parse(recordStore.getItem(key))}catch{continue}
    if(!change||typeof change.next!=='string'||!(order.includes(change.scope)||/^probe(?:[1-9]|1[0-2])$/.test(change.scope)))continue;
    try{
      const updated=applyWrite(records[change.scope],change);
@@ -201,7 +264,7 @@ function protectInput(name,eventName,activeScope){
    return handle.call(node,event);
  };
 }
-window.addEventListener('storage',event=>{if(event.key===storage)syncSaved()});
+window.addEventListener('storage',event=>{if(!isolated&&event.key===storage)syncSaved()});
 const initial=()=>({idea:'',first:'',ideaFrozen:false,keyBeforeAnswer:false,raw:'',tries:0,stage:0,repair:false,inSteps:false,assisted:false,model:false,key:false,done:false,solo:false,feedback:'',fixed:[]});
 let id,t,s;
 function num(v){const raw=v.trim().replaceAll('−','-').replace(',','.');if(raw.length>120)return null;let m=raw.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);if(m){const d=BigInt(m[2]);return d?[BigInt(m[1]),d]:null}m=raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);if(!m)return null;const frac=m[3]??m[4]??'',whole=m[2]??'0';return [BigInt((m[1]==='-'?'-':'')+whole+frac),10n**BigInt(frac.length)]}
