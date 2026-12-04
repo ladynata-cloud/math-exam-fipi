@@ -198,6 +198,15 @@ def check_private(browser,content):
         expect(tab.locator('#gapForm')).to_be_hidden()
         assert tab.evaluate("(k)=>JSON.parse(sessionStorage.getItem(storage))[k].parts.entry.first",'probe'+str(topic))==value
         assert tab.evaluate("()=>localStorage.getItem(storage)") is None
+    with b.expect_popup() as opened:
+        b.evaluate("window.open(location.href,'_blank')")
+    pupil=opened.value
+    expect(pupil.locator('#saveMode')).to_contain_text('только в этой вкладке')
+    expect(pupil.locator('#gapForm')).to_be_visible()
+    assert not pupil.evaluate("Object.values(sessionStorage).some(v=>v.includes('Первый ход номера 2'))")
+    pupil.close()
+    expect(b.locator('#gapForm')).to_be_hidden()
+    assert b.evaluate("JSON.parse(sessionStorage.getItem(storage)).probe2.parts.entry.idea")=='Первый ход номера 2'
     ctx.close()
     ctx=browser.new_context()
     ctx.route('**/*',lambda route:route.fulfill(body=content,content_type='text/html'))
