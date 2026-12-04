@@ -80,6 +80,76 @@ const byId = id => document.getElementById(id);
 const articles = [...document.querySelectorAll('article')];
 const picks = [...document.querySelectorAll('[data-page]')];
 const storageKey = 'mathexam.profile18.preimages.session.v1';
+
+// Reloading a file can create a new storage origin in the same browser tab.
+function offlineEntryDraft() {
+  try { return location.protocol === 'file:' ? history.state?.[storageKey] : null; }
+  catch { return null; }
+}
+function rememberOfflineEntry(raw) {
+  if (location.protocol !== 'file:') return;
+  try {
+    const entry = {...history.state};
+    if (raw === null) delete entry[storageKey];
+    else entry[storageKey] = raw;
+    history.replaceState(entry, '');
+  } catch { /* The tab can still use its regular session storage. */ }
+}
+let tabRevision = 0, wroteDraft = false, clearedOnDeparture = false;
+const clearOrderKey = storageKey + '.clearedAt';
+function orderOf(record) {
+  return Number.isSafeInteger(record?.revision) && record.revision >= 0 ? record.revision : 0;
+}
+function nextRevision() {
+  tabRevision = Math.max(Date.now(), tabRevision + 1);
+  return tabRevision;
+}
+function loadNewest(area, valid) {
+  function decode(raw) {
+    if (!raw) return null;
+    try { const value = JSON.parse(raw); return valid(value) ? value : null; }
+    catch { return null; }
+  }
+  const current = decode(area.getItem(storageKey));
+  const backup = decode(offlineEntryDraft());
+  const clearedAt = location.protocol === 'file:' ? history.state?.[clearOrderKey] || 0 : 0;
+  const item = backup && (!current || orderOf(backup) > orderOf(current)) ? backup : current;
+  tabRevision = Math.max(orderOf(item), clearedAt);
+  if (!item || (clearedAt && orderOf(item) <= clearedAt)) return null;
+  area.setItem(storageKey, JSON.stringify(item));
+  wroteDraft = true;
+  return item;
+}
+function storeSnapshot(area, data) {
+  const raw = JSON.stringify({...data, revision: nextRevision()});
+  area.setItem(storageKey, raw);
+  wroteDraft = true;
+  clearedOnDeparture = false;
+  rememberOfflineEntry(raw);
+}
+function clearSnapshot() {
+  const revision = nextRevision();
+  if (location.protocol === 'file:') {
+    try {
+      const entry = {...history.state, [clearOrderKey]:revision};
+      delete entry[storageKey];
+      history.replaceState(entry, '');
+    } catch {}
+  }
+  try { sessionStorage.removeItem(storageKey); } catch {}
+  wroteDraft = false;
+}
+if (location.protocol === 'file:') {
+  window.addEventListener('beforeunload', () => {
+    try {
+      if (wroteDraft && sessionStorage.getItem(storageKey) === null) {
+        clearedOnDeparture = true;
+        clearSnapshot();
+      }
+    } catch { /* A denied getter never grants access to the offline backup. */ }
+  });
+}
+
 let storage, saved = {};
 function storageUnavailable() {
   storage = null;
@@ -87,10 +157,8 @@ function storageUnavailable() {
 }
 try {
   storage = window.sessionStorage;
-  const raw = storage.getItem(storageKey);
-  if (raw) {
-    try { saved = JSON.parse(raw) || {}; } catch { saved = {}; }
-  }
+  saved = loadNewest(storage, value => value && typeof value === 'object' && !Array.isArray(value)) || {};
+  // The initial access check also covers a browser which allows reads but denies writes.
   storage.setItem(storageKey,JSON.stringify(saved));
 } catch { storageUnavailable(); }
 const states = {};
@@ -105,7 +173,9 @@ function save() {
   if (!storage) return;
   const values = {};
   document.querySelectorAll('input[id],select[id],textarea[id]').forEach(field => { values[field.id] = field.value; });
-  try { storage.setItem(storageKey,JSON.stringify({active,values,states})); }
+  try {
+    storeSnapshot(storage, {active,values,states});
+  }
   catch { storageUnavailable(); }
 }
 picks.forEach(button => button.addEventListener('click',() => {
@@ -222,6 +292,6 @@ byId('resetLesson').addEventListener('click',() => {
   draw();
   byId('newLesson').open=false;
   show('demo',true);
-  save();
+  clearSnapshot();
 });
 </script></body></html>

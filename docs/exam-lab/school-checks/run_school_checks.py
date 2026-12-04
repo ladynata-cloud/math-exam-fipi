@@ -9,6 +9,7 @@ import sys
 TEST_PAGES = {
     'test_profile13.py':'profile13.html',
     'test_preimages.py':'../docs/exam-lab/profile18-preimages.html',
+    'test_critical_levels_tab.py':'../docs/exam-lab/profile18-critical-levels.html',
     'test_first_move.py':'first-move.html',
     'test_profile14.py':'profile14.html',
     'test_profile17.py':'profile17.html',

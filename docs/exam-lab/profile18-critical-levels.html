@@ -48,7 +48,7 @@
 <button class="secondary" id="hintBtn">Нужна подсказка</button><div id="hint" class="hint" role="status" hidden></div>
 <div id="graphBox" hidden><h2>Исследуй график</h2><svg id="graph" viewBox="0 0 340 220" role="img" aria-label="График функции и горизонтальная прямая"></svg><label for="aSlider">Высота горизонтали a: <output id="aValue"></output></label><input id="aSlider" type="range" min="-1" max="12" step="1" value="2"><p class="small">Пустой кружок означает исключённую точку. График помогает предположить, но не заменяет доказательство.</p></div>
 <div id="proofBox" hidden><h2>3. Обоснуй результат</h2><label for="proof">Почему других критических уровней нет? Что происходит на каждом из найденных уровней?</label><textarea id="proof" placeholder="Запиши рассуждение своими словами"></textarea><button class="secondary" id="solutionBtn">Сверить с эталоном (помощь)</button><p id="solution" class="hint" hidden></p><p class="small">Текст доказательства проверяет преподаватель. Автоматическая проверка подтверждает только уровни и числа корней.</p></div></section>
-<section><h2>Твоя самостоятельность</h2><p id="progress" class="status" aria-live="polite"></p><p class="small">Результаты только на время открытой страницы, без отправки данных. Числа и уровни оцениваются отдельно от письменного обоснования. Помощь после проверки чисел не меняет историю этой проверки; черновик не означает верное доказательство.</p></section>
+<section><h2>Твоя самостоятельность</h2><p id="progress" class="status" aria-live="polite"></p><p class="small"><span id="draftInfo">Черновик и история подсказок сохраняются при обновлении и возврате в этой вкладке.</span> Ответы на сайт не отправляются. Числа и уровни оцениваются отдельно от письменного обоснования. Помощь после проверки чисел не меняет историю этой проверки; черновик не означает верное доказательство.</p><details><summary>Новая работа</summary><p>Можно очистить все три задачи в этой вкладке.</p><button type="button" class="secondary" id="resetDraft">Начать заново</button></details></section>
 <p><a href="profile18-preimages.html">Следующая лаборатория · Сколько корней вернёт замена?</a></p>
 </main><script>
 'use strict';
@@ -64,11 +64,12 @@ function rootCount(t,a){if(a<0)return 0;const rad=a===0?[t.k]:[t.k+a,t.k-a];cons
 function parseLevels(s){const parts=s.trim().split(/[;\s,]+/);if(!s.trim()||parts.some(p=>! /^-?\d+$/.test(p)))return null;const n=parts.map(Number);if(n.some(x=>!Number.isSafeInteger(x))||new Set(n).size!==n.length)return null;return n.sort((a,b)=>a-b)}
 function equal(a,b){return a!==null&&a.length===b.length&&a.every((v,i)=>v===b[i])}
 function draw(){const t=T(),a=Number($('aSlider').value),X=x=>170+x*24,Y=y=>194-y*12;const pts=Array.from({length:401},(_,i)=>-6.5+i*13/400).map((x,i)=>(i?'L':'M')+X(x).toFixed(2)+' '+Y(Math.abs((x-t.h)**2-t.k)).toFixed(2)).join(' ');let grid='';for(let x=-6;x<=6;x+=2)grid+=`<text x="${X(x)}" y="210" text-anchor="middle">${x}</text>`;for(let y=0;y<=12;y+=2)grid+=`<line x1="10" x2="330" y1="${Y(y)}" y2="${Y(y)}" stroke="#e3e9ef"/><text x="13" y="${Y(y)-2}">${y}</text>`;const hole=t.hole===null?'':`<circle cx="${X(t.hole)}" cy="${Y(Math.abs((t.hole-t.h)**2-t.k))}" r="5" fill="white" stroke="#b54032" stroke-width="2.5"/>`;$('graph').innerHTML=`<defs><clipPath id="plot"><rect x="10" y="10" width="320" height="196"/></clipPath></defs><g font-size="10" fill="#40556a">${grid}</g><g clip-path="url(#plot)"><path d="M10 ${Y(0)}H330M${X(0)} 10V206" stroke="#8799aa" fill="none"/><path d="${pts}" fill="none" stroke="#145d6a" stroke-width="2.5"/><path d="M10 ${Y(a)}H330" stroke="#b76b04" stroke-width="2"/>${hole}</g>`;$('aValue').textContent=a;}
-function save(){S().levels=$('levels').value;S().proof=$('proof').value;S().counts=[...$('counts').querySelectorAll('input')].map(x=>x.value)}
+function save(){S().height=$('aSlider').value;S().levels=$('levels').value;S().proof=$('proof').value;S().counts=[...$('counts').querySelectorAll('input')].map(x=>x.value)}
 function progress(){ $('progress').textContent=state.map((s,i)=>`${i+1}: Числа и уровни: ${s.countOK?(s.countHelp?'решено с помощью':s.firstLevel&&s.firstCount?'верно с первой содержательной попытки без запроса подсказки':'исправлено после обратной связи, без запроса подсказки'):'ещё не завершено'}; Обоснование: ${s.reveal?'эталон открыт; самостоятельность не подтверждена':s.proof.trim()?'черновик, нужна проверка учителя':'не написано'}; подсказок/разборов: ${s.help+Number(Boolean(s.rootHelp))}`).join('\n'); }
-function render(){const t=T(),s=S();$('name').textContent=t.name;$('formula').textContent=t.formula;$('domain').textContent=t.hole===null?'x — любое действительное число.':'Дополнительное ограничение: x ≠ '+t.hole+'.';$('levels').value=s.levels;$('levels').disabled=s.levelOK;$('checkLevels').disabled=s.levelOK;$('levelStatus').textContent=s.feedback;$('countStage').hidden=!s.levelOK;$('counts').replaceChildren();t.rows.forEach((r,i)=>{const l=document.createElement('label');l.htmlFor='r'+i;l.textContent=r;const e=document.createElement('input');e.type='text';e.inputMode='numeric';e.id='r'+i;e.value=s.counts[i]||'';e.disabled=s.countOK;$('counts').append(l,e)});$('checkCounts').disabled=s.countOK;$('countStatus').textContent=s.countFeedback;$('proofBox').hidden=!s.countOK;$('proof').value=s.proof;$('solution').hidden=!s.reveal;$('solution').textContent=s.reveal?t.proof:'';$('hint').hidden=!s.help;$('hint').textContent=s.help?hintText(t,s):'';$('graphBox').hidden=!(idx===0||s.help>0);$('aSlider').value=2;draw();[...$('nav').children].forEach((b,i)=>b.setAttribute('aria-current',i===idx?'true':'false'));renderRootPractice();progress()}
+function render(){const t=T(),s=S();$('name').textContent=t.name;$('formula').textContent=t.formula;$('domain').textContent=t.hole===null?'x — любое действительное число.':'Дополнительное ограничение: x ≠ '+t.hole+'.';$('levels').value=s.levels;$('levels').disabled=s.levelOK;$('checkLevels').disabled=s.levelOK;$('levelStatus').textContent=s.feedback;$('countStage').hidden=!s.levelOK;$('counts').replaceChildren();t.rows.forEach((r,i)=>{const l=document.createElement('label');l.htmlFor='r'+i;l.textContent=r;const e=document.createElement('input');e.type='text';e.inputMode='numeric';e.id='r'+i;e.value=s.counts[i]||'';e.disabled=s.countOK;$('counts').append(l,e)});$('checkCounts').disabled=s.countOK;$('countStatus').textContent=s.countFeedback;$('proofBox').hidden=!s.countOK;$('proof').value=s.proof;$('solution').hidden=!s.reveal;$('solution').textContent=s.reveal?t.proof:'';$('hint').hidden=!s.help;$('hint').textContent=s.help?hintText(t,s):'';$('graphBox').hidden=!(idx===0||s.help>0);$('aSlider').value=s.height??2;draw();[...$('nav').children].forEach((b,i)=>b.setAttribute('aria-current',i===idx?'true':'false'));renderRootPractice();progress()}
 function renderRootPractice(){
   const available=idx===1&&(S().rootOffered||S().countOK);
+  $('rootOffer').setAttribute('aria-expanded',String(Boolean(S().rootHelp)));
   $('rootOffer').hidden=!available||Boolean(S().rootHelp);
   $('rootRepair').hidden=idx!==1||!S().rootHelp;
 }
@@ -80,6 +81,14 @@ $('rootOffer').onclick=()=>{
   progress();
   $('rootChoices').querySelector('button').focus();
 };
+function showRemovedPoint(){
+  $('forbiddenPoint').setAttribute('fill','white');
+  $('forbiddenPoint').setAttribute('r','7');
+  $('rootRepair').querySelector('svg').setAttribute('aria-label','Точка 2 выколота. Три остальные точки по-прежнему входят в множество корней.');
+  $('rootChoices').querySelectorAll('button').forEach(item=>{item.disabled=true});
+  $('rootMessage').textContent='Точка 2 выколота. Точка −2 остаётся: ограничение задано для x, а не для x². Вернись к таблице или попробуй новый случай.';
+  $('rootTransfer').hidden=false;
+}
 $('rootChoices').onclick=event=>{
   const button=event.target.closest('button[data-point]');
   if(!button||button.disabled)return;
@@ -89,12 +98,7 @@ $('rootChoices').onclick=event=>{
       :'Эта точка даёт квадрат 14. Какое именно значение x запрещено в условии?';
     return;
   }
-  $('forbiddenPoint').setAttribute('fill','white');
-  $('forbiddenPoint').setAttribute('r','7');
-  $('rootRepair').querySelector('svg').setAttribute('aria-label','Точка 2 выколота. Три остальные точки по-прежнему входят в множество корней.');
-  $('rootChoices').querySelectorAll('button').forEach(item=>{item.disabled=true});
-  $('rootMessage').textContent='Точка 2 выколота. Точка −2 остаётся: ограничение задано для x, а не для x². Вернись к таблице или попробуй новый случай.';
-  $('rootTransfer').hidden=false;
+  showRemovedPoint();
   $('transferLevel').focus();
 };
 $('checkTransfer').onclick=()=>{
@@ -120,5 +124,158 @@ $('checkTransfer').onclick=()=>{
 function hintText(t,s){if(s.help===1)return s.levelOK?'Считай решения каждой ветви отдельно. На нулевом уровне они совпадают. Проверь запрещённый x.':'Посмотри, где горизонталь впервые встречает график, где ветви сливаются и где есть пустой кружок.';if(s.help===2)return 'Для a > 0 получаем (x − h)² = k + a или (x − h)² = k − a. Проверь знак каждого правого выражения. Для a = 0 ветви совпадают.';return t.hole===null?'Сравни a с 0 и k; у уравнения t² = q число корней зависит от знака q.':'Кроме 0 и k проверь уровень |(x₀ − h)² − k| для запрещённого x₀. Если два уровня совпали, проверяй их вместе.'}
 function checkLevels(){const s=S(),t=T();save();if(s.levelOK)return;const p=parseLevels(s.levels);if(!p){s.feedback='Введи разные целые числа через пробел или точку с запятой.';$('levelStatus').textContent=s.feedback;return}s.levelTry++;if(equal(p,t.crit)){s.levelOK=true;s.firstLevel=s.levelTry===1;s.feedback='Верно. Теперь проверь каждый промежуток и каждую границу.';render();$('r0').focus()}else{s.feedback=!p.includes(0)?'Проверь наименьшее возможное значение модуля.':!p.includes(t.k)?'Проверь уровень, где квадрат во внутренней ветви обращается в нуль.':t.hole!==null&&!p.includes(Math.abs((t.hole-t.h)**2-t.k))?'При какой высоте горизонталь проходит через запрещённую точку?':'Есть лишний уровень или пропущена граница. Сравни все причины изменения числа корней.';$('levelStatus').textContent=s.feedback;}progress()}
 function checkCounts(){const s=S(),t=T();save();if(!s.levelOK||s.countOK)return;if(s.counts.some(x=>! /^[0-9]+$/.test(x.trim()))){s.countFeedback='Заполни все строки целыми неотрицательными числами.';$('countStatus').textContent=s.countFeedback;return}s.countTry++;const wrong=s.counts.findIndex((x,i)=>Number(x)!==rootCount(t,t.samples[i]));if(wrong===-1){s.countOK=true;s.countHelp=s.help+Number(Boolean(s.rootHelp));s.firstCount=s.countTry===1;s.countFeedback='Все числа верны. Осталось обосновать, почему других корней нет.';render();$('proof').focus()}else{const a=t.samples[wrong];if(idx===1&&a===5&&[2,4].includes(Number(s.counts[wrong]))){s.rootOffered=true;renderRootPractice()}s.countFeedback='Проверь строку «'+t.rows[wrong]+'». '+(a<0?'Модуль не бывает отрицательным.':a===0?'Две ветви совпадают: не считай один корень дважды.':t.hole!==null&&Math.abs((t.hole-t.h)**2-t.k)===a?'Один кандидат запрещён условием.':a===t.k?'При нулевом квадрате получается один кандидат, а не два.':'Определи знак каждой правой части после раскрытия модуля.');$('countStatus').textContent=s.countFeedback;$('r'+wrong).focus()}progress()}
-tasks.forEach((t,i)=>{const b=document.createElement('button');b.textContent='Задача '+(i+1);b.className='secondary';b.addEventListener('click',()=>{save();idx=i;render()});$('nav').append(b)});$('checkLevels').onclick=checkLevels;$('checkCounts').onclick=checkCounts;$('aSlider').oninput=draw;$('hintBtn').onclick=()=>{save();S().help++;render()};$('proof').oninput=()=>{S().proof=$('proof').value;progress()};$('solutionBtn').onclick=()=>{save();if(!S().reveal){S().reveal=true;S().help++}render()};render();
+tasks.forEach((t,i)=>{const b=document.createElement('button');b.textContent='Задача '+(i+1);b.className='secondary';b.addEventListener('click',()=>{save();idx=i;render()});$('nav').append(b)});$('checkLevels').onclick=checkLevels;$('checkCounts').onclick=checkCounts;$('aSlider').oninput=draw;$('hintBtn').onclick=()=>{save();S().help++;render()};$('proof').oninput=()=>{S().proof=$('proof').value;progress()};$('solutionBtn').onclick=()=>{save();if(!S().reveal){S().reveal=true;S().help++}render()};
+// The tab owns this draft. Entering the lesson in another browser session starts fresh.
+const draftKey = 'mathexam.profile18.critical-levels.tab.v1';
+
+// Reloading a file can create a new storage origin in the same browser tab.
+function offlineEntryDraft() {
+  try { return location.protocol === 'file:' ? history.state?.[draftKey] : null; }
+  catch { return null; }
+}
+function rememberOfflineEntry(raw) {
+  if (location.protocol !== 'file:') return;
+  try {
+    const entry = {...history.state};
+    if (raw === null) delete entry[draftKey];
+    else entry[draftKey] = raw;
+    history.replaceState(entry, '');
+  } catch { /* The tab can still use its regular session storage. */ }
+}
+let tabRevision = 0, wroteDraft = false, clearedOnDeparture = false;
+const clearOrderKey = draftKey + '.clearedAt';
+function orderOf(record) {
+  return Number.isSafeInteger(record?.revision) && record.revision >= 0 ? record.revision : 0;
+}
+function nextRevision() {
+  tabRevision = Math.max(Date.now(), tabRevision + 1);
+  return tabRevision;
+}
+function loadNewest(area, valid) {
+  function decode(raw) {
+    if (!raw) return null;
+    try { const value = JSON.parse(raw); return valid(value) ? value : null; }
+    catch { return null; }
+  }
+  const current = decode(area.getItem(draftKey));
+  const backup = decode(offlineEntryDraft());
+  const clearedAt = location.protocol === 'file:' ? history.state?.[clearOrderKey] || 0 : 0;
+  const item = backup && (!current || orderOf(backup) > orderOf(current)) ? backup : current;
+  tabRevision = Math.max(orderOf(item), clearedAt);
+  if (!item || (clearedAt && orderOf(item) <= clearedAt)) return null;
+  area.setItem(draftKey, JSON.stringify(item));
+  wroteDraft = true;
+  return item;
+}
+function storeSnapshot(area, data) {
+  const raw = JSON.stringify({...data, revision: nextRevision()});
+  area.setItem(draftKey, raw);
+  wroteDraft = true;
+  clearedOnDeparture = false;
+  rememberOfflineEntry(raw);
+}
+function clearSnapshot() {
+  const revision = nextRevision();
+  if (location.protocol === 'file:') {
+    try {
+      const entry = {...history.state, [clearOrderKey]:revision};
+      delete entry[draftKey];
+      history.replaceState(entry, '');
+    } catch {}
+  }
+  try { sessionStorage.removeItem(draftKey); } catch {}
+  wroteDraft = false;
+}
+if (location.protocol === 'file:') {
+  window.addEventListener('beforeunload', () => {
+    try {
+      if (wroteDraft && sessionStorage.getItem(draftKey) === null) {
+        clearedOnDeparture = true;
+        clearSnapshot();
+      }
+    } catch { /* A denied getter never grants access to the offline backup. */ }
+  });
+}
+
+const notice = $('draftInfo');
+const unavailable = 'Браузер не сохраняет черновик в этой вкладке. Для продолжения оставьте страницу открытой.';
+let resetting = false;
+function validRow(row, task) {
+  if (!row || typeof row !== 'object') return false;
+  const textFields = ['levels', 'proof', 'feedback', 'countFeedback'];
+  const flags = ['levelOK', 'countOK', 'firstLevel', 'firstCount', 'reveal'];
+  const count = n => Number.isSafeInteger(n) && n >= 0;
+  return textFields.every(key => typeof row[key] === 'string') &&
+    flags.every(key => typeof row[key] === 'boolean') &&
+    ['rootHelp', 'rootOffered'].every(key => row[key] === undefined || typeof row[key] === 'boolean') &&
+    ['levelTry', 'countTry', 'help'].every(key => count(row[key])) &&
+    (row.countHelp === null || count(row.countHelp)) &&
+    Array.isArray(row.counts) && row.counts.length <= task.rows.length &&
+    row.counts.every(value => typeof value === 'string') &&
+    (!row.levelOK || (row.levelTry > 0 && equal(parseLevels(row.levels), task.crit))) &&
+    (!row.countOK || (row.levelOK && row.countTry > 0 && row.countHelp !== null &&
+      row.counts.length === task.rows.length &&
+      row.counts.every((value, i) => /^\d+$/.test(value.trim()) && Number(value) === task.expected[i])));
+}
+function readDraft() {
+  try {
+    return loadNewest(sessionStorage, saved => saved && saved.version === 1 && Number.isInteger(saved.idx) && tasks[saved.idx] &&
+      Array.isArray(saved.rows) && saved.rows.length === tasks.length &&
+      saved.rows.every((row, i) => validRow(row, tasks[i])));
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) notice.textContent = unavailable;
+    return null;
+  }
+}
+function repairDraft() {
+  return {
+    removed: $('rootChoices').querySelector('[data-point="hole"]').disabled,
+    message: $('rootMessage').textContent,
+    level: $('transferLevel').value, mirror: $('transferMirror').value,
+    tries: transferTries, feedback: $('transferMessage').textContent,
+    finished: $('checkTransfer').disabled
+  };
+}
+function rememberDraft() {
+  if (resetting || clearedOnDeparture) return;
+  save();
+  try {
+    storeSnapshot(sessionStorage, {version:1, idx, rows:state, repair:repairDraft()});
+  } catch { notice.textContent = unavailable; }
+}
+function restoreRepair(saved) {
+  if (!state[1].rootHelp || !saved || typeof saved !== 'object') return;
+  transferTries = Number.isSafeInteger(saved.tries) && saved.tries >= 0 ? saved.tries : 0;
+  if (saved.removed === true) showRemovedPoint();
+  if (typeof saved.message === 'string') $('rootMessage').textContent = saved.message;
+  for (const [id, value] of [['transferLevel', saved.level], ['transferMirror', saved.mirror]]) {
+    if (typeof value === 'string') $(id).value = value;
+  }
+  if (typeof saved.feedback === 'string') $('transferMessage').textContent = saved.feedback;
+  if (saved.removed && saved.finished === true && transferTries > 0 &&
+      Number(saved.level) === 7 && Number(saved.mirror) === 5) {
+    for (const id of ['transferLevel','transferMirror','checkTransfer']) $(id).disabled = true;
+  }
+}
+const savedDraft = readDraft();
+if (savedDraft) {
+  idx = savedDraft.idx;
+  savedDraft.rows.forEach((row, i) => {
+    for (const key of [...Object.keys(state[i]), 'rootHelp', 'rootOffered', 'height']) {
+      if (Object.hasOwn(row, key)) state[i][key] = row[key];
+    }
+  });
+}
+render();
+if (savedDraft) restoreRepair(savedDraft.repair);
+document.addEventListener('input', rememberDraft);
+document.addEventListener('click', rememberDraft);
+window.addEventListener('pagehide', rememberDraft);
+$('resetDraft').onclick = () => {
+  if (!window.confirm('Начать заново и удалить черновики всех трёх задач в этой вкладке?')) return;
+  resetting = true;
+  try { clearSnapshot(); } catch { /* In-memory practice still resets. */ }
+  location.reload();
+};
+
 </script></body></html>

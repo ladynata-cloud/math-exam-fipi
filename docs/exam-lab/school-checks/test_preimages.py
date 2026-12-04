@@ -110,6 +110,28 @@ if __name__ == '__main__':
                 test(page,url,assisted)
                 assert not errors,errors
                 page.close()
+        # A downloaded file can acquire empty session storage on reload.
+        context = browser.new_context(offline=True, viewport={'width':390,'height':820})
+        tab = context.new_page()
+        tab.goto(url)
+        tab.evaluate("history.replaceState({otherLesson:17}, '')")
+        tab.locator('[data-page=transfer]').click()
+        tab.locator('#firstMove').fill('Сравню обе стороны от нуля.')
+        tab.locator('#transfer summary').first.click()
+        tab.add_init_script("sessionStorage.removeItem('mathexam.profile18.preimages.session.v1')")
+        tab.reload()
+        assert tab.locator('#transfer').is_visible()
+        assert tab.locator('#firstMove').input_value() == 'Сравню обе стороны от нуля.'
+        assert 'открыта помощь' in tab.locator('#transfer .status').inner_text()
+        other = context.new_page()
+        other.goto(url)
+        assert other.locator('#demo').is_visible() and not other.locator('#firstMove').input_value()
+        tab.locator('#newLesson summary').click()
+        tab.locator('#resetLesson').click()
+        tab.reload()
+        assert tab.locator('#demo').is_visible() and not tab.locator('#firstMove').input_value()
+        assert tab.evaluate('history.state.otherLesson') == 17
+        context.close()
         blocked=browser.new_page(offline=True)
         blocked.add_init_script("Object.defineProperty(window,'sessionStorage',{get(){throw Error('blocked')}})")
         blocked.goto(url)
