@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Сколько точек пересечения? · MathExam</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172e39;
+        --muted: #495e67;
+        --p: #075d54;
+        --bg: #f2f6f3;
+        --rule: #cdd9d2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font:
+          18px/1.48 system-ui,
+          sans-serif;
+        color: var(--ink);
+      }
+      header,
+      main {
+        width: min(860px, 100%);
+        margin: auto;
+        padding: 18px clamp(12px, 4vw, 32px);
+      }
+      header {
+        padding-bottom: 4px;
+        color: var(--p);
+        font-weight: 700;
+      }
+      .kicker {
+        font-size: 15px;
+      }
+      h1 {
+        font:
+          700 clamp(26px, 5vw, 41px) / 1.12 system-ui,
+          sans-serif;
+        margin: 5px 0 13px;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 12px 0 4px;
+      }
+      p {
+        margin: 8px 0;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button,
+      select {
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        background: white;
+        color: var(--ink);
+        padding: 9px 13px;
+        min-height: 44px;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--p);
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #b45405;
+        outline-offset: 3px;
+      }
+      input:not([type="range"]),
+      textarea {
+        border: 1px solid #849790;
+        padding: 9px;
+        border-radius: 7px;
+        max-width: 100%;
+        width: 16em;
+      }
+      input[type="range"] {
+        accent-color: var(--p);
+        width: min(400px, 90%);
+        height: 32px;
+        vertical-align: middle;
+      }
+      .card {
+        border: 1px solid var(--rule);
+        padding: clamp(12px, 3vw, 24px);
+        background: white;
+        border-radius: 13px;
+        margin: 12px 0;
+      }
+      label,
+      .label {
+        display: block;
+        margin: 8px 0 3px;
+        font-weight: 650;
+      }
+      .row {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .formula {
+        font:
+          1.2em Georgia,
+          serif;
+        color: #203b45;
+      }
+      .status {
+        border-left: 4px solid #bb702a;
+        padding: 5px 10px;
+        margin: 10px 0;
+      }
+      .status:empty {
+        display: none;
+      }
+      .secondary {
+        font-size: 16px;
+        color: var(--muted);
+      }
+      canvas {
+        max-width: 100%;
+        width: min(540px, 100%);
+        height: auto;
+        display: block;
+        margin: 10px auto;
+        background: #fbfcfb;
+        border: 1px solid var(--rule);
+      }
+      summary {
+        cursor: pointer;
+        padding: 6px 0;
+        color: var(--p);
+        font-weight: 650;
+      }
+      small {
+        font-size: 15px;
+      }
+      details ol {
+        padding-left: 1.4em;
+      }
+      a {
+        color: var(--p);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media print {
+        body {
+          background: white;
+          font-size: 13pt;
+        }
+        header,
+        main {
+          max-width: none;
+          padding: 5px;
+        }
+        .no-print,
+        button,
+        select {
+          display: none !important;
+        }
+        .card {
+          break-inside: avoid;
+        }
+        canvas {
+          width: 68mm;
+        }
+        details:not([open]) {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="https://mathexam.space/school/makarychev8/topics/diskriminant-korni/">MathExam · Дискриминант и корни</a>
+      <span class="kicker">/ Алгебра, 8 класс</span>
+    </header>
+    <main>
+      <h1>Сколько точек пересечения?</h1>
+      <noscript>
+        <p class="card">Для интерактивной проверки включите JavaScript. Первое задание можно решить на бумаге. Сколько общих точек у графиков y = x² и y = 2x − 1? Найдите их абсциссы.</p>
+      </noscript>
+      <label class="no-print" for="route">Задание</label
+      ><select id="route" class="no-print"></select>
+      <section class="card" id="work">
+        <p id="desc"></p>
+        <p class="formula" id="eq"></p>
+        <form id="form">
+          <div id="fields"></div>
+          <p class="row">
+            <button class="primary" id="check">Проверить</button
+            ><button type="button" id="hint">Подсказка</button>
+          </p>
+        </form>
+        <div id="message" class="status" aria-live="polite"></div>
+        <div id="plotbox" hidden>
+          <div id="slidebox" hidden>
+            <label for="slider"
+              >Свободный член <i>b</i> = <output id="val">−1</output></label
+            ><input
+              id="slider"
+              type="range"
+              min="-4"
+              max="4"
+              step="1"
+              value="-1"
+            />
+          </div>
+          <canvas
+            width="560"
+            height="400"
+            role="img"
+            aria-label="Чертёж функций"
+          ></canvas>
+          <p id="pictureText" class="secondary"></p>
+        </div>
+        <p id="math" hidden></p>
+        <p class="row">
+          <button id="next" class="primary" hidden>Дальше</button>
+        </p>
+      </section>
+      <details class="card">
+        <summary>Мои попытки</summary>
+        <div id="history"></div>
+        <p id="save" class="secondary"></p>
+      </details>
+      <details class="card">
+        <summary>Преподавателю · ход занятия и проверка</summary>
+        <p>
+          На одном устройстве журнал рассчитан на одного ученика. Каждая строка
+          сохраняет первую запись, число проверок, факт подсказки и итог.
+          Самостоятельное доказательство оценивает преподаватель.
+        </p>
+        <ol>
+          <li>
+            <b>0–8 минут.</b> Задание 1. Сначала попросите назвать действие,
+            которое свяжет два уравнения. Затем ученик прогнозирует число общих
+            точек и записывает их абсциссы.
+          </li>
+          <li>
+            <b>8–17.</b> Задание 2. Перед вычислениями спросите, что изменилось
+            у прямой и что осталось у параболы. Ученику, потерявшему ноль,
+            предложите проверить деление на переменную.
+          </li>
+          <li>
+            <b>17–30.</b> Задание 3. Дайте сдвинуть прямую на клетку вверх и
+            вниз от касания. Прежде чем открыть алгебраическую запись, попросите
+            объяснить, почему новый график не доказывает утверждение для любого
+            <i>b</i>.
+          </li>
+          <li>
+            <b>30–42.</b> Задание 4. После смены наклона попросите заново
+            выбрать первые действия и устно показать проверку каждого найденного
+            корня.
+          </li>
+          <li>
+            <b>42–50.</b> Обсудите решение одного задания двумя способами:
+            график и уравнение. Ученик объясняет, почему точка касания даёт
+            единственный корень.
+          </li>
+          <li>
+            <b>50–55.</b> Назначьте задание 5 домой и отложите задание 6 на
+            неделю. Перед повтором не напоминайте про выделение квадрата.
+            Запишите формулу ученика, проверку обратной подстановкой и объём
+            помощи.
+          </li>
+        </ol>
+        <p>
+          Критерии объяснения: приравнял значения функций, получил равносильное
+          уравнение, разобрал число решений, проверил координаты в обоих
+          уравнениях. Записанные числа подтверждают только числовую часть.
+        </p>
+        <p>
+          Источник предметной идеи — сравнение прямых в рецензии к курсу
+          Макарычева. Задания с изменённым наклоном и сдвигом параболы
+          подготовлены для этого занятия.
+          <a
+            href="https://github.com/ladynata-cloud/math-exam-fipi/pull/808#issuecomment-7321610178"
+            >Рецензия к курсу</a
+          >
+        </p>
+      </details>
+    </main>
+    <script>
+      "use strict";
+      const q = (id) => document.getElementById(id),
+        minus = (x) => String(x).replace(/-/g, "−");
+      const tasks = [
+        {
+          title: "1. Парабола и прямая",
+          desc: "При каком x оба графика проходят через одну и ту же точку?",
+          eq: "y = x²     и     y = 2x − 1",
+          kind: "roots",
+          m: 2,
+          b: -1,
+          roots: [1],
+          hint: "В общей точке значения y равны. Перенеси всё влево. Что напоминают три слагаемых?",
+          math: "x² − 2x + 1 = (x − 1)². Квадрат равен нулю только при x = 1. Общая точка (1; 1).",
+        },
+        {
+          title: "2. Прямая поднялась",
+          desc: "Прямая с тем же наклоном поднялась на одну клетку. Предскажи число пересечений и проверь вычислением.",
+          eq: "y = x²     и     y = 2x",
+          kind: "roots",
+          m: 2,
+          b: 0,
+          roots: [0, 2],
+          hint: "Перенеси 2x влево и вынеси общий множитель. Когда произведение равно нулю?",
+          math: "x(x − 2) = 0. Подходят x = 0 и x = 2, общие точки (0; 0) и (2; 4).",
+        },
+        {
+          title: "3. Где граница?",
+          desc: "Передвигай прямую. Найди положение касания и объясни, что произойдёт ниже и выше него.",
+          eq: "y = x²     и     y = 2x + b",
+          kind: "boundary",
+          m: 2,
+          b: -1,
+          critical: -1,
+          contact: 1,
+          hint: "Запиши x² − 2x = b. Какое число нужно прибавить к обеим частям, чтобы слева получился квадрат?",
+          math: "(x − 1)² = b + 1. При b < −1 решений нет, при b = −1 одно, при b > −1 два. Одна точка касания имеет координаты (1; 1).",
+        },
+        {
+          title: "4. Другой наклон",
+          desc: "Теперь прямая спускается вправо. Самостоятельно найди все пересечения.",
+          eq: "y = x²     и     y = −2x + 3",
+          kind: "roots",
+          m: -2,
+          b: 3,
+          roots: [-3, 1],
+          hint: "Перенеси слагаемые влево. Подбери множители, произведение которых даёт свободный член −3.",
+          math: "x² + 2x − 3 = (x + 3)(x − 1). У графиков две общие точки: (−3; 9) и (1; 1).",
+        },
+        {
+          title: "5. Домой · настрой прямую",
+          desc: "Запиши первое действие на бумаге. При каком значении b графики имеют ровно одну общую точку? Найди её абсциссу.",
+          eq: "y = x²     и     y = −4x + b",
+          kind: "boundary",
+          m: -4,
+          b: -4,
+          critical: -4,
+          contact: -2,
+          hint: "Перенеси слагаемое с x влево и дополни выражение до квадрата.",
+          math: "(x + 2)² = b + 4. Единственный корень получается при b = −4, x = −2. Точка (−2; 4) удовлетворяет обоим уравнениям.",
+        },
+        {
+          title: "6. Через неделю · сдвинутая парабола",
+          desc: "Запиши собственный первый ход на бумаге. Найди значение b, при котором графики касаются, и абсциссу общей точки.",
+          eq: "y = (x − 1)²     и     y = 2x + b",
+          kind: "boundary",
+          m: 2,
+          b: -3,
+          shift: 1,
+          critical: -3,
+          contact: 2,
+          blind: true,
+          math: "Раскрывая скобки, получаем x² − 4x + 1 = b, то есть (x − 2)² = b + 3. При b = −3 общая точка одна: (2; 1).",
+        },
+      ];
+      const key = "MathExam.parabola-intersections.v1";
+      let storeOK = true,
+        current = 0,
+        state = { items: {}, current: 0 };
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || "null");
+        if (raw && raw.items && typeof raw.items === "object") {
+          state = raw;
+          current =
+            Number.isInteger(raw.current) && tasks[raw.current]
+              ? raw.current
+              : 0;
+        }
+      } catch (e) {
+        storeOK = false;
+      }
+      function entry() {
+        return (
+          state.items[current] ||
+          (state.items[current] = {
+            draft: {},
+            attempts: 0,
+            hint: false,
+            done: false,
+            first: null,
+          })
+        );
+      }
+      function persist() {
+        state.current = current;
+        try {
+          localStorage.setItem(key, JSON.stringify(state));
+        } catch (e) {
+          storeOK = false;
+        }
+        q("save").textContent = storeOK
+          ? "Записи остаются в этом браузере."
+          : "В этом браузере запись на диск недоступна. До закрытия вкладки попытки остаются на экране.";
+      }
+      function val(id) {
+        let el = q(id);
+        return el ? el.value.trim() : "";
+      }
+      function numeric(v) {
+        if (!/^[+−-]?\d+$/.test(v)) return null;
+        return Number(v.replace("−", "-"));
+      }
+      function list(v) {
+        if (!v) return null;
+        let nums = v.split(/\s*[,;]\s*|\s+/).map(numeric);
+        return nums.some((x) => x === null) ? null : nums.sort((a, b) => a - b);
+      }
+      function makeField(id, label, ph) {
+        let l = document.createElement("label");
+        l.htmlFor = id;
+        l.textContent = label;
+        let i = document.createElement("input");
+        i.id = id;
+        i.autocomplete = "off";
+        i.maxLength = 40;
+        i.placeholder = ph;
+        i.value = entry().draft[id] || "";
+        i.disabled = entry().done;
+        i.addEventListener("input", () => {
+          entry().draft[id] = i.value;
+          persist();
+        });
+        q("fields").append(l, i);
+      }
+      function render() {
+        const t = tasks[current],
+          e = entry();
+        q("route").value = String(current);
+        q("desc").textContent = t.desc;
+        q("eq").textContent = t.eq;
+        q("fields").replaceChildren();
+        if (t.kind === "roots") {
+          makeField("count", "Сколько общих точек?", "Число");
+          makeField("roots", "Их абсциссы x", "Через пробел или ;");
+        } else {
+          makeField("crit", "Граничное значение b", "Число");
+          makeField("contact", "Абсцисса точки касания x", "Число");
+        }
+        q("check").hidden = e.done;
+        q("hint").hidden = e.done || !!t.blind;
+        q("hint").textContent = e.hint
+          ? "Показать подсказку снова"
+          : "Подсказка";
+        q("message").textContent = e.feedback || "";
+        q("plotbox").hidden = current !== 2 && !e.done;
+        q("slidebox").hidden = current !== 2;
+        q("math").hidden = !e.done;
+        q("math").textContent = t.math;
+        q("next").hidden = !e.done || current === 4 || current === 5;
+        q("next").textContent = current === 3 ? "К домашней задаче" : "Дальше";
+        if (current === 2)
+          q("slider").value = String(Number.isInteger(e.slide) ? e.slide : -1);
+        if (!q("plotbox").hidden) plot();
+        hist();
+        persist();
+      }
+      function hist() {
+        let h = q("history");
+        h.replaceChildren();
+        let ol = document.createElement("ol");
+        tasks.forEach((t, i) => {
+          let e = state.items[i];
+          if (!e || (!e.attempts && !e.hint)) return;
+          const li = document.createElement("li");
+          let first = e.first ? Object.values(e.first).join(" / ") : "—";
+          let mode = e.done
+            ? e.hint
+              ? "верно с подсказкой"
+              : e.attempts > 1
+                ? "верно после исправления"
+                : "верно с первой попытки"
+            : "в работе";
+          li.textContent =
+            t.title.slice(3) +
+            " — " +
+            mode +
+            ". Первая запись: " +
+            first +
+            ". Проверок: " +
+            e.attempts +
+            ".";
+          ol.append(li);
+        });
+        if (ol.children.length) h.append(ol);
+        else h.textContent = "Ответов пока нет.";
+      }
+      function validate() {
+        const t = tasks[current],
+          e = entry();
+        if (e.done) return;
+        let fields =
+          t.kind === "roots" ? ["count", "roots"] : ["crit", "contact"];
+        let response = Object.fromEntries(fields.map((id) => [id, val(id)]));
+        if (
+          Object.values(response).some((x) => !x) ||
+          Object.entries(response).some(([id, s]) =>
+            id === "roots" ? list(s) === null : numeric(s) === null,
+          )
+        ) {
+          q("message").textContent =
+            "Впиши целое число в каждое поле. Если корней несколько, запиши их через точку с запятой.";
+          return;
+        }
+        e.attempts++;
+        if (!e.first) e.first = { ...response };
+        let reason = "";
+        if (t.kind === "roots") {
+          let k = numeric(response.count),
+            r = list(response.roots);
+          if (k < 0 || k > 2)
+            reason =
+              "Уравнение пересечения здесь квадратное. Сколько различных действительных корней у него может быть?";
+          else if (k !== r.length || new Set(r).size !== r.length)
+            reason =
+              "Сопоставь число различных точек со списком разных абсцисс. Повтор одной абсциссы остаётся одной точкой.";
+          else if (current === 1 && k === 1 && r[0] === 2)
+            reason =
+              "Проверь x = 0 в обоих уравнениях. При делении на x такой случай мог исчезнуть.";
+          else if (k !== t.roots.length)
+            reason =
+              "Проверь число разных решений уравнения равных высот. Вершина может лежать точно на прямой.";
+          else if (r.some((x, i) => x !== t.roots[i]))
+            reason =
+              "Подставь каждую записанную абсциссу в обе формулы. Высоты у общей точки должны совпасть.";
+        } else if (
+          numeric(response.crit) !== t.critical ||
+          numeric(response.contact) !== t.contact
+        ) {
+          if (t.blind)
+            reason =
+              "Пока значения не совпали. Проверь решение самостоятельно и сохрани ход рассуждений для преподавателя.";
+          else if (numeric(response.crit) !== t.critical)
+            reason =
+              "Проверь предложенное b. После переноса в одну сторону должен получиться полный квадрат с единственным корнем.";
+          else
+            reason =
+              "Значение b подходит. Подставь абсциссу в обе исходные формулы и сравни высоты.";
+        }
+        e.done = !reason;
+        e.feedback =
+          reason || "Верно. Покажи вычисление, которое даёт все точки.";
+        render();
+      }
+      function plot() {
+        const t = tasks[current],
+          p = q("plotbox").querySelector("canvas"),
+          ctx = p.getContext("2d"),
+          s = t.shift || 0,
+          b = current === 2 ? Number(q("slider").value) : t.b;
+        q("val").textContent = minus(b);
+        const W = p.width,
+          H = p.height,
+          pad = 28,
+          xlo = -5,
+          xhi = 5,
+          ylo = -4,
+          yhi = 11,
+          X = (x) => pad + ((x - xlo) * (W - 2 * pad)) / (xhi - xlo),
+          Y = (y) => H - pad - ((y - ylo) * (H - 2 * pad)) / (yhi - ylo);
+        ctx.clearRect(0, 0, W, H);
+        function ln(a, c, d, f, col, width) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(X(a), Y(c));
+          ctx.lineTo(X(d), Y(f));
+          ctx.stroke();
+        }
+        ctx.font = "15px sans-serif";
+        ctx.fillStyle = "#365451";
+        for (let x = xlo; x <= xhi; x++) {
+          ln(x, ylo, x, yhi, "#dbe4df", 1);
+          if (x % 2 === 0) ctx.fillText(String(x), X(x) + 2, Y(0) + 16);
+        }
+        for (let y = ylo; y <= yhi; y++) {
+          ln(xlo, y, xhi, y, "#dbe4df", 1);
+          if (y && y % 2 === 0) ctx.fillText(String(y), X(0) + 4, Y(y) - 3);
+        }
+        ln(xlo, 0, xhi, 0, "#51675f", 1.5);
+        ln(0, ylo, 0, yhi, "#51675f", 1.5);
+        ctx.fillText("x", X(xhi) + 5, Y(0) - 4);
+        ctx.fillText("y", X(0) + 5, Y(yhi) - 5);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad, pad, W - 2 * pad, H - 2 * pad);
+        ctx.clip();
+        ctx.strokeStyle = "#086459";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          let x = xlo + ((xhi - xlo) * i) / 300,
+            y = (x - s) ** 2;
+          i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y));
+        }
+        ctx.stroke();
+        ctx.setLineDash([9, 5]);
+        ln(xlo, t.m * xlo + b, xhi, t.m * xhi + b, "#995423", 3);
+        ctx.setLineDash([]);
+        let a = 2 * s + t.m,
+          d = a * a - 4 * (s * s - b);
+        let xs =
+          d < 0
+            ? []
+            : d === 0
+              ? [a / 2]
+              : [(a - Math.sqrt(d)) / 2, (a + Math.sqrt(d)) / 2];
+        for (let x of xs) {
+          ctx.beginPath();
+          ctx.arc(X(x), Y((x - s) ** 2), 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#253242";
+          ctx.fill();
+        }
+        ctx.restore();
+        q("pictureText").textContent =
+          "Сплошная линия — парабола, штриховая — прямая. " +
+          (current === 2
+            ? "При b = " + minus(b) + " общих точек: " + xs.length + "."
+            : "Общих точек: " + xs.length + ".");
+        p.setAttribute("aria-label", q("pictureText").textContent);
+      }
+      tasks.forEach((t, i) => {
+        let o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = t.title;
+        q("route").append(o);
+      });
+      q("route").onchange = () => {
+        current = Number(q("route").value);
+        render();
+      };
+      q("form").onsubmit = (e) => {
+        e.preventDefault();
+        validate();
+      };
+      q("hint").onclick = () => {
+        let t = tasks[current],
+          e = entry();
+        if (t.blind || e.done) return;
+        e.hint = true;
+        e.feedback = t.hint;
+        render();
+      };
+      q("next").onclick = () => {
+        if (current < 4) {
+          current++;
+          render();
+          q("route").focus();
+        }
+      };
+      q("slider").oninput = () => {
+        entry().slide = Number(q("slider").value);
+        plot();
+        persist();
+      };
+      render();
+    </script>
+  </body>
+</html>
