@@ -1174,3 +1174,65 @@ test('the two historical documents still accept bare snapshots, while their SDK 
     }
   }
 });
+
+for (const [mode, legacyResult] of [
+  ['modern', null], ['denied', true], ['denied', false], ['absent', 'throws'], ['absent', 'missing']
+]) {
+  test(`invitation copy gives an actionable result (${mode}, ${legacyResult})`, async () => {
+    const f = await createBoardFixture({ role: 'teacher' });
+    try {
+      const { document, navigator } = f.w;
+      const input = document.getElementById('studentLink');
+      const button = document.getElementById('copyStudentLink');
+      assert.equal(button.disabled, true);
+      await f.connect();
+      assert.equal(button.disabled, false);
+      const invite = input.value, writes = [], legacy = [];
+      if (mode !== 'absent') Object.defineProperty(navigator, 'clipboard', { value: {
+        async writeText(value) {
+          writes.push(value);
+          if (mode === 'denied') throw new Error('Clipboard unavailable');
+        }
+      }});
+      if (legacyResult !== 'missing') document.execCommand = command => {
+        legacy.push([command, input.value.slice(input.selectionStart, input.selectionEnd)]);
+        if (legacyResult === 'throws') throw new Error('Legacy clipboard unavailable');
+        return legacyResult;
+      };
+      button.click(); await tick();
+      assert.deepEqual(writes, mode === 'absent' ? [] : [invite]);
+      assert.deepEqual(legacy, mode === 'modern' || legacyResult === 'missing' ? [] : [['copy', invite]]);
+      const feedback = document.getElementById('studentLinkFeedback');
+      if (mode === 'modern' || legacyResult === true) assert.equal(feedback.textContent, 'Ссылка скопирована.');
+      else {
+        assert.equal(document.activeElement, input);
+        assert.equal(input.value.slice(input.selectionStart, input.selectionEnd), invite);
+        assert.match(feedback.textContent, /Скопируйте её вручную/);
+      }
+      await f.clickCreateRoom();
+      assert.notEqual(input.value, invite);
+      assert.equal(feedback.textContent, '');
+      assert.deepEqual(f.errors, []);
+    } finally { f.close(); }
+  });
+}
+
+test('late clipboard denial after a room change leaves the new invitation alone', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    await f.connect();
+    let rejectWrite;
+    Object.defineProperty(f.w.navigator, 'clipboard', { value: { writeText() {
+      return new Promise((_, reject) => { rejectWrite = reject; });
+    } } });
+    const { document } = f.w;
+    document.getElementById('copyStudentLink').click();
+    await f.clickCreateRoom();
+    let copies = 0;
+    document.execCommand = () => { copies++; return true; };
+    rejectWrite(new Error('Previous invitation')); await tick();
+    assert.equal(copies, 0);
+    assert.equal(document.getElementById('studentLinkFeedback').textContent, '');
+    assert.deepEqual(f.errors, []);
+  } finally { f.close(); }
+});

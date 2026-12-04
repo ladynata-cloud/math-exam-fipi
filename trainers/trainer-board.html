@@ -98,7 +98,7 @@
           <b>Участники</b>
           <div class="participants-list" id="participantsList"></div>
         </div>
-        <div class="share-link teacher-only"><label for="studentLink">Ссылка ученика</label><div class="url-row"><input id="studentLink" type="text" readonly placeholder="Создайте комнату, чтобы получить ссылку"><button class="btn" id="copyStudentLink" type="button">Скопировать ссылку ученика</button></div></div>
+        <div class="share-link teacher-only"><label for="studentLink">Ссылка ученика</label><div class="url-row"><input id="studentLink" type="text" readonly placeholder="Создайте комнату, чтобы получить ссылку"><button class="btn" id="copyStudentLink" type="button" disabled>Скопировать ссылку ученика</button></div><div id="studentLinkFeedback" role="status"></div></div>
       </div>
 
 
@@ -833,7 +833,7 @@
       shared.roomError=message;shared.restoredTeacherSession=false;shared.connected=false;roomStateReceived=false;
       imageImportEpoch++;cancelGesture(false);closeTextEditor();
       invalidateTrainerBridge();pausedTrainerBridge=paused;bridgeReloadNeeded=true;latestTrainerState=null;
-      shared.roomId='';shared.token='';shared.studentToken='';shared.studentLink='';shared.me=null;shared.control='';shared.controlVersion=0;studentLink.value='';
+      shared.roomId='';shared.token='';shared.studentToken='';shared.studentLink='';shared.me=null;shared.control='';shared.controlVersion=0;showStudentLink('');
       const socket=shared.socket;shared.socket=null;
       detachRoomSocket(socket);
       setParticipants([]);applyRole();setMirrorStatus('room-unavailable');
@@ -973,7 +973,7 @@
           save();
         }
         shared.studentLink=makeStudentLink();
-        studentLink.value=shared.studentLink;
+        showStudentLink(shared.studentLink);
         localStorage.setItem(SERVER_KEY,server);
         roomBadge.textContent='комната '+shared.roomId;
         updateControlUi();
@@ -1079,7 +1079,29 @@
         guestConnectionHint('Не удалось войти в комнату. Проверьте соединение и попробуйте ещё раз.',true);
       }
     }
-    function copyLink(){const value=studentLink.value.trim();if(!value)return;navigator.clipboard?.writeText(value).then(()=>setStatus('ссылка скопирована','ok')).catch(()=>{studentLink.select();document.execCommand('copy');setStatus('ссылка скопирована','ok')})}
+    function showStudentLink(value){
+      studentLink.value=value;
+      $('copyStudentLink').disabled=!value;
+      $('studentLinkFeedback').textContent='';
+    }
+    async function copyLink(){
+      const value=studentLink.value;
+      if(!value)return;
+      const feedback=$('studentLinkFeedback');
+      try{
+        if(navigator.clipboard?.writeText){
+          await navigator.clipboard.writeText(value);
+          if(studentLink.value===value)feedback.textContent='Ссылка скопирована.';
+          return;
+        }
+      }catch(_){ /* Try the selected input when clipboard access is denied. */ }
+      if(studentLink.value!==value)return;
+      studentLink.focus();
+      studentLink.select();
+      let copied=false;
+      try{copied=document.execCommand?.('copy')===true}catch(_){ /* Keep the link selected for manual copying. */ }
+      feedback.textContent=copied?'Ссылка скопирована.':'Ссылка выделена. Скопируйте её вручную и отправьте ученику.';
+    }
     function applyRole(){document.body.classList.toggle('student-mode',shared.role==='student');roleBadge.textContent=shared.role==='teacher'?'Учитель':'Ученик';serverUrl.value=shared.server||DEFAULT_SERVER;trainerUrl.readOnly=shared.role!=='teacher';roomBadge.textContent=shared.roomId?`комната ${shared.roomId}`:'комната не создана';if(shared.role==='student')setStatus(shared.server?'подключение':'режим просмотра','wait');renderParticipants();updateControlUi()}
 
     frame.onload=()=>{pausedTrainerBridge=null;const previousLoadAt=lastFrameLoadAt;lastFrameLoadAt=Date.now();if(readyCandidate&&readyCandidate.readyReceivedAt<=previousLoadAt)invalidateTrainerBridge();frameLoaded=true;reconcileTrainerMirror();flushPendingTrainerState();scheduleLegacyTrainerRequest()};
@@ -1106,7 +1128,7 @@
       emitWriter('board:trainer-state-change',latestTrainerState)
     });
     $('openTrainer').onclick=()=>openTrainer();$('toggleTrainer').onclick=()=>setTrainerHidden(!lesson.classList.contains('hide-trainer'));$('toggleTrainerBoard').onclick=()=>setTrainerHidden(!lesson.classList.contains('hide-trainer'));retryTrainerRegistry.onclick=retryTrainerRegistryLoad;trainerUrl.onkeydown=e=>{if(e.key==='Enter')openTrainer()};document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>openTrainer(b.dataset.url));bg.onchange=()=>{if(shared.role!=='teacher'||!canWrite()||pendingHistory){bg.value=page().bg;return;}page().bg=bg.value;render();save();emit('board:bg-change',{bg:bg.value,pageIndex:state.current})};$('undo').onclick=undo;$('redo').onclick=redo;$('clear').onclick=clearPage;$('export').onclick=exportPng;$('prevSheet').onclick=()=>switchSheet(-1);$('nextSheet').onclick=()=>switchSheet(1);$('addSheet').onclick=addSheet;$('deleteSheet').onclick=delSheet;$('checkServer').onclick=checkServer;$('createRoom').onclick=()=>createRoom();$('continueRoom').onclick=()=>createRoom(true);$('connectRoom').onclick=connectRoom;$('copyStudentLink').onclick=copyLink;$('boardControlToggle').onclick=()=>controlToggle.click();controlToggle.onclick=()=>{if(vprControlTransfer)return;if(!roomReady()){boardMessage('Передать ход пока не удалось. Дождитесь восстановления связи с комнатой.');return;}const studentHasControl=controlHolder()?.role==='student';if(studentHasControl)shared.socket.emit('control:revoke',roomPayload());else return surrenderControl('control:grant')};releaseControl.onclick=()=>surrenderControl('control:release');bindBoardWriting();addEventListener('beforeunload',()=>{if(shared.role!=='student')persistLocalBoard()});
-    if(hasTeacherRoomMarker){removeTeacherTokenFromUrl();if(restoredTeacherRoomSession){replaceTeacherRoomUrl();shared.studentLink=makeStudentLink();studentLink.value=shared.studentLink}}
+    if(hasTeacherRoomMarker){removeTeacherTokenFromUrl();if(restoredTeacherRoomSession){replaceTeacherRoomUrl();shared.studentLink=makeStudentLink();showStudentLink(shared.studentLink)}}
     try{state.trainerUrl=normalizeTrainer(state.trainerUrl)}catch(_){state.trainerUrl='negative-numbers-line.html'}
     if(initialRole==='student'&&shared.roomId)document.body.classList.add('awaiting-room');
     $('guestRoomRetry').onclick=connectRoom;
