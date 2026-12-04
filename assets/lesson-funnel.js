@@ -1,4 +1,4 @@
-/* Public lesson funnel. No pupil pages, answer data, URL queries or replay. */
+/* Public lesson funnel. Explicit hits omit query and hash; campaign entries validate the real tag context before loading it. */
 (function () {
   'use strict';
   var w = window, d = document, counter = 113810914;
@@ -10,6 +10,55 @@
   if (w.location.hostname !== 'mathexam.space' || pages.indexOf(page) === -1 ||
       w.self !== w.top || w.navigator.doNotTrack === '1' || w.doNotTrack === '1' ||
       w.navigator.globalPrivacyControl === true || w.__mathExamLessonFunnel) return;
+  var placements = ['vk_parents', 'tg_parents', 'vk_services', 'avito', 'board_1', 'board_2', 'board_3'];
+  var entryCodes = ['school56', 'gaps', 'oge', 'base', 'profile', 'hard', 'geometry', 'format'];
+  var variants = [
+    [cubeTopic, 'vk_parents', 'cube'],
+    ['/lessons/', 'vk_parents', 'ege_roots'],
+    ['/lessons/', 'vk_services', 'oge_graph'],
+    ['/lessons/', 'vk_services', 'ege_profile_a'],
+    ['/lessons/', 'vk_services', 'ege_profile_b']
+  ];
+
+  // The actual tag's initial configuration request uses the browser's entry
+  // URL and referrer. The explicit hit below cannot sanitize that request.
+  function campaignQueryIsPublic(url, path) {
+    if (!url.search) return true;
+    if (!/^\?[a-z_]+=[a-z0-9_]+(?:&[a-z_]+=[a-z0-9_]+)*$/.test(url.search)) return false;
+    var params = url.searchParams, source = params.get('utm_source');
+    if (placements.indexOf(source) < 0) return false;
+    var keys = Array.from(params.keys());
+    if (new Set(keys).size !== keys.length) return false;
+    if (keys.length === 1) return true;
+    var content = params.get('utm_content');
+    if (keys.length === 2 && content) return variants.some(function (item) {
+      return item[0] === path && item[1] === source && item[2] === content;
+    }) || (path === '/lessons/' && (source === 'avito' || source === 'vk_services') && entryCodes.indexOf(content) >= 0);
+    return keys.length === 4 && path === '/lessons/' && (source === 'avito' || source === 'vk_services') &&
+      params.get('utm_medium') === 'listing' && params.get('utm_campaign') === 'dec7_math' && entryCodes.indexOf(content) >= 0;
+  }
+  var publicScenes = /^(?:\?discovery=(?:fractions|decimal|percent|balance|pythagoras|section3d|probability))?$/;
+  function publicReferrer(origin, allowCampaignTags) {
+    if (!d.referrer) return true;
+    var ref;
+    try { ref = new URL(d.referrer); } catch (_) { return false; }
+    if (!/^https?:$/.test(ref.protocol) || ref.username || ref.password || ref.hash) return false;
+    if (ref.pathname === '/' && !ref.search) return true;
+    if (ref.origin !== origin) return false;
+    var from = ref.pathname.replace(/index\.html$/, '');
+    if (allowCampaignTags && (from === '/lessons/' || from === cubeTopic)) return campaignQueryIsPublic(ref, from);
+    if (from === '/lessons/diagnostika/') return /^(?:\?track=(?:school|oge|base|profile))?$/.test(ref.search);
+    if (from === '/lessons/demos/') return !ref.search;
+    if (from === '/') return publicScenes.test(ref.search);
+    return pages.indexOf(from) >= 0 && !ref.search;
+  }
+  function publicCampaignContext() {
+    var url = new URL(w.location.href);
+    if (url.origin !== 'https://mathexam.space' || url.username || url.password || !campaignQueryIsPublic(url, page)) return false;
+    if (url.hash && (!/^#[a-z][a-z0-9-]{0,80}$/.test(url.hash) || !d.getElementById(url.hash.slice(1)))) return false;
+    return publicReferrer(url.origin, true);
+  }
+  if ((page === '/lessons/' || page === cubeTopic) && !publicCampaignContext()) return;
   w.__mathExamLessonFunnel = true;
 
   function send() {
@@ -20,6 +69,32 @@
   var tag = d.createElement('script');
   tag.async = true;
   tag.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + counter;
+  // The study pages never load an external tag. A later public visit can relay
+  // their fixed counters, provided neither the entry URL nor its referrer
+  // carries free text. Leave them pending if the library fails to load.
+  function safeStudyReturn() {
+    var url = new URL(w.location.href);
+    if (url.search && (page !== '/' || !publicScenes.test(url.search))) return false;
+    var anchoredContact = page === '/lessons/' && /^#contact-start-(school56|gaps|oge|base|profile|hard|geometry|format)$/.test(url.hash);
+    if (!anchoredContact && ['', '#contact', '#examples', '#school-discovery', '#learning-journey'].indexOf(url.hash) < 0) return false;
+    return publicReferrer(url.origin, false);
+  }
+  function forwardStudyEvents() {
+    try {
+      if (!w.sessionStorage.getItem('mathexam.study-events.v1') || !safeStudyReturn()) return;
+    } catch (_) { return; }
+    function flush() {
+      if (w.MathExamStudyEvents) w.MathExamStudyEvents.flush(function (name, params) {
+        send(counter, 'reachGoal', name, params);
+      });
+    }
+    if (w.MathExamStudyEvents) { flush(); return; }
+    var relay = d.createElement('script');
+    relay.src = '/assets/study-events.js';
+    relay.onload = flush;
+    d.head.appendChild(relay);
+  }
+  tag.onload = forwardStudyEvents;
   d.head.appendChild(tag);
   send(counter, 'init', {defer: true, webvisor: false, clickmap: false,
     trackLinks: false, trackHash: false, ecommerce: false, disableYtm: true});
@@ -32,23 +107,14 @@
   if (page === cubeTopic || page === '/lessons/') {
     var query = new URL(w.location.href).searchParams;
     var source = query.get('utm_source');
-    var placements = ['vk_parents', 'tg_parents', 'vk_services', 'avito', 'board_1', 'board_2', 'board_3'];
     if (placements.indexOf(source) !== -1) {
       var params = {placement_source: source};
-      var variants = [
-        [cubeTopic, 'vk_parents', 'cube'],
-        ['/lessons/', 'vk_parents', 'ege_roots'],
-        ['/lessons/', 'vk_services', 'oge_graph'],
-        ['/lessons/', 'vk_services', 'ege_profile_a'],
-        ['/lessons/', 'vk_services', 'ege_profile_b']
-      ];
       var content = query.getAll('utm_content');
       if (content.length === 1 && query.getAll('utm_source').length === 1) {
         var variant = variants.find(function (item) {
           return item[0] === page && item[1] === source && item[2] === content[0];
         });
         if (variant) params.placement_variant = variant[2];
-        var entryCodes = ['school56', 'gaps', 'oge', 'base', 'profile', 'hard', 'geometry', 'format'];
         if (page === '/lessons/' && (source === 'avito' || source === 'vk_services') &&
             entryCodes.indexOf(content[0]) !== -1 && w.location.hash === '#start-' + content[0]) {
           params.placement_variant = content[0];
@@ -99,6 +165,9 @@
       widgetOpened = true;
       send(counter, 'reachGoal', 'widget_activity_open');
     }
+    var contactAnchor = url.hash === '#contact' || entryCodes.some(function (code) {
+      return url.hash === '#contact-start-' + code;
+    });
     var target = destinations[url.href];
     if (target) goal(target[0], placement(a), target[1]);
     else if (page === cubeTopic && url.origin === w.location.origin &&
@@ -107,8 +176,8 @@
       goal('cube_model_open_click', placement(a), 'section_model');
     } else if (url.origin === w.location.origin &&
         url.pathname.replace(/index\.html$/, '') === '/lessons/' &&
-        (page !== '/lessons/' || url.hash === '#contact')) {
-      goal('lesson_details_click', placement(a), url.hash === '#contact' ? 'contact_section' : 'lessons');
+        (page !== '/lessons/' || contactAnchor)) {
+      goal('lesson_details_click', placement(a), contactAnchor ? 'contact_section' : 'lessons');
     }
   }
   d.addEventListener('click', click);

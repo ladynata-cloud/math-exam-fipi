@@ -47,3 +47,5 @@ details p { margin: .6rem 0 0 }
 table { border-collapse: collapse; margin: .6rem 0 1rem; font-size: .98em; background: #fffefa }
 caption { text-align: left; font-weight: 600 }
 td, th { text-align: center; border: 1px solid var(--line); padding: .3em .65em }
+.teacher a, header a, .change { display:inline-flex; align-items:center; min-height:44px }
+.teacher p:has(a) { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .6rem; margin:.5rem 0 }

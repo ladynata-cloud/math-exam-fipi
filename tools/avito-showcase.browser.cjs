@@ -25,6 +25,24 @@ const examSamples = [
   {route:'/exam-lab/profile13.html', topic:'roots', prompt:'отборе корней', fresh:'#freshSheet'}
 ];
 const contacts = ['https://t.me/ladynata3000', 'https://vk.ru/ladynata3000'];
+const campaignDrafts = [
+  {code:'school56', subject:'Дроби в 5–6 классе',
+    body:'Здравствуйте, Наталья Михайловна! Ищу занятия для ребёнка в 5–6 классе. Сейчас трудно складывать дроби. Можно начать с этой темы?'},
+  {code:'gaps', subject:'Пробелы в вычислениях',
+    body:'Здравствуйте, Наталья Михайловна! Ребёнок путает запятые при вычислениях. Можно узнать, как на занятиях вы находите и разбираете такой трудный шаг?'},
+  {code:'oge', subject:'Подготовка к ОГЭ',
+    body:'Здравствуйте, Наталья Михайловна! Нужна подготовка к ОГЭ с начального уровня. Проценты пока даются трудно. С чего можно начать на занятии?'},
+  {code:'base', subject:'Математика на базовом ЕГЭ',
+    body:'Здравствуйте, Наталья Михайловна! Готовлюсь к базовой математике ЕГЭ. Пока трудно решать задачи на вероятность. Можно разобрать это на занятии?'},
+  {code:'profile', subject:'Тригонометрия профильного ЕГЭ',
+    body:'Здравствуйте, Наталья Михайловна! Готовлюсь к профильному ЕГЭ. В № 13 трудно находить все подходящие углы. Можно разобрать отбор корней?'},
+  {code:'hard', subject:'Первый ход в сложной задаче',
+    body:'Здравствуйте, Наталья Михайловна! Хочу научиться находить первый ход в сложных экзаменационных задачах. Можно обсудить мой уровень и выбрать пример для занятия?'},
+  {code:'geometry', subject:'Сечения в стереометрии',
+    body:'Здравствуйте, Наталья Михайловна! Трудно понять, как проходит плоскость через куб. Можно разобрать построение сечения на занятии?'},
+  {code:'format', subject:'Формат занятий',
+    body:'Здравствуйте, Наталья Михайловна! Подбираю занятия по математике. Хочу обсудить индивидуальный формат и возможность присоединиться к мини-группе.'}
+];
 const homeTopics = '/#topic-explanations';
 const reviewProfiles = new Map([
   ['https://profi.ru/profile/AlyabevaNM/', /профи\.ру/i],
@@ -132,6 +150,17 @@ async function metadataAndLinks(page) {
   assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /5–11.*ОГЭ.*ЕГЭ/);
   const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => ({href:a.getAttribute('href'), target:a.target, rel:a.rel})));
   const allowed = new Set(['/', ...demos.map(d => d.route), ...contacts, ...reviewProfiles.keys(), 'mailto:nata4os@bk.ru']);
+  for (const draft of campaignDrafts) {
+    const selector = '#contact-start-' + draft.code;
+    const panel = page.locator(selector);
+    const mailto = 'mailto:nata4os@bk.ru?subject=' + encodeURIComponent(draft.subject) + '&body=' + encodeURIComponent(draft.body);
+    assert.equal(await panel.locator('strong').textContent(), draft.subject);
+    assert.equal(await panel.locator('span').textContent(), draft.body);
+    assert.equal(await panel.locator('a').getAttribute('href'), mailto);
+    assert.equal(links.filter(link => link.href === mailto).length, 1);
+    assert.equal(await page.locator('#start-' + draft.code + ' a[href="' + selector + '"]').count(), 1);
+    allowed.add(mailto);
+  }
   const studyLinks = [...examSamples.map(sample => sample.route + '?from=lessons'), '/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
   for (const href of studyLinks) {
     assert.equal(links.filter(link => link.href === href).length, 1, 'one reviewed MathExam activity link: ' + href);
@@ -307,8 +336,40 @@ async function responsiveCase(browser, width) {
     throw error;
   } finally { await context.close(); }
 }
+async function mobileCampaignDrafts(browser, javaScriptEnabled) {
+  const context = await createContext(browser, 320, javaScriptEnabled, 568);
+  const page = await context.newPage();
+  try {
+    const entry = base + '/lessons/?utm_source=avito';
+    for (const draft of campaignDrafts) {
+      await page.goto(entry + '#start-' + draft.code);
+      const selector = '#contact-start-' + draft.code;
+      const actions = page.locator('#start-' + draft.code + ' .actions a');
+      for (const action of await actions.all()) {
+        const box = await action.boundingBox();
+        assert(box && box.y >= 0 && box.y + box.height <= 569, draft.code + ': both actions in first 320×568 viewport');
+      }
+      await actions.last().focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(entry + selector);
+      assert.equal(await page.locator('.sample-message:visible').count(), 1);
+      assert.equal(await page.locator(selector).evaluate(node => document.activeElement === node), true);
+      await inViewport(page, selector, 'themed draft', true);
+      for (const url of contacts) {
+        const contact = page.locator('.contact-buttons a[href="' + url + '"]');
+        const box = await contact.boundingBox();
+        assert(box && box.y >= 0 && box.y + box.height <= 569, draft.code + ': contact visible beside the prepared message');
+      }
+      await fits(page, 'themed draft at 320px');
+      await page.locator('.showcase-nav a[href="#contact"]').click();
+      assert.equal(await page.locator('.sample-message:visible').count(), 0, 'generic contact clears the previous topic');
+    }
+    report.cases.push({page:'campaign messages',width:320,height:568,javaScriptEnabled,drafts:campaignDrafts.length});
+  } finally { await context.close(); }
+}
 async function keyboardAndNoJs(browser) {
   for (const javaScriptEnabled of [true, false]) {
+    await mobileCampaignDrafts(browser, javaScriptEnabled);
     const context = await createContext(browser, 390, javaScriptEnabled);
     const page = await context.newPage();
     try {
