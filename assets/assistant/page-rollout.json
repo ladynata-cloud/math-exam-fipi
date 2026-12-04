@@ -62,9 +62,10 @@
       "placement": "before-head-close"
     },
     "articles/moy-vzglyad-na-geometriyu-atanasyana/03-nalozhenie-figur/index.html": {
-      "beforeSha256": "712f87823a9ed6fac40ba92529dd7e1acf560552f22119602dc0f54cf9133dad",
-      "afterSha256": "d4b05680bcf8e2b3710741b565f810a636402f6bd37787c460c5fe627667d627",
-      "placement": "before-head-close"
+      "beforeSha256": "64c315da4f8b46f11e1fb0ebbf309c53074a4edf8eb2312c5efdcc65d466f57f",
+      "afterSha256": "54f738301f295eac45da6c7181e581e54de65b93525046e4d3f873b4a3d66b4d",
+      "placement": "before-head-close",
+      "sourceSha": "89bf749a40fc737a8486ff4af12c674e9bc7aca2"
     },
     "articles/moy-vzglyad-na-geometriyu-atanasyana/04-pervyi-priznak/index.html": {
       "beforeSha256": "923583fc087fa1c1a4a61bb3ec7bee195ed7f0407ccb67e16dde7fec3a041750",
@@ -125,10 +126,10 @@
       "sourceSha": "43894aa3dbbfa54c55e44751ddde39c4ef66a1c8"
     },
     "articles/stroynost-kursa-geometrii/04-ravenstvo-nalozhenie-dvizhenie/index.html": {
-      "beforeSha256": "5f37698418f74b89239f86f18c87e78593b5ae43bb3eb542a9e60e8c940bd363",
-      "afterSha256": "ae06f8a4af9abc763fb76d737d6a0750fb8013781b1faf4682d38ed134ea481e",
+      "beforeSha256": "18418f87d5faf1e4a49986aa575f675f5205ecff6ff97eb27df64360e87b2a9f",
+      "afterSha256": "68beab9ce41afdcf90f754a0e27695cb798162c4cefc86cbecf56012cd673f8b",
       "placement": "before-head-close",
-      "sourceSha": "43894aa3dbbfa54c55e44751ddde39c4ef66a1c8"
+      "sourceSha": "89bf749a40fc737a8486ff4af12c674e9bc7aca2"
     },
     "articles/stroynost-kursa-geometrii/05-pervyi-priznak-ravenstva/index.html": {
       "beforeSha256": "ee041784655c6b21636df7f30e9e7f09f574d45164daca5f1e63b1aaad6c17b9",
@@ -975,14 +976,16 @@
       "placement": "before-head-close"
     },
     "geometry-course/trainers/ch2-p1-t2-overlay-sas.html": {
-      "beforeSha256": "444466dcf9ca10c29cee2087a08d136173242a67085f91df1780da6f4b0708eb",
-      "afterSha256": "f5c7caa75cf30f55f0140cc0e3dd5ff241f35de37598adca3d44f539a929a344",
-      "placement": "before-head-close"
+      "beforeSha256": "ad19195a62acc40c9f242614128813c8512ff974fb57966a4290e0344e7bc264",
+      "afterSha256": "5b6a931ac7b505f1109a5cef33e0196acdf619761772dd32ab0c951e85a14b26",
+      "placement": "before-head-close",
+      "sourceSha": "89bf749a40fc737a8486ff4af12c674e9bc7aca2"
     },
     "geometry-course/trainers/ch2-p1-t3-proof-sas.html": {
-      "beforeSha256": "aa8b29ddba7e19009d03817e9b545853c3699260931a0dda265b7ec6a97a3e7a",
-      "afterSha256": "4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3",
-      "placement": "before-head-close"
+      "beforeSha256": "3e0dc3cd87863f53c5f4b8e28eaab95e70e3056abaf4e22be8f01ca3740c783f",
+      "afterSha256": "f1dbd5f4185c19c37345a8deec1ae1033cb86c26b2dc1cc8863f20da13096782",
+      "placement": "before-head-close",
+      "sourceSha": "89bf749a40fc737a8486ff4af12c674e9bc7aca2"
     },
     "geometry-course/trainers/ch2-p1-t4-find-equal.html": {
       "beforeSha256": "b87b9316b8588892753fb4fa4c79599656715ee127ae002e5551d42fbdf32fa3",
@@ -1015,9 +1018,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/trainers/ch2-p2-t4-three-in-one.html": {
-      "beforeSha256": "07dafc0cee7440578f967b12832b3f42f0c68b724ca0af48c0926d4921c6b2c2",
-      "afterSha256": "d82ccbc312bb3bc858183c66c341c08df48676104c0e6445db7d899b93724d7d",
-      "placement": "before-head-close"
+      "beforeSha256": "229a62e7f997fa4251ea67878b1e07c1853c6304b0855f18410ddc8d3dd8d48d",
+      "afterSha256": "0b00333280b7bc613b6b3b9c6b4a96e02306284d18c9f78ff3211367e85b591b",
+      "placement": "before-head-close",
+      "sourceSha": "89bf749a40fc737a8486ff4af12c674e9bc7aca2"
     },
     "geometry-course/trainers/ch2-p2-t5-find-equal-iso.html": {
       "beforeSha256": "e02e297456b3bfef842a689bee31fdac67d16b1588ed9eff4cb535b96ebbd734",
@@ -7430,6 +7434,27 @@
         "placement": "before-head-close"
       },
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "89bf749a40fc737a8486ff4af12c674e9bc7aca2",
+      "task": "docs/tasks/GEOMETRY_CONGRUENCE_EDITORIAL_20261204.md",
+      "changedPaths": [
+        "articles/moy-vzglyad-na-geometriyu-atanasyana/03-nalozhenie-figur/index.html",
+        "geometry-course/trainers/ch2-p1-t2-overlay-sas.html",
+        "geometry-course/trainers/ch2-p1-t3-proof-sas.html",
+        "geometry-course/trainers/ch2-p2-t4-three-in-one.html"
+      ],
+      "bindingScope": "Existing paths in #802. Bind exact source and retain all other navigator entries."
+    },
+    {
+      "previousSourceSha": "43894aa3dbbfa54c55e44751ddde39c4ef66a1c8",
+      "sourceBaseSha": "89bf749a40fc737a8486ff4af12c674e9bc7aca2",
+      "task": "docs/tasks/GEOMETRY_CONGRUENCE_EDITORIAL_20261204.md",
+      "changedPaths": [
+        "articles/stroynost-kursa-geometrii/04-ravenstvo-nalozhenie-dvizhenie/index.html"
+      ],
+      "bindingScope": "Existing paths in #802. Bind exact source and retain all other navigator entries."
     }
   ],
   "coverageUpdates": [

@@ -1,0 +1,70 @@
+{
+  "sourceCommit": "1d2be803397ee4ac5375b7c510aae46b5e627fb6",
+  "cases": [
+    {
+      "expected": [3, ["y", "g", "g", "g"], true],
+      "state": {
+        "version": 1,
+        "activity": "ch2-p1-t2-overlay-sas",
+        "seed": 51791,
+        "time": 1191,
+        "actions": [
+          [108, "click", 4, "button", null],
+          [176, "pointerdown", 0, "canvas", {"p": [0.234375, 0.6195652173913043], "buttons": 1, "pointerType": "mouse", "delta": 0}],
+          [242, "pointermove", 0, "canvas", {"p": [0.671875, 0.6521739130434783], "buttons": 1, "pointerType": "mouse", "delta": 0}],
+          [258, "pointerup", 0, "canvas", {"p": [0.671875, 0.6521739130434783], "buttons": 0, "pointerType": "mouse", "delta": 0}],
+          [258, "click", 0, "canvas", {"p": [0.6712749615975423, 0.6518399786281974], "buttons": 0, "pointerType": "mouse", "delta": 0}],
+          [325, "pointerdown", 0, "canvas", {"p": [0.9530567456317204, 0.7112994144668737], "buttons": 1, "pointerType": "mouse", "delta": 0}],
+          [391, "pointermove", 0, "canvas", {"p": [0.9214375345022081, 0.4624881427193949], "buttons": 1, "pointerType": "mouse", "delta": 0}],
+          [408, "pointerup", 0, "canvas", {"p": [0.9214375345022081, 0.4624881427193949], "buttons": 0, "pointerType": "mouse", "delta": 0}],
+          [408, "click", 0, "canvas", {"p": [0.9201228878648233, 0.46163093568423164], "buttons": 0, "pointerType": "mouse", "delta": 0}],
+          [458, "click", 6, "button", null],
+          [491, "click", 2, "button", null],
+          [791, "pointerdown", 0, "canvas", {"p": [0.234375, 0.6195652173913043], "buttons": 1, "pointerType": "mouse", "delta": 0}],
+          [858, "pointermove", 0, "canvas", {"p": [0.6875, 0.6304347826086957], "buttons": 1, "pointerType": "mouse", "delta": 0}],
+          [875, "pointerup", 0, "canvas", {"p": [0.6875, 0.6304347826086957], "buttons": 0, "pointerType": "mouse", "delta": 0}],
+          [875, "click", 0, "canvas", {"p": [0.6866359447004609, 0.6283309957924264], "buttons": 0, "pointerType": "mouse", "delta": 0}],
+          [925, "pointerdown", 0, "canvas", {"p": [0.4045457034250192, 0.5909354937846457], "buttons": 1, "pointerType": "mouse", "delta": 0}],
+          [991, "pointermove", 0, "canvas", {"p": [0.4255732991911482, 0.4763605740332599], "buttons": 1, "pointerType": "mouse", "delta": 0}],
+          [1008, "pointerup", 0, "canvas", {"p": [0.4255732991911482, 0.4763605740332599], "buttons": 0, "pointerType": "mouse", "delta": 0}],
+          [1008, "click", 0, "canvas", {"p": [0.4254992319508449, 0.3889668069191211], "buttons": 0, "pointerType": "mouse", "delta": 0}],
+          [1041, "click", 6, "button", null],
+          [1091, "click", 3, "button", null],
+          [1141, "click", 6, "button", null],
+          [1175, "click", 3, "button", null]
+        ]
+      }
+    },
+    {
+      "expected": ["overlay", "B", "C", "BC", "fin"],
+      "state": {
+        "version": 1,
+        "activity": "ch2-p1-t3-proof-sas",
+        "seed": 51791,
+        "time": 303,
+        "actions": [
+          [101, "click", 7, "button", null],
+          [169, "click", 3, "button", null],
+          [218, "click", 2, "button", null],
+          [252, "click", 3, "button", null],
+          [285, "click", 2, "button", null]
+        ]
+      }
+    },
+    {
+      "expected": [1, false],
+      "state": {
+        "version": 1,
+        "activity": "ch2-p2-t4-three-in-one",
+        "seed": 51791,
+        "time": 99,
+        "actions": [
+          [32, "keydown", 1, "input:range", "ArrowRight"],
+          [32, "input", 1, "input:range", "51"],
+          [32, "change", 1, "input:range", "51"],
+          [85, "click", 5, "button", null]
+        ]
+      }
+    }
+  ]
+}

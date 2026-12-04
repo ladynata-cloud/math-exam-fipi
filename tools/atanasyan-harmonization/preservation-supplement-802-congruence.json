@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "base": "5f25f75b6e7178ad1d492c7bcb28ed9e63c97bae",
+  "sourceCommit": "89bf749a40fc737a8486ff4af12c674e9bc7aca2",
+  "task": "GEOMETRY_CONGRUENCE_EDITORIAL_20261204",
+  "files": {
+    "geometry-course/trainers/ch2-p1-t2-overlay-sas.html": {
+      "beforeSHA256": "f5c7caa75cf30f55f0140cc0e3dd5ff241f35de37598adca3d44f539a929a344",
+      "afterSHA256": "5b6a931ac7b505f1109a5cef33e0196acdf619761772dd32ab0c951e85a14b26"
+    },
+    "geometry-course/trainers/ch2-p1-t3-proof-sas.html": {
+      "beforeSHA256": "4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3",
+      "afterSHA256": "f1dbd5f4185c19c37345a8deec1ae1033cb86c26b2dc1cc8863f20da13096782"
+    },
+    "geometry-course/trainers/ch2-p2-t4-three-in-one.html": {
+      "beforeSHA256": "d82ccbc312bb3bc858183c66c341c08df48676104c0e6445db7d899b93724d7d",
+      "afterSHA256": "0b00333280b7bc613b6b3b9c6b4a96e02306284d18c9f78ff3211367e85b591b"
+    }
+  }
+}

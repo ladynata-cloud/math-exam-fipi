@@ -16,7 +16,8 @@ const supplements = [
   require('./preservation-supplement-651-legacy-segments.json'),
   require('./preservation-supplement-693-board.json'),
   require('./preservation-supplement-incident-edges.json'),
-  require('./preservation-supplement-810-route.json')
+  require('./preservation-supplement-810-route.json'),
+  require('./preservation-supplement-802-congruence.json')
 ];
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 assert.equal(baseline.schemaVersion, 1);
@@ -57,6 +58,14 @@ assert.equal(gradeRoute.sourceCommit, '229222e32e49440d0b594597c8e9779f23fa4097'
 assert.equal(gradeRoute.task, 'ATANASYAN_7_8_ROUTE_BOARD_20261201');
 assert.deepEqual(Object.keys(gradeRoute.files), ['geometry-course/textbook/assets/grade7-board-session.js']);
 assert.deepEqual(Object.keys(gradeRoute.additions), ['geometry-course/textbook/assets/grade-routes.js']);
+const congruence = supplements[7];
+assert.equal(congruence.sourceCommit, '89bf749a40fc737a8486ff4af12c674e9bc7aca2');
+assert.equal(congruence.task, 'GEOMETRY_CONGRUENCE_EDITORIAL_20261204');
+assert.deepEqual(Object.keys(congruence.files), [
+  'geometry-course/trainers/ch2-p1-t2-overlay-sas.html',
+  'geometry-course/trainers/ch2-p1-t3-proof-sas.html',
+  'geometry-course/trainers/ch2-p2-t4-three-in-one.html'
+]);
 const sphere = require('./preservation-sphere-414.json');
 const { ids: sphereIds } = require('../stereo-textbook/additional414-baseline.cjs');
 assert.deepEqual(Object.keys(sphere.additions).sort(), [...sphereIds].map(id => 'stereo-course/textbook/lessons/' + id + '.json').sort());
