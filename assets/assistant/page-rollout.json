@@ -3247,9 +3247,10 @@
       "placement": "before-head-close"
     },
     "trainers/simple-equations-stepwise.html": {
-      "beforeSha256": "c1dc727804de1128d2b061522d78b18a40462bef1f2a975d2b394f41e569da64",
-      "afterSha256": "b91f75af87ad5c9fea9fad3706b1747bcbc0240e4837aa3faf056e8ed4eeb9af",
-      "placement": "before-head-close"
+      "beforeSha256": "11ba0edec0f5a2ea8d6cbe41dceb9d92f4d858225a6e6d7d64a3a754d2c1ed4d",
+      "afterSha256": "55565757eb84c2f4e12c582510d6c81b35eee670d3e02d63f9439e420a97f1e0",
+      "placement": "before-head-close",
+      "sourceSha": "abc311bec4c91e2909d3caa03dd979e0af7b81d3"
     },
     "trainers/task14-progressions-trainer.html": {
       "beforeSha256": "680917b8579d70cfb5320173666e2cc9a6650a8406d157d5909e0c707a85d568",
@@ -7512,6 +7513,20 @@
         "school/peterson5/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "4ec5e7d460108011de95df7361a9bd7b6dab1020",
+      "sourceBaseSha": "abc311bec4c91e2909d3caa03dd979e0af7b81d3",
+      "task": "docs/tasks/SIMPLE_EQUATION_NUMERIC_ANSWER_20261204.md",
+      "changedPaths": [
+        "trainers/simple-equations-stepwise.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c1dc727804de1128d2b061522d78b18a40462bef1f2a975d2b394f41e569da64",
+        "afterSha256": "b91f75af87ad5c9fea9fad3706b1747bcbc0240e4837aa3faf056e8ed4eeb9af",
+        "placement": "before-head-close"
+      },
+      "bindingScope": "Exact simple-equations source and the unchanged two navigator includes; school number entry and editable syntax feedback."
     }
   ],
   "coverageUpdates": [

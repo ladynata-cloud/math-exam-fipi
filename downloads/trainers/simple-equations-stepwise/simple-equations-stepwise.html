@@ -322,6 +322,28 @@ nav.oge-wayfinding[hidden]{display:none!important}
     });
   }
 
+  function decimalParts(raw) {
+    const token = raw.trim().replace(/−/g, '-');
+    const match = /^([+-]?)(?:(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,](\d+))?|[.,](\d+))$/.exec(token);
+    if (!match) return null;
+    const whole = (match[2] || '0').replace(/[ \u00a0\u202f]/g, '');
+    const fraction = match[3] || match[4] || '';
+    return {
+      numerator: BigInt(match[1] + whole + fraction),
+      denominator: 10n ** BigInt(fraction.length)
+    };
+  }
+
+  function matchesNumericAnswer(input, expected) {
+    if (input.length > 160) return null;
+    const pieces = input.split('/');
+    if (pieces.length > 2) return null;
+    const left = decimalParts(pieces[0]);
+    const right = pieces.length === 2 ? decimalParts(pieces[1]) : { numerator: 1n, denominator: 1n };
+    if (!left || !right || right.numerator === 0n) return null;
+    return left.numerator * right.denominator === BigInt(expected) * left.denominator * right.numerator;
+  }
+
   function check() {
     if (result) {
       msg('Этот пример уже учтён. Нажми «Следующее» или начни повторную проверку.', 'tip');
@@ -336,12 +358,17 @@ nav.oge-wayfinding[hidden]{display:none!important}
       msg('Введите ответ.', 'err');
       return;
     }
-    const answer = Number(input.replace(' ', '').replace(',', '.'));
+    const matches = matchesNumericAnswer(input, task.x);
+    if (matches === null) {
+      msg('Проверь запись числа. Используй цифры, например −3, 0,5 или 6/2. Разделяй пробелом только группы по три цифры.', 'tip');
+      el('ans').focus();
+      return;
+    }
     const latest = readStore();
     if (latest) stats = readStats(latest);
     helped = helped || !!stats.assessmentV1.pending[task.key]?.includes(task.x);
-    result = answer !== task.x ? 'wrong-answer' : helped ? 'guided' : retest ? 'recheck' : 'independent';
-    record(result, answer);
+    result = !matches ? 'wrong-answer' : helped ? 'guided' : retest ? 'recheck' : 'independent';
+    record(result, input);
     if (result === 'wrong-answer') {
       msg('Ответ неверный. Можно открыть решение или проверить себя на новом уравнении.', 'err');
     } else {
@@ -523,7 +550,8 @@ migrate();let pref;try{pref=JSON.parse(read(PREFIX+'view'));}catch(_){}if(pref){
  const value=new URLSearchParams(location.search).get('returnTo');if(!value||value.length>300)return;
  let url;try{url=new URL(value,location.origin);}catch(e){return;}
  // Only the two known course pages can be return destinations; no external redirect.
- if(url.origin!==location.origin||url.search||!['/ege-baza/path/index.html','/ege-baza/work-rate/index.html'].includes(url.pathname))return;
+ const separate=url.pathname==='/ege-baza/path/index.html'&&url.search==='?practice=recovery';
+ if(url.origin!==location.origin||(url.search&&!separate)||!['/ege-baza/path/index.html','/ege-baza/work-rate/index.html'].includes(url.pathname))return;
  if(!/^#(?:lesson=[a-z]+(?:-[a-z]+)*|learn|practice|map)$/.test(url.hash))return;
  const aside=document.createElement('aside');aside.id='ege-return';aside.setAttribute('aria-label','Вернуться в курс ЕГЭ');aside.style='padding:14px 18px;margin:0 auto 12px;max-width:1100px;background:#eef5e9;border:1px solid #bbcdb3;border-radius:12px;font:16px/1.5 system-ui;color:#203e34';
  const link=document.createElement('a');link.href=url.href;link.textContent='← Вернуться к той же задаче ЕГЭ';link.style='display:inline-block;padding:10px 3px;color:#17674e;font-weight:700';
@@ -533,10 +561,41 @@ migrate();let pref;try{pref=JSON.parse(read(PREFIX+'view'));}catch(_){}if(pref){
 </script>
 <script data-inline-source="/assets/oge-wayfinding.js">
 /* The board/cabinet owns navigation inside its embedded trainer. */
-(function(){
+(function () {
   'use strict';
-  const nav=document.querySelector('nav.oge-wayfinding');
-  if(nav&&(window.self!==window.top||new URLSearchParams(location.search).get('board')==='1'))nav.hidden=true;
+  const nav = document.querySelector('nav.oge-wayfinding');
+  if (!nav) return;
+  if (window.self !== window.top || new URLSearchParams(location.search).get('board') === '1') {
+    nav.hidden = true;
+    return;
+  }
+
+  // This route is opened only by the graph example on the teacher's page.
+  if (location.pathname !== '/trainers/oge-task11-graphs-trainer.html' ||
+      location.search !== '?from=lessons' || location.protocol === 'file:') return;
+  const check = document.getElementById('m4-check');
+  const explanation = document.getElementById('m4-show');
+  const success = document.getElementById('m4-good');
+  const next = document.getElementById('m4-next');
+  if (!check || !explanation || !success || !next) return;
+  function showAfterAttempt() {
+    // The exercise reveals its explanation on an accepted wrong attempt and
+    // its success panel on a correct one. Empty or repeated choices do neither.
+    if (explanation.hidden && !success.classList.contains('show')) return;
+    const link = document.createElement('a');
+    link.className = 'btn btn-ghost';
+    link.href = '/lessons/#contact-graphs';
+    link.rel = 'noreferrer';
+    link.textContent = 'Обсудить графики ОГЭ с Натальей Михайловной';
+    next.after(link);
+    // The local-copy button serializes the live document in its click handler.
+    document.getElementById('dl-html').addEventListener('click', () => {
+      link.remove();
+      window.setTimeout(() => next.after(link), 0);
+    }, {capture: true});
+    check.removeEventListener('click', showAfterAttempt);
+  }
+  check.addEventListener('click', showAfterAttempt);
 })();
 
 </script>
