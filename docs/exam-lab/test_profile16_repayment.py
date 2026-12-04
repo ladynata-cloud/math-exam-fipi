@@ -24,7 +24,9 @@ def mathematics():
     for half_rate in range(101):
         rate = Fraction(half_rate, 2)
         assert sum(payments(a, (10, 12, rate))) - sum(payments(b, (10, 12, rate))) == rate - 12
+    assert payments((800, 400, 300, 0), (8, 20, 10)) == [464, 180, 330]
     assert sum(payments((800, 400, 300, 0), (8, 20, 10))) == 974
+    assert payments((800, 500, 100, 0), (8, 20, 10)) == [364, 500, 110]
     assert sum(payments((800, 500, 100, 0), (8, 20, 10))) == 974
     for rate in (5, Fraction(15, 2), 10):
         diff = sum(payments((600, 400, 150, 0), (10, 15, rate))) - sum(payments((600, 350, 250, 0), (10, 15, rate)))
@@ -97,6 +99,12 @@ def browser_checks(base):
             el('#relation').select_option('lt')
             answer('12,00')
             el('#next').click()
+            assert 'восстановите' not in el('#intro').inner_text().lower()
+            answer('0')
+            assert not el('#solved').is_visible() and not el('#help').is_enabled()
+            assert 'оба платежа' in el('#feedback').inner_text()
+            el('#paymentV').fill('360/2')
+            el('#paymentG').fill('500,00')
             answer('−0')
             el('#next').click()
             assert len(el('#results li').all()) == 3
@@ -116,6 +124,8 @@ def browser_checks(base):
             assert not el('#solved').is_visible()
             answer('12')
             el('#next').click()
+            el('#paymentV').fill('180')
+            el('#paymentG').fill('500')
             answer('0')
             el('#next').click()
             assert 'повторной' in el('#results li').first.inner_text()
@@ -124,10 +134,20 @@ def browser_checks(base):
             page.evaluate('sessionStorage.clear()');page.reload();page.goto(address+'#transfer')
             expect(el('#heading')).to_have_text('Самостоятельный перенос')
             assert 'уменьшение основного долга' in el('#caption').inner_text().lower()
-            answer('1');el('#help').click()
+            el('#paymentV').fill('100');el('#paymentG').fill('400')
+            answer('0')
+            assert not el('#solved').is_visible() and 'получит банк' in el('#feedback').inner_text()
+            el('#help').click()
             page.goto(address+'#lesson');expect(el('#heading')).to_have_text('Сравните два плана')
             page.goto(address+'#transfer');expect(el('#guidance')).to_contain_text('остаток')
-            answer('0');el('#next').click();page.reload()
+            el('#paymentV').fill('180');el('#paymentG').fill('500.000000000000001')
+            answer('0');assert not el('#solved').is_visible()
+            el('#paymentG').fill('500')
+            answer('1');assert 'за все три года' in el('#feedback').inner_text()
+            answer('0')
+            first=page.evaluate("JSON.parse(sessionStorage.getItem('mathexam.profile16.repayment.v1')).records[2].firstTransfer")
+            assert first=={'paymentV':'100','paymentG':'400','difference':'0'}
+            el('#next').click();page.reload()
             assert 'после повторной' in el('#results li').nth(2).inner_text()
             assert 'не проверена' in el('#results li').nth(0).inner_text()
             for anchor,amount in [('later','600'),('week','900')]:
@@ -142,6 +162,15 @@ def browser_checks(base):
             answer('3');el('#next').click();page.reload()
             assert 'Найдите границу' in el('#heading').inner_text() and '#boundary' in page.url
             assert el('#homework section:visible').count()==2
+            raw=page.evaluate("JSON.parse(sessionStorage.getItem('mathexam.profile16.repayment.v1'))")
+            old=raw['records'][2]
+            for field in ('paymentV','paymentG','firstTransfer'):old.pop(field,None)
+            page.evaluate("(state)=>sessionStorage.setItem('mathexam.profile16.repayment.v1',JSON.stringify(state))",raw)
+            page.reload();page.goto(address+'#transfer')
+            expect(el('#feedback')).to_contain_text('Ранее')
+            assert el('#yearPayments').is_hidden() and 'Ранее' in el('#feedback').inner_text()
+            el('#next').click()
+            assert 'только итоговая разность' in el('#results li').nth(2).inner_text()
             assert not errors, errors
             page.close()
         browser.close()

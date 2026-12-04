@@ -22,6 +22,9 @@ LEGACY_HTML = (
     'docs/exam-lab/worksheets/profile19-coins/index.html',
 )
 COINS = 'docs/exam-lab/worksheets/profile19-coins/'
+PROOF_DIR = 'docs/exam-lab/paired-proofs/'
+PROOF_PAGES = tuple(PROOF_DIR + name for name in ('index.html', 'teacher.html'))
+PROOF_ASSETS = tuple(PROOF_DIR + name for name in ('lessons.js', 'practice.js', 'practice.css'))
 BUNDLE_URL = '/downloads/exam-lab/MathExam_School_Labs.zip'
 METHODS_BUNDLE_URL = '/downloads/exam-lab/MathExam_10_Strategies.zip'
 METHOD_PAGES = ('methods/index.html', 'methods/ideas-models.html',
@@ -110,7 +113,7 @@ def build(repo,out,preview=False):
     if not preview: expected.add('help.html')
     if missing:=expected.difference(pages): raise FileNotFoundError('Missing school pages: '+', '.join(sorted(missing)))
     mapping={PUBLIC_PREFIX+p:p for p in [*pages,*METHOD_PAGES]}
-    mapping.update({path:path for path in LEGACY_HTML})
+    mapping.update({path:path for path in (*LEGACY_HTML, *PROOF_PAGES, *PROOF_ASSETS)})
     mapping.update({path:path for path,_ in ATTACHMENTS})
     mapping.update({path:path for path in REFERENCE_PDFS})
     out.parent.mkdir(parents=True,exist_ok=True)

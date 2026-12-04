@@ -9,6 +9,7 @@ import sys
 TEST_PAGES = {
     'test_profile13.py':'profile13.html',
     'test_preimages.py':'../docs/exam-lab/profile18-preimages.html',
+    'test_critical_levels_tab.py':'../docs/exam-lab/profile18-critical-levels.html',
     'test_first_move.py':'first-move.html',
     'test_profile14.py':'profile14.html',
     'test_profile17.py':'profile17.html',
@@ -16,6 +17,7 @@ TEST_PAGES = {
     'test_base21_reverse.py':'base21.html',
     'test_transfer_pairs.py':'transfer-pairs.html',
     'test_rescue.py':'rescue.html',
+    'test_rescue_tabs.py':'rescue.html',
     'test_strategies.py':'strategies.html',
     'test_tutor.py':'tutor.html',
     'test_help.py':'help.html',
@@ -59,6 +61,8 @@ def run():
             command = [sys.executable, str(checks/script), '--url', (root/'exam-lab'/filename).as_uri()]
         if script=='test_help.py':
             command=[sys.executable,str(checks/script),str(root/'exam-lab'),str(checks/'assistant-cases')]
+        if script=='test_rescue_tabs.py':
+            command.append(str(root/'downloads/exam-lab/MathExam_School_Labs.zip'))
         if script=='test_tutor.py':
             command.append('--integrated')
         print(script,flush=True)

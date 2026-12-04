@@ -13,13 +13,59 @@ const emptyRecord = () => ({
   answer:'', proof:'', attempts:0, firstAnswer:null, firstSupport:null, firstProof:null, result:null, submittedProof:''
 });
 let record = emptyRecord();
-let persistent = true;
 const draftFields = {idea:'draft',answer:'answer',proof:'proof'};
-function readRecord() {
-  if (!persistent) return record;
+const eventPrefix = storageKey+'.event.';
+const basisKey = storageKey+'.basis';
+const writerId = crypto.randomUUID?.() || Math.random().toString(36).slice(2);
+let sequence = 0;
+let store = null, mode = 'memory', writerDatabase, hasWriteLock = false;
+
+function useTabStorage() {
+  const previous = store;
+  store = null;
+  mode = 'memory';
+  try {
+    const tab = sessionStorage;
+    const namespace = 'mx.paired-proofs.v1.';
+    const ownerKey = namespace+'tab-owner';
+    // A popup inherits its opener's sessionStorage. The history entry and
+    // browsing-context name belong to the actual tab, including after reload.
+    if (!window.name) window.name = history.state?.[ownerKey] || 'mx-pupil-'+writerId;
+    const previousOwner = tab.getItem(ownerKey);
+    if (previousOwner && previousOwner!==window.name) {
+      for (const key of Object.keys(tab)) if (key.startsWith(namespace)) tab.removeItem(key);
+    }
+    tab.setItem(ownerKey,window.name);
+    try { history.replaceState({...history.state,[ownerKey]:window.name},''); } catch {}
+    const seeded = storageKey+'.seeded';
+    if (tab.getItem(seeded) === null) {
+      for (const suffix of ['', ...Object.keys(draftFields).map(id=>'.'+id)]) {
+        let value;
+        try { value = previous?.getItem(storageKey+suffix); } catch { continue; }
+        if (value != null) tab.setItem(storageKey+suffix,value);
+      }
+      tab.setItem(seeded,'1');
+    }
+    store = tab;
+    mode = 'tab';
+  } catch { /* The current page can still hold the work. */ }
+}
+function storageFailure() {
+  if (mode==='shared') useTabStorage();
+  else { store = null; mode = 'memory'; }
+}
+function writeValue(key,value) {
+  try { store?.setItem(key,value); }
+  catch {
+    storageFailure();
+    try { store?.setItem(key,value); } catch { storageFailure(); }
+  }
+}
+function readRecord(key=storageKey) {
+  if (!store) return record;
   let raw;
-  try { raw = localStorage.getItem(storageKey); }
-  catch { persistent = false; return record; }
+  try { raw = store.getItem(key); }
+  catch { storageFailure(); return record; }
   const result = emptyRecord();
   let saved;
   try { saved = JSON.parse(raw); } catch { return result; }
@@ -32,28 +78,136 @@ function readRecord() {
   return result;
 }
 function storageStatus() {
-  get('storage').textContent = persistent
-    ? 'Черновик и первая попытка сохраняются в этом браузере.'
-    : 'Хранилище браузера недоступно. Перед закрытием страницы перепиши решение.';
+  const messages = {
+    shared:'Черновик и первая попытка сохраняются в этом браузере.',
+    tab:'Общее сохранение недоступно. Черновик и попытки останутся только в этой вкладке до её закрытия.',
+    memory:'Хранилище браузера недоступно. Перед закрытием или обновлением страницы перепиши решение.'
+  };
+  get('storage').textContent = messages[mode];
+}
+function openWriterDatabase() {
+  if (!writerDatabase) writerDatabase = new Promise(resolve=>{
+    let request;
+    try { request = indexedDB.open('mx.paired-proofs.writers',1); }
+    catch { resolve(null); return; }
+    request.onupgradeneeded = ()=>request.result.createObjectStore('turns');
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = request.onblocked = ()=>resolve(null);
+  });
+  return writerDatabase;
+}
+async function databaseCanWrite() {
+  const database = await openWriterDatabase();
+  if (!database) return false;
+  return new Promise(resolve=>{
+    try {
+      const transaction = database.transaction('turns','readwrite');
+      transaction.objectStore('turns').put(0,storageKey+'.available');
+      transaction.oncomplete = ()=>resolve(true);
+      transaction.onabort = transaction.onerror = ()=>resolve(false);
+    } catch { resolve(false); }
+  });
+}
+function useDatabaseTurn(action) {
+  return openWriterDatabase().then(database=>{
+    let taken = false;
+    function privateTurn() {
+      if (taken) return;
+      taken = true;
+      useTabStorage();
+      action();
+    }
+    if (!database) { privateTurn(); return; }
+    try {
+      const transaction = database.transaction('turns','readwrite');
+      const turn = transaction.objectStore('turns').put(0,storageKey);
+      turn.onsuccess = ()=>{
+        taken = true;
+        action();
+      };
+      transaction.onabort = privateTurn;
+    } catch { privateTurn(); }
+  });
 }
 function underLock(action) {
-  if (persistent && navigator.locks) return navigator.locks.request(storageKey,action);
-  return action();
+  if (mode!=='shared') return action();
+  if (hasWriteLock) {
+    let taken = false;
+    return navigator.locks.request(storageKey,()=>{ taken = true; action(); })
+      .catch(error=>{
+        if (taken) throw error;
+        hasWriteLock = false;
+        return useDatabaseTurn(action);
+      });
+  }
+  return useDatabaseTurn(action);
 }
-function changeRecord(change, after) {
+function eventKeys() {
+  try { return store ? Object.keys(store).filter(key=>key.startsWith(eventPrefix)).sort() : []; }
+  catch { storageFailure(); return []; }
+}
+function applyChange(current, entry) {
+  if (entry.kind==='first' && current.first===null) {
+    current.first = entry.draft;
+    current.wasStuck = entry.stuck;
+  }
+  if (entry.kind==='model') current.explored = true;
+  if (entry.kind==='hint') current.hints = Math.min(current.hints+1,task.hints?.length || 0);
+  if (entry.kind==='count') current.attempts++;
+  if (entry.kind==='submit') {
+    if (current.firstAnswer === null) {
+      current.firstAnswer = entry.answer;
+      current.firstProof = entry.proof;
+      current.firstSupport = 'До первой проверки: '+
+        (current.explored ? 'модель открыта' : 'без модели')+', подсказок — '+current.hints+'.';
+    }
+    current.attempts++;
+    current.answer = entry.answer; current.proof = entry.proof;
+    current.submittedProof = entry.proof;
+    current.result = verdict(entry.answer) || 'match';
+  }
+}
+function rebuildRecord() {
+  if (mode!=='shared') return;
+  record = readRecord(basisKey);
+  const answers = [];
+  for (const key of eventKeys()) {
+    let entry;
+    try { entry = JSON.parse(store.getItem(key)); } catch { continue; }
+    if (!entry || typeof entry!=='object') continue;
+    applyChange(record,entry);
+    if (entry.kind==='submit') answers.push(key);
+  }
+  // Once a submission has both an earlier and a later answer, only its count is needed.
+  for (const key of answers.slice(1,-1)) writeValue(key,'{"kind":"count"}');
+  const snapshot = JSON.stringify(record);
+  try { if (store.getItem(storageKey)!==snapshot) writeValue(storageKey,snapshot); }
+  catch { storageFailure(); }
+}
+function changeRecord(entry, after) {
+  if (mode==='shared') {
+    // Each click has its own durable key. Closing a tab cannot discard a pending submission.
+    const last = eventKeys().at(-1);
+    const previous = last ? Number(last.slice(eventPrefix.length).split('.')[0]) || 0 : 0;
+    const time = Math.max(Date.now(),previous+1);
+    const key = eventPrefix+time+'.'+writerId+'.'+String(sequence++).padStart(8,'0');
+    writeValue(key,JSON.stringify(entry));
+  }
   return underLock(()=>{
-    record = readRecord();
-    change(record);
-    try { localStorage.setItem(storageKey, JSON.stringify(record)); }
-    catch { persistent = false; }
+    if (mode==='shared') rebuildRecord();
+    else {
+      record = readRecord();
+      applyChange(record,entry);
+      writeValue(storageKey,JSON.stringify(record));
+    }
     reflectRecord();
     if (after) after();
   });
 }
 function restoreDraft(id) {
   let value = null;
-  try { value = localStorage.getItem(storageKey+'.'+id); }
-  catch { persistent = false; }
+  try { value = store?.getItem(storageKey+'.'+id); }
+  catch { storageFailure(); }
   get(id).value = value ?? record[draftFields[id]];
 }
 function matchesDraft() {
@@ -214,11 +368,7 @@ function first(stuck) {
   if (record.first!==null) return;
   const draft = get('idea').value.trim();
   if (!stuck && !draft) { get('idea').focus(); return; }
-  changeRecord(current=>{
-    if (current.first!==null) return;
-    current.first = stuck ? '' : draft;
-    current.wasStuck = stuck;
-  }, ()=>(task.hints ? get('modelButton') : get('answer')).focus());
+  changeRecord({kind:'first',draft:stuck?'':draft,stuck}, ()=>(task.hints ? get('modelButton') : get('answer')).focus());
 }
 function showModel() {
   if (!get('model').childElementCount) makeModel();
@@ -240,20 +390,19 @@ function nextLink() {
 get('ideaForm').onsubmit = event=>{event.preventDefault();first(false)};
 get('stuck').onclick = ()=>first(true);
 get('modelButton').onclick = ()=>{
-  if (get('model').hidden) { changeRecord(current=>{ current.explored = true; },showModel); }
+  if (get('model').hidden) { changeRecord({kind:'model'},showModel); }
   else {
     get('model').hidden = true; get('modelButton').setAttribute('aria-expanded','false');
     get('modelButton').textContent = 'Исследовать похожий случай';
   }
 };
 get('hint').onclick = ()=>{
-  changeRecord(current=>{ current.hints = Math.min(current.hints+1,task.hints.length); });
+  changeRecord({kind:'hint'});
 };
 for (const id of Object.keys(draftFields)) {
   get(id).oninput = ()=>{
     // Each draft field has its own key. Typing never rewrites another tab's attempt.
-    try { localStorage.setItem(storageKey+'.'+id, get(id).value); }
-    catch { persistent = false; }
+    writeValue(storageKey+'.'+id, get(id).value);
     feedback(); nextLink(); storageStatus();
   };
 }
@@ -261,34 +410,50 @@ get('answerForm').onsubmit = event=>{
   event.preventDefault();
   const answer = get('answer').value, proof = get('proof').value;
   if (!proof.trim()) {get('proof').focus();return;}
-  changeRecord(current=>{
-    if (current.firstAnswer === null) {
-      current.firstAnswer = answer;
-      current.firstProof = proof;
-      current.firstSupport = 'До первой проверки: '+
-        (current.explored ? 'модель открыта' : 'без модели')+', подсказок — '+current.hints+'.';
-    }
-    current.attempts++;
-    current.answer = answer; current.proof = proof;
-    current.submittedProof = proof;
-    current.result = verdict(answer) || 'match';
-  });
+  changeRecord({kind:'submit',answer,proof});
 };
 window.addEventListener('storage',event=>{
-  if (event.key===storageKey) {
-    if (event.newValue===null) { location.reload(); return; }
-    record = readRecord();
-    reflectRecord();
+  if (mode!=='shared') return;
+  if (event.key===basisKey && event.newValue===null) { location.reload(); return; }
+  if (event.key?.startsWith(eventPrefix) && event.oldValue===null && event.newValue!==null) {
+    underLock(()=>{ rebuildRecord(); reflectRecord(); });
   }
 });
 get('restart').onclick = ()=>{
   if (!confirm('Удалить черновик и попытки только этой задачи на этом устройстве?')) return;
   underLock(()=>{
     try {
-      for (const id of Object.keys(draftFields)) localStorage.removeItem(storageKey+'.'+id);
-      localStorage.removeItem(storageKey);
-    } catch { persistent = false; }
+      for (const key of eventKeys()) store?.removeItem(key);
+      for (const id of Object.keys(draftFields)) store?.removeItem(storageKey+'.'+id);
+      store?.removeItem(storageKey);
+      if (mode==='shared') store?.removeItem(basisKey);
+    } catch { storageFailure(); }
     location.reload();
   });
 };
-render();
+async function start() {
+  const main = document.querySelector('main');
+  main.inert = true;
+  try { store = localStorage; store.getItem(storageKey); mode = 'shared'; }
+  catch { useTabStorage(); }
+  if (mode==='shared') {
+    // Some privacy settings expose the APIs but reject every request. Decide
+    // where drafts belong before the learner can type the first word.
+    try {
+      if (navigator.locks) {
+        await navigator.locks.request(storageKey+'.available',{ifAvailable:true},()=>{hasWriteLock=true;});
+      }
+    } catch {}
+    if (!hasWriteLock && !await databaseCanWrite()) useTabStorage();
+  }
+  if (mode==='shared') {
+    // The starting snapshot is immutable; all later changes are separate writer-owned events.
+    try {
+      if (store.getItem(basisKey)===null) writeValue(basisKey,store.getItem(storageKey) || '{}');
+    } catch { storageFailure(); }
+    rebuildRecord();
+  }
+  render();
+  main.inert = false;
+}
+start();

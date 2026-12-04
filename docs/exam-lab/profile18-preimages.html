@@ -80,6 +80,21 @@ const byId = id => document.getElementById(id);
 const articles = [...document.querySelectorAll('article')];
 const picks = [...document.querySelectorAll('[data-page]')];
 const storageKey = 'mathexam.profile18.preimages.session.v1';
+
+// Reloading a file can create a new storage origin in the same browser tab.
+function offlineEntryDraft() {
+  try { return location.protocol === 'file:' ? history.state?.[storageKey] : null; }
+  catch { return null; }
+}
+function rememberOfflineEntry(raw) {
+  if (location.protocol !== 'file:') return;
+  try {
+    const entry = {...history.state};
+    if (raw === null) delete entry[storageKey];
+    else entry[storageKey] = raw;
+    history.replaceState(entry, '');
+  } catch { /* The tab can still use its regular session storage. */ }
+}
 let storage, saved = {};
 function storageUnavailable() {
   storage = null;
@@ -87,7 +102,7 @@ function storageUnavailable() {
 }
 try {
   storage = window.sessionStorage;
-  const raw = storage.getItem(storageKey);
+  const raw = storage.getItem(storageKey) ?? offlineEntryDraft();
   if (raw) {
     try { saved = JSON.parse(raw) || {}; } catch { saved = {}; }
   }
@@ -105,7 +120,11 @@ function save() {
   if (!storage) return;
   const values = {};
   document.querySelectorAll('input[id],select[id],textarea[id]').forEach(field => { values[field.id] = field.value; });
-  try { storage.setItem(storageKey,JSON.stringify({active,values,states})); }
+  try {
+    const raw = JSON.stringify({active,values,states});
+    storage.setItem(storageKey,raw);
+    rememberOfflineEntry(raw);
+  }
   catch { storageUnavailable(); }
 }
 picks.forEach(button => button.addEventListener('click',() => {

@@ -4,7 +4,7 @@ import math
 import os
 from pathlib import Path
 import shutil
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 def close(x, y):
     return math.isclose(x, y, abs_tol=1e-9, rel_tol=1e-10)
@@ -55,6 +55,7 @@ def check_geometry():
 
 def ui(page, url):
     n = 0
+    offline = url.startswith('file:')
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto(url)
@@ -137,15 +138,18 @@ def ui(page, url):
     page.reload();page.locator('#angleLab summary').first.click()
     assert page.locator('#transferProof').input_value()=='Проведу высоты через O.'; n+=1
     assert 'Птолемея' in page.locator('#transferRecord').inner_text() and '64' in page.locator('#transferRecord').inner_text(); n+=1
-    state=page.evaluate("JSON.parse(localStorage.getItem('mathexam.profile17.chords.v1'))")
+    state=page.evaluate("JSON.parse((offlineFile?sessionStorage:localStorage).getItem(offlineFile?tabKey:storage))")
     assert state['angleTransfer']['checks']==2 and state['angleTransfer']['key'] and state['angleTransfer']['model']; n+=1
     # An old snapshot has no provable first text or opening chronology.
     del state['week']['initialMove']
-    page.evaluate("s => localStorage.setItem('mathexam.profile17.chords.v1', JSON.stringify(s))",state)
+    page.evaluate("s => (offlineFile?sessionStorage:localStorage).setItem(offlineFile?tabKey:storage,JSON.stringify(s))",state)
     page.goto(url+'#week');page.reload()
     assert 'неизвестен' in page.locator('#record').inner_text(); n+=1
     # Opening help in another tab must mark the next submission as assisted.
-    page.evaluate("localStorage.removeItem('mathexam.profile17.chords.v1')")
+    page.evaluate("""()=>{localStorage.removeItem(storage); if(offlineFile){
+      sessionStorage.removeItem(tabKey);history.replaceState(null,'');
+      for(const key of Object.keys(localStorage))if(key.startsWith(fileScope+'.help.'))localStorage.removeItem(key);
+    }}""")
     page.goto(url+'#lesson');page.reload()
     second=page.context.new_page();second.goto(url+'#lesson')
     page.locator('#teacher summary').click();page.locator('#keyBtn').click()
@@ -157,10 +161,113 @@ def ui(page, url):
     second.locator('#transferSquare').fill('48');second.locator('#transferAngle').fill('120');second.locator('#transferCheck').click()
     assert 'после помощи' in second.locator('#transferRecord').inner_text(); n+=1
     page.reload()
-    assert 'Отражу вершину.' in page.locator('#record').inner_text(); n+=1
+    if offline:
+        assert 'Отражу вершину.' not in page.locator('#record').inner_text(); n+=1
+        assert 'Отражу вершину.' in second.locator('#record').inner_text(); n+=1
+        for tab in (page,second):
+            assert not tab.evaluate("Object.values(localStorage).some(s=>s.includes('Отражу вершину.')||s.includes('Проведу высоты.'))"); n+=1
+        with second.expect_popup() as opened:
+            second.evaluate("window.open(location.href,'_blank')")
+        pupil=opened.value
+        pupil.wait_for_load_state('domcontentloaded')
+        assert 'Отражу вершину.' not in pupil.locator('#record').inner_text(); n+=1
+        assert not pupil.evaluate("Object.values(sessionStorage).some(s=>s.includes('Отражу вершину.')||s.includes('Проведу высоты.'))"); n+=1
+        pupil.close()
+    else:
+        assert 'Отражу вершину.' in page.locator('#record').inner_text(); n+=1
     second.close()
     assert not errors,errors;n+=1
     return n
+
+def file_recovery(browser,path):
+    context=browser.new_context()
+    page=context.new_page()
+    url=path.as_uri()
+    page.goto(url+'#lesson')
+    page.evaluate("""()=>{
+       sessionStorage.clear();history.replaceState({testPeerField:'сохранить'},'');
+       localStorage.setItem(storage,JSON.stringify({lesson:{
+         ...blank(),moves:1,proof:'Существующая запись',numbers:['8','7'],
+         initialMove:{text:'Ранее выбранный ход',afterKey:true},key:true
+       }}));
+    }""")
+    page.reload()
+    assert page.locator('#proof').input_value()=='Существующая запись'
+    assert 'после открытия ключа' in page.locator('#record').inner_text()
+    assert page.locator('#num1').input_value()=='7'
+    # Simulate a browser returning no shared localStorage on the next file navigation.
+    page.add_init_script("""const original=Storage.prototype.getItem;
+    Storage.prototype.getItem=function(k){
+      if(this===localStorage && k==='mathexam.profile17.chords.v1')return null;
+      return original.call(this,k);
+    };""")
+    for i in range(8):
+        note='Обоснование из своей вкладки '+str(i)
+        page.locator('#proof').fill(note)
+        page.locator('#check').click()
+        assert 'Обе длины верны' in page.locator('#feedback').inner_text()
+        assert page.evaluate("readSaved().lesson.solved")
+        page.goto(url+'#week')
+        expect(page.locator('#name')).to_contain_text('Где заканчивается')
+        page.goto(url+'#lesson')
+        expect(page.locator('#name')).to_contain_text('Соберите')
+        page.reload()
+        assert page.locator('#num1').input_value()=='7' and page.locator('#proof').input_value()==note
+        assert 'Ранее выбранный ход' in page.locator('#record').inner_text()
+    # Remove a confirmed session key just before file reload. The backup belongs
+    # to this history entry; unrelated state and genuine retry semantics survive.
+    page.evaluate("sessionStorage.removeItem(tabKey)")
+    page.reload()
+    assert page.locator('#proof').input_value()==note and page.locator('#num1').input_value()=='7'
+    assert page.evaluate("entryDraft().tab===window.name && JSON.parse(entryDraft().raw).lesson.solved")
+    page.evaluate("history.replaceState({...history.state,testPeerField:'сохранить'},'')")
+    page.locator('#retry').click()
+    assert page.evaluate("history.state.testPeerField==='сохранить' && !JSON.parse(entryDraft().raw).lesson.solved")
+    page.evaluate("sessionStorage.removeItem(tabKey);window.name=''")
+    page.reload()
+    assert page.locator('#proof').input_value()=='' and page.locator('#num1').input_value()==''
+    assert 'Ранее выбранный ход' in page.locator('#record').inner_text()
+    assert page.evaluate("history.state.testPeerField==='сохранить'")
+    context.close()
+    context=browser.new_context()
+    context.add_init_script("Object.defineProperty(window,'sessionStorage',{get(){throw Error('unavailable')}})")
+    page=context.new_page();page.goto(url+'#lesson')
+    assert 'перепишите решение' in page.locator('#saveNotice').inner_text()
+    page.get_by_role('button',name='Свой способ',exact=True).click()
+    page.locator('#own').fill('Мой первый ход в памяти');page.locator('#ownSave').click()
+    assert 'Мой первый ход в памяти' in page.locator('#record').inner_text()
+    assert not page.evaluate("Object.values(localStorage).some(v=>v.includes('Мой первый ход в памяти'))")
+    assert not page.evaluate("Boolean(entryDraft())")
+    context.close()
+
+
+def transfer_help_order(browser,path):
+    for url in (path.as_uri(),'https://lesson.test/profile17.html'):
+        for help_first in (True,False):
+            ctx=browser.new_context()
+            if url.startswith('https:'):
+                ctx.route('**/*',lambda route:route.abort())
+                ctx.route(url,lambda route:route.fulfill(path=str(path),content_type='text/html'))
+            teacher,pupil=ctx.new_page(),ctx.new_page()
+            teacher.goto(url);pupil.goto(url)
+            for tab in (teacher,pupil):tab.locator('#angleLab>summary').click()
+            pupil.locator('#transferProof').fill('Сравню углы и соответствующие хорды.')
+            pupil.locator('#transferSquare').fill('48');pupil.locator('#transferAngle').fill('120')
+            # Keep the native details activation, but pause its later notification.
+            # The pupil can submit in another window before that task is dispatched.
+            teacher.evaluate("document.addEventListener('toggle',e=>e.stopImmediatePropagation(),true)")
+            if not help_first:pupil.locator('#transferCheck').click()
+            teacher.locator('#angleKey>summary').click()
+            expect(teacher.locator('#angleKey')).to_have_attribute('open','')
+            assert teacher.evaluate('Boolean(readSaved().angleTransfer.key)')
+            if help_first:pupil.locator('#transferCheck').click()
+            label='после помощи' if help_first else 'до помощи'
+            expect(pupil.locator('#transferRecord')).to_contain_text(label)
+            teacher.reload();pupil.reload()
+            expect(pupil.locator('#transferRecord')).to_contain_text(label)
+            expect(pupil.locator('#transferProof')).to_have_value('Сравню углы и соответствующие хорды.')
+            ctx.close()
+
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
@@ -172,6 +279,15 @@ if __name__=='__main__':
         browser=pw.chromium.launch(executable_path=executable,args=['--no-sandbox'])
         try:
             page=browser.new_context().new_page()
-            print('Chromium:',ui(page,Path(args.file).resolve().as_uri()))
+            path=Path(args.file).resolve()
+            print('Chromium offline:',ui(page,path.as_uri()))
+            ctx=browser.new_context()
+            ctx.route('**/*',lambda route:route.abort())
+            ctx.route('https://lesson.test/exam-lab/profile17.html',lambda route:route.fulfill(path=str(path),content_type='text/html'))
+            print('Chromium HTTPS:',ui(ctx.new_page(),'https://lesson.test/exam-lab/profile17.html'))
+            ctx.close()
+            file_recovery(browser,path)
+            transfer_help_order(browser,path)
+            print('Offline tab isolation, historical data, private transfer, eight confirmed reloads, missing-session-key recovery, retry and blocked storage passed.')
         finally:
             browser.close()

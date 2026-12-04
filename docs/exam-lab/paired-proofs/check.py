@@ -146,35 +146,137 @@ def check_browser(chrome):
                 expect(page.locator('#'+family+' tbody tr')).to_have_count(6)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             context.close()
-        # Two copies of one exercise must keep the first submission and all attempts.
+        without_locks = "Object.defineProperty(navigator,'locks',{value:undefined})"
+        for database_only in (False, True):
+            context = browser.new_context()
+            context.route('**/*', serve)
+            if database_only:
+                context.add_init_script(without_locks)
+            first_tab, second_tab = context.new_page(), context.new_page()
+            url = 'https://lesson.local/docs/exam-lab/paired-proofs/index.html?family=geometry'
+            for tab in (first_tab, second_tab):
+                tab.goto(url)
+            first_tab.locator('#idea').fill('Первый ход A')
+            first_tab.locator('#ideaForm [type=submit]').click()
+            expect(second_tab.locator('#first')).to_contain_text('Первый ход A')
+            first_tab.locator('#hint').click()
+            expect(second_tab.locator('#hints li')).to_have_count(1)
+            for tab, answer, proof in ((second_tab, '13', 'Первая запись B'), (first_tab, '7,8', 'Исправление A')):
+                tab.locator('#answer').fill(answer)
+                tab.locator('#proof').fill(proof)
+                tab.locator('#answerForm button').click()
+                expect(tab.locator('#feedback')).not_to_be_empty()
+            expect(second_tab.locator('#aid')).to_contain_text('Попыток ответа: 2')
+            # Both forms submit at the same wall-clock time, before receiving the peer's update.
+            for expected in (4,6,8,10):
+                start = first_tab.evaluate('Date.now() + 180')
+                for tab in (first_tab, second_tab):
+                    tab.evaluate('(time)=>setTimeout(()=>document.querySelector("#answerForm").requestSubmit(),time-Date.now())', start)
+                for tab in (first_tab, second_tab):
+                    expect(tab.locator('#aid')).to_contain_text(f'Попыток ответа: {expected}.')
+            first_tab.reload()
+            record = first_tab.evaluate('JSON.parse(localStorage.getItem("mx.paired-proofs.v1.geometry.lesson"))')
+            assert (record['first'],record['firstAnswer'],record['firstProof'],record['hints'],record['attempts']) == (
+                'Первый ход A','13','Первая запись B',1,10)
+            assert 'подсказок — 1' in record['firstSupport']
+            # Close the submitting tab while another client owns the persistent write turn.
+            if database_only:
+                first_tab.evaluate("""async()=>{
+                  const database = await openWriterDatabase();
+                  let hold = true;
+                  window.releaseLesson = ()=>{ hold = false; };
+                  const queue = database.transaction('turns','readwrite').objectStore('turns');
+                  await new Promise(ready=>{
+                    function wait() {
+                      const request = queue.get('hold');
+                      request.onsuccess = ()=>{ready(); if (hold) wait();};
+                    }
+                    wait();
+                  });
+                }""")
+            else:
+                first_tab.evaluate("""()=>new Promise(ready=>navigator.locks.request(
+                  'mx.paired-proofs.v1.geometry.lesson',()=>new Promise(release=>{
+                    window.releaseLesson = release; ready();
+                  })
+                ))""")
+            second_tab.locator('#answer').fill('39/5')
+            second_tab.locator('#proof').fill('Последнее обоснование перед закрытием вкладки')
+            second_tab.evaluate("document.querySelector('#answerForm').requestSubmit()")
+            second_tab.close()
+            first_tab.evaluate("window.releaseLesson()")
+            first_tab.reload()
+            expect(first_tab.locator('#aid')).to_contain_text('Попыток ответа: 11.')
+            expect(first_tab.locator('#feedback')).to_contain_text('Ответ совпал')
+            # Re-reading the same receipt is idempotent; intermediate proofs have been compacted.
+            first_tab.evaluate("""()=>{ const root='mx.paired-proofs.v1.geometry.lesson';
+              const saved=JSON.parse(localStorage.getItem(root));
+              if (saved.submittedProof!=='Последнее обоснование перед закрытием вкладки') throw Error('proof lost');
+              const events=Object.entries(localStorage).filter(([k])=>k.startsWith(root+'.event.'));
+              if (events.filter(([k,v])=>JSON.parse(v).kind==='submit').length!==2) throw Error('unbounded proof history');
+              if (events.filter(([k,v])=>JSON.parse(v).kind==='count').length!==9) throw Error('attempt count lost');
+              const [key,value]=events.at(-1); localStorage.setItem(key,value);
+            }""")
+            first_tab.reload()
+            expect(first_tab.locator('#aid')).to_contain_text('Попыток ответа: 11.')
+            context.close()
+        # When neither coordinator works, each tab keeps its own record and explicitly says so.
         context = browser.new_context()
-        context.route('**/*', serve)
-        first_tab, second_tab = context.new_page(), context.new_page()
+        context.route('**/*',serve)
+        context.add_init_script(without_locks+";Object.defineProperty(window,'indexedDB',{value:undefined})")
+        page = context.new_page()
         url = 'https://lesson.local/docs/exam-lab/paired-proofs/index.html?family=geometry'
-        for tab in (first_tab, second_tab):
-            tab.goto(url)
-        first_tab.locator('#idea').fill('Первый ход A')
-        first_tab.locator('#ideaForm [type=submit]').click()
-        expect(second_tab.locator('#first')).to_contain_text('Первый ход A')
-        first_tab.locator('#hint').click()
-        expect(second_tab.locator('#hints li')).to_have_count(1)
-        for tab, answer, proof in ((second_tab, '13', 'Первая запись B'), (first_tab, '7,8', 'Исправление A')):
+        page.goto(url)
+        key = 'mx.paired-proofs.v1.geometry.lesson'
+        page.evaluate("""key=>{
+          sessionStorage.clear();
+          localStorage.setItem(key,JSON.stringify({first:'Старая запись',attempts:1,firstAnswer:'13',firstProof:'Первое обоснование',result:'проверь'}));
+        }""",key)
+        page.reload()
+        other = context.new_page()
+        other.goto(url)
+        for tab,answer in ((page,'39/5'),(other,'13')):
+            expect(tab.locator('#storage')).to_contain_text('только в этой вкладке')
+            expect(tab.locator('#first')).to_contain_text('Старая запись')
             tab.locator('#answer').fill(answer)
-            tab.locator('#proof').fill(proof)
+            tab.locator('#proof').fill('Моя собственная проверка '+answer)
             tab.locator('#answerForm button').click()
-            expect(tab.locator('#feedback')).not_to_be_empty()
-        expect(second_tab.locator('#aid')).to_contain_text('Попыток ответа: 2')
-        # Both forms submit at the same wall-clock time, before receiving the peer's update.
-        start = first_tab.evaluate('Date.now() + 400')
-        for tab in (first_tab, second_tab):
-            tab.evaluate('(time)=>setTimeout(()=>document.querySelector("#answerForm").requestSubmit(),time-Date.now())', start)
-        expect(first_tab.locator('#aid')).to_contain_text('Попыток ответа: 4')
-        first_tab.reload()
-        record = first_tab.evaluate('JSON.parse(localStorage.getItem("mx.paired-proofs.v1.geometry.lesson"))')
-        assert (record['first'],record['firstAnswer'],record['firstProof'],record['hints'],record['attempts']) == (
-            'Первый ход A','13','Первая запись B',1,4)
-        assert 'подсказок — 1' in record['firstSupport']
+            expect(tab.locator('#aid')).to_contain_text('Попыток ответа: 2.')
+        for tab,answer in ((page,'39/5'),(other,'13')):
+            tab.reload()
+            expect(tab.locator('#answer')).to_have_value(answer)
+            expect(tab.locator('#proof')).to_have_value('Моя собственная проверка '+answer)
+            assert tab.evaluate('(k)=>JSON.parse(localStorage.getItem(k)).attempts',key)==1
+        with other.expect_popup() as opened:
+            other.evaluate("window.open(location.href,'_blank')")
+        pupil = opened.value
+        expect(pupil.locator('#storage')).to_contain_text('только в этой вкладке')
+        expect(pupil.locator('#first')).to_contain_text('Старая запись')
+        expect(pupil.locator('#proof')).not_to_have_value('Моя собственная проверка 13')
+        assert not pupil.evaluate("Object.values(sessionStorage).some(v=>v.includes('Моя собственная проверка 13'))")
+        pupil.close()
+        expect(other.locator('#proof')).to_have_value('Моя собственная проверка 13')
+        page.once('dialog',lambda dialog:dialog.accept())
+        page.locator('#restart').click()
+        expect(page.locator('#idea')).to_be_visible()
+        other.reload()
+        expect(other.locator('#aid')).to_contain_text('Попыток ответа: 2.')
         context.close()
+        # Some browsers expose the APIs but refuse to open or write the database.
+        for denial in (
+            "Object.defineProperty(window,'indexedDB',{value:{open(){throw Error('denied')}}})",
+            "IDBDatabase.prototype.transaction=function(){throw Error('read-only database')}"
+        ):
+            context=browser.new_context()
+            context.route('**/*',serve)
+            context.add_init_script("Object.defineProperty(navigator,'locks',{value:{request(){return Promise.reject(Error('denied'))}}});"+denial)
+            tab=context.new_page();tab.goto(url)
+            expect(tab.locator('#storage')).to_contain_text('только в этой вкладке')
+            tab.locator('#idea').fill('Личная идея при запрете системных операций')
+            tab.locator('#ideaForm [type=submit]').click()
+            expect(tab.locator('#first')).to_contain_text('Личная идея')
+            assert not tab.evaluate("Object.values(localStorage).some(v=>v.includes('Личная идея'))")
+            context.close()
         # Blocked browser storage must still permit work for the current lesson.
         context = browser.new_context()
         context.route('**/*',serve)
@@ -184,9 +286,21 @@ def check_browser(chrome):
         page.locator('#stuck').click()
         expect(page.locator('#storage')).to_contain_text('недоступно')
         expect(page.locator('#answer')).to_be_visible()
+        context.close()
+        context = browser.new_context()
+        context.route('**/*',serve)
+        context.add_init_script("for (const k of ['localStorage','sessionStorage']) Object.defineProperty(window,k,{get(){throw Error('blocked')}})")
+        page=context.new_page()
+        page.goto(url)
+        expect(page.locator('#storage')).to_contain_text('Перед закрытием или обновлением страницы')
+        page.locator('#stuck').click()
+        page.locator('#answer').fill('39/5')
+        page.locator('#proof').fill('Проверка в памяти открытой страницы')
+        page.locator('#answerForm button').click()
+        expect(page.locator('#feedback')).to_contain_text('Ответ совпал')
         browser.close()
     assert not errors, errors
-    print('Browser: two map entrances, eight independent tasks × three screen widths, three-level help, two models, persistence, guarded keys, two simultaneous tabs, exact feedback, blocked storage.')
+    print('Browser: two map entrances, eight independent tasks × three screen widths, three-level help, two models, persistence, guarded keys, two simultaneous tabs with both writing mechanisms, close before commit, independent tab fallback and memory-only mode.')
 
 
 if __name__ == '__main__':
