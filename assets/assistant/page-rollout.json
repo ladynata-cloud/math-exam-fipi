@@ -3249,7 +3249,8 @@
     "trainers/simple-equations-stepwise.html": {
       "beforeSha256": "11ba0edec0f5a2ea8d6cbe41dceb9d92f4d858225a6e6d7d64a3a754d2c1ed4d",
       "afterSha256": "55565757eb84c2f4e12c582510d6c81b35eee670d3e02d63f9439e420a97f1e0",
-      "placement": "before-head-close"
+      "placement": "before-head-close",
+      "sourceSha": "abc311bec4c91e2909d3caa03dd979e0af7b81d3"
     },
     "trainers/task14-progressions-trainer.html": {
       "beforeSha256": "680917b8579d70cfb5320173666e2cc9a6650a8406d157d5909e0c707a85d568",
