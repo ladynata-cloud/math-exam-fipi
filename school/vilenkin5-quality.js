@@ -291,6 +291,21 @@
     if(['check','review'].includes(session.mode))task.insertAdjacentHTML('afterbegin','<div class="v5q-check-trail" aria-label="Проверка: вопрос '+(session.checkIndex+1)+' из 3">'+[0,1,2].map(i=>'<span class="'+(i===session.checkIndex?'is-current':i<session.checkIndex?'is-complete':'')+'">'+(i+1)+'</span>').join('')+'<b>Вопрос '+(session.checkIndex+1)+' из 3</b></div>');
     if(d.firstWrong)task.insertAdjacentHTML('beforeend','<details class="v5q-error-note"><summary>Моя первая ошибка</summary><p>В шаге '+(d.firstWrong.step+1)+' был ответ <strong>'+esc(d.firstWrong.value)+'</strong>. Объясни, что нужно изменить в рассуждении.</p></details>');
     if(session.correct){const status=memoryOnly?'Совместный разбор':session.assisted?'Решено с помощью':session.exposed?'Работа со знакомым условием':session.attempt>1?'Решено после исправления':session.mode==='learn'?'Шаг понятен':'Получилось самостоятельно';task.insertAdjacentHTML('beforeend','<p class="v5q-outcome">'+status+'</p>');}
+    if (lesson.fullKey === 'decimal-compare' && canUsePersonal() && session.mode === 'learn' &&
+        session.correct && session.step === session.task.steps.length) {
+      const next = task.querySelector('[data-cmd="next"]');
+      const practice = root.document.createElement('a');
+      practice.className = 'button';
+      practice.href = '/ege-baza/path/index.html#lesson=pre7-decimal-compare';
+      practice.target = '_blank';
+      practice.rel = 'noopener noreferrer';
+      practice.textContent = 'Сравнить новые пары чисел ↗';
+      next.replaceWith(practice);
+      const note = root.document.createElement('p');
+      note.className = 'tiny';
+      note.textContent = 'В новой вкладке выбери «4. Самостоятельно» и поставь знак между числами.';
+      task.append(note);
+    }
     const ownSituations=lesson.number==='1.72';
     const extra=root.document.createElement('section');extra.className='v5q-notes';extra.innerHTML=ownSituations?'<h2>Твои два примера</h2><label>Что ты захочешь узнать в магазине? А на спортивной площадке? Запиши для каждого места свой вопрос и математический способ его проверить.<textarea id="v5-quality-note" maxlength="2000" rows="5"></textarea></label><p class="tiny">Сверь свою запись: указаны оба места, величины и способ проверки. Можно привести любые подходящие примеры. Текст сохраняется. Тренажёр отдельно проверяет только расчёты ниже.</p><div data-v5-media-host></div>':'<details><summary>Мои рассуждения и проверка</summary><label>Объясни способ своими словами. Как проверить результат?<textarea id="v5-quality-note" maxlength="2000" rows="3"></textarea></label><p class="tiny">Твои записи сохраняются. Свободное объяснение проверяется вместе с учителем.</p></details><div data-v5-media-host></div>';
     if(lesson.number==='5.28'&&lesson.v5Course){
