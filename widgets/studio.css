@@ -21,3 +21,11 @@ button,input,select,textarea{font:inherit;color:inherit}button,select,input{min-
 .proof-notes{display:block;width:100%;min-height:5rem;border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin:.4rem 0}
 .proof-measures{font-variant-numeric:tabular-nums;min-height:3em}
 @media(min-width:54rem){.cards:has(article:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.daily{margin:0 0 1.5rem;border-left:4px solid var(--accent)}
+.daily-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap}
+.daily-heading h2{margin:0}.daily-link{display:inline-flex;align-items:center;min-height:44px;background:var(--accent);color:white;border-radius:.5rem;padding:.45rem .8rem;font-weight:650}
+#daily-goal{max-width:48rem;margin:.75rem 0}#warmup{border-top:1px solid var(--line);max-width:48rem}
+#warm-form label{display:block;margin:.5rem 0}.warm-model{display:flex;align-items:center;flex-wrap:wrap;color:var(--accent);margin:.7rem 0}
+.warm-squares span{height:2rem;width:2rem;border:3px solid}.warm-squares span+span{border-left:0}
+.warm-parts span{width:2.5rem;height:1.75rem;border:1px solid;display:grid;place-items:center}.warm-parts span:first-child{background:var(--accent);color:white;font-weight:700}
+.warm-chips{gap:.4rem;font-size:.85rem}.warm-chips span{border:2px solid;border-radius:.35rem;padding:.2rem}

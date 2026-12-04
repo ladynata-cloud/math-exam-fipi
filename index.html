@@ -61,13 +61,13 @@
   }
 </style>
 <link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">
-<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">
+<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261204">
 <script defer src="/assets/home-topic-picker.js?v=20261204"></script>
 <!-- school-home:assets-start -->
 <link rel="stylesheet" href="/assets/school-discovery-model.css">
 <script defer src="/assets/school-discovery.js"></script>
 <link rel="stylesheet" href="/assets/school-discovery-carousel.css?v=20261202">
-<script defer src="/assets/school-discovery-carousel.js?v=20261202b"></script>
+<script defer src="/assets/school-discovery-carousel.js?v=20261204-demos"></script>
 <!-- school-home:assets-end -->
 <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
 </head>
@@ -97,10 +97,29 @@
 <main id="main-content">
 <div class="container home-picker" id="home-picker">
     <section class="picker-home" id="vybor" aria-labelledby="home-title">
-      <p class="picker-kicker">Тренажёры по математике · 5–11 классы · Бесплатно</p>
-      <h1 id="home-title" tabindex="-1">Что сейчас трудно?</h1>
-      <p class="picker-intro">Выбери то, что пока не получается.</p>
-
+      <div class="picker-introduction">
+        <div>
+          <p class="picker-kicker">Тренажёры по математике · 5–11 классы · Бесплатно</p>
+          <h1 id="home-title" tabindex="-1">Что сейчас трудно?</h1>
+          <p class="picker-intro">На занятии мы разбираем трудный шаг вместе. Потом ученик решает похожую задачу сам.</p>
+          <div class="picker-teacher">
+            <a class="picker-author" href="/lessons/"><img src="/lessons/natalya-alyabeva.webp" alt="" width="44" height="44"><span><strong>Наталья Алябьева</strong><small>Репетитор, автор MathExam</small></span></a>
+            <div class="picker-first-actions"><a class="picker-contact" href="/lessons/#contact">Обсудить занятия</a><a class="picker-try" href="#sample-action">Попробовать задачу</a></div>
+          </div>
+        </div>
+        <section class="picker-sample" aria-labelledby="sample-title">
+          <h2 id="sample-title">Что больше — половина или две четверти?</h2>
+          <div class="picker-strips" role="img" aria-label="Две полоски одной длины. У верхней закрашена одна из двух частей, у нижней две из четырёх.">
+            <span class="fraction" aria-hidden="true"><span>1</span><span>2</span></span><span class="picker-strip half" aria-hidden="true"><i></i><i></i></span>
+            <span class="fraction" aria-hidden="true"><span>2</span><span>4</span></span><span class="picker-strip quarters" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <details class="picker-fold">
+            <summary id="sample-action"><span class="fold-action">Разделить верхнюю полоску на четверти</span><span class="fold-again">Вернуть половины</span></summary>
+            <p>Обе закрашенные части заканчиваются в одном месте. Половина равна двум четвертям.</p>
+          </details>
+          <a class="picker-next-demo" href="/lessons/demos/">Попробовать другие темы →</a>
+        </section>
+      </div>
       <ul class="choices">
         <li><a class="picker-card" href="#drobi">
           <span class="symbol fraction-tone" aria-hidden="true"><span class="fraction"><span>3</span><span>4</span></span></span>
@@ -128,7 +147,11 @@
         </a></li>
       </ul>
 
-      <a class="examples-link" href="#school-discovery">Не знаю, чего хочу, но примеры работ посмотрю</a>
+      <div class="picker-more">
+        <a href="/lessons/diagnostika/">Не знаю, с чего начать — пройти короткую диагностику</a>
+        <a class="examples-link" href="#school-discovery">Посмотреть интерактивные примеры</a>
+        <a href="/widgets/#daily">Решить задачу дня</a>
+      </div>
     </section>
 
     <section class="picker-topic" id="drobi" aria-labelledby="fraction-title">
@@ -326,7 +349,7 @@
   <p class="kicker">5–11 классы · ОГЭ · ЕГЭ базовый и профильный</p>
   <h2 id="other-lessons-title">Если нужна помощь преподавателя</h2>
   <p>Индивидуальные онлайн-занятия с Натальей Михайловной: от школьных тем до экзаменационных задач.</p>
-  <div class="actions"><a class="btn" href="/lessons/">Занятия для 5–11 классов</a><a class="btn secondary" href="/lessons/#examples">Попробовать задания</a><a class="btn secondary" href="/lessons/#contact">Обсудить занятия</a></div>
+  <div class="actions"><a class="btn" href="/lessons/">Форматы и стоимость занятий</a><a class="btn secondary" href="/lessons/#examples">Попробовать задания</a><a class="btn secondary" href="/lessons/#contact">Обсудить занятия</a></div>
 </div></section>
 
 <!-- seo-topic-links:start -->
