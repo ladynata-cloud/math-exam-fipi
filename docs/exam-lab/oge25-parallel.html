@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ОГЭ 25 · Найди скрытый треугольник</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182334;font:18px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px}section{background:white;border:1px solid #d6dce6;border-radius:16px;padding:20px;margin:12px 0}h1{font-size:clamp(25px,5vw,36px);line-height:1.15}h2{font-size:23px}button,input,textarea{font:inherit}button{background:white;border:1px solid #526985;border-radius:9px;padding:10px 14px;margin:4px 4px 4px 0;color:#182334;cursor:pointer}button.primary{background:#154d80;color:white}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #bc7000;outline-offset:3px}input,textarea{width:100%;padding:10px;border:1px solid #526985;border-radius:8px}svg{width:100%;height:auto;display:block}.fraction{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.15}.fraction span:first-child{border-bottom:1px solid;padding:0 3px}small{color:#46556a}#feedback{min-height:2em}#hint{border-left:4px solid #c07b15;padding-left:12px}#proof,#written li{white-space:pre-line;overflow-wrap:anywhere} [hidden]{display:none!important}@media(max-width:420px){main{padding:10px}section{padding:12px}button{width:100%}}@media print{button,#hint,#feedback{display:none}body{background:white}section{border:0;padding:0}}
-</style><main><h1>Найди скрытый треугольник</h1><small>ОГЭ №25 · учебный эксперимент, не полный курс</small><section><div id="stage"></div><h2 id="condition"></h2><svg id="diagram" role="img" aria-label="Трапеция по условию" viewBox="0 0 360 220"></svg><p>Какую фигуру нужно получить, чтобы связать известные длины с высотой? Сначала запиши идею в тетради.</p><button id="hintBtn">Нужна подсказка</button><p id="hint" role="status" hidden></p><label for="answer">Точная площадь (целое число, десятичная или обыкновенная дробь)</label><input id="answer" autocomplete="off" placeholder="Твой ответ"><button id="check" class="primary">Проверить число</button><p id="feedback" role="status"></p><label for="reason">Почему построение работает? Запиши обоснование своими словами.</label><textarea id="reason" rows="3" placeholder="Параллельность, углы, высота…"></textarea><button id="show">Сравнить с доказательством</button><div id="proof" hidden></div><button id="next" class="primary" hidden>Следующая задача</button></section><section id="summary" hidden><h2>Результат</h2><p id="result"></p><h3>Твои записи до показа доказательства</h3><ol id="written"></ol><p>Учителю: отдельно проверь письменное обоснование. Верное число не доказывает владение методом.</p><button id="restart">Начать новую попытку</button></section><small>Авторский пилот MathExam · #852. Никакие ответы не отправляются на сервер.</small></main>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182334;font:18px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px}section{background:white;border:1px solid #d6dce6;border-radius:16px;padding:20px;margin:12px 0}h1{font-size:clamp(25px,5vw,36px);line-height:1.15}h2{font-size:23px}button,input,textarea,select{font:inherit}fieldset{min-width:0;margin:12px 0;padding:12px;border:1px solid #aebaca;border-radius:8px}fieldset label{display:block;margin:6px 0}fieldset input{max-width:7em}select{max-width:100%;padding:6px}button{background:white;border:1px solid #526985;border-radius:9px;padding:10px 14px;margin:4px 4px 4px 0;color:#182334;cursor:pointer}button.primary{background:#154d80;color:white}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #bc7000;outline-offset:3px}input,textarea{width:100%;padding:10px;border:1px solid #526985;border-radius:8px}svg{width:100%;height:auto;display:block}.fraction{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.15}.fraction span:first-child{border-bottom:1px solid;padding:0 3px}small{color:#46556a}#feedback{min-height:2em}#hint{border-left:4px solid #c07b15;padding-left:12px}#proof,#written li{white-space:pre-line;overflow-wrap:anywhere} [hidden]{display:none!important}@media(max-width:420px){main{padding:10px}section{padding:12px}button{width:100%}}@media print{button,#hint,#feedback{display:none}body{background:white}section{border:0;padding:0}}
+</style><main><h1>Найди скрытый треугольник</h1><small>ОГЭ №25 · учебный эксперимент, не полный курс</small><section><div id="stage"></div><h2 id="condition"></h2><svg id="diagram" role="img" aria-label="Трапеция по условию" viewBox="0 0 360 220"></svg><fieldset id="buildBox"><legend>Первый ход по чертежу</legend>
+<p id="buildPrompt"></p>
+<label><span id="directionLabel"></span> <select id="side"><option value="">Выбери отрезок</option><option>AB</option><option>BC</option><option>CD</option><option>AD</option></select></label>
+<label><span id="baseLabel"></span> <input id="baseLength" inputmode="decimal" autocomplete="off"></label>
+<button id="buildBtn">Проверить построение</button><p id="buildFeedback" role="status"></p></fieldset><button id="hintBtn">Нужна подсказка</button><p id="hint" role="status" hidden></p><label for="answer">Точная площадь (целое число, десятичная или обыкновенная дробь)</label><input id="answer" autocomplete="off" placeholder="Твой ответ"><button id="check" class="primary">Проверить число</button><p id="feedback" role="status"></p><label for="reason">Почему построение работает? Запиши обоснование своими словами.</label><textarea id="reason" rows="3" placeholder="Параллельность, углы, высота…"></textarea><button id="show">Сравнить с доказательством</button><div id="proof" hidden></div><button id="next" class="primary" hidden>Следующая задача</button></section><section id="summary" hidden><h2>Результат</h2><p id="result"></p><h3>Твои записи до показа доказательства</h3><ol id="written"></ol><p>Учителю: отдельно проверь письменное обоснование. Верное число не доказывает владение методом.</p><button id="restart">Начать новую попытку</button></section><small>Авторский пилот MathExam · #852. Никакие ответы не отправляются на сервер.</small></main>
 <script>
 'use strict';
 const tasks=[{a:15,b:5,l:6,r:8,known:'AB',num:48,den:1},{a:18,b:8,l:6,r:8,known:'CD',num:312,den:5},{a:22,b:9,l:5,r:12,known:'AB',num:930,den:13}];
 const $=id=>document.getElementById(id);let index=0,attempts=0,hints=0,solved=false,revealed=false,records=[];
+let buildTries = 0, built = false, firstMove = false;
 function area(q){return (q.a+q.b)*q.l*q.r/(2*(q.a-q.b));}
 function parse(value) {
   const text = value.trim().replace(',', '.');
@@ -33,12 +38,54 @@ function exactFraction(numerator, denominator) {
   }
   return fraction;
 }
-function draw(q,show){const d=q.a-q.b,k=290/q.a,h=q.l*q.r/d,x=q.l*q.l/d;const A=[35,190],D=[325,190],B=[35+k*x,190-k*h],C=[35+k*(x+q.b),190-k*h],E=[35+k*d,190];const pt=p=>p.join(',');let s='<polygon points="'+[A,B,C,D].map(pt).join(' ')+'" fill="#e7f0fa" stroke="#26364d" stroke-width="2"/>';if(show){s+='<path d="M'+pt(B)+' L'+pt(E)+'" stroke="#087f65" stroke-width="3" stroke-dasharray="7 4"/>';const u=[(A[0]-B[0])/(k*q.l),(A[1]-B[1])/(k*q.l)],v=[(E[0]-B[0])/(k*q.r),(E[1]-B[1])/(k*q.r)];const p=[B[0]+11*u[0],B[1]+11*u[1]],z=[p[0]+11*v[0],p[1]+11*v[1]],w=[B[0]+11*v[0],B[1]+11*v[1]];s+='<polyline points="'+[p,z,w].map(pt).join(' ')+'" fill="none" stroke="#087f65" stroke-width="2"/><text x="'+E[0]+'" y="210" text-anchor="middle">E</text>';}
-for(const [p,t,dx,dy] of [[A,'A',-17,19],[B,'B',-10,-10],[C,'C',2,-10],[D,'D',6,19]])s+='<text x="'+(p[0]+dx)+'" y="'+(p[1]+dy)+'">'+t+'</text>';s+='<text x="180" y="215" text-anchor="middle">'+q.a+'</text><text x="'+((B[0]+C[0])/2)+'" y="'+(B[1]-6)+'" text-anchor="middle">'+q.b+'</text>';$('diagram').innerHTML=s;}
-function render(){const q=tasks[index];attempts=0;hints=0;solved=false;revealed=false;$('reason').readOnly=false;$('stage').textContent=['1 / 3 · Открытие','2 / 3 · Самостоятельный перенос','3 / 3 · Контроль переноса'][index];$('condition').textContent='В трапеции ABCD основания AD = '+q.a+', BC = '+q.b+', '+q.known+' = '+(q.known==='AB'?q.l:q.r)+'. Углы A и D в сумме равны 90°. Найди площадь.';draw(q,false);for(const id of ['answer','reason','feedback','proof','hint']){if(id==='answer'||id==='reason')$(id).value='';else $(id).textContent='';}for(const id of ['hint','proof','next','summary'])$(id).hidden=true;for(const id of ['hintBtn','check','show'])$(id).disabled=false;}
-const clues=['Для площади нужны основания и высота. Можно ли перенести одну боковую сторону параллельно самой себе?','Ищи треугольник, у которого основание равно разности оснований трапеции. Какие углы известны?','Проведи BE параллельно CD до пересечения с AD. BCDE — параллелограмм. В треугольнике ABE угол B равен 90°.'];
-$('hintBtn').onclick=()=>{if(hints===3)return;hints++;$('hint').hidden=false;$('hint').textContent=clues[hints-1];if(hints===3){draw(tasks[index],true);$('hintBtn').disabled=true;}};
-$('check').onclick=()=>{if(solved||revealed)return;const x=parse($('answer').value);if(!x){$('feedback').textContent='Введи число или дробь с ненулевым знаменателем.';return;}attempts++;const q=tasks[index];if(x[0]*BigInt(q.den)===x[1]*BigInt(q.num)){solved=true;$('feedback').textContent='Число верное. Теперь обоснуй построение.';$('check').disabled=true;$('hintBtn').disabled=true;}else if(q.den>1 && /[.,]/.test($('answer').value) && Math.abs(Number(x[0])/Number(x[1])-q.num/q.den)<0.01){
+// In the transfer task the construction starts at the other end of the upper base.
+function draw(q,show){
+  const d=q.a-q.b, k=290/q.a, h=q.l*q.r/d, x=q.l*q.l/d;
+  const A=[35,190],D=[325,190],B=[35+k*x,190-k*h],C=[35+k*(x+q.b),190-k*h];
+  const mirrored=q.known==='CD';
+  const E=[35+k*(mirrored?q.b:d),190], vertex=mirrored?C:B, end=mirrored?D:A;
+  const pt=p=>p.join(',');
+  let s='<polygon points="'+[A,B,C,D].map(pt).join(' ')+'" fill="#e7f0fa" stroke="#26364d" stroke-width="2"/>';
+  if(show){
+    s+='<path d="M'+pt(vertex)+' L'+pt(E)+'" stroke="#087f65" stroke-width="3" stroke-dasharray="7 4"/>';
+    const edge=(target,length)=>target.map((v,i)=>11*(v-vertex[i])/(k*length));
+    const u=edge(end,mirrored?q.r:q.l),v=edge(E,mirrored?q.l:q.r);
+    const offset=(u,v)=>vertex.map((n,i)=>n+u[i]+v[i]);
+    const points=[offset(u,[0,0]),offset(u,v),offset([0,0],v)];
+    s+='<polyline points="'+points.map(pt).join(' ')+'" fill="none" stroke="#087f65" stroke-width="2"/><text x="'+E[0]+'" y="208" text-anchor="middle">E</text>';
+  }
+  for(const [p,t,dx,dy] of [[A,'A',-17,19],[B,'B',-10,-10],[C,'C',2,-10],[D,'D',6,19]])s+='<text x="'+(p[0]+dx)+'" y="'+(p[1]+dy)+'">'+t+'</text>';
+  s+='<text x="180" y="215" text-anchor="middle">'+q.a+'</text><text x="'+((B[0]+C[0])/2)+'" y="'+(B[1]-6)+'" text-anchor="middle">'+q.b+'</text>';
+  $('diagram').innerHTML=s;
+  $('diagram').setAttribute('aria-label',show?(mirrored?'Построен отрезок CE. Отмечен прямой угол ECD.':'Построен отрезок BE. Отмечен прямой угол ABE.'):'Трапеция ABCD. Нижнее основание AD, верхнее BC, боковые стороны AB и CD.');
+}
+function initBuild(q) {
+  buildTries=0; built=false; firstMove=false;
+  const mirrored=q.known==='CD', line=mirrored?'CE':'BE';
+  $('buildPrompt').textContent='Из вершины '+(mirrored?'C':'B')+' проведи на бумаге отрезок '+line+' до основания AD. Собери треугольник, в котором катеты равны боковым сторонам трапеции.';
+  $('directionLabel').textContent=line+' параллелен отрезку';
+  $('baseLabel').textContent='Длина гипотенузы '+(mirrored?'ED':'AE');
+  $('side').value=''; $('baseLength').value=''; $('buildFeedback').textContent='';
+  $('buildBox').disabled=false; $('answer').readOnly=false;
+}
+$('buildBtn').onclick=()=>{
+  const q=tasks[index], mirrored=q.known==='CD', length=parse($('baseLength').value), side=$('side').value;
+  if (!side || !length) { $('buildFeedback').textContent='Выбери отрезок и введи длину.'; return; }
+  buildTries++;
+  if (side!==(mirrored?'AB':'CD')) {
+    $('buildFeedback').textContent=side==='BC'||side==='AD'?'Прямая, параллельная основанию, не пересечёт AD. Какую боковую сторону можно перенести?':'Получилась уже проведённая боковая сторона. Как перенести в треугольник другую?';
+  } else if (length[0]!==length[1]*BigInt(q.a-q.b)) {
+    $('buildFeedback').textContent='Направление верное. Какую часть AD отсекает параллелограмм? Найди оставшуюся часть основания.';
+  } else {
+    built=true; firstMove=buildTries===1 && hints===0 && attempts===0;
+    $('buildFeedback').textContent='Построение верное. Углы у основания треугольника равны углам A и D, их сумма 90°. Значит, угол между катетами прямой. Как найти высоту через площадь треугольника?';
+    draw(q,true); $('buildBox').disabled=true;
+  }
+};
+function render(){const q=tasks[index];initBuild(q);attempts=0;hints=0;solved=false;revealed=false;$('reason').readOnly=false;$('stage').textContent=['1 / 3 · Открытие','2 / 3 · Самостоятельный перенос','3 / 3 · Контроль переноса'][index];$('condition').textContent='В трапеции ABCD основания AD = '+q.a+', BC = '+q.b+', '+q.known+' = '+(q.known==='AB'?q.l:q.r)+'. Углы A и D в сумме равны 90°. Найди площадь.';draw(q,false);for(const id of ['answer','reason','feedback','proof','hint']){if(id==='answer'||id==='reason')$(id).value='';else $(id).textContent='';}for(const id of ['hint','proof','next','summary'])$(id).hidden=true;for(const id of ['hintBtn','check','show'])$(id).disabled=false;}
+const clues=()=>['Для площади нужны основания и высота. Можно ли перенести одну боковую сторону параллельно самой себе?','Ищи треугольник, у которого основание равно разности оснований трапеции. Какие углы известны?',tasks[index].known==='CD'?'Проведи CE параллельно AB до пересечения с AD. ABCE — параллелограмм. В треугольнике ECD угол C равен 90°.':'Проведи BE параллельно CD до пересечения с AD. BCDE — параллелограмм. В треугольнике ABE угол B равен 90°.'];
+$('hintBtn').onclick=()=>{if(hints===3)return;hints++;$('hint').hidden=false;$('hint').textContent=clues()[hints-1];if(hints===3){draw(tasks[index],true);$('hintBtn').disabled=true;}};
+$('check').onclick=()=>{if(solved||revealed)return;const x=parse($('answer').value);if(!x){$('feedback').textContent='Введи число или дробь с ненулевым знаменателем.';return;}attempts++;const q=tasks[index];if(x[0]*BigInt(q.den)===x[1]*BigInt(q.num)){solved=true;$('answer').readOnly=true;$('buildBox').disabled=true;$('feedback').textContent='Число верное. Теперь обоснуй построение.';$('check').disabled=true;$('hintBtn').disabled=true;}else if(q.den>1 && /[.,]/.test($('answer').value) && Math.abs(Number(x[0])/Number(x[1])-q.num/q.den)<0.01){
   $('feedback').textContent='Проверь вычисление с обыкновенной дробью и введи точную площадь без округления.';
 }else $('feedback').textContent=attempts===1?'Проверь, какую длину имеет гипотенуза вспомогательного треугольника.':'Проверь высоту: площадь прямоугольного треугольника можно вычислить двумя способами.';};
 $('show').onclick = () => {
@@ -51,16 +98,17 @@ $('show').onclick = () => {
   const q = tasks[index];
   const d = q.a - q.b;
   const known = q.known === 'AB' ? q.l : q.r;
-  const unknown = q.known === 'AB' ? 'BE' : 'AB';
+  const unknown = q.known === 'AB' ? 'BE' : 'CE';
   draw(q, true);
   const proof = $('proof');
   proof.hidden = false;
-  proof.textContent = 'Проведём BE ∥ CD, E ∈ AD. BCDE — параллелограмм, поэтому DE = BC = ' + q.b + ', BE = CD. AE = ' + d + '. Угол BEA равен углу CDA, значит ∠BAE + ∠BEA = 90°, откуда ∠ABE = 90°. ';
+  const mirrored=q.known==='CD';
+  proof.textContent = mirrored ? 'Проведём CE ∥ AB, E ∈ AD. ABCE — параллелограмм, поэтому AE = BC = '+q.b+', CE = AB. ED = '+d+'. Угол CED равен углу BAD, значит ∠CED + ∠CDE = 90°, откуда ∠ECD = 90°. ' : 'Проведём BE ∥ CD, E ∈ AD. BCDE — параллелограмм, поэтому DE = BC = ' + q.b + ', BE = CD. AE = ' + d + '. Угол BEA равен углу CDA, значит ∠BAE + ∠BEA = 90°, откуда ∠ABE = 90°. ';
   proof.append('По теореме Пифагора ' + unknown + '² = ' + d + '² − ' + known + '² = ' + (d*d - known*known) + ', поэтому ' + unknown + ' = ' + (q.known === 'AB' ? q.r : q.l) + '. ');
-  proof.append('У треугольника ABE та же высота, что у трапеции. Удвоенная площадь равна и AE · h, и AB · BE. Отсюда h = ', exactFraction(q.l*q.r, d), '. ');
+  proof.append('У треугольника '+(mirrored?'ECD':'ABE')+' та же высота, что у трапеции. Удвоенная площадь равна и '+(mirrored?'ED · h, и CE · CD':'AE · h, и AB · BE')+'. Отсюда h = ', exactFraction(q.l*q.r, d), '. ');
   proof.append('Площадь трапеции S = (AD + BC) · h ÷ 2 = ', exactFraction(q.num, q.den), '.\nСамопроверка. Объяснил ли ты параллельность, прямой угол и формулу высоты?');
-  records.push({solved, independent: solved && attempts === 1 && hints === 0, attempts, hints, reason: $('reason').value.trim()});
-  $('reason').readOnly = true;
+  records.push({solved, firstMove, built, buildTries, attempts, hints, reason: $('reason').value.trim()});
+  $('reason').readOnly = true; $('answer').readOnly=true; $('buildBox').disabled=true;
   for (const id of ['check','hintBtn','show']) $(id).disabled = true;
   $('next').hidden = false;
   $('next').textContent = index === tasks.length-1 ? 'Итог' : 'Следующая задача';
@@ -71,10 +119,10 @@ function renderWrittenWork() {
   for (const record of records) {
     const item = document.createElement('li');
     const reason = record.reason || 'Обоснование не записано.';
-    item.textContent = reason + '\nОткрыто подсказок до разбора: ' + record.hints + ' из 3.';
+    item.textContent = reason + '\nПостроение '+(record.firstMove?'найдено с первой попытки до помощи.':record.built?'найдено после обратной связи.':record.buildTries?'пока не получилось.':'не проверялось.')+'\nОткрыто подсказок до разбора: ' + record.hints + ' из 3.';
     list.append(item);
   }
 }
-$('next').onclick=()=>{if(!revealed)return;if(index<tasks.length-1){index++;render();}else{$('next').hidden=true;$('summary').hidden=false;renderWrittenWork();$('result').textContent='Верных числовых ответов до раскрытия: '+records.filter(r=>r.solved).length+' из 3. Перенос с первой попытки без подсказки: '+records.slice(1).filter(r=>r.independent).length+' из 2. Обоснование оценивается учителем.';}};
+$('next').onclick=()=>{if(!revealed)return;if(index<tasks.length-1){index++;render();}else{$('next').hidden=true;$('summary').hidden=false;renderWrittenWork();$('result').textContent='Верных числовых ответов до раскрытия: '+records.filter(r=>r.solved).length+' из 3. Первый ход в задачах переноса найден с первой попытки до подсказок и проверки числа: '+records.slice(1).filter(r=>r.firstMove).length+' из 2. Обоснование оценивается учителем.';}};
 $('restart').onclick=()=>{index=0;records=[];$('written').replaceChildren();render();};render();
 </script></html>

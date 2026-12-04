@@ -169,8 +169,36 @@ function show(next,announce=true){
 }
 tap('mx-prev',()=>show(index-1));tap('mx-next',()=>show(index+1));
 root.addEventListener('keydown',event=>{if(event.target===prev||event.target===nextArrow){if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();show(index+(event.key==='ArrowLeft'?-1:1));}}});
-show(0,false);
+const requestedScene = new URLSearchParams(location.search).get('discovery');
+const requestedIndex = panels.findIndex(panel => panel.id === requestedScene);
+show(Math.max(0,requestedIndex),false);
 const hero=root.closest('#school-discovery');
+if (requestedIndex >= 0) {
+  const overview = hero.querySelector('.gallery-back');
+  overview.href = '/lessons/demos/';
+  overview.textContent = '← Все 12 примеров';
+  const questions = {
+    balance: ['demo-balance', 'Спросить об уравнении на весах'],
+    fractions: ['start-school56', 'Спросить о сложении дробей'],
+    decimal: ['start-gaps', 'Спросить о переносе запятой'],
+    percent: ['start-oge', 'Спросить о задаче на проценты'],
+    pythagoras: ['demo-pythagoras', 'Спросить о теореме Пифагора'],
+    probability: ['start-base', 'Спросить о вероятности'],
+    section3d: ['start-geometry', 'Спросить о сечении куба']
+  };
+  for (const panel of panels) {
+    const question = questions[panel.id];
+    const discuss = document.createElement('a');
+    discuss.className = 'mx-ask';
+    discuss.href = question ? '/lessons/#contact-' + question[0] : '/lessons/#contact';
+    discuss.textContent = question ? question[1] : 'Задать вопрос преподавателю';
+    panel.querySelector('.mx-practice').after(discuss);
+  }
+  // A shared sample opens at its question, including on narrow screens.
+  if (location.hash === '#school-discovery') {
+    requestAnimationFrame(() => root.scrollIntoView({block:'start'}));
+  }
+}
 const title=hero.querySelector('.home-question');
 title.innerHTML='Не заучивай.<br><em>Открой сам.</em>';
 hero.querySelector('.mx-intro').hidden=false;

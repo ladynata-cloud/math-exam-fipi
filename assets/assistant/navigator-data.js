@@ -62,6 +62,7 @@
     ["geometry-parallel", "Признаки параллельности прямых", "/geometry-course/trainers/ch3-p1-t3-sign-lab.html", "Геометрия", ["параллельные прямые", "признаки параллельности", "секущая"], {"grades": [7], "textbook": "Атанасян"}],
     ["geometry-cevians", "Медиана, биссектриса и высота", "/geometry-course/trainers/ch2-p2-t0-three-cevians.html", "Геометрия", ["медиана", "биссектриса", "высота", "три линии"], {"grades": [7], "textbook": "Атанасян"}],
     ["geometry-sas-proof", "Доказательство первого признака равенства треугольников", "/geometry-course/trainers/ch2-p1-t3-proof-sas.html", "Геометрия", ["две стороны и угол между ними", "первый признак", "доказательство равенства", "sas"], {"grades": [7], "textbook": "Атанасян"}],
+    ['exam-discovery-school', 'Школа решения сложных задач', '/exam-lab/', 'Навигация', ['первый ход', 'школа решения сложных задач', 'лаборатория математических открытий']],
     ['trainers', 'Каталог тренажёров', '/trainers/', 'Навигация', ['все тренажеры', 'каталог', 'поиск']],
     ['courses', 'Курсы по учебникам и темам', '/courses/', 'Навигация', ['учебники', 'курсы']],
     ['topics', 'Разборы тем', '/topics/', 'Навигация', ['объяснение', 'правило', 'темы']],
@@ -584,6 +585,9 @@
   function directDestination(text, context, state, studyGoal) {
     function one(id, message) { return byId[id] ? result('topic', message, [id], state) : null; }
     var oge = hasExam(text, 'огэ'), ege = hasExam(text, 'егэ');
+    if (/школ[ауые] (?:решения )?сложных (?:математических )?задач|лаборатори[яюи] математических открытий/.test(text)) {
+      return one('exam-discovery-school', 'Выберите задачу на карте. Сначала попробуйте своё построение или запишите первый ход.');
+    }
     if (oge && ege) return null;
     if (!oge && /вектор/.test(text) && !/баз/.test(text) && rejectsPrint(text))
       return one('ege-vectors', 'Откройте интерактивный тренажёр по векторам.');

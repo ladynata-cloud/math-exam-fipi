@@ -1,0 +1,57 @@
+/* The normal URL and board keep their original exercise and controls. */
+.fs-show-entry .topbar, .fs-show-entry .trainer-entry-links,
+.fs-show-entry .trainer-entry-examples, .fs-direct > :not(#fs-entry) { display:none !important; }
+body.fs-show-entry .wrap { max-width:790px; margin:auto; padding:16px 10px 38px; }
+#fs-entry { font:18px/1.48 system-ui,sans-serif; color:#183d32; }
+#fs-entry button, #fs-entry input { font:inherit; min-height:44px; padding:8px 14px; border:1px solid #8da49a; border-radius:9px; color:inherit; background:#fff; }
+#fs-entry button { font-weight:650; cursor:pointer; }
+#fs-entry :focus-visible { outline:3px solid #92602e; outline-offset:3px; }
+.fs-expression { display:flex; align-items:center; gap:12px; font:clamp(28px,6vw,40px)/1.2 Georgia,serif; }
+.fs-frac { display:inline-flex; vertical-align:middle; flex-direction:column; text-align:center; font:1.13em/1.16 Georgia,serif; }
+.fs-frac > span:first-child { padding:0 .15em .08em; border-bottom:2px solid currentColor; }
+.fs-frac > span:last-child { padding:.08em .15em 0; }
+.fs-divider { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.fs-support { margin-top:10px; }
+#fs-entry .fs-lesson {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(14px, 3vw, 30px);
+  border: 1px solid #ccdcd5;
+  border-radius: 18px;
+  background: #fff;
+}
+.fs-lesson h1 { font-size: clamp(22px, 4vw, 31px); line-height: 1.24; }
+#fs-entry .fs-expression { margin: 12px 0; justify-content: flex-start; flex-wrap: wrap; }
+.fs-equal { display: inline-flex; gap: inherit; align-items: center; }
+.fs-question { font-size: clamp(18px, 2.8vw, 22px); line-height: 1.4; font-weight: 650; }
+.fs-bars { display: grid; gap: 8px; padding: 14px; margin: 12px 0; background: #f3f5f0; border-radius: 10px; }
+.fs-row { display: grid; grid-template-columns: 35px minmax(0, 1fr); align-items: center; gap: 10px; }
+.fs-strip { position: relative; height: 32px; border: 1px solid #52695e; background: white; }
+.fs-fill { display: block; position: absolute; inset: 0 auto 0 0; border-right: 3px solid #193f38; background: #70bea7; }
+.fs-row:nth-child(2) .fs-fill, .fs-combined .fs-fill + .fs-fill { border-right: 3px dashed #63381a; background: #ebac76; }
+.fs-seam { position: absolute; inset-block: 0; width: 1px; background: #354e45; }
+.fs-combined { margin: 10px 0; }
+.fs-answer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.fs-answer label { font-size: 17px; }
+#fs-entry .fs-answer input { text-align: center; width: 5.2em; max-width: 100%; padding: 6px; font-size: 19px; }
+#fs-entry .fs-answer .fs-frac input { width: 2.9em; }
+#fs-entry .fs-feedback { min-height: 1.45em; font-weight: 630; margin: 10px 0; }
+.fs-feedback[data-tone="retry"] { color: #854514; }
+.fs-feedback[data-tone="ok"] { color: #205e4b; }
+#fs-entry .fs-action { background: #205e4b; color: white; border-color: #205e4b; }
+.fs-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding-top: 12px; margin-top: 16px; border-top: 1px solid #d5dfd9; }
+.fs-footer a { display: inline-flex; align-items: center; min-height: 44px; color: #205e4b; }
+#fs-entry .fs-footer button { border: 0; background: none; text-decoration: underline; font-size: 16px; }
+
+#fs-entry .fs-lesson h1 + p { margin-top: 8px; }
+#fs-entry .fs-totals { margin: 10px 0 14px; padding: 0; list-style: none; }
+.fs-lesson:has(.fs-next) .fs-feedback:empty { display: none; }
+
+.fs-grid-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.fs-grid-form .fs-answer { margin: 0; }
+@media (max-height: 700px) {
+  body.fs-show-entry .wrap { padding-top: 8px; }
+  #fs-entry .fs-lesson { padding-block: 12px; }
+  #fs-entry .fs-expression { margin-block: 6px; }
+  .fs-bars { margin-block: 8px; padding: 8px 12px; gap: 4px; }
+}
