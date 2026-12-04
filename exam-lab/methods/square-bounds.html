@@ -636,27 +636,46 @@ const storageKey =
 const fileScope = location.protocol === 'file:' ? location.host + location.pathname : '';
 const prefix = fileScope ? storageKey + ':file:' + fileScope : storageKey;
 const legacyOwner = storageKey + ':legacy-file';
-const marker = prefix + ':written';
-const returnKey = prefix + ':return';
-// A missing field in this entry can be recovered; clearing all local records before leaving takes precedence.
-let mayRestore = false, repairMarker = false;
+// A removal before leaving is different from missing local keys on the next file load.
+const epochKey = prefix + ':file-generation';
+const receiptKey = prefix + ':last-departure';
+let fileEpoch = null;
+function dropFileBackup() {
+  if (!history.state?.squareDraft?.key?.startsWith(prefix + ':step:')) return;
+  const state = {...history.state};
+  delete state.squareDraft;
+  try { history.replaceState(state, ''); } catch {}
+}
 if (fileScope) {
-  try { mayRestore = localStorage.getItem(marker) !== null; } catch {}
+  let departure = null;
+  try { departure = sessionStorage.getItem(receiptKey); sessionStorage.removeItem(receiptKey); } catch {}
   try {
-    const departing = sessionStorage.getItem(returnKey);
-    sessionStorage.removeItem(returnKey);
-    if (departing === 'present') {
-      repairMarker = !mayRestore;
-      mayRestore = true;
+    fileEpoch = localStorage.getItem(epochKey);
+    const backup = history.state?.squareDraft;
+    if (!fileEpoch && departure && departure === backup?.epoch && backup.key?.startsWith(prefix + ':step:')) {
+      localStorage.setItem(epochKey, departure);
+      fileEpoch = departure;
     }
-    if (departing === 'cleared') mayRestore = false;
-  } catch {}
-  if (!mayRestore && history.state?.squareDraft?.key?.startsWith(prefix + ':step:')) {
+  } catch { fileEpoch = null; }
+  if (!fileEpoch || history.state?.squareDraft?.epoch !== fileEpoch) dropFileBackup();
+  function rememberDeparture() {
+    if (!fileEpoch) return;
     try {
-      const state = {...history.state};
-      delete state.squareDraft;
-      history.replaceState(state, '');
+      const current = localStorage.getItem(epochKey);
+      try { sessionStorage.setItem(receiptKey, current === fileEpoch ? fileEpoch : 'cleared'); } catch {}
+      if (current !== fileEpoch) dropFileBackup();
     } catch {}
+  }
+  window.addEventListener('beforeunload', rememberDeparture);
+  window.addEventListener('pagehide', rememberDeparture);
+  window.addEventListener('storage', event => { if (event.key === null) rememberDeparture(); });
+}
+function ensureFileEpoch() {
+  if (!fileScope) return;
+  fileEpoch = localStorage.getItem(epochKey);
+  if (!fileEpoch) {
+    fileEpoch = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    localStorage.setItem(epochKey, fileEpoch);
   }
 }
 const fields = ['choice', 'move', 'filled', 'slider', 'proof', 'wrong', 'aided', 'first', 'finish', 'revisedProof', 'v0', 'v1', 'v2', 'v3'];
@@ -705,15 +724,8 @@ function readEntries(id) {
   const entries = {};
   try {
     // A fresh tab has no fallback. An entry for another file, attempt, or stage cannot supply work here.
-    const backup = mayRestore && history.state?.squareDraft;
-    const saved = backup?.key === slot(id, '') ? backup.fields : {};
-    if (repairMarker && Object.keys(saved).length) {
-      try {
-        localStorage.setItem(marker, '1');
-        wroteMarker = true;
-        repairMarker = false;
-      } catch {}
-    }
+    const backup = fileScope && history.state?.squareDraft;
+    const saved = fileEpoch && backup?.epoch === fileEpoch && backup.key === slot(id, '') ? backup.fields : {};
     for (const name of fields) {
       const disk = stored(slot(id, name));
       const current = disk && Object.hasOwn(disk, 'value') ? disk : null;
@@ -738,34 +750,11 @@ function stageRecord(index) {
   if (Object.hasOwn(data, 'revisedProof')) prior.proof = data.revisedProof;
   return prior;
 }
-let wroteMarker = false;
-function dropClearedHistory() {
-  if (!fileScope || !wroteMarker) return;
-  try {
-    const present = localStorage.getItem(marker) !== null;
-    try { sessionStorage.setItem(returnKey, present ? 'present' : 'cleared'); } catch {}
-    if (present) return;
-    mayRestore = false;
-    const state = {...history.state};
-    delete state.squareDraft;
-    history.replaceState(state, '');
-    dirty.clear();
-    wroteMarker = false;
-  } catch { /* Storage access was denied, not cleared. */ }
-}
-if (fileScope) {
-  window.addEventListener('beforeunload', dropClearedHistory);
-  window.addEventListener('pagehide', dropClearedHistory);
-  window.addEventListener('storage', event => { if (event.key === null) dropClearedHistory(); });
-}
-try { wroteMarker = localStorage.getItem(marker) !== null; } catch {}
 function save(patch) {
   const id = recordKey(i);
   for (const [name, value] of Object.entries(patch)) dirty.set(slot(id, name), {id, name, value});
   try {
-    if (localStorage.getItem(marker) === null) localStorage.setItem(marker, '1');
-    wroteMarker = true;
-    mayRestore = !!fileScope;
+    ensureFileEpoch();
     // Keep previously restored fields as well as the new edit in this exact history entry.
     const savedFields = fileScope ? readEntries(id) : {};
     for (const [key, entry] of dirty) {
@@ -780,7 +769,7 @@ function save(patch) {
     }
     $('saveNote').hidden = true;
     if (fileScope) {
-      try { history.replaceState({...history.state, squareDraft:{key:slot(id, ''), fields:savedFields}}, ''); } catch {}
+      try { history.replaceState({...history.state, squareDraft:{key:slot(id, ''), epoch:fileEpoch, fields:savedFields}}, ''); } catch {}
     }
   } catch {
     $('saveNote').hidden = false;
