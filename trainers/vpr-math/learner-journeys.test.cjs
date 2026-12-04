@@ -817,3 +817,39 @@ test('stacked fractions and regrouping preserve earlier accepted work', async ()
     resumed.assertClean();
   } finally { resumed.close(); }
 });
+
+test('grade 6 signed-number coaching follows the entered misconception and preserves the next attempt', async t => {
+  const cases = [
+    [1, 0, 0, /отрицательной точке/], [1, 0, 2, /одинаковых по длине/], [1, 1, -5, /расстояние до нуля/i],
+    [2, 0, 0, /знака второго множителя/], [2, 1, -48, /Модуль произведения/],
+    [3, 0, 0, /вычитание положительного/], [3, 0, 1, /первое число/],
+    [4, 0, 36, /Модуль произведения/], [4, 1, -36, /действие осталось/], [4, 1, 21, /двигайся вправо/],
+    [5, 0, -11, /расстояние между/], [5, 1, -5, /расстояние между/],
+    [5, 2, 16, /сумма двух расстояний/], [5, 2, -6, /порядок/],
+    [6, 0, 8, /Модуль произведения/], [6, 1, -7, /расстояние между/],
+    [6, 2, -15, /знак второго слагаемого/], [6, 2, 15, /модулей/], [6, 2, 1, /модуль больше/]
+  ];
+  for (const [number, index, wrong, cue] of cases) {
+    const ui = open();
+    try {
+      const item = BY_ID.get('g6-integers-' + number);
+      await ui.task(item);
+      for (let i = 0; i < index; i++) ui.check(item.task.steps[i], i);
+      ui.enter(item.task.steps[index], index, 'task', wrong);
+      ui.click('[data-action=check]');
+      assert.match(ui.find('.feedback').textContent, cue);
+      assert.equal(ui.state().attempts['learn:' + item.task.id].solved[index], false);
+      ui.check(item.task.steps[index], index);
+      assert.equal(ui.state().attempts['learn:' + item.task.id].solved[index], true);
+      ui.assertClean();
+    } finally { ui.close(); }
+  }
+  const solo = open();
+  t.after(solo.close);
+  const item = BY_ID.get('g6-integers-6');
+  await solo.task(item, 'solo');
+  solo.enter(item.task.steps[2], 2, 'task', -15);
+  solo.click('[data-action=check]');
+  assert.doesNotMatch(solo.find('.feedback').textContent, /знак второго слагаемого/);
+  assert.equal(solo.d.querySelectorAll('[data-action=hint],.hint-text').length, 0);
+});
