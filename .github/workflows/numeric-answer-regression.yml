@@ -2,6 +2,7 @@ name: Numeric answer regression
 on:
   pull_request:
     paths:
+      - 'school/math.js'
       - 'trainers/discovery-workshop.js'
       - 'trainers/motion-grade6/course-core.js'
       - 'trainers/tyurin-statistics/condition-data.js'
