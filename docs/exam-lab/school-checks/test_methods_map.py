@@ -10,7 +10,9 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
-from build_methods_bundle import FILES
+from build_methods_bundle import COURSE_PAGES, FILES
+from build_school import PROOF_ASSETS
+from check_packaged_proofs import check_proofs
 
 TITLES = {
  'reverse':['Известен только финиш','Рама для плаката','Сколько воды было?'],
@@ -33,7 +35,9 @@ def main(site,archive,assets,exe):
         extracted=Path(tmp)
         check(set(z.namelist())==set(FILES.values()) and z.testzip() is None,'complete methods archive; ZIP CRC')
         z.extractall(extracted)
-        for source,name in FILES.items():
+        for source in PROOF_ASSETS:
+            check((site/source).read_bytes()==(extracted/FILES[source]).read_bytes(),source+' source bytes')
+        for source,name in COURSE_PAGES.items():
             source_html=(site/source).read_text()
             offline_html=(extracted/name).read_text()
             scripts=lambda text:re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script\s*>',text,re.I|re.S)
@@ -65,7 +69,7 @@ def main(site,archive,assets,exe):
             check(page.locator('.method').count()==10,'ten questions')
             check(page.locator('a[href*="MathExam_10_Strategies.zip"]').count()==(0 if offline else 1),'download visibility')
             courses = page.locator('.course-start')
-            expected_courses = set(FILES.values()) - {
+            expected_courses = set(COURSE_PAGES.values()) - {
                 'index.html', 'strategies.html', 'ideas-proof.html',
                 'ideas-models.html', 'ideas-patterns.html',
             }
@@ -99,12 +103,16 @@ def main(site,archive,assets,exe):
                     target=link.evaluate('a=>a.href')
                     link.click()
                     check(page.url==target,code+' '+phase+' navigation')
+                    # A fresh page or restored history entry can display its previous title
+                    # until the hash-selected exercise has rendered.
+                    page.wait_for_function("(expected)=>document.getElementById('title')?.innerText===expected",arg=title)
                     check(page.locator('#title').inner_text()==title,'right task '+title)
                     back=page.get_by_role('link',name=re.compile('Карта.*стратег'))
                     check(back.count()==1,'one back control '+code)
                     back.click()
                     check(page.locator('.method').count()==10,code+' return to map')
             if offline:
+                check_proofs(page,start)
                 check(not [u for u in calls if u.startswith(('http:','https:','ws:','wss:'))],'zero network requests')
             check(not js_errors,js_errors)
             ctx.close()

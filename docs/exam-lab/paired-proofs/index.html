@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Два практикума по доказательству · MathExam</title>
+<meta name="description" content="Два занятия школы сложных задач MathExam. Первый ход, исследование, самостоятельная задача и письменное доказательство.">
+<link rel="canonical" href="https://mathexam.space/docs/exam-lab/paired-proofs/">
+<link rel="stylesheet" href="practice.css">
+<script src="lessons.js" defer></script><script src="practice.js" defer></script>
+</head>
+<body>
+<header><nav aria-label="Навигация MathExam"><a href="../../../exam-lab/methods/index.html">← Энциклопедия идей</a> <a href="../../../exam-lab/index.html">Школа задач</a></nav></header>
+<main>
+<noscript>Для интерактива включите JavaScript. Условия можно открыть в браузере с поддержкой JavaScript.</noscript>
+<p id="level" class="eyebrow"></p><h1 id="heading">Практикум по доказательству</h1>
+<nav aria-label="Задачи практикума" id="stageLinks"></nav>
+<section aria-labelledby="taskTitle" class="problem">
+<h2 id="taskTitle"></h2><p id="condition"></p>
+<div id="initialFigure" hidden></div>
+</section>
+<section aria-labelledby="ideaTitle">
+<h2 id="ideaTitle">С чего начнёшь?</h2>
+<form id="ideaForm"><label for="idea">Запиши одно наблюдение или действие, которое хочешь проверить.</label>
+<textarea id="idea" maxlength="1800" rows="2" required></textarea>
+<button type="submit">Записать первый ход</button> <button type="button" id="stuck" class="secondary">Пока не вижу хода</button></form>
+<p id="first" hidden></p>
+</section>
+<section id="work" hidden aria-labelledby="workTitle">
+<h2 id="workTitle">Проверь свою идею</h2>
+<div id="support">
+<button type="button" id="modelButton" class="secondary" aria-expanded="false" aria-controls="model">Исследовать похожий случай</button>
+<button type="button" id="hint" class="secondary">Взять подсказку</button>
+<div id="model" hidden></div><ol id="hints"></ol>
+</div>
+<form id="answerForm">
+<label for="answer" id="answerLabel"></label><input id="answer" type="text" maxlength="80" autocomplete="off" required>
+<label for="proof">Обоснование</label><textarea id="proof" maxlength="5000" rows="4" placeholder="Почему твой ход работает? Какие случаи нужно проверить?" required></textarea>
+<button type="submit">Проверить ответ и сохранить обоснование</button>
+</form>
+<p id="feedback" aria-live="polite"></p><p id="aid"></p>
+<details id="history" hidden><summary>Моя первая проверка</summary><p id="firstAnswer"></p><p id="firstHelp"></p><p id="firstProof"></p></details>
+<a id="next" hidden></a>
+</section>
+<footer>
+<p id="storage" role="status"></p><button id="restart" class="text" type="button" hidden>Начать эту задачу заново</button>
+
+</footer></main>
+</body></html>
