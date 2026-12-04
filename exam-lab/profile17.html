@@ -40,7 +40,7 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 <label for="proof">Запишите довод или проговорите его преподавателю.</label><textarea id="proof" maxlength="2200"></textarea>
 <label><input id="oral" type="checkbox"> Обоснование дано устно</label>
 <div id="answers"></div><button id="check" class="primary">Проверить длины</button><p id="feedback" aria-live="polite"></p></section>
-<section class="card"><h3>Моя попытка</h3><p id="record"></p><button id="retry">Попробовать ещё раз</button></section>
+<section class="card"><h3>Моя попытка</h3><p id="saveNotice" role="status" hidden></p><p id="record"></p><button id="retry">Попробовать ещё раз</button></section>
 <details class="card" id="angleLab"><summary>Новая задача · когда перестаёт работать сумма?</summary>
 <p>BM = CM = 4. По другую сторону от M относительно прямой BC построили равносторонний треугольник BAC. Угол BMC теперь может меняться.</p>
 <p>При угле 60° найдите AM². При каких углах из интервала (0°; 180°) верно AM = BM + CM? Докажите, что нашли все возможности.</p>
@@ -84,8 +84,88 @@ function condition(t){const [a,b,c,m]=t.n,s=t.u+t.v;
  return 'В треугольнике '+b+m+c+' угол '+b+m+c+' равен 120°, '+m+b+' = '+t.u+', '+m+c+' = '+t.v+'. По другую сторону прямой '+b+c+' от '+m+' построен равносторонний треугольник '+b+a+c+'. '+t.q;}
 const storage='mathexam.profile17.chords.v1';
 const blank=()=>({moves:0,tries:0,hints:0,key:false,usedHint:false,initialMove:null,first:'',last:'',proof:'',oral:false,numbers:[],solved:false,lastCheck:'',replays:0,construction:null,own:'',grade:'',outcome:''});
+const offlineFile=location.protocol==='file:';
+const fileScope=storage+'.file.'+location.href.split('#')[0];
+let tabStore=null,tabKey='',inMemory={};
+function entryDraft(){
+ try{return history.state?.[fileScope]}catch{return null}
+}
+function rememberEntry(raw){
+ if(!tabStore||!raw)return;
+ try{
+   const previous=entryDraft();
+   if(previous?.tab===window.name&&previous.raw===raw)return;
+   history.replaceState({...history.state,[fileScope]:{tab:window.name,raw}},'');
+ }catch{}
+}
+function prepareFileStorage(){
+ const notice=by('saveNotice');
+ notice.hidden=false;
+ try{
+   // An opener can copy sessionStorage into a new tab. Its browsing-context name is independent.
+   const previous=entryDraft();
+   if(!window.name)window.name=previous?.tab||'mathexam-profile17-'+(crypto.randomUUID?.()||Math.random().toString(36).slice(2));
+   tabKey=fileScope+'.tab.'+window.name;
+   tabStore=sessionStorage;
+   // Remove copies inherited from another tab, without touching that tab's own storage area.
+   for(const key of Object.keys(tabStore)){
+     if(key.startsWith(storage+'.file.')&&key.includes('.tab.')&&!key.endsWith('.tab.'+window.name))tabStore.removeItem(key);
+   }
+   if(tabStore.getItem(tabKey)===null){
+     // A file reload can lose the session storage area. Its own history entry survives.
+     let raw=previous?.tab===window.name?previous.raw:null;
+     if(!raw)try{raw=localStorage.getItem(storage)}catch{}
+     try{JSON.parse(raw||'{}')}catch{raw=null}
+     tabStore.setItem(tabKey,raw||'{}');
+   }
+   rememberEntry(tabStore.getItem(tabKey));
+   notice.textContent='В скачанном уроке письменная работа сохраняется в этой вкладке до её закрытия.';
+ }catch{
+   tabStore=null;
+   notice.textContent='Браузер не сохранил черновик. Перед закрытием или обновлением страницы перепишите решение.';
+ }
+}
+if(offlineFile)prepareFileStorage();
 function readSaved(){
- try{return JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{return {}}
+ try{
+   const raw=offlineFile?tabStore?.getItem(tabKey):localStorage.getItem(storage);
+   const latest=raw?JSON.parse(raw):offlineFile?inMemory:{};
+   if(!latest||typeof latest!=='object'||Array.isArray(latest))return {};
+   if(offlineFile){
+     // Share only the fact of seeing a hint or key. The written work stays in this tab.
+     for(const [id,flags] of [
+       ...tasks.map(task=>[task.id,['key','usedHint']]),['angleTransfer',['key','model']]
+     ]){
+       for(const flag of flags){
+         let used=false;
+         try{used=localStorage.getItem(fileScope+'.help.'+id+'.'+flag)==='1'}catch{}
+         if(!used)continue;
+         if(!latest[id])latest[id]=id==='angleTransfer'?{}:blank();
+         latest[id][flag]=true;
+       }
+     }
+   }
+   return latest;
+ }catch{return offlineFile?inMemory:{}}
+}
+function storeSaved(next,id){
+ if(!offlineFile){
+   try{localStorage.setItem(storage,JSON.stringify(next))}catch{}
+   return;
+ }
+ inMemory=next;
+ if(tabStore)try{
+   const raw=JSON.stringify(next);
+   tabStore.setItem(tabKey,raw);
+   rememberEntry(raw);
+ }
+ catch{
+   tabStore=null;
+   by('saveNotice').textContent='Браузер не сохранил черновик. Перед закрытием или обновлением страницы перепишите решение.';
+ }
+ for(const flag of id==='angleTransfer'?['key','model']:['key','usedHint']){
+   if(next[id]?.[flag])try{localStorage.setItem(fileScope+'.help.'+id+'.'+flag,'1')}catch{}
+ }
 }
 let saved=readSaved();
 let task,s,tool,sel=[],coords;let arcAnim=0;
@@ -96,7 +176,7 @@ function persist(){
  if(prior?.key)s.key=true;
  if(prior?.usedHint)s.usedHint=true;
  saved={...saved,...latest,[task.id]:s};
- try{localStorage.setItem(storage,JSON.stringify(saved))}catch{}
+ storeSaved(saved,task.id);
 }
 function syncCurrent(){
  const latest=readSaved()[task.id];
@@ -182,12 +262,12 @@ by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cardText())
 function printCard(){const svg=diagram(null).out;by('printCard').innerHTML='<h2>'+task.name+'</h2><p>'+condition(task)+'</p><svg viewBox="0 0 400 305" role="img" aria-label="Исходный чертёж">'+svg+'</svg><p>Первый ход</p><div class="space"></div><p>Доказательство и вычисления</p>'}
 by('print').onclick=()=>{printCard();window.print()};window.addEventListener('beforeprint',printCard);
 // The transfer belongs to the whole chord family and shares the existing progress record.
-const transfer=saved.angleTransfer||{proof:'',square:'',angle:'',model:false,key:false,first:null,checks:0,result:''};
+const transfer={proof:'',square:'',angle:'',model:false,key:false,first:null,checks:0,result:'',...saved.angleTransfer};
 function saveTransfer(patch){
  const latest=readSaved();
  Object.assign(transfer,latest.angleTransfer,patch);
  saved={...saved,...latest,angleTransfer:transfer};
- try{localStorage.setItem(storage,JSON.stringify(saved))}catch{}
+ storeSaved(saved,'angleTransfer');
 }
 function transferSummary(){
  by('transferResult').textContent=transfer.result;
@@ -214,8 +294,15 @@ function noteTransferHelp(){
  if(by('angleKey').open)patch.key=true;
  saveTransfer(patch);
 }
-by('angleModel').ontoggle=noteTransferHelp;
-by('angleKey').ontoggle=noteTransferHelp;
+for(const [id,flag] of [['angleModel','model'],['angleKey','key']]){
+ const detail=by(id);
+ // Native details.toggle is queued. Record the opening before another tab
+ // can submit; continue observing programmatic changes through toggle.
+ detail.querySelector('summary').addEventListener('click',()=>{
+   if(!detail.open)saveTransfer({[flag]:true});
+ });
+ detail.ontoggle=noteTransferHelp;
+}
 by('transferCheck').onclick=()=>{
  const proof=by('transferProof').value.trim(),squareText=by('transferSquare').value,angleText=by('transferAngle').value;
  const square=numeric(squareText),angle=numeric(angleText);
@@ -231,5 +318,8 @@ by('transferCheck').onclick=()=>{
  saveTransfer({proof,square:squareText,angle:angleText,first,checks:transfer.checks+1,result});transferSummary();
 };
 renderAngle();transferSummary();
-window.addEventListener('hashchange',()=>{arcAnim++;load()});load();
+window.addEventListener('hashchange',()=>{
+ arcAnim++;load();
+ if(tabStore)try{rememberEntry(tabStore.getItem(tabKey))}catch{}
+});load();
 </script></body></html>

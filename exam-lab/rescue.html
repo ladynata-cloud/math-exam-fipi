@@ -73,7 +73,16 @@ function isolateStorage(){
  recordStore=null;
  try{
    const tab=sessionStorage;
-   tab.setItem(storage+'.tab-available','1');
+   const owner=storage+'.tab-owner';
+   // sessionStorage is copied into a window opened by a learner. Keep only
+   // records written in this browsing context, including after a file reload.
+   if(!window.name)window.name=history.state?.[owner]||'mx-pupil-'+(crypto.randomUUID?.()||Math.random().toString(36).slice(2));
+   const inherited=tab.getItem(owner);
+   if(inherited&&inherited!==window.name){
+     for(const key of Object.keys(tab))if(key===storage||key.startsWith(storage+'.'))tab.removeItem(key);
+   }
+   tab.setItem(owner,window.name);
+   try{history.replaceState({...history.state,[owner]:window.name},'')}catch{}
    if(tab.getItem(storage)===null){
      let original;
      try{original=previous?.getItem(storage)}catch{}
