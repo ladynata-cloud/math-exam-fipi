@@ -8,6 +8,8 @@
     diagnostic_start: ['/lessons/diagnostika/', 'diagnostic'],
     diagnostic_complete: ['/lessons/diagnostika/', 'result'],
     diagnostic_practice_open: ['/lessons/diagnostika/', 'practice'],
+    diagnostic_contact_telegram: ['/lessons/diagnostika/', 'telegram', 'lesson_contact_click'],
+    diagnostic_contact_vk: ['/lessons/diagnostika/', 'vk', 'lesson_contact_click'],
     demo_interaction: ['/lessons/demos/', 'interaction'],
     demo_practice_open: ['/lessons/demos/', 'practice']
   };
@@ -35,8 +37,8 @@
     try { sessionStorage.removeItem(key); } catch (_) { return; }
     if (disabled()) return;
     for (const [name] of entries) {
-      const [page, destination] = events[name];
-      send(name, {page, placement: 'study_return', destination});
+      const [page, destination, goal = name] = events[name];
+      send(goal, {page, placement: 'study_return', destination});
     }
   }
   window.MathExamStudyEvents = Object.freeze({record, flush});
