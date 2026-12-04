@@ -206,19 +206,19 @@
     "files": [
       {
         "path": "arith-fraction-add-subtract/samostoyatelnaya.pdf",
-        "sha256": "004a72ed4c0ca6f0c8c69f71b3ce42d1d22d165fb1a87d260dc596b2f6764071"
+        "sha256": "a95c98d8b42ebd7fd43d9078f49f44e78058819b82f9fc97af7d48fe5dcf7776"
       },
       {
         "path": "arith-fraction-add-subtract/samostoyatelnaya-otvety.pdf",
-        "sha256": "a0c63041a3ddd79685a6350ac5a816b9927202cf48ce35fe634a3f4acfc87f02"
+        "sha256": "cf9a0cf954d91d05ea6283e965d33dee468b19b6d73aa867b1b86bc5104b7746"
       },
       {
         "path": "arith-fraction-add-subtract/kontrolnaya.pdf",
-        "sha256": "fffefaae5794b68cf9ccbdfddb55d6d70279b33ae3a1a9189cdb3018b72f661a"
+        "sha256": "e7bad7058dad8026ed1c19caa2981b5e2704d850a55bc13cb508fea95ba86ad8"
       },
       {
         "path": "arith-fraction-add-subtract/kontrolnaya-otvety.pdf",
-        "sha256": "a352355a2910a28923e064e247f4805b85d8d79147482fb83af7d34682935304"
+        "sha256": "b068e8fdf31f911054efc66c2a797b0197d0f8b2dff6327804e8559fae940fbc"
       }
     ]
   },

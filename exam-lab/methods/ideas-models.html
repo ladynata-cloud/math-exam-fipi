@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вспомогательная величина, малые случаи и графы · MathExam</title>
+<meta name="description" content="Три интерактивные лаборатории. Исследуйте суммы групп, собирайте замощения и стройте графы. Для каждого метода есть задачи на перенос и недельная проверка.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/ideas-models.html">
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<style>
+:root{color-scheme:light;--ink:#222d39;--accent:#295768;--line:#b8c8c7;--bg:#f8f8f2;--soft:#e8f4ef}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;font:18px/1.48 system-ui,sans-serif}
+main,header{max-width:860px;margin:auto;padding:14px clamp(12px,4vw,32px)}
+header,nav,.row{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}
+nav{margin:14px 0}
+a{color:var(--accent)}
+nav a{border:1px solid var(--line);border-radius:8px;background:white;padding:6px 11px;text-decoration:none}
+nav a[aria-current=page],button{background:var(--accent);color:white}
+button{cursor:pointer;border:1px solid var(--accent);border-radius:8px;padding:8px 12px}
+button.secondary{background:white;color:var(--accent)}
+button[aria-pressed=true]{background:#143e43;color:white}
+button:disabled{opacity:.55;cursor:default}
+button,select,input,textarea{font:inherit}
+h1,h2,h3,p{margin:0 0 .55em}
+h1{font-size:clamp(1.8rem,6vw,2.7rem);line-height:1.08;letter-spacing:-.035em}
+h2{font-size:1.4rem;line-height:1.2}h3{font-size:1.1em}
+article,details{background:white;border:1px solid var(--line);border-radius:16px;margin:14px 0;padding:clamp(12px,3vw,25px)}
+.question{font-size:1.2em}
+.small{font-size:.9em;color:#40585d}
+label{display:block;margin:9px 0 4px}
+input,textarea,select{max-width:100%;border:1px solid #798f91;border-radius:6px;padding:8px 10px;background:white;color:var(--ink)}
+input,textarea{width:100%}textarea{min-height:58px;resize:vertical}
+:focus-visible{outline:3px solid #b77715;outline-offset:3px}
+.work{background:var(--soft);padding:14px;border-radius:12px;margin:12px 0}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:9px 0}
+.chip{padding:3px 9px;border:1px solid #84a49b;border-radius:7px;background:white}
+.chip.lit{background:#285b4f;color:white}.notice{background:#fff2ce;padding:8px 12px;border-radius:8px;margin:9px 0}.notice:empty{display:none}
+.tile-grid{display:grid;gap:4px;width:max-content;max-width:100%;margin:10px 0}
+.tile-grid button{background:white;color:var(--ink);width:clamp(38px,9vw,50px);aspect-ratio:1;padding:0}
+.tile-grid button.occupied{background:#b1d8cd}.tile-grid button.pending{outline:2px solid #92420d}
+.work svg{display:block;width:min(100%,300px);height:auto;background:white;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.progress{display:block;margin-top:9px}.note{margin:10px 0}
+summary{cursor:pointer;font-weight:650}[hidden]{display:none!important}
+@media print{nav,header,main>h1,article,main>.small,#teacher,.controls{display:none!important}#card{display:block!important;border:none}}
+</style>
+</head>
+<body>
+<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Карта стратегий</a></header>
+<main>
+<h1>Величины, случаи и модели</h1>
+<nav id="topics" aria-label="Лаборатория"></nav><nav id="phases" aria-label="Этап занятия"></nav>
+<article>
+<h2 id="title"></h2><p class="question" id="question"></p>
+<label for="first">С чего вы начнёте?</label><textarea id="first" maxlength="600" placeholder="Запишите первый ход или укажите, что пока непонятно"></textarea>
+<div class="row"><button class="secondary" id="saveFirst">Сохранить первый ход</button><button class="secondary" id="hint">Наводящий вопрос</button></div>
+<p id="hintMsg" class="notice" aria-live="polite"></p>
+<div class="work" id="experiment"></div>
+<div id="response">
+<label for="value" id="valueLabel"></label><input id="value" autocomplete="off" inputmode="numeric">
+<label for="proof">Почему ответ верен для исходного условия?</label><textarea id="proof" maxlength="1600" placeholder="Запишите обоснование для обсуждения"></textarea>
+<div class="row"><button id="check">Проверить результат</button><a hidden id="next">Следующая задача</a></div>
+</div>
+<p id="msg" class="notice" aria-live="polite"></p><p class="progress small" id="progress" aria-live="polite"></p>
+</article>
+<details id="teacher"><summary>Преподавателю · сценарий, ключ и рубрика</summary>
+<p id="scenario" class="note"></p><p id="key"></p>
+<label for="grade">Ручная оценка обоснования</label><select id="grade"><option value="">Предстоит оценить</option><option>Пока есть только пример</option><option>Идея верна, один переход требует обоснования</option><option>Обоснование полное и применимо к исходной задаче</option></select>
+</details>
+<details id="card"><summary>Карточка для доски и печати</summary><h2 id="cardTitle"></h2><p id="cardText"></p>
+<p>Мой первый ход</p><p>Решение и проверка</p><div class="row controls"><button class="secondary" id="copy">Скопировать условие</button><button class="secondary" id="print">Распечатать</button></div><p id="copied" aria-live="polite"></p>
+</details>
+</main>
+<script>
+'use strict';
+const course = {
+  aux: {
+    label:'Вспомогательная величина', title:'Сосчитайте всех вместе',
+    scenario:'Попросите назвать общую величину, которой нет в исходном условии. Ученик объясняет, сколько раз каждое слагаемое вошло в общую сумму и как получить искомую часть. Принимается также верное решение через систему уравнений.',
+    tasks:[
+      ['Коробки за час','Станции А и Б вместе упаковывают 16 коробок за 2 часа, Б и В — 15 за 3 часа, А и В — 21 за 3 часа. Каждая станция работает с постоянной производительностью. Сколько коробок за час упаковывает одна станция А?',
+       'Производительность А, коробок в час',5,
+       ['За одинаковое ли время получены три исходных числа?','Пересчитайте пары за час. Сколько раз в сумме всех трёх пар встретится каждая станция?'],
+       'За час пары дают 8, 5 и 7 коробок. В сумме 20 каждая станция учтена дважды. Все вместе дают 10 коробок за час. Вычитаем 5 для Б и В, остаётся 5 для А.'],
+      ['Дороги до развилки','Три дороги из посёлков А, Б и В сходятся на развилке О. Путь между любыми двумя посёлками проходит через О. От А до Б 21 км, от Б до В 17 км, от А до В 20 км. Найдите расстояние от А до О.',
+       'Расстояние АО, км',12,
+       ['Нарисуйте три ветви с общей развилкой. Какие из них входят в каждый путь?','Сложите длины трёх путей. Сколько раз повторился участок от А до О? А другие участки?'],
+       'Сумма попарных расстояний равна 58 км и дважды учитывает каждую из трёх ветвей. Их общая длина 29 км. БО + ОВ = 17 км, поэтому АО = 12 км.'],
+      ['Четыре плёнки','Четыре киноплёнки А, Б, В и Г имеют разную длительность. Без А показ остальных трёх длится 31 минуту, без Б — 29, без В — 27, без Г — 24. Сколько длится плёнка А?',
+       'Длительность А, мин',6,
+       ['Выберите одну плёнку и проследите, в каких тройках она показана.','Сумма четырёх продолжительностей троек учитывает каждую плёнку одинаковое число раз. Как получить время всех четырёх?'],
+       '31 + 29 + 27 + 24 = 111. Каждая плёнка учитывается трижды. Общая длительность 37 минут. Отнимаем 31 минуту, остаётся 6. Остальные длительности 8, 10 и 13 проверяют все условия.']
+    ]
+  },
+  small: {
+    label:'Упрощение задачи',title:'Начните с короткой полоски',
+    scenario:'Попросите построить все объекты малого размера и разбить их на непересекающиеся классы. Для полного обоснования объясните, почему каждый объект попал ровно в один класс и как восстановить объект по меньшему.',
+    tasks:[
+      ['Полоска из домино','Сколькими способами можно замостить прямоугольник 2 × 6 одинаковыми костяшками домино 1 × 2? Разрешено поворачивать костяшки. Две укладки различны, если на фиксированной полоске границы костяшек различаются.',
+       'Число замощений',13,
+       ['Постройте все замощения полосок ширины 1, 2 и 3. Чем начинается левый край?','Слева может быть одно вертикальное домино или два горизонтальных одно над другим. Что останется после их удаления?'],
+       'Обозначим число замощений ширины n через T(n). Пустая полоска даёт T(0) = 1, T(1) = 1. Либо слева стоит вертикальное домино, либо слева лежат два горизонтальных. Удаление и обратное добавление дают T(n) = T(n−1) + T(n−2). Для ширин 2–6 получаем 2, 3, 5, 8, 13.'],
+      ['Двоичные коды','Код состоит из семи символов 0 и 1. Две единицы подряд запрещены. Нули в начале допустимы. Сколько существует кодов?',
+       'Число кодов',34,
+       ['Составьте все короткие коды. Как удобно разделить их по первым символам?','Если код начинается с 0, снимается один символ. Если с 1, за ней при длине от двух обязательно идёт 0. Сколько символов снимается тогда?'],
+       'Для длины n ≥ 2 коды с началом 0 продолжаются любым кодом длины n−1, а с началом 10 — любым кодом длины n−2. Случаи исчерпывают все коды. Есть 1 пустой код и 2 кода длины 1. Далее получаем 3, 5, 8, 13, 21, 34.'],
+      ['Шаг на одну или три','Робот движется из 0 в 7 только вперёд. Каждый ход прибавляет 1 или 3. Сколько разных последовательностей ходов заканчиваются ровно в 7?',
+       'Число последовательностей',9,
+       ['Перечислите пути до малых целей. Из каких двух позиций робот мог попасть в последнюю точку?','Разбейте пути по последнему ходу. Шаг 1 и шаг 3 оставляют задачи с разными конечными точками.'],
+       'Пусть R(n) — число маршрутов до n. Последний ход даёт R(n) = R(n−1) + R(n−3) при n ≥ 3. R(0) = R(1) = R(2) = 1. От 3 до 7 получаем 2, 3, 4, 6, 9. Вычитание последнего шага обратимо для обоих классов.']
+    ]
+  },
+  graph: {
+    label:'Смена модели',title:'Превратите знакомства в граф',
+    scenario:'Предложите решить задачу рисунком. Обсудите, что обозначают вершина, ребро, число рёбер у вершины и связность. После проверки конструкции попросите объяснить, что именно демонстрирует схема и где требуется общий довод.',
+    tasks:[
+      ['Схема знакомств','Пять участников А, Б, В, Г, Д хотят завести соответственно 3, 3, 2, 2 и 2 знакомства внутри группы. Знакомство взаимно, повторные пары не учитываются. Постройте такую схему. Сколько в ней пар?',
+       'Число пар',6,
+       ['Отметьте людей точками, каждую пару соедините одной линией.','Если сложить количества знакомств у всех людей, сколько раз будет посчитана каждая пара?'],
+       'Сумма количеств знакомств равна 12. Каждая пара посчитана дважды, значит пар 6. Пример: АБ, АВ, АГ, БВ, БД, ГД. Проверяем степени 3, 3, 2, 2, 2.'],
+      ['Отчёт пяти команд','Пять команд А, Б, В, Г, Д сообщили, что сыграли соответственно 4, 4, 2, 1 и 1 матч. Каждый матч проходил между двумя разными командами этой пятёрки, каждая пара могла встретиться один раз. Какие наименьшие числа матчей у Г и Д вынуждены первыми двумя сообщениями? Возможен ли отчёт?',
+       'Минимум матчей у каждой из Г и Д',2,
+       ['Что означает четыре матча при четырёх возможных соперниках?','Проведите все обязательные связи для А и Б. Сколько разных соперников уже получил каждый из Г и Д?'],
+       'А и Б должны встретиться со всеми остальными. Поэтому и Г, и Д встретились как минимум с А и Б, то есть сыграли не меньше двух матчей. Этого минимума требует именно первая пара сообщений, а при наличии только вынужденных рёбер он достигается. Отчёт невозможен. Чётная сумма степеней 12 сама по себе этого не выявляет.'],
+      ['Два проекта мостов','На шести островах А, Б, В, Г, Д, Е планируют соответственно 2, 2, 2, 2, 1, 1 мостов у берега. Каждый мост соединяет два разных острова, для пары островов разрешён один мост. Постройте два проекта с этими числами: связный и несвязный. Сколько мостов в каждом?',
+       'Число мостов в каждом проекте',5,
+       ['Для связной сети попробуйте расставить острова цепочкой. Какие два острова должны стоять на концах?','Для несвязной сети соедините отдельно острова, требующие по одному мосту. Что построить на четырёх оставшихся?'],
+       'Связный проект: цепь Д–А–Б–В–Г–Е. Несвязный: цикл А–Б–В–Г–А и отдельный мост Д–Е. Сумма степеней 10, мостов в обоих случаях 5. Одинаковые числа мостов у каждого острова не определяют связность сети.']
+    ]
+  }
+};
+const ids = Object.keys(course), stageNames=['Исследование','Перенос','Через неделю'], suffix=['','-transfer','-week'];
+const $ = id => document.getElementById(id);
+const txt = (id,value) => { $(id).textContent = value; };
+function node(tag,text,cls) { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls; return e; }
+function btn(text,handler) { const b=node('button',text,'secondary');b.type='button';b.addEventListener('click',handler);return b; }
+function navLink(text,href,active) { const a=node('a',text);a.href='#'+href;if(active)a.setAttribute('aria-current','page');return a; }
+let book={}, persistent=true, topic, phase, lab, task, state;
+const dbKey='mathexam.ideas-models.v1';
+try { const data=JSON.parse(localStorage.getItem(dbKey)||'{}'); if(data && typeof data==='object' && !Array.isArray(data))book=data; } catch { persistent=false; }
+function save() { try { localStorage.setItem(dbKey,JSON.stringify(book)); } catch { persistent=false; } }
+function mark(note) { if(!state.action)state.action=note; save(); progress(); }
+function clearResult() {
+ state.success=false;state.feedback='';state.grade='';$('grade').value='';txt('msg','');$('next').hidden=true;
+}
+function progress() {
+ const first=state.firstLocked?'Первый ход записан.':state.action?'Первое действие: '+state.action+'.':'Первый ход ещё не записан.';
+ const help=state.seenKey?'Ключ открывался.':'Открыто наводящих вопросов: '+state.hints+'.';
+ const checked=state.checks?'Проверок: '+state.checks+'. Первая попытка: '+state.firstResult+'.':'';
+ const result=state.success?'Результат получен '+state.mode+'. Обоснование: '+(state.grade||'предстоит оценить')+'.':'';
+ txt('progress',[first,help,checked,result,persistent?'':'Запись действует в этой вкладке.'].filter(Boolean).join(' '));
+}
+function reveal() {
+ const blind=phase>0 && !state.firstLocked;
+ $('experiment').hidden=blind;$('response').hidden=blind;
+}
+function freeze() {
+ const value=$('first').value.trim();
+ if(value && !state.firstLocked){state.first=value;state.firstLocked=true;$('first').readOnly=true;$('saveFirst').disabled=true;reveal();}
+}
+function open() {
+ const fragment=location.hash.slice(1), match=/^(aux|small|graph)(?:-(transfer|week))?$/.exec(fragment);
+ topic=match?match[1]:'aux'; phase=match&&match[2]?(match[2]==='transfer'?1:2):0;
+ lab=course[topic];task=lab.tasks[phase];
+ const id=topic+suffix[phase];
+ state=book[id]=Object.assign({first:'',firstLocked:false,action:'',hints:0,seenKey:false,checks:0,firstResult:'',feedback:'',success:false,mode:'',answer:'',proof:'',grade:'',person:'',scale:1,size:1,tiles:[],pending:-1,sequence:[],bank:{},edges:[],point:-1,sample:null,decision:''},book[id]||{});
+ $('teacher').open=false;$('card').open=false;
+ $('topics').replaceChildren(...ids.map(k=>navLink(course[k].label,k,k===topic)));
+ $('phases').replaceChildren(...suffix.map((s,i)=>navLink(stageNames[i],topic+s,i===phase)));
+ txt('title',phase===0?lab.title:task[0]);txt('question',task[1]);txt('valueLabel',task[2]);
+ txt('scenario',lab.scenario);txt('key',task[5]);txt('cardTitle',task[0]);txt('cardText',task[1]);
+ txt('hintMsg',state.hints?task[4][state.hints-1]:'');$('hint').disabled=state.hints>=task[4].length;
+ $('first').value=state.first;$('first').readOnly=state.firstLocked;$('saveFirst').disabled=state.firstLocked;
+ $('value').value=state.answer;$('proof').value=state.proof;$('grade').value=state.grade;
+ txt('msg',state.feedback);txt('copied','');
+ $('next').hidden=!(state.success&&phase<2);if(phase<2)$('next').href='#'+topic+suffix[phase+1];
+ draw();reveal();progress();
+}
+const letters=['А','Б','В','Г','Д','Е'];
+function auxiliary(panel) {
+ const groups=phase===2?[[1,2,3],[0,2,3],[0,1,3],[0,1,2]]:[[0,1],[1,2],[0,2]];
+ const amounts=[[8,5,7],[21,17,20],[31,29,27,24]][phase];
+ panel.append(node('h3',phase===1?'Разберите пути на участки':'Сопоставьте состав групп'));
+ if(phase===0) {
+   const choose=node('div',undefined,'row');choose.append(node('span','Сравнить за'));
+   for(const h of [1,2,3,6]){
+     const b=btn(h+' ч',()=>{state.scale=h;mark('выбрано время '+h+' ч');draw();});
+     b.setAttribute('aria-pressed',String(state.scale===h));choose.append(b);
+   }
+   panel.append(choose);
+ }
+ const select=node('div',undefined,'row');select.append(node('span',phase===1?'Проследить участок':'Выделить участника'));
+ for(const name of letters.slice(0,phase===2?4:3)){
+   const b=btn(name,()=>{state.person=state.person===name?'':name;mark('прослежена величина '+name);draw();});
+   b.setAttribute('aria-pressed',String(state.person===name));select.append(b);
+ }
+ panel.append(select);
+ groups.forEach((group,i)=>{
+   const line=node('div',undefined,'group');
+   for(const person of group){
+     const name=letters[person], label=phase===1?name+'О':name;
+     line.append(node('span',label,'chip'+(state.person===name?' lit':'')));
+   }
+   line.append(node('span','→ '+(amounts[i]*(phase===0?state.scale:1))+' '+['кор.','км','мин'][phase]));
+   panel.append(line);
+ });
+ if(state.person){
+   const occurrences=groups.filter(group=>group.includes(letters.indexOf(state.person))).length;
+   panel.append(node('p','Цветом отмечено вхождений: '+occurrences+'.','small'));
+ }
+}
+function logExample(key,notice) {
+ const bank=state.bank[state.size]||[];
+ if(bank.includes(key)){notice.textContent='Этот пример уже есть в коллекции.';return;}
+ state.bank[state.size]=[...bank,key];mark('сохранён малый пример');draw();
+}
+function simplify(panel) {
+ const sizeText=phase===0?'Ширина полоски':phase===1?'Длина кода':'Малая цель';
+ panel.append(node('h3','Проверьте малый случай'));
+ const sizes=node('div',undefined,'row');sizes.append(node('span',sizeText));
+ for(let n=1;n<=(phase===2?5:4);n++) {
+   const b=btn(String(n),()=>{state.size=n;state.tiles=[];state.pending=-1;state.sequence=[];mark('выбран размер '+n);draw();});
+   b.setAttribute('aria-pressed',String(n===state.size));sizes.append(b);
+ }
+ const n=state.size,actions=node('div',undefined,'row'),notice=node('p','','notice');
+ notice.setAttribute('aria-live','polite');panel.append(sizes);
+ if(phase===0){
+   panel.append(node('p','Выберите две соседние пустые клетки одной костяшки.','small'));
+   const grid=node('div',undefined,'tile-grid');grid.style.gridTemplateColumns='repeat('+n+',1fr)';
+   for(let id=0;id<2*n;id++){
+     const tile=state.tiles.findIndex(pair=>pair.includes(id));
+     const b=btn(tile===-1?'·':String(tile+1),()=>{
+       if(state.pending===id){state.pending=-1;save();draw();return;}
+       if(state.pending===-1){state.pending=id;mark('выбрана клетка');draw();return;}
+       const a=state.pending;
+       const adjacent=Math.abs(Math.floor(a/n)-Math.floor(id/n))+Math.abs(a%n-id%n)===1;
+       if(!adjacent){notice.textContent='Костяшка закрывает две клетки с общей стороной.';return;}
+       state.tiles.push([Math.min(a,id),Math.max(a,id)]);state.pending=-1;mark('положена костяшка');draw();
+     });
+     b.setAttribute('aria-label','Ряд '+(Math.floor(id/n)+1)+', клетка '+(id%n+1));
+     b.disabled=tile!==-1;b.classList.toggle('occupied',tile!==-1);b.classList.toggle('pending',id===state.pending);grid.append(b);
+   }
+   panel.append(grid);
+   actions.append(btn('Убрать последнюю',()=>{state.tiles.pop();state.pending=-1;save();draw();}));
+   actions.append(btn('Сохранить укладку',()=>{
+     if(state.tiles.length!==n){notice.textContent='На полоске остаются свободные клетки.';return;}
+     logExample(state.tiles.map(pair=>pair.join('–')).sort().join(', '),notice);
+   }));
+ } else {
+   const sequence=state.sequence;
+   panel.append(node('p',phase===1?'Соберите двоичный код выбранной длины.':'Наберите точную цель ходами.'));
+   panel.append(node('p',(phase===1?'Код: ':'Ходы: ')+(sequence.length?sequence.join(phase===1?'':' + '):'пока пусто'),'note'));
+   for(const digit of (phase===1?[0,1]:[1,3]))actions.append(btn(String(digit),()=>{
+     if(phase===1 && sequence.length>=n){notice.textContent='Код выбранной длины уже собран.';return;}
+     if(phase===2 && sequence.reduce((sum,x)=>sum+x,0)+digit>n){notice.textContent='Этот ход проходит мимо цели.';return;}
+     sequence.push(digit);mark('выбран ход '+digit);draw();
+   }));
+   actions.append(btn('Отменить ход',()=>{sequence.pop();save();draw();}));
+   actions.append(btn('Сохранить пример',()=>{
+     if(phase===1 && (sequence.length!==n || sequence.join('').includes('11'))){
+       notice.textContent=sequence.length!==n?'Длина пока не совпадает.':'Две единицы подряд запрещены.';return;
+     }
+     if(phase===2 && sequence.reduce((sum,x)=>sum+x,0)!==n){notice.textContent='Путь ещё не дошёл до цели.';return;}
+     logExample(sequence.join(phase===1?'':' + '),notice);
+   }));
+ }
+ actions.append(btn('Начать новый пример',()=>{state.tiles=[];state.sequence=[];state.pending=-1;save();draw();}));
+ panel.append(actions,notice);
+ const bank=state.bank[n]||[];
+ panel.append(node('p','Различных сохранённых примеров этого размера: '+bank.length+'.','small'));
+ if(phase>0 && bank.length)panel.append(node('p',bank.join(' · '),'small'));
+}
+function graphTargets() { return [[3,3,2,2,2],[4,4,2,1,1],[2,2,2,2,1,1]][phase]; }
+function degrees(edges,n) {
+ const result=Array(n).fill(0);for(const [a,b] of edges){result[a]++;result[b]++;}return result;
+}
+function connected(edges,n) {
+ const visited=new Set([0]),queue=[0];
+ while(queue.length){
+   const v=queue.pop();
+   for(const [a,b] of edges){
+     const next=a===v?b:b===v?a:-1;
+     if(next>=0 && !visited.has(next)){visited.add(next);queue.push(next);}
+   }
+ }
+ return visited.size===n;
+}
+function conforms(edges,target) { const actual=degrees(edges,target.length);return target.every((v,i)=>v===actual[i]); }
+function svgEl(name,attrs) {
+ const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ return el;
+}
+function graph(panel) {
+ const target=graphTargets(),n=target.length,edges=state.edges,degree=degrees(edges,n);
+ panel.append(node('h3','Соедините две точки'));
+ panel.append(node('p','Выберите две буквы. Повторный выбор той же пары убирает связь.','small'));
+ const picker=node('div',undefined,'row');
+ for(let i=0;i<n;i++){
+   const b=btn(letters[i],()=>{
+     if(state.point<0){state.point=i;mark('выбрана вершина '+letters[i]);draw();return;}
+     if(state.point!==i){
+       const a=Math.min(state.point,i),b=Math.max(state.point,i),at=edges.findIndex(e=>e[0]===a&&e[1]===b);
+       if(at===-1)edges.push([a,b]);else edges.splice(at,1);
+       clearResult();mark('изменена связь');
+     }
+     state.point=-1;save();draw();progress();
+   });
+   b.setAttribute('aria-pressed',String(state.point===i));picker.append(b);
+ }
+ panel.append(picker);
+ const xy=target.map((_,i)=>[130+92*Math.cos(-Math.PI/2+2*Math.PI*i/n),115+86*Math.sin(-Math.PI/2+2*Math.PI*i/n)]);
+ const svg=svgEl('svg',{viewBox:'0 0 260 230',role:'img','aria-label':'Схема. Связи: '+(edges.map(([a,b])=>letters[a]+letters[b]).join(', ')||'нет')});
+ for(const [a,b] of edges)svg.append(svgEl('line',{x1:xy[a][0],y1:xy[a][1],x2:xy[b][0],y2:xy[b][1],stroke:'#356a68','stroke-width':'3'}));
+ xy.forEach(([x,y],i)=>{
+   svg.append(svgEl('circle',{cx:x,cy:y,r:15,fill:state.point===i?'#f7ce6c':'#e5f2eb',stroke:'#325856','stroke-width':'2'}));
+   const text=svgEl('text',{x,y:y+6,'text-anchor':'middle','font-size':'17',fill:'#12262c'});text.textContent=letters[i];svg.append(text);
+ });
+ panel.append(svg,node('p','Число связей сейчас: '+degree.map((d,i)=>letters[i]+' — '+d).join(', ')+'.','small'));
+ if(phase===1) {
+   const lab=node('label','Возможен ли весь отчёт?');lab.htmlFor='decision';
+   const sel=node('select');sel.id='decision';
+   for(const word of ['','Да','Нет'])sel.add(new Option(word||'Выберите',word));
+   sel.value=state.decision;sel.addEventListener('change',()=>{state.decision=sel.value;clearResult();save();progress();});
+   panel.append(lab,sel);
+ }
+ if(phase===2){
+   const note=node('p','','notice');note.setAttribute('aria-live','polite');
+   panel.append(btn('Сохранить первый проект',()=>{
+     if(!conforms(edges,target)){note.textContent='Проверьте требуемое число мостов у каждого берега.';return;}
+     state.sample=edges.map(pair=>[...pair]);state.edges=[];state.point=-1;clearResult();save();draw();progress();
+   }),note);
+   if(state.sample)panel.append(node('p','Первый проект: '+state.sample.map(([a,b])=>letters[a]+letters[b]).join(', ')+'. Теперь соберите второй с другой связностью.','small'));
+ }
+}
+function draw() {
+ const panel=$('experiment');panel.replaceChildren();
+ if(topic==='aux')auxiliary(panel);
+ else if(topic==='small')simplify(panel);
+ else graph(panel);
+}
+function checkAnswer() {
+ const raw=$('value').value.trim().replace(',','.');
+ if(!/^[+]?(?:\d+\.?\d*)$/.test(raw))return {missing:'Введите числовой ответ.'};
+ const answer=Number(raw);
+ if(topic==='graph') {
+   const target=graphTargets();
+   if(phase===0 && !conforms(state.edges,target))return {msg:'Схема ещё не даёт нужное число знакомств у каждого участника.'};
+   if(phase===1) {
+     if(!state.decision)return {missing:'Отметьте, возможен ли весь отчёт.'};
+     if(state.decision!=='Нет')return {msg:'Проверьте, с кем обязаны были сыграть две команды с четырьмя матчами.'};
+   }
+   if(phase===2){
+     if(!state.sample)return {msg:'Сначала соберите и сохраните первый проект с нужными числами мостов.'};
+     if(!conforms(state.edges,target))return {msg:'Проверьте число мостов у каждого острова во втором проекте.'};
+     if(connected(state.edges,6)===connected(state.sample,6))return {msg:'Оба проекта имеют одинаковую связность. Проверьте, из каждого ли острова можно добраться в любой другой.'};
+   }
+ }
+ if(answer!==task[3])return {msg:{
+   aux:['Проверьте, считали ли вы коробки за одинаковое время и сколько раз сложили вклад А.','Часть пути от Б до В проходит через О. Какую ветвь надо выделить?','Сколько из четырёх показов включали плёнку А? Проверьте повторный счёт.'][phase],
+   small:['Проверьте малые случаи и два способа заполнить левый край.','Перепроверьте короткие коды, в том числе код, начинающийся нулём.','Разделите пути по последнему ходу. Проверьте начальные значения, включая путь из нуля в ноль.'][phase],
+   graph:['Посчитали ли вы обе стороны знакомства дважды?','Перечислите обязательных соперников отдельно для Г и Д.','У каждого моста два берега. Как это влияет на сумму чисел при островах?'][phase]
+ }[topic]};
+ return {ok:true,msg:'Проверено: '+(topic==='graph'&&phase!==1?'числовой ответ и построение верны.':'ответ верен.')+' Полноту доказательства оценивает преподаватель.'};
+}
+$('first').addEventListener('input',()=>{if(!state.firstLocked){state.first=$('first').value;save();}});
+$('saveFirst').addEventListener('click',()=>{
+ freeze();if(!state.firstLocked){txt('msg','Запишите идею или укажите, что вам пока неясно.');return;}
+ txt('msg','Первый ход записан.');save();progress();
+});
+$('hint').addEventListener('click',()=>{
+ freeze();if(!state.firstLocked&&!state.action){txt('hintMsg','Сначала испытайте идею или запишите своё затруднение.');return;}
+ if(state.hints<task[4].length)txt('hintMsg',task[4][state.hints++]);
+ $('hint').disabled=state.hints>=task[4].length;save();progress();
+});
+$('value').addEventListener('input',()=>{state.answer=$('value').value;clearResult();save();progress();});
+$('proof').addEventListener('input',()=>{state.proof=$('proof').value;state.grade='';$('grade').value='';save();progress();});
+$('check').addEventListener('click',()=>{
+ freeze();
+ if(!state.firstLocked&&!state.action){txt('msg','Сначала сохраните первый ход или испытайте действие.');return;}
+ const res=checkAnswer();if(res.missing){txt('msg',res.missing);return;}
+ const support=state.seenKey?'с открытым ключом':state.hints?'с подсказкой':state.checks?'после доработки':'самостоятельно с первой попытки';
+ if(!state.checks)state.firstResult=(res.ok?'верно':'потребовалась доработка')+(state.seenKey?' с ключом':state.hints?' с подсказкой':' без подсказки');
+ state.checks++;state.success=!!res.ok;state.feedback=res.msg;if(res.ok)state.mode=support;
+ txt('msg',res.msg);$('next').hidden=!(res.ok&&phase<2);save();progress();
+});
+$('teacher').addEventListener('toggle',()=>{if($('teacher').open){state.seenKey=true;save();progress();}});
+$('grade').addEventListener('change',()=>{state.grade=$('grade').value;save();progress();});
+$('copy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(task[1]);txt('copied','Условие скопировано.');}
+ catch{txt('copied','Выделите условие и скопируйте вручную.');}
+});
+$('print').addEventListener('click',()=>window.print());
+window.addEventListener('hashchange',open);
+open();
+</script>
+</body></html>

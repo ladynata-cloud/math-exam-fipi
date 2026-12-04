@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мастерская математических стратегий · MathExam</title>
+<style>
+:root{color-scheme:light;--ink:#162b35;--muted:#435b65;--paper:#faf9f5;--green:#175d50;--line:#cbd5d0;--light:#e5f2ea;--gold:#fff2cf;--wine:#773716}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.48 system-ui,sans-serif}main,header{max-width:880px;margin:auto;padding:14px clamp(12px,4vw,40px)}header{display:flex;gap:1em;flex-wrap:wrap;align-items:center;font-size:.9rem}a{color:var(--green)}h1,h2,h3,p{margin:0 0 .55em}h1{font-size:clamp(1.8rem,6vw,3.2rem);line-height:1.06;letter-spacing:-.035em}h2{font-size:clamp(1.35rem,4.5vw,2.1rem);line-height:1.15}h3{font-size:1.12rem}.nav,.row{display:flex;gap:.55em;flex-wrap:wrap;align-items:center}.nav{margin:14px 0}.card,details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(13px,3vw,26px);margin:14px 0}.nav button{background:#fff;color:var(--ink);border-color:var(--line)}.nav button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}button,select,input,textarea{font:inherit}button,select{padding:.47em .73em;border:1px solid var(--green);border-radius:9px}button{background:var(--green);color:#fff;cursor:pointer}button.secondary{background:#fff;color:var(--green)}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #d58100;outline-offset:3px}label{display:block;margin:10px 0 4px}select,input,textarea{max-width:100%;background:#fff;color:var(--ink)}input,textarea{padding:8px 10px;border:1px solid #7f9593;border-radius:7px;width:100%}textarea{min-height:60px;resize:vertical}.answers input{max-width:15em}.visual{background:var(--light);padding:14px;border-radius:12px;margin:12px 0}.visual .quantity{display:block;font-weight:720;letter-spacing:-.03em;font-size:clamp(1.8rem,5.5vw,2.5rem);line-height:1.16;margin:0 0 .3em;overflow-wrap:anywhere}.visual .row{margin:8px 0}.notice{background:var(--gold);color:#543b07;border-radius:8px;padding:8px 12px;margin:10px 0}.notice:empty{display:none}.small{color:var(--muted);font-size:.91em}.chip{border:1px solid #99b1a7;background:white;border-radius:20px;display:inline-block;padding:.12em .62em;overflow-wrap:anywhere}.trail{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:.5em 0}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px;margin:.65em 0}.board button{padding:.42em .15em;background:white;color:var(--green);font-variant-numeric:tabular-nums}.board button[aria-pressed=true]{background:var(--green);color:white}.board button.conflict{outline:2px solid #933d11}.prompt{font-size:1.2em}.answerbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:.65em}summary{font-weight:650;cursor:pointer}.visually{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;position:absolute}#premise{padding-bottom:.3em}#hintmsg,#msg,#boardStatus{white-space:pre-line}.grade{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.grade select{width:100%;max-width:28em}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.05;margin:0 .08em}.frac>span:first-child{border-bottom:1.5px solid;padding:0 .15em .06em}.frac>span:last-child{padding:.06em .15em 0}[hidden]{display:none!important}@media print{body{background:white}header,.nav,#stageNav,.controls,#practice,#teacher,h1,#how,#realm{display:none!important}#boardCard{display:block!important}#boardCard p{font-size:14pt}.card{border:0}}
+#board p,#boardCard p{overflow-wrap:anywhere}
+</style>
+<link rel="canonical" href="https://mathexam.space/exam-lab/strategies.html">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа сложных задач</a><a href="./methods/">Карта десяти стратегий</a><a href="/trainers/ege-methods.html">Атлас методов ЕГЭ</a></header>
+<main>
+<h1>Мастерская математических стратегий</h1>
+<nav class="nav" id="methods" aria-label="Выбор метода"></nav>
+<div id="stageNav" class="row"><label for="phase">Занятие</label><select id="phase"><option value="0">Исследование</option><option value="1">Самостоятельный перенос</option><option value="2">Через 1–3 дня</option><option value="3">Через неделю</option></select></div>
+<section class="card" id="practice" aria-labelledby="title">
+<p class="small" id="realm"></p><h2 id="title"></h2><p class="prompt" id="premise"></p><p id="goal"></p>
+<div id="workbench" class="visual"></div>
+<label for="first">Какой первый ход вы бы сделали?</label>
+<textarea id="first" maxlength="800" placeholder="Запишите действие или предположение"></textarea>
+<div class="controls row"><button id="firstSave" class="secondary">Запомнить первый ход</button><button id="help" class="secondary">Нужен вопрос-подсказка</button></div>
+<div class="notice" id="hintmsg" aria-live="polite"></div>
+<div id="answerbox" class="answerbox answers"></div>
+<label id="reasonLabel" for="reason">Почему ваш ответ подходит? Запишите рассуждение для разбора.</label>
+<textarea id="reason" maxlength="1800" placeholder="Можно выбрать свой способ доказательства"></textarea>
+<div class="row controls"><button id="check">Проверить ответ</button><button class="secondary" id="next" hidden>Следующее занятие</button></div>
+<div id="msg" class="notice" aria-live="polite"></div><p class="small" id="record" aria-live="polite"></p>
+</section>
+<details id="teacher"><summary>Преподавателю · занятие, ключ и оценка</summary>
+<p id="scenario"></p><p id="proof"></p>
+<div class="grade"><label for="rating">Оценка обоснования преподавателем</label><select id="rating"><option value="">Предстоит оценить</option><option>Есть пример, общего довода пока нет</option><option>Идея верна, один переход требует пояснения</option><option>Довод полный, пример или проверка приведены</option></select></div>
+<p class="small">Для сравнения дайте одному ученику сначала исследование с предметной моделью, другому — то же условие на чистой доске. На новой задаче обоим дайте одинаковое время без помощи. Через неделю запишите первый ход, помощь, числовой результат и качество довода по той же рубрике. Ответы сохраняются в этом браузере, если доступно локальное хранилище.</p>
+</details>
+<details id="boardCard"><summary>Карточка для совместной доски</summary><h3 id="boardTitle"></h3><p id="boardText"></p><p>Мой первый ход __________________________</p><p>Проверка или доказательство __________________________</p><div class="row controls"><button id="copy" class="secondary">Скопировать условие</button><button id="print" class="secondary">Распечатать карточку</button></div><p class="small" aria-live="polite" id="boardStatus"></p></details>
+</main>
+<script>
+'use strict';
+const courses = [
+{name:'Обратный ход', realm:'Алгебра и модели · ОГЭ → ЕГЭ база', type:'reverse', tasks:[
+{title:'Известен только финиш', statement:'Задуманное число удвоили, прибавили 5 и результат утроили. Получили 57.', goal:'Найдите старт. На ленте можно проверять любые действия по очереди.', start:57, operations:[['−5','sub',5],['÷3','div',3],['÷2','div',2],['+5','add',5]], expected:[1,0,2], answer:7, unit:'Задуманное число', hints:['Какая стрелка непосредственно перед финишем? Как вернуться через неё?','Проверьте, какое число при утроении даёт 57. Затем прочитайте оставшиеся стрелки с конца.'], proof:'57 делим на 3, вычитаем 5, затем делим на 2. Получаем 7. Вперёд получаем 14, 19, 57.'},
+{title:'Рама для плаката',statement:'Ширина плаката 6 дм. Его длину увеличили на 3 дм, ширину сохранили. Площадь нового прямоугольника 72 дм².',goal:'Найдите прежнюю длину. Объясните, чему соответствует каждое промежуточное число.',start:72,operations:[['−3','sub',3],['÷6','div',6],['×6','mul',6],['+3','add',3]],expected:[1,0],answer:9,unit:'Прежняя длина, дм',hints:['Какая длина и какая ширина дали известную площадь?','Восстановите новую длину из площади и ширины. Затем вернитесь к старой длине.'],proof:'72 : 6 = 12 дм — новая длина. 12 − 3 = 9 дм. Проверка: (9 + 3) · 6 = 72.'},
+{title:'Билеты после скидки',statement:'Купили 4 одинаковых билета. С цены каждого билета сделали скидку 7 рублей. Заплатили 132 рубля.',goal:'Найдите первоначальную цену одного билета.',start:132,operations:[['−7','sub',7],['÷4','div',4],['+7','add',7],['×4','mul',4]],expected:[1,2],answer:40,unit:'Цена до скидки, ₽',hints:['За один билет или за четыре заплатили 132 рубля?','После восстановления цены со скидкой решите, каким действием отменяется скидка.'],proof:'132 : 4 = 33. Возвращаем скидку: 33 + 7 = 40. Проверка: (40 − 7) · 4 = 132.'},
+{title:'Сколько воды было?',statement:'Из полного бака отлили 6 л, затем из оставшейся воды взяли ровно треть. В баке осталось 18 л.',goal:'Восстановите первоначальный объём воды. Покажите, какую долю составляют 18 л.',start:18,operations:[['÷2','div',2],['×3','mul',3],['+6','add',6],['−6','sub',6]],expected:[0,1,2],alternate:[[1,0,2]],answer:33,unit:'Было воды, л',hints:['Нарисуйте остаток перед вторым действием как три равные части. Сколько таких частей осталось?','18 л — две трети промежуточного объёма. Восстановите три трети, затем верните 6 л.'],proof:'Две трети промежуточного объёма равны 18 л, значит одна треть 9 л, три трети 27 л. Было 27 + 6 = 33 л. Проверка: после первого действия 27 л, после второго 18 л.'}
+]},
+{name:'Инвариант',realm:'Делимость и достижимость · ЕГЭ база №21 → профиль №19',type:'mod',tasks:[
+{title:'Достижима ли отметка?',statement:'Робот стоит в точке 8 числовой прямой. За ход он сдвигается на 6 вправо или на 9 влево. Можно ли остановиться в точке 16?',goal:'Испытайте ходы. Найдите наибольший модуль, по которому остаток сохраняется при каждом ходе, и сравните старт с целью.',start:8,goalNum:16,delta:[6,-9],labels:['+6','−9'],answer:3,possible:false,hints:['Каким одним числом делятся оба разрешённых сдвига? Что произойдёт с остатком от деления позиции на это число?','Найдите НОД длин сдвигов. Сравните остатки старта и цели по этому модулю.'],proof:'Оба сдвига кратны 3. Все достижимые числа имеют остаток 2 при делении на 3, у 16 остаток 1. Цель недостижима.'},
+{title:'Обмен в конверте',statement:'В конверте 13 марок. Можно обменять 2 марки на 7 или 8 марок на 3. Других обменов нет. Можно ли получить ровно 31 марку?',goal:'Определите чистое изменение количества при каждом обмене и наибольший модуль, сохраняющий остаток.',start:13,goalNum:31,delta:[5,-5],min:[2,8],labels:['2 → 7','8 → 3'],answer:5,possible:false,hints:['При обмене старые марки уходят. Какова разность между полученным и отданным?','Какой общий делитель есть у двух чистых изменений? Проверьте разность между целью и стартом.'],proof:'Один обмен прибавляет 5, другой убавляет 5. Числа 13 и 31 имеют остатки 3 и 1 при делении на 5. Ни одна разрешённая цепочка не даст 31.'},
+{title:'Ящики на складе',statement:'На складе 26 ящиков. За рейс привозят 8 ящиков или увозят 12, если они есть. Можно ли получить ровно 34 ящика?',goal:'Сравните остатки, затем подтвердите достижимость примером или невозможность доводом.',start:26,goalNum:34,delta:[8,-12],min:[0,12],labels:['Привезти 8','Увезти 12'],answer:4,possible:true,hints:['Одинаковый остаток разрешает искать путь. Сам по себе он ещё не предъявляет путь.','Может ли один из двух рейсов сразу привести со склада 26 к цели?'],proof:'НОД(8,12) = 4, остатки 26 и 34 равны 2. Одного рейса +8 достаточно, что доказывает достижимость.'},
+{title:'Счёт на табло',statement:'Игра начинается с 22 очков. За раунд можно прибавить 9 или вычесть 15 очков. Отрицательные значения разрешены. Можно ли закончить с 40 очками?',goal:'Найдите наибольший общий модуль. Для ответа «да» предъявите разрешённую цепочку ходов.',start:22,goalNum:40,delta:[9,-15],labels:['+9','−15'],answer:3,possible:true,hints:['Запишите, как меняется остаток при обоих действиях. Что ещё нужно для положительного ответа?','Посмотрите, сколько раз в разности цели и старта содержится один положительный ход.'],proof:'НОД(9,15) = 3. Остаток обоих чисел — 1. Конструкция: 22 → 31 → 40. Совпавший остаток отдельно от конструкции здесь только необходимое условие.'}
+]},
+{name:'Оценка и пример', realm:'Дискретная модель · ЕГЭ база №21 → профиль №19', type:'gap',tasks:[
+{title:'Рассадите зрителей',statement:'В ряду кресла с номерами от 1 до 10. Между любыми двумя занятыми креслами должно быть хотя бы одно свободное.',goal:'Выберите наибольшее возможное число мест. Обоснуйте, почему ещё один зритель не поместится.',start:1,last:10,gap:2,noun:'кресла',unit:'Максимум зрителей',hints:['Можно ли занять оба кресла из пары 1 и 2? Разбейте весь ряд на такие пары.','Каждая пара даёт максимум одно место. Постройте расстановку, в которой занято по месту в каждой паре.'],proof:'Пять непересекающихся пар последовательных кресел дают верхнюю оценку 5. Пример: 1, 3, 5, 7, 9. Подходит и любой другой допустимый набор из пяти мест.'},
+{title:'Календарь тренировок',statement:'Тренировки проходят в один из дней с 1-го по 17-й включительно. Между тренировками должно быть минимум два полных свободных дня.',goal:'Постройте самый плотный календарь и объясните ограничение через расстояние между первой и последней тренировками.',start:1,last:17,gap:3,noun:'дни',unit:'Максимум тренировок',hints:['Если первая тренировка в день 1, как рано можно назначить вторую?','У семи тренировок шесть промежутков по три дня или больше. Сравните это с разностью 17 − 1.'],proof:'Для k занятий разность крайних дат не меньше 3(k − 1) и не больше 16. Значит k ≤ 6. Подходит календарь 1, 4, 7, 10, 13, 16.'},
+{title:'Деления на рейке',statement:'На рейке отмечены целые сантиметры от 2 до 20 включительно. Расстояние между любыми двумя выбранными отметками должно быть не меньше 5 см.',goal:'Отметьте как можно больше точек и запишите верхнюю оценку.',start:2,last:20,gap:5,noun:'отметки',unit:'Максимум точек',hints:['Если выбрано пять точек, сколько между соседними будет промежутков?','Для пяти точек крайние должны отстоять на 20 см. Какова длина доступного участка?'],proof:'Для k точек 5(k − 1) ≤ 18, значит k ≤ 4. Выбор 2, 7, 12, 17 показывает достижимость.'},
+{title:'Номера с промежутками',statement:'Из целых чисел от 0 до 19 включительно выбирают набор. Разность большего и меньшего из любых двух выбранных чисел должна быть не меньше 4.',goal:'Постройте наибольший набор. Докажите, что набор на одно число больше невозможен.',start:0,last:19,gap:4,noun:'числа',unit:'Максимум чисел',hints:['Упорядочьте выбранные числа. Как далеко друг от друга окажутся крайние при шести числах?','Шесть чисел образуют пять промежутков. Сравните их минимальную суммарную длину с 19.'],proof:'Пять промежутков по 4 требуют длины не меньше 20, тогда как 19 − 0 = 19. Более пяти чисел взять нельзя. Подходит 0, 4, 8, 12, 16.'}
+]}];
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const phases = ['lesson','transfer','later','week'];
+const params = new URLSearchParams(location.search);
+let method = Math.max(0, courses.findIndex(c=>c.type===params.get('method')));
+let phase = Math.max(0, phases.indexOf(params.get('phase') || location.hash.slice(1)));
+const dbKey='mathexam.strategy-workshop.v1';
+let db={};
+let storageOK=true;
+try{const saved=JSON.parse(localStorage.getItem(dbKey)||'{}'); if(saved && typeof saved==='object' && !Array.isArray(saved))db=saved;}catch{storageOK=false;}
+function save(){try{localStorage.setItem(dbKey, JSON.stringify(db));}catch{storageOK=false;}}
+let c,t,s;
+function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;}
+function text(id,value){$(id).textContent=value;}
+function button(label,cb){const b=el('button',label,'secondary');b.type='button';b.addEventListener('click',cb);return b;}
+function newState(){return {moves:[],chosen:[],first:'',firstAction:'',firstLocked:false,reason:'',inputs:[],attempts:0,hints:0,firstPass:null,firstMode:'',resultMode:'',latest:false,exposed:false,rating:'',msg:'',probe:''};}
+function openTask(){
+ c=courses[method];t=c.tasks[phase];const key=c.type+'-'+phases[phase];s=db[key]=Object.assign(newState(),db[key]||{});
+ $('phase').value=String(phase);$('teacher').open=false;$('boardCard').open=false;
+ text('realm',c.realm);text('title',t.title);text('premise',t.statement);text('goal',t.goal);
+ text('boardTitle',t.title);text('boardText',t.statement+' '+question());text('boardStatus','');
+ text('scenario',phase===0?'Сначала дайте ученику минуту на первый ход. Попросите испытать собственную идею на модели. Обсудите, какое свойство позволит решить другую задачу.':'Предложите карточку без ключа. Сохраните первый ход до обращения за помощью. После решения попросите объяснить, где в новой ситуации появился прежний метод.');
+ text('proof',t.proof);$('first').value=s.first;$('first').readOnly=s.firstLocked;
+ $('firstSave').disabled=s.firstLocked;$('reason').value=s.reason;$('rating').value=s.rating;
+ text('hintmsg',s.hints?t.hints[s.hints-1]:'');$('help').disabled=s.hints>=t.hints.length;
+ text('msg',s.msg);$('next').hidden=!(s.latest && phase<3);drawNav();drawBench();drawInputs();firstStage();record();
+}
+function question(){
+ if(c.type==='gap')return 'Каково наибольшее возможное число выбранных объектов? Обоснуйте ответ.';
+ if(c.type==='mod')return 'Обоснуйте свой ответ.';
+ return ['Найдите задуманное число.','Найдите первоначальную длину плаката.','Сколько стоил один билет до скидки?','Сколько литров воды было в баке сначала?'][phase];
+}
+function firstStage(){
+ const blind=phase>0&&!s.firstLocked;
+ for(const id of ['workbench','answerbox','reasonLabel','reason','check'])$(id).hidden=blind;
+ text('goal',blind?question()+' Сначала предложите свой путь.':t.goal);
+}
+function drawNav(){
+ const nav=$('methods');nav.replaceChildren();
+ courses.forEach((course,index)=>{const b=button(course.name,()=>{method=index;phase=0;change();});b.setAttribute('aria-pressed',String(index===method));nav.append(b);});
+}
+function change(){
+ const url=new URL(location.href);url.searchParams.set('method',courses[method].type);url.searchParams.set('phase',phases[phase]);url.hash='';
+ try{history.replaceState(null,'',url);}catch{}
+ openTask();
+}
+function freezeFirst(){if(!s.firstLocked && $('first').value.trim()){s.first=$('first').value.trim();s.firstLocked=true;$('first').readOnly=true;$('firstSave').disabled=true;firstStage();}}
+function firstAction(note){if(!s.firstAction)s.firstAction=note;freezeFirst();save();record();}
+function record(){
+ const methodNote=s.firstLocked?'Первый ход записан.':s.firstAction?'Первое действие: '+s.firstAction+'.':'Первый ход ещё не записан.';
+ const trial=s.firstPass===null?'Ответ ещё не проверен.':(s.firstPass?'Первая проверка успешна':'Первая проверка потребовала доработки')+(s.firstMode?' ('+s.firstMode+')':'')+'.';
+ const support=s.exposed?'Ключ был открыт.':s.hints?'Открыто наводящих вопросов: '+s.hints+'.':'Наводящие вопросы не открывали.';
+ text('record',methodNote+' '+trial+' '+support+(s.attempts?' Проверок: '+s.attempts+'.':'')+(s.latest?' Решено: '+s.resultMode+'. Обоснование: '+(s.rating||'предстоит оценить преподавателю')+'.':'')+(!storageOK?' Запись действует в этой вкладке.':''));
+}
+function invalidate(){s.latest=false;s.msg='';s.rating='';$('rating').value='';$('next').hidden=true;text('msg','');}
+function gcd(a,b){while(b!==0)[a,b]=[b,a%b];return Math.abs(a);}
+function revState(){
+ let a=t.start,b=1;const trail=[[a,b]];
+ for(const i of s.moves){const [,act,val]=t.operations[i];if(act==='div')b*=val;else if(act==='mul')a*=val;else a+=(act==='add'?1:-1)*b*val;
+ const d=gcd(a,b);a/=d;b/=d;trail.push([a,b]);}
+ return trail;
+}
+function showFraction([a,b]){if(b===1)return el('span',String(a));const f=el('span',undefined,'frac');f.setAttribute('aria-label',a+' делить на '+b);f.append(el('span',String(a)),el('span',String(b)));return f;}
+function modTrail(){const trail=[t.start];for(const i of s.moves)trail.push(trail[trail.length-1]+t.delta[i]);return trail;}
+function residue(n,m){return ((n%m)+m)%m;}
+function drawBench(){
+ const panel=$('workbench');panel.replaceChildren();
+ const toolbar=el('div',undefined,'row');
+ if(c.type==='reverse'){
+ const trail=revState(),display=el('div',undefined,'trail');display.setAttribute('aria-label','Путь от результата');
+ for(const [i,x] of trail.entries()){if(i)display.append(el('span','→'));const value=el('span',undefined,'chip');value.append(showFraction(x));display.append(value);}
+ panel.append(el('h3','Проверьте действие от известного результата'),display);
+ t.operations.forEach((op,i)=>{const b=button(op[0],()=>{s.moves.push(i);firstAction(op[0]);drawBench();});b.disabled=s.moves.length>=10;toolbar.append(b);});
+ if(s.moves.length>=10)panel.append(el('p','Лента заполнена. Можно отменять последние действия.','small'));
+ }else if(c.type==='mod'){
+ const trail=modTrail(),at=trail[trail.length-1];panel.append(el('h3','Испытайте разрешённые ходы'),el('span',String(at),'quantity'));
+ t.labels.forEach((v,i)=>{const b=button(v,()=>{s.moves.push(i);firstAction(v);drawBench();});b.disabled=(!!t.min && at<t.min[i]) || s.moves.length>=18;toolbar.append(b);});
+ if(s.moves.length>=18)panel.append(el('p','Лента заполнена. Можно отменять последние действия.','small'));
+ const trailEl=el('div',undefined,'trail');trailEl.setAttribute('aria-label','Посещённые значения');
+ for(const x of trail){const item=el('span',String(x),'chip');trailEl.append(item);}
+ panel.append(trailEl);
+ }else{
+ panel.append(el('h3','Отметьте '+t.noun));
+ const board=el('div',undefined,'board');
+ for(let x=t.start;x<=t.last;x++){const on=s.chosen.includes(x);const b=button(String(x),()=>{s.chosen=on?s.chosen.filter(y=>y!==x):[...s.chosen,x].sort((a,b)=>a-b);invalidate();firstAction('выбрано '+x);drawBench();});b.setAttribute('aria-pressed',String(on));if(on&&s.chosen.some(y=>x!==y && Math.abs(y-x)<t.gap))b.classList.add('conflict');board.append(b);}
+ panel.append(board,el('p','Выбрано: '+(s.chosen.length?s.chosen.join(', '):'пока пусто')+'.','small'));return;
+ }
+ if(s.moves.length)toolbar.append(button('Отменить ход',()=>{s.moves.pop();if(c.type==='mod'&&t.possible)invalidate();save();drawBench();record();}));
+ panel.append(toolbar);
+}
+function fields(){if(c.type==='mod')return ['Наибольший модуль','Остаток старта','Остаток цели','Можно достичь?'];return [t.unit];}
+function drawInputs(){const box=$('answerbox');box.replaceChildren();fields().forEach((name,i)=>{
+ const wrap=el('div'),lab=el('label',name);lab.htmlFor='a'+i;let input;
+ if(c.type==='mod'&&i===3){input=el('select');for(const val of ['','Да','Нет']){const opt=el('option',val||'Выберите');opt.value=val;input.append(opt);}}
+ else{input=el('input');input.type='text';input.inputMode='decimal';input.autocomplete='off';}
+ input.id=lab.htmlFor;input.value=s.inputs[i]||'';input.addEventListener('input',()=>{s.inputs[i]=input.value;invalidate();save();record();});wrap.append(lab,input);box.append(wrap);});}
+function num(str){const raw=String(str??'').trim().replace('−','-').replace(',','.');if(!/^[+-]?(?:\d+([.]\d*)?|[.]\d+)$/.test(raw))return NaN;return Number(raw);}
+function evaluate(){
+ const vals=fields().map((_,i)=>s.inputs[i]||'');
+ if(vals.some(v=>!v.trim()))return {missing:'Заполните каждое поле ответа.'};
+ if(vals.slice(0,c.type==='mod'?3:1).some(v=>!Number.isFinite(num(v))))return {missing:'Введите число в каждое числовое поле.'};
+ if(c.type==='reverse'){if(num(vals[0])!==t.answer)return {msg:'Подставьте свой старт в исходное условие и выполните прямые действия. Совпадает ли финиш?'};}
+ if(c.type==='mod'){
+ if(num(vals[0])!==t.answer)return {msg:'Проверьте, делит ли ваш модуль обе величины изменения и является ли он наибольшим.'};
+ if(num(vals[1])!==residue(t.start,t.answer)||num(vals[2])!==residue(t.goalNum,t.answer))return {msg:'Перепроверьте остатки именно для начального и целевого значений, а не для величин ходов.'};
+ if(vals[3] !==(t.possible?'Да':'Нет'))return {msg:'Разные остатки исключают путь. При равных остатках попробуйте предъявить путь разрешёнными ходами.'};
+ if(t.possible&&!modTrail().includes(t.goalNum))return {msg:'Постройте на модели путь до цели, чтобы подтвердить возможность.'};
+ }
+ if(c.type==='gap'){
+ if(!s.chosen.length)return {missing:'Отметьте на модели пример вашего набора.'};
+ if(s.chosen.some((v,i)=>i>0&&v-s.chosen[i-1]<t.gap))return {msg:'В отмеченном примере есть слишком близкая пара. Проверьте разность соседних выбранных номеров.'};
+ if(num(vals[0])!==s.chosen.length)return {msg:'Указанное число и размер отмеченного набора различаются. Нужен достигающий пример.'};
+ if(num(vals[0])!==1+Math.floor((t.last-t.start)/t.gap))return {msg:'Попробуйте расположить первый элемент у края и проверить, сколько мест для остальных остаётся.'};
+ }
+ return {ok:true,msg:'Ответ проверен.'+(c.type==='reverse'?' Проверьте его прямым ходом.':' Конструкцию и числовую часть можно обсудить.')+' Письменное обоснование оценивает преподаватель.'};
+}
+$('phase').addEventListener('change',()=>{phase=Number($('phase').value);change();});
+$('next').addEventListener('click',()=>{if(phase<3){phase++;change();}});
+$('first').addEventListener('input',()=>{if(!s.firstLocked){s.first=$('first').value;save();}});
+$('firstSave').addEventListener('click',()=>{if(!$('first').value.trim()){text('msg','Опишите хотя бы одну мысль. Если идеи пока нет, так и запишите.');return;}freezeFirst();save();record();text('msg','Первый ход сохранён.');});
+$('help').addEventListener('click',()=>{freezeFirst();if(!s.firstLocked&&!s.firstAction){text('hintmsg',phase>0?'Запишите, что именно мешает начать, и сохраните первый ход. Затем можно открыть вопрос.':'Сначала испытайте действие или запишите, что затрудняет первый ход.');return;}if(s.hints<t.hints.length){s.hints++;text('hintmsg',t.hints[s.hints-1]);$('help').disabled=s.hints>=t.hints.length;save();record();}});
+$('reason').addEventListener('input',()=>{s.reason=$('reason').value;s.rating='';$('rating').value='';save();record();});
+$('check').addEventListener('click',()=>{freezeFirst();const res=evaluate();if(res.missing){text('msg',res.missing);return;}if(!s.firstLocked&&!s.firstAction){text('msg','Перед проверкой сохраните первый ход или испытайте действие.');return;}const mode=s.exposed?'с открытым ключом':s.hints?'с подсказкой':s.attempts?'после повторной попытки':'самостоятельно с первой попытки';s.attempts++;if(s.firstPass===null){s.firstPass=!!res.ok;s.firstMode=s.exposed?'с ключом':s.hints?'с подсказкой':'без подсказки';}s.latest=!!res.ok;if(res.ok)s.resultMode=mode;s.msg=res.msg;save();text('msg',s.msg);$('next').hidden=!(res.ok && phase<3);record();});
+$('teacher').addEventListener('toggle',()=>{if($('teacher').open){s.exposed=true;save();record();}});
+$('rating').addEventListener('change',()=>{s.rating=$('rating').value;save();record();});
+$('copy').addEventListener('click',async()=>{const str=t.title+'\n'+t.statement+'\n'+question()+'\nМой первый ход:\nОбоснование:';try{await navigator.clipboard.writeText(str);text('boardStatus','Условие скопировано.');}catch{text('boardStatus','Можно выделить условие выше и скопировать его вручную.');}});
+$('print').addEventListener('click',()=>window.print());
+openTask();
+</script>
+</body></html>

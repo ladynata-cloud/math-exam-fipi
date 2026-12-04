@@ -73,6 +73,17 @@ for(let p=1;p<=18;p++){
   const l=w.MathExamTopicPractice.lessons.get(id);
   const variants=[new Set(),new Set(),new Set()];
   for(let seed=1;seed<=11;seed++){
+    if(p===18){
+      const data=l.make(seed), [a,b,d]=data.rows[0], factor=d===0?'x':'(x'+(d<0?'+':'−')+Math.abs(d)+')';
+      const output=w.document.createElement('div');
+      output.innerHTML=w.MathExamTopicEdition.figure(data);
+      const fraction=output.querySelector('math[display=block] > mfrac');
+      assert(fraction && fraction.children.length===2,'stacked rational expression for '+id);
+      assert.equal(fraction.children[0].textContent,a+'·'+b+'·'+factor+'2');
+      assert.equal(fraction.children[0].querySelector('msup').firstElementChild.textContent,factor);
+      assert.equal(fraction.children[1].textContent,b+'·'+factor);
+      assert(!data.caption.includes('/'),'the condition should not repeat the formula inline');
+    }
     const expected=oracle(l,seed);
     l.make(seed).questions.forEach((q,i)=>{
       assert.equal(q.answer,expected[i],id+' variant '+seed+' question '+i);variants[i].add(q.answer);count++;

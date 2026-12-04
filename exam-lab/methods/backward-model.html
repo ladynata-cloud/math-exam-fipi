@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Как доказать максимум в задаче ЕГЭ база №21 · MathExam</title>
+    <meta
+      name="description"
+      content="Десять упражнений по математическому моделированию. Проверьте достижимость цели, совместите два ограничения и докажите максимум."
+    />
+    <link rel="canonical" href="https://mathexam.space/exam-lab/methods/backward-model.html">
+    <style>
+      :root {
+        color-scheme: light;
+        --text: #173438;
+        --ink: #155654;
+        --mute: #456266;
+        --line: #bdcfc8;
+        --gold: #a94e12;
+        --paper: #fbfaf4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--paper);
+        font:
+          clamp(18px, 2.1vw, 21px) / 1.44 system-ui,
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        max-width: 48rem;
+        margin: auto;
+        padding: 1rem clamp(0.8rem, 4vw, 2rem);
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem 1rem;
+        flex-wrap: wrap;
+      }
+      a {
+        color: var(--ink);
+        text-underline-offset: 0.18em;
+      }
+      header a,
+      footer a,
+      summary,
+      button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 0.65rem;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 5vw, 2.65rem);
+        line-height: 1.13;
+      }
+      h2 {
+        font-size: clamp(1.35rem, 4vw, 2rem);
+        line-height: 1.2;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 1.5px solid var(--ink);
+        border-radius: 0.5rem;
+        padding: 0.45rem 0.8rem;
+        background: white;
+        color: var(--ink);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button.primary {
+        color: white;
+        background: var(--ink);
+      }
+      :focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+      section {
+        padding: clamp(0.85rem, 3vw, 1.4rem);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        background: white;
+        margin: 0.8rem 0;
+      }
+      .note {
+        font-size: 0.87em;
+        color: var(--mute);
+      }
+      select,
+      textarea,
+      input[type="text"] {
+        min-height: 44px;
+        border: 1px solid #6c8884;
+        border-radius: 0.35rem;
+        padding: 0.34rem;
+        background: white;
+        max-width: 100%;
+      }
+      select,
+      textarea {
+        width: 100%;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 0.55rem 0 0.15rem;
+      }
+      input[type="text"] {
+        width: 8rem;
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 44px;
+        accent-color: var(--ink);
+      }
+      .meter {
+        height: 12px;
+        background: #dce7df;
+        border-radius: 6px;
+        max-width: 24rem;
+        overflow: hidden;
+      }
+      .meter span {
+        display: block;
+        height: 100%;
+        background: #167366;
+        transition: width 0.18s ease;
+      }
+      .meter.over span {
+        background: #a7441c;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .meter span {
+          transition: none;
+        }
+      }
+      .meterlabel {
+        display: block;
+        margin: 0.45rem 0 0.15rem;
+      }
+      .box {
+        padding: 0.75rem 0.9rem;
+        background: #edf5ee;
+        border-radius: 0.5rem;
+        margin: 0.75rem 0;
+      }
+      .fb {
+        margin: 0.65rem 0;
+        border-left: 4px solid var(--gold);
+        padding: 0.5rem 0.75rem;
+        background: #fff2df;
+      }
+      .fb.good {
+        border-color: var(--ink);
+        background: #eff7f0;
+      }
+      .fb:empty {
+        display: none;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        margin: 0.65rem 0;
+      }
+      td,
+      th {
+        border: 1px solid var(--line);
+        padding: 0.33rem;
+        text-align: center;
+      }
+      th {
+        background: #edf5ee;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      summary::before {
+        content: "＋";
+        margin-right: 0.45rem;
+      }
+      details[open] summary::before {
+        content: "−";
+      }
+      footer {
+        border-top: 1px solid var(--line);
+      }
+      .fields {
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.1rem;
+      }
+      .fields > div {
+        max-width: 100%;
+      }
+      .controls {
+        margin-top: 0.7rem;
+      }
+      .first {
+        margin: 0.5rem 0;
+      }
+      .first textarea {
+        display: block;
+      }
+      button:disabled,
+      select:disabled {
+        opacity: 0.7;
+        cursor: default;
+      }
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+  <body>
+    <header>
+      <a href="/" target="_self" data-mathexam-home-link>На главную</a>
+      <a href="./index.html">← К методам</a
+      ><a href="../base21.html">ЕГЭ база №21</a>
+    </header>
+    <main>
+      <h1>Можно ли сделать ещё один?</h1>
+      <label for="stage" class="note">Шаг курса</label
+      ><select id="stage"></select>
+      <section id="panel" aria-labelledby="heading"></section>
+      <details id="teacher">
+        <summary>Вопросы репетитора и проверка довода</summary>
+        <p id="question"></p>
+        <button id="key">Открыть разбор этого шага</button>
+        <div id="solution" hidden></div>
+      </details>
+    </main>
+    <footer>
+      <a href="../strategies.html?method=reverse&amp;phase=lesson"
+        >Обратный ход по цепочке</a
+      ><a href="../../docs/exam-lab/base21-bounded-search.html"
+        >Перебор с остатком</a
+      >
+    </footer>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const workshop = { a: [2, 5], b: [4, 2], labels: ["Листы", "Минуты"] };
+      const gallery = {
+        a: [3, 7],
+        b: [6, 2],
+        labels: ["Фотокарточки", "Минуты записи"],
+      };
+      const maker = { a: [2, 7], b: [5, 3], labels: ["Детали", "Минуты"] };
+      const trail = { a: [4, 2], b: [1, 5], labels: ["Заряды", "Минуты"] };
+      const stages = [
+        {
+          name: "Собрать пять наборов",
+          type: "mix",
+          model: workshop,
+          cap: [16, 22],
+          k: 5,
+          text: "В мастерской делают наборы А и Б. Есть 16 листов и 22 минуты. Соберите ровно пять наборов так, чтобы хватило обоих запасов.",
+          coach:
+            "Попросите ученика провести пальцем по обеим полосам. Как он понял, что выбранная раскладка годится?",
+          hint: [
+            "Когда число Б растёт, один набор А исчезает.",
+            "Посмотрите, какой запас превышен. При переходе от А к Б меняются оба расхода.",
+          ],
+          key: "При пяти наборах можно взять 1, 2 или 3 набора Б. Например, 4 набора А и 1 набор Б требуют 12 листов и 22 минуты.",
+        },
+        {
+          name: "Что меняет одна замена",
+          type: "difference",
+          model: workshop,
+          cap: [22, 30],
+          k: 6,
+          text: "Сохраните шесть наборов в заказе. Замените один А на один Б. Запишите, на сколько увеличится расход листов и сколько минут освободится.",
+          labels: ["Дополнительные листы", "Освободившиеся минуты"],
+          answers: [2, 3],
+          coach:
+            "Почему при замене вы вычитаете расходы, а при сборке всего заказа их складываете?",
+          hint: [
+            "Сравните строку Б со строкой А по каждому столбцу.",
+            "Один набор уже был в заказе. Учтите, сколько перестали расходовать после его удаления.",
+          ],
+          key: "На каждый переход от А к Б расход листов растёт на 4 − 2 = 2, а расход времени уменьшается на 5 − 2 = 3 минуты.",
+        },
+        {
+          name: "Увидеть фиксированную сумму",
+          type: "fixed",
+          model: workshop,
+          cap: [28, 32],
+          k: 8,
+          text: "Нужно ровно восемь наборов. Предположите, что три из них — Б. Сколько тогда наборов А? Вычислите расходы всей партии.",
+          labels: ["Наборов А", "Листы всего", "Минуты всего"],
+          answers: [5, 22, 31],
+          coach:
+            "Какие два числа кажется нужным перебирать? Что позволяет восстановить одно из другого?",
+          hint: [
+            "Восемь — число всех наборов, включая три Б.",
+            "Умножьте расход на число наборов каждого вида и сложите.",
+          ],
+          key: "Получаем А = 8 − 3 = 5. Листы: 5 · 2 + 3 · 4 = 22. Минуты: 5 · 5 + 3 · 2 = 31. Перебирая Б, мы уже знаем А.",
+        },
+        {
+          name: "Найти встречные границы",
+          type: "bounds",
+          model: workshop,
+          cap: [27, 30],
+          k: 8,
+          text: "Для восьми наборов есть 27 листов и 30 минут. Посчитайте две границы числа Б: максимум по листам и минимум по времени.",
+          labels: ["Б не больше (листы)", "Б не меньше (время)"],
+          answers: [5, 4],
+          coach:
+            "Почему в одном условии дробную границу округляют вниз, а в другом вверх?",
+          hint: [
+            "Если все восемь наборов А, потребуются 16 листов и 40 минут.",
+            "Каждая замена добавляет 2 листа и экономит 3 минуты. Проверьте две соседние целые границы.",
+          ],
+          key: "При b наборах Б расходы равны 16 + 2b и 40 − 3b. Для листов b ≤ 5, для времени b ≥ 4. Варианты b = 4 и b = 5 оба допустимы.",
+        },
+        {
+          name: "Совместить условия",
+          type: "witness",
+          model: workshop,
+          cap: [32, 40],
+          k: 11,
+          text: "Есть 32 листа и 40 минут. Подберите любую допустимую раскладку для ровно одиннадцати наборов.",
+          labels: ["Наборов А", "Наборов Б"],
+          coach:
+            "В какую сторону менять раскладку после превышения одного из запасов?",
+          hint: [
+            "Зафиксируйте 11. Одного числа теперь хватает для описания всех раскладок.",
+            "Проверьте, сколько Б позволяют листы и сколько Б требуют минуты.",
+          ],
+          key: "При 11 наборах листы требуют 22 + 2b ≤ 32, минуты требуют 55 − 3b ≤ 40. Получаем b = 5 и А = 6. Расходы ровно 32 и 40.",
+        },
+        {
+          name: "Самостоятельно найти максимум",
+          type: "opt",
+          model: workshop,
+          cap: [34, 39],
+          text: "Теперь запас составляет 34 листа и 39 минут. Найдите наибольшее число наборов и предъявите раскладку, которая его даёт.",
+          labels: ["Максимум", "Наборов А", "Наборов Б"],
+          coach:
+            "Достаточно ли одной удачной раскладки? Какое следующее количество вы попробуете исключить?",
+          hint: [
+            "Предположите число всех наборов и проверьте, совместимы ли два условия.",
+            "Попробуйте 11, затем 12. При фиксированной сумме А = сумма − Б.",
+          ],
+          key: "11 достижимо при А = 5, Б = 6 (34 листа и 37 минут). Для 12 листы требуют b ≤ 5, минуты требуют b ≥ 7. Больший заказ можно было бы уменьшить до 12, поэтому и он невозможен.",
+        },
+        {
+          name: "Узнать тот же ход в сюжете",
+          type: "opt",
+          model: gallery,
+          cap: [42, 45],
+          text: "Музей готовит аудиоэтикетки. Для краткой А нужны 3 фотокарточки и 7 минут записи; для обзорной Б — 6 фотокарточек и 2 минуты записи. В запасе 42 фотокарточки и 45 минут. Какое наибольшее число этикеток можно подготовить? Покажите пример.",
+          labels: ["Наибольшее число этикеток", "Кратких А", "Обзорных Б"],
+          coach:
+            "Какую величину, отсутствующую в тексте условия как известное число, полезно сначала зафиксировать?",
+          hint: [
+            "Примите предполагаемое число этикеток за временно известное.",
+            "Выбор большего числа Б экономит запись, но расходует больше фотокарточек.",
+          ],
+          key: "9 этикеток достижимы как 5 А и 4 Б или 4 А и 5 Б. Для 10 этикеток 30 + 3b ≤ 42 даёт b ≤ 4, а 70 − 5b ≤ 45 даёт b ≥ 5. Удаление лишних этикеток не увеличивает расходы.",
+        },
+        {
+          name: "Выбрать способ исключения",
+          type: "choice",
+          text: "Нужно показать, что наибольшее число жетонов равно девяти. Условие ограничивает сверху вес и стоимость; каждый жетон расходует оба ресурса. Какого плана достаточно?",
+          choices: [
+            "Выберите план",
+            "Рассмотреть только самые дешёвые жетоны.",
+            "Предъявить девять жетонов и исключить все варианты для десяти.",
+            "Найти одну неудачную попытку с десятью жетонами.",
+          ],
+          labels: [
+            "Если бы было 13 жетонов, сколько можно убрать, чтобы оставить проверяемое число?",
+          ],
+          answers: [3],
+          coach:
+            "Что сломается в этом доводе, если потребовать точный вес без остатка?",
+          hint: [
+            "Представьте, что удалось набрать 13. Станет ли расход больше, если три жетона убрать?",
+            "Достижимость девяти и невозможность десяти выполняют разные части доказательства.",
+          ],
+          key: "Нужны пример для девяти и исключение всех раскладок для десяти. Из любых 13 можно удалить 3; ограничения сверху по-прежнему выполнятся. Та же аргументация работает для любого большего числа.",
+        },
+        {
+          name: "Задача экзаменационного типа",
+          type: "certificate",
+          model: maker,
+          cap: [63, 90],
+          text: "Есть 63 детали и 90 минут. Модель А требует 2 детали и 7 минут, модель Б — 5 деталей и 3 минуты. Какое наибольшее число моделей можно собрать? Дайте пример. Для следующего количества найдите верхнюю и нижнюю границы числа Б.",
+          labels: [
+            "Максимум",
+            "Моделей А",
+            "Моделей Б",
+            "Б не больше по деталям для следующего количества",
+            "Б не меньше по времени для следующего количества",
+          ],
+          coach:
+            "Даёт ли пересечение условий хотя бы одно целое число? Почему проверки следующего количества достаточно?",
+          hint: [
+            "При k моделях и b моделях Б расходы равны 2k + 3b и 7k − 4b.",
+            "Сначала найдите допустимые целые b, затем увеличьте k на один.",
+          ],
+          key: "18 достижимо при 9 А и 9 Б: расход 63 детали и 90 минут. Для 19 расходы 38 + 3b и 133 − 4b. Из первого ограничения b ≤ 8, из второго b ≥ 11. Пересечение пусто. Любая большая раскладка после удаления лишнего дала бы 19.",
+        },
+        {
+          name: "Перенести метод на экспедицию",
+          type: "transfer",
+          model: trail,
+          cap: [63, 75],
+          text: "Экспедиция выбирает точки для съёмки. Точка у реки требует 4 заряда камеры и 2 минуты, точка на склоне — 1 заряд и 5 минут. Есть 63 заряда и 75 минут. Точек обоих видов достаточно. Какое наибольшее число разных точек можно снять за это время? Запишите свою раскладку и докажите, почему ещё одна точка невозможна.",
+          labels: ["Наибольшее число точек", "Точек у реки", "Точек на склоне"],
+          coach:
+            "Попросите объяснить модель словами условия. Принимается любая допустимая раскладка с максимумом. Можно ли доказать границу сложением ограничений или нужна целочисленная проверка?",
+          hint: [
+            "Зафиксируйте предполагаемое число снимков и выразите оба расхода через число точек на склоне.",
+            "У склонов теперь меньше расход зарядов и больше расход времени. Заново определите направления неравенств.",
+          ],
+          key: "Подходят 13 речных и 9 склоновых (61 заряд, 71 минута) либо 12 речных и 10 склоновых (58 зарядов, 74 минуты). Значит, 22 достижимо. При 23 точках и b склонах заряды дают 92 − 3b ≤ 63, то есть b ≥ 10; время даёт 46 + 3b ≤ 75, то есть b ≤ 9. Удаление не увеличивает расход. Другой путь: суммарный числовой расход каждой точки равен 6, а суммарный бюджет 138 допускает не более 23; при 23 оба запаса пришлось бы израсходовать точно, что несовместимо с целыми расходами.",
+        },
+      ];
+      const key = "mx.backwardModel.v1";
+      let memory = {};
+      try {
+        memory = JSON.parse(localStorage.getItem(key)) || {};
+      } catch {}
+      if (typeof memory !== "object" || Array.isArray(memory)) memory = {};
+      function clean() {
+        return {
+          values: [],
+          first: "",
+          proof: "",
+          beforeKey: "",
+          used: 0,
+          help: false,
+          wrong: 0,
+          solved: false,
+          status: "",
+          mix: 0,
+          choice: "0",
+          seenKey: false,
+          moved: false,
+        };
+      }
+      for (let i = 0; i < stages.length; i++) {
+        const old = memory[i];
+        memory[i] = {
+          ...clean(),
+          ...(old && typeof old === "object" ? old : {}),
+        };
+        if (!Array.isArray(memory[i].values)) memory[i].values = [];
+        if (!["С первой попытки", "Исправлено после обратной связи", "Решено с помощью"].includes(memory[i].status)) memory[i].status = "";
+      }
+      const save = () => {
+        try {
+          localStorage.setItem(key, JSON.stringify(memory));
+        } catch {}
+      };
+      let pos = 0,
+        repair = false,
+        notice = "";
+      const step = () => stages[pos],
+        state = () => memory[pos];
+      function pairCost(c, x, y) {
+        return c.model.a.map((cost, i) => cost * x + c.model.b[i] * y);
+      }
+      function fits(c, x, y) {
+        return pairCost(c, x, y).every((n, i) => n <= c.cap[i]);
+      }
+      function best(c) {
+        let n = 0;
+        const maxA = Math.floor(c.cap[0] / c.model.a[0]),
+          maxB = Math.floor(c.cap[0] / c.model.b[0]);
+        for (let a = 0; a <= maxA; a++) {
+          for (let b = 0; b <= maxB; b++) {
+            if (a + b > n && fits(c, a, b)) n = a + b;
+          }
+        }
+        return n;
+      }
+      function nextBounds(c, k) {
+        return [
+          Math.floor(
+            (c.cap[0] - k * c.model.a[0]) / (c.model.b[0] - c.model.a[0]),
+          ),
+          Math.ceil(
+            (k * c.model.a[1] - c.cap[1]) / (c.model.a[1] - c.model.b[1]),
+          ),
+        ];
+      }
+      function stock(c) {
+        return (
+          "<table><thead><tr><th>Вид</th><th>" +
+          c.model.labels[0] +
+          "</th><th>" +
+          c.model.labels[1] +
+          "</th></tr></thead><tbody>" +
+          ["a", "b"]
+            .map(
+              (v, i) =>
+                '<tr><th scope="row">' +
+                (i ? "Б" : "А") +
+                "</th><td>" +
+                c.model[v][0] +
+                "</td><td>" +
+                c.model[v][1] +
+                "</td></tr>",
+            )
+            .join("") +
+          '<tr><th scope="row">Запас</th><td>' +
+          c.cap[0] +
+          "</td><td>" +
+          c.cap[1] +
+          "</td></tr></tbody></table>"
+        );
+      }
+      function tell(msg, ok = false) {
+        $("msg").textContent = msg;
+        $("msg").className = "fb" + (ok ? " good" : "");
+      }
+      function focus() {
+        const h = $("heading");
+        h.focus({ preventScroll: true });
+        h.scrollIntoView({ block: "nearest" });
+      }
+      function parse(raw) {
+        const s = String(raw ?? "").trim();
+        return /^\d{1,5}$/.test(s) ? Number(s) : null;
+      }
+      function experiment(c) {
+        const s = state(),
+          y = s.mix,
+          x = c.k - y,
+          cost = pairCost(c, x, y);
+        $("reading").textContent = "А: " + x + " · Б: " + y;
+        for (let i = 0; i < 2; i++) {
+          $("quantity" + i).textContent =
+            c.model.labels[i] +
+            ": " +
+            cost[i] +
+            " из " +
+            c.cap[i] +
+            (cost[i] > c.cap[i] ? " — превышение" : " — хватает");
+          $("meter" + i).classList.toggle("over", cost[i] > c.cap[i]);
+          $("bar" + i).style.width =
+            Math.min(100, (cost[i] / c.cap[i]) * 100) + "%";
+        }
+      }
+      function meter(c) {
+        return (
+          '<div class="box"><label for="mix">Число наборов Б</label><input id="mix" type="range" min="0" max="' +
+          c.k +
+          '" step="1"><output id="reading" for="mix"></output>' +
+          c.cap
+            .map(
+              (_, i) =>
+                '<small id="quantity' +
+                i +
+                '" class="meterlabel"></small><div class="meter" id="meter' +
+                i +
+                '"><span id="bar' +
+                i +
+                '"></span></div>',
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function grade(c, s) {
+        if (c.type === "mix") {
+          const [r, t] = pairCost(c, c.k - s.mix, s.mix);
+          return r > c.cap[0]
+            ? "Слишком много листов. Замените один Б на А."
+            : t > c.cap[1]
+              ? "Не хватает времени. Попробуйте увеличить число Б."
+              : "";
+        }
+        const n = c.labels.map((_, i) => parse(s.values[i]));
+        if (n.some((x) => x === null)) return null;
+        if (c.type === "choice" && s.choice === "0") return null;
+        if (c.type === "choice" && s.choice !== "2")
+          return "Одна проверенная раскладка не исключает остальные. Свяжите достижимость и общий верхний предел.";
+        if (c.type === "difference" && !s.moved)
+          return "Сначала передвиньте регулятор и сравните два соседних состава заказа.";
+        if (c.answers) {
+          const i = n.findIndex((v, i) => v !== c.answers[i]);
+          if (i < 0) return "";
+          if (c.type === "bounds")
+            return i === 0
+              ? "Лимит листов нельзя превышать. Проверьте своё число Б и следующее."
+              : "Лимит времени задаёт минимальное число замен. Проверьте своё число Б и предыдущее.";
+          if (c.type === "choice")
+            return "Оставить нужно десять. Какова разность между начальным и оставшимся количествами?";
+          if (c.type === "fixed")
+            return [
+              "В числе восьми уже учтены три Б.",
+              "Посчитайте листы отдельно для всех А и для всех Б.",
+              "Сложите минуты, которые нужны обеим группам.",
+            ][i];
+          return i === 0
+            ? "Сравните расходы листов одной строки с другой."
+            : "Минута, сэкономленная при замене, входит в разность расходов.";
+        }
+        const witness = c.type === "witness",
+          k = witness ? c.k : n[0],
+          x = n[witness ? 0 : 1],
+          y = n[witness ? 1 : 2];
+        if (x + y !== k)
+          return "Количество двух видов в сумме должно дать заявленный итог.";
+        const used = pairCost(c, x, y),
+          over = used.findIndex((cost, i) => cost > c.cap[i]);
+        if (over >= 0)
+          return (
+            "Раскладка превышает запас «" +
+            c.model.labels[over] +
+            "»: нужно " +
+            used[over] +
+            ", доступно " +
+            c.cap[over] +
+            "."
+          );
+        if (!witness && k < best(c))
+          return "Такая раскладка допустима. Проверьте, можно ли набрать ещё один объект, изменив количества обоих видов.";
+        if (c.type === "certificate") {
+          const [upper, lower] = nextBounds(c, k + 1);
+          if (n[3] !== upper)
+            return "Пересчитайте верхнюю границу для следующего количества, соблюдая лимит деталей.";
+          if (n[4] !== lower)
+            return "Пересчитайте нижнюю границу по времени. Дробное число моделей невозможно.";
+        }
+        return "";
+      }
+      function showTeacher() {
+        const c = step(),
+          s = state();
+        $("question").textContent = c.coach;
+        $("solution").hidden = !s.seenKey;
+        $("key").hidden = s.seenKey;
+        $("solution").replaceChildren();
+        if (s.seenKey) {
+          const p = document.createElement("p");
+          p.textContent = c.key;
+          $("solution").append(p);
+        }
+        if (c.type === "transfer" || c.type === "certificate") {
+          const p = document.createElement("p");
+          p.textContent =
+            "При проверке довода отметьте три вещи: допустимый пример, исключение следующего количества и переход от него ко всем большим. Другой правильный довод равноценен.";
+          $("solution").append(p);
+          if (s.seenKey) {
+            const student = document.createElement("p");
+            student.textContent =
+              "До открытия ключа: " +
+              (s.beforeKey || "письменный довод не записан");
+            $("solution").append(student);
+          }
+        }
+        if (s.first) {
+          const p = document.createElement("p");
+          p.textContent = "Первый ход: " + s.first;
+          $("solution").append(p);
+        }
+      }
+      $("teacher").addEventListener("toggle", () => {
+        if ($("teacher").open && !state().solved) {
+          state().help = true;
+          if ($("first")) $("first").readOnly = true;
+          save();
+        }
+      });
+      $("key").onclick = () => {
+        const s = state();
+        if (!s.seenKey) s.beforeKey = s.proof;
+        s.seenKey = true;
+        if (!s.solved) s.help = true;
+        save();
+        render();
+        $("teacher").open = true;
+      };
+      function render(jump = false) {
+        const c = step(),
+          s = state();
+        $("stage").value = String(pos);
+        showTeacher();
+        if (repair) {
+          showRepair();
+          if (jump) focus();
+          return;
+        }
+        const inputFields = c.labels
+          ? '<div class="fields">' +
+            c.labels
+              .map(
+                (v, i) =>
+                  '<div><label for="n' +
+                  i +
+                  '">' +
+                  v +
+                  '</label><input id="n' +
+                  i +
+                  '" type="text" inputmode="numeric" autocomplete="off"></div>',
+              )
+              .join("") +
+            "</div>"
+          : "";
+        const selectable = c.choices
+          ? '<label for="choice">План</label><select id="choice">' +
+            c.choices
+              .map((v, i) => '<option value="' + i + '">' + v + "</option>")
+              .join("") +
+            "</select>"
+          : "";
+        const first =
+          pos >= 5
+            ? '<div class="first"><label for="first">Мой первый ход</label><textarea rows="1" id="first" maxlength="240" placeholder="Можно записать до первой проверки"></textarea></div>'
+            : "";
+        const proof =
+          c.type === "transfer" || c.type === "certificate"
+            ? '<div><label for="proof">Мой довод о максимуме</label><textarea rows="2" id="proof" maxlength="1400" placeholder="Запишите обоснование для преподавателя или оформите его в тетради."></textarea></div>'
+            : "";
+        const help = s.used
+          ? '<p class="box" id="hintText">' +
+            c.hint.slice(0, s.used).join(" ") +
+            "</p>"
+          : "";
+        $("panel").innerHTML =
+          '<p class="note">ЕГЭ база №21 · ' +
+          (pos + 1) +
+          ' из 10</p><h2 tabindex="-1" id="heading">' +
+          c.name +
+          "</h2><p>" +
+          c.text +
+          "</p>" +
+          (c.model && pos < 6 ? stock(c) : "") +
+          (c.type === "mix" || c.type === "difference" ? meter(c) : "") +
+          first +
+          '<form id="form">' +
+          selectable +
+          inputFields +
+          proof +
+          '<div class="row controls">' +
+          (s.solved ? "" : '<button class="primary">Проверить</button>') +
+          '</div></form><p id="msg" class="fb" role="status"></p>' +
+          help +
+          (s.solved
+            ? pos < 9
+              ? '<button class="primary" id="next">Следующий шаг</button>'
+              : '<button class="primary" id="summary">Посмотреть результаты курса</button>'
+            : '<div class="row"><button id="hint"' +
+              (s.used >= c.hint.length ? " disabled" : "") +
+              '>Подсказка</button><button id="correct">Потренировать один шаг</button></div>');
+        if ($("mix")) {
+          $("mix").value = s.mix;
+          $("mix").disabled = s.solved;
+          $("mix").oninput = (e) => {
+            s.mix = +e.target.value;
+            s.moved = true;
+            experiment(c);
+            save();
+          };
+          experiment(c);
+        }
+        if ($("choice")) {
+          $("choice").value = s.choice;
+          $("choice").disabled = s.solved;
+          $("choice").onchange = (e) => {
+            s.choice = e.target.value;
+            save();
+          };
+        }
+        if ($("first")) {
+          $("first").value = s.first;
+          $("first").readOnly = s.solved || s.help || s.wrong > 0;
+          $("first").oninput = (e) => {
+            s.first = e.target.value;
+            save();
+          };
+        }
+        if ($("proof")) {
+          $("proof").value = s.proof;
+          $("proof").oninput = (e) => {
+            s.proof = e.target.value;
+            save();
+            showTeacher();
+          };
+        }
+        (c.labels || []).forEach((_, i) => {
+          const a = $("n" + i);
+          a.value = s.values[i] || "";
+          a.readOnly = s.solved;
+          a.oninput = () => {
+            s.values[i] = a.value;
+            save();
+          };
+        });
+        if (s.solved) {
+          tell(
+            s.status +
+              ". " +
+              (["certificate", "transfer"].includes(c.type)
+                ? "Числа проверены. Обоснование оценивает преподаватель."
+                : "Условие выполнено."),
+            true,
+          );
+          if ($("next"))
+            $("next").onclick = () => {
+              location.hash = "step-" + (pos + 2);
+            };
+          if ($("summary")) $("summary").onclick = showSummary;
+        } else {
+          if (notice) {
+            tell(notice, true);
+            notice = "";
+          }
+          $("hint").onclick = () => {
+            s.help = true;
+            s.used++;
+            save();
+            render();
+            $("hintText").scrollIntoView({ block: "nearest" });
+          };
+          $("correct").onclick = () => {
+            s.help = true;
+            repair = true;
+            save();
+            render(true);
+          };
+          $("form").onsubmit = (e) => {
+            e.preventDefault();
+            const result = grade(c, s);
+            if (result === null) {
+              tell(
+                "Заполните все числовые поля целыми неотрицательными числами и выберите план, если он предложен.",
+              );
+              return;
+            }
+            if (result) {
+              s.wrong++;
+              save();
+              if ($("first")) $("first").readOnly = true;
+              tell(result);
+              return;
+            }
+            s.solved = true;
+            s.status = s.help
+              ? "Решено с помощью"
+              : s.wrong
+                ? "Исправлено после обратной связи"
+                : "С первой попытки";
+            save();
+            render(true);
+          };
+        }
+        if (jump) focus();
+      }
+      function showRepair() {
+        const fixed = pos < 3 || pos === 5 || pos === 6 || pos === 9;
+        const plan = fixed
+          ? "Пусть всего шесть билетов. Два из них синие, остальные белые. Белый стоит 3 рубля, синий — 5."
+          : "При восьми одинаковых прогулках потратили бы 32 жетона. Каждая замена прогулки на короткую экономит 3 жетона. В кошельке 25 жетонов.";
+        $("panel").innerHTML =
+          '<p class="note">Короткая коррекция</p><h2 id="heading" tabindex="-1">' +
+          (fixed
+            ? "Сначала зафиксируйте общее число"
+            : "В какую сторону округлить границу?") +
+          "</h2><p>" +
+          plan +
+          '</p><form id="mini"><label for="m1">' +
+          (fixed
+            ? "Сколько белых билетов?"
+            : "Сколько жетонов минимум надо сэкономить?") +
+          '</label><input type="text" id="m1" inputmode="numeric"><label for="m2">' +
+          (fixed
+            ? "Сколько стоят все шесть билетов?"
+            : "Сколько замен минимально потребуется?") +
+          '</label><input type="text" id="m2" inputmode="numeric"><p></p><button class="primary">Проверить</button></form><p id="msg" class="fb" role="status"></p><button id="back">Вернуться к исходному условию</button>';
+        let completed = false;
+        $("mini").onsubmit = (e) => {
+          e.preventDefault();
+          if (parse($("m1").value) !== (fixed ? 4 : 7)) {
+            tell(
+              fixed
+                ? "В числе шести уже учтены два синих."
+                : "Сравните первоначальную стоимость и запас.",
+            );
+            return;
+          }
+          if (parse($("m2").value) !== (fixed ? 22 : 3)) {
+            tell(
+              fixed
+                ? "Умножьте количество каждого вида на его цену."
+                : "Две замены экономят только шесть жетонов.",
+            );
+            return;
+          }
+          completed = true;
+          tell("Верно. Теперь примените тот же ход в исходной задаче.", true);
+          $("back").focus();
+        };
+        $("back").onclick = () => {
+          repair = false;
+          notice = completed
+            ? "Короткий шаг выполнен. Продолжите с теми же данными."
+            : "";
+          render(true);
+        };
+      }
+      function showSummary() {
+        const solved = stages.filter((_, i) => memory[i].solved).length;
+        $("panel").innerHTML =
+          '<h2 id="heading" tabindex="-1">Пройдено ' +
+          solved +
+          " из 10</h2><ol>" +
+          stages
+            .map(
+              (c, i) =>
+                '<li><a href="#step-' +
+                (i + 1) +
+                '">' +
+                c.name +
+                "</a> — " +
+                (memory[i].solved ? memory[i].status : "пока не пройдено") +
+                "</li>",
+            )
+            .join("") +
+          '</ol><button id="backToTransfer">Вернуться к экспедиции</button>';
+        $("backToTransfer").onclick = () => render(true);
+        focus();
+      }
+      $("stage").innerHTML = stages
+        .map(
+          (s, i) =>
+            '<option value="' +
+            i +
+            '">' +
+            (i + 1) +
+            ". " +
+            s.name +
+            "</option>",
+        )
+        .join("");
+      $("stage").onchange = (e) => {
+        location.hash = "step-" + (+e.target.value + 1);
+      };
+      function navigate(scroll) {
+        const match = /^#step-(10|[1-9])$/.exec(location.hash);
+        pos = match ? Number(match[1]) - 1 : 0;
+        repair = false;
+        notice = "";
+        $("teacher").open = false;
+        render(scroll);
+      }
+      addEventListener("hashchange", () => navigate(true));
+      navigate(false);
+    </script>
+  </body>
+</html>

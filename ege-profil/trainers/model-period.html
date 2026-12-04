@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сколько раз изменилась величина? · ЕГЭ профиль · MathExam</title>
+  <meta name="description" content="Сравни два счётчика, найди число периодов и проверь свою модель на задаче об остывании. Четыре интерактивных шага с подсказками.">
+  <link rel="canonical" href="https://mathexam.space/ege-profil/trainers/model-period.html">
+  <style>
+    :root { color-scheme:light; --ink:#19294a; --blue:#21459d; --sub:#475674; --edge:#c9d1df; --paper:#fafaf4; --tint:#ebf0fb; --orange:#9a461c; --green:#165538; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:1.13rem/1.5 system-ui,sans-serif; }
+    main { max-width:790px; margin:auto; padding:24px clamp(14px,4vw,36px) 60px; }
+    a { color:var(--blue); text-underline-offset:.2em; }
+    nav { display:flex; flex-wrap:wrap; gap:.3rem 1rem; justify-content:space-between; font-size:1rem; }
+    nav a { display:inline-flex; align-items:center; min-height:44px; }
+    h1 { font-size:clamp(1.8rem,5vw,2.8rem); margin:1.05rem 0 .7rem; line-height:1.1; letter-spacing:-.035em; }
+    h2 { font-size:clamp(1.45rem,3.8vw,1.95rem); line-height:1.16; margin:.4rem 0 .65rem; }
+    p { margin:.6rem 0; }
+    .track { display:flex; gap:5px; list-style:none; padding:0; margin:.8rem 0 1.1rem; }
+    .track li { flex:1; height:5px; background:#dce1e8; border-radius:3px; }
+    .track li.done { background:#688671; } .track li.current { background:var(--blue); }
+    #lesson { background:white; border:1px solid var(--edge); border-radius:14px; padding:clamp(15px,4vw,30px); }
+    .step { color:var(--sub); font-size:.96rem; font-weight:650; }
+    .timeline { margin:1rem 0; background:#f6f7fa; border-radius:9px; padding:.75rem; }
+    table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:center; font-variant-numeric:tabular-nums; }
+    th,td { padding:.35rem .15rem; overflow-wrap:anywhere; } th { font-size:.93rem; }
+    .counter th:first-child { width:27%; text-align:left; }
+    .counter tr+tr { border-top:1px solid #cbd4e2; }
+    .counter .add { color:var(--blue); } .counter .multiply { color:var(--orange); }
+    .counter td { font-weight:700; } .dim { color:var(--sub); }
+    .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:.65rem; margin:.9rem 0; }
+    label { display:flex; flex-direction:column; justify-content:space-between; gap:.3rem; font-weight:650; }
+    input { width:100%; min-height:46px; border:1.5px solid #71819f; border-radius:7px; color:var(--ink); background:white; font:inherit; padding:.45rem .6rem; }
+    input[readonly] { background:#f0f5f0; } input[aria-invalid=true] { border-color:#a13421; }
+    button { font:inherit; font-weight:650; min-height:46px; padding:.48rem .9rem; border:1px solid var(--blue); border-radius:7px; cursor:pointer; }
+    .primary { color:white; background:var(--blue); } .quiet { color:var(--blue); background:white; }
+    .actions { display:flex; gap:.55rem; flex-wrap:wrap; margin-top:.8rem; }
+    .feedback:not(:empty), .hint:not(:empty) { padding:.65rem .85rem; margin:.7rem 0; border-left:4px solid var(--blue); background:var(--tint); }
+    .feedback.bad { border-color:#a13421; background:#fff1e9; } .feedback.good { border-color:var(--green); background:#e9f4ed; }
+    details { margin-top:.5rem; } summary { cursor:pointer; padding:.4rem 0; font-weight:650; }
+    .foot { margin-top:.9rem; } .axis { display:flex; list-style:none; gap:4px; padding:0; margin:.2rem 0; }
+    .axis li { flex:1; min-width:0; text-align:center; display:grid; gap:3px; align-content:start; }
+    .axis b { display:block; padding:.2rem; background:var(--tint); border-top:3px solid #6983b3; }
+    .axis span { font-size:.87rem; color:var(--sub); } .summary { list-style:none; padding:0; }
+    .summary li { padding:.5rem 0; border-bottom:1px solid var(--edge); }
+    :focus-visible { outline:3px solid #b65300; outline-offset:3px; }
+    [hidden] { display:none !important; }
+    @media(max-width:420px) { main { padding-top:14px; } .fields { grid-template-columns:1fr; } .timeline { padding:.55rem .35rem; } }
+  </style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Раздел курса"><a href="applied-t910.html?topic=formulas">← К задачам по формулам</a><a href="/" target="_self" data-mathexam-home-link>На главную MathExam</a></nav>
+  <h1>Сколько раз изменилась величина?</h1>
+  <ol class="track" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+  <section id="lesson" aria-labelledby="title">
+    <div id="step" class="step"></div>
+    <h2 id="title" tabindex="-1">Два счётчика</h2>
+    <div id="content"></div>
+    <div id="hint" class="hint" role="status"></div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    <div id="after" class="actions"></div>
+    <noscript>Для проверки шагов включите JavaScript. Попробуйте на бумаге: число 80 каждые четыре минуты увеличивают на 20, а другое число 80 увеличивают на четверть текущего значения. Сравните показания через восемь минут.</noscript>
+  </section>
+  <div class="foot" id="back"></div>
+</main>
+<script>
+'use strict';
+(() => {
+  const key = 'mathexam.model-period.v1';
+  const names = ['Два счётчика', 'Что остаётся после потери?', 'Модель для новой задачи', 'Что именно остывает?'];
+  const freshRecord = () => ({values: [], errors: 0, hint: false, done: false});
+  function freshState() {
+    return {stage: 0, ticked: false, variant: 0, transferBest: false, records: names.map(freshRecord)};
+  }
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved && Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage <= names.length && Number.isSafeInteger(saved.variant) && saved.variant >= 0 && saved.variant < 100000 && Array.isArray(saved.records) && saved.records.length === names.length && saved.records.every(r => r && Array.isArray(r.values) && r.values.every(v => typeof v === 'string') && typeof r.hint === 'boolean' && typeof r.done === 'boolean' && Number.isInteger(r.errors) && r.errors >= 0)) return saved;
+    } catch { /* The lesson also runs without browser storage. */ }
+    return freshState();
+  }
+  const state = restore();
+  const byId = id => document.getElementById(id);
+  const num = n => new Intl.NumberFormat('ru-RU', {maximumFractionDigits:6,useGrouping:false}).format(n);
+  const close = (x,y) => Math.abs(x-y) < 0.000001;
+  function save() { try { localStorage.setItem(key,JSON.stringify(state)); } catch { /* Current tab keeps its progress. */ } }
+  // Same exact fraction and decimal grammar as the discovery workshops.
+  function readNumber(raw) {
+    const normalize = value => {
+      const t = value.trim().replace(/−/g,'-').replace(/,/g,'.');
+      return /^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:\.\d*)?$/.test(t) ? t.replace(/[ \u00a0\u202f]/g,'') : t;
+    };
+    if (raw.length > 100) return null;
+    const parts = raw.split('/').map(normalize);
+    if (parts.length === 2) {
+      if (!parts.every(p => /^[+-]?\d+$/.test(p)) || BigInt(parts[1]) === 0n) return null;
+      return [BigInt(parts[0]), BigInt(parts[1])];
+    }
+    const decimal = parts[0];
+    if (parts.length !== 1 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(decimal)) return null;
+    const [whole, fraction=''] = decimal.replace(/^[+-]/,'').split('.');
+    const sign = decimal.startsWith('-') ? -1n : 1n;
+    return [sign * BigInt((whole || '0') + fraction), 10n ** BigInt(fraction.length)];
+  }
+  function matches(value, expected) {
+    const target = readNumber(num(expected));
+    return value[0] * target[1] === target[0] * value[1];
+  }
+  function axis(times, values, unit) {
+    return `<div class="timeline"><ol class="axis" aria-label="Изменение по времени">${times.map((t,i) => `<li><b>${values[i]}</b><span>${t} ${unit}</span></li>`).join('')}</ol></div>`;
+  }
+  function counter() {
+    const r = state.records[0];
+    const next = state.ticked || r.done ? '100' : '?';
+    return `<div class="timeline"><table class="counter"><thead><tr><th scope="col">Минута</th><th scope="col">0</th><th scope="col">4</th><th scope="col">8</th></tr></thead><tbody><tr class="add"><th scope="row">А · +20</th><td>80</td><td>${next}</td><td>${r.done?'120':'?'}</td></tr><tr class="multiply"><th scope="row">Б · +25%</th><td>80</td><td>${next}</td><td>${r.done?'125':'?'}</td></tr></tbody></table></div>`;
+  }
+  function transfer(v) {
+    const round = Math.floor(v / 3);
+    if (v % 3 === 0) {
+      const a = 125 + 125 * round;
+      return {text:`Длина нарисованной линии равна ${a} мм. Каждые 30 секунд программа увеличивает текущую длину на 20%. Какой будет длина через 2 минуты?`, start:a, factor:1.2, periods:4, unit:'мм', hint:'Переведи 2 минуты в секунды. Раздели это время на 30. При каждом увеличении к целой длине добавляется пятая часть текущей длины.', times:'120 : 30 = 4', factorLabel:'1,2'};
+    }
+    if (v % 3 === 1) {
+      const a = 160 + 160 * round;
+      return {text:`Индикатор показывает ${a} единиц. Каждые 20 минут его показание уменьшается наполовину. Что он покажет через час?`, start:a,factor:.5, periods:3, unit:'ед.',hint:'Сколько минут в одном часе? Сколько раз в этом промежутке заканчиваются 20 минут? После каждого периода остаётся половина предыдущего показания.',times:'60 : 20 = 3',factorLabel:'0,5'};
+    }
+    const a = 80 + 80 * round;
+    return {text:`В начале анимации узор содержит ${a} точек. Каждые 15 минут их число удваивается. Сколько точек будет через полчаса?`,start:a,factor:2,periods:2, unit:'точек',hint:'Вырази полчаса в минутах. Найди, сколько в нём промежутков по 15 минут. За каждый промежуток текущее количество умножается на два.',times:'30 : 15 = 2',factorLabel:'2'};
+  }
+  function inverseTask() {
+    const index = Number.isSafeInteger(state.inverseCount) && state.inverseCount > 0 ? state.inverseCount - 1 : 0;
+    const cases = [
+      {initial:80, periods:4, minutes:10},
+      {initial:96, periods:3, minutes:6},
+      {initial:160, periods:5, minutes:4}
+    ];
+    const {initial, periods, minutes} = cases[index % cases.length];
+    const start = initial * (1 + Math.floor(index / cases.length));
+    const readings = Array.from({length:periods+1}, (_,i) => start / 2**i);
+    const times = readings.map((_,i) => minutes*i);
+    const target = readings[periods];
+    const duration = times[periods];
+    const diagram = (isSolved) => axis(times.map((time,i) => isSolved || i < 2 ? time : '?'), readings, 'мин')
+      + `<p>Отметок — ${readings.length}. Промежутков между ними — ${periods}.</p>`;
+    return {
+      text:`Сейчас на индикаторе число ${start}. Каждые ${minutes} мин число уменьшается вдвое. Через сколько минут на индикаторе впервые появится ${target}?`,
+      fields:['Число периодов','Множитель за период','Время (мин)'],
+      answers:[periods,0.5,duration],
+      visual:state.records[2].done ? diagram(true) : '',
+      hint:'Начни с первого показания и дели его пополам до нужного значения. Сосчитай переходы между показаниями.',
+      hintVisual:diagram(false),
+      example:`Первый переход занимает ${minutes} мин. За это время показание меняется с ${start} до ${readings[1]}.`,
+      error:(n,i) => {
+        if (i===0) return close(n,readings.length) ? 'Ты сосчитал отметки. Начальное показание сняли до первого перехода. Сколько промежутков между отметками?' : 'Запиши показания по порядку. Сколько раз пришлось разделить на два?';
+        if (i===1) return 'Если значение уменьшается вдвое, какая часть предыдущего показания останется?';
+        if (close(n,periods)) return `Это число переходов. Один переход занимает ${minutes} мин. Как найти всё время?`;
+        if (close(n,duration-minutes)) return `Через ${duration-minutes} мин прибор ещё показывает ${readings[periods-1]}. Сколько минут нужно до следующей отметки?`;
+        return 'Посчитай, сколько времени займут все переходы, если известна длительность одного.';
+      },
+      solution:`От ${start} до ${target} число переходов равно ${periods}. Каждый занял ${minutes} мин. Всё время: ${periods} · ${minutes} = ${duration} мин.`
+    };
+  }
+  function task(stage) {
+    if (stage === 0) return {
+      text:'Каждые 4 минуты счётчик А прибавляет 20 единиц, а счётчик Б прибавляет 25% своего последнего показания.',
+      visual:counter(), prompt:'Какие числа появятся на восьмой минуте?', fields:['Счётчик А','Счётчик Б'], answers:[120,125],
+      hint:'На четвёртой минуте оба показывают 100. У счётчика А прибавка снова равна 20. У счётчика Б найди четверть от 100.',
+      error:(n,i) => i === 0 ? 'Счётчик А делает две одинаковые прибавки по 20. Начни от 80.' : 'Счётчик Б во второй раз берёт четверть от 100. Сколько он теперь прибавит?',
+      solution:'А прибавил 20 дважды. У Б прибавки разные: сначала 20, затем 25. На восьмой минуте А показывает 120, Б — 125.'
+    };
+    if (stage === 1) return {
+      text:'Прибор показывает 640 единиц. Каждые 3 минуты он теряет четверть текущего показания. Что останется через 9 минут?',
+      visual:axis([0,3,6,9],state.records[1].done ? [640,480,360,270] : [640,'?','?','?'],'мин'), fields:['Число периодов','Конечное показание'], answers:[3,270],
+      hint:'После каждой потери остаются три четверти текущего показания. Для первого перехода раздели 640 на четыре и умножь на три.',
+      error:(n,i) => i === 0 ? 'Считай промежутки между отметками. Первый заканчивается на третьей минуте.' : close(n,160) ? 'Так получится при трёх одинаковых потерях по 160. От какого показания берётся вторая четверть?' : close(n,10) ? 'Четверть исчезает. Какую часть надо оставить при каждом переходе?' : 'Начни со значения на третьей минуте. К каждому новому показанию снова примени то же правило.',
+      solution:'Три промежутка по 3 минуты. За каждый сохраняются три четверти: 640 → 480 → 360 → 270.'
+    };
+    if (stage === 2) {
+      if (state.inverseActive) return inverseTask();
+      const t = transfer(state.variant);
+      const answer = t.start * t.factor ** t.periods;
+      return {text:t.text,visual:'',fields:['Число периодов','Множитель за период',`Результат (${t.unit})`],answers:[t.periods,t.factor,answer],hint:t.hint,
+        error:(n,i) => i === 0 ? 'Вырази общее время и один период в одинаковых единицах. Сколько целых периодов прошло?' : i === 1 ? 'Представь, что было 100. Сколько будет после одного изменения? Раздели новое показание на 100.' : close(n,t.start*(1+t.periods*(t.factor-1))) ? 'Ты каждый раз брал изменение от начального значения. Примени множитель к полученному на прошлом шаге числу.' : 'Проверь, сколько раз умножено начальное значение. Начальная отметка соответствует нулю прошедших периодов.',
+        solution:`Число периодов: ${t.times}. За период умножаем на ${t.factorLabel}. Получается ${num(t.start)} · ${t.factorLabel}<sup>${t.periods}</sup> = ${num(answer)} ${t.unit}.`};
+    }
+    return {text:'В комнате 20 °C. Модель нагрета до 84 °C. Каждые 5 минут разность температур модели и комнаты уменьшается вдвое. Температуру измеряют в конце каждого такого периода. Через сколько минут прибор впервые покажет 28 °C?',
+      visual:'',fields:['Через сколько минут?'],answers:[15],hint:'Вычти температуру комнаты из начальной и из целевой температуры. Сколько раз придётся поделить первую разность пополам, чтобы получить вторую?',
+      error:n => close(n,3) ? 'Три — число периодов. Сколько минут длится каждый из них?' : close(n,10) ? 'Проверь после двух периодов: какая разность останется от 64 градусов? Прибавь температуру комнаты.' : 'Будет уменьшаться разность с 20 °C. Выпиши эту разность в начале и в тот момент, когда модель покажет 28 °C.',
+      solution:'Вначале разность равна 84 − 20 = 64 °C, в конце 28 − 20 = 8 °C. Разность проходит путь 64 → 32 → 16 → 8. Три периода по 5 минут дают 15 минут. Температура модели меняется так: 84 → 52 → 36 → 28 °C.'};
+  }
+  function showHint(t, stage) {
+    const panel=byId('hint');
+    panel.textContent=t.hint;
+    if (t.hintVisual) panel.insertAdjacentHTML('beforeend',t.hintVisual);
+    const details=document.createElement('details');
+    const summary=document.createElement('summary'); summary.textContent='Разобрать один период';
+    const example=document.createElement('p');
+    const transferTask=stage===2 ? transfer(state.variant) : null;
+    example.textContent=[
+      'За первые четыре минуты Б прибавил 80 : 4 = 20. На следующем шаге делить на четыре нужно уже 100.',
+      'За первые три минуты прибор потерял 640 : 4 = 160. Осталось 480. Теперь найди четверть от 480 и вычти её.',
+      t.example || (transferTask ? `Один переход: ${num(transferTask.start)} · ${transferTask.factorLabel} = ${num(transferTask.start*transferTask.factor)}. Для следующего перехода возьми полученное число.` : ''),
+      'Вначале модель теплее комнаты на 64 °C. Через пять минут эта разность станет 32 °C, а модель будет иметь температуру 52 °C. Продолжи ряд разностей.'
+    ][stage];
+    details.append(summary,example); panel.append(details);
+  }
+  function button(text, fn, primary=false, id='') {
+    const b = document.createElement('button'); b.type='button'; b.textContent=text; b.className=primary?'primary':'quiet'; if(id) b.id=id; b.addEventListener('click',fn); return b;
+  }
+  function move(stage) { state.stage=stage; save(); render(true); }
+  function feedback(text, type) {
+    byId('feedback').className='feedback '+type;
+    byId('feedback').textContent=text;
+  }
+  function freshTransfer() {
+    state.inverseActive=false;
+    state.variant++;
+    state.records[2]=freshRecord();
+    move(2);
+  }
+  function newInverse() {
+    state.inverseActive=true;
+    state.inverseCount=(state.inverseCount || 0)+1;
+    state.records[2]=freshRecord();
+    move(2);
+  }
+  function render(focus=false) {
+    const stage = state.stage;
+    const content = byId('content'); const after=byId('after');
+    content.replaceChildren(); after.replaceChildren(); byId('back').replaceChildren(); byId('hint').textContent=''; feedback('','');
+    document.querySelectorAll('.track li').forEach((item,i) => { item.className=i===stage?'current':state.records[i].done?'done':''; });
+    if (stage===names.length) {
+      byId('step').textContent='Итог урока'; byId('title').textContent='Как ты справился с новой моделью?';
+      const results = names.map((name,i) => {
+        const r=state.records[i];
+        const status = i === 2 && state.transferBest ? 'есть верное решение нового варианта с первой попытки без подсказки' : r.hint ? 'решено с подсказкой' : r.errors ? 'решено после исправления' : 'верно с первой попытки';
+        return `<li><strong>${name}</strong> — ${status}.</li>`;
+      });
+      content.innerHTML=`<ul class="summary">${results.join('')}</ul>`;
+      const nextMethod=document.createElement('a');
+      nextMethod.href='/docs/exam-lab/profile16-repayment-plans.html';
+      nextMethod.textContent='Испытать метод в задаче №16 о двух графиках платежей';
+      content.append(nextMethod);
+      after.append(button('Найти время по показанию',newInverse,true,'inverse'),button('Ещё одна задача на перенос',freshTransfer,false,'fresh'));
+      const a=document.createElement('a'); a.href='applied-t910.html?topic=formulas'; a.textContent='К задачам по формулам'; byId('back').append(a);
+    } else {
+      const r=state.records[stage]; const t=task(stage);
+      byId('step').textContent=`Шаг ${stage+1} из ${names.length}`; byId('title').textContent=names[stage];
+      content.innerHTML=`<p>${t.text}</p>${t.visual}`;
+      if (stage===0 && !state.ticked && !r.done) {
+        after.append(button('Пройти первые 4 минуты',() => {state.ticked=true; save(); render(); byId('answer-0').focus();},true,'tick'));
+      } else {
+        if(t.prompt) content.insertAdjacentHTML('beforeend',`<p>${t.prompt}</p>`);
+        const form=document.createElement('form'); form.noValidate=true;
+        form.innerHTML=`<div class="fields">${t.fields.map((name,i)=>`<label for="answer-${i}">${name}<input id="answer-${i}" type="text" inputmode="decimal" maxlength="24" autocomplete="off" ${r.done?'readonly':''}></label>`).join('')}</div>`;
+        const inputs=Array.from(form.querySelectorAll('input'));
+        inputs.forEach((field,i) => { field.value=r.values[i]||''; field.addEventListener('input',()=>{r.values[i]=field.value; field.removeAttribute('aria-invalid'); save();}); });
+        content.append(form);
+        if (r.done) {
+          byId('feedback').className='feedback good'; byId('feedback').innerHTML=t.solution;
+          if (stage === 2 && (r.errors || r.hint)) {
+            after.append(button('Попробовать новую задачу без помощи',freshTransfer,true,'fresh'));
+          }
+          after.append(button(stage===3?'Посмотреть итог':'Дальше',()=>move(stage+1),stage!==2||(!r.errors&&!r.hint),'next'));
+        } else {
+          const actions=document.createElement('div'); actions.className='actions'; form.append(actions);
+          const check=document.createElement('button'); check.type='submit'; check.id='check'; check.className='primary'; check.textContent='Проверить'; actions.append(check);
+          actions.append(button('Подсказка',()=>{r.hint=true; save(); showHint(t,stage);},false,'show-hint'));
+          if (r.hint) showHint(t,stage);
+          form.addEventListener('submit',e=>{
+            e.preventDefault(); const values=inputs.map(field=>readNumber(field.value));
+            let index=values.findIndex(n=>n===null);
+            if (index>=0) { feedback(`Введи число в поле «${t.fields[index]}».`,'bad'); inputs[index].setAttribute('aria-invalid','true'); inputs[index].focus(); return; }
+            index=values.findIndex((n,i)=>!matches(n,t.answers[i]));
+            if (index>=0) { r.errors++; save(); feedback(t.error(Number(values[index][0])/Number(values[index][1]),index),'bad'); inputs[index].setAttribute('aria-invalid','true'); inputs[index].focus(); return; }
+            r.done=true; if(stage===2&&!r.errors&&!r.hint) state.transferBest=true; save(); render(); (byId('fresh')||byId('next')).focus();
+          });
+        }
+      }
+      if (stage>0) byId('back').append(button('← Предыдущий шаг',()=>move(stage-1),false,'previous'));
+    }
+    if (focus) byId('title').focus();
+  }
+  render();
+})();
+</script>
+</body>
+</html>

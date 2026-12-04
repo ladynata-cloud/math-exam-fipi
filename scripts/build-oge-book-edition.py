@@ -55,11 +55,13 @@ REMOVED = {
     "assets/assistant/navigator-widget.js",
     "assets/assistant/widget.css",
     "assets/oge-fractions-return.js",
+    "trainers/oge-basics/fraction-strips.js",
     # Live prerequisite detours may leave the fixed inventory. They are public
     # navigation, like the navigator above; the original in-trainer help stays.
     "trainers/oge-basics/skill-support.js",
     "trainers/oge-basics/skill-support.css",
     "ege-baza/return-to-course.js", "learning/practice-entry.js",
+    "trainers/oge-basics/percentages/percent-part-entry.js",
     "trainers/learning-bridge.js", "trainers/oge-learning.js",
     "trainers/task19-board-session.js", "trainers/oge-geometry-board-mode.js",
     "trainers/oge-geometry-board.js",
@@ -131,6 +133,10 @@ WORKSHOP_BOUNDARIES = (
     "<!-- school-home:hero-start -->", "<!-- school-home:hero-end -->",
 )
 PUBLIC_SCHOOL_HOME_ASSETS = {
+    "assets/home-topic-picker.css",
+    "assets/home-topic-picker.js",
+    "assets/school-discovery-carousel.css",
+    "assets/school-discovery-carousel.js",
     "assets/school-discovery-model.css",
     "assets/school-discovery.js",
     "assets/school-journey-home.css",
@@ -164,18 +170,66 @@ def restore_book_home_hero(text):
     return text
 
 
+PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">\n'
+                        '<script defer src="/assets/home-topic-picker.js?v=20261204"></script>\n')
+PUBLIC_PICKER_MENU = '<a href="/trainers/" data-home-view>Все тренажёры</a>'
+PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-labelledby="home-view-title" hidden>
+  <header class="home-view-bar">
+    <div class="container">
+      <h2 id="home-view-title" class="home-view-sr" tabindex="-1"></h2>
+      <nav aria-label="Возврат к тренажёрам">
+        <a href="#vybor">К выбору тренажёра</a>
+        <a id="home-view-back" href="#vybor" hidden>Назад к теме</a>
+      </nav>
+      <a id="home-view-link" target="_blank" rel="noopener">Открыть в новой вкладке</a>
+    </div>
+  </header>
+  <div id="home-view-stage"></div>
+</section>
+'''
+PUBLIC_PICKER_START = '<div class="container home-picker" id="home-picker">\n'
+PUBLIC_PICKER_END = '<nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>\n  </div>\n</div>\n'
+PUBLIC_PICKER_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
+
+
+def strip_public_topic_picker(text):
+    markers = ('home-picker', 'home-topic-picker', 'home-viewer', 'data-home-view')
+    if not any(marker in text for marker in markers):
+        return text, False
+    error = "Public school journey changed; review the topic picker before packaging"
+    for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_ASSETS, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
+        if text.count(marker) != 1:
+            raise ValueError(error)
+    start = text.index(PUBLIC_PICKER_START)
+    end = text.index(PUBLIC_PICKER_END) + len(PUBLIC_PICKER_END)
+    # The reviewed block may be stripped only in its original order and exact bytes.
+    if hashlib.sha256(text[start:end].encode('utf-8')).hexdigest() != PUBLIC_PICKER_SHA:
+        raise ValueError(error)
+    restored = (text[:start] + text[end:]).replace(PUBLIC_PICKER_ASSETS, '', 1)
+    restored = restored.replace(PUBLIC_PICKER_VIEWER, '', 1)
+    restored = restored.replace(PUBLIC_PICKER_MENU, PUBLIC_PICKER_MENU.replace(' data-home-view', ''), 1)
+    if any(marker in restored for marker in markers):
+        raise ValueError(error)
+    return restored, True
+
+
 def strip_public_school_home(text):
+    text, removed_picker = strip_public_topic_picker(text)
     markers = ('id="learning-journey"', 'href="#learning-journey"',
                "assets/school-journey-home.", "learning/school-journey.js",
                "learning/preparation-map.js", "learning/division-course-map.js")
     if not any(marker in text for marker in markers):
         return restore_book_home_hero(text)
-    for block in (PUBLIC_SCHOOL_HOME_INCLUDES, PUBLIC_SCHOOL_HOME_SECTION, PUBLIC_SCHOOL_HOME_CTA):
+    required = (PUBLIC_SCHOOL_HOME_INCLUDES, PUBLIC_SCHOOL_HOME_SECTION)
+    if not removed_picker:
+        required += (PUBLIC_SCHOOL_HOME_CTA,)
+    for block in required:
         if text.count(block) != 1:
             raise ValueError("Public school journey changed; review the fixed-book boundary")
     text = text.replace(PUBLIC_SCHOOL_HOME_INCLUDES, "", 1)
     text = text.replace(PUBLIC_SCHOOL_HOME_SECTION, "", 1)
-    text = text.replace(PUBLIC_SCHOOL_HOME_CTA, BOOK_HOME_CTA, 1)
+    if not removed_picker:
+        text = text.replace(PUBLIC_SCHOOL_HOME_CTA, BOOK_HOME_CTA, 1)
     if any(marker in text for marker in markers):
         raise ValueError("Public school journey has additional references; review before packaging")
     return restore_book_home_hero(text)
@@ -213,6 +267,13 @@ def sanitize(source, text, edition):
             raise ValueError("Public skill-support loader changed; review before packaging")
         text = text.replace(PUBLIC_SKILL_SUPPORT_LOADER, "", 1)
     if source == "trainers/oge-basics/learning-loader.js":
+        # The reviewed guided practice is a live-site feature, not a fixed book dependency.
+        # Restore the exact previous standalone loader; reject changed variants.
+        public_fraction_guided = " }catch(_){}\n // Scoped enhancement: leave all other routes, book editions and the saved bank unchanged.\n if(location.pathname==='/trainers/oge-basics/fraction-common-denominator.html'&&window.self===window.top&&!window.MathExamBookEdition&&new URLSearchParams(location.search).get('board')!=='1'){\n  try{await script('fraction-guided.js?v=20261130-guided');}catch(_){}\n }\n })();"
+        if "fraction-guided.js" in text:
+            if text.count(public_fraction_guided) != 1:
+                raise ValueError("Public fraction guided loader changed; review before packaging")
+            text = text.replace(public_fraction_guided, " }catch(_){} })();", 1)
         marker = "document.documentElement.classList.add('learning-remediation-mode');"
         if marker not in text:
             raise ValueError("Standalone loader boundary changed; review before packaging")

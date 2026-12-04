@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 270 190">
+<title id="title">C на большей дуге AB, D на меньшей. Из обеих вершин проведены хорды к A и B.</title>
+<g fill="none" stroke="#264b57" stroke-width="2">
+<circle cx="117" cy="96" r="74"/><path d="M172 46.5 43 96l129 49.5"/>
+<path stroke="#157763" d="m172 46.5 19 49.5-19 49.5"/><path stroke="#ba5c24" stroke-width="4" d="M172 46.5a74 74 0 0 1 0 99"/>
+</g><g fill="#143744"><circle cx="172" cy="46.5" r="3"/><circle cx="172" cy="145.5" r="3"/>
+<circle cx="43" cy="96" r="3"/><circle cx="191" cy="96" r="3"/></g>
+<g fill="#143744" font-family="sans-serif" font-size="16"><text x="173" y="39">A</text><text x="174" y="163">B</text>
+<text x="24" y="101">C</text><text x="197" y="101">D</text><text fill="#93421a" x="194" y="69">84°</text></g></svg>
