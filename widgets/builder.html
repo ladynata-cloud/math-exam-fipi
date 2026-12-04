@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="referrer" content="no-referrer">
+<title>Конструктор учебных виджетов · MathExam</title><link rel="stylesheet" href="studio.css"><script type="module" src="builder.js"></script></head><body>
+<a class="skip" href="#settings">К настройкам</a><header class="mast"><a href="/widgets/">← К вопросам</a><a href="/">∑ MathExam</a></header>
+<main class="builder"><h1>Конструктор виджетов</h1><p>Выберите задачу и место в учебном материале. Проверьте пример, затем скопируйте код для страницы MathExam.</p>
+<noscript>Для предпросмотра и сборки кода включите JavaScript.</noscript>
+<div class="columns"><form class="panel" id="settings"><h2>Учебная карточка</h2>
+<label for="kind">Задача</label><select name="kind" id="kind"></select>
+<label for="variant">Числа и условия</label><select name="variant" id="variant"></select>
+<label for="title">Текст кнопки раскрытия</label><input id="title" name="title" maxlength="80" placeholder="Название задачи">
+<label for="theme">Цвет карточки</label><select id="theme" name="theme"></select>
+<details><summary>Расположение и показ</summary>
+<label for="width">Ширина</label><select id="width" name="width"><option value="wide">Широкая</option><option value="narrow">Узкая</option></select>
+<label for="align">Выравнивание</label><select id="align" name="align"><option value="left">По левому краю</option><option value="center">По центру</option></select>
+<label for="position">Поставить карточку</label><select id="position" name="position"><option value="here">На месте вставки</option><option value="before">Перед выбранным блоком</option><option value="after">После выбранного блока</option></select>
+<label for="anchor">Идентификатор блока на странице</label><input id="anchor" name="anchor" placeholder="Например, change" pattern="[A-Za-z][A-Za-z0-9_\-]*" disabled>
+<label for="show">Когда раскрывать</label><select id="show" name="show"><option value="click">По нажатию</option><option value="inline">Сразу в тексте</option></select>
+<label for="days">Дни показа по времени посетителя</label><select id="days" name="days"><option value="all">Любой день</option><option value="week">Будни</option><option value="weekend">Выходные</option></select>
+<label for="path">Только на странице (необязательно)</label><input id="path" name="path" placeholder="/topics/procenty/" pattern="/[^?# ]*" title="Путь от корня сайта, без параметров и якоря.">
+</details><div class="row"><button class="primary" type="submit">Применить настройки</button></div></form>
+<div class="panel"><h2>Предпросмотр</h2><p class="note">Здесь карточка доступна в любой день. На сайте действуют выбранные условия.</p><div id="preview"></div>
+<h2>Код для страницы</h2><label for="snippet">HTML для вставки</label><textarea id="snippet" readonly spellcheck="false"></textarea><div class="row"><button type="button" id="copy">Скопировать код</button><a id="direct" href="play.html">Открыть задачу отдельно</a></div><p role="status" id="notice"></p></div></div></main></body></html>

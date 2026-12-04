@@ -1,21 +1,330 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MathExam · Мост к ЕГЭ: дробное уравнение</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#182c3d;font:18px/1.5 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:18px}section{background:white;border:1px solid #cad8e3;border-radius:16px;padding:clamp(14px,4vw,28px)}h1{font-size:clamp(25px,5vw,35px);line-height:1.15}h2{font-size:21px}p{margin:.6em 0}#problem{font-size:clamp(25px,5vw,34px);padding:18px 0;font-weight:600;overflow-wrap:anywhere}.f{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.1;margin:0 .12em}.f span:first-child{border-bottom:2px solid;padding:0 .16em}.f span:last-child{padding:0 .16em}button,input{font:inherit;min-height:46px;border-radius:9px;padding:9px 13px;border:1px solid #8299aa}input{width:100%;max-width:260px}button{cursor:pointer;background:#eaf1f7;color:#173d61}button.primary{background:#165984;color:white;border-color:#165984}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #b87216;outline-offset:2px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}#feedback,#hintbox{margin-top:12px;padding:12px;border-radius:8px;background:#edf5f1}#hintbox{background:#fff3df}small{color:#435c6d} [hidden]{display:none!important} .rule{font-size:16px;color:#435c6d}#summary{white-space:pre-line}
-</style></head><body><main><small>MathExam · лаборатория №852 · D01</small><h1>Вернись к уравнению</h1><p>Не получается? Найдём конкретный пробел, потренируем его и вернёмся к задаче.</p><section><small id="phase"></small><h2 id="instruction"></h2><div id="problem"></div><form id="form"><label for="answer">Твой ответ</label><br><input id="answer" autocomplete="off" placeholder="например, 1,5 или 3/2"><div class="actions"><button class="primary" id="check">Проверить</button><button type="button" id="hint">Подсказка</button><button type="button" id="next" hidden>Дальше</button></div></form><div id="feedback" role="status" aria-live="polite" hidden></div><div id="hintbox" aria-live="polite" hidden></div><p id="summary" hidden></p><div class="actions"><button id="restart" type="button" hidden>Начать заново</button></div></section><p class="rule">Авторские задачи на базовые навыки профильного ЕГЭ, не официальный вариант. Результат не прогнозирует балл экзамена.</p></main><script>
-const q=(id,p,n,d,h,err={})=>({id,p,n,d,h,err});
-const main=q('entry','[3/4]x − [5/8] = [1/2]',3,2,['Сначала прибавь 5/8 к обеим частям.','1/2 = 4/8, поэтому справа 9/8.','Раздели 9/8 на 3/4: умножь на 4/3.']);
-const groups=[{name:'Знаки при переносе',probe:q('s0','x − 7 = −2',5,1,['Прибавь 7 к обеим частям.']),rule:'Чтобы убрать −7 слева, прибавь 7 к обеим частям. У равенства обе стороны изменяются одинаково.',drill:[q('s1','x − 4 = 3',7,1,['Прибавь 4 к обеим частям.']),q('s2','x + 6 = 2',-4,1,['Вычти 6 из обеих частей.']),q('s3','x + 3 = −5',-8,1,['Вычти 3 из обеих частей.'])]}, {name:'Общий знаменатель',probe:q('f0','[1/3] + [1/2]',5,6,['Общий знаменатель — 6.']),rule:'Сначала общий знаменатель. Например, 1/3 + 1/2 = 2/6 + 3/6. Складываем числители, знаменатель сохраняем.',drill:[q('f1','[1/4] + [1/2]',3,4,['1/2 = 2/4.']),q('f2','[2/3] − [1/6]',1,2,['2/3 = 4/6.']),q('f3','−[1/4] + [1/6]',-1,12,['Общий знаменатель 12: −3/12 + 2/12.'])]}, {name:'Деление на дробь',probe:q('d0','[2/3] ÷ [4/5]',5,6,['Умножь на обратную дробь 5/4.']),rule:'Деление на ненулевую дробь заменяем умножением на обратную. Например, 2/3 ÷ 4/5 = 2/3 × 5/4.',drill:[q('d1','[3/4] ÷ [1/2]',3,2,['Умножь на 2.']),q('d2','[2/5] ÷ [3/5]',2,3,['Умножь на 5/3.']),q('d3','−[3/8] ÷ [3/4]',-1,2,['Умножь на 4/3; сохрани минус.'])]}];
-const transfer=[q('t1','[5/6]x + [1/4] = −[1/6]',-1,2,['Вычти 1/4 из обеих частей.','Справа −2/12 − 3/12 = −5/12.','Умножь −5/12 на 6/5.']),q('t2','[2/5]x + [3/10] = [9/10]',3,2,['Вычти 3/10 из обеих частей.','Справа 6/10 = 3/5.','Умножь 3/5 на 5/2.'])];
-// Bounded exact parser: integer, decimal (comma or dot), fraction; no eval.
-function parse(raw){let s=raw.trim().replace(/−/g,'-').replace(',','.');if(s.length>25)return null;let m=s.match(/^([+-]?\d{1,9})\s*\/\s*(\d{1,9})$/);if(m){let d=BigInt(m[2]);return d?[BigInt(m[1]),d]:null}m=s.match(/^([+-]?)(\d{1,9})(?:\.(\d{1,9}))?$/);if(!m)return null;return [BigInt((m[1]==='-'?'-':'')+m[2]+(m[3]||'')),10n**BigInt((m[3]||'').length)]}
-function correct(raw,item){const v=parse(raw);return !!v&&v[0]*BigInt(item.d)===BigInt(item.n)*v[1]}
-function math(s){return s.replace(/\[(\d+)\/(\d+)\]/g,'<span class="f"><span>$1</span><span>$2</span></span>')}
-const $=id=>document.getElementById(id);let mode,g,i,item,first,help,attempts,done,records,gaps;
-function show(m,obj){mode=m;item=obj;first=null;help=0;attempts=0;done=false;$('phase').textContent=({entry:'1 · Попробуй сам',probe:'2 · Ищем пробел',drill:'3 · Тренируем один навык',retry:'4 · Возвращаемся к задаче',transfer:'5 · Новая задача'})[mode];$('instruction').textContent=mode==='probe'?groups[g].name+' · короткая проба':mode==='drill'?groups[g].name+' · '+(i+1)+' из 3':mode==='transfer'?'Самостоятельный перенос '+(i+1)+' из 2':'Реши уравнение';$('problem').innerHTML=math(obj.p);$('answer').value='';$('answer').disabled=false;$('check').disabled=false;$('hint').hidden=mode==='probe';$('hint').disabled=false;$('next').hidden=true;$('feedback').hidden=true;$('hintbox').hidden=true;if(mode==='drill'&&i===0){$('hintbox').textContent=groups[g].rule;$('hintbox').hidden=false;help=1}$('answer').focus()}
-function record(ok){records.push({id:item.id,mode,first:first===true&&!help,correct:ok,help,attempts});done=true;$('answer').disabled=true;$('check').disabled=true;$('hint').disabled=true;$('next').hidden=false}
-function advance(){if(mode==='entry'){if(records.at(-1).first){i=0;show('transfer',transfer[i])}else{g=0;show('probe',groups[g].probe)}}else if(mode==='probe'){if(!records.at(-1).correct){gaps.push(groups[g].name);i=0;show('drill',groups[g].drill[i])}else nextGroup()}else if(mode==='drill'){i++;if(i<3)show('drill',groups[g].drill[i]);else nextGroup()}else if(mode==='retry'){i=0;show('transfer',transfer[i])}else if(mode==='transfer'){i++;if(i<2)show('transfer',transfer[i]);else finish()}}
-function nextGroup(){g++;if(g<groups.length)show('probe',groups[g].probe);else show('retry',main)}
-function finish(){const t=records.filter(r=>r.mode==='transfer');$('form').hidden=true;$('problem').hidden=true;$('feedback').hidden=true;$('hintbox').hidden=true;$('phase').textContent='Итог';$('instruction').textContent='Маршрут завершён';$('summary').textContent='Самостоятельно с первой попытки: '+t.filter(r=>r.first).length+' из 2 новых задач.\nПробелы по коротким пробам: '+(gaps.length?gaps.join('; '):'не выявлены или диагностика не понадобилась')+'.\nЭто результат двух задач, а не подтверждение освоения всей темы.';$('summary').hidden=false;$('restart').hidden=false}
-$('form').addEventListener('submit',e=>{e.preventDefault();if(done)return;const raw=$('answer').value;if(!parse(raw)){$('feedback').textContent='Введи целое число, десятичную или обычную дробь (например, −1/2).';$('feedback').hidden=false;return}const ok=correct(raw,item);attempts++;if(first===null)first=ok;$('feedback').hidden=false;if(ok){$('feedback').textContent='Верно!';record(true)}else if(mode==='probe'||mode==='entry'){$('feedback').textContent=mode==='probe'?'Этот шаг стоит потренировать.':'Пока не получилось. Проверим отдельно три микронавыка.';record(false)}else{$('feedback').textContent='Пока неверно. Проверь знаки и действие. Можно запросить подсказку.'}});
-$('hint').onclick=()=>{if(done)return;help++;$('hintbox').textContent=item.h[Math.min(help-1,item.h.length-1)];$('hintbox').hidden=false};$('next').onclick=advance;$('restart').onclick=start;
-function start(){records=[];gaps=[];g=0;i=0;$('form').hidden=false;$('problem').hidden=false;$('summary').hidden=true;$('restart').hidden=true;show('entry',main)}start();
-</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Уравнения с дробями · второй комплект для учителя | MathExam</title>
+<style>*{box-sizing:border-box}
+body{margin:0;color:#172d30;background:#f3f5f2;font:17px/1.5 system-ui,Arial,sans-serif}
+main{max-width:780px;margin:auto;padding:28px 18px 70px}
+a{color:#11645d;text-underline-offset:.16em}
+a:focus-visible,summary:focus-visible{outline:3px solid #96521c;outline-offset:4px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+h1,h2,h3{line-height:1.16;color:#122d2e}
+h1{font-size:clamp(28px,5vw,44px);margin:23px 0 14px}
+h2{font-size:27px}
+h3{font-size:19px;margin:22px 0 7px}
+.card,.packet{background:white;border:1px solid #c8d4ce;border-radius:8px;margin:14px 0;padding:16px 20px}
+.card p{margin:.4em 0}
+.packet summary{cursor:pointer;font-weight:650}
+.sheet{padding:14px 0;border-top:1px solid #bdccc6}
+.folio,.sub{color:#485d59}
+.folio{font-size:12px;font-weight:700;letter-spacing:.05em}
+.sub{font-size:15px}
+math{font-family:math,"DejaVu Serif",serif;font-size:1.22em}
+.formula{margin:19px 0 5px}
+.lines span{display:block;height:25px;border-bottom:1px solid #b3bdb9}
+.strip{border-top:1px dashed #879a92;margin-top:18px}
+.strip ol{margin:0}
+.strip li{padding:5px}
+.blank{display:inline-block;width:30%;margin-left:14px;border-bottom:1px solid #a0aaa5}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{vertical-align:middle;text-align:left;padding:8px 5px;border-bottom:1px solid #b5c4bc}
+td math{font-size:1.08em}
+.pdfs{padding-left:22px}
+.pdfs li{margin:7px 0}
+@media(max-width:420px){main{padding:17px 10px}
+.packet,.card{padding:12px}
+table{font-size:13px}
+td,th{padding:7px 2px}
+}
+@page{size:A4;margin:18mm 19mm}
+@media print{body{background:#fff;color:#111;font:11pt/1.4 sans-serif}
+main{max-width:none;margin:0;padding:0}
+main>nav,main>header,main>.card,summary,.file{display:none}
+.packet{display:none;border:0;margin:0;padding:0}
+.packet[open],.print-packet{display:block}
+body:not(:has(.print-packet)) main>.card{display:block;border:0;padding:0}
+.sheet{break-after:page;border:0;padding:0}
+.sheet:last-child{break-after:auto}
+.folio{font-size:9pt}
+.sheet h2{font-size:22pt;margin:10mm 0 2mm}
+.sheet h3{font-size:13pt}
+.sub{font-size:10pt;margin-top:0}
+.formula{font-size:15pt}
+.lines span{height:8mm}
+.strip{margin-top:7mm}
+.strip li{padding:1.4mm 0}
+table{font-size:10pt}
+a{color:inherit}
+}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Навигация"><a href="/">На главную MathExam</a><a href="/articles/samostoyatelnoe-reshenie/pervaya-chast/">К методическому разбору</a>
+</nav>
+<header>
+<h1>Уравнения с дробями</h1>
+<p>Второй комплект для учителя. Выдавайте листы по очереди, чтобы первая попытка дома и через неделю оставалась самостоятельной.</p>
+</header>
+<section class="card">
+<h2>Материалы для печати</h2>
+<ul class="pdfs">
+<li><a href="fraction-worksheets/lesson.pdf" download>Листы для занятия · PDF</a>
+</li>
+<li><a href="fraction-worksheets/home.pdf" download>Домашняя работа · PDF</a>
+</li>
+<li><a href="fraction-worksheets/week.pdf" download>Недельная проба · PDF</a>
+</li>
+<li><a href="fraction-worksheets/teacher.pdf" download>Маршрут и ключ для учителя · PDF</a>
+</li>
+</ul>
+<p><a href="/docs/tasks/exam-lab/profile-fraction-bridge.html">Открыть первый комплект в тренажёре</a>
+</p>
+</section>
+<details class="packet" id="lesson">
+<summary>Листы для занятия</summary>
+<p class="file"><a href="fraction-worksheets/lesson.pdf" download>Скачать PDF · Листы для занятия</a>
+</p>
+<section class="sheet" aria-label="Первая попытка">
+<p class="folio">MathExam · Уравнения с дробями · Комплект 2</p>
+<h2>Первая попытка</h2>
+<p class="sub">На занятии · лист 1</p>
+<p>Реши уравнение самостоятельно. Оставь на листе первую строку своего решения, даже если позже выберешь другой путь.</p>
+<div class="formula" data-item="entry"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/4 x − 5/8 = 1/2"><mrow><mfrac><mn>3</mn><mn>4</mn></mfrac><mi>x</mi><mo>−</mo><mfrac><mn>5</mn><mn>8</mn></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span>
+</div>
+<p>Проверь, получится ли равенство после подстановки твоего числа.</p>
+<div class="lines" aria-hidden="true"><span></span><span></span>
+</div>
+</section>
+<section class="sheet" aria-label="Три короткие пробы">
+<p class="folio">MathExam · Уравнения с дробями · Комплект 2</p>
+<h2>Три короткие пробы</h2>
+<p class="sub">На занятии · лист 2 · выдаёт учитель после первой попытки</p>
+<p>Для каждого задания оставь хотя бы одну строку вычислений. Можно решить в любом порядке.</p>
+<div class="formula" data-item="s0"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="x − 7 = −2"><mrow><mi>x</mi><mo>−</mo><mn>7</mn><mo>=</mo><mo>−</mo><mn>2</mn></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span>
+</div>
+<div class="formula" data-item="f0"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="1/3 + 1/2"><mrow><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span>
+</div>
+<div class="formula" data-item="d0"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="2/3 : 4/5"><mrow><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>:</mo><mfrac><mn>4</mn><mn>5</mn></mfrac></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span>
+</div>
+</section>
+<section class="sheet" aria-label="Карточки для доработки">
+<p class="folio">MathExam · Уравнения с дробями · Комплект 2</p>
+<h2>Карточки для доработки</h2>
+<p class="sub">На занятии · лист 3 · можно разрезать по пунктиру</p>
+<p>Реши задания выбранной учителем карточки. Затем вернись к уравнению с первого листа на чистой странице.</p>
+<div class="strip">
+<h3>Карточка А</h3>
+<ol>
+<li data-item="s1"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="x − 4 = 3"><mrow><mi>x</mi><mo>−</mo><mn>4</mn><mo>=</mo><mn>3</mn></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+<li data-item="s2"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="x + 6 = 2"><mrow><mi>x</mi><mo>+</mo><mn>6</mn><mo>=</mo><mn>2</mn></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+<li data-item="s3"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="x + 3 = −5"><mrow><mi>x</mi><mo>+</mo><mn>3</mn><mo>=</mo><mo>−</mo><mn>5</mn></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+</ol>
+</div>
+<div class="strip">
+<h3>Карточка Б</h3>
+<ol>
+<li data-item="f1"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="1/4 + 1/2"><mrow><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+<li data-item="f2"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="2/3 − 1/6"><mrow><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mn>6</mn></mfrac></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+<li data-item="f3"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="−1/4 + 1/6"><mrow><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>6</mn></mfrac></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+</ol>
+</div>
+<div class="strip">
+<h3>Карточка В</h3>
+<ol>
+<li data-item="d1"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/4 : 1/2"><mrow><mfrac><mn>3</mn><mn>4</mn></mfrac><mo>:</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+<li data-item="d2"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="2/5 : 3/5"><mrow><mfrac><mn>2</mn><mn>5</mn></mfrac><mo>:</mo><mfrac><mn>3</mn><mn>5</mn></mfrac></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+<li data-item="d3"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="−3/8 : 3/4"><mrow><mo>−</mo><mfrac><mn>3</mn><mn>8</mn></mfrac><mo>:</mo><mfrac><mn>3</mn><mn>4</mn></mfrac></mrow></math><span class="blank" aria-hidden="true"></span>
+</li>
+</ol>
+</div>
+</section>
+<section class="sheet" aria-label="Два новых уравнения">
+<p class="folio">MathExam · Уравнения с дробями · Комплект 2</p>
+<h2>Два новых уравнения</h2>
+<p class="sub">На занятии · лист 4</p>
+<p>Реши каждое уравнение. Запиши своё первое преобразование и выполни проверку подстановкой.</p>
+<div class="formula" data-item="t1"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="5/6 x + 1/4 = −1/6"><mrow><mfrac><mn>5</mn><mn>6</mn></mfrac><mi>x</mi><mo>+</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>6</mn></mfrac></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span><span></span><span></span>
+</div>
+<div class="formula" data-item="t2"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="2/5 x + 3/10 = 9/10"><mrow><mfrac><mn>2</mn><mn>5</mn></mfrac><mi>x</mi><mo>+</mo><mfrac><mn>3</mn><mn>10</mn></mfrac><mo>=</mo><mfrac><mn>9</mn><mn>10</mn></mfrac></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span><span></span><span></span>
+</div>
+</section>
+</details>
+<details class="packet" id="home">
+<summary>Домашняя работа</summary>
+<p class="file"><a href="fraction-worksheets/home.pdf" download>Скачать PDF · Домашняя работа</a>
+</p>
+<section class="sheet" aria-label="Домашняя работа">
+<p class="folio">MathExam · Уравнения с дробями · Комплект 2</p>
+<h2>Домашняя работа</h2>
+<p class="sub">Через 1–3 дня · самостоятельная попытка</p>
+<p>Реши уравнение на чистом листе, сохрани первое преобразование. Подставь корень в исходное уравнение.</p>
+<div class="formula" data-item="home"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="7/10 x − 3/5 = 9/20"><mrow><mfrac><mn>7</mn><mn>10</mn></mfrac><mi>x</mi><mo>−</mo><mfrac><mn>3</mn><mn>5</mn></mfrac><mo>=</mo><mfrac><mn>9</mn><mn>20</mn></mfrac></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+<p>Как проверить знак слагаемого после преобразования?</p>
+<div class="lines" aria-hidden="true"><span></span><span></span>
+</div>
+</section>
+</details>
+<details class="packet" id="week">
+<summary>Недельная проба</summary>
+<p class="file"><a href="fraction-worksheets/week.pdf" download>Скачать PDF · Недельная проба</a>
+</p>
+<section class="sheet" aria-label="Недельная проба">
+<p class="folio">MathExam · Уравнения с дробями · Комплект 2</p>
+<h2>Недельная проба</h2>
+<p class="sub">Через 7 дней · самостоятельная попытка</p>
+<p>Для каждого уравнения запиши первое преобразование, корень и проверку подстановкой. Если меняешь решение, оставь первую попытку видимой.</p>
+<div class="formula" data-item="week"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/8 x + 5/12 = −1/3"><mrow><mfrac><mn>3</mn><mn>8</mn></mfrac><mi>x</mi><mo>+</mo><mfrac><mn>5</mn><mn>12</mn></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span><span></span><span></span>
+</div>
+<p>Во втором уравнении переменная справа. Можно начать с любой стороны равенства.</p>
+<div class="formula" data-item="fresh"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="1/6 = 1/2 − 2/3 x"><mrow><mfrac><mn>1</mn><mn>6</mn></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>−</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>x</mi></mrow></math>
+</div>
+<div class="lines" aria-hidden="true"><span></span><span></span><span></span><span></span>
+</div>
+</section>
+</details>
+<details class="packet" id="teacher">
+<summary>Маршрут и ключ для учителя</summary>
+<p class="file"><a href="fraction-worksheets/teacher.pdf" download>Скачать PDF · Маршрут и ключ для учителя</a>
+</p>
+<section class="sheet" aria-label="Как провести занятие">
+<p class="folio">MathExam · Уравнения с дробями · Комплект 2</p>
+<h2>Как провести занятие</h2>
+<p class="sub">Только учителю · лист 1</p>
+<p>Дайте первую страницу комплекта и 3–4 минуты тишины. Запишите первый сделанный учеником шаг и отметьте, была ли уже помощь. Спросите, какое действие выполнено с обеими частями равенства.</p>
+<h3>Как выбрать следующую страницу</h3>
+<ul>
+<li>При верном самостоятельном решении сразу выдайте лист 4 для переноса на два новых условия.</li>
+<li>После ошибки, паузы или подсказки дайте три пробы с листа 2. По первой выдайте карточку А, по второй Б, по третьей В только при затруднении в соответствующей пробе.</li>
+<li>Если все три пробы верны, попросите самостоятельно собрать действия в исходном уравнении. Если несколько проб не получились, начните с одной карточки и проверьте это действие на повторной попытке.</li>
+<li>После тренировки дайте исходное условие на чистом листе, затем лист 4. При затруднении попросите назвать следующее действие вслух. Запишите, какая реплика понадобилась.</li>
+</ul>
+<h3>Что сохранить</h3>
+<p>Первый самостоятельный шаг, подсказку и исправление фиксируют отдельно. Для каждой новой задачи отметьте самостоятельное преобразование, корень и проверку. Равносильный другой способ тоже засчитывается.</p>
+<p>Домашнюю дайте через 1–3 дня. Недельную пробу выдайте через семь дней отдельным файлом. Часть ответов совпадает, поэтому для оценки переноса нужна запись действий. Материал проверяет один тип уравнения, без прогноза результата ЕГЭ.</p>
+</section>
+<section class="sheet" aria-label="Ответы и промежуточные шаги">
+<p class="folio">MathExam · Уравнения с дробями · Комплект 2</p>
+<h2>Ответы и промежуточные шаги</h2>
+<p class="sub">Только учителю · лист 2</p>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th>Один из шагов</th>
+<th>Корень</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Первое уравнение</th>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/4 x = 9/8"><mrow><mfrac><mn>3</mn><mn>4</mn></mfrac><mi>x</mi><mo>=</mo><mfrac><mn>9</mn><mn>8</mn></mfrac></mrow></math>
+</td>
+<td data-key="entry"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/2"><mrow><mfrac><mn>3</mn><mn>2</mn></mfrac></mrow></math>
+</td>
+</tr>
+<tr>
+<th>Перенос 1</th>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="5/6 x = −5/12"><mrow><mfrac><mn>5</mn><mn>6</mn></mfrac><mi>x</mi><mo>=</mo><mo>−</mo><mfrac><mn>5</mn><mn>12</mn></mfrac></mrow></math>
+</td>
+<td data-key="t1"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="−1/2"><mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>
+</td>
+</tr>
+<tr>
+<th>Перенос 2</th>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="2/5 x = 3/5"><mrow><mfrac><mn>2</mn><mn>5</mn></mfrac><mi>x</mi><mo>=</mo><mfrac><mn>3</mn><mn>5</mn></mfrac></mrow></math>
+</td>
+<td data-key="t2"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/2"><mrow><mfrac><mn>3</mn><mn>2</mn></mfrac></mrow></math>
+</td>
+</tr>
+<tr>
+<th>Домашняя</th>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="7/10 x = 21/20"><mrow><mfrac><mn>7</mn><mn>10</mn></mfrac><mi>x</mi><mo>=</mo><mfrac><mn>21</mn><mn>20</mn></mfrac></mrow></math>
+</td>
+<td data-key="home"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/2"><mrow><mfrac><mn>3</mn><mn>2</mn></mfrac></mrow></math>
+</td>
+</tr>
+<tr>
+<th>Недельная 1</th>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/8 x = −3/4"><mrow><mfrac><mn>3</mn><mn>8</mn></mfrac><mi>x</mi><mo>=</mo><mo>−</mo><mfrac><mn>3</mn><mn>4</mn></mfrac></mrow></math>
+</td>
+<td data-key="week"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="−2"><mrow><mo>−</mo><mn>2</mn></mrow></math>
+</td>
+</tr>
+<tr>
+<th>Недельная 2</th>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="2/3 x = 1/3"><mrow><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></mrow></math>
+</td>
+<td data-key="fresh"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="1/2"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>
+</td>
+</tr>
+</tbody>
+</table>
+<h3>Пробы и карточки</h3>
+<table>
+<thead>
+<tr>
+<th>Навык</th>
+<th>Проба</th>
+<th>Карточка по порядку</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Знаки</th>
+<td data-key="s0"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="5"><mrow><mn>5</mn></mrow></math>
+</td>
+<td><span data-key="s1"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="7"><mrow><mn>7</mn></mrow></math></span>, <span data-key="s2"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="−4"><mrow><mo>−</mo><mn>4</mn></mrow></math></span>, <span data-key="s3"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="−8"><mrow><mo>−</mo><mn>8</mn></mrow></math></span>
+</td>
+</tr>
+<tr>
+<th>Общий знаменатель</th>
+<td data-key="f0"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="5/6"><mrow><mfrac><mn>5</mn><mn>6</mn></mfrac></mrow></math>
+</td>
+<td><span data-key="f1"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/4"><mrow><mfrac><mn>3</mn><mn>4</mn></mfrac></mrow></math></span>, <span data-key="f2"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="1/2"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math></span>, <span data-key="f3"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="−1/12"><mrow><mo>−</mo><mfrac><mn>1</mn><mn>12</mn></mfrac></mrow></math></span>
+</td>
+</tr>
+<tr>
+<th>Деление на дробь</th>
+<td data-key="d0"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="5/6"><mrow><mfrac><mn>5</mn><mn>6</mn></mfrac></mrow></math>
+</td>
+<td><span data-key="d1"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="3/2"><mrow><mfrac><mn>3</mn><mn>2</mn></mfrac></mrow></math></span>, <span data-key="d2"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="2/3"><mrow><mfrac><mn>2</mn><mn>3</mn></mfrac></mrow></math></span>, <span data-key="d3"><math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="−1/2"><mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math></span>
+</td>
+</tr>
+</tbody>
+</table>
+<h3>Почему одного ответа мало</h3>
+<p>Первое уравнение, перенос 2 и домашняя дают одинаковый корень. Спросите, какое значение в каждой задаче имеет произведение коэффициента на x. При перестановке сторон в последней задаче попросите объяснить знак перед неизвестным.</p>
+</section>
+</details>
+</main>
+</body>
+</html>

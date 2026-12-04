@@ -169,8 +169,18 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         await choose(i+4);
         await visible().locator('.mx-practice').click();
         const inside = page.frameLocator('#home-view-stage iframe');
-        await inside.locator('#question').waitFor({state:'visible'});
+        const question = inside.locator('#question');
+        await question.waitFor({state:'visible'});
         assert.equal(await inside.locator('#stage').textContent(), '2. По шагам', topic);
+        assert((await question.innerText()).trim(), 'first question is populated: ' + topic);
+        await inside.locator('#check').focus();
+        await question.click();
+        assert(await inside.locator('#answer').evaluate(el => el === document.activeElement), 'clicking the question focuses the answer: ' + topic);
+        if (topic === 'percent') {
+          await inside.locator('#answer').fill('8');
+          await inside.locator('#check').click();
+          assert(await inside.locator('#next-step').isVisible(), 'first percent step accepts the answer from the carousel');
+        }
         assert.match(await page.locator('#home-view-stage iframe').getAttribute('src'), new RegExp('topic=' + topic + '&start=practice'));
         await page.locator('#home-view-back').click();
         await carousel.waitFor({state:'visible'});
@@ -250,6 +260,28 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
   } finally { await context.close(); }
 }
 
+async function checkDirectLessons(browser, origin) {
+  const page = await browser.newPage({viewport: {width: 320, height: 640}});
+  await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  try {
+    for (const [topic, task] of [['drobi', '#fs-parts'], ['procenty', '.part-intro-strip']]) {
+      await page.goto(origin + '/#' + topic);
+      const lesson = page.locator('#' + topic + ' [data-open-page]');
+      const address = await lesson.getAttribute('href');
+      const oldPosition = await lesson.evaluate(node => [...document.querySelectorAll('[data-home-view], .picker-lesson, .mx-practice')].indexOf(node) + 1);
+      await lesson.focus();
+      await lesson.press('Enter');
+      await page.waitForURL(origin + address);
+      await page.locator(task).waitFor({state: 'visible'});
+      await page.goBack();
+      assert.equal(new URL(page.url()).hash, '#' + topic);
+      await page.goto(origin + '/#otkryt-' + oldPosition);
+      await page.waitForURL(origin + address);
+      await page.locator(task).waitFor({state: 'visible'});
+    }
+  } finally { await page.close(); }
+}
+
 async function runWorkshopExperiments(browser, origin) {
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   try {
@@ -273,22 +305,55 @@ async function runWorkshopExperiments(browser, origin) {
 
     await page.goto(origin + '/trainers/discovery-workshop.html?topic=percent&start=practice');
     const answer = page.locator('#answer');
+    const model = page.locator('#visual');
+    const next = page.locator('#next-step');
     const submit = async value => { await answer.fill(String(value)); await answer.press('Enter'); };
-    for (const value of [8,120,85]) {
+    const solve = async value => {
       await submit(value);
-      await page.locator('#next-step').press('Enter');
-    }
+      assert(await answer.isDisabled(), 'accepted answer is locked');
+      await next.press('Enter');
+    };
+    const expectScore = async (independent, assisted) => {
+      const text = await page.locator('#summary-text').innerText();
+      assert.match(text, new RegExp('\\b' + independent + ' разных шагов самостоятельно с первой числовой попытки'));
+      assert.match(text, new RegExp('\\b' + assisted + ' разных шагов с моделью, подсказкой или исправлением'));
+    };
+    assert(await model.isVisible(), 'the guided example starts with its model');
+    for (const value of [8,120,85]) await solve(value);
     for (const [value,diagnosis] of [[120,/сумма скидки/],[800,/цена до скидки/],[15,/в процентах/]]) {
       await submit(value);
       assert.match(await page.locator('#feedback').innerText(),diagnosis);
       assert.equal(await answer.inputValue(),String(value));
     }
-    await submit(680);
-    await page.locator('#next-step').press('Enter');
-    assert.match(await page.locator('#summary-text').innerText(),/3 шагов с первой попытки.*1 шагов после помощи/);
+    await solve(680);
+    await expectScore(0,4);
+
     await page.locator('#next-example').tap();
     assert.match(await page.locator('#problem').innerText(),/1500 ₽/);
-    assert(await page.locator('#visual').isHidden());
+    assert(await model.isHidden(), 'the new example starts unaided');
+    for (const value of [15,600,60]) await solve(value);
+    await submit(600);
+    assert.match(await page.locator('#feedback').innerText(),/сумма скидки/);
+    await solve(900);
+    await expectScore(3,5);
+
+    await page.locator('#retry').tap();
+    for (const value of [15,600,60,900]) await solve(value);
+    await expectScore(3,5); // A clean replay cannot reclassify a credited step.
+
+    await page.locator('#next-example').tap();
+    assert.match(await page.locator('#problem').innerText(),/2400 ₽/);
+    assert(await model.isHidden());
+    await page.locator('#hint').tap();
+    assert.match(await page.locator('#feedback').innerText(), /2400/);
+    await solve(24);
+    await solve(840); // The preceding step's hint does not carry over.
+    await page.locator('#show-model').tap();
+    assert(await model.isVisible());
+    await solve(65);
+    assert(await model.isVisible(), 'an opened model remains available on the next step');
+    await solve(1560);
+    await expectScore(4,8);
   } finally { await page.close(); }
 }
 
@@ -303,6 +368,7 @@ async function runWorkshopExperiments(browser, origin) {
         for (const entry of ['/','/school-discovery/']) await run(browser,origin,{width,height},enabled,entry);
       }
     }
+    await checkDirectLessons(browser, origin);
     await runWorkshopExperiments(browser,origin);
     console.log('SCHOOL_DISCOVERY_BROWSER_OK: ten homepage discoveries at 320/390/1280, preserved state, standalone workshop keyboard/touch, no-JS explanation and seven course links');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Две стрелки · профиль №13 · MathExam</title><meta name="description" content="Профиль ЕГЭ №13. Исследуйте движение двух точек, запишите все серии корней и проверьте отбор на отрезке.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152e39;background:#f5f5ef;font:18px/1.45 system-ui,sans-serif}main,header{max-width:880px;margin:auto;padding:16px}header{display:flex;gap:18px;flex-wrap:wrap}a{color:#165467}h1,h2,h3,p{margin:.35em 0}h1{font:clamp(2rem,6vw,3.35rem)/1.08 Georgia,serif;margin:.15em 0 .3em}h2{font-size:1.28rem}h3{font-size:1.06rem}button,input,textarea,select{font:inherit;color:inherit}button,select{border:1px solid #849c9c;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer;min-height:44px}button.primary{background:#195667;color:white;border-color:#195667}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #cb610c;outline-offset:2px}button:disabled{color:#5e6c6e;background:#e9ede9;cursor:default}section,.card{padding:clamp(12px,3vw,25px);background:#fff;border:1px solid #cad5cf;border-radius:14px;margin:14px 0}small,.muted{color:#496168}.context{font-weight:650;color:#2f666a;font-size:.86em}.equation{font:clamp(1.5rem,5vw,2.35rem)/1.45 Georgia,serif;margin:.4em 0}.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.06;font-size:.87em}.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .08em}.frac>span+span{padding-top:.05em}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{max-width:100%}.tools{display:grid;grid-template-columns:minmax(190px,300px) minmax(180px,1fr);gap:20px;align-items:center}.tools svg{width:100%;height:auto}.chip{display:inline-block;padding:3px 9px;margin:3px;border:1px solid #bfcfcd;border-radius:8px}.angle{font:1.25em Georgia,serif}.live{min-height:1.55em;font-weight:600}.info{border-left:4px solid #c56826;padding:8px 12px;margin:10px 0;background:#fff5ea}.help{background:#f6f7ef;border-radius:8px;padding:10px}.lab{border-top:1px solid #d3ddd7;padding-top:12px;margin-top:12px}input[type=text],textarea{display:block;width:100%;padding:9px;border:1px solid #829797;border-radius:7px;margin:6px 0 10px}textarea{min-height:66px}input[type=range]{width:100%;accent-color:#195667}summary{cursor:pointer;padding:6px 0;font-weight:650}label{display:block;margin:.5em 0}.legend-a{color:#174f8d}.legend-b{color:#a3430e}.proof{white-space:pre-wrap;overflow-wrap:anywhere}.teacher{border-top:1px solid #cad5cf;padding-top:10px}.printonly,[hidden]{display:none!important}@media(max-width:580px){.tools{grid-template-columns:1fr;gap:5px}.tools svg{width:min(100%,250px);display:block;margin:auto}main,header{padding:10px}.row{gap:6px}}
+@media print{body{background:white;font-size:12pt}.screen,header{display:none!important}.printonly{display:block!important}section,.card{border:0;padding:0}h1{font-size:24pt}.space{height:12em;border-bottom:1px solid #ccc}body,main{margin:0;width:100%;max-width:none}}
+
+#family-return a{display:inline-flex;align-items:center;min-height:44px}
+</style><link rel="canonical" href="https://mathexam.space/exam-lab/profile13.html">
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head><body>
+<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a><a href="./first-move.html">Самостоятельная подборка №13 и №15</a></header>
+<main>
+<div class="screen"><div class="context">ЕГЭ · Профиль · №13</div><h1>Две стрелки</h1>
+<label for="mode">Задание <select id="mode"><option value="lesson">На уроке</option><option value="transfer">Самостоятельный перенос</option><option value="later">Через 1–3 дня</option><option value="week">Через неделю</option></select></label>
+<section><h2 id="name"></h2><div class="equation" id="condition"></div><p id="ask"></p>
+<label for="idea"><strong>С какого равенства или построения начнёте?</strong></label><textarea id="idea" maxlength="1800" placeholder="Запишите первый ход или что именно мешает начать."></textarea>
+<button id="start" class="primary">Сохранить первый ход</button><p id="firstNote" class="muted" role="status"></p>
+</section>
+<section id="work" hidden><h2>Соберите решение</h2><p>Запишите общие серии с целым параметром и объясните, почему они охватывают все возможности.</p>
+<label for="proof">Серии и обоснование</label><textarea id="proof" maxlength="4000"></textarea>
+<label for="angles">Различные корни на отрезке</label><input id="angles" type="text" autocomplete="off" placeholder="Пример записи: −pi/6; 0; 5pi/6">
+<div class="row"><button id="check" class="primary">Проверить отбор</button><button id="hint">Задать вопрос помощнику</button></div>
+<p id="feedback" class="live" aria-live="polite"></p><div id="clues" hidden class="help" aria-live="polite"></div>
+<details class="lab" id="model"><summary>Исследовать две стрелки</summary>
+<p id="modelDesc"></p><div class="tools"><svg id="circle" viewBox="0 0 240 230" role="img" aria-label="Две стрелки на единичной окружности, пунктиром показаны высоты концов"><line x1="10" y1="114" x2="230" y2="114" stroke="#91a9aa"/><line x1="120" y1="10" x2="120" y2="218" stroke="#91a9aa"/><circle cx="120" cy="114" r="88" fill="none" stroke="#718d91" stroke-width="2"/><g stroke="#18588e" fill="#18588e"><line id="aGuide" stroke-dasharray="4 3"/><line id="aRay" x1="120" y1="114" stroke-width="4"/><circle id="aDot" r="7" fill="white" stroke-width="3"/></g><g stroke="#a3430e" fill="#a3430e"><line id="bGuide" stroke-dasharray="2 3"/><line id="bRay" x1="120" y1="114" stroke-width="2" stroke-dasharray="6 3"/><path id="bDot"/></g></svg>
+<div><label for="probe">Поверните стрелки, изменяя x</label><input id="probe" type="range" step="1"><p class="angle" id="reading" aria-live="polite"></p><p id="heights"></p><button id="add">Добавить угол в список</button></div></div></details>
+<p id="record" class="muted"></p><p><a id="next" href="#transfer">Следующая задача</a></p></section>
+<p id="family-return" hidden><a href="/lessons/#contact-roots" rel="noreferrer">Обсудить с Натальей Михайловной отбор корней</a></p>
+<details class="card"><summary>Репетитору и для доски</summary><p>На доску можно перенести условие текущего задания. Первый ход ученика и ключ в карточку не входят.</p><div class="row"><button id="copy">Скопировать условие</button><button id="print">Печатать карточку</button><a id="freshSheet" target="_blank" rel="noopener">Открыть чистый лист</a><button id="showKey">Открыть ключ к этому заданию</button></div><textarea id="copyFallback" aria-label="Текст карточки для копирования" readonly hidden></textarea><p id="copyNote" role="status"></p><div id="key" class="teacher" hidden></div></details></div>
+<div class="printonly"><p>MathExam · Профиль ЕГЭ №13</p><h1 id="paperName"></h1><div class="equation" id="paperTask"></div><p id="paperAsk"></p><h2>Первый ход</h2><div class="space"></div><h2>Все серии и отбор</h2><div class="space"></div></div>
+</main><script>
+'use strict';
+document.getElementById('family-return').hidden = new URLSearchParams(location.search).get('from') !== 'lessons';
+const tasks={
+lesson:{title:'Какие углы подойдут?',eq:'sin(3x) = cos x',a:3,b:1,d:8,lo:0,hi:10,
+branches:[[1,4],[2,8]],general:'x = {π|8} + {πk|2} или x = {π|4} + πk',
+tips:['У левой части есть геометрический смысл высоты. Как выразить правую часть через высоту другой точки?','Представьте cos x как sin(π/2 − x). Где на окружности могут находиться две точки одной высоты?','Две точки одной высоты совпадают или симметричны относительно вертикального диаметра. Запишите оба сравнения углов с точностью до полного оборота.']},
+transfer:{title:'Сколько разных корней получится?',eq:'sin(2x) = cos(4x)',a:2,b:4,d:12,lo:-6,hi:6,
+branches:[[1,4],[-3,12]],general:'x = {π|12} + {πk|3} или x = −{π|4} + πk',
+tips:['Какие углы сейчас движутся? У них изменились обе скорости.','Запишите два способа получить одну высоту у углов 2x и π/2 − 4x.','Посмотрите на угол, который вышел в обеих сериях. Сколько раз его нужно включить в ответ?']},
+later:{title:'Прочитайте уравнение справа налево',eq:'cos(3x) = sin(5x)',a:5,b:3,d:16,lo:-4,hi:4,
+branches:[[1,4],[4,16]],general:'x = {π|16} + {πk|4} или x = {π|4} + πk',
+tips:['С какой части удобнее начать, если обе функции хочется изобразить высотами?','Сравните углы 5x и π/2 − 3x с учётом полного оборота.','Проверьте концы отрезка отдельной подстановкой и ещё раз просмотрите оба семейства.']},
+week:{title:'Где пересекаются графики?',eq:'y = sin(4x), y = cos(2x)',a:4,b:2,d:12,lo:6,hi:18,
+branches:[[1,4],[3,12]],general:'x = {π|12} + {πk|3} или x = {π|4} + πk',
+tips:['Какому условию отвечают высоты графиков в точке пересечения?','Запишите равенство синусов двух разных углов. Для совпадающих концов стрелок и зеркальных концов будут разные серии.','Используйте отрезок именно для x. Концы стрелок могут успеть сделать несколько оборотов.']}
+};
+const order=Object.keys(tasks);
+const $=id=>document.getElementById(id);
+const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+function prettyFixed(text){return text.replace(/(\d*π)\/(\d+)/g,(_,a,b)=>frac(a,b))}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function angle(n,d,rich=false){if(!n)return '0';const g=gcd(Math.abs(n),d),v=Math.abs(n)/g,q=d/g,top=(v===1?'':String(v))+'π';return (n<0?'−':'')+(q===1?top:rich?frac(top,q):top+'/'+q)}
+function all(t){let out=[];for(let n=t.lo;n<=t.hi;n++)if(t.branches.some(([s,p])=>(n-s)%p===0))out.push(n);return out}
+function readAngle(token,d){
+ let s=token.trim().toLowerCase().replaceAll('pi','π').replaceAll('−','-');
+ if(/\d\s+\d/.test(s)) return NaN;
+ s=s.replace(/\s+/g,'').replace(/(\d)\*π/g,'$1π');
+ if(/^[+-]?0$/.test(s))return 0;
+ // Rational multiples of pi: -3π/4, π, 3/4π.
+ const m=s.match(/^([+-]?)(?:(\d*)π(?:\/(\d+))?|(\d+)\/(\d+)π)$/);
+ if(!m)return NaN;const a=Number(m[2]||m[4]||1),b=Number(m[3]||m[5]||1);
+ if(!b||!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||!Number.isSafeInteger(a*d))return NaN;return (m[1]==='-'?-1:1)*a*d/b;
+}
+function fresh(){return {first:'',proof:'',raw:'',tries:0,tips:0,model:false,teacher:false,done:false,independent:false,feedback:''}}
+const attemptId=new URLSearchParams(location.search).get('attempt')||'';
+const storage='mathexam.profile13.arrows.v1'+(/^[a-z0-9-]{1,80}$/.test(attemptId)?'.'+attemptId:'');let records={};
+try{const r=JSON.parse(localStorage.getItem(storage)||'{}');if(r&&typeof r==='object')records=r}catch{}
+function save(){try{localStorage.setItem(storage,JSON.stringify(records))}catch{}}
+let id,t,s;
+function labelNumber(v){return Math.abs(v)<0.000001?'0':String(Math.round(v*1000)/1000).replace('.',',').replace('-','−')}
+function showModel(){
+ const n=Number($('probe').value),x=Math.PI*n/t.d;
+ const a=t.a*x,b=Math.PI/2-t.b*x;
+ for(const [k,y] of [['a',a],['b',b]]){const px=120+88*Math.cos(y),py=114-88*Math.sin(y),r=$(k+'Ray'),line=$(k+'Guide');r.setAttribute('x2',px);r.setAttribute('y2',py);line.setAttribute('x1',px);line.setAttribute('y1',py);line.setAttribute('x2',12);line.setAttribute('y2',py);
+ if(k==='a'){const dot=$('aDot');dot.setAttribute('cx',px);dot.setAttribute('cy',py)}else $('bDot').setAttribute('d','M '+px+' '+(py-4)+' l 4 4 -4 4 -4 -4 z')}
+ $('reading').innerHTML='x = '+angle(n,t.d,true);
+ const va=Math.sin(a),vb=Math.sin(b);$('heights').textContent='Высоты (до тысячных)  '+labelNumber(va)+' и '+labelNumber(vb)+'. '+(Math.abs(va-vb)<1e-8?'Совпали.':'Различаются.');
+}
+function clues(){
+ $('clues').hidden=!s.tips;$('clues').innerHTML=s.tips?prettyFixed(t.tips[s.tips-1]):'';
+ $('hint').disabled=s.tips===t.tips.length;$('hint').textContent=s.tips===0?'Задать вопрос помощнику':s.tips===t.tips.length?'Все вопросы открыты':'Ещё один вопрос';
+}
+function status(){
+ let flags=['Проверок отбора — '+s.tries,'вопросов помощнику — '+s.tips];if(s.model)flags.push('модель открыта');if(s.teacher)flags.push('ключ открыт');
+ if(s.done)flags.push(s.independent?'точный отбор с первой попытки без помощи':'точный отбор после повторной попытки или с помощью');
+ $('record').textContent=flags.join(' · ')+'. Полноту доказательства оценивает преподаватель.';
+}
+function rendering(){
+ id=order.includes(location.hash.slice(1))?location.hash.slice(1):'lesson';t=tasks[id];s=Object.assign(fresh(),records[id]||{});records[id]=s;
+ const freshUrl=new URL(location.href);freshUrl.searchParams.delete('from');freshUrl.searchParams.set('attempt',Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));freshUrl.hash=id;$('freshSheet').href=freshUrl.href;
+ $('mode').value=id;$('name').textContent=$('paperName').textContent=t.title;
+ $('condition').textContent=$('paperTask').textContent=t.eq;
+ const ask=(id==='week'?'Найдите все абсциссы пересечений. Затем отберите те, которые лежат на отрезке ':'Решите уравнение. Затем отберите корни на отрезке ')+'['+angle(t.lo,t.d,true)+'; '+angle(t.hi,t.d,true)+'].';
+ $('ask').innerHTML=$('paperAsk').innerHTML=ask;
+ $('work').hidden=!s.first;$('idea').value=s.first;$('idea').readOnly=!!s.first;$('start').hidden=!!s.first;$('firstNote').textContent=s.first?'Первый ход записан. Его разберёт преподаватель.':'';
+ $('proof').value=s.proof;$('angles').value=s.raw;$('feedback').textContent=s.feedback;
+ $('model').open=false;$('probe').min=t.lo;$('probe').max=t.hi;$('probe').value=t.lo;
+ const btext=t.b===1?'x':t.b+'x';
+ $('modelDesc').innerHTML='<b class="legend-a">Круглая метка</b> — угол '+t.a+'x. <b class="legend-b">Ромб</b> — угол '+frac('π','2')+' − '+btext+'. Поверните их и сравните высоты.';
+ const next=order[order.indexOf(id)+1];$('next').hidden=!next;if(next){$('next').href='#'+next;$('next').textContent={transfer:'К самостоятельному переносу',later:'К проверке через 1–3 дня',week:'К проверке через неделю'}[next]}
+ $('key').hidden=true;$('showKey').hidden=false;$('copyNote').textContent='';$('copyFallback').hidden=true;clues();status();showModel();
+}
+$('mode').onchange=()=>location.hash=$('mode').value;window.addEventListener('hashchange',rendering);
+$('start').onclick=()=>{const v=$('idea').value.trim();if(!v){$('firstNote').textContent='Запишите свою идею или слова «пока не знаю». Модель откроется после этого.';return}s.first=v;save();rendering();$('proof').focus()};
+$('proof').oninput=()=>{s.proof=$('proof').value;save()};
+$('angles').oninput=()=>{s.raw=$('angles').value;s.feedback='';s.done=false;save();$('feedback').textContent='';status()};
+$('model').ontoggle=()=>{if($('model').open){s.model=true;save();status()}};
+$('probe').oninput=showModel;
+$('add').onclick=()=>{const v=angle(Number($('probe').value),t.d);$('angles').value+=($('angles').value.trim()?'; ':'')+v;$('angles').oninput()};
+$('hint').onclick=()=>{s.tips=Math.min(t.tips.length,s.tips+1);save();clues();status()};
+$('check').onclick=()=>{
+ const raw=$('angles').value.trim(),proof=$('proof').value.trim();if(!proof||!raw){$('feedback').textContent=!proof?'Запишите общие серии и свой довод, даже если один из шагов пока вызывает вопрос.':'Перечислите корни через точку с запятой.';return}
+ const parts=raw.split(/[;,\n]/).map(x=>readAngle(x,t.d));if(!parts.every(Number.isFinite)){ $('feedback').textContent='Используйте точные углы вида −3π/4, pi/2 или 0. Разделите записи точкой с запятой.';return }
+ if(s.done){$('feedback').textContent=s.feedback;return}
+ s.tries++;const expected=all(t);let msg;
+ if(parts.some(n=>n<t.lo||n>t.hi))msg='Есть угол за пределами заданного отрезка. Проверьте обе границы.';
+ else if(parts.some(n=>!expected.includes(n)))msg='По крайней мере один угол не удовлетворяет исходному равенству. Подставьте каждый записанный угол отдельно.';
+ else if(new Set(parts).size!==parts.length)msg='Один угол записан несколько раз. Даже если он лежит в двух сериях, в списке разных корней хватит одной записи.';
+ else if(parts.length!==expected.length){
+ const missed=expected.filter(n=>!parts.includes(n));
+ if(missed.some(n=>n===t.lo||n===t.hi))msg='Список неполон. Проверьте обе границы: квадратные скобки включают концы отрезка.';
+ else if(t.branches.some(([v,p])=>expected.some(n=>(n-v)%p===0)&&!parts.some(n=>(n-v)%p===0)))msg='Список неполон. Проверьте случай совпадающих стрелок и случай разных точек одной высоты.';
+ else msg='Каждый записанный угол подошёл, но список неполон. Проверьте соседние значения целого параметра в каждой серии.';
+ }
+ else {s.done=true;s.independent=s.tries===1&&!s.tips&&!s.model&&!s.teacher;msg='Все корни на отрезке найдены. Обсудите, почему других серий нет. Общий ответ и доказательство требуют проверки преподавателем.'}
+ s.feedback=msg;save();$('feedback').textContent=msg;status();
+};
+$('angles').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
+$('showKey').onclick=()=>{
+ s.teacher=true;save();status();const b=t.b===1?'x':t.b+'x';
+ $('key').innerHTML='<h3>Ключ преподавателя</h3><p>Положим u = '+t.a+'x и v = '+frac('π','2')+' − '+b+'. Уравнение означает sin u = sin v. На окружности концы стрелок имеют одинаковую высоту ровно в двух случаях. Они совпадают (u = v + 2πk) или отражаются относительно вертикального диаметра (u = π − v + 2πk).</p><p class="angle">'+t.general.replace(/\{([^|]+)\|([^}]+)\}/g,(_,a,b)=>frac(a,b))+', k ∈ ℤ.</p><p>На отрезке <span class="angle">'+all(t).map(n=>angle(n,t.d,true)).join(';&nbsp; ')+'</span>.</p>'+(id==='transfer'?'<p>Вторая серия целиком входит в первую. Во второй серии x = −'+frac('π','4')+' + πm соответствует k = 3m − 1 в первой. В отборе это одна общая точка при x = −'+frac('π','4')+'.</p>':'')+'<h3>На уроке</h3><p>Дайте две минуты на первый ход. Если ученик застрял, откройте один вопрос или модель и попросите объяснить две конфигурации. Примите также вывод через разность синусов или другое равносильное преобразование. Затем закройте модель и предложите перенести метод на новое условие.</p><p>Для проверки отметьте отдельно: предложил первый ход сам; вывел все серии с периодом; верно отобрал корни; объяснил полноту. Свободную запись оцените вручную. Для сравнения двух подходов дайте одинаковое время на перенос после модели либо обычного разбора и повторите проверку через неделю.</p>';
+ $('key').hidden=false;$('showKey').hidden=true;
+};
+$('copy').onclick=async()=>{const card=t.title+'\n'+t.eq+'\n'+(id==='week'?'Найдите все абсциссы пересечений.':'Решите уравнение.')+' Отберите значения на отрезке ['+angle(t.lo,t.d)+'; '+angle(t.hi,t.d)+'].\nПокажите первый ход, все серии и обоснование отбора.';try{await navigator.clipboard.writeText(card);$('copyNote').textContent='Условие скопировано.'}catch{$('copyFallback').hidden=false;$('copyFallback').value=card;$('copyFallback').select();$('copyNote').textContent='Выделенный текст можно скопировать вручную.'}};
+$('print').onclick=()=>window.print();rendering();
+</script></body></html>

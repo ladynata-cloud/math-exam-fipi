@@ -90,3 +90,33 @@ test('unit recommendations address actual prerequisite needs without claiming te
   assert.match(API.recommendation(12),/числитель и знаменатель/);
   assert.match(API.recommendation(0),/Повторять всё подряд не нужно/);
 });
+
+test('topic practice opens the current independent trainer and counts a single use', () => {
+  for (const unitId of [5, 6, 7, 8, 9, 10, 11, 12]) {
+    let current = true;
+    const ctx = open({unitId, isCurrent: () => current});
+    const links = Array.from(ctx.host.querySelectorAll('[data-v6-topic-practice]'));
+    assert.equal(links.length, unitId >= 6 && unitId <= 11 ? 2 : 0);
+    assert.equal(ctx.host.querySelectorAll('[data-v6-practice]').length, 6);
+    assert.deepEqual(ctx.reasons, []);
+    for (const link of links) {
+      const trainer = link.dataset.v6TopicPractice === 'lcm' ? 'nok' : 'nod';
+      assert.equal(link.href, 'https://mathexam.space/trainers/grade6-' + trainer + '.html');
+      assert.equal(link.target, '_blank');
+      assert(link.relList.contains('noopener') && link.relList.contains('noreferrer'));
+      for (const [type, button] of [['click', 0], ['auxclick', 1]]) {
+        const mouse = () => new ctx.dom.window.MouseEvent(type, {button, cancelable: true, bubbles: true});
+        const before = ctx.reasons.length;
+        current = true;
+        assert(link.dispatchEvent(mouse()));
+        assert.equal(ctx.reasons.length, before + 1);
+        assert.equal(ctx.reasons.at(-1), 'practice-link');
+        current = false;
+        assert.equal(link.dispatchEvent(mouse()), false);
+        assert.equal(ctx.reasons.length, before + 1);
+      }
+    }
+    ctx.cleanup();
+    ctx.dom.window.close();
+  }
+});
