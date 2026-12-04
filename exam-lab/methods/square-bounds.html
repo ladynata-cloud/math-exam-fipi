@@ -304,6 +304,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические методы</a><a href="../index.html">Школа сложных задач</a></nav></header>
 <main><h1>Как выделить полный квадрат и доказать точную оценку</h1>
 <div class="picker"><label for="stages">Этап</label><select id="stages"></select><span id="progress"></span></div>
+<p id="saveNote" class="small" role="status" hidden>Браузер пока не сохранил запись. Оставьте страницу открытой или скопируйте свой текст.</p><button type="button" id="restoreOld" hidden>Восстановить прежнюю работу в этой копии</button>
 <article aria-labelledby="name"><h2 id="name" tabindex="-1"></h2><p class="statement" id="statement"></p><div class="formula" id="formula"></div>
 <div id="lab" class="trial" hidden><div class="grid"><div><label id="slideLabel" for="slider">Ширина каждой полоски</label><input id="slider" type="range" min="1" max="6" value="2"><p><output id="coords" for="slider"></output></p><button id="fillCorner" type="button" aria-pressed="false">Приложить деталь</button></div><svg id="plot" viewBox="0 0 196 172" role="img" aria-label="Исходный квадрат и две прямоугольные полоски. Отсутствующий квадрат обозначен пунктиром."><defs><pattern id="cells" width="13" height="13" patternUnits="userSpaceOnUse" x="22" y="17"><path d="M13 0H0V13" fill="none" stroke="white" stroke-width="1"/></pattern></defs><g stroke="#285b59" stroke-width="1.3"><rect x="22" y="17" width="52" height="52" fill="#387e72"/><rect id="east" x="74" y="17" height="52" fill="#87c5ae"/><rect id="south" x="22" y="69" width="52" fill="#87c5ae"/><rect id="corner" x="74" y="69" stroke="#9f4f1b" stroke-dasharray="3 2"/></g><rect id="gridLines" x="22" y="17" fill="url(#cells)" pointer-events="none"/><g fill="#173e3c" font-size="12" font-family="system-ui" text-anchor="middle"><text x="48" y="13" id="xLabel">4</text><text x="16" y="46" text-anchor="end" id="yLabel">4</text><text id="hLabel" y="13">2</text></g></svg></div></div>
 <form id="work" novalidate><div id="first" class="fields"></div><div id="fields" class="fields"></div><p id="format" class="small muted" hidden>Между числами ставьте точку с запятой. Порядок любой.</p><div class="actions"><button class="primary" id="check">Проверить</button><button type="button" id="hint">Подсказка</button><button type="button" id="repair" hidden>Короткое упражнение</button></div></form>
@@ -632,20 +633,63 @@ const storageKey =
   (/^[-a-z0-9]{1,60}$/i.test(new URL(location.href).searchParams.get('attempt') || '')
     ? '.' + new URL(location.href).searchParams.get('attempt')
     : '');
-let cache = {};
-try {
-  const prev = JSON.parse(localStorage.getItem(storageKey) || '{}');
-  if (prev && typeof prev === 'object' && !Array.isArray(prev)) cache = prev;
-} catch {}
-function save() {
+const fileScope = location.protocol === 'file:' ? location.host + location.pathname : '';
+const prefix = fileScope ? storageKey + ':file:' + fileScope : storageKey;
+const legacyOwner = storageKey + ':legacy-file';
+const marker = prefix + ':written';
+const returnKey = prefix + ':return';
+// A missing field in this entry can be recovered; clearing all local records before leaving takes precedence.
+let mayRestore = false, repairMarker = false;
+if (fileScope) {
+  try { mayRestore = localStorage.getItem(marker) !== null; } catch {}
   try {
-    localStorage.setItem(storageKey, JSON.stringify(cache));
+    const departing = sessionStorage.getItem(returnKey);
+    sessionStorage.removeItem(returnKey);
+    if (departing === 'present') {
+      repairMarker = !mayRestore;
+      mayRestore = true;
+    }
+    if (departing === 'cleared') mayRestore = false;
   } catch {}
+  if (!mayRestore && history.state?.squareDraft?.key?.startsWith(prefix + ':step:')) {
+    try {
+      const state = {...history.state};
+      delete state.squareDraft;
+      history.replaceState(state, '');
+    } catch {}
+  }
 }
-const transferId = new URL(location.href).searchParams.get('version');
-if (transferId === '2') cache.variant = 1;
-else if (transferId === '1') cache.variant = 0;
-stages.push(transfer(cache.variant));
+const fields = ['choice', 'move', 'filled', 'slider', 'proof', 'wrong', 'aided', 'first', 'finish', 'revisedProof', 'v0', 'v1', 'v2', 'v3'];
+const dirty = new Map();
+function stored(key) {
+  const raw = localStorage.getItem(key);
+  try { return JSON.parse(raw); } catch { return null; }
+}
+function legacy() {
+  try { return !fileScope || localStorage.getItem(legacyOwner) === fileScope ? stored(storageKey) : null; }
+  catch { return null; }
+}
+const legacyButton = $('restoreOld');
+if (fileScope) {
+  try {
+    const old = stored(storageKey);
+    legacyButton.hidden = !!localStorage.getItem(legacyOwner) || !old ||
+      !Object.values(old).some(value => value && typeof value === 'object' &&
+        Object.values(value).some(field => Array.isArray(field) ? field.some(Boolean) : Boolean(field)));
+  } catch { /* This browser has no readable local progress. */ }
+}
+let variant = Number(legacy()?.variant === 1);
+try {
+  const savedVariant = stored(prefix + ':variant');
+  if (savedVariant === 0 || savedVariant === 1) variant = savedVariant;
+} catch {}
+const previousVariant = history.state?.squareVariant;
+if (previousVariant?.scope === prefix && (previousVariant.value === 0 || previousVariant.value === 1)) {
+  variant = previousVariant.value;
+}
+const requestedVersion = new URL(location.href).searchParams.get('version');
+if (requestedVersion === '1' || requestedVersion === '2') variant = Number(requestedVersion) - 1;
+stages.push(transfer(variant));
 const labels = stages.map((s, i) => `${i + 1}. ${s.name}`);
 for (let i = 0; i < stages.length; i++) $('stages').add(new Option(labels[i], i));
 let i = 0,
@@ -653,16 +697,108 @@ let i = 0,
   record,
   firstControl;
 function recordKey(index) {
-  const s = stages[index];
-  return s.id + (s.id === 'transfer' ? (cache.variant === 1 ? '-b' : '-a') : '');
+  const id = stages[index].id;
+  return id === 'transfer' ? id + (variant === 1 ? '-b' : '-a') : id;
+}
+function slot(id, name) { return prefix + ':step:' + id + ':' + name; }
+function readEntries(id) {
+  const entries = {};
+  try {
+    // A fresh tab has no fallback. An entry for another file, attempt, or stage cannot supply work here.
+    const backup = mayRestore && history.state?.squareDraft;
+    const saved = backup?.key === slot(id, '') ? backup.fields : {};
+    if (repairMarker && Object.keys(saved).length) {
+      try {
+        localStorage.setItem(marker, '1');
+        wroteMarker = true;
+        repairMarker = false;
+      } catch {}
+    }
+    for (const name of fields) {
+      const disk = stored(slot(id, name));
+      const current = disk && Object.hasOwn(disk, 'value') ? disk : null;
+      const previous = saved?.[name];
+      const entry = previous && (!current || previous.time > current.time) ? previous : current;
+      if (entry) entries[name] = entry;
+    }
+  } catch { /* In memory only while storage is blocked. */ }
+  for (const entry of dirty.values()) {
+    if (entry.id === id) entries[entry.name] = {time: entries[entry.name]?.time || 0, value: entry.value};
+  }
+  return entries;
 }
 function stageRecord(index) {
-  const key = recordKey(index);
-  if (!cache[key] || typeof cache[key] !== 'object') cache[key] = {};
-  const r = cache[key];
-  if (!Array.isArray(r.values)) r.values = [];
-  return r;
+  const id = recordKey(index), old = legacy()?.[id] || {};
+  const data = Object.fromEntries(Object.entries(readEntries(id)).map(([name, entry]) => [name, entry.value]));
+  const values = [...(Array.isArray(old.values) ? old.values : [])];
+  for (let j = 0; j < 4; j++) if (Object.hasOwn(data, 'v' + j)) values[j] = data['v' + j];
+  const prior = {...old, ...data, values};
+  if (data.first) Object.assign(prior, data.first, {firstOK:true});
+  if (data.finish) Object.assign(prior, data.finish, {done:true});
+  if (Object.hasOwn(data, 'revisedProof')) prior.proof = data.revisedProof;
+  return prior;
 }
+let wroteMarker = false;
+function dropClearedHistory() {
+  if (!fileScope || !wroteMarker) return;
+  try {
+    const present = localStorage.getItem(marker) !== null;
+    try { sessionStorage.setItem(returnKey, present ? 'present' : 'cleared'); } catch {}
+    if (present) return;
+    mayRestore = false;
+    const state = {...history.state};
+    delete state.squareDraft;
+    history.replaceState(state, '');
+    dirty.clear();
+    wroteMarker = false;
+  } catch { /* Storage access was denied, not cleared. */ }
+}
+if (fileScope) {
+  window.addEventListener('beforeunload', dropClearedHistory);
+  window.addEventListener('pagehide', dropClearedHistory);
+  window.addEventListener('storage', event => { if (event.key === null) dropClearedHistory(); });
+}
+try { wroteMarker = localStorage.getItem(marker) !== null; } catch {}
+function save(patch) {
+  const id = recordKey(i);
+  for (const [name, value] of Object.entries(patch)) dirty.set(slot(id, name), {id, name, value});
+  try {
+    if (localStorage.getItem(marker) === null) localStorage.setItem(marker, '1');
+    wroteMarker = true;
+    mayRestore = !!fileScope;
+    // Keep previously restored fields as well as the new edit in this exact history entry.
+    const savedFields = fileScope ? readEntries(id) : {};
+    for (const [key, entry] of dirty) {
+      // First moves and accepted answers are snapshots. A late draft cannot change their classification.
+      const previous = stored(key);
+      const immutable = entry.name === 'first' || entry.name === 'finish';
+      const time = Math.max(Date.now(), (previous?.time || 0) + 1, (savedFields[entry.name]?.time || 0) + 1);
+      const wrapped = immutable && previous?.value ? previous : {time, value: entry.value};
+      localStorage.setItem(key, JSON.stringify(wrapped));
+      if (entry.id === id) savedFields[entry.name] = wrapped;
+      dirty.delete(key);
+    }
+    $('saveNote').hidden = true;
+    if (fileScope) {
+      try { history.replaceState({...history.state, squareDraft:{key:slot(id, ''), fields:savedFields}}, ''); } catch {}
+    }
+  } catch {
+    $('saveNote').hidden = false;
+  }
+}
+legacyButton.addEventListener('click', () => {
+  try {
+    if (localStorage.getItem(legacyOwner) === null) localStorage.setItem(legacyOwner, fileScope);
+    if (localStorage.getItem(legacyOwner) === fileScope) {
+      if (!requestedVersion && stored(prefix + ':variant') === null) {
+        variant = Number(legacy()?.variant === 1);
+        stages[9] = transfer(variant);
+      }
+      render(true);
+    }
+    legacyButton.hidden = true;
+  } catch { $('saveNote').hidden = false; }
+});
 function notice(message, error = false) {
   const box = $('feedback');
   box.className = message ? 'feedback note' + (error ? ' error' : '') : 'feedback';
@@ -741,12 +877,12 @@ function plot() {
 }
 $('fillCorner').addEventListener('click', () => {
   record.filled = !record.filled;
-  save();
+  save({filled:record.filled});
   plot();
 });
 $('slider').addEventListener('input', () => {
   record.slider = $('slider').value;
-  save();
+  save({slider:record.slider});
   plot();
 });
 function inputLabel(container, text, id, tag = 'input') {
@@ -777,7 +913,7 @@ function numericFields() {
     inp.addEventListener('input', () => {
       record.values[j] = inp.value;
       inp.removeAttribute('aria-invalid');
-      save();
+      save({['v' + j]:inp.value});
     });
   });
   if (task.proof) {
@@ -785,7 +921,7 @@ function numericFields() {
     inp.value = record.proof || '';
     inp.addEventListener('input', () => {
       record.proof = inp.value;
-      save();
+      save({[record.done ? 'revisedProof' : 'proof']:inp.value});
     });
   }
   $('format').hidden = !task.fields.some((f) => f.answers.length > 1);
@@ -823,7 +959,7 @@ function firstField() {
         record.choice = k;
         for (const btn of row.children) btn.setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-pressed', String(pressed()));
-        save();
+        save({choice:k});
       });
       row.append(b);
     });
@@ -833,7 +969,7 @@ function firstField() {
     inp.readOnly = !!record.firstOK;
     inp.addEventListener('input', () => {
       record.move = inp.value;
-      save();
+      save({move:inp.value});
     });
     firstControl = inp;
   }
@@ -868,6 +1004,9 @@ function render(focus = false) {
   if (idx < 0) idx = 0;
   i = idx;
   task = stages[i];
+  if (task.id === 'transfer') {
+    try { history.replaceState({...history.state, squareVariant:{scope:prefix, value:variant}}, ''); } catch {}
+  }
   record = stageRecord(i);
   $('stages').value = String(i);
   $('name').textContent = task.name;
@@ -902,31 +1041,33 @@ $('stages').addEventListener('change', () => gotoStage(Number($('stages').value)
 $('next').addEventListener('click', () => gotoStage(i + 1));
 window.addEventListener('hashchange', () => render(true));
 $('newTransfer').addEventListener('click', () => {
-  cache.variant = cache.variant === 1 ? 0 : 1;
-  stages[9] = transfer(cache.variant);
+  variant = variant === 1 ? 0 : 1;
+  stages[9] = transfer(variant);
   const u = new URL(location.href);
-  u.searchParams.set('version', String(cache.variant + 1));
-  history.replaceState(null, '', u);
-  save();
+  u.searchParams.set('version', String(variant + 1));
+  history.replaceState({...history.state}, '', u);
+  try { localStorage.setItem(prefix + ':variant', JSON.stringify(variant)); } catch { $('saveNote').hidden = false; }
   render(true);
 });
 function help(message, wrong = false) {
   record.aided = true;
   if (wrong) record.wrong = true;
-  save();
+  save(wrong ? {aided:true, wrong:true} : {aided:true});
   reveal();
   notice(message, wrong);
 }
 $('hint').addEventListener('click', () => help(task.hint));
-$('mentor').addEventListener('toggle', () => {
-  if ($('mentor').open && !record.done) {
+function markMentorHelp() {
+  if (!record.done && !record.aided) {
     record.aided = true;
-    save();
+    save({aided:true});
   }
-});
+}
+$('mentor').querySelector('summary').addEventListener('click', () => { if (!$('mentor').open) markMentorHelp(); });
+$('mentor').addEventListener('toggle', () => { if ($('mentor').open) markMentorHelp(); });
 $('repair').addEventListener('click', () => {
   record.aided = true;
-  save();
+  save({aided:true});
   $('micro').hidden = false;
   $('microQ').textContent = task.micro.question;
   $('microMsg').textContent = '';
@@ -946,6 +1087,10 @@ $('back').addEventListener('click', () => {
 $('work').addEventListener('submit', (e) => {
   e.preventDefault();
   if (record.done) return;
+  if (stageRecord(i).done) {
+    render();
+    return;
+  }
   if (task.first && !record.firstOK) {
     const f = task.first;
     const empty = f.kind === 'choice' ? record.choice === undefined : !String(record.move || '').trim();
@@ -959,7 +1104,7 @@ $('work').addEventListener('submit', (e) => {
       return;
     }
     record.firstOK = true;
-    save();
+    save({first:f.kind === 'choice' ? {choice:record.choice} : {move:record.move}});
     firstField();
     numericFields();
     reveal();
@@ -1000,8 +1145,9 @@ $('work').addEventListener('submit', (e) => {
     $('proof').focus();
     return;
   }
+  record.aided = !!(record.aided || stageRecord(i).aided);
   record.done = true;
-  save();
+  save({finish:{values:[...record.values], proof:record.proof || '', aided:record.aided}});
   numericFields();
   reveal();
   notice('');
