@@ -28,6 +28,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические идеи</a><a href="../oge25.html">ОГЭ №25</a></nav></header>
 <main><h1>Как увидеть подобные треугольники?</h1>
 <label for="stage">Шаг маршрута</label><select id="stage"></select>
+<button type="button" id="restore-old-work" hidden>Восстановить мою работу из прежней версии</button>
 <div class="grid"><section class="card"><h2 id="heading"></h2><p id="condition"></p>
 <figure><svg id="figure" class="svg" viewBox="0 0 400 255" role="img" aria-labelledby="pictureTitle pictureDesc"></svg><figcaption id="caption"></figcaption></figure>
 <div id="experiment" hidden><label for="slider" id="sliderLabel"></label><input id="slider" type="range"><output id="measure" for="slider"></output></div></section>
@@ -64,11 +65,85 @@ const tasks = [
 ];
 const $ = id => document.getElementById(id);
 const storageKey = 'mx-similarity-route-v1';
-let memory = {};
-try { memory = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
 let index = 0, targetBox = 'left', currentPoints = {}, sliderValue = 4;
-const state = () => memory[index] || (memory[index] = {});
-function save() { try { localStorage.setItem(storageKey,JSON.stringify(memory)); } catch {} }
+// Preserve independent work on each of the ten tasks, including records from the original format.
+const taskDrafts = new Map();
+const fileScope = location.protocol === 'file:' ? location.host + location.pathname : '';
+const localPrefix = fileScope ? storageKey + ':file:' + fileScope : storageKey;
+const taskKey = () => localPrefix + ':task:' + index;
+const legacyOwner = storageKey + ':legacy-file';
+const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
+function storedValue(key) {
+  const raw = localStorage.getItem(key);
+  try { return JSON.parse(raw); } catch { return null; }
+}
+function validEntry(entry) {
+  return Number.isSafeInteger(entry?.time) && entry.time >= 0 && isRecord(entry.data);
+}
+function readTask() {
+  try {
+    const stored = storedValue(taskKey());
+    let entry = validEntry(stored) ? stored : null;
+    if (location.protocol === 'file:') {
+      const backup = history.state?.methodTask;
+      if (backup?.key === taskKey() && validEntry(backup) && (!entry || backup.time > entry.time)) entry = backup;
+    }
+    const ownsLegacy = !fileScope || localStorage.getItem(legacyOwner) === fileScope;
+    const old = ownsLegacy ? storedValue(storageKey)?.[index] : null;
+    if (!isRecord(old)) return entry;
+    return entry ? {time: entry.time, data: {...old, ...entry.data}} : {time: 0, data: old};
+  } catch { return null; }
+}
+// Older offline copies wrote one key without identifying the file.
+function offerLegacyWork() {
+  if (!fileScope) return;
+  const button = document.getElementById('restore-old-work');
+  try {
+    const old = storedValue(storageKey);
+    if (localStorage.getItem(legacyOwner) !== null || !isRecord(old) ||
+        !tasks.some((_, i) => isRecord(old[i]) && Object.keys(old[i]).length)) return;
+  } catch { return; }
+  button.hidden = false;
+  button.onclick = () => {
+    try {
+      if (localStorage.getItem(legacyOwner) === null) localStorage.setItem(legacyOwner, fileScope);
+      if (localStorage.getItem(legacyOwner) === fileScope) {
+        const old = storedValue(storageKey);
+        for (const [i, draft] of taskDrafts) {
+          if (!isRecord(old?.[i])) continue;
+          draft.data = {...old[i], ...draft.data};
+          draft.saved = {...old[i], ...draft.saved};
+        }
+        applyStage();
+      }
+      button.hidden = true;
+      document.getElementById('stage').focus();
+    } catch { button.textContent = 'Браузер не разрешил восстановить записи'; }
+  };
+}
+function state() {
+  if (!taskDrafts.has(index)) {
+    const data = readTask()?.data || {};
+    taskDrafts.set(index, {data: {...data}, saved: {...data}});
+  }
+  return taskDrafts.get(index).data;
+}
+function save() {
+  const data = state(), draft = taskDrafts.get(index);
+  const changes = Object.entries(data).filter(([key, value]) => value !== draft.saved[key]);
+  if (!changes.length) return;
+  const latest = readTask();
+  const merged = Object.assign({}, latest?.data || draft.saved, Object.fromEntries(changes));
+  const entry = {time: Math.max(Date.now(), (latest?.time || 0) + 1), data: merged};
+  try { localStorage.setItem(taskKey(), JSON.stringify(entry)); }
+  catch { return; } // Keep unsaved fields dirty for the next edit.
+  Object.assign(data, merged);
+  draft.saved = {...merged};
+  if (location.protocol === 'file:') {
+    try { history.replaceState({...history.state, methodTask: {key: taskKey(), ...entry}}, ''); }
+    catch { /* The task is still saved in local storage. */ }
+  }
+}
 function lengthValue(s) {
   const clean = s.trim().replaceAll(',','.');
   if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(clean)) return NaN;
@@ -227,4 +302,5 @@ $('key').onclick=()=>{state().key=true;noteHelp();$('solution').hidden=false;};
 $('slider').oninput=()=>{sliderValue=Number($('slider').value);state().sliderValue=sliderValue;save();draw();};
 $('next').onclick=()=>{if(index<tasks.length-1){location.hash=index+2;$('stage').focus();}};
 applyStage();
+offerLegacyWork();
 </script></body></html>
