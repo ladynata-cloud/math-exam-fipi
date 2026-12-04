@@ -67,10 +67,10 @@ function addSineWorkshop(form) {
         <button type="submit">Проверить шаг</button>
         <p class="hint" hidden>PQ лежит напротив угла R. Какую долю гипотенузы составляет этот катет?</p>
       </div>
-      <div class="step" data-answer="5/13"><label>Чему равен cos P? Введи точное значение.
+      <div class="step" data-answer="12/13"><label>Чему равен cos R? Введи точное значение.
         <input type="text" required autocomplete="off" size="12"></label>
         <button type="submit">Проверить шаг</button>
-        <p class="hint" hidden>К углу P прилежат две стороны. Выбери из них катет и отнеси его к гипотенузе.</p>
+        <p class="hint" hidden>Какой катет касается вершины R? Найди его по теореме Пифагора, затем сравни с гипотенузой.</p>
       </div>
       <p class="feedback" role="status"></p><button type="reset" hidden>Повторить обратную задачу</button>
     </form>`;
@@ -91,9 +91,9 @@ function sineError(checkpoint, step, value) {
   if (checkpoint === '8-67-inverse') {
     if (step === 0 && matches(value, '5/13')) return 'Ты записал долю, а вопрос о длине. Как получить часть от 26 см?';
     if (step === 0 && matches(value, '26')) return '26 см — вся гипотенуза. У катета PQ длина меньше. Найди пять тринадцатых от целой длины.';
-    if (step === 1 && matches(value, '10')) return '10 см — длина катета. Косинус сравнивает две длины: какую сторону взять в знаменатель?';
-    if (step === 1 && matches(value, '13/5')) return 'Такое отношение больше единицы. Какая сторона в прямоугольном треугольнике длиннее любого катета?';
-    if (step === 1 && matches(value, '12/13')) return 'Это отношение другого катета к гипотенузе. Какой катет образует угол P вместе с PR?';
+    if (step === 1 && matches(value, '24')) return '24 см — длина нужного катета. Косинус сравнивает две длины: какую сторону взять в знаменатель?';
+    if (step === 1 && matches(value, '13/12')) return 'Такое отношение больше единицы. Какая сторона в прямоугольном треугольнике длиннее любого катета?';
+    if (step === 1 && matches(value, '5/13')) return 'Это синус угла R: в числителе катет напротив R. Какой катет образует угол R вместе с PR?';
   }
   return '';
 }
