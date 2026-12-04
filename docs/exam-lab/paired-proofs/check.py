@@ -127,6 +127,10 @@ def check_browser(chrome):
                     expect(page.locator('#next')).to_be_visible() if stage!='week' else expect(page.locator('#next')).to_be_hidden()
                     page.reload()
                     expect(page.locator('#feedback')).to_contain_text('Ответ совпал')
+                    page.locator('#history summary').click()
+                    expect(page.locator('#firstAnswer')).to_contain_text(wrongs[0])
+                    expect(page.locator('#firstProof')).to_contain_text('Доказательство на проверку преподавателю')
+                    expect(page.locator('#firstHelp')).to_contain_text('подсказок — 3' if stage=='lesson' else 'без модели, подсказок — 0')
                     raw = page.evaluate('(key)=>JSON.parse(localStorage.getItem(key))','mx.paired-proofs.v1.'+family+'.'+stage)
                     assert raw['firstAnswer']==wrongs[0] and raw['attempts']>=4 and raw['submittedProof']
                     page.locator('#proof').fill('Исправленная версия')

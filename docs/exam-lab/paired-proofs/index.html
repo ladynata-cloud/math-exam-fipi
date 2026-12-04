@@ -37,7 +37,9 @@
 <label for="proof">Обоснование</label><textarea id="proof" maxlength="5000" rows="4" placeholder="Почему твой ход работает? Какие случаи нужно проверить?" required></textarea>
 <button type="submit">Проверить ответ и сохранить обоснование</button>
 </form>
-<p id="feedback" aria-live="polite"></p><p id="aid"></p><a id="next" hidden></a>
+<p id="feedback" aria-live="polite"></p><p id="aid"></p>
+<details id="history" hidden><summary>Моя первая проверка</summary><p id="firstAnswer"></p><p id="firstHelp"></p><p id="firstProof"></p></details>
+<a id="next" hidden></a>
 </section>
 <footer>
 <p id="storage" role="status"></p><button id="restart" class="text" type="button" hidden>Начать эту задачу заново</button>

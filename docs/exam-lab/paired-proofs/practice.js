@@ -10,7 +10,7 @@ const get = id => document.getElementById(id);
 const link = phase => '?family=' + family + '&stage=' + phase;
 const emptyRecord = () => ({
   draft:'', first:null, wasStuck:false, hints:0, explored:false,
-  answer:'', proof:'', attempts:0, firstAnswer:null, result:null, submittedProof:''
+  answer:'', proof:'', attempts:0, firstAnswer:null, firstSupport:null, firstProof:null, result:null, submittedProof:''
 });
 let record = emptyRecord();
 let persistent = true;
@@ -135,6 +135,12 @@ function status() {
   if (record.hints) tokens.push('подсказок: '+record.hints);
   get('aid').textContent = 'Попыток ответа: '+record.attempts+'. '+(tokens.length ? tokens.join(', ')+'.' : 'Модель и подсказки не открывались.');
   get('restart').hidden = record.first === null;
+  get('history').hidden = record.firstAnswer === null;
+  if (record.firstAnswer !== null) {
+    get('firstAnswer').textContent = 'Ответ при первой проверке: '+record.firstAnswer;
+    get('firstHelp').textContent = record.firstSupport || 'В этой старой записи момент обращения к помощи не сохранён.';
+    get('firstProof').textContent = record.firstProof ? 'Первоначальное обоснование: '+record.firstProof : '';
+  }
 }
 function render() {
   get('level').textContent = course.level;
@@ -218,7 +224,12 @@ get('answerForm').onsubmit = event=>{
   event.preventDefault();
   if (!get('proof').value.trim()) {get('proof').focus();return;}
   record.answer = get('answer').value; record.proof = get('proof').value;
-  if (record.firstAnswer === null) record.firstAnswer = record.answer;
+  if (record.firstAnswer === null) {
+    record.firstAnswer = record.answer;
+    record.firstProof = record.proof;
+    record.firstSupport = 'До первой проверки: '+
+      (record.explored ? 'модель открыта' : 'без модели')+', подсказок — '+record.hints+'.';
+  }
   record.attempts++;
   record.submittedProof = record.proof;
   record.result = verdict(record.answer) || 'match';
