@@ -37,6 +37,18 @@ const cases = [
     practice: '/trainers/oge-basics/percentages/percent-of-number-and-whole.html'
   },
   {
+    track: 'profile', answers: ['1', '0', '0', '1'],
+    statuses: ['Верно', 'Верно', 'Стоит разобрать', 'Верно'],
+    feedback: 'только когда сама дробь определена',
+    practice: '/ege-profil/trainers/interval-method.html#t2'
+  },
+  {
+    track: 'profile', answers: ['1', '0', '2', '2'],
+    statuses: ['Верно', 'Верно', 'Верно', 'Стоит разобрать'],
+    feedback: 'оба множителя положительны',
+    practice: '/ege-profil/trainers/interval-method.html#t1'
+  },
+  {
     track: 'school', answers: ['?', '?', '?', '?'],
     statuses: Array(4).fill('Пропущено'), feedback: 'Все четыре задачи пропущены',
     practice: '/trainers/oge-basics/fraction-meaning.html'
@@ -62,7 +74,8 @@ async function run() {
       return route.fulfill({path: path.join(root, file)});
     });
     for (const test of cases) {
-      await page.goto(origin + entry + '?track=' + test.track);
+      await page.goto(origin + entry);
+      await page.locator('.tracks a[href="?track=' + test.track + '"]').click();
       await page.locator('#submit').click();
       assert.match(await page.locator('#validation').innerText(), /Выберите ответ/);
       for (const answer of test.answers) {
