@@ -90,6 +90,10 @@ test('guided strategy reveals only checked steps, reports hints and retains old 
     assert.equal(w.localStorage.length,1);
     assert.equal(d.querySelectorAll('#gChapters a.tcard').length,7);
     assert.equal(d.querySelectorAll('#gMethods a.tcard').length,2);
+    const methods=[...d.querySelectorAll('#gMethods a.tcard')].map(a=>new URL(a.href));
+    assert.equal(methods[0].hash,'#/parameter-methods/plane');
+    assert.equal(methods[0].searchParams.get('back'),'/ege-profil/trainers/parameters-18/index.html#gMethods');
+    assert.equal(methods[1].hash,'#/parameter-methods/divide');
     assert.equal(d.querySelectorAll('#gFinal a.tcard').length,3);
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
