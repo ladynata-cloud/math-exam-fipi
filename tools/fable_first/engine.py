@@ -14,7 +14,7 @@ import provider
 import project
 
 SCHEMA = """
-CREATE TABLE config(budget INTEGER NOT NULL, stopped INTEGER DEFAULT 0, spent INTEGER DEFAULT 0, held INTEGER DEFAULT 0);
+CREATE TABLE config(budget INTEGER NOT NULL, max_output INTEGER NOT NULL DEFAULT 2300, stopped INTEGER DEFAULT 0, spent INTEGER DEFAULT 0, held INTEGER DEFAULT 0);
 CREATE TABLE jobs(id INTEGER PRIMARY KEY, profile TEXT, topic TEXT, lo INTEGER, hi INTEGER, state TEXT DEFAULT 'queued',
                   note TEXT DEFAULT '', round INTEGER DEFAULT 0, UNIQUE(profile,topic,lo,hi));
 CREATE TABLE outputs(job INTEGER, stage TEXT, path TEXT, PRIMARY KEY(job,stage));
@@ -39,7 +39,8 @@ def connect(home):
     return db
 
 
-def init(home, budget):
+def init(home, budget, max_output=provider.MAX_OUTPUT):
+    provider.payload("", max_output)
     if not 1 <= budget <= 1_000_000_000:
         raise ValueError("budget must be 1..1000000000")
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -49,7 +50,7 @@ def init(home, budget):
     with contextlib.closing(connect(home)) as db:
         db.execute("PRAGMA journal_mode=WAL")
         db.executescript(SCHEMA)
-        db.execute("INSERT INTO config(budget) VALUES(?)", (budget,))
+        db.execute("INSERT INTO config(budget,max_output) VALUES(?,?)", (budget,max_output))
         db.commit()
 
 
@@ -182,7 +183,7 @@ def collect(db, home, future, item):
             if reply.get("model", provider.MODEL) not in (provider.MODEL, "fable-5.2"):
                 raise ValueError("unexpected provider model")
             value = reply["choices"][0]["message"]["content"]
-            if not isinstance(value, str) or not value.strip() or len(value.encode()) > 60_000:
+            if not isinstance(value, str) or not value.strip() or len(value.encode()) > 512_000:
                 raise ValueError("empty or oversized content")
             provider.public_text(value)
             kind = role(stage)
@@ -196,7 +197,7 @@ def collect(db, home, future, item):
         except (ValueError, KeyError, TypeError, IndexError, RecursionError) as error:
             diagnostic = str(error)[:220] if type(error) is ValueError else type(error).__name__
             if isinstance(value, str) and diagnostic != "private marker in handoff":
-                put(home/f"jobs/{job}/rejected-{call}.txt", value[:60_000])
+                put(home/f"jobs/{job}/rejected-{call}.txt", value[:512_000])
             put(home/f"jobs/{job}/retry-{stage}.txt", diagnostic)
             if db.execute("SELECT state FROM jobs WHERE id=?", (job,)).fetchone()[0] == "queued":
                 fail_attempt(db, job, stage, "invalid " + stage + ": " + diagnostic)
@@ -262,6 +263,8 @@ def run(db, home, concurrency, transport=provider.invoke):
     with (home/"scheduler.lock").open("a") as lock, concurrent.futures.ThreadPoolExecutor(concurrency) as pool:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         recover(db)
+        cfg = db.execute("SELECT * FROM config").fetchone()
+        max_output = cfg["max_output"] if "max_output" in cfg.keys() else provider.MAX_OUTPUT
         pending = {}
         while True:
             busy = {(job, stage) for _, job, stage in pending.values()}
@@ -286,7 +289,7 @@ def run(db, home, concurrency, transport=provider.invoke):
                         retry = home/f"jobs/{j['id']}/retry-{stage}.txt"
                         if retry.exists():
                             prompt += "\nCorrect the previous validation error: " + retry.read_text()
-                        body = provider.payload(prompt)
+                        body = provider.payload(prompt, max_output)
                         call = claim(db, j["id"], stage, body)
                         if call:
                             pending[pool.submit(transport, body)] = (call, j["id"], stage)

@@ -58,6 +58,17 @@ class Campaign(unittest.TestCase):
         self.assertEqual((result["calls"],result["actual"],result["stopped"]), (1,0,1))
         self.assertGreater(result["reserved"],0)
 
+    def test_large_output_increases_reservation_and_survives_restart(self):
+        target = self.home/"large"
+        engine.init(target,10_000_000,8192)
+        db = engine.connect(target)
+        self.addCleanup(db.close)
+        limit = db.execute("SELECT max_output FROM config").fetchone()[0]
+        self.assertEqual(limit,8192)
+        large = provider.payload("same",limit)
+        normal = provider.payload("same")
+        self.assertGreaterEqual(provider.reserve(large)-provider.reserve(normal),8192-provider.MAX_OUTPUT)
+
     def test_budget_and_crash(self):
         with self.db:
             self.db.execute("UPDATE config SET budget=5000")

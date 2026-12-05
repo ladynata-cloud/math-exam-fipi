@@ -27,13 +27,15 @@ def public_text(text):
     return text
 
 
-def payload(prompt):
+def payload(prompt, max_output=MAX_OUTPUT):
+    if type(max_output) is not int or not 128 <= max_output <= 32768:
+        raise ValueError("max-output must be 128..32768")
     return {"model": MODEL, "messages": [{"role": "user", "content": public_text(prompt)}],
-            "max_tokens": MAX_OUTPUT, "stream": False}
+            "max_tokens": max_output, "stream": False}
 
 
 def reserve(body):
-    return len(json.dumps(body, ensure_ascii=False).encode()) + MAX_OUTPUT + 1024
+    return len(json.dumps(body, ensure_ascii=False).encode()) + body["max_tokens"] + 1024
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

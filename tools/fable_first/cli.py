@@ -31,7 +31,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", required=True, type=Path, help="private campaign directory outside checkout")
     subs = parser.add_subparsers(dest="action", required=True)
-    subs.add_parser("init").add_argument("--budget", type=int, required=True)
+    create = subs.add_parser("init")
+    create.add_argument("--budget", type=int, required=True)
+    create.add_argument("--max-output", type=int, default=provider.MAX_OUTPUT)
     enqueue = subs.add_parser("enqueue")
     enqueue.add_argument("--profile", default="roots")
     enqueue.add_argument("--topic", required=True)
@@ -55,7 +57,7 @@ def main():
     if home == checkout or checkout in home.parents:
         raise ValueError("choose a private directory outside the checkout")
     if args.action == "init":
-        engine.init(home, args.budget)
+        engine.init(home, args.budget, args.max_output)
     with contextlib.closing(engine.connect(home)) as db:
         if args.action == "enqueue":
             enqueue_many(db, [dict(profile=args.profile, topic=args.topic, lo=args.lo, hi=args.hi)])
