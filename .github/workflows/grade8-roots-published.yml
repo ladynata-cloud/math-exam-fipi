@@ -1,0 +1,42 @@
+name: Grade 8 roots published board acceptance
+on:
+  push:
+    branches: [test/grade8-roots-live-20261206]
+    paths:
+      - tools/grade8-roots-published.browser.cjs
+      - .github/workflows/grade8-roots-published.yml
+permissions:
+  contents: read
+jobs:
+  live-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Regression on released code
+        run: |
+          node tests/grade8-roots-pythagoras.test.cjs
+          node tests/grade8-square-roots.test.cjs
+          node --check tools/grade8-roots-published.browser.cjs
+      - name: Install pinned browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/grade8" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          node "$RUNNER_TEMP/grade8/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/grade8/node_modules" >> "$GITHUB_ENV"
+      - name: Published HTTP routes and two anonymous production rooms
+        env:
+          MATHEXAM_PUBLISHED_SMOKE: '1'
+        run: node tools/grade8-roots-published.browser.cjs
+      - name: Sanitized acceptance report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: grade8-live-result
+          path: grade8-live-result.json
+          if-no-files-found: warn
+          retention-days: 7
