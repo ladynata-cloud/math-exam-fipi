@@ -118,17 +118,69 @@
   const order=[1,2,3].map((_,j)=>1+(j+i+1)%3);
   return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+order.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p></div></details>';
  }
+ const hasModel=t=>['fixed','budget','capBudget','linear','integer','integerBudget'].includes(t.kind);
  function labPanel(t){
-  if(!['fixed','budget','capBudget','linear','integer','integerBudget'].includes(t.kind))return '';
+  if(!hasModel(t))return '';
   const controls=t.params.S==null
    ? '<p>Предположите, какой общий выпуск удастся оплатить. Распределите его между предприятиями и сравните затраты с бюджетом. Затем проверьте больший выпуск.</p><label for="oc-total">Пробный общий выпуск S</label><input type="number" id="oc-total" min="0" step="'+(t.kind==='integerBudget'?'1':'0.1')+'" value="1">'
    : '<p>Заказ равен '+t.params.S+'. Меняйте распределение и сравнивайте затраты.</p>';
   return '<details id="oc-lab" class="part2-lab"><summary>Исследовать модель на ползунке</summary><div class="panel">'+controls+'<label for="oc-x">Первое предприятие: x</label><input type="range" id="oc-x" min="0" step="'+(['integer','integerBudget'].includes(t.kind)?10:1)+'" value="0"><div id="oc-bars" aria-hidden="true" style="display:flex;height:1.6rem;border-radius:6px;overflow:hidden"><div style="background:#347dca;width:0%"></div><div style="background:#e9a44a;width:100%"></div></div><p id="oc-lab-out" role="status"></p><p class="caption">Одно допустимое распределение даёт пример. Чтобы доказать оптимальность, нужно исключить все лучшие результаты.</p></div></details>';
  }
  const index=new Map(stations.map(s=>[s.id,s]));
+ const roomId=(station,index)=>'oc-'+station+'-'+(index+1);
  const href=(id,i)=>route+(id?'/'+id+(i===undefined?'':'/'+(i+1)):'');
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const link=(url,title,cls='button quiet')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(title)+'</a>';
+ function taskBody(t,i,r,room){
+  return '<div class="task-layout"><section class="panel condition"><h2>Условие</h2><p>'+esc(t.prompt)+'</p>'+firstMovePanel(t,i)+labPanel(t)+'</section><section class="panel work"><h2>Ваше решение</h2><label for="oc-proof">Письменное обоснование</label><textarea id="oc-proof" '+(room?'maxlength="3200" ':'')+'rows="6" placeholder="Переменные, ограничения, функция, доказательство оптимальности, достижимость">'+esc(r.proof||'')+'</textarea><p class="caption">'+(room?'Письменное решение общее для участников комнаты. Его проверяет преподаватель.':'Обоснование сохраняется локально, но автоматически не оценивается.')+'</p><form id="oc-form">'+t.fields.map((f,j)=>'<p class="field"><label for="oc-'+j+'">'+esc(f.label)+'</label><input type="text" id="oc-'+j+'" data-oc-field="'+j+'" inputmode="decimal" '+(room?'maxlength="100" ':'')+'autocomplete="off" value="'+esc(r.inputs?.[j]||'')+'"></p>').join('')+'<div class="actions"><button class="button" type="submit">Проверить числа</button><button class="button quiet" type="button" id="oc-hint">Нужна подсказка</button><button class="button quiet" type="button" id="oc-example">Показать образец</button></div></form><div id="oc-help" role="status"></div><div id="oc-feedback" role="status">'+(r.correct?'Числовой ответ ранее принят. Обоснование — преподавателю.':'')+'</div></section></div>';
+ }
+
+ function bindModel(lab,t,onChange,restore){
+  if(!lab)return;
+  const range=lab.querySelector('#oc-x'),out=lab.querySelector('#oc-lab-out'),bars=lab.querySelector('#oc-bars').children;
+  const total=lab.querySelector('#oc-total'),p=t.params;
+   function display(){
+    const S=total ? total.valueAsNumber : p.S;
+    const valid=Number.isFinite(S)&&S>=0&&(!total||total.validity.valid)&&S<=Number.MAX_SAFE_INTEGER/10;
+    range.disabled=!valid;
+    if(!valid){
+     if(restore)range.value='0';
+     out.textContent=t.kind==='integerBudget'?'Введите целое неотрицательное число изделий.':'Введите неотрицательный выпуск с точностью до десятых.';
+     bars[0].style.width=bars[1].style.width='0%';
+     return;
+    }
+    range.max=String(Math.round(10*Math.min(p.cap??S,S)));
+    const x=Number(range.value)/10,y=S-x;
+    const C=t.kind==='linear'?p.a*x+p.b*y:p.a*x*x+p.b*y*y;
+    const n=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
+    bars[0].style.width=(S?100*x/S:0)+'%';
+    bars[1].style.width=(S?100*y/S:0)+'%';
+    out.textContent='x = '+n(x)+'; y = '+n(y)+'; затраты = '+n(C)+(p.B!=null?' при бюджете '+n(p.B)+(C<=p.B+1e-8?' · в пределах бюджета':' · бюджет превышен'):'');
+   }
+
+  const changed=()=>{display();onChange();};
+  if(total)total.addEventListener('input',()=>{
+   if(restore && total.value.length>40)total.value='';
+   changed();
+  });
+  range.addEventListener('input',changed);
+  lab.addEventListener('toggle',()=>{display();onChange();});
+  if(restore && total)total.value=restore.total;
+  display();
+  if(restore){
+   range.value=String(restore.ticks);
+   lab.open=restore.labOpen;
+   display();
+  }
+ }
+ function numericErrors(task,raw){
+  const values=raw.map(v=>v.trim().replace(',','.'));
+  if(values.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)||!Number.isFinite(Number(v))))return null;
+  return task.fields.filter((f,j)=>Math.abs(Number(values[j])-f.answer)>1e-8);
+ }
+ function moveText(task,move){
+  return move===1?'Верно. '+task.hint:'Этот ход не учитывает связь цели и ограничений. Попробуйте ещё раз.';
+ }
  function mount(main,parts){
   let data={},storageOK=true;
   try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))data=raw;}catch(e){storageOK=false;}
@@ -158,8 +210,16 @@
    return;
   }
   const guided=s.id!=='mixed'&&i===0,r=record(s,i);
-  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+'<div class="task-layout"><section class="panel condition"><h2>Условие</h2><p>'+esc(t.prompt)+'</p>'+firstMovePanel(t,i)+labPanel(t)+'</section><section class="panel work"><h2>Ваше решение</h2><label for="oc-proof">Письменное обоснование</label><textarea id="oc-proof" rows="6" placeholder="Переменные, ограничения, функция, доказательство оптимальности, достижимость">'+esc(r.proof||'')+'</textarea><p class="caption">Обоснование сохраняется локально, но автоматически не оценивается.</p><form id="oc-form">'+t.fields.map((f,j)=>'<p class="field"><label for="oc-'+j+'">'+esc(f.label)+'</label><input type="text" id="oc-'+j+'" data-oc-field="'+j+'" inputmode="decimal" autocomplete="off" value="'+esc(r.inputs?.[j]||'')+'"></p>').join('')+'<div class="actions"><button class="button" type="submit">Проверить числа</button><button class="button quiet" type="button" id="oc-hint">Нужна подсказка</button><button class="button quiet" type="button" id="oc-example">Показать образец</button></div></form><div id="oc-help" role="status"></div><div id="oc-feedback" role="status">'+(r.correct?'Числовой ответ ранее принят. Обоснование — преподавателю.':'')+'</div></section></div><section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
+  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+taskBody(t,i,r,false)+'<section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
   const form=main.querySelector('#oc-form'),inputs=[...form.querySelectorAll('[data-oc-field]')],feedback=main.querySelector('#oc-feedback'),help=main.querySelector('#oc-help'),proof=main.querySelector('#oc-proof');
+  const host=main.ownerDocument.defaultView;
+  if(host.self===host.top && !host.MathExamTrainerOffline){
+   const roomLink=main.ownerDocument.createElement('a');
+   const trainer='/trainers/ege-part-two-workshop.html#task/'+roomId(s.id,i);
+   roomLink.href='/trainers/trainer-board.html?'+new URLSearchParams({trainer});
+   roomLink.textContent='Разобрать это условие на совместной доске';
+   main.querySelector('.condition').append(roomLink);
+  }
   function saveDraft(){r.inputs=inputs.map(el=>el.value);r.proof=proof.value;persist();}
   inputs.forEach(el=>el.addEventListener('input',saveDraft));proof.addEventListener('input',saveDraft);
   function showHelp(text){r.help=true;saveDraft();help.innerHTML='<p class="hint">'+esc(text)+'</p><p class="caption">Это условие с опорой; для самостоятельной отметки возьмите другое.</p>';}
@@ -171,46 +231,87 @@
    firstPanel.addEventListener('toggle',()=>{if(firstPanel.open){r.help=true;saveDraft();}});
    firstPanel.querySelectorAll('[data-oc-move]').forEach(btn=>btn.onclick=()=>{
     r.help=true;saveDraft();
-    const yes=Number(btn.dataset.ocMove)===1;
-    firstPanel.querySelector('#oc-move-note').textContent=yes?'Верно. '+t.hint:'Этот ход не учитывает связь цели и ограничений. Попробуйте ещё раз.';
+    firstPanel.querySelector('#oc-move-note').textContent=moveText(t,Number(btn.dataset.ocMove));
    });
   }
   const lab=main.querySelector('#oc-lab');
-  if(lab){
-   const range=lab.querySelector('#oc-x'),out=lab.querySelector('#oc-lab-out'),bars=lab.querySelector('#oc-bars').children;
-   const total=lab.querySelector('#oc-total'),p=t.params;
-   function display(){
-    const S=total ? total.valueAsNumber : p.S;
-    const valid=Number.isFinite(S)&&S>=0&&(!total||total.validity.valid)&&S<=Number.MAX_SAFE_INTEGER/10;
-    range.disabled=!valid;
-    if(!valid){
-     out.textContent=t.kind==='integerBudget'?'Введите целое неотрицательное число изделий.':'Введите неотрицательный выпуск с точностью до десятых.';
-     bars[0].style.width=bars[1].style.width='0%';
-     return;
-    }
-    range.max=String(Math.round(10*Math.min(p.cap??S,S)));
-    const x=Number(range.value)/10,y=S-x;
-    const C=t.kind==='linear'?p.a*x+p.b*y:p.a*x*x+p.b*y*y;
-    const n=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
-    bars[0].style.width=(S?100*x/S:0)+'%';
-    bars[1].style.width=(S?100*y/S:0)+'%';
-    out.textContent='x = '+n(x)+'; y = '+n(y)+'; затраты = '+n(C)+(p.B!=null?' при бюджете '+n(p.B)+(C<=p.B+1e-8?' · в пределах бюджета':' · бюджет превышен'):'');
-   }
-   if(total)total.addEventListener('input',()=>{r.help=true;saveDraft();display();});
-   lab.addEventListener('toggle',()=>{if(lab.open){r.help=true;saveDraft();display();}});
-   range.addEventListener('input',()=>{r.help=true;saveDraft();display();});
-   display();
-  }
+  bindModel(lab,t,()=>{if(lab.open){r.help=true;saveDraft();}});
   if(guided)showHelp(t.hint);
   form.onsubmit=e=>{
    e.preventDefault();saveDraft();
-   const values=inputs.map(el=>el.value.trim().replace(',','.'));
-   if(values.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)||!Number.isFinite(Number(v)))){feedback.textContent='Заполните все поля числами. Это не математическая попытка.';return;}
-   const wrong=t.fields.map((f,j)=>({f,j})).filter(({f,j})=>Math.abs(Number(values[j])-f.answer)>1e-8);
+   const wrong=numericErrors(t,inputs.map(el=>el.value));
+   if(wrong===null){feedback.textContent='Заполните все поля числами. Это не математическая попытка.';return;}
    r.attempts=(Number(r.attempts)||0)+1;
    if(!wrong.length){r.correct=true;if(!guided&&!r.help&&r.attempts===1)r.first=true;persist();feedback.innerHTML='<p class="complete">Числовые ответы верны. '+(r.first?'Первая самостоятельная попытка.':'Условие решено с опорой или после исправления.')+'</p><p>Сверьте обоснование: модель, допустимость, доказательство глобального оптимума, достижимость и ответ. Оно не проверяется автоматически.</p>'+(fresh(s)>=0?link(href(s.id,fresh(s)),'Новое условие без подсказки','button'):link(route,'Вернуться к маршруту','button'));}
-   else{persist();const ids=[...new Set(wrong.map(({f})=>f.repair))];feedback.innerHTML='<p>Проверьте поля: '+wrong.map(({f})=>esc(f.label)).join('; ')+'.</p><p>Отработайте нужный навык, затем вернитесь к условию:</p><div class="actions">'+ids.map(id=>{const repair=index.get(id);return link(href(id,0),'Разобрать пример: '+repair.title)+repair.links.slice(0,1).map(([title,url])=>link(url,'Вспомнить: '+title)).join('');}).join('')+'</div>';}
+   else{persist();const ids=[...new Set(wrong.map(f=>f.repair))];feedback.innerHTML='<p>Проверьте поля: '+wrong.map(f=>esc(f.label)).join('; ')+'.</p><p>Отработайте нужный навык, затем вернитесь к условию:</p><div class="actions">'+ids.map(id=>{const repair=index.get(id);return link(href(id,0),'Разобрать пример: '+repair.title)+repair.links.slice(0,1).map(([title,url])=>link(url,'Вспомнить: '+title)).join('');}).join('')+'</div>';}
   };
  }
- return {route,href,stations,mount};
+ // The classroom projection uses only one current task. No participant's
+ // personal attempts, marks, storage keys or drafts are read by this entry point.
+ function emptyRoom(t,guided){
+  return {inputs:t.fields.map(()=>''),proof:'',help:guided?'hint':'',firstOpen:false,move:0,
+   labOpen:false,total:hasModel(t)&&t.params.S==null?'1':'',ticks:0,checked:false};
+ }
+ function validRoomModel(t,v){
+  if(!hasModel(t))return !v.labOpen && v.total==='' && v.ticks===0;
+  const fixed=t.params.S;
+  if(fixed!=null && v.total!=='')return false;
+  // The browser emits its normalized number control, including an empty
+  // value or a finite trial outside the allowed range and input step.
+  if(v.total!=='' && (!/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v.total) || !Number.isFinite(Number(v.total))))return false;
+  const S=fixed??(v.total===''?NaN:Number(v.total));
+  const integer=t.kind==='integer' || t.kind==='integerBudget';
+  const stepUnits=integer?S:S*10;
+  if(!Number.isFinite(S) || S<0 || S>Number.MAX_SAFE_INTEGER/10 ||
+    Math.abs(stepUnits-Math.round(stepUnits))>1e-7)return v.ticks===0;
+  return v.ticks<=Math.round(10*Math.min(t.params.cap??S,S)) && (!integer || v.ticks%10===0);
+ }
+ function validRoom(t,v){
+  const base=emptyRoom(t,false);
+  return !!v && typeof v==='object' && !Array.isArray(v) &&
+   Object.keys(v).length===Object.keys(base).length && Object.keys(base).every(k=>Object.hasOwn(v,k)) &&
+   Array.isArray(v.inputs) && v.inputs.length===t.fields.length && v.inputs.every(x=>typeof x==='string' && x.length<=100) &&
+   typeof v.proof==='string' && v.proof.length<=3200 && ['','hint','example'].includes(v.help) &&
+   typeof v.firstOpen==='boolean' && Number.isInteger(v.move) && v.move>=0 && v.move<=3 &&
+   typeof v.labOpen==='boolean' && typeof v.total==='string' && v.total.length<=40 &&
+   Number.isSafeInteger(v.ticks) && v.ticks>=0 && validRoomModel(t,v) && typeof v.checked==='boolean';
+ }
+ function mountRoom(main,t,i,v,onChange){
+  main.innerHTML=taskBody(t,i,v,true);
+  const find=q=>main.querySelector(q), form=find('#oc-form'), inputs=[...form.querySelectorAll('[data-oc-field]')];
+  const first=find('#oc-firstmove'),lab=find('#oc-lab'),total=find('#oc-total'),range=find('#oc-x');
+  const proof=find('#oc-proof'),help=find('#oc-help'),feedback=find('#oc-feedback');
+  let move=v.move,helpKind=v.help,checked=v.checked;
+  function snapshot(){
+   if(!main.contains(form))return;
+   onChange({inputs:inputs.map(el=>el.value),proof:proof.value,help:helpKind,
+    firstOpen:!!first?.open,move,labOpen:!!lab?.open,total:total?total.value:v.total,
+    ticks:range?Number(range.value):0,checked});
+  }
+  function showHelp(){help.textContent=helpKind==='hint'?t.hint:helpKind==='example'?t.proof:'';}
+  function showCheck(){
+   if(!checked){feedback.textContent='';return;}
+   const wrong=numericErrors(t,inputs.map(el=>el.value));
+   feedback.textContent=wrong===null?'Заполните все поля числами.':wrong.length?
+    'Проверьте поля: '+wrong.map(f=>f.label).join('; '):
+    'Числовые ответы верны. Обсудите ограничения и доказательство оптимальности.';
+  }
+  find('#oc-hint').onclick=()=>{helpKind='hint';showHelp();snapshot();};
+  find('#oc-example').onclick=()=>{helpKind='example';showHelp();snapshot();};
+  inputs.forEach(el=>el.addEventListener('input',()=>{checked=false;showCheck();snapshot();}));
+  proof.oninput=snapshot;
+  form.onsubmit=event=>{event.preventDefault();checked=true;showCheck();snapshot();};
+  if(first){
+   const paintMove=()=>{
+    first.querySelector('#oc-move-note').textContent=move?moveText(t,move):'';
+    first.querySelectorAll('[data-oc-move]').forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.ocMove)===move)));
+   };
+   first.open=v.firstOpen;paintMove();
+   first.addEventListener('toggle',snapshot);
+   first.querySelectorAll('[data-oc-move]').forEach(btn=>btn.onclick=()=>{move=Number(btn.dataset.ocMove);paintMove();snapshot();});
+  }
+  bindModel(lab,t,snapshot,v);showHelp();showCheck();
+ }
+ return {route,href,stations,mount,roomId,emptyRoom,validRoom,mountRoom};
+
 });
