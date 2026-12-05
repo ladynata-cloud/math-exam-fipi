@@ -162,7 +162,7 @@
   function showHelp(text){r.help=true;saveDraft();help.innerHTML='<p class="hint">'+esc(text)+'</p><p class="caption">Это условие с опорой; для самостоятельной отметки возьмите другое.</p>';}
   main.querySelector('#oc-hint').onclick=()=>showHelp(t.hint);
   main.querySelector('#oc-example').onclick=()=>showHelp(t.proof);
-  
+
   const firstPanel=main.querySelector('#oc-firstmove');
   if(firstPanel){
    firstPanel.addEventListener('toggle',()=>{if(firstPanel.open){r.help=true;saveDraft();}});
