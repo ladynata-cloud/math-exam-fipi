@@ -109,7 +109,7 @@ def eligibility(plan, plan_sha):
 
 def audit(db, folder, plan, plan_sha, source_ids):
     summary=snapshot(db,folder,plan,plan_sha)
-    eligible={(j['role'],j['task_id']): j for j in plan['jobs']};done=set();states=Counter();usage=Counter();ids=set();rows=[];previous={}
+    eligible={(j['role'],j['task_id']): j for j in plan['jobs']};received=set();complete=set();states=Counter();usage=Counter();ids=set();rows=[];previous={}
     for n,role,ident,attempt,state,raw in db.execute('SELECT n,role,task_id,attempt,state,result FROM attempts ORDER BY n'):
         key=role,ident;origin=eligible[key];prev=previous.get(key)
         if attempt!=(prev[0]+1 if prev else 1) or (prev and prev[1]!='throttle') or not 1<=attempt<=MAX_ATTEMPTS:
@@ -123,9 +123,10 @@ def audit(db, folder, plan, plan_sha, source_ids):
                 raise ValueError('Recovery record not bound to its sealed plan')
             if state=='receipt':
                 id_=row['provider_id'];u=row['usage']
-                if id_ in ids or id_ in source_ids or key in done or row['model']!=MODEL:raise ValueError('Repeated receipt, successful pair or wrong model')
+                if id_ in ids or id_ in source_ids or key in received or row['model']!=MODEL:raise ValueError('Repeated receipt, successful pair or wrong model')
                 if any(type(u[k])!=int or u[k]<0 for k in TOKENS) or u[TOKENS[0]]+u[TOKENS[1]]!=u[TOKENS[2]]:raise ValueError('Invalid recovery usage')
-                ids.add(id_);done.add(key);usage.update({k:u[k] for k in TOKENS})
+                ids.add(id_);received.add(key);usage.update({k:u[k] for k in TOKENS})
+                if row.get('finish_reason')=='stop' and row['answer'].strip():complete.add(key)
             if state=='throttle' and row.get('http_status') not in (429,529):raise ValueError('Unconfirmed throttle')
         elif state=='sending':
             row={'role':role,'task_id':ident,'recovery_attempt':attempt,'recovery_state':state,
@@ -134,8 +135,10 @@ def audit(db, folder, plan, plan_sha, source_ids):
         rows.append(dict(index=n,**row))
     if summary['recovery_provider_receipts']!=len(ids) or any(summary['usage'][k]!=usage[k] for k in TOKENS) or summary['attempt_states']!=dict(states):
         raise ValueError('Recovery summary does not match exports')
-    summary['completed_by_role']=dict(Counter(r for r,i in done))
-    summary['unresolved_by_role']=dict(Counter(r for r,i in eligible.keys()-done))
+    summary['received_by_role']=dict(Counter(r for r,i in received))
+    summary['completed_by_role']=dict(Counter(r for r,i in complete))
+    summary['missing_receipt_by_role']=dict(Counter(r for r,i in eligible.keys()-received))
+    summary['unresolved_by_role']=dict(Counter(r for r,i in eligible.keys()-complete))
     summary['empty_recovery_answers']=len(ids)-summary['nonempty_recovery_answers']
     summary['incomplete_recovery_receipts']=sum(r.get('recovery_state')=='receipt' and (r.get('finish_reason')!='stop' or not r.get('answer','').strip()) for r in rows)
     return rows,summary

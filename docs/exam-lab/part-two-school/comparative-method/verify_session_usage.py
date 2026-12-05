@@ -1,4 +1,4 @@
-"""Count paid Fable responses once per provider ID across the three school studies."""
+"""Count paid Fable responses once per provider ID across the school studies and an optional independently published refusal recovery."""
 from collections import Counter
 import argparse, gzip, hashlib, json
 from pathlib import Path
@@ -10,6 +10,7 @@ def run():
     p.add_argument('--bulk',type=Path,required=True)
     p.add_argument('--comparative',type=Path,required=True)
     p.add_argument('--new-material',type=Path,help='Pinned 74-object audit directory with corpus.json, audit.py and evidence')
+    p.add_argument('--recovery',type=Path,help='Optional sealed terminal HTTP 429/529 export, alongside the four primary studies')
     p.add_argument('--effects',type=Path,help='Optional checked four-case browser report; confirm its source receipts and original or partner tasks')
     args=p.parse_args()
     ids=set(); result={}; total=Counter(); digest=hashlib.sha256(); source={}
@@ -52,6 +53,14 @@ def run():
                 total.update({k:u[k] for k in ('prompt_tokens','completion_tokens','total_tokens')})
                 digest.update(f"new_material\t{id}\t{u['prompt_tokens']}\t{u['completion_tokens']}\t{u['total_tokens']}\n".encode())
             else:digest.update(f"new_material\t{id}\tusage_missing\n".encode())
+    if args.recovery:
+        from verify_recovery_export import verify_recovery
+        recovered,paid_recovery=verify_recovery(args.recovery,args.comparative,ids)
+        result['comparative_refusal_recovery']=recovered
+        for provider,row in paid_recovery.items():
+            usage=row['usage'];ids.add(provider)
+            total.update({k:usage[k] for k in ('prompt_tokens','completion_tokens','total_tokens')})
+            digest.update(f"comparative_refusal_recovery\t{provider}\t{usage['prompt_tokens']}\t{usage['completion_tokens']}\t{usage['total_tokens']}\n".encode())
     out={'cross_study_duplicate_ids':cross_duplicates,'model':'claude-fable-5-2','unique_provider_ids':len(ids),'usage':dict(total),'ordered_receipts_and_usage_sha256':digest.hexdigest(),'studies':result}
     if args.effects:
         effects=json.loads(args.effects.read_text());bound=[]
