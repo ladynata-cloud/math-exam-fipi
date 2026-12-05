@@ -1,21 +1,21 @@
 {
   "state": "running",
-  "updated_at": "2026-12-05T18:12:26.137093+00:00",
+  "updated_at": "2026-12-05T18:13:33.691653+00:00",
   "model": "claude-fable-5-2",
   "authored_cases": 330,
-  "confirmed_responses": 249,
+  "confirmed_responses": 282,
   "usage": {
-    "prompt_tokens": 1401215,
-    "completion_tokens": 213805,
-    "total_tokens": 1615020
+    "prompt_tokens": 1594767,
+    "completion_tokens": 252109,
+    "total_tokens": 1846876
   },
   "responses_by_role": {
-    "contrast-cues": 249
+    "contrast-cues": 282
   },
   "failed_jobs": {
     "HTTP 429": 48
   },
-  "batches": 3,
+  "batches": 4,
   "additional_token_target": 45082001,
   "cutoff_utc": "2026-12-05T20:20:00Z",
   "max_workers": 24
