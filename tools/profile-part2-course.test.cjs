@@ -159,7 +159,13 @@ test('optimal choice: all 48 author tasks have feasible verified optima and vali
    }
    if(t.kind==='budget'){const [x,y,S]=a;assert.equal(x+y,S);assert.equal(p.a*x*x+p.b*y*y,p.B);assert.ok(Math.abs(S-Math.sqrt(p.B*(p.a+p.b)/(p.a*p.b)))<1e-8);}
    if(t.kind==='linear'){const [x,y,S]=a;assert.equal(x,p.cap);assert.equal(x+y,S);assert.equal(p.a*x+p.b*y,p.B);assert.ok(p.b>p.a);assert.ok(Math.abs(S-(p.B+(p.b-p.a)*p.cap)/p.b)<1e-8);}
-   if(t.kind==='capBudget'){const [x,y,S]=a;assert.equal(x,p.cap);assert.equal(x+y,S);assert.equal(p.a*x*x+p.b*y*y,p.B);assert.ok(p.a*x<p.b*y);assert.ok(p.b*S/(p.a+p.b)>p.cap);}
+   if(t.kind==='capBudget'){
+    const [x,y,S]=a;
+    assert.equal(x,p.cap);assert.equal(x+y,S);assert.equal(p.a*x*x+p.b*y*y,p.B);
+    assert.ok(p.a*x<p.b*y);assert.ok(p.b*S/(p.a+p.b)>p.cap);
+    const printedNumbers=(t.hint.match(/\d+(?:[.,]\d+)?/g)||[]).map(Number);
+    assert.ok(!printedNumbers.includes(S),'the opening hint must leave the maximum for the learner to derive');
+   }
    if(t.kind==='integerBudget'){const [S,x,y,C]=a;assert.equal(x+y,S);assert.equal(C,p.a*x*x+p.b*y*y);assert.ok(C<=p.B);assert.equal(S,Math.floor(Math.sqrt(p.B*(p.a+p.b)/(p.a*p.b))+1e-10));for(let v=0;v<=S;v++)assert.ok(p.a*v*v+p.b*(S-v)**2>=C);}
    if(t.kind==='payoff'){const [price,x,P]=a;assert.equal(P*p.n,p.I);assert.equal(price*x-p.a*x*x-p.b*x-p.c,P);assert.equal(price,p.b+2*p.a*x);}
    if(t.kind==='timing'){const [best,n]=a;assert.equal(n,p.T-best);for(let v=1;v<=p.T;v++)if(v!==best)assert.ok(v*v*p.q**(p.T-v)<best*best*p.q**(p.T-best));}
