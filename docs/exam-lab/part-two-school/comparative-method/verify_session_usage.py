@@ -9,12 +9,13 @@ def run():
     p.add_argument('--initial',type=Path,required=True)
     p.add_argument('--bulk',type=Path,required=True)
     p.add_argument('--comparative',type=Path,required=True)
+    p.add_argument('--new-material',type=Path,help='Pinned 74-object audit directory with corpus.json, audit.py and evidence')
     p.add_argument('--effects',type=Path,help='Optional checked four-case browser report; confirm its source receipts and original or partner tasks')
     args=p.parse_args()
     ids=set(); result={}; total=Counter(); digest=hashlib.sha256(); source={}
     for group,files in [('initial',[args.initial]),('bulk',sorted(args.bulk.glob('batch-*.jsonl.gz'))),('comparative',sorted(args.comparative.glob('batch-*.jsonl.gz')))]:
         if not files: raise ValueError(group+' has no archives')
-        num=0;nonempty=0;usage=Counter();fail=Counter()
+        num=0;nonempty=0;incomplete=0;usage=Counter();fail=Counter();finishes=Counter()
         for f in files:
             with (gzip.open(f, 'rt', encoding='utf8') if f.suffix=='.gz' else f.open(encoding='utf8')) as handle:
                 for line in handle:
@@ -24,19 +25,34 @@ def run():
                         fail[row['error']]+=1;continue
                     if id in ids or row['model']!='claude-fable-5-2' or not isinstance(row.get('answer'),str):raise ValueError('duplicate or malformed receipt '+id)
                     ids.add(id);num+=1;nonempty+=bool(row['answer'].strip())
+                    finish=row.get('finish_reason',row.get('finish')) or 'missing';finishes[finish]+=1;incomplete+=finish!='stop' or not row['answer'].strip()
                     source[id]=(row.get('number'),[row.get('task_id'),*row.get('compared_ids',[])],row.get('role'),sha256_answer(row['answer']),f.name)
                     u=row['usage']
                     if not all(type(u[k])==int and u[k]>0 for k in ('prompt_tokens','completion_tokens','total_tokens')) or u['prompt_tokens']+u['completion_tokens']!=u['total_tokens']:raise ValueError('invalid tokens '+id)
                     usage.update({k:u[k] for k in ('prompt_tokens','completion_tokens','total_tokens')})
                     digest.update(f"{group}\t{id}\t{u['prompt_tokens']}\t{u['completion_tokens']}\t{u['total_tokens']}\n".encode())
-        result[group]={'provider_receipts':num,'nonempty_responses':nonempty,'failed_jobs':dict(fail),'usage':dict(usage),'files':len(files)}
+        result[group]={'provider_receipts':num,'nonempty_responses':nonempty,'empty_provider_receipts':num-nonempty,'incomplete_provider_receipts':incomplete,'finish_reason':dict(finishes),'failed_jobs':dict(fail),'usage':dict(usage),'files':len(files)}
         if group!='initial':
             directory=args.bulk if group=='bulk' else args.comparative
             progress=json.loads((directory/'progress.json').read_text())
             assert progress['confirmed_responses']==num and progress['usage']==dict(usage) and progress['failed_jobs']==dict(fail) and progress['batches']==len(files)
             result[group]['checkpoint']=progress['updated_at']
         total.update(usage)
-    out={'model':'claude-fable-5-2','unique_provider_ids':len(ids),'usage':dict(total),'ordered_receipts_and_usage_sha256':digest.hexdigest(),'studies':result}
+    cross_duplicates=[]
+    if args.new_material:
+        from verify_new_material import verify
+        new,paid=verify(args.new_material)
+        result['new_material']=new
+        for id,row in paid.items():
+            if id in ids:
+                cross_duplicates.append(id)
+                continue
+            ids.add(id);u=row.get('usage')
+            if u:
+                total.update({k:u[k] for k in ('prompt_tokens','completion_tokens','total_tokens')})
+                digest.update(f"new_material\t{id}\t{u['prompt_tokens']}\t{u['completion_tokens']}\t{u['total_tokens']}\n".encode())
+            else:digest.update(f"new_material\t{id}\tusage_missing\n".encode())
+    out={'cross_study_duplicate_ids':cross_duplicates,'model':'claude-fable-5-2','unique_provider_ids':len(ids),'usage':dict(total),'ordered_receipts_and_usage_sha256':digest.hexdigest(),'studies':result}
     if args.effects:
         effects=json.loads(args.effects.read_text());bound=[]
         if len(effects['observed'])!=4 or effects['accepted_records']!=4 or effects['rejected_records']!=4:raise ValueError('four paired browser effects required')
