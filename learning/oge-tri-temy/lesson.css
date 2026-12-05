@@ -11,6 +11,7 @@ header {border-bottom: 1px solid var(--rule); background: var(--paper)}
 .top, .status, .actions, nav, .strip, .entry-line {display: flex; align-items: center; gap: 10px; flex-wrap: wrap}
 .top, .status {justify-content: space-between}
 .top {min-height: 56px; font-size: .86rem}
+.top a {display: inline-flex; align-items: center; min-height: 44px}
 .brand {font-weight: 850; font-size: 1.25rem; text-decoration: none; color: var(--ink); letter-spacing: -.055em}
 .brand span {color: var(--accent)}
 main {padding-bottom: 32px !important}
