@@ -6520,6 +6520,44 @@ const methodComparisons={
   payoff:['С чего начать задачу об окупаемости?','Записать прибыль как выручку минус расходы и найти её максимум.','Приравнять годовую выручку к стоимости строительства.','Минимизировать цену, не учитывая расходы.'],
   timing:['Как определить лучший год без полного перебора?','Сравнить соседние значения итоговой суммы с учётом процентов.','Сравнить только цены пакета в разные годы.','Выбрать последний год автоматически.']
  };
+ function mountDiscretePractice(main) {
+  const cases = [{"b":7,"lo":0,"hi":6,"value":112,"why":"Ветви направлены вниз. Вершина при n = 7/2. Проверяем ближайшие допустимые целые числа. P(3) = 112; P(4) = 112.","answers":[3,4]},{"b":9,"lo":0,"hi":2,"value":114,"why":"Ветви направлены вниз. Вершина при n = 9/2. Она правее 2, поэтому максимум на правой границе. P(2) = 114.","answers":[2]},{"b":8,"lo":1,"hi":7,"value":116,"why":"Ветви направлены вниз. Вершина при n = 8/2. Проверяем ближайшие допустимые целые числа. P(4) = 116.","answers":[4]},{"b":3,"lo":3,"hi":7,"value":100,"why":"Ветви направлены вниз. Вершина при n = 3/2. Она левее 3, поэтому максимум на левой границе. P(3) = 100.","answers":[3]},{"b":11,"lo":2,"hi":8,"value":130,"why":"Ветви направлены вниз. Вершина при n = 11/2. Проверяем ближайшие допустимые целые числа. P(5) = 130; P(6) = 130.","answers":[5,6]},{"b":6,"lo":0,"hi":3,"value":109,"why":"Ветви направлены вниз. Вершина при n = 6/2. Проверяем ближайшие допустимые целые числа. P(3) = 109.","answers":[3]}];
+  const box = document.createElement('details');
+  box.className = 'panel';
+  box.innerHTML = '<summary>Практикум: найдите все оптимальные целые значения</summary><form><p><label>Пример <select></select></label></p><p data-condition></p><label>Все значения n через точку с запятой <input required autocomplete="off"></label> <button type="submit">Проверить</button> <button type="button">Подсказка</button><p role="status"></p></form>';
+  const form = box.querySelector('form');
+  const select = form.querySelector('select');
+  const answer = form.querySelector('input');
+  const feedback = form.querySelector('[role=status]');
+  cases.forEach((item, i) => select.add(new Option(String(i + 1), String(i))));
+  const current = () => cases[select.selectedIndex];
+  function show() {
+   const {b, lo, hi} = current();
+   form.querySelector('[data-condition]').textContent = 'При каких целых n от '+lo+' до '+hi+' включительно величина P(n) = 100 + '+b+'n − n² максимальна?';
+   answer.value = '';
+   feedback.textContent = '';
+  }
+  select.onchange = show;
+  form.querySelector('[type=button]').onclick = () => {
+   feedback.textContent = 'Найдите вершину параболы. Если она внутри отрезка, сравните ближайшие целые числа. Если снаружи, проверьте ближайшую границу.';
+  };
+  form.onsubmit = event => {
+   event.preventDefault();
+   const terms = answer.value.split(';').map(s => s.trim());
+   if (!terms.every(s => /^[+-]?\d+$/.test(s))) {
+    feedback.textContent = 'Введите целые числа через точку с запятой.';
+    return;
+   }
+   const guesses = [...new Set(terms.map(Number))];
+   const item = current();
+   const correct = guesses.every(n => item.answers.includes(n));
+   if (correct && guesses.length === item.answers.length) feedback.textContent = 'Верно. Максимум равен '+item.value+'. '+item.why;
+   else if (correct) feedback.textContent = 'Это оптимальный вариант. Проверьте, есть ли соседнее целое с тем же результатом.';
+   else feedback.textContent = 'Сверьте границы отрезка и сравните значения функции у ближайших к вершине допустимых целых.';
+  };
+  show();
+  main.querySelector('.panel').after(box);
+ }
  function evidenceFor(task){
   const p=task.params;
   const priced=p.a+'x² + '+p.b+'y²';
@@ -6758,6 +6796,7 @@ const methodComparisons={
   const i=Number(parts[1])-1,t=s.tasks[i];
   if(!Number.isInteger(i)||!t){
    main.innerHTML='<a class="back" href="'+route+'">← Карта школы</a><h1>'+esc(s.title)+'</h1><p class="lead">'+esc(s.short)+'</p>'+warning+'<section class="panel"><h2>Выполните условия</h2><p>'+(s.id==='mixed'?'Шесть задач без указания метода. Цель — три новые задачи с первой попытки.':'Первое — с опорой, ещё пять — самостоятельно. Цель — два новых ответа с первой попытки.')+'</p><div class="actions">'+s.tasks.map((task,j)=>{const r=record(s,j);return link(href(s.id,j),(s.id!=='mixed'&&j===0?'Разобрать пример':'Условие '+(j+1))+(r.first?' · самостоятельно':r.correct?' · числовой ответ верен':hasWork(r)?' · открывалось':' · открыть'),'button');}).join('')+'</div></section><section class="panel"><h2>Если трудно</h2><div class="actions">'+s.prereq.map(id=>link(href(id),index.get(id).title)).join('')+s.links.map(([title,url])=>link(url,title)).join('')+'</div><p class="caption">После повторения вернитесь кнопкой браузера — черновик сохранится.</p></section><p>'+link(route,'Вернуться к карте')+'</p>';
+   if (s.id === 'integer') mountDiscretePractice(main);
    // Links in station metadata use [label, href].
    return;
   }
