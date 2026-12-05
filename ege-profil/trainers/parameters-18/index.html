@@ -59,6 +59,21 @@
   .route-map details{font-size:14px}.route-map summary{cursor:pointer;color:var(--ink)}
   .route-map a:hover{text-decoration:underline}.route-note{background:#f1f5ff;border-radius:8px;padding:12px;margin:16px 0}
   @media(max-width:480px){.route-map{margin-left:-4px;margin-right:-4px}.route-card{padding:12px}.grid{grid-template-columns:1fr}}
+
+  .strategy .strategy-case{background:white;border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:14px;font-size:16px}
+  .strategy .strategy-case>summary{font-size:18px;line-height:1.35;color:var(--ink-strong);padding:4px;cursor:pointer}
+  .strategy-task{font-size:18px;font-weight:650;margin:14px 0;background:#f1f5ff;padding:12px;border-radius:8px}
+  .strategy-step{min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px;margin:14px 0}
+  .strategy-step legend{font-weight:700;color:var(--ink-strong);padding:0 5px}
+  .strategy-question{font-weight:600;margin:0 0 8px}.strategy-step label{display:block;padding:7px 0;cursor:pointer;overflow-wrap:anywhere}
+  .strategy-step input{width:1.1em;height:1.1em;vertical-align:middle}
+  .strategy-check{background:var(--ink);color:white;border:0;border-radius:6px;padding:9px 15px;margin:8px 0;font:inherit;cursor:pointer}
+  .strategy-check:focus-visible{outline:3px solid var(--ink-strong);outline-offset:3px}
+  .strategy-feedback{font-weight:650;color:var(--ink-strong);margin:5px 0}
+  .strategy-hint{background:#fff6db;padding:9px;border-radius:6px}
+  .strategy-explain{margin:10px 0;font-size:15px}.strategy-explain p{overflow-wrap:anywhere}
+  .strategy-follow{line-height:1.7}.strategy-metrics{font-weight:650}
+  .strategy [hidden]{display:none!important}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -158,6 +173,7 @@
   <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/level">Графики XOY <span>Число пересечений с уровнем.</span></a>
   <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/plane">Плоскость XOA <span>Границы областей и число допустимых x.</span></a>
   </div>
+  <p><a href="#strategy"><strong>Мастерская стратегии → 8 задач, 32 учебных решения</strong></a>: выбор метода, первый ход, критические значения и полнота разбора.</p>
   <p class="route-stage">Этап 3 · Самостоятельная практика и обоснование</p>
   <p><a href="/ege-profil/part-two/index.html#fipi/2027/18">Открыть шесть семейств №18</a> → выбрать новое самостоятельное условие → <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/written-solution/exhaust-cases">проверить полноту разбора случаев</a> → <a href="/ege-profil/trainers/expert.html">проверить запись как эксперт</a>.</p>
   <p>В письменном решении должны быть: допустимые значения, причины изменения числа корней, проверка всех границ, полный ответ. Автопроверка числовых полей не заменяет проверку доказательства учителем.</p>
@@ -185,6 +201,410 @@
   refresh();
 })();
 </script>
+<section id="strategy" class="route-map strategy" aria-labelledby="strategy-title">
+<h2 id="strategy-title">Мастерская стратегии: как начать незнакомую задачу</h2>
+<p>Восемь условий, по четыре решения в каждом. Здесь тренируем не скорость вычислений, а выбор метода, начало решения, поиск особых значений и полноту разбора. Откройте одно условие, проверьте шаг и перейдите к следующему. После мастерской возьмите новое условие в связанном тренажёре без подсказок.</p>
+<p class="strategy-metrics" role="status" id="strategy-status" hidden></p>
+<div class="strategy-cases"><details class="strategy-case" id="strategy-degenerate"><summary><strong>1. Коэффициент может обратиться в нуль</strong></summary>
+<p class="strategy-task">Найдите все a, при которых (a − 3)x = a² − 9 имеет ровно одно отрицательное решение.</p>
+<fieldset class="strategy-step" data-answer="1"><legend>1. Выбор метода</legend>
+<p class="strategy-question">Какой подход наиболее прямой?</p>
+<label><input type="radio" name="strategy-degenerate-0" value="0"> Возвести обе части в квадрат</label>
+<label><input type="radio" name="strategy-degenerate-0" value="1"> Разобрать нулевой коэффициент, затем выразить x</label>
+<label><input type="radio" name="strategy-degenerate-0" value="2"> Решить квадратное уравнение относительно x</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Уравнение линейное по x, но коэффициент перед x зависит от a.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Разложим правую часть: (a − 3)(a + 3). При a ≠ 3 можно разделить, при a = 3 нельзя.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="0"><legend>2. Первый ход</legend>
+<p class="strategy-question">Что записать первым?</p>
+<label><input type="radio" name="strategy-degenerate-1" value="0"> a = 3 рассматриваем отдельно</label>
+<label><input type="radio" name="strategy-degenerate-1" value="1"> Сразу делим на a − 3</label>
+<label><input type="radio" name="strategy-degenerate-1" value="2"> Сразу требуем a &gt; 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Нельзя делить на множитель, который может быть нулём.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a = 3 исходное уравнение 0 = 0 имеет бесконечно много отрицательных решений.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>3. Критические значения и ключевые условия</legend>
+<p class="strategy-question">Какие значения a надо отдельно проверить: потерю степени и нулевой корень?</p>
+<label><input type="radio" name="strategy-degenerate-2" value="0"> Только 3</label>
+<label><input type="radio" name="strategy-degenerate-2" value="1"> Только −3</label>
+<label><input type="radio" name="strategy-degenerate-2" value="2"> −3 и 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>При a ≠ 3 получаем x = a + 3; он меняет знак при x = 0.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>a = −3 даёт x = 0, а a = 3 даёт тождество.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="1"><legend>4. Полнота решения</legend>
+<p class="strategy-question">Каков полный ответ?</p>
+<label><input type="radio" name="strategy-degenerate-3" value="0"> a ≤ −3</label>
+<label><input type="radio" name="strategy-degenerate-3" value="1"> a &lt; −3</label>
+<label><input type="radio" name="strategy-degenerate-3" value="2"> a &lt; −3 или a = 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Нужно строго отрицательное и единственное решение.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a ≠ 3 единственный корень x = a + 3. Он отрицателен ровно при a &lt; −3. При a = −3 корень нулевой, при a = 3 отрицательных решений бесконечно много. Ответ: (−∞; −3).</p></details>
+</fieldset>
+<div class="strategy-follow"><a href="#route-linear">Повторить нужный навык</a> · <a href="/ege-profil/part-two/index.html#lesson/param-linear">Перейти к другому условию</a> · <a href="#routes">Карта маршрутов</a></div>
+</details>
+<details class="strategy-case" id="strategy-quadratic"><summary><strong>2. Потеря степени и теорема Виета</strong></summary>
+<p class="strategy-task">Найдите все a, при которых (a − 1)x² − 2x + 1 = 0 имеет два различных положительных корня.</p>
+<fieldset class="strategy-step" data-answer="0"><legend>1. Выбор метода</legend>
+<p class="strategy-question">Какой подход учитывает и различность, и знаки?</p>
+<label><input type="radio" name="strategy-quadratic-0" value="0"> Проверить старший коэффициент, D и теорему Виета</label>
+<label><input type="radio" name="strategy-quadratic-0" value="1"> Проверить только D ≥ 0</label>
+<label><input type="radio" name="strategy-quadratic-0" value="2"> Проверить только произведение корней</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Одного дискриминанта недостаточно: действительные корни могут иметь разные знаки.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Сначала отделим a = 1. Для квадратного уравнения нужны D &gt; 0, положительные сумма и произведение.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>2. Первый ход</legend>
+<p class="strategy-question">Какой особый случай отделяем до формул Виета?</p>
+<label><input type="radio" name="strategy-quadratic-1" value="0"> a = 0</label>
+<label><input type="radio" name="strategy-quadratic-1" value="1"> a = 2</label>
+<label><input type="radio" name="strategy-quadratic-1" value="2"> a = 1</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Старший коэффициент должен быть ненулевым.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a = 1 остаётся −2x + 1 = 0, один корень x = 1/2, а не два.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="1"><legend>3. Критические значения и ключевые условия</legend>
+<p class="strategy-question">Где меняется степень или дискриминант равен нулю?</p>
+<label><input type="radio" name="strategy-quadratic-2" value="0"> 0 и 1</label>
+<label><input type="radio" name="strategy-quadratic-2" value="1"> 1 и 2</label>
+<label><input type="radio" name="strategy-quadratic-2" value="2"> 2 и 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>D = 4 − 4(a − 1).</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>D = 4(2 − a), граница различности a = 2; потеря степени a = 1. По Виету сумма 2/(a − 1), произведение 1/(a − 1).</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="0"><legend>4. Полнота решения</legend>
+<p class="strategy-question">Каков полный ответ?</p>
+<label><input type="radio" name="strategy-quadratic-3" value="0"> 1 &lt; a &lt; 2</label>
+<label><input type="radio" name="strategy-quadratic-3" value="1"> 1 ≤ a &lt; 2</label>
+<label><input type="radio" name="strategy-quadratic-3" value="2"> a &lt; 2</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>И сумма, и произведение положительны только при a &gt; 1.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a &gt; 1 условия Виета выполнены, D &gt; 0 требует a &lt; 2. При a = 2 корень двойной, при a = 1 уравнение линейное; при a &lt; 1 произведение отрицательно. Ответ: (1; 2).</p></details>
+</fieldset>
+<div class="strategy-follow"><a href="#route-quadratic">Повторить нужный навык</a> · <a href="/ege-profil/part-two/index.html#lesson/param-positive-roots">Перейти к другому условию</a> · <a href="#routes">Карта маршрутов</a></div>
+</details>
+<details class="strategy-case" id="strategy-hole"><summary><strong>3. Выколотая точка и знак корня</strong></summary>
+<p class="strategy-task">Найдите все a, при которых (x² − 9)/(x − 3) = a имеет ровно одно отрицательное решение.</p>
+<fieldset class="strategy-step" data-answer="1"><legend>1. Выбор метода</legend>
+<p class="strategy-question">Какой подход сохраняет исходное условие?</p>
+<label><input type="radio" name="strategy-hole-0" value="0"> Умножить на знаменатель и забыть ОДЗ</label>
+<label><input type="radio" name="strategy-hole-0" value="1"> Разложить числитель, сократить с ОДЗ</label>
+<label><input type="radio" name="strategy-hole-0" value="2"> Считать x = 3 решением при любом a</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Сокращение законно лишь на области определения.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>x² − 9 = (x − 3)(x + 3); x + 3 = a только при x ≠ 3.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>2. Первый ход</legend>
+<p class="strategy-question">Что следует записать до сокращения?</p>
+<label><input type="radio" name="strategy-hole-1" value="0"> a ≠ 3</label>
+<label><input type="radio" name="strategy-hole-1" value="1"> x ≠ −3</label>
+<label><input type="radio" name="strategy-hole-1" value="2"> x ≠ 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Ноль знаменателя определяется по x, не по a.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>ОДЗ: x ≠ 3. После сокращения кандидат x = a − 3.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="0"><legend>3. Критические значения и ключевые условия</legend>
+<p class="strategy-question">Какие a дают нулевой или запрещённый кандидат?</p>
+<label><input type="radio" name="strategy-hole-2" value="0"> 3 и 6</label>
+<label><input type="radio" name="strategy-hole-2" value="1"> −3 и 3</label>
+<label><input type="radio" name="strategy-hole-2" value="2"> Только 6</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Приравняйте a − 3 отдельно к 0 и 3.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a = 3 кандидат x = 0; при a = 6 кандидат x = 3, который не входит в ОДЗ.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>4. Полнота решения</legend>
+<p class="strategy-question">Каков полный ответ?</p>
+<label><input type="radio" name="strategy-hole-3" value="0"> a ≠ 6</label>
+<label><input type="radio" name="strategy-hole-3" value="1"> a ≤ 3</label>
+<label><input type="radio" name="strategy-hole-3" value="2"> a &lt; 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Ищем отрицательный, а не любой допустимый корень.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a &lt; 3 имеем x = a − 3 &lt; 0, значит x ≠ 3 автоматически. При a = 3 корень нулевой, при a = 6 нет решения, в остальных случаях a &gt; 3 корень положительный. Ответ: (−∞; 3).</p></details>
+</fieldset>
+<div class="strategy-follow"><a href="#route-fractional">Повторить нужный навык</a> · <a href="/ege-profil/part-two/index.html#lesson/param-hole">Перейти к другому условию</a> · <a href="#routes">Карта маршрутов</a></div>
+</details>
+<details class="strategy-case" id="strategy-plateau"><summary><strong>4. Горизонтальный участок графика</strong></summary>
+<p class="strategy-task">Найдите все a, при которых |x − 1| + |x + 3| = a имеет ровно два различных решения.</p>
+<fieldset class="strategy-step" data-answer="1"><legend>1. Выбор метода</legend>
+<p class="strategy-question">Как удобнее увидеть число решений?</p>
+<label><input type="radio" name="strategy-plateau-0" value="0"> Возвести сумму модулей в квадрат</label>
+<label><input type="radio" name="strategy-plateau-0" value="1"> Рассмотреть сумму расстояний или её график</label>
+<label><input type="radio" name="strategy-plateau-0" value="2"> Сразу убрать оба модуля</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Модули — расстояния до точек 1 и −3.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>На отрезке [−3; 1] сумма расстояний постоянна, вне него растёт при удалении от отрезка.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="0"><legend>2. Первый ход</legend>
+<p class="strategy-question">На каком множестве сумма постоянна?</p>
+<label><input type="radio" name="strategy-plateau-1" value="0"> [−3; 1]</label>
+<label><input type="radio" name="strategy-plateau-1" value="1"> [−1; 3]</label>
+<label><input type="radio" name="strategy-plateau-1" value="2"> Только в двух точках −3 и 1</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Между двумя заданными точками сумма расстояний равна длине отрезка.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Для −3 ≤ x ≤ 1 сумма (1 − x) + (x + 3) = 4.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>3. Критические значения и ключевые условия</legend>
+<p class="strategy-question">Какой уровень критический?</p>
+<label><input type="radio" name="strategy-plateau-2" value="0"> a = 1</label>
+<label><input type="radio" name="strategy-plateau-2" value="1"> a = 3</label>
+<label><input type="radio" name="strategy-plateau-2" value="2"> a = 4</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Найдите расстояние между −3 и 1.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Минимум равен 4. При a = 4 подходит весь отрезок [−3; 1].</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="1"><legend>4. Полнота решения</legend>
+<p class="strategy-question">Когда ровно два различных решения?</p>
+<label><input type="radio" name="strategy-plateau-3" value="0"> a ≥ 4</label>
+<label><input type="radio" name="strategy-plateau-3" value="1"> a &gt; 4</label>
+<label><input type="radio" name="strategy-plateau-3" value="2"> a = 4</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>На критическом уровне решений бесконечно много.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a &lt; 4 решений нет, при a = 4 бесконечно много, при a &gt; 4 по одному с каждой стороны отрезка. Ответ: (4; +∞).</p></details>
+</fieldset>
+<div class="strategy-follow"><a href="#route-modules">Повторить нужный навык</a> · <a href="/ege-profil/part-two/index.html#lesson/param-modules">Перейти к другому условию</a> · <a href="#routes">Карта маршрутов</a></div>
+</details>
+<details class="strategy-case" id="strategy-radical"><summary><strong>5. Корень, замена и ограниченная парабола</strong></summary>
+<p class="strategy-task">Найдите все a, при которых √(x + 1) = x + a имеет ровно два различных действительных решения.</p>
+<fieldset class="strategy-step" data-answer="0"><legend>1. Выбор метода</legend>
+<p class="strategy-question">Какой метод сводит задачу к подсчёту пересечений?</p>
+<label><input type="radio" name="strategy-radical-0" value="0"> Замена t = √(x + 1), t ≥ 0</label>
+<label><input type="radio" name="strategy-radical-0" value="1"> Замена t = x без ограничений</label>
+<label><input type="radio" name="strategy-radical-0" value="2"> Деление на √(x + 1) без разбора нуля</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Новая переменная должна сохранять область определения и соответствие корней.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>t ≥ 0, x = t² − 1. Тогда a = 1 + t − t², число x равно числу допустимых t.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="1"><legend>2. Первый ход</legend>
+<p class="strategy-question">Какое ограничение нельзя терять после замены?</p>
+<label><input type="radio" name="strategy-radical-1" value="0"> t &gt; 0</label>
+<label><input type="radio" name="strategy-radical-1" value="1"> t ≥ 0</label>
+<label><input type="radio" name="strategy-radical-1" value="2"> t — любое действительное число</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Арифметический квадратный корень может равняться нулю.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>t = 0 соответствует x = −1 и допустимо. Каждому t ≥ 0 соответствует ровно один x.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>3. Критические значения и ключевые условия</legend>
+<p class="strategy-question">Какие уровни дают конец области и вершину параболы a = 1 + t − t²?</p>
+<label><input type="radio" name="strategy-radical-2" value="0"> 0 и 1</label>
+<label><input type="radio" name="strategy-radical-2" value="1"> 1/2 и 1</label>
+<label><input type="radio" name="strategy-radical-2" value="2"> 1 и 5/4</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>При t = 0 вычислите значение; вершина имеет t = 1/2.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>a(0) = 1, a(1/2) = 5/4. На [0;1/2] функция возрастает, далее строго убывает.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="1"><legend>4. Полнота решения</legend>
+<p class="strategy-question">При каких a ровно два различных решения?</p>
+<label><input type="radio" name="strategy-radical-3" value="0"> 1 &lt; a ≤ 5/4</label>
+<label><input type="radio" name="strategy-radical-3" value="1"> 1 ≤ a &lt; 5/4</label>
+<label><input type="radio" name="strategy-radical-3" value="2"> a &gt; 5/4</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>На уровне 1 есть t = 0 и t = 1; в вершине только одно t.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a &lt; 1 одна допустимая точка на убывающей ветви; при a = 1 две (0 и 1); при 1 &lt; a &lt; 5/4 две; при a = 5/4 одна; выше нет. Ответ: [1; 5/4).</p></details>
+</fieldset>
+<div class="strategy-follow"><a href="irrational.html">Повторить нужный навык</a> · <a href="graphic.html">Перейти к другому условию</a> · <a href="#routes">Карта маршрутов</a></div>
+</details>
+<details class="strategy-case" id="strategy-tangent"><summary><strong>6. Касание прямой и окружности</strong></summary>
+<p class="strategy-task">Найдите все a, при которых система x² + y² = 25, 3x + 4y = a имеет ровно одну пару решений (x; y).</p>
+<fieldset class="strategy-step" data-answer="0"><legend>1. Выбор метода</legend>
+<p class="strategy-question">Какой метод здесь особенно короткий?</p>
+<label><input type="radio" name="strategy-tangent-0" value="0"> Расстояние от центра окружности до прямой</label>
+<label><input type="radio" name="strategy-tangent-0" value="1"> Подставить произвольную точку окружности</label>
+<label><input type="radio" name="strategy-tangent-0" value="2"> Принять a за радиус</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Одна общая точка прямой и окружности означает касание.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Центр (0; 0), радиус 5. Прямая 3x + 4y − a = 0.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>2. Первый ход</legend>
+<p class="strategy-question">Каково расстояние от центра до прямой?</p>
+<label><input type="radio" name="strategy-tangent-1" value="0"> |a|</label>
+<label><input type="radio" name="strategy-tangent-1" value="1"> |a|/25</label>
+<label><input type="radio" name="strategy-tangent-1" value="2"> |a|/5</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Знаменатель формулы расстояния равен √(3² + 4²).</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>d = |−a|/√25 = |a|/5.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="1"><legend>3. Критические значения и ключевые условия</legend>
+<p class="strategy-question">Какие значения соответствуют касанию?</p>
+<label><input type="radio" name="strategy-tangent-2" value="0"> Только 25</label>
+<label><input type="radio" name="strategy-tangent-2" value="1"> −25 и 25</label>
+<label><input type="radio" name="strategy-tangent-2" value="2"> −5 и 5</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Решите |a|/5 = 5.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>|a| = 25, поэтому a = −25 или a = 25.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="0"><legend>4. Полнота решения</legend>
+<p class="strategy-question">Как обосновать полноту ответа?</p>
+<label><input type="radio" name="strategy-tangent-3" value="0"> При |a| &lt; 25 две точки, при |a| = 25 одна, при |a| &gt; 25 нет</label>
+<label><input type="radio" name="strategy-tangent-3" value="1"> Достаточно проверить a = 25</label>
+<label><input type="radio" name="strategy-tangent-3" value="2"> При |a| ≤ 25 всегда ровно одна точка</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Сравните расстояние с радиусом во всех трёх случаях.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Прямая пересекает окружность дважды, касается или не пересекает её в зависимости от d &lt; 5, d = 5, d &gt; 5. Ответ: {−25; 25}.</p></details>
+</fieldset>
+<div class="strategy-follow"><a href="#route-tangent">Повторить нужный навык</a> · <a href="/ege-profil/part-two/index.html#lesson/param-tangent">Перейти к другому условию</a> · <a href="#routes">Карта маршрутов</a></div>
+</details>
+<details class="strategy-case" id="strategy-branches"><summary><strong>7. Система с модулем: общая вершина</strong></summary>
+<p class="strategy-task">Найдите все a, при которых система x² + y² = 16, y = |x| + a имеет ровно три различные пары решений.</p>
+<fieldset class="strategy-step" data-answer="1"><legend>1. Выбор метода</legend>
+<p class="strategy-question">Как использовать симметрию?</p>
+<label><input type="radio" name="strategy-branches-0" value="0"> Исследовать обе ветви и всегда удваивать число точек</label>
+<label><input type="radio" name="strategy-branches-0" value="1"> Исследовать x ≥ 0, отражать точки x &gt; 0, точку x = 0 считать один раз</label>
+<label><input type="radio" name="strategy-branches-0" value="2"> Исследовать только x = 0</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Точки с x &gt; 0 образуют пары с x &lt; 0; ось симметрии — исключение.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Графики симметричны относительно оси Oy. Для нечётного числа точек нужна общая точка на оси.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="0"><legend>2. Первый ход</legend>
+<p class="strategy-question">Что получается на оси x = 0?</p>
+<label><input type="radio" name="strategy-branches-1" value="0"> a = −4 или a = 4</label>
+<label><input type="radio" name="strategy-branches-1" value="1"> a = 0</label>
+<label><input type="radio" name="strategy-branches-1" value="2"> a = −4√2 или a = 4√2</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>При x = 0 из второй формулы y = a, из первой y² = 16.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Для трёх решений одна из точек обязана лежать на оси; остаются ровно два кандидата a.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>3. Критические значения и ключевые условия</legend>
+<p class="strategy-question">Что проверить для остальных двух точек?</p>
+<label><input type="radio" name="strategy-branches-2" value="0"> Дискриминант без ограничений</label>
+<label><input type="radio" name="strategy-branches-2" value="1"> Только знак a</label>
+<label><input type="radio" name="strategy-branches-2" value="2"> Корни 2x² + 2ax + a² − 16 = 0 при x &gt; 0</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>На правой ветви y = x + a; x = 0 уже посчитан.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Подстановка даёт x² + (x + a)² = 16. Нужен ровно один строго положительный x, который даст пару симметричных точек.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="1"><legend>4. Полнота решения</legend>
+<p class="strategy-question">Какой ответ после проверки обоих кандидатов?</p>
+<label><input type="radio" name="strategy-branches-3" value="0"> a = ±4</label>
+<label><input type="radio" name="strategy-branches-3" value="1"> a = −4</label>
+<label><input type="radio" name="strategy-branches-3" value="2"> a = 4</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Подставьте оба значения в квадратное уравнение.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a = −4: 2x(x − 4) = 0, есть x = 0 и x = 4; отражение даёт x = −4. При a = 4: 2x(x + 4) = 0, на правой ветви только x = 0. Для любого другого a нет точки на оси, число решений чётное. Ответ: a = −4.</p></details>
+</fieldset>
+<div class="strategy-follow"><a href="#route-system">Повторить нужный навык</a> · <a href="/ege-profil/part-two/index.html#lesson/param-system">Перейти к другому условию</a> · <a href="#routes">Карта маршрутов</a></div>
+</details>
+<details class="strategy-case" id="strategy-restricted"><summary><strong>8. Плоскость XOA и концы отрезка</strong></summary>
+<p class="strategy-task">Найдите все a, при которых x² − 4x + 3 = a имеет ровно два различных решения на отрезке [0; 3].</p>
+<fieldset class="strategy-step" data-answer="1"><legend>1. Выбор метода</legend>
+<p class="strategy-question">Какой метод наглядно учитывает ограничение на x?</p>
+<label><input type="radio" name="strategy-restricted-0" value="0"> Смотреть дискриминант без отрезка</label>
+<label><input type="radio" name="strategy-restricted-0" value="1"> Исследовать параболу a = (x − 2)² − 1 только на [0; 3]</label>
+<label><input type="radio" name="strategy-restricted-0" value="2"> Подставить только x = 2</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Глобальное число корней и число корней на отрезке не совпадают.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>В плоскости (x,a) горизонталь пересекает две монотонные части параболы, но только внутри [0;3].</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="0"><legend>2. Первый ход</legend>
+<p class="strategy-question">Какие три точки определяют границы ветвей?</p>
+<label><input type="radio" name="strategy-restricted-1" value="0"> x = 0, 2, 3</label>
+<label><input type="radio" name="strategy-restricted-1" value="1"> x = −2, 0, 3</label>
+<label><input type="radio" name="strategy-restricted-1" value="2"> x = 0, 1, 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Нужны оба конца отрезка и вершина.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>Вершина x = 2, левая ветвь [0;2] убывает, правая [2;3] возрастает.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="2"><legend>3. Критические значения и ключевые условия</legend>
+<p class="strategy-question">Какие уровни a надо проверять?</p>
+<label><input type="radio" name="strategy-restricted-2" value="0"> 0 и 3</label>
+<label><input type="radio" name="strategy-restricted-2" value="1"> −1 и 3</label>
+<label><input type="radio" name="strategy-restricted-2" value="2"> −1, 0, 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>Вычислите значения функции в трёх точках.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>f(0)=3, f(2)=−1, f(3)=0.</p></details>
+</fieldset>
+<fieldset class="strategy-step" data-answer="1"><legend>4. Полнота решения</legend>
+<p class="strategy-question">Каков полный ответ?</p>
+<label><input type="radio" name="strategy-restricted-3" value="0"> −1 ≤ a &lt; 0</label>
+<label><input type="radio" name="strategy-restricted-3" value="1"> −1 &lt; a ≤ 0</label>
+<label><input type="radio" name="strategy-restricted-3" value="2"> −1 &lt; a ≤ 3</label>
+<button type="button" class="strategy-check" hidden>Проверить выбор</button>
+<p class="strategy-feedback" role="status"></p>
+<p class="strategy-hint" hidden>В вершине один корень, на уровне 0 второй корень лежит в правом конце отрезка.</p>
+<details class="strategy-explain"><summary>Разбор этого шага</summary><p>При a &lt; −1 корней нет, при a = −1 один; при −1 &lt; a ≤ 0 два; при 0 &lt; a ≤ 3 один; при a &gt; 3 нет. Ответ: (−1; 0].</p></details>
+</fieldset>
+<div class="strategy-follow"><a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23strategy#/parameter-methods/plane">Повторить нужный навык</a> · <a href="graphic.html">Перейти к другому условию</a> · <a href="#routes">Карта маршрутов</a></div>
+</details></div>
+<p>Это учебная практика, а не оценка письменного решения или экзаменационный результат. Прогресс мастерской в этой версии учитывается только до перезагрузки страницы; прежние результаты курса не изменяются.</p>
+</section>
+<script>
+(function(){
+  "use strict";
+  var root=document.getElementById("strategy");
+  var steps=Array.from(root.querySelectorAll(".strategy-step"));
+  var status=document.getElementById("strategy-status");
+  function refresh(){
+    var done=steps.filter(function(s){return s.dataset.checked==="1";});
+    var correct=done.filter(function(s){return s.dataset.correctNow==="1";});
+    status.textContent="Проверено шагов: "+done.length+" из "+steps.length+". Сейчас верно: "+correct.length+".";
+  }
+  root.querySelectorAll(".strategy-case").forEach(function(card){
+    var sequence=Array.from(card.querySelectorAll(".strategy-step"));
+    sequence.forEach(function(step,index){
+      var button=step.querySelector(".strategy-check");
+      var feedback=step.querySelector(".strategy-feedback");
+      var hint=step.querySelector(".strategy-hint");
+      button.hidden=false;
+      step.hidden=index!==0;
+      step.addEventListener("change",function(e){
+        if(!e.target.matches('input[type="radio"]'))return;
+        step.dataset.checked="";
+        step.dataset.correctNow="";
+        feedback.textContent="";
+        hint.hidden=true;
+        refresh();
+      });
+      button.addEventListener("click",function(){
+        var selected=step.querySelector("input:checked");
+        if(!selected){feedback.textContent="Сначала выберите вариант.";return;}
+        var right=selected.value===step.dataset.answer;
+        step.dataset.checked="1";
+        step.dataset.correctNow=right?"1":"0";
+        feedback.textContent=right?"Верно. Сверьте ход мысли с разбором.":"Пока неверно. Используйте подсказку и попробуйте ещё раз или откройте разбор.";
+        hint.hidden=right;
+        if(right)step.querySelector(".strategy-explain").open=true;
+        if(sequence[index+1])sequence[index+1].hidden=false;
+        refresh();
+      });
+    });
+  });
+  status.hidden=false;
+  refresh();
+})();
+</script>
+
   <h2>Главы</h2>
   <p class="gsub">База: каждое семейство уравнений — отдельная глава с живыми моделями.</p>
   <div class="grid" id="gChapters"><!-- seo-catalog-fallback:gChapters:start -->
