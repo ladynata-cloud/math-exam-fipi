@@ -97,6 +97,13 @@ test('the closest card avoids the primary route even in the small mixed-station 
       assert(selected && selected.near.id !== primary && selected.near.id !== source.id, source.id);
     }
   }
+  const sameAnswerPairs = scope.window.ProfilePracticeConnectionData.equalAnswers;
+  assert.equal(sameAnswerPairs.length,8);
+  for (const pair of sameAnswerPairs) for (const id of pair) {
+    const primary = withoutCards.choices(id).near.id;
+    assert(!pair.includes(withoutCards.choices(id,[primary]).near.id),id);
+  }
+  assert.equal(withoutCards.choices('p16-exponential-interval-1',['p16-exponential-interval-4']).near.id,'p16-exponential-interval-3');
   const anchor = 'optimal-choice/integer/2';
   assert.equal(course.choices(anchor).changed.id, 'new-transfer-16-2');
   stored.set('mathexam.part2.transfer.v1.new-transfer-16-2', JSON.stringify({baseDraft:'мой черновик'}));

@@ -667,7 +667,7 @@ window.ProfilePartTwoTransferCards = [
       target: "p2-15-line-plane", change: "Теперь одна из сторон угла — проекция прямой на плоскость. Сначала постройте её.",
       near: [3, 5, 5, 0, 3, 4], changed: [3, 3, 1, 0, 5, 2] },
     { family: "p2-18-similarity", skill: "Соответствие сторон и площадей подобных треугольников",
-      target: "p2-15-section-volume", change: "Похожие треугольники станут основанием и сечением тетраэдра. Сравните, как меняются площадь и объём.",
+      target: "p2-15-section-volume", change: "Подобные треугольники станут основанием и сечением тетраэдра. Сравните, как меняются площадь и объём.",
       near: [3, 2, 4, 1, 5, 2], changed: [2, 5, 0, 2, 4, 0] },
     { family: "p2-18-tangents", skill: "Касательные из одной точки и перпендикулярный радиус",
       target: "param-tangent", change: "Теперь прямая движется. Свяжите расстояние от центра до прямой с числом общих точек.",
@@ -762,7 +762,7 @@ window.ProfilePartTwoTransferCards = [
     { family: "oc/linear", skill: "Удельные затраты и предел дешёвого предприятия",
       target: "oc/capBudget", change: "Затраты станут квадратичными. Проверьте, как меняется стоимость дополнительного выпуска.",
       near: [1, 0, 0], changed: [1, 1, 0] },
-    { family: "oc/integer", skill: "Минимум затрат при целочисленном заказе",
+    { family: "oc/integer", skill: "Минимум затрат при неделимых изделиях и заданном заказе",
       target: "oc/fixed", change: "Теперь допустимы дробные выпуски. Определите, какие ограничения остаются при выборе минимума.",
       near: [1, 3, 1, 2], changed: [8, 5, 0, 2] },
     { family: "oc/integerBudget", skill: "Наибольший целый выпуск и минимальные затраты при нём",
@@ -777,14 +777,26 @@ window.ProfilePartTwoTransferCards = [
   ];
 
   const pairedChanges = {
-    'p14-trig-factors': 'Сравните два промежутка отбора для одного уравнения. У них разные правые границы.',
+    'p14-trig-factors': 'Сравните отбор корней для одного уравнения, когда правый конец включён и когда он исключён.',
     'p2-15-section-volume': 'Постройте сечение куба по пересечениям с рёбрами. Затем сдвиньте секущую плоскость и проверьте, какой стала фигура.',
     'p16-cancelled-hole': 'В числителе заменили один множитель. Сравните два множества решений с учётом исходного знаменателя.',
     'oc/integer': 'Сравните два предела мощности при одном неделимом заказе. Определите допустимые распределения для каждого предела.',
     'p2-18-altitude': 'В первом треугольнике прямой угол дан. Во втором угол требуется определить по высоте и двум отрезкам основания.',
-    'param-modules': 'Изменится граница промежутка для неизвестного. Заново посчитайте корни при разных значениях параметра.',
-    'numbers-extremum': 'Сначала найдите наибольшее произведение при фиксированной сумме. Затем учтите дополнительное условие на пару чисел.'
+    'param-modules': 'Правый конец полуинтервала включат. Заново посчитайте корни при разных значениях параметра.',
+    'numbers-extremum': 'Сначала найдите наибольшее произведение при фиксированной сумме. Затем учтите условие на остаток меньшего числа при делении на три.'
   };
 
-  root.ProfilePracticeConnectionData = {families, pairedChanges};
+  // These distinct source conditions have equal final answers within their family.
+  // Keep only the IDs: suggested links never need access to the mathematical key.
+  const equalAnswers = [
+    ["numbers-invariant-1", "numbers-invariant-2"],
+    ["p14-exponential-substitution-1", "p14-exponential-substitution-2"],
+    ["p14-log-domain-2", "p14-log-domain-6"],
+    ["p14-radical-check-1", "p14-radical-check-3"],
+    ["p14-radical-check-2", "p14-radical-check-5"],
+    ["p16-exponential-interval-1", "p16-exponential-interval-2"],
+    ["p16-radical-inequality-1", "p16-radical-inequality-3"],
+    ["p2-15-dihedral-1", "p2-15-dihedral-6"],
+  ];
+  root.ProfilePracticeConnectionData = {families, pairedChanges, equalAnswers};
 })(window);

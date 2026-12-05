@@ -38,6 +38,11 @@
     const data = root.ProfilePracticeConnectionData;
     if (!data) return null;
     const {families, pairedChanges} = data;
+    const sameAnswer = new Map();
+    for (const [first,second] of data.equalAnswers || []) {
+      sameAnswer.set(first,second);
+      sameAnswer.set(second,first);
+    }
 
     const byFamily = new Map();
     const tasks = new Map();
@@ -74,8 +79,11 @@
       const index = peers.indexOf(source);
       const allowed = row => row && row.id !== id && !excluded.includes(row.id);
       const closest = peers[rule.near[index]];
+      const alternatives = peers.filter(allowed);
+      const differentAnswer = row => row.id !== sameAnswer.get(id);
       const near = allowed(closest) ? closest :
-        peers.find(row => allowed(row) && !seen(row)) || peers.find(allowed) ||
+        alternatives.find(row => differentAnswer(row) && !seen(row)) || alternatives.find(row => !seen(row)) ||
+        alternatives.find(differentAnswer) || alternatives[0] ||
         peers.find(row => row.id !== id && row.id !== excluded[0]);
       const otherFamily = byFamily.get(rule.target) || [];
       const researched = otherFamily[rule.changed[index]];
