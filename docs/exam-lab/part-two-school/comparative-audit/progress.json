@@ -1,0 +1,14 @@
+{
+  "state": "starting",
+  "updated_at": "2026-12-05T18:06:01.895269+00:00",
+  "model": "claude-fable-5-2",
+  "authored_cases": 330,
+  "confirmed_responses": 0,
+  "usage": {},
+  "responses_by_role": {},
+  "failed_jobs": {},
+  "batches": 0,
+  "additional_token_target": 45082001,
+  "cutoff_utc": "2026-12-05T20:20:00Z",
+  "max_workers": 56
+}
