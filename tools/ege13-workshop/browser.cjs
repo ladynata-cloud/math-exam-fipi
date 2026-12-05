@@ -49,6 +49,15 @@ async function launch(){
   assert.ok(await page.locator('a[href="#route/quadratic"]').isVisible());
   await page.setViewportSize({width:320,height:680});await page.goto(origin+start+'#task/o2');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.setViewportSize({width:1280,height:800});await page.goto(origin+'/ege-profil/part-two/index.html#fipi/2027/13');await page.locator('a[href="../trigonometry/workshop/#map"]').click();assert.equal(new URL(page.url()).pathname,start);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    const home = page.locator('[data-mathexam-home-link]');
+    await home.scrollIntoViewIfNeeded();
+    const box = await home.boundingBox();
+    assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width + 1 && box.height >= 44, 'home link at ' + width);
+    assert.equal(await home.getAttribute('href'), '/');
+    await home.click({trial: true});
+  }
   const offline=await browser.newContext({javaScriptEnabled:false});const staticPage=await offline.newPage();await staticPage.goto(origin+'/ege-profil/trigonometry/');assert.ok(await staticPage.locator('a[href="workshop/#map"]').isVisible());await offline.close();
   assert.deepEqual(failures,[]);console.log('Chromium passed all 31 student flows, diagnosis, assisted progress, persisted proof, both public entries, legacy lesson links and mobile widths.');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
