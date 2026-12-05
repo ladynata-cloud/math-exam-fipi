@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "65a5234ef3198b213e75ef8cd5f279c8edd7459be71e9b387163129e14e5b781",
-      "afterSha256": "131d56e96eb9d484cc0a09929c70d85d490e763032de7ee4394fa4bbaabade70",
+      "beforeSha256": "d20a9df849d7537d65a81a73a1555b188cb41b37232926a0e0516e421e38bd4d",
+      "afterSha256": "ec85ec11edfebdfb1b740ef85830c15a76eb2571261abff4372fb67580dd1cad",
       "placement": "before-head-close",
-      "sourceSha": "7540e704d56c21b52b5256ae137eed75497eb450"
+      "sourceSha": "afff7506efa620e583d7e7b2a62472eaf5bb7fb6"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -7752,6 +7752,21 @@
         "sourceSha": "4d9f07ed74b10ab1ad65db823ed1474a33ae294b"
       },
       "reason": "Verified the course with 39 entry questions, seven argument checks and related practice after 330 exercises. Hosted page and classroom use the reviewed content versions."
+    },
+    {
+      "previousSourceSha": "7540e704d56c21b52b5256ae137eed75497eb450",
+      "sourceBaseSha": "afff7506efa620e583d7e7b2a62472eaf5bb7fb6",
+      "task": "docs/tasks/PART_TWO_SCHOOL_INTEGRATION_20261206.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "65a5234ef3198b213e75ef8cd5f279c8edd7459be71e9b387163129e14e5b781",
+        "afterSha256": "131d56e96eb9d484cc0a09929c70d85d490e763032de7ee4394fa4bbaabade70",
+        "placement": "before-head-close",
+        "sourceSha": "7540e704d56c21b52b5256ae137eed75497eb450"
+      },
+      "reason": "Reviewed the dated follow-ups, genuine cabinet form submissions, full circle captions and per-task practice on the hosted course and offline copies."
     }
   ],
   "coverageUpdates": [
