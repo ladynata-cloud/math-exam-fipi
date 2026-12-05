@@ -1442,6 +1442,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "Семантическое состояние урока, задания, ответа, шага, подсказки и модели. Личный прогресс вне комнаты."
+    },
+    {
+      "trainerId": "geometry-area-repair",
+      "file": "trainers/geometry-area-repair.html",
+      "title": "Площади фигур · работа над ошибками · 20 задач",
+      "group": "Геометрия / площади фигур",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Пять пошаговых модулей: выбранная задача, шаг, числовой ввод, выбор чертежа, проверка и подсказка; личные результаты изолированы."
     }
   ]
 }
