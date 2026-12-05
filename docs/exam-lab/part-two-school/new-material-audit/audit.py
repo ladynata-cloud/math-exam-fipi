@@ -38,8 +38,8 @@ def utc():
 def blind_roles(case):
     return ['blind-base', 'blind-change'] if case['kind'] == 'pair' else ['blind']
 
-def jobs_for(case):
-    return [case['id'] + '/' + role for role in [*blind_roles(case), 'math', 'pedagogy']]
+def jobs_for(case, roles=blind_roles):
+    return [case['id'] + '/' + role for role in [*roles(case), 'math', 'pedagogy']]
 
 def validate(data):
     fields = {'entry': ({'condition', 'question'}, {'accepted', 'explanation'}),
@@ -175,12 +175,14 @@ def git(*args, cwd=ROOT):
     return result.stdout.strip()
 
 class Ledger:
-    def __init__(self, root=ROOT, cases=None):
+    def __init__(self, root=ROOT, cases=None, *, branch=BRANCH, prefix=PREFIX, roles=blind_roles, version=VERSION):
         self.root=root
+        self.branch,self.prefix,self.roles,self.version=branch,prefix,roles,version
         self.cases=cases
         self.folder=root/'evidence'
         self.folder.mkdir(exist_ok=True)
-        self.spool=Path(git('rev-parse','--absolute-git-dir',cwd=root))/'wave3-response-spool'
+        spool_name='wave3-response-spool' if version==VERSION else version+'-response-spool'
+        self.spool=Path(git('rev-parse','--absolute-git-dir',cwd=root))/spool_name
         self.spool.mkdir(exist_ok=True)
     def checkpoint(self, rows, label):
         serial=1+max((int(p.name[:5]) for p in self.folder.glob('[0-9]*.jsonl.gz')),default=0)
@@ -189,8 +191,8 @@ class Ledger:
         atomic_write(path,gzip.compress(data,mtime=0))
         paths=[path]
         if self.cases is not None and label!='intent':
-            summary=report(self.cases,self.rows())
-            summary.update(protocol=VERSION, updated_at=utc(), cutoff_utc='2026-12-05T20:42:00Z')
+            summary=report(self.cases,self.rows(),self.roles)
+            summary.update(protocol=self.version, updated_at=utc(), cutoff_utc='2026-12-05T20:42:00Z')
             status=self.folder/'progress.json'
             atomic_write(status,(json.dumps(summary,ensure_ascii=False,indent=2)+'\n').encode())
             paths.append(status)
@@ -199,20 +201,20 @@ class Ledger:
         relative=[str(p.relative_to(self.root)) for p in paths]
         git('add','--',*relative,cwd=self.root)
         git('commit','-m','Record new-material research '+paths[0].stem,'--',*relative,cwd=self.root)
-        git('push','origin','HEAD:refs/heads/'+BRANCH,cwd=self.root)
+        git('push','origin','HEAD:refs/heads/'+self.branch,cwd=self.root)
     def sync(self):
-        if git('branch','--show-current',cwd=self.root) != BRANCH:
+        if git('branch','--show-current',cwd=self.root) != self.branch:
             raise RuntimeError('Execute requires the dedicated research branch')
-        if not git('rev-parse','--show-prefix',cwd=self.root).rstrip('/') == PREFIX:
+        if not git('rev-parse','--show-prefix',cwd=self.root).rstrip('/') == self.prefix:
             raise RuntimeError('Execute requires the isolated research folder')
-        git('fetch','origin','refs/heads/'+BRANCH,cwd=self.root)
+        git('fetch','origin','refs/heads/'+self.branch,cwd=self.root)
         git('merge','--ff-only','FETCH_HEAD',cwd=self.root)
         if git('rev-parse','HEAD',cwd=self.root) != git('rev-parse','FETCH_HEAD',cwd=self.root):
             # Resume a locally saved intent or result after an interrupted push only.
             paths=git('diff','--name-only','FETCH_HEAD..HEAD',cwd=self.root).splitlines()
-            if not paths or any(not p.startswith(PREFIX+'/evidence/') for p in paths):
+            if not paths or any(not p.startswith(self.prefix+'/evidence/') for p in paths):
                 raise RuntimeError('Unpublished non-evidence changes on research branch')
-            git('push','origin','HEAD:refs/heads/'+BRANCH,cwd=self.root)
+            git('push','origin','HEAD:refs/heads/'+self.branch,cwd=self.root)
         if git('status','--porcelain','--untracked-files=normal',cwd=self.root):
             raise RuntimeError('Research checkout must be clean')
     def rows(self):
@@ -271,28 +273,28 @@ def replay(cases, rows):
             held.add(intent['job'])
     return attempts,results,successes,held,paid,duplicates
 
-def plan(cases, prior):
+def plan(cases, prior, roles=blind_roles, builder=make_request, version=VERSION):
     attempts,results,successes,held,_,_=prior
     jobs=[]
     # Interleave complete families, so dependent expert reviews can proceed early.
     order=sorted(cases.values(), key=lambda case:(case['id'].split('-')[-1],case['number'],case['id']))
     for case in order:
-        previous={role:successes[case['id']+'/'+role] for role in blind_roles(case) if case['id']+'/'+role in successes}
-        for job in jobs_for(case):
+        previous={role:successes[case['id']+'/'+role] for role in roles(case) if case['id']+'/'+role in successes}
+        for job in jobs_for(case,roles):
             role=job.split('/')[1]
-            if job in successes or job in held or (role in ('math','pedagogy') and len(previous)!=len(blind_roles(case))):
+            if job in successes or job in held or (role in ('math','pedagogy') and len(previous)!=len(roles(case))):
                 continue
             old=[r for r in results.values() if r['job']==job]
             charged_attempts = sum(r['state']!='unsent' for r in old)
             attempt=charged_attempts+1
             if attempt>3:
                 continue
-            body=make_request(case,role,previous)
+            body=builder(case,role,previous)
             existing=[r for r in attempts.values() if r['job']==job]
             if any(r['request_sha256']!=digest(body) for r in existing):
                 raise ValueError('Payload changed for an existing job')
-            ids=[previous[r]['provider_id'] for r in blind_roles(case)] if role in ('math','pedagogy') else []
-            intent={'type':'intent','version':VERSION,'job':job,'number':case['number'],'kind':case['kind'],
+            ids=[previous[r]['provider_id'] for r in roles(case)] if role in ('math','pedagogy') else []
+            intent={'type':'intent','version':version,'job':job,'number':case['number'],'kind':case['kind'],
                     'try':attempt,'attempt_id':job.replace('/','--')+'--'+str(len(existing)+1),
                     'case_sha256':digest(case),'request_sha256':digest(body),'prior_ids':ids,
                     'requested_model':MODEL,'created_at':utc()}
@@ -316,21 +318,22 @@ def dispatch(spec,pacer,ledger,query=child_transport):
     atomic_write(ledger.spool/(intent['attempt_id']+'.json'),compact(row).encode())
     return row
 
-def report(cases,rows):
+def report(cases,rows,roles=blind_roles):
     attempts,outcomes,success,held,paid,dupes=replay(cases,rows)
-    return {'objects':len(cases),'planned_jobs':sum(len(jobs_for(c)) for c in cases.values()),
+    return {'objects':len(cases),'planned_jobs':sum(len(jobs_for(c,roles)) for c in cases.values()),
             'unique_successes':len(success),'success_by_role':dict(Counter(k.split('/')[1] for k in success)),
-            'fully_reviewed_objects':sum(all(j in success for j in jobs_for(c)) for c in cases.values()),
+            'fully_reviewed_objects':sum(all(j in success for j in jobs_for(c,roles)) for c in cases.values()),
             'unique_provider_ids':len(paid),'duplicate_provider_outcomes':dupes,'quarantined_jobs':sorted(held),
             'requests_with_terminal_state':dict(Counter(r['state'] for r in outcomes.values())),
             'outstanding_intents':sorted(set(attempts)-set(outcomes)),
             'usage':{t:sum((r.get('usage') or {}).get(t,0) for r in paid.values()) for t in TOKENS},
             'usage_missing':sum(not r.get('usage') for r in paid.values())}
 
-def run(cases,workers):
-    fd=open('/tmp/mathexam-fable-wave3-global.lock','a')
+def run(cases,workers,*,root=ROOT,branch=BRANCH,prefix=PREFIX,version=VERSION,
+        roles=blind_roles,builder=make_request,lockfile='/tmp/mathexam-fable-wave3-global.lock'):
+    fd=open(lockfile,'a')
     fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    ledger=Ledger(cases=cases)
+    ledger=Ledger(root,cases,branch=branch,prefix=prefix,roles=roles,version=version)
     ledger.sync()
     ledger.recover()
     pacer=Pacer(DEADLINE,9)
@@ -346,7 +349,7 @@ def run(cases,workers):
                     pacer.pause(max(0,datetime.fromisoformat(r['started_at']).timestamp()+9-time.time()))
             if any(r['state']=='blocked' for r in prior[1].values()):
                 break
-            batch=plan(cases,prior)[:workers]
+            batch=plan(cases,prior,roles,builder,version)[:workers]
             if not batch:
                 break
             ledger.checkpoint([b[0] for b in batch],'intent')
@@ -355,8 +358,8 @@ def run(cases,workers):
             ledger.checkpoint(records,'outcome')
             for row in records:
                 (ledger.spool/(row['attempt_id']+'.json')).unlink(missing_ok=True)
-            print(compact(report(cases,ledger.rows())),flush=True)
-    return report(cases,ledger.rows())
+            print(compact(report(cases,ledger.rows(),roles)),flush=True)
+    return report(cases,ledger.rows(),roles)
 
 def main():
     parser=argparse.ArgumentParser()
