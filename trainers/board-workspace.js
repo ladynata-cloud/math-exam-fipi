@@ -10,7 +10,12 @@
  }));
  panels.forEach(panel=>{
    panel.querySelector('[data-close-panel]').addEventListener('click',()=>panel.close());
-   panel.addEventListener('close',()=>{if(returnTo?.isConnected)returnTo.focus();});
+   panel.addEventListener('close',()=>{
+     // Native dialogs already restore focus. If the user has since moved into
+     // the trainer or another control, leave that newer focus in place.
+     const focused=document.activeElement;
+     if(returnTo?.isConnected&&(focused===document.body||panel.contains(focused)))returnTo.focus();
+   });
    panel.addEventListener('click',e=>{
      if(e.target!==panel)return;
      const r=panel.getBoundingClientRect();

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import navigatorPreservation from "../tools/public-navigator-preservation.cjs";
-import { exportStandalone } from "./trainer-download-offline.mjs";
+import { addPackageRoutes, exportStandalone } from "./trainer-download-offline.mjs";
 import { prepareGeometryFolder } from "./geometry-download-offline.mjs";
 import { adaptationIncludes, adaptationPanel, adaptationPrompt, downloadPaths, guideUrl, writeAdaptationFiles } from "./trainer-download-adaptation.mjs";
 
@@ -377,9 +377,14 @@ function prepareTrainer(entry) {
 
   const destDir = path.join(downloadsRoot, entry.slug);
   const pkgDir = path.join(tmpRoot, entry.slug);
-  removeDir(destDir);
-  removeDir(pkgDir);
   ensureDir(destDir);
+  // Published classroom handouts listed separately from the generated package
+  // have their own release cycle and must survive targeted and full builds.
+  const independentDownloads = new Set(entry.independentDownloads || []);
+  for (const name of fs.readdirSync(destDir)) {
+    if (!independentDownloads.has(name)) removeDir(path.join(destDir, name));
+  }
+  removeDir(pkgDir);
   ensureDir(pkgDir);
 
   if (entry.mode === "folder" && entry.sourceDir) {
@@ -394,7 +399,18 @@ function prepareTrainer(entry) {
 
   const htmlName = `${entry.slug}.html`;
   fs.writeFileSync(path.join(destDir, htmlName), cleanHtml, "utf8");
-  fs.writeFileSync(path.join(pkgDir, htmlName), cleanHtml, "utf8");
+  if (entry.packagePages?.length) {
+    const pages = [{ sourceHtml: entry.sourceHtml, file: htmlName }, ...entry.packagePages];
+    const routes = Object.fromEntries(pages.map(page => [page.sourceHtml, page.file]));
+    for (const page of entry.packagePages) {
+      const source = stripDownloadPanel(offlineHtml(repoPath(page.sourceHtml)).toString("utf8"));
+      const standalone = exportStandalone(root, source, page, entry.packageDependencies);
+      fs.writeFileSync(path.join(pkgDir, page.file), addPackageRoutes(standalone, routes), "utf8");
+    }
+    fs.writeFileSync(path.join(pkgDir, htmlName), addPackageRoutes(cleanHtml, routes), "utf8");
+  } else {
+    fs.writeFileSync(path.join(pkgDir, htmlName), cleanHtml, "utf8");
+  }
 
   if (entry.mode === "folder" && fs.existsSync(path.join(pkgDir, "index.html"))) {
     const folderIndex = path.join(pkgDir, "index.html");

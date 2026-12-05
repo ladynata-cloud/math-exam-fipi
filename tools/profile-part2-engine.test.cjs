@@ -662,3 +662,86 @@ test('new proof review preserves submit locking and whole-answer self-correction
 // The existing CI profile driver invokes H02 contract and mandatory native gates.
 require('./profile-fipi-2027-contract.test.cjs');
 require('./profile-fipi-2027-browser.cjs');
+
+test('stereometry route map links all six existing methods and diagnosis is non-credit',async()=>{
+ const dom=await boot('fipi/2027/14'),w=dom.window,d=w.document;
+ try {
+  const ids=['p2-15-projection','p2-15-line-plane','p2-15-dihedral','p2-15-section-volume','p2-15-distance','p2-15-coordinate-angle'];
+  const cards=Array.from(d.querySelectorAll('[data-stereo-route]'));
+  assert.deepEqual(cards.map(c=>c.dataset.stereoRoute),ids);
+  assert(!Array.from(d.querySelectorAll('h2')).some(h=>h.textContent==='Проверка без подсказок'),'legacy generic panel must not recommend used tasks as new');
+  const before=Object.keys(w.localStorage).map(k=>[k,w.localStorage.getItem(k)]);
+  for(const id of ids){
+   const l=bank.find(l=>l.id===id),card=d.querySelector('[data-stereo-route="'+id+'"]');
+   assert(l);
+   assert(card.querySelector('a[href="#lesson/'+id+'"]'));
+   assert(card.querySelector('a[href="#task/'+l.tasks[0].id+'/guided"]'));
+   assert(card.querySelector('a[href="#task/'+l.tasks[3].id+'/independent"]'));
+  }
+  const form=d.getElementById('stereo-diagnostic-form');
+  assert.equal(form.querySelectorAll('fieldset').length,6);
+  form.querySelector('[name="stereo-q-0"][value="0"]').checked=true;
+  form.querySelector('[name="stereo-q-1"][value="0"]').checked=true;
+  form.dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+  const result=d.getElementById('stereo-diagnostic-result');
+  assert.match(result.textContent,/Верно: 1 из 6 · ошибок: 1 · пропущено: 4/);
+  assert(result.querySelector('a[href="#lesson/p2-15-projection"]'));
+  assert.deepEqual(Object.keys(w.localStorage).map(k=>[k,w.localStorage.getItem(k)]),before);
+  [1,0,2,1,2,0].forEach((value,i)=>{form.querySelector('[name="stereo-q-'+i+'"][value="'+value+'"]').checked=true;});
+  form.dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+  assert.match(result.textContent,/Верно: 6 из 6 · ошибок: 0 · пропущено: 0/);
+  assert.match(result.textContent,/ещё не означает готовность к полному доказательству/);
+  assert.deepEqual(Object.keys(w.localStorage).map(k=>[k,w.localStorage.getItem(k)]),before);
+  await go(w,'lesson/p2-15-dihedral');
+  const prep=d.querySelector('[aria-label="Маршрут стереометрии"]');
+  assert(prep.querySelector('a[href="#lesson/p2-15-projection"]'));
+  assert(prep.querySelector('a[href="#fipi/2027/14"]'));
+  await go(w,'fipi/2027/15');
+  assert(!d.getElementById('stereo-route-map'));
+  assert(Array.from(d.querySelectorAll('h2')).some(h=>h.textContent==='Проверка без подсказок'),'other exam topics keep generic practice');
+ }finally{w.close();}
+});
+
+test('stereometry map does not label a used independent condition as new',async()=>{
+ const dom=await boot('fipi/2027/14'),w=dom.window,d=w.document;
+ try {
+  const lesson=bank.find(l=>l.id==='p2-15-projection'),tasks=lesson.tasks.slice(3);
+  await w.ProfilePartTwoApp.store.patch(tasks[0].id,r=>{r.drafts.proof='Черновик';});
+  await w.ProfilePartTwoApp.render();await settle(w);
+  let card=d.querySelector('[data-stereo-route="p2-15-projection"]');
+  assert(card.querySelector('a[href="#task/'+tasks[1].id+'/independent"]').textContent.includes('Новое условие'));
+  for(const task of tasks)await w.ProfilePartTwoApp.store.patch(task.id,r=>{r.helped=true;});
+  await w.ProfilePartTwoApp.render();await settle(w);
+  card=d.querySelector('[data-stereo-route="p2-15-projection"]');
+  assert.match(card.textContent,/Выбрать условие для повторения/);
+  assert.doesNotMatch(card.textContent,/Новое условие без подсказок/);
+ }finally{w.close();}
+});
+
+test('a dated successful final survives bounded history, legacy reads, later edits and duplicate submissions',async t=>{
+ const oldDate=Date.UTC(2026,8,7),day=86400000;
+ t.mock.timers.enable({apis:['Date'],now:oldDate+10*day});
+ const storage=memory(),state=api.create(storage),id='archive-one',key=api.PREFIX+id;
+ const old=state.read(id);delete old.lastCorrectFinalAt;
+ const submission=(at,kind,correct)=>({id:String(at),kind,answers:['1'],correct,helped:false,at});
+ old.attempts=[submission(oldDate-1,'final',false),submission(oldDate,'final',true),submission(oldDate+day,'step',true)];
+ Object.assign(old,{attemptCount:3,completed:true,wrong:1,updatedAt:oldDate+9*day});
+ const serialized=JSON.stringify(old);storage.setItem(key,serialized);
+ assert.equal(state.read(id).lastCorrectFinalAt,oldDate);
+ assert.equal(storage.getItem(key),serialized,'opening the map does not rewrite older work');
+ await state.patch(id,r=>{r.drafts.proof='Поздний комментарий';});
+ assert.equal(JSON.parse(storage.getItem(key)).lastCorrectFinalAt,oldDate);
+ const attempt=correct=>state.attempt(id,{kind:'final',answers:[correct?'1':'0'],correct,mode:'independent',openFinal:true,saveFinalDraft:true});
+ for(let i=0;i<61;i++)await attempt(false);
+ let saved=api.create(storage).read(id);
+ assert.equal(saved.attempts.length,60);assert(!saved.attempts.some(a=>a.kind==='final'&&a.correct));
+ assert.equal(saved.lastCorrectFinalAt,oldDate);assert.equal(saved.attemptCount,64);
+ const later=oldDate+20*day;t.mock.timers.setTime(later);await attempt(true);
+ t.mock.timers.setTime(later+day);await attempt(true);
+ saved=api.create(storage).read(id);
+ assert.equal(saved.lastCorrectFinalAt,later);assert.equal(saved.attempts.at(-1).at,later);assert.equal(saved.attemptCount,65);
+ // If the only success had already left an old trace, completion or edit times cannot recover its date.
+ const lost={...old,taskId:'archive-lost',attempts:[submission(oldDate+day,'step',true)]};
+ storage.setItem(api.PREFIX+'archive-lost',JSON.stringify(lost));
+ assert.equal(state.read('archive-lost').lastCorrectFinalAt,0);
+});

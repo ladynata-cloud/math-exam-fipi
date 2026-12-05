@@ -1,6 +1,6 @@
 {
   "stage": "8",
-  "updated": "2026-11-28",
+  "updated": "2026-12-05",
   "notes": "Этап 8 добавляет курс «Делимость, остатки и инварианты» и 186 карточек «Сечения с нуля».",
   "trainers": [
     {
@@ -142,6 +142,9 @@
       "downloadHtml": "/downloads/trainers/long-division-stepwise/long-division-stepwise.html",
       "prompt": "/downloads/trainers/long-division-stepwise/long-division-stepwise-deepseek-prompt.md",
       "package": "/downloads/trainers/long-division-stepwise/long-division-stepwise-package.zip",
+      "independentDownloads": [
+        "zero-in-quotient-student.zip"
+      ],
       "inlineAssets": [
         "/trainers/oge-basics/multiplication-division/division-guided.css",
         "/trainers/oge-basics/multiplication-division/decimal-shift.css",
@@ -747,6 +750,106 @@
       "mode": "single",
       "assets": [],
       "public": true,
+      "packageDependencies": {
+        "/ege-profil/skill-map.js": [
+          "/ege-profil/exam-map.js"
+        ]
+      },
+      "packagePages": [
+        {
+          "sourceHtml": "/ege-profil/part-two/planimetry-school.html",
+          "file": "planimetry-school.html",
+          "inlineAssets": []
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/planimetry-t17.html",
+          "file": "planimetry-proof.html",
+          "inlineAssets": [
+            "/ege-profil/exam-map.js",
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js"
+          ]
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/parameters-18/index.html",
+          "file": "parameters-18.html",
+          "inlineAssets": [
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js"
+          ]
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/numbers-t19.html",
+          "file": "numbers-t19.html",
+          "inlineAssets": [
+            "/ege-profil/exam-map.js",
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js"
+          ]
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/parameters-18/intro.html",
+          "file": "parameters-intro.html",
+          "inlineAssets": [
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js",
+            "/ege-profil/trainers/parameters-18/number-input.js"
+          ]
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/parameters-18/linear.html",
+          "file": "parameters-linear.html",
+          "inlineAssets": [
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js",
+            "/ege-profil/trainers/parameters-18/number-input.js"
+          ]
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/parameters-18/quadratic.html",
+          "file": "parameters-quadratic.html",
+          "inlineAssets": [
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js",
+            "/ege-profil/trainers/parameters-18/number-input.js"
+          ]
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/parameters-18/fractional.html",
+          "file": "parameters-fractional.html",
+          "inlineAssets": [
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js",
+            "/ege-profil/trainers/parameters-18/number-input.js"
+          ]
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/parameters-18/irrational.html",
+          "file": "parameters-irrational.html",
+          "inlineAssets": [
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js",
+            "/ege-profil/trainers/parameters-18/number-input.js"
+          ]
+        },
+        {
+          "sourceHtml": "/ege-profil/trainers/parameters-18/graphic.html",
+          "file": "parameters-graphic.html",
+          "inlineAssets": [
+            "/ege-profil/skill-map.css",
+            "/ege-profil/skill-map-data.js",
+            "/ege-profil/skill-map.js"
+          ]
+        }
+      ],
       "inlineAssets": [
         "/ege-profil/exam-map.js",
         "/ege-profil/part-two/style.css",
@@ -766,7 +869,13 @@
         "/ege-profil/part-two/equation-fields.js",
         "/ege-profil/part-two/equation-investigations-data.js",
         "/ege-profil/part-two/equation-investigations.js",
-        "/ege-profil/part-two/app.js"
+        "/ege-profil/part-two/optimal-choice.js",
+        "/ege-profil/part-two/transfer-practice-data.js",
+        "/ege-profil/part-two/transfer-practice.js",
+        "/ege-profil/part-two/app.js",
+        "/ege-profil/part-two/radical-substitution.css",
+        "/ege-profil/part-two/radical-substitution-data.js",
+        "/ege-profil/part-two/radical-substitution.js"
       ],
       "offlineOmitAssets": [],
       "adaptation": {
@@ -782,7 +891,7 @@
           "В задачах на экстремум проверь отдельно существование примера и невозможность лучшего результата. Проверка чисел не подтверждает письменное доказательство.",
           "Пустой или нераспознанный ответ сохраняется без математической попытки. Осмысленный неверный ответ учитывается; исправление формата не сбрасывает ранее использованную помощь. Проверь итоговую форму и текущий шаг."
         ],
-        "limit": "Встроенные модели работают локально. Отдельный атлас графиков, другие курсы и связанный переход обратно к заданию доступны на сайте."
+        "limit": "Откройте ege-profil-part-two.html. В ZIP кнопка «Не хватает основы» ведёт к диагностике №17, №18 и №19 и обратно к задачам. Оставьте HTML-файлы рядом в распакованной папке. В одиночном HTML открывается первое условие по шагам. Отдельный атлас графиков и другие курсы доступны на сайте."
       },
       "downloadHtml": "/downloads/trainers/ege-profil-part-two/ege-profil-part-two.html",
       "prompt": "/downloads/trainers/ege-profil-part-two/ege-profil-part-two-deepseek-prompt.md",

@@ -190,7 +190,41 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
     assert.deepEqual(lesson.tasks.slice(6).map(task => task.id),
       lesson.exam === 14 ? [`${lesson.id}-7`, `${lesson.id}-8`] : []);
   }
-  const preservedPartTwo = partTwo.map(lesson => ({ ...lesson, tasks: lesson.tasks.slice(0, 6) }));
+  const preservedPartTwo = partTwo.map(lesson => ({ ...lesson, tasks: plain(lesson.tasks.slice(0, 6)) }));
+  // Seal the six reflowed unit-circle diagrams, then restore only their former
+  // viewport and caption markup for both historical full-bank digests below.
+  const circles = preservedPartTwo.find(lesson => lesson.id === 'p14-circle-selection').tasks;
+  assert.equal(digest(circles.map(task => [task.id, task.diagram])), '6192ae77332f657d5c6fdf2812b7a3a3153748c4fe93cb7983dc7415720717d1');
+  for (const task of circles) {
+    task.diagram = task.diagram.replace('viewBox="0 0 300 270"', 'viewBox="0 0 300 240"')
+      .replace('<text><tspan x="12" y="239">Уровень дан в условии; </tspan><tspan x="12" y="260">углы найдите точно.</tspan></text>',
+        '<text x="12" y="235">Уровень дан в условии; углы найдите точно.</text>');
+  }
+  // Five inequality lessons now offer an additional whole-set answer field.
+  // Seal the new fields, then check every legacy field against the original digest.
+  const inequalityIds = ['p16-repeated-root', 'p16-exponential-interval', 'p16-fixed-log',
+    'p16-variable-base', 'p16-radical-inequality'];
+  const openFields = [];
+  for (const id of inequalityIds) {
+    const lesson = preservedPartTwo.find(item => item.id === id);
+    lesson.tasks = lesson.tasks.map(({ independentFinal, ...existing }) => {
+      openFields.push([existing.id, independentFinal]);
+      return existing;
+    });
+  }
+  assert.equal(openFields.length, 30);
+  assert.equal(digest(openFields), '25495db7c8cb467fb760cded5cc43d8cff1deb5ef687534fdc5b591bba579043');
+  // These six first moves now prompt a written constraint without supplying it.
+  // Restore only the old prompt suffix for the frozen historical bank digests.
+  const substitutions = preservedPartTwo.find(lesson => lesson.id === 'p14-exponential-substitution');
+  substitutions.tasks = substitutions.tasks.map(task => {
+    const [first, ...rest] = task.steps;
+    const base = task.meta.base === 0.5 ? '1/2' : String(task.meta.base);
+    const question = 'В замене t = (' + base + ')ˣ какое ограничение на t?';
+    assert.equal(first.prompt, question + ' Запишите его неравенством.');
+    assert.deepEqual(first.answers, ['>0', 't>0', 't > 0']);
+    return { ...task, steps: [{ ...first, prompt: question + ' Введите >0.' }, ...rest] };
+  });
   // №13 corrects one theory paragraph: cancellation requires a nonzero divisor.
   // Check the new wording, then reconstruct the exact earlier bank for the two historical digests.
   const factors = preservedPartTwo.find(lesson => lesson.id === 'p14-trig-factors');
@@ -227,6 +261,59 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
   example.explanation = 'Стрелки лежат на параллельных прямых, но направлены в противоположные стороны.';
   example.steps.at(-1).why = example.explanation;
   assert.equal(digest(earlierStart), 'c60b1e343d35b0039601e5e41d8a3862537807adb0d1c64c6cc671a2f5211d9b');
+
+  // The new entrance questions use the same tasks. Verify their visible copy
+  // and diagram-help flags before comparing the whole bank to the old seal.
+  const entranceCopy = require('./fixtures/profile-part-two-entry-copy.json');
+  assert.equal(entranceCopy.length, 84);
+  assert.equal(digest(entranceCopy), 'dc0ec9da2ecc3ef71baac1acb9e57d7c348d26e571532897d3fd3d8311d738bf');
+  const knownTasks = new Map(preservedPartTwo.flatMap(lesson => lesson.tasks.map(task => [task.id, task])));
+  const visibleCopy = entranceCopy.map(([id, path, previous]) => {
+    assert(['prompt', 'steps.0.prompt', 'steps.0.hint', 'entryCondition', 'diagramIsEntryHint'].includes(path));
+    const parts = path.split('.');
+    const key = parts.pop();
+    const parent = parts.reduce((object, part) => object[part], knownTasks.get(id));
+    assert(Object.hasOwn(parent, key), id + '.' + path);
+    const current = parent[key];
+    if (previous === null) {
+      assert(['entryCondition', 'diagramIsEntryHint'].includes(key));
+      delete parent[key];
+    } else {
+      parent[key] = previous;
+    }
+    return [id, path, current];
+  });
+  assert.equal(digest(visibleCopy), 'fa49e1eaa4f355da0ff8d4b2002d64d551d2a88c2492236b38e7ebb0bf76a505');
+
+  // Seal all 66 approved changes of worked text and reconstruct the earlier
+  // bank. Only these lesson-specific paths may be restored from the fixture.
+  const approvedCopy = require('./fixtures/profile-part-two-school-reviewed-copy.json');
+  assert.equal(digest(approvedCopy), 'ddd640a46838d3b12c19e7c2141e4a37fcbcccbe5f31d0b58cedf05490f0f1de');
+  const pathsForLesson = {
+    'param-linear': ['steps.0.hint', 'steps.1.hint'],
+    'param-positive-roots': ['steps.2.hint'],
+    'param-system': ['proof.criteria.2', 'solution.3'],
+    'numbers-counterexample': ['steps.0.hint'],
+    'numbers-invariant': ['steps.0.hint', 'steps.2.hint'],
+    'numbers-diophantine': ['steps.1.hint', 'steps.2.hint', 'steps.2.prompt']
+  };
+  const restoredIds = [];
+  for (const [lessonId, permitted] of Object.entries(pathsForLesson)) {
+    const lesson = preservedPartTwo.find(item => item.id === lessonId);
+    assert.equal(lesson.tasks.length, 6, lessonId);
+    for (const task of lesson.tasks) {
+      const edits = approvedCopy[task.id];
+      assert.deepEqual(Object.keys(edits).sort(), permitted, task.id);
+      for (const [field, [before, after]] of Object.entries(edits)) {
+        const keys = field.split('.');
+        const parent = keys.slice(0, -1).reduce((value, key) => value[key], task);
+        assert.equal(parent[keys.at(-1)], after, `${task.id}.${field}`);
+        parent[keys.at(-1)] = before;
+      }
+      restoredIds.push(task.id);
+    }
+  }
+  assert.deepEqual(Object.keys(approvedCopy).sort(), restoredIds.sort());
 
   // Accepted H04 adds explicit answerFormat descriptors without changing the
   // mathematical bank. Preserve its full snapshot from main 1469ad50 as well

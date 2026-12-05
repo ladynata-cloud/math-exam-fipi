@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Вторая часть ЕГЭ · совместный разбор</title>
+  <link rel="canonical" href="https://mathexam.space/ege-profil/part-two/">
+  <link rel="stylesheet" href="../ege-profil/part-two/style.css?v=20261206-fa9be9a7913b">
+  <style>
+    body {padding:1rem; max-width:62rem; margin:auto}
+    #standalone a {display:inline-flex;align-items:center;min-height:44px;vertical-align:middle}
+    label {display:block; margin:.75rem 0 .3rem; font-weight:650}
+    select,input,textarea {font:inherit; max-width:100%; padding:.45rem}
+    select, textarea, input[type=text] {width:100%}
+    #common > h2 {overflow-wrap:anywhere}
+    #transfer-room {overflow-wrap:anywhere} #transfer-room textarea {box-sizing:border-box}
+    svg {max-width:100%; height:auto} #figure svg {max-height:23rem}
+    [hidden] {display:none!important} .stage-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.8rem 0}
+  </style>
+  <script defer src="board-bridge.js"></script>
+  <script defer src="../ege-profil/exam-map.js"></script>
+  <script defer src="../ege-profil/part-two/content-algebra.js?v=20261206-7513e88d347f"></script>
+  <script defer src="../ege-profil/part-two/equation-fields.js"></script>
+  <script defer src="../ege-profil/part-two/content-geometry.js?v=20261206-265ad5c00dd8"></script>
+  <script defer src="../ege-profil/part-two/content-models.js?v=20261206-5f6b4e0c9693"></script>
+  <script defer src="../ege-profil/part-two/content-finance.js?v=20261206-618e1bdd6969"></script>
+  <script defer src="../ege-profil/start/checks.js?v=20261114-numeric-domain"></script>
+  <script defer src="../ege-profil/part-two/state.js?v=20261206-59f92dc9f0c1"></script>
+  <script defer src="../ege-profil/part-two/models.js?v=20261206-801acfa6debd"></script>
+  <script defer src="../ege-profil/part-two/optimal-choice.js?v=20261206-a605da81a96f"></script>
+  <script defer src="../ege-profil/part-two/board-task-methods.js?v=20261206-a2e27e8f6cc4"></script>
+  <script defer src="../ege-profil/part-two/transfer-practice-data.js?v=20261206-68d75562bd90"></script>
+  <script defer src="../ege-profil/part-two/transfer-practice.js?v=20261206-9a60cbab619e"></script>
+  <script defer src="../ege-profil/part-two/board-workshop.js?v=20261206-5714ca90cc79"></script>
+</head>
+<body>
+<main>
+  <h1>Вторая часть ЕГЭ · совместный разбор</h1>
+  <p id="standalone"><a href="trainer-board.html?trainer=ege-part-two-workshop.html">Открыть на общей доске</a> · <a href="/" target="_self" data-mathexam-home-link aria-label="Главная MathExam">Главная MathExam</a></p>
+  <label for="exam">Направление</label><select id="exam"></select>
+  <label for="lesson">Тема</label><select id="lesson"></select>
+  <label for="task">Условие</label><select id="task"></select>
+  <div id="transfer-picker" hidden><label for="transfer-select">Проба с изменённым условием</label><select id="transfer-select"></select>
+    <button type="button" id="transfer-return" hidden>Вернуться к этой пробе</button></div>
+  <section id="transfer-room" hidden aria-label="Проба с изменённым условием"></section>
+  <section id="comparison" class="panel" aria-label="Выбор первого хода" hidden></section>
+  <div id="first-draft"><label for="first-move">Как начать решение?</label><textarea id="first-move" rows="2" maxlength="480"></textarea></div>
+  <section id="specialized" hidden></section>
+  <section id="common" class="panel"><h2 id="title"></h2><div id="prompt"></div><div id="figure"></div><p id="caption"></p>
+    <section id="recovery" hidden aria-label="Разбор первого хода"></section>
+    <h3 id="step-title"></h3><div id="step-prompt"></div>
+    <div class="stage-actions" id="construction"></div><p id="choice-feedback" role="status"></p>
+    <label for="answer">Ответ на шаг</label><input type="text" maxlength="240" autocomplete="off" id="answer">
+    <div class="stage-actions">
+      <button type="button" id="prev">Предыдущий шаг</button>
+      <button type="button" id="hint" aria-controls="hint-text">Подсказка</button>
+      <button type="button" id="next">Следующий шаг</button>
+    </div>
+    <p id="hint-text" hidden></p>
+    <label for="proof">Общее письменное решение</label>
+    <textarea id="proof" rows="4" maxlength="3200"></textarea>
+    <p>Ответ и обоснование обсуждаются с преподавателем. Для второго чертежа добавьте лист кнопкой «+» на доске.</p>
+  </section>
+  <section class="panel" id="lab"><button type="button" id="model-toggle" aria-controls="model">Исследовать модель темы</button>
+    <div id="model" hidden><h2 id="model-title"></h2><p id="model-question"></p><label id="model-label" for="parameter"></label>
+      <input id="parameter" type="range"><div id="scene"></div><p id="summary"></p></div>
+  </section>
+</main>
+</body></html>

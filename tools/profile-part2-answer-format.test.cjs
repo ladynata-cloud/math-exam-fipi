@@ -47,7 +47,7 @@ test('every authored answer alias is recognized by its declared type without cha
   }
  }
  assert.equal(bank.flatMap(lesson=>lesson.tasks).filter(task=>!task.equationAnswer).length,252,'H04 preserves its complete condition bank');
- assert.equal(fields,1364);assert(aliases>fields);
+ assert.equal(fields,1364 + 5 * 6);assert(aliases>fields);
 });
 
 test('recognition accepts meaningful wrong values by field type, independent of the answer key',()=>{
@@ -75,6 +75,33 @@ test('recognition accepts meaningful wrong values by field type, independent of 
  for(const [answerFormat,value] of [['constraint','t><0'],['parameter-set','a>'],['parameter-set','a><2'],['root-set','1;'],['root-set','1;1/0'],['interval-set','[−∞;2)'],['interval-set','(2;∞)∪']]){
   assert(!api.recognize({answerFormat,answers:[],excluded:answerFormat==='root-set'?7:undefined},value,checker).recognized,answerFormat+' invalid '+value);
  }
+});
+
+test('a reversed strict zero bound is accepted as a first entry response and a guided step',async()=>{
+ const lesson=bank.find(item=>item.id==='p14-exponential-substitution');
+ const task=lesson.tasks[0],field=task.steps[0];
+ for(const correct of ['0<t','0 < t','0/4 < t','t > −0,00','>0.0']){
+  assert(api.recognize(field,correct,checker).recognized,correct);
+  assert(api.matches(field.answers,correct,checker),correct);
+ }
+ for(const wrong of ['0≤t','0>t','t>=0','t<0','0.0000000000001<t','0/0<t','0<t<1']){
+  assert(!api.matches(field.answers,wrong,checker),wrong);
+ }
+ const dom=await boot('map'),w=dom.window;
+ try{
+  const skill=w.document.querySelector('#start-skill');
+  skill.value=lesson.id;skill.dispatchEvent(new w.Event('change',{bubbles:true}));
+  w.document.querySelector('[data-start="probe"]').click();
+  const form=w.document.querySelector('[data-probe-form]');
+  const answer=form.querySelector('input');answer.value='0 < t';answer.dispatchEvent(new w.Event('input',{bubbles:true}));
+  form.dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+  await settle(w);
+  const record=w.ProfilePartTwoApp.store.read(task.id);
+  assert.deepEqual(JSON.parse(JSON.stringify(record.entryProbe.first)),{value:'0 < t',correct:true,helped:false});
+  w.location.hash='task/'+task.id+'/guided';await new Promise(resolve=>setTimeout(resolve,0));await w.ProfilePartTwoApp.render();await settle(w);
+  input(w,'step-answer','0 < t');await submit(w,'step-form');
+  assert.deepEqual(Array.from(w.ProfilePartTwoApp.store.read(task.id).solvedSteps),[0]);
+ }finally{w.close();}
 });
 
 test('ordinary final format errors preserve drafts and leave the first meaningful attempt available',async()=>{

@@ -122,5 +122,408 @@
     root.addEventListener?.('storage',storageChange);draw();
     return()=>{active=false;root.removeEventListener?.('storage',storageChange);container.innerHTML='';};
   }
-  const api={labs,evaluate,scene,createStore,mount};root.ProfilePartTwoLabs=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+function geometryVertices(svg){
+ const vertices=new Map();
+ for(const label of svg.querySelectorAll('circle + text')){
+  const dot=label.previousElementSibling;
+  vertices.set(label.textContent,[Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))]);
+ }
+ return vertices;
+}
+
+function trapezoidProjectionPart(task,value,checker){
+ if(task.meta?.kind!=='cyclic')return null;
+ const {a,b}=task.meta;
+ const matches=answer=>root.ProfilePartTwoState.matches([answer],value,checker);
+ return matches((a-b)/2)?'side':matches(b)?'upper':null;
+}
+
+function trapezoidProjectionRepair(form,original,part,focus,room={}){
+ const doc=form.ownerDocument;
+ const svg=original.cloneNode(true);
+ const points=geometryVertices(svg),[ax,ay]=points.get('A'),[cx,cy]=points.get('C');
+ const [bx]=points.get('B');
+ svg.setAttribute('viewBox',[ax-22,cy-30,bx-ax+47,ay-cy+60].join(' '));
+ const offsets={A:[-10,20],H:[-6,20],B:[4,20],D:[-8,-8],C:[4,-8]};
+ for(const caption of svg.querySelectorAll('text')){if(!points.has(caption.textContent))caption.remove();}
+ for(const label of svg.querySelectorAll('circle + text')){
+  const name=label.textContent,[x,y]=points.get(name),[dx,dy]=offsets[name];
+  label.setAttribute('x',x+dx);label.setAttribute('y',y+dy);label.setAttribute('font-size','19');
+ }
+ const legend=doc.createElement('legend'),box=doc.createElement('fieldset');
+ box.id='trapezoid-projection-repair';box.dataset.part=part;
+ legend.textContent='Разберите проекцию диагонали';legend.tabIndex=-1;
+ const prompt=doc.createElement('p');
+ const cornerMistake=part==='side';
+ prompt.textContent=cornerMistake?'Введённая длина равна AH — проекции боковой стороны AD. В какую точку на AB проецируется конец C диагонали AC?':'Введённая длина равна CD. Опустим из C перпендикуляр CK на AB. Какую точку пройдём между A и K?';
+ const picture=doc.createElement('div');picture.className='diagram';
+ picture.append(svg);
+ const actions=doc.createElement('div');actions.className='actions';
+ const note=doc.createElement('p');note.setAttribute('role','status');
+ const back=doc.createElement('button');back.type='button';back.className='quiet';
+ back.textContent='Ввести длину проекции';
+ back.addEventListener('click',()=>form.querySelector('input').focus());
+ box.append(legend,prompt,picture,actions,note);form.after(box);
+ const layer=svg.ownerDocument.createElementNS(svg.namespaceURI,'g');
+ svg.insertBefore(layer,svg.querySelector('circle'));
+ function shape(type,attrs){
+  const node=doc.createElementNS(svg.namespaceURI,type);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  layer.append(node);return node;
+ }
+ shape('circle',{cx,cy:ay,r:3,fill:'#163e47'});
+ shape('text',{x:cx-5,y:ay+20,'font-size':19,fill:'#163e47'}).textContent='K';
+ function altitude(){
+  if(layer.querySelector('[data-segment="CK"]'))return;
+  shape('line',{x1:cx,y1:cy,x2:cx,y2:ay,stroke:'#38566b','stroke-width':2,'stroke-dasharray':'5 4','data-segment':'CK'});
+  shape('polyline',{points:`${cx-7},${ay} ${cx-7},${ay-7} ${cx},${ay-7}`,stroke:'#38566b','stroke-width':2,fill:'none'});
+ }
+ if(!cornerMistake)altitude();
+ const baseDescription='Трапеция ABCD с высотой DH. Точка K лежит на AB под C.';
+ svg.setAttribute('aria-label',baseDescription);
+ function paintChoice(idx,interactive){
+   const correct=idx===(cornerMistake?1:0);
+   if(!correct){
+    note.textContent=cornerMistake?'В H приходит перпендикуляр из D. Проведите перпендикуляр к AB именно из C.':'B лежит по другую сторону K. Проследите основание от A до K слева направо.';
+    return;
+   }
+   altitude();
+   if(!layer.querySelector('[data-segment="AK"]')){
+    shape('line',{x1:ax,y1:ay,x2:cx,y2:ay,stroke:'#08775c','stroke-width':5,'data-segment':'AK'});
+   }
+   svg.setAttribute('aria-label',baseDescription+' Проведены CK и проекция диагонали AK.');
+   note.textContent='Проекция AC — отрезок AK. Проходим от A через H до K. Так как HK = CD, получаем AK = AH + CD. Можно вычесть KB из AB, поскольку в равнобедренной трапеции KB = AH.';
+   actions.remove();box.append(back);if(interactive){note.tabIndex=-1;note.focus({preventScroll:true});}
+ }
+ for(const [idx,label] of (cornerMistake?['В H','В K']:['Через H','Через B']).entries()){
+  const choice=doc.createElement('button');choice.type='button';choice.className='quiet';choice.textContent=label;
+  choice.addEventListener('click',()=>{paintChoice(idx,true);room.onChoice?.(idx);});
+  actions.append(choice);
+ }
+ if(Number.isInteger(room.selected))paintChoice(room.selected,false);
+ if(focus)legend.focus();
+}
+
+function markTriangleAltitude(svg){
+ const vertices=geometryVertices(svg);
+ for(const angle of ['BAC','AHB']){
+  const [start,vertex,end]=Array.from(angle,name=>vertices.get(name));
+  const offset=point=>{
+   const x=point[0]-vertex[0],y=point[1]-vertex[1],length=Math.hypot(x,y);
+   return [11*x/length,11*y/length];
+  };
+  const first=offset(start),last=offset(end);
+  const offsets=[first,[first[0]+last[0],first[1]+last[1]],last];
+  const marker=svg.ownerDocument.createElementNS(svg.namespaceURI,'polyline');
+  marker.setAttribute('points',offsets.map(([x,y])=>(vertex[0]+x).toFixed(3)+','+(vertex[1]+y).toFixed(3)).join(' '));
+  marker.setAttribute('data-right-angle',angle);
+  marker.setAttribute('fill','none');
+  marker.setAttribute('stroke','#9d431f');
+  marker.setAttribute('stroke-width','2');
+  marker.setAttribute('aria-hidden','true');
+  svg.insertBefore(marker,svg.querySelector('circle'));
+ }
+ svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. Отмечены прямые углы BAC и AHB.');
+ return vertices;
+}
+
+const altitudeOpening=[
+ {
+  prompt:'Чтобы доказать AH² = BH·HC, какой первый ход свяжет все три отрезка?',
+  options:['Объявить малые треугольники подобными: они прямоугольные.', 'Сравнить малые треугольники по двум углам.', 'Приравнять BH и HC: AH — высота.'],
+  correct:1,
+  feedback:['Одной пары прямых углов мало. Например, у прямоугольных треугольников могут различаться острые углы.', 'Оба угла при H прямые. Углы ABH и CAH равны: каждый дополняет BAH до 90°.', 'Высота перпендикулярна BC. Равенство BH и HC означало бы ещё и то, что AH — медиана.']
+ },
+ {
+  prompt:'Слева записано △ABH. В каком порядке назвать вершины второго треугольника?',
+  options:['△ACH','△HCA','△CAH'],
+  correct:2,
+  feedback:['При порядке ACH вершина B соответствовала бы C. Найди угол, равный ABH: это CAH, его вершина A.', 'Прямой угол при H стоит в конце первой записи. Во второй записи H тоже должен быть последним.', 'Соответствуют A и C, B и A, H и H. Получилось △ABH ∼ △CAH.']
+ },
+ {
+  prompt:'Какая пропорция следует из этого соответствия и даёт требуемое равенство?',
+  options:['BH/AH = AH/HC','BH/HC = AH/AH','BH/AH = HC/AH'],
+  correct:0,
+  feedback:['Стороне BH соответствует AH, а стороне AH — HC. После умножения крест-накрест получаем AH² = BH·HC.', 'BH и HC занимают разные места в двух треугольниках. Сопоставь вершины B ↔ A и H ↔ H.', 'Во второй дроби числитель и знаменатель переставлены. Проверь, какая сторона соответствует BH.']
+ }
+];
+
+const altitudeIdea={
+ id:'altitude-first-move',key:'altitudeOpening',steps:altitudeOpening,revealAt:1,
+ finish:'Запишите в своём доказательстве две пары равных углов и пропорцию BH/AH = AH/HC.'
+};
+const projectionIdea={
+ id:'projection-first-move',key:'projectionOpening',revealAt:3,
+ finish:'Запишите цепочку: проекция SK — AK, AK ⟂ BC по построению, поэтому SK ⟂ BC по теореме о трёх перпендикулярах.',
+ steps:[
+  {prompt:'Для доказательства SK ⟂ BC начнём с проекции на (ABC). В какую точку проецируется S?',
+   options:['В K','В A','Остаётся в S'],correct:1,
+   feedback:['K — основание перпендикуляра из A на BC. Сейчас нужен перпендикуляр из S на всю плоскость основания.', 'SA ⟂ (ABC), поэтому A — ортогональная проекция S.', 'S вне плоскости основания. Найдите основание перпендикуляра из S.']},
+  {prompt:'Куда при том же проектировании перейдёт K?',
+   options:['В A','В B','Останется в K'],correct:2,
+   feedback:['A — проекция S. Проверьте, лежит ли сама K в плоскости.', 'K лежит на BC. Ортогональное проектирование на плоскость сохраняет каждую её точку.', 'K ∈ BC, а BC лежит в (ABC). Точка K уже в плоскости и остаётся на месте.']},
+  {prompt:'Соедините проекции концов. Что является ортогональной проекцией SK на (ABC)?',
+   options:['AK','SA','SK'],correct:0,
+   feedback:['Проекция соединяет A и K. На чертеже отрезок AK выделен зелёным.', 'SA показывает направление проектирования. Проекция отрезка должна лежать в (ABC).', 'S не лежит в (ABC), поэтому исходный отрезок SK не может быть своей проекцией.']},
+  {prompt:'Чем обосновано AK ⟂ BC?',
+   options:['Это видно по виду угла на рисунке.', 'K — основание перпендикуляра из A на BC.', 'Достаточно того, что SA ⟂ (ABC).'],correct:1,
+   feedback:['Пространственный рисунок может искажать углы. Найдите данное о точке K.', 'Это следует из построения K. Перпендикуляр AK лежит в плоскости основания.', 'Данное о SA определяет проекцию S. Для угла между двумя прямыми в основании нужно использовать построение K.']},
+  {prompt:'Как перейти от AK ⟂ BC к требуемому SK ⟂ BC?',
+   options:['Достаточно пересечения SK и BC в K.', 'Любая наклонная к (ABC) перпендикулярна BC.', 'Применить теорему о трёх перпендикулярах.'],correct:2,
+   feedback:['Пересекающиеся прямые могут образовывать любой угол. Используйте найденную проекцию SK.', 'Наклонная в общем случае не перпендикулярна BC. Важна именно её проекция и условие AK ⟂ BC.', 'BC лежит в (ABC), проходит через основание наклонной K и перпендикулярна её проекции AK. По теореме о трёх перпендикулярах BC ⟂ SK.']}
+ ]
+};
+
+function highlightProjection(svg){
+ if(svg.querySelector('[data-opening-projection]'))return;
+ const vertices=geometryVertices(svg),a=vertices.get('A'),k=vertices.get('K');
+ const line=svg.ownerDocument.createElementNS(svg.namespaceURI,'line');
+ line.setAttribute('data-opening-projection','AK');
+ line.setAttribute('x1',a[0]);line.setAttribute('y1',a[1]);
+ line.setAttribute('x2',k[0]);line.setAttribute('y2',k[1]);
+ line.setAttribute('stroke','#08775c');line.setAttribute('stroke-width','4');
+ line.setAttribute('aria-hidden','true');
+ svg.insertBefore(line,svg.querySelector('circle'));
+}
+
+function shadeAltitudeTriangles(svg,vertices){
+  if(svg.querySelector('[data-altitude-triangle]'))return;
+  for(const [name,colour] of [['ABH','#dceef7'],['CAH','#e3f3e7']]){
+   const area=svg.ownerDocument.createElementNS(svg.namespaceURI,'polygon');
+   area.setAttribute('data-altitude-triangle',name);
+   area.setAttribute('points',Array.from(name,id=>vertices.get(id).join(',')).join(' '));
+   area.setAttribute('fill',colour);area.setAttribute('aria-hidden','true');
+   svg.insertBefore(area,svg.querySelector('line'));
+  }
+ }
+
+function logDomainPoints(task){
+ return task.meta?.kind==='variable-log-inequality'?task.steps.slice(0,2).map(step=>String(step.answers[0])):[];
+}
+function logDomainRules(task,index){
+  const {a,b}=task.meta;
+  const x=index===0?a+1:b;
+  return [
+    {label:'Основание должно быть положительным',fails:x-a<=0},
+    {label:'Основание должно отличаться от единицы',fails:x-a===1},
+    {label:'Аргумент должен быть положительным',fails:x-b<=0}
+  ];
+}
+function logDomainChoiceLabels(task,index,mask){
+ return logDomainRules(task,index).filter((_,i)=>mask&(1<<i)).map(rule=>rule.label).join(', ')||'ни одного условия';
+}
+function logDomainCheck(document,task,index,pointText,room={}){
+  const rules=logDomainRules(task,index);
+  const form=document.createElement('fieldset'),legend=document.createElement('legend');
+  legend.textContent='Подставьте x = '+pointText+'. Какие условия существования логарифма нарушены? Отметьте все.';
+  form.append(legend);
+  const inputs=rules.map((rule,i)=>{
+    const label=document.createElement('label'),input=document.createElement('input');
+    label.className='field';input.type='checkbox';input.checked=!!(room.mask&(1<<i));label.append(input,' '+rule.label);form.append(label);
+    return input;
+  });
+  const check=document.createElement('button'),result=document.createElement('p');
+  check.type='button';check.textContent='Проверить подстановку';result.setAttribute('role','status');
+  const selected=()=>inputs.reduce((mask,input,i)=>mask|(input.checked?1<<i:0),0);
+  function paint(mask){
+    if(!mask){result.textContent='Выберите нарушенное условие или несколько условий.';return;}
+    const correct=rules.every((rule,i)=>Boolean(mask&(1<<i))===rule.fails);
+    result.textContent=correct
+      ?'Верно. При x = '+pointText+' логарифм не определён. Исправьте множество решений в основном поле.'
+      :'Посчитайте основание и аргумент по отдельности. Проверьте каждую из трёх строк.';
+  }
+  for(const input of inputs)input.addEventListener('change',()=>{result.textContent='';room.onSelect?.(selected());});
+  check.onclick=()=>{const mask=selected();paint(mask);room.onCheck?.(mask);};
+  if(Number.isInteger(room.checked)&&room.checked===selected())paint(room.checked);
+  form.append(check,result);
+  return form;
+}
+
+function signProbe(document,task,point,selected=-1,onChoice){
+  const {a,b,c}=task.meta;
+  const form=document.createElement('fieldset'),title=document.createElement('legend');
+  title.textContent='Подставьте x = '+point+'. Какой знак у дроби?';
+  const calculation=document.createElement('p');
+  calculation.textContent='('+String(point-a)+')² · ('+String(point-b)+') / ('+String(point-c)+')';
+  const result=document.createElement('p');
+  result.setAttribute('role','status');
+  form.append(title,calculation);
+  const signs=['−','0','+'];
+  const why=['Квадрат положителен. Сопоставьте знаки второго множителя и знаменателя.',
+   'Проверьте каждый множитель. Есть ли среди них нуль?',
+   'Верно. Эта точка подходит, а в вашем множестве её нет. Проверьте знак на всём луче левее первой критической точки.'];
+  const paint=index=>{
+   result.textContent=why[index]||'';
+   [...form.querySelectorAll('button')].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
+  };
+  for(const [index,sign] of signs.entries()){
+   const choice=document.createElement('button');choice.type='button';choice.className='quiet';choice.textContent=sign;
+   choice.setAttribute('aria-label',['Дробь отрицательна','Дробь равна нулю','Дробь положительна'][index]);
+   choice.addEventListener('click',()=>{paint(index);onChoice?.(index);});
+   form.append(choice);
+  }
+  form.append(result);paint(selected);return form;
+}
+const methodComparisons={
+ 13:{
+  argumentCheck:{
+   "anchor": "p14-circle-selection-4",
+   "providerId": "chatcmpl-d403abb78914de3f6cdca8de",
+   "statement": "Два ученика решают cos x = −1/2 на отрезке [0; 2π]. Оба ищут углы во второй и третьей четвертях.",
+   "records": [
+    "Опорный угол π/6, поэтому подходят 5π/6 и 7π/6.",
+    "Опорный угол π/3, поэтому подходят 2π/3 и 4π/3."
+   ],
+   "correct": 1,
+   "probe": "Чему равен cos(5π/6)? Для квадратного корня можно использовать запись sqrt(3).",
+   "expected": "-sqrt(3)/2",
+   "hint": "Вычтите 5π/6 из π. Найдите косинус этого острого угла и учтите знак во второй четверти.",
+   "explanation": "5π/6 = π − π/6, поэтому cos(5π/6) = −√3/2. Числу 1/2 равен косинус π/3. Отсюда на данном отрезке x = π − π/3 = 2π/3 и x = π + π/3 = 4π/3."
+  },
+  question:'Можно ли разделить уравнение на cos x без потери корней?',
+  choices:['Можно после проверки','Нужно сохранить корни cos x = 0'],
+  cases:[
+   {id:'p14-trig-factors-1',text:'sin 2x = sin x,  x ∈ [0; 2π].',answer:0,why:'При cos x = 0 слева 0, справа 1 или −1. Эти значения не решают уравнение, поэтому деление допустимо.'},
+   {id:'p14-trig-factors-3',text:'sin 2x = 0,  x ∈ [0; 2π].',answer:1,why:'При x = π/2 и 3π/2 обе части равны нулю. Деление на cos x без отдельного случая потеряет эти корни.'}
+  ]
+ },
+ 14:{
+  argumentCheck:{
+   "anchor": "p2-15-dihedral-4",
+   "providerId": "chatcmpl-310687b0f83e9eb7a86ca01a",
+   "statement": "В правильной четырёхугольной пирамиде SABCD сторона основания 12, высота SO = 5. O — центр основания, M — середина AB. Два ученика вычисляют косинус угла SAB.",
+   "records": [
+    "В треугольнике SAM прилежащий катет AM = 6. Гипотенуза SA равна √97, поэтому cos ∠SAB = 6/√97.",
+    "В треугольнике SAM прилежащий катет AM = 6. Гипотенуза SA равна √61, поэтому cos ∠SAB = 6/√61."
+   ],
+   "correct": 0,
+   "probe": "Вычислите SA² по высоте SO и половине диагонали основания OA.",
+   "expected": "97",
+   "hint": "Нарисуйте отдельно прямоугольные треугольники SOA и SOM. Чем различаются OA и OM?",
+   "explanation": "OA² = (12² + 12²)/4 = 72. Тогда SA² = 72 + 25 = 97. Поскольку SM ⟂ AB, треугольник SAM прямоугольный при M. Число √61 равно SM, и дробь 6/√61 даёт косинус другого угла, SMO."
+  },
+  question:'Как построить искомый угол?',
+  choices:['Два перпендикуляра к ребру','Наклонная и её проекция'],
+  cases:[
+   {id:'p2-15-line-plane-1',text:'В прямоугольном параллелепипеде 3 × 4 × 12 нужен угол диагонали AC₁ с основанием ABCD.',answer:1,why:'C₁ проецируется в C, а A лежит в основании. Искомый угол C₁AC образуют наклонная AC₁ и её проекция AC.'},
+   {id:'p2-15-dihedral-1',text:'У правильной пирамиды SABCD сторона основания 8, высота 3. Нужен угол между гранью SAB и основанием.',answer:0,why:'Возьмите середину M ребра AB и центр основания O. В грани SM ⟂ AB, в основании OM ⟂ AB. Обе прямые проходят через M, поэтому нужен угол SMO.'}
+  ]
+ },
+ 15:{
+  argumentCheck:{
+   "anchor": "p16-exponential-interval-6",
+   "providerId": "chatcmpl-89c1252555fa709ab0ac0d0a",
+   "statement": "Решают 3^(2x) − (10/3) · 3ˣ + 1 ≤ 0. После замены t = 3ˣ получили t² − (10/3)t + 1 ≤ 0. Как обосновать включение промежутка между 1/3 и 3?",
+   "records": [
+    "Для каждого t между 1/3 и 3 верно (t − 1/3)(t − 3) = 0. Поэтому весь промежуток подходит.",
+    "Между 1/3 и 3 множители t − 1/3 и t − 3 разных знаков. На границах произведение равно нулю."
+   ],
+   "correct": 1,
+   "probe": "Проверьте x = 0. Чему равно t² − (10/3)t + 1? Дробь можно ввести через /.",
+   "expected": "-4/3",
+   "hint": "Сначала найдите 3⁰. Для проверки подставьте это t в квадратный трёхчлен целиком.",
+   "explanation": "При x = 0 имеем t = 1 и значение 1 − 10/3 + 1 = −4/3. Неравенство выполняется, хотя равенство нулю неверно. Его корни дают границы. Знак произведения между ними даёт весь промежуток. Так как 3ˣ возрастает, ответ [−1; 1]."
+  },
+  question:'Запишите ограничение знаменателя. Нужно ли вырезать запрещённую точку из полученного луча?',
+  choices:['Точка уже вне луча','Нужно вырезать точку'],
+  cases:[
+   {id:'p16-cancelled-hole-3',text:'(x + 1)(x − 3) / (x + 1) ≥ 0.',answer:0,why:'При x = −1 знаменатель равен нулю. После сокращения получается x ≥ 3, этот луч уже не содержит −1.'},
+   {id:'p16-cancelled-hole-1',text:'(x − 4)(x − 1) / (x − 4) ≥ 0.',answer:1,why:'После сокращения получается x ≥ 1. Число 4 попало в луч, но обращает исходный знаменатель в нуль. Ответ — [1; 4) ∪ (4; +∞).'}
+  ]
+ },
+ 16:{
+  argumentCheck:{
+   "anchor": "h12-two-stage-balance-5",
+   "providerId": "chatcmpl-73f65443d7f71e04828cdf89",
+   "statement": "Кредит 1430 тыс. рублей. За первые три платежа основной долг равными долями уменьшили до 650 тыс., а за следующие пять равными долями довели до нуля. Сколько основного долга погасили со 2-го по 7-й платёж включительно?",
+   "records": [
+    "Дважды по 260 тыс. и четырежды по 130 тыс. — всего 1040 тыс. рублей.",
+    "Трижды по 260 тыс. и трижды по 130 тыс. — всего 1170 тыс. рублей."
+   ],
+   "correct": 0,
+   "probe": "Сколько тысяч рублей основного долга погасили именно в четвёртом платеже?",
+   "expected": "130",
+   "hint": "Выпишите подряд номера платежей от 2 до 7 и отметьте, после какого номера закончился первый этап.",
+   "explanation": "Первый этап заканчивается после платежа №3. Из выбранных платежей к нему относятся №2 и №3, по (1430 − 650)/3 = 260 тыс. Ко второму этапу относятся №4, 5, 6 и 7, по 650/5 = 130 тыс. Сумма равна 2 · 260 + 4 · 130 = 1040 тыс."
+  },
+  question:'Какую величину можно обозначить одной и той же буквой во всех периодах?',
+  choices:['Уменьшение основного долга','Размер платежа'],
+  cases:[
+   {id:'h12-equal-annual-payments-1',text:'1456 тыс. рублей на два года. Каждый год начисляют 8%, затем вносят одинаковый платёж.',answer:1,why:'В оба года из долга после начисления вычитают один и тот же платёж P. Остатки после платежей равны 756 и 0 тыс. рублей: основной долг уменьшился сначала на 700, затем на 756.'},
+   {id:'h12-monthly-balance-1',text:'880 тыс. рублей на четыре месяца. Каждый месяц начисляют 7%, затем платят. Остаток после платежа каждый раз убывает на одну и ту же сумму до нуля.',answer:0,why:'Ежемесячное уменьшение основного долга равно 880 / 4 = 220 тыс. рублей. Первые два платежа равны 220 + 0,07 · 880 и 220 + 0,07 · 660.'}
+  ]
+ },
+ 17:{
+  argumentCheck:{
+   "anchor": "p2-18-cevians-3",
+   "providerId": "chatcmpl-6cea03874c3bb8b771e145a5",
+   "statement": "В задаче о площадях дано BD : DC = 1 : 4, причём D лежит на отрезке BC. Что изменится, если разрешить D лежать на всей прямой BC? Положим B = 0, C = 3 на числовой оси.",
+   "records": [
+    "Вне отрезка точка D с таким отношением может лежать правее C.",
+    "Вне отрезка точка D с таким отношением может лежать левее B."
+   ],
+   "correct": 1,
+   "probe": "Укажите координату подходящей точки D вне отрезка [0; 3].",
+   "expected": "-1",
+   "hint": "Отношение 1 : 4 требует, чтобы D была ближе к B. Прикиньте расстояния до B и C с обеих сторон отрезка.",
+   "explanation": "Для D = −1 получаем BD = 1 и DC = 4. Справа от C всегда BD = BC + CD > CD, поэтому отношение 1 : 4 там невозможно. В исходной задаче D лежит внутри отрезка. На выбранной оси это D = 3/5."
+  },
+  question:'Как связать отношение площадей с отношением указанных оснований?',
+  choices:['Взять квадрат отношения','Взять само отношение'],
+  cases:[
+   {id:'p2-18-similarity-1',text:'D на стороне AB, E на AC, DE ∥ BC. При AD = 3 и DB = 5 сравните площади ADE и ABC по основаниям AD и AB.',answer:0,why:'Треугольники подобны по двум углам. И основания, и соответствующие высоты относятся как 3/8, поэтому отношение площадей равно (3/8)² = 9/64.'},
+   {id:'p2-18-cevians-3',text:'D на стороне BC, BD : DC = 1 : 4. Сравните площади ABD и ABC по основаниям BD и BC.',answer:1,why:'Высота из A к прямой BC общая. Площади относятся как BD/BC = 1/5. При площади ABC, равной 90, площадь ABD равна 18.'}
+  ]
+ },
+ 18:{
+  argumentCheck:{
+   "anchor": "param-positive-roots-5",
+   "providerId": "chatcmpl-213fc4db8262473c4cb9785f",
+   "statement": "Уравнение x² − 2ax + a + 30 = 0 проверяют при a = 7. Оба ученика нашли два положительных корня, но записали разные числа.",
+   "records": [
+    "Корни равны 7 − 2√3 и 7 + 2√3.",
+    "Корни равны 6 и 8."
+   ],
+   "correct": 0,
+   "probe": "Подставьте x = 6 в левую часть при a = 7. Какое число получится?",
+   "expected": "-11",
+   "hint": "Сначала подставьте a в оба места уравнения. Затем проверьте числом один из предложенных корней.",
+   "explanation": "При a = 7 получается x² − 14x + 37 = 0. При x = 6 левая часть равна 36 − 84 + 37 = −11. Если выделить квадрат, получится (x − 7)² = 12. Отсюда x = 7 ± 2√3."
+  },
+  question:'Как поступить со значением, при котором исчезает множитель?',
+  choices:['Исключить по знаменателю','Подставить в исходное уравнение'],
+  cases:[
+   {id:'param-linear-2',text:'Для уравнения (a − 3)x = a² − 9 ищем ровно одно положительное решение. Что делать с a = 3?',answer:1,why:'Подстановка a = 3 даёт 0 · x = 0. Подходят все положительные x, поэтому ровно одного решения здесь нет.'},
+   {id:'param-hole-2',text:'Для уравнения (x² − 9)/(x − 3) = a ищем ровно одно положительное решение. Что делать с x = 3?',answer:0,why:'Исходная дробь при x = 3 не определена. После сокращения x + 3 = a, поэтому уровень a = 6 лишается единственного кандидата x = 3.'}
+  ]
+ },
+ 19:{
+  argumentCheck:{
+   "anchor": "numbers-counterexample-5",
+   "providerId": "chatcmpl-3b361a4c1a5aaa6db533cad7",
+   "statement": "Для гипотезы «n² + n + 13 всегда простое» ищут контрпример. Ученики спорят, делится ли значение при n = 13 на 13.",
+   "records": [
+    "Оно составное, но на 13 не делится. Один из его делителей равен 3.",
+    "Оно составное и делится на 13. Множитель 13 можно вынести за скобки."
+   ],
+   "correct": 1,
+   "probe": "Вычислите 13² + 13 + 13 и запишите результат.",
+   "expected": "195",
+   "hint": "Сложите два последних слагаемых. Можно также записать 13² как 13 · 13 и вынести общий множитель.",
+   "explanation": "13² + 13 + 13 = 169 + 26 = 195 = 13 · 15. Число действительно делится и на 3, и на 13. Это контрпример к простоте. Для отдельного требования минимальности в исходной задаче n(n + 1) делится на простое 13 впервые при n = 12."
+  },
+  question:'Достигается ли равенство x = y в оценке 4xy ≤ (x + y)²?',
+  choices:['Да, числа могут совпасть','Нет, берём соседние целые'],
+  cases:[
+   {id:'numbers-extremum-1',text:'Два положительных целых числа имеют сумму 15. Ищем наибольшее произведение.',answer:1,why:'У равных целых чисел сумма чётна. При сумме 15 наименьшая разность равна 1, поэтому максимум дают 7 и 8. Их произведение равно 56.'},
+   {id:'numbers-extremum-2',text:'Два положительных целых числа имеют сумму 18. Ищем наибольшее произведение.',answer:0,why:'18 делится на 2. Пара 9 и 9 достигает верхней границы 18²/4 = 81.'}
+  ]
+ }
+};
+  function judgeArgument(item,choice,evidence,checker=root.ProfileCheck){
+    if(!item||(choice!==0&&choice!==1)||typeof evidence!=='string'||evidence.length>120||
+      !Number.isFinite(checker.number(evidence)))return null;
+    return choice===item.correct&&checker.check(item.expected,evidence,null,{strictNumeric:true});
+  }
+  const api={methodComparisons,judgeArgument,labs,evaluate,scene,createStore,mount,trapezoidProjectionPart,trapezoidProjectionRepair,markTriangleAltitude,altitudeIdea,projectionIdea,shadeAltitudeTriangles,highlightProjection,signProbe,logDomainPoints,logDomainChoiceLabels,logDomainCheck};root.ProfilePartTwoLabs=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

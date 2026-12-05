@@ -1,0 +1,100 @@
+{
+  "checkpoint": "2026-12-05T18:10:31.906740+00:00",
+  "state": "target_reached",
+  "unique_provider_receipts": 1980,
+  "usage": {
+    "prompt_tokens": 4685559,
+    "completion_tokens": 882820,
+    "total_tokens": 5568379
+  },
+  "distinct_authored_tasks": 330,
+  "roles": {
+    "solve": 330,
+    "diagnose": 330,
+    "proof": 330,
+    "first-move": 330,
+    "transfer": 330,
+    "critique": 330
+  },
+  "finish_reason": {
+    "stop": 1980
+  },
+  "api_attempts_per_job": {
+    "1": 1978,
+    "2": 1,
+    "3": 1
+  },
+  "failed_jobs": {},
+  "official_number": {
+    "13": {
+      "receipts": 288,
+      "tokens": 762517,
+      "solve": 48,
+      "diagnose": 48,
+      "proof": 48,
+      "first-move": 48,
+      "transfer": 48,
+      "critique": 48
+    },
+    "14": {
+      "receipts": 216,
+      "tokens": 657006,
+      "solve": 36,
+      "diagnose": 36,
+      "proof": 36,
+      "first-move": 36,
+      "transfer": 36,
+      "critique": 36
+    },
+    "15": {
+      "receipts": 216,
+      "tokens": 650766,
+      "solve": 36,
+      "diagnose": 36,
+      "proof": 36,
+      "first-move": 36,
+      "transfer": 36,
+      "critique": 36
+    },
+    "16": {
+      "receipts": 612,
+      "tokens": 1737961,
+      "solve": 102,
+      "diagnose": 102,
+      "proof": 102,
+      "first-move": 102,
+      "transfer": 102,
+      "critique": 102
+    },
+    "17": {
+      "receipts": 216,
+      "tokens": 568106,
+      "solve": 36,
+      "diagnose": 36,
+      "proof": 36,
+      "first-move": 36,
+      "transfer": 36,
+      "critique": 36
+    },
+    "18": {
+      "receipts": 216,
+      "tokens": 602049,
+      "solve": 36,
+      "diagnose": 36,
+      "proof": 36,
+      "first-move": 36,
+      "transfer": 36,
+      "critique": 36
+    },
+    "19": {
+      "receipts": 216,
+      "tokens": 589974,
+      "solve": 36,
+      "diagnose": 36,
+      "proof": 36,
+      "first-move": 36,
+      "transfer": 36,
+      "critique": 36
+    }
+  }
+}

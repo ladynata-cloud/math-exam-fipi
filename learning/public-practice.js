@@ -80,7 +80,19 @@
     const frame=document.createElement('iframe');
     frame.title=title;
     frame.referrerPolicy='no-referrer';
-    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox');
+    const target=new URL(path,origin.origin);
+    const partTwo=/^\/ege-profil\/part-two\/(?:index\.html)?$/.test(target.pathname);
+    // The cabinet opens finance on START; its written-task link navigates the same frame.
+    const finance=/^\/ege-profil\/start\/(?:index\.html)?$/.test(target.pathname)&&target.hash==='#fipi/2027/16';
+    const role=root.LearningApp?.account?.()?.role;
+    const localCabinet=['localhost','127.0.0.1'].includes(root.location.hostname);
+    const written=(partTwo||finance)&&(role==='student'||role==='teacher')&&
+      (origin.origin===publicOrigin||local&&localCabinet);
+    const sandbox='allow-scripts allow-same-origin allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox';
+    frame.setAttribute('sandbox',sandbox+(written?' allow-forms':''));
+    if(written&&role==='student')frame.addEventListener('load',()=>{
+      frame.contentWindow?.postMessage('mathexam:part-two-student-practice',target.origin);
+    });
     frame.setAttribute('allow','fullscreen');
     frame.src=new URL(path,origin.origin).href;
     const status=host.querySelector('[role="status"]');

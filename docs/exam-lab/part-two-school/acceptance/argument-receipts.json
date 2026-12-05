@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "model": "claude-fable-5-2",
+  "sourceCommit": "63c4eff0381292d89967e08a7b7bfebf9a136eb1",
+  "sourcePath": "docs/exam-lab/part-two-school/comparative-audit",
+  "receipts": [
+    {
+      "number": 13,
+      "anchor": "p14-circle-selection-4",
+      "providerId": "chatcmpl-d403abb78914de3f6cdca8de",
+      "role": "contrast-cues",
+      "primary": "p14-circle-selection-4",
+      "partners": [
+        "p14-circle-selection-1",
+        "p14-trig-factors-6"
+      ],
+      "position": "A",
+      "archive": "batch-001.jsonl.gz",
+      "line": 1,
+      "archiveGitBlob": "f93994a4aa513a3866b0468ebe3eaf10a017d888",
+      "requestSha256": "1c224055881213036b31a8ed17190cd9655c42cd0d33d9f0eb6fe8fd13a2d7ba",
+      "answerSha256": "9de1b9176565f2a19a3921dce03de504bc67be0b44755f52bb8805bcbf72b968",
+      "usage": {
+        "prompt_tokens": 5525,
+        "completion_tokens": 572,
+        "total_tokens": 6097,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "number": 14,
+      "anchor": "p2-15-dihedral-4",
+      "providerId": "chatcmpl-310687b0f83e9eb7a86ca01a",
+      "role": "scope-boundaries",
+      "primary": "p2-15-projection-2",
+      "partners": [
+        "p2-15-projection-3",
+        "p2-15-dihedral-4",
+        "p2-18-altitude-3"
+      ],
+      "position": "C",
+      "archive": "batch-005.jsonl.gz",
+      "line": 28,
+      "archiveGitBlob": "638e6c8244cffad86ea6381a31f0c82b75c1f68e",
+      "requestSha256": "a5b0932eadbf12d6d4adb8a4361a945a31d8027e25eee04a7904e0e8954c8916",
+      "answerSha256": "f1f0da65e40bf08b9a853bc050af43a25f3898a2bed79e7712f7f66929a4a001",
+      "usage": {
+        "prompt_tokens": 7102,
+        "completion_tokens": 688,
+        "total_tokens": 7790,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "number": 15,
+      "anchor": "p16-exponential-interval-6",
+      "providerId": "chatcmpl-89c1252555fa709ab0ac0d0a",
+      "role": "scope-boundaries",
+      "primary": "p16-exponential-interval-6",
+      "partners": [
+        "p16-exponential-interval-2",
+        "p16-variable-base-2",
+        "p14-exponential-substitution-1"
+      ],
+      "position": "A",
+      "archive": "batch-005.jsonl.gz",
+      "line": 64,
+      "archiveGitBlob": "638e6c8244cffad86ea6381a31f0c82b75c1f68e",
+      "requestSha256": "11568ab027e2a26159e75f9200283df34628db8c5f4c463d51364e3446f94714",
+      "answerSha256": "d9e61f59561ba0b8f354fa5eb2e62e901fe7a369ddd18e1f6267174489f94517",
+      "usage": {
+        "prompt_tokens": 6166,
+        "completion_tokens": 713,
+        "total_tokens": 6879,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "number": 16,
+      "anchor": "h12-two-stage-balance-5",
+      "providerId": "chatcmpl-73f65443d7f71e04828cdf89",
+      "role": "contrast-cues",
+      "primary": "numbers-invariant-2",
+      "partners": [
+        "numbers-invariant-6",
+        "numbers-counterexample-3",
+        "h12-two-stage-balance-5"
+      ],
+      "position": "D",
+      "archive": "batch-003.jsonl.gz",
+      "line": 33,
+      "archiveGitBlob": "c5c6f140ee30557cb530562ee02d86a3dc2b7ae9",
+      "requestSha256": "38c8b071d942c4cc324b68a143d70836660b4dce83cbe4c075e679700f08c374",
+      "answerSha256": "3b1dbdb26c9e99234159ca7dd17ccfcdf610387c14b4b82098a0814aa910d5ba",
+      "usage": {
+        "prompt_tokens": 7456,
+        "completion_tokens": 1920,
+        "total_tokens": 9376,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "number": 17,
+      "anchor": "p2-18-cevians-3",
+      "providerId": "chatcmpl-6cea03874c3bb8b771e145a5",
+      "role": "scope-boundaries",
+      "primary": "p2-18-cevians-3",
+      "partners": [
+        "p2-18-cevians-4",
+        "p2-18-similarity-4",
+        "p2-15-section-volume-5"
+      ],
+      "position": "A",
+      "archive": "batch-006.jsonl.gz",
+      "line": 66,
+      "archiveGitBlob": "6f450ad8a322f457d4f53f9bec18f111eff8f7ed",
+      "requestSha256": "f54e4206926673ced90813ee631a3265bada4b1b4990f1db0b36c6d6612e7861",
+      "answerSha256": "0f0c7ad17c99832d1c23b0f3bbd25c2824df25a7b16c698d35e0373924b987f3",
+      "usage": {
+        "prompt_tokens": 5893,
+        "completion_tokens": 724,
+        "total_tokens": 6617,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "number": 18,
+      "anchor": "param-positive-roots-5",
+      "providerId": "chatcmpl-213fc4db8262473c4cb9785f",
+      "role": "contrast-cues",
+      "primary": "param-linear-2",
+      "partners": [
+        "param-linear-1",
+        "param-positive-roots-5"
+      ],
+      "position": "C",
+      "archive": "batch-001.jsonl.gz",
+      "line": 24,
+      "archiveGitBlob": "f93994a4aa513a3866b0468ebe3eaf10a017d888",
+      "requestSha256": "016341de6e86f72da860c79b28646fafae3d315f9d578c553d4f0a261c80c5ea",
+      "answerSha256": "ae8a8c0642d72a053ebd71b9665cddcb827e9a6803c54d9a42d79b5aa7d60596",
+      "usage": {
+        "prompt_tokens": 4662,
+        "completion_tokens": 784,
+        "total_tokens": 5446,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "number": 19,
+      "anchor": "numbers-counterexample-5",
+      "providerId": "chatcmpl-3b361a4c1a5aaa6db533cad7",
+      "role": "scope-boundaries",
+      "primary": "numbers-invariant-4",
+      "partners": [
+        "numbers-invariant-5",
+        "numbers-counterexample-5",
+        "h12-two-stage-balance-4"
+      ],
+      "position": "C",
+      "archive": "batch-006.jsonl.gz",
+      "line": 73,
+      "archiveGitBlob": "6f450ad8a322f457d4f53f9bec18f111eff8f7ed",
+      "requestSha256": "4cdc564b767c7644050ce60959a555a6b2e27f559dcbc6320cd6994b9f81ba9a",
+      "answerSha256": "023b82eb9941a2417f27c4c9fe6af65090abdf1e75c141b1352c9201ab5efa29",
+      "usage": {
+        "prompt_tokens": 7396,
+        "completion_tokens": 825,
+        "total_tokens": 8221,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ]
+}
