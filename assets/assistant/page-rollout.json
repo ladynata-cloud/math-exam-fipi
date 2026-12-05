@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
-      "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
+      "beforeSha256": "b544313da6d580d8d8210dc8817c634bb2178e511fceb47cbaaee5a76a23ad93",
+      "afterSha256": "2ad0fe044bcb67a2b1d7c91a5650a58d6a76a785a2b12b54eab402f64479621d",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -455,9 +455,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/planimetry-t17.html": {
-      "beforeSha256": "ab89d344ca5ab16d723cc0d0cb3406a53d1527a3549aadc5b5acf6eda1ec34fc",
-      "afterSha256": "647a7ff6cc68f135fef590eb49c66ea97595ad6fda88ad16954c43ca307aa111",
-      "placement": "before-head-close"
+      "beforeSha256": "4377edbe40253041f5217b214ef63cbe8de20f56a4599581f5e4a0c7d23faa31",
+      "afterSha256": "00b36447a0c6109c0d3cce450765abde75e28bfd553b5c0adf035bfcb3efd4e4",
+      "placement": "before-head-close",
+      "sourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3"
     },
     "ege-profil/trainers/planimetry-yashchenko-t1.html": {
       "beforeSha256": "3dfdfd6aa93d86dec58c067ce415bf80d471aa9ef0384edafb94efa24ed8ea1e",
@@ -3422,6 +3423,12 @@
       "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
       "placement": "before-head-close",
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
+    },
+    "ege-profil/part-two/planimetry-school.html": {
+      "beforeSha256": "51f704af8240a61d7b1234932c06218844ba514585fcc1aefb0db697c35d6a0f",
+      "afterSha256": "f0c2c9b0d6c4709fd23288efaa9230dc387803cc7f0a197cad25c6445d0e8695",
+      "placement": "before-head-close",
+      "sourceSha": "1e3f94ecbd6d425a9023c2016cf8549d2d8a507a"
     }
   },
   "provenance": {
@@ -4097,7 +4104,8 @@
     "trainers/tyurin-statistics/sum-dependence-lab.html": "sitemap; trainers/tyurin-statistics/condition-lab.js (WORK-12 / PROB-08; exact source bd39c901)",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
     "foundations/fraction-studio.html": "index.html",
-    "school/nelin/index.html": "sitemap"
+    "school/nelin/index.html": "sitemap",
+    "ege-profil/part-two/planimetry-school.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7461,6 +7469,69 @@
       },
       "reason": "Return keyboard focus to the slider when the arrow button becomes disabled at a boundary.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3",
+      "task": "PR #963",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
+        "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
+        "placement": "before-head-close",
+        "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      },
+      "reason": "Scoped planimetry learning map link and app revision only.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3",
+      "task": "PR #963",
+      "changedPaths": [
+        "ege-profil/trainers/planimetry-t17.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ab89d344ca5ab16d723cc0d0cb3406a53d1527a3549aadc5b5acf6eda1ec34fc",
+        "afterSha256": "647a7ff6cc68f135fef590eb49c66ea97595ad6fda88ad16954c43ca307aa111",
+        "placement": "before-head-close"
+      },
+      "reason": "Scoped planimetry learning map link and app revision only.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3",
+      "sourceBaseSha": "becd96811c3f7854b967607b2bcbe3d6c6cf01e2",
+      "task": "docs/tasks/PLANIMETRY_DIAGNOSTIC_RECOVERY.md",
+      "changedPaths": [
+        "ege-profil/part-two/planimetry-school.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "910cb88bde5a082f21e956ebf0af303536663a7d439b645d2982d4421a609b80",
+        "afterSha256": "68e5e8ba57398a3c473e88c831349886c87a51feede3d94c483beba867cce032",
+        "placement": "before-head-close",
+        "sourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3"
+      },
+      "reason": "Attach the reviewed diagnostic correction and route recommendation source.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "becd96811c3f7854b967607b2bcbe3d6c6cf01e2",
+      "sourceBaseSha": "1e3f94ecbd6d425a9023c2016cf8549d2d8a507a",
+      "task": "docs/tasks/PLANIMETRY_DIAGNOSTIC_RECOVERY.md",
+      "changedPaths": [
+        "ege-profil/part-two/planimetry-school.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "970d0a7a2ebd51b102c521f81a6c1d0881f3cc128360f327a13965aeb7a83f37",
+        "afterSha256": "ba8f21cba9ad042bbaa40c8c01d635c81441bc076960d9dc5d13f8c6aab3338f",
+        "placement": "before-head-close",
+        "sourceSha": "becd96811c3f7854b967607b2bcbe3d6c6cf01e2"
+      },
+      "reason": "Reachable 44px home action in both narrow and desktop viewports.",
+      "bindingScope": "Per-page sourceSha only; original navigator tags retained."
     }
   ],
   "coverageUpdates": [
@@ -7650,6 +7721,14 @@
         "school/nelin/index.html"
       ],
       "reason": "Two edition-specific algebra routes share one public entrance and the existing navigator."
+    },
+    {
+      "sourceBaseSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3",
+      "task": "PR #963",
+      "addedPages": [
+        "ege-profil/part-two/planimetry-school.html"
+      ],
+      "reason": "New canonical public planimetry school with standard navigation and explicit home return."
     }
   ]
 }

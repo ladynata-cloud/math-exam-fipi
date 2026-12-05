@@ -81,6 +81,75 @@ async function courseDOM(hash = 'map') {
  return dom;
 }
 
+test('all six altitude drawings mark the given and constructed right angles on their actual rays',async()=>{
+ const dom=await courseDOM(),w=dom.window;
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<0.015,a+' differs from '+b);
+ try{
+  for(let i=1;i<=6;i++){
+   w.history.replaceState({},'','#task/p2-18-altitude-'+i+'/'+(i<=3?'guided':'independent'));
+   await w.ProfilePartTwoApp.render();
+   const svg=w.document.querySelector('.diagram svg'),vertices={};
+   for(const label of svg.querySelectorAll('circle + text')){
+    const dot=label.previousElementSibling;
+    vertices[label.textContent]=[+dot.getAttribute('cx'),+dot.getAttribute('cy')];
+   }
+   assert.deepEqual([...svg.querySelectorAll('[data-right-angle]')].map(e=>e.dataset.rightAngle),['BAC','AHB']);
+   for(const mark of svg.querySelectorAll('polyline[data-right-angle]')){
+    const [start,vertex,end]=Array.from(mark.dataset.rightAngle,l=>vertices[l]);
+    const points=mark.getAttribute('points').split(' ').map(pair=>pair.split(',').map(Number));
+    const [u,v]=[points[0],points[2]].map(([x,y])=>[x-vertex[0],y-vertex[1]]);
+    for(const [offset,toward] of [[u,start],[v,end]]){
+     const ray=[toward[0]-vertex[0],toward[1]-vertex[1]],length=Math.hypot(...ray);
+     assert.ok(11<length);
+     near(Math.hypot(...offset),11);
+     near((offset[0]*ray[0]+offset[1]*ray[1])/length,11);
+     near((offset[0]*ray[1]-offset[1]*ray[0])/length,0);
+    }
+    near((u[0]*v[0]+u[1]*v[1])/11,0);
+    near(points[1][0],vertex[0]+u[0]+v[0]);near(points[1][1],vertex[1]+u[1]+v[1]);
+   }
+   assert.match(svg.getAttribute('aria-label'),/BAC и AHB/);
+  }
+  w.history.replaceState({},'','#task/p2-18-similarity-1/guided');
+  await w.ProfilePartTwoApp.render();
+  assert.equal(w.document.querySelectorAll('.diagram [data-right-angle="AHB"]').length,0);
+ }finally{w.close();}
+});
+
+test('altitude first move matches vertices and rays, keeps the first choice and stays out of independent work',async()=>{
+ const id='p2-18-altitude-1',dom=await courseDOM('task/'+id+'/guided'),w=dom.window,d=w.document;
+ const store=w.ProfilePartTwoApp.store,section=()=>d.querySelector('#altitude-first-move');
+ async function choose(index){
+  section().querySelectorAll('button')[index].click();
+  await store.flush();await Promise.resolve();
+ }
+ try{
+  await choose(0);
+  assert.match(section().textContent,/Одной пары прямых углов мало/);
+  assert.equal(store.read(id).altitudeOpening.first,0);
+  assert.equal(store.read(id).altitudeOpening.stage,0);
+  await choose(1);
+  assert.equal(d.querySelectorAll('svg [data-altitude-triangle]').length,2);
+  assert.match(section().textContent,/порядке назвать вершины/);
+  await choose(0);
+  assert.match(section().textContent,/вершина B соответствовала бы C/);
+  await choose(2);
+  assert.match(section().textContent,/Какая пропорция/);
+  await choose(1);assert.match(section().textContent,/разные места/);
+  await choose(0);
+  assert.match(section().textContent,/AH² = BH·HC/);
+  await w.ProfilePartTwoApp.render();
+  const record=store.read(id);
+  assert.equal(record.altitudeOpening.stage,3);assert.equal(record.altitudeOpening.first,0);
+  assert.equal(record.attemptCount,0);assert.equal(record.completed,false);assert.equal(record.helped,true);
+  assert.equal(section().querySelectorAll('button').length,0);
+  w.history.replaceState({},'','#task/p2-18-altitude-4/independent');await w.ProfilePartTwoApp.render();
+  assert.equal(section(),null);assert.equal(d.querySelectorAll('[data-altitude-triangle]').length,0);
+  assert.equal(store.read('p2-18-altitude-4').altitudeOpening,undefined);
+  assert.equal(store.read('p2-18-altitude-4').helped,false);
+ }finally{w.close();}
+});
+
 test('second-part home links written finance and keeps numerical preparation and extra optimization',async()=>{
  const dom=await courseDOM(),d=dom.window.document;
  for(const number of [13,14,15,17,18,19])assert.ok(d.querySelector('a[href="#fipi/2027/'+number+'"]'),'official '+number);
