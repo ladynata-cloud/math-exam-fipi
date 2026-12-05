@@ -298,7 +298,13 @@ function exam(number){
   }
  }
  mountSkills(number);
- if(number===14)root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
+ if(number===14){
+  root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
+  const entry=document.createElement('p'),workshop=document.createElement('a');
+  workshop.className='button';workshop.href='../trigonometry/workshop/#map';
+  workshop.textContent='Мастерская №13: диагностика и маршруты';
+  entry.append(workshop);main.querySelector('h1')?.after(entry);
+ }
  const catalog=root.ProfileAlphabetCatalog;
  const learningRoutes=catalog?.forNumber(number).filter(topic=>topic.route)??[];
  if(root.self===root.top&&learningRoutes.length){
