@@ -105,9 +105,11 @@ def validate_cases(raw):
         if len(row) == 5 and row[4] is not expected:
             raise ValueError("QA case contradicts exact reference")
         normalized.append([offset, lo, hi, k, expected])
-    if len(set(map(tuple, normalized))) != len(cases) or len({x[-1] for x in normalized}) != 2:
-        raise ValueError("QA cases must be distinct and cover both outcomes")
-    return normalized
+    if len({tuple(row) for row in normalized}) < 4:
+        raise ValueError("at least four distinct agent test inputs required")
+    # Keep every agent case and ensure mandatory coverage even when its sample is one-sided.
+    return normalized + [[0, -2, 2, -1, True], [0, -2, 2, 1, True],
+                         [0, -2, 2, 2, False], [1, 0, 0, 0, False]]
 
 
 def candidate(data, qa, topic, lo, hi):

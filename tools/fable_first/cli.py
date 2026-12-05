@@ -40,6 +40,7 @@ def main():
     subs.add_parser("run").add_argument("--workers", type=int, default=2)
     for name in ("status", "stop", "resume"):
         subs.add_parser(name)
+    subs.add_parser("recheck-qa").add_argument("job", type=int)
     subs.add_parser("retry-uncertain").add_argument("job", type=int)
     subs.add_parser("publish").add_argument("job", type=int)
     args = parser.parse_args()
@@ -73,6 +74,8 @@ def main():
                         raise ValueError("finish or recover in-flight calls with run first")
                     # An ambiguous job remains quarantined; its reservation is never released.
                 db.execute("UPDATE config SET stopped=?", (int(args.action == "stop"),))
+        elif args.action == "recheck-qa":
+            engine.recheck_qa(db, home, args.job)
         elif args.action == "retry-uncertain":
             with db:
                 db.execute("BEGIN IMMEDIATE")

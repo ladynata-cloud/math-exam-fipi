@@ -204,6 +204,29 @@ def gate(db, home, j, paths, code, review):
             db.execute("UPDATE jobs SET round=round+1 WHERE id=?", (j["id"],))
 
 
+def recheck_qa(db, home, job):
+    """Reuse a metered rejected artifact after a QA contract change; never resend it."""
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT state,profile,note FROM jobs WHERE id=?", (job,)).fetchone()
+        if not row or row["state"] != "failed" or not row["note"].startswith("invalid qa"):
+            raise ValueError("expected failed QA stage")
+        pilot = profile(row["profile"])
+        for attempt in db.execute("SELECT id FROM calls WHERE job=? AND stage='qa' AND state='metered' ORDER BY id DESC", (job,)):
+            path = home/f"jobs/{job}/rejected-{attempt[0]}.txt"
+            if not path.is_file():
+                continue
+            try:
+                raw = provider.public_text(path.read_text())
+                pilot.validate_cases(read_json(raw))
+            except (ValueError, KeyError, TypeError, RecursionError):
+                continue
+            store_output(db, home, job, "qa", raw)
+            db.execute("UPDATE jobs SET state='queued',note='locally revalidated metered QA artifact' WHERE id=?", (job,))
+            return
+        raise ValueError("no previously metered QA artifact passes current validation")
+
+
 def recover(db):
     with db:
         if db.execute("SELECT 1 FROM calls WHERE state='sending'").fetchone():

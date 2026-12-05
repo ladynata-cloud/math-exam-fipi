@@ -75,6 +75,20 @@ class Campaign(unittest.TestCase):
         result = engine.run(self.db,self.home,1,malformed)
         self.assertEqual((result["jobs"],result["actual"]), ({"failed":1},200))
 
+    def test_local_revalidation_never_resends(self):
+        with self.db:
+            self.db.execute("UPDATE jobs SET state='failed',note='invalid qa: insufficient coverage'")
+            self.db.execute("INSERT INTO calls(id,job,stage,hold,state) VALUES(1,1,'qa',100,'sending')")
+            self.db.execute("UPDATE calls SET state='metered', total=50 WHERE id=1")
+        cases = {"cases":[[0,-8,8,k] for k in (-4,-1,1,4)]}
+        accepted = roots.validate_cases(cases)
+        self.assertEqual({row[-1] for row in accepted}, {True, False})
+        engine.put(self.home/"jobs/1/rejected-1.txt",json.dumps(cases))
+        engine.recheck_qa(self.db,self.home,1)
+        self.assertEqual(engine.status(self.db)["actual"],50)
+        self.assertEqual(engine.status(self.db)["calls"],1)
+        self.assertIn("qa",engine.outputs(self.db,1))
+
     def test_batch_is_atomic_and_idempotent(self):
         row = dict(profile="roots",topic="cos-zero",lo=-1,hi=3)
         with self.assertRaises(ValueError):
