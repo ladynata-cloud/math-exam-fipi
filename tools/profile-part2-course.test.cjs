@@ -81,6 +81,41 @@ async function courseDOM(hash = 'map') {
  return dom;
 }
 
+test('all six altitude drawings mark the given and constructed right angles on their actual rays',async()=>{
+ const dom=await courseDOM(),w=dom.window;
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<0.015,a+' differs from '+b);
+ try{
+  for(let i=1;i<=6;i++){
+   w.history.replaceState({},'','#task/p2-18-altitude-'+i+'/'+(i<=3?'guided':'independent'));
+   await w.ProfilePartTwoApp.render();
+   const svg=w.document.querySelector('.diagram svg'),vertices={};
+   for(const label of svg.querySelectorAll('circle + text')){
+    const dot=label.previousElementSibling;
+    vertices[label.textContent]=[+dot.getAttribute('cx'),+dot.getAttribute('cy')];
+   }
+   assert.deepEqual([...svg.querySelectorAll('[data-right-angle]')].map(e=>e.dataset.rightAngle),['BAC','AHB']);
+   for(const mark of svg.querySelectorAll('polyline[data-right-angle]')){
+    const [start,vertex,end]=Array.from(mark.dataset.rightAngle,l=>vertices[l]);
+    const points=mark.getAttribute('points').split(' ').map(pair=>pair.split(',').map(Number));
+    const [u,v]=[points[0],points[2]].map(([x,y])=>[x-vertex[0],y-vertex[1]]);
+    for(const [offset,toward] of [[u,start],[v,end]]){
+     const ray=[toward[0]-vertex[0],toward[1]-vertex[1]],length=Math.hypot(...ray);
+     assert.ok(11<length);
+     near(Math.hypot(...offset),11);
+     near((offset[0]*ray[0]+offset[1]*ray[1])/length,11);
+     near((offset[0]*ray[1]-offset[1]*ray[0])/length,0);
+    }
+    near((u[0]*v[0]+u[1]*v[1])/11,0);
+    near(points[1][0],vertex[0]+u[0]+v[0]);near(points[1][1],vertex[1]+u[1]+v[1]);
+   }
+   assert.match(svg.getAttribute('aria-label'),/BAC и AHB/);
+  }
+  w.history.replaceState({},'','#task/p2-18-similarity-1/guided');
+  await w.ProfilePartTwoApp.render();
+  assert.equal(w.document.querySelectorAll('.diagram [data-right-angle="AHB"]').length,0);
+ }finally{w.close();}
+});
+
 test('second-part home links written finance and keeps numerical preparation and extra optimization',async()=>{
  const dom=await courseDOM(),d=dom.window.document;
  for(const number of [13,14,15,17,18,19])assert.ok(d.querySelector('a[href="#fipi/2027/'+number+'"]'),'official '+number);

@@ -1456,6 +1456,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "Пять пошаговых модулей: выбранная задача, шаг, числовой ввод, выбор чертежа, проверка и подсказка; личные результаты изолированы."
+    },
+    {
+      "trainerId": "ege-part-two-workshop",
+      "file": "trainers/ege-part-two-workshop.html",
+      "title": "Вторая часть ЕГЭ · совместный разбор",
+      "group": "ЕГЭ профиль",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Задача, шаг, подсказки, ответы, письменная работа и модель темы остаются в текущей комнате."
     }
   ]
 }

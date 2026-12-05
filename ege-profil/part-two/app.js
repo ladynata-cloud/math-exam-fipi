@@ -143,10 +143,11 @@ function mountLearningStart(){
  const panel=document.createElement('section');
  panel.className='panel';
  panel.setAttribute('aria-labelledby','learning-start-title');
- panel.innerHTML=`<h2 id="learning-start-title">С какого шага начать?</h2><div class="actions"><label class="field">Направление<select id="start-number">${examMap.entries.filter(e=>e.part===2).map(e=>`<option value="${e.number}">№${e.number} · ${esc(e.title)}</option>`).join('')}</select></label><label class="field">Тема<select id="start-skill"></select></label></div><div class="actions" aria-label="Выбрать помощь"><button type="button" data-start="repair">Не хватает основы</button><button type="button" data-start="guided">Не вижу первого хода</button><button type="button" data-start="independent">Попробую самостоятельно</button></div><div class="feedback" id="start-result" role="status" hidden></div>`;
+ panel.innerHTML=`<h2 id="learning-start-title">С какого шага начать?</h2><div class="actions"><label class="field">Направление<select id="start-number">${examMap.entries.filter(e=>e.part===2).map(e=>`<option value="${e.number}">№${e.number} · ${esc(e.title)}</option>`).join('')}</select></label><label class="field">Тема<select id="start-skill"></select></label></div><div class="actions" aria-label="Выбрать помощь"><button type="button" data-start="repair">Не хватает основы</button><button type="button" data-start="guided">Не вижу первого хода</button><button type="button" data-start="independent">Попробую самостоятельно</button></div><p id="start-optimal" hidden><a href="#topic/optimal-choice/model/2">Оптимальный выбор: попробовать построить модель</a> · <a href="#topic/optimal-choice">Все восемь станций</a></p><div class="feedback" id="start-result" role="status" hidden></div>`;
  main.querySelector('h1').after(panel);
  const number=panel.querySelector('#start-number'),skill=panel.querySelector('#start-skill'),result=panel.querySelector('#start-result');
  function updateSkills(){
+  panel.querySelector('#start-optimal').hidden=Number(number.value)!==16;
   skill.innerHTML=lessonOptions(Number(number.value)).map(l=>`<option value="${l.id}">${esc(l.title)}</option>`).join('');
   result.hidden=true;
  }
@@ -162,6 +163,11 @@ function mountLearningStart(){
    const prep=foundationFor(lesson);
    href=root.MathExamTrainerOffline&&!prep.href.startsWith('#')?new URL(prep.href,root.MathExamTrainerOffline.origin||'https://mathexam.space').href:prep.href;
    label=prep.title;detail='Вспомните один навык, затем вернитесь к выбранной теме.';
+   if(root.MathExamTrainerOffline&&!prep.href.startsWith('#')){
+    href='#lesson/'+lesson.id;
+    label='Открыть теорию и условия темы в этом файле';
+    detail='Разберите пример с опорой, затем вернитесь к самостоятельной проверке.';
+   }
   }else if(kind==='independent'){
    const fresh=lesson.tasks.slice(3).find(untouched);
    href=fresh?taskURL(fresh.id,'independent'):'#lesson/'+lesson.id;
@@ -754,6 +760,32 @@ function constructionForm(task,record){
 function guidedView(task,r){
  if(task.construction){const form=constructionForm(task,r);if(form)return form;}
  const stepIndex=r.solvedSteps.length,step=task.steps[stepIndex];return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"></label><div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">Нужна подсказка</button></div></form>${r.hints.includes(stepIndex)?`<p class="hint">${step.hint}</p>`:''}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
+function markTriangleAltitude(svg){
+ const vertices=new Map();
+ for(const label of svg.querySelectorAll('circle + text')){
+  const dot=label.previousElementSibling;
+  vertices.set(label.textContent,[Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))]);
+ }
+ for(const angle of ['BAC','AHB']){
+  const [start,vertex,end]=Array.from(angle,name=>vertices.get(name));
+  const offset=point=>{
+   const x=point[0]-vertex[0],y=point[1]-vertex[1],length=Math.hypot(x,y);
+   return [11*x/length,11*y/length];
+  };
+  const first=offset(start),last=offset(end);
+  const offsets=[first,[first[0]+last[0],first[1]+last[1]],last];
+  const marker=document.createElementNS(svg.namespaceURI,'polyline');
+  marker.setAttribute('points',offsets.map(([x,y])=>(vertex[0]+x).toFixed(3)+','+(vertex[1]+y).toFixed(3)).join(' '));
+  marker.setAttribute('data-right-angle',angle);
+  marker.setAttribute('fill','none');
+  marker.setAttribute('stroke','#9d431f');
+  marker.setAttribute('stroke-width','2');
+  marker.setAttribute('aria-hidden','true');
+  svg.insertBefore(marker,svg.querySelector('circle'));
+ }
+ svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. Отмечены прямые углы BAC и AHB.');
+}
+
 async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(viewVersion!==routeVersion)return;
  const {lesson,task,index}=item;
@@ -811,6 +843,17 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   document.getElementById('feedback').after(actions);
  }
  main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${task.diagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${task.diagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption">${openFinal?esc(openFinal.format):'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${openFinal||(equation&&finalFields.length===1)?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${r.hints.includes(99)?`<p class="hint">${equationHints[0]||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:'Объясните, как нашли все решения и почему других нет.'}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
+ if(root.self===root.top&&!root.MathExamTrainerOffline){
+  const shared=document.createElement('a');
+  const trainer='/trainers/ege-part-two-workshop.html#task/'+task.id;
+  shared.href='/trainers/trainer-board.html?'+new URLSearchParams({trainer});
+  shared.textContent='Разобрать это условие на совместной доске';
+  const line=document.createElement('p');
+  line.append(shared);
+  main.querySelector('.condition').append(line);
+ }
+
+ if(lesson.id==='p2-18-altitude')markTriangleAltitude(main.querySelector('.diagram svg'));
  if(parameterCondition){
   const layout=main.querySelector('.task-layout'),modes=main.querySelector('.modes');
   layout.querySelector('.work').prepend(modes);

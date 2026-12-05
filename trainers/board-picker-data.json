@@ -7980,6 +7980,11 @@
       "title": "Площади фигур · работа над ошибками · 20 задач",
       "group": "Геометрия / площади фигур",
       "href": "/trainers/geometry-area-repair.html"
+    },
+    {
+      "title": "Вторая часть ЕГЭ · совместный разбор",
+      "href": "/trainers/ege-part-two-workshop.html",
+      "group": "ЕГЭ профиль"
     }
   ]
 }

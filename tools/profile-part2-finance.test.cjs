@@ -74,3 +74,20 @@ test('inverse calendar exercise teaches the month count, then the payment coeffi
  assert.match(task.solution.join(' '),/11d, 10d, 9d, 8d, 7d, 6d/);
  assert.match(task.solution.join(' '),/7,02d = 1263,6/);
 });
+
+test('shared ledger periods preserve balances and sum to the original principal plus interest', () => {
+ const expectedTerms=[[4,5,7,6,18,5],[7,9,7,6,8,9],[2,2,2,2,2,2]];
+ bank.forEach((lesson,li) => lesson.tasks.forEach((task,ti) => {
+  const rows=task.ledger;
+  assert.equal(rows.length,expectedTerms[li][ti]);
+  assert.equal(rows.at(-1).after,0);
+  let total=0,interest=0;
+  for(const [i,row] of rows.entries()){
+   if(i)assert.equal(row.before,rows[i-1].after);
+   assert(row.before>row.after && row.after>=0 && row.interest>0);
+   total+=Math.round(100*(row.before+row.interest-row.after));
+   interest+=Math.round(100*row.interest);
+  }
+  assert.equal(total,rows[0].before*100+interest);
+ }));
+});

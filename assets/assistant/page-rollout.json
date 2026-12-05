@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "b544313da6d580d8d8210dc8817c634bb2178e511fceb47cbaaee5a76a23ad93",
-      "afterSha256": "2ad0fe044bcb67a2b1d7c91a5650a58d6a76a785a2b12b54eab402f64479621d",
+      "beforeSha256": "51c1130316717058721186a93f405b0cbd85ebb379b077f0d85ed704cf27acb1",
+      "afterSha256": "bd08de3179087fa2d66b82331abdbdcdb85fefc3c6d3d68e586068806ed97f8a",
       "placement": "before-head-close",
-      "sourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3"
+      "sourceSha": "2d580ae8f5d43c6dcb53f380765426fcc9bba88e"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -7692,6 +7692,21 @@
       },
       "reason": "Reachable 44px home action in both narrow and desktop viewports.",
       "bindingScope": "Per-page sourceSha only; original navigator tags retained."
+    },
+    {
+      "previousSourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3",
+      "sourceBaseSha": "2d580ae8f5d43c6dcb53f380765426fcc9bba88e",
+      "task": "docs/tasks/PART_TWO_SCHOOL_INTEGRATION_20261206.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b544313da6d580d8d8210dc8817c634bb2178e511fceb47cbaaee5a76a23ad93",
+        "afterSha256": "2ad0fe044bcb67a2b1d7c91a5650a58d6a76a785a2b12b54eab402f64479621d",
+        "placement": "before-head-close",
+        "sourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3"
+      },
+      "reason": "Combined audited script order and cache versions for the six course candidates. Navigator scripts unchanged."
     }
   ],
   "coverageUpdates": [
