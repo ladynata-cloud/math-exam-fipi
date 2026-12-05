@@ -58,6 +58,23 @@ async function exercise(t,s,student,group) {
   await t.locator('#task').selectOption({index:1});
   const selected = await t.locator('#task').inputValue();
   await valueAt(s,'#task',selected);
+  if(group==='13'){
+    const originalViewport=student.viewportSize();
+    await student.setViewportSize({width:320,height:740});
+    const bounds=await s.evaluate(()=>{
+      const root=document.documentElement,original=root.style.fontFamily;
+      try{
+        root.style.fontFamily='"DejaVu Sans", system-ui, sans-serif';
+        const title=document.getElementById('title'),range=document.createRange();
+        range.selectNodeContents(title);
+        return {window:innerWidth,scroll:root.scrollWidth,right:Math.max(...Array.from(range.getClientRects(),r=>r.right))};
+      }finally{root.style.fontFamily=original;}
+    });
+    assert(bounds.window>0&&bounds.window<=320&&bounds.scroll<=bounds.window+1&&bounds.right<=bounds.window+1,
+      'narrow room title '+JSON.stringify(bounds));
+    await student.setViewportSize(originalViewport);
+  }
+
   assert.equal(await s.locator('#answer').inputValue(),'');
   assert.equal(await s.locator('#proof').inputValue(),'');
   assert.equal(await s.locator('#hint-text').isVisible(),false);
@@ -172,6 +189,20 @@ async function exercise(t,s,student,group) {
     assert.notEqual(link,otherLink);
     const isolated=await frame(other); await valueAt(isolated,'#exam','14');
     assert.equal(await isolated.locator('#proof').inputValue(),'');
+    await other.locator('#openShare').click();
+    await other.evaluate(()=>new Promise(resolve=>{
+      const panel=document.getElementById('sharePanel'),close=panel.querySelector('[data-close-panel]');
+      // The user may already be in the trainer when the queued close event runs.
+      close.addEventListener('click',()=>document.getElementById('trainerFrame').contentDocument.getElementById('hint').focus(),{once:true});
+      panel.addEventListener('close',resolve,{once:true});close.click();
+    }));
+    assert(await isolated.locator('#hint').evaluate(el=>el===document.activeElement&&document.hasFocus()),
+      'the queued close event must preserve focus in the isolated trainer');
+    assert.equal(await isolated.locator('#hint-text').isVisible(),false);
+    await other.keyboard.press('Enter');
+    await isolated.locator('#hint-text').waitFor({state:'visible'});
+    await isolated.locator('#hint').press('Enter');
+
     assert.equal(await other.evaluate(() => publicSnapshot().pages[0].strokes.length),0);
     await isolated.locator('#proof').fill('Только во второй комнате');
     await teacher.waitForFunction(() => publicSnapshot().pages[0].strokes.length===1);
