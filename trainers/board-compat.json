@@ -1456,6 +1456,34 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "Пять пошаговых модулей: выбранная задача, шаг, числовой ввод, выбор чертежа, проверка и подсказка; личные результаты изолированы."
+    },
+    {
+      "trainerId": "grade8-roots-pythagoras",
+      "file": "trainers/grade8-roots-pythagoras.html",
+      "title": "Квадратные корни и теорема Пифагора · 8 класс",
+      "group": "Геометрия / 8 класс",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "24 карточки, 36 шагов. Зеркалируются задания, числовые ответы, выбор, подсказки, проверка, прогресс комнаты. Личный прогресс хранится отдельно."
+    },
+    {
+      "trainerId": "grade8-square-roots",
+      "file": "trainers/grade8-square-roots.html",
+      "title": "Квадратные корни с нуля · подробный урок · 8 класс",
+      "group": "Школа · алгебра · 8 класс",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "18 объяснений, 54 задания; зеркалируются тема, режим объяснения/практики, шаг образца, модель квадрата, ввод, выбор, подсказки и проверка. Отдельный личный прогресс."
     }
   ]
 }
