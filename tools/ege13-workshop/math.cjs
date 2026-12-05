@@ -1,6 +1,18 @@
 'use strict';
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
 const routes=[...require('./seeds.json'),...require('./algebra.json')];
+// Each polynomial is obtained by the substitution, squaring or denominator
+// clearing named in the published intermediate question. Solve it without a search window.
+const intermediate = {
+ a1:[1,-5,4],a2:[1,-2,-3],a3:[1,3,2],l1:[1,-4,-5],l2:[1,0,-9],l3:[0,2,-4],
+ s1:[1,-2,-3],s2:[1,-1,-6],s3:[1,-4,-5],r1:[1,-2,1],r2:[1,-5,6],r3:[1,-5,4]
+};
+function polynomialRoots([a,b,c]){
+ if(!a)return [-c/b];
+ const d=b*b-4*a*c;
+ if(d<0)return [];
+ return [...new Set([(-b-Math.sqrt(d))/(2*a),(-b+Math.sqrt(d))/(2*a)])].sort((x,y)=>x-y);
+}
 function expected(t){
   return Array.from({length:t.hi-t.lo+1},(_,i)=>i+t.lo)
     .filter(n => !(n===t.lo && t.ends[0]==='(') && !(n===t.hi && t.ends[1]===')') && t.res.includes((n%24+24)%24));
@@ -13,7 +25,11 @@ function check(route, cards){
     // Evaluate the reviewed source equation, independent of the model's answer.
     if(route.kind==='algebra'){
       const numeric=new Function('x','return '+t.expr);
-      const solutions=Array.from({length:41},(_,i)=>i-20).filter(x=>Math.abs(numeric(x))<1e-8);
+      const candidates=polynomialRoots(intermediate[t.id]);
+      assert.deepEqual(t.res,candidates,t.id+' independent polynomial');
+      const base=({a1:2,a2:3,a3:2})[t.id];
+      const mapped=base ? candidates.filter(n=>n>0).map(n=>Math.log(n)/Math.log(base)) : candidates;
+      const solutions=mapped.filter(x=>Math.abs(numeric(x))<1e-8);
       assert.deepEqual(t.roots,solutions,t.id+' equation');
       assert.deepEqual(item.residues,t.res,t.id+' intermediate');
       assert.deepEqual(item.roots,t.roots,t.id+' final');
