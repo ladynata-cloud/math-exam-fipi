@@ -89,23 +89,309 @@ function courseCard(entry){
  const group=lessons.filter(l=>l.exam===entry.legacyPartTwo),s=stats(group);
  return `<section class="card"><h2><span class="number">${entry.number??'+'}</span>${esc(entry.title)}</h2><p>${group.length} тем · ${s.total} условий</p><p class="caption">Самостоятельные ответы: ${s.independent}; с опорой: ${s.helped}.</p><a class="button" href="${examMap.hash(entry)}">${entry.number?'Открыть №'+entry.number:'Открыть дополнительную тему'}</a></section>`;
 }
+function lessonOptions(number){
+ const entry=examMap.get(number);
+ return entry.number===16?financeLessons:lessons.filter(lesson=>lesson.exam===entry.legacyPartTwo);
+}
+const openedHere=new Set();
+function openedKey(id){return 'mathexam.part2.opened.v1.'+id;}
+function rememberIndependentView(id){
+ if(root.self!==root.top)return;
+ openedHere.add(id);
+ try{storage?.setItem(openedKey(id),'1');}catch(_){}
+}
+function hasOpened(id){
+ if(openedHere.has(id))return true;
+ try{return storage?.getItem(openedKey(id))==='1';}catch(_){return false;}
+}
+function foundationFor(lesson){
+ const id=lesson.id;
+ if(id.startsWith('numbers-'))return {title:lesson.title,href:'/ege-profil/trainers/numbers-t19.html#route/'+id.slice(8)};
+ if(planimetryRoutes[id])return {title:'Проверить навыки этой темы',href:'/ege-profil/part-two/planimetry-school.html?route='+planimetryRoutes[id]};
+ const parameterRoute={'param-linear':'linear','param-positive-roots':'quadratic','param-hole':'fractional','param-modules':'modules','param-tangent':'tangent','param-system':'system'}[id];
+ if(parameterRoute)return {title:'Проверить основу: '+lesson.title,href:'/ege-profil/trainers/parameters-18/index.html#route-'+parameterRoute};
+ const stereo=stereoRoutes.find(route=>route.id===id);
+ if(stereo)return {title:stereo.prep[0][0],href:stereo.prep[0][1]};
+ return lesson.prerequisites?.[0];
+}
+function untouched(task){
+ const r=store.read(task.id);
+ return !hasOpened(task.id)&&!r.updatedAt&&!r.attemptCount&&!r.completed&&!r.helped&&!r.solution&&!r.hints.length&&!r.solvedSteps.length&&!r.drafts.proof.trim()&&!r.drafts.openFinal?.trim()&&!r.drafts.final.some(Boolean)&&!r.drafts.steps.some(Boolean);
+}
+function lastSuccessfulAttempt(lesson){
+ let last=0;
+ for(const task of lesson.tasks){
+  for(const attempt of store.read(task.id).attempts){
+   if(attempt.kind==='final'&&attempt.correct&&attempt.at>last)last=attempt.at;
+  }
+ }
+ return last;
+}
+function delayedPractice(){
+ const day=86400000,now=Date.now();
+ const due=allLessons.map(lesson=>({lesson,last:lastSuccessfulAttempt(lesson)}))
+  .filter(item=>item.last>0&&now-item.last>=3*day).sort((a,b)=>a.last-b.last);
+ if(!due.length)return '';
+ const links=due.map(({lesson,last})=>{
+  const next=lesson.tasks.slice(3).find(untouched);
+  const detail=next?'Новое условие без подсказок':'Все самостоятельные условия уже открыты · выбрать повтор';
+  return `<li><a href="${next?taskURL(next.id,'independent'):'#lesson/'+lesson.id}">${esc(lesson.title)}</a> · ${Math.floor((now-last)/day)} дн. после решения. ${detail}</li>`;
+ }).join('');
+ return `<section class="panel" aria-labelledby="return-practice"><h2 id="return-practice">Проверить через несколько дней</h2><p>Запишите первый ход до открытия помощи. После верного ответа срок для этой темы отсчитывается заново.</p><ul>${links}</ul></section>`;
+}
+function mountLearningStart(){
+ const panel=document.createElement('section');
+ panel.className='panel';
+ panel.setAttribute('aria-labelledby','learning-start-title');
+ panel.innerHTML=`<h2 id="learning-start-title">С какого шага начать?</h2><div class="actions"><label class="field">Направление<select id="start-number">${examMap.entries.filter(e=>e.part===2).map(e=>`<option value="${e.number}">№${e.number} · ${esc(e.title)}</option>`).join('')}</select></label><label class="field">Тема<select id="start-skill"></select></label></div><div class="actions" aria-label="Выбрать помощь"><button type="button" data-start="repair">Не хватает основы</button><button type="button" data-start="guided">Не вижу первого хода</button><button type="button" data-start="independent">Попробую самостоятельно</button></div><div class="feedback" id="start-result" role="status" hidden></div>`;
+ main.querySelector('h1').after(panel);
+ const number=panel.querySelector('#start-number'),skill=panel.querySelector('#start-skill'),result=panel.querySelector('#start-result');
+ function updateSkills(){
+  skill.innerHTML=lessonOptions(Number(number.value)).map(l=>`<option value="${l.id}">${esc(l.title)}</option>`).join('');
+  result.hidden=true;
+ }
+ number.addEventListener('change',updateSkills);
+ skill.addEventListener('change',()=>{result.hidden=true;});
+ updateSkills();
+ panel.addEventListener('click',event=>{
+  const button=event.target.closest('[data-start]');
+  if(!button)return;
+  const lesson=byLesson.get(skill.value),kind=button.dataset.start;
+  let label,href,detail;
+  if(kind==='repair'&&foundationFor(lesson)){
+   const prep=foundationFor(lesson);
+   href=root.MathExamTrainerOffline&&!prep.href.startsWith('#')?new URL(prep.href,root.MathExamTrainerOffline.origin||'https://mathexam.space').href:prep.href;
+   label=prep.title;detail='Вспомните один навык, затем вернитесь к выбранной теме.';
+  }else if(kind==='independent'){
+   const fresh=lesson.tasks.slice(3).find(untouched);
+   href=fresh?taskURL(fresh.id,'independent'):'#lesson/'+lesson.id;
+   label=fresh?'Открыть новое условие':'Выбрать знакомое условие';
+   detail=fresh?'Сначала запишите свой первый ход на бумаге.':'Вы уже работали со всеми самостоятельными условиями этой темы.';
+  }else{
+   href=taskURL(lesson.tasks[0].id,'guided');label='Открыть первый шаг';
+   detail='Прочитайте условие и попробуйте выполнить одно действие. Подсказку можно открыть после попытки.';
+  }
+  result.innerHTML=`<p>${esc(detail)}</p><a class="button" href="${esc(href)}">${esc(label)}</a> · <a href="#lesson/${esc(lesson.id)}">Все условия темы</a>`;
+  result.hidden=false;
+ });
+}
+
 function home(){
  const official=examMap.entries.filter(entry=>entry.part===2),extras=examMap.extras.filter(entry=>entry.legacyPartTwo);
  const topics=lessons.filter(lesson=>entryFor(lesson.exam)?.number);
  const s=stats(topics),last=resume();
- main.innerHTML=`<p class="eyebrow">Профильный ЕГЭ · ФИПИ 2027</p><h1>Вторая часть: от метода до обоснования</h1><p class="lead">Задания экзамена №13–19. В каждой теме можно решить первые три условия с опорой, затем взять новое условие для самостоятельной проверки. Сохраняются ответы, первая попытка и ваше обоснование.</p><p>Здесь ${topics.length} тем и ${s.total} условий по уравнениям, геометрии, неравенствам, параметрам и числам. Отдельный раздел №16 посвящён письменному решению финансовых задач. Ещё 6 тем и 36 условий по оптимизации находятся в дополнительном разделе ниже.</p>${badges(s)}${last?`<a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить: ${esc(last.lesson.title)}</a>`:''}<h2>Подготовка к №13–19</h2><div class="grid">${official.map(courseCard).join('')}</div><h2>Дополнительная подготовка</h2><p>Оптимизация развивает работу с моделью и ограничениями. Это дополнительная тема, а не отдельный официальный номер экзамена.</p><div class="grid">${extras.map(courseCard).join('')}</div><aside class="panel"><h2>Как оценивать результат</h2><p>Запишите ход рассуждений и проверьте его по критериям. Доказательство остаётся на проверку преподавателю.</p><p>После подсказки условие отмечается как работа с опорой. Для новой самостоятельной проверки откройте другое условие.</p><a href="/ege-profil/start/#calm">Первая часть №1–12 и школьные основы →</a></aside>`;
+ main.innerHTML=`<p class="eyebrow">Профильный ЕГЭ · ФИПИ 2027</p><h1>Вторая часть: от метода до обоснования</h1><p class="lead">Задания экзамена №13–19. В каждой теме можно решить первые три условия с опорой, затем взять новое условие для самостоятельной проверки. Сохраняются ответы, первая попытка и ваше обоснование.</p><p>Здесь ${topics.length} тем и ${s.total} условий по уравнениям, геометрии, неравенствам, параметрам и числам. Отдельный раздел №16 посвящён письменному решению финансовых задач. Ещё 6 тем и 36 условий по оптимизации находятся в дополнительном разделе ниже.</p>${badges(s)}${last?`<a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить: ${esc(last.lesson.title)}</a>`:''}${optimalChoiceEntry()}<h2>Подготовка к №13–19</h2><div class="grid">${official.map(courseCard).join('')}</div><h2>Дополнительная подготовка</h2><p>Оптимизация развивает работу с моделью и ограничениями. Это дополнительная тема, а не отдельный официальный номер экзамена.</p><div class="grid">${extras.map(courseCard).join('')}</div><aside class="panel"><h2>Как оценивать результат</h2><p>Запишите ход рассуждений и проверьте его по критериям. Доказательство остаётся на проверку преподавателю.</p><p>После подсказки условие отмечается как работа с опорой. Для новой самостоятельной проверки откройте другое условие.</p><a href="/ege-profil/start/#calm">Первая часть №1–12 и школьные основы →</a></aside>`;
+ mountLearningStart();
+ main.insertAdjacentHTML('beforeend',delayedPractice());
 }
+function optimalChoiceEntry(){return root.ProfileOptimalChoice?'<section class="panel"><h2>Оптимальный выбор · №16</h2><p>Распределение ресурсов, максимум выпуска, минимальные затраты, окупаемость и оптимальный момент продажи. Пройдите карту навыков или сразу возьмите самостоятельную задачу.</p><a class="button" href="#topic/optimal-choice">Открыть школу оптимального выбора →</a></section>':'';}
 function finance(){
  const entry=examMap.get(16),last=resume(financeLessons);
  const cards=financeLessons.map(lesson=>`<section class="card"><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">Условий с верным числовым ответом: ${stats([lesson]).completed} из ${lesson.tasks.length}.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">К условиям</a><a class="button quiet" href="${taskURL((lesson.tasks.slice(3).find(task=>{const r=store.read(task.id);return !r.completed&&!r.helped;})||lesson.tasks[3]).id,'independent')}">Решить самостоятельно</a></div></section>`).join('');
  const continuing=last?`<p><a class="button" href="${taskURL(last.task.id,modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:'';
- main.innerHTML=`<a class="back" href="#map">← Карта второй части</a><p class="eyebrow">ЕГЭ 2027 · №16</p><h1>${esc(entry.title)}</h1><p class="lead">Разберите календарь выплат и запишите, откуда берётся каждый платёж. Тренажёр сверит числовой ответ. Полное решение можно сверить с образцом и показать преподавателю.</p>${continuing}<div class="grid">${cards}</div><section class="panel"><h2>Вспомнить проценты и платежи</h2><p>16 тем и 96 числовых упражнений для подготовки к письменным задачам.</p><a class="button quiet" href="${esc(examMap.href(entry))}">Открыть финансовую подготовку</a></section>`;
+ main.innerHTML=`<a class="back" href="#map">← Карта второй части</a><p class="eyebrow">ЕГЭ 2027 · №16</p><h1>${esc(entry.title)}</h1><p class="lead">Разберите календарь выплат и запишите, откуда берётся каждый платёж. Тренажёр сверит числовой ответ. Полное решение можно сверить с образцом и показать преподавателю.</p>${optimalChoiceEntry()}${continuing}<div class="grid">${cards}</div><section class="panel"><h2>Вспомнить проценты и платежи</h2><p>16 тем и 96 числовых упражнений для подготовки к письменным задачам.</p><a class="button quiet" href="${esc(examMap.href(entry))}">Открыть финансовую подготовку</a></section>`;
+}
+const stereoRoutes=[
+  {
+    "id": "p2-15-projection",
+    "title": "Проекция и перпендикуляр",
+    "phase": "1 · Пространственные построения",
+    "first": "Назови основание перпендикуляра, затем проекцию наклонной. Только после этого выбирай теорему.",
+    "prep": [
+      [
+        "Пространственная грамотность",
+        "/stereo-course/literacy/"
+      ],
+      [
+        "Пифагор и треугольники",
+        "/ege-profil/start/#calm/1"
+      ]
+    ],
+    "q": "SA ⟂ (ABC), K лежит в (ABC). Какой отрезок — ортогональная проекция SK на (ABC), если K ≠ A?",
+    "opts": [
+      "SA",
+      "AK",
+      "SK"
+    ],
+    "correct": 1,
+    "why": "S проектируется в A, K остаётся на месте. Поэтому проекция — AK."
+  },
+  {
+    "id": "p2-15-line-plane",
+    "title": "Угол прямой с плоскостью",
+    "phase": "2 · Углы",
+    "first": "Построй проекцию наклонной и выдели угол между ней и проекцией.",
+    "prep": [
+      [
+        "Проекции",
+        "#lesson/p2-15-projection"
+      ],
+      [
+        "Треугольники и тригонометрия",
+        "/ege-profil/start/#calm/1"
+      ]
+    ],
+    "q": "В прямоугольном параллелепипеде проекция AC₁ на основание — AC. Какой угол надо вычислять?",
+    "opts": [
+      "∠C₁AC",
+      "∠AC₁C",
+      "∠ACC₁"
+    ],
+    "correct": 0,
+    "why": "Нужен угол между наклонной AC₁ и её проекцией AC, с вершиной A."
+  },
+  {
+    "id": "p2-15-dihedral",
+    "title": "Двугранный угол",
+    "phase": "2 · Углы",
+    "first": "Найди общее ребро плоскостей. Из одной точки этого ребра проведи два перпендикуляра — по одному в каждой плоскости.",
+    "prep": [
+      [
+        "Проекции и перпендикулярность",
+        "#lesson/p2-15-projection"
+      ],
+      [
+        "Сечения и линейный угол",
+        "/stereo-course/literacy/"
+      ]
+    ],
+    "q": "Как построить линейный угол заданного двугранного угла?",
+    "opts": [
+      "Взять любые два ребра граней",
+      "Взять высоту и любое ребро основания",
+      "В каждой грани провести луч из одной точки общего ребра перпендикулярно этому ребру"
+    ],
+    "correct": 2,
+    "why": "Оба луча должны лежать в соответствующих гранях и быть перпендикулярны общему ребру в одной точке."
+  },
+  {
+    "id": "p2-15-section-volume",
+    "title": "Сечения, подобие и объёмы",
+    "phase": "2 · Сечения",
+    "first": "Определи плоскость сечения, её пересечения с гранями и подобные фигуры; затем выбери квадрат или куб отношения.",
+    "prep": [
+      [
+        "Сечения с нуля",
+        "/stereo-course/sections/"
+      ],
+      [
+        "Атанасян: маршрут по темам",
+        "/ege-profil/atanasyan-10-11/#route"
+      ]
+    ],
+    "q": "Малая пирамида подобна большой с коэффициентом 1/2. Какую часть её объёма занимает малая пирамида?",
+    "opts": [
+      "1/2",
+      "1/8",
+      "1/4"
+    ],
+    "correct": 1,
+    "why": "Объём меняется в куб коэффициента подобия: (1/2)³ = 1/8."
+  },
+  {
+    "id": "p2-15-distance",
+    "title": "Расстояние от точки до плоскости",
+    "phase": "3 · Метрические задачи",
+    "first": "Выбери способ: построение перпендикуляра или координаты. Проверь, что найденная длина действительно является расстоянием.",
+    "prep": [
+      [
+        "Перпендикуляр и проекция",
+        "#lesson/p2-15-projection"
+      ],
+      [
+        "Векторы и координаты",
+        "/ege-profil/start/#calm/2"
+      ]
+    ],
+    "q": "Что является расстоянием от точки вне плоскости до этой плоскости?",
+    "opts": [
+      "Длина любой наклонной",
+      "Длина любой прямой, пересекающей плоскость",
+      "Длина перпендикуляра, опущенного из точки на плоскость"
+    ],
+    "correct": 2,
+    "why": "Только ортогональный перпендикуляр даёт минимальное расстояние."
+  },
+  {
+    "id": "p2-15-coordinate-angle",
+    "title": "Угол между скрещивающимися прямыми",
+    "phase": "3 · Координатный метод",
+    "first": "Перенеси направления параллельно в одну точку или выпиши направляющие векторы; используй модуль скалярного произведения.",
+    "prep": [
+      [
+        "Векторы и скалярное произведение",
+        "/ege-profil/start/#calm/2"
+      ],
+      [
+        "Угол прямой с плоскостью",
+        "#lesson/p2-15-line-plane"
+      ]
+    ],
+    "q": "Как вычислить косинус угла между двумя скрещивающимися прямыми по ненулевым направляющим векторам u и v?",
+    "opts": [
+      "|u·v|/(|u|·|v|)",
+      "u·v без деления",
+      "|u|+|v|"
+    ],
+    "correct": 0,
+    "why": "Угол между прямыми не больше 90°; модуль скалярного произведения устраняет выбор направления вектора."
+  }
+];
+function stereoPrep(route){
+ return route.prep.map(([title,href])=>`<a href="${esc(href)}">${esc(title)}</a>`).join(' · ');
+}
+function stereoFresh(lesson){
+ const independent=lesson.tasks.slice(3);
+ const rows=independent.map(task=>({task,r:store.read(task.id)}));
+ const fresh=rows.find(({r})=>!r.completed&&!r.helped&&!r.attemptCount&&!r.drafts.proof.trim()&&!r.drafts.final.some(v=>v.trim())&&!r.drafts.steps.some(v=>v.trim())&&!r.drafts.openFinal?.trim());
+ if(fresh)return {href:taskURL(fresh.task.id,'independent'),label:'Новое условие без подсказок'};
+ const ongoing=rows.find(({r})=>!r.completed&&!r.helped);
+ if(ongoing)return {href:taskURL(ongoing.task.id,'independent'),label:'Продолжить самостоятельное условие'};
+ return {href:'#lesson/'+lesson.id,label:'Выбрать условие для повторения'};
+}
+function stereoRouteMap(group){
+ if(stereoRoutes.length!==group.length||!stereoRoutes.every(r=>group.some(l=>l.id===r.id)))return '';
+ const cards=stereoRoutes.map(route=>{
+  const lesson=group.find(l=>l.id===route.id),s=stats([lesson]),next=stereoFresh(lesson);
+  return `<article class="card" data-stereo-route="${route.id}"><p class="eyebrow">${esc(route.phase)}</p><h3>${esc(route.title)}</h3><p><strong>Первый ход:</strong> ${esc(route.first)}</p><p class="caption">Если трудно: ${stereoPrep(route)}</p><p class="caption">${s.independent} из ${s.total} условий с самостоятельным ответом · с опорой: ${s.helped}. Письменное доказательство проверяет учитель.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">Вся тема</a><a class="button quiet" href="${taskURL(lesson.tasks[0].id,'guided')}">Разбор по шагам</a><a class="button quiet" href="${next.href}">${next.label}</a></div></article>`;
+ }).join('');
+ return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2><p>Основа → построение → выбор метода → доказательство и вычисление → новое условие без помощи. Можно начать с любого узла, но при затруднении вернуться к его подготовительным навыкам.</p><div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Не начинай с формулы. Выясни, что нужно построить или доказать. Если не знаешь, пройди короткую диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
+}
+function bindStereoRouteMap(){
+ const form=document.getElementById('stereo-diagnostic-form');
+ if(!form)return;
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const selected=stereoRoutes.map((route,i)=>{
+   const value=form.querySelector('input[name="stereo-q-'+i+'"]:checked')?.value;
+   return {route,answer:value===undefined?null:Number(value)};
+  });
+  const correct=selected.filter(({route,answer})=>answer===route.correct).length;
+  const wrong=selected.filter(({route,answer})=>answer!==null&&answer!==route.correct);
+  const missing=selected.filter(({answer})=>answer===null);
+  const target=wrong[0]?.route||missing[0]?.route;
+  const next=target?`<p><strong>Начни здесь:</strong> <a href="#lesson/${target.id}">${esc(target.title)}</a>.</p>`:'<p><strong>Дальше:</strong> выбери новое самостоятельное условие в карте. Понимание первых ходов ещё не означает готовность к полному доказательству.</p>';
+  document.getElementById('stereo-diagnostic-result').innerHTML=`<p><strong>Верно: ${correct} из 6 · ошибок: ${wrong.length} · пропущено: ${missing.length}.</strong></p>${next}<ul>${selected.map(({route,answer})=>`<li><strong>${esc(route.title)}:</strong> ${answer===null?'Пропущено':answer===route.correct?'Верно':'Нужно повторить'}. ${esc(route.why)} <a href="#lesson/${route.id}">К тренажёру</a>${answer===route.correct?'':' · '+stereoPrep(route)}</li>`).join('')}</ul>`;
+ });
 }
 function exam(number){
  const group=lessons.filter(l=>l.exam===number);if(!group.length)return missing();const s=stats(group),last=resume(group);
- main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const unseen=l.tasks.slice(3).find(t=>{const r=store.read(t.id);return !r.completed&&!r.helped;})||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}</a>`;}).join('')}</div></section>`;
+ main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${number===17?optimalChoiceEntry():''}${badges(s)}${number===20&&root.self===root.top?`<p><a class="button" href="/ege-profil/trainers/numbers-t19.html#route">Карта обучения: числа и их свойства</a> <a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const unseen=l.tasks.slice(3).find(t=>{const r=store.read(t.id);return !r.completed&&!r.helped;})||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}</a>`;}).join('')}</div></section>`;
+ if(number===15){
+  const markup=stereoRouteMap(group);
+  if(markup){
+   const grid=main.querySelector('.grid');
+   // The map already selects genuinely fresh conditions; the generic panel
+   // could recommend a previously attempted or completed condition as new.
+   const genericPractice=grid.nextElementSibling;
+   grid.outerHTML=markup;genericPractice.remove();bindStereoRouteMap();
+  }
+ }
  mountSkills(number);
  if(number===14)root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
+ if(number===18&&root.self===root.top&&!root.MathExamTrainerOffline){
+  main.querySelector('.stats').insertAdjacentHTML('afterend','<section class="panel"><h2>Школа планиметрии: от навыка к задаче</h2><p>Выберите маршрут, проверьте опорные знания и перейдите к подходящей полной задаче.</p><a class="button" href="/ege-profil/part-two/planimetry-school.html">Открыть карту обучения →</a></section>');
+ }
  const catalog=root.ProfileAlphabetCatalog;
  const learningRoutes=catalog?.forNumber(number).filter(topic=>topic.route)??[];
  if(root.self===root.top&&learningRoutes.length){
@@ -123,15 +409,18 @@ function exam(number){
  }
  if(number===19&&catalog&&root.self===root.top)main.querySelector('.stats').insertAdjacentHTML('afterend',parameterGraphRoutes());
 }
-function prerequisites(lesson){return lesson.prerequisites?.length?`<details class="prerequisites"><summary>Вспомнить основу и прежние материалы</summary><ul>${lesson.prerequisites.map(p=>`<li><a href="${esc(p.href)}">${esc(p.title)}</a></li>`).join('')}</ul><p class="caption">Черновик сохранится. Вернитесь кнопкой браузера, чтобы продолжить это условие.</p></details>`:'';}
+const planimetryRoutes={'p2-18-similarity':'similarity','p2-18-tangents':'tangents','p2-18-cyclic':'cyclic','p2-18-bisector':'bisector','p2-18-cevians':'cevians','p2-18-altitude':'altitude'};
+function prerequisites(lesson){const route=planimetryRoutes[lesson.id];const parameterRoute=lesson.id.startsWith('param-')?'<li><a href="/ege-profil/trainers/parameters-18/index.html#routes">Параметры: карта маршрутов, диагностика и базовые навыки</a></li>':'';const school=route&&root.self===root.top&&!root.MathExamTrainerOffline?'<li><a href="/ege-profil/part-two/planimetry-school.html?route='+route+'">Карта навыков этой темы и короткая диагностика</a></li>':'';return lesson.prerequisites?.length?`<details class="prerequisites"><summary>Вспомнить основу и прежние материалы</summary><ul>${school}${parameterRoute}${lesson.prerequisites.map(p=>`<li><a href="${esc(p.href)}">${esc(p.title)}</a></li>`).join('')}</ul><p class="caption">Черновик сохранится. Вернитесь кнопкой браузера, чтобы продолжить это условие.</p></details>`:'';}
 function lessonView(lesson){
  const sequence=lessonSequence(lesson),next=sequence[sequence.indexOf(lesson)+1];
  const equationLabs=!isFinance(lesson)&&Array.isArray(root.ProfileEquationInvestigationData)&&root.ProfileEquationAnswers?
   root.ProfilePartTwoEquationLabs?.create(root.ProfileEquationInvestigationData,root.ProfileEquationAnswers):null;
  const hasEquationLab=equationLabs?.has(lesson.id);
  const labMarkup=`<details id="model-lab"${hasEquationLab?' class="equation-investigation"':''}><summary>${hasEquationLab?'Сначала исследуйте на модели':'Исследование на модели · не зачёт'}</summary><div id="model-lab-content" class="panel"></div></details>`;
- main.innerHTML=`<a class="back" href="${lessonGroupURL(lesson)}">← Все темы · ${esc(lessonLabel(lesson))}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · учебная тема</p><h1>${esc(lesson.title)}</h1><p class="lead">${esc(lesson.goal)}</p>${hasEquationLab?labMarkup:''}<div class="panel"><h2>Начать с задачи</h2><p>Попробуйте первый шаг сами; объяснение и помощь можно открыть рядом с условием.</p><div class="actions"><a class="button" href="${taskURL(lesson.tasks[0].id,'guided')}">Первое условие по шагам</a><a class="button quiet" href="${taskURL(lesson.tasks[3].id,'independent')}">Проверить себя</a></div></div><details><summary>Короткая теория и выбор метода</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}${hasEquationLab||isFinance(lesson)?'':labMarkup}<h2>Сначала — разобраться</h2><div class="task-grid">${lesson.tasks.slice(0,3).map((task,i)=>taskCard(task,i,'guided')).join('')}</div><h2>Затем — другое условие самостоятельно</h2><p class="caption">Это отдельные условия. Если открыть подсказку или разбор, результат будет отмечен как работа с опорой.</p><div class="task-grid">${lesson.tasks.slice(3).map((task,i)=>taskCard(task,i+3,'independent')).join('')}</div>${next?`<p class="next"><a href="#lesson/${next.id}">Следующая тема: ${esc(next.title)} →</a></p>`:''}`;
+ main.innerHTML=`<a class="back" href="${lessonGroupURL(lesson)}">← Все темы · ${esc(lessonLabel(lesson))}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · учебная тема</p><h1>${esc(lesson.title)}</h1><p class="lead">${esc(lesson.goal)}</p>${lesson.id.startsWith("numbers-")&&root.self===root.top?`<p><a class="button quiet" href="/ege-profil/trainers/numbers-t19.html#route/${esc(lesson.id.slice(8))}">Вернуться к своему маршруту</a></p>`:""}${hasEquationLab?labMarkup:''}<div class="panel"><h2>Начать с задачи</h2><p>Попробуйте первый шаг сами; объяснение и помощь можно открыть рядом с условием.</p><div class="actions"><a class="button" href="${taskURL(lesson.tasks[0].id,'guided')}">Первое условие по шагам</a><a class="button quiet" href="${taskURL(lesson.tasks[3].id,'independent')}">Проверить себя</a></div></div><details><summary>Короткая теория и выбор метода</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}${hasEquationLab||isFinance(lesson)?'':labMarkup}<h2>Сначала — разобраться</h2><div class="task-grid">${lesson.tasks.slice(0,3).map((task,i)=>taskCard(task,i,'guided')).join('')}</div><h2>Затем — другое условие самостоятельно</h2><p class="caption">Это отдельные условия. Если открыть подсказку или разбор, результат будет отмечен как работа с опорой.</p><div class="task-grid">${lesson.tasks.slice(3).map((task,i)=>taskCard(task,i+3,'independent')).join('')}</div>${next?`<p class="next"><a href="#lesson/${next.id}">Следующая тема: ${esc(next.title)} →</a></p>`:''}`;
  if(isFinance(lesson))return;
+ const stereoRoute=lesson.exam===15&&stereoRoutes.find(r=>r.id===lesson.id);
+ if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
  mountSkills(lesson.exam,lesson);
  const lab=document.getElementById('model-lab');
  if(!hasEquationLab&&!root.ProfilePartTwoLabs){lab.hidden=true;return;}
@@ -472,6 +761,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  const captureProofConflict=sameTask?previous.captureProofConflict:null;
  const priorEquationConflict=sameTask?previous.captureEquationConflict?.()??null:null;
  active={item,mode,captureProofConflict,captureEquationConflict:()=>priorEquationConflict};
+ if(mode==='independent')rememberIndependentView(task.id);
  if(mode!=='independent')await store.patch(task.id,r=>{r.helped=true;});
  if(viewVersion!==routeVersion)return;
  const isCurrent=()=>viewVersion===routeVersion&&active?.item.task.id===task.id&&active.mode===mode;
@@ -642,7 +932,7 @@ function progress(){
  const written=stats(financeLessons);
  main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><h1>Мой прогресс</h1><p>Все ${lessons.length} темы и ${s.total} условий этого курса, включая дополнительную оптимизацию.</p>${badges(s)}<p>Это результаты проверки ответов. Письменные обоснования автоматически не оцениваются. На проверку обоснования: <strong>${s.pending}</strong>.</p>${parameterProofProgress()}<section class="panel" aria-labelledby="finance-progress-title"><h2 id="finance-progress-title">№16 · Письменные финансовые задачи</h2>${badges(written)}<a href="#fipi/2027/16">К задачам и сохранённым решениям №16 →</a></section><div class="table-wrap"><table><thead><tr><th>Тема</th><th>Самостоятельные ответы</th><th>С опорой</th><th>Всего условий</th></tr></thead><tbody>${lessons.map(l=>{const a=stats([l]);return `<tr><td><a href="#lesson/${l.id}">${esc(labelFor(l.exam))} · ${esc(l.title)}</a></td><td>${a.independent} / ${l.tasks.slice(3).length}</td><td>${a.helped}</td><td>${a.total}</td></tr>`;}).join('')}</tbody></table></div><section class="panel"><h2>Как продолжить</h2><p>После помощи решите другое условие. После завершения темы вернитесь к ней через несколько дней и попробуйте объяснить способ без подсказок. Знакомый повтор не добавляет новое самостоятельное решение.</p><a class="button" href="#map">Выбрать номер</a></section>`;}
 function missing(){main.innerHTML='<section class="panel"><h1>Такое условие не найдено</h1><p>Выберите тему из карты курса. Сохранённая работа остаётся в браузере.</p><a class="button" href="#map">Открыть карту</a></section>';}
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();const schoolHeading=main.querySelector('[data-school-title]');
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'&&route[1]==='optimal-choice'&&root.ProfileOptimalChoice){root.ProfileOptimalChoice.mount(main,route.slice(2));}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();const schoolHeading=main.querySelector('[data-school-title]');
  if(schoolHeading)schoolHeading.focus();
  else main.focus({preventScroll:true});
 }

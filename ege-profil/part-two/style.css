@@ -26,3 +26,17 @@
 #proof-review{overflow-wrap:anywhere}
 
 .solution-figure{max-width:360px;margin:.4rem auto .85rem}.solution-figure figcaption{font-size:1rem;line-height:1.45;color:var(--ink)}
+
+/* Fit both skill selectors on narrow screens even with long option labels. */
+[aria-labelledby="learning-start-title"] .field {
+  min-width: 0;
+  max-width: 100%;
+}
+[aria-labelledby="learning-start-title"] select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: .5rem;
+  font: inherit;
+}

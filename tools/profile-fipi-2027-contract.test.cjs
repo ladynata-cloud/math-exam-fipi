@@ -191,6 +191,20 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
       lesson.exam === 14 ? [`${lesson.id}-7`, `${lesson.id}-8`] : []);
   }
   const preservedPartTwo = partTwo.map(lesson => ({ ...lesson, tasks: lesson.tasks.slice(0, 6) }));
+  // Five inequality lessons now offer an additional whole-set answer field.
+  // Seal the new fields, then check every legacy field against the original digest.
+  const inequalityIds = ['p16-repeated-root', 'p16-exponential-interval', 'p16-fixed-log',
+    'p16-variable-base', 'p16-radical-inequality'];
+  const openFields = [];
+  for (const id of inequalityIds) {
+    const lesson = preservedPartTwo.find(item => item.id === id);
+    lesson.tasks = lesson.tasks.map(({ independentFinal, ...existing }) => {
+      openFields.push([existing.id, independentFinal]);
+      return existing;
+    });
+  }
+  assert.equal(openFields.length, 30);
+  assert.equal(digest(openFields), '25495db7c8cb467fb760cded5cc43d8cff1deb5ef687534fdc5b591bba579043');
   // №13 corrects one theory paragraph: cancellation requires a nonzero divisor.
   // Check the new wording, then reconstruct the exact earlier bank for the two historical digests.
   const factors = preservedPartTwo.find(lesson => lesson.id === 'p14-trig-factors');

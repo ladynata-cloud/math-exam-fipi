@@ -1,0 +1,216 @@
+/* MathExam: авторская школа оптимального выбора, №16. Не меняет существующие задачи или ключи прогресса. */
+(function(root,factory){
+ 'use strict';
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.ProfileOptimalChoice=api;
+})(typeof globalThis==='object'?globalThis:this,function(){
+ 'use strict';
+ const route='#topic/optimal-choice', key='mathexam:profile-optimal-choice:v1';
+ const ext='/ege-profil/start/#lesson/';
+ const fields=(...entries)=>entries.map(([label,answer,repair])=>({label,answer,repair}));
+ const base=(a,b)=>'На двух предприятиях выпуск x и y единиц продукции требует соответственно x² и y² рабочих часов. Час труда стоит '+a+' и '+b+' денежных единиц. ';
+ const fixed=(a,b,k,cap=null)=>{
+  const S=(a+b)*k,x0=b*k,x=cap===null?x0:Math.min(x0,cap),y=S-x,C=a*x*x+b*y*y;
+  return {kind:'fixed',params:{a,b,S,cap},prompt:base(a,b)+'Заказ — ровно '+S+' единиц продукции. '+(cap===null?'':'Первое предприятие может выпустить не более '+cap+' единиц. ')+'Найдите распределение и минимальные затраты. Выпуск допускает дробные значения.',
+   fields:fields(['Выпуск первого предприятия',x,'fixed'],['Выпуск второго предприятия',y,'model'],['Минимальные затраты',C,cap===null?'fixed':'boundary']),
+   hint:'Пусть y = '+S+' − x. Найдите минимум C(x) = '+a+'x² + '+b+'('+S+' − x)² на допустимом промежутке.',
+   proof:'При x + y = '+S+' затраты C(x) = '+(a+b)+'(x − '+x0+')² + '+(a*b*(a+b)*k*k)+'. '+(cap!==null&&cap<x0?'Вершина вне допустимого промежутка [0; '+cap+']; квадрат минимален при x = '+cap+'.':'Вершина x = '+x0+' допустима.')+' При x = '+x+', y = '+y+' затраты равны '+C+'. Это достижимый минимум.'};
+ };
+ const budget=(a,b,k)=>{
+  const x=b*k,y=a*k,S=x+y,B=a*x*x+b*y*y;
+  return {kind:'budget',params:{a,b,B},prompt:base(a,b)+'Общий бюджет оплаты труда не более '+B+' денежных единиц. Какой наибольший суммарный выпуск возможен? Выпуск допускает дробные значения.',
+   fields:fields(['Выпуск первого предприятия',x,'fixed'],['Выпуск второго предприятия',y,'model'],['Наибольший общий выпуск',S,'budget']),
+   hint:'Обозначьте общий выпуск S = x + y. Найдите наименьшие затраты при фиксированном S; сравните их с бюджетом.',
+   proof:'При S = x + y имеем C = ('+a+' + '+b+')(x − '+b+'S/'+(a+b)+')² + '+(a*b)+'S²/'+(a+b)+'. Поэтому '+(a*b)+'S²/'+(a+b)+' ≤ '+B+', откуда S ≤ '+S+'. При x = '+x+', y = '+y+' бюджет равен '+B+' и выпуск равен '+S+'. Верхняя оценка достижима.'};
+ };
+ const integer=(a,b,S)=>{
+  const costs=Array.from({length:S+1},(_,x)=>a*x*x+b*(S-x)**2),C=Math.min(...costs),best=costs.map((v,i)=>v===C?i:-1).filter(i=>i>=0);
+  if(best.length!==1)throw Error('Задача должна иметь единственный целый оптимум');
+  const x=best[0],y=S-x,v=b*S/(a+b),lo=Math.floor(v),hi=Math.ceil(v);
+  return {kind:'integer',params:{a,b,S},prompt:base(a,b)+'Заказ — ровно '+S+' неделимых изделий. Как распределить выпуск между предприятиями, чтобы суммарные затраты были минимальны?',
+   fields:fields(['Целое количество на первом',x,'integer'],['Целое количество на втором',y,'model'],['Минимальные затраты',C,'integer']),
+   hint:'Сначала найдите вершину непрерывной параболы. Сравните допустимые целые по обе стороны вершины.',
+   proof:'C(x) = '+a+'x² + '+b+'('+S+' − x)², 0 ≤ x ≤ '+S+', x целое. Вершина x = '+(b*S)+'/'+(a+b)+'. Функция убывает до вершины и возрастает после неё. Сравним C('+lo+') = '+costs[lo]+' и C('+hi+') = '+costs[hi]+'. Минимум '+C+' достигается при x = '+x+', y = '+y+'.'};
+ };
+ const payoff=(a,b,c,k,n)=>{
+  const I=n*(a*k*k-c),p=b+2*a*k;
+  return {kind:'payoff',params:{a,b,c,k,n,I},prompt:'Строительство мастерской стоит '+I+' млн рублей. При выпуске x тыс. изделий за год расходы составляют '+a+'x² + '+b+'x + '+c+' млн рублей. Цена p тыс. рублей за изделие. Каждый год выбирается неотрицательный объём выпуска, максимизирующий прибыль. Найдите наименьшую цену для окупаемости за '+n+' лет и соответствующий выпуск. В модели цены и выпуск непрерывны, ежегодная прибыль одинакова.',
+   fields:fields(['Минимальная цена, тыс. руб.',p,'payoff'],['Выпуск, тыс. изделий',k,'fixed'],['Годовая прибыль, млн руб.',I/n,'payoff']),
+   hint:'Годовая прибыль P(x) = −'+a+'x² + (p − '+b+')x − '+c+'. Сначала найдите её максимум при фиксированной цене, затем потребуйте прибыль не менее '+I+'/'+n+'.',
+   proof:'Нужно Pmax ≥ '+I/n+'. При p ≤ '+b+' максимум на x = 0 равен −'+c+', этого недостаточно. При p > '+b+' максимум равен (p − '+b+')²/'+(4*a)+' − '+c+'. Условие окупаемости равносильно p ≥ '+p+'. При p = '+p+' максимум достигается при x = '+k+' и равен '+I/n+'; за '+n+' лет получим '+I+'.'};
+ };
+ const timing=(q,T)=>{
+  const values=Array.from({length:T},(_,i)=>(i+1)**2*q**(T-i-1)),best=values.indexOf(Math.max(...values))+1;
+  const pct=Math.round((q-1)*100);
+  if(best<=1||best>=T||Math.abs(values[best-1]-values[best-2])<1e-6||Math.abs(values[best-1]-values[best])<1e-6)throw Error('Нужен строгий внутренний максимум');
+  return {kind:'timing',params:{q,T},prompt:'В конце года t (1 ≤ t ≤ '+T+', t целое) стоимость пакета активов равна t² тыс. рублей. Владелец может продать пакет в конце любого из этих лет и разместить выручку на счёте под '+pct+'% годовых. Проценты начисляются в конце каждого следующего года. В конце какого года нужно продать пакет, чтобы к концу '+T+'-го года получить наибольшую сумму?',
+   fields:fields(['Год продажи',best,'timing'],['Количество начислений процентов',T-best,'model']),
+   hint:'Сравнивайте соседние значения F(t+1)/F(t) = ((t+1)/t)² / '+q+'. Это отношение строго убывает с ростом t.',
+   proof:'F(t) = t²·'+q+'^('+T+'−t). Отношение F(t+1)/F(t) = (1+1/t)²/'+q+' строго убывает. При t = '+(best-1)+' отношение больше 1; при t = '+best+' меньше 1. Значит, ряд сначала растёт, затем убывает, единственный максимум при продаже в конце '+best+'-го года. Начислений '+(T-best)+'.'};
+ };
+ const model=(a,b,x,y,B)=>({kind:'model',params:{a,b,x,y,B},prompt:base(a,b)+'На первом предприятии планируют выпустить '+x+' изделий, на втором '+y+'. Бюджет '+B+' денежных единиц. Запишите в черновике модель затрат и ограничение бюджета. Вычислите затраты и общий выпуск. В поле допустимости введите 1, если бюджет соблюдён, и 0, если превышен.',
+ fields:fields(['Суммарные затраты',a*x*x+b*y*y,'model'],['Общий выпуск',x+y,'model'],['Допустимость (1 или 0)',+(a*x*x+b*y*y<=B),'model']),
+ hint:'Рабочие часы — квадраты выпуска, а не сам выпуск. Сложите стоимость труда на обоих предприятиях.',
+ proof:'C = '+a+'·'+x+'² + '+b+'·'+y+'² = '+(a*x*x+b*y*y)+'. Общий выпуск '+(x+y)+'. Проверка ограничения C ≤ '+B+': '+(a*x*x+b*y*y<=B?'выполнено':'не выполнено')+'.'});
+
+ // Linear resource choice and budget with a binding capacity: contrasting models,
+ // not just rescaled quadratics. All fields have a unique, attainable answer.
+ const linear=(a,b,cap,d)=>{
+  const B=a*cap+b*d,S=cap+d;
+  if(!(a>0&&b>a&&cap>0&&d>0))throw Error('linear parameters');
+  return {kind:'linear',params:{a,b,cap,B},prompt:'На первом предприятии изготовление единицы продукции стоит '+a+' денежных единиц, на втором — '+b+'. Первое может изготовить не более '+cap+' единиц, второе не ограничено. Бюджет равен '+B+'. Найдите наибольший общий выпуск и распределение. Выпуск допускает дробные значения.',
+   fields:fields(['Выпуск первого предприятия',cap,'boundary'],['Выпуск второго предприятия',d,'model'],['Максимальный выпуск',S,'budget']),
+   hint:'Здесь затраты линейны. При S = x + y запишите C = '+b+'S − '+(b-a)+'x и используйте ограничение x ≤ '+cap+'.',
+   proof:'C = '+a+'x + '+b+'y = '+b+'S − '+(b-a)+'x ≥ '+b+'S − '+(b-a)*cap+'. Из C ≤ '+B+' следует S ≤ '+S+'. При x = '+cap+', y = '+d+' имеем C = '+B+'. Оценка достигается.'};
+ };
+ const capBudget=(a,b,cap,d)=>{
+  const B=a*cap*cap+b*d*d,S=cap+d;
+  if(!(a*cap<b*d))throw Error('capacity must bind');
+  return {kind:'capBudget',params:{a,b,cap,B},prompt:base(a,b)+'Бюджет не более '+B+' денежных единиц, первое предприятие выпускает не более '+cap+' единиц продукции. Найдите максимально возможный суммарный выпуск и распределение. Выпуск непрерывен.',
+   fields:fields(['Выпуск первого предприятия',cap,'boundary'],['Выпуск второго предприятия',d,'model'],['Наибольший общий выпуск',S,'budget']),
+   hint:'Предположите, что суммарный выпуск S ≥ '+S+'. При фиксированном S вершина параболы затрат находится в x = '+b+'S/'+(a+b)+', правее ограничения x ≤ '+cap+'.',
+   proof:'При S ≥ '+S+' вершина C(x) = '+a+'x² + '+b+'(S−x)² находится правее '+cap+', поскольку '+b+'·'+S+'/'+(a+b)+' > '+cap+'. До границы затраты убывают. Поэтому C ≥ '+a+'·'+cap+'² + '+b+'(S−'+cap+')². Из бюджета получаем (S−'+cap+')² ≤ '+d*d+', а значит S ≤ '+S+'. Если S < '+S+', выпуск уже меньше. Распределение x = '+cap+', y = '+d+' допустимо и расходует ровно '+B+'.'};
+ };
+ const integerBudget=(a,b,B)=>{
+  const bound=Math.floor(Math.sqrt(B*(a+b)/(a*b))+1e-10), options=[];
+  for(let S=bound;S>=0;S--){
+   let vals=Array.from({length:S+1},(_,x)=>a*x*x+b*(S-x)**2),C=Math.min(...vals);
+   if(C>B)continue;
+   if(vals.filter(v=>v===C).length!==1)throw Error('integer budget tie');
+   let x=vals.indexOf(C),y=S-x;
+   options.push(S,x,y,C);
+   break;
+  }
+  const [S,x,y,C]=options;
+  const near=Math.floor(b*S/(a+b)),next=Math.ceil(b*S/(a+b));
+  const cost=v=>a*v*v+b*(S-v)**2;
+  if(S!==bound)throw Error('chosen budget must attain integer bound');
+  return {kind:'integerBudget',params:{a,b,B},prompt:base(a,b)+'Бюджет '+B+' денежных единиц, изделия неделимы. Найдите наибольшее суммарное число изделий. Среди распределений с максимальным выпуском найдите то, у которого затраты минимальны.',
+   fields:fields(['Максимальное целое число изделий',S,'integer'],['Выпуск первого предприятия',x,'fixed'],['Выпуск второго предприятия',y,'model'],['Минимальные затраты для этого выпуска',C,'integer']),
+   hint:'Сначала получите непрерывную верхнюю оценку для S = x + y: C ≥ '+a*b+'S²/'+(a+b)+'. Затем проверьте достижимость целого S и сравните соседние целые x около вершины.',
+   proof:'Пусть S = x + y. Выделим квадрат: C = '+(a+b)+'(x − '+b+'S/'+(a+b)+')² + '+a*b+'S²/'+(a+b)+'. Тогда '+a*b+'S²/'+(a+b)+' ≤ '+B+', откуда целое S ≤ '+bound+'. При x = '+x+', y = '+y+' имеем S = '+S+' и C = '+C+' ≤ '+B+'. Для этого выпуска квадрат минимален у ближайшего целого к вершине '+b*S+'/'+(a+b)+'. '+(near===next?'Сама вершина целая: x = '+near+'.':'Слева C('+near+') = '+cost(near)+', справа C('+next+') = '+cost(next)+'.')+' Поэтому единственное распределение с минимальными затратами: x = '+x+', y = '+y+'.'};
+ };
+ const stations=[
+  {id:'model',title:'1. Построить модель',short:'Перевести условие в формулы и ограничения.',prereq:[],links:[['Текстовые задачи','/ege-profil/start/#fipi/2027/10'],['Цена и прибыль','#lesson/model-revenue']],tasks:[model(2,3,6,4,120),model(3,5,4,3,90),model(4,7,5,2,128),model(2,5,7,3,140),model(3,4,5,5,174),model(1,6,8,2,88)]},
+  {id:'fixed',title:'2. Минимум затрат при заказе',short:'Исключить переменную, исследовать параболу.',prereq:['model'],links:[['Парабола',ext+'fn-parabola'],['Экстремумы',ext+'calc-extreme'],['Модель площади','#lesson/model-fence']],tasks:[fixed(2,3,4),fixed(3,5,3),fixed(4,1,6),fixed(2,5,3),fixed(5,7,2),fixed(3,2,8)]},
+  {id:'budget',title:'3. Максимум выпуска при бюджете',short:'Получить верхнюю оценку и доказать достижимость.',prereq:['fixed'],links:[['Экстремумы',ext+'calc-extreme'],['Неравенства','#fipi/2027/15']],tasks:[budget(2,3,4),budget(3,4,3),budget(5,2,4),budget(1,4,5),budget(3,7,2),linear(2,5,9,6)]},
+  {id:'boundary',title:'4. Ограничение мощности',short:'Проверить границы, даже если вершина найдена.',prereq:['fixed'],links:[['Граница меняет оптимум','#lesson/model-boundary']],tasks:[fixed(2,3,4,8),fixed(3,5,3,11),fixed(4,1,7,10),capBudget(2,3,5,7),capBudget(3,5,8,6),linear(3,7,12,5)]},
+  {id:'integer',title:'5. Целочисленный выбор',short:'Не округлять наугад: сравнить допустимые варианты.',prereq:['fixed','boundary'],links:[['Целочисленная оптимизация','#lesson/model-discrete'],['Числа и их свойства','#fipi/2027/19']],tasks:[integer(2,3,11),integer(3,4,12),integer(4,1,13),integer(2,5,19),integerBudget(2,3,500),integerBudget(3,4,750)]},
+  {id:'payoff',title:'6. Окупаемость и минимальная цена',short:'Сначала максимизировать прибыль, затем решить обратную задачу.',prereq:['fixed','budget'],links:[['Прибыль','#lesson/model-revenue'],['Проценты и платежи','/ege-profil/start/#fipi/2027/16']],tasks:[payoff(1,2,5,6,4),payoff(2,3,6,5,3),payoff(1,4,7,8,5),payoff(3,5,10,4,6),payoff(2,7,8,7,3),payoff(4,3,12,5,4)]},
+  {id:'timing',title:'7. Оптимальный момент продажи',short:'Сравнить соседние годы, учесть сложные проценты.',prereq:['model','integer'],links:[['Финансовые модели','/ege-profil/start/#fipi/2027/16'],['Целочисленный выбор','#lesson/model-discrete']],tasks:[timing(1.5,12),timing(1.25,20),timing(1.1,25),timing(1.2,18),timing(1.4,15),timing(1.6,12)]},
+  {id:'mixed',title:'8. Самостоятельная работа №16',short:'Распознать метод без подсказки в названии. Написать обоснование.',prereq:['budget','boundary','integer','payoff','timing'],links:[['Все письменные задачи №16','#fipi/2027/16']],tasks:[budget(4,3,5),payoff(2,5,9,6,4),timing(1.3,20),capBudget(4,5,6,7),integerBudget(4,3,900),linear(4,9,7,8)]}
+ ];
+
+ const firstMove={
+  model:['Что нужно записать прежде всего?','Выразить затраты каждого предприятия через выпуск и сложить их.','Сразу дифференцировать сумму x+y.','Сложить количества изделий вместо затрат.'],
+  fixed:['Как сократить число неизвестных?','Из x+y=S выразить y=S−x и подставить в затраты.','Положить x=y без проверки коэффициентов.','Минимизировать только затраты первого предприятия.'],
+  budget:['Как получить верхнюю границу общего выпуска?','Обозначить S=x+y и оценить снизу затраты при фиксированном S.','Поделить весь бюджет пополам.','Максимизировать x и y независимо.'],
+  capBudget:['Что сделать с ограничением мощности?','Сначала найти вершину параболы затрат при фиксированном общем выпуске, затем проверить допустимость.','Вычислить вершину и всегда принять её.','Отбросить ограничение мощности.'],
+  linear:['Какую модель следует выбрать?','Записать линейные затраты и использовать предел выпуска более дешёвого предприятия.','Возвести объёмы производства в квадрат.','Разделить выпуск поровну.'],
+  integer:['Как перейти от вещественного решения к целому?','Найти вершину, проверить два ближайших допустимых целых значения.','Всегда округлить вершину вверх.','Выбрать любое целое значение, удовлетворяющее условию.'],
+  integerBudget:['Как доказать максимум целого выпуска?','Получить непрерывную верхнюю оценку, затем проверить достижимость целого результата.','Сразу округлить найденные объёмы обоих предприятий.','Проверить один допустимый вариант и объявить его лучшим.'],
+  payoff:['С чего начать задачу об окупаемости?','Записать прибыль как выручку минус расходы и найти её максимум.','Приравнять годовую выручку к стоимости строительства.','Минимизировать цену, не учитывая расходы.'],
+  timing:['Как определить лучший год без полного перебора?','Сравнить соседние значения итоговой суммы с учётом процентов.','Сравнить только цены пакета в разные годы.','Выбрать последний год автоматически.']
+ };
+ function firstMovePanel(t,i){
+  const a=firstMove[t.kind];if(!a)return '';
+  const order=[1,2,3].map((_,j)=>1+(j+i+1)%3);
+  return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+order.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p></div></details>';
+ }
+ function labPanel(t){
+  if(!['fixed','budget','capBudget','linear','integer','integerBudget'].includes(t.kind))return '';
+  const controls=t.params.S==null
+   ? '<p>Предположите, какой общий выпуск удастся оплатить. Распределите его между предприятиями и сравните затраты с бюджетом. Затем проверьте больший выпуск.</p><label for="oc-total">Пробный общий выпуск S</label><input type="number" id="oc-total" min="0" step="'+(t.kind==='integerBudget'?'1':'0.1')+'" value="1">'
+   : '<p>Заказ равен '+t.params.S+'. Меняйте распределение и сравнивайте затраты.</p>';
+  return '<details id="oc-lab" class="part2-lab"><summary>Исследовать модель на ползунке</summary><div class="panel">'+controls+'<label for="oc-x">Первое предприятие: x</label><input type="range" id="oc-x" min="0" step="'+(['integer','integerBudget'].includes(t.kind)?10:1)+'" value="0"><div id="oc-bars" aria-hidden="true" style="display:flex;height:1.6rem;border-radius:6px;overflow:hidden"><div style="background:#347dca;width:0%"></div><div style="background:#e9a44a;width:100%"></div></div><p id="oc-lab-out" role="status"></p><p class="caption">Одно допустимое распределение даёт пример. Чтобы доказать оптимальность, нужно исключить все лучшие результаты.</p></div></details>';
+ }
+ const index=new Map(stations.map(s=>[s.id,s]));
+ const href=(id,i)=>route+(id?'/'+id+(i===undefined?'':'/'+(i+1)):'');
+ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const link=(url,title,cls='button quiet')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(title)+'</a>';
+ function mount(main,parts){
+  let data={},storageOK=true;
+  try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))data=raw;}catch(e){storageOK=false;}
+  function persist(){try{localStorage.setItem(key,JSON.stringify(data));}catch(e){storageOK=false;const note=main.querySelector('[data-oc-storage]');if(note)note.hidden=false;}}
+  function record(s,i){const id=s.id+'-'+(i+1);if(!data[id]||typeof data[id]!=='object')data[id]={attempts:0,help:false,first:false,correct:false,inputs:[],proof:''};return data[id];}
+  const independently=s=>s.tasks.reduce((n,t,i)=>n+Number((s.id==='mixed'||i>0)&&record(s,i).first===true),0);
+  const target=s=>s.id==='mixed'?3:2;
+  const mastered=s=>independently(s)>=target(s);
+  const completed=s=>s.tasks.reduce((n,t,i)=>n+Number((s.id==='mixed'||i>0)&&record(s,i).correct===true),0);
+  const finished=s=>completed(s)>=target(s);
+  const status=s=>mastered(s)?'Числовые ответы получены самостоятельно; проверьте обоснование':finished(s)?'Числовая часть пройдена; требуется повтор без помощи':independently(s)?'Есть самостоятельный ответ':'Ещё не пройдено';
+  const eligible=(s,i)=>s.id==='mixed'||i>0;
+  const fresh=s=>s.tasks.findIndex((t,i)=>eligible(s,i)&&!record(s,i).attempts&&!record(s,i).help);
+  const next=stations.find(s=>!mastered(s)&&fresh(s)>=0)||stations.find(s=>!finished(s))||stations[stations.length-1];
+  const node=id=>{const st=index.get(id);return '<a class="task-link" href="'+href(id)+'"><strong>'+esc(st.title)+'</strong><small>'+esc(status(st))+'</small></a>';};
+  const map='<nav aria-label="Карта маршрутов оптимального выбора" class="oc-map"><div class="task-grid" style="width:100%">'+node('model')+node('fixed')+'</div><p class="caption">↓ Из минимума затрат — три направления</p><div class="task-grid" style="width:100%">'+node('budget')+node('boundary')+node('payoff')+'</div><p class="caption">↓ От ограничения мощности — целочисленные решения; от них — сравнение соседних годов</p><div class="task-grid" style="width:100%">'+node('integer')+node('timing')+'</div><p class="caption">↓ Объедините методы</p><div style="width:100%">'+node('mixed')+'</div></nav>';
+  const warning='<p data-oc-storage class="warning" role="status"'+(storageOK?' hidden':'')+'>Браузер не сохраняет прогресс. Не закрывайте страницу до окончания работы.</p>';
+  const s=index.get(parts[0]);
+  if(!s){
+   main.innerHTML='<a class="back" href="#fipi/2027/16">← Экономическая задача №16</a><p class="eyebrow">ЕГЭ профиль · №16 · авторская подготовка</p><h1>Школа оптимального выбора</h1><p class="lead">Выбрать лучшую модель, найти оптимум и доказать, что он достижим.</p>'+warning+'<section class="panel"><h2>Ваш маршрут</h2><p>'+stations.filter(finished).length+' из '+stations.length+' станций с завершённой числовой частью; '+stations.filter(mastered).length+' с самостоятельными числовыми ответами с первой попытки. Письменное решение проверяет преподаватель.</p><div class="actions">'+link(href(next.id,fresh(next)>=0?fresh(next):undefined),'Рекомендуемый следующий шаг','button')+link(href('model',1),'Входная проверка без подсказки')+link(href('mixed'),'Проверить себя без указания метода')+'</div>'+map+'<p>Можно войти в любую станцию. Если ошибка — выберите адресный тренажёр и решите новое условие.</p></section><div class="grid">'+stations.map(st=>'<section class="card"><p class="eyebrow">'+esc(status(st))+'</p><h2>'+esc(st.title)+'</h2><p>'+esc(st.short)+'</p><p class="caption">'+independently(st)+' самостоятельных ответов; цель — '+target(st)+' без помощи</p>'+(st.prereq.length?'<p class="caption">Опора: '+st.prereq.map(id=>'<a href="'+href(id)+'">'+esc(index.get(id).title)+'</a>').join(' · ')+'</p>':'<p class="caption">Вход в маршрут</p>')+link(href(st.id),'Открыть станцию','button')+'</section>').join('')+'</div><section class="panel"><h2>Связанные тренажёры MathExam</h2><div class="actions">'+link(ext+'fn-parabola','График параболы')+link(ext+'calc-extreme','Производная и экстремумы')+link('#topic/optimization','36 задач общей оптимизации')+link('#fipi/2027/16','Письменная экономика')+'</div></section>';
+   return;
+  }
+  const i=Number(parts[1])-1,t=s.tasks[i];
+  if(!Number.isInteger(i)||!t){
+   main.innerHTML='<a class="back" href="'+route+'">← Карта школы</a><h1>'+esc(s.title)+'</h1><p class="lead">'+esc(s.short)+'</p>'+warning+'<section class="panel"><h2>Выполните условия</h2><p>'+(s.id==='mixed'?'Шесть задач без указания метода. Цель — три новые задачи с первой попытки.':'Первое — с опорой, ещё пять — самостоятельно. Цель — два новых ответа с первой попытки.')+'</p><div class="actions">'+s.tasks.map((task,j)=>{const r=record(s,j);return link(href(s.id,j),(s.id!=='mixed'&&j===0?'Разобрать пример':'Условие '+(j+1))+(r.first?' · самостоятельно':r.correct?' · числовой ответ верен':r.help||r.attempts?' · начато':' · новое'),'button');}).join('')+'</div></section><section class="panel"><h2>Если трудно</h2><div class="actions">'+s.prereq.map(id=>link(href(id),index.get(id).title)).join('')+s.links.map(([title,url])=>link(url,title)).join('')+'</div><p class="caption">После повторения вернитесь кнопкой браузера — черновик сохранится.</p></section><p>'+link(route,'Вернуться к карте')+'</p>';
+   // Links in station metadata use [label, href].
+   return;
+  }
+  const guided=s.id!=='mixed'&&i===0,r=record(s,i);
+  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+'<div class="task-layout"><section class="panel condition"><h2>Условие</h2><p>'+esc(t.prompt)+'</p>'+firstMovePanel(t,i)+labPanel(t)+'</section><section class="panel work"><h2>Ваше решение</h2><label for="oc-proof">Письменное обоснование</label><textarea id="oc-proof" rows="6" placeholder="Переменные, ограничения, функция, доказательство оптимальности, достижимость">'+esc(r.proof||'')+'</textarea><p class="caption">Обоснование сохраняется локально, но автоматически не оценивается.</p><form id="oc-form">'+t.fields.map((f,j)=>'<p class="field"><label for="oc-'+j+'">'+esc(f.label)+'</label><input type="text" id="oc-'+j+'" data-oc-field="'+j+'" inputmode="decimal" autocomplete="off" value="'+esc(r.inputs?.[j]||'')+'"></p>').join('')+'<div class="actions"><button class="button" type="submit">Проверить числа</button><button class="button quiet" type="button" id="oc-hint">Нужна подсказка</button><button class="button quiet" type="button" id="oc-example">Показать образец</button></div></form><div id="oc-help" role="status"></div><div id="oc-feedback" role="status">'+(r.correct?'Числовой ответ ранее принят. Обоснование — преподавателю.':'')+'</div></section></div><section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
+  const form=main.querySelector('#oc-form'),inputs=[...form.querySelectorAll('[data-oc-field]')],feedback=main.querySelector('#oc-feedback'),help=main.querySelector('#oc-help'),proof=main.querySelector('#oc-proof');
+  function saveDraft(){r.inputs=inputs.map(el=>el.value);r.proof=proof.value;persist();}
+  inputs.forEach(el=>el.addEventListener('input',saveDraft));proof.addEventListener('input',saveDraft);
+  function showHelp(text){r.help=true;saveDraft();help.innerHTML='<p class="hint">'+esc(text)+'</p><p class="caption">Это условие с опорой; для самостоятельной отметки возьмите другое.</p>';}
+  main.querySelector('#oc-hint').onclick=()=>showHelp(t.hint);
+  main.querySelector('#oc-example').onclick=()=>showHelp(t.proof);
+
+  const firstPanel=main.querySelector('#oc-firstmove');
+  if(firstPanel){
+   firstPanel.addEventListener('toggle',()=>{if(firstPanel.open){r.help=true;saveDraft();}});
+   firstPanel.querySelectorAll('[data-oc-move]').forEach(btn=>btn.onclick=()=>{
+    r.help=true;saveDraft();
+    const yes=Number(btn.dataset.ocMove)===1;
+    firstPanel.querySelector('#oc-move-note').textContent=yes?'Верно. '+t.hint:'Этот ход не учитывает связь цели и ограничений. Попробуйте ещё раз.';
+   });
+  }
+  const lab=main.querySelector('#oc-lab');
+  if(lab){
+   const range=lab.querySelector('#oc-x'),out=lab.querySelector('#oc-lab-out'),bars=lab.querySelector('#oc-bars').children;
+   const total=lab.querySelector('#oc-total'),p=t.params;
+   function display(){
+    const S=total ? total.valueAsNumber : p.S;
+    const valid=Number.isFinite(S)&&S>=0&&(!total||total.validity.valid)&&S<=Number.MAX_SAFE_INTEGER/10;
+    range.disabled=!valid;
+    if(!valid){
+     out.textContent=t.kind==='integerBudget'?'Введите целое неотрицательное число изделий.':'Введите неотрицательный выпуск с точностью до десятых.';
+     bars[0].style.width=bars[1].style.width='0%';
+     return;
+    }
+    range.max=String(Math.round(10*Math.min(p.cap??S,S)));
+    const x=Number(range.value)/10,y=S-x;
+    const C=t.kind==='linear'?p.a*x+p.b*y:p.a*x*x+p.b*y*y;
+    const n=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
+    bars[0].style.width=(S?100*x/S:0)+'%';
+    bars[1].style.width=(S?100*y/S:0)+'%';
+    out.textContent='x = '+n(x)+'; y = '+n(y)+'; затраты = '+n(C)+(p.B!=null?' при бюджете '+n(p.B)+(C<=p.B+1e-8?' · в пределах бюджета':' · бюджет превышен'):'');
+   }
+   if(total)total.addEventListener('input',()=>{r.help=true;saveDraft();display();});
+   lab.addEventListener('toggle',()=>{if(lab.open){r.help=true;saveDraft();display();}});
+   range.addEventListener('input',()=>{r.help=true;saveDraft();display();});
+   display();
+  }
+  if(guided)showHelp(t.hint);
+  form.onsubmit=e=>{
+   e.preventDefault();saveDraft();
+   const values=inputs.map(el=>el.value.trim().replace(',','.'));
+   if(values.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)||!Number.isFinite(Number(v)))){feedback.textContent='Заполните все поля числами. Это не математическая попытка.';return;}
+   const wrong=t.fields.map((f,j)=>({f,j})).filter(({f,j})=>Math.abs(Number(values[j])-f.answer)>1e-8);
+   r.attempts=(Number(r.attempts)||0)+1;
+   if(!wrong.length){r.correct=true;if(!guided&&!r.help&&r.attempts===1)r.first=true;persist();feedback.innerHTML='<p class="complete">Числовые ответы верны. '+(r.first?'Первая самостоятельная попытка.':'Условие решено с опорой или после исправления.')+'</p><p>Сверьте обоснование: модель, допустимость, доказательство глобального оптимума, достижимость и ответ. Оно не проверяется автоматически.</p>'+(fresh(s)>=0?link(href(s.id,fresh(s)),'Новое условие без подсказки','button'):link(route,'Вернуться к маршруту','button'));}
+   else{persist();const ids=[...new Set(wrong.map(({f})=>f.repair))];feedback.innerHTML='<p>Проверьте поля: '+wrong.map(({f})=>esc(f.label)).join('; ')+'.</p><p>Отработайте нужный навык, затем вернитесь к условию:</p><div class="actions">'+ids.map(id=>{const repair=index.get(id);return link(href(id,0),'Разобрать пример: '+repair.title)+repair.links.slice(0,1).map(([title,url])=>link(url,'Вспомнить: '+title)).join('');}).join('')+'</div>';}
+  };
+ }
+ return {route,href,stations,mount};
+});
