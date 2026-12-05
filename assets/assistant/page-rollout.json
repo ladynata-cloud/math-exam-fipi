@@ -3099,10 +3099,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "847f808e85eb315d9a2f207af97f74b7813ceec387c3cba5a8e1d40f8b1844b5",
-      "afterSha256": "68271625747121326a14246d1d113e181c4a4b3371294f81e5bef83571c60865",
+      "beforeSha256": "26a58613cb4b34dc851f970d87d1855a361129c6f7fd06b5d19603385a54fc7b",
+      "afterSha256": "27e0daafd6a4354ea1be9d2d2dfa62542f2a606d590a8e36a7f79ad3ede9a5a9",
       "placement": "before-head-close",
-      "sourceSha": "0f09217f2926384a532781598dbe700f7398131d"
+      "sourceSha": "50542ae2600b25f3e7d479de736f7acf231917ef"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -7524,6 +7524,22 @@
         "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
       },
       "reason": "Owner requested published-book practice routes and external edition links; navigation-only HTML, no trainer runtime changes.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "0f09217f2926384a532781598dbe700f7398131d",
+      "sourceBaseSha": "50542ae2600b25f3e7d479de736f7acf231917ef",
+      "task": "docs/tasks/OGE_PUBLISHED_BOOK_ROUTES_20261206.md",
+      "changedPaths": [
+        "trainers/oge-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "847f808e85eb315d9a2f207af97f74b7813ceec387c3cba5a8e1d40f8b1844b5",
+        "afterSha256": "68271625747121326a14246d1d113e181c4a4b3371294f81e5bef83571c60865",
+        "placement": "before-head-close",
+        "sourceSha": "0f09217f2926384a532781598dbe700f7398131d"
+      },
+      "reason": "Correct OGE minimal-interface browser failure: collapsed reader section on normal entry, existing hash handler opens on explicit link. Exact single-attribute edit.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
