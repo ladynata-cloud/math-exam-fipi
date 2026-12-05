@@ -28,15 +28,19 @@ function figure(markup) {
   return [unicode(description), ...labels.filter(t => t !== unicode(description))].filter(Boolean).join('. ');
 }
 source(path.join(repo, 'ege-profil/exam-map.js'));
+source(path.join(base, 'app.js'));
 for (const family of ['algebra', 'geometry', 'models', 'finance']) {
   const file = path.join(base, 'content-' + family + '.js');
   source(file);
   for (const lesson of require(file)) {
     const number = family === 'finance' ? 16 : map.fromLegacyPartTwo(lesson.exam)?.number;
     if (!number) continue;
-    const task = lesson.tasks[0], step = task.steps[0];
-    const publicInput = {condition: strip(task.prompt), question: strip(step.prompt)};
-    const visibleFigure = figure(task.diagram);
+    const original = lesson.tasks[0];
+    const task = {...original, ...globalThis.ProfileDihedralView?.(original.id)};
+    const step = task.steps[0];
+    const condition = task.entryCondition || task.independentFinal?.prompt || task.prompt;
+    const publicInput = {condition: strip(condition), question: strip(step.prompt)};
+    const visibleFigure = !task.diagramIsEntryHint && figure(task.diagram);
     if (visibleFigure) publicInput.figureDescription = visibleFigure;
     items.push({id: 'entry-' + lesson.id, number, kind: 'entry', public: publicInput,
       reference: {accepted: step.answers.map(v => String(strip(v))), explanation: strip(step.explanation)}});
