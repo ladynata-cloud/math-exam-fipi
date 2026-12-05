@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "06bcbadadf1aa21878c8fee0c141071f626d130edf9fded95659217216459877",
-      "afterSha256": "b60e21ac6de83fd415f36efaf64e5bddbe0f494b74ba7a6faf3f626d9c2aaa51",
+      "beforeSha256": "4c3da9880fb960f7cb32e0a821109cd331f851b2f3bcc48b58c0682a6df4b8d1",
+      "afterSha256": "68ea470040214630f730e18620ff5b6afd175c11d3ea1859309a0cc2d9402c3c",
       "placement": "before-head-close",
-      "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
+      "sourceSha": "9fc5569d431f28aa6cffcd54ea514a7407c082e7"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -511,10 +511,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trigonometry/index.html": {
-      "beforeSha256": "40daaebdf51adc9dc4648376cbf426eb486ce49bed121325dd33cacd390a30b0",
-      "afterSha256": "750c95238732f923fe0565f9011daa76488cb84f83ade38c32742fa6af39915c",
+      "beforeSha256": "5fb5eed149e02553253fd099973f552487340e60eeef5a07fd9cac1d25c2c5df",
+      "afterSha256": "16bd311e09b1620cecb6874a03f860be9940765cd516991bb4b101fea5c32c79",
       "placement": "before-head-close",
-      "sourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434"
+      "sourceSha": "9fc5569d431f28aa6cffcd54ea514a7407c082e7"
     },
     "equations/index.html": {
       "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
@@ -7492,6 +7492,38 @@
         "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
       },
       "reason": "PR #962: approved stereometry learning route links and app cache version; exact reviewed HTML source only.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584",
+      "sourceBaseSha": "9fc5569d431f28aa6cffcd54ea514a7407c082e7",
+      "task": "docs/tasks/EGE13_FABLE_WORKSHOP.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "06bcbadadf1aa21878c8fee0c141071f626d130edf9fded95659217216459877",
+        "afterSha256": "b60e21ac6de83fd415f36efaf64e5bddbe0f494b74ba7a6faf3f626d9c2aaa51",
+        "placement": "before-head-close",
+        "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
+      },
+      "reason": "PR #970: link the checked EGE 13 workshop to its public entries.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434",
+      "sourceBaseSha": "9fc5569d431f28aa6cffcd54ea514a7407c082e7",
+      "task": "docs/tasks/EGE13_FABLE_WORKSHOP.md",
+      "changedPaths": [
+        "ege-profil/trigonometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "40daaebdf51adc9dc4648376cbf426eb486ce49bed121325dd33cacd390a30b0",
+        "afterSha256": "750c95238732f923fe0565f9011daa76488cb84f83ade38c32742fa6af39915c",
+        "placement": "before-head-close",
+        "sourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434"
+      },
+      "reason": "PR #970: link the checked EGE 13 workshop to its public entries.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
