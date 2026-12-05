@@ -1,0 +1,71 @@
+:root {
+  --ink: #192e34; --muted: #496366; --accent: #006e64; --purple: #654386;
+  --rule: #cddbd7; --paper: #fff; --soft: #e7f5ee;
+  color: var(--ink); background: #f4f6f1; font: 18px/1.47 system-ui, sans-serif;
+}
+* {box-sizing: border-box}
+body {margin: 0}
+a, .link {color: var(--accent); text-underline-offset: .19em}
+.wrap {max-width: 980px; margin: auto; padding: 0 22px}
+header {border-bottom: 1px solid var(--rule); background: var(--paper)}
+.top, .status, .actions, nav, .strip, .entry-line {display: flex; align-items: center; gap: 10px; flex-wrap: wrap}
+.top, .status {justify-content: space-between}
+.top {min-height: 56px; font-size: .86rem}
+.top a {display: inline-flex; align-items: center; min-height: 44px}
+.brand {font-weight: 850; font-size: 1.25rem; text-decoration: none; color: var(--ink); letter-spacing: -.055em}
+.brand span {color: var(--accent)}
+main {padding-bottom: 32px !important}
+h1, h2, h3, p {margin: 0}
+h1 {margin: 25px 0 16px; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.12; letter-spacing: -.035em}
+h2 {font-size: clamp(1.35rem, 3vw, 1.82rem); line-height: 1.15; margin: 7px 0 12px}
+h3 {font-size: 1.18rem; line-height: 1.32; margin-bottom: 14px}
+button, input {font: inherit}
+button {cursor: pointer; color: var(--ink); border: 1px solid var(--rule); border-radius: 11px; background: white; padding: 8px 15px; min-height: 44px; font-weight: 650}
+button:hover {background: var(--soft)}
+button[aria-current=true], button.primary {background: var(--accent); color: white; border-color: var(--accent)}
+button.primary:hover {background: #00594f}
+button.link {min-height: 40px; font-size: .84rem; border: 0; background: transparent; text-decoration: underline; padding: 4px}
+:focus-visible {outline: 3px solid #ad650c; outline-offset: 3px}
+.status, .kicker, #trail, .caption {font-size: .86rem; color: var(--muted)}
+.status {margin: 12px 0 3px}
+#card {display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; background: white; border-radius: 18px; border: 1px solid var(--rule)}
+.paper, .work, .summary {padding: clamp(18px, 3vw, 32px)}
+.paper {background-color: #f4faf5; background-image: linear-gradient(transparent 27px, #d9e8df 28px); background-size: 100% 28px; border-right: 1px solid var(--rule)}
+.work {align-self: center}
+.kicker {color: var(--accent); font-weight: 700}
+#visual {margin-top: 16px}
+.strip {gap: 5px; align-items: stretch}
+.tile {display: grid; place-items: center; padding: 5px 9px; border: 1px solid #c7d9ce; border-radius: 8px; background: white; min-width: 51px; font-size: 1.25rem}
+.tile small {font: 600 .68rem/1.4 system-ui; color: var(--muted)}
+.skip {align-self: center}
+.formula {font: 1.85rem/1.55 Georgia, serif; color: var(--purple)}
+.rad {white-space: nowrap}
+.rad > span {border-top: 1.5px solid currentColor; padding: 0 2px; margin-left: -1px}
+#trail:not(:empty) {border-left: 3px solid #8bbca9; padding-left: 9px; margin: 0 0 15px}
+input {height: 48px; width: 104px; border: 1.5px solid #71988c; border-radius: 8px; background: white; padding: 5px 9px; color: var(--ink)}
+.entry-line {min-height: 54px}
+.entry-line .rad, .math {font-family: Georgia, serif; font-size: 1.42rem}
+.entry-line .rad input {width: 68px}
+.entry-line .rad > span {border-width: 2px}
+.unit {color: var(--muted)}
+.actions {margin-top: 14px}
+#feedback:not(:empty) {background: #fff5dd; color: #66440c; padding: 10px 12px; border-radius: 8px; margin-top: 13px}
+#solution {margin-bottom: 16px}
+.diagram {display: block; width: min(100%, 280px); height: auto; margin: -8px auto; overflow: visible}
+.diagram text {font: 660 14px system-ui; fill: var(--ink); paint-order: stroke; stroke: #f4faf5; stroke-width: 3px; stroke-linejoin: round}
+.diagram .val {fill: var(--purple); font-size: 12px}
+.summary {background: white; border: 1px solid var(--rule); border-radius: 18px}
+.summary li {margin: 7px 0}
+[hidden] {display: none !important}
+@media(max-width: 690px) {
+  .wrap {padding: 0 12px}
+  #card {grid-template-columns: 1fr}
+  .paper {border: 0; border-bottom: 1px solid var(--rule)}
+  .paper, .work {padding: 17px}
+  nav {gap: 5px} nav button {font-size: .86rem; padding: 7px 10px}
+  h1 {margin: 16px 0 12px}
+  .diagram {width: 205px}
+}
+@media(max-width: 360px) {
+  nav button {padding: 6px; font-size: .8rem}
+}
