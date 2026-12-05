@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Задание 18 · Параметры · Оглавление курса</title>
+<title>Параметры ЕГЭ №18 · Карта обучения и тренажёры — MathExam</title>
 <link rel="canonical" href="https://mathexam.space/ege-profil/trainers/parameters-18/">
 <style>
   :root{
@@ -44,6 +44,21 @@
   .prog b{color:var(--ink-strong)}
   .prog .done{color:var(--ok)}
   .soonmark{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+
+  .route-map{background:#fffdf7;border:2px solid var(--ink);border-radius:14px;padding:clamp(12px,3vw,24px);margin:20px 0 32px}
+  .route-map h2{margin-top:0}.route-map h3{font-size:18px;line-height:1.3;margin:0 0 8px;color:var(--ink-strong)}
+  .route-entry,.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+  .route-entry a,.route-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+  .route-entry a{font-weight:700;display:block;text-decoration:none}.route-entry a span{display:block;color:var(--graphite);font-weight:400;font-size:14px;margin-top:5px}
+  .route-stage{font-size:14px;font-weight:700;color:var(--ink-strong);margin:20px 0 12px}
+  .route-card p{margin:5px 0}.route-chain{border-left:3px solid var(--ink);padding:4px 10px;margin:12px 0;background:#f1f5ff}
+  .route-chain p{font-size:15px}.route-chain p:nth-child(2):before,.route-chain p:nth-child(3):before{content:"↓ ";color:var(--muted)}
+  .route-check{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+  .route-check legend{font-weight:650;padding:0 4px}.route-check label{display:block;cursor:pointer;padding:5px 0;overflow-wrap:anywhere}
+  .route-check input{width:1.1em;height:1.1em;vertical-align:middle}.route-feedback{font-weight:650;color:var(--ink-strong);font-size:14px}
+  .route-map details{font-size:14px}.route-map summary{cursor:pointer;color:var(--ink)}
+  .route-map a:hover{text-decoration:underline}.route-note{background:#f1f5ff;border-radius:8px;padding:12px;margin:16px 0}
+  @media(max-width:480px){.route-map{margin-left:-4px;margin-right:-4px}.route-card{padding:12px}.grid{grid-template-columns:1fr}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -55,10 +70,121 @@
 <body>
 <div class="wrap">
   <a class="back" href="../../index.html">← Курс</a>
-  <p class="eyebrow">задание 18 · профильный ЕГЭ · параметры</p>
+  <p class="eyebrow">задание 18 · профильный ЕГЭ 2027 · параметры</p>
   <h1>Параметры: от kx = b до плоскости XOA</h1>
   <p class="lede">Курс собран по главам: сначала уравнения-«кирпичи» (линейные, квадратные, дробные, корни, модули), затем методы решения задач с параметром и большой практикум. В каждой главе — живые графики, перевёртыши «найди ошибку», квиз и домашнее задание. Прогресс сохраняется в этом браузере.</p>
 
+<section id="routes" class="route-map" aria-labelledby="routes-title">
+  <h2 id="routes-title">Карта обучения: от первого хода к полному решению</h2>
+  <p>Выберите путь. Каждая ветка связывает базовый тренажёр, отдельный метод и реальные учебные условия второй части. После практики вернитесь к этой карте. Ответ в мини-проверке — не экзаменационная оценка.</p>
+  <div class="route-entry">
+  <a href="intro.html">1. Начинаю с нуля <span>Роль параметра → линейные → квадратные → дроби и корни.</span></a>
+  <a href="#route-diagnostics">2. Найти слабое место <span>Шесть коротких вопросов — по одному на каждое семейство.</span></a>
+  <a href="/ege-profil/part-two/index.html#fipi/2027/18">3. Готов решать №18 <span>Шесть семейств, по три учебных и три самостоятельных условия.</span></a>
+  </div>
+  <p id="route-diagnostics" class="route-stage">Этап 1 · Фундамент и адресная диагностика</p>
+  <p><a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/function-atlas/domain">ОДЗ и графики</a> · <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/function-atlas/range">Область значений</a> · <a href="/ege-profil/trainers/inequalities.html">Неравенства</a></p>
+  <p>Выберите ответ в каждой ветке. При ошибке начните с первого звена, при верном ответе переходите к методу или новому условию. Неотвеченные вопросы не считаются ошибками.</p>
+  <p id="route-count" role="status">Пока не отвечено ни на один вопрос.</p>
+  <div class="route-grid"><article class="route-card" id="route-linear">
+<h3>1. Вырождение уравнения</h3><p>Не потерять особое значение при делении.</p>
+<div class="route-chain"><p><a href="linear.html">Линейные уравнения</a></p><p><a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/divide">Нулевой коэффициент</a></p><p><a href="/ege-profil/part-two/index.html#lesson/param-linear">Разбор → самостоятельная задача</a></p></div>
+<fieldset class="route-check" data-correct="2"><legend>При a = 2 сколько решений у (a − 2)x = a − 2?</legend>
+<label><input type="radio" name="route-q-linear" value="0"> Нет решений</label>
+<label><input type="radio" name="route-q-linear" value="1"> Одно решение</label>
+<label><input type="radio" name="route-q-linear" value="2"> Бесконечно много</label>
+<p class="route-feedback" role="status"></p></fieldset>
+<details><summary>Проверить рассуждение</summary><p>При a = 2 получаем 0·x = 0. Подходит любое действительное x. Делить на a − 2 до разбора этого случая нельзя.</p></details>
+</article>
+<article class="route-card" id="route-quadratic">
+<h3>2. Дискриминант и положение корней</h3><p>Соединить D &gt; 0 с условиями на сумму и произведение.</p>
+<div class="route-chain"><p><a href="quadratic.html">Квадратные уравнения и Виета</a></p><p><a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/root-position">Где лежат корни</a></p><p><a href="/ege-profil/part-two/index.html#lesson/param-positive-roots">Разбор → самостоятельная задача</a></p></div>
+<fieldset class="route-check" data-correct="0"><legend>При каком a у x² − 2x + a = 0 два различных положительных корня?</legend>
+<label><input type="radio" name="route-q-quadratic" value="0"> 0 &lt; a &lt; 1</label>
+<label><input type="radio" name="route-q-quadratic" value="1"> a ≤ 1</label>
+<label><input type="radio" name="route-q-quadratic" value="2"> a &lt; 0</label>
+<p class="route-feedback" role="status"></p></fieldset>
+<details><summary>Проверить рассуждение</summary><p>D = 4 − 4a &gt; 0, значит a &lt; 1. По Виету сумма равна 2, произведение a; для двух положительных корней нужно a &gt; 0. При a = 0 один корень нулевой, при a = 1 корни совпадают.</p></details>
+</article>
+<article class="route-card" id="route-fractional">
+<h3>3. ОДЗ и выколотые точки</h3><p>Сохранить ограничение после сокращения дроби.</p>
+<div class="route-chain"><p><a href="fractional.html">Дробные уравнения</a></p><p><a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/hole">Исключённая точка</a></p><p><a href="/ege-profil/part-two/index.html#lesson/param-hole">Разбор → самостоятельная задача</a></p></div>
+<fieldset class="route-check" data-correct="1"><legend>При каком a у (x² − 4)/(x − 2) = a нет решений?</legend>
+<label><input type="radio" name="route-q-fractional" value="0"> a = 2</label>
+<label><input type="radio" name="route-q-fractional" value="1"> a = 4</label>
+<label><input type="radio" name="route-q-fractional" value="2"> a = 0</label>
+<p class="route-feedback" role="status"></p></fieldset>
+<details><summary>Проверить рассуждение</summary><p>При x ≠ 2 уравнение равносильно x + 2 = a. Единственный кандидат x = a − 2 запрещён при a = 4.</p></details>
+</article>
+<article class="route-card" id="route-modules">
+<h3>4. Модули и число пересечений</h3><p>Учитывать целый отрезок решений, а не только крайние точки.</p>
+<div class="route-chain"><p><a href="intro.html">Модуль: первый графический счётчик</a></p><p><a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/plateau">Горизонтальный участок</a></p><p><a href="/ege-profil/part-two/index.html#lesson/param-modules">Разбор → самостоятельная задача</a></p></div>
+<fieldset class="route-check" data-correct="2"><legend>Сколько решений у |x − 2| + |x + 2| = 4?</legend>
+<label><input type="radio" name="route-q-modules" value="0"> Два</label>
+<label><input type="radio" name="route-q-modules" value="1"> Одно</label>
+<label><input type="radio" name="route-q-modules" value="2"> Бесконечно много</label>
+<p class="route-feedback" role="status"></p></fieldset>
+<details><summary>Проверить рассуждение</summary><p>На всём отрезке [−2; 2] сумма расстояний равна 4; вне отрезка она больше 4. При a &lt; 4 решений нет, при a &gt; 4 их два.</p></details>
+</article>
+<article class="route-card" id="route-tangent">
+<h3>5. Касание прямой и окружности</h3><p>Отличать пересечение от касания и отсутствия общих точек.</p>
+<div class="route-chain"><p><a href="graphic.html">Графический практикум</a></p><p><a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/tangent">Условие касания</a></p><p><a href="/ege-profil/part-two/index.html#lesson/param-tangent">Разбор → самостоятельная задача</a></p></div>
+<fieldset class="route-check" data-correct="1"><legend>Сколько общих точек у x² + y² = 9 и y = 3?</legend>
+<label><input type="radio" name="route-q-tangent" value="0"> Ноль</label>
+<label><input type="radio" name="route-q-tangent" value="1"> Одна</label>
+<label><input type="radio" name="route-q-tangent" value="2"> Две</label>
+<p class="route-feedback" role="status"></p></fieldset>
+<details><summary>Проверить рассуждение</summary><p>Расстояние от центра (0; 0) до прямой равно радиусу 3. Подстановка даёт x² = 0, то есть одну точку (0; 3).</p></details>
+</article>
+<article class="route-card" id="route-system">
+<h3>6. Системы: несколько ветвей</h3><p>Не складывать число решений ветвей без проверки общих точек.</p>
+<div class="route-chain"><p><a href="graphic.html">Графический практикум</a></p><p><a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/plane">Плоскость XOA</a></p><p><a href="/ege-profil/part-two/index.html#lesson/param-system">Разбор → самостоятельная задача</a></p></div>
+<fieldset class="route-check" data-correct="0"><legend>Сколько решений у системы x² + y² = 9, y = |x| + 3?</legend>
+<label><input type="radio" name="route-q-system" value="0"> Одно</label>
+<label><input type="radio" name="route-q-system" value="1"> Два</label>
+<label><input type="radio" name="route-q-system" value="2"> Три</label>
+<p class="route-feedback" role="status"></p></fieldset>
+<details><summary>Проверить рассуждение</summary><p>На окружности y ≤ 3, а на графике y = |x| + 3 имеем y ≥ 3. Равенство возможно только при x = 0, y = 3. Общую вершину двух ветвей считаем один раз.</p></details>
+</article></div>
+  <div class="route-note">
+  <h3>Дополнительная ветка: корни, замена и плоскость XOA</h3>
+  <p><a href="irrational.html">Иррациональные уравнения</a> → <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/restore">Проверка исходных решений</a> → <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/plane">Исследование в плоскости (x, a)</a> → <a href="graphic.html">Смешанный графический практикум</a>.</p>
+  <p>Например, √(x + 1) = a − x: сначала x ≥ −1 и a − x ≥ 0. После возведения в квадрат обязательно вернуться к этим ограничениям.</p>
+  <p><a href="/ege-profil/start/index.html#lesson/calc-extreme">Исследование функции и экстремум</a> — когда число пересечений зависит от максимума или минимума.</p>
+  </div>
+  <p class="route-stage">Этап 2 · Собрать методы в одну задачу</p>
+  <div class="route-entry">
+  <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/degree">Аналитика <span>Потеря степени, дискриминант, особые значения.</span></a>
+  <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/level">Графики XOY <span>Число пересечений с уровнем.</span></a>
+  <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/plane">Плоскость XOA <span>Границы областей и число допустимых x.</span></a>
+  </div>
+  <p class="route-stage">Этап 3 · Самостоятельная практика и обоснование</p>
+  <p><a href="/ege-profil/part-two/index.html#fipi/2027/18">Открыть шесть семейств №18</a> → выбрать новое самостоятельное условие → <a href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/written-solution/exhaust-cases">проверить полноту разбора случаев</a> → <a href="/ege-profil/trainers/expert.html">проверить запись как эксперт</a>.</p>
+  <p>В письменном решении должны быть: допустимые значения, причины изменения числа корней, проверка всех границ, полный ответ. Автопроверка числовых полей не заменяет проверку доказательства учителем.</p>
+  <p><a href="#gChapters">Все главы и сохранённый прогресс ↓</a></p>
+</section>
+<script>
+(function(){
+  "use strict";
+  var map=document.getElementById("routes");
+  var checks=Array.from(map.querySelectorAll(".route-check"));
+  function refresh(){
+    var answered=0,correct=0;
+    checks.forEach(function(field){
+      var selected=field.querySelector("input:checked");
+      var feedback=field.querySelector(".route-feedback");
+      if(!selected){feedback.textContent="";return;}
+      answered++;
+      var ok=selected.value===field.dataset.correct;
+      if(ok)correct++;
+      feedback.textContent=ok?"Верно. Переходите к методу или самостоятельной задаче.":"Пока нет. Откройте объяснение и первый тренажёр этой ветки.";
+    });
+    document.getElementById("route-count").textContent="Отвечено: "+answered+" из "+checks.length+". Сейчас верно: "+correct+". Это самопроверка, не результат ЕГЭ.";
+  }
+  map.addEventListener("change",function(e){if(e.target.matches(".route-check input[type=radio]"))refresh();});
+  refresh();
+})();
+</script>
   <h2>Главы</h2>
   <p class="gsub">База: каждое семейство уравнений — отдельная глава с живыми моделями.</p>
   <div class="grid" id="gChapters"><!-- seo-catalog-fallback:gChapters:start -->
@@ -67,13 +193,13 @@
 <a class="tcard" href="quadratic.html"><p class="tfor">глава 2 · квадратные</p><p class="th">Квадратные уравнения</p><p class="td">Разложение подбором, живой дискриминант «касание оси», расположение корней относительно точки и Виета с проверкой.</p><div class="kit"><span class="chip">Загадочная парабола</span><span class="chip">касание оси</span><span class="chip">корни и точка</span><span class="chip">Виета</span></div></a>
 <a class="tcard" href="fractional.html"><p class="tfor">глава 3 · дроби</p><p class="th">Дробно-рациональные уравнения</p><p class="td">Числитель даёт кандидатов, знаменатель — выколотые точки. Считаем выживших: живая дробь, Загадочная гипербола и вырождение дробно-линейной.</p><div class="kit"><span class="chip">живая дробь</span><span class="chip">Загадочная гипербола</span><span class="chip">вырождение</span><span class="chip">задачи 9–10</span></div></a>
 <a class="tcard" href="irrational.html"><p class="tfor">глава 4 · корни</p><p class="th">Иррациональные уравнения</p><p class="td">Возведение в квадрат рождает призрачную ветвь — посторонние корни видно глазами. Касание прямой, Загадочный корень и отрезки-лучи теста 0510.</p><div class="kit"><span class="chip">корень против прямой</span><span class="chip">Загадочный корень</span><span class="chip">отрезок и луч</span><span class="chip">тест 0510</span></div></a>
-<div class="tcard soon"><p class="tfor">глава 5 · модули</p><p class="th">Уравнения с модулем</p><p class="td">«Резиновая галочка» |x − a| + b: движение вершины, счёт решений, два модуля на одной оси.</p><div class="kit"><span class="chip">галочка</span><span class="chip">|x−a|=|x−b|</span><span class="chip">три корня</span></div><p class="prog"><span class="soonmark">скоро — глава в сборке</span></p></div><div class="tcard soon"><p class="tfor">глава 6 · системы</p><p class="th">Системы и окружности</p><p class="td">Окружность против многоугольника: касания, углы, счёт общих точек. Задачи №13–14 банка.</p><div class="kit"><span class="chip">окружность и ромб</span><span class="chip">две окружности</span><span class="chip">касания</span></div><p class="prog"><span class="soonmark">скоро — глава в сборке</span></p></div>
+<a class="tcard" href="/ege-profil/part-two/index.html#lesson/param-modules"><p class="tfor">глава 5 · модули</p><p class="th">Уравнения с модулем</p><p class="td">Действующий урок второй части: горизонтальный участок и число решений.</p></a><a class="tcard" href="/ege-profil/part-two/index.html#lesson/param-system"><p class="tfor">глава 6 · системы</p><p class="th">Системы и окружности</p><p class="td">Действующий урок второй части: окружность и две ветви графика.</p></a>
 <!-- seo-catalog-fallback:gChapters:end --></div>
 
   <h2>Методы</h2>
   <p class="gsub">Три взгляда на одну задачу: аналитика, графики в плоскости XOY, плоскость XOA.</p>
   <div class="grid" id="gMethods"><!-- seo-catalog-fallback:gMethods:start -->
-<div class="tcard soon"><p class="tfor">метод · аналитика</p><p class="th">Аналитический метод</p><p class="td">Равносильные переходы, замена, симметрия корней. Уроки 8–10 исходного курса: 6 + 3 + 6 задач.</p><div class="kit"><span class="chip">равносильность</span><span class="chip">замена</span><span class="chip">симметрия</span></div><p class="prog"><span class="soonmark">скоро — глава в сборке</span></p></div>
+<a class="tcard" href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/divide"><p class="tfor">метод · аналитика</p><p class="th">Аналитический метод</p><p class="td">Начать с особых значений и деления; далее потеря степени и положение корней.</p></a>
 <a class="tcard" href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23gMethods#/parameter-methods/plane"><p class="tfor">метод · графики</p><p class="th">Параметр как координата</p><p class="td">Проведи горизонталь в плоскости (x, a) и найди уровни, на которых система имеет решение.</p></a>
 <!-- seo-catalog-fallback:gMethods:end --></div>
 
@@ -82,7 +208,7 @@
   <div class="grid" id="gFinal"><!-- seo-catalog-fallback:gFinal:start -->
 <a class="tcard" href="graphic.html"><p class="tfor">практикум · 6 задач</p><p class="th">Параметр на графике</p><p class="td">Шесть задач формата ЕГЭ с разбором по шагам, дриллы «сколько решений» и зачётная серия из 8 вопросов.</p><div class="kit"><span class="chip">6 задач</span><span class="chip">дриллы</span><span class="chip">зачёт-серия 8</span></div></a>
 <a class="tcard" href="../../exam/variant.html?m=18"><p class="tfor">экзамен · линия 18</p><p class="th">Вариант по линии 18</p><p class="td">Экзаменационный тренажёр всего курса: генератор задач по параметрам из всех глав — линейные, Виета, расположение корней, дроби, модуль и корень. Каждая задача с разбором по шагам.</p><div class="kit"><span class="chip">8 генераторов</span><span class="chip">разбор по шагам</span><span class="chip">формат ЕГЭ</span></div></a>
-<div class="tcard soon"><p class="tfor">зачёт · финал</p><p class="th">Зачётные задачи курса</p><p class="td">|2x − a| ≤ |x − 1| с отрезком длины 1 и задача со звёздочкой про корни по обе стороны от −3.</p><div class="kit"><span class="chip">отрезок длины 1</span><span class="chip">звёздочка</span></div><p class="prog"><span class="soonmark">скоро — глава в сборке</span></p></div>
+<a class="tcard" href="/ege-profil/part-two/index.html#fipi/2027/18"><p class="tfor">зачёт · самостоятельные условия</p><p class="th">Практика второй части</p><p class="td">Шесть семейств, новые условия и письменное обоснование. Не автоматическая оценка доказательства.</p></a>
 <!-- seo-catalog-fallback:gFinal:end --></div>
 </div>
 
@@ -145,18 +271,15 @@
       d:"Возведение в квадрат рождает призрачную ветвь — посторонние корни видно глазами. Касание прямой, Загадочный корень и отрезки-лучи теста 0510.",
       kit:["корень против прямой","Загадочный корень","отрезок и луч","тест 0510"],
       prog:function(){return chapterProg("param18-irrational","серия");} },
-    { for:"глава 5 · модули", h:"Уравнения с модулем", href:null, ready:false,
-      d:"«Резиновая галочка» |x − a| + b: движение вершины, счёт решений, два модуля на одной оси.",
-      kit:["галочка","|x−a|=|x−b|","три корня"] },
-    { for:"глава 6 · системы", h:"Системы и окружности", href:null, ready:false,
-      d:"Окружность против многоугольника: касания, углы, счёт общих точек. Задачи №13–14 банка.",
-      kit:["окружность и ромб","две окружности","касания"] }
+    { for:"глава 5 · модули", h:"Уравнения с модулем", href:"/ege-profil/part-two/index.html#lesson/param-modules", ready:true,
+      d:"Действующий урок второй части: горизонтальный участок и число решений.", kit:["разбор","новое условие"] },
+    { for:"глава 6 · системы", h:"Системы и окружности", href:"/ege-profil/part-two/index.html#lesson/param-system", ready:true,
+      d:"Действующий урок второй части: окружность и две ветви графика.", kit:["пересечения","касания"] }
   ];
 
   var methods=[
-    { for:"метод · аналитика", h:"Аналитический метод", href:null, ready:false,
-      d:"Равносильные переходы, замена, симметрия корней. Уроки 8–10 исходного курса: 6 + 3 + 6 задач.",
-      kit:["равносильность","замена","симметрия"] },
+    { for:"метод · аналитика", h:"Аналитический метод", href:"/ege-profil/azbuka-metodov/?exam=19&back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23routes#/parameter-methods/divide", ready:true,
+      d:"Начать с особых значений и деления; далее потеря степени и положение корней.", kit:["особые значения","равносильность"] },
     { for:"метод · графики", h:"Параметр как координата", ready:true,
       href:"/ege-profil/azbuka-metodov/?exam=19&back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23gMethods#/parameter-methods/plane",
       d:"Проведи горизонталь в плоскости (x, a) и найди уровни, на которых система имеет решение." }
@@ -171,9 +294,8 @@
       d:"Экзаменационный тренажёр всего курса: генератор задач по параметрам из всех глав — линейные, Виета, расположение корней, дроби, модуль и корень. Каждая задача с разбором по шагам.",
       kit:["8 генераторов","разбор по шагам","формат ЕГЭ"],
       prog:function(){return "решения по шагам · журнал в общем экзамене";} },
-    { for:"зачёт · финал", h:"Зачётные задачи курса", href:null, ready:false,
-      d:"|2x − a| ≤ |x − 1| с отрезком длины 1 и задача со звёздочкой про корни по обе стороны от −3.",
-      kit:["отрезок длины 1","звёздочка"] }
+    { for:"зачёт · самостоятельные условия", h:"Практика второй части", href:"/ege-profil/part-two/index.html#fipi/2027/18", ready:true,
+      d:"Шесть семейств, новые условия и письменное обоснование.", kit:["практика","обоснование"] }
   ];
 
   function card(t){
