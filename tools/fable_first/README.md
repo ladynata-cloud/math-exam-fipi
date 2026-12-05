@@ -12,7 +12,16 @@ git worktree add --detach ../mathexam-fable-first FETCH_HEAD
 cd ../mathexam-fable-first
 ```
 
-В следующих сеансах достаточно перейти в этот каталог. Codespace должен иметь уже настроенный секрет окружения `FABLE_API_KEY`. Его значение используется только в заголовке авторизации к `https://cheapdev.store/v1/chat/completions`. Для браузерной проверки подходит Chromium из PATH либо Chromium, установленный Playwright в стандартном кэше. При необходимости установите его командой `npx --yes --package=playwright playwright install chromium`.
+Для автотеста один раз установите клиент Playwright и браузер в Codespace. Каталог инструментов можно использовать для всех кампаний.
+
+```bash
+ffdeps=/workspaces/.mathexam-private/fable-browser
+npm install --prefix "$ffdeps" --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1
+"$ffdeps/node_modules/.bin/playwright-core" install chromium
+export NODE_PATH="$ffdeps/node_modules"
+```
+
+В следующих сеансах перейдите в рабочий каталог и повторите `export NODE_PATH=/workspaces/.mathexam-private/fable-browser/node_modules`. Codespace должен иметь уже настроенный секрет окружения `FABLE_API_KEY`. Его значение используется только в заголовке авторизации к `https://cheapdev.store/v1/chat/completions`. Для браузерной проверки подходит Chromium из PATH либо Chromium, установленный Playwright в стандартном кэше.
 
 ```bash
 campaign=/workspaces/.mathexam-private/fable-first/my-first-run

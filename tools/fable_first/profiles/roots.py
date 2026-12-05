@@ -143,21 +143,23 @@ def browser_check(page, roots):
         chromium = shutil.which("chromium") or shutil.which("google-chrome")
     if not chromium:
         raise RuntimeError("Chromium missing; see README")
-    answer = " ".join(map(str, roots)) or "∅"
-    test = f"""<script>
-    const field=document.querySelector('#answer'), btn=document.querySelector('#check');
-    function tryAnswer(input){{field.value=input;btn.click();return document.querySelector('#result').textContent}}
-    if(tryAnswer('999')==='Проверьте границы и порядок корней' && tryAnswer({json.dumps(answer)})==='Верно'){{
-      document.querySelector('summary').click();
-      if(document.querySelector('details').open)document.body.dataset.gate='passed';
-    }}</script>"""
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("Node.js missing; see README")
     with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp, "gate.html")
-        target.write_text(page.replace("</html>", test+"</html>"))
-        proc = subprocess.run([chromium, "--headless", "--no-sandbox", "--disable-gpu",
-                               "--disable-background-networking", "--no-first-run",
-                               "--user-data-dir="+tmp+"/profile", "--dump-dom", target.as_uri()],
-                              capture_output=True, timeout=45,
-                              env={"HOME": tmp, "PATH": os.defpath, "LANG": "C.UTF-8"})
-        if proc.returncode or b'<body data-gate="passed">' not in proc.stdout:
-            raise RuntimeError("Chromium interaction gate failed")
+        target.write_text(page)
+        args = {"executable": chromium, "file": str(target), "answer": " ".join(map(str, roots)) or "∅"}
+        env = {"HOME": tmp, "PATH": os.defpath, "LANG": "C.UTF-8",
+               "NODE_PATH": os.environ.get("NODE_PATH", "")}
+        script = Path(__file__).resolve().parents[1] / "browser.cjs"
+        proc = subprocess.run([node, str(script)], input=json.dumps(args), text=True,
+                              capture_output=True, timeout=45, env=env)
+        if proc.returncode:
+            raise RuntimeError("Chromium interaction gate failed: " + proc.stderr[:240])
+
+
+def checked_page(data, qa, topic, lo, hi):
+    page = candidate(data, qa, topic, lo, hi)
+    browser_check(page, data["roots"])
+    return page

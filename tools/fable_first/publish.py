@@ -26,8 +26,7 @@ def publish(db, home, job):
     if read(review).get("pass") is not True:
         raise ValueError("review gate")
     data = read(code)
-    page = profile.candidate(data, read("qa"), row["topic"], row["lo"], row["hi"])
-    profile.browser_check(page, data["roots"])
+    page = profile.checked_page(data, read("qa"), row["topic"], row["lo"], row["hi"])
     if (home/f"jobs/{job}/index.html").read_text() != page:
         raise ValueError("candidate differs from tested file")
     repo = Path(cmd("git", "rev-parse", "--show-toplevel"))

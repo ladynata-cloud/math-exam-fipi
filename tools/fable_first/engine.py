@@ -185,8 +185,7 @@ def gate(db, home, j, paths, code, review):
     feedback = [] if verdict["pass"] else [verdict["reason"][:1500]]
     try:
         data = load(code)
-        page = pilot.candidate(data, load("qa"), j["topic"], j["lo"], j["hi"])
-        pilot.browser_check(page, data["roots"])
+        page = pilot.checked_page(data, load("qa"), j["topic"], j["lo"], j["hi"])
     except (ValueError, KeyError, TypeError, SyntaxError, RecursionError) as error:
         feedback.append("Automatic gate: " + str(error)[:350])
     with db:
