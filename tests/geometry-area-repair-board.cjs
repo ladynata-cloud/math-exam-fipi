@@ -41,5 +41,5 @@ function verify(bridge,script){
 }
 const bridge=fs.readFileSync(path.join(root,'board-bridge.js'),'utf8');
 const source=fs.readFileSync(path.join(root,'geometry-area-repair.html'),'utf8');
-const script=source.match(/<script>([\s\S]+)<\/script>/)[1];
+const script=source.match(/<script>([\s\S]+?)<\/script>/)[1];
 console.log(verify(bridge,script));
