@@ -1,12 +1,9 @@
-import concurrent.futures
-import contextlib
 import json
 import tempfile
 import threading
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 import engine
 import provider
@@ -36,7 +33,7 @@ class Campaign(unittest.TestCase):
             self.active += 1
             self.peak = max(self.active,self.peak)
         time.sleep(0.03)
-        role = body["messages"][0]["content"].rsplit("YOUR ASSIGNMENT: ",1)[1]
+        role = body["messages"][0]["content"].rsplit("YOUR ASSIGNMENT: ",1)[1].split("\nCorrect the previous validation error:", 1)[0]
         answer = {"qa": QA, "code": CODE, "fix": CODE, "review":{"pass":True,"reason":"Проверено"}}
         name = next(k for k, v in roots.ROLES.items() if v == role)
         obj = answer.get(name, "Краткий план и методика")
