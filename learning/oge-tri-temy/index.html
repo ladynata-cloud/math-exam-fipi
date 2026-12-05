@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Прогрессии, корни и углы · Тренажёр MathExam</title>
+  <meta name="description" content="Повтори три темы урока. Вычисли сумму прогрессии, вынеси множитель из-под корня и проведи второй радиус на чертеже.">
+  <link rel="stylesheet" href="lesson.css">
+  <script defer src="tasks.js"></script>
+  <script defer src="lesson.js"></script>
+</head>
+<body>
+  <header><div class="wrap top"><a class="brand" href="/">Math<span>Exam</span></a><a href="homework.pdf">Домашка для печати ↗</a></div></header>
+  <main class="wrap">
+    <h1>Прогрессии, корни и углы</h1>
+    <nav id="topics" aria-label="Темы урока"></nav>
+    <div class="status"><span id="counter"></span><button id="results" class="link" type="button">Мой результат</button></div>
+    <section id="card" aria-labelledby="title">
+      <div class="paper"><div class="kicker" id="position"></div><h2 id="title" tabindex="-1"></h2><p id="story"></p><div id="visual"></div></div>
+      <div class="work">
+        <div id="trail"></div>
+        <form id="form" novalidate>
+          <h3 id="question" tabindex="-1"></h3><div id="entry"></div>
+          <div class="actions"><button id="check" class="primary">Проверить</button><button id="hint" type="button">Подсказка</button></div>
+          <p id="feedback" role="status"></p>
+        </form>
+        <div id="done" hidden><h3 tabindex="-1" id="doneTitle">Задача решена</h3><p id="solution"></p><button class="primary" id="next">Следующая задача →</button></div>
+      </div>
+    </section>
+    <section class="summary" id="summary" hidden><h2 tabindex="-1" id="summaryTitle">Мой результат</h2><p id="counts"></p><ul id="byTopic"></ul><button class="primary" id="resume"></button></section>
+    <noscript>Для проверки ответов включи JavaScript. Домашняя работа доступна по ссылке вверху.</noscript>
+  </main>
+</body></html>
