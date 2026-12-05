@@ -116,6 +116,40 @@ test('all six altitude drawings mark the given and constructed right angles on t
  }finally{w.close();}
 });
 
+test('altitude first move matches vertices and rays, keeps the first choice and stays out of independent work',async()=>{
+ const id='p2-18-altitude-1',dom=await courseDOM('task/'+id+'/guided'),w=dom.window,d=w.document;
+ const store=w.ProfilePartTwoApp.store,section=()=>d.querySelector('#altitude-first-move');
+ async function choose(index){
+  section().querySelectorAll('button')[index].click();
+  await store.flush();await Promise.resolve();
+ }
+ try{
+  await choose(0);
+  assert.match(section().textContent,/Одной пары прямых углов мало/);
+  assert.equal(store.read(id).altitudeOpening.first,0);
+  assert.equal(store.read(id).altitudeOpening.stage,0);
+  await choose(1);
+  assert.equal(d.querySelectorAll('svg [data-altitude-triangle]').length,2);
+  assert.match(section().textContent,/порядке назвать вершины/);
+  await choose(0);
+  assert.match(section().textContent,/вершина B соответствовала бы C/);
+  await choose(2);
+  assert.match(section().textContent,/Какая пропорция/);
+  await choose(1);assert.match(section().textContent,/разные места/);
+  await choose(0);
+  assert.match(section().textContent,/AH² = BH·HC/);
+  await w.ProfilePartTwoApp.render();
+  const record=store.read(id);
+  assert.equal(record.altitudeOpening.stage,3);assert.equal(record.altitudeOpening.first,0);
+  assert.equal(record.attemptCount,0);assert.equal(record.completed,false);assert.equal(record.helped,true);
+  assert.equal(section().querySelectorAll('button').length,0);
+  w.history.replaceState({},'','#task/p2-18-altitude-4/independent');await w.ProfilePartTwoApp.render();
+  assert.equal(section(),null);assert.equal(d.querySelectorAll('[data-altitude-triangle]').length,0);
+  assert.equal(store.read('p2-18-altitude-4').altitudeOpening,undefined);
+  assert.equal(store.read('p2-18-altitude-4').helped,false);
+ }finally{w.close();}
+});
+
 test('second-part home links written finance and keeps numerical preparation and extra optimization',async()=>{
  const dom=await courseDOM(),d=dom.window.document;
  for(const number of [13,14,15,17,18,19])assert.ok(d.querySelector('a[href="#fipi/2027/'+number+'"]'),'official '+number);

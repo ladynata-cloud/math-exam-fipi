@@ -438,6 +438,40 @@ function lessonView(lesson){
  if(hasEquationLab && root.location.hash.split('/')[2]==='model')lab.open=true;
 }
 function taskCard(task,i,mode){return `<a class="task-link" href="${taskURL(task.id,mode)}"><strong>Условие ${i+1}</strong><small>${i<3?'Учимся решать':'Проверяем себя'}</small>${status(task,store.read(task.id))}</a>`;}
+function offerSignProbe(task, point, isCurrent) {
+ const box=document.getElementById('feedback');
+ const open=document.createElement('button');
+ open.type='button';
+ open.className='quiet';
+ open.textContent='Проверить один промежуток на числовом примере';
+ box.append(document.createElement('br'),open);
+ open.addEventListener('click',async()=>{
+  if(!isCurrent()||!open.isConnected)return;
+  open.disabled=true;
+  await store.patch(task.id,record=>{record.helped=true;});
+  if(!isCurrent()||!open.isConnected)return;
+  const {a,b,c}=task.meta;
+  const form=document.createElement('fieldset'),title=document.createElement('legend');
+  title.textContent='Подставьте x = '+point+'. Какой знак у дроби?';
+  const calculation=document.createElement('p');
+  calculation.textContent='('+String(point-a)+')² · ('+String(point-b)+') / ('+String(point-c)+')';
+  const result=document.createElement('p');
+  result.setAttribute('role','status');
+  form.append(title,calculation);
+  for(const sign of ['−','0','+']){
+   const choice=document.createElement('button');
+   choice.type='button';choice.className='quiet';choice.textContent=sign;
+   choice.setAttribute('aria-label',{'−':'Дробь отрицательна','0':'Дробь равна нулю','+':'Дробь положительна'}[sign]);
+   choice.addEventListener('click',()=>{
+    result.textContent=sign==='+'?'Верно. Эта точка подходит, а в вашем множестве её нет. Проверьте знак на всём луче левее первой критической точки.':
+     sign==='0'?'Проверьте каждый множитель. Есть ли среди них нуль?':'Квадрат положителен. Сопоставьте знаки второго множителя и знаменателя.';
+   });
+   form.append(choice);
+  }
+  form.append(result);
+  open.replaceWith(form);form.querySelector('button').focus();
+ });
+}
 function feedback(text,kind=''){const box=document.getElementById('feedback');if(box){box.className='feedback '+kind;box.hidden=false;box.textContent=text;}}
 function bind(id,event,fn){document.getElementById(id)?.addEventListener(event,fn);}
 function bindSubmit(id,fn){
@@ -784,6 +818,83 @@ function markTriangleAltitude(svg){
   svg.insertBefore(marker,svg.querySelector('circle'));
  }
  svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. Отмечены прямые углы BAC и AHB.');
+ return vertices;
+}
+
+const altitudeOpening=[
+ {
+  prompt:'Чтобы доказать AH² = BH·HC, какой первый ход свяжет все три отрезка?',
+  options:['Объявить малые треугольники подобными: они прямоугольные.', 'Сравнить малые треугольники по двум углам.', 'Приравнять BH и HC: AH — высота.'],
+  correct:1,
+  feedback:['Одной пары прямых углов мало. Например, у прямоугольных треугольников могут различаться острые углы.', 'Оба угла при H прямые. Углы ABH и CAH равны: каждый дополняет BAH до 90°.', 'Высота перпендикулярна BC. Равенство BH и HC означало бы ещё и то, что AH — медиана.']
+ },
+ {
+  prompt:'Слева записано △ABH. В каком порядке назвать вершины второго треугольника?',
+  options:['△ACH','△HCA','△CAH'],
+  correct:2,
+  feedback:['При порядке ACH вершина B соответствовала бы C. Найди угол, равный ABH: это CAH, его вершина A.', 'Прямой угол при H стоит в конце первой записи. Во второй записи H тоже должен быть последним.', 'Соответствуют A и C, B и A, H и H. Получилось △ABH ∼ △CAH.']
+ },
+ {
+  prompt:'Какая пропорция следует из этого соответствия и даёт требуемое равенство?',
+  options:['BH/AH = AH/HC','BH/HC = AH/AH','BH/AH = HC/AH'],
+  correct:0,
+  feedback:['Стороне BH соответствует AH, а стороне AH — HC. После умножения крест-накрест получаем AH² = BH·HC.', 'BH и HC занимают разные места в двух треугольниках. Сопоставь вершины B ↔ A и H ↔ H.', 'Во второй дроби числитель и знаменатель переставлены. Проверь, какая сторона соответствует BH.']
+ }
+];
+
+function mountAltitudeOpening(task,svg,vertices,isCurrent){
+ const section=document.createElement('section');
+ section.className='panel';
+ section.id='altitude-first-move';
+ section.innerHTML='<h3>Первый ход к доказательству</h3><p data-opening-prompt></p><div class="actions" data-opening-options></div><p role="status" data-opening-feedback></p>';
+ main.querySelector('.work').prepend(section);
+ const prompt=section.querySelector('[data-opening-prompt]'),options=section.querySelector('[data-opening-options]'),feedback=section.querySelector('[data-opening-feedback]');
+ function current(record){
+  const data=record.altitudeOpening;
+  if(!data || !Number.isInteger(data.first) || data.first<0 || data.first>2 ||
+     !Number.isInteger(data.stage) || data.stage<0 || data.stage>altitudeOpening.length)return {first:null,stage:0};
+  return data;
+ }
+ function shadeTriangles(){
+  if(svg.querySelector('[data-altitude-triangle]'))return;
+  for(const [name,colour] of [['ABH','#dceef7'],['CAH','#e3f3e7']]){
+   const area=document.createElementNS(svg.namespaceURI,'polygon');
+   area.setAttribute('data-altitude-triangle',name);
+   area.setAttribute('points',Array.from(name,id=>vertices.get(id).join(',')).join(' '));
+   area.setAttribute('fill',colour);area.setAttribute('aria-hidden','true');
+   svg.insertBefore(area,svg.querySelector('line'));
+  }
+ }
+ function show(state,message=''){
+  options.replaceChildren();feedback.textContent=message;
+  if(state.stage>0)shadeTriangles();
+  const step=altitudeOpening[state.stage];
+  if(!step){
+   prompt.textContent='Запишите в своём доказательстве две пары равных углов и пропорцию BH/AH = AH/HC.';
+   if(!message)feedback.textContent='Разбор первого хода пройден. Полное доказательство проверяет учитель.';
+   return;
+  }
+  prompt.textContent=step.prompt;
+  step.options.forEach((label,index)=>{
+   const button=document.createElement('button');button.type='button';button.className='quiet';button.textContent=label;
+   button.addEventListener('click',async()=>{
+    for(const other of options.children)other.disabled=true;
+    let answered=false;
+    await store.patch(task.id,record=>{
+     const prior=current(record);
+     if(prior.stage!==state.stage)return false;
+     record.altitudeOpening={first:prior.first??index,stage:prior.stage+Number(index===step.correct)};
+     answered=true;
+    });
+    if(isCurrent()&&section.isConnected){
+     show(current(store.read(task.id)),answered?step.feedback[index]:'');
+     prompt.tabIndex=-1;prompt.focus({preventScroll:true});
+    }
+   });
+   options.append(button);
+  });
+ }
+ show(current(store.read(task.id)));
 }
 
 async function taskView(item,mode,viewVersion=routeVersion,previous=active){
@@ -853,7 +964,10 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   main.querySelector('.condition').append(line);
  }
 
- if(lesson.id==='p2-18-altitude')markTriangleAltitude(main.querySelector('.diagram svg'));
+ if(lesson.id==='p2-18-altitude'){
+  const svg=main.querySelector('.diagram svg'),vertices=markTriangleAltitude(svg);
+  if(mode==='guided')mountAltitudeOpening(task,svg,vertices,isCurrent);
+ }
  if(parameterCondition){
   const layout=main.querySelector('.task-layout'),modes=main.querySelector('.modes');
   layout.querySelector('.work').prepend(modes);
@@ -893,7 +1007,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    feedback(values[invalid]?`Проверьте запись в поле «${finalFields[invalid].label}». ${formats[invalid].format} Это уточнение формата; попытка не засчитывается.`:'Заполните каждое поле. Пустое поле не считается ошибкой.','error');
    fields[invalid].focus();return;
   }
-  const openResult=openFinal&&API.openAnswer(openFinal,values[0]);
+  const leftProbe=task.meta?.kind==='rational-repeated'?task.meta.b-1:null;
+  const openResult=openFinal&&API.openAnswer(openFinal,values[0],leftProbe);
   const results=openResult?[openResult.correct]:finalFields.map((field,i)=>check(field.answers,values[i])),correct=results.every(Boolean);
   const updated=await store.attempt(task.id,{kind:'final',answers:values,correct,mode,independentEligible,openFinal:!!openFinal,saveFinalDraft:true});
   if(!isCurrent())return;
@@ -909,6 +1024,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    const wrongFields=results.flatMap((ok,i)=>ok?[]:[i]);
    const guidance='Сверьте ограничения и вычисления.'+(updated.wrong>=2?' Можно открыть подсказку.':'');
    feedback(openResult?openResult.hint:`Проверьте поля ${wrongFields.map(i=>i+1).join(', ')}. ${guidance}`,'error');
+   if(Number.isSafeInteger(openResult?.leftProbe))offerSignProbe(task,openResult.leftProbe,isCurrent);
    offerGraph(updated);
    if(review){
     const trace=document.getElementById('task-trace'),wasOpen=trace.querySelector('details')?.open;
