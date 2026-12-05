@@ -34,6 +34,35 @@ const server=http.createServer((req,res)=>{try{let file=path.resolve(root,'.'+de
    for(const entry of [...examMap.entries,...examMap.extras]){const href=entry.source+'/index.html'+examMap.hash(entry);assert(await page.locator('#profile-2027 a[href="'+href+'"]').isVisible(),'visible entrance '+entry.id);}
    assert(await page.locator('#legacy-course[open]').isVisible());
    await page.screenshot({path:path.join(shots,'entrance-'+width+'.png'),fullPage:false});
+   // Enter through the existing course map and check the same exercise in the downloadable HTML.
+   const optimalSources=[base,origin+'/downloads/trainers/ege-profil-part-two/ege-profil-part-two.html'];
+   for(const source of optimalSources){
+    await page.goto(source+'#map');
+    await page.getByRole('link',{name:'Открыть школу оптимального выбора →'}).click();
+    assert.equal(await page.locator('.oc-map .task-link').count(),8);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'optimal choice map width '+width);
+    await page.locator('.oc-map a[href$="/budget"]').click();
+    await page.getByRole('link',{name:/Условие 2/}).click();
+    await page.locator('#oc-lab summary').click();
+    const total=page.locator('#oc-total'),split=page.locator('#oc-x'),estimate=page.locator('#oc-lab-out');
+    assert.equal(await total.inputValue(),'1','student supplies the conjecture');
+    await total.fill('21');
+    await split.evaluate(control=>{control.value='120';control.dispatchEvent(new Event('input',{bubbles:true}));});
+    assert.match(await estimate.innerText(),/затраты = 756 при бюджете 756 · в пределах бюджета/);
+    await total.fill('22');
+    assert.match(await estimate.innerText(),/бюджет превышен/);
+    await total.fill('0');
+    assert.match(await estimate.innerText(),/x = 0; y = 0; затраты = 0/);
+    await total.fill('-1');
+    assert(await split.isDisabled());
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'optimal choice lab width '+width);
+    await page.locator('#oc-proof').fill('Верхняя оценка и допустимое распределение.');
+    for(const [j,value] of [12,9,21].entries())await page.locator('#oc-'+j).fill(String(value));
+    await page.locator('#oc-form button[type=submit]').click();
+    assert.match(await page.locator('#oc-feedback').innerText(),/после исправления/);
+    await page.reload();
+    assert.equal(await page.locator('#oc-proof').inputValue(),'Верхняя оценка и допустимое распределение.');
+   }
    for(const lesson of lessons){
     const task=lesson.tasks[3];await go('#task/'+task.id+'/independent');assert(await page.locator('#final-form').isVisible());
     const metrics=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,condition:document.querySelector('.condition').getBoundingClientRect().top}));
