@@ -53,7 +53,7 @@
   } : labs.labs[row.modelId];
   function blank(row) {
     if (row.specialized) return {task:row.task.id,firstMove:'',work:optimal.emptyRoom(row.task.source,row.guided)};
-    return {task:row.task.id, firstMove:'', recovery:methods.empty(row.task), step:0, hints:row.task.steps.map(() => false),
+    return {task:row.task.id, firstMove:'', recovery:methods.empty(row.task), comparison:methods.emptyComparison(row.group), step:0, hints:row.task.steps.map(() => false),
       answers:row.task.steps.map(() => ''), proof:'', model:false, parameter:labFor(row)?.initial ?? 0};
   }
   function valid(s) {
@@ -62,7 +62,7 @@
     if (row.specialized) return Object.keys(s).length === 3 && optimal.validRoom(row.task.source,s.work);
     const base = blank(row), lab = labFor(row);
     return Object.keys(s).length === Object.keys(base).length && Object.keys(base).every(k => Object.hasOwn(s,k))
-      && methods.valid(row.task,s.recovery)
+      && methods.valid(row.task,s.recovery) && methods.validComparison(row.group,s.comparison)
       && Number.isInteger(s.step) && s.step >= 0 && s.step < row.task.steps.length
       && Array.isArray(s.hints) && s.hints.length === base.hints.length && s.hints.every(v => typeof v === 'boolean')
       && Array.isArray(s.answers) && s.answers.length === base.answers.length && s.answers.every(v => typeof v === 'string' && v.length <= 240)
@@ -105,6 +105,10 @@
     $('lesson').value = row.lesson.id;
     $('task').replaceChildren(...row.lesson.tasks.map((t,i) => option('Условие ' + (i+1), t.id)));
     $('task').value = state.task;
+    methods.mountComparison($('comparison'),row.group,state.comparison,actor,send,id=>{
+      if(id===state.task)update();else selectTask(byId.get(id));
+      $('title').tabIndex=-1;$('title').focus({preventScroll:true});
+    });
     $('common').hidden = !!row.specialized;
     $('specialized').hidden = !row.specialized;
     if (row.specialized) {
@@ -165,7 +169,12 @@
   }
   function send() { bridge?.notifyStateChanged(); }
   function update() { paint(); send(); }
-  function selectTask(row) { state = blank(row); update(); }
+  function selectTask(row) {
+    const prior=state;state=blank(row);
+    // The pair belongs to the direction. Actual task drafts remain task-specific.
+    if(state.comparison && byId.get(prior.task).group===row.group)state.comparison=prior.comparison;
+    update();
+  }
   $('exam').onchange = () => selectTask(sample($('exam').value));
   $('lesson').onchange = () => selectTask(rows.find(r => r.lesson.id === $('lesson').value));
   $('task').onchange = () => selectTask(byId.get($('task').value));
@@ -203,6 +212,7 @@
           if(row?.specialized)value={...value,work:optimal.restoreRoom(value.work)};
           if(row && !Object.hasOwn(value,'firstMove'))value={...value,firstMove:''};
           if(row && !row.specialized && !Object.hasOwn(value,'recovery'))value={...value,recovery:methods.empty(row.task)};
+          if(row && !row.specialized && !Object.hasOwn(value,'comparison'))value={...value,comparison:methods.emptyComparison(row.group)};
           if (!valid(value)) throw Error('Не удалось прочитать состояние совместного разбора');
           state = structuredClone(value); paint();
         }});

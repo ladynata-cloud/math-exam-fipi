@@ -8,7 +8,7 @@
     Object.keys(object).length===names.length && names.every(k=>Object.hasOwn(object,k));
   const sameChoice=(a,b)=>a?.option===b?.option && a?.by===b?.by;
   const entryOK=(a,count)=>keys(a,['option','by']) && Number.isInteger(a.option) && a.option>=0 &&
-    a.option<count && Object.hasOwn(roles,a.by);
+    a.option<count && typeof a.by==='string' && Object.hasOwn(roles,a.by);
   const emptyPair=()=>({first:null,last:null});
   const pairOK=(v,count)=>keys(v,['first','last']) && (v.first===null && v.last===null ||
     entryOK(v.first,count) && entryOK(v.last,count));
@@ -121,6 +121,56 @@
     input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit.click();}};
     draw();
   }
+  function emptyComparison(group){
+    const pair=labs.methodComparisons[group];
+    return pair?{open:false,at:0,picks:pair.cases.map(emptyPair)}:null;
+  }
+  function validComparison(group,v){
+    const pair=labs.methodComparisons[group];
+    if(!pair)return v===null;
+    return keys(v,['open','at','picks']) && typeof v.open==='boolean' &&
+      Number.isInteger(v.at) && v.at>=0 && v.at<pair.cases.length &&
+      Array.isArray(v.picks) && v.picks.length===pair.cases.length && v.picks.every(p=>pairOK(p,pair.choices.length));
+  }
+  function mountComparison(host,group,v,actor,send,openTask){
+    host.replaceChildren();host.hidden=!v;
+    if(!v)return;
+    const pair=labs.methodComparisons[group];
+    function draw(focusSelector){
+      host.replaceChildren();
+      const toggle=add(host,'button',v.open?'Вернуться к рабочей задаче':'Сравнить два условия · №'+group);
+      toggle.type='button';toggle.id='compare-toggle';toggle.setAttribute('aria-expanded',String(v.open));
+      toggle.onclick=()=>{v.open=!v.open;draw('#compare-toggle');send();};
+      if(v.open){
+        const question=add(host,'h2',pair.question);question.id='compare-question';
+        const cards=add(host,'div');cards.className='grid';cards.setAttribute('aria-label','Сравниваемые условия');
+        pair.cases.forEach((item,i)=>{
+          const card=add(cards,'div');card.className='panel';
+          const letter=i===0?'А':'Б',label=add(card,'h3','Условие '+letter);label.id='compare-label-'+i;
+          add(card,'p',item.text).dataset.compareText=String(i);
+          const button=add(card,'button','Ответить для условия '+letter);button.type='button';
+          button.dataset.compareCase=String(i);button.setAttribute('aria-pressed',String(v.at===i));
+          button.onclick=()=>{v.at=i;draw('[data-compare-case="'+i+'"]');send();};
+        });
+        const item=pair.cases[v.at],p=v.picks[v.at],letter=v.at===0?'А':'Б';
+        const groupLabel=add(host,'h3','Ваш ход для условия '+letter);groupLabel.id='compare-active';
+        const buttons=add(host,'div');buttons.className='stage-actions';
+        pair.choices.forEach((text,i)=>{
+          const choice=add(buttons,'button',text);choice.type='button';choice.dataset.compareOption=String(i);
+          choice.setAttribute('aria-pressed',String(p.last?.option===i));
+          choice.onclick=()=>{record(p,i,actor());draw('[data-compare-option="'+i+'"]');send();};
+        });
+        const feedback=add(host,'p',p.last?(p.last.option===item.answer?'Верно. ':'Проверьте выбор. ')+item.why:'');
+        feedback.id='compare-feedback';feedback.setAttribute('role','status');
+        const history=add(host,'div');history.id='compare-history';
+        choiceList(history,[p],[{options:pair.choices,correct:item.answer}]);
+        const open=add(host,'button','Разобрать задачу '+letter+' на доске');open.type='button';open.id='compare-open-task';
+        open.onclick=()=>{v.open=false;openTask(item.id);};
+      }
+      if(focusSelector)host.querySelector(focusSelector)?.focus({preventScroll:true});
+    }
+    draw();
+  }
   function mount(host,figure,task,state,actor,send){
     host.replaceChildren();host.hidden=!state;
     if(!state)return;
@@ -128,5 +178,5 @@
     if(idea)mountGeometry(host,figure,idea,state,actor,send);
     else mountSign(host,task,state,actor,send);
   }
-  root.ProfileBoardTaskMethods={empty,valid,mount};
+  root.ProfileBoardTaskMethods={empty,valid,mount,emptyComparison,validComparison,mountComparison};
 })(window);

@@ -135,24 +135,45 @@ function delayedPractice(){
  const links=due.map(({lesson,last})=>{
   const next=lesson.tasks.slice(3).find(untouched);
   const detail=next?'Новое условие без подсказок':'Все самостоятельные условия уже открыты · выбрать повтор';
-  return `<li><a href="${next?taskURL(next.id,'independent'):'#lesson/'+lesson.id}">${esc(lesson.title)}</a> · ${Math.floor((now-last)/day)} дн. после решения. ${detail}</li>`;
+  const number=isFinance(lesson)||lesson.exam===17?16:entryFor(lesson.exam)?.number;
+  const transfer=root.ProfilePartTwoTransfer?.recommend(number,lesson.id);
+  const transferLabel=transfer?.repeat?'Вернуться к записанному решению':transfer?.sameSkill?'Изменить условие':'Проверить другой метод';
+  const change=transfer?` <a data-delayed-transfer href="${root.ProfilePartTwoTransfer.hash(transfer.card.id)}">${transferLabel} · №${number} · ${esc(transfer.card.title)}</a>`:'';
+  return `<li><a data-delayed-task href="${next?taskURL(next.id,'independent'):'#lesson/'+lesson.id}">${esc(lesson.title)}</a> · ${Math.floor((now-last)/day)} дн. после решения. ${detail}${change}</li>`;
  }).join('');
  return `<section class="panel" aria-labelledby="return-practice"><h2 id="return-practice">Проверить через несколько дней</h2><p>Запишите первый ход до открытия помощи. После верного ответа срок для этой темы отсчитывается заново.</p><ul>${links}</ul></section>`;
 }
+function showMethodComparison(host,number){
+ const pair=root.ProfilePartTwoLabs.methodComparisons[number];
+ host.innerHTML=`<h3 id="method-comparison-title">Сравнить два условия · №${number}</h3><p>${esc(pair.question)}</p><div class="grid">${pair.cases.map((item,index)=>{
+  const letter=index?'Б':'А';
+  return `<section class="card" aria-labelledby="method-case-${index}"><h4 id="method-case-${index}">Условие ${letter}</h4><p>${esc(item.text)}</p><div class="actions">${pair.choices.map((choice,option)=>`<button type="button" class="quiet" data-method-choice="${option}" data-method-case="${index}" aria-pressed="false">${esc(choice)}</button>`).join('')}</div><p role="status" data-method-feedback></p><a href="${taskURL(item.id,'guided')}">Открыть задачу ${letter} с опорой</a></section>`;
+ }).join('')}</div>`;
+ host.hidden=false;
+ host.onclick=event=>{
+  const button=event.target.closest('button[data-method-choice]');
+  if(!button)return;
+  const item=pair.cases[Number(button.dataset.methodCase)],card=button.closest('section');
+  const correct=Number(button.dataset.methodChoice)===item.answer;
+  card.querySelectorAll('button').forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+  card.querySelector('[data-method-feedback]').textContent=(correct?'Верно. ':'Проверьте выбор. ')+item.why;
+ };
+}
+
 function mountLearningStart(){
  const panel=document.createElement('section');
  panel.className='panel';
  panel.setAttribute('aria-labelledby','learning-start-title');
- panel.innerHTML=`<h2 id="learning-start-title">С какого шага начать?</h2><div class="actions"><label class="field">Направление<select id="start-number">${examMap.entries.filter(e=>e.part===2).map(e=>`<option value="${e.number}">№${e.number} · ${esc(e.title)}</option>`).join('')}</select></label><label class="field">Тема<select id="start-skill"></select></label></div><div class="actions" aria-label="Выбрать помощь"><button type="button" data-start="repair">Не хватает основы</button><button type="button" data-start="guided">Не вижу первого хода</button><button type="button" data-start="independent">Попробую самостоятельно</button></div><p id="start-optimal" hidden><a href="#topic/optimal-choice/model/2">Оптимальный выбор: попробовать построить модель</a> · <a href="#topic/optimal-choice">Все восемь станций</a></p><div class="feedback" id="start-result" role="status" hidden></div>`;
+ panel.innerHTML=`<h2 id="learning-start-title">С какого шага начать?</h2><div class="actions"><label class="field">Направление<select id="start-number">${examMap.entries.filter(e=>e.part===2).map(e=>`<option value="${e.number}">№${e.number} · ${esc(e.title)}</option>`).join('')}</select></label><label class="field">Тема<select id="start-skill"></select></label></div><div class="actions" aria-label="Выбрать помощь"><button type="button" data-start="repair">Не хватает основы</button><button type="button" data-start="guided">Не вижу первого хода</button><button type="button" data-start="independent">Попробую самостоятельно</button></div><p id="start-optimal" hidden><a href="#topic/optimal-choice/model/2">Оптимальный выбор: попробовать построить модель</a> · <a href="#topic/optimal-choice">Все восемь станций</a></p><div class="feedback" id="start-result" role="status" hidden></div><section id="method-comparison" aria-labelledby="method-comparison-title" hidden></section>`;
  main.querySelector('h1').after(panel);
- const number=panel.querySelector('#start-number'),skill=panel.querySelector('#start-skill'),result=panel.querySelector('#start-result');
+ const number=panel.querySelector('#start-number'),skill=panel.querySelector('#start-skill'),result=panel.querySelector('#start-result'),comparison=panel.querySelector('#method-comparison');
  function updateSkills(){
   panel.querySelector('#start-optimal').hidden=Number(number.value)!==16;
   skill.innerHTML=lessonOptions(Number(number.value)).map(l=>`<option value="${l.id}">${esc(l.title)}</option>`).join('');
-  result.hidden=true;
+  result.hidden=true;comparison.hidden=true;
  }
  number.addEventListener('change',updateSkills);
- skill.addEventListener('change',()=>{result.hidden=true;});
+ skill.addEventListener('change',()=>{result.hidden=true;comparison.hidden=true;});
  updateSkills();
  panel.addEventListener('click',event=>{
   const button=event.target.closest('[data-start]');
@@ -180,6 +201,8 @@ function mountLearningStart(){
   }
   result.innerHTML=`<p>${esc(detail)}</p><a class="button" href="${esc(href)}">${esc(label)}</a> · <a href="#lesson/${esc(lesson.id)}">Все условия темы</a>`;
   result.hidden=false;
+  if(kind==='guided')showMethodComparison(comparison,Number(number.value));
+  else comparison.hidden=true;
  });
 }
 
@@ -190,6 +213,7 @@ function home(){
  main.innerHTML=`<p class="eyebrow">Профильный ЕГЭ · ФИПИ 2027</p><h1>Вторая часть: от метода до обоснования</h1><p class="lead">Задания экзамена №13–19. В каждой теме можно решить первые три условия с опорой, затем взять новое условие для самостоятельной проверки. Сохраняются ответы, первая попытка и ваше обоснование.</p><p>Здесь ${topics.length} тем и ${s.total} условий по уравнениям, геометрии, неравенствам, параметрам и числам. Отдельный раздел №16 посвящён письменному решению финансовых задач. Ещё 6 тем и 36 условий по оптимизации находятся в дополнительном разделе ниже.</p>${badges(s)}${last?`<a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить: ${esc(last.lesson.title)}</a>`:''}${optimalChoiceEntry()}<h2>Подготовка к №13–19</h2><div class="grid">${official.map(courseCard).join('')}</div><h2>Дополнительная подготовка</h2><p>Оптимизация развивает работу с моделью и ограничениями. Это дополнительная тема, а не отдельный официальный номер экзамена.</p><div class="grid">${extras.map(courseCard).join('')}</div><aside class="panel"><h2>Как оценивать результат</h2><p>Запишите ход рассуждений и проверьте его по критериям. Доказательство остаётся на проверку преподавателю.</p><p>После подсказки условие отмечается как работа с опорой. Для новой самостоятельной проверки откройте другое условие.</p><a href="/ege-profil/start/#calm">Первая часть №1–12 и школьные основы →</a></aside>`;
  mountLearningStart();
  main.insertAdjacentHTML('beforeend',delayedPractice());
+ if(root.ProfilePartTwoTransfer)main.insertAdjacentHTML('beforeend','<p><a href="#transfer-check">Все пробы с изменённым условием · №13–19</a></p>');
 }
 function optimalChoiceEntry(){return root.ProfileOptimalChoice?'<section class="panel"><h2>Оптимальный выбор · №16</h2><p>Распределение ресурсов, максимум выпуска, минимальные затраты, окупаемость и оптимальный момент продажи. Пройдите карту навыков или сразу возьмите самостоятельную задачу.</p><a class="button" href="#topic/optimal-choice">Открыть школу оптимального выбора →</a></section>':'';}
 function finance(){
@@ -1071,7 +1095,7 @@ function progress(){
  const written=stats(financeLessons);
  main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><h1>Мой прогресс</h1><p>Все ${lessons.length} темы и ${s.total} условий этого курса, включая дополнительную оптимизацию.</p>${badges(s)}<p>Это результаты проверки ответов. Письменные обоснования автоматически не оцениваются. На проверку обоснования: <strong>${s.pending}</strong>.</p>${parameterProofProgress()}<section class="panel" aria-labelledby="finance-progress-title"><h2 id="finance-progress-title">№16 · Письменные финансовые задачи</h2>${badges(written)}<a href="#fipi/2027/16">К задачам и сохранённым решениям №16 →</a></section><div class="table-wrap"><table><thead><tr><th>Тема</th><th>Самостоятельные ответы</th><th>С опорой</th><th>Всего условий</th></tr></thead><tbody>${lessons.map(l=>{const a=stats([l]);return `<tr><td><a href="#lesson/${l.id}">${esc(labelFor(l.exam))} · ${esc(l.title)}</a></td><td>${a.independent} / ${l.tasks.slice(3).length}</td><td>${a.helped}</td><td>${a.total}</td></tr>`;}).join('')}</tbody></table></div><section class="panel"><h2>Как продолжить</h2><p>После помощи решите другое условие. После завершения темы вернитесь к ней через несколько дней и попробуйте объяснить способ без подсказок. Знакомый повтор не добавляет новое самостоятельное решение.</p><a class="button" href="#map">Выбрать номер</a></section>`;}
 function missing(){main.innerHTML='<section class="panel"><h1>Такое условие не найдено</h1><p>Выберите тему из карты курса. Сохранённая работа остаётся в браузере.</p><a class="button" href="#map">Открыть карту</a></section>';}
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'&&route[1]==='optimal-choice'&&root.ProfileOptimalChoice){root.ProfileOptimalChoice.mount(main,route.slice(2));}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();const schoolHeading=main.querySelector('[data-school-title]');
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'&&route[1]==='optimal-choice'&&root.ProfileOptimalChoice){root.ProfileOptimalChoice.mount(main,route.slice(2));}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='transfer-check'){if(!root.ProfilePartTwoTransfer?.mount(main,route[1]))missing();}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();const schoolHeading=main.querySelector('[data-school-title]');
  if(schoolHeading)schoolHeading.focus();
  else main.focus({preventScroll:true});
 }

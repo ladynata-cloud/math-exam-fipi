@@ -10,12 +10,19 @@
   const current = new URL(location.href);
   const indexPath = source.pathname.endsWith('/index.html') ? source.pathname.slice(0, -'index.html'.length) : null;
 
+  const packageRoutes = JSON.parse(document.getElementById('trainer-package-pages')?.textContent || '{}');
+  const packageFiles = new Set(Object.values(packageRoutes).map(file => new URL(file, current).pathname));
+  function packageFile(url) {
+    if (url.origin !== source.origin) return;
+    return packageRoutes[url.pathname] || (url.pathname.endsWith('/') && packageRoutes[url.pathname + 'index.html']);
+  }
+
   function link(href) {
     if (!href || href.startsWith('#') || /^(?:mailto:|tel:|data:|blob:)/i.test(href)) return href;
     const url = new URL(href, source);
     // Some course helpers have already resolved site paths using the file URL.
     if (url.protocol === 'file:') {
-      if (url.pathname === current.pathname) return href;
+      if (url.pathname === current.pathname || packageFiles.has(url.pathname)) return href;
       url.href = new URL(url.pathname + url.search + url.hash, source.origin).href;
     }
     if (url.origin !== source.origin) return href;
@@ -24,6 +31,13 @@
       local.search = url.search;
       local.hash = url.hash;
       return local.href;
+    }
+    const file = packageFile(url);
+    if (file) {
+      const sibling = new URL(file, current);
+      sibling.search = url.search;
+      sibling.hash = url.hash;
+      return sibling.href;
     }
     return url.href;
   }
@@ -37,6 +51,7 @@
 
   window.MathExamTrainerOffline = Object.freeze({
     origin: source.origin,
+    hasPage: href => Boolean(packageFile(new URL(href, source))),
     media: pathname => config.media[pathname] || pathname
   });
 
@@ -102,6 +117,9 @@
   padding: .5rem;
   font: inherit;
 }
+#method-comparison{margin-top:1.3rem}
+#method-comparison h4{margin:0}
+#method-comparison [aria-pressed="true"]{color:white;background:var(--accent)}
 
 </style>
 
@@ -2327,7 +2345,192 @@ const api={create,valid,matches,openAnswer,recognize,canonical,summary,normalize
     root.addEventListener?.('storage',storageChange);draw();
     return()=>{active=false;root.removeEventListener?.('storage',storageChange);container.innerHTML='';};
   }
-  const api={labs,evaluate,scene,createStore,mount};root.ProfilePartTwoLabs=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+function geometryVertices(svg){
+ const vertices=new Map();
+ for(const label of svg.querySelectorAll('circle + text')){
+  const dot=label.previousElementSibling;
+  vertices.set(label.textContent,[Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))]);
+ }
+ return vertices;
+}
+
+function markTriangleAltitude(svg){
+ const vertices=geometryVertices(svg);
+ for(const angle of ['BAC','AHB']){
+  const [start,vertex,end]=Array.from(angle,name=>vertices.get(name));
+  const offset=point=>{
+   const x=point[0]-vertex[0],y=point[1]-vertex[1],length=Math.hypot(x,y);
+   return [11*x/length,11*y/length];
+  };
+  const first=offset(start),last=offset(end);
+  const offsets=[first,[first[0]+last[0],first[1]+last[1]],last];
+  const marker=svg.ownerDocument.createElementNS(svg.namespaceURI,'polyline');
+  marker.setAttribute('points',offsets.map(([x,y])=>(vertex[0]+x).toFixed(3)+','+(vertex[1]+y).toFixed(3)).join(' '));
+  marker.setAttribute('data-right-angle',angle);
+  marker.setAttribute('fill','none');
+  marker.setAttribute('stroke','#9d431f');
+  marker.setAttribute('stroke-width','2');
+  marker.setAttribute('aria-hidden','true');
+  svg.insertBefore(marker,svg.querySelector('circle'));
+ }
+ svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. Отмечены прямые углы BAC и AHB.');
+ return vertices;
+}
+
+const altitudeOpening=[
+ {
+  prompt:'Чтобы доказать AH² = BH·HC, какой первый ход свяжет все три отрезка?',
+  options:['Объявить малые треугольники подобными: они прямоугольные.', 'Сравнить малые треугольники по двум углам.', 'Приравнять BH и HC: AH — высота.'],
+  correct:1,
+  feedback:['Одной пары прямых углов мало. Например, у прямоугольных треугольников могут различаться острые углы.', 'Оба угла при H прямые. Углы ABH и CAH равны: каждый дополняет BAH до 90°.', 'Высота перпендикулярна BC. Равенство BH и HC означало бы ещё и то, что AH — медиана.']
+ },
+ {
+  prompt:'Слева записано △ABH. В каком порядке назвать вершины второго треугольника?',
+  options:['△ACH','△HCA','△CAH'],
+  correct:2,
+  feedback:['При порядке ACH вершина B соответствовала бы C. Найди угол, равный ABH: это CAH, его вершина A.', 'Прямой угол при H стоит в конце первой записи. Во второй записи H тоже должен быть последним.', 'Соответствуют A и C, B и A, H и H. Получилось △ABH ∼ △CAH.']
+ },
+ {
+  prompt:'Какая пропорция следует из этого соответствия и даёт требуемое равенство?',
+  options:['BH/AH = AH/HC','BH/HC = AH/AH','BH/AH = HC/AH'],
+  correct:0,
+  feedback:['Стороне BH соответствует AH, а стороне AH — HC. После умножения крест-накрест получаем AH² = BH·HC.', 'BH и HC занимают разные места в двух треугольниках. Сопоставь вершины B ↔ A и H ↔ H.', 'Во второй дроби числитель и знаменатель переставлены. Проверь, какая сторона соответствует BH.']
+ }
+];
+
+const altitudeIdea={
+ id:'altitude-first-move',key:'altitudeOpening',steps:altitudeOpening,revealAt:1,
+ finish:'Запишите в своём доказательстве две пары равных углов и пропорцию BH/AH = AH/HC.'
+};
+const projectionIdea={
+ id:'projection-first-move',key:'projectionOpening',revealAt:3,
+ finish:'Запишите цепочку: проекция SK — AK, AK ⟂ BC по построению, поэтому SK ⟂ BC по теореме о трёх перпендикулярах.',
+ steps:[
+  {prompt:'Для доказательства SK ⟂ BC начнём с проекции на (ABC). В какую точку проецируется S?',
+   options:['В K','В A','Остаётся в S'],correct:1,
+   feedback:['K — основание перпендикуляра из A на BC. Сейчас нужен перпендикуляр из S на всю плоскость основания.', 'SA ⟂ (ABC), поэтому A — ортогональная проекция S.', 'S вне плоскости основания. Найдите основание перпендикуляра из S.']},
+  {prompt:'Куда при том же проектировании перейдёт K?',
+   options:['В A','В B','Останется в K'],correct:2,
+   feedback:['A — проекция S. Проверьте, лежит ли сама K в плоскости.', 'K лежит на BC. Ортогональное проектирование на плоскость сохраняет каждую её точку.', 'K ∈ BC, а BC лежит в (ABC). Точка K уже в плоскости и остаётся на месте.']},
+  {prompt:'Соедините проекции концов. Что является ортогональной проекцией SK на (ABC)?',
+   options:['AK','SA','SK'],correct:0,
+   feedback:['Проекция соединяет A и K. На чертеже отрезок AK выделен зелёным.', 'SA показывает направление проектирования. Проекция отрезка должна лежать в (ABC).', 'S не лежит в (ABC), поэтому исходный отрезок SK не может быть своей проекцией.']},
+  {prompt:'Чем обосновано AK ⟂ BC?',
+   options:['Это видно по виду угла на рисунке.', 'K — основание перпендикуляра из A на BC.', 'Достаточно того, что SA ⟂ (ABC).'],correct:1,
+   feedback:['Пространственный рисунок может искажать углы. Найдите данное о точке K.', 'Это следует из построения K. Перпендикуляр AK лежит в плоскости основания.', 'Данное о SA определяет проекцию S. Для угла между двумя прямыми в основании нужно использовать построение K.']},
+  {prompt:'Как перейти от AK ⟂ BC к требуемому SK ⟂ BC?',
+   options:['Достаточно пересечения SK и BC в K.', 'Любая наклонная к (ABC) перпендикулярна BC.', 'Применить теорему о трёх перпендикулярах.'],correct:2,
+   feedback:['Пересекающиеся прямые могут образовывать любой угол. Используйте найденную проекцию SK.', 'Наклонная в общем случае не перпендикулярна BC. Важна именно её проекция и условие AK ⟂ BC.', 'BC лежит в (ABC), проходит через основание наклонной K и перпендикулярна её проекции AK. По теореме о трёх перпендикулярах BC ⟂ SK.']}
+ ]
+};
+
+function highlightProjection(svg){
+ if(svg.querySelector('[data-opening-projection]'))return;
+ const vertices=geometryVertices(svg),a=vertices.get('A'),k=vertices.get('K');
+ const line=svg.ownerDocument.createElementNS(svg.namespaceURI,'line');
+ line.setAttribute('data-opening-projection','AK');
+ line.setAttribute('x1',a[0]);line.setAttribute('y1',a[1]);
+ line.setAttribute('x2',k[0]);line.setAttribute('y2',k[1]);
+ line.setAttribute('stroke','#08775c');line.setAttribute('stroke-width','4');
+ line.setAttribute('aria-hidden','true');
+ svg.insertBefore(line,svg.querySelector('circle'));
+}
+
+function shadeAltitudeTriangles(svg,vertices){
+  if(svg.querySelector('[data-altitude-triangle]'))return;
+  for(const [name,colour] of [['ABH','#dceef7'],['CAH','#e3f3e7']]){
+   const area=svg.ownerDocument.createElementNS(svg.namespaceURI,'polygon');
+   area.setAttribute('data-altitude-triangle',name);
+   area.setAttribute('points',Array.from(name,id=>vertices.get(id).join(',')).join(' '));
+   area.setAttribute('fill',colour);area.setAttribute('aria-hidden','true');
+   svg.insertBefore(area,svg.querySelector('line'));
+  }
+ }
+
+function signProbe(document,task,point,selected=-1,onChoice){
+  const {a,b,c}=task.meta;
+  const form=document.createElement('fieldset'),title=document.createElement('legend');
+  title.textContent='Подставьте x = '+point+'. Какой знак у дроби?';
+  const calculation=document.createElement('p');
+  calculation.textContent='('+String(point-a)+')² · ('+String(point-b)+') / ('+String(point-c)+')';
+  const result=document.createElement('p');
+  result.setAttribute('role','status');
+  form.append(title,calculation);
+  const signs=['−','0','+'];
+  const why=['Квадрат положителен. Сопоставьте знаки второго множителя и знаменателя.',
+   'Проверьте каждый множитель. Есть ли среди них нуль?',
+   'Верно. Эта точка подходит, а в вашем множестве её нет. Проверьте знак на всём луче левее первой критической точки.'];
+  const paint=index=>{
+   result.textContent=why[index]||'';
+   [...form.querySelectorAll('button')].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
+  };
+  for(const [index,sign] of signs.entries()){
+   const choice=document.createElement('button');choice.type='button';choice.className='quiet';choice.textContent=sign;
+   choice.setAttribute('aria-label',['Дробь отрицательна','Дробь равна нулю','Дробь положительна'][index]);
+   choice.addEventListener('click',()=>{paint(index);onChoice?.(index);});
+   form.append(choice);
+  }
+  form.append(result);paint(selected);return form;
+}
+const methodComparisons={
+ 13:{
+  question:'Можно ли разделить уравнение на cos x без потери корней?',
+  choices:['Можно после проверки','Нужно сохранить корни cos x = 0'],
+  cases:[
+   {id:'p14-trig-factors-1',text:'sin 2x = sin x,  x ∈ [0; 2π].',answer:0,why:'При cos x = 0 слева 0, справа 1 или −1. Эти значения не решают уравнение, поэтому деление допустимо.'},
+   {id:'p14-trig-factors-3',text:'sin 2x = 0,  x ∈ [0; 2π].',answer:1,why:'При x = π/2 и 3π/2 обе части равны нулю. Деление на cos x без отдельного случая потеряет эти корни.'}
+  ]
+ },
+ 14:{
+  question:'Как построить искомый угол?',
+  choices:['Два перпендикуляра к ребру','Наклонная и её проекция'],
+  cases:[
+   {id:'p2-15-line-plane-1',text:'В прямоугольном параллелепипеде 3 × 4 × 12 нужен угол диагонали AC₁ с основанием ABCD.',answer:1,why:'C₁ проецируется в C, а A лежит в основании. Искомый угол C₁AC образуют наклонная AC₁ и её проекция AC.'},
+   {id:'p2-15-dihedral-1',text:'У правильной пирамиды SABCD сторона основания 8, высота 3. Нужен угол между гранью SAB и основанием.',answer:0,why:'Возьмите середину M ребра AB и центр основания O. В грани SM ⟂ AB, в основании OM ⟂ AB. Обе прямые проходят через M, поэтому нужен угол SMO.'}
+  ]
+ },
+ 15:{
+  question:'Запишите ограничение знаменателя. Нужно ли вырезать запрещённую точку из полученного луча?',
+  choices:['Точка уже вне луча','Нужно вырезать точку'],
+  cases:[
+   {id:'p16-cancelled-hole-3',text:'(x + 1)(x − 3) / (x + 1) ≥ 0.',answer:0,why:'При x = −1 знаменатель равен нулю. После сокращения получается x ≥ 3, этот луч уже не содержит −1.'},
+   {id:'p16-cancelled-hole-1',text:'(x − 4)(x − 1) / (x − 4) ≥ 0.',answer:1,why:'После сокращения получается x ≥ 1. Число 4 попало в луч, но обращает исходный знаменатель в нуль. Ответ — [1; 4) ∪ (4; +∞).'}
+  ]
+ },
+ 16:{
+  question:'Какую величину можно обозначить одной и той же буквой во всех периодах?',
+  choices:['Уменьшение основного долга','Размер платежа'],
+  cases:[
+   {id:'h12-equal-annual-payments-1',text:'1456 тыс. рублей на два года. Каждый год начисляют 8%, затем вносят одинаковый платёж.',answer:1,why:'В оба года из долга после начисления вычитают один и тот же платёж P. Остатки после платежей равны 756 и 0 тыс. рублей: основной долг уменьшился сначала на 700, затем на 756.'},
+   {id:'h12-monthly-balance-1',text:'880 тыс. рублей на четыре месяца. Каждый месяц начисляют 7%, затем платят. Остаток после платежа каждый раз убывает на одну и ту же сумму до нуля.',answer:0,why:'Ежемесячное уменьшение основного долга равно 880 / 4 = 220 тыс. рублей. Первые два платежа равны 220 + 0,07 · 880 и 220 + 0,07 · 660.'}
+  ]
+ },
+ 17:{
+  question:'Как связать отношение площадей с отношением указанных оснований?',
+  choices:['Взять квадрат отношения','Взять само отношение'],
+  cases:[
+   {id:'p2-18-similarity-1',text:'D на стороне AB, E на AC, DE ∥ BC. При AD = 3 и DB = 5 сравните площади ADE и ABC по основаниям AD и AB.',answer:0,why:'Треугольники подобны по двум углам. И основания, и соответствующие высоты относятся как 3/8, поэтому отношение площадей равно (3/8)² = 9/64.'},
+   {id:'p2-18-cevians-3',text:'D на стороне BC, BD : DC = 1 : 4. Сравните площади ABD и ABC по основаниям BD и BC.',answer:1,why:'Высота из A к прямой BC общая. Площади относятся как BD/BC = 1/5. При площади ABC, равной 90, площадь ABD равна 18.'}
+  ]
+ },
+ 18:{
+  question:'Как поступить со значением, при котором исчезает множитель?',
+  choices:['Исключить по знаменателю','Подставить в исходное уравнение'],
+  cases:[
+   {id:'param-linear-2',text:'Для уравнения (a − 3)x = a² − 9 ищем ровно одно положительное решение. Что делать с a = 3?',answer:1,why:'Подстановка a = 3 даёт 0 · x = 0. Подходят все положительные x, поэтому ровно одного решения здесь нет.'},
+   {id:'param-hole-2',text:'Для уравнения (x² − 9)/(x − 3) = a ищем ровно одно положительное решение. Что делать с x = 3?',answer:0,why:'Исходная дробь при x = 3 не определена. После сокращения x + 3 = a, поэтому уровень a = 6 лишается единственного кандидата x = 3.'}
+  ]
+ },
+ 19:{
+  question:'Достигается ли равенство x = y в оценке 4xy ≤ (x + y)²?',
+  choices:['Да, числа могут совпасть','Нет, берём соседние целые'],
+  cases:[
+   {id:'numbers-extremum-1',text:'Два положительных целых числа имеют сумму 15. Ищем наибольшее произведение.',answer:1,why:'У равных целых чисел сумма чётна. При сумме 15 наименьшая разность равна 1, поэтому максимум дают 7 и 8. Их произведение равно 56.'},
+   {id:'numbers-extremum-2',text:'Два положительных целых числа имеют сумму 18. Ищем наибольшее произведение.',answer:0,why:'18 делится на 2. Пара 9 и 9 достигает верхней границы 18²/4 = 81.'}
+  ]
+ }
+};
+  const api={methodComparisons,labs,evaluate,scene,createStore,mount,markTriangleAltitude,altitudeIdea,projectionIdea,shadeAltitudeTriangles,highlightProjection,signProbe};root.ProfilePartTwoLabs=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
@@ -6041,7 +6244,6 @@ const api={create,valid,matches,openAnswer,recognize,canonical,summary,normalize
   payoff:['С чего начать задачу об окупаемости?','Записать прибыль как выручку минус расходы и найти её максимум.','Приравнять годовую выручку к стоимости строительства.','Минимизировать цену, не учитывая расходы.'],
   timing:['Как определить лучший год без полного перебора?','Сравнить соседние значения итоговой суммы с учётом процентов.','Сравнить только цены пакета в разные годы.','Выбрать последний год автоматически.']
  };
- // Three facts from the condition help separate an admissible example from a proof.
  function evidenceFor(task){
   const p=task.params;
   const priced=p.a+'x² + '+p.b+'y²';
@@ -6068,24 +6270,142 @@ const api={create,valid,matches,openAnswer,recognize,canonical,summary,normalize
     return {facts:[['Продажа в конце года','1 ≤ t ≤ '+p.T+', t целое'],['Первое начисление','В конце следующего года'],['Всего начислений',p.T+' − t']],question:'Как исключить все остальные годы продажи?',valid:'Показать, что отношение соседних сумм убывает, и определить, где оно переходит через 1.',trap:'Найти один год с большим итогом, чем год непосредственно перед ним.',why:'Одно сравнение исключает только один год. Монотонность отношения объясняет рост до максимума и убывание после него.'};
   }
  }
- function firstMovePanel(t,i){
-  const a=firstMove[t.kind],e=evidenceFor(t);
+ function hasSquareStep(task){return task.kind==='budget'||task.kind==='integerBudget';}
+ function squarePanel(task,i){
+  if(!hasSquareStep(task))return '';
+  const {a,b}=task.params;
+  const coefficients=i%2 ? [-2*b,-b] : [-b,-2*b];
+  const reasons=[['square','Квадрат неотрицателен. Для равенства нужно x = '+b+'S/'+(a+b)+'.'],['spent','Для равенства достаточно полностью израсходовать бюджет.']];
+  if(i%2===0)reasons.reverse();
+  return '<section id="oc-square" aria-labelledby="oc-square-title"><h4 id="oc-square-title">Откуда берётся нижняя оценка затрат?</h4><p>Положите S = x + y. После подстановки затраты равны '+a+'x² + '+b+'(S − x)². Каков коэффициент при Sx после раскрытия скобок?</p>'+
+   '<div class="actions">'+coefficients.map(value=>'<button type="button" class="button quiet" data-oc-coefficient="'+value+'">'+String(value).replace('-','−')+'</button>').join('')+'</div><p id="oc-expansion-note" role="status"></p>'+
+   '<div id="oc-square-bound" hidden><p>Выделим полный квадрат. Получаем C = '+(a+b)+'(x − '+b+'S/'+(a+b)+')² + '+(a*b)+'S²/'+(a+b)+'. Почему второе слагаемое даёт нижнюю оценку и когда она точна?</p><div class="actions">'+
+   reasons.map(([value,label])=>'<button type="button" class="button quiet" data-oc-square-reason="'+value+'">'+label+'</button>').join('')+'</div><p id="oc-bound-note" role="status"></p></div></section>';
+ }
+ function bindSquarePanel(parent,task,coefficients,reasons,onPick){
+  const panel=parent.querySelector('#oc-square');
+  if(!panel)return;
+  const {a,b}=task.params;
+  const coefficientButtons=[...panel.querySelectorAll('[data-oc-coefficient]')];
+  const reasonButtons=[...panel.querySelectorAll('[data-oc-square-reason]')];
+  function renderSquare(){
+   const expanded=coefficients.includes(-2*b),proved=reasons.includes('square');
+   coefficientButtons.forEach(btn=>{const value=Number(btn.dataset.ocCoefficient);btn.disabled=expanded||coefficients.includes(value);btn.setAttribute('aria-pressed',String(coefficients.at(-1)===value));});
+   panel.querySelector('#oc-square-bound').hidden=!expanded;
+   panel.querySelector('#oc-expansion-note').textContent=expanded?'Верно. C = '+(a+b)+'x² − '+2*b+'Sx + '+b+'S².':coefficients.length?'В (S − x)² средний член равен −2Sx. Умножьте его на '+b+'.':'';
+   reasonButtons.forEach(btn=>{const value=btn.dataset.ocSquareReason;btn.disabled=proved||reasons.includes(value);btn.setAttribute('aria-pressed',String(reasons.at(-1)===value));});
+   panel.querySelector('#oc-bound-note').textContent=proved?'Верно. При фиксированном S квадрат обращается в ноль в указанной вершине. '+(task.kind==='integerBudget'?'Если вершина нецелая, сравните ближайшие допустимые целые x.':'Затем проверьте, достижима ли граница выпуска при данном бюджете.'):reasons.length?'При C = B деньги израсходованы полностью. Для равенства в оценке затрат найдите, когда квадрат равен нулю.':'';
+  }
+  panel.addEventListener('click',event=>{
+   const button=event.target.closest('button');
+   if(!button||button.disabled||panel.closest('#oc-evidence').hidden)return;
+   if(button.hasAttribute('data-oc-coefficient')){
+    const value=Number(button.dataset.ocCoefficient);coefficients.push(value);renderSquare();onPick('coefficients',value);
+   }else if(button.hasAttribute('data-oc-square-reason')&&coefficients.includes(-2*b)){
+    const value=button.dataset.ocSquareReason;reasons.push(value);renderSquare();onPick('reasons',value);
+   }else return;
+  });
+  renderSquare();
+ }
+ function firstMovePanel(t,i,e){
+  const a=firstMove[t.kind];
   if(!a||!e)return '';
   const choices=Array.from({length:3},(_,j)=>1+(j+i+1)%3);
   const proofChoices=i%2?[true,false]:[false,true];
-  return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+choices.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p><section id="oc-evidence" hidden><h3>Свяжите условия модели</h3><dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.5rem">'+e.facts.map(([label,value])=>'<div style="border-inline-start:3px solid var(--accent);padding:.4rem .6rem"><dt><strong>'+esc(label)+'</strong></dt><dd style="margin:0">'+esc(value)+'</dd></div>').join('')+'</dl><div id="oc-proof-choice"><p>'+esc(e.question)+'</p><div class="actions">'+proofChoices.map(valid=>'<button class="button quiet" type="button" data-oc-evidence="'+(valid?'valid':'trap')+'">'+esc(valid?e.valid:e.trap)+'</button>').join('')+'</div><p id="oc-evidence-note" role="status"></p></div></section></div></details>';
+  return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+choices.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p><section id="oc-evidence" hidden><h3>Свяжите условия модели</h3><dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.5rem">'+e.facts.map(([label,value])=>'<div style="border-inline-start:3px solid var(--accent);padding:.4rem .6rem"><dt><strong>'+esc(label)+'</strong></dt><dd style="margin:0">'+esc(value)+'</dd></div>').join('')+'</dl><div id="oc-proof-choice"><p>'+esc(e.question)+'</p><div class="actions">'+proofChoices.map(valid=>'<button class="button quiet" type="button" data-oc-evidence="'+(valid?'valid':'trap')+'">'+esc(valid?e.valid:e.trap)+'</button>').join('')+'</div><p id="oc-evidence-note" role="status"></p></div>'+squarePanel(t,i)+'</section></div></details>';
  }
+ const hasModel=t=>['fixed','budget','capBudget','linear','integer','integerBudget'].includes(t.kind);
  function labPanel(t){
-  if(!['fixed','budget','capBudget','linear','integer','integerBudget'].includes(t.kind))return '';
+  if(!hasModel(t))return '';
   const controls=t.params.S==null
    ? '<p>Предположите, какой общий выпуск удастся оплатить. Распределите его между предприятиями и сравните затраты с бюджетом. Затем проверьте больший выпуск.</p><label for="oc-total">Пробный общий выпуск S</label><input type="number" id="oc-total" min="0" step="'+(t.kind==='integerBudget'?'1':'0.1')+'" value="1">'
    : '<p>Заказ равен '+t.params.S+'. Меняйте распределение и сравнивайте затраты.</p>';
   return '<details id="oc-lab" class="part2-lab"><summary>Исследовать модель на ползунке</summary><div class="panel">'+controls+'<label for="oc-x">Первое предприятие: x</label><input type="range" id="oc-x" min="0" step="'+(['integer','integerBudget'].includes(t.kind)?10:1)+'" value="0"><div id="oc-bars" aria-hidden="true" style="display:flex;height:1.6rem;border-radius:6px;overflow:hidden"><div style="background:#347dca;width:0%"></div><div style="background:#e9a44a;width:100%"></div></div><p id="oc-lab-out" role="status"></p><p class="caption">Одно допустимое распределение даёт пример. Чтобы доказать оптимальность, нужно исключить все лучшие результаты.</p></div></details>';
  }
  const index=new Map(stations.map(s=>[s.id,s]));
+ const roomId=(station,index)=>'oc-'+station+'-'+(index+1);
  const href=(id,i)=>route+(id?'/'+id+(i===undefined?'':'/'+(i+1)):'');
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const link=(url,title,cls='button quiet')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(title)+'</a>';
+ function taskBody(t,i,r,room,evidence){
+  return '<div class="task-layout"><section class="panel condition"><h2>Условие</h2><p>'+esc(t.prompt)+'</p>'+firstMovePanel(t,i,evidence)+labPanel(t)+'</section><section class="panel work"><h2>Ваше решение</h2><label for="oc-proof">Письменное обоснование</label><textarea id="oc-proof" '+(room?'maxlength="3200" ':'')+'rows="6" placeholder="Переменные, ограничения, функция, доказательство оптимальности, достижимость">'+esc(r.proof||'')+'</textarea><p class="caption">'+(room?'Письменное решение общее для участников комнаты. Его проверяет преподаватель.':'Обоснование сохраняется локально, но автоматически не оценивается.')+'</p><form id="oc-form">'+t.fields.map((f,j)=>'<p class="field"><label for="oc-'+j+'">'+esc(f.label)+'</label><input type="text" id="oc-'+j+'" data-oc-field="'+j+'" inputmode="decimal" '+(room?'maxlength="100" ':'')+'autocomplete="off" value="'+esc(r.inputs?.[j]||'')+'"></p>').join('')+'<div class="actions"><button class="button" type="submit">Проверить числа</button><button class="button quiet" type="button" id="oc-hint">Нужна подсказка</button><button class="button quiet" type="button" id="oc-example">Показать образец</button></div></form><div id="oc-help" role="status"></div><div id="oc-feedback" role="status">'+(r.correct?'Числовой ответ ранее принят. Обоснование — преподавателю.':'')+'</div></section></div>';
+ }
+
+ function bindModel(lab,t,onChange,restore){
+  if(!lab)return;
+  const range=lab.querySelector('#oc-x'),out=lab.querySelector('#oc-lab-out'),bars=lab.querySelector('#oc-bars').children;
+  const total=lab.querySelector('#oc-total'),p=t.params;
+   function display(){
+    const S=total ? total.valueAsNumber : p.S;
+    const valid=Number.isFinite(S)&&S>=0&&(!total||total.validity.valid)&&S<=Number.MAX_SAFE_INTEGER/10;
+    range.disabled=!valid;
+    if(!valid){
+     if(restore)range.value='0';
+     out.textContent=t.kind==='integerBudget'?'Введите целое неотрицательное число изделий.':'Введите неотрицательный выпуск с точностью до десятых.';
+     bars[0].style.width=bars[1].style.width='0%';
+     return;
+    }
+    range.max=String(Math.round(10*Math.min(p.cap??S,S)));
+    const x=Number(range.value)/10,y=S-x;
+    const C=t.kind==='linear'?p.a*x+p.b*y:p.a*x*x+p.b*y*y;
+    const n=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
+    bars[0].style.width=(S?100*x/S:0)+'%';
+    bars[1].style.width=(S?100*y/S:0)+'%';
+    out.textContent='x = '+n(x)+'; y = '+n(y)+'; затраты = '+n(C)+(p.B!=null?' при бюджете '+n(p.B)+(C<=p.B+1e-8?' · в пределах бюджета':' · бюджет превышен'):'');
+   }
+
+  const changed=()=>{display();onChange();};
+  if(total)total.addEventListener('input',()=>{
+   if(restore && total.value.length>40)total.value='';
+   changed();
+  });
+  range.addEventListener('input',changed);
+  lab.addEventListener('toggle',()=>{display();onChange();});
+  if(restore && total)total.value=restore.total;
+  display();
+  if(restore){
+   range.value=String(restore.ticks);
+   lab.open=restore.labOpen;
+   display();
+  }
+ }
+ function numericErrors(task,raw){
+  const values=raw.map(v=>v.trim().replace(',','.'));
+  if(values.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)||!Number.isFinite(Number(v))))return null;
+  return task.fields.filter((f,j)=>Math.abs(Number(values[j])-f.answer)>1e-8);
+ }
+ function bindFirstMove(panel,t,model,moves,reasoning,onPick){
+  if(!panel)return;
+  const evidence=panel.querySelector('#oc-evidence'),moveNote=panel.querySelector('#oc-move-note'),lastNote=panel.querySelector('#oc-evidence-note');
+  const choices=[...panel.querySelectorAll('[data-oc-move]')],checks=[...evidence.querySelectorAll('[data-oc-evidence]')];
+  function reflect(){
+   const solved=moves.includes(1);
+   choices.forEach(btn=>{
+    const id=Number(btn.dataset.ocMove);
+    btn.disabled=solved||moves.includes(id);
+    btn.setAttribute('aria-pressed',String(moves.at(-1)===id));
+   });
+   evidence.hidden=moves.length===0;
+   evidence.querySelector('#oc-proof-choice').hidden=!solved&&moves.length<2;
+   if(moves.length)moveNote.textContent=solved?'Верно. Попыток: '+moves.length+'. '+t.hint:moves.length===1?'Прочитайте схему ниже: что дано, что выбираем и какую величину сравниваем? Попробуйте другой ход.':'Посмотрите на схему ниже, затем вернитесь к выбору первого хода.';
+   checks.forEach(btn=>{
+    btn.disabled=reasoning.includes('valid')||reasoning.includes(btn.dataset.ocEvidence);
+    btn.setAttribute('aria-pressed',String(reasoning.at(-1)===btn.dataset.ocEvidence));
+   });
+   if(reasoning.length)lastNote.textContent=reasoning.includes('valid')?'Верно. '+model.why:'Пока обоснована только часть вывода. '+model.why;
+  }
+  choices.forEach(btn=>btn.onclick=()=>{
+   const choice=Number(btn.dataset.ocMove);
+   if(moves.includes(1)||moves.includes(choice))return;
+   moves.push(choice);reflect();onPick('moves',choice);
+  });
+  checks.forEach(btn=>btn.onclick=()=>{
+   const claim=btn.dataset.ocEvidence;
+   if(evidence.querySelector('#oc-proof-choice').hidden||reasoning.includes('valid')||reasoning.includes(claim))return;
+   reasoning.push(claim);reflect();onPick('claims',claim);
+  });
+  reflect();
+ }
  function mount(main,parts){
   let data={},storageOK=true;
   try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))data=raw;}catch(e){storageOK=false;}
@@ -6114,9 +6434,17 @@ const api={create,valid,matches,openAnswer,recognize,canonical,summary,normalize
    // Links in station metadata use [label, href].
    return;
   }
-  const guided=s.id!=='mixed'&&i===0,r=record(s,i);
-  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+'<div class="task-layout"><section class="panel condition"><h2>Условие</h2><p>'+esc(t.prompt)+'</p>'+firstMovePanel(t,i)+labPanel(t)+'</section><section class="panel work"><h2>Ваше решение</h2><label for="oc-proof">Письменное обоснование</label><textarea id="oc-proof" rows="6" placeholder="Переменные, ограничения, функция, доказательство оптимальности, достижимость">'+esc(r.proof||'')+'</textarea><p class="caption">Обоснование сохраняется локально, но автоматически не оценивается.</p><form id="oc-form">'+t.fields.map((f,j)=>'<p class="field"><label for="oc-'+j+'">'+esc(f.label)+'</label><input type="text" id="oc-'+j+'" data-oc-field="'+j+'" inputmode="decimal" autocomplete="off" value="'+esc(r.inputs?.[j]||'')+'"></p>').join('')+'<div class="actions"><button class="button" type="submit">Проверить числа</button><button class="button quiet" type="button" id="oc-hint">Нужна подсказка</button><button class="button quiet" type="button" id="oc-example">Показать образец</button></div></form><div id="oc-help" role="status"></div><div id="oc-feedback" role="status">'+(r.correct?'Числовой ответ ранее принят. Обоснование — преподавателю.':'')+'</div></section></div><section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
+  const guided=s.id!=='mixed'&&i===0,r=record(s,i),evidence=evidenceFor(t);
+  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+taskBody(t,i,r,false,evidence)+'<section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
   const form=main.querySelector('#oc-form'),inputs=[...form.querySelectorAll('[data-oc-field]')],feedback=main.querySelector('#oc-feedback'),help=main.querySelector('#oc-help'),proof=main.querySelector('#oc-proof');
+  const host=main.ownerDocument.defaultView;
+  if(host.self===host.top && !host.MathExamTrainerOffline){
+   const roomLink=main.ownerDocument.createElement('a');
+   const trainer='/trainers/ege-part-two-workshop.html#task/'+roomId(s.id,i);
+   roomLink.href='/trainers/trainer-board.html?'+new URLSearchParams({trainer});
+   roomLink.textContent='Разобрать это условие на совместной доске';
+   main.querySelector('.condition').append(roomLink);
+  }
   function saveDraft(){r.inputs=inputs.map(el=>el.value);r.proof=proof.value;persist();}
   inputs.forEach(el=>el.addEventListener('input',saveDraft));proof.addEventListener('input',saveDraft);
   function showHelp(text){r.help=true;saveDraft();help.innerHTML='<p class="hint">'+esc(text)+'</p><p class="caption">Это условие с опорой; для самостоятельной отметки возьмите другое.</p>';}
@@ -6125,72 +6453,136 @@ const api={create,valid,matches,openAnswer,recognize,canonical,summary,normalize
 
   const firstPanel=main.querySelector('#oc-firstmove');
   if(firstPanel){
-   const evidence=firstPanel.querySelector('#oc-evidence'),moveNote=firstPanel.querySelector('#oc-move-note'),lastNote=firstPanel.querySelector('#oc-evidence-note');
-   const choices=[...firstPanel.querySelectorAll('[data-oc-move]')],checks=[...evidence.querySelectorAll('[data-oc-evidence]')];
-   const model=evidenceFor(t);
-   // Old records have no move history. Preserve numeric attempts and the proof draft.
    const moves=Array.isArray(r.moveChoices)?r.moveChoices:[];
    const reasoning=Array.isArray(r.proofChoices)?r.proofChoices:[];
-   function reflect(){
-    const solved=moves.includes(1);
-    choices.forEach(btn=>{btn.disabled=solved||moves.includes(Number(btn.dataset.ocMove));});
-    evidence.hidden=moves.length===0;
-    evidence.querySelector('#oc-proof-choice').hidden=!solved&&moves.length<2;
-    if(moves.length)moveNote.textContent=solved?'Верно. Попыток: '+moves.length+'. '+t.hint:moves.length===1?'Прочитайте схему ниже: что дано, что выбираем и какую величину сравниваем? Попробуйте другой ход.':'Посмотрите на схему ниже, затем вернитесь к выбору первого хода.';
-    checks.forEach(btn=>{btn.disabled=reasoning.includes('valid')||reasoning.includes(btn.dataset.ocEvidence);});
-    if(reasoning.length)lastNote.textContent=reasoning.includes('valid')?'Верно. '+model.why:'Пока обоснована только часть вывода. '+model.why;
-   }
    firstPanel.addEventListener('toggle',()=>{if(firstPanel.open){r.help=true;saveDraft();}});
-   choices.forEach(btn=>btn.onclick=()=>{
-    const choice=Number(btn.dataset.ocMove);
-    if(moves.includes(1)||moves.includes(choice))return;
-    moves.push(choice);r.moveChoices=moves;r.help=true;saveDraft();reflect();
+   const coefficients=Array.isArray(r.squareCoefficients)?r.squareCoefficients:[];
+   const reasons=Array.isArray(r.squareReasons)?r.squareReasons:[];
+   bindSquarePanel(firstPanel,t,coefficients,reasons,()=>{
+    r.squareCoefficients=coefficients;r.squareReasons=reasons;r.help=true;saveDraft();
    });
-   checks.forEach(btn=>btn.onclick=()=>{
-    const claim=btn.dataset.ocEvidence;
-    if(evidence.querySelector('#oc-proof-choice').hidden||reasoning.includes('valid')||reasoning.includes(claim))return;
-    reasoning.push(claim);r.proofChoices=reasoning;r.help=true;saveDraft();reflect();
+   bindFirstMove(firstPanel,t,evidence,moves,reasoning,()=>{
+    r.moveChoices=moves;r.proofChoices=reasoning;r.help=true;saveDraft();
    });
-   reflect();
   }
   const lab=main.querySelector('#oc-lab');
-  if(lab){
-   const range=lab.querySelector('#oc-x'),out=lab.querySelector('#oc-lab-out'),bars=lab.querySelector('#oc-bars').children;
-   const total=lab.querySelector('#oc-total'),p=t.params;
-   function display(){
-    const S=total ? total.valueAsNumber : p.S;
-    const valid=Number.isFinite(S)&&S>=0&&(!total||total.validity.valid)&&S<=Number.MAX_SAFE_INTEGER/10;
-    range.disabled=!valid;
-    if(!valid){
-     out.textContent=t.kind==='integerBudget'?'Введите целое неотрицательное число изделий.':'Введите неотрицательный выпуск с точностью до десятых.';
-     bars[0].style.width=bars[1].style.width='0%';
-     return;
-    }
-    range.max=String(Math.round(10*Math.min(p.cap??S,S)));
-    const x=Number(range.value)/10,y=S-x;
-    const C=t.kind==='linear'?p.a*x+p.b*y:p.a*x*x+p.b*y*y;
-    const n=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
-    bars[0].style.width=(S?100*x/S:0)+'%';
-    bars[1].style.width=(S?100*y/S:0)+'%';
-    out.textContent='x = '+n(x)+'; y = '+n(y)+'; затраты = '+n(C)+(p.B!=null?' при бюджете '+n(p.B)+(C<=p.B+1e-8?' · в пределах бюджета':' · бюджет превышен'):'');
-   }
-   if(total)total.addEventListener('input',()=>{r.help=true;saveDraft();display();});
-   lab.addEventListener('toggle',()=>{if(lab.open){r.help=true;saveDraft();display();}});
-   range.addEventListener('input',()=>{r.help=true;saveDraft();display();});
-   display();
-  }
+  bindModel(lab,t,()=>{if(lab.open){r.help=true;saveDraft();}});
   if(guided)showHelp(t.hint);
   form.onsubmit=e=>{
    e.preventDefault();saveDraft();
-   const values=inputs.map(el=>el.value.trim().replace(',','.'));
-   if(values.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)||!Number.isFinite(Number(v)))){feedback.textContent='Заполните все поля числами. Это не математическая попытка.';return;}
-   const wrong=t.fields.map((f,j)=>({f,j})).filter(({f,j})=>Math.abs(Number(values[j])-f.answer)>1e-8);
+   const wrong=numericErrors(t,inputs.map(el=>el.value));
+   if(wrong===null){feedback.textContent='Заполните все поля числами. Это не математическая попытка.';return;}
    r.attempts=(Number(r.attempts)||0)+1;
    if(!wrong.length){r.correct=true;if(!guided&&!r.help&&r.attempts===1)r.first=true;persist();feedback.innerHTML='<p class="complete">Числовые ответы верны. '+(r.first?'Первая самостоятельная попытка.':'Условие решено с опорой или после исправления.')+'</p><p>Сверьте обоснование: модель, допустимость, доказательство глобального оптимума, достижимость и ответ. Оно не проверяется автоматически.</p>'+(fresh(s)>=0?link(href(s.id,fresh(s)),'Новое условие без подсказки','button'):link(route,'Вернуться к маршруту','button'));}
-   else{persist();const ids=[...new Set(wrong.map(({f})=>f.repair))];feedback.innerHTML='<p>Проверьте поля: '+wrong.map(({f})=>esc(f.label)).join('; ')+'.</p><p>Отработайте нужный навык, затем вернитесь к условию:</p><div class="actions">'+ids.map(id=>{const repair=index.get(id);return link(href(id,0),'Разобрать пример: '+repair.title)+repair.links.slice(0,1).map(([title,url])=>link(url,'Вспомнить: '+title)).join('');}).join('')+'</div>';}
+   else{persist();const ids=[...new Set(wrong.map(f=>f.repair))];feedback.innerHTML='<p>Проверьте поля: '+wrong.map(f=>esc(f.label)).join('; ')+'.</p><p>Отработайте нужный навык, затем вернитесь к условию:</p><div class="actions">'+ids.map(id=>{const repair=index.get(id);return link(href(id,0),'Разобрать пример: '+repair.title)+repair.links.slice(0,1).map(([title,url])=>link(url,'Вспомнить: '+title)).join('');}).join('')+'</div>';}
   };
  }
- return {route,href,stations,mount};
+ // The classroom projection uses only one current task. No participant's
+ // personal attempts, marks, storage keys or drafts are read by this entry point.
+ function emptyRoom(t,guided){
+  return {inputs:t.fields.map(()=>''),proof:'',help:guided?'hint':'',firstOpen:false,moves:[],claims:[],
+   labOpen:false,total:hasModel(t)&&t.params.S==null?'1':'',ticks:0,checked:false};
+ }
+ function validRoomModel(t,v){
+  if(!hasModel(t))return !v.labOpen && v.total==='' && v.ticks===0;
+  const fixed=t.params.S;
+  if(fixed!=null && v.total!=='')return false;
+  // The browser emits its normalized number control, including an empty
+  // value or a finite trial outside the allowed range and input step.
+  if(v.total!=='' && (!/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v.total) || !Number.isFinite(Number(v.total))))return false;
+  const S=fixed??(v.total===''?NaN:Number(v.total));
+  const integer=t.kind==='integer' || t.kind==='integerBudget';
+  const stepUnits=integer?S:S*10;
+  if(!Number.isFinite(S) || S<0 || S>Number.MAX_SAFE_INTEGER/10 ||
+    Math.abs(stepUnits-Math.round(stepUnits))>1e-7)return v.ticks===0;
+  return v.ticks<=Math.round(10*Math.min(t.params.cap??S,S)) && (!integer || v.ticks%10===0);
+ }
+ const authors={teacher:'Учитель',student:'Ученик',local:'Участник',previous:'Прежний выбор'};
+ function restoreRoom(v){
+  if(!v || !Object.hasOwn(v,'move') || Object.hasOwn(v,'moves') || Object.hasOwn(v,'claims') ||
+    !Number.isInteger(v.move) || v.move<0 || v.move>3)return v;
+  const {move,...rest}=v;
+  return {...rest,moves:move?[{value:move,by:'previous'}]:[],claims:[]};
+ }
+ function validPicks(picks,allowed,correct){
+  if(!Array.isArray(picks)||picks.length>allowed.length)return false;
+  const seen=new Set();
+  return picks.every((pick,i)=>{
+   if(!pick || Object.keys(pick).length!==2 || !Object.hasOwn(pick,'value') || !Object.hasOwn(pick,'by') ||
+     !allowed.includes(pick.value) || typeof pick.by!=='string' || !Object.hasOwn(authors,pick.by) || seen.has(pick.value) ||
+     (pick.value===correct && i+1!==picks.length))return false;
+   seen.add(pick.value);return true;
+  });
+ }
+ function validSquareWork(t,v){
+  if(!Object.hasOwn(v,'squareWork'))return true;
+  const work=v.squareWork;
+  return hasSquareStep(t)&&v.moves.length>0&&!!work&&typeof work==='object'&&
+   Object.keys(work).length===2&&Object.hasOwn(work,'coefficients')&&Object.hasOwn(work,'reasons')&&
+   validPicks(work.coefficients,[-t.params.b,-2*t.params.b],-2*t.params.b)&&work.coefficients.length>0&&
+   validPicks(work.reasons,['spent','square'],'square')&&(!work.reasons.length||work.coefficients.some(p=>p.value===-2*t.params.b));
+ }
+ function validRoom(t,v){
+  const base=emptyRoom(t,false);
+  return !!v && typeof v==='object' && !Array.isArray(v) &&
+   Object.keys(v).length===Object.keys(base).length+Number(Object.hasOwn(v,'squareWork')) && Object.keys(base).every(k=>Object.hasOwn(v,k)) &&
+   Array.isArray(v.inputs) && v.inputs.length===t.fields.length && v.inputs.every(x=>typeof x==='string' && x.length<=100) &&
+   typeof v.proof==='string' && v.proof.length<=3200 && ['','hint','example'].includes(v.help) &&
+   typeof v.firstOpen==='boolean' && validPicks(v.moves,[1,2,3],1) && validPicks(v.claims,['trap','valid'],'valid') &&
+   (!v.claims.length || v.moves.length>=2 || v.moves.some(p=>p.value===1)) && validSquareWork(t,v) &&
+   typeof v.labOpen==='boolean' && typeof v.total==='string' && v.total.length<=40 &&
+   Number.isSafeInteger(v.ticks) && v.ticks>=0 && validRoomModel(t,v) && typeof v.checked==='boolean';
+ }
+ function mountRoom(main,t,i,v,onChange,actor){
+  const model=evidenceFor(t);
+  main.innerHTML=taskBody(t,i,v,true,model);
+  const find=q=>main.querySelector(q), form=find('#oc-form'), inputs=[...form.querySelectorAll('[data-oc-field]')];
+  const first=find('#oc-firstmove'),lab=find('#oc-lab'),total=find('#oc-total'),range=find('#oc-x');
+  const proof=find('#oc-proof'),help=find('#oc-help'),feedback=find('#oc-feedback');
+  const moves=v.moves.slice(),claims=v.claims.slice();
+  const coefficients=v.squareWork?.coefficients.slice()||[],reasons=v.squareWork?.reasons.slice()||[];
+  let helpKind=v.help,checked=v.checked;
+  function snapshot(){
+   if(!main.contains(form))return;
+   onChange({inputs:inputs.map(el=>el.value),proof:proof.value,help:helpKind,
+    firstOpen:!!first?.open,moves:moves.slice(),claims:claims.slice(),labOpen:!!lab?.open,total:total?total.value:v.total,
+    ticks:range?Number(range.value):0,checked,...(coefficients.length?{squareWork:{coefficients:coefficients.slice(),reasons:reasons.slice()}}:{})});
+  }
+  function showHelp(){help.textContent=helpKind==='hint'?t.hint:helpKind==='example'?t.proof:'';}
+  function showCheck(){
+   if(!checked){feedback.textContent='';return;}
+   const wrong=numericErrors(t,inputs.map(el=>el.value));
+   feedback.textContent=wrong===null?'Заполните все поля числами.':wrong.length?
+    'Проверьте поля: '+wrong.map(f=>f.label).join('; '):
+    'Числовые ответы верны. Обсудите ограничения и доказательство оптимальности.';
+  }
+  find('#oc-hint').onclick=()=>{helpKind='hint';showHelp();snapshot();};
+  find('#oc-example').onclick=()=>{helpKind='example';showHelp();snapshot();};
+  inputs.forEach(el=>el.addEventListener('input',()=>{checked=false;showCheck();snapshot();}));
+  proof.oninput=snapshot;
+  form.onsubmit=event=>{event.preventDefault();checked=true;showCheck();snapshot();};
+  if(first){
+   const history=main.ownerDocument.createElement('p');history.id='oc-room-picks';first.append(history);
+   function showPicks(){
+    const trace=(list,label)=>list.length?label+': '+list.map(p=>authors[p.by]+' — '+(label==='Ход'?firstMove[t.kind][p.value]:p.value==='valid'?model.valid:model.trap)).join(' → '):'';
+    const expansion=coefficients.map(p=>authors[p.by]+' — '+p.value).join(' → ');
+    const equality=reasons.map(p=>authors[p.by]+' — '+(p.value==='square'?'нулевой квадрат':'полный бюджет')).join(' → ');
+    history.textContent=[trace(moves,'Ход'),trace(claims,'Обоснование'),expansion&&'Коэффициент: '+expansion,equality&&'Равенство: '+equality].filter(Boolean).join('. ');
+   }
+   first.open=v.firstOpen;
+   first.addEventListener('toggle',snapshot);
+   bindSquarePanel(first,t,coefficients.map(p=>p.value),reasons.map(p=>p.value),(kind,value)=>{
+    (kind==='coefficients'?coefficients:reasons).push({value,by:actor?.()||'local'});showPicks();snapshot();
+   });
+   bindFirstMove(first,t,model,moves.map(p=>p.value),claims.map(p=>p.value),(kind,value)=>{
+    (kind==='moves'?moves:claims).push({value,by:actor?.()||'local'});showPicks();snapshot();
+   });
+   showPicks();
+  }
+  bindModel(lab,t,snapshot,v);showHelp();showCheck();
+ }
+ return {route,href,stations,mount,roomId,emptyRoom,restoreRoom,validRoom,mountRoom};
+
 });
 
 </script>
@@ -6336,20 +6728,37 @@ function delayedPractice(){
  }).join('');
  return `<section class="panel" aria-labelledby="return-practice"><h2 id="return-practice">Проверить через несколько дней</h2><p>Запишите первый ход до открытия помощи. После верного ответа срок для этой темы отсчитывается заново.</p><ul>${links}</ul></section>`;
 }
+function showMethodComparison(host,number){
+ const pair=root.ProfilePartTwoLabs.methodComparisons[number];
+ host.innerHTML=`<h3 id="method-comparison-title">Сравнить два условия · №${number}</h3><p>${esc(pair.question)}</p><div class="grid">${pair.cases.map((item,index)=>{
+  const letter=index?'Б':'А';
+  return `<section class="card" aria-labelledby="method-case-${index}"><h4 id="method-case-${index}">Условие ${letter}</h4><p>${esc(item.text)}</p><div class="actions">${pair.choices.map((choice,option)=>`<button type="button" class="quiet" data-method-choice="${option}" data-method-case="${index}" aria-pressed="false">${esc(choice)}</button>`).join('')}</div><p role="status" data-method-feedback></p><a href="${taskURL(item.id,'guided')}">Открыть задачу ${letter} с опорой</a></section>`;
+ }).join('')}</div>`;
+ host.hidden=false;
+ host.onclick=event=>{
+  const button=event.target.closest('button[data-method-choice]');
+  if(!button)return;
+  const item=pair.cases[Number(button.dataset.methodCase)],card=button.closest('section');
+  const correct=Number(button.dataset.methodChoice)===item.answer;
+  card.querySelectorAll('button').forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+  card.querySelector('[data-method-feedback]').textContent=(correct?'Верно. ':'Проверьте выбор. ')+item.why;
+ };
+}
+
 function mountLearningStart(){
  const panel=document.createElement('section');
  panel.className='panel';
  panel.setAttribute('aria-labelledby','learning-start-title');
- panel.innerHTML=`<h2 id="learning-start-title">С какого шага начать?</h2><div class="actions"><label class="field">Направление<select id="start-number">${examMap.entries.filter(e=>e.part===2).map(e=>`<option value="${e.number}">№${e.number} · ${esc(e.title)}</option>`).join('')}</select></label><label class="field">Тема<select id="start-skill"></select></label></div><div class="actions" aria-label="Выбрать помощь"><button type="button" data-start="repair">Не хватает основы</button><button type="button" data-start="guided">Не вижу первого хода</button><button type="button" data-start="independent">Попробую самостоятельно</button></div><p id="start-optimal" hidden><a href="#topic/optimal-choice/model/2">Оптимальный выбор: попробовать построить модель</a> · <a href="#topic/optimal-choice">Все восемь станций</a></p><div class="feedback" id="start-result" role="status" hidden></div>`;
+ panel.innerHTML=`<h2 id="learning-start-title">С какого шага начать?</h2><div class="actions"><label class="field">Направление<select id="start-number">${examMap.entries.filter(e=>e.part===2).map(e=>`<option value="${e.number}">№${e.number} · ${esc(e.title)}</option>`).join('')}</select></label><label class="field">Тема<select id="start-skill"></select></label></div><div class="actions" aria-label="Выбрать помощь"><button type="button" data-start="repair">Не хватает основы</button><button type="button" data-start="guided">Не вижу первого хода</button><button type="button" data-start="independent">Попробую самостоятельно</button></div><p id="start-optimal" hidden><a href="#topic/optimal-choice/model/2">Оптимальный выбор: попробовать построить модель</a> · <a href="#topic/optimal-choice">Все восемь станций</a></p><div class="feedback" id="start-result" role="status" hidden></div><section id="method-comparison" aria-labelledby="method-comparison-title" hidden></section>`;
  main.querySelector('h1').after(panel);
- const number=panel.querySelector('#start-number'),skill=panel.querySelector('#start-skill'),result=panel.querySelector('#start-result');
+ const number=panel.querySelector('#start-number'),skill=panel.querySelector('#start-skill'),result=panel.querySelector('#start-result'),comparison=panel.querySelector('#method-comparison');
  function updateSkills(){
   panel.querySelector('#start-optimal').hidden=Number(number.value)!==16;
   skill.innerHTML=lessonOptions(Number(number.value)).map(l=>`<option value="${l.id}">${esc(l.title)}</option>`).join('');
-  result.hidden=true;
+  result.hidden=true;comparison.hidden=true;
  }
  number.addEventListener('change',updateSkills);
- skill.addEventListener('change',()=>{result.hidden=true;});
+ skill.addEventListener('change',()=>{result.hidden=true;comparison.hidden=true;});
  updateSkills();
  panel.addEventListener('click',event=>{
   const button=event.target.closest('[data-start]');
@@ -6358,11 +6767,12 @@ function mountLearningStart(){
   let label,href,detail;
   if(kind==='repair'&&foundationFor(lesson)){
    const prep=foundationFor(lesson);
-   href=root.MathExamTrainerOffline&&!prep.href.startsWith('#')?new URL(prep.href,root.MathExamTrainerOffline.origin||'https://mathexam.space').href:prep.href;
+   href=prep.href;
    label=prep.title;detail='Вспомните один навык, затем вернитесь к выбранной теме.';
-   if(root.MathExamTrainerOffline&&!prep.href.startsWith('#')){
-    href='#lesson/'+lesson.id;
-    label='Открыть теорию и условия темы в этом файле';
+   if(root.MathExamTrainerOffline&&!prep.href.startsWith('#')&&!root.MathExamTrainerOffline.hasPage?.(prep.href)){
+    const basicTask=planimetryRoutes[lesson.id]||lesson.id.startsWith('param-')||lesson.id.startsWith('numbers-');
+    href=basicTask?taskURL(lesson.tasks[0].id,'guided'):'#lesson/'+lesson.id;
+    label=basicTask?'Открыть первую задачу по шагам в этом файле':'Открыть теорию и условия темы в этом файле';
     detail='Разберите пример с опорой, затем вернитесь к самостоятельной проверке.';
    }
   }else if(kind==='independent'){
@@ -6376,6 +6786,8 @@ function mountLearningStart(){
   }
   result.innerHTML=`<p>${esc(detail)}</p><a class="button" href="${esc(href)}">${esc(label)}</a> · <a href="#lesson/${esc(lesson.id)}">Все условия темы</a>`;
   result.hidden=false;
+  if(kind==='guided')showMethodComparison(comparison,Number(number.value));
+  else comparison.hidden=true;
  });
 }
 
@@ -6592,7 +7004,7 @@ function exam(number){
  }
  mountSkills(number);
  if(number===14)root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
- if(number===18&&root.self===root.top&&!root.MathExamTrainerOffline){
+ if(number===18&&root.self===root.top&&planimetrySchoolAvailable()){
   main.querySelector('.stats').insertAdjacentHTML('afterend','<section class="panel"><h2>Школа планиметрии: от навыка к задаче</h2><p>Выберите маршрут, проверьте опорные знания и перейдите к подходящей полной задаче.</p><a class="button" href="/ege-profil/part-two/planimetry-school.html">Открыть карту обучения →</a></section>');
  }
  const catalog=root.ProfileAlphabetCatalog;
@@ -6613,7 +7025,10 @@ function exam(number){
  if(number===19&&catalog&&root.self===root.top)main.querySelector('.stats').insertAdjacentHTML('afterend',parameterGraphRoutes());
 }
 const planimetryRoutes={'p2-18-similarity':'similarity','p2-18-tangents':'tangents','p2-18-cyclic':'cyclic','p2-18-bisector':'bisector','p2-18-cevians':'cevians','p2-18-altitude':'altitude'};
-function prerequisites(lesson){const route=planimetryRoutes[lesson.id];const parameterRoute=lesson.id.startsWith('param-')?'<li><a href="/ege-profil/trainers/parameters-18/index.html#routes">Параметры: карта маршрутов, диагностика и базовые навыки</a></li>':'';const school=route&&root.self===root.top&&!root.MathExamTrainerOffline?'<li><a href="/ege-profil/part-two/planimetry-school.html?route='+route+'">Карта навыков этой темы и короткая диагностика</a></li>':'';return lesson.prerequisites?.length?`<details class="prerequisites"><summary>Вспомнить основу и прежние материалы</summary><ul>${school}${parameterRoute}${lesson.prerequisites.map(p=>`<li><a href="${esc(p.href)}">${esc(p.title)}</a></li>`).join('')}</ul><p class="caption">Черновик сохранится. Вернитесь кнопкой браузера, чтобы продолжить это условие.</p></details>`:'';}
+function planimetrySchoolAvailable(){
+ return !root.MathExamTrainerOffline||root.MathExamTrainerOffline.hasPage?.('/ege-profil/part-two/planimetry-school.html');
+}
+function prerequisites(lesson){const route=planimetryRoutes[lesson.id];const parameterRoute=lesson.id.startsWith('param-')?'<li><a href="/ege-profil/trainers/parameters-18/index.html#routes">Параметры: карта маршрутов, диагностика и базовые навыки</a></li>':'';const school=route&&root.self===root.top&&planimetrySchoolAvailable()?'<li><a href="/ege-profil/part-two/planimetry-school.html?route='+route+'">Карта навыков этой темы и короткая диагностика</a></li>':'';return lesson.prerequisites?.length?`<details class="prerequisites"><summary>Вспомнить основу и прежние материалы</summary><ul>${school}${parameterRoute}${lesson.prerequisites.map(p=>`<li><a href="${esc(p.href)}">${esc(p.title)}</a></li>`).join('')}</ul><p class="caption">Черновик сохранится. Вернитесь кнопкой браузера, чтобы продолжить это условие.</p></details>`:'';}
 function lessonView(lesson){
  const sequence=lessonSequence(lesson),next=sequence[sequence.indexOf(lesson)+1];
  const equationLabs=!isFinance(lesson)&&Array.isArray(root.ProfileEquationInvestigationData)&&root.ProfileEquationAnswers?
@@ -6647,25 +7062,7 @@ function offerSignProbe(task, point, isCurrent) {
   open.disabled=true;
   await store.patch(task.id,record=>{record.helped=true;});
   if(!isCurrent()||!open.isConnected)return;
-  const {a,b,c}=task.meta;
-  const form=document.createElement('fieldset'),title=document.createElement('legend');
-  title.textContent='Подставьте x = '+point+'. Какой знак у дроби?';
-  const calculation=document.createElement('p');
-  calculation.textContent='('+String(point-a)+')² · ('+String(point-b)+') / ('+String(point-c)+')';
-  const result=document.createElement('p');
-  result.setAttribute('role','status');
-  form.append(title,calculation);
-  for(const sign of ['−','0','+']){
-   const choice=document.createElement('button');
-   choice.type='button';choice.className='quiet';choice.textContent=sign;
-   choice.setAttribute('aria-label',{'−':'Дробь отрицательна','0':'Дробь равна нулю','+':'Дробь положительна'}[sign]);
-   choice.addEventListener('click',()=>{
-    result.textContent=sign==='+'?'Верно. Эта точка подходит, а в вашем множестве её нет. Проверьте знак на всём луче левее первой критической точки.':
-     sign==='0'?'Проверьте каждый множитель. Есть ли среди них нуль?':'Квадрат положителен. Сопоставьте знаки второго множителя и знаменателя.';
-   });
-   form.append(choice);
-  }
-  form.append(result);
+  const form=root.ProfilePartTwoLabs.signProbe(document,task,point);
   open.replaceWith(form);form.querySelector('button').focus();
  });
 }
@@ -7036,107 +7433,7 @@ function constructionForm(task,record){
 function guidedView(task,r){
  if(task.construction){const form=constructionForm(task,r);if(form)return form;}
  const stepIndex=r.solvedSteps.length,step=task.steps[stepIndex];return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"></label><div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">Нужна подсказка</button></div></form>${r.hints.includes(stepIndex)?`<p class="hint">${step.hint}</p>`:''}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
-function geometryVertices(svg){
- const vertices=new Map();
- for(const label of svg.querySelectorAll('circle + text')){
-  const dot=label.previousElementSibling;
-  vertices.set(label.textContent,[Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))]);
- }
- return vertices;
-}
-
-function markTriangleAltitude(svg){
- const vertices=geometryVertices(svg);
- for(const angle of ['BAC','AHB']){
-  const [start,vertex,end]=Array.from(angle,name=>vertices.get(name));
-  const offset=point=>{
-   const x=point[0]-vertex[0],y=point[1]-vertex[1],length=Math.hypot(x,y);
-   return [11*x/length,11*y/length];
-  };
-  const first=offset(start),last=offset(end);
-  const offsets=[first,[first[0]+last[0],first[1]+last[1]],last];
-  const marker=document.createElementNS(svg.namespaceURI,'polyline');
-  marker.setAttribute('points',offsets.map(([x,y])=>(vertex[0]+x).toFixed(3)+','+(vertex[1]+y).toFixed(3)).join(' '));
-  marker.setAttribute('data-right-angle',angle);
-  marker.setAttribute('fill','none');
-  marker.setAttribute('stroke','#9d431f');
-  marker.setAttribute('stroke-width','2');
-  marker.setAttribute('aria-hidden','true');
-  svg.insertBefore(marker,svg.querySelector('circle'));
- }
- svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. Отмечены прямые углы BAC и AHB.');
- return vertices;
-}
-
-const altitudeOpening=[
- {
-  prompt:'Чтобы доказать AH² = BH·HC, какой первый ход свяжет все три отрезка?',
-  options:['Объявить малые треугольники подобными: они прямоугольные.', 'Сравнить малые треугольники по двум углам.', 'Приравнять BH и HC: AH — высота.'],
-  correct:1,
-  feedback:['Одной пары прямых углов мало. Например, у прямоугольных треугольников могут различаться острые углы.', 'Оба угла при H прямые. Углы ABH и CAH равны: каждый дополняет BAH до 90°.', 'Высота перпендикулярна BC. Равенство BH и HC означало бы ещё и то, что AH — медиана.']
- },
- {
-  prompt:'Слева записано △ABH. В каком порядке назвать вершины второго треугольника?',
-  options:['△ACH','△HCA','△CAH'],
-  correct:2,
-  feedback:['При порядке ACH вершина B соответствовала бы C. Найди угол, равный ABH: это CAH, его вершина A.', 'Прямой угол при H стоит в конце первой записи. Во второй записи H тоже должен быть последним.', 'Соответствуют A и C, B и A, H и H. Получилось △ABH ∼ △CAH.']
- },
- {
-  prompt:'Какая пропорция следует из этого соответствия и даёт требуемое равенство?',
-  options:['BH/AH = AH/HC','BH/HC = AH/AH','BH/AH = HC/AH'],
-  correct:0,
-  feedback:['Стороне BH соответствует AH, а стороне AH — HC. После умножения крест-накрест получаем AH² = BH·HC.', 'BH и HC занимают разные места в двух треугольниках. Сопоставь вершины B ↔ A и H ↔ H.', 'Во второй дроби числитель и знаменатель переставлены. Проверь, какая сторона соответствует BH.']
- }
-];
-
-const altitudeIdea={
- id:'altitude-first-move',key:'altitudeOpening',steps:altitudeOpening,revealAt:1,
- finish:'Запишите в своём доказательстве две пары равных углов и пропорцию BH/AH = AH/HC.'
-};
-const projectionIdea={
- id:'projection-first-move',key:'projectionOpening',revealAt:3,
- finish:'Запишите цепочку: проекция SK — AK, AK ⟂ BC по построению, поэтому SK ⟂ BC по теореме о трёх перпендикулярах.',
- steps:[
-  {prompt:'Для доказательства SK ⟂ BC начнём с проекции на (ABC). В какую точку проецируется S?',
-   options:['В K','В A','Остаётся в S'],correct:1,
-   feedback:['K — основание перпендикуляра из A на BC. Сейчас нужен перпендикуляр из S на всю плоскость основания.', 'SA ⟂ (ABC), поэтому A — ортогональная проекция S.', 'S вне плоскости основания. Найдите основание перпендикуляра из S.']},
-  {prompt:'Куда при том же проектировании перейдёт K?',
-   options:['В A','В B','Останется в K'],correct:2,
-   feedback:['A — проекция S. Проверьте, лежит ли сама K в плоскости.', 'K лежит на BC. Ортогональное проектирование на плоскость сохраняет каждую её точку.', 'K ∈ BC, а BC лежит в (ABC). Точка K уже в плоскости и остаётся на месте.']},
-  {prompt:'Соедините проекции концов. Что является ортогональной проекцией SK на (ABC)?',
-   options:['AK','SA','SK'],correct:0,
-   feedback:['Проекция соединяет A и K. На чертеже отрезок AK выделен зелёным.', 'SA показывает направление проектирования. Проекция отрезка должна лежать в (ABC).', 'S не лежит в (ABC), поэтому исходный отрезок SK не может быть своей проекцией.']},
-  {prompt:'Чем обосновано AK ⟂ BC?',
-   options:['Это видно по виду угла на рисунке.', 'K — основание перпендикуляра из A на BC.', 'Достаточно того, что SA ⟂ (ABC).'],correct:1,
-   feedback:['Пространственный рисунок может искажать углы. Найдите данное о точке K.', 'Это следует из построения K. Перпендикуляр AK лежит в плоскости основания.', 'Данное о SA определяет проекцию S. Для угла между двумя прямыми в основании нужно использовать построение K.']},
-  {prompt:'Как перейти от AK ⟂ BC к требуемому SK ⟂ BC?',
-   options:['Достаточно пересечения SK и BC в K.', 'Любая наклонная к (ABC) перпендикулярна BC.', 'Применить теорему о трёх перпендикулярах.'],correct:2,
-   feedback:['Пересекающиеся прямые могут образовывать любой угол. Используйте найденную проекцию SK.', 'Наклонная в общем случае не перпендикулярна BC. Важна именно её проекция и условие AK ⟂ BC.', 'BC лежит в (ABC), проходит через основание наклонной K и перпендикулярна её проекции AK. По теореме о трёх перпендикулярах BC ⟂ SK.']}
- ]
-};
-
-function highlightProjection(svg){
- if(svg.querySelector('[data-opening-projection]'))return;
- const vertices=geometryVertices(svg),a=vertices.get('A'),k=vertices.get('K');
- const line=document.createElementNS(svg.namespaceURI,'line');
- line.setAttribute('data-opening-projection','AK');
- line.setAttribute('x1',a[0]);line.setAttribute('y1',a[1]);
- line.setAttribute('x2',k[0]);line.setAttribute('y2',k[1]);
- line.setAttribute('stroke','#08775c');line.setAttribute('stroke-width','4');
- line.setAttribute('aria-hidden','true');
- svg.insertBefore(line,svg.querySelector('circle'));
-}
-
-function shadeAltitudeTriangles(svg,vertices){
-  if(svg.querySelector('[data-altitude-triangle]'))return;
-  for(const [name,colour] of [['ABH','#dceef7'],['CAH','#e3f3e7']]){
-   const area=document.createElementNS(svg.namespaceURI,'polygon');
-   area.setAttribute('data-altitude-triangle',name);
-   area.setAttribute('points',Array.from(name,id=>vertices.get(id).join(',')).join(' '));
-   area.setAttribute('fill',colour);area.setAttribute('aria-hidden','true');
-   svg.insertBefore(area,svg.querySelector('line'));
-  }
- }
+const {markTriangleAltitude,altitudeIdea,projectionIdea,shadeAltitudeTriangles,highlightProjection}=root.ProfilePartTwoLabs;
 
 function mountGeometryOpening(task,isCurrent,exercise,reveal){
  const section=document.createElement('section');

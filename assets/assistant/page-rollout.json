@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "51c1130316717058721186a93f405b0cbd85ebb379b077f0d85ed704cf27acb1",
-      "afterSha256": "bd08de3179087fa2d66b82331abdbdcdb85fefc3c6d3d68e586068806ed97f8a",
+      "beforeSha256": "f709e06508ca25b6c49f87da76e98c63e7a79e5eb8542d60bc4d445e08c153a8",
+      "afterSha256": "64d3f4309d7c27aedb05f1cd6df9e1be28d6d6f6247d73f641a05f56ae1f6809",
       "placement": "before-head-close",
-      "sourceSha": "2d580ae8f5d43c6dcb53f380765426fcc9bba88e"
+      "sourceSha": "1b7822cbdb67822cc9d14e9a4a65246bae86d07e"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -7707,6 +7707,21 @@
         "sourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3"
       },
       "reason": "Combined audited script order and cache versions for the six course candidates. Navigator scripts unchanged."
+    },
+    {
+      "previousSourceSha": "2d580ae8f5d43c6dcb53f380765426fcc9bba88e",
+      "sourceBaseSha": "1b7822cbdb67822cc9d14e9a4a65246bae86d07e",
+      "task": "docs/tasks/PART_TWO_SCHOOL_INTEGRATION_20261206.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "51c1130316717058721186a93f405b0cbd85ebb379b077f0d85ed704cf27acb1",
+        "afterSha256": "bd08de3179087fa2d66b82331abdbdcdb85fefc3c6d3d68e586068806ed97f8a",
+        "placement": "before-head-close",
+        "sourceSha": "2d580ae8f5d43c6dcb53f380765426fcc9bba88e"
+      },
+      "reason": "Verified complete hosted source for shared classroom methods and the downloadable course."
     }
   ],
   "coverageUpdates": [

@@ -40,3 +40,6 @@
   padding: .5rem;
   font: inherit;
 }
+#method-comparison{margin-top:1.3rem}
+#method-comparison h4{margin:0}
+#method-comparison [aria-pressed="true"]{color:white;background:var(--accent)}

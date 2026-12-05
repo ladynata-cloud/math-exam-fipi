@@ -139,12 +139,49 @@
     return {facts:[['Продажа в конце года','1 ≤ t ≤ '+p.T+', t целое'],['Первое начисление','В конце следующего года'],['Всего начислений',p.T+' − t']],question:'Как исключить все остальные годы продажи?',valid:'Показать, что отношение соседних сумм убывает, и определить, где оно переходит через 1.',trap:'Найти один год с большим итогом, чем год непосредственно перед ним.',why:'Одно сравнение исключает только один год. Монотонность отношения объясняет рост до максимума и убывание после него.'};
   }
  }
+ function hasSquareStep(task){return task.kind==='budget'||task.kind==='integerBudget';}
+ function squarePanel(task,i){
+  if(!hasSquareStep(task))return '';
+  const {a,b}=task.params;
+  const coefficients=i%2 ? [-2*b,-b] : [-b,-2*b];
+  const reasons=[['square','Квадрат неотрицателен. Для равенства нужно x = '+b+'S/'+(a+b)+'.'],['spent','Для равенства достаточно полностью израсходовать бюджет.']];
+  if(i%2===0)reasons.reverse();
+  return '<section id="oc-square" aria-labelledby="oc-square-title"><h4 id="oc-square-title">Откуда берётся нижняя оценка затрат?</h4><p>Положите S = x + y. После подстановки затраты равны '+a+'x² + '+b+'(S − x)². Каков коэффициент при Sx после раскрытия скобок?</p>'+
+   '<div class="actions">'+coefficients.map(value=>'<button type="button" class="button quiet" data-oc-coefficient="'+value+'">'+String(value).replace('-','−')+'</button>').join('')+'</div><p id="oc-expansion-note" role="status"></p>'+
+   '<div id="oc-square-bound" hidden><p>Выделим полный квадрат. Получаем C = '+(a+b)+'(x − '+b+'S/'+(a+b)+')² + '+(a*b)+'S²/'+(a+b)+'. Почему второе слагаемое даёт нижнюю оценку и когда она точна?</p><div class="actions">'+
+   reasons.map(([value,label])=>'<button type="button" class="button quiet" data-oc-square-reason="'+value+'">'+label+'</button>').join('')+'</div><p id="oc-bound-note" role="status"></p></div></section>';
+ }
+ function bindSquarePanel(parent,task,coefficients,reasons,onPick){
+  const panel=parent.querySelector('#oc-square');
+  if(!panel)return;
+  const {a,b}=task.params;
+  const coefficientButtons=[...panel.querySelectorAll('[data-oc-coefficient]')];
+  const reasonButtons=[...panel.querySelectorAll('[data-oc-square-reason]')];
+  function renderSquare(){
+   const expanded=coefficients.includes(-2*b),proved=reasons.includes('square');
+   coefficientButtons.forEach(btn=>{const value=Number(btn.dataset.ocCoefficient);btn.disabled=expanded||coefficients.includes(value);btn.setAttribute('aria-pressed',String(coefficients.at(-1)===value));});
+   panel.querySelector('#oc-square-bound').hidden=!expanded;
+   panel.querySelector('#oc-expansion-note').textContent=expanded?'Верно. C = '+(a+b)+'x² − '+2*b+'Sx + '+b+'S².':coefficients.length?'В (S − x)² средний член равен −2Sx. Умножьте его на '+b+'.':'';
+   reasonButtons.forEach(btn=>{const value=btn.dataset.ocSquareReason;btn.disabled=proved||reasons.includes(value);btn.setAttribute('aria-pressed',String(reasons.at(-1)===value));});
+   panel.querySelector('#oc-bound-note').textContent=proved?'Верно. При фиксированном S квадрат обращается в ноль в указанной вершине. '+(task.kind==='integerBudget'?'Если вершина нецелая, сравните ближайшие допустимые целые x.':'Затем проверьте, достижима ли граница выпуска при данном бюджете.'):reasons.length?'При C = B деньги израсходованы полностью. Для равенства в оценке затрат найдите, когда квадрат равен нулю.':'';
+  }
+  panel.addEventListener('click',event=>{
+   const button=event.target.closest('button');
+   if(!button||button.disabled||panel.closest('#oc-evidence').hidden)return;
+   if(button.hasAttribute('data-oc-coefficient')){
+    const value=Number(button.dataset.ocCoefficient);coefficients.push(value);renderSquare();onPick('coefficients',value);
+   }else if(button.hasAttribute('data-oc-square-reason')&&coefficients.includes(-2*b)){
+    const value=button.dataset.ocSquareReason;reasons.push(value);renderSquare();onPick('reasons',value);
+   }else return;
+  });
+  renderSquare();
+ }
  function firstMovePanel(t,i,e){
   const a=firstMove[t.kind];
   if(!a||!e)return '';
   const choices=Array.from({length:3},(_,j)=>1+(j+i+1)%3);
   const proofChoices=i%2?[true,false]:[false,true];
-  return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+choices.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p><section id="oc-evidence" hidden><h3>Свяжите условия модели</h3><dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.5rem">'+e.facts.map(([label,value])=>'<div style="border-inline-start:3px solid var(--accent);padding:.4rem .6rem"><dt><strong>'+esc(label)+'</strong></dt><dd style="margin:0">'+esc(value)+'</dd></div>').join('')+'</dl><div id="oc-proof-choice"><p>'+esc(e.question)+'</p><div class="actions">'+proofChoices.map(valid=>'<button class="button quiet" type="button" data-oc-evidence="'+(valid?'valid':'trap')+'">'+esc(valid?e.valid:e.trap)+'</button>').join('')+'</div><p id="oc-evidence-note" role="status"></p></div></section></div></details>';
+  return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+choices.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p><section id="oc-evidence" hidden><h3>Свяжите условия модели</h3><dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.5rem">'+e.facts.map(([label,value])=>'<div style="border-inline-start:3px solid var(--accent);padding:.4rem .6rem"><dt><strong>'+esc(label)+'</strong></dt><dd style="margin:0">'+esc(value)+'</dd></div>').join('')+'</dl><div id="oc-proof-choice"><p>'+esc(e.question)+'</p><div class="actions">'+proofChoices.map(valid=>'<button class="button quiet" type="button" data-oc-evidence="'+(valid?'valid':'trap')+'">'+esc(valid?e.valid:e.trap)+'</button>').join('')+'</div><p id="oc-evidence-note" role="status"></p></div>'+squarePanel(t,i)+'</section></div></details>';
  }
  const hasModel=t=>['fixed','budget','capBudget','linear','integer','integerBudget'].includes(t.kind);
  function labPanel(t){
@@ -288,6 +325,11 @@
    const moves=Array.isArray(r.moveChoices)?r.moveChoices:[];
    const reasoning=Array.isArray(r.proofChoices)?r.proofChoices:[];
    firstPanel.addEventListener('toggle',()=>{if(firstPanel.open){r.help=true;saveDraft();}});
+   const coefficients=Array.isArray(r.squareCoefficients)?r.squareCoefficients:[];
+   const reasons=Array.isArray(r.squareReasons)?r.squareReasons:[];
+   bindSquarePanel(firstPanel,t,coefficients,reasons,()=>{
+    r.squareCoefficients=coefficients;r.squareReasons=reasons;r.help=true;saveDraft();
+   });
    bindFirstMove(firstPanel,t,evidence,moves,reasoning,()=>{
     r.moveChoices=moves;r.proofChoices=reasoning;r.help=true;saveDraft();
    });
@@ -341,14 +383,22 @@
    seen.add(pick.value);return true;
   });
  }
+ function validSquareWork(t,v){
+  if(!Object.hasOwn(v,'squareWork'))return true;
+  const work=v.squareWork;
+  return hasSquareStep(t)&&v.moves.length>0&&!!work&&typeof work==='object'&&
+   Object.keys(work).length===2&&Object.hasOwn(work,'coefficients')&&Object.hasOwn(work,'reasons')&&
+   validPicks(work.coefficients,[-t.params.b,-2*t.params.b],-2*t.params.b)&&work.coefficients.length>0&&
+   validPicks(work.reasons,['spent','square'],'square')&&(!work.reasons.length||work.coefficients.some(p=>p.value===-2*t.params.b));
+ }
  function validRoom(t,v){
   const base=emptyRoom(t,false);
   return !!v && typeof v==='object' && !Array.isArray(v) &&
-   Object.keys(v).length===Object.keys(base).length && Object.keys(base).every(k=>Object.hasOwn(v,k)) &&
+   Object.keys(v).length===Object.keys(base).length+Number(Object.hasOwn(v,'squareWork')) && Object.keys(base).every(k=>Object.hasOwn(v,k)) &&
    Array.isArray(v.inputs) && v.inputs.length===t.fields.length && v.inputs.every(x=>typeof x==='string' && x.length<=100) &&
    typeof v.proof==='string' && v.proof.length<=3200 && ['','hint','example'].includes(v.help) &&
    typeof v.firstOpen==='boolean' && validPicks(v.moves,[1,2,3],1) && validPicks(v.claims,['trap','valid'],'valid') &&
-   (!v.claims.length || v.moves.length>=2 || v.moves.some(p=>p.value===1)) &&
+   (!v.claims.length || v.moves.length>=2 || v.moves.some(p=>p.value===1)) && validSquareWork(t,v) &&
    typeof v.labOpen==='boolean' && typeof v.total==='string' && v.total.length<=40 &&
    Number.isSafeInteger(v.ticks) && v.ticks>=0 && validRoomModel(t,v) && typeof v.checked==='boolean';
  }
@@ -359,12 +409,13 @@
   const first=find('#oc-firstmove'),lab=find('#oc-lab'),total=find('#oc-total'),range=find('#oc-x');
   const proof=find('#oc-proof'),help=find('#oc-help'),feedback=find('#oc-feedback');
   const moves=v.moves.slice(),claims=v.claims.slice();
+  const coefficients=v.squareWork?.coefficients.slice()||[],reasons=v.squareWork?.reasons.slice()||[];
   let helpKind=v.help,checked=v.checked;
   function snapshot(){
    if(!main.contains(form))return;
    onChange({inputs:inputs.map(el=>el.value),proof:proof.value,help:helpKind,
     firstOpen:!!first?.open,moves:moves.slice(),claims:claims.slice(),labOpen:!!lab?.open,total:total?total.value:v.total,
-    ticks:range?Number(range.value):0,checked});
+    ticks:range?Number(range.value):0,checked,...(coefficients.length?{squareWork:{coefficients:coefficients.slice(),reasons:reasons.slice()}}:{})});
   }
   function showHelp(){help.textContent=helpKind==='hint'?t.hint:helpKind==='example'?t.proof:'';}
   function showCheck(){
@@ -383,10 +434,15 @@
    const history=main.ownerDocument.createElement('p');history.id='oc-room-picks';first.append(history);
    function showPicks(){
     const trace=(list,label)=>list.length?label+': '+list.map(p=>authors[p.by]+' — '+(label==='Ход'?firstMove[t.kind][p.value]:p.value==='valid'?model.valid:model.trap)).join(' → '):'';
-    history.textContent=[trace(moves,'Ход'),trace(claims,'Обоснование')].filter(Boolean).join('. ');
+    const expansion=coefficients.map(p=>authors[p.by]+' — '+p.value).join(' → ');
+    const equality=reasons.map(p=>authors[p.by]+' — '+(p.value==='square'?'нулевой квадрат':'полный бюджет')).join(' → ');
+    history.textContent=[trace(moves,'Ход'),trace(claims,'Обоснование'),expansion&&'Коэффициент: '+expansion,equality&&'Равенство: '+equality].filter(Boolean).join('. ');
    }
    first.open=v.firstOpen;
    first.addEventListener('toggle',snapshot);
+   bindSquarePanel(first,t,coefficients.map(p=>p.value),reasons.map(p=>p.value),(kind,value)=>{
+    (kind==='coefficients'?coefficients:reasons).push({value,by:actor?.()||'local'});showPicks();snapshot();
+   });
    bindFirstMove(first,t,model,moves.map(p=>p.value),claims.map(p=>p.value),(kind,value)=>{
     (kind==='moves'?moves:claims).push({value,by:actor?.()||'local'});showPicks();snapshot();
    });

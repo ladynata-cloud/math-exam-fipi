@@ -95,7 +95,10 @@ async function legacySnapshots(client,origin){
   work.proof='Сохранённый расчёт выпуска';
   const common={task:task.id,step:1,hints:task.steps.map(()=>false),answers:task.steps.map((_,i)=>i===1?'Прежний шаг':''),
     proof:'Прежнее обоснование',model:false,parameter:1};
-  for(const [state,proofField,proof] of [[common,'#proof',common.proof],[{task:'oc-budget-2',work},'#oc-proof',work.proof]]){
+  const method={...common,firstMove:'Две пары углов',recovery:{picks:[
+    {first:{option:0,by:'teacher'},last:{option:1,by:'student'}},{first:null,last:null},{first:null,last:null}
+  ]}};
+  for(const [state,proofField,proof] of [[common,'#proof',common.proof],[method,'#proof',method.proof],[{task:'oc-budget-2',work},'#oc-proof',work.proof]]){
     const previous=await client();
     await previous.route('**/trainers/trainer-board.html',route=>route.fulfill({contentType:'text/html',
       body:'<!doctype html><meta charset="utf-8"><script>addEventListener("message", e=>{const m=e.data;'+
@@ -106,10 +109,14 @@ async function legacySnapshots(client,origin){
     const view=previous.frameLocator('iframe');
     await view.locator(proofField).waitFor();
     await previous.waitForFunction(([q,value])=>document.querySelector('iframe').contentDocument?.querySelector(q)?.value===value,[proofField,proof]);
-    assert.equal(await view.locator('#first-move').inputValue(),'');
+    assert.equal(await view.locator('#first-move').inputValue(),state.firstMove||'');
     if(state.task===task.id){
       assert.equal(await view.locator('#answer').inputValue(),'Прежний шаг');
-      assert.equal(await view.locator('[data-choices] li').count(),0);
+      if(state.recovery)assert.match(await view.locator('[data-choices] li').innerText(),/Первый выбор: Учитель.*Последний выбор: Ученик/);
+      else assert.equal(await view.locator('[data-choices] li').count(),0);
+      assert.equal(await view.locator('#compare-toggle').getAttribute('aria-expanded'),'false');
+      await view.locator('#compare-toggle').click();
+      assert.equal(await view.locator('#compare-history li').count(),0);
     }else{
       assert.match(await view.locator('#oc-room-picks').textContent(),/Прежний выбор/);
       assert.equal(await view.locator('[data-oc-move="2"]').getAttribute('aria-pressed'),'true');
@@ -122,6 +129,65 @@ async function switchControl(teacher,holder){
   await teacher.locator('#openShare').click();await teacher.locator('#controlToggle').click();
   await holder.waitForFunction(()=>document.body.classList.contains('control-owner'));
   await teacher.locator('#sharePanel [data-close-panel]').click();
+}
+async function comparisonExercises(teacher,student,t,s){
+  const {methodComparisons}=require('../ege-profil/part-two/models.js');
+  const bank=['algebra','models','geometry','finance'].flatMap(name=>require('../ege-profil/part-two/content-'+name+'.js'));
+  const reachText=(view,sel,text)=>view.waitForFunction(([q,v])=>document.querySelector(q)?.textContent.includes(v),[sel,text]);
+  assert(await t.evaluate(()=>{
+    const api=ProfileBoardTaskMethods,v=api.emptyComparison('13');
+    const malformed={option:0,by:['teacher']};
+    return api.validComparison('13',v) && !api.validComparison('13',{...v,at:2}) &&
+      !api.validComparison('13',{...v,picks:[v.picks[0]]}) &&
+      !api.validComparison('13',{...v,picks:[v.picks[0],{first:malformed,last:malformed}]}) &&
+      api.validComparison('optimal-choice',null);
+  }));
+  for(const [group,pair] of Object.entries(methodComparisons)){
+    const [a,b]=pair.cases;
+    const lesson=bank.find(l=>l.tasks.some(task=>task.id===a.id));
+    await t.locator('#exam').selectOption(group);await t.locator('#lesson').selectOption(lesson.id);
+    await t.locator('#task').selectOption(a.id);await valueAt(s,'#task',a.id);
+    await t.locator('#proof').fill('Общий черновик '+a.id);await valueAt(s,'#proof','Общий черновик '+a.id);
+    const echo=await student.evaluate(()=>window.workshopMessages);
+    await t.locator('#compare-toggle').click();
+    await reachText(s,'#compare-question',pair.question);
+    for(const [i,item] of pair.cases.entries())assert.equal(await s.locator('[data-compare-text="'+i+'"]').textContent(),item.text);
+    const options=v=>v.locator('[data-compare-option]');
+    assert.deepEqual(await options(s).allTextContents(),pair.choices);
+    await options(t).nth(1-a.answer).click();await reachText(s,'#compare-feedback','Проверьте выбор. '+a.why);
+    await reachText(s,'#compare-history li','Учитель');
+    assert.equal(await student.evaluate(()=>window.workshopMessages),echo);
+    await switchControl(teacher,student);
+    const teacherEcho=await teacher.evaluate(()=>window.workshopMessages);
+    await s.locator('[data-compare-case="1"]').click();await reachText(t,'#compare-active','условия Б');
+    assert.equal(await t.locator('#compare-history li').count(),0);
+    await options(s).nth(b.answer).click();await reachText(t,'#compare-feedback','Верно. '+b.why);
+    await s.locator('[data-compare-case="0"]').click();await reachText(t,'#compare-history','Учитель');
+    await options(s).nth(a.answer).click();
+    await reachText(t,'#compare-history','Последний выбор: Ученик');
+    assert.match(await t.locator('#compare-history').innerText(),/Первый выбор: Учитель.*нужно исправить.*Последний выбор: Ученик.*верно/);
+    assert.equal(await teacher.evaluate(()=>window.workshopMessages),teacherEcho);
+    await switchControl(teacher,teacher);
+    await t.locator('#compare-open-task').click();await s.locator('#compare-question').waitFor({state:'hidden'});
+    await valueAt(s,'#proof','Общий черновик '+a.id);
+    await t.locator('#compare-toggle').click();
+    await t.locator('[data-compare-case="1"]').click();await reachText(s,'#compare-feedback','Верно. '+b.why);
+    await t.locator('#compare-open-task').click();
+    await valueAt(s,'#task',b.id);assert.equal(await s.locator('#proof').inputValue(),'');
+    await s.locator('#compare-question').waitFor({state:'hidden'});
+    await t.locator('#compare-toggle').click();await reachText(s,'#compare-history','Ученик');
+    await student.reload();s=await frame(student);
+    await reachText(s,'#compare-feedback','Верно. '+b.why);
+    await t.locator('[data-compare-case="0"]').click();
+    await reachText(s,'#compare-history','Последний выбор: Ученик');
+    await t.locator('#compare-open-task').click();await valueAt(s,'#task',a.id);
+    console.log('PASS comparison №'+group+'; both selected tasks, first/latest roles, return and reload');
+  }
+  await t.locator('#exam').selectOption('13');await valueAt(s,'#exam','13');
+  await t.locator('#compare-toggle').click();await s.locator('#compare-question').waitFor({state:'visible'});
+  assert.equal(await s.locator('#compare-history li').count(),0);
+  await t.locator('#compare-toggle').click();
+  return s;
 }
 async function methodExercises(teacher,student,t,s){
   // These number-specific models are separate teaching examples. Exercise
@@ -310,7 +376,13 @@ async function specializedExercises(teacher,student,t,s) {
   await t.locator('#oc-firstmove summary').click();await t.locator('[data-oc-move="1"]').click();
   await t.locator('[data-oc-evidence="trap"]').click();
   await s.waitForFunction(()=>document.querySelector('#oc-evidence-note')?.textContent.startsWith('Пока'));
+  await t.locator('[data-oc-coefficient="-4"]').click();
+  await s.waitForFunction(()=>document.querySelector('#oc-expansion-note')?.textContent.includes('−2Sx'));
   await switchControl(teacher,student);await s.locator('[data-oc-evidence="valid"]').click();
+  await s.locator('[data-oc-coefficient="-8"]').click();
+  await t.waitForFunction(()=>!document.querySelector('#oc-square-bound').hidden);
+  await s.locator('[data-oc-square-reason="square"]').click();
+  await t.waitForFunction(()=>document.querySelector('#oc-room-picks')?.textContent.includes('Равенство: Ученик'));
   await t.waitForFunction(()=>document.querySelector('#oc-room-picks')?.textContent.includes('Ученик'));
   await switchControl(teacher,teacher);
   await t.locator('#oc-proof').fill('Проверка сохранения ограничения бюджета');
@@ -320,6 +392,7 @@ async function specializedExercises(teacher,student,t,s) {
   const restored=await frame(student);await valueAt(restored,'#task','oc-budget-2');
   assert.match(await restored.locator('#oc-room-picks').textContent(),/Учитель.*Ученик/);
   assert.equal(await restored.locator('[data-oc-evidence="valid"]').isDisabled(),true);
+  assert.equal(await restored.locator('[data-oc-square-reason="square"]').isDisabled(),true);
   await valueAt(restored,'#oc-total','23.5');
   await restored.waitForFunction(v=>document.querySelector('#oc-lab-out')?.textContent===v,expected);
   await teacher.locator('#openShare').click();await teacher.locator('#controlToggle').click();
@@ -386,7 +459,7 @@ async function specializedExercises(teacher,student,t,s) {
         }
       },{path,exerciseReadyOrder});
       const page=await context.newPage();
-      page.on('pageerror',e => errors.push(e.message));
+      page.on('pageerror',e => {errors.push(e.message);console.error('Browser script error:',e.name,e.message);});
       page.setDefaultTimeout(12000);
       return page;
     }
@@ -422,6 +495,7 @@ async function specializedExercises(teacher,student,t,s) {
     await t.locator('#parameter').focus(); await t.locator('#parameter').press('Home');
     await valueAt(s,'#parameter','0.5');
     console.log('PASS progressive dihedral construction and fractional model parameter');
+    s=await comparisonExercises(teacher,student,t,s);
     s=await methodExercises(teacher,student,t,s);
     s=await specializedExercises(teacher,student,t,s);
     await t.locator('#exam').selectOption('19');await valueAt(s,'#exam','19');
@@ -489,6 +563,10 @@ async function specializedExercises(teacher,student,t,s) {
       await view.locator('#exam').selectOption('17');await view.locator('#lesson').selectOption('p2-18-altitude');
       await view.locator('#task').selectOption('p2-18-altitude-4');
     }
+    await t.locator('#compare-toggle').click();await t.locator('[data-compare-option="0"]').click();
+    await t.locator('#compare-toggle').click();
+    await parallelForm.locator('#compare-toggle').click();await parallelForm.locator('[data-compare-option="1"]').click();
+    await parallelForm.locator('#compare-toggle').click();
     await t.locator('#first-move').fill('Первая комната');await t.locator('[data-method-choice="0"]').click();
     await parallelForm.locator('#first-move').fill('Другая комната');
     await student.goto(parallelLink);s=await frame(student);await valueAt(s,'#first-move','Другая комната');
@@ -510,6 +588,10 @@ async function specializedExercises(teacher,student,t,s) {
     s=await frame(student);await valueAt(s,'#first-move','После восстановления связи');
     assert.match(await s.locator('[data-choices] li').textContent(),/Учитель.*нужно исправить/);
     assert.match(await parallelForm.locator('[data-choices] li').textContent(),/Ученик.*верно/);
+    await t.locator('#compare-toggle').click();await s.locator('#compare-question').waitFor({state:'visible'});
+    await parallelForm.locator('#compare-toggle').click();
+    assert.equal(await s.locator('[data-compare-option="0"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await parallelForm.locator('[data-compare-option="1"]').getAttribute('aria-pressed'),'true');
     await legacySnapshots(client,origin);
     const phone=await client();
     await phone.setViewportSize({width:320,height:740});
