@@ -2,6 +2,20 @@
 
 В терминале Codespace работает обычный Python 3.10+ и один провайдер Fable 5.2. GitHub нужен для получения кода и создания черновика PR. После запуска ChatGPT можно закрыть. Выполнение идёт, пока работает сам Codespace. После его остановки запустите команду `run` в той же кампании.
 
+## Готовая команда в настроенном Codespace
+
+Из любого нового терминала запустите отдельную кампанию. Имя кампании можно выбрать самостоятельно. Если кампания уже существует, начните с enqueue или run.
+
+```bash
+ff=/workspaces/.mathexam-private/fable-first/ff
+"$ff" ege13-practice init --budget 60000
+"$ff" ege13-practice enqueue --topic cos-zero --lo -1 --hi 3
+"$ff" ege13-practice run --workers 2
+"$ff" ege13-practice job 1
+```
+
+Команда `"$ff" pilot status` показывает фактическую квитанцию первого эксперимента. Для незнакомого Codespace сначала выполните установку ниже.
+
 ## Первый запуск
 
 Работайте из отдельного worktree. В терминале существующего репозитория один раз выполните:
@@ -19,6 +33,15 @@ ffdeps=/workspaces/.mathexam-private/fable-browser
 npm install --prefix "$ffdeps" --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1
 "$ffdeps/node_modules/.bin/playwright-core" install chromium
 export NODE_PATH="$ffdeps/node_modules"
+```
+
+Чтобы установить короткую команду в новом Codespace, в рабочем каталоге выполните следующее. Символьные ссылки создаются один раз.
+
+```bash
+ffroot=/workspaces/.mathexam-private/fable-first
+mkdir -p "$ffroot/campaigns"
+ln -s "$(pwd)/tools/fable_first/launch.sh" "$ffroot/ff"
+ln -s "$ffdeps/node_modules" "$ffroot/node_modules"
 ```
 
 В следующих сеансах перейдите в рабочий каталог и повторите `export NODE_PATH=/workspaces/.mathexam-private/fable-browser/node_modules`. Codespace должен иметь уже настроенный секрет окружения `FABLE_API_KEY`. Его значение используется только в заголовке авторизации к `https://cheapdev.store/v1/chat/completions`. Для браузерной проверки подходит Chromium из PATH либо Chromium, установленный Playwright в стандартном кэше.
