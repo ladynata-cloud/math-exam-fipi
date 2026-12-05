@@ -309,10 +309,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "ege-profil/atanasyan-10-11/index.html": {
-      "beforeSha256": "e683b701e143ef3f9cfdc962f9cbec94b498bea68978f6d0dd4a9ba08d16dca1",
-      "afterSha256": "810acec7105d8c997aeac759f9c9888274ac02d81fcb7e9243f170121744a346",
+      "beforeSha256": "df9a751868c4af0bf145d7905debfeac2e23dc6c97e0de75840383aede960b5f",
+      "afterSha256": "8680a8b6f69b3d2d899cf61c81844844b39502de4967e42c3f00ccb190d729fa",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
     },
     "ege-profil/atanasyan-10-11/lesson.html": {
       "beforeSha256": "fe636797d2c4752fb65fdf5a7b1dd6c218b8f039c4ab37b8c1bf215a27a9d209",
@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
-      "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
+      "beforeSha256": "06bcbadadf1aa21878c8fee0c141071f626d130edf9fded95659217216459877",
+      "afterSha256": "b60e21ac6de83fd415f36efaf64e5bddbe0f494b74ba7a6faf3f626d9c2aaa51",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -7460,6 +7460,38 @@
         "sourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e"
       },
       "reason": "Return keyboard focus to the slider when the arrow button becomes disabled at a boundary.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+      "sourceBaseSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584",
+      "task": "docs/tasks/PROFILE_STEREO_LEARNING_ROUTES_20261205.md",
+      "changedPaths": [
+        "ege-profil/atanasyan-10-11/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "e683b701e143ef3f9cfdc962f9cbec94b498bea68978f6d0dd4a9ba08d16dca1",
+        "afterSha256": "810acec7105d8c997aeac759f9c9888274ac02d81fcb7e9243f170121744a346",
+        "placement": "before-head-close",
+        "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      },
+      "reason": "PR #962: approved stereometry learning route links and app cache version; exact reviewed HTML source only.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584",
+      "task": "docs/tasks/PROFILE_STEREO_LEARNING_ROUTES_20261205.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
+        "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
+        "placement": "before-head-close",
+        "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      },
+      "reason": "PR #962: approved stereometry learning route links and app cache version; exact reviewed HTML source only.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
