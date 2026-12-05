@@ -94,9 +94,23 @@ function lessonOptions(number){
  return entry.number===16?financeLessons:lessons.filter(lesson=>lesson.exam===entry.legacyPartTwo);
 }
 const openedHere=new Set();
+let cabinetPractice=false;
+if(root.self!==root.top)root.addEventListener('message',event=>{
+ if(event.source!==root.parent||event.data!=='mathexam:part-two-student-practice')return;
+ const allowed=['https://mathexam-board-ladynata.msk1.amvera.tech','https://mathexam-board-ladynata.amvera.io'];
+ const loopback=host=>host==='localhost'||host==='127.0.0.1';
+ let origin;
+ try{origin=new URL(event.origin);}catch(_){return;}
+ if(origin.origin===root.location.origin)return;
+ const local=loopback(root.location.hostname)&&loopback(origin.hostname)&&['http:','https:'].includes(origin.protocol);
+ if(!allowed.includes(origin.origin)&&!local)return;
+ cabinetPractice=true;
+ // A bookmarked task may already be visible before the parent receives the load event.
+ if(active?.mode==='independent')rememberIndependentView(active.item.task.id);
+});
 function openedKey(id){return 'mathexam.part2.opened.v1.'+id;}
 function rememberIndependentView(id){
- if(root.self!==root.top)return;
+ if(root.self!==root.top&&!cabinetPractice)return;
  openedHere.add(id);
  try{storage?.setItem(openedKey(id),'1');}catch(_){}
 }
@@ -119,13 +133,7 @@ function untouched(task){
  return !hasOpened(task.id)&&!r.updatedAt&&!r.attemptCount&&!r.completed&&!r.helped&&!r.solution&&!r.hints.length&&!r.solvedSteps.length&&!r.drafts.proof.trim()&&!r.drafts.openFinal?.trim()&&!r.drafts.final.some(Boolean)&&!r.drafts.steps.some(Boolean);
 }
 function lastSuccessfulAttempt(lesson){
- let last=0;
- for(const task of lesson.tasks){
-  for(const attempt of store.read(task.id).attempts){
-   if(attempt.kind==='final'&&attempt.correct&&attempt.at>last)last=attempt.at;
-  }
- }
- return last;
+ return lesson.tasks.reduce((latest,task)=>Math.max(latest,store.read(task.id).lastCorrectFinalAt),0);
 }
 function delayedPractice(){
  const day=86400000,now=Date.now();
@@ -907,7 +915,7 @@ function relatedPractice(id,excluded=[]){
  if(!selected)return '';
  function taskLink(row,seen,type){
   const label=row.paired?row.title:row.title+' · условие '+(row.index+1);
-  const mode=row.paired?'Проба с изменением':row.guided?'С опорой':'Самостоятельный режим';
+  const mode=row.paired?'Проба с изменением':row.guided?'С опорой':seen?'Без пошагового разбора':'Самостоятельный режим';
   return `<a data-practice-link="${type}" href="${esc(row.href)}">${esc(label)}</a><small>${mode}${seen?' · уже открывалось':''}</small>`;
  }
  return `<details class="practice-connections"><summary>Где ещё попробовать этот ход</summary><ul><li><strong>Близкая задача</strong><p>${esc(selected.skill)}.</p>${taskLink(selected.near,selected.nearSeen,'near')}</li><li><strong>Другая структура</strong><p>${esc(selected.change)}</p>${taskLink(selected.changed,selected.changedSeen,'changed')}</li></ul></details>`;

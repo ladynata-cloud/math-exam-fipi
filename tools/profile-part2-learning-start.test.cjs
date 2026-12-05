@@ -561,3 +561,31 @@ test('each personal and room argument uses the same checked number and a bound c
   }
   assert.equal(idSet.size,7);
 });
+
+test('six guided circle captions fit the SVG and preserve the unaided wording on a phone', async t => {
+  const {chromium} = require('playwright');
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,args:['--no-sandbox']});
+  t.after(()=>browser.close());
+  const context = await browser.newContext({viewport:{width:302,height:740}});
+  await context.route('http://localhost/**',serveFile);
+  const page = await context.newPage();
+  for(let index=1;index<=6;index++){
+    const id='p14-circle-selection-'+index;
+    await page.goto('http://localhost/trainers/ege-part-two-workshop.html#task/'+id);
+    await page.waitForFunction(id=>document.querySelector('#task')?.value===id,id);
+    const metrics=await page.locator('#figure svg').evaluate(svg=>{
+      svg.style.fontFamily='"DejaVu Sans", system-ui, sans-serif';
+      const frame=svg.viewBox.baseVal;
+      const lines=[...svg.querySelectorAll('tspan')].map(span=>{
+        const box=span.getBBox();
+        return {top:box.y,bottom:box.y+box.height,inside:box.width>0&&box.x>=frame.x&&
+          box.y>=frame.y&&box.x+box.width<=frame.x+frame.width&&box.y+box.height<=frame.y+frame.height};
+      });
+      return {lines,labels:[...svg.querySelectorAll('text')].map(text=>text.textContent)};
+    });
+    assert.deepEqual(metrics.labels,['x','y','1','1','Уровень дан в условии; углы найдите точно.'],id);
+    assert.equal(metrics.lines.length,2,id);
+    assert(metrics.lines.every(line=>line.inside),id+' caption stays in the viewBox');
+    assert(metrics.lines[0].bottom<=metrics.lines[1].top,id+' two legible caption lines');
+  }
+});

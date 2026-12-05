@@ -65,7 +65,7 @@ function setEquationChecks(record, visible, statuses) {
   return correct ? 'correct' : 'wrong';
 }
 
-const fresh=id=>({version:1,taskId:id,drafts:{final:[],steps:[],proof:''},solvedSteps:[],hints:[],proofChecks:[],attempts:[],attemptCount:0,wrong:0,helped:false,solution:false,solutionSteps:0,completed:false,independent:false,updatedAt:0});
+const fresh=id=>({version:1,taskId:id,drafts:{final:[],steps:[],proof:''},solvedSteps:[],hints:[],proofChecks:[],attempts:[],attemptCount:0,wrong:0,helped:false,solution:false,solutionSteps:0,completed:false,independent:false,lastCorrectFinalAt:0,updatedAt:0});
 function validEntryProbe(probe){
  if(probe===undefined)return true;
  const response=value=>plain(value)&&smallText(value.value)&&value.value.length<=500&&
@@ -73,14 +73,24 @@ function validEntryProbe(probe){
  return plain(probe)&&smallText(probe.draft)&&probe.draft.length<=500&&typeof probe.helped==='boolean'&&
   (probe.first===null&&probe.last===null||response(probe.first)&&response(probe.last));
 }
-function valid(v,id){return plain(v)&&validEntryProbe(v.entryProbe)&&(v.constructionStep===undefined||Number.isInteger(v.constructionStep)&&v.constructionStep>=0&&v.constructionStep<=3)&&v.version===1&&v.taskId===id&&plain(v.drafts)&&(v.drafts.openFinal===undefined||typeof v.drafts.openFinal==='string'&&v.drafts.openFinal.length<=500)&&Array.isArray(v.drafts.final)&&v.drafts.final.length<=20&&v.drafts.final.every(x=>typeof x==='string'&&x.length<=500)&&Array.isArray(v.drafts.steps)&&v.drafts.steps.length<=100&&v.drafts.steps.every(x=>typeof x==='string'&&x.length<=500)&&typeof v.drafts.proof==='string'&&v.drafts.proof.length<=12000&&validEquationState(v)&&['solvedSteps','hints','proofChecks'].every(k=>Array.isArray(v[k])&&v[k].length<=100&&v[k].every(n=>Number.isInteger(n)&&n>=0&&n<100))&&v.solvedSteps.every((n,i)=>n===i)&&Array.isArray(v.attempts)&&v.attempts.length<=60&&v.attempts.every(a=>plain(a)&&typeof a.id==='string'&&typeof a.kind==='string'&&Array.isArray(a.answers)&&a.answers.length<=20&&a.answers.every(x=>typeof x==='string'&&x.length<=500)&&typeof a.correct==='boolean'&&typeof a.helped==='boolean'&&Number.isFinite(a.at))&&['attemptCount','wrong','updatedAt','solutionSteps'].every(k=>Number.isFinite(v[k])&&v[k]>=0)&&['helped','solution','completed','independent'].every(k=>typeof v[k]==='boolean');}
+function valid(v,id){return plain(v)&&(v.lastCorrectFinalAt===undefined||Number.isFinite(v.lastCorrectFinalAt)&&v.lastCorrectFinalAt>=0)&&validEntryProbe(v.entryProbe)&&(v.constructionStep===undefined||Number.isInteger(v.constructionStep)&&v.constructionStep>=0&&v.constructionStep<=3)&&v.version===1&&v.taskId===id&&plain(v.drafts)&&(v.drafts.openFinal===undefined||typeof v.drafts.openFinal==='string'&&v.drafts.openFinal.length<=500)&&Array.isArray(v.drafts.final)&&v.drafts.final.length<=20&&v.drafts.final.every(x=>typeof x==='string'&&x.length<=500)&&Array.isArray(v.drafts.steps)&&v.drafts.steps.length<=100&&v.drafts.steps.every(x=>typeof x==='string'&&x.length<=500)&&typeof v.drafts.proof==='string'&&v.drafts.proof.length<=12000&&validEquationState(v)&&['solvedSteps','hints','proofChecks'].every(k=>Array.isArray(v[k])&&v[k].length<=100&&v[k].every(n=>Number.isInteger(n)&&n>=0&&n<100))&&v.solvedSteps.every((n,i)=>n===i)&&Array.isArray(v.attempts)&&v.attempts.length<=60&&v.attempts.every(a=>plain(a)&&typeof a.id==='string'&&typeof a.kind==='string'&&Array.isArray(a.answers)&&a.answers.length<=20&&a.answers.every(x=>typeof x==='string'&&x.length<=500)&&typeof a.correct==='boolean'&&typeof a.helped==='boolean'&&Number.isFinite(a.at))&&['attemptCount','wrong','updatedAt','solutionSteps'].every(k=>Number.isFinite(v[k])&&v[k]>=0)&&['helped','solution','completed','independent'].every(k=>typeof v[k]==='boolean');}
 function create(storage,options={}){
  const memory=new Map(),blocked=new Set();let queue=Promise.resolve(),serial=0;
  const warn=()=>{if(typeof options.onWarning==='function')options.onWarning('Не удалось сохранить часть работы в браузере. Текущая работа остаётся на экране; прежнее сохранение не перезаписано.');};
  function read(id){
   if(!safe(id))throw Error('Unknown task identifier');
   if(blocked.has(id))return structured(memory.get(id)||fresh(id));
-  try{const raw=storage&&storage.getItem(PREFIX+id);if(raw){const value=JSON.parse(raw);if(!valid(value,id)||(options.validate&&!options.validate(value,id)))throw Error('Invalid saved work');memory.set(id,value);return structured(value);}}
+  try{
+   const raw=storage&&storage.getItem(PREFIX+id);
+   if(raw){
+    const value=JSON.parse(raw);
+    if(!valid(value,id)||(options.validate&&!options.validate(value,id)))throw Error('Invalid saved work');
+    // Old clients have only their first and 59 most recent submissions. Recover a
+    // real success if it is still there; a later proof edit has no bearing on its date.
+    value.lastCorrectFinalAt=value.attempts.reduce((latest,a)=>a.kind==='final'&&a.correct?Math.max(latest,a.at):latest,value.lastCorrectFinalAt||0);
+    memory.set(id,value);return structured(value);
+   }
+  }
   catch(_){blocked.add(id);warn();}
   return structured(memory.get(id)||fresh(id));
  }
@@ -109,7 +119,10 @@ function create(storage,options={}){
   // Preserve the first submission and the most recent 59. This is a bounded
   // attempt trace, not an unbounded learner-history export.
   if(v.attempts.length>60)v.attempts.splice(1,v.attempts.length-60);
-  if(kind==='final'&&correct){v.completed=true;if(mode==='independent'&&!v.helped&&independentEligible)v.independent=true;}
+  if(kind==='final'&&correct){
+   v.completed=true;v.lastCorrectFinalAt=Math.max(v.lastCorrectFinalAt||0,record.at);
+   if(mode==='independent'&&!v.helped&&independentEligible)v.independent=true;
+  }
  }
  function finishEquation(v,visible,statuses,{mode,independentEligible}){
   const outcome=setEquationChecks(v,visible,statuses);
@@ -135,6 +148,10 @@ function matches(answers,input,checker){
   if(checker?.check(answer,input,undefined,{strictNumeric:true}))return true;
   const expected=canonical(answer),actual=canonical(input);
   if(expected===actual)return true;
+  if(expected==='t>0'){
+   const bound=/^(?:t)?>(.+)$/.exec(actual)||/^(.+)<t$/.exec(actual);
+   if(bound&&parseEndpoint(bound[1],false)?.numerator===0n)return true;
+  }
   // Only finite lists of numeric roots are unordered. Interval endpoints,
   // inequalities and formula strings retain their original structure.
   const a=expected.split(';'),b=actual.split(';');

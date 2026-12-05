@@ -254,14 +254,22 @@ async function checkExamFoundations(page, origin) {
  assert.match(await link.getAttribute('href'),/#\/parameter-methods\/hole$/);
 }
 
+async function resetParameterExamples(page) {
+ await page.evaluate(()=>{
+  for(const family of ['param-modules','param-hole'])for(const number of [4,5,6]){
+   const id=family+'-'+number;
+   localStorage.removeItem('mathExam.profile.partTwo.v1.'+id);
+   localStorage.removeItem('mathexam.part2.opened.v1.'+id);
+  }
+ });
+}
+
 async function checkParameterGraphs(page, origin) {
  const partTwo=origin+'/ege-profil/part-two/';
  const prefix='mathExam.profile.partTwo.v1.';
  const record=id=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),prefix+id);
  await page.goto(partTwo+'#exam/19');
- await page.evaluate(prefix=>{
-  for(const family of ['param-modules','param-hole'])for(const number of [4,5,6])localStorage.removeItem(prefix+family+'-'+number);
- },prefix);
+ await resetParameterExamples(page);
  await page.reload();
  const routes=page.getByRole('region',{name:'От графика к задаче №18'});
  const plateau=routes.getByRole('article').filter({hasText:'Горизонтальный участок'});
@@ -374,11 +382,7 @@ async function checkParameterProofReview(page,origin,width){
  const record=id=>page.evaluate(id=>window.ProfilePartTwoApp.store.read(id),id);
  const module='param-modules-4',hole='param-hole-4';
  await page.goto(partTwo+'#exam/19');
- await page.evaluate(()=>{
-  for(const family of ['param-modules','param-hole'])for(const number of [4,5,6]){
-   localStorage.removeItem('mathExam.profile.partTwo.v1.'+family+'-'+number);
-  }
- });
+ await resetParameterExamples(page);
  await page.goto(partTwo+'#task/'+module+'/independent');
  await page.reload();
  const jump=page.locator('#proof-jump'),criteria=page.locator('#proof-review'),proof=page.locator('#proof-draft');

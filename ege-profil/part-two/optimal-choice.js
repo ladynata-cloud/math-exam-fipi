@@ -281,10 +281,55 @@
  function wasSeen(station, index){
   try{return hasWork(JSON.parse(localStorage.getItem(key)||'{}')?.[station+'-'+(index+1)]);}catch(_){return false;}
  }
+ const reviewPrefix='mathexam:profile-optimal-choice:review:v1:';
+ const day=24*60*60*1000;
+ function reviewSkill(task){
+  return task.kind==='fixed' && task.params.cap!==null?'fixed-with-capacity':task.kind;
+ }
+ function reviewAfterThreeDays(main,data){
+  const now=Date.now(),groups=new Map();
+  // A timestamp is written only by a successful personal submission. Opening the
+  // map, drafts, wrong answers and classroom work cannot start or reset the timer.
+  try{
+   for(const station of stations)station.tasks.forEach((task,index)=>{
+    const recordId=station.id+'-'+(index+1);
+    const at=Number(localStorage.getItem(reviewPrefix+recordId));
+    const valid=Number.isSafeInteger(at)&&at>0&&at<=now;
+    const item={station,index,at:valid?at:0,seen:valid||hasWork(data[recordId])};
+    const skill=reviewSkill(task);
+    if(!groups.has(skill))groups.set(skill,[]);
+    groups.get(skill).push(item);
+   });
+  }catch(_){return '';}
+  const labels=main.ownerDocument?.defaultView?.ProfilePracticeConnectionData?.families || [];
+  const due=[];
+  for(const [skill,items] of groups){
+   const source=items.reduce((last,item)=>!last||item.at>last.at?item:last,null);
+   if(!source.at||now-source.at<3*day)continue;
+   const eligible=items.filter(item=>item.station.id==='mixed'||item.index>0);
+   const sameStation=eligible.filter(item=>item.station===source.station);
+   const fresh=sameStation.find(item=>!item.seen)||eligible.find(item=>!item.seen);
+   const again=sameStation.find(item=>item!==source)||eligible.find(item=>item!==source)||eligible[0];
+   const target=fresh||again;
+   if(!target)continue;
+   const label=skill==='fixed-with-capacity'?'Минимум затрат при ограничении мощности':
+    labels.find(row=>row.family==='oc/'+skill)?.skill || source.station.title;
+   due.push({skill,label,target,at:source.at,repeat:!fresh});
+  }
+  if(!due.length)return '';
+  due.sort((a,b)=>a.at-b.at);
+  const rows=due.map(({skill,label,target,at,repeat})=>{
+   const title=target.station.title+' · условие '+(target.index+1);
+   const mode=repeat?'Повтор знакомого условия':'Другое условие без сохранённой работы';
+   return '<li><strong>'+esc(label)+'</strong> · '+Math.floor((now-at)/day)+' дн. после принятого ответа. '+
+    '<a data-oc-review="'+esc(skill)+'" href="'+esc(href(target.station.id,target.index))+'">'+mode+' · '+esc(title)+'</a></li>';
+  });
+  return '<section class="panel" aria-labelledby="oc-review-title"><h2 id="oc-review-title">Проверить через несколько дней</h2>'+
+   '<p>Решите без подсказки и запишите обоснование. После принятого числового ответа следующая проверка этого навыка появится через три дня.</p><ul>'+rows.join('')+'</ul></section>';
+ }
  function mount(main,parts,relatedPractice){
   let data={},storageOK=true;
   try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))data=raw;}catch(e){storageOK=false;}
-  function persist(){try{localStorage.setItem(key,JSON.stringify(data));}catch(e){storageOK=false;const note=main.querySelector('[data-oc-storage]');if(note)note.hidden=false;}}
   function record(s,i){const id=s.id+'-'+(i+1);if(!data[id]||typeof data[id]!=='object')data[id]={attempts:0,help:false,first:false,correct:false,inputs:[],proof:''};return data[id];}
   const independently=s=>s.tasks.reduce((n,t,i)=>n+Number((s.id==='mixed'||i>0)&&record(s,i).first===true),0);
   const target=s=>s.id==='mixed'?3:2;
@@ -300,7 +345,7 @@
   const warning='<p data-oc-storage class="warning" role="status"'+(storageOK?' hidden':'')+'>Браузер не сохраняет прогресс. Не закрывайте страницу до окончания работы.</p>';
   const s=index.get(parts[0]);
   if(!s){
-   main.innerHTML='<a class="back" href="#fipi/2027/16">← Экономическая задача №16</a><p class="eyebrow">ЕГЭ профиль · №16 · авторская подготовка</p><h1>Школа оптимального выбора</h1><p class="lead">Выбрать лучшую модель, найти оптимум и доказать, что он достижим.</p>'+warning+'<section class="panel"><h2>Ваш маршрут</h2><p>'+stations.filter(finished).length+' из '+stations.length+' станций с завершённой числовой частью; '+stations.filter(mastered).length+' с самостоятельными числовыми ответами с первой попытки. Письменное решение проверяет преподаватель.</p><div class="actions">'+link(href(next.id,fresh(next)>=0?fresh(next):undefined),'Рекомендуемый следующий шаг','button')+link(href('model',1),'Входная проверка без подсказки')+link(href('mixed'),'Проверить себя без указания метода')+'</div>'+map+'<p>Можно войти в любую станцию. Если ошибка — выберите адресный тренажёр и решите новое условие.</p></section><div class="grid">'+stations.map(st=>'<section class="card"><p class="eyebrow">'+esc(status(st))+'</p><h2>'+esc(st.title)+'</h2><p>'+esc(st.short)+'</p><p class="caption">'+independently(st)+' самостоятельных ответов; цель — '+target(st)+' без помощи</p>'+(st.prereq.length?'<p class="caption">Опора: '+st.prereq.map(id=>'<a href="'+href(id)+'">'+esc(index.get(id).title)+'</a>').join(' · ')+'</p>':'<p class="caption">Вход в маршрут</p>')+link(href(st.id),'Открыть станцию','button')+'</section>').join('')+'</div><section class="panel"><h2>Связанные тренажёры MathExam</h2><div class="actions">'+link(ext+'fn-parabola','График параболы')+link(ext+'calc-extreme','Производная и экстремумы')+link('#topic/optimization','36 задач общей оптимизации')+link('#fipi/2027/16','Письменная экономика')+'</div></section>';
+   main.innerHTML='<a class="back" href="#fipi/2027/16">← Экономическая задача №16</a><p class="eyebrow">ЕГЭ профиль · №16 · авторская подготовка</p><h1>Школа оптимального выбора</h1><p class="lead">Выбрать лучшую модель, найти оптимум и доказать, что он достижим.</p>'+warning+'<section class="panel"><h2>Ваш маршрут</h2><p>'+stations.filter(finished).length+' из '+stations.length+' станций с завершённой числовой частью; '+stations.filter(mastered).length+' с самостоятельными числовыми ответами с первой попытки. Письменное решение проверяет преподаватель.</p><div class="actions">'+link(href(next.id,fresh(next)>=0?fresh(next):undefined),'Рекомендуемый следующий шаг','button')+link(href('model',1),'Входная проверка без подсказки')+link(href('mixed'),'Проверить себя без указания метода')+'</div>'+map+'<p>Можно войти в любую станцию. Если ошибка — выберите адресный тренажёр и решите новое условие.</p></section>'+reviewAfterThreeDays(main,data)+'<div class="grid">'+stations.map(st=>'<section class="card"><p class="eyebrow">'+esc(status(st))+'</p><h2>'+esc(st.title)+'</h2><p>'+esc(st.short)+'</p><p class="caption">'+independently(st)+' самостоятельных ответов; цель — '+target(st)+' без помощи</p>'+(st.prereq.length?'<p class="caption">Опора: '+st.prereq.map(id=>'<a href="'+href(id)+'">'+esc(index.get(id).title)+'</a>').join(' · ')+'</p>':'<p class="caption">Вход в маршрут</p>')+link(href(st.id),'Открыть станцию','button')+'</section>').join('')+'</div><section class="panel"><h2>Связанные тренажёры MathExam</h2><div class="actions">'+link(ext+'fn-parabola','График параболы')+link(ext+'calc-extreme','Производная и экстремумы')+link('#topic/optimization','36 задач общей оптимизации')+link('#fipi/2027/16','Письменная экономика')+'</div></section>';
    return;
   }
   const i=Number(parts[1])-1,t=s.tasks[i];
@@ -310,6 +355,37 @@
    return;
   }
   const guided=s.id!=='mixed'&&i===0,r=record(s,i),evidence=evidenceFor(t);
+  const recordId=s.id+'-'+(i+1);
+  let observed=JSON.parse(JSON.stringify(r));
+  function persist(){
+   try{
+    const stored=JSON.parse(localStorage.getItem(key)||'{}');
+    const records=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:{};
+    const saved=records[recordId];
+    const prior=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{},next={...prior};
+    // Only change fields edited here. Another tab may be writing the proof,
+    // a different input, or a completely different task in the same school.
+    for(const [field,value] of Object.entries(r)){
+     if(['inputs','attempts','correct','first','help'].includes(field))continue;
+     if(!(field in prior)||JSON.stringify(observed[field])!==JSON.stringify(value))next[field]=value;
+    }
+    if(Array.isArray(r.inputs)){
+     next.inputs=Array.isArray(prior.inputs)?prior.inputs.slice():r.inputs.slice();
+     r.inputs.forEach((value,index)=>{
+      if(value!==(observed.inputs?.[index]??''))next.inputs[index]=value;
+     });
+    }
+    const previousCount=Math.max(Number(prior.attempts)||0,Number(observed.attempts)||0);
+    const added=Math.max(0,(Number(r.attempts)||0)-(Number(observed.attempts)||0));
+    const earned=r.first===true && (observed.first===true||(!prior.help&&previousCount===0&&added===1));
+    r.attempts=previousCount+added;
+    r.help=!!(r.help||prior.help);r.correct=r.correct===true||prior.correct===true;r.first=prior.first===true||earned;
+    Object.assign(next,{attempts:r.attempts,help:r.help,first:r.first,correct:r.correct});
+    records[recordId]=next;
+    localStorage.setItem(key,JSON.stringify(records));
+    observed=JSON.parse(JSON.stringify(r));
+   }catch(_){storageOK=false;const note=main.querySelector('[data-oc-storage]');if(note)note.hidden=false;}
+  }
   if(!r.viewed){r.viewed=true;persist();}
   function connections(){
    if((!r.correct&&!r.attempts)||!relatedPractice)return '';
@@ -360,7 +436,13 @@
    const wrong=numericErrors(t,inputs.map(el=>el.value));
    if(wrong===null){feedback.textContent='Заполните все поля числами. Это не математическая попытка.';return;}
    r.attempts=(Number(r.attempts)||0)+1;
-   if(!wrong.length){r.correct=true;if(!guided&&!r.help&&r.attempts===1)r.first=true;persist();feedback.innerHTML='<p class="complete">Числовые ответы верны. '+(r.first?'Первая самостоятельная попытка.':'Условие решено с опорой или после исправления.')+'</p><p>Сверьте обоснование: модель, допустимость, доказательство глобального оптимума, достижимость и ответ. Оно не проверяется автоматически.</p>'+(fresh(s)>=0?link(href(s.id,fresh(s)),'Другое условие без подсказки','button'):link(route,'Вернуться к маршруту','button'));}
+   if(!wrong.length){
+    r.correct=true;if(!guided&&!r.help&&r.attempts===1)r.first=true;
+    persist();
+    try{localStorage.setItem(reviewPrefix+recordId,String(Date.now()));}
+    catch(_){const note=main.querySelector('[data-oc-storage]');if(note)note.hidden=false;}
+    const outcome=r.first?(r.attempts===1&&!r.help?'Первая самостоятельная попытка.':'Это повтор. Прежний самостоятельный результат сохранён.'):'Условие решено с опорой или после исправления.';
+    feedback.innerHTML='<p class="complete">Числовые ответы верны. '+outcome+'</p><p>Сверьте обоснование: модель, допустимость, доказательство глобального оптимума, достижимость и ответ. Оно не проверяется автоматически.</p>'+(fresh(s)>=0?link(href(s.id,fresh(s)),'Другое условие без подсказки','button'):link(route,'Вернуться к маршруту','button'));}
    else{persist();const ids=[...new Set(wrong.map(f=>f.repair))];feedback.innerHTML='<p>Проверьте поля: '+wrong.map(f=>esc(f.label)).join('; ')+'.</p><p>Отработайте нужный навык, затем вернитесь к условию:</p><div class="actions">'+ids.map(id=>{const repair=index.get(id);return link(href(id,0),'Разобрать пример: '+repair.title)+repair.links.slice(0,1).map(([title,url])=>link(url,'Вспомнить: '+title)).join('');}).join('')+'</div>';}
    main.querySelector('#oc-connections').innerHTML=connections();removeRepeatedNext();
   };

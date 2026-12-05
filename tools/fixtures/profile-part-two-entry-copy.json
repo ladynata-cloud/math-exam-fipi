@@ -1,0 +1,422 @@
+[
+  [
+    "numbers-counterexample-1",
+    "steps.0.prompt",
+    "Какой наименьший положительный остаток n даёт n + 1 ≡ 0 по модулю 3?"
+  ],
+  [
+    "numbers-counterexample-2",
+    "steps.0.prompt",
+    "Какой наименьший положительный остаток n даёт n + 1 ≡ 0 по модулю 5?"
+  ],
+  [
+    "numbers-counterexample-3",
+    "steps.0.prompt",
+    "Какой наименьший положительный остаток n даёт n + 1 ≡ 0 по модулю 7?"
+  ],
+  [
+    "numbers-counterexample-4",
+    "steps.0.prompt",
+    "Какой наименьший положительный остаток n даёт n + 1 ≡ 0 по модулю 11?"
+  ],
+  [
+    "numbers-counterexample-5",
+    "steps.0.prompt",
+    "Какой наименьший положительный остаток n даёт n + 1 ≡ 0 по модулю 13?"
+  ],
+  [
+    "numbers-counterexample-6",
+    "steps.0.prompt",
+    "Какой наименьший положительный остаток n даёт n + 1 ≡ 0 по модулю 17?"
+  ],
+  [
+    "p14-circle-selection-1",
+    "steps.0.prompt",
+    "Острому опорному углу соответствует α = qπ. Найдите q."
+  ],
+  [
+    "p14-circle-selection-2",
+    "steps.0.prompt",
+    "Острому опорному углу соответствует α = qπ. Найдите q."
+  ],
+  [
+    "p14-circle-selection-3",
+    "steps.0.prompt",
+    "Острому опорному углу соответствует α = qπ. Найдите q."
+  ],
+  [
+    "p14-circle-selection-4",
+    "steps.0.prompt",
+    "Острому опорному углу соответствует α = qπ. Найдите q."
+  ],
+  [
+    "p14-circle-selection-5",
+    "steps.0.prompt",
+    "Острому опорному углу соответствует α = qπ. Найдите q."
+  ],
+  [
+    "p14-circle-selection-6",
+    "steps.0.prompt",
+    "Острому опорному углу соответствует α = qπ. Найдите q."
+  ],
+  [
+    "p14-log-domain-1",
+    "steps.0.prompt",
+    "ОДЗ имеет вид x > d. Найдите d."
+  ],
+  [
+    "p14-log-domain-2",
+    "steps.0.prompt",
+    "ОДЗ имеет вид x > d. Найдите d."
+  ],
+  [
+    "p14-log-domain-3",
+    "steps.0.prompt",
+    "ОДЗ имеет вид x > d. Найдите d."
+  ],
+  [
+    "p14-log-domain-4",
+    "steps.0.prompt",
+    "ОДЗ имеет вид x > d. Найдите d."
+  ],
+  [
+    "p14-log-domain-5",
+    "steps.0.prompt",
+    "ОДЗ имеет вид x > d. Найдите d."
+  ],
+  [
+    "p14-log-domain-6",
+    "steps.0.prompt",
+    "ОДЗ имеет вид x > d. Найдите d."
+  ],
+  [
+    "p16-exponential-interval-1",
+    "steps.0.prompt",
+    "Меньший корень многочлена от t = (2)ˣ."
+  ],
+  [
+    "p16-exponential-interval-2",
+    "steps.0.prompt",
+    "Меньший корень многочлена от t = (3)ˣ."
+  ],
+  [
+    "p16-exponential-interval-3",
+    "steps.0.prompt",
+    "Меньший корень многочлена от t = (2)ˣ."
+  ],
+  [
+    "p16-exponential-interval-4",
+    "steps.0.prompt",
+    "Меньший корень многочлена от t = (2)ˣ."
+  ],
+  [
+    "p16-exponential-interval-5",
+    "steps.0.prompt",
+    "Меньший корень многочлена от t = (1/2)ˣ."
+  ],
+  [
+    "p16-exponential-interval-6",
+    "steps.0.prompt",
+    "Меньший корень многочлена от t = (3)ˣ."
+  ],
+  [
+    "p16-fixed-log-1",
+    "steps.0.prompt",
+    "Нуль числителя, исключённый из ОДЗ логарифма."
+  ],
+  [
+    "p16-fixed-log-2",
+    "steps.0.prompt",
+    "Нуль числителя, исключённый из ОДЗ логарифма."
+  ],
+  [
+    "p16-fixed-log-3",
+    "steps.0.prompt",
+    "Нуль числителя, исключённый из ОДЗ логарифма."
+  ],
+  [
+    "p16-fixed-log-4",
+    "steps.0.prompt",
+    "Нуль числителя, исключённый из ОДЗ логарифма."
+  ],
+  [
+    "p16-fixed-log-5",
+    "steps.0.prompt",
+    "Нуль числителя, исключённый из ОДЗ логарифма."
+  ],
+  [
+    "p16-fixed-log-6",
+    "steps.0.prompt",
+    "Нуль числителя, исключённый из ОДЗ логарифма."
+  ],
+  [
+    "p16-variable-base-1",
+    "steps.0.prompt",
+    "Основание равно 1 при каком x?"
+  ],
+  [
+    "p16-variable-base-2",
+    "steps.0.prompt",
+    "Основание равно 1 при каком x?"
+  ],
+  [
+    "p16-variable-base-3",
+    "steps.0.prompt",
+    "Основание равно 1 при каком x?"
+  ],
+  [
+    "p16-variable-base-4",
+    "steps.0.prompt",
+    "Основание равно 1 при каком x?"
+  ],
+  [
+    "p16-variable-base-5",
+    "steps.0.prompt",
+    "Основание равно 1 при каком x?"
+  ],
+  [
+    "p16-variable-base-6",
+    "steps.0.prompt",
+    "Основание равно 1 при каком x?"
+  ],
+  [
+    "p2-15-dihedral-1",
+    "prompt",
+    "В правильной четырёхугольной пирамиде SABCD сторона основания равна 8, высота SO=3. M — середина AB. а) Докажите, что ∠SMO — линейный угол двугранного угла между (SAB) и (ABCD) внутри пирамиды. б) Найдите его тангенс."
+  ],
+  [
+    "p2-15-dihedral-2",
+    "prompt",
+    "В правильной четырёхугольной пирамиде SABCD сторона основания равна 6, высота SO=4. M — середина AB. а) Докажите, что ∠SMO — линейный угол двугранного угла между (SAB) и (ABCD) внутри пирамиды. б) Найдите его тангенс."
+  ],
+  [
+    "p2-15-dihedral-3",
+    "prompt",
+    "В правильной четырёхугольной пирамиде SABCD сторона основания равна 10, высота SO=6. M — середина AB. а) Докажите, что ∠SMO — линейный угол двугранного угла между (SAB) и (ABCD) внутри пирамиды. б) Найдите его тангенс."
+  ],
+  [
+    "p2-15-dihedral-4",
+    "prompt",
+    "В правильной четырёхугольной пирамиде SABCD сторона основания равна 12, высота SO=5. M — середина AB. а) Докажите, что ∠SMO — линейный угол двугранного угла между (SAB) и (ABCD) внутри пирамиды. б) Найдите его тангенс."
+  ],
+  [
+    "p2-15-dihedral-5",
+    "prompt",
+    "В правильной четырёхугольной пирамиде SABCD сторона основания равна 14, высота SO=9. M — середина AB. а) Докажите, что ∠SMO — линейный угол двугранного угла между (SAB) и (ABCD) внутри пирамиды. б) Найдите его тангенс."
+  ],
+  [
+    "p2-15-dihedral-6",
+    "prompt",
+    "В правильной четырёхугольной пирамиде SABCD сторона основания равна 16, высота SO=6. M — середина AB. а) Докажите, что ∠SMO — линейный угол двугранного угла между (SAB) и (ABCD) внутри пирамиды. б) Найдите его тангенс."
+  ],
+  [
+    "p2-15-distance-1",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-15-distance-1",
+    "prompt",
+    "Рёбра AB, AC и AS тетраэдра SABC попарно перпендикулярны; AB=3, AC=4, AS=6. а) Введите координаты и докажите, что плоскость BCS имеет уравнение 24x+18y+12z=72. б) Найдите расстояние от A до (BCS)."
+  ],
+  [
+    "p2-15-distance-2",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-15-distance-2",
+    "prompt",
+    "Рёбра AB, AC и AS тетраэдра SABC попарно перпендикулярны; AB=4, AC=6, AS=12. а) Введите координаты и докажите, что плоскость BCS имеет уравнение 72x+48y+24z=288. б) Найдите расстояние от A до (BCS)."
+  ],
+  [
+    "p2-15-distance-3",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-15-distance-3",
+    "prompt",
+    "Рёбра AB, AC и AS тетраэдра SABC попарно перпендикулярны; AB=6, AC=8, AS=3. а) Введите координаты и докажите, что плоскость BCS имеет уравнение 24x+18y+48z=144. б) Найдите расстояние от A до (BCS)."
+  ],
+  [
+    "p2-15-distance-4",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-15-distance-4",
+    "prompt",
+    "Рёбра AB, AC и AS тетраэдра SABC попарно перпендикулярны; AB=2, AC=3, AS=6. а) Введите координаты и докажите, что плоскость BCS имеет уравнение 18x+12y+6z=36. б) Найдите расстояние от A до (BCS)."
+  ],
+  [
+    "p2-15-distance-5",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-15-distance-5",
+    "prompt",
+    "Рёбра AB, AC и AS тетраэдра SABC попарно перпендикулярны; AB=5, AC=10, AS=10. а) Введите координаты и докажите, что плоскость BCS имеет уравнение 100x+50y+50z=500. б) Найдите расстояние от A до (BCS)."
+  ],
+  [
+    "p2-15-distance-6",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-15-distance-6",
+    "prompt",
+    "Рёбра AB, AC и AS тетраэдра SABC попарно перпендикулярны; AB=6, AC=9, AS=18. а) Введите координаты и докажите, что плоскость BCS имеет уравнение 162x+108y+54z=972. б) Найдите расстояние от A до (BCS)."
+  ],
+  [
+    "p2-18-bisector-1",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-18-bisector-2",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-18-bisector-3",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-18-bisector-4",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-18-bisector-5",
+    "entryCondition",
+    null
+  ],
+  [
+    "p2-18-bisector-6",
+    "entryCondition",
+    null
+  ],
+  [
+    "param-hole-1",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-hole-2",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-hole-3",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-hole-4",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-hole-5",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-hole-6",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-modules-1",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-modules-2",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-modules-3",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-modules-4",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-modules-5",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-modules-6",
+    "diagramIsEntryHint",
+    null
+  ],
+  [
+    "param-tangent-1",
+    "entryCondition",
+    null
+  ],
+  [
+    "param-tangent-1",
+    "steps.0.hint",
+    "В уравнении x² + y² = R² справа записан квадрат радиуса."
+  ],
+  [
+    "param-tangent-2",
+    "entryCondition",
+    null
+  ],
+  [
+    "param-tangent-2",
+    "steps.0.hint",
+    "В уравнении x² + y² = R² справа записан квадрат радиуса."
+  ],
+  [
+    "param-tangent-3",
+    "entryCondition",
+    null
+  ],
+  [
+    "param-tangent-3",
+    "steps.0.hint",
+    "В уравнении x² + y² = R² справа записан квадрат радиуса."
+  ],
+  [
+    "param-tangent-4",
+    "entryCondition",
+    null
+  ],
+  [
+    "param-tangent-4",
+    "steps.0.hint",
+    "В уравнении x² + y² = R² справа записан квадрат радиуса."
+  ],
+  [
+    "param-tangent-5",
+    "entryCondition",
+    null
+  ],
+  [
+    "param-tangent-5",
+    "steps.0.hint",
+    "В уравнении x² + y² = R² справа записан квадрат радиуса."
+  ],
+  [
+    "param-tangent-6",
+    "entryCondition",
+    null
+  ],
+  [
+    "param-tangent-6",
+    "steps.0.hint",
+    "В уравнении x² + y² = R² справа записан квадрат радиуса."
+  ]
+]

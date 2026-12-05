@@ -717,3 +717,31 @@ test('stereometry map does not label a used independent condition as new',async(
   assert.doesNotMatch(card.textContent,/Новое условие без подсказок/);
  }finally{w.close();}
 });
+
+test('a dated successful final survives bounded history, legacy reads, later edits and duplicate submissions',async t=>{
+ const oldDate=Date.UTC(2026,8,7),day=86400000;
+ t.mock.timers.enable({apis:['Date'],now:oldDate+10*day});
+ const storage=memory(),state=api.create(storage),id='archive-one',key=api.PREFIX+id;
+ const old=state.read(id);delete old.lastCorrectFinalAt;
+ const submission=(at,kind,correct)=>({id:String(at),kind,answers:['1'],correct,helped:false,at});
+ old.attempts=[submission(oldDate-1,'final',false),submission(oldDate,'final',true),submission(oldDate+day,'step',true)];
+ Object.assign(old,{attemptCount:3,completed:true,wrong:1,updatedAt:oldDate+9*day});
+ const serialized=JSON.stringify(old);storage.setItem(key,serialized);
+ assert.equal(state.read(id).lastCorrectFinalAt,oldDate);
+ assert.equal(storage.getItem(key),serialized,'opening the map does not rewrite older work');
+ await state.patch(id,r=>{r.drafts.proof='Поздний комментарий';});
+ assert.equal(JSON.parse(storage.getItem(key)).lastCorrectFinalAt,oldDate);
+ const attempt=correct=>state.attempt(id,{kind:'final',answers:[correct?'1':'0'],correct,mode:'independent',openFinal:true,saveFinalDraft:true});
+ for(let i=0;i<61;i++)await attempt(false);
+ let saved=api.create(storage).read(id);
+ assert.equal(saved.attempts.length,60);assert(!saved.attempts.some(a=>a.kind==='final'&&a.correct));
+ assert.equal(saved.lastCorrectFinalAt,oldDate);assert.equal(saved.attemptCount,64);
+ const later=oldDate+20*day;t.mock.timers.setTime(later);await attempt(true);
+ t.mock.timers.setTime(later+day);await attempt(true);
+ saved=api.create(storage).read(id);
+ assert.equal(saved.lastCorrectFinalAt,later);assert.equal(saved.attempts.at(-1).at,later);assert.equal(saved.attemptCount,65);
+ // If the only success had already left an old trace, completion or edit times cannot recover its date.
+ const lost={...old,taskId:'archive-lost',attempts:[submission(oldDate+day,'step',true)]};
+ storage.setItem(api.PREFIX+'archive-lost',JSON.stringify(lost));
+ assert.equal(state.read('archive-lost').lastCorrectFinalAt,0);
+});

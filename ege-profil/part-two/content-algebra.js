@@ -23,7 +23,7 @@
   function circle(level,axis){
     const horizontal=axis==='sin',p=120-80*level;
     const x=120+80*level;
-    return `<svg viewBox="0 0 300 240" role="img" aria-label="Единичная окружность и ${horizontal?'горизонтальная':'вертикальная'} прямая заданного уровня"><circle cx="120" cy="120" r="80" fill="none" stroke="#176451" stroke-width="2"/><path d="M15 120H225M120 15V225" stroke="#73877f"/><text x="229" y="125">x</text><text x="126" y="18">y</text><text x="207" y="138">1</text><text x="126" y="41">1</text><line x1="${horizontal?20:x}" y1="${horizontal?p:20}" x2="${horizontal?220:x}" y2="${horizontal?p:220}" stroke="#a54721" stroke-width="2"/><text x="12" y="235">Уровень дан в условии; углы найдите точно.</text></svg>`;
+    return `<svg viewBox="0 0 300 270" role="img" aria-label="Единичная окружность и ${horizontal?'горизонтальная':'вертикальная'} прямая заданного уровня"><circle cx="120" cy="120" r="80" fill="none" stroke="#176451" stroke-width="2"/><path d="M15 120H225M120 15V225" stroke="#73877f"/><text x="229" y="125">x</text><text x="126" y="18">y</text><text x="207" y="138">1</text><text x="126" y="41">1</text><line x1="${horizontal?20:x}" y1="${horizontal?p:20}" x2="${horizontal?220:x}" y2="${horizontal?p:220}" stroke="#a54721" stroke-width="2"/><text><tspan x="12" y="239">Уровень дан в условии; </tspan><tspan x="12" y="260">углы найдите точно.</tspan></text></svg>`;
   }
 
   lessons.push(lesson('p14-circle-selection',14,'Тригонометрическое уравнение и отбор корней',

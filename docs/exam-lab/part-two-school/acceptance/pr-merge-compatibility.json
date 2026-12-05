@@ -32,12 +32,13 @@
   {
     "pr": 962,
     "main": "49493a3675296c3f257c5bc42cafac58b5f8e815",
-    "head": "815f34a35e4cdd501bdea2d5a87f5dc13b9bf243",
-    "merge_base": "58f02857157de98a0322d472b901c87c0718896c",
+    "head": "20c832f87d50b67c5df3290abe792c0e4a1e8b0c",
+    "merge_base": "49493a3675296c3f257c5bc42cafac58b5f8e815",
     "clean": true,
     "result": [
       "2a80f07d9589fd72e7763221c47939c5afdbc132"
-    ]
+    ],
+    "previous_head": "815f34a35e4cdd501bdea2d5a87f5dc13b9bf243"
   },
   {
     "pr": 963,

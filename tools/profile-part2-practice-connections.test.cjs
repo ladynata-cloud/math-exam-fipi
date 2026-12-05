@@ -21,12 +21,17 @@ for (const name of ['transfer-practice-data.js', 'transfer-practice.js']) {
 const transfer = scope.window.ProfilePartTwoTransfer;
 const withoutCards = transfer.createConnections(lessons, optimal, null);
 const course = transfer.createConnections(lessons, optimal);
-const cases = [
+const representativeCases = [
   ['p14-circle-selection-4', 'independent'], ['p2-15-section-volume-1', 'guided'],
   ['p16-variable-base-1', 'guided'], ['h12-monthly-balance-1', 'guided'],
   ['p2-18-altitude-1', 'guided'], ['param-modules-1', 'guided'],
   ['numbers-extremum-1', 'guided'], ['optimal-choice/integer/2', 'optimal']
 ];
+const fullBank = process.env.SCHOOL_ALL_CONNECTIONS === '1';
+const cases = fullBank ? [
+  ...lessons.flatMap(lesson => lesson.tasks.map((task, index) => [task.id, index < 3 ? 'guided' : 'independent'])),
+  ...optimal.stations.flatMap(station => station.tasks.map((_, index) => ['optimal-choice/' + station.id + '/' + (index + 1), 'optimal']))
+] : representativeCases;
 const pairs = new Set(['p14-trig-factors', 'p2-15-section-volume', 'p16-cancelled-hole', 'oc/integer',
   'p2-18-altitude', 'param-modules', 'numbers-extremum']);
 
@@ -142,14 +147,29 @@ async function exercise(page, base, id, mode) {
   const proof = page.locator(special ? '#oc-proof' : '#proof-draft');
   const note = 'Моя исходная запись ' + id;
   await proof.fill(note);
-  const answers = await page.evaluate(({id, special}) => {
+  const answers = await page.evaluate(({id, special, mode}) => {
     if (special) {
       const [,station,number] = id.split('/');
       return ProfileOptimalChoice.stations.find(s => s.id === station).tasks[Number(number)-1].fields.map(f => String(f.answer));
     }
     if (id === 'p14-circle-selection-4') return ['x=2pi/3+2pi*k; x=4pi/3+2pi*k', '4pi/3; 2pi/3'];
-    return ProfilePartTwoApp.byTask.get(id).task.final.map(field => String(field.answers[0]));
-  }, {id, special});
+    const {lesson, task, index} = ProfilePartTwoApp.byTask.get(id);
+    const equation = ProfileEquationFields.forTask(lesson, task, mode, index >= 3);
+    if (equation) {
+      const model = equation.answer;
+      if (model.type === 'finite-rational') return [model.finite.join('; ') || '∅'];
+      const radians = coefficient => {
+        const [n, d] = String(coefficient).split('/');
+        if (n === '0') return '0';
+        const prefix = n === '1' ? '' : n === '-1' ? '-' : n;
+        return prefix + 'pi' + (d ? '/' + d : '');
+      };
+      const families = model.general.map(([origin, period]) => 'x=' + radians(origin) + '+' + radians(period) + '*k');
+      return [families.join('; '), model.finite.map(radians).join('; ') || '∅'];
+    }
+    if (mode === 'independent' && index >= 3 && task.independentFinal) return [String(task.independentFinal.answers[0])];
+    return task.final.map(field => String(field.answers[0]));
+  }, {id, special, mode});
   if (special || id === 'p14-circle-selection-4' || id === 'h12-monthly-balance-1') {
     const wrong = id === 'p14-circle-selection-4' ? ['x=pi*k','0'] : answers.map(() => '99999');
     for (let i = 0; i < wrong.length; i++) await page.locator((special ? '#oc-' : '#final-') + i).fill(wrong[i]);
@@ -170,12 +190,22 @@ async function exercise(page, base, id, mode) {
   assert(await panel.evaluate(el => el.open), id);
   const near = panel.locator('[data-practice-link=near]');
   const changed = panel.locator('[data-practice-link=changed]');
+  await page.keyboard.press('Tab');
+  assert(await near.evaluate(el => document.activeElement === el), 'first link follows the summary');
+  await page.keyboard.press('Tab');
+  assert(await changed.evaluate(el => document.activeElement === el), 'both links can receive native focus');
+  await page.keyboard.press('Shift+Tab');
+  assert(await near.evaluate(el => document.activeElement === el));
   const nearHash = await near.getAttribute('href');
   const changedHash = await changed.getAttribute('href');
   assert.notEqual(nearHash, changedHash);
   const primary = special ? '#oc-feedback a' : '#completion > .actions a';
   assert(!(await page.locator(primary).evaluateAll(links => links.map(link => link.getAttribute('href')))).includes(nearHash), id);
-  assert(!/новое|новая/i.test(await panel.innerText()));
+  const modes = await panel.locator('li small').allTextContents();
+  assert.equal(modes.length, 2, id);
+  for (const label of modes) {
+    assert.match(label, /^(Самостоятельный режим|С опорой|Проба с изменением|Без пошагового разбора)( · уже открывалось)?$/, id);
+  }
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await near.press('Enter');
   await page.waitForURL(base + nearHash);
@@ -185,7 +215,11 @@ async function exercise(page, base, id, mode) {
   await panel.waitFor();
   assert.equal(await proof.inputValue(), note);
   await summary.press('Enter');
-  if (await near.getAttribute('href') === nearHash) assert.match(await near.locator('..').innerText(), /уже открывалось/);
+  if (await near.getAttribute('href') === nearHash) {
+    const caption = await near.locator('..').innerText();
+    assert.match(caption,/уже открывалось/);
+    assert.doesNotMatch(caption,/Самостоятельный режим/);
+  }
   await changed.press('Enter');
   await page.waitForURL(base + changedHash);
   await mounted(page, changedHash);
@@ -197,7 +231,7 @@ async function exercise(page, base, id, mode) {
 
 test('seven numbered directions and the dedicated optimal-choice school after a real submitted answer', {
   skip: !(process.env.CI || process.env.SCHOOL_ROUTE_BROWSER === '1') && 'set SCHOOL_ROUTE_BROWSER=1 for Chromium',
-  timeout: 240000
+  timeout: fullBank ? 2400000 : 240000
 }, async t => {
   const {chromium} = require('playwright');
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args:['--no-sandbox']});
@@ -223,7 +257,16 @@ test('seven numbered directions and the dedicated optimal-choice school after a 
       page.setDefaultTimeout(6000);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      for (const [id, mode] of cases) await exercise(page, base, id, mode);
+      for (const [id, mode] of cases) {
+        if (fullBank) {
+          // A new learner for each route, including page-local view history.
+          await page.goto(base);
+          await page.evaluate(() => localStorage.clear());
+          await page.reload();
+        }
+        await exercise(page, base, id, mode);
+      }
+      if (fullBank) t.diagnostic(cases.length + ' learner routes validated for ' + format + ' at ' + width + 'px');
       assert.deepEqual(errors, []);
     } finally { await context.close(); }
   });

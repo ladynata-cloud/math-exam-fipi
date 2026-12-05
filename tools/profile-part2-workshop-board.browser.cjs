@@ -138,6 +138,40 @@ async function switchControl(teacher,holder){
   await holder.waitForFunction(()=>document.body.classList.contains('control-owner'));
   await teacher.locator('#sharePanel [data-close-panel]').click();
 }
+async function checkRoomDialogFocus(parallel,other,link,origin){
+  for(const button of await parallel.locator('[data-open-panel]').all()){
+    const panelId=await button.getAttribute('data-open-panel');
+    await button.click();
+    const panel=parallel.locator('#'+panelId);
+    await panel.waitFor({state:'visible'});
+    await parallel.keyboard.press('Escape');
+    await panel.waitFor({state:'hidden'});
+    assert(await button.evaluate(el=>document.activeElement===el),'Escape restores '+panelId+' opener');
+  }
+  await parallel.context().grantPermissions(['clipboard-read','clipboard-write'],{origin});
+  await parallel.locator('#openShare').click();
+  await parallel.locator('#copyStudentLink').click();
+  await checkText(parallel,'#studentLinkFeedback','Ссылка скопирована');
+  assert.equal(await parallel.evaluate(()=>navigator.clipboard.readText()),link);
+  await parallel.locator('#sharePanel [data-close-panel]').click();
+  assert(await parallel.locator('#openShare').evaluate(el=>document.activeElement===el),'normal close after copying restores opener');
+  // Keyboard users can enter the trainer after dialog.close() returns and
+  // before the queued close event runs. That event must preserve their focus.
+  await parallel.locator('#openShare').click();
+  await parallel.evaluate(()=>new Promise(resolve=>{
+    const panel=document.getElementById('sharePanel');
+    const close=panel.querySelector('[data-close-panel]');
+    close.addEventListener('click',()=>{
+      document.getElementById('trainerFrame').contentDocument.getElementById('compare-toggle').focus();
+    },{once:true});
+    panel.addEventListener('close',resolve,{once:true});
+    close.click();
+  }));
+  assert(await other.locator('#compare-toggle').evaluate(button=>button===document.activeElement&&document.hasFocus()),
+    'closing the share panel must preserve keyboard focus inside the trainer');
+  await parallel.keyboard.press('Enter');
+  await other.locator('#argument-toggle').press('Enter');
+}
 async function argumentExercises(client,origin,serverOrigin){
   const cases=require('./fixtures/profile-part2-argument-cases.cjs');
   const teacher=await client(),student=await client();
@@ -194,7 +228,21 @@ async function argumentExercises(client,origin,serverOrigin){
     const summary=await t.locator('#argument-history').innerText();
     assert.match(summary,new RegExp('Последняя попытка. Ученик.*'+(earlyHint||number===13||requestBreakdown?'с помощью':'без подсказки')));
     assert.equal(await teacher.evaluate(()=>window.workshopMessages),teacherEcho);
-    assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    const widths=await s.evaluate(()=>{
+      const root=document.documentElement,original=root.style.fontFamily;
+      try{
+        return [original,'"DejaVu Sans", system-ui, sans-serif'].map(font=>{
+          root.style.fontFamily=font;
+          const range=document.createRange();range.selectNodeContents(document.querySelector('#common > h2'));
+          return {font:font||'default',viewport:innerWidth,scroll:root.scrollWidth,
+            headingRight:Math.max(...Array.from(range.getClientRects(),rect=>rect.right))};
+        });
+      }finally{root.style.fontFamily=original;}
+    });
+    for(const width of widths){
+      assert(width.scroll<=width.viewport+1&&width.headingRight<=width.viewport+1,
+        'room argument №'+number+' horizontal layout '+JSON.stringify(width));
+    }
     if(index===0||number===19){
       await student.reload();s=await frame(student);await checkText(s,'#argument-history','Обе части верны');
       assert.equal(await s.locator('#argument-history').innerText(),summary);
@@ -212,7 +260,10 @@ async function argumentExercises(client,origin,serverOrigin){
     await checkText(s,'#argument-history','Обе части верны');
   }
   const last=cases.at(-1),parallel=await client(),otherLink=await makeRoom(parallel,origin,serverOrigin,'#task/'+last[1]);
-  const other=await frame(parallel);await other.locator('#compare-toggle').press('Enter');await other.locator('#argument-toggle').press('Enter');
+  const other=await frame(parallel);
+  await valueAt(other,'#task',last[1]);
+  assert.equal(await other.locator('#compare-toggle').getAttribute('aria-expanded'),'false');
+  await checkRoomDialogFocus(parallel,other,otherLink,origin);
   assert.equal(await other.locator('#argument-history').innerText(),'');assert.equal(await witness(other).inputValue(),'');
   await witness(other).fill('777');await student.goto(otherLink);s=await frame(student);await valueAt(s,'#argument-value','777');
   assert.equal(await s.locator('#argument-history').innerText(),'');
