@@ -177,3 +177,39 @@ for(const t of tasks.filter(t=>t.meta.kind==='cancelled-inequality'))test(`${t.i
     assert.equal(actual,expected,`${t.id} x=${x}`);
   }
 });
+
+test('independent inequalities require the entire set, including isolated points and excluded boundaries', () => {
+  const { openAnswer } = require('../ege-profil/part-two/state.js');
+  const cases = {
+    'p16-repeated-root': [
+      ['(1; ∞) ∪ {-1} ∪ (-∞; -4]', '(-∞; -4] ∪ (1; ∞)'],
+      ['(-∞; 2] ∪ {4} ∪ (7; ∞)', '(-∞; 2] ∪ {4} ∪ [7; ∞)'],
+      ['(-∞; -3] ∪ {2} ∪ (6; ∞)', '(-∞; -3) ∪ {2} ∪ (6; ∞)']
+    ],
+    'p16-exponential-interval': [
+      ['[-1; 2]', '(-1; 2]'], ['[-2; 1]', '[-1; 2]'], ['[-1; 1]', '[-1; 1)']
+    ],
+    'p16-fixed-log': [
+      ['(-∞; -1)', '(-∞; -1]'], ['(7; ∞)', '(-∞; 7)'], ['(-∞; -4)', '(-∞; -1)']
+    ],
+    'p16-variable-base': [
+      ['(3; ∞)', '[3; ∞)'], ['(0; ∞)', '[0; ∞)'], ['нет решений', '(2; ∞)']
+    ],
+    'p16-radical-inequality': [
+      ['(5; ∞)', '[5; ∞)'], ['[4; ∞)', '(4; ∞)'], ['(8; ∞)', '[8; ∞)']
+    ]
+  };
+  for (const [id, answers] of Object.entries(cases)) {
+    const lesson = lessons.find(item => item.id === id);
+    for (const [index, [correct, wrong]] of answers.entries()) {
+      const task = lesson.tasks[index + 3];
+      const field = task.independentFinal;
+      assert.equal(field.prompt, task.prompt.split('</b>.')[0] + '</b>.');
+      assert.equal(openAnswer(field, correct).correct, true, task.id);
+      assert.deepEqual(
+        [openAnswer(field, wrong).recognized, openAnswer(field, wrong).correct],
+        [true, false], task.id
+      );
+    }
+  }
+});
