@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
-      "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
+      "beforeSha256": "b9a087e46b5d1ebbaad83ac6bbc412668bdea09694c1b022fdd67752528b03cc",
+      "afterSha256": "9f864742776b43c7add8b0120ac60f582a03527af099299b14e3ff88dee27ff5",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "dece5996ae78dfadf27c5419736fbadbc5098d1e"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -7460,6 +7460,22 @@
         "sourceSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e"
       },
       "reason": "Return keyboard focus to the slider when the arrow button becomes disabled at a boundary.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "dece5996ae78dfadf27c5419736fbadbc5098d1e",
+      "task": "docs/tasks/PROFILE_OPTIMAL_CHOICE_SCHOOL_20261205.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
+        "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
+        "placement": "before-head-close",
+        "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      },
+      "reason": "Add optimal-choice script and update application version; all other source bytes and exact navigator includes preserved.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],

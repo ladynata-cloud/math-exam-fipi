@@ -138,3 +138,84 @@ test('legacy second-part routes retain their topics and show current labels with
   dom.window.close();
  }
 });
+
+
+test('optimal choice: all 48 author tasks have feasible verified optima and valid repair routes',()=>{
+ const oc=require('../ege-profil/part-two/optimal-choice.js');
+ const ids=new Set(oc.stations.map(s=>s.id));
+ assert.equal(ids.size,8);assert.equal(oc.stations.reduce((n,s)=>n+s.tasks.length,0),48);
+ const prompts=new Set();
+ for(const s of oc.stations){
+  for(const dep of s.prereq)assert.ok(ids.has(dep),dep);
+  for(const t of s.tasks){
+   assert.ok(!prompts.has(t.prompt),'duplicate prompt');prompts.add(t.prompt);
+   const a=t.fields.map(f=>f.answer),p=t.params;
+   assert.ok(t.hint&&t.proof&&a.every(Number.isFinite)&&t.fields.every(f=>ids.has(f.repair)));
+   if(t.kind==='model'){assert.deepEqual(a,[p.a*p.x*p.x+p.b*p.y*p.y,p.x+p.y,+(p.a*p.x*p.x+p.b*p.y*p.y<=p.B)]);}
+   if(t.kind==='fixed'||t.kind==='integer'){
+    const [x,y,C]=a;assert.equal(x+y,p.S);assert.ok(x>=0&&y>=0&&(p.cap==null||x<=p.cap));assert.equal(C,p.a*x*x+p.b*y*y);
+    const candidates=t.kind==='integer'?Array.from({length:p.S+1},(_,i)=>i):[0,p.S,p.b*p.S/(p.a+p.b),p.cap].filter(v=>v!=null&&v>=0&&v<=p.S&&(p.cap==null||v<=p.cap));
+    for(const v of candidates)assert.ok(p.a*v*v+p.b*(p.S-v)**2>=C-1e-8);
+   }
+   if(t.kind==='budget'){const [x,y,S]=a;assert.equal(x+y,S);assert.equal(p.a*x*x+p.b*y*y,p.B);assert.ok(Math.abs(S-Math.sqrt(p.B*(p.a+p.b)/(p.a*p.b)))<1e-8);}
+   if(t.kind==='linear'){const [x,y,S]=a;assert.equal(x,p.cap);assert.equal(x+y,S);assert.equal(p.a*x+p.b*y,p.B);assert.ok(p.b>p.a);assert.ok(Math.abs(S-(p.B+(p.b-p.a)*p.cap)/p.b)<1e-8);}
+   if(t.kind==='capBudget'){
+    const [x,y,S]=a;
+    assert.equal(x,p.cap);assert.equal(x+y,S);assert.equal(p.a*x*x+p.b*y*y,p.B);
+    assert.ok(p.a*x<p.b*y);assert.ok(p.b*S/(p.a+p.b)>p.cap);
+    const printedNumbers=(t.hint.match(/\d+(?:[.,]\d+)?/g)||[]).map(Number);
+    assert.ok(!printedNumbers.includes(S),'the opening hint must leave the maximum for the learner to derive');
+   }
+   if(t.kind==='integerBudget'){const [S,x,y,C]=a;assert.equal(x+y,S);assert.equal(C,p.a*x*x+p.b*y*y);assert.ok(C<=p.B);assert.equal(S,Math.floor(Math.sqrt(p.B*(p.a+p.b)/(p.a*p.b))+1e-10));for(let v=0;v<=S;v++)assert.ok(p.a*v*v+p.b*(S-v)**2>=C);}
+   if(t.kind==='payoff'){const [price,x,P]=a;assert.equal(P*p.n,p.I);assert.equal(price*x-p.a*x*x-p.b*x-p.c,P);assert.equal(price,p.b+2*p.a*x);}
+   if(t.kind==='timing'){const [best,n]=a;assert.equal(n,p.T-best);for(let v=1;v<=p.T;v++)if(v!==best)assert.ok(v*v*p.q**(p.T-v)<best*best*p.q**(p.T-best));}
+  }
+ }
+});
+test('optimal choice: three entrances, linked map, honest progress, saved proof and repair',async()=>{
+ for(const hash of ['map','fipi/2027/16','topic/optimization']){
+  const dom=await courseDOM(hash);assert.ok(dom.window.document.querySelector('#main a[href="#topic/optimal-choice"]'),hash);dom.window.close();
+ }
+ const dom=await courseDOM('topic/optimal-choice'),w=dom.window,d=w.document;
+ const oc=w.ProfileOptimalChoice;
+ assert.equal(d.querySelectorAll('.oc-map .task-link').length,8);
+ const go=async hash=>{w.location.hash=hash;await w.ProfilePartTwoApp.render();};
+ await go(oc.href('fixed',1));
+ assert.ok(d.querySelector('#oc-form'));assert.equal(d.querySelector('#oc-help').textContent,'');
+ const inputs=[...d.querySelectorAll('[data-oc-field]')];const t=oc.stations.find(s=>s.id==='fixed').tasks[1];
+ inputs.forEach((el,j)=>el.value=String(t.fields[j].answer));
+ d.querySelector('#oc-proof').value='Модель и доказательство записаны отдельно';
+ d.querySelector('#oc-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+ assert.match(d.querySelector('#oc-feedback').textContent,/Первая самостоятельная попытка/);
+ await go(oc.href('fixed'));assert.match(d.querySelector('#main').textContent,/самостоятельно/);
+ await go(oc.href('fixed',1));assert.equal(d.querySelector('#oc-proof').value,'Модель и доказательство записаны отдельно');
+ await go(oc.href('fixed',2));
+ d.querySelector('#oc-hint').click();
+ const inputs2=[...d.querySelectorAll('[data-oc-field]')];inputs2.forEach(el=>el.value='0');
+ d.querySelector('#oc-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+ assert.ok(d.querySelector('#oc-feedback a[href^="#topic/optimal-choice/"]'));
+ const t2=oc.stations.find(s=>s.id==='fixed').tasks[2];inputs2.forEach((el,j)=>el.value=String(t2.fields[j].answer));
+ d.querySelector('#oc-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+ assert.match(d.querySelector('#oc-feedback').textContent,/с опорой или после исправления/);
+ const data=JSON.parse(w.localStorage.getItem('mathexam:profile-optimal-choice:v1'));
+ assert.equal(data['fixed-2'].first,true);assert.equal(data['fixed-3'].first,false);assert.equal(data['fixed-3'].correct,true);
+ await go(oc.route);assert.match(d.querySelector('#main').textContent,/1 из 8 станций с завершённой числовой частью/);
+ dom.window.close();
+});
+
+test('optimal choice: first move and lab count as support; fresh conditions remain available',async()=>{
+ const dom=await courseDOM('topic/optimal-choice/fixed/4'),w=dom.window,d=w.document,oc=w.ProfileOptimalChoice;
+ try{
+  const t=oc.stations.find(s=>s.id==='fixed').tasks[3];
+  const move=d.querySelector('#oc-firstmove');assert.ok(move);move.open=true;
+  move.querySelector('[data-oc-move="1"]').click();
+  assert.match(move.querySelector('#oc-move-note').textContent,/Верно/);
+  const lab=d.querySelector('#oc-lab');assert.ok(lab);lab.open=true;
+  const range=lab.querySelector('input[type=range]');range.value='100';range.dispatchEvent(new w.Event('input',{bubbles:true}));assert.match(lab.querySelector('#oc-lab-out').textContent,/затраты/);
+  [...d.querySelectorAll('[data-oc-field]')].forEach((el,j)=>el.value=String(t.fields[j].answer));
+  d.querySelector('#oc-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+  const r=JSON.parse(w.localStorage.getItem('mathexam:profile-optimal-choice:v1'))['fixed-4'];
+  assert.equal(r.first,false);assert.equal(r.help,true);assert.equal(r.correct,true);
+  assert.ok(d.querySelector('#oc-feedback a[href="#topic/optimal-choice/fixed/2"]'));
+ }finally{w.close();}
+});

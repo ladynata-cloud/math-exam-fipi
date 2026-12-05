@@ -337,6 +337,78 @@
 
 
 
+<style data-inline-source="/ege-profil/part-two/radical-substitution.css">
+.j6-substitution .j6-equation {
+  font: 600 clamp(1.3rem, 4vw, 2rem)/1.3 "Cambria Math", Georgia, serif;
+  margin-block: 0.6rem;
+}
+
+.j6-substitution .j6-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.7rem;
+  margin-block: 0.7rem;
+}
+
+.j6-substitution .j6-numbers p,
+.j6-substitution .j6-numbers label {
+  border: 1px solid #a3c2b2;
+  border-radius: 0.6rem;
+  margin: 0;
+  padding: 0.65rem;
+}
+
+.j6-substitution input {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  margin-block-start: 0.25rem;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding: 0.35rem 0.55rem;
+  width: 100%;
+}
+
+.j6-substitution button {
+  border: 1px solid #526e63;
+  border-radius: 0.5rem;
+  background: #e9f2ed;
+  color: #182d22;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.35;
+  margin: 0.35rem 0;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  text-align: start;
+}
+
+.j6-substitution button:focus-visible,
+.j6-substitution input:focus-visible {
+  outline: 3px solid #216342;
+  outline-offset: 2px;
+}
+
+.j6-substitution .j6-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.j6-substitution [data-j6-status]:empty,
+.j6-substitution .j6-checked:empty {
+  margin: 0;
+}
+
+.j6-substitution [data-j6-hint] {
+  border-inline-start: 3px solid #668477;
+  padding-inline-start: 0.65rem;
+}
+
+</style>
+
+
+
 </head>
 <body>
 <a class="skip" href="#main">К заданию</a>
@@ -5794,6 +5866,225 @@ const api={create,valid,matches,openAnswer,recognize,canonical,summary,normalize
 })(globalThis);
 
 </script>
+<script data-inline-source="/ege-profil/part-two/optimal-choice.js">
+/* MathExam: авторская школа оптимального выбора, №16. Не меняет существующие задачи или ключи прогресса. */
+(function(root,factory){
+ 'use strict';
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.ProfileOptimalChoice=api;
+})(typeof globalThis==='object'?globalThis:this,function(){
+ 'use strict';
+ const route='#topic/optimal-choice', key='mathexam:profile-optimal-choice:v1';
+ const ext='/ege-profil/start/#lesson/';
+ const fields=(...entries)=>entries.map(([label,answer,repair])=>({label,answer,repair}));
+ const base=(a,b)=>'На двух предприятиях выпуск x и y единиц продукции требует соответственно x² и y² рабочих часов. Час труда стоит '+a+' и '+b+' денежных единиц. ';
+ const fixed=(a,b,k,cap=null)=>{
+  const S=(a+b)*k,x0=b*k,x=cap===null?x0:Math.min(x0,cap),y=S-x,C=a*x*x+b*y*y;
+  return {kind:'fixed',params:{a,b,S,cap},prompt:base(a,b)+'Заказ — ровно '+S+' единиц продукции. '+(cap===null?'':'Первое предприятие может выпустить не более '+cap+' единиц. ')+'Найдите распределение и минимальные затраты. Выпуск допускает дробные значения.',
+   fields:fields(['Выпуск первого предприятия',x,'fixed'],['Выпуск второго предприятия',y,'model'],['Минимальные затраты',C,cap===null?'fixed':'boundary']),
+   hint:'Пусть y = '+S+' − x. Найдите минимум C(x) = '+a+'x² + '+b+'('+S+' − x)² на допустимом промежутке.',
+   proof:'При x + y = '+S+' затраты C(x) = '+(a+b)+'(x − '+x0+')² + '+(a*b*(a+b)*k*k)+'. '+(cap!==null&&cap<x0?'Вершина вне допустимого промежутка [0; '+cap+']; квадрат минимален при x = '+cap+'.':'Вершина x = '+x0+' допустима.')+' При x = '+x+', y = '+y+' затраты равны '+C+'. Это достижимый минимум.'};
+ };
+ const budget=(a,b,k)=>{
+  const x=b*k,y=a*k,S=x+y,B=a*x*x+b*y*y;
+  return {kind:'budget',params:{a,b,B},prompt:base(a,b)+'Общий бюджет оплаты труда не более '+B+' денежных единиц. Какой наибольший суммарный выпуск возможен? Выпуск допускает дробные значения.',
+   fields:fields(['Выпуск первого предприятия',x,'fixed'],['Выпуск второго предприятия',y,'model'],['Наибольший общий выпуск',S,'budget']),
+   hint:'Обозначьте общий выпуск S = x + y. Найдите наименьшие затраты при фиксированном S; сравните их с бюджетом.',
+   proof:'При S = x + y имеем C = ('+a+' + '+b+')(x − '+b+'S/'+(a+b)+')² + '+(a*b)+'S²/'+(a+b)+'. Поэтому '+(a*b)+'S²/'+(a+b)+' ≤ '+B+', откуда S ≤ '+S+'. При x = '+x+', y = '+y+' бюджет равен '+B+' и выпуск равен '+S+'. Верхняя оценка достижима.'};
+ };
+ const integer=(a,b,S)=>{
+  const costs=Array.from({length:S+1},(_,x)=>a*x*x+b*(S-x)**2),C=Math.min(...costs),best=costs.map((v,i)=>v===C?i:-1).filter(i=>i>=0);
+  if(best.length!==1)throw Error('Задача должна иметь единственный целый оптимум');
+  const x=best[0],y=S-x,v=b*S/(a+b),lo=Math.floor(v),hi=Math.ceil(v);
+  return {kind:'integer',params:{a,b,S},prompt:base(a,b)+'Заказ — ровно '+S+' неделимых изделий. Как распределить выпуск между предприятиями, чтобы суммарные затраты были минимальны?',
+   fields:fields(['Целое количество на первом',x,'integer'],['Целое количество на втором',y,'model'],['Минимальные затраты',C,'integer']),
+   hint:'Сначала найдите вершину непрерывной параболы. Сравните допустимые целые по обе стороны вершины.',
+   proof:'C(x) = '+a+'x² + '+b+'('+S+' − x)², 0 ≤ x ≤ '+S+', x целое. Вершина x = '+(b*S)+'/'+(a+b)+'. Функция убывает до вершины и возрастает после неё. Сравним C('+lo+') = '+costs[lo]+' и C('+hi+') = '+costs[hi]+'. Минимум '+C+' достигается при x = '+x+', y = '+y+'.'};
+ };
+ const payoff=(a,b,c,k,n)=>{
+  const I=n*(a*k*k-c),p=b+2*a*k;
+  return {kind:'payoff',params:{a,b,c,k,n,I},prompt:'Строительство мастерской стоит '+I+' млн рублей. При выпуске x тыс. изделий за год расходы составляют '+a+'x² + '+b+'x + '+c+' млн рублей. Цена p тыс. рублей за изделие. Каждый год выбирается неотрицательный объём выпуска, максимизирующий прибыль. Найдите наименьшую цену для окупаемости за '+n+' лет и соответствующий выпуск. В модели цены и выпуск непрерывны, ежегодная прибыль одинакова.',
+   fields:fields(['Минимальная цена, тыс. руб.',p,'payoff'],['Выпуск, тыс. изделий',k,'fixed'],['Годовая прибыль, млн руб.',I/n,'payoff']),
+   hint:'Годовая прибыль P(x) = −'+a+'x² + (p − '+b+')x − '+c+'. Сначала найдите её максимум при фиксированной цене, затем потребуйте прибыль не менее '+I+'/'+n+'.',
+   proof:'Нужно Pmax ≥ '+I/n+'. При p ≤ '+b+' максимум на x = 0 равен −'+c+', этого недостаточно. При p > '+b+' максимум равен (p − '+b+')²/'+(4*a)+' − '+c+'. Условие окупаемости равносильно p ≥ '+p+'. При p = '+p+' максимум достигается при x = '+k+' и равен '+I/n+'; за '+n+' лет получим '+I+'.'};
+ };
+ const timing=(q,T)=>{
+  const values=Array.from({length:T},(_,i)=>(i+1)**2*q**(T-i-1)),best=values.indexOf(Math.max(...values))+1;
+  const pct=Math.round((q-1)*100);
+  if(best<=1||best>=T||Math.abs(values[best-1]-values[best-2])<1e-6||Math.abs(values[best-1]-values[best])<1e-6)throw Error('Нужен строгий внутренний максимум');
+  return {kind:'timing',params:{q,T},prompt:'В конце года t (1 ≤ t ≤ '+T+', t целое) стоимость пакета активов равна t² тыс. рублей. Владелец может продать пакет в конце любого из этих лет и разместить выручку на счёте под '+pct+'% годовых. Проценты начисляются в конце каждого следующего года. В конце какого года нужно продать пакет, чтобы к концу '+T+'-го года получить наибольшую сумму?',
+   fields:fields(['Год продажи',best,'timing'],['Количество начислений процентов',T-best,'model']),
+   hint:'Сравнивайте соседние значения F(t+1)/F(t) = ((t+1)/t)² / '+q+'. Это отношение строго убывает с ростом t.',
+   proof:'F(t) = t²·'+q+'^('+T+'−t). Отношение F(t+1)/F(t) = (1+1/t)²/'+q+' строго убывает. При t = '+(best-1)+' отношение больше 1; при t = '+best+' меньше 1. Значит, ряд сначала растёт, затем убывает, единственный максимум при продаже в конце '+best+'-го года. Начислений '+(T-best)+'.'};
+ };
+ const model=(a,b,x,y,B)=>({kind:'model',params:{a,b,x,y,B},prompt:base(a,b)+'На первом предприятии планируют выпустить '+x+' изделий, на втором '+y+'. Бюджет '+B+' денежных единиц. Запишите в черновике модель затрат и ограничение бюджета. Вычислите затраты и общий выпуск. В поле допустимости введите 1, если бюджет соблюдён, и 0, если превышен.',
+ fields:fields(['Суммарные затраты',a*x*x+b*y*y,'model'],['Общий выпуск',x+y,'model'],['Допустимость (1 или 0)',+(a*x*x+b*y*y<=B),'model']),
+ hint:'Рабочие часы — квадраты выпуска, а не сам выпуск. Сложите стоимость труда на обоих предприятиях.',
+ proof:'C = '+a+'·'+x+'² + '+b+'·'+y+'² = '+(a*x*x+b*y*y)+'. Общий выпуск '+(x+y)+'. Проверка ограничения C ≤ '+B+': '+(a*x*x+b*y*y<=B?'выполнено':'не выполнено')+'.'});
+
+ // Linear resource choice and budget with a binding capacity: contrasting models,
+ // not just rescaled quadratics. All fields have a unique, attainable answer.
+ const linear=(a,b,cap,d)=>{
+  const B=a*cap+b*d,S=cap+d;
+  if(!(a>0&&b>a&&cap>0&&d>0))throw Error('linear parameters');
+  return {kind:'linear',params:{a,b,cap,B},prompt:'На первом предприятии изготовление единицы продукции стоит '+a+' денежных единиц, на втором — '+b+'. Первое может изготовить не более '+cap+' единиц, второе не ограничено. Бюджет равен '+B+'. Найдите наибольший общий выпуск и распределение. Выпуск допускает дробные значения.',
+   fields:fields(['Выпуск первого предприятия',cap,'boundary'],['Выпуск второго предприятия',d,'model'],['Максимальный выпуск',S,'budget']),
+   hint:'Здесь затраты линейны. При S = x + y запишите C = '+b+'S − '+(b-a)+'x и используйте ограничение x ≤ '+cap+'.',
+   proof:'C = '+a+'x + '+b+'y = '+b+'S − '+(b-a)+'x ≥ '+b+'S − '+(b-a)*cap+'. Из C ≤ '+B+' следует S ≤ '+S+'. При x = '+cap+', y = '+d+' имеем C = '+B+'. Оценка достигается.'};
+ };
+ const capBudget=(a,b,cap,d)=>{
+  const B=a*cap*cap+b*d*d,S=cap+d;
+  if(!(a*cap<b*d))throw Error('capacity must bind');
+  return {kind:'capBudget',params:{a,b,cap,B},prompt:base(a,b)+'Бюджет не более '+B+' денежных единиц, первое предприятие выпускает не более '+cap+' единиц продукции. Найдите максимально возможный суммарный выпуск и распределение. Выпуск непрерывен.',
+   fields:fields(['Выпуск первого предприятия',cap,'boundary'],['Выпуск второго предприятия',d,'model'],['Наибольший общий выпуск',S,'budget']),
+   hint:'Обозначьте S = x + y. При фиксированном S найдите вершину параболы затрат по x. Сравните её с ограничением x ≤ '+cap+'. Когда минимум затрат достигается на границе мощности? Сопоставьте полученную оценку с бюджетом.',
+   proof:'При S ≥ '+S+' вершина C(x) = '+a+'x² + '+b+'(S−x)² находится правее '+cap+', поскольку '+b+'·'+S+'/'+(a+b)+' > '+cap+'. До границы затраты убывают. Поэтому C ≥ '+a+'·'+cap+'² + '+b+'(S−'+cap+')². Из бюджета получаем (S−'+cap+')² ≤ '+d*d+', а значит S ≤ '+S+'. Если S < '+S+', выпуск уже меньше. Распределение x = '+cap+', y = '+d+' допустимо и расходует ровно '+B+'.'};
+ };
+ const integerBudget=(a,b,B)=>{
+  const bound=Math.floor(Math.sqrt(B*(a+b)/(a*b))+1e-10), options=[];
+  for(let S=bound;S>=0;S--){
+   let vals=Array.from({length:S+1},(_,x)=>a*x*x+b*(S-x)**2),C=Math.min(...vals);
+   if(C>B)continue;
+   if(vals.filter(v=>v===C).length!==1)throw Error('integer budget tie');
+   let x=vals.indexOf(C),y=S-x;
+   options.push(S,x,y,C);
+   break;
+  }
+  const [S,x,y,C]=options;
+  const near=Math.floor(b*S/(a+b)),next=Math.ceil(b*S/(a+b));
+  const cost=v=>a*v*v+b*(S-v)**2;
+  if(S!==bound)throw Error('chosen budget must attain integer bound');
+  return {kind:'integerBudget',params:{a,b,B},prompt:base(a,b)+'Бюджет '+B+' денежных единиц, изделия неделимы. Найдите наибольшее суммарное число изделий. Среди распределений с максимальным выпуском найдите то, у которого затраты минимальны.',
+   fields:fields(['Максимальное целое число изделий',S,'integer'],['Выпуск первого предприятия',x,'fixed'],['Выпуск второго предприятия',y,'model'],['Минимальные затраты для этого выпуска',C,'integer']),
+   hint:'Сначала получите непрерывную верхнюю оценку для S = x + y: C ≥ '+a*b+'S²/'+(a+b)+'. Затем проверьте достижимость целого S и сравните соседние целые x около вершины.',
+   proof:'Пусть S = x + y. Выделим квадрат: C = '+(a+b)+'(x − '+b+'S/'+(a+b)+')² + '+a*b+'S²/'+(a+b)+'. Тогда '+a*b+'S²/'+(a+b)+' ≤ '+B+', откуда целое S ≤ '+bound+'. При x = '+x+', y = '+y+' имеем S = '+S+' и C = '+C+' ≤ '+B+'. Для этого выпуска квадрат минимален у ближайшего целого к вершине '+b*S+'/'+(a+b)+'. '+(near===next?'Сама вершина целая: x = '+near+'.':'Слева C('+near+') = '+cost(near)+', справа C('+next+') = '+cost(next)+'.')+' Поэтому единственное распределение с минимальными затратами: x = '+x+', y = '+y+'.'};
+ };
+ const stations=[
+  {id:'model',title:'1. Построить модель',short:'Перевести условие в формулы и ограничения.',prereq:[],links:[['Текстовые задачи','/ege-profil/start/#fipi/2027/10'],['Цена и прибыль','#lesson/model-revenue']],tasks:[model(2,3,6,4,120),model(3,5,4,3,90),model(4,7,5,2,128),model(2,5,7,3,140),model(3,4,5,5,174),model(1,6,8,2,88)]},
+  {id:'fixed',title:'2. Минимум затрат при заказе',short:'Исключить переменную, исследовать параболу.',prereq:['model'],links:[['Парабола',ext+'fn-parabola'],['Экстремумы',ext+'calc-extreme'],['Модель площади','#lesson/model-fence']],tasks:[fixed(2,3,4),fixed(3,5,3),fixed(4,1,6),fixed(2,5,3),fixed(5,7,2),fixed(3,2,8)]},
+  {id:'budget',title:'3. Максимум выпуска при бюджете',short:'Получить верхнюю оценку и доказать достижимость.',prereq:['fixed'],links:[['Экстремумы',ext+'calc-extreme'],['Неравенства','#fipi/2027/15']],tasks:[budget(2,3,4),budget(3,4,3),budget(5,2,4),budget(1,4,5),budget(3,7,2),linear(2,5,9,6)]},
+  {id:'boundary',title:'4. Ограничение мощности',short:'Проверить границы, даже если вершина найдена.',prereq:['fixed'],links:[['Граница меняет оптимум','#lesson/model-boundary']],tasks:[fixed(2,3,4,8),fixed(3,5,3,11),fixed(4,1,7,10),capBudget(2,3,5,7),capBudget(3,5,8,6),linear(3,7,12,5)]},
+  {id:'integer',title:'5. Целочисленный выбор',short:'Не округлять наугад: сравнить допустимые варианты.',prereq:['fixed','boundary'],links:[['Целочисленная оптимизация','#lesson/model-discrete'],['Числа и их свойства','#fipi/2027/19']],tasks:[integer(2,3,11),integer(3,4,12),integer(4,1,13),integer(2,5,19),integerBudget(2,3,500),integerBudget(3,4,750)]},
+  {id:'payoff',title:'6. Окупаемость и минимальная цена',short:'Сначала максимизировать прибыль, затем решить обратную задачу.',prereq:['fixed','budget'],links:[['Прибыль','#lesson/model-revenue'],['Проценты и платежи','/ege-profil/start/#fipi/2027/16']],tasks:[payoff(1,2,5,6,4),payoff(2,3,6,5,3),payoff(1,4,7,8,5),payoff(3,5,10,4,6),payoff(2,7,8,7,3),payoff(4,3,12,5,4)]},
+  {id:'timing',title:'7. Оптимальный момент продажи',short:'Сравнить соседние годы, учесть сложные проценты.',prereq:['model','integer'],links:[['Финансовые модели','/ege-profil/start/#fipi/2027/16'],['Целочисленный выбор','#lesson/model-discrete']],tasks:[timing(1.5,12),timing(1.25,20),timing(1.1,25),timing(1.2,18),timing(1.4,15),timing(1.6,12)]},
+  {id:'mixed',title:'8. Самостоятельная работа №16',short:'Распознать метод без подсказки в названии. Написать обоснование.',prereq:['budget','boundary','integer','payoff','timing'],links:[['Все письменные задачи №16','#fipi/2027/16']],tasks:[budget(4,3,5),payoff(2,5,9,6,4),timing(1.3,20),capBudget(4,5,6,7),integerBudget(4,3,900),linear(4,9,7,8)]}
+ ];
+
+ const firstMove={
+  model:['Что нужно записать прежде всего?','Выразить затраты каждого предприятия через выпуск и сложить их.','Сразу дифференцировать сумму x+y.','Сложить количества изделий вместо затрат.'],
+  fixed:['Как сократить число неизвестных?','Из x+y=S выразить y=S−x и подставить в затраты.','Положить x=y без проверки коэффициентов.','Минимизировать только затраты первого предприятия.'],
+  budget:['Как получить верхнюю границу общего выпуска?','Обозначить S=x+y и оценить снизу затраты при фиксированном S.','Поделить весь бюджет пополам.','Максимизировать x и y независимо.'],
+  capBudget:['Что сделать с ограничением мощности?','Сначала найти вершину параболы затрат при фиксированном общем выпуске, затем проверить допустимость.','Вычислить вершину и всегда принять её.','Отбросить ограничение мощности.'],
+  linear:['Какую модель следует выбрать?','Записать линейные затраты и использовать предел выпуска более дешёвого предприятия.','Возвести объёмы производства в квадрат.','Разделить выпуск поровну.'],
+  integer:['Как перейти от вещественного решения к целому?','Найти вершину, проверить два ближайших допустимых целых значения.','Всегда округлить вершину вверх.','Выбрать любое целое значение, удовлетворяющее условию.'],
+  integerBudget:['Как доказать максимум целого выпуска?','Получить непрерывную верхнюю оценку, затем проверить достижимость целого результата.','Сразу округлить найденные объёмы обоих предприятий.','Проверить один допустимый вариант и объявить его лучшим.'],
+  payoff:['С чего начать задачу об окупаемости?','Записать прибыль как выручку минус расходы и найти её максимум.','Приравнять годовую выручку к стоимости строительства.','Минимизировать цену, не учитывая расходы.'],
+  timing:['Как определить лучший год без полного перебора?','Сравнить соседние значения итоговой суммы с учётом процентов.','Сравнить только цены пакета в разные годы.','Выбрать последний год автоматически.']
+ };
+ function firstMovePanel(t,i){
+  const a=firstMove[t.kind];if(!a)return '';
+  const order=[1,2,3].map((_,j)=>1+(j+i+1)%3);
+  return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+order.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p></div></details>';
+ }
+ function labPanel(t){
+  if(!['fixed','budget','capBudget','linear','integer','integerBudget'].includes(t.kind))return '';
+  const controls=t.params.S==null
+   ? '<p>Предположите, какой общий выпуск удастся оплатить. Распределите его между предприятиями и сравните затраты с бюджетом. Затем проверьте больший выпуск.</p><label for="oc-total">Пробный общий выпуск S</label><input type="number" id="oc-total" min="0" step="'+(t.kind==='integerBudget'?'1':'0.1')+'" value="1">'
+   : '<p>Заказ равен '+t.params.S+'. Меняйте распределение и сравнивайте затраты.</p>';
+  return '<details id="oc-lab" class="part2-lab"><summary>Исследовать модель на ползунке</summary><div class="panel">'+controls+'<label for="oc-x">Первое предприятие: x</label><input type="range" id="oc-x" min="0" step="'+(['integer','integerBudget'].includes(t.kind)?10:1)+'" value="0"><div id="oc-bars" aria-hidden="true" style="display:flex;height:1.6rem;border-radius:6px;overflow:hidden"><div style="background:#347dca;width:0%"></div><div style="background:#e9a44a;width:100%"></div></div><p id="oc-lab-out" role="status"></p><p class="caption">Одно допустимое распределение даёт пример. Чтобы доказать оптимальность, нужно исключить все лучшие результаты.</p></div></details>';
+ }
+ const index=new Map(stations.map(s=>[s.id,s]));
+ const href=(id,i)=>route+(id?'/'+id+(i===undefined?'':'/'+(i+1)):'');
+ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const link=(url,title,cls='button quiet')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(title)+'</a>';
+ function mount(main,parts){
+  let data={},storageOK=true;
+  try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))data=raw;}catch(e){storageOK=false;}
+  function persist(){try{localStorage.setItem(key,JSON.stringify(data));}catch(e){storageOK=false;const note=main.querySelector('[data-oc-storage]');if(note)note.hidden=false;}}
+  function record(s,i){const id=s.id+'-'+(i+1);if(!data[id]||typeof data[id]!=='object')data[id]={attempts:0,help:false,first:false,correct:false,inputs:[],proof:''};return data[id];}
+  const independently=s=>s.tasks.reduce((n,t,i)=>n+Number((s.id==='mixed'||i>0)&&record(s,i).first===true),0);
+  const target=s=>s.id==='mixed'?3:2;
+  const mastered=s=>independently(s)>=target(s);
+  const completed=s=>s.tasks.reduce((n,t,i)=>n+Number((s.id==='mixed'||i>0)&&record(s,i).correct===true),0);
+  const finished=s=>completed(s)>=target(s);
+  const status=s=>mastered(s)?'Числовые ответы получены самостоятельно; проверьте обоснование':finished(s)?'Числовая часть пройдена; требуется повтор без помощи':independently(s)?'Есть самостоятельный ответ':'Ещё не пройдено';
+  const eligible=(s,i)=>s.id==='mixed'||i>0;
+  const fresh=s=>s.tasks.findIndex((t,i)=>eligible(s,i)&&!record(s,i).attempts&&!record(s,i).help);
+  const next=stations.find(s=>!mastered(s)&&fresh(s)>=0)||stations.find(s=>!finished(s))||stations[stations.length-1];
+  const node=id=>{const st=index.get(id);return '<a class="task-link" href="'+href(id)+'"><strong>'+esc(st.title)+'</strong><small>'+esc(status(st))+'</small></a>';};
+  const map='<nav aria-label="Карта маршрутов оптимального выбора" class="oc-map"><div class="task-grid" style="width:100%">'+node('model')+node('fixed')+'</div><p class="caption">↓ Из минимума затрат — три направления</p><div class="task-grid" style="width:100%">'+node('budget')+node('boundary')+node('payoff')+'</div><p class="caption">↓ От ограничения мощности — целочисленные решения; от них — сравнение соседних годов</p><div class="task-grid" style="width:100%">'+node('integer')+node('timing')+'</div><p class="caption">↓ Объедините методы</p><div style="width:100%">'+node('mixed')+'</div></nav>';
+  const warning='<p data-oc-storage class="warning" role="status"'+(storageOK?' hidden':'')+'>Браузер не сохраняет прогресс. Не закрывайте страницу до окончания работы.</p>';
+  const s=index.get(parts[0]);
+  if(!s){
+   main.innerHTML='<a class="back" href="#fipi/2027/16">← Экономическая задача №16</a><p class="eyebrow">ЕГЭ профиль · №16 · авторская подготовка</p><h1>Школа оптимального выбора</h1><p class="lead">Выбрать лучшую модель, найти оптимум и доказать, что он достижим.</p>'+warning+'<section class="panel"><h2>Ваш маршрут</h2><p>'+stations.filter(finished).length+' из '+stations.length+' станций с завершённой числовой частью; '+stations.filter(mastered).length+' с самостоятельными числовыми ответами с первой попытки. Письменное решение проверяет преподаватель.</p><div class="actions">'+link(href(next.id,fresh(next)>=0?fresh(next):undefined),'Рекомендуемый следующий шаг','button')+link(href('model',1),'Входная проверка без подсказки')+link(href('mixed'),'Проверить себя без указания метода')+'</div>'+map+'<p>Можно войти в любую станцию. Если ошибка — выберите адресный тренажёр и решите новое условие.</p></section><div class="grid">'+stations.map(st=>'<section class="card"><p class="eyebrow">'+esc(status(st))+'</p><h2>'+esc(st.title)+'</h2><p>'+esc(st.short)+'</p><p class="caption">'+independently(st)+' самостоятельных ответов; цель — '+target(st)+' без помощи</p>'+(st.prereq.length?'<p class="caption">Опора: '+st.prereq.map(id=>'<a href="'+href(id)+'">'+esc(index.get(id).title)+'</a>').join(' · ')+'</p>':'<p class="caption">Вход в маршрут</p>')+link(href(st.id),'Открыть станцию','button')+'</section>').join('')+'</div><section class="panel"><h2>Связанные тренажёры MathExam</h2><div class="actions">'+link(ext+'fn-parabola','График параболы')+link(ext+'calc-extreme','Производная и экстремумы')+link('#topic/optimization','36 задач общей оптимизации')+link('#fipi/2027/16','Письменная экономика')+'</div></section>';
+   return;
+  }
+  const i=Number(parts[1])-1,t=s.tasks[i];
+  if(!Number.isInteger(i)||!t){
+   main.innerHTML='<a class="back" href="'+route+'">← Карта школы</a><h1>'+esc(s.title)+'</h1><p class="lead">'+esc(s.short)+'</p>'+warning+'<section class="panel"><h2>Выполните условия</h2><p>'+(s.id==='mixed'?'Шесть задач без указания метода. Цель — три новые задачи с первой попытки.':'Первое — с опорой, ещё пять — самостоятельно. Цель — два новых ответа с первой попытки.')+'</p><div class="actions">'+s.tasks.map((task,j)=>{const r=record(s,j);return link(href(s.id,j),(s.id!=='mixed'&&j===0?'Разобрать пример':'Условие '+(j+1))+(r.first?' · самостоятельно':r.correct?' · числовой ответ верен':r.help||r.attempts?' · начато':' · новое'),'button');}).join('')+'</div></section><section class="panel"><h2>Если трудно</h2><div class="actions">'+s.prereq.map(id=>link(href(id),index.get(id).title)).join('')+s.links.map(([title,url])=>link(url,title)).join('')+'</div><p class="caption">После повторения вернитесь кнопкой браузера — черновик сохранится.</p></section><p>'+link(route,'Вернуться к карте')+'</p>';
+   // Links in station metadata use [label, href].
+   return;
+  }
+  const guided=s.id!=='mixed'&&i===0,r=record(s,i);
+  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+'<div class="task-layout"><section class="panel condition"><h2>Условие</h2><p>'+esc(t.prompt)+'</p>'+firstMovePanel(t,i)+labPanel(t)+'</section><section class="panel work"><h2>Ваше решение</h2><label for="oc-proof">Письменное обоснование</label><textarea id="oc-proof" rows="6" placeholder="Переменные, ограничения, функция, доказательство оптимальности, достижимость">'+esc(r.proof||'')+'</textarea><p class="caption">Обоснование сохраняется локально, но автоматически не оценивается.</p><form id="oc-form">'+t.fields.map((f,j)=>'<p class="field"><label for="oc-'+j+'">'+esc(f.label)+'</label><input type="text" id="oc-'+j+'" data-oc-field="'+j+'" inputmode="decimal" autocomplete="off" value="'+esc(r.inputs?.[j]||'')+'"></p>').join('')+'<div class="actions"><button class="button" type="submit">Проверить числа</button><button class="button quiet" type="button" id="oc-hint">Нужна подсказка</button><button class="button quiet" type="button" id="oc-example">Показать образец</button></div></form><div id="oc-help" role="status"></div><div id="oc-feedback" role="status">'+(r.correct?'Числовой ответ ранее принят. Обоснование — преподавателю.':'')+'</div></section></div><section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
+  const form=main.querySelector('#oc-form'),inputs=[...form.querySelectorAll('[data-oc-field]')],feedback=main.querySelector('#oc-feedback'),help=main.querySelector('#oc-help'),proof=main.querySelector('#oc-proof');
+  function saveDraft(){r.inputs=inputs.map(el=>el.value);r.proof=proof.value;persist();}
+  inputs.forEach(el=>el.addEventListener('input',saveDraft));proof.addEventListener('input',saveDraft);
+  function showHelp(text){r.help=true;saveDraft();help.innerHTML='<p class="hint">'+esc(text)+'</p><p class="caption">Это условие с опорой; для самостоятельной отметки возьмите другое.</p>';}
+  main.querySelector('#oc-hint').onclick=()=>showHelp(t.hint);
+  main.querySelector('#oc-example').onclick=()=>showHelp(t.proof);
+
+  const firstPanel=main.querySelector('#oc-firstmove');
+  if(firstPanel){
+   firstPanel.addEventListener('toggle',()=>{if(firstPanel.open){r.help=true;saveDraft();}});
+   firstPanel.querySelectorAll('[data-oc-move]').forEach(btn=>btn.onclick=()=>{
+    r.help=true;saveDraft();
+    const yes=Number(btn.dataset.ocMove)===1;
+    firstPanel.querySelector('#oc-move-note').textContent=yes?'Верно. '+t.hint:'Этот ход не учитывает связь цели и ограничений. Попробуйте ещё раз.';
+   });
+  }
+  const lab=main.querySelector('#oc-lab');
+  if(lab){
+   const range=lab.querySelector('#oc-x'),out=lab.querySelector('#oc-lab-out'),bars=lab.querySelector('#oc-bars').children;
+   const total=lab.querySelector('#oc-total'),p=t.params;
+   function display(){
+    const S=total ? total.valueAsNumber : p.S;
+    const valid=Number.isFinite(S)&&S>=0&&(!total||total.validity.valid)&&S<=Number.MAX_SAFE_INTEGER/10;
+    range.disabled=!valid;
+    if(!valid){
+     out.textContent=t.kind==='integerBudget'?'Введите целое неотрицательное число изделий.':'Введите неотрицательный выпуск с точностью до десятых.';
+     bars[0].style.width=bars[1].style.width='0%';
+     return;
+    }
+    range.max=String(Math.round(10*Math.min(p.cap??S,S)));
+    const x=Number(range.value)/10,y=S-x;
+    const C=t.kind==='linear'?p.a*x+p.b*y:p.a*x*x+p.b*y*y;
+    const n=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
+    bars[0].style.width=(S?100*x/S:0)+'%';
+    bars[1].style.width=(S?100*y/S:0)+'%';
+    out.textContent='x = '+n(x)+'; y = '+n(y)+'; затраты = '+n(C)+(p.B!=null?' при бюджете '+n(p.B)+(C<=p.B+1e-8?' · в пределах бюджета':' · бюджет превышен'):'');
+   }
+   if(total)total.addEventListener('input',()=>{r.help=true;saveDraft();display();});
+   lab.addEventListener('toggle',()=>{if(lab.open){r.help=true;saveDraft();display();}});
+   range.addEventListener('input',()=>{r.help=true;saveDraft();display();});
+   display();
+  }
+  if(guided)showHelp(t.hint);
+  form.onsubmit=e=>{
+   e.preventDefault();saveDraft();
+   const values=inputs.map(el=>el.value.trim().replace(',','.'));
+   if(values.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)||!Number.isFinite(Number(v)))){feedback.textContent='Заполните все поля числами. Это не математическая попытка.';return;}
+   const wrong=t.fields.map((f,j)=>({f,j})).filter(({f,j})=>Math.abs(Number(values[j])-f.answer)>1e-8);
+   r.attempts=(Number(r.attempts)||0)+1;
+   if(!wrong.length){r.correct=true;if(!guided&&!r.help&&r.attempts===1)r.first=true;persist();feedback.innerHTML='<p class="complete">Числовые ответы верны. '+(r.first?'Первая самостоятельная попытка.':'Условие решено с опорой или после исправления.')+'</p><p>Сверьте обоснование: модель, допустимость, доказательство глобального оптимума, достижимость и ответ. Оно не проверяется автоматически.</p>'+(fresh(s)>=0?link(href(s.id,fresh(s)),'Новое условие без подсказки','button'):link(route,'Вернуться к маршруту','button'));}
+   else{persist();const ids=[...new Set(wrong.map(({f})=>f.repair))];feedback.innerHTML='<p>Проверьте поля: '+wrong.map(({f})=>esc(f.label)).join('; ')+'.</p><p>Отработайте нужный навык, затем вернитесь к условию:</p><div class="actions">'+ids.map(id=>{const repair=index.get(id);return link(href(id,0),'Разобрать пример: '+repair.title)+repair.links.slice(0,1).map(([title,url])=>link(url,'Вспомнить: '+title)).join('');}).join('')+'</div>';}
+  };
+ }
+ return {route,href,stations,mount};
+});
+
+</script>
 <script data-inline-source="/ege-profil/part-two/app.js">
 (function(root){
 'use strict';
@@ -5890,17 +6181,18 @@ function home(){
  const official=examMap.entries.filter(entry=>entry.part===2),extras=examMap.extras.filter(entry=>entry.legacyPartTwo);
  const topics=lessons.filter(lesson=>entryFor(lesson.exam)?.number);
  const s=stats(topics),last=resume();
- main.innerHTML=`<p class="eyebrow">Профильный ЕГЭ · ФИПИ 2027</p><h1>Вторая часть: от метода до обоснования</h1><p class="lead">Задания экзамена №13–19. В каждой теме можно решить первые три условия с опорой, затем взять новое условие для самостоятельной проверки. Сохраняются ответы, первая попытка и ваше обоснование.</p><p>Здесь ${topics.length} тем и ${s.total} условий по уравнениям, геометрии, неравенствам, параметрам и числам. Отдельный раздел №16 посвящён письменному решению финансовых задач. Ещё 6 тем и 36 условий по оптимизации находятся в дополнительном разделе ниже.</p>${badges(s)}${last?`<a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить: ${esc(last.lesson.title)}</a>`:''}<h2>Подготовка к №13–19</h2><div class="grid">${official.map(courseCard).join('')}</div><h2>Дополнительная подготовка</h2><p>Оптимизация развивает работу с моделью и ограничениями. Это дополнительная тема, а не отдельный официальный номер экзамена.</p><div class="grid">${extras.map(courseCard).join('')}</div><aside class="panel"><h2>Как оценивать результат</h2><p>Запишите ход рассуждений и проверьте его по критериям. Доказательство остаётся на проверку преподавателю.</p><p>После подсказки условие отмечается как работа с опорой. Для новой самостоятельной проверки откройте другое условие.</p><a href="/ege-profil/start/#calm">Первая часть №1–12 и школьные основы →</a></aside>`;
+ main.innerHTML=`<p class="eyebrow">Профильный ЕГЭ · ФИПИ 2027</p><h1>Вторая часть: от метода до обоснования</h1><p class="lead">Задания экзамена №13–19. В каждой теме можно решить первые три условия с опорой, затем взять новое условие для самостоятельной проверки. Сохраняются ответы, первая попытка и ваше обоснование.</p><p>Здесь ${topics.length} тем и ${s.total} условий по уравнениям, геометрии, неравенствам, параметрам и числам. Отдельный раздел №16 посвящён письменному решению финансовых задач. Ещё 6 тем и 36 условий по оптимизации находятся в дополнительном разделе ниже.</p>${badges(s)}${last?`<a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить: ${esc(last.lesson.title)}</a>`:''}${optimalChoiceEntry()}<h2>Подготовка к №13–19</h2><div class="grid">${official.map(courseCard).join('')}</div><h2>Дополнительная подготовка</h2><p>Оптимизация развивает работу с моделью и ограничениями. Это дополнительная тема, а не отдельный официальный номер экзамена.</p><div class="grid">${extras.map(courseCard).join('')}</div><aside class="panel"><h2>Как оценивать результат</h2><p>Запишите ход рассуждений и проверьте его по критериям. Доказательство остаётся на проверку преподавателю.</p><p>После подсказки условие отмечается как работа с опорой. Для новой самостоятельной проверки откройте другое условие.</p><a href="/ege-profil/start/#calm">Первая часть №1–12 и школьные основы →</a></aside>`;
 }
+function optimalChoiceEntry(){return root.ProfileOptimalChoice?'<section class="panel"><h2>Оптимальный выбор · №16</h2><p>Распределение ресурсов, максимум выпуска, минимальные затраты, окупаемость и оптимальный момент продажи. Пройдите карту навыков или сразу возьмите самостоятельную задачу.</p><a class="button" href="#topic/optimal-choice">Открыть школу оптимального выбора →</a></section>':'';}
 function finance(){
  const entry=examMap.get(16),last=resume(financeLessons);
  const cards=financeLessons.map(lesson=>`<section class="card"><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">Условий с верным числовым ответом: ${stats([lesson]).completed} из ${lesson.tasks.length}.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">К условиям</a><a class="button quiet" href="${taskURL((lesson.tasks.slice(3).find(task=>{const r=store.read(task.id);return !r.completed&&!r.helped;})||lesson.tasks[3]).id,'independent')}">Решить самостоятельно</a></div></section>`).join('');
  const continuing=last?`<p><a class="button" href="${taskURL(last.task.id,modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:'';
- main.innerHTML=`<a class="back" href="#map">← Карта второй части</a><p class="eyebrow">ЕГЭ 2027 · №16</p><h1>${esc(entry.title)}</h1><p class="lead">Разберите календарь выплат и запишите, откуда берётся каждый платёж. Тренажёр сверит числовой ответ. Полное решение можно сверить с образцом и показать преподавателю.</p>${continuing}<div class="grid">${cards}</div><section class="panel"><h2>Вспомнить проценты и платежи</h2><p>16 тем и 96 числовых упражнений для подготовки к письменным задачам.</p><a class="button quiet" href="${esc(examMap.href(entry))}">Открыть финансовую подготовку</a></section>`;
+ main.innerHTML=`<a class="back" href="#map">← Карта второй части</a><p class="eyebrow">ЕГЭ 2027 · №16</p><h1>${esc(entry.title)}</h1><p class="lead">Разберите календарь выплат и запишите, откуда берётся каждый платёж. Тренажёр сверит числовой ответ. Полное решение можно сверить с образцом и показать преподавателю.</p>${optimalChoiceEntry()}${continuing}<div class="grid">${cards}</div><section class="panel"><h2>Вспомнить проценты и платежи</h2><p>16 тем и 96 числовых упражнений для подготовки к письменным задачам.</p><a class="button quiet" href="${esc(examMap.href(entry))}">Открыть финансовую подготовку</a></section>`;
 }
 function exam(number){
  const group=lessons.filter(l=>l.exam===number);if(!group.length)return missing();const s=stats(group),last=resume(group);
- main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const unseen=l.tasks.slice(3).find(t=>{const r=store.read(t.id);return !r.completed&&!r.helped;})||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}</a>`;}).join('')}</div></section>`;
+ main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${number===17?optimalChoiceEntry():''}${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const unseen=l.tasks.slice(3).find(t=>{const r=store.read(t.id);return !r.completed&&!r.helped;})||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}</a>`;}).join('')}</div></section>`;
  mountSkills(number);
  if(number===14)root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
  const catalog=root.ProfileAlphabetCatalog;
@@ -6439,7 +6731,7 @@ function progress(){
  const written=stats(financeLessons);
  main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><h1>Мой прогресс</h1><p>Все ${lessons.length} темы и ${s.total} условий этого курса, включая дополнительную оптимизацию.</p>${badges(s)}<p>Это результаты проверки ответов. Письменные обоснования автоматически не оцениваются. На проверку обоснования: <strong>${s.pending}</strong>.</p>${parameterProofProgress()}<section class="panel" aria-labelledby="finance-progress-title"><h2 id="finance-progress-title">№16 · Письменные финансовые задачи</h2>${badges(written)}<a href="#fipi/2027/16">К задачам и сохранённым решениям №16 →</a></section><div class="table-wrap"><table><thead><tr><th>Тема</th><th>Самостоятельные ответы</th><th>С опорой</th><th>Всего условий</th></tr></thead><tbody>${lessons.map(l=>{const a=stats([l]);return `<tr><td><a href="#lesson/${l.id}">${esc(labelFor(l.exam))} · ${esc(l.title)}</a></td><td>${a.independent} / ${l.tasks.slice(3).length}</td><td>${a.helped}</td><td>${a.total}</td></tr>`;}).join('')}</tbody></table></div><section class="panel"><h2>Как продолжить</h2><p>После помощи решите другое условие. После завершения темы вернитесь к ней через несколько дней и попробуйте объяснить способ без подсказок. Знакомый повтор не добавляет новое самостоятельное решение.</p><a class="button" href="#map">Выбрать номер</a></section>`;}
 function missing(){main.innerHTML='<section class="panel"><h1>Такое условие не найдено</h1><p>Выберите тему из карты курса. Сохранённая работа остаётся в браузере.</p><a class="button" href="#map">Открыть карту</a></section>';}
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();const schoolHeading=main.querySelector('[data-school-title]');
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'&&route[1]==='optimal-choice'&&root.ProfileOptimalChoice){root.ProfileOptimalChoice.mount(main,route.slice(2));}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();const schoolHeading=main.querySelector('[data-school-title]');
  if(schoolHeading)schoolHeading.focus();
  else main.focus({preventScroll:true});
 }
@@ -6459,6 +6751,431 @@ root.addEventListener('storage',event=>{
 });
 root.ProfilePartTwoApp={render,store,lessons,financeLessons,byTask};render();
 })(globalThis);
+
+</script>
+<script data-inline-source="/ege-profil/part-two/radical-substitution-data.js">
+(function (root) {
+  'use strict';
+  root.ProfileRadicalSubstitutionData = {
+    title: 'Проверь подстановкой',
+    introduction: 'Подставь кандидат в исходное уравнение. Вычисли обе части и проверь, равны ли они.',
+    tasks: [
+      {
+        id: 'first-substitution',
+        mode: 'guided',
+        equation: '√(x + 2) = x',
+        instruction: 'Если подкоренное отрицательно слева, напиши «не определена».',
+        radicand: ['1', '2'],
+        right: ['1', '0'],
+        candidates: ['-1', '2'],
+        domainProbe: '-3',
+        hint: 'Квадратный корень бывает только неотрицательным. Проверь подкоренное выражение, а справа сохрани знак x.',
+        keepFeedback: 'Решение, если обе части вычислены верно и равны друг другу.',
+        rejectFeedback: 'Обе части вычислены правильно, но они не равны — не решение.',
+      },
+      {
+        id: 'shifted-right-transfer',
+        mode: 'transfer',
+        equation: '√(x + 5) = x − 1',
+        instruction: 'Теперь проверь оба кандидата в новом уравнении.',
+        radicand: ['1', '5'],
+        right: ['1', '-1'],
+        candidates: ['-1', '4'],
+        hint: 'Справа нужно подставить x в выражение x − 1, а не просто переписать x.',
+        keepFeedback: 'Решение, если обе части вычислены верно и равны друг другу.',
+        rejectFeedback: 'Обе части вычислены правильно, но они не равны — не решение.',
+      },
+    ],
+  };
+})(globalThis);
+
+</script>
+<script data-inline-source="/ege-profil/part-two/radical-substitution.js">
+(function (root, make) {
+  'use strict';
+  const api = make();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else {
+    root.ProfileRadicalSubstitution = api;
+    if (root.ProfileRadicalSubstitutionData) {
+      api.install(root, root.ProfileRadicalSubstitutionData, root.ProfileEquationAnswers);
+    }
+  }
+})(globalThis, function () {
+  'use strict';
+
+  const route = '#lesson/p14-radical-check';
+  const storageKey = 'mathexam.profilePartTwoRadicalSubstitution.v1';
+  const blank = () => ({ left: '', right: '', sideValuesCorrect: false, acceptedRoot: false,
+    decision: null, assisted: false, hint: false });
+  const object = value => value && typeof value === 'object' && !Array.isArray(value);
+  const exactOne = (parser, raw) => {
+    const result = parser.parse(raw, 'finite-rational');
+    return result.recognized && result.duplicates === 0 && result.values.length === 1 ?
+      result.values[0].coefficient : null;
+  };
+
+  function rational(n, d = 1n) {
+    if (!d) throw new TypeError('Denominator cannot be zero');
+    if (d < 0n) [n, d] = [-n, -d];
+    let left = n < 0n ? -n : n;
+    let right = d;
+    while (right) [left, right] = [right, left % right];
+    return { n: n / left, d: d / left };
+  }
+
+  const add = (a, b) => rational(a.n * b.d + b.n * a.d, a.d * b.d);
+  const opposite = q => ({ n: -q.n, d: q.d });
+  const multiply = (a, b) => rational(a.n * b.n, a.d * b.d);
+  const divide = (a, b) => rational(a.n * b.d, a.d * b.n);
+  const equals = (a, b) => a.n === b.n && a.d === b.d;
+  const asText = q => String(q.n) + (q.d === 1n ? '' : '/' + q.d);
+  const visible = q => asText(q).replace('-', '−');
+  const sideText = q => q ? visible(q) : 'не определена';
+  const square = q => multiply(q, q);
+
+  function integerRoot(value) {
+    if (value < 0n) return null;
+    if (value < 2n) return value;
+    let guess = 1n << BigInt(Math.ceil(value.toString(2).length / 2));
+    while (true) {
+      const next = (guess + value / guess) / 2n;
+      if (next >= guess) return guess * guess === value ? guess : null;
+      guess = next;
+    }
+  }
+
+  function exactRoot(value) {
+    const n = integerRoot(value.n);
+    const d = integerRoot(value.d);
+    return n === null || d === null ? null : rational(n, d);
+  }
+
+  function numericPair(values, parser) {
+    if (!Array.isArray(values) || values.length !== 2) throw new TypeError('Expected two linear coefficients');
+    const result = values.map(value => exactOne(parser, String(value)));
+    if (result.includes(null)) throw new TypeError('Invalid authored linear coefficient');
+    return result;
+  }
+
+  function solve(source, parser) {
+    const [a, b] = numericPair(source.radicand, parser);
+    const [c, d] = numericPair(source.right, parser);
+    const q2 = square(c);
+    const q1 = add(multiply(rational(2n), multiply(c, d)), opposite(a));
+    const q0 = add(square(d), opposite(b));
+    let roots;
+    if (!q2.n) {
+      if (!q1.n && !q0.n) throw new TypeError('There are infinitely many squared candidates');
+      roots = q1.n ? [divide(opposite(q0), q1)] : [];
+    } else {
+      const discriminant = add(square(q1), opposite(multiply(rational(4n), multiply(q2, q0))));
+      if (discriminant.n < 0n) return [];
+      const delta = exactRoot(discriminant);
+      if (!delta) throw new TypeError('Expected exact rational candidates for authored numeric inputs');
+      const denominator = multiply(rational(2n), q2);
+      roots = [divide(add(opposite(q1), opposite(delta)), denominator)];
+      if (delta.n) roots.push(divide(add(opposite(q1), delta), denominator));
+    }
+    return roots.map(x => {
+      const domain = add(multiply(a, x), b);
+      const right = add(multiply(c, x), d);
+      const left = exactRoot(domain);
+      if (!left || !equals(domain, square(right))) throw new TypeError('Invalid squared candidate');
+      return { x, left, right, decision: equals(left, right) ? 'keep' : 'reject' };
+    });
+  }
+
+  function requiredText(value, label) {
+    if (typeof value !== 'string' || !value.trim() || value.length > 800) {
+      throw new TypeError('Missing or invalid authored text: ' + label);
+    }
+    return value;
+  }
+
+  function prepare(source, parser) {
+    if (!parser?.parse || !object(source) || !Array.isArray(source.tasks) ||
+        source.tasks.length < 2 || source.tasks.length > 8) throw new TypeError('Expected authored cases and the exact parser');
+    const tasks = source.tasks.map(task => {
+      if (!object(task) || typeof task.id !== 'string' || !/^[a-z0-9-]{1,45}$/.test(task.id) ||
+          !['guided', 'transfer'].includes(task.mode)) throw new TypeError('Invalid task ID or mode');
+      let rows = solve(task, parser);
+      if (!rows.length) throw new TypeError('The activity needs at least one candidate to verify');
+      if (task.candidates) {
+        if (!Array.isArray(task.candidates) || task.candidates.length !== rows.length) throw new TypeError('Candidate count differs');
+        const byX = new Map(rows.map(row => [asText(row.x), row]));
+        rows = task.candidates.map(value => {
+          const parsed = exactOne(parser, String(value));
+          const key = parsed && asText(parsed);
+          if (!byX.has(key)) throw new TypeError('Candidate does not match the squared equation');
+          const row = byX.get(key);
+          byX.delete(key);
+          return row;
+        });
+      }
+      if (task.domainProbe !== undefined) {
+        const x = exactOne(parser, String(task.domainProbe));
+        const [a, b] = numericPair(task.radicand, parser);
+        const [c, d] = numericPair(task.right, parser);
+        if (!x || add(multiply(a, x), b).n >= 0n) throw new TypeError('Domain probe must have a negative radicand');
+        rows.unshift({ x, left: null, right: add(multiply(c, x), d), decision: 'reject', probe: true });
+      }
+      return { id: task.id, mode: task.mode, equation: requiredText(task.equation, 'equation'),
+        instruction: requiredText(task.instruction, 'task instruction'), hint: requiredText(task.hint, 'task hint'),
+        keepFeedback: requiredText(task.keepFeedback, 'kept root feedback'),
+        rejectFeedback: requiredText(task.rejectFeedback, 'rejected root feedback'), rows };
+    });
+    if (new Set(tasks.map(task => task.id)).size !== tasks.length || tasks[0].mode !== 'guided' ||
+        !tasks.slice(1).some(task => task.mode === 'transfer')) throw new TypeError('Expected distinct tasks and an independent transfer');
+    const signature = task => task.rows.filter(row => !row.probe)
+      .map(row => [asText(row.x), asText(row.left), asText(row.right)].join('|')).sort().join(';');
+    if (new Set(tasks.map(task => task.equation)).size !== tasks.length ||
+        new Set(tasks.map(signature)).size !== tasks.length) throw new TypeError('The same task cannot earn credit again');
+    return { title: requiredText(source.title, 'title'), introduction: requiredText(source.introduction, 'introduction'), tasks };
+  }
+
+  function verifySides(parser, draft, row) {
+    const undefinedLeft = /^(?:не определен[ао]?|не существует|нет значения)$/iu.test(draft.left.trim());
+    const left = undefinedLeft ? null : exactOne(parser, draft.left);
+    const right = exactOne(parser, draft.right);
+    if ((!left && !undefinedLeft) || !right) return 'format';
+    if (row.left ? !left || !equals(left, row.left) : !undefinedLeft) return 'left';
+    if (!equals(right, row.right)) return 'right';
+    return 'correct';
+  }
+
+  function createProgress(activity, parser, storage) {
+    let memory = null;
+    let available = !!storage;
+    const cleanText = value => typeof value === 'string' ? value.slice(0, 120) : '';
+    const make = () => ({ version: 1, index: 0, records: {} });
+    function clean(raw) {
+      const state = make();
+      if (!object(raw) || raw.version !== 1 || !object(raw.records)) return state;
+      for (const task of activity.tasks) {
+        if (!Array.isArray(raw.records[task.id])) continue;
+        state.records[task.id] = task.rows.map((row, index) => {
+          const item = raw.records[task.id][index];
+          if (!object(item)) return blank();
+          const draft = { ...blank(), left: cleanText(item.left), right: cleanText(item.right),
+            assisted: item.assisted === true || item.hint === true, hint: item.hint === true };
+          if (item.sideValuesCorrect === true && verifySides(parser, draft, row) === 'correct') {
+            draft.sideValuesCorrect = true;
+            if (item.decision === row.decision) {
+              draft.decision = row.decision;
+              draft.acceptedRoot = row.decision === 'keep';
+            }
+          }
+          return draft;
+        });
+      }
+      const firstUnfinished = activity.tasks.findIndex(task => !done(task, state.records[task.id]));
+      const max = firstUnfinished < 0 ? activity.tasks.length - 1 : firstUnfinished;
+      if (Number.isInteger(raw.index) && raw.index >= 0) state.index = Math.min(raw.index, max);
+      return state;
+    }
+    function read() {
+      if (!available) return clean(memory);
+      try { memory = JSON.parse(storage.getItem(storageKey)); }
+      catch (err) {
+        if (err instanceof SyntaxError) memory = null;
+        else available = false;
+      }
+      return clean(memory);
+    }
+    function commit(state) {
+      memory = state;
+      if (available) {
+        try { storage.setItem(storageKey, JSON.stringify(state)); }
+        catch { available = false; }
+      }
+    }
+    function cursor(state = read()) {
+      const task = activity.tasks[state.index];
+      const rows = state.records[task.id] || task.rows.map(blank);
+      const index = rows.findIndex(record => record.decision === null);
+      return { task, rows, index, record: rows[index], expected: task.rows[index], state };
+    }
+    function update(taskId, index, change) {
+      const current = cursor();
+      if (current.task.id !== taskId || current.index !== index || index < 0) return 'stale';
+      current.state.records[taskId] = current.rows;
+      const message = change(current.record, current.expected);
+      commit(current.state);
+      return message;
+    }
+    return { read, cursor, update, advance(expected) {
+      const state = read();
+      if (state.index !== expected || cursor(state).index >= 0 || state.index + 1 >= activity.tasks.length) return false;
+      state.index++;
+      commit(state);
+      return true;
+    } };
+  }
+
+  function done(task, records) {
+    return Array.isArray(records) && records.length === task.rows.length && records.every(record => record.decision !== null);
+  }
+
+  function summary(activity, state) {
+    let independent = 0;
+    let supported = 0;
+    for (const task of activity.tasks) {
+      const records = state.records[task.id];
+      if (task.mode !== 'transfer' || !done(task, records)) continue;
+      if (records.some(record => record.assisted)) supported++;
+      else independent++;
+    }
+    return { independent, supported };
+  }
+
+  function mount(host, activity, parser, storage) {
+    const document = host.ownerDocument;
+    const progress = createProgress(activity, parser, storage);
+    const append = (parent, tag, text, attrs = {}) => {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      parent.append(node);
+      return node;
+    };
+    const button = (parent, text, id) => append(parent, 'button', text, { type: 'button', 'data-j6-action': id });
+    const moveFocus = (selector) => host.querySelector(selector)?.focus();
+    function render(focus, message = '') {
+      const { task, rows, index, state, record, expected } = progress.cursor();
+      host.replaceChildren();
+      host.setAttribute('data-j6-task', task.id);
+      append(host, 'h2', activity.title, { id: 'j6-substitution-title' });
+      append(host, 'p', activity.introduction);
+      append(host, 'p', task.equation, { 'data-j6-equation': '', class: 'j6-equation' });
+      append(host, 'p', task.instruction);
+      const status = append(host, 'p', message, { role: 'status', 'data-j6-status': '', tabindex: '-1' });
+      const counts = summary(activity, state);
+      append(host, 'p', `Самостоятельно: ${counts.independent}. С помощью или после исправления: ${counts.supported}.`,
+        { 'data-j6-independent': String(counts.independent), 'data-j6-supported': String(counts.supported) });
+
+      const list = append(host, 'ul', undefined, { class: 'j6-checked' });
+      rows.forEach((previous, i) => {
+        if (previous.decision === null) return;
+        const row = task.rows[i];
+        const result = previous.acceptedRoot ? 'решение' : 'посторонний';
+        const checked = row.probe ? `левая часть ${sideText(row.left)}, правая ${visible(row.right)}. Вне ОДЗ.` :
+          `${visible(row.left)} ${previous.acceptedRoot ? '=' : '≠'} ${visible(row.right)}. ${result}.`;
+        append(list, 'li', `x = ${visible(row.x)}: ${checked}`, { 'data-j6-checked-x': asText(row.x),
+          'data-j6-side-values-correct': String(previous.sideValuesCorrect), 'data-j6-accepted-root': String(previous.acceptedRoot) });
+      });
+
+      if (index < 0) {
+        if (!message) status.textContent = 'Все кандидаты проверены.';
+        if (state.index + 1 < activity.tasks.length) {
+          const next = button(host, 'Другая задача', 'next');
+          next.addEventListener('click', () => { if (progress.advance(state.index)) render('[data-j6-field=left]'); });
+        }
+        if (focus) moveFocus(focus);
+        return;
+      }
+
+      append(host, 'p', `${expected.probe ? 'Проверка ОДЗ: ' : ''}Подставьте x = ${visible(expected.x)}.`,
+        { 'data-j6-candidate': asText(expected.x), 'data-j6-domain-probe': String(!!expected.probe) });
+      if (record.sideValuesCorrect) {
+        const evaluated = append(host, 'div', undefined, { 'data-j6-sides': '', class: 'j6-numbers' });
+        append(evaluated, 'p', `Левая часть: ${sideText(expected.left)}.`);
+        append(evaluated, 'p', `Правая часть: ${visible(expected.right)}.`);
+        const actions = append(host, 'div', undefined, { class: 'j6-actions' });
+        for (const [id, text] of [['keep', 'Оставить корень'], ['reject', 'Отбросить корень']]) {
+          button(actions, text, id).addEventListener('click', () => {
+            const result = progress.update(task.id, index, (draft, answer) => {
+              if (!draft.sideValuesCorrect) return 'stale';
+              if (id !== answer.decision) { draft.assisted = true; return 'wrong'; }
+              draft.decision = id;
+              draft.acceptedRoot = id === 'keep';
+              return 'correct';
+            });
+            if (result === 'correct') {
+              const nextFocus = progress.cursor().index < 0 ? '[data-j6-status]' : '[data-j6-field=left]';
+              const rejection = expected.probe ? 'При этом значении подкоренное выражение отрицательно — корень не существует.' : task.rejectFeedback;
+              render(nextFocus, id === 'keep' ? task.keepFeedback : rejection);
+            } else if (result === 'wrong') status.textContent = expected.probe ?
+              'При этом значении подкоренное выражение отрицательно — корень не существует.' :
+              expected.decision === 'reject' ? 'Обе части вычислены правильно, но они не равны — не решение.' :
+                'Сравните две исходные стороны. Равны ли они?';
+            else render();
+          });
+        }
+      } else {
+        const form = append(host, 'form', undefined, { class: 'j6-sides-form', novalidate: '' });
+        const numbers = append(form, 'div', undefined, { class: 'j6-numbers' });
+        const inputs = {};
+        for (const [name, label] of [['left', 'Левая часть'], ['right', 'Правая часть']]) {
+          const wrapper = append(numbers, 'label', label);
+          inputs[name] = append(wrapper, 'input', undefined, { 'data-j6-field': name, inputmode: 'text',
+            autocomplete: 'off', maxlength: '120' });
+          inputs[name].value = record[name];
+          inputs[name].addEventListener('input', () => {
+            progress.update(task.id, index, draft => { if (!draft.sideValuesCorrect) draft[name] = inputs[name].value; });
+            status.textContent = '';
+          });
+        }
+        append(form, 'button', 'Проверить стороны', { type: 'submit', 'data-j6-action': 'check' });
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          const result = progress.update(task.id, index, (draft, row) => {
+            if (draft.sideValuesCorrect) return 'stale';
+            for (const name of ['left', 'right']) draft[name] = inputs[name].value;
+            const status = verifySides(parser, draft, row);
+            if (status === 'correct') draft.sideValuesCorrect = true;
+            else if (status !== 'format') draft.assisted = true;
+            return status;
+          });
+          if (result === 'correct') render('[data-j6-action=keep]', 'Обе подстановки верны. Теперь сравните результаты.');
+          else if (result === 'left') status.textContent = 'Проверьте подкоренное выражение. Сам квадратный корень не бывает отрицательным.';
+          else if (result === 'right') status.textContent = 'Проверьте правую часть в исходном уравнении. Сохраните знак.';
+          else if (result === 'format') status.textContent = 'Введите значение в каждое поле. Если левая часть не определена, напишите это.';
+          else render();
+        });
+      }
+      if (!record.hint) {
+        button(host, 'Подсказка', 'hint').addEventListener('click', () => {
+          progress.update(task.id, index, draft => { draft.hint = true; draft.assisted = true; });
+          render('[data-j6-hint]');
+        });
+      } else append(host, 'p', task.hint, { 'data-j6-hint': '', tabindex: '-1' });
+      if (focus) moveFocus(focus);
+    }
+
+    render();
+    const sync = event => { if (event.key === storageKey && host.isConnected) render(); };
+    document.defaultView?.addEventListener('storage', sync);
+    return () => document.defaultView?.removeEventListener('storage', sync);
+  }
+
+  function install(root, source, parser) {
+    const activity = prepare(source, parser);
+    const main = root.document.getElementById('main');
+    if (!main) return;
+    let cleanup;
+    let storage;
+    try { storage = root.localStorage; } catch {}
+    const refresh = () => {
+      if (main.querySelector('[data-j6-substitution]')) return;
+      cleanup?.();
+      const spot = main.querySelector('#model-lab');
+      if (!spot || (root.location.hash !== route && root.location.hash !== route + '/model')) return;
+      const section = root.document.createElement('section');
+      section.className = 'panel j6-substitution';
+      section.setAttribute('data-j6-substitution', '');
+      section.setAttribute('aria-labelledby', 'j6-substitution-title');
+      spot.before(section);
+      cleanup = mount(section, activity, parser, storage);
+    };
+    const observer = new root.MutationObserver(refresh);
+    observer.observe(main, { childList: true });
+    refresh();
+    return () => { observer.disconnect(); cleanup?.(); };
+  }
+
+  return { solve, prepare, verifySides, createProgress, summary, install, storageKey };
+});
 
 </script>
 </body></html>

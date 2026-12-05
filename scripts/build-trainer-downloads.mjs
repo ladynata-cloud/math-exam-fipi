@@ -377,9 +377,14 @@ function prepareTrainer(entry) {
 
   const destDir = path.join(downloadsRoot, entry.slug);
   const pkgDir = path.join(tmpRoot, entry.slug);
-  removeDir(destDir);
-  removeDir(pkgDir);
   ensureDir(destDir);
+  // Published classroom handouts listed separately from the generated package
+  // have their own release cycle and must survive targeted and full builds.
+  const independentDownloads = new Set(entry.independentDownloads || []);
+  for (const name of fs.readdirSync(destDir)) {
+    if (!independentDownloads.has(name)) removeDir(path.join(destDir, name));
+  }
+  removeDir(pkgDir);
   ensureDir(pkgDir);
 
   if (entry.mode === "folder" && entry.sourceDir) {
