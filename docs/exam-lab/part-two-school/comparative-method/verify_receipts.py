@@ -36,6 +36,8 @@ def verify(args):
     roles, errors, numbers, finish, formatting= (Counter() for _ in range(5))
     usage = Counter()
     reviewed = 0
+    empty_ids=set()
+    reviews_of_empty=0
     for filename in args.batches:
         with gzip.open(filename,'rt',encoding='utf8') as handle:
             for line_num, line in enumerate(handle, 1):
@@ -62,7 +64,9 @@ def verify(args):
                     errors[row['error']]+=1
                     continue
                 assert row['provider_id'] not in successful, 'duplicate provider receipt '+trail
-                assert row['model']=='claude-fable-5-2' and row['answer'].strip(), 'wrong model or empty text '+trail
+                assert row['model']=='claude-fable-5-2' and isinstance(row['answer'],str), 'wrong model or invalid completion type '+trail
+                if not row['answer'].strip():empty_ids.add(row['provider_id'])
+                reviews_of_empty+=bool(set(deps)&empty_ids)
                 successful[row['provider_id']]=ident
                 by_role_and_id[(role,ident)]=row['provider_id']
                 reviewed+=bool(deps)
@@ -82,7 +86,7 @@ def verify(args):
                     formatting['json_object' if isinstance(parsed,dict) else 'json_other']+=1
                 except ValueError:
                     formatting['not_single_json_document']+=1
-    result={'batches':len(args.batches),'recorded_jobs':len(seen),'confirmed_responses':len(successful),'distinct_successful_tasks':len(set(successful.values())),'with_named_source_receipts':reviewed,'responses_by_subject':dict(sorted(numbers.items())),'responses_by_role':dict(roles),'failed_jobs':dict(errors),'usage':dict(usage),'finish_reason':dict(finish),'response_format':dict(formatting)}
+    result={'batches':len(args.batches),'recorded_jobs':len(seen),'confirmed_responses':len(successful),'distinct_successful_tasks':len(set(successful.values())),'with_named_source_receipts':reviewed,'nonempty_responses':len(successful)-len(empty_ids),'empty_provider_receipts':len(empty_ids),'reviews_with_empty_source':reviews_of_empty,'responses_by_subject':dict(sorted(numbers.items())),'responses_by_role':dict(roles),'failed_jobs':dict(errors),'usage':dict(usage),'finish_reason':dict(finish),'response_format':dict(formatting)}
     if args.progress:
         report=read(args.progress)
         for field in ('batches','confirmed_responses','responses_by_role','failed_jobs','usage'):
