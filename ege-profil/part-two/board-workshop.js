@@ -31,6 +31,16 @@
         modelId:finance ? null : lesson.exam});
     }
   }
+  const optimal = root.ProfileOptimalChoice;
+  for (const station of optimal?.stations || []) {
+    const lesson = {id:'oc-'+station.id,title:station.title,tasks:station.tasks.map((task,i) => ({
+      id:optimal.roomId(station.id,i),source:task
+    }))};
+    for (const [index,task] of lesson.tasks.entries()) {
+      rows.push({lesson,task,index,group:'optimal-choice', entry:{title:'Школа оптимального выбора · дополнительные задачи'},
+        specialized:true,guided:station.id!=='mixed' && index===0});
+    }
+  }
   const byId = new Map(rows.map(row => [row.task.id, row]));
   const groups = [...new Set(rows.map(row => row.group))].sort((a,b) => (Number(a)||100) - (Number(b)||100));
   const sample = group => rows.find(row => row.group === group);
@@ -40,12 +50,15 @@
     parameter:'Номер платежа',initial:1,min:1,max:row.task.ledger.length,step:1
   } : labs.labs[row.modelId];
   function blank(row) {
+    if (row.specialized) return {task:row.task.id,work:optimal.emptyRoom(row.task.source,row.guided)};
     return {task:row.task.id, step:0, hints:row.task.steps.map(() => false),
       answers:row.task.steps.map(() => ''), proof:'', model:false, parameter:labFor(row)?.initial ?? 0};
   }
   function valid(s) {
     if (!s || !byId.has(s.task)) return false;
-    const row = byId.get(s.task), base = blank(row), lab = labFor(row);
+    const row = byId.get(s.task);
+    if (row.specialized) return Object.keys(s).length === 2 && optimal.validRoom(row.task.source,s.work);
+    const base = blank(row), lab = labFor(row);
     return Object.keys(s).length === Object.keys(base).length && Object.keys(base).every(k => Object.hasOwn(s,k))
       && Number.isInteger(s.step) && s.step >= 0 && s.step < row.task.steps.length
       && Array.isArray(s.hints) && s.hints.length === base.hints.length && s.hints.every(v => typeof v === 'boolean')
@@ -75,13 +88,27 @@
     $('parameter').value = state.parameter;
   }
   function paint() {
-    const row = byId.get(state.task), current = row.task.steps[state.step];
+    const row = byId.get(state.task);
     const peers = rows.filter(item => item.group === row.group && item.index === 0);
     $('exam').value = row.group;
     $('lesson').replaceChildren(...peers.map(x => option(x.lesson.title,x.lesson.id)));
     $('lesson').value = row.lesson.id;
     $('task').replaceChildren(...row.lesson.tasks.map((t,i) => option('Условие ' + (i+1), t.id)));
     $('task').value = state.task;
+    $('common').hidden = !!row.specialized;
+    $('specialized').hidden = !row.specialized;
+    if (row.specialized) {
+      $('lab').hidden = true;
+      optimal.mountRoom($('specialized'),row.task.source,row.index,state.work,work => {
+        // Re-rendering a details element can dispatch a deferred native toggle.
+        // A receiver publishes only a material change to the current form.
+        if (state.task !== row.task.id || JSON.stringify(work) === JSON.stringify(state.work)) return;
+        state.work = work; send();
+      });
+      return;
+    }
+    $('specialized').replaceChildren();
+    const current = row.task.steps[state.step];
     $('title').textContent = row.lesson.title;
     // HTML in the three fields below is generated exclusively by authored course scripts.
     $('prompt').innerHTML = row.task.prompt;
