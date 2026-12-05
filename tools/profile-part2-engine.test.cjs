@@ -669,6 +669,7 @@ test('stereometry route map links all six existing methods and diagnosis is non-
   const ids=['p2-15-projection','p2-15-line-plane','p2-15-dihedral','p2-15-section-volume','p2-15-distance','p2-15-coordinate-angle'];
   const cards=Array.from(d.querySelectorAll('[data-stereo-route]'));
   assert.deepEqual(cards.map(c=>c.dataset.stereoRoute),ids);
+  assert(!Array.from(d.querySelectorAll('h2')).some(h=>h.textContent==='Проверка без подсказок'),'legacy generic panel must not recommend used tasks as new');
   const before=Object.keys(w.localStorage).map(k=>[k,w.localStorage.getItem(k)]);
   for(const id of ids){
    const l=bank.find(l=>l.id===id),card=d.querySelector('[data-stereo-route="'+id+'"]');
@@ -697,6 +698,7 @@ test('stereometry route map links all six existing methods and diagnosis is non-
   assert(prep.querySelector('a[href="#fipi/2027/14"]'));
   await go(w,'fipi/2027/15');
   assert(!d.getElementById('stereo-route-map'));
+  assert(Array.from(d.querySelectorAll('h2')).some(h=>h.textContent==='Проверка без подсказок'),'other exam topics keep generic practice');
  }finally{w.close();}
 });
 
