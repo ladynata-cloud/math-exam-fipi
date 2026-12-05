@@ -3,6 +3,7 @@
 // the keys; this gate enters them through the rendered student controls.
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
 const examMap=require('../ege-profil/exam-map.js');
 const equationFields=require('../ege-profil/part-two/equation-fields.js');
 const lessons=['algebra','geometry','models'].flatMap(n=>require('../ege-profil/part-two/content-'+n+'.js'));
@@ -35,10 +36,13 @@ const server=http.createServer((req,res)=>{try{let file=path.resolve(root,'.'+de
    assert(await page.locator('#legacy-course[open]').isVisible());
    await page.screenshot({path:path.join(shots,'entrance-'+width+'.png'),fullPage:false});
    // Enter through the existing course map and check the same exercise in the downloadable HTML.
-   const optimalSources=[base,origin+'/downloads/trainers/ege-profil-part-two/ege-profil-part-two.html'];
+   const download=pathToFileURL(path.join(root,'downloads/trainers/ege-profil-part-two/ege-profil-part-two.html')).href;
+   const optimalSources=[base,download];
    for(const source of optimalSources){
+    await context.setOffline(source===download);
     await page.goto(source+'#map');
     await page.getByRole('link',{name:'Открыть школу оптимального выбора →'}).click();
+    await page.getByRole('heading',{name:'Школа оптимального выбора',exact:true}).waitFor();
     assert.equal(await page.locator('.oc-map .task-link').count(),8);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'optimal choice map width '+width);
     await page.locator('.oc-map a[href$="/budget"]').click();
@@ -63,6 +67,7 @@ const server=http.createServer((req,res)=>{try{let file=path.resolve(root,'.'+de
     await page.reload();
     assert.equal(await page.locator('#oc-proof').inputValue(),'Верхняя оценка и допустимое распределение.');
    }
+   await context.setOffline(false);
    for(const lesson of lessons){
     const task=lesson.tasks[3];await go('#task/'+task.id+'/independent');assert(await page.locator('#final-form').isVisible());
     const metrics=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,condition:document.querySelector('.condition').getBoundingClientRect().top}));
