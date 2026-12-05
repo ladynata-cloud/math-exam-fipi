@@ -694,6 +694,20 @@
       const result = root.ProfileEquationAnswers.compare(root.ProfileEquationAnswers.parse(answer, type), { ...spec, type });
       if (!result.recognized) return { text: 'Проверьте запись. ' + formatHelp[type] };
       if (result.correct) return { correct: true, text: 'Верно. ' + feedback };
+      if (type === 'finite-pi' && spec.interval && spec.general) {
+        if (result.extra.some(value => value.reason === 'not-root')) {
+          return { correct: false, text: 'Среди указанных чисел есть значение, которое не решает исходное уравнение. Проверьте ординату каждой точки и единицы записи угла.',
+            repair: { label: 'Восстановить связь угла и координат', href: route + '/coordinates' } };
+        }
+        if (result.extra.some(value => value.reason === 'outside-interval')) {
+          return { correct: false, text: 'Среди ответов есть корень уравнения за границей отрезка. Сравните числовые значения углов с обоими концами, учитывая полный оборот.',
+            repair: { label: 'Разобрать углы одной точки на разных оборотах', href: route + '/turns' } };
+        }
+        if (result.missing.length) {
+          return { correct: false, text: 'Получились не все корни. Отберите целые значения параметра для каждой серии и отдельно проверьте оба конца отрезка.',
+            repair: { label: 'Потренировать отбор на модели с подвижной границей', href: '#lesson/p14-circle-selection/model' } };
+        }
+      }
       const issue = result.missing.length && !result.extra.length ? 'Ответ неполный.'
         : result.extra.length && !result.missing.length ? 'В ответе есть лишнее значение.' : 'Проверьте ответ ещё раз.';
       return { correct: false, text: issue + ' ' + retry };
@@ -716,6 +730,7 @@
     feedback.setAttribute('role', 'status');
     function display(verdict) {
       feedback.textContent = verdict.text;
+      if (verdict.repair) feedback.append(' ', link(verdict.repair.label, verdict.repair.href));
       feedback.className = verdict.correct === true ? 'feedback ok' : verdict.correct === false ? 'feedback error' : 'feedback';
     }
     function answerChanged(value) {
