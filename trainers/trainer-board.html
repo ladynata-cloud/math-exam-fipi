@@ -166,7 +166,7 @@
     const lesson=$('lesson'),canvas=$('canvas'),ctx=canvas.getContext('2d'),wrap=$('wrap'),editor=$('editor');
     const trainerUrl=$('trainerUrl'),frame=$('trainerFrame'),trainerQuick=$('trainerQuick'),trainerQuickStatus=$('trainerQuickStatus'),mirrorStatus=$('mirrorStatus'),retryTrainerRegistry=$('retryTrainerRegistry'),color=$('color'),size=$('size'),sizeText=$('sizeText'),bg=$('bg'),sheetCount=$('sheetCount');
     const serverUrl=$('serverUrl'),shareStatus=$('shareStatus'),roleBadge=$('roleBadge'),roomBadge=$('roomBadge'),controlBadge=$('controlBadge'),controlToggle=$('controlToggle'),releaseControl=$('releaseControl'),studentLink=$('studentLink'),participantsList=$('participantsList');
-    let dpr=1,view={w:1,h:1},tool='pen',drawing=false,current=null,textPoint=null,timer=null,applyingRemote=false,frameLoaded=false,pendingTrainerState=null,roomStateReceived=false,latestTrainerState=null,bridgeSession=null,pausedTrainerBridge=null,readyCandidate=null,bridgeHydrationTimer=null,legacyTrainerTimer=null,frameGeneration=0,lastFrameLoadAt=0,automaticRecoveryGeneration=-1,bridgeReloadNeeded=false;
+    let dpr=1,view={w:1,h:1},tool='pen',drawing=false,current=null,textPoint=null,timer=null,applyingRemote=false,frameLoaded=false,pendingTrainerState=null,roomStateReceived=false,latestTrainerState=null,bridgeSession=null,pausedTrainerBridge=null,readyCandidate=null,bridgeHydrationTimer=null,legacyTrainerTimer=null,frameGeneration=0,automaticRecoveryGeneration=-1,bridgeReloadNeeded=false;
     let vprControlTransfer=null;
     const lessonTrainers=[
       {group:'Отрицательные числа',file:'trainers/negative-numbers-line.html',title:'Числовая прямая / отрицательные числа',boardCompatibility:'board-mirror'},
@@ -691,7 +691,7 @@
       const same=readyCandidate&&readyCandidate.generation===frameGeneration&&readyCandidate.bridgeInstanceId===bridgeInstanceId&&readyCandidate.source===event.source;
       if(same){promoteReadyCandidate();maybeHydrateTrainer();return}
       clearTimeout(bridgeHydrationTimer);bridgeHydrationTimer=null;bridgeSession=null;pendingTrainerState=null;
-      const readyReceivedAt=Date.now();const candidate=readyCandidate={trainerId:trainer,trainerVersion:data.trainerVersion,stateSchemaVersion:data.stateSchemaVersion,protocolVersion:data.protocolVersion,bridgeInstanceId,origin,source:event.source,generation:frameGeneration,canonicalFile,readyReceivedAt,deadline:readyReceivedAt+BRIDGE_HYDRATION_TIMEOUT_MS,timedOut:false};
+      const readyReceivedAt=Date.now();const candidate=readyCandidate={trainerId:trainer,trainerVersion:data.trainerVersion,stateSchemaVersion:data.stateSchemaVersion,protocolVersion:data.protocolVersion,bridgeInstanceId,origin,source:event.source,document:frame.contentDocument,generation:frameGeneration,canonicalFile,readyReceivedAt,deadline:readyReceivedAt+BRIDGE_HYDRATION_TIMEOUT_MS,timedOut:false};
       bridgeHydrationTimer=setTimeout(()=>markBridgeTimedOut(candidate),Math.max(0,candidate.deadline-Date.now()));
       if(trainerRegistry.status==='pending'||trainerRegistry.status==='idle')setMirrorStatus('pending');else if(trainerRegistry.status==='failed')setMirrorStatus('registry-unavailable');
       promoteReadyCandidate();maybeHydrateTrainer()
@@ -1108,7 +1108,13 @@
     }
     function applyRole(){document.body.classList.toggle('student-mode',shared.role==='student');roleBadge.textContent=shared.role==='teacher'?'Учитель':'Ученик';serverUrl.value=shared.server||DEFAULT_SERVER;trainerUrl.readOnly=shared.role!=='teacher';roomBadge.textContent=shared.roomId?`комната ${shared.roomId}`:'комната не создана';if(shared.role==='student')setStatus(shared.server?'подключение':'режим просмотра','wait');renderParticipants();updateControlUi()}
 
-    frame.onload=()=>{pausedTrainerBridge=null;const previousLoadAt=lastFrameLoadAt;lastFrameLoadAt=Date.now();if(readyCandidate&&readyCandidate.readyReceivedAt<=previousLoadAt)invalidateTrainerBridge();frameLoaded=true;reconcileTrainerMirror();flushPendingTrainerState();scheduleLegacyTrainerRequest()};
+    frame.onload=()=>{
+      pausedTrainerBridge=null;
+      // Ready may arrive before load. Two distinct documents can also load
+      // within one clock tick. Only a change of document makes its ready stale.
+      if(readyCandidate&&readyCandidate.document!==frame.contentDocument)invalidateTrainerBridge();
+      frameLoaded=true;reconcileTrainerMirror();flushPendingTrainerState();scheduleLegacyTrainerRequest()
+    };
     addEventListener('message',event=>{
       if(event.source!==frame.contentWindow)return;
       const data=event.data||{};

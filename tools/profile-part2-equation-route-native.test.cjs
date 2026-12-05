@@ -11,6 +11,8 @@ const { pathToFileURL } = require('node:url');
 
 const root = path.resolve(__dirname, '..');
 const slug = 'ege-profil-part-two';
+const entry = require('../downloads/trainers-manifest.json').trainers.find(item => item.slug === slug);
+const { assertPackageParity } = require('./trainer-download-package-parity.cjs');
 const packageDir = path.join(root, 'downloads/trainers', slug);
 const steps = ['coordinates', 'turns', 'identities', 'families', 'equivalence',
   'substitution', 'factors', 'lost-roots', 'interval', 'exam'];
@@ -217,7 +219,7 @@ test('№13 school route, independent practice and earlier saved work on web, st
   execFileSync('python3', ['-m', 'zipfile', '-e', path.join(packageDir, slug + '-package.zip'), extracted]);
   const standalone = path.join(packageDir, slug + '.html');
   const zipHtml = path.join(extracted, slug + '.html');
-  assert.deepEqual(fs.readFileSync(standalone), fs.readFileSync(zipHtml));
+  assertPackageParity(fs.readFileSync(standalone), fs.readFileSync(zipHtml), entry);
   const server = site();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });

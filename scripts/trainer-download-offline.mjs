@@ -5,7 +5,7 @@ const origin = 'https://mathexam.space';
 const mime = { '.gif': 'image/gif', '.png': 'image/png' };
 const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:";
 
-export function exportStandalone(root, html, entry) {
+export function exportStandalone(root, html, entry, dependencies = {}) {
   const source = new URL(entry.sourceHtml, origin);
   const inline = new Set(entry.inlineAssets);
   const omit = new Set(entry.offlineOmitAssets);
@@ -62,11 +62,26 @@ export function exportStandalone(root, html, entry) {
   if (!/<head\b[^>]*>/i.test(html) || !/<\/body>/i.test(html)) throw new Error(`Missing head or body: ${entry.sourceHtml}`);
 
   const config = { source: source.href, media };
+  // Some public helpers load a dependency on demand. Package its reviewed
+  // source before the first helper can ask the browser for it on file://.
+  const preload = new Set(entry.inlineAssets.flatMap(file => dependencies[file] || []));
+  for (const file of entry.inlineAssets) preload.delete(file);
+  const dependencyScripts = [...preload].map(file =>
+    '<script data-inline-source="' + file + '">\n' + scriptText(read(file, 'utf8')) + '\n</script>').join('\n');
   const runtime = read('/scripts/trainer-download-runtime.js', 'utf8');
   html = html.replace(/<head\b[^>]*>/i, tag => `${tag}
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <script data-offline-runtime>
 (${scriptText(runtime)})(${json(config)});
 </script>`);
+  if (dependencyScripts) html = html.replace(/<\/head>/i, () => dependencyScripts + '\n</head>');
   return html.replace(/<\/body>/i, () => `${deferred.join('\n')}\n</body>`).replace(/[\t ]+$/gm, '');
+}
+
+// Only the extracted ZIP knows which sibling pages are present. The remaining
+// bytes of its course entry are the same autonomous HTML as the single download.
+export function addPackageRoutes(html, pages) {
+  const routes = JSON.stringify(pages).replaceAll('<', '\\u003c');
+  return html.replace('<script data-offline-runtime>', () =>
+    '<script id="trainer-package-pages" type="application/json">' + routes + '</script>\n<script data-offline-runtime>');
 }

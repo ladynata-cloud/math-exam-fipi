@@ -113,10 +113,38 @@
   payoff:['С чего начать задачу об окупаемости?','Записать прибыль как выручку минус расходы и найти её максимум.','Приравнять годовую выручку к стоимости строительства.','Минимизировать цену, не учитывая расходы.'],
   timing:['Как определить лучший год без полного перебора?','Сравнить соседние значения итоговой суммы с учётом процентов.','Сравнить только цены пакета в разные годы.','Выбрать последний год автоматически.']
  };
- function firstMovePanel(t,i){
-  const a=firstMove[t.kind];if(!a)return '';
-  const order=[1,2,3].map((_,j)=>1+(j+i+1)%3);
-  return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+order.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p></div></details>';
+ function evidenceFor(task){
+  const p=task.params;
+  const priced=p.a+'x² + '+p.b+'y²';
+  const cost=p.a+'x + '+p.b+'y';
+  switch(task.kind){
+   case 'model':
+    return {facts:[['Выпуск','x = '+p.x+', y = '+p.y],['Затраты',priced],['Бюджет','C ≤ '+p.B]],question:'Как проверить допустимость именно этого плана?',valid:'Подставить оба выпуска, сложить затраты и сравнить сумму с бюджетом.',trap:'Проверить, что каждое предприятие по отдельности укладывается в бюджет.',why:'У предприятий общий бюджет. Для ответа о допустимости достаточно проверить сумму затрат на данном плане.'};
+   case 'fixed':
+   case 'integer':{
+    const bounds=p.cap==null?'0 ≤ x ≤ '+p.S:'0 ≤ x ≤ '+Math.min(p.S,p.cap);
+    const discrete=task.kind==='integer';
+    return {facts:[['Заказ','x + y = '+p.S],['Допустимый x',bounds+(discrete?', x целое':'')],['Минимизируем',priced]],question:'Как обосновать минимум затрат?',valid:discrete?'Показать, как меняется функция по обе стороны вершины, и сравнить ближайшие допустимые целые.':'Исследовать затраты на всём допустимом промежутке и указать распределение, на котором минимум достигается.',trap:'Подобрать распределение с малыми затратами и проверить сумму выпуска.',why:discrete?'Сравнить два числа достаточно после обоснования, почему остальные целые хуже.':'Вершина может оказаться за границей допустимого промежутка. Проверьте границу и достижимость минимума.'};
+   }
+   case 'budget':
+   case 'capBudget':
+   case 'linear':
+   case 'integerBudget':{
+    const amounts=task.kind==='integerBudget'?'x, y — целые, x ≥ 0, y ≥ 0':p.cap==null?'x ≥ 0, y ≥ 0':'0 ≤ x ≤ '+p.cap+', y ≥ 0';
+    return {facts:[['Ограничения',amounts],['Общий бюджет',(task.kind==='linear'?cost:priced)+' ≤ '+p.B],['Максимизируем','S = x + y']],question:'Нашли допустимый выпуск S*. Что нужно ещё для доказательства максимума?',valid:'Доказать S ≤ S* для любого допустимого плана и предъявить план, дающий S*.',trap:'Потратить весь бюджет на один выбранный план.',why:'Полное расходование бюджета само по себе допускает невыгодное распределение. Для максимума нужны верхняя оценка и пример равенства.'+(task.kind==='integerBudget'?' Для достигнутого целого выпуска отдельно найдите наименьшие затраты.':'')};
+   }
+   case 'payoff':
+    return {facts:[['Сначала фиксируем','Цена p'],['Выбираем выпуск','x ≥ 0, прибыль = выручка − расходы'],['Проверяем срок',p.n+' × годовая прибыль ≥ '+p.I+' млн руб.']],question:'Как подтвердить, что найденная цена действительно наименьшая?',valid:'При меньших ценах даже наибольшей годовой прибыли недостаточно. При найденной цене показать допустимый выпуск.',trap:'Предъявить один выпуск, при котором мастерская окупается при найденной цене.',why:'Один пример доказывает окупаемость. Чтобы исключить меньшие цены, сначала оцените сверху прибыль при каждой из них.'};
+   case 'timing':
+    return {facts:[['Продажа в конце года','1 ≤ t ≤ '+p.T+', t целое'],['Первое начисление','В конце следующего года'],['Всего начислений',p.T+' − t']],question:'Как исключить все остальные годы продажи?',valid:'Показать, что отношение соседних сумм убывает, и определить, где оно переходит через 1.',trap:'Найти один год с большим итогом, чем год непосредственно перед ним.',why:'Одно сравнение исключает только один год. Монотонность отношения объясняет рост до максимума и убывание после него.'};
+  }
+ }
+ function firstMovePanel(t,i,e){
+  const a=firstMove[t.kind];
+  if(!a||!e)return '';
+  const choices=Array.from({length:3},(_,j)=>1+(j+i+1)%3);
+  const proofChoices=i%2?[true,false]:[false,true];
+  return '<details id="oc-firstmove"><summary>Не знаю, как начать</summary><div class="panel"><p>'+esc(a[0])+'</p><div class="actions">'+choices.map(k=>'<button class="button quiet" type="button" data-oc-move="'+k+'">'+esc(a[k])+'</button>').join('')+'</div><p id="oc-move-note" role="status"></p><section id="oc-evidence" hidden><h3>Свяжите условия модели</h3><dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.5rem">'+e.facts.map(([label,value])=>'<div style="border-inline-start:3px solid var(--accent);padding:.4rem .6rem"><dt><strong>'+esc(label)+'</strong></dt><dd style="margin:0">'+esc(value)+'</dd></div>').join('')+'</dl><div id="oc-proof-choice"><p>'+esc(e.question)+'</p><div class="actions">'+proofChoices.map(valid=>'<button class="button quiet" type="button" data-oc-evidence="'+(valid?'valid':'trap')+'">'+esc(valid?e.valid:e.trap)+'</button>').join('')+'</div><p id="oc-evidence-note" role="status"></p></div></section></div></details>';
  }
  const hasModel=t=>['fixed','budget','capBudget','linear','integer','integerBudget'].includes(t.kind);
  function labPanel(t){
@@ -131,8 +159,8 @@
  const href=(id,i)=>route+(id?'/'+id+(i===undefined?'':'/'+(i+1)):'');
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const link=(url,title,cls='button quiet')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(title)+'</a>';
- function taskBody(t,i,r,room){
-  return '<div class="task-layout"><section class="panel condition"><h2>Условие</h2><p>'+esc(t.prompt)+'</p>'+firstMovePanel(t,i)+labPanel(t)+'</section><section class="panel work"><h2>Ваше решение</h2><label for="oc-proof">Письменное обоснование</label><textarea id="oc-proof" '+(room?'maxlength="3200" ':'')+'rows="6" placeholder="Переменные, ограничения, функция, доказательство оптимальности, достижимость">'+esc(r.proof||'')+'</textarea><p class="caption">'+(room?'Письменное решение общее для участников комнаты. Его проверяет преподаватель.':'Обоснование сохраняется локально, но автоматически не оценивается.')+'</p><form id="oc-form">'+t.fields.map((f,j)=>'<p class="field"><label for="oc-'+j+'">'+esc(f.label)+'</label><input type="text" id="oc-'+j+'" data-oc-field="'+j+'" inputmode="decimal" '+(room?'maxlength="100" ':'')+'autocomplete="off" value="'+esc(r.inputs?.[j]||'')+'"></p>').join('')+'<div class="actions"><button class="button" type="submit">Проверить числа</button><button class="button quiet" type="button" id="oc-hint">Нужна подсказка</button><button class="button quiet" type="button" id="oc-example">Показать образец</button></div></form><div id="oc-help" role="status"></div><div id="oc-feedback" role="status">'+(r.correct?'Числовой ответ ранее принят. Обоснование — преподавателю.':'')+'</div></section></div>';
+ function taskBody(t,i,r,room,evidence){
+  return '<div class="task-layout"><section class="panel condition"><h2>Условие</h2><p>'+esc(t.prompt)+'</p>'+firstMovePanel(t,i,evidence)+labPanel(t)+'</section><section class="panel work"><h2>Ваше решение</h2><label for="oc-proof">Письменное обоснование</label><textarea id="oc-proof" '+(room?'maxlength="3200" ':'')+'rows="6" placeholder="Переменные, ограничения, функция, доказательство оптимальности, достижимость">'+esc(r.proof||'')+'</textarea><p class="caption">'+(room?'Письменное решение общее для участников комнаты. Его проверяет преподаватель.':'Обоснование сохраняется локально, но автоматически не оценивается.')+'</p><form id="oc-form">'+t.fields.map((f,j)=>'<p class="field"><label for="oc-'+j+'">'+esc(f.label)+'</label><input type="text" id="oc-'+j+'" data-oc-field="'+j+'" inputmode="decimal" '+(room?'maxlength="100" ':'')+'autocomplete="off" value="'+esc(r.inputs?.[j]||'')+'"></p>').join('')+'<div class="actions"><button class="button" type="submit">Проверить числа</button><button class="button quiet" type="button" id="oc-hint">Нужна подсказка</button><button class="button quiet" type="button" id="oc-example">Показать образец</button></div></form><div id="oc-help" role="status"></div><div id="oc-feedback" role="status">'+(r.correct?'Числовой ответ ранее принят. Обоснование — преподавателю.':'')+'</div></section></div>';
  }
 
  function bindModel(lab,t,onChange,restore){
@@ -178,8 +206,37 @@
   if(values.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)||!Number.isFinite(Number(v))))return null;
   return task.fields.filter((f,j)=>Math.abs(Number(values[j])-f.answer)>1e-8);
  }
- function moveText(task,move){
-  return move===1?'Верно. '+task.hint:'Этот ход не учитывает связь цели и ограничений. Попробуйте ещё раз.';
+ function bindFirstMove(panel,t,model,moves,reasoning,onPick){
+  if(!panel)return;
+  const evidence=panel.querySelector('#oc-evidence'),moveNote=panel.querySelector('#oc-move-note'),lastNote=panel.querySelector('#oc-evidence-note');
+  const choices=[...panel.querySelectorAll('[data-oc-move]')],checks=[...evidence.querySelectorAll('[data-oc-evidence]')];
+  function reflect(){
+   const solved=moves.includes(1);
+   choices.forEach(btn=>{
+    const id=Number(btn.dataset.ocMove);
+    btn.disabled=solved||moves.includes(id);
+    btn.setAttribute('aria-pressed',String(moves.at(-1)===id));
+   });
+   evidence.hidden=moves.length===0;
+   evidence.querySelector('#oc-proof-choice').hidden=!solved&&moves.length<2;
+   if(moves.length)moveNote.textContent=solved?'Верно. Попыток: '+moves.length+'. '+t.hint:moves.length===1?'Прочитайте схему ниже: что дано, что выбираем и какую величину сравниваем? Попробуйте другой ход.':'Посмотрите на схему ниже, затем вернитесь к выбору первого хода.';
+   checks.forEach(btn=>{
+    btn.disabled=reasoning.includes('valid')||reasoning.includes(btn.dataset.ocEvidence);
+    btn.setAttribute('aria-pressed',String(reasoning.at(-1)===btn.dataset.ocEvidence));
+   });
+   if(reasoning.length)lastNote.textContent=reasoning.includes('valid')?'Верно. '+model.why:'Пока обоснована только часть вывода. '+model.why;
+  }
+  choices.forEach(btn=>btn.onclick=()=>{
+   const choice=Number(btn.dataset.ocMove);
+   if(moves.includes(1)||moves.includes(choice))return;
+   moves.push(choice);reflect();onPick('moves',choice);
+  });
+  checks.forEach(btn=>btn.onclick=()=>{
+   const claim=btn.dataset.ocEvidence;
+   if(evidence.querySelector('#oc-proof-choice').hidden||reasoning.includes('valid')||reasoning.includes(claim))return;
+   reasoning.push(claim);reflect();onPick('claims',claim);
+  });
+  reflect();
  }
  function mount(main,parts){
   let data={},storageOK=true;
@@ -209,8 +266,8 @@
    // Links in station metadata use [label, href].
    return;
   }
-  const guided=s.id!=='mixed'&&i===0,r=record(s,i);
-  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+taskBody(t,i,r,false)+'<section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
+  const guided=s.id!=='mixed'&&i===0,r=record(s,i),evidence=evidenceFor(t);
+  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+taskBody(t,i,r,false,evidence)+'<section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
   const form=main.querySelector('#oc-form'),inputs=[...form.querySelectorAll('[data-oc-field]')],feedback=main.querySelector('#oc-feedback'),help=main.querySelector('#oc-help'),proof=main.querySelector('#oc-proof');
   const host=main.ownerDocument.defaultView;
   if(host.self===host.top && !host.MathExamTrainerOffline){
@@ -228,10 +285,11 @@
 
   const firstPanel=main.querySelector('#oc-firstmove');
   if(firstPanel){
+   const moves=Array.isArray(r.moveChoices)?r.moveChoices:[];
+   const reasoning=Array.isArray(r.proofChoices)?r.proofChoices:[];
    firstPanel.addEventListener('toggle',()=>{if(firstPanel.open){r.help=true;saveDraft();}});
-   firstPanel.querySelectorAll('[data-oc-move]').forEach(btn=>btn.onclick=()=>{
-    r.help=true;saveDraft();
-    firstPanel.querySelector('#oc-move-note').textContent=moveText(t,Number(btn.dataset.ocMove));
+   bindFirstMove(firstPanel,t,evidence,moves,reasoning,()=>{
+    r.moveChoices=moves;r.proofChoices=reasoning;r.help=true;saveDraft();
    });
   }
   const lab=main.querySelector('#oc-lab');
@@ -249,7 +307,7 @@
  // The classroom projection uses only one current task. No participant's
  // personal attempts, marks, storage keys or drafts are read by this entry point.
  function emptyRoom(t,guided){
-  return {inputs:t.fields.map(()=>''),proof:'',help:guided?'hint':'',firstOpen:false,move:0,
+  return {inputs:t.fields.map(()=>''),proof:'',help:guided?'hint':'',firstOpen:false,moves:[],claims:[],
    labOpen:false,total:hasModel(t)&&t.params.S==null?'1':'',ticks:0,checked:false};
  }
  function validRoomModel(t,v){
@@ -266,26 +324,46 @@
     Math.abs(stepUnits-Math.round(stepUnits))>1e-7)return v.ticks===0;
   return v.ticks<=Math.round(10*Math.min(t.params.cap??S,S)) && (!integer || v.ticks%10===0);
  }
+ const authors={teacher:'Учитель',student:'Ученик',local:'Участник',previous:'Прежний выбор'};
+ function restoreRoom(v){
+  if(!v || !Object.hasOwn(v,'move') || Object.hasOwn(v,'moves') || Object.hasOwn(v,'claims') ||
+    !Number.isInteger(v.move) || v.move<0 || v.move>3)return v;
+  const {move,...rest}=v;
+  return {...rest,moves:move?[{value:move,by:'previous'}]:[],claims:[]};
+ }
+ function validPicks(picks,allowed,correct){
+  if(!Array.isArray(picks)||picks.length>allowed.length)return false;
+  const seen=new Set();
+  return picks.every((pick,i)=>{
+   if(!pick || Object.keys(pick).length!==2 || !Object.hasOwn(pick,'value') || !Object.hasOwn(pick,'by') ||
+     !allowed.includes(pick.value) || typeof pick.by!=='string' || !Object.hasOwn(authors,pick.by) || seen.has(pick.value) ||
+     (pick.value===correct && i+1!==picks.length))return false;
+   seen.add(pick.value);return true;
+  });
+ }
  function validRoom(t,v){
   const base=emptyRoom(t,false);
   return !!v && typeof v==='object' && !Array.isArray(v) &&
    Object.keys(v).length===Object.keys(base).length && Object.keys(base).every(k=>Object.hasOwn(v,k)) &&
    Array.isArray(v.inputs) && v.inputs.length===t.fields.length && v.inputs.every(x=>typeof x==='string' && x.length<=100) &&
    typeof v.proof==='string' && v.proof.length<=3200 && ['','hint','example'].includes(v.help) &&
-   typeof v.firstOpen==='boolean' && Number.isInteger(v.move) && v.move>=0 && v.move<=3 &&
+   typeof v.firstOpen==='boolean' && validPicks(v.moves,[1,2,3],1) && validPicks(v.claims,['trap','valid'],'valid') &&
+   (!v.claims.length || v.moves.length>=2 || v.moves.some(p=>p.value===1)) &&
    typeof v.labOpen==='boolean' && typeof v.total==='string' && v.total.length<=40 &&
    Number.isSafeInteger(v.ticks) && v.ticks>=0 && validRoomModel(t,v) && typeof v.checked==='boolean';
  }
- function mountRoom(main,t,i,v,onChange){
-  main.innerHTML=taskBody(t,i,v,true);
+ function mountRoom(main,t,i,v,onChange,actor){
+  const model=evidenceFor(t);
+  main.innerHTML=taskBody(t,i,v,true,model);
   const find=q=>main.querySelector(q), form=find('#oc-form'), inputs=[...form.querySelectorAll('[data-oc-field]')];
   const first=find('#oc-firstmove'),lab=find('#oc-lab'),total=find('#oc-total'),range=find('#oc-x');
   const proof=find('#oc-proof'),help=find('#oc-help'),feedback=find('#oc-feedback');
-  let move=v.move,helpKind=v.help,checked=v.checked;
+  const moves=v.moves.slice(),claims=v.claims.slice();
+  let helpKind=v.help,checked=v.checked;
   function snapshot(){
    if(!main.contains(form))return;
    onChange({inputs:inputs.map(el=>el.value),proof:proof.value,help:helpKind,
-    firstOpen:!!first?.open,move,labOpen:!!lab?.open,total:total?total.value:v.total,
+    firstOpen:!!first?.open,moves:moves.slice(),claims:claims.slice(),labOpen:!!lab?.open,total:total?total.value:v.total,
     ticks:range?Number(range.value):0,checked});
   }
   function showHelp(){help.textContent=helpKind==='hint'?t.hint:helpKind==='example'?t.proof:'';}
@@ -302,16 +380,20 @@
   proof.oninput=snapshot;
   form.onsubmit=event=>{event.preventDefault();checked=true;showCheck();snapshot();};
   if(first){
-   const paintMove=()=>{
-    first.querySelector('#oc-move-note').textContent=move?moveText(t,move):'';
-    first.querySelectorAll('[data-oc-move]').forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.ocMove)===move)));
-   };
-   first.open=v.firstOpen;paintMove();
+   const history=main.ownerDocument.createElement('p');history.id='oc-room-picks';first.append(history);
+   function showPicks(){
+    const trace=(list,label)=>list.length?label+': '+list.map(p=>authors[p.by]+' — '+(label==='Ход'?firstMove[t.kind][p.value]:p.value==='valid'?model.valid:model.trap)).join(' → '):'';
+    history.textContent=[trace(moves,'Ход'),trace(claims,'Обоснование')].filter(Boolean).join('. ');
+   }
+   first.open=v.firstOpen;
    first.addEventListener('toggle',snapshot);
-   first.querySelectorAll('[data-oc-move]').forEach(btn=>btn.onclick=()=>{move=Number(btn.dataset.ocMove);paintMove();snapshot();});
+   bindFirstMove(first,t,model,moves.map(p=>p.value),claims.map(p=>p.value),(kind,value)=>{
+    (kind==='moves'?moves:claims).push({value,by:actor?.()||'local'});showPicks();snapshot();
+   });
+   showPicks();
   }
   bindModel(lab,t,snapshot,v);showHelp();showCheck();
  }
- return {route,href,stations,mount,roomId,emptyRoom,validRoom,mountRoom};
+ return {route,href,stations,mount,roomId,emptyRoom,restoreRoom,validRoom,mountRoom};
 
 });

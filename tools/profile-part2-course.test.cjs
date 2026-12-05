@@ -150,6 +150,41 @@ test('altitude first move matches vertices and rays, keeps the first choice and 
  }finally{w.close();}
 });
 
+test('projection opening separates the projected endpoints, the construction and the theorem',async()=>{
+ const dom=await courseDOM('task/p2-15-projection-1/guided'),w=dom.window,d=w.document,app=w.ProfilePartTwoApp;
+ const exercise=()=>d.querySelector('#projection-first-move');
+ async function choose(index){
+  exercise().querySelectorAll('button')[index].click();await app.store.flush();await Promise.resolve();
+ }
+ try{
+  for(let i=1;i<=6;i++){
+   const id='p2-15-projection-'+i;
+   w.history.replaceState({},'','#task/'+id+'/guided');await app.render();
+   assert.match(exercise().textContent,/точку проецируется S/);
+   await choose(0);assert.match(exercise().textContent,/перпендикуляр из S/);
+   await choose(1);await choose(2);
+   assert.equal(d.querySelectorAll('[data-opening-projection]').length,0);
+   await choose(0);
+   const svg=d.querySelector('.diagram svg'),line=svg.querySelector('line[data-opening-projection="AK"]');
+   const endpoints={};
+   for(const label of svg.querySelectorAll('circle + text'))endpoints[label.textContent]=label.previousElementSibling;
+   assert.equal(+line.getAttribute('x1'),+endpoints.A.getAttribute('cx'));
+   assert.equal(+line.getAttribute('y1'),+endpoints.A.getAttribute('cy'));
+   assert.equal(+line.getAttribute('x2'),+endpoints.K.getAttribute('cx'));
+   assert.equal(+line.getAttribute('y2'),+endpoints.K.getAttribute('cy'));
+   await choose(2);assert.match(exercise().textContent,/построение K/);
+   await choose(1);await choose(0);assert.match(exercise().textContent,/могут образовывать любой угол/);
+   await choose(2);await app.render();
+   const r=app.store.read(id);
+   assert.match(exercise().textContent,/AK ⟂ BC по построению/);
+   assert.equal(r.projectionOpening.first,0);assert.equal(r.projectionOpening.stage,5);
+   assert.equal(r.helped,true);assert.equal(r.completed,false);assert.equal(r.attemptCount,0);
+  }
+  w.history.replaceState({},'','#task/p2-15-projection-4/independent');await app.render();
+  assert.equal(exercise(),null);assert.equal(d.querySelector('[data-opening-projection]'),null);
+ }finally{w.close();}
+});
+
 test('second-part home links written finance and keeps numerical preparation and extra optimization',async()=>{
  const dom=await courseDOM(),d=dom.window.document;
  for(const number of [13,14,15,17,18,19])assert.ok(d.querySelector('a[href="#fipi/2027/'+number+'"]'),'official '+number);

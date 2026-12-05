@@ -390,6 +390,8 @@ const routes = {
   'peterson6-math': '#lesson/p12/0'
 };
 
+const { assertPackageParity } = require('./trainer-download-package-parity.cjs');
+
 function extractPackage(entry, target) {
   fs.mkdirSync(target);
   const zip = path.join(root, entry.package);
@@ -397,15 +399,17 @@ function extractPackage(entry, target) {
 from pathlib import Path
 from zipfile import ZipFile
 import sys
-archive, target, slug = sys.argv[1:]
+archive, target, slug, *siblings = sys.argv[1:]
 with ZipFile(archive) as package:
     assert package.testzip() is None
     assert sorted(package.namelist()) == sorted([
-        slug+'.html', slug+'-deepseek-prompt.md', 'README.md', 'adapt-trainer.gif', 'adapt-trainer.png'])
+        slug+'.html', slug+'-deepseek-prompt.md', 'README.md', 'adapt-trainer.gif', 'adapt-trainer.png', *siblings])
     package.extractall(Path(target))
-`, zip, target, entry.slug]);
+`, zip, target, entry.slug, ...(entry.packagePages || []).map(page => page.file)]);
   for (const file of [entry.downloadHtml, entry.prompt]) {
-    assert.deepEqual(fs.readFileSync(path.join(target, path.basename(file))), read(file), file);
+    const archived = fs.readFileSync(path.join(target, path.basename(file)));
+    if (file === entry.downloadHtml) assertPackageParity(read(file), archived, entry);
+    else assert.deepEqual(archived, read(file), file);
   }
   for (const extension of ['gif', 'png']) {
     const source = `${assetDir}/${entry.adaptation.gif || 'adapt-trainer'}.${extension}`;

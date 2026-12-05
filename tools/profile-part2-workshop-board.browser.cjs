@@ -84,6 +84,143 @@ async function exercise(t,s,student,group) {
   assert.equal(await student.evaluate(() => window.workshopMessages),echo,'remote actions were not re-emitted by observer');
   console.log('PASS route '+group+' '+selected+'; step / answer / hints / proof / model / diagram / no echo');
 }
+// Hydrate saved classroom data from the earlier release through the real
+// child SDK. Current-room tests below use the unmodified Socket.IO board.
+async function legacySnapshots(client,origin){
+  const bank=require('../ege-profil/part-two/content-geometry.js');
+  const optimal=require('../ege-profil/part-two/optimal-choice.js');
+  const task=bank.find(l=>l.id==='p2-18-altitude').tasks[1];
+  const work=optimal.emptyRoom(optimal.stations.find(s=>s.id==='budget').tasks[1],false);
+  delete work.moves;delete work.claims;work.move=2;work.firstOpen=true;
+  work.proof='Сохранённый расчёт выпуска';
+  const common={task:task.id,step:1,hints:task.steps.map(()=>false),answers:task.steps.map((_,i)=>i===1?'Прежний шаг':''),
+    proof:'Прежнее обоснование',model:false,parameter:1};
+  for(const [state,proofField,proof] of [[common,'#proof',common.proof],[{task:'oc-budget-2',work},'#oc-proof',work.proof]]){
+    const previous=await client();
+    await previous.route('**/trainers/trainer-board.html',route=>route.fulfill({contentType:'text/html',
+      body:'<!doctype html><meta charset="utf-8"><script>addEventListener("message", e=>{const m=e.data;'+
+       'if(e.source===document.querySelector("iframe")?.contentWindow && m?.type==="mathexam:trainer-ready")'+
+       'e.source.postMessage({...m,type:"mathexam:hydrate",mode:"state",state:'+JSON.stringify(state)+'},location.origin);});</script>'+
+       '<iframe src="'+path+'"></iframe>'}));
+    await previous.goto(origin+'/trainers/trainer-board.html');
+    const view=previous.frameLocator('iframe');
+    await view.locator(proofField).waitFor();
+    await previous.waitForFunction(([q,value])=>document.querySelector('iframe').contentDocument?.querySelector(q)?.value===value,[proofField,proof]);
+    assert.equal(await view.locator('#first-move').inputValue(),'');
+    if(state.task===task.id){
+      assert.equal(await view.locator('#answer').inputValue(),'Прежний шаг');
+      assert.equal(await view.locator('[data-choices] li').count(),0);
+    }else{
+      assert.match(await view.locator('#oc-room-picks').textContent(),/Прежний выбор/);
+      assert.equal(await view.locator('[data-oc-move="2"]').getAttribute('aria-pressed'),'true');
+    }
+    await previous.context().close();
+  }
+  console.log('PASS legacy common and specialized snapshots retain work with empty new fields');
+}
+async function switchControl(teacher,holder){
+  await teacher.locator('#openShare').click();await teacher.locator('#controlToggle').click();
+  await holder.waitForFunction(()=>document.body.classList.contains('control-owner'));
+  await teacher.locator('#sharePanel [data-close-panel]').click();
+}
+async function methodExercises(teacher,student,t,s){
+  // These number-specific models are separate teaching examples. Exercise
+  // a critical level and adjacent values by keyboard, then compare both SVGs.
+  for(const [group,checks] of [
+    ['13',[[0,'В интервале 2 корня'],[2,'В интервале 4 корня']]],
+    ['18',[[3,'Решений нет'],[4,'каждая точка отрезка [−1; 1]'],[5,'Два решения: −1,25; 1,25']]]
+  ]){
+    await t.locator('#exam').selectOption(group);await valueAt(s,'#exam',group);
+    await t.locator('#model-toggle').click();
+    for(const [ticks,expected] of checks){
+      await t.locator('#parameter').focus();await t.locator('#parameter').press('Home');
+      for(let i=0;i<ticks;i++)await t.locator('#parameter').press('ArrowRight');
+      await s.waitForFunction(fragment=>document.getElementById('summary').textContent.includes(fragment),expected);
+      assert.equal(await s.locator('#scene').innerHTML(),await t.locator('#scene').innerHTML());
+    }
+  }
+  const lessons=require('../ege-profil/part-two/content-geometry.js');
+  const labs=require('../ege-profil/part-two/models.js');
+  const checkText=(f,q,value)=>f.waitForFunction(([selector,v])=>document.querySelector(selector)?.textContent.includes(v),[q,value]);
+  for(const [group,id,idea] of [['17','p2-18-altitude',labs.altitudeIdea],['14','p2-15-projection',labs.projectionIdea]]){
+    await t.locator('#exam').selectOption(group);await t.locator('#lesson').selectOption(id);
+    for(const [i,task] of lessons.find(lesson=>lesson.id===id).tasks.entries()){
+      await t.locator('#task').selectOption(task.id);await valueAt(s,'#task',task.id);
+      assert.equal(await s.locator('#first-move').inputValue(),'');
+      const echo=await student.evaluate(()=>window.workshopMessages);
+      await t.locator('#first-move').fill('Сначала назову углы и основания '+task.id);
+      await valueAt(s,'#first-move','Сначала назову углы и основания '+task.id);
+      const wrong=(idea.steps[0].correct+1)%3;
+      await t.locator('[data-method-choice="'+wrong+'"]').click();
+      await checkText(s,'[data-method-feedback]',idea.steps[0].feedback[wrong]);
+      await checkText(s,'[data-choices]','Учитель');
+      const transfer=i===0;
+      if(transfer)await switchControl(teacher,student);
+      const writer=transfer?s:t,observer=transfer?t:s;
+      for(const [i,step] of idea.steps.entries()){
+        await checkText(writer,'[data-method-prompt]',step.prompt);
+        await writer.locator('[data-method-choice="'+step.correct+'"]').click();
+        await checkText(observer,'[data-method-feedback]',step.feedback[step.correct]);
+        await checkText(observer,'[data-choices] li:last-child','верно');
+        assert.equal(await observer.locator('#figure').innerHTML(),await writer.locator('#figure').innerHTML());
+        if(i+1===idea.revealAt){
+          const revealed=id==='p2-18-altitude'?'[data-altitude-triangle]':'[data-opening-projection]';
+          assert.equal(await observer.locator(revealed).count(),id==='p2-18-altitude'?2:1);
+        }
+      }
+      await checkText(observer,'[data-method-prompt]',idea.finish);
+      if(transfer){
+        await checkText(observer,'[data-choices] li:first-child','Последний выбор: Ученик');
+        await writer.locator('#proof').fill('Черновик доказательства ученика');
+        await valueAt(observer,'#proof','Черновик доказательства ученика');
+        await switchControl(teacher,teacher);
+        await student.reload();s=await frame(student);
+        await checkText(s,'[data-method-prompt]',idea.finish);
+        await checkText(s,'[data-choices] li:first-child','Первый выбор: Учитель');
+        await checkText(s,'[data-choices] li:first-child','Последний выбор: Ученик');
+        await valueAt(s,'#proof','Черновик доказательства ученика');
+        await valueAt(s,'#first-move','Сначала назову углы и основания '+task.id);
+      }else assert.equal(await student.evaluate(()=>window.workshopMessages),echo,'receiving geometry choices did not emit');
+    }
+  }
+  const algebra=require('../ege-profil/part-two/content-algebra.js').find(l=>l.id==='p16-repeated-root');
+  await t.locator('#exam').selectOption('15');await t.locator('#lesson').selectOption(algebra.id);
+  for(const [i,task] of algebra.tasks.entries()){
+    await t.locator('#task').selectOption(task.id);await valueAt(s,'#task',task.id);
+    const {a,b,c}=task.meta,wrong='{'+a+'} ∪ ('+c+'; +∞)',input=t.locator('#sign-draft');
+    assert(!await t.locator('#prompt').textContent().then(v=>v.includes('L]')));
+    await input.fill('это не множество');await t.locator('#sign-check').click();
+    await checkText(s,'#recovery [role=status]','Запишите множество');
+    assert.equal(await s.locator('#recovery fieldset').count(),0);
+    await input.fill('(-∞; '+b+']');await t.locator('#sign-check').click();
+    await checkText(s,'#recovery [role=status]',task.independentFinal.feedback);
+    assert.equal(await s.getByRole('button',{name:'Проверить один промежуток на числовом примере'}).count(),0);
+    await input.fill(wrong);await t.locator('#sign-check').click();
+    await t.getByRole('button',{name:'Проверить один промежуток на числовом примере'}).click();
+    await checkText(s,'#recovery legend','x = '+(b-1));
+    await t.getByRole('button',{name:'Дробь отрицательна'}).click();
+    await checkText(s,'#recovery fieldset [role=status]','Квадрат положителен');
+    if(i===0){
+      await switchControl(teacher,student);
+      await s.getByRole('button',{name:'Дробь положительна'}).click();
+      await checkText(t,'#recovery [data-choices]','Последний выбор: Ученик');
+      await switchControl(teacher,teacher);
+      await student.reload();s=await frame(student);
+      await valueAt(s,'#sign-draft',wrong);
+      await checkText(s,'#recovery fieldset [role=status]','Верно');
+      await checkText(s,'#recovery [data-choices]','Первый выбор: Учитель');
+      await checkText(s,'#recovery [data-choices]','Последний выбор: Ученик');
+    }else{
+      await t.getByRole('button',{name:'Дробь положительна'}).click();
+      await checkText(s,'#recovery fieldset [role=status]','Верно');
+    }
+    await input.fill(task.independentFinal.answers[0]);await t.locator('#sign-check').click();
+    await checkText(s,'#recovery [role=status]','Множество решений верно');
+    assert.equal(await s.locator('#recovery fieldset').count(),0);
+  }
+  console.log('PASS 6 altitude / 6 spatial projection / 6 omitted-ray tasks; role attribution, retry, recovery, no echo, separate first move and proof');
+  return s;
+}
 async function specializedExercises(teacher,student,t,s) {
   const {stations,emptyRoom,validRoom}=require('../ege-profil/part-two/optimal-choice.js');
   const all=stations.flatMap(station=>station.tasks);
@@ -113,18 +250,37 @@ async function specializedExercises(teacher,student,t,s) {
       const echo=await student.evaluate(() => window.workshopMessages);
       await t.locator('#oc-firstmove summary').click();
       await t.locator('[data-oc-move="2"]').click();
-      await s.waitForFunction(()=>document.querySelector('#oc-move-note')?.textContent.includes('Этот ход'));
+      await s.waitForFunction(()=>document.querySelector('#oc-move-note')?.textContent.includes('Прочитайте схему'));
+      const facts=await t.locator('#oc-evidence dl').innerText();
+      assert.equal(await s.locator('#oc-evidence dl').innerText(),facts);
+      assert.equal(await s.locator('#oc-evidence dl dt').count(),3);
+      assert.equal(await s.locator('#oc-proof-choice').isVisible(),false);
+      if(tasks===0){
+        await t.locator('[data-oc-move="3"]').click();
+        await s.locator('#oc-proof-choice').waitFor({state:'visible'});
+      }
       await t.locator('[data-oc-move="1"]').click();
       await s.waitForFunction(()=>document.querySelector('#oc-move-note')?.textContent.startsWith('Верно'));
+      await t.locator('[data-oc-evidence="trap"]').click();
+      await s.waitForFunction(()=>document.querySelector('#oc-evidence-note')?.textContent.startsWith('Пока обоснована'));
+      await t.locator('[data-oc-evidence="valid"]').click();
+      await s.waitForFunction(()=>document.querySelector('#oc-evidence-note')?.textContent.startsWith('Верно'));
+      assert.equal(await s.locator('[data-oc-evidence="valid"]').isDisabled(),true);
+      assert.equal(await s.locator('#oc-room-picks').innerText(),await t.locator('#oc-room-picks').innerText());
       await t.locator('#oc-hint').click();
       await s.waitForFunction(v=>document.querySelector('#oc-help').textContent===v,task.hint);
       await t.locator('#oc-example').click();
       await s.waitForFunction(v=>document.querySelector('#oc-help').textContent===v,task.proof);
       await t.locator('#oc-form button[type=submit]').click();
       await s.waitForFunction(()=>document.querySelector('#oc-feedback')?.textContent.includes('Заполните'));
-      for(const [j,f] of task.fields.entries()) await t.locator('#oc-'+j).fill(String(f.answer));
+      for(const [j,f] of task.fields.entries()) await t.locator('#oc-'+j).fill(String(f.answer+(j===0?7:0)));
+      await t.locator('#oc-form button[type=submit]').click();
+      await s.waitForFunction(label=>document.querySelector('#oc-feedback')?.textContent.includes('Проверьте поля: '+label),task.fields[0].label);
+      await t.locator('#oc-0').fill(String(task.fields[0].answer));
       await t.locator('#oc-form button[type=submit]').click();
       await s.waitForFunction(()=>document.querySelector('#oc-feedback')?.textContent.startsWith('Числовые ответы верны'));
+      await t.locator('#first-move').fill('Назову ограничения '+id);
+      await valueAt(s,'#first-move','Назову ограничения '+id);
       await t.locator('#oc-proof').fill('Общий черновик '+id);
       await valueAt(s,'#oc-proof','Общий черновик '+id);
       if(await t.locator('#oc-lab').count()){
@@ -151,11 +307,19 @@ async function specializedExercises(teacher,student,t,s) {
   await t.locator('#lesson').selectOption('oc-budget');await t.locator('#task').selectOption('oc-budget-2');
   await t.locator('#oc-lab summary').click(); await t.locator('#oc-total').fill('23.5');
   await t.locator('#oc-x').focus();await t.locator('#oc-x').press('End');
+  await t.locator('#oc-firstmove summary').click();await t.locator('[data-oc-move="1"]').click();
+  await t.locator('[data-oc-evidence="trap"]').click();
+  await s.waitForFunction(()=>document.querySelector('#oc-evidence-note')?.textContent.startsWith('Пока'));
+  await switchControl(teacher,student);await s.locator('[data-oc-evidence="valid"]').click();
+  await t.waitForFunction(()=>document.querySelector('#oc-room-picks')?.textContent.includes('Ученик'));
+  await switchControl(teacher,teacher);
   await t.locator('#oc-proof').fill('Проверка сохранения ограничения бюджета');
   await valueAt(s,'#oc-proof','Проверка сохранения ограничения бюджета');
   const expected=await t.locator('#oc-lab-out').textContent();
   await student.reload();
   const restored=await frame(student);await valueAt(restored,'#task','oc-budget-2');
+  assert.match(await restored.locator('#oc-room-picks').textContent(),/Учитель.*Ученик/);
+  assert.equal(await restored.locator('[data-oc-evidence="valid"]').isDisabled(),true);
   await valueAt(restored,'#oc-total','23.5');
   await restored.waitForFunction(v=>document.querySelector('#oc-lab-out')?.textContent===v,expected);
   await teacher.locator('#openShare').click();await teacher.locator('#controlToggle').click();
@@ -185,22 +349,42 @@ async function specializedExercises(teacher,student,t,s) {
     }
     browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,args:['--no-sandbox']});
     const errors=[],personalAccess=[];
-    async function client() {
+    async function client(exerciseReadyOrder=false) {
       const context=await browser.newContext({viewport:{width:1350,height:900}});
       await context.route('**/*',route => [origin,serverOrigin].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort());
+      if(exerciseReadyOrder){
+        await context.route('**/workshop-ready-order.svg',async route=>{
+          await delay(70);await route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg"/>'});
+        });
+      }
       await context.exposeBinding('noteWorkshopStorage',(_source,name)=>personalAccess.push(name));
-      await context.addInitScript(path => {
+      await context.addInitScript(({path,exerciseReadyOrder}) => {
         if (self===top) {
+          if(exerciseReadyOrder){
+            // A coarse clock can report equal ready/load timestamps for two
+            // documents. Delay a child resource to put ready before load.
+            const wall=Date.now.bind(Date),tick=wall();Date.now=()=>tick;
+            window.restoreTestClock=()=>{Date.now=wall;};
+            window.readyWhileLoading=0;
+            addEventListener('message',e=>{
+              const frame=document.getElementById('trainerFrame');
+              if(e.source===frame?.contentWindow && e.data?.type==='mathexam:trainer-ready' &&
+                frame.contentDocument?.readyState!=='complete')window.readyWhileLoading++;
+            });
+          }
           window.workshopMessages=0;
           addEventListener('message',e => {
             if (e.source===document.getElementById('trainerFrame')?.contentWindow && e.data?.type==='mathexam:trainer-state') window.workshopMessages++;
           });
         } else if (location.pathname===path) {
+          if(exerciseReadyOrder) addEventListener('DOMContentLoaded',()=>{
+            const image=new Image();image.hidden=true;image.src='/workshop-ready-order.svg';document.body.append(image);
+          });
           for (const name of ['localStorage','sessionStorage']) {
             Object.defineProperty(window,name,{get(){window.noteWorkshopStorage(name);throw Error('Room frame attempted to access personal '+name);}});
           }
         }
-      },path);
+      },{path,exerciseReadyOrder});
       const page=await context.newPage();
       page.on('pageerror',e => errors.push(e.message));
       page.setDefaultTimeout(12000);
@@ -238,6 +422,7 @@ async function specializedExercises(teacher,student,t,s) {
     await t.locator('#parameter').focus(); await t.locator('#parameter').press('Home');
     await valueAt(s,'#parameter','0.5');
     console.log('PASS progressive dihedral construction and fractional model parameter');
+    s=await methodExercises(teacher,student,t,s);
     s=await specializedExercises(teacher,student,t,s);
     await t.locator('#exam').selectOption('19');await valueAt(s,'#exam','19');
     const canvas=teacher.locator('#canvas');
@@ -256,10 +441,14 @@ async function specializedExercises(teacher,student,t,s) {
     await teacher.locator('#openShare').click(); await teacher.locator('#controlToggle').click();
     await teacher.waitForFunction(() => document.body.classList.contains('control-owner'));
     await teacher.locator('#sharePanel [data-close-panel]').click();
-    const other=await client(),otherLink=await makeRoom(other,origin,serverOrigin,'#exam/14');
+    const other=await client(true),otherLink=await makeRoom(other,origin,serverOrigin,'#exam/14');
     assert.notEqual(link,otherLink);
     const isolated=await frame(other); await valueAt(isolated,'#exam','14');
+    assert(await other.evaluate(()=>window.readyWhileLoading>0),'received ready before load');
+    await other.evaluate(()=>window.restoreTestClock());
     assert.equal(await isolated.locator('#proof').inputValue(),'');
+    assert.equal(await isolated.locator('#first-move').inputValue(),'');
+    assert.equal(await isolated.locator('#recovery [data-choices] li').count(),0);
     assert.equal(await other.evaluate(() => publicSnapshot().pages[0].strokes.length),0);
     await isolated.locator('#proof').fill('Только во второй комнате');
     await teacher.waitForFunction(() => publicSnapshot().pages[0].strokes.length===1);
@@ -293,6 +482,35 @@ async function specializedExercises(teacher,student,t,s) {
     await student.goto(link);
     await valueAt(await frame(student),'#proof','После переподключения');
     assert.equal(await parallelForm.locator('#oc-proof').inputValue(),'Бюджет отдельной комнаты');
+    // Two concurrent rooms choose differently on the very same geometry task.
+    // Reusing one pupil context across their invitation links must replace both
+    // the common draft and the authorship/feedback of the previous room.
+    for(const view of [t,parallelForm]){
+      await view.locator('#exam').selectOption('17');await view.locator('#lesson').selectOption('p2-18-altitude');
+      await view.locator('#task').selectOption('p2-18-altitude-4');
+    }
+    await t.locator('#first-move').fill('Первая комната');await t.locator('[data-method-choice="0"]').click();
+    await parallelForm.locator('#first-move').fill('Другая комната');
+    await student.goto(parallelLink);s=await frame(student);await valueAt(s,'#first-move','Другая комната');
+    assert.equal(await s.locator('[data-choices] li').count(),0);
+    await switchControl(parallel,student);
+    await s.locator('[data-method-choice="1"]').click();
+    await parallelForm.waitForFunction(()=>document.querySelector('[data-choices] li')?.textContent.includes('Ученик'));
+    await switchControl(parallel,parallel);
+    await student.goto(link);s=await frame(student);await valueAt(s,'#first-move','Первая комната');
+    assert.match(await s.locator('[data-choices] li').textContent(),/Учитель.*нужно исправить/);
+    assert.match(await parallelForm.locator('[data-choices] li').textContent(),/Ученик.*верно/);
+    await student.evaluate(()=>{
+      window.recoveryDisconnected=false;shared.socket.once('disconnect',()=>{window.recoveryDisconnected=true;});
+      shared.socket.io.engine.close();
+    });
+    await student.waitForFunction(()=>window.recoveryDisconnected);
+    await t.locator('#first-move').fill('После восстановления связи');
+    await student.waitForFunction(()=>shared.socket.connected && document.getElementById('shareStatus').textContent==='подключено');
+    s=await frame(student);await valueAt(s,'#first-move','После восстановления связи');
+    assert.match(await s.locator('[data-choices] li').textContent(),/Учитель.*нужно исправить/);
+    assert.match(await parallelForm.locator('[data-choices] li').textContent(),/Ученик.*верно/);
+    await legacySnapshots(client,origin);
     const phone=await client();
     await phone.setViewportSize({width:320,height:740});
     await phone.goto(origin+path+'#exam/17');

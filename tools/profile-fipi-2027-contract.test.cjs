@@ -190,7 +190,7 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
     assert.deepEqual(lesson.tasks.slice(6).map(task => task.id),
       lesson.exam === 14 ? [`${lesson.id}-7`, `${lesson.id}-8`] : []);
   }
-  const preservedPartTwo = partTwo.map(lesson => ({ ...lesson, tasks: lesson.tasks.slice(0, 6) }));
+  const preservedPartTwo = partTwo.map(lesson => ({ ...lesson, tasks: plain(lesson.tasks.slice(0, 6)) }));
   // Five inequality lessons now offer an additional whole-set answer field.
   // Seal the new fields, then check every legacy field against the original digest.
   const inequalityIds = ['p16-repeated-root', 'p16-exponential-interval', 'p16-fixed-log',
@@ -241,6 +241,36 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
   example.explanation = 'Стрелки лежат на параллельных прямых, но направлены в противоположные стороны.';
   example.steps.at(-1).why = example.explanation;
   assert.equal(digest(earlierStart), 'c60b1e343d35b0039601e5e41d8a3862537807adb0d1c64c6cc671a2f5211d9b');
+
+  // Seal all 66 approved changes of worked text and reconstruct the earlier
+  // bank. Only these lesson-specific paths may be restored from the fixture.
+  const approvedCopy = require('./fixtures/profile-part-two-school-reviewed-copy.json');
+  assert.equal(digest(approvedCopy), 'ddd640a46838d3b12c19e7c2141e4a37fcbcccbe5f31d0b58cedf05490f0f1de');
+  const pathsForLesson = {
+    'param-linear': ['steps.0.hint', 'steps.1.hint'],
+    'param-positive-roots': ['steps.2.hint'],
+    'param-system': ['proof.criteria.2', 'solution.3'],
+    'numbers-counterexample': ['steps.0.hint'],
+    'numbers-invariant': ['steps.0.hint', 'steps.2.hint'],
+    'numbers-diophantine': ['steps.1.hint', 'steps.2.hint', 'steps.2.prompt']
+  };
+  const restoredIds = [];
+  for (const [lessonId, permitted] of Object.entries(pathsForLesson)) {
+    const lesson = preservedPartTwo.find(item => item.id === lessonId);
+    assert.equal(lesson.tasks.length, 6, lessonId);
+    for (const task of lesson.tasks) {
+      const edits = approvedCopy[task.id];
+      assert.deepEqual(Object.keys(edits).sort(), permitted, task.id);
+      for (const [field, [before, after]] of Object.entries(edits)) {
+        const keys = field.split('.');
+        const parent = keys.slice(0, -1).reduce((value, key) => value[key], task);
+        assert.equal(parent[keys.at(-1)], after, `${task.id}.${field}`);
+        parent[keys.at(-1)] = before;
+      }
+      restoredIds.push(task.id);
+    }
+  }
+  assert.deepEqual(Object.keys(approvedCopy).sort(), restoredIds.sort());
 
   // Accepted H04 adds explicit answerFormat descriptors without changing the
   // mathematical bank. Preserve its full snapshot from main 1469ad50 as well

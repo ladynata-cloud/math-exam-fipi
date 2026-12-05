@@ -5,6 +5,8 @@
   const $ = id => document.getElementById(id);
   const map = root.ProfileExamMap;
   const labs = root.ProfilePartTwoLabs;
+  const methods=root.ProfileBoardTaskMethods;
+  const firstDraft=$('first-draft'),firstInput=$('first-move');
   const rows = [];
   for (const lesson of root.ProfilePartTwoLessons.concat(root.ProfileFinanceWrittenLessons)) {
     const finance = root.ProfileFinanceWrittenLessons.includes(lesson);
@@ -50,16 +52,17 @@
     parameter:'Номер платежа',initial:1,min:1,max:row.task.ledger.length,step:1
   } : labs.labs[row.modelId];
   function blank(row) {
-    if (row.specialized) return {task:row.task.id,work:optimal.emptyRoom(row.task.source,row.guided)};
-    return {task:row.task.id, step:0, hints:row.task.steps.map(() => false),
+    if (row.specialized) return {task:row.task.id,firstMove:'',work:optimal.emptyRoom(row.task.source,row.guided)};
+    return {task:row.task.id, firstMove:'', recovery:methods.empty(row.task), step:0, hints:row.task.steps.map(() => false),
       answers:row.task.steps.map(() => ''), proof:'', model:false, parameter:labFor(row)?.initial ?? 0};
   }
   function valid(s) {
-    if (!s || !byId.has(s.task)) return false;
+    if (!s || !byId.has(s.task) || typeof s.firstMove!=='string' || s.firstMove.length>480) return false;
     const row = byId.get(s.task);
-    if (row.specialized) return Object.keys(s).length === 2 && optimal.validRoom(row.task.source,s.work);
+    if (row.specialized) return Object.keys(s).length === 3 && optimal.validRoom(row.task.source,s.work);
     const base = blank(row), lab = labFor(row);
     return Object.keys(s).length === Object.keys(base).length && Object.keys(base).every(k => Object.hasOwn(s,k))
+      && methods.valid(row.task,s.recovery)
       && Number.isInteger(s.step) && s.step >= 0 && s.step < row.task.steps.length
       && Array.isArray(s.hints) && s.hints.length === base.hints.length && s.hints.every(v => typeof v === 'boolean')
       && Array.isArray(s.answers) && s.answers.length === base.answers.length && s.answers.every(v => typeof v === 'string' && v.length <= 240)
@@ -87,6 +90,13 @@
     }
     $('parameter').value = state.parameter;
   }
+  function actor(){
+    if(!bridge)return 'local';
+    return root.parent.document.body.classList.contains('student-mode')?'student':'teacher';
+  }
+  function placeFirstDraft(after){
+    after.after(firstDraft);firstInput.value=state.firstMove;
+  }
   function paint() {
     const row = byId.get(state.task);
     const peers = rows.filter(item => item.group === row.group && item.index === 0);
@@ -104,15 +114,18 @@
         // A receiver publishes only a material change to the current form.
         if (state.task !== row.task.id || JSON.stringify(work) === JSON.stringify(state.work)) return;
         state.work = work; send();
-      });
+      },actor);
+      placeFirstDraft($('specialized').querySelector('.condition > p'));
       return;
     }
+    placeFirstDraft($('prompt'));
     $('specialized').replaceChildren();
     const current = row.task.steps[state.step];
     $('title').textContent = row.lesson.title;
     // HTML in the three fields below is generated exclusively by authored course scripts.
-    $('prompt').innerHTML = row.task.prompt;
+    $('prompt').innerHTML = row.task.meta?.kind==='rational-repeated'?row.task.independentFinal.prompt:row.task.prompt;
     $('figure').innerHTML = current.figure?.diagram || row.task.diagram || '';
+    methods.mount($('recovery'),$('figure'),row.task,state.recovery,actor,send);
     $('caption').textContent = current.figure?.caption || '';
     $('construction').replaceChildren();
     if (current.choices) {
@@ -160,6 +173,7 @@
   $('next').onclick = () => { if (state.step+1 < state.answers.length) { state.step++; update(); } };
   $('hint').onclick = () => { state.hints[state.step] = !state.hints[state.step]; update(); };
   $('answer').oninput = () => { state.answers[state.step] = $('answer').value; send(); };
+  firstInput.oninput=()=>{state.firstMove=firstInput.value;send();};
   $('proof').oninput = () => { state.proof = $('proof').value; send(); };
   $('model-toggle').onclick = () => { state.model = !state.model; update(); };
   $('parameter').oninput = () => { state.parameter = $('parameter').valueAsNumber; showScene(byId.get(state.task)); send(); };
@@ -184,6 +198,11 @@
             value = {...value, step:value.step+prefix, hints:[...Array(prefix).fill(false), ...value.hints],
               answers:[...Array(prefix).fill(''), ...value.answers]};
           }
+          // Add room-only fields when reopening snapshots from the original workshop.
+          const row=byId.get(value?.task);
+          if(row?.specialized)value={...value,work:optimal.restoreRoom(value.work)};
+          if(row && !Object.hasOwn(value,'firstMove'))value={...value,firstMove:''};
+          if(row && !row.specialized && !Object.hasOwn(value,'recovery'))value={...value,recovery:methods.empty(row.task)};
           if (!valid(value)) throw Error('Не удалось прочитать состояние совместного разбора');
           state = structuredClone(value); paint();
         }});

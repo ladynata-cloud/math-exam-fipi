@@ -122,5 +122,132 @@
     root.addEventListener?.('storage',storageChange);draw();
     return()=>{active=false;root.removeEventListener?.('storage',storageChange);container.innerHTML='';};
   }
-  const api={labs,evaluate,scene,createStore,mount};root.ProfilePartTwoLabs=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+function geometryVertices(svg){
+ const vertices=new Map();
+ for(const label of svg.querySelectorAll('circle + text')){
+  const dot=label.previousElementSibling;
+  vertices.set(label.textContent,[Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))]);
+ }
+ return vertices;
+}
+
+function markTriangleAltitude(svg){
+ const vertices=geometryVertices(svg);
+ for(const angle of ['BAC','AHB']){
+  const [start,vertex,end]=Array.from(angle,name=>vertices.get(name));
+  const offset=point=>{
+   const x=point[0]-vertex[0],y=point[1]-vertex[1],length=Math.hypot(x,y);
+   return [11*x/length,11*y/length];
+  };
+  const first=offset(start),last=offset(end);
+  const offsets=[first,[first[0]+last[0],first[1]+last[1]],last];
+  const marker=svg.ownerDocument.createElementNS(svg.namespaceURI,'polyline');
+  marker.setAttribute('points',offsets.map(([x,y])=>(vertex[0]+x).toFixed(3)+','+(vertex[1]+y).toFixed(3)).join(' '));
+  marker.setAttribute('data-right-angle',angle);
+  marker.setAttribute('fill','none');
+  marker.setAttribute('stroke','#9d431f');
+  marker.setAttribute('stroke-width','2');
+  marker.setAttribute('aria-hidden','true');
+  svg.insertBefore(marker,svg.querySelector('circle'));
+ }
+ svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. Отмечены прямые углы BAC и AHB.');
+ return vertices;
+}
+
+const altitudeOpening=[
+ {
+  prompt:'Чтобы доказать AH² = BH·HC, какой первый ход свяжет все три отрезка?',
+  options:['Объявить малые треугольники подобными: они прямоугольные.', 'Сравнить малые треугольники по двум углам.', 'Приравнять BH и HC: AH — высота.'],
+  correct:1,
+  feedback:['Одной пары прямых углов мало. Например, у прямоугольных треугольников могут различаться острые углы.', 'Оба угла при H прямые. Углы ABH и CAH равны: каждый дополняет BAH до 90°.', 'Высота перпендикулярна BC. Равенство BH и HC означало бы ещё и то, что AH — медиана.']
+ },
+ {
+  prompt:'Слева записано △ABH. В каком порядке назвать вершины второго треугольника?',
+  options:['△ACH','△HCA','△CAH'],
+  correct:2,
+  feedback:['При порядке ACH вершина B соответствовала бы C. Найди угол, равный ABH: это CAH, его вершина A.', 'Прямой угол при H стоит в конце первой записи. Во второй записи H тоже должен быть последним.', 'Соответствуют A и C, B и A, H и H. Получилось △ABH ∼ △CAH.']
+ },
+ {
+  prompt:'Какая пропорция следует из этого соответствия и даёт требуемое равенство?',
+  options:['BH/AH = AH/HC','BH/HC = AH/AH','BH/AH = HC/AH'],
+  correct:0,
+  feedback:['Стороне BH соответствует AH, а стороне AH — HC. После умножения крест-накрест получаем AH² = BH·HC.', 'BH и HC занимают разные места в двух треугольниках. Сопоставь вершины B ↔ A и H ↔ H.', 'Во второй дроби числитель и знаменатель переставлены. Проверь, какая сторона соответствует BH.']
+ }
+];
+
+const altitudeIdea={
+ id:'altitude-first-move',key:'altitudeOpening',steps:altitudeOpening,revealAt:1,
+ finish:'Запишите в своём доказательстве две пары равных углов и пропорцию BH/AH = AH/HC.'
+};
+const projectionIdea={
+ id:'projection-first-move',key:'projectionOpening',revealAt:3,
+ finish:'Запишите цепочку: проекция SK — AK, AK ⟂ BC по построению, поэтому SK ⟂ BC по теореме о трёх перпендикулярах.',
+ steps:[
+  {prompt:'Для доказательства SK ⟂ BC начнём с проекции на (ABC). В какую точку проецируется S?',
+   options:['В K','В A','Остаётся в S'],correct:1,
+   feedback:['K — основание перпендикуляра из A на BC. Сейчас нужен перпендикуляр из S на всю плоскость основания.', 'SA ⟂ (ABC), поэтому A — ортогональная проекция S.', 'S вне плоскости основания. Найдите основание перпендикуляра из S.']},
+  {prompt:'Куда при том же проектировании перейдёт K?',
+   options:['В A','В B','Останется в K'],correct:2,
+   feedback:['A — проекция S. Проверьте, лежит ли сама K в плоскости.', 'K лежит на BC. Ортогональное проектирование на плоскость сохраняет каждую её точку.', 'K ∈ BC, а BC лежит в (ABC). Точка K уже в плоскости и остаётся на месте.']},
+  {prompt:'Соедините проекции концов. Что является ортогональной проекцией SK на (ABC)?',
+   options:['AK','SA','SK'],correct:0,
+   feedback:['Проекция соединяет A и K. На чертеже отрезок AK выделен зелёным.', 'SA показывает направление проектирования. Проекция отрезка должна лежать в (ABC).', 'S не лежит в (ABC), поэтому исходный отрезок SK не может быть своей проекцией.']},
+  {prompt:'Чем обосновано AK ⟂ BC?',
+   options:['Это видно по виду угла на рисунке.', 'K — основание перпендикуляра из A на BC.', 'Достаточно того, что SA ⟂ (ABC).'],correct:1,
+   feedback:['Пространственный рисунок может искажать углы. Найдите данное о точке K.', 'Это следует из построения K. Перпендикуляр AK лежит в плоскости основания.', 'Данное о SA определяет проекцию S. Для угла между двумя прямыми в основании нужно использовать построение K.']},
+  {prompt:'Как перейти от AK ⟂ BC к требуемому SK ⟂ BC?',
+   options:['Достаточно пересечения SK и BC в K.', 'Любая наклонная к (ABC) перпендикулярна BC.', 'Применить теорему о трёх перпендикулярах.'],correct:2,
+   feedback:['Пересекающиеся прямые могут образовывать любой угол. Используйте найденную проекцию SK.', 'Наклонная в общем случае не перпендикулярна BC. Важна именно её проекция и условие AK ⟂ BC.', 'BC лежит в (ABC), проходит через основание наклонной K и перпендикулярна её проекции AK. По теореме о трёх перпендикулярах BC ⟂ SK.']}
+ ]
+};
+
+function highlightProjection(svg){
+ if(svg.querySelector('[data-opening-projection]'))return;
+ const vertices=geometryVertices(svg),a=vertices.get('A'),k=vertices.get('K');
+ const line=svg.ownerDocument.createElementNS(svg.namespaceURI,'line');
+ line.setAttribute('data-opening-projection','AK');
+ line.setAttribute('x1',a[0]);line.setAttribute('y1',a[1]);
+ line.setAttribute('x2',k[0]);line.setAttribute('y2',k[1]);
+ line.setAttribute('stroke','#08775c');line.setAttribute('stroke-width','4');
+ line.setAttribute('aria-hidden','true');
+ svg.insertBefore(line,svg.querySelector('circle'));
+}
+
+function shadeAltitudeTriangles(svg,vertices){
+  if(svg.querySelector('[data-altitude-triangle]'))return;
+  for(const [name,colour] of [['ABH','#dceef7'],['CAH','#e3f3e7']]){
+   const area=svg.ownerDocument.createElementNS(svg.namespaceURI,'polygon');
+   area.setAttribute('data-altitude-triangle',name);
+   area.setAttribute('points',Array.from(name,id=>vertices.get(id).join(',')).join(' '));
+   area.setAttribute('fill',colour);area.setAttribute('aria-hidden','true');
+   svg.insertBefore(area,svg.querySelector('line'));
+  }
+ }
+
+function signProbe(document,task,point,selected=-1,onChoice){
+  const {a,b,c}=task.meta;
+  const form=document.createElement('fieldset'),title=document.createElement('legend');
+  title.textContent='Подставьте x = '+point+'. Какой знак у дроби?';
+  const calculation=document.createElement('p');
+  calculation.textContent='('+String(point-a)+')² · ('+String(point-b)+') / ('+String(point-c)+')';
+  const result=document.createElement('p');
+  result.setAttribute('role','status');
+  form.append(title,calculation);
+  const signs=['−','0','+'];
+  const why=['Квадрат положителен. Сопоставьте знаки второго множителя и знаменателя.',
+   'Проверьте каждый множитель. Есть ли среди них нуль?',
+   'Верно. Эта точка подходит, а в вашем множестве её нет. Проверьте знак на всём луче левее первой критической точки.'];
+  const paint=index=>{
+   result.textContent=why[index]||'';
+   [...form.querySelectorAll('button')].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
+  };
+  for(const [index,sign] of signs.entries()){
+   const choice=document.createElement('button');choice.type='button';choice.className='quiet';choice.textContent=sign;
+   choice.setAttribute('aria-label',['Дробь отрицательна','Дробь равна нулю','Дробь положительна'][index]);
+   choice.addEventListener('click',()=>{paint(index);onChoice?.(index);});
+   form.append(choice);
+  }
+  form.append(result);paint(selected);return form;
+}
+  const api={labs,evaluate,scene,createStore,mount,markTriangleAltitude,altitudeIdea,projectionIdea,shadeAltitudeTriangles,highlightProjection,signProbe};root.ProfilePartTwoLabs=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
