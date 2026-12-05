@@ -8,7 +8,11 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
+from contextlib import closing
 import sys
+
+from review_protocol import decode_review, no_duplicate_fields, score_layers
 
 ROOT = Path(__file__).resolve().parent
 ZIP_SHA = "acf071d629916c61954e7584883882a9a214a4c128c93a46dafb1e9d51833f64"
@@ -83,9 +87,21 @@ def load_bank():
     return bank
 
 
-def make_prompt(case, variant, method):
+V2_RULES = (
+    "Прочитай решение целиком. Перед замечанием сверь точную фразу с условием и соседними "
+    "шагами: случай может уже быть учтён равносильной записью. Отмечай только первое место "
+    "самостоятельной ошибки. В reason процитируй короткий фрагмент шага, укажи противоречие "
+    "и достаточное исправление. Для верного решения findings пуст. Новый числовой пример "
+    "приводи только при необходимости, пересчитай его и проверь все ограничения задачи. "
+    "Весь ответ — один объект JSON. Первый символ {, последний }. Без Markdown, предисловия, "
+    "черновика и текста после объекта."
+)
+
+
+def make_prompt(case, variant, method, protocol="v1"):
     solution = "\n".join(f"{i}. {step}" for i, step in enumerate(case.candidate(variant), 1))
-    return "\n\n".join((METHODS[method], SCHEMA, case.question, solution, "Контрольный вопрос. " + case.check))
+    rules = (SCHEMA, V2_RULES) if protocol == "v2" else (SCHEMA,)
+    return "\n\n".join((METHODS[method], *rules, case.question, solution, "Контрольный вопрос. " + case.check))
 
 
 def job_for(prompt, probe=False):
@@ -96,13 +112,13 @@ def job_for(prompt, probe=False):
     return dict(id="FRB-" + key[:24], request_key=key, prompt=prompt, probe=probe)
 
 
-def design(bank, scope):
+def design(bank, scope, protocol="v1"):
     subset = PILOT if scope == "pilot" else sorted(bank)
     rows = []
     for case_id in subset:
         for variant in (("ok", "A") if scope == "pilot" else ("ok", "A", "B")):
             for method in METHODS:
-                job = job_for(make_prompt(bank[case_id], variant, method))
+                job = job_for(make_prompt(bank[case_id], variant, method, protocol))
                 rows.append((job, case_id, variant, method))
     # A stable, mixed order avoids grouping methods by time of submission.
     rows.sort(key=lambda r: r[0]["request_key"])
@@ -110,7 +126,13 @@ def design(bank, scope):
     keys = [j["request_key"] for j in jobs]
     if len(set(keys)) != len(keys):
         raise ValueError("Duplicate request in design")
-    return jobs, rows, sha(encode(keys))
+    manifest = keys if protocol == "v1" else {
+        "protocol": protocol, "scope": scope, "bank": bank_hash(bank), "requests": keys}
+    return jobs, rows, sha(encode(manifest))
+
+
+def bank_hash(bank):
+    return sha(encode([vars(bank[key]) for key in sorted(bank)]))
 
 
 def pinned_engine(archive):
@@ -131,35 +153,6 @@ def verify_payloads(engine, jobs):
         engine.runner.checked(job["prompt"])
         if engine.runner.EMAIL.search(job["prompt"]):
             raise ValueError("Неожиданный адрес во входе")
-
-
-def no_duplicate_fields(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("Повтор поля JSON")
-        result[key] = value
-    return result
-
-
-def decode_review(text):
-    result = json.loads(text, object_pairs_hook=no_duplicate_fields)
-    if not isinstance(result, dict) or set(result) != {"findings", "check"} or type(result["check"]) is not int:
-        raise ValueError("Ожидаются findings и целый check")
-    findings = result["findings"]
-    if not isinstance(findings, list) or len(findings) > 3:
-        raise ValueError("Неверный список замечаний")
-    seen = set()
-    for item in findings:
-        if not isinstance(item, dict) or set(item) != {"step", "reason"}:
-            raise ValueError("Неверная структура замечания")
-        step = item["step"]
-        if type(step) is not int or step not in (1, 2, 3) or step in seen:
-            raise ValueError("Неверная или повторная позиция")
-        if not isinstance(item["reason"], str) or not item["reason"].strip():
-            raise ValueError("Нет пояснения")
-        seen.add(step)
-    return seen, result["check"], findings
 
 
 def ratio(a, b):
@@ -283,26 +276,34 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("plan","run","score","status","reconcile"))
     parser.add_argument("--scope", choices=("pilot","full"), default="pilot")
+    parser.add_argument("--protocol", choices=("v1", "v2"), default="v1",
+                        help="v1 сохраняет идентичность исходного пилота, v2 задаёт новые инструкции")
+    parser.add_argument("--adjudications", type=Path, help="Независимая оценка полного текста по новому протоколу")
+    parser.add_argument("--blind-audit", type=Path, help="Выгрузить полный текст и критерии для слепой проверки")
     parser.add_argument("--engine", type=Path, help="ZIP из комментария #818")
     parser.add_argument("--approve-plan", help="SHA-256 явно согласованного плана")
+    parser.add_argument("--journal", type=Path, help="score: читать существующий SQLite-журнал партии в режиме ro")
     parser.add_argument("--receipt", type=Path)
     parser.add_argument("--ratings", type=Path, help="Слепая разметка причин для содержательного сравнения")
     parser.add_argument("--audit", type=Path, help="Локальный JSON для чтения обезличенных пояснений")
     args = parser.parse_args()
+    if args.journal is not None and args.action != "score":
+        parser.error("--journal разрешён только для офлайн-пересчёта score")
     bank = load_bank()
-    jobs, rows, fingerprint = design(bank, args.scope)
-    bank_sha = sha(encode([vars(bank[key]) for key in sorted(bank)]))
+    jobs, rows, fingerprint = design(bank, args.scope, args.protocol)
+    bank_sha = bank_hash(bank)
     if args.action == "plan":
-        print(json.dumps(dict(scope=args.scope, plan=fingerprint, bank_sha256=bank_sha, reviews=len(rows), probe=1,
+        print(json.dumps(dict(scope=args.scope, protocol=args.protocol, plan=fingerprint, bank_sha256=bank_sha, reviews=len(rows), probe=1,
                               total=len(jobs), input_characters=sum(len(j["prompt"]) for j in jobs),
                               max_output_tokens=4096*len(rows)+16,
                               request_keys=[j["request_key"] for j in jobs]), indent=2))
         return 0
-    engine = pinned_engine(args.engine)
-    verify_payloads(engine, jobs)
+    if args.journal is None:
+        engine = pinned_engine(args.engine)
+        verify_payloads(engine, jobs)
     # Pilot is a subset of full. One stable journal preserves receipts across both;
     # running a smaller set after expanding must never dispatch the extra jobs.
-    state = STATE_ROOT
+    state = STATE_ROOT if args.protocol == "v1" else STATE_ROOT.with_name("fable-review-bench-v2")
     if args.action == "run":
         if args.approve_plan != fingerprint or os.environ.get("CODESPACE_NAME") != engine.CODESPACE or not engine.runner.KEY:
             raise ValueError("Нужны подтверждённый план, указанный Codespace и штатный ключ")
@@ -322,11 +323,24 @@ def main():
             raise ValueError("Укажите сохранённую квитанцию --receipt")
         engine.reconcile(state, jobs, args.receipt)
         return 0
-    raw = engine.snapshot(state) if (state / "receipts.sqlite3").exists() else []
     selected_ids = {j["id"] for j in jobs}
-    selected = {r["id"]:r for r in raw if r["id"] in selected_ids}
+    if args.journal is not None:
+        with closing(sqlite3.connect(args.journal.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            slots = ",".join("?" for _ in jobs)
+            raw = list(db.execute("SELECT id,state,attempts,receipt,note FROM jobs WHERE id IN (" + slots + ")",
+                                  sorted(selected_ids)))
+    else:
+        raw = engine.snapshot(state) if (state / "receipts.sqlite3").exists() else []
+    selected = {r["id"]:dict(r) for r in raw if r["id"] in selected_ids}
     report, audits = evaluate(bank, rows, selected)
-    report.update(scope=args.scope, plan=fingerprint, bank_sha256=bank_sha, ledger_including_probe=billed(selected.values()))
+    report.update(scope=args.scope, protocol=args.protocol, plan=fingerprint, bank_sha256=bank_sha, ledger_including_probe=billed(selected.values()))
+    decisions = (json.loads(args.adjudications.read_text(encoding="utf-8"), object_pairs_hook=no_duplicate_fields)
+                 if args.adjudications else [])
+    report["layers"], blind = score_layers(bank, rows, selected, decisions)
+    if args.blind_audit:
+        with args.blind_audit.open("x", encoding="utf-8") as f:
+            json.dump(blind, f, ensure_ascii=False, indent=2)
     if args.ratings:
         report["reason_quality"] = rated_summary(rows, audits, json.loads(args.ratings.read_text(encoding="utf-8")))
     if args.audit:
@@ -340,5 +354,5 @@ if __name__ == "__main__":
     os.umask(0o077)
     try:
         sys.exit(main())
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, sqlite3.Error) as error:
         sys.exit(str(error))
