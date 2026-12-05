@@ -493,6 +493,83 @@ function markTriangleAltitude(svg){
   svg.insertBefore(marker,svg.querySelector('circle'));
  }
  svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. Отмечены прямые углы BAC и AHB.');
+ return vertices;
+}
+
+const altitudeOpening=[
+ {
+  prompt:'Чтобы доказать AH² = BH·HC, какой первый ход свяжет все три отрезка?',
+  options:['Объявить малые треугольники подобными: они прямоугольные.', 'Сравнить малые треугольники по двум углам.', 'Приравнять BH и HC: AH — высота.'],
+  correct:1,
+  feedback:['Одной пары прямых углов мало. Например, у прямоугольных треугольников могут различаться острые углы.', 'Оба угла при H прямые. Углы ABH и CAH равны: каждый дополняет BAH до 90°.', 'Высота перпендикулярна BC. Равенство BH и HC означало бы ещё и то, что AH — медиана.']
+ },
+ {
+  prompt:'Слева записано △ABH. В каком порядке назвать вершины второго треугольника?',
+  options:['△ACH','△HCA','△CAH'],
+  correct:2,
+  feedback:['При порядке ACH вершина B соответствовала бы C. Найди угол, равный ABH: это CAH, его вершина A.', 'Прямой угол при H стоит в конце первой записи. Во второй записи H тоже должен быть последним.', 'Соответствуют A и C, B и A, H и H. Получилось △ABH ∼ △CAH.']
+ },
+ {
+  prompt:'Какая пропорция следует из этого соответствия и даёт требуемое равенство?',
+  options:['BH/AH = AH/HC','BH/HC = AH/AH','BH/AH = HC/AH'],
+  correct:0,
+  feedback:['Стороне BH соответствует AH, а стороне AH — HC. После умножения крест-накрест получаем AH² = BH·HC.', 'BH и HC занимают разные места в двух треугольниках. Сопоставь вершины B ↔ A и H ↔ H.', 'Во второй дроби числитель и знаменатель переставлены. Проверь, какая сторона соответствует BH.']
+ }
+];
+
+function mountAltitudeOpening(task,svg,vertices,isCurrent){
+ const section=document.createElement('section');
+ section.className='panel';
+ section.id='altitude-first-move';
+ section.innerHTML='<h3>Первый ход к доказательству</h3><p data-opening-prompt></p><div class="actions" data-opening-options></div><p role="status" data-opening-feedback></p>';
+ main.querySelector('.work').prepend(section);
+ const prompt=section.querySelector('[data-opening-prompt]'),options=section.querySelector('[data-opening-options]'),feedback=section.querySelector('[data-opening-feedback]');
+ function current(record){
+  const data=record.altitudeOpening;
+  if(!data || !Number.isInteger(data.first) || data.first<0 || data.first>2 ||
+     !Number.isInteger(data.stage) || data.stage<0 || data.stage>altitudeOpening.length)return {first:null,stage:0};
+  return data;
+ }
+ function shadeTriangles(){
+  if(svg.querySelector('[data-altitude-triangle]'))return;
+  for(const [name,colour] of [['ABH','#dceef7'],['CAH','#e3f3e7']]){
+   const area=document.createElementNS(svg.namespaceURI,'polygon');
+   area.setAttribute('data-altitude-triangle',name);
+   area.setAttribute('points',Array.from(name,id=>vertices.get(id).join(',')).join(' '));
+   area.setAttribute('fill',colour);area.setAttribute('aria-hidden','true');
+   svg.insertBefore(area,svg.querySelector('line'));
+  }
+ }
+ function show(state,message=''){
+  options.replaceChildren();feedback.textContent=message;
+  if(state.stage>0)shadeTriangles();
+  const step=altitudeOpening[state.stage];
+  if(!step){
+   prompt.textContent='Запишите в своём доказательстве две пары равных углов и пропорцию BH/AH = AH/HC.';
+   if(!message)feedback.textContent='Разбор первого хода пройден. Полное доказательство проверяет учитель.';
+   return;
+  }
+  prompt.textContent=step.prompt;
+  step.options.forEach((label,index)=>{
+   const button=document.createElement('button');button.type='button';button.className='quiet';button.textContent=label;
+   button.addEventListener('click',async()=>{
+    for(const other of options.children)other.disabled=true;
+    let answered=false;
+    await store.patch(task.id,record=>{
+     const prior=current(record);
+     if(prior.stage!==state.stage)return false;
+     record.altitudeOpening={first:prior.first??index,stage:prior.stage+Number(index===step.correct)};
+     answered=true;
+    });
+    if(isCurrent()&&section.isConnected){
+     show(current(store.read(task.id)),answered?step.feedback[index]:'');
+     prompt.tabIndex=-1;prompt.focus({preventScroll:true});
+    }
+   });
+   options.append(button);
+  });
+ }
+ show(current(store.read(task.id)));
 }
 
 async function taskView(item,mode,viewVersion=routeVersion,previous=active){
@@ -551,7 +628,10 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   document.getElementById('feedback').after(actions);
  }
  main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${task.diagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${task.diagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption">${openFinal?esc(openFinal.format):'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${openFinal||(equation&&finalFields.length===1)?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${r.hints.includes(99)?`<p class="hint">${equationHints[0]||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:'Объясните, как нашли все решения и почему других нет.'}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
- if(lesson.id==='p2-18-altitude')markTriangleAltitude(main.querySelector('.diagram svg'));
+ if(lesson.id==='p2-18-altitude'){
+  const svg=main.querySelector('.diagram svg'),vertices=markTriangleAltitude(svg);
+  if(mode==='guided')mountAltitudeOpening(task,svg,vertices,isCurrent);
+ }
  if(parameterCondition){
   const layout=main.querySelector('.task-layout'),modes=main.querySelector('.modes');
   layout.querySelector('.work').prepend(modes);
