@@ -106,6 +106,9 @@ function exam(number){
  main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const unseen=l.tasks.slice(3).find(t=>{const r=store.read(t.id);return !r.completed&&!r.helped;})||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}</a>`;}).join('')}</div></section>`;
  mountSkills(number);
  if(number===14)root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
+ if(number===18&&root.self===root.top&&!root.MathExamTrainerOffline){
+  main.querySelector('.stats').insertAdjacentHTML('afterend','<section class="panel"><h2>Школа планиметрии: от навыка к задаче</h2><p>Выберите маршрут, проверьте опорные знания и перейдите к подходящей полной задаче.</p><a class="button" href="/ege-profil/part-two/planimetry-school.html">Открыть карту обучения →</a></section>');
+ }
  const catalog=root.ProfileAlphabetCatalog;
  const learningRoutes=catalog?.forNumber(number).filter(topic=>topic.route)??[];
  if(root.self===root.top&&learningRoutes.length){
@@ -123,7 +126,8 @@ function exam(number){
  }
  if(number===19&&catalog&&root.self===root.top)main.querySelector('.stats').insertAdjacentHTML('afterend',parameterGraphRoutes());
 }
-function prerequisites(lesson){return lesson.prerequisites?.length?`<details class="prerequisites"><summary>Вспомнить основу и прежние материалы</summary><ul>${lesson.prerequisites.map(p=>`<li><a href="${esc(p.href)}">${esc(p.title)}</a></li>`).join('')}</ul><p class="caption">Черновик сохранится. Вернитесь кнопкой браузера, чтобы продолжить это условие.</p></details>`:'';}
+const planimetryRoutes={'p2-18-similarity':'similarity','p2-18-tangents':'tangents','p2-18-cyclic':'cyclic','p2-18-bisector':'bisector','p2-18-cevians':'cevians','p2-18-altitude':'altitude'};
+function prerequisites(lesson){const route=planimetryRoutes[lesson.id];const school=route&&root.self===root.top&&!root.MathExamTrainerOffline?'<li><a href="/ege-profil/part-two/planimetry-school.html?route='+route+'">Карта навыков этой темы и короткая диагностика</a></li>':'';return lesson.prerequisites?.length?`<details class="prerequisites"><summary>Вспомнить основу и прежние материалы</summary><ul>${school}${lesson.prerequisites.map(p=>`<li><a href="${esc(p.href)}">${esc(p.title)}</a></li>`).join('')}</ul><p class="caption">Черновик сохранится. Вернитесь кнопкой браузера, чтобы продолжить это условие.</p></details>`:'';}
 function lessonView(lesson){
  const sequence=lessonSequence(lesson),next=sequence[sequence.indexOf(lesson)+1];
  const equationLabs=!isFinance(lesson)&&Array.isArray(root.ProfileEquationInvestigationData)&&root.ProfileEquationAnswers?
