@@ -3425,10 +3425,10 @@
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
     },
     "ege-profil/part-two/planimetry-school.html": {
-      "beforeSha256": "910cb88bde5a082f21e956ebf0af303536663a7d439b645d2982d4421a609b80",
-      "afterSha256": "68e5e8ba57398a3c473e88c831349886c87a51feede3d94c483beba867cce032",
+      "beforeSha256": "970d0a7a2ebd51b102c521f81a6c1d0881f3cc128360f327a13965aeb7a83f37",
+      "afterSha256": "ba8f21cba9ad042bbaa40c8c01d635c81441bc076960d9dc5d13f8c6aab3338f",
       "placement": "before-head-close",
-      "sourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3"
+      "sourceSha": "becd96811c3f7854b967607b2bcbe3d6c6cf01e2"
     }
   },
   "provenance": {
@@ -7499,6 +7499,22 @@
         "placement": "before-head-close"
       },
       "reason": "Scoped planimetry learning map link and app revision only.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3",
+      "sourceBaseSha": "becd96811c3f7854b967607b2bcbe3d6c6cf01e2",
+      "task": "docs/tasks/PLANIMETRY_DIAGNOSTIC_RECOVERY.md",
+      "changedPaths": [
+        "ege-profil/part-two/planimetry-school.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "910cb88bde5a082f21e956ebf0af303536663a7d439b645d2982d4421a609b80",
+        "afterSha256": "68e5e8ba57398a3c473e88c831349886c87a51feede3d94c483beba867cce032",
+        "placement": "before-head-close",
+        "sourceSha": "cd824f8d73aba90a830bbd4b126b4b53f7ffb2f3"
+      },
+      "reason": "Attach the reviewed diagnostic correction and route recommendation source.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
