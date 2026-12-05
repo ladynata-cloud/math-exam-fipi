@@ -19,7 +19,7 @@ function valid(v){
  if(!v||Object.keys(v).sort().join(',')!=='active,positions'||!between(v.active,0,lessons.length-1)||!Array.isArray(v.positions)||v.positions.length!==lessons.length)return false;
  return v.positions.every((r,i)=>{
   const l=lessons[i];
-  if(!r||Object.keys(r).sort().join(',')!=='choice,feedback,help,hint,model,p,results,reveal,value,view'||!between(r.view,0,1)||!between(r.reveal,0,l.example.length)||!between(r.model,0,12)||!between(r.p,0,l.practice.length)||typeof r.value!=='string'||!/^[0-9.,+ -]{0,20}$/.test(r.value)||!between(r.feedback,0,2)||!between(r.hint,0,2)||typeof r.help!=='boolean'||!Array.isArray(r.results)||r.results.length!==r.p||!r.results.every(x=>typeof x==='boolean'))return false;
+  if(!r||Object.keys(r).sort().join(',')!=='choice,feedback,help,hint,model,p,results,reveal,value,view'||!between(r.view,0,1)||!between(r.reveal,0,l.example.length-1)||!between(r.model,0,12)||!between(r.p,0,l.practice.length)||typeof r.value!=='string'||!/^[0-9.,+ -]{0,20}$/.test(r.value)||!between(r.feedback,0,2)||!between(r.hint,0,2)||typeof r.help!=='boolean'||!Array.isArray(r.results)||r.results.length!==r.p||!r.results.every(x=>typeof x==='boolean'))return false;
   if(r.p===l.practice.length)return r.value===''&&r.choice===null&&r.feedback===0&&r.hint===0&&!r.help;
   const q=l.practice[r.p];if(q.o?(r.value!==''||!(r.choice===null||between(r.choice,0,q.o.length-1))):r.choice!==null)return false;
   if(r.hint>0&&!r.help||r.feedback===2&&!r.help||r.feedback===1&&!matches(q,r)||r.feedback===2&&matches(q,r))return false;
