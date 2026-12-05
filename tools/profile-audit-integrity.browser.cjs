@@ -135,6 +135,51 @@ const server = http.createServer((req, res) => {
       }, true);
 
       await learner(width, async page => {
+        const url = origin + '/ege-profil/trainers/numbers-t19.html';
+        const savedNumbers = () => page.evaluate(() => JSON.parse(localStorage.getItem('mathExamCourseProgress.v1'))['numbers-t19'].routeV1);
+        await page.goto(url);
+        assert.equal(await page.locator('#view-route').isVisible(), true, 'Map is the default entrance');
+        assert.equal(await page.locator('.route-node').count(), 6);
+        await page.locator('#route-diagnosis .route-question').first().getByRole('button', {name:'5 + 2k',exact:true}).click();
+        assert.match(await page.locator('#route-recommendation').innerText(), /Делимость и остатки/);
+        assert.equal(await page.locator('#route-remainders').evaluate(n=>n.classList.contains('route-needed')),true);
+        await page.locator('#route-remainders a[href="#transfer/remainders"]').click();
+        const remainders=page.locator('#transfer-remainders');
+        await remainders.waitFor();
+        await remainders.getByRole('button',{name:'Подсказка',exact:true}).click();
+        await remainders.getByLabel('Ответ',{exact:true}).fill('6');
+        await remainders.getByLabel('Моё обоснование').fill('n = 7k + 3; k от 4 до 9');
+        await remainders.getByRole('button',{name:'Проверить ответ'}).click();
+        assert.match(await remainders.getByRole('status').innerText(),/Числовой ответ верен.*с предварительной помощью/);
+        assert.equal((await savedNumbers()).transfer.remainders.helpedBefore,true);
+        await page.locator('#transfer-mixed').click();
+        await page.locator('#transfer-invariant').waitFor();
+        assert.equal(await page.locator('#transfer-content .route-exam').count(),6);
+        const inv=page.locator('#transfer-invariant');
+        assert.equal(await inv.locator('h3').innerText(),'Задача 1');
+        await inv.getByLabel('Ответ',{exact:true}).fill('62');
+        await inv.getByRole('button',{name:'Проверить ответ'}).click();
+        assert.match(await inv.getByRole('status').innerText(),/без открытия помощи/);
+        const digits=page.locator('#transfer-digits');
+        await digits.getByLabel('Ответ',{exact:true}).fill('83');
+        await digits.getByRole('button',{name:'Проверить ответ'}).click();
+        assert.match(await digits.getByRole('status').innerText(),/Числовой ответ неверен/);
+        assert.equal(await digits.getByLabel('Ответ',{exact:true}).isDisabled(),true);
+        await page.reload();
+        await page.locator('#transfer-digits').waitFor();
+        assert.equal(await page.locator('#transfer-digits').getByLabel('Ответ',{exact:true}).inputValue(),'83');
+        assert.equal((await savedNumbers()).transfer.digits.correct,false);
+        assert.equal((await savedNumbers()).transfer.invariant.correct,true);
+        assert.equal((await savedNumbers()).transfer.remainders.reason,'n = 7k + 3; k от 4 до 9');
+        assert.match(await page.locator('#transfer-progress').innerText(), /Первые попытки: 3 из 6.*Верные без открытия помощи: 1.*С помощью до ответа: 1/);
+        await noOverflow(page,'Numbers route transfer/'+width);
+        await page.goto(origin+'/ege-profil/part-two/#lesson/numbers-extremum');
+        await page.getByRole('link',{name:'Вернуться к своему маршруту'}).click();
+        await page.locator('#route-extremum').waitFor();
+        assert.match(page.url(),/#route\/extremum$/);
+      });
+
+      await learner(width, async page => {
         await page.goto(course + '#practice/fn-hyperbola/guided');
         await page.locator('#answer-form').waitFor();
         await page.locator('#answer').fill('19/7');

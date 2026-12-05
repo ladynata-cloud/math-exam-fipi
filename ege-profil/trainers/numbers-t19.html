@@ -93,6 +93,10 @@
   .bigscore{font:800 34px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-strong)}
   .view{display:none}
   .view.on{display:block}
+  .route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:14px 0}
+  .route-node{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px;scroll-margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .route-node h3,.route-node p{margin:0}.route-node h3{font-size:19px}.route-kicker{color:var(--red);font-size:13px;font-weight:700}.route-node.route-needed{border:2px solid var(--red)}.route-node.route-marked{border-color:var(--ok)}
+  .route-actions{display:grid;gap:8px;margin:5px 0 10px;flex:1}.route-actions a,.route-steps a{padding:8px 10px;border:1px solid var(--line);border-radius:7px;text-decoration:none;background:#fff;font-weight:600}.route-actions a:hover,.route-steps a:hover{border-color:var(--ink);text-decoration:underline}.route-steps{display:flex;flex-wrap:wrap;gap:8px}.route-summary{font-weight:600}.route-question{padding:14px 0;border-bottom:1px solid var(--line)}.route-question h3{font-size:17px}.route-result{padding:10px 12px;border-radius:8px;background:rgba(30,58,159,.08);margin:8px 0 0}.route-exam{border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;background:white}.route-exam textarea{display:block;width:100%;min-height:120px;padding:12px;border:1px solid var(--ink);border-radius:7px;font:inherit;resize:vertical}.route-exam details{margin-top:12px}.route-exam summary{cursor:pointer;color:var(--ink-strong);font-weight:700}.route-mark[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -107,27 +111,36 @@
 <body>
 <div class="wrap">
   <a class="back" href="../index.html">← Курс</a>
-  <p class="eyebrow">задание 19 · развёрнутый ответ · 4 балла</p>
+  <p class="eyebrow">№19 (проект №20) · развёрнутый ответ · до 4 баллов</p>
   <h1>Числа и их свойства</h1>
-  <p class="lede">Самая «нешкольная» задача варианта: здесь не подставляют в формулу, а ищут инвариант, строят пример и доказывают оценку. Три пункта — три разных жанра работы, и каждый оценивается отдельно.</p>
+  <p class="lede">От первых математических идей к самостоятельному доказательству: выбирай маршрут, тренируй отдельный навык и возвращайся к полной задаче.</p>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-view="idea">Идея</button>
+    <button class="tab" role="tab" aria-selected="true" data-view="route">Карта обучения</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="idea">Идея</button>
     <button class="tab" role="tab" aria-selected="false" data-view="tricks">Приёмы</button>
     <button class="tab" role="tab" aria-selected="false" data-view="tasks">Задачи</button>
     <button class="tab" role="tab" aria-selected="false" data-view="drill">Дриллы и зачёт</button>
   </div>
 
+<section class="view on" id="view-route">
+<div class="card route-intro"><h2>Выбери свой путь</h2><p>Начни с короткой диагностики. Затем пройди только нужные маршруты, научись выбирать первый ход и реши полную задачу на бумаге. Все прежние задания сохранены.</p><p class="small muted">Нумерация: №19 в утверждённом ЕГЭ-2027; №20 в августовском проекте. Это один и тот же тип задач.</p><nav class="route-steps" aria-label="Этапы обучения"><a href="#diagnosis">1. Диагностика</a><a href="#routes">2. Маршруты</a><a href="#first-move">3. Первый ход</a><a href="#transfer">4. Перенос метода</a><a href="#independent">5. Самостоятельная</a></nav></div>
+<div class="card" id="numbers-diagnosis"><h2>1. Диагностика</h2><p>Шесть вопросов, по одному на каждую идею. Проверяется только распознавание метода, не умение доказать решение.</p><div id="route-diagnosis"></div><p id="route-recommendation" role="status" class="route-summary"></p><button id="route-diagnosis-reset" type="button" class="btn ghost">Начать диагностику заново</button></div>
+<div class="card" id="numbers-routes"><h2>2. Карта маршрутов</h2><p id="route-progress" role="status" class="muted"></p><div class="route-grid"><article class="route-node" id="route-remainders"><p class="route-kicker">Маршрут 1</p><h3>Делимость и остатки</h3><p><b>Когда нужен:</b> «Можно ли получить число?», делится ли, остаток, монеты.</p><p><b>Первый ход:</b> Переведи ограничение в остаток или уравнение n = mk + r.</p><div class="route-actions"><a href="/ege-profil/part-two/#lesson/numbers-remainders">1. Урок и задачи по шагам</a><a href="#drill/digits">2. Тренировка: Сумма цифр и остаток</a><a href="#task/p1">3. Полная задача: Число минус сумма цифр</a><a href="#route/diophantine">Связанный маршрут: Целочисленные уравнения</a></div><a class="btn ghost" href="#transfer/remainders">4. Пример → новый сюжет</a><button class="btn ghost route-mark" type="button" data-route="remainders" aria-pressed="false">Отметить тренировку пройденной</button></article><article class="route-node" id="route-digits"><p class="route-kicker">Маршрут 2</p><h3>Цифры и запись числа</h3><p><b>Когда нужен:</b> Перестановка цифр, сумма цифр, двузначные числа.</p><p><b>Первый ход:</b> Запиши число как 10a + b, учти границы цифр.</p><div class="route-actions"><a href="/ege-profil/part-two/#lesson/numbers-digits">1. Урок и задачи по шагам</a><a href="#drill/digits">2. Тренировка: Сумма цифр</a><a href="#task/p1">3. Полная задача: Число минус сумма цифр</a><a href="#route/remainders">Связанный маршрут: Делимость и остатки</a></div><a class="btn ghost" href="#transfer/digits">4. Пример → новый сюжет</a><button class="btn ghost route-mark" type="button" data-route="digits" aria-pressed="false">Отметить тренировку пройденной</button></article><article class="route-node" id="route-extremum"><p class="route-kicker">Маршрут 3</p><h3>Оценки и экстремумы</h3><p><b>Когда нужен:</b> «Наибольшее», «наименьшее», различные числа, группы.</p><p><b>Первый ход:</b> Ограничь все возможные случаи, затем построй достигающий пример.</p><div class="route-actions"><a href="/ege-profil/part-two/#lesson/numbers-extremum">1. Урок и задачи по шагам</a><a href="#drill/maxcount">2. Тренировка: Сколько различных чисел</a><a href="#task/p3">3. Полная задача: Среднее десяти чисел</a><a href="#route/diophantine">Связанный маршрут: Полный перебор</a></div><a class="btn ghost" href="#transfer/extremum">4. Пример → новый сюжет</a><button class="btn ghost route-mark" type="button" data-route="extremum" aria-pressed="false">Отметить тренировку пройденной</button></article><article class="route-node" id="route-counterexample"><p class="route-kicker">Маршрут 4</p><h3>Примеры и контрпримеры</h3><p><b>Когда нужен:</b> «Всегда ли?», «существует ли?», «можно ли?»</p><p><b>Первый ход:</b> Для существования достаточно одного проверенного примера; для невозможности нужно общее доказательство.</p><div class="route-actions"><a href="/ege-profil/part-two/#lesson/numbers-counterexample">1. Урок и задачи по шагам</a><a href="#drill/groups">2. Тренировка: Группы равной суммы</a><a href="#task/p4">3. Полная задача: Разбиение на группы</a><a href="#route/extremum">Связанный маршрут: Оценка и пример</a></div><a class="btn ghost" href="#transfer/counterexample">4. Пример → новый сюжет</a><button class="btn ghost route-mark" type="button" data-route="counterexample" aria-pressed="false">Отметить тренировку пройденной</button></article><article class="route-node" id="route-invariant"><p class="route-kicker">Маршрут 5</p><h3>Инварианты и процессы</h3><p><b>Когда нужен:</b> Операции на доске, повторяющиеся ходы, замены.</p><p><b>Первый ход:</b> Сравни состояние до и после одного хода; ищи неизменную величину.</p><div class="route-actions"><a href="/ege-profil/part-two/#lesson/numbers-invariant">1. Урок и задачи по шагам</a><a href="#drill/invariant">2. Тренировка: Инвариант</a><a href="#task/p2">3. Полная задача: Доска и модули разностей</a><a href="#route/remainders">Связанный маршрут: Чётность и остатки</a></div><a class="btn ghost" href="#transfer/invariant">4. Пример → новый сюжет</a><button class="btn ghost route-mark" type="button" data-route="invariant" aria-pressed="false">Отметить тренировку пройденной</button></article><article class="route-node" id="route-diophantine"><p class="route-kicker">Маршрут 6</p><h3>Целочисленные уравнения</h3><p><b>Когда нужен:</b> Натуральные решения, произведение, разность квадратов.</p><p><b>Первый ход:</b> Разложи на множители или задай целочисленный параметр; докажи полноту перебора.</p><div class="route-actions"><a href="/ege-profil/part-two/#lesson/numbers-diophantine">1. Урок и задачи по шагам</a><a href="#drill/consec">2. Тренировка: Подряд идущие числа</a><a href="#task/p6">3. Полная задача: Красивые числа</a><a href="#route/extremum">Связанный маршрут: Оценки и границы</a></div><a class="btn ghost" href="#transfer/diophantine">4. Пример → новый сюжет</a><button class="btn ghost route-mark" type="button" data-route="diophantine" aria-pressed="false">Отметить тренировку пройденной</button></article></div><p>Если не хватает базовых навыков оценки, пройди <a href="/trainers/ege-methods.html">восемь уроков «Оценка плюс пример»</a>. Если нужен общий каталог, открой <a href="/ege-profil/part-two/#fipi/2027/19">шесть мастерских второй части</a>.</p></div>
+<div class="card" id="numbers-first-move"><h2>3. Выбор первого хода</h2><p>Сначала выбери подходящий способ без подсказки. Затем объясни его своими словами. Ошибка направляет к соответствующему маршруту.</p><div id="route-first"></div><button id="route-first-reset" type="button" class="btn ghost">Повторить первый ход</button><div class="anatomy"><div class="rule"><b>Пункт а)</b> Предъяви пример и проверь все условия либо докажи невозможность.</div><div class="rule"><b>Пункт б)</b> Не угадывай ответ: если «нет», найди универсальное ограничение; если «да», построй пример.</div><div class="rule"><b>Пункт в)</b> Докажи верхнюю или нижнюю границу и покажи, что она достигается (если требуется экстремум).</div></div></div>
+<div class="card" id="numbers-transfer"><h2>4. Перенос метода на новый сюжет</h2><p>Изучи разобранный пример, затем реши новое условие. В смешанной проверке название метода заранее не показывается.</p><p id="transfer-progress" class="muted" role="status"></p><div class="row"><button type="button" class="btn" id="transfer-mixed">Смешанная проверка · 6 задач</button><button type="button" class="btn ghost" id="transfer-study">Разобранные примеры</button></div><div id="transfer-content"></div><p class="small muted">Числовой ответ проверяется автоматически, обоснование сверяется с эталоном отдельно. Задания в обоих режимах одинаковые: повторная попытка не заменяет первую.</p></div>
+<div class="card" id="numbers-independent"><h2>5. Самостоятельная работа</h2><p>Две новые авторские задачи. Сначала напиши решение всех пунктов; затем открой эталон. Черновик хранится только в этом браузере, не передаётся учителю. Самопроверка не является выставлением баллов ЕГЭ.</p><div id="route-exams"></div><p><a class="btn ghost" href="#tasks">Ещё шесть полных задач с подсказками</a> <a class="btn ghost" href="#drill/mix">Смешанная тренировка</a></p></div>
+</section>
   <!-- ИДЕЯ -->
-  <section class="view on" id="view-idea">
+  <section class="view" id="view-idea">
     <div class="card">
-      <h2>Анатомия задачи 19</h2>
+      <h2>Анатомия последней задачи</h2>
       <div class="anatomy">
-        <div class="rule"><b>а) «Можно ли…?»</b> Почти всегда ответ «да». Ничего доказывать не нужно — предъявите один пример и проверьте его. Экономьте время: это самый дешёвый балл в задаче.</div>
-        <div class="rule"><b>б) Тот же вопрос, другое число.</b> Почти всегда ответ «нет». Значит, ищем инвариант: чётность, остаток при делении, оценку снизу. Ответ «нет» без доказательства не стоит ничего.</div>
-        <div class="rule"><b>в) «Наибольшее / наименьшее».</b> Две независимые половины: <i>оценка</i> — доказать, что больше не бывает, и <i>пример</i> — показать, что столько бывает. За каждую половину дают отдельный результат.</div>
+        <div class="rule"><b>а) «Можно ли…?»</b> При ответе «да» предъявите пример и проверьте все ограничения. При ответе «нет» докажите невозможность.</div>
+        <div class="rule"><b>б) Тот же вопрос, другое число.</b> Не угадывайте ответ. Ищите пример или общее препятствие: чётность, остаток, оценку. Ответ «нет» без доказательства недостаточен.</div>
+        <div class="rule"><b>в) «Наибольшее / наименьшее».</b> Две независимые половины: <i>оценка</i> — доказать, что больше не бывает, и <i>пример</i> — показать, что столько бывает. Проверьте обе половины, если задача требует найти экстремум.</div>
       </div>
-      <p class="small muted" style="margin-top:12px">В критериях перечислены четыре результата: ответ в а), ответ в б), оценка в в), пример в в). Четыре результата — 4 балла, три — 3, два — 2, один — 1. Поэтому даже «не решил» почти всегда стоит 1–2 балла, если написать то, что видно сразу.</p>
+      <p class="small muted" style="margin-top:12px">При самопроверке выделяйте четыре результата: обоснованные ответы в а) и б), оценка и достигающий пример в в), когда ищется экстремум. Это учебный ориентир; баллы ЕГЭ зависят от критериев конкретного задания.</p>
     </div>
     <div class="card">
       <h2>Инвариант: то, что не меняется</h2>
@@ -143,7 +156,7 @@
   <section class="view" id="view-tricks">
     <div class="card">
       <h2>Восемь приёмов</h2>
-      <p class="small muted">Развернуть и проговорить своими словами. Почти любая задача 19 собирается из двух-трёх таких кирпичей.</p>
+      <p class="small muted">Развернуть и проговорить своими словами. Многие задачи соединяют несколько таких приёмов.</p>
       <details class="support"><summary>Инвариант</summary><p>Спросите: что не меняется при разрешённой операции? Сумма, её чётность, остаток при делении на 3, количество нечётных чисел, произведение знаков. Если у начальной и требуемой конфигурации инварианты разные — ответ «нет», и это готовое доказательство.</p></details>
       <details class="support"><summary>Сумма цифр и остаток по модулю 9</summary><p>Число и сумма его цифр дают одинаковый остаток при делении на 9: N ≡ S(N) (mod 9). Отсюда: разность N − S(N) всегда делится на 9; число делится на 9 тогда и только тогда, когда делится его сумма цифр; при перестановке цифр остаток по модулю 9 не меняется.</p></details>
       <details class="support"><summary>Оценка + пример</summary><p>В пункте в) нужны обе половины. Оценка: цепочка неравенств, доказывающая «больше нельзя». Пример: конкретный набор, на котором достигается. Ответ без примера — недоказанный ответ, пример без оценки — недоказанная максимальность.</p></details>
@@ -168,9 +181,9 @@
       <div id="tPoints"></div>
       <div class="card red">
         <h3>Самооценка по критериям</h3>
-        <p class="small muted">Запишите все три пункта на бумаге, сверьтесь с разбором и поставьте балл, как поставил бы эксперт.</p>
+        <p class="small muted">Запишите все три пункта на бумаге, сверьтесь с разбором и отметьте учебную самооценку; это не экспертный балл.</p>
         <div class="selfrow" id="tSelf"></div>
-        <p class="crit">Считаются четыре результата: обоснованный ответ в а), обоснованный ответ в б), оценка в в), пример в в). 4 — верны все четыре · 3 — три · 2 — два · 1 — один · 0 — ни одного.</p>
+        <p class="crit">Учебная самооценка от 0 до 4. Сверьте обоснования с решением. Числовой ответ и количество отмеченных результатов сами по себе не определяют экзаменационный балл.</p>
       </div>
     </div>
   </section>
@@ -350,7 +363,7 @@ var N19 = (function(){
         { id:"a", kind:"pred", prompt:"а) Существует ли N, для которого N − S(N) = 2025? Если да — введите пример такого N.",
           placeholder:"пример N", pred:"p1a",
           steps:[
-            "В пункте а) обосновывать нечего: достаточно предъявить одно число и проверить его.",
+            "Для ответа «да» достаточно предъявить число и проверить, что оно удовлетворяет всем условиям.",
             "Ищем N чуть больше 2025. Возьмём N = 2030: сумма цифр 2 + 0 + 3 + 0 = 5, и 2030 − 5 = 2025."
           ],
           ans:"Ответ: да. Например, N = 2030 (подойдёт любое число от 2030 до 2039)." },
@@ -415,12 +428,12 @@ var N19 = (function(){
       points:[
         { id:"a", kind:"yn", prompt:"а) Может ли наибольшее из этих чисел равняться 100?", answer:true,
           why:{ q:"Почему?", options:[
-            "Сумма равна 160, на девять остальных остаётся 60 — это не меньше минимальной суммы 1 + 2 + … + 9 = 45",
+            "Набор 1, 2, 3, 4, 5, 6, 7, 8, 24, 100 состоит из десяти различных натуральных чисел с суммой 160 и максимумом 100",
             "100 меньше суммы 160, поэтому такое число возможно всегда",
             "Среднее 16 меньше 100, значит наибольшее может быть любым"], correct:0 },
           steps:[
             "Сумма всех десяти чисел равна 10 · 16 = 160.",
-            "Если наибольшее равно 100, то на остальные девять остаётся 60. Девять различных натуральных чисел дают в сумме не меньше 1 + 2 + … + 9 = 45, а 60 ≥ 45 — значит набор подобрать можно.",
+            "Если наибольшее равно 100, то на остальные девять остаётся 60. Возьмём числа от 1 до 8. Их сумма 36, поэтому девятым числом берём 60 − 36 = 24.",
             "Пример: 1, 2, 3, 4, 5, 6, 7, 8, 24, 100. Все числа различны, сумма равна 160."
           ],
           ans:"Ответ: да." },
@@ -515,7 +528,7 @@ var N19 = (function(){
         { id:"a", kind:"pred", prompt:"а) Является ли красивым число 2025? Если да — введите большее из двух чисел, квадраты которых вы возьмёте.",
           placeholder:"большее число", pred:"p6a",
           steps:[
-            "Разность квадратов соседних чисел даёт любое нечётное число: (n + 1)² − n² = 2n + 1.",
+            "При натуральном n равенство (n + 1)² − n² = 2n + 1 даёт все нечётные числа от 3. Для 2025 подойдёт n = (2025 − 1)/2.",
             "2025 = 2 · 1012 + 1, поэтому 2025 = 1013² − 1012². Годятся и другие пары, например 205² − 200² = 42025 − 40000 = 2025."
           ],
           ans:"Ответ: да, например 2025 = 1013² − 1012²." },
@@ -948,13 +961,124 @@ if (typeof module !== "undefined") module.exports = N19;
     document.getElementById("dText").scrollIntoView({ behavior:"smooth", block:"center" });
   });
   newDrill();
+
+  /* Route navigation uses stable lesson IDs; historical progress keys are unchanged. */
+  var routeData=[{"key":"remainders","title":"Делимость и остатки","signal":"«Можно ли получить число?», делится ли, остаток, монеты.","idea":"Переведи ограничение в остаток или уравнение n = mk + r.","practice":"numbers-remainders","related":"numbers-diophantine","relatedTitle":"Целочисленные уравнения","task":"p1","taskTitle":"Число минус сумма цифр","drill":"digits","drillTitle":"Сумма цифр и остаток"},{"key":"digits","title":"Цифры и запись числа","signal":"Перестановка цифр, сумма цифр, двузначные числа.","idea":"Запиши число как 10a + b, учти границы цифр.","practice":"numbers-digits","related":"numbers-remainders","relatedTitle":"Делимость и остатки","task":"p1","taskTitle":"Число минус сумма цифр","drill":"digits","drillTitle":"Сумма цифр"},{"key":"extremum","title":"Оценки и экстремумы","signal":"«Наибольшее», «наименьшее», различные числа, группы.","idea":"Ограничь все возможные случаи, затем построй достигающий пример.","practice":"numbers-extremum","related":"numbers-diophantine","relatedTitle":"Полный перебор","task":"p3","taskTitle":"Среднее десяти чисел","drill":"maxcount","drillTitle":"Сколько различных чисел"},{"key":"counterexample","title":"Примеры и контрпримеры","signal":"«Всегда ли?», «существует ли?», «можно ли?»","idea":"Для существования достаточно одного проверенного примера; для невозможности нужно общее доказательство.","practice":"numbers-counterexample","related":"numbers-extremum","relatedTitle":"Оценка и пример","task":"p4","taskTitle":"Разбиение на группы","drill":"groups","drillTitle":"Группы равной суммы"},{"key":"invariant","title":"Инварианты и процессы","signal":"Операции на доске, повторяющиеся ходы, замены.","idea":"Сравни состояние до и после одного хода; ищи неизменную величину.","practice":"numbers-invariant","related":"numbers-remainders","relatedTitle":"Чётность и остатки","task":"p2","taskTitle":"Доска и модули разностей","drill":"invariant","drillTitle":"Инвариант"},{"key":"diophantine","title":"Целочисленные уравнения","signal":"Натуральные решения, произведение, разность квадратов.","idea":"Разложи на множители или задай целочисленный параметр; докажи полноту перебора.","practice":"numbers-diophantine","related":"numbers-extremum","relatedTitle":"Оценки и границы","task":"p6","taskTitle":"Красивые числа","drill":"consec","drillTitle":"Подряд идущие числа"}], diagnostic=[{"key":"remainders","q":"Число даёт остаток 2 при делении на 5. Какая запись описывает все такие целые числа?","o":["5 + 2k","5k + 2","2k"],"a":1,"why":"При делении 5k на 5 остаток нулевой, а 2 меньше 5."},{"key":"digits","q":"Как записать двузначное число с десятками a и единицами b?","o":["10a + b","a + b","10b + a"],"a":0,"why":"Разряд десятков имеет вес 10; единиц — 1."},{"key":"extremum","q":"Пять различных положительных целых чисел. Какова минимальная возможная сумма?","o":["5","10","15"],"a":2,"why":"Минимальный набор 1, 2, 3, 4, 5; его сумма 15."},{"key":"counterexample","q":"Как опровергнуть утверждение «n² + n + 3 — простое для всех натуральных n»?","o":["Проверить только n = 1","Привести n = 2: получается 9","Проверить сто простых значений"],"a":1,"why":"n = 2 даёт 9, составное число; одного контрпримера достаточно."},{"key":"invariant","q":"Два числа a и b заменяют на |a − b|. Что обязательно сохраняется?","o":["Чётность суммы всех чисел","Сама сумма","Число записей"],"a":0,"why":"a + b и |a − b| одной чётности; разность между суммами чётна."},{"key":"diophantine","q":"u и v — положительные целые, u > v. Как искать все решения u² − v² = 45?","o":["Только подставлять u = 45","Взять квадратный корень из 45","Перебрать пары положительных множителей 45 одинаковой чётности"],"a":2,"why":"(u − v)(u + v) = 45; пары множителей задают u и v. Нужны разные множители одинаковой чётности."}], firstMoves=[{"key":"remainders","q":"На столе монеты по 4 и 6 рублей. Можно ли набрать нечётную сумму? Как начать?","o":["Перебрать все суммы","Проверить чётность каждого слагаемого","Найти среднее монет"],"a":1,"why":"4x + 6y всегда чётно; перебор не требуется."},{"key":"digits","q":"При перестановке цифр двузначное число изменилось на 27. Как начать?","o":["10a+b − (10b+a) = ±27","a+b=27","ab=27"],"a":0,"why":"Разность записей равна 9(a−b), а знак определяется направлением изменения."},{"key":"extremum","q":"Сумма различных натуральных чисел — 50. Как ограничить их количество k?","o":["k² = 50","k ≤ 50 и остановиться","k(k+1)/2 ≤ 50"],"a":2,"why":"Даже самый маленький набор из k различных натуральных чисел имеет такую сумму."},{"key":"counterexample","q":"Нужно доказать, что существует набор из трёх разных натуральных чисел с суммой 12. Что достаточно?","o":["Привести и проверить 1, 2, 9","Перебрать бесконечно много наборов","Написать «да» без примера"],"a":0,"why":"1+2+9=12, числа положительны и различны."},{"key":"invariant","q":"За ход стирают два числа и записывают их сумму минус 2. Что отслеживать?","o":["Максимум","Общую сумму и число ходов","Произведение"],"a":1,"why":"Сумма уменьшается ровно на 2, количество чисел — на 1."},{"key":"diophantine","q":"Нужно найти все положительные целочисленные решения xy = 36. Как не пропустить решение?","o":["Проверить только x=6","Ограничить x произвольным числом","Перечислить положительные делители 36, для каждого взять y=36/x"],"a":2,"why":"Каждому решению соответствует ровно один положительный делитель x числа 36."}], examData=[{"id":"coins","title":"Монеты и граница","condition":"У Маши есть 8 монет по 2 рубля и 7 монет по 5 рублей. Можно использовать часть монет.","points":["а) Можно ли набрать 33 рубля?","б) Можно ли набрать 50 рублей?","в) Какую наибольшую чётную сумму можно набрать?"],"solution":["а) Да: 4 монеты по 2 рубля и 5 монет по 5 рублей дают 8 + 25 = 33.","б) Сумма всех монет 51 рубль. Чтобы получить 50, нужно исключить монеты на 1 рубль. Это невозможно: любая непустая группа имеет стоимость не меньше 2.","в) Чтобы сумма была чётной, количество использованных пятирублёвых монет должно быть чётным, то есть не больше 6. Значит, сумма не больше 8·2 + 6·5 = 46. Все 8 двухрублёвых и 6 пятирублёвых монет дают 46."],"keys":["counterexample","extremum","remainders"]},{"id":"sets","title":"Различные числа и минимальная сумма","condition":"На доске записаны несколько различных положительных целых чисел, сумма которых равна 42.","points":["а) Может ли быть 5 чисел, наибольшее из которых равно 20?","б) Может ли быть 9 чисел?","в) Какое наибольшее количество чисел может быть записано?"],"solution":["а) Да: 1 + 2 + 3 + 16 + 20 = 42, числа различны, наибольшее 20.","б) Нет: минимальная сумма девяти различных положительных целых чисел равна 1 + ... + 9 = 45 > 42.","в) По пункту б) число записей не больше 8 (для большего количества минимальная сумма ещё больше). Набор 1, 2, 3, 4, 5, 6, 7, 14 имеет сумму 42. Поэтому максимум равен 8."],"keys":["counterexample","extremum"]}];
+  var routeMemory=st().routeV1||{};
+  function routeState(){return routeMemory;}
+  function routeSave(key,value){routeMemory[key]=value;save(function(s){s.routeV1=s.routeV1||{};s.routeV1[key]=value;});}
+  function el(tag,txt,cls){var n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;}
+  function routeLink(key,txt){var a=el("a",txt);a.href="#route/"+key;return a;}
+  function routeTitle(key){var r=routeData.find(function(x){return x.key===key;});return r?r.title:key;}
+  function updateRouteProgress(){
+    var s=routeState(), done=s.marked||{}, answers=s.diagnosis||{}, wrong=diagnostic.filter(function(q,i){return Object.prototype.hasOwnProperty.call(answers,i)&&answers[i]!==q.a;});
+    document.getElementById("route-progress").textContent="Самостоятельно отмечено маршрутов: "+routeData.filter(function(r){return !!done[r.key];}).length+" из "+routeData.length+". Отметка не подтверждает освоение.";
+    var recommended=document.getElementById("route-recommendation");recommended.replaceChildren();
+    if(wrong.length){recommended.append("Рекомендую начать с: ");wrong.forEach(function(q,i){if(i)recommended.append(" · ");recommended.append(routeLink(q.key,routeTitle(q.key)));});}
+    else if(Object.keys(answers).length===diagnostic.length){recommended.textContent="Все шесть базовых ответов верны. Перейди к выбору первого хода, затем к письменной задаче.";}
+    else recommended.textContent="Ответь на вопросы, чтобы получить рекомендации.";
+    routeData.forEach(function(r){var n=document.getElementById("route-"+r.key),b=n.querySelector(".route-mark");n.classList.toggle("route-needed",wrong.some(function(q){return q.key===r.key;}));n.classList.toggle("route-marked",!!done[r.key]);b.setAttribute("aria-pressed",done[r.key]?"true":"false");b.textContent=done[r.key]?"Тренировка отмечена · снять отметку":"Отметить тренировку пройденной";});
+  }
+  function renderQuiz(hostId,key,questions){
+    var host=document.getElementById(hostId), answers=routeState()[key]||{};
+    host.replaceChildren();
+    questions.forEach(function(q,i){
+      var box=el("section",undefined,"route-question"), known=Object.prototype.hasOwnProperty.call(answers,i), picked=answers[i];
+      box.append(el("h3",(i+1)+". "+q.q));
+      var opts=el("div",undefined,"opts");
+      q.o.forEach(function(label,j){
+        var b=el("button",label,"opt"+(known&&j===picked?(picked===q.a?" ok":" bad"):""));b.type="button";b.disabled=known;
+        b.addEventListener("click",function(){var a=Object.assign({},routeState()[key]||{});if(Object.prototype.hasOwnProperty.call(a,i))return;a[i]=j;routeSave(key,a);renderQuiz(hostId,key,questions);updateRouteProgress();var result=document.getElementById(hostId+"-result-"+i);if(result)result.focus();});opts.append(b);
+      });box.append(opts);
+      if(known){var result=el("p",(picked===q.a?"Верно. ":"Разберём. ")+q.why+" ","route-result");result.id=hostId+"-result-"+i;result.tabIndex=-1;result.append(routeLink(q.key,"К маршруту: "+routeTitle(q.key)));box.append(result);}
+      host.append(box);
+    });
+    var count=questions.filter(function(q,i){return answers[i]===q.a;}).length;
+    host.append(el("p","Верных первых ответов: "+count+" из "+questions.length+". Ответов дано: "+Object.keys(answers).length+".","small muted"));
+  }
+  function renderRouteExams(){
+    var host=document.getElementById("route-exams");host.replaceChildren();
+    examData.forEach(function(t){
+      var box=el("article",undefined,"route-exam");box.append(el("h3",t.title),el("p",t.condition));
+      t.points.forEach(function(p){box.append(el("p",p));});
+      var label=el("label","Моё письменное решение");label.htmlFor="route-draft-"+t.id;var input=el("textarea");input.id=label.htmlFor;input.value=(routeState().drafts||{})[t.id]||"";input.placeholder="а) …\nб) …\nв) …";
+      input.addEventListener("input",function(){var drafts=Object.assign({},routeState().drafts||{});drafts[t.id]=input.value;routeSave("drafts",drafts);});
+      var review=el("details");review.append(el("summary","Открыть эталон после самостоятельной попытки"));
+      t.solution.forEach(function(p){review.append(el("p",p));});
+      review.append(el("p","Проверь: все ограничения выполнены; невозможность доказана; для экстремума есть и граница, и достигающий пример."));
+      var p=el("p","Если возникли трудности: ");t.keys.forEach(function(key,i){if(i)p.append(" · ");p.append(routeLink(key,routeTitle(key)));});review.append(p);box.append(label,input,review);host.append(box);
+    });
+  }
+  document.querySelectorAll(".route-mark").forEach(function(b){b.addEventListener("click",function(){var m=Object.assign({},routeState().marked||{});m[b.dataset.route]=!m[b.dataset.route];routeSave("marked",m);updateRouteProgress();});});
+  document.getElementById("route-diagnosis-reset").addEventListener("click",function(){routeSave("diagnosis",{});renderQuiz("route-diagnosis","diagnosis",diagnostic);updateRouteProgress();});
+  document.getElementById("route-first-reset").addEventListener("click",function(){routeSave("first",{});renderQuiz("route-first","first",firstMoves);});
+  renderQuiz("route-diagnosis","diagnosis",diagnostic);renderQuiz("route-first","first",firstMoves);renderRouteExams();updateRouteProgress();
+
+  var transferPairs=[{"key":"remainders","model":"При делении числа на 5 остаток 2. Сколько таких чисел от 10 до 30?","worked":"n = 5k + 2. Из 10 ≤ 5k + 2 ≤ 30 получаем 2 ≤ k ≤ 5. Это 12, 17, 22, 27: четыре числа.","task":"В коробках по 7 деталей. После упаковки осталось 3 детали. Сколько возможных исходных количеств деталей от 30 до 70 включительно?","answer":6,"hint":"Запиши число деталей через количество полных коробок.","proof":"n = 7k + 3. Из 30 ≤ 7k + 3 ≤ 70 получаем 4 ≤ k ≤ 9: шесть значений."},{"key":"digits","model":"Сумма цифр двузначного числа равна 12. При перестановке цифр оно уменьшается на 36. Найди число.","worked":"Число 10a + b. Имеем a+b=12 и 9(a−b)=36. Тогда a=8, b=4. Проверка: 84−48=36.","task":"На ценнике записано двузначное целое число рублей. Кассир поменял цифры местами, и цена выросла на 45 рублей. Сумма цифр равна 11. Какова исходная цена?","answer":38,"hint":"Вычти исходную цену из изменённой.","proof":"Пусть цена 10a+b. Тогда a+b=11, 9(b−a)=45. Значит a=3, b=8. Проверка: 83−38=45."},{"key":"extremum","model":"Различные положительные целые числа имеют сумму 31. Какое максимальное количество чисел возможно?","worked":"Для восьми чисел минимальная сумма 1+…+8=36>31. Семь достижимо: 1, 2, 3, 4, 5, 6, 10.","task":"48 призов раздали командам. Каждая получила положительное целое число призов, и никакие две команды не получили одинаково. Какое максимальное число команд возможно?","answer":9,"hint":"Оцени минимальную сумму для десяти команд, затем построй расклад для девяти.","proof":"Для десяти нужно хотя бы 55>48. Для девяти подходит 1, 2, 3, 4, 5, 6, 7, 8, 12: сумма 48. Максимум 9."},{"key":"counterexample","model":"Верно ли, что n²+n+5 — простое для каждого натурального n?","worked":"Для опровержения достаточно одного случая. При n=4 получается 25=5·5 — составное.","task":"Ученик утверждает, что 2n+1 простое для любого положительного целого n. Найди наименьшее n, опровергающее утверждение.","answer":4,"hint":"Для минимальности проверь меньшие положительные n.","proof":"При n=1,2,3 получаем 3,5,7 — простые. При n=4 получаем 9=3·3. Поэтому наименьший контрпример — 4."},{"key":"invariant","model":"На доске числа от 1 до 6. За ход a и b заменяют на a+b−1. Какое число останется?","worked":"Начальная сумма 21. Каждый ход уменьшает сумму на 1 и число записей на 1. Нужно 5 ходов. Итог 21−5=16.","task":"В пяти ящиках 4, 7, 10, 13 и 16 шариков. Каждый ход содержимое двух ящиков объединяют и добавляют 3 шарика. Сколько шариков будет в единственном оставшемся ящике?","answer":62,"hint":"Отслеживай общее число шариков и число объединений.","proof":"Начальная сумма 50. Четыре объединения добавляют 4·3=12. Итог 62 независимо от порядка."},{"key":"diophantine","model":"Сколько пар положительных целых u>v удовлетворяют u²−v²=21?","worked":"(u−v)(u+v)=21. Пары множителей (1,21), (3,7) дают ровно два решения: (11,10) и (5,2).","task":"Из 60 единичных квадратных плиток составляют прямоугольник с различными целыми положительными сторонами. Сколько прямоугольников можно получить, если повороты не различаются?","answer":6,"hint":"Считай пары положительных множителей 60; меньшая сторона не больше √60.","proof":"Пары (1,60), (2,30), (3,20), (4,15), (5,12), (6,10). Меньший множитель меньше √60, список полон. Ответ 6."}];
+  function transferRecord(key){return (routeState().transfer||{})[key]||{};}
+  function transferWrite(key,patch){var records=Object.assign({},routeState().transfer||{});records[key]=Object.assign({},records[key]||{},patch);routeSave("transfer",records);}
+  function transferStatus(){
+    var records=routeState().transfer||{}, attempted=0, correct=0, assisted=0, reviewed=0;
+    transferPairs.forEach(function(p){var r=records[p.key]||{};if(r.attempted){attempted++;if(r.correct&&!r.helpedBefore)correct++;if(r.helpedBefore)assisted++;}if(r.reviewed)reviewed++;});
+    document.getElementById("transfer-progress").textContent="Первые попытки: "+attempted+" из 6. Верные без открытия помощи: "+correct+". С помощью до ответа: "+assisted+". Сверка обоснования: "+reviewed+".";
+  }
+  function transferCard(p,index,mixed){
+    var box=el("article",undefined,"route-exam");box.id="transfer-"+p.key;var initial=transferRecord(p.key);
+    box.append(el("h3",mixed?"Задача "+(index+1):routeTitle(p.key)));
+    function markHelp(){if(!transferRecord(p.key).attempted)transferWrite(p.key,{helpedBefore:true});}
+    function disclosure(title,body){var d=el("details"),s=el("summary",title);d.append(s);body.forEach(function(t){d.append(el("p",t));});s.addEventListener("click",function(){if(!d.open)markHelp();});return d;}
+    if(!mixed)box.append(disclosure("Разобранный пример",[p.model,p.worked]));
+    box.append(el("p",p.task));
+    var label=el("label","Ответ");label.htmlFor="transfer-answer-"+p.key;
+    var answer=el("input");answer.type="text";answer.inputMode="numeric";answer.id=label.htmlFor;answer.value=initial.attempted?initial.firstAnswer:(initial.answerDraft||"");answer.disabled=!!initial.attempted;
+    answer.addEventListener("input",function(){transferWrite(p.key,{answerDraft:answer.value});});
+    var reasonLabel=el("label","Моё обоснование");reasonLabel.htmlFor="transfer-reason-"+p.key;
+    var reason=el("textarea");reason.id=reasonLabel.htmlFor;reason.value=initial.reason||"";reason.placeholder="Запиши первый ход и обоснование.";
+    reason.addEventListener("input",function(){transferWrite(p.key,{reason:reason.value});});
+    var actions=el("div",undefined,"row"), check=el("button","Проверить ответ","btn"), hint=el("button","Подсказка","btn ghost"), feedback=el("p",undefined,"route-result"), hintText=el("p",p.hint,"route-result");
+    check.type=hint.type="button";check.disabled=!!initial.attempted;feedback.setAttribute("role","status");feedback.hidden=true;hintText.hidden=true;
+    var review=disclosure("Эталон и сверка обоснования",[p.proof]),reviewLabel=el("label"),reviewCheck=el("input");reviewCheck.type="checkbox";reviewCheck.checked=!!initial.reviewed;reviewLabel.append(reviewCheck," Я сверил(а) письменное обоснование с эталоном");review.append(reviewLabel);
+    reviewCheck.addEventListener("change",function(){transferWrite(p.key,{reviewed:reviewCheck.checked});transferStatus();});
+    function showResult(r){feedback.hidden=false;feedback.textContent=(r.correct?"Числовой ответ верен. ":"Числовой ответ неверен. ")+(r.helpedBefore?"Попытка с предварительной помощью. ":"Первая попытка без открытия помощи. ")+"Это не проверка доказательства.";feedback.append(" ",routeLink(p.key,"Повторить маршрут: "+routeTitle(p.key)));}
+    hint.addEventListener("click",function(){markHelp();hintText.hidden=false;});
+    check.addEventListener("click",function(){if(transferRecord(p.key).attempted)return;var value=answer.value.trim();if(!/^[+-]?\d+$/.test(value)||!Number.isSafeInteger(Number(value))){feedback.hidden=false;feedback.textContent="Введи одно целое число.";return;}
+      transferWrite(p.key,{attempted:true,firstAnswer:value,correct:Number(value)===p.answer});answer.disabled=check.disabled=true;showResult(transferRecord(p.key));transferStatus();
+    });
+    if(initial.attempted)showResult(initial);
+    actions.append(check,hint);box.append(label,answer,reasonLabel,reason,actions,feedback,hintText,review);return box;
+  }
+  function renderTransfer(mode,key){
+    var host=document.getElementById("transfer-content");host.replaceChildren();
+    if(mode==="mixed"){[4,1,5,0,3,2].forEach(function(i,j){host.append(transferCard(transferPairs[i],j,true));});}
+    else if(key&&transferPairs.some(function(t){return t.key===key;})){host.append(transferCard(transferPairs.find(function(t){return t.key===key;}),0,false));}
+    else {var links=el("div",undefined,"route-actions");transferPairs.forEach(function(p){var a=el("a",routeTitle(p.key)+" → пример и новая задача");a.href="#transfer/"+p.key;links.append(a);});host.append(links);}
+    transferStatus();
+  }
+  document.getElementById("transfer-mixed").addEventListener("click",function(){if(location.hash!=="#transfer/mixed")location.hash="transfer/mixed";else renderTransfer("mixed");});
+  document.getElementById("transfer-study").addEventListener("click",function(){if(location.hash!=="#transfer")location.hash="transfer";else renderTransfer("study");});
+  renderTransfer("study");
+
+  function showRouteHash(){
+    var bits=location.hash.slice(1).split("/"),k=bits[0],id=bits[1],tab;
+    if(k==="transfer"){document.querySelector('[data-view="route"]').click();renderTransfer(id==="mixed"?"mixed":"study",id==="mixed"?null:id);document.getElementById("numbers-transfer").scrollIntoView({block:"start"});return;}
+    if(k==="task"){tab="tasks";var p=N19.PROBLEMS.find(function(x){return x.id===id;});if(p){document.querySelector('[data-view="tasks"]').click();openTask(p);return;}}
+    if(k==="drill"){document.querySelector('[data-view="drill"]').click();var idx=["mix"].concat(N19.TYPES.map(function(t){return t.id;})).indexOf(id||"mix");if(idx>=0&&chipsHost.children[idx])chipsHost.children[idx].click();document.getElementById("view-drill").scrollIntoView({block:"start"});return;}
+    if(["idea","tricks","tasks"].indexOf(k)>=0){tab=k;document.querySelector('[data-view="'+tab+'"]').click();if(k==="tasks")document.getElementById("backToList").click();document.getElementById("view-"+tab).scrollIntoView({block:"start"});return;}
+    var targets={diagnosis:"numbers-diagnosis",routes:"numbers-routes","first-move":"numbers-first-move",independent:"numbers-independent",route:id&&routeData.some(function(r){return r.key===id;})?"route-"+id:"view-route"};
+    if(Object.prototype.hasOwnProperty.call(targets,k)){document.querySelector('[data-view="route"]').click();document.getElementById(targets[k]).scrollIntoView({block:"start"});}
+  }
+  window.addEventListener("hashchange",showRouteHash);
+  // Clicking the same deep link again should also reopen its target after a tab change.
+  document.getElementById("view-route").addEventListener("click",function(e){var a=e.target.closest("a[href^='#']");if(a&&a.hash===location.hash){e.preventDefault();showRouteHash();}});
+  if(location.hash)showRouteHash();
+
 })();
 </script>
 <!-- download-panel:start:ege-profil-divisibility -->
 <section class="download-panel" id="download" data-trainer-download="ege-profil-divisibility">
   <details>
     <summary>Скачать и изменить</summary>
-    <p>HTML открывается в браузере без интернета. В ZIP тот же тренажёр, промпт, инструкция и GIF.</p>
+    <p>HTML открывается в браузере без интернета. В ZIP — автономный тренажёр, промпт, инструкция и GIF. Новая карта обучения, пары для переноса метода и две самостоятельные работы пока доступны только в онлайн-версии.</p>
     <p class="download-note">Личный кабинет, синхронная доска и переходы к другим материалам MathExam доступны на сайте. Загруженная копия хранит работу в браузере, если браузер разрешает это для локальных файлов.</p>
     <div class="download-actions">
       <a href="/downloads/trainers/ege-profil-divisibility/ege-profil-divisibility.html" download>Скачать тренажёр HTML</a>

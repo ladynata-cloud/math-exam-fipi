@@ -340,10 +340,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "740c8d4171a5c054bce5f095f271aa3cf4f1b7217b7ca7a9e23a3579869a6278",
-      "afterSha256": "9ff43ab78d49579a15af6064897d1b8c94ad3c00027df8226fbe13b8b0ff7d6b",
+      "beforeSha256": "cb990c5a588917214d0c3ead7112127e3e846149179c82ac901d17b1d2c70119",
+      "afterSha256": "41677c9486bd2b5c915c81d1859ac78174d2e8c92ef6d813989e402b62308369",
       "placement": "before-head-close",
-      "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
+      "sourceSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
-      "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
+      "beforeSha256": "8624bc8c1da541731fc16c9d454207ce34938cc9d669e0fc59519c5ee65bf5d0",
+      "afterSha256": "2c798f541bd77d7c242fc2bedfac578fe1656f8fa8bdcc1a3cde591517c885f2",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -405,9 +405,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/numbers-t19.html": {
-      "beforeSha256": "470ec7aca4edb50640911c3af779a3ef0137d434acf56846c706726ce35b912d",
-      "afterSha256": "68f15360eb5ca094c3252ad374a4a1ab80b2db88d75cf51bb59b111d13f8781c",
-      "placement": "before-head-close"
+      "beforeSha256": "e9c5bff5c6f9f3e02e122188b862ba6e308be93c626e02fb717c9e26c6805155",
+      "afterSha256": "afea5f7f22bbff636500c67c9beda144222dab9780969ef7f837163346ed5ff2",
+      "placement": "before-head-close",
+      "sourceSha": "b9156c824470fb4df65daa7ecb413dfadbc4926c"
     },
     "ege-profil/trainers/parameters-18/fractional.html": {
       "beforeSha256": "624c7c73b128186825554a34ccc487ccb85409476a1100be3f53c230740bacb5",
@@ -2469,9 +2470,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-methods.html": {
-      "beforeSha256": "ea19e4daeee5f7814e037879c18a443a9109cb5b71db2595040183f938e8bebf",
-      "afterSha256": "a9e12c86f7dbccafd85f2e649957b3c9cabe8c8ad497d37122166e12a91e1f45",
-      "placement": "before-head-close"
+      "beforeSha256": "dbaa04801896d8a2feb8823176d56de3a09f33845b65f6a94fdb0d51005cb79c",
+      "afterSha256": "5fec6e6fc2961cd1f464b45ca4b8d7b370aecdf87ceb6619db68efe75ffca528",
+      "placement": "before-head-close",
+      "sourceSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9"
     },
     "trainers/ege-profile-task3-stereometry-catalog.html": {
       "beforeSha256": "f837fe1fcff842e61d393984e98dafef16e5c830b3381048368ddb7083024c17",
@@ -7461,6 +7463,84 @@
       },
       "reason": "Return keyboard focus to the slider when the arrow button becomes disabled at a boundary.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
+      "sourceBaseSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9",
+      "task": "PR #961",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "740c8d4171a5c054bce5f095f271aa3cf4f1b7217b7ca7a9e23a3579869a6278",
+        "afterSha256": "9ff43ab78d49579a15af6064897d1b8c94ad3c00027df8226fbe13b8b0ff7d6b",
+        "placement": "before-head-close",
+        "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
+      },
+      "reason": "Reviewed scoped numerical route, first-move, six transfer exercises and two written-task additions; retain original navigation pair and existing task bank.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203",
+      "sourceBaseSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9",
+      "task": "PR #961",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "84efc436dda8a328a58946d0732d8b3bb8844086b7e0ccf836dd18077daaefab",
+        "afterSha256": "ab8ee125258537d2dd74aa8752c039f91a8c945232b1aa1be43ec7de35f0bb41",
+        "placement": "before-head-close",
+        "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      },
+      "reason": "Reviewed scoped numerical route, first-move, six transfer exercises and two written-task additions; retain original navigation pair and existing task bank.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9",
+      "task": "PR #961",
+      "changedPaths": [
+        "ege-profil/trainers/numbers-t19.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "470ec7aca4edb50640911c3af779a3ef0137d434acf56846c706726ce35b912d",
+        "afterSha256": "68f15360eb5ca094c3252ad374a4a1ab80b2db88d75cf51bb59b111d13f8781c",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed scoped numerical route, first-move, six transfer exercises and two written-task additions; retain original navigation pair and existing task bank.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9",
+      "task": "PR #961",
+      "changedPaths": [
+        "trainers/ege-methods.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ea19e4daeee5f7814e037879c18a443a9109cb5b71db2595040183f938e8bebf",
+        "afterSha256": "a9e12c86f7dbccafd85f2e649957b3c9cabe8c8ad497d37122166e12a91e1f45",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed scoped numerical route, first-move, six transfer exercises and two written-task additions; retain original navigation pair and existing task bank.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9",
+      "sourceBaseSha": "b9156c824470fb4df65daa7ecb413dfadbc4926c",
+      "task": "PR #961 number proofs",
+      "changedPaths": [
+        "ege-profil/trainers/numbers-t19.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "04af74ba9f9e245212b2ae790a890e1b8289f716a0ab21696754bc9555d90f99",
+        "afterSha256": "b36abb611814035bac7b2e4ba7842cb57ae5613f7b76daaf8659e21772cb7bed",
+        "placement": "before-head-close",
+        "sourceSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9"
+      },
+      "reason": "Rechecked the ten-number example and the positive-integer restriction for differences of consecutive squares.",
+      "bindingScope": "Only the reviewed number workshop; the exact shared navigator pair is unchanged."
     }
   ],
   "coverageUpdates": [
