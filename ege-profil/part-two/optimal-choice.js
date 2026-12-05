@@ -53,15 +53,51 @@
  fields:fields(['Суммарные затраты',a*x*x+b*y*y,'model'],['Общий выпуск',x+y,'model'],['Допустимость (1 или 0)',+(a*x*x+b*y*y<=B),'model']),
  hint:'Рабочие часы — квадраты выпуска, а не сам выпуск. Сложите стоимость труда на обоих предприятиях.',
  proof:'C = '+a+'·'+x+'² + '+b+'·'+y+'² = '+(a*x*x+b*y*y)+'. Общий выпуск '+(x+y)+'. Проверка ограничения C ≤ '+B+': '+(a*x*x+b*y*y<=B?'выполнено':'не выполнено')+'.'});
+
+ // Linear resource choice and budget with a binding capacity: contrasting models,
+ // not just rescaled quadratics. All fields have a unique, attainable answer.
+ const linear=(a,b,cap,d)=>{
+  const B=a*cap+b*d,S=cap+d;
+  if(!(a>0&&b>a&&cap>0&&d>0))throw Error('linear parameters');
+  return {kind:'linear',params:{a,b,cap,B},prompt:'На первом предприятии изготовление единицы продукции стоит '+a+' денежных единиц, на втором — '+b+'. Первое может изготовить не более '+cap+' единиц, второе не ограничено. Бюджет равен '+B+'. Найдите наибольший общий выпуск и распределение. Выпуск допускает дробные значения.',
+   fields:fields(['Выпуск первого предприятия',cap,'boundary'],['Выпуск второго предприятия',d,'model'],['Максимальный выпуск',S,'budget']),
+   hint:'Здесь затраты линейны. При S = x + y запишите C = '+b+'S − '+(b-a)+'x и используйте ограничение x ≤ '+cap+'.',
+   proof:'C = '+a+'x + '+b+'y = '+b+'S − '+(b-a)+'x ≥ '+b+'S − '+(b-a)*cap+'. Из C ≤ '+B+' следует S ≤ '+S+'. При x = '+cap+', y = '+d+' имеем C = '+B+'. Оценка достигается.'};
+ };
+ const capBudget=(a,b,cap,d)=>{
+  const B=a*cap*cap+b*d*d,S=cap+d;
+  if(!(a*cap<b*d))throw Error('capacity must bind');
+  return {kind:'capBudget',params:{a,b,cap,B},prompt:base(a,b)+'Бюджет не более '+B+' денежных единиц, первое предприятие выпускает не более '+cap+' единиц продукции. Найдите максимально возможный суммарный выпуск и распределение. Выпуск непрерывен.',
+   fields:fields(['Выпуск первого предприятия',cap,'boundary'],['Выпуск второго предприятия',d,'model'],['Наибольший общий выпуск',S,'budget']),
+   hint:'Предположите, что суммарный выпуск S ≥ '+S+'. При фиксированном S вершина параболы затрат находится в x = '+b+'S/'+(a+b)+', правее ограничения x ≤ '+cap+'.',
+   proof:'При S ≥ '+S+' вершина C(x) = '+a+'x² + '+b+'(S−x)² находится правее '+cap+', поскольку '+b+'·'+S+'/'+(a+b)+' > '+cap+'. До границы затраты убывают. Поэтому C ≥ '+a+'·'+cap+'² + '+b+'(S−'+cap+')². Из бюджета получаем (S−'+cap+')² ≤ '+d*d+', а значит S ≤ '+S+'. Если S < '+S+', выпуск уже меньше. Распределение x = '+cap+', y = '+d+' допустимо и расходует ровно '+B+'.'};
+ };
+ const integerBudget=(a,b,B)=>{
+  const bound=Math.floor(Math.sqrt(B*(a+b)/(a*b))+1e-10), options=[];
+  for(let S=bound;S>=0;S--){
+   let vals=Array.from({length:S+1},(_,x)=>a*x*x+b*(S-x)**2),C=Math.min(...vals);
+   if(C>B)continue;
+   if(vals.filter(v=>v===C).length!==1)throw Error('integer budget tie');
+   let x=vals.indexOf(C),y=S-x;
+   options.push(S,x,y,C);
+   break;
+  }
+  const [S,x,y,C]=options;
+  if(S!==bound)throw Error('chosen budget must attain integer bound');
+  return {kind:'integerBudget',params:{a,b,B},prompt:base(a,b)+'Бюджет '+B+' денежных единиц, изделия неделимы. Найдите наибольшее суммарное число изделий. Среди распределений с максимальным выпуском найдите то, у которого затраты минимальны.',
+   fields:fields(['Максимальное целое число изделий',S,'integer'],['Выпуск первого предприятия',x,'fixed'],['Выпуск второго предприятия',y,'model'],['Минимальные затраты для этого выпуска',C,'integer']),
+   hint:'Сначала получите непрерывную верхнюю оценку для S = x + y: C ≥ '+a*b+'S²/'+(a+b)+'. Затем проверьте достижимость целого S и сравните соседние целые x около вершины.',
+   proof:'C ≥ '+a*b+'S²/'+(a+b)+', следовательно целое S ≤ '+bound+'. При x = '+x+', y = '+y+' имеем S = '+S+' и C = '+C+' ≤ '+B+'. Для фиксированного S минимум достигается у ближайшего целого к вершине x = '+b*S+'/'+(a+b)+'; сравнение обоих соседей даёт единственный оптимум x = '+x+'.'};
+ };
  const stations=[
-  {id:'model',title:'1. Построить модель',short:'Перевести условие в формулы и ограничения.',prereq:[],links:[['Текстовые задачи','/ege-profil/start/#fipi/2027/10'],['Цена и прибыль','#lesson/model-revenue']],tasks:[model(2,3,6,4,120),model(3,5,4,3,90),model(4,7,5,2,128)]},
-  {id:'fixed',title:'2. Минимум затрат при заказе',short:'Исключить переменную, исследовать параболу.',prereq:['model'],links:[['Парабола',ext+'fn-parabola'],['Экстремумы',ext+'calc-extreme'],['Модель площади','#lesson/model-fence']],tasks:[fixed(2,3,4),fixed(3,5,3),fixed(4,1,6)]},
-  {id:'budget',title:'3. Максимум выпуска при бюджете',short:'Получить верхнюю оценку и доказать достижимость.',prereq:['fixed'],links:[['Экстремумы',ext+'calc-extreme'],['Неравенства','#fipi/2027/15']],tasks:[budget(2,3,4),budget(3,4,3),budget(5,2,4)]},
-  {id:'boundary',title:'4. Ограничение мощности',short:'Проверить границы, даже если вершина найдена.',prereq:['fixed'],links:[['Граница меняет оптимум','#lesson/model-boundary']],tasks:[fixed(2,3,4,8),fixed(3,5,3,11),fixed(4,1,7,10)]},
-  {id:'integer',title:'5. Целочисленный выбор',short:'Не округлять наугад: сравнить допустимые варианты.',prereq:['fixed','boundary'],links:[['Целочисленная оптимизация','#lesson/model-discrete'],['Числа и их свойства','#fipi/2027/19']],tasks:[integer(2,3,11),integer(3,4,12),integer(4,1,13)]},
-  {id:'payoff',title:'6. Окупаемость и минимальная цена',short:'Сначала максимизировать прибыль, затем решить обратную задачу.',prereq:['fixed','budget'],links:[['Прибыль','#lesson/model-revenue'],['Проценты и платежи','/ege-profil/start/#fipi/2027/16']],tasks:[payoff(1,2,5,6,4),payoff(2,3,6,5,3),payoff(1,4,7,8,5)]},
-  {id:'timing',title:'7. Оптимальный момент продажи',short:'Сравнить соседние годы, учесть сложные проценты.',prereq:['model','integer'],links:[['Финансовые модели','/ege-profil/start/#fipi/2027/16'],['Целочисленный выбор','#lesson/model-discrete']],tasks:[timing(1.5,12),timing(1.25,20),timing(1.1,25)]},
-  {id:'mixed',title:'8. Самостоятельная работа №16',short:'Распознать метод без подсказки в названии. Написать обоснование.',prereq:['budget','boundary','integer','payoff','timing'],links:[['Все письменные задачи №16','#fipi/2027/16']],tasks:[budget(4,3,5),payoff(2,5,9,6,4),timing(1.3,20)]}
+  {id:'model',title:'1. Построить модель',short:'Перевести условие в формулы и ограничения.',prereq:[],links:[['Текстовые задачи','/ege-profil/start/#fipi/2027/10'],['Цена и прибыль','#lesson/model-revenue']],tasks:[model(2,3,6,4,120),model(3,5,4,3,90),model(4,7,5,2,128),model(2,5,7,3,140),model(3,4,5,5,174),model(1,6,8,2,88)]},
+  {id:'fixed',title:'2. Минимум затрат при заказе',short:'Исключить переменную, исследовать параболу.',prereq:['model'],links:[['Парабола',ext+'fn-parabola'],['Экстремумы',ext+'calc-extreme'],['Модель площади','#lesson/model-fence']],tasks:[fixed(2,3,4),fixed(3,5,3),fixed(4,1,6),fixed(2,5,3),fixed(5,7,2),fixed(3,2,8)]},
+  {id:'budget',title:'3. Максимум выпуска при бюджете',short:'Получить верхнюю оценку и доказать достижимость.',prereq:['fixed'],links:[['Экстремумы',ext+'calc-extreme'],['Неравенства','#fipi/2027/15']],tasks:[budget(2,3,4),budget(3,4,3),budget(5,2,4),budget(1,4,5),budget(3,7,2),linear(2,5,9,6)]},
+  {id:'boundary',title:'4. Ограничение мощности',short:'Проверить границы, даже если вершина найдена.',prereq:['fixed'],links:[['Граница меняет оптимум','#lesson/model-boundary']],tasks:[fixed(2,3,4,8),fixed(3,5,3,11),fixed(4,1,7,10),capBudget(2,3,5,7),capBudget(3,5,8,6),linear(3,7,12,5)]},
+  {id:'integer',title:'5. Целочисленный выбор',short:'Не округлять наугад: сравнить допустимые варианты.',prereq:['fixed','boundary'],links:[['Целочисленная оптимизация','#lesson/model-discrete'],['Числа и их свойства','#fipi/2027/19']],tasks:[integer(2,3,11),integer(3,4,12),integer(4,1,13),integer(2,5,19),integerBudget(2,3,500),integerBudget(3,4,750)]},
+  {id:'payoff',title:'6. Окупаемость и минимальная цена',short:'Сначала максимизировать прибыль, затем решить обратную задачу.',prereq:['fixed','budget'],links:[['Прибыль','#lesson/model-revenue'],['Проценты и платежи','/ege-profil/start/#fipi/2027/16']],tasks:[payoff(1,2,5,6,4),payoff(2,3,6,5,3),payoff(1,4,7,8,5),payoff(3,5,10,4,6),payoff(2,7,8,7,3),payoff(4,3,12,5,4)]},
+  {id:'timing',title:'7. Оптимальный момент продажи',short:'Сравнить соседние годы, учесть сложные проценты.',prereq:['model','integer'],links:[['Финансовые модели','/ege-profil/start/#fipi/2027/16'],['Целочисленный выбор','#lesson/model-discrete']],tasks:[timing(1.5,12),timing(1.25,20),timing(1.1,25),timing(1.2,18),timing(1.4,15),timing(1.6,12)]},
+  {id:'mixed',title:'8. Самостоятельная работа №16',short:'Распознать метод без подсказки в названии. Написать обоснование.',prereq:['budget','boundary','integer','payoff','timing'],links:[['Все письменные задачи №16','#fipi/2027/16']],tasks:[budget(4,3,5),payoff(2,5,9,6,4),timing(1.3,20),capBudget(4,5,6,7),integerBudget(4,3,900),linear(4,9,7,8)]}
  ];
  const index=new Map(stations.map(s=>[s.id,s]));
  const href=(id,i)=>route+(id?'/'+id+(i===undefined?'':'/'+(i+1)):'');
