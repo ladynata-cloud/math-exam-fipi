@@ -351,10 +351,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "a17d9fefa43eb148b5026227a1ec95ad7f9535f10eb85b70160c8ba42207dd6e",
-      "afterSha256": "251bd3da6f09f027dfd4978357706e9e1662cc3b830c167a41e1da72d68783cf",
+      "beforeSha256": "65a5234ef3198b213e75ef8cd5f279c8edd7459be71e9b387163129e14e5b781",
+      "afterSha256": "131d56e96eb9d484cc0a09929c70d85d490e763032de7ee4394fa4bbaabade70",
       "placement": "before-head-close",
-      "sourceSha": "4d9f07ed74b10ab1ad65db823ed1474a33ae294b"
+      "sourceSha": "7540e704d56c21b52b5256ae137eed75497eb450"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -7737,6 +7737,21 @@
         "sourceSha": "1b7822cbdb67822cc9d14e9a4a65246bae86d07e"
       },
       "reason": "Reviewed transfer modules, synchronized classroom asset versions and a single exact copy of the shared navigator."
+    },
+    {
+      "previousSourceSha": "4d9f07ed74b10ab1ad65db823ed1474a33ae294b",
+      "sourceBaseSha": "7540e704d56c21b52b5256ae137eed75497eb450",
+      "task": "docs/tasks/PART_TWO_SCHOOL_INTEGRATION_20261206.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a17d9fefa43eb148b5026227a1ec95ad7f9535f10eb85b70160c8ba42207dd6e",
+        "afterSha256": "251bd3da6f09f027dfd4978357706e9e1662cc3b830c167a41e1da72d68783cf",
+        "placement": "before-head-close",
+        "sourceSha": "4d9f07ed74b10ab1ad65db823ed1474a33ae294b"
+      },
+      "reason": "Verified the course with 39 entry questions, seven argument checks and related practice after 330 exercises. Hosted page and classroom use the reviewed content versions."
     }
   ],
   "coverageUpdates": [
