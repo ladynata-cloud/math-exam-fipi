@@ -7,6 +7,11 @@ const url='https://mathexam.space/ege-profil/part-two/planimetry-school.html?rou
 const dom=new JSDOM(html,{url,runScripts:'dangerously'});
 const w=dom.window,d=w.document;
 assert.equal(d.querySelectorAll('[data-node]').length,10);
+const home=d.querySelector('[data-mathexam-home-link]');
+assert.equal(home.getAttribute('href'),'/');
+assert.equal(home.getAttribute('target'),'_self');
+assert.equal(d.querySelectorAll('script[src*="navigator-data.js"]').length,1);
+assert.equal(d.querySelectorAll('script[src*="navigator-widget.js"]').length,1);
 assert.equal(d.querySelectorAll('.question').length,20);
 assert.equal(d.querySelectorAll('.route').length,7);
 assert.equal(d.querySelectorAll('.route a[href*="#lesson/"]').length,6);
