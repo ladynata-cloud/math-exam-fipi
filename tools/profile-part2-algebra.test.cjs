@@ -213,3 +213,19 @@ test('independent inequalities require the entire set, including isolated points
     }
   }
 });
+
+test('a sign witness lies on the omitted left ray and is absent from the submitted set', () => {
+  const { openAnswer } = require('../ege-profil/part-two/state.js');
+  const lesson = lessons.find(item => item.id === 'p16-repeated-root');
+  for (const task of lesson.tasks) {
+    const {a, b, c} = task.meta;
+    const field = task.independentFinal, x = b - 1;
+    const omitted = `{${a}} ∪ (${c}; +∞)`;
+    assert.equal(openAnswer(field, omitted, x).leftProbe, x);
+    assert.ok((x-a)**2 * (x-b) / (x-c) > 0);
+    assert.equal(openAnswer(field, omitted + ` ∪ {${x}}`, x).leftProbe, undefined);
+    assert.equal(openAnswer(field, `(-∞; ${b}] ∪ (${c}; +∞)`, x).leftProbe, undefined);
+    assert.equal(openAnswer(field, field.answers[0], x).leftProbe, undefined);
+    assert.equal(openAnswer(field, '???', x).leftProbe, undefined);
+  }
+});

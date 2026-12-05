@@ -143,6 +143,40 @@ function lessonView(lesson){
  if(hasEquationLab && root.location.hash.split('/')[2]==='model')lab.open=true;
 }
 function taskCard(task,i,mode){return `<a class="task-link" href="${taskURL(task.id,mode)}"><strong>Условие ${i+1}</strong><small>${i<3?'Учимся решать':'Проверяем себя'}</small>${status(task,store.read(task.id))}</a>`;}
+function offerSignProbe(task, point, isCurrent) {
+ const box=document.getElementById('feedback');
+ const open=document.createElement('button');
+ open.type='button';
+ open.className='quiet';
+ open.textContent='Проверить один промежуток на числовом примере';
+ box.append(document.createElement('br'),open);
+ open.addEventListener('click',async()=>{
+  if(!isCurrent()||!open.isConnected)return;
+  open.disabled=true;
+  await store.patch(task.id,record=>{record.helped=true;});
+  if(!isCurrent()||!open.isConnected)return;
+  const {a,b,c}=task.meta;
+  const form=document.createElement('fieldset'),title=document.createElement('legend');
+  title.textContent='Подставьте x = '+point+'. Какой знак у дроби?';
+  const calculation=document.createElement('p');
+  calculation.textContent='('+String(point-a)+')² · ('+String(point-b)+') / ('+String(point-c)+')';
+  const result=document.createElement('p');
+  result.setAttribute('role','status');
+  form.append(title,calculation);
+  for(const sign of ['−','0','+']){
+   const choice=document.createElement('button');
+   choice.type='button';choice.className='quiet';choice.textContent=sign;
+   choice.setAttribute('aria-label',{'−':'Дробь отрицательна','0':'Дробь равна нулю','+':'Дробь положительна'}[sign]);
+   choice.addEventListener('click',()=>{
+    result.textContent=sign==='+'?'Верно. Эта точка подходит, а в вашем множестве её нет. Проверьте знак на всём луче левее первой критической точки.':
+     sign==='0'?'Проверьте каждый множитель. Есть ли среди них нуль?':'Квадрат положителен. Сопоставьте знаки второго множителя и знаменателя.';
+   });
+   form.append(choice);
+  }
+  form.append(result);
+  open.replaceWith(form);form.querySelector('button').focus();
+ });
+}
 function feedback(text,kind=''){const box=document.getElementById('feedback');if(box){box.className='feedback '+kind;box.hidden=false;box.textContent=text;}}
 function bind(id,event,fn){document.getElementById(id)?.addEventListener(event,fn);}
 function bindSubmit(id,fn){
@@ -560,7 +594,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    feedback(values[invalid]?`Проверьте запись в поле «${finalFields[invalid].label}». ${formats[invalid].format} Это уточнение формата; попытка не засчитывается.`:'Заполните каждое поле. Пустое поле не считается ошибкой.','error');
    fields[invalid].focus();return;
   }
-  const openResult=openFinal&&API.openAnswer(openFinal,values[0]);
+  const leftProbe=task.meta?.kind==='rational-repeated'?task.meta.b-1:null;
+  const openResult=openFinal&&API.openAnswer(openFinal,values[0],leftProbe);
   const results=openResult?[openResult.correct]:finalFields.map((field,i)=>check(field.answers,values[i])),correct=results.every(Boolean);
   const updated=await store.attempt(task.id,{kind:'final',answers:values,correct,mode,independentEligible,openFinal:!!openFinal,saveFinalDraft:true});
   if(!isCurrent())return;
@@ -576,6 +611,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    const wrongFields=results.flatMap((ok,i)=>ok?[]:[i]);
    const guidance='Сверьте ограничения и вычисления.'+(updated.wrong>=2?' Можно открыть подсказку.':'');
    feedback(openResult?openResult.hint:`Проверьте поля ${wrongFields.map(i=>i+1).join(', ')}. ${guidance}`,'error');
+   if(Number.isSafeInteger(openResult?.leftProbe))offerSignProbe(task,openResult.leftProbe,isCurrent);
    offerGraph(updated);
    if(review){
     const trace=document.getElementById('task-trace'),wasOpen=trace.querySelector('details')?.open;
