@@ -171,26 +171,28 @@ function jsTable(src, name){
 
 /* ================= 4в. Оглавление мини-курса: JS-таблица href:"…" ================= */
 {
-  /* Карточки оглавления trainers/parameters-18/index.html собираются
-     скриптом из таблицы { …, href:"intro.html", ready:true } (el.href=t.href) —
-     в разметке этих ссылок может не быть. Готовых записей восемь:
-     шесть глав, урок о плоскости (x, a) и вариант по прежней линии 18. */
   const file = 'trainers/parameters-18/index.html';
   const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
   const hrefs = Array.from(src.matchAll(/\bhref\s*:\s*(["'])([^"']+)\1/g)).map(m => m[2]);
-  const nulls = (src.match(/\bhref\s*:\s*null\b/g) || []).length;
-  ok(hrefs.length === 8, file + ': восемь записей с адресом в оглавлении, найдено ' + hrefs.length + ': ' + hrefs.join(', '));
-  const chapters = hrefs.filter(h => /^[a-z0-9-]+\.html$/.test(h));
-  ok(chapters.length === 6, file + ': шесть глав рядом с оглавлением: ' + chapters.join(', '));
-  ok(hrefs.includes('../../exam/variant.html?m=18'), file + ': оглавление ведёт в вариант по линии 18');
-  const plane = hrefs.map(href => new URL(href, 'https://mathexam.space/ege-profil/' + file)).find(url =>
-    url.pathname === '/ege-profil/azbuka-metodov/' && url.searchParams.get('exam') === '19' &&
-    url.hash === '#/parameter-methods/plane');
-  ok(plane?.searchParams.get('back') === '/ege-profil/' + file + '#gMethods',
-    file + ': урок о плоскости (x, a) возвращает к оглавлению');
-  ok(nulls >= 1, file + ': неготовые главы без адреса (href:null) — ' + nulls);
+  const expectedLocal = ['intro.html','linear.html','quadratic.html','fractional.html','irrational.html','graphic.html'];
+  const expectedDirect = [
+    ...expectedLocal,
+    '../../exam/variant.html?m=18',
+    '/ege-profil/part-two/index.html#lesson/param-modules',
+    '/ege-profil/part-two/index.html#lesson/param-system',
+    '/ege-profil/part-two/index.html#fipi/2027/18'
+  ];
+  const urls = hrefs.map(href => new URL(href, 'https://mathexam.space/ege-profil/' + file));
+  ok(hrefs.length === 12 && new Set(hrefs).size === 12, file + ': двенадцать уникальных адресов, найдено ' + hrefs.length);
+  expectedDirect.forEach(h => ok(hrefs.includes(h), file + ': действующий адрес ' + h));
+  for (const [skill,back] of [['plane','#gMethods'],['divide','#routes']]){
+    const url = urls.find(u => u.pathname === '/ege-profil/azbuka-metodov/' &&
+      u.searchParams.get('exam') === '19' && u.hash === '#/parameter-methods/' + skill);
+    ok(url?.searchParams.get('back') === '/ege-profil/' + file + back, file + ': метод ' + skill + ' с обратной ссылкой');
+  }
+  ok(!/\bhref\s*:\s*null\b/.test(src), file + ': незавершённые карточки заменены действующими ссылками');
   hrefs.forEach(h => note(h, file + ' [оглавление]', 'trainers/parameters-18'));
-  chapters.forEach(h => ok(seen.has('trainers/parameters-18/' + h), 'глава мини-курса учтена в проверке ссылок: ' + h));
+  expectedLocal.forEach(h => ok(seen.has('trainers/parameters-18/' + h), 'глава мини-курса учтена в проверке ссылок: ' + h));
 }
 
 /* ================= 5. Сверка с диском ================= */
