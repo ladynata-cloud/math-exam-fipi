@@ -18,6 +18,7 @@
   <script defer src="board-bridge.js"></script>
   <script defer src="../ege-profil/exam-map.js"></script>
   <script defer src="../ege-profil/part-two/content-algebra.js"></script>
+  <script defer src="../ege-profil/part-two/equation-fields.js"></script>
   <script defer src="../ege-profil/part-two/content-geometry.js"></script>
   <script defer src="../ege-profil/part-two/content-models.js"></script>
   <script defer src="../ege-profil/part-two/content-finance.js"></script>
@@ -31,8 +32,9 @@
   <label for="exam">Направление</label><select id="exam"></select>
   <label for="lesson">Тема</label><select id="lesson"></select>
   <label for="task">Условие</label><select id="task"></select>
-  <section class="panel"><h2 id="title"></h2><div id="prompt"></div><div id="figure"></div>
+  <section class="panel"><h2 id="title"></h2><div id="prompt"></div><div id="figure"></div><p id="caption"></p>
     <h3 id="step-title"></h3><div id="step-prompt"></div>
+    <div class="stage-actions" id="construction"></div><p id="choice-feedback" role="status"></p>
     <label for="answer">Ответ на шаг</label><input type="text" maxlength="240" autocomplete="off" id="answer">
     <div class="stage-actions">
       <button type="button" id="prev">Предыдущий шаг</button>

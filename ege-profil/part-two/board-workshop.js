@@ -10,7 +10,23 @@
     const finance = root.ProfileFinanceWrittenLessons.includes(lesson);
     const entry = finance ? map.get(16) : map.fromLegacyPartTwo(lesson.exam);
     const group = entry.number || entry.id;
-    for (const [index, task] of lesson.tasks.entries()) {
+    for (const [index, source] of lesson.tasks.entries()) {
+      // Dihedral tasks have a course-owned progressive view. Begin with the
+      // unmarked diagram, then reveal each authorised line/angle in order.
+      const view = root.ProfileDihedralView?.(source.id);
+      // Twelve independent equations deliberately contain no guided steps.
+      // Use the same equation field descriptors as the independent task page.
+      const answerForm = source.steps.length ? null :
+        root.ProfileEquationFields.forTask(lesson,source,'independent',true);
+      let task = view ? {...source, ...view, steps:[
+        ...view.construction, ...source.steps.map((step,i) => ({...step,
+          figure:i === 1 ? view.angleQuestionFigure : view.solutionFigures[i]}))
+      ]} : source;
+      if (answerForm) {
+        const prompts = answerForm.fields.map(f => f.label + '. ' + f.format);
+        if (prompts.length === 1) prompts.unshift(source.proof.prompt);
+        task = {...source, steps:prompts.map((prompt,i) => ({prompt,hint:source.hints[i]}))};
+      }
       rows.push({lesson, task, index, group:String(group), entry,
         modelId:finance ? null : lesson.exam});
     }
@@ -69,7 +85,22 @@
     $('title').textContent = row.lesson.title;
     // HTML in the three fields below is generated exclusively by authored course scripts.
     $('prompt').innerHTML = row.task.prompt;
-    $('figure').innerHTML = row.task.construction ? '' : row.task.diagram || '';
+    $('figure').innerHTML = current.figure?.diagram || row.task.diagram || '';
+    $('caption').textContent = current.figure?.caption || '';
+    $('construction').replaceChildren();
+    if (current.choices) {
+      current.choices.forEach(choice => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = choice;
+        button.setAttribute('aria-pressed',String(state.answers[state.step] === choice));
+        button.onclick = () => {state.answers[state.step] = choice; update();};
+        $('construction').append(button);
+      });
+    }
+    const choiceIndex = current.choices?.indexOf(state.answers[state.step]) ?? -1;
+    $('choice-feedback').textContent = choiceIndex < 0 ? '' : choiceIndex === current.answer ?
+      'Верно. Объясните выбор луча или ребра.' : 'Проверьте, в какой грани лежит выбранная линия.';
+    $('answer').readOnly = !!current.choices;
     $('step-title').textContent = 'Шаг ' + (state.step+1) + ' из ' + row.task.steps.length;
     $('step-prompt').innerHTML = current.prompt;
     $('answer').value = state.answers[state.step];
@@ -118,6 +149,14 @@
       bridge = root.MathExamBoard.register({id:'ege-part-two-workshop',version:'1.0.0',stateSchemaVersion:1,
         parentOrigin:location.origin,getState:() => structuredClone(state),
         applyState(value) {
+          // The first preview contained the three calculation steps only.
+          // Retain their drafts if a room restores that unsplit dihedral view.
+          const prefix = byId.get(value?.task)?.task.construction?.length;
+          if (prefix && Array.isArray(value.answers) && Array.isArray(value.hints) &&
+              value.answers.length + prefix === byId.get(value.task).task.steps.length) {
+            value = {...value, step:value.step+prefix, hints:[...Array(prefix).fill(false), ...value.hints],
+              answers:[...Array(prefix).fill(''), ...value.answers]};
+          }
           if (!valid(value)) throw Error('Не удалось прочитать состояние совместного разбора');
           state = structuredClone(value); paint();
         }});

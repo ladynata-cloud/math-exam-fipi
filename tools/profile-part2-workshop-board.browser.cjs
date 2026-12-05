@@ -127,6 +127,31 @@ async function exercise(t,s,student,group) {
     await valueAt(t,'#task','param-linear-2');
     await valueAt(s,'#task','param-linear-2');
     for (const group of ['13','14','15','16','optimization','17','18','19']) await exercise(t,s,student,group);
+    await t.locator('#exam').selectOption('13');
+    await t.locator('#task').selectOption('p14-circle-selection-8');
+    await valueAt(s,'#task','p14-circle-selection-8');
+    await t.locator('#answer').fill('x = 3π/4 + 2πk или x = 5π/4 + 2πk');
+    await t.locator('#next').click();
+    await t.locator('#answer').fill('∅');
+    await valueAt(s,'#answer','∅');
+    await t.locator('#exam').selectOption('14');
+    await t.locator('#lesson').selectOption('p2-15-dihedral');
+    await valueAt(s,'#lesson','p2-15-dihedral');
+    for(const [i,choice] of ['AB','MS','MO'].entries()){
+      assert.equal(await t.locator('#step-title').textContent(),'Шаг '+(i+1)+' из 6');
+      await t.getByRole('button',{name:choice,exact:true}).click();
+      await valueAt(s,'#answer',choice);
+      assert.match(await s.locator('#choice-feedback').textContent(),/Верно/);
+      assert.deepEqual(await s.locator('#figure').innerHTML(),await t.locator('#figure').innerHTML());
+      assert.equal(await t.locator('#construction button').count(),2);
+      await t.locator('#next').click();
+      await s.waitForFunction(v => document.getElementById('step-title').textContent === v,'Шаг '+(i+2)+' из 6');
+    }
+    await t.locator('#exam').selectOption('17');
+    await t.locator('#model-toggle').click();
+    await t.locator('#parameter').focus(); await t.locator('#parameter').press('Home');
+    await valueAt(s,'#parameter','0.5');
+    console.log('PASS progressive dihedral construction and fractional model parameter');
     const canvas=teacher.locator('#canvas');
     await canvas.scrollIntoViewIfNeeded();
     const box=await canvas.boundingBox();
@@ -178,6 +203,38 @@ async function exercise(t,s,student,group) {
     await phone.goto(origin+path+'#exam/17');
     await valueAt(phone,'#exam','17');
     assert(await phone.evaluate(() => document.documentElement.scrollWidth<=innerWidth),'320px fits');
+    const census=await phone.evaluate(() => {
+      const el=id => document.getElementById(id);
+      const values=id => [...el(id).options].map(o => o.value);
+      const select=(id,value) => {el(id).value=value;el(id).dispatchEvent(new Event('change'));};
+      const seen=new Set(); let steps=0,min=Infinity,max=0;
+      for(const group of values('exam')){
+        select('exam',group);
+        for(const lesson of values('lesson')){
+          select('lesson',lesson);
+          for(const task of values('task')){
+            if(seen.has(task)) throw Error('Duplicate task '+task);
+            seen.add(task);select('task',task);
+            if(!el('prompt').textContent.trim()) throw Error('Missing condition '+task);
+            let count=0;
+            for(;;){
+              if(!el('step-prompt').textContent.trim() || !el('step-title').textContent.startsWith('Шаг '+(count+1)+' из ')) throw Error('Missing step '+task);
+              el('hint').click();
+              if(!el('hint-text').textContent.trim()) throw Error('Missing hint '+task);
+              steps++;count++;
+              if(el('next').disabled) break;
+              el('next').click();
+            }
+            min=Math.min(min,count);max=Math.max(max,count);
+          }
+        }
+      }
+      return {tasks:seen.size,steps,min,max};
+    });
+    const bank=['algebra','geometry','models','finance'].flatMap(key => require('../ege-profil/part-two/content-'+key+'.js'));
+    assert.equal(census.tasks,bank.reduce((n,l) => n+l.tasks.length,0));
+    assert(census.min>=1);
+    console.log('PASS whole-bank DOM census '+JSON.stringify(census));
     assert.deepEqual(errors,[]);
     console.log('PASS transfer of control / fresh sheet / second room isolation / automatic reconnect / reload / room switch / 320px');
   } finally { await browser?.close(); backend?.kill(); await close(site); }
