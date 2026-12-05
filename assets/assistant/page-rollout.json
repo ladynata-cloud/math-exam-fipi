@@ -405,10 +405,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/numbers-t19.html": {
-      "beforeSha256": "04af74ba9f9e245212b2ae790a890e1b8289f716a0ab21696754bc9555d90f99",
-      "afterSha256": "b36abb611814035bac7b2e4ba7842cb57ae5613f7b76daaf8659e21772cb7bed",
+      "beforeSha256": "e9c5bff5c6f9f3e02e122188b862ba6e308be93c626e02fb717c9e26c6805155",
+      "afterSha256": "afea5f7f22bbff636500c67c9beda144222dab9780969ef7f837163346ed5ff2",
       "placement": "before-head-close",
-      "sourceSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9"
+      "sourceSha": "b9156c824470fb4df65daa7ecb413dfadbc4926c"
     },
     "ege-profil/trainers/parameters-18/fractional.html": {
       "beforeSha256": "624c7c73b128186825554a34ccc487ccb85409476a1100be3f53c230740bacb5",
@@ -7525,6 +7525,22 @@
       },
       "reason": "Reviewed scoped numerical route, first-move, six transfer exercises and two written-task additions; retain original navigation pair and existing task bank.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9",
+      "sourceBaseSha": "b9156c824470fb4df65daa7ecb413dfadbc4926c",
+      "task": "PR #961 number proofs",
+      "changedPaths": [
+        "ege-profil/trainers/numbers-t19.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "04af74ba9f9e245212b2ae790a890e1b8289f716a0ab21696754bc9555d90f99",
+        "afterSha256": "b36abb611814035bac7b2e4ba7842cb57ae5613f7b76daaf8659e21772cb7bed",
+        "placement": "before-head-close",
+        "sourceSha": "b33cb1fe524702515870b68a405c97bf3f8be2e9"
+      },
+      "reason": "Rechecked the ten-number example and the positive-integer restriction for differences of consecutive squares.",
+      "bindingScope": "Only the reviewed number workshop; the exact shared navigator pair is unchanged."
     }
   ],
   "coverageUpdates": [
