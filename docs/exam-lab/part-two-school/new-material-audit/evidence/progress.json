@@ -1,29 +1,29 @@
 {
   "objects": 74,
   "planned_jobs": 250,
-  "unique_successes": 57,
+  "unique_successes": 60,
   "success_by_role": {
     "blind-base": 10,
     "blind-change": 10,
-    "math": 15,
-    "pedagogy": 15,
+    "math": 17,
+    "pedagogy": 16,
     "blind": 7
   },
-  "fully_reviewed_objects": 15,
-  "unique_provider_ids": 57,
+  "fully_reviewed_objects": 16,
+  "unique_provider_ids": 60,
   "duplicate_provider_outcomes": [],
   "quarantined_jobs": [],
   "requests_with_terminal_state": {
-    "success": 57
+    "success": 60
   },
   "outstanding_intents": [],
   "usage": {
-    "prompt_tokens": 98422,
-    "completion_tokens": 23309,
-    "total_tokens": 121731
+    "prompt_tokens": 110546,
+    "completion_tokens": 24676,
+    "total_tokens": 135222
   },
   "usage_missing": 0,
   "protocol": "new-material-v1",
-  "updated_at": "2026-12-05T18:55:35.999829+00:00",
+  "updated_at": "2026-12-05T18:56:05.593181+00:00",
   "cutoff_utc": "2026-12-05T20:42:00Z"
 }
