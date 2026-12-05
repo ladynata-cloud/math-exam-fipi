@@ -66,7 +66,14 @@ function setEquationChecks(record, visible, statuses) {
 }
 
 const fresh=id=>({version:1,taskId:id,drafts:{final:[],steps:[],proof:''},solvedSteps:[],hints:[],proofChecks:[],attempts:[],attemptCount:0,wrong:0,helped:false,solution:false,solutionSteps:0,completed:false,independent:false,updatedAt:0});
-function valid(v,id){return plain(v)&&(v.constructionStep===undefined||Number.isInteger(v.constructionStep)&&v.constructionStep>=0&&v.constructionStep<=3)&&v.version===1&&v.taskId===id&&plain(v.drafts)&&(v.drafts.openFinal===undefined||typeof v.drafts.openFinal==='string'&&v.drafts.openFinal.length<=500)&&Array.isArray(v.drafts.final)&&v.drafts.final.length<=20&&v.drafts.final.every(x=>typeof x==='string'&&x.length<=500)&&Array.isArray(v.drafts.steps)&&v.drafts.steps.length<=100&&v.drafts.steps.every(x=>typeof x==='string'&&x.length<=500)&&typeof v.drafts.proof==='string'&&v.drafts.proof.length<=12000&&validEquationState(v)&&['solvedSteps','hints','proofChecks'].every(k=>Array.isArray(v[k])&&v[k].length<=100&&v[k].every(n=>Number.isInteger(n)&&n>=0&&n<100))&&v.solvedSteps.every((n,i)=>n===i)&&Array.isArray(v.attempts)&&v.attempts.length<=60&&v.attempts.every(a=>plain(a)&&typeof a.id==='string'&&typeof a.kind==='string'&&Array.isArray(a.answers)&&a.answers.length<=20&&a.answers.every(x=>typeof x==='string'&&x.length<=500)&&typeof a.correct==='boolean'&&typeof a.helped==='boolean'&&Number.isFinite(a.at))&&['attemptCount','wrong','updatedAt','solutionSteps'].every(k=>Number.isFinite(v[k])&&v[k]>=0)&&['helped','solution','completed','independent'].every(k=>typeof v[k]==='boolean');}
+function validEntryProbe(probe){
+ if(probe===undefined)return true;
+ const response=value=>plain(value)&&smallText(value.value)&&value.value.length<=500&&
+  typeof value.correct==='boolean'&&typeof value.helped==='boolean';
+ return plain(probe)&&smallText(probe.draft)&&probe.draft.length<=500&&typeof probe.helped==='boolean'&&
+  (probe.first===null&&probe.last===null||response(probe.first)&&response(probe.last));
+}
+function valid(v,id){return plain(v)&&validEntryProbe(v.entryProbe)&&(v.constructionStep===undefined||Number.isInteger(v.constructionStep)&&v.constructionStep>=0&&v.constructionStep<=3)&&v.version===1&&v.taskId===id&&plain(v.drafts)&&(v.drafts.openFinal===undefined||typeof v.drafts.openFinal==='string'&&v.drafts.openFinal.length<=500)&&Array.isArray(v.drafts.final)&&v.drafts.final.length<=20&&v.drafts.final.every(x=>typeof x==='string'&&x.length<=500)&&Array.isArray(v.drafts.steps)&&v.drafts.steps.length<=100&&v.drafts.steps.every(x=>typeof x==='string'&&x.length<=500)&&typeof v.drafts.proof==='string'&&v.drafts.proof.length<=12000&&validEquationState(v)&&['solvedSteps','hints','proofChecks'].every(k=>Array.isArray(v[k])&&v[k].length<=100&&v[k].every(n=>Number.isInteger(n)&&n>=0&&n<100))&&v.solvedSteps.every((n,i)=>n===i)&&Array.isArray(v.attempts)&&v.attempts.length<=60&&v.attempts.every(a=>plain(a)&&typeof a.id==='string'&&typeof a.kind==='string'&&Array.isArray(a.answers)&&a.answers.length<=20&&a.answers.every(x=>typeof x==='string'&&x.length<=500)&&typeof a.correct==='boolean'&&typeof a.helped==='boolean'&&Number.isFinite(a.at))&&['attemptCount','wrong','updatedAt','solutionSteps'].every(k=>Number.isFinite(v[k])&&v[k]>=0)&&['helped','solution','completed','independent'].every(k=>typeof v[k]==='boolean');}
 function create(storage,options={}){
  const memory=new Map(),blocked=new Set();let queue=Promise.resolve(),serial=0;
  const warn=()=>{if(typeof options.onWarning==='function')options.onWarning('Не удалось сохранить часть работы в браузере. Текущая работа остаётся на экране; прежнее сохранение не перезаписано.');};
@@ -191,7 +198,7 @@ function normalizeAnswerSet(value,rootList){
   }
   return joined;
 }
-function openAnswer(field,input,leftProbe=null){
+function openAnswer(field,input,leftProbe=null,domainPoints=[]){
  const rootList=field.excluded!==undefined;
  const normalize=value=>normalizeAnswerSet(value,rootList);
  const actual=normalize(input);
@@ -207,13 +214,19 @@ function openAnswer(field,input,leftProbe=null){
  const hint=excluded&&actual.some(span=>compare(span.lo,excluded)===0)
   ?'Одна из записанных точек обращает исходный знаменатель в нуль. Подставьте каждый кандидат в исходное уравнение.'
   :field.feedback;
- if(!correct && Number.isSafeInteger(leftProbe) && !actual.some(span=>span.lo===-Infinity)){
-  const point=parseEndpoint(String(leftProbe),false);
-  const contains=actual.some(span=>{
+ function contains(raw){
+  const point=parseEndpoint(String(raw),false);
+  return point!==null&&actual.some(span=>{
    const left=compare(point,span.lo),right=compare(point,span.hi);
    return (left>0||left===0&&span.left)&&(right<0||right===0&&span.right);
   });
-  if(!contains)return {recognized:true,correct,hint,leftProbe};
+ }
+ if(!correct && Number.isSafeInteger(leftProbe) && !actual.some(span=>span.lo===-Infinity) && !contains(leftProbe)){
+  return {recognized:true,correct,hint,leftProbe};
+ }
+ if(!correct && domainPoints.length){
+  const domainIndex=domainPoints.findIndex(contains);
+  if(domainIndex>=0)return {recognized:true,correct,hint,domainIndex};
  }
  return {recognized:true,correct,hint};
 }

@@ -37,6 +37,7 @@ async function frame(page) {
   }
   return page.frames().find(f => new URL(f.url()).pathname === path);
 }
+const checkText=(f,q,value)=>f.waitForFunction(([selector,v])=>document.querySelector(selector)?.textContent.includes(v),[q,value]);
 async function valueAt(f, selector, value) {
   await f.waitForFunction(([selector,value]) => document.querySelector(selector)?.value === value,[selector,value]);
 }
@@ -98,7 +99,11 @@ async function legacySnapshots(client,origin){
   const method={...common,firstMove:'Две пары углов',recovery:{picks:[
     {first:{option:0,by:'teacher'},last:{option:1,by:'student'}},{first:null,last:null},{first:null,last:null}
   ]}};
-  for(const [state,proofField,proof] of [[common,'#proof',common.proof],[method,'#proof',method.proof],[{task:'oc-budget-2',work},'#oc-proof',work.proof]]){
+  const previouslyWithoutRecovery=[bank.find(lesson=>lesson.id==='p2-18-cyclic').tasks[0],
+    require('../ege-profil/part-two/content-algebra.js').find(lesson=>lesson.id==='p16-variable-base').tasks[0]]
+    .map(task=>[{...common,task:task.id,step:0,hints:task.steps.map(()=>false),answers:task.steps.map(()=>''),recovery:null},
+      '#proof',common.proof]);
+  for(const [state,proofField,proof] of [[common,'#proof',common.proof],[method,'#proof',method.proof],...previouslyWithoutRecovery,[{task:'oc-budget-2',work},'#oc-proof',work.proof]]){
     const previous=await client();
     await previous.route('**/trainers/trainer-board.html',route=>route.fulfill({contentType:'text/html',
       body:'<!doctype html><meta charset="utf-8"><script>addEventListener("message", e=>{const m=e.data;'+
@@ -117,6 +122,9 @@ async function legacySnapshots(client,origin){
       assert.equal(await view.locator('#compare-toggle').getAttribute('aria-expanded'),'false');
       await view.locator('#compare-toggle').click();
       assert.equal(await view.locator('#compare-history li').count(),0);
+    }else if(state.recovery===null){
+      assert.equal(await view.locator('#repair-draft').inputValue(),'');
+      assert.equal(await view.locator('[data-repair-original]').count(),0);
     }else{
       assert.match(await view.locator('#oc-room-picks').textContent(),/Прежний выбор/);
       assert.equal(await view.locator('[data-oc-move="2"]').getAttribute('aria-pressed'),'true');
@@ -129,6 +137,197 @@ async function switchControl(teacher,holder){
   await teacher.locator('#openShare').click();await teacher.locator('#controlToggle').click();
   await holder.waitForFunction(()=>document.body.classList.contains('control-owner'));
   await teacher.locator('#sharePanel [data-close-panel]').click();
+}
+async function argumentExercises(client,origin,serverOrigin){
+  const cases=require('./fixtures/profile-part2-argument-cases.cjs');
+  const teacher=await client(),student=await client();
+  const personalKey='mathexam.part2.argument.v1.numbers-counterexample-5';
+  for(const page of [teacher,student]){
+    await page.goto(origin+'/ege-profil/part-two/');
+    await page.evaluate(key=>localStorage.setItem(key,'личный ответ'),personalKey);
+  }
+  const link=await makeRoom(teacher,origin,serverOrigin,'#task/'+cases[0][1]);
+  await student.goto(link);const t=await frame(teacher);let s=await frame(student);
+  await student.setViewportSize({width:320,height:800});
+  // Restore a saved A/B comparison from before argument checks existed. Malformed attempts cannot be accepted.
+  assert(await t.evaluate(()=>{
+    const api=ProfileBoardTaskMethods;
+    const argument=api.emptyArgument(),old=api.emptyComparison('13');
+    old.open=true;old.picks[0]={first:{option:1,by:'student'},last:{option:0,by:'teacher'}};
+    const sample={choice:1,evidence:'−√3/2',correct:true,helped:false,by:'student'};
+    const done={...argument,choice:1,draft:sample.evidence,first:sample,last:sample,count:1};
+    const valid=a=>api.validArgumentChecks({13:a});
+    return api.validComparison('13',old)&&valid(done)&&!api.validArgumentChecks({20:done})&&
+      !valid({...done,last:{...sample,evidence:'0'}})&&!valid({...done,last:{...sample,by:'nobody'}})&&
+      !valid({...done,first:{...sample,helped:true}})&&!valid({...done,count:2})&&
+      !valid({...argument,revealBy:'teacher'})&&!valid({...argument,draft:'x'.repeat(121)})&&
+      !valid({...argument,hintBy:['teacher']});
+  }));
+  const radios=view=>view.locator('#room-argument input[type=radio]');
+  const witness=view=>view.locator('#argument-value');
+  for(const [index,[number,id,right,typed]] of cases.entries()){
+    if(index)await t.locator('#exam').selectOption(String(number));
+    await valueAt(s,'#exam',String(number));
+    const before=await t.locator('#task').inputValue();
+    await t.locator('#compare-toggle').press('Enter');await t.locator('#argument-toggle').press('Space');
+    await s.locator('#argument-heading').waitFor();
+    assert.equal(await witness(s).inputValue(),'');assert.equal(await s.locator('#argument-history').innerText(),'');
+    assert.equal(await s.locator('#argument-explanation').count(),0);
+    const earlyHint=number===14,requestBreakdown=number===19;
+    if(earlyHint){await t.locator('#argument-help').press('Enter');await checkText(s,'#argument-hint','Учитель');}
+    await radios(t).nth(1-right).press('Space');await witness(t).fill('ошибка формата');await witness(t).press('Enter');
+    assert.equal(await t.locator('#argument-history').innerText(),'');
+    await witness(t).fill(typed);await witness(t).press('Enter');
+    await checkText(s,'#argument-history','Ответ требует исправления');
+    assert.match(await s.locator('#argument-history').innerText(),new RegExp('Первая попытка. Учитель.*'+(earlyHint?'с помощью':'без подсказки')));
+    assert.equal(await s.locator('#argument-explanation').count(),0);
+    await switchControl(teacher,student);const teacherEcho=await teacher.evaluate(()=>window.workshopMessages);
+    if(requestBreakdown){
+      await s.locator('#argument-reveal').press('Enter');await t.locator('#argument-explanation').waitFor();
+      assert.match(await t.locator('#room-argument').innerText(),/по просьбе участника «Ученик»/);
+    }
+    if(number===13){await s.locator('#argument-help').press('Enter');await checkText(t,'#argument-hint','Ученик');}
+    await radios(s).nth(right).press('Space');await witness(s).fill('999');await witness(s).press('Enter');
+    await checkText(t,'#argument-history','Последняя попытка. Ученик');
+    assert(!/Обе части верны/.test(await t.locator('#argument-history').innerText()));
+    await witness(s).fill(typed);await witness(s).press('Enter');await checkText(t,'#argument-history','Обе части верны');
+    const summary=await t.locator('#argument-history').innerText();
+    assert.match(summary,new RegExp('Последняя попытка. Ученик.*'+(earlyHint||number===13||requestBreakdown?'с помощью':'без подсказки')));
+    assert.equal(await teacher.evaluate(()=>window.workshopMessages),teacherEcho);
+    assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if(index===0||number===19){
+      await student.reload();s=await frame(student);await checkText(s,'#argument-history','Обе части верны');
+      assert.equal(await s.locator('#argument-history').innerText(),summary);
+    }
+    if(!await teacher.evaluate(()=>document.body.classList.contains('control-owner')))await switchControl(teacher,teacher);
+    await t.locator('#argument-source').press('Enter');await valueAt(s,'#task',id);
+    await t.locator('#compare-toggle').press('Enter');await t.locator('#argument-toggle').press('Enter');
+    await checkText(s,'#argument-history','Обе части верны');
+    assert.equal(await s.locator('#argument-history').innerText(),summary);
+    if(before===id)assert.equal(await t.locator('#task').inputValue(),id);
+    console.log('PASS room argument №'+number+': first, corrected witness, role, help, source, keyboard and 320 px');
+  }
+  for(const group of ['13','19']){
+    await t.locator('#exam').selectOption(group);await valueAt(s,'#exam',group);await t.locator('#compare-toggle').press('Enter');
+    await checkText(s,'#argument-history','Обе части верны');
+  }
+  const last=cases.at(-1),parallel=await client(),otherLink=await makeRoom(parallel,origin,serverOrigin,'#task/'+last[1]);
+  const other=await frame(parallel);await other.locator('#compare-toggle').press('Enter');await other.locator('#argument-toggle').press('Enter');
+  assert.equal(await other.locator('#argument-history').innerText(),'');assert.equal(await witness(other).inputValue(),'');
+  await witness(other).fill('777');await student.goto(otherLink);s=await frame(student);await valueAt(s,'#argument-value','777');
+  assert.equal(await s.locator('#argument-history').innerText(),'');
+  await student.goto(link);s=await frame(student);await checkText(s,'#argument-history','Обе части верны');await valueAt(s,'#argument-value',last[3]);
+  for(const page of [teacher,student]){
+    await page.goto(origin+'/ege-profil/part-two/');
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),personalKey),'личный ответ');
+  }
+  for(const page of [teacher,student,parallel])await page.context().close();
+  console.log('PASS argument histories isolated across rooms, personal records preserved and old comparisons retained');
+}
+
+async function transferExercises(client,origin,serverOrigin){
+  const teacher=await client(),student=await client(),firstId='new-transfer-13-1';
+  const personal=origin+'/ege-profil/part-two/#transfer-check/'+firstId;
+  for(const page of [teacher,student]){
+    await page.goto(personal);await page.locator('#transfer-base').fill('Личный черновик для '+(page===teacher?'учителя':'ученика'));
+    const direct=new URL(await page.locator('[data-transfer-board]').getAttribute('href'),origin);
+    assert.equal(direct.searchParams.get('trainer'),path+'#transfer-check/'+firstId);
+  }
+  const link=await makeRoom(teacher,origin,serverOrigin,'#transfer-check/'+firstId);
+  await student.goto(link);const t=await frame(teacher);let s=await frame(student);
+  const cards=await t.evaluate(()=>ProfilePartTwoTransferCards);
+  assert.equal(cards.length,28);assert.equal(new Set(cards.map(c=>c.id)).size,28);
+  const act=(v,key)=>v.locator('[data-transfer-action="'+key+'"]');
+  const textAt=(v,selector,text)=>v.waitForFunction(([q,txt])=>document.querySelector(q)?.textContent.includes(txt),[selector,text]);
+  const anchor=c=>c.anchor.startsWith('optimal-choice/')?'oc-'+c.anchor.split('/').slice(1).join('-'):c.anchor;
+  for(const [i,c] of cards.entries()){
+    const cross=i%4===0;
+    if(cross){
+      await t.locator('#exam').selectOption(String(c.number));
+      assert.equal(await t.locator('#transfer-select option').count(),5);
+    }
+    await t.locator('#transfer-select').selectOption(c.id);await valueAt(s,'#transfer-select',c.id);
+    await textAt(s,'#transfer-room h1',c.title);
+    assert.equal(await s.locator('#transfer-room .panel > p').first().textContent(),c.question);
+    assert.equal(await s.locator('#transfer-base').inputValue(),'');
+    assert.equal(await s.locator('#transfer-changed').count(),0);
+    assert.equal(await s.locator('#transfer-review-title').count(),0);
+    if(i===1){
+      await t.evaluate(()=>{window.detachedBase.value='Поздний ввод прежней формы';window.detachedBase.dispatchEvent(new Event('input'));});
+      assert.equal(await t.locator('#transfer-base').inputValue(),'');
+    }
+    if(i===0)await t.evaluate(()=>{window.detachedBase=document.getElementById('transfer-base');});
+    const echo=await student.evaluate(()=>window.workshopMessages);
+    await act(t,'change').press('Enter');
+    assert(await t.locator('#transfer-base').evaluate(el=>el===document.activeElement));
+    const base='Исходный ход '+c.id+': a<x>b; 25% и буквальная запись %3C.';
+    await t.locator('#transfer-base').fill(base);await valueAt(s,'#transfer-base',base);
+    assert.equal(await student.evaluate(()=>window.workshopMessages),echo);
+    if(cross)await switchControl(teacher,student);
+    const writer=cross?s:t,other=cross?t:s;
+    await act(writer,'change').press('Enter');
+    await textAt(other,'#transfer-change-title','Изменённая задача');
+    await textAt(other,'#transfer-room',c.change);
+    assert.equal((await other.locator('[data-transfer-author="baseBy"]').innerText()).trim(),'· '+(cross?'Ученик':'Учитель'));
+    assert.equal(await other.locator('#transfer-changed').inputValue(),'');
+    assert.equal(await other.locator('#transfer-review-title').count(),0);
+    const submitted='После изменения '+c.id;
+    await writer.locator('#transfer-changed').fill(submitted);await valueAt(other,'#transfer-changed',submitted);
+    await act(writer,'submit').press('Enter');await act(other,'compare').waitFor({state:'visible'});
+    assert.equal(await other.locator('#transfer-review-title').count(),0);
+    if(cross)await switchControl(teacher,teacher);
+    await act(t,'compare').press('Enter');await s.locator('#transfer-review-title').waitFor();
+    assert.deepEqual(await s.locator('#transfer-room ol').first().locator('li').allTextContents(),c.baseSolution);
+    assert.deepEqual(await s.locator('#transfer-room ol').nth(1).locator('li').allTextContents(),c.changedSolution);
+    assert.equal(await s.locator('[data-criterion]').count(),c.rubric.length);
+    assert.equal((await s.locator('[data-transfer-author="changedBy"]').innerText()).trim(),'· '+(cross?'Ученик':'Учитель'));
+    const revision='Исправление №'+c.id;
+    await t.locator('[data-criterion="0"]').focus();await t.locator('[data-criterion="0"]').press('Space');
+    await s.waitForFunction(()=>document.querySelector('[data-criterion="0"]')?.checked);
+    await t.locator('#transfer-revision').fill(revision);await valueAt(s,'#transfer-revision',revision);
+    await t.locator('[data-transfer-anchor]').press('Enter');
+    await s.locator('#transfer-return').waitFor({state:'visible'});await valueAt(s,'#task',anchor(c));
+    const proof=c.number===16?'#oc-proof':'#proof';
+    await t.locator(proof).fill('Решение учебной задачи '+c.id);await valueAt(s,proof,'Решение учебной задачи '+c.id);
+    await t.locator('#transfer-return').press('Enter');await valueAt(s,'#transfer-revision',revision);
+    await textAt(s,'#transfer-room',base);await textAt(s,'#transfer-room',submitted);
+    if(cross){
+      await student.reload();s=await frame(student);await valueAt(s,'#transfer-revision',revision);
+      assert(await s.locator('[data-criterion="0"]').isChecked());
+      console.log('PASS transfer №'+c.number+'; independent room drafts, frozen attempts, keyboard, ownership, source task and reload');
+    }
+  }
+  const last=cards.at(-1),parallel=await client(),otherLink=await makeRoom(parallel,origin,serverOrigin,'#transfer-check/'+last.id);
+  const other=await frame(parallel);await valueAt(other,'#transfer-base','');
+  assert.equal(await other.locator('#transfer-revision').count(),0);
+  await other.locator('#transfer-base').fill('Черновик новой комнаты');await student.goto(otherLink);
+  s=await frame(student);await valueAt(s,'#transfer-base','Черновик новой комнаты');
+  await student.goto(link);s=await frame(student);await valueAt(s,'#transfer-revision','Исправление №'+last.id);
+  await student.evaluate(()=>{window.transferLost=false;shared.socket.once('disconnect',()=>{window.transferLost=true;});shared.socket.io.engine.close();});
+  await student.waitForFunction(()=>window.transferLost);await t.locator('#transfer-revision').fill('После восстановления связи');
+  await student.waitForFunction(()=>shared.socket.connected && document.getElementById('shareStatus').textContent==='подключено');
+  s=await frame(student);await valueAt(s,'#transfer-revision','После восстановления связи');
+  assert(await s.locator('[data-criterion="0"]').isChecked());
+  await student.setViewportSize({width:320,height:800});
+  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const mobile=await client();await mobile.setViewportSize({width:320,height:800});
+  await mobile.goto(origin+path+'#task/'+anchor(last));
+  await mobile.locator('#proof').fill('Обоснование до первой пробы');
+  await mobile.locator('#transfer-return').press('Enter');await valueAt(mobile,'#transfer-select',last.id);
+  assert.equal(await mobile.locator('#transfer-base').inputValue(),'');
+  await mobile.locator('[data-transfer-anchor]').press('Enter');await valueAt(mobile,'#proof','Обоснование до первой пробы');
+  await mobile.goto(origin+path+'#transfer-check');
+  await mobile.locator('#transfer-base').waitFor();assert.equal(await mobile.locator('#transfer-base').getAttribute('maxlength'),'1200');
+  assert(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert(await t.evaluate(()=>{
+    const api=ProfilePartTwoTransfer,card=api.cards.at(-1),work=api.emptyRoom(card),text='%3C'.repeat(1200);
+    Object.assign(work,{phase:3,base:text,changed:text,revision:text,baseEdit:'teacher',changedEdit:'student',revisionEdit:'teacher',baseBy:'teacher',changedBy:'student',reviewBy:'teacher'});
+    const state={task:api.anchorId(card),proof:'π'.repeat(3200),answers:Array(6).fill('π'.repeat(240)),transfer:{id:card.id,open:true,work}};
+    return api.validRoom(card,work) && MathExamBoard.validateState(state).ok && !api.validRoom(card,{...work,phase:0}) &&
+      !api.validRoom(card,{...work,revision:'x'.repeat(1201)}) && !api.validRoom(card,{...work,baseBy:['teacher']});
+  }));
+  for(const page of [teacher,student,parallel,mobile])await page.context().close();
+  console.log('PASS 28 transfer pairs on the board; room isolation, disconnected transport, protocol budget and 320px');
 }
 async function comparisonExercises(teacher,student,t,s){
   const {methodComparisons}=require('../ege-profil/part-two/models.js');
@@ -189,6 +388,92 @@ async function comparisonExercises(teacher,student,t,s){
   await t.locator('#compare-toggle').click();
   return s;
 }
+async function targetedRepairs(teacher,student,t,s){
+  const alg=require('../ege-profil/part-two/content-algebra.js').find(row=>row.id==='p16-variable-base');
+  const plane=require('../ege-profil/part-two/content-geometry.js').find(row=>row.id==='p2-18-cyclic');
+  async function start(official,lesson){
+    await t.locator('#exam').selectOption(official);
+    await t.locator('#lesson').selectOption(lesson.id);
+    await valueAt(s,'#lesson',lesson.id);
+  }
+  async function select(task){
+    await t.locator('#task').selectOption(task.id);await valueAt(s,'#task',task.id);
+    await valueAt(s,'#repair-draft','');
+    assert.equal(await s.locator('[data-repair-original]').count(),0,'a different task has a clean attempt');
+    assert.equal(await s.locator('#recovery fieldset').count(),0);
+  }
+  async function submit(where,text){
+    await where.locator('#repair-draft').fill(text);await where.locator('#repair-check').click();
+  }
+  await start('15',alg);
+  for(const [i,task] of alg.tasks.entries()){
+    await select(task);
+    const point=String(task.steps[1].answers[0]),wrong='{'+point+'}';
+    await submit(t,wrong);
+    await checkText(s,'[data-repair-original]',wrong);
+    await checkText(s,'#recovery legend','x = '+point);
+    const controls=where=>where.locator('#recovery fieldset input[type="checkbox"]');
+    await controls(t).nth(1).check();await t.getByRole('button',{name:'Проверить подстановку'}).click();
+    await checkText(s,'#recovery fieldset [role=status]','Посчитайте основание');
+    const transfer=i===3;
+    if(transfer)await switchControl(teacher,student);
+    const writer=transfer?s:t,observer=transfer?t:s;
+    await controls(writer).nth(1).uncheck();
+    if(task.meta.b<=task.meta.a)await controls(writer).nth(0).check();
+    if(task.meta.b-task.meta.a===1)await controls(writer).nth(1).check();
+    await controls(writer).nth(2).check();
+    await writer.getByRole('button',{name:'Проверить подстановку'}).click();
+    await checkText(observer,'#recovery fieldset [role=status]','Верно');
+    if(transfer){
+      await checkText(t,'[data-repair-actions]','Последний выбор: Ученик');
+      await switchControl(teacher,teacher);
+      await student.reload();s=await frame(student);
+      await valueAt(s,'#repair-draft',wrong);
+      await checkText(s,'#recovery fieldset [role=status]','Верно');
+      assert(await controls(s).nth(0).isChecked());assert(await controls(s).nth(2).isChecked());
+    }
+    await submit(t,task.independentFinal.answers[0]);
+    await checkText(s,'[data-repair-result]','Множество решений верно');
+    await checkText(s,'[data-repair-original]',wrong);
+  }
+  await start('17',plane);
+  for(const [i,task] of plane.tasks.entries()){
+    await select(task);
+    const {a,b}=task.meta,offset=(a-b)/2;
+    const wrong=i%2?b:offset,isSide=i%2===0;
+    await submit(t,String(wrong));
+    await checkText(s,'[data-repair-original]',String(wrong));
+    const box=where=>where.locator('#trapezoid-projection-repair');
+    const bad=isSide?'В H':'Через B',good=isSide?'В K':'Через H';
+    await box(t).getByRole('button',{name:bad,exact:true}).click();
+    await checkText(s,'#trapezoid-projection-repair [role=status]',isSide?'из D':'другую сторону');
+    if(i===0)await switchControl(teacher,student);
+    const writer=i===0?s:t,observer=i===0?t:s;
+    await box(writer).getByRole('button',{name:good,exact:true}).click();
+    await checkText(observer,'#trapezoid-projection-repair [role=status]','KB = AH');
+    assert.equal(await box(writer).locator('svg').innerHTML(),await box(observer).locator('svg').innerHTML());
+    if(i===0){
+      await switchControl(teacher,teacher);
+      await student.reload();s=await frame(student);
+      await checkText(s,'[data-repair-actions]','Первый выбор: Учитель');
+      await checkText(s,'[data-repair-actions]','Последний выбор: Ученик');
+      assert.equal(await box(s).locator('[data-segment="AK"]').count(),1);
+      await valueAt(s,'#repair-draft',String(wrong));
+      await submit(t,String(b));
+      await checkText(s,'[data-repair-original]','Учитель · '+wrong);
+      await checkText(s,'[data-repair-current]','Учитель · '+b);
+      await checkText(s,'#trapezoid-projection-repair','Через H');
+    }
+    await submit(t,i%2?offset+'+'+b:a+'−'+offset);
+    await checkText(s,'[data-repair-result]','Длина проекции верна');
+  }
+  await t.locator('#exam').selectOption('19');await valueAt(s,'#exam','19');
+  assert.equal(await s.locator('[data-repair-original]').count(),0);
+  assert.equal(await s.locator('#trapezoid-projection-repair').count(),0);
+  console.log('PASS 6 variable-base domain checks and 6 trapezoid projections in a live room, both roles, history, reload and correction');
+  return s;
+}
+
 async function methodExercises(teacher,student,t,s){
   // These number-specific models are separate teaching examples. Exercise
   // a critical level and adjacent values by keyboard, then compare both SVGs.
@@ -201,13 +486,13 @@ async function methodExercises(teacher,student,t,s){
     for(const [ticks,expected] of checks){
       await t.locator('#parameter').focus();await t.locator('#parameter').press('Home');
       for(let i=0;i<ticks;i++)await t.locator('#parameter').press('ArrowRight');
+      await valueAt(s,'#parameter',await t.locator('#parameter').inputValue());
       await s.waitForFunction(fragment=>document.getElementById('summary').textContent.includes(fragment),expected);
       assert.equal(await s.locator('#scene').innerHTML(),await t.locator('#scene').innerHTML());
     }
   }
   const lessons=require('../ege-profil/part-two/content-geometry.js');
   const labs=require('../ege-profil/part-two/models.js');
-  const checkText=(f,q,value)=>f.waitForFunction(([selector,v])=>document.querySelector(selector)?.textContent.includes(v),[q,value]);
   for(const [group,id,idea] of [['17','p2-18-altitude',labs.altitudeIdea],['14','p2-15-projection',labs.projectionIdea]]){
     await t.locator('#exam').selectOption(group);await t.locator('#lesson').selectOption(id);
     for(const [i,task] of lessons.find(lesson=>lesson.id===id).tasks.entries()){
@@ -463,6 +748,8 @@ async function specializedExercises(teacher,student,t,s) {
       page.setDefaultTimeout(12000);
       return page;
     }
+    await argumentExercises(client,origin,serverOrigin);
+    await transferExercises(client,origin,serverOrigin);
     const teacher=await client(),student=await client();
     const link=await makeRoom(teacher,origin,serverOrigin,'#task/param-linear-2');
     await student.goto(link);
@@ -496,6 +783,7 @@ async function specializedExercises(teacher,student,t,s) {
     await valueAt(s,'#parameter','0.5');
     console.log('PASS progressive dihedral construction and fractional model parameter');
     s=await comparisonExercises(teacher,student,t,s);
+    s=await targetedRepairs(teacher,student,t,s);
     s=await methodExercises(teacher,student,t,s);
     s=await specializedExercises(teacher,student,t,s);
     await t.locator('#exam').selectOption('19');await valueAt(s,'#exam','19');

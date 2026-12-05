@@ -1,0 +1,1106 @@
+{
+  "revision": "7c0c85a6a1095c1430388b997cfc2f9edb51cdaf",
+  "sources": {
+    "ege-profil/part-two/content-finance.js": {
+      "gitBlob": "f09093a23cdfb0ce1db3b522b777f90d3d8f942e",
+      "sha256": "618e1bdd69696d4d3c9386afe221c6be0f32d8a9ecf4fcb60b158914e5f71cb6"
+    },
+    "ege-profil/part-two/content-models.js": {
+      "gitBlob": "7006ed9bf882b98ba1f3182bee10ec71531e728f",
+      "sha256": "98a601eee24d9958605f6c89e49bb22081daed510fe83e37ad7ec386dd96609c"
+    },
+    "ege-profil/part-two/optimal-choice.js": {
+      "gitBlob": "aac9f1291c56863bef1628f44d6049e6f6aa6f31",
+      "sha256": "7a6e778178744001e4434ed492e62846ad9f2819599038f7a585d31cbbe3b556"
+    }
+  },
+  "specializedPriorAcceptance": {
+    "count": 48,
+    "sha256": "e7137fec27a321f2311c2688647ee5b61ac443a87ec9a907785a02d04892623a",
+    "kinds": {
+      "model": 6,
+      "fixed": 9,
+      "budget": 6,
+      "linear": 3,
+      "capBudget": 3,
+      "integer": 4,
+      "integerBudget": 3,
+      "payoff": 7,
+      "timing": 7
+    },
+    "sourcePR": 959
+  },
+  "groups": {
+    "financial": {
+      "h12-monthly-balance": 6,
+      "h12-two-stage-balance": 6,
+      "h12-equal-annual-payments": 6
+    },
+    "supplementalOptimization": {
+      "model-fence": 6,
+      "model-revenue": 6,
+      "model-boundary": 6,
+      "model-discrete": 6,
+      "model-box": 6,
+      "model-motion": 6
+    }
+  },
+  "tasks": {
+    "h12-monthly-balance-1": {
+      "group": "financial",
+      "stepKeys": [
+        "220",
+        "880",
+        "1034"
+      ],
+      "finalKeys": [
+        "1034"
+      ],
+      "periods": 4,
+      "selected": [
+        1,
+        4
+      ],
+      "principalRepaid": "880",
+      "interest": "154",
+      "payments": "1034",
+      "wrongClosingInterest": "462/5"
+    },
+    "h12-monthly-balance-2": {
+      "group": "financial",
+      "stepKeys": [
+        "210",
+        "1050",
+        "189"
+      ],
+      "finalKeys": [
+        "189"
+      ],
+      "periods": 5,
+      "selected": [
+        1,
+        5
+      ],
+      "principalRepaid": "1050",
+      "interest": "189",
+      "payments": "1239",
+      "wrongClosingInterest": "126"
+    },
+    "h12-monthly-balance-3": {
+      "group": "financial",
+      "stepKeys": [
+        "140",
+        "280",
+        "1589/5"
+      ],
+      "finalKeys": [
+        "1589/5"
+      ],
+      "periods": 7,
+      "selected": [
+        6,
+        7
+      ],
+      "principalRepaid": "280",
+      "interest": "189/5",
+      "payments": "1589/5",
+      "wrongClosingInterest": "63/5"
+    },
+    "h12-monthly-balance-4": {
+      "group": "financial",
+      "stepKeys": [
+        "155",
+        "310",
+        "12"
+      ],
+      "finalKeys": [
+        "12"
+      ],
+      "periods": 6,
+      "selected": [
+        5,
+        6
+      ],
+      "principalRepaid": "310",
+      "interest": "279/5",
+      "payments": "1829/5",
+      "wrongClosingInterest": "93/5"
+    },
+    "h12-monthly-balance-5": {
+      "group": "financial",
+      "stepKeys": [
+        "11",
+        "351/50",
+        "3240"
+      ],
+      "finalKeys": [
+        "3240"
+      ],
+      "periods": 18,
+      "selected": [
+        8,
+        13
+      ],
+      "principalRepaid": "1080",
+      "interest": "918/5",
+      "payments": "6318/5",
+      "wrongClosingInterest": "162"
+    },
+    "h12-monthly-balance-6": {
+      "group": "financial",
+      "stepKeys": [
+        "235",
+        "940",
+        "94"
+      ],
+      "finalKeys": [
+        "94"
+      ],
+      "periods": 5,
+      "selected": [
+        2,
+        5
+      ],
+      "principalRepaid": "940",
+      "interest": "94",
+      "payments": "1034",
+      "wrongClosingInterest": "282/5"
+    },
+    "h12-two-stage-balance-1": {
+      "group": "financial",
+      "stepKeys": [
+        "240",
+        "1340",
+        "3359/2"
+      ],
+      "finalKeys": [
+        "3359/2"
+      ],
+      "periods": 7,
+      "selected": [
+        1,
+        7
+      ],
+      "principalRepaid": "1340",
+      "interest": "679/2",
+      "payments": "3359/2",
+      "wrongClosingInterest": "2457/10"
+    },
+    "h12-two-stage-balance-2": {
+      "group": "financial",
+      "stepKeys": [
+        "175",
+        "725",
+        "1005/2"
+      ],
+      "finalKeys": [
+        "1005/2"
+      ],
+      "periods": 9,
+      "selected": [
+        4,
+        6
+      ],
+      "principalRepaid": "395",
+      "interest": "215/2",
+      "payments": "1005/2",
+      "wrongClosingInterest": "165/2"
+    },
+    "h12-two-stage-balance-3": {
+      "group": "financial",
+      "stepKeys": [
+        "200",
+        "1080",
+        "10"
+      ],
+      "finalKeys": [
+        "10"
+      ],
+      "periods": 7,
+      "selected": [
+        1,
+        7
+      ],
+      "principalRepaid": "1080",
+      "interest": "384",
+      "payments": "1464",
+      "wrongClosingInterest": "276"
+    },
+    "h12-two-stage-balance-4": {
+      "group": "financial",
+      "stepKeys": [
+        "300",
+        "990",
+        "9229/10"
+      ],
+      "finalKeys": [
+        "9229/10"
+      ],
+      "periods": 6,
+      "selected": [
+        3,
+        5
+      ],
+      "principalRepaid": "760",
+      "interest": "1629/10",
+      "payments": "9229/10",
+      "wrongClosingInterest": "207/2"
+    },
+    "h12-two-stage-balance-5": {
+      "group": "financial",
+      "stepKeys": [
+        "260",
+        "1170",
+        "9"
+      ],
+      "finalKeys": [
+        "9"
+      ],
+      "periods": 8,
+      "selected": [
+        2,
+        7
+      ],
+      "principalRepaid": "1040",
+      "interest": "351",
+      "payments": "1391",
+      "wrongClosingInterest": "1287/5"
+    },
+    "h12-two-stage-balance-6": {
+      "group": "financial",
+      "stepKeys": [
+        "240",
+        "750",
+        "231"
+      ],
+      "finalKeys": [
+        "231"
+      ],
+      "periods": 9,
+      "selected": [
+        5,
+        8
+      ],
+      "principalRepaid": "600",
+      "interest": "231",
+      "payments": "831",
+      "wrongClosingInterest": "165"
+    },
+    "h12-equal-annual-payments-1": {
+      "group": "financial",
+      "stepKeys": [
+        "27/25",
+        "39312/25",
+        "20412/25"
+      ],
+      "finalKeys": [
+        "20412/25"
+      ],
+      "periods": 2,
+      "selected": [
+        1,
+        2
+      ],
+      "principalRepaid": "1456",
+      "interest": "4424/25",
+      "payments": "40824/25",
+      "wrongClosingInterest": "1512/25"
+    },
+    "h12-equal-annual-payments-2": {
+      "group": "financial",
+      "stepKeys": [
+        "53/50",
+        "49131/25",
+        "954"
+      ],
+      "finalKeys": [
+        "954"
+      ],
+      "periods": 2,
+      "selected": [
+        1,
+        2
+      ],
+      "principalRepaid": "1854",
+      "interest": "4212/25",
+      "payments": "50562/25",
+      "wrongClosingInterest": "1431/25"
+    },
+    "h12-equal-annual-payments-3": {
+      "group": "financial",
+      "stepKeys": [
+        "21/20",
+        "9471/4",
+        "341/2"
+      ],
+      "finalKeys": [
+        "341/2"
+      ],
+      "periods": 2,
+      "selected": [
+        1,
+        2
+      ],
+      "principalRepaid": "2255",
+      "interest": "341/2",
+      "payments": "4851/2",
+      "wrongClosingInterest": "231/4"
+    },
+    "h12-equal-annual-payments-4": {
+      "group": "financial",
+      "stepKeys": [
+        "109/100",
+        "654",
+        "1254"
+      ],
+      "finalKeys": [
+        "1254"
+      ],
+      "periods": 2,
+      "selected": [
+        1,
+        2
+      ],
+      "principalRepaid": "1254",
+      "interest": "4293/25",
+      "payments": "35643/25",
+      "wrongClosingInterest": "2943/50"
+    },
+    "h12-equal-annual-payments-5": {
+      "group": "financial",
+      "stepKeys": [
+        "107/100",
+        "22149/20",
+        "1099/10"
+      ],
+      "finalKeys": [
+        "1099/10"
+      ],
+      "periods": 2,
+      "selected": [
+        1,
+        2
+      ],
+      "principalRepaid": "1035",
+      "interest": "1099/10",
+      "payments": "11449/10",
+      "wrongClosingInterest": "749/20"
+    },
+    "h12-equal-annual-payments-6": {
+      "group": "financial",
+      "stepKeys": [
+        "28/25",
+        "47488/25",
+        "896"
+      ],
+      "finalKeys": [
+        "896"
+      ],
+      "periods": 2,
+      "selected": [
+        1,
+        2
+      ],
+      "principalRepaid": "1696",
+      "interest": "7776/25",
+      "payments": "50176/25",
+      "wrongClosingInterest": "2688/25"
+    },
+    "model-fence-1": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "2",
+        "10",
+        "20"
+      ],
+      "finalKeys": [
+        "10",
+        "20",
+        "200"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "20"
+      ]
+    },
+    "model-fence-2": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "2",
+        "12",
+        "24"
+      ],
+      "finalKeys": [
+        "12",
+        "24",
+        "288"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "24"
+      ]
+    },
+    "model-fence-3": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "2",
+        "15",
+        "30"
+      ],
+      "finalKeys": [
+        "15",
+        "30",
+        "450"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "30"
+      ]
+    },
+    "model-fence-4": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "2",
+        "18",
+        "36"
+      ],
+      "finalKeys": [
+        "18",
+        "36",
+        "648"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "36"
+      ]
+    },
+    "model-fence-5": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "2",
+        "21",
+        "42"
+      ],
+      "finalKeys": [
+        "21",
+        "42",
+        "882"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "42"
+      ]
+    },
+    "model-fence-6": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "2",
+        "25",
+        "50"
+      ],
+      "finalKeys": [
+        "25",
+        "50",
+        "1250"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "50"
+      ]
+    },
+    "model-revenue-1": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "30",
+        "20",
+        "20"
+      ],
+      "finalKeys": [
+        "20",
+        "20",
+        "200"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "10",
+        "30"
+      ]
+    },
+    "model-revenue-2": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "30",
+        "21",
+        "27"
+      ],
+      "finalKeys": [
+        "21",
+        "27",
+        "243"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "12",
+        "30"
+      ]
+    },
+    "model-revenue-3": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "32",
+        "20",
+        "48"
+      ],
+      "finalKeys": [
+        "20",
+        "48",
+        "576"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "8",
+        "32"
+      ]
+    },
+    "model-revenue-4": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "45",
+        "30",
+        "30"
+      ],
+      "finalKeys": [
+        "30",
+        "30",
+        "450"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "15",
+        "45"
+      ]
+    },
+    "model-revenue-5": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "22",
+        "14",
+        "40"
+      ],
+      "finalKeys": [
+        "14",
+        "40",
+        "320"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "6",
+        "22"
+      ]
+    },
+    "model-revenue-6": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "36",
+        "23",
+        "39"
+      ],
+      "finalKeys": [
+        "23",
+        "39",
+        "507"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "10",
+        "36"
+      ]
+    },
+    "model-boundary-1": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "20",
+        "10",
+        "6"
+      ],
+      "finalKeys": [
+        "6",
+        "14",
+        "84"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "6"
+      ]
+    },
+    "model-boundary-2": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "24",
+        "12",
+        "12"
+      ],
+      "finalKeys": [
+        "12",
+        "12",
+        "144"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "15"
+      ]
+    },
+    "model-boundary-3": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "30",
+        "15",
+        "10"
+      ],
+      "finalKeys": [
+        "10",
+        "20",
+        "200"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "10"
+      ]
+    },
+    "model-boundary-4": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "28",
+        "14",
+        "14"
+      ],
+      "finalKeys": [
+        "14",
+        "14",
+        "196"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "18"
+      ]
+    },
+    "model-boundary-5": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "36",
+        "18",
+        "12"
+      ],
+      "finalKeys": [
+        "12",
+        "24",
+        "288"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "12"
+      ]
+    },
+    "model-boundary-6": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "40",
+        "20",
+        "20"
+      ],
+      "finalKeys": [
+        "20",
+        "20",
+        "400"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "25"
+      ]
+    },
+    "model-discrete-1": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "21/4",
+        "48",
+        "47"
+      ],
+      "finalKeys": [
+        "5",
+        "48"
+      ],
+      "domain": "integer",
+      "enumerated": 13,
+      "nextInteger": "47"
+    },
+    "model-discrete-2": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "29/4",
+        "93",
+        "92"
+      ],
+      "finalKeys": [
+        "7",
+        "93"
+      ],
+      "domain": "integer",
+      "enumerated": 17,
+      "nextInteger": "92"
+    },
+    "model-discrete-3": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "37/4",
+        "162",
+        "161"
+      ],
+      "finalKeys": [
+        "9",
+        "162"
+      ],
+      "domain": "integer",
+      "enumerated": 21,
+      "nextInteger": "161"
+    },
+    "model-discrete-4": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "25/4",
+        "68",
+        "67"
+      ],
+      "finalKeys": [
+        "6",
+        "68"
+      ],
+      "domain": "integer",
+      "enumerated": 15,
+      "nextInteger": "67"
+    },
+    "model-discrete-5": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "33/4",
+        "121",
+        "120"
+      ],
+      "finalKeys": [
+        "8",
+        "121"
+      ],
+      "domain": "integer",
+      "enumerated": 19,
+      "nextInteger": "120"
+    },
+    "model-discrete-6": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "41/4",
+        "192",
+        "191"
+      ],
+      "finalKeys": [
+        "10",
+        "192"
+      ],
+      "domain": "integer",
+      "enumerated": 23,
+      "nextInteger": "191"
+    },
+    "model-box-1": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "6",
+        "2",
+        "8"
+      ],
+      "finalKeys": [
+        "2",
+        "8",
+        "128"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "6"
+      ]
+    },
+    "model-box-2": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "9",
+        "3",
+        "12"
+      ],
+      "finalKeys": [
+        "3",
+        "12",
+        "432"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "9"
+      ]
+    },
+    "model-box-3": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "12",
+        "4",
+        "16"
+      ],
+      "finalKeys": [
+        "4",
+        "16",
+        "1024"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "12"
+      ]
+    },
+    "model-box-4": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "15",
+        "5",
+        "20"
+      ],
+      "finalKeys": [
+        "5",
+        "20",
+        "2000"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "15"
+      ]
+    },
+    "model-box-5": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "18",
+        "6",
+        "24"
+      ],
+      "finalKeys": [
+        "6",
+        "24",
+        "3456"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "18"
+      ]
+    },
+    "model-box-6": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "21",
+        "7",
+        "28"
+      ],
+      "finalKeys": [
+        "7",
+        "28",
+        "5488"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "21"
+      ]
+    },
+    "model-motion-1": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "25",
+        "3",
+        "400"
+      ],
+      "finalKeys": [
+        "3",
+        "20"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "8"
+      ]
+    },
+    "model-motion-2": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "25",
+        "6",
+        "1600"
+      ],
+      "finalKeys": [
+        "6",
+        "40"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "16"
+      ]
+    },
+    "model-motion-3": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "25",
+        "9",
+        "3600"
+      ],
+      "finalKeys": [
+        "9",
+        "60"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "24"
+      ]
+    },
+    "model-motion-4": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "25",
+        "12",
+        "6400"
+      ],
+      "finalKeys": [
+        "12",
+        "80"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "32"
+      ]
+    },
+    "model-motion-5": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "25",
+        "15",
+        "10000"
+      ],
+      "finalKeys": [
+        "15",
+        "100"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "40"
+      ]
+    },
+    "model-motion-6": {
+      "group": "supplementalOptimization",
+      "stepKeys": [
+        "25",
+        "18",
+        "14400"
+      ],
+      "finalKeys": [
+        "18",
+        "120"
+      ],
+      "domain": "continuous",
+      "identitySamples": 41,
+      "intervalBoundaries": [
+        "0",
+        "48"
+      ]
+    }
+  },
+  "negativeControls": [
+    {
+      "id": "h12-monthly-balance-1",
+      "rejected": "interest after the first payment"
+    },
+    {
+      "id": "h12-monthly-balance-5",
+      "rejected": "exclude May from the requested interval"
+    },
+    {
+      "id": "h12-two-stage-balance-5",
+      "rejected": "end at payment 6 instead of 7"
+    },
+    {
+      "id": "h12-equal-annual-payments-4",
+      "rejected": "change one equal payment without changing the borrowed principal"
+    },
+    {
+      "id": "model-fence-1",
+      "rejected": "change fence length without updating the diagram and keys"
+    },
+    {
+      "id": "model-revenue-1",
+      "rejected": "maximize revenue instead of profit"
+    },
+    {
+      "id": "model-boundary-1",
+      "rejected": "use the inadmissible square"
+    },
+    {
+      "id": "model-discrete-1",
+      "rejected": "round the vertex upwards"
+    },
+    {
+      "id": "model-box-1",
+      "rejected": "use the degenerate carton endpoint"
+    },
+    {
+      "id": "model-motion-1",
+      "rejected": "return squared distance as a length"
+    }
+  ]
+}

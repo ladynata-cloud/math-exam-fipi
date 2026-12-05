@@ -69,7 +69,7 @@
   if(!(a*cap<b*d))throw Error('capacity must bind');
   return {kind:'capBudget',params:{a,b,cap,B},prompt:base(a,b)+'Бюджет не более '+B+' денежных единиц, первое предприятие выпускает не более '+cap+' единиц продукции. Найдите максимально возможный суммарный выпуск и распределение. Выпуск непрерывен.',
    fields:fields(['Выпуск первого предприятия',cap,'boundary'],['Выпуск второго предприятия',d,'model'],['Наибольший общий выпуск',S,'budget']),
-   hint:'Предположите, что суммарный выпуск S ≥ '+S+'. При фиксированном S вершина параболы затрат находится в x = '+b+'S/'+(a+b)+', правее ограничения x ≤ '+cap+'.',
+   hint:'Обозначьте S = x + y. При фиксированном S найдите вершину параболы затрат по x. Сравните её с ограничением x ≤ '+cap+'. Когда минимум затрат достигается на границе мощности? Сопоставьте полученную оценку с бюджетом.',
    proof:'При S ≥ '+S+' вершина C(x) = '+a+'x² + '+b+'(S−x)² находится правее '+cap+', поскольку '+b+'·'+S+'/'+(a+b)+' > '+cap+'. До границы затраты убывают. Поэтому C ≥ '+a+'·'+cap+'² + '+b+'(S−'+cap+')². Из бюджета получаем (S−'+cap+')² ≤ '+d*d+', а значит S ≤ '+S+'. Если S < '+S+', выпуск уже меньше. Распределение x = '+cap+', y = '+d+' допустимо и расходует ровно '+B+'.'};
  };
  const integerBudget=(a,b,B)=>{
@@ -275,7 +275,13 @@
   });
   reflect();
  }
- function mount(main,parts){
+ function hasWork(r){
+  return !!r && !!(r.viewed || r.correct || r.first || r.attempts || r.help || (typeof r.proof==='string' && r.proof.trim()) || (Array.isArray(r.inputs) && r.inputs.some(Boolean)));
+ }
+ function wasSeen(station, index){
+  try{return hasWork(JSON.parse(localStorage.getItem(key)||'{}')?.[station+'-'+(index+1)]);}catch(_){return false;}
+ }
+ function mount(main,parts,relatedPractice){
   let data={},storageOK=true;
   try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))data=raw;}catch(e){storageOK=false;}
   function persist(){try{localStorage.setItem(key,JSON.stringify(data));}catch(e){storageOK=false;const note=main.querySelector('[data-oc-storage]');if(note)note.hidden=false;}}
@@ -287,7 +293,7 @@
   const finished=s=>completed(s)>=target(s);
   const status=s=>mastered(s)?'Числовые ответы получены самостоятельно; проверьте обоснование':finished(s)?'Числовая часть пройдена; требуется повтор без помощи':independently(s)?'Есть самостоятельный ответ':'Ещё не пройдено';
   const eligible=(s,i)=>s.id==='mixed'||i>0;
-  const fresh=s=>s.tasks.findIndex((t,i)=>eligible(s,i)&&!record(s,i).attempts&&!record(s,i).help);
+  const fresh=s=>s.tasks.findIndex((t,i)=>eligible(s,i)&&!hasWork(record(s,i)));
   const next=stations.find(s=>!mastered(s)&&fresh(s)>=0)||stations.find(s=>!finished(s))||stations[stations.length-1];
   const node=id=>{const st=index.get(id);return '<a class="task-link" href="'+href(id)+'"><strong>'+esc(st.title)+'</strong><small>'+esc(status(st))+'</small></a>';};
   const map='<nav aria-label="Карта маршрутов оптимального выбора" class="oc-map"><div class="task-grid" style="width:100%">'+node('model')+node('fixed')+'</div><p class="caption">↓ Из минимума затрат — три направления</p><div class="task-grid" style="width:100%">'+node('budget')+node('boundary')+node('payoff')+'</div><p class="caption">↓ От ограничения мощности — целочисленные решения; от них — сравнение соседних годов</p><div class="task-grid" style="width:100%">'+node('integer')+node('timing')+'</div><p class="caption">↓ Объедините методы</p><div style="width:100%">'+node('mixed')+'</div></nav>';
@@ -299,12 +305,24 @@
   }
   const i=Number(parts[1])-1,t=s.tasks[i];
   if(!Number.isInteger(i)||!t){
-   main.innerHTML='<a class="back" href="'+route+'">← Карта школы</a><h1>'+esc(s.title)+'</h1><p class="lead">'+esc(s.short)+'</p>'+warning+'<section class="panel"><h2>Выполните условия</h2><p>'+(s.id==='mixed'?'Шесть задач без указания метода. Цель — три новые задачи с первой попытки.':'Первое — с опорой, ещё пять — самостоятельно. Цель — два новых ответа с первой попытки.')+'</p><div class="actions">'+s.tasks.map((task,j)=>{const r=record(s,j);return link(href(s.id,j),(s.id!=='mixed'&&j===0?'Разобрать пример':'Условие '+(j+1))+(r.first?' · самостоятельно':r.correct?' · числовой ответ верен':r.help||r.attempts?' · начато':' · новое'),'button');}).join('')+'</div></section><section class="panel"><h2>Если трудно</h2><div class="actions">'+s.prereq.map(id=>link(href(id),index.get(id).title)).join('')+s.links.map(([title,url])=>link(url,title)).join('')+'</div><p class="caption">После повторения вернитесь кнопкой браузера — черновик сохранится.</p></section><p>'+link(route,'Вернуться к карте')+'</p>';
+   main.innerHTML='<a class="back" href="'+route+'">← Карта школы</a><h1>'+esc(s.title)+'</h1><p class="lead">'+esc(s.short)+'</p>'+warning+'<section class="panel"><h2>Выполните условия</h2><p>'+(s.id==='mixed'?'Шесть задач без указания метода. Цель — три новые задачи с первой попытки.':'Первое — с опорой, ещё пять — самостоятельно. Цель — два новых ответа с первой попытки.')+'</p><div class="actions">'+s.tasks.map((task,j)=>{const r=record(s,j);return link(href(s.id,j),(s.id!=='mixed'&&j===0?'Разобрать пример':'Условие '+(j+1))+(r.first?' · самостоятельно':r.correct?' · числовой ответ верен':hasWork(r)?' · открывалось':' · открыть'),'button');}).join('')+'</div></section><section class="panel"><h2>Если трудно</h2><div class="actions">'+s.prereq.map(id=>link(href(id),index.get(id).title)).join('')+s.links.map(([title,url])=>link(url,title)).join('')+'</div><p class="caption">После повторения вернитесь кнопкой браузера — черновик сохранится.</p></section><p>'+link(route,'Вернуться к карте')+'</p>';
    // Links in station metadata use [label, href].
    return;
   }
   const guided=s.id!=='mixed'&&i===0,r=record(s,i),evidence=evidenceFor(t);
-  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+taskBody(t,i,r,false,evidence)+'<section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?link(href(s.id,i+1),'Следующее условие'):'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div></section>';
+  if(!r.viewed){r.viewed=true;persist();}
+  function connections(){
+   if((!r.correct&&!r.attempts)||!relatedPractice)return '';
+   const primary=fresh(s);
+   const ids=[primary,i+1].filter(j=>j>=0&&j<s.tasks.length).map(j=>'optimal-choice/'+s.id+'/'+(j+1));
+   return relatedPractice('optimal-choice/'+s.id+'/'+(i+1),ids);
+  }
+  main.innerHTML='<a class="back" href="'+href(s.id)+'">← '+esc(s.title)+'</a><p class="eyebrow">'+(guided?'Учебный пример':'Самостоятельное условие')+' · '+(i+1)+' из '+s.tasks.length+'</p><h1>'+(s.id==='mixed'?'Задача №16':esc(s.title))+'</h1>'+warning+(!guided&&r.help?'<p class="hint">Это знакомое условие: помощь уже открывалась. Ответ не будет новой самостоятельной попыткой.</p>':!guided&&r.attempts&&!r.first?'<p class="caption">Это повтор после первой попытки; числовой ответ будет отмечен отдельно.</p>':'')+taskBody(t,i,r,false,evidence)+'<section class="panel"><h2>Куда дальше</h2><div class="actions">'+(i+1<s.tasks.length?'<a data-oc-next class="button quiet" href="'+href(s.id,i+1)+'">Следующее условие</a>':'')+link(href(s.id),'Все условия станции')+link(route,'Карта школы')+'</div><div id="oc-connections">'+connections()+'</div></section>';
+  function removeRepeatedNext(){
+   const next=main.querySelector('[data-oc-next]'), related=main.querySelector('[data-practice-link="near"]');
+   if(next && related && next.getAttribute('href')===related.getAttribute('href'))next.hidden=true;
+  }
+  removeRepeatedNext();
   const form=main.querySelector('#oc-form'),inputs=[...form.querySelectorAll('[data-oc-field]')],feedback=main.querySelector('#oc-feedback'),help=main.querySelector('#oc-help'),proof=main.querySelector('#oc-proof');
   const host=main.ownerDocument.defaultView;
   if(host.self===host.top && !host.MathExamTrainerOffline){
@@ -342,8 +360,9 @@
    const wrong=numericErrors(t,inputs.map(el=>el.value));
    if(wrong===null){feedback.textContent='Заполните все поля числами. Это не математическая попытка.';return;}
    r.attempts=(Number(r.attempts)||0)+1;
-   if(!wrong.length){r.correct=true;if(!guided&&!r.help&&r.attempts===1)r.first=true;persist();feedback.innerHTML='<p class="complete">Числовые ответы верны. '+(r.first?'Первая самостоятельная попытка.':'Условие решено с опорой или после исправления.')+'</p><p>Сверьте обоснование: модель, допустимость, доказательство глобального оптимума, достижимость и ответ. Оно не проверяется автоматически.</p>'+(fresh(s)>=0?link(href(s.id,fresh(s)),'Новое условие без подсказки','button'):link(route,'Вернуться к маршруту','button'));}
+   if(!wrong.length){r.correct=true;if(!guided&&!r.help&&r.attempts===1)r.first=true;persist();feedback.innerHTML='<p class="complete">Числовые ответы верны. '+(r.first?'Первая самостоятельная попытка.':'Условие решено с опорой или после исправления.')+'</p><p>Сверьте обоснование: модель, допустимость, доказательство глобального оптимума, достижимость и ответ. Оно не проверяется автоматически.</p>'+(fresh(s)>=0?link(href(s.id,fresh(s)),'Другое условие без подсказки','button'):link(route,'Вернуться к маршруту','button'));}
    else{persist();const ids=[...new Set(wrong.map(f=>f.repair))];feedback.innerHTML='<p>Проверьте поля: '+wrong.map(f=>esc(f.label)).join('; ')+'.</p><p>Отработайте нужный навык, затем вернитесь к условию:</p><div class="actions">'+ids.map(id=>{const repair=index.get(id);return link(href(id,0),'Разобрать пример: '+repair.title)+repair.links.slice(0,1).map(([title,url])=>link(url,'Вспомнить: '+title)).join('');}).join('')+'</div>';}
+   main.querySelector('#oc-connections').innerHTML=connections();removeRepeatedNext();
   };
  }
  // The classroom projection uses only one current task. No participant's
@@ -450,6 +469,6 @@
   }
   bindModel(lab,t,snapshot,v);showHelp();showCheck();
  }
- return {route,href,stations,mount,roomId,emptyRoom,restoreRoom,validRoom,mountRoom};
+ return {route,href,stations,mount,wasSeen,roomId,emptyRoom,restoreRoom,validRoom,mountRoom};
 
 });

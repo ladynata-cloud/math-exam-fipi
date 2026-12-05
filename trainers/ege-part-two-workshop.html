@@ -6,27 +6,32 @@
   <meta name="robots" content="noindex">
   <title>Вторая часть ЕГЭ · совместный разбор</title>
   <link rel="canonical" href="https://mathexam.space/ege-profil/part-two/">
-  <link rel="stylesheet" href="../ege-profil/part-two/style.css?v=20261206-part-two-school">
+  <link rel="stylesheet" href="../ege-profil/part-two/style.css?v=20261206-fa9be9a7913b">
   <style>
     body {padding:1rem; max-width:62rem; margin:auto}
+    #standalone a {display:inline-flex;align-items:center;min-height:44px;vertical-align:middle}
     label {display:block; margin:.75rem 0 .3rem; font-weight:650}
     select,input,textarea {font:inherit; max-width:100%; padding:.45rem}
     select, textarea, input[type=text] {width:100%}
+    #transfer-room {overflow-wrap:anywhere} #transfer-room textarea {box-sizing:border-box}
     svg {max-width:100%; height:auto} #figure svg {max-height:23rem}
     [hidden] {display:none!important} .stage-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.8rem 0}
   </style>
   <script defer src="board-bridge.js"></script>
   <script defer src="../ege-profil/exam-map.js"></script>
-  <script defer src="../ege-profil/part-two/content-algebra.js?v=20261206-part-two-school"></script>
+  <script defer src="../ege-profil/part-two/content-algebra.js?v=20261206-402be59becaf"></script>
   <script defer src="../ege-profil/part-two/equation-fields.js"></script>
-  <script defer src="../ege-profil/part-two/content-geometry.js"></script>
-  <script defer src="../ege-profil/part-two/content-models.js?v=20261206-part-two-school"></script>
-  <script defer src="../ege-profil/part-two/content-finance.js?v=20261206-part-two-school"></script>
-  <script defer src="../ege-profil/part-two/state.js?v=20261206-part-two-school"></script>
-  <script defer src="../ege-profil/part-two/models.js?v=20261206-part-two-school"></script>
-  <script defer src="../ege-profil/part-two/optimal-choice.js?v=20261206-part-two-school"></script>
-  <script defer src="../ege-profil/part-two/board-task-methods.js?v=20261206-part-two-school"></script>
-  <script defer src="../ege-profil/part-two/board-workshop.js?v=20261206-part-two-school"></script>
+  <script defer src="../ege-profil/part-two/content-geometry.js?v=20261206-265ad5c00dd8"></script>
+  <script defer src="../ege-profil/part-two/content-models.js?v=20261206-5f6b4e0c9693"></script>
+  <script defer src="../ege-profil/part-two/content-finance.js?v=20261206-618e1bdd6969"></script>
+  <script defer src="../ege-profil/start/checks.js?v=20261114-numeric-domain"></script>
+  <script defer src="../ege-profil/part-two/state.js?v=20261206-8772599075ff"></script>
+  <script defer src="../ege-profil/part-two/models.js?v=20261206-801acfa6debd"></script>
+  <script defer src="../ege-profil/part-two/optimal-choice.js?v=20261206-688829eeed67"></script>
+  <script defer src="../ege-profil/part-two/board-task-methods.js?v=20261206-a2e27e8f6cc4"></script>
+  <script defer src="../ege-profil/part-two/transfer-practice-data.js?v=20261206-91a5a8226cfc"></script>
+  <script defer src="../ege-profil/part-two/transfer-practice.js?v=20261206-cc8c57077704"></script>
+  <script defer src="../ege-profil/part-two/board-workshop.js?v=20261206-5714ca90cc79"></script>
 </head>
 <body>
 <main>
@@ -35,6 +40,9 @@
   <label for="exam">Направление</label><select id="exam"></select>
   <label for="lesson">Тема</label><select id="lesson"></select>
   <label for="task">Условие</label><select id="task"></select>
+  <div id="transfer-picker" hidden><label for="transfer-select">Проба с изменённым условием</label><select id="transfer-select"></select>
+    <button type="button" id="transfer-return" hidden>Вернуться к этой пробе</button></div>
+  <section id="transfer-room" hidden aria-label="Проба с изменённым условием"></section>
   <section id="comparison" class="panel" aria-label="Выбор первого хода" hidden></section>
   <div id="first-draft"><label for="first-move">Как начать решение?</label><textarea id="first-move" rows="2" maxlength="480"></textarea></div>
   <section id="specialized" hidden></section>

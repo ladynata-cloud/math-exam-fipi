@@ -229,3 +229,24 @@ test('a sign witness lies on the omitted left ray and is absent from the submitt
     assert.equal(openAnswer(field, '???', x).leftProbe, undefined);
   }
 });
+
+test('variable-base logarithm remediation singles out actually submitted forbidden points with exact endpoints', () => {
+  const { openAnswer } = require('../ege-profil/part-two/state.js');
+  const logTasks = lessons.find(lesson => lesson.id === 'p16-variable-base').tasks;
+  for (const task of logTasks) {
+    const points = task.steps.slice(0, 2).map(step => String(step.answers[0]));
+    const check = input => openAnswer(task.independentFinal, input, null, points);
+    assert.equal(check('{' + points[0] + '}').domainIndex, 0);
+    assert.equal(check('{' + points[1] + '}').domainIndex, 1);
+    assert.equal(check(task.independentFinal.answers[0]).domainIndex, undefined);
+    assert.equal(check('ещё думаю').domainIndex, undefined);
+    assert.equal(check('(-100; -99)').domainIndex, undefined);
+    const { a, b } = task.meta;
+    assert.equal(number(points[0]) - a, 1);
+    near(number(points[1]) - b, 0);
+  }
+  const field = logTasks[2].independentFinal, points = ['-1', '-5/3'];
+  assert.equal(openAnswer(field, '(-1,66666666666; -1)', null, points).domainIndex, undefined);
+  assert.equal(openAnswer(field, '[-10/6; -1)', null, points).domainIndex, 1);
+  assert.equal(openAnswer(field, '(-2; -5/3) ∪ (-5/3; -1)', null, points).domainIndex, undefined);
+});

@@ -209,6 +209,38 @@ async function repairAndIndependentSet(page, url) {
   assert.equal(await page.locator('[data-final]').count(), 3);
 }
 
+async function checkVariableLogDomain(page, url) {
+  const id = 'p16-variable-base-6';
+  await page.goto(url + '#task/' + id + '/independent');
+  const answer = page.locator('#final-0'), submit = page.locator('#final-form button[type=submit]');
+  const record = () => page.evaluate(key => ProfilePartTwoApp.store.read(key), id);
+  await answer.fill('{1}');
+  await submit.click();
+  const offer = page.getByRole('button', {name: 'Проверить допустимость одной из записанных точек'});
+  await offer.waitFor();
+  assert.equal((await record()).helped, false, 'the offer leaves the pupil a chance to correct the answer alone');
+  await offer.click();
+  const probe = page.getByRole('group', {name: /Подставьте x = 1/});
+  await probe.waitFor({state: 'visible'});
+  const conditions = probe.getByRole('checkbox');
+  assert.equal(await conditions.count(), 3);
+  await conditions.nth(1).check();
+  await probe.getByRole('button').click();
+  assert.match(await probe.getByRole('status').innerText(), /по отдельности/);
+  await conditions.nth(2).check();
+  await probe.getByRole('button').click();
+  assert.match(await probe.getByRole('status').innerText(), /Верно/);
+  assert.equal((await record()).completed, false);
+  await page.reload();
+  assert.equal(await answer.inputValue(), '{1}');
+  await answer.fill('∅');
+  await submit.click();
+  await page.locator('#completion').waitFor();
+  const final = await record();
+  assert.equal(final.helped, true);
+  assert.equal(final.independent, false);
+}
+
 test('№13 school route, independent practice and earlier saved work on web, standalone HTML and extracted ZIP', {
   skip: !(process.env.CI || process.env.SCHOOL_ROUTE_BROWSER === '1') && 'set SCHOOL_ROUTE_BROWSER=1 for Chromium',
   timeout: 240000
@@ -239,6 +271,7 @@ test('№13 school route, independent practice and earlier saved work on web, st
         page.on('request', req => { if (offline && /^https?:/.test(req.url())) remote.push(req.url()); });
         await journey(page, url);
         if (!offline) await repairAndIndependentSet(page, url);
+        await checkVariableLogDomain(page, url);
         assert.deepEqual(errors, []);
         assert.deepEqual(remote, [], 'the entire offline route runs without network requests');
       } finally { await context.close(); }

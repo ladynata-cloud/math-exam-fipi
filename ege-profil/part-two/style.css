@@ -27,7 +27,16 @@
 
 .solution-figure{max-width:360px;margin:.4rem auto .85rem}.solution-figure figcaption{font-size:1rem;line-height:1.45;color:var(--ink)}
 
-/* Fit both skill selectors on narrow screens even with long option labels. */
+/* Long topic names need a full-width native select on a phone. */
+.entry-selectors {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.entry-selectors .field {margin:0 0 .65rem}
+.entry-actions {align-items:stretch}
+@media (max-width:560px) {
+  .entry-selectors {grid-template-columns:minmax(0,1fr);gap:0}
+  .entry-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .entry-actions [data-start="probe"],.entry-actions [data-start="independent"] {grid-column:1 / -1}
+  .entry-actions button {padding:.4rem .6rem}
+}
 [aria-labelledby="learning-start-title"] .field {
   min-width: 0;
   max-width: 100%;
@@ -43,3 +52,17 @@
 #method-comparison{margin-top:1.3rem}
 #method-comparison h4{margin:0}
 #method-comparison [aria-pressed="true"]{color:white;background:var(--accent)}
+[data-argument-open]{margin-top:1rem}
+:is(#method-argument,#room-argument){margin-top:1rem;overflow-wrap:anywhere}
+:is(#method-argument,#room-argument) fieldset{min-inline-size:0;margin:1rem 0;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px}
+.argument-option{display:flex;align-items:flex-start;gap:.55rem;min-height:44px;padding:.5rem 0;cursor:pointer}
+.argument-option input{flex:0 0 1.1rem;width:1.1rem;height:1.1rem;margin:.25rem 0}
+#method-argument [hidden]{display:none}
+#method-argument h5{font-size:1rem;margin:1rem 0 .25rem}
+
+.practice-connections { margin-top:1rem; }
+.practice-connections summary { cursor:pointer; font-weight:700; }
+.practice-connections ul { padding-left:1.25rem; }
+.practice-connections li { margin:.8rem 0; overflow-wrap:anywhere; }
+.practice-connections li p { margin:.15rem 0; }
+.practice-connections small { display:block; }

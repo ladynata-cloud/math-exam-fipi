@@ -33,6 +33,7 @@
         modelId:finance ? null : lesson.exam});
     }
   }
+  const transfers=root.ProfilePartTwoTransfer;
   const optimal = root.ProfileOptimalChoice;
   for (const station of optimal?.stations || []) {
     const lesson = {id:'oc-'+station.id,title:station.title,tasks:station.tasks.map((task,i) => ({
@@ -57,6 +58,16 @@
       answers:row.task.steps.map(() => ''), proof:'', model:false, parameter:labFor(row)?.initial ?? 0};
   }
   function valid(s) {
+    if(s && Object.hasOwn(s,'argumentChecks')){
+      const {argumentChecks,...rest}=s;
+      return methods.validArgumentChecks(argumentChecks)&&valid(rest);
+    }
+    if(s && Object.hasOwn(s,'transfer')){
+      const {transfer,...base}=s;
+      const card=transfers.byId.get(transfer?.id);
+      return !!card && Object.keys(transfer).length===3 && typeof transfer.open==='boolean' &&
+        transfers.anchorId(card)===base.task && transfers.validRoom(card,transfer.work) && valid(base);
+    }
     if (!s || !byId.has(s.task) || typeof s.firstMove!=='string' || s.firstMove.length>480) return false;
     const row = byId.get(s.task);
     if (row.specialized) return Object.keys(s).length === 3 && optimal.validRoom(row.task.source,s.work);
@@ -70,9 +81,16 @@
       && (lab ? Number.isFinite(s.parameter) && s.parameter >= lab.min && s.parameter <= lab.max
         && Number.isInteger((s.parameter-lab.min)/lab.step) : s.parameter === 0 && !s.model);
   }
-  const hash = location.hash.slice(1).split('/');
-  const initial = hash[0] === 'task' ? byId.get(hash[1]) : hash[0] === 'exam' ? sample(hash[1]) : null;
-  let state = blank(initial || sample('13'));
+  function entryFromHash(){
+    const [type,id]=location.hash.slice(1).split('/');
+    const transfer=type==='transfer-check'?(id?transfers.byId.get(id):transfers.cards[0]):
+      type==='task'?transfers.byId.get(id):null;
+    const row=transfer?byId.get(transfers.anchorId(transfer)):type==='task'?byId.get(id):type==='exam'?sample(id):null;
+    return {transfer,row};
+  }
+  const entry=entryFromHash();
+  let state=blank(entry.row || sample('13'));
+  if(entry.transfer)state.transfer={id:entry.transfer.id,open:true,work:transfers.emptyRoom(entry.transfer)};
   let bridge;
   const groupLabel = row => row.entry.number ? '№' + row.entry.number + ' · ' + row.entry.title : 'Дополнительно · ' + row.entry.title;
   $('exam').replaceChildren(...groups.map(id => option(groupLabel(sample(id)), id)));
@@ -97,18 +115,55 @@
   function placeFirstDraft(after){
     after.after(firstDraft);firstInput.value=state.firstMove;
   }
+  function showTransfer(row){
+    const choices=transfers.cards.filter(c=>String(c.number)===(row.specialized?'16':row.group));
+    const slot=state.transfer;
+    $('transfer-picker').hidden=!choices.length;
+    $('transfer-select').replaceChildren(option('Выберите пробу',''),...choices.map(c=>option(c.title,c.id)));
+    $('transfer-select').value=slot?.id||'';
+    const linked=slot?.id || choices.find(c=>transfers.anchorId(c)===row.task.id)?.id;
+    $('transfer-return').hidden=!linked || !!slot?.open;
+    $('transfer-return').textContent=slot?'Вернуться к этой пробе':'Изменить условие этой задачи';
+    $('transfer-return').dataset.transferId=linked||'';
+    $('transfer-room').hidden=!slot?.open;
+    if(!slot?.open){$('transfer-room').replaceChildren();return false;}
+    const active=()=>state.transfer===slot && slot.open && (!bridge || root.parent.document.body.classList.contains('control-owner'));
+    transfers.mountRoom($('transfer-room'),transfers.byId.get(slot.id),slot.work,{active,actor,send,
+      back(){if(active()){slot.open=false;update();$('transfer-return').focus({preventScroll:true});}}
+    });
+    for(const id of ['comparison','common','specialized','lab'])$(id).hidden=true;
+    $('specialized').replaceChildren();
+    return true;
+  }
+  function openTransfer(id){
+    const card=transfers.byId.get(id);
+    if(!card)return;
+    const anchor=byId.get(transfers.anchorId(card));
+    if(state.task!==anchor.task.id)state=freshTask(anchor);
+    if(state.transfer?.id!==id)state.transfer={id,work:transfers.emptyRoom(card),open:true};
+    state.transfer.open=true;
+    update();
+    const heading=$('transfer-room').querySelector('h1');heading.tabIndex=-1;heading.focus({preventScroll:true});
+  }
   function paint() {
     const row = byId.get(state.task);
+    $('standalone').querySelector('a').href='trainer-board.html?'+new URLSearchParams({
+      trainer:location.pathname+(state.transfer?.open?transfers.hash(state.transfer.id):'#task/'+state.task)
+    });
     const peers = rows.filter(item => item.group === row.group && item.index === 0);
     $('exam').value = row.group;
     $('lesson').replaceChildren(...peers.map(x => option(x.lesson.title,x.lesson.id)));
     $('lesson').value = row.lesson.id;
     $('task').replaceChildren(...row.lesson.tasks.map((t,i) => option('Условие ' + (i+1), t.id)));
     $('task').value = state.task;
-    methods.mountComparison($('comparison'),row.group,state.comparison,actor,send,id=>{
+    if(showTransfer(row))return;
+    const roomState=state,comparison=roomState.comparison;
+    const argument=roomState.argumentChecks?.[row.group]||methods.emptyArgument();
+    methods.mountComparison($('comparison'),row.group,comparison,actor,send,id=>{
       if(id===state.task)update();else selectTask(byId.get(id));
       $('title').tabIndex=-1;$('title').focus({preventScroll:true});
-    });
+    },{work:argument,active:()=>state===roomState&&(!bridge||root.parent.document.body.classList.contains('control-owner')),
+      save:()=>{(roomState.argumentChecks??={})[row.group]=argument;send();}});
     $('common').hidden = !!row.specialized;
     $('specialized').hidden = !row.specialized;
     if (row.specialized) {
@@ -127,7 +182,7 @@
     const current = row.task.steps[state.step];
     $('title').textContent = row.lesson.title;
     // HTML in the three fields below is generated exclusively by authored course scripts.
-    $('prompt').innerHTML = row.task.meta?.kind==='rational-repeated'?row.task.independentFinal.prompt:row.task.prompt;
+    $('prompt').innerHTML = ['rational-repeated','variable-log-inequality'].includes(row.task.meta?.kind)?row.task.independentFinal.prompt:row.task.prompt;
     $('figure').innerHTML = current.figure?.diagram || row.task.diagram || '';
     methods.mount($('recovery'),$('figure'),row.task,state.recovery,actor,send);
     $('caption').textContent = current.figure?.caption || '';
@@ -169,12 +224,18 @@
   }
   function send() { bridge?.notifyStateChanged(); }
   function update() { paint(); send(); }
-  function selectTask(row) {
-    const prior=state;state=blank(row);
+  function freshTask(row){
+    const prior=state,next=blank(row);
+    if(prior.argumentChecks)next.argumentChecks=prior.argumentChecks;
     // The pair belongs to the direction. Actual task drafts remain task-specific.
-    if(state.comparison && byId.get(prior.task).group===row.group)state.comparison=prior.comparison;
-    update();
+    if(next.comparison && byId.get(prior.task).group===row.group)next.comparison=prior.comparison;
+    return next;
   }
+  function selectTask(row){
+    state=freshTask(row);update();
+  }
+  $('transfer-select').onchange=()=>{if($('transfer-select').value)openTransfer($('transfer-select').value);else $('transfer-select').value=state.transfer?.id||'';};
+  $('transfer-return').onclick=()=>openTransfer($('transfer-return').dataset.transferId);
   $('exam').onchange = () => selectTask(sample($('exam').value));
   $('lesson').onchange = () => selectTask(rows.find(r => r.lesson.id === $('lesson').value));
   $('task').onchange = () => selectTask(byId.get($('task').value));
@@ -187,8 +248,13 @@
   $('model-toggle').onclick = () => { state.model = !state.model; update(); };
   $('parameter').oninput = () => { state.parameter = $('parameter').valueAsNumber; showScene(byId.get(state.task)); send(); };
   paint();
-  if (initial) $('standalone').querySelector('a').href = 'trainer-board.html?' +
-    new URLSearchParams({trainer:location.pathname+'#task/'+initial.task.id});
+  // The board host owns iframe navigation. In a standalone tab, changing
+  // only the fragment keeps the document alive and must update the exercise.
+  if(root.parent===root)root.addEventListener('hashchange',()=>{
+    const next=entryFromHash();
+    if(next.transfer)openTransfer(next.transfer.id);
+    else if(next.row)selectTask(next.row);
+  });
   if (root.parent !== root) {
     // On transport recovery the board reloads the child document. Its referrer
     // can then be the wrapper itself; parent identity is still authoritative.
@@ -211,7 +277,7 @@
           const row=byId.get(value?.task);
           if(row?.specialized)value={...value,work:optimal.restoreRoom(value.work)};
           if(row && !Object.hasOwn(value,'firstMove'))value={...value,firstMove:''};
-          if(row && !row.specialized && !Object.hasOwn(value,'recovery'))value={...value,recovery:methods.empty(row.task)};
+          if(row && !row.specialized)value={...value,recovery:methods.restoreRecovery(row.task,value.recovery)};
           if(row && !row.specialized && !Object.hasOwn(value,'comparison'))value={...value,comparison:methods.emptyComparison(row.group)};
           if (!valid(value)) throw Error('Не удалось прочитать состояние совместного разбора');
           state = structuredClone(value); paint();

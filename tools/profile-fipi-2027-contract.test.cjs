@@ -205,6 +205,17 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
   }
   assert.equal(openFields.length, 30);
   assert.equal(digest(openFields), '25495db7c8cb467fb760cded5cc43d8cff1deb5ef687534fdc5b591bba579043');
+  // These six first moves now prompt a written constraint without supplying it.
+  // Restore only the old prompt suffix for the frozen historical bank digests.
+  const substitutions = preservedPartTwo.find(lesson => lesson.id === 'p14-exponential-substitution');
+  substitutions.tasks = substitutions.tasks.map(task => {
+    const [first, ...rest] = task.steps;
+    const base = task.meta.base === 0.5 ? '1/2' : String(task.meta.base);
+    const question = 'В замене t = (' + base + ')ˣ какое ограничение на t?';
+    assert.equal(first.prompt, question + ' Запишите его неравенством.');
+    assert.deepEqual(first.answers, ['>0', 't>0', 't > 0']);
+    return { ...task, steps: [{ ...first, prompt: question + ' Введите >0.' }, ...rest] };
+  });
   // №13 corrects one theory paragraph: cancellation requires a nonzero divisor.
   // Check the new wording, then reconstruct the exact earlier bank for the two historical digests.
   const factors = preservedPartTwo.find(lesson => lesson.id === 'p14-trig-factors');
