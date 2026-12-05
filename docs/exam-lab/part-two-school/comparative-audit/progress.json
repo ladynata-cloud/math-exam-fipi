@@ -1,13 +1,13 @@
 {
   "state": "running",
-  "updated_at": "2026-12-05T18:45:31.876364+00:00",
+  "updated_at": "2026-12-05T18:47:48.216565+00:00",
   "model": "claude-fable-5-2",
   "authored_cases": 330,
-  "confirmed_responses": 1712,
+  "confirmed_responses": 1837,
   "usage": {
-    "prompt_tokens": 10582869,
-    "completion_tokens": 1516319,
-    "total_tokens": 12099188
+    "prompt_tokens": 11368948,
+    "completion_tokens": 1605536,
+    "total_tokens": 12974484
   },
   "responses_by_role": {
     "contrast-cues": 282,
@@ -15,13 +15,13 @@
     "misconception-split": 315,
     "hint-ladder": 330,
     "compare-proofs": 330,
-    "wrong-proof": 125
+    "wrong-proof": 250
   },
   "failed_jobs": {
     "HTTP 429": 48,
     "HTTP 529": 15
   },
-  "batches": 17,
+  "batches": 18,
   "additional_token_target": 45082001,
   "cutoff_utc": "2026-12-05T20:20:00Z",
   "max_workers": 24
