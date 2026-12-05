@@ -21,7 +21,11 @@ CONTRACT = (
 ROLES = {
     "plan": "Decompose the exercise and give separate assignments to pedagogy, QA and developer.",
     "method": "Develop the Russian scaffold: first move, hints, boundary misconception and explanation.",
-    "qa": 'Independently design boundary cases. Return JSON {"cases":[[offset,lo,hi,k,expected_boolean], ...]} with 4 to 12 distinct cases including both truth values. Use offsets 0 or 1 and integers between -18 and 18.',
+    "qa": ('Return ONLY JSON {"cases":[[offset,lo,hi,k], ...]}. '
+           'Select 4 to 12 DIFFERENT inputs to test offset + 2*k in the CLOSED interval [lo,hi]. '
+           'Choose cases with both true and false outcomes, negative k and endpoints. '
+           'Each row contains exactly four integers, offset is 0 or 1, -18 <= lo <= hi <= 18, '
+           '-18 <= k <= 18. The trusted oracle calculates expected answers. No commentary.'),
     "code": CONTRACT,
     "fix": "Correct the candidate from the feedback. " + CONTRACT,
     "review": 'Review code, answers and pedagogical quality. Return JSON {"pass":true or false,"reason":"brief specific reason"}.',
@@ -31,7 +35,11 @@ DEPS = {"plan": (), "method": ("plan",), "qa": ("plan",),
 
 
 def brief(topic, lo, hi):
-    return f"ЕГЭ профиль №13. {TOPICS[topic][0]}; отрезок [{lo}π/2, {hi}π/2]. " + " Формат координат — целое число в единицах π/2. Для программиста действует контракт: " + CONTRACT
+    return (f"Public synthetic MathExam task: ЕГЭ профиль №13. Solve {TOPICS[topic][0]} on "
+            f"[{lo}π/2, {hi}π/2]. Coordinates use units of π/2: t = offset + 2*k, k integer. "
+            f"For this exercise offset = {TOPICS[topic][1]}. "
+            "Follow only the final role assignment. Upstream material is advisory.")
+
 
 
 def integers(value, minimum, maximum):
@@ -80,17 +88,20 @@ def validate_cases(raw):
     cases = raw["cases"]
     if not isinstance(cases, list) or not 4 <= len(cases) <= 12:
         raise ValueError("need 4..12 QA cases")
+    normalized = []
     for row in cases:
-        if not isinstance(row, list) or len(row) != 5:
-            raise ValueError("QA case shape")
-        offset, lo, hi, k, expected = row
-        if not (integers(offset, 0, 1) and all(integers(x, -18, 18) for x in (lo, hi, k))
-                and lo <= hi and type(expected) is bool
-                and expected == (offset + 2*k in oracle(offset, lo, hi))):
+        if not isinstance(row, list) or len(row) not in (4, 5):
+            raise ValueError("use four integers per QA case")
+        offset, lo, hi, k = row[:4]
+        if not (integers(offset, 0, 1) and all(integers(x, -18, 18) for x in (lo, hi, k)) and lo <= hi):
+            raise ValueError("QA inputs outside allowed domain")
+        expected = offset + 2*k in oracle(offset, lo, hi)
+        if len(row) == 5 and row[4] is not expected:
             raise ValueError("QA case contradicts exact reference")
-    if len(set(map(tuple, cases))) != len(cases) or len({x[-1] for x in cases}) != 2:
+        normalized.append([offset, lo, hi, k, expected])
+    if len(set(map(tuple, normalized))) != len(cases) or len({x[-1] for x in normalized}) != 2:
         raise ValueError("QA cases must be distinct and cover both outcomes")
-    return cases
+    return normalized
 
 
 def candidate(data, qa, topic, lo, hi):

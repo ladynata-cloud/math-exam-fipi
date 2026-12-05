@@ -157,6 +157,7 @@ def collect(db, home, future, item):
         hold = db.execute("SELECT hold FROM calls WHERE id=?", (call,)).fetchone()[0]
         if usage[2] > hold:
             db.execute("UPDATE config SET stopped=1")
+        value = None
         try:
             if reply.get("model", provider.MODEL) not in (provider.MODEL, "fable-5.2"):
                 raise ValueError("unexpected provider model")
@@ -172,9 +173,13 @@ def collect(db, home, future, item):
                 if kind == "review" and (type(result.get("pass")) is not bool or not isinstance(result.get("reason"),str)):
                     raise ValueError("invalid review")
             store_output(db, home, job, stage, value)
-        except (ValueError, KeyError, TypeError, IndexError, RecursionError):
+        except (ValueError, KeyError, TypeError, IndexError, RecursionError) as error:
+            diagnostic = str(error)[:220] if type(error) is ValueError else type(error).__name__
+            if isinstance(value, str) and diagnostic != "private marker in handoff":
+                put(home/f"jobs/{job}/rejected-{call}.txt", value[:60_000])
+            put(home/f"jobs/{job}/retry-{stage}.txt", diagnostic)
             if db.execute("SELECT state FROM jobs WHERE id=?", (job,)).fetchone()[0] == "queued":
-                fail_attempt(db, job, stage, "invalid " + stage + " response")
+                fail_attempt(db, job, stage, "invalid " + stage + ": " + diagnostic)
 
 
 def gate(db, home, j, paths, code, review):
@@ -234,6 +239,9 @@ def run(db, home, concurrency, transport=provider.invoke):
                         prior = "\n".join(k+" (agent work):\n"+(home/paths[k]).read_text() for k in required)
                         prompt = "\n\n".join((pilot.brief(j["topic"], j["lo"], j["hi"]), prior,
                                                "YOUR ASSIGNMENT: " + pilot.ROLES[role(stage)]))
+                        retry = home/f"jobs/{j['id']}/retry-{stage}.txt"
+                        if retry.exists():
+                            prompt += "\nCorrect the previous validation error: " + retry.read_text()
                         body = provider.payload(prompt)
                         call = claim(db, j["id"], stage, body)
                         if call:
