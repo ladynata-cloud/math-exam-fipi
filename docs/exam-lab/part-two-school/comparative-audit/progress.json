@@ -1,6 +1,6 @@
 {
-  "state": "running",
-  "updated_at": "2026-12-05T18:08:02.591431+00:00",
+  "state": "research_complete_or_provider_blocked",
+  "updated_at": "2026-12-05T18:08:06.197700+00:00",
   "model": "claude-fable-5-2",
   "authored_cases": 330,
   "confirmed_responses": 124,
