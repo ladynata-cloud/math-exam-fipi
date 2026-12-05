@@ -11,6 +11,7 @@ from pathlib import Path
 import importlib
 import re
 import provider
+import project
 
 SCHEMA = """
 CREATE TABLE config(budget INTEGER NOT NULL, stopped INTEGER DEFAULT 0, spent INTEGER DEFAULT 0, held INTEGER DEFAULT 0);
@@ -87,6 +88,25 @@ def profile(name):
     return importlib.import_module("profiles." + name)
 
 
+def job_profile(row, home):
+    if row["profile"] == "project":
+        return project.Project(home, row["topic"])
+    return profile(row["profile"])
+
+
+def checked_files(pilot, data, qa, row):
+    if hasattr(pilot, "checked_files"):
+        return pilot.checked_files(data, qa, row["topic"], row["lo"], row["hi"])
+    return {"index.html":pilot.checked_page(data, qa, row["topic"], row["lo"], row["hi"])}
+
+
+def artifact_path(home, row, name):
+    root = home/"jobs"/str(row["id"])
+    if row["profile"] == "project":
+        root = root/"candidate"
+    return root/project.safe_path(name)
+
+
 def stages(pilot, round_no):
     code = "code" if not round_no else f"fix{round_no}"
     review = f"review{round_no}"
@@ -140,7 +160,7 @@ def fail_attempt(db, job, stage, note):
 
 def collect(db, home, future, item):
     call, job, stage = item
-    pilot = profile(db.execute("SELECT profile FROM jobs WHERE id=?", (job,)).fetchone()[0])
+    pilot = job_profile(db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone(), home)
     try:
         reply = future.result()
         usage = provider.usage(reply)
@@ -185,17 +205,18 @@ def collect(db, home, future, item):
 def gate(db, home, j, paths, code, review):
     def load(stage):
         return read_json((home/paths[stage]).read_text())
-    pilot = profile(j["profile"])
+    pilot = job_profile(j, home)
     verdict = load(review)
     feedback = [] if verdict["pass"] else [verdict["reason"][:1500]]
     try:
         data = load(code)
-        page = pilot.checked_page(data, load("qa"), j["topic"], j["lo"], j["hi"])
+        files = checked_files(pilot, data, load("qa"), j)
     except (ValueError, KeyError, TypeError, SyntaxError, RecursionError) as error:
         feedback.append("Automatic gate: " + str(error)[:350])
     with db:
         if not feedback:
-            put(home/f"jobs/{j['id']}/index.html", page)
+            for name, value in files.items():
+                put(artifact_path(home, j, name), value)
             db.execute("UPDATE jobs SET state='ready',note='math + program + chromium + review passed' WHERE id=?", (j["id"],))
         elif j["round"] >= MAX_FIXES:
             db.execute("UPDATE jobs SET state='failed',note='repair limit' WHERE id=?", (j["id"],))
@@ -208,10 +229,10 @@ def recheck_qa(db, home, job):
     """Reuse a metered rejected artifact after a QA contract change; never resend it."""
     with db:
         db.execute("BEGIN IMMEDIATE")
-        row = db.execute("SELECT state,profile,note FROM jobs WHERE id=?", (job,)).fetchone()
+        row = db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone()
         if not row or row["state"] != "failed" or not row["note"].startswith("invalid qa"):
             raise ValueError("expected failed QA stage")
-        pilot = profile(row["profile"])
+        pilot = job_profile(row, home)
         for attempt in db.execute("SELECT id FROM calls WHERE job=? AND stage='qa' AND state='metered' ORDER BY id DESC", (job,)):
             path = home/f"jobs/{job}/rejected-{attempt[0]}.txt"
             if not path.is_file():
@@ -250,7 +271,7 @@ def run(db, home, concurrency, transport=provider.invoke):
                     if len(pending) >= concurrency:
                         break
                     paths = outputs(db, j["id"])
-                    pilot = profile(j["profile"])
+                    pilot = job_profile(j, home)
                     deps, code, review = stages(pilot, j["round"])
                     if review in paths:
                         gate(db, home, j, paths, code, review)

@@ -5,10 +5,12 @@ import contextlib
 import json
 import os
 import sys
+import subprocess
 from pathlib import Path
 
 import engine
 import provider
+import project
 import publish
 
 
@@ -35,6 +37,9 @@ def main():
     enqueue.add_argument("--topic", required=True)
     enqueue.add_argument("--lo", type=int, required=True)
     enqueue.add_argument("--hi", type=int, required=True)
+    pack = subs.add_parser("enqueue-project")
+    pack.add_argument("manifest", type=Path)
+    pack.add_argument("--image", help="trusted local verifier image ID")
     subs.add_parser("enqueue-batch").add_argument("manifest", type=Path)
     subs.add_parser("job").add_argument("id", type=int)
     subs.add_parser("run").add_argument("--workers", type=int, default=2)
@@ -54,6 +59,14 @@ def main():
     with contextlib.closing(engine.connect(home)) as db:
         if args.action == "enqueue":
             enqueue_many(db, [dict(profile=args.profile, topic=args.topic, lo=args.lo, hi=args.hi)])
+        elif args.action == "enqueue-project":
+            identity = project.install(home,args.manifest,args.image)
+            image = project.Project(home,identity).spec["verifier_image"]
+            actual = subprocess.check_output(["docker","image","inspect","--format","{{.Id}}",image], text=True)
+            if actual.strip() != image:
+                raise ValueError("local verifier image unavailable")
+            with db:
+                db.execute("INSERT OR IGNORE INTO jobs(profile,topic,lo,hi) VALUES('project',?,0,0)", (identity,))
         elif args.action == "enqueue-batch":
             enqueue_many(db, json.loads(args.manifest.read_text()))
         elif args.action == "job":

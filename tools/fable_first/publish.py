@@ -18,7 +18,7 @@ def publish(db, home, job):
     row = db.execute("SELECT * FROM jobs WHERE id=? AND state='ready'", (job,)).fetchone()
     if not row:
         raise ValueError("job must pass all gates")
-    profile = engine.profile(row["profile"])
+    profile = engine.job_profile(row, home)
     outputs = engine.outputs(db, job)
     _, code, review = engine.stages(profile, row["round"])
     def read(stage):
@@ -26,33 +26,40 @@ def publish(db, home, job):
     if read(review).get("pass") is not True:
         raise ValueError("review gate")
     data = read(code)
-    page = profile.checked_page(data, read("qa"), row["topic"], row["lo"], row["hi"])
-    if (home/f"jobs/{job}/index.html").read_text() != page:
-        raise ValueError("candidate differs from tested file")
+    files = engine.checked_files(profile,data,read("qa"),row)
+    for name,value in files.items():
+        if engine.artifact_path(home,row,name).read_text() != value:
+            raise ValueError("candidate differs from tested file")
     repo = Path(cmd("git", "rev-parse", "--show-toplevel"))
     if cmd("gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner", cwd=repo) != REPO:
         raise ValueError("origin repository mismatch")
-    digest = hashlib.sha256(page.encode()).hexdigest()[:16]
+    content = files["index.html"] if set(files) == {"index.html"} else json.dumps(files, sort_keys=True)
+    digest = hashlib.sha256(content.encode()).hexdigest()[:16]
     branch = f"work/fable-candidate-{digest}"
-    target = f"_fable_candidates/{digest}/index.html"
+    artifacts = {f"_fable_candidates/{digest}/{name}":value for name,value in files.items()}
     cmd("git", "fetch", "origin", "main", cwd=repo)
     base = cmd("git", "rev-parse", "FETCH_HEAD", cwd=repo)
     remote = cmd("git", "ls-remote", "--heads", "origin", "refs/heads/"+branch, cwd=repo)
     if remote:
         cmd("git", "fetch", "origin", branch, cwd=repo)
         head = cmd("git", "rev-parse", "FETCH_HEAD", cwd=repo)
-        actual = subprocess.check_output(["git","show",head+":"+target], cwd=repo)
-        if actual != page.encode() or cmd("git","diff","--name-only", base+"..."+head,cwd=repo) != target:
-            raise ValueError("existing remote candidate changed")
+        if set(cmd("git","diff","--name-only", base+"..."+head,cwd=repo).splitlines()) != set(artifacts):
+            raise ValueError("unexpected files on existing candidate branch")
+        for target, value in artifacts.items():
+            if subprocess.check_output(["git","show",head+":"+target], cwd=repo) != value.encode():
+                raise ValueError("existing remote candidate changed")
     else:
         with tempfile.TemporaryDirectory() as temp:
             tree = Path(temp)/"candidate"
             cmd("git", "worktree", "add", "--detach", str(tree), base, cwd=repo)
             try:
-                dest = tree/target
-                dest.parent.mkdir(parents=True)
-                dest.write_text(page)
-                cmd("git", "add", "--", target, cwd=tree)
+                for target, value in artifacts.items():
+                    dest = tree/target
+                    if dest.resolve() != dest or dest.exists():
+                        raise ValueError("candidate output path already occupied")
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_text(value)
+                cmd("git", "add", "--", *artifacts, cwd=tree)
                 cmd("git", "diff", "--cached", "--check", cwd=tree)
                 cmd("git", "commit", "-m", "Prepare checked Fable practice candidate", cwd=tree)
                 head = cmd("git", "rev-parse", "HEAD", cwd=tree)
