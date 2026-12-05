@@ -5,6 +5,7 @@ import time
 import unittest
 from pathlib import Path
 
+import cli
 import engine
 import provider
 from profiles import roots
@@ -73,6 +74,14 @@ class Campaign(unittest.TestCase):
             return reply
         result = engine.run(self.db,self.home,1,malformed)
         self.assertEqual((result["jobs"],result["actual"]), ({"failed":1},200))
+
+    def test_batch_is_atomic_and_idempotent(self):
+        row = dict(profile="roots",topic="cos-zero",lo=-1,hi=3)
+        with self.assertRaises(ValueError):
+            cli.enqueue_many(self.db,[row, dict(row,lo=False)])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM jobs").fetchone()[0],1)
+        cli.enqueue_many(self.db,[row,row])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM jobs").fetchone()[0],2)
 
     def test_privacy_and_math(self):
         with self.assertRaises(ValueError):

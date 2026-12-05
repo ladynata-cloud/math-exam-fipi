@@ -46,6 +46,12 @@ def integers(value, minimum, maximum):
     return type(value) is int and minimum <= value <= maximum
 
 
+def validate_params(topic, lo, hi):
+    if (topic not in TOPICS or not integers(lo, -18, 18)
+            or not integers(hi, lo, 18)):
+        raise ValueError("expected sin-zero/cos-zero and -18 <= lo <= hi <= 18")
+
+
 def expression(source):
     """Compile the restricted expression to a trusted callable without eval/exec."""
     if not isinstance(source, str) or len(source) > 240:

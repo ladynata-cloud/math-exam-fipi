@@ -12,6 +12,19 @@ import provider
 import publish
 
 
+def enqueue_many(db, rows):
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 10000:
+        raise ValueError("batch must contain 1..10000 jobs")
+    with db:
+        for row in rows:
+            if not isinstance(row, dict) or set(row) != {"profile", "topic", "lo", "hi"}:
+                raise ValueError("job fields: profile, topic, lo, hi")
+            name, topic, lo, hi = (row[k] for k in ("profile", "topic", "lo", "hi"))
+            engine.profile(name).validate_params(topic, lo, hi)
+            db.execute("INSERT OR IGNORE INTO jobs(profile,topic,lo,hi) VALUES(?,?,?,?)",
+                       (name, topic, lo, hi))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", required=True, type=Path, help="private campaign directory outside checkout")
@@ -22,6 +35,8 @@ def main():
     enqueue.add_argument("--topic", required=True)
     enqueue.add_argument("--lo", type=int, required=True)
     enqueue.add_argument("--hi", type=int, required=True)
+    subs.add_parser("enqueue-batch").add_argument("manifest", type=Path)
+    subs.add_parser("job").add_argument("id", type=int)
     subs.add_parser("run").add_argument("--workers", type=int, default=2)
     for name in ("status", "stop", "resume"):
         subs.add_parser(name)
@@ -37,12 +52,16 @@ def main():
         engine.init(home, args.budget)
     with contextlib.closing(engine.connect(home)) as db:
         if args.action == "enqueue":
-            profile = engine.profile(args.profile)
-            if args.topic not in profile.TOPICS or not -18 <= args.lo <= args.hi <= 18:
-                raise ValueError("invalid public topic or range (-18..18)")
-            with db:
-                db.execute("INSERT OR IGNORE INTO jobs(profile,topic,lo,hi) VALUES(?,?,?,?)",
-                           (args.profile, args.topic, args.lo, args.hi))
+            enqueue_many(db, [dict(profile=args.profile, topic=args.topic, lo=args.lo, hi=args.hi)])
+        elif args.action == "enqueue-batch":
+            enqueue_many(db, json.loads(args.manifest.read_text()))
+        elif args.action == "job":
+            row = db.execute("SELECT * FROM jobs WHERE id=?", (args.id,)).fetchone()
+            if not row:
+                raise ValueError("job not found")
+            calls = db.execute("SELECT stage,state,prompt,completion,total FROM calls WHERE job=? ORDER BY id", (args.id,))
+            print(json.dumps({"job":dict(row), "calls":[dict(c) for c in calls]}, ensure_ascii=False))
+            return 0
         elif args.action == "run":
             provider.credential()
             engine.run(db, home, args.workers)

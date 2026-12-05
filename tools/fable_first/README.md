@@ -43,14 +43,18 @@ ff status
 - При техническом сбое Chromium исправьте установку и повторите run. Сохранённые ответы и рецензия используются повторно.
 - SQLite хранит очередь на диске. Для переноса остановите работу и скопируйте **весь** каталог кампании после выхода процесса. Удаление Codespace может уничтожить его диск.
 
-```bash
-python3 - "$campaign/queue.db" <<'PY'
-import sqlite3, sys
-with sqlite3.connect(sys.argv[1]) as db:
-    for row in db.execute("SELECT id,topic,lo,hi,state,round,note FROM jobs ORDER BY id"):
-        print(*row)
-PY
+Краткая карточка задачи с этапами и квитанциями: `ff job 1`.
+
+Для большой очереди запишите публичные параметры в UTF-8 JSON, например в `batch.json`:
+
+```json
+[
+  {"profile":"roots","topic":"sin-zero","lo":-4,"hi":4},
+  {"profile":"roots","topic":"cos-zero","lo":-1,"hi":3}
+]
 ```
+
+Команда `ff enqueue-batch batch.json` атомарно добавляет до 10 000 строк за один вызов. Дубликаты пропускаются. Ошибка в любой строке отменяет всю партию. Затем выполните `ff run --workers 2`. Для новой кампании с тем же каталогом зависимостей используйте другое значение campaign.
 
 ## Бюджет и размер партии
 
