@@ -90,10 +90,27 @@ def test_in_browser(origin, binary):
             cards=page.locator('article.route')
             count=cards.count()
             check(count>=16,'Expected integrated programme inventory')
-            check(page.locator('article.route:visible').count()==count,'All static routes initially reachable')
+            check(page.locator('article.route:visible').count()==(0 if js else count),
+                  'Choose a track with JavaScript, retain static routes without it')
             check(page.evaluate('document.documentElement.scrollWidth <= innerWidth'),'Landing fits viewport')
             page.locator('a[href="#routes"]').click()
             if js:
+                page.goto(catalogue+'?exam=oge&number=13&method=model&level=bridge&from=book#proof')
+                check(page.locator('#number option').evaluate_all('(options)=>options.map(o=>o.value)')==['','25'],
+                      'Only actual OGE numbers')
+                visible=page.locator('article.route:visible')
+                check(visible.count()>0 and visible.evaluate_all('(cards)=>cards.every(c=>c.dataset.exam==="oge")'),
+                      'Old mixed URL opens only OGE routes')
+                incoming=urlparse(page.url)
+                check(parse_qs(incoming.query)=={'exam':['oge'],'from':['book']} and incoming.fragment=='proof',
+                      'Incompatible filters are cleared while source and fragment survive')
+                check(page.get_by_text('Некоторые фильтры из ссылки здесь недоступны.',exact=False).is_visible(),
+                      'An explanation appears when an old filter is cleared')
+                check(page.get_by_role('link',name='Открыть полную карту ОГЭ').get_attribute('href')=='/oge/',
+                      'Direct full OGE map')
+                page.goto(catalogue+'?exam=profile&method=model')
+                check(page.locator('#method').input_value()=='model','Valid method deep link without a number')
+                page.goto(catalogue+'#routes')
                 for param,value in [('exam','profile'),('number','17'),('method','construct'),('level','proof')]:
                     page.locator('select[name="'+param+'"]').select_option(value)
                     check(parse_qs(urlparse(page.url).query)[param]==[value],f'Deep link for {param}')
@@ -107,9 +124,15 @@ def test_in_browser(origin, binary):
                 page.go_back(wait_until='domcontentloaded')
                 check(page.url==filtered and page.locator('article.route:visible').count()==1,'Restore via browser Back')
                 page.locator('#exam').select_option('base')
-                check(page.locator('article.route:visible').count()==0 and 'нет' in page.locator('#count').inner_text(),'Empty intersection')
+                check(page.locator('article.route:visible').evaluate_all('(cards)=>cards.length>0&&cards.every(c=>c.dataset.exam==="base")'),
+                      'Change exam clears incompatible choices and shows base routes')
+                check(parse_qs(urlparse(page.url).query)=={'exam':['base']},'Change exam recomputes the URL')
                 page.get_by_role('button',name='Сбросить').click()
-                check(page.locator('article.route:visible').count()==count and not urlparse(page.url).query,'Reset all criteria')
+                check(page.locator('article.route:visible').count()==0 and not urlparse(page.url).query
+                      and page.locator('#number').is_disabled(),'Reset returns to exam selection')
+                page.go_back(wait_until='domcontentloaded')
+                check(page.locator('#exam').input_value()=='base','Back restores filters before reset')
+                page.locator('#exam').select_option('profile')
                 mixed=page.locator('article.route a[href="./first-move.html"]')
                 for number in ('13', '15', '14'):
                     page.locator('#number').select_option(number)
@@ -120,8 +143,12 @@ def test_in_browser(origin, binary):
             linked={urlparse(u).path.split('/')[-1] for u in hrefs if urlparse(u).path.startswith('/exam-lab/')}
             check(expected_labs<=linked,'All new lesson and tutor pages are linked')
             for file in sorted(expected_labs):
-                locator=page.locator('a[href="./'+file+'"]')
-                locator.first.click()
+                locator=page.locator('a[href="./'+file+'"]').first
+                if js:
+                    exam=locator.evaluate('(a)=>a.closest(".route")?.dataset.exam')
+                    if exam:
+                        page.locator('#exam').select_option(exam)
+                locator.click()
                 check(urlparse(page.url).path=='/exam-lab/'+file,'HTML target of '+file)
                 check(bool(page.locator('h1:visible').first.inner_text().strip()),'Lesson title of '+file)
                 check(page.locator('a[href="/"]').first.is_visible(),'Homepage entrance from '+file)
