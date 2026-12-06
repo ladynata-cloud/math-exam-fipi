@@ -169,8 +169,9 @@ function showMatches(requested) {
   const map = examMaps.get(examSelect.value);
   mapContainer.hidden = !map;
   if (map) {
-    mapLinkEl.href = map[0];
-    mapLinkEl.textContent = map[1];
+    const offline = location.protocol === 'file:';
+    mapLinkEl.href = offline ? 'https://mathexam.space' + map[0] : map[0];
+    mapLinkEl.textContent = offline ? map[1] + ' (на сайте)' : map[1];
   }
 }
 
