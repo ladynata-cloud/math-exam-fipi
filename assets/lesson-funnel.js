@@ -10,7 +10,8 @@
   if (w.location.hostname !== 'mathexam.space' || pages.indexOf(page) === -1 ||
       w.self !== w.top || w.navigator.doNotTrack === '1' || w.doNotTrack === '1' ||
       w.navigator.globalPrivacyControl === true || w.__mathExamLessonFunnel) return;
-  var placements = ['vk_parents', 'tg_parents', 'vk_services', 'avito', 'board_1', 'board_2', 'board_3'];
+  var placements = ['vk_parents', 'tg_parents', 'vk_services', 'avito', 'farpost', 'board_1', 'board_2', 'board_3'];
+  var listingSources = ['avito', 'vk_services', 'farpost'];
   var entryCodes = ['school56', 'gaps', 'oge', 'base', 'profile', 'hard', 'geometry', 'format'];
   var variants = [
     [cubeTopic, 'vk_parents', 'cube'],
@@ -36,12 +37,12 @@
     if (placements.indexOf(source) < 0) return false;
     var keys = Array.from(params.keys());
     if (new Set(keys).size !== keys.length) return false;
-    if (keys.length === 1) return true;
+    if (keys.length === 1) return source !== 'farpost';
     var content = params.get('utm_content');
     if (keys.length === 2 && content) return variants.some(function (item) {
       return item[0] === path && item[1] === source && item[2] === content;
     }) || (path === '/lessons/' && (source === 'avito' || source === 'vk_services') && entryCodes.indexOf(content) >= 0);
-    return keys.length === 4 && path === '/lessons/' && (source === 'avito' || source === 'vk_services') &&
+    return keys.length === 4 && path === '/lessons/' && listingSources.indexOf(source) !== -1 &&
       params.get('utm_medium') === 'listing' && params.get('utm_campaign') === 'dec7_math' && !!listingCard(content);
   }
   function topicContact(hash) {
@@ -127,7 +128,7 @@
         });
         if (variant) params.placement_variant = variant[2];
         var card = listingCard(content[0]);
-        if (page === '/lessons/' && (source === 'avito' || source === 'vk_services') &&
+        if (page === '/lessons/' && listingSources.indexOf(source) !== -1 &&
             card && w.location.hash === '#start-' + card) {
           params.placement_variant = content[0];
         }

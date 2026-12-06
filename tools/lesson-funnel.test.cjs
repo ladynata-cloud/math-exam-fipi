@@ -329,3 +329,25 @@ test('unsafe campaign entry never loads the real tag, including configuration be
       [['placement_source','vk_services'], ['placement_variant','oge_graph']]);
   }
 });
+
+test('FarPost attribution accepts only recognized full listing tags', () => {
+  const root = 'https://mathexam.space';
+  const full = 'utm_source=farpost&utm_medium=listing&utm_campaign=dec7_math&utm_content=profile';
+  const tagged = boot({url: root + '/lessons/?' + full + '#start-profile'});
+  assert.deepEqual(tagged.calls.filter(call => call[1] === 'params').map(call => Object.entries(call[2])), [
+    [['placement_source', 'farpost'], ['placement_variant', 'profile']]
+  ]);
+
+  for (const path of [
+    '/lessons/?utm_source=farpost',
+    '/lessons/?utm_source=farpost&utm_content=profile',
+    '/lessons/?' + full.replace('dec7_math', 'other'),
+    '/lessons/?' + full.replace('profile', 'unknown'),
+    '/lessons/?' + full + '&utm_source=farpost',
+    '/topics/sechenie-kuba/?' + full
+  ]) {
+    const untracked = boot({url: root + path + '#start-profile'});
+    assert.equal(untracked.tags.length, 0, path);
+    assert.deepEqual(untracked.calls, [], path);
+  }
+});
