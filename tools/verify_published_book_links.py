@@ -5,6 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from html.parser import HTMLParser
 import json
+import re
+import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -94,7 +96,13 @@ def static():
     return expected
 
 
-def live(expected):
+def production_baseline(expected, commit):
+    """A PR is not deployed yet: check its existing entry URLs against its exact base."""
+    assert re.fullmatch(r"[0-9a-f]{40}", commit), "Expected a complete base commit SHA"
+    return {url: sha(subprocess.check_output(["git", "show", f"{commit}:{path_for(url)}"], cwd=ROOT)) for url in expected}
+
+
+def live(expected, baseline=None):
     def check(item):
         url, digest = item
         try:
@@ -110,7 +118,7 @@ def live(expected):
     errors = [r for r in results if not r["pass"]]
     out = ROOT / "artifacts/published-book-links/live.json"
     out.parent.mkdir(parents=True,exist_ok=True)
-    out.write_text(json.dumps({"checked":len(results),"passed":len(results)-len(errors),"failed":len(errors),"results":results}, ensure_ascii=False,indent=2))
+    out.write_text(json.dumps({"checked":len(results),"passed":len(results)-len(errors),"failed":len(errors),"productionBaseline":baseline,"results":results}, ensure_ascii=False,indent=2))
     print(json.dumps({"stage":"live HTTP exact bytes, not browser interaction","checked":len(results),"failed":len(errors),"errors":errors[:15]},ensure_ascii=False))
     if errors:
         raise SystemExit(1)
@@ -119,7 +127,8 @@ def live(expected):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live",action="store_true")
+    parser.add_argument("--production-base", help="Exact merged base for a pre-deploy PR HTTP audit")
     args = parser.parse_args()
     expected = static()
     if args.live:
-        live(expected)
+        live(production_baseline(expected, args.production_base) if args.production_base else expected, args.production_base)
