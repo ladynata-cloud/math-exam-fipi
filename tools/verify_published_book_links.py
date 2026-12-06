@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Check the actual 18 November OGE PDF's link registry, without publishing the PDF."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGIN = "https://mathexam.space"
+REPORT = "docs/reports/oge-published-20261118-links.json"
+MANIFEST = "book/oge/2026-10-31/v2/manifest.json"
+MAP = "books/oge-links.html"
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def path_for(url):
+    u = urlsplit(url)
+    assert u.scheme == "https" and u.netloc == "mathexam.space", url
+    path = u.path.lstrip("/")
+    assert ".." not in path.split("/"), url
+    return path + "index.html" if not path or path.endswith("/") else path
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.hrefs = []
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.hrefs.append(href)
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def static():
+    record = json.loads((ROOT / REPORT).read_text())
+    manifest = json.loads((ROOT / MANIFEST).read_text())
+    entries = {e["bookUrl"]: e for e in manifest["entries"]}
+    frozen_files = {e["path"]: e for e in manifest["files"]}
+    rows = record["rows"]
+    assert record["stats"] == {"pages":75,"uniqueLinks":76,"internal":75,"aliases":65,"qr":34,"annotations":89}
+    assert len(rows) == len({r["printed"] for r in rows}) == 76
+    assert sum(len(r["qrPages"]) for r in rows) == 34
+    assert sum(r["kind"] == "fixed-alias" for r in rows) == 65
+    assert sum(r["kind"] == "direct" for r in rows) == 10
+    assert sum(r["kind"] == "external" for r in rows) == 1
+    assert {r["id"] for r in rows if r["kind"] == "fixed-alias"} == {f"{i:02d}" for i in range(1,72)} - {"54","58","65","66","68","70"}
+    parser = Links()
+    parser.feed((ROOT / MAP).read_text())
+    expected = {}
+    for row in rows:
+        assert row["pages"] and all(1 <= x <= 75 for x in row["pages"])
+        assert set(row["qrPages"]) <= set(row["pages"])
+        for url in [row["printed"], row["recommended"]]:
+            href = url.removeprefix(ORIGIN) or "/"
+            if row["kind"] != "fixed-alias" or url == row["recommended"] or url == row["printed"]:
+                assert href in parser.hrefs, f"Missing card link: {href}"
+        if row["kind"] == "external":
+            assert row["printed"] == row["recommended"] == "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory"
+            continue
+        for url in [row["printed"], row["recommended"]]:
+            p = path_for(url)
+            raw = (ROOT / p).read_bytes()
+            assert len(raw) > 200, p
+            expected[url] = sha(raw)
+        if row["kind"] == "fixed-alias":
+            entry = entries[row["printed"]]
+            assert row["expectedFrozen"] == entry["frozenUrl"]
+            assert row["recommended"] == (ORIGIN + "/oge/" if row["id"] == "01" else ORIGIN + "/trainers/oge13-inequalities-series.html" if row["id"] == "56" else entry["sourceUrl"])
+            for url in [row["printed"], row["expectedFrozen"]]:
+                p = path_for(url)
+                raw = (ROOT / p).read_bytes()
+                assert sha(raw) == frozen_files[p]["sha256"], p
+                expected[url] = sha(raw)
+        else:
+            assert row["printed"] == row["recommended"]
+    assert {r["printed"] for r in rows if r["printed"].startswith(ORIGIN+"/trainers/rounding-stepwise.html")} == {ORIGIN+"/trainers/rounding-stepwise.html",ORIGIN+"/trainers/rounding-stepwise.html?place=1",ORIGIN+"/trainers/rounding-stepwise.html?place=2"}
+    for href in parser.hrefs:
+        if href.startswith("/") and not href.startswith("//"):
+            assert (ROOT / path_for(ORIGIN+href)).is_file(), href
+    print(json.dumps({"status":"PASS","stage":"repository","actualPdfAddresses":76,"qrCodes":34,"fixedAliases":65,"internalHttpChecks":len(expected)}, ensure_ascii=False))
+    return expected
+
+
+def live(expected):
+    def check(item):
+        url, digest = item
+        try:
+            request = Request(url, headers={"User-Agent":"MathExam-Book-Link-Audit/1","Accept-Encoding":"identity","Cache-Control":"no-cache"})
+            with build_opener(NoRedirect()).open(request, timeout=15) as response:
+                raw = response.read(8*1024*1024+1)
+                ok = response.status == 200 and response.geturl() == url and sha(raw) == digest
+                return {"url":url,"httpStatus":response.status,"sameBytes":sha(raw)==digest,"pass":ok}
+        except Exception as e:
+            return {"url":url,"error":str(e),"pass":False}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(check, sorted(expected.items())))
+    errors = [r for r in results if not r["pass"]]
+    out = ROOT / "artifacts/published-book-links/live.json"
+    out.parent.mkdir(parents=True,exist_ok=True)
+    out.write_text(json.dumps({"checked":len(results),"passed":len(results)-len(errors),"failed":len(errors),"results":results}, ensure_ascii=False,indent=2))
+    print(json.dumps({"stage":"live HTTP exact bytes, not browser interaction","checked":len(results),"failed":len(errors),"errors":errors[:15]},ensure_ascii=False))
+    if errors:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--live",action="store_true")
+    args = parser.parse_args()
+    expected = static()
+    if args.live:
+        live(expected)

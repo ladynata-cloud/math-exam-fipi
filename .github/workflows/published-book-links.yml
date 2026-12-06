@@ -1,0 +1,34 @@
+name: Published OGE book — actual link inventory
+on:
+  pull_request:
+    paths:
+      - 'books/oge-links.html'
+      - 'docs/reports/oge-published-20261118-links.json'
+      - 'tools/verify_published_book_links.py'
+      - '.github/workflows/published-book-links.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 tools/verify_published_book_links.py
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 tools/verify_published_book_links.py --live
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: published-book-links-http
+          path: artifacts/published-book-links/live.json
+          if-no-files-found: ignore
