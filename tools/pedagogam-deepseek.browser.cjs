@@ -43,7 +43,9 @@ async function verifyDeepSeekCourse(browser,artifactDir){
         check(await lesson.locator('textarea').isVisible(),'Prompt exposed '+id);
         check(await lesson.locator('[data-done]').isVisible(),'Progress checkbox '+id);
       }
-      check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Expanded layout at '+width);
+      const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,elements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1||e.scrollWidth>e.clientWidth+8&&e.clientWidth>0)}).slice(0,25).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,70),right:Math.round(e.getBoundingClientRect().right),width:e.clientWidth,scroll:e.scrollWidth,text:e.textContent.trim().slice(0,50)}))}));
+      if(overflow.document>width+1)await page.screenshot({path:path.join(out,'overflow-'+width+'.png'),fullPage:true});
+      check(overflow.document<=width+1,'Expanded layout at '+width+' '+JSON.stringify(overflow));
       await page.locator('#a1 textarea').fill('Учебный пример: x + 2 = 5');
       await page.locator('#a1 [data-copy]').click();
       await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Запрос скопирован'));
