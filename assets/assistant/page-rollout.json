@@ -19,6 +19,7 @@
     "index.html",
     "lessons/index.html",
     "oge/index.html",
+    "pedagogam/deepseek/index.html",
     "pedagogam/index.html",
     "pedagogam/raboty/alg-arithmetic-progression/index.html",
     "pedagogam/raboty/alg-derivatives/index.html",
@@ -2192,10 +2193,10 @@
       "placement": "before-head-close"
     },
     "pedagogam/kak-skachat-i-adaptirovat-trenazher/index.html": {
-      "beforeSha256": "2a11b3a5203ef3d3d0d3d8ad7360c97798d4e19305912937f4d69cb111e9f24b",
-      "afterSha256": "e49705687844b6e7fcf626e24235a88043b68e57c94754c9c82c174bdccf2259",
+      "beforeSha256": "3e1d187946f945ca9bef6ff3c1ff8b90001a430b10ba7259759c41147826c81b",
+      "afterSha256": "2b2632106397f85425280e2e6441180b611b6ef7f721ef3c0da96db458dd32ce",
       "placement": "before-head-close",
-      "sourceSha": "896da49ea079cfa213fd2a064dd45843cf233dc3"
+      "sourceSha": "4556327db8bc4fd5dd2372e492563e0bdec6f80c"
     },
     "pedagogam/materialy/diagnostika-vychisleniy/index.html": {
       "beforeSha256": "8a31aa8c60822cd340f52a129996f8917c019565e5d898bcd3de02ba6c90997b",
@@ -3845,6 +3846,7 @@
     "oge/index.html": "sitemap",
     "oge/variants/2027/index.html": "sitemap",
     "okruglenie-trener.html": "sitemap",
+    "pedagogam/deepseek/index.html": "sitemap",
     "pedagogam/index.html": "sitemap",
     "pedagogam/kak-skachat-i-adaptirovat-trenazher/index.html": "sitemap",
     "pedagogam/materialy/diagnostika-vychisleniy/index.html": "sitemap",
@@ -7591,6 +7593,22 @@
       },
       "reason": "Actual owner-supplied published PDF: one link to exact reader map, no runtime or pedagogy edits.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "896da49ea079cfa213fd2a064dd45843cf233dc3",
+      "sourceBaseSha": "4556327db8bc4fd5dd2372e492563e0bdec6f80c",
+      "task": "docs/tasks/DEEPSEEK_WORKSHOP_20261207.md",
+      "changedPaths": [
+        "pedagogam/kak-skachat-i-adaptirovat-trenazher/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2a11b3a5203ef3d3d0d3d8ad7360c97798d4e19305912937f4d69cb111e9f24b",
+        "afterSha256": "e49705687844b6e7fcf626e24235a88043b68e57c94754c9c82c174bdccf2259",
+        "placement": "before-head-close",
+        "sourceSha": "896da49ea079cfa213fd2a064dd45843cf233dc3"
+      },
+      "reason": "Owner-approved new course entry only; retain exact navigator includes and all other source bytes.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
   "coverageUpdates": [
@@ -7780,6 +7798,14 @@
         "school/nelin/index.html"
       ],
       "reason": "Two edition-specific algebra routes share one public entrance and the existing navigator."
+    },
+    {
+      "sourceBaseSha": "4556327db8bc4fd5dd2372e492563e0bdec6f80c",
+      "task": "docs/tasks/DEEPSEEK_WORKSHOP_20261207.md",
+      "addedPages": [
+        "pedagogam/deepseek/index.html"
+      ],
+      "reason": "New owner-approved DeepSeek course with exact existing navigator pair."
     },
     {
       "sourceBaseSha": "4f116b6c3b7ba5b2b1661fe245a2ad212b7895b1",
