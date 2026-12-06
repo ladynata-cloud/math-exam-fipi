@@ -23,6 +23,10 @@ header,.main{width:100%;min-width:0}
 .lesson details,.lesson summary,.panel details,.panel summary{min-width:0;max-width:100%}
 .lesson button,.lesson a,.links a,.links button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:640px){.main{padding-left:12px;padding-right:12px}.lesson .body{padding-inline:12px}.lesson summary{padding-inline:12px}.body ol{padding-inline-start:20px}.body .links{gap:8px}.path .cta{max-width:100%;white-space:normal}}
+
+/* Keep the heading within its content box and the home link touch-accessible. */
+header h1{overflow-wrap:anywhere;hyphens:auto;max-width:min(18ch,100%)}
+header a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
