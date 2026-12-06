@@ -15,7 +15,18 @@
 .links>*,.lesson-nav>*{min-width:0;max-width:100%}
 dd{margin-inline-start:1.2rem}
 @media(max-width:640px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.paths{grid-template-columns:minmax(0,1fr)}.lesson summary{gap:8px}.body ol{padding-inline-start:24px}}
-</style></head><body>
+/* All lesson children fit their content box, including native form widgets. */
+html,body{width:100%;max-width:100%;min-width:0}
+header,.main{width:100%;min-width:0}
+.lesson>summary,.lesson>.body,.lesson .links,.lesson .check,.lesson ol,.lesson .result{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.lesson textarea{display:block;width:100%;min-width:0;max-width:100%}
+.lesson details,.lesson summary,.panel details,.panel summary{min-width:0;max-width:100%}
+.lesson button,.lesson a,.links a,.links button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:640px){.main{padding-left:12px;padding-right:12px}.lesson .body{padding-inline:12px}.lesson summary{padding-inline:12px}.body ol{padding-inline-start:20px}.body .links{gap:8px}.path .cta{max-width:100%;white-space:normal}}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head><body>
 <header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>MathExam · Главная</a><a href="/pedagogam/">Педагогам</a><a href="/pedagogam/50-trenazherov/">Библиотека</a></nav><p class="tag">ЦИФРОВАЯ МАСТЕРСКАЯ УЧИТЕЛЯ</p><h1>Создаём математические тренажёры с DeepSeek</h1><p>Два пути. Десять коротких уроков. Без программирования и платного API. Вы ставите педагогическую задачу, нейросеть помогает сделать HTML, вы проверяете результат.</p><a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">Открыть официальный чат DeepSeek ↗</a></header>
 <main class="main"><section class="panel prep" id="lesson-0" style="margin-bottom:16px">
 <p class="tag">УРОК 0 · 5 МИНУТ · ПЕРЕД НАЧАЛОМ</p><h2 style="margin-top:0">Первый раз в DeepSeek?</h2><p>Создавать и изменять HTML удобнее на компьютере или ноутбуке. На телефоне готовый тренажёр может работать, но сохранять и проверять новый файл сложнее.</p>
