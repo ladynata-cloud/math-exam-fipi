@@ -26,6 +26,20 @@ async function verifyDeepSeekCourse(browser,artifactDir){
   try{
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:900});
+      // The workshop prioritizes both learning routes above the ready-material catalog.
+      await page.goto(origin+'/pedagogam/',{waitUntil:'domcontentloaded'});
+      check(await page.locator('#school-title').isVisible(),'Workshop heading '+width);
+      for(const fragment of ['start-a','start-b']){
+        const entry=page.locator('#teacher-workshop a[href="'+route+'#'+fragment+'"]');
+        check(await entry.count()===1,'Unique workshop route '+fragment);
+        await entry.scrollIntoViewIfNeeded();
+        const box=await entry.boundingBox();
+        check(box&&box.width>0&&box.height>=44&&box.x>=-1&&box.x+box.width<=width+1,'Usable workshop route '+fragment+' '+width);
+        await entry.click();
+        await page.waitForURL(origin+route+'#'+fragment);
+        check(await page.locator('#'+fragment).isVisible(),'Correct route target '+fragment);
+        await page.goto(origin+'/pedagogam/',{waitUntil:'domcontentloaded'});
+      }
       const response=await page.goto(origin+route,{waitUntil:'load'});
       check(response&&response.ok(),'Course HTTP status');
       await page.evaluate(()=>localStorage.removeItem('mathexam-deepseek-workshop-v1'));
