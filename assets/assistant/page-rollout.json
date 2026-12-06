@@ -2191,10 +2191,10 @@
       "placement": "before-head-close"
     },
     "pedagogam/kak-skachat-i-adaptirovat-trenazher/index.html": {
-      "beforeSha256": "b07023f71986397b103ef8e101ac01836def7c62ae4e336eab689bdcfb1332d7",
-      "afterSha256": "61730b920e807e35f91d36e2203a840964a894b09b8538b40655ec700bd6e8d2",
+      "beforeSha256": "2a11b3a5203ef3d3d0d3d8ad7360c97798d4e19305912937f4d69cb111e9f24b",
+      "afterSha256": "e49705687844b6e7fcf626e24235a88043b68e57c94754c9c82c174bdccf2259",
       "placement": "before-head-close",
-      "sourceSha": "90e5f6f1694f79e45ada502beb2e8add015b90dc"
+      "sourceSha": "896da49ea079cfa213fd2a064dd45843cf233dc3"
     },
     "pedagogam/materialy/diagnostika-vychisleniy/index.html": {
       "beforeSha256": "8a31aa8c60822cd340f52a129996f8917c019565e5d898bcd3de02ba6c90997b",
@@ -4140,6 +4140,22 @@
   },
   "originBaseSha": "f9f3aae35e6f35efcf55b0fc5f70019c906d3245",
   "sourceBindingUpdates": [
+    {
+      "previousSourceSha": "90e5f6f1694f79e45ada502beb2e8add015b90dc",
+      "sourceBaseSha": "50c2ba7a05abf3e6e74c2103ceef7f3582f63999",
+      "task": "MathExam additional fifty trainer templates",
+      "changedPaths": [
+        "pedagogam/kak-skachat-i-adaptirovat-trenazher/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b07023f71986397b103ef8e101ac01836def7c62ae4e336eab689bdcfb1332d7",
+        "afterSha256": "61730b920e807e35f91d36e2203a840964a894b09b8538b40655ec700bd6e8d2",
+        "placement": "before-head-close",
+        "sourceSha": "90e5f6f1694f79e45ada502beb2e8add015b90dc"
+      },
+      "reason": "Preserve exact navigator source binding for the published ten-kit guide and the reviewed link to the fifty-kit page.",
+      "bindingScope": "Only this guide; shared navigator scripts, gates, global base and prior bindings unchanged."
+    },
     {
       "previousSourceSha": "7038ab58138b08e1b6bda7f28657640a7613551c",
       "sourceBaseSha": "f59cb0d4f0bd08a807fe86b95aca127015df018e",
