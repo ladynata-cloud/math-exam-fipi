@@ -17,6 +17,9 @@ on:
       - 'ege-profil/azbuka-metodov/**'
       - 'ege-profil/part-two/**'
       - 'tools/ege-methods.*'
+      - 'trainers/ege-part-two-workshop.html'
+      - 'tools/profile-part2-workshop-board.browser.cjs'
+      - 'tools/profile-part2-finance.test.cjs'
       - '.github/workflows/ege-methods.yml'
 
 permissions:
@@ -36,7 +39,7 @@ jobs:
           cache: npm
           cache-dependency-path: board-server/package-lock.json
       - name: Check mathematics and saved work
-        run: node --test tools/ege-methods.test.cjs
+        run: node --test tools/ege-methods.test.cjs tools/profile-part2-finance.test.cjs
       - name: Install locked server and pinned browser
         run: |
           npm ci --prefix board-server --include=optional
@@ -47,6 +50,8 @@ jobs:
         env:
           EGE_METHODS_SHOTS: ${{ runner.temp }}/ege-methods-shots
         run: node tools/ege-methods.browser.cjs
+      - name: Verify seven written-exam routes with a second participant
+        run: node tools/profile-part2-workshop-board.browser.cjs
       - name: Save browser evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

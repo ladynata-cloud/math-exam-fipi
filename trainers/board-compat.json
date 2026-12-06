@@ -1484,6 +1484,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "18 объяснений, 54 задания; зеркалируются тема, режим объяснения/практики, шаг образца, модель квадрата, ввод, выбор, подсказки и проверка. Отдельный личный прогресс."
+    },
+    {
+      "trainerId": "ege-part-two-workshop",
+      "file": "trainers/ege-part-two-workshop.html",
+      "title": "Вторая часть ЕГЭ · совместный разбор",
+      "group": "ЕГЭ профиль",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Задача, шаг, подсказки, ответы, письменная работа и модель темы остаются в текущей комнате."
     }
   ]
 }
