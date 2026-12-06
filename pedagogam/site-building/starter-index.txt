@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя математическая библиотека</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#22382e;font:18px/1.6 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px 18px}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1}article{background:white;border:1px solid #d3ded5;border-radius:14px;padding:18px;margin:14px 0}h2{margin:0;font-size:1.3rem}a{color:#145b40}a:focus-visible{outline:3px solid #976016;outline-offset:4px}small{color:#475f52}</style></head><body><main>
+<h1>Моя математическая библиотека</h1><p>Выбери тему и потренируйся в своём темпе.</p>
+<article><h2>Округление чисел</h2><p>Учимся выбирать разряд и округлять.</p><a href="rounding-stepwise.html">Начать тренировку</a></article>
+<article><h2>Простые уравнения</h2><p>Решаем уравнения по шагам.</p><a href="simple-equations-stepwise.html">Начать тренировку</a></article>
+<p><small>Учебный каталог на основе материалов MathExam. Сохраняйте авторство и условия использования исходных материалов. Здесь нет регистрации и сбора ответов.</small></p>
+</main></body></html>
