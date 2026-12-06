@@ -52,8 +52,15 @@
   .skip-link { position:fixed; left:16px; top:-80px; z-index:30; background:white; padding:10px; }
   .skip-link:focus { top:10px; }
   .entry-grid { grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); }
-  .mathexam-mission .mission-principles { list-style:none; margin:1.25rem 0 0; padding:0; display:grid; gap:.85rem; }
-  .mathexam-mission .mission-principles li { border-inline-start:3px solid #b87942; padding:.3rem 0 .3rem 1rem; font-family:"PT Serif", Georgia, serif; font-size:clamp(1.1rem, 2.3vw, 1.5rem); font-weight:700; line-height:1.5; overflow-wrap:break-word; }
+  .math-home > .mathexam-mission { padding:16px 0 18px; }
+  .math-home.home-view-open > .mathexam-mission { display:none; }
+  .mathexam-mission #mission-title { margin:0; font-size:clamp(1.25rem, 2.1vw, 1.6rem); }
+  .mathexam-mission .mission-principles { list-style:none; margin:.75rem 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem 1.5rem; }
+  .mathexam-mission .mission-principles li { border-inline-start:3px solid #b87942; padding:.2rem 0 .2rem .75rem; font-family:"PT Serif", Georgia, serif; font-size:clamp(1rem, 1.8vw, 1.3rem); font-weight:700; line-height:1.35; overflow-wrap:break-word; min-width:0; }
+  @media (max-width:520px) {
+    .mathexam-mission .mission-principles { gap:.5rem .65rem; }
+    .mathexam-mission .mission-principles li { padding-inline-start:.5rem; }
+  }
 
   @media (max-width:520px) {
     .site-header { position:static; }
@@ -78,6 +85,18 @@
 </head>
 <body class="math-home">
 <a class="skip-link" href="#main-content">К содержанию</a>
+
+<section class="section mathexam-mission" id="mission" aria-labelledby="mission-title">
+  <div class="container">
+    <h2 id="mission-title">Миссия MathExam</h2>
+    <ul class="mission-principles">
+      <li>Знания — достояние каждого.</li>
+      <li>Свобода творчества — право учителя.</li>
+      <li>Технологии служат человеку.</li>
+      <li>Ни один ребёнок не должен считать себя безнадёжным.</li>
+    </ul>
+  </div>
+</section>
 
 <!-- ==================== ШАПКА (единая для всего сайта) ==================== -->
 <header class="site-header">
@@ -309,18 +328,6 @@
 
 </div></section>
 <!-- school-home:hero-end -->
-<section class="section mathexam-mission" id="mission" aria-labelledby="mission-title">
-  <div class="container">
-    <h2 id="mission-title">Миссия MathExam</h2>
-    <ul class="mission-principles">
-      <li>Знания должны быть доступны каждому.</li>
-      <li>Учитель должен иметь свободу творчества.</li>
-      <li>Технологии должны служить человеку.</li>
-      <li>Ни один ребёнок не должен считать себя безнадёжным.</li>
-    </ul>
-  </div>
-</section>
-
 <section class="section sj" id="learning-journey" aria-labelledby="sj-heading"><div class="container">
   <p class="kicker">Бесплатно · Без обязательной регистрации</p>
   <h2 id="sj-heading">Мой маршрут по математике</h2>
