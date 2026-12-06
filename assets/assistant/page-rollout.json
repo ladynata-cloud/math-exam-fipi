@@ -221,10 +221,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "4297c13a48c469ef4f1ce5b2012621c805d4ba2281472da23a0bb3e9ec62bdba",
-      "afterSha256": "5498327dcf803617cfe5443af0c65fae162f3067a461c27a376d2f991df09577",
+      "beforeSha256": "05ae2bb1a28cf6351ac349ad09d193e2defa6977ad2bb9c64ac0b1cb7ab29ab3",
+      "afterSha256": "a1be0718fd895315d66036b6485b1008f2a7cb5a6f1960bdc8a48ef546ae61a7",
       "placement": "before-head-close",
-      "sourceSha": "ac152cc3e5458a29ccf480c0a9cc6e2b5b107c8a"
+      "sourceSha": "0f09217f2926384a532781598dbe700f7398131d"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -3099,10 +3099,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "028a5f1cde863cb7dde3cb5487284d63e1ed4503ad06cfdc35aac76fb14e3eab",
-      "afterSha256": "3b7309f4fc529fd4587a7a89deef4998071bfaf27dd82ca76050b1d623464ee3",
+      "beforeSha256": "26a58613cb4b34dc851f970d87d1855a361129c6f7fd06b5d19603385a54fc7b",
+      "afterSha256": "27e0daafd6a4354ea1be9d2d2dfa62542f2a606d590a8e36a7f79ad3ede9a5a9",
       "placement": "before-head-close",
-      "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
+      "sourceSha": "50542ae2600b25f3e7d479de736f7acf231917ef"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -7492,6 +7492,54 @@
         "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
       },
       "reason": "PR #962: approved stereometry learning route links and app cache version; exact reviewed HTML source only.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "ac152cc3e5458a29ccf480c0a9cc6e2b5b107c8a",
+      "sourceBaseSha": "0f09217f2926384a532781598dbe700f7398131d",
+      "task": "docs/tasks/OGE_PUBLISHED_BOOK_ROUTES_20261206.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4297c13a48c469ef4f1ce5b2012621c805d4ba2281472da23a0bb3e9ec62bdba",
+        "afterSha256": "5498327dcf803617cfe5443af0c65fae162f3067a461c27a376d2f991df09577",
+        "placement": "before-head-close",
+        "sourceSha": "ac152cc3e5458a29ccf480c0a9cc6e2b5b107c8a"
+      },
+      "reason": "Owner requested published-book practice routes and external edition links; navigation-only HTML, no trainer runtime changes.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3",
+      "sourceBaseSha": "0f09217f2926384a532781598dbe700f7398131d",
+      "task": "docs/tasks/OGE_PUBLISHED_BOOK_ROUTES_20261206.md",
+      "changedPaths": [
+        "trainers/oge-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "028a5f1cde863cb7dde3cb5487284d63e1ed4503ad06cfdc35aac76fb14e3eab",
+        "afterSha256": "3b7309f4fc529fd4587a7a89deef4998071bfaf27dd82ca76050b1d623464ee3",
+        "placement": "before-head-close",
+        "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
+      },
+      "reason": "Owner requested published-book practice routes and external edition links; navigation-only HTML, no trainer runtime changes.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "0f09217f2926384a532781598dbe700f7398131d",
+      "sourceBaseSha": "50542ae2600b25f3e7d479de736f7acf231917ef",
+      "task": "docs/tasks/OGE_PUBLISHED_BOOK_ROUTES_20261206.md",
+      "changedPaths": [
+        "trainers/oge-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "847f808e85eb315d9a2f207af97f74b7813ceec387c3cba5a8e1d40f8b1844b5",
+        "afterSha256": "68271625747121326a14246d1d113e181c4a4b3371294f81e5bef83571c60865",
+        "placement": "before-head-close",
+        "sourceSha": "0f09217f2926384a532781598dbe700f7398131d"
+      },
+      "reason": "Correct OGE minimal-interface browser failure: collapsed reader section on normal entry, existing hash handler opens on explicit link. Exact single-attribute edit.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
