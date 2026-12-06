@@ -3382,16 +3382,16 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/peterson6/textbook/index.html": {
-      "beforeSha256": "e873770fc21511f91d19ef3b3b743abf7e13afbb4031c742b134985824c31a8e",
-      "afterSha256": "648fa8e61b24d4224c930a2356e47b21ca79b02bcdde77bcc7b469657775f4f5",
+      "beforeSha256": "1ad2be5d3e03ac79c2accad985deaa2c25aabd6157161c249efb002ed9b53fde",
+      "afterSha256": "117aa66ba06948b5d783148f446eba0b168ec6bbbadb0841b1369bf8c462184b",
       "placement": "before-head-close",
-      "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
+      "sourceSha": "0d19bdd31e50a8de2d2f842bf022b7e1d3403ba6"
     },
     "trainers/peterson6-workshop/index.html": {
-      "beforeSha256": "aff5a4686e3a522eb30af65b8e89b325a77ea2798f61c203c7ca06a2755d2aea",
-      "afterSha256": "a30b427437cbdde7f3ea4f161886122b127f6f3c5e43662712e1d0a90607d534",
+      "beforeSha256": "709eb38bb4e74d92e7592242c5b14f10cb9ae64c270d7207f8fc056c9aaa1a45",
+      "afterSha256": "81cc77dbd08449059f4f8aa1e672ab0a4eadca0e9dd73be4385bfa1cd7bd7184",
       "placement": "before-head-close",
-      "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
+      "sourceSha": "0d19bdd31e50a8de2d2f842bf022b7e1d3403ba6"
     },
     "trainers/college-stereometry/polyhedra-sections/index.html": {
       "beforeSha256": "02ba5ea30a0a2fcad229cfb3275a294d2ecca923c3523978338b30b491fd40e1",
@@ -7431,6 +7431,36 @@
         "placement": "before-head-close"
       },
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612",
+      "sourceBaseSha": "0d19bdd31e50a8de2d2f842bf022b7e1d3403ba6",
+      "task": "docs/tasks/UNIFIED_INTERACTIVE_BOARD_BACKEND_STAGE_20261109.md",
+      "changedPaths": [
+        "school/peterson6/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "e873770fc21511f91d19ef3b3b743abf7e13afbb4031c742b134985824c31a8e",
+        "afterSha256": "648fa8e61b24d4224c930a2356e47b21ca79b02bcdde77bcc7b469657775f4f5",
+        "placement": "before-head-close",
+        "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
+      },
+      "bindingScope": "Retain the exact verified Peterson home link from the existing backend stage on the current page inventory."
+    },
+    {
+      "previousSourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612",
+      "sourceBaseSha": "0d19bdd31e50a8de2d2f842bf022b7e1d3403ba6",
+      "task": "docs/tasks/UNIFIED_INTERACTIVE_BOARD_BACKEND_STAGE_20261109.md",
+      "changedPaths": [
+        "trainers/peterson6-workshop/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "aff5a4686e3a522eb30af65b8e89b325a77ea2798f61c203c7ca06a2755d2aea",
+        "afterSha256": "a30b427437cbdde7f3ea4f161886122b127f6f3c5e43662712e1d0a90607d534",
+        "placement": "before-head-close",
+        "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
+      },
+      "bindingScope": "Retain the exact verified Peterson home link from the existing backend stage on the current page inventory."
     },
     {
       "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
