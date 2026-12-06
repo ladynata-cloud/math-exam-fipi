@@ -48,7 +48,10 @@ function fresh(id,stage=3){
  const l=lesson(id),meta=D.meta.find(m=>m.id===id),ege=meta&&!meta.grade7&&!meta.pre7,previous=ege?personalTask(id,l):null;
  const takeSeed=()=>{if(!ege)return state.serial++;const seed=state.serial;state.serial=seed>=1e9?11:seed+1;return seed;};
  if(id==='round'&&typeof D.roundPractice==='function')l.roundVersion=2;
- l.seed=takeSeed();
+ const nextSeed=takeSeed();
+ l.seed=id==='pre7-decimal-compare' && stage===3 && D.pre7Applications?.independentComparisonSeed
+  ? D.pre7Applications.independentComparisonSeed(nextSeed,l.seed)
+  : nextSeed;
  if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
   let candidate=personalTask(id,l);

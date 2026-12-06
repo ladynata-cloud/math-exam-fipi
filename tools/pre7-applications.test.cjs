@@ -7,6 +7,17 @@ require('../ege-baza/path/grade7-foundations.js');
 const oldSeeds=[0,1,17,119,240,359,100003];
 const oldTasks=D.meta.map(m=>({id:m.id,tasks:oldSeeds.map(seed=>JSON.stringify(D.task(m.id,seed)))}));
 require('../ege-baza/path/pre7-applications.js');
+const comparisonBank=D.pre7Applications;
+const decodeComparison=seed=>D.task('pre7-decimal-compare',seed);
+const independentSeeds=Array.from({length:comparisonBank.count},(_,serial)=>comparisonBank.independentComparisonSeed(serial,-1));
+assert.equal(new Set(independentSeeds).size,comparisonBank.count);
+assert.deepEqual(independentSeeds.slice(12,15).map(seed=>decodeComparison(seed).a),[1,2,3],
+ 'a fresh personal page opens <, = and > in its first three independent examples');
+for (let serial=0;serial<comparisonBank.count;serial++){
+ const same=independentSeeds[serial],other=comparisonBank.independentComparisonSeed(serial,same+comparisonBank.count);
+ assert.notEqual(decodeComparison(same).q,decodeComparison(other).q,'the previous condition must change');
+ assert.equal(Math.floor(same/comparisonBank.variantsPerMode),Math.floor(other/comparisonBank.variantsPerMode));
+}
 const gcd=(a,b)=>b?gcd(b,a%b):a<0n?-a:a;
 function R(n,d=1){n=BigInt(n);d=BigInt(d);assert(d!==0n);if(d<0n){n=-n;d=-d;}const g=gcd(n,d);return [n/g,d/g];}
 const add=(a,b)=>R(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
