@@ -519,6 +519,15 @@ for (const role of ['student', 'teacher', 'restored']) for (const message of TER
       const before = f.snapshot(), draft = copy(f.child.draft), navigationCount = f.child.navigations.length;
       socket.deliver('room:error', { message });
       assertDisconnected(f, role);
+      const notice = f.w.document.getElementById('roomNoticeText').textContent;
+      if (role === 'student') {
+        assert.match(notice, /Попросите учителя прислать новую ссылку/);
+        assert.doesNotMatch(notice, /PNG|Новая комната с текущими записями/);
+      } else {
+        for (const instruction of ['вкладку открытой', 'Скачать текущий вид PNG', 'Новая комната с текущими записями', 'новую ссылку']) {
+          assert.ok(notice.includes(instruction), instruction);
+        }
+      }
       assert.deepEqual(f.snapshot(), before);
       assert.deepEqual(f.child.draft, draft);
       assert.equal(f.child.navigations.length, navigationCount, 'terminal error does not reload the iframe');
@@ -1123,6 +1132,10 @@ test('a teacher link without its tab session retains new local writing privately
   try {
     const legacy = f.w.localStorage.getItem('mathexam.trainerBoard.v1');
     assert.equal(f.evaluate('missingTeacherRoomSession && canWrite() && !shared.roomId'),true);
+    const notice = f.w.document.getElementById('roomNoticeText').textContent;
+    assert.match(notice, /вкладка урока ещё открыта/);
+    assert.doesNotMatch(notice, /PNG|с текущими записями/);
+    assert.equal(f.w.document.getElementById('roomNoticeAction').hidden, false);
     f.evaluate("state.pages[0].strokes.push({kind:'text',text:'local only'})");
     assert.equal(f.evaluate('persistLocalBoard()'),true);
     const key=f.evaluate('sheetKey()');
