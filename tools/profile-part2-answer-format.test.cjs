@@ -47,7 +47,7 @@ test('every authored answer alias is recognized by its declared type without cha
   }
  }
  assert.equal(bank.flatMap(lesson=>lesson.tasks).filter(task=>!task.equationAnswer).length,252,'H04 preserves its complete condition bank');
- assert.equal(fields,1364);assert(aliases>fields);
+ assert.equal(fields,1364 + 5 * 6);assert(aliases>fields);
 });
 
 test('recognition accepts meaningful wrong values by field type, independent of the answer key',()=>{
