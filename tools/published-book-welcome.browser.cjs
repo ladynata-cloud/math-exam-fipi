@@ -1,12 +1,23 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..');
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const server=http.createServer((req,res)=>{
+   const pathname=(req.url||'/').split('?')[0];
+   const files={'/books/oge-links.html':['books/oge-links.html','text/html; charset=utf-8'],'/books/oge-cover.webp':['books/oge-cover.webp','image/webp']};
+   const item=files[pathname];
+   if(!item){res.writeHead(404);return res.end();}
+   res.writeHead(200,{'Content-Type':item[1]});res.end(fs.readFileSync(path.join(root,item[0])));
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ let browser;
  try{
+  browser=await chromium.launch({headless:true});
   for(const width of [320,390,1280]){
    const page=await browser.newPage({viewport:{width,height:900}});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(pathToFileURL(path.join(__dirname,'../books/oge-links.html')).href);
+   await page.goto('http://127.0.0.1:'+server.address().port+'/books/oge-links.html');
+   assert(await page.locator('.welcome .cover').evaluate(img=>img.complete&&img.naturalWidth>0));
    assert.equal(await page.locator('.routes article:visible').count(),76);
    assert.equal(await page.locator('.showcase a').count(),6);
    const q=page.locator('#book-query');await q.fill('12');
@@ -20,5 +31,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    assert.deepEqual(errors,[]);await page.close();
   }
   console.log('BOOK_READER_WELCOME_OK — 76 cards, finder, reset, 3 screen widths');
- }finally{await browser.close();}
+ }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
