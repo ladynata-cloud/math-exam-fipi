@@ -22,12 +22,13 @@
 
   function mount(link) {
     const topic = link.closest('.picker-topic');
-    const fromGallery = gallery.contains(link);
+    const fromInline = !!link.closest(".picker-sample");
+    const fromGallery = gallery.contains(link) || fromInline;
     const title = (link.querySelector('.lesson-title') ?? link).textContent.trim();
     viewerTitle.textContent = title;
     viewerBack.hidden = !topic && !fromGallery;
     viewerBack.textContent = fromGallery ? 'К примерам' : 'Назад к теме';
-    viewerBack.href = '#' + (topic?.id ?? gallery.id);
+    viewerBack.href = '#' + (topic?.id ?? (fromInline ? home.id : gallery.id));
     viewerLink.href = link.href;
     document.body.classList.add('home-view-open');
     viewer.hidden = false;
