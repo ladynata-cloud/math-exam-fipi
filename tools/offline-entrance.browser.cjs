@@ -92,8 +92,14 @@ const scenarios={'rounding-stepwise':rounding,'simple-equations-stepwise':equati
     for(const slug of slugs){
       const entry=manifest.trainers.find(e=>e.slug===slug);
       assert(entry?.public && entry.mode==='single' && !entry.adaptation,slug);
+      const section = guide.match(/<h3>Бесплатные тренажёры по математике без интернета<\/h3>[\s\S]*?<ul>([\s\S]*?)<\/ul>/);
+      assert(section,'Dedicated legacy download list');
+      const legacyRows = [...section[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(row=>row[1]);
+      assert.equal(legacyRows.length,slugs.length);
+      const row = legacyRows.filter(html=>html.includes('href="'+entry.package+'"'));
+      assert.equal(row.length,1,entry.package);
       for(const href of [entry.sourceHtml,entry.package]){
-        assert.equal(guide.split('href="'+href+'"').length,2,href);
+        assert.equal(row[0].split('href="'+href+'"').length,2,href);
         assert(fs.statSync(disk(href)).size>0,href);
       }
       const extracted=path.join(dir,slug+'.html');
@@ -118,5 +124,42 @@ const scenarios={'rounding-stepwise':rounding,'simple-equations-stepwise':equati
       console.log('PASS '+slug+' standalone + exact ZIP HTML, 320/1280, actual exercise, no network');
     }
     console.log('OFFLINE_ENTRANCE_OK: three legacy ZIPs, six paths, twelve real offline exercises');
+    const richerGuide = '/pedagogam/50-trenazherov/';
+    assert.equal(guide.split('href="'+richerGuide+'"').length,2);
+    const richer = fs.readFileSync(path.join(disk(richerGuide),'index.html'),'utf8');
+    const downloads = [...richer.matchAll(/href="(\/downloads\/trainer-practice-50\/[^"]+)" download/g)].map(m=>m[1]);
+    assert.equal(downloads.length,57);
+    assert.equal(new Set(downloads).size,downloads.length);
+    const prompts = downloads.filter(href=>href.endsWith('-deepseek-prompt.md'));
+    assert.equal(prompts.length,50);
+    const htmls = downloads.filter(href=>href.endsWith('.html'));
+    assert.equal(htmls.length,7);
+    const examples = prompts.map(href=>{
+      const source=fs.readFileSync(disk(href),'utf8');
+      assert(source.includes('{{класс и что уже получается}}'),href);
+      const example=source.match(/^Пример правки: (.+)$/m);
+      assert(example,href);
+      return example[1];
+    });
+    assert.equal(new Set(examples).size,50);
+    for (const href of htmls) {
+      for (const width of [390,1280]) {
+        const context=await browser.newContext({offline:true,viewport:{width,height:850}});
+        try {
+          const page=await context.newPage(),errors=[],network=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          page.on('request',req=>{if(/^https?:\/\//.test(req.url()))network.push(req.url());});
+          await context.route(/^https?:\/\//,route=>route.abort());
+          await page.goto(pathToFileURL(disk(href)).href);
+          assert(await page.locator('h1').first().isVisible(),href+' title');
+          assert(await page.locator('button:visible, input:visible, select:visible').count()>0,href+' practice controls');
+          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),href+' overflow at '+width);
+          assert.deepEqual(errors,[],href+' runtime errors');
+          assert.deepEqual(network,[],href+' network requests while offline');
+        }finally{await context.close();}
+      }
+    }
+    console.log('PRACTICE50_OK: 50 distinct prompts; 7 standalone pages opened offline at 390/1280');
+
   } finally {await browser?.close();fs.rmSync(dir,{recursive:true,force:true});}
 })().catch(error=>{console.error(error);process.exitCode=1;});
