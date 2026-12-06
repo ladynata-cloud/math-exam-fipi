@@ -132,6 +132,13 @@ const scenarios={'rounding-stepwise':rounding,'simple-equations-stepwise':equati
     assert.equal(new Set(downloads).size,downloads.length);
     const prompts = downloads.filter(href=>href.endsWith('-deepseek-prompt.md'));
     assert.equal(prompts.length,50);
+    const shared = manifest.trainers.find(entry=>entry.slug==='oge-1-5-trainers').package;
+    assert.equal(richer.split('href="'+shared+'" download').length,2);
+    const members = [...richer.matchAll(/В ZIP: <code>([\w.-]+\.html)<\/code>/g)].map(match=>match[1]);
+    assert.equal(members.length,11);
+    assert.equal(new Set(members).size,11);
+    const zipMembers = JSON.parse(execFileSync('python3',['-c','import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.dumps(z.namelist()))',disk(shared)],{encoding:'utf8'}));
+    for(const member of members) assert.equal(zipMembers.filter(name=>path.posix.basename(name)===member).length,1,member);
     const htmls = downloads.filter(href=>href.endsWith('.html'));
     assert.equal(htmls.length,7);
     const examples = prompts.map(href=>{
