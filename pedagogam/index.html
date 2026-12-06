@@ -42,12 +42,42 @@
 <section class="hero">
   <div class="container">
     <div class="hero-inner">
-      <h1>Педагогам</h1>
-      <p class="lead">
-        Готовые задания для урока, ответы для проверки и тренажёры для работы
-        над ошибками. Материалы можно распечатать или открыть на экране.
-      </p>
-      <p><a class="btn" style="background:#246246" href="/pedagogam/raboty/">Самостоятельные и контрольные · PDF</a></p><p><a href="#materialy">Рабочие листы и другие материалы для урока</a></p>
+      <h1>Цифровая мастерская учителя</h1>
+      <section id="teacher-workshop" aria-labelledby="workshop-title" style="margin:1rem 0 1.5rem;padding:clamp(12px,2.8vw,28px);border:1px solid #b7d6c3;border-radius:16px;background:#edf5ef;overflow-wrap:anywhere">
+        <p class="kicker">Бесплатное практическое обучение</p>
+        <h2 id="workshop-title" style="font-size:clamp(1.4rem,3.4vw,2.25rem);margin:.35em 0">Давайте пить чай и создавать тренажёры!</h2>
+        <p class="lead"><strong>Вы умеете учить. Нейросеть поможет воплотить ваши педагогические идеи.</strong></p>
+        <p>От идеи в тетради до собственного интерактивного задания. Опыт программирования не нужен.</p>
+        <h3 id="school-title">Школа создания интерактивных тренажёров</h3>
+        <p>Курс с DeepSeek: 10 практических уроков, два пути и общая проверка готового результата.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:16px 0">
+          <article style="min-width:0;padding:16px;background:#fff;border:1px solid #c0d8c8;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start">
+            <span class="kicker">Путь А · с нуля</span>
+            <h3>Создаём свой тренажёр</h3>
+            <p>Сформулируйте педагогическую задачу и получите первый работающий HTML. Проверьте и сохраните его.</p>
+            <a class="btn" style="background:#246246;white-space:normal;margin-top:auto;max-width:100%;box-sizing:border-box;min-height:44px" href="/pedagogam/deepseek/#start-a">Создать первый тренажёр →</a>
+          </article>
+          <article style="min-width:0;padding:16px;background:#fff;border:1px solid #c0d8c8;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start">
+            <span class="kicker">Путь Б · адаптация</span>
+            <h3>Переделываем готовый тренажёр</h3>
+            <p>Скачайте образец MathExam, измените задания, добавьте подсказки под своих учеников.</p>
+            <a class="btn" style="background:#246246;white-space:normal;margin-top:auto;max-width:100%;box-sizing:border-box;min-height:44px" href="/pedagogam/deepseek/#start-b">Научиться адаптировать →</a>
+          </article>
+        </div>
+        <p><a href="/pedagogam/deepseek/">Вся программа курса</a> · <a href="/pedagogam/50-trenazherov/">Выбрать готовый образец</a></p>
+        <details style="margin:18px 0"><summary>Приглашение Натальи Михайловны</summary>
+          <p>Представьте: ещё вчера у вас была только идея интересного задания, рисунок в тетради или набросок объяснения. А сегодня — собственный интерактивный тренажёр, который помогает ребёнку понять сложную тему.</p>
+          <p>Приглашаю вас в бесплатную цифровую мастерскую MathExam. Здесь мы будем учиться создавать, изменять и совершенствовать интерактивные учебные материалы с помощью нейросетей, собирать личные библиотеки тренажёров и создавать собственные образовательные сайты.</p>
+          <p>Попробуйте. Творите. Экспериментируйте. Делитесь своими открытиями с коллегами.</p>
+          <p>С теплом к коллегам,<br>Наталья Михайловна, автор MathExam.</p>
+        </details>
+        <p><strong>Свобода творчества — право учителя.</strong></p>
+        <p style="font-size:.9rem">MathExam — независимый образовательный проект, не связан с компанией DeepSeek и не действует от её имени.</p>
+      </section>
+      <h2>Готовые материалы для вашей работы</h2>
+      <p class="lead">Готовые задания для урока, ответы для проверки и тренажёры для работы над ошибками. Материалы можно распечатать или открыть на экране.</p>
+      <p><a class="btn" style="background:#246246;white-space:normal" href="/pedagogam/raboty/">Самостоятельные и контрольные · PDF</a></p>
+      <p><a href="#materialy">Рабочие листы и другие материалы для урока</a> · <a href="/pedagogam/kak-skachat-i-adaptirovat-trenazher/">Как скачать HTML и промпты</a></p>
       <p id="slozhnye-zadachi"><strong>Что открыть на уроке ОГЭ или ЕГЭ?</strong>
         Выберите задачу в <a href="/exam-lab/">Школе решения сложных задач</a>
         и предложите ученику записать свой первый ход. Если начать трудно,
@@ -215,6 +245,7 @@
 <section class="section alt">
   <div class="container">
     <h2>Скачивайте и адаптируйте</h2>
+    <p><a class="btn" href="/pedagogam/deepseek/">Бесплатный курс: создаём тренажёры с DeepSeek</a> · 10 коротких уроков, от первого HTML до собственной версии MathExam.</p>
     <div class="entry-grid">
       <article class="entry">
         <span class="kicker">открытая библиотека</span>
