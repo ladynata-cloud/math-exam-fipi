@@ -51,6 +51,19 @@ const server = http.createServer((req, res) => {
       const popups = [];
       context.on('page', tab => popups.push(tab.url()));
       page.setDefaultTimeout(8000);
+      // Teacher entry in the actual homepage navigation, on both tested widths.
+      await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+      const teacherEntry = page.locator('nav.site-nav a[href="/pedagogam/"]');
+      assert.equal(await teacherEntry.count(), 1, 'exactly one teacher menu entry');
+      assert.equal((await teacherEntry.innerText()).trim(), 'Учителям');
+      await teacherEntry.scrollIntoViewIfNeeded();
+      const teacherBox = await teacherEntry.boundingBox();
+      assert(teacherBox && teacherBox.x >= 0 && teacherBox.x + teacherBox.width <= width + 1 && teacherBox.width > 0 && teacherBox.height > 0, 'teacher entry fits viewport ' + width);
+      await teacherEntry.click({trial:true});
+      await teacherEntry.click();
+      await page.waitForURL(origin + '/pedagogam/');
+      assert(await page.locator('main').isVisible(), 'teacher hub visible');
+      console.log('TEACHER_MENU_BROWSER_PASS', width);
       for (const file of sample) {
         if (!report.covered.includes(file)) continue;
         try {
