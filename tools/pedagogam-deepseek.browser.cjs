@@ -52,6 +52,7 @@ async function verifyDeepSeekCourse(browser,artifactDir){
       await page.locator('#b2 [data-done]').check();
       check(await page.locator('#progress').evaluate(e=>e.value)===2,'Progress increments');
       await page.goto(origin+route+'#b2',{waitUntil:'load'});
+      await page.reload({waitUntil:'load'});
       await page.waitForFunction(()=>document.getElementById('b2').open);
       check(await page.locator('#b2 [data-done]').isChecked(),'Progress persists');
       check(await page.locator('#progress').evaluate(e=>e.value)===2,'Progress restored');
