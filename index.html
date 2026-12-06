@@ -72,12 +72,12 @@
 </style>
 <link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">
 <link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261204">
-<script defer src="/assets/home-topic-picker.js?v=20261204"></script>
+<script defer src="/assets/home-topic-picker.js?v=20261207-inline"></script>
 <!-- school-home:assets-start -->
 <link rel="stylesheet" href="/assets/school-discovery-model.css">
 <script defer src="/assets/school-discovery.js"></script>
-<link rel="stylesheet" href="/assets/school-discovery-carousel.css?v=20261204-questions">
-<script defer src="/assets/school-discovery-carousel.js?v=20261204-questions"></script>
+<link rel="stylesheet" href="/assets/school-discovery-carousel.css?v=20261207-inline">
+<script defer src="/assets/school-discovery-carousel.js?v=20261207-inline"></script>
 <!-- school-home:assets-end -->
 <script defer src="/assets/study-events.js"></script>
 <script defer src="/assets/showcase-events.js"></script>
@@ -132,16 +132,25 @@
           </div>
         </div>
         <section class="picker-sample" aria-labelledby="sample-title">
-          <h2 id="sample-title">Что больше — половина или две четверти?</h2>
-          <div class="picker-strips" role="img" aria-label="Две полоски одной длины. У верхней закрашена одна из двух частей, у нижней две из четырёх.">
-            <span class="fraction" aria-hidden="true"><span>1</span><span>2</span></span><span class="picker-strip half" aria-hidden="true"><i></i><i></i></span>
-            <span class="fraction" aria-hidden="true"><span>2</span><span>4</span></span><span class="picker-strip quarters" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <h2 id="sample-title">Математика в действии</h2>
+          <div id="sample-action" tabindex="-1">
+            <div id="picker-discovery-slot"></div>
+            <div id="picker-discovery-fallback">
+              <h3>Найди неизвестное на весах</h3>
+              <svg viewBox="0 0 340 135" role="img" aria-label="Уравновешенные весы: слева два x и три, справа одиннадцать" width="340" height="135">
+                <path d="M170 56L149 120H191Z" fill="#a9b8a9"/>
+                <path d="M37 57H303" stroke="#193d34" stroke-width="5" stroke-linecap="round"/>
+                <path d="M65 57L39 99H129L103 57M237 57L211 99H301L275 57" fill="none" stroke="#527867" stroke-width="2"/>
+                <rect x="39" y="99" width="90" height="7" rx="3" fill="#527867"/>
+                <rect x="211" y="99" width="90" height="7" rx="3" fill="#527867"/>
+                <text x="84" y="89" text-anchor="middle" fill="#193d34" font-size="18" font-weight="700">2x + 3</text>
+                <text x="256" y="89" text-anchor="middle" fill="#193d34" font-size="18" font-weight="700">11</text>
+                <text x="170" y="26" text-anchor="middle" fill="#193d34" font-size="20" font-weight="700">2x + 3 = 11</text>
+              </svg>
+              <a class="picker-next-demo" href="/equations/linear-pilot/#balance-lab">Попробовать уравнение на весах →</a>
+              <a class="picker-next-demo" href="/lessons/demos/">Другие интерактивные примеры →</a>
+            </div>
           </div>
-          <details class="picker-fold">
-            <summary id="sample-action"><span class="fold-action">Разделить верхнюю полоску на четверти</span><span class="fold-again">Вернуть половины</span></summary>
-            <p>Обе закрашенные части заканчиваются в одном месте. Половина равна двум четвертям.</p>
-          </details>
-          <a class="picker-next-demo" href="/lessons/demos/">Попробовать другие темы →</a>
         </section>
       </div>
       <ul class="choices">
@@ -173,7 +182,7 @@
 
       <div class="picker-more">
         <a href="/lessons/diagnostika/">Не знаю, с чего начать — пройти короткую диагностику</a>
-        <a class="examples-link" href="#school-discovery">Посмотреть интерактивные примеры</a>
+        <a class="examples-link" href="#school-discovery" aria-controls="mx-discover">Листать интерактивные примеры →</a>
         <a href="/widgets/#daily">Решить задачу дня</a>
       </div>
     </section>
