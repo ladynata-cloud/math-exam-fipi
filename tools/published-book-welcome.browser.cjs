@@ -23,6 +23,13 @@ const root=path.resolve(__dirname,'..');
    const q=page.locator('#book-query');await q.fill('12');
    const shown=await page.locator('.routes article:visible .pages').allTextContents();
    assert(shown.length>0&&shown.length<76&&shown.every(s=>s.split('·')[0].match(/\d+/g).includes('12')));
+   for(const number of [1,2,3,4,5]){
+    await q.fill('№'+number);
+    assert.equal(await page.locator('.routes article:visible').count(),10);
+   }
+   await q.fill('№6');
+   assert.equal(await page.locator('.routes article:visible').count(),1);
+   assert.match(await page.locator('.routes article:visible h3').textContent(),/№6(?:\D|$)/u);
    await q.fill('№11');assert.equal(await page.locator('.routes article:visible').count(),1);
    assert.match(await page.locator('.routes article:visible h3').textContent(),/Графики функций/);
    await q.fill('несуществующая тема');assert.equal(await page.locator('.routes article:visible').count(),0);assert(await page.locator('#book-empty').isVisible());

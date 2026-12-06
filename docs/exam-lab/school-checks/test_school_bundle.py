@@ -59,13 +59,22 @@ def test(archive,repo,tutor_test,chrome):
             card_links=page.locator('.route h3 a').evaluate_all('(links)=>links.map(a=>a.href)')
             offline_links=[link for link in card_links if link.startswith('file:')]
             check(len(offline_links)>=14,'existing and new labs in map')
+            card_exams=page.locator('.route h3 a').evaluate_all(
+                '(links)=>links.map(link=>link.closest(".route").dataset.exam)')
+            check(page.locator('.route:visible').count()==0,'start at exam selection')
+            page.locator('#exam').select_option('oge')
             page.locator('#number').select_option('25')
             check(page.locator('.route:visible').count()==2,'OGE filter')
+            check(page.get_by_role('link',name='Открыть полную карту ОГЭ (на сайте)').get_attribute('href')
+                  =='https://mathexam.space/oge/','labelled online map from offline catalogue')
             page.locator('button[type=reset]').click()
-            check(page.locator('.route:visible').count()==len(card_links),'restore all routes')
+            check(page.locator('.route:visible').count()==0 and page.locator('#number').is_disabled(),
+                  'return to exam selection')
             for href in offline_links:
                 page.goto(index)
-                page.locator('.route h3 a').nth(card_links.index(href)).click()
+                position=card_links.index(href)
+                page.locator('#exam').select_option(card_exams[position])
+                page.locator('.route h3 a').nth(position).click()
                 check(page.url==href and page.locator('main').count()>0,'open map card '+href)
             legacy_widgets={'oge25-parallel.html':'#condition','base21-bounded-search.html':'#heading','profile-two-draws.html':'#card h1','profile-fraction-bridge.html':'#question','profile16-repayment-plans.html':'#heading','profile18-critical-levels.html':'#formula','profile18-preimages.html':'#points','index.html':'#task'}
             for name in (n for n in names if n.endswith('.html')):

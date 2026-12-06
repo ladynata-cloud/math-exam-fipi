@@ -148,7 +148,8 @@ body{background:#f4f7f4;color:#18372a}
     var q=normalize(input.value),page=q.match(/^(?:стр\.?\s*)?(\d{1,2})$/),task=q.match(/^№\s*(\d{1,2})$/),visible=0;
     cards.forEach(function(card){
       var heading=normalize(card.querySelector('h3').textContent),pages=card.querySelector('.pages').textContent.split('·')[0].match(/\d+/g)||[];
-      var match=!q||(page?pages.includes(String(Number(page[1]))):task?new RegExp('№\\s*'+Number(task[1])+'(?!\\d)').test(heading):heading.includes(q));
+      var match=!q||(page?pages.includes(String(Number(page[1]))):task?Array.from(heading.matchAll(/№\s*(\d{1,2})(?:\s*[–—-]\s*(\d{1,2}))?(?!\d)/g))
+          .some(([, lo, hi]) => Number(task[1]) >= Number(lo) && Number(task[1]) <= Number(hi ?? lo)):heading.includes(q));
       card.hidden=!match;if(match)visible++;
     });
     sections.forEach(function(section){section.hidden=!Array.from(section.querySelectorAll('.routes article')).some(function(card){return !card.hidden;});});
