@@ -221,10 +221,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "05ae2bb1a28cf6351ac349ad09d193e2defa6977ad2bb9c64ac0b1cb7ab29ab3",
-      "afterSha256": "a1be0718fd895315d66036b6485b1008f2a7cb5a6f1960bdc8a48ef546ae61a7",
+      "beforeSha256": "7e08411c8101aa02926c083b6b6dd5ef5f21ffdbe7c56c6106734ccf0f1150d3",
+      "afterSha256": "26ca9220567cda837ffeb8d59c3dcb4c28071375283d60863558566280c884f9",
       "placement": "before-head-close",
-      "sourceSha": "0f09217f2926384a532781598dbe700f7398131d"
+      "sourceSha": "352789d8529d9550d54b37c43899628309d15e80"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -3099,10 +3099,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "26a58613cb4b34dc851f970d87d1855a361129c6f7fd06b5d19603385a54fc7b",
-      "afterSha256": "27e0daafd6a4354ea1be9d2d2dfa62542f2a606d590a8e36a7f79ad3ede9a5a9",
+      "beforeSha256": "ad902c3c789bb267bc989c68b270158fc743be7d015bfca95aac4e18a25d4e50",
+      "afterSha256": "08c0a91439ae42bc3cb9cc172fb68d63820bc4708136e142a7d252666c2be10b",
       "placement": "before-head-close",
-      "sourceSha": "50542ae2600b25f3e7d479de736f7acf231917ef"
+      "sourceSha": "352789d8529d9550d54b37c43899628309d15e80"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -7540,6 +7540,38 @@
         "sourceSha": "0f09217f2926384a532781598dbe700f7398131d"
       },
       "reason": "Correct OGE minimal-interface browser failure: collapsed reader section on normal entry, existing hash handler opens on explicit link. Exact single-attribute edit.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "0f09217f2926384a532781598dbe700f7398131d",
+      "sourceBaseSha": "352789d8529d9550d54b37c43899628309d15e80",
+      "task": "docs/tasks/OGE_PUBLISHED_BOOK_EXACT_PDF_20261206.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "05ae2bb1a28cf6351ac349ad09d193e2defa6977ad2bb9c64ac0b1cb7ab29ab3",
+        "afterSha256": "a1be0718fd895315d66036b6485b1008f2a7cb5a6f1960bdc8a48ef546ae61a7",
+        "placement": "before-head-close",
+        "sourceSha": "0f09217f2926384a532781598dbe700f7398131d"
+      },
+      "reason": "Actual owner-supplied published PDF: one link to exact reader map, no runtime or pedagogy edits.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "50542ae2600b25f3e7d479de736f7acf231917ef",
+      "sourceBaseSha": "352789d8529d9550d54b37c43899628309d15e80",
+      "task": "docs/tasks/OGE_PUBLISHED_BOOK_EXACT_PDF_20261206.md",
+      "changedPaths": [
+        "trainers/oge-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "26a58613cb4b34dc851f970d87d1855a361129c6f7fd06b5d19603385a54fc7b",
+        "afterSha256": "27e0daafd6a4354ea1be9d2d2dfa62542f2a606d590a8e36a7f79ad3ede9a5a9",
+        "placement": "before-head-close",
+        "sourceSha": "50542ae2600b25f3e7d479de736f7acf231917ef"
+      },
+      "reason": "Actual owner-supplied published PDF: one link to exact reader map, no runtime or pedagogy edits.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
