@@ -23,7 +23,8 @@ async function verifyTeacherSiteBuilding(browser,artifactDir){
       await page.setViewportSize({width,height:900});
       const resp=await page.goto(origin+route);check(resp&&resp.ok(),'Course HTTP '+width);
       check(await page.locator('details.lesson').count()===6,'Six lessons');
-      check(await page.locator('textarea').count()===6,'Six prompts');
+      check(await page.locator('details.lesson textarea').count()===6,'Six course prompts (excluding the shared navigator)');
+      for(let i=1;i<=6;i++)check(await page.locator('#lesson-'+i+' textarea#prompt-'+i).count()===1,'Exactly one labelled course prompt '+i);
       for(let i=1;i<=6;i++){
         await page.locator('a[href="#lesson-'+i+'"]').click();
         await page.waitForFunction(i=>document.getElementById('lesson-'+i).open,i);
