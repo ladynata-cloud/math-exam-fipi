@@ -45,9 +45,38 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function text(x,y,s,fill='#18352f',size=17,anchor='start'){return `<text x="${x}" y="${y}" fill="${fill}" font-family="system-ui,Arial" font-size="${size}" font-weight="650" text-anchor="${anchor}">${esc(s)}</text>`}
 function diagram(f={},research=false){const type=f.type||'sphere',R=f.R||5,d=f.d!=null?f.d:(f.r!=null?Math.sqrt(R*R-f.r*f.r):0),r=f.r!=null?f.r:Math.sqrt(Math.max(0,R*R-d*d));const cx=185,cy=150,S=108,sc=S/R;let a=`<svg viewBox="0 0 370 300" role="img" aria-label="Схема шара и его элементов"><defs><radialGradient id="glow" cx="32%" cy="27%" r="78%"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7ebdf"/></radialGradient></defs>`; const cir=`<circle cx="${cx}" cy="${cy}" r="${S}" fill="${f.solid===false?'#fff':'url(#glow)'}" stroke="#39735c" stroke-width="2.4"/>`; a+=cir;
 const line=(x1,y1,x2,y2,col='#2465a7',dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;const dot=(x,y,col='#17352f')=>`<circle cx="${x}" cy="${y}" r="4" fill="${col}"/>`;
-if(type==='section'||type==='plane'){const y=cy-d*sc,xx=cx+r*sc,xx0=cx-r*sc; if(d<=R){if(d<R){a+=`<ellipse cx="${cx}" cy="${y}" rx="${r*sc}" ry="${r*sc*.25}" fill="#a7d6f1" fill-opacity=".65" stroke="#2465a7" stroke-width="1.7"/>`;a+=line(xx0,y,xx,y,'#2465a7');}else{a+=`<line x1="45" y1="${y}" x2="325" y2="${y}" stroke="#2465a7" stroke-width="2"/>`;} a+=line(cx,cy,cx,y,'#9b5819','5 4')+line(cx,cy,xx,y,'#176b52'); if(d>0&&d<R)a+=`<path d="M${cx} ${y+10}h10v-10" fill="none" stroke="#9b5819" stroke-width="1.5"/>`;a+=dot(cx,y,'#9b5819')+dot(xx,y,'#2465a7');if(d>0){a+=text(cx-12,y-10,'H','#9b5819',14,'end');a+=text(cx-15,(cy+y)/2,f.unknown==='d'?'d = ?':(research||f.d!=null?`d = ${fmt(d)}`:'d'),'#9b5819',15,'end');}if(d<R){a+=text((cx+xx)/2,y-9,research||f.r!=null?`r = ${fmt(r)}`:'r','#2465a7',14,'middle');a+=text(xx+9,y-4,'A','#2465a7',14);}else{a+=text(cx+12,y-12,'A','#2465a7',15);}a+=text(cx+18,(cy+y)/2+23,f.R!=null?`R = ${fmt(R)}`:'R','#176b52',15);}else{const yy=20;a+=line(42,yy,330,yy,'#2465a7');a+=line(cx,cy,cx,yy,'#9b5819','5 4');a+=text(cx+10,30,`d = ${fmt(d)} > R`,'#9b5819',15);}}
+if(type==='section'||type==='plane'){
+// An axial section is a true 2D construction, not a perspective view.
+const scale=108/Math.max(R,d),radius=R*scale,y=cy-d*scale,xx=cx+r*scale,xx0=cx-r*scale;
+a=a.slice(0,-cir.length)+`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="#edf5ef" stroke="#39735c" stroke-width="2.4"/>`;
+a+=text(185,19,'Осевое сечение','#526d66',13,'middle');
+a+=line(42,y,328,y,'#2465a7');
+if(d>0){
+ a+=line(cx,cy,cx,y,'#9b5819');
+ a+=text(cx-12,(cy+y)/2,f.unknown==='d'?'d = ?':`d = ${fmt(d)}`,'#9b5819',15,'end');
+}
+if(d<R&&d>0){
+ a+=line(cx,cy,xx,y,'#176b52');
+ const corner=Math.min(10,d*scale/3,r*scale/3);
+ a+=`<path d="M${cx} ${y+corner}h${corner}v-${corner}" fill="none" stroke="#9b5819" stroke-width="1.5"/>`;
+ a+=dot(cx,y,'#9b5819')+text(cx-8,y-9,'H','#9b5819',14,'end');
+ a+=dot(xx,y,'#2465a7')+text(xx+8,y-7,'A','#2465a7',14);
+ a+=text((cx+xx)/2,y-9,research||f.r!=null?`r = ${fmt(r)}`:'r','#2465a7',14,'middle');
+ a+=text((cx+xx)/2+12,(cy+y)/2+22,f.R!=null?`R = ${fmt(R)}`:'R','#176b52',15);
+}else if(d===0){
+ a+=line(cx,cy,xx,cy,'#176b52')+dot(xx,cy,'#2465a7')+text(xx+8,cy-8,'A','#2465a7',14);
+ a+=text((cx+xx)/2,cy-12,research?`r = R = ${fmt(R)}`:'r = R','#176b52',14,'middle');
+ a+=text(cx+9,cy-29,'H = O','#9b5819',14);
+}else if(d===R){
+ a+=dot(cx,y,'#2465a7')+text(cx+10,y-8,'A','#2465a7',14);
+ a+=text(cx+12,(cy+y)/2+12,`R = ${fmt(R)}`,'#176b52',14);
+}else{
+ a+=dot(cx,y,'#9b5819')+text(cx+10,y-8,'H','#9b5819',14);
+ a+=line(cx,cy,cx+radius,cy,'#176b52')+text(cx+radius/2,cy-9,`R = ${fmt(R)}`,'#176b52',14,'middle');
+}
+}
 else if(type==='point'){const x=cx+d*sc;a+=line(cx,cy,cx+S,cy,'#176b52');a+=dot(x,cy,'#2465a7')+text(x,cy-10,'M','#2465a7',15,'middle')+text(cx+S/2,cy+23,`OM = ${d}`,'#2465a7',14,'middle')+text(cx+S-4,cy-12,`R = ${R}`,'#176b52',15,'end');}
-else{a+=`<ellipse cx="${cx}" cy="${cy}" rx="${S}" ry="28" fill="none" stroke="#7ea996" stroke-width="1.5" stroke-dasharray="5 5"/>`;if(type==='cube'){a+=`<rect x="${cx-S}" y="${cy-S}" width="${2*S}" height="${2*S}" fill="none" stroke="#2465a7" stroke-width="2.5"/>`;a+=text(cx,cy+S+23,'Ребро куба = D','#2465a7',15,'middle');}if(f.D!=null){a+=line(cx-S,cy,cx+S,cy,'#2465a7')+text(cx,cy-12,`D = ${f.D}`,'#2465a7',16,'middle');}else{a+=line(cx,cy,cx+S,cy,'#176b52')+text(cx+S/2,cy-12,f.R!=null?`R = ${fmt(R)}`:'R','#176b52',16,'middle');}}
+else{if(type!=='cube'){a+=`<path d="M${cx-S} ${cy} A${S} 28 0 0 1 ${cx+S} ${cy}" fill="none" stroke="#39735c" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M${cx-S} ${cy} A${S} 28 0 0 0 ${cx+S} ${cy}" fill="none" stroke="#39735c" stroke-width="1.5"/>`;}else{a+=text(185,19,'Осевое сечение куба и шара','#526d66',13,'middle');}if(type==='cube'){a+=`<rect x="${cx-S}" y="${cy-S}" width="${2*S}" height="${2*S}" fill="none" stroke="#2465a7" stroke-width="2.5"/>`;a+=text(cx,cy+S+23,'Ребро куба = D','#2465a7',15,'middle');}if(f.D!=null){a+=line(cx-S,cy,cx+S,cy,'#2465a7')+text(cx,cy-12,`D = ${f.D}`,'#2465a7',16,'middle');}else{a+=line(cx,cy,cx+S,cy,'#176b52')+text(cx+S/2,cy-12,f.R!=null?`R = ${fmt(R)}`:'R','#176b52',16,'middle');}}
 a+=dot(cx,cy)+text(cx-10,cy+19,'O','#18352f',14,'end');return a+'</svg>'}
 function overview(){let n=Object.values(state.records).filter(r=>r&&r.correct).length;$('fill').style.width=(n/24*100)+'%';$('progressText').textContent=`Выполнено ${n} из 24 заданий`;$('fill').parentElement.setAttribute('aria-valuenow',n);$('nav').innerHTML=modules.map((m,i)=>`<button data-m="${i}" class="${i===state.m?'active':''}" aria-current="${i===state.m?'page':'false'}"><span class="num">0${i+1}</span><span>${m.title}<small>${m.short} · ${m.tasks.filter((_,j)=>state.records[i+'-'+j]?.correct).length}/4</small></span></button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.m=+b.dataset.m;lab={R:5,d:3,solid:true};save();render()});$('researchBtn').classList.toggle('active',state.mode==='research');$('practiceBtn').classList.toggle('active',state.mode==='practice')}
 function research(){const m=modules[state.m],i=state.m;let type=i===1?'section':i===2?'plane':'sphere';$('stage').innerHTML=`<div class="label">Исследование · ${i+1} из 6</div><h2>${m.title}</h2><div class="cols"><div class="diagram"><div id="viz"></div><div class="legend">O — центр. R — радиус шара.${i===1?' H — центр сечения; r — радиус сечения.':i===2?' Синяя линия показывает секущую или касательную плоскость.':''}</div></div><div><p class="big">${m.desc}</p><div class="controls"><label for="rad">Радиус R <input type="range" id="rad" min="3" max="12" step="1" value="${lab.R}"><span class="value" id="rval"></span></label>${i===1||i===2?`<label for="distance">Расстояние d <input type="range" id="distance" min="0" max="${i===1?lab.R:lab.R+2}" step="1" value="${lab.d}"><span class="value" id="dval"></span></label>`:''}${i===0?`<button id="toggleSolid">Показать только сферу</button>`:''}</div><div id="labResult" class="formula"></div><p class="muted" id="observation"></p><button class="primary" id="startPractice">Перейти к заданиям →</button></div></div>`;
