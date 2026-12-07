@@ -1,22 +1,25 @@
 const storageKey = 'mathexam-inequalities-ege18-v1';
-const groups = {warm: warmups, match: matches};
+const groups = {warm: warmups, match: matches, extra: extraMatches};
 const activity = document.querySelector('#activity');
 const storageCaption = document.querySelector('#storage-caption');
 const guide = document.querySelector('#guide');
 
 const fresh = {
   mode: 'warm',
-  indices: {warm: 0, match: 0},
+  indices: {warm: 0, match: 0, extra: 0},
   warm: warmups.map((task) => ({
     fields: task.fields.map(() => ''), bounds: false, picked: [], solved: false,
   })),
   match: matches.map(() => ({picks: [0, 0, 0, 0], solved: false})),
+  extra: extraMatches.map(() => ({picks: [0, 0, 0, 0], solved: false})),
 };
 
 function restore() {
   try {
     const saved = localStorage.getItem(storageKey);
-    return saved ? JSON.parse(saved) : fresh;
+    if (!saved) return fresh;
+    const previous = JSON.parse(saved);
+    return {...fresh, ...previous, indices: {...fresh.indices, ...previous.indices}};
   } catch {
     return fresh;
   }
@@ -43,16 +46,24 @@ function intervalNames(points) {
   return edges.slice(0, -1).map((a, i) => `(${a}; ${edges[i + 1]})`);
 }
 
-function graph(points, chosen) {
+function graph(points, chosen, closed = []) {
   const positions = points.length === 1 ? [50] : [33, 66];
   const edges = [0, ...positions, 100];
   const readablePoints = points.map((label) =>
     label.replace(/<span class="frac"><span>([^<]+)<\/span><span>([^<]+)<\/span><\/span>/g, '$1/$2'));
-  const intervals = intervalNames(readablePoints);
-  const description = chosen.length ? `Выделено: ${chosen.map((i) => intervals[i]).join(' и ')}` : 'Промежутки пока не выбраны';
+  const labels = ['−∞', ...readablePoints, '+∞'];
+  const ranges = chosen.map((i) => {
+    const left = closed.includes(i - 1) ? '[' : '(';
+    const right = closed.includes(i) ? ']' : ')';
+    return `${left}${labels[i]}; ${labels[i + 1]}${right}`;
+  });
+  const isolated = closed.filter((i) => !chosen.includes(i) && !chosen.includes(i + 1))
+    .map((i) => `точка ${readablePoints[i]}`);
+  const selected = [...ranges, ...isolated];
+  const description = selected.length ? `Выделено: ${selected.join(' и ')}` : 'Промежутки пока не выбраны';
   const highlighted = chosen.map((i) => `<span class="segment" style="left:${edges[i]}%;right:${100 - edges[i + 1]}%"></span>`).join('');
   const markers = points.map((label, i) => `
-    <span class="point" style="left:${positions[i]}%"></span>
+    <span class="point${closed.includes(i) ? ' closed' : ''}" style="left:${positions[i]}%"></span>
     <span class="point-label" style="left:${positions[i]}%">${label}</span>`).join('');
   return `<div class="axis" role="img" aria-label="${description}"><span aria-hidden="true">
     <span class="axis-line"></span>${highlighted}${markers}</span></div>`;
@@ -109,7 +120,7 @@ function warmMarkup(task, record) {
     </section>` : ''}`;
 }
 
-function matchMarkup(task, record) {
+function matchMarkup(task, record, withEndpoints) {
   const rows = task.expressions.map((expression, i) => `
     <div class="match-row" id="match-row-${i}">
       <strong>${letters[i]}</strong>${math(expression)}
@@ -117,9 +128,9 @@ function matchMarkup(task, record) {
         <option value="0">—</option>${task.graphs.map((_, n) => `<option ${record.picks[i] === n + 1 ? 'selected' : ''} value="${n + 1}">${n + 1}</option>`).join('')}
       </select></div>
     </div>`).join('');
-  const figures = task.graphs.map(([points, chosen], i) => `
-    <div class="figure"><strong>${i + 1}</strong>${graph(points, chosen)}</div>`).join('');
-  return `<p class="instruction">Для каждой буквы выбери номер рисунка с её решением.</p>
+  const figures = task.graphs.map(([points, chosen, closed], i) => `
+    <div class="figure"><strong>${i + 1}</strong>${graph(points, chosen, closed)}</div>`).join('');
+  return `<p class="instruction">Для каждой буквы выбери номер рисунка с её решением.${withEndpoints ? ' Закрашенная точка входит в ответ, пустая — выколота.' : ''}</p>
     <div class="match-grid">
       <section><div class="column-label">Неравенства</div><div class="match-list">${rows}</div></section>
       <section class="figures"><div class="column-label">Рисунки</div><div class="match-list">${figures}</div></section>
@@ -129,23 +140,24 @@ function matchMarkup(task, record) {
 
 function explanation(mode, task) {
   return task.steps.map((step, i) => {
-    const prefix = mode === 'match' ? `<strong>${letters[i]} – ${task.key[i]}.</strong> ` : '';
+    const prefix = mode !== 'warm' ? `<strong>${letters[i]} – ${task.key[i]}.</strong> ` : '';
     return `<p>${prefix}${step}</p>`;
   }).join('');
 }
 
 function nextButton() {
   const {mode, index} = current();
-  if (mode === 'match' && index === matches.length - 1) {
-    const incomplete = [...state.warm, ...state.match].some((record) => !record.solved);
-    return incomplete ? 'К нерешённым' : 'Итог';
-  }
-  return index === groups[mode].length - 1 ? 'К соответствиям' : 'Следующее задание';
+  if (index < groups[mode].length - 1) return 'Следующее задание';
+  if (mode === 'warm') return 'К соответствиям';
+  if (mode === 'match') return 'К дополнительным заданиям';
+  const incomplete = Object.keys(groups).some((section) => state[section].some((record) => !record.solved));
+  return incomplete ? 'К нерешённым' : 'Итог';
 }
 
 function render(focus = '#task-title') {
   const {mode, index, task, record} = current();
-  const kind = mode === 'warm' ? 'Разминка' : 'Соответствие';
+  const names = {warm: 'Разминка', match: 'Соответствие', extra: 'Дополнительная практика'};
+  const kind = names[mode];
   const checkingBounds = mode === 'warm' && !record.bounds;
   activity.innerHTML = `
     <div class="layout">
@@ -154,7 +166,7 @@ function render(focus = '#task-title') {
         <p class="eyebrow">${kind} ${index + 1} из ${groups[mode].length}</p>
         <h2 id="task-title" tabindex="-1">${task.title}</h2>
         <form id="task-form" novalidate>
-          ${mode === 'warm' ? warmMarkup(task, record) : matchMarkup(task, record)}
+          ${mode === 'warm' ? warmMarkup(task, record) : matchMarkup(task, record, mode === 'extra')}
           <div class="controls">
             <button class="primary" type="submit">${checkingBounds ? 'Проверить границы' : 'Проверить ответ'}</button>
             <button class="outline" type="button" data-action="tip" aria-expanded="false" aria-controls="task-tip">Подсказка</button>
@@ -284,11 +296,12 @@ function next() {
   const {mode, index} = current();
   if (index < groups[mode].length - 1) return go(mode, index + 1);
   if (mode === 'warm') return go('match', 0);
-  for (const section of ['warm', 'match']) {
+  if (mode === 'match') return go('extra', state.indices.extra);
+  for (const section of Object.keys(groups)) {
     const remaining = state[section].findIndex((record) => !record.solved);
     if (remaining !== -1) return go(section, remaining);
   }
-  feedback('Всё готово. Решены все 6 заданий разминки и все 4 соответствия.', 'good');
+  feedback('Всё готово. Решены задания разминки, домашние соответствия и все дополнительные подборки.', 'good');
 }
 
 function togglePanel(button, panelId) {

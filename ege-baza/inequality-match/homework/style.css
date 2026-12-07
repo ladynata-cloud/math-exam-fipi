@@ -23,14 +23,14 @@ a { color: var(--dark); text-underline-offset: .2em; }
 .wrap { width: min(1050px, calc(100% - 48px)); margin-inline: auto; }
 .site-header { background: #fcfefd; border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
-.brand { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 1.22rem; letter-spacing: -.03em; font-weight: 750; }
+.brand { min-height: 44px; color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 1.22rem; letter-spacing: -.03em; font-weight: 750; }
 .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: white; font-size: 1.4rem; }
 .intro { padding: 32px 0 20px; }
 .eyebrow { color: var(--brand); font-size: .875rem; font-weight: 750; letter-spacing: .025em; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(2.2rem, 6vw, 3.35rem); line-height: 1.1; letter-spacing: -.055em; margin: 5px 0 8px; }
 .intro p, .instruction, .nav-caption, .site-footer { color: var(--muted); }
-.switch { display: flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: #e3eeea; }
+.switch { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: #e3eeea; }
 .switch button { background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 8px 13px; text-align: left; color: var(--muted); font-weight: 650; }
 .switch button[aria-pressed="true"] { color: var(--dark); background: white; border-color: var(--line); }
 .switch span { display: inline-block; margin-left: .35em; color: var(--muted); font-size: .875rem; }
@@ -130,3 +130,5 @@ dialog::backdrop { background: #102e29a6; }
   .layout > .card { grid-column: 1; grid-row: 1; }
   .layout > .rail { grid-column: 2; grid-row: 1; }
 }
+
+.point.closed { background: var(--ink); }
