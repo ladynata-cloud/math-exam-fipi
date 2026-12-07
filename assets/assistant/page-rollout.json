@@ -33,6 +33,7 @@
     "pedagogam/raboty/geo-ravenstvo-treugolnikov/index.html",
     "pedagogam/raboty/index.html",
     "pedagogam/raboty/istochniki.html",
+    "pedagogam/site-building/index.html",
     "topics/sechenie-kuba/index.html",
     "trainers/index.html",
     "trainers/long-division-claude.html",
@@ -3866,6 +3867,7 @@
     "pedagogam/raboty/geo-ravenstvo-treugolnikov/index.html": "sitemap",
     "pedagogam/raboty/index.html": "sitemap",
     "pedagogam/raboty/istochniki.html": "sitemap",
+    "pedagogam/site-building/index.html": "sitemap",
     "rounding-fresh-v8.html": "sitemap",
     "rounding.html": "sitemap",
     "school/alimov10-11/index.html": "sitemap",
@@ -7804,6 +7806,14 @@
         "pedagogam/deepseek/index.html"
       ],
       "reason": "New owner-approved DeepSeek course with exact existing navigator pair."
+    },
+    {
+      "sourceBaseSha": "4f116b6c3b7ba5b2b1661fe245a2ad212b7895b1",
+      "task": "docs/tasks/TEACHER_SITE_BUILDING_20261207.md",
+      "addedPages": [
+        "pedagogam/site-building/index.html"
+      ],
+      "reason": "New owner-approved course with exact shared public navigator and explicit public browser inventory."
     }
   ]
 }
