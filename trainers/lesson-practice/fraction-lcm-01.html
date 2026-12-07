@@ -99,7 +99,22 @@ if (finalFraction) {
 fields.forEach(f=>f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run()}}));card.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>check([b.dataset.sign]));$('hint-button').onclick=()=>{const h=$('hint'),open=h.hidden;h.hidden=!open;$('hint-button').setAttribute('aria-expanded',String(open));$('hint-button').textContent=open?'Скрыть подсказку':'Подсказка';if(open){helped=true;h.innerHTML=tip(x)}};if(focus)(fields[0]||$('step-title')).focus()}
 function progressHead(){return '<div class="top"><span>Задание '+(index+1)+' из '+TASKS.length+'</span><span>'+(done?'Решено':'Шаг '+(stage+1)+' из '+data(TASKS[index]).steps)+'</span></div><progress max="'+TASKS.length+'" value="'+completed+'" aria-label="Решено '+completed+' заданий"></progress>'}
 function finish(){card.innerHTML='<h2 tabindex="-1" id="step-title">Тренировка завершена!</h2><p class="summary">Решено: '+completed+' из '+TASKS.length+'</p><p>Без подсказок и ошибок: '+clean+' из '+TASKS.length+'</p><p class="small">Это результат текущей тренировки, а не оценка освоения всей темы.</p><div class="actions"><button type="button" class="primary" id="restart">Начать заново</button></div>';$('restart').onclick=()=>{index=stage=clean=completed=0;done=helped=wrong=false;render(true)};$('step-title').focus()}
-const groups=[['1. Найди НОК',0,4],['2. Приведи дроби к общему знаменателю и сравни',4,8],['3. Вычисли и сократи',8,12]];$('hw-list').innerHTML=groups.map(([title,start,end])=>'<h3>'+title+'</h3><ol class="hw-list">'+HOMEWORK.slice(start,end).map((t,i)=>'<li><span>'+(start+i+1)+'.</span> '+problem(t,true)+'</li>').join('')+'</ol>').join('');$('print').onclick=()=>{ $('homework').open=true;window.print()};render();
+const groups=[['1. Найди НОК',0,4],['2. Приведи дроби к общему знаменателю и сравни',4,8],['3. Вычисли и сократи',8,12]];$('hw-list').innerHTML=groups.map(([title,start,end])=>'<h3>'+title+'</h3><ol class="hw-list">'+HOMEWORK.slice(start,end).map((t,i)=>'<li><span>'+(start+i+1)+'.</span> '+problem(t,true)+'</li>').join('')+'</ol>').join('');const homework = $('homework');
+let closeHomeworkAfterPrint = false;
+window.addEventListener('beforeprint', () => {
+  if (!homework.open) {
+    closeHomeworkAfterPrint = true;
+    homework.open = true;
+  }
+});
+window.addEventListener('afterprint', () => {
+  if (closeHomeworkAfterPrint) {
+    homework.open = false;
+    closeHomeworkAfterPrint = false;
+  }
+});
+$('print').onclick = () => window.print();
+render();
 </script>
 </body>
 </html>
