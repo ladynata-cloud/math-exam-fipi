@@ -19,10 +19,10 @@ const step=(prompt,answer,hint,explanation)=>({prompt,answers:[answer],hint,expl
 const lesson=(id,title,goal,theory,tasks)=>({
  id,exam:16,title,goal,theory,prerequisites,tasks:tasks.map((task,index)=>({...task,id:id+'-'+(index+1)}))
 });
-const result=(label,answer,prompt,steps,solution)=>({
+const result=(label,answer,prompt,steps,solution,ledger)=>({
  prompt,steps,final:[{label,answers:[answer],answerFormat:'number'}],
  proof:{prompt:'Запишите календарь начислений, модель платежей и расчёт ответа.',criteria},
- solution
+ solution,ledger
 });
 
 function calendar({principal,phases,first,last,ask}){
@@ -66,7 +66,7 @@ function calendar({principal,phases,first,last,ask}){
    'Возьмите остаток после предыдущего платежа. Для первого месяца это сумма кредита.',model+' '+details),
   step(ask==='rate'?'Найдите ставку, в процентах.':'Вычислите требуемую сумму, в тысячах рублей.',wanted,
    'Сначала выделите часть платежей, которая ушла на основной долг.',finalLine)
- ],[balanceLine,model,details,finalLine]);
+ ],[balanceLine,model,details,finalLine],rows.map(r=>({before:r.before,after:r.after,interest:r.interestCents/100})));
 }
 
 // Inverse equal-principal model, approved FIPI 2027 demo, task 16 (second example).
@@ -89,7 +89,7 @@ function principalFromSelectedPayments(){
    'Сложите шесть единиц основного долга и 2% от числа долей, оставшихся перед каждым начислением.',paymentLine+' '+sumLine),
   step('Какую сумму взяли в кредит, в тысячах рублей?',principal,
    'Найдите сначала одну долю, разделив сумму платежей на найденный коэффициент.',finalLine)
- ],[calendarLine,paymentLine,sumLine,finalLine]);
+ ],[calendarLine,paymentLine,sumLine,finalLine],Array.from({length:months},(_,i)=>({before:(months-i)*share,after:(months-i-1)*share,interest:(months-i)*share*rate/100})));
 }
 
 function equalPayments({rate,base,ask}){
@@ -119,7 +119,7 @@ function equalPayments({rate,base,ask}){
    expression),
   step('Найдите сумму, которую спрашивают в условии, в тысячах рублей.',asked.answer,
    'Используйте уравнение для нулевого остатка после второго платежа.',calculation+' '+check)
- ],[description,expression,calculation,check]);
+ ],[description,expression,calculation,check],[{before:initial,after,interest:initial*rate/100},{before:after,after:0,interest:after*rate/100}]);
 }
 
 const periods=(principal,count,rate,first,last,ask)=>calendar({principal,phases:[{count,end:0,rate}],first,last,ask});
