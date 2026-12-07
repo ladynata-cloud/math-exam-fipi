@@ -83,11 +83,12 @@
   function render(focus) {
     const l=lessons.get(state.id),hash='#lesson/'+state.id;
     if(!embedded&&location.hash!==hash)history.replaceState(null,'',hash);
-    $('title').textContent=l.title;$('edition').textContent=course.authors+' · '+course.grade(l.book)+' · '+course.unit+' '+l.point+' · с. '+l.page;
+    $('title').textContent=l.title;$('edition').textContent=course.authors+' · '+course.grade(l.book)+' · '+(course.pointLabel?course.pointLabel(l):course.unit+' '+l.point)+' · с. '+l.page;
     $('aim').textContent=l.aim;$('lesson').value=l.id;$('back').href='../../school/index.html#book/source-'+l.book;
     $('source').href=course.source(l.book,l.page);
     $('related').href=external[l.related]?'../../ege-profil/start/index.html#lesson/'+l.related:'../../school/index.html#lesson/'+l.related;
-    $('board').hidden=embedded;$('board').href='../trainer-board.html?trainer='+encodeURIComponent(embeddedPath(l.id));
+    const board=$('board');
+    if(board){board.hidden=embedded;board.href='../trainer-board.html?trainer='+encodeURIComponent(embeddedPath(l.id));}
     for(const id of ['related','source','back'])$(id).target=embedded?'_blank':'_self';
     const w=$('work');
     if(state.stage==='learn')w.innerHTML='<section class="panel"><h2 tabindex="-1">Как это устроено</h2>'+'<p>'+escape(l.rule)+'</p><label id="model-label" for="model">Пример модели № '+(state.model+1)+'</label><input type="range" min="0" max="6" value="'+state.model+'" id="model"><div id="worked-data">'+workedData(l)+'</div>'+button('practice','Попробовать на новых данных')+'</section>';
@@ -144,7 +145,7 @@
     save();render(action==='hint'?'answer':'question');
   });
   move(location.hash.split('/')[1]);
-  if(embedded&&location.origin!=='null')bridge=window.MathExamBoard.register({id:course.trainerId,version:'1.0.0',stateSchemaVersion:1,parentOrigin:location.origin,getState:()=>pack(state),applyState:next=>{
+  if(embedded&&location.origin!=='null'&&window.MathExamBoard)bridge=window.MathExamBoard.register({id:course.trainerId,version:'1.0.0',stateSchemaVersion:1,parentOrigin:location.origin,getState:()=>pack(state),applyState:next=>{
     if(!valid(next))throw Error('Некорректная учебная сессия');
     state=pack(next);render();
   }});
