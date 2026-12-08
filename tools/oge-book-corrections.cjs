@@ -98,6 +98,13 @@ function restoreAreaBankBytes(source) {
 }
 
 function restorePercentPartScript(source) {
+  // PR #1003: exact inverse of the reviewed copy-result fallback only.
+  // Existing full-document and inline-engine receipts below remain unchanged.
+  const copyBefore = "function copyResult(){const l=state.lastCheck;if(!l)return;\n  const txt=TITLE+' — проверка: '+l.score+' из '+l.total+', '+l.at;\n  const done=()=>{$('copy-note').textContent='Скопировано.'};\n  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>{});\n  else{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();\n    try{document.execCommand('copy');done()}catch(e){}a.remove()}}\n\n";
+  const copyAfter = "async function copyResult(){const l=state.lastCheck;if(!l)return;\n  const txt=TITLE+' — проверка: '+l.score+' из '+l.total+', '+l.at;\n  const note=$('copy-note');\n  note.textContent='';\n  try{\n    if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){\n      await navigator.clipboard.writeText(txt);\n      note.textContent='Скопировано.';return;\n    }\n  }catch(e){}\n  let a=null,copied=false;\n  try{\n    a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();\n    copied=document.execCommand('copy')===true;\n  }catch(e){}finally{if(a)a.remove()}\n  note.textContent=copied?'Скопировано.':'Автоматическое копирование недоступно. Выделите и скопируйте результат: '+txt;\n}\n\n";
+  assert.equal(source.split(copyAfter).length, 2, 'one exact reviewed copy-result fallback');
+  assert.equal(source.includes(copyBefore), false, 'defective copy-result routine must be absent');
+  source = source.replace(copyAfter, () => copyBefore);
   const fragments = [
       ['if(task.partIntro)state.partIntroDone=true;', ''],
       [`  const entryParams=new URLSearchParams(location.search);
