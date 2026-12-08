@@ -51,14 +51,14 @@ async function same(a,b){
   let a=await ready(teacher),b=await ready(pupil);
   assert.equal(await a.evaluate(()=>C.length),44);
   const proof=await a.evaluate(()=>C.findIndex(c=>c.steps.length>0));
-  await click(a,'card',proof);await same(a,b);
+  await click(a,'card',await a.evaluate(i=>C.findIndex(c=>c.n===C[i].n),proof));await a.locator('#pick').selectOption(String(proof));await same(a,b);
   await a.locator('#rot').fill('90');await same(a,b);
   await click(a,'tab','practice');await same(a,b);
   const correct=await a.evaluate(()=>run.opts.indexOf(C[current].opts[0]));
   await click(a,'practice-answer',correct);await same(a,b);
   await click(a,'practice-next');await same(a,b);
   await click(a,'hint');await same(a,b);
-  await click(a,'tab','oral');await a.locator('#oralDraft').fill('A ∈ α; <текст>');await same(a,b);
+  await click(a,'tab','oral');await a.locator('#oralDraft').fill('A ∈ α; <test>');await same(a,b);
   await click(a,'oral-reveal');await same(a,b);
   await click(a,'mode','quiz');await click(a,'quiz-start','all');await same(a,b);
   await click(a,'quiz-answer',0);await same(a,b);await click(a,'quiz-next');await same(a,b);
