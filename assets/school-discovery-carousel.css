@@ -86,3 +86,45 @@
 #mx-discover .pct-adjust {min-width:46px}
 #mx-discover #numZero {transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){#mx-discover #numZero {transition:none}}
+
+/* Compact first-screen discovery card. The original full gallery is unchanged. */
+.picker-sample:has(#mx-discover.mx-inline) {
+  background: linear-gradient(145deg,#f5faf4,#eaf4ee);
+  padding: clamp(.75rem,1.5vw,1.15rem);
+  box-shadow: 0 8px 26px #193d3410;
+  min-width: 0;
+}
+.home-picker .picker-sample #sample-title {
+  font: 700 .83rem/1.25 system-ui,sans-serif;
+  color: #426653;
+  letter-spacing: .025em;
+  margin: 0 0 .4rem;
+}
+#picker-discovery-fallback[hidden] {display:none!important}
+#picker-discovery-fallback svg {display:block;max-width:100%;height:auto}
+#picker-discovery-fallback h3 {margin:.3rem 0;font-size:1.15rem}
+#sample-action {scroll-margin-top: 6rem}
+#mx-discover.mx-inline .mx-nav {justify-content:space-between;gap:8px;margin:0 0 5px}
+#mx-discover.mx-inline .mx-counter {order:1;font-size:.78rem}
+#mx-discover.mx-inline .mx-arrow {position:static;transform:none;width:44px;flex:0 0 44px;min-height:44px;height:44px;z-index:auto}
+#mx-discover.mx-inline #mx-prev {order:0}
+#mx-discover.mx-inline #mx-next {order:2}
+#mx-discover.mx-inline .mx-arrow span {width:34px;height:34px;font-size:26px}
+#mx-discover.mx-inline .scene {gap:6px;min-height:0}
+#mx-discover.mx-inline .meta {font-size:12px}
+#mx-discover.mx-inline .scene h3 {font:700 clamp(1.1rem,1.8vw,1.4rem)/1.2 "PT Serif",Georgia,serif;letter-spacing:0}
+#mx-discover.mx-inline .prompt {font-size:.88rem;line-height:1.35}
+#mx-discover.mx-inline #balance .prompt {display:none} /* repeated in live feedback */
+#mx-discover.mx-inline .viz {min-height:0;padding:4px 8px;background:#fffef9;border:1px solid #d6e4d8}
+#mx-discover.mx-inline .viz svg {max-height:178px;width:100%}
+#mx-discover.mx-inline .controls {margin-top:0;gap:5px}
+#mx-discover.mx-inline .controls button {font-size:.84rem;padding:6px 9px}
+#mx-discover.mx-inline .result {font-size:.86rem;line-height:1.35;min-height:44px;padding:7px 9px}
+#mx-discover.mx-inline .mx-practice, #mx-discover.mx-inline .mx-ask {min-height:44px;font-size:.85rem;margin:0}
+#mx-discover.mx-inline .pct-board {width:min(100%,145px)}
+#mx-discover.mx-inline .pct-body {gap:8px}
+#mx-discover.mx-inline .pct-stats {gap:5px;font-size:12px}
+@media(max-width:760px){
+  #mx-discover.mx-inline .scene h3 {font-size:1.3rem}
+  #mx-discover.mx-inline .viz svg {max-height:200px}
+}

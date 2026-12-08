@@ -162,7 +162,8 @@ function show(next,announce=true){
   index=(next+panels.length)%panels.length;
   panels.forEach((panel,i)=>{panel.hidden=i!==index;});
   const visual=panels[index].querySelector('.viz');
-  visual.append(prev,nextArrow);
+  const navigation = root.classList.contains('mx-inline') ? root.querySelector('.mx-nav') : visual;
+  if (prev.parentElement !== navigation || nextArrow.parentElement !== navigation) navigation.append(prev,nextArrow);
   if(focused===prev||focused===nextArrow)focused.focus({preventScroll:true});
   current.textContent=String(index+1);
   if(announce)announcement.textContent='Открытие '+(index+1)+' из '+panels.length+': '+panels[index].querySelector('h3').textContent;
@@ -204,4 +205,38 @@ title.innerHTML='Не заучивай.<br><em>Открой сам.</em>';
 hero.querySelector('.mx-intro').hidden=false;
 root.hidden=false;
 hero.classList.add('mx-carousel-ready');
+
+// The same ten live models appear in the first-screen card. Shared gallery URLs
+// remain valid: move the existing DOM, never clone IDs or reset learner progress.
+const slot = document.getElementById('picker-discovery-slot');
+const fallback = document.getElementById('picker-discovery-fallback');
+const originalParent = root.parentElement;
+const originalNext = root.nextSibling;
+const inlineLink = document.querySelector('.picker-more .examples-link');
+if (slot && fallback && inlineLink) {
+  function placeDiscovery() {
+    const target = document.getElementById(location.hash.slice(1));
+    const galleryRoute = location.hash === '#school-discovery' ||
+      !!(target && (hero.contains(target) || root.contains(target)));
+    const inline = !galleryRoute;
+    const destination = inline ? slot : originalParent;
+    if (root.parentElement !== destination) {
+      if (inline) slot.append(root);
+      else originalParent.insertBefore(root, originalNext);
+    }
+    root.classList.toggle('mx-inline', inline);
+    fallback.hidden = inline;
+    show(index, false);
+  }
+  window.addEventListener('hashchange', placeDiscovery);
+  placeDiscovery();
+  inlineLink.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+        event.metaKey || event.altKey || event.shiftKey || !root.classList.contains('mx-inline')) return;
+    event.preventDefault();
+    show(index + 1);
+    nextArrow.focus({preventScroll:true});
+    root.scrollIntoView({block:'nearest',behavior:'auto'});
+  });
+}
 })();
