@@ -60,7 +60,27 @@ async function testSpeech(browser,origin){
   }
   assert.equal(await p.evaluate(()=>__speech.spoken.length),44);
   assert.equal(await p.evaluate(()=>JSON.stringify(saved.cards)),baseline);
+
+  // Source audit: original numbering and steps remain stable; the picture
+  // for both §9 cards uses one original line and one auxiliary through M.
+  const audit=await p.evaluate(()=>{
+   const get=id=>C.find(c=>c.id===id);
+   return {theory:C.filter(c=>c.n>0).length,refs:C.filter(c=>c.n>0).every(c=>c.source.includes('2024')&&c.source.includes('с. ')),steps:C.reduce((n,c)=>n+c.steps.length,0),questions:extra.length,proof:get('3.2').proofText.join(' '),foot:get('9.4').source,parallel:get('9.1').meaning,angleIds:['9.2','9.3'].map(id=>C.indexOf(get(id)))}
+  });
+  assert.equal(audit.theory,34);assert.equal(audit.refs,true);assert.equal(audit.steps,62);assert.equal(audit.questions,66);
+  assert.match(audit.proof,/предыдущей теореме/);assert.match(audit.foot,/сноска к задаче №43/);assert.doesNotMatch(audit.parallel,/принимают 0/);
+  for(const i of audit.angleIds){
+   await p.locator('#pick').selectOption(String(i));
+   assert.match(await p.locator('.statement').textContent(),/параллельную другой|параллельную второй/);
+   assert.match(await p.locator('#diagLegend').textContent(),/M лежит на b/);
+   assert.equal(await p.locator('#diagram [data-angle-mark="phi"]').count(),1);
+   assert.equal(await p.locator('#diagram line').count(),3);
+   await p.locator('[data-speech-rate="0.9"]').click();
+   assert.equal(await p.evaluate(()=>__speech.spoken.at(-1).text),await p.locator('.statement').textContent());
+   await p.locator('[data-speech-stop]').click();
+  }
   await p.locator('#pick').selectOption('0');
+
   await p.locator('[data-speech-rate="0.72"]').click();
   assert.equal(await p.evaluate(()=>__speech.spoken.at(-1).rate),0.72);
   const before=await p.evaluate(()=>__speech.cancels);
