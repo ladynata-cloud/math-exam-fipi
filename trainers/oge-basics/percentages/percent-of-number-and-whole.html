@@ -531,12 +531,23 @@ function finishCheck(){let ok=0;const per={};
   const weak=Object.entries(per).filter(([k,v])=>v.ok<v.n).map(([k])=>SKILLS[k].label);
   $('r-weak').textContent=weak.length?'Стоит вернуться в тренировку: '+weak.join(', ')+'.':'Все навыки темы отработаны.';
   $('copy-note').textContent=''}
-function copyResult(){const l=state.lastCheck;if(!l)return;
+async function copyResult(){const l=state.lastCheck;if(!l)return;
   const txt=TITLE+' — проверка: '+l.score+' из '+l.total+', '+l.at;
-  const done=()=>{$('copy-note').textContent='Скопировано.'};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>{});
-  else{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();
-    try{document.execCommand('copy');done()}catch(e){}a.remove()}}
+  const note=$('copy-note');
+  note.textContent='';
+  try{
+    if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+      await navigator.clipboard.writeText(txt);
+      note.textContent='Скопировано.';return;
+    }
+  }catch(e){}
+  let a=null,copied=false;
+  try{
+    a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();
+    copied=document.execCommand('copy')===true;
+  }catch(e){}finally{if(a)a.remove()}
+  note.textContent=copied?'Скопировано.':'Автоматическое копирование недоступно. Выделите и скопируйте результат: '+txt;
+}
 
 function boot(){document.title=TITLE+' · Математический ликбез';
   $('doc-title').textContent=TITLE;$('doc-sub').textContent=SUBTITLE;

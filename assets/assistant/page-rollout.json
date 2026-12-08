@@ -3074,9 +3074,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/percent-of-number-and-whole.html": {
-      "beforeSha256": "7cd7306e4232c531428ff8519505bd40da3934169179b39b7a75ef56440faf39",
-      "afterSha256": "5524be9c4a9e33f9219f2690915fed205c2abb056279fca2b19ccfdd701ae791",
-      "placement": "before-head-close"
+      "beforeSha256": "631f41f175ac810801b6310f6b71b2becf7b5a23efc56597244a967cc9a43c19",
+      "afterSha256": "98c2f8b9c746f86fdc427937348a99be0a4528457178de020db698700c155670",
+      "placement": "before-head-close",
+      "sourceSha": "894ed9fa3d9cb1adc175e233836d88196c814fb3"
     },
     "trainers/oge-basics/percentages/proportion.html": {
       "beforeSha256": "2938c06f68671499e48c2b84d0f061927d8e550a5aad2ccb13d2935871b4c0ff",
@@ -7623,6 +7624,22 @@
       },
       "reason": "Owner-requested direct exam entry in the existing course menu only; preserve original teaching and mobile header, and rebuild the generated standalone page.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "894ed9fa3d9cb1adc175e233836d88196c814fb3",
+      "task": "docs/tasks/GROWTH_850_PERCENT_COPY_20261208.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-of-number-and-whole.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7cd7306e4232c531428ff8519505bd40da3934169179b39b7a75ef56440faf39",
+        "afterSha256": "5524be9c4a9e33f9219f2690915fed205c2abb056279fca2b19ccfdd701ae791",
+        "placement": "before-head-close",
+        "sourceSha": "3ddd37d34e695bca9047f26191ecf73749638767"
+      },
+      "reason": "Bind the exact reviewed copyResult failure fallback to the committed percent trainer source; historical binding retained.",
+      "bindingScope": "Only this page; global base, shared navigator includes, historical fixtures and other bindings unchanged."
     }
   ],
   "coverageUpdates": [
