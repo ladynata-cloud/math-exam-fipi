@@ -10,6 +10,65 @@ async function frame(page){await page.waitForFunction(()=>document.querySelector
 const state=f=>f.evaluate(()=>getBoardTrainerState());
 async function same(a,b){const expected=await state(a);await b.waitForFunction(v=>JSON.stringify(getBoardTrainerState())===JSON.stringify(v),expected);const visible=f=>f.evaluate(()=>({content:document.querySelector("#content").innerText,inputs:[...document.querySelectorAll("[data-edit]")].map(e=>e.value)}));assert.deepEqual(await visible(a),await visible(b));}
 async function action(a,b,run){const before=JSON.stringify(await state(a));await run();await a.waitForFunction(v=>JSON.stringify(getBoardTrainerState())!==v,before);await same(a,b);}
+
+// Native Chromium geometry, rather than only comparing formula text.
+async function testMathLayout(page,origin,pathName){
+ for(const width of [1280,390]){
+  await page.setViewportSize({width,height:900});
+  await page.goto(origin+pathName);
+  const stats=await page.evaluate(()=>{
+   const fail=[],measure=(el)=>el.getBoundingClientRect();
+   function lastBase(script){
+    const n=script.previousSibling;
+    if(n?.nodeType!==Node.TEXT_NODE)return null;
+    const i=n.textContent.trimEnd().length-1;if(i<0)return null;
+    const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);return r.getBoundingClientRect();
+   }
+   let powers=0,lower=0,pairs=0,roots=0,questions=0;
+   for(let i=0;i<DATA.length;i++)for(let v=0;v<3;v++){
+    S.index=i;S.variants[i]=v;S.learn={};S.mode='learn';showHint=false;render();
+    const root=document.querySelector('.mathbox'),box=measure(root);questions++;
+    const tag='№'+(i+1)+' / '+v+' / '+innerWidth;
+    const check=(ok,what)=>{if(!ok)fail.push(tag+': '+what)};
+    const template=document.createElement('template');template.innerHTML=DATA[i].variants[v].q;
+    check(root.textContent===template.content.textContent,'formula text changed');
+    for(const exponent of root.querySelectorAll('sup:has(.frac)')){
+     const base=lastBase(exponent),r=measure(exponent);
+     powers++;
+     check(!!base,'no preceding base');
+     if(base){check(r.top<base.top-base.height*.1,'compound power not raised');check(r.bottom<=base.top+base.height*.55,'compound power overlaps base baseline');}
+     check(r.top>=box.top&&r.bottom<=box.bottom,'exponent clipped');
+     for(const f of exponent.querySelectorAll('.frac')){const a=measure(f.firstElementChild),z=measure(f.lastElementChild);check(a.bottom<=z.top+1,'fraction not vertical');}
+    }
+    for(const sub of root.querySelectorAll('sub:has(.frac)')){
+     lower++;const r=measure(sub);
+     check(r.top>=box.top&&r.bottom<=box.bottom,'fractional logarithm base clipped');
+     if(!sub.closest('.log-scripts')){const base=lastBase(sub);if(base)check(r.bottom>base.bottom,'fractional base not lowered');}
+    }
+    for(const pair of root.querySelectorAll('.log-scripts')){
+     pairs++;const a=measure(pair.firstElementChild),z=measure(pair.lastElementChild);
+     check(Math.abs(a.left-z.left)<1,'log upper and lower indices not aligned');
+     check(a.bottom<=z.top+1,'log indices overlap');
+    }
+    for(const index of root.querySelectorAll('.radical>sup')){
+     roots++;const a=measure(index),z=measure(index.parentElement.lastElementChild);
+     check(a.top<z.top+z.height*.4,'root index not raised');
+    }
+   }
+   return {fail,powers,lower,pairs,roots,questions};
+  });
+  assert.equal(stats.questions,72);assert.equal(stats.powers,9);assert.ok(stats.lower>=4);assert.equal(stats.pairs,3);assert.equal(stats.roots,3);
+  assert.deepEqual(stats.fail,[]);
+ }
+ await page.setViewportSize({width:1280,height:900});await page.goto(origin+pathName);
+ await page.evaluate(()=>{S=initial();go(8)});
+ await page.locator('[data-edit=number]').fill('2');await page.locator('#checkStep').click();assert.match(await page.locator('#stepFeedback').innerText(),/Верно/);
+ await page.locator('[data-act=advance]').click();await page.locator('[data-edit=number]').fill('1');await page.locator('#checkStep').click();assert.match(await page.locator('#stepFeedback').innerText(),/Верно/);
+ await page.locator('[data-act=advance]').click();await page.locator('[data-edit=number]').fill('10');await page.locator('#checkStep').click();assert.match(await page.locator('#stepFeedback').innerText(),/Верно/);
+ await page.locator('[data-act=advance]').click();await page.locator('[data-edit=number]').fill('10');await page.locator('#checkStep').click();assert.match(await page.locator('#stepFeedback').innerText(),/Верно/);
+ console.log('COLLEGE_MATH_LAYOUT_OK: 72 variants at two widths, compound powers, fractional log bases, aligned log indices, root indices, exercise 9A answers');
+}
+
 (async()=>{try{
  await new Promise(r=>site.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+site.address().port;
  const probe=net.createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));const port=probe.address().port;await new Promise(r=>probe.close(r));
@@ -54,5 +113,6 @@ async function action(a,b,run){const before=JSON.stringify(await state(a));await
  // The unchanged autonomous path still checks the exact first step and saves it.
  const solo=await browser.newContext();const own=await solo.newPage();own.on('pageerror',e=>errors.push(e.message));
  await own.goto(origin+pathName);await own.locator('[data-edit=number]').fill('64');await own.locator('#checkStep').click();assert.match(await own.locator('#stepFeedback').innerText(),/Верно/);await own.reload();assert.match(await own.locator('#stepFeedback').innerText(),/Верно/);
+ await testMathLayout(own,origin,pathName);
  assert.deepEqual(errors,[]);console.log('COLLEGE_EXAM_BOARD_OK: actual board, drafts, incorrect and correct checks, hints, fractions, variant return, handoff, late join, reload and separate personal storage');
 }finally{if(browser)await browser.close();if(child)child.kill();await new Promise(r=>site.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});
