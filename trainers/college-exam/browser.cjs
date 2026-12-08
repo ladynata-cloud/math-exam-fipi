@@ -40,6 +40,7 @@ async function action(a,b,run){const before=JSON.stringify(await state(a));await
  await action(a,b,()=>a.locator('[data-variant="1"]').click());
  await action(a,b,()=>a.locator('[data-variant="0"]').click());assert.equal((await state(b)).learn['0:0'].step,2);
  await teacher.locator('#boardControlToggle').click();await student.waitForFunction(()=>canWrite());
+ if(!await b.locator('.navitem').nth(13).isVisible())await b.locator('#toggleNav').click();
  await action(b,a,()=>b.locator('.navitem').nth(13).click());
  await action(b,a,()=>b.locator('[data-variant="2"]').click());
  await action(b,a,()=>b.locator('[data-edit]').first().fill('2'));
