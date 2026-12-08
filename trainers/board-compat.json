@@ -3,6 +3,20 @@
   "schemaVersion": 1,
   "trainers": [
     {
+      "trainerId": "atanasyan-theory-2-10",
+      "file": "trainers/atanasyan-theory-2-10.html",
+      "title": "Атанасян · 10 класс · зачёт по теории, пункты 2–10",
+      "group": "Стереометрия",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Общее состояние карточки, чертежа, доказательства, теста, устного черновика и билета. Личный прогресс изолирован."
+    },
+    {
       "trainerId": "negative-numbers-line",
       "file": "trainers/negative-numbers-line.html",
       "title": "Числовая прямая / отрицательные числа",
