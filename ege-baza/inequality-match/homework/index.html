@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Тренажёр MathExam по неравенствам. Разминка, задания на соответствие и шпаргалки.">
+  <title>Неравенства · ЕГЭ база · MathExam</title>
+  <link rel="canonical" href="https://mathexam.space/ege-baza/inequality-match/homework/">
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="tasks.js?v=2" defer></script>
+  <script src="extra.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="/" target="_self" data-mathexam-home-link><span class="brand-mark" aria-hidden="true">≤</span> MathExam</a>
+    <button class="outline" id="open-guide" type="button">Шпаргалка</button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div class="eyebrow">ЕГЭ база · № 18</div>
+      <h1>Неравенства</h1>
+      <p>Логарифмы, степени и метод интервалов</p>
+    </div>
+    <div class="switch" aria-label="Разделы тренажёра">
+      <button id="warm-tab" type="button" data-mode="warm">Разминка <span id="warm-count"></span></button>
+      <button id="match-tab" type="button" data-mode="match">Соответствия <span id="match-count"></span></button>
+      <button id="extra-tab" type="button" data-mode="extra">Ещё задачи <span id="extra-count"></span></button>
+    </div>
+    <div id="activity"></div>
+    <noscript><p>Для проверки ответов включи JavaScript. Шпаргалку можно открыть отдельно.</p></noscript>
+    <footer class="site-footer">
+      <a href="../">К уроку № 18</a>
+      <a href="shpargalki-ege18.pdf" target="_blank" rel="noopener">Шпаргалки · PDF</a>
+      <a href="domashnyaya-rabota-ege18.pdf" target="_blank" rel="noopener">Домашняя работа · PDF</a>
+      <span id="storage-caption">Прогресс хранится в этом браузере</span>
+    </footer>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-body">
+      <div class="dialog-head"><h2 id="guide-title">Шпаргалка</h2><button type="button" class="outline" id="close-guide">Закрыть</button></div>
+      <section><h3>Логарифмы</h3><ol>
+        <li>Запиши ОДЗ. Аргумент логарифма должен быть больше нуля.</li>
+        <li>Возведи основание в степень, которая стоит справа. Если основание больше 1, знак неравенства сохраняется. Если оно между 0 и 1, знак меняется.</li>
+        <li>Возьми пересечение с ОДЗ.</li>
+      </ol></section>
+      <section><h3>Степени</h3><ol>
+        <li>Запиши обе части как степени с одинаковым основанием.</li>
+        <li>Сравни показатели тем же знаком при основании больше 1. При основании между 0 и 1 поменяй знак.</li>
+        <li>Если делишь обе части на отрицательное число, поменяй знак неравенства.</li>
+      </ol></section>
+      <section><h3>Метод интервалов</h3><ol>
+        <li>Отметь нули числителя, знаменателя или множителей. Нули знаменателя всегда исключаются.</li>
+        <li>Проверь знак на каждом промежутке, подставив удобное число. Квадрат положителен по обе стороны от его нуля.</li>
+        <li>Для &gt; 0 возьми интервалы со знаком «+», для &lt; 0 — со знаком «−». При ≤ и ≥ закрась нули выражения, которые входят в ОДЗ. При строгом неравенстве оставь точки пустыми.</li>
+      </ol></section>
+      <a href="shpargalki-ege18.pdf" target="_blank" rel="noopener">Открыть печатную шпаргалку</a>
+    </div>
+  </dialog>
+</body>
+</html>
