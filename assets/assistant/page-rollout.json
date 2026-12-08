@@ -2320,10 +2320,10 @@
       "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/index.html": {
-      "beforeSha256": "0487d4709a4df979876b962a436befae891424b3a961f5695cf93415f121f3a0",
-      "afterSha256": "69aecef55fcb12b3255e2481e260c6fb47464cdb2f37b7e527dab88034bb34e4",
+      "beforeSha256": "2981bbc1cd3a2eaf55235759ef652327483960904eb6ea4ac2f968b64478a338",
+      "afterSha256": "b429fb8e5b561687f4154f3ebed8a2c3be8d4a8d03383cd37071268de9bc8555",
       "placement": "before-head-close",
-      "sourceSha": "a063e8a62817bbea594089453d28d24551b37371"
+      "sourceSha": "aac716122960ca981208eeeea4199f8666e8fa24"
     },
     "stereo-course/merzlyak-10-base/index.html": {
       "beforeSha256": "5ec4467e0bffdc283921d9bc2aac8449f549474b77be4f7fbba7d29289758cfb",
@@ -7606,6 +7606,22 @@
         "sourceSha": "896da49ea079cfa213fd2a064dd45843cf233dc3"
       },
       "reason": "Owner-approved new course entry only; retain exact navigator includes and all other source bytes.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "a063e8a62817bbea594089453d28d24551b37371",
+      "sourceBaseSha": "aac716122960ca981208eeeea4199f8666e8fa24",
+      "task": "PR #998",
+      "changedPaths": [
+        "stereo-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0487d4709a4df979876b962a436befae891424b3a961f5695cf93415f121f3a0",
+        "afterSha256": "69aecef55fcb12b3255e2481e260c6fb47464cdb2f37b7e527dab88034bb34e4",
+        "placement": "before-head-close",
+        "sourceSha": "a063e8a62817bbea594089453d28d24551b37371"
+      },
+      "reason": "Owner-requested direct exam entry in the existing course menu only; preserve original teaching and mobile header, and rebuild the generated standalone page.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
