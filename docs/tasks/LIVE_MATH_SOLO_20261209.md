@@ -15,3 +15,6 @@ Local Chromium set_content testing on exact HTML: 15/15 proportions answers, wro
 
 ## Risk/rollback
 Static standalone experiment. Revert this additive commit if needed. No existing URL changes or storage migrations. No student names or personal links. Cabinet assignment requires authorized administrative session outside this repository.
+
+## Navigation CI correction
+First candidate failed 4 shards of public-home coverage because all nine learning pages lacked the required direct same-tab home anchor. Added exactly one `data-mathexam-home-link` per page with the canonical absolute homepage URL, `_self`, minimum 44px touch height, plus a link back to the game index on the eight game pages. The old offline-only status on game lab 2 is corrected for the public copy. Compared every inline script before and after the edit: unchanged. Static checks of anchors and navigation targets passed on nine pages; new full CI and browser layout checks pending. No existing public pages or test files changed. No claim of publication or board/cabinet integration.
