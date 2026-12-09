@@ -55,9 +55,13 @@ async function action(a,b,run){const before=JSON.stringify(await state(a));await
   assert.equal(C.completed(await state(reader)),i+1);
   await action(writer,reader,()=>writer.locator('#next').click());
   if(i===7){
-   const saved=await state(a);await student.reload();b=await frame(student);
+   const saved=await state(a);
+   // Disconnect fully before rejoining so a new socket cannot race the old socket's disconnect.
+   await student.goto('about:blank');
    // The server returns control to the teacher when the last student socket disconnects.
-   await Promise.all([teacher.waitForFunction(()=>canWrite()),student.waitForFunction(()=>!canWrite())]);
+   await teacher.waitForFunction(()=>canWrite());
+   await student.goto(invitation);b=await frame(student);
+   await student.waitForFunction(()=>!canWrite());
    await same(a,b);assert.deepEqual(await state(b),saved);
    await teacher.locator('#boardControlToggle').click();
    await Promise.all([student.waitForFunction(()=>canWrite()),teacher.waitForFunction(()=>!canWrite())]);
