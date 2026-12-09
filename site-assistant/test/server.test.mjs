@@ -82,8 +82,14 @@ test('the trainer responds to digit and remainder attempts without completing th
   assert.match(simple.reply,/группа — это 14.*8 таких групп/u);
   const low = await ok('mathexam','А такая цифра влезает?',{...digit,attempt:2});
   assert.match(low.reply,/2 × 14/u);
-  const place = await ok('mathexam','Можно сносить следующую?',{...digit,partial:3,attempt:undefined,quotientStarted:true,placeExponent:-2});
-  assert.match(place.reply,/Запиши 0 в разряде сотых/u);
+  const position = {...digit,partial:3,attempt:undefined,quotientStarted:true,placeExponent:-2};
+  const place = await ok('mathexam','Можно сносить следующую?',position);
+  assert.match(place.reply,/Сколько целых групп.*в разряде сотых/u);
+  assert.doesNotMatch(place.reply,/0|н[оу]ль|группы нет/iu);
+  const chosen = await ok('mathexam','0',position,place.state);
+  assert.match(chosen.reply,/Верно.*свою цифру в разряде сотых/u);
+  const changed = await ok('mathexam','0',{...position,partial:16},place.state);
+  assert.doesNotMatch(changed.reply,/Верно/u);
   const verify = await ok('mathexam','Получилось 11 с остатком 2. Проверяю?',{surface:'division',step:'verify',divisor:7,dividend:'79'});
   assert.match(verify.reply,/11 на 7/u);
   assert.doesNotMatch(verify.reply,/прибавь|сравни|77|79/u);

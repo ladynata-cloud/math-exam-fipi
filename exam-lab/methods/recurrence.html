@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как посчитать способы по последнему ходу · MathExam</title>
+<meta name="description" content="Рекуррентный подсчёт для школьников. От фишки на дорожке до разбиений на нечётные части и маршрутов с возвращением. Интерактивный курс с десятью этапами и задачей на перенос.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/recurrence.html">
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<style>
+:root {
+  color-scheme: light;
+  --text: #152a30;
+  --muted: #415b5e;
+  --accent: #106b64;
+  --line: #c3d6d3;
+  --paper: #fffefa;
+  --bg: #edf3f1;
+  --warm: #a64b18;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  font:
+    18px/1.53 system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+header,
+main,
+footer {
+  max-width: 64rem;
+  margin: auto;
+  padding: 0.85rem clamp(0.8rem, 4vw, 2.1rem);
+}
+nav,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  flex-wrap: wrap;
+}
+a {
+  color: #0a605a;
+  text-underline-offset: 0.2em;
+}
+a,
+summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  min-height: 44px;
+}
+button {
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  background: white;
+  padding: 0.48rem 0.9rem;
+  cursor: pointer;
+}
+button.primary {
+  color: white;
+  background: var(--accent);
+  font-weight: 680;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+input,
+textarea,
+select {
+  border: 1px solid #799895;
+  border-radius: 0.45rem;
+  background: white;
+  padding: 0.45rem 0.65rem;
+  max-width: 100%;
+}
+input:not([type='range']),
+textarea {
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 1.12rem;
+}
+textarea {
+  min-height: 4.7rem;
+}
+label {
+  display: block;
+  font-weight: 650;
+}
+small,
+.muted {
+  color: var(--muted);
+}
+h1 {
+  font-size: clamp(2rem, 4.8vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0.55rem 0 1rem;
+}
+h2 {
+  font-size: clamp(1.42rem, 3.8vw, 2.05rem);
+  line-height: 1.2;
+  margin: 0.2rem 0 0.65rem;
+}
+h3 {
+  font-size: 1.18rem;
+  margin: 0 0 0.45rem;
+}
+p {
+  margin: 0.48rem 0;
+}
+.picker {
+  display: flex;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.picker select {
+  width: min(100%, 26rem);
+}
+article {
+  margin: 0.9rem 0;
+  padding: clamp(0.85rem, 3vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--paper);
+}
+.statement {
+  max-width: 39rem;
+}
+.formula {
+  font:
+    clamp(1.35rem, 4.4vw, 1.9rem) / 1.44 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+  margin: 0.85rem 0;
+}
+.formula sup {
+  font-size: 0.66em;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+.trial {
+  background: #e8f4ef;
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.85rem;
+}
+.trial svg {
+  width: 100%;
+  height: auto;
+  max-height: 210px;
+  display: block;
+}
+.trial input {
+  width: 100%;
+  accent-color: var(--accent);
+  padding: 0;
+  min-height: 44px;
+}
+.math {
+  font-family: Georgia, serif;
+  font-size: 1.14em;
+}
+.fields {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0.75rem 0;
+  max-width: 38rem;
+}
+.note {
+  border-left: 4px solid var(--accent);
+  padding: 0.35rem 0.7rem;
+  background: #edf5ee;
+  max-width: 41rem;
+}
+.note.error {
+  border-color: var(--warm);
+  background: #fff0dd;
+}
+.feedback:empty {
+  display: none;
+}
+.actions {
+  margin-top: 0.8rem;
+}
+.extras {
+  margin-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+summary {
+  cursor: pointer;
+  color: #125951;
+  font-weight: 700;
+}
+details p {
+  max-width: 40rem;
+}
+#micro {
+  padding: 0.75rem;
+  background: #f3f5e8;
+  margin: 0.8rem 0;
+  max-width: 40rem;
+  border-radius: 0.55rem;
+}
+.fraction {
+  display: inline-grid;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.05;
+  font-size: 0.88em;
+}
+.fraction span:first-child {
+  border-bottom: 1px solid;
+}
+.pick {
+  min-width: 3.1rem;
+}
+.pick[aria-pressed='true'] {
+  background: var(--accent);
+  color: white;
+}
+.picks {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+#progress {
+  margin-left: auto;
+  font-size: 0.95rem;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+:focus-visible {
+  outline: 3px solid #ba5a18;
+  outline-offset: 3px;
+}
+input[aria-invalid='true'] {
+  border: 2px solid var(--warm);
+}
+.small {
+  font-size: 0.95rem;
+}
+footer {
+  margin-bottom: 2rem;
+}
+@media (max-width: 500px) {
+  #progress {
+    margin-left: 0;
+  }
+  .fields {
+    gap: 0.65rem;
+  }
+  .picker {
+    display: block;
+  }
+  .picker select {
+    margin-top: 0.25rem;
+  }
+  .actions button {
+    max-width: 100%;
+  }
+}
+@media print {
+  body {
+    background: white;
+  }
+  header,
+  footer,
+  .picker,
+  .actions,
+  .extras {
+    display: none;
+  }
+  article {
+    border: 0;
+  }
+}
+#moves button[aria-pressed=true]{background:var(--accent);color:white}#compareBox,#calculator{margin-top:.7rem}#line{max-height:160px}
+
+a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style></head>
+<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические методы</a><a href="../index.html">Школа сложных задач</a></nav></header>
+<main><h1>Как посчитать способы по последнему ходу</h1>
+<div class="picker"><label for="stages">Этап</label><select id="stages"></select><span id="progress"></span></div>
+<article aria-labelledby="name"><h2 id="name" tabindex="-1"></h2><p class="statement" id="statement"></p><div class="formula" id="formula"></div>
+<div id="lab" class="trial" hidden>
+<div id="finishControl" hidden><label for="target">Финиш на точке <output id="targetText" for="target">6</output></label><input id="target" type="range" min="2" max="8" value="6"></div>
+<svg role="img" id="line" viewBox="0 0 318 79" aria-label="Дорожка фишки"></svg>
+<div id="moves" class="actions"></div><p id="walkState" aria-live="polite"></p>
+<div id="walkTools" class="actions"><button type="button" id="undoMove">Отменить ход</button><button type="button" id="clearWalk">Новый путь с нуля</button></div>
+<div id="compareBox" hidden><label for="mode">Как сравнивать записи?</label><select id="mode"><option value="sequence">Учитывать порядок</option><option value="set">Сравнивать только состав</option></select></div>
+<p id="foundRow"><strong>Собрано вами</strong> <span id="foundPaths"></span></p></div>
+<details id="calculator" hidden><summary>Посчитать вспомогательный пример</summary><p>Для маленькой суммы можно проверить разбиение на две группы. Использование этой опоры отмечается при вычислении.</p><div class="actions"><label for="smallSum">Сумма <select id="smallSum"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></label><label for="smallMax">Части не больше <select id="smallMax"><option>1</option><option>3</option><option>5</option><option>7</option><option>9</option><option>11</option><option>13</option><option>15</option></select></label><button type="button" id="calc">Посчитать подзадачу</button></div><p id="smallValue" role="status"></p></details>
+<form id="work" novalidate><div id="first" class="fields"></div><div id="fields" class="fields"></div><p id="format" class="small muted" hidden>Между числами ставьте точку с запятой. Порядок любой.</p><div class="actions"><button class="primary" id="check">Проверить</button><button type="button" id="hint">Подсказка</button><button type="button" id="repair" hidden>Короткое упражнение</button></div></form>
+<div id="feedback" class="feedback" role="status" aria-live="polite"></div><aside id="micro" hidden><h3>Один шаг для проверки</h3><form id="microForm"><label for="microAnswer" id="microQ"></label><input id="microAnswer" autocomplete="off"><button>Проверить этот шаг</button></form><p id="microMsg" role="status"></p><button type="button" id="back">Вернуться к своей задаче</button></aside>
+<div id="finish" hidden><div id="explanation" class="note"></div><p id="result" class="small"></p><div class="actions"><button id="next" type="button" class="primary">Следующий этап</button><button id="newTransfer" type="button" hidden>Другая задача на перенос</button></div></div>
+<details class="extras" id="mentor"><summary>Вопрос преподавателя</summary><p id="mentorQ"></p></details></article>
+<details class="extras"><summary>Что повторить и куда перейти</summary><p>Понадобятся сложение числа вариантов в непересекающихся группах и аккуратное перечисление малых случаев. Этот же приём можно применить к первым костяшкам в замощении.</p><nav><a href="./ideas-models.html#small">Домино и малая задача</a><a href="./ideas-models.html#graph">От условия к графу</a><a href="./examples.html">Примеры и доказательство невозможности</a></nav></details>
+<noscript><p>Для экспериментов включите JavaScript. Попробуйте без тренажёра: сколькими способами можно попасть из 0 в 6, каждый раз прибавляя 1 или 3? Сотрите последний ход и сравните две меньшие задачи.</p></noscript></main><footer><a href="./index.html">К выбору метода</a></footer>
+<script>
+'use strict';
+const n = (label, answers, wrong) => ({ label, answers, wrong });
+const note = (label) => ({ kind: 'note', label });
+const micro = (question, answers, hint, success) => ({ question, answers, hint, success });
+const stages = [
+  {
+    id: 'routes',
+    name: 'Дойти до четырёх',
+    statement:
+      'Фишка начинает на 0. Можно прибавлять 1 или 3. Соберите разные пути ровно до 4. Когда дошли, новый путь можно начать с нуля.',
+    lab: 'walk',
+    fields: [
+      n(
+        'Сколько разных последовательностей ходов приводят к 4?',
+        [3],
+        'Проверьте отдельные пути с последним ходом +1 и с последним ходом +3. Порядок здесь важен.',
+      ),
+    ],
+    hint: 'Начните один путь с +3, другой с +1. Что получится, если всё время идти по единице?',
+    micro: micro(
+      'До 2 разрешены ходы +1 или +3. Сколько путей от 0?',
+      [1],
+      'Прыгнуть на 3 уже слишком далеко.',
+      'Единственный путь: +1, +1.',
+    ),
+    explain: 'Все пути: 1 + 1 + 1 + 1, 1 + 3, 3 + 1. Последние два ведут через разные точки.',
+    teacher: 'Если поменять местами 1 и 3, мы получили другой путь? Что именно считаем разным?',
+  },
+  {
+    id: 'last',
+    name: 'Стереть последний ход',
+    statement:
+      'Передвигайте финиш. По очереди проверьте, где фишка была перед ходом +1 и перед ходом +3. Затем посчитайте пути до 6.',
+    lab: 'last',
+    formula: 'Ходы +1 и +3, старт на 0',
+    fields: [
+      n(
+        'Сколько путей до 6 заканчиваются ходом +1?',
+        [4],
+        'Эти пути соответствуют всем путям до 5. Посчитайте варианты без тройки и с одной тройкой.',
+      ),
+      n(
+        'Сколько заканчиваются ходом +3?',
+        [2],
+        'Перед последним ходом фишка находилась на 3. До 3 есть короткий путь и путь из единиц.',
+      ),
+      n(
+        'Сколько всего путей до 6?',
+        [6],
+        'У каждого пути один последний ход. Две группы не пересекаются и вместе дают все пути.',
+      ),
+    ],
+    hint: 'В каждой группе сотрите последний ход. Любой путь в оставшуюся точку можно достроить одним способом.',
+    micro: micro(
+      'Перед финишем на 7 последним был ход +3. Где фишка была перед ним?',
+      [4],
+      'Вычтите длину хода из координаты финиша.',
+      'Стирание хода привело к меньшей задаче.',
+    ),
+    explain:
+      'До 5 есть четыре пути: пять единиц или одна тройка и две единицы в трёх порядках. До 3 есть два. Поэтому до 6 ведут 4 + 2 = 6 путей. Общее правило: F(n) = F(n − 1) + F(n − 3).',
+    teacher:
+      'Как восстановить исходный путь из укороченного? Почему при сложении ни один путь не засчитан дважды?',
+  },
+  {
+    id: 'start',
+    name: 'Задать начало счёта',
+    statement:
+      'Хотим применять одну формулу с самого первого шага. Фишка уже стоит на нуле до движения; все ходы направлены вправо.',
+    formula: 'F(n) = F(n − 1) + F(n − 3) при n > 0',
+    fields: [
+      n(
+        'Сколько путей ведут из 0 в 0, если разрешён путь без ходов?',
+        [1],
+        'Есть один пустой путь. Если его стереть из счёта, первый обычный путь не сможет возникнуть.',
+      ),
+      n('Сколько путей из 0 ведут в −2?', [0], 'Ходы +1 и +3 не ведут влево.'),
+      n(
+        'Используя эти начальные значения, вычислите F(3).',
+        [2],
+        'Подставьте n = 3. Получаются F(2) и F(0).',
+      ),
+    ],
+    hint: 'Пустая запись ходов существует в одном экземпляре. Проверьте F(1), потом F(2).',
+    micro: micro(
+      'Коробка пока пуста. Сколько существует способов ничего в неё не положить?',
+      [1],
+      'Вопрос о количестве вариантов, а не о числе предметов.',
+      'У единственного пустого варианта ноль предметов.',
+    ),
+    explain:
+      'F(0) = 1 для одного пустого пути, F(n) = 0 при n < 0. Получаем F(1) = 1, F(2) = 1, F(3) = 1 + 1 = 2.',
+    teacher: 'Чем «ноль ходов в пути» отличается от «нет такого пути»?',
+  },
+  {
+    id: 'guided',
+    name: 'Собрать сумму из двух групп',
+    statement:
+      'Курсор может сдвинуться на 2 или на 5 позиций вправо. Сколько способов попасть из 0 ровно в 12? Сгруппируйте решения по последнему сдвигу.',
+    formula: 'G(0) = 1; G(n) = G(n − 2) + G(n − 5) при n > 0',
+    fields: [
+      n(
+        'Пути с последним сдвигом +2',
+        [2],
+        'До предпоследней точки 10 ведут либо одни двойки, либо две пятёрки.',
+      ),
+      n(
+        'Пути с последним сдвигом +5',
+        [2],
+        'Предпоследняя точка 7. Последовательности 2 + 5 и 5 + 2 различаются.',
+      ),
+      n('Всего путей', [4], 'Сложите размеры двух групп, определённых последним ходом.'),
+    ],
+    hint: 'Составьте небольшой ряд значений с нуля. Для отрицательных индексов используйте нули.',
+    micro: micro(
+      'Из 0 ходами +2 и +5 доходим до 5. Сколько путей существует?',
+      [1],
+      'Одними двойками получить 5 нельзя.',
+      'Подходит один ход +5.',
+    ),
+    explain:
+      'Последний сдвиг +2 добавляется к двум путям до 10. Последний сдвиг +5 добавляется к двум путям до 7. Ещё одна проверка: шесть двоек либо перестановка 2, 5, 5 — всего 1 + 3 = 4.',
+    teacher: 'Совпало ли число, полученное по последнему ходу, с подсчётом по числу пятёрок?',
+  },
+  {
+    id: 'memory',
+    name: 'Запомнить предыдущий ход',
+    statement:
+      'Теперь ходы +1 и +2. Два хода +2 подряд запрещены. Проверьте на дорожке два разных способа оказаться на 2. Всегда ли после них разрешён следующий ход +2?',
+    lab: 'memory',
+    fields: [
+      n(
+        'Число допустимых путей до 5 с последним ходом +1',
+        [4],
+        'Перед +1 годится любой разрешённый путь до 4: 1111, 112, 121 или 211.',
+      ),
+      n(
+        'Число допустимых путей до 5 с последним ходом +2',
+        [2],
+        'В точке 3 предыдущий ход должен быть +1. Сотрите окончание 1, 2: останется любой путь до 2.',
+      ),
+      n(
+        'Всего допустимых путей до 5',
+        [6],
+        'Сложите только допустимые завершения. Путь 1, 2, 2 нарушает правило.',
+      ),
+    ],
+    hint: 'Ведите две колонки: «последний ход короткий» и «последний ход длинный». После короткого разрешены оба.',
+    micro: micro(
+      'В точку 3 пришли путём 1, 2. Сколько разрешённых вариантов следующего хода?',
+      [1],
+      'Длинный ход уже использован только что.',
+      'Сейчас остаётся только +1, хотя после пути 2, 1 из той же точки выбор был бы шире.',
+    ),
+    explain:
+      'В точке 2 пути 2 и 1, 1 имеют разные продолжения. Стирая заключительную единицу в пути до 5, получаем четыре пути до 4. Перед заключительной двойкой здесь обязательно стоит единица; после стирания обеих остаются два пути до 2. Итого 4 + 2 = 6.',
+    teacher:
+      'Покажите два пути в одну и ту же точку, у которых разное продолжение. Какую часть истории достаточно хранить?',
+  },
+  {
+    id: 'solo',
+    name: 'Самостоятельно. Собрать гирлянду',
+    statement:
+      'Гирлянду собирают слева направо из одинаковых коротких модулей длины 2 и одинаковых длинных модулей длины 3. Соседние длинные модули запрещены. Сколькими способами можно получить длину 12? Перевёрнутый порядок считается другим, если последовательности различаются.',
+    first: note('С чего начнёте подсчёт?'),
+    fields: [
+      n(
+        'Число допустимых гирлянд',
+        [7],
+        'Разберите случаи по количеству длинных модулей. Для двух длинных посмотрите на промежутки между короткими и по краям.',
+      ),
+    ],
+    proof: 'Объясните, как проверили запрет соседних длинных модулей. Запись обсудите с преподавателем.',
+    micro: micro(
+      'Три коротких модуля стоят в ряд. Сколько мест для одиночного длинного модуля, включая края?',
+      [4],
+      'Сосчитайте два внешних места и два внутренних.',
+      'Если вставлять по одному длинному в различные места, они не станут соседями.',
+    ),
+    explain:
+      'При нуле длинных модулей есть один вариант из шести коротких. При двух длинных остаются три коротких. На четыре места вокруг коротких надо выбрать два: шесть пар. Четыре длинных подряд запрещены. Другие количества не дают нужную длину. Итого 1 + 6 = 7.',
+    teacher:
+      'Какие данные понадобились бы при подсчёте по последнему модулю? В какой момент становится проще посчитать по промежуткам?',
+  },
+  {
+    id: 'order',
+    name: 'Различить порядок и набор',
+    statement:
+      'Набирайте сумму 6 слагаемыми 1, 3 и 5. Соберите 1 + 5, затем 5 + 1. Переключите правило сравнения записей и посмотрите, когда это один результат.',
+    lab: 'order',
+    fields: [
+      n(
+        'Число упорядоченных записей с суммой 6',
+        [8],
+        'С четырьмя слагаемыми есть четыре положения для одной тройки. Не забудьте две тройки, шесть единиц и две записи с пятёркой.',
+      ),
+      n(
+        'Число наборов, если порядок не учитывается',
+        [4],
+        'Расположите каждую найденную запись по возрастанию и объедините совпавшие.',
+      ),
+    ],
+    hint: 'Запишите отдельно варианты с 5, с одной или двумя тройками и полностью из единиц.',
+    micro: micro(
+      'Сколько различных наборов представляют записи 1 + 1 + 3, 1 + 3 + 1 и 3 + 1 + 1?',
+      [1],
+      'У каждой записи одинаковое число единиц и троек.',
+      'Один набор может иметь несколько порядков.',
+    ),
+    explain:
+      'Наборы: шесть единиц; тройка и три единицы; две тройки; пятёрка и единица. Число порядков у них соответственно 1, 4, 1 и 2. Поэтому наборов 4, записей 8.',
+    teacher: 'Почему нельзя просто разделить число записей на один и тот же множитель?',
+  },
+  {
+    id: 'choose',
+    name: 'Поделить неупорядоченные наборы',
+    statement: 'Сколько существует разбиений 9 на слагаемые 1, 3 и 5, если порядок безразличен?',
+    first: {
+      kind: 'choice',
+      label: 'Какие группы дают подсчёт без повторов?',
+      options: [
+        'Группы с пятёркой и без пятёрки.',
+        'Группы с последним слагаемым 1, 3 или 5, записанным в произвольном порядке.',
+        'Группы по количеству пятёрок, затем по количеству троек.',
+      ],
+      answers: [0, 2],
+      wrong:
+        'У неупорядоченного набора последняя запись зависит от перестановки. Тогда один набор может попасть в разные группы.',
+    },
+    fields: [
+      n(
+        'Разбиения без пятёрки',
+        [4],
+        'Число троек может меняться от нуля до трёх. Единицы восстанавливаются однозначно.',
+      ),
+      n(
+        'Разбиения хотя бы с одной пятёркой',
+        [2],
+        'Сотрите одну пятёрку. Осталось разбить 4 с разрешёнными 1, 3 и 5.',
+      ),
+      n('Всего разбиений', [6], 'Каждый набор попадает ровно в одну из двух групп.'),
+    ],
+    hint: 'Если в наборе есть 5, сотрите один экземпляр. Для остатка по-прежнему разрешена пятёрка, даже если на этом маленьком примере она уже не помещается.',
+    micro: micro(
+      'Сколько разбиений числа 4 на слагаемые 1 и 3?',
+      [2],
+      'Возможно либо ни одной, либо одна тройка.',
+      'Варианты: четыре единицы; единица и тройка.',
+    ),
+    explain:
+      'Без пятёрки получаются четыре набора: 0, 1, 2 или 3 тройки, оставшееся — единицы. С пятёркой остаётся 4, для которого два набора. Всего 6.',
+    teacher:
+      'Почему после удаления одной пятёрки из многократного набора новой группе тоже нужно разрешать пятёрку?',
+  },
+  {
+    id: 'challenge',
+    name: 'Разбить 15 на нечётные части',
+    statement:
+      'Посчитайте все разбиения числа 15 на положительные нечётные слагаемые. Разбиения отличаются составом или количеством слагаемых. Любой порядок одного состава считается один раз.',
+    first: note('Как будете разбивать множество вариантов на группы?'),
+    fields: [
+      n(
+        'Сколько разбиений используют только части 1, 3 и 5?',
+        [13],
+        'Без пятёрок есть 6 вариантов. Если пятёрки есть, удалите одну и посчитайте разбиения 10 с частями 1, 3 и 5.',
+      ),
+      n(
+        'Сколько разбиений 15 при всех разрешённых нечётных частях?',
+        [27],
+        'Вводите разрешённые части по очереди: 1, 3, 5, 7 и дальше. Для каждой прибавьте только варианты, в которых она действительно участвует.',
+      ),
+    ],
+    proof:
+      'Запишите правило подсчёта и начальное состояние. Объясните, почему ни один набор не потерян и не повторён.',
+    hint: 'Обозначьте через P(s,m) число разбиений суммы s нечётными частями не больше m (m нечётно). Отдельно посчитайте наборы, где нет m, и наборы, из которых можно убрать одно m.',
+    micro: micro(
+      'В наборе 5 + 5 + 3 + 1 + 1 сотрите одну наибольшую часть. Какова сумма остатка?',
+      [10],
+      'Уберите ровно одну 5.',
+      'В остатке снова может быть 5, поэтому предел на размер частей при этом шаге сохраняется.',
+    ),
+    explain:
+      'P(s,m) = P(s,m − 2) + P(s − m,m) при s > 0, m ≥ 1: либо части m нет, либо один экземпляр снят. P(0,m) = 1, для отрицательной суммы результат 0; при положительной сумме без разрешённых частей результат 0. На сумме 15 при пределах 1, 3, 5, 7, 9, 11, 13, 15 получаются 1, 6, 13, 19, 23, 25, 26, 27. Последний добавленный набор — само число 15.',
+    teacher:
+      'Как по разбиению остатка восстановить единственный исходный набор? Почему при удалении одной части m разрешённый максимум остаётся m?',
+  },
+];
+function transfer(variant) {
+  const alternate = variant === 1,
+    moves = alternate ? 5 : 4,
+    target = alternate ? 10 : 6;
+  return {
+    id: 'transfer',
+    name: 'Перенос. Возврат на станцию',
+    statement: `Три станции А, Б и В попарно соединены. Поезд начинает на А. За один перегон он переезжает на любую другую станцию. Сколько различных маршрутов из ${moves} перегонов заканчиваются на А? Маршруты сравнивают по всей последовательности станций.`,
+    first: note('Какую информацию о конце короткого маршрута стоит сохранить?'),
+    fields: [
+      n(
+        'Число маршрутов с возвращением на А',
+        [target],
+        'Храните отдельно число маршрутов с концом на А и с концом на остальных станциях. Из любой другой станции на А ведёт ровно один перегон.',
+      ),
+    ],
+    proof:
+      'Запишите начальную пару чисел и объясните переход. Если считали прямым перебором, опишите его полноту.',
+    micro: micro(
+      'Сколько маршрутов из двух перегонов начинаются на А и заканчиваются на А?',
+      [2],
+      'Промежуточная станция либо Б, либо В.',
+      'Пути А → Б → А и А → В → А различаются.',
+    ),
+    explain: `Пусть пара (a,b) считает пути с концом на А и вне А. Старт (1,0). Следующая пара (b, 2a + b): с А возможны два выезда, из каждой другой станции один возврат и один переезд к оставшейся. Получаем (0,2), (2,2), (2,6), (6,10)${alternate ? ', (10,22)' : ''}. Первый компонент после ${moves} перегонов равен ${target}.`,
+    teacher: 'Почему достаточно различать «А» и «вне А»? Как проверить сумму обоих чисел на каждом шаге?',
+  };
+}
+const $ = (id) => document.getElementById(id);
+const storageKey =
+  'mx.method.recurrence.v1' +
+  (/^[-a-z0-9]{1,60}$/i.test(new URL(location.href).searchParams.get('attempt') || '')
+    ? '.' + new URL(location.href).searchParams.get('attempt')
+    : '');
+let cache = {};
+try {
+  const prev = JSON.parse(localStorage.getItem(storageKey) || '{}');
+  if (prev && typeof prev === 'object' && !Array.isArray(prev)) cache = prev;
+} catch {}
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(cache));
+  } catch {}
+}
+const transferId = new URL(location.href).searchParams.get('version');
+if (transferId === '2') cache.variant = 1;
+else if (transferId === '1') cache.variant = 0;
+stages.push(transfer(cache.variant));
+const labels = stages.map((s, i) => `${i + 1}. ${s.name}`);
+for (let i = 0; i < stages.length; i++) $('stages').add(new Option(labels[i], i));
+let i = 0,
+  task,
+  record,
+  firstControl;
+function recordKey(index) {
+  const s = stages[index];
+  return s.id + (s.id === 'transfer' ? (cache.variant === 1 ? '-b' : '-a') : '');
+}
+function stageRecord(index) {
+  const key = recordKey(index);
+  if (!cache[key] || typeof cache[key] !== 'object') cache[key] = {};
+  const r = cache[key];
+  if (!Array.isArray(r.values)) r.values = [];
+  return r;
+}
+function notice(message, error = false) {
+  const box = $('feedback');
+  box.className = message ? 'feedback note' + (error ? ' error' : '') : 'feedback';
+  box.textContent = message;
+}
+function progress() {
+  const n = stages.filter((s, k) => stageRecord(k).done).length;
+  $('progress').textContent = `Решено ${n} из ${stages.length}`;
+}
+function decimalRatio(value) {
+  const clean = value.replace(',', '.');
+  const [whole, fraction = ''] = clean.split('.');
+  const digits = (whole.replace(/[+-]/, '') || '0') + fraction;
+  const sign = clean.startsWith('-') ? -1n : 1n;
+  return [sign * BigInt(digits), 10n ** BigInt(fraction.length)];
+}
+function rationalKey(part) {
+  const dec = '[+-]?(?:\\d+(?:[.,]\\d+)?|[.,]\\d+)';
+  const m = part.match(new RegExp('^(' + dec + ')(?:/(' + dec + '))?$'));
+  if (!m) return null;
+  const [a, b] = decimalRatio(m[1]),
+    [c, d] = m[2] ? decimalRatio(m[2]) : [1n, 1n];
+  if (c === 0n) return null;
+  let top = a * d,
+    bottom = b * c;
+  if (bottom < 0n) {
+    top = -top;
+    bottom = -bottom;
+  }
+  let x = top < 0n ? -top : top,
+    y = bottom;
+  while (y !== 0n) {
+    [x, y] = [y, x % y];
+  }
+  return (top / x).toString() + '/' + (bottom / x).toString();
+}
+function numericSet(raw) {
+  const value = String(raw)
+    .trim()
+    .replace(/[−–]/g, '-')
+    .replace(/\u00a0/g, ' ');
+  if (!value || value.length > 240) return null;
+  const parts = value.split(/\s*;\s*|,\s+|\s+/);
+  const keys = parts.map(rationalKey);
+  return keys.includes(null) ? null : [...new Set(keys)].sort();
+}
+function matchNumbers(raw, answers) {
+  const actual = numericSet(raw);
+  const wanted = answers.map((v) => v + '/1').sort();
+  return actual !== null && actual.length === wanted.length && wanted.every((v, k) => v === actual[k]);
+}
+function settings() {
+  switch (task.lab) {
+    case 'walk':
+      return { target: 4, steps: [1, 3] };
+    case 'last':
+      return { target: Number(record.target || 6), steps: [1, 3] };
+    case 'memory':
+      return { target: 5, steps: [1, 2] };
+    default:
+      return { target: 6, steps: [1, 3, 5] };
+  }
+}
+function pathParts() {
+  return Array.isArray(record.walk) ? record.walk : [];
+}
+function walkTotal(parts) {
+  return parts.reduce((sum, p) => sum + p, 0);
+}
+function drawWalk() {
+  const { target, steps } = settings(),
+    backwards = task.lab === 'last';
+  const parts = pathParts(),
+    total = walkTotal(parts),
+    current = backwards ? target - Number(record.lastStep || 1) : total;
+  $('finishControl').hidden = !backwards;
+  $('walkTools').hidden = backwards;
+  $('compareBox').hidden = task.lab !== 'order';
+  $('foundRow').hidden = backwards;
+  $('target').value = String(target);
+  $('targetText').textContent = String(target);
+  $('moves').replaceChildren();
+  steps.forEach((length) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.step = String(length);
+    btn.textContent = backwards ? 'Последним был +' + length : 'Ход +' + length;
+    const blocked = task.lab === 'memory' && length === 2 && parts.at(-1) === 2;
+    btn.disabled = backwards ? length > target : total + length > target || blocked;
+    if (backwards) btn.setAttribute('aria-pressed', String(Number(record.lastStep || 1) === length));
+    btn.addEventListener('click', () => {
+      if (backwards) {
+        record.lastStep = length;
+      } else {
+        record.walk = [...parts, length];
+        if (total + length === target) {
+          const key = record.walk.join('+');
+          record.paths = [...new Set([...(record.paths || []), key])];
+        }
+      }
+      save();
+      drawWalk();
+    });
+    $('moves').append(btn);
+  });
+  const svg = $('line');
+  svg.replaceChildren();
+  const ns = 'http://www.w3.org/2000/svg';
+  const primitive = (kind, attrs, label) => {
+    const a = document.createElementNS(ns, kind);
+    for (const [k, v] of Object.entries(attrs)) a.setAttribute(k, String(v));
+    if (label !== undefined) a.textContent = label;
+    svg.append(a);
+  };
+  const pos = (j) => 18 + (282 * j) / target;
+  primitive('path', { d: 'M18 45H300', stroke: '#9baead', 'stroke-width': 3 });
+  const visited = backwards ? [] : [0];
+  for (const len of parts) visited.push(visited.at(-1) + len);
+  for (let j = 0; j <= target; j++) {
+    const hit = visited.includes(j) || j === current;
+    primitive('circle', {
+      cx: pos(j),
+      cy: 45,
+      r: j === current ? 7 : 4,
+      fill: hit ? '#106b64' : '#f8fffb',
+      stroke: '#386d67',
+      'stroke-width': 2,
+    });
+    primitive(
+      'text',
+      { x: pos(j), y: 69, 'text-anchor': 'middle', fill: '#193e38', 'font-size': 14 },
+      String(j),
+    );
+  }
+  const edges = backwards ? [[current, target]] : visited.slice(1).map((v, k) => [visited[k], v]);
+  for (const [a, b] of edges) {
+    const start = pos(a),
+      end = pos(b);
+    primitive('path', {
+      d: `M${start} 37Q${(start + end) / 2} ${Math.max(-10, 30 - (b - a) * 10)} ${end} 37`,
+      stroke: '#a44914',
+      fill: 'none',
+      'stroke-width': 2.5,
+    });
+  }
+  $('line').setAttribute(
+    'aria-label',
+    backwards
+      ? `Перед последним ходом находились в ${current}. Финиш ${target}.`
+      : `Точки от 0 до ${target}. Текущая точка ${current}.`,
+  );
+  $('walkState').textContent = backwards
+    ? `Перед ходом +${Number(record.lastStep || 1)} фишка была на ${current}.`
+    : parts.length
+      ? `${parts.join(' + ')} = ${total}. ` +
+        (total === target
+          ? 'Финиш. Запись сохранена.'
+          : task.lab === 'memory' && parts.at(-1) === 2
+            ? 'Только что был +2: следующий +2 запрещён.'
+            : 'Продолжите путь.')
+      : 'Фишка на старте.';
+  $('undoMove').disabled = !parts.length;
+  $('clearWalk').disabled = !parts.length;
+  const sorted = !!record.ignoreOrder && task.lab === 'order';
+  $('mode').value = sorted ? 'set' : 'sequence';
+  const list = [
+    ...new Set(
+      (record.paths || []).map((v) =>
+        sorted
+          ? v
+              .split('+')
+              .sort((x, y) => Number(x) - Number(y))
+              .join('+')
+          : v,
+      ),
+    ),
+  ];
+  $('foundPaths').textContent = list.length
+    ? `${list.length}: ` + list.map((v) => v.replaceAll('+', ' + ')).join(' • ')
+    : 'Пока ни одного.';
+}
+$('undoMove').addEventListener('click', () => {
+  record.walk = pathParts().slice(0, -1);
+  save();
+  drawWalk();
+});
+$('clearWalk').addEventListener('click', () => {
+  record.walk = [];
+  save();
+  drawWalk();
+});
+$('mode').addEventListener('change', () => {
+  record.ignoreOrder = $('mode').value === 'set';
+  save();
+  drawWalk();
+});
+$('target').addEventListener('input', () => {
+  record.target = Number($('target').value);
+  if (record.target < Number(record.lastStep || 1)) record.lastStep = 1;
+  save();
+  drawWalk();
+});
+function partitionValue(sum, maximum) {
+  if (sum === 0) return 1;
+  if (sum < 0 || maximum < 1) return 0;
+  return partitionValue(sum, maximum - 2) + partitionValue(sum - maximum, maximum);
+}
+$('calc').addEventListener('click', () => {
+  record.aided = true;
+  save();
+  const s = Number($('smallSum').value),
+    m = Number($('smallMax').value);
+  const left = partitionValue(s, m - 2),
+    right = partitionValue(s - m, m);
+  $('smallValue').textContent = `Без части ${m}: ${left}. С частью ${m}: ${right}. Всего ${left + right}.`;
+});
+function inputLabel(container, text, id, tag = 'input') {
+  const label = document.createElement('label');
+  label.htmlFor = id;
+  label.textContent = text;
+  const input = document.createElement(tag);
+  input.id = id;
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  label.append(input);
+  container.append(label);
+  return input;
+}
+function numericFields() {
+  const box = $('fields');
+  box.replaceChildren();
+  if (task.first && !record.firstOK) {
+    box.hidden = true;
+    $('format').hidden = true;
+    return;
+  }
+  box.hidden = false;
+  task.fields.forEach((f, j) => {
+    const inp = inputLabel(box, f.label, 'ans' + j);
+    inp.value = record.values[j] || '';
+    inp.readOnly = !!record.done;
+    inp.addEventListener('input', () => {
+      record.values[j] = inp.value;
+      inp.removeAttribute('aria-invalid');
+      save();
+    });
+  });
+  if (task.proof) {
+    const inp = inputLabel(box, task.proof, 'proof', 'textarea');
+    inp.value = record.proof || '';
+    inp.addEventListener('input', () => {
+      record.proof = inp.value;
+      save();
+    });
+  }
+  $('format').hidden = !task.fields.some((f) => f.answers.length > 1);
+}
+function firstField() {
+  const box = $('first');
+  box.replaceChildren();
+  firstControl = null;
+  if (!task.first) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  const f = task.first;
+  if (f.kind === 'choice') {
+    const heading = document.createElement('label');
+    heading.textContent = f.label;
+    heading.id = 'firstLabel';
+    box.append(heading);
+    const row = document.createElement('div');
+    row.className = 'picks';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-labelledby', 'firstLabel');
+    box.append(row);
+    const opts = f.options;
+    opts.forEach((item, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick';
+      b.textContent = String(item).replace(/^-/, '−');
+      const pressed = () => record.choice === k;
+      b.setAttribute('aria-pressed', String(pressed()));
+      b.disabled = !!record.firstOK;
+      b.addEventListener('click', () => {
+        record.choice = k;
+        for (const btn of row.children) btn.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-pressed', String(pressed()));
+        save();
+      });
+      row.append(b);
+    });
+  } else {
+    const inp = inputLabel(box, f.label, 'move', 'textarea');
+    inp.value = record.move || '';
+    inp.readOnly = !!record.firstOK;
+    inp.addEventListener('input', () => {
+      record.move = inp.value;
+      save();
+    });
+    firstControl = inp;
+  }
+}
+function reveal() {
+  const done = !!record.done;
+  $('finish').hidden = !done;
+  $('check').hidden = done;
+  $('hint').hidden = done || !task.hint;
+  $('repair').hidden = done || !record.wrong;
+  $('check').textContent = task.first && !record.firstOK ? 'Зафиксировать первый ход' : 'Проверить';
+  $('next').hidden = i === stages.length - 1;
+  $('newTransfer').hidden = i !== stages.length - 1;
+  if (done) {
+    $('explanation').textContent = task.explain;
+    const proof = task.proof ? ' Письменное обоснование обсуждается с преподавателем.' : '';
+    const mode = record.aided
+      ? 'после подсказки или разбора ошибки'
+      : task.id === 'guided' || task.id === 'memory'
+        ? 'по направляющим шагам'
+        : 'с первой попытки без открытой помощи';
+    $('result').textContent =
+      'Ответ принят ' +
+      mode +
+      '.' +
+      (task.first?.kind === 'note' ? ' Первый ход сохранён для обсуждения.' : '') +
+      proof;
+  }
+}
+function render(focus = false) {
+  let idx = stages.findIndex((s) => s.id === location.hash.slice(1));
+  if (idx < 0) idx = 0;
+  i = idx;
+  task = stages[i];
+  record = stageRecord(i);
+  $('stages').value = String(i);
+  $('name').textContent = task.name;
+  $('statement').textContent = task.statement;
+  $('formula').innerHTML = task.formula || '';
+  $('formula').hidden = !task.formula;
+  $('lab').hidden = !task.lab;
+  if (task.lab) drawWalk();
+  $('calculator').hidden = task.id !== 'challenge';
+  $('calculator').open = false;
+  $('smallValue').textContent = '';
+  $('micro').hidden = true;
+  $('microAnswer').value = '';
+  $('microMsg').textContent = '';
+  $('mentor').open = false;
+  $('mentorQ').textContent = task.teacher;
+  firstField();
+  numericFields();
+  reveal();
+  notice('');
+  progress();
+  if (focus) $('name').focus();
+}
+function gotoStage(n) {
+  if (location.hash === '#' + stages[n].id) {
+    render(true);
+  } else {
+    location.hash = stages[n].id;
+  }
+}
+$('stages').addEventListener('change', () => gotoStage(Number($('stages').value)));
+$('next').addEventListener('click', () => gotoStage(i + 1));
+window.addEventListener('hashchange', () => render(true));
+$('newTransfer').addEventListener('click', () => {
+  cache.variant = cache.variant === 1 ? 0 : 1;
+  stages[9] = transfer(cache.variant);
+  const u = new URL(location.href);
+  u.searchParams.set('version', String(cache.variant + 1));
+  history.replaceState(null, '', u);
+  save();
+  render(true);
+});
+function help(message, wrong = false) {
+  record.aided = true;
+  if (wrong) record.wrong = true;
+  save();
+  reveal();
+  notice(message, wrong);
+}
+$('hint').addEventListener('click', () => help(task.hint));
+$('mentor').addEventListener('toggle', () => {
+  if ($('mentor').open && !record.done) {
+    record.aided = true;
+    save();
+  }
+});
+$('repair').addEventListener('click', () => {
+  record.aided = true;
+  save();
+  $('micro').hidden = false;
+  $('microQ').textContent = task.micro.question;
+  $('microMsg').textContent = '';
+  $('microAnswer').focus();
+});
+$('microForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('microMsg').textContent = matchNumbers($('microAnswer').value, task.micro.answers)
+    ? task.micro.success
+    : task.micro.hint;
+});
+$('back').addEventListener('click', () => {
+  $('micro').hidden = true;
+  const el = task.first && !record.firstOK ? firstControl || $('first').querySelector('button') : $('ans0');
+  el?.focus();
+});
+$('work').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (record.done) return;
+  if (task.first && !record.firstOK) {
+    const f = task.first;
+    const empty = f.kind === 'choice' ? record.choice === undefined : !String(record.move || '').trim();
+    if (empty) {
+      notice('Сначала сделайте свой первый ход.', true);
+      return;
+    }
+    const correct = f.kind === 'note' || f.answers.includes(record.choice);
+    if (!correct) {
+      help(f.wrong, true);
+      return;
+    }
+    record.firstOK = true;
+    save();
+    firstField();
+    numericFields();
+    reveal();
+    notice(
+      f.kind === 'note'
+        ? 'Первый ход сохранён. Теперь завершите решение.'
+        : f.kind === 'choice' && record.choice === 2
+          ? 'Да. В этом примере пятёрок может быть ноль или одна, и эти группы не пересекаются.'
+          : 'Верно. Продолжите решение.',
+    );
+    $('ans0').focus();
+    return;
+  }
+  for (let j = 0; j < task.fields.length; j++) {
+    const f = task.fields[j],
+      el = $('ans' + j);
+    if (!el.value.trim()) {
+      notice('Заполните это поле, затем проверьте решение.', true);
+      el.focus();
+      return;
+    }
+    if (!matchNumbers(el.value, f.answers)) {
+      el.setAttribute('aria-invalid', 'true');
+      if (numericSet(el.value) === null) {
+        notice(
+          'Запишите число или несколько чисел через точку с запятой. Для дроби подходит запись 1/2 или 0,5.',
+          true,
+        );
+      } else {
+        const feedback = task.id === 'challenge' && j === 1 && matchNumbers(el.value,[4]) ? 'Проверьте оценку: уже одними единицами и тройками можно набрать 15 шестью способами. Перечислите их по числу троек.' : f.wrong;
+        help(feedback, true);
+      }
+      el.focus();
+      return;
+    }
+  }
+  if (task.proof && !String(record.proof || '').trim()) {
+    notice('Числа верны. Сохраните краткое обоснование для обсуждения с преподавателем.');
+    $('proof').focus();
+    return;
+  }
+  record.done = true;
+  save();
+  numericFields();
+  reveal();
+  notice('');
+  $('micro').hidden = true;
+  progress();
+  (i < 9 ? $('next') : $('newTransfer')).focus();
+});
+render();
+</script></body></html>

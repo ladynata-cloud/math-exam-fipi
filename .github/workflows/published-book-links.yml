@@ -1,0 +1,55 @@
+name: Published OGE book — actual link inventory
+on:
+  pull_request:
+    paths:
+      - 'books/oge-links.html'
+      - 'docs/reports/oge-published-20261118-links.json'
+      - 'tools/verify_published_book_links.py'
+      - 'tools/published-book-welcome.browser.cjs'
+      - 'oge/index.html'
+      - 'index.html'
+      - '.github/workflows/published-book-links.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 tools/verify_published_book_links.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/book-welcome" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/book-welcome/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/book-welcome/node_modules" >> "$GITHUB_ENV"
+      - run: node tools/published-book-welcome.browser.cjs
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check already deployed bytes against the merged base
+        env:
+          BOOK_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BOOK_BASE" ]; then
+            python3 tools/verify_published_book_links.py --live --production-base "$BOOK_BASE"
+          else
+            python3 tools/verify_published_book_links.py --live
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: published-book-links-http
+          path: artifacts/published-book-links/live.json
+          if-no-files-found: ignore

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Школа решения сложных задач · ОГЭ и ЕГЭ · MathExam</title>
+<meta name="description" content="Интерактивные лаборатории ОГЭ и ЕГЭ. Выберите экзамен, метод и задачу, сделайте первый ход на чертеже и проверьте его на новом условии.">
+<link rel="canonical" href="https://mathexam.space/exam-lab/">
+<style>
+:root{color-scheme:light;--ink:#182c35;--accent:#076957;--line:#cbd9d3;--paper:#f6f8f3}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.48 system-ui,sans-serif}a,summary{color:#075c50;text-underline-offset:3px}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ba510f;outline-offset:4px}header,main,footer{width:min(1120px,94%);margin:auto}nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:18px 0}nav a{font-weight:650}.hero{padding:clamp(20px,4vw,50px);border-radius:16px;background:#113d38;color:#fff;position:relative;overflow:hidden}.hero h1{max-width:17ch;font:600 clamp(32px,6.2vw,65px)/1.04 Georgia,serif;margin:0}.hero p{max-width:60ch;margin:.9em 0 0}.hero a{color:#f0f9ce}.hero .actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:22px}.actions a:first-child{background:#e5f594;color:#123e36;padding:11px 17px;border-radius:7px;text-decoration:none;font-weight:730}.hero-mark{position:absolute;right:4%;bottom:0;width:27%;height:95%;opacity:.6;pointer-events:none}@media(max-width:830px){.hero-mark{display:none}}.hero>div{position:relative}h2{font:600 clamp(26px,3.5vw,40px)/1.15 Georgia,serif;margin:1.15em 0 .55em}h3{font-size:clamp(21px,2vw,25px);line-height:1.21;margin:10px 0}.filters{display:grid;grid-template-columns:1.15fr .65fr 1.15fr 1.1fr auto;gap:12px;align-items:end}.filters label{font-size:15px;font-weight:650}.filters select,button{font:inherit;font-weight:500;color:inherit}select{display:block;width:100%;margin-top:4px;padding:10px 4px;border:1px solid #81968b;border-radius:6px;background:white}button{padding:9px 14px;min-height:44px;border:1px solid #81968b;border-radius:6px;background:white;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.route{--rule:#a492d2;border:1px solid var(--line);border-top:4px solid var(--rule);border-radius:11px;background:#fff;padding:18px 20px;display:flex;flex-direction:column;align-items:stretch}.teal,.green{--rule:#66aa8c}.amber{--rule:#dea84e}.blue{--rule:#77a2c8}.route-meta{font-size:14px;font-weight:700;color:#435756}.route h3 a{text-decoration-thickness:1px}.route p{margin:.35em 0 .9em}.route details{margin-top:auto}.route details p,.atlas p{font-size:16px;color:#3b514c}.route details p{margin-bottom:0}summary{cursor:pointer;padding:5px 0}.atlas{background:#e8eee7;border-radius:12px;padding:14px 20px;margin:26px 0}.atlas>summary{font-weight:700}.atlas li{margin:.8em 0}.atlas p{margin:.15em 0}.atlas ul{padding-left:20px}footer{padding:15px 0 36px}footer a{margin-right:12px;display:inline-block;padding:5px 0}#count{font-size:16px;min-height:22px;margin:12px 0}[hidden]{display:none!important}@media(max-width:830px){.filters{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.grid{grid-template-columns:1fr}.filters{gap:8px}.filters select{font-size:16px}.route{padding:16px}.hero{padding:22px}.atlas{padding:13px}nav{font-size:16px}}@media print{.filters,nav,footer,.actions,#count,button{display:none}.grid{display:block}.route{break-inside:avoid}.hero{background:white;color:black}}
+</style>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>MathExam · На главную</a><a href="./tutor.html">Кабинет репетитора для этих задач</a></nav></header>
+<main><section class="hero">
+<svg class="hero-mark" viewBox="0 0 210 170" aria-hidden="true" fill="none" stroke="#a8ddc1"><circle cx="110" cy="84" r="74"/><path d="M36 84h148M110 10v148M51 129l118 0L110 10zM51 129l105-94M169 129L76 18" /><circle cx="51" cy="129" r="4" fill="#dff7ac"/><circle cx="169" cy="129" r="4" fill="#dff7ac"/><circle cx="110" cy="10" r="4" fill="#dff7ac"/></svg>
+<div><h1>Школа решения сложных задач</h1><p>С чего начать, когда способ решения не виден? Выбери задачу, попробуй свой ход, затем проверь идею на другом условии.</p><div class="actions"><a href="#routes">Выбрать задачу ↓</a><a href="./methods/">Энциклопедия методов</a><a href="./help.html">Не получается первый ход</a></div></div></section>
+<section id="routes" aria-labelledby="routes-title"><h2 id="routes-title">Карта задач и методов</h2>
+<p>Здесь собраны отдельные сложные задачи. Выберите экзамен, чтобы увидеть доступные номера и перейти к полной карте.</p>
+<form class="filters" id="filters" hidden><label>Маршрут<select id="exam" name="exam"><option value="">Выберите экзамен или стратегию</option><option value="profile">ЕГЭ профиль · часть 2</option><option value="oge">ОГЭ</option><option value="base">ЕГЭ база</option><option value="rescue">ЕГЭ профиль · часть 1</option><option value="ideas">Общие стратегии</option></select></label><label>Номер<select id="number" name="number"><option value="">Все номера</option><option value="2">№ 2</option><option value="5">№ 5</option><option value="6">№ 6</option><option value="13">№ 13</option><option value="14">№ 14</option><option value="15">№ 15</option><option value="16">№ 16</option><option value="17">№ 17</option><option value="18">№ 18</option><option value="19">№ 19</option><option value="21">№ 21</option><option value="25">№ 25</option></select></label><label>Идея<select id="method" name="method"><option value="">Все идеи</option><option value="model">Поменять модель</option><option value="construct">Достроить чертёж</option><option value="bound">Ограничить перебор</option><option value="cases">Разобрать случаи</option><option value="back">Рассуждать с конца</option><option value="check">Проверить допустимость</option><option value="invariant">Найти инвариант</option><option value="estimate">Доказать границу</option></select></label><label>Цель<select id="level" name="level"><option value="">Любая цель</option><option value="bridge">Восстановить основу</option><option value="explore">Освоить метод</option><option value="proof">Доказать самостоятельно</option></select></label><button type="reset">Сбросить</button></form>
+<p id="count" aria-live="polite"></p><div class="grid"><article class="route purple" data-exam="profile" data-number="13" data-method="model cases" data-level="explore">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №13</span></div>
+ <h3><a href="./profile13.html">Две стрелки на окружности</a></h3><p>Когда концы стрелок оказываются на одной высоте? Поверни их и собери все решения на заданном отрезке.</p>
+ <details><summary>Что понадобится</summary><p>Радианная мера, координаты точки, период.</p></details>
+ </article>
+<article class="route purple" data-exam="profile" data-number="13 15" data-method="check cases" data-level="proof">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №13 и №15</span></div>
+ <h3><a href="./first-move.html">С какого хода начать?</a></h3><p>Предложи первый ход, затем реши уравнение или неравенство и проверь, все ли ответы учтены.</p>
+ <details><summary>Что понадобится</summary><p>Синус и косинус, числовая прямая, запись промежутков.</p></details>
+ </article>
+<article class="route purple" data-exam="profile" data-number="14" data-method="construct model" data-level="proof">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №14</span></div>
+ <h3><a href="./profile14.html">Как измерить угол между гранями?</a></h3><p>Поставь точку на ребре несимметричной пирамиды, построй два луча и обоснуй выбор угла.</p>
+ <details><summary>Что понадобится</summary><p>Перпендикуляр к прямой, проекция, прямоугольный треугольник.</p></details>
+ </article>
+<article class="route purple" data-exam="profile" data-number="17" data-method="construct model" data-level="proof">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №17</span></div>
+ <h3><a href="./profile17.html">Сумма двух хорд</a></h3><p>Выбери построение на окружности, докажи соотношение длин и перенеси его в треугольник.</p>
+ <details><summary>Что понадобится</summary><p>Вписанный угол, равносторонний треугольник, признаки равенства.</p></details>
+ </article>
+<article class="route teal" data-exam="oge" data-number="25" data-method="construct estimate" data-level="proof">
+ <div class="route-meta"><span>ОГЭ · №25</span></div>
+ <h3><a href="./oge25.html">Где поставить ворота?</a></h3><p>Выбери место ворот на ограде, чтобы путь через них был кратчайшим. Как изменится решение, если доступна только часть ограды?</p>
+ <details><summary>Что понадобится</summary><p>Отражение относительно прямой, неравенство треугольника.</p></details>
+ </article>
+<article class="route amber" data-exam="base" data-number="21" data-method="bound cases" data-level="explore">
+ <div class="route-meta"><span>ЕГЭ база · №21</span></div>
+ <h3><a href="./base21.html">Число и его перевёртыш</a></h3><p>Передвинь цифры и выясни, какая разность возможна. Докажи, что список вариантов полон.</p>
+ <details><summary>Что понадобится</summary><p>Разряды числа, делимость и запись числа через цифры.</p></details>
+ </article>
+<article class="route blue" data-exam="rescue" data-number="2" data-method="model check" data-level="bridge">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 1 · №2</span></div>
+ <h3><a href="./rescue.html">Куда повернуть после точки B?</a></h3><p>На плане неизвестна координата конца второго звена. Восстанови её и проверь перпендикулярность нового маршрута.</p>
+ <details><summary>Что понадобится</summary><p>Координаты точек и векторов, скалярное произведение.</p></details>
+ </article>
+<article class="route teal" data-exam="oge" data-number="25" data-method="construct" data-level="explore">
+ <div class="route-meta"><span>ОГЭ · №25</span></div>
+ <h3><a href="/docs/exam-lab/oge25-parallel.html">Где спрятан треугольник?</a></h3><p>В трапеции известны основания, боковая сторона и сумма углов. Предложи линию, которая поможет найти площадь.</p>
+ <details><summary>Что понадобится</summary><p>Параллельные прямые, высота и площадь трапеции.</p></details>
+ </article>
+<article class="route amber" data-exam="base" data-number="21" data-method="bound estimate" data-level="explore">
+ <div class="route-meta"><span>ЕГЭ база · №21</span></div>
+ <h3><a href="/docs/exam-lab/base21-bounded-search.html">Как сократить перебор?</a></h3><p>Разложи карандаши по полным коробкам двух размеров. Докажи, что коробок меньше быть не может.</p>
+ <details><summary>Что понадобится</summary><p>Деление с остатком и смысл целочисленного ограничения.</p></details>
+ </article>
+<article class="route blue" data-exam="rescue" data-number="5" data-method="model cases" data-level="bridge">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 1 · №5</span></div>
+ <h3><a href="/docs/exam-lab/profile-two-draws.html">Что меняется после первого извлечения?</a></h3><p>Отметь, какие предметы остались, и пересчитай шансы второго события.</p>
+ <details><summary>Что понадобится</summary><p>Доля подходящих исходов, правило умножения.</p></details>
+ </article>
+<article class="route blue" data-exam="rescue" data-number="6" data-method="check back" data-level="bridge">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 1 · №6</span></div>
+ <h3><a href="/docs/tasks/exam-lab/profile-fraction-bridge.html">Уравнение остановилось на дробях</a></h3><p>Найди действие, на котором возникла ошибка, отработай его и вернись к уравнению.</p>
+ <details><summary>Что понадобится</summary><p>Равные дроби, знаменатель, действия с уравнением.</p></details>
+ </article>
+<article class="route purple" data-exam="profile" data-number="15" data-method="check cases" data-level="explore">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №15</span></div>
+ <h3><a href="/ege-profil/part-two/#fipi/2027/15">Где меняется знак неравенства?</a></h3><p>В действующем курсе выбери переменное основание или выколотую точку. На каждом интервале проверь условия преобразования.</p>
+ <details><summary>Что понадобится</summary><p>ОДЗ, знаки произведения и дроби, свойства логарифма.</p></details>
+ </article>
+<article class="route purple" data-exam="profile" data-number="16" data-method="model estimate" data-level="proof">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №16</span></div>
+ <h3><a href="/docs/exam-lab/profile16-repayment-plans.html">Какой график платежей дешевле?</a></h3><p>Сравни остатки долга по годам, найди граничную ставку и обоснуй минимум.</p>
+ <details><summary>Что понадобится</summary><p>Процент от остатка, линейная зависимость, таблица платежей.</p></details>
+ </article>
+<article class="route purple" data-exam="profile" data-number="18" data-method="model cases" data-level="explore">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №18</span></div>
+ <h3><a href="/docs/exam-lab/profile18-critical-levels.html">Когда меняется число корней?</a></h3><p>Двигай горизонталь по графику и найди все критические уровни параметра.</p>
+ <details><summary>Что понадобится</summary><p>Модуль, парабола, пересечения графиков.</p></details>
+ </article>
+<article class="route purple" data-exam="profile" data-number="19" data-method="invariant estimate" data-level="proof">
+ <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №19</span></div>
+ <h3><a href="/docs/exam-lab/worksheets/profile19-coins/">Можно ли получить такой ряд фишек?</a></h3><p>Подбери ходы для достижимой позиции. Для невозможной найди свойство, которое сохраняется.</p>
+ <details><summary>Что понадобится</summary><p>Чётность, изменение состояния за один ход.</p></details>
+ </article>
+<article class="route green" data-exam="ideas" data-number="" data-method="back invariant estimate" data-level="explore">
+ <div class="route-meta"><span>Общие стратегии</span></div>
+ <h3><a href="./strategies.html">Один метод в разных задачах</a></h3><p>Обрати цепочку операций, исследуй остаток или найди границу и построй пример, который её достигает.</p>
+ <details><summary>Что понадобится</summary><p>Для старта достаточно действий с целыми числами.</p></details>
+ </article></div></section>
+<details class="atlas"><summary>Атлас методов профильного ЕГЭ · №13–19</summary><ul><li><a href="/ege-profil/part-two/#fipi/2027/13"><b>№13</b> Отбор на окружности, разложение на множители</a><p>Сначала отметь решения простейшего уравнения. После вывода общей серии проверь концы отрезка.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/14"><b>№14</b> Проекция, вспомогательное сечение, координаты</a><p>Начни с перпендикуляра к прямой. Обоснуй построение, затем вычисляй в плоскости.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/15"><b>№15</b> Метод интервалов, равносильные переходы</a><p>Выдели допустимые значения. Составь таблицу знаков и проверь границы.</p></li><li><a href="/ege-profil/start/#fipi/2027/16"><b>№16</b> Таблица остатков, рекуррентное соотношение</a><p>Восстанови один год выплат. Перейди к нескольким периодам и сравни полную стоимость.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/17"><b>№17</b> Подобие, окружность, преобразование плоскости</a><p>Вспомни вписанные углы. Сделай построение и докажи равенство или подобие треугольников.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/18"><b>№18</b> Число пересечений, разбор критических случаев</a><p>Построй график для фиксированного параметра. Выдели особые положения, затем докажи полноту.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/19"><b>№19</b> Остаток, инвариант, оценка и пример</a><p>Проверь один ход. Выдели необходимое условие и отдельно построй пример для достаточности.</p></li></ul><a href="/ege-profil/azbuka-metodov/">Открыть азбуку методов с упражнениями</a></details>
+<details class="atlas"><summary>Материалы для занятия</summary><ul><li><a href="./tutor.html">Собрать индивидуальный маршрут и ученический лист</a></li><li><a href="./rescue.html?probe=1#gapPanel">Диагностика первой части ЕГЭ · №1–12</a></li><li><a href="./transfer-pairs.html">Две сопоставимые задачи по каждому номеру второй части · №13–19</a></li><li><a href="/downloads/exam-lab/MathExam_School_Labs.zip" download>Скачать лаборатории для занятий без интернета · ZIP</a></li><li><a href="/pedagogam/materialy/ege-profil-13-19/uchenik.pdf">Профиль №13–19 · листы ученика</a> · <a href="/pedagogam/materialy/ege-profil-13-19/uchitel.pdf">Ключ преподавателя</a></li></ul></details>
+</main><footer><a href="/oge/">Курс ОГЭ</a> <a href="/ege-baza/">ЕГЭ база</a> <a href="/ege-profil/start/">Первая часть профиля</a> <a href="/trainers/trainer-board.html">Доска MathExam</a></footer>
+<script>
+'use strict';
+const form = document.querySelector('#filters');
+const examSelect = document.querySelector('#exam');
+const numberSelect = document.querySelector('#number');
+const methodSelect = document.querySelector('#method');
+const levelSelect = document.querySelector('#level');
+const routes = Array.from(document.querySelectorAll('.route'));
+const countEl = document.querySelector('#count');
+const fields = [examSelect, numberSelect, methodSelect, levelSelect];
+const labels = new Map(fields.map(field => [
+  field,
+  new Map(Array.from(field.options, option => [option.value, option.textContent])),
+]));
+const examMaps = new Map([
+  ['oge', ['/oge/', 'Открыть полную карту ОГЭ']],
+  ['base', ['/ege-baza/', 'Открыть полную карту ЕГЭ базы']],
+  ['profile', ['/ege-profil/', 'Открыть полную карту профильного ЕГЭ']],
+  ['rescue', ['/ege-profil/', 'Открыть полную карту профильного ЕГЭ']],
+]);
+const notice = document.createElement('p');
+notice.hidden = true;
+notice.setAttribute('role', 'status');
+countEl.before(notice);
+const mapContainer = document.createElement('p');
+const mapLinkEl = document.createElement('a');
+mapContainer.append(mapLinkEl);
+countEl.after(mapContainer);
+
+function routeValues(route, field) {
+  return route.dataset[field.name].split(/\s+/).filter(Boolean);
+}
+
+function refreshOptions(field, subset, requested) {
+  const choices = Array.from(new Set(subset.flatMap(route => routeValues(route, field))));
+  const originalLabels = labels.get(field);
+  if (field === numberSelect) choices.sort((a, b) => Number(a) - Number(b));
+  field.replaceChildren(new Option(originalLabels.get(''), ''));
+  for (const choice of choices) {
+    const fallback = field === numberSelect ? '№ ' + choice : choice;
+    field.append(new Option(originalLabels.get(choice) ?? fallback, choice));
+  }
+  field.disabled = choices.length === 0;
+  field.value = choices.includes(requested) ? requested : '';
+  return field.value
+    ? subset.filter(route => routeValues(route, field).includes(field.value))
+    : subset;
+}
+
+function showMatches(requested) {
+  const exam = requested.exam || '';
+  examSelect.value = labels.get(examSelect).has(exam) ? exam : '';
+  const examRoutes = routes.filter(route => route.dataset.exam === examSelect.value);
+  const numberRoutes = refreshOptions(numberSelect, examRoutes, requested.number);
+  const methodRoutes = refreshOptions(methodSelect, numberRoutes, requested.method);
+  const visible = new Set(refreshOptions(levelSelect, methodRoutes, requested.level));
+  for (const route of routes) route.hidden = !visible.has(route);
+
+  if (!examSelect.value) {
+    countEl.textContent = 'Выберите экзамен или общие стратегии, чтобы увидеть маршруты.';
+  } else {
+    countEl.textContent = 'Маршрутов в подборке: ' + visible.size;
+  }
+
+  const map = examMaps.get(examSelect.value);
+  mapContainer.hidden = !map;
+  if (map) {
+    const offline = location.protocol === 'file:';
+    mapLinkEl.href = offline ? 'https://mathexam.space' + map[0] : map[0];
+    mapLinkEl.textContent = offline ? map[1] + ' (на сайте)' : map[1];
+  }
+}
+
+function selectedFilters() {
+  return Object.fromEntries(fields.map(field => [field.name, field.value]));
+}
+
+function syncUrl(operation) {
+  if (location.protocol === 'file:') return;
+  const url = new URL(location.href);
+  for (const field of fields) {
+    if (field.value) url.searchParams.set(field.name, field.value);
+    else url.searchParams.delete(field.name);
+  }
+  if (url.href !== location.href) history[operation](null, '', url);
+}
+
+function readFilter() {
+  const params = new URLSearchParams(location.search);
+  const requested = Object.fromEntries(fields.map(field => [field.name, params.get(field.name) || '']));
+  showMatches(requested);
+  const adjusted = fields.some(field => requested[field.name] !== field.value);
+  notice.hidden = !adjusted;
+  notice.textContent = adjusted
+    ? 'Некоторые фильтры из ссылки здесь недоступны. Показаны подходящие маршруты.'
+    : '';
+  syncUrl('replaceState');
+}
+
+form.addEventListener('change', () => {
+  notice.hidden = true;
+  showMatches(selectedFilters());
+  syncUrl('pushState');
+});
+form.addEventListener('reset', event => {
+  event.preventDefault();
+  notice.hidden = true;
+  showMatches({});
+  syncUrl('pushState');
+});
+window.addEventListener('popstate', readFilter);
+readFilter();
+form.hidden = false;
+</script></body></html>

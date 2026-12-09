@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path');
 const api = require(path.resolve(process.argv[2] || 'assets/assistant/navigator-data.js'));
 const cabinet = 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
 const cases = [
+ {id:'exam-discovery-school', turns:['Где школа решения сложных задач?'], first:'/exam-lab/'},
  {id:'informatics-short-oge', turns:['Информатика','ОГЭ'], kind:'informatics', first:'/trainers/oge-informatics-1-10-tutor.html'},
  {id:'informatics-short-ege', turns:['Информатика','ЕГЭ'], kind:'informatics', first:'/trainers/ege-informatics-task1-graphs-trainer.html'},
  {id:'informatics-polite-oge', turns:['Информатика','Мне нужен ОГЭ, пожалуйста!'], kind:'informatics', first:'/trainers/oge-informatics-1-10-tutor.html'},
@@ -69,6 +70,10 @@ const cases = [
  {id:'division-two-digit-followup', turns:['Хочу научиться делить','Да, именно на двузначное','Вот здесь я и запутался'], first:'/trainers/long-division-stepwise.html#twoDigit', text:/Помочь с этим шагом/},
  {id:'division-two-digit-direct', turns:['Хочу научиться делить на двузначное число'], first:'/trainers/long-division-stepwise.html#twoDigit'},
  {id:'division-remainder-followup', turns:['Деление уголком','С остатком','Что дальше?'], first:'/trainers/long-division-stepwise.html#remainder'},
+ {id:'division-remainder-where-next', turns:['Нужно потренироваться делить уголком.','С остатком.','И куда дальше?'], first:'/trainers/long-division-stepwise.html#remainder', text:/последнего вычитания/},
+ {id:'division-decimal-divisor-natural-language', turns:['Я шестиклассница. Как убрать запятую из числа, на которое делю уголком?'], first:'/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html'},
+ {id:'division-comma-divisor-named', turns:['Как убрать запятую из делителя?'], first:'/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html'},
+ {id:'division-comma-integer-divisor', turns:['В делимом есть запятая, а делитель целый. Как делить?'], first:'/school/peterson6/#practice/decimal-divide/1'},
  {id:'division-choose-digit', turns:['Делить уголком','Подобрать цифру в тренажёре деления'], first:'/trainers/long-division-stepwise.html#quotientDigit'},
  {id:'division-switch-topic', turns:['Делить уголком','На двузначное','А теперь деление обыкновенных дробей'], first:'/topics/obyknovennye-drobi/'},
  {id:'division-forgets-after-topic-switch', turns:['Делить уголком','На двузначное','Уравнения','А дальше?'], notKind:'division'},

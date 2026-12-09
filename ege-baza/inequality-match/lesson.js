@@ -148,15 +148,21 @@
     return { rows, choices, answer };
   }
 
-  function modelAt(base, x) {
+  function modelAt(base, x, strict = false) {
     const boundary = 1 + base;
     const defined = x > 1;
+    const equal = defined && Math.abs(x - boundary) < 1e-10;
+    const sideMatches = defined ? (base > 1 ? x < boundary : x > boundary) : null;
     return {
       defined,
-      matches: defined ? (base > 1 ? x <= boundary : x >= boundary) : null,
+      matches: defined ? sideMatches || (!strict && equal) : null,
       value: defined ? Math.log(x - 1) / Math.log(base) : null,
       boundary,
-      solution: base > 1 ? interval(1, boundary, false, true) : interval(boundary, null, true, false)
+      strict,
+      relation: strict ? '<' : '≤',
+      solution: base > 1
+        ? interval(1, boundary, false, !strict)
+        : interval(boundary, null, !strict, false)
     };
   }
 
@@ -165,13 +171,63 @@
     const slider = document.getElementById('test-x');
     const svg = document.getElementById('model-line');
     const readout = document.getElementById('model-readout');
+    const formula = document.getElementById('model-formula');
+    const prediction = document.getElementById('boundary-prediction');
+    const boundaryInput = document.getElementById('boundary-value');
+    const intervalSelect = document.getElementById('interval-prediction');
+    const predictionFeedback = document.getElementById('prediction-feedback');
+    const relationInputs = [...document.querySelectorAll('[name="model-relation"]')];
+    const solved = new Set();
+    const attempted = new Set();
     svg.setAttribute('viewBox', '0 0 640 126');
     svg.setAttribute('aria-hidden', 'true');
     const X = v => 44 + (v + 1) * 92;
 
+    const strictMode = () => document.querySelector('[name="model-relation"]:checked').value === 'strict';
+    const keyFor = (base, strict) => base + ':' + (strict ? 'strict' : 'closed');
+    const mBoundary = base => 1 + base;
+    const parseNumber = text => {
+      const normalized = text.trim().replace(',', '.');
+      return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized) ? Number(normalized) : null;
+    };
+
+    function predictionOptions(base) {
+      const boundary = mBoundary(base);
+      const choices = base > 1
+        ? [interval(1, boundary, false, true), interval(1, boundary), interval(1, boundary, true, true), interval(1, boundary, true, false)]
+        : [interval(boundary, null, true), interval(boundary, null), interval(1, null, true), interval(1, null)];
+      intervalSelect.innerHTML = '<option value="">Выбери промежуток</option>'
+        + choices.map(item => '<option value="' + intervalText(item) + '">' + intervalText(item) + '</option>').join('');
+    }
+
+    function updateComparison(base) {
+      for (const strict of [false, true]) {
+        const target = document.getElementById(strict ? 'compare-strict' : 'compare-closed');
+        const m = modelAt(base, mBoundary(base), strict);
+        target.textContent = solved.has(keyFor(base, strict))
+          ? intervalText(m.solution) + ' · точка ' + (strict ? 'пустая' : 'закрашенная')
+          : 'Ещё не проверено';
+      }
+    }
+
+    function resetPrediction() {
+      const base = Number(baseSelect.value);
+      const strict = strictMode();
+      boundaryInput.value = '';
+      prediction.querySelectorAll('[name="point-prediction"]').forEach(input => { input.checked = false; });
+      predictionOptions(base);
+      predictionFeedback.textContent = solved.has(keyFor(base, strict))
+        ? 'Этот случай уже проверен. Можно снова подставлять числа или сменить знак.'
+        : 'Сначала зафиксируй все три части предположения.';
+      predictionFeedback.className = 'prediction-feedback';
+      updateComparison(base);
+    }
+
     function draw() {
-      const x = Number(slider.value), base = Number(baseSelect.value);
-      const m = modelAt(base, x);
+      const x = Number(slider.value), base = Number(baseSelect.value), strict = strictMode();
+      const m = modelAt(base, x, strict);
+      const key = keyFor(base, strict);
+      const reveal = solved.has(key) || attempted.has(key);
       const start = X(m.solution.lower);
       const end = m.solution.upper === null ? 615 : X(m.solution.upper);
       let marks = '';
@@ -181,10 +237,11 @@
       }
       const tick = X(m.boundary);
       svg.innerHTML = '<path d="M24 63H618" stroke="#435b64" stroke-width="2"/>' + marks
-        + '<path d="M' + start + ' 63H' + end + '" stroke="#16745b" stroke-width="8"/>'
-        + (m.solution.upper === null ? '<path d="m604 54 14 9-14 9" fill="none" stroke="#16745b" stroke-width="4"/>' : '')
-        + '<circle cx="' + X(1) + '" cy="63" r="7" fill="white" stroke="#435b64" stroke-width="3"/>'
-        + '<circle cx="' + tick + '" cy="63" r="7" fill="#16745b" stroke="#114f40" stroke-width="2"/>'
+        + (reveal ? '<path d="M' + start + ' 63H' + end + '" stroke="#16745b" stroke-width="8"/>' : '')
+        + (reveal && m.solution.upper === null ? '<path d="m604 54 14 9-14 9" fill="none" stroke="#16745b" stroke-width="4"/>' : '')
+        + '<circle data-domain-point cx="' + X(1) + '" cy="63" r="7" fill="white" stroke="#435b64" stroke-width="3"/>'
+        + (reveal ? '<circle data-boundary-point cx="' + tick + '" cy="63" r="7" fill="'
+          + (strict ? 'white' : '#16745b') + '" stroke="#114f40" stroke-width="3"/>' : '')
         + (base < 1 ? '<text x="' + tick + '" y="117" font-size="18" text-anchor="middle">1,5</text>' : '')
         + '<path d="M' + X(x) + ' 35v16m-6-6 6 7 6-7" stroke="#923a16" stroke-width="3" fill="none"/>'
         + '<text x="' + X(x) + '" y="24" font-size="20" fill="#783315" text-anchor="middle">x</text>';
@@ -197,12 +254,56 @@
         const value = (Number.isInteger(m.value) ? '= ' : '≈ ') + numberText(rounded);
         outcome = 'Значение логарифма ' + value + '. ' + (m.matches ? 'Неравенство выполнено.' : 'Неравенство не выполнено.');
       }
-      readout.textContent = point + outcome + ' При x = ' + numberText(m.boundary)
-        + ' логарифм равен 1. С учётом x > 1 получаем ' + intervalText(m.solution) + '.';
+      readout.textContent = point + outcome + (reveal
+        ? ' При x = ' + numberText(m.boundary) + ' логарифм равен 1. Для знака ' + m.relation
+          + ' получаем ' + intervalText(m.solution) + '. x = 1 не входит: logₐ(0) не существует.'
+        : ' Итоговый промежуток появится после проверки предположения.');
       slider.setAttribute('aria-valuetext', numberText(x));
+      formula.innerHTML = 'log<sub>' + (base === 0.5 ? '½' : '2') + '</sub>(<var>x</var> − 1) '
+        + (strict ? '&lt;' : '≤') + ' 1';
     }
     slider.addEventListener('input', draw);
-    baseSelect.addEventListener('change', draw);
+    baseSelect.addEventListener('change', () => { resetPrediction(); draw(); });
+    relationInputs.forEach(input => input.addEventListener('change', () => { resetPrediction(); draw(); }));
+    prediction.addEventListener('submit', event => {
+      event.preventDefault();
+      const base = Number(baseSelect.value), strict = strictMode();
+      const m = modelAt(base, mBoundary(base), strict);
+      const key = keyFor(base, strict);
+      attempted.add(key);
+      const boundary = parseNumber(boundaryInput.value);
+      const point = prediction.querySelector('[name="point-prediction"]:checked');
+      const boundaryCorrect = boundary !== null && Math.abs(boundary - m.boundary) < 1e-10;
+      const pointCorrect = point && point.value === (strict ? 'open' : 'closed');
+      const intervalCorrect = intervalSelect.value === intervalText(m.solution);
+      const mistakes = [];
+      if (!boundaryCorrect) mistakes.push('Граница получается из x − 1 = a, то есть x = 1 + a.');
+      if (!pointCorrect) mistakes.push('В граничной точке логарифм равен 1: проверь, допускает ли выбранный знак равенство.');
+      if (!intervalCorrect) mistakes.push('Учти ОДЗ x > 1 и направление логарифма при выбранном основании.');
+      if (mistakes.length) {
+        predictionFeedback.textContent = mistakes.join(' ');
+        predictionFeedback.className = 'prediction-feedback error';
+      } else {
+        solved.add(key);
+        predictionFeedback.textContent = 'Верно. При x = ' + numberText(m.boundary) + ': log'
+          + (base === 0.5 ? '₁⁄₂' : '₂') + '(' + numberText(base) + ') = 1. Знак '
+          + m.relation + (strict ? ' не допускает' : ' допускает') + ' равенство: точка '
+          + (strict ? 'пустая' : 'закрашенная') + ', ответ ' + intervalText(m.solution) + '.';
+        predictionFeedback.className = 'prediction-feedback success';
+      }
+      updateComparison(base);
+      draw();
+    });
+    document.querySelectorAll('[data-probe]').forEach(button => button.addEventListener('click', () => {
+      const base = Number(baseSelect.value), boundary = mBoundary(base);
+      const values = base > 1
+        ? { domain: 1, boundary, inside: 2, outside: 4 }
+        : { domain: 1, boundary, inside: 2, outside: 1.25 };
+      slider.value = values[button.dataset.probe];
+      draw();
+      slider.focus();
+    }));
+    resetPrediction();
     draw();
   }
 

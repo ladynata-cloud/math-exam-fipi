@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://mathexam.space/exam-lab/methods/ideas-proof.html">
+<meta name="description" content="Постройте контрпример и проверьте доказательство от противного. Шесть интерактивных задач с переносом и проверкой через неделю.">
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<title>Контрпример и доказательство от противного · MathExam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#17383a;font:17px/1.5 system-ui,sans-serif}main,nav{max-width:960px;margin:auto;padding:0 16px}nav{display:flex;gap:18px;flex-wrap:wrap;margin-block:14px}a{color:#155c58}
+h1,h2,h3,p{margin:0 0 10px}h1,h2{font-family:Georgia,serif;line-height:1.15}h1{font-size:clamp(30px,5vw,50px)}h2{font-size:clamp(23px,3.5vw,33px)}h3{font-size:20px}header{margin:22px 0 15px}header p,.note{color:#4d6160;font-size:.95em}
+.group{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}button,input,textarea,select{font:inherit;color:inherit}button,input,textarea{border:1px solid #8ca09b;border-radius:7px}button{padding:7px 12px;background:#fff;cursor:pointer}button.primary,button[aria-current=step]{background:#195b58;color:white;border-color:#195b58}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #166fab;outline-offset:2px}
+.card,details{background:#fff;border:1px solid #bfcec6;border-radius:12px;margin:12px 0;padding:clamp(14px,2.6vw,23px)}summary{cursor:pointer;font-weight:650}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:15px}.two .card{margin:0}.fields{display:flex;flex-wrap:wrap;gap:12px}label{display:block;margin:6px 0 9px}input[type=text]{max-width:100%;width:6em;padding:5px 8px}input[type=range]{width:100%;accent-color:#157066}textarea{width:100%;padding:8px;min-height:75px}.prompt{font-weight:650;font-size:1.07em}.msg{border-left:4px solid #48897b;padding:7px 11px;margin:10px 0;background:#edf5f0}.svg{background:#f0f7f3;width:100%;max-height:245px;border-radius:8px}.svg text{font:14px system-ui,sans-serif;fill:#17383a}.svg .shape{stroke:#29665d;stroke-width:2;fill:#daeae0}.svg .diag{stroke:#9b4a2f;stroke-width:2;stroke-dasharray:5 3}.svg .right{stroke:#466960;stroke-width:1.3;fill:none}.scroll{max-width:100%;overflow:auto}.chips{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0}.chips span{border:1px solid #a9c5b7;background:#edf4ee;padding:3px 7px;border-radius:5px}.mark{font-weight:650}.danger{color:#803c2b}.note{margin-top:5px}.noPrintHint{font-size:.92em}
+#printOnly,[hidden]{display:none!important}@media(max-width:670px){.two{display:block}.two .card{margin:10px 0}main,nav{padding:0 12px}}
+@media print{@page{size:A4;margin:18mm}body{background:white}main,nav{display:none!important}#printOnly{display:block!important}.line{height:32mm;border-bottom:1px solid #bbb}}
+</style></head><body>
+<nav aria-label="Навигация"><a href="./index.html">Карта стратегий</a><a href="/" target="_self" data-mathexam-home-link>На главную</a></nav>
+<main><header><p>MathExam · Математические стратегии</p><h1>Проверка утверждений</h1></header>
+<div id="methods" class="group" aria-label="Метод"></div><div id="steps" class="group" aria-label="Этап"></div>
+<section class="card"><p id="eyebrow" class="note"></p><h2 id="title"></h2><p id="problem" class="prompt"></p></section>
+<div class="two"><section class="card"><h3 id="action"></h3><div id="tool"></div>
+<button id="try" class="primary"></button><p id="feedback" class="msg" role="status"></p><button id="hint">Наводящий вопрос</button><p id="hintText" aria-live="polite"></p></section>
+<section class="card"><h3>Моё обоснование</h3><p id="reasonAsk"></p><label for="reason">Запись для себя и преподавателя</label>
+<textarea id="reason" maxlength="2400"></textarea><label><input type="checkbox" id="oral"> Объяснение дано устно</label>
+<button id="storeReason">Зафиксировать обоснование</button><p id="reasonStatus" role="status"></p>
+<details id="extra"><summary>Другой способ доказательства</summary><p>Если ваш способ обходится без предложенной таблицы, запишите или проговорите полное доказательство. Преподаватель может оценить его независимо от числовой проверки модели.</p></details>
+<h3>Моя попытка</h3><p id="rec" class="note"></p><button id="retry">Повторить задачу</button></section></div>
+<details id="teacher"><summary>Преподавателю · сценарий и ключ</summary><p id="teacherGuide"></p><button id="keyBtn">Открыть ключ этой задачи (учтётся помощь)</button><p id="keyText" class="msg" hidden></p>
+<label>Оценка обоснования <select id="grade"><option value="">Ещё не проверено</option><option value="0">0 · нет обоснования</option><option value="1">1 · есть пробел</option><option value="2">2 · обоснование полное</option></select></label></details>
+<div class="group"><button id="print">Печать условия</button><button id="copy">Карточка для доски</button></div><p id="copyNote" role="status"></p><textarea id="copyFallback" aria-label="Текст для доски" readonly hidden></textarea>
+</main><section id="printOnly"></section>
+<script>
+'use strict';
+const cases=[
+{id:'counterexample',method:0,stage:0,type:'product',title:'Кому досталась кратность?',problem:'«Если произведение двух натуральных чисел кратно 12, то хотя бы один из множителей кратен 12». Постройте контрпример и объясните, почему он опровергает утверждение.',
+hints:['Проверьте по отдельности произведение и каждый множитель. Какой результат нужен в каждой проверке?','Числу 12 нужны множители 3 и 4. Могут ли они достаться разным числам?'],
+key:'Например, 3 · 4 = 12. Число 12 делится на 12, а ни 3, ни 4 на 12 не делятся. Для опровержения общего утверждения достаточно одной такой пары. Подходят и многие другие пары.'},
+{id:'counter-transfer',method:0,stage:1,type:'shape',title:'Что следует из равенства диагоналей?',problem:'«Если диагонали выпуклого четырёхугольника равны, то это прямоугольник». Постройте проверяемый контрпример. Докажите равенство длин и покажите, какое свойство прямоугольника нарушено.',
+hints:['У прямоугольника на старте диагонали равны. Как изменить две верхние вершины и сохранить равенство?','Длины диагоналей зависят от высоты и горизонтальных проекций. Уравняйте модули проекций, не возвращая прежние вершины.'],
+key:'В модели A(0; 0), B(8; 0), C(6; 4), D(2; 4) квадраты обеих диагоналей равны 52. Боковая сторона AD отклонена вправо и не перпендикулярна горизонтальной AB. Значит, ABCD — выпуклая трапеция с равными диагоналями, у которой есть непрямой угол.'},
+{id:'counter-week',method:0,stage:2,type:'remainder',title:'Квадрат стёр различие?',problem:'«Если квадраты двух натуральных чисел дают одинаковый остаток при делении на 12, то сами числа тоже дают одинаковый остаток при делении на 12». Найдите опровержение.',
+hints:['Какие две пары остатков нужно сравнить? Чем должны различаться результаты этих сравнений?','Попробуйте числа по разные стороны от ближайшего кратного 12, на равном расстоянии от него.'],
+key:'Например, 1 и 5 дают остатки 1 и 5. Их квадраты 1 и 25 оба дают остаток 1 при делении на 12. Предпосылка выполнена, а заключение нарушено.'},
+{id:'contradiction',method:1,stage:0,type:'boxes',title:'Тринадцать жетонов',problem:'Как ни разложить 13 жетонов по четырём коробкам, хотя бы в одной окажется не меньше четырёх жетонов. Докажите это от противного.',
+field:['Число групп','Верхняя граница в одной группе','Верхняя граница всего'],certificate:[4,3,12],total:13,
+hints:['Как точно отрицать слова «хотя бы в одной не меньше четырёх»? Проверьте все коробки.','Если у каждой коробки есть один и тот же верхний предел, какое ограничение получает общее число жетонов?'],
+key:'Допустим, ни в одной коробке нет четырёх или более жетонов. Тогда в каждой не больше трёх, и всего их не больше 4 · 3 = 12. Это противоречит условию о 13 жетонах.'},
+{id:'proof-transfer',method:1,stage:1,type:'mod',title:'Два из семи',problem:'Среди любых семи целых чисел найдутся два, разность которых делится на 6. Докажите утверждение от противного. Числа могут быть отрицательными или совпадать.',
+field:['Число классов','Сколько чисел допустимо в каждом при допущении','Верхняя граница всего'],certificate:[6,1,6],total:7,
+hints:['Что означает отсутствие подходящей пары для остатков двух чисел при делении на 6?','Рассмотрите все остатки от 0 до 5. Что нарушится, если у двух позиций остатки одинаковы?'],
+key:'Допустим, ни у какой пары позиций разность не делится на 6. Тогда любые два числа дают разные остатки при делении на 6: при равных остатках разность кратна 6. Остатков всего шесть, в каждом классе не более одной позиции. Семь позиций разместить нельзя. Повторяющиеся числа дают разность 0, которая также делится на 6.'},
+{id:'proof-week',method:1,stage:2,type:'neighbors',title:'Соседи в двадцатке',problem:'Из чисел от 1 до 20 выбрали 11 различных. Докажите от противного, что среди выбранных обязательно найдутся два соседних целых числа.',
+field:['Число непересекающихся пар','Сколько выбранных допускается в паре','Верхняя граница всего'],certificate:[10,1,10],total:11,
+hints:['Если среди выбранных нет соседей, сколько можно выбрать из двух соседних чисел?','Разбейте числа от 1 до 20 на пары так, чтобы они не пересекались, а внутри каждой числа шли подряд.'],
+key:'Допустим, среди выбранных нет двух соседей. Разобьём ряд на 10 непересекающихся пар: (1,2), (3,4), …, (19,20). Из каждой выбрано не больше одного числа, значит, всего выбрано не больше 10. Это противоречит условию о 11.'}
+];
+const methodNames=['Построить контрпример','Доказать от противного'],stages=['Исследование','Перенос','Через неделю'];
+const $=id=>document.getElementById(id),storage='mathexam.ideas-proof.v1';
+let archive={};try{archive=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{}
+let t,s;
+function blank(){return {attempts:0,hints:0,first:'',witness:'',success:false,done:'',note:'',oral:false,reasonSet:false,reasonMsg:'',grade:'',key:false,everHelp:false,repeat:0,inputs:{},assumption:'',openModel:false,feedback:''}}
+function save(){try{localStorage.setItem(storage,JSON.stringify(archive))}catch{}}
+function select(group, items, active){group.replaceChildren(...items.map(([label,id],i)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-current',i===active?'step':'false');b.onclick=()=>location.hash=id;return b}));}
+function load(){t=cases.find(v=>v.id===location.hash.slice(1))||cases[0];s=archive[t.id]||blank();archive[t.id]=s;
+ select($('methods'),[[methodNames[0],'counterexample'],[methodNames[1],'contradiction']],t.method);
+ select($('steps'),cases.filter(v=>v.method===t.method).map(v=>[stages[v.stage],v.id]),t.stage);
+ $('eyebrow').textContent=methodNames[t.method]+' · '+stages[t.stage];$('title').textContent=t.title;$('problem').textContent=t.problem;
+ $('reasonAsk').textContent=t.method?'Запишите, как из допущения следует невозможное неравенство. Укажите, какой факт из условия ему противоречит.':'Приведите свой пример. Отдельно проверьте предпосылку и покажите, почему заключение ложно.';
+ $('teacherGuide').textContent=t.method?'Сначала попросите точное отрицание утверждения. Если ученик привёл удачный пример, спросите, почему тот охватывает все возможности. Оцените допущение, следствие и противоречие.':'Нарисуйте две графы: «что дано» и «что утверждается». Ученик должен обосновать обе проверки для одного объекта. Отмечайте первый ход и помощь отдельно. На переносе уберите образец.';
+ $('reason').value=s.note;$('oral').checked=s.oral;$('grade').value=s.grade;$('reasonStatus').textContent=s.reasonMsg;$('teacher').open=false;$('extra').hidden=!t.method;
+ $('keyText').hidden=!s.key;$('keyText').textContent=s.key?t.key:'';$('hintText').textContent=s.hints?t.hints[s.hints-1]:'';
+ $('copyNote').textContent='';$('copyFallback').hidden=true;$('feedback').textContent=s.feedback||'Сначала предложите собственный ход.';build();refresh();}
+function input(id,label,base,range){const l=document.createElement('label');l.append(label,document.createElement('br'));const e=document.createElement('input');e.id=id;e.setAttribute('aria-label',label);e.type=range?'range':'text';if(range){[e.min,e.max]=range;e.step=1}else{e.inputMode='numeric';e.maxLength=8}e.value=s.inputs[id]??base;e.oninput=()=>{s.inputs[id]=e.value;if(t.method)modelVisual();else visual();if(s.attempts)setFeedback('Данные изменились. Проверьте новую версию.');save()};l.append(e);return l;}
+function build() {const tool=$('tool');tool.replaceChildren();$('action').textContent=t.method?'Начните с допущения':'Постройте свой пример';
+ if(!t.method){const box=document.createElement('div');box.className='fields';
+ if(t.type==='shape'){const pt=document.createElement('p');pt.textContent='A(0; 0) и B(8; 0) закреплены. Вершины C и D двигаются по прямой y = 4.';tool.append(pt);
+ box.append(input('d','Абсцисса D',0,[-4,7]),input('c','Абсцисса C',8,[1,12]));}else{box.append(input('a','Первое число',1),input('b','Второе число',1));}
+ const pic=document.createElement('div');pic.id='visual';tool.append(box,pic);visual();$('try').textContent='Проверить мой контрпример';return}
+ const l=document.createElement('label');l.htmlFor='assumption';l.textContent='Каким было бы точное отрицание утверждения?';
+ const a=document.createElement('textarea');a.maxLength=1200;a.id='assumption';a.value=s.assumption;a.oninput=()=>{s.assumption=a.value;if(s.openModel)setFeedback('Допущение изменилось. Проверьте, следует ли из него ваша числовая цепочка.');save()};tool.append(l,a);
+ if(s.openModel){const p=document.createElement('p');p.textContent='Постройте числовую цепочку, следующую из вашего допущения.';tool.append(p);const box=document.createElement('div');box.className='fields';t.field.forEach((name,i)=>box.append(input('v'+i,name,'')));const view=document.createElement('div');view.id='modelVisual';tool.append(box,view);modelVisual();}
+ $('try').textContent=s.openModel?'Проверить числовое противоречие':'Зафиксировать допущение';}
+function pos(v){return /^\d+$/.test(v.trim())&&Number.isSafeInteger(Number(v))&&Number(v)>0&&Number(v)<=9999?Number(v):null}
+function values(){return t.type==='shape'?[$('d').valueAsNumber,$('c').valueAsNumber]:[pos($('a').value),pos($('b').value)]}
+function visual(){const [a,b]=valuesSafe();const v=$('visual');if(!v)return;
+ if(t.type==='shape'){const X=n=>75+n*13,Y=n=>114-n*17,right=(a===0?'<path class="right" d="M 84 114 v -9 h -9"/>':'')+(b===8?'<path class="right" d="M 170 114 v -9 h 9"/>':'');
+ v.innerHTML='<svg class="svg" viewBox="0 0 245 151" role="img" aria-label="Динамический четырёхугольник и его диагонали"><polygon class="shape" points="'+X(0)+','+Y(0)+' '+X(8)+','+Y(0)+' '+X(b)+','+Y(4)+' '+X(a)+','+Y(4)+'"/><line class="diag" x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(b)+'" y2="'+Y(4)+'"/><line class="diag" x1="'+X(8)+'" y1="'+Y(0)+'" x2="'+X(a)+'" y2="'+Y(4)+'"/>'+right+'<text x="60" y="132">A</text><text x="180" y="132">B</text><text x="'+X(b)+'" y="36">C</text><text x="'+(X(a)-8)+'" y="36">D</text></svg>';
+ const desc=document.createElement('p');desc.className='note';desc.textContent='D('+a+'; 4), C('+b+'; 4).';v.append(desc);
+ }else{v.className='note';v.textContent=a&&b?(t.type==='product'?'Произведение: '+a+' · '+b+' = '+(a*b):'Квадраты: '+a+'² = '+(a*a)+', '+b+'² = '+(b*b)):'Введите два натуральных числа от 1 до 9999.';}}
+function modelVisual(){const v=$('modelVisual');if(!v)return;v.replaceChildren();
+ const groups=pos($('v0').value),cap=pos($('v1').value);if(!groups||!cap||groups>12||cap>5)return;
+ const band=document.createElement('div');band.className='chips';for(let i=0;i<groups;i++){
+ const chip=document.createElement('span');const name=t.type==='mod'&&groups===6?'ост. '+i:t.type==='neighbors'&&groups===10?(2*i+1)+' и '+(2*i+2):'Группа '+(i+1);chip.textContent=name+' · '+'●'.repeat(cap);band.append(chip)}
+ const caption=document.createElement('p');caption.className='note';caption.textContent='Так выглядят места в предложенной модели. Сравните их число с условием.';v.append(band,caption);}
+function valuesSafe(){if(t.type==='shape')return [$('d')?.valueAsNumber??0,$('c')?.valueAsNumber??8];return [pos($('a')?.value||''),pos($('b')?.value||'')]}
+function describe(a,b){return t.type==='shape'?'D('+a+'; 4), C('+b+'; 4)':a+' и '+b}
+function setFeedback(msg){s.feedback=msg;$('feedback').textContent=msg}
+function success(witness){s.success=true;s.witness=witness;if(!s.done)s.done=s.everHelp?'Получилось после подсказки или ключа.':s.repeat?'Получилось при повторном прохождении.':'Получилось без подсказки или ключа.';}
+function counter(){const [a,b]=values();if(a===null||b===null){setFeedback('Введите натуральные числа от 1 до 9999.');return}
+ const label=describe(a,b);if(!s.first)s.first=label;s.attempts++;let ok=false,msg;
+ if(t.type==='product'){if(a*b%12)msg='Предпосылка нарушена: произведение '+a*b+' не кратно 12.';else if(a%12===0||b%12===0)msg='Произведение кратно 12, но заключение тоже верно: один из ваших множителей кратен 12.';else{ok=true;msg='Контрпример построен. Произведение кратно 12, и ни один множитель не кратен 12.';}}
+ else if(t.type==='shape'){const ac=b*b+16,bd=(8-a)*(8-a)+16;
+ if(a>=b)msg='Нужен выпуклый четырёхугольник ABCD: вершина D должна лежать левее C.';
+ else if(ac!==bd)msg='Предпосылка нарушена. AC² = '+ac+', BD² = '+bd+'; диагонали разной длины.';
+ else if(a===0&&b===8)msg='Диагонали равны, но фигура остаётся прямоугольником. Заключение пока истинно.';
+ else{ok=true;msg='Контрпример построен: AC² = BD² = '+ac+'. Обоснуйте, почему хотя бы один угол непрямой.';}}
+ else{const r=a*a%12,q=b*b%12;if(r!==q)msg='Предпосылка нарушена: остатки квадратов равны '+r+' и '+q+'.';
+ else if(a%12===b%12)msg='Остатки квадратов совпали, но у исходных чисел остатки тоже равны.';
+ else{ok=true;msg='Контрпример построен. Остаток обоих квадратов — '+r+', а остатки чисел — '+a%12+' и '+b%12+'.';}}
+ if(ok)success(label);setFeedback(msg);}
+function contradiction(){if(!s.openModel){const v=$('assumption').value.trim();if(!v){setFeedback('Сначала сформулируйте допущение. Его смысл проверит преподаватель.');return}
+ s.assumption=v;s.first=v;s.openModel=true;s.attempts++;build();setFeedback('Допущение сохранено. Рассчитайте верхнюю границу и сравните её с числом из условия.');return}
+ const nums=[0,1,2].map(i=>pos($('v'+i).value));if(nums.includes(null)){setFeedback('В числовой модели нужны три положительных целых числа.');return}
+ s.attempts++;const [g,cap,all]=nums,[eg,ec,ea]=t.certificate;let msg;
+ if(g!==eg)msg=t.type==='boxes'?'Сверьте число коробок с условием.':t.type==='mod'?'Посчитайте возможные различные остатки, включая ноль.':'Разбиение на непересекающиеся соседние пары должно покрывать весь ряд 1…20.';
+ else if(cap!==ec)msg='Перечитайте своё допущение: какую наибольшую численность одной группы оно допускает?';
+ else if(all!==g*cap)msg='Общий предел получается умножением количества групп на предел каждой.';
+ else{success(g+' · '+cap+' = '+ea+' < '+t.total);msg='Числовая цепочка верна: '+s.witness+'. Допущение и логический переход проверит преподаватель.';}
+ setFeedback(msg);}
+$('try').onclick=()=>{if(t.method)contradiction();else counter();save();refresh()};
+function refresh(){$('hint').disabled=!s.attempts||s.hints>=2;
+ $('rec').textContent=(s.first?'Первый ход — '+s.first+'. ':'Первый ход пока не записан. ')+'Попыток — '+s.attempts+', подсказок — '+s.hints+'. '+(s.key?'Ключ открыт. ':'')+(s.success?'Подтверждённый пример или расчёт — '+s.witness+'. '+s.done+' ':'')+(s.grade?'Оценка обоснования — '+s.grade+' из 2.':'');}
+$('hint').onclick=()=>{if(!s.attempts||s.hints>=2)return;$('hintText').textContent=t.hints[s.hints++];s.everHelp=true;save();refresh()};
+function edited(){s.grade='';$('grade').value='';s.reasonSet=false;s.reasonMsg='';$('reasonStatus').textContent='';save();refresh()}
+$('reason').oninput=()=>{s.note=$('reason').value;edited()};$('oral').onchange=()=>{s.oral=$('oral').checked;edited()};
+$('storeReason').onclick=()=>{s.reasonSet=Boolean(s.note.trim()||s.oral);s.reasonMsg=s.reasonSet?'Обоснование сохранено для проверки преподавателем.':'Запишите обоснование или отметьте устное объяснение.';$('reasonStatus').textContent=s.reasonMsg;save()};
+$('keyBtn').onclick=()=>{s.key=true;s.everHelp=true;$('keyText').hidden=false;$('keyText').textContent=t.key;save();refresh()};
+$('grade').onchange=()=>{s.grade=$('grade').value;save();refresh()};
+$('retry').onclick=()=>{const repeat=s.repeat+1,everHelp=s.everHelp,key=s.key;archive[t.id]=Object.assign(blank(),{repeat,everHelp,key});load();save()};
+$('copy').onclick=async()=>{const c=t.title+'\n'+t.problem+'\nМой первый ход: …\nОбоснование: …';try{await navigator.clipboard.writeText(c);$('copyNote').textContent='Карточка скопирована.'}catch{$('copyFallback').hidden=false;$('copyFallback').value=c;$('copyFallback').select();$('copyNote').textContent='Выделенный текст можно скопировать.'}};
+function printCard(){const q=$('printOnly');q.replaceChildren();for(const [tag,text] of [['h2',t.title],['p',t.problem],['h3','Мой первый ход'],['div',''],['h3','Обоснование']]){const e=document.createElement(tag);e.textContent=text;if(tag==='div')e.className='line';q.append(e)}}
+$('print').onclick=()=>{printCard();window.print()};window.addEventListener('beforeprint',printCard);window.addEventListener('hashchange',load);load();
+</script></body></html>

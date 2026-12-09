@@ -864,6 +864,12 @@
   status:'90 тем',note:'59 базовых и 31 углублённая тема. В курсе 56 выбранных задач или подпунктов учебника и 214 авторских упражнений.',
   grade:10,mapping:[]
  });
+ for(const [sourceNumber, grade] of [[34, 10], [13, 11]]) {
+  const edition = C.books.find(book => book.id === 'source-' + sourceNumber);
+  edition.publicPath = '/school/nelin/?grade=' + grade;
+  edition.status = 'Практика к §§ 1–16';
+  edition.note = 'Первое полугодие MathExam по изданию ' + edition.source.year + ' года. В каждом из первых 16 параграфов доступны разобранный пример и две авторские задачи. Общие темы по классу также доступны из курса.';
+ }
  function attach(id,rows,total){const b=C.books.find(x=>x.id===id);b.mapping.push(...rows.map(r=>({section:r[0],page:r[1],skill:'sec-'+r[2],part:1,coverage:'partial'})));b.status='Есть привязка к отдельным пунктам';b.totalPoints=total;b.note='Прочитано оглавление конкретного издания. Связаны отдельные навыки; каждый связанный пункт покрыт частично. Полного разбора упражнений и всей программы книги пока нет.';}
  // Printed pages checked against uploaded 2024 contents, PDF pages 255–257.
  attach('makarychev7-2024',[[7,32,'linear'],[8,34,'linear'],[12,54,'line'],[13,58,'line'],[14,61,'line'],[15,69,'line'],[16,74,'line'],[18,95,'powers'],[19,101,'powers'],[20,105,'powers'],[23,114,'parabola'],[25,129,'polynomial'],[26,132,'polynomial'],[27,137,'polynomial'],[28,142,'difference'],[29,147,'polynomial'],[32,165,'square'],[33,171,'square'],[34,174,'difference'],[35,179,'difference'],[37,185,'polynomial'],[38,188,'difference'],[40,201,'system'],[41,206,'system'],[42,209,'system'],[43,213,'system'],[44,217,'system']],46);

@@ -5,7 +5,13 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../assets/lesson-funnel.js'), 'utf8');
+const publicLayouts = new Map(['/lessons/', '/topics/sechenie-kuba/'].map(route => {
+  const html = fs.readFileSync(path.join(__dirname, '..', route.slice(1), 'index.html'), 'utf8');
+  return [route, new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]))];
+}));
 function boot(options = {}) {
+  const url = new URL(options.url || 'https://mathexam.space/lessons/');
+  const anchors = publicLayouts.get(url.pathname.replace(/index\.html$/, ''));
   const listeners = {}, tags = [], calls = [];
   const stepListeners = {};
   const step = {
@@ -15,12 +21,12 @@ function boot(options = {}) {
     }
   };
   const cards = [false, true].map(channel => ({classList: {contains: () => channel}}));
-  const document = {referrer: 'https://search.example/query?private=secret', visibilityState: 'visible',
+  const document = {referrer: options.referrer ?? 'https://search.example/', visibilityState: 'visible',
     head: {appendChild: tag => tags.push(tag)}, createElement: () => ({}),
     addEventListener: (event, fn) => { listeners[event] = fn; }, querySelectorAll: () => cards,
-    getElementById: id => id === 'cube-first-step' ? step : null};
+    getElementById: id => id === 'cube-first-step' ? step : anchors?.has(id) ? {} : null};
   let observed;
-  const window = {location: new URL(options.url || 'https://mathexam.space/lessons/?token=secret#private'),
+  const window = {location: url,
     navigator: options.navigator || {}, ym: (...args) => calls.push(args),
     IntersectionObserver: function (fn) { observed = fn; this.observe = () => {}; }};
   window.self = window; window.top = options.frame ? {} : window;
@@ -66,7 +72,7 @@ test('contacts and channels remain distinct, with page and placement', () => {
 test('public cube topic records a sanitized visit and distinguishes the model link from lesson contacts', () => {
   const topic = 'https://mathexam.space/topics/sechenie-kuba/';
   const model = 'https://mathexam.space/trainers/discovery-workshop.html?topic=section';
-  const b = boot({url: topic + 'index.html?utm_source=SECRET#SECRET'});
+  const b = boot({url: topic + 'index.html?utm_source=vk_parents&utm_content=cube#cube-first-step'});
   assert.equal(b.calls.find(c => c[1] === 'hit')[2], topic);
   assert.deepEqual(b.goals(), []);
   b.click(model + '&ref=SECRET');
@@ -127,4 +133,171 @@ test('blocked counter queues safely; throwing counter never cancels a link', () 
   const b=boot({queue:true});assert.equal(b.window.ym.a.length,3);
   b.click('https://t.me/ladynata3000');assert.equal(b.window.ym.a.length,4);
   b.window.ym=()=>{throw Error('blocked');};assert.doesNotThrow(()=>b.click('https://vk.ru/ladynata3000'));
+});
+
+test('placement reports accept fixed public codes only on campaign entrances', () => {
+  for (const route of ['/lessons/', '/topics/sechenie-kuba/']) {
+    for (const code of ['vk_parents', 'tg_parents', 'vk_services', 'avito', 'board_1', 'board_2', 'board_3']) {
+      const b = boot({url: `https://mathexam.space${route}?utm_source=${code}`});
+      assert.deepEqual(b.calls.filter(c => c[1] === 'params').map(c => Object.entries(c[2])),
+        [[['placement_source', code]]]);
+      assert.equal(b.calls.find(c => c[1] === 'hit')[2], 'https://mathexam.space' + route);
+      assert(!JSON.stringify(b.calls).includes('SECRET'));
+    }
+  }
+  for (const route of ['/lessons/?utm_source=SECRET', '/?utm_source=vk_parents', '/lessons/']) {
+    assert(!boot({url:'https://mathexam.space' + route}).calls.some(c => c[1] === 'params'));
+  }
+});
+
+test('only approved page, source and variant combinations qualify a visit', () => {
+  const expected = new Set([
+    '/lessons/ vk_services ege_profile_a',
+    '/lessons/ vk_services ege_profile_b',
+    '/lessons/ vk_services oge_graph',
+    '/lessons/ vk_parents ege_roots',
+    '/topics/sechenie-kuba/ vk_parents cube',
+  ]);
+  for (const route of ['/lessons/', '/topics/sechenie-kuba/']) {
+    for (const source of ['vk_services', 'vk_parents', 'tg_parents', 'avito', 'board_1', 'board_2', 'board_3']) {
+      for (const variant of ['cube', 'ege_roots', 'oge_graph', 'ege_profile_a', 'ege_profile_b', 'PRIVATE-NAME']) {
+        const url = new URL('https://mathexam.space' + route + 'index.html');
+        url.search = new URLSearchParams({utm_source: source, utm_content: variant}).toString();
+        const b = boot({url: url.href});
+        b.click('https://t.me/ladynata3000');
+        if (!expected.has([route, source, variant].join(' '))) {
+          assert.equal(b.tags.length, 0);
+          assert.deepEqual(b.calls, []);
+          continue;
+        }
+        const fields = [['placement_source', source], ['placement_variant', variant]];
+        assert.deepEqual(b.calls.filter(c => c[1] === 'params').map(c => Object.entries(c[2])), [fields]);
+        assert.equal(b.calls.find(c => c[1] === 'hit')[2], 'https://mathexam.space' + route);
+        assert(!JSON.stringify(b.calls).includes('PRIVATE-'));
+        assert.deepEqual(Object.entries(b.goals().at(-1)[3]), [
+          ['page', route], ['placement', 'invitation'], ['destination', 'telegram']
+        ]);
+      }
+    }
+  }
+});
+
+test('ambiguous tags suppress the external script and untracked entrances stay private', () => {
+  for (const query of [
+    'utm_source=vk_parents&utm_content=ege_roots&utm_content=PRIVATE-ANSWER',
+    'utm_source=vk_parents&utm_source=PRIVATE-NAME&utm_content=ege_roots',
+    'utm_source=vk_parents&utm_content=',
+    'utm_source=vk_parents&utm_content=ege_roots%20PRIVATE-NAME'
+  ]) {
+    const b = boot({url: 'https://mathexam.space/lessons/?' + query});
+    assert.equal(b.tags.length, 0);
+    assert.deepEqual(b.calls, []);
+  }
+  for (const url of ['/lessons/?utm_content=ege_roots', '/lessons/?utm_source=PRIVATE-NAME&utm_content=ege_roots',
+    '/?utm_source=vk_parents&utm_content=ege_roots', '/exam-lab/profile13.html?utm_source=vk_parents&utm_content=ege_roots']) {
+    const b = boot({url: 'https://mathexam.space' + url});
+    assert(!b.calls.some(c => c[1] === 'params'));
+    assert(!JSON.stringify(b.calls).includes('PRIVATE-'));
+  }
+});
+
+test('each published audience entry has an attributable visit only for the matching public fragment', () => {
+  const sheet = fs.readFileSync(path.join(__dirname, '../docs/growth-lab/advertising-entries-2026-12-07.md'), 'utf8');
+  const routes = [...sheet.matchAll(/\((https:\/\/mathexam\.space\/lessons\/\?[^)]+)\)/g)].map(match => new URL(match[1]));
+  const pairs = new Set();
+  for (const route of routes) {
+    const source = route.searchParams.get('utm_source');
+    const variant = route.searchParams.get('utm_content');
+    assert.equal(route.hash, '#start-' + variant);
+    pairs.add(source + '/' + variant);
+    let run = boot({url:route.href});
+    assert.deepEqual(Object.entries(run.calls.find(c => c[1] === 'params')[2]),
+      [['placement_source', source], ['placement_variant', variant]]);
+    route.hash = 'contact';
+    run = boot({url:route.href});
+    assert.deepEqual(Object.entries(run.calls.find(c => c[1] === 'params')[2]), [['placement_source', source]]);
+    route.hash = 'PRIVATE';
+    run = boot({url:route.href});
+    assert.equal(run.tags.length, 0);
+    assert.deepEqual(run.calls, []);
+  }
+  assert.equal(pairs.size, 16);
+});
+
+
+test('eight campaign invitations count a contact section visit and keep draft content private', () => {
+  const page = 'https://mathexam.space/lessons/';
+  const b = boot({url:page});
+  const codes = ['school56','gaps','oge','base','profile','hard','geometry','format'];
+  for (const code of codes) b.click(page + '#contact-start-' + code, {placement:'content'});
+  for (const url of [page + '#contact-start-PRIVATE', page + '#contact-start-oge-extra',
+    'https://example.com/lessons/#contact-start-oge', 'mailto:nata4os@bk.ru?body=PRIVATE']) b.click(url);
+  const goals = b.goals().slice(1);
+  assert.equal(goals.length, codes.length);
+  for (const call of goals) {
+    assert.equal(call[2], 'lesson_details_click');
+    assert.equal(call[3].destination, 'contact_section');
+  }
+  assert(!JSON.stringify(b.calls).includes('PRIVATE'));
+});
+
+test('only the six named demo drafts relay study events and classify a contact visit', () => {
+  const page = 'https://mathexam.space/lessons/';
+  for (const code of ['balance','pythagoras','division','proportion','oge25','profile18']) {
+    const href = page + '#contact-demo-' + code;
+    const b = boot({url: href, referrer: 'https://mathexam.space/lessons/demos/'});
+    let sent = false;
+    b.window.sessionStorage = {getItem: () => 'queued'};
+    b.window.MathExamStudyEvents = {flush: () => { sent = true; }};
+    b.tags[0].onload();
+    assert(sent, code);
+    b.click(href);
+    assert.equal(b.goals().at(-1)[3].destination, 'contact_section');
+    assert(!JSON.stringify(b.calls).includes('contact-demo-'));
+  }
+  const fake = page + '#contact-demo-free-text';
+  assert.deepEqual(boot({url: fake}).tags, []);
+  const direct = boot({url: page});
+  direct.click(fake);
+  assert.equal(direct.goals().length, 1);
+});
+
+test('unsafe campaign entry never loads the real tag, including configuration before manual hit', () => {
+  const campaign = 'https://mathexam.space/lessons/';
+  const addresses = [
+    '?note=CANARY', '?utm_source=avito&arbitrary=CANARY', '?utm_source=avito&utm_medium=CANARY',
+    '?utm_source=vk_services&utm_content=oge_graph&note=CANARY', '#CANARY', '#exam-samples-CANARY',
+    '?utm_source=avito&utm_medium=listing&utm_campaign=CANARY&utm_content=oge#start-oge',
+    '?utm_source=avito&utm_medium=listing&utm_campaign=dec7_math&utm_content=CANARY#start-oge',
+    '?utm_source=avito&utm_source=avito', '?utm_%73ource=avito', '?utm_source=avito&',
+  ];
+  for (const suffix of addresses) {
+    for (const route of ['/lessons/', '/topics/sechenie-kuba/']) {
+      const url = 'https://mathexam.space' + route + suffix;
+      const run = boot({url});
+      assert.equal(run.tags.length, 0, url);
+      assert.deepEqual(run.calls, []);
+      assert.equal(run.window.location.href, url);
+    }
+  }
+  for (const referrer of [
+    'https://search.example/results?q=CANARY', 'https://example.com/CANARY',
+    'https://mathexam.space/learning/CANARY', 'https://mathexam.space/lessons/?name=CANARY',
+    'https://mathexam.space/?discovery=CANARY', 'https://user:CANARY@example.com/',
+    'https://mathexam.space/lessons/diagnostika/?track=CANARY', 'not-an-origin',
+  ]) {
+    const run = boot({url: campaign + '?utm_source=avito', referrer});
+    assert.equal(run.tags.length, 0, referrer);
+    assert.deepEqual(run.calls, []);
+  }
+  for (const referrer of [
+    '', 'https://vk.com/', 'https://www.avito.ru/', 'https://mathexam.space/lessons/',
+    'https://mathexam.space/?discovery=balance', 'https://mathexam.space/lessons/diagnostika/?track=school',
+    'https://mathexam.space/topics/sechenie-kuba/?utm_source=vk_parents&utm_content=cube',
+  ]) {
+    const run = boot({url: campaign + '?utm_source=vk_services&utm_content=oge_graph#demo-graphs', referrer});
+    assert.equal(run.tags.length, 1, referrer);
+    assert.deepEqual(Object.entries(run.calls.find(c=>c[1]==='params')[2]),
+      [['placement_source','vk_services'], ['placement_variant','oge_graph']]);
+  }
 });

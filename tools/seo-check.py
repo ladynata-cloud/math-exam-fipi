@@ -178,7 +178,30 @@ def check_public_canonical_signals(root=ROOT):
     return checked, redirects
 
 
+def check_social_previews():
+    for route, image_name, image_type in (
+        ("lessons/index.html", "lessons-social.jpg", "image/jpeg"),
+        ("topics/sechenie-kuba/index.html", "cube-social.png", "image/png"),
+    ):
+        page = Page((ROOT / route).read_text(encoding="utf-8"))
+        url = public_url(route)
+        image = urljoin(url, image_name)
+        expected = {
+            "og:url": url, "og:image": image, "og:image:type": image_type,
+            "og:image:width": "1200", "og:image:height": "630",
+            "twitter:card": "summary_large_image", "twitter:image": image,
+        }
+        for key, value in expected.items():
+            require(page.meta.get(key) == [value], f"{route}: invalid {key}")
+        for field in ("title", "description", "image:alt"):
+            values = page.meta.get("og:" + field, [])
+            require(len(values) == 1 and values[0].strip(), f"{route}: missing social {field}")
+            require(page.meta.get("twitter:" + field) == values, f"{route}: inconsistent social {field}")
+        require(local_path(image).is_file(), f"{route}: missing preview image")
+
+
 def run(base=None):
+    check_social_previews()
     canonical_count, redirect_count = check_public_canonical_signals()
     # Catch generated public pages that lose their canonical on a later rebuild.
     # The existing sitemap policy still excludes technical and alternate routes.
