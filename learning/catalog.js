@@ -9448,6 +9448,7 @@
     ['18','Фигуры на клетчатой бумаге','oge-task18-grid.html'],
     ['19','Геометрические утверждения','task19-trainer.html']
   ].map(([contentId,title,file])=>Object.freeze({id:'oge-public:'+contentId,trainerId:'oge-public',contentId,contentVersion:1,title:'ОГЭ №'+contentId+' · '+title,position:null,ogePosition:Number(contentId),topicId:contentId==='11'?'data':'plane',family:'oge-public',url:'/trainers/'+file})));
+  items.push(Object.freeze({id:'live-math-proportions:expedition-15',trainerId:'live-math-proportions',contentId:'expedition-15',title:'6 класс · Далёкая планета — пропорции и проценты',contentVersion:1,position:null,topicId:'foundation',family:'live-math-proportions',grade6:true,trainingOnly:true,taskCount:15,url:'/trainers/live-math-proportions-managed/index.html'}));
   const byId = Object.create(null);
   for (const item of items) {
     if (byId[item.id]) throw new Error('Duplicate learning item: ' + item.id);

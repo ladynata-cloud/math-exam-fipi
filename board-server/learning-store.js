@@ -567,7 +567,7 @@ class LearningStore {
     const runFilter = this.runGuard ? `AND id NOT IN (SELECT a.attempt_id FROM learning_run_attempts a
       JOIN learning_runs r ON r.id=a.run_id WHERE r.finished_at IS NULL)` : '';
     const rows = this.db.prepare(`SELECT id,trainer_id,json_extract(task_json,'$.contentId') AS content_id,outcome,updated_at,created_at
-      FROM attempts WHERE learner_id=? AND archived_at IS NULL AND trainer_id IN ('ege-path','oge-basics','oge-public','motion-grade6','vilenkin6-part1','vilenkin6-textbook','atanasyan-7-9')
+      FROM attempts WHERE learner_id=? AND archived_at IS NULL AND trainer_id IN ('ege-path','oge-basics','oge-public','motion-grade6','vilenkin6-part1','vilenkin6-textbook','atanasyan-7-9','live-math-proportions')
         AND id NOT IN (SELECT attempt_id FROM assignments WHERE status!='published')
         ${runFilter}
       ORDER BY updated_at DESC,id DESC`).iterate(auth.id);
@@ -647,7 +647,7 @@ class LearningStore {
   }
   grade7Exposure(learnerId, trainerId, taskSpec, excludeAttemptId = '') {
     // Pinned finite banks retain exposure; leave other legacy assessment alone.
-    if (!(trainerId === 'ege-path' && taskSpec?.task?.grade7 === true) && !['motion-grade6','vilenkin6-part1','vilenkin6-textbook','oge-public'].includes(trainerId)) return null;
+    if (!(trainerId === 'ege-path' && taskSpec?.task?.grade7 === true) && !['motion-grade6','vilenkin6-part1','vilenkin6-textbook','oge-public','live-math-proportions'].includes(trainerId)) return null;
     // Reset clears current progress, not knowledge of an already shown question.
     // Archived homework has lost its former publication status, so conservatively
     // retain it; an unpublished current draft is not learner exposure.
@@ -682,7 +682,7 @@ class LearningStore {
       const exposure = this.grade7Exposure(auth.id, body.trainerId, generated.taskSpec);
       if (exposure) {
         // Motion has exactly 12 authored exercises per lesson, independent of seed.
-        for (let tries = 0; !['motion-grade6','vilenkin6-part1','vilenkin6-textbook'].includes(body.trainerId) && tries < 15 && (exposure.truncated || exposure.fingerprints.has(this.taskFingerprint(generated.taskSpec))); tries++) {
+        for (let tries = 0; !['motion-grade6','vilenkin6-part1','vilenkin6-textbook','live-math-proportions'].includes(body.trainerId) && tries < 15 && (exposure.truncated || exposure.fingerprints.has(this.taskFingerprint(generated.taskSpec))); tries++) {
           generated = this.contracts.create(body.trainerId, body.contentId);
         }
       } else if (source && body.fresh) {
@@ -767,6 +767,9 @@ class LearningStore {
       const { type, payload } = body;
       requireValue(['state','check','hint','reference','stroke','erase','undo','control','textbook-help'].includes(type));
       let evaluation;
+      // A game stage may advance only on a graded check, not a generic state/hint message.
+      const previousGamePrefix = attempt.trainerId === 'live-math-proportions' && ['state','hint'].includes(type)
+        ? attempt.state.prefix.length : null;
       if (['state','check','hint'].includes(type)) requireValue(attempt.controller === auth.role, 'LEARNING_CONTROL_REQUIRED', 409);
       if (type === 'state') {
         exactKeys(payload, ['state'], ['state']);
@@ -816,6 +819,7 @@ class LearningStore {
         requireValue(stroke, 'LEARNING_STROKE_NOT_FOUND', 409); requireValue(stroke.author === auth.id, 'LEARNING_FORBIDDEN', 403);
         attempt.strokes = attempt.strokes.filter(item => item.id !== stroke.id);
       }
+      if (previousGamePrefix !== null) requireValue(attempt.state.prefix.length === previousGamePrefix, 'LEARNING_STATE_INVALID');
       if ((auth.role === 'teacher' || (attempt.trainerId === 'oge-public' && body.lessonId !== undefined)) && ['state','check','hint','stroke'].includes(type)) attempt.assistance.teacher = true;
       requireValue(Buffer.byteLength(json(attempt.strokes)) <= 1024 * 1024, 'LEARNING_DRAWING_LIMIT_EXCEEDED', 507);
       if (row.outcome === 'started' && attempt.outcome !== 'started') {

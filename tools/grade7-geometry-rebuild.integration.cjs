@@ -53,7 +53,9 @@ for(const item of ogeHomeworkItems){
  assert.equal(item.position,null,'OGE homework cannot claim an EGE exam position');
  assert.equal(item.geometryRebuild,undefined,'OGE homework cannot replace school geometry');
 }
-assert.equal(catalog.items.length,221+addedReasoningIds.size+items.length+addedDivisionIds.size+addedMultiplicationIds.size+addedVilenkin6Ids.size+manualItems.length+textbookIds.size+authorTextbookIds.size+ogeHomeworkIds.length,'Every catalog entry belongs to an explicitly checked group');
+const liveMathItems=catalog.items.filter(item=>item.trainerId==='live-math-proportions');
+assert.deepEqual(liveMathItems,[{id:'live-math-proportions:expedition-15',trainerId:'live-math-proportions',contentId:'expedition-15',title:'6 класс · Далёкая планета — пропорции и проценты',contentVersion:1,position:null,topicId:'foundation',family:'live-math-proportions',grade6:true,trainingOnly:true,taskCount:15,url:'/trainers/live-math-proportions-managed/index.html'}],'The new fixed game is one explicitly reviewed catalog identity');
+assert.equal(catalog.items.length,221+addedReasoningIds.size+items.length+addedDivisionIds.size+addedMultiplicationIds.size+addedVilenkin6Ids.size+manualItems.length+textbookIds.size+authorTextbookIds.size+ogeHomeworkIds.length+liveMathItems.length,'Every catalog entry belongs to an explicitly checked group');
 for(const meta of families){
  const item=catalog.get('path:'+meta.id);assert(item);assert(item.grade7&&item.trainingOnly&&item.geometryRebuild);
  assert.equal(item.trainerId,'ege-path');assert.equal(item.contentVersion,1);assert.equal(item.position,null);assert.equal(item.topicId,'plane');

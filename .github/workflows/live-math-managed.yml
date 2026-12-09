@@ -1,0 +1,41 @@
+name: Live Math — managed assignment and frame
+on:
+  pull_request:
+    paths:
+      - 'trainers/live-math-proportions-managed/**'
+      - 'board-server/learning-contracts.js'
+      - 'board-server/learning-teaching.js'
+      - 'board-server/test/learning-live-math.test.js'
+      - 'learning/catalog.js'
+      - 'learning/teaching.js'
+      - 'learning/app.js'
+      - 'learning/trainer-frame.js'
+      - 'trainers/learning-bridge.js'
+      - 'Dockerfile'
+      - '.github/workflows/live-math-managed.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  managed-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - run: npm ci --prefix board-server --include=optional --no-audit --no-fund
+      - name: Real private assignments, parent isolation and grading
+        run: |
+          node --test board-server/test/learning-live-math.test.js
+          git diff --check
+      - name: Install pinned Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/live-math-managed" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          echo "NODE_PATH=$RUNNER_TEMP/live-math-managed/node_modules" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/live-math-managed/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Real cross-origin managed frame, all stages and reload
+        run: node trainers/live-math-proportions-managed/browser.cjs
