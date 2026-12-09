@@ -112,3 +112,46 @@ test('existing student and parent, private online assignment, durable steps and 
  for(const key of ['taskSpec','learnerId','teacherId','state','answer','sessionToken'])assert(!JSON.stringify(overview.body).includes('"'+key+'"'));
  assert.equal((await f.request('/attempts/'+attempt.id,undefined,parent)).status,401);
 });
+
+test('correct stages require check events; repeated fixed assignments are familiar practice and progress is private', async t=>{
+ const f=await fixture(t),student=f.student,peer=f.peer;
+ async function assign(title){
+  const created=await f.request('/assignments',{opId:op(),learnerIds:[student.account.id],title,trainerId:id,contentId:content});
+  assert.equal(created.status,201);
+  const a=created.body.assignments[0];
+  assert.equal((await f.request('/assignments/'+a.id+'/publish',{opId:op()})).status,200);
+  return a.attempt;
+ }
+ async function finish(attempt){
+  for(let i=0;i<C.size;i++){
+   const next=C.change(C.change(attempt.state,'input',String(C.tasks[i].answer)),'check');
+   if(i===0){
+    for(const type of ['state','hint']){
+     const payload={state:next,...(type==='hint'?{step:i}:{})};
+     const rejected=await f.request('/attempts/'+attempt.id+'/actions',{opId:op(),expectedVersion:attempt.version,type,payload},student);
+     assert.equal(rejected.status,400,type+' must not silently grade a stage');
+    }
+    const restored=(await f.request('/attempts/'+attempt.id,undefined,student)).body;
+    assert.equal(restored.version,attempt.version);assert.deepEqual(restored.state,attempt.state);
+   }
+   const checked=await f.request('/attempts/'+attempt.id+'/actions',{opId:op(),expectedVersion:attempt.version,type:'check',payload:{state:next,details:{scope:'step',step:i,answer:next.answer}}},student);
+   assert.equal(checked.status,200,JSON.stringify(checked.body));attempt=checked.body.attempt;
+   assert.equal(checked.body.evaluation.complete,i===14);
+   const advanced=await f.request('/attempts/'+attempt.id+'/actions',{opId:op(),expectedVersion:attempt.version,type:'state',payload:{state:C.change(attempt.state,'next')}},student);
+   assert.equal(advanced.status,200);attempt=advanced.body.attempt;
+  }
+  return attempt;
+ }
+ const first=await finish(await assign('First expedition'));
+ assert.equal(first.outcome,'independent');
+ const second=await finish(await assign('Familiar expedition'));
+ assert.equal(second.outcome,'practiced','the same pinned conditions cannot inflate independent results');
+ const report=await f.request('/teacher/students/'+student.account.id+'/report');
+ for(const attempt of [first,second]){
+  const row=report.body.attempts.find(a=>a.id===attempt.id);assert.equal(row.checks,15);assert.equal(row.wrongChecks,0);
+ }
+ const progress=(await f.request('/progress',undefined,student)).body.progress;
+ assert(progress.some(p=>p.trainerId===id&&p.contentId===content&&p.completed));
+ const other=(await f.request('/progress',undefined,peer)).body.progress;
+ assert(!other.some(p=>p.trainerId===id),'peer sees no game progress');
+});
