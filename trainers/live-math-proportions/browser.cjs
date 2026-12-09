@@ -18,7 +18,7 @@ async function frame(p){
 const state=f=>f.evaluate(()=>getBoardTrainerState());
 const visible=f=>f.evaluate(()=>({condition:document.querySelector('#condition')?.innerText||'',counter:document.querySelector('#counter').innerText,answer:document.querySelector('#answer')?.value||'',feedback:document.querySelector('#feedback')?.innerText||'',hint:document.querySelector('#hint-text')&&!document.querySelector('#hint-text').hidden?document.querySelector('#hint-text').innerText:'',world:document.querySelector('#world').innerHTML}));
 async function same(a,b){
- const expected=await state(a);await b.waitForFunction(v=>JSON.stringify(getBoardTrainerState())===JSON.stringify(v),expected,{timeout:20000});
+ const expected=await state(a);try{await b.waitForFunction(v=>JSON.stringify(getBoardTrainerState())===JSON.stringify(v),expected,{timeout:20000});}catch(error){console.error('STATE_MISMATCH',JSON.stringify({expected,actual:await state(b)}));throw error;}
  assert.deepEqual(await visible(a),await visible(b));
 }
 async function action(a,b,run){const before=JSON.stringify(await state(a));await run();await a.waitForFunction(v=>JSON.stringify(getBoardTrainerState())!==v,before);await same(a,b);}
@@ -48,11 +48,21 @@ async function action(a,b,run){const before=JSON.stringify(await state(a));await
  for(let i=0;i<C.size;i++){
   if(i===3){await teacher.locator('#boardControlToggle').click();await Promise.all([student.waitForFunction(()=>canWrite()),teacher.waitForFunction(()=>!canWrite())]);}
   const writer=i<3?a:b,reader=i<3?b:a;
+  console.log('Checking board stage',i+1);
+  assert.equal(await (i<3?teacher:student).evaluate(()=>canWrite()),true);
   await action(writer,reader,()=>writer.locator('#answer').fill(String(C.tasks[i].answer).replace('.',',')));
   await action(writer,reader,()=>writer.locator('#check').click());
   assert.equal(C.completed(await state(reader)),i+1);
   await action(writer,reader,()=>writer.locator('#next').click());
-  if(i===7){const saved=await state(a);await student.reload();b=await frame(student);await same(a,b);assert.deepEqual(await state(b),saved);}
+  if(i===7){
+   const saved=await state(a);await student.reload();b=await frame(student);
+   // The server returns control to the teacher when the last student socket disconnects.
+   await Promise.all([teacher.waitForFunction(()=>canWrite()),student.waitForFunction(()=>!canWrite())]);
+   await same(a,b);assert.deepEqual(await state(b),saved);
+   await teacher.locator('#boardControlToggle').click();
+   await Promise.all([student.waitForFunction(()=>canWrite()),teacher.waitForFunction(()=>!canWrite())]);
+   await same(a,b);
+  }
  }
  assert.equal((await state(a)).index,15);assert.equal(await a.getByText('Станция готова!',{exact:true}).isVisible(),true);
  await teacher.reload();a=await frame(teacher);await same(a,b);
