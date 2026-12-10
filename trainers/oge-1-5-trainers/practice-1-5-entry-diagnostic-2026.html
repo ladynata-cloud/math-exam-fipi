@@ -708,6 +708,7 @@
     result: null
   };
 
+  let localAttemptId = '';
   let boardAssisted = false;
   const $ = (id) => document.getElementById(id);
   const fmt = (n, digits = 2) => {
@@ -1034,6 +1035,7 @@
     const answered = state.answers.filter(isAnswered).length;
     $('answered-label').textContent = `· отвечено ${answered}`;
     $('side-answered').textContent = `${answered} / ${TOTAL}`;
+    storeDraft();
     $('progress-fill').style.width = `${Math.max((state.current + 1) / TOTAL * 100, answered / TOTAL * 100)}%`;
 
     document.querySelectorAll('.step-btn').forEach((btn, i) => {
@@ -1047,18 +1049,129 @@
     });
   }
 
-  function startDiagnostic() {
-    state.variantIndex = Number($('variant-select').value) || 0;
+  function readLocalCourse() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const course = raw === null ? {} : JSON.parse(raw);
+      return course && typeof course === 'object' && !Array.isArray(course) ? course : null;
+    } catch { return null; }
+  }
+
+  function checkedDraft(record) {
+    const d = record?.draft;
+    if (!d || d.version !== 1 || typeof d.id !== 'string' || !d.id ||
+        !Number.isInteger(d.variant) || !VARIANTS[d.variant] ||
+        !Number.isInteger(d.index) || d.index < 0 || d.index >= TOTAL ||
+        !Number.isSafeInteger(d.seconds) || d.seconds < 0 ||
+        !Array.isArray(d.answers) || d.answers.length !== TOTAL ||
+        !d.answers.every(a => typeof a === 'string')) return null;
+    return d;
+  }
+
+  function storeDraft(newAttempt = false) {
+    if (shared || !state.started || state.finished || !localAttemptId) return;
+    const course = readLocalCourse();
+    if (!course) return;
+    const record = course[TOPIC_ID] || {};
+    if (!newAttempt && record.draft?.id !== localAttemptId) return;
+    const draft = {version: 1, id: localAttemptId, variant: state.variantIndex, index: state.current,
+      answers: state.answers.slice(), seconds: Math.max(0, Math.floor((Date.now() - state.startedAt) / 1000))};
+    course[TOPIC_ID] = {...record, draft};
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(course)); } catch { /* Practice still works without storage. */ }
+  }
+
+  function nextQuestionIndex() {
+    const answeredError = state.result.checks.findIndex((correct, i) => !correct && isAnswered(state.answers[i]));
+    return answeredError >= 0 ? answeredError : state.result.checks.indexOf(false);
+  }
+
+  function addNextTopic(host, topicId, question) {
+    if (!Object.hasOwn(TOPICS, topicId)) return;
+    const link = document.createElement('a');
+    link.href = question?.practice?.url || TOPICS[topicId].url;
+    link.textContent = 'Следующий шаг — ' + (question?.practice?.label || TOPICS[topicId].title);
+    host.append(link);
+  }
+
+  function showSavedAttempt() {
+    if (shared) return;
+    $('saved-attempt')?.remove();
+    const record = readLocalCourse()?.[TOPIC_ID];
+    const d = checkedDraft(record);
+    const hasResult = record?.completed === true && Number.isInteger(record.lastScore) &&
+      record.lastScore >= 0 && record.lastScore <= TOTAL;
+    if (!d && !hasResult) return;
+    const section = document.createElement('div');
+    section.id = 'saved-attempt';
+    if (d) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-primary btn-block';
+      button.textContent = 'Продолжить с задания ' + (d.index + 1);
+      button.onclick = () => startDiagnostic(d);
+      const note = document.createElement('p');
+      note.textContent = 'Ответы сохраняются в этом браузере на этом устройстве.';
+      section.append(button, note);
+    }
+    if (hasResult) {
+      const line = document.createElement('p');
+      line.textContent = 'Последний результат в этом браузере: ' + record.lastScore + ' из ' + TOTAL + '.';
+      section.append(line);
+      const completed = checkedDraft({draft: record.lastSubmission});
+      if (completed) {
+        const review = document.createElement('button');
+        review.type = 'button';
+        review.className = 'btn btn-secondary';
+        review.textContent = 'Открыть разбор последней попытки';
+        review.onclick = () => {
+          stopTimer();
+          state.variantIndex = completed.variant;
+          state.questions = buildQuestions(VARIANTS[completed.variant]);
+          state.answers = completed.answers.slice();
+          state.elapsedSeconds = completed.seconds;
+          state.started = true;
+          state.finished = true;
+          state.result = gradeAnswers();
+          $('intro').hidden = true;
+          $('side-variant').textContent = completed.variant + 1;
+          $('review-mode-btn').disabled = false;
+          document.querySelectorAll('.review-only').forEach(el => el.hidden = false);
+          buildStepper();
+          openReview();
+        };
+        section.append(review);
+      }
+      const weak = Array.isArray(record.weakTopics) ? record.weakTopics : [];
+      const index = record.nextQuestion;
+      const knownVariant = VARIANTS[record.lastVariant - 1];
+      const next = knownVariant && Number.isInteger(index) && index >= 0 && index < TOTAL
+        ? buildQuestions(knownVariant)[index] : null;
+      addNextTopic(section, next?.topic ?? weak.find(id => Object.hasOwn(TOPICS, id)), next);
+    }
+    $('start-btn').before(section);
+  }
+
+  function startDiagnostic(draft = null) {
+    if (!shared) {
+      const latest = checkedDraft(readLocalCourse()?.[TOPIC_ID]);
+      if (draft && latest?.id !== draft.id) { showSavedAttempt(); return; }
+      if (latest && !draft && !window.confirm('Начать заново? Ответы незавершённой попытки будут заменены.')) return;
+      draft = draft ? latest : null;
+      localAttemptId = draft?.id || (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+    }
+    state.variantIndex = draft?.variant ?? (Number($('variant-select').value) || 0);
+    $('variant-select').value = String(state.variantIndex);
     state.questions = buildQuestions(VARIANTS[state.variantIndex]);
-    state.answers = Array(TOTAL).fill('');
-    state.current = 0;
+    state.answers = draft ? draft.answers.slice() : Array(TOTAL).fill('');
+    state.current = draft?.index ?? 0;
     state.started = true;
     state.finished = false;
     state.result = null;
     state.mode = 'diagnostic';
-    state.startedAt = Date.now();
-    state.elapsedSeconds = 0;
+    state.elapsedSeconds = draft?.seconds ?? 0;
+    state.startedAt = Date.now() - state.elapsedSeconds * 1000;
     boardAssisted = false;
+    storeDraft(!draft);
     setMode('diagnostic', false);
     $('intro').hidden = true;
     $('result').hidden = true;
@@ -1098,6 +1211,15 @@
     stopTimer();
     state.elapsedSeconds = shared ? 0 : Math.floor((Date.now() - state.startedAt) / 1000);
     state.finished = true;
+    state.result = gradeAnswers();
+    saveResult();
+    $('review-mode-btn').disabled = false;
+    document.querySelectorAll('.review-only').forEach(el => el.hidden = false);
+    updateProgressUi();
+    renderResult();
+  }
+
+  function gradeAnswers() {
     const checks = state.questions.map((q, i) => checkQuestion(q, state.answers[i]));
     const score = checks.filter(Boolean).length;
     const topicStats = {};
@@ -1106,12 +1228,7 @@
       topicStats[q.topic].total++;
       if (checks[i]) topicStats[q.topic].correct++;
     });
-    state.result = { score, checks, topicStats };
-    saveResult();
-    $('review-mode-btn').disabled = false;
-    document.querySelectorAll('.review-only').forEach(el => el.hidden = false);
-    updateProgressUi();
-    renderResult();
+    return { score, checks, topicStats };
   }
 
   function levelFor(score) {
@@ -1143,6 +1260,12 @@
 
     const topicContainer = $('topic-results');
     topicContainer.innerHTML = '';
+    const next = state.questions[nextQuestionIndex()];
+    if (!shared && next) {
+      const firstStep = document.createElement('p');
+      addNextTopic(firstStep, next.topic, next);
+      topicContainer.append(firstStep);
+    }
     Object.entries(topicStats).forEach(([topicId, stat]) => {
       const meta = TOPICS[topicId];
       const card = document.createElement('div');
@@ -1167,13 +1290,19 @@
   function saveResult() {
     if (shared) return;
     try {
-      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      const data = readLocalCourse();
+      if (!data) return;
       const prev = data[TOPIC_ID] || {};
+      if (prev.lastAttemptId === localAttemptId || (prev.draft && prev.draft.id !== localAttemptId)) return;
       const weakTopics = Object.entries(state.result.topicStats)
         .filter(([, s]) => s.correct < s.total)
         .map(([id]) => id);
       data[TOPIC_ID] = {
         ...prev,
+        lastAttemptId: localAttemptId,
+        lastSubmission: {version: 1, id: localAttemptId, variant: state.variantIndex, index: state.current,
+          answers: state.answers.slice(), seconds: state.elapsedSeconds},
+        nextQuestion: nextQuestionIndex(),
         solved: Math.max(Number(prev.solved) || 0, state.result.score),
         total: TOTAL,
         completed: true,
@@ -1185,6 +1314,7 @@
         weakTopics,
         updatedAt: new Date().toISOString()
       };
+      if (prev.draft?.id === localAttemptId) delete data[TOPIC_ID].draft;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (error) {
       console.warn('Не удалось сохранить результат диагностики', error);
@@ -1254,6 +1384,7 @@
     const next = (state.variantIndex + 1) % VARIANTS.length;
     if (shared) { state.started = false; state.finished = false; state.current = 0; state.answers = Array(TOTAL).fill(''); state.result = null; boardAssisted = false; }
     $('variant-select').value = String(next);
+    showSavedAttempt();
     $('result').hidden = true;
     $('intro').hidden = false;
     $('diagnostic').hidden = true;
@@ -1269,7 +1400,11 @@
     window.setTimeout(() => toast.classList.remove('show'), 1800);
   }
 
-  $('start-btn').addEventListener('click', startDiagnostic);
+  $('start-btn').addEventListener('click', () => startDiagnostic());
+  showSavedAttempt();
+  window.addEventListener('storage', event => {
+    if (event.key === STORAGE_KEY && !$('intro').hidden) showSavedAttempt();
+  });
   $('prev-btn').addEventListener('click', () => {
     saveCurrentAnswer();
     if (state.current > 0) { state.current--; renderQuestion(); }
@@ -1292,6 +1427,8 @@
   window.addEventListener('beforeunload', () => {
     if (state.started && !state.finished) saveCurrentAnswer();
   });
+
+  window.addEventListener('pagehide', () => { if (!shared && !$('diagnostic').hidden) storeDraft(); });
 
   if (shared) bridge.connect({
     id: 'practice-1-5-entry-diagnostic-2026',
