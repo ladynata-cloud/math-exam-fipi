@@ -1,0 +1,38 @@
+name: Live Math proportions — paired board
+on:
+  pull_request:
+    paths:
+      - 'trainers/live-math-proportions/**'
+      - 'trainers/board-compat.json'
+      - 'trainers/board-picker*'
+      - 'trainers/board-bridge.js'
+      - 'trainers/trainer-board.html'
+      - 'board-server/**'
+      - '.github/workflows/live-math-proportions-board.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mathematics-and-paired-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Math, state and authorization
+        run: |
+          node --check trainers/live-math-proportions/app.js
+          node --test trainers/live-math-proportions/core.test.cjs board-server/test/trainer-registry.test.js
+          git diff --check
+      - name: Install locked server and pinned browser tools
+        run: |
+          npm ci --prefix board-server --include=optional --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/live-math-qa" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          echo "NODE_PATH=$RUNNER_TEMP/live-math-qa/node_modules" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/live-math-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Two real participants and fifteen game stages
+        run: node trainers/live-math-proportions/browser.cjs

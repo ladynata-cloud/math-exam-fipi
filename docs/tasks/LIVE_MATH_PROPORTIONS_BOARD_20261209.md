@@ -1,0 +1,9 @@
+# Live Math proportions — real paired board
+
+Owner requested publication, assignment and board sync on 9 December 2026. Related #1004 and #1006. Base main f67a8c423c55d9e54e4c2061d6e590068758127b; branch feat/live-math-proportions-board-20261209; review HIGH (shared-board registry capability). Standing authorization docs/OWNER_RELEASE_AUTHORIZATION.md applies after all gates. No changes to private student data or existing standalone game. Source: exact proportions bank from PR #1006 head f71b697ad331967930713d9a5534dc624b7d8816.
+
+Scope: separate board mirror under trainers/live-math-proportions/, same fifteen mathematical conditions, bounded structured state, existing Board SDK, registry and picker additions, explicit return to standalone. Board-only copy is noindex to avoid duplicate indexing; learning route remains the separate public entry. No new protocol, secrets or storage. No scale content. Board shared progress is independent from personal cabinet results. Cabinet assignment and managed attempts require a separate supported learning contract and authenticated teacher operation; not claimed here.
+
+Checks actually performed before commit: V8 exact exported core 15/15 answer paths, wrong/format, hints, decimal comma, next lock, roundtrip, complete and reset, invalid-state rejection; app and browser test parsed; registry and picker append preserve all existing entries. Full Node, real two-client Chromium and registry regression tests are supplied in CI and not yet run here. External review not performed. Independent technical review and exact-head CI, deployment of both board server and static pages, real room verification required before claiming live sync.
+
+Rollback: revert additive branch after release; do not delete any room history. Validate registry digest, static entry and no private progress modifications.

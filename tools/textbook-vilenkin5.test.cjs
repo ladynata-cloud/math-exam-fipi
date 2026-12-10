@@ -43,5 +43,9 @@ let frames=0;for(const op of ['add','subtract','multiply','divide','compare','pa
 for(const op of ['add','subtract','multiply','divide'])for(const ac of [0,1,68,100,999])for(const bc of [1,25,100,999]){const s=Lab.decimalState({op,ac,bc},M);same(n(s.answer),{add:(ac+bc)/100,subtract:(ac-bc)/100,multiply:ac*bc/10000,divide:ac/bc}[op]);frames++;}
 for(let divisor=2;divisor<10;divisor++)for(const value of [612,803,1005,4096]){const rows=Lab.divisionRows(value,divisor);rows.forEach(r=>{assert(r.remainder>=0&&r.remainder<divisor);same(r.product+r.remainder,r.current);});same(Number(rows.map(r=>r.q).join(''))*divisor+rows.at(-1).remainder,value);}
 const state=S.blank();S.result(state,{skill:'v6f-fraction-add',mode:'check',correct:true,attempt:1,assisted:false,exposed:false,time:1,fingerprint:'old'});const mem={raw:JSON.stringify(state),getItem(){return this.raw;},setItem(k,v){this.raw=v;}};const restored=S.load(mem,C.lessons.map(x=>x.id));assert(!restored.blocked);assert.equal(restored.state.skills['v6f-fraction-add'].checks.length,1);
-const board=JSON.parse(fs.readFileSync('trainers/board-picker-data.json'));assert.equal(board.entries.filter(x=>x.group==='Виленкин · 5 класс').length,P.ids.length+1);assert.equal(board.entries.filter(x=>x.group==='Виленкин · 6 класс').length,239);
+const board=JSON.parse(fs.readFileSync('trainers/board-picker-data.json'));assert.equal(board.entries.filter(x=>x.group==='Виленкин · 5 класс').length,P.ids.length+1);const v6Picker=board.entries.filter(x=>x.group==='Виленкин · 6 класс');
+const expeditionHref='/trainers/live-math-proportions/index.html';
+assert.deepEqual(board.entries.filter(x=>x.href===expeditionHref),[{title:'Далёкая планета — игровая экспедиция по пропорциям',group:'Виленкин · 6 класс',href:expeditionHref}]);
+assert.equal(v6Picker.filter(x=>x.href!==expeditionHref).length,239);
+assert.equal(v6Picker.length,240);
 console.log(`PASS Vilenkin 5: ${count} independent task checks, ${frames} lab boundaries, ${P.ids.length} lessons, 51 textbook points, cross-class DAG, legacy progress, board links.`);
