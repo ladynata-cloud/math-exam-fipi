@@ -35,8 +35,8 @@ const reviewedSingleScripts={
   'trainers/bisector-trainer-v2.html':'b1df9ca81468eb455a60ea63d85a903493d6779abdb4b574faa2203475215f05',
   // Checked quotient rendering. All historical controls are still compared below.
   'trainers/oge-basics/multiplication-division/decimal-division-natural.html':'2554edf86f5564457c5ffa896b31eb8a699a0f5f5bf504e6486783f802bb1a23',
-  // Reviewed decimal feedback at fbefba35; the historical controls remain pinned.
-  'trainers/oge-basics/multiplication-division/decimal-divisor-shift.html':'6882a30fe90de790d4f3102f63b8fa493bb1c422c9728f5b42143915d46859a7',
+  // Decimal feedback and the quotient display. The historical controls remain pinned.
+  'trainers/oge-basics/multiplication-division/decimal-divisor-shift.html':'cb8fcd34b4f3a4d6c5dc8f69a72a74f3630177d19e627b5d951ee972762bdebd',
   // Reviewed interactive ruler and notebook. The historic HTML controls stay pinned;
   // the full arithmetic path, boundary positions and assistance are exercised in the standalone/browser suites.
   'trainers/oge-basics/multiplication-division/long-division-quotient-digit.html':'327e80f5188efa65bea0404e701c56342beae47766dd2f846ce708e2f7653941',
