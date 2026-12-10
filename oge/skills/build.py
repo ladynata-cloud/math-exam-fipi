@@ -21,7 +21,7 @@ EXPANSIONS = (
 )
 MODULES = (
     "series-arithmetic.js", "series-equations.js", "series-functions.js",
-    "series-exam-bridges.js", "series-foundation-bridges.js", "series-runtime.js",
+    "series-exam-bridges.js", "series-foundation-bridges.js", "series-practical-claims.js", "series-runtime.js",
     "exam-format.js", "engine.js",
 )
 
