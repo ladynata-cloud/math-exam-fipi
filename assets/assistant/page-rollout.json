@@ -3242,8 +3242,8 @@
       "placement": "before-head-close"
     },
     "trainers/rounding-stepwise.html": {
-      "beforeSha256": "5ba5117261bfa7a1dbea22cd01145eeeb99be0afbce2406d6f51c904582172fa",
-      "afterSha256": "a4644c9a091eb331c1ed3abe2cc48ce22e1eca290de88e9a8b3e12a6d9fe2110",
+      "beforeSha256": "47615295a4ff810a85e3723f12ad64a33a9db8dbdc695872bea34c197a3a357a",
+      "afterSha256": "6d154ef56cfe28eda14cfeb036a84afafb68e11517193ebd318856dd6be54fc3",
       "placement": "before-head-close",
       "sourceSha": "246bb5eba607d9d9f94ca08b7de12ec1063f72de"
     },
