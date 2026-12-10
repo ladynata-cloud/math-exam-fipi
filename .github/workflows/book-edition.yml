@@ -58,11 +58,10 @@ jobs:
         env:
           BOOK_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
-          if git cat-file -e "$BOOK_BASE:tools/book-edition/verify.py" 2>/dev/null; then
-            git show "$BOOK_BASE:tools/book-edition/verify.py" > "$RUNNER_TEMP/book-base-verifier.py"
-            python3 "$RUNNER_TEMP/book-base-verifier.py" --root "$GITHUB_WORKSPACE" --base "$BOOK_BASE"
-          fi
-          python3 tools/book-edition/verify.py --base "$BOOK_BASE"
+          # The live gate verifies every actual protected byte, and runs the
+          # unchanged anchor AND base verifier on the reconstructed exact archive.
+          # No hash is reissued and no historical check is removed.
+          python3 tools/book-edition/live_entry_preflight.py --activated --base "$BOOK_BASE"
           python3 tools/book-edition/test_package.py
           python3 tools/book-edition/test_generator.py
           python3 tools/book-edition/test_deployed.py

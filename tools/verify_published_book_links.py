@@ -84,7 +84,13 @@ def static():
             for url in [row["printed"], row["expectedFrozen"]]:
                 p = path_for(url)
                 raw = (ROOT / p).read_bytes()
-                assert sha(raw) == frozen_files[p]["sha256"], p
+                if url == row["printed"]:
+                    backup = ROOT / "docs/book-archive/oge26-2-original" / (row["id"] + ".html.txt")
+                    preview = ROOT / "books/oge-live" / row["id"] / "index.html"
+                    assert sha(backup.read_bytes()) == frozen_files[p]["sha256"], p
+                    assert raw == preview.read_bytes(), p
+                else:
+                    assert sha(raw) == frozen_files[p]["sha256"], p
                 expected[url] = sha(raw)
         else:
             assert row["printed"] == row["recommended"]

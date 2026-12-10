@@ -6,6 +6,8 @@ protected tree with ONLY the approved 65 original redirect blobs restored.
 An independent gate checks the actual/candidate tree before reconstruction.
 The historical anchor is the released full-route preview, not a mutable branch.
 """
+import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -22,6 +24,33 @@ MANIFEST = "book/oge/2026-10-31/v2/manifest.json"
 BACKUPS = "docs/book-archive/oge26-2-original"
 PREVIEWS = "books/oge-live"
 ORIGIN = "https://mathexam.space"
+ACTIVATION = "docs/book-archive/oge26-2-live-contract.json"
+
+
+def active_contract(root, entries):
+    p = root / ACTIVATION
+    if not p.exists():
+        return False
+    expected = {"schema":1,"status":"active","edition":"18.11.2026","anchor":ANCHOR,
+                "ids":sorted(path.split("/")[2] for path in entries)}
+    require(json.loads(safe_read(root, ACTIVATION)) == expected, "Unexpected activation contract")
+    return True
+
+
+@contextmanager
+def historical_tree(root):
+    entries = inventory(root)
+    historical = historical_files(root)
+    active = active_contract(root, entries)
+    verify_tree(root, root, entries, historical, active)
+    with tempfile.TemporaryDirectory(prefix="oge-book-historical-") as temp:
+        scratch = Path(temp)
+        for folder in ("book", "b"):
+            shutil.copytree(root / folder, scratch / folder, symlinks=True)
+        for p, (original, _) in entries.items():
+            (scratch / p).write_bytes(original)
+        verify_tree(root, scratch, entries, historical, False)
+        yield scratch
 
 
 def require(condition, reason):
@@ -125,14 +154,31 @@ def rejected(action, label):
     raise AssertionError("Negative control did not fail: " + label)
 
 
-def main(root=ROOT):
+def main(root=ROOT, *, activated=False, base=None):
     entries = inventory(root)
     historical = historical_files(root)
     require(git(root, "rev-parse", "--show-object-format").decode().strip() == "sha1",
             "Unexpected Git object format")
-    # This is the PRE-ACTIVATION release: the actual checked-out tree must
-    # still be the old one. The exact candidate is built only in a temp tree.
-    verify_tree(root, root, entries, historical, False)
+    require(active_contract(root, entries) == activated, "Explicit activation mode does not match the contract")
+    verify_tree(root, root, entries, historical, activated)
+    if base:
+        require(re.fullmatch(r"[0-9a-f]{40}", base), "Expected full PR base SHA")
+        require(git(root, "merge-base", "--is-ancestor", ANCHOR, base) == b"", "Invalid historical ancestry")
+        base_tree = {}
+        for line in git(root,"ls-tree","-r",base,"--","book/","b/").decode().splitlines():
+            meta, name = line.split("\t",1)
+            mode, kind, blob = meta.split()
+            require(mode == "100644" and kind == "blob", "Unexpected base mode: " + name)
+            base_tree[name] = blob
+        require(set(base_tree) == set(historical), "Base protected file set changed")
+        for name, blob in base_tree.items():
+            if name in entries:
+                original, modern = entries[name]
+                allowed = {hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+                           for data in (original, modern)}
+                require(blob in allowed, "Unexpected prior alias version: " + name)
+            else:
+                require(blob == historical[name], "Base differs outside reviewed aliases: " + name)
     with tempfile.TemporaryDirectory(prefix="oge-book-live-preflight-") as temp:
         scratch = Path(temp)
         for folder in ("book", "b"):
@@ -174,11 +220,24 @@ def main(root=ROOT):
         env["GIT_WORK_TREE"] = str(scratch)
         subprocess.run(["python3", str(verifier), "--root", str(scratch), "--base", ANCHOR],
                        env=env, check=True)
+        if base:
+            base_verifier = scratch / "base-verifier.py"
+            base_verifier.write_bytes(git(root,"show",base + ":tools/book-edition/verify.py"))
+            # A previously activated base has the same old verifier; compare
+            # its reconstructed historical tree against ANCHOR, while the
+            # actual base bytes were checked above against the exact allowlist.
+            prior_active = any(base_tree[name] != historical[name] for name in entries)
+            subprocess.run(["python3",str(base_verifier),"--root",str(scratch),"--base",
+                            ANCHOR if prior_active else base],env=env,check=True)
     print(json.dumps({"status":"PASS","scope":"migration rehearsal only",
                       "candidateAliases":65,"exactRollbackBlobs":65,"directEntriesUnchanged":10,
                       "historicalProtectedFiles":len(historical),"negativeControls":6,
-                      "productionAliasesActivated":False}, ensure_ascii=False))
+                      "candidateAliasesActivated":activated,"productionActivationVerified":False}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--activated", action="store_true")
+    parser.add_argument("--base")
+    args = parser.parse_args()
+    main(activated=args.activated, base=args.base)

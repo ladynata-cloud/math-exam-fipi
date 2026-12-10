@@ -20,6 +20,7 @@ const direct=directEntries(record);
 assert.equal(rows.length,65);assert.equal(direct.length,10);
 const pages=new Map(rows.map(e=>['/books/oge-live/'+e.id+'/',renderEntry(e)]));
 pages.set('/books/oge-live/',renderIndex(rows,direct));
+for(const e of rows)pages.set(e.printed,renderEntry(e));
 for(const [url,html] of pages){
  assert.equal(fs.readFileSync(path.join(root,url.slice(1),'index.html'),'utf8'),html,'Generated preview '+url);
 }
@@ -41,7 +42,7 @@ const targets=new Set(rows.flatMap(e=>[e.current,e.archived]));
   for(const width of [320,390,1280])for(const e of rows){
    const page=await browser.newPage({viewport:{width,height:850}});
    const errors=[];page.on('pageerror',err=>errors.push(err.message));
-   const preview=origin+'/books/oge-live/'+e.id+'/';
+   const preview=origin+e.printed;
    await page.goto(preview);
    assert.equal(await page.locator('h1').textContent(),e.title);
    assert.equal(await page.locator('#practice').getAttribute('href'),e.current);
@@ -59,7 +60,7 @@ const targets=new Set(rows.flatMap(e=>[e.current,e.archived]));
   }
   const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:850}});
   for(const e of rows){
-   const page=await nojs.newPage();await page.goto(origin+'/books/oge-live/'+e.id+'/');
+   const page=await nojs.newPage();await page.goto(origin+e.printed);
    assert(await page.locator('#practice').isVisible());assert(await page.locator('#archive').isVisible());
    assert.equal(await page.locator('#practice').getAttribute('href'),e.current);
    assert.equal(await page.locator('#archive').getAttribute('href'),e.archived);await page.close();

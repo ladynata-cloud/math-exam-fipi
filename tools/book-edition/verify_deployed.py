@@ -64,11 +64,29 @@ def plan(root, manifest_name):
     verifier = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verifier)
     # Never trust remote hash declarations or an invalid local package.
-    verifier.inspect(root, manifest_name)
+    active = (root / "docs/book-archive/oge26-2-live-contract.json").is_file()
+    if active:
+        # Authenticate actual aliases and every other protected path first.
+        # Then retain the original historical-package inspection unchanged.
+        preflight_path = Path(__file__).with_name("live_entry_preflight.py")
+        preflight_spec = importlib.util.spec_from_file_location("book_live_gate", preflight_path)
+        preflight = importlib.util.module_from_spec(preflight_spec)
+        preflight_spec.loader.exec_module(preflight)
+        with preflight.historical_tree(root) as archive:
+            verifier.inspect(archive, manifest_name)
+    else:
+        verifier.inspect(root, manifest_name)
     manifest_bytes = (root / manifest_name).read_bytes()
     manifest = json.loads(manifest_bytes)
     files = {row["path"]: row for row in manifest["files"]}
     files[manifest_name] = {"path": manifest_name, "bytes": len(manifest_bytes), "sha256": sha(manifest_bytes)}
+    if active:
+        # The live HTTP plan must compare the actual approved screen bytes,
+        # not the old redirect. Historical manifest and backups stay exact.
+        for name in files:
+            if name.startswith("b/oge26-2/"):
+                data = (root / name).read_bytes()
+                files[name] = {**files[name], "bytes": len(data), "sha256": sha(data)}
     checks = [{"kind": "file", "route": "/" + name, **row} for name, row in sorted(files.items())]
     for entry in manifest["entries"]:
         for field, kind in (("bookUrl", "alias"), ("frozenUrl", "target")):

@@ -36,8 +36,15 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
     page.on('response',response=>{if(response.url().startsWith(origin+'/')&&response.status()>=400)missing.push({url:response.url().replace(origin,''),status:response.status(),type:response.request().resourceType()});});
     const result={id:e.id??null,expected:e.current,width,bookTitle:e.title,pass:false};
     try{
-     const response=await page.goto(origin+e.current,{waitUntil:'domcontentloaded',timeout:15000});
-     assert(response&&response.ok(),'Target HTTP');
+     const response=await page.goto(origin+(e.id?e.printed:e.current),{waitUntil:'domcontentloaded',timeout:15000});
+     assert(response&&response.ok(),'Entry HTTP');
+     if(e.id){
+      assert.equal(await page.locator('h1').textContent(),e.title);
+      assert.equal(await page.locator('#practice').getAttribute('href'),e.current);
+      assert.equal(await page.locator('#archive').getAttribute('href'),e.archived);
+      await page.locator('#practice').click();
+      await page.waitForURL(origin+e.current+((e.id==='06'||e.id==='12')?'?v=1':''));
+     }
      await page.waitForFunction(()=>document.body&&document.body.innerText.trim().length>=50,{},{timeout:10000});
      const actual=new URL(page.url());
      assert.equal(actual.origin,origin);
@@ -66,31 +73,46 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
         assert.match(await page.locator('#prompt').textContent(),/до сотен$/);
        }
        await page.locator('#rounding-options summary').click();
-       const prompt=await page.locator('#prompt').textContent();
-       const m=prompt.match(/^Округли число (\d+) до (десятков|сотен)$/);
-       assert(m,'Unexpected first rounding exercise');
-       const p=m[2]==='десятков'?1:2,n=Number(m[1]),at=m[1].length-1-p;
-       const digit=i=>page.locator('#digits button[data-i="'+i+'"]');
-       await digit(at+1).click();
-       assert.match(await page.locator('#fb').textContent(),/Нужна цифра/);
-       await page.locator('#hint').click();
-       assert.match(await page.locator('#fb').textContent(),/Нажми на синюю цифру/);
-       await digit(at).click();await digit(at+1).click();
-       await page.locator(Number(m[1][at+1])>=5?'#up':'#keep').click();
-       const expected=Math.floor((n+10**p/2)/10**p)*10**p;
-       await page.locator('#ans').fill(String(expected+1));
-       await page.locator('#check').click();
-       assert.match(await page.locator('#fb').textContent(),/Пока не получилось/);
-       await page.locator('#ans').fill(String(expected));
-       await page.locator('#check').click();
-       assert.match(await page.locator('#fb').textContent(),/Верно/);
-       assert.equal(await page.locator('#total').textContent(),'1');
-       await page.locator('#next').click();
-       assert.notEqual(await page.locator('#prompt').textContent(),prompt);
+       async function solveRounding({mistake=false,hint=false}={}){
+        const prompt=await page.locator('#prompt').textContent();
+        const m=prompt.match(/^Округли число (\d+) до (десятков|сотен)$/);
+        assert(m,'Unexpected rounding exercise');
+        const p=m[2]==='десятков'?1:2,n=Number(m[1]),at=m[1].length-1-p;
+        const digit=i=>page.locator('#digits button[data-i="'+i+'"]');
+        if(mistake){
+         await digit(at+1).click();
+         assert.match(await page.locator('#fb').textContent(),/Нужна цифра/);
+        }
+        if(hint){
+         await page.locator('#hint').click();
+         assert.match(await page.locator('#fb').textContent(),/Нажми на синюю цифру/);
+        }
+        await digit(at).click();await digit(at+1).click();
+        await page.locator(Number(m[1][at+1])>=5?'#up':'#keep').click();
+        const expected=Math.floor((n+10**p/2)/10**p)*10**p;
+        if(mistake){
+         await page.locator('#ans').fill(String(expected+1));
+         await page.locator('#check').click();
+         assert.match(await page.locator('#fb').textContent(),/Пока не получилось/);
+        }
+        await page.locator('#ans').fill(String(expected));
+        await page.locator('#check').click();
+        assert.match(await page.locator('#fb').textContent(),/Верно/);
+        if(hint&&!mistake)assert.match(await page.locator('#fb').textContent(),/Решено с подсказкой/);
+        await page.locator('#next').click();
+        assert.notEqual(await page.locator('#prompt').textContent(),prompt);
+       }
+       await solveRounding({mistake:true,hint:true});
+       await solveRounding({hint:true});
+       assert.equal(await page.locator('#total').textContent(),'2');
+       assert.equal(await page.locator('#right').textContent(),'0','Hints do not count as independent success');
+       await solveRounding();
+       assert.equal(await page.locator('#right').textContent(),'1','Unassisted success is counted on the next example');
        await page.reload({waitUntil:'domcontentloaded'});
-       assert.equal(await page.locator('#total').textContent(),'1','Retained progress');
+       assert.equal(await page.locator('#total').textContent(),'3','Retained progress');
+       assert.equal(await page.locator('#right').textContent(),'1','Retained independent progress');
        if(rule[2])assert.equal(await page.locator('#place').inputValue(),rule[2]);
-       result.interaction='wrong digit, hint, correct steps, wrong answer, correct answer, next, retained progress';
+       result.interaction='wrong digit and answer, hint-only success, independent success, next, retained progress';
       }else if(rule[1])assert(await page.locator(rule[1]).isVisible(),'Missing direct control');
      }
      // Preserve evidence of script/network problems; don't silently call them PASS.

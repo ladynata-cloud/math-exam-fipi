@@ -27,6 +27,11 @@ class GateTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         for folder in ["book", "b"]:
             shutil.copytree(ROOT / folder, self.root / folder)
+        # Negative controls still exercise the complete historical package.
+        # The real active tree is independently checked before these tests.
+        for original in (ROOT / "docs/book-archive/oge26-2-original").glob("*.html.txt"):
+            key = original.name.split(".")[0]
+            shutil.copyfile(original, self.root / "b/oge26-2" / key / "index.html")
         self.command("init", "-q")
         self.command("config", "user.name", "Book edition regression")
         self.command("config", "user.email", "book-edition-tests@example.invalid")

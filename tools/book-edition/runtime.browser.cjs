@@ -32,6 +32,15 @@ const server = http.createServer((req, res) => {
 });
 async function ready(page, url) {
   await page.goto(url, {waitUntil:'load'});
+  const requested=new URL(url);
+  const entry=manifest.entries.find(e=>new URL(e.bookUrl).pathname===requested.pathname);
+  if(entry && version==='v2' && !requested.search && !requested.hash &&
+     new URL(page.url()).pathname===requested.pathname){
+    const archive=page.locator('#archive');
+    assert.equal(await archive.getAttribute('href'),new URL(entry.frozenUrl).pathname);
+    assert(await archive.isVisible());
+    await archive.click();
+  }
   await page.waitForFunction(() => !!window.MathExamBookEdition && !!document.querySelector('.book-edition-note'));
   // The existing standalone enhancer waits for two external scripts. Observe
   // their arrival rather than substituting a generic fixed delay.
