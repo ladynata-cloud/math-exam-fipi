@@ -6,6 +6,8 @@ on:
       - 'docs/reports/oge-published-20261118-links.json'
       - 'tools/verify_published_book_links.py'
       - 'tools/published-book-welcome.browser.cjs'
+      - 'tools/oge-book-entry-pilot.cjs'
+      - 'tools/oge-book-entry-pilot.browser.cjs'
       - 'oge/index.html'
       - 'index.html'
       - '.github/workflows/published-book-links.yml'
@@ -30,6 +32,7 @@ jobs:
           "$RUNNER_TEMP/book-welcome/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/book-welcome/node_modules" >> "$GITHUB_ENV"
       - run: node tools/published-book-welcome.browser.cjs
+      - run: node tools/oge-book-entry-pilot.browser.cjs
   production:
     runs-on: ubuntu-latest
     timeout-minutes: 12
