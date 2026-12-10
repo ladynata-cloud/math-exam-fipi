@@ -2666,10 +2666,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
-      "beforeSha256": "01a836751732bf69e4e2bf48c031ae18896d04a4559898eea7b28f81e1aa867e",
-      "afterSha256": "e093a177aefdad56a0461e94ad0237762564516f34b8442d187da820501e7103",
+      "beforeSha256": "64cf1c9fb90bd757f009a36d17034a728b7bce9329dc61d0efdf1c51f08af690",
+      "afterSha256": "ce220821beb7359e0351d527618b6e7be0e66ecc9dbd3e3a5060d42fc76db529",
       "placement": "before-head-close",
-      "sourceSha": "58d27b11f1f2f93eaaaf69f0fafcbb037a06dbbb"
+      "sourceSha": "70289f2d85902052b03cac72752a7bc22d3f4da4"
     },
     "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
       "beforeSha256": "547a7368ac7526f860bdd6d82e9e9298f4a12967e151c77faa8ddcb05849d82e",
@@ -7627,7 +7627,7 @@
     },
     {
       "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
-      "sourceBaseSha": "58d27b11f1f2f93eaaaf69f0fafcbb037a06dbbb",
+      "sourceBaseSha": "70289f2d85902052b03cac72752a7bc22d3f4da4",
       "task": "docs/tasks/OGE_BOOK_DIAGNOSTIC_RESUME_20261211.md",
       "changedPaths": [
         "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html"
