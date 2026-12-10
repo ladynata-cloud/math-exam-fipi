@@ -3425,10 +3425,10 @@
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
     },
     "trainers/college-vectors/index.html": {
-      "beforeSha256": "a4c6b5cb72697c64bc267ad12dc1f2467889c09b4e6bf13873f1ea61da6d2c07",
-      "afterSha256": "e10f072a1e8ce9582d45cd6c8af497de4f3882de839adec9440eec674adcf7fe",
+      "beforeSha256": "790afa323870394c23ba16706d91b3dc71aa956d5f092ee7ff605cbbdf3c02bf",
+      "afterSha256": "85ec3913794c0a827bd3146898db3750a031b55a3a969f676d60b25109c4f3da",
       "placement": "before-head-close",
-      "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
+      "sourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b"
     }
   },
   "provenance": {
@@ -7645,6 +7645,22 @@
         "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
       },
       "reason": "Owner-approved addition of the college vectors practicum link; unchanged existing lessons and exact shared navigator.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
+      "sourceBaseSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b",
+      "task": "docs/tasks/COLLEGE_VECTORS_20261210.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a4c6b5cb72697c64bc267ad12dc1f2467889c09b4e6bf13873f1ea61da6d2c07",
+        "afterSha256": "e10f072a1e8ce9582d45cd6c8af497de4f3882de839adec9440eec674adcf7fe",
+        "placement": "before-head-close",
+        "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
+      },
+      "reason": "Register the college vectors home link with a 44-pixel tap target.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
