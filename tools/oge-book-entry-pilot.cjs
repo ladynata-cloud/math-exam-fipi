@@ -135,7 +135,8 @@ function loadEntries(root){
  const entries=resolveEntries(JSON.parse(read('docs/reports/oge-published-20261118-links.json')),JSON.parse(read('book/oge/2026-10-31/v2/manifest.json')));
  const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
  for(const e of entries){
-  assert.equal(digest(read(e.aliasFile)),e.aliasSha,'Historical alias '+e.id);
+  assert.equal(digest(read('docs/book-archive/oge26-2-original/'+e.id+'.html.txt')),e.aliasSha,'Historical alias backup '+e.id);
+  assert.equal(read(e.aliasFile).toString('utf8'),renderEntry(e),'Active alias '+e.id);
   assert.equal(digest(read(e.archiveFile)),e.archiveSha,'Historical exercise '+e.id);
   assert(read(e.currentFile).length>200,'Current target '+e.id);
  }
@@ -157,7 +158,7 @@ function renderEntry(e){
 }
 function renderIndex(entries,direct){
  const rows=[...entries,...direct].sort((a,b)=>Math.min(...a.pages)-Math.min(...b.pages)||a.title.localeCompare(b.title,'ru'));
- return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>75 книжных входов ОГЭ — MathExam</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#18372a;font:17px/1.5 system-ui,sans-serif}main{max-width:940px;margin:auto;padding:24px}li{padding:12px 0;border-bottom:1px solid #d2e0d6}a{color:#216342;font-weight:650}small{display:block;color:#526c5c}</style></head><body><main><p><a href="/books/oge-links.html">← Книжный навигатор</a></p><h1>75 входов из «Курса молодого ОГЭшника»</h1><p>Предпросмотр современных маршрутов. Напечатанные QR-коды пока открывают исходную редакцию. Прямые ссылки открывают сам тренажёр.</p><ol>'+rows.map(e=>'<li><a href="'+esc(e.id?'/books/oge-live/'+e.id+'/':e.current)+'">'+esc(e.title)+'</a><small>Страницы: '+esc(e.pages.join(', '))+' · '+(e.id?'Современный и исходный варианты':'Прямое упражнение')+'</small></li>').join('')+'</ol></main></body></html>';
+ return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>75 книжных входов ОГЭ — MathExam</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#18372a;font:17px/1.5 system-ui,sans-serif}main{max-width:940px;margin:auto;padding:24px}li{padding:12px 0;border-bottom:1px solid #d2e0d6}a{color:#216342;font-weight:650}small{display:block;color:#526c5c}</style></head><body><main><p><a href="/books/oge-links.html">← Книжный навигатор</a></p><h1>75 входов из «Курса молодого ОГЭшника»</h1><p>Все 75 адресов из книги. Короткие ссылки открывают современную практику и исходную версию на выбор. Прямые ссылки открывают сам тренажёр.</p><ol>'+rows.map(e=>'<li><a href="'+esc(e.id?'/books/oge-live/'+e.id+'/':e.current)+'">'+esc(e.title)+'</a><small>Страницы: '+esc(e.pages.join(', '))+' · '+(e.id?'Современный и исходный варианты':'Прямое упражнение')+'</small></li>').join('')+'</ol></main></body></html>';
 }
 function stage(root,out){
  const entries=loadEntries(root),record=JSON.parse(fs.readFileSync(path.join(root,'docs/reports/oge-published-20261118-links.json')));
@@ -170,7 +171,7 @@ function stage(root,out){
  const write=(rel,data)=>{const p=path.join(out,rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,data,{flag:'wx'});};
  for(const e of entries){
   write('candidate/'+e.aliasFile,renderEntry(e));
-  write('original/'+e.aliasFile,fs.readFileSync(path.join(root,e.aliasFile)));
+  write('original/'+e.aliasFile,fs.readFileSync(path.join(root,'docs/book-archive/oge26-2-original',e.id+'.html.txt')));
  }
  write('route-manifest.json',JSON.stringify({edition:record.edition,internal:75,aliases:65,direct,entries},null,2)+'\n');
  console.log('BOOK_ENTRY_MIGRATION_STAGED — 65 exact replacement paths, 65 original backups, 10 direct entries; not activated.');

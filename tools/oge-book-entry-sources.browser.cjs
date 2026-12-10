@@ -36,8 +36,15 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
     page.on('response',response=>{if(response.url().startsWith(origin+'/')&&response.status()>=400)missing.push({url:response.url().replace(origin,''),status:response.status(),type:response.request().resourceType()});});
     const result={id:e.id??null,expected:e.current,width,bookTitle:e.title,pass:false};
     try{
-     const response=await page.goto(origin+e.current,{waitUntil:'domcontentloaded',timeout:15000});
-     assert(response&&response.ok(),'Target HTTP');
+     const response=await page.goto(origin+(e.id?e.printed:e.current),{waitUntil:'domcontentloaded',timeout:15000});
+     assert(response&&response.ok(),'Entry HTTP');
+     if(e.id){
+      assert.equal(await page.locator('h1').textContent(),e.title);
+      assert.equal(await page.locator('#practice').getAttribute('href'),e.current);
+      assert.equal(await page.locator('#archive').getAttribute('href'),e.archived);
+      await page.locator('#practice').click();
+      await page.waitForURL(origin+e.current+((e.id==='06'||e.id==='12')?'?v=1':''));
+     }
      await page.waitForFunction(()=>document.body&&document.body.innerText.trim().length>=50,{},{timeout:10000});
      const actual=new URL(page.url());
      assert.equal(actual.origin,origin);
