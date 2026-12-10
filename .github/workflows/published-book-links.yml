@@ -10,6 +10,8 @@ on:
       - 'tools/oge-book-entry-pilot.browser.cjs'
       - 'tools/oge-book-entry-sources.browser.cjs'
       - 'books/oge-live/**'
+      - 'docs/book-archive/oge26-2-original/**'
+      - 'tools/book-edition/live_entry_preflight.py'
       - 'oge/index.html'
       - 'index.html'
       - '.github/workflows/published-book-links.yml'
@@ -24,7 +26,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 tools/verify_published_book_links.py
+      - run: python3 tools/book-edition/live_entry_preflight.py
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.21.0'
