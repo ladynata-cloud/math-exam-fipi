@@ -1,0 +1,47 @@
+name: College exam shared board
+on:
+  pull_request:
+    paths:
+      - 'trainers/college-exam/**'
+      - 'trainers/board-compat.json'
+      - 'trainers/board-picker*'
+      - 'trainers/board-bridge.js'
+      - 'trainers/trainer-board.html'
+      - 'board-server/**'
+      - '.github/workflows/college-exam-board.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'trainers/college-exam/**'
+      - 'trainers/board-compat.json'
+      - 'trainers/board-picker*'
+      - 'trainers/board-bridge.js'
+      - 'trainers/trainer-board.html'
+      - 'board-server/**'
+      - '.github/workflows/college-exam-board.yml'
+permissions:
+  contents: read
+jobs:
+  college-exam-board-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Install local board transport dependencies
+        run: npm ci --prefix board-server --include=optional --no-audit --no-fund
+      - name: Registry and server acceptance
+        run: |
+          node --check trainers/college-exam/browser.cjs
+          node --test board-server/test/trainer-registry.test.js board-server/test/server-registry.integration.test.js
+          git diff --check
+      - name: Install pinned Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/college-exam-browser" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/college-exam-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise actual teacher and pupil board
+        run: NODE_PATH="$RUNNER_TEMP/college-exam-browser/node_modules" node trainers/college-exam/browser.cjs

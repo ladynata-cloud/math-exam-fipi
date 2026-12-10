@@ -6,6 +6,12 @@ on:
       - 'docs/reports/oge-published-20261118-links.json'
       - 'tools/verify_published_book_links.py'
       - 'tools/published-book-welcome.browser.cjs'
+      - 'tools/oge-book-entry-pilot.cjs'
+      - 'tools/oge-book-entry-pilot.browser.cjs'
+      - 'tools/oge-book-entry-sources.browser.cjs'
+      - 'books/oge-live/**'
+      - 'docs/book-archive/oge26-2-original/**'
+      - 'tools/book-edition/live_entry_preflight.py'
       - 'oge/index.html'
       - 'index.html'
       - '.github/workflows/published-book-links.yml'
@@ -15,12 +21,14 @@ permissions:
 jobs:
   repository:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 tools/verify_published_book_links.py
+      - run: python3 tools/book-edition/live_entry_preflight.py
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.21.0'
@@ -30,6 +38,17 @@ jobs:
           "$RUNNER_TEMP/book-welcome/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/book-welcome/node_modules" >> "$GITHUB_ENV"
       - run: node tools/published-book-welcome.browser.cjs
+      - run: node tools/oge-book-entry-pilot.browser.cjs
+      - run: node tools/oge-book-entry-pilot.cjs --stage
+      - run: node tools/oge-book-entry-sources.browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: oge-book-full-entry-candidate
+          path: |
+            artifacts/oge-book-entry-migration/
+            artifacts/oge-book-entry-sources/
+          if-no-files-found: error
   production:
     runs-on: ubuntu-latest
     timeout-minutes: 12

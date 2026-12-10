@@ -52,8 +52,16 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(first[edition.prefix + "assets/math-home.css"],
                          (ROOT / "assets/math-home.css").read_bytes())
         # The navigation-only continuation adds exactly these two dependencies.
-        for asset in ("assets/oge-wayfinding.css", "assets/oge-wayfinding.js"):
-            self.assertEqual(first[edition.prefix + asset], (ROOT / asset).read_bytes())
+        asset = "assets/oge-wayfinding.css"
+        self.assertEqual(first[edition.prefix + asset], (ROOT / asset).read_bytes())
+        asset = "assets/oge-wayfinding.js"
+        self.assertEqual((ROOT / asset).read_text(), builder.PUBLIC_GRAPH_WAYFINDING)
+        self.assertEqual(first[edition.prefix + asset], builder.BOOK_GRAPH_WAYFINDING.encode())
+        self.assertNotIn(b"contact-graphs", first[edition.prefix + asset])
+        self.assertIn(b"nav.hidden=true", first[edition.prefix + asset])
+        with self.assertRaisesRegex(ValueError, "Public graph wayfinding changed"):
+            builder.sanitize(asset, builder.PUBLIC_GRAPH_WAYFINDING.replace(
+                "/lessons/#contact-graphs", "/ege-profil/"), edition)
         # Provenance is public navigation, not a missing file in a future copy.
         task12 = first[edition.prefix + "trainers/oge-task12-formulas-trainer.html"]
         self.assertTrue(b"link.href='https://mathexam.space/trainers/oge-task12-sources.html'+'#'+task.generatorId" in task12)
@@ -416,6 +424,23 @@ class GeneratorTests(unittest.TestCase):
             builder.PUBLIC_PICKER_VIEWER,
         ):
             with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(broken)
+
+    def test_current_picker_version_and_exact_public_deltas_fail_closed(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(raw.count(builder.PUBLIC_PICKER_ASSETS), 1)
+        self.assertEqual(hashlib.sha256(builder.strip_public_school_home(raw).encode()).hexdigest(),
+                         "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
+        for broken in (
+            raw.replace(builder.PUBLIC_PICKER_ASSETS, builder.PUBLIC_PICKER_LEGACY_ASSETS, 1),
+            raw.replace("Ни один ребёнок не должен считать себя безнадёжным.", "Подмена миссии", 1),
+            raw.replace('<script defer src="/assets/study-events.js"></script>', '', 1),
+            raw.replace('href="/books/oge-links.html"', 'href="/ege-profil/"', 1),
+            raw + '<script src="/assets/showcase-events.js"></script>',
+            raw.replace("Форматы и стоимость занятий", "Непроверенная кнопка", 1),
+        ):
+            with self.subTest(broken=broken[-120:]), self.assertRaisesRegex(
+                    ValueError, "Public school journey"):
                 builder.strip_public_school_home(broken)
 
     def test_workshop_boundaries_fail_closed(self):
