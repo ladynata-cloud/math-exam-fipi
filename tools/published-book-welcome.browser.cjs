@@ -32,6 +32,27 @@ const root=path.resolve(__dirname,'..');
    assert.match(await page.locator('.routes article:visible h3').textContent(),/№6(?:\D|$)/u);
    await q.fill('№11');assert.equal(await page.locator('.routes article:visible').count(),1);
    assert.match(await page.locator('.routes article:visible h3').textContent(),/Графики функций/);
+   for(const [query,count] of [['дроби',6],['дробями',6],['ДРОБЕЙ',6],['проценты',7],['процентов',7],['ПРОЦЕНТАХ',7]]){
+    await q.fill(query);
+    assert.equal(await page.locator('.routes article:visible').count(),count,query);
+   }
+   for(const [query,anchor] of [['№25','basics'],['несуществующая тема','second'],['проценты','first']]){
+    await q.fill(query);
+    await page.locator('.jump a[href="#'+anchor+'"]').click();
+    assert.equal(await q.inputValue(),'');
+    assert.equal(await page.locator('.routes article:visible').count(),76);
+    assert(await page.locator('#'+anchor).isVisible());
+    assert.equal(new URL(page.url()).hash,'#'+anchor);
+    assert.equal(await page.locator('#book-results').textContent(),'Найдено: 76 из 76');
+    assert(!(await page.locator('#book-empty').isVisible()));
+   }
+   await q.fill('№25');
+   await page.locator('.jump a[href="#basics"]').focus();
+   await page.keyboard.press('Enter');
+   assert.equal(await q.inputValue(),'');
+   assert(await page.locator('#basics').isVisible());
+   await q.fill('№25');
+   assert.equal(await page.locator('.routes article:visible').count(),1);
    await q.fill('несуществующая тема');assert.equal(await page.locator('.routes article:visible').count(),0);assert(await page.locator('#book-empty').isVisible());
    await page.locator('#book-clear').click();assert.equal(await page.locator('.routes article:visible').count(),76);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

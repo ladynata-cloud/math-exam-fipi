@@ -144,17 +144,30 @@ body{background:#f4f7f4;color:#18372a}
   if(!sections.length)return;
   var cards=Array.from(document.querySelectorAll('.routes article'));
   function normalize(s){return s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();}
+  function topicMatch(heading,q){
+    var noun=/^дроб(?:ь|и|ей|ям|ью|ями|ях)$/u;
+    var percent=/^процент(?:ы|а|ов|у|ам|ом|ами|е|ах)?$/u;
+    if(noun.test(q))return /(?:^|[^а-я])дроб(?:ь|и|ей|ям|ью|ями|ях)(?=$|[^а-я])/u.test(heading);
+    if(percent.test(q))return /(?:^|[^а-я])процент(?:ы|а|ов|у|ам|ом|ами|е|ах)?(?=$|[^а-я])/u.test(heading);
+    return heading.includes(q);
+  }
   function filter(){
     var q=normalize(input.value),page=q.match(/^(?:стр\.?\s*)?(\d{1,2})$/),task=q.match(/^№\s*(\d{1,2})$/),visible=0;
     cards.forEach(function(card){
       var heading=normalize(card.querySelector('h3').textContent),pages=card.querySelector('.pages').textContent.split('·')[0].match(/\d+/g)||[];
       var match=!q||(page?pages.includes(String(Number(page[1]))):task?Array.from(heading.matchAll(/№\s*(\d{1,2})(?:\s*[–—-]\s*(\d{1,2}))?(?!\d)/g))
-          .some(([, lo, hi]) => Number(task[1]) >= Number(lo) && Number(task[1]) <= Number(hi ?? lo)):heading.includes(q));
+          .some(([, lo, hi]) => Number(task[1]) >= Number(lo) && Number(task[1]) <= Number(hi ?? lo)):topicMatch(heading,q));
       card.hidden=!match;if(match)visible++;
     });
     sections.forEach(function(section){section.hidden=!Array.from(section.querySelectorAll('.routes article')).some(function(card){return !card.hidden;});});
     status.textContent='Найдено: '+visible+' из '+cards.length;empty.hidden=visible!==0;
   }
+  // Selecting a section means browsing all its topics, not the filtered subset.
+  document.querySelectorAll('.jump a[href^="#"]').forEach(function(link){
+    link.addEventListener('click',function(){
+      if(input.value){input.value='';filter();}
+    });
+  });
   input.addEventListener('input',filter);
   document.getElementById('book-clear').addEventListener('click',function(){input.value='';filter();input.focus();});
   controls.hidden=false;filter();
