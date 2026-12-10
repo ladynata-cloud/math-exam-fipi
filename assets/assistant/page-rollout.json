@@ -3242,9 +3242,10 @@
       "placement": "before-head-close"
     },
     "trainers/rounding-stepwise.html": {
-      "beforeSha256": "f2fa3bc7d1a1b3e1d73660f6f8015fd88560e619fe05730f1bcfecd4818f5beb",
-      "afterSha256": "16ec14a6cca24fe0a75d7a88261d534ca7b5a205b9bddde9440fa63903d12c7f",
-      "placement": "before-head-close"
+      "beforeSha256": "5ba5117261bfa7a1dbea22cd01145eeeb99be0afbce2406d6f51c904582172fa",
+      "afterSha256": "a4644c9a091eb331c1ed3abe2cc48ce22e1eca290de88e9a8b3e12a6d9fe2110",
+      "placement": "before-head-close",
+      "sourceSha": "246bb5eba607d9d9f94ca08b7de12ec1063f72de"
     },
     "trainers/simple-equations-stepwise.html": {
       "beforeSha256": "c1dc727804de1128d2b061522d78b18a40462bef1f2a975d2b394f41e569da64",

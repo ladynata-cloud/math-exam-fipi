@@ -55,6 +55,8 @@ const analogue='trainers/oge-2027-analogue-1.html';
 const analogueReviewedApp='593d785fa27ad62d4b073066e414e029fbe283437f47b8e64f59cb1e08830b01';
 // Exact script bytes for the reviewed foundation audit.
 const foundationAuditScripts={
+  // PR #1014 tracks a shown hint separately from independent rounding success.
+  'trainers/rounding-stepwise.html':'555961b2a62728567e15a1b338b79732bc5cf5e8d0cd63bee7e1e387fbf8afa8',
   "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": "1fd0ad712d475a8ec0d209df540ccb547ca6d9a4947bc5cf3977598af6a3d69a",
   "trainers/oge-basics/decimal-add-subtract.html": "5b29dec7331f20a06d1b4d2f13e3b1cc1e8037176c61875e63cf22f9d5d35e82",
   "trainers/oge-basics/fraction-common-denominator.html": "35d28ebf601603246777c91af8e46b7c23f54ccba32de45387acc9d57c90da5c",
