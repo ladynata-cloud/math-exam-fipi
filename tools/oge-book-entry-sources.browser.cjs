@@ -41,14 +41,57 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
      await page.waitForFunction(()=>document.body&&document.body.innerText.trim().length>=50,{},{timeout:10000});
      const actual=new URL(page.url());
      assert.equal(actual.origin,origin);
-     assert.equal(actual.pathname+actual.search+actual.hash,e.current,'Unexpected destination');
+     // These two trainers intentionally choose their first variant in the URL.
+     // This is an exact per-entry allowlist, not a generic query exception.
+     const expectedFinal=(e.id==='06'||e.id==='12')?e.current+'?v=1':e.current;
+     assert.equal(actual.pathname+actual.search+actual.hash,expectedFinal,'Unexpected destination');
      result.title=await page.title();
      result.heading=await page.locator('h1:visible').first().count()?await page.locator('h1:visible').first().textContent():null;
      assert(result.title.trim()&&!/404|not found/i.test(result.title),'Missing title');
      if(rule){
       assert(new RegExp(rule[0],'iu').test(result.title+' '+(result.heading??'')),'Wrong direct topic');
-      if(rule[1])assert(await page.locator(rule[1]).isVisible(),'Missing direct control');
-      if(rule[2])await page.waitForFunction(v=>document.querySelector('#place')?.value===v,rule[2],{timeout:5000});
+      if(rule[1]==='#place'){
+       // First exercise, not the collapsed options menu, is the useful screen.
+       assert(await page.locator('#prompt').isVisible());
+       assert(await page.locator('#ans').isVisible());
+       assert(await page.locator('#digits button[data-i]').count()>=2);
+       if(rule[2]){
+        assert.equal(await page.locator('#place').inputValue(),rule[2]);
+        assert.match(await page.locator('#prompt').textContent(),rule[2]==='1'?/до десятков$/:/до сотен$/);
+       }
+       await page.locator('#rounding-options summary').click();
+       assert(await page.locator('#place').isVisible());
+       if(!rule[2]){
+        await page.locator('#place').selectOption('2');
+        assert.match(await page.locator('#prompt').textContent(),/до сотен$/);
+       }
+       await page.locator('#rounding-options summary').click();
+       const prompt=await page.locator('#prompt').textContent();
+       const m=prompt.match(/^Округли число (\d+) до (десятков|сотен)$/);
+       assert(m,'Unexpected first rounding exercise');
+       const p=m[2]==='десятков'?1:2,n=Number(m[1]),at=m[1].length-1-p;
+       const digit=i=>page.locator('#digits button[data-i="'+i+'"]');
+       await digit(at+1).click();
+       assert.match(await page.locator('#fb').textContent(),/Нужна цифра/);
+       await page.locator('#hint').click();
+       assert.match(await page.locator('#fb').textContent(),/Нажми на синюю цифру/);
+       await digit(at).click();await digit(at+1).click();
+       await page.locator(Number(m[1][at+1])>=5?'#up':'#keep').click();
+       const expected=Math.floor((n+10**p/2)/10**p)*10**p;
+       await page.locator('#ans').fill(String(expected+1));
+       await page.locator('#check').click();
+       assert.match(await page.locator('#fb').textContent(),/Пока не получилось/);
+       await page.locator('#ans').fill(String(expected));
+       await page.locator('#check').click();
+       assert.match(await page.locator('#fb').textContent(),/Верно/);
+       assert.equal(await page.locator('#total').textContent(),'1');
+       await page.locator('#next').click();
+       assert.notEqual(await page.locator('#prompt').textContent(),prompt);
+       await page.reload({waitUntil:'domcontentloaded'});
+       assert.equal(await page.locator('#total').textContent(),'1','Retained progress');
+       if(rule[2])assert.equal(await page.locator('#place').inputValue(),rule[2]);
+       result.interaction='wrong digit, hint, correct steps, wrong answer, correct answer, next, retained progress';
+      }else if(rule[1])assert(await page.locator(rule[1]).isVisible(),'Missing direct control');
      }
      // Preserve evidence of script/network problems; don't silently call them PASS.
      assert.deepEqual(errors,[],'Page errors');

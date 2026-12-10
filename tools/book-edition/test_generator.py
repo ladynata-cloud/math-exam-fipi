@@ -52,8 +52,16 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(first[edition.prefix + "assets/math-home.css"],
                          (ROOT / "assets/math-home.css").read_bytes())
         # The navigation-only continuation adds exactly these two dependencies.
-        for asset in ("assets/oge-wayfinding.css", "assets/oge-wayfinding.js"):
-            self.assertEqual(first[edition.prefix + asset], (ROOT / asset).read_bytes())
+        asset = "assets/oge-wayfinding.css"
+        self.assertEqual(first[edition.prefix + asset], (ROOT / asset).read_bytes())
+        asset = "assets/oge-wayfinding.js"
+        self.assertEqual((ROOT / asset).read_text(), builder.PUBLIC_GRAPH_WAYFINDING)
+        self.assertEqual(first[edition.prefix + asset], builder.BOOK_GRAPH_WAYFINDING.encode())
+        self.assertNotIn(b"contact-graphs", first[edition.prefix + asset])
+        self.assertIn(b"nav.hidden=true", first[edition.prefix + asset])
+        with self.assertRaisesRegex(ValueError, "Public graph wayfinding changed"):
+            builder.sanitize(asset, builder.PUBLIC_GRAPH_WAYFINDING.replace(
+                "/lessons/#contact-graphs", "/ege-profil/"), edition)
         # Provenance is public navigation, not a missing file in a future copy.
         task12 = first[edition.prefix + "trainers/oge-task12-formulas-trainer.html"]
         self.assertTrue(b"link.href='https://mathexam.space/trainers/oge-task12-sources.html'+'#'+task.generatorId" in task12)

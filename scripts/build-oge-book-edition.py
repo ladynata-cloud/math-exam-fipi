@@ -272,7 +272,17 @@ def strip_public_school_home(text):
     return restore_book_home_hero(text)
 
 
+# The graph lesson's live contact action must not be imported into a fixed
+# book build. Both exact variants are reviewed; unknown changes fail closed.
+PUBLIC_GRAPH_WAYFINDING = "/* The board/cabinet owns navigation inside its embedded trainer. */\n(function () {\n  'use strict';\n  const nav = document.querySelector('nav.oge-wayfinding');\n  if (!nav) return;\n  if (window.self !== window.top || new URLSearchParams(location.search).get('board') === '1') {\n    nav.hidden = true;\n    return;\n  }\n\n  // This route is opened only by the graph example on the teacher's page.\n  if (location.pathname !== '/trainers/oge-task11-graphs-trainer.html' ||\n      location.search !== '?from=lessons' || location.protocol === 'file:') return;\n  const check = document.getElementById('m4-check');\n  const explanation = document.getElementById('m4-show');\n  const success = document.getElementById('m4-good');\n  const next = document.getElementById('m4-next');\n  if (!check || !explanation || !success || !next) return;\n  function showAfterAttempt() {\n    // The exercise reveals its explanation on an accepted wrong attempt and\n    // its success panel on a correct one. Empty or repeated choices do neither.\n    if (explanation.hidden && !success.classList.contains('show')) return;\n    const link = document.createElement('a');\n    link.className = 'btn btn-ghost';\n    link.href = '/lessons/#contact-graphs';\n    link.rel = 'noreferrer';\n    link.textContent = 'Обсудить графики ОГЭ с Натальей Михайловной';\n    next.after(link);\n    // The local-copy button serializes the live document in its click handler.\n    document.getElementById('dl-html').addEventListener('click', () => {\n      link.remove();\n      window.setTimeout(() => next.after(link), 0);\n    }, {capture: true});\n    check.removeEventListener('click', showAfterAttempt);\n  }\n  check.addEventListener('click', showAfterAttempt);\n})();\n"
+BOOK_GRAPH_WAYFINDING = "/* The board/cabinet owns navigation inside its embedded trainer. */\n(function(){\n  'use strict';\n  const nav=document.querySelector('nav.oge-wayfinding');\n  if(nav&&(window.self!==window.top||new URLSearchParams(location.search).get('board')==='1'))nav.hidden=true;\n})();\n"
+
+
 def sanitize(source, text, edition):
+    if source == "assets/oge-wayfinding.js":
+        if text not in (PUBLIC_GRAPH_WAYFINDING, BOOK_GRAPH_WAYFINDING):
+            raise ValueError("Public graph wayfinding changed; review before packaging")
+        text = BOOK_GRAPH_WAYFINDING
     if source == "index.html":
         text = strip_public_school_home(text)
     # External font services are decoration, not a learning dependency. Existing
