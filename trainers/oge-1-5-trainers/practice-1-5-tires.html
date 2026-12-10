@@ -608,10 +608,14 @@ function saveStore(){
   }catch(e){}
 }
 function loadProgFor(code){
-  const s=loadStore();
-  const p = s.byCode && s.byCode[code];
-  if(p) return { solvedSteps:p.solvedSteps||[false,false,false,false,false,false,false], streak:p.streak||0, currentStep:p.currentStep||0 };
-  return { solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:0 };
+  const saved=loadStore();
+  const entry=code && saved && saved.byCode && saved.byCode[code];
+  const completed=entry && Array.isArray(entry.solvedSteps) ? entry.solvedSteps : [];
+  return {
+    solvedSteps:Array.from({length:7},(_,step)=>completed[step]===true),
+    streak:entry && Number.isSafeInteger(entry.streak) && entry.streak>0 ? entry.streak : 0,
+    currentStep:entry && Number.isInteger(entry.currentStep) && entry.currentStep>=0 && entry.currentStep<7 ? entry.currentStep : 0
+  };
 }
 
 /* ===== GENERIC CELL VALIDATION ===== */
@@ -1352,14 +1356,47 @@ function refreshVariantBar(){
   const sel=document.getElementById('variant-select'); if(sel) sel.value=String(state.variantIdx);
   const vf=document.getElementById('vb-factory'); if(vf) vf.textContent=VARIANTS[state.variantIdx].factory;
 }
-function loadVariant(idx){
+function loadVariant(idx, reset=false){
   state.variantIdx=((idx%VARIANTS.length)+VARIANTS.length)%VARIANTS.length;
   VD=buildVariant(VARIANTS[state.variantIdx]);
-  prog={ solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:0 };
+  prog=loadProgFor(reset ? null : VD.v.code);
   refreshVariantBar();
   render();
-  goToStep(0);
-  saveStore();
+  restoreCompletedSteps();
+  goToStep(prog.currentStep);
+}
+
+function restoreCompletedSteps(){
+  if(prog.solvedSteps[0]){
+    for(const key of Object.keys(QUIZDONE)){
+      const quiz=document.getElementById('quiz-'+key);
+      quiz.querySelectorAll('.quiz-opt').forEach(button=>{
+        button.disabled=true;
+        button.classList.toggle('correct',button.dataset.correct==='true');
+      });
+      QUIZDONE[key]=true;
+      quiz.classList.add('done');
+      showQuizFb(document.getElementById('fb-'+key),'correct','Решено ранее.');
+    }
+  }
+  if(tableDone()){
+    document.querySelectorAll('#master-table .calc-cell').forEach(input=>{
+      input.value=fmt(cellSpec(VD.byId[input.dataset.tire],input.dataset.cell).correct);
+      input.disabled=true;
+      input.classList.add('correct');
+      input.removeAttribute('data-teacher-filled');
+    });
+    onCalcProgress();
+  }
+  for(const [id,check] of Object.entries(CHECKS)){
+    if(!check.isFinal || !prog.solvedSteps[check.stepIdx]) continue;
+    const sub=document.getElementById(id);
+    const input=sub.querySelector('.substep-input');
+    input.value=fmt(check.correct);
+    input.classList.add('correct');
+    markSubstepDone(sub);
+    showFb(sub.querySelector('.substep-feedback'),'correct','Решено ранее.');
+  }
 }
 
 function initialVariantIndex(saved, search){
@@ -1392,7 +1429,7 @@ function init(){
   const sel=document.getElementById('variant-select'); if(sel) sel.addEventListener('change',e=>loadVariant(+e.target.value));
   const pv=document.getElementById('vb-prev'); if(pv) pv.addEventListener('click',()=>loadVariant(state.variantIdx-1));
   const nx=document.getElementById('vb-next'); if(nx) nx.addEventListener('click',()=>loadVariant(state.variantIdx+1));
-  const rs=document.getElementById('reset-btn'); if(rs) rs.addEventListener('click',()=>loadVariant(state.variantIdx));
+  const rs=document.getElementById('reset-btn'); if(rs) rs.addEventListener('click',()=>loadVariant(state.variantIdx,true));
 
   loadVariant(state.variantIdx);
 }

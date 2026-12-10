@@ -25,6 +25,11 @@ function structure(){
  const tasks=q('#tvl-task-stream');for(const id of [2,3,4,5,6]){const section=q('#section-'+id);if(section&&section.parentElement!==tasks)tasks.append(section);}
  // This preserves 0,1,2,3,4,5,6 in the native engine's section NodeList.
  const nav=q('#step-stepper')?.closest('details');if(nav&&nav.parentElement!==common)common.append(nav);
+ const results=q('#reset-btn')?.closest('details');
+ if(results&&results.parentElement!==common){
+  text(q('summary',results),'Результаты этого варианта');
+  common.append(results);
+ }
  const roadmap=q('.roadmap')?.closest('details');if(roadmap)roadmap.hidden=true;
  const bar=q('.variant-bar'),fold=bar?.closest('details');if(fold){fold.before(bar);fold.remove();}
  qa('.tlf-shared-calculations').forEach(region=>region.remove());

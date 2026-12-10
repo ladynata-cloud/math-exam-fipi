@@ -2716,9 +2716,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
-      "beforeSha256": "bb93a2bad6df1382f7ee93cf65b3a29ed30bcb8d8edc0ea5c183d08b7d2bcc3e",
-      "afterSha256": "248595abc0709bb1f13cac1a9d4fe70d03c57f8aac6fbf20616640a0149df752",
-      "placement": "before-head-close"
+      "beforeSha256": "96a6b5fa652af4854f800840d249081be2a75ccd37012fa6c0285a834baf36a1",
+      "afterSha256": "667bd300fd8a751be436fe1e10da22026d4abd651b6b4a55ea89233dbe758f07",
+      "placement": "before-head-close",
+      "sourceSha": "a8e7cc6a2a17797b2fd6d3d39f6c8ca500fd03a9"
     },
     "trainers/oge-2027-analogue-1.html": {
       "beforeSha256": "391306468ebb767fd6bddc6b90099979c9bcc5fe7c00cb99c75ae0a0cd78d68e",
@@ -7622,6 +7623,21 @@
         "sourceSha": "a063e8a62817bbea594089453d28d24551b37371"
       },
       "reason": "Owner-requested direct exam entry in the existing course menu only; preserve original teaching and mobile header, and rebuild the generated standalone page.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "a8e7cc6a2a17797b2fd6d3d39f6c8ca500fd03a9",
+      "task": "docs/tasks/OGE_TIRES_RESUME_20261211.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-tires.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "bb93a2bad6df1382f7ee93cf65b3a29ed30bcb8d8edc0ea5c183d08b7d2bcc3e",
+        "afterSha256": "248595abc0709bb1f13cac1a9d4fe70d03c57f8aac6fbf20616640a0149df752",
+        "placement": "before-head-close"
+      },
+      "reason": "Bind the active tire trainer to the exact source restoring earned steps and the current variant after reload.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
