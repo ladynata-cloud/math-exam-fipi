@@ -69,6 +69,37 @@ test('task21: all 11 types keep exact current data in optional help and leave sa
  }finally{t.close();}
 });
 
+test('task21: the Learn road model follows the worked example, including the next one',async()=>{
+ const t=await boot(21);
+ try{
+  t.d.querySelector('[data-mode="learn"]').click();
+  const content=t.d.querySelector('#content');
+  function checkExample(){
+   const statement=content.querySelector('[data-slot="stmt"]');
+   const [stop,distance,speedA,speedB]=[...statement.querySelectorAll('b')].map(el=>parseInt(el.textContent,10));
+   const model=content.querySelector('.vizcard');
+   assert(model.querySelector('.vizsub').textContent.includes('стоит '+stop+' мин;'),'the stop in the model matches the statement');
+   assert([...model.querySelectorAll('svg text')].some(label=>label.textContent===distance+' км'),'the model uses the same road length');
+   const slider=model.querySelector('input[type=range]');
+   const hours=Number(slider.max);
+   assert.equal(60*distance+speedA*stop,60*(speedA+speedB)*hours,'meeting time includes the first rider’s stop');
+   slider.value=slider.max;
+   slider.dispatchEvent(new t.w.Event('input'));
+   const fromB=hours*speedB;
+   assert.equal(model.querySelector('.vcap').textContent,'Встретились: '+fromB+' км от B ('+(distance-fromB)+' км от A).');
+   return statement.textContent;
+  }
+  const first=checkExample();
+  const demo=content.querySelector('[data-slot="stmt"]').parentElement;
+  byText(demo,'Показать').click();
+  const next=byText(demo,'Ещё пример этой темы →');
+  assert(visible(next));
+  next.click();
+  assert.notEqual(checkExample(),first);
+  assert.deepEqual(t.errors,[]);
+ }finally{t.close();}
+});
+
 test('task21: 11 synthetic learners solve every type, and answers revealed never earn independent credit',async()=>{
  const t=await boot(21);try{
   for(let i=0;i<11;i++){
