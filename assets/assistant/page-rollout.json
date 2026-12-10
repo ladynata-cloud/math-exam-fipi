@@ -3341,10 +3341,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "a6f6f56fd682b2fc900dbe0d3750aaeb232ff114a20b5b8b20b7da2e87449e3f",
-      "afterSha256": "21cca43c366133c0b573a45aef7646059a8d2b91044a072b9686c08e08991a53",
+      "beforeSha256": "bb0f7fe3456db85f97f9b6e3ebb125b5ed91c4a09cd0c5493e1b0e3abfa5aa1a",
+      "afterSha256": "232cbdc3be779d9f873243c077022cb8c670bf7fbe945c5870e24533468d3cf6",
       "placement": "before-head-close",
-      "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
+      "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
@@ -3423,6 +3423,12 @@
       "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
       "placement": "before-head-close",
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
+    },
+    "trainers/college-vectors/index.html": {
+      "beforeSha256": "790afa323870394c23ba16706d91b3dc71aa956d5f092ee7ff605cbbdf3c02bf",
+      "afterSha256": "85ec3913794c0a827bd3146898db3750a031b55a3a969f676d60b25109c4f3da",
+      "placement": "before-head-close",
+      "sourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b"
     }
   },
   "provenance": {
@@ -4099,7 +4105,8 @@
     "trainers/vpr-math/index.html": "sitemap; vpr/index.html; learning/course-program.js (VPR_INTERACTIVE_COURSES_2027 source commit)",
     "trainers/who-is-stronger.html": "sitemap",
     "video-lessons/cheatsheets.html": "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html",
-    "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)"
+    "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
+    "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7625,6 +7632,38 @@
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     },
     {
+      "previousSourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8",
+      "sourceBaseSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
+      "task": "docs/tasks/COLLEGE_VECTORS_20261210.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a6f6f56fd682b2fc900dbe0d3750aaeb232ff114a20b5b8b20b7da2e87449e3f",
+        "afterSha256": "21cca43c366133c0b573a45aef7646059a8d2b91044a072b9686c08e08991a53",
+        "placement": "before-head-close",
+        "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
+      },
+      "reason": "Owner-approved addition of the college vectors practicum link; unchanged existing lessons and exact shared navigator.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
+      "sourceBaseSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b",
+      "task": "docs/tasks/COLLEGE_VECTORS_20261210.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a4c6b5cb72697c64bc267ad12dc1f2467889c09b4e6bf13873f1ea61da6d2c07",
+        "afterSha256": "e10f072a1e8ce9582d45cd6c8af497de4f3882de839adec9440eec674adcf7fe",
+        "placement": "before-head-close",
+        "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
+      },
+      "reason": "Register the college vectors home link with a 44-pixel tap target.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
       "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
       "sourceBaseSha": "9bd67a7797c2f9d75eb92398e8d17a9a40959c69",
       "task": "docs/tasks/OGE_BOOK_GEOMETRY_WRITTEN_20261211.md",
@@ -7836,6 +7875,14 @@
         "pedagogam/deepseek/index.html"
       ],
       "reason": "New owner-approved DeepSeek course with exact existing navigator pair."
+    },
+    {
+      "sourceBaseSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
+      "task": "docs/tasks/COLLEGE_VECTORS_20261210.md",
+      "addedPages": [
+        "trainers/college-vectors/index.html"
+      ],
+      "reason": "New owner-approved college vector practicum with exact existing navigator pair."
     }
   ]
 }
