@@ -1085,11 +1085,11 @@
     return answeredError >= 0 ? answeredError : state.result.checks.indexOf(false);
   }
 
-  function addNextTopic(host, topicId, question) {
+  function addNextTopic(host, topicId, practice) {
     if (!Object.hasOwn(TOPICS, topicId)) return;
     const link = document.createElement('a');
-    link.href = question?.practice?.url || TOPICS[topicId].url;
-    link.textContent = 'Следующий шаг — ' + (question?.practice?.label || TOPICS[topicId].title);
+    link.href = practice?.url || TOPICS[topicId].url;
+    link.textContent = 'Следующий шаг — ' + (practice?.label || TOPICS[topicId].title);
     host.append(link);
   }
 
@@ -1146,7 +1146,8 @@
       const knownVariant = VARIANTS[record.lastVariant - 1];
       const next = knownVariant && Number.isInteger(index) && index >= 0 && index < TOTAL
         ? buildQuestions(knownVariant)[index] : null;
-      addNextTopic(section, next?.topic ?? weak.find(id => Object.hasOwn(TOPICS, id)), next);
+      const practice = completed && isAnswered(completed.answers[index]) ? next?.practice : null;
+      addNextTopic(section, next?.topic ?? weak.find(id => Object.hasOwn(TOPICS, id)), practice);
     }
     $('start-btn').before(section);
   }
@@ -1260,11 +1261,14 @@
 
     const topicContainer = $('topic-results');
     topicContainer.innerHTML = '';
-    const next = state.questions[nextQuestionIndex()];
+    $('next-topic')?.remove();
+    const nextIndex = nextQuestionIndex();
+    const next = state.questions[nextIndex];
     if (!shared && next) {
       const firstStep = document.createElement('p');
-      addNextTopic(firstStep, next.topic, next);
-      topicContainer.append(firstStep);
+      firstStep.id = 'next-topic';
+      addNextTopic(firstStep, next.topic, isAnswered(state.answers[nextIndex]) ? next.practice : null);
+      topicContainer.before(firstStep);
     }
     Object.entries(topicStats).forEach(([topicId, stat]) => {
       const meta = TOPICS[topicId];
