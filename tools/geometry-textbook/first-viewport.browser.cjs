@@ -98,6 +98,16 @@ async function interactions(){
  const context=await browser.newContext();page=await context.newPage();page.on('pageerror',e=>evidence.errors.push(e.message));
  for(const size of sizes){
   await page.setViewportSize(size);await open(explicit[0],true);
+  if(size.width===320){
+   await open('atanasyan-7-9-theory-42-part-1');
+   const nav=await page.evaluate(()=>{
+    const el=document.querySelector('.course-nav'),panel=document.getElementById('me-atanasyan-entry');
+    return {panelBetween:el.nextElementSibling===panel && panel?.nextElementSibling?.id==='textbook-app',
+     padding:parseFloat(getComputedStyle(el).paddingTop),rem:parseFloat(getComputedStyle(document.documentElement).fontSize)};
+   });
+   assert(nav.panelBetween,'Measure the public lesson with the navigator panel present');
+   assert(Math.abs(nav.padding-.35*nav.rem)<.1,'Use the compact lesson header with the navigator panel between siblings');
+  }
   const lessons=process.env.GEOMETRY_VIEWPORT_SAMPLE==='1'?bundle.lessons.filter(l=>explicit.includes(l.id)):bundle.lessons;
   for(const lesson of lessons){
    await open(lesson.id);const m=await measure();check(m,lesson.id);
