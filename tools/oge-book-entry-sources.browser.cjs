@@ -1,0 +1,67 @@
+'use strict';
+// Actual source pages served from the checkout. No synthetic destination fixture.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
+const {loadEntries,directEntries}=require('./oge-book-entry-pilot.cjs');
+const root=path.resolve(__dirname,'..');
+const record=JSON.parse(fs.readFileSync(path.join(root,'docs/reports/oge-published-20261118-links.json')));
+const aliases=loadEntries(root),direct=directEntries(record);
+const directRules=[["радиус|касательная",null],["вписанный угол",null],["признака|трёх элементов",null],["огэ по математике",null],["округляем и прикидываем","#estimate-answer"],["графики функций",null],["уравнения",null],["округление чисел","#place"],["округление чисел","#place","1"],["округление чисел","#place","2"]];
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.pdf':'application/pdf','.gif':'image/gif','.woff2':'font/woff2'};
+(async()=>{
+ const server=http.createServer((req,res)=>{
+  try{
+   const url=new URL(req.url,'http://localhost');
+   let name=decodeURIComponent(url.pathname).replace(/^\/+/,'');
+   if(name.split('/').some(p=>p==='..'||p.startsWith('.'))){res.writeHead(403);return res.end();}
+   let file=path.join(root,name);
+   if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+   if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
+   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
+  }catch(err){res.writeHead(500);res.end();}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const jobs=[...aliases.map(e=>({e,width:390})),...direct.flatMap((e,i)=>[320,390,1280].map(width=>({e,width,rule:directRules[i]})))];
+ const results=[];
+ let browser,cursor=0;
+ try{
+  browser=await chromium.launch({headless:true});
+  async function worker(){
+   while(cursor<jobs.length){
+    const {e,width,rule}=jobs[cursor++];
+    const context=await browser.newContext({viewport:{width,height:850}});
+    await context.route('**/*',route=>{const url=route.request().url();return url.startsWith(origin+'/')||/^(data|blob):/.test(url)?route.continue():route.abort();});
+    const page=await context.newPage(),errors=[],missing=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    page.on('response',response=>{if(response.url().startsWith(origin+'/')&&response.status()>=400)missing.push({url:response.url().replace(origin,''),status:response.status(),type:response.request().resourceType()});});
+    const result={id:e.id??null,expected:e.current,width,bookTitle:e.title,pass:false};
+    try{
+     const response=await page.goto(origin+e.current,{waitUntil:'domcontentloaded',timeout:15000});
+     assert(response&&response.ok(),'Target HTTP');
+     await page.waitForFunction(()=>document.body&&document.body.innerText.trim().length>=50,{},{timeout:10000});
+     const actual=new URL(page.url());
+     assert.equal(actual.origin,origin);
+     assert.equal(actual.pathname+actual.search+actual.hash,e.current,'Unexpected destination');
+     result.title=await page.title();
+     result.heading=await page.locator('h1:visible').first().count()?await page.locator('h1:visible').first().textContent():null;
+     assert(result.title.trim()&&!/404|not found/i.test(result.title),'Missing title');
+     if(rule){
+      assert(new RegExp(rule[0],'iu').test(result.title+' '+(result.heading??'')),'Wrong direct topic');
+      if(rule[1])assert(await page.locator(rule[1]).isVisible(),'Missing direct control');
+      if(rule[2])await page.waitForFunction(v=>document.querySelector('#place')?.value===v,rule[2],{timeout:5000});
+     }
+     // Preserve evidence of script/network problems; don't silently call them PASS.
+     assert.deepEqual(errors,[],'Page errors');
+     assert.deepEqual(missing.filter(x=>['document','script','stylesheet'].includes(x.type)),[],'Missing core resources');
+     result.pass=true;
+    }catch(err){result.error=String(err.message??err);}
+    finally{result.errors=errors;result.missing=missing;result.actual=page.url().replace(origin,'');results.push(result);await context.close();}
+   }
+  }
+  await Promise.all(Array.from({length:4},worker));
+ }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+ const out=path.join(root,'artifacts','oge-book-entry-sources');
+ fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({scope:'Actual source first-screen smoke, not complete exercise interaction; external services blocked',entries:75,scenarios:jobs.length,passed:results.filter(r=>r.pass).length,results},null,2));
+ const failed=results.filter(r=>!r.pass);console.log(JSON.stringify({status:failed.length?'FAIL':'PASS',scenarios:results.length,failed:failed.length,examples:failed.slice(0,15)}));
+ if(failed.length)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1;});
