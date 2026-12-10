@@ -418,6 +418,23 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):
                 builder.strip_public_school_home(broken)
 
+    def test_current_picker_version_and_exact_public_deltas_fail_closed(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(raw.count(builder.PUBLIC_PICKER_ASSETS), 1)
+        self.assertEqual(hashlib.sha256(builder.strip_public_school_home(raw).encode()).hexdigest(),
+                         "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
+        for broken in (
+            raw.replace(builder.PUBLIC_PICKER_ASSETS, builder.PUBLIC_PICKER_LEGACY_ASSETS, 1),
+            raw.replace("Ни один ребёнок не должен считать себя безнадёжным.", "Подмена миссии", 1),
+            raw.replace('<script defer src="/assets/study-events.js"></script>', '', 1),
+            raw.replace('href="/books/oge-links.html"', 'href="/ege-profil/"', 1),
+            raw + '<script src="/assets/showcase-events.js"></script>',
+            raw.replace("Форматы и стоимость занятий", "Непроверенная кнопка", 1),
+        ):
+            with self.subTest(broken=broken[-120:]), self.assertRaisesRegex(
+                    ValueError, "Public school journey"):
+                builder.strip_public_school_home(broken)
+
     def test_workshop_boundaries_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
         assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES

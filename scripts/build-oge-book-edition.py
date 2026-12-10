@@ -170,7 +170,9 @@ def restore_book_home_hero(text):
     return text
 
 
-PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">\n'
+PUBLIC_PICKER_LEGACY_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">\n'
+                               '<script defer src="/assets/home-topic-picker.js?v=20261204"></script>\n')
+PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261204">\n'
                         '<script defer src="/assets/home-topic-picker.js?v=20261204"></script>\n')
 PUBLIC_PICKER_MENU = '<a href="/trainers/" data-home-view>Все тренажёры</a>'
 PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-labelledby="home-view-title" hidden>
@@ -189,7 +191,27 @@ PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-lab
 '''
 PUBLIC_PICKER_START = '<div class="container home-picker" id="home-picker">\n'
 PUBLIC_PICKER_END = '<nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>\n  </div>\n</div>\n'
-PUBLIC_PICKER_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
+PUBLIC_PICKER_LEGACY_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
+PUBLIC_PICKER_SHA = '83b7bdcdf3281381bb93b4308e8a9484bf06fd9789d3f27fac60ed1908ad1e31'
+# Exact public-only deltas reviewed against 85a99711:index.html.
+# Normalize the future-build source to the same old book home. No existing
+# frozen edition, alias, manifest or historical verifier is changed.
+PUBLIC_HOME_DELTA_20261210 = (
+    ("  .math-home > .mathexam-mission { padding:16px 0 18px; }\n  .math-home.home-view-open > .mathexam-mission { display:none; }\n  .mathexam-mission #mission-title { margin:0; font-size:clamp(1.25rem, 2.1vw, 1.6rem); }\n  .mathexam-mission .mission-principles { list-style:none; margin:.75rem 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem 1.5rem; }\n  .mathexam-mission .mission-principles li { border-inline-start:3px solid #b87942; padding:.2rem 0 .2rem .75rem; font-family:\"PT Serif\", Georgia, serif; font-size:clamp(1rem, 1.8vw, 1.3rem); font-weight:700; line-height:1.35; overflow-wrap:break-word; min-width:0; }\n",
+     ""),
+    ("    .mathexam-mission .mission-principles { gap:.5rem .65rem; }\n    .mathexam-mission .mission-principles li { padding-inline-start:.5rem; }\n  }\n\n  @media (max-width:520px) {\n",
+     ""),
+    ("<script defer src=\"/assets/study-events.js\"></script>\n<script defer src=\"/assets/showcase-events.js\"></script>\n",
+     ""),
+    ("<section class=\"section mathexam-mission\" id=\"mission\" aria-labelledby=\"mission-title\">\n  <div class=\"container\">\n    <h2 id=\"mission-title\">Миссия MathExam</h2>\n    <ul class=\"mission-principles\">\n      <li>Знания — достояние каждого.</li>\n      <li>Свобода творчества — право учителя.</li>\n      <li>Технологии служат человеку.</li>\n      <li>Ни один ребёнок не должен считать себя безнадёжным.</li>\n    </ul>\n  </div>\n</section>\n\n",
+     ""),
+    ("      <a href=\"/pedagogam/\">Учителям</a>\n",
+     ""),
+    ("  <p class=\"home-catalog-link\"><a href=\"/books/oge-links.html\">Читателям «Курса молодого ОГЭшника»: открыть тренажёры и наглядные модели →</a></p>\n",
+     ""),
+    ("  <div class=\"actions\"><a class=\"btn\" href=\"/lessons/\">Форматы и стоимость занятий</a><a class=\"btn secondary\" href=\"/lessons/#examples\">Попробовать задания</a><a class=\"btn secondary\" href=\"/lessons/#contact\">Обсудить занятия</a></div>\n",
+     "  <div class=\"actions\"><a class=\"btn\" href=\"/lessons/\">Занятия для 5–11 классов</a><a class=\"btn secondary\" href=\"/lessons/#examples\">Попробовать задания</a><a class=\"btn secondary\" href=\"/lessons/#contact\">Обсудить занятия</a></div>\n"),
+)
 
 
 def strip_public_topic_picker(text):
@@ -197,17 +219,32 @@ def strip_public_topic_picker(text):
     if not any(marker in text for marker in markers):
         return text, False
     error = "Public school journey changed; review the topic picker before packaging"
-    for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_ASSETS, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
+    variants = [(PUBLIC_PICKER_ASSETS, PUBLIC_PICKER_SHA, True),
+                (PUBLIC_PICKER_LEGACY_ASSETS, PUBLIC_PICKER_LEGACY_SHA, False)]
+    matched = [(assets, sha, current) for assets, sha, current in variants if text.count(assets) == 1]
+    if len(matched) != 1:
+        raise ValueError(error)
+    assets, picker_sha, current = matched[0]
+    for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
         if text.count(marker) != 1:
             raise ValueError(error)
     start = text.index(PUBLIC_PICKER_START)
     end = text.index(PUBLIC_PICKER_END) + len(PUBLIC_PICKER_END)
     # The reviewed block may be stripped only in its original order and exact bytes.
-    if hashlib.sha256(text[start:end].encode('utf-8')).hexdigest() != PUBLIC_PICKER_SHA:
+    if hashlib.sha256(text[start:end].encode('utf-8')).hexdigest() != picker_sha:
         raise ValueError(error)
-    restored = (text[:start] + text[end:]).replace(PUBLIC_PICKER_ASSETS, '', 1)
+    restored = (text[:start] + text[end:]).replace(assets, '', 1)
     restored = restored.replace(PUBLIC_PICKER_VIEWER, '', 1)
     restored = restored.replace(PUBLIC_PICKER_MENU, PUBLIC_PICKER_MENU.replace(' data-home-view', ''), 1)
+    if current:
+        for live, historical in PUBLIC_HOME_DELTA_20261210:
+            if restored.count(live) != 1:
+                raise ValueError(error)
+            restored = restored.replace(live, historical, 1)
+    if any(marker in restored for marker in ("mathexam-mission", "study-events.js", "showcase-events.js",
+                                             'href="/books/oge-links.html"', 'href="/pedagogam/">Учителям',
+                                             "Форматы и стоимость занятий")):
+        raise ValueError(error)
     if any(marker in restored for marker in markers):
         raise ValueError(error)
     return restored, True
