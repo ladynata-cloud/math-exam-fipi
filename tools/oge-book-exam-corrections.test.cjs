@@ -57,9 +57,9 @@ function beforeMirror(file,source){
  assert.equal(sha(result),rule.baseSha256,'unreviewed changes outside board fragments');
  return result;
 }
-test('the book inverse rejects edits within either updated tyre renderer',()=>{
+test('the book inverse rejects edits inside each reviewed tyre block',()=>{
  const html=fs.readFileSync(path.join(root,tyrePage),'utf8');
- for(const start of ['function renderTask2(){','function renderTask5(){'])
+ for(const start of ['function renderTask2(){','function renderTask5(){','function loadProgFor(code){','function loadVariant(idx, reset=false){','/* ===== INIT ===== */'])
   assert.throws(()=>restoreTyreHints(tyrePage,html.replace(start,start+'\nvoid 0;')),/reviewed tyre renderer/);
 });
 for(const [file,rule]of Object.entries(corrections)){

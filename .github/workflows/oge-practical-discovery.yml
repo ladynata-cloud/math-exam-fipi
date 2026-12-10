@@ -37,6 +37,8 @@ jobs:
           node --test tools/oge-practical-*.test.cjs
           node tools/oge-check-links.mjs
           git diff --check "${{ github.event.pull_request.base.sha || github.sha }}" HEAD
+      - name: Resume the selected tire variant after a real reload
+        run: node tools/oge-practical-tires-resume.browser.cjs
       - name: Tire 3D geometry, touch, keyboard and offline package
         env:
           TIRES_3D_ARTIFACTS: artifacts/oge-practical-discovery/tires-3d
