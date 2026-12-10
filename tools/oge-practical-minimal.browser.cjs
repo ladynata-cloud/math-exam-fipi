@@ -56,6 +56,14 @@ async function layout(page,label){
     assert.equal(await page.locator(diag?'#review-box':'#teacher-answer').isVisible(),false,'assessment answer leak');
     assert.equal(await page.locator('.pm-context-hint').count(),0);
     if(diag){
+     await page.locator('#answer-control').fill('16');
+     await page.locator('#next-btn').click();
+     await page.locator('#answer-control').fill('9,5');
+     await page.reload();
+     await page.getByRole('button',{name:'Продолжить с задания 2'}).click();
+     assert.equal(await page.locator('#answer-control').inputValue(),'9,5','unsubmitted decimal draft');
+     await page.locator('#prev-btn').click();
+     assert.equal(await page.locator('#answer-control').inputValue(),'16','previous answer after reload');
      const total=await page.locator('#stepper button').count();assert.equal(total,10,'diagnostic keeps ten questions');
      for(let number=1;number<=total;number++){
       assert.equal((await page.locator('#current-num').textContent()).trim(),String(number));
@@ -66,6 +74,28 @@ async function layout(page,label){
      }
     }else{await page.locator('#next').click();await layout(page,name+' started@'+width);}
     await page.locator(diag?'#finish-btn':'#finish').click();await page.locator('#result').waitFor({state:'visible'});
+    if(diag){
+     const key='mathExamCourseProgress.v1', topic='practiceEntryDiagnostic2026';
+     await page.locator('#retry-btn').click();
+     assert.equal(await page.locator('#variant-select').inputValue(),'1');
+     await page.reload();
+     assert.match(await page.locator('#saved-attempt').innerText(),/Последний результат в этом браузере: 0 из 10/);
+     assert.equal(await page.locator('#saved-attempt a').getAttribute('href'),'practice-1-5-roads-grid.html');
+     const readRecord=()=>page.evaluate(([k,t])=>JSON.parse(localStorage.getItem(k))[t],[key,topic]);
+     assert.equal((await readRecord()).attempts,1);
+     assert.equal((await readRecord()).draft,undefined);
+     await page.getByRole('button',{name:'Открыть разбор последней попытки'}).click();
+     assert.equal(await page.locator('#review-box').isVisible(),true,'actual explanation survives reopening');
+     assert.equal((await readRecord()).attempts,1,'review is not a new attempt');
+     // Published records predating saved answers contain only the aggregate and weak topics.
+     await page.evaluate(([k,t])=>localStorage.setItem(k,JSON.stringify({[t]:{completed:true,lastScore:3,weakTopics:['percent']},unrelated:{solved:4}})),[key,topic]);
+     await page.reload();
+     assert.match(await page.locator('#saved-attempt').innerText(),/3 из 10/);
+     assert.equal(await page.locator('#saved-attempt a').getAttribute('href'),'percent-table-trainer.html');
+     await page.locator('#start-btn').click();
+     assert.equal(await page.locator('#current-num').innerText(),'1');
+     assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).unrelated.solved,key),4);
+    }
    }else if(!name.includes('-map.')){
     const button=name==='practice-1-5-tires.html'?page.locator('#section-2 .pd-toggle'):page.locator('button:visible,summary:visible').filter({hasText:/^Хочешь подсказку\?$/}).first();
     await button.waitFor({state:'visible'});if(name==='percent-table-trainer.html')await page.locator('#practice-input').fill('12,5');const identity=await button.evaluate(el=>{if(!el.id)el.id='browser-hint-control';return{id:el.id,tag:el.tagName};});await button.focus();await button.press('Enter');

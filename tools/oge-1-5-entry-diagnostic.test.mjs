@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -16,6 +17,7 @@ function domNode() {
   return {
     addEventListener() {},
     appendChild() {},
+    remove() {},
     classList: { add() {}, remove() {}, toggle() {} },
     dataset: {},
     hidden: false,
@@ -55,6 +57,20 @@ async function loadDiagnosticApi() {
   vm.runInNewContext(testable, sandbox, { filename: diagnosticPath });
   return sandbox.__diagnosticTestApi;
 }
+
+test('book diagnostic retains the released banks, grading, drawings and shared-board protocol', async () => {
+  const source = await readFile(diagnosticPath, 'utf8');
+  const sections = [
+    ['  const TOTAL =', '  const state =', 'a8154849b6e7ed0bf134574ce9e184025f578d3723f8ab48cff6b2d2483eb3d1'],
+    ['  const fmt =', '  function buildStepper()', '85da9884176a3e211fe94a2d53033db80913f01ee963931e8b7d3dd15b5a140b'],
+    ['  if (shared) bridge.connect({', '\n})();', '06e0cbd7a035e78c42513771df0cd2ba072abee8108499fee12bbf50c2209196']
+  ];
+  for (const [from, to, releasedHash] of sections) {
+    const start = source.indexOf(from), end = source.indexOf(to, start);
+    assert.ok(start >= 0 && end > start, from);
+    assert.equal(createHash('sha256').update(source.slice(start, end)).digest('hex'), releasedHash, from);
+  }
+});
 
 function expectedAnswers(variant) {
   const volume = variant.stoves.l * variant.stoves.w * variant.stoves.h;
