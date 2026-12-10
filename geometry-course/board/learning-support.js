@@ -27,4 +27,19 @@ const items=construction?[
 const list=doc.createElement('ol');for(const text of items){const li=doc.createElement('li');li.textContent=text;list.append(li);}details.append(list);section.append(details);
 for(const [key,text]of [['givens','Дано и что нужно доказать'],['reasons','Ход решения: утверждение — его основание'],['conclusion','Вывод и проверка условий']]){const label=doc.createElement('label');label.textContent=text;const input=doc.createElement('textarea');input.id='geometry7-'+key;input.maxLength=2000;input.rows=3;label.append(input);section.append(label);}
 const note=doc.createElement('p');note.textContent='Записи помогают обсудить решение с преподавателем. Совпадение ответа или собранные карточки ещё не означают, что самостоятельное доказательство проверено.';section.append(note);doc.body.append(section);
+// Keep the printed proof activity and its scoring engine intact.
+if (name === 'ch2-p1-t3-proof-sas.html') {
+  const theorem = doc.querySelector('#fin .law');
+  if (theorem) theorem.insertAdjacentHTML('afterend', `<section class="law" aria-labelledby="oge24-written">
+      <h2 id="oge24-written">№24. Докажите самостоятельно</h2>
+      <p>Отрезки AC и BD пересекаются в точке O. Известно, что AO = OC и BO = OD. Докажите, что прямые AB и CD параллельны.</p>
+      <p>Сделайте чертёж и запишите доказательство. Укажите, какие два треугольника вы сравнили и почему из этого следует параллельность.</p>
+      <details>
+        <summary>Сверить своё доказательство</summary>
+        <p>∠AOB = ∠COD как вертикальные. В треугольниках AOB и COD равны стороны AO и CO, BO и DO и углы между ними. По первому признаку треугольники равны.</p>
+        <p>Следовательно, ∠BAO = ∠DCO. Это накрест лежащие углы при секущей AC, поэтому AB ∥ CD.</p>
+      </details>
+      <p><a href="https://mathexam.space/oge/skills/?route=route-second-n24-congruence" target="_blank" rel="noopener">Потренировать равенство треугольников (в новой вкладке)</a></p>
+    </section>`);
+}
 })(document);

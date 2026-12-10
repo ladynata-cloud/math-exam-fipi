@@ -595,10 +595,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/chords-tangent.html": {
-      "beforeSha256": "9c04be17bb22307ca95055f8b316ee152a99d2e92f54facd0106a02efad8bc7b",
-      "afterSha256": "fd7cffd60a12d04fa0ace3ca394f9e1bfde609ea2d952d46873359b1f8205008",
+      "beforeSha256": "ce7d32c791a344eeff268485051b014ab5751c64fa812bad40d2af88da1cccaa",
+      "afterSha256": "8e4bdf1d12b9c9ba27f130bc292cde242e274e109aa7d9febd899daac41758c8",
       "placement": "before-head-close",
-      "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      "sourceSha": "9bd67a7797c2f9d75eb92398e8d17a9a40959c69"
     },
     "geometry-course/atlas/circle-metric.html": {
       "beforeSha256": "c9980e155949a131a48ebc79e1454a1350a6c233962c34e1907972b639c8005f",
@@ -7622,6 +7622,22 @@
         "sourceSha": "a063e8a62817bbea594089453d28d24551b37371"
       },
       "reason": "Owner-requested direct exam entry in the existing course menu only; preserve original teaching and mobile header, and rebuild the generated standalone page.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
+      "sourceBaseSha": "9bd67a7797c2f9d75eb92398e8d17a9a40959c69",
+      "task": "docs/tasks/OGE_BOOK_GEOMETRY_WRITTEN_20261211.md",
+      "changedPaths": [
+        "geometry-course/atlas/chords-tangent.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9c04be17bb22307ca95055f8b316ee152a99d2e92f54facd0106a02efad8bc7b",
+        "afterSha256": "fd7cffd60a12d04fa0ace3ca394f9e1bfde609ea2d952d46873359b1f8205008",
+        "placement": "before-head-close",
+        "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      },
+      "reason": "Bind the printed geometry destination to its independent written problem and linked practice.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],

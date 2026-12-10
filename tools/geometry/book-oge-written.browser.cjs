@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '../..');
@@ -77,6 +78,23 @@ async function run() {
       await page.getByRole('button', {name: 'Вернуться к работе'}).click();
       assert(await page.locator('#written').isVisible());
       await context.close();
+    }
+    if (process.env.GEOMETRY_OFFLINE_FOLDER) {
+      const context = await browser.newContext({offline: true, viewport: {width: 390, height: 820}});
+      const page = await context.newPage();
+      for (const [id, file, finish, expected] of [[24, proof, finishProof, 'AB ∥ CD'], [25, tangent, finishTangent, '24 см']]) {
+        const local = path.join(process.env.GEOMETRY_OFFLINE_FOLDER, file.slice('/geometry-course/'.length));
+        await page.goto(pathToFileURL(local).href);
+        await finish(page);
+        const section = page.locator('section[aria-labelledby="oge' + id + '-written"]');
+        const solution = section.locator('details p').last();
+        assert.equal(await solution.isVisible(), false);
+        await section.locator('summary').click();
+        assert((await solution.innerText()).includes(expected));
+        assert.equal(new URL(await section.getByRole('link').getAttribute('href')).origin, origin);
+      }
+      await context.close();
+      console.log('OGE_BOOK_GEOMETRY_OFFLINE_OK');
     }
     console.log('OGE_BOOK_GEOMETRY_WRITTEN_OK');
   } finally { await browser.close(); }
