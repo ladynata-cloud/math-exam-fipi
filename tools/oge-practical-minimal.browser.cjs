@@ -43,9 +43,13 @@ async function layout(page,label){
  fs.mkdirSync(output,{recursive:true});browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
  let cases=0;
  for(const width of [320,360,1280])for(const name of names){
-  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
-  await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[];
+  context.on('page', tab => {
+   tab.on('pageerror',e=>errors.push(e.message));
+   tab.on('dialog',d=>d.accept());
+  });
+  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  let page=await context.newPage();
   try{
    await page.goto(origin+'/trainers/oge-1-5-trainers/'+name);await page.waitForFunction(()=>document.documentElement.dataset.practicalMinimal==='ready');
    await layout(page,name+'@'+width);await hitTargets(page,name+' initial@'+width);
@@ -56,6 +60,14 @@ async function layout(page,label){
     assert.equal(await page.locator(diag?'#review-box':'#teacher-answer').isVisible(),false,'assessment answer leak');
     assert.equal(await page.locator('.pm-context-hint').count(),0);
     if(diag){
+     await page.locator('#answer-control').fill('16');
+     await page.locator('#next-btn').click();
+     await page.locator('#answer-control').fill('9,5');
+     await page.reload();
+     await page.getByRole('button',{name:'Продолжить с задания 2'}).click();
+     assert.equal(await page.locator('#answer-control').inputValue(),'9,5','unsubmitted decimal draft');
+     await page.locator('#prev-btn').click();
+     assert.equal(await page.locator('#answer-control').inputValue(),'16','previous answer after reload');
      const total=await page.locator('#stepper button').count();assert.equal(total,10,'diagnostic keeps ten questions');
      for(let number=1;number<=total;number++){
       assert.equal((await page.locator('#current-num').textContent()).trim(),String(number));
@@ -66,6 +78,31 @@ async function layout(page,label){
      }
     }else{await page.locator('#next').click();await layout(page,name+' started@'+width);}
     await page.locator(diag?'#finish-btn':'#finish').click();await page.locator('#result').waitFor({state:'visible'});
+    if(diag){
+     const key='mathExamCourseProgress.v1', topic='practiceEntryDiagnostic2026';
+     await page.locator('#retry-btn').click();
+     assert.equal(await page.locator('#variant-select').inputValue(),'1');
+     const previousUrl=page.url();
+     await page.close();
+     page=await context.newPage();
+     await page.goto(previousUrl);
+     assert.match(await page.locator('#saved-attempt').innerText(),/Последний результат в этом браузере: 0 из 10/);
+     assert.equal(await page.locator('#saved-attempt a').getAttribute('href'),'practice-1-5-roads-grid.html');
+     const readRecord=()=>page.evaluate(([k,t])=>JSON.parse(localStorage.getItem(k))[t],[key,topic]);
+     assert.equal((await readRecord()).attempts,1);
+     assert.equal((await readRecord()).draft,undefined);
+     await page.getByRole('button',{name:'Открыть разбор последней попытки'}).click();
+     assert.equal(await page.locator('#review-box').isVisible(),true,'actual explanation survives reopening');
+     assert.equal((await readRecord()).attempts,1,'review is not a new attempt');
+     // Published records predating saved answers contain only the aggregate and weak topics.
+     await page.evaluate(([k,t])=>localStorage.setItem(k,JSON.stringify({[t]:{completed:true,lastScore:3,weakTopics:['percent']},unrelated:{solved:4}})),[key,topic]);
+     await page.reload();
+     assert.match(await page.locator('#saved-attempt').innerText(),/3 из 10/);
+     assert.equal(await page.locator('#saved-attempt a').getAttribute('href'),'percent-table-trainer.html');
+     await page.locator('#start-btn').click();
+     assert.equal(await page.locator('#current-num').innerText(),'1');
+     assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).unrelated.solved,key),4);
+    }
    }else if(!name.includes('-map.')){
     const button=name==='practice-1-5-tires.html'?page.locator('#section-2 .pd-toggle'):page.locator('button:visible,summary:visible').filter({hasText:/^Хочешь подсказку\?$/}).first();
     await button.waitFor({state:'visible'});if(name==='percent-table-trainer.html')await page.locator('#practice-input').fill('12,5');const identity=await button.evaluate(el=>{if(!el.id)el.id='browser-hint-control';return{id:el.id,tag:el.tagName};});await button.focus();await button.press('Enter');

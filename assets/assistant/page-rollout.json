@@ -2666,9 +2666,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
-      "beforeSha256": "8b8ed95196b322e11af5e2f9a78610972965e8f6ba3afdb6159a1964e3dd548e",
-      "afterSha256": "b2866a9bc1371e2fe5aca9fbe2fa33d3646f8b743337b50c627c34d94cfb8d4d",
-      "placement": "before-head-close"
+      "beforeSha256": "64cf1c9fb90bd757f009a36d17034a728b7bce9329dc61d0efdf1c51f08af690",
+      "afterSha256": "ce220821beb7359e0351d527618b6e7be0e66ecc9dbd3e3a5060d42fc76db529",
+      "placement": "before-head-close",
+      "sourceSha": "70289f2d85902052b03cac72752a7bc22d3f4da4"
     },
     "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
       "beforeSha256": "547a7368ac7526f860bdd6d82e9e9298f4a12967e151c77faa8ddcb05849d82e",
@@ -7622,6 +7623,21 @@
         "sourceSha": "a063e8a62817bbea594089453d28d24551b37371"
       },
       "reason": "Owner-requested direct exam entry in the existing course menu only; preserve original teaching and mobile header, and rebuild the generated standalone page.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "70289f2d85902052b03cac72752a7bc22d3f4da4",
+      "task": "docs/tasks/OGE_BOOK_DIAGNOSTIC_RESUME_20261211.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8b8ed95196b322e11af5e2f9a78610972965e8f6ba3afdb6159a1964e3dd548e",
+        "afterSha256": "b2866a9bc1371e2fe5aca9fbe2fa33d3646f8b743337b50c627c34d94cfb8d4d",
+        "placement": "before-head-close"
+      },
+      "reason": "Resume the individual diagnostic and review its last result; exercise data, grading and shared-board protocol retain the released bytes.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],

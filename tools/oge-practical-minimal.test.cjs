@@ -35,9 +35,9 @@ function normalize(name,text){
 // percent-table-board, tire-exact-grading and the existing native/discovery suites.
 // roads-grid and the map remain pinned to their previously reviewed engines.
 const ENGINE_HASHES={
-  // Foundation practice audit, f55bfea: a link after a wrong packing answer.
+  // Book-reader diagnostic resume: score, review, and local draft.
   // The fingerprint still covers the entire normalized engine, including grading.
-  "practice-1-5-entry-diagnostic-2026.html": "ff4aeba28730b257b567323de36255c48338092fbc0b66baddc6f910cd1f7b47",
+  "practice-1-5-entry-diagnostic-2026.html": "3e4d47760d73b480d5e03214e21dff045f4a6bfd63b9902fc49c511d24715d8d",
   "practice-1-5-tariffs.html": "deed6a7414def62124615ee2e219b2919bb785de88bcb1bea2b5139752595c83",
   "practice-1-5-plan-reading.html": "afc72aa727686ec192a33aa1da16795a2056296e8e7549dac89920f9b490c5f5",
   "practice-1-5-roads-grid.html": "0a8b72fc4c1a3554291e7d31569fc941982a558d9d5441d11b325774b4f17256",
@@ -130,6 +130,7 @@ test('entry diagnostic recommends packing practice only after an entered wrong p
    assert.equal(doc.querySelector('#score-val').textContent,score);
    const resultLink=doc.querySelector('#topic-results '+practice);
    assert.equal(Boolean(resultLink),recommend);
+   assert.equal(Boolean(doc.querySelector('#next-topic '+practice)),recommend,'first step preserves the entered-answer distinction');
    if(resultLink){
     assert.equal(resultLink.closest('.topic-result').querySelector('h4').textContent,'Квартиры');
     assert.equal(resultLink.target,'_blank');
