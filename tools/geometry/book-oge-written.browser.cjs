@@ -1,0 +1,84 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '../..');
+const origin = 'https://mathexam.space';
+const catalog = '/books/oge-links.html';
+const proof = '/geometry-course/trainers/ch2-p1-t3-proof-sas.html';
+const tangent = '/geometry-course/atlas/chords-tangent.html';
+const types = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml'};
+
+async function openPrinted(page, entry) {
+  await page.goto(origin + catalog);
+  await page.locator('article a.go[href="' + entry + '"]').click();
+  assert.equal(new URL(page.url()).pathname, entry);
+}
+async function finishProof(page) {
+  await page.getByRole('button', {name: /Измерим стороны/}).click();
+  await page.getByRole('button', {name: /Подсказка/}).click();
+  for (const step of [/^Так как ∠A/, /^AB = A₁B₁, поэтому/, /^AC = A₁C₁/, /^Точки B и C совпали/, /^Треугольники полностью/]) {
+    await page.getByRole('button', {name: step}).click();
+  }
+  await page.getByRole('button', {name: /Дальше/}).click();
+  await page.getByRole('button', {name: /^Если равный угол лежит не между/}).click();
+}
+async function finishTangent(page) {
+  await page.locator('.stage-nav button').last().click();
+  await page.getByRole('button', {name: 'Завершить занятие'}).click();
+}
+async function checkPractice(page, number, answer, route) {
+  const section = page.locator('section[aria-labelledby="oge' + number + '-written"]');
+  const solution = section.locator('details p').last();
+  assert(await section.isVisible());
+  assert.equal(await solution.isVisible(), false);
+  assert(await section.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'No horizontal scrolling within the exercise');
+  const [support] = await Promise.all([page.waitForEvent('popup'), section.getByRole('link').click()]);
+  await support.waitForLoadState('domcontentloaded');
+  assert.equal(new URL(support.url()).searchParams.get('route'), route);
+  if (number === 24) {
+    await support.getByRole('button', {name: /тр[её]м сторонам/i}).click();
+  } else {
+    await support.locator('#skill-answer').fill('12');
+  }
+  await support.locator('[data-action="check"]').click();
+  await support.locator('.feedback.good').waitFor();
+  await support.close();
+  assert.equal(await solution.isVisible(), false);
+  await section.locator('summary').click();
+  assert((await solution.innerText()).includes(answer));
+}
+async function run() {
+  const browser = await chromium.launch({executablePath: process.env.GEOMETRY_CHROMIUM || undefined, args: ['--no-sandbox']});
+  try {
+    for (const width of [320, 390, 1280]) {
+      const context = await browser.newContext({viewport: {width, height: 820}});
+      await context.route('https://**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin) return route.abort();
+        const pathname = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+        try {
+          const body = await fs.readFile(path.join(root, pathname));
+          return route.fulfill({body, contentType: types[path.extname(pathname)] || 'application/octet-stream'});
+        } catch { return route.fulfill({status: 404, body: 'Not found'}); }
+      });
+      const page = await context.newPage();
+      await openPrinted(page, proof);
+      await finishProof(page);
+      await checkPractice(page, 24, 'AB ∥ CD', 'route-second-n24-congruence');
+      await page.getByRole('button', {name: 'Собрать ещё раз'}).click();
+      assert(await page.locator('#pool').isVisible());
+      await openPrinted(page, tangent);
+      await finishTangent(page);
+      assert((await page.locator('.fin .summary-grid').innerText()).includes('Можно дописать'));
+      await checkPractice(page, 25, '24 см', 'task:n23-q-tangent');
+      await page.getByRole('button', {name: 'Вернуться к работе'}).click();
+      assert(await page.locator('#written').isVisible());
+      await context.close();
+    }
+    console.log('OGE_BOOK_GEOMETRY_WRITTEN_OK');
+  } finally { await browser.close(); }
+}
+run().catch(error => { console.error(error); process.exitCode = 1; });
