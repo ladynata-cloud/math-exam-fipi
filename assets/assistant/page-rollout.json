@@ -3161,9 +3161,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task21-word-problems.html": {
-      "beforeSha256": "3d7b39f8e4ba472cc562c39ea7ce1931a92e326b749c3ee66f1181ef6b0c5c3f",
-      "afterSha256": "b1b043996ea31d377cdd11b3832d71b2f2f6dc62e9708ea489a238a7e6c38344",
-      "placement": "before-head-close"
+      "beforeSha256": "b1c9d6bf4438ee01f361e98914e84153288199c9e8e0a99bb0d7f52ca1f33ac7",
+      "afterSha256": "2746347cb7f388946eec516c0e8935b0c8aff6af2818192c725e6b73d29e8c3b",
+      "placement": "before-head-close",
+      "sourceSha": "47cc0defd40227ab24735e9f0504b9fcdd596b69"
     },
     "trainers/oge-task22-functions-graphs.html": {
       "beforeSha256": "8844a1cc0c5c2130998bbb14523b28a7292fee7ea24b0312bc4598facd855515",
