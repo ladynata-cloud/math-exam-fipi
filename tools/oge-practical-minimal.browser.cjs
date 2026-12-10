@@ -43,9 +43,13 @@ async function layout(page,label){
  fs.mkdirSync(output,{recursive:true});browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
  let cases=0;
  for(const width of [320,360,1280])for(const name of names){
-  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
-  await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[];
+  context.on('page', tab => {
+   tab.on('pageerror',e=>errors.push(e.message));
+   tab.on('dialog',d=>d.accept());
+  });
+  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  let page=await context.newPage();
   try{
    await page.goto(origin+'/trainers/oge-1-5-trainers/'+name);await page.waitForFunction(()=>document.documentElement.dataset.practicalMinimal==='ready');
    await layout(page,name+'@'+width);await hitTargets(page,name+' initial@'+width);
@@ -78,7 +82,10 @@ async function layout(page,label){
      const key='mathExamCourseProgress.v1', topic='practiceEntryDiagnostic2026';
      await page.locator('#retry-btn').click();
      assert.equal(await page.locator('#variant-select').inputValue(),'1');
-     await page.reload();
+     const previousUrl=page.url();
+     await page.close();
+     page=await context.newPage();
+     await page.goto(previousUrl);
      assert.match(await page.locator('#saved-attempt').innerText(),/Последний результат в этом браузере: 0 из 10/);
      assert.equal(await page.locator('#saved-attempt a').getAttribute('href'),'practice-1-5-roads-grid.html');
      const readRecord=()=>page.evaluate(([k,t])=>JSON.parse(localStorage.getItem(k))[t],[key,topic]);
