@@ -11,6 +11,8 @@ from contract import entries
 
 BASE = "a39d026a464919dddc87fa199415171bcf670b82"
 PROBE = "9640a99b7cbdcc8d5c2ce16f59d5b55509fa969f4ca0abebace6a19344df9904"
+# The later probe skips animation frames only in the separate no-script suite.
+PROBES = {PROBE, "3caafab0383766acf1d11529c3b4b5fb06fc3cfad439b72f6b62c6c8c3015fcd"}
 CAMPAIGN = "book-reader-experience"
 PREFIX = "oge75-dec12-"
 END = datetime.fromisoformat("2026-12-12T02:41:00+00:00")
@@ -26,8 +28,8 @@ def snapshot(directory, row, width):
     path = directory / f"current-{row['key']}-{width}.json"
     data = json.loads(path.read_bytes())
     suffix = "?v=1" if row["key"] in ("06", "12") else ""
-    require((data["key"], data["width"], data["sha"], data["digest"], data["suite"])
-            == (row["key"], width, BASE, PROBE, "current"), "wrong observation")
+    require(data["digest"] in PROBES and (data["key"], data["width"], data["sha"], data["suite"])
+            == (row["key"], width, BASE, "current"), "wrong observation")
     require(data["pass"] is True and data["actual"] == row["current"] + suffix, "failed route")
     return data["view"]
 

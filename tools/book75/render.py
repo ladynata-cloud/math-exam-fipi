@@ -6,6 +6,13 @@ from exercises import book
 from mistakes import verify
 from teaching import work
 
+# Retain the original review inputs in mistakes.py. Only the edited cues go to pupils.
+EDITED = {
+    "d01": "Посмотри на равенство по теореме Пифагора. Ты нашёл квадрат длины касательной или саму длину?",
+    "35": "Проверь число групп. Если пропустил одну, прибавь первый множитель ещё раз.",
+    "45": "Начальная цена — 100%. Вычти процент скидки из 100%. Какому проценту соответствует известная цена?",
+}
+
 PAGES79 = {"01": [4], "52": [5, 79], "d03": [64], "d01": [66]}
 
 
@@ -17,7 +24,7 @@ def render(root):
         clean = {name: record[name] for name in ("title", "pages", "key", "current", "hint", "problems")}
         clean["alternate"] = PAGES79.get(record["key"], record["pages"])
         case = feedback[record["key"]]
-        clean["cue"] = case["cue"]
+        clean["cue"] = EDITED.get(record["key"],case["cue"])
         clean["problems"] = [dict(item, wrong=wrong, proof=work(record["key"], item))
                              for item,wrong in zip(record["problems"],case["wrong"],strict=True)]
         exported.append(clean)
