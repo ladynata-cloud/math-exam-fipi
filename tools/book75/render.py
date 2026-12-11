@@ -1,0 +1,25 @@
+"""Build a standalone pupil copy, never edit or activate a printed address."""
+import json
+from pathlib import Path
+import sys
+from exercises import book
+
+PAGES79 = {"01": [4], "52": [5, 79], "d03": [64], "d01": [66]}
+
+
+def render(root):
+    cards = book(root)
+    exported = []
+    for record in cards:
+        clean = {name: record[name] for name in ("title", "pages", "key", "current", "hint", "problems")}
+        clean["alternate"] = PAGES79.get(record["key"], record["pages"])
+        exported.append(clean)
+    data = json.dumps(exported, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    html = Path(__file__).with_name("lesson.html.in").read_text()
+    if html.count("@@CARDS@@") != 1:
+        raise ValueError("ambiguous template")
+    return html.replace("@@CARDS@@", data)
+
+
+if __name__ == "__main__":
+    sys.stdout.write(render(sys.argv[1]))

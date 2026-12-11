@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>75 коротких практикумов из книги | MathExam</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e36;--green:#116454;--soft:#e2f3ec;--line:#c9dcd8;--grey:#50646b;--paper:#f5f7f5}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.45 system-ui,sans-serif}
+header,main,footer{width:min(100% - 28px,840px);margin:auto}
+header,.row,.meta,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:20px 0 16px;justify-content:space-between}
+.brand{font-size:21px;letter-spacing:-.5px;font-weight:850}
+.badge{font-size:14px;letter-spacing:1px;color:var(--green);font-weight:760}
+button,select,input,a{font:inherit;color:inherit;min-height:46px;border-radius:12px}
+button,select,input{border:1px solid var(--line);background:white;padding:9px 14px;max-width:100%}
+button,a{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+button{font-weight:650}button:hover{border-color:var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ca7200;outline-offset:2px}
+.primary{background:var(--green);color:white;border:1px solid var(--green)}
+.primary:hover{background:#0c5346}
+[hidden]{display:none!important}
+.picker,.panel{border:1px solid var(--line);padding:clamp(15px,3.2vw,30px);border-radius:22px;background:white}
+.picker{margin:0 0 14px}
+#find{width:100%}#edition{flex:1}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:8px;max-height:47vh;overflow-y:auto;padding:4px 4px 6px}
+#choices button{font-size:16px;text-align:left;line-height:1.25}
+#choices small{display:block;font-size:14px;font-weight:500;color:var(--grey);margin-top:4px}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,4vw,30px);line-height:1.17;margin:8px 0 15px}
+h2{font-size:21px;margin-bottom:12px}
+#problem{font-size:clamp(20px,4vw,27px);line-height:1.32;overflow-wrap:anywhere}
+.panel{box-shadow:0 6px 24px #22493b08}
+.track{display:flex;gap:6px;margin-bottom:18px}
+.track span{height:7px;flex:1;background:#e7edec;border-radius:14px}
+.track .done{background:var(--green)}.track .guided{background:#cc781f}.track .here{background:#487eaa}
+.meta{font-size:15px;color:var(--grey);justify-content:space-between}
+.meta strong{color:var(--green)}
+form{margin-top:20px}
+label,.secondary,footer{font-size:16px;color:var(--grey)}
+label{display:block;margin:9px 0 5px}
+#answer{width:100%;min-width:0;flex:1;font-size:22px;background:#fafcfb;padding:9px 12px}
+#negative{font-size:23px;min-width:46px;padding:8px}
+.actions{margin-top:12px}
+.actions button{flex:auto}
+#feedback:not(:empty),#tip:not(:empty),#proof:not(:empty),#storage:not(:empty){padding:12px 15px;border-radius:12px;margin-top:13px;overflow-wrap:anywhere}
+#feedback:not(:empty),#storage:not(:empty){background:#fff1da;color:#733b00}
+#feedback.good:not(:empty),#proof:not(:empty){background:var(--soft);color:#094f43}
+#tip:not(:empty){background:#edf3fa;color:#224e72}
+#count{margin:10px 0}
+footer{padding:16px 2px 35px}
+a{color:#115c65;font-weight:650;display:inline-flex;align-items:center}
+#summary{margin-top:14px}
+@media(max-width:510px){header{padding:12px 0}.brand{font-size:19px}.row,.actions{gap:7px}.track{margin-bottom:12px}
+button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px}form{margin-top:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">MathExam</div><div class="badge">ОГЭ · ПО КНИГЕ</div></div>
+  <button id="choose" type="button" aria-expanded="false" aria-controls="picker">Найти тему</button>
+  <span id="overall" class="secondary"></span>
+</header>
+<main>
+  <section class="picker" id="picker" hidden>
+    <h2>Открой свою страницу</h2>
+    <div class="row"><label for="edition">Моя книга</label><select id="edition"><option value="75">75 страниц</option><option value="79">79 страниц</option></select></div>
+    <label for="find">Страница, тема или задание ОГЭ</label>
+    <input type="search" id="find" placeholder="Например, 12, проценты или №13" autocomplete="off">
+    <p id="count" class="secondary" role="status"></p>
+    <div id="choices"></div>
+  </section>
+  <section class="panel">
+    <div class="track" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="meta"><strong id="step"></strong><span id="page"></span></div>
+    <h1 id="title" tabindex="-1"></h1>
+    <p id="problem"></p>
+    <form id="form" novalidate>
+      <label for="answer">Введи число без единиц измерения</label>
+      <div class="row">
+        <input id="answer" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Ответ">
+        <button type="button" id="negative" aria-label="Изменить знак числа">−</button>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit">Проверить</button>
+        <button type="button" id="help">Подсказка</button>
+      </div>
+    </form>
+    <div aria-live="polite" aria-atomic="true">
+      <p id="feedback"></p><p id="tip"></p><p id="proof"></p>
+      <p id="summary" hidden></p>
+    </div>
+    <div class="actions">
+      <button id="explain" hidden>Показать решение</button>
+      <button class="primary" id="next" hidden>Следующая задача</button>
+      <button id="again" hidden>Повторить тему</button>
+    </div>
+  </section>
+  <p id="storage" role="status"></p>
+</main>
+<footer>
+  <a id="course" target="_blank" rel="noopener noreferrer">Открыть тему на MathExam ↗</a>
+  <p>75 тем · по 3 задания. После ошибки попробуй ещё раз. С подсказкой задача идёт в зачёт тренировки. Для самостоятельного зачёта реши следующий пример с первой попытки.</p>
+  <p id="saveNote">Результаты остаются в этом браузере. Для перехода на сайт нужен интернет.</p>
+</footer>
+<script type="application/json" id="bank">@@CARDS@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cards=JSON.parse($('bank').textContent);
+const key='mathexam.oge.reader.drill.20261212.v1';
+const blank=()=>({i:0,fail:0,help:false,grades:[]});
+let active='01', edition='75', records={}, record;
+function warn(){
+  $('storage').textContent='Браузер не сохранил прогресс. Заниматься можно до закрытия страницы.';
+  $('saveNote').hidden=true;
+}
+try{
+  const old=JSON.parse(localStorage.getItem(key)||'null');
+  if(old && cards.some(c=>c.key===old.active) && ['75','79'].includes(old.edition)){
+    active=old.active;
+    edition=old.edition;
+    for(const c of cards){
+      const r=old.records?.[c.key];
+      if(r && Number.isInteger(r.i) && r.i>=0 && r.i<=2 && Number.isInteger(r.fail) && r.fail>=0 &&
+         typeof r.help==='boolean' && Array.isArray(r.grades) && [r.i,r.i+1].includes(r.grades.length)
+         && r.grades.every(g=>['solo','guided','seen'].includes(g))) records[c.key]=r;
+    }
+  }
+}catch{warn();}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify({active,edition,records}));}catch{warn();}
+}
+function card(){return cards.find(c=>c.key===active);}
+function question(){return card().problems[record.i];}
+function pages(c){return edition==='79'?c.alternate:c.pages;}
+function pageLabel(c){return 'Стр. '+pages(c).join(', ');}
+function text(id,value){$(id).textContent=value;}
+function solo(r){return r.grades.filter(g=>g==='solo').length;}
+function done(){return record.grades.length>record.i;}
+function draw(){
+  const c=card();
+  record=records[active]??=blank();
+  const grade=record.grades[record.i], last=done() && record.i===2;
+  const played=Object.values(records);
+  text('overall','Самостоятельно '+played.reduce((n,r)=>n+solo(r),0)+' из 225');
+  text('page',pageLabel(c)+' · '+edition+' стр.');
+  text('step','Задание '+(record.i+1)+' из 3');
+  text('title',c.title);
+  text('problem',question().question);
+  $('course').href='https://mathexam.space'+c.current;
+  $('form').hidden=done();
+  $('negative').hidden=!['39','61','d06'].includes(c.key);
+  $('help').disabled=record.help;
+  $('explain').hidden=done() || !(record.help||record.fail>=2);
+  $('next').hidden=!done();
+  text('next',last?'Выбрать другую тему':'Следующая задача');
+  $('again').hidden=!last;
+  $('summary').hidden=!last;
+  text('summary',last?'В этой теме самостоятельно решено '+solo(record)+' из 3.':'');
+  $('feedback').className=grade==='solo'||grade==='guided'?'good':'';
+  text('feedback',grade==='solo'?'Верно с первой попытки!':grade==='guided'?'Верно после тренировки.':
+    grade==='seen'?'Разбор просмотрен. Самостоятельный балл не начислен.':
+    record.fail?'Пока не получилось. Проверь ход решения и попробуй ещё раз.':'');
+  text('tip',!done() && (record.help || record.fail)?c.hint:'');
+  text('proof',done()?question().proof:'');
+  document.querySelectorAll('.track span').forEach((el,i)=>{
+    el.className=record.grades[i]==='solo'?'done':record.grades[i]?'guided':i===record.i?'here':'';
+  });
+  save();
+}
+function choose(open){
+  $('picker').hidden=!open;
+  $('choose').setAttribute('aria-expanded',String(open));
+  text('choose',open?'Вернуться':'Найти тему');
+  if(open){$('find').value='';search();$('find').focus();}
+  else $('title').focus();
+}
+function norm(s){return s.toLowerCase().replaceAll('ё','е').trim();}
+function search(){
+  const term=norm($('find').value), page=term.match(/^(?:стр\.?\s*)?(\d{1,2})$/), num=term.match(/^№\s*(\d{1,2})$/);
+  const matches=cards.filter(c=>{
+    if(page)return pages(c).includes(Number(page[1]));
+    if(num){
+      const m=c.title.match(/№(\d+)(?:–(\d+))?/);
+      return m && +num[1]>=+m[1] && +num[1]<=+(m[2]||m[1]);
+    }
+    const word=/^процент(ы|а|ов)?$/.test(term)?'процент':/^дроб(ь|и|ей)$/.test(term)?'дроб':term;
+    return norm(c.title).includes(word);
+  });
+  text('count',matches.length?'Тем найдено '+matches.length+' из 75':'Попробуй другой запрос или проверь издание.');
+  $('choices').replaceChildren();
+  for(const c of matches){
+    const b=document.createElement('button'), meta=document.createElement('small');
+    b.type='button'; b.textContent=c.title; b.dataset.key=c.key;
+    meta.textContent=pageLabel(c)+' · выполнено '+(records[c.key]?.grades.length||0)+' из 3';
+    b.append(meta);
+    b.onclick=()=>{active=c.key;$('answer').value='';draw();choose(false);};
+    $('choices').append(b);
+  }
+}
+function decimal(s){
+  const t=s.trim().replace('−','-').replace(',','.');
+  if(!/^[+-]?\d+(?:\.\d+)?$/.test(t))return null;
+  const parts=t.replace(/^[+-]/,'').split('.');
+  const integer=parts[0].replace(/^0+(?=\d)/,'');
+  const tail=(parts[1]||'').replace(/0+$/,'');
+  return (t.startsWith('-')&&(integer!=='0'||tail)?'-':'')+integer+(tail?'.'+tail:'');
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  if(done())return;
+  const raw=decimal($('answer').value);
+  if(raw===null){text('feedback','Введи одно число. Для дроби можно использовать запятую или точку.');return;}
+  if(raw===decimal(question().answer))record.grades.push(record.fail||record.help?'guided':'solo');
+  else record.fail++;
+  draw();
+  if(done())$('next').focus();else $('answer').select();
+};
+$('help').onclick=()=>{if(!done()){record.help=true;draw();$('answer').focus();}};
+$('explain').onclick=()=>{if(!done()&&(record.help||record.fail>=2)){record.grades.push('seen');draw();$('next').focus();}};
+$('next').onclick=()=>{
+  if(!done())return;
+  if(record.i===2){choose(true);return;}
+  record.i++;record.help=false;record.fail=0;$('answer').value='';draw();$('title').focus();
+};
+$('again').onclick=()=>{if(done()&&record.i===2){records[active]=blank();$('answer').value='';draw();$('title').focus();}};
+$('negative').onclick=()=>{const a=$('answer');a.value=a.value.startsWith('-')?a.value.slice(1):'-'+a.value;a.focus();};
+$('choose').onclick=()=>choose($('picker').hidden);
+$('find').oninput=search;
+$('edition').value=edition;
+$('edition').onchange=()=>{edition=$('edition').value;search();draw();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('picker').hidden)choose(false);});
+draw();
+</script>
+</body>
+</html>
