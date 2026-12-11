@@ -95,7 +95,7 @@ async function check(browser,row,width) {
     const target=({plain:printed,legacy:archive+tail,archive})[suite] || current+variant;
     await page.waitForURL(u=>u.href===origin+target,{waitUntil:'domcontentloaded'});
     await page.waitForLoadState('load');
-    await page.evaluate(async()=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+    if(suite!=='plain') await page.evaluate(async()=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
     result.actual=page.url().slice(origin.length);
     result.view=await page.evaluate(observe);
     assert.equal(page.url(),origin+target);
