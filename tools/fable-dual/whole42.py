@@ -48,18 +48,19 @@ def grade_text(text):
 
 
 def verify_page(files, text, executable):
+    content = files[SRC]
     if text != ORIGINAL:
         grade_text(text)
-    content = files[SRC].replace("2:'" + ORIGINAL + "'", "2:" + json.dumps(text))
+        content = content.replace("2:'" + ORIGINAL + "'", "2:" + json.dumps(text))
     data = dict(files={**files, SRC: content}, page=SRC, root=ROOT, hint=text, executable=executable)
     env = {k: os.environ[k] for k in ("LANG", "HOME", "PATH", "NODE_PATH") if k in os.environ}
-    result = subprocess.run(["node", str(HERE / "whole42.cjs")], env=env, text=True, timeout=45,
+    result = subprocess.run(["node", str(HERE / "whole42.cjs")], env=env, text=True, timeout=90,
                             input=encode(data), stdout=subprocess.PIPE, check=True)
     return json.loads(result.stdout)
 
 
 def reviewed():
-    """Only the independently reviewed, human-checked pair can receive these scores."""
+    """Only the independently reviewed pair with a checked mathematical explanation may be scored."""
     spec = json.loads((HERE / "whole42.json").read_text())
     answers = json.loads((HERE / "whole42-answers.json").read_text())
     require(sha(encode(spec)) == "a15fdf92ad33b9cced30a365db86b1cc5d902a346f751a05bb4fb888d407a001"

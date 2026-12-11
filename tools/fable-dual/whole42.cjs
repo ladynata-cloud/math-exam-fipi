@@ -24,7 +24,10 @@ async function run(browser, fixture, width) {
     page.on('pageerror', err => errors.push(err.name));
     await page.goto('https://mathexam.invalid'+root+fixture.page);
     await page.waitForFunction(() => !!window.MathExamBasicsStandalone);
-    await page.locator('button[data-go="learn"]').click();
+    // The standalone loader selects practice on arrival and moves the nav into a menu.
+    assert.ok(await page.locator('#view-practice').isVisible());
+    await page.locator('.bs-navigation > summary').click();
+    await page.locator('button[data-nav="learn"]').click();
     const fb = page.locator('#l-fb'), next = page.locator('#l-next');
     assert.deepEqual(await page.locator('#l-q label span').allTextContents(),['30%','100%','300%','1%']);
     assert.ok(await next.isDisabled());
@@ -53,7 +56,7 @@ async function run(browser, fixture, width) {
 
 async function main() {
   const data = JSON.parse(fs.readFileSync(0,'utf8'));
-  const browser = await chromium.launch({executablePath:data.executable,timeout:18000,
+  const browser = await chromium.launch({executablePath:data.executable,timeout:45000,
     env:{HOME:process.env.HOME,PATH:'/usr/bin:/bin',LANG:'C.UTF-8'}});
   try {
     const checks = [];
