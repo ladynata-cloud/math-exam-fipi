@@ -83,7 +83,8 @@ assert.equal(new Set(cards.flatMap(c=>c.problems.map(q=>q.question))).size,225);
           check(el('course').href==='https://mathexam.space'+c.current,c.key+' link');
           for(let i=0;i<3;i++){
             const item=c.problems[i];
-            check(el('problem').textContent===item.question,c.key+' statement');
+            const read=id=>[...el(id).childNodes].map(n=>n.nodeType===3?n.textContent:[...n.children].map(x=>x.textContent).join('/')).join('');
+            check(read('problem')===item.question,c.key+' statement');
             check(!el('proof').textContent && !el('tip').textContent,c.key+' leaked answer');
             window.scrollTo(0,0);
             if(document.documentElement.scrollWidth>innerWidth+1)overflow++;
@@ -91,7 +92,7 @@ assert.equal(new Set(cards.flatMap(c=>c.problems.map(q=>q.question))).size,225);
             el('answer').value=item.answer;
             el('form').requestSubmit();
             check(el('feedback').textContent.includes('первой попытки'),c.key+' credit');
-            check(el('proof').textContent===item.proof,c.key+' proof');
+            check(read('proof')===item.proof,c.key+' proof');
             if(document.documentElement.scrollWidth>innerWidth+1)overflow++;
             if(i<2)el('next').click();
             solved++;
@@ -105,6 +106,32 @@ assert.equal(new Set(cards.flatMap(c=>c.problems.map(q=>q.question))).size,225);
       assert(report.overall.includes('225 из 225'));
       await page.reload();
       assert.equal(await get('overall').textContent(),report.overall);
+      const wrong=await page.evaluate(()=>{
+        const el=id=>document.getElementById(id);
+        const all=JSON.parse(el('bank').textContent);
+        let count=0;
+        for(const c of all){
+          el('choose').click();
+          document.querySelector('[data-key="'+c.key+'"]').click();
+          el('again').click();
+          for(let i=0;i<3;i++){
+            const item=c.problems[i];
+            el('answer').value=item.wrong;
+            el('form').requestSubmit();
+            if(el('tip').textContent!==c.cue || el('proof').textContent || el('form').hidden)
+              throw new Error('wrong cue '+c.key+' '+i);
+            el('answer').value=item.answer;
+            el('form').requestSubmit();
+            if(!el('feedback').textContent.includes('тренировки'))throw new Error('guided '+c.key);
+            if(i<2)el('next').click();
+            count++;
+          }
+        }
+        return count;
+      });
+      assert.equal(wrong,225);
+      console.log('targeted',width,wrong);
+      assert.equal(await get('overall').textContent(),'Самостоятельно 0 из 225');
       assert.deepEqual(requests,[]);
       assert.deepEqual(errors,[]);
       await ctx.close();

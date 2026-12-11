@@ -52,6 +52,10 @@ label{display:block;margin:9px 0 5px}
 footer{padding:16px 2px 35px}
 a{color:#115c65;font-weight:650;display:inline-flex;align-items:center}
 #summary{margin-top:14px}
+#proof{white-space:pre-line;line-height:1.62}
+.fraction{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;font-variant-numeric:tabular-nums;line-height:1.12;margin:3px 2px}
+.fraction span{padding:0 4px}
+.fraction span:first-child{border-bottom:1.6px solid currentColor}
 @media(max-width:510px){header{padding:12px 0}.brand{font-size:19px}.row,.actions{gap:7px}.track{margin-bottom:12px}
 button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px}form{margin-top:14px}}
 </style>
@@ -108,8 +112,8 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
 <script>
 'use strict';
 const $=id=>document.getElementById(id), cards=JSON.parse($('bank').textContent);
-const key='mathexam.oge.reader.drill.20261212.v1';
-const blank=()=>({i:0,fail:0,help:false,grades:[]});
+const key='mathexam.oge.reader.drill.20261212.v2';
+const blank=()=>({i:0,fail:0,matched:false,help:false,grades:[]});
 let active='01', edition='75', records={}, record;
 function warn(){
   $('storage').textContent='Браузер не сохранил прогресс. Заниматься можно до закрытия страницы.';
@@ -123,7 +127,7 @@ try{
     for(const c of cards){
       const r=old.records?.[c.key];
       if(r && Number.isInteger(r.i) && r.i>=0 && r.i<=2 && Number.isInteger(r.fail) && r.fail>=0 &&
-         typeof r.help==='boolean' && Array.isArray(r.grades) && [r.i,r.i+1].includes(r.grades.length)
+         typeof r.matched==='boolean' && typeof r.help==='boolean' && Array.isArray(r.grades) && [r.i,r.i+1].includes(r.grades.length)
          && r.grades.every(g=>['solo','guided','seen'].includes(g))) records[c.key]=r;
     }
   }
@@ -138,6 +142,24 @@ function pageLabel(c){return 'Стр. '+pages(c).join(', ');}
 function text(id,value){$(id).textContent=value;}
 function solo(r){return r.grades.filter(g=>g==='solo').length;}
 function done(){return record.grades.length>record.i;}
+function formula(id,value){
+  const box=$(id);
+  box.replaceChildren();
+  if(!['16','17','67'].includes(active)){box.textContent=value;return;}
+  for(const part of value.split(/(\d+\/\d+)/)){
+    if(!/^\d+\/\d+$/.test(part)){box.append(part);continue;}
+    const fraction=document.createElement('span');
+    fraction.className='fraction';
+    const [a,b]=part.split('/');
+    fraction.setAttribute('role','math');
+    fraction.setAttribute('aria-label',a+' делить на '+b);
+    for(const n of [a,b]){
+      const number=document.createElement('span');
+      number.textContent=n;fraction.append(number);
+    }
+    box.append(fraction);
+  }
+}
 function draw(){
   const c=card();
   record=records[active]??=blank();
@@ -147,11 +169,11 @@ function draw(){
   text('page',pageLabel(c)+' · '+edition+' стр.');
   text('step','Задание '+(record.i+1)+' из 3');
   text('title',c.title);
-  text('problem',question().question);
+  formula('problem',question().question);
   $('course').href='https://mathexam.space'+c.current;
   $('form').hidden=done();
   $('negative').hidden=!['39','61','d06'].includes(c.key);
-  $('help').disabled=record.help;
+  $('help').disabled=record.help || (!!record.fail&&!record.matched);
   $('explain').hidden=done() || !(record.help||record.fail>=2);
   $('next').hidden=!done();
   text('next',last?'Выбрать другую тему':'Следующая задача');
@@ -162,8 +184,8 @@ function draw(){
   text('feedback',grade==='solo'?'Верно с первой попытки!':grade==='guided'?'Верно после тренировки.':
     grade==='seen'?'Разбор просмотрен. Самостоятельный балл не начислен.':
     record.fail?'Пока не получилось. Проверь ход решения и попробуй ещё раз.':'');
-  text('tip',!done() && (record.help || record.fail)?c.hint:'');
-  text('proof',done()?question().proof:'');
+  text('tip',done()?'':record.matched&&!record.help?c.cue:(record.help||record.fail)?c.hint:'');
+  formula('proof',done()?question().proof:'');
   document.querySelectorAll('.track span').forEach((el,i)=>{
     el.className=record.grades[i]==='solo'?'done':record.grades[i]?'guided':i===record.i?'here':'';
   });
@@ -213,7 +235,7 @@ $('form').onsubmit=e=>{
   const raw=decimal($('answer').value);
   if(raw===null){text('feedback','Введи одно число. Для дроби можно использовать запятую или точку.');return;}
   if(raw===decimal(question().answer))record.grades.push(record.fail||record.help?'guided':'solo');
-  else record.fail++;
+  else {record.fail++;record.matched=raw===decimal(question().wrong);}
   draw();
   if(done())$('next').focus();else $('answer').select();
 };
