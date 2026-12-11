@@ -128,7 +128,11 @@ try{
       const r=old.records?.[c.key];
       if(r && Number.isInteger(r.i) && r.i>=0 && r.i<=2 && Number.isInteger(r.fail) && r.fail>=0 &&
          typeof r.matched==='boolean' && typeof r.help==='boolean' && Array.isArray(r.grades) && [r.i,r.i+1].includes(r.grades.length)
-         && r.grades.every(g=>['solo','guided','seen'].includes(g))) records[c.key]=r;
+         && r.grades.every(g=>['solo','guided','seen'].includes(g))) {
+        // Older saves could carry the previous example’s cue into a clean attempt.
+        if(!r.fail)r.matched=false;
+        records[c.key]=r;
+      }
     }
   }
 }catch{warn();}
@@ -244,7 +248,7 @@ $('explain').onclick=()=>{if(!done()&&(record.help||record.fail>=2)){record.grad
 $('next').onclick=()=>{
   if(!done())return;
   if(record.i===2){choose(true);return;}
-  record.i++;record.help=false;record.fail=0;$('answer').value='';draw();$('title').focus();
+  record.i++;record.help=false;record.fail=0;record.matched=false;$('answer').value='';draw();$('title').focus();
 };
 $('again').onclick=()=>{if(done()&&record.i===2){records[active]=blank();$('answer').value='';draw();$('title').focus();}};
 $('negative').onclick=()=>{const a=$('answer');a.value=a.value.startsWith('-')?a.value.slice(1):'-'+a.value;a.focus();};

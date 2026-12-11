@@ -1,6 +1,6 @@
 """A bounded manifest for the #1026 extension. No new queue, timers, providers or publication."""
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import fcntl
 import json
 import os
@@ -16,6 +16,7 @@ PROBES = {PROBE, "3caafab0383766acf1d11529c3b4b5fb06fc3cfad439b72f6b62c6c8c3015f
 CAMPAIGN = "book-reader-experience"
 PREFIX = "oge75-dec12-"
 END = datetime.fromisoformat("2026-12-12T02:41:00+00:00")
+LAST_START = END - timedelta(minutes=4)  # 09:37 Novosibirsk, exclusive
 CAP = 1_500_000
 
 
@@ -77,7 +78,7 @@ def usage(home):
 
 
 def permitted(used, now):
-    return used + 14000 <= CAP and (END - now).total_seconds() > 200
+    return used + 14000 <= CAP and now < LAST_START
 
 
 def send(args, specs):
@@ -112,6 +113,10 @@ def send(args, specs):
             if event:
                 require(event.get("receipt"), "unsettled claim, do not resend")
                 continue
+            # Registering the task can wait for a different holder of the journal lock.
+            if not permitted(total, datetime.now(timezone.utc)):
+                print("STOP before dispatch", calls, total)
+                return
             try:
                 result = run_stage(args.ff, args.state, key, "f.solve", prepaid=True, max_output=budget)
             except ValueError:

@@ -5,7 +5,7 @@ from fractions import Fraction as F
 from math import lcm
 import re
 
-from advise import END, CAP, permitted
+from advise import END, LAST_START, CAP, permitted
 from check_math import as_number, compare, task
 from check_feedback import review
 from contract import ACTIVE_IDS
@@ -87,7 +87,10 @@ class ExerciseTests(unittest.TestCase):
             self.assertNotEqual(solve["key"],distract["key"])
 
     def test_budget_and_deadline(self):
-        self.assertTrue(permitted(CAP-14000, END-timedelta(seconds=201)))
+        self.assertEqual(LAST_START.isoformat(), "2026-12-12T02:37:00+00:00")
+        self.assertTrue(permitted(CAP-14000, LAST_START-timedelta(microseconds=1)))
+        self.assertFalse(permitted(0, LAST_START))
+        self.assertFalse(permitted(0, LAST_START+timedelta(seconds=1)))
         self.assertFalse(permitted(CAP-13999, END-timedelta(hours=1)))
         self.assertFalse(permitted(0, END-timedelta(seconds=200)))
         self.assertFalse(permitted(0,END))

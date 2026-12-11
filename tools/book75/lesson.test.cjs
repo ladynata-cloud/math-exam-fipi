@@ -116,6 +116,8 @@ assert.equal(new Set(cards.flatMap(c=>c.problems.map(q=>q.question))).size,225);
           el('again').click();
           for(let i=0;i<3;i++){
             const item=c.problems[i];
+            if(el('tip').textContent || el('proof').textContent)
+              throw new Error('stale guidance '+c.key+' '+i);
             el('answer').value=item.wrong;
             el('form').requestSubmit();
             if(el('tip').textContent!==c.cue || el('proof').textContent || el('form').hidden)
