@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-12",
+  "zone": "Asia/Novosibirsk",
+  "campaign": "book-reader-experience",
+  "branch": "feat/fable-first-dual-pilot",
+  "pre_registered": "a19df20d505205b3cdbb4336eec935e93dd46ea3",
+  "code_tested": "571e975d47b50a575bb8fe171fbadc86564040cc",
+  "source": "3d9c4724a6878467b9e5dba10ecdfa72ded25255",
+  "fable": {
+    "model": "claude-fable-5-2",
+    "source": "ff",
+    "calls": [
+      {
+        "key": "oge42-whole",
+        "stage": "f.solve",
+        "job": 85,
+        "call": 630,
+        "pid": 2815,
+        "start": "05:11:40",
+        "end": "05:11:45",
+        "input": 450,
+        "output": 165,
+        "answer_sha256": "1809e049919b9f6cbe38fd91d56b13a58d93b7ae82f296d92fb0ebc94708c91e",
+        "usd_micros": null
+      },
+      {
+        "key": "oge42-whole",
+        "stage": "f.review",
+        "job": 86,
+        "call": 631,
+        "pid": 3530,
+        "start": "05:13:04",
+        "end": "05:13:07",
+        "input": 635,
+        "output": 153,
+        "answer_sha256": "34203a43ac2d4ad44837a2a3d19e372982ad7a691d780d0d2e53135d47b291a6",
+        "usd_micros": null
+      },
+      {
+        "key": "oge42-resume-audit",
+        "stage": "f.solve",
+        "job": 87,
+        "call": 632,
+        "pid": 4086,
+        "start": "05:14:15",
+        "end": "05:14:28",
+        "input": 1374,
+        "output": 1909,
+        "answer_sha256": "645c067827c1835274ed4ab1069ce14d91fbbef23dbe77e699b19c73c3fec44b",
+        "usd_micros": null
+      },
+      {
+        "key": "oge42-menu",
+        "stage": "f.solve",
+        "job": 88,
+        "call": 633,
+        "pid": 15778,
+        "start": "05:20:29",
+        "end": "05:20:34",
+        "input": 441,
+        "output": 253,
+        "answer_sha256": "d96795b6227624483d220da6cce435d4073bef0eff945b592145a5cb682e7849",
+        "usd_micros": null
+      }
+    ]
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "source": "codex",
+    "key": "oge42-whole",
+    "calls": [
+      {
+        "stage": "a.solve",
+        "agent": "astra_whole42",
+        "claimed": "05:12:18",
+        "request_sha256": "8c4a6daf9c1b92dae65a7de73873d90233362a46bb12c0448ccaa247b9fb2e5e",
+        "answer_sha256": "32977145def3a21d8a47631996f623fe6bfcd96aaa60dfe0dc2c39c0ddacc583",
+        "pid": null,
+        "input": null,
+        "output": null,
+        "usd_micros": null
+      },
+      {
+        "stage": "a.review",
+        "agent": "astra_whole42_review",
+        "claimed": "05:13:04",
+        "request_sha256": "bdce43abec60fefdf4db1816262a9ed5e37c639c7d767ddeebf7663e4924d771",
+        "answer_sha256": "22a92ffc258503c9e5332c623de7e23c2281c72921dfa8cad2dc5a37a237ade3",
+        "pid": null,
+        "input": null,
+        "output": null,
+        "usd_micros": null
+      }
+    ]
+  },
+  "separate_menu_answer": {
+    "code": "Проверка: после последовательности «Начать заниматься →» → «100%, 1% и доля» → «Тема и результаты» → «Разбор» на экране есть шаг «Целое — это всегда 100%»; других кнопок не появляется.",
+    "proposal": "На странице книги нажми «Начать заниматься →». В списке тем открой «100%, 1% и доля» — запустится тренировка. Сверху нажми свёрнутое «Тема и результаты», затем «Разбор». Появится шаг «Целое — это всегда 100%»: здесь сам определяешь целое.",
+    "teaching": "Для слабого ученика важно не начинать новую работу в тренировке, а только раскрыть меню и перейти в «Разбор»."
+  },
+  "before": {
+    "spent": 4718121,
+    "calls": 629,
+    "held": 54137
+  },
+  "after": {
+    "spent": 4723501,
+    "calls": 633,
+    "held": 54137
+  }
+}
