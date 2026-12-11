@@ -1,0 +1,151 @@
+"""A single non-publishable advisory stage in an existing Fable First campaign.
+
+Runs under the installed scheduler's lock. ff owns the provider, token reserve,
+calls, checkpoints and uncertain-delivery policy. No init, resume or global run.
+"""
+import argparse
+import concurrent.futures
+import contextlib
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import sys
+
+from ff_hook import accept, bind
+from ledger import Journal, valid_name
+from policy import FABLE, HERE, encode, packet, require, sha
+
+# Fail before sending if the installed driver contract changes.
+BLOBS = {
+    "engine.py": "404f96369875a46f82df21881627e144787c6133",
+    "project.py": "483a729502b3b74a1bd4f7b85b5a791464c9ea83",
+    "provider.py": "bba6ea6dd9f092700fa1c62d3230f3ab65211450",
+    "profiles/roots.py": "d6078fb0905fb5979e9efdee63876a48240b02fa",
+    "profiles/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "launch.sh": "bd2eb0108a33cde9c38a40d08c5eb94663d6cce9",
+}
+
+
+def installed(ff):
+    root = Path(ff).resolve(strict=True).parent
+    for name, expected in BLOBS.items():
+        raw = (root / name).read_bytes()
+        blob = hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
+        require(blob == expected, "unreviewed ff runtime")
+    sys.path.insert(0, str(root))
+    import engine
+    import provider
+    import profiles
+    for module in (engine, provider, engine.project, profiles, engine.project.roots):
+        require(Path(module.__file__).resolve().is_relative_to(root), "foreign module")
+    require(provider.MODEL == FABLE, "wrong model")
+    # Register this read-only advice profile for engine.collect only in this process.
+    # The stock scheduler runs only 'queued' jobs and cannot publish advice.
+    if str(HERE) not in profiles.__path__:
+        profiles.__path__.append(str(HERE))
+    return engine, provider
+
+
+def result_for(db, engine, home, job, stage, digest, pid):
+    call, = db.execute("SELECT * FROM calls WHERE job=? AND stage=?", (job, stage))
+    require(call["state"] == "metered" and call["total"] is not None, "unconfirmed delivery")
+    path = engine.outputs(db, job).get(stage)
+    answer = None
+    if path:
+        require(path == f"jobs/{job}/{stage}.txt", "unexpected output path")
+        try:
+            answer = engine.read_json((home / path).read_text())
+        except ValueError:
+            pass  # record confirmed consumption even when the output was not JSON
+    receipt = dict(model=FABLE, source="ff", id=f"{home.name}/job/{job}/call/{call['id']}",
+                   digest=digest, pid=pid, input=call["prompt"], output=call["completion"], usd_micros=None)
+    return {"receipt": receipt, "answer": answer}
+
+
+def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, max_output=1200):
+    campaign, task = key.split("/")
+    require(valid_name(campaign) and valid_name(task) and step in ("f.solve", "f.review"), "task or stage")
+    require(reconcile or prepaid is True, "prepaid authorisation required")
+    require(type(max_output) is int and 128 <= max_output <= 2300, "per-call output limit")
+    engine, provider = installed(ff)
+    base = Path(os.environ.get("FABLE_STATE_ROOT", Path(ff).absolute().parent))
+    home = (base / "campaigns" / campaign).resolve(strict=True)
+    require(home.parent == (base / "campaigns").resolve() and home.name == campaign, "wrong ff home")
+    journal = Journal(state)
+    stage = {"f.solve": "di_solve", "f.review": "di_review"}[step]
+    with (home / "scheduler.lock").open("a") as lock, contextlib.closing(engine.connect(home)) as db:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with journal.transaction() as data:
+            row = data[key]
+            msg = packet(row["spec"], step, journal.answers(row))
+            previous = row["events"].get(step)
+        topic = "di-" + sha(encode([campaign, row["spec"]["base"], step, sha(msg)]))
+        old = db.execute("SELECT id,state,note FROM jobs WHERE profile='dual_advice' AND topic=?",
+                         (topic,)).fetchone()
+        if reconcile:
+            require(old and previous and previous["digest"] == sha(msg), "no matching checkpoint")
+            job = old["id"]
+            require(previous["native"]["job"] == job, "native job mismatch")
+            result = result_for(db, engine, home, job, stage, sha(msg), previous["native"]["worker_pid"])
+            if "receipt" not in previous:
+                accept(journal, key, step, job, result)
+            else:
+                require(result["receipt"] == previous["receipt"] and previous.get("answer") == result["answer"]
+                        and "answer" in previous, "manual reconciliation required")
+        else:
+            require(not old and not previous, "duplicate, use reconciliation only")
+            provider.credential()
+            cfg = engine.status(db)
+            require(not cfg["stopped"] and cfg["spent"] == cfg["actual"] and cfg["held"] == cfg["reserved"],
+                    "campaign unavailable")
+            require(not db.execute("SELECT 1 FROM calls WHERE state='sending'").fetchone(), "active delivery")
+            body = provider.payload(msg, min(max_output, cfg["max_output"]))
+            reserve = provider.reserve(body)
+            remaining = cfg["budget"] - cfg["spent"] - cfg["held"]
+            require(reserve <= min(remaining, 14000), "reserve exceeds cap")
+            # Advisory records never enter the product queue or claim its ready state.
+            with db:
+                job = db.execute("""INSERT INTO jobs(profile,topic,lo,hi,state,note)
+                                    VALUES('dual_advice',?,0,0,'advisory',?)""",
+                                 (topic, task + " " + step)).lastrowid
+
+            def native_call(**request):
+                require(request["digest"] == sha(msg) and request["job"] == job, "changed handoff")
+                call = engine.claim(db, job, stage, body)
+                require(call is not None, "ff refused the reserve")
+                print(encode(dict(pid=os.getpid(), job=job, call=call, stage=stage, reserved=reserve)), flush=True)
+                # Native collect meters the response and records unknown usage on transport failure.
+                with concurrent.futures.ThreadPoolExecutor(1) as pool:
+                    engine.collect(db, home, pool.submit(provider.invoke, body), (call, job, stage))
+                return result_for(db, engine, home, job, stage, sha(msg), os.getpid())
+
+            bind(journal, key, step, job=job, campaign=campaign, model=provider.MODEL,
+                 prepaid=prepaid, fallback=False, duplicate_checked=True, reserve_tokens=reserve,
+                 remaining_tokens=remaining, send_once=native_call)
+        with db:
+            db.execute("UPDATE jobs SET state='advised' WHERE id=? AND state='advisory' AND profile='dual_advice'",
+                       (job,))
+        call = db.execute("SELECT id,prompt,completion,total FROM calls WHERE job=?", (job,)).fetchone()
+        return {"job": job, "stage": stage, "usage": dict(call), "campaign": engine.status(db)}
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ff", type=Path)
+    parser.add_argument("state", type=Path)
+    parser.add_argument("key")
+    parser.add_argument("step", choices=("f.solve", "f.review"))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--prepaid", action="store_true")
+    mode.add_argument("--reconcile", action="store_true")
+    print(encode(run_stage(**vars(parser.parse_args()))))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print("STOP", type(exc).__name__, "Inspect ff status, job and receipts. Do not resend.", file=sys.stderr)
+        sys.exit(2)

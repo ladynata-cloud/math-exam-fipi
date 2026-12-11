@@ -1,0 +1,53 @@
+"""Offline test of the actual pinned ff runtime. Only the transport is simulated."""
+import contextlib
+import os
+from pathlib import Path
+import sys
+import tempfile
+from unittest.mock import patch
+
+from dual_advice import installed, run_stage
+from ledger import Journal, pilot_spec
+from policy import FABLE, encode, require
+from test_dual import F, REVIEW, A, receipt
+
+
+def test(ff):
+    engine, provider = installed(ff)
+    with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"FABLE_STATE_ROOT": tmp}):
+        home = Path(tmp) / "campaigns" / "book-reader-experience"
+        state = Path(tmp) / "audit"
+        engine.init(home, 50000)
+        with contextlib.closing(engine.connect(home)) as db, db:
+            db.execute("INSERT INTO jobs(profile,topic,lo,hi) VALUES('roots','sin-zero',0,3)")
+            engine.store_output(db, home, 1, "plan", "old checkpoint")
+        journal = Journal(state)
+        key = journal.register(pilot_spec("dual", "owner-request"))
+        p = journal.claim(key, "a.solve")
+        journal.record(key, "a.solve", receipt(p), A)
+        replies = [dict(model=FABLE, id="fixture", usage=dict(prompt_tokens=77, completion_tokens=15,
+                        total_tokens=92), choices=[dict(message=dict(content=encode(answer)))])
+                   for answer in (F, REVIEW)]
+        with patch.object(provider, "credential", return_value="fixture"), \
+                patch.object(provider, "invoke", side_effect=replies) as send:
+            for step in ("f.solve", "f.review"):
+                result = run_stage(ff, state, key, step, prepaid=True)
+                again = run_stage(ff, state, key, step, reconcile=True)
+                require(result == again, "reconciliation changed data")
+                try:
+                    run_stage(ff, state, key, step, prepaid=True)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("duplicate accepted")
+            require(send.call_count == 2, "duplicate request")
+        with contextlib.closing(engine.connect(home)) as db:
+            status = engine.status(db)
+            require(status["jobs"] == {"advised": 2, "queued": 1}, "job collision")
+            require(status["actual"] == status["spent"] == 184 and status["held"] == 0, "meter mismatch")
+            require((home / engine.outputs(db, 1)["plan"]).read_text() == "old checkpoint", "lost checkpoint")
+        print("FF_NATIVE_OFFLINE_OK")
+
+
+if __name__ == "__main__":
+    test(Path(sys.argv[1]))
