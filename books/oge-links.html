@@ -8,7 +8,7 @@ body{background:#f4f7f4;color:#18372a}
 .welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,160px);align-items:center;gap:clamp(16px,4vw,36px);padding:clamp(20px,4vw,38px);margin:22px 0;background:#143e2e;border-radius:22px;color:#fff}
 .welcome h1{margin:8px 0 12px;color:#fff;max-width:25ch}.welcome p{max-width:56ch;margin:10px 0;color:#e1f1e7}.welcome .eyebrow{color:#b8e2c6;font-size:.83rem;font-weight:750;letter-spacing:.04em}.welcome .cover{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 8px 24px #091b17aa}.welcome .go{background:#f7e9bf;color:#17382a;font-weight:700;margin-top:8px}.welcome .promise{font-size:.88rem}
 .showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px;margin:12px 0 26px}.showcase a{display:flex;flex-direction:column;gap:8px;min-height:145px;padding:18px;border:1px solid #d4dfd7;border-radius:14px;background:#fff;text-decoration:none}.showcase a:hover{border-color:#397658}.showcase svg{width:40px;height:40px;fill:none;stroke:#216342;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.showcase strong{font-size:1.05rem}.showcase span{font-size:.87rem;color:#536e60}
-.finder{padding:20px;border:1px solid #d4dfd7;background:white;border-radius:16px;margin:24px 0 10px;scroll-margin-top:12px}.finder h2{margin:0 0 10px}.finder label{display:block;font-weight:650}.finder input{font:inherit;width:100%;min-height:46px;padding:10px 12px;border:1px solid #789986;border-radius:8px;margin:8px 0}.finder button{min-height:44px;font:inherit;color:#216342;border:1px solid #789986;background:white;border-radius:8px;padding:8px 16px}.finder .filter-line{display:flex;gap:10px;align-items:center}.finder .filter-line input{min-width:0;flex:1}.finder p{font-size:.88rem;color:#536e60;margin:6px 0}.routes article[hidden],section[hidden]{display:none!important}.routes h3{overflow-wrap:anywhere}.routes .go{font-weight:650}.empty{padding:14px;background:#fff8e7;border-radius:8px}.reader-nav{font-size:.9rem;display:flex;gap:12px;flex-wrap:wrap}
+.finder{padding:20px;border:1px solid #d4dfd7;background:white;border-radius:16px;margin:24px 0 10px;scroll-margin-top:12px}.finder h2{margin:0 0 10px}.finder label{display:block;font-weight:650}.finder select{max-width:100%;min-height:44px;font:inherit;margin:6px 0 12px}.edition-guide dl{margin:6px 0}.edition-guide dt{font-weight:650}.edition-guide dd{margin:0 0 .3em}.finder input{font:inherit;width:100%;min-height:46px;padding:10px 12px;border:1px solid #789986;border-radius:8px;margin:8px 0}.finder button{min-height:44px;font:inherit;color:#216342;border:1px solid #789986;background:white;border-radius:8px;padding:8px 16px}.finder .filter-line{display:flex;gap:10px;align-items:center}.finder .filter-line input{min-width:0;flex:1}.finder p{font-size:.88rem;color:#536e60;margin:6px 0}.routes article[hidden],section[hidden]{display:none!important}.routes h3{overflow-wrap:anywhere}.routes .go{font-weight:650}.empty{padding:14px;background:#fff8e7;border-radius:8px}.reader-nav{font-size:.9rem;display:flex;gap:12px;flex-wrap:wrap}
 @media(max-width:520px){.welcome{grid-template-columns:1fr 82px;gap:12px;padding:18px}.welcome h1{font-size:1.55rem}.welcome p{font-size:.95rem}.welcome .go{width:100%;justify-content:center;text-align:center}.showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.showcase a{min-height:0;padding:12px;gap:5px}.showcase svg{width:34px;height:34px}.showcase strong{font-size:.95rem}.showcase span{font-size:.8rem}.finder{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media(max-width:520px){.welcome{grid-template-columns:minmax(0,1fr)}.welcome .cover{max-width:160px}}
@@ -59,6 +59,15 @@ body{background:#f4f7f4;color:#18372a}
     <a href="/book/oge/2026-10-31/v2/trainers/oge-course/">Архив</a>
   </details>
 </section>
+<div class="edition-guide"><details id="book-edition-key"><summary>Страницы в разных изданиях</summary>
+<p>В карточках ниже указаны страницы издания на 75 страниц. В PDF MathExam на 79 страницах отличаются четыре строки.</p>
+<dl>
+<dt>Сайт MathExam</dt><dd data-printed="/b/oge26-2/01/">Стр. 4</dd>
+<dt>Карта всех заданий ОГЭ</dt><dd data-printed="/b/oge26-2/52/">Стр. 5, 79 · QR: 79</dd>
+<dt>Первый признак равенства треугольников · №24</dt><dd data-printed="/geometry-course/trainers/ch2-p1-t3-proof-sas.html">Стр. 64 · QR: 64</dd>
+<dt>Касательная и радиус · №25</dt><dd data-printed="/geometry-course/atlas/chords-tangent.html">Стр. 66 · QR: 66</dd>
+</dl></details>
+<div id="book-edition-picker" hidden><label for="book-edition">Моя книга</label><select id="book-edition"><option value="75">75 страниц</option><option value="79">79 страниц · PDF MathExam</option></select></div></div>
 <section class="finder" id="find-topic" aria-labelledby="finder-title"><h2 id="finder-title">Открой упражнение из своей главы</h2><p>Редакция от 18 ноября 2026 года. Все темы и адреса из 75-страничной книги сохранены.</p><div id="book-filter" hidden><label for="book-query">Номер страницы, номер задания или тема</label><div class="filter-line"><input id="book-query" type="search" autocomplete="off" placeholder="Например: 12, №11, дроби"><button type="button" id="book-clear">Сбросить</button></div><p id="book-results" role="status" aria-live="polite"></p></div><p>Основная кнопка открывает актуальную практику. Если нужно точно повторить книжный вариант, рядом есть исходная версия.</p></section><p id="book-empty" class="empty" hidden>Ничего не нашлось. Попробуй другое слово или номер страницы.</p>
 <nav class="jump" aria-label="Разделы"><a href="#start">Старт</a><a href="#basics">Основы</a><a href="#practical">Практические сюжеты</a><a href="#first">Первая часть</a><a href="#second">Вторая часть</a></nav><section id="start"><h2>Старт</h2><div class="routes"><article><p class="pages">Стр. 2, 4</p><h3>Сайт MathExam</h3><a class="go" href="/oge/">Начать тренироваться →</a><a class="old" href="/b/oge26-2/01/">Исходная версия из книги · 01</a></article>
 <article><p class="pages">Стр. 5, 75 · QR: 75</p><h3>Карта всех заданий ОГЭ</h3><a class="go" href="/trainers/oge-course/">Начать тренироваться →</a><a class="old" href="/b/oge26-2/52/">Исходная версия из книги · 52</a></article>
@@ -143,6 +152,24 @@ body{background:#f4f7f4;color:#18372a}
   var sections=Array.from(document.querySelectorAll('section:has(> .routes)'));
   if(!sections.length)return;
   var cards=Array.from(document.querySelectorAll('.routes article'));
+  var edition=document.getElementById('book-edition'),key=document.getElementById('book-edition-key');
+  var labels79=new Map(Array.from(key.querySelectorAll('[data-printed]'),function(label){
+    return [label.dataset.printed,label.textContent];
+  }));
+  var alternateLabels=[];
+  cards.forEach(function(card){
+    var printed=card.querySelector('a[href^="/b/oge26-2/"]') || card.querySelector('a.go');
+    var label79=labels79.get(printed.getAttribute('href'));
+    if(!label79)return;
+    var label=card.querySelector('.pages');
+    alternateLabels.push({element:label,book75:label.textContent,book79:label79});
+  });
+  function updateEdition(){
+    alternateLabels.forEach(function(row){
+      row.element.textContent=edition.value==='79'?row.book79:row.book75;
+    });
+    filter();
+  }
   function normalize(s){return s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();}
   function topicMatch(heading,q){
     var noun=/^дроб(?:ь|и|ей|ям|ью|ями|ях)$/u;
@@ -170,6 +197,18 @@ body{background:#f4f7f4;color:#18372a}
   });
   input.addEventListener('input',filter);
   document.getElementById('book-clear').addEventListener('click',function(){input.value='';filter();input.focus();});
-  controls.hidden=false;filter();
+  if(new URLSearchParams(location.search).get('edition')==='79')edition.value='79';
+  edition.addEventListener('change',function(){
+    updateEdition();
+    var url=new URL(location.href);
+    if(edition.value==='79')url.searchParams.set('edition','79');
+    else url.searchParams.delete('edition');
+    history.replaceState(history.state,'',url);
+  });
+  var picker=document.getElementById('book-edition-picker');
+  controls.prepend(picker);
+  picker.hidden=false;key.hidden=true;
+  document.getElementById('finder-title').nextElementSibling.textContent='Выбери объём своей книги, затем введи страницу, номер задания ОГЭ или тему.';
+  controls.hidden=false;updateEdition();
 })();
 </script></main></body></html>

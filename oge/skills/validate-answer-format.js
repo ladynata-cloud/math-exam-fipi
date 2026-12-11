@@ -12,7 +12,7 @@ const {evaluate}=require("./engine.js");
 const {createHarness,STORAGE_PROGRESS}=require("./dom-harness.js");
 const data=JSON.parse(fs.readFileSync(path.join(__dirname,"course-data.json"),"utf8"));
 const sourceNames=["series-arithmetic.js","series-equations.js","series-functions.js","series-exam-bridges.js",
-  "series-foundation-bridges.js","series-runtime.js","exam-format.js","engine.js"];
+  "series-foundation-bridges.js", "series-practical-claims.js","series-runtime.js","exam-format.js","engine.js"];
 const sources=Object.fromEntries(sourceNames.map(name=>[name,fs.readFileSync(path.join(__dirname,name),"utf8")]));
 const sha=s=>crypto.createHash("sha256").update(s).digest("hex");
 let checks=0,scenarios=0;

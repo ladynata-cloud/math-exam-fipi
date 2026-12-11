@@ -18,3 +18,6 @@ Review level: MEDIUM. Existing static trainer pattern, no new architecture, back
 
 ## Current limitations
 The provided HTML is being integrated as the owner-approved additional lesson. Earlier class photographs cover prism/cylinder volumes, not the sphere topic. Local Chromium navigation in the current chat environment was blocked by administrator policy; repeat the exact candidate browser tests in the normal CI/work environment before release. No current live publication is asserted.
+
+## 2026-12-11 — home navigation and concurrent vector practicum
+Exact prior CI 12/13; public-home browser rejected the sphere link at 320 and 1280 px (minimum target height 44 px). Give the existing same-tab home link an inline-flex target of at least 44 × 44 CSS pixels. Preserve all lesson JS and math byte-for-byte. Compose the ninth card into current main without removing the separate vector practicum from #1015. Rebind only the two source pages; preserve unrelated provenance and sitemap entries. Rerun exact-head CI, including public-home browser, and the 24-question browser acceptance before release.

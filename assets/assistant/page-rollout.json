@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "7e08411c8101aa02926c083b6b6dd5ef5f21ffdbe7c56c6106734ccf0f1150d3",
-      "afterSha256": "26ca9220567cda837ffeb8d59c3dcb4c28071375283d60863558566280c884f9",
+      "beforeSha256": "0f81fc09a77d8c41d70e7aa885c450af2b575846f4108e10d7887e2737bd3c66",
+      "afterSha256": "2669e7831c5b01bb17da7d70e64b8ce8a7799a901bf2980f82c7c7f47c211f4b",
       "placement": "before-head-close",
-      "sourceSha": "352789d8529d9550d54b37c43899628309d15e80"
+      "sourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -595,10 +595,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/chords-tangent.html": {
-      "beforeSha256": "9c04be17bb22307ca95055f8b316ee152a99d2e92f54facd0106a02efad8bc7b",
-      "afterSha256": "fd7cffd60a12d04fa0ace3ca394f9e1bfde609ea2d952d46873359b1f8205008",
+      "beforeSha256": "ce7d32c791a344eeff268485051b014ab5751c64fa812bad40d2af88da1cccaa",
+      "afterSha256": "8e4bdf1d12b9c9ba27f130bc292cde242e274e109aa7d9febd899daac41758c8",
       "placement": "before-head-close",
-      "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      "sourceSha": "9bd67a7797c2f9d75eb92398e8d17a9a40959c69"
     },
     "geometry-course/atlas/circle-metric.html": {
       "beforeSha256": "c9980e155949a131a48ebc79e1454a1350a6c233962c34e1907972b639c8005f",
@@ -3341,10 +3341,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "6ef8b73cc92e5a60c4a574857e661179cb6387167dff7f0cb7e6ab00b3f61cb3",
-      "afterSha256": "8453f9523cc0e9793f3aafc78c5e400246e99f1902d5a6ff4d47ff2ac89d2097",
+      "beforeSha256": "bb0f7fe3456db85f97f9b6e3ebb125b5ed91c4a09cd0c5493e1b0e3abfa5aa1a",
+      "afterSha256": "232cbdc3be779d9f873243c077022cb8c670bf7fbe945c5870e24533468d3cf6",
       "placement": "before-head-close",
-      "sourceSha": "0b308ce027421926d0ec50a14da33df3289bb7e5"
+      "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
@@ -3424,11 +3424,11 @@
       "placement": "before-head-close",
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
     },
-    "trainers/college-stereometry/sphere/index.html": {
-      "beforeSha256": "82a5bbee58c90a9af705841f72f0447f6c358cfab04b03c9b6665b5bd078274e",
-      "afterSha256": "55ad463613506bd7e0f003e1696d21110f18dc4a8b4fcc9524451f2b3c5cce7a",
+    "trainers/college-vectors/index.html": {
+      "beforeSha256": "790afa323870394c23ba16706d91b3dc71aa956d5f092ee7ff605cbbdf3c02bf",
+      "afterSha256": "85ec3913794c0a827bd3146898db3750a031b55a3a969f676d60b25109c4f3da",
       "placement": "before-head-close",
-      "sourceSha": "0b308ce027421926d0ec50a14da33df3289bb7e5"
+      "sourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b"
     }
   },
   "provenance": {
@@ -4106,7 +4106,7 @@
     "trainers/who-is-stronger.html": "sitemap",
     "video-lessons/cheatsheets.html": "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html",
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
-    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html"
+    "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7633,8 +7633,8 @@
     },
     {
       "previousSourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8",
-      "sourceBaseSha": "0b308ce027421926d0ec50a14da33df3289bb7e5",
-      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "sourceBaseSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
+      "task": "docs/tasks/COLLEGE_VECTORS_20261210.md",
       "changedPaths": [
         "trainers/college-stereometry/index.html"
       ],
@@ -7644,8 +7644,40 @@
         "placement": "before-head-close",
         "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
       },
-      "reason": "Owner-approved ninth lesson entrance; exact reviewed source, all existing lessons and shared navigator unchanged.",
-      "bindingScope": "Per-page sourceSha only; global base and historical receipts preserved."
+      "reason": "Owner-approved addition of the college vectors practicum link; unchanged existing lessons and exact shared navigator.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
+      "sourceBaseSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b",
+      "task": "docs/tasks/COLLEGE_VECTORS_20261210.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a4c6b5cb72697c64bc267ad12dc1f2467889c09b4e6bf13873f1ea61da6d2c07",
+        "afterSha256": "e10f072a1e8ce9582d45cd6c8af497de4f3882de839adec9440eec674adcf7fe",
+        "placement": "before-head-close",
+        "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
+      },
+      "reason": "Register the college vectors home link with a 44-pixel tap target.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
+      "sourceBaseSha": "9bd67a7797c2f9d75eb92398e8d17a9a40959c69",
+      "task": "docs/tasks/OGE_BOOK_GEOMETRY_WRITTEN_20261211.md",
+      "changedPaths": [
+        "geometry-course/atlas/chords-tangent.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9c04be17bb22307ca95055f8b316ee152a99d2e92f54facd0106a02efad8bc7b",
+        "afterSha256": "fd7cffd60a12d04fa0ace3ca394f9e1bfde609ea2d952d46873359b1f8205008",
+        "placement": "before-head-close",
+        "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      },
+      "reason": "Bind the printed geometry destination to its independent written problem and linked practice.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
   "coverageUpdates": [
@@ -7845,12 +7877,12 @@
       "reason": "New owner-approved DeepSeek course with exact existing navigator pair."
     },
     {
-      "sourceBaseSha": "0b308ce027421926d0ec50a14da33df3289bb7e5",
-      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "sourceBaseSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
+      "task": "docs/tasks/COLLEGE_VECTORS_20261210.md",
       "addedPages": [
-        "trainers/college-stereometry/sphere/index.html"
+        "trainers/college-vectors/index.html"
       ],
-      "reason": "Include the owner-approved new sphere lesson in the existing public navigator with the exact reversible snippet."
+      "reason": "New owner-approved college vector practicum with exact existing navigator pair."
     }
   ]
 }
