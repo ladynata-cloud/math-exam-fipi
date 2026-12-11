@@ -14,7 +14,7 @@ import sys
 
 from ff_hook import accept, bind
 from ledger import Journal, now, valid_name
-from policy import FABLE, HERE, encode, normalize_review, packet, require, sha
+from policy import FABLE, HERE, encode, normalize_review, packet, require, sha, validate
 
 # Fail before sending if the installed driver contract changes.
 BLOBS = {
@@ -86,11 +86,47 @@ def recheck_review(journal, key, previous, result):
                      normalization="case[1] literal to JSON boolean", answer=answer, candidate=sha(encode(answer)))
 
 
-def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_empty=False, max_output=2300):
+def recheck_proposal(journal, key, previous, result, expected):
+    """A larger technical field can now pass the same envelope without any change to its content."""
+    answer = result["answer"]
+    digest = sha(encode(answer))
+    recorded = previous.get("rejected_digest")
+    require(previous["receipt"] == result["receipt"] and (recorded or expected) == digest
+            and (expected is None or expected == digest), "unverified proposal")
+    validate("proposal", "f.solve", answer)
+    with journal.transaction() as data:
+        row = data[key]
+        event = row["events"]["f.solve"]
+        require(event == previous and event["invalid"] and row["spec"]["kind"] == "proposal",
+                "changed rejected proposal")
+        del event["invalid"]
+        event.update(initial_rejection=True, rejected_digest=digest, revalidated=now(),
+                     answer=answer, candidate=digest)
+
+
+def check_unsent(db, engine, home, old, task, step, previous, digest, archived):
+    # The pinned ff always commits calls before invoking the provider. Any
+    # evidence of a reservation, including 'sending' or 'unknown', bars this path.
+    require(old and old["state"] == "advisory" and old["note"] == task + " " + step
+            and not archived, "mismatched or retried job")
+    job = old["id"]
+    require(not db.execute("SELECT 1 FROM calls WHERE job=?", (job,)).fetchone()
+            and not engine.outputs(db, job) and not (home / "jobs" / str(job)).exists(),
+            "delivery cannot be ruled out")
+    if previous is not None:
+        require(previous["digest"] == digest and previous["native"]["job"] == job
+                and "receipt" not in previous and "answer" not in previous, "changed binding")
+    return job
+
+
+def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_empty=False, max_output=2300,
+              resume_unsent=False, rejected_sha256=None):
     campaign, task = key.split("/")
     require(valid_name(campaign) and valid_name(task) and step in ("f.solve", "f.review"), "task or stage")
     require(reconcile or prepaid is True, "prepaid authorisation required")
     require(not retry_empty or (not reconcile and step == "f.solve"), "only a first empty solution is eligible")
+    require(not resume_unsent or (prepaid and not reconcile and not retry_empty), "invalid recovery mode")
+    require(rejected_sha256 is None or (reconcile and step == "f.solve"), "recheck only")
     require(type(max_output) is int and 128 <= max_output <= 8192, "per-call output limit")
     engine, provider = installed(ff)
     base = Path(os.environ.get("FABLE_STATE_ROOT", Path(ff).absolute().parent))
@@ -115,15 +151,22 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_emp
             job = old["id"]
             require(previous["native"]["job"] == job, "native job mismatch")
             result = result_for(db, engine, home, job, stage, sha(msg), previous["native"]["worker_pid"])
+            if rejected_sha256 is not None:
+                require(previous.get("invalid") or previous.get("initial_rejection"), "no rejected response")
+                require(rejected_sha256 == sha(encode(result["answer"])), "wrong response digest")
             if "receipt" not in previous:
                 accept(journal, key, step, job, result)
+            elif step == "f.solve" and previous.get("invalid") and row["spec"]["kind"] == "proposal":
+                recheck_proposal(journal, key, previous, result, rejected_sha256)
             elif step == "f.review" and (previous.get("invalid") or previous.get("normalization")):
                 recheck_review(journal, key, previous, result)
             else:
                 require(result["receipt"] == previous["receipt"] and previous.get("answer") == result["answer"]
                         and "answer" in previous, "manual reconciliation required")
         else:
-            if retry_empty:
+            if resume_unsent:
+                job = check_unsent(db, engine, home, old, task, step, previous, sha(msg), archived in row["events"])
+            elif retry_empty:
                 require(old and old["state"] == "advisory" and previous and previous.get("invalid")
                         and archived not in row["events"], "no eligible empty reply")
                 job = old["id"]
@@ -154,7 +197,7 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_emp
                     require(events.get(step) == previous and archived not in events, "changed attempt")
                     events[archived] = events.pop(step)
                 stage += "2"
-            else:
+            elif not resume_unsent:
                 with db:
                     job = db.execute("""INSERT INTO jobs(profile,topic,lo,hi,state,note)
                                     VALUES('dual_advice',?,0,0,'advisory',?)""",
@@ -180,7 +223,7 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_emp
 
             bind(journal, key, step, job=job, campaign=campaign, model=provider.MODEL,
                  prepaid=prepaid, fallback=False, duplicate_checked=True, reserve_tokens=reserve,
-                 remaining_tokens=remaining, send_once=native_call)
+                 remaining_tokens=remaining, send_once=native_call, unsent=previous if resume_unsent else None)
         with db:
             db.execute("UPDATE jobs SET state='advised' WHERE id=? AND state='advisory' AND profile='dual_advice'",
                        (job,))
@@ -200,6 +243,8 @@ def main():
     mode.add_argument("--prepaid", action="store_true")
     mode.add_argument("--reconcile", action="store_true")
     parser.add_argument("--retry-empty", action="store_true", help="once, metered zero bytes only")
+    parser.add_argument("--resume-unsent", action="store_true", help="recover a job before its first ff reserve")
+    parser.add_argument("--rejected-sha256", help="pinned canonical digest for legacy rejected proposals only")
     print(encode(run_stage(**vars(parser.parse_args()))))
 
 

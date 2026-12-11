@@ -13,6 +13,68 @@ from policy import FABLE, encode, require
 from test_dual import F, REVIEW, A, receipt
 
 
+def must_refuse(fn, *args, **kwargs):
+    try:
+        fn(*args, **kwargs)
+    except ValueError:
+        return
+    raise AssertionError("unexpected dispatch or reconciliation")
+
+
+def interrupts(ff, home, state, engine, provider, journal, reply):
+    """Stop before JSON claim, before SQLite claim and just after SQLite claim."""
+    for kind in ("before-journal", "before-reserve", "after-reserve"):
+        key = journal.register(dict(pilot_spec(), kind="proposal", key=kind, task=kind))
+        params = (ff, state, key, "f.solve")
+        real_claim = engine.claim
+
+        def stop_at_claim(*args):
+            if kind == "after-reserve":
+                call = real_claim(*args)
+                require(type(call) is int, "ff changed call ID contract")
+                # A proposed access call["id"] is incompatible with this driver.
+                try:
+                    call["id"]
+                except TypeError:
+                    pass
+                else:
+                    raise AssertionError("unexpected mapping instead of an integer")
+            raise InterruptedError()
+
+        failure = (patch.object(Journal, "claim", side_effect=InterruptedError) if kind == "before-journal"
+                   else patch.object(engine, "claim", side_effect=stop_at_claim))
+        with patch.object(provider, "credential", return_value="fixture"), \
+                patch.object(provider, "invoke", return_value=reply) as send:
+            with failure:
+                try:
+                    run_stage(*params, prepaid=True)
+                except InterruptedError:
+                    pass
+                else:
+                    raise AssertionError("missed interruption")
+            require(not send.called, "unexpected provider call")
+            with contextlib.closing(engine.connect(home)) as db:
+                job, = db.execute("SELECT id FROM jobs WHERE note=?", (kind + " f.solve",)).fetchone()
+            must_refuse(run_stage, *params, prepaid=True)
+            if kind == "after-reserve":
+                must_refuse(run_stage, *params, prepaid=True, resume_unsent=True)
+                require(not send.called, "resent an ambiguous call")
+                with contextlib.closing(engine.connect(home)) as db:
+                    require(db.execute("SELECT state FROM calls WHERE job=?", (job,)).fetchone()[0] == "sending",
+                            "changed existing call")
+                    engine.recover(db)
+                must_refuse(run_stage, *params, prepaid=True, resume_unsent=True)
+                require(not send.called, "resent a quarantined call")
+            else:
+                result = run_stage(*params, prepaid=True, resume_unsent=True)
+                require(result["job"] == job and send.call_count == 1, "duplicate job or send")
+                must_refuse(run_stage, *params, prepaid=True, resume_unsent=True)
+                require(send.call_count == 1, "sent a second time")
+                event = journal.report(key)["events"]["f.solve"]
+                require(bool(event.get("before_reservation")) == (kind == "before-reserve"), "lost claim")
+    print("FF_CRASH_WINDOWS_OK")
+
+
 def test(ff):
     engine, provider = installed(ff)
     with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"FABLE_STATE_ROOT": tmp}):
@@ -136,6 +198,13 @@ def test(ff):
                 require(status["stopped"] and status["held"] > 0 and status["unknown_calls"] == 1,
                         "unknown delivery not quarantined")
                 require(status["jobs"].get("queued") == 1, "original queue lost")
+        # Keep the separate unknown-delivery fixture quarantined. Use a fresh
+        # disposable home to inject interrupts into the native transaction.
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"FABLE_STATE_ROOT": root}):
+            isolated = Path(root) / "campaigns" / home.name
+            engine.init(isolated, 50000)
+            audit = Path(root) / "audit"
+            interrupts(ff, isolated, audit, engine, provider, Journal(audit), valid)
         print("FF_NATIVE_OFFLINE_OK")
 
 

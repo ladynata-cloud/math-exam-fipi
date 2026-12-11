@@ -8,7 +8,7 @@ from policy import FABLE, encode, require, sha
 
 
 def bind(journal, key, stage, *, job, campaign, model, prepaid, fallback,
-         duplicate_checked, reserve_tokens, remaining_tokens, send_once):
+         duplicate_checked, reserve_tokens, remaining_tokens, send_once, unsent=None):
     """Send one stage through an existing worker callback. Never auto-retry.
 
     send_once is a trusted callable of the installed ff worker, not a name,
@@ -23,7 +23,7 @@ def bind(journal, key, stage, *, job, campaign, model, prepaid, fallback,
             and 0 < reserve_tokens <= remaining_tokens, "insufficient or unknown prepaid reservation")
     require(callable(send_once), "no native ff sender")
     native = dict(campaign=campaign, job=job, worker_pid=os.getpid(), reserve_tokens=reserve_tokens)
-    request = journal.claim(key, stage, native=native)
+    request = journal.claim(key, stage, native=native, unsent=unsent)
     # The persisted claim remains pending on timeout. Reconcile via accept(),
     # never redispatch a paid call after an ambiguous disconnect.
     request_id = sha(encode([key, stage, request["digest"]]))

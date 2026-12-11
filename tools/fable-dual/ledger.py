@@ -131,12 +131,18 @@ class Journal:
             return {"f.solve"}
         return set()
 
-    def claim(self, key, step, *, native=None):
+    def claim(self, key, step, *, native=None, unsent=None):
         with self.transaction() as data:
             row = data[key]
-            require(step not in row["events"], "already claimed, reconcile without resending")
+            prior = row["events"].get(step)
+            require(prior == unsent, "already claimed, reconcile without resending")
             msg = packet(row["spec"], step, self.answers(row), self.closed(row))
             event = {"model": MODELS[step[0]], "digest": sha(msg), "claimed": now()}
+            if prior is not None:
+                require(native and "receipt" not in prior and prior["digest"] == event["digest"]
+                        and prior["native"]["job"] == native["job"], "not an unsent native claim")
+                event["before_reservation"] = prior.get("before_reservation", []) + [
+                    {"claimed": prior["claimed"], "worker_pid": prior["native"]["worker_pid"]}]
             if native is not None:
                 require(step.startswith("f.") and native["campaign"] == row["spec"]["campaign"], "native lane")
                 for task in data.values():
@@ -169,7 +175,7 @@ class Journal:
                 event.update(answer=answer, candidate=sha(encode(answer)))
             except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as err:
                 event["invalid"] = True
-                if step == "f.review" and row["spec"]["kind"] == "pilot" and isinstance(answer, dict):
+                if step.startswith("f.") and isinstance(answer, dict):
                     with suppress(ValueError, TypeError):
                         event["rejected_digest"] = sha(encode(answer))
                 error = err

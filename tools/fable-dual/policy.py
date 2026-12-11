@@ -106,7 +106,9 @@ def validate(kind, step, answer):
     else:
         require(set(answer) == {"proposal", "code", "teaching"}, "invalid proposal")
         clean(answer["proposal"], 4200)
-    clean(answer["code"], 1500)
+    # Keep the overall 6400-byte envelope. Technical Fable proposals may need
+    # more room for a reproducible test in UTF-8. Astra and reviews stay compact.
+    clean(answer["code"], 4200 if kind == "proposal" and step == "f.solve" else 1500)
     clean(answer["teaching"], 1500)
 
 
