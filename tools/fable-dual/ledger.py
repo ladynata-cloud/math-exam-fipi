@@ -5,7 +5,7 @@ import os
 import re
 import subprocess
 import tempfile
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -166,6 +166,9 @@ class Journal:
                 event.update(answer=answer, candidate=sha(encode(answer)))
             except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as err:
                 event["invalid"] = True
+                if step == "f.review" and row["spec"]["kind"] == "pilot" and isinstance(answer, dict):
+                    with suppress(ValueError, TypeError):
+                        event["rejected_digest"] = sha(encode(answer))
                 error = err
         if error is not None:
             raise ValueError("invalid response, receipt retained") from error

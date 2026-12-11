@@ -27,11 +27,17 @@ def test(ff):
         journal.record(key, "a.solve", receipt(p), A)
         replies = [dict(model=FABLE, id="fixture", usage=dict(prompt_tokens=77, completion_tokens=15,
                         total_tokens=92), choices=[dict(message=dict(content=encode(answer)))])
-                   for answer in (F, REVIEW)]
+                   for answer in (F, dict(REVIEW, case=["#", "true", "choice"]))]
         with patch.object(provider, "credential", return_value="fixture"), \
                 patch.object(provider, "invoke", side_effect=replies) as send:
             for step in ("f.solve", "f.review"):
-                result = run_stage(ff, state, key, step, prepaid=True)
+                try:
+                    result = run_stage(ff, state, key, step, prepaid=True)
+                except ValueError:
+                    require(step == "f.review" and journal.report(key)["models"][FABLE]["invalid"] == 1,
+                            "unexpected rejection")
+                    result = run_stage(ff, state, key, step, reconcile=True)
+                    require(journal.report(key)["events"][step]["initial_rejection"], "lost rejection history")
                 again = run_stage(ff, state, key, step, reconcile=True)
                 require(result == again, "reconciliation changed data")
                 try:
@@ -41,6 +47,16 @@ def test(ff):
                 else:
                     raise AssertionError("duplicate accepted")
             require(send.call_count == 2, "duplicate request")
+            require(journal.report(key)["models"][FABLE]["completed"] == 2, "incomplete reconciliation")
+            raw = home / "jobs" / str(result["job"]) / "di_review.txt"
+            require(raw.read_text() == replies[-1]["choices"][0]["message"]["content"], "changed source")
+            raw.write_text(raw.read_text().replace("fixture", "altered"))
+            try:
+                run_stage(ff, state, key, "f.review", reconcile=True)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("altered checkpoint accepted")
         with contextlib.closing(engine.connect(home)) as db:
             status = engine.status(db)
             require(status["jobs"] == {"advised": 2, "queued": 1}, "job collision")

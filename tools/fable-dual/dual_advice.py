@@ -13,8 +13,8 @@ from pathlib import Path
 import sys
 
 from ff_hook import accept, bind
-from ledger import Journal, valid_name
-from policy import FABLE, HERE, encode, packet, require, sha
+from ledger import Journal, now, valid_name
+from policy import FABLE, HERE, encode, normalize_review, packet, require, sha
 
 # Fail before sending if the installed driver contract changes.
 BLOBS = {
@@ -63,10 +63,34 @@ def result_for(db, engine, home, job, stage, digest, pid):
     return {"receipt": receipt, "answer": answer}
 
 
+def recheck_review(journal, key, previous, result):
+    """Recover only a previously metered review with the exact same parsed payload."""
+    digest = sha(encode(result["answer"]))
+    require(previous["receipt"] == result["receipt"], "changed receipt")
+    expected = previous.get("rejected_digest")
+    # Only this early checkpoint predates rejected_digest. Pinned before revalidation.
+    if expected is None and result["receipt"]["id"] == "book-reader-experience/job/84/call/629":
+        expected = "6bdb54908b03905cb15c2b159273481b6207452509b622b2693aa7b457f96bf6"
+    require(expected and expected == digest, "different or unverified answer")
+    answer = normalize_review(result["answer"])
+    with journal.transaction() as data:
+        row = data[key]
+        event = row["events"]["f.review"]
+        require(row["spec"]["kind"] == "pilot" and event == previous, "changed review")
+        if "answer" in event:
+            require(event["answer"] == answer and event["candidate"] == sha(encode(answer)), "changed answer")
+            return
+        require(event.get("invalid"), "no rejected review")
+        del event["invalid"]
+        event.update(initial_rejection=True, rejected_digest=digest, revalidated=now(),
+                     normalization="case[1] literal to JSON boolean", answer=answer, candidate=sha(encode(answer)))
+
+
 def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_empty=False, max_output=2300):
     campaign, task = key.split("/")
     require(valid_name(campaign) and valid_name(task) and step in ("f.solve", "f.review"), "task or stage")
     require(reconcile or prepaid is True, "prepaid authorisation required")
+    require(not retry_empty or (not reconcile and step == "f.solve"), "only a first empty solution is eligible")
     require(type(max_output) is int and 128 <= max_output <= 8192, "per-call output limit")
     engine, provider = installed(ff)
     base = Path(os.environ.get("FABLE_STATE_ROOT", Path(ff).absolute().parent))
@@ -93,6 +117,8 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_emp
             result = result_for(db, engine, home, job, stage, sha(msg), previous["native"]["worker_pid"])
             if "receipt" not in previous:
                 accept(journal, key, step, job, result)
+            elif step == "f.review" and (previous.get("invalid") or previous.get("normalization")):
+                recheck_review(journal, key, previous, result)
             else:
                 require(result["receipt"] == previous["receipt"] and previous.get("answer") == result["answer"]
                         and "answer" in previous, "manual reconciliation required")

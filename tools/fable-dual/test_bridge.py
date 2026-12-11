@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from bridge import audit, codex, codex_events
 from ledger import Journal, pilot_spec
-from policy import ASTRA, FABLE, encode, sha
+from policy import ASTRA, FABLE, encode, normalize_review, sha
 from replay import replay
 from test_dual import A, F, REVIEW, PROPOSAL, receipt
 
@@ -81,6 +81,21 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(obj, A)
         with self.assertRaises(ValueError):
             codex_events('{"type":"turn.failed"}', p, 123)
+
+    def test_boolean_revalidation(self):
+        for value in ("true", "false"):
+            raw = dict(REVIEW, case=["#", value, "choice"])
+            self.assertIs(normalize_review(raw)["case"][1], value == "true")
+            self.assertEqual(raw["case"][1], value)
+        for value in ("yes", "True", False, 0, None, " false "):
+            with self.assertRaises(ValueError):
+                normalize_review(dict(REVIEW, case=["#", value, "choice"]))
+
+    def test_no_repair_of_wrong_prediction_or_bad_review(self):
+        with self.assertRaises(ValueError):
+            normalize_review(dict(REVIEW, case=["?x", "true", "choice"]))
+        with self.assertRaises(ValueError):
+            normalize_review(dict(REVIEW, case=["#", "false", "choice"], verdict="ok"))
 
     def test_api_key_session_refused_before_claim(self):
         with patch("bridge.shutil.which", return_value="fixture"), patch("bridge.subprocess.run") as run:

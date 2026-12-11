@@ -117,6 +117,17 @@ def grade(cases):
     return json.loads(result.stdout)
 
 
+def normalize_review(raw):
+    """A single lossless type repair. Refuse all other coercions and failing cases."""
+    require(isinstance(raw, dict), "missing review")
+    case = raw.get("case")
+    require(isinstance(case, list) and len(case) == 3 and case[1] in ("true", "false"), "not a boolean string")
+    answer = dict(raw, case=[case[0], case[1] == "true", case[2]])
+    validate("pilot", "f.review", answer)
+    require(not grade([answer["case"]])["failed"], "incorrect navigation prediction")
+    return answer
+
+
 def decision(spec, answers, evidence, closed=()):
     """Only the coordinator supplies measurements, never provider self-scores."""
     stages = plan(spec["mode"], spec.get("reason"))

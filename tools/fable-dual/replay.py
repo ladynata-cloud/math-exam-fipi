@@ -1,4 +1,4 @@
-"""Offline replay of a published ff candidate and the two Codex outputs."""
+"""Offline replay of archived work, two Codex outputs and a metered ff review."""
 import argparse
 import hashlib
 import json
@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from ledger import Journal, pilot_spec
-from policy import ASTRA, HERE, PILOT, encode, grade, require, sha, validate
+from policy import ASTRA, FABLE, HERE, PILOT, encode, grade, normalize_review, require, sha, validate
 
 ROOT = HERE.parents[1]
 
@@ -63,12 +63,25 @@ def replay(original=None, restore=None):
     validate("pilot", "a.solve", model["answer"])
     vectors = grade(model["answer"]["cases"])
     require(not vectors["failed"], "invalid regression cases")
+    ff = data["fresh_ff"]
+    require(ff["model"] == FABLE and ff["campaign"] == data["source"]["campaign"], "wrong ff source")
+    require(sha(encode(ff["review_raw"])) == ff["review_canonical_sha256"], "changed review")
+    require(sha(json.dumps(ff["review_raw"], ensure_ascii=False, separators=(",", ":")))
+            == ff["review_file_sha256"], "review byte mismatch")
+    review = normalize_review(ff["review_raw"])
+    combined = grade(model["answer"]["cases"] + [review["case"]])
+    require(not combined["failed"], "failed reviewed cases")
+    calls = ff["calls"]
+    totals = {field: sum(c[field] for c in calls) for field in ("input", "output")}
+    require([(c["job"], c["call"], c["bytes"]) for c in calls] == [(83, 627, 0), (83, 628, 0), (84, 629, 1229)]
+            and totals == {"input": 1941, "output": 318}, "receipt mismatch")
     # Local, post-hoc addition. Never attribute this case to either provider.
-    supplemented = grade(model["answer"]["cases"] + [["?topic=&v=2", True, "archive"]])
+    supplemented = grade(combined["passed"] + [["?topic=&v=2", True, "archive"]])
     require(not supplemented["failed"] and len(supplemented["killed"]) == supplemented["total"],
             "one of the injected faults survived the augmented suite")
     checks = labels()
     texts = {"archive": " ".join(snapshot["entry"].values()), "astra": model["answer"]["cue"],
+             "ff_review_of_astra": review["fix"],
              "after_review": model["review_of_job8"]["fix"]}
     hits = {k: [label in text for label in checks] for k, text in texts.items()}
     require(all(hits["after_review"]), "cue contains stale labels")
@@ -76,6 +89,8 @@ def replay(original=None, restore=None):
               "archive_call_count_for_six_entries": snapshot["calls"],
               "archive_token_count_for_six_entries": snapshot["tokens"],
               "astra_cases": len(vectors["passed"]), "detected": len(vectors["killed"]),
+              "fresh_ff_tokens": totals, "fresh_ff_solution": False, "ff_review": review["verdict"],
+              "reviewed_cases": len(combined["passed"]), "reviewed_detected": len(combined["killed"]),
               "with_coordinator_case": len(supplemented["killed"]),
               "faults": vectors["total"], "baseline": len(vectors["baseline"]),
               "additional": vectors["extra"], "live_dual": False}
