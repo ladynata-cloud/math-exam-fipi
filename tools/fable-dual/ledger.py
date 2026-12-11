@@ -58,7 +58,8 @@ def totals(events):
         receipts = [r["receipt"] for r in rows if "receipt" in r]
         stats = {"claimed": len(rows), "receipts": len(receipts),
                  "completed": sum("answer" in r for r in rows),
-                 "unresolved": sum("answer" not in r for r in rows)}
+                 "unresolved": sum("receipt" not in r for r in rows),
+                 "invalid": sum(bool(r.get("invalid")) for r in rows)}
         for field in ("input", "output", "usd_micros"):
             values = [r[field] for r in receipts if r[field] is not None]
             stats[field] = sum(values) if len(values) == len(rows) else None
@@ -189,7 +190,8 @@ class Journal:
             row = data[key]
             answers = self.answers(row)
             result = decision(row["spec"], answers, row["tests"])
-            result["reconcile"] = [s for s in row["events"] if s not in answers]
+            result["reconcile"] = [s for s in row["events"] if s not in answers and not s.endswith(".empty")]
+            result["empty_attempts"] = [s for s in row["events"] if s.endswith(".empty")]
             result["models"] = totals(row["events"])
             result["events"] = {s: {k: v for k, v in e.items() if k != "answer"}
                                 for s, e in row["events"].items()}

@@ -63,7 +63,7 @@ def result_for(db, engine, home, job, stage, digest, pid):
     return {"receipt": receipt, "answer": answer}
 
 
-def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, max_output=1200):
+def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_empty=False, max_output=2300):
     campaign, task = key.split("/")
     require(valid_name(campaign) and valid_name(task) and step in ("f.solve", "f.review"), "task or stage")
     require(reconcile or prepaid is True, "prepaid authorisation required")
@@ -83,6 +83,9 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, max_outpu
         topic = "di-" + sha(encode([campaign, row["spec"]["base"], step, sha(msg)]))
         old = db.execute("SELECT id,state,note FROM jobs WHERE profile='dual_advice' AND topic=?",
                          (topic,)).fetchone()
+        archived = step + ".empty"
+        if archived in row["events"]:
+            stage += "2"
         if reconcile:
             require(old and previous and previous["digest"] == sha(msg), "no matching checkpoint")
             job = old["id"]
@@ -94,7 +97,20 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, max_outpu
                 require(result["receipt"] == previous["receipt"] and previous.get("answer") == result["answer"]
                         and "answer" in previous, "manual reconciliation required")
         else:
-            require(not old and not previous, "duplicate, use reconciliation only")
+            if retry_empty:
+                require(old and old["state"] == "advisory" and previous and previous.get("invalid")
+                        and archived not in row["events"], "no eligible empty reply")
+                job = old["id"]
+                call, = db.execute("SELECT * FROM calls WHERE job=?", (job,))
+                rejected = home / "jobs" / str(job) / f"rejected-{call['id']}.txt"
+                require(call["state"] == "metered" and call["total"] is not None
+                        and call["stage"] == stage and previous["native"]["job"] == job
+                        and previous["digest"] == sha(msg) and stage not in engine.outputs(db, job)
+                        and previous["receipt"]["id"] == f"{campaign}/job/{job}/call/{call['id']}"
+                        and rejected.is_file() and rejected.stat().st_size == 0
+                        and engine.MAX_ATTEMPTS >= 2, "not a metered zero-byte response")
+            else:
+                require(not old and not previous, "duplicate, use reconciliation only")
             provider.credential()
             cfg = engine.status(db)
             require(not cfg["stopped"] and cfg["spent"] == cfg["actual"] and cfg["held"] == cfg["reserved"],
@@ -105,8 +121,16 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, max_outpu
             remaining = cfg["budget"] - cfg["spent"] - cfg["held"]
             require(reserve <= min(remaining, 14000), "reserve exceeds cap")
             # Advisory records never enter the product queue or claim its ready state.
-            with db:
-                job = db.execute("""INSERT INTO jobs(profile,topic,lo,hi,state,note)
+            if retry_empty:
+                # Archive the known empty attempt. Its tokens remain in both accounting views.
+                with journal.transaction() as data:
+                    events = data[key]["events"]
+                    require(events.get(step) == previous and archived not in events, "changed attempt")
+                    events[archived] = events.pop(step)
+                stage += "2"
+            else:
+                with db:
+                    job = db.execute("""INSERT INTO jobs(profile,topic,lo,hi,state,note)
                                     VALUES('dual_advice',?,0,0,'advisory',?)""",
                                  (topic, task + " " + step)).lastrowid
 
@@ -126,7 +150,7 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, max_outpu
         with db:
             db.execute("UPDATE jobs SET state='advised' WHERE id=? AND state='advisory' AND profile='dual_advice'",
                        (job,))
-        call = db.execute("SELECT id,prompt,completion,total FROM calls WHERE job=?", (job,)).fetchone()
+        call = db.execute("SELECT id,prompt,completion,total FROM calls WHERE job=? AND stage=?", (job, stage)).fetchone()
         return {"job": job, "stage": stage, "usage": dict(call), "campaign": engine.status(db)}
 
 
@@ -140,6 +164,7 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--prepaid", action="store_true")
     mode.add_argument("--reconcile", action="store_true")
+    parser.add_argument("--retry-empty", action="store_true", help="once, metered zero bytes only")
     print(encode(run_stage(**vars(parser.parse_args()))))
 
 

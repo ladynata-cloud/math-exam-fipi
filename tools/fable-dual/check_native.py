@@ -46,6 +46,24 @@ def test(ff):
             require(status["jobs"] == {"advised": 2, "queued": 1}, "job collision")
             require(status["actual"] == status["spent"] == 184 and status["held"] == 0, "meter mismatch")
             require((home / engine.outputs(db, 1)["plan"]).read_text() == "old checkpoint", "lost checkpoint")
+        empty_key = journal.register(dict(pilot_spec(), kind="proposal", key="second", task="second fixture"))
+        response = {"usage": {"prompt_tokens": 50, "completion_tokens": 1, "total_tokens": 51},
+                    "model": FABLE, "choices": [{"message": {"content": ""}}]}
+        valid = {"usage": response["usage"], "model": FABLE, "choices": [{"message": {"content":
+                 encode(dict(proposal="test", code="code", teaching="cue"))}}]}
+        with patch.object(provider, "credential", return_value="fixture"), \
+                patch.object(provider, "invoke", side_effect=[response, valid]) as send:
+            for retry, success in ((False, False), (True, True), (True, False)):
+                try:
+                    run_stage(ff, state, empty_key, "f.solve", prepaid=True, retry_empty=retry)
+                except ValueError:
+                    require(not success, "could not repair empty reply")
+                else:
+                    require(success, "unexpected completion")
+            require(send.call_count == 2, "incorrect retry count")
+            run_stage(ff, state, empty_key, "f.solve", reconcile=True)
+            report = journal.report(empty_key)
+            require(not report["reconcile"] and report["models"][FABLE]["input"] == 100, "lost usage")
         print("FF_NATIVE_OFFLINE_OK")
 
 
