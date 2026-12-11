@@ -37,11 +37,25 @@ class AdapterTests(unittest.TestCase):
         self.assertFalse(r["provider_confirmed"])
 
     def test_no_calls_on_default(self):
+        self.assertEqual(self.j.report(self.key)["available"], ["f.solve"])
         self.save("f.solve", F)
         self.assertEqual(self.j.report(self.key)["status"], "measured")
         with self.assertRaises(ValueError):
             self.j.claim(self.key, "a.solve")
         self.assertEqual(self.j.costs("book-reader-experience")["models"][ASTRA]["claimed"], 0)
+
+    def test_only_present_peer_can_be_reviewed(self):
+        self.j = Journal(self.root / "pair")
+        self.key = self.j.register(pilot_spec("dual", "owner-request"))
+        self.assertEqual(self.j.report(self.key)["available"], ["f.solve", "a.solve"])
+        self.save("a.solve", A)
+        self.assertEqual(self.j.report(self.key)["available"], ["f.solve"])
+        self.save("f.solve", F)
+        self.assertEqual(self.j.report(self.key)["available"], ["f.review", "a.review"])
+        self.save("a.review", REVIEW)
+        self.assertEqual(self.j.report(self.key)["available"], ["f.review"])
+        self.save("f.review", REVIEW)
+        self.assertEqual(self.j.report(self.key)["available"], [])
 
     def test_escalate_once(self):
         with self.assertRaises(ValueError):
@@ -67,6 +81,11 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(replay(restore=state), replay(restore=state))
         r = Journal(state).report(self.key)
         self.assertEqual(r["models"][ASTRA]["completed"], 1)
+        self.assertEqual(r["models"][ASTRA]["completed_work"], 2)
+        self.assertEqual(r["models"][ASTRA]["archive_reviews"], 1)
+        self.assertEqual(r["models"], Journal(state).costs("book-reader-experience")["models"])
+        self.assertIn("a.review", r["missing"])
+        self.assertNotIn("a.review", r["events"])
         self.assertEqual(r["models"][FABLE]["claimed"], 0)
         self.assertEqual(r["status"], "waiting")
         self.assertEqual(len(r["individual"]["a.solve"]["killed"]), 12)

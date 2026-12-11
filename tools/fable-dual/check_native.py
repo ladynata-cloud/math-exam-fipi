@@ -1,5 +1,6 @@
 """Offline test of the actual pinned ff runtime. Only the transport is simulated."""
 import contextlib
+import fcntl
 import os
 from pathlib import Path
 import sys
@@ -100,12 +101,41 @@ def test(ff):
             require(send.call_count == 2, "unbounded attempts")
             run_stage(ff, state, pair, "f.review", prepaid=True)
             require(journal.report(pair)["status"] == "partial", "false full success")
+            require(not journal.report(pair)["available"], "unavailable step proposed")
             failed = False
             try:
                 journal.claim(pair, "a.review")
             except ValueError:
                 failed = True
             require(failed, "missing solution unlocked a paid Astra review")
+        # Simulate contention and an ambiguous delivery in the disposable database only.
+        unknown = journal.register(dict(pilot_spec(), kind="proposal", key="fourth", task="fourth fixture"))
+        with patch.object(provider, "credential", return_value="fixture"), \
+                patch.object(provider, "invoke", side_effect=TimeoutError) as send:
+            with (home / "scheduler.lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                try:
+                    run_stage(ff, state, unknown, "f.solve", prepaid=True)
+                except BlockingIOError:
+                    pass
+                else:
+                    raise AssertionError("active scheduler lock ignored")
+                require(not journal.report(unknown)["events"] and not send.called, "claimed under lock")
+            for options in (dict(prepaid=True), dict(reconcile=True), dict(prepaid=True, retry_empty=True),
+                            dict(prepaid=True)):
+                try:
+                    run_stage(ff, state, unknown, "f.solve", **options)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("unconfirmed request accepted")
+            require(send.call_count == 1, "ambiguous delivery repeated")
+            require(journal.report(unknown)["reconcile"] == ["f.solve"], "lost pending claim")
+            with contextlib.closing(engine.connect(home)) as db:
+                status = engine.status(db)
+                require(status["stopped"] and status["held"] > 0 and status["unknown_calls"] == 1,
+                        "unknown delivery not quarantined")
+                require(status["jobs"].get("queued") == 1, "original queue lost")
         print("FF_NATIVE_OFFLINE_OK")
 
 

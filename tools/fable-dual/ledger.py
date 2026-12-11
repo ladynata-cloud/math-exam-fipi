@@ -51,18 +51,21 @@ def check_receipt(stage, receipt):
         require(value is None or (type(value) is int and value >= 0), "invalid " + key)
 
 
-def totals(events):
+def totals(events, separate=()):
     ret = {}
     for model in MODELS.values():
         rows = [r for r in events.values() if r["model"] == model]
         receipts = [r["receipt"] for r in rows if "receipt" in r]
+        external = [r for r in separate if r["model"] == model]
         stats = {"claimed": len(rows), "receipts": len(receipts),
                  "completed": sum("answer" in r for r in rows),
+                 "archive_reviews": len(external),
                  "unresolved": sum("receipt" not in r for r in rows),
                  "invalid": sum(bool(r.get("invalid")) for r in rows)}
+        stats["completed_work"] = stats["completed"] + len(external)
         for field in ("input", "output", "usd_micros"):
-            values = [r[field] for r in receipts if r[field] is not None]
-            stats[field] = sum(values) if len(values) == len(rows) else None
+            values = [r[field] for r in receipts + external if r[field] is not None]
+            stats[field] = sum(values) if len(values) == len(rows) + len(external) else None
             stats[field + "_known"] = sum(values)
         ret[model] = stats
     return ret
@@ -204,9 +207,18 @@ class Journal:
             row = data[key]
             answers = self.answers(row)
             result = decision(row["spec"], answers, row["tests"], self.closed(row))
-            result["reconcile"] = [s for s in row["events"] if s not in answers and s not in self.closed(row) and not s.endswith(".empty")]
+            result["reconcile"] = [s for s in row["events"] if s not in answers
+                                   and s not in self.closed(row) and not s.endswith(".empty")]
+            # Missing peers, failed or reserved attempts must not look like dispatchable steps.
+            result["available"] = []
+            for step in result.get("missing", []):
+                if step not in row["events"]:
+                    with suppress(ValueError):
+                        packet(row["spec"], step, answers, self.closed(row))
+                        result["available"].append(step)
             result["empty_attempts"] = [s for s in row["events"] if s.endswith(".empty")]
-            result["models"] = totals(row["events"])
+            result["outside_plan"] = row.get("outside_plan", [])
+            result["models"] = totals(row["events"], result["outside_plan"])
             result["events"] = {s: {k: v for k, v in e.items() if k != "answer"}
                                 for s, e in row["events"].items()}
             result["task"] = key
@@ -220,4 +232,5 @@ class Journal:
             tasks = {key: row for key, row in data.items() if row["spec"]["campaign"] == campaign}
             events = {(key, step): event for key, row in tasks.items()
                       for step, event in row["events"].items()}
-            return {"campaign": campaign, "registered": len(tasks), "models": totals(events)}
+            extra = [r for task in tasks.values() for r in task.get("outside_plan", [])]
+            return {"campaign": campaign, "registered": len(tasks), "models": totals(events, extra)}

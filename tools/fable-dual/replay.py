@@ -95,7 +95,8 @@ def replay(original=None, restore=None):
               "faults": vectors["total"], "baseline": len(vectors["baseline"]),
               "additional": vectors["extra"], "live_dual": False}
     if restore:
-        # Import the existing independent result only. The archival review has a different target.
+        # Only the independent result belongs to the live workflow. The archival
+        # critique is separate accounting evidence, never a substitute for a.review.
         journal = Journal(restore)
         key = journal.register(pilot_spec("dual", "owner-request"))
         events = journal.report(key)["events"]
@@ -108,6 +109,14 @@ def replay(original=None, restore=None):
                            model["answer"])
         event = journal.report(key)["events"]["a.solve"]
         require(event["candidate"] == sha(encode(model["answer"])), "different result already registered")
+        require(model["agent"] == "astra42" and model["turns"] == 2 and snapshot["job"] == 8,
+                "unexpected external work")
+        extra = [dict(model=ASTRA, source="codex", agent=model["agent"], turn=2,
+                      target_blob=snapshot["blob"], target_job=8, target_entry="42",
+                      review_sha256=sha(encode(model["review_of_job8"])),
+                      input=None, output=None, usd_micros=None)]
+        with journal.transaction() as rows:
+            require(rows[key].setdefault("outside_plan", extra) == extra, "changed external review")
         report["restored"] = key
     return report
 
