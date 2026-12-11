@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const crypto = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const {JSDOM, VirtualConsole, ResourceLoader} = require('jsdom');
@@ -33,6 +34,26 @@ test('the exported HTML contains the current teaching and all bundled dependenci
     const encoded = asset.endsWith('.js') ? raw.replace(/<\/script/gi, '<\\/script') : raw.replace(/<\/style/gi, '<\\/style');
     assert.equal(hash(node.textContent), hash('\n' + encoded + '\n'), 'No stale or transformed implementation in the export: ' + asset);
   }
+});
+
+test('rebuilding the division package preserves the separately published pupil handout', t => {
+  const working = fs.mkdtempSync(path.join(os.tmpdir(), 'division-packaging-'));
+  t.after(() => fs.rmSync(working, { recursive: true, force: true }));
+  const directory = path.join('downloads', 'trainers', 'long-division-stepwise');
+  fs.mkdirSync(path.join(working, directory), { recursive: true });
+  for (const folder of ['assets', 'trainers']) {
+    fs.symlinkSync(path.join(root, folder), path.join(working, folder), 'junction');
+  }
+  fs.copyFileSync(path.join(root, 'downloads/trainers-manifest.json'), path.join(working, 'downloads/trainers-manifest.json'));
+  const pupilName = 'zero-in-quotient-student.zip';
+  const pupilFile = fs.readFileSync(path.join(root, directory, pupilName));
+  fs.writeFileSync(path.join(working, directory, pupilName), pupilFile);
+  const obsolete = path.join(working, directory, 'obsolete-generated-file.txt');
+  fs.writeFileSync(obsolete, 'obsolete generated data');
+  execFileSync(process.execPath, [path.join(root, 'scripts/build-trainer-downloads.mjs'), '--only=long-division-stepwise', '--downloads-only'], { cwd: working });
+  assert.deepEqual(fs.readFileSync(path.join(working, directory, pupilName)), pupilFile);
+  assert.equal(fs.existsSync(obsolete), false);
+  assert.deepEqual(fs.readFileSync(path.join(working, file)), fs.readFileSync(path.join(root, file)));
 });
 
 test('the ZIP includes byte-identical current HTML and its adaptation prompt', () => {
