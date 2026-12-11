@@ -3341,10 +3341,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "bb0f7fe3456db85f97f9b6e3ebb125b5ed91c4a09cd0c5493e1b0e3abfa5aa1a",
-      "afterSha256": "232cbdc3be779d9f873243c077022cb8c670bf7fbe945c5870e24533468d3cf6",
+      "beforeSha256": "24944fd716f3906c032e062d9d0f6fc63b5f7d0c0e6b0def42ed01d2ece298ec",
+      "afterSha256": "6f9f255936b44bff4ae643f9f5b8dfd6cffbfc2e875dde9294d13402bf79af34",
       "placement": "before-head-close",
-      "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
+      "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
@@ -3425,10 +3425,10 @@
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
     },
     "trainers/college-vectors/index.html": {
-      "beforeSha256": "790afa323870394c23ba16706d91b3dc71aa956d5f092ee7ff605cbbdf3c02bf",
-      "afterSha256": "85ec3913794c0a827bd3146898db3750a031b55a3a969f676d60b25109c4f3da",
+      "beforeSha256": "d9f43bd8531e6d7816a02451ff80e74899063d31e935f5a2a017e8f9468dc899",
+      "afterSha256": "c856913ac4e3fd352a1875b35f9e7fd31307d5d0c7f49e0b8a9e8c0e30b0506a",
       "placement": "before-head-close",
-      "sourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b"
+      "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
     }
   },
   "provenance": {
@@ -7677,6 +7677,38 @@
         "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
       },
       "reason": "Bind the printed geometry destination to its independent written problem and linked practice.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
+      "sourceBaseSha": "ce5ce011004cb64c56980541ee4dcab29b678421",
+      "task": "docs/tasks/COLLEGE_VECTORS_PRACTICE_20261211.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "bb0f7fe3456db85f97f9b6e3ebb125b5ed91c4a09cd0c5493e1b0e3abfa5aa1a",
+        "afterSha256": "232cbdc3be779d9f873243c077022cb8c670bf7fbe945c5870e24533468d3cf6",
+        "placement": "before-head-close",
+        "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
+      },
+      "reason": "Refresh source identity after expanding the college vector practice.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b",
+      "sourceBaseSha": "ce5ce011004cb64c56980541ee4dcab29b678421",
+      "task": "docs/tasks/COLLEGE_VECTORS_PRACTICE_20261211.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "790afa323870394c23ba16706d91b3dc71aa956d5f092ee7ff605cbbdf3c02bf",
+        "afterSha256": "85ec3913794c0a827bd3146898db3750a031b55a3a969f676d60b25109c4f3da",
+        "placement": "before-head-close",
+        "sourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b"
+      },
+      "reason": "Refresh source identity after expanding the college vector practice.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
