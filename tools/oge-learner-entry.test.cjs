@@ -31,6 +31,7 @@ taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c9
 // earlier mathematics review: docs/reports/OGE9_EXPANDED_REVIEW_20261110.md.
 // Controls retain the baseline; the complete inline engine remains pinned.
 const reviewedSingleScripts={
+  'trainers/oge-basics/multiplication-division/division-append-zeros.html':'8836030f6c44364f98eb133ea5b94a6f1a0a226beae6a3ad1fe7405338c8dc08',
   // Complete reviewed crossing/tangency engine at 889f5460. Existing controls stay pinned below.
   'trainers/bisector-trainer-v2.html':'b1df9ca81468eb455a60ea63d85a903493d6779abdb4b574faa2203475215f05',
   // Checked quotient rendering. All historical controls are still compared below.

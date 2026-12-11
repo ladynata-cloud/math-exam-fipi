@@ -118,6 +118,21 @@ function restorePercentPartScript(source) {
   return source;
 }
 
+
+function restoreAppendZeroParser(source) {
+  const tag = 'definitions["multiplication-division/division-append-zeros"]=';
+  assert.equal(source.split(tag).length, 2, 'exactly one append-zero exercise');
+  const start = source.indexOf('\nfunction stepNumber(', source.indexOf(tag));
+  const end = source.indexOf('\nfunction finalMatches(', start);
+  assert(start > 0 && end > start && end < source.indexOf('definitions[', source.indexOf(tag) + tag.length),
+    'missing or moved append-zero validator');
+  assert.equal(createHash('sha256').update(source.slice(start, end)).digest('hex'),
+    '19fbb551d10c82b39464d7157c5fa32d438469a419f2c0a1e39a745a16653251',
+    'only the exact explicit-zero validator tested on book route 24 is permitted');
+  const before = "\nfunction stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}";
+  return source.slice(0, start) + before + source.slice(end);
+}
+
 function restoreHistoricalBytes(file, source) {
   const permitted = file === 'trainers/oge-basics/learning-bank.js'
     ? ['negativeComparison', 'percentDecrease']
@@ -129,7 +144,7 @@ function restoreHistoricalBytes(file, source) {
     assert.equal(restored.split(include).length, 2, 'one exact first-task script include');
     restored = restorePercentPartScript(restored.replace(include, ''));
   }
-  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreAreaBankBytes(restoreFractionMeaningBytes(restored));
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreAreaBankBytes(restoreFractionMeaningBytes(restoreAppendZeroParser(restored)));
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, areaContracts);
   for (const key of permitted) {
     const {before, after} = corrections[key];

@@ -121,11 +121,24 @@ function checkManaged(file,html){
  assert.equal(nodes[1].attrs.trim(),'',file+': legacy fallback must remain an ordinary guarded script');
  new vm.Script(nodes[1].body,{filename:file});
  let body=unwrapManaged(nodes[1].body,file);
- if(file===prefix+'decimal-division-natural.html'){
+ if(file===prefix+'decimal-division-natural.html'||file===prefix+'division-append-zeros.html'){
   const display=block(body,'builtQuotient','renderDigits',file);
   assert.equal(require('node:crypto').createHash('sha256').update(display).digest('hex'),
     'ddafc50194f1a58d24c46def4b9754cb6afd03e880ab4782f6530b31d12d78bc',file+': reviewed decimal placement on the quotient display');
   body=body.replace(display,()=>block(originals.get(file),'builtQuotient','renderDigits',file));
+ }
+ if(file===prefix+'division-append-zeros.html'){
+  // Only the exact parser and validation UI may differ. Keep comparing the
+  // rest of the original engine and the entire mathematical generator.
+  for(const [start,oldStart,end,expected] of [
+   ['stepNumber','stepMatches','finalMatches','19fbb551d10c82b39464d7157c5fa32d438469a419f2c0a1e39a745a16653251'],
+   ['checkPhase','checkPhase','bringNext','59867c716606f29c26dcafa3166ede3fbd3d6c26143bf0d327c056552fad2942']
+  ]){
+   const change=block(body,start,end,file);
+   assert.equal(require('node:crypto').createHash('sha256').update(change).digest('hex'),expected,
+     file+': unexpected '+start+' change');
+   body=body.replace(change,()=>block(originals.get(file),oldStart,end,file));
+  }
  }
  if(file===decimalEntry)body=restoredDecimal(body);
  assert.equal(body,originals.get(file),file+': historical mathematical engine and teaching bank changed');
@@ -168,6 +181,11 @@ function rejects(file,from,to,reason){
  assert.throws(()=>guidedSources[file]?checkGuided(file,html.replace(from,to)):checkManaged(file,html.replace(from,to)),reason);
  mutations++;
 }
+const appendZeros=prefix+'division-append-zeros.html';
+rejects(appendZeros,'value!==null&&','value===null||','reject implicit zero');
+rejects(appendZeros,'if(stepNumber(raw)===null)','if(false)','reject removed validation');
+rejects(appendZeros,'digits.slice(0,boundary)','digits.slice(0,0)','reject displaced comma');
+rejects(appendZeros,'Math.floor(cur/d)','Math.ceil(cur/d)','reject changed quotient digit');
 const oneDigit=prefix+'long-division-one-digit.html';
 rejects(oneDigit,'Math.floor(cur/d)','Math.ceil(cur/d)','reject changed mathematical generator');
 rejects(oneDigit,'"answer": "147"','"answer": "148"','reject changed teaching answer');

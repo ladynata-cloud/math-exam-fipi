@@ -2932,9 +2932,10 @@
       "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
-      "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
-      "afterSha256": "0a501193f728a9cc790aedb032748dbbe7ad8a1deae1bf141921bf74ae937a47",
-      "placement": "before-head-close"
+      "beforeSha256": "e4740e2e494d1cad7bd7b2d549adbf4f1d41cc6f1854bf7891bd5a95a61b4116",
+      "afterSha256": "fd98ea32c948ca0361bf4e36931381d03708a98010f8ad476ef092a8a1678dc4",
+      "placement": "before-head-close",
+      "sourceSha": "1f73c7d942a3107079ff764f33482ba2f2c30971"
     },
     "trainers/oge-basics/multiplication-division/division-course.html": {
       "beforeSha256": "559813167ab09af875138dd62c266abb4eef8d6e00201350c592d95faf52699e",
@@ -7710,6 +7711,21 @@
       },
       "reason": "Refresh source identity after expanding the college vector practice.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "1f73c7d942a3107079ff764f33482ba2f2c30971",
+      "task": "docs/tasks/OGE24_ZERO_STEP_20261212.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-append-zeros.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
+        "afterSha256": "0a501193f728a9cc790aedb032748dbbe7ad8a1deae1bf141921bf74ae937a47",
+        "placement": "before-head-close"
+      },
+      "reason": "Bind the current append-zeros display and explicit numeric input validation on book route 24.",
+      "bindingScope": "Only the per-page sourceSha changes. Shared navigator includes are unchanged."
     }
   ],
   "coverageUpdates": [
