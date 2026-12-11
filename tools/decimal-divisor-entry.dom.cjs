@@ -54,9 +54,14 @@ test('both original numbers are preserved and conversion results appear only aft
   assert.match(await hint(),/цифру 3 на 67/);
   await answer('201'); assert.match(await hint(),/214.*201/);
   await answer('13'); assert.match(await hint(),/13.*цифру 4.*134/);
-  $('#bringBtn').click(); await tick(); $('#commaBtn').click(); await tick();
+  $('#bringBtn').click(); await tick();
+  assert.equal($('#quotientDisplay').textContent, '3');
+  $('#commaBtn').click(); await tick();
+  assert.equal($('#quotientDisplay').textContent, '3,');
   $('#multiples').children[2].click(); await tick();
+  assert.equal($('#quotientDisplay').textContent, '3,2');
   await answer('134'); await answer('0');
+  assert.equal($('#quotientDisplay').textContent, '3,2');
   assert.equal(state().phase,'done'); assert.equal(state().supported,1); assert.equal(state().independent,0);
   assert.match($('#feedback').textContent,/Ответ: 3,2/);
 });
