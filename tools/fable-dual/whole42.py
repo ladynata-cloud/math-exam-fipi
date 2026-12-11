@@ -22,13 +22,16 @@ FILES = {
     "basics-help.css": "e812ba6ad385c88ab9a9edc12ee1926465638884",
     "basics-standalone.js": "5310bbb8c736281bad31b014d4e584862379d315",
     "basics-standalone.css": "685341b35fb0bf45b292a5fda579836ed0c9adc8",
+    "percentages/index.html": "e1de03c4065c7ccce495b3f462ee6d3707e34777",
+    "@entry": "6eeedd08df0fea05e58e59e2ce94a049ccb29a0f",
 }
 
 
 def pinned(site):
     result = {}
     for path, digest in FILES.items():
-        raw = (site / path).read_bytes()
+        source = site.parents[1] / "books/oge-live/42/index.html" if path == "@entry" else site / path
+        raw = source.read_bytes()
         require(hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest() == digest, "changed file " + path)
         result[path] = raw.decode()
     require(result[SRC].count("2:'" + ORIGINAL + "'") == 1, "wrong source")
@@ -73,6 +76,29 @@ def reviewed():
     return spec, answers
 
 
+def menu_evidence(spec, answer, report):
+    """Check only the learner-facing route. This does not grade other model prose."""
+    require(spec["mode"] == "fable-first" and spec["reason"] is None
+            and sha(packet(spec, "f.solve", {})) == "2f2e42a2c897dcfd26d9277ea32427fb4671885f9e7bd9217b78fa737481fd99",
+            "changed route task")
+    require(sha(encode(answer)) == "d96795b6227624483d220da6cce435d4073bef0eff945b592145a5cb682e7849",
+            "different route answer")
+    labels = re.findall("«([^»]+)»", answer["proposal"])
+    require(len(labels) == 5 and len(answer["proposal"]) <= 240, "route format")
+    require([r["width"] for r in report["checks"]] == [360, 1280] and
+            all(r["labels"] == labels for r in report["checks"]), "wrong navigation order")
+    return dict(base=spec["base"], candidate=sha(encode(answer)), required_pass=True, score=100,
+                source="whole42.py / Chromium " + report["chromium"] + " / 5 route labels on 2 viewports")
+
+
+def record_once(journal, key, step, proof):
+    old = journal.report(key)["measurements"].get(step)
+    if old is None:
+        journal.measure(key, step, proof)
+    else:
+        require(old == proof, "conflicting measurements")
+
+
 def compare(site, executable, state=None):
     spec, answers = reviewed()
     files = pinned(site)
@@ -97,12 +123,15 @@ def compare(site, executable, state=None):
     result = decision(spec, answers, evidence)
     if state:
         for step, proof in evidence.items():
-            old = journal.report(key)["measurements"].get(step)
-            if old is None:
-                journal.measure(key, step, proof)
-            else:
-                require(old == proof, "conflicting measurements")
+            record_once(journal, key, step, proof)
         require(journal.report(key)["status"] == result["status"], "different stored decision")
+        menu_key = spec["campaign"] + "/oge42-menu"
+        with journal.transaction() as rows:
+            menu = rows.get(menu_key)
+        if menu and "f.solve" in journal.answers(menu):
+            require(menu["spec"]["base"] == spec["base"], "different lesson base")
+            proof = menu_evidence(menu["spec"], journal.answers(menu)["f.solve"], tests["original"])
+            record_once(journal, menu_key, "f.solve", proof)
     return dict(result=result, tests=tests, evidence=evidence)
 
 
