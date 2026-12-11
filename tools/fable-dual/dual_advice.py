@@ -67,7 +67,7 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_emp
     campaign, task = key.split("/")
     require(valid_name(campaign) and valid_name(task) and step in ("f.solve", "f.review"), "task or stage")
     require(reconcile or prepaid is True, "prepaid authorisation required")
-    require(type(max_output) is int and 128 <= max_output <= 2300, "per-call output limit")
+    require(type(max_output) is int and 128 <= max_output <= 8192, "per-call output limit")
     engine, provider = installed(ff)
     base = Path(os.environ.get("FABLE_STATE_ROOT", Path(ff).absolute().parent))
     home = (base / "campaigns" / campaign).resolve(strict=True)
@@ -78,7 +78,7 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_emp
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         with journal.transaction() as data:
             row = data[key]
-            msg = packet(row["spec"], step, journal.answers(row))
+            msg = packet(row["spec"], step, journal.answers(row), journal.closed(row))
             previous = row["events"].get(step)
         topic = "di-" + sha(encode([campaign, row["spec"]["base"], step, sha(msg)]))
         old = db.execute("SELECT id,state,note FROM jobs WHERE profile='dual_advice' AND topic=?",
@@ -141,7 +141,15 @@ def run_stage(ff, state, key, step, *, prepaid=False, reconcile=False, retry_emp
                 print(encode(dict(pid=os.getpid(), job=job, call=call, stage=stage, reserved=reserve)), flush=True)
                 # Native collect meters the response and records unknown usage on transport failure.
                 with concurrent.futures.ThreadPoolExecutor(1) as pool:
-                    engine.collect(db, home, pool.submit(provider.invoke, body), (call, job, stage))
+                    future = pool.submit(provider.invoke, body)
+                    engine.collect(db, home, future, (call, job, stage))
+                    if not future.exception():
+                        reply = future.result()
+                        if isinstance(reply, dict) and reply.get("choices") and isinstance(reply["choices"][0], dict):
+                            reason = reply["choices"][0].get("finish_reason")
+                            print(encode({"expected_model": reply.get("model") in (FABLE, "fable-5.2"),
+                                          "finish": reason if reason in ("stop", "length", "content_filter",
+                                                                         "tool_calls") else "other"}))
                 return result_for(db, engine, home, job, stage, sha(msg), os.getpid())
 
             bind(journal, key, step, job=job, campaign=campaign, model=provider.MODEL,
@@ -161,6 +169,7 @@ def main():
     parser.add_argument("state", type=Path)
     parser.add_argument("key")
     parser.add_argument("step", choices=("f.solve", "f.review"))
+    parser.add_argument("--max-output", type=int, default=2300)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--prepaid", action="store_true")
     mode.add_argument("--reconcile", action="store_true")

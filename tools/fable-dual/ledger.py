@@ -117,11 +117,22 @@ class Journal:
     def answers(row):
         return {s: v["answer"] for s, v in row["events"].items() if "answer" in v}
 
+    @staticmethod
+    def closed(row):
+        # Only a settled failure after the final Fable attempt can end the blind phase.
+        # It permits the planned peer review, never a substitute solution or a retry.
+        events = row["events"]
+        if ("f.solve.empty" in events and events.get("f.solve", {}).get("invalid")
+                and all(events[s].get("receipt", {}).get("source") == "ff"
+                        for s in ("f.solve.empty", "f.solve"))):
+            return {"f.solve"}
+        return set()
+
     def claim(self, key, step, *, native=None):
         with self.transaction() as data:
             row = data[key]
             require(step not in row["events"], "already claimed, reconcile without resending")
-            msg = packet(row["spec"], step, self.answers(row))
+            msg = packet(row["spec"], step, self.answers(row), self.closed(row))
             event = {"model": MODELS[step[0]], "digest": sha(msg), "claimed": now()}
             if native is not None:
                 require(step.startswith("f.") and native["campaign"] == row["spec"]["campaign"], "native lane")
@@ -189,8 +200,8 @@ class Journal:
         with self.transaction() as data:
             row = data[key]
             answers = self.answers(row)
-            result = decision(row["spec"], answers, row["tests"])
-            result["reconcile"] = [s for s in row["events"] if s not in answers and not s.endswith(".empty")]
+            result = decision(row["spec"], answers, row["tests"], self.closed(row))
+            result["reconcile"] = [s for s in row["events"] if s not in answers and s not in self.closed(row) and not s.endswith(".empty")]
             result["empty_attempts"] = [s for s in row["events"] if s.endswith(".empty")]
             result["models"] = totals(row["events"])
             result["events"] = {s: {k: v for k, v in e.items() if k != "answer"}

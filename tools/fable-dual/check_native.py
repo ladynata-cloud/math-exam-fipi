@@ -64,6 +64,32 @@ def test(ff):
             run_stage(ff, state, empty_key, "f.solve", reconcile=True)
             report = journal.report(empty_key)
             require(not report["reconcile"] and report["models"][FABLE]["input"] == 100, "lost usage")
+        # Two metered empty replies do not unlock another solution.
+        # The only remaining allowed request is a review of existing peer work.
+        pair = journal.register(dict(pilot_spec("dual", "owner-request"), kind="proposal",
+                                     key="third", task="third fixture"))
+        p = journal.claim(pair, "a.solve")
+        from test_dual import PROPOSAL
+        journal.record(pair, "a.solve", dict(receipt(p), id="fixture/third"), PROPOSAL)
+        reviewed = dict(valid, choices=[dict(message=dict(content=encode(REVIEW)))])
+        with patch.object(provider, "credential", return_value="fixture"), \
+                patch.object(provider, "invoke", side_effect=[response, response, reviewed]) as send:
+            for retry in (False, True, True):
+                try:
+                    run_stage(ff, state, pair, "f.solve", prepaid=True, retry_empty=retry)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("empty output accepted")
+            require(send.call_count == 2, "unbounded attempts")
+            run_stage(ff, state, pair, "f.review", prepaid=True)
+            require(journal.report(pair)["status"] == "partial", "false full success")
+            failed = False
+            try:
+                journal.claim(pair, "a.review")
+            except ValueError:
+                failed = True
+            require(failed, "missing solution unlocked a paid Astra review")
         print("FF_NATIVE_OFFLINE_OK")
 
 
