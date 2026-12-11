@@ -101,3 +101,49 @@ class AdapterTests(unittest.TestCase):
         self.save("f.review", REVIEW)
         self.save("a.review", REVIEW)
         self.assertEqual(self.j.report(self.key)["status"], "hold")
+
+    def native(self, send, **patch):
+        from ff_hook import bind
+        settings = dict(job=12, campaign="book-reader-experience", model=FABLE, prepaid=True,
+                        fallback=False, duplicate_checked=True, reserve_tokens=800, remaining_tokens=1200)
+        return bind(self.j, self.key, "f.solve", send_once=send, **dict(settings, **patch))
+
+    def test_native_binding(self):
+        seen = []
+
+        def worker(**request):
+            seen.append(request["request_id"])
+            return dict(receipt=receipt(request), answer=F)
+
+        self.assertEqual(self.native(worker), seen[0])
+        with self.assertRaises(ValueError):
+            self.native(worker)
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(self.j.report(self.key)["events"]["f.solve"]["native"]["job"], 12)
+
+    def test_no_unfunded_work(self):
+        for patch in (dict(prepaid=False), dict(duplicate_checked=False), dict(fallback=True),
+                      dict(model=ASTRA), dict(remaining_tokens=700), dict(campaign="other")):
+            with self.assertRaises(ValueError):
+                self.native(lambda **kw: self.fail("dispatched"), **patch)
+        self.assertFalse(self.j.report(self.key)["events"])
+
+    def test_recover_native_timeout(self):
+        from ff_hook import accept
+        saved = {}
+
+        def worker(**request):
+            saved.update(receipt=receipt(request), answer=F)
+            raise TimeoutError()
+
+        with self.assertRaises(TimeoutError):
+            self.native(worker)
+        with self.assertRaises(ValueError):
+            self.native(worker)
+        reopened = Journal(self.root)
+        with self.assertRaises(ValueError):
+            accept(reopened, self.key, "f.solve", 99, saved)
+        with self.assertRaises(ValueError):
+            reopened.record(self.key, "f.solve", saved["receipt"], F)
+        accept(reopened, self.key, "f.solve", 12, saved)
+        self.assertEqual(reopened.report(self.key)["models"][FABLE]["receipts"], 1)

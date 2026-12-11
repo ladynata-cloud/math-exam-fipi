@@ -116,21 +116,30 @@ class Journal:
     def answers(row):
         return {s: v["answer"] for s, v in row["events"].items() if "answer" in v}
 
-    def claim(self, key, step):
+    def claim(self, key, step, *, native=None):
         with self.transaction() as data:
             row = data[key]
             require(step not in row["events"], "already claimed, reconcile without resending")
             msg = packet(row["spec"], step, self.answers(row))
             event = {"model": MODELS[step[0]], "digest": sha(msg), "claimed": now()}
+            if native is not None:
+                require(step.startswith("f.") and native["campaign"] == row["spec"]["campaign"], "native lane")
+                for task in data.values():
+                    for prev in task["events"].values():
+                        other = prev.get("native")
+                        if other and other["campaign"] == native["campaign"] and other["job"] == native["job"]:
+                            require(task is row, "job already attached to another task")
+                event["native"] = native
             row["events"][step] = event
         return dict(event, prompt=msg, stage=step)
 
-    def record(self, key, step, receipt, answer):
+    def record(self, key, step, receipt, answer, *, native_job=None):
         """Store accounting even for a response that fails local validation."""
         error = None
         with self.transaction() as data:
             row = data[key]
             event = row["events"][step]
+            require(event.get("native", {}).get("job") == native_job, "wrong ff binding")
             check_receipt(step, receipt)
             require(event["digest"] == receipt["digest"], "wrong request")
             require("receipt" not in event, "already accounted")

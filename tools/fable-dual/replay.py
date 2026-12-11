@@ -63,6 +63,10 @@ def replay(original=None, restore=None):
     validate("pilot", "a.solve", model["answer"])
     vectors = grade(model["answer"]["cases"])
     require(not vectors["failed"], "invalid regression cases")
+    # Local, post-hoc addition. Never attribute this case to either provider.
+    supplemented = grade(model["answer"]["cases"] + [["?topic=&v=2", True, "archive"]])
+    require(not supplemented["failed"] and len(supplemented["killed"]) == supplemented["total"],
+            "one of the injected faults survived the augmented suite")
     checks = labels()
     texts = {"archive": " ".join(snapshot["entry"].values()), "astra": model["answer"]["cue"],
              "after_review": model["review_of_job8"]["fix"]}
@@ -72,6 +76,7 @@ def replay(original=None, restore=None):
               "archive_call_count_for_six_entries": snapshot["calls"],
               "archive_token_count_for_six_entries": snapshot["tokens"],
               "astra_cases": len(vectors["passed"]), "detected": len(vectors["killed"]),
+              "with_coordinator_case": len(supplemented["killed"]),
               "faults": vectors["total"], "baseline": len(vectors["baseline"]),
               "additional": vectors["extra"], "live_dual": False}
     if restore:
