@@ -107,6 +107,9 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
 #recall .actions:has(> button:only-child[hidden]){display:none}
 @media(max-width:510px){#recallPage{font-size:14px}#recallReturn button{flex-grow:1}#reviewHome:not(:empty){padding:9px}#reviewHome small{font-size:14px}}
 #recallWritten:empty{display:none}#recallWritten{font-size:15px}#recall .actions:not(:has(> button:not([hidden]))){display:none}#reviewHome details[open]{margin-top:5px}
+.paper-option{margin-top:8px;color:#115c65}
+.paper-option summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:650;font-size:16px}
+.paper-option p{font-size:16px;color:#233f43;line-height:1.45}
 </style>
 </head>
 <body>
@@ -125,6 +128,11 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
     <div id="narrow" hidden><label for="refine">Уточни, где трудно</label>
       <select id="refine"><option value="">Все темы страницы</option><option value="by">Делю уголком</option><option value="comma">Запятая или ноль</option><option value="times">Умножаю</option><option value="memory">Вспоминаю таблицу</option></select></div>
     <div id="reviewHome"></div>
+    <details class="paper-option">
+      <summary>Повторение на бумаге</summary>
+      <p>Выбери в оглавлении два листа по своей теме. На листе А решай через два дня, на листе Б — через неделю. На каждом листе есть QR-коды для проверки.</p>
+      <a href="https://mathexam.space/books/oge-practice/review-sheets.pdf" target="_blank" rel="noopener noreferrer">Открыть листы с сайта · PDF, 25 страниц ↗</a>
+    </details>
     <p id="count" class="secondary" role="status"></p>
     <div id="choices"></div>
   </section>
@@ -188,6 +196,7 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
       <a id="course" target="_blank" rel="noopener noreferrer">Открыть тренажёр по теме ↗</a>
       <a id="deep" target="_blank" rel="noopener noreferrer" hidden></a>
       <button id="follow" type="button" hidden></button>
+      <a id="paperSet" class="secondary" target="_blank" rel="noopener noreferrer" hidden></a>
       <a id="original" class="secondary" target="_blank" rel="noopener noreferrer" hidden>Версия из книги ↗</a>
     </div>
   </section>
@@ -445,6 +454,8 @@ function formula(id,value){
     box.append(fraction);
   }
 }
+// First page of each printable pair, in book topic order.
+const paperPages={"01":2,"03":2,"42":2,"46":2,"47":2,"44":2,"43":2,"45":2,"04":4,"06":4,"07":4,"08":4,"09":4,"10":4,"05":6,"11":6,"12":6,"13":6,"48":6,"50":6,"51":6,"34":8,"36":8,"35":8,"33":8,"37":8,"38":8,"18":8,"14":10,"19":10,"20":10,"21":10,"41":10,"52":10,"15":12,"17":12,"16":12,"67":12,"22":12,"23":12,"24":12,"28":14,"29":14,"d05":14,"30":14,"32":14,"26":14,"27":14,"25":16,"31":16,"d09":16,"d10":16,"d08":16,"49":16,"39":18,"40":18,"roots":18,"69":18,"d04":18,"d07":18,"53":20,"d06":20,"55":20,"56":20,"57":20,"02":22,"d02":22,"59":22,"60":22,"71":22,"61":24,"62":24,"63":24,"64":24,"d03":24,"d01":24};
 const nextSkills={
   '14':'41','15':'16','17':'16','18':'38','19':'28','20':'21','21':'28','22':'23',
   '23':'24','24':'27','25':'31','26':'27','28':'29','29':'30','30':'32','31':'32',
@@ -453,6 +464,17 @@ const nextSkills={
   '49':'51','51':'50','d05':'30','d09':'d10','67':'roots','69':'d07','d07':'53',
   '53':'d06','d06':'55','55':'56','56':'57','57':'02','02':'d02','d02':'59',
   '59':'60','60':'71','61':'62','62':'63','63':'64','64':'d03','d03':'d01'
+};
+// Some published destinations introduce an entire course or a set of lessons.
+// Keep those destinations accessible and give the learner a specific next exercise.
+const focusedPractice={
+  '01':['/trainers/oge-basics/fraction-meaning.html','Разобрать долю и целое','Курс ОГЭ'],
+  '07':['/oge/skills/?topic=n5&route=task:n5-q-paper-cutting','Сколько больших листов понадобится?','Все сюжеты №1–5'],
+  '14':['/trainers/oge-basics/order-of-operations.html','Разобрать порядок действий','Все темы по арифметике'],
+  '19':['/trainers/oge-basics/order-of-operations.html','Потренироваться в порядке действий','Все темы по умножению и делению'],
+  '42':['/trainers/oge-basics/percentages/percent-of-number-and-whole.html','Найти часть, целое или процент','Все темы по процентам'],
+  '52':['/oge/skills/?topic=n6&route=task:n6-q-actions','Порядок действий со знаком минус','Курс ОГЭ'],
+  d04:['/oge/skills/?topic=n9&route=task:n9-q-linear','Решить уравнение с x в обеих частях','Курс ОГЭ']
 };
 const advanced={
   d03:['/trainers/oge-task24-proofs.html','Написать доказательство №24'],
@@ -632,7 +654,7 @@ const recall=(()=>{
     return value;
   }
   const format=t=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(t);
-  const gradeText={solo:'Самостоятельно после перерыва',guided:'С помощью',seen:'С разбором',warmup:'Тренировка без перерыва'};
+  const gradeText={solo:'Самостоятельно после перерыва',guided:'С помощью',seen:'С разбором',warmup:'Тренировка вне расписания'};
   function state(k){
     const start=get(k,0,'plan')?.at;
     const results=[1,2].map(i=>get(k,i,'finish'));
@@ -656,7 +678,7 @@ const recall=(()=>{
   }
   function link(k,i,p){
     const u=new URL(location.href);
-    u.searchParams.set('edition',edition);u.searchParams.set('t',originalId(k));
+    u.searchParams.delete('open');u.searchParams.set('edition',edition);u.searchParams.set('t',originalId(k));
     u.searchParams.set('p',p);u.searchParams.set('review',i);return u;
   }
   function dateLabel(s){
@@ -742,7 +764,7 @@ const recall=(()=>{
     const note=finished?(!s.start&&s.i?'Чтобы запланировать повторение, пройди три задачи этой темы.':s.i?(s.ready?'Следующая проверка уже доступна.':'Следующее повторение — '+format(s.due)+'.'):'Обе задачи разобраны. '+resultLabel(s)+'.'):
       v.replay?'Эта попытка не меняет результат проверки.':
       v.delayed?'Попробуй без помощи. Разбор можно открыть после подсказки или ошибки.':
-      'Это тренировка. Проверку после перерыва считаем отдельно.';
+      'Это тренировка вне расписания. Если решаешь на бумаге, отметь дату и первую попытку на листе.';
     text('recallNote',memoryOnly?'Работай в этой вкладке. После закрытия результаты могут пропасть.':note);
     const next=$('recallNext');
     next.hidden=!finished;
@@ -754,11 +776,7 @@ const recall=(()=>{
     }
     $('recallOrigin').hidden=finished&&show&&!s.start;
     $('recallRetry').hidden=!finished;
-    const direct={
-      '01':['/trainers/oge-basics/percentages/','Потренироваться с долями и процентами'],
-      '52':['/oge/skills/?topic=n6&route=task:n6-q-actions','Решить пример на порядок действий'],
-      d04:['/oge/skills/?topic=n9&route=task:n9-q-linear','Решить линейное уравнение']
-    }[v.k];
+    const direct=focusedPractice[v.k];
     $('recallFull').href=origin+(direct?.[0]||advanced[v.k]?.[0]||c.current);
     $('recallFull').textContent=(direct?.[1]||(written[v.k]?'Перейти к полной задаче':'Продолжить в тренажёре'))+(location.protocol==='file:'?' · нужен интернет':'');
     drawRecallFigure(v,show,!!(a.hint||a.mistake));
@@ -869,23 +887,35 @@ function draw(){
   document.querySelectorAll('.track span').forEach((el,i)=>{
     el.className=record.grades[i]==='solo'?'done':record.grades[i]?'guided':i===record.i?'here':'';
   });
-  const extra=advanced[active];
-  const direct=last && extra && num>=2;
+  const path=focusedPractice[active];
+  const extra=path||advanced[active];
+  const direct=last && extra && (path||num>=2);
   $('course').href=origin+(direct?extra[0]:c.current);
   text('course',(direct?extra[1]:active==='05'?'Пройти диагностику №1–5':active==='roots'?'Задание №7 целиком':
     active==='52'||active==='d04'||active==='01'?'Открыть курс ОГЭ':
     active==='d03'||active==='d01'||active==='d02'?'Разобрать теорему':last?'Продолжить в тренажёре':'Сразу в тренажёр')+' ↗');
   $('course').classList.toggle('primary',last);
   $('deep').hidden=!extra;
+  // Until completion the canonical link still uses the registry URL.
+  if(path && !last){
+    text('course',path[2]+' ↗');
+    if($('course').previousElementSibling!==$('deep'))$('course').before($('deep'));
+  }else if($('course').nextElementSibling!==$('deep'))$('course').after($('deep'));
   if(extra){
     $('deep').href=origin+(direct?c.current:extra[0]);
-    text('deep',(direct?'Повторить теорему':extra[1])+' ↗');
+    text('deep',(direct?(path?path[2]:'Повторить теорему'):extra[1])+' ↗');
   }
   text('purpose',!last&&written[active]?'Это разминка. В задании ОГЭ понадобится полное решение.':'');
   $('original').hidden=active.startsWith('d');
   if(!$('original').hidden)$('original').href=origin+printed(active);
   drawTransfer(last);
   recall.offer(active,last);
+  const sheet=paperPages[active];
+  $('paperSet').hidden=!(last&&sheet);
+  if(last&&sheet){
+    $('paperSet').href=origin+'/books/oge-practice/review-sheets.pdf#page='+sheet;
+    text('paperSet','На бумаге · PDF, стр. '+sheet+' и '+(sheet+1)+' ↗');
+  }
   const target=nextSkills[active];
   $('follow').hidden=!(last&&target);
   if(target)text('follow','Дальше · '+data.get(target).title);
@@ -904,6 +934,27 @@ const groups={
 };
 const lessonPlan=['42','46','47','44','43','48','45','03'];
 const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
+// Supplementary ideas for pages without an exercise link. These are suggestions,
+// never claims that the exercise or its URL appears on the entered page.
+const ideas={
+  start:['Это начало книги. Для разминки можно взять один несложный пример.','01','14'],
+  contents:['В оглавлении выбери главу. Можно начать с вычислений, практического сюжета или геометрии.','67','09','02'],
+  briefing:['Вводная глава. Попробуй по одной задаче на вычисления и геометрию.','52','02'],
+  myths:['Возьми знакомый пример. Если трудно, используй подсказку и попробуй ещё раз.','01','34'],
+  supplies:['Здесь памятка об экзамене. Если хочется порешать, попробуй перевод времени или округление.','51','d08'],
+  stories:['Карта сюжетов №1–5. Выбери один сюжет и попробуй первый шаг.','09','10','13','11','06','04','12','08'],
+  answers:['Это страница ответов. Чтобы разобрать ошибку, напиши в поиске номер со знаком №. Ниже несколько тем для проверки.','09','67','d06','56','02'],
+  terms:['Словарик. Можно применить НОК в задаче с дробями или теорему Пифагора в геометрии.','16','64','60'],
+  sequence:['Проверь, как найти нужный член арифметической прогрессии.','57'],
+  bingo:['Хочешь отметить ещё один шаг? Выбери тему и реши один пример самостоятельно.','42','d07','d02'],
+  pause:['Можно сделать паузу. Для спокойного старта выбери один короткий пример.','01','14'],
+  horoscope:['Можно проверить себя на вероятности или потренироваться читать графики.','53','d06'],
+  checklist:['Здесь памятка накануне экзамена. Можно закончить на сегодня. Если хочется повторить, выбери одну знакомую задачу.','52','d07']
+};
+const ideaPages={
+  '75':{1:'start',3:'contents',6:'briefing',7:'myths',8:'supplies',15:'stories',67:'answers',69:'terms',70:'sequence',71:'bingo',72:'pause',73:'horoscope',74:'checklist'},
+  '79':{1:'start',2:'start',3:'contents',6:'briefing',7:'myths',8:'supplies',15:'stories',68:'answers',73:'terms',74:'sequence',75:'bingo',76:'pause',77:'horoscope',78:'checklist'}
+};
 function search(){
   recall.home();
   const q=norm($('find').value),page=Number(q.match(/^(?:стр\.?\s*)?(\d{1,2})$/)?.[1])||null;
@@ -912,7 +963,8 @@ function search(){
   $('quick').hidden=Boolean(q);
   $('geo').dataset.page=edition==='79'?'66':'65';
   const word=/^процент(ы|а|ов|ах|ами)?$/.test(q)?'процент':/^дроб(ь|и|ей|ями|ям|ях)$/.test(q)?'дроб':q;
-  const extra=nearby[edition][page];
+  const idea=ideas[ideaPages[edition][page]];
+  const extra=nearby[edition][page]||idea?.slice(1);
   const items=all.filter(c=>{
     if(extra)return [extra].flat().includes(c.key);
     if(page)return (c.key!=='40'||page!==31)&&pages(c).includes(page)&&
@@ -924,11 +976,12 @@ function search(){
     const aliases={'roots':'√56 корень из 56 корень корни квадратный квадратные оценка числовая прямая','48':'проценты','d09':'округление','d10':'округление','40':'отрицательные числа сравнение модуль','52':'карта заданий огэ','d03':'доказательство','42':'проценты часть','44':'проценты','45':'проценты','49':'упаковки','03':'скидка','46':'проценты'};
     return norm(c.title+' '+(aliases[c.key]||'')).includes(word);
   });
-  if(page===12||word==='процент')items.sort((a,b)=>lessonPlan.indexOf(a.key)-lessonPlan.indexOf(b.key));
+  if(idea)items.sort((a,b)=>idea.indexOf(a.key)-idea.indexOf(b.key));
+  else if(page===12||word==='процент')items.sort((a,b)=>lessonPlan.indexOf(a.key)-lessonPlan.indexOf(b.key));
   else items.sort((a,b)=>Math.min(...pages(a))-Math.min(...pages(b)));
   const recent=!q&&prior?.edition===edition&&data.has(prior.active)?data.get(prior.active):null;
   if(recent)items.unshift(...items.splice(items.indexOf(recent),1));
-  text('count',extra?'Ссылки этой главы на других страницах':items.length?'Тем по запросу · '+items.length:'Здесь нет отдельной ссылки. Введи номер задания со знаком № или название темы.');
+  text('count',idea?'Рекомендации к странице '+page+'. '+idea[0]:extra?'Ссылки этой главы на других страницах':items.length?'Тем по запросу · '+items.length:'Здесь нет отдельной ссылки. Введи номер задания со знаком № или название темы.');
   $('choices').replaceChildren();
   for(const c of items){
     const button=document.createElement('button'),meta=document.createElement('small');
@@ -983,7 +1036,7 @@ function openCard(id,p,showSource=false,reviewNumber=0){
   prior={active,edition,p:fromPage};
   put('recent',prior);
   const url=new URL(location.href);
-  url.searchParams.delete('review');
+  url.searchParams.delete('review');url.searchParams.delete('open');
   url.searchParams.set('t',originalId(active));
   url.searchParams.set('edition',edition);
   if(fromPage)url.searchParams.set('p',fromPage);else url.searchParams.delete('p');
@@ -1002,7 +1055,10 @@ $('form').onsubmit=e=>{
     $('answer').blur();
     (record.i===2?$('course'):$('next')).focus({preventScroll:true});
     $('feedback').scrollIntoView({block:'nearest'});
-  }else $('answer').select();
+  }else{
+    $('answer').select();
+    $('tip').scrollIntoView({block:'nearest'});
+  }
 };
 $('help').onclick=()=>{if(!done()){record.help=true;save();draw();$('tip').scrollIntoView({block:'nearest'});}};
 $('explain').onclick=()=>{
@@ -1038,7 +1094,13 @@ $('edition').value=edition;
 const fileResume=location.protocol==='file:'&&!params.size&&data.has(prior?.active);
 if(fileResume&&prior.edition==='79')edition=$('edition').value='79';
 const initial=fileResume?prior.active:params.get('t'),p=fileResume?prior.p:Number(params.get('p'));
-if(data.has(initial)){
+// A submitted book page may have one exact exercise, several, or only
+// related material nearby. Skip the picker only for the first case.
+const directPage=!initial&&params.get('open')==='1'&&Number.isInteger(p)&&p>0&&p<=Number(edition);
+const matches=directPage?all.filter(c=>pages(c).includes(p)):[];
+if(matches.length===1){
+  openCard(matches[0].key,p);
+}else if(data.has(initial)){
   const id=initial==='40'&&![11,13].includes(p)?'roots':initial;
   const n=Number(params.get('review'));
   openCard(id,p,false,[1,2].includes(n)?n:0);
