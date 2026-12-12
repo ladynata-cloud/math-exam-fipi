@@ -3426,10 +3426,10 @@
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
     },
     "trainers/college-vectors/index.html": {
-      "beforeSha256": "750ffe9d66873b2d3aa9a2eee4eec67978e80e755aa099097bd567e5f2e95321",
-      "afterSha256": "9d485a59f5c82d2d6ca7656a8768e6a536435863839038b2e7ff25cd41a7796c",
+      "beforeSha256": "9d344c54a79a735f28ecd6903625350e1168882d6f77ee229269c1696efe6f77",
+      "afterSha256": "587f46116bcadeacdd31da661fb39629f8d9b06c04005eef63e4053148250c31",
       "placement": "before-head-close",
-      "sourceSha": "d25a3094bede73eaf46b231ccdf905810c5a32d6"
+      "sourceSha": "5c826f3c2c843b50356e080902bedd99affd83c6"
     }
   },
   "provenance": {
@@ -7789,6 +7789,22 @@
         "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
       },
       "reason": "Enable the shared board for the existing college vectors practicum, retaining its lesson bank and personal progress.",
+      "bindingScope": "Only the vectors page. Shared navigator tags and base are unchanged."
+    },
+    {
+      "previousSourceSha": "d25a3094bede73eaf46b231ccdf905810c5a32d6",
+      "sourceBaseSha": "5c826f3c2c843b50356e080902bedd99affd83c6",
+      "task": "docs/tasks/COLLEGE_VECTORS_SOLO_20261212.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "750ffe9d66873b2d3aa9a2eee4eec67978e80e755aa099097bd567e5f2e95321",
+        "afterSha256": "9d485a59f5c82d2d6ca7656a8768e6a536435863839038b2e7ff25cd41a7796c",
+        "placement": "before-head-close",
+        "sourceSha": "d25a3094bede73eaf46b231ccdf905810c5a32d6"
+      },
+      "reason": "Respect local lesson preparation while the board is waiting for a room.",
       "bindingScope": "Only the vectors page. Shared navigator tags and base are unchanged."
     }
   ],

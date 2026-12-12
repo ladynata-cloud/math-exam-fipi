@@ -113,6 +113,11 @@ async function run() {
   await teacher.waitForFunction(file => document.getElementById('trainerFrame').src.endsWith(file), trainer);
   const setup = teacher.frameLocator('#trainerFrame');
   await setup.locator('#ans0').fill('17');
+  // Preparing a task before the room exists is normal even after the SDK deadline.
+  await teacher.waitForFunction(() => document.getElementById('mirrorStatus').dataset.mirrorStatus === 'bridge-timeout',
+    null, {timeout: 25000});
+  assert.match(await setup.locator('#storageNote').innerText(), /Личный прогресс/);
+  assert.equal(await setup.locator('#ans0').inputValue(), '17');
   await teacher.click('#openShare');
   await teacher.click('#continueRoom');
   await teacher.waitForFunction(() => document.querySelector('#studentLink').value.includes('room='));
