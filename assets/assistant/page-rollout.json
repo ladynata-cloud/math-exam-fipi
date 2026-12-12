@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "3f611eae99b8f085a2f8016b546be3c2e0b1a81fc81207603396b296a88ded0d",
-      "afterSha256": "322b69f3f0b45bb9811fde5b3012e26e46d0acb1bfc07d5492383fffa9a0df1b",
+      "beforeSha256": "939ee8ea836f7396e11beeb4b38b7f9ae2e36a8e6904815e5890ec4ad7f2fac8",
+      "afterSha256": "6f70ca7255c88b1472446b0f7e35448083923c03c3a5062f650899c72ab5f20b",
       "placement": "before-head-close",
-      "sourceSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae"
+      "sourceSha": "085e54453f6065155bd460bfd584da018e36899a"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -3101,10 +3101,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "ad902c3c789bb267bc989c68b270158fc743be7d015bfca95aac4e18a25d4e50",
-      "afterSha256": "08c0a91439ae42bc3cb9cc172fb68d63820bc4708136e142a7d252666c2be10b",
+      "beforeSha256": "1d2748f8081cda705449b47995f8eaa3e948ff454456ed1bdc7cf1eefd158b1c",
+      "afterSha256": "2c706b4925b615750427afb88608a566fd86cce37677fccd770773b1412b2ff1",
       "placement": "before-head-close",
-      "sourceSha": "352789d8529d9550d54b37c43899628309d15e80"
+      "sourceSha": "085e54453f6065155bd460bfd584da018e36899a"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -7806,6 +7806,38 @@
       },
       "reason": "Respect local lesson preparation while the board is waiting for a room.",
       "bindingScope": "Only the vectors page. Shared navigator tags and base are unchanged."
+    },
+    {
+      "previousSourceSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae",
+      "sourceBaseSha": "085e54453f6065155bd460bfd584da018e36899a",
+      "task": "docs/tasks/OGE_READER_PRACTICE_20261213.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3f611eae99b8f085a2f8016b546be3c2e0b1a81fc81207603396b296a88ded0d",
+        "afterSha256": "322b69f3f0b45bb9811fde5b3012e26e46d0acb1bfc07d5492383fffa9a0df1b",
+        "placement": "before-head-close",
+        "sourceSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae"
+      },
+      "reason": "Link the OGE book to three practice problems per topic.",
+      "bindingScope": "One additional reader link. Navigation scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "352789d8529d9550d54b37c43899628309d15e80",
+      "sourceBaseSha": "085e54453f6065155bd460bfd584da018e36899a",
+      "task": "docs/tasks/OGE_READER_PRACTICE_20261213.md",
+      "changedPaths": [
+        "trainers/oge-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ad902c3c789bb267bc989c68b270158fc743be7d015bfca95aac4e18a25d4e50",
+        "afterSha256": "08c0a91439ae42bc3cb9cc172fb68d63820bc4708136e142a7d252666c2be10b",
+        "placement": "before-head-close",
+        "sourceSha": "352789d8529d9550d54b37c43899628309d15e80"
+      },
+      "reason": "Link the OGE book to three practice problems per topic.",
+      "bindingScope": "One additional reader link. Navigation scripts and global base unchanged."
     }
   ],
   "coverageUpdates": [
