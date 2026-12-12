@@ -233,7 +233,8 @@
    }
   });
   window.addEventListener("mathexam:bridge-diagnostic",e=>{
-   if(["hydration-timeout","hydrate-apply-failed","remote-apply-failed"].includes(e.detail?.code))
+   // The host distinguishes a local lesson with no room yet from a connection timeout.
+   if(["hydrate-apply-failed","remote-apply-failed"].includes(e.detail?.code))
     note.textContent="Не удалось синхронизировать урок. Проверьте подключение к доске.";
   });
  }
