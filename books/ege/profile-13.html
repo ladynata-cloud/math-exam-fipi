@@ -117,9 +117,66 @@ if($('pi'))$('pi').onclick=()=>{const el=$('answer');if(el.value.length<200){el.
 const pro=level==='pro', count=items.length;
 let state={index:0,work:{}};
 const validIndex=i=>Number.isInteger(i)&&i>=0&&i<count;
-let priorRaw=null,initializing=true;
+// Keep a conflicting answer in this tab only. Never promote it on reload.
+const lessonKey=lsKey, tabKey=lessonKey+':tab-draft';
+let priorRaw=null, lastEdit=null, privateCopy=false, initializing=true;
+function warnSeparate(ok){
+ const warning=$('saved');
+ warning.hidden=false;
+ warning.setAttribute('role','status');
+ const notice=ok?'Эту работу изменили в другой вкладке. Своя копия сохранена до закрытия этой вкладки.':'Эту работу изменили в другой вкладке. Запись не сохранена. Скопируйте её до обновления или закрытия.';
+ if(warning.dataset.message===notice)return;
+ warning.dataset.message=notice;
+ warning.textContent=notice+' ';
+ const open=document.createElement('button');
+ open.type='button';open.textContent='Открыть общую запись';
+ open.onclick=()=>{
+  if(!confirm('Отказаться от своей копии в этой вкладке и открыть общую запись?'))return;
+  try{sessionStorage.removeItem(tabKey)}catch(e){if(ok)return}
+  location.reload();
+ };
+ warning.append(open);
+}
+function readLocal(){
+ priorRaw=localStorage.getItem(lessonKey);
+ try{
+  const separate=sessionStorage.getItem(tabKey);
+  if(separate!==null&&JSON.parse(separate)){
+   privateCopy=true;lastEdit=separate;warnSeparate(true);return separate;
+  }
+ }catch(e){}
+ return priorRaw;
+}
+function keepSeparate(raw){
+ privateCopy=true;
+ try{sessionStorage.setItem(tabKey,raw);warnSeparate(true)}
+ catch(e){warnSeparate(false)}
+}
+function changedElsewhere(){
+ if(privateCopy||lastEdit===null)return;
+ try{if(localStorage.getItem(lessonKey)!==priorRaw)keepSeparate(lastEdit)}
+ catch(e){keepSeparate(lastEdit)}
+}
+window.addEventListener('storage',e=>{if(e.key===lessonKey||e.key===null)changedElsewhere()});
+window.addEventListener('pageshow',changedElsewhere);
+function saveLocal(raw){
+ if(initializing)return false;
+ if(raw===null){
+  if(privateCopy||localStorage.getItem(lessonKey)!==priorRaw){
+   if(lastEdit!==null)keepSeparate(lastEdit);
+   else warnSeparate(false);
+   return false;
+  }
+  localStorage.removeItem(lessonKey);priorRaw=null;lastEdit=null;return true;
+ }
+ lastEdit=raw;
+ if(privateCopy||localStorage.getItem(lessonKey)!==priorRaw){keepSeparate(raw);return false}
+ if(raw!==priorRaw)localStorage.setItem(lessonKey,raw);
+ priorRaw=raw;
+ return true;
+}
 try {
- const saved=JSON.parse((priorRaw=localStorage.getItem(lsKey)));
+ const saved=JSON.parse(readLocal());
  if(saved&&validIndex(saved.index)&&saved.work&&typeof saved.work==='object'&&!Array.isArray(saved.work)){
    state.index=saved.index;
    for(const [i,r] of Object.entries(saved.work)){
@@ -130,19 +187,6 @@ try {
    }
  }
 } catch{}
-function saveLocal(raw){
- const keyForLesson=lsKey;
- if(localStorage.getItem(keyForLesson)!==priorRaw){
-  const warning=$('saved');
-  warning.hidden=false;
-  warning.setAttribute('role','status');
-  warning.textContent='Эту работу изменили в другой вкладке. Ваша запись видна только здесь. Скопируйте её перед обновлением или закрытием страницы.';
-  return false;
- }
- if(raw!==priorRaw)localStorage.setItem(keyForLesson,raw);
- priorRaw=raw;
- return true;
-}
 function save(){try{if(initializing){localStorage.getItem(lsKey);return}if(!saveLocal(JSON.stringify(state)))return;$('saved').textContent='Запись хранится только в этом браузере.'}catch{$('saved').textContent='Память браузера недоступна. Запишите решение в тетрадь до закрытия страницы.'}}
 function angle(token){
  let x=token.toLowerCase().replace(/−/g,'-').replace(/pi/g,'π').trim();

@@ -80,26 +80,70 @@ const lessons=[
 ];
 const blank=()=>({value:'',used:false,tried:false,done:false,wrong:false}),rows=lessons.map(blank);
 let n=0,fast=2,even=false;
-let priorRaw=null;
-try{const saved=JSON.parse((priorRaw=localStorage.getItem(key))||'null');if(saved&&Array.isArray(saved.rows)){
+// Keep a conflicting answer in this tab only. Never promote it on reload.
+const lessonKey=key, tabKey=lessonKey+':tab-draft';
+let priorRaw=null, lastEdit=null, privateCopy=false, initializing=true;
+function warnSeparate(ok){
+ const warning=$('noSave');
+ warning.hidden=false;
+ warning.setAttribute('role','status');
+ const notice=ok?'Эту работу изменили в другой вкладке. Своя копия сохранена до закрытия этой вкладки.':'Эту работу изменили в другой вкладке. Запись не сохранена. Скопируйте её до обновления или закрытия.';
+ if(warning.dataset.message===notice)return;
+ warning.dataset.message=notice;
+ warning.textContent=notice+' ';
+ const open=document.createElement('button');
+ open.type='button';open.textContent='Открыть общую запись';
+ open.onclick=()=>{
+  if(!confirm('Отказаться от своей копии в этой вкладке и открыть общую запись?'))return;
+  try{sessionStorage.removeItem(tabKey)}catch(e){if(ok)return}
+  location.reload();
+ };
+ warning.append(open);
+}
+function readLocal(){
+ priorRaw=localStorage.getItem(lessonKey);
+ try{
+  const separate=sessionStorage.getItem(tabKey);
+  if(separate!==null&&JSON.parse(separate)){
+   privateCopy=true;lastEdit=separate;warnSeparate(true);return separate;
+  }
+ }catch(e){}
+ return priorRaw;
+}
+function keepSeparate(raw){
+ privateCopy=true;
+ try{sessionStorage.setItem(tabKey,raw);warnSeparate(true)}
+ catch(e){warnSeparate(false)}
+}
+function changedElsewhere(){
+ if(privateCopy||lastEdit===null)return;
+ try{if(localStorage.getItem(lessonKey)!==priorRaw)keepSeparate(lastEdit)}
+ catch(e){keepSeparate(lastEdit)}
+}
+window.addEventListener('storage',e=>{if(e.key===lessonKey||e.key===null)changedElsewhere()});
+window.addEventListener('pageshow',changedElsewhere);
+function saveLocal(raw){
+ if(initializing)return false;
+ if(raw===null){
+  if(privateCopy||localStorage.getItem(lessonKey)!==priorRaw){
+   if(lastEdit!==null)keepSeparate(lastEdit);
+   else warnSeparate(false);
+   return false;
+  }
+  localStorage.removeItem(lessonKey);priorRaw=null;lastEdit=null;return true;
+ }
+ lastEdit=raw;
+ if(privateCopy||localStorage.getItem(lessonKey)!==priorRaw){keepSeparate(raw);return false}
+ if(raw!==priorRaw)localStorage.setItem(lessonKey,raw);
+ priorRaw=raw;
+ return true;
+}
+try{const saved=JSON.parse(readLocal()||'null');if(saved&&Array.isArray(saved.rows)){
  saved.rows.slice(0,6).forEach((r,i)=>{if(!r||typeof r.value!=='string')return;Object.assign(rows[i],{value:r.value.slice(0,16),used:r.used===true,tried:r.tried===true,wrong:r.wrong===true,done:r.done===true&&valid(r.value,i)})});
  n=Number.isInteger(saved.n)&&saved.n>=0&&saved.n<6?saved.n:0;fast=[1,2,3,4].includes(saved.fast)?saved.fast:2;
  if(fast!==3) rows[2].done=false;
 }}catch{$('noSave').hidden=false}
 function valid(raw,i){return /^\d{1,7}([.,]\d{1,6})?$/.test(raw.trim())&&Number(raw.trim().replace(',','.'))===lessons[i][4]}
-function saveLocal(raw){
- const keyForLesson=key;
- if(localStorage.getItem(keyForLesson)!==priorRaw){
-  const warning=$('noSave');
-  warning.hidden=false;
-  warning.setAttribute('role','status');
-  warning.textContent='Эту работу изменили в другой вкладке. Ваша запись видна только здесь. Скопируйте её перед обновлением или закрытием страницы.';
-  return false;
- }
- if(raw!==priorRaw)localStorage.setItem(keyForLesson,raw);
- priorRaw=raw;
- return true;
-}
 function save(){try{if(!saveLocal(JSON.stringify({rows,n,fast})))return;}catch{$('noSave').hidden=false}}
 function nav(){
  $('counter').textContent='Шаг '+(n+1)+' из 6';$('score').textContent='Решено '+rows.filter(r=>r.done).length+' из 6';
@@ -154,6 +198,6 @@ $('form').onsubmit=e=>{
 };
 $('print').onclick=()=>window.print();
 $('reset').onclick=()=>{if(confirm('Очистить ответы только в этом уроке?')){rows.forEach((_,i)=>rows[i]=blank());fast=2;show(0)}};
-show(n,false);
+show(n,false);initializing=false;
 })();
 </script></body></html>

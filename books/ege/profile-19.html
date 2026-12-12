@@ -18,7 +18,7 @@ nav.route{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
 </style></head>
 <body><header class="top"><div><div class="brand">MathExam<span style="color:#9bcaff"> / lab</span></div><small>Профильный ЕГЭ · математика</small></div><button class="subtle" id="reset">Начать заново</button></header>
 <main class="wrap"><nav class="route topline" aria-label="Разделы профиля"><a href="profile.html#n19">← Профиль · №19</a><a href="https://mathexam.space/books/kurs-molodogo-egeshnika-profil.pdf#page=82">Глава на с. 82</a></nav><p id="storageNote" role="status" hidden>Браузер не сохраняет записи. Перед закрытием перенеси доказательство в тетрадь.</p><div class="eyebrow">ЕГЭ №19 · числа и их свойства · профильный уровень</div><h1>Карточки: от эксперимента к доказательству</h1><div class="statusline"><span id="progressLabel">Шаг 1 из 8</span><span id="progressCount">Пройдено 0 из 8</span></div><nav class="progress" id="progress" aria-label="Этапы урока"></nav>
-<section class="panel stage" data-stage="0"><div class="eyebrow">01 / Правила игры</div><h2 tabindex="-1">Два цвета. Две связи.</h2><p class="task">Есть непустые наборы синих и красных карточек. Все числа целые и строго больше −120. Внутри каждого цвета числа различны; между цветами совпадать могут.</p><div class="split"><div class="rule blue-bg"><h3 class="blue">Синие</h3><p>Только числа, кратные 5.</p><div class="cards"><span class="chip b">−10</span><span class="chip b">−5</span><span class="chip b">0</span><span class="chip b">5</span><span class="chip b">10</span></div><small>Количество: <b>s</b></small><div class="formula small">max = <span class="red">k</span></div></div><div class="rule red-bg"><h3 class="red">Красные</h3><p>Только чётные числа.</p><div class="cards"><span class="chip r">−4</span><span class="chip r">−2</span><span class="chip r">0</span><span class="chip r">2</span><span class="chip r">4</span></div><small>Количество: <b>k</b></small><div class="formula small">max = 2<span class="blue">s</span></div></div></div><p class="muted compact">Карточки выше — лишь примеры допустимых чисел, не готовый набор задачи.</p><div class="question"><p>Если синих карточек 7, какое наибольшее число должно быть на красной?</p><div class="choices"><button data-q="0" data-v="7">7</button><button data-q="0" data-v="14">14</button><button data-q="0" data-v="35">35</button></div><div class="feedback" id="f0" aria-live="polite"></div></div><details class="hint" open><summary>Что нужно доказать</summary><p>а) Возможен ли набор из 6 карточек? б) Может ли красных быть на 90 больше синих? в) Каково максимальное общее количество?</p></details></section>
+<section class="panel stage" data-stage="0"><div class="eyebrow">01 / Правила игры</div><h2 tabindex="-1">Два цвета. Две связи.</h2><p class="task">Есть непустые наборы синих и красных карточек. Все числа целые и строго больше −120. У каждого цвета свои числа без повторов. Между цветами совпадения разрешены.</p><p>Наибольшее синее число равно количеству красных карточек. Наибольшее красное вдвое больше количества синих.</p><div class="split"><div class="rule blue-bg"><h3 class="blue">Синие</h3><p>Только числа, кратные 5.</p><div class="cards"><span class="chip b">−10</span><span class="chip b">−5</span><span class="chip b">0</span><span class="chip b">5</span><span class="chip b">10</span></div><small>Количество: <b>s</b></small><div class="formula small">max = <span class="red">k</span></div></div><div class="rule red-bg"><h3 class="red">Красные</h3><p>Только чётные числа.</p><div class="cards"><span class="chip r">−4</span><span class="chip r">−2</span><span class="chip r">0</span><span class="chip r">2</span><span class="chip r">4</span></div><small>Количество: <b>k</b></small><div class="formula small">max = 2<span class="blue">s</span></div></div></div><p class="muted compact">Карточки выше — лишь примеры допустимых чисел, не готовый набор задачи.</p><div class="question"><p>Если синих карточек 7, какое наибольшее число должно быть на красной?</p><div class="choices"><button data-q="0" data-v="7">7</button><button data-q="0" data-v="14">14</button><button data-q="0" data-v="35">35</button></div><div class="feedback" id="f0" aria-live="polite"></div></div><details class="hint" open><summary>Что нужно доказать</summary><p>а) Возможен ли набор из 6 карточек? б) Может ли красных быть на 90 больше синих? в) Каково максимальное общее количество?</p></details></section>
 <section class="panel stage" data-stage="1"><div class="eyebrow">02 / Пункт а</div><h2 tabindex="-1">Собери настоящий набор</h2><p>Попробуем одну синюю и пять красных карточек. Нужны ровно 6 карточек. Синяя уже на столе.</p><div class="split"><div class="rule blue-bg"><h3 class="blue">Синяя: 1 из 1</h3><div class="cards"><span class="chip b">5</span></div><small>Её число совпадает с количеством красных.</small></div><div class="rule red-bg"><h3 class="red">Красные: <span id="chosenN">0</span> из 5</h3><div class="cards" id="selectedCards"><small>Пока пусто</small></div><small>Максимум должен быть равен 2 × 1 = 2.</small></div></div><div class="viz"><h3>Нажимай на карточки, чтобы положить их на стол</h3><div class="cards" id="pool"></div><small>Повторное нажатие убирает карточку. Это часть возможных чисел, а не все числа из условия.</small><div class="row" style="margin-top:12px"><button class="primary" id="checkBuild">Проверить набор</button><button id="clearBuild">Очистить</button></div><div id="f1" class="feedback" aria-live="polite"></div></div><details class="hint"><summary>Подсказка</summary><p>Выбери пять разных чётных чисел, не превышающих 2. Обязательно возьми саму двойку.</p></details><div id="proofA" class="callout gone">Одного корректного примера достаточно, чтобы ответить «да» на вопрос «может ли?».</div></section>
 <section class="panel stage" data-stage="2"><div class="eyebrow">03 / Открытие ограничения</div><h2 tabindex="-1">Сколько красных вообще поместится?</h2><p>Красные числа чётные, больше −120. Первое возможное число −118. Последнее — 2s. Изменяй количество синих и наблюдай, как растёт число доступных мест.</p><label for="redSlider">Синих s = <span id="redS" class="blue counter">12</span></label><input type="range" id="redSlider" aria-label="Количество синих карточек для подсчёта красных мест" min="1" max="50" value="12"><div class="stats"><div class="stat"><small>Первое красное</small><b class="red">−118</b></div><div class="stat"><small>Последнее красное</small><b class="red" id="redMax">24</b></div><div class="stat"><small>Возможных мест</small><b id="redCap">72</b></div></div><div class="viz"><div class="numberline"><b>−118</b><div class="line"></div><b>0</b><div class="line"></div><b id="redEnd">24</b></div><div class="legend"><span><i class="swatch r"></i>60 неположительных чисел</span><span><i class="swatch" style="background:#b62f49;border-color:#b62f49"></i>s положительных чисел</span></div><div id="redDots" class="dotgrid" aria-hidden="true"></div><small>Каждая клетка — одно доступное число. Пропуски разрешены, повторения — нет.</small></div><div class="question"><p>Как связаны количество красных k и число синих s?</p><div class="choices"><button data-q="2" data-v="eq">k = s + 60 обязательно</button><button data-q="2" data-v="le">k ≤ s + 60</button><button data-q="2" data-v="ge">k ≥ s + 60</button></div><div id="f2" class="feedback" aria-live="polite"></div></div><details class="hint"><summary>Как посчитать без перебора?</summary><p>От −118 до 0 включительно — 60 чётных чисел. От 2 до 2s — ещё s. Все места занимать необязательно.</p></details></section>
 <section class="panel stage" data-stage="3"><div class="eyebrow">04 / Пункт б</div><h2 tabindex="-1">Девяносто лишних: найдём противоречие</h2><p>Предположим, что красных на 90 больше синих. Сравним, сколько красных требуется и сколько вообще доступно.</p><label for="overSlider">Синих s = <span class="blue counter" id="overS">15</span></label><input type="range" id="overSlider" aria-label="Количество синих карточек в проверке разности" min="1" max="70" value="15"><div class="stats"><div class="stat"><small>Нужно красных</small><b id="overNeed" class="red">105</b></div><div class="stat"><small>Доступно мест</small><b id="overCap">75</b></div><div class="stat"><small>Не помещается</small><b id="overGap">30</b></div></div><div class="meter" role="img" id="overMeter" aria-label="Сравнение требуемых карточек и мест"><div class="fit" id="fitBar"></div><div class="over" id="overBar"></div></div><div class="legend"><span><i class="swatch r"></i>Помещаются</span><span><i class="swatch extra"></i>Лишние карточки</span></div><div class="question"><p>Почему это невозможно при любом s?</p><div class="choices"><button data-q="3" data-v="big">s слишком мало</button><button data-q="3" data-v="gap">90 больше 60</button><button data-q="3" data-v="test">Достаточно попробовать s = 15</button></div><div id="f3" class="feedback" aria-live="polite"></div></div><details class="hint"><summary>Запишем мысль строго</summary><p>Из условия k = s + 90, из ограничения k ≤ s + 60. Подстановка и вычитание s дают невозможное неравенство.</p></details></section>
@@ -36,8 +36,65 @@ nav.route{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
 <div class="nav"><button id="back">← Назад</button><div class="right"><span id="gateText" class="locked">Ответь на вопрос, чтобы продолжить.</span><button id="skip" class="subtle">Пропустить</button><button id="next" class="primary">Дальше →</button></div></div>
 <nav class="route" aria-label="Продолжение урока"><a href="profile.html#try19">Решить другую задачу №19</a><a href="https://mathexam.space/ege-profil/part-two/index.html#lesson/numbers-extremum">Оценка и пример в полном курсе</a><a href="https://mathexam.space/books/kurs-molodogo-egeshnika-profil.pdf#page=82">К книге · с. 82</a></nav><details class="teacher"><summary>Учителю: методика и проверка</summary><p>Пилот стандарта MathExam: короткий экран → действие ученика → видимое математическое ограничение → вопрос с обратной связью → формализация → новая задача без готового алгоритма. Шаги можно пропускать; пропуск не считается освоением. Прогресс отражает выполненные интерактивные проверки, а не экзаменационный балл.</p><p>Ключевые умения: построить пример, отличить равенство от неравенства, посчитать члены арифметической прогрессии, доказать невозможность, совместить оценки, показать достижимость. На экзамене нужен текст доказательства; симуляция его не заменяет. Красные и синие числа могут совпадать между цветами.</p><p>Для точной оценочной процедуры используйте официальные критерии демоверсии: <a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">ФИПИ, документы ЕГЭ 2027</a>. Учебное изложение условия и визуализация — самостоятельная разработка MathExam.</p><p>Технически: один автономный HTML, без внешних библиотек; цвет продублирован подписями, анимации отключаются при системной настройке уменьшения движения. Сохранение в localStorage при доступности браузерного хранилища. Серверной передачи данных нет.</p></details><p class="source">MathExam · практикум · по мотивам задания 19 утверждённой демоверсии ЕГЭ 2027 (профиль). <a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory">Источник: ФИПИ</a>. Не официальный тренажёр ФИПИ.</p></main>
 <script>
-(()=>{'use strict';const $=id=>document.getElementById(id), key='mathexam-ege19-cards-lab-v1';let saved={};let priorRaw=null;
-try{saved=JSON.parse((priorRaw=localStorage.getItem(key))||'{}')||{}}catch(e){}let idx=Number.isInteger(saved.idx)?Math.max(0,Math.min(7,saved.idx)):0,done=new Set(Array.isArray(saved.done)?saved.done.filter(x=>Number.isInteger(x)&&x>=0&&x<=7):[]), selected=new Set(Array.isArray(saved.selected)?saved.selected.filter(x=>[-10,-8,-6,-4,-2,0,2,4,6].includes(x)):[]), filled=!!saved.filled,fillTimer=null;const stages=[...document.querySelectorAll('.stage')];let helped=!!saved.helped;
+(()=>{'use strict';const $=id=>document.getElementById(id), key='mathexam-ege19-cards-lab-v1';let saved={};// Keep a conflicting answer in this tab only. Never promote it on reload.
+const lessonKey=key, tabKey=lessonKey+':tab-draft';
+let priorRaw=null, lastEdit=null, privateCopy=false, initializing=true;
+function warnSeparate(ok){
+ const warning=$('storageNote');
+ warning.hidden=false;
+ warning.setAttribute('role','status');
+ const notice=ok?'Эту работу изменили в другой вкладке. Своя копия сохранена до закрытия этой вкладки.':'Эту работу изменили в другой вкладке. Запись не сохранена. Скопируйте её до обновления или закрытия.';
+ if(warning.dataset.message===notice)return;
+ warning.dataset.message=notice;
+ warning.textContent=notice+' ';
+ const open=document.createElement('button');
+ open.type='button';open.textContent='Открыть общую запись';
+ open.onclick=()=>{
+  if(!confirm('Отказаться от своей копии в этой вкладке и открыть общую запись?'))return;
+  try{sessionStorage.removeItem(tabKey)}catch(e){if(ok)return}
+  location.reload();
+ };
+ warning.append(open);
+}
+function readLocal(){
+ priorRaw=localStorage.getItem(lessonKey);
+ try{
+  const separate=sessionStorage.getItem(tabKey);
+  if(separate!==null&&JSON.parse(separate)){
+   privateCopy=true;lastEdit=separate;warnSeparate(true);return separate;
+  }
+ }catch(e){}
+ return priorRaw;
+}
+function keepSeparate(raw){
+ privateCopy=true;
+ try{sessionStorage.setItem(tabKey,raw);warnSeparate(true)}
+ catch(e){warnSeparate(false)}
+}
+function changedElsewhere(){
+ if(privateCopy||lastEdit===null)return;
+ try{if(localStorage.getItem(lessonKey)!==priorRaw)keepSeparate(lastEdit)}
+ catch(e){keepSeparate(lastEdit)}
+}
+window.addEventListener('storage',e=>{if(e.key===lessonKey||e.key===null)changedElsewhere()});
+window.addEventListener('pageshow',changedElsewhere);
+function saveLocal(raw){
+ if(initializing)return false;
+ if(raw===null){
+  if(privateCopy||localStorage.getItem(lessonKey)!==priorRaw){
+   if(lastEdit!==null)keepSeparate(lastEdit);
+   else warnSeparate(false);
+   return false;
+  }
+  localStorage.removeItem(lessonKey);priorRaw=null;lastEdit=null;return true;
+ }
+ lastEdit=raw;
+ if(privateCopy||localStorage.getItem(lessonKey)!==priorRaw){keepSeparate(raw);return false}
+ if(raw!==priorRaw)localStorage.setItem(lessonKey,raw);
+ priorRaw=raw;
+ return true;
+}
+try{saved=JSON.parse(readLocal()||'{}')||{}}catch(e){}let idx=Number.isInteger(saved.idx)?Math.max(0,Math.min(7,saved.idx)):0,done=new Set(Array.isArray(saved.done)?saved.done.filter(x=>Number.isInteger(x)&&x>=0&&x<=7):[]), selected=new Set(Array.isArray(saved.selected)?saved.selected.filter(x=>[-10,-8,-6,-4,-2,0,2,4,6].includes(x)):[]), filled=!!saved.filled,fillTimer=null;const stages=[...document.querySelectorAll('.stage')];let helped=!!saved.helped;
 const writeBoxes=[...document.querySelectorAll('#writingCheck input')];
 const proofValues=Array.isArray(saved.checked)?saved.checked:[];
 writeBoxes.forEach((b,i)=>{b.checked=proofValues[i]===true;b.onchange=()=>{report();store()}});
@@ -51,20 +108,6 @@ function clearStep(n){
  if(n===1)$('proofA').classList.add('gone');
  if(n===7){$('transferSolution').open=false;$('transferSolution').classList.add('gone');writeBoxes.forEach(b=>b.checked=false);report()}
  refresh();store()
-}
-function saveLocal(raw){
- const keyForLesson=key;
- if(localStorage.getItem(keyForLesson)!==priorRaw){
-  const warning=$('storageNote');
-  warning.hidden=false;
-  warning.setAttribute('role','status');
-  warning.textContent='Эту работу изменили в другой вкладке. Ваша запись видна только здесь. Скопируйте её перед обновлением или закрытием страницы.';
-  return false;
- }
- if(raw===null)localStorage.removeItem(keyForLesson);
- else if(raw!==priorRaw)localStorage.setItem(keyForLesson,raw);
- priorRaw=raw;
- return true;
 }
 function store(){try{if(!saveLocal(JSON.stringify({idx,done:[...done],selected:[...selected],filled,helped,checked:writeBoxes.map(b=>b.checked),max:$('maxSInput').value,ans:$('transferInput').value,proof:$('proofText').value})))return;}catch(e){$('storageNote').hidden=false}}function feedback(n,msg,good){if(!good)clearStep(n);let el=$('f'+n);el.textContent=msg;el.className='feedback '+(good?'good':'bad');if(good){done.add(n);refresh();store();report()}}function refresh(){$('gateText').classList.remove('complete');[...$('progress').children].forEach((b,i)=>{b.className=(i===idx?'current ':'')+(done.has(i)?'done':'');if(i===idx)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});$('progressLabel').textContent=`Шаг ${idx+1} из 8`; $('progressCount').textContent=`Пройдено ${done.size} из 8`; $('back').disabled=idx===0; $('next').disabled=!done.has(idx); $('next').textContent=idx===7?'Завершить урок':'Дальше →'; $('gateText').textContent=done.has(idx)?'Шаг выполнен': 'Выполни проверку или пропусти.'; $('skip').classList.toggle('gone',done.has(idx)||idx===7);if(idx===7&&done.has(7))$('gateText').textContent='Числовой ответ верен'}function show(n,focus=true){idx=Math.max(0,Math.min(7,n));stages.forEach((s,i)=>s.classList.toggle('active',i===idx));refresh();store();if(focus){stages[idx].querySelector('h2').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}}for(let i=0;i<8;i++){let b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label',`Шаг ${i+1}`);b.addEventListener('click',()=>show(i));$('progress').append(b)}$('back').onclick=()=>show(idx-1);$('skip').onclick=()=>show(idx+1);$('next').onclick=()=>{if(idx<7)show(idx+1);else{ $('gateText').textContent=done.size===8?'Все 8 шагов выполнены!':`Выполнено ${done.size} из 8; можно вернуться к пропускам.`; $('gateText').classList.add('complete')}};$('reset').onclick=()=>{if(confirm('Сбросить ответы, заметки и прогресс этого урока?')){if(fillTimer)clearInterval(fillTimer);try{if(!saveLocal(null))return}catch(e){}location.reload()}};$('proofText').value=typeof saved.proof==='string'?saved.proof:'';$('proofText').addEventListener('input',store);
 const answers={0:['14','Верно: максимум красных равен 2 × 7 = 14.','Посмотри, какое количество нужно удвоить.'],2:['le','Верно: доступно s + 60 чисел, но можно взять не все.','Число мест ограничивает количество сверху; оставлять места пустыми можно.'],3:['gap','Верно: s + 90 ≤ s + 60 привело бы к 90 ≤ 60. Это невозможно для любого s.','Отдельный пример не доказывает невозможность. Сравни прибавки к s.'],4:['right','Верно: не больше 24 + k/5.','Отдельно посчитай неположительные числа и положительные числа, кратные 5.'],6:['exact','Верно! Есть верхняя оценка 150 и пример, где она достигнута.','Верхняя оценка уже доказана. Зачем понадобился набор?']};document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{let n=+b.dataset.q,a=answers[n];if(n===6&&!filled){feedback(n,'Сначала заполни все места и проверь построение.',false);return}document.querySelectorAll('[data-q="'+n+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));let ok=b.dataset.v===a[0];feedback(n,ok?a[1]:a[2],ok)});
@@ -83,5 +126,5 @@ if(done.has(5)&&$('maxSInput').valueAsNumber!==45)clearStep(5);
 if(done.has(6)&&!filled)clearStep(6);
 if(done.has(7)&&$('transferInput').valueAsNumber!==100)clearStep(7);
 if(done.has(7)){$('transferSolution').classList.remove('gone');$('f7').textContent=helped?'Число проверено с подсказкой.':'Число проверено.'}
-report();show(idx,false);})();
+report();show(idx,false);initializing=false;})();
 </script></body></html>

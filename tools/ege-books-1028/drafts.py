@@ -65,8 +65,54 @@ def parallel_labs(ctx, root):
             expect(a.locator('#answer')).to_have_value('103')
             expect(b.locator('#answer')).to_have_value('205')
         expect(b.locator(output)).to_contain_text('другой вкладке')
+        if name=='profile-19':
+            for _ in range(6):
+                b.locator('#skip').click()
+            b.locator('#proofText').fill('Отдельная запись второй вкладки.')
+        b.reload()
+        expect(b.locator(output)).to_contain_text('Своя копия')
+        field = '#proofText' if name=='profile-19' else '#answer'
+        expect(b.locator(field)).to_have_value('Отдельная запись второй вкладки.' if name=='profile-19' else '205')
+        b.once('dialog',lambda d:d.accept())
+        b.get_by_role('button',name='Открыть общую запись').click()
+        expect(b.locator(field)).to_have_value('Сохранить это доказательство.' if name=='profile-19' else '103')
+    # Simulate another writer committing between the read and write of our tab.
+    key='mathexam-ege19-cards-lab-v1'
+    a.locator('#proofText').fill('Оставить в первой вкладке.')
+    b.evaluate('''key=>{
+      const data=JSON.parse(localStorage.getItem(key));
+      data.proof='Запись другого окна.';
+      localStorage.setItem(key,JSON.stringify(data));
+    }''',key)
+    expect(a.locator('#storageNote')).to_contain_text('Своя копия')
+    a.reload()
+    expect(a.locator('#proofText')).to_have_value('Оставить в первой вкладке.')
+    b.reload()
+    expect(b.locator('#proofText')).to_have_value('Запись другого окна.')
     a.close()
     b.close()
+
+
+def mobile(ctx, root):
+    page=ctx.new_page()
+    page.set_viewport_size({'width':320,'height':640})
+    page.goto(root+'profile-19.html')
+    page.locator('#progress button').last.click()
+    box=page.locator('#proofText')
+    box.fill('Мой черновик с узкого экрана.')
+    box.focus()
+    # Resized viewport approximates a soft keyboard. No physical phone is claimed.
+    for h in (250,640):
+        page.set_viewport_size({'width':320,'height':h})
+        box.scroll_into_view_if_needed()
+        expect(box).to_be_in_viewport(ratio=0.95)
+        expect(box).to_have_value('Мой черновик с узкого экрана.')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        for id_ in ('progressCount','back','reset'):
+            item=page.locator('#'+id_)
+            item.scroll_into_view_if_needed()
+            expect(item).to_be_in_viewport(ratio=0.9)
+    page.close()
 
 
 def extra(page, path):
@@ -142,6 +188,7 @@ if __name__ == '__main__':
             else:
                 tabs(ctx.new_page(), ctx.new_page(), root)
                 parallel_labs(ctx, root)
+            mobile(ctx,root)
             for width in (390,1280):
                 with browser.new_context(service_workers='block',locale='ru-RU',
                                          viewport={'width':width,'height':820}) as work:
