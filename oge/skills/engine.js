@@ -404,6 +404,10 @@
   function practiceResult(q){
     var entry=progress[q.id],s=state.taskStates[q.id];
     if(!entry||!entry.successful)return "";
+    if(run()&&q.sourceId&&run().followUpFor){
+      if(!s||!hasCheckedAnswer(q,s))return "";
+      return s.helpUsed?"guided":"independent";
+    }
     if(run())return entry.independent?"independent":"guided";
     // The map keeps cumulative results. The four dots describe this pass only.
     if(!s)return "";
@@ -432,10 +436,13 @@
       title='<p><strong>'+esc(first.title)+'</strong><br>'+esc(first.id==="n11-q1"?"Найди пересечение с осью y. Проверь, растёт ли y при движении вправо.":first.hint)+'</p>';
       var family=variantFamily(first);
       var workshop=top.creative.find(function(q){return q.skillId===first.skillId&&!(progress[q.id]&&progress[q.id].successful);});
-      if(family||workshop){
-        var target=family?'data-action="variant" data-family="'+esc(family.id)+'"':'data-action="open-task" data-task="'+esc(workshop.id)+'"';
+      var retry=series.taskIndex["retry-"+first.id];
+      var choice=family||workshop||retry;
+      if(choice){
+        var target=family?'data-action="variant" data-family="'+esc(choice.id)+'"':'data-action="open-task" data-task="'+esc(choice.id)+'"';
+        var label=family?"Другой пример":workshop?"Мастерская":(progress[choice.id]||state.taskStates[choice.id]?"Повторить пример":"Другой пример");
         action='<button type="button" class="primary cursor-interaction" data-follow-up="'+esc(first.id)+'" '+target+'>'+
-          (family?"Другой пример":"Мастерская")+' · '+esc((family||workshop).title)+'</button>';
+          label+' · '+esc(choice.title)+'</button>';
       }
     }
     var link=nextTrainer(top,first||practice[practice.length-1]);
@@ -994,6 +1001,11 @@
     if(action==="open-task"||action==="variant"){
       var origin=b.dataset.followUp;
       if(action==="variant"&&!run()&&t&&state.mode==="quick"&&b.closest(".task"))origin=t.id;
+      if(origin&&action==="open-task"&&b.dataset.task==="retry-"+origin){
+        // A completed replay starts with empty controls. Keep the guidance record in progress.
+        var priorRun=state.runs["task:"+b.dataset.task];
+        if(priorRun&&priorRun.cursor===1)delete state.taskStates[b.dataset.task];
+      }
       if(action==="open-task")openTask(b.dataset.task);else openVariant(b.dataset.family,null,origin);
       if(origin&&run())run().followUpFor=origin;
       state.feedback=null;render();return;

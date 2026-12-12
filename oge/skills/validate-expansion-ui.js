@@ -262,6 +262,64 @@ test("storage-unavailable-still-allows-new-activity",()=>fixture({storageBlocked
   h.openStatic("exp-n11-probe-creative");h.solve();assert.equal(h.api.state.feedback.ok,true);
   assert(h.document.body.textContent.includes("Ответы и подсказки доступны в этой открытой вкладке."));
 }));
+const retryCards=require("./series-retry");
+test("retry-bank-covers-distinct-overview-actions",()=>{
+  assert.equal(retryCards.length,38);
+  assert.equal(new Set(retryCards.map(q=>q.sourceId)).size,38);
+  for(const q of retryCards){
+    const t=data.topics.find(top=>top.id===q.topicId);
+    assert(t.overviewTaskIds.includes(q.sourceId));
+    const source=t.quick.find(s=>s.id===q.sourceId);
+    assert.equal(q.skillId,source.skillId);assert.notEqual(q.prompt,source.prompt);
+    assert.equal(q.id,"retry-"+q.sourceId);assert.equal(q.learningMode,"quick");
+    assert(q.hint&&q.explanation&&q.title);
+    if(q.type==="choice"||q.type==="multi"){
+      const correct=q.options.filter(o=>o.correct);
+      assert(correct.length>0&&correct.length<q.options.length);
+      if(q.type==="choice")assert.equal(correct.length,1);
+    }
+    if(q.type==="match")for(const p of q.pairs)assert(p.right&&(!q.matchOptions||q.matchOptions.includes(p.right)));
+  }
+});
+for(const q of retryCards)test("first-difficulty-"+q.sourceId,()=>fixture({width:320},context=>{
+  const top=data.topics.find(t=>t.id===q.topicId);
+  let h=context.h;
+  h.select("#skill-topic",top.id);
+  finishOverview(h,top.overviewTaskIds.indexOf(q.sourceId));
+  const result=h.query(".ordinary-result").textContent;
+  assert.match(result,/Без подсказки приложения — 3/);
+  const target='.study-next [data-follow-up="'+q.sourceId+'"]';
+  assert.equal(h.query(target).dataset.task,q.id);
+  assert(h.query(".study-next a").pathname.startsWith("/trainers/"));
+  h.click(target);assert.equal(h.api.task().id,q.id);
+  assert.equal(h.api.taskState(h.api.task()).helpUsed,false);
+  assert(!h.document.querySelector('.task [data-action="next"]'));
+  if(q.type==="number"){h.click('[data-action="check"]');assert(!h.api.state.feedback.ok);}
+  h.solve();svgValid(h);
+  assert.equal(h.api.progress[q.id].independent,1);
+  h.click('.task [data-action="next"]');
+  if(top.assessment==="written-steps")assert(h.query(".written-work-note").textContent.includes("обоснованием"));
+  h.click('.completed [data-action="return"]');
+  assert.equal(h.query(".ordinary-result").textContent,result);
+  assert(!h.document.querySelector(target));assert.equal(h.api.progress[q.sourceId].independent,0);
+}));
+test("retry-help-and-return-do-not-claim-an-independent-solution",()=>fixture({},context=>{
+  let h=context.h;
+  h.select("#skill-topic","n2");finishOverview(h,1);
+  h.click('.study-next button');assert.equal(h.api.task().id,"retry-n2-q-tire-inch");
+  h.click('[data-action="hint"]');h=context.reload();
+  assert.equal(h.api.task().id,"retry-n2-q-tire-inch");
+  h.solve();h.click('.task [data-action="next"]');h.click('.completed [data-action="return"]');
+  assert.match(h.query(".study-next button").textContent,/Повторить пример/);
+  assert.equal(h.api.progress["retry-n2-q-tire-inch"].independent,0);
+  h.click(".study-next button");
+  assert.equal(h.api.taskState(h.api.task()).answer,"");
+  assert.equal(h.api.taskState(h.api.task()).helpUsed,true);
+  assert(!h.document.querySelector('.task [data-action="next"]'));
+  assert.equal(h.document.querySelectorAll(".progress-dots .done").length,0);
+  h.solve();h.click('.task [data-action="next"]');
+  assert.match(h.query(".ordinary-result").textContent,/Без подсказки приложения — 0/);
+}));
 report.status=report.failed?"failed":"passed";report.passedCases=report.passed.length;
 fs.writeFileSync(path.join(__dirname,"QA_EXPANSION_DOM.json"),JSON.stringify(report,null,2)+"\n");
 console.log(JSON.stringify({status:report.status,passed:report.passedCases,failed:report.failed}));
