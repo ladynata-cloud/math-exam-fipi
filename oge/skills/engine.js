@@ -586,7 +586,12 @@
       if(!result||!result.isConnected||!result.scrollIntoView)return;
       var graph=t&&t.id==="n11-q1"&&root.querySelector(".figure");
       if(graph&&graph.getBoundingClientRect().top<0)result.scrollIntoView({block:"end"});
-      else if(result.getBoundingClientRect().bottom>window.innerHeight)result.scrollIntoView({block:"nearest"});
+      else {
+        var bounds=result.getBoundingClientRect();
+        // Re-rendering a second attempt can move the cue above the visible area.
+        // Leave the input and the check button above the cue when space permits.
+        if(bounds.top<0||bounds.bottom>window.innerHeight)result.scrollIntoView({block:bounds.height>window.innerHeight?"start":"end"});
+      }
     });
   }
 
@@ -953,6 +958,29 @@
       }
     });
   }
+  // Called only for a complete but incorrect answer. Report one observable
+  // difference. An extra selection takes priority over an omitted one.
+  function mistakeQuestion(t,s){
+    var rows=t.diagnostics||(window.OGE_MISTAKES||{})[t.id];
+    if(!Array.isArray(rows))return "";
+    var row;
+    if(t.type==="number"||t.type==="numberline"){
+      var value=evaluate(s.answer);
+      row=rows.find(function(d){return typeof d.value==="number"&&close(d.value,value);});
+    }else if(t.type==="choice"||t.type==="multi"){
+      var extra=t.options.findIndex(function(o,i){return !o.correct&&s.selected.includes(i);});
+      var index=extra>=0?extra:t.options.findIndex(function(o,i){return o.correct&&!s.selected.includes(i);});
+      row=rows.find(function(d){return d.option===index;});
+    }else if(t.type==="match"){
+      row=rows.find(function(d){return d.pair>=0&&t.pairs[d.pair]&&String(s.matches[d.pair])!==t.pairs[d.pair].right;});
+    }else if(t.type==="order"){
+      // If the order is wrong, some adjacent pair in the required order is inverted.
+      row=rows.find(function(d){
+        return s.order.indexOf(t.answer[d.before])>s.order.indexOf(t.answer[d.before+1]);
+      });
+    }
+    return row?row.message:"";
+  }
   function check(){
     var t=task();if(!t)return;var s=ts(t),result;
     try{result=checkTask(t,s);}catch(e){state.feedback={kind:"invalid",text:e.message,ok:false};render();return;}
@@ -963,9 +991,7 @@
     else {s.helpUsed=true;pauseAfterHelp(t);}
     recordReview(t,result.ok,alreadySolved);
     var message=result.ok?(t.explanation||"Получилось."):t.hint;
-    if(!result.ok&&Array.isArray(t.diagnostics)&&t.type==="number"){
-      try{var entered=evaluate(s.answer),diagnostic=t.diagnostics.find(function(d){return typeof d.value==="number"&&close(entered,d.value);});if(diagnostic)message=diagnostic.message;}catch(_){}
-    }
+    if(!result.ok)message=mistakeQuestion(t,s)||message;
     if(t.type==="counterexample"&&result.details){
       var d=result.details[0];
       if(result.ok&&result.certified&&fmt(d.left)===fmt(d.right))message="Контрпример найден. При округлении разница не видна, но равенство нарушается. "+t.explanation;

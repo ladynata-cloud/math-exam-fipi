@@ -23,7 +23,7 @@ MODULES = (
     "series-arithmetic.js", "series-equations.js", "series-functions.js",
     "series-exam-bridges.js", "series-foundation-bridges.js", "series-practical-claims.js",
     "series-retry.js", "series-runtime.js",
-    "exam-format.js", "engine.js",
+    "exam-format.js", "mistake-questions.js", "engine.js",
 )
 
 topics = [topic for name in TOPICS
