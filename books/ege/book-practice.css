@@ -56,3 +56,13 @@ article>div,.practice-start>*{min-width:0}
  .chapter-practice table{font-size:.92em}
  .practice-start .variants button{min-width:0}
 }
+
+.first-idea summary{display:list-item;line-height:1.4;padding:.55em 0;font-size:.94em}
+.first-idea[open]{margin:.5em 0;padding:0 .72em .55em;border-left:3px solid var(--main);background:var(--paper);border-radius:4px}
+.first-idea[open] summary{font-weight:650}
+.first-idea p{margin:.4em 0 .65em}
+.first-idea .variants button{min-width:48px;min-height:48px;overflow-wrap:anywhere}
+.first-idea .variants button[aria-pressed=true]{outline:2px solid var(--main);outline-offset:1px}
+.first-idea .variants button:focus-visible{outline:3px solid #be5707;outline-offset:3px}
+.first-idea [data-idea-lesson]{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.first-idea [data-idea-lesson]::after{content:"↗";padding-left:.2em}
