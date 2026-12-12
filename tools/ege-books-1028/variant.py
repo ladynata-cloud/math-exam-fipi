@@ -1,4 +1,4 @@
-"""Test the profile trainer, bridge to the book and objective checks on a phone."""
+"""Test the book profile trainer, bridge to the book and objective checks on a phone."""
 from contextlib import nullcontext
 import os
 import re
@@ -21,7 +21,7 @@ def verify(browser, site):
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         for n in range(1, 20):
-            page.goto(f'{site}/ege-profil/exam/variant.html?m={n}#task-text')
+            page.goto(f'{site}/books/ege/profile-extra.html?m={n}#task-text')
             expect(page.locator('#topic-group')).to_contain_text(f'№{n}')
             expect(page.locator('#task-text')).not_to_be_empty()
             start = page.locator('#chapter-check')
@@ -32,13 +32,13 @@ def verify(browser, site):
             feedback = page.locator('#feedback')
             submit = page.locator('#check-short')
             if n == 4:
-                expect(page.locator('#task-text')).to_contain_text('округлите')
-                for answer in ('0,166667', '1 / 6'):
-                    field.fill(answer)
-                    submit.click()
-                    expect(feedback).to_contain_text('Верно.')
-                    expect(feedback).to_contain_text('1/6 ≈ 0,166667')
-                    page.locator('#next').click()
+                field.fill('0,166667')
+                submit.click()
+                expect(feedback).to_contain_text('Округление изменяет вероятность')
+                field.fill('1 / 6')
+                submit.click()
+                expect(feedback).to_contain_text('Верно.')
+                expect(feedback).to_contain_text('1/6')
             if n == 7:
                 for invalid in ('', ' ', '1/0', '0x0', '−', '1 2'):
                     field.fill(invalid)

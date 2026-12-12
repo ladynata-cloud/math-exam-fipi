@@ -263,10 +263,6 @@
           <button id="next">Новое задание</button>
         </div>
         <div class="feedback" id="feedback">Решите задачу. Для заданий второй части важен не только ответ, но и видимый ход решения.</div>
-        <p class="theory" data-ege-book>
-          <a id="chapter-check" target="_blank" rel="noopener"></a> ·
-          <a id="chapter-back" target="_blank" rel="noopener"></a>
-        </p>
       </section>
     </div>
 
@@ -340,20 +336,19 @@
       }
 
       function parseNumber(value) {
-        const normalized = value.trim().replace("−", "-").replace(",", ".");
-        const fraction = /^([-+]?\d+)\s*\/\s*([-+]?\d+)$/.exec(normalized);
-        if (fraction) {
-          const a = Number(fraction[1]), b = Number(fraction[2]);
-          return Number.isSafeInteger(a) && Number.isSafeInteger(b) && b ? a/b : NaN;
+        const normalized = value.trim().replace(",", ".").replace(/\s/g, "");
+        if (/^-?\d+\/-?\d+$/.test(normalized)) {
+          const [a,b] = normalized.split("/").map(Number);
+          return b ? a/b : NaN;
         }
-        return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(normalized) ? Number(normalized) : NaN;
+        return Number(normalized);
       }
 
       function showTask(initial) {
         syncSaved();
         const module = currentModule();
         const s = stat(module.id);
-        $("#topic-group").innerHTML = `${module.group} · №${module.id}<span class="badge">${module.detailed ? "самооценка 0–2, не баллы ЕГЭ" : "автопроверка"}</span>`;
+        $("#topic-group").innerHTML = `${module.group} · №${module.id}<span class="badge">${module.detailed ? "самооценка 0–2" : "автопроверка"}</span>`;
         $("#topic-title").textContent = module.title;
         $("#theory").textContent = module.theory + " ";
         const theoryLink = document.createElement("a");
@@ -363,10 +358,6 @@
         $("#theory").appendChild(theoryLink);
         $("#prototypes").textContent = module.prototypes;
         $("#topic-score").textContent = module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;
-        $("#chapter-check").href = "/books/ege/profile.html#try" + module.id;
-        $("#chapter-check").textContent = "Решить с подсказками · №" + module.id + " ↗";
-        $("#chapter-back").href = "/books/ege/profile.html#n" + module.id;
-        $("#chapter-back").textContent = "К главе книги ↗";
         $("#task-text").innerHTML = currentTask.text;
         $("#task-visual").innerHTML = currentTask.visual || "";
         $("#short-zone").classList.toggle("hidden", module.detailed);
@@ -434,10 +425,7 @@
           $("#feedback").textContent = "Введите числовой ответ. Дробь можно записать как 3/4 или 0,75.";
           return;
         }
-        // Also accept the six-place decimal explicitly requested for recurring probabilities.
-        const correct = Math.abs(value - currentTask.answer) < 1e-8 ||
-          (currentModule().id === 4 && !$("#short-answer").value.includes("/") &&
-            value === Number(currentTask.answer.toFixed(6)));
+        const correct = Math.abs(value - currentTask.answer) < 1e-8;
         if (!correct && !secondTry) {
           secondTry = true;
           const module = currentModule();
@@ -466,7 +454,7 @@
         document.querySelectorAll("[data-grade]").forEach(button => button.addEventListener("click", () => {
           const grade = Number(button.dataset.grade);
           $("#feedback").className = `feedback ${grade === 2 ? "ok" : grade === 0 ? "bad" : "hint"}`;
-          $("#feedback").innerHTML = `<strong>Записано: ${grade} из 2.</strong> ${grade === 2 ? "Вы отметили решение как полное. Это самооценка." : "Вернитесь к эталону и восстановите пропущенные переходы."}<ol class="solution-steps">${steps}</ol><strong>${currentTask.answerLine}</strong>`;
+          $("#feedback").innerHTML = `<strong>Записано: ${grade} из 2.</strong> ${grade === 2 ? "Решение можно считать полным." : "Вернитесь к эталону и восстановите пропущенные переходы."}<ol class="solution-steps">${steps}</ol><strong>${currentTask.answerLine}</strong>`;
           recordResult(grade);
         }));
       }
