@@ -60,6 +60,15 @@
 <script defer src="/oge/learning-map-view.js?v=20261117"></script>
 <link rel="stylesheet" href="/oge/course-guide.css?v=20261109">
 <script defer src="/oge/course-guide.js?v=20261109"></script>
+<style>
+    .oge-reader-page { color:#143c3b; background:#e9f4f1; padding:12px; border-radius:14px; margin:14px 0 0; max-width:32rem }
+    .oge-reader-page label { display:block; font-size:16px; font-weight:700; line-height:1.35 }
+    .oge-reader-page div { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px }
+    .oge-reader-page input, .oge-reader-page button { box-sizing:border-box; font:inherit; font-size:17px; min-height:46px; border-radius:10px; padding:7px 10px; line-height:1.2; margin:0 }
+    .oge-reader-page input[type="number"] { flex:1 1 4rem; width:4rem; min-width:0; border:1px solid #61827f; background:white; color:#122f34 }
+    .oge-reader-page button { flex:2 1 7rem; color:white; background:#10594d; border:1px solid #10594d; font-weight:700; cursor:pointer }
+    .oge-reader-page :focus-visible { outline:3px solid #ad580b; outline-offset:2px }
+</style>
 </head><body><header class="site-header">
 <div class="container">
 <a class="logo" href="/">
@@ -75,11 +84,22 @@
 </div>
 </header><main><div class="course-eyebrow"><span>MathExam · Наглядный курс</span><a href="#all-topics">Все 25 заданий ↓</a><a href="/oge/#oge-models">Рассмотреть модели ↗</a></div><h1>Подготовка к ОГЭ</h1><p class="intro">Выбери номер задания или учебную линию. Разберись, потренируйся и вернись к своему следующему шагу.</p><p><a href="/trainers/oge-written-practice.html">№24–25: письменная мастерская — от чертежа к своему решению</a></p>
 <details id="book-readers" class="oge-skill-course-entry">
-  <summary><strong>Читаете «Курс молодого ОГЭшника»?</strong> — куда перейти после главы</summary>
+  <summary><strong>Из книги ОГЭ</strong> · ввести страницу или повторить тему</summary>
   <div class="oge-skill-course-entry-inner">
-    <p>Все ссылки из книги сохраняются. Выберите номер из главы, сразу потренируйтесь, а если трудно — вернитесь к подробному уроку.</p>
-    <p><a href="/books/oge-practice/">Выбрать страницу книги и решить три задачи</a></p>
-    <p><a href="/books/oge-links.html">Точная карта ссылок из 75-страничного издания от 18 ноября 2026 года</a></p>
+    <form class="oge-reader-page" method="get" action="/books/oge-practice/">
+            <label for="oge-reader-p">Страница в Литрес · от 1 до 75</label>
+            <div>
+              <input type="hidden" name="edition" value="75">
+              <input type="hidden" name="open" value="1">
+              <input type="number" id="oge-reader-p" name="p" min="1" max="75" step="1" inputmode="numeric" placeholder="№" required>
+              <button type="submit">К задачам</button>
+            </div>
+          </form>
+    <p>Реши три задачи. Вернись в этот браузер через два дня, затем через неделю.</p>
+    <p><a href="/books/oge-practice/">Мои повторения и поиск по теме</a></p>
+    <p><a href="/books/oge-practice/?edition=79">Практика по PDF MathExam · 79 страниц</a></p>
+    <p><a href="/books/oge-links.html">Все ссылки из издания Литрес · 75 страниц</a></p>
+    <details><summary>Другие способы продолжить главу</summary>
     <ul>
       <li><a href="#all-topics">Все задания №1–25 — прямой вход в тренажёр по номеру</a></li>
       <li><a href="#practical-types">№1–5 — восемь сюжетов и входная диагностика</a></li>
@@ -90,6 +110,7 @@
       <li><a href="/trainers/oge-written-practice.html">№24–25 — письменная мастерская</a>; <a href="/exam-lab/?exam=oge">школа решения сложных задач</a></li>
     </ul>
     <p>Если самостоятельно не получается, <a href="/lessons/">можно обратиться к автору книги за помощью</a>. Все свободные тренажёры доступны без обязательной записи на занятия.</p>
+    </details>
   </div>
 </details>
 <nav class="oge-section-nav" aria-label="Выбрать раздел подготовки"><a href="#all-topics">Все 25 тем ОГЭ</a><a href="#practical-types">8 типов задач №1–5</a><a href="#math-literacy">Повторим предыдущие классы</a></nav>
@@ -278,4 +299,17 @@
   </div>
 </section>
 <!-- lesson-contacts:end -->
-<footer class="footer"><nav><a href="/">Главная</a><a href="/laboratory/">Лаборатория репетитора</a><a href="https://vk.com/mathexamspace" rel="noopener">ВКонтакте</a><a href="https://dzen.ru/mathexamspace" rel="noopener">Дзен</a><a href="mailto:nata4os@bk.ru">Написать письмо</a></nav><p>MathExam · Наталья Михайловна</p></footer></main><script>(function(){function openTarget(){var id=decodeURIComponent(location.hash.slice(1)),node=document.getElementById(id);if(node&&node.tagName==='DETAILS')node.open=true;}window.addEventListener('hashchange',openTarget);openTarget();})();</script></body></html>
+<footer class="footer"><nav><a href="/">Главная</a><a href="/laboratory/">Лаборатория репетитора</a><a href="https://vk.com/mathexamspace" rel="noopener">ВКонтакте</a><a href="https://dzen.ru/mathexamspace" rel="noopener">Дзен</a><a href="mailto:nata4os@bk.ru">Написать письмо</a></nav><p>MathExam · Наталья Михайловна</p></footer></main><script>(function(){function openTarget(){var id=decodeURIComponent(location.hash.slice(1)),node=document.getElementById(id);if(node&&node.tagName==='DETAILS')node.open=true;}window.addEventListener('hashchange',openTarget);openTarget();})();</script><script>
+(function(){
+  function showBookForm(){
+    const section=document.getElementById('book-readers');
+    if(location.hash==='#book-readers'&&section){
+      section.open=true;
+      section.scrollIntoView({block:'start'});
+    }
+  }
+  showBookForm();
+  window.addEventListener('hashchange',showBookForm);
+})();
+</script>
+</body></html>
