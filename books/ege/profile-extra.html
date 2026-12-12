@@ -261,6 +261,7 @@
           <button id="next">Новое задание</button>
         </div>
         <div class="feedback" id="feedback" role="status">Решите задачу. Для заданий второй части важен не только ответ, но и видимый ход решения.</div>
+        <p class="theory" id="book-route" data-ege-book hidden></p>
       </section>
     </div>
 
@@ -365,7 +366,7 @@ function bankSeed(seed){ __rand = mulberry32(seed >>> 0); }
             return shortTask(`Вычислите <span class="formula">log<sub>${base}</sub>${base**n} − log<sub>${base}</sub>${base**m}</span>.`, n-m, "Логарифм степени с тем же основанием равен показателю степени.", `${n} − ${m} = ${n-m}.`);
           }},
         { id: 8, group: "Краткий ответ", title: "Производная и её график", detailed: false,
-          theory: "Сначала запишите формулу производной. Только потом подставьте заданное значение аргумента.",
+          theory: "Горизонтальная касательная сама по себе ещё не доказывает экстремум. Для f(x) = x³ в нуле производная равна нулю, а функция продолжает расти. Сначала запишите формулу производной. Только потом подставьте заданное значение аргумента.",
           prototypes: "Прототипы: значение производной, касательная, знаки производной, промежутки монотонности.",
           make() {
             const a=rand(1,4), b=rand(-6,6), x0=rand(-3,4);
@@ -419,7 +420,7 @@ function bankSeed(seed){ __rand = mulberry32(seed >>> 0); }
               "Ответ: 45°.");
           }},
         { id: 15, group: "Развёрнутый ответ", title: "Неравенства", detailed: true,
-          theory: "До умножения на знаменатель нужно знать его знак. Удобнее отметить нули числителя и знаменателя на прямой и расставить знаки на интервалах.",
+          theory: "Отметьте нули числителя и знаменателя. Нули знаменателя исключите. Для остальных граничных точек проверьте, определены ли выражения и выполняется ли неравенство. Например, в √x ≥ 0 точка 0 подходит.",
           prototypes: "Прототипы: рациональные, показательные, логарифмические и комбинированные неравенства.",
           make() {
             let a=rand(-5,2), b=rand(a+2,7);
@@ -752,11 +753,28 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
         syncSaved();
         const module = currentModule();
         const s = stat(module.id);
-        $("#topic-group").innerHTML = `${module.group} · №${module.id}<span class="badge">${module.detailed ? "самооценка 0–2" : "автопроверка"}</span>`;
+        $("#topic-group").innerHTML = `${module.group} · №${module.id}<span class="badge">${module.detailed ? "самооценка 0–2, не баллы ЕГЭ" : "автопроверка"}</span>`;
         $("#topic-title").textContent = module.title;
         $("#theory").textContent = module.theory + " ";
         $("#jump").value = module.id; $("#scaffold").open=false;
         $("#topic-score").textContent = scoreText(module, s);
+        const route = $("#book-route");
+        if (window.parent === window) {
+          const check = document.createElement("a");
+          const back = document.createElement("a");
+          check.id = "chapter-check";
+          back.id = "chapter-back";
+          check.href = "/books/ege/profile.html#try" + module.id;
+          check.textContent = "Решить с подсказками · №" + module.id + " ↗";
+          back.href = "/books/ege/profile.html#n" + module.id;
+          back.textContent = "К главе книги ↗";
+          for (const link of [check, back]) {
+            link.target = "_blank";
+            link.rel = "noopener";
+          }
+          route.replaceChildren(check, " · ", back);
+          route.hidden = false;
+        }
         $("#task-text").innerHTML = currentTask.text;
         $("#task-visual").innerHTML = currentTask.visual || "";
         $("#short-zone").classList.toggle("hidden", module.detailed);
