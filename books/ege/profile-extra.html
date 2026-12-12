@@ -215,7 +215,7 @@
       <section class="card trainer"><label class="picker">Сменить номер <select id="jump"></select></label>
         <div id="variant-banner" class="variant-banner">
           <span id="variant-step">Задание 1 из 19</span>
-          <strong id="variant-score">Решено: 0</strong>
+          <strong id="variant-score">Самостоятельно 0 из 19</strong>
         </div>
         <div class="trainer-top">
           <div>
@@ -244,6 +244,7 @@
             <span class="eyebrow">Ваше развёрнутое решение</span>
             <textarea id="written-solution" placeholder="Запишите преобразования, обоснования и ответ так, как написали бы эксперту."></textarea>
           </label>
+          <label><input type="checkbox" id="on-paper"> Я уже записал решение на бумаге</label>
           <div class="actions">
             <button class="primary" id="show-model">Показать эталон и оценить</button>
           </div>
@@ -257,7 +258,7 @@
       </section>
     </div>
 
-    <p class="source">Учебные задачи MathExam. Самооценка от 0 до 2 нужна для самопроверки. Она не переводится в баллы ЕГЭ.</p>
+    <p class="source">Учебные задачи MathExam. В зачёт идут решения с первой попытки без подсказок. Для № 13–19 вы оцениваете свою запись сами. Самооценка не переводится в баллы ЕГЭ.</p>
   </main>
 
   <script>/* exam/bank.js — общий банк 19 линий экзамена.
@@ -641,8 +642,10 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
          уже записана в статистику (attempts+1, без балла): если задачу
          бросить «Новым заданием», сменой режима или закрытием вкладки,
          неудача не исчезнет и не завысит точность, от которой зависит
-         «закреплено». Решение со второй попытки добавляет только верный ответ. */
+         «закреплено». После подсказки или ошибки самостоятельный балл не начисляется. */
       let secondTry = false;
+      let assisted = false;
+      const drafts = new Map();
       const currentModule = () => modules.find(module => module.id === currentId);
       const mastered = (id) => {
         const module = modules.find(item => item.id === id);
@@ -660,7 +663,7 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
       };
 
       for(const m of modules) $("#jump").add(new Option("№ "+m.id+" · "+m.title,m.id));
-      $("#jump").onchange=()=>{ currentId=Number($("#jump").value); setMode("topic") };
+      $("#jump").onchange=()=>setMode("topic", Number($("#jump").value));
       function renderModules() {
         const root = $("#modules");
         root.innerHTML = "";
@@ -677,10 +680,7 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
           const button = document.createElement("button");
           button.className = `module${module.id === currentId ? " active" : ""}`;
           button.innerHTML = `<span class="module-number">${module.id}</span><span class="module-title">${module.title}</span><span class="module-state ${mastered(module.id) ? "done" : ""}">${mastered(module.id) ? "закреплено" : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`}</span>`;
-          button.addEventListener("click", () => {
-            currentId = module.id;
-            setMode("topic");
-          });
+          button.addEventListener("click", () => setMode("topic", module.id));
           root.append(button);
         });
       }
@@ -701,7 +701,16 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
         return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized) ? Number(normalized) : NaN;
       }
 
-      function showTask(initial) {
+      function keepDraft() {
+        const text = $("#written-solution").value;
+        const paper = $("#on-paper").checked;
+        if (currentModule().detailed && !answered && (text || paper)) {
+          drafts.set(currentId, {task: currentTask, text, paper, assisted: assisted || $("#scaffold").open,
+            comparing: $("#written-solution").disabled});
+        }
+      }
+
+      function showTask(initial, draft) {
         syncSaved();
         const module = currentModule();
         const s = stat(module.id);
@@ -709,7 +718,7 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
         $("#topic-title").textContent = module.title;
         $("#theory").textContent = module.theory + " ";
         $("#jump").value = module.id; $("#scaffold").open=false;
-        $("#topic-score").textContent = module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;
+        $("#topic-score").textContent = scoreText(module, s);
         $("#task-text").innerHTML = currentTask.text;
         $("#task-visual").innerHTML = currentTask.visual || "";
         $("#short-zone").classList.toggle("hidden", module.detailed);
@@ -717,7 +726,9 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
         $("#short-answer").value = "";
         $("#short-answer").inputMode = currentTask.exactAnswer || currentTask.answer<0 ? "text" : "decimal";
         $("#short-answer").placeholder = currentTask.exactAnswer ? "Например, 3/4" : "Введите число";
-        $("#written-solution").value = "";
+        $("#written-solution").value = draft?.text || "";
+        $("#on-paper").checked = !!draft?.paper;
+        $("#on-paper").disabled = false;
         $("#short-answer").disabled = false;
         $("#written-solution").disabled = false;
         $("#check-short").disabled = false;
@@ -729,42 +740,61 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
           : "Введите краткий ответ. Десятичную дробь можно записать через запятую.";
         answered = false;
         secondTry = false;
+        assisted = !!draft?.assisted;
         renderModules();
         renderProgress();
         persistId();
         /* при загрузке — без прокрутки: «← Курс» и заголовок остаются на экране */
         if(!initial) document.querySelector(".trainer").scrollIntoView({block:"start"});
         $("#hint").disabled=false;
+        if (draft?.comparing) showModel();
+        else if (draft) $("#feedback").textContent = "Черновик восстановлен вместе с условием." + (assisted ? " Вы уже открывали подсказку." : "");
         if(module.id===4) $("#feedback").textContent="Запишите точную дробь через косую черту. Сокращать необязательно.";
         $("#next").textContent=mode==="variant" ? (variantIndex===18?"Подвести итог":"К следующему номеру") : "Новое задание";
       }
 
-      function newTask() {
+      function updateVariant() {
+        $("#variant-score").textContent = `Самостоятельно ${variantSolved} из 19`;
+      }
+      function newTask(restore = false) {
         if (mode === "mix") {
           const pool = modules.filter(module => !mastered(module.id));
           currentId = pick(pool.length ? pool : modules).id;
         } else if (mode === "variant") {
           currentId = variantIndex + 1;
           $("#variant-step").textContent = `Задание ${variantIndex + 1} из 19`;
-          $("#variant-score").textContent = `Решено: ${variantSolved}`;
+          updateVariant();
         }
-        currentTask = currentModule().make();
-        showTask();
+        const draft = restore && mode === "topic" && drafts.get(currentId);
+        if (draft) drafts.delete(currentId);
+        currentTask = draft ? draft.task : currentModule().make();
+        showTask(false, draft);
       }
 
-      const scoreText = (module, s) => module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;
+      const scoreText = (module, s) => module.detailed
+        ? `Попыток ${s.attempts} · баллов за самостоятельные решения ${s.points}`
+        : `Самостоятельно ${s.correct} из ${s.attempts}`;
 
       /* alreadyCounted — попытка записана раньше, на первой ошибке */
       function recordResult(points, alreadyCounted) {
+        if (answered) return;
         const module = currentModule();
+        if (assisted || alreadyCounted || $("#scaffold").open) {
+          points = 0;
+          $("#feedback").append(" Решение с помощью не засчитано как самостоятельное.");
+        }
         const full = points === (module.detailed ? 2 : 1);
         const s = bumpStat(module.id, r => {
           if (!alreadyCounted) r.attempts++;
           r.points += points;
           if (full) r.correct++;
         });
-        if (full && mode === "variant") variantSolved++;
+        if (full && mode === "variant") {
+          variantSolved++;
+          updateVariant();
+        }
         answered = true; $("#hint").disabled=true;
+        $("#next").disabled = false;
         $("#short-answer").disabled = true;
         $("#written-solution").disabled = true;
         $("#check-short").disabled = true;
@@ -813,15 +843,20 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
       }
 
       function showModel() {
-        if (answered) return;
+        if (answered || $("#show-model").disabled) return;
         const draft = $("#written-solution").value.trim(); $("#hint").disabled=true;
+        if (!draft && !$("#on-paper").checked) assisted = true;
+        $("#written-solution").disabled = true;
+        $("#on-paper").disabled = true;
+        $("#show-model").disabled = true;
+        if (mode === "variant") $("#next").disabled = true;
         const steps = currentTask.model.map(step => `<li>${step}</li>`).join("");
         $("#feedback").className = "feedback hint";
         $("#feedback").innerHTML = `${draft ? "<strong>Сравните вашу запись с эталоном.</strong>" : "<strong>Эталонное решение.</strong>"}<ol class="solution-steps">${steps}</ol><strong>${currentTask.answerLine}</strong><div class="grade-row"><button data-grade="0">0 — решения нет</button><button data-grade="1">1 — идея есть</button><button class="primary" data-grade="2">2 — полное решение</button></div>`;
         document.querySelectorAll("[data-grade]").forEach(button => button.addEventListener("click", () => {
           const grade = Number(button.dataset.grade);
           $("#feedback").className = `feedback ${grade === 2 ? "ok" : grade === 0 ? "bad" : "hint"}`;
-          $("#feedback").innerHTML = `<strong>Записано: ${grade} из 2.</strong> ${grade === 2 ? "Вы отметили решение как полное." : "Вернитесь к эталону и восстановите пропущенные переходы."}<ol class="solution-steps">${steps}</ol><strong>${currentTask.answerLine}</strong>`;
+          $("#feedback").innerHTML = `<strong>Ваша оценка — ${grade} из 2.</strong> ${grade === 2 ? "Вы отметили решение как полное." : "Вернитесь к эталону и восстановите пропущенные переходы."}<ol class="solution-steps">${steps}</ol><strong>${currentTask.answerLine}</strong>`;
           recordResult(grade);
         }));
       }
@@ -835,16 +870,19 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
           }
           if (variantIndex === 18) {
             $("#feedback").className = "feedback ok";
-            $("#feedback").innerHTML = `<strong>Вариант завершён: полностью решено ${variantSolved} из 19 заданий.</strong> Для нового варианта нажмите кнопку режима ещё раз.`;
+            $("#feedback").innerHTML = `<strong>Вариант завершён. Самостоятельно решено ${variantSolved} из 19 заданий.</strong> Для нового варианта нажмите кнопку режима ещё раз.`;
             $("#next").disabled = true;
             return;
           }
           variantIndex++;
-        }
+        } else if (!answered && ($("#written-solution").value || $("#on-paper").checked) &&
+                   !confirm("Открыть новое задание и убрать текущий черновик?")) return;
         newTask();
       }
 
-      function setMode(nextMode) {
+      function setMode(nextMode, id = currentId) {
+        keepDraft();
+        currentId = id;
         mode = nextMode;
         document.querySelectorAll("[data-mode]").forEach(button => {
           const active = button.dataset.mode === mode;
@@ -856,24 +894,31 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
           variantIndex = 0;
           variantSolved = 0;
         }
-        newTask();
+        newTask(true);
       }
 
       document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
       $("#check-short").addEventListener("click", checkShort);
       $("#short-answer").addEventListener("keydown", event => { if (event.key === "Enter") checkShort(); });
       $("#show-model").addEventListener("click", showModel);
+      $("#scaffold").addEventListener("click", () => { if (!answered) assisted = true; });
+      $("#scaffold").addEventListener("toggle", () => {
+        if ($("#scaffold").open && !answered) assisted = true;
+      });
       $("#hint").addEventListener("click", () => {
+        assisted = true;
         $("#feedback").className = "feedback hint";
         $("#feedback").textContent = currentTask.hint;
       });
       $("#next").addEventListener("click", advance);
-      $("#difficulty").addEventListener("change", newTask);
+      $("#difficulty").addEventListener("change", () => { keepDraft(); newTask(true); });
       $("#reset-progress").addEventListener("click", () => {
         if (!confirm("Очистить статистику дополнительных задач? Результаты А и Б сохранятся.")) return;
+        keepDraft();
+        variantIndex = variantSolved = 0;
         Object.keys(progress).forEach(key => delete progress[key]);
         writeSaved(all => { all.progress = {}; });
-        newTask();
+        newTask(true);
       });
 
       try {

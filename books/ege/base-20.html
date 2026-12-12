@@ -123,10 +123,11 @@ lessons.forEach(([name],i)=>{const b=document.createElement('button');b.setAttri
 $('prev').onclick=()=>show(n-1);$('next').onclick=()=>{if(rows[n].done)show(n+1)};$('skip').onclick=()=>show(n+1);
 $('even').onclick=()=>{even=!even;draw()};
 $('fast').oninput=()=>{fast=+$('fast').value;rows[n].done=false;rows[n].value='';$('answer').value='';result()};
+$('help').querySelector('summary').addEventListener('click',()=>{if(!$('help').open){rows[n].used=true;save()}});
 $('help').ontoggle=()=>{if($('help').open){rows[n].used=true;save()}};
 $('answer').oninput=()=>{rows[n].value=$('answer').value;rows[n].done=false;even=false;result()};
 $('form').onsubmit=e=>{
- e.preventDefault();const r=rows[n],raw=$('answer').value.trim(),v=Number(raw.replace(',','.'));r.value=raw;
+ e.preventDefault();const r=rows[n],raw=$('answer').value.trim(),v=Number(raw.replace(',','.'));r.value=raw;if($('help').open)r.used=true;
  if(n===2&&fast!==3){$('reply').textContent='Сначала поставь на ползунке три быстрых часа. Тогда сравним две поездки.';return}
  if(!/^\d{1,7}([.,]\d{1,6})?$/.test(raw)){$('reply').textContent='Введи одно неотрицательное число без единиц измерения.';return}
  r.tried=true;r.done=valid(raw,n);if(!r.done)r.wrong=true;result();

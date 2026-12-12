@@ -656,20 +656,39 @@ select{min-width:0;flex:1;max-width:100%;text-overflow:ellipsis}button.step{min-
 <script>'use strict';
 (()=>{
 const $=s=>document.getElementById(s),data=JSON.parse($('data').textContent),N=data.length,store='mathExam:ege:profile:proof30:v1',src='../kurs-molodogo-egeshnika-profil.pdf#page=',day=86400000;
-let db={last:0,items:{}},can=true;
-try{
- let v=JSON.parse(localStorage.getItem(store));
- if(v&&v.items&&typeof v.items==='object'&&Number.isInteger(v.last)&&v.last>=0&&v.last<N)db=v;
-}catch{can=false}
+let db={last:0,items:{}},can=true,original;
+const drafts=new Map();
+function read(){
+ if(can)try{
+  const v=JSON.parse(localStorage.getItem(store));
+  if(v&&v.items&&typeof v.items==='object'&&!Array.isArray(v.items)&&Number.isInteger(v.last)&&v.last>=0&&v.last<N)return v;
+  return {last:0,items:{}};
+ }catch{can=false}
+ return db;
+}
+db=read();
 const stages=['start','warm','write','compare','extra','done'];
 const anchor=()=>data.findIndex(t=>t.n===location.hash.slice(1));
 const initial=Number(window.frameElement?.dataset.requested);
 let first=data.findIndex(rec=>rec.n===initial+'.1');
 let idx=anchor()>=0?anchor():first>=0&&!data[db.last].n.startsWith(initial+'.')?first:db.last,t,b;
+function saveInfo(){
+ $('save').textContent=drafts.has(t.n)?'Эту задачу изменили в другой вкладке. Ваш черновик останется только на этой странице до её обновления или закрытия.':
+  can?'Сохранение в этом браузере включено.':'Сохранение недоступно. Ответы останутся до закрытия страницы.';
+}
 function write(){
- db.last=idx;db.items[t.n]=b;
- if(can)try{localStorage.setItem(store,JSON.stringify(db))}catch{can=false}
- $('save').textContent=can?'Сохранение в этом браузере включено.':'Сохранение недоступно. Ответы останутся до закрытия страницы.';
+ // Copy only this task into the latest notebook. Keep competing edits separate.
+ db=read();
+ if(drafts.has(t.n)||can&&JSON.stringify(db.items[t.n])!==original){
+  drafts.set(t.n,b);
+ }else{
+  db.last=idx;db.items[t.n]=b;
+  if(can)try{
+   localStorage.setItem(store,JSON.stringify(db));
+   original=JSON.stringify(b);
+  }catch{can=false}
+ }
+ saveInfo();
 }
 function today(){return data.findIndex(q=>db.items[q.n]?.date<=Date.now()&&db.items[q.n]?.stage==='done')}
 function nav(){
@@ -685,7 +704,9 @@ function nav(){
 }
 function go(i,change=true){
  if(i<0||i>=N)return;
- idx=i;t=data[idx];b=db.items[t.n]||{};
+ db=read();idx=i;t=data[idx];
+ original=JSON.stringify(db.items[t.n]);
+ b=drafts.get(t.n)||db.items[t.n]||{};
  if(!stages.includes(b.stage))b={stage:'start'};
 
  $('select').value=i;
@@ -756,11 +777,12 @@ function show(toAction=true){
   }
  }
  if(s==='compare'){
-  const check=()=>{$('transfer').disabled=!($('p1').checked&&$('p2').checked);b.p1=$('p1').checked;b.p2=$('p2').checked;write()};
+  const check=event=>{$('transfer').disabled=!($('p1').checked&&$('p2').checked);if(event){b.p1=$('p1').checked;b.p2=$('p2').checked;write()}};
   $('p1').checked=!!b.p1;$('p2').checked=!!b.p2;$('p1').onchange=check;$('p2').onchange=check;check();
  }
  act('paper',()=>{b.p1=b.p2=false;stage('write')});act('compare',()=>stage('compare'));act('help',()=>stage('warm'));act('back',()=>stage('start'));act('transfer',()=>stage('extra'));act('retry',()=>{b={stage:'start'};goFresh()});act('forward',()=>go((idx+1)%N));
- write();nav();
+ if(toAction)write();else saveInfo();
+ nav();
  if(toAction){a.focus({preventScroll:true});if(window.innerWidth<=800||a.getBoundingClientRect().top<0)a.scrollIntoView({block:'start'})}
 }
 function goFresh(){write();go(idx)}
@@ -787,7 +809,12 @@ function lab(){
 }
 for(let i=0;i<N;i++)$('select').add(new Option(data[i].n,i));
 $('select').onchange=()=>go(+$('select').value);
-act('prev',()=>go(idx-1));act('next',()=>go(idx+1));act('due',()=>{let i=today();if(i!==-1){db.items[data[i].n]={stage:'start'};go(i)}});
+act('prev',()=>go(idx-1));act('next',()=>go(idx+1));act('due',()=>{
+ db=read();const i=today();
+ if(i<0){nav();return}
+ go(i);
+ if(b.stage==='done'&&b.date<=Date.now()){b={stage:'start'};goFresh()}
+});
 window.addEventListener('hashchange',()=>{if(anchor()>=0)go(anchor(),false)});
 go(idx,false);
 })();

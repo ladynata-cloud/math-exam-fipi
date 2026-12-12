@@ -69,3 +69,42 @@
     input.focus();
   });
 })();
+
+(() => {
+  const form = document.getElementById('div-form');
+  if (!form) return;
+  const digit = document.getElementById('div-digit');
+  const note = document.getElementById('div-note');
+  const more = document.getElementById('div-more');
+  const steps = [
+    [51,17,'Первая цифра частного','Вычитаем 51. Остаток равен нулю.'],
+    [2,17,'Снесли двойку. Какую цифру запишем теперь?','Двойка меньше 17. На месте десятков нужен ноль.'],
+    [24,17,'Снесли четвёрку. Сколько раз 17 помещается в 24?','Получили 301 с остатком 7. Проверьте, что 17 · 301 + 7 = 5124.'],
+    [265,38,'Новый пример. 265 разделим на 38. Какое целое частное получится?','38 · 6 = 228, а 38 · 7 = 266. Не хватает всего единицы. Остаток 37 меньше 38.']
+  ];
+  let n = 0;
+  form.hidden = false;
+  digit.oninput = () => { note.textContent = ''; more.hidden = true; };
+  form.onsubmit = event => {
+    event.preventDefault();
+    more.hidden = true;
+    if (!/^[0-9]$/.test(digit.value)) {
+      note.textContent = 'Нужна одна цифра от 0 до 9.';
+      return;
+    }
+    const [value,d,,why] = steps[n], c = Number(digit.value);
+    if (d*c > value) note.textContent = d+' · '+c+' = '+d*c+'. Больше, чем '+value+'. Попробуйте цифру поменьше.';
+    else if (d*(c+1) <= value) note.textContent = 'Остаётся '+(value-d*c)+'. Поместится ещё хотя бы один раз.';
+    else {
+      note.textContent = 'Верно. '+why;
+      more.hidden = n === steps.length-1;
+      more.textContent = n === 2 ? 'Проверить себя на другом примере' : 'Следующий шаг';
+    }
+  };
+  more.onclick = () => {
+    form.querySelector('label').textContent = steps[++n][2];
+    more.hidden = true;
+    digit.value = note.textContent = '';
+    digit.focus();
+  };
+})();

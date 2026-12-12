@@ -1,0 +1,118 @@
+"""Local Playwright checks for competing tabs, written drafts and practice scores."""
+import os
+
+from playwright.sync_api import expect, sync_playwright
+from practice import server
+
+
+def tabs(a, b, path):
+    notebook = path + 'profile-notebook.html'
+    key = 'mathExam:ege:profile:proof30:v1'
+    a.goto(notebook + '#14.1')
+    b.goto(notebook + '#19.1')
+    assert a.evaluate('k=>localStorage.getItem(k)', key) is None
+    a.locator('#answer').fill('141')
+    b.locator('#answer').fill('191')
+    a.locator('#answer').fill('142')
+    items = a.evaluate('k=>JSON.parse(localStorage.getItem(k)).items', key)
+    assert [items[n]['ans'] for n in ('14.1', '19.1')] == ['142', '191']
+    b.goto(notebook + '#14.1')
+    expect(b.locator('#answer')).to_have_value('142')
+    a.locator('#answer').fill('143')
+    b.locator('#answer').fill('144')
+    expect(b.locator('#save')).to_contain_text('другой вкладке')
+    b.goto(notebook + '#19.1')
+    expect(b.locator('#answer')).to_have_value('191')
+    b.goto(notebook + '#14.1')
+    expect(b.locator('#answer')).to_have_value('144')
+    a.reload()
+    expect(a.locator('#answer')).to_have_value('143')
+
+    for level in ('base', 'profile'):
+        guide = path + level + '.html'
+        a.goto(guide + '#try1')
+        b.goto(guide + '#try2')
+        a.locator('#work-value').fill('111')
+        b.goto(guide + '#try1')
+        expect(b.locator('#work-value')).to_have_value('111')
+        a.locator('#work-value').fill('112')
+        b.locator('#work-value').fill('113')
+        expect(b.locator('#work .storage')).to_contain_text('другой вкладке')
+        b.locator('#work .other-bank').click()
+        b.locator('#work .other-bank').click()
+        expect(b.locator('#work-value')).to_have_value('113')
+        a.reload()
+        expect(a.locator('#work-value')).to_have_value('112')
+
+
+def extra(page, path):
+    page.goto(path + 'profile-extra.html?m=14')
+    get = page.locator
+    task = get('#task-text').inner_html()
+    get('#written-solution').fill('Запись 14')
+    get('#hint').click()
+    get('#jump').select_option('19')
+    get('#written-solution').fill('Запись 19')
+    get('#jump').select_option('14')
+    expect(get('#written-solution')).to_have_value('Запись 14')
+    assert get('#task-text').inner_html() == task
+    get('#show-model').click()
+    get('[data-grade="2"]').click()
+    expect(get('#topic-score')).to_have_text('Попыток 1 · баллов за самостоятельные решения 0')
+    get('#jump').select_option('19')
+    expect(get('#written-solution')).to_have_value('Запись 19')
+
+    def solve_short():
+        get('#short-answer').fill(page.evaluate('currentTask.exactAnswer || fmt(currentTask.answer)'))
+        get('#check-short').click()
+
+    get('[data-mode="variant"]').click()
+    solve_short()
+    get('#next').click()
+    expect(get('#variant-score')).to_have_text('Самостоятельно 1 из 19')
+    page.once('dialog', lambda dialog: dialog.accept())
+    get('#reset-progress').click()
+    expect(get('#variant-step')).to_have_text('Задание 1 из 19')
+    expect(get('#variant-score')).to_have_text('Самостоятельно 0 из 19')
+    for n in range(1, 20):
+        if n == 1:
+            get('#hint').click()
+        elif n == 2:
+            get('#short-answer').fill('99999999')
+            get('#check-short').click()
+        elif n == 3:
+            get('#scaffold summary').click()
+            get('#scaffold summary').click()
+        if n <= 12:
+            solve_short()
+        else:
+            if n != 13:
+                get('#on-paper').check()
+            get('#show-model').click()
+            get('[data-grade="2"]').click()
+        if n in (1, 2, 3, 13):
+            expect(get('#feedback')).to_contain_text('не засчитано')
+        get('#next').click()
+    expect(get('#feedback')).to_contain_text('Самостоятельно решено 15 из 19')
+    expect(get('#next')).to_be_disabled()
+
+
+if __name__ == '__main__':
+    with server() as site, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+        for blocked in (False, True):
+            ctx = browser.new_context(service_workers='block', locale='ru-RU')
+            ctx.set_default_timeout(5000)
+            ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(site + '/') else r.abort())
+            errors = []
+            ctx.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
+            root = site + '/books/ege/'
+            if blocked:
+                ctx.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error('blocked')}})")
+            else:
+                tabs(ctx.new_page(), ctx.new_page(), root)
+            extra(ctx.new_page(), root)
+            assert not errors, errors
+            ctx.close()
+        browser.close()
+    print('Two tabs, drafts, assisted answers and variant reset OK')

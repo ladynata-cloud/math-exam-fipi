@@ -65,14 +65,21 @@
   const now = () => Date.now();
   const interval = 3 * 86400000;
   const saved=[new Map(),new Map()]; let memory=saved[bank];
+  const original=new Map(), drafts=new Set();
   const choices = [];
   const names = ['Первая попытка', 'Другая задача', 'Повторение'];
   let persistent = true;
-  const get = (number,index=bank) => { const memory=saved[index],prefix=prefixes[index];
-    if (!memory.has(number)) {
-      let v;
-      try { v = JSON.parse(localStorage.getItem(prefix + number)); }
-      catch { persistent = false; }
+  const get = (number,index=bank,refresh=false) => {
+    const memory=saved[index],key=prefixes[index]+number;
+    if (!memory.has(number) || (refresh && persistent && !drafts.has(key))) {
+      let raw,v;
+      try { raw = localStorage.getItem(key); }
+      catch {
+        persistent = false;
+        if (memory.has(number)) return memory.get(number);
+      }
+      original.set(key,raw);
+      try { v=JSON.parse(raw); } catch {}
       const valid = v && [0,1,2].includes(v.step) && typeof v.correct === 'boolean'
         && typeof v.input === 'string' && v.input.length <= 26 && ['','yes','no'].includes(v.paper)
         && Array.isArray(v.record) && v.record.length === 3
@@ -109,13 +116,23 @@
     return b;
   }
   function save() {
-    const s = get(number);
-    try {
-      localStorage.setItem(prefix + number, JSON.stringify(s));
-      localStorage.setItem(prefix + 'last', String(number));
+    const key=prefix+number;
+    if (persistent && !drafts.has(key)) try {
+      if (localStorage.getItem(key)!==original.get(key)) {
+        drafts.add(key);
+      } else {
+        const value=JSON.stringify(get(number));
+        localStorage.setItem(key,value);
+        original.set(key,value);
+        localStorage.setItem(prefix+'last',String(number));
+      }
     } catch { persistent = false; }
+    showProgress();
+  }
+  function showProgress() {
     last = number;
-    storage.textContent = persistent ? 'Результат хранится только в этом браузере.' : 'Хранилище недоступно. Прогресс сохранится до закрытия или обновления страницы.';
+    storage.textContent = drafts.has(prefix+number) ? 'Эту попытку изменили в другой вкладке. Ваш черновик останется только на этой странице до её обновления или закрытия.' :
+      persistent ? 'Результат хранится только в этом браузере.' : 'Хранилище недоступно. Прогресс сохранится до закрытия или обновления страницы.';
     summary();
   }
   function norm(raw) {
@@ -186,8 +203,9 @@
     const qo=queue(1-bank);
     va.setAttribute('aria-pressed',String(bank===0));vb.setAttribute('aria-pressed',String(bank===1));
     const total=chapters.reduce((t,_,i)=>t+Number(!!get(i+1).record[1]),0);
+    const alone=chapters.reduce((t,_,i)=>t+Number(get(i+1).record[1].startsWith('без подсказки')),0);
     const done=chapters.reduce((t,_,i)=>t+Number(!!get(i+1).record[2]),0);
-    badge.textContent='Вариант '+letter(bank)+' · решено новых задач '+total+' из '+tasks.length+' · повторено через три дня или позже '+done;
+    badge.textContent='Вариант '+letter(bank)+' · новых задач пройдено '+total+' из '+tasks.length+', из них самостоятельно '+alone+' · повторено через три дня или позже '+done;
     otherDue.hidden=!qo.length;otherDue.textContent='Повторить вариант '+letter(1-bank)+' · '+qo.length;
     chapters.forEach((article,i)=>{const btn=article.querySelector('[data-try]');
       btn.textContent='Проверить себя · '+letter(bank);
@@ -214,12 +232,13 @@
     const explicit = /^#practice-[ab]-/.test(location.hash);
     const hash = explicit ? '#practice-' + (bank ? 'b' : 'a') + '-' + n : '#try' + n;
     route(hash, section.hidden && !/^#(?:try|practice-)/.test(location.hash));
-    const s=get(n);
+    const s=get(n,bank,true);
     if(s.step===2 && s.early && s.due && now()>=s.due){
       Object.assign(s,{early:false, prior:true, correct:false, hints:false, retry:false, shown:false, input:''});
+      save();
     }
     if (step === 2 && s.due && !s.record[2] && s.step!==2) next(2);
-    else { section.hidden=false;save();draw(); }
+    else { section.hidden=false;showProgress();draw(); }
   }
   function next(step) {
     const s = get(number);
