@@ -71,6 +71,8 @@ if(d<R&&d>0){
  a+=text((cx+xx)/2,cy-12,research?`r = R = ${fmt(R)}`:'r = R','#176b52',14,'middle');
  a+=text(cx+9,cy-29,'H = O','#9b5819',14);
 }else if(d===R){
+ // Research establishes the tangent-radius right angle; do not reveal the practice answer.
+ if(research){const corner=Math.min(10,R*scale/3);a+=`<path data-right-angle="tangent" d="M${cx} ${y+corner}h${corner}v-${corner}" fill="none" stroke="#9b5819" stroke-width="1.5"/>`;}
  a+=dot(cx,y,'#2465a7')+text(cx+10,y-8,'A','#2465a7',14);
  a+=text(cx+12,(cy+y)/2+12,`R = ${fmt(R)}`,'#176b52',14);
 }else{

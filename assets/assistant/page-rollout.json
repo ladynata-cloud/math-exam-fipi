@@ -4,8 +4,8 @@
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
-    "total": 696,
-    "covered": 694,
+    "total": 632,
+    "covered": 630,
     "excluded": {
       "/school/peterson6/": "Existing dedicated task-aware helper; no competing launcher.",
       "/oge/skills/": "Existing dedicated task-aware helper; no competing launcher."
@@ -320,12 +320,6 @@
       "afterSha256": "2b64087a1659d4c953b21f0ca61298f84b3af0e34f3f525d07b57a2587d4a4cc",
       "placement": "before-head-close"
     },
-    "ege-profil/azbuka-metodov/index.html": {
-      "beforeSha256": "53b7c1305538b0f148d95fb411effe7b5d6f73d0654fd5dfc1ce2992004c1eb1",
-      "afterSha256": "f60ad3c28ced309050ac314843a18544a3a5edf2ae59e092ff6d3e8337f3baec",
-      "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
-    },
     "ege-profil/circle/index.html": {
       "beforeSha256": "c45266a8cdb19f9742ad8cfa4afc527a6e688bf21a1050188485560ea80f0c63",
       "afterSha256": "52e7841dea7220da5ef15b0b4fe02f51922ed70904a9c132281addf028d24088",
@@ -527,18 +521,6 @@
       "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
       "afterSha256": "47399e548333733b45702970a7fc8b74e40c0285164dfefc414463295dd25d80",
       "placement": "before-head-close"
-    },
-    "equations/linear-pilot/index.html": {
-      "beforeSha256": "88ef56aa219afe810f8d044e107774254db04a0754b4bf3d1622b6122869cd91",
-      "afterSha256": "443870755a038c7fb63a2ec2edd70cb001db9459fb55d45c109ff9b363c8ff8d",
-      "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
-    },
-    "foundations/fraction-studio.html": {
-      "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
-      "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
-      "placement": "before-head-close",
-      "sourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4"
     },
     "geometry-course/atlas/angle-locus.html": {
       "beforeSha256": "825613b4b36017e9e358d3993a1ee0a93e060e95b8ced27b808257b7ed1eb688",
@@ -2299,12 +2281,6 @@
       "afterSha256": "6d40a988fc69fc97d70968e584025547327c374117d860deae75d60cdc471efe",
       "placement": "before-head-close"
     },
-    "school/nelin/index.html": {
-      "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
-      "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
-      "placement": "before-head-close",
-      "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
-    },
     "school/nikolsky10/index.html": {
       "beforeSha256": "33ab3944f2afdd334b95f73505553dc1f9db4e9b4bc177faea3b21f3987f10e4",
       "afterSha256": "bc330f92389122e08389305e6262be0870aca1afa189cce7836f7d16d97f16cd",
@@ -2316,12 +2292,6 @@
       "afterSha256": "281374e1aa874a1be4e4d91973d9084a1b5a62bef2015e23f7a688c0d11cb17e",
       "placement": "before-head-close",
       "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
-    },
-    "school/peterson6/textbook/index.html": {
-      "beforeSha256": "e873770fc21511f91d19ef3b3b743abf7e13afbb4031c742b134985824c31a8e",
-      "afterSha256": "648fa8e61b24d4224c930a2356e47b21ca79b02bcdde77bcc7b469657775f4f5",
-      "placement": "before-head-close",
-      "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -2354,12 +2324,6 @@
       "afterSha256": "b429fb8e5b561687f4154f3ebed8a2c3be8d4a8d03383cd37071268de9bc8555",
       "placement": "before-head-close",
       "sourceSha": "aac716122960ca981208eeeea4199f8666e8fa24"
-    },
-    "stereo-course/literacy/index.html": {
-      "beforeSha256": "8f2cc6c0a23dc3990847e586ed02af1af76d91fdbe3fb9dda37a6f99f4ea1268",
-      "afterSha256": "3bef5da61c57d512b483dad6bfdb27289e828350a25f4b9ad97caaf5a20904e4",
-      "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "stereo-course/merzlyak-10-base/index.html": {
       "beforeSha256": "5ec4467e0bffdc283921d9bc2aac8449f549474b77be4f7fbba7d29289758cfb",
@@ -2394,12 +2358,6 @@
       "afterSha256": "8e4637a7cb9c56ac85c9ed0fa4f041495ea833c7b4b4d0384329c872628ebccf",
       "placement": "before-head-close",
       "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
-    },
-    "topics/metod-arzhenikova/index.html": {
-      "placement": "before-head-close",
-      "beforeSha256": "af5ee30887c654f7c310672d671c1aa35a204292aec7e2f522b1acec06a2e23e",
-      "afterSha256": "d930cd7c99548e1fef75f664f5d3262aa995a1256068492828cd748c7b6cbeca",
-      "sourceSha": "2a0a4813b45e9eb394cf5d82d4624ba4b3753440"
     },
     "topics/obyknovennye-drobi/index.html": {
       "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
@@ -2454,48 +2412,6 @@
       "beforeSha256": "a0a058aaa8135692bf73c5174901943585327ee789139eb755ef7ecbe1643323",
       "afterSha256": "9351681c8d208c2a68e08443e7b788fbe4223cc96b67f0d450d42933e182e929",
       "placement": "before-head-close"
-    },
-    "trainers/college-stereometry/index.html": {
-      "beforeSha256": "a7bdb6cceefbf0938933d77844ea7b08c0ad17ee98c4f473228faf72794e92b2",
-      "afterSha256": "ed4c3451c52cd679a0947e111ce2eabe3b97cd4b80ca184682a99a1c0872d717",
-      "placement": "before-head-close",
-      "sourceSha": "0b8e3af50f3df726cc0ee41340387cf8d4083573"
-    },
-    "trainers/college-stereometry/lessons/index.html": {
-      "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
-      "afterSha256": "7e400059607ee1a2a706c0f4c29b4b6576ae1e5c4421352adec294d597e8befe",
-      "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
-    },
-    "trainers/college-stereometry/polyhedra-sections/index.html": {
-      "beforeSha256": "02ba5ea30a0a2fcad229cfb3275a294d2ecca923c3523978338b30b491fd40e1",
-      "afterSha256": "1d12911ed5e4e2aa43bb81a9932a7b268ccd7de15c01bbf450376f88c858ab6b",
-      "placement": "before-head-close",
-      "sourceSha": "2fc93633c9818d9a07c0aa9550fb945e0d7cbdb3"
-    },
-    "trainers/college-stereometry/pyramids/index.html": {
-      "beforeSha256": "582b09f943f1038c473e9aaff900abc448c58c1951f0a3d08f8b8d3d25fbbdd9",
-      "afterSha256": "464e83d3e421bff154cf005b14d0b2a2f8ea7f660f7a5270043e65bcef7752ba",
-      "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
-    },
-    "trainers/college-stereometry/solids-of-revolution/index.html": {
-      "beforeSha256": "a4b705e0ac4510b8307fd1d1ce3c1977bcb705aff26ac5a64adb4e219f28a97b",
-      "afterSha256": "17074569074bef943214987228bfbf4138bc1968ed0fbdf7af216a904403a7ec",
-      "placement": "before-head-close",
-      "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
-    },
-    "trainers/college-stereometry/sphere/index.html": {
-      "beforeSha256": "bc19b7698242a6cf5e7f9ab7f164714e5f101298c34a54966ce6319498e74167",
-      "afterSha256": "cdcd297d7d00fd2cbc4b5994ee9d0faf3184aa868d1297fa0697907ffa51c871",
-      "placement": "before-head-close",
-      "sourceSha": "0b8e3af50f3df726cc0ee41340387cf8d4083573"
-    },
-    "trainers/college-vectors/index.html": {
-      "beforeSha256": "790afa323870394c23ba16706d91b3dc71aa956d5f092ee7ff605cbbdf3c02bf",
-      "afterSha256": "85ec3913794c0a827bd3146898db3750a031b55a3a969f676d60b25109c4f3da",
-      "placement": "before-head-close",
-      "sourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b"
     },
     "trainers/credit-differential-payment-trainer.html": {
       "beforeSha256": "ee9c8d56da6119137b94a880132ec8ac8ed202a3129485b3f8fc929010b3c783",
@@ -2633,12 +2549,6 @@
       "beforeSha256": "0e577b7fbf4e58c33fbea7fd096c21cb6241c1096560d2c50138d8bb1558ffa3",
       "afterSha256": "7bf07c3c871c7809386aefdfe2e2a048e04dc79a003e2557352cc72e3af227a3",
       "placement": "before-head-close"
-    },
-    "trainers/geometry-7/control-work.html": {
-      "beforeSha256": "674e2d5f2ec19d1659e27b976c3850d2c3d639094c610d3b64d647e8fe6096f7",
-      "afterSha256": "73763cbc2034be3946408497a6ae07ee098f37418e7db832f70f807e034396a4",
-      "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/grade6-nod.html": {
       "beforeSha256": "6d7bc6d2adfea285445d390d8f9b536a00d6235ffbb26fa7b247806a2f9594f8",
@@ -2852,12 +2762,6 @@
       "afterSha256": "0c4175d418a70db099430ec14c17da44ec0375d00e8678ae3de9e45f6b5f8dd6",
       "placement": "before-head-close",
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
-    },
-    "trainers/oge-basics/multiplication-division/arzhenikov-map.html": {
-      "beforeSha256": "2b58a7a8e4560aa5f094514f917e23384fa332bc41767f07f8ce613a2a7b1ab0",
-      "afterSha256": "e4e43301afef71e08c7bedca1e94207abd77cd6991c52aea88886afa806fac78",
-      "placement": "before-head-close",
-      "sourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4"
     },
     "trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html": {
       "beforeSha256": "81ab8bd006a53230d363c554a4d7b3e124d90650df993afce985ebee395260d5",
@@ -3317,22 +3221,10 @@
       "placement": "before-head-close",
       "sourceSha": "e97445d1ee23263570201a0a19dc5b78e5e231eb"
     },
-    "trainers/peterson6-workshop/index.html": {
-      "beforeSha256": "aff5a4686e3a522eb30af65b8e89b325a77ea2798f61c203c7ca06a2755d2aea",
-      "afterSha256": "a30b427437cbdde7f3ea4f161886122b127f6f3c5e43662712e1d0a90607d534",
-      "placement": "before-head-close",
-      "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
-    },
     "trainers/pitosha-python-trainer.html": {
       "beforeSha256": "c3150abeab1eac826643cfe6cd45df4bd0c15ccf936e21be495ccb3d16c59b17",
       "afterSha256": "3c42b540b1c3e7dd8209c3ce229eabcc0e89edae7829602bc1bef5a870476a11",
       "placement": "before-head-close"
-    },
-    "trainers/practice-topics/index.html": {
-      "beforeSha256": "383ab0b95ae181aff973866c181d555e4f27bac17a4c038ca1be4b464556d72c",
-      "afterSha256": "0503f230444fede8098f53d5b1fa8e5c6dfc979b080f97da341d94f32c0924cf",
-      "placement": "before-head-close",
-      "sourceSha": "99a6630d5d60321a5ce9abba3b009872fc1a544b"
     },
     "trainers/quadratic-inequalities-lab.html": {
       "beforeSha256": "9eafbf360be7c60395a187c8283b7ad266b5e980aa090c347f535380a37be3a7",
@@ -3410,12 +3302,6 @@
       "afterSha256": "a4f9495788caaccab339b08b437c5bd77aad8ecba5270d7c17aa4826455ad007",
       "placement": "before-head-close"
     },
-    "trainers/vilenkin6-percent/index.html": {
-      "beforeSha256": "07a7f39fcffc8291884708fb8524fc8637a257d88b3d534e73b6a9cd88446b82",
-      "afterSha256": "6ee5a47b7e97309cdb033c24fd13e49a85d11c41dbb44f8f62a5d3df4422413f",
-      "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
-    },
     "trainers/vpr-math/index.html": {
       "beforeSha256": "7c4a84a67fbc94ce93dd5a85ac034725e8e1dd598e40c04f341001f5a915a70c",
       "afterSha256": "8aaf421fa5f56d2dc89bd17359a311ef16fb06f9f0c3196ed6bc89313b886ef7",
@@ -3435,6 +3321,114 @@
       "beforeSha256": "f82ba87a274389caec5dd1aa3675a5f7ceb6ce85f55b879fd5804e6dc915f695",
       "afterSha256": "6413e920dcea07042764ffee5dac811f81f5f0093860aef7c21094476113f6aa",
       "placement": "before-body-close"
+    },
+    "ege-profil/azbuka-metodov/index.html": {
+      "beforeSha256": "53b7c1305538b0f148d95fb411effe7b5d6f73d0654fd5dfc1ce2992004c1eb1",
+      "afterSha256": "f60ad3c28ced309050ac314843a18544a3a5edf2ae59e092ff6d3e8337f3baec",
+      "placement": "before-head-close",
+      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+    },
+    "equations/linear-pilot/index.html": {
+      "beforeSha256": "88ef56aa219afe810f8d044e107774254db04a0754b4bf3d1622b6122869cd91",
+      "afterSha256": "443870755a038c7fb63a2ec2edd70cb001db9459fb55d45c109ff9b363c8ff8d",
+      "placement": "before-head-close",
+      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+    },
+    "stereo-course/literacy/index.html": {
+      "beforeSha256": "8f2cc6c0a23dc3990847e586ed02af1af76d91fdbe3fb9dda37a6f99f4ea1268",
+      "afterSha256": "3bef5da61c57d512b483dad6bfdb27289e828350a25f4b9ad97caaf5a20904e4",
+      "placement": "before-head-close",
+      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+    },
+    "trainers/college-stereometry/index.html": {
+      "beforeSha256": "24944fd716f3906c032e062d9d0f6fc63b5f7d0c0e6b0def42ed01d2ece298ec",
+      "afterSha256": "6f9f255936b44bff4ae643f9f5b8dfd6cffbfc2e875dde9294d13402bf79af34",
+      "placement": "before-head-close",
+      "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
+    },
+    "trainers/college-stereometry/lessons/index.html": {
+      "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
+      "afterSha256": "7e400059607ee1a2a706c0f4c29b4b6576ae1e5c4421352adec294d597e8befe",
+      "placement": "before-head-close",
+      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+    },
+    "trainers/college-stereometry/pyramids/index.html": {
+      "beforeSha256": "582b09f943f1038c473e9aaff900abc448c58c1951f0a3d08f8b8d3d25fbbdd9",
+      "afterSha256": "464e83d3e421bff154cf005b14d0b2a2f8ea7f660f7a5270043e65bcef7752ba",
+      "placement": "before-head-close",
+      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+    },
+    "trainers/geometry-7/control-work.html": {
+      "beforeSha256": "674e2d5f2ec19d1659e27b976c3850d2c3d639094c610d3b64d647e8fe6096f7",
+      "afterSha256": "73763cbc2034be3946408497a6ae07ee098f37418e7db832f70f807e034396a4",
+      "placement": "before-head-close",
+      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+    },
+    "trainers/oge-basics/multiplication-division/arzhenikov-map.html": {
+      "beforeSha256": "2b58a7a8e4560aa5f094514f917e23384fa332bc41767f07f8ce613a2a7b1ab0",
+      "afterSha256": "e4e43301afef71e08c7bedca1e94207abd77cd6991c52aea88886afa806fac78",
+      "placement": "before-head-close",
+      "sourceSha": "2a5b85523dc89e734f77443685b7a3f0a530fab4"
+    },
+    "trainers/practice-topics/index.html": {
+      "beforeSha256": "383ab0b95ae181aff973866c181d555e4f27bac17a4c038ca1be4b464556d72c",
+      "afterSha256": "0503f230444fede8098f53d5b1fa8e5c6dfc979b080f97da341d94f32c0924cf",
+      "placement": "before-head-close",
+      "sourceSha": "99a6630d5d60321a5ce9abba3b009872fc1a544b"
+    },
+    "trainers/vilenkin6-percent/index.html": {
+      "beforeSha256": "07a7f39fcffc8291884708fb8524fc8637a257d88b3d534e73b6a9cd88446b82",
+      "afterSha256": "6ee5a47b7e97309cdb033c24fd13e49a85d11c41dbb44f8f62a5d3df4422413f",
+      "placement": "before-head-close",
+      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+    },
+    "school/peterson6/textbook/index.html": {
+      "beforeSha256": "e873770fc21511f91d19ef3b3b743abf7e13afbb4031c742b134985824c31a8e",
+      "afterSha256": "648fa8e61b24d4224c930a2356e47b21ca79b02bcdde77bcc7b469657775f4f5",
+      "placement": "before-head-close",
+      "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
+    },
+    "trainers/peterson6-workshop/index.html": {
+      "beforeSha256": "aff5a4686e3a522eb30af65b8e89b325a77ea2798f61c203c7ca06a2755d2aea",
+      "afterSha256": "a30b427437cbdde7f3ea4f161886122b127f6f3c5e43662712e1d0a90607d534",
+      "placement": "before-head-close",
+      "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
+    },
+    "trainers/college-stereometry/polyhedra-sections/index.html": {
+      "beforeSha256": "02ba5ea30a0a2fcad229cfb3275a294d2ecca923c3523978338b30b491fd40e1",
+      "afterSha256": "1d12911ed5e4e2aa43bb81a9932a7b268ccd7de15c01bbf450376f88c858ab6b",
+      "placement": "before-head-close",
+      "sourceSha": "2fc93633c9818d9a07c0aa9550fb945e0d7cbdb3"
+    },
+    "topics/metod-arzhenikova/index.html": {
+      "placement": "before-head-close",
+      "beforeSha256": "af5ee30887c654f7c310672d671c1aa35a204292aec7e2f522b1acec06a2e23e",
+      "afterSha256": "d930cd7c99548e1fef75f664f5d3262aa995a1256068492828cd748c7b6cbeca",
+      "sourceSha": "2a0a4813b45e9eb394cf5d82d4624ba4b3753440"
+    },
+    "trainers/college-stereometry/solids-of-revolution/index.html": {
+      "beforeSha256": "a4b705e0ac4510b8307fd1d1ce3c1977bcb705aff26ac5a64adb4e219f28a97b",
+      "afterSha256": "17074569074bef943214987228bfbf4138bc1968ed0fbdf7af216a904403a7ec",
+      "placement": "before-head-close",
+      "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
+    },
+    "foundations/fraction-studio.html": {
+      "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
+      "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
+      "placement": "before-head-close",
+      "sourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4"
+    },
+    "school/nelin/index.html": {
+      "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
+      "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
+      "placement": "before-head-close",
+      "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
+    },
+    "trainers/college-vectors/index.html": {
+      "beforeSha256": "d9f43bd8531e6d7816a02451ff80e74899063d31e935f5a2a017e8f9468dc899",
+      "afterSha256": "c856913ac4e3fd352a1875b35f9e7fd31307d5d0c7f49e0b8a9e8c0e30b0506a",
+      "placement": "before-head-close",
+      "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
     }
   },
   "provenance": {
@@ -3922,8 +3916,6 @@
     "trainers/college-stereometry/polyhedra-sections/index.html": "trainers/college-stereometry/index.html",
     "trainers/college-stereometry/pyramids/index.html": "sitemap",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
-    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html",
-    "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
     "trainers/credit-differential-payment-trainer.html": "sitemap",
     "trainers/decimal-cash-trainer.html": "sitemap",
     "trainers/desyatichnye-drobi-level-1.html": "sitemap",
@@ -4113,7 +4105,8 @@
     "trainers/vpr-math/index.html": "sitemap; vpr/index.html; learning/course-program.js (VPR_INTERACTIVE_COURSES_2027 source commit)",
     "trainers/who-is-stronger.html": "sitemap",
     "video-lessons/cheatsheets.html": "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html",
-    "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)"
+    "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
+    "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7688,8 +7681,8 @@
     },
     {
       "previousSourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb",
-      "sourceBaseSha": "0b8e3af50f3df726cc0ee41340387cf8d4083573",
-      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "sourceBaseSha": "ce5ce011004cb64c56980541ee4dcab29b678421",
+      "task": "docs/tasks/COLLEGE_VECTORS_PRACTICE_20261211.md",
       "changedPaths": [
         "trainers/college-stereometry/index.html"
       ],
@@ -7699,7 +7692,23 @@
         "placement": "before-head-close",
         "sourceSha": "1b609d4b9a9048aa3a8fb7f9433cdf8877953ddb"
       },
-      "reason": "Preserve the separately published vector practicum while registering the ninth sphere lesson.",
+      "reason": "Refresh source identity after expanding the college vector practice.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b",
+      "sourceBaseSha": "ce5ce011004cb64c56980541ee4dcab29b678421",
+      "task": "docs/tasks/COLLEGE_VECTORS_PRACTICE_20261211.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "790afa323870394c23ba16706d91b3dc71aa956d5f092ee7ff605cbbdf3c02bf",
+        "afterSha256": "85ec3913794c0a827bd3146898db3750a031b55a3a969f676d60b25109c4f3da",
+        "placement": "before-head-close",
+        "sourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b"
+      },
+      "reason": "Refresh source identity after expanding the college vector practice.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
@@ -7906,14 +7915,6 @@
         "trainers/college-vectors/index.html"
       ],
       "reason": "New owner-approved college vector practicum with exact existing navigator pair."
-    },
-    {
-      "sourceBaseSha": "0b8e3af50f3df726cc0ee41340387cf8d4083573",
-      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
-      "addedPages": [
-        "trainers/college-stereometry/sphere/index.html"
-      ],
-      "reason": "Owner-approved sphere lesson, exact navigator pair and 44 CSS px home target."
     }
   ]
 }

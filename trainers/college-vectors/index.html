@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Векторы в пространстве для колледжа: координаты, длина, скалярное, векторное и смешанное произведения. 27 пошаговых тренировок, зачёт и домашняя работа."><link rel="canonical" href="https://mathexam.space/trainers/college-vectors/"><title>Векторы в пространстве · Практикум для колледжа | MathExam</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Векторы в пространстве для колледжа: координаты, длина, скалярное, векторное и смешанное произведения. 54 пошаговые задачи, 9 заданий зачёта и 18 задач для работы в тетради."><link rel="canonical" href="https://mathexam.space/trainers/college-vectors/"><title>Векторы в пространстве · Практикум для колледжа | MathExam</title>
 <style>
-:root{color-scheme:light;--ink:#172c38;--muted:#48616d;--paper:#fff;--line:#c9dbe0;--brand:#126b70;--soft:#e8f4f3;--good:#145f3c;--bad:#973d25}*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:var(--ink);font:17px/1.55 system-ui,sans-serif}header{background:#173944;color:#fff;padding:24px 5vw}header a{color:#d9f7f4}header [data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}header .eyebrow{color:#a8dcd7}h1{font-size:clamp(29px,4vw,44px);line-height:1.15;margin:9px 0}h2{line-height:1.2;margin:.25em 0 .65em;font-size:clamp(22px,3vw,30px)}h3{line-height:1.3;margin:.4em 0}.eyebrow{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}.wrap{max-width:1260px;margin:auto;padding:20px 22px}.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}.panel,aside{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(15px,2.4vw,26px);margin-bottom:14px}.sidebar{align-self:start;position:sticky;top:12px}.topic{display:block;width:100%;text-align:left;padding:9px 12px;margin:5px 0;font-size:15px}.topic.active,button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:#095659}.toolbar,.actions,.route{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar{margin-bottom:15px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 14px}button{cursor:pointer;font-weight:650}button.primary{background:var(--brand);color:white;border-color:var(--brand)}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #55b5c4;outline-offset:3px}a{color:#0a626b}.math{font-size:clamp(19px,2.6vw,25px);line-height:1.65;background:#eef6f6;padding:14px;border-radius:10px;margin:10px 0;overflow:auto}.math .frac,.frac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.15;text-align:center;margin:0 .1em}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .17em .06em}.frac>span:last-child{padding:.06em .17em 0}.detrow{display:flex;align-items:center;gap:10px}.det{display:inline-grid;grid-template-columns:repeat(3,minmax(28px,auto));gap:1px 12px;padding:3px 9px;border-left:2px solid;border-right:2px solid;text-align:center;vertical-align:middle;line-height:1.4}.trap,.hint{background:#fff5dc;color:#664d15;border-radius:9px;padding:12px 14px}.muted{color:var(--muted);font-size:14px}.question{font-size:clamp(20px,2.7vw,27px);font-weight:650;line-height:1.4;overflow-wrap:anywhere}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:14px 0}.fields label{font-size:15px;color:var(--muted);font-weight:600}.fields input{display:block;width:100%;margin-top:5px;padding:11px;border-radius:8px;border:1.5px solid #a3bcc4;background:white;font-size:21px}.fields input.correct{border-color:var(--good);background:#eaf7ee}.fields input.incorrect{border-color:var(--bad);background:#fff1e9}.feedback{margin-top:14px;padding:12px;border-radius:10px}.good{background:#e6f5eb;color:var(--good)}.bad{background:#fff0e8;color:var(--bad)}.info{background:#e7f2f7;color:#22536a}#stepBar{display:flex;gap:5px;margin:12px 0}#stepBar span{height:6px;flex:1;background:#dce7eb;border-radius:6px}#stepBar .current{background:#168b91}#stepBar .pass{background:#50a979}progress{width:100%;accent-color:var(--brand)}.review{border-top:1px solid var(--line);padding:12px 0}.cheats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.cheats article{border:1px solid var(--line);padding:13px;border-radius:10px}.cheats .math{font-size:18px}.homework li{margin:12px 0}summary{cursor:pointer;color:var(--brand);font-weight:700}#printable{margin-top:12px}svg{max-width:100%;height:auto}.viz{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.viz svg{width:210px}.viz div{flex:1;min-width:160px}.skip{margin-bottom:10px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar{position:static}.wrap{padding:12px}.sidebar #topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px}.topic{margin:0}.panel{padding:15px}}@media print{body{background:white;color:black;font:12pt/1.4 serif}header,.layout,.toolbar,.route,#print,.navlinks,footer,#answerDetails{display:none!important}.wrap{padding:0;max-width:none}#printable{border:0;padding:0}#printable h2{font-size:18pt}.cheats{grid-template-columns:repeat(2,1fr)}.cheats article,.homework li{break-inside:avoid}.math{background:white;padding:4px;font-size:14pt}.cheats article{border:1px solid #aaa}}
+:root{color-scheme:light;--ink:#172c38;--muted:#48616d;--paper:#fff;--line:#c9dbe0;--brand:#126b70;--soft:#e8f4f3;--good:#145f3c;--bad:#973d25}*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:var(--ink);font:17px/1.55 system-ui,sans-serif}header{background:#173944;color:#fff;padding:24px 5vw}header a{color:#d9f7f4}header [data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}header .eyebrow{color:#a8dcd7}h1{font-size:clamp(29px,4vw,44px);line-height:1.15;margin:9px 0}h2{line-height:1.2;margin:.25em 0 .65em;font-size:clamp(22px,3vw,30px)}h3{line-height:1.3;margin:.4em 0}.eyebrow{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}.wrap{max-width:1260px;margin:auto;padding:20px 22px}.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}.panel,aside{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(15px,2.4vw,26px);margin-bottom:14px}.sidebar{align-self:start;position:sticky;top:12px}.topic{display:block;width:100%;text-align:left;padding:9px 12px;margin:5px 0;font-size:15px}.topic.active,button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:#095659}.toolbar,.actions,.route{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar{margin-bottom:15px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 14px}button{cursor:pointer;font-weight:650}button.primary{background:var(--brand);color:white;border-color:var(--brand)}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #55b5c4;outline-offset:3px}a{color:#0a626b}.math{font-size:clamp(19px,2.6vw,25px);line-height:1.65;background:#eef6f6;padding:14px;border-radius:10px;margin:10px 0;overflow:auto}.math .frac,.frac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.15;text-align:center;margin:0 .1em}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .17em .06em}.frac>span:last-child{padding:.06em .17em 0}.detrow{display:flex;align-items:center;gap:10px}.det{display:inline-grid;grid-template-columns:repeat(3,minmax(28px,auto));gap:1px 12px;padding:3px 9px;border-left:2px solid;border-right:2px solid;text-align:center;vertical-align:middle;line-height:1.4}.trap,.hint{background:#fff5dc;color:#664d15;border-radius:9px;padding:12px 14px}.muted{color:var(--muted);font-size:14px}.question{font-size:clamp(20px,2.7vw,27px);font-weight:650;line-height:1.4;overflow-wrap:anywhere}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:14px 0}#variant{max-width:100%;min-width:0}#variantWrap label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fields label{font-size:15px;color:var(--muted);font-weight:600}.fields input{display:block;width:100%;margin-top:5px;padding:11px;border-radius:8px;border:1.5px solid #a3bcc4;background:white;font-size:21px}.fields input.correct{border-color:var(--good);background:#eaf7ee}.fields input.incorrect{border-color:var(--bad);background:#fff1e9}.feedback{margin-top:14px;padding:12px;border-radius:10px}.good{background:#e6f5eb;color:var(--good)}.bad{background:#fff0e8;color:var(--bad)}.info{background:#e7f2f7;color:#22536a}#stepBar{display:flex;gap:5px;margin:12px 0}#stepBar span{height:6px;flex:1;background:#dce7eb;border-radius:6px}#stepBar .current{background:#168b91}#stepBar .pass{background:#50a979}progress{width:100%;accent-color:var(--brand)}.review{border-top:1px solid var(--line);padding:12px 0}.cheats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.cheats article{border:1px solid var(--line);padding:13px;border-radius:10px}.cheats .math{font-size:18px}.homework li{margin:12px 0}summary{cursor:pointer;color:var(--brand);font-weight:700}#printable{margin-top:12px}svg{max-width:100%;height:auto}.viz{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.viz svg{width:210px}.viz div{flex:1;min-width:160px}.skip{margin-bottom:10px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.sidebar{position:static}.wrap{padding:12px}.sidebar #topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px}.topic{margin:0}.panel{padding:15px}}@media print{body{background:white;color:black;font:12pt/1.4 serif}header,.layout,.toolbar,.route,#print,.navlinks,footer,#answerDetails{display:none!important}.wrap{padding:0;max-width:none}#printable{border:0;padding:0}#printable h2{font-size:18pt}.cheats{grid-template-columns:repeat(2,1fr)}.cheats article,.homework li{break-inside:avoid}.math{background:white;padding:4px;font-size:14pt}.cheats article{border:1px solid #aaa}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body>
-<header><div class="eyebrow">MathExam · СПО · Аналитическая геометрия</div><h1>Векторы в пространстве</h1><p>От координат до смешанного произведения. 9 тем · 27 пошаговых тренировок · зачёт · домашняя работа.</p><div class="navlinks"><a href="/trainers/college-stereometry/">Стереометрия для колледжа</a> · <a href="/trainers/">Все тренажёры</a> · <a href="/" target="_self" data-mathexam-home-link>Главная</a></div></header>
+<header><div class="eyebrow">MathExam · СПО · Аналитическая геометрия</div><h1>Векторы в пространстве</h1><p>От координат до смешанного произведения. 9 тем · 54 пошаговые задачи · 9 заданий зачёта · 18 домашних задач.</p><div class="navlinks"><a href="/trainers/college-stereometry/">Стереометрия для колледжа</a> · <a href="/trainers/">Все тренажёры</a> · <a href="/" target="_self" data-mathexam-home-link>Главная</a></div></header>
 <main class="wrap"><div class="toolbar"><button type="button" id="learnMode" aria-pressed="true">Учимся по шагам</button><button type="button" id="examMode" aria-pressed="false">Самостоятельный зачёт</button><a href="#printable">Памятка и домашняя работа ↓</a></div>
-<div class="layout"><aside class="sidebar"><h3>Маршрут урока</h3><p id="progress" class="muted">0 из 27 тренировок</p><progress id="bar" max="27" value="0" aria-label="Прогресс тренировок"></progress><nav id="topics" aria-label="Темы"></nav><p class="muted">Прогресс тренировок сохраняется в этом браузере. Зачёт не отправляется преподавателю.</p></aside><div>
+<div class="layout"><aside class="sidebar"><h3>Маршрут урока</h3><p id="progress" class="muted">0 из 54 тренировок</p><progress id="bar" max="54" value="0" aria-label="Прогресс тренировок"></progress><nav id="topics" aria-label="Темы"></nav><p class="muted">Прогресс тренировок сохраняется в этом браузере. Зачёт не отправляется преподавателю.</p></aside><div>
 <section class="panel" id="lesson"><div class="eyebrow">Разберёмся</div><h2 id="lessonTitle">Координаты вектора</h2><p id="idea"></p><div class="math" id="formula"></div><h3>Пример из конспекта или аналогичный</h3><div class="math" id="example"></div><p class="trap"><strong>Ловушка:</strong> <span id="trap"></span></p><details><summary>Что означают координаты и произведения?</summary><div class="viz"><svg viewBox="0 0 230 160" role="img" aria-label="Три оси координат и два вектора из начала координат"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#536d78"/></marker><marker id="aarr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#126b70"/></marker><marker id="barr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#a44a24"/></marker></defs><path d="M75 112L208 112 M75 112L28 149 M75 112L75 12" stroke="#536d78" stroke-width="1.4" fill="none" marker-end="url(#arr)"/><path d="M75 112L160 46" stroke="#126b70" stroke-width="3" marker-end="url(#aarr)"/><path d="M75 112L130 86" stroke="#a44a24" stroke-width="3" marker-end="url(#barr)"/><text x="211" y="119">x</text><text x="12" y="153">y</text><text x="83" y="16">z</text><text x="62" y="127">O</text><text x="165" y="45" fill="#126b70">a</text><text x="137" y="85" fill="#a44a24">b</text></svg><div><p>Схема условная: координаты задают перемещение по трём осям.</p><p>Скалярное произведение даёт число; векторное — вектор; смешанное — число.</p></div></div></details></section>
-<section class="panel" id="work"><div class="eyebrow" id="practiceTitle">Тренировка</div><div id="variantWrap"><label>Вариант <select id="variant"></select></label></div><p id="question" class="question"></p><div id="stepBar" aria-hidden="true"></div><p id="stepCount" class="muted"></p><h3 id="prompt"></h3><form id="entry"><div id="fields" class="fields"></div><p class="muted">Для точных корней можно ввести √5, sqrt(5), 2√5 или 2sqrt(5). Для десятичных чисел — запятая или точка.</p><div class="actions"><button class="primary" type="submit" id="check">Проверить</button><button type="button" id="hintBtn">Подсказка</button><button type="button" id="reveal">Показать вычисление</button><button type="button" id="nextStep" hidden>Следующий шаг</button></div></form><div id="hintText" class="hint" hidden></div><div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div></section>
+<section class="panel" id="work"><div class="eyebrow" id="practiceTitle">Тренировка</div><div id="variantWrap"><p class="muted">А–В — вычисления по теме. Г–Е — применение в новых задачах.</p><label>Задача <select id="variant"></select></label></div><p id="question" class="question"></p><div id="stepBar" aria-hidden="true"></div><p id="stepCount" class="muted"></p><h3 id="prompt"></h3><form id="entry"><div id="fields" class="fields"></div><p class="muted">Для точных корней можно ввести √5, sqrt(5), 2√5 или 2sqrt(5). Для десятичных чисел — запятая или точка.</p><div class="actions"><button class="primary" type="submit" id="check">Проверить</button><button type="button" id="hintBtn">Подсказка</button><button type="button" id="reveal">Показать вычисление</button><button type="button" id="nextStep" hidden>Следующий шаг</button></div></form><div id="hintText" class="hint" hidden></div><div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div></section>
 <section class="panel" id="quizSummary" hidden><h2>Результат зачёта</h2><p class="question" id="score"></p><p>Посмотри темы, в которых были ошибки, и повтори соответствующие шаги.</p><div id="review"></div><div class="actions"><button id="retry">Пройти ещё раз</button><button id="back">Вернуться к обучению</button></div></section></div></div>
 <section class="panel" id="printable"><div class="eyebrow">Для работы на бумаге</div><h2>Шпаргалка и домашняя работа</h2><p>Выбери один вариант на 9 задач или реши оба для закрепления. Печать включает памятку и задания, без ответов.</p><button id="print" type="button">Распечатать / сохранить PDF</button><h3>Памятка: формулы и типичные ошибки</h3><div id="cheats" class="cheats"></div><h3>Домашняя работа</h3><div id="homework" class="homework"></div><details id="answerDetails"><summary>Ответы для самопроверки</summary><div id="answers"></div></details></section></main><footer class="wrap muted">MathExam · Практикум для колледжа · автономный урок. Для самостоятельной работы или разбора с преподавателем.</footer>
 <noscript><p>Для интерактивной проверки включите JavaScript в браузере.</p></noscript>
@@ -22,7 +22,22 @@
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({done}))}catch(e){}};
  function readValue(raw,kind){let s=raw.trim().replace(/[−–—]/g,"-").replace(/,/g,".").replace(/\s+/g,"").replace(/°$/,"");if(!s)return NaN; if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return Number(s);if(kind==="exact"){let m=s.match(/^([+-]?\d+(?:\.\d+)?)?\*?(?:√|sqrt\(?)(\d+)\)?$/i);if(m)return Number(m[1]||1)*Math.sqrt(Number(m[2]));}return NaN}
  function matches(raw,f){let n=readValue(raw,f.kind);return Number.isFinite(n)&&Math.abs(n-f.value)<=(f.kind==="angle"?0.051:f.kind==="exact"?1e-8:1e-9)}
- function progress(){let count=bank.reduce((sum,t,i)=>sum+t.practice.filter((_,j)=>done[i+":"+j]).length,0);$("progress").textContent=count+" из "+bank.reduce((s,t)=>s+t.practice.length,0)+" тренировок";$("bar").value=count;}
+ const practiceCount = bank.reduce((sum, topic) => sum + topic.practice.length, 0);
+ function progress(){
+  const count = bank.reduce((sum, topic, i) => sum + topic.practice.filter((_, j) => done[i+":"+j]).length, 0);
+  $("progress").textContent = count+" из "+practiceCount+" тренировок";
+  $("bar").max = practiceCount;
+  $("bar").value = count;
+ }
+ function variantOptions(practice){
+  const letters = "АБВГДЕ";
+  const basicTitles = ["с разбором", "закрепление", "самостоятельно по шагам"];
+  return practice.map((task, i) => {
+   const selected = i === variant ? " selected" : "";
+   const completed = done[topic+":"+i] ? " ✓" : "";
+   return '<option value="'+i+'"'+selected+'>'+letters[i]+' · '+esc(task.title || basicTitles[i])+completed+'</option>';
+  }).join("");
+ }
  function nav(){ $("topics").replaceChildren();bank.forEach((t,i)=>{let b=document.createElement("button");b.type="button";b.className="topic"+(topic===i&&mode==="learn"?" active":"");b.textContent=(i+1)+". "+t.title+(t.practice.every((_,j)=>done[i+":"+j])?" ✓":"");b.addEventListener("click",()=>{mode="learn";topic=i;variant=0;index=0;render()});$("topics").append(b)});progress()}
  function fields(fs){$("fields").innerHTML=fs.map((f,i)=>'<label for="ans'+i+'">'+esc(f.label)+'<input id="ans'+i+'" autocomplete="off" spellcheck="false" placeholder="'+(f.kind==="exact"?"например √5":f.kind==="angle"?"до десятых":"число")+'"></label>').join(""); $("entry").onsubmit=e=>{e.preventDefault();check()}}
  function activeTask(){return mode==="learn"?bank[topic].practice[variant]:bank[quizIndex].exam}
@@ -30,7 +45,7 @@
  function render(){nav();checked=false;revealed=false;$("feedback").hidden=true;$("hintText").hidden=true;$("nextStep").hidden=true;$("check").disabled=false;$("hintBtn").hidden=mode!=="learn";$("reveal").hidden=mode!=="learn";$("lesson").hidden=mode!=="learn";$("variantWrap").hidden=mode!=="learn";$("learnMode").setAttribute("aria-pressed",String(mode==="learn"));$("examMode").setAttribute("aria-pressed",String(mode==="exam"));$("quizSummary").hidden=true;$("work").hidden=false;
   if(mode==="exam"&&quizIndex>=bank.length){finish();return}
   let t=bank[mode==="learn"?topic:quizIndex], task=activeTask();$("lessonTitle").textContent=t.title;$("practiceTitle").textContent=(mode==="learn"?"Тренировка · "+t.title:"Зачёт · "+(quizIndex+1)+"/"+bank.length);
-  if(mode==="learn"){ $("idea").textContent=t.idea;$("formula").innerHTML=t.rule;$("example").innerHTML=t.example;$("trap").textContent=t.trap;$("variant").innerHTML=t.practice.map((_,i)=>'<option value="'+i+'" '+(variant===i?"selected":"")+'>'+(i===0?"А · с разбора":i===1?"Б · закрепление":"В · самостоятельно по шагам")+(done[topic+":"+i]?" ✓":"")+'</option>').join("");}
+  if(mode==="learn"){ $("idea").textContent=t.idea;$("formula").innerHTML=t.rule;$("example").innerHTML=t.example;$("trap").textContent=t.trap;$("variant").innerHTML=variantOptions(t.practice);}
   $("question").textContent=task.question;
   let st=mode==="learn"?task.steps[index]:null;$("stepCount").textContent=st?"Шаг "+(index+1)+" из "+task.steps.length:"Самостоятельное решение: подсказки скрыты";$("prompt").textContent=st?st.prompt:"Введи итоговый ответ. Можно решать в тетради.";$("stepBar").hidden=!st;$("stepBar").innerHTML=st?task.steps.map((_,i)=>'<span class="'+(i<index?"pass":i===index?"current":"")+'"></span>').join(""):"";fields(st?st.fields:task.final);
  }
@@ -40,7 +55,7 @@
   checked=true;$("check").disabled=true;fs.forEach((_,i)=>$("ans"+i).readOnly=true);$("nextStep").hidden=false;
   if(mode==="exam"){quizResults.push({title:bank[quizIndex].title,ok,question:task.question,answer:task.answer});showFeedback(ok?"Ответ принят.":"Ответ принят. Разбор появится в конце.","info");$("nextStep").textContent=quizIndex===bank.length-1?"Результат":"Следующее задание";return}
   showFeedback("Верно! "+st.solution,"good");$("hintText").hidden=true;
-  if(index===task.steps.length-1){done[topic+":"+variant]=true;save();nav();$("nextStep").textContent=variant===2?(topic===bank.length-1?"К самостоятельному зачёту":"Следующая тема"):"Следующий вариант";showFeedback("Задание выполнено. "+task.answer,"good")}else $("nextStep").textContent="Следующий шаг";
+  if(index===task.steps.length-1){done[topic+":"+variant]=true;save();nav();$("nextStep").textContent=variant===bank[topic].practice.length-1?(topic===bank.length-1?"К самостоятельному зачёту":"Следующая тема"):"Следующая задача";showFeedback("Задание выполнено. "+task.answer,"good")}else $("nextStep").textContent="Следующий шаг";
  }
  function next(){if(!checked)return;if(mode==="exam"){quizIndex++;render();return}let task=activeTask();if(index+1<task.steps.length)index++;else if(variant+1<bank[topic].practice.length){variant++;index=0}else if(topic+1<bank.length){topic++;variant=0;index=0}else{startExam();return}render()}
  function startExam(){mode="exam";quizIndex=0;quizResults=[];render()}
@@ -74,6 +89,226 @@
    case 8:question=abc+". Найди площадь параллелограмма на a, b и объём параллелепипеда на a, b, c.";steps=[...csteps(a,b),step("Найди точную длину вектора a × b, то есть площадь.",[F("S",Math.sqrt(norm2(x)),radical(norm2(x)),"exact")],"√("+x.map(z=>p(z)+"²").join(" + ")+")","S = "+radical(norm2(x))),...dsteps(x,c,"(a × b) и c"),step("Найди объём: возьми модуль смешанного произведения.",[F("V",Math.abs(t))],"|"+fmt(t)+"|","V = "+Math.abs(t))];final=[F("S",Math.sqrt(norm2(x)),radical(norm2(x)),"exact"),F("V",Math.abs(t))];answer="S = "+radical(norm2(x))+"; V = "+Math.abs(t);break;
   }return {question,steps,final,answer};
  };
+ function task(question, steps, answer, title) {
+  return {question, steps, answer, title};
+ }
+
+ function appliedBasics() {
+  return [
+   [
+    task("Каретка станка стояла в A(−3; 4; 2) и прошла перемещение (5; −6; 0) мм. Координаты точек указаны в миллиметрах. Где она остановилась и какое перемещение вернёт её в A?", [
+     step("Найди координаты конечной точки B.", coords([2, -2, 2], "B: "),
+      "Прибавь к каждой координате начала соответствующую координату перемещения.",
+      "B = (−3 + 5; 4 − 6; 2 + 0) = (2; −2; 2)."),
+     step("Запиши координаты обратного перемещения BA.", coords([-5, 6, 0], "BA: "),
+      "У обратного перемещения меняются знаки всех координат.",
+      "BA = (−3 − 2; 4 − (−2); 2 − 2) = (−5; 6; 0) мм.")
+    ], "Конечная точка B(2; −2; 2), обратное перемещение (−5; 6; 0) мм.", "Перемещение каретки"),
+    task("Один конец балки находится в точке A(−2; 3; 1), а её середина — в M(1; 2; 4). Координаты заданы в метрах. Восстанови положение второго конца B.", [
+     step("Найди вектор AM.", coords([3, -1, 3], "AM: "),
+      "Вычти координаты A из координат M.",
+      "AM = (1 − (−2); 2 − 3; 4 − 1) = (3; −1; 3) м."),
+     step("Пройди от M такой же вектор и найди B.", coords([4, 1, 7], "B: "),
+      "M — середина отрезка, поэтому MB = AM.",
+      "B = (1 + 3; 2 − 1; 4 + 3) = (4; 1; 7).")
+    ], "Второй конец балки находится в B(4; 1; 7).", "Второй конец балки"),
+    task("Куб задан координатами в сантиметрах: A(0; 0; 0), B(4; 0; 0), D(0; 4; 0), A₁(0; 0; 4). B₁ лежит прямо над B. Найди вектор DB₁, соединяющий противоположные вершины.", [
+     step("Найди координаты B₁.", coords([4, 0, 4], "B₁: "),
+      "При подъёме по ребру меняется только высота, на столько же, сколько при переходе из A в A₁.",
+      "B₁ = (4; 0; 0 + 4) = (4; 0; 4)."),
+     step("Вычисли координаты DB₁.", coords([4, -4, 4], "DB₁: "),
+      "Конец вектора — B₁, начало — D.",
+      "DB₁ = (4 − 0; 0 − 4; 4 − 0) = (4; −4; 4) см.")
+    ], "DB₁ = (4; −4; 4) см.", "Диагональ куба")
+   ],
+   [
+    task("Дрон пролетел три участка замкнутого маршрута. На первых двух его перемещения равнялись (6; −2; 3) м и (−1; 5; −4) м. Каким было третье перемещение?", [
+     step("Найди перемещение за первые два участка вместе.", coords([5, 3, -1]),
+      "Сложи перемещения покоординатно.",
+      "(6; −2; 3) + (−1; 5; −4) = (5; 3; −1) м."),
+     step("Найди перемещение, замыкающее маршрут.", coords([-5, -3, 1]),
+      "Сумма всех трёх перемещений должна быть нулевым вектором.",
+      "(5; 3; −1) + (−5; −3; 1) = (0; 0; 0).")
+    ], "На третьем участке дрон переместился на (−5; −3; 1) м.", "Замкнутый маршрут"),
+    task("Две силы вместе дают равнодействующую R = (3; −1; 5) Н. Первая сила F = (5; −3; 2) Н. Найди вторую силу G и равнодействующую после замены F на противоположную.", [
+     step("Восстанови силу G из равенства F + G = R.", coords([-2, 2, 3], "G: "),
+      "Вычти известную силу из равнодействующей.",
+      "G = R − F = (3 − 5; −1 − (−3); 5 − 2) = (−2; 2; 3) Н."),
+     step("Сложи G и противоположную силу −F.", coords([-7, 5, 1], "Новая R: "),
+      "Вектор −F имеет координаты (−5; 3; −2).",
+      "G − F = (−2 − 5; 2 + 3; 3 − 2) = (−7; 5; 1) Н.")
+    ], "Вторая сила (−2; 2; 3) Н, новая равнодействующая (−7; 5; 1) Н.", "Разворот силы"),
+    task("Из вершины A параллелограмма ABCD выходят векторы AB = (2; −1; 3) и AD = (−3; 4; 1). Найди оба вектора диагоналей: AC и BD.", [
+     step("Найди AC, пройдя из A через B в C.", coords([-1, 3, 4], "AC: "),
+      "Стороны BC и AD задают равные векторы.",
+      "AC = AB + BC = AB + AD = (2 − 3; −1 + 4; 3 + 1) = (−1; 3; 4)."),
+     step("Найди BD, пройдя из B через A в D.", coords([-5, 5, -2], "BD: "),
+      "Для первого участка обрати направление AB.",
+      "BD = BA + AD = AD − AB = (−3 − 2; 4 − (−1); 1 − 3) = (−5; 5; −2).")
+    ], "AC = (−1; 3; 4), BD = (−5; 5; −2).", "Диагонали параллелограмма")
+   ],
+   [
+    task("Подводный аппарат движется 3 с со скоростью (2; −1; 1) м/с, затем 2 с со скоростью (−1; 2; 0) м/с. Найди общее перемещение.", [
+     step("Найди перемещение за первые 3 с.", coords([6, -3, 3]),
+      "При постоянной скорости умножь каждую её координату на время.",
+      "3 · (2; −1; 1) = (6; −3; 3) м."),
+     step("Найди перемещение за следующие 2 с.", coords([-2, 4, 0]),
+      "На втором участке используй новую скорость.",
+      "2 · (−1; 2; 0) = (−2; 4; 0) м."),
+     step("Сложи перемещения.", coords([4, 1, 3]),
+      "После умножения на время оба вектора измеряются в метрах.",
+      "(6; −3; 3) + (−2; 4; 0) = (4; 1; 3) м.")
+    ], "Общее перемещение (4; 1; 3) м.", "Движение подводного аппарата"),
+    task("Между A(−2; 1; 5) и B(7; −5; 2) надо поставить метку M на одной трети пути от A к B. Найди координаты метки.", [
+     step("Найди полный вектор AB.", coords([9, -6, -3], "AB: "),
+      "Вычти A из B по координатам.", "AB = (7 + 2; −5 − 1; 2 − 5) = (9; −6; −3)."),
+     step("Найди AM — одну треть AB.", coords([3, -2, -1], "AM: "),
+      "Раздели каждую координату вектора, соединяющего концы отрезка, на 3.",
+      "AM = ⅓ · (9; −6; −3) = (3; −2; −1)."),
+     step("Найди координаты M.", coords([1, -1, 4], "M: "),
+      "Начальная точка — A. Прибавь к её координатам найденное перемещение.",
+      "M = (−2 + 3; 1 − 2; 5 − 1) = (1; −1; 4).")
+    ], "Метка находится в M(1; −1; 4).", "Метка на трети отрезка"),
+    task("Детали нужно задать перемещение v = (−6; 9; q) мм, кратное вектору u = (2; −3; 4) мм. Определи коэффициент k в равенстве v = ku и пропущенную координату q.", [
+     step("Найди коэффициент k по первой координате.", [F("k", -3)],
+      "Реши уравнение 2k = −6.", "k = −6 / 2 = −3. Вторая координата согласуется: (−3) · (−3) = 9."),
+     step("Восстанови третью координату.", [F("q, мм", -12)],
+      "Умножь третью координату u на тот же коэффициент.",
+      "q = (−3) · 4 = −12 мм.")
+    ], "k = −3, q = −12 мм. Векторы направлены в противоположные стороны.", "Неизвестная координата")
+   ],
+   [
+    task("В прямоугольном коробе со сторонами 2, 3 и 6 дм кабель можно протянуть по трём рёбрам подряд или напрямую между теми же противоположными вершинами. Сколько дециметров сэкономит прямой кабель?", [
+     step("Найди длину пути по трём рёбрам.", [F("Длина по рёбрам, дм", 11)],
+      "На этом пути по одному разу проходишь длину, ширину и высоту.",
+      "2 + 3 + 6 = 11 дм."),
+     step("Найди длину пространственной диагонали.", [F("Диагональ, дм", 7)],
+      "Диагональ имеет координаты (2; 3; 6) в системе с осями вдоль рёбер.",
+      "√(2² + 3² + 6²) = √49 = 7 дм."),
+     step("Вычисли экономию.", [F("Экономия, дм", 4)],
+      "Из длины пути по рёбрам вычти длину прямого кабеля.", "11 − 7 = 4 дм.")
+    ], "Прямой кабель короче на 4 дм.", "Кабель внутри короба"),
+    task("Робот поднял груз. Вектор перемещения равен (3; 4; h) м, его длина — 13 м. Вертикальная ось направлена вверх. На какую высоту поднялся груз?", [
+     step("Найди сумму квадратов горизонтальных координат.", [F("3² + 4², м²", 25)],
+      "Пока используй только первые две координаты.", "3² + 4² = 9 + 16 = 25 м²."),
+     step("Вычисли квадрат вертикального перемещения.", [F("h², м²", 144)],
+      "Из квадрата полной длины вычти найденную сумму.", "h² = 13² − 25 = 169 − 25 = 144 м²."),
+     step("Выбери знак h с учётом движения груза.", [F("h, м", 12)],
+      "Координата при движении вверх возрастает.", "h = √144 = 12 м.")
+    ], "Груз поднялся на 12 м.", "Высота подъёма"),
+    task("От узла O(1; −2; 0) ведут прямые соединения к A(2; 0; 2) и B(3; 0; 2). Координаты указаны в метрах. Найди точную длину более короткого соединения.", [
+     step("Найди квадраты длин OA и OB.", [F("OA², м²", 9), F("OB², м²", 12)],
+      "Сначала найди перемещения от O: OA = (1; 2; 2), OB = (2; 2; 2).",
+      "OA² = 1² + 2² + 2² = 9 м². OB² = 2² + 2² + 2² = 12 м²."),
+     step("Найди длину более короткого соединения.", [F("Длина, м", 3)],
+      "Меньшему квадрату длины соответствует меньшая длина. Извлеки корень из этого квадрата.",
+      "9 &lt; 12, поэтому короче OA. Его длина √9 = 3 м.")
+    ], "Соединение OA короче, его длина равна 3 м.", "Короткое соединение")
+   ],
+   [
+    task("Постоянная сила F = (5; −2; 3) Н перемещает деталь на s = (4; 1; −2) м. Какую работу совершает сила? Используй W = F · s.", [
+     step("Вычисли вклад каждой оси в работу.", [F("По x, Дж", 20), F("По y, Дж", -2), F("По z, Дж", -6)],
+      "Умножь компоненты силы на соответствующие компоненты перемещения.",
+      "По x: 5 · 4 = 20 Дж. По y: (−2) · 1 = −2 Дж. По z: 3 · (−2) = −6 Дж."),
+     step("Найди суммарную работу.", [F("W, Дж", 12)],
+      "При сложении сохрани знаки всех трёх вкладов.",
+      "W = 20 + (−2) + (−6) = 12 Дж.")
+    ], "Сила совершила работу 12 Дж.", "Работа силы"),
+    task("Два стержня должны встретиться под прямым углом. Их направления заданы ненулевыми векторами a = (2; −1; 3) и b = (1; q; 2). Какую координату q нужно выбрать?", [
+     step("Сложи произведения известных координат по x и z.", [F("aₓbₓ + a𝓏b𝓏", 8)],
+      "Координата q входит только в произведение по оси y.", "2 · 1 + 3 · 2 = 8."),
+     step("Подбери q, чтобы скалярное произведение стало нулём.", [F("q", 8)],
+      "Произведение по y равно −q. Составь уравнение.", "8 − q = 0, откуда q = 8.")
+    ], "q = 8. Проверка: 2 · 1 − 1 · 8 + 3 · 2 = 0.", "Прямой угол между стержнями"),
+    task("В треугольнике A(0; 0; 1), B(2; 0; 1), C(0; 3; 1) надо определить вид угла ABC. Вычисли скалярное произведение двух векторов из его вершины.", [
+     step("Найди BA, направленный из вершины угла к A.", coords([-2, 0, 0], "BA: "),
+      "В записи ABC средняя буква обозначает вершину угла.",
+      "BA = (0 − 2; 0 − 0; 1 − 1) = (−2; 0; 0)."),
+     step("Найди BC.", coords([-2, 3, 0], "BC: "),
+      "Вычти координаты B из координат C.", "BC = (0 − 2; 3 − 0; 1 − 1) = (−2; 3; 0)."),
+     step("Вычисли BA · BC и определи по знаку вид угла.", [F("BA · BC", 4)],
+      "Положительный результат соответствует острому углу треугольника, ноль — прямому, отрицательный — тупому.",
+      "BA · BC = (−2) · (−2) + 0 · 3 + 0 · 0 = 4. Произведение положительно, угол острый.")
+    ], "BA · BC = 4, угол ABC острый.", "Угол треугольника")
+   ]
+  ];
+ }
+
+ function appliedGeometry() {
+  return [
+   [
+    task("Из вершины A куба выходят три ребра длины 4. Оси направлены вдоль рёбер. Найди угол между диагоналями двух граней, проведёнными из A в точки P(4; 0; 4) и Q(0; 4; 4). Начало координат — A.", [
+     step("Вычисли скалярное произведение AP · AQ.", [F("AP · AQ", 16)], "У обеих диагоналей ненулевая третья координата.", "AP · AQ = 4 · 0 + 0 · 4 + 4 · 4 = 16."),
+     step("Найди квадраты длин обеих диагоналей.", [F("|AP|²", 32), F("|AQ|²", 32)], "У каждой диагонали две координаты равны 4.", "|AP|² = |AQ|² = 4² + 4² = 32."),
+     step("Найди угол между диагоналями в градусах.", [F("Угол, °", 60)], "Произведение длин равно √32 · √32. Какой угол имеет косинус 0,5?", "cos φ = 16/32 = 0,5, поэтому φ = 60°.")
+    ], "Угол между диагоналями граней равен 60°.", "Диагонали граней куба"),
+    task("Ломаная проходит через A(0; 1; 1), B(1; 1; 1) и C(2; 2; 1). Найди угол ABC с вершиной B.", [
+     step("Запиши координаты вектора BA.", coords([-1, 0, 0]), "Оба луча угла выходят из B. Для BA вычти координаты B из координат A.", "BA = (0 − 1; 1 − 1; 1 − 1) = (−1; 0; 0)."),
+     step("Найди скалярное произведение BA · BC.", [F("BA · BC", -1)], "Вектор BC направлен от B к C. Сначала найди его координаты.", "BC = (1; 1; 0), поэтому BA · BC = (−1) · 1 + 0 · 1 + 0 · 0 = −1."),
+     step("Вычисли угол ABC в градусах.", [F("∠ABC, °", 135)], "Длины BA и BC равны 1 и √2. Отрицательный косинус соответствует тупому углу.", "cos ∠ABC = −1/√2, поэтому ∠ABC = 135°.")
+    ], "∠ABC = 135°.", "Угол при вершине ломаной"),
+    task("Наклонная балка направлена вдоль вектора (6; 8; 5). Плоскость xy горизонтальна. Найди угол подъёма балки над горизонталью с точностью до 0,1°.", [
+     step("Запиши вектор горизонтальной проекции балки.", coords([6, 8, 0]), "При проекции на плоскость xy меняется только вертикальная координата.", "Горизонтальная проекция имеет координаты (6; 8; 0)."),
+     step("Найди длину горизонтальной проекции.", [F("Длина проекции", 10)], "Вычисли √(6² + 8²).", "Длина проекции равна √100 = 10."),
+     step("Вычисли угол между балкой и её горизонтальной проекцией.", [F("Угол, °", 26.6, "26,6", "angle")], "Вертикальный подъём равен 5. Раздели его на длину горизонтальной проекции и найди арктангенс в градусах.", "tg φ = 5/10 = 0,5, поэтому φ ≈ 26,6°.")
+    ], "Угол подъёма балки составляет приблизительно 26,6°.", "Наклон балки")
+   ],
+   [
+    task("Треугольная пластина задана вершинами A(1; 0; 2), B(3; 1; 2), C(1; 1; 4). Найди вектор, перпендикулярный пластине, с третьей координатой 1.", [
+     step("Запиши вектор AB вдоль первого края пластины.", coords([2, 1, 0]), "Вычти координаты A из координат B.", "AB = (3 − 1; 1 − 0; 2 − 2) = (2; 1; 0)."),
+     step("Запиши вектор AC вдоль второго края.", coords([0, 1, 2]), "У вектора AC первая координата равна нулю.", "AC = (1 − 1; 1 − 0; 4 − 2) = (0; 1; 2)."),
+     step("Вычисли векторное произведение AB × AC.", coords([2, -4, 2]), "Для средней координаты вычисли 0 · 0 − 2 · 2.", "AB × AC = (1 · 2 − 0 · 1; 0 · 0 − 2 · 2; 2 · 1 − 1 · 0) = (2; −4; 2)."),
+     step("Подбери общий множитель, чтобы третья координата стала равна 1. Запиши новый вектор.", coords([1, -2, 1]), "Раздели все три координаты на третью координату полученного произведения.", "(2; −4; 2) / 2 = (1; −2; 1). Направление перпендикуляра сохранилось.")
+    ], "Подходит вектор (1; −2; 1).", "Нормаль к пластине"),
+    task("Сила F = (0; 0; −10) Н приложена к рычагу в точке P(20; 30; 0) см. Точка опоры O — начало координат. Найди момент силы M = OP × F в ньютон-метрах.", [
+     step("Запиши радиус-вектор OP в метрах.", coords([0.2, 0.3, 0]), "Чтобы получить метры из сантиметров, раздели каждую координату на 100.", "OP = (0,2; 0,3; 0) м."),
+     step("Найди x- и y-координаты момента.", [F("Mₓ, Н·м", -3), F("Mᵧ, Н·м", 2)], "Вычисли OPᵧ · F𝓏 − OP𝓏 · Fᵧ и OP𝓏 · Fₓ − OPₓ · F𝓏.", "Mₓ = 0,3 · (−10) − 0 · 0 = −3. Mᵧ = 0 · 0 − 0,2 · (−10) = 2."),
+     step("Собери все три координаты момента в Н·м.", coords([-3, 2, 0]), "Для третьей координаты нужны Fₓ и Fᵧ. Здесь обе равны нулю.", "M𝓏 = 0,2 · 0 − 0,3 · 0 = 0. Значит, M = (−3; 2; 0) Н·м.")
+    ], "Момент силы относительно O равен (−3; 2; 0) Н·м.", "Момент силы"),
+    task("Два стержня направлены вдоль векторов a = (2; −1; 3) и b = (4; −2; t). При каком t стержни параллельны? Проверь через векторное произведение.", [
+     step("Вычисли z-координату a × b. Она не зависит от t.", [F("(a × b)𝓏", 0)], "Для третьей координаты используй первые две координаты каждого вектора.", "2 · (−2) − (−1) · 4 = 0 при любом t."),
+     step("Запиши x-координату в виде k · t + m. Найди k и m.", [F("k", -1), F("m", 6)], "Раскрой выражение (−1) · t − 3 · (−2).", "Получаем −t + 6, значит k = −1, m = 6."),
+     step("Найди t, при котором всё векторное произведение равно нулю.", [F("t", 6)], "Приравняй −t + 6 к нулю. Проверь среднюю координату по формуле 3 · 4 − 2t.", "При t = 6 средняя координата тоже равна 12 − 12 = 0. Действительно, b = 2a.")
+    ], "При t = 6 направления стержней параллельны.", "Параллельные стержни")
+   ],
+   [
+    task("Три опоры расположены в точках A(1; 1; 1), B(3; 1; 1), C(1; 2; 2). Четвёртую ставят в точку D(3; 2; h). Найди h, чтобы все четыре точки лежали в одной плоскости.", [
+     step("Найди AB × AC для векторов AB = (2; 0; 0), AC = (0; 1; 1).", coords([0, -2, 2]), "Поскольку у AB ненулевая только первая координата, результат имеет вид (0; −2 · 1; 2 · 1).", "AB × AC = (0; −2; 2)."),
+     step("Вектор AD равен (2; 1; h − 1). Запиши (AB × AC) · AD в виде k · h + m.", [F("k", 2), F("m", -4)], "Раскрой скобки в сумме 0 · 2 − 2 · 1 + 2(h − 1).", "−2 + 2h − 2 = 2h − 4."),
+     step("Какой должна быть координата h?", [F("h", 2)], "Три вектора из точки A компланарны, когда их смешанное произведение равно нулю.", "Из 2h − 4 = 0 находим h = 2.")
+    ], "D(3; 2; 2) лежит в плоскости ABC.", "Четыре опоры в плоскости"),
+    task("Для трёх направлений известно (a × b) · c = −7. Найди значения (b × a) · c, (b × a) · (3c) и (b × c) · a без вычисления координат.", [
+     step("Чему равно (b × a) · c?", [F("Первое значение", 7)], "При обмене местами первых двух векторов векторное произведение меняет знак.", "(b × a) · c = −(a × b) · c = 7."),
+     step("Теперь третий вектор увеличили втрое. Чему равно (b × a) · (3c)?", [F("Второе значение", 21)], "Числовой множитель можно вынести за знак скалярного произведения.", "(b × a) · (3c) = 3 · 7 = 21."),
+     step("Вернись к исходной тройке. Чему равно (b × c) · a?", [F("Третье значение", -7)], "Переход (a, b, c) → (b, c, a) состоит из двух перестановок соседних векторов.", "После двух перестановок знак исходного произведения сохраняется. (b × c) · a = −7.")
+    ], "Три значения по порядку равны 7, 21 и −7.", "Перестановка векторов"),
+    task("Рёбра каркаса выходят из одной вершины вдоль a = (2; 0; 0), b = (0; 2; 1), c = (1; 0; 3). Третье ребро заменили на d = c + 2a. Вычисли смешанное произведение до и после замены.", [
+     step("Найди a × b.", coords([0, -2, 4]), "Вычисли вектор, перпендикулярный плоскости основания на a и b.", "a × b = (0; 0 − 2 · 1; 2 · 2 − 0) = (0; −2; 4)."),
+     step("Вычисли (a × b) · c.", [F("До замены", 12)], "Умножь координаты (0; −2; 4) на соответствующие координаты c и сложи.", "0 · 1 + (−2) · 0 + 4 · 3 = 12."),
+     step("Запиши координаты нового ребра d.", coords([5, 0, 3]), "Сначала умножь a на 2, затем сложи с c.", "d = (1; 0; 3) + (4; 0; 0) = (5; 0; 3)."),
+     step("Вычисли (a × b) · d.", [F("После замены", 12)], "Подставь d. Изменилась только его первая координата.", "0 · 5 + (−2) · 0 + 4 · 3 = 12. Сдвиг вдоль ребра основания сохранил смешанное произведение.")
+    ], "До и после замены смешанное произведение равно 12.", "Сдвиг ребра каркаса")
+   ],
+   [
+    task("Треугольную панель вырезают по точкам A(1; 1; 0), B(4; 1; 0), C(1; 5; 3). Координаты даны в метрах. Найди площадь панели.", [
+     step("Найди вектор AC.", coords([0, 4, 3]), "Вычти координаты A из координат C.", "AC = (1 − 1; 5 − 1; 3 − 0) = (0; 4; 3) м."),
+     step("Вычисли AB × AC, если AB = (3; 0; 0).", coords([0, -9, 12]), "Средняя координата равна −3 · 3, а последняя 3 · 4.", "AB × AC = (0; −9; 12)."),
+     step("Найди площадь треугольника в квадратных метрах.", [F("S, м²", 7.5)], "Длина векторного произведения даёт площадь целого параллелограмма. Какую его часть занимает панель?", "|AB × AC| = √(81 + 144) = 15. Площадь треугольника равна 15 / 2 = 7,5 м².")
+    ], "На панель приходится 7,5 м².", "Треугольная панель"),
+    task("Тетраэдр имеет вершины O(0; 0; 0), A(3; 0; 0), B(1; 4; 0), C(2; 1; 5). Координаты в сантиметрах. Найди объём тетраэдра.", [
+     step("Вычисли OA × OB.", coords([0, 0, 12]), "Оба вектора лежат в плоскости xy. Для z-координаты используй 3 · 4 − 0 · 1.", "OA × OB = (0; 0; 12)."),
+     step("Найди объём параллелепипеда на рёбрах OA, OB и OC.", [F("V параллелепипеда, см³", 60)], "Вычисли модуль скалярного произведения (0; 0; 12) и OC.", "|(OA × OB) · OC| = |12 · 5| = 60 см³."),
+     step("Найди объём тетраэдра OABC.", [F("V тетраэдра, см³", 10)], "Основание-треугольник занимает половину параллелограмма. Объём пирамиды равен трети произведения площади основания на высоту.", "V = 60 / (2 · 3) = 10 см³.")
+    ], "Объём тетраэдра составляет 10 см³.", "Объём тетраэдра"),
+    task("Основание наклонного параллелепипеда построено на векторах a = (2; 0; 0) м и b = (1; 3; 4) м. Его объём равен 35 м³. Найди расстояние между плоскостями оснований.", [
+     step("Вычисли a × b.", coords([0, -8, 6]), "Средняя координата равна −2 · 4, а последняя 2 · 3.", "a × b = (0; −8; 6)."),
+     step("Найди площадь основания.", [F("S, м²", 10)], "Основание — параллелограмм. Возьми длину вектора a × b.", "S = √(0² + (−8)² + 6²) = √100 = 10 м²."),
+     step("Найди перпендикулярную высоту параллелепипеда.", [F("h, м", 3.5)], "Из формулы V = S · h вырази h и подставь площадь и объём.", "h = 35 / 10 = 3,5 м.")
+    ], "Расстояние между плоскостями оснований равно 3,5 м.", "Высота по объёму")
+   ]
+  ];
+ }
+
  const topics=[
  {title:"Координаты вектора",idea:"Вектор — направленный отрезок. В пространстве у него три координаты: перемещения вдоль x, y, z.",rule:"AB = (xᴮ − xᴬ; yᴮ − yᴬ; zᴮ − zᴬ)",example:"A(1; −2; 3), B(4; 0; −1) → AB = (3; 2; −4).",trap:"Вычитаем координаты начала из координат конца, а не наоборот."},
  {title:"Сложение и вычитание",idea:"Каждая координата изменяется независимо от остальных.",rule:"a ± b = (aₓ ± bₓ; aᵧ ± bᵧ; a𝓏 ± b𝓏)",example:"(1; 0; −2) + (1; −3; 0) = (2; −3; −2)<br>(1; 0; −2) − (1; −3; 0) = (0; 3; −2)",trap:"0 − (−3) = 3. Не потеряй минус перед скобкой."},
@@ -97,5 +332,14 @@
  [[2,0,0],[0,3,0],[0,0,-4],3,2],
  [[3,4,0],[-4,3,0],[0,0,2],2,3]
  ];
- return topics.map((topic,id)=>({...topic,practice:[0,1,2].map(i=>make(id,...sets[(i+(id===7?2:0))%sets.length])),exam:make(id,...sets[3+(id%3)]),homework:[make(id,...sets[6+(id%2)]),make(id,...sets[8+(id%2)])]}));
+ const applied = [...appliedBasics(), ...appliedGeometry()];
+ return topics.map((topic, id) => ({
+  ...topic,
+  practice: [
+   ...[0, 1, 2].map(i => make(id, ...sets[(i + (id === 7 ? 2 : 0)) % sets.length])),
+   ...applied[id]
+  ],
+  exam: make(id, ...sets[3 + (id % 3)]),
+  homework: [make(id, ...sets[6 + (id % 2)]), make(id, ...sets[8 + (id % 2)])]
+ }));
 })());</script></body></html>

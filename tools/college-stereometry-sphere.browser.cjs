@@ -1,0 +1,90 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),catalog='/trainers/college-stereometry/',sphere=catalog+'sphere/';
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
+// Independently calculated expectations, not extracted from the lesson's key.
+const answers=[[['c',1],['c',1],['n',9],['n',14]],[['n',4],['n',12],['n',6],['n',9]],[['c',1],['c',2],['c',1],['n',9]],[['n',36],['n',100],['n',7],['n',9]],[['n',36],['n',288],['n',9],['n',8]],[['n',49],['n',100],['n',15],['n',1728]]];
+const server=http.createServer((req,res)=>{
+  try{
+    let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));
+    if(f!==root&&!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+    if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');
+    const bytes=fs.readFileSync(f);res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);
+  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
+});
+async function run(){
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  const base='http://127.0.0.1:'+server.address().port;
+  let browser;
+  try{
+    browser=await chromium.launch({headless:true});
+    for(const width of [360,768,1280]){
+      const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
+      const page=await context.newPage(),errors=[];
+      page.on('pageerror',e=>errors.push(e.message));
+      const el=s=>page.locator(s);
+      const progress=async n=>assert.equal(await el('#progressText').textContent(),'Выполнено '+n+' из 24 заданий');
+      const layout=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'horizontal overflow at '+width);
+      const choose=async(kind,v)=>{
+        if(kind==='c'){await el('[data-choice="'+v+'"]').click();await el('#check').click();}
+        else{await el('#ans').fill(String(v));await el('#ans').press('Enter');}
+      };
+      try{
+        assert.equal((await page.goto(base+catalog)).status(),200);
+        assert.equal(await el('.course-list .course-card').count(),9);
+        assert.match(await el('#vector-practicum + a').textContent(),/54 пошаговые задачи/);
+        await el('.course-list a[href="sphere/"]').click();
+        assert.equal(new URL(page.url()).pathname,sphere);
+        await progress(0);await layout();assert.equal(await el('#nav button').count(),6);
+        const home=el('a[data-mathexam-home-link]');
+        assert.equal(await home.getAttribute('href'),'/');
+        const size=await home.boundingBox();assert.ok(size&&size.width>=44&&size.height>=44,'home target');
+        await el('[data-m="1"]').click();assert.match(await el('#labResult').textContent(),/√16 = 4/);
+        await el('#distance').press('Home');assert.match(await el('#observation').textContent(),/большой круг/);
+        await el('#distance').press('End');assert.match(await el('#observation').textContent(),/точку/);
+        await el('[data-m="2"]').click();await el('#distance').press('End');
+        assert.match(await el('#labResult').textContent(),/Общих точек нет/);
+        await el('#distance').press('ArrowLeft');await el('#distance').press('ArrowLeft');
+        assert.match(await el('#labResult').textContent(),/касание/);
+        assert.equal(await el('svg [data-right-angle="tangent"]').count(),1);
+        await el('#practiceBtn').click();let solved=0;
+        for(let m=0;m<answers.length;m++){
+          await el('[data-m="'+m+'"]').click();
+          for(let q=0;q<answers[m].length;q++){
+            const [kind,v]=answers[m][q];
+            assert.match(await el('#stage .label').textContent(),new RegExp('Задание '+(q+1)+' из 4'));
+            if(m===0&&q===0){await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);}
+            if(m===0&&q===2){await el('#ans').fill('1e2');await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);}
+            await choose(kind,kind==='c'?(v+1)%3:v+1);
+            assert.match(await el('#feedback').textContent(),/Пока неверно/);await progress(solved);
+            await el('#hint').click();assert.match(await el('#feedback').getAttribute('class'),/hint/);
+            assert.ok((await el('#feedback').textContent()).trim());
+            if(m===2&&q===2){
+              assert.equal(await el('svg [data-right-angle="tangent"]').count(),0,'practice must not reveal the answer');
+              await el('#solution').click();assert.match(await el('#stage .formula').textContent(),/перпендикулярен/);
+              await el('#solution').click();
+            }
+            await choose(kind,v);assert.match(await el('#feedback').textContent(),/Верно!/);
+            assert.equal(await el('#check').isDisabled(),true);await progress(++solved);await layout();
+            if(m===0&&q===0){await page.reload();await progress(1);assert.equal(await el('#check').isDisabled(),true);}
+            if(q<3){
+              await el('#next').click();
+              if(m===0&&q===0){await el('#prev').click();assert.equal(await el('#check').isDisabled(),true);await el('#next').click();}
+            }else if(m<5){await el('#next').click();assert.match(await el('#stage .label').textContent(),/Задание 1 из 4/);}
+          }
+        }
+        await progress(24);assert.equal(await el('#next').isDisabled(),true);
+        await el('[data-m="0"]').click();await el('[data-task="0"]').click();
+        await el('#repeat').click();await progress(23);await choose('c',1);await progress(24);
+        await el('header a[href="../"]').click();assert.equal(new URL(page.url()).pathname,catalog);
+        await el('.course-list a[href="sphere/"]').click();await progress(24);
+        page.once('dialog',d=>d.dismiss());await el('#reset').click();await progress(24);
+        page.once('dialog',d=>d.accept());await el('#reset').click();await progress(0);
+        assert.equal(errors.length,0,errors.join('\n'));
+        console.log('PASS '+width+'px: 24 wrong/hint/correct attempts, tangent, central section, persistence, navigation, reset and layout.');
+      }finally{await context.close();}
+    }
+  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});
