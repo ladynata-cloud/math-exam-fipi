@@ -196,7 +196,7 @@ function lesson(l){
  shell(breadcrumb(l)+'<section class="lesson-head"><p class="eyebrow">'+position(l)+'</p><h1>'+esc(l.title)+'</h1><p class="lead">'+esc(l.summary)+'</p>'+(boardSession?'':research)+actions+'</section><details class="panel theory"><summary>Что понадобится: открыть справку</summary><p><a href="#example/'+l.id+'">Сначала посмотреть разобранный образец</a></p>'+l.intro+'</details>'+oppositeVectorCheck(l)+prerequisiteLinks(l)+(boardSession?research:'')+'<details class="panel extra-help"><summary>Дополнительные материалы</summary><ul class="resource-list">'+(l.links||[]).map(x=>'<li><a href="'+esc(x.href)+'">'+esc(x.title)+'</a></li>').join('')+'</ul>'+(l.vectorBasics?'':board('#lesson/'+l.id))+'</details>');
  if(!boardSession && !boardAdapter && window.self===window.top){
   const n=examMap?.forLesson(l.id)?.number;
-  if(Number.isInteger(n) && n>=1 && n<=12){
+  if(Number.isInteger(n) && ((n>=1 && n<=12) || n===16)){
    main.querySelector('.lesson-head').insertAdjacentHTML('beforeend',
     `<p data-ege-book><a href="/books/ege/profile.html#try${n}">Книга · самостоятельная попытка №${n}</a></p>`);
   }
