@@ -1,0 +1,58 @@
+.practice-start,.chapter-practice{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,26px);margin:16px 0}
+.practice-start{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.practice-start>div{flex:1 1 24em}.practice-start p{font-size:.92em;margin:2px 0}
+.chapter-practice{scroll-margin-top:12px;border-top:5px solid var(--main)}
+.chapter-practice h2{margin-top:.2em}.chapter-practice h2:focus{outline:none}
+.practice-bar,.form-check{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.practice-bar{justify-content:space-between}
+.quiet{background:var(--tint);color:var(--main);font-size:.93em;border:1px solid var(--line)}
+button:hover,.button:hover{box-shadow:0 0 0 2px var(--main)}
+.form-check input{font:inherit;max-width:100%;min-width:0;width:9em;min-height:46px;flex:1 1 7em;padding:8px 12px;border:1.5px solid var(--main);border-radius:8px}
+.form-check{max-width:520px;margin:14px 0}
+.problem{max-width:66ch;font-weight:550;font-size:1.1em;line-height:1.5}
+.paper-call,.result-label,.storage{color:var(--main);font-size:.88em}
+.result-label:not(:empty){display:block;padding:.45em 0}
+.repair:not(:empty),.comparison:not(:empty),.tip-box,.attempt:not(:empty){padding:15px;margin:12px 0;background:var(--paper);border-left:4px solid var(--main);border-radius:7px}
+.attempt:not(:empty){background:var(--tint);border:0}.work-nav{margin-top:1em;border-top:1px solid var(--line)}
+.chapter-practice svg{display:block;width:min(100%,360px);height:auto}
+.chapter-practice table{border-collapse:collapse;margin:8px 0;color:var(--ink)}
+.chapter-practice th,.chapter-practice td{border:1px solid var(--main);padding:6px 11px;text-align:center}
+.chapter-practice th{background:var(--tint)}
+@media(max-width:480px){.practice-start>button,.form-check button[type=submit]{width:100%;justify-content:center}.chapter-practice .links{gap:8px}.chapter-practice .links button{flex:auto;justify-content:center}.chapter-practice th,.chapter-practice td{padding:5px}}
+.experiment{margin:.5em 0;padding:0 10px;border:1px solid var(--line);border-radius:10px}
+.experiment summary{color:var(--main);font-size:.92em;display:list-item;line-height:1.5;padding:10px 0}
+.experiment p{font-size:.93em;max-width:62ch}
+.experiment input{width:min(100%,360px);accent-color:var(--main);margin:8px 0 12px;display:block;cursor:pointer}
+.experiment svg{background:white}
+
+.book-frac{line-height:1.12;vertical-align:middle;display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;margin:.08em .12em;font-size:.94em;font-variant-numeric:tabular-nums}.book-frac span:last-child{border-top:1.4px solid currentColor;padding:.08em .06em 0}.book-frac span:first-child{padding-bottom:.05em}.frac-sign{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.variants{display:flex;flex-wrap:wrap;gap:6px}.variants button[aria-pressed=true],.other-bank{background:var(--main);color:white}.practice-start .badge{display:block;flex-basis:100%;color:var(--main);font-size:.86em}.practice-start .variants button{padding:8px 12px;font-size:.92em}.other-bank{font-size:.88em}
+@media(max-width:480px){.variants{width:100%}.variants button{flex:1 1 46%;white-space:nowrap}.practice-start .variants button{font-size:.86em;padding:8px}.practice-bar .kicker{width:100%}.practice-start .badge{font-size:.8em}}
+
+.extra-start,.other-topic{cursor:pointer;min-height:44px;font:inherit;border:1px solid currentColor;border-radius:12px;padding:7px 12px;color:#213b80;background:#eff5ff;font-weight:650}
+:is(#extra,#paper30){width:min(1200px,100%);height:96dvh;max-height:100%;max-width:100%;margin:auto;border:0;border-radius:16px;padding:0;background:white;overflow:hidden}
+:is(#extra,#paper30)::backdrop{background:#15213acc}
+:is(#extra,#paper30) form{background:#193465;color:white;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;font-size:15px;gap:6px;height:58px;box-sizing:border-box}
+:is(#extra,#paper30) button{background:white;border:0;border-radius:8px;color:#193465;padding:8px;min-height:44px;cursor:pointer;font:inherit;font-weight:bold}
+:is(#extra,#paper30) iframe{display:block;width:100%;height:calc(100% - 58px);border:0}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:600px){:is(#extra,#paper30){height:100dvh;border-radius:0}}
+article>div,.practice-start>*{min-width:0}
+.links .lab-link{display:flex;flex-basis:100%;width:fit-content;padding:.45em .72em;margin:6px 0;background:var(--main);color:white;border-radius:9px;font-weight:650;text-decoration:none}
+.lab-link:hover{text-decoration:underline}
+.chapter-practice .problem{overflow-wrap:anywhere}
+.chapter-practice .work-nav{align-items:center}
+.chapter-practice .comparison h3{margin-top:1em}
+.chapter-practice .practice-bar button,.chapter-practice .links button,.practice-start button{padding:.5em .8em}
+.chapter-practice .links button,.practice-start button,.practice-bar button{justify-content:center}
+.chapter-practice input[type=range]{min-height:44px}
+.chapter-practice .result-label,.chapter-practice .work-nav{font-size:.96em}
+:where(#extra,#paper30) iframe{background:white}
+@media(max-width:480px){
+ .chapter-practice .practice-bar{justify-content:flex-start}
+ .practice-bar button{flex:1 0 auto}
+ .form-check input{width:6em}
+ .chapter-practice th,.chapter-practice td{padding:6px}
+ .chapter-practice table{font-size:.92em}
+ .practice-start .variants button{min-width:0}
+}

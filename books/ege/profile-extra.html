@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ru">
+<head><meta name="robots" content="noindex,follow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Курс-тренажёр ЕГЭ по профильной математике</title>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --page: Canvas;
+      --text: CanvasText;
+      --panel: Field;
+      --panel-text: FieldText;
+      --border: color-mix(in srgb, CanvasText 22%, transparent);
+      --muted: color-mix(in srgb, CanvasText 66%, transparent);
+      --soft: color-mix(in srgb, AccentColor 12%, Canvas);
+      --accent: AccentColor;
+      --accent-text: AccentColorText;
+      --ok: color-mix(in srgb, #16813a 82%, CanvasText);
+      --bad: color-mix(in srgb, #b3261e 82%, CanvasText);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--text); }
+    button, input, select, textarea { font: inherit; }
+    button, input, select, textarea {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--panel-text);
+    }
+    button { min-height: 44px; padding: 9px 13px; cursor: pointer; }
+    button:hover { background: var(--soft); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      outline-offset: 2px;
+    }
+    button.primary, button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    button.ghost { background: transparent; }
+    button:disabled { opacity: .5; cursor: default; }
+    .shell { width: min(1220px, 100%); margin: 0 auto; padding: 24px; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font-size: clamp(28px, 4vw, 46px); line-height: 1.05; }
+    h2 { margin-bottom: 10px; }
+    .subtitle { max-width: 800px; color: var(--muted); margin-bottom: 0; }
+    .progress-summary { min-width: 220px; }
+    .progress-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 14px; }
+    progress { width: 100%; height: 12px; accent-color: var(--accent); }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .toolbar .spacer { flex: 1 1 30px; }
+    .field { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+    select, input[type="text"], textarea { padding: 10px 12px; }
+    select, input[type="text"] { min-height: 44px; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0 6px; color: var(--muted); font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-decoration: none; }
+    .back:hover { color: var(--text); }
+    .back:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; border-radius: 4px; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 370px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--panel);
+      color: var(--panel-text);
+      padding: 18px;
+    }
+    .modules { display: grid; gap: 6px; max-height: 760px; overflow: auto; padding-right: 4px; }
+    .group-label {
+      margin: 12px 0 3px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .group-label:first-child { margin-top: 0; }
+    .module {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      gap: 9px;
+      align-items: center;
+      text-align: left;
+      background: transparent;
+      border-color: transparent;
+    }
+    .module.active { background: var(--soft); border-color: color-mix(in srgb, var(--accent) 38%, transparent); }
+    .module-number {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border-radius: 9px; background: color-mix(in srgb, CanvasText 8%, transparent);
+      font-size: 13px; font-weight: 700;
+    }
+    .module-title { line-height: 1.2; }
+    .module-state { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .module-state.done { color: var(--ok); font-weight: 700; }
+    .trainer { min-height: 650px; }
+    .trainer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: start; }
+    .eyebrow { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+    .score { color: var(--muted); font-size: 14px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      margin-left: 6px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--panel-text);
+      font-size: 12px;
+      vertical-align: middle;
+    }
+    .theory { border-left: 4px solid var(--accent); padding: 11px 14px; margin: 16px 0 8px; background: var(--soft); border-radius: 0 12px 12px 0; }
+    .prototypes { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .task { min-height: 180px; display: grid; align-content: start; gap: 14px; }
+    .task-text { font-size: clamp(18px, 2.4vw, 24px); line-height: 1.48; }
+    .task-visual { overflow-x: auto; }
+    .formula { font-family: Cambria, "Times New Roman", serif; font-size: 1.08em; }
+    table { border-collapse: collapse; min-width: 360px; }
+    th, td { border: 1px solid var(--border); padding: 8px 11px; text-align: center; }
+    th { background: var(--soft); }
+    .graph { width: min(420px, 100%); height: auto; color: var(--text); }
+    .answer-row { display: grid; grid-template-columns: minmax(180px, 1fr) auto; gap: 10px; margin-top: 18px; align-items: end; }
+    #short-answer { width: 100%; min-height: 46px; font-size: 18px; }
+    #written-solution { width: 100%; min-height: 125px; resize: vertical; line-height: 1.45; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    .feedback { min-height: 58px; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, CanvasText 6%, transparent); line-height: 1.5; }
+    .feedback.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+    .feedback.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+    .feedback.hint { background: var(--soft); }
+    .solution-steps { margin: 8px 0; padding-left: 22px; color: var(--panel-text); }
+    .grade-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .variant-banner { display: none; margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
+    .variant-banner.visible { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .source { margin: 20px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .hidden { display: none; }
+    @media (max-width: 840px) {
+      .shell { padding: 16px; }
+      .hero { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: 1fr; }
+      .modules { max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .group-label { grid-column: 1 / -1; }
+      .module { grid-template-columns: 28px minmax(0, 1fr); }
+      .module-state { grid-column: 2; }
+    }
+    @media (max-width: 540px) {
+      .modules { grid-template-columns: 1fr; }
+      .answer-row { grid-template-columns: 1fr; }
+      .toolbar > button { flex: 1 1 130px; }
+      .field { width: 100%; justify-content: space-between; }
+    }
+  [hidden]{display:none!important}.picker{display:none}.trainer,.task,.card,.task-visual,.trainer-top>div{min-width:0}summary{cursor:pointer;padding:9px 0;font-weight:650;color:var(--accent)}
+    .task{min-height:0;margin:16px 0}.task-text,.feedback,#topic-title{overflow-wrap:anywhere}.formula{white-space:normal}.hero h1{font-size:clamp(23px,3vw,34px)}.source{font-size:14px}
+    .trainer-top{gap:10px}.score{flex-shrink:0}.subtitle{font-size:16px}#stateinfo{display:block;color:var(--muted);margin:0 0 8px}
+    @media(max-width:840px){aside.card{display:none}.picker{display:grid;font-size:14px;gap:6px;margin-bottom:12px}.picker select{width:100%;min-width:0}.hero{padding:10px 0;margin:0 0 8px;gap:4px}.progress-summary,.hero .subtitle{display:none}.shell{width:100%;max-width:100%;margin:0;padding:10px}.toolbar{margin-bottom:10px;gap:5px}.toolbar button{font-size:14px;padding:5px 8px}.toolbar .spacer{display:none}.card{padding:13px}.trainer-top{display:block}.trainer-top h2{margin-bottom:3px;font-size:21px}.task-text{font-size:18px}.graph{display:block;margin:auto}input,select,textarea{font-size:16px}.actions{flex-wrap:wrap}}
+    </style>
+
+</head>
+<body>
+<nav id="return-to-guide" style="padding:10px 16px"><a href="profile.html" style="color:inherit">← Курс профильного ЕГЭ</a> · <a href="/" style="color:inherit">MathExam</a></nav>
+<script>if (window.parent !== window) document.getElementById('return-to-guide').hidden = true;</script>
+  <main class="shell">
+
+    <section class="hero" aria-labelledby="course-title">
+      <div>
+        <h1 id="course-title">Практика по номерам</h1>
+        <p class="subtitle">№ 1–12 проверяются автоматически. Для № 13–19 решите на бумаге или в поле и сравните с образцом.</p>
+
+      </div>
+      <div class="progress-summary"><small id="stateinfo"></small>
+        <div class="progress-label"><span>Закреплено</span><strong id="mastered-label">0 из 19</strong></div>
+        <progress id="course-progress" max="19" value="0">0 из 19</progress>
+      </div>
+    </section>
+
+    <nav class="toolbar" aria-label="Режим тренировки">
+      <button class="primary" data-mode="topic" aria-pressed="true">По теме</button>
+      <button data-mode="mix" aria-pressed="false">Вразброс</button>
+      <button data-mode="variant" aria-pressed="false">Все 19 по порядку</button>
+      <span class="spacer"></span>
+      <label class="field" for="difficulty" hidden>Уровень
+        <select id="difficulty">
+          <option value="1">Разминка</option>
+          <option value="2" selected>Экзамен</option>
+          <option value="3">Сложнее</option>
+        </select>
+      </label>
+      <button class="ghost" id="reset-progress">Очистить статистику</button>
+    </nav>
+
+    <div class="layout">
+      <aside class="card" aria-labelledby="modules-heading">
+        <h2 id="modules-heading">Выберите тему</h2>
+        <div class="modules" id="modules"></div>
+      </aside>
+
+      <section class="card trainer"><label class="picker">Сменить номер <select id="jump"></select></label>
+        <div id="variant-banner" class="variant-banner">
+          <span id="variant-step">Задание 1 из 19</span>
+          <strong id="variant-score">Решено: 0</strong>
+        </div>
+        <div class="trainer-top">
+          <div>
+            <div class="eyebrow" id="topic-group">Краткий ответ · №1</div>
+            <h2 id="topic-title">Планиметрия 1</h2>
+          </div>
+          <div class="score" id="topic-score">0 верных из 0</div>
+        </div>
+        <details id="scaffold"><summary>Как начать</summary><p class="theory" id="theory"></p></details>
+
+        <div class="task">
+          <div class="task-text" id="task-text"></div>
+          <div class="task-visual" id="task-visual"></div>
+        </div>
+
+        <div id="short-zone" class="answer-row">
+          <label>
+            <span class="eyebrow">Краткий ответ</span>
+            <input id="short-answer" maxlength="80" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите число">
+          </label>
+          <button class="primary" id="check-short">Проверить</button>
+        </div>
+
+        <div id="written-zone" class="hidden">
+          <label>
+            <span class="eyebrow">Ваше развёрнутое решение</span>
+            <textarea id="written-solution" placeholder="Запишите преобразования, обоснования и ответ так, как написали бы эксперту."></textarea>
+          </label>
+          <div class="actions">
+            <button class="primary" id="show-model">Показать эталон и оценить</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="hint">Подсказка</button>
+          <button id="next">Новое задание</button>
+        </div>
+        <div class="feedback" id="feedback" role="status">Решите задачу. Для заданий второй части важен не только ответ, но и видимый ход решения.</div>
+      </section>
+    </div>
+
+    <p class="source">Учебные задачи MathExam. Самооценка от 0 до 2 нужна для самопроверки. Она не переводится в баллы ЕГЭ.</p>
+  </main>
+
+  <script>/* exam/bank.js — общий банк 19 линий экзамена.
+   Используется страницей отработки по линиям (variant.html) и пробным экзаменом (full-exam.html).
+   bankSeed(n) переводит генератор на детерминированную последовательность:
+   один и тот же seed всегда даёт один и тот же вариант — так пробник переживает перезагрузку. */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+let __rand = Math.random;
+function bankSeed(seed){ __rand = mulberry32(seed >>> 0); }
+
+      const rand = (min, max) => Math.floor(__rand() * (max - min + 1)) + min;
+      const pick = (items) => items[rand(0, items.length - 1)];
+      const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+      const fmt = (n) => Number.isInteger(n) ? String(n) : String(Number(n.toFixed(6))).replace(".", ",");
+      const difficulty = () => { if (typeof document === "undefined") return 2; const el = document.querySelector("#difficulty"); return el ? Number(el.value) : 2; };
+      const scale = () => [0, 1, 2, 3][difficulty()];
+      const shortTask = (text, answer, hint, explain, visual = "") => ({ text, answer, hint, explain, visual });
+      const longTask = (text, hint, model, answerLine, visual = "") => ({ text, hint, model, answerLine, visual });
+
+      function graphSvg(points, label) {
+        // Точки задания 11. Одинаковая шкала для всех вариантов.
+        const X = x => 45 + (x + 3) * 46, Y = y => 18 + (7 - y) * 22;
+        const line = (a,b,c,d) => `<path d="M${a} ${b}L${c} ${d}" stroke="currentColor" opacity=".24"/>`;
+        const ticks = Array.from({length:12}, (_,i) => i-4).map(y =>
+          line(36,Y(y),330,Y(y)) + `<text x="29" y="${Y(y)+5}" text-anchor="end">${y}</text>`).join("");
+        const marks = points.map(([x]) => line(X(x),10,X(x),268) +
+          `<text x="${X(x)}" y="286" text-anchor="middle">${x}</text>`).join("");
+        const path = points.map(([x,y]) => X(x)+","+Y(y)).join(" ");
+        const dots = points.map(([x,y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4"/>`).join("");
+        const alt = label + ". Координаты точек " + points.map(([x,y]) => "("+x+", "+y+")").join(", ");
+        return `<svg class="graph" viewBox="0 0 350 300" role="img" aria-label="${alt}" fill="currentColor" font-size="15">
+          ${ticks}${marks}<path d="M36 ${Y(0)}H330 M${X(0)} 10V268" stroke="currentColor" opacity=".65"/>
+          <text x="6" y="16">y</text><text x="335" y="286">x</text>
+          <polyline points="${path}" fill="none" stroke="currentColor" stroke-width="2.8"/>${dots}</svg>`;
+      }
+
+      const linearFactor = a => a === 0 ? "x" : a < 0 ? "(x + " + (-a) + ")" : "(x − " + a + ")";
+
+      const modules = [
+        { id: 1, group: "Краткий ответ", title: "Планиметрия 1", detailed: false,
+          theory: "Нарисуйте прямоугольный треугольник. Сначала найдите гипотенузу. Какой отрезок служит диаметром описанной окружности?",
+          prototypes: "Прототипы: треугольники, четырёхугольники, окружность, площади, углы.",
+          make() {
+            const triple = pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]);
+            const k = difficulty() === 3 ? 2 : 1;
+            const [a,b,c] = triple.map(v => v*k);
+            return shortTask(`Катеты прямоугольного треугольника равны <span class="formula">${a}</span> и <span class="formula">${b}</span>. Найдите радиус описанной окружности.`, c/2, "В прямоугольном треугольнике гипотенуза является диаметром описанной окружности.", `Гипотенуза равна ${c}, поэтому R = ${c}/2 = ${fmt(c/2)}.`);
+          }},
+        { id: 2, group: "Краткий ответ", title: "Векторы", detailed: false,
+          theory: "Запишите координаты одна под другой. Сложите произведения координат, стоящих в одном столбце. Отрицательные числа берите в скобки.",
+          prototypes: "Прототипы: координаты вектора, длина, сумма, скалярное произведение.",
+          make() {
+            const a = [rand(-5,6),rand(-5,6)], b=[rand(-5,6),rand(-5,6)];
+            return shortTask(`Даны векторы <span class="formula">a = (${a[0]}; ${a[1]})</span> и <span class="formula">b = (${b[0]}; ${b[1]})</span>. Найдите их скалярное произведение.`, a[0]*b[0]+a[1]*b[1], "Перемножьте первые координаты, затем вторые и сложите.", `a·b = ${a[0]}·(${b[0]}) + ${a[1]}·(${b[1]}) = ${a[0]*b[0]+a[1]*b[1]}.`);
+          }},
+        { id: 3, group: "Краткий ответ", title: "Стереометрия 1", detailed: false,
+          theory: "Начните с диагонали грани. Вместе с перпендикулярным ребром она образует прямоугольный треугольник. В ответе нужен квадрат длины.",
+          prototypes: "Прототипы: куб, призма, пирамида, цилиндр, конус, шар.",
+          make() {
+            const a = rand(2,7)*scale();
+            return shortTask(`Ребро куба равно <span class="formula">${a}</span>. Найдите квадрат длины пространственной диагонали куба.`, 3*a*a, "Пространственная диагональ куба d = a√3.", `d² = (a√3)² = 3a² = ${3*a*a}.`);
+          }},
+        { id: 4, group: "Краткий ответ", title: "Вероятность 1", detailed: false,
+          theory: "В знаменателе запишите число всех карточек, в числителе — число подходящих. Можно вводить 2/12 или 1/6. Бесконечную дробь оставьте обыкновенной.",
+          prototypes: "Прототипы: выбор одного объекта, кубик, монета, лотерея.",
+          make() {
+            const total = pick([10,12,15,20,25]), good = pick([2,3,4,5].filter(v => v < total));
+            const factor = gcd(good,total), fraction = (good/factor) + "/" + (total/factor);
+            const expression = factor === 1 ? fraction : good + "/" + total + " = " + fraction;
+            return {...shortTask(`В коробке ${total} карточек одинакового размера. Число карточек со звёздочкой равно ${good}. Наугад выбирают одну карточку. Найдите вероятность выбрать карточку со звёздочкой. Запишите точную дробь.`, good/total, "Разделите число подходящих карточек на их общее число.", `P = ${expression}.`), exactAnswer: fraction};
+          }},
+        { id: 5, group: "Краткий ответ", title: "Вероятность 2", detailed: false,
+          theory: "Ровно один успех возможен в двух порядках. Для каждого порядка перемножьте вероятности независимых событий. Результаты сложите.",
+          prototypes: "Прототипы: независимые события, схема Бернулли, противоположное событие.",
+          make() {
+            const p = pick([0.2,0.3,0.4,0.6,0.7,0.8]);
+            return shortTask(`Вероятность попадания стрелка в мишень одним выстрелом равна ${fmt(p)}. Стрелок делает два независимых выстрела. Найдите вероятность ровно одного попадания.`, 2*p*(1-p), "Подходят два сценария: попал–промахнулся и промахнулся–попал.", `P = p(1−p) + (1−p)p = 2·${fmt(p)}·${fmt(1-p)} = ${fmt(2*p*(1-p))}.`);
+          }},
+        { id: 6, group: "Краткий ответ", title: "Уравнения 1", detailed: false,
+          theory: "Представьте правую часть как степень того же основания. Приравняйте показатели и проверьте подстановкой.",
+          prototypes: "Прототипы: рациональные, иррациональные, показательные, логарифмические и тригонометрические уравнения.",
+          make() {
+            const base = pick([2,3,5]), x = rand(1,5), power = x+rand(1,4);
+            return shortTask(`Решите уравнение <span class="formula">${base}<sup>x+${power-x}</sup> = ${base**power}</span>.`, x, "Представьте правую часть как степень с тем же основанием.", `${base}<sup>x+${power-x}</sup> = ${base}<sup>${power}</sup>, значит x + ${power-x} = ${power}, откуда x = ${x}.`);
+          }},
+        { id: 7, group: "Краткий ответ", title: "Вычисления и преобразования", detailed: false,
+          theory: "Найдите каждый логарифм отдельно. Если значения одинаковы, разность равна нулю. Ноль нужно вписать в поле.",
+          prototypes: "Прототипы: степени и корни, логарифмы, тригонометрия, преобразование выражений.",
+          make() {
+            const base = pick([2,3,5]), n = rand(2,5), m = rand(1,n);
+            return shortTask(`Вычислите <span class="formula">log<sub>${base}</sub>${base**n} − log<sub>${base}</sub>${base**m}</span>.`, n-m, "Логарифм степени с тем же основанием равен показателю степени.", `${n} − ${m} = ${n-m}.`);
+          }},
+        { id: 8, group: "Краткий ответ", title: "Производная и её график", detailed: false,
+          theory: "Сначала запишите формулу производной. Только потом подставьте заданное значение аргумента.",
+          prototypes: "Прототипы: значение производной, касательная, знаки производной, промежутки монотонности.",
+          make() {
+            const a=rand(1,4), b=rand(-6,6), x0=rand(-3,4);
+            return shortTask(`Функция задана формулой <span class="formula">f(x) = ${a}x² ${b>=0?"+":"−"} ${Math.abs(b)}x</span>. Найдите <span class="formula">f′(${x0})</span>.`, 2*a*x0+b, "f′(x) = 2ax + b.", `f′(x) = ${2*a}x ${b>=0?"+":"−"} ${Math.abs(b)}; f′(${x0}) = ${2*a*x0+b}.`);
+          }},
+        { id: 9, group: "Краткий ответ", title: "Прикладная задача", detailed: false,
+          theory: "Выпишите три множителя в порядке формулы. Перед умножением проверьте разряды.",
+          prototypes: "Прототипы: физические и геометрические формулы, проценты, оценка величин.",
+          make() {
+            const c=4200, m=rand(1,4), dt=rand(5,20);
+            return shortTask(`Количество теплоты вычисляют по формуле <span class="formula">Q = cmΔt</span>. Найдите Q, если c = ${c}, m = ${m}, Δt = ${dt}.`, c*m*dt, "Подставьте три величины и перемножьте.", `Q = ${c}·${m}·${dt} = ${c*m*dt}.`);
+          }},
+        { id: 10, group: "Краткий ответ", title: "Текстовые задачи", detailed: false,
+          theory: "Скорость относительно берега зависит от направления движения. После выбора знака умножьте скорость на время.",
+          prototypes: "Прототипы: движение, работа, смеси, проценты, прогрессии.",
+          make() {
+            const own=rand(12,24), current=rand(1,4), time=rand(2,5);
+            return shortTask(`Катер идёт по течению реки. Его собственная скорость ${own} км/ч, скорость течения ${current} км/ч. Какой путь пройдёт катер за ${time} ч?`, (own+current)*time, "Скорость по течению равна сумме собственной скорости и скорости течения.", `S = (${own}+${current})·${time} = ${(own+current)*time} км.`);
+          }},
+        { id: 11, group: "Краткий ответ", title: "Анализ графика", detailed: false,
+          theory: "Найдите самую высокую из отмеченных точек. Проведите от неё мысленную горизонталь до шкалы y. Нужна высота точки, а не её номер.",
+          prototypes: "Прототипы: значения функции, экстремумы, число корней, монотонность.",
+          make() {
+            const pts=[[-3,rand(1,5)],[-2,rand(-3,1)],[-1,rand(2,6)],[0,rand(-4,0)],[1,rand(1,5)],[2,rand(-2,2)],[3,rand(2,7)]];
+            const max=Math.max(...pts.map(p=>p[1]));
+            return shortTask("На рисунке показан график функции в отмеченных целых точках. Найдите наибольшее из показанных значений функции.", max, "Ординату считывают по вертикальной шкале. Найдите верхнюю точку.", `Наибольшая ордината равна ${max}.`, graphSvg(pts,"Ломаный график функции"));
+          }},
+        { id: 12, group: "Краткий ответ", title: "Поиск экстремума", detailed: false,
+          theory: "При каком x квадрат равен нулю? Проверьте, что этот x лежит на отрезке. В ответе укажите значение функции.",
+          prototypes: "Прототипы: максимум и минимум функции на отрезке, прикладная оптимизация.",
+          make() {
+            const h=rand(-4,4), k=rand(-8,5), left=h-rand(2,5), right=h+rand(2,5);
+            return shortTask(`Найдите наименьшее значение функции <span class="formula">y = ${linearFactor(h)}² ${k>=0?"+":"−"} ${Math.abs(k)}</span> на отрезке [${left}; ${right}].`, k, "Найдите значение x, при котором квадрат обращается в ноль. Проверьте, что x попал на отрезок.", `Квадрат неотрицателен и обращается в ноль при x = ${h}. Минимум равен ${k}.`);
+          }},
+        { id: 13, group: "Развёрнутый ответ", title: "Уравнения 2", detailed: true,
+          theory: "Увидели одновременно степени с показателями x и 2x? Замените первую степень буквой t, вторую — её квадратом. Вернитесь от каждого положительного t к x.",
+          prototypes: "Прототипы: тригонометрические, показательные, логарифмические и смешанные уравнения.",
+          make() {
+            const m=rand(2,5), A=2**m+1, B=2**m;
+            return longTask(`Решите уравнение <span class="formula">2<sup>2x</sup> − ${A}·2<sup>x</sup> + ${B} = 0</span>.`, "Сделайте замену t = 2ˣ, причём t > 0.",
+              [`Положим t = 2ˣ, t > 0. Получаем t² − ${A}t + ${B} = 0.`,`Разложение: (t − 1)(t − ${B}) = 0, поэтому t = 1 или t = ${B}.`,`Возвращаемся: 2ˣ = 1 ⇒ x = 0; 2ˣ = 2<sup>${m}</sup> ⇒ x = ${m}.`,`Оба корня допустимы.`],
+              `Ответ: 0; ${m}.`);
+          }},
+        { id: 14, group: "Развёрнутый ответ", title: "Стереометрия 2", detailed: true,
+          theory: "Проведите диагональ основания. С высотой и пространственной диагональю она образует прямоугольный треугольник. Отметьте искомый угол.",
+          prototypes: "Прототипы: углы и расстояния в призмах и пирамидах, сечения, объёмы.",
+          make() {
+            const a=rand(2,6), h=a*Math.SQRT2;
+            return longTask(`В прямой призме с квадратным основанием сторона основания равна ${a}, а высота равна <span class="formula">${a}√2</span>. Найдите угол между пространственной диагональю призмы и плоскостью основания.`, "Проекция пространственной диагонали на основание — диагональ квадрата.",
+              [`Диагональ основания равна a√2 = ${a}√2.`,`Высота призмы также равна ${a}√2. Пространственная диагональ, её проекция и высота образуют прямоугольный треугольник.`,`Тангенс искомого угла равен отношению высоты к длине проекции: tg α = 1.`,`Острый угол с тангенсом 1 равен 45°.`],
+              "Ответ: 45°.");
+          }},
+        { id: 15, group: "Развёрнутый ответ", title: "Неравенства", detailed: true,
+          theory: "До умножения на знаменатель нужно знать его знак. Удобнее отметить нули числителя и знаменателя на прямой и расставить знаки на интервалах.",
+          prototypes: "Прототипы: рациональные, показательные, логарифмические и комбинированные неравенства.",
+          make() {
+            let a=rand(-5,2), b=rand(a+2,7);
+            return longTask(`Решите неравенство <span class="formula">${linearFactor(a)}/${linearFactor(b)} ≥ 0</span>.`, `Критические точки: ${a} и ${b}; точка ${b} не входит в ОДЗ.`,
+              [`ОДЗ: x ≠ ${b}.`,`Нули числителя и знаменателя: x = ${a}, x = ${b}.`,`На промежутках (−∞; ${a}), (${a}; ${b}), (${b}; +∞) знаки соответственно +, −, +.`,`Точку ${a} включаем, точку ${b} исключаем.`],
+              `Ответ: (−∞; ${a}] ∪ (${b}; +∞).`);
+          }},
+        { id: 16, group: "Развёрнутый ответ", title: "Финансовые задачи", detailed: true,
+          theory: "Составьте таблицу из двух строк. В первой укажите долг перед начислением процентов в каждом году, во второй — проценты за год. Не забудьте вернуть основную сумму.",
+          prototypes: "Прототипы: кредиты, вклады, равные платежи, равномерное уменьшение долга.",
+          make() {
+            const years=rand(3,5), principal=years*100000, rate=pick([10,12,15]);
+            const reduction=principal/years;
+            const debts=Array.from({length:years},(_,i)=>principal-i*reduction);
+            const interest=debts.reduce((s,d)=>s+d*rate/100,0);
+            const total=principal+interest;
+            return longTask(`В начале года взят кредит ${principal.toLocaleString("ru-RU")} рублей на ${years} ${years===5?"лет":"года"}. Каждый год банк сначала начисляет ${rate}% на остаток долга, затем заёмщик вносит платёж. Долг после платежа ежегодно уменьшается на одну и ту же сумму относительно начала года. После последнего платежа долг равен нулю. Найдите общую сумму выплат.`, "Основной долг уменьшается ежегодно на S/n; проценты начисляются на остаток перед очередным платежом.",
+              [`Ежегодное уменьшение основного долга: ${principal.toLocaleString("ru-RU")} : ${years} = ${reduction.toLocaleString("ru-RU")} рублей.`,`Долги перед начислением процентов: ${debts.map(d=>d.toLocaleString("ru-RU")).join(", ")}.`,`Сумма процентов: (${debts.map(d=>d.toLocaleString("ru-RU")).join(" + ")})·${rate}/100 = ${interest.toLocaleString("ru-RU")} рублей.`,`Общая выплата: основной долг + проценты = ${principal.toLocaleString("ru-RU")} + ${interest.toLocaleString("ru-RU")} = ${total.toLocaleString("ru-RU")} рублей.`],
+              `Ответ: ${total.toLocaleString("ru-RU")} рублей.`);
+          }},
+        { id: 17, group: "Развёрнутый ответ", title: "Планиметрия 2", detailed: true,
+          theory: "Обозначьте два отрезка гипотенузы через p и q. Сравните два малых треугольника, найдите равные углы и запишите пропорцию.",
+          prototypes: "Прототипы: доказательство и вычисление в окружностях, треугольниках и четырёхугольниках.",
+          make() {
+            const p=pick([[9,16,12],[4,9,6],[16,25,20]]);
+            return longTask(`Высота прямоугольного треугольника, проведённая к гипотенузе, делит гипотенузу на отрезки ${p[0]} и ${p[1]}. Найдите длину этой высоты.`, "Используйте свойство: квадрат высоты к гипотенузе равен произведению проекций катетов на гипотенузу.",
+              [`Обозначим высоту h, а отрезки гипотенузы p = ${p[0]} и q = ${p[1]}.`,`Пусть CH — высота к гипотенузе AB, AH = p, HB = q. Углы AHC и CHB прямые, а углы HAC и HCB равны, так как оба дополняют угол ABC до 90°. Из подобия треугольников AHC и CHB следует p/h = h/q, то есть h² = pq.`,`h² = ${p[0]}·${p[1]} = ${p[0]*p[1]}.`,`Так как h > 0, получаем h = ${p[2]}.`],
+              `Ответ: ${p[2]}.`);
+          }},
+        { id: 18, group: "Развёрнутый ответ", title: "Задачи с параметром", detailed: true,
+          theory: "Подчеркните, сколько решений требуется. Проверьте, при каких значениях параметра меняется вид уравнения или число решений. Граничные случаи разберите отдельно.",
+          prototypes: "Прототипы: линейные kx = b, квадратные и Виета с проверкой, расположение корней, дробно-рациональные с выколотыми точками, модуль и корень.",
+          make() {
+            const gens = [
+              // 1. Линейное: нет корней (глава 1, тест 2109)
+              () => {
+                const A = pick([2, 4]), B = pick([3, 5, 7, 9]), C = pick([3, 5, 7]);
+                let D; do { D = rand(1, 9); } while (C * B === D * A);
+                const p0 = B / A, rhs = C * p0 - D;
+                return longTask(`При каком значении параметра <span class="formula">p</span> уравнение <span class="formula">(${A}p − ${B})x = ${C}p − ${D}</span> не имеет корней?`,
+                  "Корней нет только у уравнения вида 0·x = t, где t ≠ 0. Обнулите коэффициент при x и проверьте правую часть.",
+                  [`Уравнение k·x = b не имеет корней только в случае k = 0, b ≠ 0.`,
+                   `Коэффициент при x обнуляется: ${A}p − ${B} = 0, откуда p = ${B}/${A} = ${fmt(p0)}.`,
+                   `Проверяем правую часть при этом p: ${C}·${fmt(p0)} − ${D} = ${fmt(rhs)} ≠ 0.`,
+                   `Уравнение принимает вид 0·x = ${fmt(rhs)} — решений нет; при остальных p корень существует.`],
+                  `Ответ: p = ${fmt(p0)}.`);
+              },
+              // 2. Линейное: бесконечно много корней (глава 1, тест 2109)
+              () => {
+                const a = pick([3, 4, 5, 6, 7]);
+                return longTask(`При каком значении параметра <span class="formula">p</span> уравнение <span class="formula">px + ${a * a} = p² − ${a}x</span> имеет бесконечно много корней?`,
+                  "Соберите x слева и разложите правую часть как разность квадратов.",
+                  [`Переносим: (p + ${a})x = p² − ${a * a} = (p − ${a})(p + ${a}).`,
+                   `Бесконечно много корней бывает только у уравнения вида 0·x = 0.`,
+                   `Коэффициент при x обнуляется при p = −${a}; правая часть (p − ${a})(p + ${a}) при этом тоже равна нулю.`,
+                   `При p = −${a} уравнение 0·x = 0 верно для любого x.`],
+                  `Ответ: p = −${a}.`);
+              },
+              // 3. Квадратное: ровно один корень, D = 0 (глава 2, «касание оси»)
+              () => {
+                const c = pick([2, 3, 5, 6]);
+                const disc = 1 + 4 * c, s = Math.sqrt(disc);
+                const isInt = Number.isInteger(s);
+                const roots = isInt ? `a = ${(1 - s) / 2}; a = ${(1 + s) / 2}` : `a = (1 − √${disc})/2; a = (1 + √${disc})/2`;
+                return longTask(`Найдите все значения параметра <span class="formula">a</span>, при каждом из которых уравнение <span class="formula">x² − 2ax + a + ${c} = 0</span> имеет ровно один действительный корень.`,
+                  "Старший коэффициент равен 1 и не обнуляется, поэтому ровно один корень получается при D = 0.",
+                  [`Дискриминант: D = (−2a)² − 4(a + ${c}) = 4(a² − a − ${c}).`,
+                   `Ровно один корень при D = 0, то есть a² − a − ${c} = 0.`,
+                   isInt ? `Дискриминант по параметру: 1 + 4·${c} = ${disc} = ${s}², корни a = (1 ± ${s})/2.`
+                         : `Дискриминант по параметру: 1 + 4·${c} = ${disc}, корни a = (1 ± √${disc})/2.`,
+                   `Старший коэффициент уравнения равен 1, дополнительных ограничений нет.`],
+                  `Ответ: ${roots}.`);
+              },
+              // 4. Виета с проверкой существования корней (глава 2)
+              () => {
+                const m = pick([2, 3, 4]);
+                return longTask(`При каких значениях параметра <span class="formula">a</span> сумма корней уравнения <span class="formula">x² + (a² − ${m * m})x + a = 0</span> равна нулю?`,
+                  "Сумма корней по Виете равна минус коэффициенту при x — но найденные значения нужно проверить: корни обязаны существовать.",
+                  [`По теореме Виета сумма корней равна ${m * m} − a²; приравниваем к нулю: a = ±${m}.`,
+                   `Проверка a = ${m}: уравнение x² + ${m} = 0 — действительных корней нет, значение отбрасываем.`,
+                   `Проверка a = −${m}: уравнение x² − ${m} = 0 — корни ±√${m} существуют.`,
+                   `Остаётся единственное значение параметра.`],
+                  `Ответ: a = −${m}.`);
+              },
+              // 5. Расположение корней: по разные стороны от точки (глава 2, тест 0510)
+              () => {
+                const K = pick([4, 5, 6]), M = pick([1, 2, 3]);
+                return longTask(`При каких значениях параметра <span class="formula">a</span> корни уравнения <span class="formula">x² − (a + ${K})x + ${K}a = 0</span> лежат по разные стороны от числа ${M}?`,
+                  `Разложите левую часть на множители или используйте признак: для параболы ветвями вверх число ${M} лежит между корнями, когда f(${M}) < 0.`,
+                  [`Левая часть раскладывается: x² − (a + ${K})x + ${K}a = (x − a)(x − ${K}); корни равны a и ${K}.`,
+                   `Ветви параболы направлены вверх, поэтому ${M} лежит строго между корнями тогда и только тогда, когда f(${M}) < 0.`,
+                   `f(${M}) = (${M} − a)(${M} − ${K}) = (${M} − a)·(${M - K}) < 0, откуда ${M} − a > 0.`,
+                   `Значит a < ${M}; корень ${K} при этом автоматически больше ${M}.`],
+                  `Ответ: a ∈ (−∞; ${M}).`);
+              },
+              // 6. Дробное: выколотая точка съедает кандидата (глава 3)
+              () => {
+                const m = pick([3, 4, 5, 6]);
+                return longTask(`При каких значениях параметра <span class="formula">a</span> уравнение <span class="formula">(x² − a²)/(x − ${m}) = 0</span> имеет ровно один корень?`,
+                  `Дробь равна нулю, когда числитель ноль, а знаменатель нет: кандидаты x = ±a, выколотая точка x = ${m}.`,
+                  [`Кандидаты из числителя: x = a и x = −a; знаменатель запрещает x = ${m}.`,
+                   `a = 0: кандидат один — x = 0, он не совпадает с ${m}; ровно один корень.`,
+                   `a = ±${m}: кандидаты {−${m}; ${m}}, но точка ${m} выколота — остаётся один корень x = −${m}.`,
+                   `При остальных a кандидаты различны и оба допустимы — корней два.`],
+                  `Ответ: a ∈ {−${m}; 0; ${m}}.`);
+              },
+              // 7. Модуль: число решений по высоте горизонтали (практикум, глава 5)
+              () => {
+                const b = rand(-3, 3), c = rand(-2, 4);
+                const absStr = b === 0 ? "|x|" : (b > 0 ? `|x − ${b}|` : `|x + ${-b}|`);
+                const lhs = c === 0 ? absStr : (c > 0 ? `${absStr} + ${c}` : `${absStr} − ${-c}`);
+                return longTask(`При каких значениях параметра <span class="formula">a</span> уравнение <span class="formula">${lhs} = a</span> имеет ровно два корня?`,
+                  `График левой части — «галочка» с вершиной в точке (${b}; ${c}). Считайте пересечения с горизонталью y = a.`,
+                  [`Перепишем: ${absStr} = a − ${c < 0 ? "(" + c + ")" : c}, то есть ${absStr} = a ${c >= 0 ? "− " + c : "+ " + (-c)}.`,
+                   `Модуль равен положительному числу в двух точках, нулю — в одной, отрицательному — ни в одной.`,
+                   `Два корня ровно при a − ${c < 0 ? "(" + c + ")" : c} > 0.`,
+                   `Графически: горизонталь y = a пересекает галочку с вершиной (${b}; ${c}) дважды, когда проходит выше вершины.`],
+                  `Ответ: a ∈ (${c}; +∞).`);
+              },
+              // 8. Корень: отрезок решений заданной длины (глава 4, тест 0510)
+              () => {
+                const b = pick([1, 2, 3]), s = pick([2, 3, 4, 5]), L = s * s;
+                return longTask(`При каком значении параметра <span class="formula">p</span> множество решений неравенства <span class="formula">√(x − ${b}) ≤ p</span> является отрезком длины ${L}?`,
+                  "При p < 0 решений нет; при p ≥ 0 возведите обе части в квадрат, помня про ОДЗ.",
+                  [`При p < 0 решений нет: арифметический корень неотрицателен.`,
+                   `При p ≥ 0 неравенство равносильно системе 0 ≤ x − ${b} ≤ p², то есть x ∈ [${b}; ${b} + p²].`,
+                   `Длина отрезка равна p²; требуем p² = ${L}.`,
+                   `p = ${s}; значение p = −${s} отброшено ещё на первом шаге.`],
+                  `Ответ: p = ${s}.`);
+              }
+            ];
+            return pick(gens)();
+          }},
+        { id: 19, group: "Развёрнутый ответ", title: "Нестандартные задачи", detailed: true,
+          theory: "Выделите целую часть. Какие положительные значения может принимать знаменатель, если дробная часть тоже должна быть целым числом? Обоснуйте полноту списка.",
+          prototypes: "Прототипы: целые числа, делимость, комбинаторика, оценки и доказательства.",
+          make() {
+            const c=pick([6,8,10,12]), shift=rand(1,4), total=c+shift;
+            const divisors=Array.from({length:c},(_,i)=>i+1).filter(d=>c%d===0);
+            const answers=divisors.map(d=>d+shift);
+            return longTask(`Найдите все натуральные числа n > ${shift}, для которых число <span class="formula">(n + ${total-shift})/(n − ${shift})</span> является целым.`, `Выделите целую часть: n + ${total-shift} = (n − ${shift}) + ${total}.`,
+              [`Преобразуем: (n + ${total-shift})/(n − ${shift}) = 1 + ${total}/(n − ${shift}).`,`Выражение целое тогда и только тогда, когда n − ${shift} является положительным делителем числа ${total}.`,`Положительные делители ${total}: ${Array.from({length:total},(_,i)=>i+1).filter(d=>total%d===0).join(", ")}.`,`Следовательно, n = ${shift} + d: ${Array.from({length:total},(_,i)=>i+1).filter(d=>total%d===0).map(d=>d+shift).join(", ")}.`],
+              `Ответ: ${Array.from({length:total},(_,i)=>i+1).filter(d=>total%d===0).map(d=>d+shift).join("; ")}.`);
+          }}
+      ];
+
+      /* Хранилище отработки (MathExam:Profil:extra:2027:v3: { progress: {id: {attempts, correct, points}}, currentId }).
+         Восстановление проверяет схему и молча отбрасывает мусор: ключ принимается,
+         только если это объект; progress[id] — объект с неотрицательными числами,
+         иначе нули; currentId — целое 1..19, иначе 1. Запись — дельтой поверх
+         свежепрочитанного ключа (writeSaved, bumpStat): меняется только своя часть,
+         поэтому две открытые вкладки не затирают друг друга. */
+      const storageKey = "MathExam:Profil:extra:2027:v3";
+      const isRecord = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+      const validLine = (v) => Number.isInteger(v) && v >= 1 && v <= 19;
+      const statCount = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0) ? v : 0;
+      function cleanStat(r) {
+        const s = isRecord(r) ? r : {};
+        s.attempts = statCount(s.attempts);
+        s.correct = statCount(s.correct);
+        s.points = statCount(s.points);
+        return s;
+      }
+      /* null — хранилище недоступно; {} — пусто или мусор */
+      function readSaved() {
+        let raw;
+        try { raw = localStorage.getItem(storageKey); } catch { return null; }
+        try { const v = JSON.parse(raw || "{}"); return isRecord(v) ? v : {}; } catch { return {}; }
+      }
+      /* fn меняет свежепрочитанную запись; вернёт её или null, если записать не удалось.
+         После неудачной записи память впереди хранилища — syncSaved её не затирает. */
+      let savedWritable = true;
+      function writeSaved(fn) {
+        const all = readSaved();
+        if (!all) { savedWritable = false; return null; }
+        try {
+          fn(all);
+          localStorage.setItem(storageKey, JSON.stringify(all));
+          savedWritable = true;
+          return all;
+        } catch { savedWritable = false; return null; }
+      }
+      const saved = readSaved() || {};
+      const progress = {};
+      if (isRecord(saved.progress)) {
+        Object.keys(saved.progress).forEach(k => { if (validLine(Number(k))) progress[k] = cleanStat(saved.progress[k]); });
+      }
+      let currentId = validLine(saved.currentId) ? saved.currentId : 1;
+      let mode = "topic";
+      let currentTask = null;
+      let answered = false;
+      let variantIndex = 0;
+      let variantSolved = 0;
+
+      const stat = (id) => progress[id] || (progress[id] = { attempts: 0, correct: 0, points: 0 });
+      const copyStat = (to, from) => { to.attempts = from.attempts; to.correct = from.correct; to.points = from.points; return to; };
+      /* Изменить статистику линии id: fn получает запись из свежепрочитанного
+         ключа, результат копируется в память. Без хранилища — считаем в памяти. */
+      function bumpStat(id, fn) {
+        const mem = stat(id);
+        let fresh = null;
+        const done = writeSaved(all => {
+          if (!isRecord(all.progress)) all.progress = {};
+          fresh = all.progress[id] = cleanStat(all.progress[id]);
+          fn(fresh);
+        });
+        if (done && fresh) return copyStat(mem, fresh);
+        fn(mem);
+        return mem;
+      }
+      /* Подтянуть в память статистику, записанную другими вкладками. */
+      function syncSaved() {
+        if (!savedWritable) return;
+        const all = readSaved();
+        if (!all) return;
+        const pr = isRecord(all.progress) ? all.progress : {};
+        modules.forEach(m => copyStat(stat(m.id), cleanStat(isRecord(pr[m.id]) ? Object.assign({}, pr[m.id]) : null)));
+      }
+
+if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, difficulty };
+</script>
+  <script>
+    (() => {
+      const $ = (selector) => document.querySelector(selector);
+      /* Лестница: первая ошибка — ещё попытка, не ответ. Попытка при этом
+         уже записана в статистику (attempts+1, без балла): если задачу
+         бросить «Новым заданием», сменой режима или закрытием вкладки,
+         неудача не исчезнет и не завысит точность, от которой зависит
+         «закреплено». Решение со второй попытки добавляет только верный ответ. */
+      let secondTry = false;
+      const currentModule = () => modules.find(module => module.id === currentId);
+      const mastered = (id) => {
+        const module = modules.find(item => item.id === id);
+        const s = stat(id);
+        if (module.detailed) return s.attempts >= 3 && s.points / s.attempts >= 1.5;
+        return s.correct >= 3 && s.correct / Math.max(1, s.attempts) >= .7;
+      };
+      /* В хранилище пишется только изменившееся: статистика линии — через
+         bumpStat (дельта поверх свежей записи), номер линии — только когда он
+         сменился. Простой показ задачи ничего не пишет. */
+      let persistedId = saved.currentId;
+      const persistId = () => {
+        if (currentId === persistedId) return;
+        if (writeSaved(all => { all.currentId = currentId; })) persistedId = currentId;
+      };
+
+      for(const m of modules) $("#jump").add(new Option("№ "+m.id+" · "+m.title,m.id));
+      $("#jump").onchange=()=>{ currentId=Number($("#jump").value); setMode("topic") };
+      function renderModules() {
+        const root = $("#modules");
+        root.innerHTML = "";
+        let group = "";
+        modules.forEach(module => {
+          if (module.group !== group) {
+            group = module.group;
+            const label = document.createElement("div");
+            label.className = "group-label";
+            label.textContent = group;
+            root.append(label);
+          }
+          const s = stat(module.id);
+          const button = document.createElement("button");
+          button.className = `module${module.id === currentId ? " active" : ""}`;
+          button.innerHTML = `<span class="module-number">${module.id}</span><span class="module-title">${module.title}</span><span class="module-state ${mastered(module.id) ? "done" : ""}">${mastered(module.id) ? "закреплено" : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`}</span>`;
+          button.addEventListener("click", () => {
+            currentId = module.id;
+            setMode("topic");
+          });
+          root.append(button);
+        });
+      }
+
+      function renderProgress() {
+        $("#stateinfo").textContent = savedWritable && readSaved()!==null ? "Статистика на устройстве" : "Статистика только до закрытия";const count = modules.filter(module => mastered(module.id)).length;
+        $("#mastered-label").textContent = `${count} из 19`;
+        $("#course-progress").value = count;
+      }
+
+      function parseNumber(value) {
+        const normalized = value.trim().replace(/−/g, "-").replace(",", ".").replace(/\s*\/\s*/g, "/");
+        if (!normalized) return NaN;
+        if (/^-?\d+\/-?\d+$/.test(normalized)) {
+          const [a,b] = normalized.split("/").map(Number);
+          return b ? a/b : NaN;
+        }
+        return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized) ? Number(normalized) : NaN;
+      }
+
+      function showTask(initial) {
+        syncSaved();
+        const module = currentModule();
+        const s = stat(module.id);
+        $("#topic-group").innerHTML = `${module.group} · №${module.id}<span class="badge">${module.detailed ? "самооценка 0–2" : "автопроверка"}</span>`;
+        $("#topic-title").textContent = module.title;
+        $("#theory").textContent = module.theory + " ";
+        $("#jump").value = module.id; $("#scaffold").open=false;
+        $("#topic-score").textContent = module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;
+        $("#task-text").innerHTML = currentTask.text;
+        $("#task-visual").innerHTML = currentTask.visual || "";
+        $("#short-zone").classList.toggle("hidden", module.detailed);
+        $("#written-zone").classList.toggle("hidden", !module.detailed);
+        $("#short-answer").value = "";
+        $("#short-answer").inputMode = currentTask.exactAnswer || currentTask.answer<0 ? "text" : "decimal";
+        $("#short-answer").placeholder = currentTask.exactAnswer ? "Например, 3/4" : "Введите число";
+        $("#written-solution").value = "";
+        $("#short-answer").disabled = false;
+        $("#written-solution").disabled = false;
+        $("#check-short").disabled = false;
+        $("#show-model").disabled = false;
+        $("#next").disabled = false;
+        $("#feedback").className = "feedback";
+        $("#feedback").textContent = module.detailed
+          ? "Запишите решение полностью. Затем сравните его с эталоном и выставьте себе 0, 1 или 2 балла."
+          : "Введите краткий ответ. Десятичную дробь можно записать через запятую.";
+        answered = false;
+        secondTry = false;
+        renderModules();
+        renderProgress();
+        persistId();
+        /* при загрузке — без прокрутки: «← Курс» и заголовок остаются на экране */
+        if(!initial) document.querySelector(".trainer").scrollIntoView({block:"start"});
+        $("#hint").disabled=false;
+        if(module.id===4) $("#feedback").textContent="Запишите точную дробь через косую черту. Сокращать необязательно.";
+        $("#next").textContent=mode==="variant" ? (variantIndex===18?"Подвести итог":"К следующему номеру") : "Новое задание";
+      }
+
+      function newTask() {
+        if (mode === "mix") {
+          const pool = modules.filter(module => !mastered(module.id));
+          currentId = pick(pool.length ? pool : modules).id;
+        } else if (mode === "variant") {
+          currentId = variantIndex + 1;
+          $("#variant-step").textContent = `Задание ${variantIndex + 1} из 19`;
+          $("#variant-score").textContent = `Решено: ${variantSolved}`;
+        }
+        currentTask = currentModule().make();
+        showTask();
+      }
+
+      const scoreText = (module, s) => module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;
+
+      /* alreadyCounted — попытка записана раньше, на первой ошибке */
+      function recordResult(points, alreadyCounted) {
+        const module = currentModule();
+        const full = points === (module.detailed ? 2 : 1);
+        const s = bumpStat(module.id, r => {
+          if (!alreadyCounted) r.attempts++;
+          r.points += points;
+          if (full) r.correct++;
+        });
+        if (full && mode === "variant") variantSolved++;
+        answered = true; $("#hint").disabled=true;
+        $("#short-answer").disabled = true;
+        $("#written-solution").disabled = true;
+        $("#check-short").disabled = true;
+        $("#show-model").disabled = true;
+        $("#topic-score").textContent = scoreText(module, s);
+        renderModules();
+        renderProgress();
+      }
+
+      function checkShort() {
+        if (answered) return;
+        const value = parseNumber($("#short-answer").value);
+        if (!Number.isFinite(value)) {
+          $("#feedback").className = "feedback bad";
+          $("#feedback").textContent = "Введите числовой ответ. Дробь можно записать как 3/4 или 0,75.";
+          return;
+        }
+        const target=currentTask.exactAnswer || fmt(currentTask.answer);
+        const ratio=s=>{
+          s=s.trim().replace(/−/g,"-").replace(",",".").replace(/\s/g,"").replace(/^\+/,"");
+          if(s.includes("/")) return s.split("/").map(x=>BigInt(x));
+          let [a,b=""]=s.split(".");
+          return [BigInt(a+b), 10n**BigInt(b.length)];
+        };
+        const [u,v]=ratio($("#short-answer").value), [p,q]=ratio(target);
+        const correct = v!==0n && u*q===p*v;
+        if (!correct && !secondTry) {
+          secondTry = true;
+          const module = currentModule();
+          const s = bumpStat(module.id, r => { r.attempts++; });   /* ровно один раз на задачу */
+          $("#topic-score").textContent = scoreText(module, s);
+          renderModules();
+          renderProgress();
+          $("#feedback").className = "feedback hint";
+          $("#feedback").innerHTML = "<strong>Пока неверно.</strong> Есть ещё одна попытка.";
+          const why = ({4:"Если ответ бесконечный, введите обыкновенную дробь. Округление изменяет вероятность.",7:"Проверьте порядок вычитания показателей.",11:"Не перепутайте координаты. Прочитайте значение y, а не x.",12:"Нужно значение функции, не координата вершины по оси x."})[currentId];
+          $("#feedback").append(" " + (why || currentTask.hint));
+          $("#short-answer").select();
+          return;
+        }
+        $("#feedback").className = `feedback ${correct ? "ok" : "bad"}`;
+        $("#feedback").innerHTML = correct
+          ? `<strong>Верно.</strong> ${currentTask.explain}`
+          : `<strong>Пока неверно.</strong> Правильный ответ: ${currentTask.exactAnswer || fmt(currentTask.answer)}. ${currentTask.explain}`;
+        recordResult(correct ? 1 : 0, secondTry);
+      }
+
+      function showModel() {
+        if (answered) return;
+        const draft = $("#written-solution").value.trim(); $("#hint").disabled=true;
+        const steps = currentTask.model.map(step => `<li>${step}</li>`).join("");
+        $("#feedback").className = "feedback hint";
+        $("#feedback").innerHTML = `${draft ? "<strong>Сравните вашу запись с эталоном.</strong>" : "<strong>Эталонное решение.</strong>"}<ol class="solution-steps">${steps}</ol><strong>${currentTask.answerLine}</strong><div class="grade-row"><button data-grade="0">0 — решения нет</button><button data-grade="1">1 — идея есть</button><button class="primary" data-grade="2">2 — полное решение</button></div>`;
+        document.querySelectorAll("[data-grade]").forEach(button => button.addEventListener("click", () => {
+          const grade = Number(button.dataset.grade);
+          $("#feedback").className = `feedback ${grade === 2 ? "ok" : grade === 0 ? "bad" : "hint"}`;
+          $("#feedback").innerHTML = `<strong>Записано: ${grade} из 2.</strong> ${grade === 2 ? "Вы отметили решение как полное." : "Вернитесь к эталону и восстановите пропущенные переходы."}<ol class="solution-steps">${steps}</ol><strong>${currentTask.answerLine}</strong>`;
+          recordResult(grade);
+        }));
+      }
+
+      function advance() {
+        if (mode === "variant") {
+          if (!answered) {
+            $("#feedback").className = "feedback hint";
+            $("#feedback").textContent = "Сначала проверьте краткий ответ или оцените развёрнутое решение.";
+            return;
+          }
+          if (variantIndex === 18) {
+            $("#feedback").className = "feedback ok";
+            $("#feedback").innerHTML = `<strong>Вариант завершён: полностью решено ${variantSolved} из 19 заданий.</strong> Для нового варианта нажмите кнопку режима ещё раз.`;
+            $("#next").disabled = true;
+            return;
+          }
+          variantIndex++;
+        }
+        newTask();
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        document.querySelectorAll("[data-mode]").forEach(button => {
+          const active = button.dataset.mode === mode;
+          button.setAttribute("aria-pressed", String(active));
+          button.classList.toggle("primary", active);
+        });
+        $("#variant-banner").classList.toggle("visible", mode === "variant");
+        if (mode === "variant") {
+          variantIndex = 0;
+          variantSolved = 0;
+        }
+        newTask();
+      }
+
+      document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+      $("#check-short").addEventListener("click", checkShort);
+      $("#short-answer").addEventListener("keydown", event => { if (event.key === "Enter") checkShort(); });
+      $("#show-model").addEventListener("click", showModel);
+      $("#hint").addEventListener("click", () => {
+        $("#feedback").className = "feedback hint";
+        $("#feedback").textContent = currentTask.hint;
+      });
+      $("#next").addEventListener("click", advance);
+      $("#difficulty").addEventListener("change", newTask);
+      $("#reset-progress").addEventListener("click", () => {
+        if (!confirm("Очистить статистику дополнительных задач? Результаты А и Б сохранятся.")) return;
+        Object.keys(progress).forEach(key => delete progress[key]);
+        writeSaved(all => { all.progress = {}; });
+        newTask();
+      });
+
+      try {
+        const requested = Number(window.frameElement?.dataset.requested || new URLSearchParams(location.search).get("m"));
+        if (Number.isInteger(requested) && requested >= 1 && requested <= 19) currentId = requested;
+      } catch {}
+
+      /* Другая вкладка записала свою статистику — показать её и здесь. */
+      window.addEventListener("storage", event => {
+        if (event.key !== storageKey && event.key !== null) return;
+        syncSaved();
+        const module = currentModule();
+        $("#topic-score").textContent = scoreText(module, stat(module.id));
+        renderModules();
+        renderProgress();
+      });
+
+      currentTask = currentModule().make();
+      showTask(true);
+    })();
+  </script>
+</body>
+</html>
