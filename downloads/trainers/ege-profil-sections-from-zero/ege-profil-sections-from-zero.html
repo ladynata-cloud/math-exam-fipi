@@ -260,6 +260,119 @@ body[data-sections-board="true"] .app-header .brand{font-size:.75rem}
 .research-card .master-actions{flex-wrap:wrap;margin-top:1rem;gap:.5rem}
 .research-card .master-actions button{white-space:normal;max-width:100%;line-height:1.5}
 @media(max-width:480px){.research-card{padding:.8rem}.research-actions{gap:.5rem}.research-actions button{flex-basis:100%;font-size:1rem}.research-model .model-svg{height:280px}.research-card select{font-size:.96rem}.research-observation,.research-conclusion{padding:.75rem}}
+
+/* Lesson workspace. Its available width changes with the board divider. */
+@media screen {
+  .course-main { container: lesson / inline-size; --sea:#006954; --slate:#183440; --fine:#d1e1dc }
+  .course-main .lesson-header { padding:14px 18px; color:var(--slate); position:relative }
+  .course-main .lesson-header h2 { font:700 clamp(20px,2.7cqw,26px)/1.18 Georgia,serif; margin:0 0 6px }
+  .course-main .lesson-header .lesson-condition { margin:0; font-size:17px; line-height:1.42; overflow-wrap:anywhere }
+  .course-main .lesson-header [data-sections-board-open] { margin:6px 0 0; min-height:44px }
+  body[data-sections-board] .course-main .lesson-topbar { display:none }
+  .course-main .workspace-index { color:var(--sea); display:inline-block; font-size:14px; font-weight:700; margin-top:5px }
+  .course-main .workbench { display:grid; grid-template-columns:minmax(0,1.42fr) minmax(290px,1fr);
+    gap:0; padding:0; border-color:var(--fine); align-items:stretch; color:var(--slate); background:white }
+  .course-main .workbench .model-panel { background:radial-gradient(#dcebe7 .8px,transparent 1px) 0 0/18px 18px,#f7fbfa;
+    padding:0; min-width:0; border-right:1px solid var(--fine); border-radius:0 0 0 16px }
+  .workbench .model-frame { background:transparent; border:0; border-radius:0; margin:0 }
+  .course-main .workbench .model-caption { background:transparent; color:#496567; border:0; font-size:14px; padding:6px 12px 0; min-height:0; line-height:1.25 }
+  .course-main .workbench .model-svg { background:transparent; height:clamp(265px,53svh,478px) }
+  .workbench .model-label { fill:#214354 }
+  .workbench .model-point.given { fill:#c54d0c; stroke:#fff; stroke-width:2 }
+  .workbench .model-label.given { fill:#b64006; font-weight:750 }
+  .workbench .model-edge:not(.ghost):not(.hidden) { stroke:#3f626b }
+  .workbench.interactive .model-segment:not(.helper) { stroke:#00745d; stroke-width:4.2 }
+  .workbench.interactive .model-plane { fill:#8cc9bc; fill-opacity:.24 }
+  .workbench.interactive .model-final { fill:#31b598; fill-opacity:.28 }
+  .workbench .model-controls { display:flex; align-items:start; gap:5px; padding:6px 9px 9px }
+  .course-main .model-controls button,.workbench .model-controls summary { flex:0 1 auto; background:white;
+    border:1px solid var(--fine); border-radius:10px; padding:7px 10px; min-height:39px; color:#385761; font-weight:600; font-size:14px }
+  .workbench .model-controls button[aria-pressed=true] { color:var(--sea); background:#e9f7f3 }
+  .workbench .plane-toggle:disabled { display:none }
+  .workbench .model-controls details { margin:0 0 0 auto; border:0; padding:0; background:transparent }
+  .workbench .model-controls details[open] { flex:1 0 100%; background:#fff; padding:6px 10px; border:1px solid var(--fine) }
+  .workbench .model-controls details[open] summary { margin:0 0 5px }
+  .workbench .model-controls .rotation { min-width:44px; margin-right:4px }
+  .workbench .step-panel { padding:16px 18px 12px; align-self:start }
+  .workbench .step-panel :is(.mode-choice,.step-card) { border:0; padding:0; background:transparent }
+  .course-main .workbench .step-panel h3 { font-size:clamp(19px,2.35cqw,23px); line-height:1.22; margin:0 0 8px; color:var(--slate) }
+  .workbench .mode-choice p,.workbench .step-card p { margin:6px 0 10px; line-height:1.4; font-size:16px }
+  .workbench .mode-choice>button { margin:7px 0 0; padding:8px; min-height:45px; font-size:16px }
+  .workbench .mode-choice>button:not([data-action=start-interactive]) { background:white; border:1px solid var(--fine); color:#2b524e }
+  .workbench [data-action=start-interactive] { background:var(--sea); border:1px solid var(--sea) }
+  .workbench [data-action=start-interactive]:hover { background:#004e41 }
+  .workbench.interactive .step-progress { height:4px; margin:0 0 10px }
+  .workbench.interactive .step-progress span { background:var(--sea) }
+  .workbench.interactive .step-meter { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .workspace-recap,.workspace-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; color:var(--sea); font-size:15px; font-weight:650; gap:0 6px }
+  .workspace-recap { margin:0 0 10px }
+  .workspace-recap>span::first-letter { background:#e2f5ee }
+  .workspace-recap details,.workspace-actions details,.workbench.interactive [data-workspace-panel=tools] { border:0; margin:0; padding:0 }
+  .workspace-recap details[open],.workspace-actions details[open] { flex:1 0 100% }
+  .workspace-recap summary,.workspace-actions summary,.workbench.interactive [data-workspace-panel=tools]>summary {
+    min-height:34px; padding:6px 0; margin:0; font-size:14px; color:var(--sea); line-height:1.4 }
+  .workspace-recap summary { text-decoration:underline; text-underline-offset:4px }
+  .workspace-recap summary,.workspace-actions summary { list-style:none }
+  .workspace-recap p,.workspace-actions p { font-size:16px; font-weight:400; line-height:1.4; margin:5px 0; color:var(--slate) }
+  .workspace-actions .step-hint { margin-left:auto; background:white }
+  .workspace-actions .step-hint[open] { padding:4px 10px; background:#fff7e2 }
+  .workspace-actions .step-hint summary::before { content:'?'; padding:0 5px; border:1px solid; border-radius:50%; margin-right:6px }
+  .workspace-actions button { min-height:40px; padding:6px 0; color:#526771; border:0; font-size:14px; font-weight:600 }
+  .workbench.interactive [data-workspace-panel=tools]>summary { color:#526771; font-weight:500; margin:6px 0 0; border-top:1px solid var(--fine) }
+  .workbench .workspace-question .action-text { font-size:16px; color:#46616e; margin:0 0 12px }
+  .workbench .workspace-question :is(.plane-choice,.line-choice) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:8px 0 }
+  .workbench .workspace-question .few { grid-template-columns:1fr }
+  .workbench .workspace-question :is(.plane-choice,.line-choice) button {
+    background:white; border:1px solid #b9d1c9; min-height:45px; line-height:1.2; text-align:center;
+    padding:6px 5px; font-size:17px; color:var(--slate); border-radius:11px; font-weight:500 }
+  .workbench .workspace-question .symbol-choice button { font:20px/1.2 Georgia,serif }
+  .workbench .workspace-question :is(.plane-choice,.line-choice) button.incorrect { background:#fff4eb; border-color:#c26430; color:#873e18 }
+  .workbench .workspace-boundary { color:var(--sea); font-weight:700 }
+  .workbench.interactive .step-panel { display:flex; flex-flow:column }
+  .workbench.interactive .step-panel>[data-action=start-construction] { order:2 }
+  .workbench.interactive .step-panel>.step-card { margin-bottom:5px }
+  .workbench.interactive .legend .given:before { width:10px; height:10px; border:0; border-radius:50%; background:#c54d0c }
+  .course-main>.lesson-goal { margin-top:14px; font-size:16px }
+  .course-main>details { margin:8px 0 }
+  .course-main>details>summary { font-size:16px; padding:10px 0; min-height:44px }
+  @media(hover:hover) {
+    .workbench .model-svg [data-pick-plane]:hover { fill:#14897124 }
+    .workbench .model-svg [data-pick-line]:hover { stroke:#14897133 }
+    .workbench .workspace-question button:not(.incorrect):hover,.workbench .mode-choice>button:not([data-action=start-interactive]):hover,
+    .workbench .model-controls button:hover,.workbench .model-controls summary:hover { background:#eff7fb; border-color:#4b8db5 }
+  }
+  @container lesson (min-width:610px) {
+    .course-main .lesson-header:has(.workspace-index) { padding-right:125px }
+    .course-main .lesson-header .workspace-index { position:absolute; right:18px; top:12px }
+    .course-main .workbench .model-panel { position:sticky; top:0; align-self:start }
+  }
+  @container lesson (max-width:820px) {
+    .course-main .workbench .step-panel { padding:12px }
+    .course-main .workbench .model-controls { gap:4px; padding:5px }
+    .course-main .workbench .model-controls :is(button,summary) { padding:6px; font-size:13px }
+  }
+  @container lesson (max-width:609.99px) {
+    .course-main .lesson-header { padding:9px 12px }
+    .course-main .lesson-header h2 { font-size:20px; margin:0 0 4px }
+    .course-main .lesson-header .lesson-condition { font-size:16px; line-height:1.32 }
+    .course-main .workbench { grid-template-columns:minmax(0,1fr) }
+    .course-main .workbench .model-panel { border:0; border-bottom:1px solid var(--fine); border-radius:0 }
+    .course-main .workbench .model-svg { height:clamp(180px,30svh,260px) }
+    .course-main .workbench .model-caption { font-size:13px; padding:3px 8px 0 }
+    .course-main .workbench .step-panel { padding:9px 12px }
+    .course-main .workbench .step-panel h3 { font-size:19px; margin-bottom:5px }
+    .course-main .workbench .workspace-recap { font-size:14px; margin:0 0 3px }
+    .course-main .workbench.interactive .step-progress { margin:0 0 2px }
+    .workbench .workspace-question .action-text { margin:0 0 5px; font-size:15px }
+    .workbench .workspace-question :is(.line-choice,.plane-choice).symbol-choice { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:6px 0 }
+    .workbench .workspace-question .symbol-choice button { font-size:18px; padding:5px 2px }
+    .course-main .workbench .model-controls button,.course-main .workbench .model-controls summary { min-height:35px }
+  }
+  @container lesson (max-width:327px) {
+    .workbench .workspace-question :is(.line-choice,.plane-choice).symbol-choice { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .course-main .workbench .model-controls button { flex:1 1 36% }
+  }
+}
 </style>
 </head>
 <body>
@@ -657,7 +770,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
   let catalogQuery = '';
   let catalogLevel = '';
   let catalogOrigin = '';
-  let catalogOpen = window.innerWidth > 760;
+  let catalogOpen = !board && window.innerWidth > 760;
   let renderer = null;
   let currentMain = null;
   let catalogList = null;
@@ -681,6 +794,11 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     }
     s.mode = ['choose', 'study', 'practice'].includes(s.mode) ? s.mode : 'choose';
     s.revealed = Number.isInteger(s.revealed) ? clamp(s.revealed, 0, lesson.steps.length) : 0;
+    if(s.mode!=='practice' || s.interactive!==true){delete s.interactive;delete s.lineError;}
+    if(s.lineError!==undefined) {
+      const transfer=lineChoice(lesson,s.revealed);
+      if(!transfer || !transfer.options.includes(s.lineError) || s.lineError===transfer.answer)delete s.lineError;
+    }
     s.viewCount = Number.isInteger(s.viewCount) ? clamp(s.viewCount, 0, s.revealed) : s.revealed;
     s.approved = s.approved === s.revealed ? s.approved : -1;
     s.questionApproved = s.questionApproved === s.revealed ? s.questionApproved : -1;
@@ -901,21 +1019,34 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
       }
       this.svg = svgEl('svg', { class: 'model-svg', viewBox: '0 0 600 420', tabindex: 0, role: 'img', 'aria-label': 'Пространственная модель. Стрелки поворачивают, Home возвращает исходный вид.' });
       container.append(this.svg);
+      this.choices = new WeakMap();
       this.width = 600; this.height = 420; this.current = null; this.drag = null; this.raf = null; this.labelMetrics = new Map();
       this.svg.addEventListener('pointerdown', e => {
-        if (this.current?.planeView) return;
-        this.drag = { x: e.clientX, y: e.clientY, yaw: this.current.camera.yaw, pitch: this.current.camera.pitch, id: e.pointerId };
+        if (this.drag) { this.drag.choice = null; return; }
+        if (!this.current || this.current.planeView || e.button !== 0 || e.isPrimary === false) return;
+        this.drag = { x: e.clientX, y: e.clientY, yaw: this.current.camera.yaw, pitch: this.current.camera.pitch,
+          id: e.pointerId, choice: this.choices.get(e.target), moved: false };
         this.svg.setPointerCapture(e.pointerId);
       });
       this.svg.addEventListener('pointermove', e => {
         if (!this.drag || this.drag.id !== e.pointerId) return;
+        if (!this.drag.moved && Math.hypot(e.clientX - this.drag.x, e.clientY - this.drag.y) < 6) return;
+        this.drag.moved = true;
         this.current.camera.yaw = this.drag.yaw + (e.clientX - this.drag.x) * .008;
         this.current.camera.pitch = clamp(this.drag.pitch - (e.clientY - this.drag.y) * .006, -1.45, 1.45);
         if (board) this.onCamera({ ...this.current.camera, yaw: wrapYaw(this.current.camera.yaw) });
         this.requestDraw();
       });
-      const release = e => { if (this.drag && this.drag.id === e.pointerId) { this.drag = null; this.onCamera({ ...this.current.camera }); } };
+      const release = e => {
+        const drag = this.drag;
+        if (!drag || drag.id !== e.pointerId) return;
+        this.drag = null;
+        if (drag.moved) this.onCamera({ ...this.current.camera });
+        else if (e.type === 'pointerup' && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6 &&
+                 this.svg.isConnected && drag.choice?.isConnected && !drag.choice.disabled) drag.choice.click();
+      };
       this.svg.addEventListener('pointerup', release); this.svg.addEventListener('pointercancel', release);
+      this.svg.addEventListener('lostpointercapture', release);
       this.svg.addEventListener('keydown', e => {
         const turns = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] };
         if (turns[e.key]) { e.preventDefault(); this.turn(...turns[e.key]); }
@@ -934,7 +1065,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
       this.svg.setAttribute('viewBox', `0 0 ${this.width} ${this.height}`); this.requestDraw();
     }
     requestDraw() { if (this.raf !== null) return; this.raf = requestAnimationFrame(() => { this.raf = null; this.draw(); }); }
-    destroy() { this.observer?.disconnect(); if (this.raf !== null) cancelAnimationFrame(this.raf); }
+    destroy() { this.drag = null; this.observer?.disconnect(); if (this.raf !== null) cancelAnimationFrame(this.raf); }
     update(current) { this.current = current; this.svg.classList.toggle('plane-view', !!current.planeView); this.draw(); }
     turn(yaw, pitch) {
       if (!this.current || this.current.planeView) return;
@@ -946,10 +1077,10 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
       this.current.camera = { ...(this.data.initialCamera || { yaw: -.65, pitch: .46 }) };
       this.onCamera({ ...this.current.camera }); this.draw();
     }
-    measureLabel(label, focused) {
-      const key = (focused ? 'focus|' : 'normal|') + label;
+    measureLabel(label, classes) {
+      const key = classes + '|' + label;
       if (this.labelMetrics.has(key)) return this.labelMetrics.get(key);
-      const probe = svgEl('text', { x: 0, y: 0, class: 'model-label' + (focused ? ' focused' : ''), opacity: 0, 'aria-hidden': 'true' }, label);
+      const probe = svgEl('text', { x: 0, y: 0, class: 'model-label' + classes, opacity: 0, 'aria-hidden': 'true' }, label);
       this.svg.append(probe);
       const style = getComputedStyle(probe);
       const box = probe.getBBox();
@@ -963,6 +1094,35 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
         metrics = { x: -(m.actualBoundingBoxLeft || 0), y: -(m.actualBoundingBoxAscent || size), width: Math.max(m.width, (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0)), height: (m.actualBoundingBoxAscent || size) + (m.actualBoundingBoxDescent || size * .2) };
       }
       probe.remove(); this.labelMetrics.set(key, metrics); return metrics;
+    }
+    // The visible answer controls own validation, hints and room state. Expose
+    // only their alternatives on the drawing, never the expected answer.
+    addChoices(workbench, group, rotate, path, visibleSegments) {
+      const addChoice = (button, attrs) => {
+        const shape = svgEl('path', { cursor: 'pointer', ...attrs });
+        this.choices.set(shape, button);
+        group.append(shape);
+      };
+      const lineChoices = workbench.querySelectorAll('button[data-line-choice]:not(:disabled)');
+      if (lineChoices.length) {
+        const drawn = [...(this.data.edges || []), ...[...visibleSegments.values()].map(s => [s.a, s.b])];
+        for (const button of lineChoices) {
+          const id = button.dataset.lineChoice;
+          const pair = drawn.find(([a, b]) => a + b === id || b + a === id);
+          if (pair) addChoice(button, { d: path(pair), fill: 'none', stroke: 'transparent', 'stroke-width': 22,
+            'pointer-events': 'stroke', 'data-pick-line': id });
+        }
+        return;
+      }
+      const options = [...workbench.querySelectorAll('.plane-choice button[data-plane-choice]:not(:disabled)')];
+      if (!options.length) return;
+      for (const face of this.faceInfo) {
+        if (rotate(face.normal)[2] <= 1e-8) continue;
+        const button = options.find(b => b.dataset.planeChoice === face.id) ||
+          options.find(b => samePlane(this.lesson, face, this.planes.get(b.dataset.planeChoice)));
+        if (button) addChoice(button, { d: path(face.vertices) + ' Z', fill: 'transparent',
+          'pointer-events': 'fill', 'data-pick-plane': face.id });
+      }
     }
     draw() {
       if (!this.current) return;
@@ -1088,10 +1248,19 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
         const cls = 'model-segment' + (helper ? ' helper' : '') + (hidden ? ' occluded' : '') + (s.step === c.viewCount - 1 ? ' current' : '');
         g.append(line(s.a, s.b, cls, { 'data-segment': s.a + '-' + s.b, 'data-kind': s.kind || 'section', 'data-step': s.step + 1, 'data-hidden': hidden }));
       }
-      const allProjected = [...known].map(name => ({ name, p: project(points[name]), focused: priority.has(name) }));
+      const workbench = this.svg.closest('.workbench');
+      const givens = new Set(workbench ? this.data.given : []);
+      const allProjected = [...known].map(name => {
+        const given = givens.has(name), focused = priority.has(name);
+        return { name, p: project(points[name]), focused, given, radius: given ? 5.8 : focused ? 3.5 : 2.7,
+          classes: (focused ? ' focused' : '') + (given ? ' given' : '') };
+      });
       const projected = allProjected.filter(p => labelNames.has(p.name));
       const textGroup = svgEl('g');
-      const pointBoxes = allProjected.map(({ p }) => [p[0] - 5, p[1] - 5, p[0] + 5, p[1] + 5]);
+      const pointBoxes = allProjected.map(({ p, given }) => {
+        const margin = given ? 7 : 5;
+        return [p[0] - margin, p[1] - margin, p[0] + margin, p[1] + margin];
+      });
       const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
       const lineObstacles = [...(this.data.edges || []), ...[...visibleSegments.values()].map(s => [s.a, s.b])].filter(([a,b]) => !flat || (inPlane(points[a]) && inPlane(points[b]))).map(([a,b]) => [project(points[a]), project(points[b])]);
       const hitsBox = (a,b,box) => {
@@ -1105,7 +1274,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
       };
       const placements = [];
       projected.sort((a, b) => Number(b.focused) - Number(a.focused) || a.name.localeCompare(b.name)).forEach(item => {
-        const {name,p,focused}=item, label=displayName(name), metric=this.measureLabel(label,focused);
+        const {name,p,classes}=item, label=displayName(name), metric=this.measureLabel(label,classes);
         const w=metric.width+7,h=metric.height+7,padding=7;
         const outward=Math.atan2(p[1]-this.height/2,p[0]-this.width/2), candidates=[];
         for(const gap of [9,19,32,48,68,92]) for(let k=0;k<16;k++) {
@@ -1145,13 +1314,16 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
         }
         if(best)Object.assign(item,best);
       }
-      for(const {name,p,focused,label,x,y,box,distance} of placements) {
+      for(const {name,p,given,radius,classes,label,x,y,box,distance} of placements) {
         const endX=clamp(p[0],box[0],box[2]),endY=clamp(p[1],box[1],box[3]);
         if (distance > 36) textGroup.append(svgEl('line', { x1: p[0], y1: p[1], x2: endX, y2: endY, class: 'model-leader' }));
-        textGroup.append(svgEl('circle', { cx: p[0], cy: p[1], r: focused ? 3.5 : 2.7, class: 'model-point' + (focused ? ' focused' : ''), 'data-point': name }));
-        textGroup.append(svgEl('text', { x, y, 'text-anchor': 'start', class: 'model-label' + (focused ? ' focused' : ''), 'data-label': name }, label));
+        const mark = given ? { 'data-given': name } : {};
+        textGroup.append(svgEl('circle', { cx: p[0], cy: p[1], r: radius, class: 'model-point' + classes, 'data-point': name, ...mark }));
+        textGroup.append(svgEl('text', { x, y, 'text-anchor': 'start', class: 'model-label' + classes, 'data-label': name, ...mark }, label));
       }
-      g.append(textGroup); this.svg.replaceChildren(title, desc, g);
+      g.append(textGroup);
+      if (workbench && !flat) this.addChoices(workbench, g, rotate, path, visibleSegments);
+      this.svg.replaceChildren(title, desc, g);
     }
   }
 
@@ -1324,9 +1496,9 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
       return;
     }
     const id = activePlane(lesson, s), p = planesFor(lesson).get(id);
-    caption.textContent = p ? (s.planeView ? 'Плоский вид: ' : 'Плоскость шага: ') + p.label : 'Исходная фигура';
+    caption.textContent = p ? (s.planeView ? 'Плоский вид: ' : s.interactive && s.approved===-1 ? 'Построено в ' : 'Плоскость шага: ') + p.label : 'Исходная фигура';
     const focusStep=s.viewCount<s.revealed?(s.viewCount?lesson.steps[s.viewCount-1]:lesson.steps[0]):s.justBuilt?lesson.steps[s.revealed-1]:lesson.steps[Math.min(s.revealed,lesson.steps.length-1)];
-    renderer?.update({ viewCount: s.viewCount, planeId: id, planeView: s.planeView && !!p, camera: { ...s.camera }, showHelpers: s.showHelpers, cleanView:s.cleanView, showResult: s.showResult && s.viewCount === lesson.steps.length,focusNames:focusStep?.focusNames || [] });
+    renderer?.update({ viewCount: s.viewCount, planeId: id, planeView: s.planeView && !!p, camera: { ...s.camera }, showHelpers: s.showHelpers, cleanView:s.cleanView, showResult: (s.showResult || !!(s.interactive && lesson.result?.polygon?.length)) && s.viewCount === lesson.steps.length,focusNames:focusStep?.focusNames || [] });
   }
   function renderLesson() {
     const lesson = lessonMap.get(state.current), s = taskState(lesson), planes = planesFor(lesson);
@@ -1341,7 +1513,9 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     const topbar = el('div', { class: 'lesson-topbar' });
     topbar.append(el('span', { class: 'breadcrumbs' }, lesson.starter ? 'Первые шаги · ступень ' + lesson.starter.stage + ' из 6' : lesson.scaffold ? 'К основным задачам' : moduleMap.get(lesson.module)?.title || lesson.module || 'Курс'), el('span', { class: 'lesson-position' }, (C.lessons.indexOf(lesson) + 1) + ' / ' + C.lessons.length));
     const header = el('section', { class: 'lesson-header' });
-    header.append(el('h2', { id: 'lesson-title', tabindex: '-1' }, lesson.title), para(lesson.condition, 'lesson-condition'));
+    const example=lesson.id==='ii-example-2' && s.interactive && !manual;
+    header.append(el('h2', { id: 'lesson-title', tabindex: '-1' }, example?'Построй сечение через M, K и N':lesson.title),
+      para(example?'Прямоугольный параллелепипед · M ∈ AB, K ∈ A₁B₁, N ∈ D₁C₁.':lesson.condition, 'lesson-condition'));
     if (!board) header.append(boardLink(lesson));
     const labels=el('div',{class:'lesson-tags'});
     if(lesson.level)labels.append(el('span',{class:'level-tag'},'Уровень '+lesson.level));
@@ -1349,7 +1523,10 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     const metadata = [];
     if (labels.childNodes.length && !starter) metadata.push(labels);
     if (lesson.source && !starter) metadata.push(para(sourceLabel(lesson,false), 'source-line'));
-    if (board) header.append(...metadata);
+    if (s.interactive && !manual) {
+      header.append(el('span',{class:'workspace-index'},s.revealed===lesson.steps.length
+        ? 'Готово · '+s.revealed+' из '+lesson.steps.length : 'Шаг '+(s.revealed+1)+' из '+lesson.steps.length));
+    }
     if (starter) {
       header.prepend(para((lesson.id==='starter-18' && !manual && !recallVisible(lesson,s) && s.mode==='study' ? 'Разбор по шагам' : '') || ({model:'Смотрим вместе',guided:'Пробуем с опорой',transfer:'Новый пример: пробую сам'})[starter.phase] || (lesson.scaffold?'Новый приём':'Первые шаги'),'starter-phase'));
       if (starter.glossary?.length) {
@@ -1360,6 +1537,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
       }
     }
     const work = el('section', { class: 'workbench', 'aria-label': 'Модель и пошаговое построение' });
+    work.classList.toggle('interactive',!!s.interactive && !manual);
     const modelPanel = el('div', { class: 'model-panel' });
     frame = el('div', { class: 'model-frame' }); const caption = el('div', { class: 'model-caption', 'aria-live': 'polite' }); frame.append(caption);
     modelPanel.append(frame, para(starter ? 'Можно повернуть модель пальцем или мышью.' : 'Поворачивай мышью, пальцем или стрелками. Home — исходный вид.', 'model-help'));
@@ -1375,13 +1553,19 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     helperLabel.append(helperCheck, document.createTextNode('Вспомогательные линии')); extras.append(helperLabel); if (!starter) modelPanel.append(extras);
     extras.append(button('Чистый вид',()=>{s.cleanView=!s.cleanView;save();renderLesson();},'clean-view',{ 'aria-pressed':s.cleanView,'data-action':'clean-view',title:'Оставить подписи и линии, нужные для текущего построения'}));
     const legend = el('div', { class: 'legend', 'aria-label': 'Обозначения на модели' });
-    [['plane', 'Плоскость'], ['current', 'Текущий шаг'], ['', 'Построено'], ['aux', 'Вспомогательная линия']].forEach(([cls, text]) => legend.append(el('span', { class: cls }, text)));
+    const marker=s.interactive && !manual ? ['given','Дано'] : ['current','Текущий шаг'];
+    [['plane', 'Плоскость'],marker, ['', 'Построено'], ['aux', 'Вспомогательная линия']].forEach(([cls, text]) => legend.append(el('span', { class: cls }, text)));
     modelPanel.append(legend);
     if (!starter) modelPanel.append(para('Невидимые рёбра и стороны сечения показаны штрихами. Совпадение линий на экране само по себе не доказывает их пересечение.', 'model-note'));
     if ((lesson.theory || []).length) {
       const theory = details('Нужная теория', lesson.theory.map(t => para(t)), () => { s.helpUsed = true; s.theoryOpen = true; save(); refreshStatus(lesson, s); }, s.theoryOpen);
       theory.addEventListener('toggle', () => { s.theoryOpen = theory.open; save(); }); theory.classList.add('theory-details'); modelPanel.append(theory);
     }
+    const view=workspaceDetails('view','Вид',[
+      ...controls.querySelectorAll('.rotation'),...modelPanel.querySelectorAll('.model-extras,.legend,.model-help,.model-note')
+    ]);
+    controls.append(view);
+    const extraInfo=[...modelPanel.querySelectorAll('.lesson-goal,.theory-details')];
     const stepPanel = el('div', { class: 'step-panel' });
     const recall = recallVisible(lesson,s);
     if (recall) renderRecall(stepPanel,lesson,s,planes);
@@ -1395,7 +1579,10 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     },'practice-step ghost',{'data-action':'practice-step'}));
     work.append(modelPanel, stepPanel);
     fragment.append(topbar, header, work);
-    if (!board && metadata.length) fragment.append(details('Источник и навыки задания', metadata));
+    if (!recall && !manual && s.revealed===lesson.steps.length && s.revealed && lesson.calculationSteps?.length)fragment.append(renderCalculations(lesson,s));
+    if (!recall && !manual && s.interactive && s.revealed) fragment.append(workspaceDetails('history','Ход решения',[renderHistory(lesson,s,planes)]));
+    fragment.append(...extraInfo);
+    if (metadata.length) fragment.append(workspaceDetails('info','Источник и навыки задания', metadata));
     if ((lesson.notes || []).length) {
       const notes = details(lesson.source?.kind==='author'?'Уточнения к задаче и модели':'Уточнения к пособию и модели', lesson.notes.map(n => para(n)), () => {
         s.notesOpen = true; s.helpUsed = true; save(); refreshStatus(lesson, s);
@@ -1404,8 +1591,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
       notes.addEventListener('toggle', () => { s.notesOpen = notes.open; save(); });
       fragment.append(notes);
     }
-    if (!recall && !manual && (!starter || s.revealed)) fragment.append(renderHistory(lesson, s, planes));
-    if(!manual && s.revealed===lesson.steps.length && s.revealed>0 && lesson.calculationSteps?.length)fragment.append(renderCalculations(lesson,s));
+    if (!recall && !manual && !s.interactive && (!starter || s.revealed)) fragment.append(renderHistory(lesson, s, planes));
     const bottom = manual && !recall ? renderConstructionDraft(s) : renderBottom(lesson, s); if (bottom.childNodes.length) fragment.append(bottom);
     if (starter && lesson.source) { const metadata=details('Сведения о карточке',[para(sourceLabel(lesson,false),'source-line')]);metadata.classList.add('starter-metadata');fragment.append(metadata); }
     const navigation = el('nav', { class: 'lesson-navigation', 'aria-label': 'Переход между заданиями' });
@@ -1424,6 +1610,8 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     currentMain.replaceChildren(fragment);
     renderer = new Scene(frame, lesson, camera => { s.camera = camera; save(); }); updateScene(lesson, s, caption);
     if (lastRenderedId === lesson.id) window.scrollTo({ top: oldScroll, behavior: 'auto' });
+    // On the first board render the host still has to move the catalogue below the lesson.
+    else if(board && lastRenderedId && !boardApplying) showWorkspace();
     lastRenderedId = lesson.id;
     window.dispatchEvent(new CustomEvent('sections:lesson',{detail:{id:lesson.id,lessonId:lesson.id}}));
   }
@@ -1485,7 +1673,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
         }
         save(true);renderLesson();announce(result.message);
       },'primary',{'data-action':'construction-submit'}));
-      const hint=details('Подсказка к действию',[para(lesson.steps[index].hint || lesson.steps[index].reason),para('Открытие этой подсказки сохраняется как помощь к карточке.','teacher-note')],()=>{
+      const hint=details('Подсказка к действию',[para(stepHint(lesson.steps[index],lesson,index)),para('Открытие этой подсказки сохраняется как помощь к карточке.','teacher-note')],()=>{
         if(!hint.isConnected)return;
         work.hintStep=index;work.helpUsed=true;markHelp(lesson.id,'Подсказка самостоятельного построения: шаг '+(index+1));
       },work.hintStep===index);
@@ -1532,6 +1720,235 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     }
   }
 
+  // Interactive work uses the original lesson, not a second answer key.
+  // Two transfers in figure 29 ask for a direction and an exit edge respectively.
+  function lineChoice(lesson, index) {
+    if (lesson.id !== 'ii-example-2') return null;
+    if (index === 2) return {
+      prompt: 'Как провести прямую через N?',
+      task: 'На грани CC₁D₁D выбери, какой линии будет параллельна новая сторона.',
+      options: ['KN','KM','AB'], answer: 'KM',
+      wrong: {KN:'KN лежит в верхнем основании. Посмотри на грань, противоположную CC₁D₁D.',
+        AB:'AB — ребро фигуры. Нужна построенная сторона сечения на противоположной грани.'}
+    };
+    if (index === 3) return {
+      prompt: 'Где появится точка P?',
+      task: 'В основании проводим через M параллель KN. Какое ребро она пересечёт после M?',
+      options: ['AD','DC','BC'], answer: 'AD',
+      wrong: {DC:'Продолжение прямой встретит линию DC уже за D. Найди более близкое ребро.',
+        BC:'От K к N смещаемся к D₁. Перенеси это направление в M. Линия удаляется от B.'}
+    };
+    return null;
+  }
+
+  function stepHint(step,lesson,index) {
+    if (lesson?.id==='ii-example-2') return [
+      'Найди общую грань рёбер A₁B₁ и D₁C₁.',
+      'Проследи, где находятся рёбра AB и A₁B₁. Оба должны принадлежать одной грани.',
+      'Найди уже построенную сторону сечения на грани, противоположной CC₁D₁D.',
+      'Посмотри сверху. Из M двигайся в том же направлении, что и от K к N. К какому ребру ты приблизишься?',
+      'Посмотри, на каких рёбрах лежат P и Q. Поверни модель, чтобы увидеть их общую грань.'
+    ][index];
+    if (/параллельн|параллель\s|∥/iu.test(step.action) && /две точки/i.test(step.hint || '')) {
+      return 'Найди заданное направление и точку, через которую нужно провести параллель. Выбери подходящую плоскость.';
+    }
+    return step.hint || step.reason;
+  }
+
+  function stepReason(lesson, i) {
+    if (lesson.id === 'ii-self-14' && i === 1)
+      return 'Через C₁ проводим в верхнем основании прямую, параллельную AB. Она совпадает с C₁D₁, поэтому D₁ тоже лежит в секущей плоскости.';
+    if (lesson.id === 'ii-self-1' && i === 2)
+      return 'Через B₁ проводим параллель A₁D₁. Это прямая B₁C₁, поэтому C₁ тоже лежит в секущей плоскости.';
+    return lesson.steps[i].reason;
+  }
+
+  function workspaceDetails(key, title, children) {
+    const node=details(title,children);
+    node.dataset.workspacePanel=key;
+    return node;
+  }
+
+  function stepPrompt(lesson, step, plane, index) {
+    const known=knownNames(lesson,index);
+    const segment=step.segments?.length===1 && step.segments[0];
+    const face=lesson.model.faces.some(f=>f.id===plane.id);
+    // An edge alone does not determine one of its two incident faces.
+    if(segment && face && (lesson.model.edges || []).some(([a,b])=>edgeKey(a,b)===edgeKey(segment.a,segment.b))) {
+      const third=plane.vertices.find(n=>n!==segment.a && n!==segment.b && known.has(n));
+      if(third) return {
+        title:'Какая грань содержит ребро '+displayName(segment.a)+displayName(segment.b)+' и вершину '+displayName(third)+'?',
+        text:'Это ребро общее для двух граней. Для этого шага выбери ту, где есть указанная вершина.',
+        pair:[segment.a,segment.b,third]
+      };
+    }
+    // Only ask about a pair when both endpoints have actually appeared.
+    if (segment && known.has(segment.a) && known.has(segment.b) && face &&
+        segment.kind==='section' && !step.planeChoiceLabels && !step.question &&
+        !/параллел|продл|пересек|продолж/i.test(step.action)) {
+      return { title:'На какой грани лежат '+displayName(segment.a)+' и '+displayName(segment.b)+'?',
+        text:'Выбери грань на чертеже или в списке.', pair:[segment.a,segment.b] };
+    }
+    return { title:'Выбери плоскость шага', text:plannedAction(step,plane) };
+  }
+
+  function recap(lesson, s) {
+    const i=s.viewCount-1, step=lesson.steps[i];
+    if (!step) return null;
+    const line=step.segments?.length===1 && step.segments[0];
+    const transfer=lesson.id==='ii-example-2' && ({2:'NQ ∥ KM',3:'MP ∥ KN'})[i];
+    const label=transfer || (line?.kind==='section'
+      ? displayName(line.a)+displayName(line.b)+' построен' : 'Выполнен шаг '+(i+1));
+    const box=el('div',{class:'workspace-recap'});
+    box.append(el('span',{},'✓ '+label),workspaceDetails('why','Почему?',[
+      para(stepReason(lesson,i)),para(step.action),...(step.question?.explanation?[para(step.question.explanation)]:[])
+    ]));
+    return box;
+  }
+
+  function stepHelp(lesson,s,box,interactive) {
+    const i=s.revealed,step=lesson.steps[i];
+    const hint=details(interactive?'Подсказка':'Хочешь подсказку?', [para(stepHint(step,lesson,i))], () => {
+      s.helpUsed=true; s.hintOpen[i]=true;
+      if(!s.hints.includes(i))s.hints.push(i);
+      save();refreshStatus(lesson,s);
+    },!!s.hintOpen[i]);
+    hint.addEventListener('toggle',()=>{s.hintOpen[i]=hint.open;save();});
+    hint.classList.add('step-hint');box.append(hint);
+  }
+
+  function buildStep(lesson, s) {
+    const step=lesson.steps[s.revealed];
+    if (!step) return;
+    if (s.mode==='practice') {
+      if (s.approved!==s.revealed || (step.question && s.questionApproved!==s.revealed)) return;
+      if (!s.workedSeen && !s.helpUsed && !s.resultSeen) s.independentSteps++;
+    } else s.workedSeen=true;
+    s.revealed++;s.viewCount=s.revealed;s.justBuilt=!s.interactive;
+    s.approved=-1;s.questionApproved=-1;delete s.lineError;
+    // Leave the selected plane before the next question. A flat projection
+    // of the previous plane may conceal the next pair of points.
+    if(s.interactive)s.planeView=false;
+    save(true);renderLesson();renderCatalog();
+    if(s.interactive)showWorkspace();
+    announce(s.revealed===lesson.steps.length?'Построение завершено.':'Построено. Шаг '+(s.revealed+1)+' из '+lesson.steps.length+'.');
+  }
+
+  function showWorkspace(selector='.lesson-header') {
+    const node=document.querySelector(selector);
+    if(!node)return;
+    const start=selector==='.lesson-header';
+    node.scrollIntoView?.({block:start?'start':'nearest',behavior:'instant'});
+    // On a late join, saved ink can move the outer board to the canvas.
+    // Re-align the same task after the room's status bar settles.
+    if(boardApplying && start && board && window.requestAnimationFrame) {
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(node.isConnected)node.scrollIntoView?.({block:'start',behavior:'instant'});
+      }));
+    }
+  }
+
+  function showMistake(lesson,s) {
+    markMistake(lesson,s);renderLesson();
+    showWorkspace('.step-panel .feedback.retry:not(:empty)');
+  }
+
+  function undoInteractive(lesson,s) {
+    if(!s.revealed)return;
+    const index=--s.revealed;
+    s.viewCount=index;s.approved=-1;s.questionApproved=-1;s.justBuilt=false;
+    delete s.lineError; s.planeView=false;
+    for(const store of [s.planeAttempts,s.questionAttempts,s.hintOpen]) {
+      for(const key of Object.keys(store))if(+key>=index)delete store[key];
+    }
+    s.independentSteps=Math.min(index,s.independentSteps);
+    s.showResult=false;s.calculationRevealed=0;
+    save();renderLesson();renderCatalog();showWorkspace();announce('Последний шаг отменён.');
+  }
+
+  function interactiveQuestion(panel,lesson,s,planes) {
+    const index=s.revealed,step=lesson.steps[index],plane=planes.get(step.plane);
+    const transfer=lineChoice(lesson,index);
+    const prompt=transfer || stepPrompt(lesson,step,plane,index);
+    const box=el('div',{class:'step-card workspace-question','data-current-step':index+1});
+    box.append(el('h3',{},transfer?transfer.prompt:prompt.title),para(transfer?transfer.task:prompt.text,'action-text'));
+    const options=el('div',{class:transfer?'line-choice':'plane-choice',role:'group','aria-label':transfer?'Выбери линию':'Выбери плоскость'});
+    const feedback=el('p',{class:'feedback retry',role:'status'});
+    if (transfer) {
+      for(const key of transfer.options)options.append(button(displayName(key),()=>{
+        if(key!==transfer.answer){
+          s.lineError=key;showMistake(lesson,s);announce(transfer.wrong[key]);return;
+        }
+        s.approved=index;buildStep(lesson,s);
+      },s.lineError===key?'incorrect':'',{'data-line-choice':key}));
+      if(s.lineError)feedback.textContent=transfer.wrong[s.lineError];
+    } else {
+      const attempt=s.planeAttempts[index] || {wrong:[]};
+      const shortList=lesson.id==='ii-example-2' && ({
+        0:['AA1B1B','A1B1C1D1','ABCD'],1:['ABCD','BB1C1C','AA1B1B'],4:['ABCD','DD1A1A','CC1D1D']
+      })[index];
+      const choices=choicePlanes(lesson,step,planes,index);
+      for(const p of shortList ? shortList.map(id=>choices.find(p=>p.id===id)) : choices){
+        const label=step.planeChoiceLabels?.[p.id] || p.label;
+        options.append(button(label,()=>{
+          attempt.selected=p.id;attempt.correct=samePlane(lesson,p,plane);s.planeAttempts[index]=attempt;
+          if (!attempt.correct) {
+            if(!attempt.wrong.includes(p.id))attempt.wrong.push(p.id);
+            showMistake(lesson,s);announce('Проверь, подходит ли эта плоскость.');return;
+          }
+          s.approved=index;
+          if(!step.question){buildStep(lesson,s);return;}
+          save();renderLesson();showWorkspace();announce('Плоскость выбрана. Обоснуй действие.');
+        },attempt.wrong.includes(p.id)?'incorrect':'',{'data-plane-choice':p.id}));
+      }
+      if(!attempt.correct && attempt.wrong?.length) {
+        const picked=planes.get(attempt.selected);
+        const missing=picked && prompt.pair?.filter(n=>!inConstructionPlane(lesson,n,picked));
+        feedback.textContent=missing?.length
+          ? 'В плоскости '+picked.label+' нет '+(missing.length===1?'точки ':'точек ')+missing.map(displayName).join(', ')+'. Проверь рёбра.'
+          : 'Проверь известные точки и направление. Для этого действия нужна другая плоскость.';
+      }
+    }
+    if (options.childElementCount<=3)options.classList.add('few');
+    if ([...options.children].every(node=>/^\(?[A-ZА-Я₀-₉]{1,8}\)?$/u.test(node.textContent))) {
+      options.classList.add('symbol-choice');
+      for(const node of options.children)node.textContent=node.textContent.replace(/[()]/g,'');
+    }
+    box.append(options,feedback);
+    const tools=el('div',{class:'workspace-actions'});
+    if(index)tools.append(button('← Шаг назад',()=>undoInteractive(lesson,s),'ghost',{'data-action':'undo-interactive'}));
+    stepHelp(lesson,s,tools,true);
+    box.append(tools);panel.append(box);
+  }
+
+  // Scroll to a semantic landmark, never to the other participant's pixel offset.
+  function followWorkspace(before,value) {
+    const w=value.work,b=before.work;
+    let selector='';
+    const advance=value.lessonId!==before.lessonId || w.mode!==b.mode ||
+      w.revealed!==b.revealed || w.viewCount!==b.viewCount || b.approved!==w.approved;
+    if(advance)selector='.lesson-header';
+    else if(value.catalog.open && !before.catalog.open)selector='.catalog';
+    else if(w.draftOpen && !b.draftOpen || w.draft!==b.draft)selector='#proof-draft';
+    else if(w.theoryOpen && !b.theoryOpen)selector='.theory-details';
+    else if(w.showResult && !b.showResult)selector='.result-details';
+    else if(w.calculationRevealed!==b.calculationRevealed && w.calculationRevealed)selector='.calculations';
+    else if(w.answer!==b.answer || w.answerChecked!==b.answerChecked)selector='.answer-form';
+    else if(w.selectedCheck!==b.selectedCheck && w.selectedCheck!==-1)selector='.check-options';
+    else if(w.hintOpen[w.revealed] && !b.hintOpen[w.revealed])selector='.step-hint';
+    else if(!w.hintOpen[w.revealed] && b.hintOpen[w.revealed])selector='.lesson-header';
+    else if(w.lineError!==b.lineError || JSON.stringify(w.questionAttempts)!==JSON.stringify(b.questionAttempts) ||
+      JSON.stringify(w.planeAttempts)!==JSON.stringify(b.planeAttempts))selector='.step-panel .feedback.retry:not(:empty)';
+    else if(value.ui.panels?.some(k=>!before.ui.panels?.includes(k))) {
+      const key=value.ui.panels.find(k=>!before.ui.panels?.includes(k));
+      selector='[data-workspace-panel="'+key+'"]';
+    } else if (b.draftOpen!==w.draftOpen || b.theoryOpen!==w.theoryOpen ||
+      before.catalog.open!==value.catalog.open ||
+      JSON.stringify(value.ui.panels)!==JSON.stringify(before.ui.panels) ||
+      JSON.stringify(w.camera)!==JSON.stringify(b.camera) || w.planeView!==b.planeView) selector='.lesson-header';
+    if(selector)showWorkspace(selector);
+  }
+
   function renderStepPanel(panel, lesson, s, planes) {
     if(constructionState(lesson,s)?.active){renderConstructionPanel(panel,lesson,s,planes);return;}
     if (s.mode === 'choose') {
@@ -1545,10 +1962,12 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
         choice.append(button(model?'Сделаем вместе':phase==='guided'?'Попробую с опорой':supportsConstruction(lesson.id)?'Потренировать выбор плоскости':'Попробую сам',model?startStudy:startPractice,supportsConstruction(lesson.id)?'ghost':'primary',{'data-action':model?'start-study':'start-practice'}));
         const other=details('Другой способ работы',[button(model?'Попробую сам':'Посмотреть разбор',model?startPractice:startStudy,'ghost',{'data-action':model?'start-practice':'start-study'})]);other.classList.add('starter-other-mode');choice.append(other);
       } else {
-        choice.append(el('h3', {}, 'Как будем строить?'), para('В обоих режимах сначала определяем плоскость. Новые линии появляются только после твоего действия.'));
+        choice.append(el('h3', {}, 'Как будем строить?'), para('Выбирай грань на чертеже или кнопкой. Верный ответ добавит построение.'));
         choice.append(button('Разобрать по шагам', startStudy, 'primary', { 'data-action': 'start-study' }));
-        choice.append(button('Построить самостоятельно', startPractice, '', { 'data-action': 'start-practice' }));
+        choice.append(button('Выбор с подтверждением', startPractice, '', { 'data-action': 'start-practice' }));
       }
+      const begin=button('Решать на чертеже',()=>{s.interactive=true;startPractice();showWorkspace();},'primary',{'data-action':'start-interactive'});
+      choice.querySelector('button').before(begin);
       if (s.workedSeen || s.helpUsed || s.resultSeen) choice.append(para('Разбор или подсказки этой задачи уже открывались. Новая попытка сохранит эту отметку.', 'small muted'));
       panel.append(choice); return;
     }
@@ -1557,6 +1976,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     meter.append(el('span', {}, (guidanceFor(lesson)?'Сделано: ':'Построено: ') + s.revealed + ' из ' + lesson.steps.length), el('span', { class: 'learning-status' }, statusText(s, lesson)));
     const progress = el('div', { class: 'step-progress', role: 'progressbar', 'aria-valuenow': s.revealed, 'aria-valuemin': 0, 'aria-valuemax': lesson.steps.length, 'aria-label': 'Выполненные шаги' }); const fill = el('span'); fill.style.width = (100 * s.revealed / Math.max(1, lesson.steps.length)) + '%'; progress.append(fill);
     panel.append(meter, progress);
+    if(s.interactive && s.revealed && s.viewCount===s.revealed)panel.append(recap(lesson,s));
     if (s.viewCount < s.revealed) {
       const box = el('div', { class: 'step-card' });
       box.append(el('h3', {}, s.viewCount ? 'Рисунок после шага ' + s.viewCount : 'Исходный рисунок'), para('Построенные шаги и ответы сохранены. Сейчас ты рассматриваешь более ранний вид модели.'));
@@ -1564,7 +1984,9 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
       panel.append(box); return;
     }
     const step = lesson.steps[s.revealed];
-    if (s.justBuilt && step) {
+    if(step && s.interactive && s.approved!==s.revealed) {
+      interactiveQuestion(panel,lesson,s,planes);
+    } else if (s.justBuilt && step) {
       const completed = lesson.steps[s.revealed - 1];
       const box = el('div', { class: 'step-card' });
       box.append(el('h3', {}, 'Шаг ' + s.revealed + ' выполнен'), para('Плоскость: ' + (planes.get(completed.plane)?.label || completed.plane), 'plane-tag'), para(completed.action));
@@ -1574,7 +1996,9 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     } else if (!step) {
       const box = el('div', { class: 'step-card' });
       box.append(el('h3', {}, guidanceFor(lesson)?'Этот пример закончен':'Построение завершено'), para(guidanceFor(lesson)?(guidanceFor(lesson).recall || 'Расскажи своими словами, что мы сделали и в какой плоскости работали.'):'Проверь, в какой плоскости находится каждая линия и как получены новые точки. Для сечения дополнительно проверь, что его граница замкнута.'));
-      if (!guidanceFor(lesson)) box.append(para('Все шаги остались ниже. Объясни вслух, в какой плоскости проведена каждая новая прямая.', 'small'));
+      if (s.interactive && lesson.result?.polygon?.length)
+        box.append(para('Граница сечения — '+lesson.result.polygon.map(displayName).join(' → ')+' → '+displayName(lesson.result.polygon[0])+'.','workspace-boundary'));
+      if (!guidanceFor(lesson) && !s.interactive) box.append(para('Все шаги остались ниже. Объясни вслух, в какой плоскости проведена каждая новая прямая.', 'small'));
       if (guidanceFor(lesson) && lesson.check) box.append(button('Ответить на короткий вопрос',()=>document.getElementById('starter-check')?.scrollIntoView({block:'start',behavior:'auto'}),'primary',{'data-action':'starter-check-scroll'}));
       if(lesson.calculationSteps?.length)box.append(para('Теперь можно завершить решение самостоятельно или открыть его продолжение по одному шагу ниже.','small'));
       panel.append(box);
@@ -1626,8 +2050,8 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
                 if(!Array.isArray(previous.wrong))previous.wrong=[];
                 if(!previous.correct && !previous.wrong.includes(index))previous.wrong.push(index);
                 s.questionAttempts[s.revealed]=previous;
-                if(previous.correct){s.questionApproved=s.revealed;save();renderLesson();announce('Обоснование выбрано. Прочитай основания и выполни построение.');}
-                else {markMistake(lesson,s);renderLesson();announce('Это основание не подтверждает действие. Проверь принадлежность точек и условие применяемого свойства.');}
+                if(previous.correct){s.questionApproved=s.revealed;if(s.interactive){buildStep(lesson,s);return;}save();renderLesson();announce('Обоснование выбрано. Прочитай основания и выполни построение.');}
+                else {showMistake(lesson,s);announce('Это основание не подтверждает действие. Проверь принадлежность точек и условие применяемого свойства.');}
               },selected?'incorrect':'',{'data-reason-choice':index,'aria-pressed':selected});b.append(math(option));choices.append(b);
             });
             questionBox.append(choices);
@@ -1636,33 +2060,33 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
           box.append(questionBox);
         } else {
         if (plane.description && !lesson.steps.slice(0, s.revealed).some(old => old.plane === step.plane)) box.append(para(plane.description, 'plane-definition'));
-        box.append(para(step.reason, 'membership'), para(step.action, 'action-text'));
+        box.append(para(stepReason(lesson,s.revealed), 'membership'), para(step.action, 'action-text'));
         if(question && s.mode==='practice' && question.explanation && !guidanceFor(lesson))box.append(para(question.explanation,'reason-explanation'));
         if (step.note) box.append(para(step.note, 'step-note'));
-        box.append(button((step.segments || []).length ? 'Выполнить построение' : 'Выполнить этот шаг', () => {
-          if (s.mode === 'practice' && s.approved !== s.revealed) return;
-          if(s.mode==='practice' && question && s.questionApproved!==s.revealed)return;
-          if (s.mode === 'study') s.workedSeen = true;
-          if (s.mode === 'practice' && !s.workedSeen && !s.helpUsed && !s.resultSeen) s.independentSteps += 1;
-          s.revealed += 1; s.viewCount = s.revealed; s.justBuilt = true; s.approved = -1; s.questionApproved=-1; save(true); renderLesson(); renderCatalog();
-          announce('Шаг выполнен. ' + (s.revealed < lesson.steps.length ? 'Теперь выбираем плоскость следующего шага.' : 'Построение завершено.'));
-        }, 'primary action-button', { 'data-action': 'construct' }));
+        box.append(button((step.segments || []).length ? 'Выполнить построение' : 'Выполнить этот шаг', () => buildStep(lesson,s), 'primary action-button', { 'data-action': 'construct' }));
         }
       }
-      const hintIndex = s.revealed;
-      const hint = details('Хочешь подсказку?', [para(step.hint || step.reason)], () => {
-        s.helpUsed = true; s.hintOpen[hintIndex] = true; if (!s.hints.includes(hintIndex)) s.hints.push(hintIndex); save(); refreshStatus(lesson, s);
-      }, !!s.hintOpen[hintIndex]);
-      hint.addEventListener('toggle', () => { s.hintOpen[hintIndex] = hint.open; save(); });
-      hint.classList.add('step-hint'); box.append(hint); panel.append(box);
+      stepHelp(lesson,s,box,!!s.interactive);
+      panel.append(box);
     }
+    if(s.interactive && s.revealed && (!step || s.approved===s.revealed))
+      panel.append(button('← Шаг назад',()=>undoInteractive(lesson,s),'ghost',{'data-action':'undo-interactive'}));
     const nav = el('div', { class: 'step-navigation' });
+    if (!s.interactive && step) nav.append(button('Решать на чертеже',()=>{
+      s.interactive=true;s.justBuilt=false;s.mode='practice';s.approved=-1;s.questionApproved=-1;s.planeView=false;
+      save();renderLesson();showWorkspace();
+    },'ghost',{'data-action':'resume-interactive'}));
     nav.append(button('Предыдущий вид', () => { s.viewCount = Math.max(0, s.viewCount - 1); save(); renderLesson(); }, 'ghost', { disabled: s.viewCount === 0 }));
     nav.append(button(s.mode === 'practice' ? 'Перейти к разбору' : 'Проверить себя', () => {
+      delete s.interactive;delete s.lineError;
       s.mode = s.mode === 'practice' ? 'study' : 'practice'; if (s.mode === 'study') s.workedSeen = true;
       s.approved = -1; s.questionApproved=-1; save(); renderLesson();
     }, 'ghost'));
-    if (s.revealed) nav.append(button('Начать построение заново', () => { s.revealed = 0; s.viewCount = 0; s.justBuilt = false; s.approved = -1; s.questionApproved=-1; s.planeAttempts={};s.questionAttempts={}; s.calculationRevealed=0; s.showResult = false; s.independentSteps = 0; s.mode = 'choose'; save(); renderLesson(); renderCatalog(); }, 'ghost', { 'data-action': 'restart' }));
+    if (s.revealed) nav.append(button('Начать построение заново', () => { s.revealed = 0; s.viewCount = 0; s.justBuilt = false; s.approved = -1; s.questionApproved=-1; s.planeAttempts={};s.questionAttempts={}; s.calculationRevealed=0; s.showResult = false; s.independentSteps = 0; s.mode = 'choose'; delete s.interactive;delete s.lineError;save(); renderLesson(); renderCatalog(); }, 'ghost', { 'data-action': 'restart' }));
+    if (s.interactive) {
+      panel.append(workspaceDetails('tools','Способ решения и повтор',[nav,para(modeNote(s,lesson),'mode-note')]));
+      return;
+    }
     if (guidanceFor(lesson)) { const extra=details('Повторить или сменить способ',[nav]);extra.classList.add('starter-repeat');panel.append(extra); } else panel.append(nav);
     panel.append(para(modeNote(s,lesson), 'mode-note'));
   }
@@ -1674,7 +2098,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     const list = el('ol', { class: 'history-list' });
     lesson.steps.slice(0, s.revealed).forEach((step, i) => {
       const item = el('li', { class: 'history-step' + (i === s.viewCount - 1 ? ' current-history' : ''), 'data-history-step': i + 1 });
-      item.append(el('strong', {}, (i + 1) + '. ' + step.title), para('Плоскость: ' + (planes.get(step.plane)?.label || step.plane), 'history-plane'), para(step.reason), para(step.action));
+      item.append(el('strong', {}, (i + 1) + '. ' + step.title), para('Плоскость: ' + (planes.get(step.plane)?.label || step.plane), 'history-plane'), para(stepReason(lesson,i)), para(step.action));
       if (step.note) item.append(para(step.note, 'small muted'));
       item.append(button('Посмотреть этот шаг на модели', () => { s.viewCount = i + 1; save(); renderLesson(); document.querySelector('.model-frame').scrollIntoView({ block: 'start', behavior: 'auto' }); }));
       list.append(item);
@@ -1806,16 +2230,18 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     const lesson = lessonMap.get(state.current), work = JSON.parse(JSON.stringify(taskState(lesson)));
     work.draft = board.encodeText(work.draft); work.answer = board.encodeText(work.answer);
     work.helpReasons = work.helpReasons.map(board.encodeText);
+    const panels=[...currentMain.querySelectorAll('[data-workspace-panel][open]')].map(node=>node.dataset.workspacePanel);
     return { version: 1, courseId: 'sections-from-zero', route: 'lessons', lessonId: state.current, work,
       catalog: { query: board.encodeText(catalogQuery), module: catalogFilter, level: catalogLevel, origin: catalogOrigin,
         open: !!document.querySelector('.catalog')?.open },
-      ui: { principleOpen: !!document.querySelector('.principle')?.open, modeOptionsOpen: !!document.querySelector('.starter-other-mode')?.open,
+      ui: { ...(panels.length?{panels}:{}), principleOpen: !!document.querySelector('.principle')?.open, modeOptionsOpen: !!document.querySelector('.starter-other-mode')?.open,
         repeatOptionsOpen: !!document.querySelector('.starter-repeat')?.open, metadataOpen: !!document.querySelector('.starter-metadata')?.open }
     };
   }
   function applySharedState(value) {
     if (!board.validateState(value)) throw new TypeError('Invalid sections board state');
-    if (JSON.stringify(getSharedState()) === JSON.stringify(value)) return;
+    const before=getSharedState();
+    if (JSON.stringify(before) === JSON.stringify(value)) return;
     clearTimeout(boardSettle); boardApplying = true;
     try {
       const copy = JSON.parse(JSON.stringify(value)), work = copy.work;
@@ -1834,7 +2260,10 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
           repeatOptionsOpen: '.starter-repeat', metadataOpen: '.starter-metadata' })) {
         const element = document.querySelector(selector); if (element) element.open = copy.ui[key];
       }
+      for (const node of currentMain.querySelectorAll('[data-workspace-panel]'))
+        node.open=!!copy.ui.panels?.includes(node.dataset.workspacePanel);
       history.replaceState(null, '', '#' + encodeURIComponent(copy.lessonId)); save();
+      followWorkspace(before,copy);
     } finally {
       // Setting <details open> queues native toggle events. Keep remote renders
       // muted through their settlement, while the session preserves real input.
@@ -1867,7 +2296,7 @@ window.COURSE={"title":"Сечения с нуля","subtitle":"От одной 
     });
     if (board) {
       document.documentElement.dataset.sectionsView = 'lessons';
-      board.attach({getState:getSharedState, applyState:applySharedState, isApplying:()=>boardApplying, numericValue});
+      board.attach({getState:getSharedState, applyState:applySharedState, isApplying:()=>boardApplying, numericValue, lineChoice});
       board.start();
     }
   } catch (error) {
