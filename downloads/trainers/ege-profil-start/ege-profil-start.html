@@ -58324,7 +58324,11 @@ function helpForStep(lesson,task,record,mode,original){
  // Keep the board's existing synchronised panel and field identities.
  if(boardSession||boardAdapter||!firstQuestions[lesson.id])return original;
  const index=mode==='guided'?record.step:0;
- const ask=!index?firstQuestions[lesson.id]:
+ const ask=!index&&task.id==='geo-right-hypotenuse'
+  ?'Что даёт сумма квадратов катетов — длину гипотенузы или её квадрат?':
+  !index&&['geo-right-leg','geo-right-perimeter'].includes(task.id)
+  ?'Как найти квадрат недостающего катета, если известны гипотенуза и другой катет?':
+  !index?firstQuestions[lesson.id]:
   task.id==='stereo-box-diagonal'&&index===2?'Между какими соседними десятками находится длина? Проверь предполагаемое число возведением в квадрат.':
   'Сверь единицы и знак с предыдущим шагом. Какой результат понадобится дальше?';
  return '<p data-method-question>'+esc(ask)+'</p><details><summary>Посмотреть подсказку к вычислению</summary><div>'+original+'</div></details>';
