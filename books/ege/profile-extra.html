@@ -141,6 +141,8 @@
     .answer-row { display: grid; grid-template-columns: minmax(180px, 1fr) auto; gap: 10px; margin-top: 18px; align-items: end; }
     #short-answer { width: 100%; min-height: 46px; font-size: 18px; }
     #written-solution { width: 100%; min-height: 125px; resize: vertical; line-height: 1.45; }
+    #draft-picker { margin: 12px 0; font-size: 14px; }
+    #draft-picker button { max-width: 100%; text-align: left; overflow-wrap: anywhere; }
     .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
     .feedback { min-height: 58px; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, CanvasText 6%, transparent); line-height: 1.5; }
     .feedback.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
@@ -240,6 +242,10 @@
         </div>
 
         <div id="written-zone" class="hidden">
+          <div id="draft-picker" hidden>
+            <div id="draft-label"></div>
+            <div class="actions" id="draft-list"></div>
+          </div>
           <label>
             <span class="eyebrow">Ваше развёрнутое решение</span>
             <textarea id="written-solution" placeholder="Запишите преобразования, обоснования и ответ так, как написали бы эксперту."></textarea>
@@ -646,6 +652,7 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
       let secondTry = false;
       let assisted = false;
       const drafts = new Map();
+      let draftLabel = "", draftNumber = 0;
       const currentModule = () => modules.find(module => module.id === currentId);
       const mastered = (id) => {
         const module = modules.find(item => item.id === id);
@@ -705,8 +712,39 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
         const text = $("#written-solution").value;
         const paper = $("#on-paper").checked;
         if (currentModule().detailed && !answered && (text || paper)) {
-          drafts.set(currentId, {task: currentTask, text, paper, assisted: assisted || $("#scaffold").open,
-            comparing: $("#written-solution").disabled});
+          const queue = drafts.get(currentId) || [];
+          const origin = {topic: "По теме", variant: "Все 19 по порядку", mix: "Вразброс"}[mode];
+          queue.push({task: currentTask, text, paper, assisted: assisted || $("#scaffold").open,
+            comparing: $("#written-solution").disabled, label: draftLabel || `${++draftNumber} · ${origin}`});
+          drafts.set(currentId, queue);
+        }
+      }
+
+      // The active task is never in the queue. A graded task cannot be restored for a second score.
+      function renderDrafts() {
+        const queue = drafts.get(currentId) || [];
+        const list = $("#draft-list");
+        list.innerHTML = "";
+        $("#draft-picker").hidden = !queue.length;
+        if (!queue.length) return;
+        $("#draft-label").textContent = mode === "topic"
+          ? `Другие черновики №${currentId} в этой вкладке. Выберите, какой открыть.`
+          : `Черновики №${currentId} можно открыть в режиме «По теме».`;
+        if (mode !== "topic") return;
+        for (const draft of queue) {
+          const button = document.createElement("button");
+          const text = draft.text.trim() || "На бумаге";
+          button.type = "button";
+          button.textContent = `Черновик ${draft.label} · ${text.slice(0, 45)}${text.length > 45 ? "…" : ""}`;
+          button.addEventListener("click", () => {
+            const index = queue.indexOf(draft);
+            if (index < 0) return;
+            queue.splice(index, 1);
+            keepDraft();
+            currentTask = draft.task;
+            showTask(false, draft);
+          });
+          list.append(button);
         }
       }
 
@@ -741,6 +779,8 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
         answered = false;
         secondTry = false;
         assisted = !!draft?.assisted;
+        draftLabel = draft?.label || "";
+        renderDrafts();
         renderModules();
         renderProgress();
         persistId();
@@ -765,8 +805,7 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
           $("#variant-step").textContent = `Задание ${variantIndex + 1} из 19`;
           updateVariant();
         }
-        const draft = restore && mode === "topic" && drafts.get(currentId);
-        if (draft) drafts.delete(currentId);
+        const draft = restore && mode === "topic" && drafts.get(currentId)?.shift();
         currentTask = draft ? draft.task : currentModule().make();
         showTask(false, draft);
       }

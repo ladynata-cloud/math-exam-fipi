@@ -45,6 +45,30 @@ def tabs(a, b, path):
         expect(a.locator('#work-value')).to_have_value('112')
 
 
+def parallel_labs(ctx, root):
+    a, b = ctx.new_page(), ctx.new_page()
+    for name, output in [('base-15', '#saved'), ('base-20', '#noSave'),
+                         ('profile-13', '#saved'), ('profile-19', '#storageNote')]:
+        a.goto(root + name + '.html')
+        b.goto(root + name + '.html')
+        if name == 'profile-19':
+            for _ in range(7):
+                a.locator('#skip').click()
+            a.locator('#proofText').fill('Сохранить это доказательство.')
+            b.locator('#skip').click()
+            a.reload()
+            expect(a.locator('#proofText')).to_have_value('Сохранить это доказательство.')
+        else:
+            a.locator('#answer').fill('103')
+            b.locator('#answer').fill('205')
+            a.reload()
+            expect(a.locator('#answer')).to_have_value('103')
+            expect(b.locator('#answer')).to_have_value('205')
+        expect(b.locator(output)).to_contain_text('другой вкладке')
+    a.close()
+    b.close()
+
+
 def extra(page, path):
     page.goto(path + 'profile-extra.html?m=14')
     get = page.locator
@@ -117,6 +141,7 @@ if __name__ == '__main__':
                 ctx.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error('blocked')}})")
             else:
                 tabs(ctx.new_page(), ctx.new_page(), root)
+                parallel_labs(ctx, root)
             for width in (390,1280):
                 with browser.new_context(service_workers='block',locale='ru-RU',
                                          viewport={'width':width,'height':820}) as work:

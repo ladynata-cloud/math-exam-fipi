@@ -80,13 +80,27 @@ const lessons=[
 ];
 const blank=()=>({value:'',used:false,tried:false,done:false,wrong:false}),rows=lessons.map(blank);
 let n=0,fast=2,even=false;
-try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved.rows)){
+let priorRaw=null;
+try{const saved=JSON.parse((priorRaw=localStorage.getItem(key))||'null');if(saved&&Array.isArray(saved.rows)){
  saved.rows.slice(0,6).forEach((r,i)=>{if(!r||typeof r.value!=='string')return;Object.assign(rows[i],{value:r.value.slice(0,16),used:r.used===true,tried:r.tried===true,wrong:r.wrong===true,done:r.done===true&&valid(r.value,i)})});
  n=Number.isInteger(saved.n)&&saved.n>=0&&saved.n<6?saved.n:0;fast=[1,2,3,4].includes(saved.fast)?saved.fast:2;
  if(fast!==3) rows[2].done=false;
 }}catch{$('noSave').hidden=false}
 function valid(raw,i){return /^\d{1,7}([.,]\d{1,6})?$/.test(raw.trim())&&Number(raw.trim().replace(',','.'))===lessons[i][4]}
-function save(){try{localStorage.setItem(key,JSON.stringify({rows,n,fast}))}catch{$('noSave').hidden=false}}
+function saveLocal(raw){
+ const keyForLesson=key;
+ if(localStorage.getItem(keyForLesson)!==priorRaw){
+  const warning=$('noSave');
+  warning.hidden=false;
+  warning.setAttribute('role','status');
+  warning.textContent='Эту работу изменили в другой вкладке. Ваша запись видна только здесь. Скопируйте её перед обновлением или закрытием страницы.';
+  return false;
+ }
+ if(raw!==priorRaw)localStorage.setItem(keyForLesson,raw);
+ priorRaw=raw;
+ return true;
+}
+function save(){try{if(!saveLocal(JSON.stringify({rows,n,fast})))return;}catch{$('noSave').hidden=false}}
 function nav(){
  $('counter').textContent='Шаг '+(n+1)+' из 6';$('score').textContent='Решено '+rows.filter(r=>r.done).length+' из 6';
  [...$('rail').children].forEach((b,i)=>{b.className=rows[i].done?'ok':'';b.textContent=(rows[i].done?'✓ ':'')+(i+1);b.setAttribute('aria-current',i===n?'step':'false')});

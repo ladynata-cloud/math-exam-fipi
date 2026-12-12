@@ -109,8 +109,9 @@ if($('pi'))$('pi').onclick=()=>{const el=$('answer');if(el.value.length<200){el.
 const pro=level==='pro', count=items.length;
 let state={index:0,work:{}};
 const validIndex=i=>Number.isInteger(i)&&i>=0&&i<count;
+let priorRaw=null,initializing=true;
 try {
- const saved=JSON.parse(localStorage.getItem(lsKey));
+ const saved=JSON.parse((priorRaw=localStorage.getItem(lsKey)));
  if(saved&&validIndex(saved.index)&&saved.work&&typeof saved.work==='object'&&!Array.isArray(saved.work)){
    state.index=saved.index;
    for(const [i,r] of Object.entries(saved.work)){
@@ -121,7 +122,20 @@ try {
    }
  }
 } catch{}
-function save(){try{localStorage.setItem(lsKey,JSON.stringify(state));$('saved').textContent='Запись хранится только в этом браузере.'}catch{$('saved').textContent='Память браузера недоступна. Запишите решение в тетрадь до закрытия страницы.'}}
+function saveLocal(raw){
+ const keyForLesson=lsKey;
+ if(localStorage.getItem(keyForLesson)!==priorRaw){
+  const warning=$('saved');
+  warning.hidden=false;
+  warning.setAttribute('role','status');
+  warning.textContent='Эту работу изменили в другой вкладке. Ваша запись видна только здесь. Скопируйте её перед обновлением или закрытием страницы.';
+  return false;
+ }
+ if(raw!==priorRaw)localStorage.setItem(keyForLesson,raw);
+ priorRaw=raw;
+ return true;
+}
+function save(){try{if(initializing){localStorage.getItem(lsKey);return}if(!saveLocal(JSON.stringify(state)))return;$('saved').textContent='Запись хранится только в этом браузере.'}catch{$('saved').textContent='Память браузера недоступна. Запишите решение в тетрадь до закрытия страницы.'}}
 function angle(token){
  let x=token.toLowerCase().replace(/−/g,'-').replace(/pi/g,'π').trim();
  if(/\d\s+\d/.test(x))return null;
@@ -268,6 +282,6 @@ $('range').oninput=()=>{
   $('result').textContent=(n===0?'0':(n<0?'−':'')+(Math.abs(n)===1?'':Math.abs(n))+'π'+(d===12?'':'/'+(12/d)))+(k>=12&&k<=30?' входит в [π; 5π/2].':' вне [π; 5π/2].');
  }
 };
-$('range').oninput();goTo(state.index,false);
+$('range').oninput();goTo(state.index,false);initializing=false;
 
  </script></body></html>
