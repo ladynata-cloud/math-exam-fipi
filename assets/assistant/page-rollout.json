@@ -2932,9 +2932,10 @@
       "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
-      "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
-      "afterSha256": "0a501193f728a9cc790aedb032748dbbe7ad8a1deae1bf141921bf74ae937a47",
-      "placement": "before-head-close"
+      "beforeSha256": "536915655b122a9005c433ad58f4c289e38b739ef4aa351aaf38ed8c1a4d8d7a",
+      "afterSha256": "c8e8b32864fd17879ed5fa8744ae3cc8470dfa5f624fe8c644663d581da7b7b8",
+      "placement": "before-head-close",
+      "sourceSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255"
     },
     "trainers/oge-basics/multiplication-division/division-course.html": {
       "beforeSha256": "559813167ab09af875138dd62c266abb4eef8d6e00201350c592d95faf52699e",
@@ -7726,6 +7727,21 @@
       },
       "reason": "Bind the book index to the two new EGE learning links in PR #1029.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-append-zeros.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
+        "afterSha256": "0a501193f728a9cc790aedb032748dbbe7ad8a1deae1bf141921bf74ae937a47",
+        "placement": "before-head-close"
+      },
+      "reason": "Record the published quotient comma fix from main 3d9c4724 blocking #1029. Reversing the single builtQuotient change reproduces the complete previous document.",
+      "bindingScope": "Only the live display on route 24. No changes to course pages, historical editions, global base or navigator includes."
     }
   ],
   "coverageUpdates": [
