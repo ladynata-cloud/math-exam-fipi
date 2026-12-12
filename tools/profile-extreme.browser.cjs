@@ -1,0 +1,85 @@
+'use strict';
+// Run with node tools/profile-extreme.browser.cjs from the repository root.
+const {chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path');
+const assert=require('node:assert/strict');
+const root=process.cwd();
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
+ try {
+ const url='http://localhost/ege-profil/start/index.html#lesson/calc-extreme';
+ const ctx=await browser.newContext({viewport:{width:360,height:800}});
+ const page=await ctx.newPage();
+ const failures=[];
+ page.on('pageerror',err=>failures.push(err.message));
+ await page.route('**/*',route=>{
+   const u=new URL(route.request().url()),file=path.resolve(root,'.'+u.pathname);
+   if(u.hostname!=='localhost'||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
+   return route.fulfill({path:file});
+ });
+ page.setDefaultTimeout(3800);
+ await page.goto(url);
+ const box=page.locator('[data-extreme]'),input=box.locator('input'),step=box.locator('[data-next]');
+ await box.waitFor().catch(async e=>{console.log(failures,(await page.locator('main').innerText()).slice(0,800));throw e});
+ const older=await page.context().newPage();
+ await older.route('**/*',route=>{
+   const u=new URL(route.request().url()),file=path.resolve(root,'.'+u.pathname);
+   if(u.hostname!=='localhost'||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
+   return route.fulfill({path:file});
+ });
+ await older.goto(url);
+ await older.locator('[data-extreme] [data-hint]').waitFor();
+ const initial=await page.evaluate(()=>localStorage.getItem('mathexam.profileStart2027.v1'));
+ const submit=async text=>{await input.fill(text);await input.press('Enter')};
+ const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+ await fits();
+ if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'mobile.png'});
+ // Resolve the first two exercises in order. Don't accept the other coordinate.
+ await submit(''); assert.match(await box.innerText(),/одно число/);
+ await submit('5');assert.match(await box.innerText(),/значение функции/);
+ await submit('2,0');await step.click();
+ await page.reload();await box.waitFor();
+ assert.match(await box.innerText(),/2 из 8/i);
+ await submit('2');assert.match(await box.innerText(),/координата x/);
+ await submit('5');await step.click();
+ await older.locator('[data-extreme] [data-hint]').click();
+ assert.match(await older.locator('[data-storage]').innerText(),/другой вкладке/);
+ await older.reload();
+ await older.waitForSelector('[data-extreme]');
+ assert.match(await older.locator('[data-extreme]').innerText(),/3 из 8/i);
+ await older.close();
+ await submit('3');assert.match(await box.innerText(),/логарифма/);
+ await submit('4');await fits();await step.click();
+ await box.locator('[data-hint]').click();assert.match(await box.innerText(),/произведения/);
+ await submit('3');await step.click();
+ await input.fill('1');await box.locator('[data-sign]').click();await input.press('Enter');await step.click();
+ await submit('−5');await step.click();
+ await box.locator('[data-show]').click();assert.match(await box.innerText(),/Разбор/);await step.click();
+ await submit('-1');await step.click();
+ assert.match(await box.innerText(),/без помощи — 3 из 8/);
+ await page.reload();await box.waitFor();assert.match(await box.innerText(),/завершён/);
+ const progress=await page.evaluate(()=>localStorage.getItem('mathexam.profileStart2027.v1'));
+ assert.deepEqual(JSON.parse(progress),JSON.parse(initial));
+ await page.setViewportSize({width:1280,height:840});
+ await box.locator('button').click();await fits();
+ if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'desktop.png'});
+ await page.locator('#guided').click();await page.locator('#answer').waitFor();
+ assert.equal(await page.locator('[data-extreme]').count(),0);
+ await page.locator('#answer').fill('2');
+ await page.locator('#submit-answer').click();
+ await page.locator('#next').click();
+ await page.waitForFunction(()=>document.querySelector('#current-step')?.textContent.includes('2 из'));
+ await page.goto(url);await box.waitFor();await page.locator('#guided').click();
+ await page.waitForFunction(()=>document.querySelector('#current-step')?.textContent.includes('2 из'));
+ await page.goto(url);await box.waitFor();
+ await page.locator('#independent').click();
+ await page.locator('#answer').fill('15');
+ await page.locator('#submit-answer').click();await page.locator('#next').click();
+ const back=page.locator('.result-panel [href="#lesson/calc-extreme"]').filter({hasText:'экспонентой'});
+ await back.click();await box.waitFor();
+ await page.goto(url.replace('calc-extreme','calc-sign'));await page.waitForSelector('h1:has-text("производной")');
+ assert.equal(await page.locator('[data-extreme]').count(),0);
+ assert.deepEqual(failures,[]);
+ console.log('OK: 8 extra questions, wrong coordinate, domain, help, resume, existing guided/independent attempts, result link and #8 isolation');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

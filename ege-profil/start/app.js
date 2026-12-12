@@ -127,6 +127,11 @@ function exam(n){
  shell('<p class="breadcrumb"><a href="#calm">← Все задания: №1–19 и дополнительные темы</a></p><section class="exam-head"><p class="eyebrow">ЕГЭ профиль · ФИПИ 2027 · '+esc(globalThis.ProfileCalmData.label(entry))+'</p><h1>'+examNames[n]+'</h1><p class="lead">'+examDescriptions[n]+'</p><a class="button" id="exam-start" href="#practice/'+next.id+'/'+(ongoing?.mode||'independent')+'">'+(ongoing?(ongoing.mode==='independent'?'Продолжить самостоятельно':'Продолжить по шагам'):'Попробовать задачу')+' →</a><p class="small">'+esc(next.title)+'</p>'+(entry?.coverage?'<p class="course-coverage">'+esc(entry.coverage)+'</p>':'')+([1,2,3,4,6,7,8].includes(n)?board('#exam/'+n):'')+'</section><h2 class="topic-heading">Или выберите тему</h2><div class="exam-topics">'+list.map((l,i)=>'<article class="exam-topic"><span class="topic-number">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+esc(l.title).replace('противоположные','противо&shy;положные')+'</h3><p>'+esc(l.summary)+'</p><span class="small">'+status(l)+'</span></div><div class="topic-actions"><a class="button" href="#practice/'+l.id+'/independent">Решить самому</a><a href="#practice/'+l.id+'/guided">По шагам</a><a href="#lesson/'+l.id+'">Вспомнить правило</a></div></article>').join('')+'</div><p class="small">'+list.reduce((n,l)=>n+l.tasks.length,0)+' задач в этом маршруте.'+'</p>'+globalThis.ProfileCourse.resourcesFor(entry));
 }
 const researchInstructions={
+ 'calc-extreme':[
+  'Как найти на рисунке точку минимума и значение в ней?',
+  'Нажмите «Исследовать график» под рисунком. Перемещайте точку к вершине параболы.',
+  'Прочитайте x и f(x). Объясните, какое число отвечает на вопрос «где?».'
+ ],
  'geo-area':[
   'Предположите, изменится ли площадь треугольника при сдвиге вершины C параллельно основанию.',
   'Нажмите «Сдвинуть C на единицу вправо», оставив высоту прежней. Сравните две площади.',
@@ -202,6 +207,9 @@ function lesson(l){
   }
  }
  bindOppositeVectorCheck();
+ if(l.id==='calc-extreme'&&!boardSession&&!boardAdapter){
+  globalThis.ProfileExtremePractice?.mount(main.querySelector('.lesson-head'));
+ }
  if(research)cleanup=trackBoardView('model',ProfileModels[l.model](document.getElementById('lab'))||(()=>{}));
  const demo=document.getElementById('research-demo');
  if(demo){
@@ -373,6 +381,10 @@ function result(l,mode,s,t){
  const handoffNote=handoff?.kind==='resume'?'Сначала продолжите уже начатую попытку: ответ и шаг сохранены.'+(handoff.assisted?' Она уже с помощью или после ошибки и останется тренировкой.':handoff.familiar?' Это повтор знакомого условия.':''):handoff?.kind==='familiar'?'Подходящие условия уже знакомы. Повтор поможет закрепить тему; он не увеличит число новых самостоятельных решений.':'Другое условие ещё не открывалось. Попробуйте решить его без подсказок.';
  const lead=success?'Новое условие, первая попытка, без подсказок.':mode!=='independent'?(boardSession?(mode==='plan'?'Решение с коротким планом завершено. Теперь попробуйте новое условие без помощи.':'Пошаговая практика завершена. Следующее новое условие поможет проверить понимание.'):(mode==='plan'?'Решение с коротким планом завершено.':'Пошаговая практика завершена.')):s.familiar?(!s.wrong&&!s.assisted?'Повтор решён без подсказок. Этот повтор знакомой задачи сохранён как закрепление; он не увеличивает число новых самостоятельных успехов.':'Это повтор знакомой задачи. Он сохранён как тренировка.'):'Решение с подсказкой или после ошибки сохранено как тренировка.';
  shell(breadcrumb(l)+'<section class="panel result-panel"><span class="result-symbol" aria-hidden="true">✓</span><p class="eyebrow">Задача завершена</p><h1>'+(success?'Вы решили самостоятельно.':'Разобрались — теперь закрепим.')+'</h1><p class="lead">'+lead+'</p>'+starterResult+(handoff?'<div class="result-handoff"><div class="actions">'+button(handoffLabel,'independent-check')+'</div><p class="small" id="independent-check-note">'+handoffNote+'</p></div>':'')+submissionHistory(t,s,mode)+history(t,s,mode)+(mode==='independent'&&l.tasks.slice(-3).every(task=>state.data.seen[task.id])?'<aside class="note"><b>Все три проверочных условия уже открывались.</b><p>Продолжайте без подсказок: два разных условия, решённых в новой попытке с первого раза, дадут отметку «Закреплено на знакомых задачах». После этого маршрут предложит следующую тему. Число новых самостоятельных решений останется прежним.</p></aside>':'')+'<div class="solution"><h2>Решение этой задачи</h2><div class="task-condition">'+t.prompt+'</div>'+(globalThis.ProfileTaskModels?.[t.id]?'<div id="result-model" aria-label="Рисунок к решённой задаче"></div>':'')+'<div id="result-solution"></div></div><p>'+status(l)+'</p><div class="actions">'+button(mode==='guided'?'Ещё задача по шагам':'Следующая задача','another',boardSession?'button':'button quiet')+button(mode==='guided'?(calm.enabled()&&!l.vectorBasics?'Попробовать короткий план':'Проверить себя'):mode==='plan'?'Проверить себя':'Вернуться к объяснению','switch','button quiet')+'</div>'+(next&&!l.vectorBasics?'<p><a href="#lesson/'+next.id+'">Следующая тема: '+esc(next.title)+' →</a></p>':'')+'<p><a href="#calm">Весь маршрут профиля</a></p><p><a href="#progress">Мой отчёт</a> · <a href="#part-one">Вся первая часть</a></p></section>');
+ if(l.id==='calc-extreme'&&!boardSession&&!boardAdapter&&globalThis.ProfileExtremePractice){
+  main.querySelector('.result-panel .lead').insertAdjacentHTML('afterend',
+   '<p><a href="#lesson/calc-extreme">Потренироваться с логарифмом и экспонентой</a></p>');
+ }
  const resultModel=document.getElementById('result-model'),modelCleanup=resultModel?(ProfileTaskModels[t.id](resultModel,t,{mode:'independent',step:0,completed:t.finance?.schema===1?t.steps.length:0,solved:t.finance?.schema===1||!!t.vectorDiagram,hideWalkthrough:true,onHelp(){return true;}})||(()=>{})):(()=>{}),solutionCleanup=globalThis.ProfileSolutions?ProfileSolutions.mount(document.getElementById('result-solution'),t,{initialOpen:false}):(()=>{});
  trackBoardView('model',modelCleanup);trackBoardView('solution',solutionCleanup);formatDisplay();cleanup=()=>{modelCleanup();solutionCleanup();};
  if(handoff){
