@@ -27,6 +27,12 @@ let browser;
    await page.setViewportSize({width,height:900});
    for(const u of units){
      await nav(u);assert.equal(await page.locator('.task-groups').count(),1);
+     const annual = page.getByRole('link', { name: 'К урокам по этой теме' });
+     if (u.id === 0) {
+       assert.equal(await annual.count(), 0, 'intro review has no numbered annual point');
+     } else {
+       assert.equal(await annual.getAttribute('href'), '/school/index.html?course=vilenkin6#v6-unit/' + u.id);
+     }
      for(const t of u.tasks){
        await nav(u,t);views++;
        assert.equal(await page.locator('.condition .prompt').count(),1,t.id);
