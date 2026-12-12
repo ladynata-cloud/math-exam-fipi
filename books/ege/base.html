@@ -5,6 +5,27 @@
 <link rel="stylesheet" href="book-practice.css"><script defer src="book-practice.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script defer src="base-17-18.js"></script>
+<style>
+.book-more:not(:target){display:none}
+.book-more{scroll-margin:10px}
+.book-more .practice-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px}
+.book-more .practice-bar button{padding:7px 3px;font-size:.95rem}
+.book-more .practice-bar [aria-pressed="false"]{background:var(--tint);color:var(--main)}
+.book-more .practice-bar [aria-pressed="true"]{text-decoration:underline;text-underline-offset:4px}
+.book-more .angle-picks{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:14px}
+.book-more .angle-picks button{padding:7px 3px;justify-content:center}
+.book-more .angle-picks [aria-pressed="false"]{background:var(--tint);color:var(--main)}
+.book-more .angle-picks [aria-pressed="true"]{text-decoration:underline;text-underline-offset:4px}
+.book-more .match-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:12px;margin:12px 0}
+.book-more .match-cols>div{border:1px solid var(--line);border-radius:8px;padding:10px}
+.book-more .match-cols p{margin:0;line-height:2.1}
+.book-more .match-cols b{color:var(--main);padding-right:7px}
+.book-more .experiment svg{max-width:320px}
+.book-more .circle-note{font-weight:600}
+.book-more .comparison p:last-child{margin:0}
+.book-more .attempt[data-error]{border:1px solid #95461d;background:#fff3e5}
+</style>
 </head>
 <body id="top" class="base"><main>
 <nav><a href="../">MathExam · Книги</a><a href="/ege-baza/">Весь курс · база</a></nav>
@@ -33,8 +54,8 @@
 <article id="n14"><span class="no">14</span><div><h3>Действия с дробями</h3><p>Сначала расставьте порядок действий.</p><div class="links"><a class="study" data-n="14" href="/ege-baza/path/index.html#lesson=fractions">Решать №14 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=53">С. 53 в книге</a></div></div></article>
 <article id="n15"><span class="no">15</span><div><h3>Проценты и пропорции</h3><p>Установите, что стало целым после изменения цены.</p><div class="links"><a class="study" data-n="15" href="base-15.html">Решать №15 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=56">С. 56 в книге</a><a href="/ege-baza/path/index.html#lesson=percent">Продолжить в полном курсе</a></div></div></article>
 <article id="n16"><span class="no">16</span><div><h3>Степени и корни</h3><p>Сравните основания степеней.</p><div class="links"><a class="study" data-n="16" href="/ege-baza/path/index.html#lesson=practice-power-rules">Решать №16 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=59">С. 59 в книге</a></div></div></article>
-<article id="n17"><span class="no">17</span><div><h3>Уравнения</h3><p>Выберите действие, сохраняющее равенство.</p><div class="links"><a class="study" data-n="17" href="/ege-baza/path/index.html#lesson=equations">Решать №17 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=62">С. 62 в книге</a></div></div></article>
-<article id="n18"><span class="no">18</span><div><h3>Числа на прямой</h3><p>Разместите числа между соседними целыми.</p><div class="links"><a class="study" data-n="18" href="/ege-baza/path/index.html#lesson=practice-number-match">Решать №18 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=65">С. 65 в книге</a><a href="/ege-baza/path/index.html#lesson=practice-inequality-match">Сопоставить промежутки · с. 68</a></div></div></article><h2 class="section" id="part19">Задачи с развёрнутым поиском</h2>
+<article id="n17"><span class="no">17</span><div><h3 id="try17">Уравнения</h3><p>Выберите действие, сохраняющее равенство.</p><div class="links"><a class="lab-link" href="#angles17">Углы и корни на окружности</a><a class="study" data-n="17" href="/ege-baza/path/index.html#lesson=equations">Решать №17 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=62">С. 62 в книге</a></div></div></article>
+<article id="n18"><span class="no">18</span><div><h3 id="try18">Числа на прямой</h3><p>Разместите числа между соседними целыми.</p><div class="links"><a class="lab-link" href="#match18">Сопоставить 4 неравенства</a><a class="study" data-n="18" href="/ege-baza/path/index.html#lesson=practice-number-match">Решать №18 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=65">С. 65 в книге</a><a href="/ege-baza/path/index.html#lesson=practice-inequality-match">Сопоставить промежутки · с. 68</a></div></div></article><h2 class="section" id="part19">Задачи с развёрнутым поиском</h2>
 <article id="n19"><span class="no">19</span><div><h3>Цифры и делимость</h3><p>Используйте сразу два признака делимости.</p><div class="links"><a class="study" data-n="19" href="/ege-baza/path/index.html#lesson=practice-digits-multiple">Решать №19 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=69">С. 69 в книге</a></div></div></article>
 <article id="n20"><span class="no">20</span><div><h3>Средняя скорость</h3><p>Разделите весь путь на всё время.</p><div class="links"><a class="lab-link" href="base-20.html">Лаборатория · Средняя скорость</a><a class="study" data-n="20" href="/ege-baza/path/index.html#lesson=motion">Решать №20 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=72">С. 72 в книге</a></div></div></article>
 <article id="n21"><span class="no">21</span><div><h3>Перебор и ограничения</h3><p>Проверьте, какое число верных ответов возможно.</p><div class="links"><a class="study" data-n="21" href="/ege-baza/path/index.html#lesson=practice-integer-budget">Решать №21 →</a><a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=76">С. 76 в книге</a><a href="/ege-baza/path/index.html#lesson=reasoning">Другая задача · расстояния на кольце</a></div></div></article>
@@ -47,6 +68,26 @@
 <p role="status" id="div-note"></p><button type="button" class="button" id="div-more" hidden>Следующий шаг</button></form>
 <noscript>51 = 17 · 3. Сносим 2, получаем 0 в частном. Сносим 4, из 24 вычитаем 17. Ответ 301 с остатком 7.</noscript>
 <a data-book="true" href="../kurs-molodogo-egeshnika-baza.pdf#page=8">Вернуться на с. 8</a></section>
+<section class="book-more chapter-practice" id="angles17" aria-labelledby="angles17-heading">
+  <p class="kicker">База · №17 · Практика к с. 124 расширенного издания</p>
+  <h2 tabindex="-1" id="angles17-heading">Куда делся второй корень?</h2>
+  <div data-questions>
+    <p>Решите cos x = −0,5 при 0° ≤ x ≤ 360°. Укажите больший корень в градусах.</p>
+    <details><summary>Сверить решение</summary><p>Косинус равен −0,5 во второй и третьей четвертях. Углы равны 180° − 60° и 180° + 60°. Больший угол равен 240°.</p></details>
+  </div>
+  <div class="links work-nav"><a href="#try17">К моей попытке №17</a><a href="#n17">К главе №17</a></div>
+</section>
+<section class="book-more chapter-practice" id="match18" aria-labelledby="match18-heading">
+  <p class="kicker">База · №18 · Практика к с. 125 расширенного издания</p>
+  <h2 tabindex="-1" id="match18-heading">Какой промежуток подходит?</h2>
+  <div data-questions>
+    <p>Решите log<sub>½</sub>(x − 1) ≥ −1. Включите в ответ только допустимые значения x.</p>
+    <details><summary>Сверить решение</summary><p>Аргумент положителен. При основании ½ логарифм убывает. Поэтому 0 &lt; x − 1 ≤ (½)<sup>−1</sup> = 2. Получаем 1 &lt; x ≤ 3.</p></details>
+  </div>
+  <div class="links work-nav"><a href="#try18">К моей попытке №18</a><a href="#n18">К главе №18</a>
+    <a href="/ege-baza/inequality-match/">Проверить границы на числовой оси</a>
+  </div>
+</section>
 <footer><a href="#top">В начало</a><a href="https://t.me/ladynata3000" rel="noopener">Написать Наталье Алябьевой</a></footer>
 <template id="figure-3"><table aria-label="Сколько книг брали в библиотеке"><thead><tr><th>День</th><th>Пн</th><th>Вт</th><th>Ср</th></tr></thead><tbody><tr><th>Книги</th><td>12</td><td>24</td><td>36</td></tr></tbody></table></template>
 <template id="figure-7"><svg viewBox="0 0 330 184" role="img" aria-label="Выпуск деталей в 2021 году 32, в 2022 году 48, в 2023 году 60."><g fill="none" stroke="#adc7bc"><path d="M38 22H299M38 64H299M38 106H299M38 148H299"/></g><g fill="#143c40" font-size="15"><text x="10" y="27">60</text><text x="10" y="69">40</text><text x="10" y="111">20</text><text x="19" y="153">0</text><text x="41" y="172">2021</text><text x="151" y="172">2022</text><text x="261" y="172">2023</text></g><path d="M58 80.8L168 47.2L278 22" stroke="#14564d" fill="none" stroke-width="3"/><g fill="#14564d" font-size="16" font-weight="bold"><circle cx="58" cy="80.8" r="5"/><circle cx="168" cy="47.2" r="5"/><circle cx="278" cy="22" r="5"/><text x="48" y="69">32</text><text x="158" y="35">48</text><text x="288" y="18">60</text></g></svg></template>

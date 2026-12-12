@@ -7,7 +7,7 @@ const M=text=>PathPracticeView.math(text);
 const integer=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<10000&&typeof a.correct==='boolean';
 const runOK=r=>r&&['exam','diagnostic'].includes(r.kind)&&Array.isArray(r.ids)&&r.ids.length===21&&r.ids.every(id=>D.meta.some(l=>l.id===id))&&Array.isArray(r.answers)&&r.answers.length<=21&&r.answers.every(answerOK)&&integer(r.seed)&&integer(r.i,21)&&Number.isFinite(r.start)&&(r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=10000);
-function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst)))&&(!x.active||runOK(x.active));}
+function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst)))&&(!x.active||runOK(x.active));}
 
 function readProgress(raw){const value=JSON.parse(raw);return D.practice?.expandTask21Progress?.(value)??value;}
 function writeProgress(value){return D.practice?.packTask21Progress?.(value)??value;}
@@ -30,7 +30,12 @@ function save(){
   if(separatePractice)lastSeparateSave=raw;
  }catch(e){writable=false;notice('Не удалось сохранить работу в браузере. Скачайте отчёт и резервную копию.');}
 }
-function lesson(id){return state.lessons[id]||(state.lessons[id]={seed:id==='equations'?10:state.serial++,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]});}
+function lesson(id){
+ if(state.lessons[id])return state.lessons[id];
+ const row=state.lessons[id]={seed:id==='equations'?10:state.serial++,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]};
+ if(id==='practice-graph-match'&&D.graphMatchPractice)row.graphVersion=2;
+ return row;
+}
 function setHash(s){location.hash=s;}
 function feedback(s,bad=false){let f=$('#feedback');if(f){f.innerHTML=M(s);f.className='feedback '+(bad?'bad':'good');}}
 function taskKey(t){if(t.progressKey)return t.progressKey;if(t.geometryRebuild===true)return JSON.stringify([t.q,t.model?.diagram||null,(t.choices||[]).map(choice=>choice.label).sort()]);return !t.display&&!t.choices?t.q:JSON.stringify([t.q,t.display||null,(t.labels||[]).slice().sort(),(t.choices||[]).slice().sort()]);}
@@ -42,12 +47,14 @@ function grade7Map(){courseChrome({grade7:true});document.title='7 класс и
 const stageLabels=['Понять','Исследовать','Решить по шагам','Самостоятельно','Объяснить'];
 // Older personal drafts, exams and shared lessons keep the numbers they opened with.
 function personalTask(id,row){
+ if(id==='practice-graph-match'&&row.graphVersion===2)return D.graphMatchPractice(row.seed);
  return id==='round' && row.roundVersion===2 ? D.roundPractice(row.seed) : D.task(id,row.seed);
 }
 function fresh(id,stage=3){
  const l=lesson(id),meta=D.meta.find(m=>m.id===id),ege=meta&&!meta.grade7&&!meta.pre7,previous=ege?personalTask(id,l):null;
  const takeSeed=()=>{if(!ege)return state.serial++;const seed=state.serial;state.serial=seed>=1e9?11:seed+1;return seed;};
  if(id==='round'&&typeof D.roundPractice==='function')l.roundVersion=2;
+ if(id==='practice-graph-match'&&D.graphMatchPractice)l.graphVersion=2;
  l.seed=takeSeed();
  if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
@@ -81,7 +88,7 @@ function keepSeparateLessonLinks(){
  }
 }
 function showLesson(id){const meta=D.meta.find(m=>m.id===id);if(!meta)return map();courseChrome(meta);const l=lesson(id);
- if(l.roundVersion===2 && typeof D.roundPractice!=='function'){
+ if((l.roundVersion===2 && typeof D.roundPractice!=='function')||(l.graphVersion===2 && !D.graphMatchPractice)){
   root.innerHTML='<p>Чтобы открыть сохранённый пример с теми же числами, обнови страницу.</p><a href="#map">Все задания</a>';
   return;
  }
@@ -153,10 +160,11 @@ function openSeparateLesson(hash){
  if(previous!==null&&/^\d{1,10}$/.test(previous)&&integer(Number(previous))){
   expose(D.task(id,Number(previous)));
   if(id==='round'&&D.roundPractice)expose(D.roundPractice(Number(previous)));
+  if(id==='practice-graph-match'&&D.graphMatchPractice)expose(D.graphMatchPractice(Number(previous)));
  }
  // Drop the entry action from the URL so reload restores the new problem/draft.
  history.replaceState(null,'','#lesson='+id);
- if(row&&(!row.done||row.roundVersion===2&&typeof D.roundPractice!=='function')){render();return;}
+ if(row&&(!row.done||row.roundVersion===2&&typeof D.roundPractice!=='function'||row.graphVersion===2&&!D.graphMatchPractice)){render();return;}
  fresh(id);
 }
 function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}

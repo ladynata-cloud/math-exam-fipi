@@ -66,3 +66,16 @@ article>div,.practice-start>*{min-width:0}
 .first-idea .idea-options button:focus-visible{outline:3px solid #be5707;outline-offset:3px}
 .first-idea [data-idea-lesson]{max-width:100%;min-width:0;overflow-wrap:anywhere}
 .first-idea [data-idea-lesson]::after{content:"↗";padding-left:.2em}
+
+.profile #root-toggle{margin:0 0 .75em;min-height:48px;line-height:1.35}
+.profile .root-selection{max-width:66ch}
+.profile .root-selection h3{margin:.45em 0}
+.profile .root-equation{font:1.4em Georgia,serif;color:var(--main);margin:.35em 0 .7em}
+.profile .root-selection form{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.profile .root-selection .form-check{margin:8px 0 0;max-width:none}
+.profile .root-selection input{font-size:1.02em}
+.profile .root-selection fieldset{margin:.8em 0;padding:0;border:none;min-width:0}
+.profile .root-selection legend{font-weight:bold;padding:0}
+.profile .root-selection fieldset label{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;cursor:pointer}
+.profile .root-selection input[type=checkbox]{flex-shrink:0;width:22px;height:22px;accent-color:var(--main)}
+.profile .root-review:not(:empty){padding:15px;margin:12px 0;background:var(--paper);border-left:4px solid var(--main);border-radius:7px}

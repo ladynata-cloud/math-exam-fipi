@@ -16,7 +16,18 @@ const F=PathData.F;
 function table(headers,rows,caption='Данные задачи'){
  return `<div class="scroll"><table class="task-table"><caption>${E(caption)}</caption><thead><tr>${headers.map(h=>`<th scope="col">${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${math(v)}</td>`:`<th scope="row">${math(v)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+// Equal time intervals. The letters identify intervals, the numbers identify their endpoints.
+function waterChart(d){
+ const lo=Math.min(...d.values),hi=Math.max(...d.values),X=i=>28+i*98,Y=v=>202-118*(v-lo)/(hi-lo||1);
+ const bands=d.intervals.map((letter,i)=>`<rect x="${X(i)}" y="33" width="98" height="186" fill="${i%2?'#f0f6f3':'#fbfaf4'}"/><text x="${X(i)+49}" y="57" font-weight="700">${E(letter)}</text>`).join('');
+ const ticks=d.values.map((v,i)=>`<path d="M${X(i)} 67V219" stroke="#90a99e" stroke-dasharray="4 5"/><text x="${X(i)}" y="244">${E(d.labels[i])}</text>`).join('');
+ const plot=d.values.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+ const points=d.values.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5.5" fill="#9d472b"/><text x="${X(i)}" y="${Y(v)-10}" font-weight="700" stroke="white" stroke-width="4" paint-order="stroke">${E(F(v))}</text>`).join('');
+ const rows=d.intervals.map((letter,i)=>[letter,d.labels[i]+'–'+d.labels[i+1],F(d.values[i]),F(d.values[i+1])]);
+ return `<svg class="task-figure" viewBox="0 0 448 254" role="img" aria-label="Уровень воды по часам. Значения в начале и конце каждого участка приведены под графиком."><g font-size="21" fill="#174e39"><text x="5" y="23">Уровень воды, см</text><text x="442" y="23" text-anchor="end">Время, ч</text><g text-anchor="middle">${bands}${ticks}<polyline points="${plot}" fill="none" stroke="#216e56" stroke-width="4"/>${points}</g></g></svg><details class="equivalent-data"><summary>Значения по участкам</summary>${table(['Участок','Время, ч','Начало, см','Конец, см'],rows,'Уровень воды')}</details>`;
+}
 function chart(d){
+ if(d.kind==='graph'&&d.intervals)return waterChart(d);
  const lo=Math.min(0,...d.values),hi=Math.max(1,...d.values),span=hi-lo||1,n=d.values.length;
  const X=i=>65+i*460/Math.max(1,n-1),Y=v=>255-(v-lo)/span*205;
  let g='';for(let i=0;i<=4;i++){let v=lo+span*i/4,y=Y(v);g+=`<path d="M48 ${y}H552" stroke="#dbe5dd"/><text x="42" y="${y+5}" text-anchor="end">${E(F(v))}</text>`;}
@@ -44,6 +55,14 @@ function answerText(item) {
 // Authored plain text for a known choice or canonical finite number; checking stays in PathData.
 function wrongFeedback(item,answer,fallback) {
  const input=String(answer).trim(),choices=answerChoices(item),map=item?.feedback;
+ if(item?.id==='practice-graph-match'&&item.display?.intervals){
+  if(!/^[1-4]{4}$/.test(input)||new Set(input).size!==4)return 'Используй цифры 1, 2, 3 и 4 по одному разу, без пробелов. Первая цифра относится к участку А.';
+  const i=[...input].findIndex((digit,index)=>item.answer[index]!==digit);
+  if(i>=0){
+   const {intervals,values}=item.display;
+   return 'Начни с участка '+intervals[i]+'. В начале было '+values[i]+' см, в конце '+values[i+1]+' см. '+(item.params.hours===2?'Как изменился уровень за один час из двух?':'Сравни, на сколько изменился уровень здесь и на других участках.');
+  }
+ }
  let value=input;
  if(choices){if(!choices.some(choice=>choice.value===value))return fallback;}
  else{const number=PathData.parse(input);if(!input||!Number.isFinite(number))return fallback;value=String(number);}
@@ -63,7 +82,7 @@ function bindChoices(host,onChange) {
  const draw=()=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.answerChoice===input.value)));
  buttons.forEach(button=>button.onclick=()=>{if(host.inert)return;input.value=button.dataset.answerChoice;draw();onChange(input.value);});draw();
 }
-function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
+function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels&&(!t.display?.intervals||omitVisual)?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
 root.PathPracticeView={math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 if(!root.PathModels)return;
 const previous=PathModels.mount;

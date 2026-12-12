@@ -1,6 +1,6 @@
 {
   "stage": "8",
-  "updated": "2026-11-28",
+  "updated": "2026-12-12",
   "notes": "Этап 8 добавляет курс «Делимость, остатки и инварианты» и 186 карточек «Сечения с нуля».",
   "trainers": [
     {
@@ -1690,6 +1690,7 @@
         "/ege-profil/start/checks.js",
         "/ege-profil/start/state.js",
         "/ege-profil/progress-code.js",
+        "/ege-profil/start/extreme-practice.js",
         "/ege-profil/start/app.js",
         "/ege-profil/learning/style.css",
         "/ege-profil/learning/data.js",

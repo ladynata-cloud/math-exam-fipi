@@ -261,9 +261,9 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "2319e7117844656879d84129bba3b8a7ed0c36e798724008a6b8931b370b918d",
-      "afterSha256": "65eab5ca2842597f6e969f89d4fd44e95cd5255c2b356bd39f473d8e2878a0b2",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+      "beforeSha256": "a103aa532fd3de4a76bf504366c9f8910052eefe87c25b2d14e16801e4eb3229",
+      "afterSha256": "d9c57a255f02be47f099880a32960abd43022b09c617712e93d96154d2f45fba",
+      "sourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -364,10 +364,10 @@
       "sourceSha": "71a20459a6b1c8535c2f2ccdcbab873947f8042e"
     },
     "ege-profil/start/index.html": {
-      "beforeSha256": "d8e806dd065c9a75930b8119a95e353093a73484fb5c28889bd5cc4a9183f157",
-      "afterSha256": "33d0d9c7f3794873f51f62f3a1290f2351c009ce33bb606f09854d2d164b19f7",
+      "beforeSha256": "6df662ef40c7caa674cea832774412de7a51b7b56fb3effe98d8c230efc40f68",
+      "afterSha256": "af413a0ae9ca7a7275b64ce320bb1f44c0ab6074b7c9db78a978b407880008a1",
       "placement": "before-head-close",
-      "sourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21"
+      "sourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60"
     },
     "ege-profil/trainers/applied-t910.html": {
       "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
@@ -7838,6 +7838,38 @@
       },
       "reason": "Link the OGE book to three practice problems per topic.",
       "bindingScope": "One additional reader link. Navigation scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+      "sourceBaseSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
+      "task": "docs/tasks/EGE_BOOK_LESSONS_20261213.md",
+      "changedPaths": [
+        "ege-baza/path/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2319e7117844656879d84129bba3b8a7ed0c36e798724008a6b8931b370b918d",
+        "afterSha256": "65eab5ca2842597f6e969f89d4fd44e95cd5255c2b356bd39f473d8e2878a0b2",
+        "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+        "placement": "before-head-close"
+      },
+      "reason": "Load the revised graph matching lessons in the basic EGE course.",
+      "bindingScope": "Only this course entry. Global base and navigation includes unchanged."
+    },
+    {
+      "previousSourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21",
+      "sourceBaseSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
+      "task": "docs/tasks/EGE_BOOK_LESSONS_20261213.md",
+      "changedPaths": [
+        "ege-profil/start/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d8e806dd065c9a75930b8119a95e353093a73484fb5c28889bd5cc4a9183f157",
+        "afterSha256": "33d0d9c7f3794873f51f62f3a1290f2351c009ce33bb606f09854d2d164b19f7",
+        "placement": "before-head-close",
+        "sourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21"
+      },
+      "reason": "Load the additional practice on points and values of extrema in the advanced EGE course.",
+      "bindingScope": "Only this course entry. Global base and navigation includes unchanged."
     }
   ],
   "coverageUpdates": [

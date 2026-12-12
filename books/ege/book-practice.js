@@ -452,6 +452,7 @@
     const alone=chapters.reduce((t,_,i)=>t+Number(get(i+1).record[1].startsWith('без подсказки')),0);
     const done=chapters.reduce((t,_,i)=>t+Number(!!get(i+1).record[2]),0);
     badge.textContent='Вариант '+letter(bank)+' · новых задач пройдено '+total+' из '+tasks.length+', из них самостоятельно '+alone+' · повторено через три дня или позже '+done;
+    if (pro) badge.textContent+=' · В №13–19 учтены только числовые ответы.';
     otherDue.hidden=!qo.length;otherDue.textContent='Повторить вариант '+letter(1-bank)+' · '+qo.length;
     chapters.forEach((article,i)=>{const btn=article.querySelector('[data-try]');
       btn.textContent='Проверить себя · '+letter(bank);
@@ -752,6 +753,149 @@
     area.addEventListener('toggle',()=>{if(area.open)callback()});
     slider.oninput=()=>{callback();draw()};draw();
   }
+  // Pair the numerical result with a content check, always labelled as self-review.
+  const proofChecks = {
+    13: ['Показали, какие целые k подходят в каждой серии? Проверили оба конца отрезка?',
+         'Почему нельзя делить на sin x? Попали ли в ответ оба конца отрезка?'],
+    14: ['Назвали две пересекающиеся прямые в грани? Обосновали проекцию AC₁?',
+         'Какие две прямые в плоскости SOM пересекаются в M? Почему SM даёт расстояние?'],
+    15: ['Чем ноль числителя отличается от нуля знаменателя? Указали знак на каждом промежутке?',
+         'Потребовали положительный аргумент? Учли, что логарифм по основанию 1/2 убывает?'],
+    16: ['Записали, на какую сумму во второй раз начисляются проценты? В конце долг равен нулю?',
+         'От каких четырёх сумм начисляются проценты? Совпала ли сумма платежей с условием?'],
+    17: ['Как параллельность даёт равенство углов? Откуда в отношении площадей квадрат?',
+         'Какие вершины соответствуют друг другу? Как из пропорции получили высоту?'],
+    18: ['Проверили все знаки дискриминанта? При каком параметре знаменатель убирает один корень?',
+         'Откуда известно, что оба корня положительны и различны? Проверили обе границы?'],
+    19: ['Почему четыре меньших числа нельзя взять с меньшей суммой? Есть ли пример на границе?',
+         'Какой минимальный зазор между соседними числами? Проверили сумму в своём примере?']
+  };
+
+  // Two full problems from the extended book (pp. 137, 151, 159). The root
+  // lists are compared in integer units of pi/d, never as rounded decimals.
+  function rootSelection(state, variant, title, nav) {
+    const task = variant ? {
+      top:'cos 2x + cos x', bottom:'1 + cos x', rhs:0,
+      segment:'от −2π до π', d:3, lo:-6, hi:3, roots:[-5,-1,1],
+      solution:[
+        'Область определения. Нужно cos x ≠ −1. На данном отрезке исключаем −π и π.',
+        'Пусть u = cos x. Числитель равен 2u² + u − 1 = (2u − 1)(u + 1). Поскольку u ≠ −1, подходит только u = 1/2.',
+        'Все решения имеют вид x = π/3 + 2πk или x = −π/3 + 2πk, где k — целое число.',
+        'Для первой серии −6 ≤ 1 + 6k ≤ 3, поэтому k = −1 или 0. Для второй −6 ≤ −1 + 6k ≤ 3, поэтому k = 0.',
+        'На отрезке остаются −5π/3, −π/3 и π/3. Левый конец не обращает числитель в ноль. Правый исключён из области определения.'
+      ],
+      criteria:['Исключил и −π, и π до сокращения','Обосновал оба семейства корней','Показал отбор и проверил границы']
+    } : {
+      top:'sin 2x', bottom:'cos x', rhs:1,
+      segment:'от −π/2 до 5π/2', d:6, lo:-3, hi:15, roots:[1,5,13],
+      solution:[
+        'Область определения. Нужно cos x ≠ 0, то есть x ≠ π/2 + πm для любого целого m.',
+        'Раскрываем sin 2x = 2 sin x cos x. Сокращаем на ненулевой cos x и получаем 2 sin x = 1.',
+        'Все решения имеют вид x = π/6 + 2πk или x = 5π/6 + 2πk, где k — целое число. В этих точках косинус отличен от нуля.',
+        'Для первой серии −3 ≤ 1 + 12k ≤ 15, поэтому k = 0 или 1. Для второй −3 ≤ 5 + 12k ≤ 15, поэтому k = 0.',
+        'На отрезке остаются π/6, 5π/6 и 13π/6. На обоих концах знаменатель равен нулю.'
+      ],
+      criteria:['Записал ограничение и объяснил сокращение','Нашёл все серии и проверил их допустимость','Обосновал отбор и проверил границы']
+    };
+    const previous = state.rootList;
+    const valid = previous && typeof previous.input==='string' && previous.input.length<=64 &&
+      ['open','submitted','seen','compared'].every(k=>typeof previous[k]==='boolean') &&
+      Number.isInteger(previous.checks) && previous.checks>=0 && previous.checks<=7;
+    const draft = state.rootList = valid ? previous :
+      {input:'', open:false, submitted:false, seen:false, compared:false, checks:0};
+    const normal=el('div');
+    while(title.nextSibling!==nav) normal.append(title.nextSibling);
+    const panel=el('div','','root-selection');
+    panel.id='root-selection';
+    const toggle=button('',()=>{draft.open=!draft.open;save();mode();});
+    toggle.id='root-toggle';
+    toggle.setAttribute('aria-controls',panel.id);
+    nav.before(toggle,normal,panel);
+    function mode(){
+      normal.hidden=draft.open;
+      panel.hidden=!draft.open;
+      toggle.setAttribute('aria-expanded',String(draft.open));
+      toggle.textContent=draft.open?'← К числовой тренировке':'В тетради · проверить список корней';
+    }
+    mode();
+    const equation=el('div','','root-equation'),fraction=el('span','','book-frac');
+    fraction.append(el('span',task.top),el('span','/','frac-sign'),el('span',task.bottom));
+    equation.append(fraction,' = '+task.rhs);
+    equation.setAttribute('role','img');
+    equation.setAttribute('aria-label','Числитель '+task.top+', знаменатель '+task.bottom+'. Дробь равна '+task.rhs+'.');
+    panel.append(el('h3','Два пункта · вариант '+letter(variant)),
+      el('p','а) Решите уравнение и запишите общее решение.'),equation,
+      el('p','б) Отберите корни на отрезке '+task.segment+'. В тетради объясните, почему других корней нет.'));
+    const form=el('form'),label=el('label','Для x = nπ/'+task.d+' введите все целые n через пробел.');
+    label.htmlFor='root-input';
+    const row=el('div','','form-check'),field=el('input');
+    field.id='root-input';field.value=draft.input;field.maxLength=64;
+    field.autocomplete='off';field.spellcheck=false;field.inputMode='text';
+    const submit=el('button','Проверить список');
+    submit.type='submit';submit.id='root-check';
+    row.append(field,submit);form.append(label,row);
+    const feedback=el('p','','attempt');feedback.setAttribute('role','status');
+    feedback.id='root-feedback';
+    const compare=button('Записал решение. Сверить',()=>{
+      draft.compared=true;save();render();
+      proof.querySelector('h3').focus();
+    });
+    compare.id='root-compare';
+    const proof=el('div','','root-review');
+    panel.append(form,feedback,compare,proof);
+    function list(){
+      const text=draft.input.trim().replace(/−/g,'-');
+      if(!/^[+-]?\d{1,5}(?:(?:\s*[,;]\s*|\s+)[+-]?\d{1,5})*$/.test(text)) return null;
+      return text.split(/[,;\s]+/).map(Number);
+    }
+    function check(ns){
+      if(new Set(ns).size!==ns.length) return 'Есть повтор. Каждое значение n запишите один раз.';
+      for(const n of ns){
+        const hint='При n = '+String(n).replace('-','−');
+        if(n<task.lo||n>task.hi) return hint+' угол за пределами отрезка. Проверьте границы.';
+        if(Math.abs(n)%6===3) return hint+' знаменатель равен нулю. Проверьте исходную дробь.';
+        if(!task.roots.includes(n)) return hint+' равенство не выполняется. Подставьте этот угол в исходное уравнение.';
+      }
+      if(ns.length<task.roots.length) return 'Эти корни подходят. Список неполный. Проверьте соседние значения k в каждой серии.';
+      return 'Список корней верен. Общее решение и полноту отбора сверьте по своей записи.';
+    }
+    function render(){
+      proof.replaceChildren();
+      const ns=list();
+      compare.hidden=!ns||!draft.submitted||draft.compared;
+      feedback.textContent=draft.submitted && ns ? (draft.seen?'После разбора. ':'')+check(ns) : '';
+      if(!ns||!draft.submitted||!draft.compared) return;
+      const heading=el('h3','Сверьте с тетрадью');heading.tabIndex=-1;
+      proof.append(heading);
+      for(const line of task.solution) proof.append(el('p',line));
+      const checks=el('fieldset'),status=el('p','','paper-call');
+      checks.append(el('legend','Какие шаги есть в вашей записи?'));
+      status.setAttribute('role','status');
+      function report(){
+        status.textContent=draft.checks===7?'Вы отметили все шаги. Это самооценка, без баллов ЕГЭ.':
+          'Сайт проверяет список корней. Обоснование оцениваете вы. Допишите пропущенные шаги.';
+      }
+      task.criteria.forEach((text,i)=>{
+        const label=el('label'),box=el('input');
+        box.type='checkbox';box.checked=Boolean(draft.checks & (1<<i));
+        box.addEventListener('change',()=>{
+          draft.checks^=1<<i;save();report();
+        });
+        label.append(box,text);checks.append(label);
+      });
+      proof.append(checks,status);report();
+    }
+    field.addEventListener('input',()=>{
+      Object.assign(draft,{input:field.value,submitted:false,seen:draft.seen||draft.compared,compared:false,checks:0});
+      save();render();
+    });
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      if(!list()){feedback.textContent='Введите целые числа через пробел, без знака π.';field.focus();return;}
+      draft.submitted=true;save();render();
+    });
+    render();
+  }
   function draw() {
     wrap.replaceChildren();
     const r=tasks[number-1];
@@ -812,6 +956,7 @@
     const lab = chapter.querySelector('a.lab-link');
     if (lab) nav.append(lab.cloneNode(true));
     wrap.append(form,feed,actions,help,work,nav);
+    if (pro && number===13) rootSelection(s,bank,title,nav);
     function rationale() {
       work.replaceChildren();help.hidden=true;
       if (step===1) work.append(el('h3','Проверьте свою запись'),el('p',r[11]));
@@ -832,6 +977,7 @@
           if(!s.due)s.due=now()+interval;
           save();draw();
         };
+        if (pro && number>=13) work.append(el('p',proofChecks[number][bank],'paper-call'));
         if (!s.paper) {
           p.append(button('Всё обосновал',()=>mark(true)),button('Есть пробел в записи',()=>mark(false)));
         } else {
@@ -841,7 +987,7 @@
           if (s.paper==='no')p.append(button('Дополнил обоснование',()=>mark(true)));
           forward(p);
         }
-        work.append(el('p','Письменную часть оцениваете вы.'),p);
+        work.append(el('p',pro && number>=13?'Ваша отметка о записи — самооценка. Баллы ЕГЭ здесь не выставляются.':'Письменную часть оцениваете вы.'),p);
       } else {
         const p=el('div','','links');
         work.append(el('p',s.early?'Досрочная попытка не засчитана как отложенный повтор. Вернитесь к теме в назначенный день.':'Объясните, что общего у этого решения с предыдущими.'));
@@ -866,6 +1012,7 @@
     function success() {
       form.hidden=true; actions.replaceChildren();help.hidden=true;
       feed.textContent='Число верно · '+a+' · '+markText()+'.';
+      if (pro && number>=13) feed.textContent+=' Обоснование автоматически не проверено.';
       if (step===1&&!s.shown&&!s.paper){
         work.replaceChildren(el('h3','Теперь на бумаге'),el('p',r[11]));
         const b=button('Записал. Сверить решение',rationale,'go');b.id='work-compare';work.append(b);
@@ -910,6 +1057,10 @@
     }
     const mini=button('Не получается',repair);mini.id='work-repair';
     const reveal=button('Показать решение',()=>{
+      if (pro && number>=13 && !s.retry && !s.shown) {
+        feed.textContent='Сначала отправьте свою попытку. Если трудно, нажмите «Не получается».';
+        field.focus();return;
+      }
       s.shown=true;save();rationale();feed.textContent='Эта попытка отмечена как работа с разбором.';
     });reveal.id='work-show';
     actions.append(mini,reveal);

@@ -314,6 +314,9 @@ header nav>a.btn{min-height:44px;display:inline-flex;align-items:center}
 
 </style>
 
+
+<link rel="canonical" href="https://mathexam.space/ege-baza/path/">
+<meta name="description" content="Задания базового ЕГЭ по математике с подсказками и самостоятельной проверкой.">
 </head><body>
 <header><strong><a class="path-home" href="/" aria-label="Главная MathExam">MathExam</a> · ЕГЭ 2027 база</strong><nav aria-label="Учебная навигация"><a class="btn" href="../index.html">← Курс ЕГЭ база</a><a class="btn" href="#map">Темы 1–21</a><details class="path-extra-nav"><summary>Ещё</summary><div><a class="btn" href="#foundation">Дроби → проценты → пропорции</a><a class="btn" href="#diagnostic">Определить пробелы</a><a class="btn" href="#exam">Пробная работа</a><a class="btn" href="#report">Мой отчёт</a><a class="btn" href="../../trainers/trainer-board.html?trainer=%2Fege-baza%2Fpath%2Findex.html%23map">Открыть на доске</a></div></details></nav></header><div id="storage" class="notice" hidden role="status"></div><main id="main" tabindex="-1"></main><footer><label><input id="reduceMotion" type="checkbox"> Без анимации</label><p>Авторские учебные задачи. Ориентир — проект демоверсии базового ЕГЭ 2027, проверен 02.10.2026. Это не полная выгрузка банка ФИПИ и не обещание полного покрытия всех подтипов. <a href="../sources/index.html">Источники и границы покрытия</a>.</p><p>Результаты сохраняются в этом браузере. Экспорт позволяет передать их преподавателю; автоматической синхронизации группы здесь нет.</p></footer><script data-inline-source="/ege-baza/path/data.js">
 (function(root){'use strict';
@@ -480,6 +483,54 @@ add('luggage',6,'Отбор по нескольким ограничениям',
 add('rental',6,'Аренда плюс расход топлива','Расход на 100 км сначала пересчитывают на всю поездку. Затем прибавляют аренду.','proportion',8,k=>{let km=100*(2+k%6),rows=[['А',7,68,4500],['Б',10,72,4000],['В',12,55,4300]],cost=rows.map(r=>km/100*r[1]*r[2]+r[3]);return make(`Поездка длится сутки, длина маршрута ${km} км. Найди наименьшую сумму аренды и топлива.`,Math.min(...cost),steps(...rows.map((r,i)=>[`Итого для машины ${r[0]}?`,cost[i],'Расстояние/100 · расход · цена топлива + аренда.']),['Минимальная стоимость?',Math.min(...cost),'Сравни полные расходы.']),'rental',{km,rows},{display:table(['Машина','Л/100 км','Цена литра, ₽','Аренда, ₽'],rows),model:{kind:'data-read'}});});
 
 add('graph-match',7,'Соотнести участки графика и изменение','Отделяй высоту графика от изменения. На одинаковых промежутках больший подъём означает больший рост.','signs',8,k=>{let b=10+2*(k%9),values=[b,b+2,b-2,b-2,b+4],labels=['А: от 0 до 1','Б: от 1 до 2','В: от 2 до 3','Г: от 3 до 4'],concepts=['Небольшой рост','Убывание','Без изменения','Наибольший рост'],order=rotate([0,1,2,3],k),choices=order.map(i=>concepts[i]),answer=concepts.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси каждый промежуток с характеристикой графика. В ответе — четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Конечное значение больше начального на 2.','Конечное значение меньше начального.','Значения совпадают и отрезок горизонтален.','Подъём 6 — самый большой.']).steps,'graph-match',{values,order},{answerKind:'match',labels,choices,display:{kind:'graph',values,labels:['0','1','2','3','4'],yLabel:'Значение'},model:{kind:'data-read'}});});
+// The exam, managed assignments and older drafts still use the original seed above.
+// Personal practice has four questions, 24 orders of the intervals and two scales.
+function intervalOrder(index) {
+ const pool=[0,1,2,3], out=[];
+ while(pool.length){
+  const pos=index%pool.length;
+  index=Math.floor(index/pool.length);
+  out.push(pool.splice(pos,1)[0]);
+ }
+ return out;
+}
+D.graphMatchPractice=function(seed=1){
+ const k=Math.abs(Math.trunc(seed))%192, mode=(k+1)%4, variant=Math.floor(k/4)%24, scale=1+Math.floor(k/96);
+ const hours=mode===3?2:1, times=[0,1,2,3,4].map(i=>String(i*hours));
+ const changes=[
+  [1,3,-2,0],[-1,-3,2,0],[1,-2,3,-4],[-2,1,-3,3]
+ ][mode].map(v=>v*scale);
+ const descriptions=[
+  ['Меньший из двух подъёмов','Больший из двух подъёмов','Уровень понизился','Уровень не менялся'],
+  ['Меньший из двух спадов','Больший из двух спадов','Уровень повысился','Уровень не менялся']
+ ][mode] || changes.map(v=>(v>0?'Подъём':'Спад')+' на '+Math.abs(v)+' см'+(hours===2?' за час':''));
+ const letters=['А','Б','В','Г'], labels=letters.map((letter,i)=>letter+': от '+times[i]+' до '+times[i+1]+' ч');
+ const segments=intervalOrder((variant*7+(mode===3?2:mode)*5+scale*11)%24);
+ const slots=intervalOrder((variant*11+mode*7+scale*5)%24);
+ const values=[24+((k*7)%13)], order=[];
+ segments.forEach((s,i)=>{
+  values.push(values[i]+changes[s]*hours);
+  order[slots[i]]=s;
+ });
+ const choices=order.map(s=>descriptions[s]), answer=slots.map(n=>n+1).join('');
+ const why=segments.map((s,i)=>{
+  const change=changes[s]*hours;
+  const diff=values[i+1]+' − '+values[i]+' = '+(change<0?'−':'')+Math.abs(change)+' см.';
+  const compared=mode<2&&s<2?' Сравни '+Math.abs(change)+' см и '+Math.abs(changes[1-s])+' см.':'';
+  const speed=hours===2?' За один час уровень менялся на '+Math.abs(change)+' : 2 = '+Math.abs(changes[s])+' см.':'';
+  return diff+compared+speed+' '+descriptions[s]+'.';
+ });
+ const rows=seq('',labels,choices,answer,why).steps;
+ rows.forEach(row=>{row.strict=true;});
+ const q=(hours===2?'Каждый участок длится два часа. Сравни изменения уровня воды за один час.':'Сравни изменения уровня воды на четырёх участках.')+
+  ' Используй каждую характеристику один раз. Запиши четыре цифры в порядке А, Б, В, Г.';
+ return make(q,answer,rows,'graph-match',{values,order,hours},{
+  id:'practice-graph-match',pos:7,seed,strict:true,answerKind:'match',labels,choices,
+  display:{kind:'graph',values,labels:times,yLabel:'Уровень воды, см',intervals:letters},
+  model:{kind:'data-read'}
+ });
+};
+
 add('graph-slope',7,'Наклон прямой по двум точкам','Изменение y делится на изменение x. Знак показывает направление изменения.','signs',9,k=>{let x1=1,x2=3+k%3,y1=2+k%4,slope=(k%7)-3,y2=y1+slope*(x2-x1);return make(`Прямая проходит через точки (${x1}; ${y1}) и (${x2}; ${y2}). Найди её угловой коэффициент.`,slope,steps(['Изменение y?',y2-y1,'Конечная ордината минус начальная.'],['Изменение x?',x2-x1,'Разность абсцисс в том же порядке.'],['Угловой коэффициент?',slope,'Дели изменение y на изменение x.']),'graph-slope',{x1,x2,y1,y2},{display:{kind:'graph',values:[y1,y2],labels:[String(x1),String(x2)],yLabel:'y'},model:{kind:'data-read'}});});
 
 add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,k=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});
@@ -2983,7 +3034,6 @@ root.PathModels={mount,session,solidModel,discoveryMarkup,discovery};})(window);
   root.PathPlanePractice = {supports: task => figures.has(task.id), frame};
 })(globalThis);
 
-
 </script><script data-inline-source="/ege-baza/path/practice-view.js">
 (function(root){'use strict';
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3003,7 +3053,18 @@ const F=PathData.F;
 function table(headers,rows,caption='Данные задачи'){
  return `<div class="scroll"><table class="task-table"><caption>${E(caption)}</caption><thead><tr>${headers.map(h=>`<th scope="col">${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${math(v)}</td>`:`<th scope="row">${math(v)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+// Equal time intervals. The letters identify intervals, the numbers identify their endpoints.
+function waterChart(d){
+ const lo=Math.min(...d.values),hi=Math.max(...d.values),X=i=>28+i*98,Y=v=>202-118*(v-lo)/(hi-lo||1);
+ const bands=d.intervals.map((letter,i)=>`<rect x="${X(i)}" y="33" width="98" height="186" fill="${i%2?'#f0f6f3':'#fbfaf4'}"/><text x="${X(i)+49}" y="57" font-weight="700">${E(letter)}</text>`).join('');
+ const ticks=d.values.map((v,i)=>`<path d="M${X(i)} 67V219" stroke="#90a99e" stroke-dasharray="4 5"/><text x="${X(i)}" y="244">${E(d.labels[i])}</text>`).join('');
+ const plot=d.values.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+ const points=d.values.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5.5" fill="#9d472b"/><text x="${X(i)}" y="${Y(v)-10}" font-weight="700" stroke="white" stroke-width="4" paint-order="stroke">${E(F(v))}</text>`).join('');
+ const rows=d.intervals.map((letter,i)=>[letter,d.labels[i]+'–'+d.labels[i+1],F(d.values[i]),F(d.values[i+1])]);
+ return `<svg class="task-figure" viewBox="0 0 448 254" role="img" aria-label="Уровень воды по часам. Значения в начале и конце каждого участка приведены под графиком."><g font-size="21" fill="#174e39"><text x="5" y="23">Уровень воды, см</text><text x="442" y="23" text-anchor="end">Время, ч</text><g text-anchor="middle">${bands}${ticks}<polyline points="${plot}" fill="none" stroke="#216e56" stroke-width="4"/>${points}</g></g></svg><details class="equivalent-data"><summary>Значения по участкам</summary>${table(['Участок','Время, ч','Начало, см','Конец, см'],rows,'Уровень воды')}</details>`;
+}
 function chart(d){
+ if(d.kind==='graph'&&d.intervals)return waterChart(d);
  const lo=Math.min(0,...d.values),hi=Math.max(1,...d.values),span=hi-lo||1,n=d.values.length;
  const X=i=>65+i*460/Math.max(1,n-1),Y=v=>255-(v-lo)/span*205;
  let g='';for(let i=0;i<=4;i++){let v=lo+span*i/4,y=Y(v);g+=`<path d="M48 ${y}H552" stroke="#dbe5dd"/><text x="42" y="${y+5}" text-anchor="end">${E(F(v))}</text>`;}
@@ -3031,6 +3092,14 @@ function answerText(item) {
 // Authored plain text for a known choice or canonical finite number; checking stays in PathData.
 function wrongFeedback(item,answer,fallback) {
  const input=String(answer).trim(),choices=answerChoices(item),map=item?.feedback;
+ if(item?.id==='practice-graph-match'&&item.display?.intervals){
+  if(!/^[1-4]{4}$/.test(input)||new Set(input).size!==4)return 'Используй цифры 1, 2, 3 и 4 по одному разу, без пробелов. Первая цифра относится к участку А.';
+  const i=[...input].findIndex((digit,index)=>item.answer[index]!==digit);
+  if(i>=0){
+   const {intervals,values}=item.display;
+   return 'Начни с участка '+intervals[i]+'. В начале было '+values[i]+' см, в конце '+values[i+1]+' см. '+(item.params.hours===2?'Как изменился уровень за один час из двух?':'Сравни, на сколько изменился уровень здесь и на других участках.');
+  }
+ }
  let value=input;
  if(choices){if(!choices.some(choice=>choice.value===value))return fallback;}
  else{const number=PathData.parse(input);if(!input||!Number.isFinite(number))return fallback;value=String(number);}
@@ -3050,7 +3119,7 @@ function bindChoices(host,onChange) {
  const draw=()=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.answerChoice===input.value)));
  buttons.forEach(button=>button.onclick=()=>{if(host.inert)return;input.value=button.dataset.answerChoice;draw();onChange(input.value);});draw();
 }
-function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
+function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels&&(!t.display?.intervals||omitVisual)?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
 root.PathPracticeView={math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 if(!root.PathModels)return;
 const previous=PathModels.mount;
@@ -4771,7 +4840,18 @@ window.MathExamCourseExampleData = [{"id":"p6-fractions","course":"peterson6","l
       if(!value.trim()){result.textContent='Сначала введи свой ответ. Пустое поле не считается ошибкой.';return;}
       const correct=equal(value,fresh?t.freshAnswer:t.answer);
       if(correct===null){result.textContent='Введи число или дробь: например, 0,5 или 1/2. Знаменатель не может быть нулём. Формат не считается математической ошибкой.';return;}
-      if(correct){result.textContent=(fresh?'Верный ответ на новое условие. ':'Верно. ')+(fresh?t.freshWhy:'Теперь проверь способ на другом примере ниже.')+(help?' Разбор был открыт — закрепи навык на новых числах в курсе.':'');return;}
+      if (correct) {
+        result.textContent = (fresh ? 'Верный ответ на новое условие. ' : 'Верно. ')
+          + (fresh ? t.freshWhy : 'Теперь проверь способ на другом примере ниже.')
+          + (help ? ' Разбор был открыт — закрепи навык на новых числах в курсе.' : '');
+        if (fresh && t.id === 'm8-quadratic' && /^https?:$/.test(root.location.protocol)) {
+          const practice = document.createElement('a');
+          practice.href = '/downloads/trainers/parabola-intersections-8.html';
+          practice.textContent = 'Исследовать пересечения параболы с прямой';
+          result.append(' ', practice);
+        }
+        return;
+      }
       mistakes++;result.textContent=(fresh?'Пока не совпало. Прочитай, какую величину спрашивают в новом условии.':t.mistake)+(mistakes>=2?' Можно открыть подсказку или наглядный разбор.':' Попробуй исправить свою запись.');
     });
   }
@@ -4797,6 +4877,11 @@ window.MathExamCourseExampleData = [{"id":"p6-fractions","course":"peterson6","l
   }
   root.MathExamCourseExamples={mount,equal,catalogue};
   init(document);
+  if (document.querySelector('form[data-ce-topic="baza-round"][data-ce-quiz="fresh"]')) {
+    const lab = document.createElement('script');
+    lab.src = '/assets/course-examples/pack-rounding-lab.js';
+    document.head.append(lab);
+  }
   root.addEventListener('hashchange',()=>stop());root.addEventListener('pagehide',()=>stop());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   root.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>stop());
@@ -4976,7 +5061,13 @@ practice('probability-opposite',(t,i)=>i===0?`Раздели ${F(t.params.bad)} 
 practice('delivery',(t,i)=>i<3?`В магазине ${t.params.rows[i][0]} умножь цену на ${F(t.params.n)} пособий. Доставка бесплатна только при превышении ненулевого порога; иначе прибавь её стоимость.`:'Сравни полные стоимости во всех трёх магазинах с учётом доставки. Выбери меньшую.');
 practice('luggage',(t,i)=>`Для сумки ${i+1} проверь все четыре ограничения: длину, высоту, ширину и массу. Равенство границе допустимо; превышение хотя бы одной — нет.`);
 practice('rental',(t,i)=>i<3?`Для машины ${t.params.rows[i][0]} вычисли ${F(t.params.km)} / 100 · расход · цену литра. Прибавь аренду за сутки.`:'Сравни суммы аренды и топлива для всех машин. Выбери наименьшую.');
-practice('graph-match',(t,i)=>`На участке ${['А','Б','В','Г'][i]} сравни значение в конце со значением в начале. Учти знак изменения и величину подъёма относительно остальных участков.`);
+practice('graph-match',(t,i)=>{
+ if(!t.display?.intervals)return `На участке ${['А','Б','В','Г'][i]} сравни значение в конце со значением в начале. Учти знак изменения и величину подъёма относительно остальных участков.`;
+ const {intervals,values,labels}=t.display;
+ const start=`На участке ${intervals[i]} из конечного уровня ${values[i+1]} см вычти начальный уровень ${values[i]} см. `;
+ if(Number(labels[i+1])-Number(labels[i])===2)return start+'Раздели изменение за два часа на 2. Знак покажет, был подъём или спад.';
+ return start+'Сравни знак и величину изменения на этом участке с остальными. Если разность равна нулю, уровень не менялся.';
+});
 practice('graph-slope',(t,i)=>at([`Вычти ординаты в порядке конца и начала: (${F(t.params.y2)}) − (${F(t.params.y1)}).`,`Вычти абсциссы в том же порядке: ${F(t.params.x2)} − ${F(t.params.x1)}.`,'Раздели изменение y на изменение x. Знак результата показывает направление наклона.'],i));
 practice('logic-order',(t,i)=>`Проверь утверждение ${i+1} по цепочке сравнений из условия. Если можно придумать другой порядок, при котором оно неверно, обязательного вывода нет.`);
 practice('logic-all',(t,i)=>`Проверь утверждение ${i+1}: что известно обо всех участниках, а что — о людях вне кружка? Обратное утверждение из слова «все» не следует.`);
@@ -5157,6 +5248,7 @@ if(typeof module!=='undefined')module.exports=root.PathTaskHints;
   },
   "remainder": {
     "id": "remainder",
+    "foundationPractice": {"title": "Оранжерея Арженикова · Разобраться с остатком", "href": "/trainers/oge-basics/multiplication-division/arzhenikov-map.html#garden-remainder"},
     "title": "Целое частное и остаток",
     "description": "Определить, сколько полных групп получается и что остаётся.",
     "practiceIds": [
@@ -5166,6 +5258,7 @@ if(typeof module!=='undefined')module.exports=root.PathTaskHints;
   },
   "round-up": {
     "id": "round-up",
+    "foundationPractice": {"title": "Оранжерея Арженикова · Разобраться с остатком", "href": "/trainers/oge-basics/multiplication-division/arzhenikov-map.html#garden-remainder"},
     "title": "Округление вверх по смыслу",
     "description": "Округлить частное вверх, если целого количества должно хватить для выполнения условия.",
     "practiceIds": [
@@ -5175,6 +5268,7 @@ if(typeof module!=='undefined')module.exports=root.PathTaskHints;
   },
   "round-down": {
     "id": "round-down",
+    "foundationPractice": {"title": "Оранжерея Арженикова · Собрать полные пакеты", "href": "/trainers/oge-basics/multiplication-division/arzhenikov-map.html#garden-pack"},
     "title": "Округление вниз по смыслу",
     "description": "Выбрать наибольшее целое количество, не превышающее вычисленного значения.",
     "practiceIds": [
@@ -5183,6 +5277,7 @@ if(typeof module!=='undefined')module.exports=root.PathTaskHints;
   },
   "count-check": {
     "id": "count-check",
+    "foundationPractice": {"title": "Оранжерея Арженикова · Восстановить множитель", "href": "/trainers/oge-basics/multiplication-division/arzhenikov-map.html#garden-inverse"},
     "title": "Проверка целого количества",
     "description": "Умножить выбранное количество на цену или вместимость и сравнить с условием.",
     "practiceIds": [
@@ -10002,6 +10097,8 @@ if(typeof module!=='undefined')module.exports=root.PathTaskHints;
           (target.id === options.lessonId && options.onSteps ? 'Решать по шагам' : 'Тренировать: ' + esc(target.title)) + '</a>').join('') +
           (targets.length > 2 ? '<details class="esm-more"><summary>Ещё упражнения: ' + (targets.length - 2) + '</summary>' + targets.slice(2).map(target =>
             '<a href="' + esc(target.href) + '" data-skill-practice="' + esc(target.id) + '">' + esc(target.title) + '</a>').join('') + '</details>' : '') + '</div>' : '') +
+        (skill.foundationPractice ? '<div class="esm-practice-links"><a target="_blank" rel="noopener" href="' +
+          esc(safeHref(skill.foundationPractice.href)) + '">' + esc(skill.foundationPractice.title) + '</a></div>' : '') +
         evidenceMarkup(skill, rows) + '</div></li>';
     }).join('') + '</ol>';
   }
@@ -10313,6 +10410,13 @@ if(typeof module!=='undefined')module.exports=root.PathTaskHints;
   const support=`<div class="task-support">${root.PathPracticeView.markup(t)}${primaryVisual(t)}</div>`;
   const opening=practiceFigure ? support+statement : statement+support;
   host.innerHTML=`<div class="task-first-course">${lineNav}<div class="task-first-heading"><span class="eyebrow">ЕГЭ 2027 · Базовый уровень · Задание ${meta.pos}</span><h1>${E(meta.title)}</h1></div><section class="panel task-first-problem${besideFigure?' plane-problem':''}" aria-label="Условие и ответ">${opening}${inputMarkup(t,'answer',question(t))}<p id="feedback" class="feedback" role="status"></p>${learningCycle?'<div id="completionAction" hidden></div>':''}${learningActions}<div class="actions task-first-help-actions"><button id="startSteps" type="button">Решать по шагам</button></div><details id="taskHelp" class="task-first-help"><summary>Подсказка к задаче</summary><div class="task-first-help-body">${u.legacyDraft?`<aside class="callout"><strong>Ранее записано</strong><p>${E(u.legacyDraft)}</p><p class="muted">Эта запись сохранена из прежнего урока. Проверь, к какому шагу она относится; в ответ задачи она не подставляется.</p></aside>`:''}${idea}<details id="taskModel"><summary>Как это увидеть на модели?</summary>${t.model.expansion?`<p>${M(t.model.expansion)}</p>`:''}<div id="model"></div></details><details id="taskSteps"><summary>Помочь решить по шагам?</summary><div id="taskStepsBody"></div>${meta.id==='equations'||D.equationPractice?.has(meta.id)?'<button type="button" id="moreGuided">Ещё похожее уравнение по шагам</button>':''}</details><button type="button" id="returnToAnswer">Вернуться к моему ответу</button></div></details><div class="actions task-first-next">${nextLink}<button id="new" type="button">Ещё задача этого типа</button><a class="btn" href="#map">Выбрать задание</a></div></section><div class="task-first-skill-map"></div><details id="taskNote" class="task-first-note"><summary>Хочешь объяснить своё решение?</summary><label for="note">Как ты получил ответ и как его проверил?</label><textarea id="note" rows="4"></textarea><p class="muted">Запись сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает рассуждение.</p></details><details class="task-first-options"><summary>Другие типы и результаты</summary><label for="typeSelect">Какой тип задачи разобрать?</label><select id="typeSelect">${currentIndex.map(m=>`<option value="${m.id}" ${m.id===meta.id?'selected':''}>${E(m.title)}</option>`).join('')}</select><p><a href="#report">Мой отчёт</a> · <a href="../sources/index.html#p${meta.pos}">Источники и границы покрытия</a></p><p class="muted">Это авторские учебные задачи. Помощь, исправление и самостоятельное решение нового условия учитываются отдельно.</p>${context.equationPracticeLinks(meta.id)}${context.fractionPracticeLink(meta.id)}</details></div>`;
+  if(learningCycle && root.self===root.top && new URLSearchParams(root.location.search).get('learning')!=='1' &&
+     Number.isInteger(meta.pos) && meta.pos>=1 && meta.pos<=21){
+   const lab=meta.pos===20?'<a href="/books/ege/base-20.html">Средняя скорость по часам</a>':
+    meta.pos===15?'<a href="/books/ege/base-15.html">Как найти 100%</a>':'';
+   host.querySelector('.task-first-course').insertAdjacentHTML('beforeend',
+    `<p class="callout" data-ege-book><a href="/books/ege/base.html#try${meta.pos}">Книга · самостоятельная попытка №${meta.pos}</a>${lab?' · '+lab:''}</p>`);
+  }
   const $=selector=>host.querySelector(selector),help=$('#taskHelp'),model=$('#taskModel'),steps=$('#taskSteps'),note=$('#taskNote');
   const answer=$('#answer');answer.value=u.finalDraft;
   if(learningCycle && root.self===root.top && new URLSearchParams(root.location.search).get('learning')!=='1') root.MathExamCourseExamples?.mount(host.querySelector('.task-first-problem'),'ege-baza',meta.id,markHelp);
@@ -10531,7 +10635,7 @@ const M=text=>PathPracticeView.math(text);
 const integer=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<10000&&typeof a.correct==='boolean';
 const runOK=r=>r&&['exam','diagnostic'].includes(r.kind)&&Array.isArray(r.ids)&&r.ids.length===21&&r.ids.every(id=>D.meta.some(l=>l.id===id))&&Array.isArray(r.answers)&&r.answers.length<=21&&r.answers.every(answerOK)&&integer(r.seed)&&integer(r.i,21)&&Number.isFinite(r.start)&&(r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=10000);
-function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst)))&&(!x.active||runOK(x.active));}
+function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst)))&&(!x.active||runOK(x.active));}
 
 function readProgress(raw){const value=JSON.parse(raw);return D.practice?.expandTask21Progress?.(value)??value;}
 function writeProgress(value){return D.practice?.packTask21Progress?.(value)??value;}
@@ -10554,7 +10658,12 @@ function save(){
   if(separatePractice)lastSeparateSave=raw;
  }catch(e){writable=false;notice('Не удалось сохранить работу в браузере. Скачайте отчёт и резервную копию.');}
 }
-function lesson(id){return state.lessons[id]||(state.lessons[id]={seed:id==='equations'?10:state.serial++,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]});}
+function lesson(id){
+ if(state.lessons[id])return state.lessons[id];
+ const row=state.lessons[id]={seed:id==='equations'?10:state.serial++,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]};
+ if(id==='practice-graph-match'&&D.graphMatchPractice)row.graphVersion=2;
+ return row;
+}
 function setHash(s){location.hash=s;}
 function feedback(s,bad=false){let f=$('#feedback');if(f){f.innerHTML=M(s);f.className='feedback '+(bad?'bad':'good');}}
 function taskKey(t){if(t.progressKey)return t.progressKey;if(t.geometryRebuild===true)return JSON.stringify([t.q,t.model?.diagram||null,(t.choices||[]).map(choice=>choice.label).sort()]);return !t.display&&!t.choices?t.q:JSON.stringify([t.q,t.display||null,(t.labels||[]).slice().sort(),(t.choices||[]).slice().sort()]);}
@@ -10566,12 +10675,14 @@ function grade7Map(){courseChrome({grade7:true});document.title='7 класс и
 const stageLabels=['Понять','Исследовать','Решить по шагам','Самостоятельно','Объяснить'];
 // Older personal drafts, exams and shared lessons keep the numbers they opened with.
 function personalTask(id,row){
+ if(id==='practice-graph-match'&&row.graphVersion===2)return D.graphMatchPractice(row.seed);
  return id==='round' && row.roundVersion===2 ? D.roundPractice(row.seed) : D.task(id,row.seed);
 }
 function fresh(id,stage=3){
  const l=lesson(id),meta=D.meta.find(m=>m.id===id),ege=meta&&!meta.grade7&&!meta.pre7,previous=ege?personalTask(id,l):null;
  const takeSeed=()=>{if(!ege)return state.serial++;const seed=state.serial;state.serial=seed>=1e9?11:seed+1;return seed;};
  if(id==='round'&&typeof D.roundPractice==='function')l.roundVersion=2;
+ if(id==='practice-graph-match'&&D.graphMatchPractice)l.graphVersion=2;
  l.seed=takeSeed();
  if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
@@ -10605,7 +10716,7 @@ function keepSeparateLessonLinks(){
  }
 }
 function showLesson(id){const meta=D.meta.find(m=>m.id===id);if(!meta)return map();courseChrome(meta);const l=lesson(id);
- if(l.roundVersion===2 && typeof D.roundPractice!=='function'){
+ if((l.roundVersion===2 && typeof D.roundPractice!=='function')||(l.graphVersion===2 && !D.graphMatchPractice)){
   root.innerHTML='<p>Чтобы открыть сохранённый пример с теми же числами, обнови страницу.</p><a href="#map">Все задания</a>';
   return;
  }
@@ -10677,10 +10788,11 @@ function openSeparateLesson(hash){
  if(previous!==null&&/^\d{1,10}$/.test(previous)&&integer(Number(previous))){
   expose(D.task(id,Number(previous)));
   if(id==='round'&&D.roundPractice)expose(D.roundPractice(Number(previous)));
+  if(id==='practice-graph-match'&&D.graphMatchPractice)expose(D.graphMatchPractice(Number(previous)));
  }
  // Drop the entry action from the URL so reload restores the new problem/draft.
  history.replaceState(null,'','#lesson='+id);
- if(row&&(!row.done||row.roundVersion===2&&typeof D.roundPractice!=='function')){render();return;}
+ if(row&&(!row.done||row.roundVersion===2&&typeof D.roundPractice!=='function'||row.graphVersion===2&&!D.graphMatchPractice)){render();return;}
  fresh(id);
 }
 function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
