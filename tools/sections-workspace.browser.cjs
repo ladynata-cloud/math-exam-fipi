@@ -207,6 +207,22 @@ async function main() {
     const student = await open(context, 390, 844, errors);
     await teacher.evaluate(key => localStorage.setItem(key, 'private progress'), storageKey);
     await checkRecovery(teacher, student);
+    // A spectator on a phone cannot scroll an inert iframe. Verify the
+    // full first choice group before Playwright has a chance to scroll it.
+    await student.setViewportSize({width:372,height:667});
+    const clipped=await student.evaluate(()=>{
+      const bad=[];
+      for(const {id} of window.SECTIONS_APP.lessons) {
+        window.SECTIONS_APP.selectLesson(id);
+        document.querySelector('[data-action="start-interactive"]').click();
+        const title=document.querySelector('.workspace-question h3').getBoundingClientRect();
+        const choices=document.querySelector('.workspace-question .plane-choice').getBoundingClientRect();
+        if(title.top < -1 || choices.bottom > innerHeight + 1 || !choices.height ||
+          document.documentElement.scrollWidth > innerWidth + 1)bad.push(id);
+      }
+      return bad;
+    });
+    assert.deepEqual(clipped, [], 'phone observer can read each initial question and all options');
     const tested = new Set();
     let steps = 0, reasons = 0, calculations = 0, polygons = 0;
     for (const lesson of lessons) {

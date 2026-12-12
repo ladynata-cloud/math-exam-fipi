@@ -1195,6 +1195,7 @@
     fragment.append(topbar, header, work);
     if (!recall && !manual && s.revealed===lesson.steps.length && s.revealed && lesson.calculationSteps?.length)fragment.append(renderCalculations(lesson,s));
     if (!recall && !manual && s.interactive && s.revealed) fragment.append(workspaceDetails('history','Ход решения',[renderHistory(lesson,s,planes)]));
+    if (s.interactive && !manual && header.querySelector('details'))fragment.append(header.querySelector('details'));
     fragment.append(...extraInfo);
     if (metadata.length) fragment.append(workspaceDetails('info','Источник и навыки задания', metadata));
     if ((lesson.notes || []).length) {
@@ -1452,12 +1453,27 @@
     const node=document.querySelector(selector);
     if(!node)return;
     const start=selector==='.lesson-header';
-    node.scrollIntoView?.({block:start?'start':'nearest',behavior:'instant'});
+    const align=()=>{
+      node.scrollIntoView?.({block:start?'start':'nearest',behavior:'instant'});
+      // A read-only pupil cannot scroll the iframe. For a long problem keep
+      // the prompt and choices in view, even if the opening lines move up.
+      if(!start || !board)return;
+      const task=currentMain.querySelector('.workbench.interactive .step-card');
+      const target=task?.querySelector('.plane-choice,.line-choice,.reason-choice,.workspace-boundary');
+      if(!target)return;
+      const bottom=target.getBoundingClientRect().bottom;
+      if(bottom>window.innerHeight) {
+        const top=task.getBoundingClientRect().top;
+        const shift=Math.min(top, bottom-window.innerHeight+6);
+        if(shift>0)window.scrollTo({top:window.scrollY+shift,behavior:'instant'});
+      }
+    };
+    align();
     // On a late join, saved ink can move the outer board to the canvas.
     // Re-align the same task after the room's status bar settles.
     if(boardApplying && start && board && window.requestAnimationFrame) {
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if(node.isConnected)node.scrollIntoView?.({block:'start',behavior:'instant'});
+        if(node.isConnected)align();
       }));
     }
   }
@@ -1545,6 +1561,8 @@
     else if(value.catalog.open && !before.catalog.open)selector='.catalog';
     else if(w.draftOpen && !b.draftOpen || w.draft!==b.draft)selector='#proof-draft';
     else if(w.theoryOpen && !b.theoryOpen)selector='.theory-details';
+    else if(w.glossaryOpen!==b.glossaryOpen)selector=w.glossaryOpen?'.starter-glossary':'.lesson-header';
+    else if(w.notesOpen!==b.notesOpen)selector=w.notesOpen?'.task-notes':'.lesson-header';
     else if(w.showResult && !b.showResult)selector='.result-details';
     else if(w.calculationRevealed!==b.calculationRevealed && w.calculationRevealed)selector='.calculations';
     else if(w.answer!==b.answer || w.answerChecked!==b.answerChecked)selector='.answer-form';
