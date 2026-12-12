@@ -40,3 +40,9 @@
   .skill-lab .task-actions button{font-size:14px}
   .skill-lab .task-actions button.primary{padding:10px}
 }
+
+/* Keep all four price columns inside the card on a narrow phone. */
+.skill-lab .task-table{min-width:0;max-width:100%;overflow-x:auto}
+@media(max-width:370px){
+  .skill-lab .task-table th,.skill-lab .task-table td{padding:8px 4px}
+}

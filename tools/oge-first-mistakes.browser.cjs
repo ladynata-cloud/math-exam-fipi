@@ -78,6 +78,11 @@ const course=require('../oge/skills/course-data.json');
    }
    topics++;
  }
+ await p.goto(base+'?topic=n5&route=family:retry-n5-tariffs');
+ const tariffs=el('.task-table');
+ assert.equal(await tariffs.locator('thead th').count(),4);
+ assert(await tariffs.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'clipped price table '+width);
+ await fit();
  assert.equal(n,104);assert.equal(topics,26);assert(!errs.length,JSON.stringify(errs));console.log('PASS',width,topics,n,steps);
  await ctx.close();
  }
