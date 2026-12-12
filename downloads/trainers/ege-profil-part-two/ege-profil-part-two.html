@@ -336,6 +336,77 @@
 
 
 
+<style data-inline-source="/ege-profil/part-two/radical-substitution.css">
+.j6-substitution .j6-equation {
+  font: 600 clamp(1.3rem, 4vw, 2rem)/1.3 "Cambria Math", Georgia, serif;
+  margin-block: 0.6rem;
+}
+
+.j6-substitution .j6-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.7rem;
+  margin-block: 0.7rem;
+}
+
+.j6-substitution .j6-numbers p,
+.j6-substitution .j6-numbers label {
+  border: 1px solid #a3c2b2;
+  border-radius: 0.6rem;
+  margin: 0;
+  padding: 0.65rem;
+}
+
+.j6-substitution input {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  margin-block-start: 0.25rem;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding: 0.35rem 0.55rem;
+  width: 100%;
+}
+
+.j6-substitution button {
+  border: 1px solid #526e63;
+  border-radius: 0.5rem;
+  background: #e9f2ed;
+  color: #182d22;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.35;
+  margin: 0.35rem 0;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  text-align: start;
+}
+
+.j6-substitution button:focus-visible,
+.j6-substitution input:focus-visible {
+  outline: 3px solid #216342;
+  outline-offset: 2px;
+}
+
+.j6-substitution .j6-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.j6-substitution [data-j6-status]:empty,
+.j6-substitution .j6-checked:empty {
+  margin: 0;
+}
+
+.j6-substitution [data-j6-hint] {
+  border-inline-start: 3px solid #668477;
+  padding-inline-start: 0.65rem;
+}
+
+</style>
+
+
 
 </head>
 <body>
@@ -1934,7 +2005,26 @@ function create(storage,options={}){
  return {read,patch,attempt,finishEquation,flush:()=>queue,key:id=>PREFIX+id};
 }
 function canonical(value){return String(value).trim().toLowerCase().replace(/−|–/g,'-').replace(/\s+/g,'').replace(/\\pi|\bpi\b/g,'π').replace(/\\infty|infinity|бесконечность/g,'∞').replace(/(?:x|а|a)∈/g,'').replace(/или|∪/g,'U').replace(/\+∞/g,'∞').replace(/[{}]/g,'');}
+// The two current parameter families ask for an open right ray. Compare
+// endpoints as rationals before the general text and floating-point checks.
+function parameterRay(raw){
+ const s=String(raw).trim().toLowerCase().replace(/[−–]/g,'-').replace(/а/g,'a');
+ if(s.length>500)return null;
+ const interval=/^(?:a\s*∈\s*)?\(([^;]+);\s*\+?\s*(?:∞|\\infty|inf(?:inity)?|бесконечность)\s*\)$/.exec(s);
+ const forward=/^a\s*>\s*([^<>!=]+)$/.exec(s);
+ const backward=/^([^<>!=]+)\s*<\s*a$/.exec(s);
+ let edge=(interval||forward||backward)?.[1].trim();
+ if(!edge)return null;
+ while(edge.startsWith('(')&&edge.endsWith(')'))edge=edge.slice(1,-1).trim();
+ return parseEndpoint(edge,false);
+}
+const brokenNumber=value=>/\d\s+\d|\d\s+[.,]|[.,]\s+\d/.test(String(value));
 function matches(answers,input,checker){
+ const ray=(answers||[]).find(x=>/^\s*[aа]\s*>\s*[+−–(0-9-]/i.test(String(x)));
+ if(ray!==undefined){
+  const expected=parameterRay(ray),actual=parameterRay(input);
+  if(expected)return !!actual&&compare(actual,expected)===0;
+ }
  if(!String(input).trim())return false;
  return (answers||[]).some(answer=>{
   if(checker?.check(answer,input,undefined,{strictNumeric:true}))return true;
@@ -2068,7 +2158,7 @@ function recognize(field,input,checker){
   case 'position':recognized=/^(?:внутри|награнице|вне)$/.test(compact);break;
   case 'number-or-none':recognized=compact==='нет'||finite(source);break;
   case 'number-or-infinity':recognized=infinity.test(compact)||finite(source);break;
-  case 'parameter-set':recognized=set('a');break;
+  case 'parameter-set':recognized=!brokenNumber(source)&&(parameterRay(source)!==null||set('a'));break;
   case 'solution-set':recognized=set('x');break;
   case 'root-set':recognized=normalizeAnswerSet(source,true)!==null;break;
   case 'interval-set':recognized=normalizeAnswerSet(source,false)!==null;break;
@@ -5898,9 +5988,202 @@ function finance(){
  const continuing=last?`<p><a class="button" href="${taskURL(last.task.id,modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:'';
  main.innerHTML=`<a class="back" href="#map">← Карта второй части</a><p class="eyebrow">ЕГЭ 2027 · №16</p><h1>${esc(entry.title)}</h1><p class="lead">Разберите календарь выплат и запишите, откуда берётся каждый платёж. Тренажёр сверит числовой ответ. Полное решение можно сверить с образцом и показать преподавателю.</p>${continuing}<div class="grid">${cards}</div><section class="panel"><h2>Вспомнить проценты и платежи</h2><p>16 тем и 96 числовых упражнений для подготовки к письменным задачам.</p><a class="button quiet" href="${esc(examMap.href(entry))}">Открыть финансовую подготовку</a></section>`;
 }
+const stereoRoutes=[
+  {
+    "id": "p2-15-projection",
+    "title": "Проекция и перпендикуляр",
+    "phase": "1 · Пространственные построения",
+    "first": "Назови основание перпендикуляра, затем проекцию наклонной. Только после этого выбирай теорему.",
+    "prep": [
+      [
+        "Пространственная грамотность",
+        "/stereo-course/literacy/"
+      ],
+      [
+        "Пифагор и треугольники",
+        "/ege-profil/start/#calm/1"
+      ]
+    ],
+    "q": "SA ⟂ (ABC), K лежит в (ABC). Какой отрезок — ортогональная проекция SK на (ABC), если K ≠ A?",
+    "opts": [
+      "SA",
+      "AK",
+      "SK"
+    ],
+    "correct": 1,
+    "why": "S проектируется в A, K остаётся на месте. Поэтому проекция — AK."
+  },
+  {
+    "id": "p2-15-line-plane",
+    "title": "Угол прямой с плоскостью",
+    "phase": "2 · Углы",
+    "first": "Построй проекцию наклонной и выдели угол между ней и проекцией.",
+    "prep": [
+      [
+        "Проекции",
+        "#lesson/p2-15-projection"
+      ],
+      [
+        "Треугольники и тригонометрия",
+        "/ege-profil/start/#calm/1"
+      ]
+    ],
+    "q": "В прямоугольном параллелепипеде проекция AC₁ на основание — AC. Какой угол надо вычислять?",
+    "opts": [
+      "∠C₁AC",
+      "∠AC₁C",
+      "∠ACC₁"
+    ],
+    "correct": 0,
+    "why": "Нужен угол между наклонной AC₁ и её проекцией AC, с вершиной A."
+  },
+  {
+    "id": "p2-15-dihedral",
+    "title": "Двугранный угол",
+    "phase": "2 · Углы",
+    "first": "Найди общее ребро плоскостей. Из одной точки этого ребра проведи два перпендикуляра — по одному в каждой плоскости.",
+    "prep": [
+      [
+        "Проекции и перпендикулярность",
+        "#lesson/p2-15-projection"
+      ],
+      [
+        "Сечения и линейный угол",
+        "/stereo-course/literacy/"
+      ]
+    ],
+    "q": "Как построить линейный угол заданного двугранного угла?",
+    "opts": [
+      "Взять любые два ребра граней",
+      "Взять высоту и любое ребро основания",
+      "В каждой грани провести луч из одной точки общего ребра перпендикулярно этому ребру"
+    ],
+    "correct": 2,
+    "why": "Оба луча должны лежать в соответствующих гранях и быть перпендикулярны общему ребру в одной точке."
+  },
+  {
+    "id": "p2-15-section-volume",
+    "title": "Сечения, подобие и объёмы",
+    "phase": "2 · Сечения",
+    "first": "Определи плоскость сечения, её пересечения с гранями и подобные фигуры; затем выбери квадрат или куб отношения.",
+    "prep": [
+      [
+        "Сечения с нуля",
+        "/stereo-course/sections/"
+      ],
+      [
+        "Атанасян: маршрут по темам",
+        "/ege-profil/atanasyan-10-11/#route"
+      ]
+    ],
+    "q": "Малая пирамида подобна большой с коэффициентом 1/2. Какую часть её объёма занимает малая пирамида?",
+    "opts": [
+      "1/2",
+      "1/8",
+      "1/4"
+    ],
+    "correct": 1,
+    "why": "Объём меняется в куб коэффициента подобия: (1/2)³ = 1/8."
+  },
+  {
+    "id": "p2-15-distance",
+    "title": "Расстояние от точки до плоскости",
+    "phase": "3 · Метрические задачи",
+    "first": "Выбери способ: построение перпендикуляра или координаты. Проверь, что найденная длина действительно является расстоянием.",
+    "prep": [
+      [
+        "Перпендикуляр и проекция",
+        "#lesson/p2-15-projection"
+      ],
+      [
+        "Векторы и координаты",
+        "/ege-profil/start/#calm/2"
+      ]
+    ],
+    "q": "Что является расстоянием от точки вне плоскости до этой плоскости?",
+    "opts": [
+      "Длина любой наклонной",
+      "Длина любой прямой, пересекающей плоскость",
+      "Длина перпендикуляра, опущенного из точки на плоскость"
+    ],
+    "correct": 2,
+    "why": "Только ортогональный перпендикуляр даёт минимальное расстояние."
+  },
+  {
+    "id": "p2-15-coordinate-angle",
+    "title": "Угол между скрещивающимися прямыми",
+    "phase": "3 · Координатный метод",
+    "first": "Перенеси направления параллельно в одну точку или выпиши направляющие векторы; используй модуль скалярного произведения.",
+    "prep": [
+      [
+        "Векторы и скалярное произведение",
+        "/ege-profil/start/#calm/2"
+      ],
+      [
+        "Угол прямой с плоскостью",
+        "#lesson/p2-15-line-plane"
+      ]
+    ],
+    "q": "Как вычислить косинус угла между двумя скрещивающимися прямыми по ненулевым направляющим векторам u и v?",
+    "opts": [
+      "|u·v|/(|u|·|v|)",
+      "u·v без деления",
+      "|u|+|v|"
+    ],
+    "correct": 0,
+    "why": "Угол между прямыми не больше 90°; модуль скалярного произведения устраняет выбор направления вектора."
+  }
+];
+function stereoPrep(route){
+ return route.prep.map(([title,href])=>`<a href="${esc(href)}">${esc(title)}</a>`).join(' · ');
+}
+function stereoFresh(lesson){
+ const independent=lesson.tasks.slice(3);
+ const rows=independent.map(task=>({task,r:store.read(task.id)}));
+ const fresh=rows.find(({r})=>!r.completed&&!r.helped&&!r.attemptCount&&!r.drafts.proof.trim()&&!r.drafts.final.some(v=>v.trim())&&!r.drafts.steps.some(v=>v.trim())&&!r.drafts.openFinal?.trim());
+ if(fresh)return {href:taskURL(fresh.task.id,'independent'),label:'Новое условие без подсказок'};
+ const ongoing=rows.find(({r})=>!r.completed&&!r.helped);
+ if(ongoing)return {href:taskURL(ongoing.task.id,'independent'),label:'Продолжить самостоятельное условие'};
+ return {href:'#lesson/'+lesson.id,label:'Выбрать условие для повторения'};
+}
+function stereoRouteMap(group){
+ if(stereoRoutes.length!==group.length||!stereoRoutes.every(r=>group.some(l=>l.id===r.id)))return '';
+ const cards=stereoRoutes.map(route=>{
+  const lesson=group.find(l=>l.id===route.id),s=stats([lesson]),next=stereoFresh(lesson);
+  return `<article class="card" data-stereo-route="${route.id}"><p class="eyebrow">${esc(route.phase)}</p><h3>${esc(route.title)}</h3><p><strong>Первый ход:</strong> ${esc(route.first)}</p><p class="caption">Если трудно: ${stereoPrep(route)}</p><p class="caption">${s.independent} из ${s.total} условий с самостоятельным ответом · с опорой: ${s.helped}. Письменное доказательство проверяет учитель.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">Вся тема</a><a class="button quiet" href="${taskURL(lesson.tasks[0].id,'guided')}">Разбор по шагам</a><a class="button quiet" href="${next.href}">${next.label}</a></div></article>`;
+ }).join('');
+ return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2><p>Основа → построение → выбор метода → доказательство и вычисление → новое условие без помощи. Можно начать с любого узла, но при затруднении вернуться к его подготовительным навыкам.</p><div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Не начинай с формулы. Выясни, что нужно построить или доказать. Если не знаешь, пройди короткую диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
+}
+function bindStereoRouteMap(){
+ const form=document.getElementById('stereo-diagnostic-form');
+ if(!form)return;
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const selected=stereoRoutes.map((route,i)=>{
+   const value=form.querySelector('input[name="stereo-q-'+i+'"]:checked')?.value;
+   return {route,answer:value===undefined?null:Number(value)};
+  });
+  const correct=selected.filter(({route,answer})=>answer===route.correct).length;
+  const wrong=selected.filter(({route,answer})=>answer!==null&&answer!==route.correct);
+  const missing=selected.filter(({answer})=>answer===null);
+  const target=wrong[0]?.route||missing[0]?.route;
+  const next=target?`<p><strong>Начни здесь:</strong> <a href="#lesson/${target.id}">${esc(target.title)}</a>.</p>`:'<p><strong>Дальше:</strong> выбери новое самостоятельное условие в карте. Понимание первых ходов ещё не означает готовность к полному доказательству.</p>';
+  document.getElementById('stereo-diagnostic-result').innerHTML=`<p><strong>Верно: ${correct} из 6 · ошибок: ${wrong.length} · пропущено: ${missing.length}.</strong></p>${next}<ul>${selected.map(({route,answer})=>`<li><strong>${esc(route.title)}:</strong> ${answer===null?'Пропущено':answer===route.correct?'Верно':'Нужно повторить'}. ${esc(route.why)} <a href="#lesson/${route.id}">К тренажёру</a>${answer===route.correct?'':' · '+stereoPrep(route)}</li>`).join('')}</ul>`;
+ });
+}
 function exam(number){
  const group=lessons.filter(l=>l.exam===number);if(!group.length)return missing();const s=stats(group),last=resume(group);
  main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const unseen=l.tasks.slice(3).find(t=>{const r=store.read(t.id);return !r.completed&&!r.helped;})||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}</a>`;}).join('')}</div></section>`;
+ if(number===15){
+  const markup=stereoRouteMap(group);
+  if(markup){
+   const grid=main.querySelector('.grid');
+   // The map already selects genuinely fresh conditions; the generic panel
+   // could recommend a previously attempted or completed condition as new.
+   const genericPractice=grid.nextElementSibling;
+   grid.outerHTML=markup;genericPractice.remove();bindStereoRouteMap();
+  }
+ }
  mountSkills(number);
  if(number===14)root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
  const catalog=root.ProfileAlphabetCatalog;
@@ -5928,7 +6211,16 @@ function lessonView(lesson){
  const hasEquationLab=equationLabs?.has(lesson.id);
  const labMarkup=`<details id="model-lab"${hasEquationLab?' class="equation-investigation"':''}><summary>${hasEquationLab?'Сначала исследуйте на модели':'Исследование на модели · не зачёт'}</summary><div id="model-lab-content" class="panel"></div></details>`;
  main.innerHTML=`<a class="back" href="${lessonGroupURL(lesson)}">← Все темы · ${esc(lessonLabel(lesson))}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · учебная тема</p><h1>${esc(lesson.title)}</h1><p class="lead">${esc(lesson.goal)}</p>${hasEquationLab?labMarkup:''}<div class="panel"><h2>Начать с задачи</h2><p>Попробуйте первый шаг сами; объяснение и помощь можно открыть рядом с условием.</p><div class="actions"><a class="button" href="${taskURL(lesson.tasks[0].id,'guided')}">Первое условие по шагам</a><a class="button quiet" href="${taskURL(lesson.tasks[3].id,'independent')}">Проверить себя</a></div></div><details><summary>Короткая теория и выбор метода</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}${hasEquationLab||isFinance(lesson)?'':labMarkup}<h2>Сначала — разобраться</h2><div class="task-grid">${lesson.tasks.slice(0,3).map((task,i)=>taskCard(task,i,'guided')).join('')}</div><h2>Затем — другое условие самостоятельно</h2><p class="caption">Это отдельные условия. Если открыть подсказку или разбор, результат будет отмечен как работа с опорой.</p><div class="task-grid">${lesson.tasks.slice(3).map((task,i)=>taskCard(task,i+3,'independent')).join('')}</div>${next?`<p class="next"><a href="#lesson/${next.id}">Следующая тема: ${esc(next.title)} →</a></p>`:''}`;
+ const chapter=isFinance(lesson)?16:entryFor(lesson.exam)?.number;
+ if(Number.isInteger(chapter) && chapter>=13 && chapter<=19 && root.self===root.top){
+  const lab=chapter===19?'<a href="/books/ege/profile-19.html">Синие и красные карточки</a>':
+   chapter===13?'<a href="/books/ege/profile-13.html">Отбор корней на окружности</a>':'';
+  main.querySelector('.actions').insertAdjacentHTML('afterend',
+   `<p data-ege-book><a href="/books/ege/profile.html#try${chapter}">Книга · самостоятельная попытка №${chapter}</a>${lab?' · '+lab:''}</p>`);
+ }
  if(isFinance(lesson))return;
+ const stereoRoute=lesson.exam===15&&stereoRoutes.find(r=>r.id===lesson.id);
+ if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
  mountSkills(lesson.exam,lesson);
  const lab=document.getElementById('model-lab');
  if(!hasEquationLab&&!root.ProfilePartTwoLabs){lab.hidden=true;return;}
@@ -6259,9 +6551,56 @@ function constructionForm(task,record){
  if(!item)return '';
  return `<section class="panel" data-construction="${index}"><h2>Построим линейный угол</h2>${proofFigure(item.figure)}<p>${esc(item.prompt)}</p><div class="actions">${item.choices.map((choice,i)=>`<button type="button" data-ray="${i}">${esc(choice)}</button>`).join('')}</div><p role="status" data-ray-feedback></p></section>`;
 }
-function guidedView(task,r){
+const firstQuestions=Object.freeze({
+ "p14-circle-selection": "Какой опорный угол получается на окружности? В каких четвертях знак функции подходит?",
+ "p14-trig-factors": "Какой общий множитель можно вынести? Когда он сам равен нулю?",
+ "p14-exponential-substitution": "Какая степень повторяется в уравнении? Какой знак имеет новая переменная?",
+ "p14-log-domain": "Какие выражения обязаны быть положительными одновременно? Пересеки ограничения.",
+ "p14-radical-check": "Какой знак у правой части, когда левая равна корню? Сохрани это условие для проверки.",
+ "p14-rational-hole": "Какая точка была запрещена исходным знаменателем? Отметь её до сокращения.",
+ "p16-repeated-root": "Какие множители имеют чётную кратность? Что происходит с их знаком при переходе через нуль?",
+ "p16-exponential-interval": "Какие значения может принимать новая переменная? Как расположено основание степени относительно единицы?",
+ "p16-fixed-log": "Когда дробь под логарифмом строго положительна? Раздели нули числителя и знаменателя.",
+ "p16-variable-base": "При каком значении переменной основание перестаёт быть допустимым? Раздели области возрастания и убывания.",
+ "p16-radical-inequality": "При каких знаках правой части можно сравнивать квадраты обеих частей равносильно?",
+ "p16-cancelled-hole": "Где исходная дробь не определена? Сохрани эти отметки на оси после сокращения.",
+ "p2-15-projection": "Что является проекцией наклонной? Где можно обосновать прямой угол на плоскости?",
+ "p2-15-line-plane": "Спроецируй концы прямой на плоскость. Какой отрезок образует с прямой искомый угол?",
+ "p2-15-dihedral": "Где ребро двугранного угла? Как провести в обеих гранях перпендикуляры к ребру из одной точки?",
+ "p2-15-distance": "Где должно лежать основание перпендикуляра? Как доказать его перпендикулярность всей плоскости?",
+ "p2-15-section-volume": "Какие тела подобны благодаря параллельному сечению? Сначала сравни высоты.",
+ "p2-15-coordinate-angle": "Как перенести одну прямую параллельно до пересечения со второй? Какой из двух углов нужен?",
+ "p2-18-similarity": "Какие равные углы даёт параллельность? Запиши подобные треугольники в порядке соответствия.",
+ "p2-18-tangents": "Что известно о радиусе в точке касания? Соедини центр с обеими точками касания.",
+ "p2-18-cyclic": "Какие прямые углы даёт высота? Можно ли увидеть две точки на окружности с общим диаметром?",
+ "p2-18-bisector": "Какие отрезки на противоположной стороне сравнивает теорема о биссектрисе?",
+ "p2-18-cevians": "Найди треугольники с общей высотой. Отношением каких оснований можно заменить отношение площадей?",
+ "p2-18-altitude": "Куда опустить высоту, чтобы получить два треугольника с равными углами? Докажи подобие до пропорции.",
+ "model-fence": "Какие три стороны требуют ограды? Какая длина входит в ограничение дважды?",
+ "model-revenue": "Как меняется число покупателей при изменении цены? Где в модели вычитаются затраты?",
+ "model-boundary": "Какие значения разрешены условием? Принадлежит ли допустимому промежутку вершина графика?",
+ "model-discrete": "Между какими целыми лежит точка непрерывного максимума? Какие границы тоже надо проверить?",
+ "model-box": "При какой величине выреза хотя бы один размер коробки станет нулевым?",
+ "model-motion": "Как выразить квадрат расстояния в момент t? На каком промежутке времени ищем минимум?",
+ "param-linear": "При каком параметре коэффициент при неизвестной исчезает? Проверь этот случай до деления.",
+ "param-positive-roots": "Какие условия нужны на дискриминант, сумму и произведение корней? Какие границы должны быть строгими?",
+ "param-modules": "Где меняются знаки выражений под модулями? Как выглядит график между этими точками?",
+ "param-hole": "Какую точку исключал исходный знаменатель и когда найденный корень совпадёт с ней?",
+ "param-tangent": "Что нужно сравнить с радиусом, чтобы прямая имела с окружностью ровно одну общую точку?",
+ "param-system": "Сколько значений x даёт каждый допустимый корень замены t = |x|? Отдельно проверь нуль.",
+ "numbers-remainders": "Как записать число с первым заданным остатком? Подставь запись в условие о втором остатке.",
+ "numbers-digits": "Что получится, если записать число через десятки и единицы? Какие ограничения есть у обеих цифр?",
+ "numbers-extremum": "Какая граница следует из условия и какой пример покажет, что она достижима?",
+ "numbers-counterexample": "Что именно утверждается для всех чисел? Какому условию должен удовлетворять контрпример?",
+ "numbers-invariant": "Что происходит с суммой за один ход? От чего зависит общее число ходов?",
+ "numbers-diophantine": "Как разложить разность квадратов на множители? Какие пары имеют подходящую чётность?",
+ "h12-monthly-balance": "Как изменяется основной долг за месяц? Сравни остатки на одинаковые даты.",
+ "h12-two-stage-balance": "Какая сумма остаётся к смене этапов? С какого остатка начинаются новые начисления?",
+ "h12-equal-annual-payments": "Каким множителем описать рост долга до платежа? Запиши один год и повтори для следующего остатка."
+});
+function guidedView(task,r,lesson){
  if(task.construction){const form=constructionForm(task,r);if(form)return form;}
- const stepIndex=r.solvedSteps.length,step=task.steps[stepIndex];return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"></label><div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">Нужна подсказка</button></div></form>${r.hints.includes(stepIndex)?`<p class="hint">${step.hint}</p>`:''}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
+ const stepIndex=r.solvedSteps.length,step=task.steps[stepIndex];return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"></label><div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">Нужна подсказка</button></div></form>${r.hints.includes(stepIndex)?`<div class="hint">${stepIndex===0&&firstQuestions[lesson.id]?`<p data-method-question>${esc(firstQuestions[lesson.id])}</p><details><summary>Посмотреть следующий ход</summary><div>${step.hint}</div></details>`:step.hint}</div>`:''}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
 async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(viewVersion!==routeVersion)return;
  const {lesson,task,index}=item;
@@ -6317,7 +6656,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   actions.append(button);
   document.getElementById('feedback').after(actions);
  }
- main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${task.diagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${task.diagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption">${openFinal?esc(openFinal.format):'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${openFinal||(equation&&finalFields.length===1)?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${r.hints.includes(99)?`<p class="hint">${equationHints[0]||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:'Объясните, как нашли все решения и почему других нет.'}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
+ main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${task.diagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${task.diagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r,lesson):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption">${openFinal?esc(openFinal.format):'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${openFinal||(equation&&finalFields.length===1)?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${r.hints.includes(99)?`<p class="hint">${equationHints[0]||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:'Объясните, как нашли все решения и почему других нет.'}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
  if(parameterCondition){
   const layout=main.querySelector('.task-layout'),modes=main.querySelector('.modes');
   layout.querySelector('.work').prepend(modes);
@@ -6459,6 +6798,431 @@ root.addEventListener('storage',event=>{
 });
 root.ProfilePartTwoApp={render,store,lessons,financeLessons,byTask};render();
 })(globalThis);
+
+</script>
+<script data-inline-source="/ege-profil/part-two/radical-substitution-data.js">
+(function (root) {
+  'use strict';
+  root.ProfileRadicalSubstitutionData = {
+    title: 'Проверь подстановкой',
+    introduction: 'Подставь кандидат в исходное уравнение. Вычисли обе части и проверь, равны ли они.',
+    tasks: [
+      {
+        id: 'first-substitution',
+        mode: 'guided',
+        equation: '√(x + 2) = x',
+        instruction: 'Если подкоренное отрицательно слева, напиши «не определена».',
+        radicand: ['1', '2'],
+        right: ['1', '0'],
+        candidates: ['-1', '2'],
+        domainProbe: '-3',
+        hint: 'Квадратный корень бывает только неотрицательным. Проверь подкоренное выражение, а справа сохрани знак x.',
+        keepFeedback: 'Решение, если обе части вычислены верно и равны друг другу.',
+        rejectFeedback: 'Обе части вычислены правильно, но они не равны — не решение.',
+      },
+      {
+        id: 'shifted-right-transfer',
+        mode: 'transfer',
+        equation: '√(x + 5) = x − 1',
+        instruction: 'Теперь проверь оба кандидата в новом уравнении.',
+        radicand: ['1', '5'],
+        right: ['1', '-1'],
+        candidates: ['-1', '4'],
+        hint: 'Справа нужно подставить x в выражение x − 1, а не просто переписать x.',
+        keepFeedback: 'Решение, если обе части вычислены верно и равны друг другу.',
+        rejectFeedback: 'Обе части вычислены правильно, но они не равны — не решение.',
+      },
+    ],
+  };
+})(globalThis);
+
+</script>
+<script data-inline-source="/ege-profil/part-two/radical-substitution.js">
+(function (root, make) {
+  'use strict';
+  const api = make();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else {
+    root.ProfileRadicalSubstitution = api;
+    if (root.ProfileRadicalSubstitutionData) {
+      api.install(root, root.ProfileRadicalSubstitutionData, root.ProfileEquationAnswers);
+    }
+  }
+})(globalThis, function () {
+  'use strict';
+
+  const route = '#lesson/p14-radical-check';
+  const storageKey = 'mathexam.profilePartTwoRadicalSubstitution.v1';
+  const blank = () => ({ left: '', right: '', sideValuesCorrect: false, acceptedRoot: false,
+    decision: null, assisted: false, hint: false });
+  const object = value => value && typeof value === 'object' && !Array.isArray(value);
+  const exactOne = (parser, raw) => {
+    const result = parser.parse(raw, 'finite-rational');
+    return result.recognized && result.duplicates === 0 && result.values.length === 1 ?
+      result.values[0].coefficient : null;
+  };
+
+  function rational(n, d = 1n) {
+    if (!d) throw new TypeError('Denominator cannot be zero');
+    if (d < 0n) [n, d] = [-n, -d];
+    let left = n < 0n ? -n : n;
+    let right = d;
+    while (right) [left, right] = [right, left % right];
+    return { n: n / left, d: d / left };
+  }
+
+  const add = (a, b) => rational(a.n * b.d + b.n * a.d, a.d * b.d);
+  const opposite = q => ({ n: -q.n, d: q.d });
+  const multiply = (a, b) => rational(a.n * b.n, a.d * b.d);
+  const divide = (a, b) => rational(a.n * b.d, a.d * b.n);
+  const equals = (a, b) => a.n === b.n && a.d === b.d;
+  const asText = q => String(q.n) + (q.d === 1n ? '' : '/' + q.d);
+  const visible = q => asText(q).replace('-', '−');
+  const sideText = q => q ? visible(q) : 'не определена';
+  const square = q => multiply(q, q);
+
+  function integerRoot(value) {
+    if (value < 0n) return null;
+    if (value < 2n) return value;
+    let guess = 1n << BigInt(Math.ceil(value.toString(2).length / 2));
+    while (true) {
+      const next = (guess + value / guess) / 2n;
+      if (next >= guess) return guess * guess === value ? guess : null;
+      guess = next;
+    }
+  }
+
+  function exactRoot(value) {
+    const n = integerRoot(value.n);
+    const d = integerRoot(value.d);
+    return n === null || d === null ? null : rational(n, d);
+  }
+
+  function numericPair(values, parser) {
+    if (!Array.isArray(values) || values.length !== 2) throw new TypeError('Expected two linear coefficients');
+    const result = values.map(value => exactOne(parser, String(value)));
+    if (result.includes(null)) throw new TypeError('Invalid authored linear coefficient');
+    return result;
+  }
+
+  function solve(source, parser) {
+    const [a, b] = numericPair(source.radicand, parser);
+    const [c, d] = numericPair(source.right, parser);
+    const q2 = square(c);
+    const q1 = add(multiply(rational(2n), multiply(c, d)), opposite(a));
+    const q0 = add(square(d), opposite(b));
+    let roots;
+    if (!q2.n) {
+      if (!q1.n && !q0.n) throw new TypeError('There are infinitely many squared candidates');
+      roots = q1.n ? [divide(opposite(q0), q1)] : [];
+    } else {
+      const discriminant = add(square(q1), opposite(multiply(rational(4n), multiply(q2, q0))));
+      if (discriminant.n < 0n) return [];
+      const delta = exactRoot(discriminant);
+      if (!delta) throw new TypeError('Expected exact rational candidates for authored numeric inputs');
+      const denominator = multiply(rational(2n), q2);
+      roots = [divide(add(opposite(q1), opposite(delta)), denominator)];
+      if (delta.n) roots.push(divide(add(opposite(q1), delta), denominator));
+    }
+    return roots.map(x => {
+      const domain = add(multiply(a, x), b);
+      const right = add(multiply(c, x), d);
+      const left = exactRoot(domain);
+      if (!left || !equals(domain, square(right))) throw new TypeError('Invalid squared candidate');
+      return { x, left, right, decision: equals(left, right) ? 'keep' : 'reject' };
+    });
+  }
+
+  function requiredText(value, label) {
+    if (typeof value !== 'string' || !value.trim() || value.length > 800) {
+      throw new TypeError('Missing or invalid authored text: ' + label);
+    }
+    return value;
+  }
+
+  function prepare(source, parser) {
+    if (!parser?.parse || !object(source) || !Array.isArray(source.tasks) ||
+        source.tasks.length < 2 || source.tasks.length > 8) throw new TypeError('Expected authored cases and the exact parser');
+    const tasks = source.tasks.map(task => {
+      if (!object(task) || typeof task.id !== 'string' || !/^[a-z0-9-]{1,45}$/.test(task.id) ||
+          !['guided', 'transfer'].includes(task.mode)) throw new TypeError('Invalid task ID or mode');
+      let rows = solve(task, parser);
+      if (!rows.length) throw new TypeError('The activity needs at least one candidate to verify');
+      if (task.candidates) {
+        if (!Array.isArray(task.candidates) || task.candidates.length !== rows.length) throw new TypeError('Candidate count differs');
+        const byX = new Map(rows.map(row => [asText(row.x), row]));
+        rows = task.candidates.map(value => {
+          const parsed = exactOne(parser, String(value));
+          const key = parsed && asText(parsed);
+          if (!byX.has(key)) throw new TypeError('Candidate does not match the squared equation');
+          const row = byX.get(key);
+          byX.delete(key);
+          return row;
+        });
+      }
+      if (task.domainProbe !== undefined) {
+        const x = exactOne(parser, String(task.domainProbe));
+        const [a, b] = numericPair(task.radicand, parser);
+        const [c, d] = numericPair(task.right, parser);
+        if (!x || add(multiply(a, x), b).n >= 0n) throw new TypeError('Domain probe must have a negative radicand');
+        rows.unshift({ x, left: null, right: add(multiply(c, x), d), decision: 'reject', probe: true });
+      }
+      return { id: task.id, mode: task.mode, equation: requiredText(task.equation, 'equation'),
+        instruction: requiredText(task.instruction, 'task instruction'), hint: requiredText(task.hint, 'task hint'),
+        keepFeedback: requiredText(task.keepFeedback, 'kept root feedback'),
+        rejectFeedback: requiredText(task.rejectFeedback, 'rejected root feedback'), rows };
+    });
+    if (new Set(tasks.map(task => task.id)).size !== tasks.length || tasks[0].mode !== 'guided' ||
+        !tasks.slice(1).some(task => task.mode === 'transfer')) throw new TypeError('Expected distinct tasks and an independent transfer');
+    const signature = task => task.rows.filter(row => !row.probe)
+      .map(row => [asText(row.x), asText(row.left), asText(row.right)].join('|')).sort().join(';');
+    if (new Set(tasks.map(task => task.equation)).size !== tasks.length ||
+        new Set(tasks.map(signature)).size !== tasks.length) throw new TypeError('The same task cannot earn credit again');
+    return { title: requiredText(source.title, 'title'), introduction: requiredText(source.introduction, 'introduction'), tasks };
+  }
+
+  function verifySides(parser, draft, row) {
+    const undefinedLeft = /^(?:не определен[ао]?|не существует|нет значения)$/iu.test(draft.left.trim());
+    const left = undefinedLeft ? null : exactOne(parser, draft.left);
+    const right = exactOne(parser, draft.right);
+    if ((!left && !undefinedLeft) || !right) return 'format';
+    if (row.left ? !left || !equals(left, row.left) : !undefinedLeft) return 'left';
+    if (!equals(right, row.right)) return 'right';
+    return 'correct';
+  }
+
+  function createProgress(activity, parser, storage) {
+    let memory = null;
+    let available = !!storage;
+    const cleanText = value => typeof value === 'string' ? value.slice(0, 120) : '';
+    const make = () => ({ version: 1, index: 0, records: {} });
+    function clean(raw) {
+      const state = make();
+      if (!object(raw) || raw.version !== 1 || !object(raw.records)) return state;
+      for (const task of activity.tasks) {
+        if (!Array.isArray(raw.records[task.id])) continue;
+        state.records[task.id] = task.rows.map((row, index) => {
+          const item = raw.records[task.id][index];
+          if (!object(item)) return blank();
+          const draft = { ...blank(), left: cleanText(item.left), right: cleanText(item.right),
+            assisted: item.assisted === true || item.hint === true, hint: item.hint === true };
+          if (item.sideValuesCorrect === true && verifySides(parser, draft, row) === 'correct') {
+            draft.sideValuesCorrect = true;
+            if (item.decision === row.decision) {
+              draft.decision = row.decision;
+              draft.acceptedRoot = row.decision === 'keep';
+            }
+          }
+          return draft;
+        });
+      }
+      const firstUnfinished = activity.tasks.findIndex(task => !done(task, state.records[task.id]));
+      const max = firstUnfinished < 0 ? activity.tasks.length - 1 : firstUnfinished;
+      if (Number.isInteger(raw.index) && raw.index >= 0) state.index = Math.min(raw.index, max);
+      return state;
+    }
+    function read() {
+      if (!available) return clean(memory);
+      try { memory = JSON.parse(storage.getItem(storageKey)); }
+      catch (err) {
+        if (err instanceof SyntaxError) memory = null;
+        else available = false;
+      }
+      return clean(memory);
+    }
+    function commit(state) {
+      memory = state;
+      if (available) {
+        try { storage.setItem(storageKey, JSON.stringify(state)); }
+        catch { available = false; }
+      }
+    }
+    function cursor(state = read()) {
+      const task = activity.tasks[state.index];
+      const rows = state.records[task.id] || task.rows.map(blank);
+      const index = rows.findIndex(record => record.decision === null);
+      return { task, rows, index, record: rows[index], expected: task.rows[index], state };
+    }
+    function update(taskId, index, change) {
+      const current = cursor();
+      if (current.task.id !== taskId || current.index !== index || index < 0) return 'stale';
+      current.state.records[taskId] = current.rows;
+      const message = change(current.record, current.expected);
+      commit(current.state);
+      return message;
+    }
+    return { read, cursor, update, advance(expected) {
+      const state = read();
+      if (state.index !== expected || cursor(state).index >= 0 || state.index + 1 >= activity.tasks.length) return false;
+      state.index++;
+      commit(state);
+      return true;
+    } };
+  }
+
+  function done(task, records) {
+    return Array.isArray(records) && records.length === task.rows.length && records.every(record => record.decision !== null);
+  }
+
+  function summary(activity, state) {
+    let independent = 0;
+    let supported = 0;
+    for (const task of activity.tasks) {
+      const records = state.records[task.id];
+      if (task.mode !== 'transfer' || !done(task, records)) continue;
+      if (records.some(record => record.assisted)) supported++;
+      else independent++;
+    }
+    return { independent, supported };
+  }
+
+  function mount(host, activity, parser, storage) {
+    const document = host.ownerDocument;
+    const progress = createProgress(activity, parser, storage);
+    const append = (parent, tag, text, attrs = {}) => {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      parent.append(node);
+      return node;
+    };
+    const button = (parent, text, id) => append(parent, 'button', text, { type: 'button', 'data-j6-action': id });
+    const moveFocus = (selector) => host.querySelector(selector)?.focus();
+    function render(focus, message = '') {
+      const { task, rows, index, state, record, expected } = progress.cursor();
+      host.replaceChildren();
+      host.setAttribute('data-j6-task', task.id);
+      append(host, 'h2', activity.title, { id: 'j6-substitution-title' });
+      append(host, 'p', activity.introduction);
+      append(host, 'p', task.equation, { 'data-j6-equation': '', class: 'j6-equation' });
+      append(host, 'p', task.instruction);
+      const status = append(host, 'p', message, { role: 'status', 'data-j6-status': '', tabindex: '-1' });
+      const counts = summary(activity, state);
+      append(host, 'p', `Самостоятельно: ${counts.independent}. С помощью или после исправления: ${counts.supported}.`,
+        { 'data-j6-independent': String(counts.independent), 'data-j6-supported': String(counts.supported) });
+
+      const list = append(host, 'ul', undefined, { class: 'j6-checked' });
+      rows.forEach((previous, i) => {
+        if (previous.decision === null) return;
+        const row = task.rows[i];
+        const result = previous.acceptedRoot ? 'решение' : 'посторонний';
+        const checked = row.probe ? `левая часть ${sideText(row.left)}, правая ${visible(row.right)}. Вне ОДЗ.` :
+          `${visible(row.left)} ${previous.acceptedRoot ? '=' : '≠'} ${visible(row.right)}. ${result}.`;
+        append(list, 'li', `x = ${visible(row.x)}: ${checked}`, { 'data-j6-checked-x': asText(row.x),
+          'data-j6-side-values-correct': String(previous.sideValuesCorrect), 'data-j6-accepted-root': String(previous.acceptedRoot) });
+      });
+
+      if (index < 0) {
+        if (!message) status.textContent = 'Все кандидаты проверены.';
+        if (state.index + 1 < activity.tasks.length) {
+          const next = button(host, 'Другая задача', 'next');
+          next.addEventListener('click', () => { if (progress.advance(state.index)) render('[data-j6-field=left]'); });
+        }
+        if (focus) moveFocus(focus);
+        return;
+      }
+
+      append(host, 'p', `${expected.probe ? 'Проверка ОДЗ: ' : ''}Подставьте x = ${visible(expected.x)}.`,
+        { 'data-j6-candidate': asText(expected.x), 'data-j6-domain-probe': String(!!expected.probe) });
+      if (record.sideValuesCorrect) {
+        const evaluated = append(host, 'div', undefined, { 'data-j6-sides': '', class: 'j6-numbers' });
+        append(evaluated, 'p', `Левая часть: ${sideText(expected.left)}.`);
+        append(evaluated, 'p', `Правая часть: ${visible(expected.right)}.`);
+        const actions = append(host, 'div', undefined, { class: 'j6-actions' });
+        for (const [id, text] of [['keep', 'Оставить корень'], ['reject', 'Отбросить корень']]) {
+          button(actions, text, id).addEventListener('click', () => {
+            const result = progress.update(task.id, index, (draft, answer) => {
+              if (!draft.sideValuesCorrect) return 'stale';
+              if (id !== answer.decision) { draft.assisted = true; return 'wrong'; }
+              draft.decision = id;
+              draft.acceptedRoot = id === 'keep';
+              return 'correct';
+            });
+            if (result === 'correct') {
+              const nextFocus = progress.cursor().index < 0 ? '[data-j6-status]' : '[data-j6-field=left]';
+              const rejection = expected.probe ? 'При этом значении подкоренное выражение отрицательно — корень не существует.' : task.rejectFeedback;
+              render(nextFocus, id === 'keep' ? task.keepFeedback : rejection);
+            } else if (result === 'wrong') status.textContent = expected.probe ?
+              'При этом значении подкоренное выражение отрицательно — корень не существует.' :
+              expected.decision === 'reject' ? 'Обе части вычислены правильно, но они не равны — не решение.' :
+                'Сравните две исходные стороны. Равны ли они?';
+            else render();
+          });
+        }
+      } else {
+        const form = append(host, 'form', undefined, { class: 'j6-sides-form', novalidate: '' });
+        const numbers = append(form, 'div', undefined, { class: 'j6-numbers' });
+        const inputs = {};
+        for (const [name, label] of [['left', 'Левая часть'], ['right', 'Правая часть']]) {
+          const wrapper = append(numbers, 'label', label);
+          inputs[name] = append(wrapper, 'input', undefined, { 'data-j6-field': name, inputmode: 'text',
+            autocomplete: 'off', maxlength: '120' });
+          inputs[name].value = record[name];
+          inputs[name].addEventListener('input', () => {
+            progress.update(task.id, index, draft => { if (!draft.sideValuesCorrect) draft[name] = inputs[name].value; });
+            status.textContent = '';
+          });
+        }
+        append(form, 'button', 'Проверить стороны', { type: 'submit', 'data-j6-action': 'check' });
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          const result = progress.update(task.id, index, (draft, row) => {
+            if (draft.sideValuesCorrect) return 'stale';
+            for (const name of ['left', 'right']) draft[name] = inputs[name].value;
+            const status = verifySides(parser, draft, row);
+            if (status === 'correct') draft.sideValuesCorrect = true;
+            else if (status !== 'format') draft.assisted = true;
+            return status;
+          });
+          if (result === 'correct') render('[data-j6-action=keep]', 'Обе подстановки верны. Теперь сравните результаты.');
+          else if (result === 'left') status.textContent = 'Проверьте подкоренное выражение. Сам квадратный корень не бывает отрицательным.';
+          else if (result === 'right') status.textContent = 'Проверьте правую часть в исходном уравнении. Сохраните знак.';
+          else if (result === 'format') status.textContent = 'Введите значение в каждое поле. Если левая часть не определена, напишите это.';
+          else render();
+        });
+      }
+      if (!record.hint) {
+        button(host, 'Подсказка', 'hint').addEventListener('click', () => {
+          progress.update(task.id, index, draft => { draft.hint = true; draft.assisted = true; });
+          render('[data-j6-hint]');
+        });
+      } else append(host, 'p', task.hint, { 'data-j6-hint': '', tabindex: '-1' });
+      if (focus) moveFocus(focus);
+    }
+
+    render();
+    const sync = event => { if (event.key === storageKey && host.isConnected) render(); };
+    document.defaultView?.addEventListener('storage', sync);
+    return () => document.defaultView?.removeEventListener('storage', sync);
+  }
+
+  function install(root, source, parser) {
+    const activity = prepare(source, parser);
+    const main = root.document.getElementById('main');
+    if (!main) return;
+    let cleanup;
+    let storage;
+    try { storage = root.localStorage; } catch {}
+    const refresh = () => {
+      if (main.querySelector('[data-j6-substitution]')) return;
+      cleanup?.();
+      const spot = main.querySelector('#model-lab');
+      if (!spot || (root.location.hash !== route && root.location.hash !== route + '/model')) return;
+      const section = root.document.createElement('section');
+      section.className = 'panel j6-substitution';
+      section.setAttribute('data-j6-substitution', '');
+      section.setAttribute('aria-labelledby', 'j6-substitution-title');
+      spot.before(section);
+      cleanup = mount(section, activity, parser, storage);
+    };
+    const observer = new root.MutationObserver(refresh);
+    observer.observe(main, { childList: true });
+    refresh();
+    return () => { observer.disconnect(); cleanup?.(); };
+  }
+
+  return { solve, prepare, verifySides, createProgress, summary, install, storageKey };
+});
 
 </script>
 </body></html>
