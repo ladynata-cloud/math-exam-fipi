@@ -15,6 +15,7 @@ assert.equal(bank.modules.length, 19);
 const numbers = s => (s.match(/-?\d+(?:,\d+)?/gu) || []).map(x=>Number(x.replace(',', '.')));
 const close = (u,v) => Math.abs(u-v)<1e-8;
 const compact = s => s.replace(/(?<=\d)\s(?=\d)/g, '');
+function verifyBank(bank, source) {
 const seen = Array.from({length:19},()=>new Set());
 const families = new Set();
 
@@ -158,4 +159,8 @@ for(let seed=0;seed<2000;seed++){
 assert.equal(count,38000);
 assert.equal(families.size,8);
 assert(seen.every(s=>s.size>=2));
-console.log(JSON.stringify({answersChecked:count,distinctPromptsByNumber:seen.map(s=>s.size),parameterFamilies:families.size}));
+console.log(JSON.stringify({source,answersChecked:count,distinctPromptsByNumber:seen.map(s=>s.size),parameterFamilies:families.size}));
+}
+
+verifyBank(bank, 'profile-extra.html');
+verifyBank(require('../../ege-profil/exam/bank.js'), 'exam/bank.js');
