@@ -4255,13 +4255,11 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
       result.learningMode = family.mode;
       return result;
     }
-    function next(familyId, start, seen, variants, accept) {
+    function next(familyId, start, seen, variants) {
       var excluded = new Set(seen || []),fallback=null;
       for (var offset = 0; offset < MAX_SEEDS; offset++) {
         var candidate = task(familyId, seedValue(start + offset));
         if(variants&&variants.indexOf(candidate.variant)<0)continue;
-        // Exhaustion may relax freshness, never the requested mathematical case.
-        if(accept && !accept(candidate))continue;
         if(!fallback)fallback=candidate;
         if (!excluded.has(candidate.id)) return {task: candidate, fresh: true};
       }
@@ -4288,8 +4286,8 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
       return {routeId: route.id, topicId: route.topicId, title: route.title, goal: route.goal,
         refs: refs, cursor: 0, fresh: fresh};
     }
-    function single(familyId, initialSeed, seen, accept) {
-      var family = familyIndex[familyId], result = next(familyId, initialSeed, seen, null, accept);
+    function single(familyId, initialSeed, seen) {
+      var family = familyIndex[familyId], result = next(familyId, initialSeed, seen);
       return {routeId: "family:" + familyId, topicId: family.topicId,
         title: family.title, goal: family.goal, cursor: 0, fresh: result.fresh,
         refs: [{familyId: familyId, seed: result.task.variantSeed, taskId: result.task.id, label: family.title}]};
@@ -6250,13 +6248,28 @@ window.OGE_MISTAKES = {
     }
     return null;
   }
+  function singleExample(familyId,seed,seen,accept){
+    if(!accept)return series.single(familyId,seed,seen);
+    var excluded=new Set(seen),firstMatch;
+    // Keep an eligible fallback even when every example has already been seen.
+    for(var i=0;i<series.maxSeeds;i++){
+      var t=series.task(familyId,seed+i);
+      if(!accept(t))continue;
+      if(!excluded.has(t.id))return series.single(familyId,t.variantSeed,[]);
+      if(!firstMatch)firstMatch=t;
+    }
+    if(!firstMatch)throw new Error("Missing practice case for "+familyId);
+    var repeat=series.single(familyId,firstMatch.variantSeed,[]);
+    repeat.fresh=false;
+    return repeat;
+  }
   function openVariant(familyId,review,sourceId){
     if(!owns(series.familyIndex,familyId))return;
     var current=task(),key="family:"+familyId;
     if(state.activeRun!==key)rememberContext();
     var seen=seenTasks().concat(current?[current.id]:[]),seed=nextSeed();
     var origin=sourceId||(review&&review.anchorTaskId);
-    var next=series.single(familyId,seed,seen,retryFilter(familyId,origin,current));
+    var next=singleExample(familyId,seed,seen,retryFilter(familyId,origin,current));
     state.runs[key]=next;
     if(review)state.runs[key].reviewContext=Object.assign({},review);
     state.activeRun=key;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;

@@ -345,13 +345,28 @@
     }
     return null;
   }
+  function singleExample(familyId,seed,seen,accept){
+    if(!accept)return series.single(familyId,seed,seen);
+    var excluded=new Set(seen),firstMatch;
+    // Keep an eligible fallback even when every example has already been seen.
+    for(var i=0;i<series.maxSeeds;i++){
+      var t=series.task(familyId,seed+i);
+      if(!accept(t))continue;
+      if(!excluded.has(t.id))return series.single(familyId,t.variantSeed,[]);
+      if(!firstMatch)firstMatch=t;
+    }
+    if(!firstMatch)throw new Error("Missing practice case for "+familyId);
+    var repeat=series.single(familyId,firstMatch.variantSeed,[]);
+    repeat.fresh=false;
+    return repeat;
+  }
   function openVariant(familyId,review,sourceId){
     if(!owns(series.familyIndex,familyId))return;
     var current=task(),key="family:"+familyId;
     if(state.activeRun!==key)rememberContext();
     var seen=seenTasks().concat(current?[current.id]:[]),seed=nextSeed();
     var origin=sourceId||(review&&review.anchorTaskId);
-    var next=series.single(familyId,seed,seen,retryFilter(familyId,origin,current));
+    var next=singleExample(familyId,seed,seen,retryFilter(familyId,origin,current));
     state.runs[key]=next;
     if(review)state.runs[key].reviewContext=Object.assign({},review);
     state.activeRun=key;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
