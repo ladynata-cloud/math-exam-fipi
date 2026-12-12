@@ -118,6 +118,7 @@ BOOK75_ROOT, который указывает на #1014. Для MAIN и combin
 node transfer.test.cjs "$OUT/practice.html"
 node preview.cjs "$REPO" "$OUT/samples"
 node subjects.cjs "$REPO" "$OUT/samples"
+node previews.browser.cjs "$OUT/samples"
 node return.cjs "$MAIN" "$OUT/return-main.html"
 node return.cjs "$OUT/combined.html" "$OUT/return-combined.html"
 node return.test.cjs "$OUT/return-main.html"
@@ -140,5 +141,8 @@ node return.test.cjs "$OUT/combined.html"
 формы. Тесты не открывают браузер. Пробные файлы используют относительные
 ссылки и предназначены для проверки исходников. Не подставляйте их в
 длительное испытание и не публикуйте вместо исходных страниц.
+previews.browser.cjs открывает только эти семь пробных файлов, блокирует
+остальные запросы и проверяет ширины 320 и 390. Постоянная случайная
+последовательность намеренно проверяет ограниченный повтор задачи.
 Новые обращения ff для этой работы прекращаются в 09:37 по Новосибирску
 12 декабря. Результаты уже завершённых отправок остаются в журнале.
