@@ -44,6 +44,40 @@ const options=['(−2; 0)','(4; +∞)','(1; 5)','(−∞; 3)'];
 const fmt=n=>String(n).replace('-','−');const regionText=(b,i)=>'('+(i?fmt(b[i-1]):'−∞')+'; '+(i<b.length?fmt(b[i]):'+∞')+')';
 const card=document.getElementById('card'),count=document.getElementById('count'),bar=document.querySelector('.progress');
 let idx=0,stage=0,open=[],regions=[],mistakes=0,assisted=0,usedHelp=false;
+const historyKey = 'mathExamStrictBoundariesV1';
+let accepted = false;
+let examAnswers = ['', '', '', ''];
+function saveCard() {
+  try {
+    const progress = {idx, stage, open, regions, mistakes, assisted, usedHelp, accepted, examAnswers};
+    history.replaceState({...history.state, [historyKey]: progress}, '');
+  } catch {
+    // The exercise still works when a browser restricts the History API.
+  }
+}
+function restoreCard() {
+  let saved;
+  try { saved = history.state?.[historyKey]; } catch { return; }
+  if (!saved || !Number.isInteger(saved.idx) || saved.idx < 0 || saved.idx > bank.length + 1) return;
+  const boundaryCount = bank[saved.idx]?.b.length ?? 0;
+  const validSelection = (values, limit) => Array.isArray(values) && values.length <= limit &&
+    new Set(values).size === values.length && values.every(i => Number.isInteger(i) && i >= 0 && i < limit);
+  if (![0, 1].includes(saved.stage) || !validSelection(saved.open, boundaryCount) ||
+      !validSelection(saved.regions, boundaryCount ? boundaryCount + 1 : 0) ||
+      !Number.isSafeInteger(saved.mistakes) || saved.mistakes < 0 ||
+      !Number.isInteger(saved.assisted) || saved.assisted < 0 || saved.assisted > saved.idx ||
+      typeof saved.usedHelp !== 'boolean' || typeof saved.accepted !== 'boolean' ||
+      !Array.isArray(saved.examAnswers) || saved.examAnswers.length !== exam.length ||
+      !saved.examAnswers.every(answer => ['', '1', '2', '3', '4'].includes(answer))) return;
+  if (saved.idx < bank.length) {
+    const correct = bank[saved.idx].r;
+    if (saved.stage === 1 && saved.open.length !== boundaryCount) return;
+    if (saved.stage === 0 && (saved.accepted || saved.regions.length)) return;
+    if (saved.accepted && (saved.regions.length !== correct.length || !correct.every(i => saved.regions.includes(i)))) return;
+  } else if (saved.stage || saved.accepted) return;
+  if (saved.idx === bank.length + 1 && !exam.every((q,i) => String(q.a) === saved.examAnswers[i])) return;
+  ({idx, stage, open, regions, mistakes, assisted, usedHelp, accepted, examAnswers} = saved);
+}
 function progress(){const n=Math.round(100*idx/(bank.length+1));bar.setAttribute('aria-valuenow',n);bar.firstElementChild.style.width=n+'%';count.textContent=idx<bank.length?'Карточка '+(idx+1)+' из '+bank.length+' · '+(stage+1)+'/2':idx===bank.length?'Финиш · формат ЕГЭ':'Тренировка завершена';}
 function axis(q){const pos=q.b.length===1?[300]:[200,400],ends=[28,...pos,572];let line='<svg viewBox="0 0 600 100" role="img" aria-label="Числовая прямая; отмечены граничные точки"><path d="M20 47H580m-12 -7 12 7-12 7" stroke="#627986" stroke-width="2" fill="none"/>';regions.forEach(i=>line+='<path d="M'+ends[i]+' 47H'+ends[i+1]+'" stroke="#126b62" stroke-width="9"/>');q.b.forEach((v,i)=>{line+='<circle cx="'+pos[i]+'" cy="47" r="10" stroke="#126b62" stroke-width="3" fill="'+(open.includes(i)?'white':'#126b62')+'"/><text x="'+pos[i]+'" y="83" text-anchor="middle" font-size="24" fill="#173143">'+fmt(v)+'</text>';});if (stage) {
   for (let i = 0; i < ends.length - 1; i++) {
@@ -57,8 +91,18 @@ pos.forEach((x,i) => {
 });
 return line+'</svg>';}
 function message(s,kind=''){const m=document.getElementById('message');m.innerHTML=s;m.className='message '+kind;}
-function next(){if(usedHelp)assisted++;idx++;stage=0;open=[];regions=[];usedHelp=false;render();}
-function render(){progress();if(idx===bank.length){showExam();return;}const q=bank[idx];card.innerHTML='<small>Шаг '+(stage+1)+' · '+(stage?'Выбери подходящие части оси':'Исключи границы')+'</small><div class="formula">'+q.f+'</div><p id="instruction">'+(stage?'Нажми на нужные участки прямой или на кнопки под ней. Затем проверь.':'Какие точки не входят в решение? Нажми на точку или на кнопку с её числом.')+'</p><div class="axis" id="axis">'+axis(q)+'</div><div id="controls"></div><div class="buttons"><button class="primary" id="check">Проверить шаг</button><button id="hint">Подсказка</button></div><div class="message" id="message" role="status" aria-live="polite">'+(stage?'Выдели нужный луч или промежуток.':'Закрашенная точка — включена. Пустая — исключена.')+'</div>';
+function next() {
+  if (usedHelp) assisted++;
+  idx++;
+  stage = 0;
+  open = [];
+  regions = [];
+  usedHelp = false;
+  accepted = false;
+  render();
+}
+function render(){progress();if (idx > bank.length) { showResult(); return; }
+if (idx === bank.length) { showExam(); return; }const q=bank[idx];card.innerHTML='<small>Шаг '+(stage+1)+' · '+(stage?'Выбери подходящие части оси':'Исключи границы')+'</small><div class="formula">'+q.f+'</div><p id="instruction">'+(stage?'Нажми на нужные участки прямой или на кнопки под ней. Затем проверь.':'Какие точки не входят в решение? Нажми на точку или на кнопку с её числом.')+'</p><div class="axis" id="axis">'+axis(q)+'</div><div id="controls"></div><div class="buttons"><button class="primary" id="check">Проверить шаг</button><button id="hint">Подсказка</button></div><div class="message" id="message" role="status" aria-live="polite">'+(stage?'Выдели нужный луч или промежуток.':'Закрашенная точка — включена. Пустая — исключена.')+'</div>';
 const controls=document.getElementById('controls');controls.className=stage?'regions':'points';controls.style.gridTemplateColumns='repeat('+(stage?q.b.length+1:q.b.length)+',minmax(0,1fr))';const redraw=()=>{document.getElementById('axis').innerHTML=axis(q);};
 Array.from({length:stage?q.b.length+1:q.b.length},(_,i)=>{const btn=document.createElement('button');btn.type='button';const selected=stage?regions:open;btn.setAttribute('aria-pressed',String(selected.includes(i)));btn.textContent=stage?regionText(q.b,i):(selected.includes(i)?'○ ':'● ')+fmt(q.b[i]);btn.addEventListener('click',()=>{const a=stage?regions:open;const at=a.indexOf(i);if(at<0)a.push(i);else a.splice(at,1);btn.setAttribute('aria-pressed',String(a.includes(i)));if(!stage){btn.textContent=(a.includes(i)?'○ ':'● ')+fmt(q.b[i]);message(a.includes(i)?q.why[i]:'Точка снова включена. Проверь её подстановкой.',a.includes(i)?'good':'');}redraw();});controls.append(btn);});
 document.getElementById('axis').onclick = event => {
@@ -76,7 +120,31 @@ document.getElementById('hint').onclick=()=>{usedHelp=true;message(stage?q.hint:
 document.getElementById('check').onclick=()=>{if(!stage){if(open.length!==q.b.length){mistakes++;message('Осталась закрашенная граница. Подставь это число: равенство или неопределённость не подходят.','bad');return;}stage=1;render();message(q.why.join('<br>'),'good');return;}
 const ok=regions.length===q.r.length&&q.r.every(i=>regions.includes(i));if(!ok){mistakes++;const mismatch = q.probes.findIndex((_, i) => regions.includes(i) !== q.r.includes(i));
 const [x, substitution] = q.probes[mismatch];
-message('Проверь промежуток ' + regionText(q.b, mismatch) + '. Возьми x = ' + fmt(x) + '. ' + substitution.replaceAll('<', '&lt;') + ' Сравни с исходным неравенством.', 'bad');return;}controls.querySelectorAll('button').forEach(b=>b.disabled=true);document.getElementById('hint').disabled=true;document.getElementById('check').textContent='Следующая карточка';document.getElementById('check').onclick=next;message('Верно! '+q.r.map(i=>regionText(q.b,i)).join(' ∪ ')+'. У всех границ круглые скобки.','good');};}
-function showExam(){card.innerHTML='<h2>Собери экзаменационный ответ</h2><p>Подбери промежуток к каждой строке.</p><ol class="choices">'+options.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+exam.map((q,i)=>'<label class="exam-row"><span>'+['А','Б','В','Г'][i]+'. '+q.f+'</span><select aria-label="Ответ '+['А','Б','В','Г'][i]+'"><option value="">—</option>'+options.map((_,j)=>'<option value="'+(j+1)+'">'+(j+1)+'</option>').join('')+'</select></label>').join('')+'<div class="buttons" style="margin-top:18px"><button class="primary" id="finish">Проверить ответ</button></div><div id="message" class="message" role="status" aria-live="polite">Запиши номера в порядке А, Б, В, Г.</div>';document.getElementById('finish').onclick=()=>{const values=[...card.querySelectorAll('select')].map(s=>Number(s.value));if(values.some(v=>!v)){message('Заполни все четыре строки.','bad');return;}const wrong=exam.map((q,i)=>q.a!==values[i]?['А','Б','В','Г'][i]:null).filter(Boolean);if(wrong.length){mistakes++;message('Перепроверь строки '+wrong.join(', ')+'. Границы должны быть исключены, а направление — верным.','bad');return;}idx++;progress();card.innerHTML='<h2>Готово!</h2><p class="interval">Ответ: '+values.join('')+'</p><p>Построено '+bank.length+' решений и выполнено сопоставление четырёх неравенств.</p><p>Ошибочных проверок: '+mistakes+'. Карточек с подсказкой: '+assisted+'.</p><button class="primary" id="restart">Пройти ещё раз</button>';document.getElementById('restart').onclick=()=>{idx=stage=mistakes=assisted=0;open=[];regions=[];usedHelp=false;render();};};}
+message('Проверь промежуток ' + regionText(q.b, mismatch) + '. Возьми x = ' + fmt(x) + '. ' + substitution.replaceAll('<', '&lt;') + ' Сравни с исходным неравенством.', 'bad');return;}accepted = true;
+  showAcceptedCard(q);
+};
+if (accepted) showAcceptedCard(q);
+}
+function showAcceptedCard(q) {
+  for (const button of card.querySelectorAll('#controls button, #hint')) button.disabled = true;
+  const check = document.getElementById('check');
+  check.textContent = 'Следующая карточка';
+  check.onclick = next;
+  message('Верно! '+q.r.map(i=>regionText(q.b,i)).join(' ∪ ')+'. У всех границ круглые скобки.','good');
+}
+function showExam(){card.innerHTML='<h2>Собери экзаменационный ответ</h2><p>Подбери промежуток к каждой строке.</p><ol class="choices">'+options.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+exam.map((q,i)=>'<label class="exam-row"><span>'+['А','Б','В','Г'][i]+'. '+q.f+'</span><select aria-label="Ответ '+['А','Б','В','Г'][i]+'"><option value="">—</option>'+options.map((_,j)=>'<option value="'+(j+1)+'">'+(j+1)+'</option>').join('')+'</select></label>').join('')+'<div class="buttons" style="margin-top:18px"><button class="primary" id="finish">Проверить ответ</button></div><div id="message" class="message" role="status" aria-live="polite">Запиши номера в порядке А, Б, В, Г.</div>';const selects = [...card.querySelectorAll('select')];
+selects.forEach((select,i) => {
+  select.value = examAnswers[i];
+  select.onchange = () => { examAnswers[i] = select.value; saveCard(); };
+});
+document.getElementById('finish').onclick=()=>{const values=selects.map(select=>Number(select.value));if(values.some(v=>!v)){message('Заполни все четыре строки.','bad');return;}const wrong=exam.map((q,i)=>q.a!==values[i]?['А','Б','В','Г'][i]:null).filter(Boolean);if(wrong.length){mistakes++;message('Перепроверь строки '+wrong.join(', ')+'. Границы должны быть исключены, а направление — верным.','bad');return;}idx++;render();};}
+function showResult() {
+  card.innerHTML='<h2>Готово!</h2><p class="interval">Ответ: '+examAnswers.join('')+'</p><p>Построено '+bank.length+' решений и выполнено сопоставление четырёх неравенств.</p><p>Ошибочных проверок: '+mistakes+'. Карточек с подсказкой: '+assisted+'.</p><button class="primary" id="restart">Пройти ещё раз</button>';document.getElementById('restart').onclick=()=>{idx=stage=mistakes=assisted=0;
+  open=[]; regions=[]; usedHelp=false; accepted=false; examAnswers=['','','',''];
+  render();
+};
+}
+card.addEventListener('click', saveCard);
+restoreCard();
 render();
 </script></body></html>

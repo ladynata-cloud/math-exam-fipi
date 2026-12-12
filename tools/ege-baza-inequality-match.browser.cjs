@@ -209,7 +209,8 @@ test('Строгие границы — подстановка, выбор на 
   const site = await startSite(t);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: ['--no-sandbox'] });
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 320, height: 760 }, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 320, height: 760 }, hasTouch: true });
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(site + lessonPath);
@@ -246,6 +247,11 @@ test('Строгие границы — подстановка, выбор на 
       if (isSolution(probes[i])) await regions.nth(i).tap();
       assert.equal(await buttons.nth(i).getAttribute('aria-pressed'), String(isSolution(probes[i])));
     }
+    await page.reload();
+    assert.match(await page.locator('#count').innerText(), /2\/2/);
+    for (let i = 0; i < probes.length; i++) {
+      assert.equal(await buttons.nth(i).getAttribute('aria-pressed'), String(isSolution(probes[i])));
+    }
     for (let i = 0; i < probes.length; i++) {
       // A single omitted or extra interval must produce a true test value for that interval.
       await regions.nth(i).tap();
@@ -256,6 +262,10 @@ test('Строгие границы — подстановка, выбор на 
     }
     await check.click();
     assert.match(await feedback.innerText(), /Верно!/);
+    await page.locator('a[href="./"]').click();
+    await page.goBack();
+    assert.equal(await check.innerText(), 'Следующая карточка');
+    assert.ok(await buttons.first().isDisabled());
     await check.click();
   }
   const selects = page.locator('.exam-row select');
@@ -264,10 +274,20 @@ test('Строгие границы — подстановка, выбор на 
   for (const [i, value] of ['2', '4', '1', '2'].entries()) await selects.nth(i).selectOption(value);
   await page.locator('#finish').click();
   assert.match(await feedback.innerText(), /Перепроверь строки Г/);
+  await page.reload();
+  assert.deepEqual(await selects.evaluateAll(items => items.map(item => item.value)), ['2','4','1','2']);
   await selects.nth(3).selectOption('3');
   await page.locator('#finish').click();
-  assert.match(await page.locator('#card').innerText(), /2413/);
+  const result = await page.locator('#card').innerText();
+  assert.match(result, /2413/);
+  await page.reload();
+  assert.equal(await page.locator('#card').innerText(), result);
+  const independent = await page.context().newPage();
+  await independent.goto(practiceURL);
+  assert.match(await independent.locator('#count').innerText(), /Карточка 1 из 12.*1\/2/);
+  await independent.close();
   await page.locator('#restart').click();
+  await page.reload();
   assert.match(await page.locator('#count').innerText(), /Карточка 1 из 12/);
   assert.deepEqual(errors, []);
   const paper = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
