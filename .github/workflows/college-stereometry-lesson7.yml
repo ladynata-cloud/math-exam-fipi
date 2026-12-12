@@ -6,6 +6,7 @@ on:
       - 'trainers/college-stereometry/**'
       - 'downloads/trainers/college-stereometry-lesson-7/**'
       - 'tools/college-stereometry-lesson7.test.cjs'
+      - 'tools/college-stereometry-sphere.browser.cjs'
       - '.github/workflows/college-stereometry-lesson7.yml'
   workflow_dispatch:
 
@@ -29,3 +30,21 @@ jobs:
         run: node tools/college-stereometry-pyramids.test.cjs
       - name: Patch whitespace
         run: git diff --check
+
+  lesson9-sphere:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Syntax and browser dependencies
+        run: |
+          node --check tools/college-stereometry-sphere.browser.cjs
+          npm install --prefix "$RUNNER_TEMP/sphere-qa" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/sphere-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Sphere lesson - 24 answers, hints, persistence and responsive navigation
+        run: NODE_PATH="$RUNNER_TEMP/sphere-qa/node_modules" node tools/college-stereometry-sphere.browser.cjs

@@ -4,8 +4,8 @@
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
-    "total": 632,
-    "covered": 630,
+    "total": 696,
+    "covered": 694,
     "excluded": {
       "/school/peterson6/": "Existing dedicated task-aware helper; no competing launcher.",
       "/oge/skills/": "Existing dedicated task-aware helper; no competing launcher."
@@ -3341,10 +3341,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "24944fd716f3906c032e062d9d0f6fc63b5f7d0c0e6b0def42ed01d2ece298ec",
-      "afterSha256": "6f9f255936b44bff4ae643f9f5b8dfd6cffbfc2e875dde9294d13402bf79af34",
+      "beforeSha256": "995f49f48e34bd032f0e3ca0f3e315ea9cd280b75b97414f55bd3d91a4c50dfd",
+      "afterSha256": "32ce7ecc5c60370d54194f286f224dbbac613898f8cb78f06644fef20b8cbf80",
       "placement": "before-head-close",
-      "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
+      "sourceSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
@@ -3411,6 +3411,12 @@
       "afterSha256": "17074569074bef943214987228bfbf4138bc1968ed0fbdf7af216a904403a7ec",
       "placement": "before-head-close",
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
+    },
+    "trainers/college-stereometry/sphere/index.html": {
+      "beforeSha256": "e206af02f099fa733ee7669f06589a16f8a1e984034f70e4d7329c6334448595",
+      "afterSha256": "94077c427388180035c78bdf4bade84109c3cb12a0599d5a8e02c43f32c75ec6",
+      "placement": "before-head-close",
+      "sourceSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792"
     },
     "foundations/fraction-studio.html": {
       "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
@@ -3916,6 +3922,7 @@
     "trainers/college-stereometry/polyhedra-sections/index.html": "trainers/college-stereometry/index.html",
     "trainers/college-stereometry/pyramids/index.html": "sitemap",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
+    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html",
     "trainers/credit-differential-payment-trainer.html": "sitemap",
     "trainers/decimal-cash-trainer.html": "sitemap",
     "trainers/desyatichnye-drobi-level-1.html": "sitemap",
@@ -7710,6 +7717,22 @@
       },
       "reason": "Refresh source identity after expanding the college vector practice.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421",
+      "sourceBaseSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "24944fd716f3906c032e062d9d0f6fc63b5f7d0c0e6b0def42ed01d2ece298ec",
+        "afterSha256": "6f9f255936b44bff4ae643f9f5b8dfd6cffbfc2e875dde9294d13402bf79af34",
+        "placement": "before-head-close",
+        "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
+      },
+      "reason": "Preserve expanded vector practice and add the ninth sphere lesson.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
   "coverageUpdates": [
@@ -7915,6 +7938,14 @@
         "trainers/college-vectors/index.html"
       ],
       "reason": "New owner-approved college vector practicum with exact existing navigator pair."
+    },
+    {
+      "sourceBaseSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "addedPages": [
+        "trainers/college-stereometry/sphere/index.html"
+      ],
+      "reason": "Owner-approved sphere lesson, exact navigator pair, tangent research marker and dedicated browser acceptance."
     }
   ]
 }
