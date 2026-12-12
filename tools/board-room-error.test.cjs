@@ -619,6 +619,124 @@ for (const order of ['registry-first', 'room-first']) test(`new teacher room pre
   } finally { f.close(); }
 });
 
+test('interrupted teacher text has one identity in local recovery, the outbox and the restored room', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    const you = { participantId: 'fixture-teacher', role: 'teacher' };
+    const state = { ...f.snapshot(), control: you.participantId, controlVersion: 4,
+      participants: [{ id: you.participantId, role: you.role }], inkDelivery: { version: 1, durable: true } };
+    socket.deliver('room:state', { state, you });
+    f.evaluate("openText({ x: 20, y: 25 }); editor.value = 'Учебная пометка'");
+    socket.deliver('disconnect');
+    const backup = f.evaluate('recovery.pending.snapshot.pages[0].strokes.at(-1).objectId');
+    const pending = JSON.parse(f.evaluate('JSON.stringify(inkOutbox.pending()[0].stroke)'));
+    assert.equal(backup, pending.objectId);
+    state.pages[0].strokes.push(pending);
+    socket.deliver('connect');
+    socket.deliver('room:state', { state, you });
+    await tick();
+    assert.equal(f.evaluate('recovery.copies.some(c => c.snapshot.pages.some(p => p.strokes.some(s => s.text === "Учебная пометка")))'), false);
+    assert.equal(f.evaluate('strokesWithPendingInk(page()).filter(s => s.text === "Учебная пометка").length'), 1);
+    f.evaluate("openText({ x: 20, y: 25 }); editor.value = 'Учебная пометка'");
+    assert.notEqual(f.evaluate('currentTextStroke().objectId'), pending.objectId);
+  } finally { f.close(); }
+});
+
+test('a room creation response leaves a newly started text or pen stroke on the original sheet', async () => {
+  for (const tool of ['text', 'pen']) {
+    const f = await createBoardFixture({ role: 'teacher' });
+    try {
+      await f.connect();
+      const initialRoom = f.evaluate('shared.roomId');
+      const fetch = f.w.fetch;
+      let release;
+      f.w.fetch = async (url, options) => {
+        if (String(url).endsWith('/api/rooms') && options?.method === 'POST') {
+          await new Promise(resolve => { release = resolve; });
+        }
+        return fetch(url, options);
+      };
+      f.w.document.getElementById('createRoom').click();
+      await tick();
+      assert.equal(typeof release, 'function');
+      if (tool === 'text') f.evaluate("openText({ x: 10, y: 25 }); editor.value = 'Неоконченная запись'");
+      else f.evaluate("drawing = true; current = { objectId: 'pending-pen', points: [{ x: 10, y: 25 }] }");
+      release();
+      await tick();
+      assert.equal(f.evaluate('shared.roomId'), initialRoom);
+      if (tool === 'text') assert.equal(f.evaluate('currentTextStroke().text'), 'Неоконченная запись');
+      else assert.equal(f.evaluate('drawing && current.objectId'), 'pending-pen');
+    } finally { f.close(); }
+  }
+});
+
+test('continuing a room waits for its board snapshot after an ink receipt, including a duplicate after erase', async () => {
+  for (const erased of [false, true]) {
+    const f = await createBoardFixture({ role: 'teacher' });
+    try {
+      const socket = await f.connect();
+      const initialRoom = f.evaluate('shared.roomId');
+      const you = { participantId: 'fixture-teacher', role: 'teacher' };
+      const state = { ...f.snapshot(), control: you.participantId, controlVersion: 4,
+        participants: [{ id: you.participantId, role: you.role }], inkDelivery: { version: 1, durable: true } };
+      socket.deliver('room:state', { state, you });
+      let stroke;
+      socket.timeout = () => ({ emit(event, record, callback) {
+        assert.equal(event, 'board:ink-commit');
+        stroke = copy(record.stroke);
+        callback(null, { ok: true, durable: true, duplicate: erased, roomId: record.roomId,
+          opId: record.opId, pageId: record.pageId, pageEpoch: record.pageEpoch, stroke });
+      } });
+      f.evaluate("openText({ x: 20, y: 25 }); editor.value = 'Последняя надпись'; finishText()");
+      await tick();
+      assert.equal(f.evaluate('deliveryPending()'), false);
+      assert.equal(await f.clickCreateRoom(true), socket, 'receipt alone cannot seed a new room');
+      assert.equal(f.evaluate('shared.roomId'), initialRoom);
+      if (!erased) state.pages[0].strokes.push(stroke);
+      socket.deliver('room:state', { state, you });
+      const next = await f.clickCreateRoom(true);
+      assert.notEqual(next, socket);
+      next.deliver('connect');
+      next.deliver('room:state', { state: null, you, control: you.participantId, inkDelivery: { version: 1, durable: true } });
+      const seed = next.sent.find(entry => entry.name === 'board:snapshot').payload.state;
+      assert.equal(seed.pages[0].strokes.filter(value => value.objectId === stroke.objectId).length, erased ? 0 : 1);
+    } finally { f.close(); }
+  }
+});
+
+test('accepted uninitialized replacement room preserves the live teacher draft while awaiting the seed snapshot', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const oldSocket = await f.connect();
+    oldSocket.deliver('room:error', { message: TERMINAL_ERRORS[1] });
+    const instanceId = f.child.instanceId, navigationCount = f.child.navigations.length;
+    const hydrationCount = f.child.messages.filter(item => item.type === 'mathexam:hydrate').length;
+    f.child.draft = { answer: '59' };
+    const socket = await f.clickCreateRoom(true);
+    socket.deliver('connect');
+    // This is the actual server envelope before a fresh room has accepted its
+    // first board snapshot. Membership is accepted even though state is null.
+    socket.deliver('room:state', { state: null, control: 'fixture-teacher', controlVersion: 1,
+      you: { participantId: 'fixture-teacher', role: 'teacher' }, inkDelivery: { version: 1, durable: true } });
+    await tick();
+    assert.equal(f.child.instanceId, instanceId, 'uninitialized board storage never reloads the retained trainer document');
+    assert.equal(f.child.navigations.length, navigationCount);
+    assert.equal(f.child.messages.filter(item => item.type === 'mathexam:hydrate').length, hydrationCount);
+    assert.deepEqual(f.child.draft, { answer: '59' });
+    assert.notEqual(f.w.document.getElementById('inkSaveStatus').dataset.delivery, 'saved', 'seed remains unconfirmed');
+    const publications = socket.sent.filter(item => item.name === 'board:trainer-state-change');
+    assert.ok(publications.length > 0, 'accepted writer sends the current retained trainer state');
+    assert.ok(publications.every(item => item.payload.roomId === 'fixture-new-2' && item.payload.state.answer === '59'));
+    socket.deliver('room:state', { state: { ...f.snapshot(), control: 'fixture-teacher', controlVersion: 1,
+      inkDelivery: { version: 1, durable: true } }, you: { participantId: 'fixture-teacher', role: 'teacher' } });
+    await tick();
+    assert.equal(f.child.instanceId, instanceId);
+    assert.deepEqual(f.child.draft, { answer: '59' });
+    assert.equal(f.w.document.getElementById('inkSaveStatus').dataset.delivery, 'saved');
+  } finally { f.close(); }
+});
+
 for (const mismatch of ['url', 'generation', 'version']) test(`paused frame metadata cannot resume after ${mismatch} mismatch`, async () => {
   const f = await createBoardFixture({ role: 'teacher' });
   try {

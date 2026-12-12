@@ -34,7 +34,7 @@ function fixture(id) {
   const entry = {trainerId:id,file,trainerVersion:'1.0.0',protocolVersion:1,stateSchemaVersion:1,allowLegacyHtml:false};
   const p = vm.createContext({window:{},location:new URL(origin + '/trainers/trainer-board.html'),URL,TextEncoder,
     frame:{contentWindow:child},state:{trainerUrl:'/' + file + '?from=cabinet&note=%2B+%26#lesson/old'},
-    creatingRoom:false,roomConnectGeneration:0,sheetRoom:null,privateDraftId:'',
+    drawing:false, textDraft:null, pendingHistory:null, creatingRoom:false,roomConnectGeneration:0,sheetRoom:null,privateDraftId:'',
     timer:null,clearTimeout,persistLocalBoard:()=>true,roomStateReceived:true,
     shared:{role:'teacher',server:'https://room.example',roomId:'new-room',connected:true,control:'teacher',me:{participantId:'teacher'},socket:{connected:true}},
     trainerRegistry:{status:'ready',server:'https://room.example',byId:new Map([[id,entry]]),byFile:new Map([[file,entry]])},
@@ -42,6 +42,7 @@ function fixture(id) {
   });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'trainers/board-picker.js'), 'utf8'),p);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'trainers/board-bridge.js'), 'utf8'),p);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'trainers/board-delivery-ui.js'), 'utf8'),p);
   p.MathExamBoard=p.window.MathExamBoard;p.normalizeTrainer=p.window.BoardPicker.normalize;
   vm.runInContext([
     part('const TRAINER_PATH_LIMITS=', 'const trainerRegistry='),
