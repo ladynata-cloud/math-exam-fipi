@@ -60,7 +60,7 @@ def test(b, host, width, blocked):
                 expect(review).to_have_count(0)
                 if i==0:
                     p.get_by_role('button',name='Подсказка',exact=True).click()
-                    expect(p.locator('.hint')).not_to_be_empty()
+                    expect(p.locator('#panel .hint')).not_to_be_empty()
                     if not blocked:
                         p.reload()
                         expect(field).to_have_value(bad)
