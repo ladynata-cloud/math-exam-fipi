@@ -308,22 +308,65 @@
     var preferred={"n11-q1":"func-graph-formula","n11-q2":"func-substitution"}[t.id];
     return available.find(function(f){return f.id===preferred;})||available.find(function(f){return f.mode==="quick";})||available[0]||null;
   }
+  // A generated ID need not match the fixed card even for identical maths.
+  // Filter new single examples only. Saved seeds and mixed routes stay intact.
+  function retryFilter(familyId,origin,current){
+    var fixed=series.taskIndex;
+    function formula(t){return t.prompt.split(/\.(?:\s|$)/,1)[0].replace(/\s/g,"");}
+    if(familyId==="func-graph-formula"){
+      var line=fixed["n11-q1"].visual;
+      var previous=current&&current.familyId===familyId?current.visual:null;
+      return function(t){
+        var v=t.visual;
+        return (v.k!==line.k||v.b!==line.b)&&(!previous||v.k!==previous.k||v.b!==previous.b);
+      };
+    }
+    if(familyId==="func-substitution"){
+      return function(t){return t.prompt!==fixed["n11-q2"].prompt;};
+    }
+    if(familyId==="arith-decimal-plain"){
+      return function(t){
+        return (origin!=="n6-q-decimal"||t.variant==="decimal-divide")&&formula(t)!==formula(fixed["n6-q-decimal"]);
+      };
+    }
+    if(familyId==="arith-fraction-plain"){
+      return function(t){
+        return (origin!=="n6-q-subtract"||(t.variant==="subtract-different-denominators"&&t.answer>0))&&
+          formula(t)!==formula(fixed["n6-q-subtract"]);
+      };
+    }
+    if(familyId==="eq-linear-balance"){
+      return function(t){
+        if(formula(t)===formula(fixed["n9-q-linear"])||formula(t)===formula(fixed["n9-q-fraction"]))return false;
+        if(origin==="n9-q-linear")return t.verification.kind==="linear-equation"&&t.verification.rightA!==0;
+        if(origin==="n9-q-fraction")return t.verification.kind==="constant-denominator-linear";
+        return true;
+      };
+    }
+    return null;
+  }
+  function singleExample(familyId,seed,seen,accept){
+    if(!accept)return series.single(familyId,seed,seen);
+    var excluded=new Set(seen),firstMatch;
+    // Keep an eligible fallback even when every example has already been seen.
+    for(var i=0;i<series.maxSeeds;i++){
+      var t=series.task(familyId,seed+i);
+      if(!accept(t))continue;
+      if(!excluded.has(t.id))return series.single(familyId,t.variantSeed,[]);
+      if(!firstMatch)firstMatch=t;
+    }
+    if(!firstMatch)throw new Error("Missing practice case for "+familyId);
+    var repeat=series.single(familyId,firstMatch.variantSeed,[]);
+    repeat.fresh=false;
+    return repeat;
+  }
   function openVariant(familyId,review,sourceId){
     if(!owns(series.familyIndex,familyId))return;
     var current=task(),key="family:"+familyId;
     if(state.activeRun!==key)rememberContext();
     var seen=seenTasks().concat(current?[current.id]:[]),seed=nextSeed();
-    var next=series.single(familyId,seed,seen);
-    // A fixed card and a generated card can have different IDs but the same line.
-    if(familyId==="func-graph-formula"&&sourceId==="n11-q1"){
-      var source=series.taskIndex[sourceId].visual;
-      for(var i=0;i<1000;i++){
-        var graph=series.materialize(next)[0].visual;
-        if(graph.k!==source.k||graph.b!==source.b)break;
-        seen.push(next.refs[0].taskId);
-        next=series.single(familyId,next.refs[0].seed+1,seen);
-      }
-    }
+    var origin=sourceId||(review&&review.anchorTaskId);
+    var next=singleExample(familyId,seed,seen,retryFilter(familyId,origin,current));
     state.runs[key]=next;
     if(review)state.runs[key].reviewContext=Object.assign({},review);
     state.activeRun=key;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
@@ -1032,7 +1075,10 @@
         var priorRun=state.runs["task:"+b.dataset.task];
         if(priorRun&&priorRun.cursor===1)delete state.taskStates[b.dataset.task];
       }
-      if(action==="open-task")openTask(b.dataset.task);else openVariant(b.dataset.family,null,origin);
+      if(action==="open-task")openTask(b.dataset.task);else {
+        var card=origin||(t&&b.closest(".task")?t.id:null);
+        openVariant(b.dataset.family,null,card);
+      }
       if(origin&&run())run().followUpFor=origin;
       state.feedback=null;render();return;
     }
