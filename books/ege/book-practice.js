@@ -955,6 +955,21 @@
     nav.append(book,lesson);
     const lab = chapter.querySelector('a.lab-link');
     if (lab) nav.append(lab.cloneNode(true));
+    const extraTask = chapter.querySelector('a.second-try');
+    if (extraTask) {
+      const follow = extraTask.cloneNode(true);
+      follow.search = bank ? '?from=b' : '?from=a';
+      const preserveDraft = () => {
+        if (!persistent || drafts.has(prefix + number)) {
+          follow.target = '_blank';
+          follow.rel = 'noopener';
+          follow.search = (bank ? '?from=b' : '?from=a') + '&keep=1';
+        }
+      };
+      preserveDraft();
+      follow.addEventListener('click', preserveDraft);
+      nav.append(follow);
+    }
     wrap.append(form,feed,actions,help,work,nav);
     if (pro && number===13) rootSelection(s,bank,title,nav);
     function rationale() {
