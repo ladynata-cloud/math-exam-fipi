@@ -63,6 +63,7 @@ def check(browser, host, width):
                 choice=answers.nth(index)
                 bb=choice.bounding_box()
                 assert bb['width']>=44 and bb['height']>=44
+                assert choice.evaluate("b => b.scrollWidth <= b.clientWidth"), (level,n,width,key)
                 if n==1:choice.press('Enter')
                 else:choice.click()
                 expect(choice).to_have_attribute('aria-pressed','true')
