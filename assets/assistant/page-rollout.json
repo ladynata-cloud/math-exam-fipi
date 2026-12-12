@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "0f81fc09a77d8c41d70e7aa885c450af2b575846f4108e10d7887e2737bd3c66",
-      "afterSha256": "2669e7831c5b01bb17da7d70e64b8ce8a7799a901bf2980f82c7c7f47c211f4b",
+      "beforeSha256": "3f611eae99b8f085a2f8016b546be3c2e0b1a81fc81207603396b296a88ded0d",
+      "afterSha256": "322b69f3f0b45bb9811fde5b3012e26e46d0acb1bfc07d5492383fffa9a0df1b",
       "placement": "before-head-close",
-      "sourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de"
+      "sourceSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -250,10 +250,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "58249d35625bb9a6db16ab38ccee876c7a7ffdc064d0616e561195fddc7e6acd",
-      "afterSha256": "cbb64abd0b53356b5ff8a91c3f66d7e937b1809f587ae2672055c4ea62cd1088",
+      "beforeSha256": "630a1468912d6847abf28bd535b5fb30c5d55897ffc5605d7e42e4001aa4dd3d",
+      "afterSha256": "2deee774d712e88d919d8a6acdcaa157b14a7d1987eabe00f9eff4ed45fd9ced",
       "placement": "before-head-close",
-      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
+      "sourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -341,10 +341,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "740c8d4171a5c054bce5f095f271aa3cf4f1b7217b7ca7a9e23a3579869a6278",
-      "afterSha256": "9ff43ab78d49579a15af6064897d1b8c94ad3c00027df8226fbe13b8b0ff7d6b",
+      "beforeSha256": "325bc0248867e5296c8f722b4e160253a692dd926f07b96fa13092fb2fc533ec",
+      "afterSha256": "fcddd7652698eb727b252a8d6768bc37892db409a76cd50637e7f4e0a2341563",
       "placement": "before-head-close",
-      "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
+      "sourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -2932,9 +2932,10 @@
       "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
-      "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
-      "afterSha256": "0a501193f728a9cc790aedb032748dbbe7ad8a1deae1bf141921bf74ae937a47",
-      "placement": "before-head-close"
+      "beforeSha256": "536915655b122a9005c433ad58f4c289e38b739ef4aa351aaf38ed8c1a4d8d7a",
+      "afterSha256": "c8e8b32864fd17879ed5fa8744ae3cc8470dfa5f624fe8c644663d581da7b7b8",
+      "placement": "before-head-close",
+      "sourceSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255"
     },
     "trainers/oge-basics/multiplication-division/division-course.html": {
       "beforeSha256": "559813167ab09af875138dd62c266abb4eef8d6e00201350c592d95faf52699e",
@@ -7710,6 +7711,69 @@
       },
       "reason": "Refresh source identity after expanding the college vector practice.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de",
+      "sourceBaseSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0f81fc09a77d8c41d70e7aa885c450af2b575846f4108e10d7887e2737bd3c66",
+        "afterSha256": "2669e7831c5b01bb17da7d70e64b8ce8a7799a901bf2980f82c7c7f47c211f4b",
+        "placement": "before-head-close",
+        "sourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de"
+      },
+      "reason": "Bind the book index to the two new EGE learning links in PR #1029.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-append-zeros.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
+        "afterSha256": "0a501193f728a9cc790aedb032748dbbe7ad8a1deae1bf141921bf74ae937a47",
+        "placement": "before-head-close"
+      },
+      "reason": "Record the published quotient comma fix from main 3d9c4724 blocking #1029. Reversing the single builtQuotient change reproduces the complete previous document.",
+      "bindingScope": "Only the live display on route 24. No changes to course pages, historical editions, global base or navigator includes."
+    },
+    {
+      "previousSourceSha": "82d0b366a08c80078ab08e09362941b40565c160",
+      "sourceBaseSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "58249d35625bb9a6db16ab38ccee876c7a7ffdc064d0616e561195fddc7e6acd",
+        "afterSha256": "cbb64abd0b53356b5ff8a91c3f66d7e937b1809f587ae2672055c4ea62cd1088",
+        "placement": "before-head-close",
+        "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
+      },
+      "reason": "Bind existing EGE school navigation to the chapter practice and visual lesson for its own level.",
+      "bindingScope": "One school entrance. The shared base and navigator pair are unchanged."
+    },
+    {
+      "previousSourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
+      "sourceBaseSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "740c8d4171a5c054bce5f095f271aa3cf4f1b7217b7ca7a9e23a3579869a6278",
+        "afterSha256": "9ff43ab78d49579a15af6064897d1b8c94ad3c00027df8226fbe13b8b0ff7d6b",
+        "placement": "before-head-close",
+        "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
+      },
+      "reason": "Bind existing EGE school navigation to the chapter practice and visual lesson for its own level.",
+      "bindingScope": "One school entrance. The shared base and navigator pair are unchanged."
     }
   ],
   "coverageUpdates": [
