@@ -191,7 +191,7 @@ function normalizeAnswerSet(value,rootList){
   }
   return joined;
 }
-function openAnswer(field,input){
+function openAnswer(field,input,leftProbe=null){
  const rootList=field.excluded!==undefined;
  const normalize=value=>normalizeAnswerSet(value,rootList);
  const actual=normalize(input);
@@ -207,6 +207,14 @@ function openAnswer(field,input){
  const hint=excluded&&actual.some(span=>compare(span.lo,excluded)===0)
   ?'Одна из записанных точек обращает исходный знаменатель в нуль. Подставьте каждый кандидат в исходное уравнение.'
   :field.feedback;
+ if(!correct && Number.isSafeInteger(leftProbe) && !actual.some(span=>span.lo===-Infinity)){
+  const point=parseEndpoint(String(leftProbe),false);
+  const contains=actual.some(span=>{
+   const left=compare(point,span.lo),right=compare(point,span.hi);
+   return (left>0||left===0&&span.left)&&(right<0||right===0&&span.right);
+  });
+  if(!contains)return {recognized:true,correct,hint,leftProbe};
+ }
  return {recognized:true,correct,hint};
 }
 const answerFormats={
