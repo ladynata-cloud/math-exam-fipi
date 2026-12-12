@@ -48,18 +48,24 @@ def tabs(a, b, path):
 def extra(page, path):
     page.goto(path + 'profile-extra.html?m=14')
     get = page.locator
+
+    def jump(n):
+        if get('#jump').is_visible():
+            get('#jump').select_option(str(n))
+        else:
+            get('#modules .module').nth(n-1).click()
     task = get('#task-text').inner_html()
     get('#written-solution').fill('Запись 14')
     get('#hint').click()
-    get('#jump').select_option('19')
+    jump(19)
     get('#written-solution').fill('Запись 19')
-    get('#jump').select_option('14')
+    jump(14)
     expect(get('#written-solution')).to_have_value('Запись 14')
     assert get('#task-text').inner_html() == task
     get('#show-model').click()
     get('[data-grade="2"]').click()
     expect(get('#topic-score')).to_have_text('Попыток 1 · баллов за самостоятельные решения 0')
-    get('#jump').select_option('19')
+    jump(19)
     expect(get('#written-solution')).to_have_value('Запись 19')
 
     def solve_short():
@@ -111,7 +117,15 @@ if __name__ == '__main__':
                 ctx.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error('blocked')}})")
             else:
                 tabs(ctx.new_page(), ctx.new_page(), root)
-            extra(ctx.new_page(), root)
+            for width in (390,1280):
+                with browser.new_context(service_workers='block',locale='ru-RU',
+                                         viewport={'width':width,'height':820}) as work:
+                    work.set_default_timeout(5000)
+                    work.route('**/*', lambda r: r.continue_() if r.request.url.startswith(site + '/') else r.abort())
+                    work.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
+                    if blocked:
+                        work.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error('blocked')}})")
+                    extra(work.new_page(), root)
             assert not errors, errors
             ctx.close()
         browser.close()
