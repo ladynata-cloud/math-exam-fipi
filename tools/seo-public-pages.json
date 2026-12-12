@@ -4,6 +4,8 @@
     "/",
     "/widgets/",
     "/books/",
+    "/books/ege/base.html",
+    "/books/ege/profile.html",
     "/articles/",
     "/articles/pedagogicheskiy-webcoding/",
     "/articles/stroynost-kursa-geometrii/",

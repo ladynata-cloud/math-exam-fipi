@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "0f81fc09a77d8c41d70e7aa885c450af2b575846f4108e10d7887e2737bd3c66",
-      "afterSha256": "2669e7831c5b01bb17da7d70e64b8ce8a7799a901bf2980f82c7c7f47c211f4b",
+      "beforeSha256": "3f611eae99b8f085a2f8016b546be3c2e0b1a81fc81207603396b296a88ded0d",
+      "afterSha256": "322b69f3f0b45bb9811fde5b3012e26e46d0acb1bfc07d5492383fffa9a0df1b",
       "placement": "before-head-close",
-      "sourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de"
+      "sourceSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -7709,6 +7709,22 @@
         "sourceSha": "af8f4206aa7d90b22196b348f1cad9bad8c6c29b"
       },
       "reason": "Refresh source identity after expanding the college vector practice.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de",
+      "sourceBaseSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0f81fc09a77d8c41d70e7aa885c450af2b575846f4108e10d7887e2737bd3c66",
+        "afterSha256": "2669e7831c5b01bb17da7d70e64b8ce8a7799a901bf2980f82c7c7f47c211f4b",
+        "placement": "before-head-close",
+        "sourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de"
+      },
+      "reason": "Bind the book index to the two new EGE learning links in PR #1029.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
     }
   ],
