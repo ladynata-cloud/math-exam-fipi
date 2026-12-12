@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+  "baseSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "939ee8ea836f7396e11beeb4b38b7f9ae2e36a8e6904815e5890ec4ad7f2fac8",
-      "afterSha256": "6f70ca7255c88b1472446b0f7e35448083923c03c3a5062f650899c72ab5f20b",
+      "beforeSha256": "2c11414606cad87bfd930c9a287955e3a08e136ea247d97eb847502924e6e4a0",
+      "afterSha256": "d0a58ed64ac33f234435d82170d983b6e9e54438b24d40e04991e8cf10633648",
       "placement": "before-head-close",
-      "sourceSha": "085e54453f6065155bd460bfd584da018e36899a"
+      "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -3101,10 +3101,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "1d2748f8081cda705449b47995f8eaa3e948ff454456ed1bdc7cf1eefd158b1c",
-      "afterSha256": "2c706b4925b615750427afb88608a566fd86cce37677fccd770773b1412b2ff1",
+      "beforeSha256": "5009dbb875e0dd2e150f04577dfed6256bf12a874b3957707c49799bf62ea38f",
+      "afterSha256": "0b7f35603c5c963598090a781ced4165d0b815ed6e9d44229728c0339900378d",
       "placement": "before-head-close",
-      "sourceSha": "085e54453f6065155bd460bfd584da018e36899a"
+      "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -7870,6 +7870,16 @@
       },
       "reason": "Load the additional practice on points and values of extrema in the advanced EGE course.",
       "bindingScope": "Only this course entry. Global base and navigation includes unchanged."
+    },
+    {
+      "previousBaseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "task": "docs/tasks/OGE_READER_START_20261213.md",
+      "changedPaths": [
+        "books/index.html",
+        "trainers/oge-course/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
