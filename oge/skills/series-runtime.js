@@ -119,11 +119,13 @@
       result.learningMode = family.mode;
       return result;
     }
-    function next(familyId, start, seen, variants) {
+    function next(familyId, start, seen, variants, accept) {
       var excluded = new Set(seen || []),fallback=null;
       for (var offset = 0; offset < MAX_SEEDS; offset++) {
         var candidate = task(familyId, seedValue(start + offset));
         if(variants&&variants.indexOf(candidate.variant)<0)continue;
+        // Exhaustion may relax freshness, never the requested mathematical case.
+        if(accept && !accept(candidate))continue;
         if(!fallback)fallback=candidate;
         if (!excluded.has(candidate.id)) return {task: candidate, fresh: true};
       }
@@ -150,8 +152,8 @@
       return {routeId: route.id, topicId: route.topicId, title: route.title, goal: route.goal,
         refs: refs, cursor: 0, fresh: fresh};
     }
-    function single(familyId, initialSeed, seen) {
-      var family = familyIndex[familyId], result = next(familyId, initialSeed, seen);
+    function single(familyId, initialSeed, seen, accept) {
+      var family = familyIndex[familyId], result = next(familyId, initialSeed, seen, null, accept);
       return {routeId: "family:" + familyId, topicId: family.topicId,
         title: family.title, goal: family.goal, cursor: 0, fresh: result.fresh,
         refs: [{familyId: familyId, seed: result.task.variantSeed, taskId: result.task.id, label: family.title}]};
