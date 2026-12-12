@@ -136,7 +136,7 @@
         </details>
 <p id="pickerInlineError" class="picker-error" role="alert" hidden></p>
   </dialog>
-  <script src="board-picker.js?v=20261212-college-vectors"></script>
+  <script src="board-picker.js?v=20261212-college-exam"></script>
   <script src="../learning/ratio-board-topics.js?v=20261127"></script>
   <script src="board-bridge.js"></script>
   <script src="board-ink.js?v=20261024-writing-1"></script>
@@ -380,6 +380,7 @@
       ['trainers/ege-profile-functions.html', '__profileFunctionsBoard'],
       ['trainers/ege-profile-extrema.html', '__profileExtremaBoard'],
       ['trainers/college-vectors/index.html', 'CollegeVectorsBoard'],
+      ['trainers/college-exam/index.html', 'CollegeExamBoard'],
       ['trainers/vpr-math/index.html', 'VPRBoard']
     ]);
     function prepareProfileTrainerForRoom(url){
@@ -400,7 +401,7 @@
         const snapshot=JSON.parse(JSON.stringify(selected));
         if(!MathExamBoard.validateState(snapshot).ok)return null;
         let selectedUrl;
-        if(file==='trainers/college-vectors/index.html'){
+        if(file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'){
           selectedUrl='/'+file;
         }else if(vpr){
           // Only the public current selection enters the URL. Notes, answers,
@@ -580,8 +581,8 @@
     }
     function requestTrainerState(){if(!canWrite()||!roomStateReceived||trainerRegistry.status!=='ready')return;const entry=mirrorEntryFromUrl(state.trainerUrl);if(!entry)return;if(bridgeSession?.hydrated){postTrainerMessage(bridgeEnvelope('mathexam:request-trainer-state'),bridgeSession.origin);return}if(bridgeSession||readyCandidate){maybeHydrateTrainer();return}if(legacyReceiverLoaded(entry))postTrainerMessage({type:'mathexam:request-trainer-state'})}
     function flushVprControlState(file){
-      // The vectors practicum uses the same guarded, voluntary handoff.
-      const trainer=file==='trainers/college-vectors/index.html'?'college-vectors':'vpr-math';
+      // Both college trainers use the same guarded, voluntary handoff.
+      const trainer=file==='trainers/college-exam/index.html'?'college-exam':file==='trainers/college-vectors/index.html'?'college-vectors':'vpr-math';
       // The SDK debounces edits. Request its current snapshot before voluntarily
       // handing over the turn, so state and control leave on the same socket in
       // that order. No new message type or server authorization is introduced.
@@ -603,7 +604,7 @@
           socket.off('control:changed',controlChanged);socket.off('room:state',roomState);socket.off('room:error',roomError);
           if(vprControlTransfer===pending)vprControlTransfer=null;
           if(refresh)updateControlUi();
-          if(!ok&&pending.flushed)boardMessage(file==='trainers/college-vectors/index.html'?'Дождитесь синхронизации векторов и передайте ход ещё раз.':'Передать ход пока не удалось. Дождитесь синхронизации ВПР и повторите.');
+          if(!ok&&pending.flushed)boardMessage(transferNotice(file));
           resolve(ok);
         }
         function sameRoom(){return shared.connected&&socket.connected&&shared.socket===socket&&shared.roomId===room&&!shared.roomError;}
@@ -651,16 +652,20 @@
       if(vprControlTransfer||!['control:grant','control:release'].includes(eventName))return;
       if(!roomReady()){boardMessage('Передать ход пока не удалось. Дождитесь восстановления связи с комнатой.');return;}
       const file=canonicalTrainerFileFromUrl(state.trainerUrl);
-      if(file==='trainers/vpr-math/index.html'||file==='trainers/college-vectors/index.html'){
+      if(file==='trainers/vpr-math/index.html'||file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'){
         const socket=shared.socket,room=shared.roomId,controller=shared.control,controlVersion=shared.controlVersion;
         const flush=flushVprControlState(file),pending=vprControlTransfer;
         if(!await flush){
-          boardMessage(file==='trainers/college-vectors/index.html'?'Дождитесь синхронизации векторов и передайте ход ещё раз.':'Передать ход пока не удалось. Дождитесь синхронизации ВПР и повторите.');return;
+          boardMessage(transferNotice(file));return;
         }
         if(vprControlTransfer!==pending||!pending.current()||shared.socket!==socket||shared.roomId!==room||shared.control!==controller||shared.controlVersion!==controlVersion){pending.finish(false);return;}
         pending.waitForControl();
       }
       shared.socket.emit(eventName,roomPayload());
+    }
+    function transferNotice(file){
+      if(file==='trainers/college-exam/index.html')return 'Дождитесь синхронизации задания и передайте ход ещё раз.';
+      return file==='trainers/college-vectors/index.html'?'Дождитесь синхронизации векторов и передайте ход ещё раз.':'Передать ход пока не удалось. Дождитесь синхронизации ВПР и повторите.';
     }
     function scheduleLegacyTrainerRequest(){clearTimeout(legacyTrainerTimer);const entry=mirrorEntryFromUrl(state.trainerUrl);if(!canWrite()||!roomStateReceived||!frameLoaded||trainerRegistry.status!=='ready'||!entry?.allowLegacyHtml||bridgeSession||readyCandidate)return;legacyTrainerTimer=setTimeout(()=>{if(!bridgeSession&&!readyCandidate&&trainerRegistry.status==='ready')requestTrainerState()},250)}
     function markBridgeTimedOut(candidate){if(!candidate||readyCandidate!==candidate||bridgeSession?.hydrated)return;candidate.timedOut=true;if(bridgeSession?.bridgeInstanceId===candidate.bridgeInstanceId)bridgeSession.timedOut=true;setMirrorStatus('bridge-timeout')}
