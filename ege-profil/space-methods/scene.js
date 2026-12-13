@@ -188,7 +188,7 @@ function draw(m,view,opts) {
  const active=new Map();
  for(const edge of m.edges)active.set(pairKey(edge),[edge,0]);
  for(const edge of merge('segments'))active.set(pairKey(edge),[edge,1]);
- const arrows=merge('arrows'),drawn=new Set();
+ const arrows=opts.direction||merge('arrows'),drawn=new Set();
  for(const pair of arrows)active.delete(pairKey(pair));
  for(const [[a,b],bold] of active.values())stroke(pick(a),pick(b),bold?green:ink,bold?3.3:1.8,bold?green:'#52727a');
  for(const [a,b] of arrows){
@@ -211,7 +211,7 @@ function draw(m,view,opts) {
  }
  const offsets=placeLabels(refs,lines);
  for(let i=0;i<refs.length;i++){
-  const {p,text,axis}=refs[i],{q,size,half}=offsets[i],checked=!axis&&sel.includes(text);
+  const {p,text,axis}=refs[i],{q,size,half}=offsets[i],checked=!axis&&(sel.includes(text)||!!opts.focus?.includes(text));
   const interactive=opts.interactive&&!axis;
   const color=axis?'#456979':checked?orange:ink;
   const hit=interactive?' role="button" tabindex="0" aria-label="Точка '+esc(text)+'" aria-pressed="'+checked+'" data-me-point="'+esc(text)+'" style="cursor:pointer;outline:none"':'';
