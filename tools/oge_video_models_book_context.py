@@ -7,6 +7,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PINS = json.loads((ROOT / 'tools/fixtures/oge-video-models-native-bytes.json').read_text())
 UPDATES = json.loads((ROOT / 'tools/fixtures/oge-worked-steps-native-bytes.json').read_text())
+HEIGHT_LESSON = json.loads((ROOT / 'tools/fixtures/oge22-height-lesson.json').read_text())
 GRAPH_INTERSECTIONS = json.loads((ROOT / 'tools/fixtures/oge22-intersections-display.json').read_text())
 QUADRILATERAL_ANGLES = json.loads((ROOT / 'tools/fixtures/oge17-right-angles-display.json').read_text())
 LABEL = 'Разобраться на модели'
@@ -97,6 +98,7 @@ def verified_context(record):
         if file == graph_scale['file'] and native.count(graph_scale['after'].encode()) == 1:
             native = native.replace(graph_scale['after'].encode(), graph_scale['before'].encode(), 1)
             native = restore_graph_intersections(file, native)
+            native = restore_display_fragments(file, native, HEIGHT_LESSON)
         native = restore_quadrilateral_angles(file, native)
         if sha(native) != pin['sha256'] or context['nativeSha256'] != pin['sha256']: return None
         if sha(raw) != context['sourceSha256']: return None
