@@ -8,7 +8,7 @@ const registry = require('./printed-2027.json');
 const routes = [...new Set(Object.values(registry).flat())];
 
 function validate(root) {
-  for (const [group, count] of Object.entries({base:21, profile:19, practice:20, workshops:6, previous:119})) {
+  for (const [group, count] of Object.entries({base:21, profile:19, practice:20, workshops:8, previous:119})) {
     assert.equal(new Set(registry[group]).size, count, group);
   }
   for (const route of routes) {
@@ -86,8 +86,15 @@ async function check(page, address) {
   } else if (hash.startsWith('#work19/')) {
     await shown('.condition-text');
     assert.equal(await at('.sub[aria-current=step]').getAttribute('href'), hash);
-    await shown('[data-jump-answer]');
-    action = 'part-c';
+    // The jump is a narrow-screen shortcut. A desktop already shows both columns.
+    const narrow = page.viewportSize().width <= 810;
+    assert.equal(await at('[data-jump-answer]').isVisible(), narrow);
+    if (narrow) await at('[data-jump-answer]').click();
+    await shown('#w19-proof');
+    await shown('#w19-answer');
+    await at('[data-start-steps]').click();
+    await shown('[data-hint]');
+    action = 'workshop-' + hash.split('/').pop();
   } else if (pathname.endsWith('/parameters-18/workshop.html')) {
     await shown('#beginSteps');
     assert.equal(await at('#tryAlone').getAttribute('href'), '#solo/' + hash.slice(1));
