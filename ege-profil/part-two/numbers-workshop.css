@@ -110,3 +110,26 @@
 .w19 .chip.jump{display:none}
 @media(max-width:810px){.w19 .chip.jump{display:inline-flex;margin-top:12px}}
 @media print{.w19 .chip.jump{display:none}}
+.w19 .transfer19{display:block;width:100%;font-size:1.04rem;color:var(--deep);font-weight:740;background:var(--gold);border:1px solid #d9ab54;padding:14px 16px;border-radius:11px;text-align:left;margin:14px 0}
+.w19 .transfer19:hover{background:#ffeac1;color:var(--deep)}
+.w19 .contrast{margin:14px 0;background:#eef6f3;border:1px solid #c8dbd2;border-radius:11px;padding:2px 14px}
+.w19 .contrast[open]{padding-bottom:12px}
+.w19 .pair{padding:13px 0;border-top:1px solid #bfd3ca}
+.w19 .pair:last-child{padding-bottom:2px}
+.w19 .pair .chip{border-color:#afc9bd}
+.w19 [data-own]{margin:0 0 10px;border-top:0;background:#edf7f3;padding:12px;border-radius:11px}
+.w19 .old-draft{white-space:pre-wrap;overflow-wrap:anywhere}
+.w19 .build19{display:grid;gap:6px;border-left:4px solid #318468;padding:3px 10px;margin:12px 0}
+.w19 [data-mark]{font-size:.8rem}
+.w19 [data-mark]:empty{display:none}
+.w19 [data-start-steps],.w19 [data-construct],.w19 [data-reason]{border:1px solid #528478;min-height:45px}
+.w19 .rubric{padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #c8dbd2}
+.w19 .proof textarea{font-size:1.04rem;line-height:1.4}
+.w19 :is(button,.chip,select){max-width:100%;min-width:0;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:810px){
+ .w19 [data-own] textarea{min-height:86px}
+ .w19 .sub{gap:6px;padding-inline:2px}
+ .w19 [data-mark]{max-width:3.4rem}
+ .w19 .tools label{min-width:0}
+ .w19 .tagline{line-height:1.58}
+}

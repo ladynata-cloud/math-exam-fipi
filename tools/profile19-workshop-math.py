@@ -5,6 +5,33 @@ from pathlib import Path
 source = (Path(__file__).resolve().parents[1] / 'ege-profil/part-two/numbers-workshop-data.js').read_text(encoding='utf8')
 tasks = json.loads(source.split('globalThis.Profile19Examples = ', 1)[1].strip().removesuffix(';'))
 assert len(tasks) == len({t['id'] for t in tasks}) == 66
+def check_training():
+    """Do not let the answer to (a) reveal the answer to (b)."""
+    from collections import Counter
+    pairs=Counter((t['parts'][0]['answer'],t['parts'][1]['answer']) for t in tasks
+                  if all(p['answer'] in ('да','нет') for p in t['parts'][:2]))
+    assert sum(pairs.values())==36
+    assert all(6 <= pairs[a,b] <= 12 for a in ('да','нет') for b in ('да','нет')), pairs
+    assert 16 <= pairs['да','да'] + pairs['нет','нет'] <= 20, pairs
+    print('Boolean pairs',dict(pairs))
+    by_id={t['id']:t for t in tasks}
+    # Intermediate answers to the changed questions, including the constructed witnesses.
+    keys={
+        ('A1',1):[132//12,9], ('A2',1):[12,3+4], ('B1',0):[100-1,891//99,9-1],
+        ('B4',0):[100,1500//100%10], ('B5',0):[(42-15)//9,42-28],
+        ('C2',0):[62//13,len([y for y in range(62//13+1) if (62-13*y)%2==0])],
+        ('D3',0):[10-3,7%4], ('D6',0):[2-1,4**5], ('E1',0):[3,9-1,sum(range(1,10))],
+        ('E3',0):[15-1,2**3], ('F2',1):[(36-9*3)//3,6-4], ('F4',0):[4,4],
+        ('G1',1):[12,6*2,522%12], ('G2',1):[195-sum(range(5,36,5)),195-sum(i for i in range(3,34,3) if i%5)],
+        ('G8',0):[0,27%2], ('H2',1):[3-1,5*2+4], ('I3',1):[3,9-1],
+    }
+    for (key,index),values in keys.items():
+        steps=by_id[key]['parts'][index]['steps']
+        assert [s[1] for s in steps]==list(map(str,values)), (key,index)
+    assert sum(len(p['steps']) for t in tasks for p in t['parts'])==539
+    assert all(len(s)==5 and all(x.strip() for x in s) for t in tasks for p in t['parts'] for s in p['steps'])
+
+
 def section(key):
     return [t for t in tasks if (t['id'][0] if t['id'][0]!='G' else ('G1' if int(t['id'][1:])<=4 else 'G2')) == key]
 
@@ -30,12 +57,14 @@ def check_A():
         return [(x,y) for y in range(g,L+1,g) for x in range(g,y,g) if gcd(x,y)==g and lcm(x,y)==L]
     P=pairs(12,2160)
     assert [x//12 for x,y in reversed(P)]==[1,4,5,9]
-    verify(1,any(x==48 for x,y in P),any(x==120 for x,y in P),min(x+y for x,y in P),min(y-x for x,y in pairs(6,504)))
+    assert not any(x==120 for x,y in P) and (108,240) in P
+    verify(1,any(x==48 for x,y in P),any(y-x==132 for x,y in P),min(x+y for x,y in P),min(y-x for x,y in pairs(6,504)))
     def square_cube(a,b,M):
         return [n for n in range(1,M+1) if isqrt(a*n)**2==a*n and round((b*n)**(1/3))**3==b*n]
     P=square_cube(72,12,10**6)
     assert P==[18*t**6 for t in range(1,7)]
-    verify(2,72 in P,18 in P,len(P),len(square_cube(50,4,31249)))
+    assert 18 in P and 12*144==12**3 and 72*144==2**7*3**4
+    verify(2,72 in P,144 in P,len(P),len(square_cube(50,4,31249)))
     def divisors(n):
         return [x for x in range(1,n+1) if n%x==0]
     P=[n for n in range(1,865) if len(divisors(n))==24]
@@ -71,7 +100,7 @@ def check_B():
         r=[]
         def add(*a):r.append(['да' if n is True else 'нет' if n is False else str(n) for n in a])
         d=Counter((ds(n),n-rev(n)) for n in range(100,1000) if n%10)
-        add(d[14,396]>0,d[14,450]>0,d[14,396],d[13,594])
+        add(d[14,891]>0,d[14,450]>0,d[14,396],d[13,594])
         f=defaultdict(list)
         for i in range(100,1000):f[i+ds(i)].append(i)
         assert f[810]==[792,801]
@@ -82,12 +111,14 @@ def check_B():
         add(len(c)>0,any(a%7!=0 or b%7!=0 for a,b in combinations(range(10,100),2) if both(a,b,7)),len(c),min(a*1000+b for a in range(100,1000) for b in range(100,1000) if a!=b and (a*1000+b)%7==0 and (b*1000+a)%7==0 and a%7 and b%7))
         def removed(k):
             return [x for x in range(1000,10000) if x==k*(100*(x//1000)+x%100)]
-        add(bool(removed(8)),bool(removed(7)),len(removed(9)),len(removed(11)))
+        assert not removed(8) and 1500 in removed(15)
+        add(bool(removed(15)),bool(removed(7)),len(removed(9)),len(removed(11)))
         s=[ds(n) for n in range(20000)]
         groups=defaultdict(list)
         for x in range(1000,10000):groups[s[x]].append(x)
         poss={x+y for x in range(1000,10000) for y in groups[42-s[x]]}
-        add(any(s[n]==32 for n in poss),any(s[n]==33 for n in poss),min(n for n in poss if s[n]==24),max(s[x+y] for x in range(100,1000) for y in range(100,1000) if s[x]+s[y]==38))
+        assert not any(s[n]==32 for n in poss) and s[1999]+s[1319]==42 and s[1999+1319]==15
+        add(any(s[n]==15 for n in poss),any(s[n]==33 for n in poss),min(n for n in poss if s[n]==24),max(s[x+y] for x in range(100,1000) for y in range(100,1000) if s[x]+s[y]==38))
         def D(seq): return [int(''.join(p)) for p in permutations(seq) if p[0]!='0']
         d=D('012348')
         add(any(n%99==0 and n//100000==8 and n%10==4 for n in d),sum(n%99==0 for n in d),sum(n%396==0 for n in d),sum(n%396==0 for n in D('012357')))
@@ -147,7 +178,8 @@ def check_C():
      assert set(range(201,201+a))<=r
      return set(range(1,201))-r
     s=miss(8,13,0)
-    check(2,yn(73 not in s),yn(83 not in s),len(s),max(miss(5,12,1)))
+    assert 73 not in s and 63 not in s
+    check(2,yn(62 not in s),yn(83 not in s),len(s),max(miss(5,12,1)))
     def frames(n):return [(x,y) for x in range(2,n+1) for y in range(1,x) if x*x-y*y==n]
     s=frames(360)
     check(3,yn(frames(90)),len(s), min(x for x,y in s if y>=10),len(frames(400)))
@@ -205,7 +237,8 @@ def check_D():
                 red=range(c+2,2*s+1-int(odd),2)
                 if len(blue)>=s and len(red)>=r:yield (s,r)
     pairs=set(caps(4,-40,-30))
-    check(3,[yn((2,8) in pairs),yn(any(sum(x)==48 for x in pairs)),max(map(sum,pairs)),max(map(sum,caps(3,-21,-11,True)))],[[10-2,2*2-2*7],[len(range(-28,1,2)),max(x for x in range(0,48,4) if x*2<=63),len(range(-36,29,4))],[len(range(-36,1,4)),4*(15+10),len(range(-36,33,4)),len(range(-28,37,2))-32]])
+    assert (2,8) in pairs
+    check(3,[yn((3,7) in pairs),yn(any(sum(x)==48 for x in pairs)),max(map(sum,pairs)),max(map(sum,caps(3,-21,-11,True)))],[[10-3,(10-3)%4],[len(range(-28,1,2)),max(x for x in range(0,48,4) if x*2<=63),len(range(-36,29,4))],[len(range(-36,1,4)),4*(15+10),len(range(-36,33,4)),len(range(-28,37,2))-32]])
     def av(x):return [sum(v)/len(v) for v in (x,x[:-1],x[1:-1])]==[20,18,19]
     def num(mult):
         ok=[]
@@ -233,7 +266,9 @@ def check_D():
     assert valid([[1,12,18,19,20],[2,6,14,15,16,17],[3,4,5,7,8,9,10,11,13]],20)
     check(5,[yn(valid([[3]+list(range(18,25)),[1,2]+list(range(4,18))],24)),yn(upper(24)>=5),upper(24),upper(20)],[[300//2,150-sum(range(18,25))],[300//5,sum(range(3,8))],[max(k for k in range(25) if k*(k+1)<=48),sum(range(2,8)),75-69,75-2-sum(range(15,19))]])
     P20=[x for x in partitions(20,2) if len(x)>1]
-    check(6,[yn(any(len(x)==5 and math.prod(x)>1000 for x in P20)),yn(any(math.prod(x)==1000 for x in P20)),max(map(math.prod,P20)),max(map(math.prod,partitions(25,2)))],[[20//5,4**5],[3*(5+2),(2-1)*(2-1)-1],[2*(5-2)-5,9-8,next(i for i in range(3) if (20-2*i)%3==0)]])
+    assert max(math.prod(x) for x in P20 if len(x)==5)==1024
+    assert {x for x in partitions(25,2) if math.prod(x)==8748}=={(2,2)+(3,)*7,(3,)*7+(4,)}
+    check(6,[yn(any(len(x)==5 and math.prod(x)>1024 for x in P20)),yn(any(math.prod(x)==1000 for x in P20)),max(map(math.prod,P20)),max(map(math.prod,partitions(25,2)))],[[3*3-2*4,4**5],[3*(5+2),(2-1)*(2-1)-1],[2*(5-2)-5,9-8,next(i for i in range(3) if (20-2*i)%3==0)]])
     def selections(n):
         def grow(prefix=(),start=1):
             yield prefix
@@ -272,7 +307,8 @@ def check_E():
             reachable={tuple(sorted([v for t,v in enumerate(row) if t not in (i,j)]+[op(row[i],row[j])])) for row in reachable for i,j in combinations(range(k),2)}
         return reachable
     P=merge(9,lambda a,b:a+b-3,2)
-    verify(1,any(a+b-3==20 for a,b in P),any(a==b for a,b in P),len({a for a,b in P}),max(b for a,b in merge(8,lambda a,b:a+b-4,2)))
+    assert {a+b-3 for a,b in P}=={21}
+    verify(1,any(a+b-3==21 for a,b in P),any(a==b for a,b in P),len({a for a,b in P}),max(b for a,b in merge(8,lambda a,b:a+b-4,2)))
     assert {a for a,b in P}==set(range(13))
     def lamps(n,ring):
         result={}
@@ -286,7 +322,8 @@ def check_E():
     states=[{1}]
     for _ in range(10): states.append({v for a in states[-1] for v in [a+1,2*a]})
     all7=set.union(*states[:8])
-    verify(3,15 in states[6],51 in all7,len(all7),next(i for i,x in enumerate(states) if 47 in x))
+    assert 15 in states[6] and max(states[3])==8
+    verify(3,15 in states[5],51 in all7,len(all7),next(i for i,x in enumerate(states) if 47 in x))
     @cache
     def play(row):
         lengths=set()
@@ -308,6 +345,9 @@ def check_E():
     verify(5,7 not in R[14],12 not in R[33],len(R[2027]-{0}),bool(game(45,5)[45]-{0}))
     def fires(n,ring=False):
         return sum(not any(x[i-1] and x[i] for i in range(1-int(ring),n)) for x in product([0,1],repeat=n))
+    u=[0,1]
+    for _ in range(12):u.append(u[-1]+u[-2])
+    assert all(fires(n)==u[n+2] for n in range(1,12))
     verify(6,fires(3),fires(6),fires(8,True),fires(10,True))
     M=lambda a,b:a*b+a+b
     P=merge(7,M,2)
@@ -363,7 +403,14 @@ def check_F():
         assert k%2==1
         assert all(sum((j-i)%k in range(1,k//2+1) for j in range(k))+n-k==x for i in range(k))
         return k
-    check(2,(4,)*9 in t,any(set(x)<={3,5} for x in t),max(s.count(6) for s in t),tournament_bound(12,8))
+    assert not any(set(x)<={3,5} for x in t)
+    games={(i,(i+d)%9) for i in range(9) for d in range(1,5)}
+    for i in (0,3,6):
+        for j in ((i-1)%9,(i-2)%9):
+            games.remove((j,i))
+            games.add((i,j))
+    assert len({frozenset(g) for g in games})==36 and sorted(Counter(i for i,j in games).values())==[3]*6+[6]*3
+    check(2,(4,)*9 in t,any(set(x)<={3,6} for x in t),max(s.count(6) for s in t),tournament_bound(12,8))
     def triples(n,k):
         ans=set()
         for cuts in combinations(range(1,n),k-1):
@@ -379,7 +426,10 @@ def check_F():
         assert comb(n,2)*(actual-1)<comb(n//2,2)*len(columns)
         return actual
     rows=[[1]*4+[0]*4]*3+[[0]*4+[1]*4]*3
-    check(4,all(sum(r)==4 for r in rows) and all(sum(c)==3 for c in zip(*rows)),8*comb(3,2)%comb(6,2)==0,matrix(6),matrix(8))
+    assert all(sum(r)==4 for r in rows) and all(sum(c)==3 for c in zip(*rows))
+    # Check every possible common row. Four ones would already exceed the column sum.
+    same4=any(all(4*x<=3 for x in row) for row in product((0,1),repeat=8) if sum(row)==4)
+    check(4,same4,8*comb(3,2)%comb(6,2)==0,matrix(6),matrix(8))
     def ap(n,d):
         return [(a,k) for a in range(1,n) for k in range(2,n+1) if sum(range(a,a+k*d,d))==n]
     s=ap(180,1)
@@ -438,7 +488,8 @@ def check_G1():
                 P=(a,*xs,b)
                 if sum(P)<=cap and means(P,u,v):yield sum(P)
     P=(48,60,84,96,108,120)
-    check(1,any((17+t)%4==(35+t)%4==0 for t in range(4)),means(P,3,4) and sum(P)==516 and 2*P[-1]==5*P[0],min(minimal(3,4,2,5,6,420)),min(minimal(2,3,3,7,5,150)))
+    assert means(P,3,4) and sum(P)==516 and 2*P[-1]==5*P[0]
+    check(1,any((17+t)%4==(35+t)%4==0 for t in range(4)),522 in set(minimal(3,4,2,5,6,522)),min(minimal(3,4,2,5,6,420)),min(minimal(2,3,3,7,5,150)))
     # Dynamic programming on distinct allowed values, each assigned no colour or one compatible colour.
     def cards(a,b,cap):
         D={(0,0):0}
@@ -452,7 +503,11 @@ def check_G1():
         return sum(R)==sum(B)==k and len(set(R+B))==len(R+B) and all(r%3==0 for r in R) and all(b%5==0 for b in B)
     D=cards(3,5,210)
     assert valid([3,6,9,12,15,18,21,24,27,33,42],[5,10,20,25,30,35,40,45],210)
-    check(2,valid([3,6,9,12,15,18,27],[5,10,20,25,30],90),D[195]>=19,max(D.values()),cards(2,3,60)[60])
+    assert D[195]==18
+    red=[3,6,9,12,18,21,24,27,33,42]
+    blue=[5,10,15,20,25,30,35,55]
+    assert len(red)+len(blue)==18 and valid(red,blue,195)
+    check(2,valid([3,6,9,12,15,18,27],[5,10,20,25,30],90),D[195]==18,max(D.values()),cards(2,3,60)[60])
     def boards(k,lo,hi):
         def extend(P,start):
             if len(P)==k:
@@ -506,7 +561,8 @@ def check_G2():
       for y in range(x,isqrt((s-x*x)//2)+1):
        z=isqrt(s-x*x-y*y)
        if x*x+y*y+z*z==s: yield (x,y,z)
-    check(8,yn(len(list(tri(27)))>=2),yn(any(sum(t)%5==0 for t in tri(27*4**10))),sum(sum(t)<=2026 for i in range(9) for t in tri(27*4**i)),len(list(tri(54*4**6))))
+    assert set(tri(27))=={(1,1,5),(3,3,3)}
+    check(8,yn(any(sum(t)==8 for t in tri(27))),yn(any(sum(t)%5==0 for t in tri(27*4**10))),sum(sum(t)<=2026 for i in range(9) for t in tri(27*4**i)),len(list(tri(54*4**6))))
     assert 27*4**9>2026**2
 
 
@@ -530,7 +586,9 @@ def check_H():
     assert len({n+m for n,m,x in t})==1 and (3,5,13) in t
     check(1,[yn((20,6,66) in schools),yn(any(n==m for n,m,x in schools)),max(x for n,m,x in schools if (85*n+52*m)%(n+m)==0),sum(t[0][:2])],[[20*85-19*86,7*54-6*52],[86,54-52,32%3],[min(n+m for n,m,x in schools),33*32,min(n for n in range(17,118)if 1056%n==0),32-22]])
     pairs=[(n,m,2*n//5,3*m//4)for n in range(5,101,5)for m in range(4,101-n,4)]
-    check(2,[yn(any(g==h for n,m,g,h in pairs)),yn(any(n+m==50 and g+h==25 for n,m,g,h in pairs)),max(n for n,m,g,h in pairs if 2*(g+h)>n+m),max(m for n in range(3,81,3)for m in range(5,81-n,5) if 2*(n//3+4*m//5)<n+m)],[[6,6*5//2],[3-1,5*2+4],[14//2+1,5*14+4*8,13//2+1]])
+    assert not any(n+m==50 and g+h==25 for n,m,g,h in pairs)
+    assert (40,16,16,12) in pairs
+    check(2,[yn(any(g==h for n,m,g,h in pairs)),yn(any(n+m==56 and g+h==28 for n,m,g,h in pairs)),max(n for n,m,g,h in pairs if 2*(g+h)>n+m),max(m for n in range(3,81,3)for m in range(5,81-n,5) if 2*(n//3+4*m//5)<n+m)],[[6,6*5//2],[3-1,5*2+4],[14//2+1,5*14+4*8,13//2+1]])
     def packing(heavy,cap,a,b,c,block=False):
         bins=[(i,j,k)for i in range(2)for j in range(3)for k in range(4)if 0<i*heavy+j*4+k*3<=cap and not (block and i*k)]
         @lru_cache(None)
@@ -585,7 +643,8 @@ def check_I():
         ps=[n for n in range(10000,100000) if p(n)==7776]
         add(any(p(n)==7776 for n in range(1000,10000)),min(ps),len(ps),next(n for n in range(100000,1000000) if p(n)==62208))
         sums={n:Fraction(3*n+3,s(n)+s(n+1)+s(n+2)) for n in range(10,98)}
-        add(any(v==4 and n//10!=(n+2)//10 for n,v in sums.items()),10 in sums.values(),sum(v==7 for v in sums.values()),sum(v==5 for v in sums.values()))
+        assert 10 not in sums.values() and sums[80]==9
+        add(any(v==4 and n//10!=(n+2)//10 for n,v in sums.items()),any(v==9 and n//10==(n+2)//10 for n,v in sums.items()),sum(v==7 for v in sums.values()),sum(v==5 for v in sums.values()))
         assert [n+1 for n,v in sums.items() if v==7]==[21,42,63,70,84]
         add(any(chain(n)[0]>=4 for n in range(1000,10000)),min(n for n in range(1000,10000) if chain(n)==(3,2)),sum(chain(n)==(3,1) for n in range(1000,10000)),sum(chain(n)==(3,3) for n in range(10000,100000)))
         return arr
@@ -720,6 +779,7 @@ def check_K():
 
 
 if __name__ == '__main__':
+    check_training()
     check_A()
     check_B()
     check_C()

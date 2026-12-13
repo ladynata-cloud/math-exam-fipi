@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "7c105015a913cf401a4ce5a4241ee12efa81a3f0a880d58e42594df812da99ab",
-      "afterSha256": "dfe8f3e465e8b314ca242e7d00cc4ab49e470841c4cb8276218ab7e6b5d23fe6",
+      "beforeSha256": "1ca10194055a9a4d37a259fa6ca1b02089487b9a92d566120597a27a77833323",
+      "afterSha256": "60853536cca24408b43dcddf2dd20d3ea850b8dd9e79bd8e1f1dc0b849be5633",
       "placement": "before-head-close",
-      "sourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f"
+      "sourceSha": "12246fc44f564959579005a6a1c1334bfefafcd0"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -8007,6 +8007,21 @@
         "placement": "before-head-close"
       },
       "reason": "Profile 18 workshop entry and course navigation.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "sourceBaseSha": "12246fc44f564959579005a6a1c1334bfefafcd0",
+      "task": "docs/tasks/PROFILE_18_19_SEARCH_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7c105015a913cf401a4ce5a4241ee12efa81a3f0a880d58e42594df812da99ab",
+        "afterSha256": "dfe8f3e465e8b314ca242e7d00cc4ab49e470841c4cb8276218ab7e6b5d23fe6",
+        "placement": "before-head-close"
+      },
+      "reason": "Load independent practice and construction exercises for profile 19.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
