@@ -138,6 +138,75 @@ async function journey(page, url) {
   assert.equal(await readLegacy(), saved, 'School practice preserves the previous written task, attempts and credit');
 }
 
+async function repairAndIndependentSet(page, url) {
+  const step = '#fipi/2027/13/school/interval';
+  await page.goto(url + step);
+  const answer = page.locator('[data-school-answer]');
+  const feedback = page.locator('[data-school-feedback]');
+  for (const [response, target] of [
+    ['π', '#fipi/2027/13/school/coordinates'],
+    ['−π/6', '#fipi/2027/13/school/turns'],
+    ['7π/6; 11π/6', '#lesson/p14-circle-selection/model']
+  ]) {
+    await answer.fill(response);
+    await page.locator('[data-school-check]').click();
+    const repair = feedback.locator('a');
+    assert.equal(await repair.getAttribute('href'), target);
+    await repair.click();
+    await page.waitForURL(url + target);
+    await page.goBack();
+    assert.equal(await answer.inputValue(), response);
+  }
+  await answer.fill('19π/6; 11π/6; 7π/6');
+  await page.locator('[data-school-check]').click();
+  assert.match(await feedback.innerText(), /^Верно/);
+  assert.equal(await feedback.locator('a').count(), 0);
+
+  await page.goto(url + '#task/p16-repeated-root-4/independent');
+  const field = page.locator('#final-0');
+  await field.waitFor();
+  assert.equal(await page.locator('[data-final]').count(), 1);
+  await field.fill('(-∞; -4] ∪ (1; ∞)');
+  await page.locator('#final-form button[type=submit]').click();
+  await page.locator('#feedback.error').waitFor();
+  assert.equal(await page.locator('#completion').count(), 0);
+  await page.reload();
+  assert.equal(await field.inputValue(), '(-∞; -4] ∪ (1; ∞)');
+  await field.fill('{−1} ∪ (1; ∞) ∪ (−∞; −4]');
+  await page.locator('#final-form button[type=submit]').click();
+  await page.locator('#completion').waitFor();
+  await page.goto(url + '#task/p16-repeated-root-5/independent');
+  await field.fill('{4} ∪ (7; ∞)');
+  await page.locator('#final-form button[type=submit]').click();
+  const probe = page.getByRole('button', { name: 'Проверить один промежуток на числовом примере' });
+  await probe.waitFor();
+  const readSet = () => page.evaluate(() => ProfilePartTwoApp.store.read('p16-repeated-root-5'));
+  assert.equal((await readSet()).helped, false);
+  await probe.click();
+  const example = page.locator('#feedback fieldset');
+  await example.waitFor();
+  assert.match(await example.innerText(), /x = 1/);
+  await example.getByRole('button', { name: 'Дробь отрицательна' }).click();
+  assert.match(await example.getByRole('status').innerText(), /знаменателя/);
+  await example.getByRole('button', { name: 'Дробь положительна' }).click();
+  assert.match(await example.getByRole('status').innerText(), /Верно/);
+  assert.equal((await readSet()).helped, true);
+  await page.reload();
+  await field.fill('(-∞; 2] ∪ {4} ∪ (7; ∞)');
+  await page.locator('#final-form button[type=submit]').click();
+  await page.locator('#completion').waitFor();
+  assert.equal((await readSet()).independent, false);
+
+  await page.goto(url + '#task/p14-circle-selection-7/independent/trig-exam');
+  await page.locator('#request-help').click();
+  await page.locator('#equation-next-hint').click();
+  await page.getByText(/Закрасьте левый конец, а правый выколите/).waitFor();
+  assert.equal(await page.evaluate(() => ProfilePartTwoApp.store.read('p14-circle-selection-7').helped), true);
+  await page.goto(url + '#task/p16-repeated-root-1/guided');
+  await page.getByRole('heading', { name: 'Решение по шагам' }).waitFor();
+  assert.equal(await page.locator('[data-final]').count(), 3);
+}
+
 test('№13 school route, independent practice and earlier saved work on web, standalone HTML and extracted ZIP', {
   skip: !(process.env.CI || process.env.SCHOOL_ROUTE_BROWSER === '1') && 'set SCHOOL_ROUTE_BROWSER=1 for Chromium',
   timeout: 240000
@@ -167,6 +236,7 @@ test('№13 school route, independent practice and earlier saved work on web, st
         page.on('pageerror', error => errors.push(error.message));
         page.on('request', req => { if (offline && /^https?:/.test(req.url())) remote.push(req.url()); });
         await journey(page, url);
+        if (!offline) await repairAndIndependentSet(page, url);
         assert.deepEqual(errors, []);
         assert.deepEqual(remote, [], 'the entire offline route runs without network requests');
       } finally { await context.close(); }
