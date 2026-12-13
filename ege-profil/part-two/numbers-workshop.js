@@ -112,7 +112,7 @@ root.addEventListener?.('math-constructed',e=>{
  const node=document.querySelector('.w19 [data-built="'+t.id+'"]');
  if(node)node.textContent='Пример проверен. Почему улучшить границу нельзя?';
 });
-const checkpointCount=(t,i,r)=>r.solved&&normalize(r.answer,item(t,i).answer)===item(t,i).answer&&r.draft.trim()&&checks(t,i).every((_,idx)=>r.checks[idx])?1:0;
+const checkpointCount=(t,i,r)=>r.solved&&normalize(r.answer,item(t,i).answer)===item(t,i).answer&&(r.draft.trim()||r.paper)&&checks(t,i).every((_,idx)=>r.checks[idx])?1:0;
 const waitPeriod=3*86400000;
 const againKey='late';
 function repeatLink(t){
@@ -127,6 +127,7 @@ function record(t,i){
  return {step:Number.isInteger(a?.step)&&a.step>=0&&a.step<=count?a.step:0,
   answer:typeof a?.answer==='string'?a.answer.slice(0,100):'', draft:typeof a?.draft==='string'?a.draft.slice(0,6000):'',
   value:typeof a?.value==='string'?a.value.slice(0,100):'',help:!!a?.help, seen:!!a?.seen, miss:!!a?.miss,solved:['solo','guide','retry'].includes(a?.solved)?a.solved:'',
+  teacher:Number.isFinite(a?.teacher)?a.teacher:0,paper:a?.paper===true,
   rubric:2,checks:a?.rubric===2&&Array.isArray(a?.checks)?a.checks.slice(0,3).map(Boolean):[], stamp:Number.isFinite(a?.stamp)?a.stamp:0};
 }
 const save=(t,i,r)=>write(keyFor(t,i),r);
@@ -138,7 +139,7 @@ function progress(t){
  const due=delayed&&!late.solved;
  const reviewed=main.reduce((s,r,i)=>s+checkpointCount(t,i,r),0);
  const pending=main.findIndex((r,i)=>r.solved&&!checkpointCount(t,i,r));
- return {n,began,due,pending,delayed,late:late.solved,reviewed,example:constructed(t),repeat:!!all[3].solved||!!late.solved,retry:main.filter(a=>a.solved==='retry').length,solo:main.filter(a=>a.solved==='solo').length,
+ return {n,began,due,pending,teacher:main.filter(a=>a.teacher).length,delayed,late:late.solved,reviewed,example:constructed(t),repeat:!!all[3].solved||!!late.solved,retry:main.filter(a=>a.solved==='retry').length,solo:main.filter(a=>a.solved==='solo').length,
   next:n===3?3:main.findIndex(a=>!a.solved)};
 }
 function choose(pool){
@@ -205,7 +206,7 @@ function catalogue(el){
    return `<details class="tile" ${words.length||pool.length<tasks.length?'open':''}><summary><span class="num"><b>${String(k+1).padStart(2,'0')}</b> ${num} из ${ts.length} <i aria-hidden="true">＋</i></span><strong>${title}</strong><small>${desc}</small></summary>
    ${ts.sort((a,b)=>a.level-b.level).map(t=>{
     const r=info.get(t.id),part=status.value==='model'?2:status.value==='proof'?r.pending:r.n===3?0:r.next;
-    return `<div class="row"><a href="${url(t,'learn',part)}">№${number(t)} · ${esc(t.title)}<small>${levels[t.level]} · ответы ${r.n}/3 · сверка ${r.reviewed}/3</small></a><div class="line">${pill(url(t,'learn',part),'По шагам')}${pill(url(t,'solo',part),'Самостоятельно')}</div></div>`;
+    return `<div class="row"><a href="${url(t,'learn',part)}">№${number(t)} · ${esc(t.title)}<small>${levels[t.level]} · ответы ${r.n}/3 · сверка ${r.reviewed}/3${r.teacher?" · с учителем "+r.teacher+"/3":""}</small></a><div class="line">${pill(url(t,'learn',part),'По шагам')}${pill(url(t,'solo',part),'Самостоятельно')}</div></div>`;
    }).join('')}</details>`;
   }).join('');
   el.querySelector('.print-only').innerHTML=pool.map(t=>printQuestion(t,0)).join('');
@@ -439,6 +440,10 @@ function exercise(el,t,mode,i){
    ${!first?draft:''}
    ${isDone||show?`<details class="rubric" open><summary>Сверь доказательство</summary>
    <div class="checks">${opts.map((s,k)=>'<label><input type="checkbox" data-check="'+k+'" '+(r.checks[k]?'checked':'')+'>'+esc(s)+'</label>').join('')}</div>
+   <div class="checks">
+    <label><input type="checkbox" data-paper ${r.paper?'checked':''}> Доказательство записано в тетради</label>
+    <label><input type="checkbox" data-teacher ${r.teacher?'checked':''}> Преподаватель прочитал решение <span data-date></span></label>
+   </div>
    <p class="mut" role="status" data-reviewed></p></details>`:'<p class="mut">Автоматически проверяется ответ. Обоснование обсуди с преподавателем.</p>'}
    ${(isDone||show)&&i>=2?compareMethods(t):''}
    ${i>=2?transferButton():''}
@@ -456,21 +461,27 @@ function exercise(el,t,mode,i){
   if(why)why.onclick=()=>{helped();showStatus();body.querySelector('[data-reason-text]').hidden=false;why.hidden=true;};
   function showReview(){
    const note=body.querySelector('[data-reviewed]');
-   if(note)note.textContent=(checkpointCount(t,i,r)?'Сверка отмечена тобой. ':!r.draft.trim()?'Если решаешь на бумаге, запиши здесь хотя бы ключевой довод. ':'')+'Оценку доказательства обсуди с преподавателем.';
+   const date=body.querySelector('[data-date]');
+   if(date)date.textContent=r.teacher?' · '+new Date(r.teacher).toLocaleDateString('ru-RU'):'';
+   if(note)note.textContent=(checkpointCount(t,i,r)?'Сверка отмечена тобой. ':!(r.draft.trim()||r.paper)?'Можно отметить решение в тетради или записать довод здесь. ':'')+'Отметки ставишь ты. Они остаются в этом браузере.';
   }
   showReview();
+  const paper=body.querySelector('[data-paper]'),teacher=body.querySelector('[data-teacher]');
+  if(paper)paper.onchange=()=>{r.paper=paper.checked;stash();showReview();};
+  if(teacher)teacher.onchange=()=>{r.teacher=teacher.checked?Date.now():0;stash();showReview();};
   const form=body.querySelector('form'),input=body.querySelector('input[name="answer"]'),feedback=body.querySelector('[data-note]');
   const proof=body.querySelector('textarea');
   const update=()=>{
    r[field]=input.value;
    if(!learning&&r.solved&&normalize(input.value,p.answer)!==p.answer){
-    r.checks=[];body.querySelector('.rubric')?.remove();
+    r.teacher=0;r.paper=false;r.checks=[];body.querySelector('.rubric')?.remove();
    }
    diagnosis='';body.querySelector('[data-reason]')?.remove();body.querySelector('[data-reason-text]')?.remove();stash();feedback.textContent='';feedback.className='';body.querySelector('[data-confirmed]')?.remove();
   };
   input.oninput=update;
   if(conflict)warn();
   proof.oninput=()=>{
+   if(r.draft!==proof.value&&r.teacher){r.teacher=0;if(teacher)teacher.checked=false;}
    r.draft=proof.value;
    if(r.checks.some(Boolean)){
     r.checks=[];body.querySelectorAll('[data-check]').forEach(box=>{box.checked=false;});

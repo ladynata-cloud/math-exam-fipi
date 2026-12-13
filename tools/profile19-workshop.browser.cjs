@@ -153,10 +153,18 @@ async function test(browser,file,width){
    open('A6','solo',0);send('14');
    expect(get('.checks').textContent.includes('взаимно просты'),'gcd');
    expect(!get('[data-reviewed]').textContent.includes('отмечена'),'no empty proof credit');
+   main.querySelectorAll('.w19 [data-check]').forEach(box=>box.click());
+   expect(!get('[data-reviewed]').textContent.includes('отмечена'),'need paper or draft');
+   get('[data-paper]').click();
+   expect(get('[data-reviewed]').textContent.includes('отмечена'),'paper accepted with self review');
+   get('[data-teacher]').click();open('A6','solo',0);
+   expect(get('[data-date]').textContent&&get('[data-paper]').checked,'discussion date and paper persisted');
+   get('[data-paper]').click();
    get('textarea').value='154 = 14 · 11, 84 = 14 · 6, НОД(11,6) = 1.';
    get('textarea').dispatchEvent(new Event('input'));
    main.querySelectorAll('.w19 [data-check]').forEach(box=>box.click());
    expect(get('[data-reviewed]').textContent.includes('отмечена'),'explicit self review');
+   expect(!get('[data-teacher]').checked,'discussion must be marked separately after editing');
    for(const [id,i] of [['D5',2],['F4',2],['E7',1],['E7',2]]){
     open(id,'learn',i);get('[data-construct]').click();
     const model=document.querySelector('dialog[data-construction="'+id+'"]');

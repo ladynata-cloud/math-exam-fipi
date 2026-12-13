@@ -35,12 +35,12 @@ const due=t=>{const r=stats(t);return r.retry||r.due>0&&r.due<=Date.now();};
 function status(t){
  const r=stats(t);
  if(due(t))return r.retry?'Разобрать ещё раз':'Пора повторить';
- if(r.exam||r.guided)return [r.guided?'Шаги ✓':'',r.exam?'Итоговый ответ ✓':'',r.reflected?'Самопроверка ✓':''].filter(Boolean).join(' · ');
+ if(r.exam||r.guided)return [r.guided?'Шаги ✓':'',r.exam?'Итоговый ответ ✓':'',r.reflected?'Самопроверка ✓':'',readDraft(t,true).teacher||readDraft(t,false).teacher?'Обсудили с учителем':''].filter(Boolean).join(' · ');
  return get('work.'+t.id)||get('exam.'+t.id)?'Продолжить':'Начать';
 }
 function readDraft(t,exam){
  const r=get((exam?'exam.':'work.')+t.id)||{};
- return {plan:text(r.plan,1400),signal:r.signal===true,
+ return {teacher:limit(r.teacher,9e15),plan:text(r.plan,1400),signal:r.signal===true,
   begun:r.begun===true||limit(r.i,t.steps.length-1)>0||r.checked===true||r.shown===true||r.hint===1||limit(r.tries)>0||Boolean(text(r.value)),
   i:exam?0:limit(r.i,t.steps.length-1),done:r.done===true,help:r.help===true,
   hint:limit(r.hint,2),errors:limit(r.errors),tries:limit(r.tries),value:text(r.value),note:text(r.note,6000),
@@ -240,7 +240,7 @@ function exercise(t,exam,repeat){
  function restart(){
   // Ученик может вернуться к предыдущей записи, даже если повтор начат по расписанию.
   if(d.plan||d.note)set('previous.'+key,{plan:d.plan,note:d.note});
-  d={...d,plan:'',signal:false,begun:false,i:0,checked:false,shown:false,errors:0,tries:0,value:'',done:false,help:false,hint:0,flags:[],note:''};
+  d={...d,teacher:0,plan:'',signal:false,begun:false,i:0,checked:false,shown:false,errors:0,tries:0,value:'',done:false,help:false,hint:0,flags:[],note:''};
   save();
  }
  if(repeat&&d.done)restart();
@@ -300,7 +300,17 @@ function exercise(t,exam,repeat){
   return `${planLine()}<label for="note"><strong>Моё обоснование</strong></label>
   <textarea id="note" maxlength="6000" placeholder="Можно писать здесь или в тетради.">${escape(d.note)}</textarea>`;
  }
- function noteEvents(){if($('note'))$('note').oninput=()=>{d.note=$('note').value;save();};}
+ function noteEvents(){if($('note'))$('note').oninput=()=>{
+  d.note=$('note').value;
+  if(d.teacher||d.flags.some(Boolean)){
+   d.teacher=0;d.flags=[false,false,false,false];
+   main.querySelectorAll('[data-flag],#teacher18').forEach(el=>el.checked=false);
+   if($('date18'))$('date18').textContent='';
+   if($('proof'))$('proof').textContent='Запись изменилась. Сверь новую версию.';
+   saveResult(t,{reflected:readDraft(t,!exam).flags.every(Boolean)});
+  }
+  save();
+ };}
  function wrap(){
   if(d.done){finish();return;}
   if(!exam&&!d.begun){firstMove();return;}
@@ -439,6 +449,8 @@ function exercise(t,exam,repeat){
     </details>
     ${checks.map((s,i)=>`<label><input type="checkbox" data-flag="${i}" ${d.flags[i]?'checked':''}>${math(s)}</label>`).join('')}
     <p id="proof" class="muted" role="status"></p>
+    <label><input type="checkbox" id="teacher18" ${d.teacher?'checked':''}> Преподаватель прочитал моё решение <span id="date18"></span></label>
+    <small>Отметь после обсуждения на уроке. Запись останется в этом браузере.</small>
     <details class="box" id="sample"><summary>Образец решения по шагам</summary>${steps(t,ts.length)}</details>
     <details class="box" id="alternative"><summary>${compare[t.id]?'Сравнить два способа':'Другой ход или проверка'}</summary>
      ${compare[t.id]?`<p><strong>${math(t.method)}.</strong> ${math(compare[t.id])}</p>`:''}
@@ -450,6 +462,8 @@ function exercise(t,exam,repeat){
   noteEvents();
   const count=()=>{$('proof').textContent=`Самопроверка · отмечено ${d.flags.filter(Boolean).length} из 4. ${d.flags.filter(Boolean).length===4?'Сверь запись с образцом.':'Дополни пропущенные обоснования.'}`;};
   count();
+  const date=()=>$('date18').textContent=d.teacher?' · '+new Date(d.teacher).toLocaleDateString('ru-RU'):'';
+  date();$('teacher18').onchange=()=>{d.teacher=$('teacher18').checked?Date.now():0;save();date();};
   main.querySelectorAll('[data-flag]').forEach(b=>b.onchange=()=>{
    d.flags[+b.dataset.flag]=b.checked;save();count();
    const other=readDraft(t,!exam);

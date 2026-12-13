@@ -43,6 +43,12 @@ for (const n of [18,19]) {
     q('#hint').click();assert.equal(q('#clue').textContent,t.hint);
     q('#hint').click();assert(q('#clue').textContent.includes(t.deeper));
     q('#walk').click();
+    const levels={P02:[2,2,1],P03:[2,3,2],P05:[1,2,1],P06:[7,5,3,1]}[id];
+    if(levels) levels.forEach((count,k)=>{
+      q('[data-stop="'+k+'"]').click();
+      assert.equal(q('[data-count]').textContent,String(count));
+      assert(!/NaN|Infinity|undefined/.test(q('#experiment svg').innerHTML));
+    });
     for (const [question,key,hint,why] of t.steps) {
       assert.equal(q('#partForm label').textContent,question);
       input('part','-987654');assert(q('#partForm [role=status]').textContent.includes(hint));
@@ -53,9 +59,9 @@ for (const n of [18,19]) {
     assert.match(q('#confirmed').textContent,/с опорой/);
     assert(q('#other').textContent.includes(t.other));
     assert.equal(ui.querySelectorAll('[data-flag]').length,t.checks.length);
-    q('[data-flag]').click();
+    q('[data-flag]').click();q('#teacher').click();
     q('#menu').click();q('[data-pick="'+id+'"]').click();
-    assert(q('[data-flag]').checked);
+    assert(q('[data-flag]').checked&&q('#teacher').checked&&q('#discussed').textContent);
     q('#again').click();q('#reset').click();
     assert.equal(q('#plan').value,'');assert(!q('#sample'));
     input('result',t.answer);assert.match(q('#confirmed').textContent,/самостоятельно/);

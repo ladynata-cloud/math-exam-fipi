@@ -78,7 +78,10 @@
   if(t.id==='alg9')assert.ok(['alg7','fun8'].includes(target));
   clickTransfer(t.id);
   boxes.forEach(b=>b.click());assert.match($('proof').textContent,/4 из 4/);
+  $('teacher18').click();
   set('note','Моё обоснование '+t.id);
+  assert.ok(boxes.every(b=>!b.checked)&&!$('teacher18').checked);
+  boxes.forEach(b=>b.click()); assert.match($('proof').textContent,/4 из 4/);
   goto('solo/'+t.id);
   assert.equal(d.querySelectorAll('.pl-report,.lines,#hint,#why').length,0);
   if(t.id==='start'){enter('x=4');assert.ok($('entry'));}
@@ -88,6 +91,9 @@
   assert.equal($('note').value,'');
   enter(t.answer);assert.ok($('again'),t.id);
   assert.match($('proof').textContent,/0 из 4/);
+  assert.equal($('teacher18').checked,false);
+  $('teacher18').click(); assert.ok($('date18').textContent);
+  goto('map');goto('solo/'+t.id);assert.ok($('teacher18').checked);
   goto(t.id);assert.match($('proof').textContent,/4 из 4/);
   assert.equal($('note').value,'Моё обоснование '+t.id);
  }

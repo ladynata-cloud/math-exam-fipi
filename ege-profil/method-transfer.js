@@ -30,7 +30,7 @@
  let dialog,ui,course,bank,t,state,source,failed=false,trigger;
  const get=selector=>ui.querySelector(selector);
  const key=id=>'mathexam.method-search.v1.'+id;
- const initial=()=>({notes:'',final:'',step:'',level:0,n:0,flags:[],steps:false,matched:false,shown:false,errors:0});
+ const initial=()=>({notes:'',teacher:0,final:'',step:'',level:0,n:0,flags:[],steps:false,matched:false,shown:false,errors:0});
  function read(id){
   if(memory.has(id))return memory.get(id);
   let s=initial();
@@ -92,7 +92,7 @@
   const form=get('#'+id+'Form'),msg=form.querySelector('[role=status]');
   input.oninput=()=>{
    state[step?'step':'final']=input.value;msg.textContent='';
-   if(!step&&state.matched){state.shown=true;state.matched=false;get('#confirmed')?.remove()}
+   if(!step&&state.matched){state.shown=true;state.matched=false;state.teacher=0;state.flags=[];ui.querySelectorAll('.checks input').forEach(e=>e.checked=false);if(get('#discussed'))get('#discussed').textContent='';get('#confirmed')?.remove()}
    save();
   };
   form.onsubmit=e=>{
@@ -110,6 +110,156 @@
    save();render(step?'last':'confirmed');
   };
  }
+ function diagram(host,t){
+  if(!host)return;
+  const id=t.id,p2=id==='P02',p3=id==='P03',p5=id==='P05',p6=id==='P06';
+  host.hidden=!(p2||p3||p5||p6);
+  if(host.hidden){host.replaceChildren();return;}
+  const pi=Math.PI,top=Math.SQRT2,l7=Math.log2(7),l12=Math.log2(12),l15=Math.log2(15);
+  const cfg=p2?{
+   title:'Почему вершина и концы дают разные ответы?',formula:'a = x² − x при −2 < x < 2',
+   extra:'Оранжевая прямая a = 4 − x всегда даёт одну пару. Пустые кружки на параболе уже учтены на прямой.',
+   stops:[[-.25,'−1/4'],[2,'2'],[6,'6']],initial:1,range:[-1,7],bounds:[-3.5,5.5,-1.5,7.5],
+   xs:[-2,0,2,4],ys:[0,2,4,6],f:x=>x*x-x
+  }:p3?{
+   title:'Как корни покидают отрезок?',formula:'a = (x² − 2/x) / 3',
+   extra:'Точка x = 0 исключена. По разные стороны от неё график уходит в разные стороны без ограничения.',
+   stops:[[1,'1'],[5/3,'5/3'],[25/9,'25/9']],initial:1.3,range:[-1,3.5],bounds:[-2.4,3.4,-1.3,3.8],
+   xs:[-2,-1,0,1,2,3],ys:[0,1,2,3],f:x=>(x*x-2/x)/3
+  }:p5?{
+   title:'Сколько раз волна достигает уровня?',formula:'a = sin x + cos x на [0; π]',
+   extra:'Закрашенные концы входят в график. У общей вершины две ветви дают один и тот же x.',
+   stops:[[-1,'−1'],[1,'1'],[top,'√2']],initial:1.2,range:[-1.4,1.7],bounds:[-.26,pi+.24,-1.58,1.9],
+   xs:[0,pi/4,pi/2,3*pi/4,pi],xnames:['0','π/4','π/2','3π/4','π'],ys:[-1,0,1],f:x=>Math.sin(x)+Math.cos(x)
+  }:{
+   title:'Какие целые точки останутся?',formula:'a ≤ log₂(16 − (x − 2)²)',
+   extra:'Считай целые точки на уровне и выше. Пунктир показывает непрерывный график. При x = −2 и x = 6 логарифма нет.',
+   stops:[[l7,'log₂7'],[l12,'log₂12'],[l15,'log₂15'],[4,'4']],initial:3.7,range:[2.5,4.2],bounds:[-2.4,6.4,2.4,4.3],
+   xs:[-2,-1,0,1,2,3,4,5,6],ys:[2.5,3,3.5,4],f:x=>Math.log2(16-(x-2)**2)
+  };
+  const num=n=>String(+n.toFixed(4)).replace('-','−').replace('.',',');
+  const vals=cfg.stops.map(s=>s[0]);
+  // Узлы ползунка включают точные критические уровни. Сравнения ведём до округления.
+  const levels=[...new Set([...vals,...Array.from({length:Math.round((cfg.range[1]-cfg.range[0])*100)+1},(_,i)=>+(cfg.range[0]+i/100).toFixed(2))])].sort((a,b)=>a-b);
+  host.innerHTML=`<details data-experiment>
+   <summary>${cfg.title}</summary>
+   <div style="margin:auto;max-width:570px">
+   <b>${cfg.formula.replace(/</g,'&lt;')}</b>
+   <svg role="img" viewBox="0 0 430 270" style="display:block;width:100%;max-height:41vh;margin:6px 0"></svg>
+   <div class="row" style="flex-wrap:nowrap">
+    <output style="font-weight:700;min-width:6em;color:#563399"></output>
+    <input type="range" data-level aria-label="Уровень a" min="0" max="${levels.length-1}" step="1" style="min-width:0;width:100%;padding:0;accent-color:#6038a0">
+   </div>
+   <div class="row" style="gap:6px">${cfg.stops.map((s,i)=>`<button type="button" style="padding:7px 9px" data-stop="${i}" aria-label="Установить уровень ${s[1]}">${s[1]}</button>`).join('')}</div>
+   <div class="good" aria-live="polite"><b>${p2?'Различных пар':p6?'Целых решений':'Различных корней'} — <span data-count></span></b><div data-reason></div></div>
+   <small>${cfg.extra}</small>
+   </div></details>`;
+  const slider=host.querySelector('[data-level]'),svg=host.querySelector('svg');
+  const [left,right,low,high]=cfg.bounds,X=x=>36+376*(x-left)/(right-left),Y=y=>15+218*(high-y)/(high-low);
+  const teal='#00776c',violet='#6038a0',orange='#ba530f',ink='#15364b';
+  const line=(x,y,u,v,c,w=1,d='none')=>`<line x1="${X(x)}" y1="${Y(y)}" x2="${X(u)}" y2="${Y(v)}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
+  const dot=(x,y,fill,stroke,r=5)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+  const text=(x,y,s,c=ink)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="16" font-family="system-ui,sans-serif" font-weight="600">${s}</text>`;
+  const {f}=cfg;
+  function inverse(a,l,r){
+   if(a===f(l))return l;
+   if(a===f(r))return r;
+   const up=f(r)>f(l);
+   for(let i=0;i<58;i++){const mid=(l+r)/2;if((f(mid)<a)===up)l=mid;else r=mid;}
+   return (l+r)/2;
+  }
+  function curve(l,r){
+   const points=Array.from({length:241},(_,i)=>{const x=l+(r-l)*i/240;return X(x)+','+Y(f(x));});
+   return `<polyline points="${points.join(' ')}" stroke="${p6?'#779d94':teal}" stroke-width="${p6?2:3.3}" stroke-dasharray="${p6?'5 4':'none'}" fill="none"/>`;
+  }
+  let base='<rect x="36" y="15" width="376" height="218" rx="5" fill="#f5f9f7"/>';
+  cfg.xs.forEach((x,i)=>{
+   base+=line(x,low,x,high,x===0&&!p6?'#93a9b4':'#dce7e5',1,p3&&x===0?'5 4':'none');
+   base+=text(X(x),255,cfg.xnames?.[i]??num(x));
+  });
+  for(const y of cfg.ys)base+=line(left,y,right,y,!y?'#93a9b4':'#dce7e5')+text(17,Y(y)+5,num(y));
+  base+=text(16,13,'a')+text(419,255,'x');
+  if(p2)base+=line(5.5,-1.5,-3.5,7.5,orange,2.7)+curve(-2,.5)+curve(.5,2);
+  if(p3)base+=curve(-2,-1)+curve(-1,inverse(high,-1,-.001))+curve(inverse(low,.001,3),3);
+  if(p5)base+=curve(0,pi/4)+curve(pi/4,pi);
+  if(p6){
+   const r=Math.sqrt(16-2**low);
+   base+=curve(2-r,2+r);
+   for(const x of [-2,6])base+=dot(x,low,'white','#78959b',4.6);
+  }
+  function draw(a){
+   const index=vals.indexOf(a),label=index<0?num(a):cfg.stops[index][1];
+   slider.value=levels.indexOf(a);slider.setAttribute('aria-valuetext','a = '+label);
+   host.querySelector('output').textContent='a = '+label;
+   host.querySelectorAll('[data-stop]').forEach((b,i)=>{b.classList.toggle('main',i===index);b.setAttribute('aria-pressed',String(i===index));});
+   let picture=base+line(left,a,right,a,violet,2.7,'9 4'),why='';
+   const xs=[];
+   if(p2){
+    if(a===-.25)xs.push(.5);
+    else if(a>-.25){
+     const r=Math.sqrt(1+4*a);
+     if(a<6)xs.push((1-r)/2);
+     if(a<2)xs.push((1+r)/2);
+    }
+    picture+=dot(-2,6,'white',teal,7)+dot(2,2,'white',teal,7);
+    picture+=dot(4-a,a,orange,'white',a===2||a===6?4:6);
+    why=a<-.25?'Горизонталь ниже вершины. Остаётся только пара на y = 4.':
+     a===-.25?'Касание даёт одну новую точку при x = 1/2. Плюс одна пара на y = 4.':
+     a<2?'Две точки внутри параболы и ещё одна пара на y = 4.':
+     a===2?'При x = 2 обе ветви дают пару (2, 4). Ещё одна пара — (−1, 1).':
+     a<6?'Правый корень вышел за x = 2. Левый ещё даёт новую пару, а прямая даёт одну всегда.':
+     a===6?'При x = −2 получается та же пара (−2, 4). Второй корень вне отрезка.':
+     'Парабола больше не добавляет пар. Осталась точка прямой.';
+   }else if(p3){
+    picture+=dot(-2,5/3,teal,'white')+dot(3,25/9,teal,'white');
+    if(a===1)xs.push(-1);
+    if(a>1){if(a<=5/3)xs.push(inverse(a,-2,-1));xs.push(inverse(a,-1,-.001));}
+    if(a<=25/9)xs.push(inverse(a,.001,3));
+    why=a<1?'Слева от нуля уровень ниже минимума. Справа один корень.':
+     a===1?'В x = −1 обе отрицательные ветви сходятся. Считаем один раз. Второй корень равен 2.':
+     a<5/3?'Уровень пересекает две ветви при x < 0 и одну при x > 0.':
+     a===5/3?'Левый корень x = −2 ещё входит. Есть ещё один отрицательный и один положительный корень.':
+     a<25/9?'Левый корень уже за отрезком. По разные стороны от нуля осталось по одному корню.':
+     a===25/9?'Корень x = 3 ещё входит. Второй корень между −1 и 0.':
+     'Оба крайних корня вне отрезка. Остался только корень между −1 и 0.';
+   }else if(p5){
+    picture+=dot(0,1,teal,'white')+dot(pi,-1,teal,'white');
+    if(a===top)xs.push(pi/4);
+    else if(a>=-1&&a<top){
+     if(a>=1)xs.push(inverse(a,0,pi/4));
+     xs.push(a===-1?pi:inverse(a,pi/4,pi));
+    }
+    why=a< -1||a>top?'Уровень за пределами значений функции.':
+     a===-1?'Правый конец x = π входит в отрезок. Других точек нет.':
+     a<1?'Слева значения не меньше 1. Только убывающая ветвь доходит до этого уровня.':
+     a===1?'Две разные точки — левый конец x = 0 и точка x = π/2.':
+     a<top?'На каждой ветви по одной точке.':
+     'Вершина общая. Получаем единственный корень x = π/4.';
+   }else{
+    for(let x=-1;x<=5;x++){
+     const y=f(x);
+     if(y>=a)xs.push(x);
+     picture+=line(x,low,x,y,y>=a?'#86bfb2':'#d8e3e1',2);
+     picture+=dot(x,y,y>=a?teal:'white',y>=a?'white':'#698185',6);
+    }
+    why=a>4?'Даже центральная точка ниже уровня.':a>l15?'Только x = 2 достигает уровня.':
+     a>l12?'Подходят 1, 2 и 3. Точки 0 и 4 ниже уровня.':
+     a>l7?'Подходят целые от 0 до 4. При равенстве с log₂12 крайние точки уже входят.':
+     'Даже крайние точки x = −1 и x = 5 достигают уровня. Входят все семь.';
+   }
+   if(!p6)for(const x of xs){
+    picture+=line(x,low,x,a,'#7358a6',1.4,'4 4')+dot(x,a,ink,'white',6);
+   }
+   const count=xs.length+Number(p2);
+   svg.innerHTML=picture;svg.setAttribute('aria-label','Уровень a = '+label+'. '+why);
+   const out=host.querySelector('[data-count]');out.dataset.count=String(count);out.textContent=count;
+   host.querySelector('[data-reason]').textContent=why;
+  }
+  slider.oninput=()=>draw(levels[+slider.value]);
+  host.querySelectorAll('[data-stop]').forEach((b,i)=>b.onclick=()=>draw(vals[i]));
+  draw(cfg.initial);
+ }
+
  function render(anchor){
   const s=state;
   get('nav').innerHTML=button('menu','Все задачи')+button('next','Другая задача')+'<span class="meta">'+t.id+' · '+bank.length+' задач</span>';
@@ -122,15 +272,26 @@
    '<label for="plan">Что заметил? Как проверишь свою идею?</label><textarea id="plan" rows="3" placeholder="Мой первый ход…">'+escape(s.notes)+'</textarea>'+
    '<div class="row">'+(s.level<2&&!proof?button('hint',s.level?'Ещё подсказка':'Вопрос к первому ходу'):'')+(!s.steps&&!proof?button('walk','По шагам'):'')+'</div>'+
    (s.level?'<div id="clue" tabindex="-1" class="hint">'+escape(t.hint)+(s.level>1?'<br><br>'+escape(t.deeper):'')+'</div>':'')+'</section>'+
+   (course===18&&(s.steps||proof||s.level===2)?'<section id="experiment"></section>':'')+
    progress+'<section>'+answerBox(false,t.ask,s.final)+
    (s.matched?'<div id="confirmed" class="good" tabindex="-1"><b>Ответ верен · '+label(s).toLowerCase()+'.</b> Проверь письменное обоснование по пунктам ниже.</div>':'')+
    '<small>Проверяется только ответ. '+(course===18?'Для объединения используй ∪ или слово «или».':'Построение и доказательство запиши на бумаге.')+'</small></section>'+
    (proof?'<section><h3 id="sample" tabindex="-1">'+escape(t.method)+'</h3><ol>'+t.proof.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ol><p><b>Ответ для проверки поля</b> · '+escape(t.answer)+'</p>'+
      '<details id="other"><summary>Сравнить способы и проверить идею</summary><p>'+escape(t.other)+'</p></details></section>'+
      '<section class="checks"><h3>Проверяю своё доказательство</h3>'+t.checks.map((x,i)=>'<label><input type="checkbox" data-flag="'+i+'" '+(s.flags[i]?'checked':'')+'>'+escape(x)+'</label>').join('')+
+     '<label><input type="checkbox" id="teacher" '+(s.teacher?'checked':'')+'> Преподаватель прочитал решение <span id="discussed"></span></label><small>Это твоя отметка после разбора на уроке.</small>'+
      '<div class="row foot">'+button('more','Попробовать новую задачу',true)+button('again','Решить заново')+'</div><div id="askAgain" role="status"></div></section>':
      '<div class="row">'+button('show','Показать разбор')+'<small>Попытка будет отмечена «С опорой».</small></div>');
-  get('#plan').oninput=e=>{s.notes=e.target.value;save()};
+  const date=()=>{if(get('#discussed'))get('#discussed').textContent=s.teacher?new Date(s.teacher).toLocaleDateString('ru-RU'):''};
+  date();
+  if(get('#teacher'))get('#teacher').onchange=e=>{s.teacher=e.target.checked?Date.now():0;save();date()};
+  get('#plan').oninput=e=>{
+   if(s.notes!==e.target.value&&proof){
+    s.teacher=0;s.flags=[];date();
+    ui.querySelectorAll('.checks input').forEach(b=>b.checked=false);
+   }
+   s.notes=e.target.value;save();
+  };
   on('hint',()=>{s.level++;save();render('clue')});
   on('walk',()=>{s.steps=true;save();render('guided')});
   on('show',()=>{s.shown=true;save();render('sample')});
@@ -141,6 +302,7 @@
   });
   on('more',()=>get('#next').click());
   ui.querySelectorAll('[data-flag]').forEach(b=>b.onchange=()=>{s.flags[Number(b.dataset.flag)]=b.checked;save()});
+  if(get('#experiment'))diagram(get('#experiment'),t);
   wire(false);wire(true);focus(anchor);
  }
  function open(number,related='',id=''){
