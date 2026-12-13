@@ -6,16 +6,16 @@ const sign=x=>x<0?'тупой':x>0?'острый':'прямой';
 const experiments=[
  {
   short:'Знак и угол',title:'Когда угол станет прямым?',
-  intro:'Из точки O выходят два вектора. OA = (3, 1, 0), а OB = (t, 3, 2). Меняй только первую координату B.',
+  intro:'Даны точки O(0; 0; 0), A(3; 1; 0) и B(t; 3; 2). При каком значении t векторы [[OA]] и [[OB]] перпендикулярны?',
   param:'t',min:-4,max:4,step:.5,start:2,target:-1,
   scene:()=>({points:{O:[0,0,0],A:[3,1,0],B:[2,3,2],X:[-4,3,2],Y:[4,3,2]},hidden:['X','Y'],faces:[],arrows:[['O','A'],['O','B']],axes:true}),
   change:(p,t)=>{p.B[0]=t;},right:[['A','O','B']],
   readout:t=>{const v=3*t+3;
-   return {v,scale:15,main:'OA · OB = '+n(v),note:'Угол AOB '+sign(v)+'. Его величина '+(v===0?'равна 90°':'примерно '+n(Math.acos(v/Math.sqrt(10*(t*t+13)))*180/Math.PI)+'°')+'.'};},
+   return {v,scale:15,main:'Скалярное произведение векторов [[OA]] и [[OB]] равно '+n(v),note:'Угол AOB '+sign(v)+'. Его величина '+(v===0?'равна 90°':'примерно '+n(Math.acos(v/Math.sqrt(10*(t*t+13)))*180/Math.PI)+'°')+'.'};},
   feedback:t=>t===0?'Первая координата B обнулилась. Но вторые координаты всё ещё дают 1 · 3. Чем компенсировать их вклад?':t>-1?'Произведение положительно. Попробуй уменьшить первую координату B.':'Произведение отрицательно. Увеличь t и поймай момент смены знака.',
   prompt:'Для проверки сдвинь B по обе стороны от найденного положения.',
-  discovery:'OA · OB = 3t + 3. При t = −1 это ноль. Длины обоих векторов положительны, поэтому знак скалярного произведения совпадает со знаком косинуса. Если t меньше −1, угол тупой. Если больше −1, острый.',
-  task:'Теперь OA = (3, 2, 0), OB = (t, 3, 2). Какое t даст прямой угол?',
+  discovery:'Скалярное произведение векторов [[OA]] и [[OB]] равно 3t + 3. Оно обращается в нуль при t = −1. Длины обоих векторов положительны, поэтому знак скалярного произведения совпадает со знаком косинуса. Если t меньше −1, угол тупой. Если больше −1, острый.',
+  task:'Пусть теперь A(3; 2; 0), B(t; 3; 2). При каком t угол AOB прямой?',
   answer:-2,hint:'Вторые координаты теперь дают 2 · 3. Как получить противоположное число из 3t?',why:'3t + 6 = 0, поэтому t = −2.',
   href:'#v7',lesson:'Скалярное произведение'
  },
@@ -26,7 +26,7 @@ const experiments=[
   scene:()=>({points:{A:[0,0,0],B:[9,12,0],C:[25,0,0],S:[9,12,9],T:[12.5,0,0]},faces:[['A','B','C'],['A','B','S'],['C','S','A'],['B','C','S']],segments:[['B','T'],['S','T']],angles:[['A','B','C'],['S','B','C']]}),
   change:(p,t)=>{p.T[0]=t;},right:[['B','T','C'],['S','T','A']],
   readout:t=>{const v=25*(9-t),h=Math.hypot(t-9,12);
-   return {v,scale:375,main:'TB · AC = '+n(v),note:'Угол BTC '+sign(v)+'. Длина BT '+(v?'≈ ':'= ')+n(h)+'.'};},
+   return {v,scale:375,main:'Скалярное произведение векторов [[TB]] и [[AC]] равно '+n(v),note:'Угол BTC '+sign(v)+'. Длина BT '+(v?'≈ ':'= ')+n(h)+'.'};},
   feedback:t=>t===12.5?'Медиана делит AC поровну. Но AB и BC различны, поэтому медиана из B не является высотой. Включи вид сверху и попробуй укоротить BT.':t>9?'Угол BTC тупой. Сдвинь T к A и проверь, уменьшается ли BT.':'Угол BTC острый. Сдвинь T в сторону C, чтобы получить прямой угол.',
   prompt:'Поверни пирамиду. Проверь, почему оба перпендикуляра встречают AC в одной точке.',
   discovery:'Из подобия ABT и ACB для высоты BT получаем AT = AB² / AC = 9. По площади BT = AB · BC / AC = 12. Отрезок BT — проекция ST, поэтому по теореме о трёх перпендикулярах ST ⊥ AC. Теперь оба луча перпендикулярны AC, и угол BTS — искомый линейный угол.',
@@ -36,21 +36,21 @@ const experiments=[
  },
  {
   short:'Нормаль',title:'Один прямой угол уже есть. Хватит?',
-  intro:'Плоскость задана векторами OA = (2, 1, 0) и OB = (0, 2, 2). Вектор ON = (1, −2, t) перпендикулярен OA при любом t. Найди такое t, при котором ON станет нормалью к плоскости OAB.',
+  intro:'Даны точки O(0; 0; 0), A(2; 1; 0), B(0; 2; 2) и N(1; −2; t). При любом t прямые ON и OA перпендикулярны. При каком t прямая ON перпендикулярна плоскости OAB?',
   param:'t',min:-3,max:4,step:.5,start:0,target:2,
   scene:()=>({points:{O:[0,0,0],A:[2,1,0],B:[0,2,2],N:[1,-2,0],X:[1,-2,-3],Y:[1,-2,4]},hidden:['X','Y'],faces:[],segments:[['O','A'],['O','B'],['A','B']],arrows:[['O','N']],shade:['O','A','B'],angles:[['A','O','N']]}),
   change:(p,t)=>{p.N[2]=t;},right:[['B','O','N']],
   readout:t=>{const v=2*t-4;
-   return {v,scale:10,main:'ON · OB = '+n(v),note:'ON · OA = 0. Угол NOB '+sign(v)+'.'};},
-  feedback:t=>t<2?'Угол NOA прямой, но угол NOB тупой. Увеличь высоту N и сравни оба произведения.':'Угол NOB уже острый. Уменьши t. Какое из двух произведений остаётся нулём?',
+   return {v,scale:10,main:'Скалярное произведение векторов [[ON]] и [[OB]] равно '+n(v),note:'Угол NOA прямой. Угол NOB '+sign(v)+'.'};},
+  feedback:t=>t<2?'Угол NOA прямой, но угол NOB тупой. Увеличь третью координату точки N и сравни углы.':'Угол NOB уже острый. Уменьши t. Какой угол остаётся прямым?',
   prompt:'Сдвинь N выше. Какой из двух прямых углов исчезнет?',
-  discovery:'Для первого направления ON · OA = 2 − 2 = 0. Для второго ON · OB = −4 + 2t, так что требуется t = 2. Векторы OA и OB неколлинеарны, значит их линейные комбинации задают все направления плоскости. Вектор (1, −2, 2) перпендикулярен каждому из них.',
-  task:'В той же плоскости проверь другое направление. При каком t вектор (−3, 6, t) тоже будет нормалью?',
+  discovery:'Скалярное произведение векторов [[ON]] и [[OA]] равно 2 − 2 = 0. Для векторов [[ON]] и [[OB]] оно равно −4 + 2t. При t = 2 прямая ON перпендикулярна двум пересекающимся прямым OA и OB, значит, и плоскости OAB.',
+  task:'При каком t вектор с координатами {−3; 6; t} тоже перпендикулярен плоскости OAB?',
   answer:-6,hint:'Первые две координаты умножили на −3. Что нужно сделать с третьей?',why:'Получаем −3 · (1, −2, 2) = (−3, 6, −6). Векторы противоположно направлены и перпендикулярны одной плоскости.',
   href:'#c5',lesson:'Как найти нормаль'
  }
 ];
-function mount(el){
+function mount(el,notation){
  let index=0,plot,model,trial=null,found=false,dead=false;
  let value=0,answer='',checked=false;
  const doc=el.ownerDocument||root.document;
@@ -87,7 +87,7 @@ function mount(el){
   <div class="tabs" role="group" aria-label="Выбери опыт">${experiments.map((v,i)=>'<button type="button" data-vl="'+i+'" aria-pressed="'+(i===index)+'">'+(i+1)+'. '+v.short+'</button>').join('')}</div>
   <div class="learn">
    <section class="paper card">
-    <h2>${a.title}</h2><p>${a.intro}</p>
+    <h2>${a.title}</h2><p>${notation(a.intro)}</p>
     <div class="diagram"><div class="model"></div>
      <div class="model-tools">${button('top','Сверху')}${button('reset','Исходный вид')}</div>
     </div>
@@ -107,8 +107,8 @@ function mount(el){
      <div class="vl-rail" aria-hidden="true"><span class="vl-pin"></span></div><p class="mini"></p>
     </div>
     <div role="status" class="vl-result fb"></div>
-    <div class="vl-rule" hidden><h3>Почему это работает</h3><p>${a.discovery}</p>
-     <div class="soft"><h3>Новое условие</h3><p>${a.task}</p>
+    <div class="vl-rule" hidden><h3>Почему это работает</h3><p>${notation(a.discovery)}</p>
+     <div class="soft"><h3>Новое условие</h3><p>${notation(a.task)}</p>
       <form class="vl-check"><label>Твой ответ<input name="vl-number" type="text" spellcheck="false" autocomplete="off" maxlength="90" placeholder="Число или дробь"></label><button class="primary" type="submit">Проверить</button></form>
       <div role="status" class="vl-note fb"></div>
      </div>
@@ -128,7 +128,7 @@ function mount(el){
   const {v,scale,main,note}=a.readout(val);
   $('.vl-meter').hidden=false;
   $('.vl-pin').style.left=(50+48*v/scale)+'%';
-  $('.vl-meter strong').textContent=main;
+  $('.vl-meter strong').innerHTML=notation(main);
   $('.vl-meter .mini').textContent=note;
   $('.vl-title').textContent=exact?'Положение найдено':found?'Продолжай эксперимент':'Поймай прямой угол';
   $('.vl-lead').textContent='Первый прогноз — '+fmt(trial)+'. '+(found||exact?'Подвигай ползунок и сравни значения.':'Теперь проверка идёт сразу при движении ползунка.');

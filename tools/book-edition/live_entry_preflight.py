@@ -15,6 +15,8 @@ import shutil
 import subprocess
 import tempfile
 
+import division_errata
+
 ROOT = Path(__file__).resolve().parents[2]
 ANCHOR = "d4266fceadedcf8d41c964f7bcaf3be053ff73b6"
 REGISTRY = "docs/reports/oge-published-20261118-links.json"
@@ -132,11 +134,15 @@ def main(root=ROOT):
             "Unexpected Git object format")
     # This is the PRE-ACTIVATION release: the actual checked-out tree must
     # still be the old one. The exact candidate is built only in a temp tree.
-    verify_tree(root, root, entries, historical, False)
+    division_errata.checked(root, check_git=True)
     with tempfile.TemporaryDirectory(prefix="oge-book-live-preflight-") as temp:
         scratch = Path(temp)
         for folder in ("book", "b"):
             shutil.copytree(root / folder, scratch / folder, symlinks=True)
+        # Bind every real byte first. Reconstruct precisely two historical
+        # originals, then run every existing full-tree and alias check.
+        division_errata.restore_copy(root, scratch)
+        verify_tree(root, scratch, entries, historical, False)
         for p, (_, new) in entries.items():
             (scratch / p).write_bytes(new)
         verify_tree(root, scratch, entries, historical, True)

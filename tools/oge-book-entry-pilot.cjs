@@ -136,7 +136,13 @@ function loadEntries(root){
  const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
  for(const e of entries){
   assert.equal(digest(read(e.aliasFile)),e.aliasSha,'Historical alias '+e.id);
-  assert.equal(digest(read(e.archiveFile)),e.archiveSha,'Historical exercise '+e.id);
+  if(e.id==='24'){
+   // The public v2 exercise fixes only quotient display. Pin both byte streams.
+   assert.equal(e.archiveFile,'book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/division-append-zeros.html');
+   assert.equal(e.archiveSha,'ff44f57fe367496f3e6f44b56f9b3df7badf66c25d7832ea106a0a5ca5eda321','Original v2 exercise 24 manifest');
+   assert.equal(digest(read('docs/book-archive/oge26-2-originals/v2/division-append-zeros.html.txt')),e.archiveSha,'Original v2 exercise 24 backup');
+   assert.equal(digest(read(e.archiveFile)),'28b39043e88c42c79b415c7ca8de27004894750c9bd7cb6fee8cd1426fcb702a','Reviewed v2 exercise 24');
+  }else assert.equal(digest(read(e.archiveFile)),e.archiveSha,'Historical exercise '+e.id);
   assert(read(e.currentFile).length>200,'Current target '+e.id);
  }
  for(const e of directEntries(JSON.parse(read('docs/reports/oge-published-20261118-links.json'))))assert(read(e.currentFile).length>200,'Direct target '+e.current);
