@@ -310,10 +310,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "ege-profil/atanasyan-10-11/index.html": {
-      "beforeSha256": "df9a751868c4af0bf145d7905debfeac2e23dc6c97e0de75840383aede960b5f",
-      "afterSha256": "8680a8b6f69b3d2d899cf61c81844844b39502de4967e42c3f00ccb190d729fa",
+      "beforeSha256": "0d3a2ff5edd545fa4cb8dd25c3181190c842fa490c83ed7f5f80d1fc71af87e4",
+      "afterSha256": "801e7be4c11f2af2fb37909f172d7b0e36841922ddf8aa19724dfaf07ecd78b0",
       "placement": "before-head-close",
-      "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
+      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
     },
     "ege-profil/atanasyan-10-11/lesson.html": {
       "beforeSha256": "fe636797d2c4752fb65fdf5a7b1dd6c218b8f039c4ab37b8c1bf215a27a9d209",
@@ -341,10 +341,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "325bc0248867e5296c8f722b4e160253a692dd926f07b96fa13092fb2fc533ec",
-      "afterSha256": "fcddd7652698eb727b252a8d6768bc37892db409a76cd50637e7f4e0a2341563",
+      "beforeSha256": "5ad27533d8fe845c3d52a2f9b87ad2054bac88a4c324e6f657851d3324be9f40",
+      "afterSha256": "c5a03d03678d74da2b6146d26df223f3df9a77a684a1d031d1e783a502bd279a",
       "placement": "before-head-close",
-      "sourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda"
+      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "1ca10194055a9a4d37a259fa6ca1b02089487b9a92d566120597a27a77833323",
-      "afterSha256": "60853536cca24408b43dcddf2dd20d3ea850b8dd9e79bd8e1f1dc0b849be5633",
+      "beforeSha256": "47bc8ba9af9af426f812121c1f09ad0595b7521ffcecd966680b7dde33c55859",
+      "afterSha256": "c817bde8c0adaf90b515a5b09ebdb440c1f5b0ba3a4adb57d128a05c75c60cc5",
       "placement": "before-head-close",
-      "sourceSha": "12246fc44f564959579005a6a1c1334bfefafcd0"
+      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -3434,6 +3434,12 @@
       "afterSha256": "f163842ee7b4cd69252ef8395e1f92ecce9d48a66e712d1a6597ab21c47f0683",
       "placement": "before-head-close",
       "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
+    },
+    "ege-profil/space-methods/index.html": {
+      "beforeSha256": "05780471c2a67477bee49a24f41017d4fd726903dd658f3bd76a8de581e05680",
+      "afterSha256": "6fde4693c9e2c1999a02c23b04c6e90921748e17868b22f8f6deac510a27256a",
+      "placement": "before-head-close",
+      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
     }
   },
   "provenance": {
@@ -4111,7 +4117,8 @@
     "trainers/who-is-stronger.html": "sitemap",
     "video-lessons/cheatsheets.html": "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html",
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
-    "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html"
+    "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
+    "ege-profil/space-methods/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -8023,6 +8030,51 @@
       },
       "reason": "Load independent practice and construction exercises for profile 19.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584",
+      "sourceBaseSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "task": "docs/tasks/PROFILE14_SPACE_METHODS_20261214.md",
+      "changedPaths": [
+        "ege-profil/atanasyan-10-11/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "df9a751868c4af0bf145d7905debfeac2e23dc6c97e0de75840383aede960b5f",
+        "afterSha256": "8680a8b6f69b3d2d899cf61c81844844b39502de4967e42c3f00ccb190d729fa",
+        "placement": "before-head-close"
+      },
+      "reason": "Direct course entry for profile 14 and preserved profile 18/19 imports.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda",
+      "sourceBaseSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "task": "docs/tasks/PROFILE14_SPACE_METHODS_20261214.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "325bc0248867e5296c8f722b4e160253a692dd926f07b96fa13092fb2fc533ec",
+        "afterSha256": "fcddd7652698eb727b252a8d6768bc37892db409a76cd50637e7f4e0a2341563",
+        "placement": "before-head-close"
+      },
+      "reason": "Direct course entry for profile 14 and preserved profile 18/19 imports.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "12246fc44f564959579005a6a1c1334bfefafcd0",
+      "sourceBaseSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "task": "docs/tasks/PROFILE14_SPACE_METHODS_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1ca10194055a9a4d37a259fa6ca1b02089487b9a92d566120597a27a77833323",
+        "afterSha256": "60853536cca24408b43dcddf2dd20d3ea850b8dd9e79bd8e1f1dc0b849be5633",
+        "placement": "before-head-close"
+      },
+      "reason": "Direct course entry for profile 14 and preserved profile 18/19 imports.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
@@ -8228,6 +8280,14 @@
         "trainers/college-vectors/index.html"
       ],
       "reason": "New owner-approved college vector practicum with exact existing navigator pair."
+    },
+    {
+      "sourceBaseSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "task": "docs/tasks/PROFILE14_SPACE_METHODS_20261214.md",
+      "addedPages": [
+        "ege-profil/space-methods/index.html"
+      ],
+      "reason": "New profile 14 course on spatial vectors and coordinate geometry."
     }
   ]
 }
