@@ -162,24 +162,26 @@
   <section class="view" id="view-drill">
     <div class="card">
       <h2>Сколько решений?</h2>
-      <p class="small muted">Главный навык графического метода — мгновенно считать пересечения. График f дан на отрезке [−6; 6], уровень a показан пунктиром.</p>
+      <p class="small muted">График f задан на отрезке [−6; 6]. Уровень a показан пунктиром. Укажи число различных решений, включая 0, или выбери ∞, если их бесконечно много.</p>
       <p id="dText" style="font-size:17px"></p>
       <div class="figure" id="dFig"></div>
       <div class="row">
         <input type="text" id="dAnswer" inputmode="numeric" autocomplete="off" aria-label="Число решений">
+        <button class="btn ghost" id="dInfinity" aria-label="Ввести бесконечно много решений">∞</button>
         <button class="btn" id="dCheck">Проверить</button>
         <button class="btn ghost" id="dNext">Другой график</button>
       </div>
-      <div class="feedback" id="dFb"></div>
+      <div class="feedback" id="dFb" role="status"></div>
       <p class="small mono muted" style="margin-top:10px">Серия верных подряд: <b id="dStreak">0</b></p>
     </div>
     <div class="card red">
       <h2>Зачёт: серия из 8</h2>
-      <p class="small muted">Восемь графиков подряд, без права на ошибку в счёте: зачёт от 7 верных. Результат виден на главной странице курса.</p>
+      <p class="small muted">На каждый график даётся одна попытка. Для зачёта нужны 7 верных ответов из 8. Лучший результат виден на главной странице курса.</p>
       <div class="dots" id="zDots"></div>
       <div id="zDone" style="display:none">
         <p class="bigscore" id="zScore"></p>
         <p id="zVerdict"></p>
+        <ul id="zErrors"></ul>
       </div>
       <p><button class="btn" id="zStart">Начать зачёт</button></p>
     </div>
@@ -204,33 +206,57 @@ var P18 = (function(){
         tries++;
       } while ((Math.abs(v+d) > 3 || (d === 0 && flat >= 2)) && tries < 20);
       if (Math.abs(v+d) > 3) d = -Math.sign(v);
-      if (d === 0 && flat >= 2) d = pick([-1,1]) * (Math.abs(v) === 3 ? Math.sign(-v) || 1 : 1);
+      if (d === 0 && flat >= 2) d = Math.abs(v) === 3 ? -Math.sign(v) : pick([-1,1]);
       flat = d === 0 ? flat + 1 : 0;
       vals.push(v + d);
     }
     var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
-    if (mx - mn < 3) return zigzag();
+    if (mx - mn < 3) return [0,1,2,1,0,-1,-2,-2,-1,0,1,2,3];
     return vals;
   }
-  /* Число решений f(x)=a для полуцелого a: узлы и полочки никогда не равны a,
-     поэтому решения — только строгие пересечения отрезков */
+  // Узлы считаем по одному разу, внутри звена ищем только строгие пересечения.
   function countA(vals, a){
     var n = 0;
-    for (var i = 0; i < vals.length - 1; i++){
-      if ((vals[i] - a) * (vals[i+1] - a) < 0) n++;
+    for (var i = 0; i < vals.length; i++){
+      if (vals[i] === a){
+        if (i && vals[i-1] === a) return Infinity;
+        n++;
+      } else if (i && (vals[i] - a) * (vals[i-1] - a) < 0) n++;
     }
     return n;
   }
-  function drill(){
-    var vals, a, n, guard = 0;
-    do {
-      vals = zigzag();
-      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
-      a = rnd(mn, mx - 1) + 0.5;
-      n = countA(vals, a);
-      guard++;
-    } while (n < 1 && guard < 50);
-    return { vals: vals, a: a, n: n };
+  function schedule(){
+    var kinds = ["cross","cross","cross","vertex","vertex","end","flat","zero"];
+    for (var i = kinds.length - 1; i > 0; i--){
+      var j = rnd(0,i), tmp = kinds[i]; kinds[i] = kinds[j]; kinds[j] = tmp;
+    }
+    return kinds;
+  }
+  function drill(kind){
+    kind = kind || pick(["cross","vertex","end","flat","zero"]);
+    for (var attempt = 0; ; attempt++){
+      // В запасном примере есть вершина 2, горизонтальный участок −2 и конец 3.
+      var vals = attempt < 20 ? zigzag() : [0,1,2,1,0,-1,-2,-2,-1,0,1,2,3];
+      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), a;
+      if (kind === "zero") a = pick([mn - 0.5, mx + 0.5]);
+      else if (kind === "cross") a = rnd(mn, mx - 1) + 0.5;
+      else {
+        var candidates = vals.filter(function(y,i){
+          if (kind === "flat") return vals[i+1] === y;
+          if (countA(vals,y) === Infinity) return false;
+          if (kind === "end") return i === 0 || i === vals.length-1;
+          return (vals[i-1]-y)*(vals[i+1]-y) > 0;
+        });
+        if (!candidates.length) continue;
+        a = pick(candidates);
+      }
+      return { vals:vals, a:a, n:countA(vals,a), kind:kind };
+    }
+  }
+  function parseCount(value){
+    var raw = String(value).trim();
+    if (/^(∞|бесконечно( много)?)$/i.test(raw)) return Infinity;
+    return /^\d+$/.test(raw) && Number.isSafeInteger(+raw) ? +raw : NaN;
   }
   function fmt(n){
     var s = (Math.round(n * 100) / 100).toString();
@@ -246,14 +272,14 @@ var P18 = (function(){
     var u = parseAns(user);
     return !isNaN(u) && Math.abs(u - right) < 1e-6;
   }
-  return { rnd:rnd, pick:pick, zigzag:zigzag, countA:countA, drill:drill, fmt:fmt, parseAns:parseAns, eq:eq };
+  return { rnd:rnd, pick:pick, zigzag:zigzag, countA:countA, drill:drill, schedule:schedule, parseCount:parseCount, fmt:fmt, parseAns:parseAns, eq:eq };
 })();
-P18.diagnose = function(input, n){
-  var s = String(input == null ? "" : input).trim().replace(",", ".");
-  var v = s ? Number(s) : NaN;
-  if (isNaN(v)) return null;
-  if (Math.abs(v - n) === 1) return "Разница ровно на одну точку: касание — это одна общая точка, и стык кусков графика не считается дважды.";
-  return null;
+P18.diagnose = function(drill){
+  if (drill.n === Infinity) return "Горизонталь совпала с целым звеном ломаной. Каждая точка этого отрезка даёт решение.";
+  if (drill.n === 0) return "Уровень лежит за пределами значений функции. Общих точек нет.";
+  if (drill.kind === "vertex") return "Вершина на уровне даёт одну общую точку, даже если оба соседних звена лежат по одну сторону.";
+  if (drill.kind === "end") return "Концы отрезка входят в область определения. Считай и их, если они лежат на уровне.";
+  return "Иди слева направо. Засчитай каждое звено, у которого один конец выше уровня, а другой ниже.";
 };
 if (typeof module !== "undefined") module.exports = P18;
 </script>
@@ -630,20 +656,20 @@ if (typeof module !== "undefined") module.exports = P18;
   function drawDrill(){
     if (nextDrillTimer !== null) clearTimeout(nextDrillTimer);
     nextDrillTimer = null; drillGeneration++; drillLocked = false;
-    D = P18.drill();
+    D = P18.drill(Z.active ? Z.kinds[Z.i] : undefined);
     document.getElementById("dText").textContent = (Z.active ? (Z.i+1) + " из 8. " : "") + "Сколько решений имеет уравнение f(x) = " + P18.fmt(D.a) + "?";
-    var p = makePlot(-6.6, 6.6, -3.6, 3.6);
+    var p = makePlot(-6.6, 6.6, -4.25, 4.25);
     var d = "";
     for (var i = 0; i < D.vals.length; i++) d += (i?" L":"M") + p.X(i-6) + " " + p.Y(D.vals[i]);
     p.svg.appendChild(el("path",{d:d,fill:"none",stroke:"#1E3A9F","stroke-width":3,"stroke-linejoin":"round"}));
     level(p, D.a, "y = " + P18.fmt(D.a));
-    var cap = el("text",{x:p.X(-6.3),y:p.Y(3.6)+14,"font-size":13,fill:"#16307F","font-weight":"700"});
-    cap.textContent = "y = f(x)"; p.svg.appendChild(cap);
+    p.svg.setAttribute("aria-label","График ломаной. Высоты при целых x от −6 до 6 по порядку: " + D.vals.join(", ") + ". Уровень " + P18.fmt(D.a));
     var fig = document.getElementById("dFig");
     fig.innerHTML = ""; fig.appendChild(p.svg);
     document.getElementById("dAnswer").value = "";
     document.getElementById("dAnswer").disabled = false;
     document.getElementById("dCheck").disabled = false;
+    document.getElementById("dInfinity").disabled = false;
     document.getElementById("dNext").disabled = Z.active;
     document.getElementById("dFb").className = "feedback";
   }
@@ -676,20 +702,38 @@ if (typeof module !== "undefined") module.exports = P18;
       localStorage.setItem(KEY, JSON.stringify(all));
     }catch(err){}
   }
+  document.getElementById("dInfinity").addEventListener("click", function(){
+    if (drillLocked) return;
+    document.getElementById("dAnswer").value = "∞";
+    document.getElementById("dAnswer").focus();
+  });
   document.getElementById("dCheck").addEventListener("click", function(){
     if (drillLocked) return;
-    var ok = P18.eq(document.getElementById("dAnswer").value, D.n);
+    var value = P18.parseCount(document.getElementById("dAnswer").value);
+    var fb = document.getElementById("dFb");
+    if (Number.isNaN(value)){
+      fb.className = "feedback on bad";
+      fb.textContent = "Введи целое неотрицательное число или выбери ∞.";
+      return;
+    }
+    var ok = value === D.n;
     // A test condition is counted once; free practice may retry a wrong answer.
     drillLocked = Z.active || ok;
     document.getElementById("dAnswer").disabled = drillLocked;
     document.getElementById("dCheck").disabled = drillLocked;
     mlog("drill", ok);
-    var fb = document.getElementById("dFb");
+    document.getElementById("dInfinity").disabled = drillLocked;
     fb.className = "feedback on " + (ok ? "ok" : "bad");
-    var diagP = ok ? null : P18.diagnose(document.getElementById("dAnswer").value, D.n);
-    fb.textContent = ok ? "Верно: " + D.n : "Неверно. Правильный ответ: " + D.n + ". " + (diagP || "Пересчитайте пересечения с пунктиром.");
+    var answer = D.n === Infinity ? "∞" : D.n;
+    fb.textContent = ok ? "Верно. Ответ " + answer : "Правильный ответ " + answer + ". " + P18.diagnose(D);
     if (Z.active){
-      Z.marks.push(ok); if (ok) Z.score++;
+      Z.marks.push(ok);
+      if (ok) Z.score++;
+      else {
+        var issue = document.createElement("li");
+        issue.textContent = "График " + (Z.i+1) + ". " + fb.textContent;
+        document.getElementById("zErrors").appendChild(issue);
+      }
       Z.i++; zDots();
       if (Z.i >= 8){
         Z.active = false;
@@ -697,7 +741,7 @@ if (typeof module !== "undefined") module.exports = P18;
         document.getElementById("zDone").style.display = "block";
         document.getElementById("zScore").textContent = Z.score + " / 8";
         document.getElementById("zVerdict").textContent = passed
-          ? "Зачёт сдан: пересечения считаются на автомате."
+          ? "Зачёт сдан."
           : "Зачёт не сдан: нужно 7 из 8. Потренируйтесь в свободном режиме и вернитесь.";
         save({ drillBest: Z.score, passed: passed });
         document.getElementById("dNext").disabled = false;
@@ -713,7 +757,8 @@ if (typeof module !== "undefined") module.exports = P18;
   document.getElementById("dAnswer").addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("dCheck").click(); });
   document.getElementById("dNext").addEventListener("click", function(){ if (!Z.active) drawDrill(); });
   document.getElementById("zStart").addEventListener("click", function(){
-    Z = { active:true, i:0, score:0, marks:[] };
+    Z = { active:true, i:0, score:0, marks:[], kinds:P18.schedule() };
+    document.getElementById("zErrors").textContent = "";
     save({ runs: 1 });
     document.getElementById("zDone").style.display = "none";
     zDots(); drawDrill();

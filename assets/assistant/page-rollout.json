@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "47bc8ba9af9af426f812121c1f09ad0595b7521ffcecd966680b7dde33c55859",
-      "afterSha256": "c817bde8c0adaf90b515a5b09ebdb440c1f5b0ba3a4adb57d128a05c75c60cc5",
+      "beforeSha256": "99d3be93f6c03d1e42bbee1b65aac9c2aa66fb2abbcfb5f51d7403d42f796cec",
+      "afterSha256": "29a21e5523fc4620a06082b13540caf1a1ad25d0818bb73fcf5f4b05357eccda",
       "placement": "before-head-close",
-      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
+      "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -417,16 +417,16 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/parameters-18/graphic.html": {
-      "beforeSha256": "36cc26abcd2497260b9f1ace0c7a52d93d3824275ed6dd5a6ce8c2374ae6daba",
-      "afterSha256": "1f7f86e7804a4979bd7f2263e3f3599d51ab744570e7a582fc97c72b763234bd",
+      "beforeSha256": "84b7f062aa9ab2aa63fe39775cc5d1f6e2b276d4ecd911e90e708c0d9d49f506",
+      "afterSha256": "f1405866042a2efa33ad4bf5d5baf39461035c9592d10906c257880d5253b9f9",
       "placement": "before-head-close",
-      "sourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f"
+      "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
     },
     "ege-profil/trainers/parameters-18/index.html": {
-      "beforeSha256": "850d247eed47cba34eef11c6f635c9db98b9c14007a3c2a1f8172fd4e6850576",
-      "afterSha256": "70684a14d4bf4042bce9d41d6d49c92f070651f9cd00b2fea74252188d51b0ef",
+      "beforeSha256": "5851b8518a609c0db9477ccd5028e17c3c3eacac19f9b44c97378a15f7c0ab99",
+      "afterSha256": "f039254e757ebf69b9bf4740352297cc2bbd4c2f360f0818303b1c7446680fab",
       "placement": "before-head-close",
-      "sourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f"
+      "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
     },
     "ege-profil/trainers/parameters-18/intro.html": {
       "beforeSha256": "c2d405f918bd255ff4b49e4f442f4e1c5d9dc789156582911cf6866a0f69896e",
@@ -8121,6 +8121,51 @@
         "placement": "before-head-close"
       },
       "reason": "Count intersections on every branch at an exceptional height.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "sourceBaseSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "task": "docs/tasks/PROFILE_METHOD_COVERAGE_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "47bc8ba9af9af426f812121c1f09ad0595b7521ffcecd966680b7dde33c55859",
+        "afterSha256": "c817bde8c0adaf90b515a5b09ebdb440c1f5b0ba3a4adb57d128a05c75c60cc5",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh profile 18/19 practice, method choice and independent assessment.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "sourceBaseSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "task": "docs/tasks/PROFILE_METHOD_COVERAGE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "850d247eed47cba34eef11c6f635c9db98b9c14007a3c2a1f8172fd4e6850576",
+        "afterSha256": "70684a14d4bf4042bce9d41d6d49c92f070651f9cd00b2fea74252188d51b0ef",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh profile 18/19 practice, method choice and independent assessment.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "sourceBaseSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "task": "docs/tasks/PROFILE_METHOD_COVERAGE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/graphic.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "36cc26abcd2497260b9f1ace0c7a52d93d3824275ed6dd5a6ce8c2374ae6daba",
+        "afterSha256": "1f7f86e7804a4979bd7f2263e3f3599d51ab744570e7a582fc97c72b763234bd",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh profile 18/19 practice, method choice and independent assessment.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],

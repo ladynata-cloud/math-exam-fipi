@@ -26,6 +26,8 @@
  w.localStorage.removeItem('MathExam.p18.practice.v1.work.start');
  w.dispatchEvent(new w.Event('storage'));
  goto('methods');
+ assert.equal(d.querySelector('[data-transfer18]').textContent,'Расширенная практика');
+ assert.ok(d.querySelector('a[href="workshop.html?practice=mix18"]'));
  assert.equal(new Set([...mainLinks()].map(a=>a.hash)).size,60);
  function mainLinks(){return d.querySelectorAll('.methods a');}
  let count=0,plots=0,typed=0,comparisons=0;
@@ -37,6 +39,23 @@
  };
  for(const route of ['map','methods','review']){goto(route);clickTransfer();}
  const set=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new w.Event('input'));};
+ // Подсказку нельзя скрыть из журнала переходом по ссылке, вводом без плана или перезагрузкой.
+ const result=id=>JSON.parse(w.localStorage.getItem('MathExam.p18.practice.v1.result.'+id));
+ goto('fold');$('methodHint').click();$('methodHint').click();
+ assert.equal($('plan').value,'');
+ $('tryAlone').addEventListener('click',e=>e.preventDefault());
+ $('tryAlone').click();
+ w.dispatchEvent(new w.Event('storage'));goto('solo/fold');
+ assert.match($('step').textContent,/После подсказки/);
+ enter(items.find(t=>t.id==='fold').answer);
+ assert.match(d.querySelector('.article .notice').textContent,/с опорой/);
+ assert.equal(result('fold').exam,0);assert.equal(result('fold').assisted,1);
+ goto('review');assert.match($('main').textContent,/После подсказки или разбора — 1 из 60/);
+ goto('redo/solo/fold');
+ assert.match($('step').textContent,/без подсказок/);
+ enter(items.find(t=>t.id==='fold').answer);
+ assert.equal(result('fold').exam,1);assert.equal(result('fold').assisted,1);
+ goto('redo/solo/fold');
  for(const t of items){
   goto(t.id);
   assert.ok($('plan')&&$('beginSteps')&&$('methodHint')&&$('tryAlone'),t.id);
@@ -90,6 +109,9 @@
   assert.equal(JSON.parse(w.localStorage.getItem('MathExam.p18.practice.v1.exam.'+t.id)).errors,0);
   assert.equal($('note').value,'');
   enter(t.answer);assert.ok($('again'),t.id);
+  assert.equal(result(t.id).exam,t.id==='fold'?1:0,t.id);
+  assert.equal(result(t.id).assisted,t.id==='fold'?2:1,t.id);
+  assert.ok(result(t.id).due-Date.now()<=86400000,t.id);
   assert.match($('proof').textContent,/0 из 4/);
   assert.equal($('teacher18').checked,false);
   $('teacher18').click(); assert.ok($('date18').textContent);
@@ -148,6 +170,8 @@
  const index=read('index.html');
  const source=new JSDOM(index),actual=new JSDOM(index,{runScripts:'dangerously',url:'https://mathexam.space/ege-profil/trainers/parameters-18/'});
  const cards=x=>Array.from(x.window.document.querySelectorAll('.grid .tcard'),a=>[a.querySelector('.th').textContent,a.getAttribute('href')]);
+ assert.ok(actual.window.document.querySelector('a[href="workshop.html?practice=mix18"]'));
+ assert.doesNotMatch(index,/из всех глав/);
  assert.equal(cards(actual).length,12);assert.deepEqual(cards(source),cards(actual));
  assert.ok(cards(actual).every(([,u])=>!!u));
  source.window.close();actual.window.close();
