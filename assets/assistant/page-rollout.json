@@ -3436,10 +3436,10 @@
       "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
     },
     "ege-profil/space-methods/index.html": {
-      "beforeSha256": "05780471c2a67477bee49a24f41017d4fd726903dd658f3bd76a8de581e05680",
-      "afterSha256": "6fde4693c9e2c1999a02c23b04c6e90921748e17868b22f8f6deac510a27256a",
+      "beforeSha256": "538adc301a8f5e93b4ef9a54193e009bae9c99e39883c5ea4377437695d1e35f",
+      "afterSha256": "689ea09c571f344fa9c42736c80ecfc2716e98d976c41171a0b3729dc73a4cde",
       "placement": "before-head-close",
-      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
+      "sourceSha": "cd4e89583d6c9f477ef36a2e9a31b49c23b92162"
     }
   },
   "provenance": {
@@ -8075,6 +8075,21 @@
       },
       "reason": "Direct course entry for profile 14 and preserved profile 18/19 imports.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "sourceBaseSha": "cd4e89583d6c9f477ef36a2e9a31b49c23b92162",
+      "task": "docs/tasks/PROFILE14_VECTOR_LANGUAGE_20261214.md",
+      "changedPaths": [
+        "ege-profil/space-methods/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "05780471c2a67477bee49a24f41017d4fd726903dd658f3bd76a8de581e05680",
+        "afterSha256": "6fde4693c9e2c1999a02c23b04c6e90921748e17868b22f8f6deac510a27256a",
+        "placement": "before-head-close"
+      },
+      "reason": "Load the seven-step lesson, mathematical notation and drawing together after the course correction.",
+      "bindingScope": "Only the profile 14 space-methods page. Navigator includes unchanged."
     }
   ],
   "coverageUpdates": [
