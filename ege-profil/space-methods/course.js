@@ -4,7 +4,7 @@ const $=v=>document.querySelector(v), main=$('#content');
 const bank=globalThis.MEBank||[], V=MEVectorLessons, C=MECoordinateLessons, M=MEChallenges;
 const all=[...V,...C,...M,...bank], items=new Map(all.map(x=>[x.id,x]));
 const tracks={
- vectors:[V,'Векторы в пространстве','От движения по рёбрам до доказательства перпендикулярности плоскости.'],
+ vectors:[V,'Векторы в пространстве','От равенства векторов до доказательства перпендикулярности прямой и плоскости.'],
  coordinates:[C,'Метод координат','Выбери оси, опиши плоскость и найди угол или расстояние.'],
  methods:[M,'Выбираю способ решения','Сравни несколько доказательств одной и той же задачи.'],
  bank:[bank,'Задачи второй части ЕГЭ','Реши оба пункта. Если застрянешь, открой разбор по шагам. Чтобы потренировать конкретный метод, выбери его в списке тем.']
@@ -13,21 +13,54 @@ const group=x=>({v:'vectors',c:'coordinates',m:'methods',b:'bank'})[x.id[0]];
 const prefix='me.space14.v1.',cache=new Map();
 let id='',mode='',lesson,record,plot,selected=[],answer='',ok=false,homePoint=null,activeField,helpOpen=false,after='',viewStep=0;
 let bankTag='',bankYear='',hideUsed=false,online=location.protocol!=='file:';
+const room=window.SpaceLessonRoom;
+// Never reveal a personal draft when the shared entry cannot load its adapter.
+if(window!==parent&&(!room||!window.MathExamBoard)){
+ const entry=location.pathname.endsWith('/trainers/ege-profile-space-methods.html');
+ let onBoard=false;
+ try{onBoard=parent.location.origin===location.origin&&/^\/trainers\/(?:trainer-board|group-board)\.html$/.test(parent.location.pathname);}catch{}
+ if(entry||onBoard){
+  main.textContent='Не удалось подключить общий урок. Обновите доску, когда восстановится связь.';
+  document.querySelector('header').hidden=true;
+  document.querySelector('footer').hidden=true;
+  return;
+ }
+}
+let homeSelection='';
 function read(key){
+ if(room)return cache.get(key);
  try{const val=localStorage.getItem(prefix+key);if(val!==null)return JSON.parse(val);}
  catch{warn();}
  return cache.get(key);
 }
 function warn(){ $('#warning').hidden=false;$('#warning').textContent='Браузер не сохраняет прогресс. Перед закрытием скачай свою запись в «Моих результатах».'; }
 function write(key,value){
+ if(room)cache.delete(key);
  cache.set(key,value);
+ if(room){room.trim(cache);return;}
  try{localStorage.setItem(prefix+key,JSON.stringify(value));}catch{warn();}
 }
-const data=k=>read(k)||{};
+// The first two questions are unchanged. The former third question now
+// follows two short questions on the ordinates of the endpoints.
+function upgradeOrdinateSteps(r){
+ if(!r||r.ordinates===true)return r;
+ const v={...r,ordinates:true};
+ if(r.step>=3)v.step+=2;
+ if(r.step===2)delete v.draft;
+ if(r.lastError?.step>=2)v.lastError={...r.lastError,step:r.lastError.step+2};
+ if(r.lastError?.step===2)v.lastError.why='Сравни ординаты точек C и D. Чтобы найти вторую координату вектора [[DC]], из ординаты C вычти ординату D.';
+ return v;
+}
+function data(k){
+ const d=read(k)||{};
+ if(!room&&k==='v1'&&d.modes?.learn)return {...d,modes:{...d.modes,learn:upgradeOrdinateSteps(d.modes.learn)}};
+ return d;
+}
 const state=(k,kind)=>data(k).modes?.[kind]||{};
 function save(){
  if(!lesson)return;
  const prev=data(id);
+ if(id==='v1'&&mode==='learn')record.ordinates=true;
  const modes={...prev.modes,[mode]:record};
  write(id,{...prev,modes});
  write('last',[id,mode]);
@@ -36,10 +69,13 @@ function modeHelp(){
  if(!record.help){record.help=true;save();}
 }
 function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const rich=t=>esc(t).replace(/\n/g,'<br>').replace(/([аб]\))\s/g,'<b>$1</b> ').replace(/sqrt\((\d+)\)/g,'√$1').replace(/\*√/g,'√');
-const link=(href,label,css='')=>`<a href="${esc(href)}" class="${css}">${esc(label)}</a>`;
+const vectorToken=/\[\[([A-Za-z][₀-₉]?(?:[A-Za-z][₀-₉]?)?)\]\]/g;
+const notation=t=>esc(t).replace(vectorToken,'<span class="vec" role="math" aria-label="вектор $1">$1</span>');
+const plainMath=t=>t.replace(vectorToken,'→$1');
+const rich=t=>notation(t).replace(/\n/g,'<br>').replace(/([аб]\))\s/g,'<b>$1</b> ').replace(/sqrt\((\d+)\)/g,'√$1').replace(/\*√/g,'√');
+const link=(href,label,css='')=>`<a href="${esc(href)}" class="${css}">${notation(label)}</a>`;
 const nav=(path,label,css='btn')=>link('#'+path,label,css);
-const btn=(key,label,css='',extra='')=>`<button type="button" data-act="${key}" class="${css}" ${extra}>${esc(label)}</button>`;
+const btn=(key,label,css='',extra='')=>`<button type="button" data-act="${key}" class="${css}" ${extra}>${notation(label)}</button>`;
 const route=(x,k='learn')=>x.id+(k==='learn'?'':'/'+k);
 const path=x=>route(x,group(x)==='bank'?'solo':'learn');
 const today=()=>Date.now();
@@ -60,14 +96,14 @@ function list(xs,hide=false){
  return '<div class="list">'+xs.map(x=>{
   let g=group(x),i=tracks[g][0].indexOf(x)+1,s=status(x);
   return `<a class="item" href="#${path(x)}"><span class="seq">${String(i).padStart(2,'0')}</span>
-   <span><b>${esc(x.title)}</b><small>${esc(g==='bank'?niceSource(x):x.goal)}</small>${g==='bank'&&!hide?'<em>'+x.tags.map(esc).join(' · ')+'</em>':''}</span>
+   <span><b>${notation(x.title)}</b><small>${notation(g==='bank'?niceSource(x):x.goal)}</small>${g==='bank'&&!hide?'<em>'+x.tags.map(esc).join(' · ')+'</em>':''}</span>
    <span class="status ${s.includes('опорой')?'warm':''}">${s}</span></a>`;
  }).join('')+'</div>';
 }
 function bar(n,d){return `<div class="tinybar" aria-hidden="true"><span style="width:${100*n/d}%"></span></div>`;}
 function paintNav(tab){
  document.querySelectorAll('header nav a').forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- $('#meter').textContent=all.some(due)?'Пора повторить':'Мои результаты';
+ $('#meter').textContent=room?'Записи занятия':all.some(due)?'Пора повторить':'Мои результаты';
 }
 function menu(){
  const last=read('last'),x=items.get(last?.[0]);
@@ -75,9 +111,9 @@ function menu(){
  main.innerHTML=`<div class="hero"><div class="intro"><p class="kicker">ЕГЭ · Профиль · №14</p>
  <h1>Векторы и координаты в пространстве</h1><p class="lead">Вращай модель, отмечай точки и проверяй каждый шаг. Один и тот же чертёж можно прочитать на языке геометрии, векторов и координат.</p>
  <div class="actions">${cta}${nav('bank','Задачи ЕГЭ')}</div>
- ${x?`<p class="mini">Последнее занятие · ${esc(x.title)}</p>`:''}</div>
- <div class="home3d"><p class="kicker">Попробуй на модели</p><h3>Перенеси стрелку AB в точку D</h3>
- <div class="model" id="model"></div><div id="preview" aria-live="polite">Нажми на точку, в которой закончится новая стрелка.</div></div></div>
+ ${x?`<p class="mini">Последнее занятие · ${notation(x.title)}</p>`:''}</div>
+ <div class="home3d"><p class="kicker">Попробуй на модели</p><h3>Отложи от точки D вектор, равный ${rich("[[AB]]")}</h3>
+ <div class="model" id="model"></div><div id="preview" aria-live="polite">Выбери на чертеже конец искомого вектора.</div></div></div>
  <h2 class="section">Как будешь заниматься?</h2>
  <div class="tilegrid">${Object.entries(tracks).slice(0,3).map(([k,[xs,t,sub]],i)=>{
   const n=xs.filter(x=>state(x.id,'learn').done).length;
@@ -85,11 +121,12 @@ function menu(){
    <h3>${t}</h3><p>${sub}</p>${bar(n,xs.length)}<strong>${n?'Разобрано '+n+' из '+xs.length:'К занятиям'} →</strong></a>`;
  }).join('')}</div>
  <div class="card row" style="margin-top:17px"><div><h2>Задачи прошлых лет</h2><p>В банке ${bank.length} задача с доказательством и вычислением. В каждой можно сравнить два или три решения.</p></div><div class="actions">${nav('bank','Открыть банк','btn primary')+btn('random','Случайная задача')}</div></div>
- <p class="mini">Выбирай любой раздел. Черновики и результаты сохраняются в этом браузере. Развёрнутое доказательство проверяет учитель.</p>`;
+ <p class="mini">Выбирай любой раздел. ${room?'В комнате ведётся отдельная общая запись.':'Черновики и результаты сохраняются в этом браузере.'} Развёрнутое доказательство проверяет учитель.</p>`;
  homePoint=k=>{
+  homeSelection=k;
   const right=k==='C';
   plot.update({selected:right?[]:[k],mark:{arrows:right?[['D','C']]:[]}});
-  $('#preview').innerHTML=right?'<b>Верно, D → C.</b> Противоположные рёбра равны, обе стрелки сонаправлены. '+nav('v2','Сложить векторы →',''):k==='D'?'Здесь новая стрелка начинается. Выбери её конец.':k.includes('₁')?'Стрелка AB лежит в основании. Нужно ли подниматься на другой этаж?':'Вспомни про противоположные стороны прямоугольника. Направление и длина должны сохраниться.';
+  $('#preview').innerHTML=right?'<b>Верно, это точка C.</b> Векторы '+rich("[[DC]] и [[AB]]")+' сонаправлены и имеют одинаковую длину. '+nav('v1','Найти координаты →',''):k==='D'?'Точка D — начало искомого вектора. Выбери его конец.':k.includes('₁')?'Искомый вектор параллелен прямой AB. Какая вершина основания ABCD подходит?':'Вспомни про противоположные стороны прямоугольника. Направление и длина должны сохраниться.';
  };
  plot=MEScene.mount($('#model'),V[0].scene,{interactive:true,onPoint:homePoint});
 }
@@ -122,7 +159,7 @@ function randomTask(xs){
 function sceneFrame(){
  return `<div class="diagram"><div class="model" id="model"></div><div class="model-tools">
  ${btn('top','Сверху')+btn('reset','Исходный вид')+btn('minus','−','','aria-label="Уменьшить чертёж"')+btn('plus','+','','aria-label="Увеличить чертёж"')}</div></div>
- <p class="scenehelp">Поворачивай фигуру мышью, пальцем или стрелками.</p>`;
+ <p class="scenehelp">Поворачивай фигуру мышью, пальцем или клавишами со стрелками.</p>`;
 }
 const marks=(x,i)=>x.steps.slice(0,i).reduce((m,s)=>{
  if(s.mark)for(const [k,a] of Object.entries(s.mark))m[k]=k==='shade'?a:[...(m[k]||[]),...a];
@@ -169,7 +206,7 @@ function openLesson(x){
  const model=t.scene;
  const keys=tabs.map(([key,text])=>`<a class="btn" href="#${route(x,key)}" ${key===mode?'aria-current="page"':''}>${text}</a>`).join('');
  main.innerHTML=`<div class="row crumb">${nav(g,'← '+tracks[g][1],'')}<span class="muted">${isBank?'Задача':'Тема'} ${xs.indexOf(x)+1} из ${xs.length}</span></div>
- <h1 class="lessonTitle">${esc(caption)}</h1><div class="tabs">${keys}</div>
+ <h1 class="lessonTitle">${notation(caption)}</h1><div class="tabs">${keys}</div>
  <div class="learn"><article class="card paper"><p class="kicker">${isBank?'ЕГЭ · Задание №14':guided?'Исследуй фигуру':'Попробуй без помощи'}</p>
  <p class="statement">${rich(t.problem)}</p>${model?sceneFrame():'<p class="soft">Построй чертёж на бумаге. Отметь известные длины и углы.</p>'}
  ${isBank?`<p class="source">${x.source?link(x.source.url,x.source.name+' ↗'):niceSource(x)}</p>`:''}
@@ -180,11 +217,16 @@ function openLesson(x){
 }
 function syncPlot(){
  const allow=mode==='learn'&&current()?.type==='points'&&!ok;
- plot?.update({mark:mode==='learn'?marks(lesson,viewStep+Number(ok)):mode==='solo'&&record.solution?marks(lesson,lesson.steps.length):{},interactive:!!allow,selected});
+ const dc=id==='v1'&&mode==='learn'&&viewStep>=2;
+ const focus=dc?(viewStep===2?['D']:viewStep===3?['C']:['D','C']):[];
+ const direction=dc?[viewStep===6?['C','D']:['D','C']]:null;
+ plot?.update({mark:mode==='learn'?marks(lesson,viewStep+Number(ok)):mode==='solo'&&record.solution?marks(lesson,lesson.steps.length):{},interactive:!!allow,selected,focus,direction});
 }
 function shuffle(arr){
  const r=arr.slice();
- for(let j=r.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[r[k],r[j]]=[r[j],r[k]];}
+ // Both participants see the same order even when the board changes hands.
+ let seed=Array.from(id).reduce((a,c)=>a*31+c.charCodeAt(0),viewStep+5)>>>0;
+ for(let j=r.length-1;j>0;j--){const k=room?((seed=(Math.imul(seed,1664525)+1013904223)>>>0)%(j+1)):Math.floor(Math.random()*(j+1));[r[k],r[j]]=[r[j],r[k]];}
  return r;
 }
 function controls(q){
@@ -195,10 +237,12 @@ function controls(q){
   return `<p class="mini">Отметь на фигуре или здесь ${q.a.length===1?'одну точку':q.a.length+' точки'+(q.ordered?' по порядку':' в любом порядке')}. Повторное нажатие снимает выбор.</p>
    <div class="letters">${names.map((k,i)=>btn('point',k,'',`aria-pressed="false"`)).join('')}</div><div class="row"><b id="picked" aria-live="polite">Ничего не выбрано</b>${btn('erase','Очистить','quiet')}</div>`;
  }
- const fields=q.type==='tuple'?q.a.map((_,i)=>['x','y','z'][i]||String(i+1)):['Ответ'];
- return `<div class="field">${fields.map((f,i)=>`<label>${f}<input type="text" name="n${i}" autocomplete="off" spellcheck="false" inputmode="decimal" maxlength="130" value="${esc(record.draft?.[i])}"></label>`).join('')}</div>
- <div class="keypad">${['−','/','√','(',')','²','·'].map(k=>btn('symbol',k)).join('')}</div>
- <p class="mini">Можно ввести 0,5 или 1/2, √3 или sqrt(3).</p>`;
+ const simple=id==='v1'&&mode==='learn';
+ const fields=q.type==='tuple'?q.labels||['x','y','z']:['Ответ'];
+ const pad=simple?['−','+','(',')']:['−','/','√','(',')','²','·'];
+ return `<div class="field">${fields.map((f,i)=>`<label>${notation(f)}<input type="text" name="n${i}" autocomplete="off" spellcheck="false" inputmode="decimal" maxlength="130" value="${esc(record.draft?.[i])}"></label>`).join('')}</div>
+ <div class="keypad">${pad.map(k=>btn('symbol',k)).join('')}</div>
+ ${simple?'':'<p class="mini">Можно ввести 0,5 или 1/2, √3 или sqrt(3).</p>'}`;
 }
 function pickPoint(k){
  if(mode!=='learn'||current()?.type!=='points'||ok)return;
@@ -212,14 +256,14 @@ function proofBox(x){
  const confirm=x.proof&&['learn','solo'].includes(mode)&&(record.solution||mode==='learn'&&record.done);
  return `<details id="notes" ${(confirm||record.note)?'open':''}><summary>Записать обоснование</summary>
  <p class="mini">Что построено и почему это помогает? Какие условия теоремы выполнены?</p>
- <label>Моя запись<textarea id="note" maxlength="8000" rows="5" placeholder="Начну с…">${esc(record.note)}</textarea></label>
+ <label>Моя запись<textarea id="note" maxlength="${room?1600:8000}" rows="5" placeholder="Начну с…">${esc(record.note)}</textarea></label>
  <div class="printtext" hidden>${esc(record.note)}</div>
  ${confirm?'<h3>Сверь своё решение</h3>'+x.proof.map((k,i)=>`<label class="checkrow"><input type="checkbox" data-proof="${i}" ${record.checks?.[i]?'checked':''}><span>${rich(k)}</span></label>`).join(''):''}
- <p class="mini">Проверяется численный ответ. Полноту доказательства оценивает учитель. Черновик хранится в этом браузере.</p></details>`;
+ <p class="mini">Проверяется численный ответ. Полноту доказательства оценивает учитель. ${room?'Запись видна участникам комнаты.':'Черновик хранится в этом браузере.'}</p></details>`;
 }
 function ways(x){
  if(mode==='transfer'||mode==='later')return `<div class="method"><h3>Разбор</h3><p>${rich(x[mode].solution)}</p></div>`;
- return x.methods.map(m=>`<div class="method"><h3>${esc(m.title)}</h3><p>${rich(m.text)}</p></div>`).join('');
+ return x.methods.map(m=>`<div class="method"><h3>${notation(m.title)}</h3><p>${rich(m.text)}</p></div>`).join('');
 }
 function theory(x){
  return `<details id="reference"><summary>Вспомнить правило</summary><p>${rich(x.theory)}</p><p class="formula">${rich(x.rule)}</p>
@@ -239,6 +283,16 @@ function history(x){
  if(mode!=='learn'||!viewStep)return '';
  return `<details><summary>Уже доказано и вычислено · ${viewStep}</summary><ol>${x.steps.slice(0,viewStep).map(s=>'<li>'+rich(s.why)+'</li>').join('')}</ol></details>`;
 }
+function ordinateGuide(){
+ if(id!=='v1'||mode!=='learn'||viewStep<2||viewStep>6)return '';
+ if(viewStep===2)return '<div class="ord"><b>Ордината</b> — вторая координата точки. На чертеже выделена точка D на оси y.</div>';
+ if(viewStep===3)return '<div class="ord">У точки D ордината равна <b>3</b>. Ребро DC параллельно оси x.</div>';
+ const reverse=viewStep===6;
+ const point=k=>`<span>${k}(${k==='C'?5:0}; <b>3</b>; 0)</span>`;
+ const [start,end]=reverse?['C','D']:['D','C'];
+ const formula=viewStep===4?'Вычти из ординаты C ординату D.':reverse?'Из координат D вычти координаты C.':'Из координат C вычти координаты D.';
+ return `<div class="ord"><div class="ord-pair"><div><small>Начало</small>${point(start)}</div><div><small>Конец</small>${point(end)}</div></div>${formula}</div>`;
+}
 function paintQuestion(){
  const x=lesson, guided=mode==='learn',q=current(),steps=x.steps.length;
  selected=[];answer='';ok=false;activeField=null;helpOpen=false;
@@ -250,7 +304,7 @@ function paintQuestion(){
  }else{
   const top=guided?`<p class="kicker">Шаг ${viewStep+1} из ${steps}</p>${bar(viewStep,steps)}`:`<p class="kicker">${mode==='solo'?'Полное решение · а) и б)':'Самостоятельная работа'}</p>`;
   const heading=q.q||(q.type==='tuple'?'Введи компоненты ответа':'Запиши численный ответ');
-  html=`${top}<h2 id="question">${rich(heading)}</h2>
+  html=`${top}<h2 id="question">${rich(heading)}</h2>${ordinateGuide()}
   ${mode==='solo'?'<p class="mini">Сначала запиши оба пункта на бумаге или в черновике. Здесь проверим результат пункта б).</p>':''}
   <form id="step" aria-labelledby="question"><div id="inputs">${controls(q)}</div>
   <div id="fb" role="status" aria-live="polite" class="fb"></div><div class="actions" id="submit">
@@ -273,7 +327,7 @@ function feedback(content,kind=''){
 function askHint(){
  const q=current();modeHelp();
  if(!helpOpen){
-  feedback('<strong>Подумай о первом ходе</strong>'+rich(q.hint||lesson.steps[0].hint),'neutral');
+  feedback('<strong>Подсказка</strong>'+rich(q.hint||lesson.steps[0].hint),'neutral');
   helpOpen=true;const b=$('[data-act="hint"]');b.textContent=mode==='learn'?'Объяснить шаг':'Открыть решение';
  }else if(mode==='learn'){
   accept(true);
@@ -316,9 +370,10 @@ function check(){
   const flags=vals.map((v,i)=>MEMath.eq(v,expected[i]));valid=flags.every(Boolean);value=vals.join(' ');
   fields.forEach((f,i)=>f.classList.toggle('bad',!flags[i]));
   wrong=q.errors?.[value]||q.errors?.[vals.join(',')];
+  if(!wrong&&!valid&&q.type==='tuple'&&id==='v1'&&mode==='learn'&&MEMath.eq(vals[1],3))wrong='Посмотри на вторую координату. Ординаты обоих концов равны 3. Чему равна их разность?';
   if(!wrong&&q.type==='tuple'){
    if(vals.every((v,i)=>MEMath.eq(v,-MEMath.read(expected[i]))))wrong='Все знаки противоположны. Проверь порядок вычитания или направление осей.';
-   else wrong='Проверь компоненты '+flags.map((f,i)=>f?'':String(i+1)).filter(Boolean).join(', ')+'. '+q.hint;
+   else wrong='Проверь '+(q.labels?'коэффициенты':'координаты')+' '+flags.map((f,i)=>f?'':String(i+1)).filter(Boolean).join(', ')+'. '+q.hint;
   }
   if(!wrong)wrong=Object.entries(q.errors||{}).find(([k])=>MEMath.eq(k,value))?.[1];
   if(!wrong&&!valid&&mode==='solo')wrong=diagnoseSolo(lesson,value);
@@ -339,11 +394,11 @@ function progress(){
  const credit=rows.reduce((k,x)=>k+Object.values(data(x.id).modes).filter(r=>r.credit||r.prior).length,0);
  const left=all.filter(due);
  main.innerHTML=`<p class="crumb">${nav('home','← К началу','')}</p><h1>Мои результаты</h1>
- <p>Прогресс хранится на этом устройстве. «Свой ответ» означает верный численный результат с первой попытки без разбора. Письменное доказательство проверь с учителем.</p>
+ <p>${room?'Здесь видны недавние ответы только этого занятия. Скачайте общую запись перед завершением.':'Прогресс хранится на этом устройстве.'} «Свой ответ» означает верный численный результат с первой попытки без разбора. Письменное доказательство проверь с учителем.</p>
  <div class="stats"><div class="card"><b>${n}</b>Разборы</div><div class="card"><b>${credit}</b>Свои ответы</div><div class="card"><b>${left.length}</b>К повторению</div></div>
  ${left.length?'<h2>Пора повторить</h2><div class="actions">'+left.map(x=>nav(x.id+'/later',x.title)).join('')+'</div>':''}
  ${rows.length?'<div class="actions">'+btn('export','Скачать записи и результаты','primary')+btn('print','Распечатать')+'</div><h2 class="section">Занятия</h2>':'<div class="actions">'+nav('v1','Первая задача →','btn primary')+'</div>'}
- ${rows.map(x=>`<article class="card" style="margin-bottom:12px"><div class="row"><h3>${esc(x.title)}</h3><span class="status">${status(x)}</span></div>${Object.entries(data(x.id).modes).map(([k,v])=>`<p>${nav(route(x,k),modeName(k),'')} · ${summary(v,k,x)}</p>${v.lastError?`<p class="mini">Что повторить · ${rich(v.lastError.why)}</p>`:''}${v.note?`<p class="formula">${rich(v.note)}</p>`:''}`).join('')}</article>`).join('')}`;
+ ${rows.map(x=>`<article class="card" style="margin-bottom:12px"><div class="row"><h3>${notation(x.title)}</h3><span class="status">${status(x)}</span></div>${Object.entries(data(x.id).modes).map(([k,v])=>`<p>${nav(route(x,k),modeName(k),'')} · ${summary(v,k,x)}</p>${v.lastError?`<p class="mini">Что повторить · ${rich(v.lastError.why)}</p>`:''}${v.note?`<p class="formula">${rich(v.note)}</p>`:''}`).join('')}</article>`).join('')}`;
 }
 function modeName(k){return {learn:'По шагам',solo:'Решаю сам',transfer:'Новая задача',later:'Повторение'}[k];}
 function summary(v,k,x){
@@ -354,20 +409,23 @@ function download(){
  const lines=['MathExam · Стереометрия №14',new Date().toLocaleDateString('ru-RU'),'Оценку доказательства даёт преподаватель.'];
  for(const x of all){
   const m=data(x.id).modes;if(!m)continue;
-  lines.push('',x.title);
+  lines.push('',plainMath(x.title));
   for(const [k,v] of Object.entries(m)){
-   lines.push(modeName(k)+' · '+summary(v,k,x),x[k]?.problem||x.problem);
+   lines.push(modeName(k)+' · '+summary(v,k,x),plainMath(x[k]?.problem||x.problem));
    if(v.draft?.length)lines.push('Введено '+v.draft.join('  '));
    if(v.note)lines.push(v.note);
-   if(v.lastError)lines.push('Повторить. '+v.lastError.why);
-   if(v.checks)lines.push('Самопроверка. '+x.proof.filter((_,i)=>v.checks[i]).join(' '));
+   if(v.lastError)lines.push('Повторить. '+plainMath(v.lastError.why));
+   if(v.checks)lines.push('Самопроверка. '+plainMath(x.proof.filter((_,i)=>v.checks[i]).join(' ')));
   }
  }
  const url=URL.createObjectURL(new Blob(['\ufeff',lines.join('\n')],{type:'text/plain;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='MathExam_14_moi_resheniya.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 function render(){
- plot?.destroy();plot=null;lesson=null;record=null;homePoint=null;
+ plot?.destroy();plot=null;lesson=null;record=null;homePoint=null;homeSelection='';
+ viewStep=0;selected=[];answer='';helpOpen=false;ok=false;mode='';
+ const launch=$('#boardLink');
+ if(launch)launch.href='/trainers/trainer-board.html?trainer='+encodeURIComponent('/trainers/ege-profile-space-methods.html'+boardRoute());
  const [k,m]=(location.hash.slice(1)||'home').split('/');
  id=k;const x=items.get(k),g=x?group(x):k;
  paintNav(g==='lab'?'vectors':g);
@@ -380,8 +438,9 @@ function render(){
   section(k);
  }
  else if(k==='lab'){
-  plot=MEVectorLab.mount(main);
+  plot=MEVectorLab.mount(main,notation);
  }else if(k==='progress')progress();else menu();
+ if(room)room.adapt(main);
  if(!online)document.querySelectorAll('a[href^="/"]').forEach(a=>a.href='https://mathexam.space'+a.getAttribute('href'));
  window.scrollTo(0,0);
  document.title=(main.querySelector('h1')?.textContent||'Стереометрия')+' · №14 · MathExam';
@@ -430,8 +489,76 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id==='year'){bankYear=e.target.value;bankBody();}
  if(e.target.id==='tag'){bankTag=e.target.value;if(location.hash.startsWith('#bank/'))historyRoute();bankBody();}
- if(e.target.hasAttribute('data-proof')){(record.checks||={})[e.target.dataset.proof]=e.target.checked;save();}
+ if(e.target.hasAttribute('data-proof')){(record.checks||=(room?[]:{}))[e.target.dataset.proof]=e.target.checked;save();}
 });
+// Send only the public lesson address when opening a new board. No student
+// notes, local scores, query parameters or room credentials travel in the link.
+const boardRoutes=new Set(['','#home','#lab','#progress','#bank/vectors','#bank/coordinates',...Object.keys(tracks).map(k=>'#'+k)]);
+for(const x of all)for(const k of (group(x)==='bank'?['learn','solo']:['learn','transfer','later']))boardRoutes.add('#'+route(x,k));
+const boardRoute=()=>boardRoutes.has(location.hash)?location.hash:'#home';
+if(online&&!room&&parent===window){
+ const a=document.createElement('a');a.id='boardLink';a.textContent='Открыть на доске';
+ a.title='Откроется текущая задача. Личные ответы останутся здесь.';
+ $('#meter').before(a);
+}
+if(room&&!boardRoutes.has(location.hash))window.history.replaceState(null,'','#home');
 window.addEventListener('hashchange',render);
 render();
+
+if(room){
+ // Only the board entry loads the room adapter. This map never reads or
+ // writes the standalone course's localStorage, even in the teacher's tab.
+ const boxes=()=>[$('#notes'),$('#reference'),$('#activity details:not([id])')];
+ function snapshot(){
+  const f=$('#fb'),head=f?.querySelector('strong')?.textContent||'';
+  const body=f?[...f.childNodes].map(n=>n.nodeName==='STRONG'?'':n.nodeName==='BR'?'\n':n.classList?.contains('vec')?'[['+n.textContent+']]':n.textContent).join(''):'';
+  const index=lesson?current()?.options?.indexOf(answer)??-1:-1;
+  return {
+   route:boardRoute(),records:[...cache.entries()],stage:viewStep,passed:ok,
+   chosen:selected.slice(),choice:index,hint:helpOpen,home:homeSelection,
+   filters:[bankTag,bankYear,hideUsed],open:boxes().map(b=>!!b?.open),
+   result:f?.textContent?[head,body,f.classList.contains('ok')?'ok':f.classList.contains('neutral')?'neutral':'']:null,
+   bad:[...document.querySelectorAll('#step input')].map(el=>el.classList.contains('bad')),
+   view:plot?.getState()||null
+  };
+ }
+ function restore(s,viewOnly){
+  if(!viewOnly){
+   cache.clear();
+   for(const [key,val] of s.records)cache.set(key,val);
+   if(location.hash!==s.route)window.history.replaceState(null,'',s.route||location.pathname+location.search);
+   [bankTag,bankYear,hideUsed]=s.filters;
+   render();
+   if(id==='home'&&s.home)homePoint(s.home);
+   if(lesson){
+    // A passed step remains visible until the controller asks for the next.
+    if(s.passed){
+     const complete=record;record={...complete,done:0,step:s.stage};viewStep=s.stage;
+     paintQuestion();record=complete;
+    }
+    if(s.choice>=0){
+     answer=current().options[s.choice];
+     document.querySelectorAll('.opt').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.index)===s.choice)));
+    }
+    if(s.chosen.length)for(const pt of s.chosen)pickPoint(pt);
+    if(s.passed){
+     ok=true;$('#inputs').hidden=true;
+     $('#submit').innerHTML=btn('next',record.done?'Собрать решение →':'Дальше →','primary');
+     syncPlot();
+    }
+    helpOpen=s.hint;
+    if(helpOpen&&$('[data-act=hint]'))$('[data-act=hint]').textContent=mode==='learn'?'Объяснить шаг':'Открыть решение';
+    if(s.result&&$('#fb')){
+     const [head,body,style]=s.result,f=$('#fb');f.className='fb '+style;
+     if(head){const strong=document.createElement('strong');strong.textContent=head;f.append(strong);}
+     f.insertAdjacentHTML('beforeend',rich(body));
+    }
+    document.querySelectorAll('#step input').forEach((el,i)=>el.classList.toggle('bad',s.bad[i]===true));
+    boxes().forEach((el,i)=>{if(el)el.open=s.open[i];});
+   }
+  }
+  if(s.view)plot?.setState(s.view);
+ }
+ room.install({items,bank,routes:boardRoutes,snapshot,restore,upgradeOrdinateSteps});
+}
 })();

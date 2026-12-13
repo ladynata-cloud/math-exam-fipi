@@ -188,7 +188,7 @@ function draw(m,view,opts) {
  const active=new Map();
  for(const edge of m.edges)active.set(pairKey(edge),[edge,0]);
  for(const edge of merge('segments'))active.set(pairKey(edge),[edge,1]);
- const arrows=merge('arrows'),drawn=new Set();
+ const arrows=opts.direction||merge('arrows'),drawn=new Set();
  for(const pair of arrows)active.delete(pairKey(pair));
  for(const [[a,b],bold] of active.values())stroke(pick(a),pick(b),bold?green:ink,bold?3.3:1.8,bold?green:'#52727a');
  for(const [a,b] of arrows){
@@ -211,7 +211,7 @@ function draw(m,view,opts) {
  }
  const offsets=placeLabels(refs,lines);
  for(let i=0;i<refs.length;i++){
-  const {p,text,axis}=refs[i],{q,size,half}=offsets[i],checked=!axis&&sel.includes(text);
+  const {p,text,axis}=refs[i],{q,size,half}=offsets[i],checked=!axis&&(sel.includes(text)||!!opts.focus?.includes(text));
   const interactive=opts.interactive&&!axis;
   const color=axis?'#456979':checked?orange:ink;
   const hit=interactive?' role="button" tabindex="0" aria-label="Точка '+esc(text)+'" aria-pressed="'+checked+'" data-me-point="'+esc(text)+'" style="cursor:pointer;outline:none"':'';
@@ -233,6 +233,12 @@ function draw(m,view,opts) {
 function mount(el,scene,options={}) {
  const m=model(scene),opts={...options};m.scene=scene;
  let view=options.view==='top'?[0,90,1]:[...m.start,1],destroyed=false,drag=null,frame=0;
+ const doc=el.ownerDocument||root.document;
+ const locked=()=>destroyed||!!doc?.documentElement?.hasAttribute('data-space-readonly');
+ function announce(){
+  const Event=doc?.defaultView?.CustomEvent||root.CustomEvent;
+  if(!locked()&&doc&&Event)doc.dispatchEvent(new Event('me-space-interaction'));
+ }
  el.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Пространственный чертёж. Поворот мышью или стрелками клавиатуры" tabindex="0" style="display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none;font-family:Inter,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round"><g></g></svg>';
  const svg=el.firstElementChild,g=svg.firstElementChild;
  const repaint=()=>{
@@ -242,15 +248,36 @@ function mount(el,scene,options={}) {
   if(retain)for(const node of g.querySelectorAll('[data-me-point]'))if(node.getAttribute('data-me-point')===retain)node.focus({preventScroll:true});
  };
  function schedule(){
-  if(!frame)frame=root.requestAnimationFrame(()=>{frame=0;repaint();});
+  if(!frame)frame=root.requestAnimationFrame(()=>{frame=0;repaint();announce();});
+ }
+ function getState(){return {yaw:view[0],pitch:view[1],zoom:view[2]};}
+ // Copy only the camera. Never restore scene geometry, markup or UI callbacks.
+ function setState(state){
+  if(destroyed||!state||typeof state!=='object'||Array.isArray(state))return false;
+  const {yaw,pitch,zoom}=state;
+  if(![yaw,pitch,zoom].every(Number.isFinite)||Math.abs(yaw)>360||Math.abs(pitch)>90||zoom<.58||zoom>2.2)return false;
+  const queued=!!frame;
+  if(frame){root.cancelAnimationFrame(frame);frame=0;}
+  if(drag){
+   const key=drag.key;
+   drag=null;suppress=true;svg.style.cursor='grab';
+   if(svg.hasPointerCapture?.(key))svg.releasePointerCapture(key);
+  }
+  if(queued||view[0]!==yaw||view[1]!==pitch||view[2]!==zoom){view=[yaw,pitch,zoom];repaint();}
+  return true;
+ }
+ function localView(next){
+  if(locked()||next.every((v,i)=>v===view[i]))return;
+  view=next;repaint();announce();
  }
  function id(e){return e.target.closest?.('[data-me-point]')?.getAttribute('data-me-point');}
  function down(e){
-  if(e.button!==0||drag)return;
+  if(locked()||e.button!==0||drag)return;
   drag={x:e.clientX,y:e.clientY,u:view[0],v:view[1],key:e.pointerId,moved:false};
  }
  function move(e){
   if(!drag||e.pointerId!==drag.key)return;
+  if(locked()){up(e);return;}
   const x=e.clientX-drag.x,y=e.clientY-drag.y;
   if(!drag.moved&&Math.hypot(x,y)<5)return;
   if(!drag.moved){svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';drag.moved=true;}
@@ -263,25 +290,29 @@ function mount(el,scene,options={}) {
  }
  function click(e){
   if(suppress&&e.detail){suppress=false;return;}
-  if(!opts.interactive)return;
+  if(locked()||!opts.interactive)return;
   const k=id(e);
   if(k)opts.onPoint?.(k);
  }
  function key(e){
-  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(locked()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=id(e);
   if(k&&(e.key==='Enter'||e.key===' ')&&opts.interactive){
    e.preventDefault();if(!e.repeat)opts.onPoint?.(k);return;
   }
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','+','-'].includes(e.key))return;
   e.preventDefault();
-  if(e.key==='Home')view=[...m.start,1];
-  else if(e.key==='+'||e.key==='-')view[2]=clamp(view[2]*(e.key==='+'?1.12:1/1.12),.58,2.2);
-  else{
-   view[0]+=e.key==='ArrowLeft'?-8:e.key==='ArrowRight'?8:0;
-   view[1]=clamp(view[1]+(e.key==='ArrowUp'?8:e.key==='ArrowDown'?-8:0),-90,90);
+  const next=[...view];
+  if(e.key==='Home')localView([...m.start,1]);
+  else if(e.key==='+'||e.key==='-'){
+   next[2]=clamp(next[2]*(e.key==='+'?1.12:1/1.12),.58,2.2);
+   localView(next);
   }
-  repaint();
+  else{
+   next[0]=(next[0]+(e.key==='ArrowLeft'?-8:e.key==='ArrowRight'?8:0))%360;
+   next[1]=clamp(next[1]+(e.key==='ArrowUp'?8:e.key==='ArrowDown'?-8:0),-90,90);
+   localView(next);
+  }
  }
  function focus(e){
   const node=e.target.querySelector?.('.me-point-pad');
@@ -293,9 +324,14 @@ function mount(el,scene,options={}) {
  for(const [name,fn] of Object.entries(events))svg.addEventListener(name,fn);
  repaint();
  return {
-  update(next={}){Object.assign(opts,next);if(next.view==='top')view=[0,90,1];else if(next.view==='reset')view=[...m.start,1];repaint();},
-  top(){view=[0,90,1];repaint();}, reset(){view=[...m.start,1];repaint();},
-  zoom(factor){if(Number.isFinite(factor)&&factor>0)view[2]=clamp(view[2]*factor,.58,2.2);repaint();},
+  getState,setState,
+  update(next={}){
+   Object.assign(opts,next);
+   const target=next.view==='top'?[0,90,1]:next.view==='reset'?[...m.start,1]:null;
+   if(target&&!locked()&&target.some((v,i)=>view[i]!==v))localView(target);else repaint();
+  },
+  top(){localView([0,90,1]);}, reset(){localView([...m.start,1]);},
+  zoom(factor){if(Number.isFinite(factor)&&factor>0)localView([view[0],view[1],clamp(view[2]*factor,.58,2.2)]);},
   destroy(){destroyed=true;if(frame)root.cancelAnimationFrame(frame);for(const [name,fn] of Object.entries(events))svg.removeEventListener(name,fn);svg.remove();}
  };
 }

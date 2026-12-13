@@ -1,0 +1,194 @@
+'use strict';
+// The printed destinations are deliberately independent of the current menu.
+// An updated menu cannot silently change what was printed in an earlier edition.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const registry = require('./printed-2027.json');
+const routes = [...new Set(Object.values(registry).flat())];
+
+function validate(root) {
+  for (const [group, count] of Object.entries({base:21, profile:19, practice:20, workshops:8, previous:119})) {
+    assert.equal(new Set(registry[group]).size, count, group);
+  }
+  for (const route of routes) {
+    const u = new URL(route, 'https://mathexam.space/');
+    assert.equal(u.origin, 'https://mathexam.space');
+    assert.equal(route, u.pathname + u.search + u.hash);
+    const doc = u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname;
+    assert(fs.statSync(path.join(root, doc)).isFile(), route);
+  }
+  return routes.length;
+}
+
+async function check(page, address) {
+  const u = new URL(address);
+  const {pathname, hash, searchParams} = u;
+  const at = selector => page.locator(selector).first();
+  const text = selector => at(selector).innerText();
+  const shown = selector => at(selector).waitFor({state:'visible'});
+  const result = await page.goto(address, {waitUntil:'load'});
+  assert(result && result.ok(), address);
+  assert.equal(new URL(page.url()).origin, u.origin);
+  assert((await text('body')).trim().length > 50, 'empty document');
+  let action = 'content';
+  if (pathname === '/ege-baza/path/index.html' && hash.startsWith('#lesson=')) {
+    const id = hash.slice(8);
+    await shown('.task-first-problem');
+    const lesson = await page.evaluate(id => {
+      const item = window.PathData.meta.find(m => m.id === id);
+      return item && {pos:item.pos, title:item.title};
+    }, id);
+    assert(lesson, id);
+    assert.equal((await text('.task-first-heading h1')).trim(), lesson.title);
+    const chapter = registry.base.indexOf(pathname + u.search + hash);
+    if (chapter >= 0) assert.equal(+lesson.pos, chapter + 1);
+    if (searchParams.get('guide') === 'steps') {
+      if (await at('[data-construct=yes]').isVisible()) await at('[data-construct=yes]').click();
+      await shown('#stepAnswerForm');
+      await shown('#new');
+      if (await at('#stepAnswer').isVisible()) {
+        await at('#stepAnswer').fill('987654321');
+        await at('#stepAnswerForm [type=submit]').click();
+        assert((await text('#stepFeedback')).trim().length > 8);
+        await at('#stepAnswer').fill('1');
+        action = 'feedback+editable';
+      } else {
+        await shown('#stepAnswerForm [data-stepanswer-choice]');
+        action = 'choice';
+      }
+    }
+  } else if (pathname === '/ege-profil/start/index.html' && hash.startsWith('#lesson/')) {
+    const id = hash.slice(8);
+    if (searchParams.get('guide') === 'steps') {
+      await shown('#current-step');
+      assert.match(await text('#current-step'), /Шаг 1/);
+      assert.equal(new URL(page.url()).hash, '#practice/' + id + '/guided');
+      await shown('#practice-independent');
+      if (await at('#answer').isVisible()) {
+        await at('#answer').fill('987654321');
+        await at('#submit-answer').click();
+        await shown('#feedback.bad');
+        assert((await text('#feedback')).trim().length > 8);
+        await at('#answer').fill('1');
+        action = 'feedback+editable';
+      } else {
+        await shown('#answer-form .choices');
+        action = 'choice';
+      }
+      await at('#hint').click();
+      await shown('#hint-box');
+      action += '+hint';
+    } else {
+      await shown('#guided');
+      await shown('#independent');
+    }
+  } else if (hash.startsWith('#work19/')) {
+    await shown('.condition-text');
+    assert.equal(await at('.sub[aria-current=step]').getAttribute('href'), hash);
+    // The jump is a narrow-screen shortcut. A desktop already shows both columns.
+    const narrow = page.viewportSize().width <= 810;
+    assert.equal(await at('[data-jump-answer]').isVisible(), narrow);
+    if (narrow) await at('[data-jump-answer]').click();
+    await shown('#w19-proof');
+    await shown('#w19-answer');
+    await at('[data-start-steps]').click();
+    await shown('[data-hint]');
+    action = 'workshop-' + hash.split('/').pop();
+  } else if (pathname.endsWith('/parameters-18/workshop.html')) {
+    await shown('#beginSteps');
+    assert.equal(await at('#tryAlone').getAttribute('href'), '#solo/' + hash.slice(1));
+    await at('#methodHint').click();
+    await shown('#signal18');
+    await at('#beginSteps').click();
+    await shown('#question');
+    action = 'method+step';
+  } else if (pathname === '/ege-profil/part-two/index.html' && hash.startsWith('#lesson/')) {
+    const id = hash.slice(8);
+    await shown('a[href^="#task/' + id + '-"][href$="/guided"]');
+    await shown('a[href^="#task/' + id + '-"][href$="/independent"]');
+    action = 'guided+independent';
+  } else if (pathname.endsWith('/second-try.html')) {
+    await shown('#guided');
+    assert((await text('#level')).includes('№' + hash.slice(2) + ' /'));
+    if (hash !== '#b9') {
+      await shown('#guided .metrics');
+      assert.match(await text('#guided .metrics'), /Шаг 1/);
+      await at('#guided button[type=submit]').click();
+      await shown('#guided .bad');
+      await page.getByText('Подсказка к шагу',{exact:true}).first().click();
+      assert((await text('#guided .result')).trim());
+    } else {
+      await at('#lakeLesson .hit').click();
+      await shown('#lakeLesson #msg svg');
+    }
+    await at('#solo').click();
+    await shown('#panel');
+    await at('#learn').click();
+    await shown('#guided');
+    action = 'retry+solo+back';
+  } else if (hash.startsWith('#practice-a-')) {
+    await shown('#work-value');
+    assert((await text('#work .kicker')).includes('№' + hash.split('-').pop() + ' · А'));
+    await at('#work-value').fill('99999');
+    await at('#work-value').press('Enter');
+    assert((await text('#work-feedback')).trim().length > 0);
+    await at('#work-value').fill('1');
+    action = 'feedback+editable';
+  } else if (pathname.endsWith('/profile-extra.html')) {
+    await shown('#task-text');
+    assert((await text('#topic-group')).includes('№' + searchParams.get('m')));
+  } else if (hash === '#angles17' || hash === '#match18') {
+    await shown(hash + ' form input');
+    await shown(hash + ' .practice-bar button');
+    action = 'interactive-panel';
+  } else if (hash === '#foundation') {
+    assert.match(await text('h1'), /Дроби/);
+  } else if (hash === '#practice/fn-parabola/independent') {
+    await shown('#answer-form');
+    assert.equal(new URL(page.url()).hash, hash);
+  } else if (hash) {
+    await shown(hash);
+  } else if (searchParams.has('place')) {
+    assert.equal(await at('#place').inputValue(), searchParams.get('place'));
+  } else if (searchParams.get('topic') === 'extrema') {
+    assert.match(await text('#modeChips [aria-pressed=true]'), /экстремумы/);
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'overflow');
+  return {action, end:page.url().slice(u.origin.length)};
+}
+
+async function run(browser, origin) {
+  assert.equal(new URL(origin).hostname, '127.0.0.1');
+  validate(path.resolve(__dirname, '../..'));
+  const failed = [];
+  for (const width of [360,1280]) {
+    const pending = routes.slice();
+    async function worker() {
+      while (pending.length) {
+        const route = pending.shift();
+        const ctx = await browser.newContext({viewport:{width,height:800}, reducedMotion:'reduce', serviceWorkers:'block'});
+        try {
+          await ctx.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
+          const page = await ctx.newPage();
+          page.setDefaultTimeout(5000);
+          const errors = [];
+          page.on('pageerror', e => errors.push(e.message));
+          const observed = await check(page, origin + route);
+          assert.deepEqual(errors, []);
+          console.log('EGE_PRINTED_ROUTE', JSON.stringify({width, route, ...observed}));
+        } catch (error) {
+          failed.push({width, route, error:error.message.slice(0,450)});
+          console.error('EGE_PRINTED_FAILURE', JSON.stringify(failed.at(-1)));
+        } finally {
+          await ctx.close();
+        }
+      }
+    }
+    await Promise.all([worker(), worker()]);
+  }
+  assert.deepEqual(failed, []);
+  console.log('EGE_PRINTED_ROUTES_OK', routes.length, 'at 360 and 1280');
+}
+module.exports = run;
+if (require.main === module) console.log('EGE_PRINTED_PATHS_OK', validate(path.resolve(__dirname, '../..')));

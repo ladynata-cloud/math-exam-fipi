@@ -25,6 +25,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .picker,.panel{border:1px solid var(--line);padding:clamp(15px,3.2vw,30px);border-radius:22px;background:white}
 .picker{margin:0 0 14px}
 #find{width:100%}#edition{flex:1}
+#lookup{display:flex;gap:4px;padding:4px;background:var(--paper);border-radius:14px;margin:12px 0 6px}
+#lookup button{flex:1;min-width:0;font-size:16px;line-height:1.18;padding:6px 3px;background:transparent;border-color:transparent}
+#lookup button[aria-pressed=true]{background:var(--green);color:white}
+#lookup button:hover{border-color:var(--green)}
+#picker.filtered{display:flex;flex-direction:column}
+#picker.filtered .paper-option,#picker.filtered #reviewHome{order:1}
+#choices button:only-child{border-color:var(--green);background:var(--soft)}
+#find{scroll-margin:12px}
 #choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:8px;max-height:47vh;overflow-y:auto;padding:4px 4px 6px}
 #choices button{font-size:16px;text-align:left;line-height:1.25}
 #choices small{display:block;font-size:14px;font-weight:500;color:var(--grey);margin-top:4px}
@@ -110,6 +118,20 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
 .paper-option{margin-top:8px;color:#115c65}
 .paper-option summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:650;font-size:16px}
 .paper-option p{font-size:16px;color:#233f43;line-height:1.45}
+
+#walk{flex:1 1 100%;background:#e6f5ef;border-color:#91c4b7;color:#0d594d}
+#walkPanel{margin:14px 0;padding:14px clamp(10px,3vw,22px);border:1px solid #b1d5c8;border-radius:16px;background:#f4faf8;overflow-wrap:anywhere}
+#walkPanel h2{font-size:clamp(18px,3.6vw,23px);line-height:1.3;margin:8px 0 12px}
+#walkPanel h2:focus{outline:none}
+.walkGiven{font-size:16px;line-height:1.3;color:#385462;margin:6px 0 12px;padding-bottom:10px;border-bottom:1px solid #c7ddd5}
+#walkPanel .figure{background:white;border-radius:12px;margin:8px 0;padding:3px}
+.walkMeta{color:#116454;font-size:15px;font-weight:710;scroll-margin:15px}
+.walkChoices{display:grid;gap:7px}
+.walkChoices button{text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:clamp(16px,3vw,18px)}
+.walkChoices .tryAgain{background:#fff4e3;border-color:#c9701b}
+.walkChoices .correctStep{background:#daefe6;border-color:#116454;color:#104a3b;opacity:1}
+.walkFeedback:not(:empty){margin:12px 0;font-size:17px}
+#task:has(#walkPanel:not([hidden])) #tip{display:none}
 </style>
 </head>
 <body>
@@ -120,10 +142,14 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
 </header>
 <main>
   <section class="picker" id="picker" hidden>
-    <h2>На какой ты странице?</h2>
+    <h2>Найди свою тему</h2>
     <div class="row"><label for="edition">Моя книга</label><select id="edition"><option value="75">75 страниц · Литрес</option><option value="79">79 страниц · PDF MathExam</option></select></div>
-    <label for="find">Страница, тема или задание ОГЭ</label>
-    <input type="search" id="find" placeholder="Например, 12, проценты или №13" autocomplete="off">
+    <div id="lookup" role="group" aria-label="Искать по номеру">
+      <button type="button" id="byPage" aria-pressed="true">Страница</button>
+      <button type="button" id="byTask" aria-pressed="false">Задание ОГЭ</button>
+    </div>
+    <label for="find" id="findLabel">Страница книги или тема</label>
+    <input type="search" id="find" placeholder="31, проценты или №7" autocomplete="off" enterkeyhint="search" aria-controls="choices" maxlength="100">
     <div class="row" id="quick"><button data-page="10">Деление</button><button data-page="12">Проценты</button><button data-page="31">№7 · Корни</button><button data-page="65" id="geo">№25</button></div>
     <div id="narrow" hidden><label for="refine">Уточни, где трудно</label>
       <select id="refine"><option value="">Все темы страницы</option><option value="by">Делю уголком</option><option value="comma">Запятая или ноль</option><option value="times">Умножаю</option><option value="memory">Вспоминаю таблицу</option></select></div>
@@ -178,8 +204,10 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
       <div class="actions">
         <button class="primary" type="submit">Проверить</button>
         <button type="button" id="help">Подсказка</button>
+        <button type="button" id="walk" aria-controls="walkPanel" aria-expanded="false" hidden>Решать по шагам</button>
       </div>
     </form>
+    <section id="walkPanel" aria-label="Решаем по шагам" hidden></section>
     <div aria-live="polite" aria-atomic="true">
       <p id="feedback"></p><p id="tip"></p><p id="proof"></p>
       <p id="summary" hidden></p>
@@ -678,7 +706,7 @@ const recall=(()=>{
   }
   function link(k,i,p){
     const u=new URL(location.href);
-    u.searchParams.delete('open');u.searchParams.set('edition',edition);u.searchParams.set('t',originalId(k));
+    u.searchParams.delete('open');u.searchParams.delete('task');u.searchParams.set('edition',edition);u.searchParams.set('t',originalId(k));
     u.searchParams.set('p',p);u.searchParams.set('review',i);return u;
   }
   function dateLabel(s){
@@ -811,7 +839,7 @@ const recall=(()=>{
   function leave(mode){
     const v=view;if(!v)return;close();
     if(mode==='origin'){openCard(v.k,v.p,true);return;}
-    $('find').value=mode==='home'?'':String(v.p);$('refine').value='';
+    lookupMode='p';$('find').value=mode==='home'?'':String(v.p);$('refine').value='';
     if(location.protocol!=='file:')try{
       const u=new URL(location.href);u.searchParams.delete('review');u.searchParams.delete('t');
       if(mode==='home')u.searchParams.delete('p');else u.searchParams.set('p',v.p);
@@ -856,7 +884,347 @@ const recall=(()=>{
   return {state,plan,offer,open,home,close,leave,sync,busy:()=>!!view};
 })();
 
+function geometryHelp(key,i){
+  if(!Number.isInteger(i)||i<0||i>2)return [];
+  const ink='#194659',green='#116454',warm='#aa491f';
+  const path=(d,color=ink,w=2.3)=>`<path d="${d}" stroke="${color}" stroke-width="${w}" fill="none"/>`;
+  const circle=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  const point=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="${ink}"/>`;
+  const label=(x,y,t)=>`<text x="${x}" y="${y}" fill="${ink}" stroke="white" stroke-width="3" paint-order="stroke">${t}</text>`;
+  const pic=(desc,body,h=188)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 ${h}" style="display:block;width:100%;height:auto;max-width:350px;margin:auto" role="img" aria-label="${desc}" text-anchor="middle" font-size="17" font-weight="600" font-family="system-ui,sans-serif" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  function step(q,choices,why,svg){
+    const rows=choices.slice(i).concat(choices.slice(0,i));
+    return {q,options:rows.map(r=>r[0]),answer:rows.findIndex(r=>r.length===1),hints:rows.map(r=>r[1]||''),why,svg};
+  }
+  if(key==='d01'){
+    const [a,r]=[[10,6],[15,9],[26,10]][i];
+    const x=88+66*Math.sqrt(a*a-r*r)/r;
+    const fig=show=>pic(`Окружность с центром O. AT касается её в точке T. AO = ${a}, OT = ${r}.`,
+      circle(88,84,66)+path(`M50 150H${x+26}`,green,3)+path(`M88 150V84L${x} 150`)+
+      (show?path('M88 138h12v12',warm,2.5):'')+
+      point(88,84)+point(88,150)+point(x,150)+label(74,80,'O')+label(88,173,'T')+label(x,173,'A')+
+      label(68,122,r)+label(i===2?205:121,i===2?121:95,a)+label((88+x)/2,171,'?'));
+    return [
+      step('Какие отрезки перпендикулярны в точке касания?',[
+        ['AO и AT','Их общая точка A лежит вне окружности.'],['OT и AT'],['AO и OT','Их общая точка O — центр окружности.']
+      ],'Радиус OT проведён в точку касания T. Поэтому OT ⟂ AT.',fig(false)),
+      step('Какая сторона треугольника AOT служит гипотенузой?',[
+        ['AO'],['OT','Радиус OT образует прямой угол с AT. Это катет.'],['AT','Касательная проходит через вершину прямого угла. Ищи противоположную сторону.']
+      ],`Против прямого угла T лежит AO. Длина гипотенузы равна ${a}.`,fig(true)),
+      step('Как найти квадрат длины AT?',[
+        [`${a}² + ${r}²`,'Складывают квадраты катетов, когда ищут квадрат гипотенузы.'],
+        [`(${a} − ${r})²`,'Сначала возведи в квадрат каждую известную длину.'],[`${a}² − ${r}²`]
+      ],`Из AO² = AT² + OT² получаем AT² = ${a}² − ${r}². Вычисли разность и извлеки положительный корень.`,fig(true))
+    ];
+  }
+  if(key==='d02'){
+    const a=[126,154,212][i],u=a*Math.PI/360,s=67*Math.sin(u),y=96-67*Math.cos(u);
+    const arc=`M${160-s} ${y}A67 67 0 ${a>180?1:0} 1 ${160+s} ${y}`;
+    const dx=18*Math.sin(u/2),ty=163-18*Math.cos(u/2);
+    const fig=show=>pic(`Точки A, B и C лежат на окружности. Угол ACB опирается на дугу ${a}°.`,
+      circle(160,96,67)+(show?path(arc,warm,5)+label(160,20,a+'°'):'')+
+      path(`M${160-s} ${y}L160 163L${160+s} ${y}`,green,2.7)+
+      path(`M${160-dx} ${ty}A18 18 0 0 1 ${160+dx} ${ty}`,warm)+
+      point(160-s,y)+point(160+s,y)+point(160,163)+label(144-s,y+5,'A')+label(176+s,y+5,'B')+label(160,183,'C'));
+    return [
+      step('На какую дугу опирается угол ACB?',[
+        ['На дугу AB через C','Дуга, на которую опирается угол, не содержит его вершину.'],
+        ['На дугу AC без B','C — вершина. Посмотри, куда из C направлены обе хорды.'],['На дугу AB без C']
+      ],'Хорды CA и CB заканчиваются в A и B. Выбираем дугу между A и B, которая не проходит через C.',fig(false)),
+      step(`Как получить величину угла ACB по дуге ${a}°?`,[
+        [`${a}° : 2`],[`${a}° × 2`,'Дуга вдвое больше вписанного угла. Ты переходишь от большей величины к меньшей.'],
+        [`(360° − ${a}°) : 2`,'Так ты используешь другую дугу. Она проходит через C.']
+      ],`Вписанный угол равен половине дуги, на которую опирается. ${a>180?'Дуга больше полуокружности, поэтому угол должен быть тупым.':'Дуга меньше полуокружности, поэтому угол должен быть острым.'} Выполни деление.`,fig(true))
+    ];
+  }
+  if(key==='d03'){
+    const tri=show=>path('M20 118L52 38L132 118Z')+
+      path('M30 76l12 5M85 80l9 -9M90 85l9 -9',green,2.7)+
+      (show?path('M45.315 54.713A18 18 0 0 0 64.728 50.728',warm,2.8):'');
+    const fig=show=>pic('В треугольниках ABC и DEF одной чертой отмечены AB и DE, двумя — BC и EF. Углы B и E равны.',
+      tri(show)+'<g transform="translate(320 0) scale(-1 1)">'+tri(show)+'</g>'+
+      label(15,138,'A')+label(52,28,'B')+label(135,138,'C')+label(305,138,'D')+label(268,28,'E')+label(185,138,'F'),148);
+    return [
+      step('Какие углы лежат между отмеченными сторонами?',[
+        ['∠A и ∠D','Стороны AB и BC встречаются в общей вершине. Найди букву, которая есть в обоих названиях.'],
+        ['∠B и ∠E'],['∠C и ∠F','В C сходятся AC и BC. На какой вершине сходятся две отмеченные стороны?']
+      ],'В B встречаются AB и BC, в E — DE и EF. По условию углы B и E равны.',fig(false)),
+      step('Как доказать равенство треугольников ABC и DEF?',[
+        ['По трём сторонам','Равенство третьих сторон ещё предстоит доказать.'],
+        ['По стороне и двум углам','Дана только одна пара равных углов.'],['По двум сторонам и углу между ними']
+      ],'AB = DE, BC = EF, ∠B = ∠E. Выполнен первый признак равенства треугольников.',fig(true)),
+      step('Какой отрезок в треугольнике ABC соответствует DF?',[
+        ['AC'],['AB','Одна чёрточка означает, что AB уже соответствует DE.'],
+        ['BC','Две чёрточки показывают пару BC и EF. Посмотри на стороны без чёрточек.']
+      ],'D соответствует A, а F соответствует C. У равных треугольников соответствующие стороны равны. Возьми длину AC из условия.',fig(true))
+    ];
+  }
+  return [];
+}
+
+// Three scaffolded choices per problem. The learner supplies the final number.
+function algebraHelp(key,i){
+  if(!Number.isInteger(i)||i<0||i>2)return [];
+  const ink='#224457',green='#087053',orange='#a8430d';
+  const svg=(height,label,body)=>'<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+label+'" viewBox="0 0 320 '+height+'" style="display:block;width:100%;max-width:380px;height:auto;margin:auto" fill="'+ink+'" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">'+body+'</svg>';
+  const text=(x,y,s,c=ink)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'">'+s+'</text>';
+  const path=(d,c=ink,w=2)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  const dot=(x,y,c,open=false)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+(open?'white':c)+'" stroke="'+c+'" stroke-width="2.5"/>';
+  function step(pos,q,correct,bad1,hint1,bad2,hint2,why,figure=''){
+    const options=[bad1,bad2],hints=[hint1,hint2],answer=(pos+i)%3;
+    options.splice(answer,0,correct);hints.splice(answer,0,'');
+    return {q,options,answer,hints,why,svg:figure};
+  }
+  if(String(key)==='62'){
+    const [a,b,gap]=[[12,18,18],[13,18,20],[14,21,14]][i];
+    const gain=b-a,remain=gap-gain;
+    const x=d=>Math.round(23+270*d/(gap+a));
+    const arrow=(u,v,y,c)=>path('M'+x(u)+' '+y+' H'+x(v)+' l-8 -5 m8 5 l-8 5',c,3)+dot(x(u),y,c);
+    const figure=svg(146,'Оба едут вправо. Старт второго принят за ноль. Первый стартует на '+gap+' км впереди. Стрелки показывают пути за час.',
+      text((x(gap)+x(gap+a))/2,20,'Первый · '+a+' км',orange)+
+      arrow(gap,gap+a,36,orange)+
+      path('M23 49v9 H'+x(gap)+' v-9')+text((23+x(gap))/2,80,'Было '+gap+' км')+
+      arrow(0,b,103,green)+text((x(0)+x(b))/2,130,'Второй · '+b+' км',green)+
+      path('M'+x(gap+a)+' 45V95 M'+x(b)+' 82V95 M'+x(b)+' 90H'+x(gap+a),'#647886',1.5)+
+      text((x(b)+x(gap+a))/2,70,'?',ink));
+    return [
+      step(1,'Примем старт второго за ноль. На какой отметке через час будет первый велосипедист?',
+        gap+a+' км',a+' км','Это путь первого за час. В начале отсчёта он уже был впереди на '+gap+' км.',
+        gap-a+' км','Первый движется вправо. Его отметка за час увеличится.',
+        'У первого было преимущество '+gap+' км. Через час его отметка равна '+gap+' + '+a+' = '+(gap+a)+' км.'),
+      step(0,'Второй через час на отметке '+b+' км. Сколько километров между ними теперь?',
+        remain+' км',gap+' км','Такой разрыв был вначале. Сравни концы стрелок.',
+        (gap+a+b)+' км','Оба двигаются в одну сторону. Чтобы найти расстояние между отметками, вычти меньшую из большей.',
+        'Новый разрыв равен '+(gap+a)+' − '+b+' = '+remain+' км. За час он сократился на '+gap+' − '+remain+' = '+gain+' км.',figure),
+      step(2,'За каждый час второй отыгрывает '+gain+' км. Какое уравнение даёт время t до встречи?',
+        gain+'t = '+gap,b+'t = '+gap,'Первый тоже едет. Весь путь второго за час больше его выигрыша за час.',
+        (a+b)+'t = '+gap,'Сумму скоростей используют при встречном движении. Здесь оба едут в одну сторону.',
+        'За t часов второй отыграет '+gain+'t км. К моменту встречи исчезнет весь разрыв в '+gap+' км. Раздели расстояние на скорость сближения.')
+    ];
+  }
+  if(String(key)==='63'){
+    const n=[16,36,100][i];
+    // Screen parametrisation x = 160 + 76u, y = 102 − 64u². Intersections occur at u = ±1.
+    const figure=svg(132,'График y = x² − '+n+'. Точка A на оси Ox слева от начала координат, точка B справа.',
+      path('M12 38H306l-8 -5m8 5l-8 5 M160 121V6l-5 8m5 -8l5 8')+
+      text(304,26,'x')+text(177,17,'y')+text(147,58,'0')+
+      path('M65 2Q160 202 255 2',green,3)+dot(84,38,orange)+dot(236,38,orange)+
+      text(65,60,'A',orange)+text(255,60,'B',orange)+text(205,123,'(0, −'+n+')',green));
+    return [
+      step(0,'Какая координата обязательно равна нулю в обеих точках пересечения с осью Ox?',
+        'Ордината y','Абсцисса x','Условие x = 0 задаёт вертикальную ось Oy. Посмотри, на какой высоте лежат A и B.',
+        'Обе координаты','Тогда получилась бы одна точка (0, 0). У нас два разных пересечения.',
+        'Ось Ox проходит на высоте 0. Подставим y = 0 в формулу параболы.',figure),
+      step(2,'Получилось x² − '+n+' = 0. Какое уравнение равносильно этому?',
+        'x² = '+n,'x² = −'+n,'Прибавь '+n+' к обеим частям. Может ли квадрат быть отрицательным?',
+        'x = '+n,'Прибавление '+n+' убирает свободное слагаемое. Квадрат у x при этом сохраняется.',
+        'Ищем два противоположных числа, квадрат каждого равен '+n+'.'),
+      step(1,'Как из двух корней уравнения x² = '+n+' выбрать абсциссу правой точки?',
+        'Взять положительный корень','Взять отрицательный корень','Отрицательные абсциссы расположены слева от нуля. Это точка A.',
+        'Взять ноль','Подставь ноль в x² = '+n+'. Получается ли верное равенство?',
+        'Точка B находится справа от нуля. Найди положительное число, которое при умножении на себя даёт '+n+'.',figure)
+    ];
+  }
+  if(String(key)==='13'){
+    const [width,pct]=[[200,55],[180,65],[210,60]][i];
+    const unit=String(width/100).replace('.',',');
+    const end=20+28*pct/10;
+    const figure=svg(94,'Длина полосы соответствует ширине '+width+' мм. Закрашено '+pct+' процентов этой длины.',
+      text(160,19,width+' мм — 100%')+
+      '<rect x="20" y="30" width="280" height="22" rx="3" fill="#e1eaf0"/>'+
+      '<rect x="20" y="30" width="'+(end-20)+'" height="22" rx="3" fill="'+green+'"/>'+
+      path('M20 60v5 H'+end+' v-5',green)+text((20+end)/2,85,pct+'%',green));
+    return [
+      step(2,'В маркировке '+width+'/'+pct+' R16 высота профиля дана в процентах. Что принимаем за 100%?',
+        'Ширину '+width+' мм','Высоту '+pct+' мм','Число '+pct+' показывает процент. Нам нужна величина, от которой берут этот процент.',
+        'Диаметр диска 16 дюймов','Диаметр нужен для расчёта всего колеса. Высоту профиля отсчитывают от ширины шины.',
+        'Вся ширина шины, '+width+' мм, соответствует 100%. Нужна только часть этой длины.'),
+      step(1,'Сколько миллиметров составляет 1% ширины?',
+        unit+' мм',String(width/10)+' мм','Деление на 10 даёт десятую часть, то есть 10%. Чтобы получить 1%, раздели ширину на 100.',
+        String(pct/100).replace('.',',')+' мм','Это запись доли '+pct+'% в виде десятичной дроби. Для одного процента раздели всю ширину на 100.',
+        width+' : 100 = '+unit+' мм. Столько приходится на один процент ширины.',figure),
+      step(0,'Каким действием получим высоту профиля, если на 1% приходится '+unit+' мм?',
+        unit+' · '+pct,unit+' : '+pct,'Высота содержит '+pct+' одинаковых частей по '+unit+' мм. Она больше одной такой части.',
+        width+' · '+pct,'Так ширина будет взята '+pct+' раз целиком. Возьми '+pct+' раз только её сотую часть.',
+        'Умножь длину одной сотой на '+pct+'. Для проверки сравни результат с половиной ширины и всей шириной.')
+    ];
+  }
+  if(String(key)==='56'){
+    const [a,b]=[[3,18],[4,32],[5,45]][i],edge=b/a;
+    const figure=svg(81,'Числовая прямая. Граница '+edge+' отмечена пустой точкой. Решения расположены левее. Соседние деления отличаются на единицу.',
+      path('M14 34H306l-8 -5m8 5l-8 5')+path('M193 34H14l8 -5m-8 5l8 5',green,4)+
+      path('M50 28v12M98 28v12M146 28v12M242 28v12M290 28v12')+
+      dot(194,34,green,true)+text(194,63,edge)+text(303,20,'x'));
+    return [
+      step(1,'Раздели обе части −'+a+'x > −'+b+' на −'+a+'. Какой знак теперь стоит между x и '+edge+'?',
+        'Меньше (<)','Больше (>)','При делении на отрицательное число порядок меняется. Для проверки подставь в исходное неравенство x = 0.',
+        'Меньше или равно (≤)','Деление меняет направление знака, но строгое неравенство остаётся строгим.',
+        'Делитель отрицательный, поэтому знак меняет направление. Получаем x < '+edge+'.'),
+      step(2,'Проверь границу. Что получится при подстановке x = '+edge+' в исходное неравенство?',
+        '−'+b+' > −'+b,'−'+b+' > '+b,'Подставь число только вместо x. Правая часть остаётся равной −'+b+'.',
+        b+' > −'+b,'Произведение −'+a+' и положительного числа '+edge+' отрицательно.',
+        'Число не может быть строго больше самого себя. Границу отмечаем пустой точкой.'),
+      step(0,'Каждое деление соответствует целому числу. Где расположено самое большое подходящее целое?',
+        'На одно деление левее границы','В точке '+edge,'Пустая точка означает, что равенство не допускается.',
+        'На одно деление правее границы','Справа числа больше '+edge+'. Нам нужна ближайшая целая точка на закрашенной части.',
+        'Найди соседнее целое слева от '+edge+'. Проверь его подстановкой в −'+a+'x > −'+b+'.',figure)
+    ];
+  }
+  return [];
+}
+
+// Short routes for the numbered exercises. Work with the same numbers throughout the three examples.
+function foundationHelp(key,i){
+  const step=(q,correct,a,ha,b,hb,why,svg='')=>{
+    const answer=(i+q.length)%3,options=[a,b],hints=[ha,hb];
+    options.splice(answer,0,correct);hints.splice(answer,0,'');
+    return {q,options,hints,answer,why,svg};
+  };
+  const pic=(label,body)=>'<svg role="img" aria-label="'+label+'" viewBox="0 0 320 142" style="display:block;max-width:350px;width:100%;margin:auto" font-size="17" text-anchor="middle" fill="#133c4a">'+body+'</svg>';
+  const line=(d,c='#245165')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linejoin="round"/>';
+  const caption=(x,y,t)=>'<text x="'+x+'" y="'+y+'">'+t+'</text>';
+  if(key==='roots'){
+    const n=[56,38,115][i],v=Math.floor(Math.sqrt(n));
+    const pair=t=>t*t+' и '+(t+1)**2;
+    return [
+      step('Какие два соседних квадрата окружают число '+n+'?',pair(v),pair(v-1),'Даже больший из этих квадратов меньше '+n+'. Посмотри правее.',pair(v+1),'Оба квадрата больше '+n+'. Сдвинься на деление влево.',
+        v+'² < '+n+' < '+(v+1)+'². Извлечение квадратного корня сохраняет порядок неотрицательных чисел.'),
+      step('Какую границу нужно записать?', 'Левую целую отметку','Правую целую отметку','Правый конец больше корня. Нам нужно целое число меньше корня.',
+        'Подкоренное число','Под корнем стоит '+n+'. Ответ ищем среди отметок самой прямой.',
+        'Бери основание меньшего квадрата. Проверь, что его квадрат меньше '+n+', а следующий квадрат больше.')
+    ];
+  }
+  if(key==='40'){
+    const [a,b]=[[7,5],[8,9],[11,4]][i],x=22+268*a/(a+b);
+    const svg=pic('Отрезок от минус '+a+' до '+b+' разделён нулём.',line('M8 70H310l-8 -6m8 6l-8 6')+line('M22 70H'+x,'#11715b')+
+      line('M'+x+' 70H290','#ae4e15')+line('M22 61v18M'+x+' 61v18M290 61v18')+caption(22,103,'−'+a)+caption(x,103,0)+caption(290,103,b)+caption((22+x)/2,51,'?')+caption((290+x)/2,51,b));
+    return [step('Сколько единичных отрезков от −'+a+' до нуля?',String(a),'−'+a,'Длина отрезка не может быть отрицательной.',String(b),'Это расстояние от нуля до правой точки. Начни с левой.',
+      'До нуля идём '+a+' единиц, затем ещё '+b+' единиц вправо.',svg),
+      step('Как найти длину всего отрезка?',a+' + '+b,a+' − '+b,'Разность длин не даёт весь путь через ноль.',b+' − '+a,'Вычти координату левой точки вместе с её знаком.',
+       'Правая координата минус левая равна '+b+' − (−'+a+'). Два минуса дают плюс.',svg)];
+  }
+  if(key==='d07'){
+    const [a,b,c]=[[4,3,20],[7,4,14],[5,2,45]][i];
+    return [step('Как оставить в левой части только скобку?', 'Разделить обе части на '+a, 'Вычесть '+a,'Перед скобкой стоит множитель. Как отменить умножение?', 'Разделить только левую часть','Равенство сохранится, если разделить обе части на одно и то же ненулевое число.',
+      'Получаем x − '+b+' = '+c+' : '+a+' = '+c/a+'.'),
+      step('Каким выражением теперь задан x?',c/a+' + '+b,c/a+' − '+b,'Чтобы убрать вычитание, выполни обратное действие.',c+' + '+b,'Правую часть уже разделили на '+a+'.',
+      'Прибавь '+b+' к обеим частям. Проверь число подстановкой в исходную скобку.')];
+  }
+  if(key==='d06'){
+    const [a,b,x]=[[3,5,4],[2,11,3],[4,6,5]][i];
+    return [step('Куда поставить число '+x+'?',a+' · '+x+' − '+b,x+' · x − '+b,'Перед x стоит коэффициент '+a+'. Он не меняется.',a+' · (x − '+x+')','Замени только букву x. Свободное число −'+b+' тоже остаётся.',
+      'Подставили значение x. Сначала вычисляем произведение.'),
+      step('Какое действие останется после умножения?',a*x+' − '+b,a*x+' + '+b,'Посмотри на знак свободного члена перед '+b+'.',b+' − '+a*x,'Сохрани порядок чисел при вычитании.',
+       'От '+a*x+' шагни на '+b+' единиц влево.'+(a*x<b?' Ты перейдёшь через ноль. Не забудь знак минус.':''))];
+  }
+  if(key==='61'){
+    const n=[49,81,144][i];
+    return [step('Как оставить квадрат слева?', 'x² = '+n,'x² = −'+n,'К обеим частям добавь '+n+'. Квадрат действительного числа неотрицателен.', 'x = '+n,'При сложении показатель степени не меняется.',
+      'Два противоположных числа дают один и тот же положительный квадрат.'),
+      step('Какой из двух корней меньше?', 'Отрицательный','Положительный','Положительные числа стоят правее нуля.', 'Оба равны','Равны квадраты. Сами числа отличаются знаком.',
+       'Найди число, квадрат которого равен '+n+', и выбери знак минус. Проверь возведением в квадрат.')];
+  }
+  if(key==='64'){
+    const [h,a]=[[13,5],[17,8],[25,7]][i],x=192*a/Math.sqrt(h*h-a*a),f=130-x;
+    const svg=pic('Прямой угол внизу слева, гипотенуза '+h+', катеты '+a+' и x.',
+      line('M42 130V'+f+'L234 130Z')+line('M42 117H55V130','#ac4c18')+caption(22,(130+f)/2+5,a)+caption(138,(130+f)/2-9,h)+caption(138,122,'x'));
+    return [step('Обозначь неизвестный катет через x. Как выглядит теорема Пифагора?',a+'² + x² = '+h+'²',h+'² + x² = '+a+'²','Отдельно стоит квадрат самой длинной стороны. Найди сторону напротив прямого угла.',a+' + x = '+h,'Складываем квадраты длин катетов.',
+      'Гипотенуза напротив прямого угла. Её квадрат равен сумме квадратов катетов.',svg),
+      step('Как найти длину катета?', '√('+h+'² − '+a+'²)',h+' − '+a,'Сначала вычисли разность квадратов.', '√('+h+'² + '+a+'²)','Суммой квадратов находят квадрат гипотенузы. Здесь она известна.',
+       'Получится положительное число меньше '+h+'. Проверь, складываются ли квадраты катетов в '+h+'².',svg)];
+  }
+  if(key==='02'){
+    const [a,b]=[[37,46],[65,47],[54,39]][i];
+    return [step('Как связан внешний угол с внутренним при той же вершине?', 'В сумме дают 180°', 'Равны', 'Так бывает при прямом угле. Здесь важна пара смежных углов.', 'В сумме дают 360°','Две внешние стороны этих углов образуют развёрнутый угол.',
+      'И три внутренних угла, и два смежных угла в сумме дают 180°. В обеих суммах есть один и тот же внутренний угол.'),
+      step('Вычти этот общий угол из обеих сумм. Что останется вместо внешнего угла?',a+'° + '+b+'°','180° − '+a+'° − '+b+'°','Это третий внутренний угол. Нам нужен смежный с ним.',Math.max(a,b)+'° − '+Math.min(a,b)+'°','Внешний угол больше каждого из двух несмежных внутренних.',
+       'Сложи два внутренних угла, не смежных с внешним.')];
+  }
+  return [];
+}
+
+// Only trusted local drawings are inserted as SVG. Labels and feedback use plain text.
+function stepsFor(k,i){
+  for(const make of [foundationHelp,algebraHelp,geometryHelp]){
+    const list=make(k,i);
+    if(list.length)return list;
+  }
+  return [];
+}
+let guide=null;
+function syncGuide(){
+  const btn=$('walk'), panel=$('walkPanel');
+  const steps=done()?[]:stepsFor(active,record.i);
+  if(!steps.length || !guide || guide.owner!==record || guide.i!==record.i){
+    guide=null;
+    panel.hidden=true;
+    panel.replaceChildren();
+  }
+  btn.hidden=!steps.length;
+  btn.setAttribute('aria-expanded',String(!panel.hidden));
+  text('walk',!panel.hidden?'Свернуть шаги':guide?'Вернуться к шагам':'Решать по шагам');
+}
+function showGuide(){
+  const panel=$('walkPanel');
+  panel.replaceChildren();
+  const {steps,pos}=guide;
+  function add(tag,copy,cls){
+    const e=document.createElement(tag);
+    e.textContent=copy;if(cls)e.className=cls;
+    panel.append(e);return e;
+  }
+  const caption=add('p','Шаг '+(pos+1)+' из '+steps.length+' · с помощью','walkMeta');
+  const step=steps[pos];
+  add('p',item().question,'walkGiven');
+  const q=add('h2',step.q);q.tabIndex=-1;
+  if(step.svg)add('div','','figure').innerHTML=step.svg;
+  const box=add('div','','walkChoices');
+  const notice=add('p','','walkFeedback');notice.setAttribute('role','status');
+  const next=add('button',pos===steps.length-1?'Записать свой ответ':'Следующий шаг →','primary');
+  next.type='button';next.hidden=true;
+  step.options.forEach((v,j)=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=v;box.append(b);
+    b.onclick=()=>{
+      if(j!==step.answer){
+        b.className='tryAgain';
+        notice.textContent=step.hints[j]+' Попробуй ещё раз.';
+        notice.scrollIntoView({block:'nearest'});
+        return;
+      }
+      for(const choice of box.children){choice.hidden=choice!==b;choice.disabled=true;}
+      b.className='correctStep';
+      notice.textContent='Верно. '+step.why;
+      next.hidden=false;
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:'nearest'});
+    };
+  });
+  next.onclick=()=>{
+    if(pos+1<steps.length){guide.pos++;showGuide();}
+    else{
+      panel.hidden=true;guide=null;syncGuide();
+      text('feedback','Осталось вычислить и ввести свой ответ.');
+      $('answer').focus();$('answer').select();
+      $('answer').scrollIntoView({block:'center'});
+    }
+  };
+  q.focus({preventScroll:true});caption.scrollIntoView({block:'start'});
+}
+$('walk').onclick=()=>{
+  if(done())return;
+  if(!$('walkPanel').hidden){$('walkPanel').hidden=true;syncGuide();return;}
+  if(!guide){
+    const steps=stepsFor(active,record.i);if(!steps.length)return;
+    record.help=true;save();
+    guide={owner:record,i:record.i,pos:0,steps};
+    draw();
+  }
+  $('walkPanel').hidden=false;syncGuide();showGuide();
+};
+
 function draw(){
+  syncGuide();
   const c=data.get(active),g=record.grades[record.i],last=done()&&record.i===2;
   text('overall',(record.repeat?'Повтор без помощи · ':'Самостоятельно сейчас · ')+solo(record)+' из 3');
   text('page',(fromPage?'Стр. '+fromPage:pageText(c))+' · '+edition+' стр.');
@@ -924,7 +1292,7 @@ function draw(){
   if(fromPage)u.searchParams.set('p',fromPage);
   u.hash='find-topic';
   $('back').href=u.href;
-  text('back',fromPage?'К темам на стр. '+fromPage:'К указателю книги');
+  text('back','Все ссылки из книги');
 }
 const nearby={"75": {"16": "09", "18": "10", "21": "11", "24": "04", "27": "08", "29": "67", "32": "69", "35": "53", "37": "d06", "40": "56", "41": "56", "42": "56", "43": "56", "45": "57", "46": "57", "47": "57", "50": "d02", "53": "60", "56": "61", "58": "62", "61": "64", "64": "d01", "66": ["62", "63", "d03", "d01"], "68": ["62", "63", "d03", "d01"]}, "79": {"16": "09", "18": "10", "21": "11", "24": "04", "27": "08", "29": "67", "32": "69", "35": "53", "37": "d06", "40": "56", "41": "56", "42": "56", "43": "56", "45": "57", "46": "57", "47": "57", "50": "d02", "53": "60", "56": "61", "58": "62", "61": "64", "63": "d03", "65": "d01", "69": "62", "70": "63", "71": "d03", "72": "d01", "67": ["62", "63", "d03", "d01"]}};
 const groups={
@@ -955,10 +1323,42 @@ const ideaPages={
   '75':{1:'start',3:'contents',6:'briefing',7:'myths',8:'supplies',15:'stories',67:'answers',69:'terms',70:'sequence',71:'bingo',72:'pause',73:'horoscope',74:'checklist'},
   '79':{1:'start',2:'start',3:'contents',6:'briefing',7:'myths',8:'supplies',15:'stories',68:'answers',73:'terms',74:'sequence',75:'bingo',76:'pause',77:'horoscope',78:'checklist'}
 };
+let lookupMode='p';
+function taskMatch(c,n){
+  const m=c.title.match(/№(\d+)(?:–(\d+))?/);
+  return !['52','d04'].includes(c.key)&&m&&n>=+m[1]&&n<=+(m[2]||m[1]);
+}
+function changeLookup(mode){
+  lookupMode=mode;
+  const input=$('find');
+  input.value=input.value.trim().replace(/^(?:стр\.?|№)\s*(?=\d+$)/iu,'');
+  $('refine').value='';
+  search();
+  input.focus();input.select();
+}
+function rememberLookup(page,task){
+  if(location.protocol==='file:')return;
+  const u=new URL(location.href);
+  for(const name of ['p','task','review','t','open'])u.searchParams.delete(name);
+  u.searchParams.set('edition',edition);
+  if(page&&page<=+edition)u.searchParams.set('p',page);
+  if(task&&task<=25)u.searchParams.set('task',task);
+  // Only the edition and validated numbers are copied into the URL.
+  if(u.href!==location.href)try{history.replaceState(null,'',u);}catch{}
+}
 function search(){
   recall.home();
-  const q=norm($('find').value),page=Number(q.match(/^(?:стр\.?\s*)?(\d{1,2})$/)?.[1])||null;
-  const task=Number(q.match(/^№\s*(\d{1,2})$/)?.[1])||null;
+  const q=norm($('find').value);
+  const numeric=q.match(/^(стр\.?|№)?\s*(\d{1,2})$/);
+  if(numeric?.[1])lookupMode=numeric[1]==='№'?'task':'p';
+  const n=numeric?Number(numeric[2]):null;
+  const task=lookupMode==='task'?n:null,page=lookupMode==='p'?n:null;
+  $('byPage').setAttribute('aria-pressed',String(lookupMode==='p'));
+  $('byTask').setAttribute('aria-pressed',String(lookupMode==='task'));
+  text('findLabel',lookupMode==='p'?'Страница книги или тема':'Номер задания от 1 до 25 или тема');
+  $('find').placeholder=lookupMode==='p'?'31, проценты или №7':'7, 11 или графики';
+  $('picker').classList.toggle('filtered',Boolean(q));
+  rememberLookup(page,task);
   $('narrow').hidden=page!==10;
   $('quick').hidden=Boolean(q);
   $('geo').dataset.page=edition==='79'?'66':'65';
@@ -969,10 +1369,8 @@ function search(){
     if(extra)return [extra].flat().includes(c.key);
     if(page)return (c.key!=='40'||page!==31)&&pages(c).includes(page)&&
       (page!==10||!$('refine').value||groups[$('refine').value].includes(c.key));
-    if(task){
-      const m=c.title.match(/№(\d+)(?:–(\d+))?/);
-      return !['52','d04'].includes(c.key)&&m&&task>=+m[1]&&task<=+(m[2]||m[1]);
-    }
+    if(task!==null)return taskMatch(c,task);
+    if(page===0)return false;
     const aliases={'roots':'√56 корень из 56 корень корни квадратный квадратные оценка числовая прямая','48':'проценты','d09':'округление','d10':'округление','40':'отрицательные числа сравнение модуль','52':'карта заданий огэ','d03':'доказательство','42':'проценты часть','44':'проценты','45':'проценты','49':'упаковки','03':'скидка','46':'проценты'};
     return norm(c.title+' '+(aliases[c.key]||'')).includes(word);
   });
@@ -981,7 +1379,11 @@ function search(){
   else items.sort((a,b)=>Math.min(...pages(a))-Math.min(...pages(b)));
   const recent=!q&&prior?.edition===edition&&data.has(prior.active)?data.get(prior.active):null;
   if(recent)items.unshift(...items.splice(items.indexOf(recent),1));
-  text('count',idea?'Рекомендации к странице '+page+'. '+idea[0]:extra?'Ссылки этой главы на других страницах':items.length?'Тем по запросу · '+items.length:'Здесь нет отдельной ссылки. Введи номер задания со знаком № или название темы.');
+  const status=task!==null?'Задание №'+task:page!==null?'Страница '+page:'Тем по запросу';
+  text('count',idea?'Рекомендации к странице '+page+'. '+idea[0]:extra?'Ссылки этой главы на других страницах':
+    items.length?status+' · '+(items.length===1?'открой тему или нажми Enter':items.length):
+    task!==null?'Введи номер задания от 1 до 25.':page!==null?'В этой книге страницы с 1 по '+edition+'.':
+    'Попробуй другое слово, например «корни».');
   $('choices').replaceChildren();
   for(const c of items){
     const button=document.createElement('button'),meta=document.createElement('small');
@@ -990,7 +1392,7 @@ function search(){
     if(recent===c)button.classList.add('resume');
     meta.textContent=(recent===c?'Продолжить · ':'')+pageText(c)+(r?' · выполнено '+r.grades.length+' из 3':'');
     button.append(meta);
-    button.onclick=()=>openCard(c.key,page||(recent===c?prior.p:null));
+    button.onclick=()=>openCard(c.key,page||(recent===c?prior.p:null),false,0,'push');
     $('choices').append(button);
   }
   $('back').href=origin+'/books/oge-links.html?edition='+edition+(page?'&p='+page:task?'&task='+task:'')+'#find-topic';
@@ -1009,7 +1411,7 @@ function choose(open){
   $('picker').hidden=!open;$('task').hidden=open;
   $('choose').hidden=!active;
   $('choose').setAttribute('aria-expanded',String(open));
-  text('choose',open?'К задаче':'Найти тему');
+  text('choose',open?'К задаче':fromPage?'К темам на стр. '+fromPage:'Найти тему');
   if(open){
     text('overall','');
     search();
@@ -1019,7 +1421,7 @@ function choose(open){
   }
   window.scrollTo(0,0);
 }
-function openCard(id,p,showSource=false,reviewNumber=0){
+function openCard(id,p,showSource=false,reviewNumber=0,historyMode='replace'){
   recall.close();
   active=id;
   const c=data.get(id);
@@ -1030,17 +1432,17 @@ function openCard(id,p,showSource=false,reviewNumber=0){
   records.set(id,record);
   const review=recall.state(id);
   if(!showSource&&(reviewNumber||review.ready&&done()&&record.i===2)){
-    recall.open(id,reviewNumber||review.i,fromPage,'replace');return;
+    recall.open(id,reviewNumber||review.i,fromPage,historyMode);return;
   }
   $('answer').value='';
   prior={active,edition,p:fromPage};
   put('recent',prior);
   const url=new URL(location.href);
-  url.searchParams.delete('review');url.searchParams.delete('open');
+  url.searchParams.delete('review');url.searchParams.delete('open');url.searchParams.delete('task');
   url.searchParams.set('t',originalId(active));
   url.searchParams.set('edition',edition);
   if(fromPage)url.searchParams.set('p',fromPage);else url.searchParams.delete('p');
-  if(location.protocol!=='file:'){try{history.replaceState(null,'',url);}catch{ /* Navigation still works in a restricted webview. */ }}
+  if(location.protocol!=='file:'){try{history[historyMode==='push'?'pushState':'replaceState'](null,'',url);}catch{ /* Navigation still works in a restricted webview. */ }}
   choose(false);
 }
 $('form').onsubmit=e=>{
@@ -1050,6 +1452,7 @@ $('form').onsubmit=e=>{
   if(raw===null){text('feedback','Введи одно число. Можно с запятой или точкой.');$('answer').focus();return;}
   if(raw===decimal(item().answer))record.grades.push(record.fail||record.help?'guided':'solo');
   else {record.fail++;record.matched=raw===decimal(item().wrong);}
+  if(guide)$('walkPanel').hidden=true;
   save();draw();
   if(done()){
     $('answer').blur();
@@ -1077,12 +1480,21 @@ $('again').onclick=()=>{
 };
 $('negative').onclick=()=>{const a=$('answer');a.value=/^[-−]/.test(a.value)?a.value.slice(1):'-'+a.value.replace(/^\+/,'');a.focus();};
 $('choose').onclick=()=>{
-  if($('picker').hidden){$('find').value=fromPage||'';choose(true);$('find').focus();$('find').select();}
+  if($('picker').hidden){lookupMode='p';$('refine').value='';$('find').value=fromPage||'';choose(true);$('find').focus();$('find').select();}
   else openCard(active,fromPage);
+};
+$('byPage').onclick=()=>changeLookup('p');
+$('byTask').onclick=()=>changeLookup('task');
+$('find').onkeydown=e=>{
+  if(e.key!=='Enter'||e.isComposing||e.repeat)return;
+  e.preventDefault();
+  const list=$('choices').children;
+  if(list.length===1)list[0].click();
+  else if(list.length)list[0].focus();
 };
 $('find').oninput=()=>{$('refine').value='';search();};
 $('refine').onchange=search;
-$('quick').onclick=e=>{if(e.target.dataset.page){$('find').value=e.target.dataset.page;$('refine').value='';search();}};
+$('quick').onclick=e=>{if(e.target.dataset.page){lookupMode='p';$('find').value=e.target.dataset.page;$('refine').value='';search();}};
 $('edition').onchange=()=>{edition=$('edition').value;search();};
 document.addEventListener('keydown',e=>{if(!recall.busy()&&e.key==='Escape'&&active&&!$('picker').hidden)openCard(active,fromPage);});
 restore();
@@ -1096,8 +1508,11 @@ if(fileResume&&prior.edition==='79')edition=$('edition').value='79';
 const initial=fileResume?prior.active:params.get('t'),p=fileResume?prior.p:Number(params.get('p'));
 // A submitted book page may have one exact exercise, several, or only
 // related material nearby. Skip the picker only for the first case.
-const directPage=!initial&&params.get('open')==='1'&&Number.isInteger(p)&&p>0&&p<=Number(edition);
-const matches=directPage?all.filter(c=>pages(c).includes(p)):[];
+const validPage=Number.isInteger(p)&&p>0&&p<=Number(edition);
+const rawTask=params.get('task');
+const task=!validPage&&/^(?:[1-9]|1\d|2[0-5])$/.test(rawTask)?Number(rawTask):null;
+const direct=!initial&&params.get('open')==='1';
+const matches=!direct?[]:validPage?all.filter(c=>pages(c).includes(p)):task?all.filter(c=>taskMatch(c,task)):[];
 if(matches.length===1){
   openCard(matches[0].key,p);
 }else if(data.has(initial)){
@@ -1105,7 +1520,9 @@ if(matches.length===1){
   const n=Number(params.get('review'));
   openCard(id,p,false,[1,2].includes(n)?n:0);
 }else{
-  $('find').value=p>0&&p<=79?String(p):'';
+  lookupMode=task?'task':'p';
+  $('refine').value='';
+  $('find').value=validPage?String(p):task?String(task):'';
   choose(true);
 }
 }

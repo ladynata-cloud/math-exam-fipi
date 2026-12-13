@@ -13,6 +13,7 @@ const {chromium}=require('playwright'),path=require('node:path'),{pathToFileURL}
    const stat={routes:0,steps:0,solo:0,labs:0,overflows:new Set()};
    const $=s=>document.querySelector(s);
    function overflow(){
+     if(document.body.innerText.includes("[["))throw Error("unrendered vector notation "+location.hash);
      if(document.documentElement.scrollWidth>innerWidth+1)stat.overflows.add(location.hash);
    }
    function need(b,msg=''){if(!b) throw new Error(location.hash+' -- '+msg+' '+($('#fb')?.innerText||''))}
@@ -65,7 +66,20 @@ const {chromium}=require('playwright'),path=require('node:path'),{pathToFileURL}
    }
    return {...stat,overflows:[...stat.overflows]};
  });
- console.log(width,stats);if(stats.overflows.length||stats.steps!==327||stats.solo!==89)errors.push(width+' size or counts');
+ console.log(width,stats);if(stats.overflows.length||stats.steps!==329||stats.solo!==89)errors.push(width+' size or counts');
+ // Resume both incomplete and finished attempts from the original five-step lesson.
+ await pg.evaluate(()=>{location.hash='v1'});
+ for(const step of [2,3,4,5]){
+   await pg.evaluate(step=>{
+     const learn={step,note:'Обоснование',draft:step===2?['+3']:['5','0','0']};
+     if(step===5)learn.done=123;
+     localStorage.setItem('me.space14.v1.v1',JSON.stringify({modes:{learn}}));
+   },step);
+   await pg.reload();
+   if(await pg.locator('#note').inputValue()!=='Обоснование')throw Error('lost note');
+   if(step===2 && await pg.locator('#step input').inputValue()!=='')throw Error('old draft in a new question');
+   if(step===5 ? !(await pg.locator('.good').count()) : (await pg.locator('#activity .kicker').textContent())!=='Шаг '+(step===2?3:step+3)+' из 7')throw Error('resume '+step);
+ }
  await pg.close();
  }
  if(errors.length)throw Error(errors.join(' | '));

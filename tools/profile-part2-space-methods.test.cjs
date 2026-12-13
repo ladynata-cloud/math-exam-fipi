@@ -431,8 +431,11 @@ expect('c12','transfer',cutRatio(6,6,9,1/3));
 const ratio = cutRatio(10,6,11,0.5);
 expect('c12','later',ratio/(1+ratio));
 
-expect('v1',4,vec([0,3,0],[5,3,0]));
-expect('v1',5,vec([5,3,0],[0,3,0]));
+expect('v1',3,3);
+expect('v1',4,3);
+expect('v1',5,3-3);
+expect('v1',6,vec([0,3,0],[5,3,0]));
+expect('v1',7,vec([5,3,0],[0,3,0]));
 expect('v1','transfer',vec([4,7,3],[0,0,3]));
 expect('v1','later',vec([0,2,4],[6,0,0]));
 expect('v2',5,Math.hypot(3,4,12));

@@ -518,5 +518,6 @@ async function checkParameterProofReview(page,origin,width){
  await page.goto(origin+'/ege-profil/#%');assert(await page.locator('#myCode').textContent(),'malformed anchor does not prevent progress UI');
  await page.goto(origin+'/ege-baza/#today');await page.locator('.course-recommendation summary').click();assert(await page.locator('[data-recommendation] a.btn').first().isVisible(),'old module recommendations remain accessible');
  await checkClockWithoutMediaEvent(page, origin);
+ await require('./ege-books-1028/printed.cjs')(browser, origin);
  assert.deepEqual(errors,[]);console.log('EGE_COURSE_ENTRIES_OK: 2027, all 19 official profile routes and expanded legacy links, restored first-part draft, all 21 base numbers and optional checks, preserved deep links, 320/1280px');
 }finally{await browser?.close();if(server.listening)await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});
