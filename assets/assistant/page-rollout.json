@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "e62461178d7a15b64b9b711e2a7018590887752ee17911f86a8406be8ccf1d08",
-      "afterSha256": "a53a2254b29d519cdad2f7b7da15e37fdfc943d475f1874bc6783a266b10c46d",
+      "beforeSha256": "b15c7a367f9bc3fe2b623099fa5b8b3ddc5fb48ac7e93318e423452ac0234a23",
+      "afterSha256": "734a250cc8bb81c0d79a427a7f4dc5d4a5d4c5faaf4b18b07d9b9840bb81e979",
       "placement": "before-head-close",
-      "sourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2"
+      "sourceSha": "23efc9580e36a1ff1cdb5701f932a077878a9273"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
