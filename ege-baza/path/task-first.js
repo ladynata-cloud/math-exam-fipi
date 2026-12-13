@@ -321,21 +321,22 @@ function practiceRows(id){
   const besideFigure=Boolean(construction||practiceFigure);
   let skillMap=null;
   let u=l.taskFirst;
-  // Only an explicit study link starts with a checked step. Direct links, shared
-  // classrooms, recovery, existing drafts and fresh independent attempts keep their mode.
+  // An empty final form from an earlier visit is not an independent attempt.
   const query=new URLSearchParams(root.location?.search);
   const studyLink=learningCycle && root.self===root.top && query.get('guide')==='steps' &&
    !query.has('learning') && !query.has('practice') && !meta.grade7 && !meta.pre7;
-  const firstVisit=studyLink && !u && l.stage===0 && !l.step && !l.help && !l.attempted &&
-   !l.done && !l.draft && !l.note && !l.independent && !l.guided && !l.checks?.length;
+  // fresh() starts an independent variant at stage 3 before its UI exists.
+  const newlyIndependent=!u && l.stage===3;
   if(!valid(u)||!u||u.seed!==l.seed) {
    const resumed=!!(l.help||l.step||l.draft||l.note||l.done||l.attempted);
    u=l.taskFirst={version:1,seed:l.seed,finalDraft:[3,4].includes(l.stage)?l.draft:'',stepDraft:l.stage===2?l.draft:'',legacyDraft:l.stage<2?l.draft:'',feedback:'',stepFeedback:'',stepAnswers:t.steps.slice(0,l.step).map(s=>s.a===undefined?'Условия выполнены':root.PathPracticeView.answerText(s)),feedbackKind:'',helpOpen:resumed&&l.stage<3,modelOpen:resumed&&l.stage===1,stepsOpen:resumed&&l.stage===2,whyOpen:false,noteOpen:resumed&&l.stage===4,model:null};
   }
   if(learningCycle){if(u.mistakes===undefined)u.mistakes=0;if(u.ideaOpen===undefined)u.ideaOpen=false;if(u.repeatedVariant===undefined)u.repeatedVariant=seen(t)&&!l.attempted&&!l.help&&!l.done;}
-  if(firstVisit && t.steps.length)u.helpOpen=u.stepsOpen=true;
-  let guiding=studyLink && u.helpOpen && u.stepsOpen && !u.finalDraft && !u.legacyDraft &&
-   !l.done && !l.attempted && l.step<t.steps.length;
+  // Opening support marks a variant as assisted. Only resume steps automatically
+  // if there is no final draft, note-only independent work or submitted answer.
+  const unfinished=studyLink && !newlyIndependent && !l.done && l.step<t.steps.length;
+  let guiding=unfinished && !l.attempted && !u.finalDraft && !u.legacyDraft && (!l.note || l.help);
+  if(guiding)u.helpOpen=u.stepsOpen=true;
   // A legacy draft belongs to the stage where it was written. Do not promote a
   // guided answer to a final answer when converting the presentation.
   l.stage=3;l.draft=u.finalDraft;
@@ -364,6 +365,18 @@ function practiceRows(id){
   const studyButton=$('#new'),helpLabel=help.querySelector('summary'),stepsLabel=steps.querySelector('summary');
   if(studyLink && journey?.next && $('[data-journey-next]')?.hash.startsWith('#lesson=')){
    $('[data-journey-next]').search='?guide=steps';
+  }
+  if(unfinished && !guiding){
+   const helpActions=$('.task-first-help-actions');
+   $('#answerForm').before(helpActions);
+   const resume=$('#startSteps');
+   resume.classList.add('primary');
+   const info=root.document.createElement('p');
+   info.id='bookResumeInfo';info.className='muted';
+   info.textContent=l.help?'Записи к задаче сохранены. Можно продолжить разбор.':
+     'Твоя запись сохранена. Если открыть шаги, эта попытка будет с помощью.';
+   helpActions.before(info);
+   resume.before($('#repairStep'));
   }
   if(guiding){
    // Use the original step checker and model. Keep a single input in view.
@@ -395,7 +408,10 @@ function practiceRows(id){
    retry.textContent=u.repeatedVariant?'Повторить задачу этого типа':'Ещё задача этого типа';
    if(guiding)retry.textContent='Новая задача самостоятельно';
    $('#startSteps').hidden=guiding || l.done || !$('#repairStep').hidden;
+   const info=$('#bookResumeInfo');
+   if(info)info.hidden=l.done||u.helpOpen;
    if(!l.done)return;
+   if($('#bookReplaceQuestion')){$('#bookReplaceQuestion').remove();studyButton.hidden=false;}
    const check=(l.checks||[]).findLast(c=>c && c.seed===l.seed && c.correct);
    const independent=check?.independent===true;
    const action=independent && next?next:retry;
@@ -495,6 +511,8 @@ function practiceRows(id){
   }
   function renderSteps(){
    const step=t.steps[l.step],body=$('#taskStepsBody');
+   if(studyLink)$('#startSteps').textContent=!step?'Посмотреть решение по шагам':
+    l.step?'Продолжить с шага '+(l.step+1):'Начать с первого шага';
    $('#taskHint').innerHTML=M(hintText());
    if($('#methodOpening')){
     $('#methodOpening').hidden=guiding || l.step!==0;
@@ -547,7 +565,7 @@ function practiceRows(id){
    // Asking for the guided solution also asks for the concrete instruction.
    if(!guiding&&$('#methodDetails'))$('#methodDetails').open=true;
   });
-  const openSteps=()=>{root.EgeRemediation.clear?.();help.open=true;u.helpOpen=true;steps.open=true;u.stepsOpen=true;markHelp();($('#taskStepsBody [data-stepAnswer-choice]')||$('#stepAnswer')||$('#taskStepsBody [data-construct]'))?.focus({preventScroll:true});$('#taskSteps').scrollIntoView?.({block:'center',behavior:besideFigure||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
+  const openSteps=()=>{root.EgeRemediation.clear?.();$('#bookResumeInfo')?.remove();help.open=true;u.helpOpen=true;steps.open=true;u.stepsOpen=true;markHelp();($('#taskStepsBody [data-stepAnswer-choice]')||$('#stepAnswer')||$('#taskStepsBody [data-construct]'))?.focus({preventScroll:true});$('#taskSteps').scrollIntoView?.({block:'center',behavior:besideFigure||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
   $('#startSteps').onclick=openSteps;
   // The route describes the guided steps of this variant. Exam and board modes
   // keep using their existing renderer and progress rules.
@@ -584,12 +602,31 @@ function practiceRows(id){
   };
   note.open=u.noteOpen;note.ontoggle=()=>{if(!root.document||!note.isConnected)return;u.noteOpen=note.open;save();};$('#note').value=l.note;$('#note').oninput=event=>{l.note=event.target.value.slice(0,10000);save();};
   $('#typeSelect').onchange=event=>context.setHash('lesson='+event.target.value);
-  $('#new').onclick=()=>{
+  function startIndependent(){
+   if(studyLink && /^https?:$/.test(root.location.protocol)){
+    // Explicitly switching to a new independent task must survive a reload.
+    const entry=new URL(root.location.href);
+    entry.searchParams.delete('guide');
+    root.history.replaceState(root.history.state,'',entry.href);
+   }
    fresh(meta.id);
    if(learningCycle) {
     const heading=host.querySelector('.task-first-problem>.task');
     if(heading){heading.tabIndex=-1;heading.focus();}
    }
+  }
+  studyButton.onclick=()=>{
+   if(!studyLink || l.done || !(u.finalDraft || u.legacyDraft || u.stepDraft || l.step))return startIndependent();
+   // A fresh seed replaces both input buffers. Give the learner a way back.
+   const question=root.document.createElement('div');
+   question.className='callout';
+   question.id='bookReplaceQuestion';
+   question.innerHTML='<p>В новой задаче будут другие числа. Текущий черновик и шаги этого решения сотрутся.</p><div class="actions"><button type="button" id="bookStay">Продолжить эту задачу</button><button type="button" id="bookReplace">Начать новую</button></div>';
+   studyButton.hidden=true;
+   studyButton.after(question);
+   $('#bookStay').onclick=()=>{question.remove();studyButton.hidden=false;studyButton.focus();};
+   $('#bookReplace').onclick=startIndependent;
+   $('#bookStay').focus();
   };
   if($('#moreGuided'))$('#moreGuided').onclick=()=>{const target=meta.id==='equations'?'equations-linear':meta.id;context.setHash('lesson='+target);fresh(target);host.querySelector('#taskHelp>summary')?.click();host.querySelector('#taskSteps>summary')?.click();};
   if(root.EgeReferenceUI){
