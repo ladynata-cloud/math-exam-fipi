@@ -2041,7 +2041,11 @@ if(!CP.RO && document.documentElement.nodeType===1){
     if(!trS.gmode&&!trS.done){const start=document.createElement('button');start.type='button';start.className='btn blue';start.textContent='Решать по шагам';start.dataset.boardAction='tr-hint';start.onclick=()=>{trS.inp=readAns('#panel-train input[data-ai]').raw;trHint();};help.panel.prepend(start);}
     MinimalGeometry.part2(task);
   };
-  if(!trS)newTrainTask(TYPES[0].id);switchTab('train');
+  if (!trS) {
+    const fromTangentLesson = new URLSearchParams(location.search).get('task') === '8';
+    newTrainTask(fromTangentLesson ? 8 : TYPES[0].id);
+  }
+  switchTab('train');
 }
 </script>
 <script src="task19-textbook-data.js"></script>
