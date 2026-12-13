@@ -7,6 +7,7 @@ const isFinance=lesson=>financeIds.has(lesson.id);
 const allLessons=lessons.concat(financeLessons);
 const lessonSequence=lesson=>isFinance(lesson)?financeLessons:lessons;
 const examMap=root.ProfileExamMap;
+const numbers=root.ProfileNumbersDiscovery;
 // Legacy exam keys identify the existing lessons, labs and saved work.
 const entryFor=number=>examMap?.fromLegacyPartTwo(number);
 const labelFor=number=>{const entry=entryFor(number);return entry?examMap.label(entry):'Учебная тема';};
@@ -297,6 +298,7 @@ function exam(number){
    grid.outerHTML=markup;genericPractice.remove();bindStereoRouteMap();
   }
  }
+ if(number===20&&numbers)numbers.decorateMap(main,group,store);
  mountSkills(number);
  if(number===14)root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
  const catalog=root.ProfileAlphabetCatalog;
@@ -322,8 +324,9 @@ function lessonView(lesson){
  const equationLabs=!isFinance(lesson)&&Array.isArray(root.ProfileEquationInvestigationData)&&root.ProfileEquationAnswers?
   root.ProfilePartTwoEquationLabs?.create(root.ProfileEquationInvestigationData,root.ProfileEquationAnswers):null;
  const hasEquationLab=equationLabs?.has(lesson.id);
+ const numberLab=numbers?.has(lesson);
  const labMarkup=`<details id="model-lab"${hasEquationLab?' class="equation-investigation"':''}><summary>${hasEquationLab?'Сначала исследуйте на модели':'Исследование на модели · не зачёт'}</summary><div id="model-lab-content" class="panel"></div></details>`;
- main.innerHTML=`<a class="back" href="${lessonGroupURL(lesson)}">← Все темы · ${esc(lessonLabel(lesson))}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · учебная тема</p><h1>${esc(lesson.title)}</h1><p class="lead">${esc(lesson.goal)}</p>${hasEquationLab?labMarkup:''}<div class="panel"><h2>Начать с задачи</h2><p>Попробуйте первый шаг сами; объяснение и помощь можно открыть рядом с условием.</p><div class="actions"><a class="button" href="${taskURL(lesson.tasks[0].id,'guided')}">Первое условие по шагам</a><a class="button quiet" href="${taskURL(lesson.tasks[3].id,'independent')}">Проверить себя</a></div></div><details><summary>Короткая теория и выбор метода</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}${hasEquationLab||isFinance(lesson)?'':labMarkup}<h2>Сначала — разобраться</h2><div class="task-grid">${lesson.tasks.slice(0,3).map((task,i)=>taskCard(task,i,'guided')).join('')}</div><h2>Затем — другое условие самостоятельно</h2><p class="caption">Это отдельные условия. Если открыть подсказку или разбор, результат будет отмечен как работа с опорой.</p><div class="task-grid">${lesson.tasks.slice(3).map((task,i)=>taskCard(task,i+3,'independent')).join('')}</div>${next?`<p class="next"><a href="#lesson/${next.id}">Следующая тема: ${esc(next.title)} →</a></p>`:''}`;
+ main.innerHTML=`<a class="back" href="${lessonGroupURL(lesson)}">← Все темы · ${esc(lessonLabel(lesson))}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · учебная тема</p><h1>${esc(lesson.title)}</h1><p class="lead">${esc(lesson.goal)}</p>${hasEquationLab||numberLab?labMarkup:''}<div class="panel"><h2>Начать с задачи</h2><p>Попробуйте первый шаг сами; объяснение и помощь можно открыть рядом с условием.</p><div class="actions"><a class="button" href="${taskURL(lesson.tasks[0].id,'guided')}">Первое условие по шагам</a><a class="button quiet" href="${taskURL(lesson.tasks[3].id,'independent')}">Проверить себя</a></div></div><details><summary>Короткая теория и выбор метода</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}${hasEquationLab||numberLab||isFinance(lesson)?'':labMarkup}<h2>Сначала — разобраться</h2><div class="task-grid">${lesson.tasks.slice(0,3).map((task,i)=>taskCard(task,i,'guided')).join('')}</div><h2>Затем — другое условие самостоятельно</h2><p class="caption">Это отдельные условия. Если открыть подсказку или разбор, результат будет отмечен как работа с опорой.</p><div class="task-grid">${lesson.tasks.slice(3).map((task,i)=>taskCard(task,i+3,'independent')).join('')}</div>${next?`<p class="next"><a href="#lesson/${next.id}">Следующая тема: ${esc(next.title)} →</a></p>`:''}`;
  const chapter=isFinance(lesson)?16:entryFor(lesson.exam)?.number;
  if(Number.isInteger(chapter) && chapter>=13 && chapter<=19 && root.self===root.top){
   const lab=chapter===19?'<a href="/books/ege/profile-19.html">Синие и красные карточки</a>':
@@ -334,6 +337,7 @@ function lessonView(lesson){
  if(isFinance(lesson))return;
  const stereoRoute=lesson.exam===15&&stereoRoutes.find(r=>r.id===lesson.id);
  if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
+ if(numberLab){numbers.session(main,lesson);mountSkills(lesson.exam);return;}
  mountSkills(lesson.exam,lesson);
  const lab=document.getElementById('model-lab');
  if(!hasEquationLab&&!root.ProfilePartTwoLabs){lab.hidden=true;return;}
@@ -713,10 +717,15 @@ const firstQuestions=Object.freeze({
 });
 function guidedView(task,r,lesson){
  if(task.construction){const form=constructionForm(task,r);if(form)return form;}
- const stepIndex=r.solvedSteps.length,step=task.steps[stepIndex];return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"></label><div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">Нужна подсказка</button></div></form>${r.hints.includes(stepIndex)?`<div class="hint">${stepIndex===0&&firstQuestions[lesson.id]?`<p data-method-question>${esc(firstQuestions[lesson.id])}</p><details><summary>Посмотреть следующий ход</summary><div>${step.hint}</div></details>`:step.hint}</div>`:''}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
+ const stepIndex=r.solvedSteps.length,step=task.steps[stepIndex];
+ const advice=step&&r.hints.includes(stepIndex)?(numbers?.has(lesson)&&numbers.hint(task,stepIndex))||step.hint:'';
+ return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"></label><div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">Нужна подсказка</button></div></form>${r.hints.includes(stepIndex)?`<div class="hint">${stepIndex===0&&firstQuestions[lesson.id]?`<p data-method-question>${esc(firstQuestions[lesson.id])}</p><details><summary>Посмотреть следующий ход</summary><div>${advice}</div></details>`:advice}</div>`:''}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
 async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(viewVersion!==routeVersion)return;
- const {lesson,task,index}=item;
+ const {lesson,index}=item;
+ const isNumber=numbers?.has(lesson);
+ const noMethod=isNumber&&mode==='independent';
+ const task=noMethod?numbers.independent(item.task):item.task;
  const sameTask=previous?.item.task.id===task.id;
  const captureProofConflict=sameTask?previous.captureProofConflict:null;
  const priorEquationConflict=sameTask?previous.captureEquationConflict?.()??null:null;
@@ -729,8 +738,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  const equation=root.ProfileEquationFields?.forTask(lesson,task,mode,independentEligible);
  const examPractice=mode==='independent' && equation?.answer.type==='finite-pi' && root.location.hash.endsWith('/trig-exam');
  const returnURL=examPractice?'#fipi/2027/13/school/exam':'#lesson/'+lesson.id;
- const backLabel=examPractice?'К самостоятельным работам':lesson.title;
- const taskTitle=examPractice?'Самостоятельная работа №13':lesson.title;
+ const backLabel=noMethod?'К теме':examPractice?'К самостоятельным работам':lesson.title;
+ const taskTitle=noMethod?'Самостоятельная задача №19':examPractice?'Самостоятельная работа №13':lesson.title;
  const proofTask=examPractice?{...task,proof:{prompt:'Запишите решение обоих пунктов и обоснуйте полноту ответа.',criteria:[
   'Каждый переход обоснован с учётом его условий.',
   'Записаны все решения исходного уравнения.',
@@ -769,12 +778,26 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   actions.append(button);
   document.getElementById('feedback').after(actions);
  }
- main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${task.diagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${task.diagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r,lesson):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption">${openFinal?esc(openFinal.format):'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${openFinal||(equation&&finalFields.length===1)?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${r.hints.includes(99)?`<p class="hint">${equationHints[0]||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:'Объясните, как нашли все решения и почему других нет.'}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
+ main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${task.diagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${task.diagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r,lesson):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption">${openFinal?esc(openFinal.format):isNumber?'Введите целые числа. Обоснование можно записать ниже.':'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${openFinal||(equation&&finalFields.length===1)?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${r.hints.includes(99)?`<p class="hint">${equationHints[0]||(isNumber&&numbers.hint(task,0))||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:'Объясните, как нашли все решения и почему других нет.'}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
  if(parameterCondition){
   const layout=main.querySelector('.task-layout'),modes=main.querySelector('.modes');
   layout.querySelector('.work').prepend(modes);
  }
- if(!isFinance(lesson)&&!examPractice)mountSkills(lesson.exam,lesson);
+ if(!isFinance(lesson)&&!examPractice&&!noMethod)mountSkills(lesson.exam,lesson);
+ if(isNumber){
+  if(noMethod&&!r.completed){
+   const criteria=main.querySelector('.proof-criteria');
+   if(criteria){
+    criteria.querySelector('summary').textContent='Критерии самопроверки · с подсказкой';
+    criteria.addEventListener('toggle',()=>{if(criteria.open)store.patch(task.id,s=>{s.helped=true;});});
+   }
+  }
+  const form=document.getElementById('step-form');
+  if(form){
+   form.insertAdjacentHTML('beforeend','<div id="number-step-error" role="status" hidden></div>');
+   form.addEventListener('input',()=>{form.querySelector('#number-step-error').hidden=true;});
+  }
+ }
  offerGraph(r);
  main.querySelectorAll('.modes a').forEach(link=>link.addEventListener('click',event=>{if(link.getAttribute('href')===root.location.hash){event.preventDefault();render();}}));
  if(!equation)document.querySelectorAll('[data-final]').forEach(input=>input.addEventListener('input',()=>{
@@ -823,7 +846,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   else{
    fields.forEach((f,i)=>f.setAttribute('aria-invalid',String(!results[i])));
    const wrongFields=results.flatMap((ok,i)=>ok?[]:[i]);
-   const guidance='Сверьте ограничения и вычисления.'+(updated.wrong>=2?' Можно открыть подсказку.':'');
+   const guidance=(isNumber?numbers.finalError(task,wrongFields[0]):'Сверьте ограничения и вычисления.')+(updated.wrong>=2?' Можно открыть подсказку.':'');
    feedback(openResult?openResult.hint:`Проверьте поля ${wrongFields.map(i=>i+1).join(', ')}. ${guidance}`,'error');
    offerGraph(updated);
    if(review){
@@ -845,6 +868,12 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   const correct=check(step.answers,value);await store.attempt(task.id,{kind:'step-'+i,answers:[value],correct,mode});
   if(correct){await store.patch(task.id,s=>{if(s.solvedSteps.length===i)s.solvedSteps.push(i);});await taskView(item,mode,viewVersion);if(!isCurrent())return;feedback('Шаг верный. Предыдущие шаги остались выше.','ok');document.getElementById('step-answer')?.focus();}
   else if(isCurrent()){
+   if(isNumber){
+    const box=document.getElementById('number-step-error');
+    box.className='feedback error';box.hidden=false;
+    box.textContent=numbers.guidedError(task,i,value);
+    return;
+   }
    feedback('Пока не совпало. Проверьте именно этот шаг; условие и предыдущая работа сохранены.','error');
    const catalog=root.ProfileAlphabetCatalog;
    if(catalog&&root.self===root.top&&lesson.exam===16&&i===0&&/^p16-(repeated-root|cancelled-hole)$/.test(lesson.id)){
@@ -899,11 +928,23 @@ root.addEventListener('hashchange',async()=>{
  const hash=root.location.hash,[page,id]=hash.slice(1).split('/');
  const lessonId=page==='task'?byTask.get(id)?.lesson.id:page==='lesson'?id:'';
  await render();
- if(root.location.hash===hash&&((page==='exam'&&id==='19')||(page==='fipi'&&hash==='#fipi/2027/18')||Object.hasOwn(parameterGraphs,lessonId)))root.scrollTo(0,0);
+ if(root.location.hash===hash&&((page==='exam'&&id==='20')||hash==='#fipi/2027/19'||lessonId.startsWith('numbers-')||(page==='exam'&&id==='19')||(page==='fipi'&&hash==='#fipi/2027/18')||Object.hasOwn(parameterGraphs,lessonId)))root.scrollTo(0,0);
 });
 root.addEventListener('storage',event=>{
  if(!event.key?.startsWith(API.PREFIX))return;
- if(!active){render();return;}
+ if(!active){
+  // Refresh task badges without discarding the experiment in this tab.
+  if(main.querySelector('#model-lab .n19-experiment')){
+   main.querySelectorAll('.task-grid .task-link').forEach(link=>{
+    const item=byTask.get(link.hash.split('/')[1]);
+    if(item&&event.key===store.key(item.task.id)){
+     link.querySelector('.tag').outerHTML=status(item.task,store.read(item.task.id));
+    }
+   });
+   return;
+  }
+  render();return;
+ }
  const taskId=active.item.task.id;
  if(event.key===store.key(taskId)){const record=store.read(taskId);active.refreshProof?.(record);active.refreshEquation?.(record);}
  banner.hidden=false;

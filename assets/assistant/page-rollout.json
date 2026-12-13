@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "06bcbadadf1aa21878c8fee0c141071f626d130edf9fded95659217216459877",
-      "afterSha256": "b60e21ac6de83fd415f36efaf64e5bddbe0f494b74ba7a6faf3f626d9c2aaa51",
+      "beforeSha256": "e62461178d7a15b64b9b711e2a7018590887752ee17911f86a8406be8ccf1d08",
+      "afterSha256": "a53a2254b29d519cdad2f7b7da15e37fdfc943d475f1874bc6783a266b10c46d",
       "placement": "before-head-close",
-      "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
+      "sourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -406,9 +406,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/numbers-t19.html": {
-      "beforeSha256": "470ec7aca4edb50640911c3af779a3ef0137d434acf56846c706726ce35b912d",
-      "afterSha256": "68f15360eb5ca094c3252ad374a4a1ab80b2db88d75cf51bb59b111d13f8781c",
-      "placement": "before-head-close"
+      "beforeSha256": "c34c8415ce2ba5ca3815dcc10726da6bba04d89494c248f7452b75bbb5ae9b46",
+      "afterSha256": "112e2cff1eecfec8605cd445bf09ea07a68989eec6c78de707ee68f2c1da177e",
+      "placement": "before-head-close",
+      "sourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2"
     },
     "ege-profil/trainers/parameters-18/fractional.html": {
       "beforeSha256": "624c7c73b128186825554a34ccc487ccb85409476a1100be3f53c230740bacb5",
@@ -7880,6 +7881,37 @@
         "trainers/oge-course/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584",
+      "sourceBaseSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2",
+      "task": "docs/tasks/PROFILE19_DISCOVERY_20261213.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "06bcbadadf1aa21878c8fee0c141071f626d130edf9fded95659217216459877",
+        "afterSha256": "b60e21ac6de83fd415f36efaf64e5bddbe0f494b74ba7a6faf3f626d9c2aaa51",
+        "placement": "before-head-close",
+        "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
+      },
+      "reason": "Bind the profile task 19 experiments to the committed course page.",
+      "bindingScope": "This page only. The shared navigator pair and global base stay unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2",
+      "task": "docs/tasks/PROFILE19_DISCOVERY_20261213.md",
+      "changedPaths": [
+        "ege-profil/trainers/numbers-t19.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "470ec7aca4edb50640911c3af779a3ef0137d434acf56846c706726ce35b912d",
+        "afterSha256": "68f15360eb5ca094c3252ad374a4a1ab80b2db88d75cf51bb59b111d13f8781c",
+        "placement": "before-head-close"
+      },
+      "reason": "Bind the profile task 19 experiments to the committed course page.",
+      "bindingScope": "This page only. The shared navigator pair and global base stay unchanged."
     }
   ],
   "coverageUpdates": [
