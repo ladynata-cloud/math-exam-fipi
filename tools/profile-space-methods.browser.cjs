@@ -50,6 +50,17 @@ const {chromium}=require('playwright'),path=require('node:path'),{pathToFileURL}
      need($('.good'),'completion');
    }
    await go('progress');need($('.stats .card:nth-child(2) b').innerText===String(stat.solo),'credit');
+   stat.diagnostics=0;
+   const samples={'b2605':'1024*sqrt(10)/3','b2503':'5/11','b2301':'4*sqrt(6)','b2303':'8/3','b2305':'9*sqrt(19)','b2306':'14','b1903':'54'};
+   for(const x of MEBank){
+     await go(x.id+'/solo');click('[data-act=retry]');
+     const wrong=samples[x.id]||Object.keys(x.steps.at(-1).errors||{})[0];
+     need(wrong,'missing incorrect example');
+     put($('#step input'),wrong);click('#submit [type=submit]');
+     need($('#fb strong')&& !$('#fb.ok')&&!$('#fb').innerText.includes(x.steps[0].hint),'targeted feedback');
+     if(x.id==='b2603')need($('#fb').innerText.includes('нормал'),'distance along the vertical');
+     stat.diagnostics++;overflow();
+   }
    return {...stat,overflows:[...stat.overflows]};
  });
  console.log(width,stats);if(stats.overflows.length||stats.steps!==327||stats.solo!==89)errors.push(width+' size or counts');
