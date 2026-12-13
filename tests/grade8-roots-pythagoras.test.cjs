@@ -10,6 +10,10 @@ function check(html,bridgeSource){
  eq(answers(7),[6,7,42,11,2,1,169,13,17,9,26,25,5,7,144,12,225,15,7,6,13],"properties key");
  eq(answers(8),[36,2,6,36,5,6,9,63,9,3,6,48,45,2,2,3,5,7,2,5,6,2,5],"simplification key");
  eq(answers(10),[16,25,4,81,100,9,144,169,12,625,676,25],"estimation key");
+ const paper=[[2,3,529],[4,8,2304],[7,0,4900],[3,1,31],[4,2,42],[8,3,83],[12,25,300],[48,9,2],[1369,37],[2500,50],[144,2,12],[25,5,4,2,7],[0,1,400,441,841,29],[1,0,1681,81,1600,40],[2,2,784,2025,2809,53],[0,1,4225,3136,1089,33]];
+ eq(modules[11].tasks.map(t=>t.steps.map(q=>q.a)),paper,"printed assignment and board steps");
+ assert(html.includes('href="/trainers/grade8-roots-homework.pdf"'),"printable homework link");
+ eq(modules[11].tasks.slice(12).map(t=>t.steps[0].o[t.steps[0].a]),["AB","AC","BC","AB"],"printed hypotenuses");
  const triples=new Set();
  for(const t of modules[9].tasks){
   const {a,b,c,names,unknown}=t.fig;
@@ -32,7 +36,7 @@ function check(html,bridgeSource){
  let steps=0;
  for(const m of modules)for(const t of m.tasks)for(const q of t.steps){steps++;assert(q.h.length===2&&q.e&&(!q.o||q.a>=0&&q.a<q.o.length),"invalid prompt")}
  for(const m of modules)for(const t of m.tasks)if(t.fig?.type==="tri"){const f=t.fig;assert(Math.abs(f.a*f.a+f.b*f.b-f.c*f.c)<1e-8,"bad triangle");}
- function make(embedded=true){
+ function make(embedded=true,search=""){
   const origin="https://mathexam.space",messages=[],listeners={},timers=new Map(),storage=new Map();
   let seq=0;const elements={};
   function node(id){return {id,innerHTML:"",textContent:"",style:{},value:"",hidden:false,dataset:{},classList:{toggle(){}},querySelectorAll(sel){let key=sel.match(/data-([a-z]+)/)[1];return [...this.innerHTML.matchAll(new RegExp('data-'+key+'="([^"]+)"','g'))].map(m=>({dataset:{[key]:m[1]}}))}}}
@@ -45,7 +49,7 @@ function check(html,bridgeSource){
   const clear=id=>timers.delete(id);
   const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)};
   const scope=["window","document","location","localStorage","setTimeout","clearTimeout","URL"];
-  const args=[window,document,{origin},localStorage,set,clear,typeof URL==="function"?URL:class{constructor(s){this.origin=s}}];
+  const args=[window,document,{origin,search},localStorage,set,clear,typeof URL==="function"?URL:class{constructor(s){this.origin=s}}];
   new Function(...scope,bridgeSource)(...args);new Function(...scope,script)(...args);
   const api=window.RootsPythagorasBoard,ready=messages[0];
   function send(type,extra={}){listeners.message({source:parent,origin,data:{...ready,type,...extra}})}
@@ -73,7 +77,7 @@ function check(html,bridgeSource){
  const corrupt=student.api.getState();corrupt.table.col=10;
  assert(!student.api.validateState(corrupt),"bad table");
  const old={active:0,positions:fresh.positions.slice(0,6)};
- teacher.api.applyState(old);eq(teacher.api.getState().positions.length,11,"migrate previous lessons");
+ teacher.api.applyState(old);eq(teacher.api.getState().positions.length,12,"migrate previous lessons");
  teacher.document.getElementById("hintBtn").onclick();teacher.flush();
  const s=teacher.messages.at(-1);eq(s.type,"mathexam:trainer-state","hint state message");
  student.send("mathexam:apply-trainer-state",{state:s.state});eq(student.api.getState(),teacher.api.getState(),"hint mirror");
@@ -88,9 +92,23 @@ function check(html,bridgeSource){
  const bad=student.api.getState();bad.active=99;student.send("mathexam:apply-trainer-state",{state:bad});eq(student.api.getState().active,0,"invalid state rejected");
  assert(teacher.storage.size===0&&student.storage.size===0,"room wrote personal storage");
  const personal=make(false);for(let i=0;i<modules.length;i++){const state=personal.api.getState();state.active=i;personal.api.applyState(state);for(const t of modules[i].tasks)for(const q of t.steps){personal.choose(q.a);assert(personal.api.getState().positions[i].feedback===1,"correct answer rejected");personal.document.getElementById("next").onclick()}eq(personal.api.getState().positions[i].p,modules[i].tasks.length,"module incomplete")}
- eq(steps,224,"step count");
+ eq(steps-answers(11).length,224,"practice steps");
+ eq(answers(11).length,60,"paper steps");
  const saved=personal.api.getState();
- eq(saved.positions.flatMap(x=>x.results).filter(Boolean).length,72,"independent completions");
+ eq(saved.positions.slice(0,11).flatMap(x=>x.results).filter(Boolean).length,72,"independent completions");
+ eq(saved.positions[11].results.filter(Boolean).length,16,"homework completions");
+ const prior={...saved,active:9,positions:saved.positions.slice(0,11)};
+ const onPaper=make(true,"?hw=1&seed=lesson");
+ onPaper.send("mathexam:hydrate",{mode:"empty"});
+ eq(onPaper.api.getState().active,11,"paper link starts the assignment");
+ onPaper.choose(2);onPaper.document.getElementById("next").onclick();onPaper.flush();
+ student.send("mathexam:apply-trainer-state",{state:onPaper.messages.at(-1).state});
+ eq(student.api.getState(),onPaper.api.getState(),"homework step mirrored");
+ eq(student.api.getState().positions[11].s,1,"ask for column");
+ onPaper.send("mathexam:apply-trainer-state",{state:prior});
+ eq(onPaper.api.getState().active,9,"restored lesson wins over link");
+ eq(onPaper.api.getState().positions.slice(0,11),prior.positions,"preserve practice results");
+ eq(onPaper.api.getState().positions[11].p,0,"add blank homework to prior state");
  const oldProgress={active:1,positions:saved.positions.slice(0,6)};
  student.send("mathexam:apply-trainer-state",{state:oldProgress});
  eq(student.api.getState().positions.slice(0,6),oldProgress.positions,"original progress survives");

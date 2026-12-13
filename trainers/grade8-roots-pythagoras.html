@@ -138,6 +138,14 @@ select{max-width:100%;font-size:16px;min-width:0}
 @media(max-width:420px){#nav select{font-size:13px}.wrap>.row{display:grid;grid-template-columns:1fr auto}#progressText{font-size:12px}}
 @media(max-width:360px){#progressText{display:none}.wrap>.row{display:block}}
 @media(min-width:940px){.stage:not(.hasTable){margin-left:auto;margin-right:auto}}
+
+.paper{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px}
+.paper a,.paper button{border:1px solid #bed2e0;display:inline-flex;align-items:center;justify-content:center;min-height:40px;font-size:15px;font-weight:690;text-decoration:none;color:#124b91;border-radius:10px;padding:7px 12px;background:#fff}
+.paper a{color:var(--green);background:#e3f6f0;border-color:#aad8c9}
+.paper a:hover,.paper button:hover{border-color:currentColor}
+.paper span{font-size:15px;color:var(--muted)}
+@media(max-width:640px){.paper{margin:0 0 8px;gap:6px}.paper a,.paper button{font-size:14px;padding:6px 9px}.paper span{font-size:14px}}
+@media(max-width:939px){.embedded .paper span{display:none}}
 .solving{display:grid;align-content:start;gap:13px;min-width:0}.geometry .visual{margin:0 auto;width:100%}.geometry{row-gap:9px}@media(max-width:479px){.solving{gap:9px}.geometry .visual{margin-bottom:8px}}
 </style></head>
 <body>
@@ -149,6 +157,11 @@ select{max-width:100%;font-size:16px;min-width:0}
 <div class="wrap">
  <div class="row"><nav id="nav" aria-label="Этапы"></nav><div class="tools shortcuts"><button id="squaresJump">Таблица</button><button id="rootsJump">Свойства</button><button id="triangleJump">Пифагор по таблице</button></div><span id="progressText"></span></div>
  <div class="progress"><span id="bar"></span></div>
+ <div class="paper">
+  <a href="/trainers/grade8-roots-homework.pdf" target="_blank" rel="noopener">Домашняя работа · PDF</a>
+  <span id="paperNote">Таблица и два листа для решения</span>
+  <button id="paperStart">Разобрать 16 заданий</button>
+ </div>
  <main id="main"></main>
  <div class="foot">
   <a class="personal" href="/trainers/grade8-square-roots.html">Корни с нуля · 18 уроков</a>
@@ -292,9 +305,9 @@ const bounds={title:'Оценка корня',rule:'У большего неот
 const triples=[[8,15,17],[7,24,25],[20,21,29],[12,35,37],[9,40,41],[28,45,53],
  [11,60,61],[16,63,65],[33,56,65],[48,55,73],[13,84,85],[36,77,85],[39,80,89],
  [65,72,97],[3,4,5],[5,12,13],[18,24,30],[20,48,52],[42,56,70],[60,80,100]];
-function triangle([a,b,c],i){
- const unknown=['c','b','a','c','a','b','b','c','a','c','b','a','a','b','c','a','b','c','a','c'][i];
- const names=['ABC','BCA','CAB','ACB','BAC','CBA'][i%6];
+function triangle([a,b,c],i,layout={}){
+ const unknown=layout.unknown||['c','b','a','c','a','b','b','c','a','c','b','a','a','b','c','a','b','c','a','c'][i];
+ const names=layout.names||['ABC','BCA','CAB','ACB','BAC','CBA'][i%6];
  const side=(u,v)=>[names[u],names[v]].sort().join('');
  const sides={a:side(0,1),b:side(0,2),c:side(1,2)}, S=sides[unknown], hyp=unknown==='c';
  const z={a,b,c}[unknown], x=hyp?a:c, y=unknown==='b'?a:b;
@@ -310,19 +323,77 @@ function triangle([a,b,c],i){
   numeric(`${S}² = ${x*x} ${op} ${y*y} = ?`,z*z,reason,`Вычисли ${x*x} ${op} ${y*y}. Пока нужна площадь квадрата.`,`${S}² = ${x*x} ${op} ${y*y} = ${z*z}.`,{[z]:'Ты уже нашла длину. Сейчас нужен её квадрат.',[hyp?x*x-y*y:x*x+y*y]:reason}),
   {...inverse(z),q:`${S} = ${R(z*z)} = ? см`,e:`${S} = ${R(z*z)} = ${z} см. Проверка: ${a}² + ${b}² = ${c}².`,wrong:{[z*z]:'Пока получился квадрат длины. Извлеки корень.',[-z]:'Длина стороны положительна.',[hyp?x+y:x-y]:'Сначала выполняем действия с квадратами длин. Затем извлекаем корень.'}}
  ];
- return {text:`${xName} = ${x} см, ${yName} = ${y} см. Найди ${S}.`,steps,guided:i<3,
-  fig:{type:'tri',a,b,c,rot:[0,180,90,270][i%4],unknown,labels:true,names}};
+ return {text:`${layout.names?'∠'+names[0]+' = 90°. ':''}${xName} = ${x} см, ${yName} = ${y} см. Найди ${S}.`,steps,guided:i<3,
+  fig:{type:'tri',a:layout.swap?b:a,b:layout.swap?a:b,c,rot:layout.rot??[0,180,90,270][i%4],unknown,labels:true,
+   names:layout.swap?names[0]+names[2]+names[1]:names}};
 }
-const geometry={title:'Пифагор по таблице',rule:'Квадрат гипотенузы равен сумме квадратов катетов. Три целых положительных числа с таким свойством образуют пифагорову тройку.',tasks:triples.map(triangle)};
+const geometry={title:'Пифагор по таблице',rule:'Квадрат гипотенузы равен сумме квадратов катетов. Три целых положительных числа с таким свойством образуют пифагорову тройку.',tasks:triples.map((triple,i)=>triangle(triple,i))};
 modules.push(tableModule,...properties,geometry,bounds);
 // Keep stable module indices for earlier work. Display them in teaching order.
 const order=[6,0,1,7,8,10,2,3,4,9,5];
 const total=modules.reduce((n,m)=>n+m.tasks.length,0);
+// The task index is also the printed exercise number minus one.
+const HW=11;
+function lookupTask(n,k){
+ const back=k>=3,d=tens(n),u=units(n),sq=n*n;
+ const title=back?`Найди ${R(sq)}.`:`Найди ${n}².`;
+ return {text:title,rule:tableModule.rule,steps:[
+  numeric(back?`В какой строке находится ${sq}?`:`В какой строке искать ${n}²?`,d,
+   back?'Посмотри на числа внутри таблицы. Найди заданный квадрат.':'Определи, сколько в числе десятков.',
+   back?`Нужная строка начинается с ${100*d*d}.`:`${n} = ${10*d} + ${u}. Выбери цифру десятков слева.`,
+   `Строка ${d} — цифра десятков.`,{[u]:'Ты указала столбец. Для строки посмотри влево.'},'row'),
+  numeric(back?`В каком столбце стоит ${sq}?`:`Какой столбец нужен для ${n}²?`,u,
+   back?'От найденного квадрата поднимись к заголовку столбца.':'Вверху подписаны цифры единиц.',
+   back?`Найди ${sq} в строке ${d}. Какое число стоит над ним в верхней строке заголовков?`:`Остаток от деления ${n} на 10 даст номер столбца.`,
+   `Столбец ${u} — цифра единиц.`,{[d]:'Это номер строки. В заголовке столбца нужны единицы.'},'col'),
+  back?inverse(n):square(n)
+ ]};
+}
+const extractRule=`Если a ≥ 0 и b ≥ 0, то ${R('a · b')} = ${R('a')} · ${R('b')}. Полный квадрат можно вынести из-под корня.`;
+const homework={title:'Домашняя работа',rule:geometry.rule,tasks:[
+ ...[23,48,70,31,42,83].map(lookupTask),
+ {text:`Вычисли ${R('144 · 625')}.`,rule:extractRule,steps:[
+  inverse(12),inverse(25),
+  numeric('Чему равно произведение корней?',300,'Какое действие связывает множители под корнем?','Вычисли 12 · 25.',`${R('144 · 625')} = 12 · 25 = 300.`,{37:'Между числами стоит знак умножения. Перемножь найденные корни.'})
+ ]},
+ {text:`Вычисли ${R(F(2304,81))}.`,rule:`При a ≥ 0 и b > 0 выполняется ${R(F('a','b'))} = ${F(R('a'),R('b'))}.`,steps:[
+  {...inverse(48),q:`Найди корень из числителя ${R(2304)}.`},
+  {...inverse(9),q:`Найди корень из знаменателя ${R(81)}.`},
+  rootStep('Выбери несократимую дробь.',2,'Запиши 48 над дробной чертой, 9 под ней.','Раздели числитель и знаменатель на 3.',`${F(48,9)} = ${F(16,3)}.`,{0:'Числитель и знаменатель поменялись местами.',1:'Раздели не только 48, но и 9 на число 3.'},[F(3,16),F(16,9),F(16,3)])
+ ]},
+ {text:`Вычисли ${R('(−37)²')}.`,rule:`Для любого числа x верно ${R('x²')} = |x|.`,steps:[
+  {...square(37),q:'Чему равно (−37)²?',e:'(−37)² = 37² = 1369.',wrong:{'-1369':'В квадрат возведено всё отрицательное число. Произведение двух отрицательных чисел положительно.'}},
+  {...inverse(37),e:`${R('(−37)²')} = |−37| = 37.`}
+ ]},
+ {text:`Вычисли ${R('900 + 1600')}.`,rule:'Если под общей чертой корня стоит сумма, сначала выполни сложение.',steps:[
+  numeric('Какое число получится под корнем?',2500,'Под чертой корня оба слагаемых.','Сложи 9 сотен и 16 сотен.',`${R('900 + 1600')} = ${R(2500)}.`,{70:'Корень суммы нельзя заменить суммой корней.',50:'Сейчас нужно число под чертой до извлечения корня.'}),
+  {...inverse(50),wrong:{70:'Проверь по таблице. 70² = 4900, а нужно 2500.',2500:'Ты нашла сумму. Теперь извлеки корень.'}}
+ ]},
+ {text:`Упрости ${R(288)}.`,rule:extractRule,steps:[
+  numeric('Какой наибольший полный квадрат делит 288?',144,'Найди в таблице квадрат, который помещается в 288 ровно два раза.','Раздели 288 пополам и проверь результат в таблице.','288 = 144 · 2.',{36:'36 подходит, но второй множитель 8 тоже делится на квадрат.',12:'Укажи квадрат этого числа.'},'square'),
+  numeric('Что осталось под корнем после выделения квадрата?',2,'Вычисли второй множитель.','Раздели 288 на 144.',`${R(288)} = ${R(144)} · ${R(2)}.`),
+  {...inverse(12),q:`Какой множитель стоит перед ${R(2)}?`,e:`${R(288)} = 12${R(2)}.`}
+ ]},
+ {text:`Упрости ${R(75)} + ${R(12)}.`,rule:extractRule+' У подобных корней складывай коэффициенты.',steps:[
+  numeric('Какой квадрат нужно выделить в числе 75?',25,'Раздели 75 на 3.','Найди число, квадрат которого равен 25.','75 = 25 · 3.',{5:'Нужен квадрат пятёрки.'},'square'),
+  {...inverse(5),q:`${R(75)} = □${R(3)}. Что перед корнем?`,e:`${R(75)} = 5${R(3)}.`},
+  numeric('Какой квадрат нужно выделить в числе 12?',4,'Оставь под корнем тот же множитель 3.','Раздели 12 на 3.','12 = 4 · 3.',{},'square'),
+  {...inverse(2),q:`${R(12)} = □${R(3)}. Что перед корнем?`,e:`${R(12)} = 2${R(3)}.`},
+  numeric(`Сумма равна □${R(3)}. Введи коэффициент.`,7,'Сложи множители перед одинаковыми корнями.','Вычисли 5 + 2.',`5${R(3)} + 2${R(3)} = 7${R(3)}.`,{87:'Подкоренные числа складывать нельзя. Сначала упрости оба корня.'})
+ ]},
+ triangle([20,21,29],0,{unknown:'c',names:'CAB',rot:0,swap:true}),
+ triangle([9,40,41],1,{unknown:'b',names:'BAC',rot:270}),
+ triangle([28,45,53],2,{unknown:'c',names:'ABC',rot:180,swap:true}),
+ triangle([33,56,65],3,{unknown:'a',names:'CAB',rot:90})
+]};
+modules.push(homework);
+order.push(HW);
 'use strict';
 const $=id=>document.getElementById(id), embedded=window.parent!==window, KEY='mx-grade8-roots-pythagoras-v1';
 const empty=()=>({p:0,s:0,value:'',choice:null,feedback:0,hint:0,help:false,attempts:0,results:[]});
 const sheet=(open=false)=>({open,row:null,col:null,full:false,rule:false});
-const initial=()=>({active:6,positions:modules.map(empty),table:sheet(true),drafts:{}});
+const homeworkLink=/(?:^|[?&])hw=1(?:&|$)/.test(location.search||'');
+const initial=()=>({active:homeworkLink?HW:6,positions:modules.map(empty),table:sheet(true),drafts:{}});
 let state=initial(),bridge=null;
 const clone=v=>JSON.parse(JSON.stringify(v)),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 const keys=(obj,expected)=>!!obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).sort().join(',')===expected;
@@ -345,10 +416,14 @@ function normalized(v){
  if(keys(v,'active,positions')&&int(v.active,0,5)&&v.positions.length===6&&v.positions.every((r,i)=>validPosition(r,i,true))){
   return {active:v.active,positions:[...v.positions,...modules.slice(6).map(empty)],table:sheet(),drafts:{}};
  }
+ // The preceding version had 11 modules. Keep its cursor and all saved drafts.
+ if(keys(v,'active,drafts,positions,table')&&v.positions.length===HW&&int(v.active,0,HW-1)){
+  v={...v,positions:[...v.positions,empty()]};
+ }
  if(!keys(v,'active,drafts,positions,table')||!int(v.active,0,modules.length-1)||v.positions.length!==modules.length||!v.positions.every((r,i)=>validPosition(r,i)))return null;
  const b=v.table;
  if(!keys(b,'col,full,open,row,rule')||![b.rule,b.open,b.full].every(x=>typeof x==='boolean')||![b.row,b.col].every(x=>x===null||int(x,0,9))||b.full&&(b.row!==null||b.col!==null))return null;
- if(!v.drafts||typeof v.drafts!=='object'||Array.isArray(v.drafts)||Object.keys(v.drafts).length>total)return null;
+ if(!v.drafts||typeof v.drafts!=='object'||Array.isArray(v.drafts)||Object.keys(v.drafts).length>total+homework.tasks.length)return null;
  for(const [key,d] of Object.entries(v.drafts)){
   const [i,p]=key.split('-').map(Number);
   if(!int(i,0,modules.length-1)||!int(p,0,modules[i].tasks.length-1)||key!==i+'-'+p||!validPosition(d,i)||d.p!==p||d.results.length||v.positions[i].p===p)return null;
@@ -379,6 +454,9 @@ function applyState(v){
 window.RootsPythagorasBoard=Object.freeze({getState,applyState,validateState:validate});
 document.body.classList.toggle('embedded',embedded);
 if(!embedded){try{state=normalized(JSON.parse(localStorage.getItem(KEY)||'null'))||state}catch(_){}}
+// Only a fresh session or a personal paper link chooses homework here.
+// A room snapshot (including one restored on reconnect) always takes precedence.
+if(!embedded&&homeworkLink&&state.active!==HW){state.active=HW;state.table=sheet(true)}
 const link=$('board');
 if(link&&location.protocol==='file:')link.href='https://mathexam.space/trainers/trainer-board.html?trainer=grade8-roots-pythagoras.html';
 function changed(){
@@ -388,7 +466,7 @@ function changed(){
 function topOfPage(){window.scrollTo?.(0,0)}
 function update(move=false){changed();render();if(move)topOfPage()}
 function activate(i){
- state.active=i;state.table=sheet(i===6||i===9);update(true);
+ state.active=i;state.table=sheet(i===6||i===9||i===HW);update(true);
 }
 function pickTask(i,p,save=true){
  const r=state.positions[i], key=i+'-'+p;
@@ -396,14 +474,14 @@ function pickTask(i,p,save=true){
  if(save&&r.p<modules[i].tasks.length)state.drafts[i+'-'+r.p]={...r,results:[]};
  state.positions[i]={...(state.drafts[key]||empty()),p,results:r.results};
  delete state.drafts[key];
- state.table=sheet(i===6||i===9);update(true);
+ state.table=sheet(i===6||i===9||i===HW);update(true);
 }
 function advance(i,t,r){
  if(r.feedback!==1)return;
  if(r.s<t.steps.length-1){
   r.s++;Object.assign(r,{value:'',choice:null,feedback:0,hint:0});
   const keep=state.table.open;
-  if(i===6&&r.p<2){
+  if(i===6&&r.p<2||i===HW&&r.p<6){
    state.table=sheet(true);state.table.row=t.steps[0].a;
    if(r.s===2)state.table.col=t.steps[1].a;
   }else state.table=sheet(keep);
@@ -417,7 +495,7 @@ function advance(i,t,r){
  pickTask(i,target,false);
 }
 function report(){
- return order.map(i=>{
+ return (state.active===HW?[HW]:order).map(i=>{
   const m=modules[i],r=state.positions[i],review=r.results.flatMap((v,k)=>v===false?[k+1]:[]);
   return m.title+' — '+answered(r)+' из '+m.tasks.length+', без ошибок и подсказок в последнем решении '+r.results.filter(Boolean).length+(review.length?'. Повторить № '+review.join(', '):'');
  }).join('\n');
@@ -486,9 +564,19 @@ function diagram(f,solved){
 }
 function render(){
  const i=state.active,m=modules[i],r=state.positions[i],count=m.tasks.length;
- const done=state.positions.reduce((n,x)=>n+answered(x),0);
- $('progressText').textContent='Решено '+done+' из '+total;
- $('bar').style.width=100*done/total+'%';
+ const paper=i===HW;
+ const done=paper?answered(r):state.positions.slice(0,HW).reduce((n,x)=>n+answered(x),0);
+ const limit=paper?count:total;
+ if(link)link.href=(location.protocol==='file:'?'https://mathexam.space':'')+'/trainers/trainer-board.html?trainer=grade8-roots-pythagoras.html'+(paper?'%3Fhw%3D1':'');
+ const start=$('paperStart');
+ if(start){
+  start.textContent=paper?'К тренировке':'Разобрать 16 заданий';
+  start.onclick=()=>activate(paper?6:HW);
+  $('paperNote').textContent=paper?'Сначала реши на бумаге. Выбери номер для проверки.':'Таблица и два листа для решения';
+ }
+
+ $('progressText').textContent='Решено '+done+' из '+limit;
+ $('bar').style.width=100*done/limit+'%';
  $('nav').innerHTML='<select id="topic" aria-label="Выбери тему">'+order.map((j,k)=>`<option value="${j}" ${i===j?'selected':''}>${k+1}. ${modules[j].title} · ${answered(state.positions[j])}/${modules[j].tasks.length}</option>`).join('')+'</select>';
  const topic=$('topic');if(topic)topic.onchange=()=>activate(+topic.value);
  for(const [id,index] of [['squaresJump',6],['rootsJump',7],['triangleJump',9]]){
@@ -501,7 +589,7 @@ function render(){
  if(r.p===count){
   const k=order.indexOf(i),next=order[(k+1)%order.length],n=r.results.filter(Boolean).length;
   main.innerHTML=`<section class="finish"><span class="step">Этап ${k+1} завершён</span><h2>${m.title}</h2><p>Без ошибок и подсказок в последнем решении — ${n} из ${count}.</p>
-   <div class="actions">${r.results.map((ok,j)=>ok?'':`<button data-review="${j}">Повторить № ${j+1}</button>`).join('')}</div>
+   <div class="actions">${r.results.map((ok,j)=>ok&&!paper?'':`<button data-review="${j}">${ok?'Разобрать':'Повторить'} № ${j+1}</button>`).join('')}</div>
    <div class="actions"><button class="primary" id="advance">${modules[next].title} →</button><button id="repeat">Повторить этап</button></div></section>`;
   $('advance').onclick=()=>activate(next);
   $('repeat').onclick=()=>{state.positions[i]=empty();for(const key of Object.keys(state.drafts))if(key.startsWith(i+'-'))delete state.drafts[key];activate(i)};
@@ -520,12 +608,12 @@ function render(){
   '<button id="check" class="primary">Проверить</button><button id="hintBtn" '+(r.hint===2?'disabled':'')+'>'+(r.hint===0?'Подсказка':'Ещё подсказка')+'</button>';
  const tools=`<div class="row"><div class="tools">${taskPicker}<button id="rule" class="${tab.rule?'on':''}" aria-pressed="${tab.rule}">Правило</button></div><div class="tools"><button id="toggle" aria-expanded="${tab.open}" class="${tab.open?'on':''}">${tab.open?'Скрыть таблицу':'Таблица квадратов'}</button></div></div>`;
  const n=tab.full?100:tab.row!==null&&tab.col!==null?10*tab.row+tab.col:null;
- const digits=i===6&&tab.open?`<div class="digits"><div class="${tab.row===null?'':'chosen'}"><b>${tab.full?'10':tab.row??'?'}</b>десятки</div><div class="${tab.col===null?'':'chosen'}"><b>${tab.full?'0':tab.col??'?'}</b>единицы</div><div class="result"><b>${n===null?'?':n*n}</b>квадрат</div></div>`:'';
+ const digits=(i===6||paper&&r.p<6)&&tab.open?`<div class="digits"><div class="${tab.row===null?'':'chosen'}"><b>${tab.full?'10':tab.row??'?'}</b>десятки</div><div class="${tab.col===null?'':'chosen'}"><b>${tab.full?'0':tab.col??'?'}</b>единицы</div><div class="result"><b>${n===null?'?':n*n}</b>квадрат</div></div>`:'';
  const instructions=q.pick&&tab.open&&!ok&&['square','root'].includes(q.pick)?'<p class="muted">Нажми на ячейку с квадратом или введи ответ.</p>':'';
- main.innerHTML=tools+(tab.rule?'<div class="rule">'+m.rule+'</div>':'')+`
+ main.innerHTML=tools+(tab.rule?'<div class="rule">'+(t.rule||m.rule)+'</div>':'')+`
  <div class="stage ${tab.open?'hasTable':''}">
   <section class="work">
-   <div class="meta"><span class="step">Шаг ${r.s+1} из ${t.steps.length}</span><span class="stepmarks">${t.steps.map((_,k)=>'<i class="'+(k<r.s||k===r.s&&ok?'past':k===r.s?'now':'')+'"></i>').join('')}</span></div>
+   <div class="meta"><span class="step">${paper?'№ '+(r.p+1)+' · ':''}Шаг ${r.s+1} из ${t.steps.length}</span><span class="stepmarks">${t.steps.map((_,k)=>'<i class="'+(k<r.s||k===r.s&&ok?'past':k===r.s?'now':'')+'"></i>').join('')}</span></div>
    <div class="condition">${t.text}</div>
    <div class="${t.fig?'geometry':''}">
     ${t.fig?'<div class="visual">'+diagram(t.fig,final&&ok)+'</div>':''}
