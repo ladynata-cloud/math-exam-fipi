@@ -320,6 +320,10 @@ function exam(number){
   main.querySelector('.stats').after(nav);
  }
  if(number===19&&catalog&&root.self===root.top)main.querySelector('.stats').insertAdjacentHTML('afterend',parameterGraphRoutes());
+ if(number===19&&root.self===root.top&&root.location.protocol!=='file:'){
+  const lab='/ege-profil/trainers/parameters-18/workshop.html';
+  main.querySelector('.stats').insertAdjacentHTML('afterend',`<div class="actions" id="parameter-workshop"><a class="button" href="${lab}">По шагам · 60 задач с параметром</a><a class="button quiet" href="${lab}#methods">Как выбрать метод</a></div>`);
+ }
 }
 function prerequisites(lesson){return lesson.prerequisites?.length?`<details class="prerequisites"><summary>Вспомнить основу и прежние материалы</summary><ul>${lesson.prerequisites.map(p=>`<li><a href="${esc(p.href)}">${esc(p.title)}</a></li>`).join('')}</ul><p class="caption">Черновик сохранится. Вернитесь кнопкой браузера, чтобы продолжить это условие.</p></details>`:'';}
 function lessonView(lesson){
