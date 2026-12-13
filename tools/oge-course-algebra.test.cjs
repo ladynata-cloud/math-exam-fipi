@@ -57,7 +57,7 @@ const inlineHashes={
   "12": "74b3c3c7054cb650f7b628560988aa94b679158e993084dbb23ce8b11353f176",
   "14": "32588d0974854ae60a7e91d931da8c64b9694bfa2b78867bd13a7e3887dc4c00",
   "20": "f549780df61f1d966e0eab26589d3f426acd29d17ab254b1d6aec35074b07263",
-  "21": "6b266bbaa9ffbd40adaccbd9a5f93c6b290b15566780dbcd770d71622c5982f8",
+  "21": "403de3203fbf54592cb478ada4555cd64922e3e57bd946db3a5c87faa5f5626f",
   "22": "5298f2da7b65280813d2a97b4353c7c0029182359614625076e5939d2a39c5af"
 };
 test('all eight inline engines match the mirror-audit snapshots after exact approved display changes',()=>{

@@ -2053,7 +2053,8 @@ function readableModels(host){
 
 function renderLearn(m,host){
   const c=el('div'); c.innerHTML=m.learn(); host.appendChild(c);
-  if(m.viz){ const vh=el('div'); try{ m.viz(vh, m.gen()); readableModels(vh); }catch(e){ vh.innerHTML=''; } host.appendChild(vh); }
+  const model=m.viz ? el('div') : null;
+  if(model) host.appendChild(model);
   if(m.mini) host.appendChild(renderMini(m));
   const demo=el('div','card');
   demo.innerHTML='<div style="font-weight:700;margin-bottom:6px">Разбор одной задачи по шагам</div>'+
@@ -2061,7 +2062,15 @@ function renderLearn(m,host){
   host.appendChild(demo);
   const slot=$('[data-slot="stmt"]',demo);
   const stepHost=el('div'); demo.appendChild(stepHost);
-  function go(){ const p=m.gen(); slot.innerHTML=m.statement(p); runSteps(stepHost, m.steps(p), {regen:go}); }
+  function go(){
+    const p=m.gen();
+    if(model){
+      model.replaceChildren();
+      try{ m.viz(model,p); readableModels(model); }catch(e){ model.replaceChildren(); }
+    }
+    slot.innerHTML=m.statement(p);
+    runSteps(stepHost,m.steps(p),{regen:go});
+  }
   go();
 }
 

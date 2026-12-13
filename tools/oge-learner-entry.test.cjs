@@ -47,6 +47,8 @@ const reviewedSingleScripts={
   // Accepted external-angle transfer: bind its complete engine before the
   // historical no-control page is compared below.
   'oge/geometry/task-15-external-angle.html':'83c19ec398a577d779c7514e97ab76d6d033fb6d2be161459a8356225cf23bf3',
+  // Same problem in the Learn diagram and steps; compare all original controls below.
+  'trainers/oge-task21-word-problems.html':'403de3203fbf54592cb478ada4555cd64922e3e57bd946db3a5c87faa5f5626f',
   // The labelled bisector, median and equal halves in d26f2e8. Original controls stay pinned.
   'trainers/oge-task25-geometry.html':'fe246b1d188a53ff3e88245a483edc3cb7321bac034fa9068d8dd2d7cad8e133'
 };
