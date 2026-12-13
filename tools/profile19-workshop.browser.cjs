@@ -37,6 +37,7 @@ async function test(browser,file,width){
   assert.equal(await q('textarea').inputValue(),'Мой текст <b>1</b>');
   await q('#w19-answer').fill('нет');
   assert.equal(await q('[data-confirmed]').count(),0);
+  assert.match(await q('[data-mode]').innerText(),/запись изменена/);
   await q('[data-signal]').click();await q('[data-trap]').click();
   await page.goto(base+'#work19/A1/solo/1');
   await q('[data-body]').waitFor();
@@ -100,6 +101,7 @@ async function test(browser,file,width){
     get('#w19-try').value=key;get('form').requestSubmit();
     expect(get('[data-msg]').classList.contains('ok'),'lab '+i);
    });
+   const proofQuestions=new Set();
    let steps=0,parts=0,transfers=0,solo=0;
    function send(v){
     const field=get('#w19-answer');
@@ -110,15 +112,24 @@ async function test(browser,file,width){
      const msg=t.id+' '+i;
      open(t.id,'solo',i);fits('solo '+msg);
      expect(!get('[data-prev]')&&!get('[data-explanation]')&&!get('[data-hint]'),'leaked '+msg);
+     if(i===3)expect(get('[data-near]')?.textContent.includes('Другая задача на близкую тему'),'related task on first repeat '+msg);
+     expect(!get('.checks'),'proof prompts hidden until answer '+msg);
      send(p.answer);
      expect(get('[data-note]').classList.contains('ok'),'answer '+msg);
      expect(get('[data-mode]').textContent.includes('самостоятельно'),'status '+msg);
      expect(get('.checks')&&get('[data-reviewed]'),'rubric '+msg);
      if(i>=2)expect(get('[data-transfer]'),'more tasks '+msg);
+     if(i===2){
+      const questions=[...get('.checks').querySelectorAll('label')].map(l=>l.textContent);
+      expect(questions.length===2&&questions.every(q=>q.endsWith('?')),'two proof prompts '+msg);
+      expect(get('.contrast'),'compare reasoning '+msg);
+      proofQuestions.add(questions.join(' '));
+     }
      if(i===3){transfers++;return;}
      solo++;
     });
    }
+   expect(proofQuestions.size===66,'distinct checks for each part c');
    const realNow=Date.now;
    try{
     const later=Date.now()+3*86400000+1;
@@ -127,11 +138,29 @@ async function test(browser,file,width){
     expect(main.querySelectorAll('.w19 a[href*="/recall/3"]').length===66,'delayed even after immediate practice');
     open('A1','recall',3);
     expect(!get('#w19-answer').value&&!get('textarea').value&&!get('[data-confirmed]'),'clean second attempt');
+    expect(get('.condition-text').textContent===Profile19Examples[0].transfer.q,'retain the same problem on recall');
+    expect(!get('.checks')&&get('[data-near]'),'another problem without revealing recall solution');
+    get('[data-near]').click();
+    expect(bankDialog.open&&MathTransfer19.some(t=>t.from.includes('A1')&&bankUi.querySelector('nav').textContent.includes(t.id)),'directly open related problem');
+    bankDialog.close();
+    expect(!get('#w19-answer').value&&!get('textarea').value,'transfer did not fill in the recall answer');
     send('30');open('repeat');
     expect(Array.from(main.querySelectorAll('.w19 .decks a')).filter(a=>a.textContent.includes('пора')).length===65,'late answer persisted');
     open('A1','solo',3);expect(get('#w19-answer').value==='30','early answer retained');
    }finally{Date.now=realNow;}
    localStorage.clear();
+   const beforeRubric='mathExam.nineteen.notebook.v1.A1.2';
+   localStorage.setItem(beforeRubric,JSON.stringify({draft:'Своё доказательство',answer:'348',solved:'solo',rubric:2,checks:[true,true]}));
+   open('A1','solo',2);
+   expect(get('textarea').value==='Своё доказательство'&&get('[data-confirmed]'),'answer and draft preserved on rubric change');
+   expect(get('[data-check]')&&!get('[data-check]:checked'),'do not apply old marks to different questions');
+   for(const [id,input,word] of [['A7','625','строго'],['B7','125','3–5'],['C7','28','492'],['D5','4','четыре'],['F4','3','16'],['E7','54','меток'],['G8','2','квадратов']]){
+    open(id,'solo',3);
+    send(input);
+    expect(get('[data-reason-text]')?.hidden,'no automatic hints '+id);
+    get('[data-reason]').click();
+    expect(get('[data-reason-text]').textContent.includes(word)&&get('[data-mode]').textContent.includes('помощь'),'specific hint on repeat '+id);
+   }
    const priorKey='mathExam.nineteen.notebook.v1.A1.1';
    const prior=JSON.stringify({step:2,answer:'нет',draft:'Старая версия <b>1</b>',solved:'solo',stamp:Date.now()});
    localStorage.setItem(priorKey,prior);

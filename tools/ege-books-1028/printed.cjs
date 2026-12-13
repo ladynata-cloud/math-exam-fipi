@@ -72,7 +72,7 @@ async function check(page, address, revisit=false) {
         assert.equal(await at('#stepAnswer').inputValue(), '1');
         await at('#stepAnswer').fill('210');
         await at('#stepAnswerForm [type=submit]').click();
-        assert.match(await text('#taskStepsBody h2'), /Шаг 2 /);
+        assert.match(await text('#taskStepsBody h2'), /^Шаг 2 из 2$/iu);
         await at('#stepAnswer').fill('79');
         await at('#returnToAnswer').click();
         assert.match(await text('#startSteps'), /шага 2/);
@@ -159,7 +159,7 @@ async function check(page, address, revisit=false) {
     const expected = ['1/6','5','4','240','13','0','1'][i];
     await shown('#step-answer');
     assert((await text('main > .eyebrow')).replace(/\s/g, '').startsWith('№' + (13+i) + '·'));
-    assert.match(await text('#step-form .eyebrow'), /Шаг 1 /);
+    assert.match(await text('#step-form .eyebrow'), /^Шаг 1 из [1-9]\d*$/iu);
     await at('#step-answer').fill('987654321');
     await at('#step-form [type=submit]').click();
     await shown(i === 6 ? '#number-step-error' : '#feedback.error');
@@ -171,10 +171,10 @@ async function check(page, address, revisit=false) {
     assert.equal(await at('#step-answer').inputValue(), expected);
     await at('#step-form [type=submit]').click();
     await shown('#feedback.ok');
-    assert.match(await text('#step-form .eyebrow'), /Шаг 2 /);
+    assert.match(await text('#step-form .eyebrow'), /^Шаг 2 из [1-9]\d*$/iu);
     await page.reload();
     await shown('#step-answer');
-    assert.match(await text('#step-form .eyebrow'), /Шаг 2 /);
+    assert.match(await text('#step-form .eyebrow'), /^Шаг 2 из [1-9]\d*$/iu);
     action = 'guided+draft+resume';
   } else if (pathname === '/ege-profil/part-two/index.html' && hash.startsWith('#lesson/')) {
     const id = hash.slice(8);
