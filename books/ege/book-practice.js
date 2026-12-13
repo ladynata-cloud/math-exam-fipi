@@ -958,7 +958,12 @@
       start.addEventListener('click',()=>guidedLink.dispatchEvent(new Event('click')));
       nav.append(start);
     }
-    nav.append(book,lesson);
+    // Both variants of a number share one leaf in the extended 2027 practice book.
+    const leaf = (pro ? 124 : 107) + number;
+    const own = el('a','Мой PDF · с. ' + leaf + ' ↗');
+    own.href='my-book.html#' + (pro ? 'p' : 'b') + leaf;
+    own.target='_blank';own.rel='noopener noreferrer';
+    nav.append(own,book,lesson);
     const lab = chapter.querySelector('a.lab-link');
     if (lab) nav.append(lab.cloneNode(true));
     const extraTask = chapter.querySelector('a.second-try');
