@@ -40,18 +40,22 @@ function correct(step,s){
 }
 function save(){
   data[id]=S;data.last=id;
-  try{localStorage.setItem(dataKey+'.'+id,JSON.stringify(S));localStorage.setItem(dataKey+'.last',JSON.stringify(id));storeOK=true}catch{storeOK=false}
+  try{localStorage.setItem(dataKey+'.'+id,JSON.stringify(S));localStorage.setItem(dataKey+'.last',JSON.stringify(id));localStorage.setItem(dataKey+'.last.'+n,JSON.stringify(v));storeOK=true}catch{storeOK=false}
   const status=storeOK?'Сохранено на устройстве':'Прогресс только в этой вкладке';
   if($('saved').textContent!==status)$('saved').textContent=status;
   $('saved').classList.toggle('warning',!storeOK);
 }
 function freeze(){clearInterval(timer);timer=null;if($('play')){$('play').textContent='▷';$('play').setAttribute('aria-label','Показать движение')}}
-function go(num,index){const h='#'+num+'/'+index;if(location.hash!==h)location.hash=h;else load()}
+function go(num,index){const h='#'+num+(index===undefined?'':'/'+index);if(location.hash!==h)location.hash=h;else load()}
 function load(){
   freeze();
   const read=/^#(13|14|15|16|18|19)(?:\/([0-5]))?$/.exec(location.hash);
   const fallback=!location.hash&&/^(13|14|15|16|18|19)\/[0-5]$/.test(data.last)?data.last:'13/0';
   [n,v]=read?[+read[1],+(read[2]||0)]:fallback.split('/').map(Number);
+  if(read&&read[2]===undefined){
+    const last=readSaved('last.'+n);
+    if(Number.isInteger(last)&&last>=0&&last<6)v=last;
+  }
   id=n+'/'+v;
   L=lessons[n](v);
   S=Object.assign(init(),storeOK?readSaved(id):data[id]);
@@ -191,7 +195,7 @@ function resetStep(){S.draft='';S.bad=S.answer=S.show=S.tip=false;S.attempts=0;S
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
- if(d.v!==undefined||d.sub){go(+(d.sub||n),+(d.v||0));return}
+ if(d.v!==undefined||d.sub){go(+(d.sub||n),d.v===undefined?undefined:+d.v);return}
  if(d.choice!==undefined){
    draft(d.choice);
    for(const btn of document.querySelectorAll('[data-choice]'))btn.setAttribute('aria-pressed',btn===b);
