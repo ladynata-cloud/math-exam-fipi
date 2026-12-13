@@ -52,13 +52,21 @@ const experiments=[
 ];
 function mount(el){
  let index=0,plot,model,trial=null,found=false,dead=false;
+ let value=0,answer='',checked=false;
+ const doc=el.ownerDocument||root.document;
+ const locked=()=>dead||!!doc?.documentElement?.hasAttribute('data-space-readonly');
+ function announce(){
+  const Event=doc?.defaultView?.CustomEvent||root.CustomEvent;
+  if(!locked()&&doc&&Event)doc.dispatchEvent(new Event('me-space-interaction'));
+ }
+ const expression=v=>typeof v==='string'&&v.length<=90&&/^[0-9\s.,+−*/^()²³⋅×·∙∶:÷⁄√πsqrtpiкорень-]*$/iu.test(v)?v:'';
  const $=s=>el.querySelector(s);
  const button=(key,label,cls='')=>'<button type="button" class="'+cls+'" data-vl="'+key+'">'+label+'</button>';
  const fmt=x=>experiments[index].param+' = '+n(x);
  function show(){
   if(dead)return;
   plot?.destroy();trial=null;found=false;
-  const a=experiments[index];model=a.scene();
+  const a=experiments[index];model=a.scene();value=a.start;answer='';checked=false;
   el.innerHTML=`<div class="v-lab">
   <style>
   .v-lab .vl-adjust{padding:10px 5px 0}
@@ -111,7 +119,7 @@ function mount(el){
   plot=root.MEScene.mount($('.model'),model);
  }
  function refresh(){
-  const a=experiments[index],val=Number($('[type=range]').value);
+  const a=experiments[index],val=value;
   $('output').textContent=fmt(val);
   a.change(model.points,val);
   const exact=val===a.target,unlocked=trial!==null;
@@ -122,42 +130,78 @@ function mount(el){
   $('.vl-pin').style.left=(50+48*v/scale)+'%';
   $('.vl-meter strong').textContent=main;
   $('.vl-meter .mini').textContent=note;
-  $('.vl-title').textContent=found?'Продолжай эксперимент':exact?'Положение найдено':'Поймай прямой угол';
+  $('.vl-title').textContent=exact?'Положение найдено':found?'Продолжай эксперимент':'Поймай прямой угол';
   $('.vl-lead').textContent='Первый прогноз — '+fmt(trial)+'. '+(found||exact?'Подвигай ползунок и сравни значения.':'Теперь проверка идёт сразу при движении ползунка.');
   $('.vl-adjust b').textContent='На модели';
   $('[data-vl=try]').hidden=true;
   const msg=$('.vl-result');
   msg.className='vl-result fb '+(exact?'ok':found?'neutral':'');
   msg.textContent=exact?(trial===a.target?'Верный прогноз. ':'Получилось! ')+fmt(val)+'. '+a.prompt:found?'Вернись к '+fmt(a.target)+' и сравни рисунки.':a.feedback(val);
-  if(exact){found=true;$('.vl-rule').hidden=false;}
+  if(exact)found=true;
+  $('.vl-rule').hidden=!found;
  }
  function clicked(e){
+  if(locked()){e.preventDefault();return;}
   const b=e.target.closest?.('button[data-vl]');if(!b)return;
   const op=b.dataset.vl;
   if(op==='top')plot.top();
   else if(op==='reset')plot.reset();
   else if(op==='try'){
-   trial=Number($('[type=range]').value);refresh();
+   value=Number($('[type=range]').value);trial=value;refresh();announce();
    if(root.innerWidth<=900)$('.v-lab .task').scrollIntoView({block:'nearest'});
   }else{
    if(op==='next')index=(index+1)%experiments.length;
    else if(op!=='again')index=Number(op);
-   show();
+   show();announce();
    if(op==='again')$('[type=range]').focus({preventScroll:true});
    else $('[data-vl="'+index+'"]').focus();
   }
  }
- function change(e){if(e.target.matches('input[type=range]'))refresh();}
+ function change(e){
+  if(e.target.matches('input[type=range]')){
+   if(locked()){e.target.value=String(value);return;}
+   value=Number(e.target.value);refresh();announce();
+  }else if(e.target.matches('.vl-check input')){
+   if(locked()||!found){e.target.value=answer;return;}
+   answer=expression(e.target.value);checked=false;
+   showAnswer();announce();
+  }
+ }
  function check(e){
   if(!e.target.matches('.vl-check'))return;
   e.preventDefault();
-  const a=experiments[index],v=$('.vl-check input').value.trim(),ok=root.MEMath.eq(v,a.answer);
+  if(locked()||!found)return;
+  answer=expression($('.vl-check input').value);checked=true;showAnswer();announce();
+ }
+ function showAnswer(){
+  if(!checked){$('.vl-note').className='vl-note fb';$('.vl-note').textContent='';return;}
+  const a=experiments[index],v=answer.trim(),ok=root.MEMath.eq(v,a.answer);
   $('.vl-note').className='vl-note fb'+(ok?' ok':'');
   $('.vl-note').textContent=ok?'Верно. '+a.why:!Number.isFinite(root.MEMath.read(v))?'Введи число или обыкновенную дробь.':a.hint;
  }
+ function getState(){return {index,value,trial,found,answer,checked,view:plot.getState()};}
+ // Derive all hints, labels and answer feedback from the local lesson.
+ // Applying a received snapshot neither clicks controls nor publishes a new event.
+ function setState(state){
+  if(dead||!state||typeof state!=='object'||Array.isArray(state))return false;
+  const i=state.index;
+  if(!Number.isInteger(i)||i<0||i>=experiments.length)return false;
+  const a=experiments[i],valid=v=>Number.isFinite(v)&&v>=a.min&&v<=a.max&&Number.isInteger((v-a.min)/a.step);
+  if(!valid(state.value)||(state.trial!=null&&!valid(state.trial)))return false;
+  const first=state.trial??null;
+  if(i!==index||(first===null&&trial!==null)){index=i;show();}
+  trial=first;value=state.value;
+  found=trial!==null&&(state.found===true||trial===a.target||value===a.target);
+  answer=found?expression(state.answer):'';checked=found&&state.checked===true;
+  $('[type=range]').value=String(value);
+  $('.vl-check input').value=answer;
+  refresh();showAnswer();
+  if(state.view)plot.setState(state.view);
+  return true;
+ }
  el.addEventListener('click',clicked);el.addEventListener('input',change);el.addEventListener('submit',check);
  show();
- return {destroy(){dead=true;plot?.destroy();el.removeEventListener('click',clicked);el.removeEventListener('input',change);el.removeEventListener('submit',check);}};
+ return {getState,setState,destroy(){dead=true;plot?.destroy();el.removeEventListener('click',clicked);el.removeEventListener('input',change);el.removeEventListener('submit',check);}};
 }
 root.MEVectorLab={mount};
 })(globalThis);
