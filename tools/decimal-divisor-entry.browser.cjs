@@ -113,8 +113,11 @@ async function prepare(page) {
         await page.locator('#bringBtn').click();
         assert.equal((await state(page)).phase,'comma');
         await help(page,['214,4','целой части 3']);
+        assert.equal(await page.locator('#quotientDisplay').innerText(),'3');
         await page.locator('#commaBtn').click();
+        assert.equal(await page.locator('#quotientDisplay').innerText(),'3,');
         await page.locator('.multiple').nth(2).click();
+        assert.equal(await page.locator('#quotientDisplay').innerText(),'3,2');
         await check(page,'134');
         await check(page,'');
         assert.equal((await state(page)).phase,'remainder','A blank field is not a zero remainder');
