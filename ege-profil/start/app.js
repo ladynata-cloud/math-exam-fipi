@@ -13,8 +13,11 @@ if(!boardAdapter&&(boardWrapper||document.body.dataset.profileBoard||location.pa
 const boardSession=boardAdapter?boardAdapter.create(lessons):null;
 let applyingBoardState=false,boardNotifyTimer=null,boardNotify=()=>{},boardViews=new Map(),boardFeedback='none',boardHelp=null,boardConnectionWarning='';
 let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
+// Keep selection for a new study link local to this page. The shared
+// catalogue, the board and the saved-attempt format keep their own order.
+const practiceCatalog=boardSession?lessons:lessons.map(lesson=>({...lesson}));
 function createState(){
- let result;try{result=ProfileState.create(lessons,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(lessons,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
+ let result;try{result=ProfileState.create(practiceCatalog,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(practiceCatalog,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
  if(boardSession){const persist=result.persist,start=result.start;result.persist=()=>applyingBoardState?true:persist();result.start=(id,mode,fresh)=>{if(!applyingBoardState)return start(id,mode,fresh);const session=result.data.sessions[id+':'+mode];if(!session||fresh)throw new TypeError('Remote render cannot start an attempt');return session;};}
  return result;
 }
@@ -632,7 +635,15 @@ function learn(l){
  const checkpoint=item?.taskId&&!item.submitted&&!item.assisted;
  const test=current&&!current.done&&!current.assisted&&!current.answers.length;
  function begin(){
-  if(state.start(l.id,'guided',false,true).done)state.start(l.id,'guided',true,true);
+  // Prefer an unseen multi-step example in the study pool. The last
+  // three tasks are reserved for independent attempts. start() resumes
+  // existing work by its original ID, regardless of the ordering here.
+  const entry=practiceCatalog.find(item=>item.id===l.id),tasks=entry.tasks;
+  const first=tasks.slice(0,-3).find(t=>t.steps.length>1&&!state.data.seen[t.id]);
+  if(first&&first!==tasks[0])entry.tasks=[first,...tasks.filter(t=>t!==first)];
+  try{
+   if(state.start(l.id,'guided').done)state.start(l.id,'guided',true);
+  }finally{entry.tasks=tasks;}
   historyReplace('#practice/'+l.id+'/guided');route();
  }
  if(!test&&!checkpoint)return begin();
