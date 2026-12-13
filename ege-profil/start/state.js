@@ -108,8 +108,12 @@ function create(lessons,storage,{publicAttempts=false}={}){
   storage.setItem(KEY,JSON.stringify(snapshot(merged)));latestSessions=merged;for(const [key,s]of Object.entries(data.sessions))syncedSessions[key]=copy(s);return true;
  }catch(_){blocked=true;warning='Браузер не разрешил сохранить результаты. Скачайте отчёт перед закрытием страницы.';return false;}}
  function record(id){return data.records[id]||(data.records[id]={guided:[],independent:[],attempts:0});}
- function start(id,mode,fresh=false){const l=known.get(id);if(!l||!['guided','plan','independent'].includes(mode))throw Error('Unknown lesson or mode');const key=id+':'+mode,hadSession=!!data.sessions[key];const saved=persist();const old=saved?refreshSession(key):data.sessions[key];if(old&&!fresh&&(hadSession||!old.done))return old;
- const pool=mode!=='independent'?l.tasks.slice(0,-3):l.tasks.slice(-3);let t=pool.find(t=>!data.seen[t.id]);if(!t)t=pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b);
+ function start(id,mode,fresh=false,preferSteps=false){const l=known.get(id);if(!l||!['guided','plan','independent'].includes(mode))throw Error('Unknown lesson or mode');const key=id+':'+mode,hadSession=!!data.sessions[key];const saved=persist();const old=saved?refreshSession(key):data.sessions[key];if(old&&!fresh&&(hadSession||!old.done))return old;
+ const pool=mode!=='independent'?l.tasks.slice(0,-3):l.tasks.slice(-3);
+ // A new study entry should have an intermediate answer to check. Keep
+ // the independent pool, previous attempts and unseen-first order intact.
+ let t=preferSteps&&mode==='guided'&&pool.find(t=>t.steps.length>1&&!data.seen[t.id]);
+ if(!t)t=pool.find(t=>!data.seen[t.id]);if(!t)t=pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b);
  const s={taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:!!data.seen[t.id],done:false,draft:'',answers:[],started:startedAt(),registered:false};
  data.seen[t.id]=(data.seen[t.id]||0)+1;initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  // Public result handoff: looking ahead does not open a condition. Execute

@@ -1,14 +1,15 @@
 'use strict';
 (() => {
   const key = 'mathExam:book:chapter:v1:' + document.body.className;
-  const lessons = Array.from(document.querySelectorAll('article a.study'));
+  const lessons = Array.from(document.querySelectorAll('article a.study, article a.book-steps, article a.second-try[data-n]'));
   const last = document.getElementById('last');
   const resume = document.getElementById('resume');
 
   function restore() {
     try {
       const number = localStorage.getItem(key);
-      const lesson = lessons.find(link => link.dataset.n === number);
+      const mode=localStorage.getItem(key+':steps');
+      const lesson = lessons.find(link => link.dataset.n === number && (mode==='yes' ? !link.classList.contains('study') : link.classList.contains('study'))) || lessons.find(link=>link.dataset.n===number);
       if (!lesson) { last.hidden = true; return; }
       resume.href = lesson.href;
       const topic = lesson.closest('article').querySelector('h3').textContent;
@@ -16,9 +17,10 @@
       last.hidden = false;
     } catch { last.hidden = true; }
   }
-  for (const link of document.querySelectorAll('a.study')) {
+  for (const link of document.querySelectorAll('a.study, a.book-steps, a.second-try[data-n]')) {
     link.addEventListener('click', () => {
-      try { localStorage.setItem(key, link.dataset.n); } catch {}
+      try { localStorage.setItem(key, link.dataset.n);
+        localStorage.setItem(key+':steps',link.classList.contains('study')?'no':'yes'); } catch {}
       restore();
     });
   }
