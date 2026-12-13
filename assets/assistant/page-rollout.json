@@ -3166,14 +3166,16 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task21-word-problems.html": {
-      "beforeSha256": "3d7b39f8e4ba472cc562c39ea7ce1931a92e326b749c3ee66f1181ef6b0c5c3f",
-      "afterSha256": "b1b043996ea31d377cdd11b3832d71b2f2f6dc62e9708ea489a238a7e6c38344",
-      "placement": "before-head-close"
+      "beforeSha256": "d4ac0c43aa05a6c84d143058eb6cc5d8829a2c515dec1995c3d7d1938354a9e3",
+      "afterSha256": "8a4b7abffe1fce7af1d28f125edd139758c25badaa874732636cfdc80dc59a76",
+      "placement": "before-head-close",
+      "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
     },
     "trainers/oge-task22-functions-graphs.html": {
-      "beforeSha256": "8844a1cc0c5c2130998bbb14523b28a7292fee7ea24b0312bc4598facd855515",
-      "afterSha256": "18807c7c2c30deb404848fc188dbb316a179dbe8f7d5a0f075a1ff469c179bd1",
-      "placement": "before-head-close"
+      "beforeSha256": "669190df6bdbc0db8179e9fb60cbbfc2ecf98ac41a1c30ab9a0c51ea8594bf5a",
+      "afterSha256": "7299d3766b7f6b475b20306b1653a368011839244d2184f6dea73ab4a220ed64",
+      "placement": "before-head-close",
+      "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
     },
     "trainers/oge-task23-geometry-calculations.html": {
       "beforeSha256": "6668811aa12bcc07603dfb1d314ff424d973c926ddd14005f2657bfa74c1607c",
@@ -8090,6 +8092,36 @@
       },
       "reason": "Load the seven-step lesson, mathematical notation and drawing together after the course correction.",
       "bindingScope": "Only the profile 14 space-methods page. Navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d",
+      "task": "docs/tasks/OGE_21_22_REASONING_20261214.md",
+      "changedPaths": [
+        "trainers/oge-task21-word-problems.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3d7b39f8e4ba472cc562c39ea7ce1931a92e326b749c3ee66f1181ef6b0c5c3f",
+        "afterSha256": "b1b043996ea31d377cdd11b3832d71b2f2f6dc62e9708ea489a238a7e6c38344",
+        "placement": "before-head-close"
+      },
+      "reason": "Two valid unknowns for the bicycle problem.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d",
+      "task": "docs/tasks/OGE_21_22_REASONING_20261214.md",
+      "changedPaths": [
+        "trainers/oge-task22-functions-graphs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8844a1cc0c5c2130998bbb14523b28a7292fee7ea24b0312bc4598facd855515",
+        "afterSha256": "18807c7c2c30deb404848fc188dbb316a179dbe8f7d5a0f075a1ff469c179bd1",
+        "placement": "before-head-close"
+      },
+      "reason": "Count intersections on every branch at an exceptional height.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
