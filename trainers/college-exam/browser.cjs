@@ -146,6 +146,13 @@ async function sharedPractice(a,b){
 }
 async function practiceChecks(page,origin,pathName){
  await page.goto(origin+pathName);
+ for(const width of [320,1280]){
+  await page.setViewportSize({width,height:900});
+  for(const selector of ['[data-mathexam-home-link]','.board-link']){
+   const box=await page.locator(selector).boundingBox();
+   assert(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.height>=44,selector+' reachable at '+width);
+  }
+ }
  const counts=await page.evaluate(()=>{
   const normalize=q=>q.replace(/\s/g,'').replaceAll('−','-');
   let total=0,steps=0;
