@@ -20,7 +20,7 @@ header{background:white;border-bottom:1px solid var(--edge)}
 .line,.titleRow,.group,.fighead,.row,footer,footer div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .line,.titleRow,.fighead,footer{justify-content:space-between}
 header .line{min-height:66px;gap:18px}
-.brand{font-size:22px;letter-spacing:-.8px;font-weight:800;display:inline-flex;gap:9px;align-items:center}
+.brand{min-height:44px;font-size:22px;letter-spacing:-.8px;font-weight:800;display:inline-flex;gap:9px;align-items:center}
 .brand,.back{color:var(--ink);text-decoration:none}
 .back{margin-right:auto;font-size:15px}
 #saved{font-size:14px;color:var(--muted)}
