@@ -11,6 +11,186 @@ const state=f=>f.evaluate(()=>getBoardTrainerState());
 async function same(a,b){const expected=await state(a);await b.waitForFunction(v=>JSON.stringify(getBoardTrainerState())===JSON.stringify(v),expected);const visible=f=>f.evaluate(()=>({content:document.querySelector("#content").innerText,inputs:[...document.querySelectorAll("[data-edit]")].map(e=>e.value)}));assert.deepEqual(await visible(a),await visible(b));}
 async function action(a,b,run){const before=JSON.stringify(await state(a));await run();await a.waitForFunction(v=>JSON.stringify(getBoardTrainerState())!==v,before);await same(a,b);}
 
+// The observer cannot scroll an inert iframe. Check actual on-screen geometry.
+async function onScreen(f,selector){
+ await f.waitForFunction(q=>{
+  const r=document.querySelector(q)?.getBoundingClientRect();
+  return r?.height>0&&Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>=Math.min(r.height,innerHeight)*.75;
+ },selector);
+}
+async function pickTask(f,index){
+ const button=f.locator('.navitem').nth(index);
+ if(!await button.isVisible())await f.locator('#toggleNav').click();
+ await button.click();
+}
+async function carryDraft(teacher,student,origin,backend,pathName){
+ const short='/trainers/college-exam/?utm_source=chatgpt.com';
+ await teacher.goto(origin+'/trainers/trainer-board.html?server='+encodeURIComponent(backend)+'&trainer='+encodeURIComponent(origin+short));
+ const setup=teacher.frameLocator('#trainerFrame');
+ await setup.locator('#learnForm').waitFor();
+ const source=new URL(await teacher.locator('#trainerFrame').getAttribute('src'),teacher.url());
+ assert.equal(source.pathname,pathName,'short address must open the registered file');
+ assert.equal(source.searchParams.get('utm_source'),'chatgpt.com');
+ await pickTask(setup,3);
+ await setup.locator('[data-variant="1"]').click();
+ await setup.locator('[data-edit=number]').fill('37');
+ await teacher.locator('#openShare').click();
+ await teacher.locator('#continueRoom').click();
+ await teacher.waitForFunction(()=>document.querySelector('#studentLink').value.includes('room='));
+ const invitation=await teacher.locator('#studentLink').inputValue();
+ await teacher.keyboard.press('Escape');
+ const a=await frame(teacher);
+ await a.waitForFunction(()=>document.querySelector('[data-edit]')?.value==='37');
+ await student.goto(invitation);
+ const b=await frame(student);
+ await same(a,b);
+ const snapshot=await state(b);
+ assert.equal(snapshot.index,3);
+ assert.equal(snapshot.variants[3],1);
+ assert.equal(await b.locator('[data-edit=number]').inputValue(),'37');
+ assert.equal(await student.locator('#trainerFrame').evaluate(el=>el.inert),true);
+ // Keep the clean-room test below independent of this teacher session.
+ await student.goto('about:blank');
+ await teacher.goto('about:blank');
+}
+
+// Dispatch an input and use the real host control in the same event turn,
+// before the SDK has had time to send its debounced draft.
+async function typeAndPass(writer,viewer,receivingPage,value,button){
+ await writer.evaluate(([text,id])=>{
+  const field=document.querySelector('[data-edit=number]');
+  field.value=text;
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  parent.document.getElementById(id).click();
+ },[value,button]);
+ await receivingPage.waitForFunction(()=>canWrite());
+ await same(writer,viewer);
+ assert.equal(await viewer.locator('[data-edit=number]').inputValue(),value);
+}
+async function trialExam(a,b){
+ await action(a,b,()=>a.locator('#examBtn').click());
+ await action(a,b,()=>a.locator('[data-exam-start="1"]').click());
+ await action(a,b,()=>a.locator('[data-edit=number]').fill('14/9'));
+ await action(a,b,()=>a.locator('[data-act=saveExam]').click());
+ assert.equal((await state(b)).index,1);
+ await action(a,b,()=>pickTask(a,15));
+ await action(a,b,()=>a.locator('[data-edit]').first().fill('∪'));
+ await action(a,b,()=>pickTask(a,1));
+ await action(a,b,()=>pickTask(a,15));
+ assert.equal(await b.locator('[data-edit]').first().inputValue(),'∪');
+ await action(a,b,()=>a.locator('[data-act=finish]').click());
+ assert.equal(await b.locator('.score strong').first().innerText(),'1/24');
+ await action(a,b,()=>a.locator('[data-act=firstError]').click());
+ assert.equal((await state(b)).index,1);
+ assert.equal(await b.locator('[data-edit]').first().evaluate(el=>el.readOnly),true);
+ await action(a,b,()=>a.locator('[data-act=reviewExam]').click());
+ const reviewed=await state(b);
+ assert.equal(reviewed.mode,'learn');assert.equal(reviewed.variants[1],1);
+ await action(a,b,()=>a.locator('#examBtn').click());
+ assert.equal(await b.locator('.score strong').first().innerText(),'1/24');
+ await action(a,b,()=>a.locator('#learnBtn').click());
+ assert.equal((await state(b)).mode,'learn');
+}
+// Variant A is available as a complete practice paper on both screens.
+async function modelExam(a,b){
+ await action(a,b,()=>a.locator('#examBtn').click());
+ await action(a,b,()=>a.locator('[data-act=newExam]').click());
+ await action(a,b,()=>a.locator('[data-exam-start="0"]').click());
+ assert.equal((await state(b)).exam.variant,0);
+ for(const [n,value] of [[2,'3/2'],[3,'60'],[9,'10'],[11,'-0,5'],[18,'√14'],[24,'-1']]){
+  await action(a,b,()=>pickTask(a,n-1));
+  assert.equal(await b.locator('#rule,.hint,.workline,.source-notes:visible,.feedback').count(),0);
+  assert.match(await b.locator('.eyebrow').first().innerText(),n<18?/модель/i:/адаптация/i);
+  await action(a,b,()=>a.locator('[data-edit]').first().fill(value));
+ }
+ await action(a,b,()=>a.locator('[data-act=finish]').click());
+ assert.equal(await b.locator('.score strong').first().innerText(),'6/24');
+ await action(a,b,()=>a.locator('[data-go="2"]').click());
+ await action(a,b,()=>a.locator('[data-act=reviewExam]').click());
+ assert.equal((await state(b)).variants[2],0);
+ assert.equal(await b.locator('.mathbox .radical>sup').innerText(),'4');
+ assert.deepEqual(await b.locator('.mathbox .radical>span sup').allTextContents(),['8','4','4']);
+ await action(a,b,()=>a.locator('[data-edit]').first().fill('4'));
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.match(await b.locator('#stepFeedback').innerText(),/показатель/);
+ await action(a,b,()=>a.locator('[data-edit]').first().fill('2'));
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.match(await b.locator('#stepFeedback').innerText(),/Верно/);
+}
+async function testRadical(page){
+ await pickTask(page,17);
+ await page.locator('[data-variant="0"]').click();
+ for(const value of ['-2','3','-1','4','9','1','14']){
+  await page.locator('[data-edit=number]').fill(value);
+  await page.locator('#checkStep').click();
+  assert.match(await page.locator('#stepFeedback').innerText(),/Верно/);
+  await page.locator('[data-act=advance]').click();
+ }
+ const field=page.locator('[data-kind=radical] [data-edit]');
+ await field.fill('√(14');await page.locator('#checkStep').click();
+ assert.equal(await page.locator('#stepFeedback .bad').count(),1,'a missing parenthesis must not pass');
+ await field.fill('√(14)');await page.locator('#checkStep').click();
+ assert.match(await page.locator('#stepFeedback').innerText(),/Верно/);
+}
+
+async function testSelection(page,origin,pathName,backend){
+ await page.goto(origin+pathName+'?utm_source=chatgpt.com');
+ await pickTask(page,3);
+ await page.locator('[data-variant="2"]').click();
+ await page.locator('[data-edit]').first().fill('321');
+ const target=new URL(await page.locator('.board-link').getAttribute('href'),origin);
+ assert.equal(target.searchParams.get('trainer'),pathName+'?n=4&v=2');
+ target.searchParams.set('server',backend);
+ await page.goto(target.href);
+ const task=page.frameLocator('#trainerFrame');
+ await task.locator('[data-variant="2"][aria-pressed=true]').waitFor();
+ assert.match(await task.locator('.panel h2').first().innerText(),/Вычитание комплексных/);
+ assert.equal(await task.locator('[data-edit]').first().inputValue(),'');
+}
+async function testIntervals(a,b){
+ await action(a,b,()=>pickTask(a,15));
+ for(const values of [['0'],['3'],['-3','3'],['-9']]){
+   for(const [j,text] of values.entries())await action(a,b,()=>a.locator('[data-edit]').nth(j).fill(text));
+   await action(a,b,()=>a.locator('#checkStep').click());
+   await action(a,b,()=>a.locator('[data-act=advance]').click());
+ }
+ await action(a,b,()=>a.locator('[data-add-part]').click());
+ await action(a,b,()=>a.locator('[data-act=hint]').click());
+ assert.equal(await b.locator('.interval-part').count(),2);
+ await action(a,b,()=>a.locator('[data-act=hint]').click());
+ for(const [j,v] of ['−∞','−3','3','+∞'].entries())await action(a,b,()=>a.locator('[data-edit]').nth(j).fill(v));
+ await action(a,b,()=>a.locator('[data-bracket=right]').first().selectOption(']'));
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.match(await b.locator('#stepFeedback').innerText(),/правую скобку/);
+ await action(a,b,()=>a.locator('[data-bracket=right]').first().selectOption(')'));
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.match(await b.locator('#stepFeedback').innerText(),/Верно/);
+}
+async function compactCheck(page,origin,pathName){
+ for(const [width,height] of [[320,540],[390,720],[520,610]]){
+  await page.setViewportSize({width,height});
+  await page.goto(origin+pathName+'?board=1');
+  const metrics=await page.evaluate(()=>{
+    let count=0,maxWidth=0,maxBottom=0;
+    for(const [i,t] of DATA.entries())for(const [v,task] of t.variants.entries()){
+      S=initial();S.index=i;S.variants[i]=v;
+      const st=getLearn();
+      for(const [step] of task.steps.entries()){
+        st.step=step;render();count++;
+        maxWidth=Math.max(maxWidth,document.documentElement.scrollWidth);
+        maxBottom=Math.max(maxBottom,$('checkStep').getBoundingClientRect().bottom);
+        if(content.innerText.includes('${'))throw Error('Unrendered template');
+      }
+    }
+    return {count,maxWidth,maxBottom};
+  });
+  assert.equal(metrics.count,456);
+  assert.ok(metrics.maxWidth<=width);
+  if(width>=390)assert.ok(metrics.maxBottom<=height+6);
+ }
+ console.log('COLLEGE_EXAM_COMPACT_OK: 456 steps, three compact viewports');
+}
+
 // Native Chromium geometry, rather than only comparing formula text.
 async function testMathLayout(page,origin,pathName){
  for(const width of [1280,390]){
@@ -82,22 +262,54 @@ async function testMathLayout(page,origin,pathName){
  for(const p of [teacher,student]){
    await p.goto(origin+pathName);await p.evaluate(([key,value])=>localStorage.setItem(key,value),[store,seed]);
  }
+ await carryDraft(teacher,student,origin,backend,pathName);
  await teacher.goto(origin+'/trainers/trainer-board.html?server='+encodeURIComponent(backend)+'&trainer='+encodeURIComponent(pathName));
  await teacher.locator('#openShare').click();await teacher.locator('#createRoom').click();await teacher.waitForFunction(()=>document.querySelector('#studentLink').value.includes('room='));const studentURL=await teacher.locator('#studentLink').inputValue();await teacher.keyboard.press('Escape');await student.goto(studentURL);
  let a=await frame(teacher),b=await frame(student);await same(a,b);assert.equal((await state(a)).index,0,'personal course position must not enter shared room');
+ assert.equal(await b.locator('[data-edit=number]').inputValue(),'','a clean room does not import the previous draft');
+ assert.equal((await state(b)).learn['3:1'],undefined);
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.ok((await b.locator('#stepFeedback').innerText()).trim(),'empty submission must show guidance on both sides');
+ await onScreen(b,'#stepFeedback');
  await action(a,b,()=>a.locator('[data-edit=number]').fill('63'));
  await action(a,b,()=>a.locator('#checkStep').click());assert.match(await b.locator('#stepFeedback').innerText(),/Пока не получилось/);
+ await onScreen(b,'#stepFeedback .bad');
  await action(a,b,()=>a.locator('[data-act=hint]').click());assert.equal(await b.locator('.hint').count(),1);
+ await onScreen(b,'.hint');
  await action(a,b,()=>a.locator('[data-edit=number]').fill('64'));
+ for(const f of [a,b])assert.equal(await f.locator('.editor.wrong,#stepFeedback .bad').count(),0,'editing must clear stale feedback');
  await action(a,b,()=>a.locator('#checkStep').click());assert.match(await b.locator('#stepFeedback').innerText(),/Верно/);
+ await onScreen(b,'#stepFeedback .good');
+ const checked=await state(b);
+ assert.equal(await b.evaluate(()=>{
+  const s=getBoardTrainerState();s.layout[0][1][1]='9876';
+  try{applyBoardTrainerState(s);return false;}catch(_){return true;}
+ }),true,'a verified answer and its visible value cannot disagree');
+ assert.deepEqual(await state(b),checked);
+ assert.equal(await b.locator('[data-edit=number]').inputValue(),'64');
  await action(a,b,()=>a.locator('[data-act=advance]').click());assert.equal(await b.locator('[data-edit=numerator]').count(),1);
  await action(a,b,()=>a.locator('[data-edit=numerator]').fill('64'));
+ await action(a,b,()=>a.locator('[data-edit=denominator]').fill('0'));
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.match(await b.locator('#stepFeedback').innerText(),/ноль/);
  await action(a,b,()=>a.locator('[data-edit=denominator]').fill('45'));
  await action(a,b,()=>a.locator('#checkStep').click());
  await action(a,b,()=>a.locator('[data-act=advance]').click());
  await action(a,b,()=>a.locator('#rule summary').click());
  await action(a,b,()=>a.locator('[data-variant="1"]').click());
  await action(a,b,()=>a.locator('[data-variant="0"]').click());assert.equal((await state(b)).learn['0:0'].step,2);
+ await action(a,b,()=>a.locator('[data-variant="1"]').click());
+ await typeAndPass(a,b,student,'31','boardControlToggle');
+ await typeAndPass(b,a,teacher,'32','releaseControl');
+ await action(a,b,()=>a.locator('[data-variant="0"]').click());
+ assert.equal((await state(b)).learn['0:0'].step,2);
+ await action(a,b,()=>a.locator('.source-notes summary').click());
+ await action(a,b,()=>pickTask(a,5));
+ assert.equal((await state(b)).panels[3],false);
+ await onScreen(b,'.prompt');
+ await testIntervals(a,b);
+ await trialExam(a,b);
+ await modelExam(a,b);
  await teacher.locator('#boardControlToggle').click();await student.waitForFunction(()=>canWrite());
  if(!await b.locator('.navitem').nth(13).isVisible())await b.locator('#toggleNav').click();
  await action(b,a,()=>b.locator('.navitem').nth(13).click());
@@ -113,6 +325,9 @@ async function testMathLayout(page,origin,pathName){
  // The unchanged autonomous path still checks the exact first step and saves it.
  const solo=await browser.newContext();const own=await solo.newPage();own.on('pageerror',e=>errors.push(e.message));
  await own.goto(origin+pathName);await own.locator('[data-edit=number]').fill('64');await own.locator('#checkStep').click();assert.match(await own.locator('#stepFeedback').innerText(),/Верно/);await own.reload();assert.match(await own.locator('#stepFeedback').innerText(),/Верно/);
+ await testRadical(own);
  await testMathLayout(own,origin,pathName);
+ await testSelection(own,origin,pathName,backend);
+ await compactCheck(own,origin,pathName);
  assert.deepEqual(errors,[]);console.log('COLLEGE_EXAM_BOARD_OK: actual board, drafts, incorrect and correct checks, hints, fractions, variant return, handoff, late join, reload and separate personal storage');
 }finally{if(browser)await browser.close();if(child)child.kill();await new Promise(r=>site.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});

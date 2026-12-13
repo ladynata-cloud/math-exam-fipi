@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Пять часов в дороге · Средняя скорость · ЕГЭ База №20 | MathExam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f3;color:#153635;font:18px/1.5 system-ui,Arial,sans-serif}
+header{background:#103f3c;color:white}header nav,main{max-width:810px;margin:auto;padding:0 20px}
+header nav,.nav,.row,.pair{display:flex;gap:10px 17px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header nav{min-height:62px}a{color:#075c52;text-underline-offset:4px}header a{color:white}header b{font-weight:700}
+main{padding-block:20px 45px}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(27px,4vw,37px);letter-spacing:-.04em;line-height:1.15}
+h2{font-size:clamp(23px,3.4vw,28px);line-height:1.22;letter-spacing:-.02em}
+.tag{color:#256b60;font-size:14px;letter-spacing:.06em;text-transform:uppercase;font-weight:720;margin-bottom:7px}
+.panel{background:white;padding:clamp(16px,4vw,32px);border:1px solid #ccddda;border-radius:21px;margin:14px 0 17px}
+button,input{font:inherit;color:inherit}button,a,input{touch-action:manipulation}button,input,a{min-height:45px}
+a{display:inline-flex;align-items:center}button{background:white;border:1px solid #8aaea9;font-weight:650;line-height:1.28;border-radius:11px;padding:10px 16px;cursor:pointer}
+button:hover{background:#dbefeb}.main{color:white;background:#086553;border-color:#086553}.main:hover{background:#064e40}
+button:disabled{opacity:.5;cursor:default}input[type=text]{width:100px;min-width:82px;border:1.5px solid #738d8a;border-radius:9px;padding:8px 12px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:0;accent-color:#006b57}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #c5821b;outline-offset:3px}
+#rail{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:11px 0}
+#rail button{font-size:16px;padding:7px 3px}#rail .ok{background:#ddf2e5;color:#075c42}#rail [aria-current=step]{color:#fff;background:#124742}
+.muted,small{font-size:15px;color:#455e5c}.diagram{background:#f5f9f7;border-radius:14px;padding:16px;margin:16px 0}
+.hour{width:100%;display:flex;align-items:center;gap:9px;margin:5px 0;font-size:15px;font-weight:550}
+.hour span{flex:0 0 34px}.track{position:relative;flex:1;background:#e3ece7;border-radius:5px;overflow:hidden}
+.band{background:#166e61;color:#fff;min-height:32px;display:flex;align-items:center;padding-left:10px;white-space:nowrap;transition:width .26s}
+.slow{background:#395987}.zero{background:transparent;color:#384d4c;min-width:96px;padding:0}
+.pair{margin-bottom:6px}.pair strong{font-size:22px}.row{justify-content:flex-start}form{margin-top:18px}
+form label{display:block;font-weight:650;margin-bottom:8px}.feed{border-left:4px solid #b46619;background:#fff4e2;padding:13px 15px;margin:14px 0;border-radius:0 10px 10px 0;color:#683703}
+.feed.good{color:#064c39;background:#e0f4e9;border-color:#11765d}.feed:empty,[hidden]{display:none!important}
+details{margin-top:15px}summary{cursor:pointer;color:#16564e;font-weight:620;min-height:42px}
+.figure{font-size:clamp(20px,3.5vw,28px);font-variant-numeric:tabular-nums;line-height:1.45;font-weight:720;overflow-wrap:anywhere}
+#story{font-size:19px}.foot{border-top:1px solid #ccddda;margin-top:24px;padding-top:10px}#reset{font-size:15px}
+#verdict{font-weight:650}#paper{display:none}
+@media(max-width:520px){main,header nav{padding-inline:12px}main{padding-block:14px 28px}header nav{font-size:15px}#story{font-size:17px}
+.row{gap:8px}.panel{border-radius:15px}.diagram{padding:11px}.hour{font-size:14px}.nav{gap:7px}.nav button{font-size:16px;padding:10px}.pair{gap:5px}.pair strong{font-size:19px}#rail{gap:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{color:#111;background:white;font:13pt/1.5 Arial}body>*:not(#paper){display:none!important}#paper{display:block;padding:14mm}.space{height:26mm;border-bottom:1px solid #ccc;margin-bottom:8mm}}
+</style></head>
+<body><header><nav><a href="base.html#n20">← База · №20</a><b>MathExam</b><a href="https://mathexam.space/books/kurs-molodogo-egeshnika-baza.pdf#page=72">Книга · с. 72</a></nav></header>
+<main><p class="tag">Движение · средняя скорость</p><h1>Пять часов в дороге</h1>
+<div class="pair"><span id="counter" class="muted"></span><span id="score" class="muted"></span></div>
+<nav id="rail" aria-label="Шаги урока"></nav>
+<p id="noSave" class="muted" hidden>Сохранение недоступно. Пока вкладка открыта, можно возвращаться к ответам.</p>
+<noscript>Для опыта нужен JavaScript. Задачи доступны в главе на странице 72.</noscript>
+<section class="panel"><h2 id="title" tabindex="-1"></h2><p id="story"></p>
+<div id="experiment" hidden><label for="fast">Часов со скоростью 90 км/ч · <b id="hours"></b></label>
+<input type="range" min="1" max="4" value="2" id="fast" step="1">
+<p id="other" class="muted"></p></div>
+<div id="diagram" class="diagram" hidden><div class="pair"><b id="caption">За каждый час</b><button id="even" type="button" hidden>Выровнять путь</button></div><div id="graph"></div><p id="distance" class="muted"></p></div>
+<form id="form" novalidate><label id="label" for="answer"></label>
+<div class="row"><input type="text" inputmode="decimal" autocomplete="off" id="answer" maxlength="16" aria-describedby="reply"><span id="unit"></span><button class="main" type="submit">Проверить</button></div></form>
+<div id="reply" class="feed" role="status"></div>
+<details id="help"><summary>Вспомнить один шаг</summary><p id="tip"></p></details>
+<div id="why" hidden><p class="figure" id="formula"></p><p id="reason"></p></div>
+<div id="end" hidden><p id="verdict"></p><p>В тетради проверь два места. Учтено ли время стоянки? Сходится ли пройденный путь, если умножить среднюю скорость на всё время?</p>
+<a href="base.html#try20">Другая задача и повторение →</a></div>
+</section>
+<div class="nav"><button id="prev">← Назад</button><button id="skip">Пропустить</button><button class="main" id="next">Дальше →</button></div>
+<div class="foot"><div class="row"><a href="https://mathexam.space/ege-baza/path/index.html#lesson=motion">Движение и работа</a><a href="https://mathexam.space/books/kurs-molodogo-egeshnika-baza.pdf#page=72">Вернуться на с. 72</a></div>
+<div class="pair"><button id="print">Лист для печати</button><button id="reset">Начать заново</button></div></div>
+</main>
+<section id="paper"><h1>Пять часов в дороге</h1><p>База · №20 · с. 72</p>
+<p>1. Первые 2 часа автомобиль ехал со скоростью 90 км/ч, следующие 3 часа со скоростью 60 км/ч. Найдите среднюю скорость и объясните, почему простое среднее двух скоростей здесь не подходит.</p><div class="space"></div>
+<p>2. Автомобиль проехал 120 км со скоростью 60 км/ч и ещё 120 км со скоростью 40 км/ч. Найдите среднюю скорость. Подпишите в записи, где путь, а где время.</p><div class="space"></div>
+<p>3. Автомобиль ехал два часа со скоростью 75 км/ч, час стоял и ещё час ехал со скоростью 90 км/ч. Найдите среднюю скорость за всё время поездки.</p><div class="space"></div>
+<p>4. За первые два часа автомобиль прошёл 120 км. С какой постоянной скоростью нужно двигаться оставшиеся три часа, чтобы средняя за пять часов составила 72 км/ч?</p><div class="space"></div></section>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id),key='mathexam:base20:time:v1';
+const lessons=[
+ ['Можно ли просто взять 75?','Автомобиль ехал два часа со скоростью 90 км/ч, затем три часа со скоростью 60 км/ч. Сколько километров он проехал за все пять часов?','Весь путь','км',360,'Сколько километров автомобиль проходит за один быстрый час? А за два? Посчитай так же три медленных часа.','2 × 90 + 3 × 60 = 360 км','Два быстрых часа и три медленных дали по 180 км. Времени на эти расстояния ушло поровну?'],
+ ['Если бы все часы стали одинаковыми','За пять часов машина прошла 360 км. Какую постоянную скорость пришлось бы держать, чтобы приехать в тот же момент?','Средняя скорость','км/ч',72,'Разложи 360 км на пять одинаковых частей. Сколько придётся на один час?','360 ÷ 5 = 72 км/ч','Нажми «Выровнять путь». Общий путь останется тем же. А 75 км/ч за пять часов дали бы 375 км.'],
+ ['Что изменит один быстрый час?','Пусть весь путь по-прежнему занимает пять часов. Сделай быстрых часов три вместо двух. Сначала предскажи, какой станет средняя скорость.','Средняя скорость после замены','км/ч',78,'Замена часа на 60 км часом на 90 км прибавляет 30 км ко всему пути. Как эта прибавка распределится на пять часов?','(3 × 90 + 2 × 60) ÷ 5 = 78 км/ч','Две скорости те же, но средняя изменилась. Учитывай, сколько времени длился каждый участок. При равном времени обычное среднее двух скоростей сработало бы.'],
+ ['А если расстояния равны?','Туда и обратно по одной дороге. Туда 120 км со скоростью 60 км/ч, обратно 120 км со скоростью 40 км/ч. Найди среднюю скорость за поездку без остановок.','Средняя скорость','км/ч',48,'Равные расстояния не гарантируют равного времени. Сколько часов занял каждый участок?','240 ÷ (2 + 3) = 48 км/ч','На путь туда ушло 120 ÷ 60 = 2 часа. Обратно ехали 120 ÷ 40 = 3 часа. Более медленная поездка длилась дольше.'],
+ ['Стоянка тоже заняла время','Два часа автомобиль ехал со скоростью 75 км/ч. Затем час стоял и ещё час ехал со скоростью 90 км/ч. Найди среднюю скорость за всё время поездки, включая стоянку.','Средняя скорость','км/ч',60,'Часы во время остановки шли. Сколько километров добавилось за этот час?','(150 + 0 + 90) ÷ 4 = 60 км/ч','В пути прошло 4 часа. Если делить на 3, получится средняя только за то время, когда машина двигалась.'],
+ ['Теперь назначь скорость сам','Первые 120 км заняли два часа. С какой постоянной скоростью нужно ехать ещё три часа, чтобы средняя за пять часов оказалась равной 72 км/ч? Запиши решение на бумаге.','Скорость на оставшемся участке','км/ч',80,'Начни с конца. Какой путь нужен за все пять часов? Убери из него уже пройденные 120 км.','(72 × 5 − 120) ÷ 3 = 80 км/ч','Проверка. За три часа машина пройдёт 240 км. Вся поездка даст (120 + 240) ÷ 5 = 72 км/ч.']
+];
+const blank=()=>({value:'',used:false,tried:false,done:false,wrong:false}),rows=lessons.map(blank);
+let n=0,fast=2,even=false;
+// Keep a conflicting answer in this tab only. Never promote it on reload.
+const lessonKey=key, tabKey=lessonKey+':tab-draft';
+let priorRaw=null, lastEdit=null, privateCopy=false, initializing=true;
+function warnSeparate(ok){
+ const warning=$('noSave');
+ warning.hidden=false;
+ warning.setAttribute('role','status');
+ const notice=ok?'Эту работу изменили в другой вкладке. Своя копия сохранена до закрытия этой вкладки.':'Эту работу изменили в другой вкладке. Запись не сохранена. Скопируйте её до обновления или закрытия.';
+ if(warning.dataset.message===notice)return;
+ warning.dataset.message=notice;
+ warning.textContent=notice+' ';
+ const open=document.createElement('button');
+ open.type='button';open.textContent='Открыть общую запись';
+ open.onclick=()=>{
+  if(!confirm('Отказаться от своей копии в этой вкладке и открыть общую запись?'))return;
+  try{sessionStorage.removeItem(tabKey)}catch(e){if(ok)return}
+  location.reload();
+ };
+ warning.append(open);
+}
+function readLocal(){
+ priorRaw=localStorage.getItem(lessonKey);
+ try{
+  const separate=sessionStorage.getItem(tabKey);
+  if(separate!==null&&JSON.parse(separate)){
+   privateCopy=true;lastEdit=separate;warnSeparate(true);return separate;
+  }
+ }catch(e){}
+ return priorRaw;
+}
+function keepSeparate(raw){
+ privateCopy=true;
+ try{sessionStorage.setItem(tabKey,raw);warnSeparate(true)}
+ catch(e){warnSeparate(false)}
+}
+function changedElsewhere(){
+ if(privateCopy||lastEdit===null)return;
+ try{if(localStorage.getItem(lessonKey)!==priorRaw)keepSeparate(lastEdit)}
+ catch(e){keepSeparate(lastEdit)}
+}
+window.addEventListener('storage',e=>{if(e.key===lessonKey||e.key===null)changedElsewhere()});
+window.addEventListener('pageshow',changedElsewhere);
+function saveLocal(raw){
+ if(initializing)return false;
+ if(raw===null){
+  if(privateCopy||localStorage.getItem(lessonKey)!==priorRaw){
+   if(lastEdit!==null)keepSeparate(lastEdit);
+   else warnSeparate(false);
+   return false;
+  }
+  localStorage.removeItem(lessonKey);priorRaw=null;lastEdit=null;return true;
+ }
+ lastEdit=raw;
+ if(privateCopy||localStorage.getItem(lessonKey)!==priorRaw){keepSeparate(raw);return false}
+ if(raw!==priorRaw)localStorage.setItem(lessonKey,raw);
+ priorRaw=raw;
+ return true;
+}
+try{const saved=JSON.parse(readLocal()||'null');if(saved&&Array.isArray(saved.rows)){
+ saved.rows.slice(0,6).forEach((r,i)=>{if(!r||typeof r.value!=='string')return;Object.assign(rows[i],{value:r.value.slice(0,16),used:r.used===true,tried:r.tried===true,wrong:r.wrong===true,done:r.done===true&&valid(r.value,i)})});
+ n=Number.isInteger(saved.n)&&saved.n>=0&&saved.n<6?saved.n:0;fast=[1,2,3,4].includes(saved.fast)?saved.fast:2;
+ if(fast!==3) rows[2].done=false;
+}}catch{$('noSave').hidden=false}
+function valid(raw,i){return /^\d{1,7}([.,]\d{1,6})?$/.test(raw.trim())&&Number(raw.trim().replace(',','.'))===lessons[i][4]}
+function save(){try{if(!saveLocal(JSON.stringify({rows,n,fast})))return;}catch{$('noSave').hidden=false}}
+function nav(){
+ $('counter').textContent='Шаг '+(n+1)+' из 6';$('score').textContent='Решено '+rows.filter(r=>r.done).length+' из 6';
+ [...$('rail').children].forEach((b,i)=>{b.className=rows[i].done?'ok':'';b.textContent=(rows[i].done?'✓ ':'')+(i+1);b.setAttribute('aria-current',i===n?'step':'false')});
+ $('prev').disabled=!n;$('next').disabled=!rows[n].done;$('next').hidden=n===5;$('skip').hidden=n===5||rows[n].done;
+ $('end').hidden=!rows[n].done||n!==5;
+ $('verdict').textContent='Число проверено. '+(rows[5].used?'Ты воспользовался подсказкой. Попробуй другой пример самостоятельно.':rows[5].wrong?'Ответ исправлен. Объясни, где изменился расчёт.':'Объясни, почему делишь именно на три.');
+}
+function draw(){
+ $('experiment').hidden=n!==2;$('fast').value=fast;$('hours').textContent=fast;$('other').textContent='Со скоростью 60 км/ч — '+(5-fast)+' ч.';
+ const list=n<=1?[90,90,60,60,60]:n===2?Array.from({length:5},(_,i)=>i<fast?90:60):n===3?[60,60,40,40,40]:[75,75,0,90];
+ $('diagram').hidden=n===5||n>=3&&!rows[n].done;
+ $('even').hidden=!(n===1&&rows[1].done);$('even').textContent=even?'Вернуть поездку':'Выровнять путь';
+ $('graph').replaceChildren();$('caption').textContent=even?'При одной скорости':'За каждый час';
+ list.forEach((value,i)=>{
+  const d=document.createElement('div'),a=document.createElement('span'),t=document.createElement('div'),b=document.createElement('div');
+  d.className='hour';a.textContent=(i+1)+' ч';t.className='track';b.className='band'+(value===0?' zero':value<=60&&!even?' slow':'');
+  const v=even?72:value;b.style.width=(100*v/90)+'%';b.textContent=v?v+' км':'Стоянка · 0 км';
+  t.append(b);d.append(a,t);$('graph').append(d)
+ });
+ $('distance').textContent=n===2?'Сравни длины полос. Всего по-прежнему пять часов.':n===0&&!rows[0].done?'Одна полоса показывает путь за один час.':'За '+list.length+' ч пройдено '+list.reduce((a,b)=>a+b,0)+' км.';
+}
+function result(){
+ const r=rows[n];$('reply').textContent=r.done?('Верно. '+(r.used?'С подсказкой.':r.wrong?'Получилось после исправления.':'С первой попытки.')):'';
+ $('reply').className='feed'+(r.done?' good':'');$('why').hidden=!r.done;$('help').hidden=r.done;nav();draw();save()
+}
+function show(i,focus=true){
+ n=Math.max(0,Math.min(5,i));even=false;
+ const [title,story,label,unit,answer,tip,formula,reason]=lessons[n];
+ for(const [id,x] of Object.entries({title,story,label,unit,tip,formula,reason}))$(id).textContent=x;
+ $('answer').value=rows[n].value;$('help').open=false;result();
+ if(focus){$('title').focus({preventScroll:true});window.scrollTo(0,0)}
+}
+lessons.forEach(([name],i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Шаг '+(i+1)+'. '+name);b.onclick=()=>show(i);$('rail').append(b)});
+$('prev').onclick=()=>show(n-1);$('next').onclick=()=>{if(rows[n].done)show(n+1)};$('skip').onclick=()=>show(n+1);
+$('even').onclick=()=>{even=!even;draw()};
+$('fast').oninput=()=>{fast=+$('fast').value;rows[n].done=false;rows[n].value='';$('answer').value='';result()};
+$('help').querySelector('summary').addEventListener('click',()=>{if(!$('help').open){rows[n].used=true;save()}});
+$('help').ontoggle=()=>{if($('help').open){rows[n].used=true;save()}};
+$('answer').oninput=()=>{rows[n].value=$('answer').value;rows[n].done=false;even=false;result()};
+$('form').onsubmit=e=>{
+ e.preventDefault();const r=rows[n],raw=$('answer').value.trim(),v=Number(raw.replace(',','.'));r.value=raw;if($('help').open)r.used=true;
+ if(n===2&&fast!==3){$('reply').textContent='Сначала поставь на ползунке три быстрых часа. Тогда сравним две поездки.';return}
+ if(!/^\d{1,7}([.,]\d{1,6})?$/.test(raw)){$('reply').textContent='Введи одно неотрицательное число без единиц измерения.';return}
+ r.tried=true;r.done=valid(raw,n);if(!r.done)r.wrong=true;result();
+ if(!r.done)$('reply').textContent= n===0&&v===75?'75 похоже на скорость. Здесь сначала нужен весь путь в километрах.':
+ (n===1||n===2)&&v===75?'При 75 км/ч за пять часов вышло бы 375 км. Сколько дают пять полос на самом деле?':
+ n===3&&v===50?'Среднее двух скоростей годится для одинакового времени. Сравни 120 ÷ 60 и 120 ÷ 40.':
+ n===4&&v===80?'Проверь знаменатель. Вошёл ли в него час стоянки?':
+ n===5&&v===72?'При этой скорости последние три часа дадут 216 км. Хватит ли этого, чтобы за пять часов проехать 360 км?':
+ 'Пока результат другой. Проверь путь и время отдельно. Можно открыть один шаг и вернуться к своему числу.';
+};
+$('print').onclick=()=>window.print();
+$('reset').onclick=()=>{if(confirm('Очистить ответы только в этом уроке?')){rows.forEach((_,i)=>rows[i]=blank());fast=2;show(0)}};
+show(n,false);initializing=false;
+})();
+</script></body></html>

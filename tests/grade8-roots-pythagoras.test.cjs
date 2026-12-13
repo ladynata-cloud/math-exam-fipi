@@ -4,7 +4,31 @@ function check(html,bridgeSource){
  const eq=(x,y,msg)=>assert(JSON.stringify(x)===JSON.stringify(y),msg+": "+JSON.stringify(x)+" != "+JSON.stringify(y));
  const script=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
  const modules=new Function(script.split("'use strict';")[0]+"\nreturn modules;")();
- eq(modules.map(m=>m.tasks.flatMap(t=>t.steps.map(s=>s.a))),[[9,25,49,144],[4,6,8,11],[2,1,0,1],[1,1,25,5,1,0,169,13,10,17],[0,1,9,3,0,0,144,12,9,24],[20,8,1,1]],"answer key");
+ eq(modules.slice(0,6).map(m=>m.tasks.flatMap(t=>t.steps.map(s=>s.a))),[[9,25,49,144],[4,6,8,11],[2,1,0,1],[1,1,25,5,1,0,169,13,10,17],[0,1,9,3,0,0,144,12,9,24],[20,8,1,1]],"answer key");
+ const answers=i=>modules[i].tasks.flatMap(t=>t.steps.map(s=>s.a));
+ eq(answers(6),[1,7,289,2,7,27,1156,41,3600,65,7921,97],"table key");
+ eq(answers(7),[6,7,42,11,2,1,169,13,17,9,26,25,5,7,144,12,225,15,7,6,13],"properties key");
+ eq(answers(8),[36,2,6,36,5,6,9,63,9,3,6,48,45,2,2,3,5,7,2,5,6,2,5],"simplification key");
+ eq(answers(10),[16,25,4,81,100,9,144,169,12,625,676,25],"estimation key");
+ const triples=new Set();
+ for(const t of modules[9].tasks){
+  const {a,b,c,names,unknown}=t.fig;
+  assert([a,b,c].every(x=>Number.isInteger(x)&&x>0&&x<=100),"off table");
+  triples.add([a,b,c].join());
+  const side=(i,j)=>[names[i],names[j]].sort().join('');
+  const s={a:side(0,1),b:side(0,2),c:side(1,2)},hyp=unknown==='c';
+  const [first,formula,...nums]=t.steps;
+  eq(first.o[first.a],s.c,"opposite side");
+  const x=hyp?a:c,y=unknown==='b'?a:b,z=t.fig[unknown];
+  eq(formula.o[formula.a],s[unknown]+'² = '+x+'² '+(hyp?'+':'−')+' '+y+'²',"Pythagoras");
+  eq(nums.map(q=>q.a),[x*x,y*y,z*z,z],"squares and final length");
+ }
+ eq(triples.size,20,"distinct triples");
+ const gcd=(a,b)=>b?gcd(b,a%b):a;
+ for(let a=1;a<100;a++)for(let b=a+1;b<100;b++){
+  const c=Math.sqrt(a*a+b*b);
+  if(gcd(a,b)===1&&Number.isInteger(c)&&c<=100)assert(triples.has([a,b,c].join()),"missing primitive triple");
+ }
  let steps=0;
  for(const m of modules)for(const t of m.tasks)for(const q of t.steps){steps++;assert(q.h.length===2&&q.e&&(!q.o||q.a>=0&&q.a<q.o.length),"invalid prompt")}
  for(const m of modules)for(const t of m.tasks)if(t.fig?.type==="tri"){const f=t.fig;assert(Math.abs(f.a*f.a+f.b*f.b-f.c*f.c)<1e-8,"bad triangle");}
@@ -35,6 +59,21 @@ function check(html,bridgeSource){
  }
  const teacher=make(),student=make();
  teacher.send("mathexam:hydrate",{mode:"empty"});student.send("mathexam:hydrate",{mode:"empty"});
+ const fresh=teacher.api.getState();
+ eq(fresh.active,6,"table starts a new lesson");
+ assert(fresh.table.open,"table visible");
+ const cells=[...teacher.main.innerHTML.matchAll(/data-cell="(\d+)"[^>]*>([^<]+)/g)];
+ eq(cells.length,101,"table size");
+ cells.slice(0,100).forEach((m,i)=>eq([+m[1],+m[2]],[i,i*i],"square cell"));
+ const selected=teacher.api.getState();selected.table.row=9;selected.table.col=7;selected.positions[6].value="9";
+ teacher.api.applyState(selected);teacher.send("mathexam:request-trainer-state");
+ student.send("mathexam:apply-trainer-state",{state:teacher.messages.at(-1).state});
+ eq(student.api.getState(),selected,"mirror row and column");
+ assert(student.main.innerHTML.includes('data-cell="97" class="hit"'),"cell not drawn");
+ const corrupt=student.api.getState();corrupt.table.col=10;
+ assert(!student.api.validateState(corrupt),"bad table");
+ const old={active:0,positions:fresh.positions.slice(0,6)};
+ teacher.api.applyState(old);eq(teacher.api.getState().positions.length,11,"migrate previous lessons");
  teacher.document.getElementById("hintBtn").onclick();teacher.flush();
  const s=teacher.messages.at(-1);eq(s.type,"mathexam:trainer-state","hint state message");
  student.send("mathexam:apply-trainer-state",{state:s.state});eq(student.api.getState(),teacher.api.getState(),"hint mirror");
@@ -48,7 +87,13 @@ function check(html,bridgeSource){
  const resumed=make();resumed.send("mathexam:hydrate",{mode:"state",state:student.api.getState()});eq(resumed.api.getState(),student.api.getState(),"reconnect");
  const bad=student.api.getState();bad.active=99;student.send("mathexam:apply-trainer-state",{state:bad});eq(student.api.getState().active,0,"invalid state rejected");
  assert(teacher.storage.size===0&&student.storage.size===0,"room wrote personal storage");
- const personal=make(false);for(let i=0;i<modules.length;i++){const state=personal.api.getState();state.active=i;personal.api.applyState(state);for(const t of modules[i].tasks)for(const q of t.steps){personal.choose(q.a);assert(personal.api.getState().positions[i].feedback===1,"correct answer rejected");personal.document.getElementById("next").onclick()}eq(personal.api.getState().positions[i].p,4,"module incomplete")}
+ const personal=make(false);for(let i=0;i<modules.length;i++){const state=personal.api.getState();state.active=i;personal.api.applyState(state);for(const t of modules[i].tasks)for(const q of t.steps){personal.choose(q.a);assert(personal.api.getState().positions[i].feedback===1,"correct answer rejected");personal.document.getElementById("next").onclick()}eq(personal.api.getState().positions[i].p,modules[i].tasks.length,"module incomplete")}
+ eq(steps,224,"step count");
+ const saved=personal.api.getState();
+ eq(saved.positions.flatMap(x=>x.results).filter(Boolean).length,72,"independent completions");
+ const oldProgress={active:1,positions:saved.positions.slice(0,6)};
+ student.send("mathexam:apply-trainer-state",{state:oldProgress});
+ eq(student.api.getState().positions.slice(0,6),oldProgress.positions,"original progress survives");
  assert(personal.storage.size===1,"personal progress not stored");
  return {cards:modules.reduce((s,m)=>s+m.tasks.length,0),steps,mirror:"pass",reconnect:"pass",invalidState:"pass",independence:"pass",localProgress:"pass"};
 }

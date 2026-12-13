@@ -22,6 +22,13 @@ function create(saved,hash='map',search=''){
 const click=(d,s)=>{const e=d.querySelector(s);assert(e,'missing '+s);e.click();};
 const enter=(w,d,v,prefix='answer')=>{const e=d.querySelector('#'+prefix);assert(e);e.value=String(v);e.dispatchEvent(new w.Event('input',{bubbles:true}));d.querySelector('#'+prefix+'Form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));};
 async function go(w,s){w.location.hash=s;await tick();}
+function freshPracticeTask(w,id){
+ const lesson=w.PathCourse.state().lessons[id];
+ if(id!=='practice-graph-match')return w.PathData.task(id,lesson.seed);
+ // New personal lessons use v2. Exam and legacy seeds still use PathData.task.
+ assert.equal(lesson.graphVersion,2,'fresh graph lesson must use v2');
+ return w.PathData.graphMatchPractice(lesson.seed);
+}
 async function testTargetedRemediation(w,d){
  // Input-specific help must survive exam-family routing and a page reload.
  for(const id of ['fractions','equations']){
@@ -131,7 +138,7 @@ async function testTargetedRemediation(w,d){
  for(const m of w.PathData.practice.catalog){
   await go(w,'lesson='+m.id);assert(d.querySelector('#typeSelect'));
   d.querySelector('#taskHelp').open=true;d.querySelector('#taskModel').open=true;await tick();assert(d.querySelector('#model'));
-  d.querySelector('#taskSteps').open=true;await tick();let t=w.PathData.task(m.id,w.PathCourse.state().lessons[m.id].seed);
+  d.querySelector('#taskSteps').open=true;await tick();let t=freshPracticeTask(w,m.id);
   for(const [i,step] of t.steps.entries()){
    if(m.id==='practice-diameter-chord'&&i===1){
     assert(!d.querySelector('#stepAnswer'),'First justify the right angle on the diameter');
@@ -141,7 +148,7 @@ async function testTargetedRemediation(w,d){
    enter(w,d,step.a,'stepAnswer');
   }
   assert(d.querySelector('#taskStepsBody').textContent.includes('Разбор завершён'),m.id);
-  click(d,'#new');t=w.PathData.task(m.id,w.PathCourse.state().lessons[m.id].seed);
+  click(d,'#new');t=freshPracticeTask(w,m.id);
   if(t.display)assert(d.querySelector('.task-support svg,.task-support table'),m.id+' missing exam figure');
   enter(w,d,t.answer);assert(d.querySelector('#feedback').textContent.startsWith('Верно'),m.id+' check');
  }

@@ -122,7 +122,26 @@ function create(storage,options={}){
  return {read,patch,attempt,finishEquation,flush:()=>queue,key:id=>PREFIX+id};
 }
 function canonical(value){return String(value).trim().toLowerCase().replace(/−|–/g,'-').replace(/\s+/g,'').replace(/\\pi|\bpi\b/g,'π').replace(/\\infty|infinity|бесконечность/g,'∞').replace(/(?:x|а|a)∈/g,'').replace(/или|∪/g,'U').replace(/\+∞/g,'∞').replace(/[{}]/g,'');}
+// The two current parameter families ask for an open right ray. Compare
+// endpoints as rationals before the general text and floating-point checks.
+function parameterRay(raw){
+ const s=String(raw).trim().toLowerCase().replace(/[−–]/g,'-').replace(/а/g,'a');
+ if(s.length>500)return null;
+ const interval=/^(?:a\s*∈\s*)?\(([^;]+);\s*\+?\s*(?:∞|\\infty|inf(?:inity)?|бесконечность)\s*\)$/.exec(s);
+ const forward=/^a\s*>\s*([^<>!=]+)$/.exec(s);
+ const backward=/^([^<>!=]+)\s*<\s*a$/.exec(s);
+ let edge=(interval||forward||backward)?.[1].trim();
+ if(!edge)return null;
+ while(edge.startsWith('(')&&edge.endsWith(')'))edge=edge.slice(1,-1).trim();
+ return parseEndpoint(edge,false);
+}
+const brokenNumber=value=>/\d\s+\d|\d\s+[.,]|[.,]\s+\d/.test(String(value));
 function matches(answers,input,checker){
+ const ray=(answers||[]).find(x=>/^\s*[aа]\s*>\s*[+−–(0-9-]/i.test(String(x)));
+ if(ray!==undefined){
+  const expected=parameterRay(ray),actual=parameterRay(input);
+  if(expected)return !!actual&&compare(actual,expected)===0;
+ }
  if(!String(input).trim())return false;
  return (answers||[]).some(answer=>{
   if(checker?.check(answer,input,undefined,{strictNumeric:true}))return true;
@@ -256,7 +275,7 @@ function recognize(field,input,checker){
   case 'position':recognized=/^(?:внутри|награнице|вне)$/.test(compact);break;
   case 'number-or-none':recognized=compact==='нет'||finite(source);break;
   case 'number-or-infinity':recognized=infinity.test(compact)||finite(source);break;
-  case 'parameter-set':recognized=set('a');break;
+  case 'parameter-set':recognized=!brokenNumber(source)&&(parameterRay(source)!==null||set('a'));break;
   case 'solution-set':recognized=set('x');break;
   case 'root-set':recognized=normalizeAnswerSet(source,true)!==null;break;
   case 'interval-set':recognized=normalizeAnswerSet(source,false)!==null;break;

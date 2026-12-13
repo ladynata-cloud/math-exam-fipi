@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "baseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+  "baseSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
-    "total": 696,
-    "covered": 694,
+    "total": 632,
+    "covered": 630,
     "excluded": {
       "/school/peterson6/": "Existing dedicated task-aware helper; no competing launcher.",
       "/oge/skills/": "Existing dedicated task-aware helper; no competing launcher."
@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "0f81fc09a77d8c41d70e7aa885c450af2b575846f4108e10d7887e2737bd3c66",
-      "afterSha256": "2669e7831c5b01bb17da7d70e64b8ce8a7799a901bf2980f82c7c7f47c211f4b",
+      "beforeSha256": "2c11414606cad87bfd930c9a287955e3a08e136ea247d97eb847502924e6e4a0",
+      "afterSha256": "d0a58ed64ac33f234435d82170d983b6e9e54438b24d40e04991e8cf10633648",
       "placement": "before-head-close",
-      "sourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de"
+      "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -250,10 +250,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "58249d35625bb9a6db16ab38ccee876c7a7ffdc064d0616e561195fddc7e6acd",
-      "afterSha256": "cbb64abd0b53356b5ff8a91c3f66d7e937b1809f587ae2672055c4ea62cd1088",
+      "beforeSha256": "630a1468912d6847abf28bd535b5fb30c5d55897ffc5605d7e42e4001aa4dd3d",
+      "afterSha256": "2deee774d712e88d919d8a6acdcaa157b14a7d1987eabe00f9eff4ed45fd9ced",
       "placement": "before-head-close",
-      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
+      "sourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -261,9 +261,9 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "2319e7117844656879d84129bba3b8a7ed0c36e798724008a6b8931b370b918d",
-      "afterSha256": "65eab5ca2842597f6e969f89d4fd44e95cd5255c2b356bd39f473d8e2878a0b2",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+      "beforeSha256": "a103aa532fd3de4a76bf504366c9f8910052eefe87c25b2d14e16801e4eb3229",
+      "afterSha256": "d9c57a255f02be47f099880a32960abd43022b09c617712e93d96154d2f45fba",
+      "sourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -341,10 +341,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "740c8d4171a5c054bce5f095f271aa3cf4f1b7217b7ca7a9e23a3579869a6278",
-      "afterSha256": "9ff43ab78d49579a15af6064897d1b8c94ad3c00027df8226fbe13b8b0ff7d6b",
+      "beforeSha256": "325bc0248867e5296c8f722b4e160253a692dd926f07b96fa13092fb2fc533ec",
+      "afterSha256": "fcddd7652698eb727b252a8d6768bc37892db409a76cd50637e7f4e0a2341563",
       "placement": "before-head-close",
-      "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
+      "sourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "06bcbadadf1aa21878c8fee0c141071f626d130edf9fded95659217216459877",
-      "afterSha256": "b60e21ac6de83fd415f36efaf64e5bddbe0f494b74ba7a6faf3f626d9c2aaa51",
+      "beforeSha256": "e62461178d7a15b64b9b711e2a7018590887752ee17911f86a8406be8ccf1d08",
+      "afterSha256": "a53a2254b29d519cdad2f7b7da15e37fdfc943d475f1874bc6783a266b10c46d",
       "placement": "before-head-close",
-      "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
+      "sourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -364,10 +364,10 @@
       "sourceSha": "71a20459a6b1c8535c2f2ccdcbab873947f8042e"
     },
     "ege-profil/start/index.html": {
-      "beforeSha256": "d8e806dd065c9a75930b8119a95e353093a73484fb5c28889bd5cc4a9183f157",
-      "afterSha256": "33d0d9c7f3794873f51f62f3a1290f2351c009ce33bb606f09854d2d164b19f7",
+      "beforeSha256": "6df662ef40c7caa674cea832774412de7a51b7b56fb3effe98d8c230efc40f68",
+      "afterSha256": "af413a0ae9ca7a7275b64ce320bb1f44c0ab6074b7c9db78a978b407880008a1",
       "placement": "before-head-close",
-      "sourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21"
+      "sourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60"
     },
     "ege-profil/trainers/applied-t910.html": {
       "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
@@ -406,9 +406,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/numbers-t19.html": {
-      "beforeSha256": "470ec7aca4edb50640911c3af779a3ef0137d434acf56846c706726ce35b912d",
-      "afterSha256": "68f15360eb5ca094c3252ad374a4a1ab80b2db88d75cf51bb59b111d13f8781c",
-      "placement": "before-head-close"
+      "beforeSha256": "c34c8415ce2ba5ca3815dcc10726da6bba04d89494c248f7452b75bbb5ae9b46",
+      "afterSha256": "112e2cff1eecfec8605cd445bf09ea07a68989eec6c78de707ee68f2c1da177e",
+      "placement": "before-head-close",
+      "sourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2"
     },
     "ege-profil/trainers/parameters-18/fractional.html": {
       "beforeSha256": "624c7c73b128186825554a34ccc487ccb85409476a1100be3f53c230740bacb5",
@@ -2932,9 +2933,10 @@
       "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
-      "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
-      "afterSha256": "0a501193f728a9cc790aedb032748dbbe7ad8a1deae1bf141921bf74ae937a47",
-      "placement": "before-head-close"
+      "beforeSha256": "536915655b122a9005c433ad58f4c289e38b739ef4aa351aaf38ed8c1a4d8d7a",
+      "afterSha256": "c8e8b32864fd17879ed5fa8744ae3cc8470dfa5f624fe8c644663d581da7b7b8",
+      "placement": "before-head-close",
+      "sourceSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255"
     },
     "trainers/oge-basics/multiplication-division/division-course.html": {
       "beforeSha256": "559813167ab09af875138dd62c266abb4eef8d6e00201350c592d95faf52699e",
@@ -3100,10 +3102,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "ad902c3c789bb267bc989c68b270158fc743be7d015bfca95aac4e18a25d4e50",
-      "afterSha256": "08c0a91439ae42bc3cb9cc172fb68d63820bc4708136e142a7d252666c2be10b",
+      "beforeSha256": "5009dbb875e0dd2e150f04577dfed6256bf12a874b3957707c49799bf62ea38f",
+      "afterSha256": "0b7f35603c5c963598090a781ced4165d0b815ed6e9d44229728c0339900378d",
       "placement": "before-head-close",
-      "sourceSha": "352789d8529d9550d54b37c43899628309d15e80"
+      "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -3412,12 +3414,6 @@
       "placement": "before-head-close",
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
-    "trainers/college-stereometry/sphere/index.html": {
-      "beforeSha256": "e206af02f099fa733ee7669f06589a16f8a1e984034f70e4d7329c6334448595",
-      "afterSha256": "94077c427388180035c78bdf4bade84109c3cb12a0599d5a8e02c43f32c75ec6",
-      "placement": "before-head-close",
-      "sourceSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792"
-    },
     "foundations/fraction-studio.html": {
       "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
       "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
@@ -3431,10 +3427,16 @@
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
     },
     "trainers/college-vectors/index.html": {
-      "beforeSha256": "d9f43bd8531e6d7816a02451ff80e74899063d31e935f5a2a017e8f9468dc899",
-      "afterSha256": "c856913ac4e3fd352a1875b35f9e7fd31307d5d0c7f49e0b8a9e8c0e30b0506a",
+      "beforeSha256": "9d344c54a79a735f28ecd6903625350e1168882d6f77ee229269c1696efe6f77",
+      "afterSha256": "587f46116bcadeacdd31da661fb39629f8d9b06c04005eef63e4053148250c31",
       "placement": "before-head-close",
-      "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
+      "sourceSha": "5c826f3c2c843b50356e080902bedd99affd83c6"
+    },
+    "trainers/college-stereometry/sphere/index.html": {
+      "beforeSha256": "e206af02f099fa733ee7669f06589a16f8a1e984034f70e4d7329c6334448595",
+      "afterSha256": "94077c427388180035c78bdf4bade84109c3cb12a0599d5a8e02c43f32c75ec6",
+      "placement": "before-head-close",
+      "sourceSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792"
     }
   },
   "provenance": {
@@ -3922,7 +3924,6 @@
     "trainers/college-stereometry/polyhedra-sections/index.html": "trainers/college-stereometry/index.html",
     "trainers/college-stereometry/pyramids/index.html": "sitemap",
     "trainers/college-stereometry/solids-of-revolution/index.html": "trainers/college-stereometry/index.html",
-    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html",
     "trainers/credit-differential-payment-trainer.html": "sitemap",
     "trainers/decimal-cash-trainer.html": "sitemap",
     "trainers/desyatichnye-drobi-level-1.html": "sitemap",
@@ -4113,7 +4114,8 @@
     "trainers/who-is-stronger.html": "sitemap",
     "video-lessons/cheatsheets.html": "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html",
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
-    "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html"
+    "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
+    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7717,6 +7719,206 @@
       },
       "reason": "Refresh source identity after expanding the college vector practice.",
       "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de",
+      "sourceBaseSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0f81fc09a77d8c41d70e7aa885c450af2b575846f4108e10d7887e2737bd3c66",
+        "afterSha256": "2669e7831c5b01bb17da7d70e64b8ce8a7799a901bf2980f82c7c7f47c211f4b",
+        "placement": "before-head-close",
+        "sourceSha": "38becfb33cc4ac4a7fe6e618d05678268a62c8de"
+      },
+      "reason": "Bind the book index to the two new EGE learning links in PR #1029.",
+      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-append-zeros.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1b239325fa389f0b438839ed77ba6c6b0526c37e00b357da6715534e166764ec",
+        "afterSha256": "0a501193f728a9cc790aedb032748dbbe7ad8a1deae1bf141921bf74ae937a47",
+        "placement": "before-head-close"
+      },
+      "reason": "Record the published quotient comma fix from main 3d9c4724 blocking #1029. Reversing the single builtQuotient change reproduces the complete previous document.",
+      "bindingScope": "Only the live display on route 24. No changes to course pages, historical editions, global base or navigator includes."
+    },
+    {
+      "previousSourceSha": "82d0b366a08c80078ab08e09362941b40565c160",
+      "sourceBaseSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "58249d35625bb9a6db16ab38ccee876c7a7ffdc064d0616e561195fddc7e6acd",
+        "afterSha256": "cbb64abd0b53356b5ff8a91c3f66d7e937b1809f587ae2672055c4ea62cd1088",
+        "placement": "before-head-close",
+        "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
+      },
+      "reason": "Bind existing EGE school navigation to the chapter practice and visual lesson for its own level.",
+      "bindingScope": "One school entrance. The shared base and navigator pair are unchanged."
+    },
+    {
+      "previousSourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f",
+      "sourceBaseSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda",
+      "task": "docs/tasks/EGE_BOOKS_1028.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "740c8d4171a5c054bce5f095f271aa3cf4f1b7217b7ca7a9e23a3579869a6278",
+        "afterSha256": "9ff43ab78d49579a15af6064897d1b8c94ad3c00027df8226fbe13b8b0ff7d6b",
+        "placement": "before-head-close",
+        "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
+      },
+      "reason": "Bind existing EGE school navigation to the chapter practice and visual lesson for its own level.",
+      "bindingScope": "One school entrance. The shared base and navigator pair are unchanged."
+    },
+    {
+      "previousSourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421",
+      "sourceBaseSha": "d25a3094bede73eaf46b231ccdf905810c5a32d6",
+      "task": "docs/tasks/COLLEGE_VECTORS_BOARD_20261212.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d9f43bd8531e6d7816a02451ff80e74899063d31e935f5a2a017e8f9468dc899",
+        "afterSha256": "c856913ac4e3fd352a1875b35f9e7fd31307d5d0c7f49e0b8a9e8c0e30b0506a",
+        "placement": "before-head-close",
+        "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
+      },
+      "reason": "Enable the shared board for the existing college vectors practicum, retaining its lesson bank and personal progress.",
+      "bindingScope": "Only the vectors page. Shared navigator tags and base are unchanged."
+    },
+    {
+      "previousSourceSha": "d25a3094bede73eaf46b231ccdf905810c5a32d6",
+      "sourceBaseSha": "5c826f3c2c843b50356e080902bedd99affd83c6",
+      "task": "docs/tasks/COLLEGE_VECTORS_SOLO_20261212.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "750ffe9d66873b2d3aa9a2eee4eec67978e80e755aa099097bd567e5f2e95321",
+        "afterSha256": "9d485a59f5c82d2d6ca7656a8768e6a536435863839038b2e7ff25cd41a7796c",
+        "placement": "before-head-close",
+        "sourceSha": "d25a3094bede73eaf46b231ccdf905810c5a32d6"
+      },
+      "reason": "Respect local lesson preparation while the board is waiting for a room.",
+      "bindingScope": "Only the vectors page. Shared navigator tags and base are unchanged."
+    },
+    {
+      "previousSourceSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae",
+      "sourceBaseSha": "085e54453f6065155bd460bfd584da018e36899a",
+      "task": "docs/tasks/OGE_READER_PRACTICE_20261213.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3f611eae99b8f085a2f8016b546be3c2e0b1a81fc81207603396b296a88ded0d",
+        "afterSha256": "322b69f3f0b45bb9811fde5b3012e26e46d0acb1bfc07d5492383fffa9a0df1b",
+        "placement": "before-head-close",
+        "sourceSha": "a2cadc56bff3c6a75a6ea2540809d6d4fb38c6ae"
+      },
+      "reason": "Link the OGE book to three practice problems per topic.",
+      "bindingScope": "One additional reader link. Navigation scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "352789d8529d9550d54b37c43899628309d15e80",
+      "sourceBaseSha": "085e54453f6065155bd460bfd584da018e36899a",
+      "task": "docs/tasks/OGE_READER_PRACTICE_20261213.md",
+      "changedPaths": [
+        "trainers/oge-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ad902c3c789bb267bc989c68b270158fc743be7d015bfca95aac4e18a25d4e50",
+        "afterSha256": "08c0a91439ae42bc3cb9cc172fb68d63820bc4708136e142a7d252666c2be10b",
+        "placement": "before-head-close",
+        "sourceSha": "352789d8529d9550d54b37c43899628309d15e80"
+      },
+      "reason": "Link the OGE book to three practice problems per topic.",
+      "bindingScope": "One additional reader link. Navigation scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+      "sourceBaseSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
+      "task": "docs/tasks/EGE_BOOK_LESSONS_20261213.md",
+      "changedPaths": [
+        "ege-baza/path/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2319e7117844656879d84129bba3b8a7ed0c36e798724008a6b8931b370b918d",
+        "afterSha256": "65eab5ca2842597f6e969f89d4fd44e95cd5255c2b356bd39f473d8e2878a0b2",
+        "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+        "placement": "before-head-close"
+      },
+      "reason": "Load the revised graph matching lessons in the basic EGE course.",
+      "bindingScope": "Only this course entry. Global base and navigation includes unchanged."
+    },
+    {
+      "previousSourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21",
+      "sourceBaseSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
+      "task": "docs/tasks/EGE_BOOK_LESSONS_20261213.md",
+      "changedPaths": [
+        "ege-profil/start/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d8e806dd065c9a75930b8119a95e353093a73484fb5c28889bd5cc4a9183f157",
+        "afterSha256": "33d0d9c7f3794873f51f62f3a1290f2351c009ce33bb606f09854d2d164b19f7",
+        "placement": "before-head-close",
+        "sourceSha": "5ec4d29ac1a994749b6d9c888214d9c62e1b2a21"
+      },
+      "reason": "Load the additional practice on points and values of extrema in the advanced EGE course.",
+      "bindingScope": "Only this course entry. Global base and navigation includes unchanged."
+    },
+    {
+      "previousBaseSha": "3ddd37d34e695bca9047f26191ecf73749638767",
+      "sourceBaseSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "task": "docs/tasks/OGE_READER_START_20261213.md",
+      "changedPaths": [
+        "books/index.html",
+        "trainers/oge-course/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584",
+      "sourceBaseSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2",
+      "task": "docs/tasks/PROFILE19_DISCOVERY_20261213.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "06bcbadadf1aa21878c8fee0c141071f626d130edf9fded95659217216459877",
+        "afterSha256": "b60e21ac6de83fd415f36efaf64e5bddbe0f494b74ba7a6faf3f626d9c2aaa51",
+        "placement": "before-head-close",
+        "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
+      },
+      "reason": "Bind the profile task 19 experiments to the committed course page.",
+      "bindingScope": "This page only. The shared navigator pair and global base stay unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2",
+      "task": "docs/tasks/PROFILE19_DISCOVERY_20261213.md",
+      "changedPaths": [
+        "ege-profil/trainers/numbers-t19.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "470ec7aca4edb50640911c3af779a3ef0137d434acf56846c706726ce35b912d",
+        "afterSha256": "68f15360eb5ca094c3252ad374a4a1ab80b2db88d75cf51bb59b111d13f8781c",
+        "placement": "before-head-close"
+      },
+      "reason": "Bind the profile task 19 experiments to the committed course page.",
+      "bindingScope": "This page only. The shared navigator pair and global base stay unchanged."
     },
     {
       "previousSourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421",

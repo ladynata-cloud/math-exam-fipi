@@ -128,6 +128,30 @@ for(const p of routes.pages){
   const taskSource=taskSources[p]?parse(execFileSync('git',['show',taskSources[p]+':'+p],{cwd:root,encoding:'utf8',maxBuffer:8e6}),p):null;
   const baseline=taskSource?taskSource.window.document:od;
   const actualScripts=scripts(d).map(script=>restoreReviewedDrawing(p,script));
+  if(p==='trainers/oge-basics/multiplication-division/division-append-zeros.html'){
+    // Main 3d9c4724 changed only the quotient display. Pin the same implementation
+    // as decimal-division-natural in division-lab.test.cjs. Restore only that
+    // function for the existing complete engine and controls comparisons below.
+    const previous=scripts(baseline);
+    assert.equal(previous.length,1,p+' one historical engine');
+    assert.equal(actualScripts.length,1,p+' one live engine');
+    const display=/\nfunction builtQuotient\(\)[\s\S]*?(?=\nfunction renderDigits\()/g;
+    const old=previous[0].match(display),now=actualScripts[0].match(display);
+    assert.equal(old?.length,1,p+' one historical quotient display');
+    assert.equal(now?.length,1,p+' one live quotient display');
+    assert.equal(createHash('sha256').update(now[0]).digest('hex'),
+      'ddafc50194f1a58d24c46def4b9754cb6afd03e880ab4782f6530b31d12d78bc',
+      p+' exact reviewed decimal placement');
+    const render=new vm.Script(now[0]+'\nbuiltQuotient()');
+    for(const [quotient,boundary,commaPlaced,expected] of [
+      ['',1,false,'—'],['0',1,true,'0,'],['01',1,true,'0,1'],['0125',1,true,'0,125'],
+      ['175',1,true,'1,75'],['1234',2,true,'12,34'],['3,2',1,true,'3,2'],['12',-1,false,'12']
+    ]){
+      const state={quotient,task:{commaBefore:boundary},commaPlaced};
+      assert.equal(render.runInNewContext({state}),expected,p+' stable comma in '+expected);
+    }
+    actualScripts[0]=actualScripts[0].replace(display,()=>old[0]);
+  }
   if(p==='trainers/oge-basics/percentages/percent-of-number-and-whole.html'){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
     actualScripts[0]=restorePercentPartScript(actualScripts[0]);

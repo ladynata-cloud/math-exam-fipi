@@ -16,7 +16,18 @@ const F=PathData.F;
 function table(headers,rows,caption='Данные задачи'){
  return `<div class="scroll"><table class="task-table"><caption>${E(caption)}</caption><thead><tr>${headers.map(h=>`<th scope="col">${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${math(v)}</td>`:`<th scope="row">${math(v)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+// Equal time intervals. The letters identify intervals, the numbers identify their endpoints.
+function waterChart(d){
+ const lo=Math.min(...d.values),hi=Math.max(...d.values),X=i=>28+i*98,Y=v=>202-118*(v-lo)/(hi-lo||1);
+ const bands=d.intervals.map((letter,i)=>`<rect x="${X(i)}" y="33" width="98" height="186" fill="${i%2?'#f0f6f3':'#fbfaf4'}"/><text x="${X(i)+49}" y="57" font-weight="700">${E(letter)}</text>`).join('');
+ const ticks=d.values.map((v,i)=>`<path d="M${X(i)} 67V219" stroke="#90a99e" stroke-dasharray="4 5"/><text x="${X(i)}" y="244">${E(d.labels[i])}</text>`).join('');
+ const plot=d.values.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+ const points=d.values.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5.5" fill="#9d472b"/><text x="${X(i)}" y="${Y(v)-10}" font-weight="700" stroke="white" stroke-width="4" paint-order="stroke">${E(F(v))}</text>`).join('');
+ const rows=d.intervals.map((letter,i)=>[letter,d.labels[i]+'–'+d.labels[i+1],F(d.values[i]),F(d.values[i+1])]);
+ return `<svg class="task-figure" viewBox="0 0 448 254" role="img" aria-label="Уровень воды по часам. Значения в начале и конце каждого участка приведены под графиком."><g font-size="21" fill="#174e39"><text x="5" y="23">Уровень воды, см</text><text x="442" y="23" text-anchor="end">Время, ч</text><g text-anchor="middle">${bands}${ticks}<polyline points="${plot}" fill="none" stroke="#216e56" stroke-width="4"/>${points}</g></g></svg><details class="equivalent-data"><summary>Значения по участкам</summary>${table(['Участок','Время, ч','Начало, см','Конец, см'],rows,'Уровень воды')}</details>`;
+}
 function chart(d){
+ if(d.kind==='graph'&&d.intervals)return waterChart(d);
  const lo=Math.min(0,...d.values),hi=Math.max(1,...d.values),span=hi-lo||1,n=d.values.length;
  const X=i=>65+i*460/Math.max(1,n-1),Y=v=>255-(v-lo)/span*205;
  let g='';for(let i=0;i<=4;i++){let v=lo+span*i/4,y=Y(v);g+=`<path d="M48 ${y}H552" stroke="#dbe5dd"/><text x="42" y="${y+5}" text-anchor="end">${E(F(v))}</text>`;}
@@ -44,6 +55,14 @@ function answerText(item) {
 // Authored plain text for a known choice or canonical finite number; checking stays in PathData.
 function wrongFeedback(item,answer,fallback) {
  const input=String(answer).trim(),choices=answerChoices(item),map=item?.feedback;
+ if(item?.id==='practice-graph-match'&&item.display?.intervals){
+  if(!/^[1-4]{4}$/.test(input)||new Set(input).size!==4)return 'Используй цифры 1, 2, 3 и 4 по одному разу, без пробелов. Первая цифра относится к участку А.';
+  const i=[...input].findIndex((digit,index)=>item.answer[index]!==digit);
+  if(i>=0){
+   const {intervals,values}=item.display;
+   return 'Начни с участка '+intervals[i]+'. В начале было '+values[i]+' см, в конце '+values[i+1]+' см. '+(item.params.hours===2?'Как изменился уровень за один час из двух?':'Сравни, на сколько изменился уровень здесь и на других участках.');
+  }
+ }
  let value=input;
  if(choices){if(!choices.some(choice=>choice.value===value))return fallback;}
  else{const number=PathData.parse(input);if(!input||!Number.isFinite(number))return fallback;value=String(number);}
@@ -51,8 +70,207 @@ function wrongFeedback(item,answer,fallback) {
  const text=map[value];
  return typeof text==='string'&&text.trim()&&text.length<=4000?text:fallback;
 }
-function answerForm(item,limit=4000) {
+const firstQuestions=Object.freeze({
+ "grade7-a-expression-structure": "Какое действие в выражении выполняется первым? Обведи отрицательное число вместе со знаком.",
+ "grade7-a-opposite-expression": "Как изменится знак каждого слагаемого при раскрытии скобок с минусом?",
+ "grade7-a-two-variable-collect": "Собери слагаемые с x, с y и свободные числа отдельно. Какие коэффициенты не записаны?",
+ "grade7-a-substitution-negative-fraction": "Как сохранить знак дроби при подстановке? Запиши её в скобках.",
+ "grade7-a-equation-two-brackets": "На какие слагаемые в каждой скобке действует множитель перед ней?",
+ "grade7-a-equation-denominators": "Каков НОК знаменателей? Умножь на него обе части уравнения.",
+ "grade7-a-equation-decimals": "Как сделать коэффициенты целыми одним умножением обеих частей?",
+ "grade7-a-equation-word-perimeter": "Если ширина равна x, как выразить длину? Чему равен полупериметр?",
+ "grade7-g-segment-order": "Какая точка лежит между двумя другими? Какой отрезок содержит оба меньших?",
+ "grade7-g-midpoint-chain": "Какое равенство отрезков даёт каждая середина? Отметь равные части одним штрихом.",
+ "grade7-g-angle-naming": "Какая буква в названии угла обозначает вершину? Проверь, откуда выходят оба луча.",
+ "grade7-g-angle-addition": "Какой луч проходит внутри угла? Какие два угла вместе составляют исходный?",
+ "grade7-g-angle-bisector": "На какие части биссектриса разделила данный угол? Как отметить их равенство?",
+ "grade7-g-adjacent-equation": "Какие стороны этих углов вместе образуют прямую? Как записать сумму углов?",
+ "grade7-g-vertical-chain": "Какие лучи попарно продолжают друг друга? Сравни углы без общей стороны.",
+ "grade7-g-triangle-correspondence": "Сопоставь вершины по порядку в записи равенства. Какие стороны соединяют соответствующие вершины?",
+ "grade7-g-core-point-line-ray": "Что именно задано двумя буквами на чертеже? Проверь, есть ли начало и конец.",
+ "grade7-g-core-perpendicular": "Какие углы образуют перпендикулярные прямые? Где поставить знак прямого угла?",
+ "grade7-g-core-angle-measure": "Где вершина измеряемого угла? С какого луча начинается отсчёт?",
+ "grade7-g-core-triangle-elements": "Выпиши вершины треугольника. Сколько разных пар вершин они образуют?",
+ "grade7-g-core-triangle-perimeter": "Проведи пальцем по границе треугольника. Все ли три длины учтены ровно один раз?",
+ "grade7-g-core-sas": "Между какими равными сторонами должен находиться равный угол?",
+ "grade7-g-core-median": "Какую сторону медиана делит на две равные части? Подпиши каждую часть одной буквой.",
+ "grade7-g-core-bisector": "У какого угла нужно сравнить две части, чтобы проверить биссектрису?",
+ "grade7-g-core-altitude": "К какой прямой перпендикулярна высота? Может ли её основание оказаться за пределами стороны?",
+ "grade7-g-core-isosceles-elements": "Какие стороны равны по условию? Отметь вершину, в которой они сходятся.",
+ "grade7-g-core-isosceles-base-angles": "Какие углы лежат напротив равных сторон?",
+ "grade7-g-core-isosceles-vertex-line": "К какой стороне проведена особая линия из вершины между равными сторонами?",
+ "grade7-g-practice-segment-equation": "Как выразить весь отрезок через его части? Назови неизвестную длину.",
+ "grade7-g-practice-angle-parts": "Сколько одинаковых долей помещается в целом угле? Как выразить каждую часть через одну долю?",
+ "grade7-g-practice-vertical-proof": "Какой угол смежен сразу с двумя сравниваемыми углами?",
+ "grade7-g-practice-sas-common-side": "Какая сторона принадлежит сразу двум треугольникам? Где угол между нужными сторонами?",
+ "grade7-g-practice-sas-vertical": "Какие углы при пересечении прямых вертикальные? Между какими сторонами они лежат?",
+ "grade7-g-practice-cevian-reason": "Какие отметки даны на чертеже — равные отрезки, равные углы или прямой угол?",
+ "grade7-g-practice-isosceles-perimeter": "Сколько раз боковая сторона входит в периметр? Какая длина учитывается один раз?",
+ "grade7-g-practice-isosceles-proof": "Какие равные элементы позволят доказать равенство сторон или углов у основания?",
+ "grade7-r-point-membership": "Какие точки действительно лежат на отмеченной прямой? Проследи её в обе стороны.",
+ "grade7-r-segment-names": "Назови только концы отрезка. Изменится ли сам отрезок, если поменять их местами?",
+ "grade7-r-segment-count": "Запиши пары концов в порядке слева направо. Как исключить повторный счёт?",
+ "grade7-r-ray-start": "Где начало луча и в каком направлении он идёт?",
+ "grade7-r-ray-same": "У двух лучей одно начало? По одну ли сторону от него находятся отмеченные точки?",
+ "grade7-r-angle-vertex": "Где пересекаются стороны угла? Какая буква в названии стоит в середине?",
+ "grade7-r-angle-count": "Сколько разных лучей выходит из вершины? Каждую пару учти один раз.",
+ "grade7-r-segment-part": "На какие отрезки внутренняя точка разбивает целый отрезок?",
+ "grade7-r-midpoint": "Какие два условия нужно проверить, чтобы назвать точку серединой отрезка?",
+ "grade7-r-equal-parts": "Сколько равных промежутков между крайними точками? Считай промежутки, а не метки.",
+ "grade7-r-angle-parts": "Какой угол состоит из двух данных частей? Проверь положение внутреннего луча.",
+ "grade7-r-angle-bisector": "Какие два угла должны совпасть при сгибе по биссектрисе?",
+ "grade7-r-angle-type": "Сравни угол с прямым и развёрнутым. Между какими величинами лежит его мера?",
+ "grade7-r-angle-protractor": "Какое нулевое деление транспортира совпало с начальным лучом?",
+ "grade7-r-adjacent-identify": "Найди общую сторону углов. Образуют ли две другие стороны прямую?",
+ "grade7-r-adjacent-calc": "Чем дополнить данный угол до развёрнутого?",
+ "grade7-r-vertical-identify": "Есть ли у углов общая сторона? Проверь обе пары противоположных лучей.",
+ "grade7-r-vertical-calc": "Какой угол расположен напротив данного при пересечении прямых?",
+ "grade7-r-adjacent-equation": "Как выразить оба смежных угла через одну переменную? Чему равна их сумма?",
+ "grade7-r-perpendicular": "Сколько прямых углов видно в точке пересечения перпендикуляров?",
+ "grade7-r-triangle-elements": "Какая сторона не содержит выбранную вершину?",
+ "grade7-r-triangle-correspondence": "Запиши вершины одного треугольника под соответствующими вершинами другого.",
+ "grade7-r-perimeter-sum": "Какие длины надо сложить, чтобы обойти весь треугольник?",
+ "grade7-r-perimeter-chain-more-half": "Сначала найди сторону, которая длиннее на указанное число. Половину какой стороны нужно взять?",
+ "grade7-r-perimeter-chain-less-double": "От какой длины отсчитывают уменьшение? Какую из полученных сторон затем удваивают?",
+ "grade7-r-perimeter-equation-fourfold": "Вырази все стороны через одну неизвестную. Сколько таких частей входит в периметр?",
+ "grade7-r-perimeter-equation-threefold": "Как получить периметр из записанных через x сторон? Проверь коэффициент при x.",
+ "grade7-r-triangle-included-angle": "Где сходятся две отмеченные стороны? Назови угол с этой вершиной.",
+ "grade7-r-triangle-common-side": "У каких двух треугольников один и тот же отрезок входит в границу?",
+ "grade7-r-triangle-vertical-angle": "Какие стороны углов лежат на одной прямой и направлены в разные стороны?",
+ "grade7-r-triangle-proof-correspondence": "По каким признакам можно составить пары вершин до записи равенства треугольников?",
+ "grade7-r-triangle-proof-reasons": "Для каждого равенства укажи основание. Что дано и что следует из построения?",
+ "grade7-r-triangle-sas-common": "Какую пару равных сторон даёт общий отрезок? Где угол между сторонами?",
+ "grade7-r-triangle-sas-cross": "Где точка пересечения прямых? Отметь вертикальные углы между равными отрезками.",
+ "grade7-r-triangle-sas-insufficient": "Уточни, лежит ли указанный угол именно между двумя известными сторонами.",
+ "grade7-r-triangle-median": "На какой стороне нужно отметить середину, чтобы провести медиану?",
+ "grade7-r-triangle-bisector": "Какой угол делится пополам? Обозначь дугами получившиеся равные части.",
+ "grade7-r-triangle-altitude": "На какую прямую нужно опустить перпендикуляр из вершины?",
+ "grade7-r-triangle-cevian-choice": "Что гарантирует условие — середину стороны, деление угла пополам или перпендикуляр?",
+ "grade7-r-triangle-isosceles-base": "Какая сторона осталась после выделения двух равных боковых сторон?",
+ "grade7-r-triangle-isosceles-angle": "Назови углы, лежащие напротив равных боковых сторон.",
+ "grade7-r-triangle-isosceles-cevian": "Куда проведён отрезок из вершины равнобедренного треугольника? На какое свойство можно сослаться?",
+ "grade7-r-triangle-asa-adjacent": "Какие углы прилежат к двум концам выбранной стороны?",
+ "grade7-r-triangle-asa-proof": "Для второго признака выпиши сторону и два прилежащих к ней угла в каждом треугольнике.",
+ "grade7-r-triangle-asa-consequence": "Сначала установи соответствие вершин. Какие ещё элементы равны после применения второго признака?",
+ "grade7-r-triangle-sss-proof": "Какие три пары сторон можно сопоставить? Проверь, есть ли общая сторона.",
+ "grade7-r-triangle-congruence-choice": "Что уже известно о сторонах и углах? Сверь набор с условиями каждого признака.",
+ "grade7-r-triangle-congruence-consequence": "Какие вершины соответствуют друг другу? Какую пару элементов осталось сравнить?",
+ "grade7-r-circle-elements": "Где центр окружности и где концы каждого отмеченного отрезка?",
+ "grade7-r-circle-radius-diameter": "Проходит ли хорда через центр? Сколько радиусов укладывается в её длине в этом случае?",
+ "grade7-r-circle-isosceles": "Какие стороны треугольника соединяют центр с точками одной окружности?",
+ "grade7-r-circle-congruent-chords": "Соедини концы хорд с центром. Какие пары равных сторон появились?",
+ "grade7-r-parallel-pairs": "Какие две прямые пересекает секущая? Отметь обе точки пересечения.",
+ "grade7-r-parallel-alternate": "Найди внутренние углы по разные стороны секущей. Что нужно проверить для параллельности?",
+ "grade7-r-parallel-corresponding": "Какие углы занимают одинаковое положение у двух пересечений?",
+ "grade7-r-parallel-sameside": "Где внутренние углы по одну сторону секущей? Какую сумму нужно проверить?",
+ "grade7-r-parallel-equal-angles": "Какие углы при параллельных прямых можно сравнить без вычисления?",
+ "grade7-r-parallel-supplement": "С какой стороны секущей находятся оба угла? Что известно об их сумме?",
+ "grade7-r-angle-parallel-sides": "Проверь направления соответствующих сторон углов. Поменялось направление одной стороны или обеих?",
+ "grade7-r-triangle-angle-sum": "Какая часть суммы углов треугольника уже известна?",
+ "grade7-r-triangle-angle-type": "Что можно сказать о самом большом угле после нахождения недостающего?",
+ "grade7-r-triangle-isosceles-angles": "Какие два угла равны? Сколько остаётся на них после вычитания угла при вершине?",
+ "grade7-r-triangle-exterior-angle": "Какие внутренние углы не смежны с данным внешним углом?",
+ "grade7-r-triangle-side-angle-order": "Против какой стороны лежит каждый угол? Расставь пары до сравнения.",
+ "grade7-r-triangle-inequality": "Какую сторону достаточно сравнить с суммой двух других? Что будет при равенстве?",
+ "grade7-r-triangle-third-side": "Между какими двумя строгими границами должна находиться третья сторона?",
+ "grade7-r-right-acute-angles": "Сколько градусов остаётся на два острых угла после учёта прямого?",
+ "grade7-r-right-thirty": "Какой катет не касается вершины угла в 30°? С какой стороной его удобно сравнить?",
+ "grade7-r-right-median": "Где середина гипотенузы? Какими отрезками она соединена со всеми вершинами?",
+ "grade7-r-right-equal-legs": "Между какими сторонами расположен прямой угол в каждом треугольнике?",
+ "grade7-r-right-leg-angle": "К какому катету прилежит отмеченный острый угол? Где второй известный угол?",
+ "grade7-r-right-hypotenuse-angle": "Выпиши гипотенузы и соответствующие острые углы. Какие ещё углы можно сравнить?",
+ "grade7-r-right-hypotenuse-leg": "Какая сторона лежит против прямого угла? Какому катету соответствует данный катет?",
+ "grade7-r-symbol-language": "Разбей условие на короткие утверждения. Как записать принадлежность точки прямой?",
+ "grade7-r-segment-network": "Для каждой точки перечисли только концы, расположенные дальше по прямой.",
+ "grade7-r-construct-incidence": "Какие две крайние точки надо соединить? Проверь, не попала ли на отрезок лишняя точка.",
+ "grade7-r-ray-count": "Сколько разных направлений от одного начала задают отмеченные точки?",
+ "grade7-r-angle-region": "Где находятся граничные лучи? Отдели точку на луче от точки внутри угла.",
+ "grade7-r-angle-minutes": "Сколько угловых минут в одном градусе? Нужен ли размен градуса?",
+ "grade7-r-construct-midpoint-bisector": "Какие две длины и какие два угла нужно сравнить после построения?",
+ "grade7-r-construct-triangle-lines": "Что требуется отметить на противоположной стороне или при выбранной вершине?",
+ "grade7-r-construct-secant": "Через какие две разные точки должна пройти секущая, чтобы пересечь обе прямые?",
+ "grade7-r-construct-exterior": "Какую сторону продлевают за выбранную вершину? С каким углом новый угол смежный?",
+ "grade7-r-proof-builder-sas": "Подчеркни две пары равных сторон. Где равный угол между ними?",
+ "grade7-r-proof-builder-asa": "Отметь сторону и два прилежащих к ней угла. В каком порядке записать вершины?",
+ "grade7-r-proof-builder-sss": "Где третья пара равных сторон? Может ли одна сторона принадлежать обоим треугольникам?",
+ "grade7-r-review-1": "Какие данные однозначно задают прямую? Попробуй изменить рисунок, сохранив условие.",
+ "grade7-r-review-2": "Проверь вершину и направление каждого луча. Меняет ли перестановка букв объект?",
+ "grade7-r-review-3": "Можно ли сложить данные части без пропуска и наложения? В каких они единицах?",
+ "grade7-r-review-4": "Есть ли общая сторона или две пары противоположных лучей? Назови вид углов.",
+ "grade7-r-review-5": "Проверь, какие вершины соединяет каждая названная сторона.",
+ "grade7-r-review-6": "Какой угол нужен для первого признака? Найди его между выбранными сторонами.",
+ "grade7-r-review-7": "Какая отметка должна следовать из определения названной линии?",
+ "grade7-r-review-8": "От каких равных сторон или углов зависит вывод о равнобедренном треугольнике?",
+ "grade7-r-review-9": "Входит ли отмеченная сторона в оба указанных угла, как требует второй признак?",
+ "grade7-r-review-10": "Указаны ли три пары равных сторон? Проверь соответствие их концов.",
+ "grade7-r-review-11": "Проверь, где находятся концы отрезка и проходит ли он через центр.",
+ "grade7-r-review-12": "Что здесь дано про углы и что ещё нужно доказать о прямых?",
+ "grade7-r-review-13": "Параллельность уже установлена? Какое свойство нужной пары углов тогда применимо?",
+ "grade7-r-review-14": "Допускает ли сумма углов треугольника такую комбинацию углов?",
+ "grade7-r-review-15": "Укажи напротив каждого угла его сторону. Согласуется ли порядок величин?",
+ "grade7-r-review-16": "Как прямой угол ограничивает два других угла треугольника?",
+ "grade7-r-review-17": "Какие катеты и углы соответствуют друг другу? Вспомни условия равенства прямоугольных треугольников.",
+ "grade7-r-photo-proof-1": "Какая сторона общая? Отметь угол между ней и каждой из равных сторон.",
+ "grade7-r-photo-proof-2": "Какую пару равных сторон к двум данным парам добавляет общий отрезок?",
+ "grade7-r-photo-proof-3": "Какие две прямые пересекаются в точке F? Отметь равные углы при пересечении.",
+ "grade7-b-mixed-borrow": "Сравни дробные части после приведения к НОК знаменателей. Нужно ли занять единицу у целой части?",
+ "grade7-b-fraction-product-cancel": "Какие множители числителя и знаменателя можно сократить до умножения?",
+ "grade7-b-fraction-division-meaning": "Сколько раз делитель помещается в делимом? Какая дробь обратна делителю?",
+ "grade7-b-decimal-place-align": "Как выровнять запятые, чтобы единицы стояли под единицами?",
+ "grade7-b-decimal-divisor-scale": "На сколько разрядов нужно сдвинуть обе запятые до целого делителя?",
+ "grade7-b-signed-fraction-sum": "Каков НОК знаменателей и какой знак стоит перед каждой дробью?",
+ "grade7-b-ratio-units": "В каких единицах нужно записать обе величины, чтобы сравнить их отношением?",
+ "grade7-b-percent-proportion": "Что соответствует 100%? Поставь x слева и величины одного вида друг под другом.",
+ "pre7-place-value": "Назови разряд каждой цифры. Какое место сохраняет ноль?",
+ "pre7-natural-compare": "У какого числа больше разрядов? Если их поровну, где первое различие слева?",
+ "pre7-add-carry": "В каком столбце сумма достигает десяти? Куда перейдёт десяток?",
+ "pre7-subtract-borrow": "В каком ближайшем старшем разряде есть что разменять?",
+ "pre7-smart-calculation": "Какие числа удобно объединить, сохранив знаки и порядок зависимых действий?",
+ "pre7-inverse-components": "Назови неизвестный компонент. Каким действием можно проверить найденное число?",
+ "pre7-divisibility": "На какие цифры числа нужно смотреть для выбранного признака делимости?",
+ "pre7-scale-reading": "Между подписанными отметками сколько равных промежутков? Как найти цену деления?",
+ "pre7-comparison-stories": "Что нужно узнать — разницу величин или число раз, во сколько одна больше?",
+ "pre7-fraction-line": "На сколько равных промежутков разделена единица? Сколько пройдено от нуля?",
+ "pre7-equivalent-fractions": "На какое общее число можно разделить числитель и знаменатель?",
+ "pre7-fraction-compare": "Можно ли сравнить дроби сразу? Если нет, найди НОК знаменателей.",
+ "pre7-fraction-part-whole": "Что здесь целое? Сколько одинаковых долей в нём и сколько взято?",
+ "pre7-decimal-compare": "Какой первый разряд после выравнивания запятых отличается?",
+ "pre7-mass-capacity": "Какие величины сравниваются и в какие общие единицы их можно перевести?",
+ "pre7-ruler-length": "С какой отметки начинается предмет? Как учесть ненулевое начало линейки?",
+ "pre7-perimeter": "Проведи пальцем по границе. Какие отрезки нужно включить в сумму?",
+ "pre7-grid-area": "Сколько полных клеток внутри контура? Можно ли собрать целые из неполных?"
+});
+// Pick a stable button order for a given seed. Keys, progress and labels
+// always use the author's original choice values, including restored drafts.
+function displayedChoices(item,seed){
  const choices=answerChoices(item);
+ if(!choices||!Number.isSafeInteger(seed))return choices;
+ const ordered=choices.slice();
+ let x=(seed+1)>>>0;
+ for(const ch of String(item.q||''))x=Math.imul(x^ch.codePointAt(0),16777619)>>>0;
+ for(let i=ordered.length-1;i>0;i--){
+  x=(Math.imul(x,1664525)+1013904223)>>>0;
+  const j=Math.floor((x/4294967296)*(i+1));
+  [ordered[i],ordered[j]]=[ordered[j],ordered[i]];
+ }
+ return ordered;
+}
+function stepQuestion(task,i){
+ if(!i&&firstQuestions[task.id])return firstQuestions[task.id];
+ const q=String(task.steps[i]?.q||'');
+ if(/уг[ло]|градус|°/i.test(q))return 'Назови угол по вершине и лучам. Какое свойство связывает его с уже найденным углом?';
+ if(/длин|отрез|сторон|периметр/i.test(q))return 'Отметь на чертеже найденные длины. Что из них входит в искомый отрезок или в сумму?';
+ if(/уравн|коэффиц|[xyх]/i.test(q))return 'Перепиши предыдущую строку. Какие слагаемые можно объединить и с какими знаками?';
+ if(/дроб|знаменат|числител/i.test(q))return 'Сравни знаменатели и посмотри на знак действия. Нужны ли одинаковые доли?';
+ if(/\%|процент/i.test(q))return 'С какой величиной здесь сравнивают часть? Подпиши, что соответствует 100%.';
+ if(answerChoices(task.steps[i]))return 'Закрой варианты рукой. Каким фактом из условия можно исключить один из них?';
+ return 'Посмотри на последний найденный результат. В каких единицах он записан и что ещё надо узнать?';
+}
+function guidedHint(task,i,why=task.steps[i].why){
+ return '<p data-method-question>'+math(stepQuestion(task,i))+'</p><details><summary>Показать объяснение шага</summary><p>'+math(why)+'</p></details>';
+}
+function answerForm(item,limit=4000,seed) {
+ const choices=displayedChoices(item,seed);
  if(choices)return `<form id="answerForm"><fieldset><legend>Твой ответ: выбери вариант</legend><input id="answer" type="hidden" value=""><div class="actions answer-choices">${choices.map((choice,index)=>`<button type="button" id="answer-choice-${index}" data-answer-choice="${E(choice.value)}" aria-pressed="false">${math(choice.label)}</button>`).join('')}</div></fieldset><button class="primary" type="submit">Проверить</button></form>`;
  const placeholder=item?.answerKind==='match'?'Четыре цифры, например 2413':item?.answerKind==='multi'?'Номера, например 134':item?.answerKind==='solutions'?'Любое подходящее число':'Введи число или дробь';
  return `<form id="answerForm"><label for="answer">Твой ответ</label><div class="actions"><input id="answer" maxlength="${limit}" autocomplete="off" placeholder="${placeholder}" aria-describedby="fraction-input-help"><button class="primary" type="submit">Проверить</button></div><p id="fraction-input-help" class="muted">Дробь ${math("2/3")} вводи с клавиатуры как <code>2/3</code>.</p></form>`;
@@ -63,8 +281,8 @@ function bindChoices(host,onChange) {
  const draw=()=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.answerChoice===input.value)));
  buttons.forEach(button=>button.onclick=()=>{if(host.inert)return;input.value=button.dataset.answerChoice;draw();onChange(input.value);});draw();
 }
-function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
-root.PathPracticeView={math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
+function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels&&(!t.display?.intervals||omitVisual)?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
+root.PathPracticeView={displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 if(!root.PathModels)return;
 const previous=PathModels.mount;
 PathModels.mount=function(el,t,options={}){
@@ -123,7 +341,7 @@ PathModels.mount=function(el,t,options={}){
  }
  return previous(el,t,options);
 };
-root.PathPracticeView={math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
+root.PathPracticeView={displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 })(window);
 
 /* Presentation only: the saved photo task and its answer values stay intact. */
@@ -200,7 +418,7 @@ function proof(task,count){
 function markup(task,work){
  const data=lesson(task),finished=work.step>=6,solving=work.stage===2&&!finished;
  const pane=finished?`<p class="photo-proof-progress">6 из 6 шагов</p><h2 id="photo-question" tabindex="-1">Доказательство собрано</h2><p class="photo-proof-conclusion">${E(data.equal)}</p><p>${E(data.law)}</p>`:
- solving?`<p class="photo-proof-progress">Шаг ${work.step+1} из 6</p><h2 id="photo-question" tabindex="-1">${E(data.questions[work.step])}</h2><form id="answerForm"><input id="answer" type="hidden"><div class="photo-proof-choices" role="group" aria-labelledby="photo-question">${choices(task,work.step).map((choice,i)=>`<button type="button" id="answer-choice-${i}" data-answer-choice="${E(choice.value)}" aria-pressed="false">${E(choice.label)}</button>`).join('')}</div><button class="primary" type="submit">Проверить</button></form><button type="button" id="hint" class="photo-proof-hint">Подсказка</button><p id="hintText" class="photo-proof-hint-text"></p>`:
+ solving?`<p class="photo-proof-progress">Шаг ${work.step+1} из 6</p><h2 id="photo-question" tabindex="-1">${E(data.questions[work.step])}</h2><form id="answerForm"><input id="answer" type="hidden"><div class="photo-proof-choices" role="group" aria-labelledby="photo-question">${choices(task,work.step).map((choice,i)=>`<button type="button" id="answer-choice-${i}" data-answer-choice="${E(choice.value)}" aria-pressed="false">${E(choice.label)}</button>`).join('')}</div><button class="primary" type="submit">Проверить</button></form><button type="button" id="hint" class="photo-proof-hint">Подсказка</button><div id="hintText" class="photo-proof-hint-text"></div>`:
  `<h2 id="photo-question" tabindex="-1">Докажи, что треугольники равны</h2><p class="photo-proof-conclusion">${E(data.pair)}</p><p>Рассмотри рисунок. Будем собирать доказательство по одному шагу.</p><button type="button" class="primary" data-proof-start>${work.step?'Продолжить доказательство':'Начать доказательство'}</button>`;
  return `<article class="photo-proof"><header class="photo-proof-heading"><p>Геометрия · рисунок ${task.params.problem}</p><h1>${E(data.title)}</h1></header><div class="photo-proof-layout"><div class="photo-proof-left"><div class="photo-proof-given"><strong>Дано:</strong> ${E(data.given)}</div><div class="photo-proof-drawing" data-proof-drawing></div>${proof(task,work.step)}</div><section class="photo-proof-step" aria-label="Текущий шаг">${pane}<p id="feedback" class="feedback" role="status"></p></section></div></article>`;
 }
