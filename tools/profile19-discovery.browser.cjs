@@ -125,6 +125,7 @@ async function run(browser, file, width) {
       await page.goto(url+'#lesson/'+topic+'/model');
       const lab = page.locator('.n19-experiment'), tail = page.locator('.n19-after');
       await lab.waitFor();
+      if(name==='extremum')assert.equal(await page.locator('main h1').innerText(),'Оценка и достигающий её пример');
       assert(await tail.isHidden());
       await fits();
       await experiment(lab);

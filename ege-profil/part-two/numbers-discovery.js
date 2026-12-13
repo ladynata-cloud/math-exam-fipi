@@ -125,7 +125,8 @@ function proofExercise(panel,key,advance){
 function session(main,lesson){
  const key=family(lesson),first=lesson.tasks[0].id;
  const lab=main.querySelector('#model-lab');
- main.querySelector('h1').textContent=title(lesson);
+ // Keep the heading used by the linked «Оценка плюс пример» lesson.
+ main.querySelector('h1').textContent=key==='extremum'?lesson.title:title(lesson);
  main.querySelector('.lead').remove();
  const exercise=`<div class="n19" id="model-lab-content">
    <div class="n19-strip"><span>Опыт</span><span>Проверка довода</span><span>Задача</span></div>
