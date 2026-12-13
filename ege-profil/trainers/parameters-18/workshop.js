@@ -28,14 +28,14 @@ function text(s,max=512){return typeof s==='string'?s.slice(0,max):'';}
 const day=86400000;
 function stats(t){
  const r=get('result.'+t.id)||{};
- return {guided:limit(r.guided),exam:limit(r.exam),reflected:r.reflected===true,retry:r.retry===true,due:limit(r.due,9e15),err:limit(r.err,t.steps.length+1),mistake:text(r.mistake,350)};
+ return {guided:limit(r.guided),exam:limit(r.exam),assisted:limit(r.assisted),reflected:r.reflected===true,retry:r.retry===true,due:limit(r.due,9e15),err:limit(r.err,t.steps.length+1),mistake:text(r.mistake,350)};
 }
 function saveResult(t,patch){set('result.'+t.id,{...stats(t),...patch});counter();}
 const due=t=>{const r=stats(t);return r.retry||r.due>0&&r.due<=Date.now();};
 function status(t){
  const r=stats(t);
  if(due(t))return r.retry?'Разобрать ещё раз':'Пора повторить';
- if(r.exam||r.guided)return [r.guided?'Шаги ✓':'',r.exam?'Итоговый ответ ✓':'',r.reflected?'Самопроверка ✓':'',readDraft(t,true).teacher||readDraft(t,false).teacher?'Обсудили с учителем':''].filter(Boolean).join(' · ');
+ if(r.exam||r.guided||r.assisted)return [r.guided?'Шаги ✓':'',r.assisted?'Ответ с опорой ✓':'',r.exam?'Итоговый ответ ✓':'',r.reflected?'Самопроверка ✓':'',readDraft(t,true).teacher||readDraft(t,false).teacher?'Обсудили с учителем':''].filter(Boolean).join(' · ');
  return get('work.'+t.id)||get('exam.'+t.id)?'Продолжить':'Начать';
 }
 function readDraft(t,exam){
@@ -138,10 +138,10 @@ const compare={
  q10:'Минимум и максимум дают общий алгоритм. Если значения на концах охватывают весь нужный диапазон, достаточно непрерывности.',
  sides:'Знак в точке даёт геометрический критерий. Сдвиг начала координат сводит его к знаку произведения корней.'
 };
-function explore(t){
+function explore(t,label='Незнакомые задачи'){
  return '<div class="actions explore18">'+
   (t?.id==='geo11'?'<button type="button" data-romb18>Опыт с ромбом</button>':'')+
-  '<button type="button" data-transfer18="'+(t?.id||'')+'">Незнакомые задачи</button></div>';
+  '<button type="button" data-transfer18="'+(t?.id||'')+'">'+escape(label)+'</button></div>';
 }
 main.addEventListener('click',e=>{
  const b=e.target.closest('button[data-transfer18],button[data-romb18]');
@@ -178,12 +178,12 @@ function catalog(group=''){
  filter();
 }
 function review(){
- const guided=tasks.filter(t=>stats(t).guided),solo=tasks.filter(t=>stats(t).exam);
+ const guided=tasks.filter(t=>stats(t).guided),solo=tasks.filter(t=>stats(t).exam),assisted=tasks.filter(t=>stats(t).assisted);
  const queue=tasks.filter(due),later=tasks.filter(t=>!due(t)&&stats(t).due).sort((a,b)=>stats(a).due-stats(b).due);
  main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><div class="row"><h1>Что повторить</h1>${explore()}</div>
- <p>С опорой пройдено ${guided.length} из ${tasks.length}. В самостоятельном режиме дан верный ответ в ${solo.length} из ${tasks.length} задач. Самопроверка записи — ${tasks.filter(t=>stats(t).reflected).length} из ${tasks.length}. Эти отметки могут пересекаться.</p>
- <p class="muted">После ошибки вернись к трудному шагу. После разбора проверь себя через день, после верного самостоятельного ответа — через три дня. Письменное решение проверяется отдельно.</p>
- ${queue.length?`<div class="cards">${queue.map(t=>card(t,true)).join('')}</div>`:`<div class="result"><h2>Сейчас нет задач для повторения</h2>${btn(link(tasks.find(t=>!stats(t).exam)||tasks[0],true),'Попробовать самостоятельно',true)}</div>`}
+ <p>По шагам пройдено ${guided.length} из ${tasks.length}. Верный итоговый ответ без подсказок в этой попытке — ${solo.length} из ${tasks.length}. После подсказки или разбора — ${assisted.length} из ${tasks.length}. Самопроверка записи — ${tasks.filter(t=>stats(t).reflected).length} из ${tasks.length}. Эти отметки могут пересекаться.</p>
+ <p class="muted">После ошибки вернись к трудному шагу. После подсказки или разбора проверь себя через день, после верного ответа без подсказок — через три дня. Письменное решение проверяется отдельно.</p>
+ ${queue.length?`<div class="cards">${queue.map(t=>card(t,true)).join('')}</div>`:`<div class="result"><h2>Сейчас нет задач для повторения</h2>${btn(repeatLink(tasks.find(t=>!stats(t).exam&&!readDraft(t,true).help)||tasks.find(t=>!stats(t).exam)||tasks[0],true),'Проверить себя',true)}</div>`}
  ${later.length?`<div class="result"><h2>Дальше по плану</h2>${later.map(t=>`<p><a href="${repeatLink(t,true)}">${new Date(stats(t).due).toLocaleDateString('ru-RU')} · ${escape(t.title)}</a></p>`).join('')}</div>`:''}`;
 }
 const methods=[
@@ -200,8 +200,8 @@ const methods=[
  ['Нужны целые решения','Отметь целые точки и следи, в какой момент каждая входит в множество и когда покидает его.','abs7 abs10 q6 fun10']
 ];
 function atlas(){
- main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><div class="row"><h1>Как выбрать метод</h1>${explore()}</div>
- <p>Что бросается в глаза в условии? Раскрой подходящую строку и попробуй применить приём.</p>
+ main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><div class="row"><h1>Как выбрать метод</h1>${explore(null,'Расширенная практика')}</div>
+ <p>Что бросается в глаза в условии? В 11 группах собраны 60 задач. В расширенной практике ещё 40 задач на перенос. <a href="workshop.html?practice=mix18">Проверь себя на трёх задачах со скрытыми методами →</a></p>
  <div class="methods">${methods.map(([name,idea,ids])=>`<details class="paper"><summary>${escape(name)}</summary><p>${escape(idea)}</p>${ids.split(' ').map(id=>{
  const t=idMap.get(id);return `<div class="row"><p><strong>${math(t.method)}</strong><br>${math(t.signal)}</p>${btn(link(t),`Задача ${idx(t)} →`)}</div>`;
  }).join('')}</details>`).join('')}</div>`;
@@ -236,12 +236,20 @@ function axis(t){
 function exercise(t,exam,repeat){
  const key=(exam?'exam.':'work.')+t.id;
  let d=readDraft(t,exam);
- const save=()=>set(key,d);
+ // Подсказка относится к попытке, даже если её скрыли или сменили режим.
+ function recordAid(){
+  const solo=readDraft(t,true);
+  if(!solo.done&&!solo.help)set('exam.'+t.id,{...solo,help:true});
+ }
+ const save=()=>{
+  if(exam&&get(key)?.help===true)d.help=true;
+  set(key,d);
+ };
  function restart(){
   // Ученик может вернуться к предыдущей записи, даже если повтор начат по расписанию.
   if(d.plan||d.note)set('previous.'+key,{plan:d.plan,note:d.note});
   d={...d,teacher:0,plan:'',signal:false,begun:false,i:0,checked:false,shown:false,errors:0,tries:0,value:'',done:false,help:false,hint:0,flags:[],note:''};
-  save();
+  set(key,d);
  }
  if(repeat&&d.done)restart();
  const seq=tasks.indexOf(t),ts=t.steps;
@@ -270,6 +278,8 @@ function exercise(t,exam,repeat){
    </div>${moves()}`;
   $('plan').oninput=()=>{d.plan=$('plan').value;save();};
   function signal(){
+   if(d.signal)recordAid();
+   $('tryAlone').textContent=readDraft(t,true).help?'Ввести итоговый ответ':'Решить самостоятельно';
    $('signal18').hidden=!d.signal;
    $('signal18').innerHTML=d.signal?`<strong>${math(t.method)}</strong>${math(t.signal)}`:'';
    $('methodHint').setAttribute('aria-expanded',String(d.signal));
@@ -292,8 +302,8 @@ function exercise(t,exam,repeat){
  }
  function title(){
   return `<div class="row topic"><div><div class="kicker">ЕГЭ профиль · №18 · ${idx(t)} / ${tasks.length}</div>
-   <h1>${exam?'Самостоятельная работа':math(t.title)}</h1></div>
-   <div class="actions">${btn(link(t,!exam),exam?'Разобрать по шагам':'Решить самостоятельно')}
+   <h1>${exam?(d.help?'Решение с опорой':'Самостоятельная работа'):math(t.title)}</h1></div>
+   <div class="actions">${btn(link(t,!exam),exam?'Разобрать по шагам':'Ввести итоговый ответ')}
    ${!exam&&['start','fold','cubic','geo2','geo5','geo8','length'].includes(t.id)?'<a class="btn" href="#plot" id="see">К графику ↓</a>':''}</div></div>`;
  }
  function note(){
@@ -312,6 +322,7 @@ function exercise(t,exam,repeat){
   save();
  };}
  function wrap(){
+  if(!exam&&(d.done||d.begun))recordAid();
   if(d.done){finish();return;}
   if(!exam&&!d.begun){firstMove();return;}
   main.innerHTML=title()+`<div class="split"><div class="paper"><div class="question"><p class="condition">${math(t.problem)}</p></div><div id="step"></div></div>
@@ -341,7 +352,7 @@ function exercise(t,exam,repeat){
    $('history').hidden=d.i===0;
    $('past').innerHTML=steps(t,d.i);
   }
-  const prompt=exam?'Ответ без подсказок':`Шаг ${d.i+1} из ${ts.length}`;
+  const prompt=exam?(d.help?'После подсказки или разбора':'Ответ без подсказок'):`Шаг ${d.i+1} из ${ts.length}`;
   const keyboard='−/;()[]{}∞∪|'.split('').map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
   const pickOrder=[[1,4,6],[4,6,1],[6,1,4],[4,1,6],[1,6,4],[6,4,1]][(seq*7+d.i*5+3)%6];
   $('step').innerHTML=`<div class="meta"><span class="tag">${prompt}</span>${exam?'':`<span>· ${levels[t.level]}</span>`}</div>
@@ -424,7 +435,7 @@ function exercise(t,exam,repeat){
   const r=stats(t);
   d.done=true;
   save();
-  saveResult(t,{guided:r.guided+Number(!exam),exam:r.exam+Number(exam),retry:false,due:Date.now()+(exam?3:1)*day,err:0,mistake:''});
+  saveResult(t,{guided:r.guided+Number(!exam),exam:r.exam+Number(exam&&!d.help),assisted:r.assisted+Number(exam&&d.help),retry:false,due:Date.now()+(exam&&!d.help?3:1)*day,err:0,mistake:''});
   finish();
  }
  function finish(){
@@ -438,7 +449,7 @@ function exercise(t,exam,repeat){
   const prev=[text(previous.plan,1400),text(previous.note,6000)].filter(Boolean).join('\n');
   main.innerHTML=`<div class="article"><p class="kicker">Задача ${idx(t)} · ${exam?'Итоговый ответ верен':'Разбор завершён'}</p>
    <h1>${math(t.title)}</h1><p class="condition">${math(t.problem)}</p>
-   <div class="notice ok"><strong>${v(t)} ${/[({[∪]/.test(t.answer)?'∈':'='} ${math(t.answer)}</strong>${exam?(d.errors?'Ответ исправлен после проверки.':'Ответ принят с первой попытки.'):(d.help?'Шаги пройдены с помощью.':'Все шаги пройдены.')} ${d.errors?`Ошибочных попыток — ${d.errors}.`:''}</div>
+   <div class="notice ok"><strong>${v(t)} ${/[({[∪]/.test(t.answer)?'∈':'='} ${math(t.answer)}</strong>${exam?(d.help?'Итоговый ответ получен с опорой. Повтори задачу завтра.':d.errors?'Ответ исправлен после проверки.':'Ответ принят с первой попытки.'):(d.help?'Шаги пройдены с помощью.':'Все шаги пройдены.')} ${d.errors?`Ошибочных попыток — ${d.errors}.`:''}</div>
    ${axis(t)}<section class="result">
     <h2>Проверь своё доказательство</h2>
     <p class="muted">Программа проверила ${exam?'итоговый ответ':'ответы на шагах'}. Отметь вопросы, на которые есть ответ в твоей записи.</p>
@@ -456,7 +467,7 @@ function exercise(t,exam,repeat){
      ${compare[t.id]?`<p><strong>${math(t.method)}.</strong> ${math(compare[t.id])}</p>`:''}
      <p>${math(t.alt)}</p></details>
     </section>
-    <div class="actions">${btn(repeatLink(fresh,true),`Похожая задача без подсказок · №${idx(fresh)}`,true)}
+    <div class="actions">${btn(repeatLink(fresh,true),`Похожая задача · №${idx(fresh)}`,true)}
     ${after?btn(link(after,exam),'Следующая →'):btn('#review','Повторить')}
     <button id="again">Пройти заново</button>${btn('#map','Все задачи')}</div>${explore(t)}</div>`;
   noteEvents();
