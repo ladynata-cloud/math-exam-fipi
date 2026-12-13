@@ -12,6 +12,8 @@ on:
       - 'books/oge-live/**'
       - 'docs/book-archive/oge26-2-original/**'
       - 'tools/book-edition/live_entry_preflight.py'
+      - 'tools/book-edition/division_errata.py'
+      - 'docs/book-archive/oge26-2-originals/**'
       - 'oge/index.html'
       - 'index.html'
       - '.github/workflows/published-book-links.yml'
