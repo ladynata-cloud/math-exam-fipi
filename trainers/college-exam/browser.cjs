@@ -91,6 +91,32 @@ async function trialExam(a,b){
  await action(a,b,()=>a.locator('#learnBtn').click());
  assert.equal((await state(b)).mode,'learn');
 }
+// Variant A is available as a complete practice paper on both screens.
+async function modelExam(a,b){
+ await action(a,b,()=>a.locator('#examBtn').click());
+ await action(a,b,()=>a.locator('[data-act=newExam]').click());
+ await action(a,b,()=>a.locator('[data-exam-start="0"]').click());
+ assert.equal((await state(b)).exam.variant,0);
+ for(const [n,value] of [[2,'3/2'],[3,'60'],[9,'10'],[11,'-0,5'],[18,'√14'],[24,'-1']]){
+  await action(a,b,()=>pickTask(a,n-1));
+  assert.equal(await b.locator('#rule,.hint,.workline,.source-notes:visible,.feedback').count(),0);
+  assert.match(await b.locator('.eyebrow').first().innerText(),n<18?/модель/i:/адаптация/i);
+  await action(a,b,()=>a.locator('[data-edit]').first().fill(value));
+ }
+ await action(a,b,()=>a.locator('[data-act=finish]').click());
+ assert.equal(await b.locator('.score strong').first().innerText(),'6/24');
+ await action(a,b,()=>a.locator('[data-go="2"]').click());
+ await action(a,b,()=>a.locator('[data-act=reviewExam]').click());
+ assert.equal((await state(b)).variants[2],0);
+ assert.equal(await b.locator('.mathbox .radical>sup').innerText(),'4');
+ assert.deepEqual(await b.locator('.mathbox .radical>span sup').allTextContents(),['8','4','4']);
+ await action(a,b,()=>a.locator('[data-edit]').first().fill('4'));
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.match(await b.locator('#stepFeedback').innerText(),/показатель/);
+ await action(a,b,()=>a.locator('[data-edit]').first().fill('2'));
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.match(await b.locator('#stepFeedback').innerText(),/Верно/);
+}
 async function testRadical(page){
  await pickTask(page,17);
  await page.locator('[data-variant="0"]').click();
@@ -283,6 +309,7 @@ async function testMathLayout(page,origin,pathName){
  await onScreen(b,'.prompt');
  await testIntervals(a,b);
  await trialExam(a,b);
+ await modelExam(a,b);
  await teacher.locator('#boardControlToggle').click();await student.waitForFunction(()=>canWrite());
  if(!await b.locator('.navitem').nth(13).isVisible())await b.locator('#toggleNav').click();
  await action(b,a,()=>b.locator('.navitem').nth(13).click());
