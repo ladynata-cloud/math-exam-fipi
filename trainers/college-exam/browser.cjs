@@ -117,6 +117,80 @@ async function modelExam(a,b){
  await action(a,b,()=>a.locator('#checkStep').click());
  assert.match(await b.locator('#stepFeedback').innerText(),/Верно/);
 }
+// Practice and the printed sheet share one bank. The 3 exams keep their own answers.
+async function sharedPractice(a,b){
+ await action(a,b,()=>a.locator('#practiceBtn').click());
+ await action(a,b,()=>a.locator('#drillSelect').selectOption('20'));
+ assert.equal(await b.locator('#drillSelect').inputValue(),'20');
+ await action(a,b,()=>a.locator('[data-edit]').first().fill('314'));
+ await action(a,b,()=>a.locator('#checkStep').click());
+ assert.equal(await b.locator('#stepFeedback .bad').count(),1);
+ await action(a,b,()=>a.locator('[data-act=hint]').click());
+ assert.equal(await b.locator('.hint').count(),1);
+ await action(a,b,()=>a.locator('[data-sheet]').click());
+ assert.match(await b.locator('.paper-note').innerText(),/задача 7/);
+ await action(a,b,()=>pickTask(a,23));
+ assert.match(await b.locator('.mathbox').innerText(),/косинус/);
+ await action(a,b,()=>a.locator('.drill [data-drill]').click());
+ assert.equal(await b.locator('#drillSelect').inputValue(),'7');
+ await action(a,b,()=>pickTask(a,2));
+ assert.equal(await b.locator('#drillSelect').inputValue(),'20');
+ assert.equal(await b.locator('[data-edit]').first().inputValue(),'314');
+ assert.equal(await a.evaluate(()=>{
+  const snap=getBoardTrainerState();
+  return [{at:{0:21}},{at:{24:1}},{done:{'0:23':1}},{sheet:'yes'}].every(change=>
+   !CollegeExamBoard.validateState({...snap,practice:{...snap.practice,...change}}));
+ }),true);
+ await action(a,b,()=>a.locator('#learnBtn').click());
+ assert.equal((await state(b)).learn['2:0'].records[0].passed,true);
+}
+async function practiceChecks(page,origin,pathName){
+ await page.goto(origin+pathName);
+ const counts=await page.evaluate(()=>{
+  const normalize=q=>q.replace(/\s/g,'').replaceAll('−','-');
+  let total=0,steps=0;
+  if(drills.length!==24)throw Error('missing topic');
+  for(const [i,tasks] of drills.entries()){
+   const used=new Set(DATA[i].variants.map(t=>normalize(t.q)));
+   if(tasks.length!==20||DATA[i].variants.length!==3)throw Error('task count');
+   for(const [k,t] of tasks.entries()){
+    const label='№'+(i+1)+'.'+(k+1);
+    if(used.has(normalize(t.q))||!t.q||t.steps.length<3||/NaN|undefined|Infinity|\$\{/.test(JSON.stringify(t)))throw Error(label);
+    used.add(normalize(t.q));total++;
+    for(const s of t.steps){
+     if(!s.work||!s.q||!s.hint||!s.why||!s.fields.length)throw Error('incomplete '+label);
+     for(const f of s.fields)if(!matches(f,f.answer,'learn')||matches(f,'','learn')||matches(f,'not-a-number','learn'))throw Error('bad field '+label);
+     steps++;
+    }
+   }
+  }
+  return {total,steps};
+ });
+ assert.deepEqual(counts,{total:480,steps:3185});
+ await page.locator('#sheetBtn').click();
+ for(let i=0;i<24;i++){
+  await pickTask(page,i);
+  assert.equal(await page.evaluate(()=>getVariant()),9);
+  assert.equal(await page.evaluate(()=>document.querySelector('.mathbox').innerHTML===formatTaskMath(drills[S.index][6].q)),true);
+ }
+ await page.locator('.drill [data-drill]').click();
+ await page.locator('#drillSelect').selectOption('18');
+ await page.locator('[data-edit]').first().fill('313');
+ await page.reload();
+ assert.equal(await page.locator('#drillSelect').inputValue(),'18');
+ assert.equal(await page.locator('[data-edit]').first().inputValue(),'313');
+ const url=new URL(await page.locator('.board-link').getAttribute('href'),origin);
+ assert.equal(url.searchParams.get('trainer'),pathName+'?n=24&p=18');
+ await page.locator('#examBtn').click();
+ assert.equal(await page.locator('[data-exam-start]').count(),3);
+ await page.locator('#practiceBtn').click();
+ assert.equal(await page.locator('#drillSelect').inputValue(),'18');
+ await page.goto(origin+pathName+'?board=1&n=24&p=18');
+ assert.equal(await page.locator('#drillSelect').inputValue(),'18');
+ assert.equal(await page.locator('[data-edit]').first().inputValue(),'');
+ console.log('COLLEGE_PRACTICE_OK: 480 new exercises, 3185 steps, paper selection, reload, isolated board entry');
+}
+
 async function testRadical(page){
  await pickTask(page,17);
  await page.locator('[data-variant="0"]').click();
@@ -310,6 +384,7 @@ async function testMathLayout(page,origin,pathName){
  await testIntervals(a,b);
  await trialExam(a,b);
  await modelExam(a,b);
+ await sharedPractice(a,b);
  await teacher.locator('#boardControlToggle').click();await student.waitForFunction(()=>canWrite());
  if(!await b.locator('.navitem').nth(13).isVisible())await b.locator('#toggleNav').click();
  await action(b,a,()=>b.locator('.navitem').nth(13).click());
@@ -329,5 +404,7 @@ async function testMathLayout(page,origin,pathName){
  await testMathLayout(own,origin,pathName);
  await testSelection(own,origin,pathName,backend);
  await compactCheck(own,origin,pathName);
+ const practicePage=await browser.newPage();practicePage.on('pageerror',e=>errors.push(e.message));
+ await practiceChecks(practicePage,origin,pathName);await practicePage.close();
  assert.deepEqual(errors,[]);console.log('COLLEGE_EXAM_BOARD_OK: actual board, drafts, incorrect and correct checks, hints, fractions, variant return, handoff, late join, reload and separate personal storage');
 }finally{if(browser)await browser.close();if(child)child.kill();await new Promise(r=>site.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});

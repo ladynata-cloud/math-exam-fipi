@@ -1,4 +1,6 @@
 *.pdf
+!/trainers/college-exam/homework.pdf
+!/trainers/college-exam/practice.pdf
 !/ege-baza/inequality-match/homework/domashnyaya-rabota-ege18.pdf
 !/ege-baza/inequality-match/homework/shpargalki-ege18.pdf
 !/topics/sechenie-kuba/worksheet.pdf
