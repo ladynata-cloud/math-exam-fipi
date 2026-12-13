@@ -30,6 +30,8 @@ const {chromium}=require('playwright'),path=require('node:path'),{pathToFileURL}
      }
      click('#submit [type=submit]');overflow();
    }
+   const home=$('[data-mathexam-home-link]'),bb=home.getBoundingClientRect();
+   need(bb.left>=0&&bb.top>=0&&bb.right<=innerWidth+1&&bb.height>=44&&home.target==='_self','home link hit region');
    need($('.lead').offsetWidth>150,'start text width');
    for(const h of ['vectors','coordinates','methods','bank','bank/vectors','bank/coordinates','lab']){
      await go(h);

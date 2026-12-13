@@ -3,7 +3,7 @@ body{margin:0;background:#f7f8f5;color:var(--ink);font:17px/1.52 "Segoe UI",syst
 .wrap{width:min(1160px,94%);margin-inline:auto}a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:var(--rust)}
 header{background:var(--dark);color:white}header a{text-decoration:none;color:inherit}header a:hover{color:#ffce9f}
 .top,nav,.row,.actions,.tabs,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top{padding:13px 0;gap:26px}.logo{font-weight:760;font-size:20px;display:inline-flex;align-items:center;gap:8px;letter-spacing:-.6px}
+.top{padding:7px 0;gap:26px}.logo{min-height:46px;font-weight:760;font-size:20px;display:inline-flex;align-items:center;gap:8px;letter-spacing:-.6px}
 .back,#meter{font-size:15px;color:#d5eeea}#meter{margin-left:auto;font-weight:640}
 nav{border-top:1px solid #ffffff2b;gap:26px}nav a{font-size:16px;font-weight:560;padding:12px 0 11px;border-bottom:3px solid transparent;color:#d2e6e6}nav a[aria-current]{border-color:#ffb071;color:#fff}
 main{min-height:72vh;padding:28px 0 46px;overflow-wrap:anywhere}main:focus{outline:0}
@@ -62,7 +62,7 @@ footer.wrap{font-size:14px;color:var(--muted);border-top:1px solid var(--line);p
 [hidden]{display:none!important}
 @media(max-width:900px){.learn,.hero{grid-template-columns:1fr}.hero .intro{padding:6px}.paper{position:static}.paper .model{max-width:420px;margin:auto}.tilegrid{grid-template-columns:1fr 1fr}.tilegrid .track:last-child{grid-column:1/-1}.top{gap:14px}nav{gap:18px}}
 @media(max-width:620px){body{font-size:16px}.wrap{width:94%}main{padding:17px 0 26px}
-.logo{font-size:17px}.logo svg{width:25px}.top{padding:7px 0;justify-content:space-between;gap:6px}.back{font-size:13px}#meter{font-size:13px;margin:0}
+.logo{font-size:17px}.logo svg{width:25px}.top{padding:2px 0;justify-content:space-between;gap:6px}.back{font-size:13px}#meter{font-size:13px;margin:0}
 nav{gap:0;justify-content:space-between}nav a{font-size:13px;padding:9px 0 6px}nav a:first-child{display:none}.card,.hero{padding:14px;border-radius:17px}.home3d{padding:12px}.tilegrid{grid-template-columns:1fr}
 .hero .intro{padding:3px}.hero h1{font-size:31px}.hero p.lead,.lead,.statement{font-size:16px}.item{grid-template-columns:36px minmax(0,1fr);gap:7px 10px;padding:13px}.seq{width:36px;height:36px}.item .status{grid-column:2;text-align:left;font-size:14px}.item b{font-size:16px}
 .tabs{gap:5px;margin:10px 0 14px}.tabs a,.tabs button,.sm{font-size:14px;padding:7px 9px;min-height:39px}h2.section{margin-top:21px}.stats{gap:6px}.stats .card{padding:10px;font-size:13px}.stats b{font-size:22px}.field{gap:6px}.field input{padding:8px;font-size:16px}.learn{gap:10px}.model-tools button{padding:5px 10px}.actions{gap:7px}.actions button,.actions .btn{padding:10px 12px;font-size:16px}
