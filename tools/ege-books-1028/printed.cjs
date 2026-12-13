@@ -8,9 +8,12 @@ const registry = require('./printed-2027.json');
 const routes = [...new Set(Object.values(registry).flat())];
 
 function validate(root) {
-  for (const [group, count] of Object.entries({base:21, profile:19, practice:20, workshops:8, previous:119})) {
+  for (const [group, count] of Object.entries({base:21, profile:19, guidedSecond:7, practice:20, workshops:8, previous:119})) {
     assert.equal(new Set(registry[group]).size, count, group);
   }
+  registry.guidedSecond.forEach((route, i) => {
+    assert.equal(route, registry.profile[12 + i].replace('#lesson/', '#task/') + '-1/guided');
+  });
   for (const route of routes) {
     const u = new URL(route, 'https://mathexam.space/');
     assert.equal(u.origin, 'https://mathexam.space');
@@ -21,12 +24,17 @@ function validate(root) {
   return routes.length;
 }
 
-async function check(page, address) {
+async function check(page, address, revisit=false) {
   const u = new URL(address);
   const {pathname, hash, searchParams} = u;
   const at = selector => page.locator(selector).first();
   const text = selector => at(selector).innerText();
   const shown = selector => at(selector).waitFor({state:'visible'});
+  if (revisit) {
+    await page.goto(u.origin + pathname + hash);
+    await shown('#answerForm');
+    assert.equal(await at('#stepAnswerForm').isVisible(), false);
+  }
   const result = await page.goto(address, {waitUntil:'load'});
   assert(result && result.ok(), address);
   assert.equal(new URL(page.url()).origin, u.origin);
@@ -44,6 +52,7 @@ async function check(page, address) {
     const chapter = registry.base.indexOf(pathname + u.search + hash);
     if (chapter >= 0) assert.equal(+lesson.pos, chapter + 1);
     if (searchParams.get('guide') === 'steps') {
+      assert.equal(await at('#answerForm').isVisible(), false);
       if (await at('[data-construct=yes]').isVisible()) await at('[data-construct=yes]').click();
       await shown('#stepAnswerForm');
       await shown('#new');
@@ -56,6 +65,48 @@ async function check(page, address) {
       } else {
         await shown('#stepAnswerForm [data-stepanswer-choice]');
         action = 'choice';
+      }
+      if (chapter === 0 && revisit) {
+        await page.reload();
+        await shown('#stepAnswer');
+        assert.equal(await at('#stepAnswer').inputValue(), '1');
+        await at('#stepAnswer').fill('210');
+        await at('#stepAnswerForm [type=submit]').click();
+        assert.match(await text('#taskStepsBody h2'), /^Шаг 2 из 2$/iu);
+        await at('#stepAnswer').fill('79');
+        await at('#returnToAnswer').click();
+        assert.match(await text('#startSteps'), /шага 2/);
+        await page.reload();
+        await shown('#stepAnswer');
+        assert.equal(await at('#stepAnswer').inputValue(), '79');
+        await at('#new').click();
+        await at('#bookStay').click();
+        assert.equal(await at('#stepAnswer').inputValue(), '79');
+        await at('#new').click();
+        await at('#bookReplace').click();
+        await shown('#answerForm');
+        assert.equal(new URL(page.url()).searchParams.has('guide'), false);
+        await page.reload();
+        await shown('#answerForm');
+        await at('#answer').fill('55');
+        await page.goto(address);
+        await shown('#answer');
+        assert.equal(await at('#answer').inputValue(), '55');
+        assert.equal(await at('#stepAnswer').isVisible(), false);
+        assert.equal(await page.evaluate(id => window.PathCourse.state().lessons[id].help, id), false);
+        await shown('#bookResumeInfo');
+        await at('#startSteps').click();
+        await shown('#stepAnswer');
+        await at('#returnToAnswer').click();
+        assert.equal(await at('#answer').inputValue(), '55');
+        assert.equal(await page.evaluate(id => window.PathCourse.state().lessons[id].help, id), true);
+        await at('#answer').fill('720');
+        await at('#answerForm [type=submit]').click();
+        await shown('#feedback.good');
+        await page.reload();
+        await shown('#feedback.good');
+        assert.equal(await at('#answerForm').isVisible(), false);
+        assert.equal(await at('#bookResumeInfo').isVisible(), false);
       }
     }
   } else if (pathname === '/ege-profil/start/index.html' && hash.startsWith('#lesson/')) {
@@ -103,6 +154,28 @@ async function check(page, address) {
     await at('#beginSteps').click();
     await shown('#question');
     action = 'method+step';
+  } else if (registry.guidedSecond.includes(pathname + hash)) {
+    const i = registry.guidedSecond.indexOf(pathname + hash);
+    const expected = ['1/6','5','4','240','13','0','1'][i];
+    await shown('#step-answer');
+    assert((await text('main > .eyebrow')).replace(/\s/g, '').startsWith('№' + (13+i) + '·'));
+    assert.match(await text('#step-form .eyebrow'), /^Шаг 1 из [1-9]\d*$/iu);
+    await at('#step-answer').fill('987654321');
+    await at('#step-form [type=submit]').click();
+    await shown(i === 6 ? '#number-step-error' : '#feedback.error');
+    await at('#step-answer').fill(expected);
+    await at('#step-hint').click();
+    await shown('.work .hint');
+    await page.reload();
+    await shown('#step-answer');
+    assert.equal(await at('#step-answer').inputValue(), expected);
+    await at('#step-form [type=submit]').click();
+    await shown('#feedback.ok');
+    assert.match(await text('#step-form .eyebrow'), /^Шаг 2 из [1-9]\d*$/iu);
+    await page.reload();
+    await shown('#step-answer');
+    assert.match(await text('#step-form .eyebrow'), /^Шаг 2 из [1-9]\d*$/iu);
+    action = 'guided+draft+resume';
   } else if (pathname === '/ege-profil/part-two/index.html' && hash.startsWith('#lesson/')) {
     const id = hash.slice(8);
     await shown('a[href^="#task/' + id + '-"][href$="/guided"]');
@@ -163,10 +236,11 @@ async function run(browser, origin) {
   validate(path.resolve(__dirname, '../..'));
   const failed = [];
   for (const width of [360,1280]) {
-    const pending = routes.slice();
+    const pending = [...routes.map(route=>({route,revisit:false})),
+      ...registry.base.map(route=>({route,revisit:true}))];
     async function worker() {
       while (pending.length) {
-        const route = pending.shift();
+        const {route,revisit} = pending.shift();
         const ctx = await browser.newContext({viewport:{width,height:800}, reducedMotion:'reduce', serviceWorkers:'block'});
         try {
           await ctx.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
@@ -174,11 +248,11 @@ async function run(browser, origin) {
           page.setDefaultTimeout(5000);
           const errors = [];
           page.on('pageerror', e => errors.push(e.message));
-          const observed = await check(page, origin + route);
+          const observed = await check(page, origin + route, revisit);
           assert.deepEqual(errors, []);
-          console.log('EGE_PRINTED_ROUTE', JSON.stringify({width, route, ...observed}));
+          console.log(revisit ? 'EGE_REPEAT_ROUTE' : 'EGE_PRINTED_ROUTE', JSON.stringify({width, route, ...observed}));
         } catch (error) {
-          failed.push({width, route, error:error.message.slice(0,450)});
+          failed.push({width, route, revisit, error:error.message.slice(0,450)});
           console.error('EGE_PRINTED_FAILURE', JSON.stringify(failed.at(-1)));
         } finally {
           await ctx.close();
@@ -188,7 +262,7 @@ async function run(browser, origin) {
     await Promise.all([worker(), worker()]);
   }
   assert.deepEqual(failed, []);
-  console.log('EGE_PRINTED_ROUTES_OK', routes.length, 'at 360 and 1280');
+  console.log('EGE_PRINTED_ROUTES_OK', routes.length, '+', registry.base.length, 'repeat visits at 360 and 1280');
 }
 module.exports = run;
 if (require.main === module) console.log('EGE_PRINTED_PATHS_OK', validate(path.resolve(__dirname, '../..')));
