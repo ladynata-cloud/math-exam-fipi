@@ -129,3 +129,24 @@ footer span{margin-left:auto}
 @media(max-width:600px){.keypad{gap:3px}.keypad button{min-width:0;flex:1;padding:5px 0}.keypad{width:100%}}
 .question .condition{text-wrap:pretty}
 .power{display:inline-block;white-space:nowrap}
+.first18{max-width:880px}
+.launch18{padding:24px 26px}
+.launch18 label{font-size:20px}
+.launch18 .muted{margin:4px 0 12px}
+#plan{min-height:96px}
+.explore18{margin:8px 0 12px}
+.explore18 button{color:var(--teal);border-color:#96bab3;background:#f9fffd}
+.explore18 button:hover{background:var(--mint)}
+.plan18{margin:10px 0 15px}
+.plan18 .pre{padding:12px 15px;background:var(--paper);border-radius:10px}
+.result .box summary{font-size:18px}
+.result label{align-items:flex-start}
+.result label:has(input:checked){color:var(--teal)}
+@media(max-width:600px){
+ .launch18{padding:15px}
+ .launch18 .actions{align-items:stretch}
+ .launch18 .actions>*{flex:1 1 160px}
+ .explore18 button{font-size:14px;padding:8px 10px}
+ .keypad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .keypad button{min-height:39px}
+}

@@ -28,36 +28,140 @@ function text(s,max=512){return typeof s==='string'?s.slice(0,max):'';}
 const day=86400000;
 function stats(t){
  const r=get('result.'+t.id)||{};
- return {guided:limit(r.guided),exam:limit(r.exam),retry:r.retry===true,due:limit(r.due,9e15),err:limit(r.err,t.steps.length+1),mistake:text(r.mistake,350)};
+ return {guided:limit(r.guided),exam:limit(r.exam),reflected:r.reflected===true,retry:r.retry===true,due:limit(r.due,9e15),err:limit(r.err,t.steps.length+1),mistake:text(r.mistake,350)};
 }
 function saveResult(t,patch){set('result.'+t.id,{...stats(t),...patch});counter();}
 const due=t=>{const r=stats(t);return r.retry||r.due>0&&r.due<=Date.now();};
 function status(t){
  const r=stats(t);
  if(due(t))return r.retry?'Разобрать ещё раз':'Пора повторить';
- if(r.exam)return 'Ответ без подсказок ✓';
- if(r.guided)return 'Пройдены шаги ✓';
+ if(r.exam||r.guided)return [r.guided?'Шаги ✓':'',r.exam?'Итоговый ответ ✓':'',r.reflected?'Самопроверка ✓':''].filter(Boolean).join(' · ');
  return get('work.'+t.id)||get('exam.'+t.id)?'Продолжить':'Начать';
 }
 function readDraft(t,exam){
  const r=get((exam?'exam.':'work.')+t.id)||{};
- return {i:exam?0:limit(r.i,t.steps.length-1),done:r.done===true,help:r.help===true,
+ return {plan:text(r.plan,1400),signal:r.signal===true,
+  begun:r.begun===true||limit(r.i,t.steps.length-1)>0||r.checked===true||r.shown===true||r.hint===1||limit(r.tries)>0||Boolean(text(r.value)),
+  i:exam?0:limit(r.i,t.steps.length-1),done:r.done===true,help:r.help===true,
   hint:limit(r.hint,2),errors:limit(r.errors),tries:limit(r.tries),value:text(r.value),note:text(r.note,6000),
-  flags:Array.from({length:4},(_,i)=>r.flags?.[i]===true),checked:r.checked===true,shown:r.shown===true};
+  criteria:2,flags:Array.from({length:4},(_,i)=>r.criteria===2&&r.flags?.[i]===true),checked:r.checked===true,shown:r.shown===true};
 }
 function link(t,exam=false){return '#'+(exam?'solo/':'')+t.id;}
 function btn(href,label,primary=false){return `<a class="btn${primary?' primary':''}" href="${href}">${escape(label)}</a>`;}
 function steps(t,n){return `<ol class="lines">${t.steps.slice(0,n).map(s=>`<li><div>${math(s[3])}</div></li>`).join('')}</ol>`;}
 function repeatLink(t,exam){return '#redo/'+(exam?'solo/':'')+t.id;}
+// Первая связь ведёт к близкой задаче, вторая меняет условие или представление.
+// Вопросы появляются только на этапе сверки собственной записи.
+const coaching={
+ start:['fold geo8','Почему при нулевом уровне нельзя удваивать число корней?','Какая пара сливается в один корень и когда?'],
+ fold:['start abs2','В каком случае обе ветви задают одно и то же уравнение?','Когда оба значения x² различны и строго положительны?'],
+ cubic:['fun6 fun11','На каких трёх промежутках функция строго монотонна?','Почему на уровне экстремума корней два?'],
+ alg1:['alg2 geo3','При каких a коэффициент при x равен нулю?','Почему из двух вырожденных случаев подходит один?'],
+ alg2:['alg1 alg11','Проверено ли исходное уравнение без квадратного члена?','Когда можно требовать нулевой дискриминант?'],
+ alg3:['alg4 fun8','Как записаны сумма и произведение корней t и 2t?','Проверены ли обе пары положительных корней?'],
+ alg4:['alg11 sides','Почему ось параболы должна быть внутри интервала?','Почему знаков на концах недостаточно без условия на дискриминант?'],
+ alg5:['geo4 cross','Когда вычитание даёт тождество?','Подставлен ли общий кандидат в оба уравнения?'],
+ alg6:['q5 cross','Какие два запрета сохраняются после сокращения?','Почему исключается ровно один кандидат?'],
+ alg7:['geo8 alg9','Сколько x дают положительное, нулевое и отрицательное t?','Может ли совпавший положительный корень t дать два x?'],
+ alg8:['cross alg5','Проверено ли разложение умножением?','Когда корни разных ветвей совпадают?'],
+ alg9:['alg7 fun8','Почему при делении на x² не теряется корень?','Как исключены уровни t = ±2 и восстановлены оба знака a?'],
+ alg10:['abs2 abs11','Сколько прообразов имеют вершина и значения на концах отрезка?','Когда два уровня совпадут?'],
+ alg11:['alg4 sides','Проверено ли вырождение при a = −1?','Как учтены корень на границе и двойной корень внутри?'],
+ abs1:['abs10 abs2','На каком отрезке сумма постоянна?','Почему при большей сумме есть ровно одна точка с каждой стороны?'],
+ abs2:['alg10 abs11','Как несимметричные концы ограничивают возврат от t к x?','Почему верхняя граница включена?'],
+ abs3:['geo1 abs1','Может ли целое звено лежать на прямой?','Почему корень в точке излома не даёт три разных решения?'],
+ abs4:['fun5 alg11','Почему каждому допустимому t соответствует ровно один x?','Чем различаются уровни вершины и начала луча?'],
+ abs5:['abs1 abs8','Какие концы имеет область определения и когда она пуста?','Почему максимум достигается один раз, а минимум дважды при ненулевой длине?'],
+ abs6:['geo6 q1','Почему знаменатель после умножения на сопряжённое положителен?','Как доказаны непустота и отсутствие решений за правой границей?'],
+ abs7:['fun10 abs10','Где среди целых x два самых низких уровня?','Почему второй уровень исключён?'],
+ abs8:['geo6 geo9','В каком случае обе оценки становятся равенствами?','Учтены ли оба знака x и проверены ли соответствующие a?'],
+ abs9:['alg6 fun7','Какой корень теряется при делении на x − 1?','Как знак исходной правой части ограничивает a на каждой ветви?'],
+ abs10:['fun10 q6','Почему после снятия корней нужны модули?','Когда пятое число уже входит, а шестое ещё нет?'],
+ abs11:['fun11 alg10','При каком t два значения x сливаются?','Когда можно складывать числа прообразов двух уровней?'],
+ geo1:['abs3 geo2','Проверена ли вершина обоих лучей?','Что происходит при параллельности прямой одному из лучей?'],
+ geo2:['geo11 geo6','Почему единственность означает касание?','Почему при раскрытии модуля нужны оба знака?'],
+ geo3:['alg1 geo4','Когда исключение переменной перестаёт определять y?','Предъявлена ли точка внутри круга для каждого особого значения?'],
+ geo4:['alg5 geo10','Что происходит при совпадении центров?','Учтён ли нулевой радиус второй окружности?'],
+ geo5:['geo11 geo10','Какая часть стороны лежит в первой четверти?','Почему точки на осях нельзя умножать на четыре?'],
+ geo6:['abs8 q1','Как различены достигаемая и недостижимая границы?','Почему все промежуточные значения получаются при x > 0?'],
+ geo10:['geo5 geo8','Почему из равенства для u следует a > 0?','Сколько пар дают внутреннее значение u и крайнее значение u = 5?'],
+ geo7:['geo8 start','Почему единственная пара лежит на диагонали?','Как показано наличие других пар для лишнего кандидата?'],
+ geo8:['start alg7','Почему при трёх парах обязателен x = 0?','Какие значения y допустимы у каждого из двух кандидатов?'],
+ geo9:['abs8 fun6','Как доказана достижимость минимума на заданном луче?','Почему с каждой стороны от минимума имеется не более одного корня?'],
+ geo11:['geo5 geo2','Почему основание перпендикуляра находится на самой стороне?','Как исключён двойной счёт вершин при a = 0 и что меняется при касании?'],
+ fun1:['abs4 q1','Какие ограничения дают оба логарифма?','Почему нулевой уровень произведения не достигается?'],
+ fun2:['alg7 fun5','Какая часть прямой доступна для t = 2ˣ?','Когда два положительных значения t совпадут?'],
+ fun3:['fun9 q2','Как меняется знак неравенства при основании меньше единицы?','Почему на двух ветвях нужны разные концы отрезка?'],
+ fun4:['fun9 alg10','Сколько точек при sin x = 0 на замкнутом отрезке?','Как учтены крайние уровни синуса и совпадение корней?'],
+ fun5:['q9 q1','Почему значение при t = 0 может равняться нулю?','Когда минимум достигается внутри луча?'],
+ fun6:['cubic fun11','Почему каждую точку экстремума нужно считать один раз?','Как исключённый правый конец меняет число решений?'],
+ fun7:['q9 abs9','Почему внутренняя точка равенства должна быть точкой минимума?','Доказано ли неравенство на всём луче после нахождения a?'],
+ fun8:['alg4 alg9','Почему равенство значений функции влечёт равенство аргументов?','Почему два положительных корня должны разделяться единицей?'],
+ fun9:['fun4 fun3','При каком уровне основание равно единице?','Сколько углов даёт каждый допустимый уровень на полуинтервале?'],
+ fun10:['q6 abs10','Почему длина отрезка не определяет число целых точек однозначно?','Когда первое целое меняется и как проверена граница?'],
+ fun11:['abs11 cubic','Какие значения число прообразов принимает на крайних уровнях?','Почему два уровня с двумя корнями каждый невозможны?'],
+ q1:['fun5 geo6','Входит ли вершина параболы в область поиска?','Показано ли, что каждый допустимый уровень даёт хотя бы одно решение?'],
+ q2:['fun3 q9','Почему достаточно проверить два конца отрезка?','Почему нужны оба ограничения одновременно?'],
+ q3:['alg2 q9','При каком x исчезает старший член по a?','Для каких x новая переменная пробегает всю числовую прямую?'],
+ q4:['q5 q7','В какой из двух лучей может целиком попасть отрезок?','Почему в одном случае граница включена, а в другом исключена?'],
+ q5:['alg6 q4','Почему важны только нули знаменателя на заданном отрезке?','Как проверены обе половины отрезка и точка x = 0?'],
+ q6:['fun10 abs10','Почему отражение сохраняет число целых решений?','Что происходит с концами интервала при целом и полуцелом |a|?'],
+ q7:['q4 length','Когда второй отрезок вырождается в точку?','Как разобраны оба внешних касания невырожденных отрезков?'],
+ q8:['q4 q10','Почему объединение запрещённых высот не имеет пропусков по каждую сторону от 4?','Как отдельно проверена высота пересечения?'],
+ q9:['fun5 q10','Как положение вершины определяет точку минимума?','Почему равенство в минимуме не подходит?'],
+ q10:['q9 q8','Почему для разных b можно брать разные x?','Как непрерывность связывает условия на минимум и максимум со всеми b?'],
+ length:['q7 abs10','Почему можно возвести обе части в квадрат?','Как модуль разности границ учитывает оба их порядка?'],
+ sides:['alg11 alg4','Что при исчезновении квадратного члена?','Почему знак в точке −3 нужно сравнивать со знаком старшего коэффициента?'],
+ cross:['alg6 alg8','Когда первая ветвь допустима по области определения логарифма?','Когда два найденных корня совпадают и как учтены концы отрезка?']
+};
+// Пара альтернатив с указанием, где каждый из путей экономит работу.
+const compare={
+ start:'Разбор уровней объясняет каждое число корней. Симметрия быстрее, если требуется нечётное число.',
+ alg4:'Знаки на концах видны на рисунке. Виет заменяет рисунок условиями на корни и их расстояния до правой границы.',
+ alg9:'Знак в точке 2 избавляет от радикала. Явная формула позволяет проверить, что происходит с меньшим корнем.',
+ alg11:'Знаки на концах дают короткий разбор. Выражение a через x даёт число корней для каждого уровня.',
+ abs5:'Квадрат суммы показывает рост и убывание. Замена двумя корнями сводит подсчёт к перестановкам пары.',
+ abs8:'Скалярное произведение подсказывает оценку. Сумма квадратов показывает все условия равенства сразу.',
+ geo2:'Расстояние даёт условие касания. Тождество сводит проверку единственности к нулю квадрата.',
+ geo5:'Рисунок объясняет совпадение вершин. По Виету удобно проверить положительность и различность координат.',
+ geo7:'Сумма и произведение находят все лишние пары. Чтобы опровергнуть единственность, достаточно одной такой пары.',
+ geo8:'Симметрия быстро сужает круг кандидатов. Замена t = x² проверяет необходимое число неотрицательных корней.',
+ geo9:'Вторая производная устанавливает выпуклость. Сравнение положительных дробей определяет знак первой производной напрямую.',
+ geo11:'Расстояние объясняет касание. Квадратное уравнение помогает проверить, куда относительно концов стороны попали пересечения.',
+ fun8:'Знаки в точках 0, 1 и 2 дают короткую проверку. Больший корень в роли переменной объясняет диапазон параметра.',
+ fun11:'Подсчёт по парам уровней сокращает перебор. В таблице по a видны все граничные случаи и число корней на каждом участке.',
+ q3:'Выделение квадрата показывает, где достигается минимум. Дискриминант даёт тот же критерий без поиска точки минимума.',
+ q5:'Монотонность на полуотрезке даёт запрещённые значения. Минимум параболы позволяет обойтись без производной.',
+ q6:'Дробная часть показывает, когда число точек меняется. Первое целое позволяет обойтись без разбиения по дробной части.',
+ q8:'Средняя линия доказывает покрытие целых промежутков. Смена знака быстрее находит единственную допустимую высоту между ними.',
+ q9:'Проекция вершины на отрезок даёт минимум. Сравнение двух отрезков объясняет, почему равенство запрещено.',
+ q10:'Минимум и максимум дают общий алгоритм. Если значения на концах охватывают весь нужный диапазон, достаточно непрерывности.',
+ sides:'Знак в точке даёт геометрический критерий. Сдвиг начала координат сводит его к знаку произведения корней.'
+};
+function explore(t){
+ return '<div class="actions explore18">'+
+  (t?.id==='geo11'?'<button type="button" data-romb18>Опыт с ромбом</button>':'')+
+  '<button type="button" data-transfer18="'+(t?.id||'')+'">Незнакомые задачи</button></div>';
+}
+main.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-transfer18],button[data-romb18]');
+ if(!b)return;
+ const romb=b.hasAttribute('data-romb18'),id=b.dataset.transfer18;
+ if(romb&&globalThis.MathRomb?.open)return globalThis.MathRomb.open();
+ if(!romb&&globalThis.MathTransfer?.open)return id?globalThis.MathTransfer.open(18,id):globalThis.MathTransfer.open(18);
+ let warning=$('extraWarning');
+ if(!warning){warning=document.createElement('p');warning.id='extraWarning';warning.setAttribute('role','status');b.parentElement.after(warning);}
+ warning.textContent='Этот раздел не загрузился. Обнови страницу или продолжай текущую задачу.';
+});
 function card(t,review=false){
  const r=stats(t);
  return `<a class="card" href="${review?repeatLink(t,!r.retry):link(t)}"><span class="tag">${idx(t)} · ${levels[t.level]}</span>
- <h3>${math(t.title)}</h3><p class="muted">${math(t.method)}</p>
+ <h3>${math(groups[t.group])}</h3><p class="muted">${math(t.problem)}</p>
  ${review&&r.retry&&r.mistake?`<p>Вернись к шагу ${r.err||'с ответом'}. ${escape(r.mistake)}</p>`:''}
  <span class="status">${status(t)} →</span></a>`;
 }
 function catalog(group=''){
- main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><h1>Все задачи</h1>
+ main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><div class="row"><h1>Все задачи</h1>${explore()}</div>
  <p>Выбери тему или найди нужное условие. В каждой задаче можно переключиться на самостоятельную работу.</p>
  <div class="filters"><select id="group" aria-label="Раздел"><option value="">Все разделы</option>${Object.entries(groups).map(([id,name])=>`<option value="${id}" ${id===group?'selected':''}>${name}</option>`).join('')}</select>
  <select id="level" aria-label="Уровень"><option value="0">Все уровни</option>${levels.map((name,i)=>i?`<option value="${i}">${name}</option>`:'').join('')}</select>
@@ -76,8 +180,8 @@ function catalog(group=''){
 function review(){
  const guided=tasks.filter(t=>stats(t).guided),solo=tasks.filter(t=>stats(t).exam);
  const queue=tasks.filter(due),later=tasks.filter(t=>!due(t)&&stats(t).due).sort((a,b)=>stats(a).due-stats(b).due);
- main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><h1>Что повторить</h1>
- <p>С опорой пройдено ${guided.length} из ${tasks.length}. Без подсказок дан верный ответ в ${solo.length} из ${tasks.length} задач. Одна задача может попасть в обе группы.</p>
+ main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><div class="row"><h1>Что повторить</h1>${explore()}</div>
+ <p>С опорой пройдено ${guided.length} из ${tasks.length}. В самостоятельном режиме дан верный ответ в ${solo.length} из ${tasks.length} задач. Самопроверка записи — ${tasks.filter(t=>stats(t).reflected).length} из ${tasks.length}. Эти отметки могут пересекаться.</p>
  <p class="muted">После ошибки вернись к трудному шагу. После разбора проверь себя через день, после верного самостоятельного ответа — через три дня. Письменное решение проверяется отдельно.</p>
  ${queue.length?`<div class="cards">${queue.map(t=>card(t,true)).join('')}</div>`:`<div class="result"><h2>Сейчас нет задач для повторения</h2>${btn(link(tasks.find(t=>!stats(t).exam)||tasks[0],true),'Попробовать самостоятельно',true)}</div>`}
  ${later.length?`<div class="result"><h2>Дальше по плану</h2>${later.map(t=>`<p><a href="${repeatLink(t,true)}">${new Date(stats(t).due).toLocaleDateString('ru-RU')} · ${escape(t.title)}</a></p>`).join('')}</div>`:''}`;
@@ -96,7 +200,7 @@ const methods=[
  ['Нужны целые решения','Отметь целые точки и следи, в какой момент каждая входит в множество и когда покидает его.','abs7 abs10 q6 fun10']
 ];
 function atlas(){
- main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><h1>Как выбрать метод</h1>
+ main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><div class="row"><h1>Как выбрать метод</h1>${explore()}</div>
  <p>Что бросается в глаза в условии? Раскрой подходящую строку и попробуй применить приём.</p>
  <div class="methods">${methods.map(([name,idea,ids])=>`<details class="paper"><summary>${escape(name)}</summary><p>${escape(idea)}</p>${ids.split(' ').map(id=>{
  const t=idMap.get(id);return `<div class="row"><p><strong>${math(t.method)}</strong><br>${math(t.signal)}</p>${btn(link(t),`Задача ${idx(t)} →`)}</div>`;
@@ -133,9 +237,59 @@ function exercise(t,exam,repeat){
  const key=(exam?'exam.':'work.')+t.id;
  let d=readDraft(t,exam);
  const save=()=>set(key,d);
- if(repeat&&d.done){d={...d,i:0,checked:false,shown:false,errors:0,tries:0,value:'',done:false,help:false,hint:0,flags:[],note:''};save();}
+ function restart(){
+  // Ученик может вернуться к предыдущей записи, даже если повтор начат по расписанию.
+  if(d.plan||d.note)set('previous.'+key,{plan:d.plan,note:d.note});
+  d={...d,plan:'',signal:false,begun:false,i:0,checked:false,shown:false,errors:0,tries:0,value:'',done:false,help:false,hint:0,flags:[],note:''};
+  save();
+ }
+ if(repeat&&d.done)restart();
  const seq=tasks.indexOf(t),ts=t.steps;
- const other=tasks.find((u,i)=>i>seq&&u.group===t.group)||tasks.find(u=>u.group===t.group&&u!==t);
+ function moves(){
+  return `<div class="actions" id="move">
+   ${seq?btn(link(tasks[seq-1],exam),'← Назад'):''}
+   ${btn('#map'+(exam?'':'/'+t.group),exam?'Все задачи':groups[t.group])}
+   ${seq<tasks.length-1?btn(link(tasks[seq+1],exam),'Следующая →'):''}</div>`;
+ }
+ function firstMove(){
+  main.innerHTML=`<div class="row topic"><div><p class="kicker">ЕГЭ профиль · №18 · ${idx(t)} / ${tasks.length}</p>
+    <h1>С чего начнёшь?</h1></div>${explore(t)}</div>
+   <div class="paper first18">
+    <div class="question"><p class="condition">${math(t.problem)}</p></div>
+    <div class="launch18">
+     <label for="plan"><strong>Мой первый ход</strong></label>
+     <p class="muted">Что проверишь первым и почему? Запиши здесь или в тетради.</p>
+     <textarea id="plan" maxlength="1400" rows="2" placeholder="Моя идея…">${escape(d.plan)}</textarea>
+     <div class="actions">
+      <a class="btn primary" id="tryAlone" href="${link(t,true)}">Решить самостоятельно</a>
+      <button id="beginSteps">Перейти к шагам</button>
+      <button class="flat" id="methodHint" aria-expanded="${d.signal}" aria-controls="signal18">Нужна идея</button>
+     </div>
+     <div id="signal18" class="notice ok" role="status" hidden></div>
+    </div>
+   </div>${moves()}`;
+  $('plan').oninput=()=>{d.plan=$('plan').value;save();};
+  function signal(){
+   $('signal18').hidden=!d.signal;
+   $('signal18').innerHTML=d.signal?`<strong>${math(t.method)}</strong>${math(t.signal)}`:'';
+   $('methodHint').setAttribute('aria-expanded',String(d.signal));
+   $('methodHint').textContent=d.signal?'Скрыть подсказку':'Нужна идея';
+  }
+  signal();
+  $('methodHint').onclick=()=>{d.signal=!d.signal;d.help=true;save();signal();};
+  $('tryAlone').onclick=()=>{
+   const solo=readDraft(t,true);
+   if(!solo.done&&d.plan)set('exam.'+t.id,{...solo,plan:d.plan});
+  };
+  $('beginSteps').onclick=()=>{
+   d.plan=$('plan').value;d.begun=true;save();wrap();
+   main.focus({preventScroll:true});window.scrollTo(0,0);
+  };
+ }
+ function planLine(){
+  const p=d.plan;
+  return p?`<details class="plan18"><summary>Мой первый ход</summary><p class="pre">${escape(p)}</p></details>`:'';
+ }
  function title(){
   return `<div class="row topic"><div><div class="kicker">ЕГЭ профиль · №18 · ${idx(t)} / ${tasks.length}</div>
    <h1>${exam?'Самостоятельная работа':math(t.title)}</h1></div>
@@ -143,24 +297,25 @@ function exercise(t,exam,repeat){
    ${!exam&&['start','fold','cubic','geo2','geo5','geo8','length'].includes(t.id)?'<a class="btn" href="#plot" id="see">К графику ↓</a>':''}</div></div>`;
  }
  function note(){
-  return `<label for="note"><strong>Моё обоснование</strong></label>
+  return `${planLine()}<label for="note"><strong>Моё обоснование</strong></label>
   <textarea id="note" maxlength="6000" placeholder="Можно писать здесь или в тетради.">${escape(d.note)}</textarea>`;
  }
  function noteEvents(){if($('note'))$('note').oninput=()=>{d.note=$('note').value;save();};}
  function wrap(){
+  if(d.done){finish();return;}
+  if(!exam&&!d.begun){firstMove();return;}
   main.innerHTML=title()+`<div class="split"><div class="paper"><div class="question"><p class="condition">${math(t.problem)}</p></div><div id="step"></div></div>
    <aside class="side" aria-label="Материалы задачи">${exam?note()+`<p class="muted">Сначала запиши решение. Программа проверит только итоговый ответ. После этого сравни обоснование с образцом.</p>`:
    `<div id="plot" tabindex="-1"></div>
    <details id="why"><summary>Как выбрать метод</summary><h3>${math(t.method)}</h3><p>${math(t.signal)}</p></details>
    <details id="history"><summary>Уже доказано</summary><div id="past"></div></details>
-   <details><summary>Черновик</summary>${note()}</details>`}</aside></div><div class="actions" id="move">
-   ${seq?btn(link(tasks[seq-1],exam),'← Назад'):''}
-   ${btn('#map'+(exam?'':'/'+t.group),exam?'Все задачи':groups[t.group])}
-   ${seq<tasks.length-1?btn(link(tasks[seq+1],exam),'Следующая →'):''}</div>`;
+   <details><summary>Черновик</summary>${note()}</details>`}</aside></div>${moves()}${explore(t)}`;
   if(!exam){
    const graph=mountPlot($('plot'),t.id);
    if($('see'))$('see').onclick=e=>{e.preventDefault();$('plot').focus();$('plot').scrollIntoView({block:'center'});};
-   $('why').open=!graph;
+   const why=$('why');
+   why.open=d.signal;
+   why.ontoggle=()=>{if(!why.isConnected)return;d.signal=why.open;if(d.signal)d.help=true;save();};
    $('history').open=!graph||d.i>0;
   }
   noteEvents();
@@ -170,7 +325,6 @@ function exercise(t,exam,repeat){
   return (t.id==='q6'&&(exam||d.i===ts.length-1)?'|a| ∈ ':'')+s[1];
  }
  function renderStep(){
-  if(d.done){finish();return;}
   const s=exam?[t.id==='q6'?'Запиши подходящие значения |a| или полное множество значений a.':`Введи все подходящие значения ${v(t)}.`,t.answer]:ts[d.i];
   const pick=s.length===7;
   if(!exam){
@@ -178,7 +332,7 @@ function exercise(t,exam,repeat){
    $('past').innerHTML=steps(t,d.i);
   }
   const prompt=exam?'Ответ без подсказок':`Шаг ${d.i+1} из ${ts.length}`;
-  const keyboard='−/;()[]{}∞∪'.split('').map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
+  const keyboard='−/;()[]{}∞∪|'.split('').map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
   const pickOrder=[[1,4,6],[4,6,1],[6,1,4],[4,1,6],[1,6,4],[6,4,1]][(seq*7+d.i*5+3)%6];
   $('step').innerHTML=`<div class="meta"><span class="tag">${prompt}</span>${exam?'':`<span>· ${levels[t.level]}</span>`}</div>
   <div class="progress">${(exam?[s]:ts).map((_,i)=>`<i class="${i<d.i?'past':i===d.i?'now':''}"></i>`).join('')}</div>
@@ -193,7 +347,7 @@ function exercise(t,exam,repeat){
   }else{
    box.innerHTML=`<form id="entry"><input id="answer" type="text" aria-labelledby="question" autocomplete="off" maxlength="512" spellcheck="false" placeholder="Твой ответ" value="${escape(d.value)}">
     <div class="keypad" aria-label="Символы для записи ответа">${keyboard}</div>
-    <details><summary class="muted">Как записать ответ</summary><p class="muted">Дробь можно ввести как 1/2 или 0,5. Для отдельных чисел используй {−2;1}, для промежутка (−∞;3]. Объединение обозначай ∪ или U. Можно писать 1 &lt; a ≤ 3. Вычисли выражение до ввода.</p></details>
+    <details><summary class="muted">Как записать ответ</summary><p class="muted">Дробь можно ввести как 1/2 или 0,5. Для отдельных чисел используй {−2;1}, для промежутка (−∞;3]. Объединение обозначай ∪ или U. Можно писать 1 &lt; a ≤ 3 или |a| &lt; 2. Вычисли выражение до ввода.</p></details>
     <div class="actions"><button class="primary" type="submit">Проверить${exam?' ответ':''}</button>${exam?'':'<button type="button" class="flat" id="hint">Подсказка</button>'}</div></form>`;
    const input=$('answer');
    input.oninput=()=>{d.value=input.value;save();};
@@ -219,17 +373,21 @@ function exercise(t,exam,repeat){
    if(!raw.trim()){say('Ответ пока пуст','Введи число или множество.');return;}
    const final=exam||d.i===ts.length-1;
    const wrongVariable=final&&
-    (v(t)==='x'?/[aytbkа]/i:v(t)==='|a|'?/[xytkх]/i:/[xytbkх]/i).test(raw.replace(/infinity|inf|бесконечность/gi,''));
-   const expanded=final&&t.id==='q6'&&sameAnswer(raw,'{-4} ∪ [-7/2;-3) ∪ (-3;-5/2) ∪ (5/2;3) ∪ (3;7/2] ∪ {4}');
-   if(pick?raw===s[1]:!wrongVariable&&(sameAnswer(raw,expected(s))||expanded)){
+    (v(t)==='x'?/[aytbkа]/i:v(t)==='|a|'?/[xytkх]/i:/[xytbkх]/i).test(raw.replace(/infinity|inf|бесконечность|sqrt/gi,''));
+   if(pick?raw===s[1]:!wrongVariable&&sameAnswer(raw,expected(s))){
     d.checked=true;
     if(exam)complete();else{save();ack(s,false);}
     return;
    }
+   const syntax=pick||typeof parameterFormatError!=='function'?'':parameterFormatError(raw,expected(s));
+   if(wrongVariable||syntax){
+    say('Проверь запись',wrongVariable?'Нужны значения '+v(t)+'. Можно записать ответ без буквы.':syntax);
+    $('answer').focus();return;
+   }
    d.errors++;d.tries++;
    if(b){b.classList.add('bad');b.setAttribute('aria-invalid','true');}
    const typical=!exam&&(pick?raw===s[4]:sameAnswer(raw,s[4]));
-   const message=wrongVariable?'Проверь обозначение. Нужны значения '+v(t)+'. Можно записать ответ без буквы.':exam?'Проверь, все ли случаи рассмотрены. Подставь граничные значения и снова посчитай решения.':
+   const message=exam?'Проверь границы и особые случаи. За подсказкой можно перейти в разбор по шагам.':
     typical?s[5]:pick?s[2]:formatFeedback(raw,expected(s));
    const issue=exam?'Перепроверь итоговое множество и границы.':s[0];
    saveResult(t,{retry:true,err:exam?0:d.i+1,mistake:issue});
@@ -261,27 +419,43 @@ function exercise(t,exam,repeat){
  }
  function finish(){
   const after=tasks[seq+1];
-  const fresh=tasks.find(u=>u.group===t.group&&u!==t&&!stats(u).exam&&!stats(u).guided&&!get('work.'+u.id))||other;
-  const checks=['Я указал ограничения и особые значения.','Я доказал, почему других случаев нет.','Я отдельно проверил границы и совпадения.','Мой ответ соответствует вопросу задачи.'];
+  const [peers,first,second]=coaching[t.id];
+  const related=peers.split(' ').map(id=>idMap.get(id));
+  const fresh=related.find(u=>!stats(u).exam&&!stats(u).guided&&!get('work.'+u.id)&&!get('exam.'+u.id))||
+    related.find(u=>!stats(u).exam)||related[0];
+  const checks=[first,second,'Почему полученные условия и необходимы, и достаточны?',`Записан ли полный ответ для ${t.id==='q3'?'x':'a'}?`];
+  const previous=get('previous.'+key)||{};
+  const prev=[text(previous.plan,1400),text(previous.note,6000)].filter(Boolean).join('\n');
   main.innerHTML=`<div class="article"><p class="kicker">Задача ${idx(t)} · ${exam?'Итоговый ответ верен':'Разбор завершён'}</p>
    <h1>${math(t.title)}</h1><p class="condition">${math(t.problem)}</p>
-   <div class="notice ok"><strong>${v(t)} ${/[({[∪]/.test(t.answer)?'∈':'='} ${math(t.answer)}</strong>${exam?(d.errors?'Ответ исправлен после проверки.':'Ответ принят с первой попытки.'):(d.help?'Часть шагов пройдена с подсказками.':'Все шаги пройдены.')} ${d.errors?`Ошибочных попыток — ${d.errors}.`:''}</div>
-   ${axis(t)}<section class="result">${d.note?`<h2>Моя запись</h2><p class="pre">${escape(d.note)}</p>`:''}
-    <h2>Образец решения</h2>${steps(t,ts.length)}
-    <div class="box"><h3>Другой ход или проверка</h3><p>${math(t.alt)}</p></div>
-    <div class="box"><h3>Сверь своё обоснование</h3><p class="muted">Автоматически проверены только ответы. Отметь, что есть в твоей записи.</p>
-     ${checks.map((s,i)=>`<label><input type="checkbox" data-flag="${i}" ${d.flags[i]?'checked':''}>${s}</label>`).join('')}
-     <p id="proof" class="muted" role="status"></p></div></section>
-    <div class="actions">${fresh?btn(repeatLink(fresh,true),'Другая задача без подсказок',true):''}
+   <div class="notice ok"><strong>${v(t)} ${/[({[∪]/.test(t.answer)?'∈':'='} ${math(t.answer)}</strong>${exam?(d.errors?'Ответ исправлен после проверки.':'Ответ принят с первой попытки.'):(d.help?'Шаги пройдены с помощью.':'Все шаги пройдены.')} ${d.errors?`Ошибочных попыток — ${d.errors}.`:''}</div>
+   ${axis(t)}<section class="result">
+    <h2>Проверь своё доказательство</h2>
+    <p class="muted">Программа проверила ${exam?'итоговый ответ':'ответы на шагах'}. Отметь вопросы, на которые есть ответ в твоей записи.</p>
+    ${planLine()}
+    ${prev?`<details class="plan18"><summary>Предыдущая запись</summary><p class="pre">${escape(prev)}</p></details>`:''}
+    <details class="plan18" ${d.note?'open':''}><summary>Моё обоснование</summary>
+     <textarea id="note" aria-label="Моё обоснование" maxlength="6000" placeholder="Допиши здесь или в тетради.">${escape(d.note)}</textarea>
+    </details>
+    ${checks.map((s,i)=>`<label><input type="checkbox" data-flag="${i}" ${d.flags[i]?'checked':''}>${math(s)}</label>`).join('')}
+    <p id="proof" class="muted" role="status"></p>
+    <details class="box" id="sample"><summary>Образец решения по шагам</summary>${steps(t,ts.length)}</details>
+    <details class="box" id="alternative"><summary>${compare[t.id]?'Сравнить два способа':'Другой ход или проверка'}</summary>
+     ${compare[t.id]?`<p><strong>${math(t.method)}.</strong> ${math(compare[t.id])}</p>`:''}
+     <p>${math(t.alt)}</p></details>
+    </section>
+    <div class="actions">${btn(repeatLink(fresh,true),`Похожая задача без подсказок · №${idx(fresh)}`,true)}
     ${after?btn(link(after,exam),'Следующая →'):btn('#review','Повторить')}
-    <button id="again">Пройти заново</button>${btn('#map','Все задачи')}</div></div>`;
-  const count=()=>{$('proof').textContent=`Самопроверка · отмечено ${d.flags.filter(Boolean).length} из 4. Повторение появится в разделе «Повторить».`;};
+    <button id="again">Пройти заново</button>${btn('#map','Все задачи')}</div>${explore(t)}</div>`;
+  noteEvents();
+  const count=()=>{$('proof').textContent=`Самопроверка · отмечено ${d.flags.filter(Boolean).length} из 4. ${d.flags.filter(Boolean).length===4?'Сверь запись с образцом.':'Дополни пропущенные обоснования.'}`;};
   count();
-  main.querySelectorAll('[data-flag]').forEach(b=>b.onchange=()=>{d.flags[+b.dataset.flag]=b.checked;save();count();});
-  $('again').onclick=()=>{
-   d={...readDraft(t,exam),i:0,checked:false,shown:false,errors:0,tries:0,value:'',done:false,help:false,hint:0,flags:[],note:''};
-   save();wrap();window.scrollTo(0,0);
-  };
+  main.querySelectorAll('[data-flag]').forEach(b=>b.onchange=()=>{
+   d.flags[+b.dataset.flag]=b.checked;save();count();
+   const other=readDraft(t,!exam);
+   saveResult(t,{reflected:d.flags.filter(Boolean).length===4||other.flags.every(Boolean)});
+  });
+  $('again').onclick=()=>{restart();wrap();window.scrollTo(0,0);};
   window.scrollTo(0,0);
  }
  wrap();
