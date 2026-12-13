@@ -117,6 +117,27 @@ for (const n of [18,19]) {
   const related=n===18?'geo11':'A7';
   w.MathTransfer.open(n,related,'','near');
   assert(bank.some(t=>t.from.includes(related)&&t.problem===q('#task').textContent));
+  // Recreate a submitted set with each possible first item. No random draw
+  // should conceal an unavailable or shifted related-task link (P08–P16).
+  const links=n===18?
+    [39,8,21,28,31,38,37,2,12,24,33,9,34,17,24,40,18,17,20,19,22,21,15,15,26,25,28,27,30,29,32,31,34,33,36,35,38,37,40,39]:
+    [32,4,20,19,21,25,9,24,28,5,24,17,21,23,25,24,18,17,4,3,13,21,14,16,15,25,28,27,30,29,25,1];
+  assert.equal(links.length,bank.length);
+  bank.forEach((item,i)=>{
+    const peer=bank[links[i]-1];
+    assert(peer && peer!==item,item.id);
+    const items=[item,...bank.filter(b=>b!==item&&b!==peer).slice(0,2)]
+      .map(({id})=>({id,answer:'',plan:'',paper:false,checked:[],teacher:false}));
+    w.localStorage.setItem('mathexam.method-search.v1.set.'+n,JSON.stringify({done:true,items,used:items.map(b=>b.id)}));
+    w.MathTransfer.open(n,'','','diagnose');
+    q('[data-follow="0"]').click();
+    assert.equal(q('#task')?.textContent,peer.problem,item.id+' from the set');
+    w.MathTransfer.open(n,'',item.id);
+    q('#show')?.click();
+    q('#similar').click();
+    assert.equal(q('#task')?.textContent,peer.problem,item.id+' after the solution');
+  });
+  console.log('RELATED_OK',n,bank.length*2);
   console.log('INDEPENDENT_OK',n,bank.length,steps);
   dom.window.close();
 }
