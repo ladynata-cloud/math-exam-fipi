@@ -773,6 +773,15 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
             link.rel = "noopener";
           }
           route.replaceChildren(check, " · ", back);
+          const leaf = ({6:31,7:34,13:57,15:67,16:71,18:81,19:85})[module.id];
+          if (leaf) {
+            const own = document.createElement("a");
+            own.href = "my-book.html#p" + leaf;
+            own.textContent = "Мой PDF · с. " + leaf + " ↗";
+            own.target = "_blank";
+            own.rel = "noopener noreferrer";
+            route.append(" · ", own);
+          }
           route.hidden = false;
         }
         $("#task-text").innerHTML = currentTask.text;
