@@ -1526,6 +1526,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "9 тем и 54 тренировки. На доске видны шаги, ввод, проверка, подсказки и зачёт. Личный прогресс хранится отдельно."
+    },
+    {
+      "trainerId": "ege-profile-space-methods",
+      "file": "trainers/ege-profile-space-methods.html",
+      "title": "ЕГЭ профиль №14 · Стереометрия, векторы в пространстве и метод координат",
+      "group": "ЕГЭ профиль / геометрия",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Векторы, координаты, сравнение способов решения и задачи №14. Личный прогресс хранится отдельно."
     }
   ]
 }

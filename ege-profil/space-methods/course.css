@@ -69,3 +69,11 @@ nav{gap:0;justify-content:space-between}nav a{font-size:13px;padding:9px 0 6px}n
 }
 @media(max-width:365px){.back{display:none}nav a{font-size:12px}.actions button{font-size:15px}.model-tools button{padding-inline:7px}}
 @media print{header,footer.wrap,.keypad,.actions,.tabs,.model-tools,button,.crumb,.skip,.scenehelp,.source,#warning{display:none!important}body,html{background:white;font-size:12pt}.wrap{width:100%}.learn{display:block}.paper{position:static}.model{max-width:320px;margin:auto}h1,h2,h3{break-after:avoid}.card{padding:9px;border:0}.item,.diagram,.method,.task{break-inside:avoid}.diagram{max-width:360px;margin:auto}textarea{display:none}.printtext{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere}main{padding:0}.opt{display:block!important}}
+#boardLink{display:inline-flex;align-items:center;min-height:44px;padding:6px 13px;border-radius:12px;background:#d5f6e9;color:#0c4640;font-size:15px;font-weight:650}
+#boardLink:hover{background:white}.shared-notice{margin:0 auto;padding:8px 0;color:#315f5a;font-size:14px}
+.space-room header .back,.space-room .logo,.space-room footer{display:none}
+.space-room .top{padding-block:5px}.space-room .top::before{content:"Стереометрия · №14";font-size:15px;font-weight:700}
+.space-room #meter{margin-left:auto}.space-room main{padding-top:8px}
+@media(max-width:720px){#boardLink{font-size:14px;min-height:40px;padding:5px 10px}.back{display:none}.top{gap:6px}.space-room .shared-notice{font-size:13px}}
+@media(max-width:436px){html:not(.space-room) .top .logo{font-size:16px}html:not(.space-room) .logo svg{display:none}#meter{font-size:12px}#boardLink{font-size:13px;padding-inline:8px}}
+@media print{#boardLink,.shared-notice{display:none}}
