@@ -10,6 +10,8 @@ import sys
 import tempfile
 import unittest
 
+import division_errata
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("verify", Path(__file__).with_name("verify.py"))
@@ -27,6 +29,7 @@ class GateTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         for folder in ["book", "b"]:
             shutil.copytree(ROOT / folder, self.root / folder)
+        division_errata.restore_copy(ROOT, self.root)
         self.command("init", "-q")
         self.command("config", "user.name", "Book edition regression")
         self.command("config", "user.email", "book-edition-tests@example.invalid")
