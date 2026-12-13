@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#14384a">
+<title>Решение по шагам с рисунком · ЕГЭ профиль | MathExam</title>
+<meta name="description" content="Визуальные разборы задач профильного ЕГЭ по математике. Управляйте чертежом, обосновывайте каждый шаг и проверяйте себя на новой задаче.">
+<link rel="canonical" href="https://mathexam.space/ege-profil/visual-steps/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap line">
+<a class="brand" href="https://mathexam.space/" aria-label="MathExam, главная">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="0" y="0" width="34" height="34" rx="10" fill="#087869"/><path d="M6 22l5-12 6 12 6-12 5 12" stroke="white" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="23" cy="10" r="3" fill="#ffce77"/></svg>MathExam</a>
+<a class="back" id="back" href="https://mathexam.space/ege-profil/part-two/">← Вторая часть ЕГЭ</a>
+<span id="saved" role="status"></span>
+<button id="paper" class="lite" type="button">Для печати</button></div></header>
+<main class="wrap">
+<h1 class="sr">ЕГЭ по математике. Разбор с рисунком</h1>
+<nav id="subjects" aria-label="Номер задания"></nav>
+<div class="titleRow"><div><div id="label" class="label"></div><h2 id="title"></h2></div>
+<div class="seriesRow"><div class="group" id="series" role="group" aria-label="Серия задач"></div><button id="jump" class="plain" type="button">К шагу ↓</button></div></div>
+<div id="path" role="group" aria-label="Режим работы"></div>
+<section id="task"></section>
+<div id="workspace">
+<section class="sheet visual" aria-label="Интерактивная модель"><div class="fighead"><b id="figtitle"></b><button type="button" class="plain" id="resetFig">↺ В начало</button></div><div id="picture"></div><div id="ctrl"></div></section>
+<section class="sheet work" id="work" aria-label="Решение"></section></div>
+<section id="notes"></section>
+<footer><div id="seriesNote"></div><div><button class="plain" id="retry">Начать эту задачу заново</button><a id="share" href="#">Ссылка на задачу</a></div></footer>
+<noscript>Для управления моделями нужен JavaScript.</noscript>
+</main>
+<dialog id="printDialog"><form method="dialog"><div class="line"><strong>Материалы к уроку</strong><button class="lite">Закрыть</button></div>
+<p>Открой печать и выбери принтер или «Сохранить как PDF».</p>
+<button value="sheet" class="primary">Лист ученика · 12 задач</button>
+<button value="keys" class="lite">Решения к 12 задачам</button>
+<button value="one" class="lite">Текущая задача без решения</button></form></dialog>
+<dialog id="retryDialog"><form method="dialog"><strong>Начать задачу заново?</strong><p>Удалятся только ответы и черновик этой задачи.</p><div class="line"><button class="lite">Отмена</button><button class="primary" value="yes">Начать заново</button></div></form></dialog>
+<div id="prints"></div>
+<script src="common.js"></script>
+<script src="13.js"></script>
+<script src="14.js"></script>
+<script src="15.js"></script>
+<script src="16.js"></script>
+<script src="18.js"></script>
+<script src="19.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
