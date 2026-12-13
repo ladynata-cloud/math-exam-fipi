@@ -128,8 +128,14 @@
   var legacy=legacyDraft(d);
   d=sanitizeVilenkinDraft(d,null,legacy);if(!d)return null;
   var task=math.generate(key,d.seed),mark=fingerprint(key,task);
-  if(d.fingerprint!==mark||!legacy&&taskSignature(task)!==d.signature||d.step>task.steps.length)return null;
-  var finalStep=d.mode!=='learn'||d.step===task.steps.length;
+  if(d.fingerprint!==mark||!legacy&&taskSignature(task)!==d.signature){
+   var previous=math.previousPlaceTask?.(key,d.seed);
+   if(!previous||d.fingerprint!==fingerprint(key,previous)||!legacy&&taskSignature(previous)!==d.signature)return null;
+   task=previous;mark=d.fingerprint;
+  }
+  var lastStep=task.singleGuidedAnswer?0:task.steps.length;
+  if(d.step>lastStep)return null;
+  var finalStep=d.mode!=='learn'||d.step===lastStep;
   // A personal attempt and a teacher assignment can generate the same question.
   // Only this run's events can restore its result, attempt counter or assistance.
   var seenElsewhere=false,solved=false,attempt=d.attempt,assisted=d.assisted;

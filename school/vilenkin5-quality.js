@@ -23,6 +23,14 @@
     }
     seen.delete(value);
   }
+  function taskForScene(math,scene){
+    // Older recordings have no revision field. Keep their original questions and answers.
+    if(scene.placePromptVersion===undefined){
+      const previous=math.previousPlaceTask?.(scene.id,scene.seed);
+      if(previous)return previous;
+    }
+    return math.generate(scene.id,scene.seed);
+  }
   function createCore({curriculum:C,math:M,models:Models}) {
     if(!C?.byId||!M?.generate||!Models?.normalize||!Models?.defaults)throw new TypeError('Incomplete Vilenkin quality dependencies');
     const lesson=id=>typeof id==='string'&&C.byId[id]?.v5Course?C.byId[id]:null;
@@ -36,14 +44,16 @@
     }
     function freshScene(id,mode='learn',seed=0){
       const l=lesson(id);if(!l||!MODES.includes(mode)||!integer(seed,0,1000000))throw new TypeError('Invalid lesson scene');
-      return {id,mode,seed,step:0,attempt:0,correct:false,assisted:false,exposed:false,savedInput:'',answers:[],hintLevels:{},checkIndex:0,model:Models.defaults(l),media:mediaDefault(),firstAttempt:null,firstWrong:null,note:'',message:'',remedy:'',claim:'',panels:{notes:false,theory:false,claim:false,error:false,history:false}};
+      return {...(M.revisedPlacePrompts?.(id)?{placePromptVersion:2}:{}),id,mode,seed,step:0,attempt:0,correct:false,assisted:false,exposed:false,savedInput:'',answers:[],hintLevels:{},checkIndex:0,model:Models.defaults(l),media:mediaDefault(),firstAttempt:null,firstWrong:null,note:'',message:'',remedy:'',claim:'',panels:{notes:false,theory:false,claim:false,error:false,history:false}};
     }
     function normalizeScene(raw){
       if(!plain(raw)||!lesson(raw.id)||!MODES.includes(raw.mode)||!integer(raw.seed,0,1000000))throw new TypeError('Unknown lesson scene');
       const base=freshScene(raw.id,raw.mode,raw.seed),allowed=new Set(Object.keys(base));
       if(Object.keys(raw).some(k=>!allowed.has(k)))throw new TypeError('Unknown scene field');
-      const s={...base,...raw},task=M.generate(s.id,s.seed),parts=[...task.steps,task],target=s.mode==='learn'?parts[s.step]:task;
-      if(!integer(s.step,0,task.steps.length)||s.mode!=='learn'&&s.step!==0||!integer(s.attempt,0,100)||!integer(s.checkIndex,0,2)||['learn','practice'].includes(s.mode)&&s.checkIndex!==0)throw new TypeError('Invalid lesson step');
+      if(Object.hasOwn(raw,'placePromptVersion')&&raw.placePromptVersion!==2)throw new TypeError('Unknown place prompt version');
+      if(!Object.hasOwn(raw,'placePromptVersion'))delete base.placePromptVersion;
+      const s={...base,...raw},task=taskForScene(M,s),parts=task.singleGuidedAnswer?[task]:[...task.steps,task],target=s.mode==='learn'?parts[s.step]:task;
+      if(!integer(s.step,0,parts.length-1)||s.mode!=='learn'&&s.step!==0||!integer(s.attempt,0,100)||!integer(s.checkIndex,0,2)||['learn','practice'].includes(s.mode)&&s.checkIndex!==0)throw new TypeError('Invalid lesson step');
       for(const key of ['correct','assisted','exposed'])if(typeof s[key]!=='boolean')throw new TypeError('Invalid result flag');
       if(!text(s.savedInput)||!text(s.note,2000)||!text(s.message,800)||!text(s.remedy,80)||s.remedy&&!C.byId[s.remedy]||!['','true','false'].includes(s.claim))throw new TypeError('Invalid scene text');
       if(!Array.isArray(s.answers)||s.answers.length>parts.length||s.answers.some(v=>!text(v)))throw new TypeError('Invalid completed steps');
@@ -109,6 +119,7 @@
   function fromSession(session){
     if(!session||!core.lesson(session.id)||!MODES.includes(session.mode))return null;
     const seed=core.freshScene(session.id,session.mode,session.seed),old=session.v5Detail||{};
+    if(session.task.previousPlacePrompts)delete seed.placePromptVersion;
     for(const key of ['step','attempt','correct','assisted','exposed','savedInput','answers','hintLevels','checkIndex','message','remedy'])if(session[key]!==undefined)seed[key]=session[key];
     for(const key of ['model','media','firstAttempt','firstWrong','note','claim','panels'])if(old[key]!==undefined)seed[key]=old[key];
     // A new step has a new first attempt. The first mathematical mistake remains visible.
@@ -140,7 +151,7 @@
     return connection?.reconcilePersonal?connection.reconcilePersonal(draft):draft;
   }
   function toSession(s){
-    const task=M.generate(s.id,s.seed);
+    const task=taskForScene(M,s);
     return {id:s.id,mode:s.mode,seed:s.seed,task,step:s.step,attempt:s.attempt,correct:s.correct,assisted:s.assisted,exposed:s.exposed,savedInput:s.savedInput,answers:s.answers.slice(),hintLevels:{...s.hintLevels},checkIndex:s.checkIndex,message:memoryOnly&&s.correct&&s.mode!=='learn'?'Верно. Совместный разбор.':s.message,remedy:s.remedy,claimAnswered:!!s.claim,diagnostic:null,
       v5Detail:{model:copy(s.model),media:copy(s.media),firstAttempt:s.firstAttempt&&copy(s.firstAttempt),firstWrong:s.firstWrong&&copy(s.firstWrong),note:s.note,claim:s.claim,panels:copy(s.panels),atStep:s.step}};
   }
