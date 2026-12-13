@@ -155,3 +155,18 @@
 @media(max-width:850px){.oge-home .hero-grid{grid-template-columns:1fr;gap:28px}.oge-home .hero-inner{max-width:650px}.oge-hero h1{font-size:clamp(2.2rem,6vw,3.2rem)}.oge-home .hero p.lead{max-width:570px}.oge-home .hero-author{display:none}.model-exhibit{max-width:700px;width:100%;margin:auto}.model-stage{height:450px}.oge-home .start-routes{grid-template-columns:1fr}.oge-home .start-routes .entry{gap:8px}.topic-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.topic-tile:nth-child(2){border-right:1px solid var(--home-line)}}
 @media(max-width:600px){.model-stage{height:390px}.model-caption{flex-wrap:wrap}.model-caption>div{flex:1 1 220px}#model-description{max-width:none}.topic-strip{gap:10px}.topic-tile{padding:14px 13px 22px}.topic-art{height:105px}.course-chapters a{grid-template-columns:58px 1fr 16px;gap:12px;padding:18px 0}.course-chapters strong{font-size:.95rem}}
 @media(max-width:380px){.model-stage{height:350px}.exhibit-top{padding:13px 12px 8px}.exhibit-views button{padding:9px 10px;font-size:.77rem}.feature-picker{padding-inline:8px}.feature-picker button{font-size:.72rem;padding:6px 9px}.topic-art{height:90px}.topic-tile h3{font-size:1.1rem}.model-caption{padding:14px}}
+
+/* The book names /oge/ as the fallback for an unreadable QR code. */
+.oge-home .oge-reader{max-width:435px;margin:0 0 18px;padding:12px 15px;border:1px solid #c0d3be;border-radius:12px;background:#edf3e7;font-size:1rem}
+.oge-reader>a{display:inline-block;font-weight:650;text-underline-offset:3px;margin-bottom:8px}
+.oge-reader>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.oge-reader input[type=text],.oge-reader button{box-sizing:border-box;font:inherit;min-height:44px;border-radius:7px;padding:7px 10px}
+.oge-reader input[type=text]{width:5.4em;min-width:0;flex:1;background:white;border:1px solid #809b87;color:var(--home-ink);font-size:17px}
+.oge-reader button{background:var(--home-green);color:white;border:0;cursor:pointer;font-weight:600}
+.oge-reader button:hover{background:#174b37}
+@media(max-width:420px){
+ .oge-home .oge-reader{padding:10px;font-size:15px}
+ .oge-reader>div{gap:6px}
+ .oge-reader input[type=text],.oge-reader button{padding-inline:7px}
+ .oge-reader input[type=text]{width:4.5em}
+}
