@@ -7,7 +7,7 @@ header{border-bottom:1px solid var(--line);background:white}
 .head,.row{justify-content:space-between}
 .head{min-height:76px;padding-top:10px;padding-bottom:10px}
 a{color:var(--teal);text-underline-offset:4px}
-.brand{color:var(--ink);font-size:23px;letter-spacing:-1px;font-weight:820;text-decoration:none}
+.brand{min-height:48px;color:var(--ink);font-size:23px;letter-spacing:-1px;font-weight:820;text-decoration:none}
 nav{gap:3px}
 nav a,.tab{font-size:15px;padding:10px 14px;font-weight:650;color:var(--sub);border-radius:10px;text-decoration:none}
 nav a[aria-current],nav a:hover,.tab.active{background:var(--mint);color:var(--teal)}
