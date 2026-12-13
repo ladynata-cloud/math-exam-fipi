@@ -1289,10 +1289,18 @@ function draw(){
   if(target)text('follow','Дальше · '+data.get(target).title);
   const u=new URL('/books/oge-links.html',origin);
   u.searchParams.set('edition',edition);
-  if(fromPage)u.searchParams.set('p',fromPage);
+  const source=new URLSearchParams(location.search);
+  const task=source.get('fromTask'),find=source.get('fromFind');
+  const byTask=/^(?:[1-9]|1\d|2[0-5])$/.test(task)&&taskMatch(c,Number(task));
+  const byWord=/^[a-f0-9]{16}$/.test(find);
+  if(byTask)u.searchParams.set('task',task);
+  else{
+    if(fromPage)u.searchParams.set('p',fromPage);
+    if(byWord)u.searchParams.set('fromFind',find);
+  }
   u.hash='find-topic';
   $('back').href=u.href;
-  text('back','Все ссылки из книги');
+  text('back',byTask?'К заданию №'+task+' в указателе':byWord?'К результатам поиска':'Все ссылки из книги');
 }
 const nearby={"75": {"16": "09", "18": "10", "21": "11", "24": "04", "27": "08", "29": "67", "32": "69", "35": "53", "37": "d06", "40": "56", "41": "56", "42": "56", "43": "56", "45": "57", "46": "57", "47": "57", "50": "d02", "53": "60", "56": "61", "58": "62", "61": "64", "64": "d01", "66": ["62", "63", "d03", "d01"], "68": ["62", "63", "d03", "d01"]}, "79": {"16": "09", "18": "10", "21": "11", "24": "04", "27": "08", "29": "67", "32": "69", "35": "53", "37": "d06", "40": "56", "41": "56", "42": "56", "43": "56", "45": "57", "46": "57", "47": "57", "50": "d02", "53": "60", "56": "61", "58": "62", "61": "64", "63": "d03", "65": "d01", "69": "62", "70": "63", "71": "d03", "72": "d01", "67": ["62", "63", "d03", "d01"]}};
 const groups={
@@ -1339,7 +1347,7 @@ function changeLookup(mode){
 function rememberLookup(page,task){
   if(location.protocol==='file:')return;
   const u=new URL(location.href);
-  for(const name of ['p','task','review','t','open'])u.searchParams.delete(name);
+  for(const name of ['p','task','review','t','open','fromTask','fromFind'])u.searchParams.delete(name);
   u.searchParams.set('edition',edition);
   if(page&&page<=+edition)u.searchParams.set('p',page);
   if(task&&task<=25)u.searchParams.set('task',task);

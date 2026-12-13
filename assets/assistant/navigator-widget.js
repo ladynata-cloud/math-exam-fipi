@@ -414,10 +414,11 @@
     return !['learning', 'board', 'groupLesson', 'g7-board'].some(key => params.get(key) === '1');
   }
 
+  const lessonStyle = '/assets/trainer-lesson-choice.css?v=20261214-book';
   function learningOptionsStyle() {
     if (document.querySelector('[data-lesson-contact-style]')) return;
     document.head.append(element('link', undefined, {
-      rel: 'stylesheet', href: '/assets/trainer-lesson-choice.css?v=20261112-entry', 'data-lesson-contact-style': ''
+      rel: 'stylesheet', href: lessonStyle, 'data-lesson-contact-style': ''
     }));
   }
 
@@ -495,6 +496,73 @@
 
     addChoices();
     if (watch) new root.MutationObserver(addChoices).observe(scope, { childList: true, subtree: true });
+  }
+
+  // Direct links from the 75-page edition also work without a referrer.
+  // Keep supplementary examples after the actual exercise in tab order.
+  // As with the home link, isolate the public navigation from trainer styles,
+  // keyboard handlers, and the document serialized by the graph trainer.
+  function mountBookPractice(path, menu, examples) {
+    const pages = {
+      '/trainers/oge-basics/multiplication-division/quotient-estimate.html': ['d05', 11, 13],
+      '/trainers/oge-task11-graphs-trainer.html': ['d06', 38],
+      '/trainers/oge-task9-equations.html': ['d07', 34],
+      '/trainers/rounding-stepwise.html': ['d08', 13]
+    };
+    const entry = pages[path];
+    if (!entry) return false;
+    const params = new URLSearchParams(root.location.search);
+    if (['board', 'embed', 'embedded', 'learning', 'groupLesson'].some(k => /^(1|true)$/.test(params.get(k)))) return false;
+    const rounding = path === '/trainers/rounding-stepwise.html';
+    const place = rounding && document.getElementById('place');
+    if (rounding && !place) return false;
+    const bar = document.querySelector('body > nav.oge-wayfinding');
+    const exercise = document.querySelector('body > main, body > div.wrap');
+    if (!bar || bar.hidden || !exercise || !bar.attachShadow) return false;
+
+    const more = element('div', undefined, { 'data-oge-book-extras': '' });
+    more.attachShadow({ mode: 'open' }).append(
+      element('link', undefined, { rel: 'stylesheet', href: lessonStyle }), menu, examples
+    );
+    exercise.after(more);
+    const host = element('div', undefined, { 'data-oge-book-entry': '' });
+    const shadow = host.attachShadow({ mode: 'open' });
+    const nav = element('nav', undefined, { 'aria-label': 'Курс молодого ОГЭшника · Литрес' });
+    const styles = element('style', `
+      :host{display:block;color-scheme:light} :host([hidden]){display:none}
+      nav{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+          gap:0 5px;margin:6px auto;width:min(calc(100% - 24px),816px);padding:0 9px;
+          background:#eff9f6;border:1px solid #a6d6ca;border-radius:10px;color:#235454;
+          font:600 15px/1.35 system-ui,sans-serif}
+      a{display:inline-flex;align-items:center;min-height:44px;color:#075e55;text-underline-offset:3px}
+      a:focus-visible{outline:3px solid #a66a12;outline-offset:1px}
+      @media print{:host{display:none}}
+    `);
+    shadow.append(styles, nav);
+    function render([key, ...numbers] = []) {
+      nav.replaceChildren();
+      host.hidden = !key;
+      if (!key) return;
+      const common = numbers.length > 1;
+      if (common) nav.append(element('span', 'Книга · 3 задачи'));
+      else nav.append(element('a', 'Книга ОГЭ · с. ' + numbers[0], {
+        href: '/books/oge-links.html?edition=75&p=' + numbers[0] + '#find-topic',
+        'aria-label': 'Все темы со страницы ' + numbers[0] + ' книги ОГЭ'
+      }));
+      for (const p of numbers) {
+        nav.append(element('a', common ? 'с. ' + p + ' →' : '3 задачи →', {
+          href: '/books/oge-practice/?edition=75&t=' + key + '&p=' + p,
+          'aria-label': '3 задачи по теме со страницы ' + p + ' книги ОГЭ'
+        }));
+      }
+    }
+    if (rounding) {
+      const routes = new Map([['1', ['d09', 11]], ['2', ['d10', 11]]]);
+      render(params.has('place') ? routes.get(params.get('place')) : entry);
+      place.addEventListener('change', () => render(routes.get(place.value)));
+    } else render(entry);
+    bar.after(host);
+    return true;
   }
 
   function mountTrainerEntrances() {
@@ -650,6 +718,7 @@
       }
       previousAnchor = anchor;
       examplesNode = exampleGroup();
+      if (mountBookPractice(path, menu, examplesNode)) return;
       anchor.insertAdjacentElement(position, menu);
       menu.after(examplesNode);
     }
@@ -660,10 +729,28 @@
     if (match) root.addEventListener('hashchange', addLinks);
   }
 
+  // The same printed URL serves ordinary atlas visitors. Offer an optional
+  // worked problem on that page, without redirecting or changing the lesson.
+  function bookGeometry() {
+    const tasks = {
+      '/geometry-course/atlas/inscribed.html':16,
+      '/geometry-course/trainers/ch2-p1-t3-proof-sas.html':24,
+      '/geometry-course/atlas/chords-tangent.html':25
+    };
+    const number = tasks[root.location.pathname];
+    if (!number || !standaloneTrainer() || document.getElementById('oge-book-geometry')) return;
+    const params = new URLSearchParams(root.location.search);
+    if (['embed','embedded','board','learning','g7-board','groupLesson'].some(k => params.has(k))) return;
+    document.head.append(
+      element('link', undefined, {rel:'stylesheet',href:'/assets/oge-book-geometry.css?v=20261214'}),
+      element('script', undefined, {id:'oge-book-geometry',src:'/assets/oge-book-geometry.js?v=20261214','data-task':number})
+    );
+  }
   function start() {
     mount();
     mountLessonChoices();
     mountTrainerEntrances();
+    bookGeometry();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
