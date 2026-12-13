@@ -105,6 +105,10 @@ function finance(){
 const stereoRoutes=[
   {
     "id": "p2-15-projection",
+    "space": [
+      ["Перпендикулярность векторов", "v8"],
+      ["Доказательство по двум прямым", "v10"]
+    ],
     "title": "Проекция и перпендикуляр",
     "phase": "1 · Пространственные построения",
     "first": "Назови основание перпендикуляра, затем проекцию наклонной. Только после этого выбирай теорему.",
@@ -129,6 +133,10 @@ const stereoRoutes=[
   },
   {
     "id": "p2-15-line-plane",
+    "space": [
+      ["Угол через нормаль", "c8"],
+      ["Задача на призме", "m6"]
+    ],
     "title": "Угол прямой с плоскостью",
     "phase": "2 · Углы",
     "first": "Построй проекцию наклонной и выдели угол между ней и проекцией.",
@@ -153,6 +161,10 @@ const stereoRoutes=[
   },
   {
     "id": "p2-15-dihedral",
+    "space": [
+      ["Угол между плоскостями", "c9"],
+      ["Пирамида с неравными сторонами основания", "m2"]
+    ],
     "title": "Двугранный угол",
     "phase": "2 · Углы",
     "first": "Найди общее ребро плоскостей. Из одной точки этого ребра проведи два перпендикуляра — по одному в каждой плоскости.",
@@ -164,6 +176,10 @@ const stereoRoutes=[
       [
         "Сечения и линейный угол",
         "/stereo-course/literacy/"
+      ],
+      [
+        "Построить линейный угол на чертеже",
+        "/exam-lab/profile14.html#lesson"
       ]
     ],
     "q": "Как построить линейный угол заданного двугранного угла?",
@@ -177,6 +193,10 @@ const stereoRoutes=[
   },
   {
     "id": "p2-15-section-volume",
+    "space": [
+      ["Плоскость сечения", "c10"],
+      ["Объём части тела", "m5"]
+    ],
     "title": "Сечения, подобие и объёмы",
     "phase": "2 · Сечения",
     "first": "Определи плоскость сечения, её пересечения с гранями и подобные фигуры; затем выбери квадрат или куб отношения.",
@@ -201,6 +221,10 @@ const stereoRoutes=[
   },
   {
     "id": "p2-15-distance",
+    "space": [
+      ["Основание перпендикуляра", "c7"],
+      ["Расстояние в тетраэдре тремя способами", "m1"]
+    ],
     "title": "Расстояние от точки до плоскости",
     "phase": "3 · Метрические задачи",
     "first": "Выбери способ: построение перпендикуляра или координаты. Проверь, что найденная длина действительно является расстоянием.",
@@ -225,6 +249,10 @@ const stereoRoutes=[
   },
   {
     "id": "p2-15-coordinate-angle",
+    "space": [
+      ["Угол через векторы", "v9"],
+      ["Расстояние между скрещивающимися прямыми", "c11"]
+    ],
     "title": "Угол между скрещивающимися прямыми",
     "phase": "3 · Координатный метод",
     "first": "Перенеси направления параллельно в одну точку или выпиши направляющие векторы; используй модуль скалярного произведения.",
@@ -248,6 +276,19 @@ const stereoRoutes=[
     "why": "Угол между прямыми не больше 90°; модуль скалярного произведения устраняет выбор направления вектора."
   }
 ];
+const spaceCourse='/ege-profil/space-methods/';
+function stereoSpaceLinks(route){
+ return route.space.map(([title,id])=>`<a href="${spaceCourse}#${esc(id)}">${esc(title)}</a>`).join(' · ');
+}
+function stereoSpaceEntry(){
+ return `<p>Поворачивай фигуру, отмечай точки и проверяй каждый шаг. В задачах на выбор метода сравни разные решения.</p>
+ <nav class="actions" aria-label="Векторы и координаты в пространстве">
+  <a class="button" href="${spaceCourse}#vectors">Векторы в пространстве</a>
+  <a class="button quiet" href="${spaceCourse}#coordinates">Метод координат</a>
+  <a class="button quiet" href="${spaceCourse}#methods">Выбор метода</a>
+  <a class="button quiet" href="${spaceCourse}#bank">Банк задач №14</a>
+ </nav>`;
+}
 function stereoPrep(route){
  return route.prep.map(([title,href])=>`<a href="${esc(href)}">${esc(title)}</a>`).join(' · ');
 }
@@ -264,9 +305,9 @@ function stereoRouteMap(group){
  if(stereoRoutes.length!==group.length||!stereoRoutes.every(r=>group.some(l=>l.id===r.id)))return '';
  const cards=stereoRoutes.map(route=>{
   const lesson=group.find(l=>l.id===route.id),s=stats([lesson]),next=stereoFresh(lesson);
-  return `<article class="card" data-stereo-route="${route.id}"><p class="eyebrow">${esc(route.phase)}</p><h3>${esc(route.title)}</h3><p><strong>Первый ход:</strong> ${esc(route.first)}</p><p class="caption">Если трудно: ${stereoPrep(route)}</p><p class="caption">${s.independent} из ${s.total} условий с самостоятельным ответом · с опорой: ${s.helped}. Письменное доказательство проверяет учитель.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">Вся тема</a><a class="button quiet" href="${taskURL(lesson.tasks[0].id,'guided')}">Разбор по шагам</a><a class="button quiet" href="${next.href}">${next.label}</a></div></article>`;
+  return `<article class="card" data-stereo-route="${route.id}"><p class="eyebrow">${esc(route.phase)}</p><h3>${esc(route.title)}</h3><p><strong>Первый ход:</strong> ${esc(route.first)}</p><p>${stereoSpaceLinks(route)}</p><p class="caption">Если трудно: ${stereoPrep(route)}</p><p class="caption">${s.independent} из ${s.total} условий с самостоятельным ответом · с опорой: ${s.helped}. Письменное доказательство проверяет учитель.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">Вся тема</a><a class="button quiet" href="${taskURL(lesson.tasks[0].id,'guided')}">Разбор по шагам</a><a class="button quiet" href="${next.href}">${next.label}</a></div></article>`;
  }).join('');
- return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2><p>Основа → построение → выбор метода → доказательство и вычисление → новое условие без помощи. Можно начать с любого узла, но при затруднении вернуться к его подготовительным навыкам.</p><div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Не начинай с формулы. Выясни, что нужно построить или доказать. Если не знаешь, пройди короткую диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
+ return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2>${stereoSpaceEntry()}<div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы из №2</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Что легче найти на рисунке — проекцию, высоту или координаты точек? Если сомневаешься, попробуй диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/books/ege/second-try.html#p14">Проверить три ученических решения</a> · <a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
 }
 function bindStereoRouteMap(){
  const form=document.getElementById('stereo-diagnostic-form');
@@ -282,7 +323,7 @@ function bindStereoRouteMap(){
   const missing=selected.filter(({answer})=>answer===null);
   const target=wrong[0]?.route||missing[0]?.route;
   const next=target?`<p><strong>Начни здесь:</strong> <a href="#lesson/${target.id}">${esc(target.title)}</a>.</p>`:'<p><strong>Дальше:</strong> выбери новое самостоятельное условие в карте. Понимание первых ходов ещё не означает готовность к полному доказательству.</p>';
-  document.getElementById('stereo-diagnostic-result').innerHTML=`<p><strong>Верно: ${correct} из 6 · ошибок: ${wrong.length} · пропущено: ${missing.length}.</strong></p>${next}<ul>${selected.map(({route,answer})=>`<li><strong>${esc(route.title)}:</strong> ${answer===null?'Пропущено':answer===route.correct?'Верно':'Нужно повторить'}. ${esc(route.why)} <a href="#lesson/${route.id}">К тренажёру</a>${answer===route.correct?'':' · '+stereoPrep(route)}</li>`).join('')}</ul>`;
+  document.getElementById('stereo-diagnostic-result').innerHTML=`<p><strong>Верно: ${correct} из 6 · ошибок: ${wrong.length} · пропущено: ${missing.length}.</strong></p>${next}<ul>${selected.map(({route,answer})=>`<li><strong>${esc(route.title)}:</strong> ${answer===null?'Пропущено':answer===route.correct?'Верно':'Нужно повторить'}. ${esc(route.why)} <a href="#lesson/${route.id}">К тренажёру</a>${answer===route.correct?'':' · '+stereoSpaceLinks(route)+' · '+stereoPrep(route)}</li>`).join('')}</ul>`;
  });
 }
 function exam(number){
@@ -343,7 +384,7 @@ function lessonView(lesson){
  }
  if(isFinance(lesson))return;
  const stereoRoute=lesson.exam===15&&stereoRoutes.find(r=>r.id===lesson.id);
- if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
+ if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>${stereoSpaceLinks(stereoRoute)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
  if(numberLab){numbers.session(main,lesson);mountSkills(lesson.exam);return;}
  mountSkills(lesson.exam,lesson);
  const lab=document.getElementById('model-lab');

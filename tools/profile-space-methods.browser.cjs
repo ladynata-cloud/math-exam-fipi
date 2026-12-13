@@ -1,0 +1,60 @@
+'use strict';
+const {chromium}=require('playwright'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{
+ const opts=process.env.LOCAL_CHROMIUM?{executablePath:process.env.LOCAL_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']}:{};
+ const browser=await chromium.launch(opts);
+ try{
+ const errors=[];
+ for(const width of [320,1220]){
+ const pg=await browser.newPage({viewport:{width,height:850}});
+ pg.on('pageerror',e=>{errors.push(e.message);console.log('ERROR',e.message)});
+ await pg.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../ege-profil/space-methods/index.html'))).href);
+ const stats=await pg.evaluate(async()=>{
+   const stat={routes:0,steps:0,solo:0,labs:0,overflows:new Set()};
+   const $=s=>document.querySelector(s);
+   function overflow(){
+     if(document.documentElement.scrollWidth>innerWidth+1)stat.overflows.add(location.hash);
+   }
+   function need(b,msg=''){if(!b) throw new Error(location.hash+' -- '+msg+' '+($('#fb')?.innerText||''))}
+   function click(s){need($(s),s);$(s).click();}
+   function put(el,v){need(el,'field');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}
+   async function go(h){await new Promise(resolve=>{window.addEventListener('hashchange',resolve,{once:true});location.hash=h;});need($('main h1'),'title');stat.routes++;overflow();}
+   function solve(q){
+     need(q,'missing prompt');
+     if(q.options)click('.opt[data-index="'+q.options.indexOf(q.a)+'"]');
+     else if(q.type==='points'){
+       for(const k of q.a){const b=[...document.querySelectorAll('.letters button')].find(b=>b.textContent===k);need(b,'point '+k);b.click();}
+     }else{
+       const answers=q.type==='tuple'?q.a:[q.a];
+       answers.forEach((v,i)=>put($('#step input[name="n'+i+'"]'),v));
+     }
+     click('#submit [type=submit]');overflow();
+   }
+   need($('.lead').offsetWidth>150,'start text width');
+   for(const h of ['vectors','coordinates','methods','bank','bank/vectors','bank/coordinates','lab']){
+     await go(h);
+     if(h.startsWith('bank')){const tag=$('#tag').value;need(document.querySelectorAll('.item').length===MEBank.filter(t=>!tag||t.tags.includes(tag)).length,'filters');}
+   }
+   for(const [i,v,a] of [[0,-1,-2],[1,9,'2/3'],[2,2,-6]]){
+    click('[data-vl="'+i+'"]');put($('input[type=range]'),v);click('[data-vl=try]');need(!$('.vl-rule').hidden,'rule');
+    put($('.vl-check input'),a);click('.vl-check [type=submit]');need($('.vl-note.ok'),'lab');stat.labs++;overflow();
+   }
+   const lessons=[...MEVectorLessons,...MECoordinateLessons,...MEChallenges];
+   for(const x of [...lessons,...MEBank]){
+     for(const kind of (x.final?['solo']:['transfer','later'])){
+       await go(x.id+'/'+kind);
+       solve(kind==='solo'?x.final:x[kind]);need($('.good'),'solo');stat.solo++;
+     }
+     await go(x.id);
+     for(const q of x.steps){solve(q);need($('#fb.ok'),q.q);click('#submit [data-act=next]');stat.steps++;overflow();}
+     need($('.good'),'completion');
+   }
+   await go('progress');need($('.stats .card:nth-child(2) b').innerText===String(stat.solo),'credit');
+   return {...stat,overflows:[...stat.overflows]};
+ });
+ console.log(width,stats);if(stats.overflows.length||stats.steps!==327||stats.solo!==89)errors.push(width+' size or counts');
+ await pg.close();
+ }
+ if(errors.length)throw Error(errors.join(' | '));
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
