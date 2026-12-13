@@ -157,14 +157,20 @@
   ui.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>follow(question(a.items[b.dataset.follow])));
   dialog.scrollTop=0;focus('roundtop');
  }
+ // Use the stable task ID. A missing entry must never shift the remaining pairs.
  const mates={
-  18:[[1,39],[2,8],[3,21],[4,28],[5,31],[6,37],[7,38],[9,12],[10,24],[11,33],[13,34],[14,17],[15,23],[16,40]],
-  19:[[1,32],[2,19],[3,20],[4,19],[5,21],[6,25],[7,9],[8,24],[9,28],[10,5],[11,24],[12,17],[13,21],[14,23],[15,26],[16,24]]
+  P01:'P39',P02:'P08',P03:'P21',P04:'P28',P05:'P31',P06:'P38',P07:'P37',P08:'P02',
+  P09:'P12',P10:'P24',P11:'P33',P12:'P09',P13:'P34',P14:'P17',P15:'P24',P16:'P40',
+  P17:'P18',P18:'P17',P19:'P20',P20:'P19',P21:'P22',P22:'P21',P23:'P15',P24:'P15',
+  P25:'P26',P26:'P25',P27:'P28',P28:'P27',P29:'P30',P30:'P29',P31:'P32',P32:'P31',
+  P33:'P34',P34:'P33',P35:'P36',P36:'P35',P37:'P38',P38:'P37',P39:'P40',P40:'P39',
+  N01:'N32',N02:'N04',N03:'N20',N04:'N19',N05:'N21',N06:'N25',N07:'N09',N08:'N24',
+  N09:'N28',N10:'N05',N11:'N24',N12:'N17',N13:'N21',N14:'N23',N15:'N25',N16:'N24',
+  N17:'N18',N18:'N17',N19:'N04',N20:'N03',N21:'N13',N22:'N21',N23:'N14',N24:'N16',
+  N25:'N15',N26:'N25',N27:'N28',N28:'N27',N29:'N30',N30:'N29',N31:'N25',N32:'N01'
  };
  function follow(task){
-  const n=+task.id.slice(1),limit=course===18?40:32;
-  const pair=course===19&&n===31?[25]:course===19&&n===32?[1]:n>16?[n%2?n:n-1,n%2?n+1:n]:mates[course][n-1];
-  const same=bank.filter(p=>p!==task&&pair.includes(+p.id.slice(1))&&+p.id.slice(1)<=limit);
+  const same=bank.filter(p=>p!==task&&p.id===mates[task.id]);
   const more=bank.filter(p=>p!==task&&task.from.some(id=>p.from.includes(id)));
   const present=recall()?.items.map(x=>x.id)||[];
   const outside=pool=>pool.filter(p=>!present.includes(p.id));
