@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "b15c7a367f9bc3fe2b623099fa5b8b3ddc5fb48ac7e93318e423452ac0234a23",
-      "afterSha256": "734a250cc8bb81c0d79a427a7f4dc5d4a5d4c5faaf4b18b07d9b9840bb81e979",
+      "beforeSha256": "7c105015a913cf401a4ce5a4241ee12efa81a3f0a880d58e42594df812da99ab",
+      "afterSha256": "dfe8f3e465e8b314ca242e7d00cc4ab49e470841c4cb8276218ab7e6b5d23fe6",
       "placement": "before-head-close",
-      "sourceSha": "23efc9580e36a1ff1cdb5701f932a077878a9273"
+      "sourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -417,14 +417,16 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/parameters-18/graphic.html": {
-      "beforeSha256": "718240aad28c8c2d2e4acbce8eb2e5582ea8252555910af3c9d8ef0aa36637f0",
-      "afterSha256": "c17fe2e60bd61b9e4aeced62b05101e5d21d36cc816d184d60c19177a70c4bba",
-      "placement": "before-head-close"
+      "beforeSha256": "36cc26abcd2497260b9f1ace0c7a52d93d3824275ed6dd5a6ce8c2374ae6daba",
+      "afterSha256": "1f7f86e7804a4979bd7f2263e3f3599d51ab744570e7a582fc97c72b763234bd",
+      "placement": "before-head-close",
+      "sourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f"
     },
     "ege-profil/trainers/parameters-18/index.html": {
-      "beforeSha256": "a74b9d6d19cba2d7cbbcb09105405aeccb8e73bd8bcc3c0840dfd4d04f1b0539",
-      "afterSha256": "464bbe1b085fac694dddcb1e5c1303e40d635b645398a72c3fc35ddbb24435b9",
-      "placement": "before-head-close"
+      "beforeSha256": "850d247eed47cba34eef11c6f635c9db98b9c14007a3c2a1f8172fd4e6850576",
+      "afterSha256": "70684a14d4bf4042bce9d41d6d49c92f070651f9cd00b2fea74252188d51b0ef",
+      "placement": "before-head-close",
+      "sourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f"
     },
     "ege-profil/trainers/parameters-18/intro.html": {
       "beforeSha256": "c2d405f918bd255ff4b49e4f442f4e1c5d9dc789156582911cf6866a0f69896e",
@@ -447,9 +449,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/parameters-t18.html": {
-      "beforeSha256": "166a571739f538c873f92225fd0ed892cb186d2e548702d4905f757bc52426be",
-      "afterSha256": "9e17956b326b5b06e0ba7a4c1e53d1543606fa84ece4d184cbc67bda5f3d09cc",
-      "placement": "before-head-close"
+      "beforeSha256": "a84741a998e63fd50174830b482aa8e9b1e4bce13c70f6e2b3552dd77ce99321",
+      "afterSha256": "9e1b92ec54300ace6967796b96e125d7baed149b4dcd53bdea984786f5de5257",
+      "placement": "before-head-close",
+      "sourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f"
     },
     "ege-profil/trainers/planimetry-t1.html": {
       "beforeSha256": "c682f9bbfacc9fb0d36563e19ae1fb9c4d22d72994eee59bfae03c3b363b72fb",
@@ -7943,6 +7946,67 @@
         "sourceSha": "5c826f3c2c843b50356e080902bedd99affd83c6"
       },
       "reason": "Updated vector practice and geometry explanations for college students.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "23efc9580e36a1ff1cdb5701f932a077878a9273",
+      "sourceBaseSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "task": "docs/tasks/PROFILE18_PARAMETERS_20261213.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b15c7a367f9bc3fe2b623099fa5b8b3ddc5fb48ac7e93318e423452ac0234a23",
+        "afterSha256": "734a250cc8bb81c0d79a427a7f4dc5d4a5d4c5faaf4b18b07d9b9840bb81e979",
+        "placement": "before-head-close",
+        "sourceSha": "23efc9580e36a1ff1cdb5701f932a077878a9273"
+      },
+      "reason": "Profile 18 workshop entry and course navigation.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "task": "docs/tasks/PROFILE18_PARAMETERS_20261213.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-t18.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "166a571739f538c873f92225fd0ed892cb186d2e548702d4905f757bc52426be",
+        "afterSha256": "9e17956b326b5b06e0ba7a4c1e53d1543606fa84ece4d184cbc67bda5f3d09cc",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 18 workshop entry and course navigation.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "task": "docs/tasks/PROFILE18_PARAMETERS_20261213.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/graphic.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "718240aad28c8c2d2e4acbce8eb2e5582ea8252555910af3c9d8ef0aa36637f0",
+        "afterSha256": "c17fe2e60bd61b9e4aeced62b05101e5d21d36cc816d184d60c19177a70c4bba",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 18 workshop entry and course navigation.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "task": "docs/tasks/PROFILE18_PARAMETERS_20261213.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a74b9d6d19cba2d7cbbcb09105405aeccb8e73bd8bcc3c0840dfd4d04f1b0539",
+        "afterSha256": "464bbe1b085fac694dddcb1e5c1303e40d635b645398a72c3fc35ddbb24435b9",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 18 workshop entry and course navigation.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
