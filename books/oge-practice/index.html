@@ -123,6 +123,7 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
 #walkPanel{margin:14px 0;padding:14px clamp(10px,3vw,22px);border:1px solid #b1d5c8;border-radius:16px;background:#f4faf8;overflow-wrap:anywhere}
 #walkPanel h2{font-size:clamp(18px,3.6vw,23px);line-height:1.3;margin:8px 0 12px}
 #walkPanel h2:focus{outline:none}
+.walkGiven{font-size:16px;line-height:1.3;color:#385462;margin:6px 0 12px;padding-bottom:10px;border-bottom:1px solid #c7ddd5}
 #walkPanel .figure{background:white;border-radius:12px;margin:8px 0;padding:3px}
 .walkMeta{color:#116454;font-size:15px;font-weight:710;scroll-margin:15px}
 .walkChoices{display:grid;gap:7px}
@@ -202,8 +203,8 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
       </div>
       <div class="actions">
         <button class="primary" type="submit">Проверить</button>
-        <button type="button" id="walk" aria-controls="walkPanel" aria-expanded="false" hidden>Решать по шагам</button>
         <button type="button" id="help">Подсказка</button>
+        <button type="button" id="walk" aria-controls="walkPanel" aria-expanded="false" hidden>Решать по шагам</button>
       </div>
     </form>
     <section id="walkPanel" aria-label="Решаем по шагам" hidden></section>
@@ -1174,6 +1175,7 @@ function showGuide(){
   }
   const caption=add('p','Шаг '+(pos+1)+' из '+steps.length+' · с помощью','walkMeta');
   const step=steps[pos];
+  add('p',item().question,'walkGiven');
   const q=add('h2',step.q);q.tabIndex=-1;
   if(step.svg)add('div','','figure').innerHTML=step.svg;
   const box=add('div','','walkChoices');
@@ -1290,7 +1292,7 @@ function draw(){
   if(fromPage)u.searchParams.set('p',fromPage);
   u.hash='find-topic';
   $('back').href=u.href;
-  text('back',fromPage?'К темам на стр. '+fromPage:'К указателю книги');
+  text('back','Все ссылки из книги');
 }
 const nearby={"75": {"16": "09", "18": "10", "21": "11", "24": "04", "27": "08", "29": "67", "32": "69", "35": "53", "37": "d06", "40": "56", "41": "56", "42": "56", "43": "56", "45": "57", "46": "57", "47": "57", "50": "d02", "53": "60", "56": "61", "58": "62", "61": "64", "64": "d01", "66": ["62", "63", "d03", "d01"], "68": ["62", "63", "d03", "d01"]}, "79": {"16": "09", "18": "10", "21": "11", "24": "04", "27": "08", "29": "67", "32": "69", "35": "53", "37": "d06", "40": "56", "41": "56", "42": "56", "43": "56", "45": "57", "46": "57", "47": "57", "50": "d02", "53": "60", "56": "61", "58": "62", "61": "64", "63": "d03", "65": "d01", "69": "62", "70": "63", "71": "d03", "72": "d01", "67": ["62", "63", "d03", "d01"]}};
 const groups={
@@ -1409,7 +1411,7 @@ function choose(open){
   $('picker').hidden=!open;$('task').hidden=open;
   $('choose').hidden=!active;
   $('choose').setAttribute('aria-expanded',String(open));
-  text('choose',open?'К задаче':'Найти тему');
+  text('choose',open?'К задаче':fromPage?'К темам на стр. '+fromPage:'Найти тему');
   if(open){
     text('overall','');
     search();

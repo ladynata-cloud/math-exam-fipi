@@ -17,6 +17,11 @@ const expected={
    const errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.route('**/*',r=>r.request().url().startsWith(origin)?r.fulfill({path:file,contentType:'text/html; charset=utf-8'}):r.abort());
    await p.goto(origin+'?edition=75&p=31&open=1');
+   assert.match(await p.locator('#choose').innerText(),/стр. 31/);
+   await p.locator('#choose').click();
+   assert.equal(await p.locator('#find').inputValue(),'31');
+   assert.equal(await p.locator('#choices button').count(),1);
+   await p.locator('#choices button').click();
    await p.locator('#walk').click();
    await p.locator('#walkPanel .walkChoices button').first().focus();
    await p.keyboard.press('Enter');
@@ -39,6 +44,7 @@ const expected={
        const buttons=Array.from(panel.querySelectorAll('.walkChoices button'));
        check(next.hidden&&buttons.length===3&&new Set(row.options).size===3,'premature reveal or duplicate');
        check(panel.querySelector('h2').textContent===row.q,'question');
+       check(panel.querySelector('.walkGiven').textContent===item().question,'original task missing');
        check(document.documentElement.scrollWidth<=innerWidth+1,'overflow');
        for(const [k,button] of buttons.entries()){
         if(k===row.answer)continue;
