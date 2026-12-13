@@ -55,7 +55,9 @@ async function roundHintRegression(){
  assert.equal(typeof w.PathTaskHints?.hint,'function','real index loads concrete hints before task-first');
  for(const id of ['practice-radical-equation','practice-log-equation','expressions']){const task=w.PathData.task(id,0),label=w.PathTaskFirst.question(task);assert(task.q.includes(label));assert(!label.includes(task.steps.at(-1).q)||task.q.includes(task.steps.at(-1).q));}
  for(const id of ids){
-  await go(w,id);const l=w.PathCourse.state().lessons[id],t=w.PathData.task(id,l.seed);
+  await go(w,id);const l=w.PathCourse.state().lessons[id];
+  if(id==='practice-graph-match')assert.equal(l.graphVersion,2,'a fresh graph lesson uses the varied bank');
+  const t=id==='practice-graph-match'?w.PathData.graphMatchPractice(l.seed):w.PathData.task(id,l.seed);
   assert(d.querySelector('.task-first-course'),id);assert(d.querySelector('#answer'),id+' final answer');assert(!d.querySelector('#taskHelp').open,id+' starts without help');assert.equal(l.help,false,id+' no automatic help');
   assert.equal(d.querySelector('#answerForm label').textContent,w.PathTaskFirst.question(t),id+' explicit target');
   assertCurrentHint(w,d,t,0);assert.notEqual(d.querySelector('#taskHint').textContent,t.steps[0].q,id+' explanatory hint');

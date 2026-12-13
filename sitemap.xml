@@ -100,6 +100,12 @@
     <loc>https://mathexam.space/books/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/books/ege/base.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/books/ege/profile.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/courses/</loc>
   </url>
   <url>
@@ -173,6 +179,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/review.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/space-methods/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/start/</loc>
@@ -1535,6 +1544,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/college-stereometry/solids-of-revolution/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/college-vectors/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/credit-differential-payment-trainer.html</loc>

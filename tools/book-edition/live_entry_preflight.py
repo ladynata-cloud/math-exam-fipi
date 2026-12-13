@@ -2,7 +2,7 @@
 """Rehearse the exact 65-address migration without changing production aliases.
 
 The historical verifier remains unmodified. Its input is the candidate's
-protected tree with ONLY the approved 65 original redirect blobs restored.
+protected tree with the approved 65 redirects and two division originals restored.
 An independent gate checks the actual/candidate tree before reconstruction.
 The historical anchor is the released full-route preview, not a mutable branch.
 """
@@ -16,6 +16,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+
+import division_errata
 
 ROOT = Path(__file__).resolve().parents[2]
 ANCHOR = "d4266fceadedcf8d41c964f7bcaf3be053ff73b6"
@@ -42,11 +44,12 @@ def historical_tree(root):
     entries = inventory(root)
     historical = historical_files(root)
     active = active_contract(root, entries)
-    verify_tree(root, root, entries, historical, active)
+    verify_tree(root, root, entries, historical, active, public=True)
     with tempfile.TemporaryDirectory(prefix="oge-book-historical-") as temp:
         scratch = Path(temp)
         for folder in ("book", "b"):
             shutil.copytree(root / folder, scratch / folder, symlinks=True)
+        division_errata.restore_copy(root, scratch)
         for p, (original, _) in entries.items():
             (scratch / p).write_bytes(original)
         verify_tree(root, scratch, entries, historical, False)
@@ -78,6 +81,29 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def add_brief(r, preview):
+    """Only replace the generic invitation and the ambiguous #40 label."""
+    i = r["id"]
+    page = (r["qrPages"] or r["pages"])[0]
+    require(page in r["pages"] and 1 <= page <= 75, "Bad printed page")
+    overview = i in ("01", "52")
+    href = "/books/oge-practice/?edition=75"
+    if not overview:
+        href += f"&amp;t={i}&amp;p={page}"
+    text = ("Найти страницу книги →" if overview else
+            "Стр. 31 · Корни на прямой →" if i == "40" else "Три задачи по теме →")
+    prompt = "<p>Открой актуальный материал по этой теме. Занимайся бесплатно, в своём темпе.</p>".encode()
+    button = f'<p><a id="brief" class="primary" href="{href}">{text}</a></p>'.encode()
+    require(preview.count(prompt) == 1, "Ambiguous practice link slot: " + i)
+    updated = preview.replace(prompt, button)
+    if i == "40":
+        require(page == 31 and r["pages"] == [11, 13, 31], "Unexpected shared link")
+        old = "Начать заниматься →".encode()
+        require(updated.count(old) == 1, "Missing number-line exercise")
+        updated = updated.replace(old, "Стр. 11 и 13 · Отрицательные числа →".encode())
+    return updated
+
+
 def inventory(root):
     # Pin both inputs to the released registry, and bind the 65 paths to their
     # original Git blobs, not merely a proposed manifest or a new checksum.
@@ -106,6 +132,7 @@ def inventory(root):
         require(len(original) == records[alias]["bytes"] and digest(original) == records[alias]["sha256"],
                 "Original fails historical manifest: " + alias)
         require(updated == anchored(root, preview), "Reviewed live entry changed: " + alias)
+        updated = add_brief(r, updated)
         require(updated != original, "Missing modern entry: " + alias)
         require(r["printed"] == ORIGIN + "/b/oge26-2/" + i + "/", "Printed URL changed")
         require(('id="practice" class="primary" href="' + r["recommended"].removeprefix(ORIGIN) + '"').encode() in updated,
@@ -130,12 +157,17 @@ def historical_files(root):
     return result
 
 
-def verify_tree(root, tree, entries, historical, activated):
+def verify_tree(root, tree, entries, historical, activated, *, public=False):
+    corrections = division_errata.checked(root, check_git=True) if public else {}
     actual = {p.relative_to(tree).as_posix() for folder in ("book","b")
               for p in (tree / folder).rglob("*") if p.is_file() or p.is_symlink()}
     require(actual == set(historical), "Protected file set changed")
     for path, blob in historical.items():
         data = safe_read(tree, path)
+        if path in corrections:
+            original, served = corrections[path]
+            require(data == served, "Unexpected correction: " + path)
+            data = original
         if path in entries:
             expected = entries[path][1 if activated else 0]
             require(data == expected, "Unexpected live/legacy alias bytes: " + path)
@@ -160,7 +192,7 @@ def main(root=ROOT, *, activated=False, base=None):
     require(git(root, "rev-parse", "--show-object-format").decode().strip() == "sha1",
             "Unexpected Git object format")
     require(active_contract(root, entries) == activated, "Explicit activation mode does not match the contract")
-    verify_tree(root, root, entries, historical, activated)
+    verify_tree(root, root, entries, historical, activated, public=True)
     if base:
         require(re.fullmatch(r"[0-9a-f]{40}", base), "Expected full PR base SHA")
         require(git(root, "merge-base", "--is-ancestor", ANCHOR, base) == b"", "Invalid historical ancestry")
@@ -171,18 +203,24 @@ def main(root=ROOT, *, activated=False, base=None):
             require(mode == "100644" and kind == "blob", "Unexpected base mode: " + name)
             base_tree[name] = blob
         require(set(base_tree) == set(historical), "Base protected file set changed")
+        corrections = division_errata.checked(root, check_git=True)
+        prior_active = any(base_tree[name] != historical[name] for name in entries)
         for name, blob in base_tree.items():
-            if name in entries:
+            if name in corrections:
+                require(git(root, "show", base + ":" + name) == corrections[name][1],
+                        "Unexpected prior division bytes: " + name)
+            elif name in entries:
                 original, modern = entries[name]
-                allowed = {hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-                           for data in (original, modern)}
-                require(blob in allowed, "Unexpected prior alias version: " + name)
+                data = modern if prior_active else original
+                expected = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+                require(blob == expected, "Mixed or unexpected prior alias version: " + name)
             else:
                 require(blob == historical[name], "Base differs outside reviewed aliases: " + name)
     with tempfile.TemporaryDirectory(prefix="oge-book-live-preflight-") as temp:
         scratch = Path(temp)
         for folder in ("book", "b"):
             shutil.copytree(root / folder, scratch / folder, symlinks=True)
+        division_errata.restore_copy(root, scratch)
         for p, (_, new) in entries.items():
             (scratch / p).write_bytes(new)
         verify_tree(root, scratch, entries, historical, True)
@@ -223,12 +261,12 @@ def main(root=ROOT, *, activated=False, base=None):
         if base:
             base_verifier = scratch / "base-verifier.py"
             base_verifier.write_bytes(git(root,"show",base + ":tools/book-edition/verify.py"))
-            # A previously activated base has the same old verifier; compare
-            # its reconstructed historical tree against ANCHOR, while the
-            # actual base bytes were checked above against the exact allowlist.
-            prior_active = any(base_tree[name] != historical[name] for name in entries)
-            subprocess.run(["python3",str(base_verifier),"--root",str(scratch),"--base",
-                            ANCHOR if prior_active else base],env=env,check=True)
+            # The entire real base was pinned above, including the two
+            # approved live corrections. Recheck reconstructed originals.
+            subprocess.run(["python3", str(base_verifier), "--root", str(scratch), "--base", ANCHOR],
+                           env=env, check=True)
+        subprocess.run(["python3", str(root / "tools/book-edition/verify.py"),
+                        "--root", str(scratch), "--base", ANCHOR], env=env, check=True)
     print(json.dumps({"status":"PASS","scope":"migration rehearsal only",
                       "candidateAliases":65,"exactRollbackBlobs":65,"directEntriesUnchanged":10,
                       "historicalProtectedFiles":len(historical),"negativeControls":6,

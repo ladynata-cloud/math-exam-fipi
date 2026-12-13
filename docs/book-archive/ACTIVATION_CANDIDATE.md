@@ -1,9 +1,9 @@
-# Candidate activation of 65 printed OGE short addresses
+# Переходы из «Курса молодого ОГЭшника»
 
-Status: proposed implementation; owner contract acceptance and requested Fable independent review required before merge. ADR 0017 describes the scope and historical guarantees. The owner's repeated request to complete all 75 entries is the product scope; this draft does not assert separate acceptance of the changed immutable-alias contract or Fable approval.
+Статус — подготовка к независимой рецензии по #1014 и #976. Решение об адресах закреплено в ADR 0017. До рецензии Fable по актуальному изменению и успешных проверок переключение на сайте запрещено.
 
-- Actual candidate b/oge26-2/NN/index.html files reuse the exact reviewed Git blobs of 65 preview pages from anchor d4266fceadedcf8d41c964f7bcaf3be053ff73b6. 10 direct source addresses unchanged.
-- Exact original redirect blobs are preserved in docs/book-archive/oge26-2-original. Frozen v1/v2 (and six unused v2 aliases) remain byte-identical. The activation marker names the exact allowlist.
-- New live gate authenticates candidate and base, rejects wrong/partial/extra changes, then executes the original historical verifier and the base verifier on reconstructed historical bytes. Existing historical fixture tests remain in CI; actual route tests now start from printed addresses, not previews. Actual HTTP plan compares approved new bytes for live aliases, old manifest for frozen files. Old query/hash contract opens the archive.
-- Rollback is a reviewed release restoring all original alias blobs and historical test mode, without touching any storage. Do not perform partial rollback.
-- Fable First: independent review requested, not completed. Private ff runner unavailable from this session. Do not publish activation on green CI alone until the contract and requested review are resolved.
+- 65 коротких адресов из издания 18.11.2026 сохраняют полные адреса, 10 прямых остаются без промежуточного экрана. Ссылки с параметрами и фрагментами сохраняют старое поведение.
+- Основой служат 65 неизменённых экранов из d4266fceadedcf8d41c964f7bcaf3be053ff73b6. В коротком входе вместо общей вводной фразы появляется ссылка на три задачи по теме. В двух обзорных входах 01 и 52 она ведёт к выбору страницы. У 40 отдельно подписаны «Стр. 31 · Корни на прямой» и «Стр. 11 и 13 · Отрицательные числа». Прежний адрес упражнения, полный актуальный тренажёр и скрипт переноса параметров не меняются.
+- Независимые реализации Python и Node восстанавливают ожидаемый HTML. Вход по каждой ссылке проверяется с настоящей практикой по книге на трёх ширинах экрана, отдельно проверяются переходы к полным тренажёрам и доступ к архиву. Проверка HTTP на итоговом сайте требуется после публикации.
+- Ровно 65 оригинальных переадресаций из docs/book-archive/oge26-2-original служат для полного возврата. Временная историческая копия получает также два оригинала деления из docs/book-archive/oge26-2-originals по решению владельца от 14 декабря. Действующие исправления сверяются по собственным суммам в обеих редакциях. Остальные адреса и файлы защищены точным сопоставлением с оригиналами.
+- Откат производится обратным выпуском сразу для всех 65 входов. Сохраняются обе исправленные страницы деления и история занятий. Переноса прогресса между разными версиями нет.

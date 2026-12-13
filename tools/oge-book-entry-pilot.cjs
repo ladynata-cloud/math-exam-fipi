@@ -1,5 +1,5 @@
 'use strict';
-// Full 75-entry candidate. The historical b/ and book/ namespaces remain untouched.
+// The 65 printed entries gain a practice link. Preserve the original previews and historical book targets.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const ORIGIN='https://mathexam.space';
 const PILOT=Object.freeze({
@@ -115,7 +115,7 @@ function resolveEntries(record,manifest){
   const currentFile=current.slice(1)+(current.endsWith('/')?'index.html':'');
   for(const f of [aliasFile,archiveFile])assert.match(files.get(f)?.sha256??'',/^[a-f0-9]{64}$/);
   assert(typeof r.title==='string'&&r.title.length>0);
-  return {id,title:r.title,pages:r.pages,printed,current,archived,aliasFile,archiveFile,currentFile,aliasSha:files.get(aliasFile).sha256,archiveSha:files.get(archiveFile).sha256};
+  return {id,title:r.title,pages:r.pages,qrPages:r.qrPages,printed,current,archived,aliasFile,archiveFile,currentFile,aliasSha:files.get(aliasFile).sha256,archiveSha:files.get(archiveFile).sha256};
  });
 }
 function directEntries(record){
@@ -137,14 +137,20 @@ function loadEntries(root){
  for(const e of entries){
   assert.equal(digest(read('docs/book-archive/oge26-2-original/'+e.id+'.html.txt')),e.aliasSha,'Historical alias backup '+e.id);
   assert.equal(read(e.aliasFile).toString('utf8'),renderEntry(e),'Active alias '+e.id);
-  assert.equal(digest(read(e.archiveFile)),e.archiveSha,'Historical exercise '+e.id);
+  if(e.id==='24'){
+   // The public v2 exercise fixes only quotient display. Pin both byte streams.
+   assert.equal(e.archiveFile,'book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/division-append-zeros.html');
+   assert.equal(e.archiveSha,'ff44f57fe367496f3e6f44b56f9b3df7badf66c25d7832ea106a0a5ca5eda321','Original v2 exercise 24 manifest');
+   assert.equal(digest(read('docs/book-archive/oge26-2-originals/v2/division-append-zeros.html.txt')),e.archiveSha,'Original v2 exercise 24 backup');
+   assert.equal(digest(read(e.archiveFile)),'28b39043e88c42c79b415c7ca8de27004894750c9bd7cb6fee8cd1426fcb702a','Reviewed v2 exercise 24');
+  }else assert.equal(digest(read(e.archiveFile)),e.archiveSha,'Historical exercise '+e.id);
   assert(read(e.currentFile).length>200,'Current target '+e.id);
  }
  for(const e of directEntries(JSON.parse(read('docs/reports/oge-published-20261118-links.json'))))assert(read(e.currentFile).length>200,'Direct target '+e.current);
  return entries;
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderEntry(e){
+function renderPreview(e){
  assert.equal(PILOT[e.id],e.current);
  assert.equal(e.archived,ARCHIVE+(e.id==='01'?'':e.id==='56'?'trainers/oge-task13-inequalities.html':e.current.slice(1)));
  const title=esc(e.title);
@@ -155,6 +161,18 @@ function renderEntry(e){
  '<a id="archive" class="archive" href="'+esc(e.archived)+'">Исходная версия из книги →</a></div><p class="small">Результаты книжной и современной версий хранятся отдельно.</p>'+
  '<noscript><p class="small">Для сохранения параметров старой ссылки требуется JavaScript.</p></noscript>'+
  '<script>(function(){if(location.search||location.hash){const target=new URL(document.getElementById("archive").href);target.search=location.search;target.hash=location.hash;location.replace(target.href);}})();</script></main></body></html>';
+}
+function renderEntry(e){
+ const overview=e.id==='01'||e.id==='52';
+ const page=e.qrPages[0]??e.pages[0];
+ assert(Number.isInteger(page)&&page>=1&&page<=75&&e.pages.includes(page),'Printed page '+e.id);
+ const href='/books/oge-practice/?edition=75'+(overview?'':'&t='+e.id+'&p='+page);
+ const text=overview?'Найти страницу книги →':e.id==='40'?'Стр. 31 · Корни на прямой →':'Три задачи по теме →';
+ const prompt='<p>Открой актуальный материал по этой теме. Занимайся бесплатно, в своём темпе.</p>';
+ const preview=renderPreview(e);
+ assert.equal(preview.split(prompt).length,2,'Unique practice slot '+e.id);
+ const entry=preview.replace(prompt,'<p><a id="brief" class="primary" href="'+esc(href)+'">'+text+'</a></p>');
+ return e.id==='40'?entry.replace('Начать заниматься →','Стр. 11 и 13 · Отрицательные числа →'):entry;
 }
 function renderIndex(entries,direct){
  const rows=[...entries,...direct].sort((a,b)=>Math.min(...a.pages)-Math.min(...b.pages)||a.title.localeCompare(b.title,'ru'));
@@ -176,7 +194,7 @@ function stage(root,out){
  write('route-manifest.json',JSON.stringify({edition:record.edition,internal:75,aliases:65,direct,entries},null,2)+'\n');
  console.log('BOOK_ENTRY_MIGRATION_STAGED — 65 exact replacement paths, 65 original backups, 10 direct entries; not activated.');
 }
-module.exports={PILOT,DIRECT,resolveEntries,directEntries,loadEntries,renderEntry,renderIndex,stage};
+module.exports={PILOT,DIRECT,resolveEntries,directEntries,loadEntries,renderPreview,renderEntry,renderIndex,stage};
 if(require.main===module){
  const root=path.resolve(__dirname,'..');
  assert.equal(process.argv[2],'--stage');

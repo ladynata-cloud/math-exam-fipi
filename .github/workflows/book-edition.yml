@@ -7,6 +7,7 @@ on:
       - 'scripts/build-oge-book-edition.py'
       - 'scripts/oge-book-edition/**'
       - 'tools/book-edition/**'
+      - 'docs/book-archive/oge26-2-originals/**'
       - 'tools/task6-scope*'
       - 'tools/division-lab.test.cjs'
       - 'tools/oge-book-*'
@@ -58,10 +59,10 @@ jobs:
         env:
           BOOK_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
-          # The live gate verifies every actual protected byte, and runs the
-          # unchanged anchor AND base verifier on the reconstructed exact archive.
-          # No hash is reissued and no historical check is removed.
+          # Exact live and base trees must match approved byte sets before
+          # reconstruction. Keep the two errata receipts plus all alias checks.
           python3 tools/book-edition/live_entry_preflight.py --activated --base "$BOOK_BASE"
+          python3 tools/book-edition/test_division_errata.py
           python3 tools/book-edition/test_package.py
           python3 tools/book-edition/test_generator.py
           python3 tools/book-edition/test_deployed.py

@@ -41,6 +41,54 @@ add('luggage',6,'Отбор по нескольким ограничениям',
 add('rental',6,'Аренда плюс расход топлива','Расход на 100 км сначала пересчитывают на всю поездку. Затем прибавляют аренду.','proportion',8,k=>{let km=100*(2+k%6),rows=[['А',7,68,4500],['Б',10,72,4000],['В',12,55,4300]],cost=rows.map(r=>km/100*r[1]*r[2]+r[3]);return make(`Поездка длится сутки, длина маршрута ${km} км. Найди наименьшую сумму аренды и топлива.`,Math.min(...cost),steps(...rows.map((r,i)=>[`Итого для машины ${r[0]}?`,cost[i],'Расстояние/100 · расход · цена топлива + аренда.']),['Минимальная стоимость?',Math.min(...cost),'Сравни полные расходы.']),'rental',{km,rows},{display:table(['Машина','Л/100 км','Цена литра, ₽','Аренда, ₽'],rows),model:{kind:'data-read'}});});
 
 add('graph-match',7,'Соотнести участки графика и изменение','Отделяй высоту графика от изменения. На одинаковых промежутках больший подъём означает больший рост.','signs',8,k=>{let b=10+2*(k%9),values=[b,b+2,b-2,b-2,b+4],labels=['А: от 0 до 1','Б: от 1 до 2','В: от 2 до 3','Г: от 3 до 4'],concepts=['Небольшой рост','Убывание','Без изменения','Наибольший рост'],order=rotate([0,1,2,3],k),choices=order.map(i=>concepts[i]),answer=concepts.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси каждый промежуток с характеристикой графика. В ответе — четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Конечное значение больше начального на 2.','Конечное значение меньше начального.','Значения совпадают и отрезок горизонтален.','Подъём 6 — самый большой.']).steps,'graph-match',{values,order},{answerKind:'match',labels,choices,display:{kind:'graph',values,labels:['0','1','2','3','4'],yLabel:'Значение'},model:{kind:'data-read'}});});
+// The exam, managed assignments and older drafts still use the original seed above.
+// Personal practice has four questions, 24 orders of the intervals and two scales.
+function intervalOrder(index) {
+ const pool=[0,1,2,3], out=[];
+ while(pool.length){
+  const pos=index%pool.length;
+  index=Math.floor(index/pool.length);
+  out.push(pool.splice(pos,1)[0]);
+ }
+ return out;
+}
+D.graphMatchPractice=function(seed=1){
+ const k=Math.abs(Math.trunc(seed))%192, mode=(k+1)%4, variant=Math.floor(k/4)%24, scale=1+Math.floor(k/96);
+ const hours=mode===3?2:1, times=[0,1,2,3,4].map(i=>String(i*hours));
+ const changes=[
+  [1,3,-2,0],[-1,-3,2,0],[1,-2,3,-4],[-2,1,-3,3]
+ ][mode].map(v=>v*scale);
+ const descriptions=[
+  ['Меньший из двух подъёмов','Больший из двух подъёмов','Уровень понизился','Уровень не менялся'],
+  ['Меньший из двух спадов','Больший из двух спадов','Уровень повысился','Уровень не менялся']
+ ][mode] || changes.map(v=>(v>0?'Подъём':'Спад')+' на '+Math.abs(v)+' см'+(hours===2?' за час':''));
+ const letters=['А','Б','В','Г'], labels=letters.map((letter,i)=>letter+': от '+times[i]+' до '+times[i+1]+' ч');
+ const segments=intervalOrder((variant*7+(mode===3?2:mode)*5+scale*11)%24);
+ const slots=intervalOrder((variant*11+mode*7+scale*5)%24);
+ const values=[24+((k*7)%13)], order=[];
+ segments.forEach((s,i)=>{
+  values.push(values[i]+changes[s]*hours);
+  order[slots[i]]=s;
+ });
+ const choices=order.map(s=>descriptions[s]), answer=slots.map(n=>n+1).join('');
+ const why=segments.map((s,i)=>{
+  const change=changes[s]*hours;
+  const diff=values[i+1]+' − '+values[i]+' = '+(change<0?'−':'')+Math.abs(change)+' см.';
+  const compared=mode<2&&s<2?' Сравни '+Math.abs(change)+' см и '+Math.abs(changes[1-s])+' см.':'';
+  const speed=hours===2?' За один час уровень менялся на '+Math.abs(change)+' : 2 = '+Math.abs(changes[s])+' см.':'';
+  return diff+compared+speed+' '+descriptions[s]+'.';
+ });
+ const rows=seq('',labels,choices,answer,why).steps;
+ rows.forEach(row=>{row.strict=true;});
+ const q=(hours===2?'Каждый участок длится два часа. Сравни изменения уровня воды за один час.':'Сравни изменения уровня воды на четырёх участках.')+
+  ' Используй каждую характеристику один раз. Запиши четыре цифры в порядке А, Б, В, Г.';
+ return make(q,answer,rows,'graph-match',{values,order,hours},{
+  id:'practice-graph-match',pos:7,seed,strict:true,answerKind:'match',labels,choices,
+  display:{kind:'graph',values,labels:times,yLabel:'Уровень воды, см',intervals:letters},
+  model:{kind:'data-read'}
+ });
+};
+
 add('graph-slope',7,'Наклон прямой по двум точкам','Изменение y делится на изменение x. Знак показывает направление изменения.','signs',9,k=>{let x1=1,x2=3+k%3,y1=2+k%4,slope=(k%7)-3,y2=y1+slope*(x2-x1);return make(`Прямая проходит через точки (${x1}; ${y1}) и (${x2}; ${y2}). Найди её угловой коэффициент.`,slope,steps(['Изменение y?',y2-y1,'Конечная ордината минус начальная.'],['Изменение x?',x2-x1,'Разность абсцисс в том же порядке.'],['Угловой коэффициент?',slope,'Дели изменение y на изменение x.']),'graph-slope',{x1,x2,y1,y2},{display:{kind:'graph',values:[y1,y2],labels:[String(x1),String(x2)],yLabel:'y'},model:{kind:'data-read'}});});
 
 add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,k=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});

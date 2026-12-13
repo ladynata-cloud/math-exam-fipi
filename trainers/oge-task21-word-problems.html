@@ -555,7 +555,7 @@ function choiceGroup(options, onDone){
     nodes.push({b,o});
     b.onclick=()=>{
       if(locked)return;
-      if(o.ok){ locked=true; b.classList.add('pick-ok'); why.style.display='none'; nodes.forEach(x=>{x.b.classList.add('lock'); if(x.o!==o)x.b.classList.add('dim');}); onDone&&onDone('ok'); }
+      if(o.ok){ locked=true; b.classList.add('pick-ok'); why.style.display='none'; nodes.forEach(x=>{x.b.classList.add('lock'); if(x.o!==o)x.b.classList.add('dim');}); onDone&&onDone('ok',o); }
       else{ b.classList.add('pick-bad'); why.style.display=''; why.innerHTML='<b>Не то.</b> '+(o.why||'Присмотрись: что с чем сравнивается и какой знак должен быть.'); }
     };
     box.appendChild(b);
@@ -611,7 +611,8 @@ function runSteps(host, steps, opts){
     if(s.q){ const q=el('div','stepq'); q.innerHTML=s.q+(s.note?' <span class="note">'+s.note+'</span>':''); card.appendChild(q); }
     if(s.html){ const h=el('div','prose'); h.style.fontFamily='var(--serif)'; h.innerHTML=s.html; card.appendChild(h); }
 
-    function done(state){
+    function done(state,option){
+      if(option && option.followUp) steps=steps.slice(0,k+1).concat(option.followUp);
       if(state==='peek'){ anyPeek=true; card.classList.remove('active'); card.classList.add('peeked'); turn.className='turn peek'; turn.textContent='подсмотрено'; showMore(); }
       else { card.classList.remove('active'); card.classList.add('done'); turn.className='turn done'; turn.textContent='готово'; }
       if(window.OgeCourseSharedMode)advance();else setTimeout(advance,220);
@@ -655,7 +656,7 @@ function runSteps(host, steps, opts){
       const showRow=el('div','btnrow'); showRow.appendChild(showBtn); card.appendChild(showRow);
       ask();
     } else if(s.t==='num'){
-      const af=answerField({ans:s.ans, unit:s.unit, allowFrac:s.allowFrac, revealHTML:s.revealHTML, onDone:done});
+      const af=answerField({ans:s.ans, unit:s.unit, allowFrac:s.allowFrac, revealHTML:s.revealHTML, wrongHint:s.retry, onDone:done});
       card.appendChild(af.node);
       if(s.hint){ const h=el('div','hintline',s.hint); card.appendChild(h); }
     }
@@ -2051,9 +2052,54 @@ function readableModels(host){
   });
 }
 
+// Keep the original generator, exact answers and distance solution.
+// The same meeting can also be solved by adding the two distances.
+function guidedSteps(m,p){
+  const steps=m.steps(p);
+  if(m.key!=='t1') return steps;
+  const {D,v1,v2,tau}=p, {T,distA,distB}=p.viz;
+  const stop=frac(tau,60), moving='t − '+stop;
+  const first=v1+'·('+moving+')', second=v2+'t';
+  const equation=first+' + '+second+' = '+D;
+  // Equal distances are possible. The assigned x, not the numerical value, identifies the requested rider.
+  const askSecond=p.table.rows[1].dist==='x';
+  const timeRoute=[
+    {t:'pick',q:'От старта до встречи прошло t часов. Сколько часов первый велосипедист был в движении?',
+     note:'Остановка длилась '+tau+' мин, то есть '+stop+' ч.',
+     options:[{h:moving,ok:true},
+       {h:'t',why:'Столько времени ехал второй. Первый часть этого времени стоял.'},
+       {h:'t + '+stop,why:'Остановка уже входит в t. Убери её из общего времени.'}]},
+    {t:'pick',q:'Как записать, что вместе велосипедисты проехали '+D+' км?',
+     html:mtbl(['Кто','Скорость, км/ч','Время езды, ч'],[['Первый',v1,moving],['Второй',v2,'t']]),
+     options:[{h:equation,eq:true,ok:true},
+       {h:v1+'t + '+second+' = '+D,eq:true,why:'Первый ехал меньше t часов. Посмотри на время в первой строке.'},
+       {h:v1+'·(t + '+stop+') + '+second+' = '+D,eq:true,why:'Во время остановки первый стоял. Из t вычти время остановки.'}]},
+    {t:'num',q:'Реши уравнение. Через сколько часов после старта произошла встреча?',ans:Rn.from(T),unit:'ч',
+     retry:'Раскрой скобки. Слева вычитается '+(v1*tau/60)+'. Прибавь это число к обеим частям уравнения.',
+     revealHTML:'<div class="eqline">'+(v1+v2)+'t − '+(v1*tau/60)+' = '+D+'</div>'+
+       '<div class="eqline">'+(v1+v2)+'t = '+(D+v1*tau/60)+', &nbsp; t = '+T+' ч</div>'},
+    {t:'num',q:p.finalParts[0].label,ans:p.rootR,unit:'км',
+     retry:askSecond?'Второй велосипедист ехал все '+hrs(T)+'. Умножь его скорость на время.':
+       'Первый велосипедист делал остановку. Умножь его скорость на время движения.',
+     revealHTML:'<div class="eqline">'+(askSecond?v2+' · '+T:v1+' · ('+T+' − '+stop+')')+' = '+fmt(p.rootR)+' км</div>'+
+       '<p>Проверка. '+distA+' + '+distB+' = '+D+' км.</p>'}
+  ];
+  const distanceRoute=[
+    {t:'pick',q:'Решаем через расстояние. Как перевести '+tau+' мин в часы?',
+     options:[{h:stop,ok:true},{h:frac(60,tau),why:'Раздели число минут на 60. Остановка короче часа.'},
+       {h:frac(tau,100),why:'В одном часе 60 минут. На сколько нужно разделить?'}]},
+    ...steps.slice(1)
+  ];
+  return [{t:'pick',q:'Как будем решать?',note:'Оба способа верны.',
+    options:[{h:'Через расстояние. '+p.varOptions[0].h,ok:true},
+             {h:'Через время. t — время до встречи в часах',ok:true,followUp:timeRoute}]},
+    ...distanceRoute];
+}
+
 function renderLearn(m,host){
   const c=el('div'); c.innerHTML=m.learn(); host.appendChild(c);
-  if(m.viz){ const vh=el('div'); try{ m.viz(vh, m.gen()); readableModels(vh); }catch(e){ vh.innerHTML=''; } host.appendChild(vh); }
+  const model=m.viz ? el('div') : null;
+  if(model) host.appendChild(model);
   if(m.mini) host.appendChild(renderMini(m));
   const demo=el('div','card');
   demo.innerHTML='<div style="font-weight:700;margin-bottom:6px">Разбор одной задачи по шагам</div>'+
@@ -2061,7 +2107,15 @@ function renderLearn(m,host){
   host.appendChild(demo);
   const slot=$('[data-slot="stmt"]',demo);
   const stepHost=el('div'); demo.appendChild(stepHost);
-  function go(){ const p=m.gen(); slot.innerHTML=m.statement(p); runSteps(stepHost, m.steps(p), {regen:go}); }
+  function go(){
+    const p=m.gen();
+    if(model){
+      model.replaceChildren();
+      try{ m.viz(model,p); readableModels(model); }catch(e){ model.replaceChildren(); }
+    }
+    slot.innerHTML=m.statement(p);
+    runSteps(stepHost,guidedSteps(m,p),{regen:go});
+  }
   go();
 }
 
@@ -2088,7 +2142,7 @@ function renderStepsMode(m,host){
     barSlot.innerHTML=''; const gb=givenBar(st); if(gb)barSlot.appendChild(gb);
     vizEl.innerHTML=''; if(m.viz){ try{ m.viz(vizEl,curP); readableModels(vizEl); }catch(e){} }
     sol.reset(); body.innerHTML='';
-    if(STEPMODE==='full'){ sol.wrap.style.display='none'; runSteps(body, m.steps(curP), {regen:()=>{ curP=m.gen(); render(); }}); }
+    if(STEPMODE==='full'){ sol.wrap.style.display='none'; runSteps(body, guidedSteps(m,curP), {regen:()=>{ curP=m.gen(); render(); }}); }
     else { // short: answer fields + full-solution button
       sol.wrap.style.display='';
       const parts=m.finalParts(curP);
@@ -2132,7 +2186,7 @@ function renderDrill(m,host){
   }
   byStep.onclick=()=>{
     const opening=hintPanel.hidden;hintPanel.hidden=!opening;byStep.setAttribute('aria-expanded',String(opening));
-    if(opening&&!hintBuilt){if(m.viz){m.viz(vizPanel,p);readableModels(vizPanel);scorePeek();}runSteps(stepHost,m.steps(p),{regen:go});hintBuilt=true;}
+    if(opening&&!hintBuilt){if(m.viz){m.viz(vizPanel,p);readableModels(vizPanel);scorePeek();}runSteps(stepHost,guidedSteps(m,p),{regen:go});hintBuilt=true;}
   };
   skip.onclick=go;nextB.onclick=go;go();
 }

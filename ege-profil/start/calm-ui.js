@@ -12,14 +12,31 @@ function create(A){
  function apply(){document.body.classList.toggle('calm-view',prefs.enabled);const toggle=document.getElementById('calm-toggle');if(toggle){toggle.setAttribute('aria-pressed',String(prefs.enabled));toggle.textContent=prefs.enabled?'Спокойный вид: включён':'Спокойный вид';}}
  function setEnabled(value){if(!remote()){prefs.enabled=value;persist();}apply();}
  function bindToggle(){const toggle=document.getElementById('calm-toggle');if(toggle)toggle.onclick=()=>{setEnabled(!prefs.enabled);A.route();};apply();}
- function lessonStatus(id){const r=state.record(id);if(r.independent.length<2&&state.canAdvance?.(id))return 'Закреплено на знакомых задачах';return r.independent.length?`Самостоятельно на новых условиях: ${r.independent.length}`:r.guided.length?'Есть работа с опорой':'Можно попробовать самостоятельно';}
- function item(id,practice=false){const l=byId.get(id);if(!l)return '';return '<article class="readiness-card"><div><h3>'+esc(l.title)+'</h3><p>'+lessonStatus(id)+'</p></div><a class="button quiet" href="#'+(practice?'practice/'+id+'/independent':'lesson/'+id)+'">'+(practice?'Решить задачу':'Вспомнить правило')+'</a></article>';}
+ function lessonStatus(id){const r=state.record(id);if(r.independent.length<2&&state.canAdvance?.(id))return 'Закреплено на знакомых задачах';return r.independent.length?`Самостоятельно на новых условиях: ${r.independent.length}`:r.guided.length?'Есть работа с опорой':'Можно начать по шагам';}
+ function studyLink(id){
+  const session=state.data.sessions[id+':guided'];
+  return '<a class="button" href="#learn/'+esc(id)+'">'+(session&&!session.done?'Продолжить по шагам':'Решать по шагам')+'</a>';
+ }
+ function item(id,practice=false){
+  const l=byId.get(id);if(!l)return '';
+  const session=state.data.sessions[id+':independent'];
+  const action=!practice?'<a class="button quiet" href="#lesson/'+id+'">Вспомнить правило</a>':
+   '<div class="actions">'+(A.shared?'':studyLink(id))+'<a class="button quiet" href="#practice/'+id+'/independent" data-next-lesson="'+id+'" data-next-mode="independent" data-next-fresh="'+String(!!session?.done)+'">'+(session&&!session.done?'Продолжить самостоятельно':'Самостоятельно')+'</a></div>';
+  return '<article class="readiness-card"><div><h3>'+esc(l.title)+'</h3><p>'+lessonStatus(id)+'</p></div>'+action+'</article>';
+ }
  function nextChoice(e){
   if(root.ProfileJourney)return root.ProfileJourney.choose({lessons,state,exam:e,exams:[...D.official,...D.extras]});
   const id=e?.entry||D.exams[0].entry,s=state.data.sessions[id+':independent'];
   return {lessonId:id,mode:'independent',href:'#practice/'+id+'/independent',label:s&&!s.done?'Продолжить задачу':'Попробовать задачу',reason:'',fresh:!!s?.done};
  }
- function choiceLink(choice,exam){return '<a class="button" '+(exam?'data-exam-start="'+(exam.number||exam.id)+'"':'data-journey-start')+' href="'+esc(choice.href)+'"'+(choice.lessonId?' data-next-lesson="'+esc(choice.lessonId)+'" data-next-mode="'+esc(choice.mode)+'" data-next-fresh="'+String(choice.fresh)+'"':'')+'>'+esc(choice.label)+'</a>';}
+ function choiceLink(choice,exam){
+  const id=choice.lessonId;
+  // The exam link still opens its separate, unseen pool. On a new topic
+  // put an explicit learning path first, without starting either attempt.
+  const learn=!A.shared&&id&&choice.mode==='independent'&&choice.kind==='next'&&!root.ProfileJourney.lessonSummary(byId.get(id),state).started;
+  const action='<a class="'+(learn?'text-link':'button')+'" '+(exam?'data-exam-start="'+(exam.number||exam.id)+'"':'data-journey-start')+' href="'+esc(choice.href)+'"'+(id?' data-next-lesson="'+esc(id)+'" data-next-mode="'+esc(choice.mode)+'" data-next-fresh="'+String(choice.fresh)+'"':'')+'>'+esc(choice.label)+'</a>';
+  return learn?'<div class="actions">'+studyLink(id)+'<span class="small">Самостоятельно · '+action+'</span></div>':action;
+ }
  function startLink(e){return choiceLink(nextChoice(e),e);}
  function bindStarts(){for(const link of main.querySelectorAll('[data-next-lesson]'))link.onclick=()=>{
   if(remote())return;const id=link.dataset.nextLesson,mode=link.dataset.nextMode;if(byId.has(id)&&['guided','plan','independent'].includes(mode)){
@@ -76,7 +93,7 @@ function create(A){
    const currentLabel=D.label(e),numbered=!!e.number;
    const classroom=e.part===1?A.board?.(D.hash(e),'Открыть на общей доске'):'';
    const related=e.aggregate?'<p class="note">Эта старая ссылка сохраняет все прежние темы. Отдельно доступны <a href="#fipi/2027/8">№8 · производная и первообразная</a> и <a href="#fipi/2027/12">№12 · наибольшее и наименьшее значение</a>.</p>':'';
-   shell('<p class="breadcrumb"><a href="#calm">← Весь маршрут профиля</a></p><section class="lesson-head"><p class="eyebrow">ЕГЭ профиль · '+esc(currentLabel)+'</p><h1>'+esc(e.title)+'</h1><p class="lead">'+esc(e.goal)+'</p>'+choiceLink(next,e)+'<p class="small">'+esc(next.reason||'Сначала попробуйте решить задачу. Если станет трудно, рядом будет помощь.')+'</p>'+(e.coverage?'<p class="course-coverage">'+esc(e.coverage)+'</p>':'')+(classroom?'<p>'+classroom+'</p>':'')+'</section>'+related+'<details class="panel calm-start-help"><summary>Если решение не получается</summary><ol class="plain-steps"><li>Вспомните только нужное правило школьной математики или тригонометрии.</li><li>Вернитесь к той же задаче: условие и введённый ответ сохранятся.</li><li>После разбора попробуйте другое условие самостоятельно.</li></ol><p>Проходить весь школьный курс перед заданиями ЕГЭ не нужно.</p><a href="#example/'+e.entry+'">Посмотреть разобранный образец</a></details><details class="panel calm-number-foundations"><summary>Вспомнить основу, если трудно</summary>'+e.prerequisites.map(id=>item(id)).join('')+'</details>'+(e.legacyNumber===8?'<details class="panel calm-trig-foundations"><summary>Если трудно с тригонометрией</summary>'+D.trigFoundations.lessonIds.map(id=>item(id)).join('')+'</details>':'')+'<section class="panel"><h2>'+(numbered?'Все темы этого номера':'Все темы раздела')+'</h2><p>Попробуйте разные типы задач '+(numbered?'этого номера':'этой темы')+'.</p>'+e.lessonIds.map(id=>item(id,true)).join('')+'</section>'+root.ProfileCourse.resourcesFor(e)+'<a href="#checkpoint">Смешанная проверка первой части · №1–12</a>');
+   shell('<p class="breadcrumb"><a href="#calm">← Весь маршрут профиля</a></p><section class="lesson-head"><p class="eyebrow">ЕГЭ профиль · '+esc(currentLabel)+'</p><h1>'+esc(e.title)+'</h1><p class="lead">'+esc(e.goal)+'</p>'+choiceLink(next,e)+'<p class="small">'+esc(next.reason||'Выполните первый шаг и проверьте его. Для самостоятельного решения откроется другое условие.')+'</p>'+(e.coverage?'<p class="course-coverage">'+esc(e.coverage)+'</p>':'')+(classroom?'<p>'+classroom+'</p>':'')+'</section>'+related+'<details class="panel calm-start-help"><summary>Если решение не получается</summary><ol class="plain-steps"><li>Вспомните только нужное правило школьной математики или тригонометрии.</li><li>Вернитесь к той же задаче: условие и введённый ответ сохранятся.</li><li>После разбора попробуйте другое условие самостоятельно.</li></ol><p>Проходить весь школьный курс перед заданиями ЕГЭ не нужно.</p><a href="#example/'+e.entry+'">Посмотреть разобранный образец</a></details><details class="panel calm-number-foundations"><summary>Вспомнить основу, если трудно</summary>'+e.prerequisites.map(id=>item(id)).join('')+'</details>'+(e.legacyNumber===8?'<details class="panel calm-trig-foundations"><summary>Если трудно с тригонометрией</summary>'+D.trigFoundations.lessonIds.map(id=>item(id)).join('')+'</details>':'')+'<section class="panel"><h2>'+(numbered?'Все темы этого номера':'Все темы раздела')+'</h2><p>Попробуйте разные типы задач '+(numbered?'этого номера':'этой темы')+'.</p>'+e.lessonIds.map(id=>item(id,true)).join('')+'</section>'+root.ProfileCourse.resourcesFor(e)+'<a href="#checkpoint">Смешанная проверка первой части · №1–12</a>');
    bindStarts();return;
   }
   const snap=checkpoint.snapshot(),onlySecond=number==='second';
