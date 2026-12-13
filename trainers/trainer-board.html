@@ -379,6 +379,7 @@
       ['trainers/ege-profile-word-problems.html', '__profileWordProblemsBoard'],
       ['trainers/ege-profile-functions.html', '__profileFunctionsBoard'],
       ['trainers/ege-profile-extrema.html', '__profileExtremaBoard'],
+      ['trainers/grade8-roots-pythagoras.html', 'RootsPythagorasBoard'],
       ['trainers/college-vectors/index.html', 'CollegeVectorsBoard'],
       ['trainers/college-exam/index.html', 'CollegeExamBoard'],
       ['trainers/vpr-math/index.html', 'VPRBoard']
@@ -401,7 +402,7 @@
         const snapshot=JSON.parse(JSON.stringify(selected));
         if(!MathExamBoard.validateState(snapshot).ok)return null;
         let selectedUrl;
-        if(file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'){
+        if(file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
           selectedUrl='/'+file;
         }else if(vpr){
           // Only the public current selection enters the URL. Notes, answers,
@@ -581,8 +582,8 @@
     }
     function requestTrainerState(){if(!canWrite()||!roomStateReceived||trainerRegistry.status!=='ready')return;const entry=mirrorEntryFromUrl(state.trainerUrl);if(!entry)return;if(bridgeSession?.hydrated){postTrainerMessage(bridgeEnvelope('mathexam:request-trainer-state'),bridgeSession.origin);return}if(bridgeSession||readyCandidate){maybeHydrateTrainer();return}if(legacyReceiverLoaded(entry))postTrainerMessage({type:'mathexam:request-trainer-state'})}
     function flushVprControlState(file){
-      // Both college trainers use the same guarded, voluntary handoff.
-      const trainer=file==='trainers/college-exam/index.html'?'college-exam':file==='trainers/college-vectors/index.html'?'college-vectors':'vpr-math';
+      // Fixed courses share a guarded, voluntary handoff.
+      const trainer=file==='trainers/grade8-roots-pythagoras.html'?'grade8-roots-pythagoras':file==='trainers/college-exam/index.html'?'college-exam':file==='trainers/college-vectors/index.html'?'college-vectors':'vpr-math';
       // The SDK debounces edits. Request its current snapshot before voluntarily
       // handing over the turn, so state and control leave on the same socket in
       // that order. No new message type or server authorization is introduced.
@@ -652,7 +653,7 @@
       if(vprControlTransfer||!['control:grant','control:release'].includes(eventName))return;
       if(!roomReady()){boardMessage('Передать ход пока не удалось. Дождитесь восстановления связи с комнатой.');return;}
       const file=canonicalTrainerFileFromUrl(state.trainerUrl);
-      if(file==='trainers/vpr-math/index.html'||file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'){
+      if(file==='trainers/vpr-math/index.html'||file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
         const socket=shared.socket,room=shared.roomId,controller=shared.control,controlVersion=shared.controlVersion;
         const flush=flushVprControlState(file),pending=vprControlTransfer;
         if(!await flush){
@@ -664,6 +665,7 @@
       shared.socket.emit(eventName,roomPayload());
     }
     function transferNotice(file){
+      if(file==='trainers/grade8-roots-pythagoras.html')return 'Дождитесь синхронизации шага и передайте ход ещё раз.';
       if(file==='trainers/college-exam/index.html')return 'Дождитесь синхронизации задания и передайте ход ещё раз.';
       return file==='trainers/college-vectors/index.html'?'Дождитесь синхронизации векторов и передайте ход ещё раз.':'Передать ход пока не удалось. Дождитесь синхронизации ВПР и повторите.';
     }
