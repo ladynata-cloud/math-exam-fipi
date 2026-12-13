@@ -58175,6 +58175,164 @@ function history(t,s,mode){
  const count=mode==='guided'?Math.min(s.answers.length,t.steps.length):0;
  return '<section id="solution-history" class="solution-history" '+(!count?'hidden':'')+'><h2>Уже нашли</h2><ol>'+t.steps.slice(0,count).map((q,i)=>'<li data-step="'+i+'"><span class="earned-number">'+(i+1)+'</span><div><p>'+q.prompt+'</p><strong>'+esc(q.choiceLabels?.[q.answer]||format(q.answerExact??q.answer))+(q.unit?' '+esc(q.unit):'')+'</strong>'+('<details class="earned-explanation"><summary>Почему так</summary><p>'+q.why+'</p></details>')+'</div></li>').join('')+'</ol></section>';
 }
+const firstQuestions=Object.freeze({
+ "geo-angles": "Какие лучи образуют известный угол и какой угол связан с ним общей стороной или вершиной?",
+ "geo-right": "Отметь прямой угол. Где гипотенуза и какие катеты нужны для выбранного отношения?",
+ "geo-similarity": "Какие вершины соответствуют друг другу? Запиши две пары сторон в одном порядке.",
+ "geo-area": "Какое основание удобнее выбрать и откуда опустить к нему высоту?",
+ "geo-quadrilaterals": "Какая диагональ или высота разобьёт фигуру на знакомые части?",
+ "geo-circle": "Где центр окружности и какая дуга связана с искомым углом?",
+ "vec-basics-reading": "Где хвост стрелки и куда указывает её остриё? Какой конец обозначается первой буквой?",
+ "vec-basics-equality": "Если параллельно перенести одну стрелку к началу другой, совпадут ли их направления и длины?",
+ "vec-basics-triangle": "Конец какого вектора совпадает с началом следующего? Проследи весь путь одной стрелкой.",
+ "vec-basics-parallelogram": "Где общее начало векторов? Какая диагональ начинается в этой же точке?",
+ "vec-basics-difference": "Как заменить вычитание сложением? Какую стрелку при этом надо развернуть?",
+ "vec-basics-scale": "Как знак множителя влияет на направление, а его модуль на длину?",
+ "vec-basics-coordinates": "От какой точки начинается отсчёт? Сколько клеток пройдено вправо или влево?",
+ "vec-basics-length": "Какие катеты получатся, если соединить начало и конец вектора по линиям сетки?",
+ "vec-basics-dot": "Перенеси стрелки в общее начало. Что можно сказать о знаке косинуса угла между ними?",
+ "vec-coordinates": "Какая точка служит концом вектора? Из каких координат будешь вычитать координаты начала?",
+ "vec-length": "Чему равны горизонтальное и вертикальное перемещения? Где гипотенуза?",
+ "vec-operations": "Выпиши отдельно первые и вторые координаты. На какие слагаемые действует каждый множитель?",
+ "vec-dot": "Какие координаты нужно перемножить попарно? Где в сумме может появиться минус?",
+ "stereo-box": "Подпиши три измерения прямоугольного параллелепипеда. Что требуется найти — длину, площадь или объём?",
+ "stereo-cube": "Во сколько раз меняется ребро? Сколько множителей с такой длиной входит в искомую величину?",
+ "stereo-prism": "Какую грань берёшь за основание и где расстояние между основаниями?",
+ "stereo-pyramid": "Чему равна площадь основания? С какой призмой можно сравнить пирамиду по высоте и основанию?",
+ "stereo-cylinder": "Радиус или диаметр дан в условии? Начни с одного основания.",
+ "stereo-cone": "Где прямой угол в осевом сечении? Различи радиус, высоту и образующую.",
+ "stereo-sphere": "Что дано — радиус или диаметр? В каких единицах должен получиться ответ?",
+ "stereo-compound": "Какие простые тела видны в модели? Какие объёмы добавлены и какие удалены?",
+ "trig-angle": "Сколько четвертей поворота сделано и в какую сторону идёт отсчёт?",
+ "trig-coordinates": "Каковы знаки обеих координат точки на окружности? Определи четверть.",
+ "trig-special": "Как убрать полные обороты и сохранить положение точки на окружности?",
+ "trig-tangent": "Из каких двух функций составлен тангенс? Когда его знаменатель обращается в нуль?",
+ "algebra-exponential": "Как записать числа в виде степеней одного основания?",
+ "algebra-logarithmic": "Какие выражения стоят под знаком логарифма? Какие ограничения они дают?",
+ "algebra-cosine": "Что можно найти из основного тригонометрического тождества и как затем выбрать знак?",
+ "algebra-double-angle": "Какие из углов дополняют друг друга до прямого угла? Получится ли свести выражение к одному углу?",
+ "prob-count": "Перечисли все равновозможные исходы. Сколько из них удовлетворяют условию?",
+ "prob-complement": "Какое событие дополняет требуемое до достоверного? Сколько исходов остаётся за пределами события?",
+ "prob-range": "Вложены ли интервалы друг в друга? Отметь обе границы на оси.",
+ "prob-independent": "Нужно ли, чтобы произошли оба события? Что позволяет считать их независимыми?",
+ "prob-conditional": "Какие исходы ещё возможны после первого события? Измени и общее число, и число подходящих исходов.",
+ "prob-exact": "Сколько способов разместить требуемое число успехов? Какова вероятность одного такого порядка?",
+ "prob-distribution": "Какую сумму должны дать вероятности всех возможных значений?",
+ "prob-variance": "Какие значения принимает величина и с какими вероятностями? Начни с её среднего.",
+ "prob-continuous": "Какой отрезок отвечает за все возможные исходы? Как измерить его подходящую часть?",
+ "eq-linear": "Какие слагаемые с x удобно собрать на одной стороне уравнения?",
+ "eq-rational": "Выпиши все значения, при которых знаменатели превращаются в нуль.",
+ "eq-quadratic": "Сколько корней можно ожидать по знаку дискриминанта? Как проверить их по коэффициентам?",
+ "eq-root": "Что должно быть неотрицательным до возведения в квадрат?",
+ "expr-powers": "Какие степени имеют общее основание? Сначала разберись с произведением в числителе.",
+ "expr-roots": "Какие корни можно объединить? Есть ли в произведении полный квадрат?",
+ "expr-fractions": "При каких значениях знаменатель равен нулю? Выпиши ограничения до сокращения.",
+ "expr-logarithms": "Как выразить аргумент в виде степени основания? Проверь, допустимы ли оба числа.",
+ "calc-tangent": "На сколько изменились координаты при движении по касательной слева направо?",
+ "calc-sign": "Где производная меняет знак? Отметь отдельно нули и промежутки между ними.",
+ "calc-graph": "Какой график перед тобой — функции или производной? Что означает положение выше оси?",
+ "calc-value": "Как изменятся коэффициент и показатель степени после дифференцирования?",
+ "calc-special": "Выпиши производную каждой функции отдельно. В какой точке её нужно вычислить?",
+ "calc-extreme": "Где производная равна нулю или не существует? Какие точки принадлежат заданному промежутку?",
+ "calc-integral": "Какие пределы интегрирования заданы? Выпиши значения первообразной на обоих концах.",
+ "fn-line": "Как по двум точкам узнать наклон прямой? Сохраняй одинаковый порядок вычитания.",
+ "fn-parabola": "Где вершина параболы? Какие координаты останется подставить, чтобы узнать коэффициент?",
+ "fn-hyperbola": "Какая точка лежит на графике и какие сдвиги видны по асимптотам?",
+ "fn-explog": "Какую точку графика удобно подставить, чтобы определить основание степени или логарифма?",
+ "applied-formula": "Все ли величины записаны в единицах, для которых дана формула?",
+ "applied-formula-limit": "Какие значения неизвестной имеют смысл по условию? Запиши ограничение до вычисления.",
+ "applied-motion": "Какую величину можно считать одинаковой на двух участках? Вырази каждое время через путь и скорость.",
+ "applied-work": "Прими всю работу за единицу. Какую часть каждый участник делает за час?",
+ "applied-mixture": "Где дана масса раствора и где доля соли? Выпиши массу соли отдельно для каждой смеси.",
+ "applied-percent": "От какой суммы считают проценты? Какой множитель соответствует одному изменению?",
+ "applied-loan-linear": "Какая часть основного долга погашается каждый раз? На какую сумму начисляют очередные проценты?",
+ "applied-loan-equal": "Что остаётся одинаковым по годам? Запиши остаток после первого начисления и платежа.",
+ "finance-lesson-01-ledger": "В каком порядке происходят начисление и платёж? Выпиши сумму до и после каждого события.",
+ "finance-lesson-02-deposits": "Когда вносят или снимают деньги — до начисления процентов или после него?",
+ "finance-lesson-03-interest-progression": "На какие остатки начисляют проценты? Чем соседние остатки отличаются друг от друга?",
+ "finance-lesson-04-first-last-payment": "Какая часть первого и последнего платежей одинакова? Чем объясняется разница?",
+ "finance-lesson-05-balance-tables": "Какую величину в таблице принимают за единицу? Переведи доли в суммы через S.",
+ "finance-lesson-06-payment-bounds": "На что наложен предел — на один платёж или на всю сумму? Какая выплата самая большая?",
+ "finance-lesson-07-equal-payments": "Какую букву взять для одинакового платежа? Что останется после первого года?",
+ "finance-lesson-08-unknown-in-ledger": "Как связаны два соседних остатка, начисление и платёж между ними?",
+ "finance-lesson-09-rates": "Как получить коэффициент роста из двух сумм? Какие платежи сначала надо учесть?",
+ "finance-lesson-10-inverse-equal-payments": "Как восстановить долг до последнего начисления, если после платежа он стал нулевым?",
+ "finance-lesson-11-changing-conditions": "В каком периоде меняются условия? Раздели таблицу на строки до и после этой даты.",
+ "finance-lesson-12-calendar": "Какие события происходят каждый месяц, а какие раз в год? Расставь их по календарю.",
+ "finance-lesson-13-two-stages": "Какой остаток соединяет конец первого этапа с началом второго?",
+ "bridge-fractions": "Какую из дробей нужно перевернуть при замене деления умножением?",
+ "bridge-signs": "Относится ли знак минус к основанию степени? Покажи границы основания скобками.",
+ "bridge-roots": "Почему корень из квадрата не может быть отрицательным? Что известно о знаке выражения?",
+ "bridge-equations": "Какой множитель стоит перед скобками? Что произойдёт со знаком каждого слагаемого?",
+ "bridge-coordinates": "Какая координата меняется при движении вправо? Какая меняется при движении вверх?",
+ "bridge-triangle": "Отметь прямой угол и назови сторону напротив него. Какие длины известны?"
+});
+// Short, ungraded retrieval practice. No write to a lesson, exam or shared session.
+function morePractice(host,rows){
+ if(!host||!rows||host.querySelector('[data-after-practice]'))return;
+ const panel=document.createElement('details');
+ panel.dataset.afterPractice='';panel.className='callout';
+ panel.innerHTML='<summary>Проверить себя на других данных</summary><p>Пять коротких задач без отметки в журнале. Запиши решение на бумаге.</p><form><p><label><span></span><br><input type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="Ответ числом"></label></p><button type="submit">Проверить</button> <button type="button" data-why>Показать разбор</button><p role="status"></p><button type="button" data-next hidden>Следующая задача</button></form>';
+ const $=s=>panel.querySelector(s),field=$('input'),note=$('[role=status]'),next=$('[data-next]');
+ let i=0;
+ function draw(){
+  $('span').textContent=(i+1)+' из '+rows.length+'. '+rows[i][0];
+  field.value='';note.textContent='';next.hidden=true;
+  next.textContent=i+1<rows.length?'Следующая задача':'Повторить сначала';
+ }
+ function explain(){
+  note.textContent=rows[i][3];next.hidden=false;
+ }
+ $('form').onsubmit=e=>{
+  e.preventDefault();
+  const raw=field.value.trim().replace(',','.').replace('−','-');
+  if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)){
+   note.textContent='Введи одно число. Десятичную часть можно отделить запятой.';return;
+  }
+  if(Number(raw)===rows[i][1]){
+   explain();note.textContent='Верно. '+note.textContent;
+  }else{
+   note.textContent='Попробуй ещё раз. '+rows[i][2];next.hidden=true;
+  }
+ };
+ $('[data-why]').onclick=explain;
+ next.onclick=()=>{i=(i+1)%rows.length;draw();field.focus();};
+ draw();host.append(panel);
+}
+function vectorRows(id){
+ const build={
+  'vec-basics-triangle'(i){
+   const a=2+i,b=3+i,c=10-2*i;
+   return [`Даны A(${a}, 1), B(${b}, 4), C(${c}, 7). Найди первую координату суммы векторов AB и BC.`,c-a,'Нарисуй два перемещения подряд. Где конец второго?',`AB + BC = AC. Первая координата равна ${c} − ${a} = ${c-a}. Координата B сократилась.`];
+  },
+  'vec-basics-parallelogram'(i){
+   const a=1+i,b=8-i,c=3+i;
+   return [`В параллелограмме ABCD вершины даны по порядку. Ординаты A, B и D равны ${a}, ${b} и ${c}. Чему равна ордината C?`,b+c-a,'Диагонали имеют общую середину. Сравни суммы ординат их концов.',`Ординаты A и C в сумме дают ${b} + ${c}. Вычитаем ${a} и получаем ${b+c-a}.`];
+  },
+  'vec-basics-scale'(i){
+   const k=[-2,3,-4,5,-6][i],x=2+i;
+   return [`Вектор u имеет координаты (${x}, −3). Найди первую координату вектора ${k}u.`,k*x,'Что происходит с направлением при отрицательном множителе?',`Умножаем каждую координату на одно и то же число. Первая равна ${k} · ${x} = ${k*x}.`];
+  },
+  'vec-basics-length'(i){
+   const [x,y,h]=[[6,8,10],[5,12,13],[8,15,17],[7,24,25],[20,21,29]][i];
+   return [`У вектора координаты (−${x}, ${y}). Чему равна его длина?`,h,'Отрицательная координата даёт положительный вклад в квадрат длины.',`Квадрат длины равен ${x*x} + ${y*y} = ${h*h}. Берём положительный корень, получаем ${h}.`];
+  }
+ }[id];
+ return typeof build==='function'?Array.from({length:5},(_,i)=>build(i)):null;
+}
+function helpForStep(lesson,task,record,mode,original){
+ // Keep the board's existing synchronised panel and field identities.
+ if(boardSession||boardAdapter||!firstQuestions[lesson.id])return original;
+ const index=mode==='guided'?record.step:0;
+ const ask=!index&&task.id==='geo-right-hypotenuse'
+  ?'Что даёт сумма квадратов катетов — длину гипотенузы или её квадрат?':
+  !index&&['geo-right-leg','geo-right-perimeter'].includes(task.id)
+  ?'Как найти квадрат недостающего катета, если известны гипотенуза и другой катет?':
+  !index?firstQuestions[lesson.id]:
+  task.id==='stereo-box-diagonal'&&index===2?'Между какими соседними десятками находится длина? Проверь предполагаемое число возведением в квадрат.':
+  'Сверь единицы и знак с предыдущим шагом. Какой результат понадобится дальше?';
+ return '<p data-method-question>'+esc(ask)+'</p><details><summary>Посмотреть подсказку к вычислению</summary><div>'+original+'</div></details>';
+}
 function practice(l,mode){
  if(mode!=='independent'){const active=activeIndependent(l);if(active&&!active.done&&!active.answers.length)markHelp(active,'independent');}
  const {s,t}=current(l,mode);if(s.done){result(l,mode,s,t);return;}
@@ -58183,7 +58341,7 @@ function practice(l,mode){
  const hasModel=!!globalThis.ProfileTaskModels?.[t.id],hasDrawingWalkthrough=['geo-right-sine','geo-right-cosine','geo-right-tangent'].includes(t.id)&&hasModel;
  const stamp=x=>[x.taskId,x.started,x.step,x.answers.length,x.done].join('|');let rendered=stamp(s);
  function ensureCurrent(){const live=state.start(l.id,mode);if(live!==s||stamp(live)!==rendered){practice(l,mode);return false;}return true;}
- shell(breadcrumb(l)+'<section class="practice-head"><div><p class="eyebrow">'+(mode==='guided'?'Решаем по шагам':mode==='plan'?'Решаем с коротким планом':'Решаем самостоятельно')+' · '+position(l)+'</p><h1>'+esc(l.title.split(':')[0])+'</h1></div><a class="text-link" href="#lesson/'+l.id+'">Вспомнить правило</a></section><div class="focused-practice '+(hasModel?'with-model':'')+(t.finance?' finance-practice':'')+'"><section class="panel condition-panel"><h2>Задача</h2><div class="task-condition">'+t.prompt+'</div>'+(t.finance?'<p class="finance-goal"><b>Нужно найти:</b> '+esc(t.targetLabel||t.diagram?.target||t.question||'ответ на вопрос задачи')+(t.unit?' <span>('+esc(t.unit)+')</span>':'')+'</p>':'')+'<div class="task-help-entry">'+button('Хочешь подсказку?','hint','button quiet')+'<section id="hint-box" class="hint-box" aria-label="Помощь к текущему шагу" hidden><h2>Что сделать сейчас?</h2><div class="short-hint">'+(q.hint||t.steps[0].hint)+'</div>'+(!hasDrawingWalkthrough?'<div id="task-solution"></div>':'')+'<details class="task-foundation"><summary>Нужно вспомнить правило?</summary><div>'+l.intro+'</div>'+(l.prereq?.text?'<details><summary>Объяснить ещё проще</summary>'+l.prereq.text+'</details>':'')+'</details><p class="small" id="hint-credit"></p></section></div>'+(hasModel&&!t.finance?'<div id="task-model" aria-label="Рисунок к задаче"></div>':'')+'<p class="small task-kind">'+(s.familiar?'Повтор знакомой задачи':'Новое условие')+'</p></section><section class="panel task-panel">'+(mode==='plan'?calm.plan(l):'')+(t.finance?'':history(t,s,mode))+'<div class="current-question"><p id="current-step" class="current-step">'+(mode==='guided'?'Шаг '+(s.step+1)+' из '+t.steps.length:'Ваше решение')+'</p><div class="question">'+q.prompt+'</div>'+(hasModel&&t.finance?'<div id="task-model" aria-label="Таблица к текущему шагу"></div>':'')+'<form id="answer-form">'+questionInput(q,s.draft)+'<div class="actions answer-actions"><button class="button" type="submit" id="submit-answer" '+(solved?'disabled hidden':'')+'>Проверить</button></div></form><div id="feedback" role="status" aria-live="polite" class="feedback '+(solved?'good':'')+'">'+(solved?'Верно. '+(mode==='guided'?q.why:'Можно завершить задачу.'):'')+'</div>'+submissionHistory(t,s,mode)+difficultyHelp(l,mode,s,solved)+'<div class="actions next-actions">'+button(mode==='guided'&&s.step<t.steps.length-1?'Следующий шаг →':'Завершить задачу','next')+'</div></div>'+(t.finance?history(t,s,mode):'')+'<details class="support-details"><summary>Нужна дополнительная помощь?</summary><p>Можно вспомнить основное правило и вернуться к этому шагу.</p>'+button('Разобраться с основой','repair','button quiet')+(mode!=='guided'?button('Разобрать эту задачу по шагам','repair-current','button quiet'):'')+'</details></section></div>');
+ shell(breadcrumb(l)+'<section class="practice-head"><div><p class="eyebrow">'+(mode==='guided'?'Решаем по шагам':mode==='plan'?'Решаем с коротким планом':'Решаем самостоятельно')+' · '+position(l)+'</p><h1>'+esc(l.title.split(':')[0])+'</h1></div><a class="text-link" href="#lesson/'+l.id+'">Вспомнить правило</a></section><div class="focused-practice '+(hasModel?'with-model':'')+(t.finance?' finance-practice':'')+'"><section class="panel condition-panel"><h2>Задача</h2><div class="task-condition">'+t.prompt+'</div>'+(t.finance?'<p class="finance-goal"><b>Нужно найти:</b> '+esc(t.targetLabel||t.diagram?.target||t.question||'ответ на вопрос задачи')+(t.unit?' <span>('+esc(t.unit)+')</span>':'')+'</p>':'')+'<div class="task-help-entry">'+button('Хочешь подсказку?','hint','button quiet')+'<section id="hint-box" class="hint-box" aria-label="Помощь к текущему шагу" hidden><h2>Что сделать сейчас?</h2><div class="short-hint">'+helpForStep(l,t,s,mode,q.hint||t.steps[0].hint)+'</div>'+(!hasDrawingWalkthrough?'<div id="task-solution"></div>':'')+'<details class="task-foundation"><summary>Нужно вспомнить правило?</summary><div>'+l.intro+'</div>'+(l.prereq?.text?'<details><summary>Объяснить ещё проще</summary>'+l.prereq.text+'</details>':'')+'</details><p class="small" id="hint-credit"></p></section></div>'+(hasModel&&!t.finance?'<div id="task-model" aria-label="Рисунок к задаче"></div>':'')+'<p class="small task-kind">'+(s.familiar?'Повтор знакомой задачи':'Новое условие')+'</p></section><section class="panel task-panel">'+(mode==='plan'?calm.plan(l):'')+(t.finance?'':history(t,s,mode))+'<div class="current-question"><p id="current-step" class="current-step">'+(mode==='guided'?'Шаг '+(s.step+1)+' из '+t.steps.length:'Ваше решение')+'</p><div class="question">'+q.prompt+'</div>'+(hasModel&&t.finance?'<div id="task-model" aria-label="Таблица к текущему шагу"></div>':'')+'<form id="answer-form">'+questionInput(q,s.draft)+'<div class="actions answer-actions"><button class="button" type="submit" id="submit-answer" '+(solved?'disabled hidden':'')+'>Проверить</button></div></form><div id="feedback" role="status" aria-live="polite" class="feedback '+(solved?'good':'')+'">'+(solved?'Верно. '+(mode==='guided'?q.why:'Можно завершить задачу.'):'')+'</div>'+submissionHistory(t,s,mode)+difficultyHelp(l,mode,s,solved)+'<div class="actions next-actions">'+button(mode==='guided'&&s.step<t.steps.length-1?'Следующий шаг →':'Завершить задачу','next')+'</div></div>'+(t.finance?history(t,s,mode):'')+'<details class="support-details"><summary>Нужна дополнительная помощь?</summary><p>Можно вспомнить основное правило и вернуться к этому шагу.</p>'+button('Разобраться с основой','repair','button quiet')+(mode!=='guided'?button('Разобрать эту задачу по шагам','repair-current','button quiet'):'')+'</details></section></div>');
  if(hasModel&&!t.finance){const model=main.querySelector('#task-model'),help=main.querySelector('.task-help-entry');if(model&&help)help.before(model);}
  // Keep the current answer directly under its question on narrow screens.
  // Finance tables and help remain available without pushing the input below them.
@@ -58299,6 +58457,7 @@ function result(l,mode,s,t){
  const handoffNote=handoff?.kind==='resume'?'Сначала продолжите уже начатую попытку: ответ и шаг сохранены.'+(handoff.assisted?' Она уже с помощью или после ошибки и останется тренировкой.':handoff.familiar?' Это повтор знакомого условия.':''):handoff?.kind==='familiar'?'Подходящие условия уже знакомы. Повтор поможет закрепить тему; он не увеличит число новых самостоятельных решений.':'Другое условие ещё не открывалось. Попробуйте решить его без подсказок.';
  const lead=success?'Новое условие, первая попытка, без подсказок.':mode!=='independent'?(boardSession?(mode==='plan'?'Решение с коротким планом завершено. Теперь попробуйте новое условие без помощи.':'Пошаговая практика завершена. Следующее новое условие поможет проверить понимание.'):(mode==='plan'?'Решение с коротким планом завершено.':'Пошаговая практика завершена.')):s.familiar?(!s.wrong&&!s.assisted?'Повтор решён без подсказок. Этот повтор знакомой задачи сохранён как закрепление; он не увеличивает число новых самостоятельных успехов.':'Это повтор знакомой задачи. Он сохранён как тренировка.'):'Решение с подсказкой или после ошибки сохранено как тренировка.';
  shell(breadcrumb(l)+'<section class="panel result-panel"><span class="result-symbol" aria-hidden="true">✓</span><p class="eyebrow">Задача завершена</p><h1>'+(success?'Вы решили самостоятельно.':'Разобрались — теперь закрепим.')+'</h1><p class="lead">'+lead+'</p>'+starterResult+(handoff?'<div class="result-handoff"><div class="actions">'+button(handoffLabel,'independent-check')+'</div><p class="small" id="independent-check-note">'+handoffNote+'</p></div>':'')+submissionHistory(t,s,mode)+history(t,s,mode)+(mode==='independent'&&l.tasks.slice(-3).every(task=>state.data.seen[task.id])?'<aside class="note"><b>Все три проверочных условия уже открывались.</b><p>Продолжайте без подсказок: два разных условия, решённых в новой попытке с первого раза, дадут отметку «Закреплено на знакомых задачах». После этого маршрут предложит следующую тему. Число новых самостоятельных решений останется прежним.</p></aside>':'')+'<div class="solution"><h2>Решение этой задачи</h2><div class="task-condition">'+t.prompt+'</div>'+(globalThis.ProfileTaskModels?.[t.id]?'<div id="result-model" aria-label="Рисунок к решённой задаче"></div>':'')+'<div id="result-solution"></div></div><p>'+status(l)+'</p><div class="actions">'+button(mode==='guided'?'Ещё задача по шагам':'Следующая задача','another',boardSession?'button':'button quiet')+button(mode==='guided'?(calm.enabled()&&!l.vectorBasics?'Попробовать короткий план':'Проверить себя'):mode==='plan'?'Проверить себя':'Вернуться к объяснению','switch','button quiet')+'</div>'+(next&&!l.vectorBasics?'<p><a href="#lesson/'+next.id+'">Следующая тема: '+esc(next.title)+' →</a></p>':'')+'<p><a href="#calm">Весь маршрут профиля</a></p><p><a href="#progress">Мой отчёт</a> · <a href="#part-one">Вся первая часть</a></p></section>');
+ if(!boardSession&&!boardAdapter)morePractice(main.querySelector('.result-panel'),vectorRows(l.id));
  if(l.id==='calc-extreme'&&!boardSession&&!boardAdapter&&globalThis.ProfileExtremePractice){
   main.querySelector('.result-panel .lead').insertAdjacentHTML('afterend',
    '<p><a href="#lesson/calc-extreme">Потренироваться с логарифмом и экспонентой</a></p>');
