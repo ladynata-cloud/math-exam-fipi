@@ -952,6 +952,12 @@
       nav.append(link);
     }
     lesson.addEventListener('click',()=>chapter.querySelector('a.study').dispatchEvent(new Event('click')));
+    const guidedLink=chapter.querySelector('a.book-steps');
+    if(guidedLink){
+      const start=guidedLink.cloneNode(true);
+      start.addEventListener('click',()=>guidedLink.dispatchEvent(new Event('click')));
+      nav.append(start);
+    }
     nav.append(book,lesson);
     const lab = chapter.querySelector('a.lab-link');
     if (lab) nav.append(lab.cloneNode(true));

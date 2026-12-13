@@ -321,11 +321,21 @@ function practiceRows(id){
   const besideFigure=Boolean(construction||practiceFigure);
   let skillMap=null;
   let u=l.taskFirst;
+  // Only an explicit study link starts with a checked step. Direct links, shared
+  // classrooms, recovery, existing drafts and fresh independent attempts keep their mode.
+  const query=new URLSearchParams(root.location?.search);
+  const studyLink=learningCycle && root.self===root.top && query.get('guide')==='steps' &&
+   !query.has('learning') && !query.has('practice') && !meta.grade7 && !meta.pre7;
+  const firstVisit=studyLink && !u && l.stage===0 && !l.step && !l.help && !l.attempted &&
+   !l.done && !l.draft && !l.note && !l.independent && !l.guided && !l.checks?.length;
   if(!valid(u)||!u||u.seed!==l.seed) {
    const resumed=!!(l.help||l.step||l.draft||l.note||l.done||l.attempted);
    u=l.taskFirst={version:1,seed:l.seed,finalDraft:[3,4].includes(l.stage)?l.draft:'',stepDraft:l.stage===2?l.draft:'',legacyDraft:l.stage<2?l.draft:'',feedback:'',stepFeedback:'',stepAnswers:t.steps.slice(0,l.step).map(s=>s.a===undefined?'Условия выполнены':root.PathPracticeView.answerText(s)),feedbackKind:'',helpOpen:resumed&&l.stage<3,modelOpen:resumed&&l.stage===1,stepsOpen:resumed&&l.stage===2,whyOpen:false,noteOpen:resumed&&l.stage===4,model:null};
   }
   if(learningCycle){if(u.mistakes===undefined)u.mistakes=0;if(u.ideaOpen===undefined)u.ideaOpen=false;if(u.repeatedVariant===undefined)u.repeatedVariant=seen(t)&&!l.attempted&&!l.help&&!l.done;}
+  if(firstVisit && t.steps.length)u.helpOpen=u.stepsOpen=true;
+  let guiding=studyLink && u.helpOpen && u.stepsOpen && !u.finalDraft && !u.legacyDraft &&
+   !l.done && !l.attempted && l.step<t.steps.length;
   // A legacy draft belongs to the stage where it was written. Do not promote a
   // guided answer to a final answer when converting the presentation.
   l.stage=3;l.draft=u.finalDraft;
@@ -351,6 +361,28 @@ function practiceRows(id){
   }
   const $=selector=>host.querySelector(selector),help=$('#taskHelp'),model=$('#taskModel'),steps=$('#taskSteps'),note=$('#taskNote');
   const answer=$('#answer');answer.value=u.finalDraft;
+  const studyButton=$('#new'),helpLabel=help.querySelector('summary'),stepsLabel=steps.querySelector('summary');
+  if(studyLink && journey?.next && $('[data-journey-next]')?.hash.startsWith('#lesson=')){
+   $('[data-journey-next]').search='?guide=steps';
+  }
+  if(guiding){
+   // Use the original step checker and model. Keep a single input in view.
+   $('.task-first-heading').append(studyButton);
+   studyButton.style.marginBottom='.65rem';
+   help.style.marginTop='.6rem';
+   $('.task-first-help-body').prepend(steps);
+   helpLabel.hidden=stepsLabel.hidden=$('#answerForm').hidden=true;
+   $('#returnToAnswer').textContent='Ввести итог после разбора';
+  }
+  function finishGuide(){
+   if(!guiding)return;
+   guiding=false;
+   $('.task-first-next').prepend(studyButton);
+   studyButton.style.marginBottom=help.style.marginTop='';
+   helpLabel.hidden=stepsLabel.hidden=$('#answerForm').hidden=false;
+   $('#returnToAnswer').textContent='К итоговому ответу';
+   refreshLearning();
+  }
   if(learningCycle && root.self===root.top && new URLSearchParams(root.location.search).get('learning')!=='1') root.MathExamCourseExamples?.mount(host.querySelector('.task-first-problem'),'ege-baza',meta.id,markHelp);
   function refreshLearning() {
    if(!learningCycle)return;
@@ -361,7 +393,8 @@ function practiceRows(id){
    repeatNotice.textContent=!l.done && u.repeatedVariant?'Сейчас доступен знакомый вариант. Повтор полезен, но не добавит новое самостоятельное решение.':'';
    repeatNotice.hidden=!repeatNotice.textContent;
    retry.textContent=u.repeatedVariant?'Повторить задачу этого типа':'Ещё задача этого типа';
-   $('#startSteps').hidden=l.done || !$('#repairStep').hidden;
+   if(guiding)retry.textContent='Новая задача самостоятельно';
+   $('#startSteps').hidden=guiding || l.done || !$('#repairStep').hidden;
    if(!l.done)return;
    const check=(l.checks||[]).findLast(c=>c && c.seed===l.seed && c.correct);
    const independent=check?.independent===true;
@@ -464,8 +497,8 @@ function practiceRows(id){
    const step=t.steps[l.step],body=$('#taskStepsBody');
    $('#taskHint').innerHTML=M(hintText());
    if($('#methodOpening')){
-    $('#methodOpening').hidden=l.step!==0;
-    if(l.step!==0&&$('#methodDetails'))$('#methodDetails').open=true;
+    $('#methodOpening').hidden=guiding || l.step!==0;
+    if(!guiding&&l.step!==0&&$('#methodDetails'))$('#methodDetails').open=true;
    }
    const history=`<ol class="steps">${t.steps.slice(0,l.step).map((s,index)=>`<li>${M(s.q)} <strong>${M(completedStepAnswer(s,index))}</strong><p>${M(s.why)}</p></li>`).join('')}</ol>`;
    const current=`${step?`${besideFigure?'':`<h2>Шаг ${l.step+1} из ${t.steps.length}</h2>`}${inputMarkup(step,'stepAnswer',step.q,meta.id==='round'?'Введи целое число.':besideFigure?'Введи число.':undefined,l.seed)}<details id="stepWhy"><summary>Почему именно так?</summary><p>${M(hintText())}</p><details><summary>Показать объяснение шага</summary><p>${M(step.why)}</p></details></details><p id="stepFeedback" class="feedback" role="status">${M(u.stepFeedback)}</p>`:`<h2>Разбор завершён</h2><p id="guidedFinalPrompt" ${learningCycle&&l.done?'hidden':''}>Запиши ответ в поле задачи выше.</p>`}`;
@@ -482,7 +515,19 @@ function practiceRows(id){
      const other=body.querySelector('[data-construct="no"]');
      if(other)other.onclick=()=>{body.querySelector('#angleFeedback').textContent='Сравни стороны по условию. На какой отрезок опирается угол ACB?';};
     }
-   } else body.innerHTML=history+current;
+   } else body.innerHTML=guiding && step ? current+(l.step?'<details><summary>Пройденные шаги</summary>'+history+'</details>':'') : history+current;
+   if(guiding && step){
+    const title=body.querySelector('h2'),form=$('#stepAnswerForm');
+    if(title)title.classList.add('plane-step-title');
+    if(form){
+     form.querySelector('label').style.marginTop='.3rem';
+     form.append($('#stepAnswerFormat'));
+    }
+   }
+   if(guiding && !step){
+    finishGuide();
+    ($('[data-answer-choice]')||answer).focus();
+   }
    refreshReasoningMap();
    skillMap?.refresh();
    if(!step||!$('#stepAnswer'))return;
@@ -500,7 +545,7 @@ function practiceRows(id){
   };
   bindDisclosure(help,'helpOpen');bindDisclosure(model,'modelOpen',mountModel);bindDisclosure(steps,'stepsOpen',()=>{
    // Asking for the guided solution also asks for the concrete instruction.
-   if($('#methodDetails'))$('#methodDetails').open=true;
+   if(!guiding&&$('#methodDetails'))$('#methodDetails').open=true;
   });
   const openSteps=()=>{root.EgeRemediation.clear?.();help.open=true;u.helpOpen=true;steps.open=true;u.stepsOpen=true;markHelp();($('#taskStepsBody [data-stepAnswer-choice]')||$('#stepAnswer')||$('#taskStepsBody [data-construct]'))?.focus({preventScroll:true});$('#taskSteps').scrollIntoView?.({block:'center',behavior:besideFigure||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
   $('#startSteps').onclick=openSteps;
@@ -532,6 +577,7 @@ function practiceRows(id){
   if(learningCycle){bindDisclosure($('#taskIdea'),'ideaOpen');$('#repairStep').onclick=openSteps;refreshLearning();}
   help.querySelector('summary').textContent=help.open?'Скрыть подсказку':'Подсказка к задаче';
   $('#returnToAnswer').onclick=()=>{
+   finishGuide();
    help.open=false;u.helpOpen=false;save();
    const target=$('#completionAction .primary')||$('[data-answer-choice]')||answer;
    target.focus();
