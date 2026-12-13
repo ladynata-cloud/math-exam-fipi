@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="robots" content="noindex,follow"><script src="../board-bridge.js"></script><title>Математика • экзамен в колледже — MathExam (версия 6)</title><style>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="robots" content="noindex,follow"><script src="../board-bridge.js"></script><title>Математика • экзамен в колледже — MathExam (версия 7)</title><style>
 :root{--ink:#172a38;--muted:#536879;--nav:#eef5f8;--blue:#126a80;--deep:#064e63;--line:#d3e2e8;--bg:#f4f8fa;--ok:#176644;--okbg:#e6f4eb;--bad:#9b4424;--badbg:#fff1e8;--paper:#fff;--shadow:0 12px 38px #123b4a0b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);padding:11px 16px;font-weight:650}button:hover{border-color:var(--blue)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #68baca;outline-offset:3px}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button.primary:hover{background:var(--deep)}button.small{font-size:14px;padding:8px 11px}button.flat{border:0;background:transparent;color:var(--blue);padding:7px 4px}header{background:#123848;color:white;padding:25px max(5vw,24px) 28px}.brand{font-weight:750;letter-spacing:.14em;font-size:12px;color:#a6e2e7;text-transform:uppercase}.heading{display:flex;align-items:end;justify-content:space-between;gap:15px;flex-wrap:wrap}h1{font-size:clamp(25px,3.8vw,40px);line-height:1.15;letter-spacing:-.03em;margin:8px 0 7px}header p{margin:0;color:#d4e5e9;font-size:15px}.topprogress{text-align:right;font-size:15px;min-width:190px}.topprogress strong{font-size:26px;display:block;color:white}.progress-track{height:7px;background:#ffffff25;border-radius:20px;overflow:hidden;margin-top:8px}.progress-track div{height:100%;background:#75d3c5;transition:width .25s}.layout{max-width:1450px;margin:auto;padding:20px 24px 40px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:22px}.side{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;align-self:start;position:sticky;top:15px;box-shadow:var(--shadow);max-height:calc(100vh - 30px);overflow:auto}.side h2{font-size:15px;margin:0 0 6px}.side .description{font-size:13px;color:var(--muted);margin:0 0 13px}.navgroup{display:grid;gap:5px;margin-bottom:16px}.navitem{width:100%;text-align:left;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:550;padding:8px 9px;border:1px solid transparent;line-height:1.3}.navitem:hover{background:var(--nav)}.navitem.active{background:#e2f1f5;border-color:#86bdca;color:var(--deep)}.navnum{border-radius:7px;min-width:27px;height:27px;background:#edf2f4;display:grid;place-items:center;font-size:13px;font-weight:750}.navitem.done .navnum{background:#dcefe4;color:var(--ok)}.navtext{flex:1}.state-dot{font-size:12px;color:var(--ok)}.main{min-width:0}.toolbar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}.switch{display:flex;flex-wrap:wrap;gap:5px}.switch button{padding:10px 13px;font-size:14px}.switch button.selected{background:#dceef2;color:var(--deep);border-color:#90bfc9}.tag{font-size:13px;color:var(--muted);font-weight:600}.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,32px);box-shadow:var(--shadow);margin-bottom:14px}.eyebrow{font-size:13px;font-weight:750;color:var(--blue);letter-spacing:.06em;text-transform:uppercase}.panel h2{font-size:clamp(23px,3vw,31px);line-height:1.18;margin:6px 0 15px;letter-spacing:-.02em}.variants{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.variants button{font-size:14px;padding:8px 13px}.variants button.selected{border-color:var(--blue);background:#e2f1f5;color:var(--deep)}.variant-status{color:var(--muted);font-size:13px}.mathbox{border:1px solid #d5e5e9;background:#f7fbfc;border-radius:15px;padding:clamp(16px,3vw,26px);font-size:clamp(22px,3.3vw,33px);font-weight:550;line-height:1.65;text-align:center;overflow-x:auto;overflow-y:hidden;overflow-wrap:anywhere;letter-spacing:-.015em}.mathbox.long{font-size:clamp(18px,2.4vw,25px);text-align:left;line-height:1.5}.mathbox sup,.mathbox sub{font-size:.6em;line-height:0}.frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;white-space:nowrap;font-size:.95em}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .16em .08em}.frac>span:last-child{padding:.06em .16em 0}.frac .frac{font-size:.9em}.radical{display:inline-flex;align-items:baseline;white-space:nowrap}.radical>span{border-top:1.4px solid currentColor;padding:0 .12em;line-height:1.15}.radical>sup{font-size:.55em;align-self:flex-start;margin-right:-.15em;line-height:1}.system{display:inline-flex;vertical-align:middle;flex-direction:column;gap:2px;position:relative;text-align:left;padding-left:23px;line-height:1.45;white-space:nowrap}.system:before{content:'{';position:absolute;left:0;top:50%;transform:translateY(-52%) scaleY(1.7);font-size:2em;font-weight:350}.system:has(>span:nth-child(3)):before{transform:translateY(-52%) scaleY(2.4)}details{font-size:15px;margin-top:15px;background:#f8fafb;border:1px solid var(--line);border-radius:10px;padding:10px 13px}summary{cursor:pointer;color:var(--deep);font-weight:650}details p{margin:10px 0 2px}.note{font-size:13px;color:var(--muted);margin:12px 0 0}.stepsbar{display:flex;gap:6px;margin:0 0 17px}.stepsbar button{flex:1;min-width:0;padding:7px 0;font-size:13px;background:#f2f6f7}.stepsbar button.current{background:#d8edf2;border-color:#61a6b8;color:var(--deep)}.stepsbar button.completed{background:var(--okbg);border-color:#b7d9c4;color:var(--ok)}.prompt{font-size:clamp(18px,2.2vw,22px);font-weight:700;line-height:1.4;margin:0 0 14px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px;margin:14px 0}.fields label{display:block;color:var(--muted);font-size:14px;font-weight:650}.fields label.wide{grid-column:1/-1}.fields input{display:block;width:100%;border:1.5px solid #aac2ce;border-radius:11px;background:#fff;padding:12px 13px;color:var(--ink);font-size:20px;min-height:51px;margin-top:5px}.fields input.correct{border-color:var(--ok);background:#edf8f1}.fields input.wrong{border-color:#c67854;background:#fff5ee}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:14px}.feedback{margin-top:16px;border-radius:12px;padding:14px 17px;font-size:16px;overflow-wrap:anywhere}.feedback.good{background:var(--okbg);color:#144d35}.feedback.bad{background:var(--badbg);color:#763c22}.feedback.info{background:#e8f4f7;color:#174e61}.feedback p{margin:6px 0 0}.hint{margin-top:13px;padding:11px 14px;background:#fff8df;border:1px solid #e8d7a1;border-radius:10px;color:#64551b;font-size:15px}.donebox{background:#eef8f3;border:1px solid #b5d9c4;padding:18px;border-radius:13px}.donebox h3{margin:0 0 5px;color:var(--ok)}.bottomnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.muted{color:var(--muted);font-size:14px}.helper{font-size:13px;color:var(--muted);margin:0}.keypad{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.keypad button{font-size:15px;padding:6px 11px;min-width:40px}.scoregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}.score{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8fbfc}.score strong{display:block;font-size:28px;line-height:1.2}.score span{font-size:13px;color:var(--muted)}.resultlist{display:grid;gap:8px;margin-top:14px}.resultrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}.resultrow strong{font-size:14px}.resultrow .status{font-size:13px;font-weight:700}.resultrow.pass .status{color:var(--ok)}.resultrow.fail .status{color:var(--bad)}.reviewdetail{font-size:14px;color:var(--muted);margin-top:4px}.mobile-nav{display:none}.hidden{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}footer{max-width:1450px;margin:auto;padding:0 24px 28px;color:var(--muted);font-size:13px}.source-notes{margin-top:8px}.exam-banner{background:#e9f2f6;border:1px solid #c6dce4;padding:12px 15px;border-radius:12px;margin-bottom:14px;font-size:14px;color:#2d5363}.exam-actions{justify-content:space-between}.exam-status{font-size:14px;font-weight:650;color:var(--muted)}@media(max-width:850px){.layout{grid-template-columns:1fr;padding:13px 12px 25px;gap:10px}.side{position:static;max-height:none;padding:12px}.side .navgroup,.side h2,.side .description{display:none}.side.open .navgroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}.side.open h2{display:block;margin-top:12px}.mobile-nav{display:flex;align-items:center;justify-content:space-between}.mobile-nav button{padding:7px 10px}.panel{border-radius:15px}.topprogress{text-align:left;min-width:100%;max-width:100%}.topprogress strong{font-size:20px}.heading{gap:9px}.toolbar{gap:6px}header{padding:20px 17px}.navitem{font-size:13px}.fields{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Вертикальная математическая запись и отдельное поле для каждого действия */
 .stepsbar{flex-wrap:wrap}.stepsbar button{flex:1 0 31px;max-width:65px;min-width:30px}.prompt{margin-bottom:10px}.prompt .frac,.hint .frac,.feedback .frac,.reviewdetail .frac{font-size:1em}.prompt sup,.workline sup{font-size:.69em}.workline{border:1px solid #d3e6ed;background:#f2f8fb;border-radius:12px;padding:14px 18px;font-size:clamp(23px,3vw,30px);text-align:center;line-height:1.55;margin:10px 0 19px;overflow-x:auto;overflow-wrap:normal}.workline .frac{vertical-align:middle}.prevstep{font-size:14px;background:#f0f7f3;border-left:3px solid #8dbfa6;padding:8px 13px;border-radius:5px;margin:12px 0 16px;color:#285842}.prevstep summary{font-weight:550;font-size:13px}.prevstep p{margin:8px 0 0}.fields{align-items:start;gap:14px}.fields .editor{display:block;color:var(--ink);border:1px solid #d3e2e8;border-radius:12px;padding:12px;min-width:0;background:#fff}.fields .editor.wide{grid-column:1/-1}.field-title{display:block;color:var(--muted);font-size:14px;font-weight:650;margin-bottom:8px}.scalar{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap}.scalar input[data-edit]{font-size:22px;margin:0;min-height:44px;padding:8px 10px;width:100%;text-align:center;min-width:0}.scalar .fraction-edit{display:inline-flex;flex-direction:column;align-items:center;width:108px;max-width:100%;flex-shrink:0;gap:4px}.fraction-edit input[data-edit]{min-height:40px;padding:5px 8px;line-height:1.3}.fraction-line{height:2px;background:#253d4d;width:100%;border-radius:1px}.scalar .single-edit{flex:1;min-width:88px}.scalar .mode-toggle{padding:5px 9px;font-size:13px;color:var(--blue);font-weight:600;white-space:nowrap;align-self:center}.scalar .mode-toggle .frac{font-size:1em}.field-help{font-size:12px;color:var(--muted);margin:7px 0 0}.editor.correct{border-color:#64a98a;background:#edf8f1}.editor.wrong{border-color:#ce8666;background:#fff5ee}.interval-parts{display:flex;flex-direction:column;gap:10px}.interval-part{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.interval-part .scalar{flex:1;min-width:112px;max-width:240px}.interval-part select{padding:7px 4px;min-width:42px;font-size:22px;border:1px solid #aac2ce;background:white;border-radius:8px;color:var(--ink)}.interval-part .scalar .fraction-edit{width:78px}.interval-part .scalar .mode-toggle{font-size:12px}.unionmark{font-size:21px;color:var(--muted);text-align:center}.interval-preview{font-size:22px;color:var(--deep);min-height:28px;line-height:1.6;margin-top:8px}.mathbox sup:has(.frac),.mathbox sub:has(.frac),.workline sup:has(.frac),.workline sub:has(.frac){display:inline-block;font-size:.73em;line-height:1.3}.helper{line-height:1.55}.editor input[readonly]{background:#f5f8fa}.editor .mode-toggle:disabled{display:none}.editor input[type=hidden]{display:none}.interval-part .remove-part{padding:5px 8px;font-size:12px}.mathbox .frac{white-space:nowrap}.workline .system{font-size:.9em}@media(max-width:520px){.fields .editor{padding:10px}.fields{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.workline{padding:12px 10px}.interval-part .scalar{min-width:100px}.interval-part{gap:4px}.interval-part select{min-width:36px;font-size:19px}.scalar .fraction-edit{width:92px}.scalar .mode-toggle{white-space:normal}.stepsbar button{flex-basis:28px;max-width:44px}}
 
 #checkStep,[data-act="advance"],[data-act="saveExam"]{touch-action:manipulation;min-height:50px}#stepFeedback:empty{display:none}#stepFeedback .feedback{margin-top:12px;margin-bottom:8px}#stepFeedback{scroll-margin:20px}
-.home-return{display:inline-flex;align-items:center;color:#fff;text-decoration:none;min-height:44px;padding:8px 13px;border:1px solid #9ed5de;border-radius:10px;margin:12px 8px 0 0;font-weight:650}.board-mode .home-return{display:none}.board-link{display:inline-flex;align-items:center;color:#fff;text-decoration:none;border:1px solid #9ed5de;border-radius:10px;padding:8px 13px;margin-top:12px;font-weight:650}.board-mode .board-link{display:none}.board-mode header{padding:10px 18px}.board-mode header h1{font-size:clamp(20px,3vw,27px)}.board-mode .layout{padding:12px 12px 24px}.board-mode #storageStatus{display:block;color:#126a80;font-weight:650}.board-mode footer{margin-bottom:20px}
+.home-return{display:inline-flex;align-items:center;color:#fff;text-decoration:none;min-height:44px;padding:8px 13px;border:1px solid #9ed5de;border-radius:10px;margin:12px 8px 0 0;font-weight:650}.board-mode .home-return{display:none}.board-link{display:inline-flex;min-height:44px;align-items:center;color:#fff;text-decoration:none;border:1px solid #9ed5de;border-radius:10px;padding:8px 13px;margin-top:12px;font-weight:650}.board-mode .board-link{display:none}.board-mode header{padding:10px 18px}.board-mode header h1{font-size:clamp(20px,3vw,27px)}.board-mode .layout{padding:12px 12px 24px}.board-mode #storageStatus{display:block;color:#126a80;font-weight:650}.board-mode footer{margin-bottom:20px}
 
 /* Mathematical scripts: a stacked fraction must be lifted as one exponent,
    not placed on the text baseline like a mixed number. */
@@ -97,10 +97,85 @@
   .board-mode #learnForm:not(:has(.feedback,.hint,[data-act=backStep],[data-act=reveal],.wide,[data-kind=radical])) .keypad {float:right;margin:4px 0 2px 6px}
   .board-mode #learnForm::after {display:block;content:"";clear:both}
 }
+/* Practice stays on the same exam number while the learner advances. */
+#practiceBtn {color:var(--deep);border-color:#89bfc6}
+.switch #practiceBtn.selected {background:var(--deep);color:white;border-color:var(--deep)}
+.drill {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:4px 0 12px}
+.step-picker {display:flex;align-items:stretch;max-width:100%;border:1px solid #bad4db;border-radius:12px;overflow:hidden}
+.step-picker select,.step-picker button {min-height:44px;background:white;color:var(--deep);font-weight:650;border:0;border-radius:0}
+.step-picker button {width:42px;flex:none;background:#edf7f8;font:600 25px/1 system-ui;padding:0}
+.step-picker button:enabled:hover {background:#dceef2}
+.step-picker select {font-size:16px;min-width:0;max-width:225px;padding:4px 8px;cursor:pointer}
+.step-picker :focus-visible {outline-offset:-3px}
+.drill-total {color:var(--ok);font-weight:650;font-size:14px}
+.drill+.mathbox,.board-mode .drill {clear:both}
+.board-mode .drill {margin:2px 0 6px;gap:4px 10px}
+.board-mode .step-picker :is(button,select) {min-height:36px}
+.board-mode .step-picker button {width:36px}
+.board-mode .step-picker select {font-size:14px}
+.board-mode .drill-total {font-size:13px}
+#content .drill+.mathbox:not(.long){line-height:1.65}
+#content .drill+.mathbox .system {font-size:.91em}
+#content :is(.hint,.prompt,.feedback,.workline,.prevstep){overflow-wrap:anywhere}
+@media(max-width:560px){
+  .switch {flex-wrap:nowrap;width:100%;gap:4px}
+  .switch button {flex:1 1 auto;font-size:14px;line-height:1.2;padding:6px;min-height:44px}
+  .step-picker {width:100%}
+  .step-picker select {max-width:none;flex:1 1 auto}
+  .side.open .navgroup {grid-template-columns:1fr}
+  .board-mode .switch {width:auto}
+  .board-mode :is(.switch button,#toggleNav) {font-size:13px;padding-inline:5px}
+  .board-mode .step-picker {width:auto;max-width:100%}
+  .board-mode .step-picker select {width:160px}
+}
+@media(max-width:380px){
+  .board-mode :is(.switch button,#toggleNav){font-size:12px;padding-inline:3px}
+  .board-mode .switch {gap:2px}
+  .board-mode .mobile-nav {margin-left:2px}
+  .board-mode .drill-total {font-size:12px}
+  .drill+.mathbox:not(.long) {font-size:21px}
+}
+.sheet-launch,button[data-sheet] {background:#fff8e8;color:#694511;border:1px solid #e6cb93;font-size:14px;padding:9px 12px;min-height:42px}
+.sheet-launch[aria-pressed=true] {background:#775213;color:white}
+.task-pdf {color:var(--deep);font-size:14px;font-weight:650;display:inline-flex;align-items:center;min-height:36px;text-underline-offset:.16em}
+.board-mode .task-pdf,.board-mode .offline-download {display:none}
+#toolbarStatus {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.board-mode #sheetBtn {display:none}
+.board-mode #practiceBtn[aria-pressed=false].sheet-active {background:#fff8e8;color:#694511}
+.drill button[data-sheet] {display:none}
+.board-mode .drill button[data-sheet] {display:inline-flex;align-items:center;min-height:32px;padding:4px 9px;font-size:13px}
+.paper-note {color:#764610;font-size:15px;font-weight:680}
+.board-mode .paper-note {font-size:14px}
+.main .drill button[data-sheet] {white-space:nowrap}
+@media(max-width:850px){
+  header {padding:12px 16px}
+  header h1 {font-size:23px}
+  header .heading {gap:8px}
+  header .brand,header #topCaption {display:none}
+  header p {font-size:14px}
+  header .home-return,header .board-link {min-height:44px;font-size:13px;margin-top:6px;padding:5px 7px}
+  header .topprogress {display:flex;align-items:center;gap:10px}
+  header .topprogress strong {font-size:15px}
+  header .progress-track {margin:0;flex:1}
+  .sheet-launch {width:100%;min-height:38px;padding:5px 8px}
+  .toolbar {margin-bottom:8px}
+  .main .panel {padding:14px}
+  .main .panel h2 {font-size:22px;margin-bottom:8px}
+  .main .panel .eyebrow {font-size:12px;letter-spacing:.01em}
+  .board-mode .main .panel {padding:8px 10px}
+  .board-mode .main .panel h2 {font-size:18px;margin-bottom:5px}
+  .board-mode .toolbar {margin-bottom:5px}
+}
+@media(max-width:560px){ #practiceBtn span {display:none} }
+@media(max-width:380px){
+  .switch button {font-size:13px;padding:5px 4px}
+  .main .panel .eyebrow {text-transform:none}
+  .board-mode .main .panel {padding:8px}
+}
 </style></head><body>
-<header><div class="brand">MathExam / колледж / 1 семестр</div><div class="heading"><div><h1>Математика: экзамен без паники</h1><p>24 темы · 456 шагов · 3 пробных экзамена</p><a class="home-return" href="/" target="_self" data-mathexam-home-link>На главную MathExam</a><a class="board-link" href="../trainer-board.html?trainer=%2Ftrainers%2Fcollege-exam%2Findex.html">Открыть на общей доске ↗</a></div><div class="topprogress"><strong id="topCount">0 из 24 тем</strong><span id="topCaption">освоено по одному варианту</span><div class="progress-track" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="progress"><div id="progressFill" style="width:0%"></div></div></div></div></header>
-<div class="layout"><aside class="side" id="side"><div class="mobile-nav"><strong>Карта экзамена</strong><button class="small" aria-controls="mainNav extraNav" id="toggleNav" aria-expanded="false">Все задания ▾</button></div><h2>Обязательная часть · 1–20</h2><p class="description">Выбери любой номер или иди по порядку.</p><div id="mainNav" class="navgroup"></div><h2>Дополнительная часть · 21–24</h2><div id="extraNav" class="navgroup"></div></aside><main class="main" id="main"><div class="toolbar"><div class="switch" aria-label="Режим работы"><button id="learnBtn">Пошаговое обучение</button><button id="examBtn">Пробный экзамен</button></div><span class="tag" id="toolbarStatus"></span></div><div id="content"></div></main></div>
-<footer><strong>Как отвечать</strong> · Записывай решение на бумаге. В режиме обучения вводи ответ к шагу, на экзамене — итоговый ответ. Для обыкновенных дробей выбери «Дробь» и введи числитель над знаменателем. Десятичные числа вводи через запятую. Для интервалов выбери скобки и заполни границы. <span id="storageExplanation">Данные хранятся только в этом браузере, если разрешено локальное хранилище.</span> <details class="source-notes"><summary>Как составлены варианты</summary><p>А — учебная версия билета № 1. Для № 2, 3, 9 и 11 мы подобрали показатели по смыслу. В № 18 используем отрезок AC, так как даны A и C. В № 24 ищем косинус угла между векторами. Б и В — самостоятельные варианты для тренировки. За каждый верный ответ начисляется один учебный балл.</p></details><button class="flat" id="resetAll">Сбросить весь прогресс</button><span id="storageStatus" aria-live="polite"></span></footer>
+<header><div class="brand">MathExam / колледж / 1 семестр</div><div class="heading"><div><h1>Математика: экзамен без паники</h1><p>24 темы · 480 тренировочных задач · 3 пробных экзамена</p><a class="home-return" href="/" target="_self" data-mathexam-home-link>На главную MathExam</a><a class="board-link" href="../trainer-board.html?trainer=%2Ftrainers%2Fcollege-exam%2Findex.html">Открыть на общей доске ↗</a></div><div class="topprogress"><strong id="topCount">0 из 24 тем</strong><span id="topCaption">освоено по одному варианту</span><div class="progress-track" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="progress"><div id="progressFill" style="width:0%"></div></div></div></div></header>
+<div class="layout"><aside class="side" id="side"><div class="mobile-nav"><strong>Карта экзамена</strong><button class="small" aria-controls="mainNav extraNav" id="toggleNav" aria-expanded="false">Все задания ▾</button></div><h2>Обязательная часть · 1–20</h2><p class="description">Выбери любой номер или иди по порядку.</p><div id="mainNav" class="navgroup"></div><h2>Дополнительная часть · 21–24</h2><div id="extraNav" class="navgroup"></div></aside><main class="main" id="main"><div class="toolbar"><div class="switch" aria-label="Режим работы"><button id="learnBtn">Пошаговое обучение</button><button id="practiceBtn">Тренировка <span>· 20</span></button><button id="examBtn">Пробный экзамен</button></div><span class="tag" id="toolbarStatus"></span><button class="sheet-launch" id="sheetBtn" type="button" aria-pressed="false">Домашняя работа</button></div><div id="content"></div></main></div>
+<footer><div class="offline-download"><a class="task-pdf" href="offline.zip" download="MathExam_Kolledzh_480.zip">Скачать тренажёр и задания для печати · ZIP</a></div><strong>Как отвечать</strong> · Записывай решение на бумаге. В режиме обучения вводи ответ к шагу, на экзамене — итоговый ответ. Для обыкновенных дробей выбери «Дробь» и введи числитель над знаменателем. Десятичные числа вводи через запятую. Для интервалов выбери скобки и заполни границы. <span id="storageExplanation">Данные хранятся только в этом браузере, если разрешено локальное хранилище.</span> <details class="source-notes"><summary>Как составлены варианты</summary><p>А — учебная версия билета № 1. Для № 2, 3, 9 и 11 мы подобрали показатели по смыслу. В № 18 используем отрезок AC, так как даны A и C. В № 24 ищем косинус угла между векторами. Б и В — самостоятельные варианты. В разделе «Тренировка» к каждому номеру есть ещё 20 задач с проверкой по шагам. За каждый верный ответ начисляется один учебный балл.</p></details><button class="flat" id="resetAll">Сбросить весь прогресс</button><span id="storageStatus" aria-live="polite"></span></footer>
 <script type="application/json" id="data">[
 {"n": 1, "title": "Действия с дробями", "rule": "Сначала работаем в скобках. Смешанные числа переводим в неправильные дроби. При делении на дробь умножаем на обратную. Последнее деление выполняем после вычисления скобок.", "variants": [{"q": "1<span class=\"frac\"><span>31</span><span>35</span></span> : (2 − <span class=\"frac\"><span>8</span><span>9</span></span> : 1<span class=\"frac\"><span>19</span><span>45</span></span>)", "steps": [{"q": "У смешанного числа 1<span class=\"frac\"><span>19</span><span>45</span></span> (внутри скобок) найди новый числитель неправильной дроби.", "fields": [{"label": "Числитель", "answer": "64", "kind": "num", "aliases": []}], "hint": "Умножь целую часть на знаменатель, затем прибавь числитель.", "why": "1 · 45 + 19 = 64.", "work": "1 · 45 + 19 = □"}, {"q": "Запиши число 1<span class=\"frac\"><span>19</span><span>45</span></span> в виде неправильной дроби.", "fields": [{"label": "Неправильная дробь", "answer": "64/45", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Используй только что найденный числитель. Знаменатель не меняется.", "why": "1<span class=\"frac\"><span>19</span><span>45</span></span> = <span class=\"frac\"><span>64</span><span>45</span></span>.", "work": "1<span class=\"frac\"><span>19</span><span>45</span></span> = <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "У смешанного числа 1<span class=\"frac\"><span>31</span><span>35</span></span> (перед скобками) найди новый числитель неправильной дроби.", "fields": [{"label": "Числитель", "answer": "66", "kind": "num", "aliases": []}], "hint": "Умножь целую часть на знаменатель, затем прибавь числитель.", "why": "1 · 35 + 31 = 66.", "work": "1 · 35 + 31 = □"}, {"q": "Запиши число 1<span class=\"frac\"><span>31</span><span>35</span></span> в виде неправильной дроби.", "fields": [{"label": "Неправильная дробь", "answer": "66/35", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Используй только что найденный числитель. Знаменатель не меняется.", "why": "1<span class=\"frac\"><span>31</span><span>35</span></span> = <span class=\"frac\"><span>66</span><span>35</span></span>.", "work": "1<span class=\"frac\"><span>31</span><span>35</span></span> = <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Замени деление <span class=\"frac\"><span>8</span><span>9</span></span> : <span class=\"frac\"><span>64</span><span>45</span></span> умножением. Введи обратную дробь к <span class=\"frac\"><span>64</span><span>45</span></span>.", "fields": [{"label": "Обратная дробь", "answer": "45/64", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Поменяй числитель и знаменатель местами.", "why": "<span class=\"frac\"><span>8</span><span>9</span></span> : <span class=\"frac\"><span>64</span><span>45</span></span> = <span class=\"frac\"><span>8</span><span>9</span></span> · <span class=\"frac\"><span>45</span><span>64</span></span>.", "work": "<span class=\"frac\"><span>8</span><span>9</span></span> · <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Выполни умножение дробей внутри скобок. Сократи результат.", "fields": [{"label": "Результат деления", "answer": "5/8", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Перемножь числители и знаменатели. Сократи общие множители.", "why": "<span class=\"frac\"><span>8</span><span>9</span></span> · <span class=\"frac\"><span>45</span><span>64</span></span> = <span class=\"frac\"><span>5</span><span>8</span></span>.", "work": "<span class=\"frac\"><span>8</span><span>9</span></span> · <span class=\"frac\"><span>45</span><span>64</span></span> = □"}, {"q": "Представь целое число 2 дробью со знаменателем 8. Чему равен числитель?", "fields": [{"label": "Числитель", "answer": "16", "kind": "num", "aliases": []}], "hint": "Умножь 2 на 8.", "why": "2 = <span class=\"frac\"><span>16</span><span>8</span></span>.", "work": "2 = <span class=\"frac\"><span>□</span><span>8</span></span>"}, {"q": "Вычти дроби с одинаковыми знаменателями. Найди значение скобок.", "fields": [{"label": "Значение скобок", "answer": "11/8", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Вычти числители, знаменатель оставь прежним.", "why": "<span class=\"frac\"><span>16</span><span>8</span></span> − <span class=\"frac\"><span>5</span><span>8</span></span> = <span class=\"frac\"><span>11</span><span>8</span></span>.", "work": "<span class=\"frac\"><span>16</span><span>8</span></span> − <span class=\"frac\"><span>5</span><span>8</span></span> = □"}, {"q": "В последнем делении <span class=\"frac\"><span>66</span><span>35</span></span> : <span class=\"frac\"><span>11</span><span>8</span></span> замени делитель обратной дробью.", "fields": [{"label": "Обратная дробь", "answer": "8/11", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Поменяй числитель и знаменатель делителя местами.", "why": "<span class=\"frac\"><span>66</span><span>35</span></span> · <span class=\"frac\"><span>8</span><span>11</span></span>.", "work": "<span class=\"frac\"><span>66</span><span>35</span></span> · <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Перемножь дроби и сократи результат. Это значение исходного выражения.", "fields": [{"label": "Ответ", "answer": "48/35", "kind": "num", "aliases": [], "fraction": true}], "hint": "Можно сократить множители крест-накрест до умножения.", "why": "<span class=\"frac\"><span>66</span><span>35</span></span> · <span class=\"frac\"><span>8</span><span>11</span></span> = <span class=\"frac\"><span>48</span><span>35</span></span>.", "work": "<span class=\"frac\"><span>66</span><span>35</span></span> · <span class=\"frac\"><span>8</span><span>11</span></span> = □"}]}, {"q": "2<span class=\"frac\"><span>1</span><span>3</span></span> : (2 − <span class=\"frac\"><span>5</span><span>6</span></span> : 1<span class=\"frac\"><span>2</span><span>3</span></span>)", "steps": [{"q": "У смешанного числа 1<span class=\"frac\"><span>2</span><span>3</span></span> (внутри скобок) найди новый числитель неправильной дроби.", "fields": [{"label": "Числитель", "answer": "5", "kind": "num", "aliases": []}], "hint": "Умножь целую часть на знаменатель, затем прибавь числитель.", "why": "1 · 3 + 2 = 5.", "work": "1 · 3 + 2 = □"}, {"q": "Запиши число 1<span class=\"frac\"><span>2</span><span>3</span></span> в виде неправильной дроби.", "fields": [{"label": "Неправильная дробь", "answer": "5/3", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Используй только что найденный числитель. Знаменатель не меняется.", "why": "1<span class=\"frac\"><span>2</span><span>3</span></span> = <span class=\"frac\"><span>5</span><span>3</span></span>.", "work": "1<span class=\"frac\"><span>2</span><span>3</span></span> = <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "У смешанного числа 2<span class=\"frac\"><span>1</span><span>3</span></span> (перед скобками) найди новый числитель неправильной дроби.", "fields": [{"label": "Числитель", "answer": "7", "kind": "num", "aliases": []}], "hint": "Умножь целую часть на знаменатель, затем прибавь числитель.", "why": "2 · 3 + 1 = 7.", "work": "2 · 3 + 1 = □"}, {"q": "Запиши число 2<span class=\"frac\"><span>1</span><span>3</span></span> в виде неправильной дроби.", "fields": [{"label": "Неправильная дробь", "answer": "7/3", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Используй только что найденный числитель. Знаменатель не меняется.", "why": "2<span class=\"frac\"><span>1</span><span>3</span></span> = <span class=\"frac\"><span>7</span><span>3</span></span>.", "work": "2<span class=\"frac\"><span>1</span><span>3</span></span> = <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Замени деление <span class=\"frac\"><span>5</span><span>6</span></span> : <span class=\"frac\"><span>5</span><span>3</span></span> умножением. Введи обратную дробь к <span class=\"frac\"><span>5</span><span>3</span></span>.", "fields": [{"label": "Обратная дробь", "answer": "3/5", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Поменяй числитель и знаменатель местами.", "why": "<span class=\"frac\"><span>5</span><span>6</span></span> : <span class=\"frac\"><span>5</span><span>3</span></span> = <span class=\"frac\"><span>5</span><span>6</span></span> · <span class=\"frac\"><span>3</span><span>5</span></span>.", "work": "<span class=\"frac\"><span>5</span><span>6</span></span> · <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Выполни умножение дробей внутри скобок. Сократи результат.", "fields": [{"label": "Результат деления", "answer": "1/2", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Перемножь числители и знаменатели. Сократи общие множители.", "why": "<span class=\"frac\"><span>5</span><span>6</span></span> · <span class=\"frac\"><span>3</span><span>5</span></span> = <span class=\"frac\"><span>1</span><span>2</span></span>.", "work": "<span class=\"frac\"><span>5</span><span>6</span></span> · <span class=\"frac\"><span>3</span><span>5</span></span> = □"}, {"q": "Представь целое число 2 дробью со знаменателем 2. Чему равен числитель?", "fields": [{"label": "Числитель", "answer": "4", "kind": "num", "aliases": []}], "hint": "Умножь 2 на 2.", "why": "2 = <span class=\"frac\"><span>4</span><span>2</span></span>.", "work": "2 = <span class=\"frac\"><span>□</span><span>2</span></span>"}, {"q": "Вычти дроби с одинаковыми знаменателями. Найди значение скобок.", "fields": [{"label": "Значение скобок", "answer": "3/2", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Вычти числители, знаменатель оставь прежним.", "why": "<span class=\"frac\"><span>4</span><span>2</span></span> − <span class=\"frac\"><span>1</span><span>2</span></span> = <span class=\"frac\"><span>3</span><span>2</span></span>.", "work": "<span class=\"frac\"><span>4</span><span>2</span></span> − <span class=\"frac\"><span>1</span><span>2</span></span> = □"}, {"q": "В последнем делении <span class=\"frac\"><span>7</span><span>3</span></span> : <span class=\"frac\"><span>3</span><span>2</span></span> замени делитель обратной дробью.", "fields": [{"label": "Обратная дробь", "answer": "2/3", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Поменяй числитель и знаменатель делителя местами.", "why": "<span class=\"frac\"><span>7</span><span>3</span></span> · <span class=\"frac\"><span>2</span><span>3</span></span>.", "work": "<span class=\"frac\"><span>7</span><span>3</span></span> · <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Перемножь дроби и сократи результат. Это значение исходного выражения.", "fields": [{"label": "Ответ", "answer": "14/9", "kind": "num", "aliases": [], "fraction": true}], "hint": "Можно сократить множители крест-накрест до умножения.", "why": "<span class=\"frac\"><span>7</span><span>3</span></span> · <span class=\"frac\"><span>2</span><span>3</span></span> = <span class=\"frac\"><span>14</span><span>9</span></span>.", "work": "<span class=\"frac\"><span>7</span><span>3</span></span> · <span class=\"frac\"><span>2</span><span>3</span></span> = □"}]}, {"q": "2<span class=\"frac\"><span>1</span><span>4</span></span> : (3 − <span class=\"frac\"><span>3</span><span>5</span></span> : 1<span class=\"frac\"><span>1</span><span>5</span></span>)", "steps": [{"q": "У смешанного числа 1<span class=\"frac\"><span>1</span><span>5</span></span> (внутри скобок) найди новый числитель неправильной дроби.", "fields": [{"label": "Числитель", "answer": "6", "kind": "num", "aliases": []}], "hint": "Умножь целую часть на знаменатель, затем прибавь числитель.", "why": "1 · 5 + 1 = 6.", "work": "1 · 5 + 1 = □"}, {"q": "Запиши число 1<span class=\"frac\"><span>1</span><span>5</span></span> в виде неправильной дроби.", "fields": [{"label": "Неправильная дробь", "answer": "6/5", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Используй только что найденный числитель. Знаменатель не меняется.", "why": "1<span class=\"frac\"><span>1</span><span>5</span></span> = <span class=\"frac\"><span>6</span><span>5</span></span>.", "work": "1<span class=\"frac\"><span>1</span><span>5</span></span> = <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "У смешанного числа 2<span class=\"frac\"><span>1</span><span>4</span></span> (перед скобками) найди новый числитель неправильной дроби.", "fields": [{"label": "Числитель", "answer": "9", "kind": "num", "aliases": []}], "hint": "Умножь целую часть на знаменатель, затем прибавь числитель.", "why": "2 · 4 + 1 = 9.", "work": "2 · 4 + 1 = □"}, {"q": "Запиши число 2<span class=\"frac\"><span>1</span><span>4</span></span> в виде неправильной дроби.", "fields": [{"label": "Неправильная дробь", "answer": "9/4", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Используй только что найденный числитель. Знаменатель не меняется.", "why": "2<span class=\"frac\"><span>1</span><span>4</span></span> = <span class=\"frac\"><span>9</span><span>4</span></span>.", "work": "2<span class=\"frac\"><span>1</span><span>4</span></span> = <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Замени деление <span class=\"frac\"><span>3</span><span>5</span></span> : <span class=\"frac\"><span>6</span><span>5</span></span> умножением. Введи обратную дробь к <span class=\"frac\"><span>6</span><span>5</span></span>.", "fields": [{"label": "Обратная дробь", "answer": "5/6", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Поменяй числитель и знаменатель местами.", "why": "<span class=\"frac\"><span>3</span><span>5</span></span> : <span class=\"frac\"><span>6</span><span>5</span></span> = <span class=\"frac\"><span>3</span><span>5</span></span> · <span class=\"frac\"><span>5</span><span>6</span></span>.", "work": "<span class=\"frac\"><span>3</span><span>5</span></span> · <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Выполни умножение дробей внутри скобок. Сократи результат.", "fields": [{"label": "Результат деления", "answer": "1/2", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Перемножь числители и знаменатели. Сократи общие множители.", "why": "<span class=\"frac\"><span>3</span><span>5</span></span> · <span class=\"frac\"><span>5</span><span>6</span></span> = <span class=\"frac\"><span>1</span><span>2</span></span>.", "work": "<span class=\"frac\"><span>3</span><span>5</span></span> · <span class=\"frac\"><span>5</span><span>6</span></span> = □"}, {"q": "Представь целое число 3 дробью со знаменателем 2. Чему равен числитель?", "fields": [{"label": "Числитель", "answer": "6", "kind": "num", "aliases": []}], "hint": "Умножь 3 на 2.", "why": "3 = <span class=\"frac\"><span>6</span><span>2</span></span>.", "work": "3 = <span class=\"frac\"><span>□</span><span>2</span></span>"}, {"q": "Вычти дроби с одинаковыми знаменателями. Найди значение скобок.", "fields": [{"label": "Значение скобок", "answer": "5/2", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Вычти числители, знаменатель оставь прежним.", "why": "<span class=\"frac\"><span>6</span><span>2</span></span> − <span class=\"frac\"><span>1</span><span>2</span></span> = <span class=\"frac\"><span>5</span><span>2</span></span>.", "work": "<span class=\"frac\"><span>6</span><span>2</span></span> − <span class=\"frac\"><span>1</span><span>2</span></span> = □"}, {"q": "В последнем делении <span class=\"frac\"><span>9</span><span>4</span></span> : <span class=\"frac\"><span>5</span><span>2</span></span> замени делитель обратной дробью.", "fields": [{"label": "Обратная дробь", "answer": "2/5", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Поменяй числитель и знаменатель делителя местами.", "why": "<span class=\"frac\"><span>9</span><span>4</span></span> · <span class=\"frac\"><span>2</span><span>5</span></span>.", "work": "<span class=\"frac\"><span>9</span><span>4</span></span> · <span class=\"frac\"><span>□</span><span>□</span></span>"}, {"q": "Перемножь дроби и сократи результат. Это значение исходного выражения.", "fields": [{"label": "Ответ", "answer": "9/10", "kind": "num", "aliases": [], "fraction": true}], "hint": "Можно сократить множители крест-накрест до умножения.", "why": "<span class=\"frac\"><span>9</span><span>4</span></span> · <span class=\"frac\"><span>2</span><span>5</span></span> = <span class=\"frac\"><span>9</span><span>10</span></span>.", "work": "<span class=\"frac\"><span>9</span><span>4</span></span> · <span class=\"frac\"><span>2</span><span>5</span></span> = □"}]}]},
 {"n": 2, "title": "Дробные и отрицательные степени", "rule": "При a &gt; 0 и натуральных m, n имеем a<sup><span class=\"frac\"><span>m</span><span>n</span></span></sup> = (<span class=\"radical\"><sup>n</sup>√<span>a</span></span>)<sup>m</sup>. При a ≠ 0 имеем a<sup>−1</sup> = <span class=\"frac\"><span>1</span><span>a</span></span>.", "variants": [{"q": "27<sup><span class=\"frac\"><span>2</span><span>3</span></span></sup> − 16<sup><span class=\"frac\"><span>3</span><span>4</span></span></sup> + 2<sup>−1</sup>", "steps": [{"q": "Сначала разберись со степенью числа 27. Какое число в кубе даёт 27?", "fields": [{"label": "Ответ", "answer": "3", "kind": "num", "aliases": []}], "hint": "Знаменатель 3 задаёт степень корня. Ищи число, которое нужно взять множителем три раза.", "why": "<span class=\"radical\"><sup>3</sup>√<span>27</span></span> = 3.", "work": "<span class=\"radical\"><sup>3</sup>√<span>27</span></span> = □"}, {"q": "Теперь возведи найденное число 3 в степень 2.", "fields": [{"label": "Ответ", "answer": "9", "kind": "num", "aliases": []}], "hint": "Числитель дробного показателя задаёт степень.", "why": "27<sup><span class=\"frac\"><span>2</span><span>3</span></span></sup> = 3<sup>2</sup> = 9.", "work": "3<sup>2</sup> = □"}, {"q": "Теперь посмотри на степень числа 16. Чему равен корень четвёртой степени из 16?", "fields": [{"label": "Ответ", "answer": "2", "kind": "num", "aliases": []}], "hint": "Знаменатель равен 4. В произведении должно быть четыре одинаковых множителя.", "why": "<span class=\"radical\"><sup>4</sup>√<span>16</span></span> = 2.", "work": "<span class=\"radical\"><sup>4</sup>√<span>16</span></span> = □"}, {"q": "Теперь возведи найденное число 2 в степень 3.", "fields": [{"label": "Ответ", "answer": "8", "kind": "num", "aliases": []}], "hint": "Числитель дробного показателя задаёт степень.", "why": "16<sup><span class=\"frac\"><span>3</span><span>4</span></span></sup> = 2<sup>3</sup> = 8.", "work": "2<sup>3</sup> = □"}, {"q": "Вычисли 2<sup>−1</sup> в виде обыкновенной дроби.", "fields": [{"label": "Ответ", "answer": "1/2", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Минус в показателе не делает число отрицательным. Пользуйся правилом a<sup>−1</sup> = <span class=\"frac\"><span>1</span><span>a</span></span> при a ≠ 0.", "why": "2<sup>−1</sup> = <span class=\"frac\"><span>1</span><span>2</span></span>.", "work": "2<sup>−1</sup> = □"}, {"q": "Вычти целые числа 9 − 8.", "fields": [{"label": "Ответ", "answer": "1", "kind": "num", "aliases": []}], "hint": "Сначала выполни вычитание.", "why": "9 − 8 = 1.", "work": "9 − 8 = □"}, {"q": "Прибавь к 1 дробь <span class=\"frac\"><span>1</span><span>2</span></span>. Найди значение выражения.", "fields": [{"label": "Ответ", "answer": "3/2", "kind": "num", "aliases": []}], "hint": "Представь целое число дробью с тем же знаменателем.", "why": "1 + <span class=\"frac\"><span>1</span><span>2</span></span> = <span class=\"frac\"><span>2</span><span>2</span></span> + <span class=\"frac\"><span>1</span><span>2</span></span> = <span class=\"frac\"><span>3</span><span>2</span></span>. Проверка в десятичных дробях даёт 9 − 8 + 0,5 = 1,5.", "work": "1 + <span class=\"frac\"><span>1</span><span>2</span></span> = □"}], "model": "модель"}, {"q": "64<sup><span class=\"frac\"><span>2</span><span>3</span></span></sup> − 81<sup><span class=\"frac\"><span>1</span><span>4</span></span></sup> + 4<sup>−1</sup>", "steps": [{"q": "В степени 64<sup><span class=\"frac\"><span>2</span><span>3</span></span></sup> знаменатель показателя равен 3. Найди корень степени 3 из 64.", "fields": [{"label": "Ответ", "answer": "4", "kind": "num", "aliases": []}], "hint": "Какое положительное число в степени 3 даёт 64?", "why": "<span class=\"radical\"><sup>3</sup>√<span>64</span></span> = 4.", "work": "<span class=\"radical\"><sup>3</sup>√<span>64</span></span> = □"}, {"q": "Теперь возведи найденное число 4 в степень 2.", "fields": [{"label": "Ответ", "answer": "16", "kind": "num", "aliases": []}], "hint": "Числитель дробного показателя задаёт степень.", "why": "64<sup><span class=\"frac\"><span>2</span><span>3</span></span></sup> = 4<sup>2</sup> = 16.", "work": "4<sup>2</sup> = □"}, {"q": "В степени 81<sup><span class=\"frac\"><span>1</span><span>4</span></span></sup> знаменатель показателя равен 4. Найди корень степени 4 из 81.", "fields": [{"label": "Ответ", "answer": "3", "kind": "num", "aliases": []}], "hint": "Какое положительное число в степени 4 даёт 81?", "why": "<span class=\"radical\"><sup>4</sup>√<span>81</span></span> = 3.", "work": "<span class=\"radical\"><sup>4</sup>√<span>81</span></span> = □"}, {"q": "Теперь возведи найденное число 3 в степень 1.", "fields": [{"label": "Ответ", "answer": "3", "kind": "num", "aliases": []}], "hint": "Числитель дробного показателя задаёт степень.", "why": "81<sup><span class=\"frac\"><span>1</span><span>4</span></span></sup> = 3<sup>1</sup> = 3.", "work": "3<sup>1</sup> = □"}, {"q": "Вычисли 4<sup>−1</sup> в виде обыкновенной дроби.", "fields": [{"label": "Ответ", "answer": "1/4", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Отрицательная степень −1 означает обратное число.", "why": "4<sup>−1</sup> = <span class=\"frac\"><span>1</span><span>4</span></span>.", "work": "4<sup>−1</sup> = □"}, {"q": "Вычти целые числа 16 − 3.", "fields": [{"label": "Ответ", "answer": "13", "kind": "num", "aliases": []}], "hint": "Сначала выполни вычитание.", "why": "16 − 3 = 13.", "work": "16 − 3 = □"}, {"q": "Прибавь к 13 дробь <span class=\"frac\"><span>1</span><span>4</span></span>. Найди значение выражения.", "fields": [{"label": "Ответ", "answer": "53/4", "kind": "num", "aliases": []}], "hint": "Представь целое число дробью с тем же знаменателем.", "why": "13 + <span class=\"frac\"><span>1</span><span>4</span></span> = <span class=\"frac\"><span>53</span><span>4</span></span>.", "work": "13 + <span class=\"frac\"><span>1</span><span>4</span></span> = □"}]}, {"q": "32<sup><span class=\"frac\"><span>3</span><span>5</span></span></sup> − 25<sup><span class=\"frac\"><span>1</span><span>2</span></span></sup> + 5<sup>−1</sup>", "steps": [{"q": "В степени 32<sup><span class=\"frac\"><span>3</span><span>5</span></span></sup> знаменатель показателя равен 5. Найди корень степени 5 из 32.", "fields": [{"label": "Ответ", "answer": "2", "kind": "num", "aliases": []}], "hint": "Какое положительное число в степени 5 даёт 32?", "why": "<span class=\"radical\"><sup>5</sup>√<span>32</span></span> = 2.", "work": "<span class=\"radical\"><sup>5</sup>√<span>32</span></span> = □"}, {"q": "Теперь возведи найденное число 2 в степень 3.", "fields": [{"label": "Ответ", "answer": "8", "kind": "num", "aliases": []}], "hint": "Числитель дробного показателя задаёт степень.", "why": "32<sup><span class=\"frac\"><span>3</span><span>5</span></span></sup> = 2<sup>3</sup> = 8.", "work": "2<sup>3</sup> = □"}, {"q": "В степени 25<sup><span class=\"frac\"><span>1</span><span>2</span></span></sup> знаменатель показателя равен 2. Найди корень степени 2 из 25.", "fields": [{"label": "Ответ", "answer": "5", "kind": "num", "aliases": []}], "hint": "Какое положительное число в степени 2 даёт 25?", "why": "<span class=\"radical\">√<span>25</span></span> = 5.", "work": "<span class=\"radical\">√<span>25</span></span> = □"}, {"q": "Теперь возведи найденное число 5 в степень 1.", "fields": [{"label": "Ответ", "answer": "5", "kind": "num", "aliases": []}], "hint": "Числитель дробного показателя задаёт степень.", "why": "25<sup><span class=\"frac\"><span>1</span><span>2</span></span></sup> = 5<sup>1</sup> = 5.", "work": "5<sup>1</sup> = □"}, {"q": "Вычисли 5<sup>−1</sup> в виде обыкновенной дроби.", "fields": [{"label": "Ответ", "answer": "1/5", "kind": "num", "aliases": [], "fraction": true, "exactFraction": true}], "hint": "Отрицательная степень −1 означает обратное число.", "why": "5<sup>−1</sup> = <span class=\"frac\"><span>1</span><span>5</span></span>.", "work": "5<sup>−1</sup> = □"}, {"q": "Вычти целые числа 8 − 5.", "fields": [{"label": "Ответ", "answer": "3", "kind": "num", "aliases": []}], "hint": "Сначала выполни вычитание.", "why": "8 − 5 = 3.", "work": "8 − 5 = □"}, {"q": "Прибавь к 3 дробь <span class=\"frac\"><span>1</span><span>5</span></span>. Найди значение выражения.", "fields": [{"label": "Ответ", "answer": "16/5", "kind": "num", "aliases": []}], "hint": "Представь целое число дробью с тем же знаменателем.", "why": "3 + <span class=\"frac\"><span>1</span><span>5</span></span> = <span class=\"frac\"><span>16</span><span>5</span></span>.", "work": "3 + <span class=\"frac\"><span>1</span><span>5</span></span> = □"}]}]},
@@ -130,23 +205,1126 @@
 <script>
 'use strict';
 const DATA=JSON.parse(document.getElementById('data').textContent);const names=['А','Б','В'];const $=id=>document.getElementById(id);const key='mathexam-college-exam-2026-v2';let storageOK=true;let boardMode=false;try{boardMode=window.parent!==window&&window.parent.location.origin===location.origin&&/\/trainers\/(?:trainer-board|group-board)\.html$/.test(window.parent.location.pathname);}catch(_){}boardMode=boardMode||new URLSearchParams(location.search).get('board')==='1';if(boardMode)document.documentElement.classList.add('board-mode');
+// Fixed exercise numbers let two people open the same task without a shared random seed.
+const practiceCount=20;
+const N=x=>String(x).replace(/-/g,'−').replace(/\./g,',');
+const P=x=>x<0?'('+N(x)+')':N(x);
+const F=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+function R(p,q=1){
+  if(!Number.isSafeInteger(p)||!Number.isSafeInteger(q)||!q)throw Error('Invalid fraction');
+  let a=Math.abs(p),b=Math.abs(q);
+  while(b)[a,b]=[b,a%b];
+  const d=a*Math.sign(q);
+  return String(p/d)+(q/d===1?'':'/'+(q/d));
+}
+function M(p,q=1){
+  const [a,b]=R(p,q).split('/');
+  return b?(Number(a)<0?'−':'')+F(Math.abs(+a),b):N(a);
+}
+function field(answer,label='Ответ',kind='num',options={}){
+  return {label,answer:String(answer),kind,aliases:[],...options};
+}
+function step(q,work,answer,hint,why){
+  return {q:formatTaskMath(q),work:formatTaskMath(work),fields:Array.isArray(answer)?answer:[field(answer)],hint:formatTaskMath(hint),why:formatTaskMath(why)};
+}
+function practice1(n,k){
+  const steps=[];
+  const add=(...args)=>steps.push(step(...args));
+  const pow=(a,p)=>`${a}<sup>${p}</sup>`;
+  const root=(d,expr)=>`<span class="radical">${d===2?'':`<sup>${d}</sup>`}√<span>${expr}</span></span>`;
+  const frac=(p,q,label='Ответ',strict=false)=>{
+    const answer=R(p,q),fraction=answer.includes('/');
+    return [field(answer,label,'num',{fraction,exactFraction:strict&&fraction})];
+  };
+  if(n===1){
+    // a/b : (m ± c/d : e/f). Positive inner quotients are proper fractions.
+    const [a,b,m,c,d,e,f,plus]=[
+      [3,5,2,1,3,2,3], [5,6,2,1,2,3,4], [5,8,1,2,5,3,5,true], [7,9,2,2,3,5,6],
+      [5,4,2,1,2,3,2], [7,4,2,3,5,6,5,true], [8,5,2,2,3,4,3], [11,6,3,3,4,9,8],
+      [13,8,2,3,5,8,5], [18,7,2,2,3,11,6], [13,5,3,5,8,15,8], [17,9,3,4,7,10,7,true],
+      [22,9,2,5,6,4,3], [23,10,3,3,7,12,7], [19,12,2,7,9,14,9,true], [27,14,2,9,10,6,5],
+      [28,15,3,8,9,16,15], [32,17,2,9,14,33,28], [33,25,3,10,11,25,22], [44,25,3,11,12,33,20]
+    ][k-1];
+    const sign=plus?'+':'−',blank=F('□','□');
+    const mixed=(x,y)=>x>y?Math.floor(x/y)+F(x%y,y):F(x,y);
+    const q=`${mixed(a,b)} : (${m} ${sign} ${F(c,d)} : ${mixed(e,f)})`;
+    function convert(x,y,where){
+      if(x<y)return;
+      const i=Math.floor(x/y),j=x%y;
+      add(`Переведи смешанное число ${where} в неправильную дробь. Найди числитель.`,
+        `${i} · ${y} + ${j} = □`,[field(x,'Числитель')],
+        `В каждой целой единице ${y} долей. Умножь ${i} на ${y} и прибавь ${j}.`,
+        `${i} · ${y} + ${j} = ${x}.`);
+      add('Запиши неправильную дробь.',`${mixed(x,y)} = ${blank}`,frac(x,y,'Неправильная дробь',true),
+        `Сверху запиши ${x}. Внизу оставь прежний знаменатель.`,`${mixed(x,y)} = ${F(x,y)}.`);
+    }
+    function divide(x,y,u,v,inside){
+      const A=F(x,y),B=F(u,v),C=F(v,u);
+      add(inside?'Начни с деления в скобках. На какую дробь нужно умножить?':'Теперь раздели на значение скобок. Введи обратную дробь.',
+        `${A} : ${B} = ${A} · ${blank}`,frac(v,u,'Обратная дробь',true),
+        `Переверни только делитель ${B}. Первую дробь оставь без изменения.`,`${A} : ${B} = ${A} · ${C}.`);
+      const gcd=(r,s)=>s?gcd(s,r%s):r;
+      const g=gcd(x*v,y*u),p=x*v/g,h=y*u/g;
+      const hint=g>1?`После умножения раздели числитель и знаменатель на ${g}.`:'Перемножь отдельно числители и отдельно знаменатели.';
+      add(inside?'Вычисли частное в скобках. Запиши несократимую дробь.':'Вычисли значение всего выражения. Сократи дробь, если возможно.',
+        `${A} · ${C} = □`,frac(p,h,inside?'Частное':'Ответ',inside),hint,
+        `${A} · ${C} = ${F(x*v,y*u)}${g>1?' = '+M(p,h):''}.`);
+      return [p,h];
+    }
+    convert(e,f,'в скобках');
+    const [p,h]=divide(c,d,e,f,true);
+    const r=m*h+(plus?p:-p);
+    add(`Представь ${m} дробью со знаменателем ${h}. Какой нужен числитель?`,`${m} = ${F('□',h)}`,
+      [field(m*h,'Числитель')],`Умножь ${m} на ${h}.`,`${m} = ${F(m*h,h)}.`);
+    const expr=`${F(m*h,h)} ${sign} ${F(p,h)}`;
+    add('Закончи вычисления в скобках.',`${expr} = □`,frac(r,h,'Значение скобок',true),
+      `${plus?'Сложи числители':'Вычти второй числитель из первого'}. Знаменатель ${h} сохрани.`,`${expr} = ${F(r,h)}.`);
+    convert(a,b,'перед скобками');
+    divide(a,b,r,h,false);
+    return {q,steps};
+  }
+  if(n===2){
+    // Each triple is [positive root, root index, numerator of the exponent].
+    const [a,d,p,b,e,h,c,j,s,t]=[
+      [5,2,1,2,2,1,2,1,-1,1], [4,2,1,3,2,1,3,1,1,1],
+      [6,2,1,3,3,1,4,1,-1,1], [4,3,1,2,3,1,5,1,-1,-1],
+      [3,3,2,5,2,1,3,1,-1,1], [2,3,2,3,2,1,6,1,1,-1],
+      [4,3,2,2,4,1,7,1,-1,1], [3,4,1,2,3,2,4,1,-1,1],
+      [2,4,3,3,3,2,2,1,1,1], [5,3,2,2,4,3,3,1,-1,-1],
+      [3,2,3,4,3,2,2,2,-1,1], [2,5,3,4,2,3,3,2,-1,1],
+      [3,4,3,2,5,2,5,2,-1,-1], [4,3,2,3,4,3,2,2,1,-1],
+      [2,3,4,4,3,2,6,2,-1,1], [3,3,2,2,4,5,4,2,-1,-1],
+      [2,5,4,5,3,2,2,3,-1,1], [3,5,3,2,3,5,3,3,1,-1],
+      [2,4,5,3,4,3,5,3,-1,-1], [3,3,4,2,5,6,4,3,-1,1]
+    ][k-1];
+    const sign=s===1?'+':'−',end=t===1?'+':'−';
+    const first=pow(a**d,F(p,d)),second=pow(b**e,F(h,e)),third=pow(c,N(-j));
+    const q=`${first} ${sign} ${second} ${end} ${third}`;
+    function evaluateTerm(x,r,u,term){
+      const v=x**r,rad=root(r,v);
+      add(`Рассмотри ${term}. Какое положительное число в степени ${r} даёт ${v}?`,`${rad} = □`,x,
+        `Знаменатель показателя задаёт степень корня. Представь ${v} в виде произведения одинаковых положительных множителей. Их должно быть ${r}.`,
+        `${pow(x,r)} = ${v}, поэтому ${rad} = ${x}.`);
+      if(u!==1)add('Возведи найденный корень в степень, указанную в числителе.',
+        `${pow(x,u)} = □`,x**u,`Запиши степень как произведение ${Array(u).fill(x).join(" · ")}.`,
+        `${term} = ${pow(x,u)} = ${x**u}.`);
+    }
+    evaluateTerm(a,d,p,first);
+    evaluateTerm(b,e,h,second);
+    const z=a**p+s*b**h,w=c**j;
+    add('Выполни действие с первыми двумя числами.',`${a**p} ${sign} ${b**h} = □`,z,
+      s===1?'Сложи два найденных значения.':`Вычти ${b**h} из ${a**p}. Если второе число больше, получится отрицательное число.`,
+      `${a**p} ${sign} ${b**h} = ${N(z)}.`);
+    if(j>1)add('Найди знаменатель дроби, которой равна степень с отрицательным показателем.',
+      `${third} = ${F(1,pow(c,j))} = ${F(1,'□')}`,w,`Вычисли ${pow(c,j)}.`,`${pow(c,j)} = ${w}.`);
+    add('Запиши степень с отрицательным показателем в виде дроби.',`${third} = ${F('□','□')}`,frac(1,w,'Дробь',true),
+      `Возьми число, обратное ${w}. Знак действия перед степенью пока не учитывай.`,`${third} = ${F(1,w)}.`);
+    if(z!==0)add(`Приведи число ${N(z)} к знаменателю ${w}. Введи числитель.`,`${N(z)} = ${F('□',w)}`,
+      [field(z*w,'Числитель')],`Вычисли ${N(z)} · ${w}.`,`${N(z)} = ${F(N(z*w),w)}.`);
+    add('Выполни последнее действие.',`${N(z)} ${end} ${F(1,w)} = □`,frac(z*w+t,w),
+      `Числитель равен ${N(z*w)} ${end} 1. Знаменатель остаётся равным ${w}.`,`${F(N(z*w),w)} ${end} ${F(1,w)} = ${M(z*w+t,w)}.`);
+    return {q,steps};
+  }
+  if(n===3){
+    // Index followed by pairs [base, exponent after extracting the root].
+    const [d,...pairs]=[
+      [2,[2,1],[5,1]], [2,[3,1],[7,1]], [3,[2,1],[3,1]], [3,[2,2],[5,1]],
+      [4,[3,1],[2,2]], [5,[2,1],[5,2]], [2,[2,1],[3,1],[7,1]], [3,[2,2],[3,1],[7,1]],
+      [3,[5,1],[2,1],[7,1]], [4,[7,1],[2,2],[5,1]], [4,[2,1],[3,2],[7,1]], [5,[3,2],[2,1],[11,1]],
+      [6,[2,3],[5,1],[3,1]], [3,[3,2],[2,2],[5,1]], [4,[2,2],[3,1],[5,2]], [5,[5,1],[2,3],[7,1]],
+      [6,[3,2],[7,1],[2,2]], [4,[2,4],[5,1],[3,2]], [5,[3,3],[2,2],[5,1]], [6,[2,3],[3,2],[5,2]]
+    ][k-1];
+    const q=root(d,pairs.map(([x,p])=>pow(x,p*d)).join(' · '));
+    const values=[];
+    for(const [x,p] of pairs){
+      const term=pow(x,p*d),rad=root(d,term);
+      add(`Какой показатель получит число ${x} после извлечения корня?`,`${rad} = ${pow(x,'□')}`,
+        [field(p,'Новый показатель')],`Раздели показатель степени ${p*d} на показатель корня ${d}.`,
+        `${F(p*d,d)} = ${p}, поэтому ${rad} = ${pow(x,p)}.`);
+      if(p>1)add('Вычисли множитель, который получился после извлечения корня.',`${pow(x,p)} = □`,x**p,
+        `Перемножь ${Array(p).fill(x).join(' · ')}.`,`${pow(x,p)} = ${x**p}.`);
+      values.push(x**p);
+    }
+    let product=values[0];
+    for(let i=1;i<values.length;i++){
+      const expr=`${product} · ${values[i]}`,last=i===values.length-1;
+      add(last?'Найди значение всего выражения.':'Перемножь первые два числа, вышедшие из-под корня.',
+        `${expr} = □`,product*values[i],`После извлечения корня осталось вычислить ${values.join(' · ')}.`,
+        last?`${q} = ${values.join(' · ')} = ${product*values[i]}.`:`${expr} = ${product*values[i]}.`);
+      product*=values[i];
+    }
+    return {q,steps};
+  }
+  if(n===4){
+    const [a,b,c,d]=[
+      [8,6,3,2], [9,4,4,7], [4,3,7,8], [6,5,6,2], [10,8,3,-4],
+      [3,-4,5,6], [4,7,-2,3], [9,-2,4,-8], [-6,5,2,5], [-3,-2,4,-7],
+      [8,1,-3,-1], [-4,-1,-7,2], [5,0,-6,4], [0,-8,3,-5], [9,-4,0,-7],
+      [-9,8,-3,0], [-13,-12,-8,-15], [4.5,3,1.5,-2], [-2.5,6.5,3,-1.5], [-5.5,-2.5,-7.5,-9]
+    ][k-1];
+    const imag=b=>(b<0?'−':'')+(Math.abs(b)===1?'':N(Math.abs(b)))+'i';
+    const z=(a,b)=>b===0?N(a):a===0?imag(b):N(a)+(b<0?' − ':' + ')+imag(Math.abs(b));
+    const q=`(${z(a,b)}) − (${z(c,d)})`;
+    const sub=(x,y)=>`${N(x)} − ${P(y)}`;
+    const real=a-c,im=b-d;
+    add(c===0?'Чему равна действительная часть второго числа?':'Раскрой вторую скобку. Что получится из действительного слагаемого?',
+      c===0?`${z(c,d)} = □ ${d<0?'−':'+'} ${imag(Math.abs(d))}`:`−(${N(c)}) = □`,-c,
+      c===0?'Слагаемого без i во второй скобке нет.':'Минус перед скобкой меняет знак каждого слагаемого.',
+      c===0?'Действительная часть чисто мнимого числа равна 0.':`−(${N(c)}) = ${N(-c)}.`);
+    add(d===0?'Каков коэффициент при i во втором числе?':'Какой коэффициент при i получится при раскрытии второй скобки?',
+      d===0?`${N(c)} = ${N(c)} + □i`:`−(${imag(d)}) = □i`,-d,
+      d===0?'Вторая скобка содержит только действительное число.':`В выражении ${imag(d)} коэффициент равен ${N(d)}. Смени его знак.`,
+      d===0?'У действительного числа мнимая часть равна 0.':`−(${imag(d)}) = ${imag(-d)}.`);
+    add('Найди действительную часть разности.',`${sub(a,c)} = □`,[field(real,'Действительная часть')],
+      `Сложи числа без i. Получится ${N(a)} + ${P(-c)}.`,`${sub(a,c)} = ${N(real)}.`);
+    add('Найди мнимую часть разности. Введи только число.',`${sub(b,d)} = □`,[field(im,'Коэффициент при i')],
+      `Сложи коэффициенты при i. Получится ${N(b)} + ${P(-d)}.`,`${sub(b,d)} = ${N(im)}.`);
+    add('Собери ответ. Запиши отдельно a и b.', 'a + bi',[field(real,'a'),field(im,'b')],
+      'В первом поле укажи действительную часть, во втором — коэффициент при i. Если слагаемого нет, введи 0.',
+      `${q} = ${z(real,im)}.`);
+    return {q,steps};
+  }
+}
+function practice5(n,k){
+  const fieldNum=(p,d,label)=>field(R(p,d),label,'num',{fraction:!!(p%d)});
+  const sum=(a,b)=>N(a)+(b<0?' − ':' + ')+Math.abs(b);
+  const mul=(a,b)=>N(a)+' · '+P(b);
+  const sign=(a,b)=>a*b<0?'Знаки разные, поэтому произведение отрицательно.':'У множителей одинаковые знаки, поэтому произведение положительно.';
+  const z=(a,b,d=1)=>{
+    if(!b)return M(a,d);
+    const coef=Math.abs(b)===d?'':M(Math.abs(b),d);
+    return (a?M(a,d)+(b<0?' − ':' + '):(b<0?'−':''))+coef+'i';
+  };
+  const finish=(x,y,d=1)=>step('Запиши результат в виде a + bi. Введи обе части числа.','a + bi',
+    [fieldNum(x,d,'a'),fieldNum(y,d,'b')], 'В первом поле запиши действительную часть. Во втором укажи коэффициент при i. Если части нет, введи 0.',
+    'Получилось '+z(x,y,d)+'. Здесь a = '+M(x,d)+', b = '+M(y,d)+'.');
+  if(n===5){
+    const [a,b,c,d]=[
+      [1,1,2,1],[2,1,3,2],[3,2,2,3],[1,2,1,2],[4,1,4,-1],
+      [3,-1,2,3],[5,2,3,-2],[2,-3,4,-1],[-2,1,2,3],[3,4,-2,1],
+      [-3,-2,2,5],[2,-4,-3,2],[-4,3,-2,5],[-5,1,3,-4],[-3,-5,-4,-2],
+      [7,-3,7,3],[-4,5,5,4],[6,-7,-3,-5],[-7,-4,-5,6],[-8,7,-6,-5]
+    ][k-1];
+    const ac=a*c,ad=a*d,bc=b*c,bd=b*d;
+    const coeff=(x,s)=>x===1?s:x===-1?'−'+s:N(x)+s;
+    const part=(question,x,y,s)=>step(question,mul(x,y)+' = □',x*y,sign(x,y)+(s?' Введи только коэффициент.':''),
+      s?('Коэффициент равен '+N(x*y)+'. Получаем слагаемое '+coeff(x*y,s)+'.'):mul(x,y)+' = '+N(x*y)+'.');
+    return {q:'('+z(a,b)+')('+z(c,d)+')',steps:[
+      part('Раскрой скобки по частям. Перемножь действительные части.',a,c,''),
+      part('Умножь действительную часть первой скобки на мнимую часть второй. Какой коэффициент получился при i?',a,d,'i'),
+      part('Теперь умножь мнимую часть первой скобки на действительную часть второй. Найди второй коэффициент при i.',b,c,'i'),
+      part('Перемножь коэффициенты при i. Какое число стоит перед i² до замены?',b,d,'i²'),
+      step('Замени i² на −1. Чему равно последнее слагаемое?',coeff(bd,'i²')+' = '+N(bd)+' · (−1) = □',-bd,
+        'При умножении на −1 число меняет знак.',coeff(bd,'i²')+' = '+N(-bd)+'. Теперь это действительное число.'),
+      step('Сложи два действительных слагаемых. Найди a.',sum(ac,-bd)+' = □',ac-bd,
+        'Используй первое слагаемое и результат замены i².', 'a = '+sum(ac,-bd)+' = '+N(ac-bd)+'.'),
+      step('Сложи два коэффициента при i. Найди b.',sum(ad,bc)+' = □',ad+bc,
+        'Используй два перекрёстных произведения. Букву i вводить не нужно.', 'b = '+sum(ad,bc)+' = '+N(ad+bc)+'.'),
+      finish(ac-bd,ad+bc)
+    ]};
+  }
+  if(n===6){
+    const [a,b,c,d]=[
+      [3,3,1,1],[2,4,1,1],[4,2,1,-1],[7,6,2,1],[7,1,2,1],
+      [-4,7,1,2],[4,3,2,-1],[-3,-4,-2,-1],[7,-4,1,1],[2,3,3,1],
+      [5,-2,-1,2],[-1,8,1,-2],[4,7,3,-2],[-5,6,2,-3],[-9,3,-2,3],
+      [10,-6,-3,-1],[6,9,3,3],[15,-5,4,3],[-6,12,-2,-4],[-9,-7,-3,5]
+    ][k-1];
+    const den=c*c+d*d,x=a*c+b*d,y=b*c-a*d;
+    const divide=(part,p,label)=>step('Раздели '+part+' на новый знаменатель.',N(p)+' : '+den+' = □',[fieldNum(p,den,label)],
+      'Знаменатель равен '+den+'. Если у числителя и знаменателя есть общий делитель, сократи дробь.',
+      label+' = '+(p%den&&R(p,den)===p+'/'+den?'':F(N(p),den)+' = ')+M(p,den)+'.');
+    return {q:F(z(a,b),z(c,d)),steps:[
+      step('Запиши сопряжённое число для знаменателя.',z(c,d)+' → a + bi',[field(c,'a'),field(-d,'b')],
+        'Оставь действительную часть прежней. Поменяй только знак коэффициента при i.',
+        'Сопряжённое число равно '+z(c,-d)+'. Умножим на него и числитель, и знаменатель.'),
+      step('Найди новый знаменатель по формуле разности квадратов.',P(c)+'² + '+P(d)+'² = □',den,
+        'В произведении сопряжённых чисел два минуса дают плюс, потому что i² = −1.',
+        '('+z(c,d)+')('+z(c,-d)+') = '+c*c+' + '+d*d+' = '+den+'.'),
+      step('Раскрой скобки в числителе. Перемножь действительные части.',mul(a,c)+' = □',a*c,sign(a,c),
+        'Первое слагаемое равно '+N(a*c)+'.'),
+      step('Умножь части с i. Чему равно произведение после замены i² на −1?',mul(b,-d)+' · i² = □',b*d,
+        'Бери коэффициент при i из сопряжённого числа. После умножения поменяй знак результата.',
+        mul(b,-d)+' · (−1) = '+N(b*d)+'.'),
+      step('Сложи действительные слагаемые числителя.',sum(a*c,b*d)+' = □',x,
+        'Слагаемые без i получились на двух предыдущих шагах.',sum(a*c,b*d)+' = '+N(x)+'.'),
+      step('Найди коэффициент при i в первом перекрёстном произведении.',mul(a,-d)+' = □',-a*d,
+        'Умножь '+N(a)+' на коэффициент при i в сопряжённом числе '+z(c,-d)+'.',mul(a,-d)+' = '+N(-a*d)+'.'),
+      step('Найди коэффициент при i во втором перекрёстном произведении.',mul(b,c)+' = □',b*c,
+        'Умножь коэффициент при i в исходном числителе на действительную часть знаменателя.',mul(b,c)+' = '+N(b*c)+'.'),
+      step('Сложи коэффициенты при i в числителе.',sum(-a*d,b*c)+' = □',y,
+        'Сложи результаты двух предыдущих шагов с учётом знаков.',sum(-a*d,b*c)+' = '+N(y)+'. Новый числитель равен '+z(x,y)+'.'),
+      divide('действительную часть числителя',x,'a'),
+      divide('коэффициент при i',y,'b'),
+      finish(x,y,den)
+    ]};
+  }
+  const log=(base,arg)=>'log<sub>'+base+'</sub>('+arg+')';
+  const pow=(b,p)=>(String(b).includes('frac')?'('+b+')':b)+'<sup>'+p+'</sup>';
+  if(n===7){
+    const [b,u,v]=[
+      [2,1,3],[3,1,4],[5,1,3],[2,3,0],[3,2,1],
+      [2,2,3],[5,3,2],[3,4,2],[2,6,4],[7,2,3],
+      [2,1,-4],[3,2,-1],[5,2,-3],[2,4,-6],[3,-1,3],
+      [2,-2,5],[5,-3,2],[2,-3,-2],[3,-4,-2],[2,-6,-3]
+    ][k-1];
+    const powerValue=p=>p<0?F(1,b**(-p)):String(b**p);
+    const base=powerValue(u),arg=powerValue(v),q=log(base,arg);
+    const asPower=(p,name)=>step('Представь '+name+' логарифма как степень числа '+b+'. Введи показатель.',
+      powerValue(p)+' = '+pow(b,'□'),p,
+      p<0?'У дроби с числителем 1 найди степень в знаменателе и поставь перед показателем минус.':
+      p===0?'Любое положительное число в нулевой степени равно 1.':
+      'Начни с '+pow(b,1)+' = '+b+'. Умножай на '+b+', пока не получишь нужное число. Считай множители.',
+      powerValue(p)+' = '+pow(b,N(p))+'.');
+    return {q,steps:[
+      asPower(u,'основание'),asPower(v,'аргумент'),
+      step('Пусть логарифм равен x. В равенстве степеней найди x.',N(u)+' · x = '+N(v),[fieldNum(v,u,'x')],
+        'При возведении степени в степень показатели перемножаются. Раздели показатель аргумента на показатель основания.',
+        'Из ('+pow(b,N(u))+')<sup>x</sup> = '+pow(b,N(v))+' получаем x = '+N(v)+' : '+P(u)+' = '+M(v,u)+'.')
+    ]};
+  }
+  if(n===8){
+    const [b,a,c,d,order]=[
+      [2,4,2,2,'+-'],[3,6,3,2,'+-'],[5,10,5,2,'+-'],[2,12,3,2,'-+'],[3,9,3,9,'-+'],
+      [2,6,8,3,'+-'],[5,15,12,20,'-+'],[3,12,18,8,'+-'],[2,24,3,4,'--'],[3,54,2,3,'--'],
+      [5,150,3,2,'--'],[3,7,14,2,'-+'],[2,3,4,24,'+-'],[3,18,6,9,'--'],[5,4,200,10,'-+'],
+      [2,3,24,2,'-+'],[3,4,5,180,'+-'],[2,6,8,6,'--'],[5,3,5,15,'--'],[3,12,18,18,'--']
+    ][k-1];
+    const q=log(b,a)+(order[0]==='+'?' + ':' − ')+log(b,c)+(order[1]==='+'?' + ':' − ')+log(b,d);
+    const twoMinus=order==='--',l=twoMinus?c:a,r=order==='+-'?c:d;
+    const top=twoMinus?a:l*r,bottom=twoMinus?l*r:order==='+-'?d:c;
+    const arg=M(top,bottom);
+    const small=Math.min(top,bottom),large=Math.max(top,bottom);
+    let degree=0;
+    while(small*b**degree<large)degree++;
+    if(small*b**degree!==large)throw Error('Проверь № 8, задача '+k);
+    const exp=top<bottom?-degree:degree;
+    return {q,steps:[
+      step(twoMinus?'Объедини два вычитаемых логарифма. Найди произведение их аргументов.':'Объедини два логарифма со знаком плюс. Найди произведение их аргументов.',
+        log(b,l)+' + '+log(b,r)+' = '+log(b,'□'),l*r,
+        twoMinus?'Вынеси минус за скобки. Внутри останется сумма двух логарифмов, поэтому их аргументы перемножаются.':'У первого логарифма знак плюс. При сложении логарифмов одного основания их аргументы перемножаются.',
+        l+' · '+r+' = '+l*r+'. Теперь имеем '+log(b,top)+' − '+log(b,bottom)+'.'),
+      step('Замени разность логарифмов логарифмом частного. Найди новый аргумент.',
+        log(b,F(top,bottom))+' = '+log(b,'□'),[fieldNum(top,bottom,'Аргумент')],
+        'Аргумент вычитаемого логарифма запиши в знаменатель. Раздели числа или сократи дробь.',F(top,bottom)+' = '+arg+'. Осталось вычислить '+log(b,arg)+'.'),
+      step('В какую степень нужно возвести '+b+', чтобы получить этот аргумент?',pow(b,'□')+' = '+arg,exp,
+        exp<0?'Аргумент меньше 1, а основание больше 1. Найди степень в знаменателе и смени знак показателя.':
+        exp===0?'Вспомни значение нулевой степени положительного числа.':'Подбирай целый показатель. Каждый следующий результат получается умножением на '+b+'.',
+        pow(b,N(exp))+' = '+arg+', поэтому '+log(b,arg)+' = '+N(exp)+'.')
+    ]};
+  }
+}
+function practice9(n,k){
+  const power=(a,b)=>a+'<sup>'+b+'</sup>';
+  const root=x=>'<span class="radical">√<span>'+x+'</span></span>';
+  const plus=x=>x>0?' + '+x:x<0?' − '+(-x):'';
+  const term=x=>(x===1?'':x===-1?'−':N(x))+'x';
+  const linear=(m,c)=>term(m)+plus(c);
+  const pair=(x,y,a='Коэффициент при x',b='Свободный член')=>[field(x,a),field(y,b)];
+  if(n===9){
+    // (a^u)^((v/u) · log_a b) = b^v.
+    const [a,u,b,v]=[
+      [2,2,7,1],[3,2,11,1],[5,2,6,1],[2,3,9,1],[3,3,14,1],
+      [2,4,13,1],[5,3,4,2],[3,3,8,2],[2,4,11,2],[7,2,3,3],
+      [3,4,6,3],[2,5,4,3],[5,3,2,4],[2,3,3,4],[3,2,7,-1],
+      [2,3,11,-1],[5,3,3,-2],[2,5,6,-2],[3,4,2,-3],[2,5,5,-3]
+    ][k-1];
+    const A=a**u, coeff=M(v,u), log='log<sub>'+a+'</sub>('+b+')', basic=power(a,log);
+    const q=power(A,coeff+' · '+log);
+    const steps=[
+      step('В какую степень надо возвести '+a+', чтобы получить '+A+'?',A+' = '+power(a,'□'),u,
+        'Последовательно дели '+A+' на '+a+' до единицы. Сосчитай деления.',
+        A+' = '+Array(u).fill(a).join(' · ')+' = '+power(a,u)+'.'),
+      step('Умножь показатели. Какой коэффициент останется перед логарифмом?',
+        u+' · '+(v<0?'('+coeff+')':coeff)+' = □',v,
+        'Умножь числитель дроби на '+u+' и раздели на знаменатель.'+(v<0?' Сохрани минус.':''),
+        'После умножения получаем '+power(a,(v===1?'':v===-1?'−':N(v)+' · ')+log)+'.'),
+      step(v===1?'Вычисли полученную степень.':'Сначала вычисли степень без внешнего показателя '+N(v)+'.',
+        basic+' = □',b,
+        'Логарифм показывает, в какую степень нужно возвести '+a+', чтобы получить число в скобках.',
+        'Оба основания равны '+a+', поэтому '+basic+' = '+b+'.')
+    ];
+    if(v!==1){
+      const d=b**Math.abs(v), ans=v>0?String(d):R(1,d);
+      steps.push(step('Возведи полученное число в степень '+N(v)+'.',power(b,N(v))+' = □',ans,
+        v>0?'Запиши произведение из '+v+' одинаковых множителей, каждый из которых равен '+b+'.':'При отрицательном показателе единицу делят на '+power(b,-v)+'.',
+        power('('+basic+')',N(v))+' = '+power(b,N(v))+' = '+(v<0?F(1,d):d)+'.'));
+    }
+    return {q,steps};
+  }
+  if(n===10){
+    // y = x + h. Squaring gives (y + m)(y − p) = 0 with only y = p admissible.
+    const [m,p,h]=[
+      [1,2,0],[1,4,0],[2,3,0],[2,5,0],[3,7,0],[5,2,0],[7,3,0],
+      [2,4,1],[2,5,2],[3,5,-1],[1,3,-2],[4,7,3],[2,6,-3],[5,3,1],
+      [6,2,-1],[3,4,5],[4,2,4],[2,5,-4],[1,4,6],[5,2,7]
+    ][k-1];
+    const a=p-m,c=m*p+a*h,l=-m-h,r=p-h,B=2*h-a,C=h*h-c,D=B*B-4*C,s=Math.sqrt(D);
+    const inside=linear(a,c),rhs=linear(1,h),q=root(inside)+' = '+rhs;
+    const quad=(b,c)=>'x²'+(b?' '+(b<0?'−':'+')+' '+term(Math.abs(b)):'')+plus(c);
+    const steps=[step('Правая часть должна быть неотрицательной. Найди нижнюю границу для x.',
+      rhs+' ≥ 0  ⇒  x ≥ □',-h,h?'Вычти '+P(h)+' из обеих частей неравенства.':'Арифметический квадратный корень всегда больше или равен нулю.',
+      rhs+' ≥ 0, поэтому x ≥ '+N(-h)+'. Это необходимое условие для корня уравнения.')];
+    if(h)steps.push(step('Возведи правую часть в квадрат. Найди два коэффициента.',
+      '('+rhs+')² = x² + Ax + B',pair(2*h,h*h,'A (при x)','B (свободный член)'),
+      'Удвой произведение x и '+P(h)+', затем возведи '+P(h)+' в квадрат.',
+      '('+rhs+')² = '+quad(2*h,h*h)+'.'));
+    steps.push(
+      step('После возведения в квадрат перенеси всё влево. Введи B и C.',
+        quad(2*h,h*h)+' = '+inside+'  ⇒  x² + Bx + C = 0',pair(B,C,'B (при x)','C (свободный член)'),
+        'Вычти из левой части всё выражение в скобках. '+quad(2*h,h*h)+' − ('+inside+') = 0.',
+        'B = '+N(2*h)+' − '+P(a)+' = '+N(B)+', C = '+h*h+' − '+P(c)+' = '+N(C)+'. Получаем '+quad(B,C)+' = 0.'),
+      step('Вычисли дискриминант.', 'D = '+P(B)+'² − 4 · '+P(C)+' = □',D,
+        'В формуле D = B² − 4AC здесь A = 1. Сначала возведи '+P(B)+' в квадрат.',
+        'D = '+B*B+' − '+P(4*C)+' = '+D+'.'),
+      step('Извлеки квадратный корень из дискриминанта.',root(D)+' = □',s,
+        'Найди неотрицательное число, квадрат которого равен '+D+'.',
+        s+'² = '+D+', значит, '+root(D)+' = '+s+'.'),
+      step('Подставь в формулу корней знак минус. Найди меньший корень.',
+        'x₁ = '+F(N(-B)+' − '+s,2)+' = □',l,
+        'Сначала вычти '+s+' из '+P(-B)+', затем раздели разность на 2.',
+        'x₁ = '+F(N(-B-s),2)+' = '+N(l)+'.'),
+      step('Теперь возьми знак плюс. Найди больший корень.',
+        'x₂ = '+F(N(-B)+' + '+s,2)+' = □',r,
+        'Сложи '+P(-B)+' и '+s+', затем раздели сумму на 2.',
+        'x₂ = '+F(N(-B+s),2)+' = '+N(r)+'.'),
+      h?step('Проверь меньший корень. Чему равна правая часть при x = '+N(l)+'?',
+        rhs+' = '+N(l)+plus(h)+' = □',-m,
+        'Подставь '+P(l)+' вместо x в исходную правую часть. Сравни результат с нулём.',
+        'Получили '+N(-m)+', а квадратный корень отрицательным быть не может. '+N(l)+' — посторонний корень.'):
+        step('Вычисли левую часть при x = '+N(l)+'.',
+          root(N(a)+' · '+P(l)+plus(c))+' = □',m,
+          'Сначала выполни действия под корнем. Извлекая корень, возьми неотрицательное число.',
+          root(m*m)+' = '+m+', но справа стоит '+N(l)+'. Меньший корень посторонний.'),
+      step('Проверь оставшийся корень в исходном уравнении. Чему равно x?',
+        root(N(a)+' · '+P(r)+plus(c))+' = '+N(r)+plus(h)+'  ⇒  x = □',r,
+        'Значение под корнем должно быть равно квадрату правой части. Сама правая часть должна быть неотрицательной.',
+        'При x = '+N(r)+' получаем '+root(p*p)+' = '+p+'. Обе части равны, ответ верный.')
+    );
+    return {q,steps};
+  }
+  const toPower=(x,a,u)=>step('Представь '+x+' как степень числа '+a+'. Каков показатель?',
+    x+' = '+power(a,'□'),u,
+    u<0?'Представь знаменатель как степень числа '+a+'. У обратного числа показатель меняет знак.':
+      'Перемножай одинаковые множители '+a+', пока не получишь '+x+'.',
+    x+' = '+power(a,N(u))+'.');
+  const expand=(u,m,c,where)=>step('Раскрой скобки '+where+'. Введи оба коэффициента.',
+    u+'('+linear(m,c)+') = Ax + B',pair(u*m,u*c,'A (при x)','B (свободный член)'),
+    'Умножь на '+u+' и коэффициент при x, и свободный член.',
+    u+'('+linear(m,c)+') = '+linear(u*m,u*c)+'.');
+  if(n===11){
+    const [a,u,m,c,v]=[
+      [2,2,1,1,4],[3,2,1,-1,4],[2,3,1,3,3],[5,2,1,2,4],[2,2,1,-2,5],
+      [3,3,1,1,5],[2,4,1,-1,3],[3,2,2,1,6],[2,3,2,1,8],[5,2,2,-1,3],
+      [2,4,3,-2,8],[3,2,3,2,5],[2,3,-1,2,7],[5,2,-2,1,4],[3,3,-2,-1,4],
+      [2,2,1,1,-3],[3,3,1,-2,-4],[2,4,2,1,-5],[5,2,-2,-1,-3],[2,3,-3,2,-4]
+    ][k-1];
+    const A=a**u,T=v<0?F(1,a**(-v)):a**v,e=linear(m,c),q=power(A,e)+' = '+T;
+    const b=u*m,d=u*c,z=v-d;
+    return {q,steps:[
+      toPower(A,a,u),toPower(T,a,v),
+      step('Приравняй показатели и раскрой скобки слева. Найди A и B.',
+        u+'('+e+') = '+N(v)+'  ⇒  Ax + B = '+N(v),pair(b,d,'A (при x)','B (свободный член)'),
+        'У степеней одно основание '+a+'. При возведении степени в степень умножь весь показатель в скобках на '+u+'.',
+        power(a,u+'('+e+')')+' = '+power(a,N(v))+', значит, '+linear(b,d)+' = '+N(v)+'.'),
+      step('Оставь слагаемое с x слева. Чему равна новая правая часть?',
+        linear(b,d)+' = '+N(v)+'  ⇒  '+term(b)+' = □',z,
+        'Вычти '+P(d)+' из обеих частей уравнения.',term(b)+' = '+N(v)+' − '+P(d)+' = '+N(z)+'.'),
+      step('Раздели обе части на '+P(b)+'. Найди x.',term(b)+' = '+N(z)+'  ⇒  x = □',R(z,b),
+        'Раздели '+P(z)+' на '+P(b)+'. Если нужно, сократи дробь.',
+        'x = '+M(z,b)+'. Проверка при этом значении даёт '+e+' = '+M(v,u)+', поэтому '+power(A,M(v,u))+' = '+power(a,N(v))+' = '+T+'.')
+    ]};
+  }
+  // Last four examples use a common base below one.
+  const [a,u,v,m,c,r,d,op]=[
+    [2,2,3,2,1,1,1,'>'],[3,3,2,1,-1,1,1,'<'],[2,2,3,3,2,1,-1,'≥'],[5,2,3,2,-1,1,-2,'≤'],
+    [2,3,2,1,2,2,-1,'>'],[3,2,3,1,-1,2,2,'<'],[5,3,2,2,-1,4,2,'≥'],[2,2,4,1,3,2,-1,'≤'],
+    [3,3,2,3,1,2,3,'>'],[5,2,3,4,-1,1,-3,'<'],[2,3,4,2,2,1,-1,'≥'],[3,4,3,1,-2,3,-1,'≤'],
+    [2,2,3,-1,1,1,-2,'>'],[3,3,2,2,-3,-1,2,'>'],[2,2,3,-2,-2,1,1,'≥'],[5,3,2,-1,2,-3,1,'≥'],
+    [2,2,3,3,-1,1,2,'>'],[3,3,2,1,2,3,1,'>'],[2,3,4,2,-1,1,3,'≥'],[3,2,3,-2,3,1,-1,'≥']
+  ][k-1];
+  const reverse=s=>({'>':'<','<':'>','≥':'≤','≤':'≥'})[s];
+  const symbol=s=>s==='<'?' &lt; ':s==='>'?' &gt; ':' '+s+' ';
+  const small=k>16,base=ex=>small?F(1,a**ex):String(a**ex),wrap=x=>small?'('+x+')':x;
+  const q=power(wrap(base(u)),linear(m,c))+symbol(op)+power(wrap(base(v)),linear(r,d));
+  const converted=small?reverse(op):op,p=u*m-v*r,t=v*d-u*c,final=p<0?reverse(converted):converted;
+  const right=final==='>'||final==='≥',closed=final==='≥'||final==='≤';
+  const interval=x=>right?(closed?'[':'(')+x+';+∞)':'(−∞;'+x+(closed?']':')');
+  const monotone=small?'Общее основание меньше 1 и больше 0. При сравнении показателей знак меняется.':'Общее основание больше 1. При сравнении показателей знак сохраняется.';
+  const findPower=e=>small?step('В какую степень нужно возвести дробь '+base(1)+'?',base(e)+' = '+power(wrap(base(1)),'□'),e,
+    'Числитель останется единицей. Подбери показатель для знаменателя '+a+'.',
+    power(wrap(base(1)),e)+' = '+base(e)+'.'):toPower(base(e),a,e);
+  return {q,steps:[
+    findPower(u),findPower(v),expand(u,m,c,'в левом показателе'),expand(v,r,d,'в правом показателе'),
+    step('Сравни показатели. Собери слагаемые с x слева, числа справа. Найди p и q.',
+      linear(u*m,u*c)+symbol(converted)+linear(v*r,v*d)+'  ⇒  px'+symbol(converted)+'q',
+      pair(p,t,'p','q'),monotone+' Вычти из обеих частей '+term(v*r)+', затем '+P(u*c)+'.',
+      monotone+' p = '+N(u*m)+' − '+P(v*r)+' = '+N(p)+', q = '+N(v*d)+' − '+P(u*c)+' = '+N(t)+'.'),
+    step('Найди граничную точку. Для этого реши уравнение с теми же числами.',
+      term(p)+' = '+N(t)+'  ⇒  x = □',R(t,p),
+      'Раздели '+P(t)+' на '+P(p)+'. Учитывай знаки обоих чисел.',
+      'Граница равна '+M(t,p)+'.'),
+    step('Реши неравенство и запиши ответ промежутком.',
+      term(p)+symbol(converted)+N(t)+'  ⇒  x ∈ □',[field(interval(R(t,p)),'x ∈','interval')],
+      'При делении на отрицательное число знак меняется. При строгом неравенстве крайняя точка не входит в ответ.',
+      'Делим на '+P(p)+(p<0?' и меняем знак. ':' и сохраняем знак. ')+'Получаем x'+symbol(final)+M(t,p)+', поэтому x ∈ '+interval(M(t,p))+'.')
+  ]};
+}
+function practice13(n,k){
+  const plus=c=>c<0?' − '+(-c):' + '+c;
+  const linear=(a,c)=>(a===1?'':a===-1?'−':N(a))+'x'+plus(c);
+  const positiveDen=(p,q)=>q<0?[-p,-q]:[p,q];
+  const ratio=(p,q)=>R(...positiveDen(p,q));
+  const pretty=(p,q)=>M(...positiveDen(p,q));
+  const scalar=(p,q)=>[field(ratio(p,q),'Ответ','num',{fraction:ratio(p,q).includes('/')})];
+  const interval=(ans,label='D(y)')=>[field(ans,label,'interval')];
+  const dir=s=>({'<':'&lt;','>':'&gt;','≤':'≤','≥':'≥'})[s];
+  const flip=s=>({'<':'>','>':'<','≤':'≥','≥':'≤'})[s];
+  const shift=c=>c>0?'Вычти '+c+' из обеих частей.':'Прибавь '+(-c)+' к обеим частям.';
+  const division=a=>a>0?'При делении на положительное число знак сохраняется.':'При делении на отрицательное число знак меняется на противоположный.';
+  const baseHTML=b=>b<0?F(1,-b):N(b); // A negative code denotes a reciprocal base.
+  const steps=[];
+  if(n===13||n===14){
+    // [base code, exponent, coefficient of x, constant, optional comparison]
+    const [b,e,a,c,sign]=(n===13?[
+      [2,2,2,-2],[3,2,2,1],[2,3,3,2],[5,2,4,-3],[3,3,3,-3],
+      [2,5,5,7],[4,2,3,-1],[7,2,4,7],[2,0,3,7],[5,1,6,-3],
+      [2,3,-2,10],[3,2,-4,3],[5,0,-3,-4],[-2,-3,5,-6],[-3,-2,-5,3],
+      [2,-1,3,1],[3,-2,2,-1],[-4,1,-3,2],[-2,3,4,-3],[-5,2,-2,-3]
+    ]:[
+      [2,2,2,-2,'≤'],[3,2,3,3,'<'],[2,3,2,-4,'≥'],[5,1,3,-1,'>'],[3,0,2,3,'≤'],
+      [-2,-2,2,-4,'≥'],[-3,-1,2,1,'>'],[-2,-3,3,1,'≤'],[-5,-1,4,-2,'<'],[-3,-2,4,-5,'≥'],
+      [2,3,-2,6,'≤'],[3,2,-3,3,'>'],[-2,-2,-3,5,'>'],[-3,-2,-4,-1,'≤'],[-4,-1,-5,-3,'≥'],
+      [2,-2,3,2,'<'],[5,-1,-2,1,'≥'],[-2,1,4,-3,'≥'],[-3,2,-3,1,'>'],[-2,3,-4,-3,'<']
+    ])[k-1];
+    const base=baseHTML(b),arg=linear(a,c),ax=N(a)+'x';
+    const q='log<sub>'+base+'</sub>('+arg+') '+(n===13?'=':dir(sign))+' '+N(e);
+    const exponent=b>0?e:-e,d=Math.abs(b);
+    const p=d**Math.max(exponent,0),den=d**Math.max(-exponent,0);
+    const power=(b<0?'('+base+')':base)+'<sup>'+N(e)+'</sup>',val=pretty(p,den);
+    const lower=a>0,od=lower?'&gt;':'&lt;',bound=pretty(-c,a);
+    const y=p-c*den,x=pretty(y,den*a);
+    steps.push(step('Найди границу области допустимых значений. Аргумент логарифма должен быть положительным.',
+      arg+' &gt; 0 ⇒ x '+od+' □',scalar(-c,a),
+      shift(c)+' Раздели обе части на '+P(a)+'. '+division(a),
+      ax+' &gt; '+N(-c)+' ⇒ x '+od+' '+bound+'. В самой граничной точке аргумент равен нулю.'));
+    const powHint=e===0?'Любое положительное число в нулевой степени равно единице.':
+      e<0?'Замени основание обратным числом и возведи его в степень '+(-e)+'.':
+      b<0?'Возведи в степень '+e+' и числитель, и знаменатель дроби.':
+      'Основание логарифма возводим в степень, записанную справа.';
+    const powerWhy=e<-1?(b<0?N(d)+'<sup>'+(-e)+'</sup>':F(1,d+({'2':'²','3':'³'})[-e]))+' = ':'';
+    steps.push(step(n===13?'Какому числу должен равняться аргумент логарифма?':'Возведи основание логарифма в степень из правой части.',
+      power+' = □',scalar(p,den),powHint,
+      (n===13?arg+' = ':'')+power+' = '+powerWhy+val+'.'));
+    let op='=',final='=';
+    if(n===14){
+      const strict=sign==='<'||sign==='>',left=strict?'<':'≤',right=flip(left);
+      op=b<0?flip(sign):sign;
+      final=a<0?flip(op):op;
+      steps.push(step('Сравни аргументы. Введи 1 для знака '+dir(left)+' или 2 для знака '+dir(right)+'.',
+        arg+' □ '+val,[field(op===left?1:2,'Номер знака')],
+        'При основании больше единицы логарифм возрастает. При основании между нулём и единицей он убывает.',
+        (b>0?'Основание больше единицы, поэтому сохраняем знак.':'Основание меньше единицы, поэтому меняем знак на противоположный.')+' Получаем '+arg+' '+dir(op)+' '+val+'.'));
+    }
+    const relation=n===13?'=':dir(op),solvedRelation=n===13?'=':dir(final);
+    steps.push(step('Оставь слева только слагаемое с x. Чему равна правая часть?',
+      arg+' '+relation+' '+val+' ⇒ '+ax+' '+relation+' □',scalar(y,den),
+      shift(c)+(den>1?' Приведи слагаемые к общему знаменателю '+den+'.':''),
+      val+plus(-c)+' = '+pretty(y,den)+'. Получаем '+ax+' '+relation+' '+pretty(y,den)+'.'));
+    const line='x '+solvedRelation+' '+x;
+    steps.push(step(n===13?'Найди корень уравнения.':'Найди границу решения линейного неравенства.',
+      ax+' '+relation+' '+pretty(y,den)+' ⇒ x '+solvedRelation+' □',scalar(y,den*a),
+      'Раздели обе части на '+P(a)+'. '+(n===14?division(a):'Проверь, что корень входит в ОДЗ.'),
+      line+'. '+(n===13?'Проверка даёт '+N(a)+' · ('+x+')'+plus(c)+' = '+val+' &gt; 0. Корень подходит.':division(a))));
+    if(n===14){
+      const closed=final==='≤'||final==='≥',right=final==='>'||final==='≥';
+      const ray=lower===right,bracket=right?(closed?'[':'('):(closed?']':')');
+      const answer=(u,v)=>right?bracket+v+';'+(ray?'+∞':u)+')':'('+(ray?'−∞':u)+';'+v+bracket;
+      const hint=(ray?'Оба условия задают лучи в одну сторону. Оставь более узкий луч.':'Оставь точки между границами. Точку, в которой аргумент равен нулю, исключи.')+
+        (closed?' Равенство в исходном неравенстве разрешено.':' Оба знака строгие.');
+      steps.push(step('Пересеки решение с ОДЗ. Запиши ответ промежутком.',
+        'x '+od+' '+bound+'  и  '+line,interval(answer(ratio(-c,a),ratio(y,den*a)),'x ∈'),hint,
+        (ray?'Для всех точек этого луча аргумент положителен.':'Граница ОДЗ '+bound+' не входит в ответ.')+' Получаем x ∈ '+answer(bound,x)+'.'));
+    }
+    return {q,steps};
+  }
+  const root=n===15;
+  const rad=t=>'<span class="radical">√<span>'+t+'</span></span>';
+  const need=root?'≥':'&gt;';
+  const start=(arg)=>step(root?'Какое наименьшее значение разрешено под квадратным корнем?':'Какую границу должен строго превышать аргумент логарифма?',
+    arg+' '+need+' □',0,root?'Квадрат действительного числа не бывает отрицательным.':'Любая степень положительного числа больше нуля.',
+    arg+' '+need+' 0. '+(root?'Корень из нуля существует.':'Логарифм нуля не определён.'));
+  if(root&&k<=16){
+    const [a,c]=[[2,-8],[3,-9],[5,-10],[4,4],[3,15],[2,-7],[5,3],[6,-8],
+      [-2,6],[-3,18],[-4,-8],[-5,-15],[-3,2],[-6,9],[-4,-7],[-8,-12]][k-1];
+    const arg=linear(a,c),q='y = '+rad(arg),ax=N(a)+'x',op=a>0?'≥':'≤';
+    const answer=t=>a>0?'['+t+';+∞)':'(−∞;'+t+']',boundary=pretty(-c,a);
+    steps.push(start(arg));
+    steps.push(step('Оставь слева только слагаемое с x.',
+      arg+' ≥ 0 ⇒ '+ax+' ≥ □',-c,shift(c),'Получаем '+ax+' ≥ '+N(-c)+'.'));
+    steps.push(step('Найди граничное значение x.',
+      ax+' ≥ '+N(-c)+' ⇒ x '+op+' □',scalar(-c,a),
+      'Раздели обе части на '+P(a)+'. '+division(a),
+      division(a)+' Получаем x '+op+' '+boundary+'.'));
+    steps.push(step('Запиши область определения промежутком.',
+      'x '+op+' '+boundary,interval(answer(ratio(-c,a))),
+      'От граничной точки двигайся '+(a>0?'вправо':'влево')+'. Поставь квадратную скобку у числа, круглую у бесконечности.',
+      'В точке x = '+boundary+' под корнем получается ноль, поэтому D(y) = '+answer(boundary)+'.'));
+    return {q,steps};
+  }
+  // The squared term is (x-h)^2. A negative radius code places it after the constant.
+  const [h,r,b]=root?[[0,3],[0,-5],[2,4],[-3,-2]][k-17]:[
+    [0,1,2],[0,2,5],[0,6,3],[0,7,4],[0,8,-2],
+    [0,-2,3],[0,-3,2],[0,-5,7],[0,-6,-3],[0,-9,4],
+    [1,2,5],[-2,3,3],[3,4,-2],[-4,2,7],[5,3,-4],
+    [2,-4,3],[-1,-5,5],[6,-2,-3],[-5,-3,2],[-2,-6,-5]
+  ][k-1];
+  const d=Math.abs(r),left=h-d,right=h+d,outside=r>0;
+  const u=h?'(x'+plus(-h)+')':'x',sq=u+'<sup>2</sup>',arg=outside?sq+' − '+d*d:d*d+' − '+sq;
+  const q='y = '+(root?rad(arg):'log<sub>'+baseHTML(b)+'</sub>('+arg+')');
+  const conversion=outside?need:(root?'≤':'&lt;');
+  const lo=N(left),hi=N(right),distance=h?'от точки '+N(h):'от нуля';
+  steps.push(start(arg));
+  steps.push(step('Найди положительное значение '+u+', при котором '+(root?'подкоренное выражение':'аргумент')+' равно нулю.',
+    sq+' = '+d*d+' ⇒ '+u+' = ±□',d,'Найди число, квадрат которого равен '+d*d+'.',
+    rad(d*d)+' = '+d+'. Значит, '+u+' может равняться '+N(-d)+' или '+d+'.'));
+  steps.push(step('Найди обе граничные точки в порядке возрастания.',
+    u+' = '+N(-d)+'  или  '+u+' = '+d,[field(left,'Меньшая'),field(right,'Большая')],
+    h?shift(-h)+' Сделай это в каждом уравнении.':'Запиши сначала отрицательный корень, затем положительный.',
+    'Границы '+lo+' и '+hi+' находятся на расстоянии '+d+' '+distance+'.'));
+  const val=outside?-d*d:d*d;
+  steps.push(step('Проверь знак между границами. Подставь x = '+N(h)+'.',
+    (outside?'0² − '+d*d:d*d+' − 0²')+' = □',val,
+    'В середине промежутка '+u+' равно нулю. Проверь порядок вычитания.',
+    'Получилось '+N(val)+'. Между границами выражение '+(outside?'отрицательно, а за ними положительно.':'положительно, а за ними отрицательно.')));
+  const ans=outside?'(−∞;'+lo+(root?']':')')+'∪'+(root?'[':'(')+hi+';+∞)':(root?'[':'(')+lo+';'+hi+(root?']':')');
+  const rule=root?'Равенство разрешено, поэтому обе граничные точки включаем.':'Нули аргумента исключаем, даже если основание меньше единицы.';
+  steps.push(step('Запиши область определения функции.',
+    sq+' '+conversion+' '+d*d,interval(ans),
+    (outside?'Нужны два луча. Нажми «Добавить промежуток».':'Подходят точки между границами.')+' '+rule,
+    rule+' D(y) = '+ans+'.'));
+  return {q,steps};
+}
+function practice17(n,k){
+  const steps=[],i=k-1;
+  if(n===17||n===18){
+    // Начало и приращения заданы отдельно, чтобы контролировать сложность и точный вид длины.
+    const rows=n===17?[
+      [0,0,0,2,3,1],[1,2,3,3,2,4],[2,3,4,0,3,0],[3,5,2,-2,1,3],[5,2,6,-4,0,-3],
+      [-1,2,0,4,-3,2],[3,-2,1,-3,4,-1],[0,3,-5,-2,-1,6],[-4,0,-1,3,2,-2],[2,-5,3,-4,-2,0],
+      [-2,-3,4,5,1,-6],[3,1,-4,-6,-4,2],[-5,4,-3,2,-7,6],[-6,-2,-1,-2,-5,-3],[5,-4,-6,-8,7,9],
+      [-7,9,-2,10,-13,-5],[1.5,0,3,2.5,-1,-1.5],[-2.5,4,-1,4,-5.5,3.5],
+      [2.5,-4.5,0.5,-6.5,7,-1.5],[-3.25,2.5,-4,5.75,-4.25,5.5]
+    ]:[
+      [1,0,2,4,0,0],[1,2,3,3,4,0],[2,8,0,0,-6,8],[3,4,2,-2,-2,1],[1,3,-2,2,-3,6],
+      [1,1,2,1,-1,-1],[3,-2,1,-2,1,0],[2,1,-3,1,-2,4],[-3,0,1,4,-3,1],[-2,4,-1,4,-3,2],
+      [1,-2,-3,1,4,5],[3,1,-2,-5,-3,3],[2,3,-1,5,-6,2],[-1,2,-5,-7,-4,2],[-4,1,-2,5,-6,3],
+      [1,-4,-5,8,2,3],[-2,4,-6,5,-7,3],[-3,4,-2,8,-6,1],[-5,3,-1,9,-6,2],[4,-5,-1,-11,7,4]
+    ];
+    const a=rows[i].slice(0,3),v=rows[i].slice(3),b=a.map((x,j)=>x+v[j]);
+    const [start,end]=['AC','AB','MN','PQ','BC'][Math.floor(i/4)],name=start+end;
+    const coords=p=>'('+p.map(N).join('; ')+')';
+    const points=[start+coords(a),end+coords(b)];
+    if(n===17&&k>=9&&k%2===1)points.reverse();
+    const q='Найди '+(n===17?'координаты вектора ':'длину отрезка ')+name+', если '+points.join(', ')+'.';
+    const axes=['x','y','z'];
+    axes.forEach((axis,j)=>{
+      const difference=N(b[j])+' − '+P(a[j]);
+      const hint=a[j]<0?'Вычитаешь отрицательное число. Прибавь его модуль.':
+        a[j]===b[j]?'По этой оси обе точки стоят на одной отметке.':
+        'Из координаты точки '+end+' вычти координату точки '+start+'. Порядок важен.';
+      steps.push(step('Найди координату '+axis+' вектора '+name+'.',
+        axis+'<sub>'+end+'</sub> − '+axis+'<sub>'+start+'</sub> = '+difference+' = □',
+        [field(v[j],axis)],hint,
+        difference+(a[j]<0?' = '+N(b[j])+' + '+N(-a[j]):'')+' = '+N(v[j])+'.'));
+    });
+    if(n===17){
+      steps.push(step('Собери координаты вектора '+name+' в порядке x, y, z.',
+        name+' = (□; □; □)',v.map((x,j)=>field(x,axes[j])),
+        'Проверь направление. Если прибавить координаты вектора к координатам '+start+', получится точка '+end+'.',
+        name+' = '+coords(v)+'. Проверка по координатам даёт '+coords(a)+' + '+coords(v)+' = '+coords(b)+'.'));
+      return {q,steps};
+    }
+    const squares=v.map(x=>x*x),s=squares.reduce((sum,x)=>sum+x,0),len=Math.sqrt(s);
+    v.forEach((x,j)=>steps.push(step('Возведи в квадрат координату '+axes[j]+' вектора '+name+'.',
+      P(x)+'² = □',squares[j],x<0?'Возведи в квадрат число вместе со знаком минус.':'Умножь координату на саму себя.',
+      P(x)+'² = '+P(x)+' · '+P(x)+' = '+squares[j]+'.')));
+    steps.push(step('Сложи квадраты. Чему равен квадрат длины отрезка?',
+      name+'² = '+squares.join(' + ')+' = □',s,
+      'Для трёх координат нужны три слагаемых, даже если одно равно нулю.',
+      name+'² = '+v.map(x=>P(x)+'²').join(' + ')+' = '+s+'.'));
+    const root='<span class="radical">√<span>'+s+'</span></span>';
+    const exact=Number.isInteger(len);
+    const answer=exact?field(len,'Длина'):field('sqrt('+s+')','Длина','radical',{aliases:['√'+s,'√('+s+')']});
+    steps.push(step('Найди точную длину '+name+'.',name+'² = '+s+' ⇒ '+name+' = □',[answer],
+      exact?'Подбери положительное число, квадрат которого равен '+s+'.':'Извлеки корень. Если корень не целый, оставь знак √ и число под ним.',
+      name+' = '+root+(exact?' = '+len+', так как '+len+'² = '+s+'.':'. У числа '+s+' нет квадратных делителей больше единицы.')));
+    return {q,steps};
+  }
+  if(n===19){
+    // Коэффициенты левых частей и выбранная пара корней.
+    const [a,b,c,d,x,y]=[
+      [1,1,1,-1,4,2],[1,2,1,1,2,3],[1,3,1,-2,5,1],[1,-1,1,2,3,-2],[1,-3,1,-1,-2,3],
+      [2,1,1,-1,3,2],[3,2,1,1,2,-1],[2,-3,1,2,-3,1],[4,1,1,-2,0,-2],[3,-4,1,-1,-2,-3],
+      [1,3,2,-1,4,-3],[1,-2,3,5,-5,2],[4,3,2,-5,-3,0],[6,-5,2,3,-2,4],[2,-3,4,-1,3,-4],
+      [2,3,3,-2,5,4],[3,-4,2,5,-4,3],[3,-2,4,-5,2,-5],[4,3,5,2,-3,-4],[5,-7,3,4,-6,5]
+    ][i];
+    const u=a*x+b*y,w=c*x+d*y;
+    const term=(m,t)=>m===1?t:m===-1?'−'+t:N(m)+t;
+    const signed=m=>m<0?' − ':' + ';
+    const line=(a,b,u)=>term(a,'x')+signed(b)+term(Math.abs(b),'y')+' = '+N(u);
+    const system=(r1,r2)=>'<span class="system"><span>'+r1+'</span><span>'+r2+'</span></span>';
+    const q=system(line(a,b,u),line(c,d,w));
+    let common=a;
+    while(common%c)common+=a;
+    const m=common/a,t=common/c;
+    if(m!==1||t!==1){
+      steps.push(step('Уравняй коэффициенты при x. Найди их наименьшее общее кратное.',
+        'НОК('+a+', '+c+') = □',common,
+        'Начни с большего коэффициента и перебирай его кратные до первого числа, которое делится и на меньший.',
+        a+' · '+m+' = '+c+' · '+t+' = '+common+'.'));
+    }
+    function scale(row,a,b,u,m){
+      if(m===1)return;
+      steps.push(step('Умножь '+row+' уравнение на '+m+'. Заполни коэффициент при y и правую часть.',
+        common+'x + (□)y = □',[field(m*b,'При y'),field(m*u,'Справа')],
+        'Умножь на '+m+' и число '+N(b)+' при y, и правую часть '+N(u)+'. Сохрани их знаки.',
+        line(a,b,u)+' ⇒ '+line(common,m*b,m*u)+'.'));
+    }
+    scale('первое',a,b,u,m);
+    scale('второе',c,d,w,t);
+    const B=b*m,D=d*t,U=u*m,W=w*t,h=B-D,r=U-W;
+    const diff=(j,k)=>N(j)+' − '+P(k);
+    steps.push(step('Вычти второе уравнение из первого. Какой коэффициент останется при y?',
+      system(line(common,B,U),line(common,D,W)),h,
+      'Члены с x сократятся. Вычти коэффициенты при y в том же порядке, учитывая знаки.',
+      diff(B,D)+' = '+N(h)+'. Члены с x дали ноль.'));
+    steps.push(step('Вычти правые части в том же порядке.',
+      diff(U,W)+' = □',r,W<0?'При вычитании отрицательного числа прибавь его модуль.':'Вычти из верхнего числа нижнее.',
+      diff(U,W)+' = '+N(r)+'. Получилось '+term(h,'y')+' = '+N(r)+'.'));
+    steps.push(step('Найди y.',term(h,'y')+' = '+N(r),[field(y,'y')],
+      'Раздели обе части на '+N(h)+'.','y = '+F(N(r),N(h))+' = '+N(y)+'.'));
+    const [A,E,H,row]=a<=c?[a,b,u,'первое']:[c,d,w,'второе'];
+    const expr=term(A,'x')+signed(E)+Math.abs(E)+' · '+P(y)+' = '+N(H);
+    steps.push(step('Подставь y = '+N(y)+' в '+row+' исходное уравнение. Чему равно слагаемое с y вместе со знаком?',
+      expr,E*y,'Умножь '+N(E)+' на '+P(y)+'.',P(E)+' · '+P(y)+' = '+N(E*y)+'.'));
+    steps.push(step('Перенеси известное слагаемое вправо. Найди '+term(A,'x')+'.',
+      term(A,'x')+' = '+diff(H,E*y)+' = □',[field(A*x,term(A,'x'))],
+      'Вычти значение слагаемого с y из правой части исходного уравнения.',
+      term(A,'x')+' = '+N(A*x)+'.'));
+    if(A!==1)steps.push(step('Найди x.',term(A,'x')+' = '+N(A*x),[field(x,'x')],
+      'Раздели обе части на '+A+'.','x = '+F(N(A*x),A)+' = '+N(x)+'.'));
+    const check=(a,b,u)=>a+' · '+P(x)+signed(b)+Math.abs(b)+' · '+P(y)+' = '+N(u);
+    steps.push(step('Запиши решение системы в порядке x, y.','(x; y) = (□; □)',[field(x,'x'),field(y,'y')],
+      'Мы нашли y раньше, но в паре он стоит вторым.',
+      'Проверка в обоих уравнениях<br>'+check(a,b,u)+'<br>'+check(c,d,w)+'<br>Ответ ('+N(x)+'; '+N(y)+').'));
+    return {q,steps};
+  }
+  // Считаем в копейках. В нескольких задачах на ещё одну покупку не хватает меньше рубля.
+  const [item,plural,price,pct,budget]=[
+    ['Блокнот','блокнотов',100,10,550],['Альбом','альбомов',200,20,1000],
+    ['Билет','билетов',300,10,1200],['Книга','книг',400,25,2500],
+    ['Папка','папок',150,20,1300],['Набор красок','наборов красок',250,12,1400],
+    ['Тетрадь','тетрадей',80,5,750],['Маркер','маркеров',120,15,1200],
+    ['Карандаш','карандашей',60,25,1040],['Линейка','линеек',75,20,1000],
+    ['Пачка бумаги','пачек бумаги',140,18,1300],['Булочка','булочек',110,7,1500],
+    ['Плитка шоколада','плиток шоколада',95,10,850],['Ластик','ластиков',45,15,620],
+    ['Пакет сока','пакетов сока',89,12,1000],['Тетрадь','тетрадей',65,6,620],
+    ['Ручка','ручек',38,18,900],['Папка','папок',135,7,1300],
+    ['Открытка','открыток',56,13,1200],['Кисть','кистей',79,17,1500]
+  ][i];
+  const q=item+' стоит '+price+' руб. Цена вырастет на '+pct+'%. Какое наибольшее число таких '+plural+' можно будет купить на '+budget+' руб.?';
+  const more=price*pct,newPrice=100*price+more,cash=budget*100,count=Math.floor(cash/newPrice);
+  const rub=c=>N(c/100);
+  steps.push(step('Сколько рублей составляет 1% от прежней цены?',
+    F(price,100)+' = □',[field(price/100,'Рублей')],
+    'За 100% прими цену до повышения. Раздели её на 100.',
+    '1% от '+price+' руб. составляет '+rub(price)+' руб.'));
+  steps.push(step('На сколько рублей вырастет цена?',
+    rub(price)+' · '+pct+' = □',[field(more/100,'Рублей')],
+    'Умножь сумму, соответствующую одному проценту, на '+pct+'.',
+    rub(price)+' · '+pct+' = '+rub(more)+' руб.'));
+  steps.push(step('Найди новую цену в рублях.',
+    price+' + '+rub(more)+' = □',[field(newPrice/100,'Рублей')],
+    'Цена выросла. Прибавь надбавку к первоначальной цене, сохраняя копейки.',
+    price+' + '+rub(more)+' = '+rub(newPrice)+' руб.'));
+  if(newPrice%100)steps.push(step('Переведи новую цену в копейки, чтобы делить целые числа.',
+    rub(newPrice)+' · 100 = □',[field(newPrice,'Копеек')],
+    'В одном рубле 100 копеек. При умножении на 100 перенеси запятую на два знака вправо.',
+    rub(newPrice)+' руб. = '+newPrice+' коп. Бюджет в тех же единицах равен '+cash+' коп.'));
+  steps.push(step('Сколько штук можно купить после повышения цены?',
+    (newPrice%100?cash+' : '+newPrice:budget+' : '+rub(newPrice))+' → □ шт.',[field(count,'Количество')],
+    'Возьми целую часть частного. Даже если до следующей покупки не хватает одной копейки, округлять вверх нельзя.',
+    count+' · '+rub(newPrice)+' = '+rub(count*newPrice)+' руб. Бюджет позволяет такую покупку.<br>'+
+    (count+1)+' · '+rub(newPrice)+' = '+rub((count+1)*newPrice)+' руб. Не хватит '+rub((count+1)*newPrice-cash)+' руб.'));
+  return {q,steps};
+}
+function practice21(n,k){
+  const i=k-1;
+  const pow=(a,b)=>a+'<sup>'+b+'</sup>';
+  const root=a=>'<span class="radical">√<span>'+a+'</span></span>';
+  const signed=(v,s='')=>v===0?'':(v<0?' − ':' + ')+(s&&Math.abs(v)===1?'':Math.abs(v))+s;
+  const term=(v,s)=>v===0?'0':(v<0?'−':'')+(Math.abs(v)===1?'':Math.abs(v))+s;
+  const triple=a=>'('+a.map(N).join('; ')+')';
+  const dot=(a,b)=>a.reduce((sum,x,j)=>sum+x*b[j],0);
+  const sub=(a,b)=>a.map((v,j)=>v-b[j]);
+  const xyz=['x','y','z'];
+  if(n===21){
+    // a^(x+h+d) + c · a^(x+h) = (a^d + c) · a^t.
+    const [a,d,c,t,h=0]=[
+      [2,1,1,2],[3,1,1,1],[2,2,1,3],[5,1,1,0],[3,2,1,2],
+      [2,2,-1,4],[4,1,-1,2],[3,2,-1,3],[2,3,3,2],[5,2,-4,1],
+      [3,1,3,-1],[2,3,-4,-2],[4,2,2,-1],[2,4,-3,-2],[3,2,-2,-1],
+      [2,2,1,4,1],[3,2,-1,2,-1],[2,3,3,0,-2],[5,2,-5,-1,1],[3,4,-3,-2,-2]
+    ][i];
+    const e='x'+signed(h), b=pow(a,e), u=pow(a,'x'+signed(h+d)), v=a**d, factor=v+c;
+    const num=a**Math.max(t,0),den=a**Math.max(-t,0);
+    const rhs=M(factor*num,den),value=M(num,den),mult=pow(a,d);
+    const q=u+(Math.abs(c)===1?signed(c,b):signed(c,' · '+b))+' = '+rhs;
+    const steps=[];
+    if(h)steps.push(step('Вынеси общий множитель '+b+'. На сколько отличаются показатели?', 'x'+signed(h+d)+' = ('+e+') + □',d,
+      'Вычти меньший показатель из большего. Слагаемые x сократятся.',N(h+d)+' − '+P(h)+' = '+d+'. Значит, '+u+' = '+b+' · '+mult+'.'));
+    steps.push(step('Разложи '+u+' на множители. Найди числовой множитель при '+b+'.',mult+' = □',v,
+      'При умножении степеней с одинаковым основанием показатели складываются.',u+' = '+b+' · '+mult+' = '+v+' · '+b+'.'));
+    steps.push(step('Собери слагаемые с общим множителем '+b+'. Какой коэффициент получится?',v+signed(c)+' = □',factor,
+      Math.abs(c)===1?'У степени без видимого коэффициента множитель равен 1. Учти знак перед ней.':'Сложи коэффициенты с учётом их знаков.',
+      '('+v+signed(c)+') · '+b+' = '+rhs+'. Получаем '+factor+' · '+b+' = '+rhs+'.'));
+    steps.push(step('Раздели обе части на '+factor+'. Какое значение принимает '+b+'?',b+' = '+rhs+' : '+factor+' = □',R(num,den),
+      'Деление на '+factor+' можно заменить умножением на '+F(1,factor)+'.',
+      b+' = '+rhs+' · '+F(1,factor)+' = '+value+'.'));
+    steps.push(step(h?'Представь правую часть как степень числа '+a+'. Чему равен показатель?':'Запиши правую часть как степень числа '+a+'. Найди x.',
+      pow(a,'□')+' = '+value,t,
+      t===0?'Любое ненулевое число в нулевой степени равно единице.':t<0?'Дробь с единицей в числителе запиши как степень с отрицательным показателем.':'Подбери показатель, при котором степень равна правой части.',
+      b+' = '+pow(a,N(t))+', поэтому '+e+' = '+N(t)+'.'));
+    if(h)steps.push(step('Вычисли x.',e+' = '+N(t),t-h,'Выполни обратное действие с числом '+Math.abs(h)+' в обеих частях.', 'x = '+N(t)+signed(-h)+' = '+N(t-h)+'.'));
+    return {q,steps};
+  }
+  if(n===22){
+    // A negative base code means the positive reciprocal of its magnitude.
+    const [code,l,r,relation]=[
+      [2,1,2,'≤'],[3,0,2,'≤'],[2,-1,1,'≤'],[2,-2,1,'<'],[3,-1,2,'<'],
+      [-2,0,2,'≤'],[-2,1,3,'<'],[-3,-2,1,'≤'],[-2,-2,2,'<'],[-4,-1,2,'≤'],
+      [2,1,3,'≥'],[3,-1,1,'>'],[2,-2,0,'≥'],[2,-1,3,'>'],[5,-1,2,'≥'],
+      [-2,-2,1,'>'],[-3,0,2,'≥'],[-2,-3,-1,'>'],[-4,-2,1,'≥'],[-3,-2,3,'>']
+    ][i];
+    const a=Math.abs(code),dec=code<0,out=relation==='>'||relation==='≥',closed=relation==='≤'||relation==='≥';
+    const op=relation==='<'?'&lt;':relation==='>'?'&gt;':relation;
+    const base=dec?F(1,a):String(a),basePow=dec?'('+base+')':base,log='log<sub>'+base+'</sub>(x)';
+    const B=-l-r,C=l*r,D=B*B-4*C;
+    const poly='t²'+signed(B,'t')+signed(C);
+    const q='log<sup>2</sup><sub>'+base+'</sub> x'+signed(B,log)+signed(C)+' '+op+' 0';
+    const left=closed?'[':'(',right=closed?']':')';
+    const interval=(a,b,start)=>out?'('+start+';'+a+right+' ∪ '+left+b+';+∞)':left+a+';'+b+right;
+    const ans=(lo,hi,start,label)=>[field(interval(lo,hi,start).replaceAll(' ',''),label,'interval')];
+    const small=dec?r:l,large=dec?l:r;
+    const val=(p,f)=>{const exp=dec?-p:p;return f(a**Math.max(exp,0),a**Math.max(-exp,0));};
+    const lo=val(small,M),hi=val(large,M),displayT=interval(N(l),N(r),'−∞');
+    const steps=[
+      step('Для каких x определён логарифм? Введи границу области определения.', 'x &gt; □',0,'Аргумент логарифма должен быть положительным.','Область определения задаёт условие x &gt; 0.'),
+      step('Обозначь '+log+' через t. Найди коэффициенты B и C.', 't² + Bt + C '+op+' 0',[field(B,'B'),field(C,'C')],
+        'B стоит при первой степени t, C — свободный член. На месте пропущенного слагаемого поставь 0.',poly+' '+op+' 0. Здесь B = '+N(B)+', C = '+N(C)+'.'),
+      step('Вычисли дискриминант для '+poly+' = 0.', 'D = '+P(B)+'² − 4 · '+P(C)+' = □',D,'У старшего члена коэффициент 1, поэтому D = B² − 4C.',
+        'D = '+N(B*B)+' − '+P(4*C)+' = '+D+'.'),
+      step('Найди корни по возрастанию.', 't₁ = '+F(N(-B)+' − '+root(D),2)+', t₂ = '+F(N(-B)+' + '+root(D),2),[field(l,'t₁'),field(r,'t₂')],
+        'Вычти корень из дискриминанта из числа −B для первого корня, прибавь для второго. Каждый результат раздели на 2.',
+        root(D)+' = '+(r-l)+'. Получаем t₁ = '+N(l)+' и t₂ = '+N(r)+'.'),
+      step('Запиши решение неравенства для t.'+(out?' Используй кнопку «+ Добавить промежуток».':''),poly+' '+op+' 0',ans(l,r,'-∞','t ∈'),
+        'Ветви параболы направлены вверх. Между корнями выражение отрицательно, за их пределами положительно.',
+        (out?'Подходят участки вне корней. ':'Подходит участок между корнями. ')+(closed?'Корни включаем. ':'Корни исключаем. ')+'Получаем t ∈ '+displayT+'.')
+    ];
+    for(const p of [small,large]){
+      const first=p===small;
+      const expo=pow(basePow,N(p));
+      steps.push(step('Вернись к x. Найди '+(first?'меньшую':'большую')+' из двух границ, полученных из корней.',
+        expo+' = □',val(p,R),
+        dec?'Основание меньше единицы, поэтому большему t соответствует меньшее x.':'Основание больше единицы, поэтому меньшему t соответствует меньшее x.',
+        'При t = '+N(p)+' получаем x = '+expo+' = '+val(p,M)+'.'));
+    }
+    steps.push(step('Запиши ответ для x с учётом области определения.', 't ∈ '+displayT+', x &gt; 0',ans(val(small,R),val(large,R),'0','x ∈'),
+      (out?'Первая часть решения начинается в нуле, сам ноль не входит. Добавь второй промежуток. ':'Запиши меньшую границу слева. ')+(closed?'Обе найденные границы включаются.':'Обе найденные границы исключаются.'),
+      (dec?'При переходе от t к x порядок границ меняется. ':'При переходе от t к x порядок границ сохраняется. ')+'С учётом x &gt; 0 получаем x ∈ '+interval(lo,hi,'0')+'.'));
+    return {q,steps};
+  }
+  if(n===23){
+    const [a,b,c,solution]=[
+      [[1,-2,1],[1,-1,2],[1,1,-1],[1,3,4]],
+      [[1,-2,-1],[1,-1,-2],[1,-1,2],[3,4,2]],
+      [[1,-2,2],[1,-1,-1],[1,1,1],[2,-1,-2]],
+      [[1,1,1],[1,2,2],[1,-2,2],[-1,-3,3]],
+      [[1,1,2],[2,3,-3],[2,3,2],[-1,3,-3]],
+      [[1,-3,-2],[2,1,3],[3,1,2],[1,-2,-1]],
+      [[1,-3,-3],[2,1,-3],[1,2,-2],[0,-3,-2]],
+      [[1,-2,-1],[2,3,1],[2,3,2],[-2,3,1]],
+      [[1,-1,3],[2,2,2],[3,2,-2],[-2,-1,1]],
+      [[2,-1,-1],[1,3,-3],[3,1,-1],[-4,3,2]],
+      [[2,2,1],[1,3,2],[3,-1,-2],[2,-3,-2]],
+      [[2,2,-1],[1,2,1],[3,1,2],[-3,3,1]],
+      [[2,2,-1],[1,2,2],[3,-1,-3],[-2,-4,-3]],
+      [[2,-3,-3],[1,1,1],[3,3,-3],[-3,-2,2]],
+      [[3,-3,1],[2,1,-3],[4,-3,2],[-5,2,3]],
+      [[3,1,3],[1,2,-3],[4,3,-2],[5,0,1]],
+      [[3,-4,2],[2,-1,-4],[4,-4,1],[3,-1,-2]],
+      [[3,-4,-2],[1,4,4],[4,-4,-3],[5,1,-1]],
+      [[3,-4,2],[2,4,4],[4,-2,-2],[3,-2,2]],
+      [[3,-1,-3],[1,1,-3],[4,-1,2],[-2,2,-1]]
+    ][i];
+    const [x,y,z]=solution;
+    const lines=[a,b,c].map(row=>[...row,dot(row,solution)]);
+    const full=([u,v,w,r])=>term(u,'x')+signed(v,'y')+signed(w,'z')+' = '+N(r);
+    const short=([v,w,r])=>term(v,'y')+signed(w,'z')+' = '+N(r);
+    const q='<span class="system">'+lines.map(row=>'<span>'+full(row)+'</span>').join('')+'</span>';
+    const steps=[];
+    const combine=(m,s,h,t)=>m+' · '+P(s)+(h>0?' − ':' + ')+Math.abs(h)+' · '+P(t);
+    const rowOp=(m,label,h,other)=>(m===1?'':m+' · ')+label+(h>0?' − ':' + ')+(Math.abs(h)===1?'':Math.abs(h)+' · ')+other;
+    const parts=['коэффициент при y','коэффициент при z','правую часть'];
+    const rows=[1,2].map(idx=>{
+      const row=lines[idx],m=a[0],h=row[0],op=rowOp(m,idx===1?'II':'III',h,'I'),label=idx===1?'IV':'V';
+      const next=row.slice(1).map((v,j)=>m*v-h*lines[0][j+1]);
+      next.forEach((answer,j)=>{
+        const work=combine(m,row[j+1],h,lines[0][j+1]);
+        steps.push(step('Исключаем x. Для строки '+label+' выполни '+op+'. Найди '+parts[j]+'.',
+          work+' = □',answer,
+          j===2?'Выполни те же действия с числами справа от знаков равенства.':'Сначала выполни умножение. При вычитании отрицательного числа прибавь его модуль.',
+          work+' = '+N(answer)+'.'+(j===2?' Получили '+label+' ('+short(next)+').':'')));
+      });
+      return next;
+    });
+    const [u,v]=rows,gcd=(p,q)=>q?gcd(q,p%q):Math.abs(p);
+    const g=gcd(u[0],v[0]),m=u[0]/g,h=v[0]/g;
+    const op=rowOp(m,'V',h,'IV'),coeff=m*v[1]-h*u[1],rhs=m*v[2]-h*u[2];
+    const work=combine(m,v[1],h,u[1]),right=combine(m,v[2],h,u[2]);
+    steps.push(step('IV ('+short(u)+'), V ('+short(v)+'). Исключи y с помощью '+op+'. Найди коэффициент при z.',
+      work+' = □',coeff,'Сравни коэффициенты при y. После умножения они должны уничтожиться при выбранном действии.',
+      work+' = '+N(coeff)+'.'));
+    steps.push(step('Вычисли правую часть по той же схеме '+op+'.',right+' = □',rhs,
+      'Используй правые части IV и V в том же порядке, что и коэффициенты при z.',
+      right+' = '+N(rhs)+'. Осталось '+term(coeff,'z')+' = '+N(rhs)+'.'));
+    steps.push(step('Найди z.',term(coeff,'z')+' = '+N(rhs),z,'Раздели обе части на '+N(coeff)+'.',
+      'z = '+F(N(rhs),N(coeff))+' = '+N(z)+'.'));
+    steps.push(step('Подставь z = '+N(z)+' в IV и найди y.',short(u),y,
+      'Вычти из правой части '+P(u[1])+' · '+P(z)+', затем раздели результат на '+u[0]+'.',
+      'y = '+F(N(u[2])+' − '+P(u[1])+' · '+P(z),u[0])+' = '+N(y)+'.'));
+    steps.push(step('Подставь y = '+N(y)+' и z = '+N(z)+' в I. Найди x.', full(lines[0]),x,
+      'Вычти из правой части слагаемые с y и z. Раздели результат на '+a[0]+'.',
+      'x = '+F(N(lines[0][3])+' − '+P(a[1])+' · '+P(y)+' − '+P(a[2])+' · '+P(z),a[0])+' = '+N(x)+'.'));
+    steps.push(step('Проверь решение во всех трёх уравнениях. Запиши найденные числа по порядку.',
+      '(x; y; z) = (□; □; □)',solution.map((v,j)=>field(v,xyz[j])),
+      'Начни с x, хотя первым ты нашёл z. Не теряй знаки минус.',
+      'При (x; y; z) = '+triple(solution)+' левые части равны '+lines.map(row=>N(row[3])).join(', ')+' соответственно. Все три равенства верны.'));
+    return {q,steps};
+  }
+  if(n===24){
+    const [A,U,V]=[
+      [[0,0,0],[2,0,0],[0,4,0]],
+      [[0,0,0],[0,3,0],[0,1,0]],
+      [[0,0,0],[3,0,0],[4,3,0]],
+      [[1,0,1],[0,0,-2],[0,0,3]],
+      [[1,1,0],[0,2,0],[4,-3,0]],
+      [[1,2,3],[1,1,0],[1,0,1]],
+      [[-1,3,-2],[2,0,2],[0,2,-2]],
+      [[2,-3,1],[1,1,1],[1,-1,1]],
+      [[-1,2,0],[2,1,2],[2,2,1]],
+      [[1,-2,-1],[1,-2,2],[2,1,2]],
+      [[-3,1,-2],[-1,-2,2],[2,2,1]],
+      [[-2,3,1],[2,-1,-2],[-2,-1,-2]],
+      [[1,-3,-1],[3,4,0],[-4,0,3]],
+      [[-1,2,-2],[3,0,4],[-3,0,4]],
+      [[2,-2,3],[-2,2,-1],[0,-4,-3]],
+      [[3,2,-2],[2,-2,1],[-3,-4,0]],
+      [[-4,1,3],[2,3,-6],[-2,6,3]],
+      [[1,-3,2],[-1,2,-2],[2,-3,6]],
+      [[2,-1,-4],[2,3,6],[-3,6,2]],
+      [[-3,4,-2],[4,-2,4],[2,-6,3]]
+    ][i];
+    const point=v=>A.map((x,j)=>x+v[j]),B=point(U),C=point(V);
+    const q='Найди косинус угла между векторами AB и AC, если A'+triple(A)+', B'+triple(B)+', C'+triple(C)+'.';
+    const steps=[];
+    for(const [name,end] of [['AB',B],['AC',C]]){
+      const vector=sub(end,A);
+      vector.forEach((answer,j)=>{
+        const work=N(end[j])+' − '+P(A[j]);
+        steps.push(step('Найди координату '+xyz[j]+' вектора '+name+'.',work+' = □',answer,
+          'Из координаты точки '+name[1]+' вычти ту же координату начала A.',
+          work+' = '+N(answer)+'.'+(j===2?' Получили '+name+' = '+triple(vector)+'.':'')));
+      });
+    }
+    const products=U.map((x,j)=>x*V[j]),s=dot(U,V),u=dot(U,U),v=dot(V,V),d=Math.sqrt(u*v);
+    products.forEach((answer,j)=>{
+      const work=P(U[j])+' · '+P(V[j]);
+      steps.push(step('Перемножь координаты '+xyz[j]+' векторов AB и AC.',work+' = □',answer,
+        'Умножай координаты с одинаковым номером. При разных знаках ненулевых множителей результат отрицательный.',
+        work+' = '+N(answer)+'.'));
+    });
+    const sum=products.map(P).join(' + ');
+    steps.push(step('Сложи три произведения. Получится скалярное произведение.',sum+' = □',s,
+      'В сумме сохрани знак каждого произведения.','AB · AC = '+sum+' = '+N(s)+'.'));
+    for(const [name,vector,length2] of [['AB',U,u],['AC',V,v]]){
+      const work=vector.map(x=>P(x)+'²').join(' + ');
+      steps.push(step('Найди квадрат длины вектора '+name+'.',work+' = □',length2,
+        'Сложи квадраты координат. Квадрат отрицательного числа положителен.','|'+name+'|² = '+work+' = '+length2+'.'));
+    }
+    steps.push(step('Найди произведение длин векторов.',root(u)+' · '+root(v)+' = □',d,
+      'Умножь подкоренные числа и извлеки один корень из произведения.',
+      '|AB| · |AC| = '+root(u+' · '+v)+' = '+root(u*v)+' = '+d+'.'));
+    const angle=s===d?'Векторы сонаправлены. Угол равен 0°.':s===-d?'Векторы противоположно направлены. Угол равен 180°.':s===0?'Векторы перпендикулярны. Угол равен 90°.':s>0?'Косинус положительный, значит, угол острый.':'Косинус отрицательный, значит, угол тупой.';
+    steps.push(step('Найди косинус угла. Если можно, сократи дробь.',
+      'cos α = '+F('AB · AC','|AB| · |AC|')+' = □',R(s,d),
+      'Раздели скалярное произведение '+N(s)+' на произведение длин '+d+'. Модуль косинуса не превосходит 1.',
+      'cos α = '+F(N(s),d)+(Math.abs(s)===1||R(s,d)===s+'/'+d?'':' = '+M(s,d))+'. '+angle));
+    return {q,steps};
+  }
+}
+const generators=[practice1,practice5,practice9,practice13,practice17,practice21];
+const drills=DATA.map((topic,i)=>Array.from({length:practiceCount},(_,k)=>generators[Math.floor(i/4)](topic.n,k+1)));
+function taskAt(i,v){return v<3?DATA[i].variants[v]:drills[i][v-3];}
+
 const initial=()=>({mode:'learn',index:0,variants:{},learn:{},exam:null});let S=initial();if(!boardMode)try{const raw=localStorage.getItem(key);if(!raw){const legacy=localStorage.getItem('mathexam-college-exam-2026-v1');if(legacy){const p=JSON.parse(legacy);if(p&&p.learn&&p.variants){S={...initial(),...p,learn:Object.fromEntries(Object.entries(p.learn).filter(([k,v])=>v.done).map(([k,v])=>[k,{step:0,done:true,assisted:!!v.assisted,records:{}}]))};}}}if(raw){const p=JSON.parse(raw);if(p&&p.learn&&p.variants&&Number.isInteger(p.index)&&p.index>=0&&p.index<24) S={...initial(),...p};}}catch(e){storageOK=false}
 function save(){if(boardMode)return;try{localStorage.setItem(key,JSON.stringify(S));}catch(e){storageOK=false;} $('storageStatus').textContent=storageOK?'':' Локальное сохранение недоступно.';}
 let focusTarget=null,showHint=false,showResults=false;const content=$('content');
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function getVariant(i=S.index){return S.variants[i]??0;}function getLearn(i=S.index,v=getVariant(i)){const k=`${i}:${v}`;return S.learn[k]??(S.learn[k]={step:0,done:false,assisted:false,records:{}});}
+const paperTask=7;
+function onPaper(s=S){return practicing(s)&&s.practice.sheet===true;}
+function paperDone(i){return !!S.practice?.done[i+':'+(paperTask+2)];}
+function openPaper(i){
+  recordDraft();
+  S.mode='learn';
+  S.practice??={active:true,at:{},done:{}};
+  S.practice.active=true;S.practice.sheet=true;
+  go(i);
+}
+function practicing(s=S){return s.mode==='learn'&&s.practice?.active===true;}
+function variantOf(s,i){
+  return onPaper(s)?paperTask+2:practicing(s)?(s.practice.at[i]??1)+2:(s.variants[i]??0);
+}
+function getVariant(i=S.index){return variantOf(S,i);}
+function getLearn(i=S.index,v=getVariant(i)){
+  const k=i+':'+v;
+  const done=S.practice?.done[k];
+  if(done)return {step:0,records:{},done:true,assisted:done===2};
+  return S.learn[k]??(S.learn[k]={step:0,done:false,assisted:false,records:{}});
+}
+function drillCount(i){
+  let count=0;
+  for(let v=3;v<3+practiceCount;v++)if(S.practice?.done[i+':'+v])count++;
+  return count;
+}
+function firstUnfinished(i,after=0){
+  for(let j=0;j<practiceCount;j++){
+    const k=(after+j)%practiceCount+1;
+    if(!S.practice?.done[i+':'+(k+2)])return k;
+  }
+  return 0;
+}
+function selectPractice(i,k){
+  if(!Number.isInteger(k)||k<1||k>practiceCount||!Number.isInteger(i)||!DATA[i])return;
+  recordDraft();
+  S.mode='learn';
+  S.practice??={active:true,at:{},done:{}};
+  S.practice.active=true;S.practice.sheet=false;
+  S.practice.at[i]=k;
+  go(i);
+}
+function useExamples(){
+  recordDraft();
+  S.mode='learn';
+  if(S.practice)S.practice.active=false;
+  go(S.index);
+}
+function practicePicker(i,k){
+  if(onPaper())return `<div class="drill"><span class="paper-note">Домашняя работа · задача ${paperTask}</span>
+    <button type="button" data-drill="${paperTask}" class="small">Задача 7 в тренировке</button>
+    <a class="task-pdf" href="homework.pdf" download="MathExam_DZ_24.pdf">Скачать домашнюю работу · PDF</a></div>`;
+  const count=drillCount(i);
+  const options=drills[i].map((_,j)=>{
+    const key=i+':'+(j+3),done=S.practice.done[key];
+    const mark=done===1?' ✓':done===2?' • с разбором':S.learn[key]?.step?' • начато':'';
+    return `<option value="${j+1}" ${j+1===k?'selected':''}>Задача ${j+1} из 20${mark}</option>`;
+  }).join('');
+  return `<div class="drill">
+    <div class="step-picker">
+      <button type="button" data-drill="${k-1}" aria-label="Предыдущая задача" ${k===1?'disabled':''}>‹</button>
+      <select id="drillSelect" aria-label="Задача для тренировки">${options}</select>
+      <button type="button" data-drill="${k+1}" aria-label="Следующая задача" ${k===practiceCount?'disabled':''}>›</button>
+    </div>
+    <span class="drill-total" aria-live="polite">Пройдено ${count} из 20</span>
+    <a class="task-pdf" href="practice.pdf" download="MathExam_Praktika_480.pdf">Скачать все 480 задач · PDF</a>
+    <button type="button" data-sheet="${i}">Домашняя работа</button>
+  </div>`;
+}
+function drillCompletion(task,k,state){
+  const i=S.index,next=firstUnfinished(i,k);
+  let other=-1;
+  if(!next)for(let j=1;j<DATA.length;j++){
+    const candidate=(i+j)%DATA.length;
+    if(firstUnfinished(candidate)){other=candidate;break;}
+  }
+  const action=next?`<button class="primary" data-drill="${next}">К задаче ${next} →</button>`:
+    other!==-1?`<button class="primary" data-drill="${firstUnfinished(other)}" data-topic="${other}">К номеру ${other+1} →</button>`:
+    '<button class="primary" data-act="toExam">К пробному экзамену →</button>';
+  const nextPaper=DATA.map((_,j)=>(i+1+j)%DATA.length).find(j=>!paperDone(j));
+  const paperAction=nextPaper===undefined?'<button class="primary" data-act="toExam">К пробному экзамену →</button>':`<button class="primary" data-sheet="${nextPaper}">К номеру ${nextPaper+1} →</button>`;
+  const title=onPaper()?(nextPaper===undefined?'Домашняя работа завершена':state.assisted?'Решение разобрано':'Задача решена'):!next?(other===-1?'Все 480 задач пройдены':'Все 20 задач номера пройдены'):state.assisted?'Решение разобрано':'Задача решена';
+  return `<section class="panel"><div class="donebox"><h3>${title} ✓</h3>
+    <div>№ ${i+1} · Задача ${k} · ${state.assisted?'С разбором шага':'Все шаги выполнены'}</div>
+    <p><strong>Ответ</strong> ${answerHTML(task.steps.at(-1).fields)}</p></div>
+    <div class="actions">${onPaper()?paperAction:action}
+    <button data-act="reviewSteps">Посмотреть ход решения</button><button data-act="redo">Решить заново</button></div>
+    <div id="review" class="hidden">${task.steps.map((s,j)=>`<div class="feedback info"><strong>Шаг ${j+1}. ${s.q}</strong><p>${s.why}</p></div>`).join('')}</div>
+  </section>`;
+}
 function numParse(s){s=String(s).trim().replace(/[−–]/g,'-').replace(/\s/g,'').replace(/,/g,'.');if(!s)return NaN;if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return Number(s);const m=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);if(m&&Number(m[2])!==0)return Number(m[1])/Number(m[2]);return NaN;}
 function norm(s){return String(s).toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/бесконечность|infinity|inf|оо/g,'∞').replace(/\+∞/g,'∞').replace(/[∪u]/g,'∪').replace(/объединение/g,'∪');}
 function intervalParse(s){let str=norm(s);if(str.startsWith('x∈'))str=str.slice(2);if(str.startsWith('d(y)='))str=str.slice(5);const arr=str.split('∪');const result=[];for(const p of arr){const m=p.match(/^([\[(])(.+);(.+)([\])])$/);if(!m)return null;let lo=m[2]==='-∞'?-Infinity:numParse(m[2]),hi=m[3]==='∞'?Infinity:numParse(m[3]);if(Number.isNaN(lo)||Number.isNaN(hi)||lo>hi||(!Number.isFinite(lo)&&m[1]!=='(')||(!Number.isFinite(hi)&&m[4]!==')'))return null;result.push({a:m[1],b:m[4],lo,hi});}return result.sort((a,b)=>a.lo-b.lo);}
 function eq(a,b){return a===b||(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-10*Math.max(1,Math.abs(b)));}
 function matches(f,val,mode=S.mode){if(!String(val??'').trim())return false;if(f.kind==='num'){if(f.exactFraction&&mode==='learn'){const a=String(val).replace(/[−–]/g,'-').replace(/\s/g,'').match(/^([+-]?\d+)\/([+-]?\d+)$/);const b=String(f.answer).match(/^([+-]?\d+)\/([+-]?\d+)$/);return !!a&&!!b&&Number(a[1])===Number(b[1])&&Number(a[2])===Number(b[2]);}return eq(numParse(val),numParse(f.answer));}if(f.kind==='interval'){const a=intervalParse(val),b=intervalParse(f.answer);return !!a&&!!b&&a.length===b.length&&a.every((x,i)=>x.a===b[i].a&&x.b===b[i].b&&eq(x.lo,b[i].lo)&&eq(x.hi,b[i].hi));}return [f.answer,...(f.aliases||[])].some(x=>norm(x)===norm(val));}
 function solved(i){return [0,1,2].some(v=>S.learn[`${i}:${v}`]?.done);}
-function nav(){for(let i=0;i<24;i++){let b=document.createElement('button');const t=DATA[i],isExam=S.mode==='exam'&&S.exam;const answered=isExam&&!!S.exam.answers[i]?.some(v=>String(v).trim());const passed=isExam&&S.exam.finished&&grade(i).correct;const finished=!!isExam&&S.exam.finished;b.className='navitem'+(i===S.index?' active':'')+((isExam?finished?passed:answered:solved(i))?' done':'');b.innerHTML=`<span class="navnum">${i+1}</span><span class="navtext">${esc(t.title)}</span><span class="state-dot">${isExam?(finished?(passed?'✓':'×'):(answered?'●':'')):(solved(i)?'✓':'')}</span>`;b.setAttribute('aria-current',i===S.index?'step':'false');b.onclick=()=>go(i);$(i<20?'mainNav':'extraNav').appendChild(b);}}
-function refresh(){updateBoardLink();const isExam=S.mode==='exam';$('learnBtn').classList.toggle('selected',!isExam);$('examBtn').classList.toggle('selected',isExam);$('learnBtn').setAttribute('aria-pressed',String(!isExam));$('examBtn').setAttribute('aria-pressed',String(isExam));let count=isExam&&S.exam?Object.values(S.exam.answers).filter(a=>a.some(v=>String(v).trim())).length:DATA.filter((_,i)=>solved(i)).length;$('topCount').textContent=`${count} из 24 ${isExam?'номеров':'тем'}`;$('topCaption').textContent=isExam?'с введёнными ответами':'пройдено хотя бы по одному варианту';$('progressFill').style.width=(count/24*100)+'%';$('progress').setAttribute('aria-valuenow',count);$('toolbarStatus').textContent=isExam?'Самостоятельная работа':`${Object.values(S.learn).filter(x=>x.done).length} из 72 вариантов завершено`;$('mainNav').innerHTML='';$('extraNav').innerHTML='';nav();save();}
+function nav(){
+  const training=practicing(),isExam=S.mode==='exam',exam=isExam&&S.exam;
+  DATA.forEach((topic,i)=>{
+    const b=document.createElement('button');
+    const count=training?drillCount(i):0;
+    const answered=!!exam&&!!exam.answers[i]?.some(v=>String(v).trim());
+    const passed=exam?.finished&&grade(i).correct;
+    const done=onPaper()?paperDone(i):training?count===practiceCount:isExam?(exam?.finished?passed:answered):solved(i);
+    const mark=onPaper()?(done?'✓':''):training?(done?'✓':count+'/20'):isExam?(exam?.finished?(passed?'✓':'×'):(answered?'●':'')):(done?'✓':'');
+    b.className='navitem'+(i===S.index?' active':'')+(done?' done':'');
+    b.innerHTML=`<span class="navnum">${i+1}</span><span class="navtext">${esc(topic.title)}</span><span class="state-dot">${mark}</span>`;
+    b.setAttribute('aria-current',i===S.index?'step':'false');
+    b.onclick=()=>{recordDraft();go(i);};
+    $(i<20?'mainNav':'extraNav').appendChild(b);
+  });
+}
+function refresh(){
+  updateBoardLink();
+  const exam=S.mode==='exam',training=practicing();
+  for(const [id,on] of [['learnBtn',!exam&&!training],['practiceBtn',training&&!onPaper()],['examBtn',exam],['sheetBtn',onPaper()]]){
+    $(id).classList.toggle('selected',on);
+    $(id).setAttribute('aria-pressed',String(on));
+  }
+  $('practiceBtn').classList.toggle('sheet-active',onPaper());
+  const max=training&&!onPaper()?DATA.length*practiceCount:DATA.length;
+  const count=onPaper()?DATA.filter((_,i)=>paperDone(i)).length:training?Object.keys(S.practice.done).length:exam?
+    Object.values(S.exam?.answers??{}).filter(a=>a.some(v=>String(v).trim())).length:DATA.filter((_,i)=>solved(i)).length;
+  $('topCount').textContent=`${count} из ${max} ${training?'задач':exam?'номеров':'тем'}`;
+  $('topCaption').textContent=onPaper()?'пройдено в домашней работе':training?'пройдено в тренировке':exam?'с введёнными ответами':'пройдено хотя бы по одному варианту';
+  $('progressFill').style.width=(count/max*100)+'%';
+  $('progress').setAttribute('aria-valuemax',max);
+  $('progress').setAttribute('aria-valuenow',count);
+  $('toolbarStatus').textContent=training?'Выбери номер и задачу':exam?'Самостоятельная работа':
+    `${Object.values(S.learn).filter(x=>x.done).length} из 72 вариантов завершено`;
+  $('mainNav').innerHTML='';$('extraNav').innerHTML='';nav();save();
+}
 function go(i){if(i<0||i>23)return;closeMap();S.index=i;showHint=false;showResults=false;focusTarget=null;render();if(!boardMode) $('main').scrollIntoView({block:'start'});}
-function navBottom(){return `<div class="bottomnav"><button data-act="prev" ${S.index===0?'disabled':''}>${boardMode?'← Предыдущее':'← Предыдущее задание'}</button><button data-act="next" ${S.index===23?'disabled':''}>${boardMode?'Дальше →':'Следующее задание →'}</button></div>`;}
+function navBottom(){
+  if(onPaper())return `<div class="bottomnav"><button data-act="prev" ${S.index===0?'disabled':''}>← Предыдущий номер</button><button data-act="next" ${S.index===23?'disabled':''}>Следующий номер →</button></div>`;
+  if(practicing()){
+    const k=getVariant()-2;
+    return `<div class="bottomnav">${k===1?'<button data-act="map">Выбрать номер</button>':`<button data-drill="${k-1}">← Задача ${k-1}</button>`}
+      ${k===practiceCount?'<button data-act="map">Выбрать номер</button>':`<button data-drill="${k+1}">Задача ${k+1} →</button>`}</div>`;
+  }
+  return `<div class="bottomnav"><button data-act="prev" ${S.index===0?'disabled':''}>${boardMode?'← Предыдущее':'← Предыдущее задание'}</button><button data-act="next" ${S.index===23?'disabled':''}>${boardMode?'Дальше →':'Следующее задание →'}</button></div>`;}
 function fractionMarkup(a,b){return `<span class="frac"><span>${esc(a)}</span><span>${esc(b)}</span></span>`;}
-function displayMath(value){return esc(value??'').replace(/sqrt\((\d+)\)/g,(_,n)=>`<span class="radical">√<span>${n}</span></span>`).replace(/([−-]?\d+)\s*\/\s*([−-]?\d+)/g,(_,a,b)=>fractionMarkup(a,b));}
+function displayMath(value){return esc(value??'').replace(/(\d)\.(\d)/g,'$1,$2').replace(/-/g,'−').replace(/sqrt\((\d+)\)/g,(_,n)=>`<span class="radical">√<span>${n}</span></span>`).replace(/([−-]?\d+)\s*\/\s*([−-]?\d+)/g,(_,a,b)=>fractionMarkup(a,b));}
 function scalarHTML(value='',fraction=false,label='Ответ',locked=false,allowFraction=true){value=String(value??'');const parts=value.split('/');const isFrac=allowFraction&&(fraction||parts.length===2)&&parts.length<=2;const mode=isFrac?'fraction':'number';const lock=locked?'readonly':'';return `<div class="scalar" data-scalar="${mode}" data-label="${esc(label)}" data-allow="${allowFraction?'1':'0'}" data-locked="${locked?'1':'0'}">${isFrac?`<span class="fraction-edit"><input ${boardMode?'maxlength="20"':''} data-edit="numerator" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="${esc(label)}: числитель" placeholder="верх" value="${esc(parts[0]??'')}" ${lock}><span class="fraction-line"></span><input ${boardMode?'maxlength="20"':''} data-edit="denominator" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="${esc(label)}: знаменатель" placeholder="низ" value="${esc(parts[1]??'')}" ${lock}></span>`:`<span class="single-edit"><input ${boardMode?'maxlength="20"':''} data-edit="number" type="text" inputmode="${allowFraction?'decimal':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(label)}" placeholder="${allowFraction?'Число':'√…'}" value="${esc(value)}" ${lock}></span>`}${allowFraction&&!locked?`<button type="button" class="mode-toggle" data-toggle-frac>${isFrac?'Число':'Дробь '+fractionMarkup('a','b')}</button>`:''}</div>`;}
 function parseParts(value){return String(value??'').split(/(?<=[)\]])[∪u](?=[(\[])/).map(p=>{const m=p.trim().match(/^([\[(])(.*?);(.*?)([\])])$/);return m?[m[1],m[2],m[3],m[4]]:['(','','',')'];}).slice(0,4);}
 function intervalPartHTML(part,locked=false){const [l,a,b,r]=part;const dis=locked?'disabled':'';return `<div class="interval-part"><select data-bracket="left" aria-label="Левая скобка" ${dis}><option value="(" ${l==='('?'selected':''}>(</option><option value="[" ${l==='['?'selected':''}>[</option></select>${scalarHTML(a,false,'Левая граница',locked)}<span aria-hidden="true">;</span>${scalarHTML(b,false,'Правая граница',locked)}<select data-bracket="right" aria-label="Правая скобка" ${dis}><option value=")" ${r===')'?'selected':''}>)</option><option value="]" ${r===']'?'selected':''}>]</option></select>${locked?'':'<button type="button" class="remove-part" data-remove-part aria-label="Удалить промежуток">×</button>'}</div>`;}
@@ -157,14 +1335,22 @@ function syncEditor(editor){const hidden=editor.querySelector('[data-field]');if
 function keysHTML(fields){const interval=fields.some(f=>f.kind==='interval');const rad=fields.some(f=>f.kind==='radical');const symbols=interval?['−','∞',',']:rad?['√','sqrt(',')','−']:['−',','];return `<div class="keypad" aria-label="Математические символы">${symbols.map(k=>`<button type="button" class="small" data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;}
 // Presentation only: stack the upper and lower indices of log on a single axis.
 function formatTaskMath(markup){return markup.replace(/log(<sup>[^<]+<\/sup>)(<sub>[\s\S]*?<\/sub>)/g,'log<span class="log-scripts">$1$2</span>');}
+const drillRules={
+  2:'При положительном основании дробный показатель означает корень и степень. Минус в показателе обращает получившееся число. Например, 2<sup>−3</sup> = '+F(1,8)+'.',
+  18:'Из координат конца отрезка вычти соответствующие координаты начала. Сложи квадраты трёх разностей и извлеки квадратный корень.',
+  19:'Умножь одно или оба уравнения на подходящие числа, чтобы при сложении или вычитании исчезла одна переменная. Другую переменную найди подстановкой.',
+  20:'При повышении прибавь изменение цены, при снижении вычти его. Раздели бюджет на новую цену. Бери целую часть частного и проверь, хватит ли денег ещё на один предмет.',
+  21:'Найди общий степенной множитель и вынеси его за скобки. При делении степеней с одинаковым основанием показатели вычитаются.',
+  24:'Вычисли координаты векторов и их скалярное произведение. Раздели результат на произведение длин векторов.'
+};
 function heading(t,task,learn=true){
   const v=getVariant(),label=t.variants[0].model;
-  const variants=learn?`<div class="variants" role="group" aria-label="Вариант задания">${names.map((n,i)=>{
+  const variants=learn&&!practicing()?`<div class="variants" role="group" aria-label="Вариант задания">${names.map((n,i)=>{
     const title=i===0&&label?'А · '+label:'Вариант '+n;
     return `<button data-variant="${i}" class="${i===v?'selected':''}" aria-label="${title}" aria-pressed="${i===v}">${boardMode?n:title}${S.learn[`${S.index}:${i}`]?.done?' ✓':''}</button>`;
   }).join('')}</div>`:'';
   const mark=task.model&&(!learn||boardMode)?' · '+task.model:'';
-  return `<section class="panel">${boardMode?variants:''}<div class="eyebrow">${boardMode?'Задание':(t.n<=20?'Обязательная':'Дополнительная')+' часть · Задание'} ${t.n} из 24${mark}</div><h2>${esc(t.title)}</h2>${boardMode?'':variants}<div class="mathbox ${[17,18,20,24].includes(t.n)?'long':''}">${formatTaskMath(task.q)}</div>${learn?`<details id="rule"><summary>Вспомнить правило</summary><p>${t.rule}</p></details>`:''}</section>`;
+  return `<section class="panel">${boardMode?variants:''}<div class="eyebrow">${boardMode?'Задание':(t.n<=20?'Обязательная':'Дополнительная')+' часть · Задание'} ${t.n} из 24${mark}</div><h2>${esc(t.title)}</h2>${practicing()?practicePicker(S.index,v-2):boardMode?'':variants}<div class="mathbox ${[17,18,20,24].includes(t.n)?'long':''}">${formatTaskMath(task.q)}</div>${learn?`<details id="rule"><summary>Вспомнить правило</summary><p>${practicing()&&drillRules[t.n]||t.rule}</p></details>`:''}</section>`;
 }
 function nextTopic(){
   for(let offset=1;offset<=DATA.length;offset++){
@@ -186,8 +1372,8 @@ function completion(task,v,state){
     <div id="review" class="hidden">${task.steps.map((s,i)=>`<div class="feedback info"><strong>Шаг ${i+1}. ${s.q}</strong><p>${s.why}</p></div>`).join('')}</div>
     ${task.compare?`<div class="feedback info"><strong>Что изменится в похожем примере?</strong><p>${task.compare}</p></div>`:''}</section>`;
 }
-function renderLearn(){const t=DATA[S.index],v=getVariant(),task=t.variants[v],state=getLearn();const last=task.steps.length-1,idx=Math.min(state.step,last),s=task.steps[idx],rec=state.records[idx]??{};let body=heading(t,task);
-if(state.done){body+=completion(task,v,state);}
+function renderLearn(){const t=DATA[S.index],v=getVariant(),task=taskAt(S.index,v),state=getLearn();const last=task.steps.length-1,idx=Math.min(state.step,last),s=task.steps[idx],rec=state.records[idx]??{};let body=heading(t,task);
+if(state.done){body+=practicing()?drillCompletion(task,v-2,state):completion(task,v,state);}
 else{body+=`<section class="panel"><div class="eyebrow">Шаг ${idx+1} из ${task.steps.length}</div><div class="stepsbar">${task.steps.map((_,i)=>`<button data-step="${i}" ${i>idx&&!state.records[i]?.passed?'disabled':''} class="${i===idx?'current':''} ${state.records[i]?.passed?'completed':''}" aria-label="Шаг ${i+1}">${state.records[i]?.passed?'✓':i+1}</button>`).join('')}</div><p class="prompt">${s.q}</p>${s.work?`<div class="workline">${s.work}</div>`:''}${idx>0&&state.records[idx-1]?.passed?`<details class="prevstep"><summary>Результат предыдущего шага</summary><p>${task.steps[idx-1].why}</p></details>`:''}<form id="learnForm">${fieldsHTML(s.fields,rec.values,rec.values?.some(Boolean)?rec.checked:[],!!rec.passed)}${rec.passed?"":keysHTML(s.fields)}<p class="helper">${s.fields.some(f=>f.kind==='radical')?'Нажми √ и введи подкоренное число. Можно также написать sqrt(число).':s.fields.some(f=>f.kind==='interval')?'Выбери скобки и заполни обе границы; для бесконечности воспользуйся кнопкой ∞.':'Для обыкновенной дроби выбери «Дробь». Десятичные числа вводи через запятую.'}</p>${showHint&&!rec.passed?`<div class="hint"><strong>Подсказка.</strong> ${s.hint}</div>`:''}<div id="stepFeedback" role="status" aria-live="polite">${feedbackHTML(s,rec)}</div><div class="actions">${rec.passed?`<button type="button" class="primary" data-act="advance">${idx===last?'Завершить задание':'Следующий шаг →'}</button>`:`<button type="button" class="primary" id="checkStep">Проверить шаг</button><button type="button" data-act="hint" aria-expanded="${showHint}">${showHint?"Скрыть подсказку":"Подсказка"}</button>`}${!rec.passed&&rec.attempts>=2?'<button type="button" data-act="reveal">Показать этот шаг</button>':''}${idx>0?'<button type="button" data-act="backStep">← Назад</button>':''}</div></form></section>`;}
 content.innerHTML=body+navBottom();
 const check=$('checkStep');if(check){check.onclick=()=>checkLearn();}
@@ -199,13 +1385,24 @@ function renderExam(){const e=S.exam;if(!e){content.innerHTML=examIntro();return
 function renderResults(){const results=DATA.map((_,i)=>grade(i));const main=results.slice(0,20).filter(g=>g.correct).length,extra=results.slice(20).filter(g=>g.correct).length;content.innerHTML=`<section class="panel"><div class="eyebrow">Пробный экзамен · вариант ${names[S.exam.variant]}</div><h2>Результаты</h2><div class="scoregrid"><div class="score"><strong>${main+extra}/24</strong><span>верных ответов</span></div><div class="score"><strong>${main}/20</strong><span>обязательная часть</span></div><div class="score"><strong>${extra}/4</strong><span>дополнительная часть</span></div></div><p class="muted">Это учебный результат, не официальная оценка колледжа.</p><div class="actions"><button class="primary" data-act="firstError" ${main+extra===24?'disabled':''}>Разобрать первую ошибку</button><button data-act="newExam">Новый пробный экзамен</button></div><div class="resultlist">${results.map((r,i)=>`<div class="resultrow ${r.correct?'pass':'fail'}"><div><strong>№${i+1} · ${esc(DATA[i].title)}</strong><div class="reviewdetail">${r.vals.some(v=>String(v).trim())?'Введено: '+r.vals.map(displayMath).join('; '):'Ответ не введён'}${r.correct?'':' · Ответ: '+answerHTML(r.fields)}</div></div><button class="small" data-go="${i}"><span class="status">${r.correct?'Верно ✓':'Разобрать →'}</span></button></div>`).join('')}</div></section>`;}
 function captureInputs(){return Array.from(content.querySelectorAll('[data-editor]')).map(editor=>String(syncEditor(editor)??'').trim());}
 // Only the public exercise number and variant can be selected by a board link.
-if(boardMode){
+{
   const route=new URLSearchParams(location.search);
   const number=Number(route.get('n')),variant=Number(route.get('v'));
-  if(Number.isInteger(number)&&number>0&&number<=DATA.length&&[0,1,2].includes(variant)){
+  const p=Number(route.get('p'));
+  if(Number.isInteger(number)&&number>0&&number<=DATA.length&&Number.isInteger(p)&&p>0&&p<=practiceCount){
+    S.mode='learn';S.index=number-1;
+    S.practice??={active:true,at:{},done:{}};
+    S.practice.active=true;S.practice.sheet=p===paperTask&&route.get('sheet')==='1';if(!S.practice.sheet)S.practice.at[S.index]=p;
+    if(!boardMode)try{
+      const url=new URL(location.href);url.searchParams.delete('n');url.searchParams.delete('p');url.searchParams.delete('sheet');history.replaceState(null,'',url);
+    }catch(_){}
+  }else if(boardMode&&Number.isInteger(number)&&number>0&&number<=DATA.length&&[0,1,2].includes(variant)){
     S.index=number-1;
     S.variants[S.index]=variant;
   }
+}
+if(boardMode){
+  $('practiceBtn').textContent='Тренировка';
   $('learnBtn').textContent='По шагам';
   $('examBtn').textContent='Экзамен';
   $('toggleNav').textContent='Все номера';
@@ -219,9 +1416,9 @@ function updateBoardLink(){
   const exam=S.mode==='exam'&&S.exam;
   const task=S.index+1,v=exam?exam.variant:getVariant();
   const file='/trainers/college-exam/index.html';
-  board.searchParams.set('trainer',file+(task===1&&v===0?'':'?n='+task+'&v='+v));
+  board.searchParams.set('trainer',file+(practicing()?'?n='+task+'&p='+(v-2)+(onPaper()?'&sheet=1':''):task===1&&v===0?'':'?n='+task+'&v='+v));
   link.href=board.href;
-  link.textContent='На общую доску · №'+task+' '+names[v]+' ↗';
+  link.textContent='На общую доску · №'+task+(practicing()?' · задача '+(v-2):' '+names[v])+' ↗';
   link.title='Открыть это задание на доске без личных ответов';
 }
 function closeMap(){
@@ -258,6 +1455,7 @@ function followStep(){
   else if(bottom-top<innerHeight-12)window.scrollTo(0,bottom-innerHeight+8);
   else {
     const prompt=content.querySelector('.prompt');
+    if(!prompt){followAction(end);return;}
     const y=prompt.getBoundingClientRect().top+scrollY;
     if(bottom-y<innerHeight-12)window.scrollTo(0,bottom-innerHeight+8);
     else followAction(prompt);
@@ -346,12 +1544,18 @@ function render(){
   notes.hidden=S.mode==='exam';
   refresh();S.mode==='learn'?renderLearn():renderExam();const f=content.querySelector('input[data-edit]:not([readonly])');const shouldFocus=focusTarget!==null;focusTarget=null;if(f&&shouldFocus)f.focus({preventScroll:true});followStep();}
 function finishExam(){recordDraft();const answered=Object.values(S.exam.answers).filter(a=>a.some(v=>String(v).trim())).length;if(!confirm(`Завершить экзамен? Введены ответы в ${answered} из 24 заданий.`))return;S.exam.finished=true;showResults=true;render();if(!boardMode)$('main').scrollIntoView({block:'start'});}
-$('learnBtn').onclick=()=>{recordDraft();S.mode='learn';showHint=false;showResults=false;render();};$('examBtn').onclick=()=>{recordDraft();S.mode='exam';showHint=false;showResults=!!S.exam?.finished;render();if(!boardMode)$('main').scrollIntoView({block:'start'});};$('toggleNav').onclick=()=>{const x=$('side').classList.toggle('open');$('toggleNav').setAttribute('aria-expanded',String(x));};$('resetAll').onclick=()=>{if(confirm(boardMode?'Сбросить ответы текущего совместного занятия?':'Удалить все сохранённые результаты и ответы на этом устройстве?')){S=initial();showHint=false;showResults=false;render();}};
+$('sheetBtn').onclick=()=>openPaper(S.index);
+$('learnBtn').onclick=useExamples;
+$('practiceBtn').onclick=()=>selectPractice(S.index,S.practice?.at[S.index]??(firstUnfinished(S.index)||1));
+$('examBtn').onclick=()=>{recordDraft();S.mode='exam';showHint=false;showResults=!!S.exam?.finished;render();if(!boardMode)$('main').scrollIntoView({block:'start'});};$('toggleNav').onclick=()=>{const x=$('side').classList.toggle('open');$('toggleNav').setAttribute('aria-expanded',String(x));};$('resetAll').onclick=()=>{if(confirm(boardMode?'Сбросить ответы текущего совместного занятия?':'Удалить все сохранённые результаты и ответы на этом устройстве?')){S=initial();showHint=false;showResults=false;render();}};
 content.addEventListener('focusin',e=>{if(e.target.matches('[data-edit]')) focusTarget=e.target;});content.addEventListener('pointerdown',e=>{if(e.target.closest('[data-key]'))e.preventDefault();});content.addEventListener('input',e=>{if(e.target.matches('[data-edit]')){const scalar=e.target.closest('[data-scalar]');if(scalar?.dataset.scalar==='number'&&scalar.dataset.allow==='1'&&e.target.value.split('/').length===2){const old=scalar;const value=e.target.value;const wrap=document.createElement('div');wrap.innerHTML=scalarHTML(value,true,old.dataset.label,false);const node=wrap.firstElementChild;old.replaceWith(node);const next=node.querySelector('[data-edit=denominator]');if(next)next.focus();}recordDraft();}});
-content.addEventListener('change',e=>{if(e.target.matches('[data-bracket]'))recordDraft();});
+content.addEventListener('change',e=>{
+  if(e.target.id==='drillSelect')selectPractice(S.index,Number(e.target.value));
+  else if(e.target.matches('[data-bracket]'))recordDraft();
+});
 function checkLearn(){
  if(S.mode!=='learn'||!$('learnForm'))return;
- const st=getLearn(),step=DATA[S.index].variants[getVariant()].steps[st.step],rec=st.records[st.step]??(st.records[st.step]={});
+ const st=getLearn(),step=taskAt(S.index,getVariant()).steps[st.step],rec=st.records[st.step]??(st.records[st.step]={});
  if(rec.passed)return;
  try{
   const values=captureInputs();
@@ -384,13 +1588,18 @@ content.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
   return;
 }
 wrap.innerHTML=scalarHTML(value,!was,old.dataset.label,false);const node=wrap.firstElementChild;old.replaceWith(node);syncEditor(editor);recordDraft();node.querySelector('[data-edit]').focus();return;}if(b.hasAttribute('data-add-part')){const editor=b.closest('[data-editor]'),parts=editor.querySelector('.interval-parts');if(parts.querySelectorAll('.interval-part').length<4){parts.insertAdjacentHTML('beforeend','<div class="unionmark">∪</div>'+intervalPartHTML(['(','','',')']));syncEditor(editor);recordDraft();parts.lastElementChild.querySelector('[data-edit]').focus();}return;}if(b.hasAttribute('data-remove-part')){const part=b.closest('.interval-part'),editor=part.closest('[data-editor]'),parts=part.parentElement;if(parts.querySelectorAll('.interval-part').length>1){const before=part.previousElementSibling,after=part.nextElementSibling;if(before?.classList.contains('unionmark'))before.remove();else if(after?.classList.contains('unionmark'))after.remove();part.remove();}else{part.outerHTML=intervalPartHTML(['(','','',')']);}syncEditor(editor);recordDraft();return;}if(b.dataset.key!==undefined){const ins=(focusTarget&&focusTarget.matches?.('[data-edit]')&&content.contains(focusTarget)?focusTarget:content.querySelector('[data-edit]:not([readonly])'));if(!ins||ins.readOnly)return;const start=ins.selectionStart??ins.value.length,end=ins.selectionEnd??start;ins.setRangeText(b.dataset.key,start,end,'end');ins.focus();ins.dispatchEvent(new Event('input',{bubbles:true}));return;}
+if(b.dataset.sheet!==undefined){openPaper(Number(b.dataset.sheet));return;}
+if(b.dataset.drill!==undefined){
+  selectPractice(Number(b.dataset.topic??S.index),Number(b.dataset.drill));
+  return;
+}
 if(b.dataset.variant!==undefined||b.dataset.practice!==undefined){
   recordDraft();S.variants[S.index]=Number(b.dataset.variant??b.dataset.practice);showHint=false;focusTarget=null;render();
   if(!boardMode&&b.dataset.practice!==undefined)$('main').scrollIntoView({block:'start'});
   return;
 }if(b.dataset.step!==undefined){recordDraft();getLearn().step=Number(b.dataset.step);showHint=false;render();return;}if(b.dataset.examStart!==undefined){S.exam={variant:Number(b.dataset.examStart),answers:{},finished:false};go(0);return;}if(b.dataset.go!==undefined){go(Number(b.dataset.go));return;}const a=b.dataset.act;if(!a)return;const st=S.mode==='learn'?getLearn():null;switch(a){case'prev':recordDraft();go(S.index-1);return;case'next':recordDraft();go(S.index+1);return;case'hint':{
   recordDraft();
-  const step=DATA[S.index].variants[getVariant()].steps[st.step],rec=st.records[st.step];
+  const step=taskAt(S.index,getVariant()).steps[st.step],rec=st.records[st.step];
   showHint=!showHint;
   b.setAttribute('aria-expanded',String(showHint));
   b.textContent=showHint?'Скрыть подсказку':'Подсказка';
@@ -400,11 +1609,25 @@ if(b.dataset.variant!==undefined||b.dataset.practice!==undefined){
   const target=content.querySelector('.hint')||$('checkStep');
   if(boardMode)followStep();else target.scrollIntoView({block:'nearest'});
   return;
-}case'reveal':{const s=DATA[S.index].variants[getVariant()].steps[st.step],rec=st.records[st.step]??(st.records[st.step]={});rec.values=s.fields.map(f=>f.answer);rec.checked=s.fields.map(()=>true);rec.passed=true;rec.revealed=true;st.assisted=true;showHint=false;break;}case'advance':{const steps=DATA[S.index].variants[getVariant()].steps;if(st.step===steps.length-1){st.done=true;}else{st.step++;}showHint=false;focusTarget=true;break;}case'backStep':recordDraft();st.step=Math.max(0,st.step-1);showHint=false;break;case'continueCourse':{
+}case'reveal':{const s=taskAt(S.index,getVariant()).steps[st.step],rec=st.records[st.step]??(st.records[st.step]={});rec.values=s.fields.map(f=>f.answer);rec.checked=s.fields.map(()=>true);rec.passed=true;rec.revealed=true;st.assisted=true;showHint=false;break;}case'advance':{const steps=taskAt(S.index,getVariant()).steps;if(st.step===steps.length-1){
+    if(practicing()){
+      // Finished practice only needs a mark. Its worked solution is deterministic.
+      const id=S.index+':'+getVariant();
+      S.practice.done[id]=st.assisted?2:1;
+      delete S.learn[id];
+    }else st.done=true;
+  }else{st.step++;}showHint=false;focusTarget=true;break;}case'backStep':recordDraft();st.step=Math.max(0,st.step-1);showHint=false;break;case'continueCourse':{
   const next=nextTopic();
   if(next<0)$('examBtn').click();else go(next);
   return;
-}case'redo':if(confirm('Начать этот вариант заново?')){delete S.learn[`${S.index}:${getVariant()}`];showHint=false;}break;case'reviewSteps':if(!$('review').classList.toggle('hidden'))followAction($('review'));return;case'saveExam':if(S.exam&&!S.exam.finished){recordDraft();if(S.index<23)go(S.index+1);else render();}return;case'finish':finishExam();return;case'results':$('examBtn').click();return;case'newExam':if(confirm('Начать новый пробный экзамен? Предыдущий результат будет заменён.')){S.exam=null;showResults=false;}break;case'firstError':{const i=DATA.findIndex((_,j)=>!grade(j).correct);if(i>=0)go(i);return;}case'reviewExam':S.variants[S.index]=S.exam.variant;S.mode='learn';go(S.index);return;default:return;}render();});
+}case'toExam':$('examBtn').click();return;
+case'map':{
+  if($('toggleNav').offsetWidth&&!$('side').classList.contains('open'))$('toggleNav').click();
+  $('side').scrollIntoView({block:'start'});document.querySelector('.navitem.active')?.focus();return;
+}
+case'redo':if(confirm(practicing()?'Решить эту задачу заново?':'Начать этот вариант заново?')){
+  const id=S.index+':'+getVariant();
+  delete S.learn[id];if(practicing())delete S.practice.done[id];showHint=false;}break;case'reviewSteps':if(!$('review').classList.toggle('hidden'))followAction($('review'));return;case'saveExam':if(S.exam&&!S.exam.finished){recordDraft();if(S.index<23)go(S.index+1);else render();}return;case'finish':finishExam();return;case'results':$('examBtn').click();return;case'newExam':if(confirm('Начать новый пробный экзамен? Предыдущий результат будет заменён.')){S.exam=null;showResults=false;}break;case'firstError':{const i=DATA.findIndex((_,j)=>!grade(j).correct);if(i>=0)go(i);return;}case'reviewExam':if(S.practice)S.practice.active=false;S.variants[S.index]=S.exam.variant;S.mode='learn';go(S.index);return;default:return;}render();});
 
 /* Semantic board adapter. No personal storage or HTML travels through the bridge. */
 function installCollegeExamBoard(){
@@ -444,18 +1667,33 @@ function installCollegeExamBoard(){
   }
   function getState(){
     const snapshot=JSON.parse(JSON.stringify({...S,hint:showHint,results:showResults,panels:[!!$('rule')?.open,!!content.querySelector('.prevstep')?.open,!!($('review')&&!$('review').classList.contains('hidden')),!!document.querySelector('.source-notes')?.open],layout:layouts()}));
+    // Empty visited tasks can always be recreated. Keep entered answers and active fields.
+    for(const [id,r] of Object.entries(snapshot.learn)){
+      if(!validPracticeKey(id)||id===S.index+':'+getVariant())continue;
+      if(!r.step&&!r.assisted&&!Object.values(r.records).some(x=>x.attempts||x.checked||x.values?.some(Boolean)))delete snapshot.learn[id];
+    }
     if(!validateState(snapshot))throw new TypeError('Invalid college exam shared state');
     return snapshot;
   }
+  function validPracticeKey(k){
+    return /^(0|[1-9]\d?):([3-9]|1\d|2[0-2])$/.test(k)&&Number(k.split(':')[0])<DATA.length;
+  }
   function validateState(s){
     try{
-      if(!keys(s,['mode','index','variants','learn','exam','hint','results','panels','layout'])||!['learn','exam'].includes(s.mode)||!int(s.index,0,23)||!bool(s.hint)||!bool(s.results)||!arr(s.panels,4)||!s.panels.every(bool))return false;
+      const baseKeys=['mode','index','variants','learn','exam','hint','results','panels','layout'];
+      if(!keys(s,[...baseKeys,'practice'],baseKeys)||!['learn','exam'].includes(s.mode)||!int(s.index,0,23)||!bool(s.hint)||!bool(s.results)||!arr(s.panels,4)||!s.panels.every(bool))return false;
       if(!plain(s.variants)||!Object.entries(s.variants).every(([i,v])=>/^(0|[1-9]\d?)$/.test(i)&&int(+i,0,23)&&int(v,0,2)))return false;
-      if(!plain(s.learn)||Object.keys(s.learn).length>72)return false;
+      if(s.practice!==undefined){
+        const p=s.practice;
+        if(!keys(p,['active','at','done','sheet'],['active','at','done'])||(p.sheet!==undefined&&!bool(p.sheet))||!bool(p.active)||!plain(p.at)||!plain(p.done))return false;
+        if(!Object.entries(p.at).every(([i,k])=>/^(0|[1-9]\d?)$/.test(i)&&int(+i,0,23)&&int(k,1,practiceCount)))return false;
+        if(!Object.entries(p.done).every(([k,value])=>validPracticeKey(k)&&[1,2].includes(value)))return false;
+      }
+      if(!plain(s.learn)||Object.keys(s.learn).length>DATA.length*(names.length+practiceCount))return false;
       for(const [k,r] of Object.entries(s.learn)){
-        if(!/^(0|[1-9]\d?):[0-2]$/.test(k))return false;
+        if(!/^(0|[1-9]\d?):[0-2]$/.test(k)&&(!validPracticeKey(k)||!s.practice||s.practice.done[k]||r.done))return false;
         const [i,v]=k.split(':').map(Number);if(!int(i,0,23))return false;
-        const steps=DATA[i].variants[v].steps;
+        const steps=taskAt(i,v).steps;
         if(!keys(r,['step','done','assisted','records'])||!int(r.step,0,steps.length-1)||!bool(r.done)||!bool(r.assisted)||!plain(r.records))return false;
         for(const [j,z] of Object.entries(r.records)){
           if(!/^(0|[1-9]\d?)$/.test(j)||!int(+j,0,steps.length-1)||!keys(z,['values','checked','attempts','passed','revealed'],[]))return false;
@@ -477,8 +1715,9 @@ function installCollegeExamBoard(){
       if(s.results&&!(s.mode==='exam'&&s.exam?.finished))return false;
       let fields=[],visibleValues=[];
       if(s.mode==='learn'){
-        const v=s.variants[s.index]??0,r=s.learn[s.index+':'+v];if(!r)return false;
-        if(!r.done){fields=DATA[s.index].variants[v].steps[r.step].fields;visibleValues=r.records[r.step]?.values??[];}
+        const v=variantOf(s,s.index),id=s.index+':'+v;
+        const r=s.practice?.done[id]?{done:true}:s.learn[id];if(!r)return false;
+        if(!r.done){fields=taskAt(s.index,v).steps[r.step].fields;visibleValues=r.records[r.step]?.values??[];}
         if(s.hint&&(r.done||r.records[r.step]?.passed))return false;
       }else if(s.exam&&!s.results){
         fields=DATA[s.index].variants[s.exam.variant].steps.at(-1).fields;
@@ -498,6 +1737,7 @@ function installCollegeExamBoard(){
     applying=true;
     try{
       S={mode:s.mode,index:s.index,variants:s.variants,learn:s.learn,exam:s.exam};
+      if(s.practice)S.practice=s.practice;
       closeMap();
       showHint=s.hint;showResults=s.results;focusTarget=null;render();
       if($('rule'))$('rule').open=s.panels[0];
