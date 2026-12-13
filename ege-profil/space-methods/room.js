@@ -54,7 +54,8 @@ function validRecord(t,k,r){
  if(!r||typeof r!=='object'||Array.isArray(r))return false;
  const max=t.steps.length;
  for(const [key,v] of Object.entries(r)){
-  if(flags.includes(key)){if(!bool(v))return false;}
+  if(key==='ordinates'){if(t.id!=='v1'||k!=='learn'||v!==true)return false;}
+  else if(flags.includes(key)){if(!bool(v))return false;}
   else if(key==='step'||key==='shown'){if(k!=='learn'||!integer(v,0,max))return false;}
   else if(key==='done'||key==='wrong'){if(!integer(v,1,Number.MAX_SAFE_INTEGER))return false;}
   else if(key==='note'){if(!plain(v,1600))return false;}
@@ -83,12 +84,28 @@ function validRecords(rows,items){
  return true;
 }
 const stateKeys=['route','records','stage','passed','chosen','choice','hint','home','filters','open','result','bad','view','position'];
-function install({items,bank,routes,snapshot,restore}){
+function install({items,bank,routes,snapshot,restore,upgradeOrdinateSteps}){
  if(!sdk){notice.textContent='Связь с доской не установлена. Обновите страницу.';return;}
  const tags=new Set(['',...bank.flatMap(x=>x.tags)]),years=new Set(['',...bank.map(x=>x.source.name.match(/20\d\d/)?.[0])]);
  const homePoints=Object.keys(items.get('v1').scene.points);
- function valid(s){
-  if(!sdk.validateState(s).ok||!exact(s,stateKeys)||!routes.has(s.route)||!validRecords(s.records,items))return false;
+ function upgrade(input){
+  if(!sdk.validateState(input).ok||!exact(input,stateKeys)||!Array.isArray(input.records))return null;
+  const index=input.records.findIndex(row=>Array.isArray(row)&&row[0]==='v1');
+  const old=input.records[index]?.[1]?.modes?.learn;
+  if(!old||old.ordinates!==undefined)return input;
+  if(!validRecord({...items.get('v1'),steps:{length:5}},'learn',old))return null;
+  const s=JSON.parse(JSON.stringify(input));
+  s.records[index][1].modes.learn=upgradeOrdinateSteps(old);
+  if(s.route==='#v1'&&s.stage>=2){
+   if(!integer(s.stage,2,5))return null;
+   if(s.passed||s.stage>=3)s.stage+=2;
+   if(!s.passed){s.result=null;s.hint=false;s.bad=[];}
+  }
+  return s;
+ }
+ function valid(input){
+  const s=upgrade(input);
+  if(!s||!routes.has(s.route)||!validRecords(s.records,items))return false;
   const [id,kind='learn']=(s.route.slice(1)||'home').split('/'),t=items.get(id);
   if(!bool(s.passed)||!bool(s.hint)||!integer(s.stage,0,t&&kind==='learn'?t.steps.length:0))return false;
   const r=s.records.find(x=>x[0]===id)?.[1]?.modes?.[kind]||{};
@@ -129,7 +146,7 @@ function install({items,bank,routes,snapshot,restore}){
  const content=s=>JSON.stringify({...s,view:null,position:null});
  function applyState(state){
   if(!valid(state))return false;
-  const s=JSON.parse(JSON.stringify(state));
+  const s=JSON.parse(JSON.stringify(upgrade(state)));
   const old=getState(),viewOnly=content(old)===content(s);
   clearTimeout(timer);timer=null;
   remote=true;moving=false;

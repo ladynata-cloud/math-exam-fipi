@@ -161,7 +161,7 @@ async function waitInk({page},roles) {
   },roles);
 }
 async function assertStep({frame},n) {
-  await frame.locator('#activity .kicker').filter({hasText:'Шаг '+n+' из 5'}).waitFor();
+  await frame.locator('#activity .kicker').filter({hasText:'Шаг '+n+' из 7'}).waitFor();
 }
 async function state({frame}) {
   return frame.locator('body').evaluate(()=>window.SpaceMethodsBoard.getState());
@@ -243,9 +243,9 @@ async function run() {
   phase = 'student writes on the board';
   await draw(student,70);
   await waitInk(teacher,['teacher','student']);
-  await s.locator('#step input').fill('0');
+  await s.locator('#step input').fill('+3');
   await release(teacher,student);
-  await teacher.page.waitForFunction(()=>document.querySelector('#trainerFrame').contentDocument.querySelector('#step input')?.value==='0');
+  await teacher.page.waitForFunction(()=>document.querySelector('#trainerFrame').contentDocument.querySelector('#step input')?.value==='+3');
   await t.locator('#step button[type="submit"]').click();
   await s.locator('[data-act="next"]').waitFor();
   await checkPrivacy();
@@ -256,6 +256,21 @@ async function run() {
   await waitInk(student,['teacher','student']);
   await match(student,await state(teacher));
   await checkPrivacy();
+  phase = 'distinguish endpoint ordinates from the vector coordinate';
+  await t.locator('[data-act="next"]').click();
+  await assertStep(student,4);
+  await t.locator('#step input').fill('3');
+  await t.locator('#step button[type="submit"]').click();
+  await t.locator('[data-act="next"]').click();
+  await assertStep(student,5);
+  await t.locator('#step input').fill('+3');
+  await t.locator('#step button[type="submit"]').click();
+  await s.locator('#fb').filter({hasText:'3 − 3'}).waitFor();
+  assert.equal(await s.locator('#fb.ok').count(),0);
+  await t.locator('#step input').fill('3−3');
+  await t.locator('#step button[type="submit"]').click();
+  await s.locator('#fb.ok .vec').first().waitFor();
+  await match(student,{stage:4,passed:true});
   phase = 'laboratory and slider';
   await t.locator('nav a[href="#vectors"]').click();
   await t.locator('a[href="#lab"]').click();
