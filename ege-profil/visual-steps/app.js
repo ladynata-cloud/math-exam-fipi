@@ -63,8 +63,12 @@ function load(){
   if(!Number.isFinite(S.x)||S.x<L.control.min||S.x>L.control.max)S.x=defaultX(L,depth());
   if(!read||read[2]===undefined)try{history.replaceState(null,'','#'+id)}catch{}
   document.title='№'+n+' · '+L.title+' | MathExam';
-  $('back').href='https://mathexam.space/ege-profil/part-two/index.html#fipi/2027/'+n;
-  $('back').textContent='← К разделу №'+n;
+  const query=new URLSearchParams(location.search);
+  const from=query.get('lesson');
+  const same=from&&query.get('number')===String(n)&&/^[a-z0-9-]{1,100}$/.test(from);
+  const base=location.protocol==='file:'?'https://mathexam.space/ege-profil/part-two/index.html':'../part-two/index.html';
+  $('back').href=base+(same?'#lesson/'+from:'#fipi/2027/'+n);
+  $('back').textContent=(same?'← К уроку №':'← К разделу №')+n;
   $('share').href='https://mathexam.space/ege-profil/visual-steps/#'+id;
   $('title').textContent=L.title;
   $('task').innerHTML=L.task;

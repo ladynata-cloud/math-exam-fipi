@@ -977,15 +977,22 @@ function addVisualPractice(route){
   15:'Проверь знаки на промежутках',16:'Проследи за долгом по годам',
   18:'Измени параметр и посчитай корни',19:'Проверь гипотезу и докажи оценку'
  };
- const number=chapter?.number;
- const title=main.querySelector('h1');
+ const lesson=route[0]==='lesson'?byLesson.get(route[1]):null;
+ const number=lesson?(isFinance(lesson)?16:entryFor(lesson.exam)?.number):chapter?.number;
+ const title=lesson?main.querySelector('[data-ege-book]'):main.querySelector('h1');
  if(!title||!Object.hasOwn(labels,number))return;
  const box=document.createElement('p');
  const link=document.createElement('a');
  link.className='button quiet';
- link.href='../visual-steps/#'+number;
+ link.href='../visual-steps/'+(lesson?'?lesson='+encodeURIComponent(lesson.id)+'&number='+number:'')+'#'+number;
  link.textContent='Разбор с рисунком · '+labels[number]+' →';
- box.append(link);title.after(box);
+ if(lesson){
+  link.textContent='Разбор с рисунком';
+  link.setAttribute('aria-label','Разбор с рисунком. '+labels[number]);
+  title.before(link);
+ }else{
+  box.append(link);title.after(box);
+ }
 }
 async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){root.Profile19Workshop.render(main,route.slice(1));}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
  const schoolHeading=main.querySelector('[data-school-title]');
