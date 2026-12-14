@@ -4,8 +4,8 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { openLocal } = require('./trainer-quality/screen.cjs');
 
-async function scenario(browser, width) {
-  const {page:p,issues} = await openLocal(browser,path.resolve(__dirname,'..'),'trainers/negative-numbers-line.html?seed=transfer');
+async function scenario(browser, width, source='trainers/negative-numbers-line.html') {
+  const {page:p,issues} = await openLocal(browser,path.resolve(__dirname,'..'),source+'?seed=transfer');
   p.setDefaultTimeout(4000);
   await p.setViewportSize({width,height:800});
   const state = () => p.evaluate(() => window.getBoardTrainerState());
@@ -79,6 +79,6 @@ async function scenario(browser, width) {
 }
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
- try {for(const width of [320,390,1280])await scenario(b,width);}
+ try {for(const width of [320,390,1280])await scenario(b,width);await scenario(b,320,'downloads/trainers/negative-numbers-line/negative-numbers-line.html');}
  finally {await b.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

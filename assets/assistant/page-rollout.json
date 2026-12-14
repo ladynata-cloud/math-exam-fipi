@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+  "baseSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -222,8 +222,8 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "2c11414606cad87bfd930c9a287955e3a08e136ea247d97eb847502924e6e4a0",
-      "afterSha256": "d0a58ed64ac33f234435d82170d983b6e9e54438b24d40e04991e8cf10633648",
+      "beforeSha256": "aff9221f33d22b3d54a122b675f78e288c837da96778a9c666d5d7b1c2f57347",
+      "afterSha256": "e22be7393f1d03b47243c6ee297e69ed97cced998e48d22138362bacf4497f76",
       "placement": "before-head-close",
       "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
     },
@@ -261,8 +261,8 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "52efe9acd95ae805ddf865f4bbebe77fe29ea35cd8c890b19c8e3c47273d2b51",
-      "afterSha256": "205c9b758e17bf7509ffe76ae8651a6383a0d06dcff5654a52832c7959619726",
+      "beforeSha256": "3edc6d6a4a708702719367c06f7aec3681004aa900852ec415f164765437788a",
+      "afterSha256": "5d30d764910904bf924285bb048cd90d7640dea23657f9c25323a2e6caf33ef4",
       "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
       "placement": "before-head-close"
     },
@@ -388,8 +388,8 @@
       "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/finance.html": {
-      "beforeSha256": "1584740c1ca30a2084a5181482ef701b6a797db26e866b3f80366c8781495d05",
-      "afterSha256": "a02bc472364bccc8f89770ad280e98b1461452794ed3be33e22918517169c629",
+      "beforeSha256": "e454d48c227a68a863e56bb0ede5bb1819d14e1d9825c9bbeda657cdeba7d0df",
+      "afterSha256": "33b32c6727e62aeb93896e2dc2d642d8285d3852544a421a269fedc49f8fee71",
       "placement": "before-head-close",
       "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
@@ -2657,8 +2657,8 @@
       "placement": "before-head-close"
     },
     "trainers/negative-numbers-line.html": {
-      "beforeSha256": "9f6e1b27d299a8b3384c129d3a880fa3c123388ab9d6c6dfe9cd238fd4579fcf",
-      "afterSha256": "d9c2b242c31a37c5c756ffc9e3a13b8d3ca5834a36e95908f733c12809cdf0b7",
+      "beforeSha256": "9b05023839bfb6c21ee01400fb279d69df2e66149e688eabe7a3fb12c4fc2d34",
+      "afterSha256": "0d8fb8c89592baf77ed0ff0390879b025680107b16e75a3cb3b6508205d62555",
       "placement": "before-head-close",
       "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
@@ -2744,8 +2744,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/decimal-add-subtract.html": {
-      "beforeSha256": "1cc0d99d037d7ff964fc83afbc4477172f5b35a2413888608d57bc21071d6c57",
-      "afterSha256": "1fa6b89233b04c952201d24b1ec9ef68b4daeaefd35070337de7b0741bf8d683",
+      "beforeSha256": "baa80ece237083e30171f7c1a0f21b3cce9e273bc7b6a17dc12c2bf0e77ad36d",
+      "afterSha256": "f5b8685984822c34ef2334d2c7616246534882dbca5e424ed623d11a5dbea72d",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-common-denominator.html": {
@@ -3114,8 +3114,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "5009dbb875e0dd2e150f04577dfed6256bf12a874b3957707c49799bf62ea38f",
-      "afterSha256": "0b7f35603c5c963598090a781ced4165d0b815ed6e9d44229728c0339900378d",
+      "beforeSha256": "a9ecadd9554f48389926b0d1e0cc95e52a6ea6d69e6061e9aca85bdfca71f0c4",
+      "afterSha256": "c6a71e9f66296009aa1dc74da9f4cf3c55afbac132ef06f3d37fb41004814ee6",
       "placement": "before-head-close",
       "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
     },
@@ -8561,6 +8561,20 @@
       },
       "reason": "Add proof practice and four interactive investigations inside the existing profile 19 workshop.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousBaseSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "task": "docs/tasks/LEARNING_STEPS_20261214.md",
+      "changedPaths": [
+        "books/index.html",
+        "ege-baza/path/index.html",
+        "ege-profil/trainers/finance.html",
+        "trainers/negative-numbers-line.html",
+        "trainers/oge-basics/decimal-add-subtract.html",
+        "trainers/oge-course/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [

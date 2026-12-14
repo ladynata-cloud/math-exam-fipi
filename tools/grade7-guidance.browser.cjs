@@ -7,7 +7,8 @@ const path=require('node:path');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
  try{
-  const {page,issues}=await openLocal(browser,path.resolve(__dirname,'..'),'ege-baza/path/index.html?practice=1#lesson=grade7-b-mixed-borrow');
+  const source=process.argv.includes('--offline')?'downloads/trainers/ege-baza-practice/ege-baza-practice.html':'ege-baza/path/index.html';
+  const {page,issues}=await openLocal(browser,path.resolve(__dirname,'..'),source+'?practice=1#lesson=grade7-b-mixed-borrow');
   page.setDefaultTimeout(5000);
   page.on('pageerror',e=>console.error(e.message));
   const result=await page.evaluate(()=>{

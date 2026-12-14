@@ -1,0 +1,186 @@
+{
+  "trainers/negative-numbers-line.html": {
+    "scope": "Основная числовая прямая, сложение и вычитание, новый пример без подсказок",
+    "math": "Шесть примеров от −10 до 10, включая переход через ноль, нулевой результат и вычитание отрицательного числа. Проверены ответы и отдельные неверные записи.",
+    "method": "Ученик сам выбирает направление. После ошибки остаются верные точки и доступен повтор. Новый пример оценивается отдельно с одной попытки.",
+    "ui": "320, 390 и 1280 px. Клавиатура, пустой ввод, перезагрузка. Отдельно проверены локальная групповая доска и сохранение личной статистики.",
+    "next": "Проверить на занятии, сможет ли ученик объяснить, почему вычитание отрицательного числа ведёт вправо.",
+    "tests": "tools/negative-line-practice.browser.cjs, tools/negative-number-line-state.test.cjs, tools/negative-line-first-walk.browser.cjs, tools/group-board.browser.cjs (negative)",
+    "sources": [
+      "trainers/negative-numbers-line.html",
+      "trainers/negative-line-practice.js"
+    ],
+    "sha256": "2fcde5b3c06d1fc675ba158453eb9c083fc42de118be4dee11a39dd2eb898734"
+  },
+  "trainers/oge-basics/fraction-common-denominator.html": {
+    "scope": "Две вводные модели, восемь тренировочных сложений и двенадцать разборов через НОК",
+    "math": "Сверены исходные доли, общий знаменатель, равносильность ответов, сложение, вычитание, сравнение и сокращение.",
+    "method": "Проверены подсказки к текущей строке и ошибки в числителе. Два финальных примера проходят без подсказок с отложенным разбором. В подробном маршруте есть переход к пяти самостоятельным примерам.",
+    "ui": "Полоски и восстановление проверены при 320, 390 и 1280 px. Двенадцать разборов пройдены при 320 px. Проверки кабинета 11 из 11.",
+    "next": "Открыть реальную парную доску. В тестах проверено, что режим board=1 не подменяется уроком с полосками.",
+    "tests": "tools/fraction-strips.browser.cjs, tools/oge-basics-contextual.browser.cjs, tools/oge-basics-fraction-controls.test.cjs",
+    "entry": "trainers/oge-basics/fraction-common-denominator.html?start=strips",
+    "sources": [
+      "trainers/oge-basics/fraction-common-denominator.html",
+      "trainers/oge-basics/fraction-strips.js",
+      "trainers/oge-basics/fraction-strips.css",
+      "trainers/oge-basics/fraction-guided.js"
+    ],
+    "sha256": "404d559f9f2b1187a1999b9409933cc1980faa34ec29a7eea2901cd496492f33"
+  },
+  "trainers/oge-basics/decimal-add-subtract.html": {
+    "scope": "Сложение и вычитание десятичных дробей",
+    "math": "Сверены 23 846 сложений и вычитаний в сотых. Проверен приём равной дроби и отказ принять почти совпавший ответ.",
+    "method": "Пройдены семь стартовых заданий, включая две задачи о лентах. Ученик выбирает действие и работает по разрядам. Проверено вычитание с переходом через ноль и пять проб без помощи.",
+    "ui": "320, 390 и 1280 px. Восстановление черновика, переход к делению, открытие из книги и ссылка на карточку доски.",
+    "next": "Проверить синхронизацию в двух окнах и уроки кабинета. Архивные копии не менялись.",
+    "tests": "tools/decimal-practice.browser.cjs, tools/oge-book-basics.browser.cjs",
+    "sources": [
+      "trainers/oge-basics/decimal-add-subtract.html",
+      "trainers/oge-basics/decimal-practice.js"
+    ],
+    "sha256": "7541bd0d6fbb376d7f30838369bfdfa4ba76a906231835b2f41cd88f702eb52f"
+  },
+  "oge/skills/index.html": {
+    "scope": "ОГЭ №11. Значение функции и координаты точки",
+    "math": "Проверены 1 000 генераций подстановки, 629 разных задач. Сверены промежуточные шаги, точные десятичные записи, равные дроби, ответы с отличием на одну миллиардную, нулевой знаменатель.",
+    "method": "Для ответа −1 проверены три возможные причины, возврат к нужной строке, движение по прямой и новая проба без подсказок. Дополнительно сверены 256 повторных подсказок на 81 карточке, только выбор реплики.",
+    "ui": "320, 390, 768 и 1280 px. Ввод минуса, перезагрузка и восстановление локального прогресса.",
+    "next": "Оценить полезность каждой из повторных подсказок на занятии. Синхронизация доски не проверялась.",
+    "tests": "oge/skills/validate-substitution.browser.cjs",
+    "entry": "oge/skills/?topic=n11&route=task:n11-q2",
+    "sources": [
+      "oge/skills/index.html",
+      "oge/skills/substitution.js",
+      "oge/skills/engine.js",
+      "oge/skills/styles.css",
+      "oge/skills/mistake-questions.js"
+    ],
+    "sha256": "72c713a15e97e1bff0a4a04b80be01f9144f209ec9fe38505f704b6c45b41c7a"
+  },
+  "ege-profil/visual-steps/first.html": {
+    "scope": "ЕГЭ №13–19. Первый ход, 14 задач по 18 путям",
+    "math": "Проверены ключи и 3 325 состояний. Двенадцать письменных шагов требуют проверки человеком.",
+    "method": "Пройдены 93 шага с подсказками. На проверяемых шагах введены верные и неверные ответы.",
+    "ui": "320 и 1280 px. Для пары практикумов проверены 26 самостоятельных режимов и восстановление после перезагрузки.",
+    "next": "Провести урок с парной доской и сопоставить объяснение ученика с его ответом.",
+    "tests": "tools/visual-steps-learning.browser.cjs, tools/visual-steps.test.cjs, tools/first-steps.test.cjs",
+    "entry": "ege-profil/visual-steps/first.html#15/0",
+    "sources": [
+      "ege-profil/visual-steps/first.html",
+      "ege-profil/visual-steps/first.js",
+      "ege-profil/visual-steps/first-data.js",
+      "ege-profil/visual-steps/first-models.js",
+      "ege-profil/visual-steps/first.css"
+    ],
+    "sha256": "12155414e8454f12de59e582ed1f6f33ad581d00f4dc5008f4f0ef1fa94a9890"
+  },
+  "ege-profil/visual-steps/index.html": {
+    "scope": "ЕГЭ №13, 14, 15, 16, 18 и 19. Разбор с рисунком, 36 задач",
+    "math": "Для 36 задач ответы дополнительно пересчитаны отдельным алгоритмом. Проверены равносильность множеств, точные дроби, порядок остатков кредита и градусы с радианами.",
+    "method": "Пройдены 254 шага с подсказками. Проверены 36 вопросов о выборе способа и 24 реакции на первый неверный знак.",
+    "ui": "320 и 1280 px. Для пары практикумов проверены 26 самостоятельных режимов и восстановление после перезагрузки.",
+    "next": "Провести урок с парной доской и сопоставить объяснение ученика с его ответом.",
+    "tests": "tools/visual-steps-learning.browser.cjs, tools/visual-steps.test.cjs, tools/first-steps.test.cjs",
+    "entry": "ege-profil/visual-steps/#15/3",
+    "sources": [
+      "ege-profil/visual-steps/index.html",
+      "ege-profil/visual-steps/app.js",
+      "ege-profil/visual-steps/common.js",
+      "ege-profil/visual-steps/style.css",
+      "ege-profil/visual-steps/13.js",
+      "ege-profil/visual-steps/14.js",
+      "ege-profil/visual-steps/15.js",
+      "ege-profil/visual-steps/16.js",
+      "ege-profil/visual-steps/18.js",
+      "ege-profil/visual-steps/19.js"
+    ],
+    "sha256": "27cfc6de8803ef22f0be7e8925a611de262318c7e84ca9a751635a2f0c0e05ad"
+  },
+  "books/index.html": {
+    "scope": "Поиск по странице издания ОГЭ",
+    "method": "Можно выбрать издание Литрес на 75 страниц или PDF на 79 страниц, затем ввести страницу. Пройден выбор всех 154 страниц двух изданий. У ЕГЭ проверены два входа к №1.",
+    "ui": "320, 390, 768 и 1280 px. На каждой ширине проверены 28 входов ОГЭ.",
+    "next": "Проверить, понимает ли ребёнок, какое издание открыто и что делать в первом задании.",
+    "tests": "tools/reader-entry.browser.cjs",
+    "sources": [
+      "books/index.html",
+      "assets/oge-reader-page.js",
+      "assets/oge-reader-page.css"
+    ],
+    "sha256": "ee34d515fdf18035f304cf2eb35dbcc3217f0e847ff99d94cd04bb07f0e78703"
+  },
+  "trainers/oge-course/index.html": {
+    "scope": "Поиск по странице издания ОГЭ",
+    "method": "Можно выбрать издание Литрес на 75 страниц или PDF на 79 страниц, затем ввести страницу. Пройден выбор всех 154 страниц двух изданий.",
+    "ui": "320, 390, 768 и 1280 px. На каждой ширине проверены 28 входов ОГЭ.",
+    "next": "Проверить, понимает ли ребёнок, какое издание открыто и что делать в первом задании.",
+    "tests": "tools/reader-entry.browser.cjs",
+    "sources": [
+      "trainers/oge-course/index.html",
+      "assets/oge-reader-page.js",
+      "assets/oge-reader-page.css"
+    ],
+    "sha256": "67b6a662935bc555c1feb2fa2d2deef9a516f8650c1de64cb7b2b7cc3dfb8262"
+  },
+  "books/oge-practice/index.html": {
+    "scope": "ОГЭ. Практика по книге, существующий банк",
+    "math": "Автоматически сверена реакция на ответы. Независимый пересчёт всех математических решений не проводился.",
+    "method": "Проверено прохождение 228 задач, 568 шагов и 1 091 типичной ошибки на каждой ширине.",
+    "ui": "320, 390 и 1280 px. Пройдены все проверяемые сценарии.",
+    "next": "Сопоставить реакцию на ошибку с объяснением ученика.",
+    "tests": "tools/oge-reader-steps.browser.cjs",
+    "sources": [
+      "books/oge-practice/index.html"
+    ],
+    "sha256": "559dd6f841586ee954789eff539120df849658928e70133d4c1f6c4e7fdf083e"
+  },
+  "ege-baza/path/index.html#lesson=grade7-a-*": {
+    "scope": "Одна из восьми тем блока «Алгебра»",
+    "math": "В этой теме 360 условий. По всему блоку независимо сверены 2 880 задач и 15 840 промежуточных шагов.",
+    "method": "Для всех 16 тем проверены 17 521 реакция на типичные ошибки, повторная помощь на нужной строке и переход к новому типу задачи без подсказки.",
+    "ui": "На 320 и 1280 px пройдено по три варианта этой темы. Для всего блока проверено 96 прохождений, восстановление черновика и возврат на шаг.",
+    "next": "Проверить, может ли ученик без опоры узнать этот приём в другой задаче.",
+    "tests": "tools/grade7-algebra.test.cjs, tools/grade7-guidance.browser.cjs",
+    "sources": [
+      "ege-baza/path/grade7-algebra.js",
+      "ege-baza/path/practice.js",
+      "ege-baza/path/practice-view.js",
+      "ege-baza/path/app.js",
+      "ege-baza/path/index.html",
+      "ege-baza/path/managed.js",
+      "ege-baza/path/style.css"
+    ],
+    "sha256": "fd1730632b27db36ca78db2c7df99f6eb40cfec7ff1bf8302a9f3b5cb661047a"
+  },
+  "ege-baza/path/index.html#lesson=grade7-b-*": {
+    "scope": "Одна из восьми тем блока «Вычисления и доли»",
+    "math": "В этой теме 360 условий. По всему блоку независимо сверены 2 880 задач и 13 080 промежуточных шагов.",
+    "method": "Для всех 16 тем проверены 17 521 реакция на типичные ошибки, повторная помощь на нужной строке и переход к новому типу задачи без подсказки.",
+    "ui": "На 320 и 1280 px пройдено по три варианта этой темы. Для всего блока проверено 96 прохождений, восстановление черновика и возврат на шаг.",
+    "next": "Проверить, может ли ученик без опоры узнать этот приём в другой задаче.",
+    "tests": "tools/grade7-foundations.test.cjs, tools/grade7-guidance.browser.cjs",
+    "sources": [
+      "ege-baza/path/grade7-foundations.js",
+      "ege-baza/path/practice.js",
+      "ege-baza/path/practice-view.js",
+      "ege-baza/path/app.js",
+      "ege-baza/path/index.html",
+      "ege-baza/path/managed.js",
+      "ege-baza/path/style.css"
+    ],
+    "sha256": "0ad9701db9b4e6acdc9bae1420e047cd5e8c08a19939162b4ef227b14feccdce"
+  },
+  "ege-profil/trainers/finance.html": {
+    "scope": "Вклады, кредит и цена акций. Все 14 задач раздела",
+    "math": "Проверены 25 числовых шагов и 108 неверных вводов на каждой ширине экрана. Уточнены условия двух задач о вкладах и две цены в таблице графика акций.",
+    "method": "Проверены 67 подсказок и режим решения без помощи.",
+    "ui": "320, 390 и 1280 px. Проверены выбор с клавиатуры и размещение поля ответа.",
+    "next": "Попросить ученика объяснить, на какую сумму начисляются проценты в каждом периоде.",
+    "tests": "tools/profile-finance-reader.browser.cjs",
+    "sources": [
+      "ege-profil/trainers/finance.html"
+    ],
+    "sha256": "246e3e78e8e7a238c86c56fcbeb4e3d3eee18f290587703c4ff64c575ec91107"
+  }
+}
