@@ -2,6 +2,12 @@
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Format authored mathematical text only; never alter answers or saved work.
 function math(text) {
+ // An entire parenthesized numerator or x is a single part of the fraction.
+ const algebra=String(text).length<500&&String(text).match(/(?<![\p{L}\p{N}_/])(\((?:[−+–. ·,0-9xy-]|\([−0-9/]+\))+\)|x|\d+)\/(\d+|x|\([−0-9]+\))(?![\p{L}\p{N}_/])/u);
+ if(algebra&&/[x()]/.test(algebra[0])){
+  const [raw,n,d]=algebra;
+  return math(String(text).slice(0,algebra.index))+'<span class="math-number" role="math" aria-label="'+E(raw)+'"><span class="math-fraction" aria-hidden="true"><span class="numerator">'+math(n)+'</span><span class="fraction-slash">/</span><span class="denominator">'+math(d)+'</span></span></span>'+math(String(text).slice(algebra.index+raw.length));
+ }
  const source=String(text), pattern=/(?<![\p{L}\p{N}_/.:])(?:(\d+)[ \u00a0]+)?(\d+)\/(\d+)(?![\p{L}\p{N}_/])/gu;
  let html='',end=0;
  for(const match of source.matchAll(pattern)) {
@@ -255,7 +261,152 @@ function displayedChoices(item,seed){
  }
  return ordered;
 }
+
+// Keep the same task, answer fields and storage on the public page and in the classroom.
+function study(t){
+ const family=[PathData.grade7Algebra,PathData.grade7Foundations].find(f=>f?.has(t?.id));
+ if(!family?.guide || !t.params)return null;
+ const g=family.guide(t);
+ return g?.rows.length===t.steps.length?g:null;
+}
+function entry(t,g){
+ const options=[g.right,g.wrong];
+ if((Number(t.seed)+t.id.length)%2)options.reverse();
+ return `<div class="decide"><h2>Выбери первый ход</h2><p>${math(g.question)}</p><div class="actions">${options.map(label=>`<button type="button" data-method="${label===g.right?'yes':'no'}" aria-pressed="false">${math(label)}</button>`).join('')}</div><p role="status" data-reason></p></div>`;
+}
+function bindEntry(box,g){
+ const buttons=[...box.querySelectorAll('[data-method]')];
+ for(const button of buttons)button.onclick=()=>{
+  if(button.closest('[inert]'))return;
+  for(const other of buttons)other.setAttribute('aria-pressed',String(button===other));
+  const ok=button.dataset.method==='yes';
+  box.querySelector('[data-reason]').innerHTML=math(ok?`Этот ход подходит. ${g.reason}`:`${g.reason} Попробуй выбрать ещё раз.`);
+ };
+}
+function diagnosis(t,i,value){
+ const row=study(t)?.rows[i];
+ if(!row)return '';
+ const s=t.steps[i],raw=String(value).trim();
+ if(s.choices){
+  const opt=s.choices.find(o=>o.value===raw);
+  return opt?`Проверь вариант «${opt.label}». ${row.ask}`:'Выбери один из вариантов.';
+ }
+ const parts=PathData.rationalParts?.(raw);
+ if(!parts)return 'Проверь запись. Введи число, например −3 или 0,5, либо дробь 3/4. Под чертой не может стоять ноль.';
+ if(s.form&&PathData.correct({...s,form:null},raw))return s.form==='decimal'?'Значение верное. Запиши его с десятичной запятой или целым числом.':'Значение верное. Раздели верх и низ на их наибольший общий делитель. Введи несократимую дробь или целое число.';
+ const x=Number(parts[0])/Number(parts[1]);
+ const trap=row.errors.find(([bad])=>bad===x);
+ if(trap)return trap[1]+' '+row.ask;
+ if(x===-PathData.parse(s.a)&&x!==0)return 'Модуль совпал. Проверь знак в своей последней строке. '+row.ask;
+ if(s.exactValue&&Math.abs(x-PathData.parse(s.a))<1e-6)return 'Значения близки. Вернись к точной записи до округления. Можно ввести дробь через косую черту.';
+ return `Сверь с последней строкой. ${row.ask}`;
+}
+// For topics that only had a list of solutions, let pupils change ONE quantity.
+// "revealed" already round-trips between the two participants of the lesson.
+function explore(el,t,session){
+ const p=t.params,{a,b,c,d,e,mode:m}=p;
+ const dec=n=>String(+n.toFixed(6)).replace('.',',').replace('-','−');
+ const fmt=(n,h)=>PathData.practice.fraction(n,h);
+ const line=(n,h)=>Array.from({length:h},(_,i)=>`<span class="${i<n?'filled':''}"></span>`).join('');
+ const tile=(n,h)=>`<div class="study-strip" aria-hidden="true">${line(n,h)}</div>`;
+ const formula=s=>`<div class="try-work">${math(s)}</div>`;
+ let prompt,labels,draw;
+ switch(t.id){
+ case 'grade7-b-signed-fraction-sum':{
+  prompt='Сначала предскажи направление движения от первого числа. Что изменит знак между дробями?';
+  const start=p.leftSign*2*a,amount=m===2?-b:b;
+  labels=['Старт','Прибавить вторую дробь','Вычесть вторую дробь'];
+  draw=i=>{
+   const move=[0,amount,-amount][i],lo=Math.min(start-b,0),hi=Math.max(start+b,0),point=start+move;
+   const place=n=>6+88*(n-lo)/(hi-lo);
+   return formula(`Считаем доли 1/${e}`)+`<div class="study-axis" aria-hidden="true"><span style="left:${place(0)}%">0</span><b style="left:${place(start)}%">●</b><i style="left:${place(Math.min(start,point))}%;width:${Math.abs(place(start)-place(point))}%"></i><strong style="left:${place(point)}%">${move===0?'●':move>0?'▶':'◀'}</strong></div>`+math(`Старт ${start}. ${move?`Сдвиг на ${b} ${move<0?'влево':'вправо'}. Теперь ${point}.`:'Выбери действие и сравни две конечные точки.'}`);
+  };break;
+ }
+ case 'grade7-b-percent-proportion':{
+  const whole=m===1?100:p.whole;
+  prompt=m===1?'Проверь идею на сумме 100 рублей. Что меняется, когда увеличивается процент?':'Как меняется часть при одном и том же целом? Сначала предскажи, затем проверь.';
+  labels=['10%','25%','50%'];
+  draw=i=>{const n=[10,25,50][i];return tile(n/5,20)+formula(`${n}% от ${whole} руб. = ${whole*n/100} руб.`)+`Одна клетка — 5% от ${whole} рублей.`;};break;
+ }
+ case 'grade7-b-ratio-units':{
+  const u=m===0?'см':'г',v=m===0?'м':'кг',factor=m===0?100:1000;
+  prompt='В какой записи можно сравнить две величины делением чисел?';
+  labels=['Как в условии',`Обе в ${u}`,`Обе в ${v}`];
+  draw=i=>formula(i===0?(m===0?`${dec(p.first/factor)} м и ${p.second} см`:`${p.first} г и ${dec(p.second/factor)} кг`):i===1?`${p.first} ${u} и ${p.second} ${u}`:`${dec(p.first/factor)} ${v} и ${dec(p.second/factor)} ${v}`)+(i?'Сравни числа в том же порядке. Что произойдёт с отношением?':'Проверь единицы измерения.');
+  break;
+ }
+ case 'grade7-b-decimal-place-align':{
+  prompt='Можно ли дописать нули и сохранить значение? Проверь, где стоят запятые.';
+  labels=['Как в условии','Уравнять разряды','Считать доли'];
+  draw=i=>{
+   const written=t.q.match(/\d+(?:,\d+)?/g);
+   const val=(n,index)=>i===2?String(n):i===1?(n/p.scale).toFixed(p.digits).replace('.',','):written[index];
+   const nums=[['',p.A],[p.sign===1?'+':'−',p.B],...(p.C?[['−',p.C]]:[])];
+   return `<div class="try-column">${nums.map(([op,n],index)=>`<div>${op} ${val(n,index)}</div>`).join('')}</div>`+['Сравни позиции запятых.','Запятые друг под другом. Нули справа не меняют число.',`В одной единице ${p.scale} таких долей.`][i];
+  };break;
+ }
+ case 'grade7-b-decimal-divisor-scale':{
+  prompt='Увеличь оба числа в одно и то же число раз. Когда делитель станет целым?';
+  labels=['Как записано','Оба × 10','Оба × 100'];
+  draw=i=>formula(i===0?t.q.replace(/^Вычисли |\.$/g,''):`${dec(p.A*10**i/10**p.ad)} : ${dec(b*10**i/10**p.bd)}`)+(i>=p.bd?'В делителе нет запятой. Можно делить уголком.':'Посмотри на число справа от знака деления.');
+  break;
+ }
+ case 'grade7-b-fraction-product-cancel':{
+  prompt='Что изменится, если записать целое число дробью и сократить общий множитель?';
+  labels=['Исходная запись','Найти пару','Сократить'];
+  draw=i=>formula([`${c} · ${a}/${c*d}`,`${c}/1 · ${a}/${c*d}`,`1/1 · ${a}/${d}`][i])+math(i===2?`Верх и низ произведения разделены на ${c}.`:`Проверь, делится ли ${c*d} на ${c}.`);
+  break;
+ }
+ case 'grade7-b-fraction-division-meaning':{
+  prompt='Раздели каждую долю ещё на равные части. Измени число частей и сравни знаменатели.';
+  labels=['Без деления','На 2',`На ${b+1}`];if(b===1)labels[2]='На 3';
+  draw=i=>{const k=[1,2,b===1?3:b+1][i];return tile(1,c*k)+formula(`1/${c} : ${k} = 1/${c*k}`)+`Возьми по одной новой доле от каждой из ${a} исходных.`;};break;
+ }
+ case 'grade7-a-expression-structure':
+ case 'grade7-a-opposite-expression':
+ case 'grade7-a-two-variable-collect':
+ case 'grade7-a-substitution-negative-fraction':{
+  const sub=t.id.endsWith('negative-fraction'),two=t.id.endsWith('collect');
+  const q=sub?p.den:1;
+  prompt=two?`Оставь y = ${p.y}. Измени x. Какие слагаемые будут меняться?`:'Предскажи, что станет с выражением при другом x. Затем подставь число и проверь.';
+  labels=[-1,0,1].map(n=>`x = ${fmt(n,q)}`);
+  draw=i=>{
+   const n=i-1,x=fmt(n,q),y=p.y;
+   let first,val;
+   if(sub){
+    first=[`${a} · (${x}) + ${b}`,`${a} − ${b} · (${x})`,`((${x}) − ${b}) : ${a}`][m];
+    val=[fmt(a*n+b*q,q),fmt(a*q-b*n,q),fmt(n-b*q,q*a)][m];
+   }else if(two){
+    const K=[a-c,a-b,c-a][m],L=[b+d,a+b,b-c][m];
+    first=`(${K}) · (${x}) + (${L}) · ${y} + (${e})`;val=K*n+L*y+e;
+   }else if(t.id.endsWith('opposite-expression')){
+    first=t.q.split('.')[0].replace(/(\d*)x/g,(_,k)=>k?`${k} · (${x})`:`(${x})`);val=[a*n-(b*n-c),-(a*n-b)+c*n,a-(b*n-(c*n+d))][m];
+   }else{
+    first=[`${a} · (${x}) + ${b}`,`${a} · ((${x}) + ${b})`,`((${x}) + ${b}) : ${a}`][m];
+    val=[a*n+b,a*(n+b),fmt(n+b,a)][m];
+   }
+   return formula(first+' = '+val)+math(two?`Меняется только значение x. Коэффициенты и y не меняются.`:'Выбери другое значение x и сравни результат.');
+  };break;
+ }
+ default:return false;
+ }
+ const v=session.value;
+ v.revealed=Math.min(v.revealed||0,labels.length-1);
+ el.innerHTML=`<div class="study-lab"><p>${math(prompt)}</p><div class="actions">${labels.map((label,i)=>`<button type="button" data-experiment="${i}">${math(label)}</button>`).join('')}</div><div class="study-observation" role="status"></div></div>`;
+ const buttons=el.querySelectorAll('[data-experiment]');
+ function show(){
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(v.revealed===i)));
+  el.querySelector('.study-observation').innerHTML=draw(v.revealed);
+ }
+ buttons.forEach((button,i)=>button.onclick=()=>{if(!button.closest('[inert]')){v.revealed=i;show();session.changed();}});
+ show();
+ return true;
+}
+
+
 function stepQuestion(task,i){
+ const guide=study(task);
+ if(guide?.rows[i])return guide.rows[i].ask;
  if(!i&&firstQuestions[task.id])return firstQuestions[task.id];
  const q=String(task.steps[i]?.q||'');
  if(/уг[ло]|градус|°/i.test(q))return 'Назови угол по вершине и лучам. Какое свойство связывает его с уже найденным углом?';
@@ -267,13 +418,15 @@ function stepQuestion(task,i){
  return 'Посмотри на последний найденный результат. В каких единицах он записан и что ещё надо узнать?';
 }
 function guidedHint(task,i,why=task.steps[i].why){
+ const row=study(task)?.rows[i];
+ if(row)return `<p data-method-question>${math(row.ask)}</p><details class="study-frame"><summary>Как записать этот шаг?</summary><p class="try-work">${math(row.work)}</p><details><summary>Разобрать этот шаг</summary><p>${math(why)}</p></details></details>`;
  return '<p data-method-question>'+math(stepQuestion(task,i))+'</p><details><summary>Показать объяснение шага</summary><p>'+math(why)+'</p></details>';
 }
 function answerForm(item,limit=4000,seed) {
  const choices=displayedChoices(item,seed);
  if(choices)return `<form id="answerForm"><fieldset><legend>Твой ответ: выбери вариант</legend><input id="answer" type="hidden" value=""><div class="actions answer-choices">${choices.map((choice,index)=>`<button type="button" id="answer-choice-${index}" data-answer-choice="${E(choice.value)}" aria-pressed="false">${math(choice.label)}</button>`).join('')}</div></fieldset><button class="primary" type="submit">Проверить</button></form>`;
  const placeholder=item?.answerKind==='match'?'Четыре цифры, например 2413':item?.answerKind==='multi'?'Номера, например 134':item?.answerKind==='solutions'?'Любое подходящее число':'Введи число или дробь';
- return `<form id="answerForm"><label for="answer">Твой ответ</label><div class="actions"><input id="answer" maxlength="${limit}" autocomplete="off" placeholder="${placeholder}" aria-describedby="fraction-input-help"><button class="primary" type="submit">Проверить</button></div><p id="fraction-input-help" class="muted">Дробь ${math("2/3")} вводи с клавиатуры как <code>2/3</code>.</p></form>`;
+ return `<form id="answerForm"><label for="answer">Твой ответ</label><div class="actions"><input id="answer" maxlength="${limit}" autocomplete="off" placeholder="${placeholder}" aria-describedby="fraction-input-help"><button class="primary" type="submit">Проверить</button></div><p id="fraction-input-help" class="muted">${item.exactValue&&item.id==='grade7-b-mixed-borrow'?'Смешанное число вводи через пробел, например <code>2 1/3</code>. ':''}Дробь ${math("2/3")} вводи с клавиатуры как <code>2/3</code>.</p></form>`;
 }
 function bindChoices(host,onChange) {
  const input=host.querySelector('#answer');if(!input)return;
@@ -282,11 +435,12 @@ function bindChoices(host,onChange) {
  buttons.forEach(button=>button.onclick=()=>{if(host.inert)return;input.value=button.dataset.answerChoice;draw();onChange(input.value);});draw();
 }
 function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels&&(!t.display?.intervals||omitVisual)?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
-root.PathPracticeView={displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
+root.PathPracticeView={study,entry,bindEntry,diagnosis,displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 if(!root.PathModels)return;
 const previous=PathModels.mount;
 PathModels.mount=function(el,t,options={}){
  const m=t.model,session=PathModels.session(el,m.kind,options),v=session.value,changed=session.changed;
+ if(m.kind==='plan'&&study(t)&&explore(el,t,session))return session;
  if(m.kind==='fraction-bars'){
   const [num,den]=m.fractions[0];v.selected=v.selected||[];v.checked=!!v.checked;
   el.innerHTML=`<p>Построй ${math(num+"/"+den)} одного целого. Выбирай доли кнопками — мышью, касанием или клавишей пробела.</p><div class="fraction-builder">${Array.from({length:den},(_,i)=>`<button aria-label="Доля ${i+1} из ${den}" aria-pressed="false" data-share="${i}">${i+1}</button>`).join('')}</div><button id="checkShares">Проверить модель</button><p id="modelFeedback" role="status"></p><p>Знаменатель сообщает, на сколько равных частей разделено целое. Числитель — сколько таких частей взято.</p>`;
@@ -341,7 +495,7 @@ PathModels.mount=function(el,t,options={}){
  }
  return previous(el,t,options);
 };
-root.PathPracticeView={displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
+root.PathPracticeView={study,entry,bindEntry,diagnosis,displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 })(window);
 
 /* Presentation only: the saved photo task and its answer values stay intact. */
