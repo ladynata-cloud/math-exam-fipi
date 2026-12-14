@@ -94,6 +94,9 @@ async function offerStripLesson() {
   const host = document.createElement('section');
   host.id = 'fs-entry';
   main.prepend(host);
+  // Keep return links reachable after the first action on short screens.
+  const nav = document.querySelector('body > nav.oge-wayfinding');
+  if (nav) main.after(nav);
   mountStripLesson(host, url.href);
   main.classList.add('fs-direct');
   document.body.classList.add('fs-show-entry');

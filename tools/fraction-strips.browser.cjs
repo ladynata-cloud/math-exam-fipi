@@ -209,6 +209,9 @@ async function exercise(browser, width) {
     await page.goto(pageUrl + '?start=strips');
     await field('parts').waitFor();
     assert(await page.locator('#view-home').isHidden());
+    const nav = page.locator('nav.oge-wayfinding');
+    assert(await nav.evaluate(el => Boolean(document.querySelector('#fs-entry').compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    assert.deepEqual(await nav.locator('a').evaluateAll(xs => xs.map(el => el.getAttribute('href'))), ['/trainers/oge-course/', '/']);
     assert.equal(await field('parts').inputValue(), '');
     await checkFirstAction(lesson, width);
     for (const [grid, feedback, lines] of [[10,'внутри',18],[24,'Подходит!',46],[4,'нижней',6]]) {
