@@ -23,6 +23,39 @@ allLessons.forEach(lesson=>lesson.tasks.forEach((task,index)=>{
 }));
 let storage;try{storage=root.localStorage;}catch(_){}
 const store=API.create(storage,{locks:root.navigator?.locks,validate:(v,id)=>{const task=byTask.get(id)?.task;return !!task&&v.solvedSteps.length<=task.steps.length&&v.drafts.steps.length<=task.steps.length&&v.drafts.final.length<=task.final.length&&v.solutionSteps<=task.solution.length;},onWarning:text=>{banner.hidden=false;banner.textContent=text;}});
+// Один и тот же вход для книжной темы, шага решения и мастерской №19.
+// В скачанной копии сохраняется её собственная навигация.
+if(root.self===root.top&&root.location.protocol!=='file:'&&!root.MathExamTrainerOffline){
+ const catalog=document.querySelector('header nav a[href="/ege-profil/"]');
+ if(catalog){
+  catalog.href='/ege-profil/#course-catalog';
+  catalog.textContent='Каталог курса · №1–19';
+  catalog.className='button';
+  const nav=catalog.parentElement;
+  const header=nav.parentElement;
+  header.style.display='flex';
+  header.style.flexWrap='wrap';
+  header.style.alignItems='center';
+  catalog.style.fontSize='.88rem';
+  catalog.style.paddingInline='10px';
+  nav.before(catalog);
+  const map=nav.querySelector('a[href="#map"]');
+  if(map)map.textContent='Вторая часть · №13–19';
+  catalog.addEventListener('click',async event=>{
+   if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   // Если работа осталась только на экране, не закрываем её вместе с заданием.
+   if(!banner.hidden||main.querySelector('.w19 [data-save]')?.textContent.includes('недоступно')||main.querySelector('[data-conflict]:not([hidden])')){
+    catalog.target='_blank';
+    catalog.rel='noopener';
+    return;
+   }
+   event.preventDefault();
+   const source=root.location.hash;
+   await store.flush();
+   if(root.location.hash===source)root.location.assign(catalog.href);
+  });
+ }
+}
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const taskURL=(id,mode)=>'#task/'+encodeURIComponent(id)+'/'+mode;
 const modeFor=index=>index>=3?'independent':'guided';

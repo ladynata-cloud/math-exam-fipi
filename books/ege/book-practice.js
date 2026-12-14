@@ -913,6 +913,8 @@
       bar.append(button('Ещё №'+number,()=>extra('extra',number),'other-topic'));
       if (number >= 13) bar.append(button('В тетрадь №'+number,()=>extra('paper30',number),'other-topic'));
     }
+    const catalogue = document.querySelector('main nav .reader-map');
+    if (catalogue && window.self === window.top) bar.append(catalogue.cloneNode(true));
     wrap.append(bar,title);
     if (step===2 && s.early) wrap.append(el('small','Досрочная тренировка. В назначенный день вы снова получите эту задачу.'));
     if (step===2 && s.prior) wrap.append(el('small','Вы уже открывали это условие досрочно. Восстановите решение по памяти.'));

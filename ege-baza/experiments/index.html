@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,follow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>10 наглядных опытов · ЕГЭ база · MathExam</title>
 <meta name="description" content="Десять наглядных опытов для базового ЕГЭ по математике. Измени модель, проверь каждый шаг и реши два новых варианта самостоятельно.">
@@ -21,6 +22,7 @@ button:disabled{cursor:default;border-color:var(--line);color:#788a86;background
 header,main,footer{max-width:1110px;margin:auto;padding:0 22px}
 header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 header{padding-block:18px;font-size:16px}
+header a.brand{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--ink)}
 header b{font-size:20px;letter-spacing:-.5px}
 .eyebrow{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
 select{font-weight:630;max-width:100%;font-size:17px}
@@ -65,7 +67,8 @@ footer{align-items:flex-start;padding-block:18px 30px;font-size:16px}
 footer small{display:block;width:100%;color:var(--sub);font-size:14px}
 [hidden]{display:none!important}
 @media(max-width:770px){
- header,main,footer{padding-inline:14px}header{padding-block:12px}header b{font-size:17px}
+ header,main,footer{padding-inline:14px}header{padding-block:12px}header a.brand{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--ink)}
+header b{font-size:17px}
  #layout{grid-template-columns:1fr;gap:12px}.panel{padding:15px}select{width:100%}
  #title{margin-top:14px}.tabs{width:100%}.tabs button{flex:1;font-size:14px;padding:5px;min-height:44px}
  svg{max-height:200px}.caption,#legend{font-size:15px}
@@ -75,9 +78,10 @@ footer small{display:block;width:100%;color:var(--sub);font-size:14px}
 @media(max-width:365px){#entry button{padding-inline:9px}header,main,footer{padding-inline:10px}.panel{padding:12px}}
 @media print{body{background:white}header,footer,#adjust,#entry,#support,.tabs,#next,select,button{display:none!important}#layout{display:block}.panel{break-inside:avoid}}
 </style>
+<style>.reader-map{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:6px 12px;background:#e4f4ed;color:#105449;border-radius:10px;font:650 15px/1.28 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}.reader-map:hover{background:#c5ecdc}.reader-map:focus-visible{outline:3px solid #a44300;outline-offset:2px}@media print{.reader-map{display:none}}</style>
 </head>
 <body>
-<header><b>∑ MathExam · База</b><a id="back" href="../index.html">← К курсу</a></header>
+<header><a class="brand" data-mathexam-home-link href="/" target="_self" aria-label="На главную MathExam"><b>∑ MathExam · База</b></a><a class="reader-map" href="/ege-baza/#map" target="_blank" rel="noopener" title="Каталог откроется в новой вкладке">Каталог курса · №1–21</a><a id="back" href="../index.html">← К курсу</a></header>
 <main>
  <div class="row">
   <select id="topic" aria-label="Выбери один из десяти опытов"></select>
