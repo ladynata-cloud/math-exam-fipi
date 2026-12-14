@@ -23,27 +23,6 @@
     element.dataset.courseGuideAction = action;
     return element;
   }
-
-  // Upgrade the existing in-page jump. Keep the static map usable without scripts.
-  function offerBookAndBasics() {
-    if (window.top !== window.self || !/^https?:$/.test(location.protocol) ||
-        /(?:^|[?&])(?:board|learning|embed|embedded|groupLesson|g7-board|room|teacher|exam)(?:=|&|$)/.test(location.search)) return;
-    var controls = document.querySelector('main > .course-eyebrow');
-    if (!controls || controls.querySelector('.reader-course')) return;
-    var jump = controls.querySelector('a[href="#all-topics"]');
-    var brand = controls.querySelector('span');
-    var intro = document.querySelector('main > .intro');
-    if (!jump || !brand || !intro || !document.getElementById('all-topics')) return;
-    var book = node('a','reader-index','Указатель книги ОГЭ');
-    book.href = '/books/oge-links.html#find-topic';
-    brand.replaceWith(book);
-    jump.classList.add('reader-course');
-    jump.textContent = 'Весь курс ОГЭ — 25 заданий';
-    var start = node('a','','начни с четырёх коротких заданий');
-    start.href = '/oge/skills/?topic=base';
-    intro.replaceChildren('Знаешь свой номер? Открой его на карте. Если пока трудно считать, ',start,'.');
-  }
-  offerBookAndBasics();
   var heading = node('h3', 'course-guide-heading');
   heading.id = 'course-guide-title';
   heading.tabIndex = -1;
