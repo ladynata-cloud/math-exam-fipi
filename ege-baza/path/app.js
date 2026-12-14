@@ -50,6 +50,21 @@ function personalTask(id,row){
  if(id==='practice-graph-match'&&row.graphVersion===2)return D.graphMatchPractice(row.seed);
  return id==='round' && row.roundVersion===2 ? D.roundPractice(row.seed) : D.task(id,row.seed);
 }
+// Both banks have three forms, but arrange them differently in their 360 seeds.
+// A stride coprime with 360 visits each seed once. Prefer an unseen question,
+// then the next form, then a different numerical answer. A finite bank can run out.
+function nextSchoolSeed(id,seed){
+ const prior=D.task(id,seed),mode=prior.params.mode;
+ let best=seed,score=-1;
+ for(let i=1;i<360;i++){
+  const next=(seed+137*i)%360,task=D.task(id,next);
+  const rank=(seen(task)?0:4)+(task.params.mode===(mode+1)%3?2:task.params.mode!==mode?1:0);
+  const value=2*rank+(D.correct(task,prior.a)?0:1);
+  if(value>score){best=next;score=value;}
+  if(score===13)break;
+ }
+ return best;
+}
 function fresh(id,stage=3){
  const l=lesson(id),meta=D.meta.find(m=>m.id===id),ege=meta&&!meta.grade7&&!meta.pre7,previous=ege?personalTask(id,l):null;
  const takeSeed=()=>{if(!ege)return state.serial++;const seed=state.serial;state.serial=seed>=1e9?11:seed+1;return seed;};
@@ -58,14 +73,7 @@ function fresh(id,stage=3){
  const previousSchoolSeed=l.seed;
  l.seed=takeSeed();
  if((D.grade7Foundations?.has(id)||D.grade7Algebra?.has(id))&&stage===3){
-  // In the arithmetic bank 120 adjacent seeds have the same structure.
-  // A new independent attempt also has to try a different structure.
-  const oldMode=D.task(id,previousSchoolSeed).params.mode;
-  for(let n=0;n<360;n++){
-   const candidate=personalTask(id,l);
-   if(!seen(candidate)&&candidate.params.mode!==oldMode)break;
-   l.seed=(l.seed+1)%360;
-  }
+  l.seed=nextSchoolSeed(id,previousSchoolSeed);
  }
  if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
@@ -121,7 +129,7 @@ if(guide){
  const active=steps.querySelector('[aria-current]');
  if(active)steps.scrollLeft=active.offsetLeft-steps.offsetLeft-8;
 }
-$('#typeSelect').onchange=e=>setHash('lesson='+e.target.value);root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{let n=+b.dataset.stage;if(n===3&&l.stage!==3){fresh(id,3);return;}if(guide&&l.stage===3&&n===2){l.draft='';l.step=0;}l.stage=n;if(n<3){l.help=true;expose(t);}save();render();});let box=$('#lesson');
+$('#typeSelect').onchange=e=>setHash('lesson='+e.target.value);root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{let n=+b.dataset.stage;if(n===3&&l.stage!==3){fresh(id,3);return;}if(guide&&l.stage===3&&n!==3){l.draft='';l.step=0;}l.stage=n;if(n<3){l.help=true;expose(t);}save();render();});let box=$('#lesson');
 if(meta.geometryRebuild&&$('[data-geometry-explore]'))$('[data-geometry-explore]').onclick=()=>{l.stage=1;l.help=true;save();render();};
 if(l.stage===0){expose(t);
  if(guide){
@@ -136,13 +144,14 @@ if(l.stage===2){expose(t);let lastError=null;box.innerHTML=`<section class="pane
   $('#hintText details').open=true;
  }else $('#hintText').textContent='';
  lastError=reason;l.help=true;save();feedback(reason,true);
- }else{l.help=true;save();feedback(PathPracticeView.wrongFeedback(s,$('#answer').value,PathPracticeView.stepQuestion?.(t,l.step)||s.q),true);EgeRemediation.show({id,meta,task:t,stepIndex:l.step,value:$('#answer').value,expected:s.a});}};$('#hint').onclick=()=>{l.help=true;$('#hintText').innerHTML=PathPracticeView.guidedHint?.(t,l.step)||M(t.steps[l.step].why);save();};}else $('#new').onclick=()=>fresh(id);if(guide&&l.step>0&&l.step<t.steps.length){
+ ($('#hintText details')?$('#hintText'):$('#feedback')).scrollIntoView?.({block:'nearest'});
+ }else{l.help=true;save();feedback(PathPracticeView.wrongFeedback(s,$('#answer').value,PathPracticeView.stepQuestion?.(t,l.step)||s.q),true);EgeRemediation.show({id,meta,task:t,stepIndex:l.step,value:$('#answer').value,expected:s.a});}};$('#hint').onclick=()=>{l.help=true;$('#hintText').innerHTML=PathPracticeView.guidedHint?.(t,l.step)||M(t.steps[l.step].why);if(guide)$('#hintText').scrollIntoView?.({block:'nearest'});save();};}else $('#new').onclick=()=>fresh(id);if(guide&&l.step>0&&l.step<t.steps.length){
  const back=document.createElement('button');back.type='button';back.id='previousStep';back.textContent='Назад на шаг';
  back.onclick=()=>{l.step--;l.draft='';l.help=true;save();render();};$('#hint').after(back);
 }if($('#moreGuided'))$('#moreGuided').onclick=()=>{const target=id==='equations'?'equations-linear':id;if(target!==id)setHash('lesson='+target);fresh(target,2);};$('#gap').ontoggle=()=>{if($('#gap').open){l.help=true;save();}};}
 if(l.stage===3){box.innerHTML=`<section class="panel"><span class="badge">${t.geometryRebuild ? (id.startsWith('grade7-r-photo-proof-') ? 'Мой ответ по рисунку' : 'Мой ответ') : 'Новый вариант · без открытого разбора'}</span><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" class="feedback" role="status"></p><div class="actions"><button id="explain">Разобрать этот вариант</button><button id="new">Другие числа</button><button id="next">Объяснить своими словами →</button></div><p class="muted">Засчитывается первая верная попытка без подсказки на ранее не показанном условии. Повтор и исправление полезны, но отмечаются отдельно.</p></section>`;$('#answer').value=l.draft||'';PathPracticeView.bindChoices(root,value=>{l.draft=value;save();});$('#answer').oninput=e=>{l.draft=e.target.value.slice(0,10000);save();};$('#answerForm').onsubmit=e=>{e.preventDefault();const v=$('#answer').value;if(!v.trim())return feedback('Сначала введи ответ.',true);if(guide&&!D.rationalParts(v))return feedback('Запиши число или дробь с ненулевым знаменателем. Это ещё не попытка решения.',true);if(l.done)return feedback('Этот вариант уже проверен. Возьми другие числа.');const ok=D.correct(t,v),clean=!l.attempted&&!l.help&&!seen(t);l.attempted=true;expose(t);if(ok){EgeRemediation.clear();l.done=true;if(clean)l.independent=(l.independent||0)+1;l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:clean}).slice(-100);feedback(clean?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.');}else if(guide){
   l.help=true;feedback('Пока не совпало. Можно исправить ответ самостоятельно или перейти к разбору этого примера.',true);
- }else{l.help=true;feedback(PathPracticeView.wrongFeedback(t,v,'Пока неверно. Проверь знак, единицы и то, что спрашивается. Можно разобрать этот вариант по шагам.'),true);EgeRemediation.show({id,meta,task:t,value:v,expected:t.answer,openSteps:()=>$('#explain').click()});}save();};$('#explain').onclick=()=>{if(guide){l.draft='';l.step=0;}l.help=true;l.stage=2;expose(t);save();render();};$('#new').onclick=()=>fresh(id);$('#next').onclick=()=>{l.stage=4;save();render();};}
+ }else{l.help=true;feedback(PathPracticeView.wrongFeedback(t,v,'Пока неверно. Проверь знак, единицы и то, что спрашивается. Можно разобрать этот вариант по шагам.'),true);EgeRemediation.show({id,meta,task:t,value:v,expected:t.answer,openSteps:()=>$('#explain').click()});}save();};$('#explain').onclick=()=>{if(guide){l.draft='';l.step=0;}l.help=true;l.stage=2;expose(t);save();render();};$('#new').onclick=()=>fresh(id);$('#next').onclick=()=>{if(guide){l.draft='';l.step=0;}l.stage=4;save();render();};}
 if(l.stage===4){box.innerHTML=`<section class="panel"><h2>Объясни ход мысли</h2><p>${guide?M(guide.question+' Объясни свой выбор и проверь его на другом примере.'):'Какую связь ты использовал? Почему действие допустимо? Как можно проверить ответ другим способом?'}</p><textarea id="note" placeholder="Я выбрал(а)… потому что… Проверил(а)…">${E(l.note||'')}</textarea><p class="muted">Текст сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает качество объяснения.</p><div class="actions"><a class="btn" href="#report">Мой отчёт</a>${guide?'<button id="study-repeat">Повторить на других числах</button>':''}${nextLesson(id)?`<a class="btn primary" href="#lesson=${nextLesson(id)}">Следующая тема →</a>`:`<a class="btn primary" href="../../grade7/geometry-rebuild/">Конец списка · выбрать, что повторить</a>`}</div></section>`;if(guide&&$('#study-repeat'))$('#study-repeat').onclick=()=>fresh(id,3);$('#note').oninput=e=>{l.note=e.target.value.slice(0,10000);save();};}if(id.startsWith('grade7-r-photo-proof-')){if($('#new'))$('#new').textContent='Повторить этот рисунок';const note=document.createElement('p');note.className='muted';note.textContent='Этот рисунок повторяется. Для нового условия выбери похожий урок в маршруте; полноту доказательства проверит преподаватель.';box.append(note);if(l.stage===2&&l.step===t.steps.length)box.querySelector('h2 + p').textContent='Теперь объясни доказательство своими словами.';}save();}
 function showPhotoProof(id,t,l){
  const P=PathPracticeView.photoProof,data=P.lesson(t);
