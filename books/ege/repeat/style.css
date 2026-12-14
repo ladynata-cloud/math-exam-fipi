@@ -174,3 +174,53 @@ body:has(#sheet:not(:empty))>header,body:has(#sheet:not(:empty))>.wrap,button,fo
 .fixed button{width:100%}
 .fixed .line{gap:6px 12px}
 }
+
+/* Profile only. Secondary forms never share the active exercise's field IDs. */
+.profile-extras,.mini-bar,.mini-menu,.mini-menu nav,.mini-menu a{display:flex;align-items:center}
+.profile-extras,.mini-bar,.mini-menu{justify-content:space-between;flex-wrap:wrap;gap:10px}
+.profile-extras{margin:16px 0;padding:10px 20px;background:var(--soft);border-radius:16px}
+.profile-extras .lesson{min-height:44px;padding-block:6px}
+.more-example{grid-column:1/-1;background:var(--bg);border-radius:12px;padding:0 14px;margin:12px 0}
+.more-example>summary{padding:14px 0;color:var(--deep);font-weight:680}
+.more-example[open]{padding-bottom:12px}
+.micro,.micro-prompt,.small-check{min-width:0}
+.micro-prompt .question{font-size:1.08rem}
+.micro-preview{padding:6px;background:var(--soft);border-radius:9px;text-align:center}
+.small-check input{display:block;width:100%;min-width:0;max-width:100%;font-size:1.08rem;font-weight:500;background:white;border:1.5px solid #798da4;border-radius:10px;padding:10px 12px;min-height:48px;margin:9px 0}
+.small-check input[aria-invalid=true]{border-color:#a34515}
+.small-check input:read-only{background:var(--bg)}
+.small-check .symbol{background:white;min-height:44px;min-width:44px}
+.small-check .note{line-height:1.38;margin:12px 0}
+.small-check .heading{margin-top:18px}
+.small-check .primary{min-width:130px}
+.micro-status,.micro-why,.micro-hint{margin:12px 0;scroll-margin:16px;line-height:1.46}
+.micro-hint,.proof-check{border-left:4px solid var(--accent);padding:10px 15px;background:var(--soft);border-radius:0 10px 10px 0}
+.micro-answer{font-variant-numeric:tabular-nums;display:inline-block;margin-left:6px;font-weight:650;color:var(--deep);max-width:100%}
+.mini-lesson h1{font-size:clamp(25px,3.2vw,40px);margin-block:15px}
+.mini-bar a{font-weight:670;min-height:44px;padding-block:8px}
+.mini-menu{padding:10px 0 18px;border-bottom:1px solid var(--edge);margin-bottom:20px}
+.mini-menu label,.mini-menu select{font-size:17px}
+.mini-menu select{max-width:100%;min-width:0;flex:1 1 240px;color:var(--ink);background:white;font-family:inherit;padding:10px;border:1px solid #819eaa;min-height:46px;border-radius:12px}
+.mini-menu nav{gap:6px}
+.mini-menu a{justify-content:center;min-width:46px;min-height:46px;background:var(--bg);border-radius:12px;border:1px solid var(--edge);text-decoration:none;font-weight:680}
+.mini-menu a[aria-current]{color:white;background:var(--accent)}
+.mini-menu a:hover,.mini-menu a:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.mini-lesson .micro-prompt .question{font-size:clamp(20px,2vw,24px);line-height:1.52;margin:0}
+.mini-lesson .micro-prompt{padding:clamp(15px,2vw,26px);background:var(--bg);border-radius:15px}
+.mini-lesson .micro-prompt .note{margin-bottom:0}
+@media(min-width:851px){
+ .mini-lesson .micro-example{display:grid;grid-template-columns:1.12fr 1fr;gap:30px;align-items:start}
+ .mini-lesson .heading{margin-top:0}
+}
+@media(max-width:520px){
+ .mini-lesson,.profile-extras{padding:15px}
+ .profile-extras .line{gap:2px 15px}
+ .mini-menu select{flex-basis:100%;text-overflow:ellipsis}
+ .more-example{padding-inline:10px}
+ .small-check .line{gap:4px 12px}
+}
+@media print{
+ .mini-menu,.mini-bar,.small-check .pad,.profile-extras{display:none}
+ .mini-lesson,.mini-lesson .micro-prompt{border:0;box-shadow:none;padding:0;background:white}
+ .mini-lesson .micro-example{display:block}
+}

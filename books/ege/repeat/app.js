@@ -35,6 +35,14 @@
     app.innerHTML='<h1>Не все задачи загрузились</h1><p>Обнови страницу. Сохранённые попытки останутся на месте.</p>';
     return;
   }
+  const extras=pro && globalThis.MEProfileTransfer;
+  const choice=extras && extras.locate(query);
+  if (extras && choice!==null) {
+    $('storage').textContent='Тренировка одного приёма. Ответы не сохраняются и не влияют на даты повторения.';
+    extras.standalone(app,choice);
+    return;
+  }
+  const transfer=i=>extras?extras.more(i):'';
   $('storage').textContent=sheet?'Лист сохраняется в этой вкладке. Личные результаты и даты повторения остаются прежними.':'Черновик и даты повторения хранятся только в этом браузере.';
   function report(reason) {
     const w=$('warning');
@@ -131,7 +139,7 @@
     return `<details class="history card"><summary>Моё повторение <span>${id.due?'Сегодня · '+id.due:id.next?'Ближайшее · '+S.date(id.next):'Все условия знакомы'}</span></summary>
       <p>Самостоятельно с первой попытки — ${id.solo} из ${id.seen} открытых вариантов. Знакомые задачи повторно не засчитываются.${pro?' Письменные решения ты сверяешь сам.':''}</p>
       ${records.map(i=>`<div class="record"><div><strong>${topic(i)}</strong><div>${label(i)}</div></div>
-        <div class="date">${repeatAt(i.due,i.seen===3)}</div>${lesson(i.n)}${repair(i,true)}</div>`).join('')}
+        <div class="date">${repeatAt(i.due,i.seen===3)}</div>${lesson(i.n)}${repair(i,true)}${transfer(i)}</div>`).join('')}
     </details>`;
   }
   function about() {
@@ -166,6 +174,7 @@
         </div>${art}
       </section>
       ${early(a)}
+      ${extras?extras.shortcuts():''}
       ${history()}
       ${!a && s.last?action('summary','Последнее занятие','plain'):''}
       ${chooser()}${about()}`;
@@ -218,11 +227,11 @@
     return `<details class="repair"><summary>Повторить трудный шаг</summary>${intro}
       ${issue.at>0?`<details class="previous"><summary>Предыдущие шаги</summary>${t.steps.slice(0,issue.at).map(x=>'<p>'+x.why+'</p>').join('')}</details>`:''}
       <p>${step.q}</p>
-      <form class="retry" data-n="${i.n}" data-index="${i.index}" data-at="${issue.at}">
+      ${extras?extras.repair(step,i,issue.at):`<form class="retry" data-n="${i.n}" data-index="${i.index}" data-at="${issue.at}">
         <label>Проверь себя ещё раз<input maxlength="600" type="text" autocomplete="off" required></label>
         <button class="muted" type="submit">Проверить шаг</button>
         <p role="status" hidden></p>
-      </form>
+      </form>`}
       <details><summary>Напомнить, где была трудность</summary><p>${message}</p></details>
       ${sheet?'':'<p class="note">Эта проверка не меняет дату повторения и результат.</p>'}</details>`;
   }
@@ -282,6 +291,7 @@
     return `<div class="kicker">${topic(i)}</div>
       <h2>${label(i)}</h2><p>${progress}</p>${repair(i)}
       <div class="success"><strong>Идея решения</strong><div>${task.idea}</div></div>
+      ${transfer(i)}
       <details class="explain"><summary>Посмотреть решение</summary>${explanation(task)}</details>
       ${sheet?'':`<p class="date">${repeatAt(r.due,r.seen===3)}</p>`}
       <div class="line">${action('next',more?'Дальше →':'Итоги занятия →','primary')}${lesson(i.n)}</div>`;
@@ -314,7 +324,7 @@
       <p>${sheet?'Итог относится только к этой попытке на листе. Личные результаты не меняются.':first?'Считаются только новые условия без подсказок и исправлений.':'Знакомые задачи не меняют число самостоятельных решений.'}${rows.some(i=>get(i).proof)?' Обоснования ты проверяешь сам.':''}</p>
       ${rows.map((i,k)=>`<details class="result"><summary><span class="record"><span><strong>${sheet?`Задача ${k+1} · `:''}${topic(i)}</strong><br>${label(i)}</span>
         ${sheet?'':`<span class="date">${repeatAt(i.due,s.by[i.n].seen===3)}</span>`}</span></summary>
-        <p>${get(i).q}</p>${figure(get(i).svg)}${repair(i)}<p>${get(i).idea}</p>${explanation(get(i))}${lesson(i.n)}</details>`).join('')}
+        <p>${get(i).q}</p>${figure(get(i).svg)}${repair(i)}${transfer(i)}<p>${get(i).idea}</p>${explanation(get(i))}${lesson(i.n)}</details>`).join('')}
       <div class="line separate">${sheet?`<a class="lesson" href="${personal(level)}">К личной тренировке</a>${action('again','Решить лист заново')}`:action('home','К выбору задач','primary')}${action('print','Печать условий')}${action('key','Печать решений')}</div></section>
       ${sheet?chooser():history()}`;
   }
@@ -323,12 +333,18 @@
     const box=$('preview');
     if (!box) return;
     const v=$('answer').value.trim();
+    if (extras) {
+      box.innerHTML=extras.preview(v);
+      box.hidden=!box.innerHTML;
+      return;
+    }
     box.hidden=!v.includes('/') || v.length>140 || !/^[\d\s.,;(){}[\]∞∪uU−+\-/]+$/.test(v);
     box.innerHTML=box.hidden?'':B.format(escape(v).replace(/u/g,'U').replace(/\s*\/\s*/g,'/'));
   }
   function paint(focus='app') {
     paintedDay=S.day();
     app.innerHTML=view==='home'?home():view==='work'?work():summary();
+    if (extras) extras.bind(app);
     forecast(); preview(); updateLink();
     const el=$(focus)||app;
     el.focus({preventScroll:true});
@@ -376,6 +392,9 @@
     if (!d.input.trim()) return feedback('Сначала введи ответ.',$('answer'),true);
     const checked=B.check(d.input,step);
     if (!checked.ok) {
+      if (extras && !checked.specific && extras.listComma(step,d.input)) {
+        return feedback(extras.advice(step,d.input,checked),$('answer'));
+      }
       if (!checked.invalid) {
         d.wrong++;
         if (!d.trouble || d.trouble.diagnostic<0 && checked.specific) {
@@ -384,7 +403,10 @@
       }
       save();
       const tip=d.assisted && !checked.invalid && !checked.specific && !d.hint;
-      feedback(tip?'Проверь этот шаг. '+step.hint:checked.message,$('answer'));
+      const message=extras && (checked.invalid || (d.assisted && !checked.specific))
+        ? extras.advice(step,d.input,checked)
+        : (tip?'Проверь этот шаг. '+step.hint:checked.message);
+      feedback(d.hint && message===step.hint?'Сверь данные в подсказке ниже. Затем исправь только этот шаг.':message,$('answer'));
       return;
     }
     if (!d.assisted || d.at===task.steps.length) matched(task,d);
