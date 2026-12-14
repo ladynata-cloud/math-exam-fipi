@@ -47,11 +47,17 @@ test('Triangle hints, personal skill map, seven first moves, drawing replay and 
   };
   await pg.goto(origin+task);
   const checks=[/48° и 67°/,/равные углы/,/смежный.*124°/,/дол.*180°/,/64° и 46°/,/DE и BC/];
+  const wrong=[['115',/сумма углов A и B/],['142',/двух равных углов/],['124',/Внешний угол/],
+   ['20',/одна доля/],['32',/угол DAC/],['58',/угол B, равный углу ADE/]];
   for(const [i,x] of angles.entries()){
    await setup(x.id);
    const ask=await at('#hint-box [data-method-question]').innerText();
    assert.match(ask,checks[i]);assert.doesNotMatch(ask,/Какие лучи образуют известный угол/);
    assert.equal(await at('#ratio-work').count(),i===3?1:0);
+   await at('#answer').fill(wrong[i][0]);await at('#submit-answer').click();
+   assert.match(await at('#feedback').innerText(),wrong[i][1]);
+   assert.equal(await at('#next').isVisible(),false);
+   assert.doesNotMatch(await at('#difficulty-help').innerText(),/Корни|Синус/);
    await fits();
   }
   for(const url of [task,'/downloads/trainers/ege-profil-start/ege-profil-start.html#practice/geo-angles/independent']){

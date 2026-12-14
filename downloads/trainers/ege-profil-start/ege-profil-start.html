@@ -58222,6 +58222,36 @@ function answerFeedback(q,input,l,t,mode,step){
   if(n===4)return 'Четыре — число долей в угле C. Сколько градусов в одной доле?';
   return 'Сначала сложи 2, 3 и 4. Все эти доли вместе составляют 180°. Найди одну долю, затем четыре.';
  }
+ if(!boardSession&&!boardAdapter&&angleSteps[t.id]){
+  const n=ProfileCheck.number(input),guided=mode==='guided',first=guided&&step===0;
+  // A correct intermediate result can be a wrong answer to a different question.
+  switch(t.id){
+   case 'geo-angles-sum':
+    if(first&&(n===48||n===67))return 'Это один известный угол. Прибавь к нему второй.';
+    if(!first&&n===115)return 'Это сумма углов A и B. Вычти её из 180°, чтобы найти угол C.';
+    break;
+   case 'geo-angles-isosceles':
+    if(n===38)return 'Это угол при вершине A. Вычти его из 180°, чтобы найти сумму углов при основании.';
+    if(!first&&n===142)return 'Это сумма двух равных углов при основании. Раздели её пополам.';
+    break;
+   case 'geo-angles-exterior':
+    if(n===124)return first?'Это внешний угол ACD. Вычти его из 180°, чтобы получить внутренний угол ACB.':
+     'Внешний угол 124° равен сумме углов A и B. Вычти угол A, чтобы найти B.';
+    if(!first&&n===56)return 'Это внутренний угол C. Вычти из 180° его и угол A.';
+    break;
+   case 'geo-angles-bisector':
+    if((first||!guided)&&n===110)return 'Это сумма углов A и B. Вычти её из 180°, чтобы найти угол C.';
+    if((!guided||step===1)&&n===64)return 'Это весь угол A. Биссектриса делит его пополам. Найди угол DAC.';
+    if((!guided||step===2)&&n===32)return 'Это угол DAC. В треугольнике ADC вычти из 180° углы DAC и ACD.';
+    if((!guided||step===2)&&n===70)return 'Это угол C. Чтобы найти угол ADC, вычти из 180° угол C и половину угла A.';
+    break;
+   case 'geo-angles-parallel':
+    if(first&&n===73)return 'Это угол A. Найди при B угол, соответствующий углу ADE при параллельных DE и BC.';
+    if(!first&&n===58)return 'Это угол B, равный углу ADE. Вычти из 180° углы B и A, чтобы найти C.';
+    break;
+  }
+  return angleSteps[t.id][guided?step:0];
+ }
  if(!boardSession&&globalThis.ProfilePracticeFeedback){
   const specific=ProfilePracticeFeedback.forAnswer({lesson:l,task:t,question:q,step,mode,input});
   if(specific)return specific;
