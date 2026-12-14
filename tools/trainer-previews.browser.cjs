@@ -39,7 +39,15 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'t
     assert.equal(await percentCard.locator('h3').innerText(),'Просто проценты · 6 класс');
     assert.equal(await percentCard.locator('.actions a[href="'+percentHref+'"]').count(),1);
     assert(await percentLink.isVisible(),'grade 6 percent trainer is visible');
-    const retainedCards=catalogCards.filter({hasNot:percentLink});
+    const logLink=page.locator('a[href="./log-powers/"]');
+    const logCard=catalogCards.filter({has:logLink});
+    assert.equal(await logCard.count(),1,'one logarithm lesson');
+    assert.equal(await logCard.locator('h3').innerText(),'№ 16. Логарифмы и степени');
+    assert.equal(await logCard.locator('.actions a[href="./log-powers/"]').count(),1);
+    assert(await logLink.isVisible(),'logarithm lesson is visible');
+    const originalCards=catalogCards.filter({hasNot:logLink});
+    assert.equal(await originalCards.count(),66,'all previous catalogue entries remain');
+    const retainedCards=originalCards.filter({hasNot:percentLink});
     assert.equal(await retainedCards.count(),65,'all earlier catalogue entries remain');
     const previousCards=retainedCards.filter({hasNot:page.locator('a[href="'+arzhenikovHref+'"],a[href="'+areaHref+'"]')});
     const arzhenikovCard=catalogCards.filter({has:arzhenikovLink});
@@ -52,7 +60,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'t
     assert.equal(await previousCards.filter({hasNot:page.locator(grade5Links.join(','))}).count(),61);
     for(const selector of grade5Links) assert.equal(await previousCards.locator(selector).count(),1);
     assert.equal(await previousCards.count(),63,'all retained catalogue cards remain');
-    assert.equal(await catalogCards.count(),66);
+    assert.equal(await catalogCards.count(),67);
     assert.equal(await catalogCards.locator('a[href$="/long-division.html"]').count(),0,'retired notebook trainer is absent');
     assert.equal(await arzhenikovCard.count(),1,'one new Arzhenikov catalogue card');
     assert.equal(await arzhenikovCard.locator('h3').innerText(),'Арифметика по мотивам Арженикова');
