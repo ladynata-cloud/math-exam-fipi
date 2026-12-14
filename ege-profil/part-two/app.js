@@ -419,7 +419,7 @@ function lessonView(lesson){
  if(isFinance(lesson))return;
  const stereoRoute=lesson.exam===15&&stereoRoutes.find(r=>r.id===lesson.id);
  if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>${stereoSpaceLinks(stereoRoute)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
- if(numberLab){numbers.session(main,lesson);mountSkills(lesson.exam);return;}
+ if(numberLab){numbers.session(main,lesson);mountSkills(lesson.exam);workshopLink(lesson,true);return;}
  mountSkills(lesson.exam,lesson);
  const lab=document.getElementById('model-lab');
  if(!hasEquationLab&&!root.ProfilePartTwoLabs){lab.hidden=true;return;}
@@ -797,11 +797,19 @@ const firstQuestions=Object.freeze({
  "h12-two-stage-balance": "Какая сумма остаётся к смене этапов? С какого остатка начинаются новые начисления?",
  "h12-equal-annual-payments": "Каким множителем описать рост долга до платежа? Запиши один год и повтори для следующего остатка."
 });
+function workshopLink(lesson,inLesson=false){
+ if(!root.Profile19Explore)return;
+ const trail=document.createElement('div');
+ trail.className='n19-choices x-book';
+ trail.innerHTML='<a href="#work19">Практикум №19 · все опыты и задачи →</a>';
+ if(lesson.id==='numbers-extremum'&&inLesson)trail.insertAdjacentHTML('afterbegin','<a href="#work19/explore/D1">Ещё один опыт с оценкой · жетоны</a>');
+ (main.querySelector('#model-lab')||main.lastElementChild)?.after(trail);
+}
 function guidedView(task,r,lesson){
  if(task.construction){const form=constructionForm(task,r);if(form)return form;}
  const stepIndex=r.solvedSteps.length,step=task.steps[stepIndex];
  const advice=step&&r.hints.includes(stepIndex)?(numbers?.has(lesson)&&numbers.hint(task,stepIndex))||step.hint:'';
- return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"></label><div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">Нужна подсказка</button></div></form>${r.hints.includes(stepIndex)?`<div class="hint">${stepIndex===0&&firstQuestions[lesson.id]?`<p data-method-question>${esc(firstQuestions[lesson.id])}</p><details><summary>Посмотреть следующий ход</summary><div>${advice}</div></details>`:advice}</div>`:''}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
+ return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"></label><div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">Нужна подсказка</button></div></form>${r.hints.includes(stepIndex)?`<div class="hint">${numbers?.has(lesson)?`<p data-method-question>${advice}</p>`:stepIndex===0&&firstQuestions[lesson.id]?`<p data-method-question>${esc(firstQuestions[lesson.id])}</p><details><summary>Посмотреть следующий ход</summary><div>${advice}</div></details>`:advice}</div>`:''}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
 async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(viewVersion!==routeVersion)return;
  const {lesson,index}=item;
@@ -884,6 +892,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  }
  if(!isFinance(lesson)&&!examPractice&&!noMethod)mountSkills(lesson.exam,lesson);
  if(isNumber){
+  if(mode==='guided')workshopLink(lesson);
   if(noMethod&&!r.completed){
    const criteria=main.querySelector('.proof-criteria');
    if(criteria){
@@ -1053,7 +1062,7 @@ function addVisualPractice(route){
   box.append(' ',link);
  }
 }
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){root.Profile19Workshop.render(main,route.slice(1));}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){root.Profile19Workshop.render(main,route.slice(1));}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
  const schoolHeading=main.querySelector('[data-school-title]');
  if(schoolHeading)schoolHeading.focus();
  else main.focus({preventScroll:true});
