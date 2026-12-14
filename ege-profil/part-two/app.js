@@ -316,7 +316,8 @@ function stereoSpaceLinks(route){
 function stereoSpaceEntry(){
  return `<p>Поворачивай фигуру, отмечай точки и проверяй каждый шаг. В задачах на выбор метода сравни разные решения.</p>
  <nav class="actions" aria-label="Векторы и координаты в пространстве">
-  <a class="button" href="${spaceCourse}#vectors">Векторы в пространстве</a>
+  <a class="button" href="${spaceCourse}#skills">Карта навыков №14</a>
+  <a class="button quiet" href="${spaceCourse}#vectors">Векторы в пространстве</a>
   <a class="button quiet" href="${spaceCourse}#coordinates">Метод координат</a>
   <a class="button quiet" href="${spaceCourse}#methods">Выбор метода</a>
   <a class="button quiet" href="${spaceCourse}#bank">Банк задач №14</a>

@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "99d3be93f6c03d1e42bbee1b65aac9c2aa66fb2abbcfb5f51d7403d42f796cec",
-      "afterSha256": "29a21e5523fc4620a06082b13540caf1a1ad25d0818bb73fcf5f4b05357eccda",
+      "beforeSha256": "a7820226a58fcca9ef7dd12ca591fb92a8882e1829ae848c9e5f75d0c464f569",
+      "afterSha256": "f53366284d52e998dd3c7e24b1c66985ef6d3ded4a8a38101461b47d40411b27",
       "placement": "before-head-close",
-      "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
+      "sourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -364,10 +364,10 @@
       "sourceSha": "71a20459a6b1c8535c2f2ccdcbab873947f8042e"
     },
     "ege-profil/start/index.html": {
-      "beforeSha256": "f220ff5f22f679852ff588af3b82710e09b39230092a7743be2e097d6f66470e",
-      "afterSha256": "3836405aa4af2603540d1e87a1f3e775a7e1813c20278ee16f01afac96ba4d7e",
+      "beforeSha256": "7995c7e4bce06ad1496bb7784ec2fad3b7f2b42e4925d500c3297a54d6cd5c96",
+      "afterSha256": "6c2df8abd7c2823a7410047adf13871192cab71127bda5b372e952fe15337290",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16"
     },
     "ege-profil/trainers/applied-t910.html": {
       "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
@@ -3448,10 +3448,10 @@
       "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
     },
     "ege-profil/space-methods/index.html": {
-      "beforeSha256": "538adc301a8f5e93b4ef9a54193e009bae9c99e39883c5ea4377437695d1e35f",
-      "afterSha256": "689ea09c571f344fa9c42736c80ecfc2716e98d976c41171a0b3729dc73a4cde",
+      "beforeSha256": "df9af6375dad7fd83a648ec131da8ae28a14eda8ba8742ba9d92b08ec5f28ba6",
+      "afterSha256": "0d9f0c774c82344a9c91d8b6c39c186e62e78653c95c1bb9a001434040b18e83",
       "placement": "before-head-close",
-      "sourceSha": "cd4e89583d6c9f477ef36a2e9a31b49c23b92162"
+      "sourceSha": "91087538ef2b975336709224b6c2fb612ea7c9bd"
     }
   },
   "provenance": {
@@ -8422,6 +8422,51 @@
         "placement": "before-head-close"
       },
       "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "cd4e89583d6c9f477ef36a2e9a31b49c23b92162",
+      "sourceBaseSha": "91087538ef2b975336709224b6c2fb612ea7c9bd",
+      "task": "docs/tasks/PROFILE14_SKILLS_20261214.md",
+      "changedPaths": [
+        "ege-profil/space-methods/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "538adc301a8f5e93b4ef9a54193e009bae9c99e39883c5ea4377437695d1e35f",
+        "afterSha256": "689ea09c571f344fa9c42736c80ecfc2716e98d976c41171a0b3729dc73a4cde",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect the existing geometry course to its skill map, method choices and book chapter.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16",
+      "task": "docs/tasks/PROFILE14_SKILLS_20261214.md",
+      "changedPaths": [
+        "ege-profil/start/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f220ff5f22f679852ff588af3b82710e09b39230092a7743be2e097d6f66470e",
+        "afterSha256": "3836405aa4af2603540d1e87a1f3e775a7e1813c20278ee16f01afac96ba4d7e",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh exact app.js cache stamp for the course update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "sourceBaseSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16",
+      "task": "docs/tasks/PROFILE14_SKILLS_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "99d3be93f6c03d1e42bbee1b65aac9c2aa66fb2abbcfb5f51d7403d42f796cec",
+        "afterSha256": "29a21e5523fc4620a06082b13540caf1a1ad25d0818bb73fcf5f4b05357eccda",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh exact app.js cache stamp for the course update.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
