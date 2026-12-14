@@ -130,6 +130,22 @@
       svg.setAttribute('viewBox', vb.join(' '));
       return figure(svg, 'Сторона клетки — 0,4 м. Толстая линия — наружная стена, дуга — дверь, двойная линия — окно. Ищи номера по описанию.', 560);
     }
+    // Older standalone packages print the full answer after one wrong
+    // estimate. Preserve the checker's verdict and explain how to verify
+    // the proposed number of packs against the selected floor plan.
+    function packageMessage(key, value, ok) {
+      const boards = key === '2.1', size = boards ? 14 : 12;
+      const needed = boards ? roleCells('gost') : roleCells('logK') + roleCells('logB');
+      const count = Number(String(value).trim().replace(',', '.'));
+      if (!Number.isSafeInteger(count) || count < 0 || count > Number.MAX_SAFE_INTEGER / size)
+        return 'Запиши целое число упаковок от нуля.';
+      if (ok) return `Верно. В ${count-1} уп. всего ${size*(count-1)} шт. — мало. В ${count} уп. ${size*count} шт. — хватает на ${needed} клеток.`;
+      if (count === needed) return `Получилось число ${boards ? 'досок' : 'плиток'}. В упаковке ${size} штук. Сколько нужно целых упаковок?`;
+      const available = count * size;
+      return available < needed
+        ? `В ${count} уп. всего ${available} шт. Покрыть нужно ${needed} клеток. Проверь, хватит ли ещё одной упаковки.`
+        : `В ${count} уп. ${available} шт. Для ${needed} клеток этого хватает. Проверь, можно ли обойтись одной упаковкой меньше.`;
+    }
     function card(group) {
       const key = selected[group];
       const snapshot = snapshots.get(group) || capture();
@@ -169,7 +185,9 @@
           query('#' + answerId).value = values.answer;
           onCheck();
           const feedback = query('#fb');
-          const message = key === '1' && !feedback.classList.contains('ok')
+          const message = group === 2 && !global.OgeCourseSharedMode && typeof checkPacks !== 'function'
+            ? packageMessage(key, values.answer, feedback.classList.contains('ok'))
+            : key === '1' && !feedback.classList.contains('ok')
             ? 'Пока не совпало. Проверь описание помещений и порядок строк таблицы. Нужны четыре цифры подряд.'
             : feedback.textContent;
           cache.status = { ok: feedback.classList.contains('ok'), message };
@@ -283,7 +301,7 @@
       svg.style.width = '100%';
       for (let y = 0; y < 5; y++) for (let x = 0; x < 2; x++) svg.append(svgElement('rect', { x: 55 + x * 38, y: 35 + y * 38, width: 38, height: 38, fill: '#e3ece5', stroke: '#617768', 'stroke-width': '1.5' }));
       svg.append(svgElement('text', { x: 93, y: 24, 'text-anchor': 'middle', 'font-size': 21, fill: '#213c2d' }, '2 клетки'));
-      svg.append(svgElement('text', { x: 145, y: 135, 'font-size': 21, fill: '#213c2d' }, '5 клеток'));
+      svg.append(svgElement('text', { x: 145, y: 135, 'font-size': 21, textLength: 69, lengthAdjust: 'spacingAndGlyphs', fill: '#213c2d' }, '5 клеток'));
       svg.append(svgElement('text', { x: 110, y: 256, 'text-anchor': 'middle', 'font-size': 19, fill: '#213c2d' }, 'Клетка: 2 м × 2 м'));
       const node = make('figure', null, 'pv-platform-inset');
       node.append(make('figcaption', 'Размеры площадки по условию — отдельная схема.'), svg);
@@ -298,6 +316,27 @@
         return { type, index, questionHTML: question.innerHTML, draft: input.value || '', unit: query('#answer-area .unit')?.textContent || '', closed: input.disabled, status: null };
       });
       activate(0);
+    }
+    // The native engine owns the grade. Show the exact quotient before
+    // rounding to a whole package and suppress binary tails in money amounts.
+    function plotSolution(record, feedback) {
+      const solution = query('.sol', feedback);
+      if (global.OgeCourseSharedMode || !solution) return feedback.textContent;
+      const decimal = n => String(n).replace('.', ',');
+      let steps = solution.textContent;
+      if (record.type === 'tiles') {
+        steps = steps.replace(/^(\d+) : (\d+) = [\d.]+/, (_, n, size) =>
+          `${n} : ${size} = ${decimal(n / size)}`);
+      }
+      if (record.type === 'econ') {
+        steps = steps.replace(/\d+\.\d+/g, n => decimal(Math.round(Number(n) * 100) / 100));
+        // Keep the mass exact. Only the number of cans must be integral.
+        steps = steps.replace(/(\d+,\d)→\d+ кг, \d+:(\d+)=[\d,→]+/g, (_, kg, size) => {
+          const count = Number(kg.replace(',', '')) / (10 * size);
+          return `${kg} кг, ${kg} : ${size} = ${decimal(count)} → ${Math.ceil(count)}`;
+        });
+      }
+      return (feedback.classList.contains('good') ? 'Верно. ' : '') + steps;
     }
     function card(record) {
       const conditionNode = fromHTML(record.questionHTML);
@@ -343,7 +382,7 @@
           query('#check-btn').click();
           const feedback = query('#fb');
           record.closed = query('#in').disabled;
-          record.status = { ok: feedback.classList.contains('good'), message: feedback.textContent, locked: record.closed };
+          record.status = { ok: feedback.classList.contains('good'), message: plotSolution(record, feedback), locked: record.closed };
           return record.status;
         }
       });
