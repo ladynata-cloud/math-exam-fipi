@@ -65,3 +65,20 @@
 #oge-book-step + .bk-course a:focus-visible{outline:3px solid #99560b;outline-offset:2px}
 @media(max-width:480px){#oge-book-step + .bk-course a{width:100%}.app>#oge-book-step + .bk-course{margin-inline:10px}}
 @media print{#oge-book-step + .bk-course{display:none}}
+
+/* Keep the closed book exercise alongside its links. The open exercise uses the full width. */
+@media screen{
+ .thematic-lesson .container:has(>#oge-book-step:not([open])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+ .thematic-lesson #oge-book-step:not([open]){margin:0;padding:0}
+ .thematic-lesson #oge-book-step:not([open])+.bk-course{margin:0}
+ .thematic-lesson #oge-book-step:not([open])+.bk-course~*{grid-column:1/-1}
+}
+@media screen and (max-width:690px){
+ .thematic-lesson #oge-book-step:not([open]) summary{padding:4px 6px;font-size:14px;line-height:1.25}
+ .thematic-lesson #oge-book-step:not([open]) summary span:after{content:"\00a0+"}
+ .thematic-lesson #oge-book-step:not([open])+.bk-course a{width:100%;padding:3px;font-size:14px;line-height:1.25}
+ .thematic-lesson #oge-book-step:not([open])~.lesson-head{padding-bottom:0}
+ .thematic-lesson #oge-book-step:not([open])~.lesson-head h1{letter-spacing:-.02em;font-size:18px}
+ .thematic-lesson #oge-book-step:not([open])~.layout .proof-condition{padding:4px 6px}
+ .thematic-lesson #oge-book-step:not([open])~.layout .task-question{margin:8px 0}
+}

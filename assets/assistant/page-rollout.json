@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "06626333a3861aa0af629b8a506121340387de00",
+  "baseSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2615,8 +2615,8 @@
       "placement": "before-head-close"
     },
     "trainers/linear-inequalities-stepwise.html": {
-      "beforeSha256": "68ba43af8c15f4a44cb5a5f4a3db3f787fe2f4f93f57d17bcd78d071ce49c1e8",
-      "afterSha256": "8b6ec58ecf18719c9c4acfbdf05ba84056fcc04774cd61f582e348c7fbe6bc01",
+      "beforeSha256": "597c672741db4d6d14d433836b9dbc466b0b7bc8bca6a7b73dabd6d416183b20",
+      "afterSha256": "75d805c1d86a61fde620fe0e104acbf20308c0749c0a2338136bc06b1e0a99c7",
       "placement": "before-head-close"
     },
     "trainers/linear-systems-trainer.html": {
@@ -8598,6 +8598,15 @@
         "trainers/oge-basics/order-of-operations.html",
         "trainers/oge-task8-powers-roots.html",
         "trainers/trainers/long-multiplication.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "06626333a3861aa0af629b8a506121340387de00",
+      "sourceBaseSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
+      "task": "docs/tasks/LEARNING_STEPS_20261214.md",
+      "changedPaths": [
+        "trainers/linear-inequalities-stepwise.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
