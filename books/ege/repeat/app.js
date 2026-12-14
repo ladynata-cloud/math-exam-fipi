@@ -5,6 +5,17 @@
   const $=id=>document.getElementById(id);
   const app=$('app');
   const query=new URLSearchParams(location.search);
+  const sheets=globalThis.MERepeatSheets;
+  const sheet=sheets?sheets.read(query):(query.has('sheet')?false:null);
+  const personal=l=>'?level='+l;
+  if (sheet===false) {
+    app.innerHTML=`<section class="card"><h1>Не удалось открыть лист</h1>
+      <p>Проверь уровень и номер. В базе 21 лист, в профиле 19. Выбрать лист можно в разделе «Лист по номеру».</p>
+      <div class="line"><a href="?level=base">ЕГЭ база</a><a href="?level=profile">ЕГЭ профиль</a></div></section>`;
+    $('catalog').hidden=true;
+    $('swap').hidden=true;
+    return;
+  }
   const local=location.protocol==='file:';
   const site=local?'https://mathexam.space':'';
   const level=(query.get('level') || location.hash.slice(1))==='profile'?'profile':'base';
@@ -12,18 +23,19 @@
   const cap=S.max(level);
   const link=pro?'/ege-profil/#course-catalog':'/ege-baza/#map';
   $('catalog').href=site+link;
-  $('course').textContent=name;
+  const course=name+(sheet?' · Лист '+sheet.id:'');
+  $('course').textContent=course;
   document.body.dataset.level=level;
-  document.title=name+' · С чего начать решение? · MathExam';
+  document.title=course+' · С чего начать решение? · MathExam';
   if (local) document.querySelector('.brand').href=site+'/';
-  $('swap').href=(local?'#':'?level=')+(pro?'base':'profile');
+  $('swap').href=(local && !query.has('level')?'#':'?level=')+(pro?'base':'profile');
   $('swap').textContent=pro?'Перейти в базу':'Перейти в профиль';
   if (local) addEventListener('hashchange',()=>location.reload());
   for (let n=1;n<=cap;n++) if (!B.get(level,n,2)) {
     app.innerHTML='<h1>Не все задачи загрузились</h1><p>Обнови страницу. Сохранённые попытки останутся на месте.</p>';
     return;
   }
-  $('storage').textContent='Черновик и даты повторения хранятся только в этом браузере.';
+  $('storage').textContent=sheet?'Лист сохраняется в этой вкладке. Личные результаты и даты повторения остаются прежними.':'Черновик и даты повторения хранятся только в этом браузере.';
   function report(reason) {
     const w=$('warning');
     w.hidden=false;
@@ -35,10 +47,11 @@
     $('storage').textContent='Сейчас тренировка идёт без сохранения.';
   }
   let store,signals=[];
-  try {store=window.localStorage;} catch {}
-  const {state:s,save}=R.open(level,store,report);
+  try {store=sheet?window.sessionStorage:window.localStorage;} catch {}
+  const {state:s,save}=R.open(level,store,report,sheet);
+  if (sheet && !s.active && !s.last) R.begin(s,S.day(),[],'all',sheet);
   function refreshSignals() {
-    if (store && typeof MERepeatHistory==='function') {
+    if (!sheet && store && typeof MERepeatHistory==='function') {
       try { signals=MERepeatHistory(level,store); } catch {}
     }
   }
@@ -59,7 +72,7 @@
   };
   function label(i) {
     const mode={solo:'С первой попытки',retry:'После исправления',guided:'С разбором',
-      gap:'Есть пробел в решении',later:'Отложено',review:'Повтор знакомого условия'}[i.result];
+      gap:'Есть пробел в решении',later:sheet?'Пропущено':'Отложено',review:'Повтор знакомого условия'}[i.result];
     return (i.known?'Знакомая · ':'')+mode;
   }
   const art=`<svg class="art" viewBox="0 0 320 230" focusable="false" aria-hidden="true">
@@ -71,7 +84,45 @@
     <g stroke="currentColor" stroke-width="4" fill="#ffce77"><circle cx="62" cy="97" r="11"/><circle cx="165" cy="157" r="11"/><circle cx="279" cy="55" r="11"/></g>
     <g font-size="20" text-anchor="middle" fill="currentColor" font-weight="750"><text x="85" y="80">1</text><text x="165" y="128">2</text><text x="254" y="42">3</text></g>
   </svg>`;
-  let view=s.active?'work':'home', part=s.active?.part||'all';
+  let view=s.active?'work':sheet?'summary':'home', part=s.active?.part||'all';
+  function chooser() {
+    if (!sheets) return '';
+    return `<details class="info fixed"><summary>${sheet?'Другой лист и ссылка для ученика':'Лист по номеру'}</summary>
+      <p>Выберите лист из печатного комплекта. По одной ссылке у всех откроются одинаковые задачи. Ответы и черновики остаются у каждого свои.</p>
+      <div class="line">
+        <label for="pick">${name}</label>
+        <select id="pick">${Array.from({length:cap},(_,k)=>{
+          const id=sheets.label(k+1);
+          return `<option value="${id}" ${sheet?.id===id?'selected':''}>Лист ${id}</option>`;
+        }).join('')}</select>
+        <a id="openSheet" class="lesson" href="${sheets.path(level,sheet?.id||'01')}">Открыть лист →</a>
+      </div>
+      <div class="line"><input id="share" aria-label="Ссылка на выбранный лист" readonly>
+        ${action('copy','Копировать ссылку')}</div>
+      <div id="copied" role="status"></div>
+    </details>`;
+  }
+  function updateLink() {
+    if (!$('pick')) return;
+    const id=$('pick').value;
+    if (!/^\d{2}$/.test(id) || +id<1 || +id>cap) return;
+    const path=sheets.path(level,id);
+    $('openSheet').href=path;
+    $('share').value='https://mathexam.space/books/ege/repeat/'+path;
+    $('copied').textContent='';
+  }
+  async function copyLink() {
+    const input=$('share'),box=$('copied'),target=input.value;
+    try {
+      await navigator.clipboard.writeText(target);
+      if (target===input.value) box.textContent='Ссылка на лист '+$('pick').value+' скопирована.';
+    } catch {
+      if (input.isConnected && input.value===target) {
+        input.focus(); input.select();
+        box.textContent='Ссылка выделена. Скопируйте её через меню браузера.';
+      }
+    }
+  }
   function history() {
     const now=S.day(), id=S.summary(s,now);
     const records=Object.entries(s.by).map(([n,r])=>({index:r.index,result:r.result,seen:r.seen,due:r.due,trouble:r.trouble,n:+n}))
@@ -117,7 +168,7 @@
       ${early(a)}
       ${history()}
       ${!a && s.last?action('summary','Последнее занятие','plain'):''}
-      ${about()}`;
+      ${chooser()}${about()}`;
   }
   function forecast() {
     const field=$('forecast');
@@ -173,15 +224,15 @@
         <p role="status" hidden></p>
       </form>
       <details><summary>Напомнить, где была трудность</summary><p>${message}</p></details>
-      <p class="note">Эта проверка не меняет дату повторения и результат.</p></details>`;
+      ${sheet?'':'<p class="note">Эта проверка не меняет дату повторения и результат.</p>'}</details>`;
   }
   function skip(d) {
     const {item}=R.current(s);
-    const text=item.known && !item.scheduled?'Пропустить знакомую задачу? Дата повторения сохранится.':
+    const text=sheet?'Пропустить задачу и открыть её разбор?':item.known && !item.scheduled?'Пропустить знакомую задачу? Дата повторения сохранится.':
       item.known?'Повторить эту задачу завтра?':'Отложить задачу до завтра? Этот вариант станет знакомым.';
     return d.confirmSkip?`<div class="alert">${text}
-        <div class="line">${action('stay','Ещё подумаю')}${action('skip','Отложить','plain')}</div></div>`:
-      action('later','Пока отложить','plain');
+        <div class="line">${action('stay','Ещё подумаю')}${action('skip',sheet?'Пропустить':'Отложить','plain')}</div></div>`:
+      action('later',sheet?'Пропустить задачу':'Пока отложить','plain');
   }
   function answerBox(task,d,step) {
     if (!d.assisted) {
@@ -219,7 +270,10 @@
   }
   function result(i,task,more) {
     const r=s.by[i.n];
-    const progress=i.known && i.reason!=='due'?'Это знакомое условие. Результат первой попытки сохранён.':
+    const progress=sheet && i.result==='later'?'Решение можно посмотреть здесь и в итогах листа.':
+      sheet && i.result==='gap'?'Дополни запись в тетради. Ниже указано, чего не хватило.':
+      sheet && i.result==='guided'?'Разбор завершён. Попробуй восстановить решение в тетради.':
+      i.known && i.reason!=='due'?'Это знакомое условие. Результат первой попытки сохранён.':
       i.known?'Повтор знакомого условия не прибавляет самостоятельных решений.':
       i.result==='gap'?'Дополни запись в тетради. На повторе проверь именно пропущенное обоснование.':
       i.result==='later'?'Дальше можно разобрать решение и вернуться к теме завтра.':
@@ -229,7 +283,7 @@
       <h2>${label(i)}</h2><p>${progress}</p>${repair(i)}
       <div class="success"><strong>Идея решения</strong><div>${task.idea}</div></div>
       <details class="explain"><summary>Посмотреть решение</summary>${explanation(task)}</details>
-      <p class="date">${repeatAt(r.due,r.seen===3)}</p>
+      ${sheet?'':`<p class="date">${repeatAt(r.due,r.seen===3)}</p>`}
       <div class="line">${action('next',more?'Дальше →':'Итоги занятия →','primary')}${lesson(i.n)}</div>`;
   }
   function work() {
@@ -237,7 +291,7 @@
     const done=a.done[a.pos];
     const current=done?result(done,task,a.pos+1<a.items.length):d.compare?compare(task,d):answerBox(task,d,step);
     return `<nav class="line drill" aria-label="Занятие">
-      ${action('home','← К началу','plain')}
+      ${sheet?`<a href="${personal(level)}" class="plain">К тренировке</a>`:action('home','← К началу','plain')}
       <div class="count">Задача ${a.pos+1} из ${a.items.length}
       <span class="dots" aria-hidden="true">${a.items.map((_,k)=>'<b class="'+(k<a.pos?'past':k===a.pos?'on':'')+'"></b>').join('')}</span></div>
       ${action('print','Печать','plain','aria-label="Печать условий занятия"')}</nav>
@@ -249,20 +303,20 @@
           ${d.assisted && !done?action('showStep',d.compare?'К сверке ↓':'К шагу ↓','plain mobile'):''}
         </section>
         <section class="card panel" tabindex="-1" id="panel">${current}</section>
-      </div>`;
+      </div>${sheet?chooser():''}`;
   }
   function summary() {
     const rows=s.last;
     const clean=rows.filter(i=>i.result==='solo' && !i.known).length;
     const first=rows.filter(i=>!i.known).length;
-    return `<section class="card recap"><div class="kicker">${name} · занятие завершено</div>
+    return `<section class="card recap"><div class="kicker">${course} · занятие завершено</div>
       <h1>${first?'С первой попытки · '+clean+' из '+first:'Повторение завершено'}</h1>
-      <p>${first?'Считаются только новые условия без подсказок и исправлений.':'Знакомые задачи не меняют число самостоятельных решений.'}${rows.some(i=>get(i).proof)?' Обоснования ты проверяешь сам.':''}</p>
-      ${rows.map(i=>`<details class="result"><summary><span class="record"><span><strong>${topic(i)}</strong><br>${label(i)}</span>
-        <span class="date">${repeatAt(i.due,s.by[i.n].seen===3)}</span></span></summary>
+      <p>${sheet?'Итог относится только к этой попытке на листе. Личные результаты не меняются.':first?'Считаются только новые условия без подсказок и исправлений.':'Знакомые задачи не меняют число самостоятельных решений.'}${rows.some(i=>get(i).proof)?' Обоснования ты проверяешь сам.':''}</p>
+      ${rows.map((i,k)=>`<details class="result"><summary><span class="record"><span><strong>${sheet?`Задача ${k+1} · `:''}${topic(i)}</strong><br>${label(i)}</span>
+        ${sheet?'':`<span class="date">${repeatAt(i.due,s.by[i.n].seen===3)}</span>`}</span></summary>
         <p>${get(i).q}</p>${figure(get(i).svg)}${repair(i)}<p>${get(i).idea}</p>${explanation(get(i))}${lesson(i.n)}</details>`).join('')}
-      <div class="line separate">${action('home','К выбору задач','primary')}${action('print','Печать условий')}${action('key','Печать решений')}</div></section>
-      ${history()}`;
+      <div class="line separate">${sheet?`<a class="lesson" href="${personal(level)}">К личной тренировке</a>${action('again','Решить лист заново')}`:action('home','К выбору задач','primary')}${action('print','Печать условий')}${action('key','Печать решений')}</div></section>
+      ${sheet?chooser():history()}`;
   }
   let paintedDay;
   function preview() {
@@ -275,7 +329,7 @@
   function paint(focus='app') {
     paintedDay=S.day();
     app.innerHTML=view==='home'?home():view==='work'?work():summary();
-    forecast(); preview();
+    forecast(); preview(); updateLink();
     const el=$(focus)||app;
     el.focus({preventScroll:true});
     if (focus==='panel' && innerWidth<=850) el.scrollIntoView({block:'start'});
@@ -339,6 +393,7 @@
       save(); paint('panel');
     }
   });
+  app.addEventListener('change',e=>{if(e.target.id==='pick') updateLink();});
   app.addEventListener('input',e=>{
     const el=e.target;
     if (el.name==='part') { part=el.value; forecast(); return; }
@@ -355,8 +410,8 @@
   });
   function print(key) {
     const items=view==='work'?s.active.items:s.last;
-    $('sheet').className=key?'answers':'worksheet';
-    $('sheet').innerHTML=`<h1>MathExam · ${name} · ${key?'Решения':'Самостоятельная работа'}</h1>
+    $('sheet').className=key?(sheet?'answers fixed-key':'answers'):'worksheet';
+    $('sheet').innerHTML=`<h1>MathExam · ${course} · ${key?'Решения':'Самостоятельная работа'}</h1>
       <p>${key?'Сверь каждый шаг со своей записью.':'Запиши первый шаг, решение и ответ. Обоснуй все выводы.'}</p>`+
       items.map((i,k)=>{
         const t=get(i);
@@ -372,6 +427,11 @@
     const el=e.target.closest('button[data-do]');
     if (!el) return;
     const cmd=el.dataset.do;
+    if (cmd==='copy') return copyLink();
+    if (sheet && cmd==='again' && view==='summary') {
+      R.begin(s,S.day(),[],'all',sheet);
+      view='work'; save(); paint(); return;
+    }
     if (cmd==='start') {
       if (!s.active) refreshSignals();
       R.begin(s,S.day(),signals,part);
