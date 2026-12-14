@@ -7292,18 +7292,72 @@ window.OGE_MISTAKES = {
       }
     });
   }
-  function save(){try{localStorage.setItem("mathexam.skillLab.v1",JSON.stringify(progress));}catch(_){markStorageUnavailable();}}
+  // Different lessons share these two historical keys. Read current counters
+  // immediately before recording an action, including help from another tab.
+  function refreshProgress(){
+    if(progressWriteFailed)return;
+    try{
+      var latest=JSON.parse(localStorage.getItem("mathexam.skillLab.v1")||"{}");
+      if(latest&&typeof latest==="object"&&!Array.isArray(latest)){
+        // The public API and the recovery panel retain this object by reference.
+        Object.keys(progress).forEach(function(id){if(!owns(latest,id))delete progress[id];});
+        Object.keys(latest).forEach(function(id){
+          Object.defineProperty(progress,id,{value:latest[id],enumerable:true,writable:true,configurable:true});
+        });
+      }
+    }catch(_){markStorageUnavailable();}
+  }
+  var progressWriteFailed=false;
+  function save(){
+    try{localStorage.setItem("mathexam.skillLab.v1",JSON.stringify(progress));progressWriteFailed=false;}
+    catch(_){progressWriteFailed=true;markStorageUnavailable();}
+  }
+  var lastLocal={},draftConflict=false;
+  function sessionMap(value){
+    return value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+  }
+  function combineDrafts(previous,local,stored){
+    var out=Object.assign(Object.create(null),stored);
+    // Apply only local edits. A change to the same item in another tab wins.
+    // Deleting an unchanged item on lesson restart is also a local edit.
+    new Set(Object.keys(previous).concat(Object.keys(local))).forEach(function(key){
+      var before=JSON.stringify(previous[key]),now=JSON.stringify(local[key]);
+      if(now===before)return;
+      var other=JSON.stringify(stored[key]);
+      if(other!==before&&other!==now){draftConflict=true;return;}
+      if(owns(local,key))out[key]=local[key];
+      else delete out[key];
+    });
+    return out;
+  }
   function saveSession(){
-    try{localStorage.setItem("mathexam.skillLab.session.v2",JSON.stringify({
-      topic:state.topic,mode:state.mode,indices:state.indices,creativeIndices:state.creativeIndices,
-      map:state.map,skill:state.skill,taskStates:state.taskStates,runs:state.runs,
-      activeRun:state.activeRun,seedCounter:state.seedCounter,backStack:state.backStack,reviews:state.reviews
-    }));}catch(_){markStorageUnavailable();}
+    try{
+      var here={
+        topic:state.topic,mode:state.mode,indices:state.indices,creativeIndices:state.creativeIndices,
+        map:state.map,skill:state.skill,taskStates:state.taskStates,runs:state.runs,
+        activeRun:state.activeRun,seedCounter:state.seedCounter,backStack:state.backStack,reviews:state.reviews
+      };
+      var next=Object.assign({},here);
+      var raw=localStorage.getItem("mathexam.skillLab.session.v2"),stored;
+      try{stored=sessionMap(JSON.parse(raw||"{}"));}catch(_){stored={};}
+      ["indices","creativeIndices","taskStates","runs","reviews"].forEach(function(k){
+        next[k]=combineDrafts(sessionMap(lastLocal[k]),here[k],sessionMap(stored[k]));
+      });
+      localStorage.setItem("mathexam.skillLab.session.v2",JSON.stringify(next));
+      lastLocal=JSON.parse(JSON.stringify(here));
+      if(draftConflict&&!root.querySelector(".draft-conflict")){
+        var note=document.createElement("p");note.className="draft-conflict";note.setAttribute("role","status");
+        note.textContent="Часть записей изменилась в другой вкладке. Сохранился её вариант. Скопируй нужные ответы из этой вкладки и обнови страницу.";
+        var box=root.querySelector(".task")||root;
+        box.insertBefore(note,box.firstChild);
+      }
+    }catch(_){markStorageUnavailable();}
   }
   function restoreSession(){
     try{
       var saved=JSON.parse(localStorage.getItem("mathexam.skillLab.session.v2")||"null");
       if(!saved||typeof saved!=="object")return;
+      lastLocal=JSON.parse(JSON.stringify(saved));
       if(topics.some(function(t){return t.id===saved.topic;}))state.topic=saved.topic;
       if(saved.mode==="quick"||saved.mode==="creative")state.mode=saved.mode;
       ["indices","creativeIndices","taskStates","reviews"].forEach(function(key){
@@ -7467,6 +7521,7 @@ window.OGE_MISTAKES = {
     progress[t.id]=p;save();
   }
   function noteHelp(t,solution){
+    refreshProgress();
     var p=progress[t.id]||{attempts:0,successful:0,independent:0,helped:0,hints:0,solutions:0};
     ts(t).helpUsed=true;p.guided=true;
     p.skillId=t.skillId;p.learningMode=t.learningMode||state.mode;if(t.familyId)p.familyId=t.familyId;
@@ -8596,6 +8651,7 @@ window.OGE_MISTAKES = {
     return row?row.message:"";
   }
   function check(){
+    refreshProgress();
     var t=task();if(!t)return;var s=ts(t),result;
     try{result=checkTask(t,s);}catch(e){state.feedback={kind:"invalid",text:e.message,ok:false};render();return;}
     var alreadySolved=!!(progress[t.id]&&progress[t.id].successful>0);
@@ -8744,6 +8800,7 @@ window.OGE_MISTAKES = {
   root.addEventListener("toggle",function(e){if(e.target.matches(".teacher"))state.teacher=e.target.open;if(e.target.matches(".series-picker"))state.seriesPicker=e.target.open;if(e.target.matches(".exam-format")&&task()){ts(task()).examOpen=e.target.open;saveSession();}},true);
   var resize=new ResizeObserver(function(){drawAll();});resize.observe(root);
   window.OGESkillLab=Object.assign(api,{state:state,progress:progress,render:render,task:task,taskState:ts,data:data,series:series,openRoute:openRoute,openTask:openTask,openVariant:openVariant,returnContext:returnContext});
+  topics.forEach(function(t){state.indices[t.id]=0;state.creativeIndices[t.id]=0;});
   restoreSession();
   applyLocation();
   window.addEventListener("popstate",function(){applyLocation();render();});
