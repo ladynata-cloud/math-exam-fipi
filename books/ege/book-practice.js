@@ -1030,6 +1030,10 @@
       const n=number%chapters.length+1;
       parent.append(button('Другой вариант №'+number+' · '+letter(1-bank),()=>switchTo(1-bank,number)));
       parent.append(button('Перейти к №'+n,()=>open(n),'go'));
+      const mixed=el('a','Три задачи из разных тем');
+      mixed.href=(location.protocol==='file:'?'https://mathexam.space':'')+'/books/ege/repeat/?level='+(pro?'profile':'base');
+      mixed.target='_blank';mixed.rel='noopener noreferrer';
+      parent.append(mixed);
       parent.append(button('Сначала в этой теме',()=>{
         const consent=el('div','','tip-box');
         consent.append(el('p','Стереть попытки в №'+number+' варианта '+letter(bank)+'? Остальные темы и другой вариант сохранятся.'),
