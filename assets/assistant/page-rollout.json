@@ -3455,10 +3455,10 @@
       "sourceSha": "91087538ef2b975336709224b6c2fb612ea7c9bd"
     },
     "trainers/college-stereometry/sphere/index.html": {
-      "beforeSha256": "9ccf1ce24f44d0afa3f3f9f024908d9ac0db67b38fd76112f87e1b222f4fe473",
-      "afterSha256": "80ef9c0c7006e6a60a51820d72f7ae63730bd16381ab55a3cb9170f9b70bb602",
+      "beforeSha256": "4e07c833b1f2c017f75636a1e59a9ca7fe089c5e1902bf684d1a77ea9ae22232",
+      "afterSha256": "f1f65245ed55a47e49fc8a497bba8ab2ffb0289a6bd6568ed405843d60a1f885",
       "placement": "before-head-close",
-      "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
+      "sourceSha": "44d1321b66006b5a25964b7997c192abc2faa080"
     }
   },
   "provenance": {
@@ -8554,6 +8554,22 @@
       },
       "reason": "Retain current 90-task vector practice and add the ninth sphere lesson.",
       "bindingScope": "Catalog only; existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",
+      "sourceBaseSha": "44d1321b66006b5a25964b7997c192abc2faa080",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "changedPaths": [
+        "trainers/college-stereometry/sphere/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9ccf1ce24f44d0afa3f3f9f024908d9ac0db67b38fd76112f87e1b222f4fe473",
+        "afterSha256": "80ef9c0c7006e6a60a51820d72f7ae63730bd16381ab55a3cb9170f9b70bb602",
+        "placement": "before-head-close",
+        "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
+      },
+      "reason": "Differentiate diameter and sphere surface mistakes; preserve the answer bank and verify first-hint context.",
+      "bindingScope": "Sphere lesson only; existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
