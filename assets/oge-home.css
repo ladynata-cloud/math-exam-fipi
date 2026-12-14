@@ -170,3 +170,19 @@
  .oge-reader input[type=text],.oge-reader button{padding-inline:7px}
  .oge-reader input[type=text]{width:4.5em}
 }
+
+/* Keep the book lookup and first independent choices in the same viewport. */
+.oge-hero .reader-start{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.oge-hero .reader-start a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:9px;padding:10px 15px;line-height:1.35;text-align:center;font-size:1.03rem;font-weight:650;background:#e0ecde;text-decoration:none}
+.oge-hero .reader-start a:first-child{color:white;background:#175940}
+.oge-hero .reader-start a:hover{text-decoration:underline;text-underline-offset:4px}
+.oge-home .oge-hero .actions{margin:12px 0 4px;align-items:center;gap:2px 16px}
+.oge-home .oge-hero .actions .btn.secondary{padding:4px 0;border:none;min-height:44px;text-align:left;justify-content:flex-start;text-decoration:underline;text-underline-offset:4px;font-size:1rem}
+.oge-home .oge-hero p.lead{font-size:1rem;line-height:1.45;margin:8px 0}
+@media(max-width:540px){
+  .oge-home .oge-hero{padding-top:18px}
+  .oge-home .oge-hero h1{font-size:1.93rem;line-height:1.12;margin:10px 0 14px}
+  .oge-home .oge-hero .reader-start a{width:100%;padding-inline:6px}
+  .oge-home .oge-hero .actions .btn.secondary{width:auto}
+  .oge-home .oge-hero .hero-author{margin-top:12px}
+}

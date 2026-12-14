@@ -214,7 +214,12 @@
   help.onclick=()=>show(steps[i].hint,'hint');
   next.onclick=()=>{i=(i+1)%steps.length;render(true);};
   render(false);
-  anchor.before(panel);
+  const path = document.createElement('nav');
+  path.className = 'bk-course';
+  path.setAttribute('aria-label','Указатель книги и курс ОГЭ');
+  path.innerHTML = `<a href="/oge/#all-topics">Весь курс ОГЭ — 25 заданий</a>
+    <a href="/books/oge-links.html?edition=75&p=${topic.page}#find-topic">К странице ${topic.page} книги</a>`;
+  anchor.before(panel, path);
   if (number==='24') {
     // Explain the original manipulation to readers who skipped the previous lesson.
     const msg=document.getElementById('msg');
