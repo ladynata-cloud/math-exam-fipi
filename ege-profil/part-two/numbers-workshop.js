@@ -186,8 +186,9 @@ function catalogue(el){
  const next=recent&&Number.isInteger(last.i)&&last.i>=0&&last.i<=3?url(recent,last.mode==='learn'?'learn':last.mode==='recall'?'recall':'solo',last.i):'';
  el.innerHTML=`<div class="path">${basics}<a href="#work19/lab/0">Как найти первый ход →</a></div>
  <section class="hero"><div><small>ЕГЭ · ПРОФИЛЬ · №19</small><h1>От догадки к доказательству</h1>
- <p>${tasks.length} основных задач по три пункта и столько же для повторения.</p></div>
- <div><a class="button" data-draw href="#work19">Задача без подсказок →</a></div></section>
+ <p>${tasks.length} основных задач, ${root.Profile19Extensions?.length||0} дополнительных и ${tasks.length} задач для повторения.</p></div>
+ <div class="pf-launch"><a class="button" data-draw href="#work19">Задача без подсказок →</a>
+ ${root.Profile19Proof?.start(read)||''}</div></section>
  ${root.Profile19Bounds?.intro()||''}
  ${entryPoints()}
  ${transferButton()}
@@ -488,6 +489,7 @@ function exercise(el,t,mode,i,resume=false){
  ${repeat?'':t.parts.map((part,k)=>`<a class="sub" href="${url(t,mode,k)}" ${i===k?'aria-current="step"':''}><b>${letters[k]})</b> <span>${esc(part.q)}</span><b data-mark="${k}">${record(t,k).solved?'Ответ ✓':''}</b></a>`).join('')}</section>
  ${repeat?'':'<div class="box" data-method></div>'}</div>
  <section class="box" data-body></section></div>
+ ${repeat?'':root.Profile19Proof?.action(tasks.indexOf(t)+1,'from'+i+(solo?'s':''))||''}
  <div class="print-only">${printQuestion(t,i)}</div>`;
  if(another)el.querySelector('[data-near]').onclick=()=>root.MathTransfer.open(19,t.id,'','near');
  const body=el.querySelector('[data-body]'),side=el.querySelector('[data-method]');
@@ -726,6 +728,7 @@ function render(main,route){
  main.innerHTML='<div class="w19"></div>';
  const el=main.firstElementChild,[page,mode,part]=route;
  const t=byId.get(page);
+ if(page==='proof'&&root.Profile19Proof){root.Profile19Proof.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp});return;}
  if(page==='more'&&root.Profile19Bounds){root.Profile19Bounds.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp});return;}
  if((page==='idea'||page==='explore')&&explore?.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp}))return;
  if(page==='lab')lab(el,/^\d+$/.test(mode)&&Number(mode)<labs.length?Number(mode):0);
