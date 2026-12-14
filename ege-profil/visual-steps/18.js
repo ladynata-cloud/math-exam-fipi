@@ -113,10 +113,7 @@ lessons[18] = function (v) {
     task:'Найдите все значения параметра a, при каждом из которых уравнение <b>' + equation + '</b> имеет ' + target + '.',
     steps, answer:'a ∈ ' + sets[0], final: {
       ...final, choices:undefined, q:'Введи множество значений a. Промежутки пиши через точку с запятой, отдельное число в фигурных скобках. Знак объединения можно заменить на U.',
-      check:s=>{
-        const clean=u=>u.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/inf|oo/gi,'∞').replace(/\+∞/g,'∞').split(/[uU∪]/).sort().join('|');
-        return clean(s)===clean(sets[0]);
-      }
+      check:s=>compareNumberSets(s,sets[0],'a')
     },
     control:{
       name:'Параметр a', min:-1, max:H+m, step:tick,

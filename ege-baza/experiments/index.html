@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10 наглядных опытов · ЕГЭ база · MathExam</title>
+<meta name="description" content="Десять наглядных опытов для базового ЕГЭ по математике. Измени модель, проверь каждый шаг и реши два новых варианта самостоятельно.">
+<link rel="canonical" href="https://mathexam.space/ege-baza/experiments/">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f3f6f2;--ink:#163539;--green:#006957;--sub:#46605e;--line:#d1dfda;--sea:#d5f1e8;--light:#f4faf7;--orange:#a44212}
+body{font:18px/1.46 system-ui,sans-serif;margin:0;background:var(--paper);color:var(--ink)}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select,input{min-height:46px;background:white;border:1px solid #8ba8a1;border-radius:11px;padding:8px 14px}
+button,a,select,input[type=range]{touch-action:manipulation;cursor:pointer}
+a{color:var(--green);font-weight:620;text-underline-offset:3px}
+button{font-weight:650;font-size:16px}
+button:hover,button[aria-pressed=true]{background:var(--sea);border-color:var(--green)}
+:focus-visible{outline:3px solid #1479c5;outline-offset:3px}
+button:disabled{cursor:default;border-color:var(--line);color:#788a86;background:white}
+header,main,footer{max-width:1110px;margin:auto;padding:0 22px}
+header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-block:18px;font-size:16px}
+header b{font-size:20px;letter-spacing:-.5px}
+.eyebrow{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+select{font-weight:630;max-width:100%;font-size:17px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tabs button{padding:8px 13px}
+h1{font-size:clamp(27px,3.5vw,38px);line-height:1.15;margin:9px 0;letter-spacing:-.035em}
+h2{font-size:22px;line-height:1.3;margin:9px 0 14px}
+p{margin:7px 0}
+#problem{font-size:clamp(18px,2.1vw,22px);max-width:920px;line-height:1.5;margin-bottom:16px}
+#title:focus,#prompt:focus{outline:none}
+#layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+#layout.single{display:block;max-width:690px}
+.panel{border:1px solid var(--line);border-radius:20px;background:white;min-width:0;padding:22px;box-shadow:0 5px 16px #26483c05}
+#diagram{background:var(--light);border-radius:14px;overflow:hidden}
+svg{display:block;max-height:266px;width:100%;font-family:inherit;font-weight:650}
+.caption{font-size:16px;color:var(--sub);margin-bottom:10px}
+#legend{font-size:16px;color:var(--sub);text-align:center;padding:6px 7px 12px}
+#adjust{margin-top:15px}
+#adjust .row{font-size:16px;font-weight:650}
+.range{display:grid;grid-template-columns:46px 1fr 46px;gap:12px;align-items:center;margin-top:7px}
+.range button{font-size:21px;padding:3px}
+input[type=range]{width:100%;accent-color:var(--green);padding:0;margin:0}
+.fr{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.1;font-weight:650;margin:0 .12em}
+.fr span{padding:0 .15em}
+.fr span:first-child{border-bottom:1.5px solid}
+#entry{display:flex;align-items:center;gap:9px}
+#entry button{flex:none}
+#answer{flex:1;width:0;font-size:21px;font-weight:650;min-height:50px}
+.primary{background:var(--green);color:white;border-color:var(--green);min-height:50px}
+.primary:hover{background:#004f43}
+#feedback:empty{display:none}
+#feedback{padding:12px 14px;background:#fff1e2;color:#853b17;border-radius:12px;margin-top:14px}
+#feedback.tip{background:#e9f5fb;color:#164960}
+#support{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#support button{font-size:15px}
+#record{display:grid;gap:4px}
+#record p{font-size:16px;border-left:3px solid var(--green);padding:5px 10px;margin:1px 0;background:var(--light);overflow-wrap:anywhere}
+#record:not(:empty){margin:10px 0}
+#finish{display:grid;gap:10px}
+#finish p{background:var(--sea);padding:12px;border-radius:10px}
+footer{align-items:flex-start;padding-block:18px 30px;font-size:16px}
+footer small{display:block;width:100%;color:var(--sub);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:770px){
+ header,main,footer{padding-inline:14px}header{padding-block:12px}header b{font-size:17px}
+ #layout{grid-template-columns:1fr;gap:12px}.panel{padding:15px}select{width:100%}
+ #title{margin-top:14px}.tabs{width:100%}.tabs button{flex:1;font-size:14px;padding:5px;min-height:44px}
+ svg{max-height:200px}.caption,#legend{font-size:15px}
+ #adjust{margin-top:9px}#problem{margin-bottom:10px}h2{font-size:20px}
+ #support button{padding:7px 10px}.range{gap:8px}
+}
+@media(max-width:365px){#entry button{padding-inline:9px}header,main,footer{padding-inline:10px}.panel{padding:12px}}
+@media print{body{background:white}header,footer,#adjust,#entry,#support,.tabs,#next,select,button{display:none!important}#layout{display:block}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><b>∑ MathExam · База</b><a id="back" href="../index.html">← К курсу</a></header>
+<main>
+ <div class="row">
+  <select id="topic" aria-label="Выбери один из десяти опытов"></select>
+  <nav class="tabs" aria-label="Варианты задачи">
+   <button data-mode="0">По шагам</button><button data-mode="1">Проба 1</button><button data-mode="2">Проба 2</button>
+  </nav>
+ </div>
+ <h1 id="title" tabindex="-1"></h1>
+ <p id="problem"></p>
+ <noscript>Для управления рисунком и проверки ответов включите JavaScript.</noscript>
+ <div id="layout">
+  <section class="panel" id="model" aria-label="Модель задачи">
+   <p class="caption" id="instruction"></p>
+   <div id="diagram"><div id="picture"></div><div id="legend"></div></div>
+   <div id="adjust">
+    <div class="row"><label id="knob" for="range"></label><output for="range" id="reading"></output></div>
+    <div class="range">
+     <button id="minus" aria-label="Уменьшить">−</button>
+     <input type="range" id="range">
+     <button id="plus" aria-label="Увеличить">+</button>
+    </div>
+   </div>
+  </section>
+  <section class="panel" aria-label="Проверка решения">
+   <div class="row"><span id="stage" class="eyebrow"></span><span id="mark" class="caption"></span></div>
+   <div id="record"></div>
+   <h2 id="prompt" tabindex="-1"></h2>
+   <form id="form" novalidate>
+    <div id="entry"><input id="answer" aria-labelledby="prompt" placeholder="Число" inputmode="text" maxlength="36" autocomplete="off">
+     <button class="primary" type="submit">Проверить</button></div>
+    <div id="feedback" role="status"></div>
+    <div id="support"><button type="button" id="hint">Подсказка</button><button type="button" id="show" hidden>Показать расчёт</button></div>
+   </form>
+   <div id="finish" hidden><p id="result"></p><button id="next" class="primary"></button><button id="retry">Пройти этот вариант заново</button></div>
+  </section>
+ </div>
+</main>
+<footer><a id="lesson" href="../index.html">Вернуться к заданию</a><a id="other" href="#3">Следующий опыт →</a><small id="saved">Пробы сохраняются отдельно в этом браузере. Они не влияют на оценку в курсе.</small></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const hue='#00745f',ink='#153e48',aqua='#a1ddc6',amber='#c35522',pale='#dae8e3';
+const fmt=n=>String(n).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="math" aria-label="${a} делить на ${b}"><span>${a}</span><span>${b}</span></span>`;
+const seq=(n,fn)=>Array.from({length:n},(_,k)=>fn(k)).join('');
+const txt=(x,y,value,color=ink,size=16,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${color}">${value}</text>`;
+const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const line=(x1,y1,x2,y2,c=ink,w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+const svg=(content,label,height=188)=>`<svg viewBox="0 0 360 ${height}" role="img" aria-label="${label}">${content}</svg>`;
+const step=(q,a,how,why,wrong=[])=>({q,a,how,why,wrong:wrong.filter(([x])=>x!==a)});
+const lab=(title,problem,steps,range,draw,staticChart)=>({title,problem,steps,range,draw,staticChart});
+const topics={
+ 1:['Места в автобусе','practice-change','practice-transport',i=>{
+  const [children,adults,capacity]=[[43,4,12],[57,6,14],[49,5,18]][i];
+  const all=children+adults,full=Math.floor(all/capacity),rest=all%capacity,need=Math.ceil(all/capacity);
+  return lab('Всем ли хватит мест?',`На экскурсию едут ${children} ${children===43?'ребёнка':'детей'} и ${adults} взрослых. В автобусе ${capacity} пассажирских мест. Сколько автобусов нужно как минимум?`,[
+   step('Сколько всего пассажиров?',all,`${children} + ${adults} = ${all}.`,'Отдельное место нужно и ребёнку, и взрослому.',[[children,'Ты посчитал только детей. Прибавь взрослых.']]),
+   step('Сколько автобусов можно заполнить целиком?',full,`${full} · ${capacity} = ${all-rest}. Столько мест занято в полных автобусах.`,'Увеличивай число автобусов, пока каждый из них заполнен.'),
+   step('Сколько пассажиров осталось после заполнения этих автобусов?',rest,`${all} − ${full} · ${capacity} = ${rest}.`,'Вычти число занятых мест из числа пассажиров.'),
+   step('Сколько всего автобусов нужно как минимум?',need,rest?`К полным автобусам добавим ещё один. Итого ${full} + 1 = ${need}.`:`Все пассажиры разместились ровно в ${need} автобусах.`,'Сравни число пассажиров и число мест.',[[full,'В полные автобусы сели не все. Для остальных тоже нужен автобус.'],[full+1,'Проверь остаток. Если он равен нулю, ещё один автобус не нужен.']])
+  ],['Число автобусов',1,6,1,2,'Добавляй по автобусу. Цветная точка означает занятое место.',need],
+  n=>[svg(seq(6,k=>{
+   const y=10+30*k;
+   return rect(21,y,317,22,k<n?'#cdebe1':'#e9f1ed',7)+dot(52,y+23,4,k<n?ink:pale)+dot(302,y+23,4,k<n?ink:pale)+
+    txt(34,y+16,k+1,k<n?ink:'#627f76',14)+seq(capacity,j=>dot(57+j*258/(capacity-1),y+11,6,k>=n?'#f9fcfa':k*capacity+j<all?hue:'#fff'));
+  }),`${n} автобусов, занято мест ${Math.min(n*capacity,all)}`,200),
+  n*capacity<all?`Ждут посадки ещё ${all-n*capacity} чел.`:`Все сели. Свободных мест — ${n*capacity-all}.`]);
+ }],
+ 3:['Дни на диаграмме','data','practice-interval-data',i=>{
+  const [counts,a,b]=[[[8,5,10,7,6,12,4],2,5],[[9,3,6,8,11,7,5],3,6],[[5,7,8,4,9,10,11],2,6]][i];
+  const span=counts.slice(a-1,b),sum=span.reduce((s,x)=>s+x),days=b-a+1;
+  const chart=end=>svg(seq(4,j=>line(18,151-39*j,341,151-39*j,pale,1))+seq(7,j=>{
+   const x=22+j*46,v=counts[j],h=9.5*v;
+   return rect(x,151-h,37,h,end===0||j+1>=a&&j+1<=end?hue:'#b4cec6',4)+txt(x+18,144-h,v)+txt(x+18,175,j+1);
+  }),`Продажи по дням с первого по седьмой — ${counts.join(', ')}`);
+  return lab('Где заканчивается период?',`Столбики показывают, сколько билетов продали за каждый из семи дней. Сколько билетов продали с ${a}-го по ${b}-й день включительно?`,[
+   step('Сколько дней нужно учесть?',days,`${b} − ${a} + 1 = ${days}.`,'Посчитай дни вместе с обеими границами.',[[b-a,'Это число промежутков. Первый день тоже входит в сумму.']]),
+   step('Сколько билетов продано за первый день выбранного периода?',span[0],`В день №${a} продали ${span[0]} шт.`,'Начни со столбика над номером первого нужного дня.',[[a,'Внизу указан номер дня. Количество билетов написано над столбиком.']]),
+   step('Сколько билетов продано за весь указанный период?',sum,`${span.join(' + ')} = ${sum}.`,'Сложи числа над выбранными столбиками.',[[sum-span.at(-1),'Пропущен последний день. Слово «включительно» относится и к нему.'],[sum-span[0],'Проверь, включён ли в сумму первый день периода.']])
+  ],['Последний день',a,7,1,a,`Выдели период, начиная с ${a}-го дня. Под столбиками указаны номера дней.`,b],
+  n=>[chart(n),`В выборке — ${Array.from({length:n-a+1},(_,k)=>a+k).join(', ')}.`],
+  [chart(0),'Под столбиками — номера дней.']);
+ }],
+ 5:['Выбор билета','probability','practice-probability-opposite',i=>{
+  const [total,wins]=[[20,3],[25,6],[10,4]][i],empty=total-wins,p=empty/total;
+  return lab('Выигрыш или пустой билет?',`В коробке ${total} билетов, из них выигрышных — ${wins}. Все билеты выбирают с одинаковой вероятностью. Какова вероятность вытащить билет без выигрыша?`,[
+   step('Сколько билетов без выигрыша?',empty,`${total} − ${wins} = ${empty}.`,'Раздели всю коробку на две группы.',[[wins,'Это выигрышные билеты. Нужна другая группа.']]),
+   step('Сколько всего равновозможных исходов?',total,`Всего в коробке ${total} билетов.`,'Каждый билет соответствует одному исходу. Учти обе группы.'),
+   step('Какова вероятность получить пустой билет?',p,`${fr(empty,total)} = ${fmt(p)}.`,'Раздели число пустых билетов на число всех билетов.',[[wins/total,'Ты нашёл вероятность выигрыша. Вычти её из единицы.'],[100*p,'Это процент. В ответ запиши вероятность от 0 до 1.']])
+  ],['Номер билета',1,total,1,1,'Передвинь рамку. У всех билетов одинаковые шансы попасть тебе в руки.',wins+1],
+  n=>[svg(seq(total,j=>{
+   const x=20+j%5*66,y=7+Math.floor(j/5)*35;
+   return (j+1===n?rect(x-3,y-3,61,33,ink,7):'')+rect(x,y,55,27,j<wins?'#ffc695':aqua,5)+txt(x+27,y+19,(j<wins?'★ ':'')+(j+1));
+  }),`Билеты 1–${wins} выигрышные. Остальные пустые.`,Math.ceil(total/5)*35+10),
+   `★ — выигрыш. Билет №${n} ${n<=wins?'с выигрышем.':'без выигрыша.'}`]);
+ }],
+ 6:['Два тарифа','choice','practice-rental',i=>{
+  const [t,f,a,b]=[[12,70,5,12],[6,60,6,12],[18,80,4,10]][i];
+  const ride=t*a,A=f+ride,B=b*t,cost=Math.min(A,B),scale=297/Math.max(f+20*a,b*20);
+  return lab('Какой тариф дешевле?',`Самокат нужен на ${t} мин. Тариф А — ${f} ₽ за старт и ${a} ₽ за минуту. Тариф Б — ${b} ₽ за минуту без платы за старт. Сколько рублей стоит самая дешёвая поездка?`,[
+   step('Сколько рублей стоят минуты по тарифу А без платы за старт?',ride,`${a} · ${t} = ${ride} ₽.`,'Умножь стоимость минуты на время.'),
+   step('Сколько рублей стоит вся поездка по тарифу А?',A,`${f} + ${ride} = ${A} ₽.`,'Старт оплачивается один раз.',[[ride,'Ты учёл только минуты. Прибавь стоимость старта.']]),
+   step('А по тарифу Б?',B,`${b} · ${t} = ${B} ₽.`,'На этом тарифе за старт не платят.'),
+   step('Сколько рублей заплатим по более выгодному тарифу?',cost,`Тариф ${A<B?'А':'Б'} дешевле. Ответ — ${cost} ₽.`,'Сравни итоговые суммы.',[[Math.abs(A-B),'Это разница в цене. Нужна полная стоимость поездки.'],[ride,'Сравни итоговые цены с учётом старта.']])
+  ],['Минуты',1,20,1,5,'Меняй время поездки. Сравни длины полос при том времени, которое дано в задаче.',t],
+  n=>[svg(txt(22,26,'А',ink,18,'start')+rect(22,35,f*scale,29,'#ffc695')+rect(22+f*scale,35,a*n*scale,29,hue)+txt(22,100,'Б',ink,18,'start')+rect(22,109,b*n*scale,29,hue)+txt(333,26,(f+a*n)+' ₽',ink,17,'end')+txt(333,100,b*n+' ₽',ink,17,'end'),
+   `При ${n} минутах тариф А обойдётся в ${f+a*n}, Б — в ${b*n} руб.`,156),'Персиковый отрезок — старт. Зелёный — оплата минут.']);
+ }],
+ 7:['Изменение за час','practice-graph-match','practice-graph-slope',i=>{
+  const [x0,x1,y0,y1]=[[1,5,14,6],[2,6,5,17],[3,5,15,9]][i],dy=y1-y0,dt=x1-x0,k=dy/dt;
+  const plot=t=>{
+   const x=s=>48+48*s,y=v=>160-7*v;
+   return svg(seq(5,j=>line(42,y(5*j),344,y(5*j),pale,1)+txt(22,y(j*5)+5,5*j,ink,14))+
+    seq(7,j=>line(x(j),17,x(j),160,pale,1)+txt(x(j),180,j,ink,14))+
+    line(x(x0),y(y0),x(x1),y(y1),hue,4)+
+    dot(x(x0),y(y0),5,hue)+dot(x(x1),y(y1),5,hue)+
+    txt(x(x0)-17,y(y0)-9,y0)+txt(x(x1)-15,y(y1)-10,y1)+
+    (t===null?'':dot(x(t),y(y0+(t-x0)*k),7,amber)),
+    `В ${x0} ч температура ${y0} градусов, в ${x1} ч — ${y1}. По горизонтали — часы.`);
+  };
+  return lab('Изменение за один час',`С ${x0}:00 до ${x1}:00 температура менялась равномерно. Найди угловой коэффициент графика температуры как функции времени. Время измеряется в часах, температура в °C.`,[
+   step('Какова разность конечной и начальной температур в °C?',dy,`${y1} − ${y0} = ${fmt(dy)} °C.`,'Из последнего значения вычти первое.',[[-dy,'Вычитай в порядке «конец минус начало».']]),
+   step('Сколько часов прошло?',dt,`${x1} − ${x0} = ${dt} ч.`,'Считай промежутки между отметками часов.',[[dt+1,'Это число отметок. Между двумя соседними отметками проходит один час.']]),
+   step('Чему равно изменение за один час с учётом знака?',k,`k = ${fr(fmt(dy),dt)} = ${fmt(k)}.`,'Раздели изменение температуры на затраченное время.',[[-k,'Посмотри, идёт ли линия вверх или вниз при движении вправо.'],[dy,'Это изменение за всё время. Нужен один час.']])
+  ],['Время, ч',x0,x1,1,x0,'Сдвигай точку по одному часу. Следи за тем, как меняется температура.',x1],
+  n=>[plot(n),`В ${n}:00 температура ${y0+(n-x0)*k} °C.`],
+  [plot(null),'Время — по горизонтали. Температура — по вертикали.']);
+ }],
+ 11:['Вытеснение воды','practice-pour','practice-displacement',i=>{
+  const [area,h,end]=[[30,6,10],[45,4,8],[25,7,13]][i],delta=end-h;
+  return lab('Сколько места занял груз?',`Площадь дна вертикального цилиндрического сосуда равна ${area} см². Цилиндрический груз полностью погрузили в воду. Уровень поднялся с ${h} до ${end} см. Вода не выливалась. Найди объём груза в см³.`,[
+   step('На сколько сантиметров поднялась вода?',delta,`${end} − ${h} = ${delta} см.`,'Сравни две отметки уровня воды.',[[end,'Это новый уровень. Вычти начальную высоту.']]),
+   step('Сколько см³ приходится на слой высотой 1 см?',area,`${area} · 1 = ${area} см³.`,'Площадь каждого горизонтального слоя одинакова и равна площади дна.'),
+   step('Каков объём груза в см³?',area*delta,`${area} · ${delta} = ${area*delta} см³.`,'Объём груза равен объёму вытесненной воды.',[[area*end,'Это объём под новым уровнем, включая всю воду. Вычти первоначальный объём.'],[area*h,'Это объём воды до погружения. Он не изменился.']])
+  ],['Погружено, %',0,100,25,0,'Опускай груз в воду. Штриховая линия отмечает начальный уровень.',100],
+  n=>{
+   const level=h+delta*n/100,Y=v=>164-v*8.2;
+   // In side view the load has 0.8 of the vessel diameter and 0.64 of its area.
+   const length=delta/0.64;
+   const bottom=level-length*n/100;
+   const load=rect(226.9,Y(bottom+length),71.2,8.2*length,amber);
+   const vessel=(x,v)=>rect(x,Y(v),89,v*8.2,'#add7e9')+
+    `<path d="M${x} 15V164h89V15" stroke="${ink}" stroke-width="2" fill="none" stroke-linejoin="round"/>`+
+    line(x,Y(v),x+89,Y(v),hue,2)+txt(x+45,185,fmt(v)+' см');
+   return [svg(vessel(26,h)+vessel(218,level)+load+
+    line(217,Y(level),308,Y(level),'#005082',2.5)+
+    `<path d="M211 ${Y(h)}h103" stroke-dasharray="5 4" stroke="${ink}" stroke-width="1.6"/>`+
+    txt(167,88,'→',ink,26)+txt(167,117,n+'%',ink,15)+
+    seq(3,j=>line(309,Y(h+delta*j/2),318,Y(h+delta*j/2),ink,1.5)+txt(338,Y(h+delta*j/2)+5,fmt(h+delta*j/2),ink,14)),
+    `Уровень до погружения ${h} см, при погружении на ${n}% объёма — ${fmt(level)} см.`,198),
+    'Слева — вода без груза. Справа — сосуд с оранжевым грузом.'];
+  });
+ }],
+ 14:['Деление на дробь','fractions','practice-fraction-divide',i=>{
+  const [a,b,c,d]=[[3,4,1,8],[5,6,1,12],[2,5,2,15]][i],units=a*d/b,pieces=units/c;
+  const val=fr(a,b),part=fr(c,d),metres=x=>`<span style="white-space:nowrap">${x} м</span>`;
+  return lab('Сколько раз уложится мерка?',`От ленты длиной ${metres(val)} отрезают куски по ${metres(part)}. Сколько таких кусков получится без остатка?`,[
+   step(`Сколько долей по ${metres(fr(1,d))} в ${metres(val)}?`,units,`${val} = ${fr(units,d)}.`,'Приведи первую дробь к знаменателю второй.',[[a,'При увеличении знаменателя в несколько раз числитель умножь на то же число.']]),
+   step(`Сколько долей по ${metres(fr(1,d))} приходится на один кусок?`,c,`В ${metres(part)} таких долей ровно ${c}.`,'Это числитель дроби, задающей длину куска.'),
+   step('Сколько кусков получится?',pieces,`${val} : ${part} = ${units} : ${c} = ${pieces}.`,'Число маленьких долей в ленте раздели на их число в одном куске.',[[units,'Посмотри, сколько маленьких долей нужно для одного куска.']])
+  ],['Число мерок',0,Math.floor(d/c),1,1,'Полная шкала — один метр. Укладывай мерки, пока обе цветные полосы не закончатся в одной точке.',pieces],
+  n=>{
+   const w=320/d;
+   return [svg(txt(20,25,'Лента',ink,17,'start')+rect(20,35,320,32,pale)+rect(20,35,w*units,32,hue)+
+    seq(d-1,j=>line(20+w*(j+1),35,20+w*(j+1),67,'white',1.5))+
+    txt(20,104,'Мерки',ink,17,'start')+rect(20,114,320,32,pale)+seq(n,j=>rect(20+j*w*c,114,w*c-2,32,'#ef995e',3))+
+    `<path d="M${20+w*units} 31V151" stroke="${ink}" stroke-dasharray="4 3" stroke-width="2"/>`+
+    txt(20,169,0)+txt(340,169,'1 м',ink,16,'end'),`Длина ленты — ${units} долей. Выложено мерками — ${n*c} таких долей.`,181),
+    n*c===units?'Обе длины равны.':n*c<units?'Осталась часть ленты.':'Последняя мерка вышла за край.'];
+  });
+ }],
+ 15:['Восстановить целое','percent','practice-percent-reverse',i=>{
+  const [rate,left]=[[20,480],[30,630],[40,720]][i],part=100-rate,one=left/part;
+  return lab('Сколько было вначале?',`За день в магазине продали ${rate}% запаса тетрадей. Осталось ${left} тетрадей. Сколько тетрадей было утром, если новых не завозили?`,[
+   step('Сколько процентов запаса осталось?',part,`100% − ${rate}% = ${part}%.`,'Утренний запас — все 100%. Убери проданную часть.',[[rate,'Это доля проданных тетрадей. Число в условии относится к оставшимся.']]),
+   step('Сколько тетрадей в одном проценте начального запаса?',one,`${left} : ${part} = ${one}.`,'Раздели остаток в штуках на число процентов, которому он соответствует.',[[left/100,'Остаток составляет только часть от 100%.']]),
+   step('Сколько тетрадей было утром?',one*100,`${one} · 100 = ${one*100}.`,'В полном запасе сто таких частей.',[[left*(100+rate)/100,'Добавлять процент от остатка нельзя. За 100% взят утренний запас.']])
+  ],['Продано, %',0,100,10,0,'Убери с полки проданные тетради. Каждый блок — десятая часть утреннего запаса.',rate],
+  n=>[svg(txt(18,24,'Весь запас утром',ink,16,'start')+txt(340,24,'100%',ink,16,'end')+
+   seq(10,j=>rect(18+32.5*j,35,29.5,76,j<10-n/10?hue:pale,5)+rect(21+32.5*j,44,23,10,'white',1))+
+   line(12,114,347,114,ink,5)+txt(180,148,`Осталось блоков — ${10-n/10}`),`Осталось ${10-n/10} блоков по 10%.`,163),
+  n===rate?`Зелёные блоки вместе — ${left} шт.`:'Установи долю проданных тетрадей по условию.']);
+ }],
+ 20:['Вода и соль','motion','practice-mixture-water',i=>{
+  const [mass,p,q]=[[300,20,12],[400,15,6],[500,24,16]][i];
+  const salt=mass*p/100,total=salt*100/q,added=total-mass;
+  return lab('Что остаётся неизменным?',`В ${mass} г раствора содержится ${p}% соли. Сколько граммов чистой воды надо добавить, чтобы получить раствор с ${q}% соли?`,[
+   step('Сколько граммов соли вначале?',salt,`${mass} · ${p} : 100 = ${salt} г.`,'Найди долю соли в исходной массе.',[[mass*q/100,'В начале концентрация выше. Возьми исходный процент.']]),
+   step('Сколько граммов соли будет после добавления воды?',salt,'С чистой водой соль не добавляется. Масса соли та же.','Меняется масса раствора, но вся соль остаётся в нём.'),
+   step('Какой должна стать масса раствора в граммах?',total,`${salt} · 100 : ${q} = ${total} г.`,`Теперь соль составляет ${q}% от новой массы.`),
+   step('Сколько граммов воды добавили?',added,`${total} − ${mass} = ${added} г.`,'Вычти исходную массу раствора из новой.',[[total,'Это весь раствор. Нужна только добавленная вода.'],[total-salt,'Это вся вода, включая воду в исходном растворе.']])
+  ],['Добавили воды, г',0,800,50,50,'Доливай воду. Тёмная полоса показывает массу соли, голубая — массу воды.',added],
+  n=>{
+   const w=313/(mass+800),pct=100*salt/(mass+n),rounded=+pct.toFixed(2);
+   const bar=(y,v)=>rect(23,y,313,25,'#e2edee',4)+rect(23,y,v*w,25,'#98cee5')+rect(23,y,salt*w,25,hue);
+   return [svg(txt(23,27,'Было',ink,16,'start')+txt(336,27,mass+' г',ink,16,'end')+bar(37,mass)+txt(23,101,'Стало',ink,16,'start')+txt(336,101,mass+n+' г',ink,16,'end')+bar(111,mass+n),`Масса раствора увеличилась на ${n} г. Масса соли постоянна.`,155),
+    `Содержание соли ${rounded===pct?'':'≈ '}${fmt(rounded)}%.`];
+  });
+ }],
+ 21:['Баллы за ответы','practice-integer-budget','practice-integer-budget',i=>{
+  const [questions,gain,loss,errors]=[[12,5,2,3],[16,4,1,5],[15,3,2,6]][i],maximum=questions*gain,drop=gain+loss,score=maximum-drop*errors;
+  return lab('Сколько стоит одна ошибка?',`В викторине ${questions} вопросов. За верный ответ дают ${gain} балл${gain===5?'ов':'а'}, за ошибку снимают ${loss===1?'один балл':'два балла'}. Участник ответил на все вопросы и набрал ${score} баллов. Сколько ошибок он сделал?`,[
+   step('Сколько баллов можно было получить без ошибок?',maximum,`${questions} · ${gain} = ${maximum}.`,'Представь, что все ответы правильные.'),
+   step('На сколько уменьшается итог при замене одного верного ответа неверным?',drop,`Вместо +${gain} получаем −${loss}. Потеря равна ${gain} + ${loss} = ${drop}.`,'Штраф добавляется к потере награды.',[[loss,'Это только штраф. Ещё исчезнет награда за верный ответ.'],[gain,'Участник теряет награду и получает штраф.']]),
+   step('Сколько баллов потеряно по сравнению с максимумом?',maximum-score,`${maximum} − ${score} = ${maximum-score}.`,'Сравни лучший результат и результат участника.'),
+   step('Сколько было ошибок?',errors,`${maximum-score} : ${drop} = ${errors}.`,'Раздели общую потерю на потерю от одной ошибки.',[[questions-errors,'Это число верных ответов. Нужны неверные.']])
+  ],['Ошибки',0,questions,1,0,'Замени один верный ответ ошибкой. Затем ещё один. Следи за общим счётом.',errors],
+  n=>[svg(seq(questions,j=>{
+   const x=13+j%8*42,y=15+Math.floor(j/8)*45,bad=j<n;
+   return rect(x,y,38,37,bad?'#ffdbc2':aqua,6)+txt(x+19,y+25,bad?'−'+loss:'+'+gain,bad?'#913910':ink);
+  })+txt(180,142,'Сумма баллов — '+fmt(maximum-drop*n),ink,18),`При числе ошибок ${n} сумма баллов равна ${fmt(maximum-drop*n)}.`,163),
+  'Одна карточка соответствует одному вопросу.']);
+ }]
+};
+const ids=Object.keys(topics);
+const from=new URLSearchParams(location.search).get('from');
+const offline=location.protocol==='file:';
+const cache=new Map();
+let id,mode,item,key,state,independent;
+function read(name){
+ if(cache.has(name))return cache.get(name);
+ try{return JSON.parse(localStorage.getItem(name));}
+ catch{return null;}
+}
+function save(){
+ cache.set(key,state);
+ cache.set(keyBase(),mode);
+ try{
+  localStorage.setItem(key,JSON.stringify(state));
+  localStorage.setItem(keyBase(),String(mode));
+ }catch{
+  $('saved').textContent='Сохранение на устройстве недоступно. Пробы останутся в этой вкладке до перезагрузки.';
+ }
+}
+function keyBase(){return 'mathexam.ege-baza.experiments.v1.'+id;}
+function restore(previous){
+ const [,min,max,inc,start]=item.range;
+ const valid=previous&&typeof previous==='object'&&!Array.isArray(previous);
+ const p=valid?previous:{};
+ const guided=mode===0||p.guided===true;
+ const current=Number.isInteger(p.current)&&p.current>=0&&p.current<=(guided?item.steps.length:1)?p.current:0;
+ const slider=Number.isInteger(p.slider)&&p.slider>=min&&p.slider<=max&&(p.slider-min)%inc===0?p.slider:start;
+ return {guided,current,slider,repeated:p.repeated===true,draft:typeof p.draft==='string'?p.draft.slice(0,36):'',misses:Number.isSafeInteger(p.misses)&&p.misses>0?p.misses:0};
+}
+// Only finite decimal answers or ratios of integers. Compare exactly, including equivalent fractions.
+function parseNumber(raw){
+ const s=raw.trim().replaceAll('−','-').replace(',','.');
+ if(!s||s.length>36)return null;
+ const pair=s.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+ if(pair){
+  const den=BigInt(pair[2]);
+  return den?[BigInt(pair[1]),den]:null;
+ }
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return null;
+ const digits=(s.split('.')[1]||'').length;
+ return [BigInt(s.replace('.','')),10n**BigInt(digits)];
+}
+function equals(pair,x){
+ const [a,b]=parseNumber(String(x));
+ return pair[0]*b===a*pair[1];
+}
+function showModel(){
+ const unassisted=independent&&!state.current;
+ $('model').hidden=unassisted&&!item.staticChart;
+ $('layout').classList.toggle('single',$('model').hidden);
+ $('adjust').hidden=unassisted;
+ $('instruction').hidden=unassisted;
+ const [label,min,max,inc,,intro]=item.range;
+ $('knob').textContent=label;
+ $('instruction').textContent=intro;
+ const slider=$('range');
+ slider.min=min;slider.max=max;slider.step=inc;slider.value=state.slider;
+ $('minus').disabled=state.slider===min;$('plus').disabled=state.slider===max;
+ $('reading').textContent=state.slider;
+ const [pic,legend]=unassisted?(item.staticChart||['','']):item.draw(state.slider);
+ $('picture').innerHTML=pic;
+ $('legend').textContent=legend;
+}
+function activeStep(){return independent?item.steps.at(-1):item.steps[state.current];}
+function feedback(content='',hint=false){
+ $('feedback').classList.toggle('tip',hint);
+ $('feedback').innerHTML=content;
+ $('show').hidden=!content||independent;
+}
+function render(focus=false){
+ const done=independent?state.current===1:state.current===item.steps.length;
+ $('form').hidden=done;$('finish').hidden=!done;
+ $('record').innerHTML=item.steps.slice(0,done?item.steps.length:state.current).map(s=>'<p>'+s.how+'</p>').join('');
+ $('stage').textContent=done?'Решение':independent?'Без подсказок':`Шаг ${state.current+1} из ${item.steps.length}`;
+ $('mark').textContent=mode&&!independent?'С разбором':state.repeated?'Повторение':'';
+ document.querySelectorAll('[data-mode]').forEach((button,n)=>{
+  const progress=n===mode?state:read(keyBase()+'.'+n);
+  const complete=progress?.current===(progress?.guided?item.steps.length:1);
+  const label=n?'Проба '+n:'По шагам';
+  button.textContent=label+(complete?' ✓':'');
+  button.setAttribute('aria-label',label+(complete?(progress.guided?' · разобрана':progress.repeated?' · повторена':' · решена без подсказок'):''));
+ });
+ $('prompt').innerHTML=done?'Ответ верный':independent?'Запиши ответ к задаче':activeStep().q;
+ $('answer').value=state.draft;
+ $('hint').textContent=independent?'Разобрать по шагам':'Подсказка';
+ $('result').textContent=independent?(state.repeated?'Ты повторил задачу без подсказок.':state.misses?'Получилось без подсказок после исправления.':'Получилось самостоятельно с первой попытки.'):'Теперь попробуй решить другую задачу без помощи.';
+ $('next').textContent=mode===2?'Следующий опыт →':'Решить пробу '+(mode+1)+' →';
+ if(done&&mode===2&&!independent)$('result').textContent='Задача разобрана. Можно вернуться к первой пробе или перейти к следующей теме.';
+ feedback();
+ showModel();
+ if(focus){
+  const p=$('prompt');
+  p.focus({preventScroll:true});
+  if(p.getBoundingClientRect().top<50||p.getBoundingClientRect().bottom>innerHeight-125)p.scrollIntoView({block:'center'});
+ }
+}
+function openMode(n,fresh=false,focus=false){
+ mode=n;
+ item=topics[id][3](mode);key=keyBase()+'.'+mode;
+ state=restore(fresh?null:read(key));
+ if(fresh)state.repeated=true;
+ independent=!state.guided;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.mode)===mode));
+ $('title').textContent=item.title;
+ $('problem').innerHTML=item.problem;
+ document.title='№'+id+' · '+topics[id][0]+' · ЕГЭ база · MathExam';
+ if(fresh||focus)save();
+ render();
+ if(focus)$('title').focus();
+}
+function navigate(){
+ const raw=location.hash.slice(1);
+ id=ids.includes(raw)?raw:'1';
+ const [,canonical,extra]=topics[id];
+ const start=from===canonical||from===extra?from:'';
+ const lesson=slug=>'../path/index.html?guide=steps#lesson='+slug;
+ $('back').href=offline?'Start.html#n'+id:start?lesson(start):'../../books/ege/base.html#n'+id;
+ $('back').textContent=(start&&!offline?'← К своей задаче №':'← К главе №')+id;
+ $('lesson').href=offline?'Start.html#practice-a-'+id:lesson(extra);
+ $('lesson').textContent=offline?'Проверить себя по книге · №'+id:'Ещё задача по теме · №'+id;
+ const next=ids[(ids.indexOf(id)+1)%ids.length];
+ $('other').href='#'+next;
+ $('other').textContent='№'+next+' · '+topics[next][0]+' →';
+ $('topic').value=id;
+ const previous=read(keyBase());
+ openMode([0,1,2].includes(previous)?previous:0);
+}
+$('topic').innerHTML=ids.map(n=>`<option value="${n}">№${n} · ${topics[n][0]}</option>`).join('');
+$('topic').onchange=e=>{location.hash=e.target.value;};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>openMode(Number(b.dataset.mode),false,true));
+$('range').oninput=()=>{state.slider=Number($('range').value);showModel();save();};
+$('minus').onclick=()=>{$('range').stepDown();$('range').oninput();};
+$('plus').onclick=()=>{$('range').stepUp();$('range').oninput();};
+$('answer').oninput=e=>{state.draft=e.target.value;save();};
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const got=parseNumber($('answer').value),s=activeStep();
+ if(!got){feedback('Введи одно число. Десятичную дробь запиши с запятой или точкой.');$('show').hidden=true;return;}
+ if(!equals(got,s.a)){
+  state.misses++;save();
+  if(independent)feedback('Ответ пока не подходит. Проверь вычисления или открой разбор. Тогда эта проба будет отмечена как решённая с помощью.');
+  else feedback(s.wrong.find(([x])=>equals(got,x))?.[1]||s.why);
+  return;
+ }
+ state.current++;state.draft='';
+ // The first view after success must show the answer's data, not a default trial position.
+ if(independent||state.current===item.steps.length)state.slider=item.range[6];
+ save();render(true);
+};
+$('hint').onclick=()=>{
+ if(independent){
+  state.guided=true;independent=false;state.draft='';save();render();
+  $('title').focus();
+  feedback('Для этой пробы включён разбор. Рассмотри модель и выполни первый шаг.',true);
+  $('show').hidden=true;
+ }else feedback(activeStep().why,true);
+};
+$('show').onclick=()=>{feedback(activeStep().how+' Теперь введи результат сам.',true);$('show').hidden=true;};
+$('next').onclick=()=>{if(mode===2)location.hash=$('other').hash;else openMode(mode+1,false,true);};
+$('retry').onclick=()=>openMode(mode,true,true);
+window.addEventListener('hashchange',()=>{navigate();window.scrollTo(0,0);$('title').focus({preventScroll:true});});
+navigate();
+</script>
+</body>
+</html>

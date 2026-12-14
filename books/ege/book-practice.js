@@ -945,7 +945,7 @@
     const book=chapter.querySelector('a[data-book]').cloneNode(true);
     const lesson=chapter.querySelector('a.study').cloneNode(true);
     lesson.textContent='Урок №' + number;
-    const course = chapter.querySelector('a.study ~ a[href^="/ege-"]');
+    const course = chapter.querySelector('a.study ~ a[href^="/ege-"]:not(.book-extra-step)');
     if (course && !lesson.getAttribute('href').startsWith('/')) {
       const link = course.cloneNode(true);
       link.textContent = 'Продолжить в полном курсе';
@@ -964,6 +964,8 @@
     own.href='my-book.html#' + (pro ? 'p' : 'b') + leaf;
     own.target='_blank';own.rel='noopener noreferrer';
     nav.append(own,book,lesson);
+    const extraStep=chapter.querySelector('a.book-extra-step');
+    if (extraStep) nav.append(extraStep.cloneNode(true));
     const lab = chapter.querySelector('a.lab-link');
     if (lab) nav.append(lab.cloneNode(true));
     const extraTask = chapter.querySelector('a.second-try');
