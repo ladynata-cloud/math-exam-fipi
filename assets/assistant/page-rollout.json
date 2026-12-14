@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "04eabea1d105d8bacd9bbe338914901a504391df3b7d0acf057934c8ae623005",
-      "afterSha256": "e053117cb4c734a7d7f1f0dcd14fae05ff41e2e4b92854f5bde755a2be3d2bf7",
+      "beforeSha256": "c4965dee8156c29ea51560383ab03305d3fcb29222473b25a11ef4929feb2dd2",
+      "afterSha256": "84a6c88efbc9e8f9fe84724619a3571e861ebea731220e88769a6c114fce1413",
       "placement": "before-head-close",
-      "sourceSha": "336ebdf005d0b93ba279c18dddbdc0934ba17c4b"
+      "sourceSha": "cb43a9e7274a88525aaf193ba8d37dfa85fadfda"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -8545,6 +8545,21 @@
         "placement": "before-head-close"
       },
       "reason": "Add bounds, counterexamples and constructive checks in the profile 19 workshop.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "336ebdf005d0b93ba279c18dddbdc0934ba17c4b",
+      "sourceBaseSha": "cb43a9e7274a88525aaf193ba8d37dfa85fadfda",
+      "task": "docs/tasks/PROFILE19_PROOF_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "04eabea1d105d8bacd9bbe338914901a504391df3b7d0acf057934c8ae623005",
+        "afterSha256": "e053117cb4c734a7d7f1f0dcd14fae05ff41e2e4b92854f5bde755a2be3d2bf7",
+        "placement": "before-head-close"
+      },
+      "reason": "Add proof practice and four interactive investigations inside the existing profile 19 workshop.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],

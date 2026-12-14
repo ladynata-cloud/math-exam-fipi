@@ -60,7 +60,7 @@ function catalogue(el,a,all,group){
  const starter=bank.filter(t=>t.level===1&&!mixed(t));
  const entry=starter.find(t=>!finished(t))||bank.find(t=>!finished(t))||starter[0];
  const due=bank.filter(t=>flags(t).some(s=>s.complete&&s.at&&Date.now()-s.at>259200000)&&!a.read(key(t,true))?.complete);
- el.innerHTML='<div class="path">'+menu()+link('#work19/explore/D1','Попробовать со стопками')+'</div>'+
+ el.innerHTML='<div class="path">'+menu()+link('#work19/explore/D1','Попробовать со стопками')+(root.Profile19Proof?link('#work19/proof','Как обосновать ответ?'):'')+'</div>'+
  '<section class="hero"><div><small>№19 · '+bank.length+' новых задач</small><h1>Оценка + пример</h1><p>36 задач на максимум и минимум. Ещё 12 — на проверку утверждений и построения.</p></div>'+
  link(addr(current||entry,!!current&&last.blind),current?'Продолжить '+label(current,a):'Начать с разминки',true)+'</section>'+
  '<div class="line">'+link(addr(choose(pick.length?pick:bank),true),'Задача без названия метода')+
@@ -124,7 +124,7 @@ function lesson(el,t,a,blind){
  const pickPage=origin(t)?base+'/old':base;
  const number=label(t,a);
  const bound=mixed(t)?'Как обосновать ответ?':t.dir==='max'?'Почему больше нельзя?':t.dir==='min'?'Почему меньше нельзя?':'Почему границу нельзя улучшить?';
- const wasHelp=!!a.read(key(t,!blind))?.help;
+ const wasHelp=!!a.read(key(t,!blind))?.help||!!a.read('proof.help.'+(origin(t)?a.tasks.indexOf(t.source)+1:a.tasks.length+bank.indexOf(t)+1));
  const self=blind?'Самостоятельно':'С опорой по запросу';
  el.innerHTML='<div class="path">'+link(pickPage,'← Подборка')+back+'</div>'+
  '<div class="x-head"><div><p class="crumb">ЕГЭ 19 · задача '+number+' · '+self+'</p><h1>'+esc(t.title)+'</h1></div><div class="line">'+
@@ -334,7 +334,8 @@ function lesson(el,t,a,blind){
    (!blind?'<b>Шаги · '+doneSteps+' из '+t.steps.length+'</b>':'')+'</div>'+
    (allDone?'<p class="ok">'+help+'. Ответы и пример проверены. '+(mixed(t)?'Объясни, почему твой пример решает вопрос.':'Отдельно сверь общий довод. Даже верный пример доказывает только достижимость.')+'</p>':'')+
    '<div class="line">'+(!blind||allDone?btn('compare','Сверить полное решение','quiet'):'')+
-   (follow?link(addr(follow,true),'Другая задача этой темы'):'')+link(addr(next,true),'Задача без названия метода →',allDone)+'</div><div data-full></div>';
+   (follow?link(addr(follow,true),'Другая задача этой темы'):'')+link(addr(next,true),'Задача без названия метода →',allDone)+'</div><div data-full></div>'+
+   (root.Profile19Proof?.action(origin(t)?a.tasks.indexOf(t.source)+1:a.tasks.length+bank.indexOf(t)+1,'more'+t.id+(blind?'s':''))||'');
   const compare=q('[data-b="compare"]');
   if(compare)compare.onclick=()=>{
    mark();r.solution=true;save();
