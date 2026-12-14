@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+  "baseSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "2c11414606cad87bfd930c9a287955e3a08e136ea247d97eb847502924e6e4a0",
-      "afterSha256": "d0a58ed64ac33f234435d82170d983b6e9e54438b24d40e04991e8cf10633648",
+      "beforeSha256": "aff9221f33d22b3d54a122b675f78e288c837da96778a9c666d5d7b1c2f57347",
+      "afterSha256": "e22be7393f1d03b47243c6ee297e69ed97cced998e48d22138362bacf4497f76",
       "placement": "before-head-close",
-      "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -240,8 +240,8 @@
       "sourceSha": "0b1001d3510c76373adec07ca7b322ec22b4ad55"
     },
     "credit-payment-table-trainer.html": {
-      "beforeSha256": "84b0292aa95afb32b5e4416a9a0b0e5d65a18301d0721414a7f8147d3a8910a8",
-      "afterSha256": "a31f44818997547484c53e13802d255179599e67c6564ed0e158764e87e05ffc",
+      "beforeSha256": "321684a8622747f39ac9932d95bf898d498ac0a3af9e18afc9ef91b93352aa5b",
+      "afterSha256": "ae26644055797e4ec03c05f35827cb9073223c7f7853e4975bae9a51c21fa40c",
       "placement": "before-head-close"
     },
     "ege-baza/algebra/index.html": {
@@ -261,9 +261,9 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "52efe9acd95ae805ddf865f4bbebe77fe29ea35cd8c890b19c8e3c47273d2b51",
-      "afterSha256": "205c9b758e17bf7509ffe76ae8651a6383a0d06dcff5654a52832c7959619726",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "beforeSha256": "3edc6d6a4a708702719367c06f7aec3681004aa900852ec415f164765437788a",
+      "afterSha256": "5d30d764910904bf924285bb048cd90d7640dea23657f9c25323a2e6caf33ef4",
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -388,10 +388,10 @@
       "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/finance.html": {
-      "beforeSha256": "1584740c1ca30a2084a5181482ef701b6a797db26e866b3f80366c8781495d05",
-      "afterSha256": "a02bc472364bccc8f89770ad280e98b1461452794ed3be33e22918517169c629",
+      "beforeSha256": "e454d48c227a68a863e56bb0ede5bb1819d14e1d9825c9bbeda657cdeba7d0df",
+      "afterSha256": "33b32c6727e62aeb93896e2dc2d642d8285d3852544a421a269fedc49f8fee71",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "ege-profil/trainers/functions-t1112.html": {
       "beforeSha256": "cd7ac2d0bacb833c614dede94fda649f88c863de790e5b9ccd07395968ad5272",
@@ -2426,8 +2426,8 @@
       "placement": "before-head-close"
     },
     "trainers/credit-differential-payment-trainer.html": {
-      "beforeSha256": "ee9c8d56da6119137b94a880132ec8ac8ed202a3129485b3f8fc929010b3c783",
-      "afterSha256": "9f91cb5e98f1301a72402846c307b48afe60709aa01dba827043db9efe28c40b",
+      "beforeSha256": "07eefa330ea58b5228662758c06fdc8ea4cab06b6a022490169715e38466477f",
+      "afterSha256": "e1b384b1b4bfdbf45b1b2fb9340425c6eae2c7dfc5819f31f33ab1c4d4b93cc1",
       "placement": "before-head-close"
     },
     "trainers/decimal-cash-trainer.html": {
@@ -2487,13 +2487,13 @@
       "placement": "before-head-close"
     },
     "trainers/ege-profile-task3-stereometry-catalog.html": {
-      "beforeSha256": "f837fe1fcff842e61d393984e98dafef16e5c830b3381048368ddb7083024c17",
-      "afterSha256": "b610d1c0eafb4e0451a48c0ae2bdcbdbd628c5fccfed459f0a627b0f0b73c800",
+      "beforeSha256": "a2051dad7bb7b31b5766bae1b0bf7d052c109d20e7203de354e1ca3035cc26cd",
+      "afterSha256": "ea7e6d416f4f0b428c2fb62244899479daf4c119da75c0a0aa9599d0b46e7665",
       "placement": "before-head-close"
     },
     "trainers/ege-profile-vectors-trainer.html": {
-      "beforeSha256": "98032a229cdd39a364b32df75ae182fe166e5e22428d29abaf2b5f9d437cc35a",
-      "afterSha256": "b308d1a71703ef17b56185f1ebe57f5993d1fbf660e6ee0ea85e7fc7955ef2b6",
+      "beforeSha256": "20642f30522b88cf63d5522d4ce1bf7931590b254d6e21ac100d4efbafe4e816",
+      "afterSha256": "52f4a923adb8f931078943a9e64ed38c58cdfa835559ece21fa49564bee0be16",
       "placement": "before-head-close"
     },
     "trainers/ege-profile/inequalities/index.html": {
@@ -2610,13 +2610,13 @@
       "placement": "before-head-close"
     },
     "trainers/linear-inequalities-basic.html": {
-      "beforeSha256": "d18be3beef417a1f8b7b8fe0450d375ab881be31101eb7e76ca3777f643d6edb",
-      "afterSha256": "7a84a34962c210da222584b3da17ff8b2322dc0091ce10614fdf745f493f0186",
+      "beforeSha256": "089c01cbdae71dae99757b3be08b460d5aaf3e03ed2a9796228d8538449fc49f",
+      "afterSha256": "27916abe069bff80a6be0a71acfcd66486eebf1a1e33c4cad8ed13d2febf73d5",
       "placement": "before-head-close"
     },
     "trainers/linear-inequalities-stepwise.html": {
-      "beforeSha256": "c5754aaf92f89c88f8911ae6b4dcf42bcf65106a1672c577a3e38e7c389a4744",
-      "afterSha256": "85f13e8ee37fb695e157b6c3e9fd26dea0e1968720ae32d1ef09a1a5e44f1254",
+      "beforeSha256": "597c672741db4d6d14d433836b9dbc466b0b7bc8bca6a7b73dabd6d416183b20",
+      "afterSha256": "75d805c1d86a61fde620fe0e104acbf20308c0749c0a2338136bc06b1e0a99c7",
       "placement": "before-head-close"
     },
     "trainers/linear-systems-trainer.html": {
@@ -2657,10 +2657,10 @@
       "placement": "before-head-close"
     },
     "trainers/negative-numbers-line.html": {
-      "beforeSha256": "9f6e1b27d299a8b3384c129d3a880fa3c123388ab9d6c6dfe9cd238fd4579fcf",
-      "afterSha256": "d9c2b242c31a37c5c756ffc9e3a13b8d3ca5834a36e95908f733c12809cdf0b7",
+      "beforeSha256": "9b05023839bfb6c21ee01400fb279d69df2e66149e688eabe7a3fb12c4fc2d34",
+      "afterSha256": "0d8fb8c89592baf77ed0ff0390879b025680107b16e75a3cb3b6508205d62555",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "trainers/negative-numbers.html": {
       "beforeSha256": "0df2d8616e5fca3e5262e5cf88275ba5b8a0ee373c74a3b541b4588da4d02de5",
@@ -2744,8 +2744,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/decimal-add-subtract.html": {
-      "beforeSha256": "1cc0d99d037d7ff964fc83afbc4477172f5b35a2413888608d57bc21071d6c57",
-      "afterSha256": "1fa6b89233b04c952201d24b1ec9ef68b4daeaefd35070337de7b0741bf8d683",
+      "beforeSha256": "baa80ece237083e30171f7c1a0f21b3cce9e273bc7b6a17dc12c2bf0e77ad36d",
+      "afterSha256": "f5b8685984822c34ef2334d2c7616246534882dbca5e424ed623d11a5dbea72d",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-common-denominator.html": {
@@ -3058,8 +3058,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/order-of-operations.html": {
-      "beforeSha256": "7dbfd0503876cab10783b421111b93a85d226f0c4fa9dc04c6e97053d0361bfd",
-      "afterSha256": "b9404d9dd8176bef43b7530111fc0ca624370b5b3bdbeb37e2aa7a86b16fe831",
+      "beforeSha256": "88b8a73ad2e00d1a6f226eb375d7ef290b0037ee1dc9530358d17486d3461606",
+      "afterSha256": "3e49f3c030ed785bb2c70ea4837c9d29f7956dd06a3b5f1b20b2ce9c9b68c78d",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/index.html": {
@@ -3114,10 +3114,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "5009dbb875e0dd2e150f04577dfed6256bf12a874b3957707c49799bf62ea38f",
-      "afterSha256": "0b7f35603c5c963598090a781ced4165d0b815ed6e9d44229728c0339900378d",
+      "beforeSha256": "a9ecadd9554f48389926b0d1e0cc95e52a6ea6d69e6061e9aca85bdfca71f0c4",
+      "afterSha256": "c6a71e9f66296009aa1dc74da9f4cf3c55afbac132ef06f3d37fb41004814ee6",
       "placement": "before-head-close",
-      "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -3213,8 +3213,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task8-powers-roots.html": {
-      "beforeSha256": "4496577b1c822eedb409bc1d2c6bdd453aa20c884b0f634e6a4c17517cf5cda0",
-      "afterSha256": "b453f4135d42423949321b7fd97c6242e92a902338a96e88bddcbb90bed8a45b",
+      "beforeSha256": "d5f523bd98dd5254d8b21867a5ccb9d05d31bfae5f9c45abd1694cb42e8f35a7",
+      "afterSha256": "5e3aa3774ff199fc590575f9d383dcd9ec6f89f1d607be73bfdc4fcad611071e",
       "placement": "before-head-close"
     },
     "trainers/oge-task9-equations.html": {
@@ -3286,8 +3286,8 @@
       "sourceSha": "ef5ef25b70e6632dce52c2f01d2e20245c3e5442"
     },
     "trainers/trainers/long-multiplication.html": {
-      "beforeSha256": "9e4c07bdb24a737f37ab90848de40268b347c886b7ec70fd74bbca2e64280a66",
-      "afterSha256": "a9830f0cf923272b7bdf7a71b7b19538170027cb2f9c10a66c65075541ce4083",
+      "beforeSha256": "401e2879d775fd2074adfbcff86e09505018c5db1970e21045e9614137f527e3",
+      "afterSha256": "959249a99d935f98159b882f98dff22f016fa6929545eaec93bf1ecb31852e19",
       "placement": "before-head-close"
     },
     "trainers/trenazher-mcko-linejka-progress.html": {
@@ -8561,6 +8561,54 @@
       },
       "reason": "Add proof practice and four interactive investigations inside the existing profile 19 workshop.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousBaseSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "task": "docs/tasks/LEARNING_STEPS_20261214.md",
+      "changedPaths": [
+        "books/index.html",
+        "ege-baza/path/index.html",
+        "ege-profil/trainers/finance.html",
+        "trainers/negative-numbers-line.html",
+        "trainers/oge-basics/decimal-add-subtract.html",
+        "trainers/oge-course/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "sourceBaseSha": "3bd199d9f6e80acd40f4c11771b2fd6c9f6af21f",
+      "task": "docs/tasks/LEARNING_STEPS_20261214.md",
+      "changedPaths": [
+        "trainers/ege-profile-vectors-trainer.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "3bd199d9f6e80acd40f4c11771b2fd6c9f6af21f",
+      "sourceBaseSha": "06626333a3861aa0af629b8a506121340387de00",
+      "task": "docs/tasks/LEARNING_STEPS_20261214.md",
+      "changedPaths": [
+        "credit-payment-table-trainer.html",
+        "trainers/credit-differential-payment-trainer.html",
+        "trainers/ege-profile-task3-stereometry-catalog.html",
+        "trainers/linear-inequalities-basic.html",
+        "trainers/linear-inequalities-stepwise.html",
+        "trainers/oge-basics/order-of-operations.html",
+        "trainers/oge-task8-powers-roots.html",
+        "trainers/trainers/long-multiplication.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "06626333a3861aa0af629b8a506121340387de00",
+      "sourceBaseSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
+      "task": "docs/tasks/LEARNING_STEPS_20261214.md",
+      "changedPaths": [
+        "trainers/linear-inequalities-stepwise.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [

@@ -330,7 +330,43 @@ D.F=F;
 D.task=function(id,seed=1){if(!factories[id])return oldTask(id,seed);let t=factories[id](Math.abs(Math.trunc(seed)));Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
  if(t.answerKind==='solutions'){const last=t.steps[t.steps.length-1];last.answerKind='solutions';last.solutions=t.solutions;}
  return t;};
-D.correct=function(t,value){let s=String(value??'').trim();if(t.answerKind==='solutions')return /^\d+$/.test(s)&&t.solutions.includes(s);if(t.answerKind==='match')return /^\d{4}$/.test(s)&&s===String(t.a??t.answer);if(t.answerKind==='multi')return /^\d+$/.test(s)&&new Set(s).size===s.length&&[...s].sort().join('')===[...String(t.a??t.answer)].sort().join('');if(typeof t.a==='string'){let x=D.parse(value),a=D.parse(t.a);return x!==null&&a!==null&&Math.abs(x-a)<1e-8*Math.max(1,Math.abs(a));}if(t.strict){const x=D.parse(value),a=t.a??t.answer;return x!==null&&Number.isFinite(a)&&Math.abs(x-a)<1e-8;}return oldCorrect(t,value);};
+
+// New arithmetic assignments opt in. An archived assignment must still accept its saved answers.
+function rationalParts(input){
+ const s=String(input??'').trim().replaceAll('−','-').replaceAll(',','.');
+ if(!s || s.length>80)return null;
+ const mixed=s.match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(mixed){
+  const [,sign,w,n,d]=mixed;
+  if(BigInt(n)>=BigInt(d))return null;
+  return [(sign==='-'?-1n:1n)*(BigInt(w)*BigInt(d)+BigInt(n)),BigInt(d)];
+ }
+ const parts=s.split('/');
+ if(parts.length>2)return null;
+ function decimal(token){
+  token=token.trim();
+  if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(token))return null;
+  return [BigInt(token.replace('.','')),10n**BigInt(token.split('.')[1]?.length||0)];
+ }
+ const a=decimal(parts[0]),b=decimal(parts[1]??'1');
+ if(!a || !b || b[0]===0n)return null;
+ return [a[0]*b[1],a[1]*b[0]];
+}
+D.rationalParts=rationalParts;
+function exactMatch(item,value){
+ const a=rationalParts(item.a),b=rationalParts(value);
+ if(!a||!b||a[0]*b[1]!==a[1]*b[0])return false;
+ if(item.form==='decimal')return !String(value).includes('/');
+ if(item.form==='reduced'){
+  if(!/^[+−-]?\d+(?:\s*\/\s*\d+)?$/.test(String(value).trim()))return false;
+  let n=b[0]<0n?-b[0]:b[0],d=b[1];
+  while(d){[n,d]=[d,n%d];}
+  return n===1n;
+ }
+ return true;
+}
+
+D.correct=function(t,value){if(t.exactValue)return exactMatch(t,value);let s=String(value??'').trim();if(t.answerKind==='solutions')return /^\d+$/.test(s)&&t.solutions.includes(s);if(t.answerKind==='match')return /^\d{4}$/.test(s)&&s===String(t.a??t.answer);if(t.answerKind==='multi')return /^\d+$/.test(s)&&new Set(s).size===s.length&&[...s].sort().join('')===[...String(t.a??t.answer)].sort().join('');if(typeof t.a==='string'){let x=D.parse(value),a=D.parse(t.a);return x!==null&&a!==null&&Math.abs(x-a)<1e-8*Math.max(1,Math.abs(a));}if(t.strict){const x=D.parse(value),a=t.a??t.answer;return x!==null&&Number.isFinite(a)&&Math.abs(x-a)<1e-8;}return oldCorrect(t,value);};
 const task21PracticeIds = catalog.filter(item => item.pos === 21 && item.trainingOnly).map(item => item.id);
 // The prior version validates every lesson ID. Keep the new practice rows in
 // the same save, outside its lesson list, so rollback can read the old work.

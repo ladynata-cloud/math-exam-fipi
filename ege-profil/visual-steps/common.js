@@ -4,6 +4,21 @@ function frac(top, bottom) {
   return '<span class="frac"><span>' + top + '</span><span>' + bottom + '</span></span>';
 }
 
+// Не склеиваем разряды, не округляем близкие ответы до машинного числа.
+function stepNumber(raw) {
+  const s = String(raw).trim().replace(/[−–—]/g,'-').replace(',','.')
+    .replace(/\s*[⁄÷/]\s*/g,'/').replace(/^([+-]?)\./,(_,sign)=>sign+'0.');
+  const m = /^([+-]?)(\d{1,20})(?:\.(\d{1,20})|\/(\d{1,20}))?$/.exec(s);
+  if (!m) return null;
+  const den = m[4] ? BigInt(m[4]) : 10n**BigInt((m[3]||'').length);
+  if (!den) return null;
+  return [(m[1]==='-' ? -1n : 1n)*BigInt(m[2]+(m[3]||'')), den];
+}
+function equalStepNumbers(a,b) {
+  const x=stepNumber(a), y=stepNumber(b);
+  return !!(x && y && x[0]*y[1]===x[1]*y[0]);
+}
+
 // Замкнутые концы и изолированные точки учитываются при объединении.
 // Конечные границы остаются точными дробями, даже если десятичные записи близки.
 function compareNumberSets(input, expected, variable) {
@@ -64,4 +79,4 @@ function compareNumberSets(input, expected, variable) {
     return item.lc===ref.lc && item.rc===ref.rc && !cmp(item.a,ref.a) && !cmp(item.b,ref.b);
   }));
 }
-if(typeof module!=='undefined' && module.exports) module.exports = {compareNumberSets};
+if(typeof module!=='undefined' && module.exports) module.exports = {compareNumberSets,stepNumber,equalStepNumbers};

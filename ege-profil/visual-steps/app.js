@@ -18,19 +18,32 @@ function readSaved(id){
 data.last=readSaved('last');
 for(const num of nums)for(let i=0;i<6;i++){const code=num+'/'+i;data[code]=readSaved(code)}
 let n,v,id,L,S,timer;
-const init=()=>({pos:0,done:false,draft:'',bad:false,tip:false,show:false,help:false,open:false,answer:false,attempts:0,x:null,text:'',marks:[false,false]});
+const init=()=>({pos:0,plan:false,review:[],done:false,draft:'',bad:false,tip:false,show:false,help:false,open:false,answer:false,attempts:0,x:null,text:'',marks:[false,false]});
 const test=()=>v%3===2&&!S.open;
 const steps=()=>test()?[L.final]:L.steps;
-const current=()=>steps()[S.pos];
-const depth=()=>S.done?L.steps.length:test()?0:S.pos+(S.answer?1:0);
+const current=()=>S.plan?L.method:steps()[S.pos];
+const depth=()=>S.done?L.steps.length:test()||S.plan?0:S.pos+(S.answer?1:0);
 const defaultX=(l,k)=>typeof l.control.start==='function'?l.control.start(k):l.control.start;
 const escape=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const norm=x=>String(x).toLowerCase().trim().replace(/пи|pi/g,'π').replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,'');
 function equals(x,y){
-  if(norm(x)===norm(y))return true;
-  const number=s=>{const t=norm(s);if(!/^[+-]?\d{1,10}(?:\.\d{1,10}|\/\d{1,10})?$/.test(t))return NaN;
-    const [a,b=1]=t.split('/').map(Number);return b?a/b:NaN;};
-  return number(x)===number(y);
+  return equalStepNumbers(x,y) || (stepNumber(y)===null && norm(x)===norm(y));
+}
+function formatError(q,value){
+  if(!value.trim()||q.choices)return '';
+  const numeric=[q.a].flat().every(a=>stepNumber(a));
+  if(numeric&&(!q.check||q.numeric)&&!stepNumber(value))return 'Введи одно число. Десятичную часть отдели запятой или запиши дробь через / с ненулевым знаменателем.';
+  if(q.setVariable&&!compareNumberSets(value,value,q.setVariable)&&!(n===15&&compareNumberSets(value,value,'t')))
+    return 'Проверь запись множества. Укажи границы через «;», отдельную точку заключи в фигурные скобки. Для объединения подойдёт U.';
+  if(q.check&&n===13&&q.a.includes(';')&&value.includes(','))return 'Запятая обозначает десятичную часть. Разделяй числа в списке знаком «;».';
+  if(q.check&&n===13&&/[;]\s*[;]|^;|;$/.test(value.trim()))return 'Разделяй значения одним знаком «;». Убери лишний разделитель.';
+  if(q.check&&n===13&&norm(value).includes('π')&&norm(value).split(';').some(x=>!x.includes('π')))return 'Используй одну запись для всего списка. Введи либо углы с π, либо только номера делений.';
+  return '';
+}
+function reviewStep(){
+  S.help=true;
+  const key=S.plan?'выбор способа':String(S.pos+1);
+  if(!S.review.includes(key))S.review.push(key);
 }
 function correct(step,s){
   if(!s.trim() || /\d\s+\d/.test(s) && !step.choices && !step.check)return false;
@@ -58,8 +71,17 @@ function load(){
   }
   id=n+'/'+v;
   L=lessons[n](v);
-  S=Object.assign(init(),storeOK?readSaved(id):data[id]);
-  if(!Number.isInteger(S.pos)||S.pos<0||S.pos>=steps().length||!Array.isArray(S.marks)||typeof S.draft!=='string'||typeof S.text!=='string')S=init();
+  L.method.choices=[L.method.a,...Object.keys(L.method.mistakes)];
+  const saved=storeOK?readSaved(id):data[id];
+  S=Object.assign(init(),saved);
+  // Выбор способа хранится отдельно. Номера шагов действующих попыток
+  // и ключи истории повторения остаются прежними.
+  if(!Array.isArray(S.review))S.review=[];
+  S.plan=!test()&&!S.done&&S.pos===0&&(!saved||S.plan===true);
+  if(!Number.isInteger(S.pos)||S.pos<0||S.pos>=steps().length||!Array.isArray(S.marks)||typeof S.draft!=='string'||typeof S.text!=='string'){
+    S=init();
+    S.plan=!test();
+  }
   if(!Number.isFinite(S.x)||S.x<L.control.min||S.x>L.control.max)S.x=defaultX(L,depth());
   if(!read||read[2]===undefined)try{history.replaceState(null,'','#'+id)}catch{}
   document.title='№'+n+' · '+L.title+' | MathExam';
@@ -126,13 +148,17 @@ function keys(step){
 function feedback(){
   if(!S.bad&&!S.tip)return '';
   const q=current();
-  let html='';
+  let html='',message='';
   if(S.bad){
-    const message=Object.entries(q.mistakes||{}).find(([key])=>norm(S.draft)===norm(key))?.[1];
-    html='<div class="fb bad"><strong>'+(S.draft.trim()?'Проверь ещё раз':'Нужен ответ')+'</strong>'+
-      (!S.draft.trim()?(q.choices?'Выбери один вариант.':'Заполни поле.'):test()?'Ответ пока не совпал. Можно исправить его или перейти к разбору.':message||(!S.tip?'Сверь ответ с условием шага. Если нужна опора, открой подсказку.':'Попробуй воспользоваться подсказкой.'))+'</div>';
+    const issue=formatError(q,S.draft);
+    if(!S.draft.trim())message=q.choices?'Выбери один вариант.':'Заполни поле.';
+    else if(issue)message=issue;
+    else if(test())message='Ответ пока не совпал. Можно исправить его или перейти к разбору.';
+    else message=q.diagnose?.(S.draft)||
+      Object.entries(q.mistakes||{}).find(([key])=>equals(S.draft,key))?.[1]||q.hint;
+    html='<div class="fb bad"><strong>'+(!S.draft.trim()?'Нужен ответ':issue?'Проверь запись':'Проверь ещё раз')+'</strong>'+message+'</div>';
   }
-  if(S.tip&&!test())html+='<div class="fb tip"><strong>Подсказка</strong>'+q.hint+'</div>';
+  if(S.tip&&!test()&&message!==q.hint)html+='<div class="fb tip"><strong>Подсказка</strong>'+q.hint+'</div>';
   return html;
 }
 function ordered(list){
@@ -144,7 +170,10 @@ function proof(l,k){return '<ol>'+l.steps.slice(0,k).map(s=>'<li>'+s.why+'</li>'
 function notes(){
  const full=S.done;
  const prior=full?L.steps.length:S.pos;
- $('notes').innerHTML=(prior?'<details id="reason" '+(full?'open':'')+'><summary>'+(full?'Письменное решение':'Предыдущие шаги · '+prior)+'</summary>'+proof(L,prior)+(full?'<p><b>Ответ.</b> '+L.answer+'</p>':'')+'</details>':'')+
+ const repeat=full&&S.review.length
+   ? '<p class="small">Перед следующей задачей закрой решение и повтори отмеченные шаги ('+escape(S.review.join(', '))+'). Объясни каждый ход своими словами.</p>'
+   : '';
+ $('notes').innerHTML=repeat+(prior?'<details id="reason" '+(full?'open':'')+'><summary>'+(full?'Письменное решение':'Предыдущие шаги · '+prior)+'</summary>'+proof(L,prior)+(full?'<p><b>Ответ.</b> '+L.answer+'</p>':'')+'</details>':'')+
  '<details id="sketch" '+(S.text||test()&&!full?'open':'')+'><summary>Мой черновик</summary><p class="small">Запиши обоснование здесь или в тетради. Текст остаётся на устройстве.</p><textarea aria-label="Мой черновик" maxlength="5000" placeholder="Сначала я…"></textarea></details>'+
  (full?'<details open><summary>Сверь запись в тетради</summary><p class="small">Эти пункты проверяешь ты. Программа не оценивает текст доказательства.</p>'+topics[n].slice(2).map((t,i)=>'<label><input type="checkbox" data-mark="'+i+'" '+(S.marks[i]?'checked':'')+'> '+t+'</label>').join('')+'</details>':'');
  const text=$('sketch').querySelector('textarea');text.value=S.text;
@@ -152,16 +181,28 @@ function notes(){
 }
 function render(reset=false){
  freeze();save();path();
- if(reset||!$('x'))control();else figure();
+ const solo=test()&&!S.done;
+ const hide=solo&&n!==14;
+ $('workspace').classList.toggle('solo',hide);
+ $('picture').closest('.visual').hidden=hide;
+ $('ctrl').hidden=$('resetFig').hidden=solo;
+ if(!hide){
+   if(reset||!$('x'))control();else figure();
+   const caption=$('picture').querySelector('.caption');
+   if(caption)caption.hidden=solo;
+ }else{
+   $('picture').replaceChildren();
+   $('ctrl').replaceChildren();
+ }
  const q=current(),total=steps().length,i=S.pos;
  const next=v===5?nums[(nums.indexOf(n)+1)%nums.length]:n;
  const nextLabel=v===5?'К №'+next:v===2?'Ко второй серии':v%3===0?'К закреплению':'Решить самостоятельно';
- const bar='<div class="line"><span class="label">'+(test()?'Проверка без подсказок':'Шаг '+(i+1)+' из '+total)+'</span>'+
-   (test()?'':'<span class="dots" aria-hidden="true">'+steps().map((_,j)=>'<i class="'+(j<i||j===i&&S.answer?'past':j===i?'here':'')+'"></i>').join('')+'</span>')+'</div>';
+ const bar='<div class="line"><span class="label">'+(test()?'Проверка без подсказок':S.plan?'Выбор способа':'Шаг '+(i+1)+' из '+total)+'</span>'+
+   (test()||S.plan?'':'<span class="dots" aria-hidden="true">'+steps().map((_,j)=>'<i class="'+(j<i||j===i&&S.answer?'past':j===i?'here':'')+'"></i>').join('')+'</span>')+'</div>';
  const h='<h3 id="question" tabindex="-1">'+q.q+'</h3>';
- const back=i>0||S.answer?'<button class="plain" data-act="prev">← '+(S.answer?'Повторить шаг':'Шаг назад')+'</button>':'';
+ const back=!test()&&(!S.plan||S.answer)?'<button class="plain" data-act="prev">← '+(S.answer?'Повторить шаг':'Шаг назад')+'</button>':'';
  if(S.done){
-   $('work').innerHTML='<div class="label">'+(S.help?'Завершено с помощью':test()?'Ответ совпал':'Все шаги пройдены')+'</div><h3>Сверь решение</h3><div class="fb answer">'+L.answer+'</div><p style="margin-top:14px">Проверь обоснование по образцу ниже. Учитывай каждый пункт условия.</p><div class="actions"><button class="plain" data-act="solution">К решению ↓</button><button class="primary" data-sub="'+next+'" data-v="'+((v+1)%6)+'">'+nextLabel+' →</button></div>';
+   $('work').innerHTML='<div class="label">'+(S.help?'Завершено с помощью':test()?(S.attempts?'Исправлено самостоятельно':'Ответ совпал с первой попытки'):'Все шаги пройдены')+'</div><h3>Сверь решение</h3><div class="fb answer">'+L.answer+'</div><p style="margin-top:14px">Проверь обоснование по образцу ниже. Учитывай каждый пункт условия.</p><div class="actions"><button class="plain" data-act="solution">К решению ↓</button><button class="primary" data-sub="'+next+'" data-v="'+((v+1)%6)+'">'+nextLabel+' →</button></div>';
  }else if(S.answer){
    $('work').innerHTML=bar+h+'<div class="fb" role="status"><strong>'+(S.show?'Разбор шага':'Верно')+'</strong>'+q.why+'</div><div class="actions">'+back+'<button class="primary" data-act="next">'+(i+1<total?'Следующий шаг →':'Сверить решение →')+'</button></div>';
  }else{
@@ -175,9 +216,14 @@ function render(reset=false){
      S.draft=choice?S.draft:$('entry').value;
      if(!correct(q,S.draft)){
        S.bad=true;
-       if(S.draft.trim()){
+       if(S.draft.trim()&&!formatError(q,S.draft)){
+         if(!test()){
+           reviewStep();
+           const probe=q.probe?.(S.draft);
+           if(Number.isFinite(probe))move(probe);
+         }
          S.attempts++;
-         if(S.attempts>=2&&!test()&&!S.tip){S.tip=S.help=true;render();follow();return}
+         if(!test()&&!S.tip&&(S.attempts>=2||!q.mistakes&&!q.diagnose)){S.tip=true;render();follow();return}
        }
        $('feedback').innerHTML=feedback();save();follow();return;
      }
@@ -206,17 +252,18 @@ document.addEventListener('click',e=>{
    return;
  }
  if(d.key){
-   const el=$('entry');el.setRangeText(d.key,el.selectionStart,el.selectionEnd,'end');el.focus();draft(el.value);return;
+   const el=$('entry');if(el.value.length>=el.maxLength&&el.selectionStart===el.selectionEnd)return;el.setRangeText(d.key,el.selectionStart,el.selectionEnd,'end');el.focus();draft(el.value);return;
  }
  switch(d.act){
  case 'next':
-   if(S.pos+1===steps().length){S.done=true;S.x=defaultX(L,L.steps.length)}
+   if(S.plan){S.plan=false;resetStep()}
+   else if(S.pos+1===steps().length){S.done=true;S.x=defaultX(L,L.steps.length)}
    else{S.pos++;resetStep()}
    break;
- case 'prev':if(!S.answer)S.pos--;resetStep();break;
- case 'tip':S.tip=S.help=true;break;
- case 'show':S.show=S.help=S.answer=true;S.x=defaultX(L,depth());break;
- case 'guided':S.open=S.help=true;S.pos=0;resetStep();break;
+ case 'prev':if(!S.answer){if(S.pos===0)S.plan=true;else S.pos--}resetStep();break;
+ case 'tip':reviewStep();S.tip=true;break;
+ case 'show':reviewStep();S.show=S.answer=true;S.x=defaultX(L,depth());break;
+ case 'guided':S.plan=S.open=S.help=true;S.pos=0;resetStep();break;
  case 'solution':$('reason').open=true;$('reason').scrollIntoView({block:'start'});return;
  default:return;
  }

@@ -28,17 +28,13 @@
     .site-nav a { white-space: nowrap; }
     @media (max-width: 520px) { .site-header { position: static; } }
 
-    .oge-reader-page { color:#143c3b; background:#e9f4f1; padding:12px; border-radius:14px; margin:14px 0 0; max-width:32rem }
-    .oge-reader-page label { display:block; font-size:16px; font-weight:700; line-height:1.35 }
-    .oge-reader-page div { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px }
-    .oge-reader-page input, .oge-reader-page button { box-sizing:border-box; font:inherit; font-size:17px; min-height:46px; border-radius:10px; padding:7px 10px; line-height:1.2; margin:0 }
-    .oge-reader-page input[type="number"] { flex:1 1 4rem; width:4rem; min-width:0; border:1px solid #61827f; background:white; color:#122f34 }
-    .oge-reader-page button { flex:2 1 7rem; color:white; background:#10594d; border:1px solid #10594d; font-weight:700; cursor:pointer }
-    .oge-reader-page :focus-visible { outline:3px solid #ad580b; outline-offset:2px }
+    .book .first-lesson { display:inline-flex; align-items:center; min-height:46px; padding:10px 14px; font-weight:700; background:#e9f4f1; color:#10594d; border-radius:12px; line-height:1.35; }
   </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+  <link rel="stylesheet" href="/assets/oge-reader-page.css">
+  <script defer src="/assets/oge-reader-page.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -65,11 +61,15 @@
             <a href="kurs-molodogo-ogeshnika.pdf" download aria-label="Скачать «Курс молодого ОГЭшника» бесплатно в PDF">Скачать PDF бесплатно</a>
           </div>
           <form class="oge-reader-page" method="get" action="/books/oge-practice/">
-            <label for="oge-reader-p">Страница в Литрес · от 1 до 75</label>
+            <label for="oge-reader-edition">Литрес или PDF?</label>
+            <select name="edition" id="oge-reader-edition">
+              <option value="75">Литрес · 75 страниц</option>
+              <option value="79">PDF · 79 страниц</option>
+            </select>
+            <label for="oge-reader-p">Страница книги</label>
             <div>
-              <input type="hidden" name="edition" value="75">
               <input type="hidden" name="open" value="1">
-              <input type="number" id="oge-reader-p" name="p" min="1" max="75" step="1" inputmode="numeric" placeholder="№" required>
+              <input type="number" id="oge-reader-p" name="p" min="1" max="79" step="1" inputmode="numeric" placeholder="№" required>
               <button type="submit">К задачам</button>
             </div>
           </form>
@@ -104,7 +104,8 @@
             <a class="btn" href="kurs-molodogo-egeshnika-profil.pdf" aria-label="Читать «Курс молодого ЕГЭшника. Профиль» в PDF">Читать книгу</a>
             <a href="kurs-molodogo-egeshnika-profil.pdf" download aria-label="Скачать «Курс молодого ЕГЭшника. Профиль» в PDF">Скачать PDF</a>
           </div>
-          <a class="practice" href="ege/profile.html">К темам профильного ЕГЭ по страницам книги</a>
+          <a class="practice first-lesson" href="/ege-profil/start/index.html?guide=steps#lesson/geo-angles">№1 · Найти угол по шагам →</a>
+          <a class="practice" href="ege/profile.html">Выбрать задание из книги · №1–19</a>
           <a class="practice" href="/ege-profil/">Тренажёры профильного ЕГЭ</a>
         </div>
       </article>
@@ -118,7 +119,8 @@
             <a class="btn" href="kurs-molodogo-egeshnika-baza.pdf" aria-label="Читать «Курс молодого ЕГЭшника. База» в PDF">Читать книгу</a>
             <a href="kurs-molodogo-egeshnika-baza.pdf" download aria-label="Скачать «Курс молодого ЕГЭшника. База» в PDF">Скачать PDF</a>
           </div>
-          <a class="practice" href="ege/base.html">К темам базового ЕГЭ по страницам книги</a>
+          <a class="practice first-lesson" href="/ege-baza/path/index.html?guide=steps#lesson=practice-change">№1 · Посчитать сдачу по шагам →</a>
+          <a class="practice" href="ege/base.html">Выбрать задание из книги · №1–21</a>
           <a class="practice" href="/ege-baza/">Тренажёры базового ЕГЭ</a>
         </div>
       </article>
