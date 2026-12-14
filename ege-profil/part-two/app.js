@@ -23,6 +23,39 @@ allLessons.forEach(lesson=>lesson.tasks.forEach((task,index)=>{
 }));
 let storage;try{storage=root.localStorage;}catch(_){}
 const store=API.create(storage,{locks:root.navigator?.locks,validate:(v,id)=>{const task=byTask.get(id)?.task;return !!task&&v.solvedSteps.length<=task.steps.length&&v.drafts.steps.length<=task.steps.length&&v.drafts.final.length<=task.final.length&&v.solutionSteps<=task.solution.length;},onWarning:text=>{banner.hidden=false;banner.textContent=text;}});
+// Один и тот же вход для книжной темы, шага решения и мастерской №19.
+// В скачанной копии сохраняется её собственная навигация.
+if(root.self===root.top&&root.location.protocol!=='file:'&&!root.MathExamTrainerOffline){
+ const catalog=document.querySelector('header nav a[href="/ege-profil/"]');
+ if(catalog){
+  catalog.href='/ege-profil/#course-catalog';
+  catalog.textContent='Каталог курса · №1–19';
+  catalog.className='button';
+  const nav=catalog.parentElement;
+  const header=nav.parentElement;
+  header.style.display='flex';
+  header.style.flexWrap='wrap';
+  header.style.alignItems='center';
+  catalog.style.fontSize='.88rem';
+  catalog.style.paddingInline='10px';
+  nav.before(catalog);
+  const map=nav.querySelector('a[href="#map"]');
+  if(map)map.textContent='Вторая часть · №13–19';
+  catalog.addEventListener('click',async event=>{
+   if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   // Если работа осталась только на экране, не закрываем её вместе с заданием.
+   if(!banner.hidden||main.querySelector('.w19 [data-save]')?.textContent.includes('недоступно')||main.querySelector('[data-conflict]:not([hidden])')){
+    catalog.target='_blank';
+    catalog.rel='noopener';
+    return;
+   }
+   event.preventDefault();
+   const source=root.location.hash;
+   await store.flush();
+   if(root.location.hash===source)root.location.assign(catalog.href);
+  });
+ }
+}
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const taskURL=(id,mode)=>'#task/'+encodeURIComponent(id)+'/'+mode;
 const modeFor=index=>index>=3?'independent':'guided';
@@ -827,6 +860,23 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   document.getElementById('feedback').after(actions);
  }
  main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${task.diagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${task.diagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r,lesson):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption">${openFinal?esc(openFinal.format):isNumber?'Введите целые числа. Обоснование можно записать ниже.':'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${openFinal||(equation&&finalFields.length===1)?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${r.hints.includes(99)?`<p class="hint">${equationHints[0]||(isNumber&&numbers.hint(task,0))||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:'Объясните, как нашли все решения и почему других нет.'}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
+ // Книжные QR открывают сразу задание. Микропрактика — отдельная задача.
+ if(mode==='guided'&&root.self===root.top&&root.location.protocol!=='file:'){
+  const number=isFinance(lesson)?16:entryFor(lesson.exam)?.number;
+  if(number>=13&&number<=19){
+   const first=document.createElement('a');
+   first.className='button quiet';
+   first.href='../visual-steps/first.html?task='+encodeURIComponent(task.id)+'&number='+number+'#'+number;
+   first.textContent='Первый шаг самостоятельно · другая задача №'+number;
+   first.addEventListener('click',async event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    await store.flush();
+    if(isCurrent())root.location.assign(first.href);
+   });
+   main.querySelector('h1').after(first);
+  }
+ }
  if(parameterCondition){
   const layout=main.querySelector('.task-layout'),modes=main.querySelector('.modes');
   layout.querySelector('.work').prepend(modes);
@@ -980,8 +1030,16 @@ function addVisualPractice(route){
  const lesson=route[0]==='lesson'?byLesson.get(route[1]):null;
  const number=lesson?(isFinance(lesson)?16:entryFor(lesson.exam)?.number):chapter?.number;
  const title=lesson?main.querySelector('[data-ege-book]'):main.querySelector('h1');
- if(!title||!Object.hasOwn(labels,number))return;
+ if(!title||(!Object.hasOwn(labels,number)&&number!==17))return;
  const box=document.createElement('p');
+ const first=document.createElement('a');
+ first.className='button quiet';
+ first.href='../visual-steps/first.html'+(lesson?'?lesson='+encodeURIComponent(lesson.id)+'&number='+number:'')+'#'+number;
+ first.textContent='Первый шаг самостоятельно';
+ first.setAttribute('aria-label','Первый шаг самостоятельно · №'+number);
+ if(lesson)title.before(first);
+ else{box.append(first);title.after(box)}
+ if(number===17)return;
  const link=document.createElement('a');
  link.className='button quiet';
  link.href='../visual-steps/'+(lesson?'?lesson='+encodeURIComponent(lesson.id)+'&number='+number:'')+'#'+number;
@@ -989,9 +1047,9 @@ function addVisualPractice(route){
  if(lesson){
   link.textContent='Разбор с рисунком';
   link.setAttribute('aria-label','Разбор с рисунком. '+labels[number]);
-  title.before(link);
+  title.before(' ',link);
  }else{
-  box.append(link);title.after(box);
+  box.append(' ',link);
  }
 }
 async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){root.Profile19Workshop.render(main,route.slice(1));}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);

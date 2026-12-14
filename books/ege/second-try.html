@@ -48,7 +48,7 @@ svg{display:block;max-width:100%;height:auto;margin:10px auto}
 #back{font-weight:650;min-height:40px}
 footer{padding:14px 0;border-top:1px solid var(--line);margin-top:14px}
 aside{margin-top:12px;background:var(--soft);padding:14px;border-radius:14px;scroll-margin:12px}
-#bookmark{font-weight:700;min-height:42px;display:inline-flex;align-items:center}
+#bookmark,#course-catalog-link{font-weight:700;min-height:42px;display:inline-flex;align-items:center}
 #list{margin-top:16px}
 #list a{display:block;padding:9px 5px}
 [hidden]{display:none!important}
@@ -120,7 +120,7 @@ body.lake #tabs{max-width:760px}
 </style>
 </head>
 <body>
-<header><a id="bookmark">Моя книга</a><a id="back" href="base.html">К главе</a></header>
+<header><a id="bookmark">Моя книга</a><a id="back" href="base.html">К главе</a><a id="course-catalog-link" target="_blank" rel="noopener noreferrer" title="Откроется в новой вкладке" hidden></a></header>
 <main id="main">
 <noscript>Для проверки ответа включите JavaScript. Можно также решить задачи на бумаге по своей книге.</noscript>
 <p class="hint" id="keep" hidden>Ваша попытка осталась в прежней вкладке. Для продолжения вернитесь в неё.</p>
@@ -3297,6 +3297,10 @@ function route(){
   unit=bank[key];s=read(key);n=key.slice(1);
   doc=key[0]==='b'?'base':'profile';
   document.body.classList.toggle('pro',doc==='profile');
+  const catalog = id('course-catalog-link');
+  catalog.href = doc==='profile' ? '/ege-profil/#course-catalog' : '/ege-baza/#map';
+  catalog.textContent = doc==='profile' ? 'Каталог курса · №1–19' : 'Каталог курса · №1–21';
+  catalog.hidden = offline;
   const param=new URLSearchParams(location.search).get('from');
   origin=param==='a'||param==='b'?param:null;
   const href=doc+'.html#'+(origin?'practice-'+origin+'-'+n:'n'+n);

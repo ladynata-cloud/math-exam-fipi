@@ -34,22 +34,6 @@ lessons[15] = function (v) {
     const pairs = back && down ? [[intervals[1][1],intervals[1][0]],[intervals[0][1],intervals[0][0]]] : intervals;
     return pairs.map(([u,w])=>(included(u)?'[':'(')+label(u,back,html)+'; '+label(w,back,html)+(included(w)?']':')')).join(' ∪ ');
   }
-  // Accept either interval order, finite decimal bounds and equivalent fractions.
-  function normalizeUnion(raw) {
-    const clean = String(raw).toLowerCase().replace(/[−–—]/g,'-').replace(/\s/g,'').replace(/,/g,'.')
-      .replace(/infinity|inf|oo|беск(?:онечность)?/g,'∞').replace(/[∪u⋃]/g,'|');
-    const bound = s => {
-      if (/^[+]?∞$/.test(s)) return '∞';
-      if (s==='-∞') return '-∞';
-      if (!/^[+-]?\d{1,10}(?:\.\d{1,10})?(?:\/\d{1,10})?$/.test(s)) return '?';
-      const [n,d=1] = s.split('/').map(Number);
-      return d ? String(n/d) : '?';
-    };
-    return clean.split('|').map(i => {
-      const match = i.match(/^([[(])([^;]+);([^;]+)([)\]])$/);
-      return match ? match[1]+bound(match[2])+';'+bound(match[3])+match[4] : '?';
-    }).sort().join('|');
-  }
   const steps = [];
   if (log) steps.push({
     q:'Какие x допустимы для самого логарифма? Пока не учитывай знаменатель.',
@@ -104,7 +88,7 @@ lessons[15] = function (v) {
   const chosen = positive ? 'положительна' : 'отрицательна';
   const unionField = {
     q:'Введи ответ по x. Разделяй границы знаком «;», промежутки буквой U. Пример записи (−inf;0] U (2;inf). Дроби пиши через /.',
-    a:solution(log), check:s=>normalizeUnion(s)===normalizeUnion(solution(log)),
+    a:solution(log), check:s=>compareNumberSets(s,solution(log),'x'),
     hint:log ? 'Перейди от t к x по формуле x = ('+number(base)+')<sup>t</sup>. '+(down?'Чем больше t, тем меньше x. Поменяй границы местами.':'Показательная функция возрастает. Помни, что x положителен.') :
       'Выбери промежутки, где дробь '+chosen+'. '+edgeWhy,
     why:log ? 'Функция x = ('+number(base)+')<sup>t</sup> '+(down?'убывает, поэтому при переходе к x границы каждого промежутка меняются местами':'возрастает, поэтому порядок границ сохраняется')+

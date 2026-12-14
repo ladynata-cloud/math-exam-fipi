@@ -33,7 +33,7 @@ function equals(x,y){
   return number(x)===number(y);
 }
 function correct(step,s){
-  if(!s.trim())return false;
+  if(!s.trim() || /\d\s+\d/.test(s) && !step.choices && !step.check)return false;
   if(step.choices)return s===step.a;
   if(step.check)return step.check(s);
   return [step.a].flat().some(a=>equals(a,s));
