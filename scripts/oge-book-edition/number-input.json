@@ -1,0 +1,79 @@
+{
+  "trainers/oge-task8-powers-roots.html": {
+    "before": "b453f4135d42423949321b7fd97c6242e92a902338a96e88bddcbb90bed8a45b",
+    "changes": [
+      {
+        "script": 0,
+        "current": "  if(f.d===0n)return \"не определено\";\n  if(fint(f))return f.n.toString();\n  let d=f.d,two=0,five=0;",
+        "original": "  if(fint(f))return f.n.toString();\n  let d=f.d,two=0,five=0;"
+      },
+      {
+        "script": 0,
+        "current": "function parseAns(s, explainZero=false){\n  if(s==null)return null;\n  if(String(s).length>60)return null;\n  s=String(s).trim().replace(/\\s*\\/\\s*/g,\"/\").replace(\",\",\".\").replace(\"−\",\"-\").replace(/^\\+(?=\\d)/,\"\");\n  if(!s||s.length>30)return null;\n  let m=s.match(/^(-?\\d+)\\/(\\d+)$/);\n  // Only the two reference models need to distinguish a zero denominator.\n  if(m)return BigInt(m[2])===0n&&!explainZero?null:Fr(m[1],m[2]);",
+        "original": "function parseAns(s){\n  if(s==null)return null;\n  s=String(s).trim().replace(/\\s+/g,\"\").replace(\",\",\".\").replace(\"−\",\"-\");\n  if(!s)return null;\n  let m=s.match(/^(-?\\d+)\\/(\\d+)$/); if(m)return Fr(m[1],m[2]);"
+      },
+      {
+        "script": 0,
+        "current": "function numberError8(value){\n  const text=value.trim();\n  if(/\\/\\s*0+$/.test(text))return \"Знаменатель не может быть нулём. Исправь число под дробной чертой.\";\n  if(/\\d\\s+\\d/.test(text))return \"Между цифрами стоит пробел. Запиши одно число. Смешанную дробь переведи в неправильную.\";\n  if(text.length>30)return \"Запись слишком длинная. Сократи дробь или запиши число короче.\";\n  return \"Впиши целое число, десятичную дробь (0,5) или обыкновенную (1/4).\";\n}\n/* ================= отрисовка математики ================= */",
+        "original": "/* ================= отрисовка математики ================= */"
+      },
+      {
+        "script": 3,
+        "current": "parseAns(document.getElementById(\"sqFind\").value,true)",
+        "original": "parseAns(document.getElementById(\"sqFind\").value)"
+      },
+      {
+        "script": 4,
+        "current": "const a=parseAns(document.getElementById(\"unA\").value,true),b=parseAns(document.getElementById(\"unB\").value,true);",
+        "original": "const a=parseAns(document.getElementById(\"unA\").value),b=parseAns(document.getElementById(\"unB\").value);"
+      },
+      {
+        "script": 3,
+        "current": "const invalid=ins[vals.findIndex(v=>!v)];\n        fb.textContent=numberError8(invalid.value);invalid.focus();",
+        "original": "fb.textContent=\"Впиши число в каждое поле: целое, десятичную дробь (0,5) или обыкновенную (1/4).\";"
+      },
+      {
+        "script": 5,
+        "current": "if(!x){ fb.textContent=numberError8(inp.value);inp.focus();",
+        "original": "if(!x){ fb.textContent=\"Впиши число: целое, десятичную дробь (0,5) или обыкновенную (1/4).\";"
+      },
+      {
+        "script": 5,
+        "current": "if(!v){ fb.textContent=numberError8(inp.value);inp.focus();",
+        "original": "if(!v){ fb.textContent=\"Впиши число: целое, десятичную дробь (0,5) или обыкновенную (1/4).\";"
+      }
+    ],
+    "after": "5e3aa3774ff199fc590575f9d383dcd9ec6f89f1d607be73bfdc4fcad611071e"
+  },
+  "trainers/oge-basics/order-of-operations.html": {
+    "before": "b9404d9dd8176bef43b7530111fc0ca624370b5b3bdbeb37e2aa7a86b16fe831",
+    "changes": [
+      {
+        "script": 0,
+        "current": "  // Answers in every exercise here are integers. Keep fractions and decimals exact.\n  function parseValue(raw){\n    if(String(raw).length>80)return null;\n    const s=String(raw??'').trim().replace(/\\s*\\/\\s*/g,'/').replace(',','.').replace(/−/g,'-');\n    if(!s||s.length>40)return null;\n    const fraction=s.match(/^([+-]?\\d+)\\/([+-]?\\d+)$/);\n    if(fraction&&BigInt(fraction[2])!==0n)return [BigInt(fraction[1]),BigInt(fraction[2])];\n    const decimal=s.match(/^([+-]?\\d+)(?:\\.(\\d+))?$/);\n    if(!decimal)return null;\n    const digits=decimal[2]||'';\n    return [BigInt(decimal[1]+digits),10n**BigInt(digits.length)];\n  }\n  function answerEqual(raw,answer){\n    const value=parseValue(raw);\n    if(!value)return false;\n    if(answer&&typeof answer==='object'&&'n' in answer)\n      return answer.d!==0&&value[0]*BigInt(answer.d)===BigInt(answer.n)*value[1];\n    const expected=parseValue(answer);\n    return !!expected&&value[0]*expected[1]===expected[0]*value[1];\n  }\n  function validEntry(raw,feedback){\n    if(parseValue(raw))return true;\n    feedback.className='feedback show bad';\n    feedback.textContent=/\\/\\s*[+−-]?0+\\s*$/.test(raw)?'Делить на ноль нельзя. Исправьте знаменатель дроби.':\n      /\\d\\s+\\d/.test(raw)?'Между цифрами пробел. Запишите ответ одним числом.':\n      'Введите одно число, например 12, 0,5 или 3/4.';\n    return false;\n  }\n",
+        "original": "  const normalize=s=>String(s??'').trim().replace(/\\s+/g,'').replace(',','.').replace('−','-');\n  function parseValue(raw){\n    const s=normalize(raw);\n    if(!s) return null;\n    if(/^[-+]?\\d+\\/[-+]?\\d+$/.test(s)){\n      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',...simplify(n,d)};\n    }\n    if(!/^[-+]?\\d+(?:\\.\\d+)?$/.test(s))return null;const v=Number(s);return Number.isFinite(v)?{type:'num',v}:null;\n  }\n  function answerEqual(raw,answer){\n    if(answer && typeof answer==='object' && 'n' in answer){\n      const p=parseValue(raw);if(!p)return false;\n      const target=simplify(answer.n,answer.d);\n      if(p.type==='rat')return p.n===target.n&&p.d===target.d;\n      return Math.abs(p.v-target.n/target.d)<1e-8;\n    }\n    if(typeof answer==='number'){\n      const p=parseValue(raw);if(!p)return false;\n      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;\n    }\n    return normalize(raw)===normalize(answer);\n  }\n"
+      },
+      {
+        "script": 0,
+        "current": "const go=()=>{if(!validEntry(inp.value,fb))return;const ok=answerEqual(inp.value,q.answer);",
+        "original": "const go=()=>{const ok=answerEqual(inp.value,q.answer);"
+      },
+      {
+        "script": 0,
+        "current": "const raw=readTaskAnswer(box,t);if(t.kind!=='choice'&&!validEntry(raw,qs('#practiceFeedback'))||raw==='')return;state.attempts++;",
+        "original": "const raw=readTaskAnswer(box,t);if(raw==='')return;state.attempts++;"
+      },
+      {
+        "script": 0,
+        "current": "raw=readTaskAnswer(box,t);if(t.kind!=='choice'&&!validEntry(raw,qs('#checkFeedback'))||raw==='')return;const ok=",
+        "original": "raw=readTaskAnswer(box,t);if(raw==='')return;const ok="
+      },
+      {
+        "script": 0,
+        "current": "state.help>=1?t.hint2:(t.error||t.hint1||SKILL_ERR[t.skill])",
+        "original": "state.attempts>=2?`Пока не получилось. Откройте первую подсказку — она покажет следующий шаг.`:(t.error||SKILL_ERR[t.skill]||'Проверьте ответ и попробуйте ещё раз.')"
+      }
+    ],
+    "after": "3e49f3c030ed785bb2c70ea4837c9d29f7956dd06a3b5f1b20b2ce9c9b68c78d"
+  }
+}

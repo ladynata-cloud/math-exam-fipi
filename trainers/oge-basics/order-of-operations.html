@@ -89,27 +89,33 @@ function makePracticeTask(){
 function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length<5&&guard++<200){const t=makePracticeTask();const k=t.prompt+'|'+(t.options?t.options.map(o=>o.html).join(','):'');if(seen.has(k))continue;seen.add(k);out.push(t)}while(out.length<5)out.push(makePracticeTask());return out}
 
   const esc=s=>String(s).replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]));
-  const normalize=s=>String(s??'').trim().replace(/\s+/g,'').replace(',','.').replace('−','-');
+  // Answers in every exercise here are integers. Keep fractions and decimals exact.
   function parseValue(raw){
-    const s=normalize(raw);
-    if(!s) return null;
-    if(/^[-+]?\d+\/[-+]?\d+$/.test(s)){
-      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',...simplify(n,d)};
-    }
-    if(!/^[-+]?\d+(?:\.\d+)?$/.test(s))return null;const v=Number(s);return Number.isFinite(v)?{type:'num',v}:null;
+    if(String(raw).length>80)return null;
+    const s=String(raw??'').trim().replace(/\s*\/\s*/g,'/').replace(',','.').replace(/−/g,'-');
+    if(!s||s.length>40)return null;
+    const fraction=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+    if(fraction&&BigInt(fraction[2])!==0n)return [BigInt(fraction[1]),BigInt(fraction[2])];
+    const decimal=s.match(/^([+-]?\d+)(?:\.(\d+))?$/);
+    if(!decimal)return null;
+    const digits=decimal[2]||'';
+    return [BigInt(decimal[1]+digits),10n**BigInt(digits.length)];
   }
   function answerEqual(raw,answer){
-    if(answer && typeof answer==='object' && 'n' in answer){
-      const p=parseValue(raw);if(!p)return false;
-      const target=simplify(answer.n,answer.d);
-      if(p.type==='rat')return p.n===target.n&&p.d===target.d;
-      return Math.abs(p.v-target.n/target.d)<1e-8;
-    }
-    if(typeof answer==='number'){
-      const p=parseValue(raw);if(!p)return false;
-      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;
-    }
-    return normalize(raw)===normalize(answer);
+    const value=parseValue(raw);
+    if(!value)return false;
+    if(answer&&typeof answer==='object'&&'n' in answer)
+      return answer.d!==0&&value[0]*BigInt(answer.d)===BigInt(answer.n)*value[1];
+    const expected=parseValue(answer);
+    return !!expected&&value[0]*expected[1]===expected[0]*value[1];
+  }
+  function validEntry(raw,feedback){
+    if(parseValue(raw))return true;
+    feedback.className='feedback show bad';
+    feedback.textContent=/\/\s*[+−-]?0+\s*$/.test(raw)?'Делить на ноль нельзя. Исправьте знаменатель дроби.':
+      /\d\s+\d/.test(raw)?'Между цифрами пробел. Запишите ответ одним числом.':
+      'Введите одно число, например 12, 0,5 или 3/4.';
+    return false;
   }
   function fmtAnswer(a){
     if(a&&typeof a==='object'&&'n'in a){const s=simplify(a.n,a.d);return s.d===1?String(s.n):`${s.n}/${s.d}`}
@@ -154,7 +160,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     if(q.kind==='choice'){
       const grid=document.createElement('div');grid.className='choice-grid';q.options.forEach(o=>{const b=document.createElement('button');b.className='choice';b.innerHTML=o.html;b.onclick=()=>{grid.querySelectorAll('button').forEach(x=>x.classList.remove('correct','wrong'));const ok=o.id===q.answer;b.classList.add(ok?'correct':'wrong');fb.className='feedback show '+(ok?'good':'bad');fb.innerHTML=ok?(q.good||'Верно.'):(o.explain||q.bad||'Попробуйте ещё раз.');onResult(ok,fb.innerHTML)};grid.appendChild(b)});ans.appendChild(grid)
     }else{
-      ans.innerHTML=`<div class="input-row"><input class="answer-input" inputmode="decimal" autocomplete="off" placeholder="ответ"><span class="unit">${q.unit||''}</span><button class="btn primary small">Проверить</button></div>`;const inp=ans.querySelector('input'),btn=ans.querySelector('button');const go=()=>{const ok=answerEqual(inp.value,q.answer);fb.className='feedback show '+(ok?'good':'bad');fb.innerHTML=ok?(q.good||'Верно.'):(q.bad||`Проверьте вычисление и попробуйте ещё раз.`);onResult(ok,fb.innerHTML)};btn.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()})
+      ans.innerHTML=`<div class="input-row"><input class="answer-input" inputmode="decimal" autocomplete="off" placeholder="ответ"><span class="unit">${q.unit||''}</span><button class="btn primary small">Проверить</button></div>`;const inp=ans.querySelector('input'),btn=ans.querySelector('button');const go=()=>{if(!validEntry(inp.value,fb))return;const ok=answerEqual(inp.value,q.answer);fb.className='feedback show '+(ok?'good':'bad');fb.innerHTML=ok?(q.good||'Верно.'):(q.bad||`Проверьте вычисление и попробуйте ещё раз.`);onResult(ok,fb.innerHTML)};btn.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()})
     }
   }
   function newTask(){state.current=makePracticeTask();state.attempts=0;state.help=0;save()}
@@ -171,10 +177,10 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   }
   function readTaskAnswer(box,t){if(t.kind==='choice'){const x=box.querySelector('.choice.selected');return x?x.dataset.id:''}return box.querySelector('input')?.value||''}
   function bindChoiceSelection(box){box.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{box.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected','correct','wrong'));b.classList.add('selected')})}
-  function checkPractice(){const t=state.current,box=qs('#practiceAnswer');const raw=readTaskAnswer(box,t);if(raw==='')return;state.attempts++;
+  function checkPractice(){const t=state.current,box=qs('#practiceAnswer');const raw=readTaskAnswer(box,t);if(t.kind!=='choice'&&!validEntry(raw,qs('#practiceFeedback'))||raw==='')return;state.attempts++;
     const ok=t.kind==='choice'?raw===t.answer:answerEqual(raw,t.answer);const fb=qs('#practiceFeedback');
     if(ok){const independent=state.attempts===1&&state.help===0;if(independent){state.independent++;state.practiceBySkill[t.skill]=(state.practiceBySkill[t.skill]||0)+1}else state.supported++;save();fb.className='feedback show good';fb.innerHTML=independent?`<strong>Самостоятельно — отлично.</strong> ${t.solution}`:`<strong>Получилось с поддержкой.</strong> ${t.solution}`;finishPracticeAnswer(box,t,true);qs('#checkTask').hidden=true;qs('#nextTask').hidden=false}
-    else{fb.className='feedback show bad';fb.innerHTML=state.attempts>=2?`Пока не получилось. Откройте первую подсказку — она покажет следующий шаг.`:(t.error||SKILL_ERR[t.skill]||'Проверьте ответ и попробуйте ещё раз.');markPracticeWrong(box,t);if(state.attempts>=2&&state.help===0)showHint(1)}
+    else{fb.className='feedback show bad';fb.innerHTML=state.help>=1?t.hint2:(t.error||t.hint1||SKILL_ERR[t.skill]);markPracticeWrong(box,t);if(state.attempts>=2&&state.help===0)showHint(1)}
   }
   function markPracticeWrong(box,t){if(t.kind==='choice'){box.querySelectorAll('.choice').forEach(b=>b.classList.toggle('wrong',b.classList.contains('selected')))}else box.querySelector('input')?.classList.add('wrong')}
   function finishPracticeAnswer(box,t,ok){if(t.kind==='choice'){box.querySelectorAll('.choice').forEach(b=>{b.disabled=true;b.classList.remove('selected');if(b.dataset.id===t.answer)b.classList.add('correct')})}else{const inp=box.querySelector('input');if(inp){inp.disabled=true;inp.classList.add(ok?'correct':'wrong')}}}
@@ -194,7 +200,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     qs('#checkNext').textContent='Попробовать ещё раз';
   }
   function renderCheck(){const C=state.check;if(!C)return;const t=C.tasks[C.i];qs('#checkIndex').textContent=`Задание ${C.i+1} из ${C.tasks.length}`;qs('#checkPrompt').innerHTML=t.prompt;qs('#checkAnswer').innerHTML='';renderAnswerControl(qs('#checkAnswer'),t,false);bindChoiceSelection(qs('#checkAnswer'));qs('#checkFeedback').className='feedback';qs('#checkFeedback').innerHTML='';qs('#checkNext').textContent=C.i===C.tasks.length-1?'Завершить':'Ответить →';qs('#checkDots').innerHTML=C.tasks.map((_,j)=>`<span class="dot ${j<C.i?'done':j===C.i?'active':''}"></span>`).join('')}
-  function submitCheck(){if(!state.check){startCheck();return}const C=state.check,t=C.tasks[C.i],box=qs('#checkAnswer'),raw=readTaskAnswer(box,t);if(raw==='')return;const ok=t.kind==='choice'?raw===t.answer:answerEqual(raw,t.answer);C.answers.push({raw,ok,task:t});if(C.i<C.tasks.length-1){C.i++;renderCheck()}else finishCheck()}
+  function submitCheck(){if(!state.check){startCheck();return}const C=state.check,t=C.tasks[C.i],box=qs('#checkAnswer'),raw=readTaskAnswer(box,t);if(t.kind!=='choice'&&!validEntry(raw,qs('#checkFeedback'))||raw==='')return;const ok=t.kind==='choice'?raw===t.answer:answerEqual(raw,t.answer);C.answers.push({raw,ok,task:t});if(C.i<C.tasks.length-1){C.i++;renderCheck()}else finishCheck()}
   function finishCheck(){const C=state.check,score=C.answers.filter(a=>a.ok).length;state.lastCheck=score;state.best=Math.max(state.best,score);save();qs('#checkCard').hidden=true;qs('#checkResult').hidden=false;qs('#resultScore').textContent=`${score}/5`;qs('#resultTitle').textContent=score===5?'Отличная база':score>=4?'Почти уверенно':score>=3?'Основа есть':score>=1?'Нужна короткая тренировка':'Начните с объяснения';qs('#resultText').textContent=score>=4?'Можно переходить к следующей теме.':score>=3?'Повторите один-два трудных шага и попробуйте ещё раз.':'Пройдите раздел «Разобраться», затем решите три примера самостоятельно.';qs('#reviewList').innerHTML=C.answers.map((a,i)=>`<div class="review-item ${a.ok?'good':'bad'}"><b>${i+1}. ${a.ok?'Верно':'Повторить'}</b><p>${a.task.prompt.replace(/<[^>]+>/g,' ')}<br>Правильный ответ: <strong>${esc(globalThis.MathExamBasicsCheckpoint?.answerLabel(a.task,fmtAnswer)??a.task.displayAnswer??fmtAnswer(a.task.answer))}${a.task.unit?' '+esc(a.task.unit):''}</strong></p></div>`).join('');state.checkReport=`${SPEC.title}: ${score} из 5. Самостоятельная практика: ${state.independent}. Лучший результат: ${state.best} из 5.`}
   function resetCheckView(){qs('#checkCard').hidden=false;qs('#checkResult').hidden=true;startCheck()}
   function copyReport(){const txt=state.checkReport||`${SPEC.title}: лучший результат ${state.best} из 5.`;navigator.clipboard?.writeText(txt).then(()=>{const b=qs('#copyReport');const old=b.textContent;b.textContent='Скопировано ✓';setTimeout(()=>b.textContent=old,1500)}).catch(()=>prompt('Скопируйте результат:',txt))}

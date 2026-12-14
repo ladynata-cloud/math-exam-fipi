@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFileSync}=require('node:child_process'),{JSDOM}=require('jsdom');
 const {createHash}=require('node:crypto');
+const {restoreNumberInput}=require('./oge-number-input-preservation.cjs');
 const {restoreRootTeaching}=require('./oge8-root-domains-preservation.cjs');
 const {restoreRootAcceptance}=require('./oge8-root-acceptance-preservation.cjs');
 const {restoreOge7Input}=require('./oge7-number-input-preservation.cjs');
@@ -31,6 +32,8 @@ taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c9
 // earlier mathematics review: docs/reports/OGE9_EXPANDED_REVIEW_20261110.md.
 // Controls retain the baseline; the complete inline engine remains pinned.
 const reviewedSingleScripts={
+  // Exact decimal comparison and single-attempt accounting, including board replay.
+  'trainers/linear-inequalities-stepwise.html':'a9a1fef59221e5271d1930831ecf2ca1fef27231d74ae272bae255a3c8f13efe',
   // One shared Learn example and two solution routes. Original controls remain pinned.
   'trainers/oge-task21-word-problems.html':'aa89d76def388d7458aa54a151068a60a38017df05286798963aed69df30a5dd',
   // Complete reviewed crossing/tangency engine at 889f5460. Existing controls stay pinned below.
@@ -171,6 +174,8 @@ for(const p of routes.pages){
     actualScripts[0]=restoreOge7Input(actualScripts[0]);
   }
   if(p==='trainers/oge-task8-powers-roots.html'){
+    assert.equal(actualScripts.length,6,p+' six inline scripts');
+    actualScripts.forEach((script,i)=>{actualScripts[i]=restoreNumberInput(p,script,i)});
     const reference=actualScripts.filter(script=>script.includes('window.sqSearch=function'));
     assert.equal(reference.length,1,p+' reviewed reference script');
     actualScripts[actualScripts.indexOf(reference[0])]=restoreRootAcceptance(reference[0],'reference');
@@ -187,7 +192,12 @@ for(const p of routes.pages){
     assert.equal(actualScripts[0],scripts(baseline)[0],p+' task data and grading preserved');
     assert.equal(createHash('sha256').update(actualScripts[1]).digest('hex'),analogueReviewedApp,p+' exact reviewed practice route');
   }else if(Object.hasOwn(foundationAuditScripts,p)){
-    assert.equal(createHash('sha256').update(JSON.stringify(scripts(d))).digest('hex'),foundationAuditScripts[p],p+' exact reviewed foundation scripts');
+    const foundation=scripts(d);
+    if(p==='trainers/oge-basics/order-of-operations.html'){
+      assert.equal(foundation.length,1,p+' one inline script');
+      foundation[0]=restoreNumberInput(p,foundation[0],0);
+    }
+    assert.equal(createHash('sha256').update(JSON.stringify(foundation)).digest('hex'),foundationAuditScripts[p],p+' exact reviewed foundation scripts');
   }else{
     assert.deepEqual(actualScripts,scripts(baseline),p+' inline engines preserved');
   }

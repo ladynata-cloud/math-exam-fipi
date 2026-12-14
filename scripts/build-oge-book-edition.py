@@ -356,7 +356,25 @@ BOOK_READER_FIELDS = '''            <label for="oge-reader-p">Страница �
 DECIMAL_INCLUDE = '<script src="decimal-practice.js?v=20261214"></script>\n'
 
 
+# These public pages have exact-input grading. Accept the whole reviewed source
+# before or after the fix, and keep the old bytes for both fixed editions.
+NUMBER_INPUT = json.loads((DATA / "number-input.json").read_text())
+
+
 def restore_public_controls(source, text):
+    if source in NUMBER_INPUT:
+        record = NUMBER_INPUT[source]
+        if sha(text.encode()) == record["before"]:
+            return text
+        if sha(text.encode()) != record["after"]:
+            raise ValueError(f"Public number input changed in {source}")
+        for delta in record["changes"]:
+            if text.count(delta["current"]) != 1:
+                raise ValueError(f"Public number input fragment changed in {source}")
+            text = text.replace(delta["current"], delta["original"], 1)
+        if sha(text.encode()) != record["before"]:
+            raise ValueError(f"Public number input did not restore {source}")
+        return text
     if source == "trainers/oge-course/index.html" and (
             "oge-reader-page." in text or "oge-reader-edition" in text):
         if (text.count(READER_INCLUDES) != 1 or text.count("oge-reader-page.") != 2
@@ -638,7 +656,7 @@ def build(edition=Edition()):
         "retainedLocalBoundary": "Roads-grid requires the original state validator; its copied board register is always inert, including inside an iframe.",
         "redirectContract": "Short aliases and the task-13 legacy redirect preserve the complete query and fragment; the original public redirect is unchanged.",
         "sourceFiles": [{"path": p, "sha256": sha(info["raw"]), "dependencies": dependencies[p], **({"canonical": info["canonical"]} if info["canonical"] else {})} for p, info in sorted(files.items())],
-        "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())} for p in [Path(__file__), DATA / "urls.json", DATA / "bootstrap.js", DATA / "edition.css"]],
+        "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())} for p in [Path(__file__), DATA / "urls.json", DATA / "number-input.json", DATA / "bootstrap.js", DATA / "edition.css"]],
         "files": [{"path": p, "bytes": len(data), "sha256": sha(data)} for p, data in sorted(output.items())],
         "verificationLimit": "Hashes and closure do not establish learner completion; see the separate per-page audit registry."
     }

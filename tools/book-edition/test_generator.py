@@ -470,6 +470,22 @@ class GeneratorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Public graph wayfinding"):
                 builder.sanitize(path, changed, edition)
 
+    def test_live_number_inputs_preserve_both_origins_and_reject_other_changes(self):
+        for path, expected in (
+            ("trainers/oge-task8-powers-roots.html", "b453f4135d42423949321b7fd97c6242e92a902338a96e88bddcbb90bed8a45b"),
+            ("trainers/oge-basics/order-of-operations.html", "b9404d9dd8176bef43b7530111fc0ca624370b5b3bdbeb37e2aa7a86b16fe831"),
+        ):
+            raw = (ROOT / path).read_text()
+            old = builder.restore_public_controls(path, raw)
+            self.assertEqual(hashlib.sha256(old.encode()).hexdigest(), expected)
+            self.assertNotEqual(raw, old)
+            for edition in (builder.Edition(), builder.Edition("v2", builder.PUBLISHED_V1)):
+                self.assertEqual(builder.sanitize(path, raw, edition), builder.sanitize(path, old, edition))
+                fragment = builder.NUMBER_INPUT[path]["changes"][0]["current"]
+                for changed in (raw + fragment, raw.replace(fragment, "", 1), old + " "):
+                    with self.assertRaisesRegex(ValueError, "Public number input"):
+                        builder.sanitize(path, changed, edition)
+
     def test_live_reader_and_decimal_assets_do_not_change_fixed_controls(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
         course, decimal = "trainers/oge-course/index.html", "trainers/oge-basics/decimal-add-subtract.html"
