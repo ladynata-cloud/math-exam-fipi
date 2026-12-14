@@ -133,7 +133,8 @@
     .theory { border-left: 4px solid var(--accent); padding: 11px 14px; margin: 16px 0 8px; background: var(--soft); border-radius: 0 12px 12px 0; }
     .prototypes { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
     .task { min-height: 180px; display: grid; align-content: start; gap: 14px; }
-    .task-text { font-size: clamp(18px, 2.4vw, 24px); line-height: 1.48; }
+    .task > a { display:inline-flex; min-height:44px; align-items:center; font-weight:650; text-underline-offset:3px; }
+    .task-text { scroll-margin-top:50px; font-size: clamp(18px, 2.4vw, 24px); line-height: 1.48; }
     .task-visual { overflow-x: auto; }
     .formula { font-family: Cambria, "Times New Roman", serif; font-size: 1.08em; }
     table { border-collapse: collapse; min-width: 360px; }
@@ -785,7 +786,7 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
             own.rel = "noopener noreferrer";
             route.append(own);
           }
-          route.append(courseCatalogLink);
+          $("#task-text").before(courseCatalogLink);
           route.hidden = false;
         }
         $("#task-text").innerHTML = currentTask.text;
