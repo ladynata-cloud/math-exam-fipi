@@ -132,12 +132,16 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
 .walkChoices .correctStep{background:#daefe6;border-color:#116454;color:#104a3b;opacity:1}
 .walkFeedback:not(:empty){margin:12px 0;font-size:17px}
 #task:has(#walkPanel:not([hidden])) #tip{display:none}
+header .reader-full-course{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;min-height:44px;background:#e0f1e9;border:1px solid #a5ccba;color:#105340;border-radius:10px;font:650 16px/1.4 system-ui;text-align:center;text-decoration:none}
+header .reader-full-course:hover{text-decoration:underline}
+@media(max-width:510px){header .reader-full-course{width:100%}}
 </style>
 </head>
 <body>
 <header>
   <div><div class="brand">MathExam</div><div class="badge">ОГЭ · ПО КНИГЕ</div></div>
   <button id="choose" type="button" aria-expanded="false" aria-controls="picker">Найти тему</button>
+  <a class="reader-full-course" href="https://mathexam.space/oge/#all-topics">Весь курс ОГЭ — 25 заданий</a>
   <span id="overall" class="secondary"></span>
 </header>
 <main>
