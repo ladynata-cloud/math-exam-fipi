@@ -91,7 +91,7 @@ function canonicalProfileLearningScripts(canonical, wrapper) {
   for (let index = 0; index < publicModules.length; index++)
     assert.equal(page[index + sharedPrefix.length].tag, '<script defer src="' + publicModules[index] + '"></script>', 'Exact deferred public-module include');
   // The personal extremum exercise alone loads immediately before the shared app.
-  const extreme = 'extreme-practice.js?v=20261213', app = 'app.js?v=20261213-extreme';
+  const extreme = 'extreme-practice.js?v=20261213', app = 'app.js?v=20261214-angle-steps';
   const extremeTag = '<script defer src="' + extreme + '"></script>';
   const personal = page.filter(script => pathname(script.src) === pathname(extreme));
   assert.deepEqual(personal.map(script => script.tag), [extremeTag], 'Exactly one deferred personal extremum exercise');

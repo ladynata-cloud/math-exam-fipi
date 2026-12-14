@@ -26,14 +26,14 @@ if(window!==parent&&(!room||!window.MathExamBoard)){
   return;
  }
 }
-let homeSelection='';
+let homeSelection='',storageFailed=false;
 function read(key){
- if(room)return cache.get(key);
+ if(room||(cache.has(key)&&storageFailed))return cache.get(key);
  try{const val=localStorage.getItem(prefix+key);if(val!==null)return JSON.parse(val);}
  catch{warn();}
  return cache.get(key);
 }
-function warn(){ $('#warning').hidden=false;$('#warning').textContent='Браузер не сохраняет прогресс. Перед закрытием скачай свою запись в «Моих результатах».'; }
+function warn(){ storageFailed=true;$('#warning').hidden=false;$('#warning').textContent='Браузер не сохраняет прогресс. Перед закрытием скачай свою запись в «Моих результатах».'; }
 function write(key,value){
  if(room)cache.delete(key);
  cache.set(key,value);
@@ -79,12 +79,14 @@ const btn=(key,label,css='',extra='')=>`<button type="button" data-act="${key}" 
 const route=(x,k='learn')=>x.id+(k==='learn'?'':'/'+k);
 const path=x=>route(x,group(x)==='bank'?'solo':'learn');
 const today=()=>Date.now();
+// Only the personal entry loads these views. Never add local evidence to a room snapshot.
+const skills=!room&&window.MECoursePath&&window.MESpacePath?.create({items,data,read,nav,link,notation,rich,route,used});
 function status(x){
  const r=data(x.id), m=r.modes||{},p=group(x)==='bank'?m.solo:m.transfer;
  if(m.later?.done)return m.later.credit||m.later.prior?'Повторено самостоятельно':m.later.assisted?'Повторено с опорой':'Повторено';
  if(p?.done)return p.credit||p.prior?'Свой ответ ✓':p.assisted?'С опорой':p.repeat?'Повторено':'После исправления';
  if(m.learn?.done)return group(x)==='bank'?'Разобрано':'Новая задача →';
- if(m.learn?.started||m.learn?.step||p?.wrong||m.learn?.wrong||p?.note||m.learn?.note)return 'Продолжить →';
+ if(m.learn?.pending||m.learn?.choice!=null||m.learn?.started||m.learn?.step||p?.wrong||m.learn?.wrong||p?.note||m.learn?.note)return 'Продолжить →';
  return 'Открыть →';
 }
 const due=x=>{const m=data(x.id).modes;return m?.transfer?.done&&!m.later?.done&&today()>=m.transfer.done+3*86400000;};
@@ -107,10 +109,11 @@ function paintNav(tab){
 }
 function menu(){
  const last=read('last'),x=items.get(last?.[0]);
- const cta=x?nav(route(x,last[1]),'Продолжить занятие →','btn primary'):nav('v1','Начать с векторов →','btn primary');
+ const resume=skills&&skills.resume();
+ const cta=resume?nav(resume.href,resume.label+' →','btn primary'):x?nav(route(x,last[1]),'Продолжить занятие →','btn primary'):nav('v1','Начать с векторов →','btn primary');
  main.innerHTML=`<div class="hero"><div class="intro"><p class="kicker">ЕГЭ · Профиль · №14</p>
- <h1>Векторы и координаты в пространстве</h1><p class="lead">Вращай модель, отмечай точки и проверяй каждый шаг. Один и тот же чертёж можно прочитать на языке геометрии, векторов и координат.</p>
- <div class="actions">${cta}${nav('bank','Задачи ЕГЭ')}</div>
+ <h1>${skills?'Школа стереометрии':'Векторы и координаты в пространстве'}</h1><p class="lead">Вращай модель, отмечай точки и проверяй каждый шаг. Один и тот же чертёж можно прочитать на языке геометрии, векторов и координат.</p>
+ <div class="actions">${cta}${skills?nav('skills','Карта навыков'):nav('bank','Задачи ЕГЭ')}</div>
  ${x?`<p class="mini">Последнее занятие · ${notation(x.title)}</p>`:''}</div>
  <div class="home3d"><p class="kicker">Попробуй на модели</p><h3>Отложи от точки D вектор, равный ${rich("[[AB]]")}</h3>
  <div class="model" id="model"></div><div id="preview" aria-live="polite">Выбери на чертеже конец искомого вектора.</div></div></div>
@@ -139,7 +142,7 @@ function section(which){
  <h2 class="section">Когда освоишь тему</h2><div class="actions">${which==='vectors'?nav('coordinates','Метод координат →'):which==='coordinates'?nav('methods','Сравнить методы →'):nav('bank','Решать без подсказок →')}</div>`;
 }
 const bankRows=()=>bank.filter(x=>(!bankTag||x.tags.includes(bankTag))&&(!bankYear||niceSource(x).includes(bankYear))&&(!hideUsed||!used(x)));
-function used(x){const m=data(x.id).modes||{};return Object.values(m).some(r=>r.started||r.step||r.help||r.done||r.note||r.wrong||r.draft?.some(Boolean));}
+function used(x){const m=data(x.id).modes||{};return Object.values(m).some(r=>r.pending||r.choice!=null||r.started||r.step||r.help||r.done||r.note||r.wrong||r.draft?.some(Boolean));}
 function historyRoute(){window.history.replaceState(null,'','#bank');}
 function bankBody(){
  const options=(label,values,cur)=>`<option value="">${label}</option>`+values.map(a=>`<option ${a===cur?'selected':''}>${esc(a)}</option>`).join('');
@@ -211,16 +214,39 @@ function openLesson(x){
  <p class="statement">${rich(t.problem)}</p>${model?sceneFrame():'<p class="soft">Построй чертёж на бумаге. Отметь известные длины и углы.</p>'}
  ${isBank?`<p class="source">${x.source?link(x.source.url,x.source.name+' ↗'):niceSource(x)}</p>`:''}
  </article><div class="card task" id="activity"></div></div>`;
+ if(skills){
+  main.querySelector('.crumb').insertAdjacentHTML('afterend',skills.back(id,location.hash.split('/')[2]));
+  if(guided&&model)main.querySelector('.diagram').insertAdjacentHTML('afterend','<div id="cp-review"></div>');
+ }
  if(model)plot=MEScene.mount($('#model'),model,{onPoint:pickPoint});
  if(isBank&&guided){record.started=true;save();}
  paintQuestion();
 }
+function closeReplay(){
+ const panel=$('#cp-review');
+ if(panel)panel.replaceChildren();
+}
+function reviewDrawing(){
+ if(!skills||!lesson||mode!=='learn'||!plot||!record.step)return;
+ const panel=$('#cp-review');
+ skills.replay(panel,{
+  captions:lesson.steps.slice(0,record.step).map(s=>s.why),format:rich,
+  draw:n=>plot.update({mark:marks(lesson,n),selected:[],...vectorView(n-1),interactive:false}),
+  restore:()=>{syncPlot();$('#activity').scrollIntoView({block:'start'});$('#activity [data-act="review"]')?.focus({preventScroll:true});}
+ });
+ panel.scrollIntoView({block:'end'});
+ panel.querySelector('[data-path="prev"]').focus({preventScroll:true});
+}
+function vectorView(i){
+ const dc=id==='v1'&&mode==='learn'&&i>=2;
+ const focus=dc?(i===2?['D']:i===3?['C']:['D','C']):[];
+ const direction=dc?[i>=6?['C','D']:['D','C']]:null;
+ return {focus,direction};
+}
 function syncPlot(){
+ closeReplay();
  const allow=mode==='learn'&&current()?.type==='points'&&!ok;
- const dc=id==='v1'&&mode==='learn'&&viewStep>=2;
- const focus=dc?(viewStep===2?['D']:viewStep===3?['C']:['D','C']):[];
- const direction=dc?[viewStep===6?['C','D']:['D','C']]:null;
- plot?.update({mark:mode==='learn'?marks(lesson,viewStep+Number(ok)):mode==='solo'&&record.solution?marks(lesson,lesson.steps.length):{},interactive:!!allow,selected,focus,direction});
+ plot?.update({mark:mode==='learn'?marks(lesson,viewStep+Number(ok)):mode==='solo'&&record.solution?marks(lesson,lesson.steps.length):{},interactive:!!allow,selected,...vectorView(viewStep)});
 }
 function shuffle(arr){
  const r=arr.slice();
@@ -248,9 +274,13 @@ function pickPoint(k){
  if(mode!=='learn'||current()?.type!=='points'||ok)return;
  if(selected.includes(k))selected=selected.filter(v=>v!==k);
  else{if(selected.length>=current().a.length)selected.shift();selected.push(k);}
+ if(skills){record.pending={step:viewStep,value:[...selected]};save();}
+ showPicked();
+ syncPlot();
+}
+function showPicked(){
  document.querySelectorAll('.letters button').forEach(b=>b.setAttribute('aria-pressed',String(selected.includes(b.textContent))));
  $('#picked').textContent=selected.join(current().ordered?' → ':' · ')||'Ничего не выбрано';
- syncPlot();
 }
 function proofBox(x){
  const confirm=x.proof&&['learn','solo'].includes(mode)&&(record.solution||mode==='learn'&&record.done);
@@ -263,6 +293,8 @@ function proofBox(x){
 }
 function ways(x){
  if(mode==='transfer'||mode==='later')return `<div class="method"><h3>Разбор</h3><p>${rich(x[mode].solution)}</p></div>`;
+ const chosen=skills&&mode==='learn'&&skills.solutions(x,record);
+ if(chosen)return chosen;
  return x.methods.map(m=>`<div class="method"><h3>${notation(m.title)}</h3><p>${rich(m.text)}</p></div>`).join('');
 }
 function theory(x){
@@ -271,6 +303,11 @@ function theory(x){
 }
 function nextButtons(x){
  const g=group(x),xs=tracks[g][0],next=xs[xs.indexOf(x)+1];
+ if(skills){
+  const solo=mode==='learn'&&g!=='bank'?nav(route(x,'transfer'),'Решить самому →','btn primary'):'';
+  const later=mode==='transfer'&&!state(id,'later').done?'<p class="mini">Вернись через 3 дня для повторения.</p>':'';
+  return solo+later+skills.follow(x);
+ }
  const n=next?nav(path(next),g==='bank'?'Следующая задача →':'Следующая тема →',mode==='learn'&&g!=='bank'?'btn':'btn primary'):nav(g==='vectors'?'coordinates':g==='coordinates'?'methods':g==='methods'?'bank':'progress',g==='bank'?'Мои результаты →':'Следующий раздел →','btn primary');
  const needed=bank.filter(p=>p.prep?.includes(x.id));
  const pool=needed.length?needed:bank.filter(p=>p.tags.includes(g==='vectors'?'Векторы':'Координаты'));
@@ -278,6 +315,9 @@ function nextButtons(x){
  return `<div class="actions">${mode==='learn'&&g!=='bank'?nav(route(x,'transfer'),'Решить самому →','btn primary'):''}${n}</div>
  ${mode==='transfer'&&!state(id,'later').done?'<p class="mini">Вернись через 3 дня. Задача для повторения уже доступна.</p>':''}
  ${rec?`<div class="soft"><b>Применить на ЕГЭ</b><br>${nav(path(rec),rec.title+' →','')}</div>`:''}`;
+}
+function replayButton(){
+ return skills&&mode==='learn'&&plot&&record.step?btn('review','Повторить на чертеже','cp-watch'):'';
 }
 function history(x){
  if(mode!=='learn'||!viewStep)return '';
@@ -300,11 +340,11 @@ function paintQuestion(){
  if(record.done){
   const title=guided?'Разбор завершён':record.credit?'Ответ получен самостоятельно':record.assisted?'Ответ найден с опорой':record.repeat?'Ответ верен при повторении':'Ответ исправлен после попытки';
   html=`<div class="good"><h2>${title}</h2><p>${guided?'Восстанови решение на бумаге и сравни его с разбором.':'Численный ответ верен. Проверь, что каждое построение обосновано.'}</p></div>
-  ${nextButtons(x)}${proofBox(x)}${history(x)}${ways(x)}<div class="actions">${btn('retry','Пройти ещё раз','sm')+nav('progress','Мои результаты','sm btn')}</div>`;
+  ${replayButton()}${nextButtons(x)}${proofBox(x)}${history(x)}${ways(x)}<div class="actions">${btn('retry','Пройти ещё раз','sm')+nav('progress','Мои результаты','sm btn')}</div>`;
  }else{
   const top=guided?`<p class="kicker">Шаг ${viewStep+1} из ${steps}</p>${bar(viewStep,steps)}`:`<p class="kicker">${mode==='solo'?'Полное решение · а) и б)':'Самостоятельная работа'}</p>`;
   const heading=q.q||(q.type==='tuple'?'Введи компоненты ответа':'Запиши численный ответ');
-  html=`${top}<h2 id="question">${rich(heading)}</h2>${ordinateGuide()}
+  html=`${skills&&guided&&group(x)==='methods'&&!viewStep?'<div id="cp-choice"></div>':''}${top}${replayButton()}<h2 id="question">${rich(heading)}</h2>${ordinateGuide()}
   ${mode==='solo'?'<p class="mini">Сначала запиши оба пункта на бумаге или в черновике. Здесь проверим результат пункта б).</p>':''}
   <form id="step" aria-labelledby="question"><div id="inputs">${controls(q)}</div>
   <div id="fb" role="status" aria-live="polite" class="fb"></div><div class="actions" id="submit">
@@ -317,6 +357,26 @@ function paintQuestion(){
   ${!guided&&record.help?'<p class="mini">Эта попытка отмечена «с опорой».</p>':''}`;
  }
  $('#activity').innerHTML=html;
+ if(skills&&$('#cp-choice')){
+  skills.method($('#cp-choice'),x,record,save,focus=>{
+   closeReplay();
+   plot?.update({focus});
+  },syncPlot,modeHelp);
+ }
+ if(skills&&guided&&!record.done){
+  const pending=record.pending;
+  if(pending?.step===viewStep){
+   if(q.options?.includes(pending.value)){
+    answer=pending.value;
+    $('#inputs .opt[data-index="'+q.options.indexOf(answer)+'"]')?.setAttribute('aria-pressed','true');
+   }else if(q.type==='points'&&Array.isArray(pending.value)){
+    const names=[...document.querySelectorAll('.letters button')].map(b=>b.textContent);
+    selected=pending.value.filter(k=>names.includes(k)).slice(0,q.a.length);
+    showPicked();
+   }
+  }
+ }
+
  const ref=$('#reference');if(ref)ref.addEventListener('toggle',()=>{if(ref.isConnected&&ref.open)modeHelp();});
  syncPlot();
 }
@@ -325,6 +385,7 @@ function feedback(content,kind=''){
  if(f.getBoundingClientRect().bottom>innerHeight-100)f.scrollIntoView({block:'center'});
 }
 function askHint(){
+ if(skills)syncPlot();
  const q=current();modeHelp();
  if(!helpOpen){
   feedback('<strong>Подсказка</strong>'+rich(q.hint||lesson.steps[0].hint),'neutral');
@@ -339,9 +400,11 @@ function accept(shown=false){
   record.step=viewStep+1;
   if(shown){record.shown=(record.shown||0)+1;record.help=true;}
   if(record.step===lesson.steps.length)record.done=today();
-  delete record.draft;save();syncPlot();
+  delete record.draft;delete record.pending;save();syncPlot();
+  $('#cp-choice')?.remove();
+  $('#activity > .cp-watch')?.remove();
   $('#inputs').hidden=true;
-  $('#submit').innerHTML=btn('next',record.done?'Собрать решение →':'Дальше →','primary');
+  $('#submit').innerHTML=btn('next',record.done?'Собрать решение →':'Дальше →','primary')+replayButton();
   feedback('<strong>'+(shown?'Разбираем шаг': 'Верно')+'</strong>'+rich(q.why),shown?'neutral':'ok');
   $('#submit button').focus({preventScroll:true});
  }else{
@@ -352,6 +415,7 @@ function accept(shown=false){
 }
 function check(){
  if(ok||!lesson||record.done)return;
+ if(skills)syncPlot();
  const q=current();
  let valid=false,wrong='',value;
  if(q.options){
@@ -389,7 +453,7 @@ function revealTask(){
 
 
 function progress(){
- const rows=all.filter(x=>Object.values(data(x.id).modes||{}).some(r=>r.note||r.done||r.wrong||r.help||r.started||r.step||r.draft?.some(Boolean)));
+ const rows=all.filter(x=>Object.values(data(x.id).modes||{}).some(r=>r.pending||r.choice!=null||r.note||r.done||r.wrong||r.help||r.started||r.step||r.draft?.some(Boolean)));
  const n=rows.filter(x=>state(x.id,'learn').done).length;
  const credit=rows.reduce((k,x)=>k+Object.values(data(x.id).modes).filter(r=>r.credit||r.prior).length,0);
  const left=all.filter(due);
@@ -425,11 +489,15 @@ function render(){
  plot?.destroy();plot=null;lesson=null;record=null;homePoint=null;homeSelection='';
  viewStep=0;selected=[];answer='';helpOpen=false;ok=false;mode='';
  const launch=$('#boardLink');
+ if(launch)launch.hidden=false;
  if(launch)launch.href='/trainers/trainer-board.html?trainer='+encodeURIComponent('/trainers/ege-profile-space-methods.html'+boardRoute());
  const [k,m]=(location.hash.slice(1)||'home').split('/');
  id=k;const x=items.get(k),g=x?group(x):k;
  paintNav(g==='lab'?'vectors':g);
- if(x){
+ if(skills&&k==='skills'){
+  skills.show(main,m);
+  if(launch)launch.hidden=true;
+ }else if(x){
   lesson=x;
   mode=g==='bank'?(m==='solo'?'solo':'learn'):['later','transfer'].includes(m)?m:'learn';
   openLesson(x);
@@ -466,9 +534,10 @@ document.addEventListener('click',e=>{
  if(a==='plus'||a==='minus'){plot?.zoom(a==='plus'?1.15:1/1.15);return;}
  if(!lesson)return;
  switch(a){
+  case 'review':reviewDrawing();break;
   case 'point':pickPoint(b.textContent);break;
   case 'erase':if(selected.length){selected=[selected[0]];pickPoint(selected[0]);}break;
-  case 'option':answer=current().options[Number(b.dataset.index)];document.querySelectorAll('.opt').forEach(el=>el.setAttribute('aria-pressed',String(b===el)));$('#fb').innerHTML='';break;
+  case 'option':answer=current().options[Number(b.dataset.index)];if(skills){record.pending={step:viewStep,value:answer};save();}document.querySelectorAll('.opt').forEach(el=>el.setAttribute('aria-pressed',String(b===el)));$('#fb').innerHTML='';break;
   case 'symbol':chooseSymbol(b.textContent);break;
   case 'hint':askHint();break;
   case 'solution':modeHelp();record.solution=true;save();paintQuestion();$('#activity .method')?.scrollIntoView({block:'center'});break;
@@ -495,7 +564,12 @@ document.addEventListener('change',e=>{
 // notes, local scores, query parameters or room credentials travel in the link.
 const boardRoutes=new Set(['','#home','#lab','#progress','#bank/vectors','#bank/coordinates',...Object.keys(tracks).map(k=>'#'+k)]);
 for(const x of all)for(const k of (group(x)==='bank'?['learn','solo']:['learn','transfer','later']))boardRoutes.add('#'+route(x,k));
-const boardRoute=()=>boardRoutes.has(location.hash)?location.hash:'#home';
+const boardRoute=()=>{
+ const hash=location.hash;
+ if(boardRoutes.has(hash))return hash;
+ const [target,kind]=hash.split('/');
+ return skills&&kind==='learn'&&items.has(target.slice(1))?target:'#home';
+};
 if(online&&!room&&parent===window){
  const a=document.createElement('a');a.id='boardLink';a.textContent='Открыть на доске';
  a.title='Откроется текущая задача. Личные ответы останутся здесь.';
