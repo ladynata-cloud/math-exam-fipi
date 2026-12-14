@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "d0bf7383f4134887d16823bc9bc45b5fe605f54586715a3cf5ebca8742c65b0d",
-      "afterSha256": "92a312de0629edc3451665d95aabff429d23f20170dc8adc1ee7ad337238e86a",
+      "beforeSha256": "04eabea1d105d8bacd9bbe338914901a504391df3b7d0acf057934c8ae623005",
+      "afterSha256": "e053117cb4c734a7d7f1f0dcd14fae05ff41e2e4b92854f5bde755a2be3d2bf7",
       "placement": "before-head-close",
-      "sourceSha": "1440bc463bd9a9694e049e4191d61e18166ded1a"
+      "sourceSha": "336ebdf005d0b93ba279c18dddbdc0934ba17c4b"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -8530,6 +8530,21 @@
         "placement": "before-head-close"
       },
       "reason": "Add per-problem investigations and technique checks to the current profile 19 workshop.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "1440bc463bd9a9694e049e4191d61e18166ded1a",
+      "sourceBaseSha": "336ebdf005d0b93ba279c18dddbdc0934ba17c4b",
+      "task": "docs/tasks/PROFILE19_BOUND_EXAMPLE_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d0bf7383f4134887d16823bc9bc45b5fe605f54586715a3cf5ebca8742c65b0d",
+        "afterSha256": "92a312de0629edc3451665d95aabff429d23f20170dc8adc1ee7ad337238e86a",
+        "placement": "before-head-close"
+      },
+      "reason": "Add bounds, counterexamples and constructive checks in the profile 19 workshop.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
