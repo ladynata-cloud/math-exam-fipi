@@ -100,7 +100,8 @@ function difficultyHelp(l,mode,s,solved){
  if(!boardAdapter&&!boardSession&&l.id==='geo-angles'){
   return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'><button type="button" class="button quiet" id="angle-current-help">Разобрать этот шаг</button></section>';
  }
- return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'><h2>Нужно вспомнить основу?</h2><p>Одна ошибка ещё не означает пробел. Можно исправить ответ или разобрать нужное правило:</p>'+prerequisiteChoices(l)+'<a class="difficulty-repair" href="#repair/'+l.id+'/'+mode+'">Разобраться с правилом этой задачи</a><p class="small">После повторения вернётесь к этой же задаче. Ответ и текущий шаг сохраняются.</p></section>';}
+ const here=!boardAdapter&&!boardSession?'<button type="button" class="button quiet" id="current-help">К подсказке этого шага</button>':'';
+ return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'>'+here+'<h2>Нужно вспомнить основу?</h2><p>Одна ошибка ещё не означает пробел. Можно исправить ответ или разобрать нужное правило:</p>'+prerequisiteChoices(l)+'<a class="difficulty-repair" href="#repair/'+l.id+'/'+mode+'">Разобраться с правилом этой задачи</a><p class="small">После повторения вернётесь к этой же задаче. Ответ и текущий шаг сохраняются.</p></section>';}
 function position(l){const entry=examMap?.forLesson(l.id);return entry?(entry.number?'ЕГЭ 2027 · №'+entry.number:'Дополнительная тема · '+esc(entry.title)):esc(typeof l.position==='string'?l.position:'Основа для профиля');}
 function breadcrumb(l){
  if(boardAdapter?.marker==='log-trig')return '<p class="breadcrumb"><a href="#course">← Логарифмы и тригонометрия</a></p>';
@@ -290,6 +291,10 @@ function answerFeedback(q,input,l,t,mode,step){
   const specific=ProfilePracticeFeedback.forAnswer({lesson:l,task:t,question:q,step,mode,input});
   if(specific)return specific;
  }
+ if(!boardSession&&!boardAdapter&&mode==='guided'&&!q.strictNumeric&&!q.retry){
+  const cue=shortCue(t,step,mode)||q.hint;
+  if(cue&&!/<[a-z]/i.test(cue))return cue;
+ }
  if(!q.strictNumeric)return q.retry||'Попробуйте ещё раз. Если трудно — откройте подсказку к этому шагу.';
  const value=ProfileCheck.number(input);
  if(q.domain==='integer'&&!Number.isInteger(value))return 'Здесь нужно целое число. Проверьте количество периодов или целую границу из условия.';
@@ -362,7 +367,7 @@ const firstQuestions=Object.freeze({
  "expr-logarithms": "Как выразить аргумент в виде степени основания? Проверь, допустимы ли оба числа.",
  "calc-tangent": "На сколько изменились координаты при движении по касательной слева направо?",
  "calc-sign": "Где производная меняет знак? Отметь отдельно нули и промежутки между ними.",
- "calc-graph": "Какой график перед тобой — функции или производной? Что означает положение выше оси?",
+ "calc-graph": "Следи за наклоном графика функции слева направо. В каких точках он идёт вниз?",
  "calc-value": "Как изменятся коэффициент и показатель степени после дифференцирования?",
  "calc-special": "Выпиши производную каждой функции отдельно. В какой точке её нужно вычислить?",
  "calc-extreme": "Где производная равна нулю или не существует? Какие точки принадлежат заданному промежутку?",
@@ -495,9 +500,18 @@ function bindRatioGuide(task,ensureCurrent){
   field.focus();field.select();
  };
 }
+function shortCue(task,index,mode){
+ if(index!==0)return '';
+ const m=task.meta;
+ if(m?.kind!=='motion'&&m?.kind!=='production')return '';
+ const amount=m.kind==='motion'?m.distance:m.amount;
+ if(mode==='guided')return 'Умножь '+amount+' на '+m.difference+' и раздели произведение на '+String(m.gap).replace('.',',')+'.';
+ return (m.kind==='motion'?'Обозначь меньшую скорость через x.':'Пусть второй мастер делает x деталей в час.')+
+  ' Сравни времена '+amount+'/x и '+amount+'/(x + '+m.difference+'). Из большего времени вычти меньшее.';
+}
 function helpForStep(lesson,task,record,mode,original){
  // Keep the board's existing synchronised panel and field identities.
- if(boardSession||boardAdapter||!firstQuestions[lesson.id])return original;
+ if(boardSession||boardAdapter)return original;
  const index=mode==='guided'?record.step:0;
  // For geometry use the current condition and the actual step, even in a mixed lesson.
  let ask=angleSteps[task.id]?.[index];
@@ -511,7 +525,10 @@ function helpForStep(lesson,task,record,mode,original){
   if(mode==='guided')return original;
   ask=task.steps[0].prompt;
  }
- if(!ask)ask=index?'Сверь единицы и знак с предыдущим шагом. Какой результат понадобится дальше?':firstQuestions[lesson.id];
+ // A prompt about the whole chapter can contradict the action in this question.
+ // Start with its own cue. Keep a longer derivation behind an explicit request.
+ if(!ask)ask=shortCue(task,index,mode);
+ if(!ask)return original||esc(firstQuestions[lesson.id]);
  const guide=task.id==='geo-angles-ratio'&&mode!=='guided'?ratioGuide(task):'';
  return '<p data-method-question>'+esc(ask)+'</p>'+guide+'<details><summary>Посмотреть подсказку к вычислению</summary><div>'+original+'</div></details>';
 }
@@ -642,7 +659,17 @@ function practice(l,mode){
  hintButton.setAttribute('aria-controls','hint-box');hintButton.setAttribute('aria-expanded','false');
  function showHint(opening){hintBox.hidden=!opening;hintButton.setAttribute('aria-expanded',String(opening));hintButton.textContent=opening?'Убрать подсказку':'Хочешь подсказку?';document.getElementById('hint-credit').textContent=opening&&mode==='independent'&&!s.answers.length?'Это решение сохранится как работа с помощью. Затем можно решить новую задачу самостоятельно.':'';}
  boardRenderHint=showHint;
- const here=document.getElementById('angle-current-help');
+ const here=document.getElementById('angle-current-help')||document.getElementById('current-help');
+ if(here){
+  const back=document.createElement('button');
+  back.type='button';back.className='button quiet';back.id='back-to-answer';back.textContent='К моему ответу';
+  back.onclick=()=>{
+   if(!ensureCurrent())return;
+   const target=!next.disabled?next:form.querySelector('input:checked')||form.querySelector('input');
+   target?.focus();target?.scrollIntoView({block:'center'});
+  };
+  hintBox.querySelector('.short-hint').after(back);
+ }
  if(here)here.onclick=()=>{
   if(!ensureCurrent())return;
   if(hintBox.hidden)hintButton.click();
