@@ -62,6 +62,7 @@ Remove unused provenance fields when external review is not required.
 
 - [ ] The diff matches one task specification, one branch, and one PR.
 - [ ] Code and tests/gates agree with the approved scope and accepted ADRs.
+- [ ] For trainer changes, open hints in context, including a typical wrong answer. Record the task, step, learner input and useful next action. Fix irrelevant prompts before release.
 - [ ] Relevant checks and `git diff --check` pass.
 - [ ] Failures and not-run checks are reported explicitly.
 - [ ] No force, reset, rebase, admin override, or disabled TLS was used without

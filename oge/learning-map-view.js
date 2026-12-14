@@ -24,6 +24,36 @@
     if (text !== undefined) element.textContent = text;
     return element;
   }
+  // A voluntary follow-up in the public skill lessons never changes a trainer
+  // score or the last normal course step. The destination checks the answers.
+  function pendingPractice() {
+    if (!storage || window.top !== window.self ||
+        !/^\/trainers\/oge-course\/(?:index\.html)?$/.test(location.pathname)) return null;
+    var params = new URLSearchParams(location.search);
+    if (['board','learning','embed','embedded','groupLesson','exam','room','teacher'].some(function (k) {
+      return params.has(k);
+    }) || params.getAll('mode').indexOf('exam') >= 0) return null;
+    var due = null, now = Date.now();
+    [6,7,8,9,10,11,12,13,14,19].forEach(function (n) {
+      try {
+        var raw = storage.getItem('mathexam.skillLab.transfer.v1.n' + n);
+        if (!raw || raw.length > 4096) return;
+        var r = JSON.parse(raw);
+        var row = function (a) {
+          return Array.isArray(a) && a.length && a.length <= 4 &&
+            a.every(function (v) { return typeof v === 'string' && v.length <= 24; });
+        };
+        if (!r || typeof r.owner !== 'string' || !r.owner || r.owner.length > 512 ||
+            !Number.isInteger(r.seed) || r.seed < 0 || r.seed > 5 || !Array.isArray(r.answers) ||
+            r.answers.length !== (n === 8 || n === 19 ? 2 : 3) || !r.answers.every(row) ||
+            !Array.isArray(r.draft) || r.draft.length || r.passed !== false || r.checked !== false ||
+            r.tip !== false || r.corrected !== false || r.began !== 0 || !Number.isSafeInteger(r.due) ||
+            r.due <= 0 || r.due > now || (due && due.time <= r.due)) return;
+        due = {number:n, time:r.due};
+      } catch (_) { /* Other course links remain available. */ }
+    });
+    return due;
+  }
   function render() {
     var data = model.snapshot(storage);
     var next = model.recommend(data, readCursor());
@@ -78,6 +108,16 @@
       link.textContent = next.reason === 'start' ? 'Начать обучение →' : 'Продолжить →';
       document.getElementById('course-next-title').textContent = next.step.title;
       document.getElementById('course-next-note').textContent = next.reason === 'start' ? 'Начни с короткой практики. Если тема знакома, выбери другую линию ниже.' : 'Вернись к этой теме. После разбора попробуй новый пример без подсказки.';
+    }
+    var pending = pendingPractice();
+    if (pending && next) {
+      var action = document.getElementById('course-continue');
+      action.href = '/oge/skills/?topic=n' + pending.number + '&repeat=1';
+      action.removeAttribute('data-course-step');
+      action.textContent = 'Проверить себя →';
+      document.getElementById('course-next-title').textContent = 'Сегодня · задание №' + pending.number;
+      document.getElementById('course-next-note').textContent = 'Пора вернуться к отложенной проверке. Реши новую задачу без подсказок.';
+      list.querySelectorAll('[data-current]').forEach(function (el) { el.removeAttribute('data-current'); });
     }
     if (focusContinue) {
       document.getElementById('course-continue').focus({preventScroll:true});

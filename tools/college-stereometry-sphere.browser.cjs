@@ -5,6 +5,8 @@ const root=path.resolve(__dirname,'..'),catalog='/trainers/college-stereometry/'
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 // Independently calculated expectations, not extracted from the lesson's key.
 const answers=[[['c',1],['c',1],['n',9],['n',14]],[['n',4],['n',12],['n',6],['n',9]],[['c',1],['c',2],['c',1],['n',9]],[['n',36],['n',100],['n',7],['n',9]],[['n',36],['n',288],['n',9],['n',8]],[['n',49],['n',100],['n',15],['n',1728]]];
+// Specific next actions independently reviewed for the wrong attempts below.
+const actionCues=[["плоская фигура","вне шара","диаметра 18","два радиуса"],["5²","13²","8²","5² − 4²"],["больше радиуса","секущей плоскости","не лежит","точки касания"],["3 в квадрат","диаметр 10","196 на 4","3R"],["3³","диаметр 12","972","2R"],["круг радиуса 7","круга 25","17²","удвой радиус 6"]];
 const server=http.createServer((req,res)=>{
   try{
     let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));
@@ -33,7 +35,7 @@ async function run(){
       try{
         assert.equal((await page.goto(base+catalog)).status(),200);
         assert.equal(await el('.course-list .course-card').count(),9);
-        assert.match(await el('#vector-practicum + a').textContent(),/54 пошаговые задачи/);
+        assert.match(await el('#vector-practicum + a').textContent(),/90 пошаговых задач[\s\S]*18 на площади, высоты и объёмы[\s\S]*9 задач в зачёте[\s\S]*18 для работы в тетради/);
         await el('.course-list a[href="sphere/"]').click();
         assert.equal(new URL(page.url()).pathname,sphere);
         await progress(0);await layout();assert.equal(await el('#nav button').count(),6);
@@ -55,9 +57,10 @@ async function run(){
             const [kind,v]=answers[m][q];
             assert.match(await el('#stage .label').textContent(),new RegExp('Задание '+(q+1)+' из 4'));
             if(m===0&&q===0){await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);}
-            if(m===0&&q===2){await el('#ans').fill('1e2');await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);}
+            if(m===0&&q===2){await el('#ans').fill('1e2');await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);await choose('n',18);assert.match(await el('#feedback').textContent(),/Раздели длину диаметра 18/);}
+            if(m===5&&q===0){await choose('n',196);assert.match(await el('#feedback').textContent(),/не умножай на 4/);}
             await choose(kind,kind==='c'?(v+1)%3:v+1);
-            assert.match(await el('#feedback').textContent(),/Пока неверно/);await progress(solved);
+            assert.match(await el('#feedback').textContent(),/Пока неверно/);assert.ok((await el('#feedback').textContent()).includes(actionCues[m][q]),'contextual wrong-answer feedback '+m+'/'+q);await progress(solved);
             await el('#hint').click();assert.match(await el('#feedback').getAttribute('class'),/hint/);
             assert.ok((await el('#feedback').textContent()).trim());
             if(m===2&&q===2){

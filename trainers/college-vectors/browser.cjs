@@ -81,7 +81,7 @@ async function run() {
     page.on('dialog', d => d.accept());
     await page.goto(origin + trainer);
     assert.equal(await page.locator('#topics button').count(), 9);
-    assert.equal(await page.locator('#variant option').count(), 6);
+    assert.equal(await page.locator('#variant option').count(), 9);
     assert.equal(await page.locator('#homework li').count(), 18);
   }
   // Complete variant Б privately, А later in the shared room. Keep the two marks separate.
@@ -92,7 +92,7 @@ async function run() {
     await teacher.click('#nextStep');
   }
   await teacher.reload();
-  assert.match(await teacher.innerText('#progress'), /^1 из 54/);
+  assert.match(await teacher.innerText('#progress'), /^1 из 90/);
   const personal = page => page.evaluate(key => localStorage.getItem(key), storageKey);
   const original = await personal(teacher);
   const url = new URL(await teacher.locator('a[href*="trainer-board.html"]').first().getAttribute('href'), teacher.url());
@@ -124,7 +124,7 @@ async function run() {
   const invitation = await teacher.inputValue('#studentLink');
   await teacher.keyboard.press('Escape');
   const a = await frame(teacher);
-  assert.match(await a.innerText('#progress'), /^0 из 54/);
+  assert.match(await a.innerText('#progress'), /^0 из 90/);
   await a.waitForFunction(() => document.querySelector('#ans0').value === '17');
   await a.fill('#ans0', '9');
   await a.click('#check');
@@ -170,7 +170,7 @@ async function run() {
     await action(b, a, () => b.click('#check'));
     await action(b, a, () => b.click('#nextStep'));
   }
-  assert.match(await a.innerText('#progress'), /^1 из 54/);
+  assert.match(await a.innerText('#progress'), /^1 из 90/);
   await action(b, a, () => b.locator('#topics button').nth(3).click());
   await action(b, a, () => b.selectOption('#variant', '5'));
   assert.equal(await a.inputValue('#variant'), '5');
@@ -180,10 +180,29 @@ async function run() {
   assert.deepEqual(await state(b), before);
   await teacher.click('#boardControlToggle');
   await teacher.waitForFunction(() => canWrite());
+  // The last new task crosses the same bridge as the original exercises.
+  await action(a,b,()=>a.locator('#topics button').nth(8).click());
+  assert.equal(await b.locator('#variant option').count(),18);
+  await action(a,b,()=>a.selectOption('#variant','17'));
+  await action(a,b,()=>a.click('#practiceNow'));
+  for(const [i,n] of ['1','-1','1'].entries()) await a.fill('#ans'+i,n);
+  await action(a,b,()=>a.click('#check'));
+  await action(a,b,()=>a.click('#nextStep'));
+  assert.match(await b.innerText('#known'),/a × b = \(1; −1; 1\)/);
+  await action(a,b,()=>a.fill('#ans0','√3'));
+  await action(a,b,()=>a.click('#check'));
+  assert.match(await b.innerText('#feedback'),/Раздели площадь на 2/);
+  for(const n of ['√3/2','5','5/6']){
+    await action(a,b,()=>a.fill('#ans0',n));
+    await action(a,b,()=>a.click('#check'));
+    assert(await b.isVisible('#nextStep'));
+    if(n!=='5/6')await action(a,b,()=>a.click('#nextStep'));
+  }
+  assert.match(await b.innerText('#progress'),/^2 из 90/);
   await action(a, b, () => a.click('#examMode'));
   assert.equal(await b.isVisible('#hintBtn'), false);
   // One deliberate mistake. Check multi-field answers, radicals, decimals and the full review.
-  for (const line of ['9 4 1', '6 -2 -2 2 -4 2', '-17 4 5', '√14', '5', '114,9', '-6 -5 8', '22', '√74 18']) {
+  for (const line of ['9 4 1', '6 -2 -2 2 -4 2', '-17 4 5', '√14', '5', '114,9', '-6 -5 8', '-17', '√74 18']) {
     const answers = line.split(' ');
     assert.equal(await a.locator('#fields input').count(), answers.length);
     for (const [i, value] of answers.entries()) await a.fill('#ans' + i, value);

@@ -128,10 +128,13 @@
       font-size: 12px;
       vertical-align: middle;
     }
+    #book-route:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+    #book-route a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; text-underline-offset: 3px; }
     .theory { border-left: 4px solid var(--accent); padding: 11px 14px; margin: 16px 0 8px; background: var(--soft); border-radius: 0 12px 12px 0; }
     .prototypes { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
     .task { min-height: 180px; display: grid; align-content: start; gap: 14px; }
-    .task-text { font-size: clamp(18px, 2.4vw, 24px); line-height: 1.48; }
+    .task > a { display:inline-flex; min-height:44px; align-items:center; font-weight:650; text-underline-offset:3px; }
+    .task-text { scroll-margin-top:50px; font-size: clamp(18px, 2.4vw, 24px); line-height: 1.48; }
     .task-visual { overflow-x: auto; }
     .formula { font-family: Cambria, "Times New Roman", serif; font-size: 1.08em; }
     table { border-collapse: collapse; min-width: 360px; }
@@ -177,7 +180,7 @@
 
 </head>
 <body>
-<nav id="return-to-guide" style="padding:10px 16px"><a href="profile.html" style="color:inherit">← Курс профильного ЕГЭ</a> · <a href="/" style="color:inherit">MathExam</a></nav>
+<nav id="return-to-guide" style="padding:10px 16px"><a href="profile.html" style="color:inherit">← К главам книги</a> · <a href="/" style="color:inherit">MathExam</a></nav>
 <script>if (window.parent !== window) document.getElementById('return-to-guide').hidden = true;</script>
   <main class="shell">
 
@@ -261,7 +264,7 @@
           <button id="next">Новое задание</button>
         </div>
         <div class="feedback" id="feedback" role="status">Решите задачу. Для заданий второй части важен не только ответ, но и видимый ход решения.</div>
-        <p class="theory" id="book-route" data-ege-book hidden></p>
+        <p class="theory" id="book-route" data-ege-book hidden><a href="/ege-profil/#course-catalog" target="_blank" rel="noopener noreferrer" title="Откроется в новой вкладке">Каталог курса · №1–19</a></p>
       </section>
     </div>
 
@@ -749,6 +752,7 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
         }
       }
 
+      const courseCatalogLink = $("#book-route a");
       function showTask(initial, draft) {
         syncSaved();
         const module = currentModule();
@@ -772,7 +776,17 @@ if (typeof module !== "undefined") module.exports = { modules, bankSeed, fmt, di
             link.target = "_blank";
             link.rel = "noopener";
           }
-          route.replaceChildren(check, " · ", back);
+          route.replaceChildren(check, back);
+          const leaf = ({6:31,7:34,13:57,15:67,16:71,18:81,19:85})[module.id];
+          if (leaf) {
+            const own = document.createElement("a");
+            own.href = "my-book.html#p" + leaf;
+            own.textContent = "Мой PDF · с. " + leaf + " ↗";
+            own.target = "_blank";
+            own.rel = "noopener noreferrer";
+            route.append(own);
+          }
+          $("#task-text").before(courseCatalogLink);
           route.hidden = false;
         }
         $("#task-text").innerHTML = currentTask.text;

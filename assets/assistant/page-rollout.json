@@ -250,10 +250,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "630a1468912d6847abf28bd535b5fb30c5d55897ffc5605d7e42e4001aa4dd3d",
-      "afterSha256": "2deee774d712e88d919d8a6acdcaa157b14a7d1987eabe00f9eff4ed45fd9ced",
+      "beforeSha256": "cb1cd6267e00a7e5727b34c5429c42d67be9258f39b1da077dba938da35e392e",
+      "afterSha256": "b13c7891fb4ac19bcdbada52c26c3575454000bf8defc614cd979d03933cafc1",
       "placement": "before-head-close",
-      "sourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda"
+      "sourceSha": "818def5e1d44013302e1feea2999a7a401e6efe4"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -261,9 +261,9 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "a103aa532fd3de4a76bf504366c9f8910052eefe87c25b2d14e16801e4eb3229",
-      "afterSha256": "d9c57a255f02be47f099880a32960abd43022b09c617712e93d96154d2f45fba",
-      "sourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
+      "beforeSha256": "52efe9acd95ae805ddf865f4bbebe77fe29ea35cd8c890b19c8e3c47273d2b51",
+      "afterSha256": "205c9b758e17bf7509ffe76ae8651a6383a0d06dcff5654a52832c7959619726",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -310,10 +310,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "ege-profil/atanasyan-10-11/index.html": {
-      "beforeSha256": "df9a751868c4af0bf145d7905debfeac2e23dc6c97e0de75840383aede960b5f",
-      "afterSha256": "8680a8b6f69b3d2d899cf61c81844844b39502de4967e42c3f00ccb190d729fa",
+      "beforeSha256": "0d3a2ff5edd545fa4cb8dd25c3181190c842fa490c83ed7f5f80d1fc71af87e4",
+      "afterSha256": "801e7be4c11f2af2fb37909f172d7b0e36841922ddf8aa19724dfaf07ecd78b0",
       "placement": "before-head-close",
-      "sourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584"
+      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
     },
     "ege-profil/atanasyan-10-11/lesson.html": {
       "beforeSha256": "fe636797d2c4752fb65fdf5a7b1dd6c218b8f039c4ab37b8c1bf215a27a9d209",
@@ -341,10 +341,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "325bc0248867e5296c8f722b4e160253a692dd926f07b96fa13092fb2fc533ec",
-      "afterSha256": "fcddd7652698eb727b252a8d6768bc37892db409a76cd50637e7f4e0a2341563",
+      "beforeSha256": "68063db281dafc4f96e775fa70ee3c95c939a19fa233a63b997ccbaf9214c8f9",
+      "afterSha256": "310403f287845f494c8543e64638a7fbc88ab8cedfb9a429e27240ef71d6bb78",
       "placement": "before-head-close",
-      "sourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda"
+      "sourceSha": "818def5e1d44013302e1feea2999a7a401e6efe4"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "e62461178d7a15b64b9b711e2a7018590887752ee17911f86a8406be8ccf1d08",
-      "afterSha256": "a53a2254b29d519cdad2f7b7da15e37fdfc943d475f1874bc6783a266b10c46d",
+      "beforeSha256": "d0bf7383f4134887d16823bc9bc45b5fe605f54586715a3cf5ebca8742c65b0d",
+      "afterSha256": "92a312de0629edc3451665d95aabff429d23f20170dc8adc1ee7ad337238e86a",
       "placement": "before-head-close",
-      "sourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2"
+      "sourceSha": "1440bc463bd9a9694e049e4191d61e18166ded1a"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -364,10 +364,10 @@
       "sourceSha": "71a20459a6b1c8535c2f2ccdcbab873947f8042e"
     },
     "ege-profil/start/index.html": {
-      "beforeSha256": "6df662ef40c7caa674cea832774412de7a51b7b56fb3effe98d8c230efc40f68",
-      "afterSha256": "af413a0ae9ca7a7275b64ce320bb1f44c0ab6074b7c9db78a978b407880008a1",
+      "beforeSha256": "7995c7e4bce06ad1496bb7784ec2fad3b7f2b42e4925d500c3297a54d6cd5c96",
+      "afterSha256": "6c2df8abd7c2823a7410047adf13871192cab71127bda5b372e952fe15337290",
       "placement": "before-head-close",
-      "sourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60"
+      "sourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16"
     },
     "ege-profil/trainers/applied-t910.html": {
       "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
@@ -376,34 +376,40 @@
       "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
     },
     "ege-profil/trainers/derivative-t8.html": {
-      "beforeSha256": "62a5fdc7acdf926eca555f741df62502150083fc1a5455e442b5b94978b5e6f5",
-      "afterSha256": "da9349fdeb9dbc0fb21d0c0e8f7f39a4909906cd8c78c00681470609e3257305",
-      "placement": "before-head-close"
+      "beforeSha256": "5d500215f34366a267d1c7beeb7d45461032cf931516d209ec05f02f022be031",
+      "afterSha256": "fdbcdb423536ea64274877de80a3f739fdfe63793134eeeb85b6293f2c4ceb6d",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/expert.html": {
-      "beforeSha256": "df9a79e546e1639929b3f01d31f1b92d64baadf5d414dfbb80767b5ad387f716",
-      "afterSha256": "66d9280bf591e07bfde60d8079b9e2d350e617d90ae4773c5d8c6fcbc184b606",
-      "placement": "before-head-close"
+      "beforeSha256": "bee3e60e5c5871f196b4be116f433e2101621401ce6bac33bb856462aaa0d3b0",
+      "afterSha256": "30e2014310bbf0f7a9c30a5ac2846d9b9ef0c7838d4e23cb733fb461ebe3bc9c",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/finance.html": {
-      "beforeSha256": "52a88b87260fa112486c0c22661d27052fcfe63edebddcb1cef9b845a6b85ac1",
-      "afterSha256": "50bd7a90bc24b7195380b9e6ad4cf71ce39f22f692b1ebbacfa987fa320f52ed",
-      "placement": "before-head-close"
+      "beforeSha256": "1584740c1ca30a2084a5181482ef701b6a797db26e866b3f80366c8781495d05",
+      "afterSha256": "a02bc472364bccc8f89770ad280e98b1461452794ed3be33e22918517169c629",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/functions-t1112.html": {
-      "beforeSha256": "774663d15b54d7c50588c91cb566c881a48eec9b755050f17998b51e782a8324",
-      "afterSha256": "71103cd7b3db8bee4f22ed521366d1e8bc4189be18a0a778b09c0f512fdee95b",
-      "placement": "before-head-close"
+      "beforeSha256": "cd7ac2d0bacb833c614dede94fda649f88c863de790e5b9ccd07395968ad5272",
+      "afterSha256": "c04035a76a40af1d1b5d52461c1ffd6f2e6cd4786733825cf0d679e0f226aacf",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/inequalities.html": {
-      "beforeSha256": "9ebf2433025dfc58cb59b8ef193b14fd544ed032133e115b212741649a7f9f05",
-      "afterSha256": "bd4e9aa36fe918a5287dcc1a029eaa4b8cf99626bf4deb25d6880455e8905396",
-      "placement": "before-head-close"
+      "beforeSha256": "edeef77917e8f1b407fc718d187b4a3eee4573faa4cab25c62595f0c698d2030",
+      "afterSha256": "1a74209c851131277d3f169486a690731a194a406ac8d0d4d5b158cae0954a7b",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/interval-method.html": {
-      "beforeSha256": "603dd15de7a5d60bdcd730f2a8425e985f4ce163673dc2d376cbbf2abd52600f",
-      "afterSha256": "575c3872f6cefed54fd434ae50f4851f8a125ae9d6a6e89fe18b60a9005aa4a8",
-      "placement": "before-head-close"
+      "beforeSha256": "ebe396b143f500e0eadf98fa63cfa342000b95ec51a738b6809496d6c64075e0",
+      "afterSha256": "e4be9d66d7a3bdda3ebb7725fcf571257ae1d2e7bcd4abddaab5d6af18ae7381",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/numbers-t19.html": {
       "beforeSha256": "c34c8415ce2ba5ca3815dcc10726da6bba04d89494c248f7452b75bbb5ae9b46",
@@ -417,14 +423,16 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/parameters-18/graphic.html": {
-      "beforeSha256": "718240aad28c8c2d2e4acbce8eb2e5582ea8252555910af3c9d8ef0aa36637f0",
-      "afterSha256": "c17fe2e60bd61b9e4aeced62b05101e5d21d36cc816d184d60c19177a70c4bba",
-      "placement": "before-head-close"
+      "beforeSha256": "84b7f062aa9ab2aa63fe39775cc5d1f6e2b276d4ecd911e90e708c0d9d49f506",
+      "afterSha256": "f1405866042a2efa33ad4bf5d5baf39461035c9592d10906c257880d5253b9f9",
+      "placement": "before-head-close",
+      "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
     },
     "ege-profil/trainers/parameters-18/index.html": {
-      "beforeSha256": "a74b9d6d19cba2d7cbbcb09105405aeccb8e73bd8bcc3c0840dfd4d04f1b0539",
-      "afterSha256": "464bbe1b085fac694dddcb1e5c1303e40d635b645398a72c3fc35ddbb24435b9",
-      "placement": "before-head-close"
+      "beforeSha256": "5851b8518a609c0db9477ccd5028e17c3c3eacac19f9b44c97378a15f7c0ab99",
+      "afterSha256": "f039254e757ebf69b9bf4740352297cc2bbd4c2f360f0818303b1c7446680fab",
+      "placement": "before-head-close",
+      "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
     },
     "ege-profil/trainers/parameters-18/intro.html": {
       "beforeSha256": "c2d405f918bd255ff4b49e4f442f4e1c5d9dc789156582911cf6866a0f69896e",
@@ -447,9 +455,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/parameters-t18.html": {
-      "beforeSha256": "166a571739f538c873f92225fd0ed892cb186d2e548702d4905f757bc52426be",
-      "afterSha256": "9e17956b326b5b06e0ba7a4c1e53d1543606fa84ece4d184cbc67bda5f3d09cc",
-      "placement": "before-head-close"
+      "beforeSha256": "5b25ac69cc623180c2b0277021c0aa2a6f83706cce339f4204d36b6ed0737069",
+      "afterSha256": "675de84b02f035e17ff1757c1ef9b16c05d6ed34b3c42a535d4e2d7d02c5d720",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/planimetry-t1.html": {
       "beforeSha256": "c682f9bbfacc9fb0d36563e19ae1fb9c4d22d72994eee59bfae03c3b363b72fb",
@@ -497,15 +506,16 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/trigonometry.html": {
-      "beforeSha256": "a312c1e12335a1bd1d9bcba82b73497cdc34927b70a755f4b5ce6bdc6255b210",
-      "afterSha256": "2373aa0c08ad35596ddb973b4b5b02c73f6acdf4a1a7b84319cd11a8778d652a",
+      "beforeSha256": "b421cd30694a6de270c874290d2bf28844be74c07ec3443eb5a887a8ae93fd5e",
+      "afterSha256": "5e3f42aaec44ae70a7d496a2bb52789521c9233924424589c433a99e0a100970",
       "placement": "before-head-close",
-      "sourceSha": "e97445d1ee23263570201a0a19dc5b78e5e231eb"
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/vectors-t2.html": {
-      "beforeSha256": "8a97190be5c17eba044d3e640e0d2dbaf85ccea446cebfd746087e8f7f77b244",
-      "afterSha256": "a6f204bfcca37ab283bd3f69ba1c76326d29f0bb8e7c7fd082d777e3707fbf54",
-      "placement": "before-head-close"
+      "beforeSha256": "f64286299475eee7e364fcf807e06fa15a02dbd84819beb436dbdf1774034ddb",
+      "afterSha256": "2a238094f69d14c54400c1e8f54922fa66658b12bc9dec9aafc3740e14644541",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/vectors-yashchenko-t2.html": {
       "beforeSha256": "2c63b7c72bf1c3ecfd5b934c9f54ae3d97fbd048898b45f65ed5791aa668033f",
@@ -2384,9 +2394,10 @@
       "placement": "before-head-close"
     },
     "trainers/arifmetika.html": {
-      "beforeSha256": "357665d4ba4c17898b0cce415f64f3683891600e943ddf9bd88b68a1660dcb89",
-      "afterSha256": "039e9928ae068e7b2633ee94cf16286460150a10401c3859413d7a4e3b2a49e8",
-      "placement": "before-head-close"
+      "beforeSha256": "84988f4bc6960a3659d419d0f4f8e24e693f02276afe188006635fa6275fa738",
+      "afterSha256": "31f8ee77b8c34d445b5a06268627200c853b09606705a0093b694b01a8d6e469",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "trainers/attestaciya-1-kurs.html": {
       "beforeSha256": "e412f468cdf7ab983e0f3743307d6a827794b61db055e24558e191d74ccd631d",
@@ -2652,9 +2663,10 @@
       "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "trainers/negative-numbers.html": {
-      "beforeSha256": "c345cbbf6cfa79e3c7cf51a82a6571cf411d79660d281c0c0ddd7499f110d7b0",
-      "afterSha256": "dd4f769287176a8e4a457c64fea9b9075354647d50521c76b4dee6cc74851e54",
-      "placement": "before-head-close"
+      "beforeSha256": "0df2d8616e5fca3e5262e5cf88275ba5b8a0ee373c74a3b541b4588da4d02de5",
+      "afterSha256": "2fac831157967e293a37557d554314d3f61e01e12d34aa7cd225e95a5cf8cb47",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "trainers/oge-1-5-trainers/percent-table-trainer.html": {
       "beforeSha256": "907560506879ff0044c24c5325c242683c9c545c91056c7d69ca0d183894d18b",
@@ -3163,14 +3175,16 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task21-word-problems.html": {
-      "beforeSha256": "3d7b39f8e4ba472cc562c39ea7ce1931a92e326b749c3ee66f1181ef6b0c5c3f",
-      "afterSha256": "b1b043996ea31d377cdd11b3832d71b2f2f6dc62e9708ea489a238a7e6c38344",
-      "placement": "before-head-close"
+      "beforeSha256": "d4ac0c43aa05a6c84d143058eb6cc5d8829a2c515dec1995c3d7d1938354a9e3",
+      "afterSha256": "8a4b7abffe1fce7af1d28f125edd139758c25badaa874732636cfdc80dc59a76",
+      "placement": "before-head-close",
+      "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
     },
     "trainers/oge-task22-functions-graphs.html": {
-      "beforeSha256": "8844a1cc0c5c2130998bbb14523b28a7292fee7ea24b0312bc4598facd855515",
-      "afterSha256": "18807c7c2c30deb404848fc188dbb316a179dbe8f7d5a0f075a1ff469c179bd1",
-      "placement": "before-head-close"
+      "beforeSha256": "669190df6bdbc0db8179e9fb60cbbfc2ecf98ac41a1c30ab9a0c51ea8594bf5a",
+      "afterSha256": "7299d3766b7f6b475b20306b1653a368011839244d2184f6dea73ab4a220ed64",
+      "placement": "before-head-close",
+      "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
     },
     "trainers/oge-task23-geometry-calculations.html": {
       "beforeSha256": "6668811aa12bcc07603dfb1d314ff424d973c926ddd14005f2657bfa74c1607c",
@@ -3178,9 +3192,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task24-proofs.html": {
-      "beforeSha256": "4ae3a4d7044f504f68576854d99966a162eba3159161d24d04f25dbe2b4811b1",
-      "afterSha256": "b058bdfd540926485e13e24d8a82b5734b00ba865f22dbaa267c1d36a8100252",
-      "placement": "before-head-close"
+      "beforeSha256": "11f041716446c9f44f181c300762fb7c9701e95c03b8166c26cf221d0c54db5d",
+      "afterSha256": "5d2f81cf8c985953d0006646db572056699323dfd44036f2f5be26938130b075",
+      "placement": "before-head-close",
+      "sourceSha": "83e7b26a2dbd0656b73c59a443495cc84101d0d4"
     },
     "trainers/oge-task25-geometry.html": {
       "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
@@ -3244,9 +3259,10 @@
       "placement": "before-head-close"
     },
     "trainers/rounding-stepwise.html": {
-      "beforeSha256": "f2fa3bc7d1a1b3e1d73660f6f8015fd88560e619fe05730f1bcfecd4818f5beb",
-      "afterSha256": "16ec14a6cca24fe0a75d7a88261d534ca7b5a205b9bddde9440fa63903d12c7f",
-      "placement": "before-head-close"
+      "beforeSha256": "aa44540c2ee5a465fa36336f31d299418e01d38e17c4225b463a918247dfc18f",
+      "afterSha256": "f7c64e2bd5bea3d80cd9e11e418e606cac4c8e954b7b59aadc785af45f516aac",
+      "placement": "before-head-close",
+      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "trainers/simple-equations-stepwise.html": {
       "beforeSha256": "c1dc727804de1128d2b061522d78b18a40462bef1f2a975d2b394f41e569da64",
@@ -3343,10 +3359,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "995f49f48e34bd032f0e3ca0f3e315ea9cd280b75b97414f55bd3d91a4c50dfd",
-      "afterSha256": "32ce7ecc5c60370d54194f286f224dbbac613898f8cb78f06644fef20b8cbf80",
+      "beforeSha256": "f3ad3dc1c0411d90682eaf5c67ab598fdf1093af8f4938487fe5eebdaa714dfb",
+      "afterSha256": "b2d25756feb8d57e76ac907307cc4cb84d1dc067477520dfa2ef9cfd8c414c98",
       "placement": "before-head-close",
-      "sourceSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792"
+      "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
@@ -3427,16 +3443,16 @@
       "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
     },
     "trainers/college-vectors/index.html": {
-      "beforeSha256": "9d344c54a79a735f28ecd6903625350e1168882d6f77ee229269c1696efe6f77",
-      "afterSha256": "587f46116bcadeacdd31da661fb39629f8d9b06c04005eef63e4053148250c31",
+      "beforeSha256": "cf876879781b1e052368e8d030dfe414a171c37129fecc1ba3462565ad00b312",
+      "afterSha256": "f163842ee7b4cd69252ef8395e1f92ecce9d48a66e712d1a6597ab21c47f0683",
       "placement": "before-head-close",
-      "sourceSha": "5c826f3c2c843b50356e080902bedd99affd83c6"
+      "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
     },
-    "trainers/college-stereometry/sphere/index.html": {
-      "beforeSha256": "e206af02f099fa733ee7669f06589a16f8a1e984034f70e4d7329c6334448595",
-      "afterSha256": "94077c427388180035c78bdf4bade84109c3cb12a0599d5a8e02c43f32c75ec6",
+    "ege-profil/space-methods/index.html": {
+      "beforeSha256": "df9af6375dad7fd83a648ec131da8ae28a14eda8ba8742ba9d92b08ec5f28ba6",
+      "afterSha256": "0d9f0c774c82344a9c91d8b6c39c186e62e78653c95c1bb9a001434040b18e83",
       "placement": "before-head-close",
-      "sourceSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792"
+      "sourceSha": "91087538ef2b975336709224b6c2fb612ea7c9bd"
     }
   },
   "provenance": {
@@ -4115,7 +4131,7 @@
     "video-lessons/cheatsheets.html": "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html",
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
     "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
-    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html"
+    "ege-profil/space-methods/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -7922,8 +7938,8 @@
     },
     {
       "previousSourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421",
-      "sourceBaseSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792",
-      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "sourceBaseSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f",
+      "task": "docs/tasks/COLLEGE_VECTORS_AREAS_20261213.md",
       "changedPaths": [
         "trainers/college-stereometry/index.html"
       ],
@@ -7933,8 +7949,588 @@
         "placement": "before-head-close",
         "sourceSha": "ce5ce011004cb64c56980541ee4dcab29b678421"
       },
-      "reason": "Preserve expanded vector practice and add the ninth sphere lesson.",
-      "bindingScope": "Per-page sourceSha only; global base and shared navigator includes unchanged."
+      "reason": "Updated vector practice and geometry explanations for college students.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5c826f3c2c843b50356e080902bedd99affd83c6",
+      "sourceBaseSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f",
+      "task": "docs/tasks/COLLEGE_VECTORS_AREAS_20261213.md",
+      "changedPaths": [
+        "trainers/college-vectors/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9d344c54a79a735f28ecd6903625350e1168882d6f77ee229269c1696efe6f77",
+        "afterSha256": "587f46116bcadeacdd31da661fb39629f8d9b06c04005eef63e4053148250c31",
+        "placement": "before-head-close",
+        "sourceSha": "5c826f3c2c843b50356e080902bedd99affd83c6"
+      },
+      "reason": "Updated vector practice and geometry explanations for college students.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "23efc9580e36a1ff1cdb5701f932a077878a9273",
+      "sourceBaseSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "task": "docs/tasks/PROFILE18_PARAMETERS_20261213.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b15c7a367f9bc3fe2b623099fa5b8b3ddc5fb48ac7e93318e423452ac0234a23",
+        "afterSha256": "734a250cc8bb81c0d79a427a7f4dc5d4a5d4c5faaf4b18b07d9b9840bb81e979",
+        "placement": "before-head-close",
+        "sourceSha": "23efc9580e36a1ff1cdb5701f932a077878a9273"
+      },
+      "reason": "Profile 18 workshop entry and course navigation.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "task": "docs/tasks/PROFILE18_PARAMETERS_20261213.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-t18.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "166a571739f538c873f92225fd0ed892cb186d2e548702d4905f757bc52426be",
+        "afterSha256": "9e17956b326b5b06e0ba7a4c1e53d1543606fa84ece4d184cbc67bda5f3d09cc",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 18 workshop entry and course navigation.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "task": "docs/tasks/PROFILE18_PARAMETERS_20261213.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/graphic.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "718240aad28c8c2d2e4acbce8eb2e5582ea8252555910af3c9d8ef0aa36637f0",
+        "afterSha256": "c17fe2e60bd61b9e4aeced62b05101e5d21d36cc816d184d60c19177a70c4bba",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 18 workshop entry and course navigation.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "task": "docs/tasks/PROFILE18_PARAMETERS_20261213.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a74b9d6d19cba2d7cbbcb09105405aeccb8e73bd8bcc3c0840dfd4d04f1b0539",
+        "afterSha256": "464bbe1b085fac694dddcb1e5c1303e40d635b645398a72c3fc35ddbb24435b9",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 18 workshop entry and course navigation.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "sourceBaseSha": "12246fc44f564959579005a6a1c1334bfefafcd0",
+      "task": "docs/tasks/PROFILE_18_19_SEARCH_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7c105015a913cf401a4ce5a4241ee12efa81a3f0a880d58e42594df812da99ab",
+        "afterSha256": "dfe8f3e465e8b314ca242e7d00cc4ab49e470841c4cb8276218ab7e6b5d23fe6",
+        "placement": "before-head-close"
+      },
+      "reason": "Load independent practice and construction exercises for profile 19.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "d6e2aa00c4558393abc25f4dde97066d8c4dd584",
+      "sourceBaseSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "task": "docs/tasks/PROFILE14_SPACE_METHODS_20261214.md",
+      "changedPaths": [
+        "ege-profil/atanasyan-10-11/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "df9a751868c4af0bf145d7905debfeac2e23dc6c97e0de75840383aede960b5f",
+        "afterSha256": "8680a8b6f69b3d2d899cf61c81844844b39502de4967e42c3f00ccb190d729fa",
+        "placement": "before-head-close"
+      },
+      "reason": "Direct course entry for profile 14 and preserved profile 18/19 imports.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda",
+      "sourceBaseSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "task": "docs/tasks/PROFILE14_SPACE_METHODS_20261214.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "325bc0248867e5296c8f722b4e160253a692dd926f07b96fa13092fb2fc533ec",
+        "afterSha256": "fcddd7652698eb727b252a8d6768bc37892db409a76cd50637e7f4e0a2341563",
+        "placement": "before-head-close"
+      },
+      "reason": "Direct course entry for profile 14 and preserved profile 18/19 imports.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "12246fc44f564959579005a6a1c1334bfefafcd0",
+      "sourceBaseSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "task": "docs/tasks/PROFILE14_SPACE_METHODS_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1ca10194055a9a4d37a259fa6ca1b02089487b9a92d566120597a27a77833323",
+        "afterSha256": "60853536cca24408b43dcddf2dd20d3ea850b8dd9e79bd8e1f1dc0b849be5633",
+        "placement": "before-head-close"
+      },
+      "reason": "Direct course entry for profile 14 and preserved profile 18/19 imports.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "sourceBaseSha": "cd4e89583d6c9f477ef36a2e9a31b49c23b92162",
+      "task": "docs/tasks/PROFILE14_VECTOR_LANGUAGE_20261214.md",
+      "changedPaths": [
+        "ege-profil/space-methods/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "05780471c2a67477bee49a24f41017d4fd726903dd658f3bd76a8de581e05680",
+        "afterSha256": "6fde4693c9e2c1999a02c23b04c6e90921748e17868b22f8f6deac510a27256a",
+        "placement": "before-head-close"
+      },
+      "reason": "Load the seven-step lesson, mathematical notation and drawing together after the course correction.",
+      "bindingScope": "Only the profile 14 space-methods page. Navigator includes unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d",
+      "task": "docs/tasks/OGE_21_22_REASONING_20261214.md",
+      "changedPaths": [
+        "trainers/oge-task21-word-problems.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3d7b39f8e4ba472cc562c39ea7ce1931a92e326b749c3ee66f1181ef6b0c5c3f",
+        "afterSha256": "b1b043996ea31d377cdd11b3832d71b2f2f6dc62e9708ea489a238a7e6c38344",
+        "placement": "before-head-close"
+      },
+      "reason": "Two valid unknowns for the bicycle problem.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d",
+      "task": "docs/tasks/OGE_21_22_REASONING_20261214.md",
+      "changedPaths": [
+        "trainers/oge-task22-functions-graphs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8844a1cc0c5c2130998bbb14523b28a7292fee7ea24b0312bc4598facd855515",
+        "afterSha256": "18807c7c2c30deb404848fc188dbb316a179dbe8f7d5a0f075a1ff469c179bd1",
+        "placement": "before-head-close"
+      },
+      "reason": "Count intersections on every branch at an exceptional height.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "sourceBaseSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "task": "docs/tasks/PROFILE_METHOD_COVERAGE_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "47bc8ba9af9af426f812121c1f09ad0595b7521ffcecd966680b7dde33c55859",
+        "afterSha256": "c817bde8c0adaf90b515a5b09ebdb440c1f5b0ba3a4adb57d128a05c75c60cc5",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh profile 18/19 practice, method choice and independent assessment.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "sourceBaseSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "task": "docs/tasks/PROFILE_METHOD_COVERAGE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "850d247eed47cba34eef11c6f635c9db98b9c14007a3c2a1f8172fd4e6850576",
+        "afterSha256": "70684a14d4bf4042bce9d41d6d49c92f070651f9cd00b2fea74252188d51b0ef",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh profile 18/19 practice, method choice and independent assessment.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "sourceBaseSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "task": "docs/tasks/PROFILE_METHOD_COVERAGE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/graphic.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "36cc26abcd2497260b9f1ace0c7a52d93d3824275ed6dd5a6ce8c2374ae6daba",
+        "afterSha256": "1f7f86e7804a4979bd7f2263e3f3599d51ab744570e7a582fc97c72b763234bd",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh profile 18/19 practice, method choice and independent assessment.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "630a1468912d6847abf28bd535b5fb30c5d55897ffc5605d7e42e4001aa4dd3d",
+        "afterSha256": "2deee774d712e88d919d8a6acdcaa157b14a7d1987eabe00f9eff4ed45fd9ced",
+        "placement": "before-head-close",
+        "sourceSha": "ff08a2cf590716d05593d521bf5ad5917fd47dda"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-baza/path/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a103aa532fd3de4a76bf504366c9f8910052eefe87c25b2d14e16801e4eb3229",
+        "afterSha256": "d9c57a255f02be47f099880a32960abd43022b09c617712e93d96154d2f45fba",
+        "sourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5ad27533d8fe845c3d52a2f9b87ad2054bac88a4c324e6f657851d3324be9f40",
+        "afterSha256": "c5a03d03678d74da2b6146d26df223f3df9a77a684a1d031d1e783a502bd279a",
+        "placement": "before-head-close",
+        "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/start/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "6df662ef40c7caa674cea832774412de7a51b7b56fb3effe98d8c230efc40f68",
+        "afterSha256": "af413a0ae9ca7a7275b64ce320bb1f44c0ab6074b7c9db78a978b407880008a1",
+        "placement": "before-head-close",
+        "sourceSha": "3b10f8528d0a6c7bd1ff2e36dae8607276719b60"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/derivative-t8.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "62a5fdc7acdf926eca555f741df62502150083fc1a5455e442b5b94978b5e6f5",
+        "afterSha256": "da9349fdeb9dbc0fb21d0c0e8f7f39a4909906cd8c78c00681470609e3257305",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/expert.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "df9a79e546e1639929b3f01d31f1b92d64baadf5d414dfbb80767b5ad387f716",
+        "afterSha256": "66d9280bf591e07bfde60d8079b9e2d350e617d90ae4773c5d8c6fcbc184b606",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/finance.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "52a88b87260fa112486c0c22661d27052fcfe63edebddcb1cef9b845a6b85ac1",
+        "afterSha256": "50bd7a90bc24b7195380b9e6ad4cf71ce39f22f692b1ebbacfa987fa320f52ed",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/functions-t1112.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "774663d15b54d7c50588c91cb566c881a48eec9b755050f17998b51e782a8324",
+        "afterSha256": "71103cd7b3db8bee4f22ed521366d1e8bc4189be18a0a778b09c0f512fdee95b",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/inequalities.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9ebf2433025dfc58cb59b8ef193b14fd544ed032133e115b212741649a7f9f05",
+        "afterSha256": "bd4e9aa36fe918a5287dcc1a029eaa4b8cf99626bf4deb25d6880455e8905396",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/interval-method.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "603dd15de7a5d60bdcd730f2a8425e985f4ce163673dc2d376cbbf2abd52600f",
+        "afterSha256": "575c3872f6cefed54fd434ae50f4851f8a125ae9d6a6e89fe18b60a9005aa4a8",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-t18.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a84741a998e63fd50174830b482aa8e9b1e4bce13c70f6e2b3552dd77ce99321",
+        "afterSha256": "9e1b92ec54300ace6967796b96e125d7baed149b4dcd53bdea984786f5de5257",
+        "placement": "before-head-close",
+        "sourceSha": "21bfc0de9713aad23133f50d929e864d7b18148f"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "e97445d1ee23263570201a0a19dc5b78e5e231eb",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/trigonometry.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a312c1e12335a1bd1d9bcba82b73497cdc34927b70a755f4b5ce6bdc6255b210",
+        "afterSha256": "2373aa0c08ad35596ddb973b4b5b02c73f6acdf4a1a7b84319cd11a8778d652a",
+        "placement": "before-head-close",
+        "sourceSha": "e97445d1ee23263570201a0a19dc5b78e5e231eb"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/trainers/vectors-t2.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8a97190be5c17eba044d3e640e0d2dbaf85ccea446cebfd746087e8f7f77b244",
+        "afterSha256": "a6f204bfcca37ab283bd3f69ba1c76326d29f0bb8e7c7fd082d777e3707fbf54",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "trainers/arifmetika.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "357665d4ba4c17898b0cce415f64f3683891600e943ddf9bd88b68a1660dcb89",
+        "afterSha256": "039e9928ae068e7b2633ee94cf16286460150a10401c3859413d7a4e3b2a49e8",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "trainers/negative-numbers.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c345cbbf6cfa79e3c7cf51a82a6571cf411d79660d281c0c0ddd7499f110d7b0",
+        "afterSha256": "dd4f769287176a8e4a457c64fea9b9075354647d50521c76b4dee6cc74851e54",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "task": "docs/tasks/EGE_READER_PRACTICE_20261214.md",
+      "changedPaths": [
+        "trainers/rounding-stepwise.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f2fa3bc7d1a1b3e1d73660f6f8015fd88560e619fe05730f1bcfecd4818f5beb",
+        "afterSha256": "16ec14a6cca24fe0a75d7a88261d534ca7b5a205b9bddde9440fa63903d12c7f",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect EGE book practice and the course catalogue without changing the navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "cd4e89583d6c9f477ef36a2e9a31b49c23b92162",
+      "sourceBaseSha": "91087538ef2b975336709224b6c2fb612ea7c9bd",
+      "task": "docs/tasks/PROFILE14_SKILLS_20261214.md",
+      "changedPaths": [
+        "ege-profil/space-methods/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "538adc301a8f5e93b4ef9a54193e009bae9c99e39883c5ea4377437695d1e35f",
+        "afterSha256": "689ea09c571f344fa9c42736c80ecfc2716e98d976c41171a0b3729dc73a4cde",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect the existing geometry course to its skill map, method choices and book chapter.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16",
+      "task": "docs/tasks/PROFILE14_SKILLS_20261214.md",
+      "changedPaths": [
+        "ege-profil/start/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f220ff5f22f679852ff588af3b82710e09b39230092a7743be2e097d6f66470e",
+        "afterSha256": "3836405aa4af2603540d1e87a1f3e775a7e1813c20278ee16f01afac96ba4d7e",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh exact app.js cache stamp for the course update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "sourceBaseSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16",
+      "task": "docs/tasks/PROFILE14_SKILLS_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "99d3be93f6c03d1e42bbee1b65aac9c2aa66fb2abbcfb5f51d7403d42f796cec",
+        "afterSha256": "29a21e5523fc4620a06082b13540caf1a1ad25d0818bb73fcf5f4b05357eccda",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh exact app.js cache stamp for the course update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "818def5e1d44013302e1feea2999a7a401e6efe4",
+      "task": "docs/tasks/EGE_MIXED_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4f0f7bf8a530607738faf3823897b869a4361d327922aefe8fbc72174b0adb9a",
+        "afterSha256": "46976aa920c60d18a032cc9a41e78602798fe8174eeb89b1f5c0cb8c0049935a",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Add the mixed EGE practice link and its local reminder to the course catalogue. The navigator pair is unchanged.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "818def5e1d44013302e1feea2999a7a401e6efe4",
+      "task": "docs/tasks/EGE_MIXED_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1672ff2a3873e227df9f4509232d19e7ff32822d97e1aea547dcae864b486f6e",
+        "afterSha256": "d7924d47d6d20ad6fce8801131bfc2889739a3bc072920590de19d5ce2670d3e",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Add the mixed EGE practice link and its local reminder to the course catalogue. The navigator pair is unchanged.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "83e7b26a2dbd0656b73c59a443495cc84101d0d4",
+      "task": "docs/tasks/OGE24_PROOF_ANGLES_20261214.md",
+      "changedPaths": [
+        "trainers/oge-task24-proofs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4ae3a4d7044f504f68576854d99966a162eba3159161d24d04f25dbe2b4811b1",
+        "afterSha256": "b058bdfd540926485e13e24d8a82b5734b00ba865f22dbaa267c1d36a8100252",
+        "placement": "before-head-close"
+      },
+      "reason": "Show justified angle marks and step-specific prompts in five OGE 24 proofs.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16",
+      "sourceBaseSha": "1440bc463bd9a9694e049e4191d61e18166ded1a",
+      "task": "docs/tasks/PROFILE19_EXPERIMENTS_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a7820226a58fcca9ef7dd12ca591fb92a8882e1829ae848c9e5f75d0c464f569",
+        "afterSha256": "f53366284d52e998dd3c7e24b1c66985ef6d3ded4a8a38101461b47d40411b27",
+        "placement": "before-head-close"
+      },
+      "reason": "Add per-problem investigations and technique checks to the current profile 19 workshop.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
@@ -8142,12 +8738,12 @@
       "reason": "New owner-approved college vector practicum with exact existing navigator pair."
     },
     {
-      "sourceBaseSha": "c04da3fa062bf74f6fe6fb7779cafda9c64e2792",
-      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "sourceBaseSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495",
+      "task": "docs/tasks/PROFILE14_SPACE_METHODS_20261214.md",
       "addedPages": [
-        "trainers/college-stereometry/sphere/index.html"
+        "ege-profil/space-methods/index.html"
       ],
-      "reason": "Owner-approved sphere lesson, exact navigator pair, tangent research marker and dedicated browser acceptance."
+      "reason": "New profile 14 course on spatial vectors and coordinate geometry."
     }
   ]
 }

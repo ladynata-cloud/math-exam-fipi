@@ -31,6 +31,8 @@ taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c9
 // earlier mathematics review: docs/reports/OGE9_EXPANDED_REVIEW_20261110.md.
 // Controls retain the baseline; the complete inline engine remains pinned.
 const reviewedSingleScripts={
+  // One shared Learn example and two solution routes. Original controls remain pinned.
+  'trainers/oge-task21-word-problems.html':'aa89d76def388d7458aa54a151068a60a38017df05286798963aed69df30a5dd',
   // Complete reviewed crossing/tangency engine at 889f5460. Existing controls stay pinned below.
   'trainers/bisector-trainer-v2.html':'b1df9ca81468eb455a60ea63d85a903493d6779abdb4b574faa2203475215f05',
   // Checked quotient rendering. All historical controls are still compared below.

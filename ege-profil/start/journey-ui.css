@@ -57,3 +57,33 @@
  .journey-tabs a{padding:7px 11px}
  .progress-group{padding:0 12px}
 }
+
+/* Keep the current task and its draft open when browsing the full course. */
+.profile-journey-page .topbar nav {
+  align-items: center;
+}
+.profile-journey-page .topbar .course-catalog-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #14684b;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.profile-journey-page .topbar .course-catalog-link:hover {
+  background: #0e513a;
+  text-decoration: underline;
+}
+.course-progress-compact { display: none; }
+@media (max-width: 490px) {
+  .profile-journey-page .topbar nav { justify-content: space-between; }
+  .profile-journey-page .topbar .course-catalog-link { padding-inline: 8px; }
+  .course-progress-link { display: none; }
+  .course-progress-compact { display: block; }
+}

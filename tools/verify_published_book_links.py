@@ -7,11 +7,15 @@ from html.parser import HTMLParser
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools/book-edition"))
+import division_errata
+
 ORIGIN = "https://mathexam.space"
 REPORT = "docs/reports/oge-published-20261118-links.json"
 MANIFEST = "book/oge/2026-10-31/v2/manifest.json"
@@ -51,6 +55,7 @@ def static():
     manifest = json.loads((ROOT / MANIFEST).read_text())
     entries = {e["bookUrl"]: e for e in manifest["entries"]}
     frozen_files = {e["path"]: e for e in manifest["files"]}
+    division_errata.deployed_rows(ROOT, frozen_files)
     rows = record["rows"]
     assert record["stats"] == {"pages":75,"uniqueLinks":76,"internal":75,"aliases":65,"qr":34,"annotations":89}
     assert len(rows) == len({r["printed"] for r in rows}) == 76
