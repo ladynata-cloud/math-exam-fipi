@@ -1,0 +1,9 @@
+.oge-reader-page { color:#143c3b; background:#e9f4f1; padding:12px; border-radius:14px; margin:14px 0 0; max-width:32rem }
+.oge-reader-page label { display:block; font-size:16px; font-weight:700; line-height:1.35 }
+.oge-reader-page div { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px }
+.oge-reader-page :is(input,button,select) { box-sizing:border-box; font:inherit; font-size:17px; min-height:46px; border-radius:10px; padding:7px 10px; line-height:1.2; margin:0 }
+.oge-reader-page input[type="number"], .oge-reader-page select { min-width:0; border:1px solid #61827f; background:white; color:#122f34 }
+.oge-reader-page select { width:100%; margin:6px 0 12px; font-size:16px; padding-inline:5px }
+.oge-reader-page input[type="number"] { flex:1 1 4.5rem; width:4.5rem }
+.oge-reader-page button { flex:2 1 7rem; color:white; background:#10594d; border:1px solid #10594d; font-weight:700; cursor:pointer }
+.oge-reader-page :focus-visible { outline:3px solid #ad580b; outline-offset:2px }
