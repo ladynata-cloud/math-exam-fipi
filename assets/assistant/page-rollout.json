@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+  "baseSha": "3bd199d9f6e80acd40f4c11771b2fd6c9f6af21f",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2492,8 +2492,8 @@
       "placement": "before-head-close"
     },
     "trainers/ege-profile-vectors-trainer.html": {
-      "beforeSha256": "98032a229cdd39a364b32df75ae182fe166e5e22428d29abaf2b5f9d437cc35a",
-      "afterSha256": "b308d1a71703ef17b56185f1ebe57f5993d1fbf660e6ee0ea85e7fc7955ef2b6",
+      "beforeSha256": "20642f30522b88cf63d5522d4ce1bf7931590b254d6e21ac100d4efbafe4e816",
+      "afterSha256": "52f4a923adb8f931078943a9e64ed38c58cdfa835559ece21fa49564bee0be16",
       "placement": "before-head-close"
     },
     "trainers/ege-profile/inequalities/index.html": {
@@ -8573,6 +8573,15 @@
         "trainers/negative-numbers-line.html",
         "trainers/oge-basics/decimal-add-subtract.html",
         "trainers/oge-course/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "sourceBaseSha": "3bd199d9f6e80acd40f4c11771b2fd6c9f6af21f",
+      "task": "docs/tasks/LEARNING_STEPS_20261214.md",
+      "changedPaths": [
+        "trainers/ege-profile-vectors-trainer.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }

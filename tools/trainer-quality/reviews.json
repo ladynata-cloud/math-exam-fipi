@@ -151,7 +151,7 @@
       "ege-baza/path/managed.js",
       "ege-baza/path/style.css"
     ],
-    "sha256": "fd1730632b27db36ca78db2c7df99f6eb40cfec7ff1bf8302a9f3b5cb661047a"
+    "sha256": "1a92b17e59398641d7aaf864bdac8361bf44ad2cd0835b0e5828675781c8064b"
   },
   "ege-baza/path/index.html#lesson=grade7-b-*": {
     "scope": "Одна из восьми тем блока «Вычисления и доли»",
@@ -169,7 +169,7 @@
       "ege-baza/path/managed.js",
       "ege-baza/path/style.css"
     ],
-    "sha256": "0ad9701db9b4e6acdc9bae1420e047cd5e8c08a19939162b4ef227b14feccdce"
+    "sha256": "b5cc5c64a2d7bea5c183e69400b1ececb774cb513fc1aff70db2271fea5d32e3"
   },
   "ege-profil/trainers/finance.html": {
     "scope": "Вклады, кредит и цена акций. Все 14 задач раздела",
@@ -182,5 +182,15 @@
       "ege-profil/trainers/finance.html"
     ],
     "sha256": "246e3e78e8e7a238c86c56fcbeb4e3d3eee18f290587703c4ff64c575ec91107"
+  },
+  "trainers/ege-profile-vectors-trainer.html": {
+    "scope": "ЕГЭ №2. Ширина карточек заданий о векторах",
+    "ui": "Проверены 5 вкладок по 24 смены примера при ширине 320, 360, 390, 768 и 1280 px. Во всех 600 случаях страница поместилась по ширине.",
+    "next": "Проверить подсказки, математические ключи и самостоятельное решение. Здесь проверена только вёрстка.",
+    "tests": "Локальный Chromium, tools/trainer-quality/screen.cjs. На каждой вкладке нажать «Следующая» 24 раза, сравнивая ширину документа с шириной окна.",
+    "sources": [
+      "trainers/ege-profile-vectors-trainer.html"
+    ],
+    "sha256": "0dcfd250581ab2bb788a5fd2dc035e736d60c6acaee5311035a4c9fddbe4660c"
   }
 }
