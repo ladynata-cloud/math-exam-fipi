@@ -4,6 +4,7 @@ const path=require('node:path');
 const fs=require('node:fs');
 const root=path.join(__dirname,'..','ege-profil','visual-steps');
 global.lessons={};
+global.compareNumberSets=require(path.join(root,'common.js')).compareNumberSets;
 global.frac=(a,b)=>a+'/'+b;
 global.matchMedia=()=>({matches:false});
 const keys={
@@ -56,3 +57,17 @@ for(const [,file] of fs.readFileSync(path.join(root,'index.html'),'utf8').matchA
  assert.ok(fs.existsSync(path.join(root,file)));
 }
 console.log('PROFILE_VISUAL_STEPS_OK',count,'steps,',states,'model states');
+
+const check18=lessons[18](3).final.check;
+for (const answer of ['(0; 3) ∪ {3} ∪ {4}', '{4;3} U (0;3)', '(0;2] U [2;3] U {4}', 'a ∈ {4} ∪ (0;9/3]', '{4} U (0;3] U {4}']) assert.ok(check18(answer),answer);
+for (const answer of ['(0;3) U {4}', '[0;3] U {4}', '(0;3] U [3;4]', '(0;1) U (1;3] U {4}', '(0;3] U {40/0}', '(0;3] U {4.00000000000000001}', '(0;3] U {4 0}', '(0;3] U {4} U', 'x ∈ (0;3] U {4}']) assert.equal(check18(answer),false,answer);
+const check15=lessons[15](0).final.check;
+assert.ok(check15('x ∈ (3;inf) U {3} U [-4/2;1)'));
+assert.ok(!check15('[-2;1] U [3;+∞)'));
+assert.ok(!check15('[-2;1) U [3;+∞]'));
+assert.ok(!check15('[-2;1) U [3;+∞) U {1}'));
+assert.ok(lessons[15](5).final.check('(0;0,125] ∪ (0,25;2]'));
+assert.equal(compareNumberSets('(2;+∞) U (-∞;+∞)','(2;+∞)','a'),false);
+assert.ok(compareNumberSets('(-∞;1) U [1;∞)','(-∞;∞)','x'));
+assert.equal(compareNumberSets('(+∞;-∞)','(-∞;∞)','x'),false);
+console.log('EGE_EXACT_UNIONS_OK');

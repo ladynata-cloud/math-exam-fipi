@@ -344,7 +344,7 @@ function practiceRows(id){
   const markHelp=()=>{if(!root.document||!host.isConnected)return;l.help=true;expose(t);save();};
   const currentIndex=D.meta.filter(m=>!m.grade7&&!m.pre7&&m.pos===meta.pos);
   const journey=context.journey?.line?context.journey:null;
-  const lineNav=journey?`<nav class="journey-lesson-nav" aria-label="${journey.line.pos?'Задание ЕГЭ':'Учебная линия'}"><a class="back" href="${E(journey.line.href)}">← ${E(journey.line.title)}</a><a class="back" href="#map">Все задания</a></nav>`:'<a class="back" href="#map">← Все задания</a>';
+  const lineNav=journey?`<nav class="journey-lesson-nav" aria-label="${journey.line.pos?'Задание ЕГЭ':'Учебная линия'}"><a class="back" href="${E(journey.line.href)}">← ${E(journey.line.title)}</a><a class="back" href="#map">Поиск по темам</a></nav>`:'<a class="back" href="#map">← Поиск по темам</a>';
   const nextLink=journey?`<a class="btn" data-journey-next href="${E(journey.next?.href||journey.line.href)}" ${l.done?'':'hidden'}>${journey.next?'Дальше: '+E(journey.next.title):journey.line.pos?'К темам задания №'+journey.line.pos:'К результатам линии'}</a>`:'';
   const hintText=()=>l.step>=t.steps.length?'Все шаги пройдены. Запиши ответ на вопрос задачи.':root.PathTaskHints?.hint(t,l.step)||t.steps[l.step].q;
   const idea=`<p id="taskHint" class="task-first-start" aria-live="polite">${M(hintText())}</p>`+(learningCycle?`<details id="taskIdea"><summary>Короткое правило</summary><p class="task-first-idea">${M(meta.idea)}</p></details>`:'');
@@ -359,6 +359,27 @@ function practiceRows(id){
     meta.pos===15?'<a href="/books/ege/base-15.html">Как найти 100%</a>':'';
    host.querySelector('.task-first-course').insertAdjacentHTML('beforeend',
     `<p class="callout" data-ege-book><a href="/books/ege/base.html#try${meta.pos}">Книга · самостоятельная попытка №${meta.pos}</a>${lab?' · '+lab:''}</p>`);
+  }
+  // Keep the current draft and link back to the exact guided lesson.
+  if(studyLink && /^https?:$/.test(root.location.protocol)){
+   const experiments={
+    1:['Места в автобусе','practice-change','practice-transport'],
+    3:['Дни на диаграмме','data','practice-interval-data'],
+    5:['Выбор билета','probability','practice-probability-opposite'],
+    6:['Два тарифа','choice','practice-rental'],
+    7:['Изменение за час','practice-graph-match','practice-graph-slope'],
+    11:['Вытеснение воды','practice-pour','practice-displacement'],
+    14:['Деление на дробь','fractions','practice-fraction-divide'],
+    15:['Восстановить целое','percent','practice-percent-reverse'],
+    20:['Вода и соль','motion','practice-mixture-water'],
+    21:['Баллы за ответы','practice-integer-budget']
+   };
+   const lab=experiments[meta.pos];
+   if(lab && lab.slice(1).includes(meta.id)){
+    const href='../experiments/index.html?from='+encodeURIComponent(meta.id)+'#'+meta.pos;
+    host.querySelector('.task-first-heading').insertAdjacentHTML('beforeend',
+     `<a data-base-experiment href="${href}">Наглядный опыт · ${lab[0]}</a>`);
+   }
   }
   const $=selector=>host.querySelector(selector),help=$('#taskHelp'),model=$('#taskModel'),steps=$('#taskSteps'),note=$('#taskNote');
   const answer=$('#answer');answer.value=u.finalDraft;
