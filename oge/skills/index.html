@@ -65,6 +65,86 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
   .skill-lab .task-table th,.skill-lab .task-table td{padding:8px 4px}
 }
 
+/* Optional application after a completed exercise. Keep the original
+   navigation and keyboard order, also when a saved check is resumed. */
+.skill-lab .transfer-box {
+  min-width:0; margin:12px 0 4px; max-width:100%;
+  overflow-wrap:anywhere; text-align:left;
+}
+.skill-lab .transfer-open {
+  color:var(--accent); border-color:var(--accent);
+  font-size:16px; text-align:left; padding:9px 13px;
+}
+.skill-lab .transfer-note {margin:8px 0 0}
+.skill-lab .transfer-panel {
+  display:grid; gap:12px; padding:16px; margin-top:12px;
+  grid-template-columns:minmax(0,1fr); background:var(--ground);
+  border:1px solid var(--rule); border-radius:14px; font-size:17px;
+}
+.skill-lab .transfer-panel h2 {
+  color:var(--accent); font-weight:650; font-size:18px; scroll-margin-top:16px;
+}
+.skill-lab .transfer-panel h2:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
+.skill-lab .transfer-picture {
+  width:100%; max-width:380px; margin:auto;
+  font-variant-numeric:tabular-nums;
+}
+.skill-lab .transfer-picture svg {display:block;width:100%;height:auto}
+.skill-lab .transfer-equation {
+  display:flex;align-items:center;gap:10px;justify-content:center;
+  font-size:clamp(16px,4.7vw,21px);
+}
+.skill-lab .transfer-equation>span {display:grid;text-align:center;gap:3px}
+.skill-lab .transfer-equation>span>span:first-child {border-bottom:1.6px solid var(--ink);padding:0 3px 3px}
+.skill-lab .transfer-question {font-weight:550}
+.skill-lab .transfer-form,.skill-lab .transfer-success {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.skill-lab .transfer-fields {
+  display:grid;gap:12px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));
+}
+.skill-lab .transfer-fields .field {align-content:end}
+.skill-lab .transfer-fields label {font-size:16px}
+.skill-lab .transfer-input {display:flex; gap:6px; align-items:stretch}
+.skill-lab .transfer-input input[type=text],.skill-lab .transfer-input select {
+  font-size:18px; width:100%; min-width:0; padding:8px 10px; line-height:1.45;
+}
+.skill-lab .transfer-input [aria-invalid=true] {border-color:var(--bad);background:var(--bad-bg)}
+.skill-lab .transfer-key {flex:0 0 44px;padding:2px 4px;font-size:21px}
+.skill-lab .transfer-success,.skill-lab .transfer-status,.skill-lab .transfer-tip {
+  padding:12px; border-radius:10px; scroll-margin-block:14px;
+}
+.skill-lab .transfer-panel .controls {margin:0}
+.skill-lab .transfer-status {color:var(--bad);background:var(--bad-bg)}
+.skill-lab .transfer-success {color:var(--good);background:var(--good-bg)}
+.skill-lab .transfer-tip {background:var(--paper);border-left:3px solid var(--accent)}
+.skill-lab .transfer-box .status-note {font-size:15px;line-height:1.4}
+@media(max-width:520px) {
+  .skill-lab .transfer-panel {padding:10px;gap:10px}
+  .skill-lab .transfer-panel .controls button {font-size:16px;padding:9px 11px}
+}
+.skill-lab .transfer-ratio {
+  position:relative;display:inline-grid;align-items:center;
+  font-size:1em;line-height:1.15;min-width:1.3em;text-align:center;
+  vertical-align:middle;margin:.1em .1em;
+}
+.skill-lab .transfer-ratio>span:first-child {padding:0 .08em .1em;border-bottom:1.5px solid currentColor}
+.skill-lab .transfer-ratio>span:last-child {padding:.08em .08em 0}
+.skill-lab .transfer-slash {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Recovery after a repeated error in the initial practice. */
+.skill-lab .foundation-return {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
+  border:1px solid var(--rule);border-radius:14px;padding:14px;background:var(--ground);
+}
+.skill-lab .foundation-return h3 {font-size:18px;color:var(--accent)}
+.skill-lab .foundation-return label {font-size:17px;line-height:1.45}
+.skill-lab .foundation-return button {font-size:16px}
+.skill-lab .foundation-return .status-note {margin:0}
+.skill-lab .foundation-return .foundation-link {
+  display:flex;align-items:center;min-height:44px;line-height:1.4;font-size:16px;
+  color:var(--accent);text-underline-offset:3px;
+}
+
 </style>
 </head>
 <body>
@@ -5901,6 +5981,1082 @@ window.OGE_MISTAKES = {
   ]
 };
 
+/* Optional practice after an accepted answer. No marks, routes or generator
+   identities from the main course are reused here. All inputs are local. */
+(function () {
+  "use strict";
+
+  const integer = label => ({label, kind:"integer"});
+  const signed = label => ({label, kind:"integer", signed:true});
+  const number = label => ({label, kind:"number", signed:true});
+  const fraction = label => ({label, kind:"number"});
+  const choice = (label, options) => ({label, options});
+  const fmt = n => String(n).replace("-", "−").replace(".", ",");
+  const reject = (index, message, format = false) => ({index, message, format});
+  const bad = (index, actual, expected, message) => actual !== expected && reject(index, message);
+  const gcd = (a,b) => b ? gcd(b,a%b) : Math.abs(a);
+  const ratio = (a,b) => {
+    const g = gcd(a,b);
+    return b === g ? fmt(a/g) : fmt(a/g) + "/" + (b/g);
+  };
+  const pick = (items,index) => items[index % items.length];
+  const step = (given, question, fields, check, hint, proof, figure) =>
+    ({given, question, fields, check, hint, proof, figure});
+
+  // Bound both operands so all fraction comparisons and reductions stay
+  // inside the exact integer range. Never round a proposed probability.
+  function parse(field, raw) {
+    if (typeof raw !== "string" || !raw.trim()) return {error:field.options ? "Выбери значение." : "Заполни поле."};
+    const text = raw.trim().replace(/−/g,"-");
+    if (field.options) return field.options.includes(text) ? {value:text} : {error:"Выбери значение из списка."};
+    const match = /^([+-]?)(\d{1,7})(?:([.,/])(\d{1,7}))?$/.exec(text);
+    if (!match) return {error:field.kind === "integer" ? "Введи целое число без единиц." : "Введи число без единиц. Дробь можно записать через /, например 3/7."};
+    const [,sign,whole,sep,tail] = match;
+    const d = sep === "/" ? Number(tail) : sep ? 10 ** tail.length : 1;
+    if (!d) return {error:"Делить на ноль нельзя. Исправь знаменатель."};
+    const n = (sign === "-" ? -1 : 1) * (sep && sep !== "/" ? Number(whole + tail) : Number(whole));
+    const value = n/d;
+    if (field.kind === "integer" && !Number.isInteger(value)) return {error:"Здесь требуется целое число."};
+    return {value, n, d, fraction:sep === "/"};
+  }
+
+  function grade(item, answers) {
+    const parsed = item.fields.map((field,i) => parse(field,answers[i]));
+    const missing = parsed.findIndex(x => x.error);
+    if (missing >= 0) return reject(missing,parsed[missing].error,true);
+    const values = parsed.map(x => x.value);
+    return item.check(values,parsed) || {ok:true, values, proof:typeof item.proof === "function" ? item.proof(values) : item.proof};
+  }
+
+  function fractions(seed) {
+    const setup = [[1,4,1,6],[1,6,1,9],[1,6,1,8],[2,9,1,6],[1,8,1,12],[1,6,1,15]];
+    const fresh = [[1,6,1,10],[1,6,3,10],[3,10,1,14],[1,4,5,12],[1,6,7,18],[3,4,1,12]];
+    function example([a,b,c,d], challenge) {
+      const subtract=challenge&&seed%2===1;
+      const m=b*d/gcd(b,d), u=a*(m/b), v=c*(m/d), p=subtract?u-v:u+v;
+      const op=subtract?" − ":" + ";
+      const given = (subtract?"Найди разность ":"Найди сумму ") + a + "/" + b + op + c + "/" + d + ".";
+      const denError = x => x !== m && reject(0,
+        x < 1 || x % b || x % d
+          ? "Нужен размер разбиения, который делится и на " + b + ", и на " + d + " без остатка."
+          : "Обе дроби записать можно. Но есть ли меньшее число, кратное обоим знаменателям?");
+      const resultError = (i,x,raw) => {
+        if (subtract && x===(u+v)/m) return reject(i,"Получилась сумма. В условии изменился знак действия. Проверь его.");
+        if (subtract && x===-p/m) return reject(i,"Проверь, не поменялись ли дроби местами. Какая из них больше? От этого зависит знак разности.");
+        if (x !== p/m) return reject(i, !subtract && x === (a+c)/(b+d)
+          ? "Ты сложил и знаменатели. Сначала сделай доли одного размера, затем сложи их количество."
+          : "Проверь каждый числитель. Его надо умножить на то же число, что и его знаменатель.");
+        if (!raw.fraction) return reject(i,"Значение верно. Покажи его обыкновенной дробью через /.",true);
+        if (gcd(raw.n,raw.d) !== 1) return reject(i,"Значение верно. Сократи дробь, разделив числитель и знаменатель на их общий делитель.");
+        return false;
+      };
+      const proof = a+"/"+b+op+c+"/"+d+" = "+u+"/"+m+op+v+"/"+m+" = "+fmt(p)+"/"+m+
+        (gcd(p,m)===1 ? "." : " = "+ratio(p,m)+". Числитель и знаменатель делим на "+gcd(p,m)+".");
+      const model = {kind:"strips", a,b,c,d,m};
+      if (challenge) return step(given,"Укажи наименьший общий знаменатель и запиши результат несократимой дробью.",
+        [integer("Общий знаменатель"),subtract?number("Разность через /"):fraction("Сумма через /")],
+        ([x,y],raw)=>denError(x)||resultError(1,y,raw[1]),"",proof);
+      return [
+        step(given,"На сколько равных долей разбить каждую полоску? Найди наименьший общий знаменатель.",
+          [integer("Число долей")], ([x])=>denError(x),
+          "Перебирай кратные большего знаменателя. Остановись на первом, которое делится и на меньший.",
+          "Каждая из "+b+" долей делится ещё на "+(m/b)+", а каждая из "+d+" долей — на "+(m/d)+". Получаются одинаковые доли по 1/"+m+".",model),
+        step(given,"Обе полоски разбили на "+m+" долей. Сколько таких долей закрашено на каждой?",
+          [integer("Числитель первой дроби"),integer("Числитель второй дроби")],
+          ([x,y])=>bad(0,x,u,"Первый знаменатель умножили на "+(m/b)+". На что надо умножить числитель?") ||
+            bad(1,y,v,"Одна доля 1/"+d+" содержит "+(m/d)+" новых долей. Учти, сколько таких долей взято."),
+          "Число закрашенных частей меняется, а их общая длина остаётся той же.",
+          "Получились "+u+"/"+m+" и "+v+"/"+m+". Теперь складываем числители, сохраняя размер доли.",{...model,partition:true}),
+        step(given,u+"/"+m+" + "+v+"/"+m+". Запиши результат несократимой дробью.",
+          [fraction("Сумма через /")],([x],raw)=>resultError(0,x,raw[0]),
+          "Общий знаменатель показывает размер доли. После сложения проверь общий делитель.",proof,{...model,partition:true})
+      ];
+    }
+    return [...example(pick(setup,seed),false),example(pick(fresh,seed),true)];
+  }
+
+  function scale(seed) {
+    function make([unit,zero,left,right,swap]) {
+      const a=swap?right:left, b=swap?left:right, x=Math.round((a-zero)*unit*100)/100, y=Math.round((b-zero)*unit*100)/100;
+      const greater=x>y?"A":"B", farther=Math.abs(x)>Math.abs(y)?"A":"B";
+      const model={kind:"scale",unit,zero,a,b};
+      const positions = [number("Координата A"),number("Координата B")];
+      const compare = [choice("Какая точка правее?",["A","B"]),choice("Какая точка дальше от нуля?",["A","B"])];
+      const where = ([u,v]) => bad(0,u,x,u===-x ? "Проверь, с какой стороны от нуля лежит A." :
+        "От левой подписи до A посчитай промежутки. При движении вправо шаг прибавляется.") ||
+        bad(1,v,y,v===-y ? "Ты указал противоположное число. Проверь положение B относительно нуля." :
+        "Двигайся от известной подписи к B по одному делению. Влево вычитай, вправо прибавляй.");
+      const relation = (i,r,f) => bad(i,r,greater,"Правее стоит большее число. Знак минус влияет на порядок.") ||
+        bad(i+1,f,farther,"Для расстояния отбрось знак каждой координаты и сравни модули.");
+      const proof="A("+fmt(x)+"), B("+fmt(y)+"). Правее точка "+greater+". От нуля до A расстояние "+fmt(Math.abs(x))+
+        ", до B — "+fmt(Math.abs(y))+". Дальше от нуля точка "+farther+".";
+      return {model,positions,compare,where,relation,proof,x,y,unit,zero};
+    }
+    const q=make(pick([[.5,6,1,8,false],[.25,5,2,7,true],[.5,5,3,8,false],[.25,6,2,7,false],[.2,5,1,7,true],[.5,6,3,8,true]],seed));
+    const c=make(pick([[.25,5,3,8,true],[.5,6,1,7,false],[.2,6,2,8,true],[.5,5,3,8,false],[.25,5,2,7,false],[.2,6,1,8,true]],seed));
+    const first = Math.round(-q.zero*q.unit*100)/100, second=Math.round((4-q.zero)*q.unit*100)/100;
+    const given="На прямой две подписи. Все деления одинаковы.";
+    return [
+      step(given,"На сколько увеличивается число за одно деление вправо?",[number("Цена деления")],
+        ([u])=>bad(0,u,q.unit,u===4*q.unit?"Это разность подписанных чисел. На сколько промежутков её надо разделить?":
+          u<0?"Вправо числа возрастают, даже если обе подписи отрицательны.":"Считай промежутки между подписями. Число рисок на одну больше."),
+        "Вычти левую подпись из правой. Раздели разность на число промежутков.",
+        "Между подписями четыре деления. Шаг равен ("+fmt(second)+" − ("+fmt(first)+")) ÷ 4 = "+fmt(q.unit)+".",q.model),
+      step("Цена деления "+fmt(q.unit)+".","Определи координаты точек A и B.",q.positions,q.where,
+        "Отметь ноль. Влево от него идут отрицательные числа, вправо — положительные.",
+        "От нуля до A "+Math.abs(q.model.a-q.zero)+" дел., до B "+Math.abs(q.model.b-q.zero)+" дел. Получаем "+fmt(q.x)+" и "+fmt(q.y)+".",{...q.model,origin:true}),
+      step("A("+fmt(q.x)+"), B("+fmt(q.y)+").","Сравни положение точек и расстояния до нуля.",q.compare,
+        ([r,f])=>q.relation(0,r,f),"Большее число и больший модуль могут принадлежать разным точкам.",q.proof,{...q.model,origin:true,distances:true}),
+      step("У этой прямой другая шкала.","Восстанови координаты и сравни точки.",[...c.positions,...c.compare],
+        values=>c.where(values)||c.relation(2,values[2],values[3]),"",c.proof,c.model)
+    ];
+  }
+
+  function roots(seed) {
+    const a=2+seed, b=3+seed%4, x=-a-b;
+    const k=5+seed, u=seed%3+2, v=4+seed%2;
+    const expr="√((x + "+a+")²)", given="Вычисли "+expr+" при x = "+fmt(x)+".";
+    const values=seed%2?[k+u,k-v,k]:[k,k+u,k-v];
+    return [
+      step(given,"Какое число возводится в квадрат?",[signed("x + "+a)],
+        ([z])=>bad(0,z,-b,z===b?"Это расстояние до нуля. Сейчас нужен сам результат сложения со знаком.":"Начни в точке x и сдвинься вправо на "+a+"."),
+        "Подставь отрицательное число в скобки. Степень пока не применяй.",
+        fmt(x)+" + "+a+" = "+fmt(-b)+". Квадрат этого числа неотрицателен."),
+      step(given,"Сначала возведи "+fmt(-b)+" в квадрат. Затем извлеки арифметический корень.",
+        [integer("Значение квадрата"),signed("Значение корня")],
+        ([z,y])=>bad(0,z,b*b,"Перемножь два одинаковых отрицательных числа. Произведение положительно.") ||
+          bad(1,y,b,y===-b?"Ты вернул исходный знак. Арифметический корень не бывает отрицательным.":"Какое неотрицательное число при умножении на себя даёт найденный квадрат?"),
+        "√(a²) — это |a|, то есть расстояние от a до нуля.",
+        "("+fmt(-b)+")² = "+b*b+", поэтому √"+(b*b)+" = "+b+". Знак у числа и его расстояние до нуля могут различаться.",
+        {kind:"mirror",b}),
+      step("Теперь вычисли √(("+k+" − x)²).","Найди значение выражения при каждом x.",values.map(t=>signed("При x = "+t)),
+        answers=>{
+          for(let i=0;i<values.length;i++){
+            const z=k-values[i];
+            if(answers[i]!==Math.abs(z))return reject(i,z===0?"Проверь разность равных чисел. Квадрат нуля тоже равен нулю.":
+              answers[i]===z?"При этом x скобка отрицательна. Какой знак имеет арифметический корень?":"Подставь именно этот x. Проверь скобку, её квадрат и только потом корень.");
+          }
+        },"","Здесь работает модуль |"+k+" − x|. "+values.map(t=>"При x = "+t+" получаем |"+fmt(k-t)+"| = "+Math.abs(k-t)+".").join(" "))
+    ];
+  }
+
+  function equations(seed) {
+    const p=seed+2, q=p+2, w=seed+3, d=seed+5, r=seed%2?d+3:d-2;
+    const given="Найди отрицательный корень уравнения.";
+    const form={kind:"equation", numerator:"(x + "+p+")(x + "+q+")(x − "+w+")", denominator:"x + "+q};
+    const fresh={kind:"equation", numerator:"(x² − "+d*d+")(x + "+r+")", denominator:"x + "+d};
+    const except=(i,t,n)=>bad(i,t,-n,t===n?"Прибавь это число к постоянному слагаемому в знаменателе. Получится ли ноль?":"Какое x обращает знаменатель в ноль? Это значение исключаем до сокращения.");
+    return [
+      step(given,"Какое значение x сразу исключаем?",[signed("Недопустимое x")],
+        ([x])=>except(0,x,q),"Знаменатель дроби не должен равняться нулю.",
+        "При x = "+fmt(-q)+" знаменатель равен нулю. Даже если сократить одинаковые скобки, запрет остаётся.",form),
+      step(given,"У числителя несколько нулей. Запиши два отрицательных по возрастанию, пока без отбора.",
+        [signed("Меньший кандидат"),signed("Больший кандидат")],
+        ([x,y])=> x===-p && y===-q ? reject(0,"Кандидаты найдены. Какое из отрицательных чисел меньше?") :
+          bad(0,x,-q,"Приравняй к нулю обе скобки со знаком плюс. Выбери меньший из полученных корней.") ||
+          bad(1,y,-p,y===w?"Это положительный корень. Проверь другую скобку.":"Для нуля произведения достаточно нуля одного множителя. Найди второй отрицательный кандидат."),
+        "Реши по очереди три линейных уравнения для множителей числителя.",
+        "Числитель равен нулю при "+fmt(-q)+", "+fmt(-p)+" и "+w+". Первые два числа отрицательны.",form),
+      step(given,"Оставь допустимый отрицательный корень. Подстановкой проверь знаменатель.",
+        [signed("Корень"),signed("Знаменатель при этом x")],
+        ([x,z])=>bad(0,x,-p,x===-q?"Этот кандидат обращает в ноль и знаменатель. Деление на ноль не определено.":"Отбери отрицательное число, не нарушающее запрет.") ||
+          bad(1,z,q-p,"Подставь выбранное x в нижнюю строку дроби. В числителе должен быть ноль, в знаменателе — нет."),
+        "Убери запрещённое значение и положительный корень. Проверь оставшееся число в исходной дроби.",
+        "Подходит "+fmt(-p)+". Дробь становится 0/"+(q-p)+". Положительный корень "+w+" тоже решает уравнение, но не подходит по вопросу.",form),
+      step("Новая дробь. Снова требуется отрицательный корень.","Укажи недопустимое значение x, корень и значение знаменателя при этом корне.",
+        [signed("Недопустимое x"),signed("Отрицательный корень"),signed("Знаменатель при корне")],
+        ([a,x,z])=>except(0,a,d) || bad(1,x,-r,x===-d?"Этим значением деление запрещено. Проверь вторую скобку числителя.":x===d?"Подстановка даёт верное равенство. Но какой знак корня требуется?":"Воспользуйся разностью квадратов и проверь вторую скобку.") ||
+          bad(2,z,d-r,"Проверь знак. Знаменатель может быть отрицательным, но не нулевым."),
+        "","Кандидаты ±"+d+" и "+fmt(-r)+". Значение "+fmt(-d)+" запрещено, а "+d+" положительно. При x = "+fmt(-r)+" знаменатель равен "+fmt(d-r)+".",fresh)
+    ];
+  }
+
+  function probability(seed) {
+    const red=seed%3+3, blue=seed<3?2:4, total=red+blue;
+    const freshRed=seed<3?4:3, freshBlue=seed%3+2, n=freshRed+freshBlue;
+    const given="В мешке шары двух цветов. Красных "+red+", синих "+blue+". Дважды наугад достают по шару. Нужны два красных.";
+    const model={kind:"bag",red,blue};
+    const twice=(i,p,r,t,putBack)=>{
+      const target=putBack?r*r/(t*t):r*(r-1)/(t*(t-1));
+      if (p===target) return false;
+      if (p===r/t) return reject(i,"Это вероятность первого нужного шара. Нужны два таких события подряд.");
+      if (p>1 || p<0) return reject(i,"Вероятность от 0 до 1. Для двух успехов подряд умножь вероятность первого на вероятность второго при условии первого.");
+      if (p===(putBack?r*(r-1)/(t*(t-1)):r*r/(t*t))) return reject(i,putBack?
+        "Так получилось бы без возврата. После возврата состав мешка снова исходный.":
+        "Так получилось бы с возвратом. Вынутый шар уже не участвует во втором выборе.");
+      return reject(i,"Перемножь две дроби. Во второй посчитай и оставшиеся подходящие шары, и все оставшиеся. Если дробь бесконечная, введи точное значение через /.");
+    };
+    return [
+      step(given,"Какова вероятность красного шара при первом выборе?",[fraction("Вероятность первого красного")],
+        ([p])=>bad(0,p,red/total,p===blue/total?"Ты нашёл вероятность синего. Какой цвет нужен сейчас?":"В числителе нужны красные, в знаменателе все шары."),
+        "Шанс вынуть любой шар одинаков. Сравни число подходящих шаров с общим числом.", "Для первого выбора получаем "+red+"/"+total+". Теперь считаем, что первый красный уже вынут.",model),
+      step(given,"Первый красный отложили. Сколько красных и сколько всего шаров теперь в мешке?",
+        [integer("Красных осталось"),integer("Всего осталось")],
+        ([r,t])=>bad(0,r,red-1,"Ушёл шар нужного цвета. Уменьши количество красных на один.") ||
+          bad(1,t,total-1,"Вынутый шар в мешок не вернули. Измени и общее количество."),
+        "Количество синих не меняется. Сложи их с оставшимися красными.",
+        "Осталось "+(red-1)+" из "+(total-1)+". Доля красных на втором ходе изменилась.",{...model,out:true}),
+      step(given,"Найди вероятность двух красных для каждого правила. После возврата шары перемешивают.",
+        [fraction("Без возврата"),fraction("С возвратом")],
+        ([p,q])=>twice(0,p,red,total,false)||twice(1,q,red,total,true),
+        "Нужны два успеха подряд. Умножь вероятность первого красного на долю красных в мешке перед вторым выбором.",
+        "Без возврата "+red+"/"+total+" · "+(red-1)+"/"+(total-1)+" = "+ratio(red*(red-1),total*(total-1))+
+          ". С возвратом "+red+"/"+total+" · "+red+"/"+total+" = "+ratio(red*red,total*total)+".", {...model,pair:true}),
+      step("Другой мешок. Красных шаров "+freshRed+", синих "+freshBlue+". Дважды выбирают наугад. Теперь нужны два синих.",
+        "Для каждого правила укажи число шаров перед вторым выбором и вероятность двух синих. После возврата мешок встряхивают.",
+        [integer("С возвратом · всего шаров"),fraction("С возвратом · вероятность"),integer("Без возврата · всего шаров"),fraction("Без возврата · вероятность")],
+        ([t,p,u,q])=>bad(0,t,n,"После возврата сколько шаров снова участвует в выборе?") ||
+          twice(1,p,freshBlue,n,true) || bad(2,u,n-1,"Один шар уже лежит вне мешка. Нужны все оставшиеся цвета.") ||
+          twice(3,q,freshBlue,n,false),"",
+        "С возвратом перед вторым выбором шаров "+n+". Получаем "+freshBlue+"/"+n+" · "+freshBlue+"/"+n+" = "+ratio(freshBlue*freshBlue,n*n)+
+          ". Без возврата осталось "+(n-1)+". Тогда "+freshBlue+"/"+n+" · "+(freshBlue-1)+"/"+(n-1)+" = "+ratio(freshBlue*(freshBlue-1),n*(n-1))+".")
+    ];
+  }
+
+  function graphs(seed) {
+    function graph([ux,uy,down,target]) {
+      const heights = down ? [[5,1],[4,2]] : [[1,5],[2,4]];
+      const [a,b]=heights[target], [otherA,otherB]=heights[1-target];
+      const y=a*uy, z=b*uy, last=4*ux, change=z-y;
+      const model={kind:"lines",ux,uy,heights};
+      const name=target?"пунктирной прямой B":"сплошной прямой A";
+      const points=[number("y при x = 0"),number("y при x = "+last)];
+      const formula=[number("Коэффициент k"),number("Свободный член b")];
+      const checkPoints=([u,v])=>bad(0,u,y,u===otherA*uy?"Это пересечение другой прямой с осью y. Сверь вид линии.":
+        u===a?"Ты посчитал клетки. Проверь цену деления по вертикали.":"Начни на оси y. Найди пересечение выбранной прямой с этой осью.") ||
+        bad(1,v,z,v===otherB*uy?"При таком x это высота другой линии. Проследи выбранную прямую до конца.":
+          "Перейди к x = "+last+" и считай высоту по шкале оси y.");
+      const checkFormula=(i,k,c)=>bad(i,k,change/last,
+          k===change?"Это изменение y за весь отрезок. Найди изменение на единицу x.":
+          k===-change/last?"Проверь направление. Если при движении вправо прямая идёт вниз, коэффициент отрицателен.":
+          "Вычти начальную высоту из конечной и раздели на изменение x. Цены клеток по осям могут различаться.") ||
+        bad(i+1,c,y,"Подставь x = 0 в y = kx + b. Какая ордината остаётся?");
+      const proof="На "+name+" лежат точки (0; "+y+") и ("+last+"; "+z+"). Поэтому b = "+y+
+        ", k = ("+z+" − "+y+")/"+last+" = "+ratio(change,last) +". Проверяем вторую точку. ("+ratio(change,last)+") · "+last+" + "+y+" = "+z+".";
+      return {model,name,points,formula,checkPoints,checkFormula,proof,y,z,last,uy,target};
+    }
+    const q=graph(pick([[1,2,0,0],[2,3,1,1],[1,4,1,0],[2,4,0,1],[3,2,0,0],[2,3,1,0]],seed));
+    const c=graph(pick([[2,3,1,1],[1,4,0,0],[3,2,0,1],[2,3,1,0],[1,4,1,1],[3,4,0,1]],seed));
+    const given="Восстанови формулу y = kx + b для "+q.name+".";
+    return [
+      step(given,"Сколько единиц в одной клетке по вертикали?",[integer("Цена деления по y")],
+        ([n])=>bad(0,n,q.uy,n===q.uy*2?"Между нулём и первой подписанной высотой две клетки. Нужна одна.":"Используй подписи слева. Горизонтальная шкала здесь не нужна."),
+        "Выбери две подписанные горизонтали. Раздели разность высот на число клеток.",
+        "Между 0 и "+(2*q.uy)+" две клетки, значит, по вертикали одна клетка равна "+q.uy+".",q.model),
+      step(given,"Прочитай высоты на концах показанного отрезка.",q.points,q.checkPoints,
+        "Одна точка лежит на оси y. Вторую ищи на крайней правой линии сетки.",
+        "Первая точка (0; "+q.y+"), вторая ("+q.last+"; "+q.z+"). Разница высот "+fmt(q.z-q.y)+".",q.model),
+      step(given,"Используй точки (0; "+q.y+") и ("+q.last+"; "+q.z+"). Найди оба числа для формулы.",q.formula,
+        ([k,b])=>q.checkFormula(0,k,b),
+        "При x = 0 получаем b. Разность двух значений y равна k, умноженному на разность значений x.",q.proof,{...q.model,guide:q.target}),
+      step("Новая сетка. На этот раз найди y = kx + b для "+c.name+".",
+        "Покажи, какими двумя точками ты проверяешь формулу.",[...c.points,...c.formula],
+        values=>c.checkPoints(values)||c.checkFormula(2,values[2],values[3]),"",c.proof,c.model)
+    ];
+  }
+
+  function formulas(seed) {
+    const v=pick([12,18,24,16,15,18],seed), m=pick([15,20,30,45,40,50],seed), dist=v*m/60;
+    const speed=36+12*seed, time=pick([40,45,15,20,25,30],seed), route=speed*time/60;
+    const newTime=pick([30,40,15,30,20,10],seed), length=v*newTime/60;
+    const given="В формуле s = vt путь s дан в километрах, скорость v в км/ч, время t в часах.";
+    const scenario=" Велосипедист ехал "+m+" мин со скоростью "+v+" км/ч.";
+    return [
+      step(given+scenario,"Какое время подставишь в формулу?",[fraction("Время в часах")],
+        ([t])=>bad(0,t,m/60,t===m?"Это минуты. Скорость дана за час. Вырази время в часах.":t===m/100?
+          "Минуты не сотые доли часа. Сколько их в целом часе?":"Переведи результат обратно в минуты и сравни с условием."),
+        "Час разделён на 60 равных минут. Для точной записи подойдёт дробь.",
+        m+" минут — это "+m+"/60 ч, или "+ratio(m,60)+" ч."),
+      step(given+scenario,"Найди пройденный путь за "+ratio(m,60)+" ч.",[number("Путь, км")],
+        ([s])=>bad(0,s,dist,s===v*m?"Время должно быть выражено в часах.":s===v/(m/60)?
+          "Деление на время применяют, когда известен путь и ищут скорость. Сейчас известна скорость.":"За неполный час путь меньше пути за час. Умножь скорость на долю часа."),
+        "Скорость показывает путь за один час. Нужна только часть этого пути.",
+        "s = "+v+" · "+ratio(m,60)+" = "+fmt(dist)+" км. Обратная проверка даёт t = s/v."),
+      step("Снова s = vt. Лыжник прошёл "+length+" км со скоростью "+v+" км/ч.",
+        "Найди время в часах и переведи в минуты.",[fraction("Время в часах"),integer("Время в минутах")],
+        ([h,t])=>bad(0,h,newTime/60,h===length*v?"Умножение не отменяет множитель v. Каким действием можно его убрать?":"Какое число надо умножить на скорость, чтобы получить пройденный путь?") ||
+          bad(1,t,newTime,"Доля часа верна. В одном часе 60 минут. Умножь на 60."),
+        "Раздели обе части s = vt на скорость. Когда получишь долю часа, перейди к минутам.",
+        "t = "+length+"/"+v+" ч = "+ratio(newTime,60)+" ч. В минутах это "+ratio(newTime,60)+" · 60 = "+newTime+"."),
+      step("Автомобиль проехал "+route+" км за "+time+" мин. Известна зависимость s = vt.",
+        "Найди время в часах и скорость автомобиля.",[fraction("Время, ч"),number("Скорость, км/ч")],
+        ([h,z])=>bad(0,h,time/60,h===time?"Время осталось в минутах. Проверь единицу измерения скорости.":"Умножь своё число на 60. Получается ли указанное число минут?") ||
+          bad(1,z,speed,z===route*time/60?"Ты умножил путь на время. Как отменить множитель t в правой части?":
+            z===route/time?"Получены километры в минуту. Используй время в часах.":"Умножь свою скорость на найденную долю часа. Должен получиться путь из условия."),
+        "","t = "+ratio(time,60)+" ч. Делим путь на время, v = "+route+" ÷ ("+ratio(time,60)+") = "+speed+" км/ч. Проверка даёт "+speed+" · "+ratio(time,60)+" = "+route+" км.")
+    ];
+  }
+
+  const intervals = {
+    "<": {direction:"Влево",end:"Пустая",flip:">"}, ">": {direction:"Вправо",end:"Пустая",flip:"<"},
+    "≤": {direction:"Влево",end:"Закрашенная",flip:"≥"}, "≥": {direction:"Вправо",end:"Закрашенная",flip:"≤"}
+  };
+
+  function inequalities(seed) {
+    function make([a,b,sign,edge]) {
+      const right=a*edge+b, op=a<0?intervals[sign].flip:sign, solution=intervals[op];
+      const given="Реши "+fmt(a)+"x + "+b+" "+sign+" "+fmt(right)+".";
+      const after=fmt(a)+"x "+sign+" "+fmt(right-b);
+      const boundary=(i,x)=>bad(i,x,edge,x===-edge?"Проверь знак частного. Подстановка границы должна дать равенство.":
+        "На границе левая и правая части равны. Проверь это подстановкой.");
+      const controls=[choice("Куда идёт луч?",["Влево","Вправо"]),choice("Точка на границе",["Пустая","Закрашенная"])];
+      const ray=(i,dir,end)=>bad(i,dir,solution.direction,a<0?"Ты делишь обе части на отрицательное число. Направление знака должно измениться.":
+        "При делении на положительное число знак не меняется. В какой стороне от границы лежат подходящие значения?") ||
+        bad(i+1,end,solution.end,solution.end==="Пустая"?"Проверь знак в условии. Разрешено ли равенство?":"Равенство здесь разрешено. Покажи, что граничное число входит в ответ.");
+      const proof="Получаем "+after+". Делим на "+fmt(a)+(a<0?" и меняем направление знака.":" и сохраняем знак.")+
+        " Ответ x "+op+" "+fmt(edge)+". "+(solution.end==="Пустая"?"Граница исключена.":"Граница включена.");
+      return {given,after,a,b,right,edge,controls,boundary,ray,proof};
+    }
+    const q=make(pick([[-3,4,"≤",-2],[-2,1,">",3],[-4,5,"<",-1],[-5,2,"≥",2],[-2,5,"≤",1],[-3,6,">",-3]],seed));
+    const c=make(pick([[2,5,"<",3],[-4,1,"≤",-1],[3,7,"≥",2],[-2,4,"<",-3],[4,3,">",-2],[-5,2,"≥",1]],seed));
+    return [
+      step(q.given,"Убери свободное слагаемое слева. Какое число останется справа?",[signed("Правая часть")],
+        ([x])=>bad(0,x,q.right-q.b,x===q.right+q.b?"Чтобы убрать плюс, выполни обратное действие с обеих сторон.":"Вычти "+q.b+" из обеих частей."),
+        "Вычитание одного и того же числа из обеих частей сохраняет знак неравенства.",
+        "Вычли "+q.b+" из обеих частей. Получилось "+q.after+"."),
+      step(q.after,"Найди число на границе множества решений.",[signed("Граница")],
+        ([x])=>q.boundary(0,x),"Временно замени знак неравенства на равенство и вырази x.",
+        "Граница "+fmt(q.edge)+". Теперь нужно определить, в какую сторону идёт луч и включён ли его конец."),
+      step(q.given,"На прямой уже отмечена граница "+fmt(q.edge)+". Дострой луч и обозначь его конец.",q.controls,
+        ([d,e])=>q.ray(0,d,e),
+        "Попробуй значение на единицу правее границы. Если оно подходит, луч идёт вправо. Затем проверь саму границу.",q.proof,{kind:"ray",fixed:q.edge}),
+      step(c.given,"Построй множество решений. Для проверки укажи любое целое решение, которое не лежит на границе.",
+        [signed("Граница"),...c.controls,signed("Твоё число внутри луча")],
+        ([x,d,e,z])=>c.boundary(0,x)||c.ray(1,d,e)|| (z===x ? reject(3,"Нужно другое число, строго внутри луча.") :
+          d==="Влево" ? z>x && reject(3,"Подставь число в условие. Для левого луча ищи число меньше границы."):
+            z<x && reject(3,"Подставь число в условие. Для правого луча ищи число больше границы.")),
+        "",values=>c.proof+" При x = "+fmt(values[3])+" левая часть равна "+fmt(c.a*values[3]+c.b)+", правая "+fmt(c.right)+".",{kind:"ray"})
+    ];
+  }
+
+  function sequences(seed) {
+    const a=6+seed, d=2+seed%3, n=3+seed%4;
+    const last=a+n*d, total=(a+last)*(n+1)/2;
+    const start=9+seed, delta=1+(seed+1)%4, end=4+(seed+2)%5;
+    const final=start+end*delta, sum=(start+final)*(end+1)/2;
+    const given="С нулевого дня мастер делает игрушки. В день 0 он сделал "+a+" шт. Каждый следующий день делает на "+d+" шт. больше.";
+    const model={kind:"days",a,d,n};
+    const amount=x=>bad(0,x,last,x===a+(n-1)*d?"Ты начал с дня 1. Сколько раз менялась выработка от дня 0?":
+      x===total?"Это результат за несколько дней. Нужна выработка только в один день.":"К начальному числу прибавь прирост за все переходы.");
+    return [
+      step(given,"От дня 0 до дня "+n+" включительно посчитай переходы и сами дни.",
+        [integer("Переходов"),integer("Дней")],
+        ([x,y])=>bad(0,x,n,"Считай стрелки между днями. В начальный момент прибавки ещё нет.") ||
+          bad(1,y,n+1,"Не потеряй сам нулевой день. В нём уже сделаны игрушки."),
+        "Между двумя соседними днями один переход. Учитывай обе крайние даты.",
+        "До дня "+n+" число прибавок равно "+n+". Вместе с днём 0 считаем "+n+" + 1 = "+(n+1)+(n===3?" дня.":" дней."),model),
+      step(given,"Сколько игрушек мастер сделал только в день "+n+"?",[integer("За этот день")],
+        ([x])=>amount(x),"Нужен один член прогрессии. Для каждого перехода к начальному количеству прибавляется одно и то же число.",
+        "В день "+n+" сделано "+a+" + "+n+" · "+d+" = "+last+" шт. Каждая прибавка учтена ровно раз.",{...model,bars:true}),
+      step(given,"Сколько игрушек сделано за все дни от 0 до "+n+" включительно?",[integer("Всего")],
+        ([x])=>bad(0,x,total,x===last?"Это количество за последний день. Нужно сложить все столбики.":
+          x===(a+last)*n/2?"Ты умножил среднее на число переходов. Сколько дней работы было на самом деле?":"Сложи выработку каждого дня или умножь среднее первого и последнего значений на число дней."),
+        "Первая и последняя величины дают такую же сумму, как вторая и предпоследняя. Поэтому среднее равно полусумме крайних.",
+        "За все дни получаем ("+a+" + "+last+") · "+(n+1)+" ÷ 2 = "+total+" шт. Это сумма членов прогрессии.",{...model,bars:true,values:true}),
+      step("В день 0 ученица решила "+start+" примеров. Ежедневно она решает на "+delta+" больше, чем накануне.",
+        "Рассмотри дни от 0 до "+end+" включительно. Отличай последний день от всего периода.",
+        [integer("Сколько было переходов?"),integer("За весь период"),integer("Только в день "+end)],
+        ([x,y,z])=>bad(0,x,end,"Запиши номера дней по порядку. Сколько раз добавлялся прирост?") ||
+          bad(1,y,sum,y===final?"Это только последний день. Вспомни, что означает «за весь период».":y===sum-start?
+            "Проверь вклад дня 0. Он тоже входит в период.":"Проверь число слагаемых. Для суммы нужно учесть каждый день.") ||
+          bad(2,z,final,z===sum?"Оставь только последнее слагаемое.":"Сравни последнюю величину с начальной. Разница равна суммарному приросту."),
+        "","К дню "+end+" число прибавок равно "+end+". Число примеров в этот день равно "+start+" + "+end+" · "+delta+" = "+final+". За "+(end+1)+" дней сумма равна ("+start+" + "+final+") · "+(end+1)+" ÷ 2 = "+sum+".")
+    ];
+  }
+
+  function counterexamples(seed,previous) {
+    const [a,b]=previous[0]||[];
+    const side=3+seed, perimeter=4*side;
+    const claim="Утверждение «Если у треугольника AB = AC, то все три стороны равны».";
+    const lengths=[integer("AB = AC, см"),integer("BC, см")];
+    const range=(i,n)=>n>=1 && n<=12 ? false : reject(i,"Длина должна быть целым числом от 1 до 12 см.");
+    const triangle=([u,v])=>range(0,u)||range(1,v)||
+      (2*u<=v && reject(1,2*u===v?"Концы отрезков сошлись на одной прямой. Для треугольника AB + AC должно быть строго больше BC.":
+        "Две боковые стороны вместе короче основания. Такие отрезки не образуют треугольник.")) ||
+      (u===v && reject(1,"Твой треугольник существует, но все три стороны равны. Он подтверждает частный случай. Нарушь вывод, сохраняя условие."));
+    const shape = {kind:"triangle",a,b};
+    return [
+      step(claim,"Построй свой контрпример. Выбери целые длины от 1 до 12 см так, чтобы условие выполнялось, а вывод был ложным.",lengths,triangle,
+        "Сохрани равенство AB и AC. Основание должно отличаться от боковой стороны и быть короче суммы боковых сторон.",
+        ([u,v])=>"Построен треугольник со сторонами "+u+", "+u+" и "+v+" см. Теперь обоснуй, почему он существует и чем опровергает утверждение.",
+        {kind:"triangle"}),
+      step(claim+" Твои стороны "+[a,a,b].join(", ")+" см.",
+        "Проверь, что основание короче суммы двух других сторон и отличается от каждой из них.",
+        [integer("На сколько AB + AC больше BC?"),integer("На сколько отличаются AB и BC?")],
+        ([x,y])=>bad(0,x,2*a-b,"Сначала сложи обе боковые стороны, затем вычти основание. Положительный запас позволяет построить треугольник.") ||
+          bad(1,y,Math.abs(a-b),"Вычти меньшую длину из большей. Ненулевая разность нарушает вывод."),
+        "Для положительных сторон a, a, b достаточно проверить 2a > b. Два других неравенства следуют из b > 0.",
+        "AB + AC = "+(2*a)+" > "+b+" = BC. Остальные неравенства треугольника верны, так как BC > 0. Две стороны равны, а третья отличается на "+Math.abs(a-b)+" см. Одного такого примера достаточно.",shape),
+      step("Утверждение «Прямоугольники равного периметра имеют одинаковую площадь». Первый прямоугольник — квадрат со стороной "+side+" см.",
+        "Придумай второй прямоугольник с целыми сторонами от 1 до 12 см, который опровергает утверждение. Найди площади обоих.",
+        [integer("Длина второго, см"),integer("Ширина второго, см"),integer("Площадь квадрата, см²"),integer("Площадь второго, см²")],
+        ([u,v,s,t])=>range(0,u)||range(1,v)||
+          (2*(u+v)!==perimeter && reject(1,"Твой периметр "+(2*(u+v))+" см. Сравни его с суммой четырёх сторон квадрата. Условие должно сохраниться.")) ||
+          (u===v && reject(1,"Получился исходный квадрат. Измени стороны, сохранив их сумму. Площади должны различаться.")) ||
+          bad(2,s,side*side,s===perimeter?"Ты вычислил периметр. Для площади перемножь соседние стороны квадрата.":"У квадрата длина равна ширине. Найди произведение.") ||
+          bad(3,t,u*v,t===s?"Проверь произведение именно твоих двух длин. У контрпримера вывод об одинаковых площадях должен нарушаться.":"Перемножь длину и ширину второго прямоугольника."),
+        "",([u,v,s,t])=>"Условие выполнено. 4 · "+side+" = 2 · ("+u+" + "+v+") = "+perimeter+" см. Вывод ложен. "+side+"² = "+s+" см², а "+u+" · "+v+" = "+t+" см². Одинаковый периметр не определяет площадь.",{kind:"rectangles",side})
+    ];
+  }
+
+  const methods = {
+    n6:["Привести дроби к общему знаменателю",fractions],
+    n7:["Прочитать другую шкалу",scale],
+    n8:["Раскрыть корень из квадрата",roots],
+    n9:["Отобрать допустимый корень",equations],
+    n10:["Сравнить два правила выбора",probability],
+    n11:["Проверить прямую двумя точками",graphs],
+    n12:["Найти другую величину",formulas],
+    n13:["Построить луч решений",inequalities],
+    n14:["Отличить член от суммы",sequences],
+    n19:["Построить свой контрпример",counterexamples]
+  };
+  function lesson(topic, seed, previous=[]) {
+    if (!Object.prototype.hasOwnProperty.call(methods,topic) || !Number.isInteger(seed) || seed<0 || seed>=6) return null;
+    return {title:methods[topic][0],steps:methods[topic][1](seed,previous)};
+  }
+  const api={lesson,parse,grade};
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;
+  if(typeof window!=="undefined")window.OGE_TRANSFER=api;
+}());
+
+/* One optional panel in the existing solved task. Native answers, grades,
+   review schedules and the return path always belong to the skill engine. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || !window.OGE_TRANSFER) return;
+  const {lesson,grade,parse}=window.OGE_TRANSFER;
+  const prefix="mathexam.skillLab.transfer.v1.";
+  const drafts=new Map(), snapshots=new Map();
+  const day=24*60*60*1000;
+  const ink="var(--ink)", paper="var(--paper)", faint="var(--rule)";
+  const blue="var(--pos)", berry="var(--neg)", accent="var(--accent)";
+  const inside=(v,low,high)=>Number.isInteger(v)&&v>=low&&v<=high;
+
+  // A 300-unit drawing scales with the native task card. All annotations
+  // come from the problem, previously checked steps or the learner's input.
+  function draw(model,values,passed,ui) {
+    const {esc,fmt,svgWrap,line}=ui;
+    const label=(x,y,s,anchor="middle")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="17" fill="'+ink+'">'+esc(s)+'</text>';
+    const dot=(x,y,r,fill,stroke=ink)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+stroke+'" stroke-width="2" fill="'+fill+'"/>';
+    const rect=(x,y,w,h,fill,stroke)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.5"/>';
+    const point=(x,y,color=ink)=>'<path d="M'+(x-7)+' '+(y-5)+'l7 5 -7 5" fill="none" stroke="'+color+'" stroke-width="2"/>';
+    const row=fn=>Array.from({length:9},(_,i)=>fn(i)).join("");
+    if(model.kind==="strips"){
+      const strip=(y,n,d)=>{
+        const t=model.partition?model.m:d;
+        let body=label(21,y+21,n+"/"+d)+rect(47,y,240,30,paper,ink)+rect(47,y,240*n/d,30,accent,ink);
+        for(let j=1;j<t;j++)body+=line(47+240*j/t,y,47+240*j/t,y+30,j/t<n/d?paper:ink,j*d%t===0?2.5:1);
+        return body;
+      };
+      return svgWrap(300,94,strip(8,model.a,model.b)+strip(54,model.c,model.d),
+        "Две полоски одинаковой длины. Закрашены доли "+model.a+"/"+model.b+" и "+model.c+"/"+model.d+
+        (model.partition?". Каждая полоска разбита на "+model.m+" равных частей.":"."));
+    }
+    if(model.kind==="scale"){
+      const {a,b,unit,zero,origin,distances}=model,X=i=>30+30*i;
+      const coord=i=>fmt(Math.round((i-zero)*unit*100)/100);
+      let body=line(7,42,294,42,ink,2)+point(294,42)+row(i=>line(X(i),35,X(i),49,ink,2));
+      body+=label(X(0),69,coord(0))+label(X(4),69,coord(4));
+      if(origin)body+=label(X(zero),69,"0")+line(X(zero),32,X(zero),50,accent,3);
+      for(const [name,i,color,y] of [["A",a,blue,88],["B",b,berry,105]]){
+        body+=dot(X(i),42,5,color,color)+label(X(i),23,name);
+        if(distances) body+=line(X(i),y,X(zero),y,color,4)+line(X(i),y-6,X(i),y+6,color,2)+line(X(zero),y-6,X(zero),y+6,color,2);
+      }
+      return svgWrap(300,distances?118:78,body,"Слева направо девять рисок с одинаковым шагом. Под первой "+coord(0)+
+        ", под пятой "+coord(4)+". От первой риски до A вправо "+a+" дел., до B вправо "+b+" дел."+(origin?" Ноль на риске номер "+(zero+1)+".":""));
+    }
+    if(model.kind==="mirror"){
+      const b=model.b;
+      let body=line(9,54,290,54,ink,2)+point(290,54)+line(42,34,150,34,berry,4)+line(150,34,258,34,blue,4);
+      for(const [x,v] of [[42,-b],[150,0],[258,b]]){
+        body+=line(x,27,x,62,ink,2)+label(x,84,v===b&&!passed?"?":fmt(v));
+      }
+      return svgWrap(300,95,body,"От "+fmt(-b)+" до нуля такое же расстояние, как от нуля до симметричной точки справа.");
+    }
+    if(model.kind==="equation"){
+      return '<div class="transfer-equation" role="img" aria-label="Дробь с числителем '+esc(model.numerator)+' и знаменателем '+esc(model.denominator)+' равна нулю."><span><span>'+esc(model.numerator)+'</span><span>'+esc(model.denominator)+'</span></span> = 0</div>';
+    }
+    if(model.kind==="bag"){
+      const {red,blue:other,out,pair}=model;
+      const balls=(y,away)=>{
+        let body="";
+        for(let i=0;i<red+other;i++){
+          const x=150+29*(i-(red+other-1)/2);
+          if(!i&&away){
+            body+=dot(x,y,11,paper,faint)+line(x-7,y+7,x+7,y-7,ink,2);
+          }else{
+            body+=dot(x,y,11,i<red?berry:blue,i<red?berry:blue);
+            body+=i<red?line(x-5,y,x+5,y,paper,2)+line(x,y-5,x,y+5,paper,2):dot(x,y,2,paper,paper);
+          }
+        }
+        return body;
+      };
+      return svgWrap(300,pair?118:62,label(150,19,pair?"Без возврата":out?"Первый красный отложен":"Красные отмечены плюсом")+
+        balls(42,pair||out)+(pair?label(150,78,"С возвратом")+balls(99,false):""),
+        pair?"После первого красного без возврата его место пустует. С возвратом все шары снова в мешке.":
+          out?"Из набора убран один красный шар. Синие остались на месте.":"Два цвета шаров. Красные отмечены плюсом, синие точкой.");
+    }
+    if(model.kind==="lines"){
+      const {ux,uy,heights,guide}=model;
+      const X=i=>45+i*48,Y=i=>190-i*28;
+      let body="";
+      for(let i=0;i<=6;i++)body+=line(X(0),Y(i),X(4),Y(i),faint,1.5)+(i>0&&i%2===0?label(33,Y(i)+6,i*uy,"end"):"");
+      for(let i=0;i<=4;i++)body+=line(X(i),Y(0),X(i),Y(6),faint,1.5)+label(X(i),213,i*ux);
+      body+=line(45,195,45,5,ink,1.8)+line(40,190,277,190,ink,1.8)+point(277,190)+
+        line(45,5,41,12,ink,1.8)+line(45,5,49,12,ink,1.8)+label(63,22,"y")+label(289,196,"x");
+      heights.forEach(([start,end],i)=>{
+        const color=i?berry:blue;
+        body+=line(X(0),Y(start),X(4),Y(end),color,3,i?"8 5":"")+label(258,Y(end)+5,i?"B":"A");
+        if(i===guide){
+          body+=line(X(0),Y(start),X(4),Y(start),ink,1.8,"3 4")+line(X(4),Y(start),X(4),Y(end),ink,1.8,"3 4")+
+            dot(X(0),Y(start),5,color,color)+dot(X(4),Y(end),5,color,color);
+        }
+      });
+      return svgWrap(300,223,body,"Сетка от x = 0 до x = "+4*ux+" за четыре клетки. На второй горизонтали выше нуля подпись "+2*uy+
+        ". Для сплошной A высоты слева и справа в клетках "+heights[0].join(" и ")+". Для пунктирной B — "+heights[1].join(" и ")+".");
+    }
+    if(model.kind==="ray"){
+      const [edge,dir,end]=model.fixed===undefined?values:[model.fixed,...values];
+      const X=n=>150+n*30;
+      let body=line(12,41,289,41,ink,2)+point(289,41);
+      body+=row(i=>line(X(i-4),35,X(i-4),48,ink,1.8)+label(X(i-4),70,fmt(i-4)));
+      let note="Шкала от −4 до 4.";
+      if(inside(edge,-4,4)){
+        if(dir){
+          const left=dir==="Влево", tail=left?10:290;
+          body+=line(X(edge),41,tail,41,accent,5)+line(tail,41,tail+(left?9:-9),33,accent,4)+line(tail,41,tail+(left?9:-9),49,accent,4);
+        }
+        body+=end?dot(X(edge),41,7,end==="Пустая"?paper:accent,accent):line(X(edge),28,X(edge),52,berry,3);
+        note="Твоя граница "+fmt(edge)+(dir?", луч "+dir.toLowerCase():"")+(end?", точка "+end.toLowerCase():"")+".";
+      }else if(Number.isFinite(edge)){
+        note="Введённая граница за показанной частью прямой.";
+      }
+      if(inside(edge,-4,4)&&dir&&end){
+        const symbol=dir==="Влево" ? (end==="Пустая"?"<":"≤") : (end==="Пустая"?">":"≥");
+        note+=" Твой луч задаёт x "+symbol+" "+fmt(edge)+".";
+      }
+      return svgWrap(300,80,body,note)+'<p class="status-note">'+esc(note)+'</p>';
+    }
+    if(model.kind==="days"){
+      const {a,d,n,bars,values:show}=model,X=i=>24+i*250/n;
+      let body=line(9,133,290,133,ink,2);
+      for(let i=0;i<=n;i++){
+        const x=X(i),value=a+i*d,h=94*value/(a+n*d);
+        body+=label(x,156,i);
+        if(bars)body+=rect(x-11,131-h,22,h,i===n?berry:accent,ink)+(show||!i?label(x,122-h,value):"");
+        else {
+          body+=dot(x,132,5,accent,accent);
+          if(i<n)body+=line(x+8,132,X(i+1)-9,132,ink,2)+point(X(i+1)-9,132);
+        }
+      }
+      return svgWrap(300,bars?169:56,bars?body:'<g transform="translate(0 -105)">'+body+'</g>',
+        "Дни от нулевого до "+n+" по порядку. "+(bars?"Высоты столбиков показывают выработку за каждый день.":"Стрелка означает один переход между днями."));
+    }
+    if(model.kind==="triangle"){
+      const [a,b]=model.a ? [model.a,model.b] : values;
+      if(!inside(a,1,12)||!inside(b,1,12)){
+        const sides="AB = AC = "+(inside(a,1,12)?a:"?"), base="BC = "+(inside(b,1,12)?b:"?");
+        return svgWrap(300,183,label(150,53,sides)+label(150,86,base)+
+          line(50,106,250,106,faint,2)+label(150,141,"Введи длины для чертежа"),sides+". "+base+". Введи длины для чертежа.");
+      }
+      if(2*a<=b) {
+        const size=210/b;
+        const [first,last]=2*a===b?["Вершины оказались","на одной прямой."]:["Стороны не дотягиваются","друг до друга."];
+        return svgWrap(300,183,line(45,65,255,65,ink,1.5)+line(45,53,45+a*size,53,blue,4)+line(255,53,255-a*size,53,berry,4)+
+          label(45,89,"B")+label(255,89,"C")+label(150,128,first)+label(150,153,last),first+" "+last);
+      }
+      const h=Math.sqrt(a*a-b*b/4), scale=Math.min(216/b,111/h), top=150-h*scale, l=150-b*scale/2, r=300-l;
+      return svgWrap(300,183,line(l,150,150,top,blue,3)+line(150,top,r,150,blue,3)+line(l,150,r,150,berry,3)+
+        label(150,top-11,"A")+label(l-11,172,"B")+label(r+11,172,"C")+
+        label((l+150)/2-13,(top+150)/2,a,"end")+label((r+150)/2+13,(top+150)/2,a,"start")+label(150,174,b),
+        "Треугольник по твоим длинам. Боковые стороны "+a+" см, основание "+b+" см.");
+    }
+    if(model.kind==="rectangles"){
+      const {side}=model, [a,b]=values;
+      const ready=inside(a,1,12)&&inside(b,1,12);
+      const scale=95/(ready?Math.max(side,a,b):side);
+      const shape=(center,u,v,color)=>{
+        const x=center-scale*u/2, y=140-scale*v;
+        return rect(x,y,u*scale,v*scale,"none",color)+label(center,163,u)+label(x-6,(y+140)/2+5,v,"end");
+      };
+      return svgWrap(300,174,label(82,25,"Квадрат")+label(232,25,"Твоя фигура")+shape(82,side,side,blue)+
+        (ready?shape(232,a,b,berry):label(232,97,(inside(a,1,12)?a:"?")+" × "+(inside(b,1,12)?b:"?"))),
+        ready?"В одном масштабе показаны квадрат со стороной "+side+" и твой прямоугольник "+a+" на "+b+".":
+          "Дан квадрат со стороной "+side+". Введи длины прямоугольника для чертежа.");
+    }
+    return "";
+  }
+
+  function element(tag,cls,text) {
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    if(text!==undefined)el.textContent=text;
+    return el;
+  }
+  function mathLine(cls,text){
+    const p=element("p",cls);
+    let start=0;
+    for(const found of text.matchAll(/(\d+)\/(\d+)/g)){
+      p.append(text.slice(start,found.index));
+      const ratio=element("span","transfer-ratio");
+      ratio.append(element("span","",found[1]),element("span","transfer-slash","/"),element("span","",found[2]));
+      p.append(ratio);
+      start=found.index+found[0].length;
+    }
+    p.append(text.slice(start));
+    return p;
+  }
+  function button(name,text,act,style=""){
+    const b=element("button",("cursor-interaction "+style).trim(),text);
+    b.type="button"; b.dataset.transfer=name;
+    if(act)b.addEventListener("click",act);
+    return b;
+  }
+  function move(el,block="nearest") {
+    el.focus({preventScroll:true});
+    el.scrollIntoView?.({block});
+  }
+  function fresh(owner,seed){
+    return {owner,seed,answers:[],draft:[],passed:false,checked:false,tip:false,corrected:false,due:0,began:0};
+  }
+  function current(topic,record){
+    const accepted=[];
+    let course=lesson(topic,record.seed), result;
+    for (const row of record.answers) {
+      const item=course.steps[accepted.length];
+      if(!item || row.length!==item.fields.length)return null;
+      result=grade(item,row);
+      if(!result.ok)return null;
+      accepted.push(result.values);
+      course=lesson(topic,record.seed,accepted);
+    }
+    const pos=accepted.length-Number(record.passed), item=course.steps[pos];
+    if(!item)return null;
+    return {item,result,pos,accepted,title:course.title,final:pos===course.steps.length-1,count:course.steps.length-1};
+  }
+  function load(topic){
+    if(drafts.has(topic))return drafts.get(topic);
+    try{
+      const raw=localStorage.getItem(prefix+topic);
+      snapshots.set(topic,raw);
+      const r=JSON.parse(raw||"null");
+      const row=a=>Array.isArray(a)&&a.length<=4&&a.every(s=>typeof s==="string"&&s.length<=24);
+      if(!r||typeof r.owner!=="string"||r.owner.length>512||!inside(r.seed,0,5)||!Array.isArray(r.answers)||
+         r.answers.length>4||!r.answers.every(row)||!row(r.draft)||
+         !["passed","checked","tip","corrected"].every(key=>typeof r[key]==="boolean")||
+         ![r.due,r.began].every(n=>inside(n,0,8640000000000000))||!current(topic,r))return null;
+      drafts.set(topic,r);
+      return r;
+    }catch(_){return null;}
+  }
+  if(window.self!==window.top)return;
+  // The main page normalises its URL on render. Keep these entries isolated
+  // on reload too, without storing any launch parameters or changing links.
+  function externalEntry(){
+    const params=new URLSearchParams(location.search);
+    const external=["board","learning","embed","embedded","groupLesson","exam","room","teacher"].some(k=>params.has(k))||
+      params.getAll("mode").includes("exam");
+    try{
+      const prior=history.state;
+      if(prior?.ogeSkillsNoTransfer===true)return true;
+      if(external&&(prior===null||Object.getPrototypeOf(prior)===Object.prototype))
+        history.replaceState({...prior,ogeSkillsNoTransfer:true},"");
+    }catch(_){ /* Some embedded browsers disallow changes to history. */ }
+    return external;
+  }
+  let isolated=externalEntry();
+  const launch=new URLSearchParams(location.search);
+  let repeat=launch.get("repeat")==="1"&&!launch.has("route")&&!isolated?launch.get("topic"):null;
+  window.addEventListener("popstate",()=>{isolated=externalEntry();});
+
+  // A short detour for the eight opening tasks. The native engine already
+  // records an incorrect answer as guided and restores the unfinished attempt.
+  // This form never writes to its score, draft, attempt count or review queue.
+  const foundations={
+    "base-q-place":{
+      title:"Десятые и сотые",path:"decimal-add-subtract.html",
+      question:"Сколько сотых в числе 0,4?",answer:40,trap:4,
+      cue:"Это число десятых. В каждой десятой десять сотых.",
+      hint:"Запиши 0,4 с двумя знаками после запятой. Сколько теперь сотых?",
+      proof:"0,4 = 0,40. Четыре десятых — это 40 сотых. В своём примере тоже вырази оба числа в сотых."
+    },
+    "base-q-groups":{
+      title:"Умножение по группам",path:"multiplication-division/multiplication-meaning.html",
+      question:"В четырёх коробках по 6 карандашей. Сколько карандашей всего?",answer:24,trap:10,
+      cue:"Сложены разные величины — коробки и карандаши. Возьми 6 карандашей четыре раза.",
+      hint:"Сложи четыре равных слагаемых. Каждое равно числу карандашей в одной коробке.",
+      proof:"6 + 6 + 6 + 6 = 6 · 4 = 24. Теперь умножь число групп на размер одной группы."
+    },
+    "base-q-division":{
+      title:"Деление на равные части",path:"multiplication-division/tabular-division.html",
+      question:"Разложи 24 карточки поровну в 6 стопок. Сколько в одной?",answer:4,trap:18,
+      cue:"После первого круга осталось 18 карточек. Продолжи делить их между шестью стопками поровну.",
+      hint:"Какое число надо взять 6 раз, чтобы получить 24?",
+      proof:"6 · 4 = 24, значит, в стопке 4 карточки. Для 84 карточек сначала раздели 60, затем оставшиеся 24."
+    },
+    "base-q-sign":{
+      title:"Сложение чисел со знаком",path:"negative-add-subtract.html",
+      question:"От числа −5 сделай два единичных шага вправо. Где остановишься?",answer:-3,trap:-7,
+      cue:"Так получилось бы при движении влево. Вправо число становится больше.",
+      hint:"Сначала прибавь к −5 единицу. Затем прибавь ещё одну.",
+      proof:"−5 → −4 → −3. Положительное слагаемое сдвигает точку вправо. Проверь направление в своём примере."
+    },
+    "n6-q-subtract":{
+      title:"Общий знаменатель",path:"fraction-common-denominator.html",
+      question:"Сколько восьмых в 1/2 целого?",answer:4,trap:1,
+      cue:"Число 1 относится к половинам. Восьмые меньше, поэтому их понадобится больше.",
+      hint:"Раздели восемь равных долей на две одинаковые группы. Сколько долей в каждой?",
+      proof:"1/2 = 4/8. Числитель и знаменатель умножили на одно число. В своём примере тоже вырази обе дроби в восьмых."
+    },
+    "n6-q-decimal":{
+      title:"Деление на десятичную дробь",path:"multiplication-division/decimal-divisor-shift.html",
+      question:"В примере 1,2 ÷ 0,04 делитель увеличили до 4. Чему равно новое делимое, если частное сохранилось?",answer:120,trap:12,
+      cue:"Запятая передвинулась на одно место. Сколько разрядов отделяет 0,04 от 4?",
+      hint:"На какое число умножили делитель? Умножь на него и делимое.",
+      proof:"1,2 ÷ 0,04 = 120 ÷ 4. Оба числа умножили на 100, поэтому частное сохранилось. Сделай делитель целым и в своём примере."
+    },
+    "n6-q-actions":{
+      title:"Порядок действий",path:"order-of-operations.html",
+      question:"В выражении (−3) · 2 + 5 найди только произведение.",answer:-6,trap:6,
+      cue:"Множители разных знаков. Каким будет знак произведения?",
+      hint:"Представь произведение как сумму двух одинаковых отрицательных чисел. Пока не прибавляй 5.",
+      proof:"(−3) · 2 = −3 + (−3) = −6. В своём примере тоже сначала выполни умножение с учётом знака."
+    },
+    "n6-q-fraction-division":{
+      title:"Умножение дробей",path:"/trainers/drobi-oge-trainer.html#practice=fraction-multiply",
+      question:"Замени деление 1/2 ÷ 3/7 умножением. На какую дробь надо умножить 1/2?",answer:7/3,trap:3/7,
+      cue:"Пока дробь не изменилась. При переходе от деления к умножению делитель заменяют обратной дробью.",
+      hint:"Произведение делителя и обратной дроби должно быть равно единице. Поменяй местами числитель и знаменатель делителя.",
+      proof:"3/7 · 7/3 = 1. Поэтому 1/2 ÷ 3/7 = 1/2 · 7/3. В своём примере переверни только делитель."
+    }
+  };
+
+  function foundationReturn(root,owner){
+    const lab=window.OGESkillLab;
+    if(!lab||lab.state.activeRun||!Object.prototype.hasOwnProperty.call(foundations,owner))return;
+    const task=root.querySelector(".task"),attempt=lab.state.taskStates[owner],progress=lab.progress[owner];
+    if(!task||task.querySelector(".after")||!attempt?.helpUsed||!progress?.guided||
+       !(progress.feedbackHints>=2)||(!attempt.answer&&!attempt.selected?.length))return;
+    const item=foundations[owner];
+    const original=task.querySelector("#skill-answer,button[data-action=option][aria-pressed=true]")||
+      task.querySelector("button[data-action=option]");
+    if(!original)return;
+    const host=element("section","transfer-box foundation-return");
+    host.setAttribute("aria-labelledby","foundation-return-title");
+    const title=element("h3","","Попробуй одно действие");
+    title.id="foundation-return-title";
+    const form=element("form","transfer-form");
+    const label=element("label");
+    label.htmlFor="foundation-answer";
+    label.append(...mathLine("",item.question).childNodes);
+    const fraction=!Number.isInteger(item.answer);
+    const format=element("p","status-note",fraction?"Введи дробь через /, например 5/4.":"Введи целое число без единиц.");
+    format.id="foundation-format";
+    const row=element("div","transfer-input");
+    const input=element("input");input.type="text";input.inputMode="decimal";input.autocomplete="off";
+    input.maxLength=24;input.id="foundation-answer";
+    input.setAttribute("aria-describedby","foundation-format foundation-status");
+    row.append(input);
+    const status=element("div","transfer-status");
+    status.id="foundation-status";status.hidden=true;status.setAttribute("role","status");
+    function clear(){
+      input.removeAttribute("aria-invalid");status.hidden=true;status.replaceChildren();
+    }
+    input.addEventListener("input",clear);
+    if(fraction||item.answer<0){
+      const key=button("foundation-key",fraction?"/":"±",()=>{
+        const text=input.value.trim();
+        const value=fraction?(text.includes("/")?text:text+"/"):/^[-−]/.test(text)?text.slice(1):"−"+text.replace(/^\+/,"");
+        if(value.length<=input.maxLength){input.value=value;clear();}
+        input.focus();input.setSelectionRange(input.value.length,input.value.length);
+      },"transfer-key");
+      key.setAttribute("aria-label",fraction?"Добавить дробную черту":"Изменить знак");
+      row.append(key);
+    }
+    const check=button("foundation-check","Проверить действие",null,"primary");
+    check.type="submit";
+    const back=button("foundation-back","К своему примеру",()=>{
+      move(original,"center");
+      if(original.tagName==="INPUT")original.select();
+    },"ghost");
+    const link=element("a","foundation-link","Тренажёр · "+item.title+" ↗");
+    link.href=item.path.startsWith("/")?item.path:"/trainers/oge-basics/"+item.path;
+    link.target="_blank";link.rel="noopener noreferrer";
+    link.setAttribute("aria-describedby","foundation-return-note");
+    const note=element("p","status-note","Тренажёр откроется в новой вкладке. Реши один пример и закрой её. Твой ответ останется здесь.");
+    note.id="foundation-return-note";
+    form.append(label,format,row,check);
+    host.append(title,form,status,back,link,note);
+    const response=task.querySelector(".feedback");
+    if(response)response.after(host);else task.append(host);
+    form.addEventListener("submit",event=>{
+      event.preventDefault();
+      if(!form.isConnected)return;
+      const result=parse({kind:fraction?"number":"integer"},input.value);
+      status.hidden=false;
+      if(result.error||result.value!==item.answer){
+        input.setAttribute("aria-invalid","true");
+        status.textContent=result.error||(result.value===item.trap?item.cue:item.hint);
+        input.focus();input.select();status.scrollIntoView?.({block:"nearest"});return;
+      }
+      form.remove();
+      title.textContent="Действие получилось";
+      status.className="transfer-success";
+      status.append(mathLine("",item.proof));
+      move(back,"center");
+    });
+    host.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){event.preventDefault();event.stopPropagation();back.click();}
+      if(event.key==="Enter"&&event.target===input){
+        event.stopPropagation();event.preventDefault();
+        if(!event.repeat&&!event.isComposing)form.requestSubmit();
+      }
+    });
+  }
+
+  window.OGE_TRANSFER_PANEL=function ({root,topic,owner,ui}){
+    if(isolated)return;
+    if(topic==="base"||topic==="n6")foundationReturn(root,owner);
+    const course=lesson(topic,0);
+    if(!course)return;
+    const after=root.querySelector(".task .after");
+    let record=load(topic), opened=false, saved=true;
+    const done=()=>record&&record.passed&&current(topic,record).final;
+    if(!after&&(!record||done()))return;
+    const host=element("section","transfer-box");
+    host.setAttribute("aria-label","Ещё по теме");
+    const toggle=button("toggle","",()=>opened?close():open(),"transfer-open");
+    const panel=element("div","transfer-panel");
+    panel.id="transfer-panel"; panel.hidden=true;
+    toggle.setAttribute("aria-controls",panel.id);
+    const note=element("p","status-note transfer-note");
+    const privacy=element("p","status-note");
+    privacy.setAttribute("role","status");
+    host.append(toggle,note,panel,privacy);
+    if(after)after.after(host);else root.querySelector(".stage").append(host);
+
+    function persist(){
+      drafts.set(topic,record);
+      // A lesson may still be open in an older tab when the check finishes.
+      // Keep its draft in memory and leave the newer persisted answer alone.
+      let changed=false;
+      try{
+        const key=prefix+topic;
+        changed=localStorage.getItem(key)!==snapshots.get(topic);
+        saved=false;
+        if(!changed){
+          const raw=JSON.stringify(record);
+          localStorage.setItem(key,raw);
+          snapshots.set(topic,raw);
+          saved=true;
+        }
+      }catch(_){saved=false;}
+      privacy.textContent=saved?"":changed?
+        "В другой вкладке есть изменения. Обнови страницу, чтобы их увидеть. Ответ этой вкладки не сохранён.":
+        "Продолжение доступно только в этой открытой вкладке.";
+      privacy.hidden=saved;
+    }
+    function caption(){
+      const complete=done();
+      const title=!record||(complete&&owner!==record.owner)?"Ещё по теме":complete?"Твоя проверка":
+        record.due&&!record.began?"Вернуться к проверке":"Продолжить";
+      toggle.textContent=opened?"Свернуть упражнение":title+" · "+course.title;
+      toggle.setAttribute("aria-expanded",String(opened));
+      note.hidden=true;
+      if(!opened&&record&&record.due&&!record.began){
+        note.hidden=false;
+        note.textContent=Date.now()>=record.due?"После перерыва можно проверить себя без подсказок.":
+          "Проверка после перерыва с "+new Date(record.due).toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+". Можно решить раньше.";
+      }
+    }
+    function close(){
+      opened=false;panel.hidden=true;panel.replaceChildren();caption();move(toggle);
+    }
+    function open(again=false){
+      if(!record||again||(done()&&owner!==record.owner))record=fresh(owner||record?.owner||topic,record?(record.seed+1)%6:0);
+      if(record.due&&!record.began)record.began=Date.now();
+      opened=true;panel.hidden=false;
+      persist();caption();render();
+    }
+    function advance(postpone){
+      record.passed=false;
+      record.checked=false;
+      record.tip=false;
+      record.corrected=false;
+      record.draft=[];
+      record.due=postpone?Date.now()+day:0;record.began=0;
+      persist();
+      if(postpone)close();else render();
+    }
+    function continuePractice(){
+      const next=after?.querySelector('button[data-action="next"]');
+      if(next&&next.isConnected){next.click();return;}
+      host.remove();
+      const target=root.querySelector(".task-prompt,.completed h2");
+      if(target){target.tabIndex=-1;move(target,"start");}
+    }
+
+    function render(){
+      const {item,result,pos,final,count}=current(topic,record);
+      const {passed}=record;
+      const afterPause=!!record.due&&record.began>=record.due;
+      const lead=final?(record.corrected?"Новая задача · исправление":afterPause?"После перерыва · без подсказок":"Новая задача · без подсказок"):
+        "Шаг "+(pos+1)+" из "+count;
+      const heading=element("h2","transfer-title",lead);
+      heading.tabIndex=-1;
+      const given=mathLine("transfer-given",item.given);
+      const picture=element("div","transfer-picture");
+      const question=mathLine("transfer-question",item.question);
+      let lastDrawing="";
+      function refresh(values){
+        const html=item.figure?draw(item.figure,values,passed,ui):"";
+        picture.hidden=!html;
+        if(html!==lastDrawing){picture.innerHTML=html;lastDrawing=html;}
+      }
+      panel.replaceChildren(heading,given,picture);
+      if(final&&record.due&&!afterPause)heading.after(element("p","status-note","Начали раньше срока. Это тренировка на других числах."));
+      if(passed){
+        refresh(result.values);
+        const success=element("div","transfer-success");
+        success.setAttribute("role","status");
+        success.append(element("strong","",final?(record.corrected?"Получилось после исправления.":"Верно без подсказки по решению."):"Верно."),mathLine("",result.proof));
+        const controls=element("div","controls");
+        if(final){
+          const next=after?.querySelector('button[data-action="next"]');
+          controls.append(button("continue",next?.textContent||"Вернуться к практике",continuePractice,"primary"),
+            button("new","Решить другой вариант",()=>open(true),"ghost"));
+        }else{
+          const last=pos===count-1;
+          controls.append(button("advance",last?"Проверить себя без подсказок":"Следующий шаг",()=>advance(false),"primary"));
+          if(last){
+            controls.append(button("later",saved?"Отложить до завтра":"Отложить в этой вкладке",()=>advance(true),"ghost"));
+            success.append(element("p","status-note","Дальше будет задача на других числах. К ней можно вернуться в этой теме."));
+          }
+        }
+        panel.append(success,controls);
+        move(heading,"start");
+        return;
+      }
+      panel.append(question);
+      const form=element("form","transfer-form"), fields=element("div","transfer-fields");
+      const hasFraction=item.fields.some(f=>f.kind==="number");
+      const instruction=topic==="n6"&&hasFraction?"Результат запиши через /, например 3/7.":
+        topic==="n10"&&hasFraction?"Вероятность можно ввести как 0,125 или 1/8. Не округляй.":
+        hasFraction?"Можно ввести 0,125 или 1/8. Дроби не округляй.":"Вводи целые числа без единиц.";
+      const help=element("p","status-note",instruction);
+      help.hidden=!item.fields.some(f=>!f.options);help.id="transfer-format";
+      const status=element("div","transfer-status");
+      status.id="transfer-status";status.hidden=true;status.setAttribute("role","status");
+      const tip=element("p","transfer-tip",item.hint);
+      tip.id="transfer-tip";tip.hidden=!record.tip||final;
+      function edit(){
+        record.draft=controls.map(el=>el.value);
+        record.checked=false;status.hidden=true;status.textContent="";
+        controls.forEach(el=>el.removeAttribute("aria-invalid"));
+        refresh(item.fields.map((field,i)=>parse(field,record.draft[i]).value));
+        persist();
+      }
+      const controls=item.fields.map((field,i)=>{
+        const box=element("div","field");
+        const label=element("label","",field.label);
+        const row=element("div","transfer-input");
+        const input=element(field.options?"select":"input");
+        input.id="transfer-field-"+i;label.htmlFor=input.id;
+        input.setAttribute("aria-describedby",field.options?"transfer-status":"transfer-format transfer-status");
+        if(field.options){
+          for(const word of ["",...field.options]){
+            const option=element("option","",word||"Выбери");option.value=word;input.append(option);
+          }
+        }else{
+          input.type="text";input.inputMode="decimal";input.maxLength=24;input.autocomplete="off";
+        }
+        input.value=record.draft[i]||"";
+        input.addEventListener("input",edit);
+        if(field.options)input.addEventListener("change",edit);
+        row.append(input);
+        function key(name,symbol,aria,convert){
+          const ctl=button(name,symbol,()=>{
+            const updated=convert(input.value.trim());
+            if(updated.length<=input.maxLength){input.value=updated;edit();}
+            input.focus();input.setSelectionRange(input.value.length,input.value.length);
+          },"transfer-key");
+          ctl.setAttribute("aria-label",aria+" · "+field.label);
+          row.append(ctl);
+        }
+        if(field.signed)key("sign","±","Изменить знак",s=>/^[-−]/.test(s)?s.slice(1):"−"+s.replace(/^\+/,""));
+        if(field.kind==="number")key("slash","/","Добавить дробную черту",s=>s.includes("/")?s:s+"/");
+        box.append(label,row);fields.append(box);return input;
+      });
+      function report(error,focus){
+        const field=controls[error.index];
+        field.setAttribute("aria-invalid","true");
+        status.hidden=false;
+        status.textContent=error.message;
+        if(final&&record.corrected)heading.textContent="Новая задача · исправление";
+        if(focus){
+          move(field);
+          if(field.tagName==="INPUT")field.select();
+          status.scrollIntoView?.({block:"nearest"});
+        }
+      }
+      const check=button("check",final?"Проверить решение":"Проверить шаг",null,"primary");
+      check.type="submit";
+      const actions=element("div","controls");
+      actions.append(check);
+      if(!final){
+        const hint=button("hint","Подсказка",()=>{
+          record.tip=!record.tip;tip.hidden=!record.tip;
+          hint.setAttribute("aria-expanded",String(record.tip));
+          persist();if(record.tip)tip.scrollIntoView?.({block:"nearest"});
+        },"ghost");
+        hint.setAttribute("aria-expanded",String(record.tip));
+        hint.setAttribute("aria-controls",tip.id);
+        actions.append(hint);
+      }
+      form.append(help,fields,actions,status,tip);panel.append(form);
+      form.addEventListener("submit",event=>{
+        event.preventDefault();
+        if(record.passed||!form.isConnected)return;
+        const answers=controls.map(field=>field.value);
+        const checked=grade(item,answers);
+        record.draft=answers;
+        if(!checked.ok){
+          record.checked=true;
+          if(!checked.format)record.corrected=true;
+          persist();report(checked,true);return;
+        }
+        record.answers.push(answers);
+        record.passed=true;record.checked=false;record.tip=false;
+        persist();render();
+      });
+      refresh(item.fields.map((field,i)=>parse(field,record.draft[i]).value));
+      if(record.checked){
+        const error=grade(item,record.draft);
+        if(!error.ok)report(error,false);
+      }
+      move(heading,"start");
+    }
+
+    host.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&opened){event.stopPropagation();close();return;}
+      // Native form submission must not invoke the original task checker.
+      if(event.key==="Enter"&&event.target.tagName==="INPUT"){
+        event.stopPropagation();event.preventDefault();
+        if(!event.repeat&&!event.isComposing)event.target.form.requestSubmit();
+      }
+    });
+    privacy.hidden=true;
+    caption();
+    // The map may be stale in another tab. Only open an actual due control,
+    // after validating the previously entered answers with the lesson itself.
+    if(repeat===topic){
+      repeat=null;
+      if(record&&record.due>0&&record.due<=Date.now()&&!record.began&&!record.passed&&current(topic,record).final)open();
+    }
+  };
+}());
+
 (function () {
   "use strict";
   function evaluate(source, variables) {
@@ -6428,7 +7584,7 @@ window.OGE_MISTAKES = {
       var hint=root.querySelector("[data-current-hint]"),current=task();
       if(hint&&current&&geometryTask(current))hint.textContent=firstGeometryStep(current);
     }
-    root.querySelectorAll(".task .feedback,.task .after,.task .after-options").forEach(function(node){node.remove();});
+    root.querySelectorAll(".task .feedback,.task .after,.task .after-options,.task .transfer-box").forEach(function(node){node.remove();});
   }
   function captureFocus(){
     var active=document.activeElement;
@@ -6526,6 +7682,9 @@ window.OGE_MISTAKES = {
     '<nav class="modes" aria-label="Как заниматься"><button type="button" class="cursor-interaction" data-action="mode" data-mode="quick" aria-pressed="'+(!current&&state.mode==="quick")+'">Потренироваться</button><button type="button" class="cursor-interaction" data-action="mode" data-mode="creative" aria-pressed="'+(!current&&state.mode==="creative")+'">Разобраться в теме</button></nav>'+
     '<button type="button" class="ghost map-toggle cursor-interaction" data-action="map" aria-expanded="'+state.map+'">'+(state.map?"Свернуть карту навыков":"Открыть карту навыков")+'</button>'+(state.map?mapHTML():"")+seriesPickerHTML()+
     reviewsHTML()+'<footer class="footer"><span>'+(storageAvailable?"Ответы и подсказки сохраняются в этом браузере. В кабинет они не передаются.":"Ответы и подсказки доступны в этой открытой вкладке.")+'</span></footer>'+teacherHTML();
+    if(window.OGE_TRANSFER_PANEL&&(!t||(t.learningMode||state.mode)!=="creative")){
+      window.OGE_TRANSFER_PANEL({root:root,topic:top.id,owner:t&&t.id,ui:{esc:esc,fmt:fmt,svgWrap:svgWrap,line:line}});
+    }
     saveSession();
     updateNavigation();
     restoreFocus(previousFocus,renderedView!==null&&renderedView!==view);

@@ -525,7 +525,7 @@
       var hint=root.querySelector("[data-current-hint]"),current=task();
       if(hint&&current&&geometryTask(current))hint.textContent=firstGeometryStep(current);
     }
-    root.querySelectorAll(".task .feedback,.task .after,.task .after-options").forEach(function(node){node.remove();});
+    root.querySelectorAll(".task .feedback,.task .after,.task .after-options,.task .transfer-box").forEach(function(node){node.remove();});
   }
   function captureFocus(){
     var active=document.activeElement;
@@ -623,6 +623,9 @@
     '<nav class="modes" aria-label="Как заниматься"><button type="button" class="cursor-interaction" data-action="mode" data-mode="quick" aria-pressed="'+(!current&&state.mode==="quick")+'">Потренироваться</button><button type="button" class="cursor-interaction" data-action="mode" data-mode="creative" aria-pressed="'+(!current&&state.mode==="creative")+'">Разобраться в теме</button></nav>'+
     '<button type="button" class="ghost map-toggle cursor-interaction" data-action="map" aria-expanded="'+state.map+'">'+(state.map?"Свернуть карту навыков":"Открыть карту навыков")+'</button>'+(state.map?mapHTML():"")+seriesPickerHTML()+
     reviewsHTML()+'<footer class="footer"><span>'+(storageAvailable?"Ответы и подсказки сохраняются в этом браузере. В кабинет они не передаются.":"Ответы и подсказки доступны в этой открытой вкладке.")+'</span></footer>'+teacherHTML();
+    if(window.OGE_TRANSFER_PANEL&&(!t||(t.learningMode||state.mode)!=="creative")){
+      window.OGE_TRANSFER_PANEL({root:root,topic:top.id,owner:t&&t.id,ui:{esc:esc,fmt:fmt,svgWrap:svgWrap,line:line}});
+    }
     saveSession();
     updateNavigation();
     restoreFocus(previousFocus,renderedView!==null&&renderedView!==view);
