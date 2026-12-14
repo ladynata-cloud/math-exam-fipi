@@ -3,9 +3,14 @@
   const S=root.MERepeatSchedule,B=root.MERepeat;
   const draft=()=>({plan:'',paper:false,input:'',wrong:0,assisted:false,at:0,
     hint:false,explained:false,compare:false,ticks:[],confirmSkip:false,trouble:null});
-  function begin(s,now,signals,part) {
+  function begin(s,now,signals,part,sheet) {
     if (s.active) return;
-    const items=S.select(s,now,signals,part);
+    if (sheet) {
+      if (sheet.level!==s.level || (s.sheet && sheet.id!==s.sheet)) throw Error('Worksheet mismatch');
+      s.sheet=sheet.id;
+      s.last=null;
+    }
+    const items=sheet?sheet.items:S.select(s,now,signals,part);
     s.active={items,pos:0,done:[],draft:draft(),printed:false,part};
     s.round++;
   }
@@ -27,11 +32,16 @@
       const expected=d.assisted?'guided':d.wrong?'retry':'solo';
       if (!checked || result!==expected || !(d.assisted?guided:direct)) return;
     }
-    const row=S.record(s.by[item.n],item,result,now);
     const trouble=result==='gap'?{at:-1,missing:task.rubric.map((_,i)=>!d.ticks[i])}:d.trouble;
-    if (row!==s.by[item.n]) row.trouble=trouble;
-    s.by[item.n]=row;
-    a.done.push({n:item.n,index:item.index,known:item.known,reason:item.reason,result,due:row.due,trouble});
+    let due=null;
+    // A classroom sheet may use any of the three variants. It never advances a personal queue.
+    if (!s.sheet) {
+      const row=S.record(s.by[item.n],item,result,now);
+      if (row!==s.by[item.n]) row.trouble=trouble;
+      s.by[item.n]=row;
+      due=row.due;
+    }
+    a.done.push({n:item.n,index:item.index,known:item.known,reason:item.reason,result,due,trouble});
     a.draft=draft();
   }
   function advance(s) {
@@ -54,10 +64,14 @@
     }
   }
   const inRange=(n,l)=>S.integer(n,1,S.max(l));
-  function valid(s,l) {
+  function valid(s,l,sheet) {
     if (!s || s.v!==1 || s.level!==l || !S.validBy(s.by,l) || !S.integer(s.round,0,1e9)) return false;
+    if (sheet ? (sheet.level!==l || s.sheet!==sheet.id || Object.keys(s.by).length ||
+        (s.active===null)===(s.last===null)) : s.sheet!==undefined) return false;
     const row=i=>i && inRange(i.n,l) && S.integer(i.index,0,2) &&
-      typeof i.known==='boolean' && ['new','past','due','help','known'].includes(i.reason);
+      (sheet ? i.reason==='sheet' && i.known===false :
+        typeof i.known==='boolean' && ['new','past','due','help','known'].includes(i.reason));
+    const matches=(i,k)=>row(i) && sheet.items[k]?.n===i.n && sheet.items[k].index===i.index;
     const trouble=(i,t)=>{
       if (t==null) return true;
       const task=B.get(l,Number(i.n),i.index);
@@ -66,16 +80,21 @@
       return S.integer(t.at,0,task.steps.length) && S.integer(t.diagnostic,-1,99);
     };
     if (Object.entries(s.by).some(([n,r])=>!trouble({n,index:r.index},r.trouble))) return false;
-    const completed=i=>row(i) && s.by[i.n] && i.index<s.by[i.n].seen && trouble(i,i.trouble) && S.outcomes.includes(i.result) && (i.due===null || S.integer(i.due,0,1e6));
-    if (s.last!==null && !(Array.isArray(s.last) && S.integer(s.last.length,1,3) && s.last.every(completed))) return false;
+    const completed=(i,k)=>(sheet ? matches(i,k) && i.due===null :
+      row(i) && s.by[i.n] && i.index<s.by[i.n].seen && (i.due===null || S.integer(i.due,0,1e6))) &&
+      trouble(i,i.trouble) && S.outcomes.includes(i.result);
+    if (s.last!==null && !(Array.isArray(s.last) && S.integer(s.last.length,sheet?3:1,3) && s.last.every(completed))) return false;
     const a=s.active;
     if (a===null) return true;
     if (!(a && (a.printed===undefined || typeof a.printed==='boolean') && ['all','one','two'].includes(a.part) && Array.isArray(a.items) && S.integer(a.items.length,1,3) &&
       S.integer(a.pos,0,a.items.length-1) && a.items.every(i=>row(i) && typeof i.scheduled==='boolean') &&
       new Set(a.items.map(i=>i.n)).size===a.items.length && Array.isArray(a.done) &&
-      S.integer(a.done.length,a.pos,a.pos+1) && a.done.every((i,k)=>completed(i) &&
-        a.items[k].n===i.n && a.items[k].index===i.index && !!s.by[i.n]))) return false;
-    for (const i of a.items.slice(a.done.length)) {
+      S.integer(a.done.length,a.pos,a.pos+1) && a.done.every((i,k)=>completed(i,k) &&
+        a.items[k].n===i.n && a.items[k].index===i.index))) return false;
+    if (sheet) {
+      if (a.items.length!==3 || a.part!=='all' ||
+          !a.items.every((i,k)=>matches(i,k) && i.scheduled===false)) return false;
+    } else for (const i of a.items.slice(a.done.length)) {
       if (i.known ? s.by[i.n]?.index!==i.index || (i.scheduled && s.by[i.n]?.seen!==3) :
           (s.by[i.n]?.seen||0)!==i.index) return false;
     }
@@ -91,8 +110,8 @@
           (d.paper || d.plan.trim()) && B.check(d.input,task.end).ok)));
   }
   // Store only this level. Do not replace a broken snapshot or another tab's progress.
-  function open(l,storage,report) {
-    const key=S.key(l);
+  function open(l,storage,report,sheet) {
+    const key=sheet?sheet.key:S.key(l);
     let saved=null,state=S.fresh(l),blocked=false;
     function stop(reason) {
       blocked=true;
@@ -102,7 +121,7 @@
       saved=storage.getItem(key);
       if (saved!==null) {
         const parsed=JSON.parse(saved);
-        if (!valid(parsed,l)) stop('broken');
+        if (!valid(parsed,l,sheet)) stop('broken');
         else state=parsed;
       }
     } catch(e){stop(saved===null?'private':'broken');}

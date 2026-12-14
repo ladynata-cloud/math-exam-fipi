@@ -157,3 +157,13 @@ body:has(#sheet:not(:empty))>header,body:has(#sheet:not(:empty))>.wrap,button,fo
 .answers .figure{max-width:68mm}
 .answers .math li{margin-bottom:2mm}
 }
+.fixed{max-width:780px}
+.fixed select,.fixed input{min-width:0;max-width:100%;font:inherit;color:var(--ink);background:white;border:1px solid #819eaa;border-radius:10px;padding:9px 12px;min-height:44px}
+.fixed input{flex:1 1 330px;font-size:16px}
+.fixed .line{margin-top:10px}
+.fixed .line+div[role=status]{color:var(--accent);margin-top:8px}
+.drill a{display:inline-flex;align-items:center;min-height:44px;font-weight:580}
+@media(max-width:600px){
+.fixed button{width:100%}
+.fixed .line{gap:6px 12px}
+}

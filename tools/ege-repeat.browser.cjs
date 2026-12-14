@@ -117,3 +117,61 @@ test('catalogues, shared PDF/QR entry, calendar, guided work and written compari
     await ctx.close();
   }
 });
+
+test('a teacher can share one fixed sheet without exposing a draft or changing personal practice',async t=>{
+  const browser=await chromium.launch({executablePath:process.env.LOCAL_CHROMIUM || process.env.CHROMIUM_EXECUTABLE_PATH});
+  t.after(()=>browser.close());
+  const ctx=await browser.newContext({viewport:{width:320,height:740}});
+  await ctx.route('**/*',local);
+  const p=await ctx.newPage(),errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('console',msg=>{if(msg.text()==='worksheet-personal-read')errors.push(msg.text());});
+  await p.addInitScript(()=>{
+    if(new URLSearchParams(location.search).has('sheet')) {
+      Object.defineProperty(window,'localStorage',{get(){
+        console.warn('worksheet-personal-read');
+        throw new Error('Personal storage must be independent');
+      }});
+    }
+    Object.defineProperty(navigator,'clipboard',{value:{writeText(){return Promise.reject(Error('disabled'));}}});
+  });
+  for(const l of ['base','profile']){
+    await p.goto(mixed(l));
+    await click(p,'start');
+    await p.fill('#plan','Личный черновик');
+    const personal=await state(p);
+    await click(p,'home');
+    await p.locator('.fixed summary').click();
+    const num=l==='base'?'21':'19',target=mixed(l)+'&sheet='+num;
+    await p.selectOption('#pick',num);
+    await click(p,'copy');
+    assert.equal(await p.inputValue('#share'),target);
+    assert.match(await p.innerText('#copied'),/выделена/);
+    await p.click('#openSheet');await p.waitForURL(target);
+    await visible(p,'.question');
+    assert.match(await p.innerText('#course'),new RegExp('Лист '+num));
+    assert.equal(await p.inputValue('#plan'),'');
+    await p.fill('#plan','На листе');await p.reload();
+    assert.equal(await p.inputValue('#plan'),'На листе');
+    await click(p,'guide');await click(p,'hint');await p.reload();
+    assert.ok(await p.locator('.tip').isVisible());
+    await p.locator('.fixed summary').click();
+    assert.equal(await p.inputValue('#share'),target);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    for(let k=0;k<3;k++){
+      await click(p,'later');await click(p,'skip');await click(p,'next');
+    }
+    await p.reload();
+    assert.equal(await p.locator('.result').count(),3);
+    assert.equal(await p.locator('.history').count(),0);
+    assert.doesNotMatch(await p.innerText('main'),/завтра|новая задача/i);
+    await click(p,'again');assert.equal(await p.inputValue('#plan'),'');
+    await p.locator('.drill a').click();await p.waitForURL(mixed(l));
+    assert.deepEqual(await state(p),personal);
+    assert.equal(await p.inputValue('#plan'),'Личный черновик');
+    await p.goto(mixed(l)+'&sheet=00');
+    assert.match(await p.innerText('main'),/Не удалось открыть лист/);
+    assert.equal(await p.locator('#plan').count(),0);
+  }
+  assert.deepEqual(errors,[]);await ctx.close();
+});
