@@ -24,3 +24,22 @@ for (const [book,numbers,file] of [
 }
 assert.equal(extra,17);
 console.log('EGE_READER_LINKS_OK',count,'book lessons,',extra,'practice links');
+
+// A catalogue complements the established header return. It keeps the lesson available.
+const read = name => fs.readFileSync(fromSite(name),'utf8');
+const baseHeader = read('ege-baza/path/index.html').match(/<header>[\s\S]*?<\/header>/)[0];
+assert.ok(baseHeader.includes('href="../index.html">← Курс ЕГЭ база</a>'));
+assert.ok(baseHeader.includes('href="/ege-baza/#map" target="_blank"'));
+const catalog = read('ege-profil/index.html').split('id="course-catalog"')[1];
+assert.deepEqual(Array.from(catalog.matchAll(/data-exam-number="(\d+)"/g),m=>+m[1]),Array.from({length:19},(_,n)=>n+1));
+for(const page of ['ege-profil/start/index.html','ege-profil/part-two/app.js','books/ege/profile.html','ege-profil/visual-steps/first.html']) {
+  assert.ok(read(page).includes('/ege-profil/#course-catalog'),page);
+}
+for(const page of ['ege-baza/experiments/index.html','books/ege/base.html','ege-baza/inequality-match/index.html']) {
+  assert.ok(read(page).includes('/ege-baza/#map'),page);
+}
+for(const name of ['arifmetika','negative-numbers','rounding-stepwise']) {
+  const text=read('trainers/'+name+'.html');
+  for (const target of ['/trainers/oge-course/','/ege-baza/#map','/ege-profil/#course-catalog']) assert.ok(text.includes('href="'+target+'"'),name);
+}
+console.log('EGE_COURSE_CATALOG_OK');
