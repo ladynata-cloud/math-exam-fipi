@@ -410,7 +410,7 @@
   });
   function print(key) {
     const items=view==='work'?s.active.items:s.last;
-    $('sheet').className=key?'answers':'worksheet';
+    $('sheet').className=key?(sheet?'answers fixed-key':'answers'):'worksheet';
     $('sheet').innerHTML=`<h1>MathExam · ${course} · ${key?'Решения':'Самостоятельная работа'}</h1>
       <p>${key?'Сверь каждый шаг со своей записью.':'Запиши первый шаг, решение и ответ. Обоснуй все выводы.'}</p>`+
       items.map((i,k)=>{

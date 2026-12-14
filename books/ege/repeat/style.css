@@ -156,6 +156,13 @@ body:has(#sheet:not(:empty))>header,body:has(#sheet:not(:empty))>.wrap,button,fo
 .lines:after{content:"";flex:1;border-bottom:1px solid #999}
 .answers .figure{max-width:68mm}
 .answers .math li{margin-bottom:2mm}
+#sheet.fixed-key{font-size:11.5pt;line-height:1.35}
+.fixed-key .figure,.fixed-key .math ol{margin-block:2mm}
+.fixed-key .math li{margin-bottom:1mm}
+.fixed-key .illustrated:has(.math .figure){display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.fixed-key .illustrated .math{display:contents}
+.fixed-key .illustrated>div:first-child,.fixed-key .math ol,.fixed-key .math p{grid-column:1/-1}
+.fixed-key .figure{width:100%}
 }
 .fixed{max-width:780px}
 .fixed select,.fixed input{min-width:0;max-width:100%;font:inherit;color:var(--ink);background:white;border:1px solid #819eaa;border-radius:10px;padding:9px 12px;min-height:44px}
