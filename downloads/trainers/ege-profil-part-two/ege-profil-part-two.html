@@ -23967,7 +23967,11 @@ if(typeof module==='object'&&module.exports)module.exports={labs,neighbors,trail
 const rows=root.Profile19ProofCases,extra=root.Profile19Extensions,base='#work19/proof';
 if(!rows||!extra)return;
 const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
-const math=x=>esc(x).replace(/⟦([^⟦⟧|]+)\|([^⟦⟧|]+)⟧/g,(_,u,v)=>'<span class="x-frac"><span>'+u+'</span><span class="x-over">/</span><span>'+v+'</span></span>');
+// The first 66 source questions use plain-text fractions. Only the
+// numeric and single-variable forms present there should be stacked.
+const fractionText=x=>String(x??'').replace(/\((\d+n \+ \d+)\)\/\((\d+n \+ \d+)\)/g,'⟦$1|$2⟧')
+ .replace(/\b(\d+|p|N)\/(\d+|n|x|y|q|S)\b/g,'⟦$1|$2⟧');
+const math=x=>esc(fractionText(x)).replace(/⟦([^⟦⟧|]+)\|([^⟦⟧|]+)⟧/g,(_,u,v)=>'<span class="x-frac"><span>'+u+'</span><span class="x-over">/</span><span>'+v+'</span></span>');
 const norm=x=>String(x??'').toLowerCase().replace(/ё/g,'е').replace(/[−–]/g,'-').trim();
 const clean=(x,n=80)=>typeof x==='string'?x.slice(0,n):'';
 const button=(name,text,cl='chip',props='')=>'<button type="button" data-pf="'+name+'" class="'+cl+'" '+props+'>'+text+'</button>';

@@ -38,6 +38,7 @@ test('Proof practice covers all originals and extensions, diagnoses mistakes and
   const from=old?'from'+r.part+'s':'more'+orig.id+'s';
   open('proof',String(n),from);
   assert.equal(q('.pf-heading h1').textContent,orig.title);
+  if([6,19,20,49,52,55,64].includes(n))assert(q('.pf-stem .x-frac'),'Legacy fraction in '+n);
   assert.equal(q('.pf .path a:nth-child(2)').hash,old?'#work19/'+orig.id+'/solo/'+r.part:'#work19/more/'+orig.id+'/solo');
   assert.equal(all('.pf-bad').length,0);assert.equal(all('.pf-choice').length,2);
   assert(q('[data-next]').hidden);assert(q('[data-pf="to1"]').disabled);
