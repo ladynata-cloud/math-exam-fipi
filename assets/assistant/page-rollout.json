@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "a7820226a58fcca9ef7dd12ca591fb92a8882e1829ae848c9e5f75d0c464f569",
-      "afterSha256": "f53366284d52e998dd3c7e24b1c66985ef6d3ded4a8a38101461b47d40411b27",
+      "beforeSha256": "d0bf7383f4134887d16823bc9bc45b5fe605f54586715a3cf5ebca8742c65b0d",
+      "afterSha256": "92a312de0629edc3451665d95aabff429d23f20170dc8adc1ee7ad337238e86a",
       "placement": "before-head-close",
-      "sourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16"
+      "sourceSha": "1440bc463bd9a9694e049e4191d61e18166ded1a"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -8515,6 +8515,21 @@
         "placement": "before-head-close"
       },
       "reason": "Show justified angle marks and step-specific prompts in five OGE 24 proofs.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16",
+      "sourceBaseSha": "1440bc463bd9a9694e049e4191d61e18166ded1a",
+      "task": "docs/tasks/PROFILE19_EXPERIMENTS_20261214.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a7820226a58fcca9ef7dd12ca591fb92a8882e1829ae848c9e5f75d0c464f569",
+        "afterSha256": "f53366284d52e998dd3c7e24b1c66985ef6d3ded4a8a38101461b47d40411b27",
+        "placement": "before-head-close"
+      },
+      "reason": "Add per-problem investigations and technique checks to the current profile 19 workshop.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
