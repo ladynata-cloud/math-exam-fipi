@@ -435,8 +435,43 @@ function tickMarks(A,B,n,col){
   }
   return s;
 }
-function renderFig(figName, lit, revealCirc){
-  const fig=FIGS[figName]; const vb=fig.vb; let s='';
+// Каждый шаг хранит собственный объект lit. Просмотр предыдущего
+// обоснования передаёт именно его, даже если доказательство уже закончено.
+// У f18 шаги 3 и 4 совпадают по содержимому, но лишь на шаге 4 доказаны углы.
+function proofFrame(name, lit){
+  const source=FIGS[name];
+  if(!['f14','f15','f18','f19','f20'].includes(name))return [source,lit];
+  const fig={...source,right:[]};
+  if(name==='f14')fig.tick=[];
+  const task=TASKS.find(t=>t.fig===name);
+  const step=task.steps.findIndex(s=>s.lit===lit)+1;
+  if(!step)return [fig,null];
+  const marks={...lit};
+  if(name==='f14'){
+    if(step===2)marks.tickCount=2;
+    if(step===4){
+      marks.seg=[['I','X'],['A','B']];
+      marks.ang=[];
+      marks.right=source.right;
+    }
+  }else if(name==='f15'){
+    if(step===1)marks.ang=[];
+    marks.right=source.right;
+  }else if(name==='f18'&&step===4){
+    marks.right=[['B','C','F'],['C','B','E'],['E','C','F'],['F','E','B']];
+  }else if(name==='f19'&&step>=3){
+    marks.ang=[];
+    marks.right=source.right;
+  }else if(name==='f20'){
+    // В отрисовке первой идёт вершина. Углы BCA, BCD и ACD имеют вершину C.
+    if(step===2)marks.ang=[['C','B','A']];
+    if(step===3)marks.ang=[['C','B','D']];
+    if(step===4){marks.ang=[];marks.right=source.right;}
+  }
+  return [fig,marks];
+}
+function renderFig(figName, stepMarks, revealCirc){
+  const [fig,lit]=proofFrame(figName,stepMarks); const vb=fig.vb; let s='';
   s+=`<svg viewBox="0 0 ${vb[0]} ${vb[1]}" xmlns="http://www.w3.org/2000/svg">`;
   // окружности (постоянные)
   (fig.circ||[]).forEach(c=>{s+=`<circle cx="${c.c[0]}" cy="${c.c[1]}" r="${c.r}" fill="rgba(45,112,179,.04)" stroke="#8a8474" stroke-width="1.6"/>`;});
@@ -462,11 +497,17 @@ function renderFig(figName, lit, revealCirc){
     (lit.showcirc?(fig.circ_hidden||[]):[]).forEach(()=>{}); // окружность уже показана через revealCirc
     (lit.seg||[]).forEach(e=>{const A=P(fig,e[0]),B=P(fig,e[1]);
       s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#2d70b3" stroke-width="4.4" stroke-linecap="round" class="lit"/>`;});
-    (lit.tick||[]).forEach(e=>{const A=P(fig,e[0]),B=P(fig,e[1]);s+=tickMarks(A,B,1,'#2d70b3');});
+    (lit.tick||[]).forEach(e=>{const A=P(fig,e[0]),B=P(fig,e[1]);s+=tickMarks(A,B,lit.tickCount||1,'#2d70b3');});
     (lit.poly||[]).forEach(pl=>{s+=`<polygon points="${ptsStr(fig,pl)}" fill="rgba(45,112,179,.14)" stroke="#2d70b3" stroke-width="3" class="lit"/>`;});
     (lit.ang||[]).forEach((a,i)=>{const V=P(fig,a[0]),A=P(fig,a[1]),B=P(fig,a[2]);
       const r=20+i*7;
       s+=`<path d="${arcPath(V,A,B,r)}" fill="none" stroke="#d97706" stroke-width="3.4" stroke-linecap="round" class="lit"/>`;});
+    // Производный прямой угол отмечаем только на тех шагах, где он уже доказан.
+    // Состав меток задаёт сам шаг, в том числе при просмотре ранних обоснований.
+    (lit.right||[]).forEach(([v,a,b])=>{
+      const mark=rightMark(P(fig,v),P(fig,a),P(fig,b),13);
+      s+=`<polyline points="${mark}" fill="none" stroke="#b5540d" stroke-width="2.5" class="lit"/>`;
+    });
     (lit.pt||[]).forEach(n=>{const p=P(fig,n);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="none" stroke="#7c3aed" stroke-width="2.6" class="lit"/>`;});
   }
   // точки + подписи (верхним слоем)
@@ -517,6 +558,155 @@ function advancePhaseIfDone(){ // если все шаги текущей фаз
 const PNOTE24='<details class="pnote"><summary>О прогрессе: подсказки ничего не отнимают</summary><div>Баллов и «звёздочек» здесь нет. Доказательство засчитывается как собранное самостоятельно, если обошлось без «Сдаюсь» и «Поставить шаг», а подсветка («Подсказать») понадобилась не больше одного раза; ошибка, исправленная самостоятельно, этому не мешает. Иначе задача отмечается «решение показано» — к ней стоит вернуться. Ошибки попадают в «Работу над ошибками» курса; тип уходит оттуда после трёх задач подряд, решённых без промаха.</div></details>';
 /* короткое сообщение для экранного диктора */
 function announce(msg){const el=document.getElementById('live');if(el)el.textContent=msg;}
+// Вопрос к текущему шагу отделён от явного показа готовой карточки.
+// В «Обоснуй» порядок вариантов случаен. Пояснения следуют за JUSTBANK.no.
+const proofPrompts={
+  "t14": {
+    "steps": [
+      "Соедини I с A и B. Что можно сказать о длинах радиусов IA и IB одной окружности?",
+      "Теперь сравни JA и JB. К какой окружности относятся эти отрезки?",
+      "Где лежат все точки, одинаково удалённые от A и B? Проверь это для I и J.",
+      "Сколько прямых проходит через I и J? Сопоставь линию центров с уже найденной прямой."
+    ],
+    "traps": [
+      "Одних названий центров мало. Сравни расстояния от каждого центра до A и B.",
+      "Ты сравниваешь длины хорды и отрезка между центрами. Проверь, следует ли это равенство из данных о радиусах."
+    ],
+    "reasons": {
+      "perpbis": {
+        "question": "Уже доказаны IA = IB и JA = JB. Какое свойство связывает равенство расстояний до двух точек с положением центра?",
+        "wrong": [
+          "На биссектрисе сравнивают расстояния до сторон угла. Здесь проверь расстояния до двух точек A и B.",
+          "Деление AB пополам ещё не объясняет, где лежит I. Какое свойство IA и IB уже доказано?",
+          "Хорда проходит через центр лишь тогда, когда это диаметр. Где по условию лежат I и J относительно AB?"
+        ]
+      }
+    }
+  },
+  "t15": {
+    "steps": [
+      "Найди PM и QN на чертеже. Какой угол образует каждый радиус с касательной MN?",
+      "Сравни углы PTM и QTN при пересечении PQ и MN. Зачем нужна вторая пара равных углов?",
+      "Сопоставь стороны подобных треугольников. Если PM соответствует QN, то какой стороне соответствует PT?",
+      "Чтобы перейти от радиусов к диаметрам, умножь оба члена отношения на одно число. Изменится ли отношение?"
+    ],
+    "traps": [
+      "Проверь утверждение «PM ∥ QN верно: оба радиуса перпендикулярны MN». В каких точках MN касается окружностей? Параллельность не исключает подобия.",
+      "В пропорции пропущено обоснование. Каким признаком можно обосновать подобие треугольников PMT и QNT?"
+    ],
+    "reasons": {
+      "tang": {
+        "question": "Какие две линии встречаются в M? Найди в условии слово, определяющее угол между ними.",
+        "wrong": [
+          "Сравнение длин не объясняет угол. Найди прямую, которая касается окружности в точке M.",
+          "MN касается окружности, а хорда соединяет две её точки. Сколько общих точек у MN с окружностью с центром P?",
+          "Вписанный угол образуют две хорды. Какие линии образуют угол PMT?"
+        ]
+      },
+      "aa": {
+        "question": "Сопоставь углы при M и N, затем два угла при T. Какие данные ты используешь для подобия?",
+        "wrong": [
+          "Для этого признака нужны две пары пропорциональных сторон. Проверь, какие углы уже удалось сравнить.",
+          "Для этого признака нужны три отношения сторон. Что известно об углах при M, N и T?",
+          "Равные углы допускают разный размер. Проверь, изменятся ли углы, если увеличить треугольник вдвое."
+        ]
+      }
+    }
+  },
+  "t18": {
+    "steps": [
+      "Проследи диагонали BE и CF через центр O. Какую часть каждой диагонали составляет радиус?",
+      "Сравни BE и CF как диаметры одной окружности. Сколько радиусов в каждом?",
+      "Обведи BCEF. Какие два свойства его диагоналей BE и CF уже удалось установить?",
+      "Какой признак использует сразу два факта о диагоналях BCEF — их равенство и деление пополам?"
+    ],
+    "traps": [
+      "У шестиугольника и четырёхугольника при B разные углы. Сравни лучи BA и BF. Совпадают ли они?",
+      "Деление пополам есть и у наклонного параллелограмма. Какое ещё свойство BE и CF нужно использовать?"
+    ],
+    "reasons": {
+      "rectdiag": {
+        "question": "Какой признак использует сразу оба свойства диагоналей BE и CF?",
+        "wrong": [
+          "Для произвольного четырёхугольника перпендикулярности диагоналей мало. Какие два свойства BE и CF уже установлены?",
+          "Это верно для параллелограмма. Какое условие о длинах диагоналей осталось неиспользованным?",
+          "BC и EF равны, но равенство всех четырёх сторон не дано. Какие два свойства диагоналей уже доказаны?"
+        ]
+      }
+    }
+  },
+  "t19": {
+    "steps": [
+      "Найди на чертеже AD. Как называется хорда, проходящая через центр O?",
+      "Представь окружность через A и D с центром O. Где относительно неё находится B?",
+      "Проследи лучи BA и BD до окружности. На какой отрезок опирается угол с вершиной B?",
+      "Определи вид треугольника ABD по только что найденному углу при B."
+    ],
+    "traps": [
+      "Угол ABD подменён углом ABC. Сравни лучи BD и BC. Который из них идёт вдоль стороны?",
+      "Сравнение длин не объясняет величину угла. Проверь, через какую особую точку проходит AD."
+    ],
+    "reasons": {
+      "diam": {
+        "question": "Где вершина угла ABD и на какую хорду он опирается? Выбери правило именно для такой хорды.",
+        "wrong": [
+          "Общее правило верно. Найди градусную меру дуги AD без B и выбери частный случай для такой дуги.",
+          "Вершина центрального угла — O. В какой точке сходятся лучи BA и BD?",
+          "Для этого свойства нужна касательная. Посчитай, сколько общих точек с окружностью у прямой BA."
+        ]
+      }
+    }
+  },
+  "t20": {
+    "steps": [
+      "Выдели треугольник ABC. Какие две его стороны одновременно являются сторонами правильного шестиугольника?",
+      "Из суммы углов треугольника ABC вычти угол B. Как распределится остаток между A и C?",
+      "Найди весь угол между сторонами CB и CD. Сравни его с внутренним углом при B.",
+      "Луч CA делит угол BCD на две части. Как по целому углу и части BCA найти другую часть?"
+    ],
+    "traps": [
+      "Название отрезка не определяет угол. Из какого угла при C можно вычесть угол BCA, чтобы проверить перпендикулярность?",
+      "Пополам угол делит биссектриса. Проверь сумму углов треугольника ABC, если при A и C взять по 60°."
+    ],
+    "reasons": {
+      "isoc_ang": {
+        "question": "Какое равенство сторон треугольника ABC позволяет разделить оставшиеся градусы поровну?",
+        "wrong": [
+          "Для внешнего угла нужно продолжить сторону. Входят ли в угол BCA продолжения сторон треугольника ABC?",
+          "Сумма 180° даёт общий остаток для A и C. Почему его можно разделить поровну?",
+          "Вертикальные углы имеют общую вершину. Сравни вершины углов BAC и BCA."
+        ]
+      },
+      "hexang": {
+        "question": "Угол BCD расположен внутри шестиугольника, в центре или снаружи? Какое свойство здесь нужно?",
+        "wrong": [
+          "Внешний угол строят на продолжении стороны. Есть ли продолжение стороны среди лучей CB и CD?",
+          "Центральный угол измеряют в центре. Где находится вершина угла BCD?",
+          "Здесь нужен один угол. На сколько равных углов делится сумма всех внутренних углов правильного шестиугольника?"
+        ]
+      }
+    }
+  }
+};
+const proofAdviceStyle=' style="display:block;font-size:16px;font-weight:500;line-height:1.5;color:#8a2828;margin-top:8px"';
+function proofQuestion(t){
+  const prompts=proofPrompts[t.id];
+  if(!prompts||ST.mode==='exam'||ST.solvedNow)return '';
+  if(ST.awaitJust!=null)return prompts.reasons[t.steps[ST.awaitJust].jc].question;
+  return prompts.steps[ST.placed];
+}
+function proofTrap(t,index){
+  const prompts=proofPrompts[t.id];
+  if(!prompts)return t.traps[index].msg;
+  return ST.mode==='exam'?'Эта карточка не подходит.':prompts.traps[index];
+}
+function proofReason(t,text){
+  const prompts=proofPrompts[t.id];
+  if(!prompts)return '';
+  const key=t.steps[ST.awaitJust].jc;
+  return prompts.reasons[key].wrong[JUSTBANK[key].no.indexOf(text)];
+}
+
 function pickCard(item){
   const t=curTask();
   if(ST.solvedNow)return;
@@ -538,15 +728,17 @@ function pickCard(item){
       ST.early.add(item.i);
       if(isNew){ST.err++;missOnce();}
       rec({e:'early',task:t.id,step:item.i});
-      announce('Этот шаг верный, но не сейчас — сначала предыдущий.');
-      renderTask({shakeKey:'s'+item.i, diag:'Этот шаг верный, но не сейчас — сначала предыдущий. Он помечен: выбери его щелчком, когда дойдёт очередь.'});
+      const question=proofQuestion(t);
+      const missing=question?'Этот шаг пригодится позже. '+question:'';
+      announce(missing||'Этот шаг верный, но не сейчас — сначала предыдущий.');
+      renderTask({shakeKey:'s'+item.i, diag:missing||'Этот шаг верный, но не сейчас — сначала предыдущий. Он помечен: выбери его щелчком, когда дойдёт очередь.'});
     }
   } else {
     const isNew=!ST.dead.has(item.i);
     ST.dead.add(item.i);
     if(isNew){ST.err++;missOnce();}
     rec({e:'distractor',task:t.id,pick:item.i});
-    announce('Неверно: '+stripTags(t.traps[item.i].msg));
+    announce('Неверно: '+stripTags(proofTrap(t,item.i)));
     renderTask({shakeKey:'x'+item.i});
   }
 }
@@ -811,8 +1003,11 @@ function renderTask(opts){
     ST.justPool.forEach((o,idx)=>{
       const dead=ST.justDead.has(idx);
       const shakeCls=(opts.shakeJust===idx)?' shake':'';
+      const reason=dead&&proofReason(t,o.txt);
+      const feedback=reason?'<span class="jx"'+proofAdviceStyle+'>'+reason+'</span>':' <span class="jx">✗ не то</span>';
+      if(reason&&opts.shakeJust===idx)announce(reason);
       const glow=(opts.hintJust&&o.ok)?' hintglow':'';
-      h.push(`<button class="jchip${dead?' dead':''}${shakeCls}${glow}" ${dead?'':`onclick="pickJust(${idx})"`}>${o.txt}${dead?' <span class="jx">✗ не то</span>':''}</button>`);
+      h.push(`<button class="jchip${dead?' dead':''}${shakeCls}${glow}" ${dead?'':`onclick="pickJust(${idx})"`}>${o.txt}${dead?feedback:''}</button>`);
     });
     h.push('</div></div>');
   }
@@ -837,7 +1032,7 @@ function renderTask(opts){
         const tr=t.traps[item.i];
         const dead=ST.dead.has(item.i);
         const shakeCls=(opts.shakeKey==='x'+item.i)?' shake':'';
-        h.push(`<button class="card${dead?' dead':''}${shakeCls}" onclick="pickCard({type:'x',i:${item.i}})">${tr.t}${dead?`<span class="dmsg">✗ ${tr.msg}</span>`:''}</button>`);
+        h.push(`<button class="card${dead?' dead':''}${shakeCls}" onclick="pickCard({type:'x',i:${item.i}})">${tr.t}${dead?`<span class="dmsg"${proofPrompts[t.id]?proofAdviceStyle:''}>✗ ${proofTrap(t,item.i)}</span>`:''}</button>`);
       }
     });
     h.push('</div>');
@@ -1125,6 +1320,13 @@ if(!CP.RO && document.documentElement.nodeType===1){
     if(ST.mode==='exam'||ST.solvedNow)return;
     const given=main.querySelector('.givens');if(!given)return;
     const help=MinimalGeometry.hint(given,'<p>Собирай рассуждение по порядку. Верный шаг останется в доказательстве и подсветится на чертеже.</p>',!!keepOpen);
+    const question=proofQuestion(curTask());
+    if(question){
+      help.panel.querySelector('p').textContent=question;
+      const choosingReason=ST.awaitJust!=null;
+      main.querySelector('button[onclick="useHint()"]').textContent=choosingReason?'Подсветить верное обоснование':'Подсветить верную карточку';
+      main.querySelector('.hinthelp').textContent='Подсветка покажет выбор. «Поставить шаг» сделает его за тебя.';
+    }
     const plate=main.querySelector('.sheetplate');if(plate)help.panel.appendChild(plate);
     const hinthelp=main.querySelector('.hinthelp');if(hinthelp)help.panel.appendChild(hinthelp);
     main.querySelectorAll('button[onclick="useHint()"],button[onclick="hintPlace()"],button[onclick="surrender()"]').forEach(b=>help.panel.appendChild(b));

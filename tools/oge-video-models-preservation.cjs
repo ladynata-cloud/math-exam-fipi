@@ -7,6 +7,7 @@ const {graphScale} = require('./fixtures/oge-video-models-native-bytes.json');
 const heightLesson = require('./fixtures/oge22-height-lesson.json');
 const graphIntersections = require('./fixtures/oge22-intersections-display.json');
 const quadrilateralAngles = require('./fixtures/oge17-right-angles-display.json');
+const proofAngles = require('./fixtures/oge24-proof-angles-display.json');
 const entries = Object.freeze({
   11: 'trainers/oge-task11-graphs-trainer.html',
   15: 'trainers/oge-task15-triangles.html',
@@ -56,6 +57,7 @@ function restoreGraphIntersections(file, source) {
   return restoreDisplayFragments(file, source, graphIntersections);
 }
 function restoreReviewedDrawing(file, source) {
+  if (file === proofAngles.file) return restoreDisplayFragments(file, source, proofAngles);
   return file === quadrilateralAngles.file
     ? restoreDisplayFragments(file, source, quadrilateralAngles)
     : restoreGraphScale(file, source);
