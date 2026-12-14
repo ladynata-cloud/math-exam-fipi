@@ -250,10 +250,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "4f0f7bf8a530607738faf3823897b869a4361d327922aefe8fbc72174b0adb9a",
-      "afterSha256": "46976aa920c60d18a032cc9a41e78602798fe8174eeb89b1f5c0cb8c0049935a",
+      "beforeSha256": "cb1cd6267e00a7e5727b34c5429c42d67be9258f39b1da077dba938da35e392e",
+      "afterSha256": "b13c7891fb4ac19bcdbada52c26c3575454000bf8defc614cd979d03933cafc1",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "818def5e1d44013302e1feea2999a7a401e6efe4"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -341,10 +341,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "1672ff2a3873e227df9f4509232d19e7ff32822d97e1aea547dcae864b486f6e",
-      "afterSha256": "d7924d47d6d20ad6fce8801131bfc2889739a3bc072920590de19d5ce2670d3e",
+      "beforeSha256": "68063db281dafc4f96e775fa70ee3c95c939a19fa233a63b997ccbaf9214c8f9",
+      "afterSha256": "310403f287845f494c8543e64638a7fbc88ab8cedfb9a429e27240ef71d6bb78",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "818def5e1d44013302e1feea2999a7a401e6efe4"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -8467,6 +8467,38 @@
         "placement": "before-head-close"
       },
       "reason": "Refresh exact app.js cache stamp for the course update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "818def5e1d44013302e1feea2999a7a401e6efe4",
+      "task": "docs/tasks/EGE_MIXED_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4f0f7bf8a530607738faf3823897b869a4361d327922aefe8fbc72174b0adb9a",
+        "afterSha256": "46976aa920c60d18a032cc9a41e78602798fe8174eeb89b1f5c0cb8c0049935a",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Add the mixed EGE practice link and its local reminder to the course catalogue. The navigator pair is unchanged.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "818def5e1d44013302e1feea2999a7a401e6efe4",
+      "task": "docs/tasks/EGE_MIXED_PRACTICE_20261214.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1672ff2a3873e227df9f4509232d19e7ff32822d97e1aea547dcae864b486f6e",
+        "afterSha256": "d7924d47d6d20ad6fce8801131bfc2889739a3bc072920590de19d5ce2670d3e",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Add the mixed EGE practice link and its local reminder to the course catalogue. The navigator pair is unchanged.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
