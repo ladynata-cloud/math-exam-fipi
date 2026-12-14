@@ -338,9 +338,9 @@ const tasks=[
  hint:['Найди половину каждой коробки отдельно. Сначала раздели 8 на 2, а затем 12 на 2.','Сравни число жёлтых конфет в верхней и нижней коробках.'],
  yes:'Из первой возьмут 8 : 2 = 4 конфеты, из второй 12 : 2 = 6. Половина в обоих случаях — 50%. Количество конфет зависит от того, сколько их в целой коробке.',
  errors:{2:'Доля одинаковая, но в коробках разное количество конфет. Сравни половину от 8 и половину от 12.'}},
-{title:'Одна конфета — это 1%?',body:'В коробке всего <b>4 конфеты</b>. Одну из них выделили жёлтым.',ask:'Какой процент всех конфет выделен?',pic:'sweets',n:4,cols:2,fixed:1,options:['1%','25%','4%'],a:1,
+{title:'Сколько процентов составляет одна конфета?',body:'В коробке <b>4 конфеты</b>. Все вместе они составляют 100%. Одну конфету выделили жёлтым цветом.',ask:'Какой процент всех конфет выделен?',pic:'sweets',n:4,cols:2,fixed:1,options:['1%','25%','4%'],a:1,
  hint:['Одна конфета из четырёх — это четверть коробки.','Вместе четыре конфеты дают 100%. Раздели 100 на 4.'],
- yes:'Одна из четырёх равных частей — это 25%. Одна конфета была бы 1% в коробке из 100 конфет.',
+ yes:'100% : 4 = 25%. Одна конфета составляет четверть всех конфет. Одна конфета была бы 1% в коробке из 100 конфет.',
  errors:{0:'Один предмет даёт 1%, когда всего их 100. Здесь конфет четыре. Какую долю занимает одна?',2:'Четыре — это количество всех конфет. Они вместе составляют 100%. Найди четверть.'}},
 {title:'Три четверти коробки',body:'В коробке <b>16 конфет</b>. В каждом из четырёх рядов поровну конфет.',ask:'Выбери 75% всех конфет.',pic:'sweets',n:16,cols:4,mode:'mark',a:12,
  hint:['В одном ряду 25% всех конфет. Сколько таких рядов дают 75%?','Выбери три полных ряда из четырёх. Можно также оставить невыбранной ровно четверть.'],
@@ -412,6 +412,14 @@ if(course){
  $('courseBack').href=course.href;
  $('courseBack').textContent='← '+course.label;
  $('courseReturn').hidden=false;
+}
+function addPartTwo(container,before=null){
+ const a=document.createElement('a');
+ a.className='btn secondary';
+ a.style.cssText='margin:18px auto;text-align:center;text-decoration:none;max-width:fit-content';
+ a.href='prosto-procenty-6-part2.html'+(course?location.search:'');
+ a.textContent='Часть 2 · Научиться решать задачи на проценты →';
+ if(before)container.insertBefore(a,before);else container.append(a);
 }
 const N=tasks.length, key='mx-prosto-procenty-6-class-v1';
 let ix=0,passed=new Set(),second=false,finished=false;
@@ -675,6 +683,7 @@ function list(){
  modal('Все задания',chapters.map((c,k)=>'<h3>'+c+'</h3><div class="list">'+tasks.slice(k*5,k*5+5).map((v,j)=>{
   let i=k*5+j;return '<button class="entry '+(i===ix&&!finished?'here':'')+'" data-index="'+i+'" '+(passed.has(i)?'aria-description="Решено"':'')+'><b>'+(i+1)+'</b><span>'+v.title+'</span>'+(passed.has(i)?ico('ok'):'')+'</button>';
  }).join('')+'</div>').join(''));
+ addPartTwo($('dialogContent'));
 }
 $('list').onclick=list;
 function mini(){
@@ -703,6 +712,7 @@ function finish(){
   $('review').parentElement.before(next);
   $('again').className='btn secondary';
  }
+ addPartTwo($('done'),$('review').parentElement);
  $('review').onclick=list;$('again').onclick=reset;progress();save();$('result').focus({preventScroll:true});window.scrollTo(0,0);
 }
 if(finished)finish();else jump(ix,false,true);
