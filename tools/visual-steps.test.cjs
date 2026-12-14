@@ -71,3 +71,45 @@ assert.equal(compareNumberSets('(2;+∞) U (-∞;+∞)','(2;+∞)','a'),false);
 assert.ok(compareNumberSets('(-∞;1) U [1;∞)','(-∞;∞)','x'));
 assert.equal(compareNumberSets('(+∞;-∞)','(-∞;∞)','x'),false);
 console.log('EGE_EXACT_UNIONS_OK');
+
+// The method question is outside the old numbered steps and their storage keys.
+for (const n of Object.keys(keys)) for (let v=0; v<6; v++) {
+ const lesson=lessons[n](v), m=lesson.method;
+ assert.ok(m.q && m.hint && m.why && m.a);
+ const distractors=Object.keys(m.mistakes);
+ assert.equal(new Set([m.a,...distractors]).size,3);
+ assert.ok(distractors.every(s=>m.mistakes[s].length>25));
+ if (n==='15') {
+   const row=lesson.steps.find(s=>s.probe);
+   // Each of the four wrong signs selects an interior point of its own interval.
+   const bounds=[[-2,1,3],[-3,-1,4],[-3,2,4],[-2,1,2],[-2,0,3],[-1,2,3]][v];
+   const edges=[-Infinity,...bounds,Infinity];
+   for(let j=0;j<4;j++){
+     const answer=[...'-+-+'];answer[j]=answer[j]==='+'?'-':'+';
+     const x=row.probe(answer.join(''));
+     assert.ok(edges[j]<x && x<edges[j+1]);
+     assert.ok(row.diagnose(answer.join('')).includes((j+1)+'-й знак'));
+   }
+ }
+}
+assert.match(lessons[15](0).final.diagnose('[-2;1] U [3;inf)'),/знаменатель/);
+assert.match(lessons[15](5).final.diagnose('[-1;2) U [3;inf)'),/ответ для t/);
+assert.match(lessons[15](5).final.diagnose('[0;1\/8] U (1\/4;2]'),/логарифм нуля/);
+assert.match(lessons[15](4).final.diagnose('(0;1\/9) U (1;27]'),/числитель/);
+assert.match(lessons[15](1).final.diagnose('(-inf;-3) U [-1;4)'),/числитель/);
+assert.ok(lessons[13](0).final.check('13π/6; π/6; 5*pi/6'));
+for(const bad of ['1;5;1*3','1;5π/6;13','1;5;13*','1;5;1e1','π/6;5π/6;1300000000000000001π/600000000000000000']){
+ assert.ok(!lessons[13](0).final.check(bad),bad);
+}
+const {equalStepNumbers}=require(path.join(root,'common.js'));
+assert.ok(equalStepNumbers('−2 / 4','−0,5'));
+for(const bad of ['0,5000000000000000001','0.5 0','0,5/1','5e-1','1/0']){
+ assert.ok(!equalStepNumbers(bad,'1/2'),bad);
+}
+console.log('EGE_METHODS_AND_DIAGNOSTICS_OK 36 methods, 24 sign probes');
+assert.ok(!lessons[13](0).final.check('1,5;13'));
+assert.ok(!lessons[13](1).final.check('-8;-4,4'));
+assert.ok(!lessons[13](3).steps[0].check('-5,2'));
+assert.ok(lessons[14](0).final.check('+7/4'));
+assert.ok(lessons[14](0).final.check('700000000/400000000'));
+assert.ok(!lessons[14](0).final.check('1,7500000000000001'));
