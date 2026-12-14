@@ -202,6 +202,25 @@
       return '<a class="support-link cursor-interaction" href="'+esc(link.href)+'"'+(newTab?' target="_blank" rel="noopener"':'')+'>'+esc(link.label)+(newTab?'<span class="support-link-note">Новая вкладка</span>':'')+'</a>';
     }).join("");
   }
+  // syncLocation normalizes the URL after the first render.
+  var percentEntryAllowed=(function(){
+    if(window.self!==window.top||!/^https?:$/.test(window.location?.protocol))return false;
+    var params=new URLSearchParams(window.location.search);
+    return !['board','learning','embed','embedded','room','groupLesson','practice','exam','teacher'].some(function(k){return params.has(k);})
+      && !params.getAll('mode').includes('exam');
+  })();
+  function percentSupport(t){
+    if(!['n4-percent-base','n4-discount','n4-successive-percent','n4-original-price','n21-mixture'].includes(t.skillId)
+        || !percentEntryAllowed)return "";
+    var args=new URLSearchParams({from:"oge-skills",topic:state.topic});
+    if(routeEntry(state.activeRun))args.set("route",state.activeRun);
+    else if(state.mode==="creative")args.set("mode","creative");
+    if(state.map)args.set("map","1");
+    return '<div class="support-links">'+supportLinksHTML([{
+      label:"Просто проценты с нуля · что принять за 100%?",
+      href:"/trainers/prosto-procenty-6.html?"+args.toString()
+    }])+'</div>';
+  }
   function sourceLinksHTML(top){
     var links=supportLinksHTML(top.sourceLinks);
     return links?'<details class="topic-sources"><summary>'+esc(top.sourceLinksTitle||"Продолжить в тренажёрах")+'</summary><div class="support-links">'+links+'</div></details>':"";
@@ -654,6 +673,7 @@
       content+='<section class="task" aria-label="'+esc(t.title)+'"><div class="task-title">'+esc(t.title)+'</div><p class="task-prompt">'+esc(t.prompt)+'</p>'+activityHTML(t,st);
       content+='<div class="task-actions"><button type="button" class="primary cursor-interaction" data-action="check">Проверить</button><button type="button" class="ghost cursor-interaction" data-action="hint" aria-expanded="'+st.hint+'">Подсказка</button><button type="button" class="ghost cursor-interaction" data-action="solution" aria-expanded="'+st.revealed+'">Разобрать</button></div>';
       if(st.hint&&!(st.revealed&&geometryTask(t)))content+='<div class="hint" data-current-hint>'+esc(currentHint(t,st))+'</div>';
+      if((st.hint||st.revealed)&&!checkedAnswer)content+=percentSupport(t);
       if(st.revealed)content+='<div class="hint"><strong>Разбор.</strong> '+esc(t.explanation)+'<div class="status-note">После разбора можно попробовать другой пример самостоятельно.</div></div>';
       if(state.feedback)content+='<div class="feedback '+esc(state.feedback.kind)+'" role="'+(state.feedback.kind==="invalid"?"alert":"status")+'" aria-live="polite">'+esc(state.feedback.text)+'</div>';
       if(checkedAnswer){
