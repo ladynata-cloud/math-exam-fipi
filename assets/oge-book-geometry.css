@@ -82,3 +82,10 @@
  .thematic-lesson #oge-book-step:not([open])~.layout .proof-condition{padding:4px 6px}
  .thematic-lesson #oge-book-step:not([open])~.layout .task-question{margin:8px 0}
 }
+@media screen and (min-width:481px) and (max-width:1150px){
+ .thematic-lesson .container:has(>#oge-book-step:not([open])){padding-top:8px}
+ .thematic-lesson #oge-book-step:not([open])~.lesson-head h1{margin:2px 0 3px}
+ .thematic-lesson #oge-book-step:not([open])~.layout #lesson{padding:12px}
+ .thematic-lesson #oge-book-step:not([open])~.layout #lesson>h2{font-size:1.2rem}
+ .thematic-lesson:has(#oge-book-step:not([open])) .topbar{row-gap:4px;padding-block:6px}
+}
