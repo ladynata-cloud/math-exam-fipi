@@ -7,6 +7,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 const answers=[[['c',1],['c',1],['n',9],['n',14]],[['n',4],['n',12],['n',6],['n',9]],[['c',1],['c',2],['c',1],['n',9]],[['n',36],['n',100],['n',7],['n',9]],[['n',36],['n',288],['n',9],['n',8]],[['n',49],['n',100],['n',15],['n',1728]]];
 // Specific next actions independently reviewed for the wrong attempts below.
 const actionCues=[["плоская фигура","вне шара","диаметра 18","два радиуса"],["5²","13²","8²","5² − 4²"],["больше радиуса","секущей плоскости","не лежит","точки касания"],["3 в квадрат","диаметр 10","196 на 4","3R"],["3³","диаметр 12","972","2R"],["круг радиуса 7","круга 25","17²","удвой радиус 6"]];
+const hintCues=[["точках на поверхности","OM и радиус","двух радиусов","D = 2R"],["центром сечения H","гипотенуза","катет OH","радиус круга сечения"],["d и R","расстояния до самой плоскости","основание перпендикуляра","длине перпендикуляра"],["4πR²","найди радиус","196 на 4","в квадрат"],["4πR³","D / 2","вырази R³","в третьей степени"],["большой круг","в 4 раза","прямоугольный треугольник","диаметру шара"]];
 const server=http.createServer((req,res)=>{
   try{
     let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));
@@ -57,12 +58,13 @@ async function run(){
             const [kind,v]=answers[m][q];
             assert.match(await el('#stage .label').textContent(),new RegExp('Задание '+(q+1)+' из 4'));
             if(m===0&&q===0){await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);}
-            if(m===0&&q===2){await el('#ans').fill('1e2');await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);await choose('n',18);assert.match(await el('#feedback').textContent(),/Раздели длину диаметра 18/);}
-            if(m===5&&q===0){await choose('n',196);assert.match(await el('#feedback').textContent(),/не умножай на 4/);}
+            if(m===0&&q===2){await el('#ans').fill('1e2');await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);await choose('n',18);assert.match(await el('#feedback').textContent(),/18 см — это диаметр, не радиус/);}
+            if(m===5&&q===0){await choose('n',196);assert.match(await el('#feedback').textContent(),/для поверхности сферы/);}
             await choose(kind,kind==='c'?(v+1)%3:v+1);
             assert.match(await el('#feedback').textContent(),/Пока неверно/);assert.ok((await el('#feedback').textContent()).includes(actionCues[m][q]),'contextual wrong-answer feedback '+m+'/'+q);await progress(solved);
             await el('#hint').click();assert.match(await el('#feedback').getAttribute('class'),/hint/);
             assert.ok((await el('#feedback').textContent()).trim());
+            assert.ok((await el('#feedback').textContent()).includes(hintCues[m][q]),'contextual first hint '+m+'/'+q);
             if(m===2&&q===2){
               assert.equal(await el('svg [data-right-angle="tangent"]').count(),0,'practice must not reveal the answer');
               await el('#solution').click();assert.match(await el('#stage .formula').textContent(),/перпендикулярен/);
