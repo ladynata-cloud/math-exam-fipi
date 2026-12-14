@@ -3192,9 +3192,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task24-proofs.html": {
-      "beforeSha256": "4ae3a4d7044f504f68576854d99966a162eba3159161d24d04f25dbe2b4811b1",
-      "afterSha256": "b058bdfd540926485e13e24d8a82b5734b00ba865f22dbaa267c1d36a8100252",
-      "placement": "before-head-close"
+      "beforeSha256": "11f041716446c9f44f181c300762fb7c9701e95c03b8166c26cf221d0c54db5d",
+      "afterSha256": "5d2f81cf8c985953d0006646db572056699323dfd44036f2f5be26938130b075",
+      "placement": "before-head-close",
+      "sourceSha": "83e7b26a2dbd0656b73c59a443495cc84101d0d4"
     },
     "trainers/oge-task25-geometry.html": {
       "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
@@ -8499,6 +8500,21 @@
         "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
       },
       "reason": "Add the mixed EGE practice link and its local reminder to the course catalogue. The navigator pair is unchanged.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4",
+      "sourceBaseSha": "83e7b26a2dbd0656b73c59a443495cc84101d0d4",
+      "task": "docs/tasks/OGE24_PROOF_ANGLES_20261214.md",
+      "changedPaths": [
+        "trainers/oge-task24-proofs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4ae3a4d7044f504f68576854d99966a162eba3159161d24d04f25dbe2b4811b1",
+        "afterSha256": "b058bdfd540926485e13e24d8a82b5734b00ba865f22dbaa267c1d36a8100252",
+        "placement": "before-head-close"
+      },
+      "reason": "Show justified angle marks and step-specific prompts in five OGE 24 proofs.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
