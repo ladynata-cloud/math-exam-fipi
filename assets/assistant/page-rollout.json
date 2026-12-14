@@ -225,7 +225,7 @@
       "beforeSha256": "aff9221f33d22b3d54a122b675f78e288c837da96778a9c666d5d7b1c2f57347",
       "afterSha256": "e22be7393f1d03b47243c6ee297e69ed97cced998e48d22138362bacf4497f76",
       "placement": "before-head-close",
-      "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -263,7 +263,7 @@
     "ege-baza/path/index.html": {
       "beforeSha256": "3edc6d6a4a708702719367c06f7aec3681004aa900852ec415f164765437788a",
       "afterSha256": "5d30d764910904bf924285bb048cd90d7640dea23657f9c25323a2e6caf33ef4",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -391,7 +391,7 @@
       "beforeSha256": "e454d48c227a68a863e56bb0ede5bb1819d14e1d9825c9bbeda657cdeba7d0df",
       "afterSha256": "33b32c6727e62aeb93896e2dc2d642d8285d3852544a421a269fedc49f8fee71",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "ege-profil/trainers/functions-t1112.html": {
       "beforeSha256": "cd7ac2d0bacb833c614dede94fda649f88c863de790e5b9ccd07395968ad5272",
@@ -2660,7 +2660,7 @@
       "beforeSha256": "9b05023839bfb6c21ee01400fb279d69df2e66149e688eabe7a3fb12c4fc2d34",
       "afterSha256": "0d8fb8c89592baf77ed0ff0390879b025680107b16e75a3cb3b6508205d62555",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "trainers/negative-numbers.html": {
       "beforeSha256": "0df2d8616e5fca3e5262e5cf88275ba5b8a0ee373c74a3b541b4588da4d02de5",
@@ -3117,7 +3117,7 @@
       "beforeSha256": "a9ecadd9554f48389926b0d1e0cc95e52a6ea6d69e6061e9aca85bdfca71f0c4",
       "afterSha256": "c6a71e9f66296009aa1dc74da9f4cf3c55afbac132ef06f3d37fb41004814ee6",
       "placement": "before-head-close",
-      "sourceSha": "62c8d2f4e1a5959279c45261b29458f267b13dc4"
+      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
