@@ -26,3 +26,14 @@
 #proof-review{overflow-wrap:anywhere}
 
 .solution-figure{max-width:360px;margin:.4rem auto .85rem}.solution-figure figcaption{font-size:1rem;line-height:1.45;color:var(--ink)}
+
+/* Guided feedback and help for one specific final field. */
+#field-help [hidden],#field-help[hidden],#step-form #feedback[hidden]{display:none}
+#step-advice,#field-help,#step-form .feedback{overflow-wrap:anywhere;scroll-margin-block:16px}
+#field-help .actions{gap:6px;margin:0 0 .75rem}
+#field-help .actions button{flex:0 1 auto;padding:6px 10px;min-height:44px}
+#field-help [aria-pressed=true]{background:var(--accent);color:white}
+#step-advice p,#field-help p{margin:.4rem 0}
+#field-help strong{display:block}
+#field-help :focus-visible,#step-advice:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#step-form input[aria-invalid=true],#final-form input[aria-invalid=true]{border-color:var(--error)}

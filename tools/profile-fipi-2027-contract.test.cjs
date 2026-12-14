@@ -177,6 +177,56 @@ test('H02 legacy routing identities preserve their subjects and the split calcul
   assert.deepEqual([14, 15, 16, 18, 19, 20].map(number => map.fromLegacyPartTwo(number).number), [13, 14, 15, 17, 18, 19]);
 });
 
+// Preserve the exact pre-guidance banks from #1094. The new seals include all
+// fields and all extra conditions. Only literal copy changes may be undone.
+function beforeCourseGuidance() {
+  const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
+  assert.deepEqual(banks.map(digest), [
+    'ebec3e44be70e9da5578cc410266e0d789b64bf1eb34e9b45c1d7ea43c2d864e',
+    'a66b3fd476558bbd1f178c885b4071003b092b8a8527dbf24419a09b2e558f5a',
+    'c03da545517197b54c8927fe9c756ef2f894f5bf80082b4c0545e064c43c359b'
+  ]);
+  const tasks = banks.flatMap(bank => bank.flatMap(lesson => lesson.tasks));
+  const byId = new Map(tasks.map(task => [task.id, task]));
+  assert.equal(byId.size, tasks.length);
+  const first = new Set(banks[0].flatMap(lesson => lesson.tasks));
+  const edits = require('./fixtures/profile-course-copy.json');
+  const seen = new Set();
+  for (const [field, before, ids] of edits) {
+    assert.match(field, /^(?:steps\.\d+\.(?:hint|prompt|explanation)|prompt|proof\.criteria\.\d+|proof\.prompt|final\.\d+\.label)$/);
+    assert.equal(typeof before, 'string');
+    for (const id of ids) {
+      const task = byId.get(id);
+      assert(task && !seen.has(id + ':' + field), id + ':' + field);
+      if (first.has(task)) assert.match(field, /^steps\.\d+\.hint$/);
+      seen.add(id + ':' + field);
+      const keys = field.split('.');
+      const key = keys.pop();
+      const target = keys.reduce((node, k) => node[k], task);
+      assert.equal(typeof target[key], 'string');
+      assert.notEqual(target[key], before);
+      target[key] = before;
+    }
+  }
+  assert.equal(seen.size, 1460);
+  let added = 0;
+  for (const task of tasks) {
+    if (!Object.hasOwn(task, 'finalHints')) continue;
+    assert(!first.has(task) && Array.isArray(task.finalHints));
+    assert.equal(task.finalHints.length, task.final.length);
+    assert(task.finalHints.every(cue => typeof cue === 'string' && cue.trim()));
+    delete task.finalHints;
+    added++;
+  }
+  assert.equal(added, 198);
+  assert.deepEqual(banks.map(digest), [
+    '1a346b954dc06d67ccbf2b8bdf206d5aeb575f42dd4e1e1f94f3cc44971fd1b6',
+    '8f3c1bada1b65c98ca1889105e7f3841da0b879efed64918c81465720f6dc2e8',
+    'ffd9790a1ea580a47de26dbc4195c5ae095cbaca6ee3e3a6ab0c2cc8eee2c158'
+  ]);
+  return {start: banks[0], partTwo: banks[1]};
+}
+
 test('H02 preserves the approved base curriculum, all task IDs, answers and ordering', () => {
   // Snapshots were computed from c6d0643c05962be5065f531a5910b81fe3d4262d.
   // START differs only in three confirmed FIPI source captions and the two
@@ -190,7 +240,8 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
     assert.deepEqual(lesson.tasks.slice(6).map(task => task.id),
       lesson.exam === 14 ? [`${lesson.id}-7`, `${lesson.id}-8`] : []);
   }
-  const preservedPartTwo = partTwo.map(lesson => ({ ...lesson, tasks: lesson.tasks.slice(0, 6) }));
+  const original = beforeCourseGuidance();
+  const preservedPartTwo = original.partTwo.map(lesson => ({ ...lesson, tasks: lesson.tasks.slice(0, 6) }));
   // №13 corrects one theory paragraph: cancellation requires a nonzero divisor.
   // Check the new wording, then reconstruct the exact earlier bank for the two historical digests.
   const factors = preservedPartTwo.find(lesson => lesson.id === 'p14-trig-factors');
@@ -200,7 +251,7 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
   // PR 664 clarifies only 20 prompt/hint/why strings in similar-triangle and
   // cube-edge steps. Seal the reviewed copy and independently restore the H02
   // bank: IDs, numerical answers, task ordering and every other field stay exact.
-  assert.equal(digest(start), '1a346b954dc06d67ccbf2b8bdf206d5aeb575f42dd4e1e1f94f3cc44971fd1b6');
+  assert.equal(digest(original.start), '1a346b954dc06d67ccbf2b8bdf206d5aeb575f42dd4e1e1f94f3cc44971fd1b6');
   const restoredModules = {};
   const inverse = require('./fixtures/profile-reviewed-ratio-copy.json');
   assert.equal(inverse.length, 20);
@@ -213,8 +264,8 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
     assert.equal(parent[key], entry.after, entry.file + ':' + entry.path.join('.'));
     parent[key] = entry.before;
   }
-  const beforeRatioCopy = ['geometry', 'stereo', 'algebra', 'probability', 'equations', 'functions', 'applied', 'finance', 'readiness', 'vector-basics']
-    .flatMap(name => restoredModules['ege-profil/start/' + name + '-data.js'] || require('../ege-profil/start/' + name + '-data.js'));
+  const restoredLessons = new Map(Object.values(restoredModules).flat().map(lesson => [lesson.id, lesson]));
+  const beforeRatioCopy = original.start.map(lesson => restoredLessons.get(lesson.id) || lesson);
   // PR 655 revises only the six explanatory fields of the earlier vector lesson.
   // Restore them after the ratio inverse, so both reviews share the original seal.
   const earlierStart = plain(beforeRatioCopy);
