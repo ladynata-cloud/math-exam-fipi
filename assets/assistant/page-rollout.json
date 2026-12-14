@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "3bd199d9f6e80acd40f4c11771b2fd6c9f6af21f",
+  "baseSha": "06626333a3861aa0af629b8a506121340387de00",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -240,8 +240,8 @@
       "sourceSha": "0b1001d3510c76373adec07ca7b322ec22b4ad55"
     },
     "credit-payment-table-trainer.html": {
-      "beforeSha256": "84b0292aa95afb32b5e4416a9a0b0e5d65a18301d0721414a7f8147d3a8910a8",
-      "afterSha256": "a31f44818997547484c53e13802d255179599e67c6564ed0e158764e87e05ffc",
+      "beforeSha256": "321684a8622747f39ac9932d95bf898d498ac0a3af9e18afc9ef91b93352aa5b",
+      "afterSha256": "ae26644055797e4ec03c05f35827cb9073223c7f7853e4975bae9a51c21fa40c",
       "placement": "before-head-close"
     },
     "ege-baza/algebra/index.html": {
@@ -2426,8 +2426,8 @@
       "placement": "before-head-close"
     },
     "trainers/credit-differential-payment-trainer.html": {
-      "beforeSha256": "ee9c8d56da6119137b94a880132ec8ac8ed202a3129485b3f8fc929010b3c783",
-      "afterSha256": "9f91cb5e98f1301a72402846c307b48afe60709aa01dba827043db9efe28c40b",
+      "beforeSha256": "07eefa330ea58b5228662758c06fdc8ea4cab06b6a022490169715e38466477f",
+      "afterSha256": "e1b384b1b4bfdbf45b1b2fb9340425c6eae2c7dfc5819f31f33ab1c4d4b93cc1",
       "placement": "before-head-close"
     },
     "trainers/decimal-cash-trainer.html": {
@@ -2487,8 +2487,8 @@
       "placement": "before-head-close"
     },
     "trainers/ege-profile-task3-stereometry-catalog.html": {
-      "beforeSha256": "f837fe1fcff842e61d393984e98dafef16e5c830b3381048368ddb7083024c17",
-      "afterSha256": "b610d1c0eafb4e0451a48c0ae2bdcbdbd628c5fccfed459f0a627b0f0b73c800",
+      "beforeSha256": "a2051dad7bb7b31b5766bae1b0bf7d052c109d20e7203de354e1ca3035cc26cd",
+      "afterSha256": "ea7e6d416f4f0b428c2fb62244899479daf4c119da75c0a0aa9599d0b46e7665",
       "placement": "before-head-close"
     },
     "trainers/ege-profile-vectors-trainer.html": {
@@ -2610,13 +2610,13 @@
       "placement": "before-head-close"
     },
     "trainers/linear-inequalities-basic.html": {
-      "beforeSha256": "d18be3beef417a1f8b7b8fe0450d375ab881be31101eb7e76ca3777f643d6edb",
-      "afterSha256": "7a84a34962c210da222584b3da17ff8b2322dc0091ce10614fdf745f493f0186",
+      "beforeSha256": "089c01cbdae71dae99757b3be08b460d5aaf3e03ed2a9796228d8538449fc49f",
+      "afterSha256": "27916abe069bff80a6be0a71acfcd66486eebf1a1e33c4cad8ed13d2febf73d5",
       "placement": "before-head-close"
     },
     "trainers/linear-inequalities-stepwise.html": {
-      "beforeSha256": "c5754aaf92f89c88f8911ae6b4dcf42bcf65106a1672c577a3e38e7c389a4744",
-      "afterSha256": "85f13e8ee37fb695e157b6c3e9fd26dea0e1968720ae32d1ef09a1a5e44f1254",
+      "beforeSha256": "68ba43af8c15f4a44cb5a5f4a3db3f787fe2f4f93f57d17bcd78d071ce49c1e8",
+      "afterSha256": "8b6ec58ecf18719c9c4acfbdf05ba84056fcc04774cd61f582e348c7fbe6bc01",
       "placement": "before-head-close"
     },
     "trainers/linear-systems-trainer.html": {
@@ -3058,8 +3058,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/order-of-operations.html": {
-      "beforeSha256": "7dbfd0503876cab10783b421111b93a85d226f0c4fa9dc04c6e97053d0361bfd",
-      "afterSha256": "b9404d9dd8176bef43b7530111fc0ca624370b5b3bdbeb37e2aa7a86b16fe831",
+      "beforeSha256": "88b8a73ad2e00d1a6f226eb375d7ef290b0037ee1dc9530358d17486d3461606",
+      "afterSha256": "3e49f3c030ed785bb2c70ea4837c9d29f7956dd06a3b5f1b20b2ce9c9b68c78d",
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/index.html": {
@@ -3213,8 +3213,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task8-powers-roots.html": {
-      "beforeSha256": "4496577b1c822eedb409bc1d2c6bdd453aa20c884b0f634e6a4c17517cf5cda0",
-      "afterSha256": "b453f4135d42423949321b7fd97c6242e92a902338a96e88bddcbb90bed8a45b",
+      "beforeSha256": "d5f523bd98dd5254d8b21867a5ccb9d05d31bfae5f9c45abd1694cb42e8f35a7",
+      "afterSha256": "5e3aa3774ff199fc590575f9d383dcd9ec6f89f1d607be73bfdc4fcad611071e",
       "placement": "before-head-close"
     },
     "trainers/oge-task9-equations.html": {
@@ -3286,8 +3286,8 @@
       "sourceSha": "ef5ef25b70e6632dce52c2f01d2e20245c3e5442"
     },
     "trainers/trainers/long-multiplication.html": {
-      "beforeSha256": "9e4c07bdb24a737f37ab90848de40268b347c886b7ec70fd74bbca2e64280a66",
-      "afterSha256": "a9830f0cf923272b7bdf7a71b7b19538170027cb2f9c10a66c65075541ce4083",
+      "beforeSha256": "401e2879d775fd2074adfbcff86e09505018c5db1970e21045e9614137f527e3",
+      "afterSha256": "959249a99d935f98159b882f98dff22f016fa6929545eaec93bf1ecb31852e19",
       "placement": "before-head-close"
     },
     "trainers/trenazher-mcko-linejka-progress.html": {
@@ -8582,6 +8582,22 @@
       "task": "docs/tasks/LEARNING_STEPS_20261214.md",
       "changedPaths": [
         "trainers/ege-profile-vectors-trainer.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "3bd199d9f6e80acd40f4c11771b2fd6c9f6af21f",
+      "sourceBaseSha": "06626333a3861aa0af629b8a506121340387de00",
+      "task": "docs/tasks/LEARNING_STEPS_20261214.md",
+      "changedPaths": [
+        "credit-payment-table-trainer.html",
+        "trainers/credit-differential-payment-trainer.html",
+        "trainers/ege-profile-task3-stereometry-catalog.html",
+        "trainers/linear-inequalities-basic.html",
+        "trainers/linear-inequalities-stepwise.html",
+        "trainers/oge-basics/order-of-operations.html",
+        "trainers/oge-task8-powers-roots.html",
+        "trainers/trainers/long-multiplication.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
