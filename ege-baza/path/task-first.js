@@ -383,6 +383,26 @@ function practiceRows(id){
   }
   const $=selector=>host.querySelector(selector),help=$('#taskHelp'),model=$('#taskModel'),steps=$('#taskSteps'),note=$('#taskNote');
   const answer=$('#answer');answer.value=u.finalDraft;
+  // Supplementary work counts as help, never as completion of the exam lesson.
+  if(learningCycle && root.self===root.top && /^https?:$/.test(root.location.protocol) &&
+     !['board','learning','practice','embed','embedded','groupLesson','room','exam'].some(key=>query.has(key)) &&
+     query.get('mode')!=='exam' && meta.pos===15 &&
+     /^(?:percent|practice-fraction-percent|practice-percent-(?:part|whole|rate|change|reverse|chain))$/.test(meta.id)){
+   const intro=root.document.createElement('a');
+   intro.className='btn';
+   intro.href='/trainers/prosto-procenty-6.html?from=ege-lesson&lesson='+meta.id+(studyLink?'&guide=steps':'');
+   intro.textContent='Просто проценты с нуля';
+   const noteVisit=()=>{
+    if(!l.done)markHelp();
+    // With no writable progress, keep the current draft open in this tab.
+    if(root.document.getElementById('storage')?.hidden===false){
+     intro.target='_blank';intro.rel='noopener';
+    }
+   };
+   intro.addEventListener('click',noteVisit);
+   intro.addEventListener('auxclick',event=>{if(event.button===1)noteVisit();});
+   $('.task-first-help-actions').append(intro);
+  }
   const studyButton=$('#new'),helpLabel=help.querySelector('summary'),stepsLabel=steps.querySelector('summary');
   if(studyLink && journey?.next && $('[data-journey-next]')?.hash.startsWith('#lesson=')){
    $('[data-journey-next]').search='?guide=steps';

@@ -24,6 +24,21 @@
     if (text !== undefined) element.textContent = text;
     return element;
   }
+  // Optional introduction. The numbered course steps retain their own cursor.
+  var percentCard = document.querySelector && document.querySelector('[data-oge-foundation="percent"]');
+  if (percentCard && window.self === window.top && /^https?:$/.test(location.protocol) &&
+      /^\/trainers\/oge-course\/(?:index\.html)?$/.test(location.pathname)) {
+    var entryParams = new URLSearchParams(location.search);
+    if (!['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(function(k) {
+      return entryParams.has(k);
+    }) && !entryParams.getAll('mode').includes('exam')) {
+      var primer = node('a','oge-entry-go','Просто проценты с нуля');
+      primer.href='/trainers/prosto-procenty-6.html?from=oge-course';
+      percentCard.id='oge-course-percent';
+      percentCard.insertBefore(primer,percentCard.querySelector('a.oge-entry-go'));
+      primer.after(' ');
+    }
+  }
   // A voluntary follow-up in the public skill lessons never changes a trainer
   // score or the last normal course step. The destination checks the answers.
   function pendingPractice() {

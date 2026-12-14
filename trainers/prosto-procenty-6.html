@@ -219,6 +219,9 @@ h2{font-size:1.55rem}.explain,.ask{font-size:1.06rem}.topic{font-size:.865rem;ma
 @media(max-width:385px){.head .flat .ic,.foot .ic{display:none}.head .btn{padding-inline:6px}.brand{font-size:1.05rem}.progress{width:34%}.barline{font-size:.77rem}.tools .ic{display:none}.topic{font-size:.81rem}.tools .btn{font-size:.95rem}.intro{padding-inline:14px}.action{padding-inline:12px}.foot .btn{font-size:.83rem}.counter{gap:4px}.counter .dot{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .foot{padding-bottom:108px} @media(max-width:620px){.foot{justify-content:center;gap:0 10px}}
+#courseBack{display:inline-flex;align-items:center;color:var(--deep);font-weight:700;min-height:44px;text-underline-offset:4px;padding-block:6px}
+#courseReturn:not([hidden])+.title{margin-top:5px}
+#courseNext{max-width:fit-content;margin:20px auto;text-decoration:none;text-align:center;font-weight:700}
 </style>
 </head>
 <body>
@@ -229,6 +232,7 @@ h2{font-size:1.55rem}.explain,.ask{font-size:1.06rem}.topic{font-size:.865rem;ma
 </div>
 </header>
 <main class="wrap">
+<nav id="courseReturn" aria-label="Возврат к курсу" hidden><a id="courseBack"></a></nav>
 <div class="title">
 <h1>Просто <span>проценты<svg class="swash" viewBox="0 0 240 13" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9Q95 -2 236 7" fill="none" stroke="#ffca36" stroke-width="6" stroke-linecap="round"/></svg></span></h1>
 <div class="progress"><div class="barline"><span>Решено</span><strong id="score">0 из 20</strong></div><div id="meter" aria-hidden="true"></div></div>
@@ -364,6 +368,51 @@ const tasks=[
 ];
 
 
+// Course links carry a known source and a lesson id, never a return URL.
+function percentCourse(search){
+ const q=new URLSearchParams(search);
+ if(['board','learning','embed','embedded','room','groupLesson','practice','exam','teacher'].some(k=>q.has(k))||q.getAll('mode').includes('exam'))return null;
+ const from=q.get('from'),skills=q.get('skills')==='1'?'&skills=1':'';
+ const path='/ege-baza/path/index.html';
+ const ogeNext='/trainers/oge-basics/percentages/percent-meaning.html';
+ const egeNext=path+'#lesson=practice-fraction-percent';
+ const back=(label,href,next=href,action=label)=>({label,href,next,action});
+ switch(from){
+  case 'oge': return back('К основам ОГЭ','/oge/#oge-percent',ogeNext,'ОГЭ · Что такое процент?');
+  case 'oge-course': return back('К курсу ОГЭ','/trainers/oge-course/#oge-course-percent',ogeNext,'ОГЭ · Что такое процент?');
+  case 'oge-basics': return back('К основам ОГЭ','/trainers/oge-basics/#percentages',ogeNext,'ОГЭ · Что такое процент?');
+  case 'oge-percent': return back('К теме «Проценты» ОГЭ','/trainers/oge-basics/percentages/',ogeNext,'ОГЭ · Что такое процент?');
+  case 'oge-meaning': return back('К уроку ОГЭ о процентах',ogeNext);
+  case 'oge-skills': {
+   const topic=q.get('topic'),route=q.get('route');
+   if(!['n4','n21'].includes(topic))return null;
+   const args=new URLSearchParams({topic});
+   if(route){
+    if(!/^(?:route-|family:|task:)[a-zA-Z0-9._-]{1,160}$/.test(route))return null;
+    args.set('route',route);
+   }else if(q.get('mode')==='creative')args.set('mode','creative');
+   if(q.get('map')==='1')args.set('map','1');
+   return back('К задаче ОГЭ №'+topic.slice(1),'/oge/skills/?'+args.toString());
+  }
+  case 'ege15': return back('К заданию №15 ЕГЭ (база)','/ege-baza/#task?pos=15'+skills);
+  case 'ege15-foundation': return back('К основам задания №15 ЕГЭ (база)','/ege-baza/#foundation?pos=15'+skills,'/ege-baza/#task?pos=15'+skills,'К заданию №15 ЕГЭ (база)');
+  case 'ege-foundation': return back('К разделу «Вспомнить основу» ЕГЭ (база)','/ege-baza/#foundation',egeNext,'ЕГЭ (база) · Дроби и проценты');
+  case 'ege-path': return back('К основам ЕГЭ (база)',path+'#foundation',egeNext,'ЕГЭ (база) · Дроби и проценты');
+  case 'ege-lab': return back('К моделям процентов ЕГЭ (база)','/ege-baza/percent/index.html');
+  case 'ege-lesson': {
+   const lesson=q.get('lesson')||'';
+   if(!/^(?:percent|practice-fraction-percent|practice-percent-(?:part|whole|rate|change|reverse|chain))$/.test(lesson))return null;
+   return back('К уроку задания №15 ЕГЭ (база)',path+(q.get('guide')==='steps'?'?guide=steps':'')+'#lesson='+lesson);
+  }
+  default: return null;
+ }
+}
+const course=window.self===window.top && /^https?:$/.test(location.protocol)?percentCourse(location.search):null;
+if(course){
+ $('courseBack').href=course.href;
+ $('courseBack').textContent='← '+course.label;
+ $('courseReturn').hidden=false;
+}
 const N=tasks.length, key='mx-prosto-procenty-6-class-v1';
 let ix=0,passed=new Set(),second=false,finished=false;
 let t,mode,picked,choice,solved,hints,detail,attempts,drag=null,feedbackShown=false;
@@ -648,6 +697,12 @@ $('dialogContent').onclick=e=>{
 function finish(){
  finished=true;$('lesson').hidden=true;$('done').hidden=false;$('prev').disabled=false;$('redo').hidden=true;
  $('done').innerHTML='<div id="endpic">'+oneTile+'</div><h2 tabindex="-1" id="result">Все '+N+' заданий решены!</h2><p>Теперь ты знаешь, что 1% — одна сотая часть целого. А чему равен 1%, зависит от того, какое целое мы взяли.</p><div style="max-width:380px;margin:24px auto">'+mini()+'</div><p>Объясни своими словами, почему половина от 8 конфет и половина от 12 конфет — разное количество.</p><div class="pair"><button class="btn secondary" id="review">Выбрать задание</button><button class="btn main" id="again">Пройти заново</button></div>';
+ if(course){
+  const next=document.createElement('a');
+  next.className='btn main';next.id='courseNext';next.href=course.next;next.textContent=course.action+' →';
+  $('review').parentElement.before(next);
+  $('again').className='btn secondary';
+ }
  $('review').onclick=list;$('again').onclick=reset;progress();save();$('result').focus({preventScroll:true});window.scrollTo(0,0);
 }
 if(finished)finish();else jump(ix,false,true);
