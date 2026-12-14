@@ -2626,7 +2626,7 @@ $('next').onclick=()=>{
   record.i++;record.fail=0;record.matched=false;record.help=false;delete record.walkPos;
   $('answer').value='';save();choose(false);
 };
-$('follow').onclick=()=>{if(done()&&record.i===2&&nextSkills[active])openCard(nextSkills[active],null);};
+$('follow').onclick=()=>{if(done()&&record.i===2&&nextSkills[active])openCard(nextSkills[active],fromPage);};
 $('again').onclick=()=>{
   if(done()&&record.i===2){record={...blank(),repeat:true};$('answer').value='';save();choose(false);}
 };

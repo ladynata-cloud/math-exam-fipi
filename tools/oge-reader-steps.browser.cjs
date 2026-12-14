@@ -134,6 +134,23 @@ async function flow(browser,width,errors){
   await p.locator('#walk').click();
   assert.match(await p.locator('.walkMeta').innerText(),/Шаг 1/);
   assert.deepEqual(await p.evaluate(()=>read('67').grades),['solo']);
+  // If both topics appear on the printed page, keep its exact return.
+  // When the following topic is elsewhere, use only its own printed pages.
+  for(const edition of [75,79]){
+    for(const [id,page,target,expected] of [['14',9,'41',9],['47',12,'44',12],['d10',11,'d05',11],['04',25,'06',23],['01',4,'17',null]]){
+      await p.evaluate(key=>{
+        localStorage.setItem(storage+key,JSON.stringify({i:2,help:false,matched:false,fail:0,grades:['solo','solo','solo']}));
+      },id);
+      await p.goto(origin+'?edition='+edition+'&t='+id+'&p='+page);
+      await p.locator('#follow').click();
+      const url=new URL(p.url()),back=new URL(await p.locator('#back').getAttribute('href'));
+      for(const u of [url,back]){
+        assert.equal(u.searchParams.get('edition'),String(edition));
+        assert.equal(u.searchParams.get('p'),expected===null?null:String(expected),id+' → '+target);
+      }
+      assert.equal(url.searchParams.get('t'),target);
+    }
+  }
   await p.close();
 }
 (async()=>{
