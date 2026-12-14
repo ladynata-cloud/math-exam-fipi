@@ -3359,10 +3359,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "f3ad3dc1c0411d90682eaf5c67ab598fdf1093af8f4938487fe5eebdaa714dfb",
-      "afterSha256": "b2d25756feb8d57e76ac907307cc4cb84d1dc067477520dfa2ef9cfd8c414c98",
+      "beforeSha256": "c8b99ef94f02ef32c13c6ee0be18ceae6aa69675125467473b37010731b6bea8",
+      "afterSha256": "5092ce973c2e96a88e4afe58ad9544aa3dc82cb31b90b38d7e1e0bdf6b428e8d",
       "placement": "before-head-close",
-      "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
+      "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
@@ -3453,6 +3453,12 @@
       "afterSha256": "0d9f0c774c82344a9c91d8b6c39c186e62e78653c95c1bb9a001434040b18e83",
       "placement": "before-head-close",
       "sourceSha": "91087538ef2b975336709224b6c2fb612ea7c9bd"
+    },
+    "trainers/college-stereometry/sphere/index.html": {
+      "beforeSha256": "9ccf1ce24f44d0afa3f3f9f024908d9ac0db67b38fd76112f87e1b222f4fe473",
+      "afterSha256": "80ef9c0c7006e6a60a51820d72f7ae63730bd16381ab55a3cb9170f9b70bb602",
+      "placement": "before-head-close",
+      "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
     }
   },
   "provenance": {
@@ -4131,7 +4137,8 @@
     "video-lessons/cheatsheets.html": "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html",
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
     "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
-    "ege-profil/space-methods/index.html": "sitemap"
+    "ege-profil/space-methods/index.html": "sitemap",
+    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -8531,6 +8538,22 @@
       },
       "reason": "Add per-problem investigations and technique checks to the current profile 19 workshop.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f",
+      "sourceBaseSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f3ad3dc1c0411d90682eaf5c67ab598fdf1093af8f4938487fe5eebdaa714dfb",
+        "afterSha256": "b2d25756feb8d57e76ac907307cc4cb84d1dc067477520dfa2ef9cfd8c414c98",
+        "placement": "before-head-close",
+        "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
+      },
+      "reason": "Retain current 90-task vector practice and add the ninth sphere lesson.",
+      "bindingScope": "Catalog only; existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
@@ -8744,6 +8767,14 @@
         "ege-profil/space-methods/index.html"
       ],
       "reason": "New profile 14 course on spatial vectors and coordinate geometry."
+    },
+    {
+      "sourceBaseSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "addedPages": [
+        "trainers/college-stereometry/sphere/index.html"
+      ],
+      "reason": "Owner-approved sphere lesson with contextual error feedback and dedicated browser acceptance."
     }
   ]
 }
