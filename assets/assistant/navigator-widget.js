@@ -525,6 +525,20 @@
       element('link', undefined, { rel: 'stylesheet', href: lessonStyle }), menu, examples
     );
     exercise.after(more);
+    // These exact URLs also serve other books. Keep those links with the
+    // supplementary material instead of interrupting the first action.
+    const otherBooks = rounding && document.querySelector('body > details.reader-routes');
+    if (otherBooks) {
+      // Only the same site's section matters. Never persist or forward a referrer.
+      if (document.referrer) {
+        try {
+          const from = new URL(document.referrer);
+          if (from.origin === root.location.origin &&
+              /^\/(?:books\/ege|ege-baza|ege-profil|ege-profile)(?:\/|$)/.test(from.pathname)) return true;
+        } catch { /* A missing origin is normal for links opened in a PDF. */ }
+      }
+      exercise.after(otherBooks);
+    }
     const host = element('div', undefined, { 'data-oge-book-entry': '' });
     const shadow = host.attachShadow({ mode: 'open' });
     const nav = element('nav', undefined, { 'aria-label': 'Курс молодого ОГЭшника · Литрес' });
@@ -536,6 +550,15 @@
           font:600 15px/1.35 system-ui,sans-serif}
       a{display:inline-flex;align-items:center;min-height:44px;color:#075e55;text-underline-offset:3px}
       a:focus-visible{outline:3px solid #a66a12;outline-offset:1px}
+      a.course{box-sizing:border-box;padding:6px 11px;margin:0;justify-content:center;
+        text-decoration:none;text-align:center;border-radius:8px;background:#0e6055;color:white;font-size:16px}
+      a.course:hover{text-decoration:underline}
+      @media(max-width:620px){a.course{width:100%}}
+      details[open]{width:100%;border-top:1px solid #c7dcd4}
+      summary{cursor:pointer;line-height:44px;color:#075e55}
+      summary:focus-visible{outline:3px solid #a66a12}
+      @media(max-width:365px){nav{padding-inline:5px;gap:0 3px}}
+      p{margin:0 0 8px;line-height:1.45;font:400 16px/1.45 system-ui,sans-serif}
       @media print{:host{display:none}}
     `);
     shadow.append(styles, nav);
@@ -544,17 +567,30 @@
       host.hidden = !key;
       if (!key) return;
       const common = numbers.length > 1;
-      if (common) nav.append(element('span', 'Книга · 3 задачи'));
-      else nav.append(element('a', 'Книга ОГЭ · с. ' + numbers[0], {
+      nav.append(element('a', 'Весь курс ОГЭ — 25 заданий', {class:'course', href:'/oge/#all-topics'}));
+      if (common) nav.append(element('a', 'Книга', {href:'/books/oge-links.html#find-topic','aria-label':'Указатель книги ОГЭ'}));
+      else nav.append(element('a', 'Книга · с. ' + numbers[0], {
         href: '/books/oge-links.html?edition=75&p=' + numbers[0] + '#find-topic',
         'aria-label': 'Все темы со страницы ' + numbers[0] + ' книги ОГЭ'
       }));
       for (const p of numbers) {
-        nav.append(element('a', common ? 'с. ' + p + ' →' : '3 задачи →', {
+        nav.append(element('a', common ? 'с. ' + p : '3 задачи', {
           href: '/books/oge-practice/?edition=75&t=' + key + '&p=' + p,
           'aria-label': '3 задачи по теме со страницы ' + p + ' книги ОГЭ'
         }));
       }
+      const guide = {
+        d05:['Деление · №6','Вводи ответ на текущий шаг. Например, 47 до десятков округляется до 50. Когда спросят цифру частного, введи одну цифру. Для проверки умножь её на исходный делитель. Если трудно, открой «Нужна помощь?».'],
+        d06:['Графики · №11','Нажми на рисунок, чтобы увеличить его. Под каждой формулой выбери номер графика. Номера не повторяются. Если трудно, открой «Хочешь подсказку?».'],
+        d07:['Уравнения · №9','Впиши одно число, например -2 или 1,5. При двух корнях перечитай, какой из них просят. Открой «Хочешь подсказку?», чтобы решить уравнение по шагам.']
+      };
+      const [topic, instruction] = guide[key] || ['Округление · №1–5','Нажми на разряд округления и на цифру справа от него. Реши, меняется ли разряд. Введи целое число, например 350 при округлении 347 до десятков. Если трудно, открой «Хочешь подсказку?».'];
+      const help = element('details');
+      help.append(element('summary', 'Как решать'), element('p', topic + '. ' + instruction));
+      if (common) {
+        help.append(element('p','Три задачи по книге открываются по ссылкам «с. 11» и «с. 13».'));
+      }
+      nav.append(help);
     }
     if (rounding) {
       const routes = new Map([['1', ['d09', 11]], ['2', ['d10', 11]]]);
