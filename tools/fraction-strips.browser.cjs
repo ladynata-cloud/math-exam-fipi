@@ -85,6 +85,104 @@ async function checkPractice(page, lesson, width) {
   assert.equal(await lesson.locator('#fs-parts').inputValue(), '10');
 }
 
+// Recompute each target independently, then take the common wrong turns before solving.
+async function checkHints(page, lesson, [a,b], [c,d]) {
+  const field = id => lesson.locator('#fs-' + id);
+  const notice = () => lesson.locator('[role=status]').innerText();
+  const hint = () => lesson.locator('.fs-hint').click();
+  const submit = async (id, value) => {
+    await field(id).fill(String(value));
+    await field(id).press('Enter');
+  };
+  let m = 1;
+  while (m % b || m % d) m++;
+  const x = a*m/b, y = c*m/d;
+  assert.equal(await lesson.locator('.fs-seam').count(), b+d-2, 'both original grids are visible');
+  for (const k of [Math.max(b,d), b+d, b*d]) {
+    await lesson.locator('.fs-choices summary').click();
+    await lesson.locator('[data-trial="' + k + '"]').click();
+    assert.equal(await field('parts').inputValue(), String(k));
+    const split = [b,d].filter(n => k % n !== 0);
+    assert.equal(await lesson.locator('.fs-split').count(), k <= 60 ? split.length : 0);
+    const message = await notice();
+    if (split.length) assert.match(message, /внутри/);
+    else assert.match(message, k === m ? /Оба края на линиях/ : /Подходит!/);
+    assert(message.includes(String(Math.min(b,d))));
+  }
+  await submit('parts', m);
+  await submit('left', '');
+  assert.match(await notice(), /целое число/);
+  for (const [id,n,k,answer,row] of [['left',a,b,x,'верхнюю'],['right',c,d,y,'нижнюю']]) {
+    await submit(id, n === answer ? m : n);
+    assert((await notice()).includes(row));
+    assert.equal(await lesson.locator('.fs-row.fs-focus .fs-frac').textContent(), n + '/' + k);
+    await hint();
+    const help = await notice();
+    assert(help.includes(row));
+    assert(k === m ? help.includes('Размер клетки') : help.includes(m + ' : ' + k + ' = ' + m/k));
+    await field(id).fill(String(answer));
+  }
+  await field('right').press('Enter');
+  assert.deepEqual(await lesson.locator('.fs-converted .fs-frac').allTextContents(), [x+'/'+m,y+'/'+m]);
+  await hint();
+  assert((await notice()).includes(x + ' и ' + y + '.'));
+  await answerSum(lesson,a+c,b+d);
+  assert((await notice()).includes(b + ' + ' + d + ' = ' + (b+d)));
+  await answerSum(lesson,a+c,m);
+  assert.match(await notice(), /сумма старых числителей/);
+  await answerSum(lesson,x+y,m);
+  assert.equal(await lesson.locator('.fs-hint').count(), 0);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
+async function checkRemediation(page, lesson) {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(pageUrl + '?start=strips');
+  await lesson.locator('#fs-parts').waitFor();
+  await checkHints(page,lesson,[1,4],[1,6]);
+  await answerSum(lesson,'0000059',18);
+  assert.match(await lesson.locator('[role=status]').innerText(), /шести цифр/);
+  await lesson.locator('#fs-top').fill('4');
+  await lesson.locator('.fs-support').click();
+  await page.reload();
+  await lesson.locator('.fs-unassist').click();
+  assert.equal(await lesson.locator('#fs-top').inputValue(), '4');
+  assert.equal(await lesson.locator('#fs-bottom').inputValue(), '18');
+  await lesson.locator('.fs-support').click();
+  await checkHints(page,lesson,[1,6],[1,9]);
+  for (const [i,{left,right}] of practiceCases.entries()) {
+    await lesson.locator('.fs-next').click();
+    if (i < 6) {
+      await lesson.locator('.fs-support').click();
+      await checkHints(page,lesson,left,right);
+      continue;
+    }
+    assert.match(await lesson.locator('h1').innerText(), /Без подсказок/);
+    assert.equal(await lesson.locator('.fs-support,.fs-bars,.fs-hint,.fs-choices,.fs-review').count(), 0);
+    await answerSum(lesson, left[0]+right[0], left[1]+right[1]);
+    assert.equal(await lesson.locator('[role=status]').innerText(), 'Ответ пока не совпал. Проверь свою запись или отложи пример до разбора.');
+    if (i === 6) {
+      await lesson.locator('.fs-skip').click();
+      assert.equal(await lesson.locator('.fs-review,.fs-expression').count(), 0);
+    } else {
+      assert.match(await lesson.locator('.fs-question').innerText(), /книги/);
+      await answerSum(lesson,1,3);
+    }
+  }
+  await page.reload();
+  await lesson.locator('.fs-totals').waitFor();
+  assert.deepEqual(await lesson.locator('.fs-totals li').allTextContents(),
+    ['С первой попытки: 0', 'После исправления: 1', 'С полосками: 6', 'Отложено: 1']);
+  assert.equal(await lesson.locator('.fs-review').count(), 8);
+  for (const [i,{left:[a,b],right:[c,d]}] of practiceCases.entries()) {
+    const review = lesson.locator('.fs-review').nth(i);
+    await review.locator('summary').click();
+    const [n,k] = (await review.locator('.fs-expression .fs-frac').last().textContent()).split('/').map(Number);
+    assert.equal(n*b*d,(a*d+b*c)*k);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+}
+
 async function exercise(browser, width) {
   const page = await browser.newPage({viewport:{width, height:640}});
   const errors = [];
@@ -105,6 +203,7 @@ async function exercise(browser, width) {
   const notice = () => lesson.locator('[role=status]').innerText();
   try {
     await checkPractice(page, lesson, width);
+    if (width === 320) await checkRemediation(page, lesson);
     await page.evaluate(() => localStorage.clear());
     await page.goto('about:blank');
     await page.goto(pageUrl + '?start=strips');
