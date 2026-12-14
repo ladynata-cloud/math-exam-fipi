@@ -173,6 +173,16 @@ for(const p of routes.pages){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
     actualScripts[0]=restoreOge7Input(actualScripts[0]);
   }
+  if(p==='trainers/linear-inequalities-stepwise.html'){
+    // Pin the responsive ray, then verify the complete pre-layout engine too.
+    assert.equal(actualScripts.length,1,p+' one inequalities engine');
+    assert.equal(createHash('sha256').update(actualScripts[0]).digest('hex'),
+      '89f030113eaac75374b9c98df3c5d3efc92bdcd94b07055827b2e0d0508f8ed9',p+' reviewed responsive number line');
+    const current="const root=el('line'),axis=document.createElement('div'),ray=document.createElement('div'),dot=document.createElement('div'),label=document.createElement('div');\naxis.className='axis';ray.className='ray';\nray.style.left=sign==='lt'||sign==='lte'?'20px':'50%';\nray.style.width='calc(50% - 20px)';\ndot.className='dot '+(sign==='lte'||sign==='gte'?'closed':'');dot.style.left='50%';\nlabel.className='label';label.style.left='50%';";
+    const previous="var x=250,root=el('line'),axis=document.createElement('div'),ray=document.createElement('div'),dot=document.createElement('div'),label=document.createElement('div');axis.className='axis';ray.className='ray';ray.style.left=(sign==='lt'||sign==='lte'?20:x)+'px';ray.style.width=(sign==='lt'||sign==='lte'?x-20:480-x)+'px';dot.className='dot '+(sign==='lte'||sign==='gte'?'closed':'');dot.style.left=x+'px';label.className='label';label.style.left=x+'px';";
+    assert.equal(actualScripts[0].split(current).length,2,p+' one number line layout');
+    actualScripts[0]=actualScripts[0].replace(current,()=>previous);
+  }
   if(p==='trainers/oge-task8-powers-roots.html'){
     assert.equal(actualScripts.length,6,p+' six inline scripts');
     actualScripts.forEach((script,i)=>{actualScripts[i]=restoreNumberInput(p,script,i)});

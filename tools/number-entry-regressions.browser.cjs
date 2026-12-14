@@ -146,6 +146,27 @@ async function stepwise(page){
   await submit('−33','lte');
   assert.deepEqual(await stats(),['2','1']);
   assert.equal(await page.evaluate(()=>getBoardTrainerState().numberLine.value),-33);
+  const original=page.viewportSize();
+  for(const width of [320,original.width]){
+    await page.setViewportSize({width,height:original.height});
+    for(const sign of ['lte','gt']){
+      const geometry=await page.evaluate(sign=>{
+        const state=getBoardTrainerState();
+        applyBoardTrainerState({...state,numberLine:{...state.numberLine,sign}});
+        const rect=selector=>document.querySelector('#line '+selector).getBoundingClientRect();
+        const axis=rect('.axis'),dot=rect('.dot'),ray=rect('.ray');
+        return {
+          width:document.documentElement.scrollWidth,
+          midpoint:Math.abs((dot.left+dot.right-axis.left-axis.right)/2),
+          edge:Math.abs(sign==='lte'?ray.left-axis.left:ray.right-axis.right),
+          closed:!!document.querySelector('#line .dot.closed')
+        };
+      },sign);
+      assert.equal(geometry.width,width);
+      assert(geometry.midpoint<1&&geometry.edge<1);
+      assert.equal(geometry.closed,sign==='lte');
+    }
+  }
   await page.goto(origin+'/trainers/linear-inequalities-stepwise.html?groupLesson=1');
   assert.deepEqual(await stats(),['0','0']);
   await submit('−2');
