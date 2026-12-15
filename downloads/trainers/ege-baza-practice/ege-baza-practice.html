@@ -378,7 +378,7 @@ const meta=[
 ['units',2,'Величины в реальном мире','Сначала назови величину: длина, площадь, объём или масса. У единиц площади и объёма другой коэффициент перевода, чем у длины.','units'],
 ['data',3,'Читать таблицу и диаграмму','Определи, что показывает одна отметка шкалы. Сравнивай одинаковые величины и считай только указанный промежуток.','add'],
 ['formulas',4,'Подстановка в формулу','Сначала приведи данные к единицам формулы. Возведи в степень всё указанное выражение, затем выполни умножение и деление.','order'],
-['probability',5,'Доля подходящих исходов','Если исходы равновозможны, вероятность — число подходящих исходов, делённое на число всех исходов. Для противоположного события вычти вероятность из 1.','fraction'],
+['probability',5,'Доля подходящих исходов','Если исходы равновозможны, вероятность — число подходящих исходов, делённое на число всех исходов. Если белых шаров в k раз больше, чем зелёных, прими зелёные за одну часть. Тогда всего k + 1 частей, а вероятность вынуть зелёный шар равна 1/(k + 1). Для противоположного события вычти вероятность из 1.','fraction'],
 ['choice',6,'Цена с доставкой и ограничениями','Сначала исключи неподходящие варианты. Затем для каждого оставшегося посчитай полные расходы. Минимальная цена одной вещи не всегда означает минимальный итог.','percent'],
 ['graphs',7,'Наклон, изменение и производная','Высота точки показывает значение функции. Наклон касательной показывает скорость изменения. Положительный наклон — рост, отрицательный — убывание. Горизонтальная касательная имеет нулевой наклон.','signs'],
 ['logic',8,'Все, некоторые, ни один','Из утверждения «все A являются B» нельзя заключить, что все B являются A. Чтобы опровергнуть «все», достаточно одного контрпримера.','logic'],
@@ -430,7 +430,53 @@ function roundPractice(seed=1){
  const quotient=remainder===0?answer:answer-1;
  return notebookTask(seed,quotient*pack+remainder,pack);
 }
-function task(id,seed=1){let k=2+(seed%7),j=seed%3,t={id,seed,pos:meta.find(x=>x.id===id)?.pos,steps:[],model:{kind:id,k},answer:0};const set=(q,a,steps,model)=>Object.assign(t,{q,answer:a,steps,model:model||t.model});
+// Keep the original generator for old drafts and completed reports. New
+// lessons vary the answer as well as the numbers in the question.
+function task(id,seed=1){
+ const n=Math.abs(Math.trunc(seed));
+ const make=(q,answer,steps,params,model={kind:id,k:2+n%7})=>({id,seed,pos:id==='probability'?5:20,q,answer,steps,params,model});
+ if(id==='probability'){
+  if(n%4<2){
+   const ratio=[3,4,7,9,19][Math.floor(n/4)%5],major=n%2===1;
+   const color=major?'белый':'зелёный',parts=major?ratio:1;
+   const factor=counted(ratio,'раз','раза','раз');
+   return make(`В мешке только белые и зелёные шары. Белых в ${factor} больше, чем зелёных. Наугад вынимают один шар. Какова вероятность вынуть ${color} шар?`,
+    parts/(ratio+1),[
+     S('Если зелёные шары составляют одну часть, сколько частей составляют все шары?',ratio+1,`Всего частей — ${ratio} + 1. В знаменателе нужно учесть шары обоих цветов.`),
+     S(`Какова вероятность вынуть ${color} шар?`,parts/(ratio+1),`Делим число подходящих частей (${parts}) на общее число частей (${ratio+1}).`)
+    ],{ratio,major});
+  }
+  const total=20*(1+n%7),bad=(total/20)*(2+Math.floor(n/4)%7),fault=n%2===1;
+  const goal=fault?bad:total-bad,which=fault?'бракованную':'исправную';
+  return make(`В коробке ${total} деталей. Из них бракованных — ${bad}. Наугад выбирают деталь. Какова вероятность выбрать ${which} деталь?`,
+   goal/total,[
+    S('Сколько деталей исправны?',total-bad,`Вычитаем число бракованных деталей из общего числа деталей.`),
+    S(`Какова вероятность выбрать ${which} деталь?`,goal/total,`Делим число ${fault?'бракованных':'исправных'} деталей на общее число деталей.`)
+   ],{total,bad,fault});
+ }
+ if(id==='motion'){
+  const v=30+5*(n%9),speed=[v,v+20,v+45],times=[[1,2,1],[2,1,2],[1,1,2],[2,2,1],[1,3,1]][Math.floor(n/9)%5];
+  const dist=speed.map((s,i)=>s*times[i]),length=dist.reduce((a,b)=>a+b),hours=times.reduce((a,b)=>a+b);
+  return make(`Первые ${dist[0]} км ехали со скоростью ${speed[0]} км/ч, следующие ${dist[1]} км — ${speed[1]} км/ч, затем ${dist[2]} км — ${speed[2]} км/ч. Остановок не было. Найдите среднюю скорость в км/ч.`,
+   length/hours,[
+    ...times.map((h,i)=>S(`Время ${['первого','второго','третьего'][i]} участка, ч?`,h,`Раздели путь ${dist[i]} км на скорость ${speed[i]} км/ч.`)),
+    S('Чему равен весь путь в километрах?',length,'Сложи расстояния трёх участков.'),
+    S('Чему равна средняя скорость в км/ч?',length/hours,`Время в пути составляет (${times.join(' + ')}) ч. Раздели весь путь на это время.`)
+   ],{dist,speed},{kind:'journey',dist,speed});
+ }
+ if(id==='mixtures'){
+  const [parts,added]=[[2,1],[1,1],[3,1],[1,2]][Math.floor(n/7)%4],unit=2+n%7;
+  const mass=parts*unit,water=added*unit,rate=(parts+added)*(3+n%7),salt=mass*rate/100;
+  return make(`В ${mass} кг раствора содержится ${rate}% соли. Добавили ${water} кг воды. Сколько процентов соли содержится в новом растворе?`,
+   parts*(3+n%7),[
+    S('Какова масса соли в килограммах?',salt,`Умножь ${mass} на ${rate} и раздели на 100.`),
+    S('Какова новая масса раствора в килограммах?',mass+water,'Сложи исходную массу раствора и массу воды.'),
+    S('Какова новая концентрация в процентах?',parts*(3+n%7),'Массу соли раздели на новую массу раствора и умножь на 100.')
+   ],{mass,water,rate});
+ }
+ return originalTask(id,seed);
+}
+function originalTask(id,seed=1){let k=2+(seed%7),j=seed%3,t={id,seed,pos:meta.find(x=>x.id===id)?.pos,steps:[],model:{kind:id,k},answer:0};const set=(q,a,steps,model)=>Object.assign(t,{q,answer:a,steps,model:model||t.model});
 switch(id){
 case 'round':return notebookTask(seed,k*9+4,9);
 case 'units':set(`${k} л воды перелили в сосуд. Какой объём в см³ занимает вода?`,k*1000,[S('Сколько сантиметров в 1 дм?',10,'Литр — кубический дециметр.'),S('Сколько см³ в 1 дм³?',1000,'10·10·10, потому что измерений три.'),S('Каков весь объём?',k*1000,'Умножь количество литров на 1000.')]);break;
@@ -483,7 +529,7 @@ function answerText(item){
  }
  return String(value).replace('.',',');
 }
-const api={meta,task,parse,correct,digits22,F,answerText,counted,roundPractice};root.PathData=api;if(typeof module!=='undefined')module.exports=api;
+const api={meta,task,originalTask,parse,correct,digits22,F,answerText,counted,roundPractice};root.PathData=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
 
 </script><script data-inline-source="/ege-baza/path/practice.js">
@@ -495,6 +541,21 @@ const factories={},catalog=[];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const fraction=(a,b)=>{const g=gcd(a,b);return b/g===1?String(a/g):`${a/g}/${b/g}`;};
 const rotate=(a,s)=>a.slice(s%a.length).concat(a.slice(0,s%a.length));
+// A reproducible Fisher–Yates permutation with a distinct stream per
+// matching family. Adjacent exam slots must not share a cyclic answer key.
+function matchingOrder(seed,stream,original){
+ if(original)return rotate([0,1,2,3],seed);
+ let state=seed^stream;
+ const order=[0,1,2,3];
+ for(let i=3;i>0;i--){
+  state=(state+0x9e3779b9)|0;
+  let x=Math.imul(state^(state>>>16),0x21f0aaad);
+  x=Math.imul(x^(x>>>15),0x735a2d97);
+  const j=((x^(x>>>15))>>>0)%(i+1);
+  [order[i],order[j]]=[order[j],order[i]];
+ }
+ return order;
+}
 function add(id,pos,title,idea,gap,page,make){const m={id:'practice-'+id,pos,title,idea,gap,sourcePage:page,expanded:true};catalog.push(m);factories[m.id]=make;}
 function make(q,answer,ss,ref,p,extra={}){return {q,answer,steps:ss,reference:ref,params:p,model:{kind:'plan'},...extra};}
 const table=(headers,rows)=>({kind:'table',headers,rows});
@@ -510,7 +571,7 @@ add('change',1,'Покупка и сдача','Стоимость равна ц�
 add('afford',1,'На сколько покупок хватит денег','Частично купить билет нельзя. При ограниченном бюджете оставляем целое число покупок.','division',4,k=>{let n=4+k%12,price=35+5*(k%7),money=n*price+price-5;return make(`Билет стоит ${price} рублей. Сколько билетов можно купить на ${money} рублей?`,n,steps(['Сколько стоят '+n+' билетов?',n*price,'Проверяем целое количество.'],['Сколько останется рублей?',money-n*price,'Остатка не хватает на следующий билет.'],['Сколько билетов можно купить?',n,'Округление вниз: нельзя потратить больше имеющейся суммы.']),'afford',{money,price});});
 add('transport',1,'Места для всех пассажиров','При подсчёте транспорта учитывай всех людей. Неполный последний автобус всё равно нужен.','division',4,k=>{let seats=18+2*(k%7),adults=3+k%4,children=seats*(2+k%5)-adults+1;return make(`Нужно перевезти ${children} детей и ${adults} взрослых. В автобусе ${seats} пассажирских мест. Какое наименьшее число автобусов потребуется?`,Math.ceil((children+adults)/seats),steps(['Всего пассажиров?',children+adults,'Взрослые тоже занимают места.'],['Наименьшее число автобусов?',Math.ceil((children+adults)/seats),'Если после деления остался хотя бы один пассажир, нужен ещё автобус.']),'transport',{seats,adults,children});});
 
-add('units-match',2,'Соотнести величину и единицу','Сначала оцени порядок величины, затем сравни единицы. Миллиметры и метры отличаются в тысячу раз.','units',5,k=>{let labels=['Толщина листа бумаги','Высота письменного стола','Длина железнодорожного вагона','Глубина океанской впадины'],values=['0,1 мм','75 см','24 м','11 км'],order=rotate([0,1,2,3],k),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Это малая доля миллиметра.','Высота стола меньше метра.','В вагоне помещается много рядов мест.','Здесь расстояние измеряется километрами.']).steps,'units-match',{order},{answerKind:'match',labels,choices});});
+add('units-match',2,'Соотнести величину и единицу','Сначала оцени порядок величины, затем сравни единицы. Миллиметры и метры отличаются в тысячу раз.','units',5,(k,original=false)=>{let labels=['Толщина листа бумаги','Высота письменного стола','Длина железнодорожного вагона','Глубина океанской впадины'],values=['0,1 мм','75 см','24 м','11 км'],order=matchingOrder(k,0x27d4eb2d,original),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Это малая доля миллиметра.','Высота стола меньше метра.','В вагоне помещается много рядов мест.','Здесь расстояние измеряется километрами.']).steps,'units-match',{order},{answerKind:'match',labels,choices});});
 add('time',2,'Часы, минуты и секунды','В одном часе 60 минут, а не 100. Десятичная часть часа — доля от 60 минут.','units',5,k=>{let h=1+k%4,m=5*(1+k%11);return make(`Фильм длится ${h} ч ${m} мин. Сколько всего минут длится фильм?`,60*h+m,steps(['Переведи часы в минуты.',60*h,'Каждый час содержит 60 минут.'],['Прибавь оставшиеся минуты.',60*h+m,'Складываем величины в одинаковых единицах.']),'time',{h,m});});
 add('area-units',2,'Перевод единиц площади','В 1 м² помещается 100·100 квадратных сантиметров. Для площади коэффициент длины нужно возвести в квадрат.','units',5,k=>{let a=2+k%19;return make(`Площадь листа равна ${F(a/10)} м². Сколько это квадратных сантиметров?`,a*1000,steps(['Сколько сантиметров в метре?',100,'Это перевод длины.'],['Сколько см² в 1 м²?',10000,'100 рядов по 100 квадратов.'],['Площадь листа в см²?',a*1000,'Умножь число квадратных метров на 10 000.']),'area-units',{a});});
 
@@ -669,8 +730,8 @@ add('log-equation',17,'Логарифмическое уравнение','Пе�
 add('exponential-equation',17,'Показательное уравнение','Для одного основания, положительного и не равного 1, равные степени имеют равные показатели.','equations',14,k=>{let a=2+k%4,b=1+k%7,p=b+2+k%5;return make(`Реши ${a}^(x+${b})=${a**p}.`,p-b,steps(['Показатель степени справа при основании '+a+'?',p,'Представь правую часть как степень того же основания.'],['Значение x?',p-b,'Приравняй показатели и вычти '+b+'.']),'exponential-equation',{a,b,p});});
 add('rational-equation',17,'Дробное уравнение и запрет нуля','Знаменатель не может равняться нулю. Проверка ограничения нужна до и после преобразования.','equations',14,k=>{let a=1+k%6,b=2+k%7,c=2+k%5,num=b*c;return make(`Реши ${num}/(x−${a})=${b}.`,a+c,steps(['Какое значение x запрещено?',a,'При нём знаменатель равен нулю.'],['Чему равен знаменатель?',c,'Числитель раздели на правую часть.'],['Корень уравнения?',a+c,'Прибавь '+a+'; полученный корень не равен запрещённому.']),'rational-equation',{a,b,num});});
 
-add('number-match',18,'Числа на оси: корни и логарифмы','Сравнивай корни с квадратами целых чисел, логарифмы — со степенями основания.','powers',15,k=>{let shift=k%3,values=[1.5+shift,Math.sqrt((3+shift)**2+1),4+shift,Math.log2(2**(5+shift)+1)],names=[F(1.5+shift),`√${(3+shift)**2+1}`,String(4+shift),`log_2(${2**(5+shift)+1})`],order=rotate([0,1,2,3],k),choices=order.map(i=>names[i]),answer=names.map(v=>choices.indexOf(v)+1).join('');return make('На оси точки А, Б, В, Г идут слева направо. Соотнеси каждую точку с числом. Запиши четыре цифры в порядке точек.',answer,seq('', ['А','Б','В','Г'],choices,answer,['Полтора с указанным сдвигом.','Корень чуть больше '+(3+shift)+'.','Это целое число.','Логарифм чуть больше '+(5+shift)+'.']).steps,'number-match',{values,order},{answerKind:'match',labels:['А','Б','В','Г'],choices,display:{kind:'numberline',values,names:['А','Б','В','Г']},model:{kind:'data-read'}});});
-add('inequality-match',18,'Сопоставить неравенства и промежутки','При умножении на отрицательное число знак меняется. Для дроби отмечай нули и запрещённые точки.','signs',15,k=>{let a=1+k%4,b=a+4,labels=[`А: x−${a}>0`,`Б: −2x>−${2*b}`,`В: (x−${a})(x−${b})<0`,`Г: (x−${a})/(x−${b})>0`],values=[`x>${a}`,`x<${b}`,`${a}<x<${b}`,`x<${a} или x>${b}`],order=rotate([0,1,2,3],k),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси неравенства с множествами решений. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Перенеси постоянное слагаемое.','При делении на −2 знак разворачивается.','Произведение отрицательно между различными корнями.','Дробь положительна снаружи корней; знаменатель не равен нулю.']).steps,'inequality-match',{a,b,order},{answerKind:'match',labels,choices,model:{kind:'interval-signs',a,b}});});
+add('number-match',18,'Числа на оси: корни и логарифмы','Сравнивай корни с квадратами целых чисел, логарифмы — со степенями основания.','powers',15,(k,original=false)=>{let shift=k%3,values=[1.5+shift,Math.sqrt((3+shift)**2+1),4+shift,Math.log2(2**(5+shift)+1)],names=[F(1.5+shift),`√${(3+shift)**2+1}`,String(4+shift),`log_2(${2**(5+shift)+1})`],order=matchingOrder(k,0x165667b1,original),choices=order.map(i=>names[i]),answer=names.map(v=>choices.indexOf(v)+1).join('');return make('На оси точки А, Б, В, Г идут слева направо. Соотнеси каждую точку с числом. Запиши четыре цифры в порядке точек.',answer,seq('', ['А','Б','В','Г'],choices,answer,['Полтора с указанным сдвигом.','Корень чуть больше '+(3+shift)+'.','Это целое число.','Логарифм чуть больше '+(5+shift)+'.']).steps,'number-match',{values,order},{answerKind:'match',labels:['А','Б','В','Г'],choices,display:{kind:'numberline',values,names:['А','Б','В','Г']},model:{kind:'data-read'}});});
+add('inequality-match',18,'Сопоставить неравенства и промежутки','При умножении на отрицательное число знак меняется. Для дроби отмечай нули и запрещённые точки.','signs',15,(k,original=false)=>{let a=1+k%4,b=a+4,labels=[`А: x−${a}>0`,`Б: −2x>−${2*b}`,`В: (x−${a})(x−${b})<0`,`Г: (x−${a})/(x−${b})>0`],values=[`x>${a}`,`x<${b}`,`${a}<x<${b}`,`x<${a} или x>${b}`],order=matchingOrder(k,0x85ebca77,original),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси неравенства с множествами решений. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Перенеси постоянное слагаемое.','При делении на −2 знак разворачивается.','Произведение отрицательно между различными корнями.','Дробь положительна снаружи корней; знаменатель не равен нулю.']).steps,'inequality-match',{a,b,order},{answerKind:'match',labels,choices,model:{kind:'interval-signs',a,b}});});
 
 add('digits-multiple',19,'Число по признакам делимости','Одновременно проверяй длину записи, разрешённые цифры, их различие и делимость. Подходящий ответ может быть не один.','divisibility',15,k=>{let divisor=k%2?45:15,solutions=[];for(let n=1000;n<10000;n++){let s=String(n);if(n%divisor===0&&new Set(s).size===4&&[...s].every(c=>+c%2===0))solutions.push(s);}return make(`Найди четырёхзначное число, кратное ${divisor}, все цифры которого различны и чётны. Укажи любое такое число.`,solutions[0],steps(['Последняя цифра?',0,'Кратность 5 требует 0 или 5; из них чётный только 0.'],['На какое число должна делиться сумма цифр?',divisor===45?9:3,'Применяем признак делимости на 9 или на 3.'],['Введи подходящее четырёхзначное число.',solutions[0],'Проверь все ограничения.']),'digits-multiple',{divisor},{answerKind:'solutions',solutions,model:{kind:'digit-work'}});});
 add('digits-product',19,'Делимость и произведение цифр','Разложи произведение на цифры. Затем переставь их так, чтобы выполнялись признаки делимости.','divisibility',15,k=>{let target=[10,24,40,64][k%4],solutions=[];for(let n=1000;n<10000;n++){let s=String(n);if(n%12===0&&[...s].reduce((a,c)=>a*+c,1)===target)solutions.push(s);}return make(`Найди четырёхзначное число, кратное 12, произведение цифр которого равно ${target}. Укажи любой подходящий ответ.`,solutions[0],steps(['На какое число, кроме 3, проверяем делимость?',4,'3 и 4 взаимно просты и дают произведение 12.'],['Введи найденное число.',solutions[0],'Сумма цифр кратна 3, последние две цифры образуют число, кратное 4; проверь произведение.']),'digits-product',{target},{answerKind:'solutions',solutions,model:{kind:'digit-work'}});});
@@ -816,9 +877,15 @@ catalog.at(-1).trainingOnly = true;
 
 D.meta.push(...catalog);
 D.F=F;
-D.task=function(id,seed=1){if(!factories[id])return oldTask(id,seed);let t=factories[id](Math.abs(Math.trunc(seed)));Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
+D.revisedFamily=id=>['probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
+D.replayTask=(id,seed,version)=>version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
+D.task=(id,seed=1)=>makePractice(id,seed,false);
+function makePractice(id,seed,original){
+ if(!factories[id])return (original?D.originalTask:oldTask)(id,seed);
+ let t=factories[id](Math.abs(Math.trunc(seed)),original);Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
  if(t.answerKind==='solutions'){const last=t.steps[t.steps.length-1];last.answerKind='solutions';last.solutions=t.solutions;}
- return t;};
+ return t;
+}
 
 // New arithmetic assignments opt in. An archived assignment must still accept its saved answers.
 function rationalParts(input){
@@ -5217,6 +5284,8 @@ const api={skills,recommend,numeric,show,clear};root.EgeRemediation=api;if(typeo
       (value.model === null || plain(value.model) && JSON.stringify(value.model).length <= 16000);
   }
   const roundVersionValid = (value, id) => value.roundVersion === undefined || id === 'round' && value.roundVersion === 2;
+  const savedTask = (id, seed, owner) => root.PathData.replayTask
+    ? root.PathData.replayTask(id, seed, owner.bankVersion) : root.PathData.task(id, seed);
   function lessonValid(value, id) {
     if (!plain(value) || !roundVersionValid(value, id) || !integer(value.seed) || !integer(value.stage, 4) || !integer(value.step, 20) || !integer(value.independent) || !integer(value.guided) ||
       !string(value.note) || !string(value.draft) || typeof value.help !== 'boolean' || typeof value.attempted !== 'boolean' ||
@@ -5224,7 +5293,7 @@ const api={skills,recommend,numeric,show,clear};root.EgeRemediation=api;if(typeo
     try {
       // The writer keeps done/checks when a pupil edits the input after success.
       // This editable draft is not the historical answer that earned the count.
-      const task = value.roundVersion === 2 ? root.PathData.roundPractice(value.seed) : root.PathData.task(id, value.seed);
+      const task = value.roundVersion === 2 ? root.PathData.roundPractice(value.seed) : savedTask(id, value.seed, value);
       return value.step <= task.steps.length;
     } catch (error) { return false; }
   }
@@ -5272,7 +5341,7 @@ const api={skills,recommend,numeric,show,clear};root.EgeRemediation=api;if(typeo
     return run.answers.every((answer, index) => {
       if (!plain(answer) || answer.id !== run.ids[index] || answer.seed !== run.seed + index || !string(answer.value) || typeof answer.correct !== 'boolean' ||
         answer.previouslySeen !== undefined && typeof answer.previouslySeen !== 'boolean' || answer.skipped !== undefined && typeof answer.skipped !== 'boolean') return false;
-      try { return answer.correct === (answer.value.trim() !== '' && root.PathData.correct(root.PathData.task(answer.id, answer.seed), answer.value)); }
+      try { return answer.correct === (answer.value.trim() !== '' && root.PathData.correct(savedTask(answer.id, answer.seed, run), answer.value)); }
       catch (error) { return false; }
     });
   }
@@ -5392,7 +5461,13 @@ const api={skills,recommend,numeric,show,clear};root.EgeRemediation=api;if(typeo
     const pendingLine = lines.find(line => line.next.kind === 'resume');
     const reviewLine = lines.find(line => line.next.kind === 'review');
     const learnedLine = lines.slice(0, 6).find(line => line.items.some(item => item.started === true));
-    const recommendation = activeCheck || oldCheck || pendingLine?.next || reviewLine?.next || unfinishedLine?.next || learnedLine?.next || lines[0].next;
+    const latest = runs.at(-1);
+    const missed = canResume && !checksUnknown && latest
+      ? latest.answers.findIndex(answer => !answer.skipped && !answer.correct && !answer.corrected) : -1;
+    const issue = missed>=0 && lines.flatMap(line=>line.items).find(item=>item.id===latest.answers[missed].id);
+    const correction = issue && {href:checkHref('review='+(missed+1)), title:issue.title, label:'Исправить в том же условии',
+      reason:'В последней работе возникла трудность в №'+(missed+1)+'. Условие и твой ответ сохранены.',kind:'review'};
+    const recommendation = activeCheck || oldCheck || correction || pendingLine?.next || reviewLine?.next || unfinishedLine?.next || learnedLine?.next || lines[0].next;
     return { status: sourceStatus(Object.values(sources).map(value => value.status)), lines, recommendation,
       sources: Object.fromEntries(Object.entries(sources).map(([key, value]) => [key, { status: value.status,
         ...(key === 'path' ? { resumeCompatible: canResume, resumeStatus: compatibility === 'compatible' && !canResume ? 'unverified' : compatibility } : {}) }])),
@@ -5629,7 +5704,14 @@ add('units',[
 ]);
 add('data',['Найди в условии значение с подписью «Вт». Нужен именно вторник.','Сложи значения для вторника и среды. Остальные дни в сумму не входят.']);
 add('formulas',['Подставь время в t²: умножь 3 на 3.','Умножь найденный квадрат времени на ускорение из условия.','Раздели полученное произведение на 2, как указано в формуле s=at²/2.']);
-add('probability',['Вычти число бракованных деталей из общего числа деталей.','Раздели число исправных деталей на число всех деталей в коробке.']);
+add('probability',(t,i)=>{
+ const p=t.params;
+ if(p?.ratio)return i
+  ? `В числителе нужно число частей ${p.major?'белых':'зелёных'} шаров. В знаменателе — все части вместе.`
+  : `Зелёные шары примем за одну часть. Белых частей — ${p.ratio}. Сколько частей получится, если их объединить?`;
+ return i ? `Раздели число ${p?.fault?'бракованных':'исправных'} деталей на число всех деталей в коробке.`
+  : 'Вычти число бракованных деталей из общего числа деталей.';
+});
 add('choice',['Умножь цену набора в A на нужное количество и прибавь доставку один раз.','Умножь цену набора в B на количество. Бесплатная доставка ничего не добавляет.','Сравни две полные стоимости с учётом доставки и выбери меньшую.']);
 add('graphs',(t,i)=>i===0?`Для ординаты подставь x = ${F(t.model.x)} в y=x². Наклон касательной вычисляется отдельно.`:`Для наклона подставь x = ${F(t.model.x)} в 2x. Здесь требуется значение производной.`);
 add('logic',['Слово «все» относится ко всей группе. Найди в условии численность группы.','Из числа изучающих алгебру вычти тех, кто изучает ещё и геометрию.']);
@@ -5670,7 +5752,7 @@ add('equations',(t,i)=>{
 add('numberline',['Левая граница строгая: само число на ней не подходит. Возьми следующее целое справа.','Правая граница нестрогая: число на ней входит в промежуток.','Из последнего целого вычти первое и прибавь 1, чтобы учесть обе крайние точки.']);
 add('integers',['Делимость на 22 требует делимости на 2. Проверь последнюю цифру оставшегося числа.','Разложи 22 на два взаимно простых множителя, один из которых 2.','Сохрани порядок пяти цифр и чётную последнюю цифру. Разность сумм цифр на нечётных и чётных местах должна делиться на 11.']);
 add('motion',journey);
-add('mixtures',['Найди 18% от исходной массы раствора. Это масса вещества, которое остаётся после добавления воды.','Сложи исходную массу раствора и массу добавленной воды.','Раздели массу вещества на новую массу раствора и умножь на 100%.']);
+add('mixtures',(t,i)=>at([`Найди ${t.params?.rate??18}% от исходной массы раствора. Это масса вещества, которое остаётся после добавления воды.`,'Сложи исходную массу раствора и массу добавленной воды.','Раздели массу вещества на новую массу раствора и умножь на 100%.'],i));
 add('reasoning',ring);
 
 practice('change',(t,i)=>i===0?`Умножь цену одной тетради (${F(t.params.price)} рублей) на количество тетрадей (${F(t.params.n)}).`:`Из ${F(t.params.paid)} рублей вычти стоимость всех тетрадей.`);
@@ -10925,7 +11007,7 @@ const firstQuestions=Object.freeze({
  "units": "Сколько кубических сантиметров занимает куб с ребром в один дециметр? Как это связано с литром?",
  "data": "Какие дни входят в вопрос? Закрой пальцем числа за остальные дни.",
  "formulas": "Какая величина в формуле возводится в квадрат? Подпиши единицы перед подстановкой.",
- "probability": "Какую деталь нужно выбрать? Отметь подходящие детали внутри общего числа.",
+ "probability": "Какие исходы подходят? Сколько всего равновозможных исходов?",
  "choice": "Что входит в стоимость заказа один раз, сколько бы наборов ни купили?",
  "graphs": "Как по наклону касательной заранее определить знак производной?",
  "logic": "Кто уже входит в группу изучающих алгебру? Какие две части вместе дают всю группу?",
@@ -11119,6 +11201,11 @@ function practiceRows(id){
  // Match only mathematically verified intermediate values; never guess the learner's reasoning.
  function learningFeedback(task,value) {
   const D=root.PathData,kind=task.answerKind;
+  if(task.id==='probability'&&task.params?.ratio){
+   const p=task.params,x=D.parse(value);
+   if(x!==null&&Math.abs(x-1/p.ratio)<1e-8)return 'Ты разделил число зелёных частей на число белых. В мешке есть шары обоих цветов. Сколько частей всего?';
+   if(x!==null&&Math.abs(x-(1-task.answer))<1e-8)return 'Получилась вероятность вынуть шар другого цвета. Проверь, о каком цвете спрашивают.';
+  }
   if(task.id==='round') {
    const count=D.parse(String(value));
    if(task.params && Number.isFinite(count)) {
@@ -11625,6 +11712,9 @@ function lesson(id){
  if(state.lessons[id])return state.lessons[id];
  const row=state.lessons[id]={seed:id==='equations'?10:state.serial++,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]};
  if(id==='practice-graph-match'&&D.graphMatchPractice)row.graphVersion=2;
+ if(D.revisedFamily?.(id))row.bankVersion=2;
+ // First entry from the probability chapter. Never discard an existing draft.
+ if(id==='probability'&&new URLSearchParams(location.search).get('guide')==='steps'&&!separatePractice)row.seed=4;
  return row;
 }
 function setHash(s){location.hash=s;}
@@ -11639,7 +11729,11 @@ const stageLabels=['Понять','Исследовать','Решить по ш
 // Older personal drafts, exams and shared lessons keep the numbers they opened with.
 function personalTask(id,row){
  if(id==='practice-graph-match'&&row.graphVersion===2)return D.graphMatchPractice(row.seed);
- return id==='round' && row.roundVersion===2 ? D.roundPractice(row.seed) : D.task(id,row.seed);
+ if(id==='round'&&row.roundVersion===2)return D.roundPractice(row.seed);
+ return savedTask(id,row.seed,row);
+}
+function savedTask(id,seed,owner){
+ return D.replayTask?D.replayTask(id,seed,owner.bankVersion):D.task(id,seed);
 }
 // Both banks have three forms, but arrange them differently in their 360 seeds.
 // A stride coprime with 360 visits each seed once. Prefer an unseen question,
@@ -11661,8 +11755,12 @@ function fresh(id,stage=3){
  const takeSeed=()=>{if(!ege)return state.serial++;const seed=state.serial;state.serial=seed>=1e9?11:seed+1;return seed;};
  if(id==='round'&&typeof D.roundPractice==='function')l.roundVersion=2;
  if(id==='practice-graph-match'&&D.graphMatchPractice)l.graphVersion=2;
+ if(D.revisedFamily?.(id))l.bankVersion=2;
  const previousSchoolSeed=l.seed;
  l.seed=takeSeed();
+ // A first unaided transfer from the book should keep the ratio model,
+ // with new numbers. The usual seen check still applies.
+ if(id==='probability'&&previous?.params?.ratio===4&&!previous.params.major)l.seed=12;
  if((D.grade7Foundations?.has(id)||D.grade7Algebra?.has(id))&&stage===3){
   l.seed=nextSchoolSeed(id,previousSchoolSeed);
  }
@@ -11769,8 +11867,47 @@ function showPhotoProof(id,t,l){
 function nextLesson(id){const list=D.practice.foundation;if(list.includes(id)&&list.indexOf(id)<list.length-1)return list[list.indexOf(id)+1];const rebuild=D.meta.find(m=>m.id===id)?.geometryRebuild===true,photo=id.startsWith('grade7-r-photo-proof-');if(photo){const photos=['grade7-r-photo-proof-1','grade7-r-photo-proof-3','grade7-r-photo-proof-2'];return photos[photos.indexOf(id)+1]||null;}const course=D.meta.filter(m=>(m.geometryRebuild===true)===rebuild&&!m.id.startsWith('grade7-r-photo-proof-'));if(rebuild)course.sort((a,b)=>a.section-b.section);const next=course.findIndex(m=>m.id===id)+1;return rebuild?(course[next]?.id||null):course[next%course.length].id;}
 function answerForm(t,seed=t?.seed){return PathPracticeView.answerForm(t,10000,seed);}
 function examPool(pos){return PathExamPool.select(D.meta,pos);}
-function startRun(kind){if(state.active&&state.active.kind!==kind){root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';$('#resume').onclick=()=>setHash(state.active.kind);$('#finish').onclick=()=>finishRun(true);return;}if(!state.active){root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;$('#start').onclick=()=>{state.active={kind,seed:state.serial++,ids:Array.from({length:21},(_,i)=>examPool(i+1)[state.serial%examPool(i+1).length].id),i:0,answers:[],start:Date.now(),assisted:false};save();render();};return;}const r=state.active;if(r.i>=21)return finishRun(false);let id=r.ids[r.i],t=D.task(id,r.seed+r.i);root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;$('#answer').value=r.draft||'';$('#answer').oninput=e=>{r.draft=e.target.value.slice(0,10000);save();};const next=skip=>{let v=skip?'':$('#answer').value;if(!skip&&!v.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);r.answers.push({id,seed:r.seed+r.i,value:v,correct:!skip&&D.correct(t,v),previouslySeen:seen(t)});expose(t);r.draft='';r.i++;save();render();};$('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};$('#skip').onclick=()=>next(true);$('#finish').onclick=()=>finishRun(true);}
+function startRun(kind){if(state.active&&state.active.kind!==kind){root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';$('#resume').onclick=()=>setHash(state.active.kind);$('#finish').onclick=()=>finishRun(true);return;}if(!state.active){root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;$('#start').onclick=()=>{state.active={kind,bankVersion:2,seed:state.serial++,ids:Array.from({length:21},(_,i)=>examPool(i+1)[state.serial%examPool(i+1).length].id),i:0,answers:[],start:Date.now(),assisted:false};save();render();};return;}const r=state.active;if(r.i>=21)return finishRun(false);let id=r.ids[r.i],t=savedTask(id,r.seed+r.i,r);root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;$('#answer').value=r.draft||'';$('#answer').oninput=e=>{r.draft=e.target.value.slice(0,10000);save();};const next=skip=>{let v=skip?'':$('#answer').value;if(!skip&&!v.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);r.answers.push({id,seed:r.seed+r.i,value:v,correct:!skip&&D.correct(t,v),previouslySeen:seen(t)});expose(t);r.draft='';r.i++;save();render();};$('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};$('#skip').onclick=()=>next(true);$('#finish').onclick=()=>finishRun(true);}
 function finishRun(interrupted){let r=state.active;if(!r)return;while(r.answers.length<21){let i=r.answers.length;r.answers.push({id:r.ids[i],seed:r.seed+i,value:'',correct:false,skipped:true});}r.finished=Date.now();r.interrupted=interrupted;state.runs.push(r);state.runs=state.runs.slice(-200);state.active=null;save();setHash('report');}
+// Revisiting the exact task is a correction, not another independent point.
+function reviewHint(t,raw){
+ const value=String(raw??'').trim();
+ if(t.answerKind==='match'){
+  const i=[...String(t.answer)].findIndex((digit,index)=>value[index]!==digit);
+  if(i>=0)return 'Проверь пару №'+(i+1)+'. '+t.steps[i].why;
+  return 'Введи ровно четыре цифры без пробелов, в порядке букв.';
+ }
+ if(t.id==='practice-grid-cut'){
+  const {w,h,a,b}=t.params;
+  if(D.parse(value)===w*h)return 'Ты посчитал весь прямоугольник. Какие клетки в него входят, но не закрашены?';
+  if(D.parse(value)===a*b)return 'Это площадь выреза. Из какой площади её нужно вычесть?';
+  return 'Дострой фигуру до прямоугольника. Отдельно посчитай строки и столбцы в вырезе.';
+ }
+ return window.PathTaskHints?.hint(t,0)||t.steps[0].q;
+}
+function reviewTask(number){
+ const run=state.runs.at(-1),row=run?.answers[number-1];
+ if(!row||row.skipped||row.correct||row.corrected||state.active)return report();
+ const t=savedTask(row.id,row.seed,run);
+ const lessonLink='<a class="btn" href="#lesson='+row.id+'">Перейти к теме</a>';
+ root.innerHTML=`<a href="#report">← К результатам</a><h1>Исправление · №${number}</h1>
+ <section class="panel"><p class="task">${M(t.q)}</p>${support(t)}
+ <p>Твой ответ в работе — ${E(row.value||'пропуск')}.</p>
+ <p class="callout" id="retryHint">${M(reviewHint(t,row.value))}</p>
+ ${answerForm(t)}<p id="feedback" aria-live="polite"></p>
+ <details><summary>Разобрать по шагам</summary><ol>${t.steps.map(s=>`<li>${M(s.q)} ${M(s.why)} ${s.answerKind==='solutions'?'':M(D.answerText(s))}</li>`).join('')}</ol></details>
+ <p class="muted">Исправление не меняет исходный результат работы.</p>${lessonLink}</section>`;
+ if(PathPracticeView.answerChoices(t))PathPracticeView.bindChoices(root,()=>{});
+ $('#answerForm').onsubmit=e=>{
+  e.preventDefault();
+  const input=$('#answer').value;
+  if(!input.trim())return feedback('Сначала введи ответ.',true);
+  if(!D.correct(t,input))return feedback(reviewHint(t,input),true);
+  row.corrected=true;expose(t);save();
+  $('#answerForm').hidden=true;$('#retryHint').hidden=true;
+  feedback('Верно. Ошибка исправлена. Теперь попробуй другое условие по этой теме.');
+ };
+}
 function checkReport(run){
  if(!run)return '';
  const diagnostic=run.kind==='diagnostic';
@@ -11779,21 +11916,27 @@ function checkReport(run){
  const checked=diagnostic?run.answers.filter(answer=>!answer.skipped):run.answers;
  const unchecked=run.ids.length-checked.length;
  const correct=checked.filter(answer=>answer.correct).length;
- const difficulty=checked.find(answer=>!answer.correct);
+ const difficulty=checked.find(answer=>!answer.correct&&!answer.skipped&&!answer.corrected);
  const topic=answer=>D.meta.find(m=>m.id===answer.id).title;
- const next=difficulty?`<div class="callout"><b>Следующий шаг</b><p>Начни с темы «${E(topic(difficulty))}».</p><a class="btn primary" href="#lesson=${difficulty.id}">Разобраться в первой трудности</a></div>`:
+ const next=difficulty?`<div class="callout"><b>Следующий шаг</b><p>Начни с темы «${E(topic(difficulty))}».</p><button class="primary" id="reviewOriginal" type="button" data-number="${run.answers.indexOf(difficulty)+1}">Исправить в том же условии</button> <a class="btn" href="#lesson=${difficulty.id}">Разобраться в первой трудности</a></div>`:
+  checked.some(answer=>!answer.correct&&!answer.skipped)?'<p>Ошибки проверенной части разобраны. Исходная оценка сохранена.</p>':
+  !diagnostic&&run.answers.some(answer=>answer.skipped)?'<p>Работа прервана. Пропущенные задания остались без ответа.</p>':
   unchecked?`<p>${checked.length?'В проверенных заданиях все ответы верны.':'Диагностика завершилась до первого ответа.'}</p><a class="btn" href="#diagnostic">Начать диагностику</a>`:'<p>Эта выборка решена. Попробуй новые варианты и вернись к темам через день.</p>';
- const review=run.answers.map(answer=>{
+ const review=run.answers.map((answer,index)=>{
   const title=E(topic(answer));
   if(diagnostic&&answer.skipped)return `<li><b>Не проверено · ${title}</b></li>`;
-  const task=D.task(answer.id,answer.seed),last=task.steps.at(-1);
+  const task=savedTask(answer.id,answer.seed,run),last=task.steps.at(-1);
   const status=answer.correct?'Верно':diagnostic?(answer.value?'Ошибка':'Пока не знаю'):'Повторить';
   const solution=task.rule||task.answerKind==='solutions'?'Возможны разные ответы; проверяются все условия.':'Ответ: '+M(D.answerText(task))+'.';
-  return `<li><b>${status} · ${title}</b><p>${M(task.q)}</p><p>Ваш ответ: ${M(answer.value||'пропуск')}. ${solution} ${M(last.why)}</p><a href="#lesson=${answer.id}">Урок</a></li>`;
+  return `<li><b>${status} · ${title}</b><p>${M(task.q)}</p>${support(task)}
+   <p>Ваш ответ: ${M(answer.value||'пропуск')}. ${solution} ${task.answerKind==='match'?task.steps.map((s,i)=>'Пара №'+(i+1)+'. '+M(s.why)).join(' '):M(last.why)}</p>
+   ${answer.correct||answer.skipped?'':answer.corrected?'Исправлено после работы. ':`<a href="#review=${index+1}">Исправить здесь</a> · `}<a href="#lesson=${answer.id}">Урок</a></li>`;
  }).join('');
  return `<section class="panel"><h2>Последняя ${diagnostic?'диагностика':'пробная работа'}${unchecked?'':': '+correct+'/'+run.ids.length}</h2>${unchecked?`<p>Верно ${correct} из ${checked.length} проверенных. Ещё не проверено: ${unchecked} из ${run.ids.length}.</p>`:''}<p>${run.interrupted?'Завершена досрочно. ':''}${run.assisted?'С обращением к обучению. ':''}${run.answers.some(answer=>answer.previouslySeen)?'Часть условий была показана раньше.':''}</p>${next}<details><summary>Ответы и объяснения</summary><ol>${review}</ol></details></section>`;
 }
-function report(){root.innerHTML=`<h1>Что уже получается</h1><p>Подсказки, исправления и ранее показанные условия учитываются отдельно. Отчёт не означает полного освоения позиции экзамена.</p>${checkReport(state.runs.at(-1))}<div class="scroll"><table><thead><tr><th>Тема</th><th>Разборов</th><th>Новых самостоятельных</th></tr></thead><tbody>${D.meta.map(m=>{let l=state.lessons[m.id]||{};return `<tr><td><a href="#lesson=${m.id}">${m.grade7?'7 класс':m.pos+'.'} ${E(m.title)}</a></td><td>${l.guided||0}</td><td>${l.independent||0}</td></tr>`;}).join('')}</tbody></table></div><div class="actions"><button id="export">Скачать работу и резервную копию</button><label>Восстановить свою копию <input type="file" id="import" accept="application/json"></label></div><p id="feedback" role="status"></p><p class="muted">Восстановление заменяет только данные этого нового маршрута. Старые модули, тренажёры и их ключи не затрагиваются.</p>`;$('#export').onclick=()=>download(state);$('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>2000000)throw Error();let x=readProgress(await f.text());if(!valid(x))throw Error();download(state,'before-import.json');state=x;writable=true;save();report();feedback('Копия восстановлена; предыдущая работа выгружена отдельным файлом.');}catch(e){feedback('Файл не подходит. Текущая работа не изменена.',true);}};}
+function report(){root.innerHTML=`<h1>Что уже получается</h1><p>Подсказки, исправления и ранее показанные условия учитываются отдельно. Отчёт не означает полного освоения позиции экзамена.</p>${checkReport(state.runs.at(-1))}<div class="scroll"><table><thead><tr><th>Тема</th><th>Разборов</th><th>Новых самостоятельных</th></tr></thead><tbody>${D.meta.map(m=>{let l=state.lessons[m.id]||{};return `<tr><td><a href="#lesson=${m.id}">${m.grade7?'7 класс':m.pos+'.'} ${E(m.title)}</a></td><td>${l.guided||0}</td><td>${l.independent||0}</td></tr>`;}).join('')}</tbody></table></div><div class="actions"><button id="export">Скачать работу и резервную копию</button><label>Восстановить свою копию <input type="file" id="import" accept="application/json"></label></div><p id="feedback" role="status"></p><p class="muted">Восстановление заменяет только данные этого нового маршрута. Старые модули, тренажёры и их ключи не затрагиваются.</p>`;const review=$('#reviewOriginal');
+ if(review)review.onclick=()=>setHash('review='+review.dataset.number);
+ $('#export').onclick=()=>download(state);$('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>2000000)throw Error();let x=readProgress(await f.text());if(!valid(x))throw Error();download(state,'before-import.json');state=x;writable=true;save();report();feedback('Копия восстановлена; предыдущая работа выгружена отдельным файлом.');}catch(e){feedback('Файл не подходит. Текущая работа не изменена.',true);}};}
 function download(x,name='EGE_baza_work.json'){let u=URL.createObjectURL(new Blob([JSON.stringify(writeProgress(x),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function openSeparateLesson(hash){
  const params=new URLSearchParams(hash),id=params.get('practice');
@@ -11810,7 +11953,7 @@ function openSeparateLesson(hash){
  if(row&&(!row.done||row.roundVersion===2&&typeof D.roundPractice!=='function'||row.graphVersion===2&&!D.graphMatchPractice)){render();return;}
  fresh(id);
 }
-function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
+function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(/^review=\d{1,2}$/.test(h))reviewTask(Number(h.slice(7)));else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
 window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:true});});window.addEventListener('pagehide',save);window.PathCourse={state:()=>state,valid,KEY};render();})();
 
 </script>

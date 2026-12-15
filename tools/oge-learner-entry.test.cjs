@@ -7,6 +7,7 @@ const {restoreRootAcceptance}=require('./oge8-root-acceptance-preservation.cjs')
 const {restoreOge7Input}=require('./oge7-number-input-preservation.cjs');
 const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction.cjs');
 const {restoreReviewedDrawing}=require('./oge-video-models-preservation.cjs');
+const independentLessons=require('./fixtures/oge-independent-lessons.json');
 const {restorePercentPartScript}=require('./oge-book-corrections.cjs');
 const {tyrePage,restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
 // Published homework support from PR459 is part of the preserved source; keep
@@ -132,7 +133,14 @@ for(const p of routes.pages){
   const scripts=doc=>[...doc.scripts].filter(s=>!s.src).map(s=>s.textContent.replace(/\r\n/g,'\n'));
   const taskSource=taskSources[p]?parse(execFileSync('git',['show',taskSources[p]+':'+p],{cwd:root,encoding:'utf8',maxBuffer:8e6}),p):null;
   const baseline=taskSource?taskSource.window.document:od;
-  const actualScripts=scripts(d).map(script=>restoreReviewedDrawing(p,script));
+  const engines=scripts(d);
+  if(Object.hasOwn(independentLessons,p)){
+    // Pin all three graph engines and the proof engine before inverting the
+    // exact reviewed edits. Historical controls and engines are still checked.
+    assert.deepEqual(engines.map(script=>createHash('sha256').update(script).digest('hex')),
+      independentLessons[p].scripts.map(script=>script.afterSha256),p+' reviewed lesson engines in order');
+  }
+  const actualScripts=engines.map(script=>restoreReviewedDrawing(p,script));
   if(p==='trainers/oge-basics/multiplication-division/division-append-zeros.html'){
     // Main 3d9c4724 changed only the quotient display. Pin the same implementation
     // as decimal-division-natural in division-lab.test.cjs. Restore only that

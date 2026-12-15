@@ -4935,13 +4935,48 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     return task(id, 'Сложи векторы a и b по правилу треугольника.', points, given, steps, reveal);
   }
 
-  function parallelogram(id, first, second, extra) {
+  function originalParallelogram(id, first, second, extra) {
     const points = { A: [0, 0], B: first, C: sum(first, second), D: second, E: extra };
     return task(id, 'Векторы a и b отложены от общей точки. Дострой параллелограмм.', points, [arrow(A, B, 'a', 'a'), arrow(A, D, 'b', 'b')], [
       step('Из какой точки должна выходить диагональ суммы?', A, 'Найди общее начало двух цветных стрелок.', 'Обе стрелки начинаются в A. Сумму тоже откладываем от A.', [B, A, D]),
       step('Какая точка станет четвёртой вершиной?', C, 'От B повтори ход вектора b. Проверь, что от D до этой точки получается ход вектора a.', 'Точка C замыкает параллелограмм: BC равно AD, а DC равно AB как векторы.', [E, D, C]),
       step('Какая диагональ изображает сумму a + b?', 'AC', 'Диагональ суммы идёт из общего начала стрелок к противоположной вершине.', 'Сумма — вектор AC. Из A в C можно пройти сначала по AB и затем по BC, либо сначала по AD и затем по DC. Оба порядка дают один результат.', ['BD', 'AC', 'CA'])
     ], [result(2, arrow(B, C, 'guide'), arrow(D, C, 'guide')), result(3, arrow(A, C, 'result', 'сумма'))]);
+  }
+
+  // A saved answer belongs to its original diagram. Older attempts have no
+  // conditionVersion. Use the new labels only when starting a new attempt.
+  const previous = new Map();
+  function update(before, current) {
+    previous.set(before.id, before);
+    current.conditionVersion = 2;
+    return current;
+  }
+  root.ProfileVectorCondition = (task, session) =>
+    session.conditionVersion === task.conditionVersion ? task : previous.get(task.id) || task;
+
+  function parallelogram(id, first, second, extra, labels, positions) {
+    const [o, p, q, r, x] = labels;
+    const points = { [o]: [0, 0], [p]: first, [q]: sum(first, second), [r]: second, [x]: extra };
+    function options(index, answer, ...others) {
+      others.splice(positions[index], 0, answer);
+      return others;
+    }
+    return update(originalParallelogram(id, first, second, extra),
+      task(id, 'Векторы a и b отложены от общей точки. Дострой параллелограмм.', points,
+        [arrow(o, p, 'a', 'a'), arrow(o, r, 'b', 'b')], [
+          step('Из какой точки должна выходить диагональ суммы?', o,
+            'Найди общий хвост обеих стрелок. Их наконечники указывают на другие точки.',
+            'Обе стрелки выходят из точки ' + o + '. Это начало вектора суммы.', options(0, o, p, r)),
+          step('Какая точка станет четвёртой вершиной?', q,
+            'От ' + p + ' повтори ход вектора b по клеткам. От ' + r + ' повтори ход вектора a. Где встретятся стрелки?',
+            'Из ' + p + ' и из ' + r + ' мы пришли в ' + q + '. Получился параллелограмм ' + o + p + q + r + '.',
+            options(1, q, x, p)),
+          step('Какой вектор равен сумме a + b?', o + q,
+            'Начни в общем начале стрелок. Пройди по a и повтори оттуда перемещение b. Запиши сначала начало, затем конец пути.',
+            'Из ' + o + ' через ' + p + ' приходим в ' + q + '. Сумма равна вектору ' + o + q + '. Вектор ' + q + o + ' направлен обратно.',
+            options(2, o + q, p + r, q + o, o + x))
+        ], [result(2, arrow(p, q, 'guide'), arrow(r, q, 'guide')), result(3, arrow(o, q, 'result', 'сумма'))]));
   }
 
   function opposite(id, from, to) {
@@ -5078,12 +5113,12 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     lesson('parallelogram', 'Сложение по правилу параллелограмма', 'Отложи обе стрелки из одной точки и проведи диагональ суммы.',
       'Если у двух неколлинеарных векторов общее начало, дострой параллелограмм на этих стрелках. Сумма — диагональ из общего начала. По двум сторонам параллелограмма можно пройти в любом порядке: конец суммы будет тот же.',
       'Сначала найди общее начало стрелок. Затем дострой две стороны, параллельные данным.', [
-        parallelogram('parallelogram-rectangle', [3, 0], [0, 2], [2, 2]),
-        parallelogram('parallelogram-slanted', [3, 0], [-1, 2], [4, 2]),
-        parallelogram('parallelogram-down', [1, -2], [2, 0], [-1, -2]),
-        parallelogram('parallelogram-left', [-2, 1], [-1, -2], [-1, 3]),
-        parallelogram('parallelogram-tall', [1, 3], [2, 1], [2, 4]),
-        parallelogram('parallelogram-rotated', [-1, -2], [2, -1], [3, 1])
+        parallelogram('parallelogram-rectangle', [3, 0], [0, 2], [2, 2], 'ABCDE', [1, 2, 1]),
+        parallelogram('parallelogram-slanted', [3, 0], [-1, 2], [4, 2], 'PQRSM', [0, 1, 3]),
+        parallelogram('parallelogram-down', [1, -2], [2, 0], [-1, -2], 'KLMNT', [2, 0, 0]),
+        parallelogram('parallelogram-left', [-2, 1], [-1, -2], [-1, 3], 'CDABE', [0, 2, 2]),
+        parallelogram('parallelogram-tall', [1, 3], [2, 1], [2, 4], 'MNKPT', [2, 1, 0]),
+        parallelogram('parallelogram-rotated', [-1, -2], [2, -1], [3, 1], 'DBACE', [1, 0, 3])
       ]),
     lesson('difference', 'Противоположный вектор и вычитание', 'Разверни стрелку. Найди разность по концам двух векторов.',
       'У противоположных векторов одинаковая длина и противоположные направления. Вектор BA противоположен AB. Чтобы вычесть b, прибавь противоположный к b вектор. Если у a и b общее начало, стрелка a − b идёт от конца b к концу a.',
@@ -5121,9 +5156,9 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
         length('length-horizontal', [3, 0], [0, 0]),
         length('length-vertical', [0, -1], [0, 3]),
         length('length-diagonal', [0, 0], [3, 4]),
-        length('length-left-up', [1, -1], [-3, 2]),
-        length('length-down', [2, 2], [2, -3]),
-        length('length-left-down', [2, 2], [-1, -2])
+        update(length('length-left-up', [1, -1], [-3, 2]), length('length-left-up', [1, -1], [-7, 5])),
+        update(length('length-down', [2, 2], [2, -3]), length('length-down', [2, 2], [2, -5])),
+        update(length('length-left-down', [2, 2], [-1, -2]), length('length-left-down', [2, 2], [-10, -3]))
       ]),
     lesson('dot', 'Первое скалярное произведение', 'Посмотри на угол, затем посчитай по двум парам координат.',
       'Скалярное произведение двух векторов — число. Для ненулевых перпендикулярных векторов оно равно нулю. При остром угле оно положительное, при тупом — отрицательное. По координатам умножаем первые координаты друг на друга, затем вторые и складываем два результата. Это правило работает и для нулевого вектора.',
@@ -5160,6 +5195,10 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
   function render(container, task, context = {}) {
     const { points, visible, shown, axes } = scene(task, context);
     const doc = container.ownerDocument;
+    const sumTask = task.id.startsWith('vec-basics-parallelogram-');
+    const lengthTask = task.id.startsWith('vec-basics-length-');
+    const origin = points[shown[0].from];
+    const opposite = sumTask ? points[task.vectorDiagram.reveal.at(-1).arrows[0].to] : null;
     const id = 'basic-vector-' + (++sequence);
     function element(tag, attributes, text) {
       const node = doc.createElementNS(NS, tag);
@@ -5235,18 +5274,114 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       const inset = Math.min(length / 3, 5);
       line(shift(start), shift([end[0] - dx / length * inset, end[1] - dy / length * inset]), colors[color], color === 'result' ? 3.6 : 2.8,
         { 'marker-end': 'url(#' + id + '-' + color + ')', ...attrs });
-      if (name) {
+      if (name && sumTask && color === 'result') {
+        label([13, 25], 'сумма', colors.result, { 'font-size': 14 });
+      } else if (name) {
         const [x, y] = shift([start[0] + dx * .58, start[1] + dy * .58]);
-        label([x + dy / length * 13, y - dx / length * 13 + 4], name, colors[color],
+        // Place the two side labels outside the parallelogram.
+        const other = sumTask && toScreen(opposite);
+        const distance = other && dy * (other[0] - start[0]) - dx * (other[1] - start[1]) > 0 ? -14 : 14;
+        label([x + dy / length * distance, y - dx / length * distance + 4], name, colors[color],
           { 'text-anchor': 'middle', 'font-size': name.length > 3 ? 13 : 16 });
+      }
+    }
+    function rightAngle(at, p, q) {
+      const dir = to => {
+        const [dx, dy] = [to[0] - at[0], to[1] - at[1]], d = Math.hypot(dx, dy);
+        return [8 * dx / d, 8 * dy / d];
+      };
+      const [a,b] = dir(p), [u,v] = dir(q), [x,y] = at;
+      svg.append(element('path', {
+        d: 'M' + (x+a) + ' ' + (y+b) + 'l' + u + ' ' + v + 'l' + (-a) + ' ' + (-b),
+        'data-vector-right-angle': 'true', fill:'none', stroke:colors.guide, 'stroke-width':1.5
+      }));
+    }
+    if (lengthTask && points.K && shown.some(a => a.from === 'K')) {
+      rightAngle(toScreen(points.K), toScreen(points.A), toScreen(points.B));
+    }
+    if (sumTask) {
+      const [p,q] = shown.slice(0,2).map(a => points[a.to]);
+      if ((p[0]-origin[0])*(q[0]-origin[0]) + (p[1]-origin[1])*(q[1]-origin[1]) === 0) {
+        rightAngle(toScreen(origin), toScreen(p), toScreen(q));
       }
     }
     for (const [name, at] of visible) {
       const [x, y] = toScreen(at);
       svg.append(element('circle', { cx: x, cy: y, r: 3, fill: '#253c56', 'data-vector-point': name }));
-      label([x + 5, y - 6], name);
+      if (sumTask || lengthTask) {
+        const cx = sumTask ? (origin[0] + opposite[0]) / 2 : midX;
+        const cy = sumTask ? (origin[1] + opposite[1]) / 2 : midY;
+        const side = at[0] < cx ? -1 : 1;
+        label([x + 6 * side, at[1] < cy ? Math.min(172, y + 16) : Math.max(18, y - 6)], name, '#253c56',
+          { 'text-anchor': side < 0 ? 'end' : 'start' });
+      } else label([x + 5, y - 6], name);
     }
     container.replaceChildren(svg);
+    // A construction is a draft. Both input methods share the same radio
+    // group and leave submission, help and credit to the ordinary form.
+    const form = context.vectorForm;
+    if (!sumTask || !form || context.solved || (context.mode === 'guided' && context.step !== 2)) return;
+    const options = [...form.querySelectorAll('input[name="answer"]')];
+    const note = doc.createElement('p');
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'margin:6px 0 0;font-size:16px;line-height:1.35;color:#563595';
+    container.append(note);
+    svg.setAttribute('role', 'group');
+    const purple = '#653bb2';
+    const draft = element('g', {'pointer-events':'none', 'aria-hidden':'true'});
+    const heads = element('marker', { id:id+'-draft',viewBox:'0 0 10 10',refX:9,refY:5,
+      markerWidth:12,markerHeight:12,orient:'auto',markerUnits:'userSpaceOnUse' });
+    heads.append(element('path', {d:'M0 0L10 5L0 10Z',fill:purple}));
+    defs.append(heads);
+    svg.append(draft);
+    let first = '';
+    function draw() {
+      first = '';
+      draft.replaceChildren();
+      const pair = options.find(input => input.checked)?.value;
+      if (!pair) {
+        note.textContent = 'Укажи на рисунке начало и конец суммы или выбери вектор под рисунком.';
+        return;
+      }
+      const [x,y] = toScreen(points[pair[0]]), [u,v] = toScreen(points[pair[1]]);
+      const trim = 5 / Math.hypot(u-x,v-y);
+      draft.append(element('line', {x1:x,y1:y,x2:u-(u-x)*trim,y2:v-(v-y)*trim,stroke:purple,
+        'stroke-width':3,'marker-end':'url(#'+id+'-draft)','data-vector-draft':pair}));
+      note.textContent = 'Твоя стрелка ' + pair[0] + ' → ' + pair[1] + '. Проверь ответ или выбери две точки заново.';
+    }
+    function pick(name,x,y) {
+      if (!context.isCurrent() || !container.isConnected) return;
+      if (!first) {
+        const previous = options.find(input => input.checked);
+        if (previous) {
+          previous.checked = false;
+          previous.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        first = name;
+        draft.replaceChildren(element('circle',{cx:x,cy:y,r:7,stroke:purple,'stroke-width':2,fill:'none'}));
+        note.textContent = 'Начало — ' + name + '. Укажи конец стрелки.';
+        return;
+      }
+      const option = options.find(input => input.value === first + name);
+      if (option) option.click();
+      else {
+        draw();
+        note.textContent = 'Такой стрелки нет среди вариантов. Начни построение заново.';
+      }
+    }
+    for (const [name,at] of visible) {
+      const [x,y] = toScreen(at);
+      const hit = element('circle',{cx:x,cy:y,r:13,fill:'transparent',role:'button',tabindex:0,
+        'aria-label':'Выбрать точку '+name,cursor:'pointer'});
+      hit.addEventListener('click', () => pick(name,x,y));
+      hit.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();pick(name,x,y);}
+      });
+      svg.append(hit);
+    }
+    draw();
+    form.addEventListener('change',draw);
+    return () => form.removeEventListener('change',draw);
   }
 
   const models = root.ProfileTaskModels = root.ProfileTaskModels || {};
@@ -57689,6 +57824,12 @@ function create(lessons,storage,{publicAttempts=false}={}){
   trace.steps.sort((a,b)=>a.step-b.step);if(current!==s)s.submissions=JSON.parse(JSON.stringify(trace));persist();return true;
  }
  const sameAttempt=(a,b)=>!!a&&!!b&&a.taskId===b.taskId&&a.started===b.started;
+ // Only changed, versioned public conditions need an edition stamp. Keep
+ // other records and the separate shared-board protocol untouched.
+ function condition(t,source){
+  if(!publicAttempts||!t.conditionVersion)return {};
+  return {conditionVersion:source&&source.conditionVersion!==t.conditionVersion?1:t.conditionVersion};
+ }
  function sessionFor(key,s){const [id,mode,extra]=key.split(':');const l=known.get(id);const t=l?.tasks.find(t=>t.id===s?.taskId);if(extra!==undefined||!t||!['guided','plan','independent'].includes(mode)||!Number.isInteger(s.step)||s.step<0||s.step>t.steps.length)return null;
   let submissions;if(publicAttempts&&Object.hasOwn(s,'submissions')){
    submissions=cleanTrace(s.submissions,mode==='guided'?t.steps.length:1,s);
@@ -57698,7 +57839,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
    const historical=!submissions&&traceTask&&typeof traceStarted==='string'&&traceStarted.length<=32&&Number.isFinite(Date.parse(traceStarted))&&cleanTrace(s.submissions,mode==='guided'?traceTask.steps.length:1,{taskId:traceTask.id,started:traceStarted});
    if(!submissions&&!historical){traceBlocked.add(key);traceWarning='История первых ответов повреждена и оставлена без изменений. Новые отправки этой темы пока не записываются.';}
   }
-  return {...(submissions?{submissions}:{}),taskId:t.id,step:s.step,wrong:!!s.wrong,assisted:!!s.assisted,familiar:!!s.familiar,done:!!s.done,draft:typeof s.draft==='string'?s.draft.slice(0,200):'',answers:Array.isArray(s.answers)?s.answers.slice(0,15).map(String):[],started:typeof s.started==='string'?s.started:'',registered:!!s.registered};}
+  return {...(submissions?{submissions}:{}),...condition(t,s),taskId:t.id,step:s.step,wrong:!!s.wrong,assisted:!!s.assisted,familiar:!!s.familiar,done:!!s.done,draft:typeof s.draft==='string'?s.draft.slice(0,200):'',answers:Array.isArray(s.answers)?s.answers.slice(0,15).map(String):[],started:typeof s.started==='string'?s.started:'',registered:!!s.registered};}
  function mergeSessions(saved){const merged=Object.fromEntries(Object.entries(data.sessions).map(([key,s])=>[key,copy(s)]));for(const [key,value]of Object.entries(saved)){const incoming=sessionFor(key,value);if(!incoming)continue;const own=data.sessions[key],previous=syncedSessions[key];
   if(!own){data.sessions[key]=incoming;merged[key]=copy(incoming);continue;}
   if(!sameAttempt(own,incoming)){
@@ -57756,7 +57897,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
  function record(id){return data.records[id]||(data.records[id]={guided:[],independent:[],attempts:0});}
  function start(id,mode,fresh=false){const l=known.get(id);if(!l||!['guided','plan','independent'].includes(mode))throw Error('Unknown lesson or mode');const key=id+':'+mode,hadSession=!!data.sessions[key];const saved=persist();const old=saved?refreshSession(key):data.sessions[key];if(old&&!fresh&&(hadSession||!old.done))return old;
  const pool=mode!=='independent'?l.tasks.slice(0,-3):l.tasks.slice(-3);let t=pool.find(t=>!data.seen[t.id]);if(!t)t=pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b);
- const s={taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:!!data.seen[t.id],done:false,draft:'',answers:[],started:startedAt(),registered:false};
+ const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:!!data.seen[t.id],done:false,draft:'',answers:[],started:startedAt(),registered:false};
  data.seen[t.id]=(data.seen[t.id]||0)+1;initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  // Public result handoff: looking ahead does not open a condition. Execute
  // the choice again on click, after merging any work saved by another tab.
@@ -57776,7 +57917,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
   const t=pool.find(t=>!knownTask(t))||pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b),familiar=knownTask(t);
   const choice={kind:familiar?'familiar':'new',taskId:t.id,familiar,assisted:false};
   if(!begin)return choice;
-  const s={taskId:t.id,step:0,wrong:false,assisted:false,familiar,done:false,draft:'',answers:[],started:startedAt(),registered:false};
+  const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:false,familiar,done:false,draft:'',answers:[],started:startedAt(),registered:false};
   data.seen[t.id]=(data.seen[t.id]||0)+1;initTrace(s,key,true);data.sessions[key]=s;persist();
   return {...choice,session:s};
  }
@@ -57798,7 +57939,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
  }
  function remediate(id,taskId){const l=known.get(id),t=l?.tasks.find(t=>t.id===taskId);if(!t)throw Error('Unknown remediation task');const saved=persist();const source=saved?refreshSession(id+':independent'):data.sessions[id+':independent'];if(source?.taskId===taskId&&!source.answers.length&&!source.done&&!source.registered){source.assisted=true;}
  const key=id+':guided',old=saved?refreshSession(key):data.sessions[key];if(old?.taskId===taskId&&!old.done){persist();return old;}
- const s={taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
+ const s={...condition(t,source?.taskId===taskId?source:null),taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  return {KEY,data,record,start,noteHelp,submitTrace,independentHandoff,finish,remediate,canAdvance,creditCheckpoint,persist,get warning(){return [warning,traceWarning].filter(Boolean).join(' ');},get original(){return raw;},export(){return {kind:'mathexam-profile-start',exportedAt:new Date().toISOString(),storage:'local-browser',...snapshot(mergeSessions(latestSessions))};}};
 }
 const api={KEY,create};root.ProfileState=api;if(typeof module!=='undefined')module.exports=api;
@@ -58562,7 +58703,7 @@ function lesson(l){
  formatDisplay();
  for(const mode of ['guided','plan','independent'])document.getElementById(mode).onclick=()=>{state.start(l.id,mode,!!state.data.sessions[l.id+':'+mode]?.done);location.hash='practice/'+l.id+'/'+mode;};
 }
-function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t};}
+function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};}
 function questionInput(q,draft){
  const answerUnit=ProfileTaskFirst.unit?.(q)||q.unit;
  const unit=answerUnit?'<p class="answer-unit-label">Единица ответа: <strong id="answer-unit" data-answer-unit>'+esc(answerUnit)+'</strong></p>':'';
@@ -58924,7 +59065,7 @@ function practice(l,mode){
   if(boardSession)container.replaceChildren();
   const rememberControl=e=>{const control=e.target.closest('button,summary');if(control&&container.contains(control))controlIndex=[...container.querySelectorAll('button,summary')].indexOf(control);};
   container.addEventListener('click',rememberControl,true);
-  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
+  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{vectorForm:!boardSession&&t.conditionVersion?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;markHelp(s,mode);helpLink('model',controlIndex);return true;
   },onExplain(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;helpLink('model',controlIndex);return true;

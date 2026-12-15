@@ -99,3 +99,18 @@
 .w19 .pf .pf-main input,.w19 .pf .tools input,.w19 .pf .tools select,.w19 .pf .pf-notes textarea{min-width:0;font-family:inherit;font-size:1rem;box-sizing:border-box}
 .w19 .pf .pf-form input,.w19 .pf .tools input{width:100%;padding:10px;min-height:46px;border-radius:10px;border:1px solid #849f98}
 .w19 .pf .tools select{min-height:46px;border-radius:10px;border:1px solid #849f98;padding:8px;background:#fff}
+.w19 .pf-papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:13px}
+.w19 .pf-papers>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:13px;background:#fff;border:1px solid #b9d5cb}
+.w19 .pf-papers a{display:grid;align-content:start;padding:13px;gap:5px;text-decoration:none;color:var(--deep)}
+.w19 .pf-papers a+a{border-left:1px solid #cbded6}
+.w19 .pf-papers a:hover{background:var(--soft)}
+.w19 .pf-papers span{font-size:.94rem;color:#42615c;font-weight:480}
+.w19 .pf .pf-writing :is(select,textarea){font:inherit;box-sizing:border-box;line-height:1.45}
+.w19 .pf-writing .pf-saved{border-left:3px solid #96c7b2;padding-left:14px;margin-block:20px}
+.w19 .pf-writing button{white-space:normal;max-width:100%}
+@media print{
+ .w19 .pf-report{font-size:12pt;line-height:1.45;color:black}
+ .w19 .pf-report .pf-saved{margin:15pt 0;word-break:break-word}
+ .w19 .pf-report .pf-paper-space{min-height:110mm;border-block:1px solid #888}
+ .w19 .pf-report .pf-grade{break-inside:avoid;padding-top:12pt}
+}
