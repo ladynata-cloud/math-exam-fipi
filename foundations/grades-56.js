@@ -82,9 +82,17 @@
 
   // Only the six local lesson records and their short numeric drafts can be restored.
   let storageOK = true;
+  // Reads can still succeed after the quota has been exhausted.
+  // Keep a failed write in this tab until a later save succeeds or a
+  // different saved version of that particular lesson arrives.
+  const pending = new Map();
+  let readBlocked = false;
   function readSaved() {
+    readBlocked = false;
     try {
-      const raw = root.localStorage.getItem(key);
+      let raw;
+      try { raw = root.localStorage.getItem(key); }
+      catch (_) { readBlocked = true; storageOK = false; return null; }
       if (!raw || raw.length > 80000) return null;
       const saved = JSON.parse(raw);
       return saved && saved.version === 1 ? saved : null;
@@ -95,11 +103,14 @@
   }
   function persist(snapshot) {
     try {
+      if (readBlocked) throw Error('No readable snapshot');
       const stored = JSON.stringify(snapshot);
       root.localStorage.setItem(key, stored);
       lastSeen = JSON.parse(stored);
+      pending.clear();
       storageOK = true;
     } catch (_) {
+      pending.set(selected, signature(lastSeen, selected));
       storageOK = false;
     }
   }
@@ -183,6 +194,7 @@
   function refreshActive() {
     const current = readSaved();
     if (!current?.state || signature(current, selected) === signature(lastSeen, selected)) return false;
+    pending.delete(selected);
     state.records[selected] = engine.restore(current.state, lessons).records[selected];
     fields[selected] = readFields(current.fields?.[selected]);
     lastSeen = current;
@@ -192,7 +204,7 @@
   function act(name, value) {
     refreshNotice = '';
     const newer = refreshActive();
-    if (newer && name !== 'choose') {
+    if (newer && (name !== 'choose' || value === selected)) {
       refreshNotice = 'В другой вкладке этот урок изменился. Проверь обновлённое задание и продолжай с него.';
       return {...view(), refreshed: true};
     }
@@ -356,10 +368,15 @@
           }
         }
       } else {
+        if (pending.has(id)) {
+          if (pending.get(id) === signature(current, id)) continue;
+          pending.delete(id);
+        }
         state.records[id] = latest.records[id];
         fields[id] = readFields(current.fields?.[id]);
       }
     }
+    lastSeen = current;
   }
   function save() {
     loadOtherLessons();

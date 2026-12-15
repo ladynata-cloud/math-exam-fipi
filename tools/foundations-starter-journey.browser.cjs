@@ -366,6 +366,27 @@ async function testTwoTabs(browser, origin, width) {
     assert.match(label,/самостоятельно.*помощью подсказки/s);
     assert.equal(await action(a,'retry').count(),0);
     assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    // Put the lesson at its estimate step before both tabs render the form.
+    await a.evaluate(()=>{
+      const c=window.MathExamFoundation56;
+      c.act('choose','fraction-add');c.act('skipProbe');
+      for(const x of ['6','3','2'])c.act('micro',x);
+      c.act('next');
+    });
+    for(const page of [a,b]){
+      await page.goto(origin+'/foundations/?lesson=fraction-add#course-5-6');
+      await page.locator('#f56-lower').waitFor();
+    }
+    await a.locator('#f56-lower').fill('1/3');
+    await a.locator('#f56-upper').fill('2/3');
+    await b.locator('#f56-lessons-toggle').click();
+    await b.locator('#f56-lessons [data-lesson="fraction-add"]').click();
+    assert.equal(await b.locator('#f56-lower').inputValue(),'1/3');
+    assert.equal(await b.locator('#f56-upper').inputValue(),'2/3');
+    await b.locator('#f56-lower').fill('0');
+    await b.reload();
+    await b.locator('#f56-lower').waitFor();
+    assert.equal(await b.locator('#f56-upper').inputValue(),'2/3');
     assert.deepEqual(errors,[]);
     console.log('FOUNDATION_TWO_TABS_OK',width);
   } finally {await context.close()}

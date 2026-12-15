@@ -322,3 +322,69 @@ test('first transfer results retain their order even when the second task used h
     }
   }
 });
+
+test('readable but full storage keeps attempts and drafts in this tab across lesson changes',()=>{
+  const disk=new Map();
+  let full=false;
+  const store={get:k=>disk.get(k),set(k,value){if(full)throw Error('QuotaExceededError');disk.set(k,value)}};
+  const c=session(store).course;
+  c.act('answer','4');c.act('next');
+  const before=Array.from(disk.values());
+  full=true;
+  c.act('hint');c.act('answer','12,63');c.act('next');
+  assert.equal(c.view().storageOK,false);
+  assert.deepEqual(c.view().attempts['place-value'],['hint',null]);
+  c.act('choose','fraction-add');c.act('draft','3/8');
+  c.act('choose','place-value');
+  assert.equal(c.view().stage,'done');
+  assert.deepEqual(c.view().attempts['place-value'],['hint',null]);
+  assert.deepEqual(Array.from(disk.values()),before);
+  assert.equal(session(disk).course.view().stage,'transfer');
+  c.act('choose','fraction-add');
+  assert.equal(c.view().draft,'3/8');
+  full=false;
+  c.act('choose','place-value');
+  assert.equal(c.view().storageOK,true);
+  const again=session(disk).course;
+  assert.deepEqual(again.view().attempts['place-value'],['hint',null]);
+  assert.equal(again.act('choose','fraction-add').draft,'3/8');
+});
+
+test('an unsaved tab must not replace another tab’s completed answer',()=>{
+  const disk=new Map();
+  const a=session(disk).course;
+  a.act('answer','4');a.act('next');
+  let full=true;
+  const b=session({get:k=>disk.get(k),set(k,v){if(full)throw Error('quota');disk.set(k,v)}}).course;
+  b.act('hint');b.act('choose','fraction-add');
+  a.act('answer','12,63');a.act('next');
+  full=false;
+  b.act('choose','place-value');
+  assert.equal(b.view().stage,'done');
+  assert.deepEqual(b.view().attempts['place-value'],['independent',null]);
+  assert.deepEqual(session(disk).course.view().attempts['place-value'],['independent',null]);
+});
+
+test('reselecting the same lesson refreshes both estimated bounds before editing either one',()=>{
+  const storage=new Map(), a=session(storage).course;
+  a.act('choose','fraction-add');a.act('skipProbe');
+  for(const answer of ['6','3','2'])a.act('micro',answer);
+  a.act('next');
+  const b=session(storage).course;
+  a.act('boundsDraft',{low:'1/3',high:'2/3'});
+  const updated=b.act('choose','fraction-add');
+  assert.equal(updated.refreshed,true);
+  assert.equal(updated.corridor.low,'1/3');
+  assert.equal(updated.corridor.high,'2/3');
+  b.act('boundsDraft',{low:'0',high:updated.corridor.high});
+  assert.equal(session(storage).course.view().corridor.high,'2/3');
+});
+
+test('a transient read failure does not write an unverified snapshot over another tab',()=>{
+  const disk=new Map(), a=session(disk).course;
+  a.act('answer','4');a.act('next');
+  const b=session({get(){throw Error('denied')},set(k,v){disk.set(k,v)}}).course;
+  b.act('draft','3');
+  assert.equal(b.view().storageOK,false);
+  assert.equal(session(disk).course.view().stage,'transfer');
+});
