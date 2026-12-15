@@ -392,7 +392,12 @@
   let pinnedId = '', savedBar, pinFeedback;
   const pinKey='mathExam.publicLesson.v1';
   function openPinned() {
-    try { pinnedId=gradeIds.get(localStorage.getItem(pinKey))?.id || ''; }
+    try {
+      // Earlier catalogues generated these two year-course IDs from the sitemap.
+      const stored=localStorage.getItem(pinKey);
+      const year=/^catalog-courses-vilenkin-([56])$/.exec(stored);
+      pinnedId=(gradeIds.get(stored)||(year&&gradeIds.get('edition-v'+year[1]+'-year')))?.id || '';
+    }
     catch { pinnedId=''; }
     drawPinned();
   }

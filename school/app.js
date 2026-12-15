@@ -717,12 +717,67 @@
    else if(cmd==='choose-weak'){var g=getGroup(),weak=[];teacher.reports.filter(function(r){return r.groupId===g.id;}).forEach(function(r){weak=weak.concat(weakSkills(r.data.progress));});weak=Array.from(new Set(weak)).slice(0,30);main.querySelectorAll('input[name=skills]').forEach(function(el){el.checked=weak.includes(el.value);});if(!weak.length)throw Error('Пока нет ошибок в загруженных отчётах этой группы.');}
   }catch(err){notice.textContent=err.message;notice.scrollIntoView({block:'nearest'});}
  });
+ // Keep exam navigation on the page. For a pupil entering a book directly,
+ // the way back to the exercise or its contents comes first.
+ const workshopMenu=document.querySelector('.sidebar nav');
+ const examBar=document.querySelector('body > nav.oge-wayfinding');
+ const fromExam=(()=>{
+  try{
+   const url=new URL(document.referrer);
+   return url.origin===location.origin&&/^\/(?:trainers\/)?oge[-/]/.test(url.pathname);
+  }catch{return false;}
+ })();
+ let sectionButton;
+ if(workshopMenu&&window.self===window.top&&!boardFrame){
+  sectionButton=document.createElement('button');
+  sectionButton.type='button';sectionButton.className='workshop-sections';
+  workshopMenu.id='workshop-menu';
+  sectionButton.setAttribute('aria-controls',workshopMenu.id);
+  sectionButton.setAttribute('aria-expanded','false');
+  sectionButton.innerHTML='<span>Разделы</span><span></span>';
+  workshopMenu.before(sectionButton);
+  sectionButton.addEventListener('click',()=>{
+   sectionButton.setAttribute('aria-expanded',String(sectionButton.getAttribute('aria-expanded')!=='true'));
+  });
+  workshopMenu.parentElement.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&sectionButton.getAttribute('aria-expanded')==='true'){
+    sectionButton.setAttribute('aria-expanded','false');sectionButton.focus();
+   }
+  });
+  workshopMenu.addEventListener('click',e=>{
+   if(e.target.closest('a')&&sectionButton.getAttribute('aria-expanded')==='true'){
+    sectionButton.setAttribute('aria-expanded','false');sectionButton.focus();
+   }
+  });
+ }
+ function markSection(page){
+  const group=page==='book'||page==='print'?'books':page==='lesson'?(editionShelf.skill?'books':'map'):
+   /^(?:course|v[56]-unit|m9-unit|m9-check)$/.test(page)?'courses':page;
+  let title='';
+  document.querySelectorAll('[data-nav]').forEach(a=>{
+   const current=a.dataset.nav===group;
+   a.classList.toggle('active',current);
+   if(current){a.setAttribute('aria-current','location');title=a.textContent;}
+   else a.removeAttribute('aria-current');
+  });
+  if(!sectionButton)return;
+  sectionButton.lastElementChild.textContent=title||'Мастерская';
+  sectionButton.setAttribute('aria-expanded','false');
+  if(examBar&&!fromExam){
+   const layout=workshopMenu.closest('.layout');
+   if(!layout)return;
+   if(page==='home'){
+    const first=document.querySelector('body > .skip');
+    if(first&&examBar.nextElementSibling!==first)first.before(examBar);
+   }else if(layout.nextElementSibling!==examBar)layout.after(examBar);
+  }
+ }
  function render(){
   main.removeAttribute('data-m9-lesson');
   if(V5Q)V5Q.destroyModel();
   var hash=location.hash.slice(1)||'home',parts=hash.split('/');
   if(V5Q&&V5Q.memoryOnly&&document.body.hasAttribute('data-vilenkin5-board')){if(!V5Q.validRoute('#'+hash)){history.replaceState(null,'',location.pathname+location.search+'#course/vilenkin5');hash='course/vilenkin5';parts=hash.split('/');}if(parts[0]!=='lesson'){state=S.blank();session=null;returns=[];}}
-  document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('active',a.dataset.nav===parts[0]||(parts[0]==='lesson'&&a.dataset.nav==='map'));});
+  markSection(parts[0]);
   if(!['book','lesson'].includes(parts[0]))editionShelf.skill=null;
   if(parts[0]==='lesson'){if(!C.byId[parts[1]]){location.hash='#map';return;}if(!session||session.id!==parts[1]){if(returns.length&&hasVilenkinSession())returns=[];return begin(parts[1],'learn',{resume:true});}lesson();}
   else if(parts[0]==='m9-check'){enterBoardFrame();if(C.byId[parts[1]])begin(parts[1],'check');else location.hash='#courses';}

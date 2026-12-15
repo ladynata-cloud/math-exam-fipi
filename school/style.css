@@ -89,3 +89,14 @@ body:has(#model [data-model-inquiry]) #maxexam-public-assistant{display:block;po
 #book-list .card h2{font-size:1.1rem;line-height:1.38}
 #book-list .card>.button,#book-list .card>.row{margin-top:auto}
 @media(max-width:550px){.book-filters label,.section-search input{flex-basis:100%;flex-grow:1}.book-filters label:first-child{flex-basis:100%}}
+.workshop-sections{display:none}
+@media(max-width:680px){
+ .sidebar:has(.workshop-sections){padding:3px 15px;background:#fff}
+ .sidebar .workshop-sections{display:flex;justify-content:space-between;width:100%;padding:6px 0;border:0;background:#fff;color:var(--dark);font-size:15px}
+ .workshop-sections span:first-child{display:flex;align-items:center;gap:10px}
+ .workshop-sections span:first-child:before{content:"";width:16px;height:2px;background:currentColor;box-shadow:0 5px,0 -5px}
+ .workshop-sections span:last-child{color:var(--muted);font-size:14px;font-weight:500}
+ .workshop-sections[aria-expanded=false]+nav{display:none}
+ .workshop-sections[aria-expanded=true]+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));overflow:visible;gap:4px;padding:6px 0 12px}
+ .workshop-sections+nav a{display:flex;align-items:center;min-height:44px;white-space:normal;font-size:15px;line-height:1.35}
+}

@@ -141,6 +141,8 @@
     ['edition-merz8','Мерзляк 8 · 24 параграфа алгебры','/school/index.html#book/source-64','Учебники',[]],
     ['edition-t7','Тюрин · оглавление для 7–9 классов','/school/index.html#book/source-113','Учебники',[]],
     ['edition-t10','Тюрин · оглавление для 10–11 классов','/school/index.html#book/source-114','Учебники',[]],
+    ['edition-v5-year','Виленкин 5 · обе части','/courses/vilenkin-5/','Учебники',[]],
+    ['edition-v6-year','Виленкин 6 · обе части','/courses/vilenkin-6/','Учебники',[]],
     ['edition-v5-pack','Виленкин 5 · 53 яблока','/courses/vilenkin-5/#packing','Учебники',[]],
     ['edition-v6-price','Виленкин 6 · два изменения цены','/courses/vilenkin-6/#percent','Учебники',[]],
     ['courses', 'Курсы по учебникам и темам', '/courses/', 'Навигация', ['учебники', 'курсы']],
@@ -267,7 +269,7 @@
     ['prime-factors', 'Простые множители и таблица простых чисел', '/courses/vilenkin-6-part-1/textbook.html#unit/6', 'Основы', ['простые числа', 'разложение на простые множители', 'таблица простых чисел']],
     ['vilenkin5', 'Виленкин: 5 класс', '/school/index.html?course=vilenkin5#course/vilenkin5', 'Учебники', ['виленкин 5', 'пятый класс']],
     ['vilenkin5-part1', 'Виленкин: 5 класс, часть 1', '/courses/vilenkin-5-part-1/', 'Учебники', ['виленкин 5', 'первая часть']],
-    ['vilenkin6-topics', 'Виленкин 6: прежний курс по темам', '/school/index.html?course=vilenkin6#course/vilenkin6', 'Учебники', ['виленкин 6', 'темы', 'обзор']],
+    ['vilenkin6-topics', 'Виленкин 6 · 194 занятия по обеим частям', '/school/index.html?course=vilenkin6#course/vilenkin6', 'Учебники', ['виленкин 6', 'темы', 'обзор']],
     ['makarychev7', 'Макарычев: алгебра 7 класса', '/school/makarychev7/', 'Учебники', ['макарычев 7', 'алгебра']],
     ['makarychev8', 'Макарычев: алгебра 8 класса', '/school/makarychev8/', 'Учебники', ['макарычев 8', 'алгебра']],
     ['makarychev9', 'Макарычев: алгебра 9 класса', '/school/index.html?course=makarychev9#course/makarychev9', 'Учебники', ['макарычев 9', 'алгебра']],
@@ -335,8 +337,6 @@
     ['similarity', 'Признаки подобия треугольников', '/geometry-course/atlas/similarity-signs.html', 'Геометрия', ['подобие треугольников']],
     ['pythagoras', 'Теорема Пифагора', '/geometry-course/atlas/pythagoras.html', 'Геометрия', ['теорема пифагора', 'катет', 'гипотенуза']],
     // BEGIN public lesson index
-    ["catalog-courses-vilenkin-5","Математика по Виленкину, 5 класс — курс по двум частям","/courses/vilenkin-5/","Учебники",[]],
-    ["catalog-courses-vilenkin-6","Математика по Виленкину, 6 класс — курс по двум частям","/courses/vilenkin-6/","Учебники",[]],
     ["catalog-geometry-course-trainers-ch1-p3-t2-fold-imprint","Перегибание и отпечаток · лаборатория приёма","/geometry-course/trainers/ch1-p3-t2-fold-imprint.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch1-p6-t2-angle-problems","Задачи на смежные и вертикальные углы · генератор","/geometry-course/trainers/ch1-p6-t2-angle-problems.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch1-p6-t3-two-perpendiculars","Два перпендикуляра к одной прямой · перегибание и доказательство от противного","/geometry-course/trainers/ch1-p6-t3-two-perpendiculars.html","Геометрия",["геометрия","Атанасян"]],
@@ -1557,6 +1557,9 @@
         return done(result('textbook','В курсе Муравина выберите тему из первых 18 пунктов. Упражнения сгруппированы по темам.', ['muravin','edition-list'], state));
       if (/указатель изданий|учебники по авторам|мордкович|рубин[ау]?(?:$|[^а-я])|колмогоров|колягин/.test(text)&&!/алимов/.test(text))
         return done(result('textbook','Найдите автора и год издания. В указателе можно выбрать упражнения по теме класса и работы для печати.', ['edition-list','courses'], state));
+      if (/виленкин/.test(text) && (grade===5||grade===6) &&
+          /част[ьи]\s*(?:№\s*)?2(?!\d)|(?:втор[а-я]*|2(?:-?я)?|об[аеихм]+|дв[еу])\s+част|за весь год|годов[а-я]+ курс/.test(text))
+        return done(result('textbook','В оглавлении годового курса выберите тему из нужной части учебника.',grade===5?['edition-v5-year','vilenkin5']:['edition-v6-year','vilenkin6-topics'],state));
       if (/виленкин/.test(text) && (grade===5||grade===null) && /53\s*яблок/.test(text))
         return done(result('textbook','Откройте задачу на деление с остатком и проверьте, что означает остаток.', ['edition-v5-pack','vilenkin5'], state));
       if (/виленкин/.test(text) && (grade===6||grade===null) && /два изменени|дважды|последоват[а-я]* изменени/.test(text) && /процент|цен/.test(text))
@@ -1627,7 +1630,7 @@
     if (/виленкин/.test(text)) {
       if (grade === 5) return done(result('textbook', 'Выберите тему курса Виленкина для 5 класса или откройте первую часть учебника.', /част[ьи]\s*1(?!\d)|перв[а-я]{1,3}\s+част/.test(text) ? ['vilenkin5-part1', 'vilenkin5'] : ['vilenkin5', 'vilenkin5-part1'], state));
       if (grade === 6 && primeRequest) return done(primeFactors(state));
-      if (grade === 6) return done(result('textbook', 'В обновлённой первой части Виленкина 6 класса есть выбранные задания учебника, решения по шагам и таблица простых чисел в справке к теме. Прежний курс по темам доступен отдельно. Наличие темы не означает, что разобран каждый номер учебника.', ['vilenkin6-textbook', 'vilenkin6-topics'], state));
+      if (grade === 6) return done(result('textbook', 'В обновлённой первой части Виленкина 6 класса есть выбранные задания учебника, решения по шагам и таблица простых чисел в справке к теме. Весь годовой курс доступен по второй ссылке. Наличие темы не означает, что разобран каждый номер учебника.', ['vilenkin6-textbook', 'vilenkin6-topics'], state));
       if (grade !== null) return done(result('textbook', 'Для этого класса начните с каталога школьных курсов и проверьте автора и издание.', ['school', 'courses'], state));
       var primeSuffix = primeRequest ? ': таблица простых чисел' : '';
       return done(result('clarify', 'По Виленкину нужен 5 или 6 класс?', ['vilenkin5', 'vilenkin6-textbook'], state,

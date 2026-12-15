@@ -26,6 +26,14 @@ async function load(page){
     }
     for(const target of ['/school/nelin/','/trainers/muravin7/','/school/index.html#book/source-78','/school/index.html#book/source-113','/trainers/merzlyak9-2014/','/school/m9-exercises/','/courses/vilenkin-5/','/courses/vilenkin-6/','/school/peterson6/textbook/','/geometry-course/ichenskaya-7-works/'])assert(hrefs.includes(target),target);
     await nojs.close();
+    for(const g of [5,6]){
+      const saved=await browser.newPage();await load(saved);
+      await saved.addInitScript(g=>localStorage.setItem('mathExam.publicLesson.v1','catalog-courses-vilenkin-'+g),g);
+      await saved.goto(origin+'/courses/');
+      await saved.locator('.mx-pinned a[href="/courses/vilenkin-'+g+'/"]').first().waitFor();
+      assert.equal(await saved.evaluate(()=>localStorage.getItem('mathExam.publicLesson.v1')),'catalog-courses-vilenkin-'+g);
+      await saved.close();
+    }
     const errors=[];
     for(const width of [320,390,768,1280]){
       const page=await browser.newPage({viewport:{width,height:800}});
@@ -37,6 +45,7 @@ async function load(page){
       await grade.first().waitFor();await check();
       for(const g of ['5','6','7','8','9','10–11']){
         const choice=grade.filter({hasText:new RegExp('^'+g+'$')});await choice.click();
+        if(g==='5'||g==='6')assert(await page.locator('#mx-grade-resources a[href="/courses/vilenkin-'+g+'/"]').isVisible());
         const found=await page.locator('.course-group:visible').evaluateAll(els=>els.map(el=>el.dataset.grades));
         assert(found.length>=3&&found.every(s=>s.split(' ').includes(g)),g);
         await check();
@@ -54,6 +63,18 @@ async function load(page){
       assert.equal(await page.locator('.mx-choice[aria-pressed=true]').textContent(),'8');
       await page.locator('.book-tools a[href$="#books"]').click();
       const field=page.locator('#book-search');await field.waitFor();await check();
+      assert(await page.locator('body > .layout + nav.oge-wayfinding').isVisible());
+      const toggle=page.locator('.workshop-sections');
+      if(width<681){
+        assert(await toggle.isVisible());
+        await toggle.press('Enter');
+        const here=page.locator('#workshop-menu [aria-current=location]');
+        assert.equal(await here.textContent(),'По учебнику');
+        assert(await here.isVisible());
+        await check();await here.press('Escape');
+        assert(await toggle.evaluate(b=>b===document.activeElement));
+        assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+      }else assert(await page.locator('#workshop-menu').isVisible());
       await field.fill('Рубин 8 класс');
       const card=page.locator('#book-list article');assert.equal(await card.count(),1);
       assert.equal(await card.getAttribute('data-edition'),'source-74');

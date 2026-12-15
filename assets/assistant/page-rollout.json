@@ -2260,7 +2260,7 @@
       "beforeSha256": "c503ed05ddf297be4e28e4351d0b879340dd0a608eb401c7b41b0c993289b6c6",
       "afterSha256": "c16d2a6f2be9a6e59e6748b2c7958d36806f11b43f0412bbda4d7271526089e3",
       "placement": "before-head-close",
-      "sourceSha": "8c3c351324f58b734e47e34227026aaf179fda35"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -2272,13 +2272,13 @@
       "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
       "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
       "placement": "before-head-close",
-      "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
       "afterSha256": "bb495a6c4063a35ab863ef8424fde1b71eda1f74a865ff4cb2e80c06c1b52ffc",
       "placement": "before-head-close",
-      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -2299,13 +2299,13 @@
       "beforeSha256": "ff9f04c176473421fefdce8bc3dd0a9598db03dae29e50b7379c7b0e67c76290",
       "afterSha256": "13945128362c7569016dc88d66d029428abbd0916ef1e2d33d785d0d071d6af5",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson5/index.html": {
       "beforeSha256": "ec622195f0e3ef3b9e50f5ab73346e9f9edb029a9fb3f975a9b1c133500d809a",
       "afterSha256": "4b887fe4316087c7d7330de9ef42c9fbba8823a1adaf2f1c85886a3057603693",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -2331,7 +2331,7 @@
       "beforeSha256": "8eb8f569156645a8acb85dac07f15e486cbe95b111378d24c80a4bf4455665f0",
       "afterSha256": "cd64bb706072999768f7a7109813810a851c344f53c667093bd633d5371d3507",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "stereo-course/index.html": {
       "beforeSha256": "711cd94eb793d5a213e7112106cb80b50b216623c6d959d99559364a7ec26ed2",
@@ -3427,7 +3427,7 @@
       "placement": "before-head-close",
       "beforeSha256": "fd18b4fd8eb4e1a5ae0db5050f1cff9788e7b3b69b59e0901f4878a098832647",
       "afterSha256": "cdd8aa42c70be60d1b8d4a010f1b3c799aee5f03b779d3a53a81b35d0fabe233",
-      "sourceSha": "2a0a4813b45e9eb394cf5d82d4624ba4b3753440"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "trainers/college-stereometry/solids-of-revolution/index.html": {
       "beforeSha256": "a4b705e0ac4510b8307fd1d1ce3c1977bcb705aff26ac5a64adb4e219f28a97b",
@@ -3445,7 +3445,7 @@
       "beforeSha256": "1e143f7e2a947347994447f4ee5aaff4e6a482fffe174bd30dc277abf362b1ef",
       "afterSha256": "433ed59908f3e9fcc65b7f72b0a7fb4721be7777ee16e1ff9849dd2f19bd985f",
       "placement": "before-head-close",
-      "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "trainers/college-vectors/index.html": {
       "beforeSha256": "cf876879781b1e052368e8d030dfe414a171c37129fecc1ba3462565ad00b312",
