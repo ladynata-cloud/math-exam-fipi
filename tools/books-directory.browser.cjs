@@ -75,6 +75,14 @@ async function load(page){
         assert(await toggle.evaluate(b=>b===document.activeElement));
         assert.equal(await toggle.getAttribute('aria-expanded'),'false');
       }else assert(await page.locator('#workshop-menu').isVisible());
+      await field.fill('Петерсон 6');
+      assert.equal(await page.locator('#book-list article a').first().getAttribute('href'),'peterson6/');
+      for(const [query,href] of [['Макарычев 8 2024','makarychev8/'],['Атанасян 7 класс','../geometry-course/index.html'],['Погорелов','../geometry-pogorelov/'],['Иченская','../geometry-course/ichenskaya-7-works/']]){
+        await field.fill(query);
+        assert.equal(await page.locator('#other-courses a').count(),1);
+        assert.equal(await page.locator('#other-courses a').getAttribute('href'),href);
+        assert(await page.locator('#book-empty').isHidden());
+      }
       await field.fill('Рубин 8 класс');
       const card=page.locator('#book-list article');assert.equal(await card.count(),1);
       assert.equal(await card.getAttribute('data-edition'),'source-74');

@@ -100,3 +100,6 @@ body:has(#model [data-model-inquiry]) #maxexam-public-assistant{display:block;po
  .workshop-sections[aria-expanded=true]+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));overflow:visible;gap:4px;padding:6px 0 12px}
  .workshop-sections+nav a{display:flex;align-items:center;min-height:44px;white-space:normal;font-size:15px;line-height:1.35}
 }
+#other-courses{margin-block:1rem}
+#other-courses h2{font-size:1.05rem;margin-bottom:4px}
+#other-courses a{display:inline-flex;align-items:center;min-height:44px}

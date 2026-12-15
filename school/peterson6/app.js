@@ -35,6 +35,9 @@
   const HELP_KEY = KEY + '.help';
   const taskHelp=!boardSession&&(window.self===window.top||new URLSearchParams(location.search).get('cabinet')==='peterson-helper')
   ? window.PetersonTaskHelp?.mount({getTask:assistantTask}) : null;
+  if(taskHelp&&new URLSearchParams(location.search).get('cabinet')==='peterson-helper'){
+    document.body.classList.add('peterson-cabinet-help');
+  }
   function assistantTask(){
  if(!active||active.checking||boardSession)return null;
  const selected=active,t=selected.task,s=ts(t.id);

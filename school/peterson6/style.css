@@ -29,7 +29,8 @@ body:has(main details.inquiry-model[open],main details.first-errors[open],main .
 .topic-search input{width:min(100%,25rem);font-weight:400}
 .lesson-card[hidden],section[data-topic-part][hidden]{display:none}
 
-/* No hints are available in the catalogue, results or independent check.
-   Keep the launcher away from the search field and saved work. */
-body .peterson-help:has(> .peterson-help-panel[hidden] .peterson-help-actions button:disabled){display:none}
+/* Outside an exercise the helper explains how to start. Keep it in flow
+   below the catalogue so it cannot cover search or saved work. An explicit
+   cabinet entry keeps the usual launcher in the frame. */
+body:not(.peterson-cabinet-help) .peterson-help:has(> .peterson-help-panel[hidden] .peterson-help-actions button:disabled){position:static;margin:16px auto}
 html:has(.peterson-help-ready){scroll-padding-block-end:88px}

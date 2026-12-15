@@ -315,6 +315,16 @@
   if(editionShelf.kind==='print'&&!printTopics(b).length)return false;
   return query.every(q=>/^(?:[5-9]|10|11)$/.test(q)?grades.includes(+q):/^класс[а-я]*$/.test(q)||name.includes(q));
  }
+ // These courses have their own contents outside the edition index.
+ // Include them in search without treating them as indexed print editions.
+ const otherCourses=[
+  {title:'Макарычев 8 · 2024',grade:8,edition:'Алгебра',publicPath:'makarychev8/'},
+  {title:'Атанасян 7–9',edition:'Геометрия планиметрия',publicPath:'../geometry-course/index.html'},
+  {title:'Мерзляк 7–9',edition:'Геометрия планиметрия',publicPath:'../geometry-merzlyak/'},
+  {title:'Погорелов 7–9',edition:'Геометрия планиметрия',publicPath:'../geometry-pogorelov/'},
+  {title:'Иченская 7',grade:7,edition:'Геометрия планиметрия самостоятельные работы',publicPath:'../geometry-course/ichenskaya-7-works/'},
+  {title:'Атанасян 10–11',edition:'Геометрия стереометрия',publicPath:'../stereo-course/index.html'}
+ ];
  function bookCard(b){
   const mapped=b.publicPath||b.verifiedSource||b.course;
   let status=mapped?b.status:'Практика по темам класса';
@@ -322,7 +332,9 @@
   if(b.publicPath)go='<p>'+esc(b.note)+'</p><a class="button quiet" href="'+esc(b.publicPath)+'">Открыть курс</a>';
   if(b.id==='peterson'){
    status='5 и 6 классы · 2019';
-   go='<div class="row"><a class="button quiet" href="peterson5/">5 класс</a><a class="button quiet" href="peterson6/">6 класс</a></div>';
+   const selected=editionShelf.grade||words(bookFilter).find(q=>q==='5'||q==='6');
+   const choices=selected==='6'?[6,5]:[5,6];
+   go='<div class="row">'+choices.map(g=>'<a class="button quiet" href="peterson'+g+'/">'+g+' класс</a>').join('')+'</div>';
   }
   if(b.id==='makarychev7-2024'){
    status='46 тем · 2024';
@@ -334,9 +346,16 @@
   const query=words(bookFilter);
   const direct=b=>!!(b.verifiedSource||b.publicPath||b.course||b.id==='peterson');
   const list=C.books.filter(b=>bookHit(b,query)).sort((a,b)=>Number(direct(b))-Number(direct(a))||gradesOf(a)[0]-gradesOf(b)[0]);
-  document.getElementById('book-count').textContent='Показано '+list.length+' из '+C.books.length;
-  document.getElementById('book-list').innerHTML=list.map(bookCard).join('');
-  document.getElementById('book-empty').hidden=!!list.length;
+  const separate=editionShelf.kind==='print'?[]:otherCourses.filter(b=>bookHit(b,query));
+  const extra=document.getElementById('other-courses'),cards=document.getElementById('book-list');
+  const filtered=query.length||editionShelf.grade||editionShelf.kind;
+  document.getElementById('book-count').textContent='Издания в указателе · '+list.length+' из '+C.books.length+
+    (separate.length?' · Отдельные курсы · '+separate.length:'');
+  extra.hidden=!separate.length;
+  extra.innerHTML=separate.length?'<h2>Отдельные курсы</h2><div class="row">'+separate.map(c=>'<a href="'+esc(c.publicPath)+'">'+esc(c.title)+'</a>').join('')+'</div>':'';
+  if(filtered)cards.before(extra);else cards.after(extra);
+  cards.innerHTML=list.map(bookCard).join('');
+  document.getElementById('book-empty').hidden=!!(list.length||separate.length);
  }
  function books(){
   const options=(pairs,current)=>pairs.map(([v,t])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+t+'</option>').join('');
@@ -347,7 +366,7 @@
    '<label>Материалы<select id="book-kind">'+options([['','Все материалы'],['practice','Курс или оглавление'],['print','Работы для печати']],editionShelf.kind)+'</select></label>'+
    '<button type="button" class="quiet" data-reset-books>Сбросить</button></div>'+
    '<p class="tiny" id="book-count" role="status"></p><p id="book-empty" hidden>В указателе нет такого сочетания. Убери год или выбери все классы. Можно также открыть <a href="../courses/">каталог курсов</a>.</p>'+
-   '<div id="book-list" class="grid"></div><section class="panel section"><h2>Другие курсы</h2><div class="row"><a href="makarychev8/">Макарычев 8 · 2024</a><a href="../geometry-course/index.html">Атанасян 7–9</a><a href="../geometry-merzlyak/">Мерзляк 7–9</a><a href="../geometry-pogorelov/">Погорелов 7–9</a><a href="../stereo-course/index.html">Атанасян 10–11</a></div></section>';
+   '<div id="book-list" class="grid"></div><section class="panel section" id="other-courses" hidden></section>';
   refreshBooks();
  }
  function filterSections(){
