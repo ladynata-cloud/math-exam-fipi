@@ -104,34 +104,67 @@ function list(xs,hide=false){
 }
 function bar(n,d){return `<div class="tinybar" aria-hidden="true"><span style="width:${100*n/d}%"></span></div>`;}
 function paintNav(tab){
+ $('#courseMenu')?.setAttribute('aria-expanded','false');
  document.querySelectorAll('header nav a').forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- $('#meter').textContent=room?'Записи занятия':all.some(due)?'Пора повторить':'Мои результаты';
+ const meter=$('#meter'),repeat=all.some(due);
+ meter.textContent=room?'Записи занятия':repeat?'Пора повторить':'Мои результаты';
+ if(!room){
+  meter.dataset.label=repeat?'Повторить':'Итоги';
+  meter.setAttribute('aria-label',meter.textContent);
+ }
+}
+// Small illustrations of the three existing routes. The large figure below
+// uses the lesson renderer, including its keyboard and room controls.
+function trackIcon(key){
+ const paths={
+  vectors:'<path d="M10 53 32 14H86L64 53Z" fill="#c2eade" stroke-dasharray="4 4"/><path d="M10 53H64L86 14M57 49 64 53 57 57M79 18 86 14 86 22"/><path d="M10 53 86 14M75 13 86 14 81 23" stroke="#ba4c23" stroke-width="3"/>',
+  coordinates:'<path d="M10 56 37 37H88M37 37V5M33 11 37 5 41 11M81 33 88 37 81 41M12 49 10 56 18 56"/><path d="M22 48H60V20H22Z" fill="#c2eade" stroke="none"/><path d="M37 9H75L60 20H22ZM22 48V20M22 48H60L75 37M60 20V48M75 9V37" stroke-dasharray="4 4"/><path d="M37 37 60 20" stroke="#ba4c23"/><circle cx="60" cy="20" r="4" fill="#ba4c23" stroke="none"/>',
+  methods:'<path d="M7 44 41 32 88 44M41 32 45 4" stroke-dasharray="4 4"/><path d="M7 44 45 4 88 44 54 59ZM45 4 54 59"/><path d="M26 24 43 18 66.5 24 49.5 31.5Z" fill="#88d5be" stroke="none"/><path d="M26 24 43 18 66.5 24" stroke-dasharray="3 4"/><path d="M26 24 49.5 31.5 66.5 24" stroke="#ba4c23" stroke-width="3"/>'
+ };
+ return '<svg aria-hidden="true" class="track-icon" width="96" height="64" viewBox="0 0 96 64" fill="none" stroke="#096d63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+paths[key]+'</svg>';
 }
 function menu(){
  const last=read('last'),x=items.get(last?.[0]);
  const resume=skills&&skills.resume();
- const cta=resume?nav(resume.href,resume.label+' →','btn primary'):x?nav(route(x,last[1]),'Продолжить занятие →','btn primary'):nav('v1','Начать с векторов →','btn primary');
- main.innerHTML=`<div class="hero"><div class="intro"><p class="kicker">ЕГЭ · Профиль · №14</p>
- <h1>${skills?'Школа стереометрии':'Векторы и координаты в пространстве'}</h1><p class="lead">Вращай модель, отмечай точки и проверяй каждый шаг. Один и тот же чертёж можно прочитать на языке геометрии, векторов и координат.</p>
- <div class="actions">${cta}${skills?nav('skills','Карта навыков'):nav('bank','Задачи ЕГЭ')}</div>
- ${x?`<p class="mini">Последнее занятие · ${notation(x.title)}</p>`:''}</div>
- <div class="home3d"><p class="kicker">Попробуй на модели</p><h3>Отложи от точки D вектор, равный ${rich("[[AB]]")}</h3>
- <div class="model" id="model"></div><div id="preview" aria-live="polite">Выбери на чертеже конец искомого вектора.</div></div></div>
- <h2 class="section">Как будешь заниматься?</h2>
- <div class="tilegrid">${Object.entries(tracks).slice(0,3).map(([k,[xs,t,sub]],i)=>{
+ const cta=resume?nav(resume.href,resume.label+' →','btn primary'):x?nav(route(x,last[1]),'Продолжить занятие →','btn primary'):nav('v1','К первому уроку →','btn');
+ main.innerHTML=`<div class="hero">
+ <div class="intro"><p class="kicker">Профильный ЕГЭ · Задание №14</p>
+ <h1>Школа стереометрии</h1>
+ <p class="lead">Отложи от точки <b>D</b> вектор, равный ${rich("[[AB]]")}.</p>
+ <p class="invitation" id="pick-end">Нажми на вершину, где окажется конец вектора.</p></div>
+ <div class="home3d"><div class="model" id="model"></div>
+ <div class="orbit"><span>Фигуру можно вращать</span>${btn('reset','Исходный вид','quiet')}</div></div>
+ <div class="next-lesson"><div id="preview" role="status" aria-live="polite"></div>
+ <div class="actions">${cta}${nav('bank','Задачи ЕГЭ','')}</div>
+ ${x?`<p class="mini">${notation(resume?.title||x.title)}</p>`:''}</div></div>
+ <h2 class="section">Разделы курса</h2>
+ <div class="tilegrid">${Object.entries(tracks).slice(0,3).map(([k,[xs,t,sub]])=>{
   const n=xs.filter(x=>state(x.id,'learn').done).length;
-  return `<a class="track" href="#${k}"><span class="num">0${i+1}　/　${xs.length} ${k==='methods'?'мастерских':'уроков'}</span>
-   <h3>${t}</h3><p>${sub}</p>${bar(n,xs.length)}<strong>${n?'Разобрано '+n+' из '+xs.length:'К занятиям'} →</strong></a>`;
+  return `<a class="track" href="#${k}"><div class="row">${trackIcon(k)}<span class="num">${xs.length} ${k==='methods'?'мастерских':'уроков'}</span></div>
+   <h3>${t}</h3><p>${sub}</p>${n?bar(n,xs.length):''}<strong>${n?'Разобрано '+n+' из '+xs.length:'К занятиям'} →</strong></a>`;
  }).join('')}</div>
- <div class="card row" style="margin-top:17px"><div><h2>Задачи прошлых лет</h2><p>В банке ${bank.length} задача с доказательством и вычислением. В каждой можно сравнить два или три решения.</p></div><div class="actions">${nav('bank','Открыть банк','btn primary')+btn('random','Случайная задача')}</div></div>
- <p class="mini">Выбирай любой раздел. ${room?'В комнате ведётся отдельная общая запись.':'Черновики и результаты сохраняются в этом браузере.'} Развёрнутое доказательство проверяет учитель.</p>`;
+ <div class="card row bank-link"><div><h2>Задачи прошлых лет</h2><p>В банке ${bank.length} задача с доказательством и вычислением. В каждой можно сравнить два или три решения.</p></div><div class="actions">${nav('bank','Открыть банк','btn primary')+btn('random','Случайная задача')}</div></div>
+ <p class="mini">${room?'В комнате ведётся отдельная общая запись.':'Черновики и результаты сохраняются в этом браузере.'} Развёрнутое доказательство проверяет учитель.</p>`;
  homePoint=k=>{
   homeSelection=k;
   const right=k==='C';
   plot.update({selected:right?[]:[k],mark:{arrows:right?[['D','C']]:[]}});
-  $('#preview').innerHTML=right?'<b>Верно, это точка C.</b> Векторы '+rich("[[DC]] и [[AB]]")+' сонаправлены и имеют одинаковую длину. '+nav('v1','Найти координаты →',''):k==='D'?'Точка D — начало искомого вектора. Выбери его конец.':k.includes('₁')?'Искомый вектор параллелен прямой AB. Какая вершина основания ABCD подходит?':'Вспомни про противоположные стороны прямоугольника. Направление и длина должны сохраниться.';
+  const message=right?'<b>Верно!</b> '+rich("[[DC]] и [[AB]]")+' сонаправлены и равны по длине.':
+   k==='D'?'Точка D уже отмечена. Это начало стрелки. Найди её конец.':
+   k.includes('₁')?'Из D в '+k+' стрелка идёт вверх. Посмотри на '+rich("[[AB]]")+', меняется ли высота?':
+   k==='B'?'DB — диагональ основания. Ищи ребро из D, параллельное AB.':
+   'DA и AB — соседние рёбра прямоугольника. Сравни их направления.';
+  const feedback=$('#preview');
+  feedback.className=right?'good':'notice';
+  feedback.innerHTML=message+(right&&x?' '+nav('v1','Найти координаты →',''):'');
+  if(!x){
+   const link=$('.next-lesson .btn');
+   link.textContent=right?'Найти координаты →':'К первому уроку →';
+   link.classList.toggle('primary',right);
+  }
  };
- plot=MEScene.mount($('#model'),V[0].scene,{interactive:true,onPoint:homePoint});
+ plot=MEScene.mount($('#model'),{...V[0].scene,axes:false},{interactive:true,origin:'D',onPoint:homePoint});
+ $('#model svg').setAttribute('aria-describedby','pick-end');
 }
 function section(which){
  const [xs,t,s]=tracks[which];
@@ -161,7 +194,10 @@ function randomTask(xs){
 
 function sceneFrame(){
  return `<div class="diagram"><div class="model" id="model"></div><div class="model-tools">
- ${btn('top','Сверху')+btn('reset','Исходный вид')+btn('minus','−','','aria-label="Уменьшить чертёж"')+btn('plus','+','','aria-label="Увеличить чертёж"')}</div></div>
+ ${btn('top','Сверху')}
+ <button type="button" data-act="reset" title="Исходный вид" aria-label="Исходный вид"><span>Исходный вид</span>
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4V10H9M3 10A9 9 0 1 1 5 18"/></svg></button>
+ ${btn('minus','−','','aria-label="Уменьшить чертёж"')+btn('plus','+','','aria-label="Увеличить чертёж"')}</div></div>
  <p class="scenehelp">Поворачивай фигуру мышью, пальцем или клавишами со стрелками.</p>`;
 }
 const marks=(x,i)=>x.steps.slice(0,i).reduce((m,s)=>{
@@ -195,7 +231,26 @@ function diagnoseSolo(x,value){
  if(MEMath.eq(value,target*target))return 'Твоё число совпадает с квадратом ответа. Проверь, что обозначает последняя вычисленная величина.';
  if(/объём/i.test(x.final.q)&&MEMath.eq(value,3*target))return 'Проверь, к какому телу относится формула площади основания, умноженной на высоту. Как изменится объём у пирамиды?';
  if(/площадь/i.test(x.final.q)&&MEMath.eq(value,2*target))return 'Получилось вдвое больше. Проверь коэффициент в формуле площади и количество частей сечения.';
- return 'Сверь, какую величину требует пункт б). '+x.steps[0].hint;
+ return x.soloHints?.check||x.final.hint||x.steps.at(-1).hint;
+}
+// The existing room snapshot carries the feedback heading. Rebuild the same
+// highlights from the public problem on either screen without transmitting a model.
+const cueTitles={proof:'Подсказка к а)',calculation:'Подсказка к б)'};
+function soloCue(heading){
+ if(mode!=='solo'||!lesson.soloHints||record.solution)return;
+ const part=Object.keys(cueTitles).find(k=>cueTitles[k]===heading);
+ const cue=lesson.soloHints[part];
+ plot?.update({focus:cue?.focus||[]});
+ const caption=$('#modelCue');
+ if(!caption)return;
+ caption.hidden=!cue;
+ caption.innerHTML=cue?rich(cue.text)+btn('back-to-answer','К ответу ↓','quiet'):'';
+}
+function hintButtons(){
+ if(record.solution)return '';
+ if(mode==='solo'&&lesson.soloHints)
+  return btn('proof-hint',cueTitles.proof,'quiet')+btn('hint',cueTitles.calculation,'quiet');
+ return btn('hint','Подсказка','quiet');
 }
 function current(){
  return mode==='learn'?lesson.steps[viewStep]:mode==='solo'?lesson.final:lesson[mode];
@@ -208,17 +263,16 @@ function openLesson(x){
  const caption=guided?x.title:mode==='solo'?x.title:mode==='transfer'?'Самостоятельная задача':'Повторение';
  const model=t.scene;
  const keys=tabs.map(([key,text])=>`<a class="btn" href="#${route(x,key)}" ${key===mode?'aria-current="page"':''}>${text}</a>`).join('');
- main.innerHTML=`<div class="row crumb">${nav(g,'← '+tracks[g][1],'')}<span class="muted">${isBank?'Задача':'Тема'} ${xs.indexOf(x)+1} из ${xs.length}</span></div>
- <h1 class="lessonTitle">${notation(caption)}</h1><div class="tabs">${keys}</div>
- <div class="learn"><article class="card paper"><p class="kicker">${isBank?'ЕГЭ · Задание №14':guided?'Исследуй фигуру':'Попробуй без помощи'}</p>
+ main.innerHTML=`<div class="row crumb">${nav(g,'← '+tracks[g][1],'')}${skills?skills.back(id,location.hash.split('/')[2]):''}<span class="muted">${isBank?'Задача':'Тема'} ${xs.indexOf(x)+1} из ${xs.length}</span></div>
+ <div class="lesson-head"><h1 class="lessonTitle">${notation(caption)}</h1><div class="tabs">${keys}</div></div>
+ <div class="learn"><article class="card paper"><div class="row paper-head"><p class="kicker">${isBank?'ЕГЭ · Задание №14':'Условие'}</p>${btn('jump-task',guided?'К шагу ↓':'К ответу ↓','quiet jump')}</div>
  <p class="statement">${rich(t.problem)}</p>${model?sceneFrame():'<p class="soft">Построй чертёж на бумаге. Отметь известные длины и углы.</p>'}
  ${isBank?`<p class="source">${x.source?link(x.source.url,x.source.name+' ↗'):niceSource(x)}</p>`:''}
  </article><div class="card task" id="activity"></div></div>`;
- if(skills){
-  main.querySelector('.crumb').insertAdjacentHTML('afterend',skills.back(id,location.hash.split('/')[2]));
-  if(guided&&model)main.querySelector('.diagram').insertAdjacentHTML('afterend','<div id="cp-review"></div>');
- }
+ if(skills&&guided&&model)main.querySelector('.diagram').insertAdjacentHTML('afterend','<div id="cp-review"></div>');
  if(model)plot=MEScene.mount($('#model'),model,{onPoint:pickPoint});
+ if(mode==='solo'&&x.soloHints&&model)
+  $('.diagram').insertAdjacentHTML('afterend','<div id="modelCue" hidden></div>');
  if(isBank&&guided){record.started=true;save();}
  paintQuestion();
 }
@@ -336,6 +390,7 @@ function ordinateGuide(){
 function paintQuestion(){
  const x=lesson, guided=mode==='learn',q=current(),steps=x.steps.length;
  selected=[];answer='';ok=false;activeField=null;helpOpen=false;
+ if($('#modelCue'))$('#modelCue').hidden=true;
  let html='';
  if(record.done){
   const title=guided?'Разбор завершён':record.credit?'Ответ получен самостоятельно':record.assisted?'Ответ найден с опорой':record.repeat?'Ответ верен при повторении':'Ответ исправлен после попытки';
@@ -344,17 +399,17 @@ function paintQuestion(){
  }else{
   const top=guided?`<p class="kicker">Шаг ${viewStep+1} из ${steps}</p>${bar(viewStep,steps)}`:`<p class="kicker">${mode==='solo'?'Полное решение · а) и б)':'Самостоятельная работа'}</p>`;
   const heading=q.q||(q.type==='tuple'?'Введи компоненты ответа':'Запиши численный ответ');
-  html=`${skills&&guided&&group(x)==='methods'&&!viewStep?'<div id="cp-choice"></div>':''}${top}${replayButton()}<h2 id="question">${rich(heading)}</h2>${ordinateGuide()}
-  ${mode==='solo'?'<p class="mini">Сначала запиши оба пункта на бумаге или в черновике. Здесь проверим результат пункта б).</p>':''}
+  html=`${skills&&guided&&group(x)==='methods'&&!viewStep?'<div id="cp-choice"></div>':''}<div class="step-head">${top}${btn('jump-model','К условию ↑','quiet jump')}</div>${replayButton()}<h2 id="question">${rich(heading)}</h2>${ordinateGuide()}
+  ${mode==='solo'?'<p class="mini">Запиши оба пункта на бумаге или в черновике. Здесь проверим результат пункта б).'+(['b2405','b1905','b1908'].includes(id)?' В тетради укажи сам угол.':'')+'</p>':''}
   <form id="step" aria-labelledby="question"><div id="inputs">${controls(q)}</div>
   <div id="fb" role="status" aria-live="polite" class="fb"></div><div class="actions" id="submit">
   <button class="primary" type="submit">Проверить${guided?' шаг':''}</button>
-  ${!record.solution?btn('hint','Подсказка','quiet'):''}</div></form>
+  ${hintButtons()}</div></form>
   ${record.solution?ways(x):''}
   ${history(x)}${proofBox(x)}
   ${guided?theory(x):''}
   ${!guided&&!record.solution?'<div class="actions">'+btn('solution','Показать разбор','quiet')+'</div>':''}
-  ${!guided&&record.help?'<p class="mini">Эта попытка отмечена «с опорой».</p>':''}`;
+  ${!guided?'<p class="mini" id="with-help" '+(record.help?'':'hidden')+'>Эта попытка отмечена «с опорой».</p>':''}`;
  }
  $('#activity').innerHTML=html;
  if(skills&&$('#cp-choice')){
@@ -382,11 +437,19 @@ function paintQuestion(){
 }
 function feedback(content,kind=''){
  const f=$('#fb');f.className='fb '+kind;f.innerHTML=content;
+ soloCue(f.querySelector('strong')?.textContent);
  if(f.getBoundingClientRect().bottom>innerHeight-100)f.scrollIntoView({block:'center'});
 }
-function askHint(){
+function askHint(part='calculation'){
  if(skills)syncPlot();
  const q=current();modeHelp();
+ if($('#with-help'))$('#with-help').hidden=false;
+ if(mode==='solo'&&lesson.soloHints){
+  helpOpen=true;
+  feedback('<strong>'+cueTitles[part]+'</strong>'+rich(lesson.soloHints[part].text),'neutral');
+  if(matchMedia('(max-width:900px)').matches)$('#model')?.scrollIntoView({block:'start'});
+  return;
+ }
  if(!helpOpen){
   feedback('<strong>Подсказка</strong>'+rich(q.hint||lesson.steps[0].hint),'neutral');
   helpOpen=true;const b=$('[data-act="hint"]');b.textContent=mode==='learn'?'Объяснить шаг':'Открыть решение';
@@ -526,6 +589,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.skip')){e.preventDefault();main.focus();return;}
  const b=e.target.closest('button[data-act]');if(!b)return;
  const a=b.dataset.act;
+ if(a==='sections'){b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'));return;}
  if(a==='print'){window.print();return;}
  if(a==='export'){download();return;}
  if(a==='fresh'){hideUsed=!hideUsed;bankBody();return;}
@@ -539,7 +603,16 @@ document.addEventListener('click',e=>{
   case 'erase':if(selected.length){selected=[selected[0]];pickPoint(selected[0]);}break;
   case 'option':answer=current().options[Number(b.dataset.index)];if(skills){record.pending={step:viewStep,value:answer};save();}document.querySelectorAll('.opt').forEach(el=>el.setAttribute('aria-pressed',String(b===el)));$('#fb').innerHTML='';break;
   case 'symbol':chooseSymbol(b.textContent);break;
+  case 'proof-hint':askHint('proof');break;
   case 'hint':askHint();break;
+  case 'jump-task':case 'jump-model':{
+    const target=$(a==='jump-task'?'#activity':'.paper');
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+    break;
+  }
+  case 'back-to-answer':revealTask();$('#step input')?.focus({preventScroll:true});break;
   case 'solution':modeHelp();record.solution=true;save();paintQuestion();$('#activity .method')?.scrollIntoView({block:'center'});break;
   case 'next':viewStep=record.step;paintQuestion();revealTask();break;
   case 'retry':{
@@ -574,6 +647,12 @@ if(online&&!room&&parent===window){
  const a=document.createElement('a');a.id='boardLink';a.textContent='Открыть на доске';
  a.title='Откроется текущая задача. Личные ответы останутся здесь.';
  $('#meter').before(a);
+}
+if(!room){
+ const nav=$('header nav');
+ nav.id='sectionList';
+ nav.insertAdjacentHTML('afterbegin',btn('sections','Разделы','','id="courseMenu" aria-expanded="false" aria-controls="sectionList"'));
+ nav.addEventListener('click',()=>$('#courseMenu').setAttribute('aria-expanded','false'));
 }
 if(room&&!boardRoutes.has(location.hash))window.history.replaceState(null,'','#home');
 window.addEventListener('hashchange',render);
@@ -621,11 +700,12 @@ if(room){
      syncPlot();
     }
     helpOpen=s.hint;
-    if(helpOpen&&$('[data-act=hint]'))$('[data-act=hint]').textContent=mode==='learn'?'Объяснить шаг':'Открыть решение';
+    if(helpOpen&&!(mode==='solo'&&lesson.soloHints)&&$('[data-act=hint]'))$('[data-act=hint]').textContent=mode==='learn'?'Объяснить шаг':'Открыть решение';
     if(s.result&&$('#fb')){
      const [head,body,style]=s.result,f=$('#fb');f.className='fb '+style;
      if(head){const strong=document.createElement('strong');strong.textContent=head;f.append(strong);}
      f.insertAdjacentHTML('beforeend',rich(body));
+     soloCue(head);
     }
     document.querySelectorAll('#step input').forEach((el,i)=>el.classList.toggle('bad',s.bad[i]===true));
     boxes().forEach((el,i)=>{if(el)el.open=s.open[i];});

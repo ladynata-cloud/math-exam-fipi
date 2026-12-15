@@ -37,7 +37,7 @@ function later(){clearTimeout(timer);timer=setTimeout(()=>save(),180);}
 function destroyViewers(){snapshotCamera();viewer?.destroy();taskViewer?.destroy();proofViewer?.destroy();investigationViewer?.destroy();viewer=null;taskViewer=null;proofViewer=null;investigationViewer=null;}
 window.addEventListener('pagehide',()=>save());
 function setHash(value){history.replaceState(null,'','#'+value);}
-function home(){if(!save())return;destroyViewers();unit=null;record=null;setHash('');const all=store.all().units;root.innerHTML='<section class="stereo-hero"><div><p class="eyebrow">Атанасян · 10–11 классы · 2024</p><h1>Увидеть пространство.<br>Построить доказательство.</h1><p class="lead">Вращай тела, двигай точки на рёбрах, создавай секущие плоскости. Разбирайся, откуда берутся углы, расстояния и объёмы.</p><div class="row"><button class="primary" data-unit="sections">Попробовать сечения →</button><button data-unit="space">Начать с основ</button></div><div class="stats"><div class="stat"><strong>39</strong><span>учебных узлов</span></div><div class="stat"><strong>99</strong><span>пунктов в карте</span></div><div class="stat"><strong>3D</strong><span>зависимые построения</span></div></div></div><div class="hero-art"><svg viewBox="0 0 400 330" aria-hidden="true"><path data-hero-fill="section" d="M65 160L235 220L345 130L180 95Z" fill="#eeb66d55" stroke="none"/><path data-hero-lines="body-hidden" d="M65 240L180 165L345 210M180 165L180 20" fill="none" stroke="#95cbbb" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="section-hidden" d="M65 160L180 95L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="body-visible" d="M65 240L235 290L345 210M65 240L65 85L180 20L345 70L345 210M65 85L235 135L345 70M235 135L235 290" fill="none" stroke="#95cbbb" stroke-width="2.5"/><path data-hero-lines="section-visible" d="M65 160L235 220L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5"/><g fill="#ffdf97"><circle cx="65" cy="160" r="7"/><circle cx="235" cy="220" r="7"/><circle cx="345" cy="130" r="7"/></g></svg></div></section><section class="panel"><p>В основе — реальная пространственная геометрия. Ракурс можно менять, но длины, углы и условия задачи от этого не меняются. Карта включает введение, семь глав стереометрии и углублённую планиметрию из присланного учебника.</p><p class="muted">В каждом узле — исследование, объяснение, основной тип задачи и место для собственного рассуждения. Это не решебник всех упражнений. Звёздочкой отмечены узлы, полностью относящиеся к углублённому материалу; в остальных могут встречаться отдельные дополнительные пункты.</p></section><div class="filters"><input id="course-search" type="search" placeholder="Найти сечения, объёмы, векторы…" aria-label="Найти тему"><button data-action="reports">Работы учеников</button><label>Восстановить прогресс<input id="import" type="file" accept=".json,application/json"></label></div>'+C.chapters.map((title,i)=>'<section class="chapter"><div class="chapter-head"><span class="chapter-number">'+(i?'ГЛАВА '+i:'ВВЕДЕНИЕ')+'</span><h2>'+E(title)+'</h2></div><div class="cards">'+C.units.filter(u=>u.chapter===i).map(u=>'<article class="card"><p class="eyebrow">Пункты '+u.points.join(', ')+(u.advanced?' · ★ Углубление':'')+'</p><h3>'+E(u.title)+'</h3><p>'+E(u.investigate)+'</p><div class="card-bottom"><span class="status">'+(all[u.id]?.independent?'Самостоятельных: '+all[u.id].independent:all[u.id]?.investigation?.completed?'Исследование выполнено':all[u.id]?'В работе':'Можно начать')+'</span><button data-unit="'+u.id+'">Открыть →</button></div></article>').join('')+'</div></section>').join('');}
+function home(){if(!save())return;destroyViewers();unit=null;record=null;setHash('');const all=store.all().units;root.innerHTML='<section class="stereo-hero"><div><p class="eyebrow">Атанасян · 10–11 классы · 2024</p><h1>Увидеть пространство.<br>Построить доказательство.</h1><p class="lead">Вращай тела, двигай точки на рёбрах, создавай секущие плоскости. Разбирайся, откуда берутся углы, расстояния и объёмы.</p><div class="row"><button class="primary" data-unit="sections">Попробовать сечения →</button><button data-unit="space">Начать с основ</button></div><div class="stats"><div class="stat"><strong>39</strong><span>учебных узлов</span></div><div class="stat"><strong>99</strong><span>пунктов в карте</span></div><div class="stat"><strong>3D</strong><span>зависимые построения</span></div></div></div><div class="hero-art"><svg viewBox="0 0 400 330" aria-hidden="true"><path data-hero-fill="section" d="M65 160L235 220L345 130L180 95Z" fill="#eeb66d55" stroke="none"/><path data-hero-lines="body-hidden" d="M65 240L180 165L345 210M180 165L180 20" fill="none" stroke="#95cbbb" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="section-hidden" d="M65 160L180 95L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="body-visible" d="M65 240L235 290L345 210M65 240L65 85L180 20L345 70L345 210M65 85L235 135L345 70M235 135L235 290" fill="none" stroke="#95cbbb" stroke-width="2.5"/><path data-hero-lines="section-visible" d="M65 160L235 220L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5"/><g fill="#ffdf97"><circle cx="65" cy="160" r="7"/><circle cx="235" cy="220" r="7"/><circle cx="345" cy="130" r="7"/></g></svg></div></section><section class="panel"><p>В основе — реальная пространственная геометрия. Ракурс можно менять, но длины, углы и условия задачи от этого не меняются. Карта включает введение, семь глав стереометрии и углублённую планиметрию по учебнику Атанасяна 10–11.</p><p class="muted">В каждом узле — исследование, объяснение, основной тип задачи и место для собственного рассуждения. Это не решебник всех упражнений. Звёздочкой отмечены узлы, полностью относящиеся к углублённому материалу; в остальных могут встречаться отдельные дополнительные пункты.</p></section><div class="filters"><input id="course-search" type="search" placeholder="Пункт или тема, например 61 или шар" aria-label="Найти тему"><button data-action="reports">Работы учеников</button><label>Восстановить прогресс<input id="import" type="file" accept=".json,application/json"></label></div><p id="search-result" role="status" hidden></p>'+C.chapters.map((title,i)=>'<section class="chapter"><div class="chapter-head"><span class="chapter-number">'+(i?'ГЛАВА '+i:'ВВЕДЕНИЕ')+'</span><h2>'+E(title)+'</h2></div><div class="cards">'+C.units.filter(u=>u.chapter===i).map(u=>'<article class="card"><p class="eyebrow">Пункты '+u.points.join(', ')+(u.advanced?' · ★ Углубление':'')+'</p><h3>'+E(u.title)+'</h3><p>'+E(u.investigate)+'</p><details><summary>Пункты учебника</summary><ul>'+u.source.map(item=>'<li>'+item.point+'. '+E(item.title)+'</li>').join('')+'</ul></details><div class="card-bottom"><span class="status">'+(all[u.id]?.independent?'Самостоятельных: '+all[u.id].independent:all[u.id]?.investigation?.completed?'Исследование выполнено':all[u.id]?'В работе':'Можно начать')+'</span><button data-unit="'+u.id+'">Открыть →</button></div></article>').join('')+'</div></section>').join('');}
 function migrateUI(fresh=false){
  if(record.taskFirst){if(fresh&&window.StereoInvestigations){record.stage=6;record.journeyVersion=1;record.practiceVersion=2;}else if(!record.journeyVersion&&record.stage===0)record.taskFirst.stageZeroTask=true;return;}
  const legacy=record.stage, draft=record.draft;
@@ -79,7 +79,16 @@ function topicNav(){
  return '<nav class="lesson-actions" aria-label="Разделы темы"><button data-stage="4"'+([0,3,4].includes(stage)?' aria-current="page"':'')+'>К задаче</button><details class="more-sections"><summary>Ещё по теме</summary><div class="section-links"><button data-stage="0">Вспомнить теорию</button><button data-stage="1">Свободная 3D-лаборатория</button><button data-stage="2">Отдельная задача на доказательство</button><button data-stage="3">Разобрать текущую задачу</button><button data-stage="5">'+(proof()?'Записать доказательство':'Обосновать исследование')+'</button></div></details></nav>';
 }
 function answerFormat(){
- return '<details id="answer-format"'+(record.taskFirst.formatOpen?' open':'')+'><summary>Как записать ответ?</summary><p>Дробь вводи через <code>/</code>, например <code>1/3</code>; корень — <code>sqrt(2)</code>; π — <code>pi</code>. Координаты разделяй <code>;</code>, умножение обозначай <code>*</code>. В вопросе «да или нет» введи одно из этих слов.</p></details>';
+ return '<details id="answer-format"'+(record.taskFirst.formatOpen?' open':'')+'><summary>Как записать ответ?</summary><p>Дробь вводи через <code>/</code>, например <code>1/3</code>; корень — <code>√2</code> или <code>sqrt(2)</code>. Для π подойдут <code>pi</code> и <code>π</code>. Координаты разделяй <code>;</code>, для умножения используй <code>*</code> или <code>·</code>. В вопросе «да или нет» введи одно из этих слов.</p></details>';
+}
+// Accept a degree sign only when the question actually asks for an angle.
+function response(t,input,step=-1){
+ const expected=step<0?t.a:t.steps[step].a;
+ if(typeof expected!=='number'||!input.endsWith('°'))return input;
+ const angular=step<0?/в градусах|найди угол|какой угол/iu.test(t.q)
+  :/градус|угол|углов|угла|углы/iu.test(t.steps[step].q)&&!/(?:отношения|сколько|360°)/iu.test(t.steps[step].q)
+   ||step===1&&/в градусах/iu.test(t.q);
+ return angular?input.slice(0,-1):input;
 }
 function guidedBody(t){
  const i=Math.min(record.taskStep,t.steps.length);
@@ -127,7 +136,8 @@ function render(){
  if(stage===5)h+=writtenPanel();
  h+='<div class="stage-footer"><button data-action="home">← Карта курса</button>'+(stage===4?'<button data-stage="5">'+(proof()?'Записать доказательство отдельной задачи':'Обосновать исследование')+'</button>':'<button data-stage="4" class="primary">К задаче</button>')+'</div></div>';if(conflict)return;root.innerHTML=h;root.dataset.condition=task().q;root.dataset.proofCondition=proof()?proof().given+' '+proof().goal:unit.investigate;StereoMath.formatFractions(root);formatProofChoices(root);
  if([3,4].includes(stage)||stage===0&&(!window.StereoInvestigations||record.taskFirst.stageZeroTask)){
-  taskViewer=StereoTaskScenes.mount(document.getElementById('task-model'),{kind:unit.task,task:task(),savedCamera:record.taskFirst.camera,step:activeStep(),onChange:camera=>{record.taskFirst.camera=camera;later();}});
+  // The answer field immediately below the figure already labels the goal.
+  taskViewer=StereoTaskScenes.mount(document.getElementById('task-model'),{kind:unit.task,task:task(),showGoal:false,savedCamera:record.taskFirst.camera,step:activeStep(),onChange:camera=>{record.taskFirst.camera=camera;later();}});
   StereoMath.formatFractions(document.getElementById('task-model'));bindHelp();
  }
  if((stage===2||stage===5)&&proof())proofViewer=StereoTaskScenes.mountProof(document.getElementById('proof-model'),{key:unit.proof||unit.task,proof:proof(),savedCamera:record.taskFirst.proofCamera,step:stage===2?record.proofDone.length-1:-1,onChange:camera=>{record.taskFirst.proofCamera=camera;later();}});
@@ -162,10 +172,10 @@ function checkFinal(){
  if(!a){f.textContent='Впиши ответ на вопрос над полем.';f.className='feedback error';save();return;}
  // A script-triggered native disclosure must not race an immediate submission.
  if(document.getElementById('task-help').open)markAssisted();
- const verdict=Answer.inspect(a,t.a);if(verdict.kind==='empty'||verdict.kind==='invalid'){f.textContent=verdict.message;f.className='feedback error';save();return;}
+ const verdict=Answer.inspect(response(t,a),t.a);if(verdict.kind==='empty'||verdict.kind==='invalid'){f.textContent=verdict.message;f.className='feedback error';save();return;}
  const ok=verdict.kind==='correct',first=!record.checked;record.checked=true;if(first)record.attempts++;
  if(ok){if(first&&!record.assisted&&!record.repeatedTask)record.independent++;f.textContent=record.repeatedTask?'Верно. Это условие уже открывалось; повтор решён без нового самостоятельного зачёта.':!record.assisted?(first?'Верно с первой попытки без подсказки. Засчитан самостоятельный вариант.':'Ответ верный. Этот вариант уже учтён.'):'Верно после исправления или с подсказкой. Возьми другой вариант для самостоятельной проверки.';f.className='feedback good';}
- else{record.assisted=true;record.taskFirst.errors=(record.taskFirst.errors||0)+1;f.textContent=(record.taskFirst.errors>=2?'Две содержательные попытки: можно открыть помощь по шагам. ':'')+'Пока неверно. Проверь, какую величину нужно найти, её единицы и основание для формулы. Можно открыть подсказку.';f.className='feedback error';}
+ else{record.assisted=true;record.taskFirst.errors=(record.taskFirst.errors||0)+1;f.textContent=(record.taskFirst.errors>=2?'Две содержательные попытки: можно открыть помощь по шагам. ':'')+'Пока неверно. '+StereoTasks.advice(unit.task,record.seed,t,a);f.className='feedback error';}
  document.querySelector('.stage-status').textContent='Первые самостоятельные решения новых условий: '+record.independent+'.';
  if(!save(ok?'solved':'attempt')){f.textContent='Результат этого окна не сохранён: открой сохранённую версию выше.';document.querySelector('.stage-status').textContent='Сохранённый результат не изменён.';}
 }
@@ -173,18 +183,33 @@ function checkStep(){
  if(!ensureCurrent())return;const input=document.getElementById('step-answer'),a=input.value.trim(),f=document.getElementById('step-feedback'),t=task();record.taskFirst.stepDraft=input.value;markAssisted();
  if(!a){f.textContent='Впиши ответ на вопрос этого шага.';f.className='feedback error';save();return;}
  if(record.taskStep>=t.steps.length)return;
- const verdict=Answer.inspect(a,t.steps[record.taskStep].a);if(verdict.kind==='empty'||verdict.kind==='invalid'){f.textContent=verdict.message;f.className='feedback error';save();return;}
+ const verdict=Answer.inspect(response(t,a,record.taskStep),t.steps[record.taskStep].a);if(verdict.kind==='empty'||verdict.kind==='invalid'){f.textContent=verdict.message;f.className='feedback error';save();return;}
  if(verdict.kind==='correct'){
   record.taskStep++;record.taskFirst.stepDraft='';if(record.taskStep===t.steps.length)record.guided=true;if(!save('solved'))return;
   document.getElementById('task-guide-body').innerHTML=guidedBody(t);StereoMath.formatFractions(document.getElementById('task-guide-body'));taskViewer?.setStep(activeStep());
- }else{f.textContent='Пока неверно. Перечитай вопрос над этим полем. Кнопка «Почему именно так?» пояснит шаг.';f.className='feedback error';save('attempt');}
+ }else{f.textContent='Пока неверно. '+StereoTasks.advice(unit.task,record.seed,t,a,record.taskStep);f.className='feedback error';save('attempt');}
 }
 root.addEventListener('input',event=>{
  const el=event.target;
- if(el.id==='course-search'){const s=el.value.toLocaleLowerCase('ru');root.querySelectorAll('.card').forEach(c=>c.hidden=!c.textContent.toLocaleLowerCase('ru').includes(s));root.querySelectorAll('.chapter').forEach(c=>c.hidden=![...c.querySelectorAll('.card')].some(a=>!a.hidden));return;}
- if(!record)return;
- if(el.id==='answer'){record.taskFirst.mainDraft=el.value;record.draft=el.value;}
- if(el.id==='step-answer')record.taskFirst.stepDraft=el.value;
+ if(el.id==='course-search'){
+  const normalize=value=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+  const query=normalize(el.value),point=query.match(/^(?:(?:п(?:ункт)?\.?|№)\s*)?(\d+)$/u);
+  let count=0;
+  for(const card of root.querySelectorAll('.card')){
+   const id=card.querySelector('[data-unit]').dataset.unit,u=C.units.find(u=>u.id===id);
+   card.hidden=point?!u.points.includes(Number(point[1])):!normalize(card.textContent).includes(query);
+   if(!card.hidden)count++;
+  }
+  root.querySelectorAll('.chapter').forEach(ch=>ch.hidden=!ch.querySelector('.card:not([hidden])'));
+  const status=root.querySelector('#search-result');status.hidden=!query;
+  status.textContent=count?'Найдено тем: '+count+'.':'Такой темы нет. Введи номер пункта от 1 до 99 или часть названия темы.';
+  return;
+ }
+ // The investigation saves its own controls synchronously. A second delayed
+ // write would advance the revision after another tab has recovered this draft.
+ if(!record||el.closest('#topic-investigation'))return;
+ if(el.id==='answer'){document.getElementById('feedback').textContent='';record.taskFirst.mainDraft=el.value;record.draft=el.value;}
+ if(el.id==='step-answer'){document.getElementById('step-feedback').textContent='';record.taskFirst.stepDraft=el.value;}
  if(el.id==='observation')record.observation=el.value;
  if(el.id==='written')record.written=el.value;
  later();
