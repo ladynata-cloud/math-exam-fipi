@@ -466,10 +466,10 @@
   const assistant=document.getElementById('maxexam-public-assistant');
   const kicker=hero.querySelector('.work-label');
   if(kicker && assistant?.shadowRoot?.querySelector('.launcher[aria-expanded="false"]') && assistant.parentNode===document.body){
-    const wrap=document.createElement('div');
+    const wrap=document.createElement('header');
     wrap.className='md-head';
     const style=document.createElement('style');
-    style.textContent='@media screen{.launcher{position:static;width:auto;height:auto;min-height:44px;gap:6px;border-radius:9px;padding:5px 10px;box-shadow:none;background:white;color:#00584f;border:1px solid #8bb5ac}.launcher:hover{background:#e2f5ec}.launcher-label{display:block;position:static;clip-path:none;width:auto;height:auto}.launcher-label strong{font-size:14px}.launcher-label>span,.launcher-mark{display:none}.panel{bottom:12px}}';
+    style.textContent='@media screen{.launcher{position:static;width:auto;height:auto;min-height:44px;min-width:100px;gap:6px;border-radius:9px;padding:5px 10px;box-shadow:none;background:white;color:#00584f;border:1px solid #8bb5ac}.launcher:hover{background:#e2f5ec}.launcher-label{display:block;position:static;clip-path:none;width:auto;height:auto}.launcher-label strong{font-size:15px}.launcher-label>span,.launcher-mark{display:none}.panel{bottom:12px}}';
     assistant.shadowRoot.append(style);
     kicker.textContent='Для учителя';
     kicker.before(wrap);wrap.append(kicker,assistant);
