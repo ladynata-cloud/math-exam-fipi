@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "aff9221f33d22b3d54a122b675f78e288c837da96778a9c666d5d7b1c2f57347",
-      "afterSha256": "e22be7393f1d03b47243c6ee297e69ed97cced998e48d22138362bacf4497f76",
+      "beforeSha256": "61c7d93a92ff6ee41591638e181e9e7ec375bbe39b3f647cd26bd043032eeabe",
+      "afterSha256": "92dcb52a23914415ab491b1f471165480245031c5bf40677f44c06f281d24dd8",
       "placement": "before-head-close",
-      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
+      "sourceSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
@@ -250,10 +250,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "cb1cd6267e00a7e5727b34c5429c42d67be9258f39b1da077dba938da35e392e",
-      "afterSha256": "b13c7891fb4ac19bcdbada52c26c3575454000bf8defc614cd979d03933cafc1",
+      "beforeSha256": "fa75ec8e864cc904fe8c42e4346d0c9ef68c0abc40129a20cb0881c7e17f9efc",
+      "afterSha256": "742a24df195d8f860c8c982045619868776c256c4b04e04ae60d53709f6422eb",
       "placement": "before-head-close",
-      "sourceSha": "818def5e1d44013302e1feea2999a7a401e6efe4"
+      "sourceSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -261,9 +261,9 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "3edc6d6a4a708702719367c06f7aec3681004aa900852ec415f164765437788a",
-      "afterSha256": "5d30d764910904bf924285bb048cd90d7640dea23657f9c25323a2e6caf33ef4",
-      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "beforeSha256": "da0a7b28296479facd94503158257b15bdbc76b3be69082320ec1a6f7167cb8b",
+      "afterSha256": "ccc9de4909a0cdc02ed39218f5d4f3a992c38c06b441cdbef84cd1284de31dab",
+      "sourceSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -352,10 +352,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "c4965dee8156c29ea51560383ab03305d3fcb29222473b25a11ef4929feb2dd2",
-      "afterSha256": "84a6c88efbc9e8f9fe84724619a3571e861ebea731220e88769a6c114fce1413",
+      "beforeSha256": "cd75ed9eb5e7fb6b43414a9fe36f2fe240a998684a3b4f12c598d7e45b3c3773",
+      "afterSha256": "742dd7b18d65328fd654d85fadca78306af302490813121e0b390b044c22b72f",
       "placement": "before-head-close",
-      "sourceSha": "cb43a9e7274a88525aaf193ba8d37dfa85fadfda"
+      "sourceSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -364,10 +364,10 @@
       "sourceSha": "71a20459a6b1c8535c2f2ccdcbab873947f8042e"
     },
     "ege-profil/start/index.html": {
-      "beforeSha256": "7995c7e4bce06ad1496bb7784ec2fad3b7f2b42e4925d500c3297a54d6cd5c96",
-      "afterSha256": "6c2df8abd7c2823a7410047adf13871192cab71127bda5b372e952fe15337290",
+      "beforeSha256": "bd54543fb58fc245dc75dcecd58007794a2377671e40f69479bfa0927f867be3",
+      "afterSha256": "7f7c6f20a8e70c21210e9c1c575f5692a7455eb73a86501ae501b5db24a41c22",
       "placement": "before-head-close",
-      "sourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16"
+      "sourceSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974"
     },
     "ege-profil/trainers/applied-t910.html": {
       "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
@@ -3130,9 +3130,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task11-graphs-trainer.html": {
-      "beforeSha256": "d1137ab756d01e55df7a4b79c4a27657cbf31988c9917007aaca4e5c831ee935",
-      "afterSha256": "2c1ebad6ccb72b90dde6a3738fa7c5e103f82036971448f879c220e88c3c313d",
-      "placement": "before-head-close"
+      "beforeSha256": "b4672373766fa7f0db3732cdfa469f28b03b8855c00f193536788f20bb5fe90e",
+      "afterSha256": "851ac37c2afdff4343df1a25e56d3bbab42c996a1abae597bcd687700a6f7d67",
+      "placement": "before-head-close",
+      "sourceSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974"
     },
     "trainers/oge-task12-formulas-trainer.html": {
       "beforeSha256": "18c3afc02af9ac2c637655b8cb444c5341b0e6f43138e4c30fc437afed7ad7fb",
@@ -3192,10 +3193,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task24-proofs.html": {
-      "beforeSha256": "11f041716446c9f44f181c300762fb7c9701e95c03b8166c26cf221d0c54db5d",
-      "afterSha256": "5d2f81cf8c985953d0006646db572056699323dfd44036f2f5be26938130b075",
+      "beforeSha256": "c1100f3f3a5493488528db4012f802feeff9840618e68cccd8666d6a4557f47b",
+      "afterSha256": "c4fc88e960227db15a77e2fff8091a3e1ec086dabb7e83bb93aeae583603e292",
       "placement": "before-head-close",
-      "sourceSha": "83e7b26a2dbd0656b73c59a443495cc84101d0d4"
+      "sourceSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974"
     },
     "trainers/oge-task25-geometry.html": {
       "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
@@ -8609,6 +8610,117 @@
         "trainers/linear-inequalities-stepwise.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "sourceBaseSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974",
+      "task": "docs/tasks/EXAM_AND_BOOKS_20261215.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "aff9221f33d22b3d54a122b675f78e288c837da96778a9c666d5d7b1c2f57347",
+        "afterSha256": "e22be7393f1d03b47243c6ee297e69ed97cced998e48d22138362bacf4497f76",
+        "placement": "before-head-close",
+        "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
+      },
+      "reason": "Reviewed course assessment and book navigation update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "818def5e1d44013302e1feea2999a7a401e6efe4",
+      "sourceBaseSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974",
+      "task": "docs/tasks/EXAM_AND_BOOKS_20261215.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cb1cd6267e00a7e5727b34c5429c42d67be9258f39b1da077dba938da35e392e",
+        "afterSha256": "b13c7891fb4ac19bcdbada52c26c3575454000bf8defc614cd979d03933cafc1",
+        "placement": "before-head-close",
+        "sourceSha": "818def5e1d44013302e1feea2999a7a401e6efe4"
+      },
+      "reason": "Reviewed course assessment and book navigation update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "sourceBaseSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974",
+      "task": "docs/tasks/EXAM_AND_BOOKS_20261215.md",
+      "changedPaths": [
+        "ege-baza/path/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3edc6d6a4a708702719367c06f7aec3681004aa900852ec415f164765437788a",
+        "afterSha256": "5d30d764910904bf924285bb048cd90d7640dea23657f9c25323a2e6caf33ef4",
+        "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed course assessment and book navigation update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "cb43a9e7274a88525aaf193ba8d37dfa85fadfda",
+      "sourceBaseSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974",
+      "task": "docs/tasks/EXAM_AND_BOOKS_20261215.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c4965dee8156c29ea51560383ab03305d3fcb29222473b25a11ef4929feb2dd2",
+        "afterSha256": "84a6c88efbc9e8f9fe84724619a3571e861ebea731220e88769a6c114fce1413",
+        "placement": "before-head-close",
+        "sourceSha": "cb43a9e7274a88525aaf193ba8d37dfa85fadfda"
+      },
+      "reason": "Reviewed course assessment and book navigation update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16",
+      "sourceBaseSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974",
+      "task": "docs/tasks/EXAM_AND_BOOKS_20261215.md",
+      "changedPaths": [
+        "ege-profil/start/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7995c7e4bce06ad1496bb7784ec2fad3b7f2b42e4925d500c3297a54d6cd5c96",
+        "afterSha256": "6c2df8abd7c2823a7410047adf13871192cab71127bda5b372e952fe15337290",
+        "placement": "before-head-close",
+        "sourceSha": "fc00fa8e24b5ad1d45ec03f884bce78ac6441a16"
+      },
+      "reason": "Reviewed course assessment and book navigation update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
+      "sourceBaseSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974",
+      "task": "docs/tasks/EXAM_AND_BOOKS_20261215.md",
+      "changedPaths": [
+        "trainers/oge-task11-graphs-trainer.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d1137ab756d01e55df7a4b79c4a27657cbf31988c9917007aaca4e5c831ee935",
+        "afterSha256": "2c1ebad6ccb72b90dde6a3738fa7c5e103f82036971448f879c220e88c3c313d",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed course assessment and book navigation update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "83e7b26a2dbd0656b73c59a443495cc84101d0d4",
+      "sourceBaseSha": "559b0c4ea4f6db48059a4cc2c0df8a4f91e50974",
+      "task": "docs/tasks/EXAM_AND_BOOKS_20261215.md",
+      "changedPaths": [
+        "trainers/oge-task24-proofs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "11f041716446c9f44f181c300762fb7c9701e95c03b8166c26cf221d0c54db5d",
+        "afterSha256": "5d2f81cf8c985953d0006646db572056699323dfd44036f2f5be26938130b075",
+        "placement": "before-head-close",
+        "sourceSha": "83e7b26a2dbd0656b73c59a443495cc84101d0d4"
+      },
+      "reason": "Reviewed course assessment and book navigation update.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
