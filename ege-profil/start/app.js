@@ -239,7 +239,7 @@ function lesson(l){
  formatDisplay();
  for(const mode of ['guided','plan','independent'])document.getElementById(mode).onclick=()=>{state.start(l.id,mode,!!state.data.sessions[l.id+':'+mode]?.done);location.hash='practice/'+l.id+'/'+mode;};
 }
-function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t};}
+function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};}
 function questionInput(q,draft){
  const answerUnit=ProfileTaskFirst.unit?.(q)||q.unit;
  const unit=answerUnit?'<p class="answer-unit-label">Единица ответа: <strong id="answer-unit" data-answer-unit>'+esc(answerUnit)+'</strong></p>':'';
@@ -601,7 +601,7 @@ function practice(l,mode){
   if(boardSession)container.replaceChildren();
   const rememberControl=e=>{const control=e.target.closest('button,summary');if(control&&container.contains(control))controlIndex=[...container.querySelectorAll('button,summary')].indexOf(control);};
   container.addEventListener('click',rememberControl,true);
-  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
+  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{vectorForm:!boardSession&&t.conditionVersion?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;markHelp(s,mode);helpLink('model',controlIndex);return true;
   },onExplain(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;helpLink('model',controlIndex);return true;

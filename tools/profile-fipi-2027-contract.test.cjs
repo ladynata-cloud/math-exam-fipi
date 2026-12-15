@@ -178,9 +178,26 @@ test('H02 legacy routing identities preserve their subjects and the split calcul
 });
 
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
-// fields and all extra conditions. Only literal copy changes may be undone.
+// fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
+  // Nine vector diagrams have a second edition. Verify the entire new bank
+  // before replaying the exact first edition for the older curriculum seals.
+  assert.equal(digest(banks[0]), 'dbe27bb56c86d68e0fbf2b6aaac0ab3161a0a593974098ecc6bd440084c0f2cf');
+  let revised = 0;
+  for (const lesson of banks[0]) {
+    lesson.tasks = lesson.tasks.map(task => {
+      if (!Object.hasOwn(task, 'conditionVersion')) return task;
+      assert.equal(task.conditionVersion, 2);
+      assert.match(task.id, /^vec-basics-(?:parallelogram-|length-)/);
+      const prior = globalThis.ProfileVectorCondition(task, {});
+      assert.equal(prior.id, task.id);
+      assert.notEqual(prior, task);
+      revised++;
+      return plain(prior);
+    });
+  }
+  assert.equal(revised, 9);
   assert.deepEqual(banks.map(digest), [
     'ebec3e44be70e9da5578cc410266e0d789b64bf1eb34e9b45c1d7ea43c2d864e',
     'a66b3fd476558bbd1f178c885b4071003b092b8a8527dbf24419a09b2e558f5a',
@@ -295,10 +312,17 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
   // suite checks the legacy page using fixed 2026 task and scoring fixtures.
   const files = {
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
-    'ege-profil/start/state.js': '3ebfbbd56d01d0a710e253acbc086c3a9a6b0a59d2302ee3ae8904dce29d2bac',
+    'ege-profil/start/state.js': '69e1f4e3b052a9a7484c5bb9cadffcf942449d200c2cd8ab4447ad4aa4ca4f70',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
     'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
   };
+  // Check both versions. Remove only the optional per-condition stamp to
+  // recover the exact earlier state engine. No key or record migration.
+  const legacyState = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8')
+    .replace(/ \/\/ Only changed, versioned public conditions[^]*?(?= function sessionFor)/, '')
+    .replaceAll('...condition(t),', '').replace('...condition(t,s),', '')
+    .replace('...condition(t,source?.taskId===taskId?source:null),', '');
+  assert.equal(crypto.createHash('sha256').update(legacyState).digest('hex'), '3ebfbbd56d01d0a710e253acbc086c3a9a6b0a59d2302ee3ae8904dce29d2bac');
   for (const [file, expected] of Object.entries(files)) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex'), expected, file);
 });
 
@@ -372,4 +396,32 @@ test('H02 saved Part Two proof, attempts, help and lab identity survive official
     assert.equal(w.localStorage.getItem('mathexam.profilePartTwoLab.v1.18'), null, 'Official 18 must not migrate legacy lab 19');
     assert.deepEqual(plain(w.ProfilePartTwoLabs.createStore(19, w.localStorage).snapshot()), lab);
   } finally { w.close(); }
+});
+
+test('Vector construction keeps a draft, allows reversal, and checks only on submit', async () => {
+  const route = '#practice/vec-basics-parallelogram/independent';
+  const dom = await boot('start', route);
+  const d = dom.window.document;
+  try {
+    const task = start.find(l => l.id === 'vec-basics-parallelogram').tasks[3];
+    const point = name => d.querySelector('[aria-label="Выбрать точку ' + name + '"]');
+    const click = name => point(name).dispatchEvent(new dom.window.MouseEvent('click', {bubbles:true}));
+    const saved = () => JSON.parse(dom.window.localStorage.getItem('mathexam.profileStart2027.v1'))
+      .sessions['vec-basics-parallelogram:independent'];
+    const [a,b] = task.answer;
+    click(b); click(a);
+    assert.equal(saved().draft, b + a);
+    assert.equal(saved().wrong, false);
+    assert.equal(d.querySelector('[data-vector-draft]').getAttribute('data-vector-draft'), b + a);
+    click(a);
+    assert.equal(saved().draft, '');
+    point(b).dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    assert.equal(saved().draft, a + b);
+    assert.equal(saved().answers.length, 0);
+    assert.equal(saved().assisted, false);
+    d.getElementById('submit-answer').click();
+    assert.deepEqual(saved().answers, [a+b]);
+    assert.equal(d.querySelector('[data-vector-draft]'), null);
+    assert.equal(d.querySelector('[data-vector-role="result"]').getAttribute('data-vector-arrow'), a+b);
+  } finally {dom.window.close();}
 });

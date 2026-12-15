@@ -26,7 +26,7 @@ const firstQuestions=Object.freeze({
  "units": "Сколько кубических сантиметров занимает куб с ребром в один дециметр? Как это связано с литром?",
  "data": "Какие дни входят в вопрос? Закрой пальцем числа за остальные дни.",
  "formulas": "Какая величина в формуле возводится в квадрат? Подпиши единицы перед подстановкой.",
- "probability": "Какую деталь нужно выбрать? Отметь подходящие детали внутри общего числа.",
+ "probability": "Какие исходы подходят? Сколько всего равновозможных исходов?",
  "choice": "Что входит в стоимость заказа один раз, сколько бы наборов ни купили?",
  "graphs": "Как по наклону касательной заранее определить знак производной?",
  "logic": "Кто уже входит в группу изучающих алгебру? Какие две части вместе дают всю группу?",
@@ -220,6 +220,11 @@ function practiceRows(id){
  // Match only mathematically verified intermediate values; never guess the learner's reasoning.
  function learningFeedback(task,value) {
   const D=root.PathData,kind=task.answerKind;
+  if(task.id==='probability'&&task.params?.ratio){
+   const p=task.params,x=D.parse(value);
+   if(x!==null&&Math.abs(x-1/p.ratio)<1e-8)return 'Ты разделил число зелёных частей на число белых. В мешке есть шары обоих цветов. Сколько частей всего?';
+   if(x!==null&&Math.abs(x-(1-task.answer))<1e-8)return 'Получилась вероятность вынуть шар другого цвета. Проверь, о каком цвете спрашивают.';
+  }
   if(task.id==='round') {
    const count=D.parse(String(value));
    if(task.params && Number.isFinite(count)) {

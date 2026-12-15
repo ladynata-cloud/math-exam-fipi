@@ -72,8 +72,8 @@ function canonicalProfileLearningScripts(canonical, wrapper) {
   const publicModules = ['../skill-map-data.js?v=20261115-fipi-map', '../azbuka-metodov/catalog.js?v=20261115-fipi-map',
     '../skill-map.js?v=20261115-fipi-map',
     'journey.js?v=20261115-fipi-map', 'second-part.js?v=20261117-equation-sets', 'practice-feedback.js?v=20261109-active',
-    'practice-coach.js?v=20261109-integrity', 'vector-basics-data.js?v=20261118-opposites',
-    'vector-basics-models.js?v=20261112-vectors', '/assets/trainer-skill-gif.js?v=20261117-research'];
+    'practice-coach.js?v=20261109-integrity', 'vector-basics-data.js?v=20261215-vectors',
+    'vector-basics-models.js?v=20261215-vectors', '/assets/trainer-skill-gif.js?v=20261117-research'];
   const pathname = src => new URL(src, 'https://mathexam.space/ege-profil/start/index.html').pathname;
   const publicPaths = new Set(publicModules.map(pathname));
   const registryPath = pathname(sharedPrefix[0]);
@@ -91,7 +91,7 @@ function canonicalProfileLearningScripts(canonical, wrapper) {
   for (let index = 0; index < publicModules.length; index++)
     assert.equal(page[index + sharedPrefix.length].tag, '<script defer src="' + publicModules[index] + '"></script>', 'Exact deferred public-module include');
   // The personal extremum exercise alone loads immediately before the shared app.
-  const extreme = 'extreme-practice.js?v=20261213', app = 'app.js?v=20261214-angle-steps';
+  const extreme = 'extreme-practice.js?v=20261213', app = 'app.js?v=20261215-vectors';
   const extremeTag = '<script defer src="' + extreme + '"></script>';
   const personal = page.filter(script => pathname(script.src) === pathname(extreme));
   assert.deepEqual(personal.map(script => script.tag), [extremeTag], 'Exactly one deferred personal extremum exercise');
@@ -102,7 +102,7 @@ function canonicalProfileLearningScripts(canonical, wrapper) {
   const cacheStamps = new Map([
     ['geometry-data.js?v=20261112-vectors', 'geometry-data.js'],
     ['checks.js?v=20261114-numeric-domain', 'checks.js?v=20261101-trainer-repair'],
-    ['state.js?v=20261109-integrity', 'state.js?v=20261101-trainer-repair'],
+    ['state.js?v=20261215-vectors', 'state.js?v=20261101-trainer-repair'],
     ['functions-data.js?v=20261213-extreme', 'functions-data.js?v=20261007'],
     [app, 'app.js?v=20261115-fipi-map'],
     ['calm-ui.js?v=20261118-opposites', 'calm-ui.js?v=20261115-fipi-map'],
