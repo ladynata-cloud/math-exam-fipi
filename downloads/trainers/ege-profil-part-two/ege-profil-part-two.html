@@ -144,14 +144,16 @@
  .stereo-work .condition>.caption{margin:4px 0 0;font-size:14px;line-height:1.3}
  .stereo-work .work h2{font-size:18px;margin:0 0 6px}
 }
-.space-controls{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.space-controls .space-options{flex:1 1 132px;min-width:0}
-.space-controls .space-options[open]{flex-basis:auto}
-#main .space-controls .profile-skill-button{padding:6px 9px;font-size:15px}
-#main .space-options{margin:6px 0 10px;border:0;padding:0;background:transparent;color:#13594e;font-size:15px}
-#main .space-options summary{cursor:pointer;padding:2px 0}
-#main .space-options summary span{display:block;color:#465f5f;font-size:14px;font-weight:400}
-#main .space-options .modes{margin:5px 0}
+.space-tools{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.space-tools .back{margin:0}
+.space-tools .profile-skill-entry{flex:none}
+#main .space-tools .profile-skill-button{padding:6px 9px;font-size:15px}
+@media(max-width:740px){
+ #main .space-tools .back{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+ #main .space-modes{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:3px}
+ #main:has(.stereo-work) .space-modes a{display:flex;align-items:center;justify-content:center;padding:5px 2px;min-height:44px;font-size:14px;line-height:1.2;text-align:center}
+}
+@media print{.space-tools{display:none}}
 #main:has(.cube-proof)>p:has([href*="visual-steps"]){display:flex;gap:8px;flex-wrap:wrap}
 #main:has(.cube-proof):focus:not(:focus-visible),#main:has(.stereo-work):focus:not(:focus-visible){outline:none}
 @media(max-width:740px){
@@ -27220,22 +27222,23 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(!isFinance(lesson)&&!examPractice&&!noMethod)mountSkills(lesson.exam,setFields?undefined:lesson);
  if(lesson.exam===15){
   const modes=main.querySelector('.modes');
-  const panel=document.createElement('details');
-  panel.className='space-options';
-  const summary=document.createElement('summary');
-  summary.textContent='Сменить режим';
-  const current=document.createElement('span');
-  current.textContent=mode==='guided'?'По шагам':modeLabels[mode];
-  summary.append(current);
-  const controls=document.createElement('div');
-  controls.className='space-controls';
-  modes.before(controls);
-  controls.append(panel);
-  panel.append(summary,modes);
-  // The prerequisite map stays one action away even with the modes collapsed.
+  // Keep every mode directly reachable, including when returning from a
+  // printed exercise. The compact labels fit side by side on a 320px screen.
+  modes.classList.add('space-modes');
+  const short={guided:'По шагам',plan:'С планом'};
+  for(const link of modes.querySelectorAll('a')){
+   const key=link.hash.split('/').pop();
+   if(!short[key])continue;
+   link.setAttribute('aria-label',modeLabels[key]);
+   link.textContent=short[key];
+  }
   const skills=modes.querySelector('.profile-skill-entry,.profile-skill-slot');
-  if(skills)controls.append(skills);
-  panel.open=root.innerWidth>740;
+  if(skills){
+   const back=main.querySelector('.back'),row=document.createElement('div');
+   row.className='space-tools';
+   back.before(row);
+   row.append(back,skills);
+  }
  }
  if(isNumber){
   if(mode==='guided')workshopLink(lesson);

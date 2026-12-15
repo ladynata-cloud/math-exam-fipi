@@ -52,6 +52,12 @@ function misconception({kind,u,v,h,a,m,n}){
     await page.goto(base+'#task/'+task.id+'/independent');
     await page.locator('.stereo-work .condition').filter({hasText:task.prompt}).waitFor();
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),task.id);
+    for(const mode of ['guided','plan','independent']){
+     const link=page.locator('.modes a[href$="/'+mode+'"]');
+     assert(await link.isVisible(),task.id+' '+mode);
+     assert.equal(await link.evaluate(a=>a.scrollWidth<=a.clientWidth+1),true,task.id+' '+mode);
+    }
+    assert(await page.locator('[data-profile-skill-trigger]').isVisible());
     const drawing=page.locator('.condition svg');
     assert(!/NaN|undefined|Infinity/.test(await drawing.innerHTML()),task.id);
     if(task.meta.kind!=='dihedral')assert(await drawing.locator('[data-right-angle]').count()>=2);

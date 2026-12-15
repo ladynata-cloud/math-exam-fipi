@@ -1039,22 +1039,23 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(!isFinance(lesson)&&!examPractice&&!noMethod)mountSkills(lesson.exam,setFields?undefined:lesson);
  if(lesson.exam===15){
   const modes=main.querySelector('.modes');
-  const panel=document.createElement('details');
-  panel.className='space-options';
-  const summary=document.createElement('summary');
-  summary.textContent='Сменить режим';
-  const current=document.createElement('span');
-  current.textContent=mode==='guided'?'По шагам':modeLabels[mode];
-  summary.append(current);
-  const controls=document.createElement('div');
-  controls.className='space-controls';
-  modes.before(controls);
-  controls.append(panel);
-  panel.append(summary,modes);
-  // The prerequisite map stays one action away even with the modes collapsed.
+  // Keep every mode directly reachable, including when returning from a
+  // printed exercise. The compact labels fit side by side on a 320px screen.
+  modes.classList.add('space-modes');
+  const short={guided:'По шагам',plan:'С планом'};
+  for(const link of modes.querySelectorAll('a')){
+   const key=link.hash.split('/').pop();
+   if(!short[key])continue;
+   link.setAttribute('aria-label',modeLabels[key]);
+   link.textContent=short[key];
+  }
   const skills=modes.querySelector('.profile-skill-entry,.profile-skill-slot');
-  if(skills)controls.append(skills);
-  panel.open=root.innerWidth>740;
+  if(skills){
+   const back=main.querySelector('.back'),row=document.createElement('div');
+   row.className='space-tools';
+   back.before(row);
+   row.append(back,skills);
+  }
  }
  if(isNumber){
   if(mode==='guided')workshopLink(lesson);
