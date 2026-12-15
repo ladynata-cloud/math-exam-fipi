@@ -11918,7 +11918,7 @@ function checkReport(run){
  const correct=checked.filter(answer=>answer.correct).length;
  const difficulty=checked.find(answer=>!answer.correct&&!answer.skipped&&!answer.corrected);
  const topic=answer=>D.meta.find(m=>m.id===answer.id).title;
- const next=difficulty?`<div class="callout"><b>Следующий шаг</b><p>Начни с темы «${E(topic(difficulty))}».</p><button class="primary" id="reviewOriginal" type="button" data-number="${run.answers.indexOf(difficulty)+1}">Исправить в том же условии</button> <a class="btn" href="#lesson=${difficulty.id}">Перейти к теме</a></div>`:
+ const next=difficulty?`<div class="callout"><b>Следующий шаг</b><p>Начни с темы «${E(topic(difficulty))}».</p><button class="primary" id="reviewOriginal" type="button" data-number="${run.answers.indexOf(difficulty)+1}">Исправить в том же условии</button> <a class="btn" href="#lesson=${difficulty.id}">Разобраться в первой трудности</a></div>`:
   checked.some(answer=>!answer.correct&&!answer.skipped)?'<p>Ошибки проверенной части разобраны. Исходная оценка сохранена.</p>':
   !diagnostic&&run.answers.some(answer=>answer.skipped)?'<p>Работа прервана. Пропущенные задания остались без ответа.</p>':
   unchecked?`<p>${checked.length?'В проверенных заданиях все ответы верны.':'Диагностика завершилась до первого ответа.'}</p><a class="btn" href="#diagnostic">Начать диагностику</a>`:'<p>Эта выборка решена. Попробуй новые варианты и вернись к темам через день.</p>';
