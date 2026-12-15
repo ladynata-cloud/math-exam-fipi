@@ -194,6 +194,17 @@ module.exports=async function verifyDesk(browser,out,packs) {
         assert.equal(await at('#mx-school-return a').getAttribute('href'),'/pedagogam/#materialy-drobi');
         await at('#mx-school-return a').click();
         await at('[data-topic="drobi"][aria-pressed=true]').waitFor();
+        await desk('choose').selectOption('treugolniki');
+        await tab.waitForURL(base+'#materialy-webcoding-treugolniki');
+        assert.equal(await at('.md-code-link').getAttribute('href'),'#materialy-webcoding-treugolniki');
+        await tab.reload();
+        await at('[data-topic="treugolniki"][aria-pressed=true]').waitFor();
+        assert.equal(await desk('choose').inputValue(),'treugolniki');
+        await desk('related').click();
+        await at('#mx-school-return a').waitFor();
+        assert.equal(await at('#mx-school-return a').getAttribute('href'),'/pedagogam/#materialy-webcoding-treugolniki');
+        await at('#mx-school-return a').click();
+        await at('[data-topic="treugolniki"][aria-pressed=true]').waitFor();
         assert.deepEqual(errors,[]);
         console.log('TEACHER_DESK_OK',width);
       } finally {await context.close()}

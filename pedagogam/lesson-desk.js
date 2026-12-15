@@ -60,7 +60,7 @@
         "review": "За билет нужно заплатить три четверти стоимости. Покажи эти три части."
       }
     ],
-    "revise": "Вместо билета за 360 рублей предложи новую цену после скидки 10% от 450 рублей. Верный ответ 405, типичная ошибка 45.",
+    "revise": "Вместо билета за 360 рублей предложи новую цену после скидки 10% от 450 рублей. Верный ответ 405, типичная ошибка 45. Раздели полоску на десять равных частей и заштрихуй одну.",
     "slug": "procenty",
     "title": "Проценты и целое",
     "grade": "6–9 классы",
@@ -504,7 +504,10 @@
   function select(topic) {
     current=topic;
     label('choose').value=topic.key;
-    one('#md-prompt').value='Проверь, что в приложенном файле две задачи по теме «'+topic.name+'». Измени только вторую. '+topic.revise+' Обнови условие, проверку равных ответов, разбор типичной ошибки, обе подсказки и решение. Пустой ответ не засчитывай. Сохрани первую задачу, оформление и авторство MathExam. Верни весь HTML одним файлом для работы без интернета.';
+    const anchor=topic===topics[0]?'#materialy-webcoding':'#materialy-webcoding-'+topic.key;
+    one('.md-code-link').href=anchor;
+    author.querySelector('a').href=anchor;
+    one('#md-prompt').value='Проверь, что в приложенном файле две задачи по теме «'+topic.name+'». Измени только вторую. '+topic.revise+' Обнови условие, проверку равных ответов, все сообщения об ошибках, обе подсказки и решение. Если есть рисунок, обнови его и подпись. Пустой ответ не засчитывай. Сохрани первую задачу, оформление и авторство MathExam. Верни весь HTML одним файлом для работы без интернета.';
     set('promptNote','');
     pressed('[data-topic]','topic',topic.key);
     for (const k of ['target','slip','say','listen','fresh','verify','activity']) set(k,topic[k]);
@@ -574,11 +577,17 @@
     if(textOnly) {set('promptNote','В файле TXT тот же код, что и в HTML. Передайте его только после проверки.');return}
     set('result','Файл '+a.download+' подготовлен. Откройте его и попробуйте пустой, неверный и верный ответы перед уроком.');
   }
+  function choose(topic,studio) {
+    if(current!==topic)select(topic);
+    const hash=studio?'#materialy-webcoding-'+topic.key:'#materialy-'+topic.key;
+    try {history.replaceState(history.state,'',hash)} catch {}
+  }
   function openTopic() {
     const found=topics.find(t=>location.hash==='#materialy-'+t.key);
-    if(found) select(found);
+    const studio=topics.find(t=>location.hash==='#materialy-webcoding-'+t.key);
+    if(found||studio) select(found||studio);
     const target=found||location.hash==='#materialy'?desk:
-      location.hash==='#materialy-webcoding'?one('.md-studio'):
+      studio||location.hash==='#materialy-webcoding'?one('.md-studio'):
       location.hash==='#teacher-sets'?sets:
       location.hash==='#teacher-start'?hero:null;
     if (target)target.scrollIntoView({block:'start'});
@@ -590,10 +599,7 @@
     const pick=document.createElement('button');
     pick.type='button';pick.id='materialy-'+topic.key;pick.dataset.topic=topic.key;
     pick.textContent=topic.name;
-    pick.addEventListener('click',()=>{
-      if(current!==topic)select(topic);
-      try {history.replaceState(history.state,'','#materialy-'+topic.key)}catch{}
-    });
+    pick.addEventListener('click',()=>choose(topic,false));
     one('.md-topics').append(pick);
   }
   desk.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>mode(el.dataset.mode)));
@@ -618,7 +624,7 @@
   }
   label('choose').addEventListener('change',()=>{
     const topic=topics.find(t=>t.key===label('choose').value);
-    if(topic)select(topic);
+    if(topic)choose(topic,true);
   });
   label('promptCopy').addEventListener('click',async()=>{
     const selected=current;
