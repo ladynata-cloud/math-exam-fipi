@@ -13,15 +13,22 @@ const BASE = '89ee66bfe5068f16364d61d091fcbf1a1cbd6287';
 test('independent lessons preserve the exact preceding HTML and reject partial revisions', () => {
   const rules = require('./fixtures/oge-independent-lessons.json');
   const {restoreIndependentLesson} = require('./oge-independent-preservation.cjs');
-  const previous = 'd94ce3fb3b3e689cb052c8fe47ed0c55e38e3bc5';
+  // This job has a shallow checkout. Pin the exact Git objects from
+  // d94ce3fb3b3e689cb052c8fe47ed0c55e38e3bc5 alongside the SHA-256 checks.
+  const previousBlobs = {
+    [entries[11]]:'43ab30487014294159cd78518fb733cd7290ce15',
+    [entries[24]]:'23cf7f569fd0609a51acf8a1ace7556532380253'
+  };
   const sha = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
   assert.deepEqual(Object.keys(rules).sort(), [entries[11], entries[24]]);
   for (const [file, rule] of Object.entries(rules)) {
     const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
-    const prior = execFileSync('git', ['show', previous + ':' + file], {cwd:ROOT, encoding:'utf8'});
+    const prior = restoreIndependentLesson(file, source);
+    const objectId = execFileSync('git', ['hash-object', '--stdin'], {cwd:ROOT, input:prior, encoding:'utf8'}).trim();
+    assert.equal(objectId, previousBlobs[file], file + ' exact original Git blob');
     assert.equal(sha(source), rule.afterSha256);
     assert.equal(sha(prior), rule.beforeSha256);
-    assert.equal(restoreIndependentLesson(file, source), prior);
+    assert.notEqual(prior, source);
     assert.equal(restoreIndependentLesson('wrong.html', source), source);
     assert.equal(restoreIndependentLesson(file, prior), prior);
     for (const {before, after} of [...rule.html, ...rule.scripts.flatMap(script => script.fragments)]) {
