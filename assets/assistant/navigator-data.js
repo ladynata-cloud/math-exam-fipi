@@ -505,6 +505,14 @@
       .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, ' ')
       .replace(/\s+/g, ' ').trim();
   }
+  // Work on normalized Russian text (№ is already 'номер'). Keep exercise
+  // numbers and edition years separate from a labelled part of a book.
+  function textbookPart(text) {
+    var after = /(?:^|[^а-яa-z0-9])(?:част[ьи]|ч\.?)\s*(?:номер\s*)?([12]|ii?|перв[а-я]*|втор[а-я]*)(?=$|[^а-яa-z0-9])/.exec(text);
+    var before = after || /(?:^|[^а-яa-z0-9])([12](?:-?я)?|ii?|перв[а-я]*|втор[а-я]*)\s*(?:част[ьи]|ч\.?)(?=$|[^а-яa-z0-9])/.exec(text);
+    if (!before) return null;
+    return /^(?:2|ii|втор)/.test(before[1]) ? 2 : 1;
+  }
   function pathContext(pathname) {
     if (typeof pathname !== 'string' || pathname.length > 500 || !/^\/[a-z0-9_./-]*$/i.test(pathname)) return '';
     if (/^\/school\/peterson6(?:\/|$)/.test(pathname)) return 'peterson6';
@@ -1558,7 +1566,7 @@
       if (/указатель изданий|учебники по авторам|мордкович|рубин[ау]?(?:$|[^а-я])|колмогоров|колягин/.test(text)&&!/алимов/.test(text))
         return done(result('textbook','Найдите автора и год издания. В указателе можно выбрать упражнения по теме класса и работы для печати.', ['edition-list','courses'], state));
       if (/виленкин/.test(text) && (grade===5||grade===6) &&
-          /(?:^|[^а-я])ч(?:аст[ьи]|\.)?\s*(?:№\s*)?(?:2(?!\d)|ii(?![a-zа-я0-9])|втор[а-я]*)|(?:втор[а-я]*|2(?:-?я)?|обе(?:их)?|обоих|дв[еу])\s+част|за весь год|годов[а-я]+ курс/.test(text))
+          (textbookPart(text)===2 || /(?:обе(?:их)?|обоих|дв[еу])\s+част|за весь год|годов[а-я]+ курс/.test(text)))
         return done(result('textbook','В оглавлении годового курса выберите тему из нужной части учебника.',grade===5?['edition-v5-year','vilenkin5']:['edition-v6-year','vilenkin6-topics'],state));
       if (/виленкин/.test(text) && (grade===5||grade===null) && /53\s*яблок/.test(text))
         return done(result('textbook','Откройте задачу на деление с остатком и проверьте, что означает остаток.', ['edition-v5-pack','vilenkin5'], state));
@@ -1628,7 +1636,7 @@
         [choice('Мерзляк 7–9'), choice('Мерзляк 10 класс')]));
     }
     if (/виленкин/.test(text)) {
-      if (grade === 5) return done(result('textbook', 'Выберите тему курса Виленкина для 5 класса или откройте первую часть учебника.', /(?:^|[^а-я])ч(?:аст[ьи]|\.)?\s*(?:№\s*)?(?:1(?!\d)|i(?![a-zа-я0-9])|перв[а-я]*)|перв[а-я]{1,3}\s+част/.test(text) ? ['vilenkin5-part1', 'vilenkin5'] : ['vilenkin5', 'vilenkin5-part1'], state));
+      if (grade === 5) return done(result('textbook', 'Выберите тему курса Виленкина для 5 класса или откройте первую часть учебника.', textbookPart(text)===1 ? ['vilenkin5-part1', 'vilenkin5'] : ['vilenkin5', 'vilenkin5-part1'], state));
       if (grade === 6 && primeRequest) return done(primeFactors(state));
       if (grade === 6) return done(result('textbook', 'В обновлённой первой части Виленкина 6 класса есть выбранные задания учебника, решения по шагам и таблица простых чисел в справке к теме. Весь годовой курс доступен по второй ссылке. Наличие темы не означает, что разобран каждый номер учебника.', ['vilenkin6-textbook', 'vilenkin6-topics'], state));
       if (grade !== null) return done(result('textbook', 'Для этого класса начните с каталога школьных курсов и проверьте автора и издание.', ['school', 'courses'], state));
