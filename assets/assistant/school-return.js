@@ -28,8 +28,18 @@
     ['/pedagogam/#materialy-uravneniya','К уроку · Уравнения'],
     ['/pedagogam/#materialy-webcoding-uravneniya','К тренажёру · Уравнения'],
     ['/pedagogam/#materialy-treugolniki','К уроку · Треугольники'],
-    ['/pedagogam/#materialy-webcoding-treugolniki','К тренажёру · Треугольники']
+    ['/pedagogam/#materialy-webcoding-treugolniki','К тренажёру · Треугольники'],
+    ['/topics/oge-geometriya/','К геометрии ОГЭ'],['/topics/oge-geometriya/#planimetry','К геометрии ОГЭ'],
+    ['/oge/#planimetry','К планиметрии ОГЭ'],['/ege-baza/','К базовому ЕГЭ'],
+    ['/ege-profil/#planimetry','К планиметрии ЕГЭ']
   ]);
+  for (const [path, name] of [['/geometry-course/','Атанасян'],['/geometry-merzlyak/','Мерзляк'],['/geometry-pogorelov/','Погорелов']]) {
+    allow.set(path,'К курсу · '+ name);
+    allow.set(path+'#planimetry','К планиметрии · '+ name);
+    for (const [part,figure] of [['podobie','Трапеция'],['podobie-sam','Треугольник'],['podobie-krug','Окружность']]) {
+      allow.set(path+'#'+part,'К задаче · '+figure);
+    }
+  }
   const readURL = value => { try {
     const url = new URL(value, location.href);
     if (url.origin !== location.origin || url.username || url.password ||

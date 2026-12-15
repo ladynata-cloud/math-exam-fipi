@@ -24,6 +24,7 @@ const enter=(w,d,v,prefix='answer')=>{const e=d.querySelector('#'+prefix);assert
 async function go(w,s){w.location.hash=s;await tick();}
 function freshPracticeTask(w,id){
  const lesson=w.PathCourse.state().lessons[id];
+ if(id==='practice-right-ratio'&&lesson.ratioVersion===2)return w.PathData.rightRatioPractice(lesson.seed);
  if(id!=='practice-graph-match')return w.PathData.task(id,lesson.seed);
  // New personal lessons use v2. Exam and legacy seeds still use PathData.task.
  assert.equal(lesson.graphVersion,2,'fresh graph lesson must use v2');
@@ -148,7 +149,13 @@ async function testTargetedRemediation(w,d){
    enter(w,d,step.a,'stepAnswer');
   }
   assert(d.querySelector('#taskStepsBody').textContent.includes('Разбор завершён'),m.id);
+  const prior=t;
   click(d,'#new');t=freshPracticeTask(w,m.id);
+  if(m.id==='practice-right-ratio'){
+   assert.equal(w.PathCourse.state().lessons[m.id].ratioVersion,2);
+   assert.notEqual(t.answer,prior.answer,'the next ratio has a different value');
+   assert.notEqual(Math.min(t.params.a,t.params.b)/t.params.c,Math.min(prior.params.a,prior.params.b)/prior.params.c,'the next triangle is not similar');
+  }
   if(t.display)assert(d.querySelector('.task-support svg,.task-support table'),m.id+' missing exam figure');
   enter(w,d,t.answer);assert(d.querySelector('#feedback').textContent.startsWith('Верно'),m.id+' check');
  }

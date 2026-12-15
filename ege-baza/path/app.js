@@ -7,7 +7,7 @@ const M=text=>PathPracticeView.math(text);
 const integer=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<10000&&typeof a.correct==='boolean';
 const runOK=r=>r&&['exam','diagnostic'].includes(r.kind)&&Array.isArray(r.ids)&&r.ids.length===21&&r.ids.every(id=>D.meta.some(l=>l.id===id))&&Array.isArray(r.answers)&&r.answers.length<=21&&r.answers.every(answerOK)&&integer(r.seed)&&integer(r.i,21)&&Number.isFinite(r.start)&&(r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=10000);
-function validLesson(k,l){return D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst));}
+function validLesson(k,l){return D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.ratioVersion===undefined||k==='practice-right-ratio'&&l.ratioVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst));}
 function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>validLesson(k,l))&&
  (x.page20===undefined||x.lessons.probability&&validLesson("probability",x.page20)&&x.page20.bankVersion===2)&&(!x.active||runOK(x.active));}
 
@@ -94,6 +94,7 @@ const stageLabels=['Понять','Исследовать','Решить по ш
 // Older personal drafts, exams and shared lessons keep the numbers they opened with.
 function personalTask(id,row){
  if(id==='practice-graph-match'&&row.graphVersion===2)return D.graphMatchPractice(row.seed);
+ if(id==='practice-right-ratio'&&row.ratioVersion===2)return D.rightRatioPractice(row.seed);
  if(id==='round'&&row.roundVersion===2)return D.roundPractice(row.seed);
  return savedTask(id,row.seed,row);
 }
@@ -115,6 +116,21 @@ function nextSchoolSeed(id,seed){
  }
  return best;
 }
+// Prefer a new shape, then a different answer. If nothing is unseen, use
+// the ordinary replay notice and never count a familiar task as independent.
+function nextRatioSeed(previous,start){
+ const count=D.rightRatioPractice.count, p=previous.params;
+ let best=start, score=-1;
+ for(let i=0;i<count;i++){
+  const seed=(start+i)%count, candidate=D.rightRatioPractice(seed), q=candidate.params;
+  if(taskKey(candidate)===taskKey(previous))continue;
+  const changed=Math.min(p.a,p.b)*q.c!==Math.min(q.a,q.b)*p.c;
+  const rank=(seen(candidate)?0:4)+(changed?2:0)+(candidate.answer!==previous.answer?1:0);
+  if(rank>score){best=seed;score=rank;}
+  if(score===7)break;
+ }
+ return best;
+}
 function fresh(id,stage=3){
  const l=lesson(id),meta=D.meta.find(m=>m.id===id),ege=meta&&!meta.grade7&&!meta.pre7,previous=ege?personalTask(id,l):null;
  const takeSeed=()=>{if(!ege)return state.serial++;const seed=state.serial;state.serial=seed>=1e9?11:seed+1;return seed;};
@@ -129,7 +145,10 @@ function fresh(id,stage=3){
  if((D.grade7Foundations?.has(id)||D.grade7Algebra?.has(id))&&stage===3){
   l.seed=nextSchoolSeed(id,previousSchoolSeed);
  }
- if(ege){
+ if(id==='practice-right-ratio'&&D.rightRatioPractice){
+  l.ratioVersion=2;
+  l.seed=nextRatioSeed(previous,l.seed);
+ }else if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
   let candidate=personalTask(id,l);
   for(let n=1;n<limit&&(seen(candidate)||taskKey(candidate)===taskKey(previous));n++){
@@ -310,6 +329,7 @@ function openSeparateLesson(hash){
  const previous=params.get('previous');
  if(previous!==null&&/^\d{1,10}$/.test(previous)&&integer(Number(previous))){
   expose(D.task(id,Number(previous)));
+  if(id==='practice-right-ratio'&&D.rightRatioPractice)expose(D.rightRatioPractice(Number(previous)));
   if(id==='round'&&D.roundPractice)expose(D.roundPractice(Number(previous)));
   if(id==='practice-graph-match'&&D.graphMatchPractice)expose(D.graphMatchPractice(Number(previous)));
  }
