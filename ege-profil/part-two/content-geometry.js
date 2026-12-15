@@ -169,6 +169,9 @@
     const result={diagram:draw()};
     if(kind==='projection'){
       // Mark the requested perpendicular only after its justification.
+      // The calculation now needs the angle between SA and AK.
+      corners.splice(corners.findIndex(c=>c.angle==='SAB'),1);
+      square('S','A','K',true);
       square('S','K','C',true);
       result.solutionFigures=[{diagram:draw(),caption:'AK — проекция SK. Из AK ⟂ BC следует SK ⟂ BC по теореме о трёх перпендикулярах.'}];
     }

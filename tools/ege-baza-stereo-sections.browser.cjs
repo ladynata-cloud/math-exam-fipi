@@ -41,7 +41,14 @@ async function inspect(browser,width){
   near((170-x)/108,n/100);near((y-49)/216,n/100);near(x+right,340);
   near(Number((await page.innerText('#solidFacts b:last-of-type >> nth=1')).replace(',','.')),(n/100)**3);
  }
+ await page.goto(site+'/ege-baza/labs/index.html#water');
+ await page.waitForSelector('#solid [data-water-level]');
+ assert.equal(await page.inputValue('#solidMode'),'water');
+ await page.goBack();
+ await page.waitForSelector('#solid svg:has([data-section-line])');
+ assert.equal(await page.inputValue('#solidMode'),'cone');
  await page.selectOption('#solidMode','water');
+ assert.equal(new URL(page.url()).hash,'#water');
  for(const [n,pattern] of [[64,/другая деталь/],[80,/толщиной/],['1,5',/сантиметров/],[150,/100 см²/],[40,/полов|0,5/],[120,/Верно/]])await answer(n,pattern);
  for(const n of [0,43,50,90,100]){
   await move(n);

@@ -18,10 +18,33 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.datas
 const answerBlock=(id,label='Ваш ответ')=>`<div class="row"><label>${label}: <input id="${id}" class="num" inputmode="decimal" type="text" autocomplete="off"></label><button class="primary" id="${id}Check">Проверить</button></div>`;
 function bindNumber(id,expected,success,wrong){$(id+'Check').onclick=()=>{const n=number($(id).value);if(n===null){wrong('Введите число. Можно использовать запятую.');return;}if(Math.abs(n-expected)<1e-6)success();else wrong();};$(id).onkeydown=e=>{if(e.key==='Enter')$(id+'Check').click();};}
 // Begin with a different section from the prediction question (k = 1/2).
-let stereoMode=location.hash==='#cone'?'cone':'water',solidValue=stereoMode==='water'?0:40;
+function linkedSolid(){return ['#water','#cone'].includes(location.hash)?location.hash.slice(1):'';}
+let stereoMode=linkedSolid()||'water',solidValue=stereoMode==='water'?0:40;
+function chooseSolid(mode){
+ if(stereoMode!==mode){
+  stop();
+  stereoMode=mode;
+  solidValue=mode==='water'?0:40;
+  if(tab==='stereo'&&!$('lab').hidden){
+   $('solidMode').value=mode;
+   configureSolid();
+   attachSkillMap();
+   return;
+  }
+ }
+ if(tab!=='stereo'||$('lab').hidden)showTab('stereo');
+}
+window.addEventListener('hashchange',()=>{
+ const mode=linkedSolid();
+ if(mode)chooseSolid(mode);
+});
 function renderStereo(){layout(`<div id="solid" class="canvas3d"></div><div class="controls"><div class="row"><button id="turnLeft" aria-label="Повернуть модель влево">↶ Повернуть</button><button id="turnRight" aria-label="Повернуть модель вправо">Повернуть ↷</button><button id="turnUp">Вид выше</button><button id="home">Начальный вид</button><button id="zoomIn">Приблизить</button><button id="zoomOut">Отдалить</button></div><label for="solidMode">Ситуация</label><select id="solidMode"><option value="water">Погружение детали — вытеснение воды</option><option value="cone">Сечение конуса — подобие и объём</option></select><label id="parameterLabel" for="solidParameter"></label><input type="range" id="solidParameter" min="0" max="100" step="1" value="0"><div class="row"><button id="animateSolid">▶ Запустить движение</button></div><p class="note">Модель можно вращать мышью или пальцем. Сосуд показан прозрачным, чтобы были видны вода и деталь.</p></div>`,`<span class="badge">ИССЛЕДУЕМ ОБЪЁМ</span><h2 id="solidTitle"></h2><p id="solidTask"></p><div class="facts" id="solidFacts"></div><p id="solidMeaning"></p><div class="formula" id="solidFormula"></div><div id="solidQuestion"></div><div id="solidFeedback" class="feedback" role="status"></div><details><summary>Связь с задачей на экзамене</summary><p id="solidExam"></p></details>`);
  solid=new SolidView($('solid'));$('solidMode').value=stereoMode;$('turnLeft').onclick=()=>solid.rotate(-.25);$('turnRight').onclick=()=>solid.rotate(.25);$('turnUp').onclick=()=>solid.rotate(0,-.15);$('home').onclick=()=>solid.home();$('zoomIn').onclick=()=>solid.zoom(.9);$('zoomOut').onclick=()=>solid.zoom(1.1);
- $('solidMode').onchange=()=>{stop();stereoMode=$('solidMode').value;solidValue=stereoMode==='water'?0:40;configureSolid();attachSkillMap();};$('solidParameter').oninput=()=>{stop();solidValue=+$('solidParameter').value;updateSolid();};$('animateSolid').onclick=()=>{if(animation){stop();return;}let previous=0;solidValue=stereoMode==='water'?0:10;$('animateSolid').textContent='❚❚ Остановить';const tick=time=>{if(!previous)previous=time;solidValue=Math.min(100,solidValue+Math.min(time-previous,100)*.012);previous=time;updateSolid();if(solidValue>=100){stop();return;}animation=requestAnimationFrame(tick);};animation=requestAnimationFrame(tick);};configureSolid();
+ $('solidMode').onchange=()=>{
+  chooseSolid($('solidMode').value);
+  if(linkedSolid())history.replaceState(history.state,'','#'+stereoMode);
+ };
+ $('solidParameter').oninput=()=>{stop();solidValue=+$('solidParameter').value;updateSolid();};$('animateSolid').onclick=()=>{if(animation){stop();return;}let previous=0;solidValue=stereoMode==='water'?0:10;$('animateSolid').textContent='❚❚ Остановить';const tick=time=>{if(!previous)previous=time;solidValue=Math.min(100,solidValue+Math.min(time-previous,100)*.012);previous=time;updateSolid();if(solidValue>=100){stop();return;}animation=requestAnimationFrame(tick);};animation=requestAnimationFrame(tick);};configureSolid();
 attachSkillMap();}
 function solidHint(water){
  const raw=$('solidAnswer').value.trim(),n=number(raw);
