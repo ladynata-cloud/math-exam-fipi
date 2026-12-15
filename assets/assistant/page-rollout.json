@@ -2334,10 +2334,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "stereo-course/index.html": {
-      "beforeSha256": "711cd94eb793d5a213e7112106cb80b50b216623c6d959d99559364a7ec26ed2",
-      "afterSha256": "cc0656f68b38267efac6ca5c336475f60ef905d34ad70ef3d5b1a4c76c397fd0",
+      "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
+      "afterSha256": "d47b39c30ea238f30ced956e30c5087b336d45b30364bac241aa744f2f193292",
       "placement": "before-head-close",
-      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+      "sourceSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae"
     },
     "stereo-course/merzlyak-10-base/index.html": {
       "beforeSha256": "29552fe1a3567ece066d23a4941592436905d806ee0881f127808095db0f5f09",
@@ -8778,6 +8778,15 @@
     },
     {
       "previousBaseSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e",
+      "sourceBaseSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae",
+      "task": "docs/tasks/SECTIONS_LEARNING_20261215.md",
+      "changedPaths": [
+        "stereo-course/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae",
       "sourceBaseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
       "task": "docs/tasks/TEXTBOOK_COURSES_20261215.md",
       "changedPaths": [
