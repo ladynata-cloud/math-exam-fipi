@@ -1182,9 +1182,10 @@
           return curated('topic','В №17 профильного ЕГЭ сначала обоснуйте геометрический факт, затем переходите к расчёту. Для разминки есть задача на подобие.', ['plane-profile-proof','plane-proof'],state);
         if (planeLevel==='ege-profile' && number===null && /планиметр/.test(text))
           return curated('topic','Выберите короткую задачу №1 или развёрнутое решение №17. В обоих случаях начните с данных чертежа.', ['ege-profile-planimetry-start','plane-profile-proof','plane-proof'],state);
-        if (planeLevel==='ege-base' &&
-            ([9,10,12].includes(number) || (number===null && /планиметр|по клетк|клетчат|трапец|масштаб|треугол|параллелограмм|четырехугол/.test(text)))) {
-          var angleRatio = /синус|косинус|катет.*гипотенуз/.test(text);
+        var angleRatio = /синус|косинус|катет.*гипотенуз|гипотенуз.*катет/.test(text);
+        var shapeQuery = /планиметр|по клетк|клетчат|трапец|масштаб|треугол|параллелограмм|четырехугол/.test(text);
+        var ratioQuery = angleRatio && (/угл|катет|гипотенуз/.test(text) || /^(?:(?:егэ|базовый|база) )*(?:ко)?синус$/.test(text));
+        if (planeLevel==='ege-base' && ([9,10,12].includes(number) || number===null && (shapeQuery || ratioQuery))) {
           var baseTopics = number===9 ? ['plane-grid'] : number===10 ? ['plane-practical']
             : angleRatio ? ['plane-ratio','plane-triangle']
             : number===12 ? (/трапец|четырехугол|параллелограмм/.test(text) ? ['plane-quad','plane-triangle'] : ['plane-triangle','plane-quad'])
@@ -1671,12 +1672,13 @@
       if (level === 'ege-base') return done(result('ege', 'Откройте маршрут базового ЕГЭ и выберите нужную тему или номер. Для процентов и совместной работы есть отдельные занятия.', ['ege-base', 'base-percent', 'work-rate'], state));
       // Preserve only a reviewed topic label, never the pupil's raw message.
       var shape = /доказ|втор[а-я]* част/.test(text) ? ' доказательство'
-        : /синус|косинус/.test(text) ? ' синус и косинус'
+        : /синус|косинус|катет.*гипотенуз|гипотенуз.*катет/.test(text) ? ' синус и косинус'
         : /масштаб/.test(text) ? ' масштаб'
         : /клетк|клетчат/.test(text) ? ' по клеткам'
         : /трапец|четырехугол|параллелограмм/.test(text) ? ' четырёхугольник'
         : /треугол/.test(text) ? ' треугольник' : '';
-      var levelSuffix = (plane ? ' планиметрия'+shape : '') + (number === null ? '' : ': задание ' + number);
+      var planeClarification = plane || number===null && /масштаб|катет.*гипотенуз|гипотенуз.*катет|(?:ко)?синус.{0,15}угл/.test(text);
+      var levelSuffix = (planeClarification ? ' планиметрия'+shape : '') + (number === null ? '' : ': задание ' + number);
       return done(result('clarify', 'Нужен базовый или профильный ЕГЭ по математике?', ['ege-base', 'ege-profile'], state,
         [choice('ЕГЭ база', 'ЕГЭ база' + levelSuffix), choice('ЕГЭ профиль', 'ЕГЭ профиль' + levelSuffix)]));
     }

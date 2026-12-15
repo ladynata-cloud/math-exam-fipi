@@ -83,7 +83,8 @@
       (url.search && window.MathExamPublicAssistantData?.publicGradeRoute?.(url.pathname,url.search)
         ? row.url.split('#')[0] === url.pathname+url.search : row.url === clean(url))
   )?.id;
-  let hintedGrade;
+  const examHubs = new Set(['/ege-profil/','/oge/','/ege-baza/']);
+  let hintedGrade, hintedPlane;
   function previousHint(referrer) {
     if (nav || reentry !== 'navigate') return '';
     try {
@@ -95,6 +96,7 @@
       const source = hubs[hint.hub];
       if (!source || source.split('#')[0] !== clean(referrer)+referrer.search) return '';
       if (source==='/courses/' && Number.isSafeInteger(hint.grade)) hintedGrade=hint.grade;
+      if (hint.plane===true && examHubs.has(source)) hintedPlane=true;
       return source;
     } catch (_) { return ''; }
   }
@@ -112,12 +114,13 @@
     const grade = [...document.querySelectorAll('.mx-grade button[aria-controls="mx-grade-resources"]')].findIndex(b=>b.getAttribute('aria-pressed') === 'true');
     // Only positions in the published lesson and a scroll offset. Never user text.
     const plane = e.composedPath().includes(document.getElementById('planimetry'));
+    if (examHubs.has(clean(here)) && !plane) return;
     try {
       if (!nav) {
         const id = catalogueId(target);
         const hub = hubs.indexOf(known(readURL(location.href)));
         try {
-          if (id && hub >= 0) sessionStorage.setItem(transferKey,JSON.stringify({id,hub,when:Date.now(),grade:grade>=0?grade:undefined}));
+          if (id && hub >= 0) sessionStorage.setItem(transferKey,JSON.stringify({id,hub,when:Date.now(),grade:grade>=0?grade:undefined,plane:plane||undefined}));
           else sessionStorage.removeItem(transferKey);
         } catch (_) { /* The referrer still provides a link to the parent page. */ }
       }
@@ -170,6 +173,10 @@
   const exact = previous ? readURL(previous.url) : referrer;
   const path = previousHint(referrer) || known(exact);
   if (!path) return;
+  const savedSource = previous?.getState()?.mathExamReturn;
+  // Reuse the exam's own navigation for unrelated entries. An extra bar
+  // above a task can push a first-screen diagram out of view on a phone.
+  if (examHubs.has(path) && !savedSource?.plane && !hintedPlane) return;
   const main = document.querySelector('main');
   const shell = getComputedStyle(document.body);
   const wide = shell.display === 'flex' && shell.flexDirection.startsWith('row');
@@ -186,10 +193,9 @@
   bar.setAttribute('aria-label','Предыдущий раздел');
   const link = document.createElement('a');
   link.href = path;
-  const savedSource = previous?.getState()?.mathExamReturn;
   const grade = ['5','6','7','8','9','10–11'][savedSource?.grade ?? hintedGrade];
   if (grade && path==='/courses/') link.href = path+'#class-'+grade.replace('–','-');
-  if (savedSource?.plane && allow.has(path+'#planimetry')) link.href=path+'#planimetry';
+  if ((savedSource?.plane || hintedPlane) && allow.has(path+'#planimetry')) link.href=path+'#planimetry';
   const label = grade && path === '/courses/' ? 'К выбору класса · ' + grade : allow.get(known(readURL(link.href))) || allow.get(path);
   link.textContent = '← ' + label;
   link.addEventListener('click',e=>{
