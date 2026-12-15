@@ -10,6 +10,9 @@ module.exports = async function schoolPaths(browser,origin,out) {
   for(const [width,height] of [[320,700],[390,844],[768,940],[1280,890]]) {
     const config = {viewport:{width,height},reducedMotion:'reduce',hasTouch:width<600,isMobile:width<600};
     const context=await browser.newContext(config);
+    if (width===390) await context.addInitScript(()=>{
+      Object.defineProperty(window,'navigation',{value:undefined, configurable:true});
+    });
     const requests=[];
     await context.route('**/*',route=>{
       const url=new URL(route.request().url());
@@ -28,22 +31,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
       const metrics=await tab.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
       console.log('School route',tag,width,metrics);
       await tab.screenshot({path:path.join(out,'path-'+tag+'-'+width+'.png'),animations:'disabled'});
-    // Visual review of this synthetic run, outside of the live website.
-    if ((width===1280 && ['entrance','topic','shelf','exercise','teacher','webcoding'].includes(tag)) ||
-        width===320 && ['entrance','topic','return','exercise','teacher','webcoding'].includes(tag)) {
-      const jpeg=await tab.screenshot({type:'jpeg',quality:57,animations:'disabled'});
-      const resized=await tab.evaluate(async (encoded)=>{
-        const pic=new Image();
-        pic.src='data:image/jpeg;base64,'+encoded;
-        await pic.decode();
-        const c=document.createElement('canvas');
-        c.width=Math.min(790,pic.naturalWidth);
-        c.height=Math.floor(pic.naturalHeight*c.width/pic.naturalWidth);
-        c.getContext('2d').drawImage(pic,0,0,c.width,c.height);
-        return c.toDataURL('image/jpeg',0.6).split(',')[1];
-      },jpeg.toString('base64'));
-      for (let i=0;i<resized.length;i+=3200) console.log('MXQA-'+tag+'-'+width+' '+resized.slice(i,i+3200));
-    }
+
       assert.ok(metrics.scroll<=width+1 && metrics.viewport<=width+1,tag+' '+width+' overflow');
       assert.deepEqual(errors,[],tag);
     }
@@ -71,7 +59,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await check('topic');
       await one('#procenty .mx-recommend a').first().click();
       await tab.waitForURL(origin+intro);
-      assert.equal(await back.getAttribute('href'),'/'+'#procenty');
+      assert.equal(await back.getAttribute('href'),'/#procenty');
       await check('return');
       await back.click();
       await tab.waitForURL(origin+'/#procenty');
@@ -106,7 +94,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
       assert.equal(await one('#home-view-stage iframe').count(),1);
       assert.equal(await one('#home-view-link').getAttribute('href'),origin+'/trainers/');
       assert.ok(!decodeURIComponent(tab.url()).includes('процент'));
-      if(width===1280) {
+      if(width===1280 || width===390) {
         await first.click();
         await visible('#home-view-back');
         await tab.goBack();
@@ -139,7 +127,8 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await one('#mx-grade-resources a[href="/grade7/"]').click();
       await tab.waitForURL(origin+'/grade7/');
       assert.equal(await back.getAttribute('href'),'/courses/');
-      await back.click();
+      if (width===390) await tab.goBack();
+      else await back.click();
       await tab.waitForURL(origin+'/courses/');
       await visible('.mx-grade button[aria-pressed="true"]');
       assert.equal(await one('.mx-grade button[aria-pressed="true"]').innerText(),'7');

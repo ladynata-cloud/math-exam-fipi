@@ -27,6 +27,7 @@
   // Keep the catalogue in the document while a pupil tries an exercise.
   // Neither the search field nor a student-entered URL is added to history.
   let catalogue = null;
+  let sequence = 0;
   let outline = null;
   let activity = null;
   const topicNames = {drobi:'Дроби',schet:'Вычисления',uravneniya:'Уравнения',procenty:'Проценты',geometriya:'Геометрия',ekzameny:'ОГЭ и ЕГЭ'};
@@ -121,8 +122,8 @@
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
           source.hasAttribute('download') || (source.target && source.target !== '_self')) return;
       const url = studyURL(source.href);
-      if (isCatalog(source) && source.origin === location.origin || source.origin === location.origin &&
-          (source.pathname === '/' || source.pathname === '/index.html')) return;
+      if (source.origin === location.origin && (isCatalog(source) ||
+          source.pathname === '/' || source.pathname === '/index.html')) return;
       if (!url) {
         // For example, fraction strips require the top-level window. Preserve
         // the open catalogue, its filters and scroll without copying a query.
@@ -133,7 +134,7 @@
         return;
       }
       event.preventDefault();
-      const sourceKey = window.navigation?.currentEntry?.key;
+      const sourceKey = window.navigation?.currentEntry?.key || 'catalogue-' + (++sequence);
       const label = (source.closest('[data-card]')?.querySelector('h3')?.textContent ||
         source.querySelector('span')?.textContent || source.textContent).trim().slice(0,120);
       const entry = {

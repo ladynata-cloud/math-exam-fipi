@@ -37,11 +37,30 @@
   const arrival = performance.getEntriesByType('navigation')[0]?.name;
   if (!here || arrival && !readURL(arrival)) return;
   const nav = window.navigation;
+  // Older browsers strip the fragment from a referrer. Hand off only a
+  // public hub index and a catalogue id, once, in the same tab.
+  const transferKey = 'mathExam.returnHint.v1';
+  const hubs = Array.from(allow.keys());
+  const catalogueId = url => window.MathExamPublicAssistantData?.catalogue?.find(
+    row => row.url === url.pathname+url.search+url.hash || row.url === clean(url)
+  )?.id;
+  function previousHint(referrer) {
+    if (nav || reentry !== 'navigate') return '';
+    try {
+      const hint = JSON.parse(sessionStorage.getItem(transferKey));
+      sessionStorage.removeItem(transferKey);
+      if (!hint || !Number.isSafeInteger(hint.hub) || !Number.isSafeInteger(hint.when) ||
+          hint.when > Date.now() || Date.now()-hint.when > 60000 ||
+          !hint.id || hint.id !== catalogueId(here)) return '';
+      const source = hubs[hint.hub];
+      return source && source.split('#')[0] === clean(referrer) ? source : '';
+    } catch (_) { return ''; }
+  }
   function snapshot() {
-    try { return nav?.currentEntry?.getState()?.mathExamReturn; } catch (_) { return null; }
+    try { return nav?.currentEntry?.getState()?.mathExamReturn || (!nav && history.state?.mathExamReturn); } catch (_) { return null; }
   }
   function remember(e) {
-    if (!nav?.updateCurrentEntry || !known(readURL(location.href)) || e.defaultPrevented ||
+    if (!known(readURL(location.href)) || e.defaultPrevented ||
         e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const a = e.composedPath().find(el => el instanceof HTMLAnchorElement);
     if (!a || a.hasAttribute('download') || a.target && a.target !== '_self') return;
@@ -51,9 +70,20 @@
     const grade = [...document.querySelectorAll('.mx-grade button')].findIndex(b=>b.getAttribute('aria-pressed') === 'true');
     // Only indices from the published page and a scroll offset. User text stays in the live document.
     try {
-      const state = nav.currentEntry.getState();
+      if (!nav) {
+        const id = catalogueId(target);
+        const hub = hubs.indexOf(known(readURL(location.href)));
+        try {
+          if (id && hub >= 0) sessionStorage.setItem(transferKey,JSON.stringify({id,hub,when:Date.now()}));
+          else sessionStorage.removeItem(transferKey);
+        } catch (_) { /* The referrer still provides a link to the parent page. */ }
+      }
+      const state = nav?.currentEntry?.getState?.() || history.state;
       if (state && !state.mathExamReturn) return;
-      nav.updateCurrentEntry({state:{mathExamReturn:{grade,group,top:Math.round(scrollY)}}});
+      const payload = {mathExamReturn:{grade,group,top:Math.round(scrollY)}};
+      if (nav?.updateCurrentEntry) nav.updateCurrentEntry({state:payload});
+      else if (!nav && !history.state) history.replaceState(payload,'');
+      else if (!nav && history.state?.mathExamReturn) history.replaceState({...history.state,...payload},'');
     } catch (_) { /* Some browsers do not allow updating the current entry. */ }
   }
   document.addEventListener('click',remember);
@@ -95,7 +125,7 @@
     }
   } catch (_) { /* Ordinary labelled links remain available. */ }
   const exact = previous ? readURL(previous.url) : referrer;
-  const path = known(exact);
+  const path = previousHint(referrer) || known(exact);
   if (!path) return;
   const main = document.querySelector('main');
   const shell = getComputedStyle(document.body);
