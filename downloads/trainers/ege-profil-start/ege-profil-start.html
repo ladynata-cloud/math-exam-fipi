@@ -487,6 +487,33 @@ body:has(.finance-practice) #pause-practice { min-height: 44px; padding: 9px 12p
   .course-progress-compact { display: block; }
 }
 
+/* A short visual question sits beside the existing resume action for №3. */
+#main .stereo-welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:clamp(18px,4vw,58px);max-width:none}
+.stereo-welcome>*{min-width:0}
+#main .stereo-welcome h1{color:#123e42;font-size:clamp(30px,4vw,53px);letter-spacing:-.045em}
+#main .box-study{margin:0;min-width:0;overflow:hidden;background:#103e42;color:#fff7e6;border-radius:24px;box-shadow:0 10px 24px #193a3820}
+.box-study .layer-image{background:radial-gradient(ellipse at top,#286665,transparent 76%),linear-gradient(30deg,#14373f,#10514d);padding:12px}
+.box-study svg{display:block;width:100%;height:clamp(180px,23vw,275px)}
+#main .layer-question{padding:20px clamp(16px,2vw,30px) 24px}
+#main .layer-question p{margin:0 0 5px;color:#ffce8f;text-transform:uppercase;font-size:12px;letter-spacing:.12em;font-weight:720}
+#main .layer-question h2{font-size:clamp(19px,2.1vw,25px);color:inherit;line-height:1.23;margin:0 0 14px}
+#main .layer-answers{display:flex;gap:8px}
+#main .layer-question button{background:#fef8e9;border:1px solid transparent;color:#103e42;font-size:16px;min-height:44px;padding:7px 10px;border-radius:10px;flex:auto}
+#main .layer-question button:is(:hover,[aria-pressed=true]){background:#ffca83}
+#main .layer-question button:focus-visible{outline:3px solid #ffca83;outline-offset:3px}
+#main .layer-question [role=status]{color:#d1ede9;margin-top:12px;font-size:15px;line-height:1.45}
+#main .layer-question [role=status] button{display:block;margin-top:8px;font-size:14px}
+@media(max-width:820px){
+ #main .stereo-welcome{grid-template-columns:1fr;gap:12px}
+ #main .stereo-welcome .layer-intro{display:contents}
+ #main .stereo-welcome :is(.eyebrow,h1){order:-3;margin:0}
+ #main .stereo-welcome .box-study{order:-2;border-radius:16px}
+ #main .stereo-welcome .layer-intro>p:not(.eyebrow){margin:0}
+ #main .box-study .layer-image{padding:6px}
+ #main .box-study .layer-question{padding:14px}
+ #main .layer-answers button{padding-inline:5px;font-size:15px}
+}
+
 </style>
   <style data-inline-source="/ege-profil/start/practice-layout.css">
 /* The public course keeps the current action beside its condition on a wide
@@ -4070,7 +4097,65 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       step:step===-1?answers.length-1:step,final:step===-1,wrong,message
     }))};
   }
+  // A number can be right for one step and wrong for the next. Keep the
+  // accepted chain here so edits to the data cannot silently reuse old advice.
+  function stereo(lesson,task){
+    if(lesson.group!=='stereometry'||!task.id.startsWith(lesson.id+'-'))return null;
+    const at=diagnose;
+    switch(task.id.slice(7)){
+      case 'box-volume': return at([24,120],[0,10,'Сумма сторон даёт полупериметр. Сколько единичных квадратов в четырёх рядах по шесть?'],[-1,24,'Это площадь нижней грани. Сколько таких слоёв помещается по высоте?']);
+      case 'box-surface': return at([12,15,20,47,94],[3,94,'Ты уже учёл противоположные грани. На этом шаге сложи только три разные площади.'],[-1,47,'Пока учтены три грани. У каждой есть равная ей противоположная.'],[-1,60,'Произведение трёх измерений даёт объём. Сложи площади шести прямоугольников.']);
+      case 'box-diagonal': return at([25,169,13],[0,5,'Это длина диагонали основания. Нужен её квадрат.'],[1,37,'К квадрату диагонали основания прибавь квадрат высоты. Возведи 12 в квадрат.'],[-1,169,'Это d². Какая положительная длина при умножении на себя даёт 169?'],[-1,5,'Это диагональ основания. Используй её и высоту как катеты второго треугольника.']);
+      case 'box-height': return at([28,6],[-1,28,'Это площадь основания. Как разделить 168 кубиков на слои по 28?']);
+      case 'box-diagonal-new': return at([81,9],[-1,81,'Это квадрат диагонали. Извлеки из него положительный квадратный корень.'],[-1,15,'Сложены длины трёх рёбер. Для прямого пути нужны квадраты длин.']);
+      case 'box-surface-new': return at([52,104],[-1,52,'Ты учёл по одной грани каждого размера. Добавь противоположные грани.'],[-1,60,'Такой результат даёт объём. Разверни на плоскость три пары прямоугольников.']);
+      case 'cube-volume': return at([16,64],[0,64,'Сейчас нужна одна грань. Сколько клеток в квадрате из четырёх рядов по четыре?'],[-1,16,'Это один слой. У куба высота равна ребру. Сколько слоёв надо взять?'],[-1,96,'Это сумма площадей шести граней. Чтобы заполнить куб, умножь площадь основания на высоту.']);
+      case 'cube-edge': return at([5],[-1,25,'Проверь, не получилась ли площадь грани. Нужны три одинаковых множителя с произведением 125.'],[-1,125,'Это объём всего куба. Какое число при возведении в куб даст 125?']);
+      case 'cube-volume-scale': return at([27],[-1,9,'Так изменилась площадь грани. Учти ещё увеличение высоты втрое.'],[-1,3,'Так изменилось одно ребро. Что произошло с шириной и высотой?']);
+      case 'cube-surface': return at([49,294],[-1,49,'Это одна грань. Сосчитай все грани куба.'],[-1,343,'Это объём куба. Сколько квадратов со стороной 7 в его развёртке?']);
+      case 'cube-area-scale': return at([16],[-1,64,'Три множителя дают изменение объёма. Сколько измерений у грани?'],[-1,4,'Вчетверо выросла длина. Во сколько раз выросла ещё и ширина каждой грани?']);
+      case 'cube-volume-new': return at([8,120],[-1,8,'Это множитель. Примени его к прежнему объёму 15.'],[-1,60,'Четыре — множитель для площади. Учти ещё удвоение высоты.'],[-1,30,'Ты удвоил объём один раз. Сколько измерений удвоилось?']);
+      case 'prism-volume': return at([48,24,120],[0,24,'Это уже площадь треугольника. Для первого шага нужно произведение катетов до деления пополам.'],[1,48,'Получилась площадь прямоугольника. Диагональ делит его на два равных треугольника.'],[-1,240,'При таком объёме основанием служил бы весь прямоугольник 6 на 8. Какую его часть занимает треугольник?'],[-1,24,'Это площадь основания. Используй ещё высоту призмы.']);
+      case 'prism-height': return at([7],[-1,18,'Это площадь основания. Сколько слоёв с таким основанием составят 126 кубических единиц?'],[-1,21,'При умножении на 3 получится высота пирамиды. Для призмы площадь основания умножают прямо на высоту.']);
+      case 'prism-area': return at([30],[-1,90,'Множитель 3 нужен для пирамиды. У призмы произведение площади основания и высоты равно объёму.']);
+      case 'prism-volume-new': return at([30,180],[-1,360,'Прямоугольник со сторонами 5 и 12 состоит из двух таких треугольников. Учти это в объёме.'],[-1,30,'Это площадь треугольника. Как учесть высоту призмы 6?']);
+      case 'prism-height-new': return at([8],[-1,24,'Это площадь основания. Раздели объём 192 на площадь одного слоя.']);
+      case 'prism-lateral': return at([30,90],[-1,30,'Это периметр основания. Какова высота прямоугольной полосы в развёртке?'],[-1,150,'Проверь, не включены ли два треугольных основания. Оставь только три прямоугольника.']);
+      case 'pyramid-volume': return at([36,180,60],[1,60,'Сейчас нужно произведение площади основания на высоту. Деление на 3 будет следующим шагом.'],[-1,180,'Это объём призмы с теми же основанием и высотой. Какую долю занимает пирамида?'],[-1,36,'Пока найдена площадь квадрата. Учти высоту и форму пирамиды.']);
+      case 'pyramid-height': return at([64,192,3],[1,64,'Это сам объём. Чтобы получить произведение площади на высоту, умножь объём на 3.'],[-1,1,'Такой была бы высота призмы. У пирамиды произведение площади на высоту втрое больше объёма.'],[-1,192,'Это произведение площади на высоту. Раздели его на площадь квадрата.']);
+      case 'pyramid-prism': return at([24],[-1,72,'Это объём призмы. При тех же высоте и основании объём пирамиды составляет треть.'],[-1,216,'Проверь направление сравнения. Пирамида должна иметь меньший объём.']);
+      case 'pyramid-volume-new': return at([81,324,108],[-1,324,'Это объём призмы с тем же основанием и высотой. Найди его треть.'],[-1,81,'Это площадь основания. Теперь учти высоту 4 и форму тела.']);
+      case 'pyramid-height-new': return at([243,9],[-1,3,'Отношение объёма к площади даёт треть высоты пирамиды. Восстанови всю высоту.'],[-1,243,'Найдено произведение площади на высоту. Раздели его на площадь основания.']);
+      case 'pyramid-base-area': return at([210,35],[-1,210,'Это произведение площади на высоту. Высота равна 6. Как выделить площадь?'],[-1,70/6,'Вспомни множитель 1/3 в формуле объёма пирамиды. Что нужно разделить на высоту?']);
+      case 'cylinder-volume': return at([9,45],[-1,9,'Это квадрат радиуса. Сколько слоёв нужно при высоте 5?'],[-1,45*Math.PI,'Ты нашёл объём. В условии просят разделить его на π.']);
+      case 'cylinder-lateral': return at([8,48],[-1,24,'Длина окружности равна πd. После деления площади на π останется произведение диаметра на высоту. Ты взял радиус или диаметр?'],[-1,80,'Так получается вся поверхность. Исключи площади круглых оснований.']);
+      case 'cylinder-surface': return at([8,28,36],[0,4,'Столько даёт одно основание после деления на π. Сколько оснований у цилиндра?'],[-1,28,'Это боковая поверхность без множителя π. Добавь два основания.'],[-1,32,'Проверь, оба ли основания учтены. У цилиндра два равных круга.']);
+      case 'cylinder-diameter': return at([5,25,100],[-1,400,'С таким результатом радиус был бы 10. В условии 10 — диаметр.'],[-1,25,'Это квадрат радиуса. Умножь его на высоту цилиндра.']);
+      case 'cylinder-height': return at([16,7],[-1,28,'Проверь делитель. В формулу объёма входит квадрат радиуса 4.'],[-1,16,'Это квадрат радиуса. Сколько раз он содержится в 112?']);
+      case 'cylinder-radius': return at([36,6],[-1,36,'Получено r². Как из него найти длину радиуса?'],[-1,12,'Проверь, не найден ли диаметр. Подставь радиус в равенство r² · 5 = 180.']);
+      case 'cone-volume': return at([9,72,24],[1,24,'Делить на три пока рано. На этом шаге нужно произведение квадрата радиуса и высоты.'],[-1,72,'Это объём цилиндра без множителя π. Возьми треть для конуса.']);
+      case 'cone-height': return at([144,12],[0,194,'Гипотенуза уже известна. Вычти квадрат радиуса из квадрата образующей.'],[-1,144,'Найден квадрат высоты. Извлеки положительный корень.'],[-1,8,'В прямоугольном треугольнике вычитают квадраты длин. Проверь вычисление по теореме Пифагора.']);
+      case 'cone-lateral': return at([60],[-1,48,'Проверь, какую длину ты умножил на радиус. Развёртка боковой поверхности — сектор с радиусом, равным образующей.'],[-1,96,'Включено и основание. Оставь только площадь сектора развёртки.']);
+      case 'cone-volume-new': return at([144,48],[-1,144,'Это объём соответствующего цилиндра после деления на π. Возьми его треть.']);
+      case 'cone-slant': return at([225,15],[-1,225,'Ты получил квадрат образующей. Переходи к длине.'],[-1,21,'Это сумма катетов. Для гипотенузы сложи их квадраты и извлеки корень.']);
+      case 'cone-surface': return at([16,36,52],[-1,36,'Это боковая поверхность без множителя π. Добавь ещё одно круглое основание.'],[-1,68,'Проверь число оснований. У конуса только один круг в развёртке.']);
+      case 'sphere-area': return at([9,36],[-1,9,'Такова площадь большого круга после деления на π. Поверхность сферы в четыре раза больше.'],[-1,108,'Для площади проследи за степенью радиуса. Нужен квадрат.']);
+      case 'sphere-volume': return at([27,108,36],[1,36,'На этом шаге нужно только умножить куб радиуса на 4. Деление будет дальше.'],[-1,108,'Получилось 4r³. Какой делитель ещё есть в формуле объёма шара?'],[-1,27,'Это куб радиуса. Учти коэффициент 4/3.']);
+      case 'sphere-radius': return at([49,7],[-1,49,'Это квадрат радиуса. Извлеки из него корень.'],[-1,14,'Проверь множитель 4 в площади сферы. Сейчас получилась длина диаметра.']);
+      case 'sphere-diameter': return at([5,25,100],[-1,400,'В условии дан диаметр 10. В формулу 4πr² подставь радиус.'],[-1,25,'Такую площадь без π даёт большой круг. Сколько таких площадей у сферы?']);
+      case 'sphere-volume-new': return at([216,864,288],[-1,864,'Это 4r³. Осталось учесть делитель из формулы объёма.'],[-1,144,'Это площадь сферы после деления на π. Для объёма нужны куб радиуса и коэффициент 4/3.']);
+      case 'sphere-scale': return at([8],[-1,4,'Вчетверо выросла площадь поверхности. Для объёма радиус входит в третьей степени.'],[-1,2,'Так изменился радиус. Сколько множителей радиуса в объёме шара?']);
+      case 'compound-cut-box': return at([192,8,184],[-1,192,'Это исходный объём. Вычти объём вырезанного кубика.'],[-1,200,'После вырезания объём уменьшается. Проверь знак перед объёмом кубика.']);
+      case 'compound-tube': return at([25,9,16,64],[-1,16,'Такова площадь кольца после деления на π. Как учесть высоту трубы?'],[-1,100,'Это объём внешнего цилиндра после деления на π. Исключи отверстие.']);
+      case 'compound-cone-cylinder': return at([36,18,54],[-1,90,'У верхней части объём втрое меньше, чем у цилиндра такой же высоты. Проверь слагаемое с высотой 6.'],[-1,36,'Пока учтён только цилиндр. Найди объём верхнего конуса и прибавь его.']);
+      case 'compound-cut-new': return at([216,27,189],[-1,216,'Это целый куб. Вычти объём кубика со стороной 3.'],[-1,243,'Вырезанный кубик нужно вычесть из исходного объёма.']);
+      case 'compound-tube-new': return at([12,60],[-1,20,'Сравни квадрат разности радиусов и разность площадей кругов. Из 4² нужно вычесть 2².'],[-1,80,'Это объём внешнего цилиндра без π. Вычти объём пустого канала.']);
+      case 'compound-sum-new': return at([24,4,28],[-1,36,'Объём верхнего конуса составляет треть объёма цилиндра той же высоты. Проверь слагаемое с высотой 3.'],[-1,24,'Такой вклад даёт нижний цилиндр. Добавь объём верхней части с той же площадью основания.']);
+      default:return null;
+    }
+  }
   function describe(lesson,task){
+    if(lesson.group==='stereometry')return stereo(lesson,task);
     const m=task.meta;if(!m||typeof m!=='object'||Array.isArray(m))return null;
     const inLesson=(id,pattern)=>lesson.id===id&&pattern.test(task.id);
     const final=(answers,wrong,message)=>({answers,rules:[{step:answers.length-1,final:true,wrong,message}]});
@@ -56891,6 +56976,52 @@ function create(A){
      :'<p class="small">Задачи ЕГЭ №2 откроются после тренировки по основам.</p>')+(classroom?'<p>'+classroom+'</p>':''));
   bindStarts();
  }
+ // An ungraded prediction. All layers come from the same unit grid.
+ function layers(){
+  const hero=main.querySelector('.lesson-head');
+  if(!hero||A.shared)return;
+  const sheet=document.createElement('section');
+  sheet.className='box-study';
+  sheet.setAttribute('aria-label','Как высота влияет на объём');
+  sheet.innerHTML=`<div class="layer-image"></div><div class="layer-question"><p>Проверь на модели</p>
+    <h2>Удвоим только высоту. Во сколько раз вырастет объём?</h2>
+    <div class="layer-answers">${[2,4,8].map(n=>`<button type="button" data-factor="${n}">В ${n} ${n===8?'раз':'раза'}</button>`).join('')}</div>
+    <div role="status">Основание остаётся прежним. Один слой состоит из 4 × 3 кубиков.</div></div>`;
+  const picture=sheet.firstElementChild, note=sheet.querySelector('[role=status]');
+  function draw(h){
+   // Project all three visible faces, separating the original and added layers.
+   const pt=(x,y,z)=>[37+44*x+31*y,168+12*x-18*y-33*z].join(',');
+   const face=(a,b,c,d,fill)=>`<polygon points="${[a,b,c,d].join(' ')}" fill="${fill}" stroke="#144d51" stroke-width="1.4" stroke-linejoin="round"/>`;
+   let mesh='';
+   for(let z=0;z<h;z++){
+    for(let x=0;x<4;x++)mesh+=face(pt(x,0,z),pt(x+1,0,z),pt(x+1,0,z+1),pt(x,0,z+1),z<2?'#61bcad':'#ffbf70');
+    for(let y=0;y<3;y++)mesh+=face(pt(4,y,z),pt(4,y+1,z),pt(4,y+1,z+1),pt(4,y,z+1),z<2?'#238f87':'#d87a3b');
+   }
+   for(let x=0;x<4;x++)for(let y=0;y<3;y++)mesh+=face(pt(x,y,h),pt(x+1,y,h),pt(x+1,y+1,h),pt(x,y+1,h),h===2?'#cef0d8':'#ffdc9f');
+   picture.innerHTML=`<svg viewBox="0 -36 344 293" role="img" aria-label="В основании 4 на 3 кубика. Число слоёв по высоте — ${h}.">
+    <ellipse cx="174" cy="199" rx="139" ry="21" fill="#0c282e" opacity=".46"/>${mesh}
+    <path d="M23 168v-${33*h}m-5 0h10M18 168h10" fill="none" stroke="#a5ddd1" stroke-width="1.5"/>
+    <g fill="#fff7df" text-anchor="middle" font-size="19" font-weight="650"><text x="10" y="${174-16.5*h}">${h}</text><text x="122" y="220">4</text><text x="276" y="211">3</text></g></svg>`;
+  }
+  draw(2);
+  sheet.addEventListener('click',event=>{
+   const pick=event.target.closest('[data-factor]');
+   if(!pick)return;
+   const n=Number(pick.dataset.factor);
+   for(const b of sheet.querySelectorAll('[data-factor]'))b.setAttribute('aria-pressed',String(b===pick));
+   draw(n===2?4:2);
+   note.textContent=n===2?'Верно. К двум слоям прибавились ещё два таких же. В каждом по 12 кубиков, так что вместо 24 стало 48.':
+     n===4?'Вчетверо объём вырос бы при удвоении двух измерений. Здесь меняется только число слоёв. Сравни четыре слоя с двумя.':
+     'Восемь получается при удвоении всех трёх измерений. Проверь, изменилось ли число кубиков в нижнем слое.';
+   if(n===2){
+    const reset=document.createElement('button');reset.type='button';reset.textContent='Сравнить с исходной фигурой';
+    reset.onclick=()=>{const old=reset.getAttribute('aria-pressed')==='true';draw(old?4:2);reset.setAttribute('aria-pressed',String(!old));reset.textContent=old?'Сравнить с исходной фигурой':'Показать добавленные слои';};
+    note.append(reset);
+   }
+  });
+  const text=document.createElement('div');text.className='layer-intro';
+  text.append(...hero.childNodes);hero.classList.add('stereo-welcome');hero.append(text,sheet);
+ }
  function route(number,{preserveView=false}={}){
   if(!preserveView)setEnabled(true);
   const e=typeof number==='object'&&number?number:D.fromLegacy(number);
@@ -56901,6 +57032,7 @@ function create(A){
    const classroom=e.part===1?A.board?.(D.hash(e),'Открыть на общей доске'):'';
    const related=e.aggregate?'<p class="note">Эта старая ссылка сохраняет все прежние темы. Отдельно доступны <a href="#fipi/2027/8">№8 · производная и первообразная</a> и <a href="#fipi/2027/12">№12 · наибольшее и наименьшее значение</a>.</p>':'';
    shell('<p class="breadcrumb"><a href="#calm">← Весь маршрут профиля</a></p><section class="lesson-head"><p class="eyebrow">ЕГЭ профиль · '+esc(currentLabel)+'</p><h1>'+esc(e.title)+'</h1><p class="lead">'+esc(e.goal)+'</p>'+choiceLink(next,e)+'<p class="small">'+esc(next.reason||'Выполните первый шаг и проверьте его. Для самостоятельного решения откроется другое условие.')+'</p>'+(e.coverage?'<p class="course-coverage">'+esc(e.coverage)+'</p>':'')+(classroom?'<p>'+classroom+'</p>':'')+'</section>'+related+'<details class="panel calm-start-help"><summary>Если решение не получается</summary><ol class="plain-steps"><li>Вспомните только нужное правило школьной математики или тригонометрии.</li><li>Вернитесь к той же задаче: условие и введённый ответ сохранятся.</li><li>После разбора попробуйте другое условие самостоятельно.</li></ol><p>Проходить весь школьный курс перед заданиями ЕГЭ не нужно.</p><a href="#example/'+e.entry+'">Посмотреть разобранный образец</a></details><details class="panel calm-number-foundations"><summary>Вспомнить основу, если трудно</summary>'+e.prerequisites.map(id=>item(id)).join('')+'</details>'+(e.legacyNumber===8?'<details class="panel calm-trig-foundations"><summary>Если трудно с тригонометрией</summary>'+D.trigFoundations.lessonIds.map(id=>item(id)).join('')+'</details>':'')+'<section class="panel"><h2>'+(numbered?'Все темы этого номера':'Все темы раздела')+'</h2><p>Попробуйте разные типы задач '+(numbered?'этого номера':'этой темы')+'.</p>'+e.lessonIds.map(id=>item(id,true)).join('')+'</section>'+root.ProfileCourse.resourcesFor(e)+'<a href="#checkpoint">Смешанная проверка первой части · №1–12</a>');
+   if(e.number===3)layers();
    bindStarts();return;
   }
   const snap=checkpoint.snapshot(),onlySecond=number==='second';
