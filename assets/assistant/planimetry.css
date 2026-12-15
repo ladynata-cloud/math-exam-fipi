@@ -18,17 +18,27 @@ textarea{resize:vertical;min-height:92px}
 button,summary{cursor:pointer;min-height:44px}
 button{font-weight:650;color:var(--accent);border-color:#98bcb5}
 button:hover,.row a:hover{background:#e4f3ef;border-color:var(--accent)}
-button.primary,.begin a:first-child{background:var(--accent);border:1px solid var(--accent);border-radius:10px;color:white;font-weight:700;text-decoration:none;padding:11px 16px}
-button.primary:hover,.begin a:first-child:hover{background:#004841}
+button.primary,.start a:first-child,.begin a:first-child{background:var(--accent);border:1px solid var(--accent);border-radius:10px;color:white;font-weight:700;text-decoration:none;padding:11px 16px}
+button.primary:hover,.start a:first-child:hover,.begin a:first-child:hover{background:#004841}
 .map,.exam,.mini,.practice{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px #16433409;margin:18px 0;overflow-wrap:anywhere}
 .mini,.exam{padding:4px 18px;border-inline-start:4px solid var(--accent);border-radius:10px}
-.mini,.row,.begin,.dock,.tools,.switch,.answer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.mini,.row,.begin,.start,.dock,.tools,.switch,.answer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
 .mini{justify-content:space-between;padding-block:12px}
 summary{padding:11px 4px;color:var(--accent)}
 .inside{padding:0 4px 18px}
 .tag{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:#086960;font-weight:780;margin-bottom:8px}
 .top,.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,4cqi,46px);padding:clamp(14px,3cqi,32px)}
 .top{align-items:center}
+.series{margin-top:18px}
+.series+.series,.for-teacher p+h3{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.series h3+p,.for-teacher h3+p{margin-top:4px}
+.series .begin,.series .start{margin-top:8px}
+.series a{padding-block:10px}
+.pair{margin:10px 0}
+.pair button{min-width:44px}
+.pair button[aria-pressed=true]{background:var(--accent);color:#fff}
+.pair .tools{margin:8px 0}
+.pair p:empty{display:none}
 .top p:not(.tag),.muted,figcaption{color:#435e65}
 .steps{background:#eff7f5;border-radius:13px;padding:16px 20px;display:grid}
 .steps a{display:block;padding:10px 0}
@@ -64,6 +74,6 @@ li+li{margin-top:6px}
 .critique button[aria-pressed="true"]{border:2px solid var(--accent)}
 .critique p,.review p{margin-top:7px}
 @container (max-width:720px){.work,.top{grid-template-columns:1fr;gap:16px}.statement{position:static}.steps{padding:13px}.steps a{line-height:1.45}.dock{gap:0 18px}.answer button{padding-inline:11px}.exam{padding-inline:11px}.switch{gap:0 12px;font-size:15px}svg{max-height:230px}.practice{scroll-margin-top:20px}}
-@container (max-width:380px){.switch a{padding:7px 0}.begin,.tools{display:grid}.switch{gap:0 9px;font-size:14px}.switch{display:grid;grid-template-columns:1fr 1fr}.switch a{display:flex;align-items:center;min-height:44px}.mini,.exam{padding-inline:10px}.review,.hint,.sample,.critique{padding:11px}.answer>*{width:100%}}
+@container (max-width:380px){.switch a{padding:7px 0}.begin,.start,.tools:not(.choices){display:grid}.switch{gap:0 9px;font-size:14px}.switch{display:grid;grid-template-columns:1fr 1fr}.switch a{display:flex;align-items:center;min-height:44px}.mini,.exam{padding-inline:10px}.review,.hint,.sample,.critique{padding:11px}.answer>*{width:100%}}
 @media (max-height:740px){.statement{position:static}}
-@media print{.map,.dock,.switch,.tools,.begin,.mini,.exam,button{display:none}.work{display:block}.practice{box-shadow:none}.statement{position:static}}
+@media print{.map,.dock,.switch,.tools,.begin,.mini,.exam,.pair,button{display:none}.work{display:block}.practice{box-shadow:none}.statement{position:static}}

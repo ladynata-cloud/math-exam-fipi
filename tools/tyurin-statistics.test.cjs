@@ -78,19 +78,27 @@ function input(w,selector,value){const el=w.document.querySelector(selector);el.
 function submit(w){w.document.querySelector('form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));}
 function action(w,name){w.document.querySelector('[data-action='+name+']').click();}
 for(const l of lessons.values()){
- let dom=page(l.id),w=dom.window;const key='math:tyurin-stats:v1:'+l.id;
+ const shortCycle=['113-67','114-23'].includes(l.id);
+ // The first compatible new variant (6) has the same question order
+ // and wraps at the third check. Keep testing saved variant zero, too.
+ for(const legacy of shortCycle?[false,true]:[false]){
+ const record={id:l.id,variant:0,stage:'learn',model:0,results:[],draft:'',attempts:0,hint:0,feedback:''};
+ let dom=page(l.id,legacy?JSON.stringify(record):null),w=dom.window;const key='math:tyurin-stats:v1:'+l.id;
+ const variant=shortCycle&&!legacy?6:0;
+ assert.equal(JSON.parse(w.localStorage.getItem(key)).variant,variant);
  assert.equal(w.document.querySelector('#title').textContent,l.title);
  assert.equal(new URL(w.document.querySelector('#board').href).searchParams.get('trainer'),'/trainers/tyurin-statistics/index.html#lesson/'+l.id);
  assert(w.document.querySelector('#related').href.includes('/'));const prev=w.document.querySelector('#work').textContent;
  input(w,'#model','4');assert.notEqual(w.document.querySelector('#work').textContent,prev);
  action(w,'practice');input(w,'#answer','9999999');submit(w);assert.match(w.document.querySelector('#feedback').textContent,/Проверь/);
  const raw=w.localStorage.getItem(key);dom.window.close();dom=page(l.id,raw);w=dom.window;assert.equal(w.document.querySelector('#answer').value,'9999999');
- action(w,'hint');action(w,'hint');input(w,'#answer',f(oracle(l,l.make(2),2)[2]));submit(w);action(w,'next');
+ action(w,'hint');action(w,'hint');input(w,'#answer',f(oracle(l,l.make(variant+2),variant+2)[2]));submit(w);action(w,'next');
  for(let i=0;i<3;i++){
-   if(i===2)action(w,'hint');const d=l.make(4+i);
-   input(w,'#answer',f(oracle(l,d,4+i)[i]));submit(w);assert.match(w.document.querySelector('#feedback').textContent,/Верно/);action(w,'next');
+   if(i===2)action(w,'hint');const seed=1+(variant+3+i)%11,d=l.make(seed);
+   input(w,'#answer',f(oracle(l,d,seed)[i]));submit(w);assert.match(w.document.querySelector('#feedback').textContent,/Верно/);action(w,'next');
  }
  assert.match(w.document.querySelector('#work h2').textContent,/пройдена/);assert.deepEqual(JSON.parse(w.localStorage.getItem(key)).results,['first','first','help']);
- action(w,'again');assert.equal(JSON.parse(w.localStorage.getItem(key)).variant,7);dom.window.close();
+ action(w,'again');assert.equal(JSON.parse(w.localStorage.getItem(key)).variant,variant===6?17:7);dom.window.close();
+ }
 }
 console.log(checked+' independently recalculated questions; '+lessons.size+' full study, practice, mastery and resume journeys');

@@ -154,6 +154,49 @@ function practiceView(id,level){
  document.getElementById('level').value=level;document.getElementById('level').onchange=ev=>go('#practice/'+id+'/'+ev.target.value);renderProblem();
 }
 function inputNote(t){return {'canonical-decimal':'Убери лишние нули слева от целой части и справа от дробной. Введи десятичную запись.','decimal':'Введи десятичную дробь с запятой или точкой.','reduced-fraction':'Введи несократимую дробь, например 3/4, или целое число.','improper-fraction':'Введи неправильную дробь, например 7/3.','mixed-number':'Введи смешанное число с пробелом: 2 1/3.','integer':'Введи целое число.'}[t.answerFormat]||'Можно ввести 3/4, 0,75 или 2 1/3. Единицы измерения не вводи.';}
+function representationCue(q,value){
+ if(!q.answerFormat||!M.equal(value,q.answer))return '';
+ if(q.answerFormat==='reduced-fraction'&&/^[+−-]?\d+\s*\/\s*\d+$/.test(value.trim()))
+  return 'Значение верно. Сократи числитель и знаменатель на общий делитель. Если знаменатель равен единице, запиши целое число.';
+ return 'Значение верно. '+inputNote(q);
+}
+function attemptCue(t,value){
+ const representation=representationCue(t,value);
+ if(representation)return representation;
+ const common={
+  'p28-t01':['2/5','Получилась сумма числителей над суммой знаменателей. Как выразить и половину, и треть в шестых?'],
+  'p28-t02':['0','Из целых одинакового размера четверть и пятая часть занимают разную длину. Вырази обе в двадцатых.'],
+  'p28-t03':['7/12','Так получается при сложении знаменателей. Подбери общее кратное 5 и 7 и запиши обе дроби с этим знаменателем.'],
+  'p30-t03':['20/9','Четыре длины стороны дают периметр. Как найти площадь по длине и ширине квадрата?'],
+  'p31-t01':['8/45','Это произведение данных дробей. Какую дробь нужно заменить обратной при делении?'],
+  'p31-t02':['13/36','Это произведение двух данных дробей. Переверни только делитель и снова найди произведение.'],
+  'p33-t02':['1','Столько деревьев составляет уменьшение. Вычти его из сегодняшнего количества.'],
+  'p33-t03':['8','Столько приходится на один процент. Сколько таких частей во всём числе?'],
+  'p34-t02':['1760','Это все яблони. Теперь возьми две одиннадцатых от их количества.'],
+  'p35-t01':['9','Это сумма времён. Найди долю работы за час у каждого и сложи доли.'],
+  'p35-t02':['81','При совместной работе время должно быть меньше 36 дней. Сложи доли работы за один день.'],
+  'p35-t03':['1','Разность времён не даёт времени второй трубы. Найди разность долей водоёма за один час.'],
+  'p36-t01':['0,005','Пятёрка здесь стоит в разряде тысячных. Отметь место десятитысячных.'],
+  'p36-t02':['3,04','Цифра 4 сейчас обозначает сотые. Сосчитай, на каком месте после запятой должны стоять тысячные.'],
+  'p38-t01':['10,52','Сотые сохранены без изменения. Посмотри на цифру тысячных и реши, нужно ли увеличить сотые.'],
+  'p38-t03':['0,8','Посмотри на сотые. Как девять сотых влияют на округление до десятых?'],
+  'p43-t02':['6,3','Это результат деления на 4. При замене 0,4 на 4 увеличь во столько же раз и делимое.']
+ };
+ const pair=common[t.id];
+ if(pair&&M.equal(value,pair[0]))return pair[1];
+ if(!active.practice)return '';
+ const {left,right}=t.calculation||{},a=M.parse(left),b=M.parse(right);
+ if(!a||!b)return '';
+ const id=active.skill;
+ if(id==='fraction-add'&&M.equal(value,(a.n+b.n)+'/'+(a.d+b.d)))
+  return 'Так получается при сложении и числителей, и знаменателей. Приведи дроби к общему знаменателю и сложи только числители.';
+ if(['fraction-divide','unlike-divide','mixed-divide'].includes(id)&&M.equal(value,M.operation('multiply',a,b)))
+  return 'Получилось произведение. Для деления замени второй множитель обратным числом.';
+ if(id==='percent-ratio'&&M.equal(value,a))return 'Это доля целого. Сколько сотых ей соответствует?';
+ if(id==='percent-whole'&&M.equal(value,M.operation('multiply',a,b)))return 'Так находят часть. Здесь известна часть, а нужно восстановить целое. На какую долю надо разделить известное число?';
+ if(id==='percent-part'&&M.equal(value,b))return 'Это доля целого. Умножь на неё число из условия.';
+ return '';
+}
 function transferButton(t,s){
  if(t.transfer&&s.assisted&&!s.independent){
   return '<div class="independent-check">'+button('Решить похожий пример самостоятельно','independent-check')+
@@ -170,10 +213,18 @@ function renderProblem(){
  if(active.lesson)main.querySelectorAll('.side-list [data-index]').forEach(el=>{const q=ts(active.lesson.tasks[Number(el.dataset.index)].id);el.querySelector('.status').textContent=BOARD&&active.lesson.tasks[Number(el.dataset.index)].id!==t.id?'':q.correct?'✓':q.reviewed?'•':'';});
  const manual=t.kind==='manual',label=t.finalLabel||(t.kind==='choice'?'Выбери верный ответ на вопрос задачи.':'Чему равен результат? Введи число.');
  const answer=manual?'<section class="manual-work"><h3>Запиши рассуждение</h3><p>Выполни задание в тетради или в записях ниже. Затем сверь шаги и покажи решение учителю.</p>'+button(s.reviewed?'Самопроверка отмечена':'Я записал и сверил решение','reviewed','',true)+'<p class="small">Самопроверка сохраняется отдельно. Автоматической оценки доказательства здесь нет.</p></section>':'<form class="answer-form" id="answer-form"><label '+(t.kind==='choice'?'':'for="final-answer"')+'>'+fmt(label)+'</label>'+(t.kind==='choice'?'<div class="choices" role="group" aria-label="Варианты ответа">'+t.choices.map((v,i)=>'<button type="button" data-action="choice" data-choice="'+i+'" class="'+(s.value===v?'selected':'')+'" aria-pressed="'+(s.value===v)+'">'+fmt(v)+'</button>').join('')+'</div><button type="submit" '+(s.correct?'disabled':'')+'>Проверить ответ</button>':'<p class="small">'+e(inputNote(t))+'</p><div class="answer-controls"><input id="final-answer" name="final-answer" type="text" autocomplete="off" spellcheck="false" maxlength="200" value="'+e(s.value)+'" '+(s.correct?'readonly':'')+'><button type="submit" '+(s.correct?'disabled':'')+'>Проверить ответ</button></div><div id="answer-preview" class="answer-preview small" aria-live="polite"></div>')+'</form>';
- host.innerHTML='<article class="problem"><div class="task-heading"><h2>'+e(t.title)+'</h2><span class="tag">'+(s.correct?s.independent?'Самостоятельно':'С помощью / после попыток':s.reviewed?'Самопроверка записана':'Твоя задача')+'</span></div>'+(t.source?'<p class="source-note">'+e(t.source.type==='textbook'?'К задаче '+t.source.reference+' · часть '+(t.source.part||active.lesson?.part)+' · с. '+t.source.page:'Авторский пример по теме учебника')+'</p>':'')+'<div class="prompt">'+fmt(t.prompt)+'</div><div class="row">'+button(s.hint?'Закрыть подсказку':'Хочешь подсказку?','hint','',true)+((t.steps||[]).length?button(s.guided?'Скрыть разбор':'Разобрать по шагам','guided','',true):'')+'</div>'+(s.hint?'<div class="help"><strong>Подсказка</strong><p>'+fmt(t.hint||'Выдели, что известно и что требуется найти. Вспомни правило темы.')+'</p></div>':'')+(s.guided?renderSteps(t,s):'')+answer+firstErrorsHTML(t,s)+'<div class="feedback '+(s.feedback&&!s.correct?'error':'')+'" role="status">'+e(s.feedback)+'</div>'+(s.correct?'<div class="feedback"><strong>'+(s.independent?'Верно, самостоятельно.':'Верно. Теперь закрепи навык на новом примере.')+'</strong><p>'+fmt(t.explanation||'')+'</p></div>':'')+'<div id="transfer-action">'+transferButton(t,s)+'</div>'+((t.skills||[]).length?'<section class="detour"><h3>С вычислением нужна помощь?</h3><p class="small">Потренируй отдельное действие. Затем вернись к этому же условию и записям.</p><div class="row">'+skillLinks(t.skills)+'</div></section>':'')+'<details '+(s.note||manual?'open':'')+'><summary>Мои записи к задаче</summary><label class="small" for="notebook">'+(manual?'Запиши рассуждение или укажи, что решение находится в тетради.':'Сохраняются вместе с этой задачей.')+'</label><textarea id="notebook" maxlength="'+(BOARD?2000:15000)+'" placeholder="Мои вычисления и рассуждения">'+e(s.note)+'</textarea></details></article>';
- const form=document.getElementById('answer-form');if(form)form.onsubmit=ev=>{ev.preventDefault();checkFinal();};const inp=document.getElementById('final-answer');if(inp){inp.oninput=()=>{if(s.correct)return;s.value=inp.value.slice(0,200);save();preview(inp.value);};preview(inp.value);}
- document.getElementById('notebook').oninput=ev=>{s.note=ev.target.value.slice(0,BOARD?2000:15000);if(!s.note.trim())s.reviewed=false;save();};
- host.querySelectorAll('[data-step-input]').forEach(el=>{el.oninput=()=>{s.values[Number(el.dataset.stepInput)]=el.value.slice(0,200);save();};});host.querySelectorAll('[data-step-form]').forEach(el=>{el.onsubmit=ev=>{ev.preventDefault();checkStep(Number(el.dataset.stepForm));};});
+ host.innerHTML='<article class="problem"><div class="task-heading"><h2>'+e(t.title)+'</h2><span class="tag">'+(s.correct?s.independent?'Самостоятельно':!BOARD&&!s.assisted&&!s.repeated&&s.attempts>1?'Исправлено без подсказки':'С помощью / после попыток':s.reviewed?'Самопроверка записана':'Твоя задача')+'</span></div>'+(t.source?'<p class="source-note">'+e(t.source.type==='textbook'?'К задаче '+t.source.reference+' · часть '+(t.source.part||active.lesson?.part)+' · с. '+t.source.page:'Авторский пример по теме учебника')+'</p>':'')+'<div class="prompt">'+fmt(t.prompt)+'</div><div class="row">'+button(s.hint?'Закрыть подсказку':'Хочешь подсказку?','hint','',true)+((t.steps||[]).length?button(s.guided?'Скрыть разбор':'Разобрать по шагам','guided','',true):'')+'</div>'+(s.hint?'<div class="help"><strong>Подсказка</strong><p>'+fmt(t.hint||'Выдели, что известно и что требуется найти. Вспомни правило темы.')+'</p></div>':'')+(s.guided?renderSteps(t,s):'')+answer+firstErrorsHTML(t,s)+'<div class="feedback '+(s.feedback&&!s.correct?'error':'')+'" data-final-feedback role="status">'+e(s.feedback.startsWith('Пока не совпало.')?(attemptCue(t,s.value)||s.feedback):s.feedback)+'</div>'+(s.correct?'<div class="feedback"><strong>'+(s.independent?'Верно, самостоятельно.':'Верно. Теперь закрепи навык на новом примере.')+'</strong><p>'+fmt(t.explanation||'')+'</p></div>':'')+'<div id="transfer-action">'+transferButton(t,s)+'</div>'+((t.skills||[]).length?'<section class="detour"><h3>С вычислением нужна помощь?</h3><p class="small">Потренируй отдельное действие. Затем вернись к этому же условию и записям.</p><div class="row">'+skillLinks(t.skills)+'</div></section>':'')+'<details '+(s.note||manual?'open':'')+'><summary>Мои записи к задаче</summary><label class="small" for="notebook">'+(manual?'Запиши рассуждение или укажи, что решение находится в тетради.':'Сохраняются вместе с этой задачей.')+'</label><textarea id="notebook" maxlength="'+(BOARD?2000:15000)+'" placeholder="Мои вычисления и рассуждения">'+e(s.note)+'</textarea></details></article>';
+ const form=document.getElementById('answer-form');if(form)form.onsubmit=ev=>{ev.preventDefault();checkFinal();};const inp=document.getElementById('final-answer');if(inp){inp.oninput=()=>{if(s.correct)return;s.value=inp.value.slice(0,200);
+ if(s.feedback){s.feedback='';host.querySelector('[data-final-feedback]').textContent='';}
+ save();preview(inp.value);};preview(inp.value);}
+ document.getElementById('notebook').oninput=ev=>{s.note=ev.target.value.slice(0,BOARD?2000:15000);if(t.kind==='manual'){
+  s.reviewed=false;s.feedback='';
+  host.querySelector('[data-final-feedback]').textContent='';
+  host.querySelector('[data-action="reviewed"]').textContent='Я записал и сверил решение';
+  host.querySelector('.task-heading .tag').textContent='Твоя задача';
+  main.querySelector('.side-list .current .status').textContent='';
+ }save();};
+ host.querySelectorAll('[data-step-input]').forEach(el=>{el.oninput=()=>{s.values[Number(el.dataset.stepInput)]=el.value.slice(0,200);document.getElementById('step-feedback-'+el.dataset.stepInput).textContent='';save();};});host.querySelectorAll('[data-step-form]').forEach(el=>{el.onsubmit=ev=>{ev.preventDefault();checkStep(Number(el.dataset.stepForm));};});
 }
 function preview(value){const p=document.getElementById('answer-preview');if(!p)return;const r=M.parse(value);p.innerHTML=value.trim()?(r?'Ты ввёл: '+fmt(value):'Формат пока не распознан. Примеры: 0,5 · 1/2 · 2 1/3'):'';}
 function renderSteps(t,s){
@@ -188,11 +239,36 @@ function renderSteps(t,s){
  if(s.step>=steps.length)html+='<p class="feedback">Все шаги готовы. Теперь ответь на вопрос исходной задачи.</p>';return html+'</section>';
 }
 function checkFinal(){const t=active.task,s=ts(t.id);if(s.correct||t.kind==='manual')return;if(!s.value.trim()){s.feedback=t.kind==='choice'?'Сначала выбери ответ.':'Сначала введи результат.';renderProblem();return;}if(invalidNumber(s.value,t)){s.feedback=FORMAT_FEEDBACK;save();renderProblem();return;}s.attempts++;if(check(s.value,t)){s.correct=true;s.independent=!BOARD&&!s.assisted&&!s.repeated&&s.attempts===1;s.completion={attempts:s.attempts,assisted:s.assisted,independent:s.independent};s.feedback='';}else{rememberFirstError(s,t,s.value);s.feedback='Пока не совпало. '+(t.kind==='choice'?'Проверь смысл каждого варианта.':'Проверь вычисление и требуемую запись ответа. Подсказка поможет выбрать следующий шаг.');}save();renderProblem();}
-function checkStep(i){const t=active.task,s=ts(t.id),q=t.steps[i];if(i!==s.step)return;const v=s.values[i]||'';if(!v.trim()){document.getElementById('step-feedback-'+i).textContent='Сначала введи результат этого шага.';return;}if(invalidNumber(v,q)){document.getElementById('step-feedback-'+i).textContent=FORMAT_FEEDBACK;return;}if(check(v,q)){s.step++;save();renderProblem();}else{rememberFirstError(s,q,v,i);save();document.getElementById('step-feedback-'+i).textContent='Проверь вычисление в этом шаге. Можно открыть подсказку.';}}
+function checkStep(i){const t=active.task,s=ts(t.id),q=t.steps[i];if(i!==s.step)return;const v=s.values[i]||'';if(!v.trim()){document.getElementById('step-feedback-'+i).textContent='Сначала введи результат этого шага.';return;}if(invalidNumber(v,q)){document.getElementById('step-feedback-'+i).textContent=FORMAT_FEEDBACK;return;}if(check(v,q)){s.step++;save();renderProblem();}else{rememberFirstError(s,q,v,i);save();document.getElementById('step-feedback-'+i).textContent=representationCue(q,v)||'Проверь вычисление в этом шаге. Можно открыть подсказку.';}}
+function writtenWork(){
+ const rows=[];
+ for(const lesson of D.lessons)lesson.tasks.forEach((task,index)=>{
+  const s=state.tasks[task.id];
+  if(task.kind!=='manual'||!s?.note.trim())return;
+  const title=lesson.title+' · '+task.title;
+  const label=s.reviewed?'Самопроверка отмечена':'Черновик';
+  rows.push('<li><a href="#lesson/'+lesson.id+'/'+index+'">'+e(title)+'</a><span class="small">'+label+'</span></li>');
+ });
+ return rows.length?'<details class="panel section written-work"><summary>Рассуждения и построения ('+rows.length+')</summary>'+
+  '<p class="small">Открой свою запись и обсуди решение с учителем. Эти работы проверяет человек.</p><ul>'+rows.join('')+'</ul></details>':'';
+}
+function savedExercises(){
+ const rows=[];
+ for(const [id,s] of Object.entries(state.tasks)){
+  if(!id.startsWith('practice:') || !(s.note||s.value||s.attempts||s.step||s.values.some(Boolean)))continue;
+  const [mode,skill,level,seed]=id.split(':');
+  const title=skills[skill].title+' · уровень '+level+' · пример '+seed;
+  const label=s.correct?(s.independent?'С первой попытки':s.assisted?'С помощью':s.repeated?'Повторный пример':'После исправления'):
+      s.attempts?'Можно исправить':'Черновик';
+  rows.push('<li><a href="#'+mode+'/'+skill+'/'+level+'" data-action="saved-practice" data-task="'+e(id)+'">'+e(title)+'</a><span class="small">'+label+'</span></li>');
+ }
+ return rows.length?'<details class="panel section saved-exercises"><summary>Мои примеры и черновики ('+rows.length+')</summary>'+
+  '<p class="small">Открой тот же пример со своими вычислениями. Первая попытка сохранится.</p><ul>'+rows.reverse().join('')+'</ul></details>':'';
+}
 function progress(){
  if(BOARD){main.innerHTML='<p class="eyebrow">Совместный урок</p><h1>Работа на доске</h1><p class="lead">Обсуждайте ответы, шаги и модели вместе. Эта работа остаётся в комнате и не меняет личные результаты ученика.</p><a class="button" href="#home">К темам курса</a>';return;}
  const rows=D.lessons.map(l=>'<tr><td><a href="#lesson/'+l.id+'/0">Ч. '+l.part+'. '+e(l.title)+'</a></td><td>'+independent(l)+'</td><td>'+(count(l)-independent(l))+'</td><td>'+reviewed(l)+'</td></tr>').join(''),pr=Object.entries(state.tasks).filter(([id,s])=>id.startsWith('practice:')&&s.correct);
- main.innerHTML='<p class="eyebrow">Мои результаты</p><h1>Виден каждый шаг</h1><p class="lead">Самостоятельно — с первой попытки, без подсказок. Самопроверка рассуждения не является оценкой учителя.</p><div class="panel table-scroll" role="region" aria-label="Результаты по темам" tabindex="0"><table class="progress-table"><thead><tr><th>Тема</th><th>Сам</th><th>С помощью / после попыток</th><th>Самопроверка</th></tr></thead><tbody>'+rows+'</tbody></table></div><h2>Отдельная тренировка</h2><p>Решено '+pr.length+' примеров, из них '+pr.filter(([,s])=>s.independent).length+' самостоятельно.</p><div class="panel"><h2>Сохранить свою работу</h2><p>Ответы и записи находятся в этом браузере. Скачай сохранение, чтобы перенести их на другое устройство.</p><div class="row">'+button('Скачать сохранение','export')+'<label class="button quiet" for="import-file">Открыть сохранение<input class="sr-only" id="import-file" type="file" accept="application/json,.json"></label></div><p id="import-status" role="status" class="small"></p></div>';
+ main.innerHTML='<p class="eyebrow">Мои результаты</p><h1>Виден каждый шаг</h1><p class="lead">Самостоятельно — с первой попытки, без подсказок. Самопроверка рассуждения не является оценкой учителя.</p>'+writtenWork()+savedExercises()+'<div class="panel table-scroll" role="region" aria-label="Результаты по темам" tabindex="0"><table class="progress-table"><thead><tr><th>Тема</th><th>Сам</th><th>С помощью / после попыток</th><th>Самопроверка</th></tr></thead><tbody>'+rows+'</tbody></table></div><h2>Отдельная тренировка</h2><p>Решено '+pr.length+' примеров, из них '+pr.filter(([,s])=>s.independent).length+' самостоятельно.</p><div class="panel"><h2>Сохранить свою работу</h2><p>Ответы и записи находятся в этом браузере. Скачай сохранение, чтобы перенести их на другое устройство.</p><div class="row">'+button('Скачать сохранение','export')+'<label class="button quiet" for="import-file">Открыть сохранение<input class="sr-only" id="import-file" type="file" accept="application/json,.json"></label></div><p id="import-status" role="status" class="small"></p></div>';
  document.getElementById('import-file').onchange=importState;
  window.PetersonWorkshop?.renderProgress(main);
 }
@@ -235,6 +311,14 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('a.skip')){ev.preventDefault();main.focus();return;}const b=ev.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;
  if(action==='detour'){openDetour(b.dataset.skill);return;}
  if(action==='return'){const origin=state.origin;state.origin=null;save();if(origin){go(origin.hash);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,origin.scroll||0)));}else go('#home');return;}
+ if(action==='saved-practice'){
+  ev.preventDefault();if(BOARD)return;
+  const id=b.dataset.task,m=/^practice:([a-z-]+):([123]):(\d+)$/.exec(id||'');
+  if(m&&state.tasks[id]&&resolveTask(id)){
+   state.practice[m[1]+':'+m[2]]={seed:Number(m[3])};save();go('#practice/'+m[1]+'/'+m[2]);
+  }
+  return;
+ }
  if(action==='export'){download();return;}if(!active)return;const s=ts(active.task.id);
  if(action==='task'){go('#lesson/'+active.lesson.id+'/'+b.dataset.index);return;}
  if(action==='new'){newPractice();return;}

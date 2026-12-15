@@ -816,13 +816,13 @@
     const path = root.location.pathname.replace(/\/index\.html$/, '/');
     const selectedGrade = path === '/geometry-merzlyak/' && /^\?grade=[789]$/.test(root.location.search);
     const textbook = path === '/geometry-course/textbook/';
-    const planes = /^\/geometry-(?:course|merzlyak|pogorelov)\/(?:atlas\/(?:similarity(?:-signs|-method)?|trapezoid|inscribed|area-triangle|merzlyak-base-8-(?:8|9|12|13|14|22|23)|pogorelov-base-(?:8-59|9-(?:103|106|107|126|130)))\.html)?$/.test(path)
+    const planes = /^\/geometry-(?:course|merzlyak|pogorelov)\/(?:atlas\/(?:triangle-(?:signs|sas)|merzlyak-base-7-(?:8|11)|pogorelov-base-7-(?:20|27)|similarity(?:-signs|-method)?|trapezoid|inscribed|area-triangle|merzlyak-base-8-(?:8|9|12|13|14|22|23)|pogorelov-base-(?:8-59|9-(?:103|106|107|126|130)))\.html)?$/.test(path)
       || ['/oge/','/topics/oge-geometriya/','/ege-baza/','/ege-profil/'].includes(path);
     if ((planes || textbook) && !shelf && (!root.location.search || selectedGrade) && !root.MathExamBookEdition &&
         !document.getElementById('mx-planimetry-script')) {
       document.head.append(element('script', undefined, {
         id:'mx-planimetry-script',
-        src:'/assets/assistant/planimetry' + (textbook ? '-textbook' : '') + '.js?v=20261215p'
+        src:'/assets/assistant/planimetry' + (textbook ? '-textbook' : '') + '.js?v=20261215r'
       }));
     }
     const hub = new Map([
@@ -839,7 +839,7 @@
         (hub || planes || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&
         !document.getElementById('mx-school-return-script')) {
       document.head.append(element('script', undefined, {
-        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215p'
+        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215r'
       }));
     }
     if (!hub && !common) return;
@@ -856,7 +856,7 @@
     }
     if (!hub || !root.MathExamPublicAssistantData) return;
     document.head.append(element('script', undefined, {
-      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261215d'
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261216a'
     }));
   }
   function start() {

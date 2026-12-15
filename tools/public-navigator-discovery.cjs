@@ -12,7 +12,7 @@ function checkDiscovery(api) {
   }
   check(lessons.size === api.catalogue.length, 'duplicate destination id');
   check(urls.size === api.catalogue.length, 'duplicate destination URL');
-  const special=['makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'];
+  const special=['vilenkin5','vilenkin6-topics','makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'];
   for (const [id,path] of lessons) {
     const u=new URL(path,'https://mathexam.space');
     check(api.publicGradeRoute(u.pathname,u.search)===special.includes(id),'query policy '+id);
@@ -201,6 +201,11 @@ function checkDiscovery(api) {
     'college-logs':['логарифмы в колледже'], 'college-vectors':['векторы в колледже'],
     'college-stereo':['стереометрия для колледжа'], 'college-functions':['графики функций колледж'],
     'graph-lab':['Рисую график'], 'derivative-lab':['Производная'], 'probability-lab':['Вероятность'],
+    'edition-list':['Рубин 8 класс','Мордкович 10'],
+    'edition-m8-2013':['Макарычев 8 класс 2013'],
+    'edition-merz8':['Алгебра Мерзляк 8 §12'],
+    'edition-t7':['Тюрин 8 класс'],'edition-t10':['Тюрин 11 класс'],
+    'edition-v5-pack':['Виленкин 5 53 яблока'],'edition-v6-price':['Виленкин 6 два изменения цены'],
     'statistics':['Тюрин','статистика'], 'random-variable':['Случайная величина'],
     'merzlyak8-algebra':['Алгебра Мерзляк 8 класс'], 'merzlyak9-algebra':['Мерзляк 9 алгебра'],
     'makarychev9-2017':['Макарычев 9 класс 2017'], muravin:['Муравин 7 класс'], nelin:['Нелин 10 класс'],

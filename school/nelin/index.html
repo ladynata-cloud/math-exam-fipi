@@ -6,6 +6,18 @@
 <style>
 :root{font:18px/1.55 system-ui,sans-serif;color:#19382e;background:#f5f8f6}*{box-sizing:border-box}body{margin:0}main,nav{width:min(47rem,100%);margin:auto;padding:1rem}nav,.actions,.grades{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.3rem}nav{border-bottom:1px solid #cbd9d1}a{color:#12654d}h1,h2{line-height:1.12}h1{font-size:clamp(1.8rem,6vw,2.8rem)}.grades a,button{display:inline-block;background:#165c45;color:white;border:0;border-radius:.4rem;padding:.5rem .8rem;font:inherit;cursor:pointer}details{background:white;border:1px solid #c7d8cc;border-radius:.5rem;margin:.7rem 0;padding:.7rem 1rem}summary{font-weight:650;cursor:pointer}section h2{font-size:1.15rem;margin:1.2rem 0 .3rem}section label{display:block;margin:.25rem 0}input{font:inherit;border:1px solid #6d8a7b;border-radius:.3rem;padding:.4rem;max-width:8rem}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #c17516;outline-offset:3px}.hint{border:0;border-left:3px solid #93bba6;border-radius:0;padding:.1rem .6rem}.feedback{color:#164b37}.feedback:empty{display:none}mfrac{font-size:1.1em}.ref{color:#526b61;font-size:.9rem;margin-top:.3rem}button.secondary{background:white;color:#165c45;border:1px solid #558070}[hidden]{display:none!important}
 [data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px}
+.lesson-links{justify-content:space-between;border:0;padding:0;margin-top:1rem}
+section{padding:.35rem 0}
+section+section{border-top:1px solid #d5e0db;margin-top:.75rem}
+input[aria-invalid=true]{border-color:#993712}
+input[aria-invalid=true]:focus{outline-color:#993712}
+.hint+ .feedback{margin-bottom:0}
+section:target{scroll-margin-top:2rem}
+.feedback.error{color:#933c18}
+#teaching{margin-block:1rem;background:#eaf5ee}
+#topics>details[open]>summary{color:#14654c}
+#topics>details>summary{scroll-margin-top:1rem}
+@media(max-width:460px){main,nav{padding:.8rem}details{padding:.65rem}.actions{gap:.6rem}.actions input{flex:1;min-width:4rem}}
 </style><script defer src="../peterson6/math.js"></script><script defer src="course.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -14,4 +26,7 @@
 <main><h1 id="heading">Нелин и Лазарев. Алгебра и начала анализа</h1>
 <p id="intro">Выбери свой учебник. В каждом классе доступны 16 тем с разобранным примером, подсказками и самостоятельной задачей.</p>
 <div class="grades"><a href="?grade=10">10 класс · 2011</a><a href="?grade=11">11 класс · 2012</a></div>
-<div id="topics"></div><noscript><p>Для проверки ответов включите JavaScript.</p></noscript></main></body></html>
+<details id="teaching"><summary>Учителю · как провести короткую проверку</summary>
+<p>В каждом параграфе есть пример и три задания. Разберите вместе первый шаг. Затем предложите второе задание без подсказки. На следующем уроке дайте третье, чтобы проверить, узнаёт ли ученик тот же приём на новых данных.</p>
+<p>Ссылку «На новых данных» можно скопировать и дать классу. Она откроет нужное задание. Ответы и черновики остаются в браузере ученика, если доступно сохранение. Обоснование обсудите отдельно.</p>
+</details><div id="topics"></div><noscript><p>Для проверки ответов включите JavaScript.</p></noscript></main></body></html>

@@ -73,3 +73,19 @@ body:has(#model [data-model-inquiry]) #maxexam-public-assistant{display:block;po
 .v6-entry-fraction { display: grid; gap: .25rem; text-align: center; }
 .v6-entry-fraction label:first-child { border-bottom: 2px solid currentColor; padding-bottom: .3rem; }
 .mixed-route-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;padding:0;list-style:none;margin:1.25rem 0}.mixed-route-list li{padding:1rem;border:1px solid #cbd5e1;border-radius:14px;background:#fff}.mixed-route-list h2{font-size:1.1rem;margin:.5rem 0}.mixed-route-list p{margin:0}@media(max-width:600px){.mixed-route-list{grid-template-columns:1fr;gap:.65rem}.mixed-route-list li{padding:.8rem}}
+
+/* Поиск в указателе и в оглавлении конкретного издания. */
+.book-filters,.section-search{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:16px 0}
+.book-filters label,.section-search label{font-weight:650;font-size:16px}
+.book-filters label{display:grid;min-width:0;gap:6px}
+.book-filters label:first-child{flex:1 0 min(230px,100%)}
+.book-filters input,.book-filters select,.section-search input{font:400 16px/1.4 system-ui;min-width:0;width:100%;min-height:46px}
+.section-search{align-items:center;background:var(--soft);padding:14px 16px;border-radius:12px}
+.section-search input{flex:1 1 170px}
+.section-search .tiny{margin:0}
+.skill-list .skill-row[hidden],#book-empty[hidden]{display:none}
+#book-list .card{overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+#book-list .card :is(h2,p){margin:0}
+#book-list .card h2{font-size:1.1rem;line-height:1.38}
+#book-list .card>.button,#book-list .card>.row{margin-top:auto}
+@media(max-width:550px){.book-filters label,.section-search input{flex-basis:100%;flex-grow:1}.book-filters label:first-child{flex-basis:100%}}

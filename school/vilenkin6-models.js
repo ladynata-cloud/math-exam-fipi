@@ -28,6 +28,25 @@ const dot=(x,y,s,drag=false)=>`<circle ${drag?'data-v6-drag="point" tabindex="0"
 function field(key,label,min,max,value,step=1,options){return {key,label,min,max,value:Math.max(min,Math.min(max,value)),step,options};}
 function spec(m){const d=m.data,f=m.family;
  if(f==='mean'){const vals=d.values||[d.a,d.b,d.c];return [field('move','Передать единиц от наибольшего столбца наименьшему',0,Math.max(...vals),0)];}
+ if(f==='percent'&&m.key==='percent-meaning')return [field('total','Всего листов',100,5000,d.total,100)];
+ if(f==='percent'&&m.key==='percent-ratio')return [field('part','Сколько семян взошло',0,d.total,num(d.part),d.total/100)];
+ if(f==='percent'&&m.key==='percent-convert')return [d.direction
+  ?field('fraction','Число',0,2,num(d.percent)/100,.005)
+  :field('p','Число процентов',0,200,num(d.percent),.5)];
+ if(f==='percent'&&m.key==='percent-chain')return [
+  field('total','Цена до изменений, руб.',100,5000,d.total,100),
+  field('rise','Повышение, %',5,50,d.p1,5),
+  field('drop','Скидка от новой цены, %',5,50,d.p2,5)
+ ];
+ if(f==='percent'&&(m.key==='percent-reverse'||m.key==='percent-whole')){
+  // A slider showing the hidden total would solve the problem on entry.
+  const reverse=m.key==='percent-reverse',share=reverse?100-d.percent:d.percent;
+  return [field('known',reverse?'Цена после скидки, руб.':'Известная часть запаса, л',share,share*50,num(reverse?d.after:d.part),share)];
+ }
+ if(f==='percent'&&(m.key==='percent-discount'||m.key==='percent-increase'))return [
+  field('total','Цена до изменения, руб.',100,5000,d.total,100),
+  field('p',m.key==='percent-discount'?'Скидка, %':'Повышение, %',5,95,d.percent,5)
+ ];
  if(f==='percent')return [field('total','Что принято за 100%',100,5000,Math.ceil((d.total||100)/100)*100,100),field('p','Сколько процентов берём',0,200,num(d.percent||25),.5)];
  if(f==='pie')return [field('angle','Поверни луч: угол сектора',0,360,90,1)];
  if(f==='triangle')return [field('x','Положение вершины по горизонтали',80,520,300,10),field('y','Высота вершины',40,260,80,10)];
@@ -53,13 +72,116 @@ function spec(m){const d=m.data,f=m.family;
  if(f==='equation')return [];
  throw Error('No interactive model for '+f);
 }
+// All strips share one scale. A different whole is marked before the
+// second percentage is taken. Only given quantities are printed on the strips.
+function percentText(x,y,value){
+ // Preserve a readable size when the 600-unit graphic is scaled down to a phone.
+ return `<text x="${x}" y="${y}" text-anchor="middle" style="font-size:clamp(18px, 42px - 1.8vw, 32px)">${esc(value)}</text>`;
+}
+function usesPriceModel(m){return m.family==='percent'&&['percent-chain','percent-increase','percent-discount','percent-whole','percent-reverse'].includes(m.key);}
+function priceModel(m,p){
+ const chain=m.key==='percent-chain',whole=m.key==='percent-whole',reverse=m.key==='percent-reverse';
+ const up=chain||m.key==='percent-increase',rate=m.data.percent;
+ let caption,question,readout,target,rows;
+ if(whole||reverse){
+  const share=whole?rate:100-rate;
+  target=p.known*100/share;
+  rows=[
+   [whole?'Весь запас · 100 %':'Старая цена · 100 %',100],
+   [whole?rate+' % запаса · '+p.known+' л':'После скидки · '+p.known+' руб.',share]
+  ];
+  caption=whole?'Сверху весь запас. Внизу показано, сколько литров приходится на известный процент.':'Сверху цена до скидки. Нижняя полоса короче на '+rate+' % исходной длины.';
+  question=whole?'Сколько литров во всём запасе, если '+rate+' % составляют '+p.known+' л?':'Цена после скидки '+rate+' % равна '+p.known+' руб. Сколько стоил товар до скидки?';
+  readout=whole?'Сколько литров составит 1 %? Проверь, получится ли из сотни таких частей весь запас.':'Сколько процентов старой цены осталось? Узнай стоимость одного процента этой цены.';
+ }else{
+  const rise=chain?p.rise:p.p;
+  const factor=100+(up?rise:-rise);
+  rows=[['Сначала · '+p.total+' руб.',100],[chain?'После роста · новые 100 %':up?'После роста':'После скидки',factor]];
+  if(chain)rows.push(['После скидки',factor*(100-p.drop)/100]);
+  target=p.total*factor*(chain?100-p.drop:100)/10000;
+  caption=chain?'Сначала цена выросла на '+p.rise+' %. Скидку '+p.drop+' % считают от цены на средней полосе. Пунктир отмечает начальную цену.':'Изменение цены на '+rise+' % считаем от верхней полосы. Сравни длины полос.';
+  readout=chain?'Установи одинаковые проценты роста и скидки. Что длиннее, первая полоса или последняя?':'Какая сумма в рублях соответствует разнице длин?';
+  question='Товар стоил '+p.total+' руб. '+(chain?'Цену повысили на '+p.rise+' %, затем снизили на '+p.drop+' %.':up?'Цена выросла на '+rise+' %.':'Скидка составила '+rise+' %.')+' Сколько рублей он стоит теперь?';
+ }
+ const longest=Math.max(...rows.map(row=>row[1])),gap=chain?108:158;
+ let body='';
+ rows.forEach(([label,length],i)=>{
+  const y=chain?52+gap*i:76+gap*i,width=500*length/longest;
+  body+=percentText(300,y,label)+rect(50,y+16,500,40,'#edf2ef')+rect(50,y+16,width,40,i===1?'#d39242':'#267772');
+  const initialEnd=50+50000/longest;
+  body+=line(initialEnd,y+10,initialEnd,y+62,'#243c51',true);
+ });
+ return {svg:`<svg viewBox="0 0 600 350" role="img" aria-label="${esc(caption)}">${body}</svg>`,caption,question,target,readout,construct:false,extra:''};
+}
+function percentFeedback(m,p,value){
+ if(!value)return 'Введи число или дробь. Если делишь, проверь, что знаменатель отличен от нуля.';
+ const n=num(value),d=m.data;
+ if(m.key==='percent-chain'){
+  if(n===p.total*(100+p.rise-p.drop)/100)return 'Так получилось бы, если оба процента считать от '+p.total+' руб. От какой суммы на самом деле отсчитывают скидку?';
+  if(n===p.total*(100+p.rise)/100)return 'Это цена после повышения. Какая её часть остаётся после скидки?';
+  if(n===p.total*(100+p.rise)*p.drop/10000)return 'Это размер скидки в рублях. Сравни его с ценой после повышения.';
+  return 'Найди цену после роста. Прими её за 100 % перед вторым изменением.';
+ }
+ if(m.key==='percent-whole'||m.key==='percent-reverse'){
+  const share=m.key==='percent-whole'?d.percent:100-d.percent;
+  if(n===p.known/share)return 'Это величина одного процента. Сколько таких частей в целом?';
+  return n<=p.known?'Сравни длины полос. Полная величина должна быть больше известной части.':'Возьми известный процент от своего ответа. Получилось ли '+p.known+'?';
+ }
+ if(m.key==='percent-ratio'){
+  if(n===p.part/d.total)return 'Такова доля взошедших семян. Сколько в ней сотых?';
+  if(n===100-p.part*100/d.total)return 'Это процент семян, которые не взошли. Какую часть сетки занимают всходы?';
+  return 'Сколько семян соответствует ста клеткам? Сколько приходится на одну?';
+ }
+ if(m.key==='percent-convert')return d.direction?'Целая сетка даёт сто процентов. Сколько сотых в данном числе?':'Каждый процент соответствует одной сотой. На какое число делят число процентов?';
+ if(m.key==='percent-meaning')return 'Умножь свой ответ на 100. Получилось ли '+p.total+' листов?';
+ if(!usesPriceModel(m)){
+  if(n===p.total/100)return 'Это величина одного процента. Сколько таких частей нужно взять?';
+  return 'Определи количество для одной клетки, а затем для всей закрашенной части.';
+ }
+ if(n===p.total*p.p/100)return 'Это изменение в рублях. Как из старой цены получить новую?';
+ return 'Сравни ответ с исходной ценой. На сколько рублей должна измениться цена?';
+}
 function investigate(m,p){
+ if(usesPriceModel(m))return priceModel(m,p);
  const d=m.data,f=m.family;let body='',caption='',question='',target=0,construct=false,readout='',extra='';
  const X=x=>300+x*11,Y=y=>170-y*11;
  const axes=()=>{let s='';for(let i=-12;i<=12;i++){s+=line(X(i),Y(-12),X(i),Y(12),'#e0e9e4')+line(X(-12),Y(i),X(12),Y(i),'#e0e9e4');if(i&&i%3===0)s+=text(X(i),Y(0)+18,i,13)+text(X(0)-16,Y(i)+4,i,13);}return s+line(X(-13),Y(0),X(13),Y(0))+line(X(0),Y(-13),X(0),Y(13))+text(X(14),Y(0)+5,'x')+text(X(0),Y(14),'y');};
  switch(f){
  case 'mean':{const values=(d.values||[d.a,d.b,d.c]).slice(),lo=values.indexOf(Math.min(...values)),hi=values.indexOf(Math.max(...values));values[lo]+=p.move;values[hi]-=p.move;const sum=values.reduce((a,b)=>a+b,0),mean=sum/values.length,max=Math.max(...values,mean)+1,w=500/values.length;values.forEach((v,i)=>{const h=v/max*190;body+=rect(50+i*w,270-h,w*.7,h)+text(50+i*w+w*.35,290,fmt(v),16);});body+=line(40,270-mean/max*190,560,270-mean/max*190,'#c97831',true);caption='Перекладывай из самого высокого столбца в самый низкий. Общая сумма сохраняется. Пунктир — уровень среднего.';readout=`Общая сумма ${fmt(sum)}, величин ${values.length}.`;question='Каков уровень среднего после перекладывания?';target=mean;break;}
- case 'percent':{const q=p.p/100;for(let block=0;block<2;block++)for(let i=0;i<100;i++){const fill=Math.max(0,Math.min(1,p.p-block*100-i)),x=60+block*255+i%10*21,y=70+Math.floor(i/10)*20;body+=rect(x,y,19,18,'#e1ebe4');if(fill)body+=rect(x,y,19*fill,18,block?'#df9b58':'#78bfb2');}body+=text(155,45,'Одно целое = 100%')+text(410,45,'Ещё одно целое')+text(300,320,`${fmt(p.p)}% = ${fmt(q)} целого`);caption='Выбери процент и базу. Две сетки позволяют увидеть больше 100%; половина клетки — 0,5%. При смене базы закрашенная доля та же, количество другое.';readout=`100% = ${p.total}; 1% = ${fmt(p.total/100)}. Условие задачи ниже остаётся прежним.`;question=`Какое количество составляет ${fmt(p.p)}% от ${p.total}?`;target=p.total*q;break;}
+ case 'percent':{
+  const ratio=m.key==='percent-ratio',meaning=m.key==='percent-meaning',convert=m.key==='percent-convert';
+  const percent=ratio?p.part*100/d.total:meaning?1:convert&&d.direction?Math.round(p.fraction*200)/2:p.p;
+  const oneGrid=ratio||meaning;
+  for(let block=0;block<(oneGrid?1:2);block++)for(let i=0;i<100;i++){
+   const fill=Math.max(0,Math.min(1,percent-block*100-i)),x=(oneGrid?195:60)+block*255+i%10*21,y=70+Math.floor(i/10)*20;
+   body+=rect(x,y,19,18,'#e1ebe4');
+   if(fill)body+=rect(x,y,19*fill,18,block?'#df9b58':'#33988d');
+  }
+  if(oneGrid){
+   const total=ratio?d.total:p.total;
+   body+=percentText(300,45,'Всего '+total)+percentText(300,315,ratio?'Взошло '+p.part:'Одна клетка · 1 %');
+   caption='Сетка из ста равных клеток обозначает весь '+(ratio?'посев. Закрашенная часть показывает всходы.':'запас листов. Закрашена одна клетка.');
+   readout=ratio?'Сколько семян приходится на одну клетку? Сколько таких групп взошло?':'Раздели все листы поровну между ста клетками. Как проверить свой ответ умножением?';
+   question=ratio?'Из '+total+' семян взошло '+p.part+'. Какой процент семян взошёл? Введи число без знака %.':'Сколько листов составляет 1 % от '+p.total+' листов?';
+   target=ratio?percent:total/100;
+  }else{
+   body+=percentText(155,45,'Одно целое')+percentText(410,45,'Ещё одно целое');
+   caption='В каждой сетке сто клеток. На второй сетке видна часть сверх 100 %. Половина клетки соответствует 0,5 %.';
+   if(convert){
+    const given=d.direction?fmt(p.fraction):fmt(percent)+' %';
+    body+=percentText(300,315,'Дано '+given);
+    readout='Сравни закрашенную часть с целой сеткой. Как связаны 1 и 100 %?';
+    question=d.direction?'Вырази '+given+' в процентах. Введи число без знака %.':'Запиши '+given+' в виде числа или дроби.';
+    target=d.direction?percent:percent/100;
+   }else{
+    body+=percentText(300,315,fmt(percent)+' % от '+p.total);
+    readout='Измени целое, сохраняя долю. Как меняется количество, соответствующее одной клетке?';
+    question='Какое количество составляет '+fmt(percent)+' % от '+p.total+'?';
+    target=p.total*percent/100;
+   }
+  }
+  break;
+ }
  case 'pie':{const angle=p.angle*Math.PI/180,r=110,x=300+r*Math.sin(angle),y=170-r*Math.cos(angle);body=`<circle cx="300" cy="170" r="${r}" fill="#e0ebe5"/>`;if(p.angle===360)body+=`<circle cx="300" cy="170" r="${r}" fill="#78bfb2"/>`;else if(p.angle)body+=`<path d="M300 170 L300 60 A110 110 0 ${p.angle>180?1:0} 1 ${x} ${y} Z" fill="#78bfb2"/>`;body+=line(300,170,x,y,'#c67e36')+text(300,315,p.angle+'° из 360°');const percent=d.rest??num(d.percent);caption=`Построй сектор для ${fmt(percent)}% целого: поверни луч и проверь.`;question='Угол выбран верно?';target=percent*3.6;construct=true;readout=`Нужный процент ${fmt(percent)}. Сначала найди долю полного оборота.`;break;}
  case 'triangle':{const A=[100,290],B=[500,290],C=[p.x,p.y],dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]),a=dist(B,C),b=dist(A,C),c=400,angle=(u,v,w)=>Math.acos(Math.max(-1,Math.min(1,(v*v+w*w-u*u)/(2*v*w))))*180/Math.PI,alpha=angle(a,b,c),beta=angle(b,a,c),gamma=180-alpha-beta;body=`<polygon points="${A} ${B} ${C}" fill="#e0eee7" stroke="#23776e" stroke-width="3"/>`+text(95,318,'A')+text(505,318,'B')+text(p.x,p.y-12,'C')+`<circle data-v6-drag="triangle" tabindex="0" role="slider" aria-label="Вершина C: передвинь стрелками" cx="${p.x}" cy="${p.y}" r="10" fill="#d78338"/>`+text(160,275,fmt(alpha)+'°',16)+text(438,275,fmt(beta)+'°',16)+text(p.x,p.y+30,fmt(gamma)+'°',16);caption='Передвигай вершину ползунками. Сравни углы при симметричном и несимметричном положении. Сумма не меняется. Рисунок исследовательский, длины измерены в условных единицах.';question='Какова сумма трёх углов при текущем положении?';target=180;readout=`AC ≈ ${fmt(b/40)}, BC ≈ ${fmt(a/40)}, AB = 10. Можно ли получить треугольник, если AC + BC ≤ AB?`;break;}
  case 'sets':{const A=d.A,B=d.B,onlyA=A.filter(x=>!B.includes(x)),both=A.filter(x=>B.includes(x)),onlyB=B.filter(x=>!A.includes(x)),vals=[onlyA,both,onlyB,[...new Set(A.concat(B))]][p.region];body=`<ellipse cx="230" cy="170" rx="145" ry="105" fill="#91cabc" fill-opacity=".6" stroke="#287c6e"/><ellipse cx="370" cy="170" rx="145" ry="105" fill="#e7b780" fill-opacity=".5" stroke="#ba7535"/>`+text(175,170,onlyA.join(', '))+text(300,170,both.join(', '))+text(425,170,onlyB.join(', '))+text(180,45,'A')+text(420,45,'B');caption='Общие элементы записаны ровно один раз в пересечении. Выбери область и посчитай её элементы.';question='Сколько различных элементов в выбранной области?';target=vals.length;readout=['Только A: A без B','Пересечение: одновременно A и B','Только B: B без A','Объединение: A или B (включая общие)'][p.region];break;}
@@ -113,12 +235,23 @@ function install(Models,M){const old=Models.mount;Models.mount=function(el,m){
  const fields=spec(m),p=Object.fromEntries(fields.map(f=>[f.key,f.value]));
  el.innerHTML='<section class="v6-lab"><p class="eyebrow">Исследуй своими руками</p><div class="v6-figure"></div><p class="v6-caption"></p><div class="v6-controls">'+fields.map(f=>`<div class="v6-control"><label for="v6-${f.key}">${esc(f.label)} <output data-out="${f.key}"></output></label>${f.options?`<select id="v6-${f.key}" data-field="${f.key}">${f.options.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('')}</select>`:`<div class="v6-range"><button type="button" data-adjust="${f.key}" data-delta="-1" aria-label="Уменьшить: ${esc(f.label)}">−</button><input type="range" id="v6-${f.key}" data-field="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.value}"><button type="button" data-adjust="${f.key}" data-delta="1" aria-label="Увеличить: ${esc(f.label)}">+</button></div>`}</div>`).join('')+'</div><p class="v6-readout"></p><form class="v6-model-check"><label class="v6-question" for="v6-prediction"></label><div class="answer-line"><input id="v6-prediction" aria-label="Ответ к исследованию" autocomplete="off"><button>Проверить модель</button></div></form><p class="v6-result" role="status"></p><p class="tiny">Исследование — работа с помощью. Самостоятельная проверка вверху урока даёт новые числа и скрывает модель. Ползунки не меняют условие задачи ниже.</p></section>';
  let result;
- function draw(){result=investigate(m,p);el.querySelector('.v6-figure').innerHTML=result.svg;el.querySelector('.v6-caption').innerHTML=modelText(result.caption);el.querySelector('.v6-readout').innerHTML=modelText(result.readout);el.querySelector('.v6-question').innerHTML=modelText(result.question);el.querySelector('#v6-prediction').hidden=result.construct;fields.forEach(f=>{el.querySelector(`[data-field="${f.key}"]`).value=p[f.key];el.querySelector(`[data-out="${f.key}"]`).textContent=f.options?'':fmt(p[f.key]);});el.querySelector('.v6-result').textContent='';}
- function update(k,v){const f=fields.find(x=>x.key===k);if(!f||!Number.isFinite(v))return;p[k]=Math.max(f.min,Math.min(f.max,Math.round(v/f.step)*f.step));draw();}
+ function draw(){result=investigate(m,p);
+ if(m.family==='percent'){
+  for(const part of ['caption','question','readout'])result[part]=result[part].replace(/ (?:%|руб\.)/g,unit=>'\u00a0'+unit.trim());
+ }
+ el.querySelector('.v6-figure').innerHTML=result.svg;el.querySelector('.v6-caption').innerHTML=modelText(result.caption);el.querySelector('.v6-readout').innerHTML=modelText(result.readout);el.querySelector('.v6-question').innerHTML=modelText(result.question);el.querySelector('#v6-prediction').hidden=result.construct;fields.forEach(f=>{el.querySelector(`[data-field="${f.key}"]`).value=p[f.key];el.querySelector(`[data-out="${f.key}"]`).textContent=f.options?'':fmt(p[f.key]);});el.querySelector('.v6-result').textContent='';}
+ function update(k,v){const f=fields.find(x=>x.key===k);if(!f||!Number.isFinite(v))return;const next=Math.max(f.min,Math.min(f.max,Math.round(v/f.step)*f.step));if(p[k]!==next&&m.family==='percent')el.querySelector('#v6-prediction').value='';p[k]=next;draw();}
  el.addEventListener('input',e=>{if(e.target.dataset.field)update(e.target.dataset.field,Number(e.target.value));});
  el.addEventListener('change',e=>{if(e.target.dataset.field)update(e.target.dataset.field,Number(e.target.value));});
  el.addEventListener('click',e=>{const b=e.target.closest('[data-adjust]');if(b){const f=fields.find(f=>f.key===b.dataset.adjust);update(f.key,p[f.key]+Number(b.dataset.delta)*f.step);}});
- el.querySelector('form').onsubmit=e=>{e.preventDefault();let ok;if(result.construct){ok=Array.isArray(result.target)?p.x===result.target[0]&&p.y===result.target[1]:Math.abs(p.angle-result.target)<.01;}else{const v=el.querySelector('#v6-prediction').value.trim();if(typeof result.target==='string')ok=v.toLowerCase().replace(/ё/g,'е')===result.target;else{const q=M.parse(v);ok=!!q&&Math.abs(num(q)-result.target)<1e-7;}}el.querySelector('.v6-result').textContent=ok?'Верно. Измени один параметр и объясни, что сохранится, а что изменится.':result.construct?'Пока нет. Проверь оба условия построения: положение и направление.':'Пока нет. Назови целое, единицу измерения и действие. Измени один параметр и проследи связь.';};
+ const prediction=el.querySelector('#v6-prediction'),message=el.querySelector('.v6-result');
+ if(m.family==='percent')prediction.addEventListener('input',()=>{message.textContent='';});
+ el.querySelector('form').onsubmit=e=>{e.preventDefault();let ok;if(result.construct){ok=Array.isArray(result.target)?p.x===result.target[0]&&p.y===result.target[1]:Math.abs(p.angle-result.target)<.01;}else{const v=el.querySelector('#v6-prediction').value.trim();if(typeof result.target==='string')ok=v.toLowerCase().replace(/ё/g,'е')===result.target;else{const q=M.parse(v);
+ if(m.family==='percent'){
+  // The smallest possible change is half a percent, i.e. 0.005 as a fraction.
+  ok=!!q&&BigInt(q.n)*1000n===BigInt(Math.round(result.target*1000))*BigInt(q.d);
+  if(!ok){message.textContent=percentFeedback(m,p,q);return;}
+ }else ok=!!q&&Math.abs(num(q)-result.target)<1e-7;}}el.querySelector('.v6-result').textContent=ok?'Верно. Измени один параметр и объясни, что сохранится, а что изменится.':result.construct?'Пока нет. Проверь оба условия построения: положение и направление.':'Пока нет. Назови целое, единицу измерения и действие. Измени один параметр и проследи связь.';};
  let dragging=false;
  el.addEventListener('pointerdown',e=>{if(!e.target.matches('[data-v6-drag]'))return;dragging=true;el.setPointerCapture(e.pointerId);e.preventDefault();});
  el.addEventListener('pointermove',e=>{if(!dragging)return;const svg=el.querySelector('svg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const z=pt.matrixTransform(svg.getScreenCTM().inverse());const fx=fields.find(f=>f.key==='x'),fy=fields.find(f=>f.key==='y');p.x=Math.max(fx.min,Math.min(fx.max,Math.round((m.family==='triangle'?z.x:(z.x-300)/11)/fx.step)*fx.step));p.y=Math.max(fy.min,Math.min(fy.max,Math.round((m.family==='triangle'?z.y:(170-z.y)/11)/fy.step)*fy.step));draw();});

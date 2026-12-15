@@ -136,6 +136,13 @@
     ["geometry-sas-proof", "Доказательство первого признака равенства треугольников", "/geometry-course/trainers/ch2-p1-t3-proof-sas.html", "Геометрия", ["две стороны и угол между ними", "первый признак", "доказательство равенства", "sas"], {"grades": [7], "textbook": "Атанасян"}],
     ['exam-discovery-school', 'Школа решения сложных задач', '/exam-lab/', 'Навигация', ['первый ход', 'школа решения сложных задач', 'лаборатория математических открытий']],
     ['trainers', 'Каталог тренажёров', '/trainers/', 'Навигация', ['все тренажеры', 'каталог', 'поиск']],
+    ['edition-list','Учебники по авторам и годам издания','/school/index.html#books','Учебники',[]],
+    ['edition-m8-2013','Макарычев 8 · оглавление 2013 года','/school/index.html#book/source-78','Учебники',[]],
+    ['edition-merz8','Мерзляк 8 · 24 параграфа алгебры','/school/index.html#book/source-64','Учебники',[]],
+    ['edition-t7','Тюрин · оглавление для 7–9 классов','/school/index.html#book/source-113','Учебники',[]],
+    ['edition-t10','Тюрин · оглавление для 10–11 классов','/school/index.html#book/source-114','Учебники',[]],
+    ['edition-v5-pack','Виленкин 5 · 53 яблока','/courses/vilenkin-5/#packing','Учебники',[]],
+    ['edition-v6-price','Виленкин 6 · два изменения цены','/courses/vilenkin-6/#percent','Учебники',[]],
     ['courses', 'Курсы по учебникам и темам', '/courses/', 'Навигация', ['учебники', 'курсы']],
     ['topics', 'Разборы тем', '/topics/', 'Навигация', ['объяснение', 'правило', 'темы']],
     ["desk-procenty","К уроку · Скидка и новая цена","/pedagogam/#materialy-procenty","Материалы",[]],
@@ -245,7 +252,7 @@
     ['constructions', 'Азбука построений', '/azbuka-postroeniy-reviewed/', 'Геометрия', ['построения', 'циркуль', 'линейка']],
     ['bisector', 'Построение биссектрисы', '/trainers/bisector-trainer-v2.html', 'Геометрия', ['биссектриса', 'построение']],
     ['peterson5', 'Петерсон: 5 класс', '/school/peterson5/', 'Учебники', ['петерсон 5', 'петерсен']],
-    ['peterson6', 'Дорофеев, Петерсон: 6 класс, часть 1', '/school/peterson6/', 'Учебники', ['петерсон 6', 'дорофеев', 'петерсен']],
+    ['peterson6', 'Дорофеев, Петерсон: 6 класс, части 1–3', '/school/peterson6/', 'Учебники', ['петерсон 6', 'дорофеев', 'петерсен']],
     ['peterson-skills', 'Петерсон 6: вычислительные навыки', '/school/peterson6/#skills', 'Учебники', ['вычисления', 'петерсон', 'дроби']],
     ['peterson-fractions', 'Петерсон 6: обыкновенные и десятичные дроби', '/school/peterson6/#lesson/p08', 'Учебники', ['совместные действия', 'смешанные дроби']],
     ['peterson-progress', 'Петерсон 6: мои результаты', '/school/peterson6/#progress', 'Результаты', ['результаты']],
@@ -589,7 +596,7 @@
   function classNumber(text) {
     var match = /(?:^|[^\d])(\d{1,2})\s*(?:[-–]?\s*(?:й|я|м|го|ом|ого)\s*)?класс/.exec(text)
       || /класс(?:а|е|у|ом)?\s*[:,-]?\s*(\d{1,2})(?!\d)/.exec(text)
-      || /(?:петерс[ое]на?|дорофеева?|виленкина?|атанасяна?|мерзляка?|макарычева?|алимова?|никольск(?:ий|ого)|иченск(?:ая|ой))\s*[,·:-]?\s*(\d{1,2})(?!\d)/.exec(text);
+      || /(?:муравина?|тюрина?|нелина?|лазарева?|мордкович[ау]?|рубин[ау]?|петерс[ое]на?|дорофеева?|виленкина?|атанасяна?|мерзляка?|макарычева?|алимова?|никольск(?:ий|ого)|иченск(?:ая|ой))\s*[,·:-]?\s*(\d{1,2})(?!\d)/.exec(text);
     if (match) return Number(match[1]);
     var word = /(?:^|[^а-я])(одиннадцат|десят|девят|восьм|седьм|шест|пят)(?:ый|ой|ом|ого|ому|ым|ая|ую|ые|ых)\s+класс/.exec(text);
     if (!word) word = /(?:перешел|перешла|пойду|пошел|пошла|учусь|учится|перевели|поступил[а-я]*)\s+в\s+(одиннадцат|десят|девят|восьм|седьм|шест|пят)(?:ый|ой|ом|ого|ому|ым)(?=$|[^а-я])/.exec(text);
@@ -697,7 +704,7 @@
   function words(value) { return normalize(value).match(/[а-яa-z0-9]+/g) || []; }
   var searchable = catalogue.filter(function (entry) {
     // Material packs have explicit subject/edition/audience checks below.
-    return entry.category !== 'Занятия' && entry.category !== 'Кабинет' && entry.category !== 'Результаты' && entry.category !== 'Материалы';
+    return !entry.id.startsWith('edition-') && entry.category !== 'Занятия' && entry.category !== 'Кабинет' && entry.category !== 'Результаты' && entry.category !== 'Материалы';
   }).map(function (entry) {
     return { entry: entry, title: normalize(entry.title), titleTerms: words(entry.title), words: words(entry.title + ' ' + entry.tags.join(' ')) };
   });
@@ -1537,6 +1544,24 @@
       return done(result('clarify', 'Нужна подготовка к ОГЭ или ЕГЭ по информатике?', ['oge-informatics', 'informatics-graphs', 'informatics-logic'], state,
         [choice('ОГЭ по информатике'), choice('ЕГЭ по информатике')]));
     }
+    // Prefer a named school edition to exam task numbers. These are
+    // reviewed links only, never interpolated user input or arbitrary hashes.
+    if (!oge && !ege && !/впр|стереометр|геометр|планиметр|треугол|окружност|подоби|погорелов|атанасян/.test(text)) {
+      if (/макарычев/.test(text) && /2013/.test(text) && (grade===null||grade===8))
+        return done(result('textbook','Откройте оглавление издания 2013 года и найдите нужный пункт или страницу.', ['edition-m8-2013','makarychev8'], state));
+      if (/мерзляк/.test(text)&&grade===8&&/параграф|§|страниц|оглавлен|все темы|2022/.test(text))
+        return done(result('textbook','В оглавлении алгебры 8 класса есть все 24 параграфа и отдельные проверки для пяти из них.', ['edition-merz8','merzlyak8-algebra'], state));
+      if (/тюрин(?!г)/.test(text)&&grade>=7&&grade<=11)
+        return done(result('textbook','Выберите пункт по номеру или печатной странице своего пособия.', [grade>=10?'edition-t10':'edition-t7','statistics'], state));
+      if (/муравин/.test(text)&&numbers.length&&(grade===null||grade===7))
+        return done(result('textbook','В курсе Муравина выберите тему из первых 18 пунктов. Упражнения сгруппированы по темам.', ['muravin','edition-list'], state));
+      if (/указатель изданий|учебники по авторам|мордкович|рубин[ау]?(?:$|[^а-я])|колмогоров|колягин/.test(text)&&!/алимов/.test(text))
+        return done(result('textbook','Найдите автора и год издания. В указателе можно выбрать упражнения по теме класса и работы для печати.', ['edition-list','courses'], state));
+      if (/виленкин/.test(text) && (grade===5||grade===null) && /53\s*яблок/.test(text))
+        return done(result('textbook','Откройте задачу на деление с остатком и проверьте, что означает остаток.', ['edition-v5-pack','vilenkin5'], state));
+      if (/виленкин/.test(text) && (grade===6||grade===null) && /два изменени|дважды|последоват[а-я]* изменени/.test(text) && /процент|цен/.test(text))
+        return done(result('textbook','Отметьте, от какой цены считать процент после первого изменения.', ['edition-v6-price','percent-vilenkin'], state));
+    }
     var bookNumber = number;
     if (!numbers.length && /атанасян/.test(text)) {
       var atlasExercise = text.match(/(?:^|[^\d])(651|659|846|847|862|864)(?!\d)/g);
@@ -1588,7 +1613,7 @@
       if (grade !== 6 && context !== 'peterson6') return done(result('clarify', 'По Петерсону нужен 5 или 6 класс?', ['peterson5', 'peterson6'], state,
         [choice('Петерсон 5 класс'), choice('Петерсон 6 класс')]));
       if (/десятич|запят/.test(text)) return done(decimals(text, state));
-      return done(result('textbook', 'В курсе Дорофеева и Петерсона для 6 класса доступны темы первой части и отдельные вычислительные тренировки. Для совместных действий с обыкновенными и десятичными дробями есть отдельная тема. Номер упражнения можно искать внутри курса; разборы подготовлены для выбранных номеров.', ['peterson6', 'peterson-skills', 'peterson-fractions'], state));
+      return done(result('textbook', 'В курсе Дорофеева и Петерсона для 6 класса доступны 58 тем всех трёх частей и отдельные вычислительные тренировки. Для совместных действий с обыкновенными и десятичными дробями есть отдельная тема. Номер упражнения можно искать внутри курса. Разборы подготовлены для выбранных номеров.', ['peterson6', 'peterson-skills', 'peterson-fractions'], state));
     }
     if (upperPogorelov) return done(result('textbook', 'Выберите параграф и номер из учебника Погорелова для 10–11 классов.', ['pogorelov-upper'], state));
     if (/погорелов/.test(text)) return done(result('textbook', 'Откройте курс Погорелова и выберите тему или раздел по учебнику.', ['pogorelov'], state));
@@ -1845,7 +1870,7 @@
     if (grade < 5 || grade > 11) grade = null;
     var explicitExam = t.replace(/(?:не (?:к |для )?|без )(?:огэ|егэ)|(?:огэ|егэ)\s+(?:мне\s+)?(?:пока\s+)?не\s+(?:нуж[а-я]*|интересу[а-я]*|сдаю)/g, '');
     var o = hasExam(explicitExam, 'огэ'), e = hasExam(explicitExam, 'егэ');
-    var namedBook = /петерс[ое]н|дорофеев|виленкин|макарычев|атанасян|мерзляк|алимов|никольск|иченск|погорелов/.test(t);
+    var namedBook = /муравин|тюрин(?!г)|нелин|лазарев|мордкович|рубин|колмогоров|колягин|петерс[ое]н|дорофеев|виленкин|макарычев|атанасян|мерзляк|алимов|никольск|иченск|погорелов/.test(t);
     var schoolScope = statedGrade !== null || namedBook || /для школы|по школьной программе|не (?:к |для )?(?:огэ|егэ)|без (?:огэ|егэ)/.test(original);
     if (schoolScope && !(o || e)) goal = 'school';
     if (o || e) goal = o && e ? '' : o ? 'oge' : /профил/.test(t) ? 'ege-profile' : /баз/.test(t) ? 'ege-base' : 'ege';
@@ -1891,7 +1916,7 @@
   // destinations of the grade picker. Never accept an extra parameter.
   function publicGradeRoute(pathname, search) {
     if (typeof pathname !== 'string' || typeof search !== 'string' || !search) return false;
-    return ['makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'].some(function(id) {
+    return ['vilenkin5','vilenkin6-topics','makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'].some(function(id) {
       return byId[id] && byId[id].url.split('#')[0] === pathname + search;
     });
   }
