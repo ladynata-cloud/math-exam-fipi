@@ -45,6 +45,16 @@ test('hints at all 967 steps refer only to available points, with a specific act
       for (const name of hint.match(/[A-Z]₁?/g) || []) assert(known.has(name), at + ': unknown ' + name + ' in ' + hint);
       hints.set(at, hint);
       const task=w.beforePlane(lesson,step,index);
+      if (lesson.id==='prep-19' && index===7)assert.match(task,/какой грани лежат R и K/);
+      if (lesson.id==='prep-19' && index===11)assert.match(task,/через L.*параллель к MT/);
+      if (['iii-self-1','iii-self-12'].includes(lesson.id)&&index===8) {
+        assert.equal(step.plane,'SCE');
+        assert.match(task,/медиана CE и вершина S/);
+      }
+      if (lesson.id.startsWith('iii-worked-3-') && lesson.id!=='iii-worked-3-boundary') {
+        if(index===3)assert.match(task,/грани.*KL и A₁B₁/);
+        if(index===4)assert.match(task,/грани.*KF и B₁C₁/);
+      }
       assert.doesNotMatch(task,/название выбери ниже|undefined|На рёбрах получаем/,at);
       if(task.includes('нужно провести прямую, параллельную')) {
         const names=task.match(/[A-Z]₁?/g);

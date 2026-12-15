@@ -146,13 +146,23 @@
     // Ask for the supporting plane before naming it or its new intersections.
     // The author's complete construction is kept for the accepted step.
     const action=String(step.action || '');
+    if (lesson.id==='prep-19') {
+      const question={
+        1:'Найди грань, противоположную той, на которой построен MN.',
+        2:'Через K проведём параллель к MN. На какой грани она встретит ребро CC₁?',
+        7:'В плоскости какой грани лежат R и K? Учти, что R находится на продолжении ребра.',
+        11:'На какой грани через L можно провести параллель к MT? Найди грань, противоположную той, где построен MT.',
+        12:'В какой грани прямая через L, параллельная MT, пересечёт DC?'
+      }[lesson.steps.indexOf(step)];
+      if(question)return question;
+    }
     const inside=action.match(/^Выделяем грань [A-Z₁]+ и находим в ней точку ([A-Z])./u);
     if(inside)return 'Найди точку '+inside[1]+' на модели. Выбери грань, внутри которой она отмечена.';
     const through=action.match(/^Выделяем плоскость .+, проходящую через диагональ (\S+) и ребро (\S+)\.$/u);
     if(through)return 'Нужна плоскость, в которой лежат и диагональ '+through[1]+', и ребро '+through[2]+'.';
     if(action.startsWith('MN перпендикулярна плоскости'))return 'В какой плоскости лежат AC и OU? Проверь, перпендикулярны ли обе прямые к MN.';
     if(action.startsWith('AC ⟂ BD и AC ⟂ SO.'))return 'Прямые BD и SO пересекаются. Какую плоскость они задают?';
-    if(action.startsWith('Теперь переходим в (')&&action.includes('K и L'))return 'Найди плоскость сечения, чтобы соединить уже построенные K и L.';
+    if(action.startsWith('Теперь переходим в (')&&action.includes('K и L'))return 'Выбери вспомогательную плоскость, в которой лежат медиана CE и вершина S. В ней соединим K и L.';
     if(action.includes('через O прямую PQ'))return action.includes('⊥')?
       'В какой грани можно провести через O перпендикуляр к AB?':'Где через O проведём прямую, параллельную AB, чтобы найти две точки на рёбрах основания?';
     if(action.startsWith('В плоскости грани SBC отмечаем середину'))return 'В какой грани лежат ребро SC и вершина B? В ней отметим середину SC.';
@@ -162,6 +172,15 @@
     }
     if(action.startsWith('В плоскости (BCC₁B₁)'))return 'Какая грань содержит рёбра BB₁ и CC₁? В её плоскости продолжим CC₁ до T.';
     const text=action.replace(/^В (?:плоскости )?(?:\(?[A-Z₁₂₃]{3,}\)?|(?:нижнего )?основания|основании|(?:левой|задней|боковой) грани) /u,'');
+    if (action.startsWith('В плоскости левой грани проводим KL.'))return 'В плоскости какой грани будем искать пересечение прямых KL и A₁B₁?';
+    if (action.startsWith('В плоскости задней грани проводим KF.'))return 'В плоскости какой грани будем искать пересечение прямых KF и B₁C₁?';
+    if (text.startsWith('через D проводим') && text.includes('ℓ ⟂ BD'))return 'В какой грани лежит диагональ BD? В этой грани через D проведём перпендикуляр к BD.';
+    if (text==='проводим EM.')return 'Выбери вспомогательную плоскость через ребро CC₁ и точку E. В ней проведём EM.';
+    if (text==='проводим SE.')return 'На какой грани можно соединить S с серединой E ребра AB?';
+    if (text.startsWith('проводим диагональ MQ'))return 'В какой плоскости лежит построенный шестиугольник? Проведём в ней диагональ MQ.';
+    if (text.startsWith('отмечаем O — середину MN'))return 'Выбери грань, где лежат M и N. В ней отметим середину MN.';
+    if (text.startsWith('проводим MN и отмечаем его середину'))return 'В какой грани можно провести MN и отметить его середину?';
+    if (text==='проводим A₁H.')return 'На какой грани можно соединить A₁ и H?';
     const face=lesson.model.faces.some(f=>f.id===plane.id);
     const parallel=text.match(/^[Чч]ерез (\S+) проводим (?:прямую, параллельную |[A-Z₁₂₃]+\s*∥\s*)([A-Z₁₂₃]+)/u);
     if(parallel && (face || text.startsWith('через '))) {
@@ -170,7 +189,7 @@
     }
     const perpendicular=text.match(/^через (\S+) проводим (?:перпендикуляр к прямой |[A-Z₁₂₃]+\s*⊥\s*)([A-Z₁₂₃]+)/u);
     if(perpendicular)return 'Найди плоскость, где из '+perpendicular[1]+' можно опустить перпендикуляр на прямую '+perpendicular[2]+'.';
-    const extension=text.match(/^проводим XP (?:и находим Q = XP ∩ |.*пересечение с )([A-Z]{2})/u);
+    const extension=text.match(/^проводим XP(?: и находим Q = XP ∩ |.*пересечение с )([A-Z]{2})/u);
     if(extension)return 'Где будем искать пересечение прямых XP и '+extension[1]+'? Обрати внимание на то, как получена точка X.';
     const straight=text.match(/^В этой плоскости проводим прямую (\S+)\. На границе/u);
     if(straight)return 'Проведи мысленно прямую '+straight[1]+'. В плоскости какой грани будем искать концы стороны сечения?';
