@@ -250,10 +250,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "4f2c591415e40ad6e6877c1724909bd3265f68cca86ca65cf2d694eb32031986",
-      "afterSha256": "3b0a9a0bfd3756457b4d5f2768d9249b5c736898cc3a308e79ff34529d127344",
+      "beforeSha256": "117b840d0eba9e6fd40ed0f62b3c5df9cd560021b416da58552bd4f5e2af0ad0",
+      "afterSha256": "1c3c3fec61463a3aaa785ecb4163fc23ce574a8ccc92e818dd04bea40311e895",
       "placement": "before-head-close",
-      "sourceSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -263,7 +263,7 @@
     "ege-baza/path/index.html": {
       "beforeSha256": "e416e4bfa7de82e1cb244f0a73f1c1795b614e25023a2504fca27cf072d8c460",
       "afterSha256": "bb7118b8cb2cc6972c9c732320656d8c78e7f1aebc157310531f05e6167f0a36",
-      "sourceSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad",
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -341,10 +341,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "e26915a9f4d4d93517df1771f908977016d45ddaa0e38b026724425d75fc96fe",
-      "afterSha256": "2db6c2b9679453bf87964888172972e4905b3347c3207b76493568f85bb08886",
+      "beforeSha256": "db3be96e84ef0f783c931baf263fd8d5e12319a5972ab1ae95a7b9e8541b2d3a",
+      "afterSha256": "65f7f95ec6253658ec108d6375df5b39c2bdef158849e6338a8e81fc6124d983",
       "placement": "before-head-close",
-      "sourceSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -355,7 +355,7 @@
       "beforeSha256": "b2ff49ee134c89302ffdf4f7a2d02b89f4c8281a39d1589e468f5ce6c2f7af12",
       "afterSha256": "a6c872c52c82d0864af9b3d145c98dd9649837b35fcdee3e07d4cbcca32519a9",
       "placement": "before-head-close",
-      "sourceSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -376,40 +376,40 @@
       "sourceSha": "c137e2a194a89760479c7948f5d2530cef788f9f"
     },
     "ege-profil/trainers/derivative-t8.html": {
-      "beforeSha256": "5d500215f34366a267d1c7beeb7d45461032cf931516d209ec05f02f022be031",
-      "afterSha256": "fdbcdb423536ea64274877de80a3f739fdfe63793134eeeb85b6293f2c4ceb6d",
+      "beforeSha256": "edae3a70659d2a279464b73464b7b9e933282ce055c029e20507eac864d73ff9",
+      "afterSha256": "22ed3ee1e11ff8703e2c46dc334b60c969864e74f64bfcd407fe0a78f250f49b",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/expert.html": {
-      "beforeSha256": "bee3e60e5c5871f196b4be116f433e2101621401ce6bac33bb856462aaa0d3b0",
-      "afterSha256": "30e2014310bbf0f7a9c30a5ac2846d9b9ef0c7838d4e23cb733fb461ebe3bc9c",
+      "beforeSha256": "22e3c92b35e7ac4a9772b98101aa87e4223e4765ae3b0ec85100803477c6c038",
+      "afterSha256": "0bf53976c6e8086c1fa101e107f8fbd2ceb1508991f14766bff6f3be0b9428d1",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/finance.html": {
-      "beforeSha256": "e454d48c227a68a863e56bb0ede5bb1819d14e1d9825c9bbeda657cdeba7d0df",
-      "afterSha256": "33b32c6727e62aeb93896e2dc2d642d8285d3852544a421a269fedc49f8fee71",
+      "beforeSha256": "9f261edfcf187c61b2d3bcae78214f181cf8ae6de11b656935e51e04c0d5bd61",
+      "afterSha256": "0d2fef70dbc33c49e970566e8739ec74fc75adab641ffc0533e00c2e5eea440b",
       "placement": "before-head-close",
-      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/functions-t1112.html": {
-      "beforeSha256": "cd7ac2d0bacb833c614dede94fda649f88c863de790e5b9ccd07395968ad5272",
-      "afterSha256": "c04035a76a40af1d1b5d52461c1ffd6f2e6cd4786733825cf0d679e0f226aacf",
+      "beforeSha256": "22d4d0708370bb1691d1ac74a0947a8119e25d60ee6292260b764cd81a150ca2",
+      "afterSha256": "06e9266f341ecd7dc5bd122bb2954b77b0633159ea27b30345199126634789a4",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/inequalities.html": {
-      "beforeSha256": "edeef77917e8f1b407fc718d187b4a3eee4573faa4cab25c62595f0c698d2030",
-      "afterSha256": "1a74209c851131277d3f169486a690731a194a406ac8d0d4d5b158cae0954a7b",
+      "beforeSha256": "ca1311acf2318a9427f062066f06bb761d409ccd6ee6ad96b4dc92fb3107f208",
+      "afterSha256": "4ed720214fd0067790266a9b3c11a910c6dad8f5487c998e1ca5f16bedb30b78",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/interval-method.html": {
-      "beforeSha256": "ebe396b143f500e0eadf98fa63cfa342000b95ec51a738b6809496d6c64075e0",
-      "afterSha256": "e4be9d66d7a3bdda3ebb7725fcf571257ae1d2e7bcd4abddaab5d6af18ae7381",
+      "beforeSha256": "9d671040c7c077ee74900134cf22b65087b19a3065b465628d4cffa82de46364",
+      "afterSha256": "660ab6e9df59c87a9cbd600744d97c29d69db4060df48e311f51599844b3f33e",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/numbers-t19.html": {
       "beforeSha256": "c34c8415ce2ba5ca3815dcc10726da6bba04d89494c248f7452b75bbb5ae9b46",
@@ -455,10 +455,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/parameters-t18.html": {
-      "beforeSha256": "5b25ac69cc623180c2b0277021c0aa2a6f83706cce339f4204d36b6ed0737069",
-      "afterSha256": "675de84b02f035e17ff1757c1ef9b16c05d6ed34b3c42a535d4e2d7d02c5d720",
+      "beforeSha256": "83bbceb70b8b8942cddcc7540f1d680f3c773cc6f60cc1ddcdb05be7919afa74",
+      "afterSha256": "6cb5c1e6961de1cf9452ec7b5997a2725fda088e3b6299cc57889a3dcf8aa77e",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/planimetry-t1.html": {
       "beforeSha256": "c682f9bbfacc9fb0d36563e19ae1fb9c4d22d72994eee59bfae03c3b363b72fb",
@@ -506,16 +506,16 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/trigonometry.html": {
-      "beforeSha256": "b421cd30694a6de270c874290d2bf28844be74c07ec3443eb5a887a8ae93fd5e",
-      "afterSha256": "5e3f42aaec44ae70a7d496a2bb52789521c9233924424589c433a99e0a100970",
+      "beforeSha256": "c4e3ac85ec8e49ec9ca1da75a748d6fa2808b92d5635b9fd75ddb327ce92c7bf",
+      "afterSha256": "67fac84a81ac47842e1c3a8b096346354f4f1b237e6ea51a26b3bda73c609073",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/vectors-t2.html": {
-      "beforeSha256": "f64286299475eee7e364fcf807e06fa15a02dbd84819beb436dbdf1774034ddb",
-      "afterSha256": "2a238094f69d14c54400c1e8f54922fa66658b12bc9dec9aafc3740e14644541",
+      "beforeSha256": "32d1ff97779ff7ee036b282838200bb2225cc0a96f2322389d0d1da0980a6d0a",
+      "afterSha256": "8f673f11b2e646b48a776b3f3318b98056019dee8bc11e2ae78010745444885b",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "ege-profil/trainers/vectors-yashchenko-t2.html": {
       "beforeSha256": "2c63b7c72bf1c3ecfd5b934c9f54ae3d97fbd048898b45f65ed5791aa668033f",
@@ -2394,10 +2394,10 @@
       "placement": "before-head-close"
     },
     "trainers/arifmetika.html": {
-      "beforeSha256": "84988f4bc6960a3659d419d0f4f8e24e693f02276afe188006635fa6275fa738",
-      "afterSha256": "31f8ee77b8c34d445b5a06268627200c853b09606705a0093b694b01a8d6e469",
+      "beforeSha256": "3b70cfce7553276659d9dd56d68aff7b6919291598833376fa0d2f0b3d60915c",
+      "afterSha256": "3096206f9ad111a442ac53a3a2c154d2f63d17fcee206eb53887f08f80c23775",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "trainers/attestaciya-1-kurs.html": {
       "beforeSha256": "e412f468cdf7ab983e0f3743307d6a827794b61db055e24558e191d74ccd631d",
@@ -2663,10 +2663,10 @@
       "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
     },
     "trainers/negative-numbers.html": {
-      "beforeSha256": "0df2d8616e5fca3e5262e5cf88275ba5b8a0ee373c74a3b541b4588da4d02de5",
-      "afterSha256": "2fac831157967e293a37557d554314d3f61e01e12d34aa7cd225e95a5cf8cb47",
+      "beforeSha256": "2b2b82547a19fad5030a01d301c504c8d5060ee8c6ce543cb60b06d02f7874c6",
+      "afterSha256": "ce697aff6789438ea6b10b3ae7a4031b570fba07f0365dd7a690307c41e18509",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "trainers/oge-1-5-trainers/percent-table-trainer.html": {
       "beforeSha256": "907560506879ff0044c24c5325c242683c9c545c91056c7d69ca0d183894d18b",
@@ -3133,7 +3133,7 @@
       "beforeSha256": "421500ba9db310f2110efb8354542e82deb0ecd76b97ac2941d2b0d6c5bceb65",
       "afterSha256": "5b37752fbc976a93e0b0dc2f1a23d8dbef312f44ea01840d90091a32bda957de",
       "placement": "before-head-close",
-      "sourceSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "trainers/oge-task12-formulas-trainer.html": {
       "beforeSha256": "18c3afc02af9ac2c637655b8cb444c5341b0e6f43138e4c30fc437afed7ad7fb",
@@ -3196,13 +3196,13 @@
       "beforeSha256": "881df9ebd5980382417986afa000dbc962778b080364e22f046653403e5178cb",
       "afterSha256": "afddca3980e9ff9addfb0c71ca2434873864ed139445699cfbf3d544c0c24a1c",
       "placement": "before-head-close",
-      "sourceSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "trainers/oge-task25-geometry.html": {
       "beforeSha256": "1af627771d764c471006dd869fc1f75c3f387a34da358c6c57a8232ac9acd9d3",
       "afterSha256": "0f3abecac471576655fd7b9f02874c4638698568931103eb15f8161e78fa73b7",
       "placement": "before-head-close",
-      "sourceSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "trainers/oge-task6-fractions.html": {
       "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
@@ -3261,10 +3261,10 @@
       "placement": "before-head-close"
     },
     "trainers/rounding-stepwise.html": {
-      "beforeSha256": "aa44540c2ee5a465fa36336f31d299418e01d38e17c4225b463a918247dfc18f",
-      "afterSha256": "f7c64e2bd5bea3d80cd9e11e418e606cac4c8e954b7b59aadc785af45f516aac",
+      "beforeSha256": "a71b8e197c52a6d3feaeb430a9db8e9b4cb3c4234b181b46a7726f4318b8ffeb",
+      "afterSha256": "4e52a609563624d5d3492a173572d382570795f3951b3e2b11aed3bc0f52ab23",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b95c0940a47b4939533a108cfecd36277fd52b04"
     },
     "trainers/simple-equations-stepwise.html": {
       "beforeSha256": "c1dc727804de1128d2b061522d78b18a40462bef1f2a975d2b394f41e569da64",
@@ -8725,7 +8725,7 @@
     },
     {
       "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
-      "sourceBaseSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
       "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
       "changedPaths": [
         "ege-baza/index.html"
@@ -8741,7 +8741,7 @@
     },
     {
       "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
-      "sourceBaseSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
       "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
       "changedPaths": [
         "ege-baza/path/index.html"
@@ -8757,7 +8757,7 @@
     },
     {
       "previousSourceSha": "818def5e1d44013302e1feea2999a7a401e6efe4",
-      "sourceBaseSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
       "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
       "changedPaths": [
         "ege-profil/index.html"
@@ -8773,7 +8773,7 @@
     },
     {
       "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
-      "sourceBaseSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
       "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
       "changedPaths": [
         "ege-profil/part-two/index.html"
@@ -8788,8 +8788,184 @@
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     },
     {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/derivative-t8.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5d500215f34366a267d1c7beeb7d45461032cf931516d209ec05f02f022be031",
+        "afterSha256": "fdbcdb423536ea64274877de80a3f739fdfe63793134eeeb85b6293f2c4ceb6d",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/expert.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "bee3e60e5c5871f196b4be116f433e2101621401ce6bac33bb856462aaa0d3b0",
+        "afterSha256": "30e2014310bbf0f7a9c30a5ac2846d9b9ef0c7838d4e23cb733fb461ebe3bc9c",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/finance.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "e454d48c227a68a863e56bb0ede5bb1819d14e1d9825c9bbeda657cdeba7d0df",
+        "afterSha256": "33b32c6727e62aeb93896e2dc2d642d8285d3852544a421a269fedc49f8fee71",
+        "placement": "before-head-close",
+        "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/functions-t1112.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cd7ac2d0bacb833c614dede94fda649f88c863de790e5b9ccd07395968ad5272",
+        "afterSha256": "c04035a76a40af1d1b5d52461c1ffd6f2e6cd4786733825cf0d679e0f226aacf",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/inequalities.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "edeef77917e8f1b407fc718d187b4a3eee4573faa4cab25c62595f0c698d2030",
+        "afterSha256": "1a74209c851131277d3f169486a690731a194a406ac8d0d4d5b158cae0954a7b",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/interval-method.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ebe396b143f500e0eadf98fa63cfa342000b95ec51a738b6809496d6c64075e0",
+        "afterSha256": "e4be9d66d7a3bdda3ebb7725fcf571257ae1d2e7bcd4abddaab5d6af18ae7381",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-t18.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5b25ac69cc623180c2b0277021c0aa2a6f83706cce339f4204d36b6ed0737069",
+        "afterSha256": "675de84b02f035e17ff1757c1ef9b16c05d6ed34b3c42a535d4e2d7d02c5d720",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/trigonometry.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b421cd30694a6de270c874290d2bf28844be74c07ec3443eb5a887a8ae93fd5e",
+        "afterSha256": "5e3f42aaec44ae70a7d496a2bb52789521c9233924424589c433a99e0a100970",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "ege-profil/trainers/vectors-t2.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f64286299475eee7e364fcf807e06fa15a02dbd84819beb436dbdf1774034ddb",
+        "afterSha256": "2a238094f69d14c54400c1e8f54922fa66658b12bc9dec9aafc3740e14644541",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "trainers/arifmetika.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "84988f4bc6960a3659d419d0f4f8e24e693f02276afe188006635fa6275fa738",
+        "afterSha256": "31f8ee77b8c34d445b5a06268627200c853b09606705a0093b694b01a8d6e469",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "trainers/negative-numbers.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0df2d8616e5fca3e5262e5cf88275ba5b8a0ee373c74a3b541b4588da4d02de5",
+        "afterSha256": "2fac831157967e293a37557d554314d3f61e01e12d34aa7cd225e95a5cf8cb47",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
       "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
-      "sourceBaseSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
       "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
       "changedPaths": [
         "trainers/oge-task11-graphs-trainer.html"
@@ -8805,7 +8981,7 @@
     },
     {
       "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
-      "sourceBaseSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
       "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
       "changedPaths": [
         "trainers/oge-task24-proofs.html"
@@ -8821,7 +8997,7 @@
     },
     {
       "previousSourceSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
-      "sourceBaseSha": "34f3e6b69fc62d1d0cc6eb6b7aa731272e3e31ad",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
       "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
       "changedPaths": [
         "trainers/oge-task25-geometry.html"
@@ -8830,6 +9006,22 @@
         "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
         "afterSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
         "placement": "before-head-close"
+      },
+      "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "b95c0940a47b4939533a108cfecd36277fd52b04",
+      "task": "docs/tasks/EXAM_TRANSFER_20261215.md",
+      "changedPaths": [
+        "trainers/rounding-stepwise.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "aa44540c2ee5a465fa36336f31d299418e01d38e17c4225b463a918247dfc18f",
+        "afterSha256": "f7c64e2bd5bea3d80cd9e11e418e606cac4c8e954b7b59aadc785af45f516aac",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
       },
       "reason": "Reviewed course entry and assessment corrections with unchanged navigator.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
