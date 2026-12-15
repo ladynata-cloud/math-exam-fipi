@@ -95,7 +95,9 @@
   }
   function persist(snapshot) {
     try {
-      root.localStorage.setItem(key, JSON.stringify(snapshot));
+      const stored = JSON.stringify(snapshot);
+      root.localStorage.setItem(key, stored);
+      lastSeen = JSON.parse(stored);
       storageOK = true;
     } catch (_) {
       storageOK = false;
@@ -118,6 +120,8 @@
     };
   }
   const saved = readSaved();
+  let lastSeen = saved;
+  let refreshNotice = '';
   let selected = lessonIds.includes(saved?.selected) ? saved.selected : lessonIds[0];
   let fields = Object.fromEntries(lessonIds.map(id => [id, readFields(saved?.fields?.[id])]));
   const field = () => fields[selected];
@@ -170,7 +174,28 @@
     return {step, done: false, prompt, values, hint: field().microHint};
   }
 
+  // Two browser tabs can show different questions for the same lesson.
+  // Reject stale intent before it reaches the grader, including typed edits.
+  function signature(snapshot, id) {
+    const record = engine.restore(snapshot?.state, lessons).records[id];
+    return JSON.stringify([record, readFields(snapshot?.fields?.[id] || {})]);
+  }
+  function refreshActive() {
+    const current = readSaved();
+    if (!current?.state || signature(current, selected) === signature(lastSeen, selected)) return false;
+    state.records[selected] = engine.restore(current.state, lessons).records[selected];
+    fields[selected] = readFields(current.fields?.[selected]);
+    lastSeen = current;
+    loadOtherLessons();
+    return true;
+  }
   function act(name, value) {
+    refreshNotice = '';
+    const newer = refreshActive();
+    if (newer && name !== 'choose') {
+      refreshNotice = 'В другой вкладке этот урок изменился. Проверь обновлённое задание и продолжай с него.';
+      return {...view(), refreshed: true};
+    }
     if (name === 'choose') {
       if (!lessonIds.includes(value)) return view();
       loadOtherLessons();
@@ -248,7 +273,7 @@
     return {
       ...state, stage: warmStep === null ? state.stage : 'carry', warmStep, lessonIndex: lessonIds.indexOf(selected), draft: field().draft,
       feedback: field().feedback, canNext: state.canNext, carryStep: field().carryStep,
-      storageOK, practiceLinks: practiceLinks(selected), corridor: c && {...c, natural: natural !== null, previousCompleted: state.canNext && natural !== null && natural !== 'valid'}, scaffold: scaffold(state.stage)
+      storageOK, refreshNotice, practiceLinks: practiceLinks(selected), corridor: c && {...c, natural: natural !== null, previousCompleted: state.canNext && natural !== null && natural !== 'valid'}, scaffold: scaffold(state.stage)
     };
   }
 
@@ -256,8 +281,14 @@
   engine.setLesson(state, selected);
   function coreView() {
     const r = state.records[selected], statuses = engine.summary(state);
+    // One line per completed task, in the order in which variants are visited.
+    // Keep the longstanding summary field for routing and lesson counts.
+    const attempts = Object.fromEntries(lessonIds.map(id => {
+      const row = state.records[id];
+      return [id, row.outcomes.map((mark, i) => mark === 'supported' ? row.reasons?.[i] || mark : mark)];
+    }));
     return {
-      stage: r.phase, transferIndex: r.variant, currentOutcome: r.outcomes[r.variant], statuses, canRetry: engine.canRetry(r), canNext: r.checked,
+      stage: r.phase, transferIndex: r.variant, currentOutcome: r.outcomes[r.variant], statuses, attempts, canRetry: engine.canRetry(r), canNext: r.checked,
       completed: lessonIds.filter(id => ['supported', 'independent'].includes(statuses[id]))
     };
   }
@@ -308,6 +339,9 @@
           continue;
         }
         if (local.phase === previous.phase && local.variant === previous.variant) {
+          if (!local.assisted && previous.assisted && local.reasons && previous.reasons) {
+            local.reasons[local.variant] = previous.reasons[local.variant];
+          }
           local.assisted ||= previous.assisted;
           local.touched ||= previous.touched;
           const earlier = readFields(current.fields?.[id]);
@@ -316,7 +350,10 @@
         }
         // A stale tab cannot erase an already demonstrated outcome for the same task.
         for (let i = 0; i < local.outcomes.length; i++) {
-          if (previous.outcomes[i]) local.outcomes[i] = previous.outcomes[i];
+          if (previous.outcomes[i]) {
+            local.outcomes[i] = previous.outcomes[i];
+            if (local.reasons && previous.reasons) local.reasons[i] = previous.reasons[i];
+          }
         }
       } else {
         state.records[id] = latest.records[id];

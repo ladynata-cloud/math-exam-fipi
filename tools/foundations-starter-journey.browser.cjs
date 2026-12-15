@@ -321,6 +321,56 @@ async function decimalEstimateOnScreen(browser, origin, width) {
   } finally { await context.close(); }
 }
 
+async function testTwoTabs(browser, origin, width) {
+  const context = await browser.newContext({viewport:{width, height:810}, reducedMotion:'reduce'});
+  const errors=[];
+  const entry=origin+'/foundations/?lesson=place-value#course-5-6';
+  const tab=async()=>{
+    const page=await context.newPage();
+    page.setDefaultTimeout(6500);
+    page.on('pageerror',err=>errors.push(String(err)));
+    await page.goto(entry);
+    await page.locator('#course-5-6[data-lesson-id="place-value"]').waitFor();
+    return page;
+  };
+  const action=(p,name)=>p.locator('#course-5-6 [data-action="'+name+'"]').first();
+  const commit=async (page,value)=>{
+    const field=page.locator('#f56-answer');
+    await field.fill(value);
+    await field.press('Enter');
+    await action(page,'next').click();
+  };
+  try {
+    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+    const a=await tab(), b=await tab();
+    const input=b.locator('#f56-answer');
+    await commit(a,'4');
+    await input.fill('4');
+    await b.locator('#course-5-6[data-stage="transfer"]').waitFor();
+    assert.equal(await input.inputValue(),'');
+    assert.match(await b.locator('#f56-feedback').innerText(),/другой вкладке/);
+    await commit(a,'12,63');
+    await action(a,'retry').click();
+    await action(b,'hint').click();
+    assert.match(await b.locator('#f56-feedback').innerText(),/другой вкладке/);
+    const stale=await b.evaluate(()=>window.MathExamFoundation56.view());
+    assert.equal(stale.transferIndex,1);
+    assert.equal(stale.feedback,null);
+    await action(a,'hint').click();
+    await commit(a,'7,08');
+    await a.reload();
+    const history=await a.evaluate(()=>window.MathExamFoundation56.view().attempts['place-value']);
+    assert.deepEqual(history,['independent','hint']);
+    await a.locator('#f56-family summary').click();
+    const label=await a.locator('[data-result="place-value"]').innerText();
+    assert.match(label,/самостоятельно.*помощью подсказки/s);
+    assert.equal(await action(a,'retry').count(),0);
+    assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    assert.deepEqual(errors,[]);
+    console.log('FOUNDATION_TWO_TABS_OK',width);
+  } finally {await context.close()}
+}
+
 async function enterChosenLesson(browser, origin) {
   const context = await browser.newContext({ viewport: {width:320,height:740} });
   const page = await context.newPage();
@@ -358,6 +408,7 @@ async function enterChosenLesson(browser, origin) {
     for (const width of [320,390,1280]) await decimalEstimateOnScreen(browser,origin,width);
     console.log('PASS decimal estimate: adjacent natural numbers, exact visual scale, feedback, restored drafts and earned credit at 320/390/1280');
     await enterChosenLesson(browser, origin);
+    for (const width of [320,1280]) await testTwoTabs(browser,origin,width);
     for (const width of [320, 1280]) await exercise(browser, origin, width);
     await allWorkedModels(browser, origin);
   } finally {

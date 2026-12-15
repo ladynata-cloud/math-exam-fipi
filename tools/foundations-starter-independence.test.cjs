@@ -191,3 +191,134 @@ test('typing in a stale tab preserves a later completed lesson and its independe
   assert.equal(restored.stage, 'done');
   assert.equal(restored.statuses['place-value'], 'independent');
 });
+
+test('transfer distinguishes unreadable input, corrections and requested help through a reload', () => {
+  const id = 'fraction-add', key = 'mathExamFoundations.grade56.v1';
+  for (const [actions, mark] of [
+    [[], 'independent'], [['1/3'], 'corrected'], [['7/0'], 'independent'],
+    [['hint'], 'hint'], [['hint','1/3'], 'both'], [['1/3','hint'], 'both']
+  ]) {
+    const storage = new Map(), {course} = session(storage);
+    course.act('choose', id);
+    course.act('answer', '5/6');
+    course.act('next');
+    for (const step of actions) step === 'hint' ? course.act('hint') : course.act('answer', step);
+    course.act('answer', '7:/10');
+    assert.match(course.view().feedback.text, /не считается попыткой/);
+    const resumed = session(storage).course;
+    resumed.act('answer', '14/20');
+    resumed.act('next');
+    const result = session(storage).course.view();
+    assert.equal(result.attempts[id][0], mark);
+    assert.equal(result.statuses[id], mark === 'independent' ? 'independent' : 'supported');
+    assert.deepEqual(Object.keys(result.statuses), ids);
+    const previous = JSON.parse(storage.get(key));
+    delete previous.state.records[id].reasons;
+    storage.set(key, JSON.stringify(previous));
+    assert.equal(session(storage).course.view().attempts[id][0], result.statuses[id]);
+  }
+});
+
+test('one unseen repeat after success keeps the first outcome and never recycles a solved task', () => {
+  const storage = new Map(), {course} = session(storage), id = 'fraction-add';
+  course.act('choose', id);
+  course.act('answer', '5/6');
+  course.act('next');
+  course.act('answer', '7/10');
+  course.act('next');
+  assert.equal(course.view().canRetry, true);
+  course.act('retry');
+  assert.equal(course.view().transferIndex, 1);
+  assert.equal(course.view().feedback, null);
+  assert.equal(course.view().draft, '');
+  course.act('hint');
+  course.act('answer', '3/8');
+  course.act('next');
+  const resumed = session(storage).course;
+  resumed.act('retry');
+  assert.equal(resumed.view().stage, 'done');
+  assert.equal(resumed.view().statuses[id], 'independent');
+  assert.deepEqual(Array.from(resumed.view().attempts[id]), ['independent','hint']);
+});
+
+test('a stale input cannot answer or request help for the next exercise in another tab', () => {
+  const storage = new Map();
+  const a = session(storage).course, b = session(storage).course;
+  a.act('answer','4'); a.act('next');
+  const snapshot = Array.from(storage.values());
+  assert.equal(b.act('answer','4').refreshed,true);
+  assert.equal(b.view().stage,'transfer');
+  assert.equal(b.view().draft,'');
+  assert.deepEqual(Array.from(storage.values()),snapshot);
+  a.act('answer','12,63');a.act('next');a.act('retry');
+  assert.equal(b.act('hint').refreshed,true);
+  assert.equal(b.view().transferIndex,1);
+  assert.equal(b.view().feedback,null);
+  a.act('answer','7,08');a.act('next');
+  const latest = session(storage).course.view();
+  assert.deepEqual(Array.from(latest.attempts['place-value']), ['independent','independent']);
+  assert.equal(latest.canRetry,false);
+});
+
+test('same-phase edits keep the newer draft, fraction steps and estimate', () => {
+  const store = new Map(), a=session(store).course, b=session(store).course;
+  a.act('draft','2');
+  assert.equal(b.act('draft','8')?.refreshed,true);
+  assert.equal(b.view().draft,'2');
+  b.act('draft','4');
+  assert.equal(session(store).course.view().draft,'4');
+  a.act('choose','fraction-add');
+  a.act('skipProbe');
+  const staleSteps=session(store).course;
+  a.act('micro','6');a.act('micro','3');
+  assert.equal(staleSteps.act('micro','5').refreshed,true);
+  assert.equal(staleSteps.view().scaffold.step,2);
+  a.act('micro','2');a.act('next');
+  const staleBounds=session(store).course;
+  a.act('bounds',{low:'1/3',high:'2/3'});
+  assert.equal(staleBounds.act('boundsDraft',{low:'0',high:'1'}).refreshed,true);
+  const corridor=session(store).course.view().corridor;
+  assert.equal(corridor.step,'answer');
+  assert.equal(corridor.low,'1/3');
+  assert.equal(corridor.high,'2/3');
+});
+
+test('two lessons have independent drafts, storage failure keeps the current in-memory lesson usable',()=>{
+  const store=new Map(), a=session(store).course,b=session(store).course;
+  a.act('draft','4');
+  b.act('choose','ratio'); b.act('draft','5');
+  a.act('answer','4');
+  assert.equal(a.view().canNext,true);
+  const restored=session(store).course;
+  restored.act('choose','ratio');
+  assert.equal(restored.view().draft,'5');
+  const blocked={get(){throw Error('blocked')},set(){throw Error('blocked')}};
+  const c=session(blocked).course;
+  c.act('answer','4'); c.act('next');c.act('answer','12,63');c.act('next');
+  assert.equal(c.view().storageOK,false);
+  assert.equal(c.view().statuses['place-value'],'independent');
+});
+
+test('first transfer results retain their order even when the second task used help', () => {
+  for(const id of ids){
+    const storage=new Map(), {course,lessons}=session(storage);
+    const lesson=lessons.find(l=>l.id===id);
+    course.act('choose',id);course.act('answer',lesson.probe.answer);course.act('next');
+    if(id==='decimal-ops') for(const v of ['3','5']){course.act('warmExchange');course.act('warmRemainder',v)}
+    assert.equal(course.view().stage,'transfer');
+    course.act('answer',lesson.transfer[0].answer);course.act('next');course.act('retry');
+    const next=id==='decimal-ops'?2:1;
+    assert.equal(course.view().transferIndex,next);
+    course.act('hint');course.act('answer',lesson.transfer[next].answer);course.act('next');
+    const restored=session(storage).course;
+    assert.deepEqual(Array.from(restored.view().attempts[id]).filter(Boolean),['independent','hint']);
+    assert.equal(restored.view().canRetry,id==='decimal-ops');
+    if(id==='decimal-ops'){
+      restored.act('retry');
+      assert.equal(restored.view().transferIndex,3);
+      restored.act('answer','6,34');restored.act('next');
+      assert.equal(restored.view().canRetry,false);
+      assert.deepEqual(Array.from(restored.view().attempts[id]),['independent',null,'hint','independent']);
+    }
+  }
+});
