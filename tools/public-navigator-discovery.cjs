@@ -1,0 +1,141 @@
+'use strict';
+// Standalone, offline. Use the public API on the same browser/server data.
+const nav = require('../assets/assistant/navigator-data.js');
+
+function checkDiscovery(api) {
+  const lessons = new Map(api.catalogue.map(row => [row.id, row.url]));
+  const urls = new Set(lessons.values());
+  let checks = 0, journeys = 0;
+  function check(condition, name) {
+    if (!condition) throw Error('Navigator: ' + name);
+    checks++;
+  }
+  check(lessons.size === api.catalogue.length, 'duplicate destination id');
+  check(urls.size === api.catalogue.length, 'duplicate destination URL');
+  function turn(q, pathname = '/', last) {
+    const r = api.respond({ text:q, pathname, dialog:last?.dialog,
+      difficultyCount:last?.difficultyCount, referralShown:last?.referralShown });
+    check(typeof r.text === 'string' && r.text.trim().length, 'empty guidance for ' + q);
+    check(r.links.length <= 3 && (!r.actions || r.actions.length <= 3), 'limit ' + q);
+    check(new Set(r.links.map(item => item.url)).size === r.links.length, 'repeated URL ' + q);
+    check(r.links.every(item => urls.has(item.url)), 'unlisted URL ' + q);
+    return r;
+  }
+  const first = (text, id) => {
+    let r;
+    for (const t of text.split(' → ')) r = turn(t, '/', r);
+    const expected = lessons.get(id);
+    check(expected && r.links[0]?.url === expected, text + ' should start with ' + id + ', got ' + r.links[0]?.url);
+    journeys++;
+  };
+  const paths = ['/', '/trainers/', '/foundations/', '/geometry-course/', '/ege-baza/', '/ege-profil/',
+    '/oge/', '/school/peterson6/', '/trainers/oge-course/'];
+  const goal = ['/trainers/prosto-procenty-6.html','/learning/grade6-percent-proportions/index.html',
+    '/trainers/percent-proportion-word-problems-6.html'];
+  const questions = ['проценты','проценты 6 класс','проценты без входа','покажите последние тренажёры по теме проценты',
+    'ПРОЦЕНТЫ!','Нужен бесплатный тренажер по процентам','мне нужны проценты','задачи 6 класса на проценты',
+    'упражнения 6 класс на проценты','ищу занятия на проценты','процнты'];
+  for (const path of paths) for (const q of questions) {
+    const res = turn(q, path);
+    check(res.curated && res.kind === 'percentages', 'use current browser catalogue for ' + q + ' on ' + path);
+    check(JSON.stringify(res.links.map(row => row.url)) === JSON.stringify(goal), 'three lessons for ' + q + ' on ' + path);
+    check(res.dialog.percentTopic === true, 'missing follow-up for ' + q);
+    check(res.actions?.length === 3, 'three quick choices for ' + q);
+    journeys++;
+  }
+  for (const path of paths) for (const grade of [7,8,9,10,11]) {
+    const q = 'упражнения ' + grade + ' класс на проценты';
+    const reply = turn(q, path);
+    const pathsForOlder = ['percent-change','catalog-trainers-oge-basics-percentages-percent-final-checkpoint','percent-words'];
+    check(JSON.stringify(reply.links.map(row => row.url)) === JSON.stringify(pathsForOlder.map(id=>lessons.get(id))), q);
+    check(reply.dialog.percentTopic && reply.actions.length===3 && reply.curated && reply.kind==='percentages',q);
+    journeys++;
+  }
+  const expected = {
+    'geometry-grade7':['геометрия 7 класс','7 класс геометрия','7 кл. геометрия'],
+    'geometry-first':['с чего начать геометрию'],
+    'atlas-area-triangle':['площадь треугольника'],
+    'atlas-right-triangle':['прямоугольный треугольник'],
+    'vieta':['теорема Виета'],
+    'catalog-geometry-course-trainers-ch2-p1-t2-overlay-sas':['первый признак равенства треугольников'],
+    'catalog-geometry-course-trainers-ch2-p3-t1-overlay-asa':['второй признак равенства треугольников'],
+    'catalog-geometry-course-trainers-ch2-p4-t1-overlay-sss':['третий признак равенства треугольников'],
+    'atlas-parallelogram':['параллелограмм 8 класс'],
+    'atlas-trapezoid':['средняя линия трапеции'],
+    'atlas-area-trapezoid':['площадь трапеции'],
+    'atlas-area-parallelogram':['площадь параллелограмма'],
+    'equation-brackets':['уравнения со скобками 7 класс'],
+    'equation-fractions':['уравнения с дробями'],
+    'equation-rational':['уравнения с переменной в знаменателе'],
+    'equation-both':['уравнения с неизвестным с двух сторон'],
+    'equation-identity':['сколько корней у уравнения'],
+    'equation-quadratic':['хочу решать квадратные уравнения'],
+    'catalog-school-makarychev8-topics-koren-iz-kvadrata':['корень из квадрата'],
+    'percent-intro': ['Что такое 1%?', 'просто проценты','проценты с шоколадкой', 'Проценты → А есть попроще?', 'Проценты → 6 класс'],
+    'percent-guided': ['Проценты и пропорции','проценты по шагам','проценты → через пропорцию'],
+    'percent-words': ['Составить пропорцию по задаче на проценты','как составить пропорцию','Текстовые задачи на проценты'],
+    'percent-solo': ['Проценты → самостоятельно','Проценты → А дальше?', 'Проценты → контрольная работа',
+      'Проценты → самостоятельная работа','Я учитель, нужна работа на проценты, не PDF'],
+    'percent-pick': ['Три типа задач на проценты'],
+    'percent-part': ['20 % от 80', 'задача 15% от 800', 'процент от целого', 'Как найти 10 процентов от 90?', 'Не понимаю, как найти 20% от 80'],
+    'percent-compare': ['Число по его проценту','Проценты → Найти целое','Задачи на проценты в 5 классе','45 это 15% от какого числа','Сколько процентов составляет 45 от 90?'],
+    'percent-change': ['На сколько процентов выросла цена?', 'увеличение цены на 20%','наценка 30%'],
+    'percent-discount': ['Скидка в 25%','Проценты → Скидки и цены'],
+    percentages:['Все разделы по процентам','Проценты → ещё'],
+    'percent-oge-course':['ОГЭ проценты','проценты → А для ОГЭ?'],
+    'percent-base-15':['ЕГЭ база проценты','Проценты ЕГЭ → база','ЕГЭ база номер 15'],
+    'ege-profile-applied':['Проценты на профильном ЕГЭ','ЕГЭ профиль проценты в растворе'],
+    'ege-profile-finance':['Проценты по кредиту','Профильный ЕГЭ проценты по вкладу'],
+    'vpr-g6':['ВПР 6 класс проценты'],
+    'percent-vilenkin':['Проценты Виленкин 6 класс','проценты → Виленкин'],
+    'percent-peterson':['Петерсон 6 проценты','проценты → Петерсон'],
+    'proportion-step':['Пропорция', 'пропорции 6 класс'],
+    'sheet-percent':['Проценты → учителю','мне нужен рабочий лист по процентам','Проценты → для печати'],
+    'arithmetic-count':['математика 3 класс'],
+    'arzhenikov':['Аржеников'], 'arzhenikov-map':['Город маленьких дел'],
+    'fraction-studio':['Мастерская дробей','Половина и треть'],
+    'negative-steps':['Отрицательные числа сложение и вычитание'],
+    'motion-river':['Задачи на движение по реке'], motion:['Задачи на движение 6 класс'],
+    'decimal-place':['Разряды чисел'], units:['Километры и метры'],
+    discriminant:['Дискриминант','8 класс дискриминант'],
+    'like-terms':['Приведение подобных слагаемых'], 'fraction-domain':['Сокращение алгебраических дробей','Сокращение дробей 8 класс','рациональные дроби 8 класс'],
+    'square-roots':['Квадратные корни, 8 класс'], squares:['Пифагор 8 класс','таблица квадратов'],
+    'linear-lab':['Линейные уравнения'], 'linear-systems':['Система уравнений'],
+    'linear-inequality':['Линейные неравенства'], 'quadratic-inequality':['квадратные неравенства'],
+    'triangle-sum':['Сумма углов треугольника 7 класс'], 'geometry-angles':['углы 7 класс'],
+    'triangle-isosceles':['Равнобедренный треугольник'], 'cube-section':['сечение куба'], stereo:['геометрия 10'],
+    'college-logs':['логарифмы в колледже'], 'college-vectors':['векторы в колледже'],
+    'college-stereo':['стереометрия для колледжа'], 'college-functions':['графики функций колледж'],
+    'graph-lab':['Рисую график'], 'derivative-lab':['Производная'], 'probability-lab':['Вероятность'],
+    'statistics':['Тюрин','статистика'], 'random-variable':['Случайная величина'],
+    'merzlyak8-algebra':['Алгебра Мерзляк 8 класс'], 'merzlyak9-algebra':['Мерзляк 9 алгебра'],
+    'makarychev9-2017':['Макарычев 9 класс 2017'], muravin:['Муравин 7 класс'], nelin:['Нелин 10 класс'],
+    'space-14':['ЕГЭ профиль №14'], 'numbers-19':['ЕГЭ профиль 19'], logs:['ЕГЭ база задание 16','Логарифмы'],
+    'logs-base-18':['ЕГЭ база задание 18 логарифмы'],
+    contact:['Хочу на индивидуальные занятия по процентам'],
+    cabinet:['Проценты → Где мой кабинет?'],
+    'division-stepwise':['Проценты → Деление уголком'],
+    'ordinary-topic':['Не проценты, а дроби']
+  };
+  for (const [id, prompts] of Object.entries(expected)) for (const q of prompts) first(q, id);
+  for (const [idx, id] of ['percent-solo','percent-discount','percent-compare'].entries()) {
+    const start = turn('Проценты');
+    const r = turn(start.actions[idx].text, '/', start);
+    check(r.links[0]?.url === lessons.get(id), 'quick choice ' + id);
+  }
+  const hidden = turn('мой PIN 1234 проценты', '/', turn('проценты'));
+  check(hidden.kind === 'privacy' && !hidden.dialog?.percentTopic && !hidden.text.includes('1234'), 'privacy first');
+  check(!turn('Геометрия', '/', turn('проценты')).dialog.percentTopic, 'forgot old topic');
+  check(!turn('не нужны проценты').links.some(link => /percent|procent/.test(link.url)), 'refused topic');
+  first('проценты 8 кл.', 'percent-change');
+  first('8кл проценты', 'percent-change');
+  first('впр 7кл. базовый', 'vpr-g7');
+  const pinned = ['first-point','percent-route','percent-oge','ratios-vilenkin','like-terms-train','geometry-first','transversal','sections','parameters-18'];
+  for (const id of new Set(Object.keys(expected).concat(pinned))) {
+    const entry = api.catalogue.find(row => row.id === id);
+    if (entry && entry.title.length >= 20 && !['contact','cabinet','percentages'].includes(id)) first(entry.title, id);
+  }
+  console.log('Navigator discovery OK, ' + journeys + ' journeys, ' + checks + ' assertions.');
+}
+
+checkDiscovery(nav);

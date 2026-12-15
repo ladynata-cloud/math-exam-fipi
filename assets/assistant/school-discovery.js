@@ -1,0 +1,349 @@
+/* One search engine, several entrances. All destinations come from the public
+   catalogue. This optional layer never modifies grades, attempts or book state. */
+(function () {
+  'use strict';
+  const page = document.body.dataset.mxSchool;
+  const api = window.MathExamPublicAssistantData;
+  if (!page || !api || !Array.isArray(api.catalogue) || typeof api.respond !== 'function') return;
+  const one = selector => document.querySelector(selector);
+  function node(tag, type, text) {
+    const n = document.createElement(tag);
+    if (type) n.className = type;
+    if (text) n.textContent = text;
+    return n;
+  }
+  function button(type, label) {
+    const b = node('button', type, label);
+    b.type = 'button';
+    return b;
+  }
+  // Only enhance the standard school header. Keep the real links and their order.
+  const menu = one('header.site-header .container > nav.site-nav');
+  if (menu && ['home','catalog','courses','topics','teacher','vpr','basics','percent'].includes(page)
+      && !menu.parentElement.querySelector('button, [aria-controls]')) {
+    const toggle = button('mx-menu-toggle','Разделы');
+    menu.id ||= 'mx-sections';
+    toggle.setAttribute('aria-controls',menu.id);
+    toggle.setAttribute('aria-expanded','false');
+    menu.before(toggle);
+    toggle.addEventListener('click', () => {
+      toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded') !== 'true'));
+    });
+    menu.parentElement.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && toggle.offsetWidth && toggle.getAttribute('aria-expanded') === 'true') {
+        event.preventDefault();
+        toggle.setAttribute('aria-expanded','false');
+        toggle.focus();
+      }
+    });
+  }
+  function cabinet(entry) {
+    return entry && entry.id === 'cabinet' &&
+      entry.url === 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
+  }
+  function safe(entry) {
+    if (cabinet(entry)) return true;
+    // The identity of a lesson is its reviewed URL including the query/hash,
+    // never a URL taken from the search input or an assistant message.
+    if (!entry || !/^\/(?!\/)/.test(entry.url) || /[\\\s\u0000-\u001f]/.test(entry.url)) return false;
+    try { return new URL(entry.url, location.href).origin === location.origin; }
+    catch (_) { return false; }
+  }
+  const entries = new Map(api.catalogue.filter(safe).map(row => [row.url, row]));
+  const byID = new Map([...entries.values()].map(row => [row.id, row]));
+  function link(entry, title) {
+    const a = node('a', 'mx-route ym-disable-tracklink ym-disable-clickmap');
+    a.href = entry.url;
+    if (cabinet(entry)) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', entry.title + ' (откроется в новой вкладке)');
+    }
+    a.append(node('span', '', title || entry.title));
+    const arrow = node('span', 'mx-arrow', '→');
+    arrow.setAttribute('aria-hidden', 'true');
+    a.append(arrow);
+    return a;
+  }
+  function destination(key) { return entries.get(key) || byID.get(key); }
+  function getAnswer(text, dialog) {
+    if (!text || text.length > 400) return;
+    try { return api.respond({ text, pathname: location.pathname, dialog }); }
+    catch (_) { return; }
+  }
+  function inputBox(label, example) {
+    const area = node('div', 'mx-find ym-hide-content ym-disable-clickmap');
+    area.setAttribute('role','search');
+    area.setAttribute('aria-label', label);
+    const bar = node('div','mx-find-bar');
+    const field = node('input','mx-input ym-disable-keys');
+    field.id = 'mx-school-query';
+    field.type = 'search';
+    field.autocomplete = 'off';
+    field.maxLength = 400;
+    field.placeholder = example;
+    field.setAttribute('aria-label', label);
+    field.setAttribute('enterkeyhint', 'search');
+    const send = button('mx-go', 'Найти');
+    const labelNode = node('label', 'mx-search-label', label);
+    labelNode.htmlFor = field.id;
+    const live = node('div','mx-match');
+    live.id = 'mx-school-answer';
+    live.tabIndex = -1;
+    live.setAttribute('role', 'region');
+    live.setAttribute('aria-label', 'Подходящие материалы');
+    live.hidden = true;
+    field.setAttribute('aria-controls', live.id);
+    const hint = node('p','mx-status');
+    hint.setAttribute('role','status');
+    bar.append(field,send);
+    area.append(labelNode,bar,hint,live);
+    let dialog;
+    function clear() {
+      live.hidden = true;
+      live.replaceChildren();
+      field.value = '';
+      dialog = undefined;
+      hint.textContent = '';
+    }
+    function submit(value, follow) {
+      const text = value.trim();
+      if (!text) {
+        clear();
+        hint.textContent = 'Напиши тему, класс или фамилию автора учебника.';
+        field.focus();
+        return;
+      }
+      const answer = getAnswer(text, follow ? dialog : undefined);
+      if (!answer || answer.kind === 'privacy') {
+        clear();
+        hint.textContent = answer?.kind === 'privacy' ? 'Оставь только тему, без личных данных.' :
+          'Открой каталог по ссылке «Все тренажёры».';
+        field.focus();
+        return;
+      }
+      hint.textContent = '';
+      field.value = text;
+      dialog = answer.dialog;
+      live.replaceChildren();
+      const top = node('div','mx-match-top');
+      const close = button('mx-reset', 'Очистить');
+      close.addEventListener('click', () => { clear(); field.focus(); });
+      top.append(node('p','mx-help',answer.text),close);
+      live.append(top);
+      const seen = new Set();
+      for (const row of answer.links || []) {
+        const entry = entries.get(row.url);
+        if (!entry || seen.has(entry.url) || entry.url === location.pathname) continue;
+        seen.add(entry.url);
+        live.append(link(entry, row.title));
+      }
+      if (!seen.size && !(answer.actions || []).length && entries.has('/trainers/')) {
+        live.append(link(entries.get('/trainers/')));
+      }
+      const choices = node('div','mx-choices');
+      for (const action of (answer.actions || []).slice(0,3)) {
+        const b = button('mx-choice',action.label);
+        b.addEventListener('click', () => submit(action.text, true));
+        choices.append(b);
+      }
+      if (choices.childElementCount) live.append(choices);
+      live.hidden = false;
+      live.focus({preventScroll:true});
+      live.scrollIntoView({block:'nearest'});
+    }
+    send.addEventListener('click', () => submit(field.value, false));
+    field.addEventListener('keydown', event => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        submit(field.value, false);
+      }
+    });
+    area.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.isComposing) {
+        event.preventDefault();
+        clear();
+        field.focus();
+      }
+    });
+    field.addEventListener('input', () => {
+      live.hidden = true;
+      hint.textContent = '';
+      if (!field.value) clear();
+    });
+    window.addEventListener('pagehide', clear);
+    return area;
+  }
+
+  function catalog() {
+    const search = one('#search');
+    if (!search) return;
+    search.classList.add('ym-disable-keys','ym-hide-content');
+    const picks = node('div', 'mx-picks ym-hide-content');
+    picks.setAttribute('aria-label', 'Подходящие занятия');
+    picks.setAttribute('role','region');
+    picks.setAttribute('aria-live','polite');
+    picks.hidden = true;
+    (search.closest('.search-box') || search).after(picks);
+    let timer;
+    function update(section) {
+      clearTimeout(timer);
+      delete document.body.dataset.mxMatches;
+      picks.hidden = true;
+      picks.replaceChildren();
+      const q = search.value.trim();
+      if (q.length < 3 || section !== 'Все') return;
+      timer = setTimeout(() => {
+        const r = getAnswer(q);
+        if (!r || ['unknown','privacy','navigation-only','cabinet','difficulty'].includes(r.kind)) return;
+        const targets = (r.links || []).map(row => entries.get(row.url)).filter(row => row && row.url !== '/trainers/');
+        if (!targets.length) return;
+        picks.append(node('strong','mx-picks-title','С чего начать'));
+        for (const entry of targets) picks.append(link(entry));
+        picks.hidden = false;
+        document.body.dataset.mxMatches = 'true';
+        // Keep all of the suggestions above the mobile launcher, if they fit.
+        if (document.activeElement === search && window.innerWidth <= 600) {
+          const overflow = picks.getBoundingClientRect().bottom + 74 - window.innerHeight;
+          const room = search.getBoundingClientRect().top - 16;
+          if (room > 0 && overflow > 0) window.scrollBy(0, Math.min(overflow,room));
+        }
+      }, 150);
+    }
+    document.addEventListener('mathexam:catalog-filter', e => update(e.detail.section));
+    search.addEventListener('input', () => update(one('#chips .active')?.dataset.filter || 'Все'));
+    update(one('#chips .active')?.dataset.filter || 'Все');
+    window.addEventListener('pagehide', () => clearTimeout(timer));
+  }
+
+  function recommendations(anchor, title, keys, existing) {
+    if (!anchor) return;
+    const block = node('div','mx-recommend');
+    const items = node('div','mx-related');
+    for (const key of keys) {
+      const entry = destination(key);
+      if (entry && !existing?.querySelector('a[href="' + entry.url + '"]')) items.append(link(entry));
+    }
+    if (!items.childElementCount) return;
+    block.append(node('strong','mx-picks-title',title), items);
+    anchor.after(block);
+  }
+
+  // A small transfer after the original fraction demonstration. No stored result.
+  function sixths() {
+    const fold = one('.picker-fold');
+    if (!fold || !one('.picker-strips')) return;
+    const task = node('div','mx-sixths');
+    const text = node('p','mx-help','Закрась столько же шестыми. Где закончится половина полоски?');
+    const grid = node('div','mx-sixths-grid');
+    const amount = node('span','fraction');
+    const n = node('span','','0');
+    amount.append(n,node('span','','6'));
+    amount.setAttribute('aria-hidden','true');
+    const group = node('div','mx-cells');
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label','Сколько шестых составляют половину?');
+    const answer = node('p','mx-six-feedback');
+    answer.setAttribute('role','status');
+    for (let i = 1; i <= 6; i++) {
+      const b = button('mx-cell', String(i));
+      b.setAttribute('aria-label','Закрасить ' + i + ' из 6 частей');
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click', () => {
+        n.textContent = String(i);
+        [...group.children].forEach((cell, j) => {
+          cell.classList.toggle('mx-filled', j < i);
+          cell.setAttribute('aria-pressed', String(j + 1 === i));
+        });
+        answer.textContent = i + '/6. ' + (i === 3 ?
+          'Края совпали! В каждой половине по три шестых.' :
+          i < 3 ? 'Пока короче половины. Где заканчивается верхняя закраска?' :
+          'Ты перешёл за середину. Попробуй оставить по обе стороны поровну.');
+      });
+      group.append(b);
+    }
+    grid.append(amount,group);
+    task.append(text, grid, answer);
+    if (entries.has('/foundations/fraction-studio.html')) {
+      const next = link(entries.get('/foundations/fraction-studio.html'), 'Продолжить с дробями');
+      next.hash = 'ribbon-play';
+      task.append(next);
+    }
+    fold.append(task);
+  }
+  function byGrade() {
+    const host = one('main > .lead');
+    if (!host) return;
+    const options = {
+      '5':['/courses/vilenkin-5/','peterson5','vilenkin5-part1','foundations','vpr-g5'],
+      '6':['/courses/vilenkin-6/','peterson6','percent-intro','/trainers/motion-grade6/','vpr-g6'],
+      '7':['grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
+      '8':['makarychev8','/trainers/merzlyak8-2022/','atanasyan','merzlyak','pogorelov','vpr-g8','vpr-g8u'],
+      '9':['makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','oge'],
+      '10–11':['alimov','nikolsky','/school/nelin/','stereo','merzlyak10','vpr-g10','/ege-baza/','ege-profile']
+    };
+    const panel = node('section','mx-grade');
+    const caption = node('h2','mx-picks-title','Выбери класс');
+    const controls = node('div','mx-choices');
+    controls.setAttribute('role','group');
+    controls.setAttribute('aria-label','Класс или ступень обучения');
+    const routes = node('div','mx-related');
+    routes.id = 'mx-grade-resources';
+    routes.setAttribute('aria-live','polite');
+    function change(key) {
+      routes.replaceChildren();
+      for (const b of controls.children) b.setAttribute('aria-pressed',String(b.textContent === key));
+      for (const id of (options[key] || [])) {
+        const entry = destination(id);
+        if (entry) routes.append(link(entry));
+      }
+      routes.hidden = !routes.childElementCount;
+    }
+    for (const key of Object.keys(options)) {
+      const b = button('mx-choice',key);
+      b.setAttribute('aria-controls', routes.id);
+      b.addEventListener('click', () => change(b.getAttribute('aria-pressed') === 'true' ? '' : key));
+      controls.append(b);
+    }
+    panel.append(caption,controls,routes);
+    host.after(panel);
+    change('');
+  }
+
+  const percentages = ['percent-intro','percent-guided','percent-words','percent-solo'];
+  if (page === 'catalog') catalog();
+  if (page === 'home') {
+    one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Например, проценты'));
+    sixths();
+    const topic = one('#procenty');
+    recommendations(topic?.querySelector('.picker-primary'), 'Потренироваться по шагам или проверить себя', percentages, topic);
+    const older = one('.home-school-links nav > span');
+    if (older && entries.has('/courses/')) {
+      const full = node('a','','Учебники 10–11 классов');
+      full.href = '/courses/';
+      older.append(document.createTextNode(' · '),full);
+    }
+  }
+  if (page === 'courses') {
+    byGrade();
+    one('main > h1')?.after(inputBox('Найти учебник или задание','Например, Виленкин 6 или углы'));
+  }
+  if (page === 'basics') {
+    one('#page-title')?.parentElement.querySelector('.lead')?.after(inputBox('Найти упражнение','Например, деление с остатком'));
+    recommendations(one('#course .section-head') || one('#course-title'), 'Новые задачи на проценты', percentages);
+  }
+  if (page === 'percent') {
+    recommendations(one('#practice-title'), 'Выбери задачу', percentages, one('.practice-panel'));
+  }
+  if (page === 'topics' || page === 'teacher' || page === 'vpr') {
+    const area = one(page === 'teacher' ? '.hero-inner' : 'main');
+    const intro = area?.querySelector('h1');
+    if (intro && !area.querySelector('input[type="search"]')) {
+      const prompt = page === 'teacher' ? ['Найти материал для занятия','Рабочий лист по процентам'] :
+        page === 'vpr' ? ['Найти занятие','ВПР 7 класс, базовый уровень'] :
+        ['Найти объяснение или тренажёр','Например, общий знаменатель'];
+      intro.after(inputBox(...prompt));
+    }
+  }
+})();

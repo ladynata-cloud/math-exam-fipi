@@ -9,6 +9,78 @@
   // Reviewed public destinations, not a conversation store or a model prompt.
   // Keep URLs literal: neither a query nor the current path may create a link.
   var rows = [
+    // Public lessons only. The two self-contained /learning/ HTML pages do
+    // not sign a pupil in or read assignments. Their URLs are literal.
+    ['percent-intro', 'Просто проценты с нуля · 20 заданий', '/trainers/prosto-procenty-6.html', 'Основы', ['проценты', 'процент от числа', 'шоколадка', 'конфеты'], {grades:[6]}],
+    ['percent-guided', 'Проценты через пропорцию · 6 задач по шагам', '/learning/grade6-percent-proportions/index.html', 'Основы', ['проценты', 'по шагам', 'таблица', 'пропорция'], {grades:[6]}],
+    ['percent-words', 'Составить пропорцию по условию · 16 задач', '/trainers/percent-proportion-word-problems-6.html', 'Основы', ['проценты', 'текстовые задачи', 'крайние и средние члены'], {grades:[6]}],
+    ['percent-solo', 'Проверить себя · 9 задач на проценты', '/learning/grade6-percent-proportions/practice.html', 'Основы', ['проценты', 'самостоятельно', 'пропорция'], {grades:[6]}],
+    ['percent-route', 'От долей к пропорциям · 6 класс', '/trainers/proportions-percent-route-6.html', 'Основы', ['проценты', 'отношения', 'пропорции', 'распределение'], {grades:[6]}],
+    ['percent-compare', 'Часть, целое или процент · 5–6 классы', '/trainers/percent-part-whole-trainer.html', 'Основы', ['процент', 'выбрать правило', 'часть и целое'], {grades:[5,6]}],
+    ['percent-part', 'Найти процент от числа', '/trainers/oge-basics/percentages/percent-of-number-and-whole.html?start=part', 'Основы', ['процент от числа', 'найти часть']],
+    ['percent-pick', 'Определить, что спрашивают в задаче', '/trainers/oge-basics/percentages/percent-choose-question.html', 'Основы', ['проценты', 'запутался в условии']],
+    ['percent-change', 'Увеличение и уменьшение на процент', '/trainers/oge-basics/percentages/percent-change.html', 'Основы', ['скидки', 'наценка', 'цена', 'изменение на процент']],
+    ['percent-discount', 'Скидка и новая цена · закрасить клетки', '/topics/procenty/', 'Основы', ['скидка', 'новая цена', 'квадрат из ста клеток']],
+    ['percent-oge', 'ОГЭ · проценты в таблицах', '/trainers/oge-1-5-trainers/percent-table-trainer.html', 'ОГЭ', ['проценты', 'таблица', 'практические задачи']],
+    ['percent-vilenkin', 'Виленкин · 8 задач на проценты', '/trainers/vilenkin6-percent/', 'Учебники', ['виленкин', 'проценты', 'доска'], {grades:[6]}],
+    ['ratios-vilenkin', 'Виленкин · отношения и пропорции', '/trainers/vilenkin6-proportion/', 'Учебники', ['виленкин', 'отношения', 'масштаб'], {grades:[6]}],
+    ['percent-peterson', 'Петерсон · задачи на проценты', '/school/peterson6/topics/zadachi-na-procenty/', 'Учебники', ['петерсон', 'проценты', 'полоска'], {grades:[6]}],
+    ['proportion-step', 'Пропорция по шагам', '/trainers/oge-basics/percentages/proportion.html', 'Основы', ['пропорция', 'прямая зависимость']],
+    ['arzhenikov-map', 'Город маленьких дел · карта занятий', '/trainers/oge-basics/multiplication-division/arzhenikov-map.html', 'Арифметика', ['аржеников', 'город маленьких дел', 'карта']],
+    ['arzhenikov', 'Метод Арженикова · 82 урока', '/topics/metod-arzhenikova/', 'Арифметика', ['аржеников', 'арифметика с нуля']],
+    ['fraction-studio', 'Мастерская дробей · половина и треть', '/foundations/fraction-studio.html', 'Основы', ['доли', 'лента', 'сложение дробей']],
+    ['negative-steps', 'Сложение и вычитание отрицательных чисел', '/trainers/oge-basics/negative-add-subtract.html', 'Основы', ['отрицательные числа', 'минус']],
+    ['motion', 'Скорость, время и расстояние', '/trainers/motion-grade6/', 'Основы', ['задачи на движение', 'скорость', 'путь', 'время'], {grades:[6]}],
+    ['motion-river', 'Движение по реке · скорость течения', '/trainers/motion-grade6/river-lab.html', 'Основы', ['скорость', 'лодка', 'против течения'], {grades:[6]}],
+    ['like-terms', 'Фабрика подобных слагаемых', '/trainers/like-terms-factory.html', 'Алгебра', ['приведение подобных слагаемых', 'коэффициент']],
+    ['like-terms-train', 'Приводить подобные слагаемые', '/trainers/like-terms-trainer.html', 'Алгебра', ['подобные слагаемые', 'упростить выражение']],
+    ['linear-lab', 'Линейные уравнения · опыты с весами', '/equations/linear-pilot/', 'Алгебра', ['линейные уравнения', 'весы']],
+    ['discriminant', 'Дискриминант и корни квадратного уравнения', '/school/makarychev8/topics/diskriminant-korni/', 'Алгебра', ['макарычев', 'квадратное уравнение', 'дискриминант'], {grades:[8]}],
+    ["atlas-parallelogram","Параллелограмм и его свойства","/geometry-course/atlas/parallelogram.html","Геометрия",[]],
+    ["atlas-area-parallelogram","Площадь параллелограмма","/geometry-course/atlas/area-parallelogram.html","Геометрия",[]],
+    ["atlas-trapezoid","Трапеция, основания и средняя линия","/geometry-course/atlas/trapezoid.html","Геометрия",[]],
+    ["atlas-area-trapezoid","Площадь трапеции","/geometry-course/atlas/area-trapezoid.html","Геометрия",[]],
+    ["equation-brackets","Скобки и подобные слагаемые","/equations/#brackets","Алгебра",[]],
+    ["equation-both","Неизвестное в обеих частях уравнения","/equations/#both","Алгебра",[]],
+    ["equation-fractions","Уравнения с дробными коэффициентами","/equations/#fractions","Алгебра",[]],
+    ["equation-identity","Сколько корней у линейного уравнения","/equations/#identity","Алгебра",[]],
+    ["equation-rational","Дробные уравнения и запретные значения","/equations/#rational","Алгебра",[]],
+    ["equation-quadratic","Квадратные уравнения","/equations/#quadratic","Алгебра",[]],
+    ["first-point","Точка на прямой и на отрезке · занятие без входа","/grade7/geometry-rebuild/#lesson-grade7-r-point-membership","Геометрия",[]],
+    ["atlas-area-triangle","Площадь треугольника","/geometry-course/atlas/area-triangle.html","Геометрия",[]],
+    ["atlas-right-triangle","Прямоугольный треугольник","/geometry-course/atlas/right-triangle.html","Геометрия",[]],
+    ["vieta","Теорема Виета · Макарычев, 8 класс","/school/makarychev8/#lesson/p23","Алгебра",[]],
+    ['fraction-domain', 'Сокращение алгебраических дробей и ОДЗ', '/school/makarychev8/topics/sokrashchenie-drobei-odz/', 'Алгебра', ['одз', 'область допустимых значений', 'алгебраические дроби'], {grades:[8]}],
+    ['linear-inequality', 'Линейные неравенства по шагам', '/trainers/linear-inequalities-stepwise.html', 'Алгебра', ['линейные неравенства', 'знак неравенства']],
+    ['quadratic-inequality', 'Квадратные неравенства · парабола и промежутки', '/trainers/quadratic-inequalities-visual.html', 'Алгебра', ['квадратные неравенства', 'парабола']],
+    ['square-roots', 'Квадратные корни с нуля · 8 класс', '/trainers/grade8-square-roots.html', 'Алгебра', ['квадратный корень', 'извлечение корня'], {grades:[8]}],
+    ['squares', 'Таблица квадратов и пифагоровы тройки', '/trainers/grade8-roots-pythagoras.html', 'Алгебра', ['таблица квадратов', 'свойства корней', 'пифагоровы тройки'], {grades:[8]}],
+    ['muravin', 'Муравин · алгебра 7 класса', '/trainers/muravin7/', 'Учебники', ['муравин', 'первое полугодие'], {grades:[7]}],
+    ['nelin', 'Нелин и Лазарев · алгебра 10–11 классов', '/school/nelin/', 'Учебники', ['нелин', 'лазарев'], {grades:[10,11]}],
+    ['statistics', 'Вероятность и статистика · Тюрин', '/trainers/tyurin-statistics/', 'Учебники', ['тюрин', 'статистика', 'таблицы', 'диаграммы', 'регрессия']],
+    ['random-variable', 'Случайная величина и её распределение', '/trainers/tyurin-statistics/discrete-lab.html', 'Вероятность', ['случайная величина', 'исходы', 'распределение']],
+    ['geometry-first', 'Первые задачи по геометрии · Атанасян', '/geometry-course/first-steps/', 'Геометрия', ['атанасян', 'начало геометрии', 'построения']],
+    ['triangle-sum', 'Сумма углов треугольника', '/geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html', 'Геометрия', ['сумма углов треугольника']],
+    ['triangle-isosceles', 'Равнобедренный треугольник', '/geometry-course/trainers/ch2-p2-t2-isosceles-intro.html', 'Геометрия', ['равнобедренный треугольник', 'боковые стороны']],
+    ['transversal', 'Восемь углов при секущей', '/geometry-course/trainers/ch3-p1-t2-eight-angles.html', 'Геометрия', ['накрест лежащие', 'односторонние', 'соответственные углы']],
+    ['sections', 'Сечения с нуля · куб, призма и пирамида', '/stereo-course/sections/', 'Геометрия', ['сечения', 'стереометрия', 'построение']],
+    ['cube-section', 'Почему сечение куба бывает шестиугольником', '/topics/sechenie-kuba/', 'Геометрия', ['куб', 'сечение куба', 'шестиугольник']],
+    ['college-vectors', 'Колледж · векторы в пространстве', '/trainers/college-vectors/', 'Колледж', ['колледж', 'векторы', 'скалярное произведение', 'смешанное произведение']],
+    ['college-stereo', 'Колледж · стереометрия', '/trainers/college-stereometry/', 'Колледж', ['колледж', 'стереометрия', 'многогранники']],
+    ['college-logs', 'Логарифмы с нуля · 60 задач', '/trainers/college-logarithms/', 'Колледж', ['колледж', 'логарифмы', 'определение', 'свойства']],
+    ['logs', 'Логарифмы и степени по шагам', '/trainers/log-powers/', 'Алгебра', ['логарифмы', 'степени', 'егэ база']],
+    ['logs-base-18', 'Базовый ЕГЭ № 18 · неравенства со степенями и логарифмами', '/ege-baza/inequality-match/powers-logs.html', 'ЕГЭ', ['логарифмы', 'неравенства', 'степени']],
+    ['space-14', 'Стереометрия · векторы и метод координат', '/ege-profil/space-methods/', 'ЕГЭ', ['профиль', 'стереометрия', 'пространство', 'егэ 14']],
+    ['numbers-19', 'Профильный ЕГЭ № 19 · числа и их свойства', '/ege-profil/trainers/numbers-t19.html', 'ЕГЭ', ['делимость', 'числа и их свойства', 'егэ 19']],
+    ['parameters-18', 'Профильный ЕГЭ № 18 · параметр на графике', '/ege-profil/trainers/parameters-t18.html', 'ЕГЭ', ['параметр', 'профильный егэ 18']],
+    ['graph-lab', 'Линейная функция · изменить график', '/trainers/discovery-workshop.html?topic=graph&start=practice', 'Алгебра', ['график прямой', 'коэффициент наклона', 'линейная функция']],
+    ['derivative-lab', 'Производная · от секущей к касательной', '/trainers/discovery-workshop.html?topic=derivative&start=practice', 'Алгебра', ['производная', 'касательная', 'наклон']],
+    ['probability-lab', 'Опыты с вероятностью', '/trainers/discovery-workshop.html?topic=probability&start=practice', 'Вероятность', ['вероятность', 'опыт', 'частота']],
+    ['merzlyak8-algebra', 'Мерзляк · алгебра 8 класса, 2022', '/trainers/merzlyak8-2022/', 'Учебники', ['мерзляк', 'алгебра', 'парабола', 'гипербола'], {grades:[8]}],
+    ['merzlyak9-algebra', 'Мерзляк · алгебра 9 класса, 2014', '/trainers/merzlyak9-2014/', 'Учебники', ['мерзляк', 'алгебра', 'неравенства'], {grades:[9]}],
+    ['makarychev9-2017', 'Макарычев · алгебра 9 класса, 2017', '/trainers/makarychev9-2017/', 'Учебники', ['макарычев', 'алгебра', 'графики', 'практикумы'], {grades:[9]}],
+    ['percent-oge-course', 'ОГЭ · проценты и пропорции', '/oge/#oge-percent', 'ОГЭ', ['огэ', 'проценты', 'процент от числа']],
+    ['percent-base-15', 'Базовый ЕГЭ № 15 · проценты', '/ege-baza/#task?pos=15', 'ЕГЭ', ['егэ база', 'проценты', 'процент от числа']],
     ["vpr", "ВПР по математике: выбрать класс и уровень", "/vpr/", "ВПР", ["впр", "подготовка", "проверочная работа"], {"grades": [5, 6, 7, 8, 10], "exam": "ВПР"}],
     ["vpr-g5", "ВПР: 5 класс", "/trainers/vpr-math/index.html?route=g5", "ВПР", ["впр", "5 класс", "по шагам"], {"grades": [5], "exam": "ВПР"}],
     ["vpr-g6", "ВПР: 6 класс", "/trainers/vpr-math/index.html?route=g6", "ВПР", ["впр", "6 класс", "по шагам"], {"grades": [6], "exam": "ВПР"}],
@@ -209,7 +281,163 @@
     ['ichenskaya', 'Иченская: самостоятельные и контрольные работы 7 класса', '/geometry-course/ichenskaya-7-works/', 'Учебники', ['иченская', 'геометрия 7', 'самостоятельные', 'контрольные']],
     ['stereo-textbook', 'Атанасян 10–11: занятия по учебнику', '/stereo-course/textbook/', 'Учебники', ['атанасян 10', 'атанасян 11', 'учебник', 'стереометрия']],
     ['similarity', 'Признаки подобия треугольников', '/geometry-course/atlas/similarity-signs.html', 'Геометрия', ['подобие треугольников']],
-    ['pythagoras', 'Теорема Пифагора', '/geometry-course/atlas/pythagoras.html', 'Геометрия', ['теорема пифагора', 'катет', 'гипотенуза']]
+    ['pythagoras', 'Теорема Пифагора', '/geometry-course/atlas/pythagoras.html', 'Геометрия', ['теорема пифагора', 'катет', 'гипотенуза']],
+    // BEGIN public lesson index
+    ["catalog-courses-vilenkin-5","Математика по Виленкину, 5 класс — курс по двум частям","/courses/vilenkin-5/","Учебники",[]],
+    ["catalog-courses-vilenkin-6","Математика по Виленкину, 6 класс — курс по двум частям","/courses/vilenkin-6/","Учебники",[]],
+    ["catalog-geometry-course-trainers-ch1-p3-t2-fold-imprint","Перегибание и отпечаток · лаборатория приёма","/geometry-course/trainers/ch1-p3-t2-fold-imprint.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch1-p6-t2-angle-problems","Задачи на смежные и вертикальные углы · генератор","/geometry-course/trainers/ch1-p6-t2-angle-problems.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch1-p6-t3-two-perpendiculars","Два перпендикуляра к одной прямой · перегибание и доказательство от противного","/geometry-course/trainers/ch1-p6-t3-two-perpendiculars.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-constr-angle-bisector","Биссектриса угла — циркуль и линейка","/geometry-course/trainers/ch2-constr-angle-bisector.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-constr-copy-angle","Угол, равный данному — циркуль и линейка","/geometry-course/trainers/ch2-constr-copy-angle.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-constr-perp-bisector","Серединный перпендикуляр — циркуль и линейка","/geometry-course/trainers/ch2-constr-perp-bisector.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-constr-perpendicular-point","Перпендикуляр к прямой через точку — циркуль и линейка","/geometry-course/trainers/ch2-constr-perpendicular-point.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p1-t1-overlay-equality","Что значит — равные фигуры? · Наложение","/geometry-course/trainers/ch2-p1-t1-overlay-equality.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p1-t2-overlay-sas","Наложи треугольник · путь к первому признаку","/geometry-course/trainers/ch2-p1-t2-overlay-sas.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p1-t4-find-equal","Первый признак равенства треугольников: задачи по чертежу","/geometry-course/trainers/ch2-p1-t4-find-equal.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p1-t5-quiz","Зачёт по параграфу · первый признак равенства треугольников","/geometry-course/trainers/ch2-p1-t5-quiz.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p2-t1-perp-fold","Перпендикуляр складыванием · из точки к прямой","/geometry-course/trainers/ch2-p2-t1-perp-fold.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p2-t3-proof-base-angles","Почему равны углы при основании равнобедренного треугольника","/geometry-course/trainers/ch2-p2-t3-proof-base-angles.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p2-t4-three-in-one","Биссектриса, медиана и высота равнобедренного треугольника","/geometry-course/trainers/ch2-p2-t4-three-in-one.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p2-t5-find-equal-iso","Равнобедренный в задачах · найди равные","/geometry-course/trainers/ch2-p2-t5-find-equal-iso.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p2-t6-quiz","Мини-зачёт · медианы, биссектрисы, высоты","/geometry-course/trainers/ch2-p2-t6-quiz.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p3-t0-adjacent-opposite","Прилежащие и противолежащие · опорный словарь","/geometry-course/trainers/ch2-p3-t0-adjacent-opposite.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p3-t1-overlay-asa","Наложи по стороне и двум углам · второй признак","/geometry-course/trainers/ch2-p3-t1-overlay-asa.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p3-t2-proof-asa","Почему точка C не может быть другой · второй признак","/geometry-course/trainers/ch2-p3-t2-proof-asa.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p3-t4-find-equal-asa","Второй признак равенства треугольников: задачи по чертежу","/geometry-course/trainers/ch2-p3-t4-find-equal-asa.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p3-t5-quiz","Второй признак равенства треугольников · самопроверка","/geometry-course/trainers/ch2-p3-t5-quiz.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p4-t0-rigidity","Почему хватает трёх сторон · жёсткость треугольника","/geometry-course/trainers/ch2-p4-t0-rigidity.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p4-t1-overlay-sss","Наложи по трём сторонам · третий признак","/geometry-course/trainers/ch2-p4-t1-overlay-sss.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p4-t2-proof-sss","Доказательство третьего признака · конструктор","/geometry-course/trainers/ch2-p4-t2-proof-sss.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p4-t4-find-equal-sss","Найди равные по трём сторонам · задачи по чертежу","/geometry-course/trainers/ch2-p4-t4-find-equal-sss.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch2-p4-t5-quiz","Третий признак равенства треугольников · самопроверка","/geometry-course/trainers/ch2-p4-t5-quiz.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p1-t1-crossing-parallel","Пересекающиеся и параллельные прямые","/geometry-course/trainers/ch3-p1-t1-crossing-parallel.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p1-t4-proof-sign","Признак параллельности прямых · доказательство","/geometry-course/trainers/ch3-p1-t4-proof-sign.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p1-t5-two-more-signs","Ещё два признака параллельности прямых","/geometry-course/trainers/ch3-p1-t5-two-more-signs.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p1-t6-practical","Параллельные прямые · угольник и линейка","/geometry-course/trainers/ch3-p1-t6-practical.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p1-t7-find-equal","Докажи параллельность прямых по углам","/geometry-course/trainers/ch3-p1-t7-find-equal.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p2-t1-parallel-axiom","Через точку — одна параллель","/geometry-course/trainers/ch3-p2-t1-parallel-axiom.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p2-t4-property-alt-angles","Свойство 1: накрест лежащие углы","/geometry-course/trainers/ch3-p2-t4-property-alt-angles.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p2-t5-properties-2-3","Свойства 2 и 3: соответственные и односторонние","/geometry-course/trainers/ch3-p2-t5-properties-2-3.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch3-p2-t6-direct-converse","Прямая и обратная теорема","/geometry-course/trainers/ch3-p2-t6-direct-converse.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p1-t2-proof-angle-sum","Почему сумма углов треугольника равна 180°","/geometry-course/trainers/ch4-p1-t2-proof-angle-sum.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p1-t3-exterior-angle","Внешний угол треугольника","/geometry-course/trainers/ch4-p1-t3-exterior-angle.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p1-t4-triangle-types","Виды треугольников","/geometry-course/trainers/ch4-p1-t4-triangle-types.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p1-t5-find-angles","Найти углы треугольника","/geometry-course/trainers/ch4-p1-t5-find-angles.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p1-t6-quiz","Сумма углов треугольника · самопроверка","/geometry-course/trainers/ch4-p1-t6-quiz.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p2-t1-side-angle-lab","Сторона ↔ угол","/geometry-course/trainers/ch4-p2-t1-side-angle-lab.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p2-t2-proof-side-angle","Против большей стороны — больший угол","/geometry-course/trainers/ch4-p2-t2-proof-side-angle.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p2-t3-converse-iso","Против большего угла — большая сторона","/geometry-course/trainers/ch4-p2-t3-converse-iso.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p2-t4-hypotenuse-leg","Гипотенуза больше катета","/geometry-course/trainers/ch4-p2-t4-hypotenuse-leg.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p2-t5-triangle-inequality","Неравенство треугольника","/geometry-course/trainers/ch4-p2-t5-triangle-inequality.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p2-t6-prove-inequality","Неравенство треугольника — доказательство","/geometry-course/trainers/ch4-p2-t6-prove-inequality.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p2-t7-triangle-generator","Неравенство треугольника — генератор","/geometry-course/trainers/ch4-p2-t7-triangle-generator.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p2-t8-quiz","Стороны и углы треугольника · самопроверка","/geometry-course/trainers/ch4-p2-t8-quiz.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t1-two-acute-angles","Два острых угла прямоугольного треугольника","/geometry-course/trainers/ch4-p3-t1-two-acute-angles.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t2-leg-against-30","Катет против угла в 30°","/geometry-course/trainers/ch4-p3-t2-leg-against-30.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t3-half-means-30","Половина гипотенузы — значит 30°","/geometry-course/trainers/ch4-p3-t3-half-means-30.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t4-median-to-hypotenuse","Медиана к гипотенузе","/geometry-course/trainers/ch4-p3-t4-median-to-hypotenuse.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t5-median-converse","Как узнать прямоугольный треугольник по медиане","/geometry-course/trainers/ch4-p3-t5-median-converse.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t6-which-sign","Признаки равенства прямоугольных треугольников","/geometry-course/trainers/ch4-p3-t6-which-sign.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t7-hyp-leg-congruence","Признак по гипотенузе и катету (HL)","/geometry-course/trainers/ch4-p3-t7-hyp-leg-congruence.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t8-generator","Расчёты в прямоугольном треугольнике — генератор §3","/geometry-course/trainers/ch4-p3-t8-generator.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p3-t9-quiz","Зачёт по §3 — прямоугольный треугольник","/geometry-course/trainers/ch4-p3-t9-quiz.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p4-t1-distance-point-line","Расстояние от точки до прямой","/geometry-course/trainers/ch4-p4-t1-distance-point-line.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p4-t2-distance-parallels","Расстояние между параллельными","/geometry-course/trainers/ch4-p4-t2-distance-parallels.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p4-t3-construct-sss","Построение треугольника по трём сторонам","/geometry-course/trainers/ch4-p4-t3-construct-sss.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-geometry-course-trainers-ch4-p4-t4-construct-two-sides-angle","Треугольник по двум сторонам и углу","/geometry-course/trainers/ch4-p4-t4-construct-two-sides-angle.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-school-m9-exercises","Макарычев 9 · Задачи по номерам","/school/m9-exercises/","Учебники",[]],
+    ["catalog-school-makarychev8-topics-koren-iz-kvadrata","Корень из квадрата: почему нужен модуль — Макарычев, 8 класс","/school/makarychev8/topics/koren-iz-kvadrata/","Учебники",[]],
+    ["catalog-school-peterson6-textbook","Петерсон, 6 класс, часть 1 — задачи и решения по шагам","/school/peterson6/textbook/","Учебники",[]],
+    ["catalog-school-peterson6-topics-droby-i-desyatichnye","Обыкновенные и десятичные дроби — Петерсон, 6 класс","/school/peterson6/topics/droby-i-desyatichnye/","Учебники",[]],
+    ["catalog-school-peterson6-topics-dvizhenie-po-reke","Задачи на движение по реке — Петерсон, 6 класс","/school/peterson6/topics/dvizhenie-po-reke/","Учебники",[]],
+    ["catalog-stereo-course-literacy","Стереометрическая грамота и сечения · Атанасян 10–11","/stereo-course/literacy/","Практика",[]],
+    ["catalog-topics-delenie-ugolkom","Деление столбиком (уголком) — три примера по шагам","/topics/delenie-ugolkom/","Разбор",[]],
+    ["catalog-topics-lineynye-uravneniya","Линейные уравнения — найди x на весах","/topics/lineynye-uravneniya/","Разбор",[]],
+    ["catalog-trainers-arifmetika","Арифметика 1–5 класс — тренажёр","/trainers/arifmetika.html","Практика",[]],
+    ["catalog-trainers-credit-differential-payment-trainer","Дифференцированные платежи — табличный тренажёр","/trainers/credit-differential-payment-trainer.html","Практика",[]],
+    ["catalog-trainers-desyatichnye-drobi-level-1","Действия с десятичными дробями: 12 заданий","/trainers/desyatichnye-drobi-level-1.html","Практика",[]],
+    ["catalog-trainers-drobi-oge-trainer","Дроби · тренажёр ОГЭ · задание 6","/trainers/drobi-oge-trainer.html","Практика",[]],
+    ["catalog-trainers-ege-baza-data-course","Данные, графики и логика · Базовый ЕГЭ","/trainers/ege-baza/data-course/","Практика",[]],
+    ["catalog-trainers-ege-methods","ЕГЭ · метод оценки и примера","/trainers/ege-methods.html","Практика",[]],
+    ["catalog-trainers-ege-profile-inequalities","Неравенства второй части · ЕГЭ профиль","/trainers/ege-profile/inequalities/","Практика",[]],
+    ["catalog-trainers-ege-profile-inequalities-lesson","Неравенства — решаем вместе по шагам","/trainers/ege-profile/inequalities/lesson.html","Практика",[]],
+    ["catalog-trainers-ege-profile-log-inequalities-lesson","Один логарифм — решаем вместе по шагам","/trainers/ege-profile/log-inequalities/lesson.html","Практика",[]],
+    ["catalog-trainers-ege-profile-log-inequalities-nested","Два логарифма — подробный разбор по шагам","/trainers/ege-profile/log-inequalities/nested.html","Практика",[]],
+    ["catalog-trainers-ege-profile-yashchenko-lines-1-2","Задания 1 и 2 · 36 вариантов Ященко","/trainers/ege-profile/yashchenko-lines-1-2.html","Практика",[]],
+    ["catalog-trainers-equations-builder","Собери решение уравнения","/trainers/equations-builder.html","Практика",[]],
+    ["catalog-trainers-finance-nonstandard-trainer","Финансовая математика: нестандартные схемы","/trainers/finance-nonstandard-trainer.html","Практика",[]],
+    ["catalog-trainers-geometry-7-control-work","Углы и треугольники · контрольная по геометрии 7 класса","/trainers/geometry-7/control-work.html","Практика",[]],
+    ["catalog-trainers-geometry-area-repair","Площади фигур — работа над ошибками","/trainers/geometry-area-repair.html","Практика",[]],
+    ["catalog-trainers-inequalities-number-line-reader","Неравенства: читаем числовую прямую","/trainers/inequalities-number-line-reader.html","Практика",[]],
+    ["catalog-trainers-inequalities-number-line","Элементарные неравенства на числовой прямой","/trainers/inequalities-number-line.html","Практика",[]],
+    ["catalog-trainers-inequalities-workshop-ege18","Неравенства · пошаговая мастерская","/trainers/inequalities-workshop-ege18.html","Практика",[]],
+    ["catalog-trainers-like-terms-lab","Лаборатория подобных слагаемых","/trainers/like-terms-lab.html","Практика",[]],
+    ["catalog-trainers-linear-inequalities-basic","Линейные неравенства: переносы и знак","/trainers/linear-inequalities-basic.html","Практика",[]],
+    ["catalog-trainers-long-division-claude","Деление уголком · дополнительная тренировка","/trainers/long-division-claude.html","Практика",[]],
+    ["catalog-trainers-negative-numbers","Отрицательные числа — тренажёр","/trainers/negative-numbers.html","Практика",[]],
+    ["catalog-trainers-oge-1-5-trainers-practice-1-5-map","ОГЭ, задания 1–5: практические задачи и диагностика","/trainers/oge-1-5-trainers/practice-1-5-map.html","Практика",[]],
+    ["catalog-trainers-oge-2027-analogue-1","Авторский аналог демоверсии ОГЭ-2027 по математике. Вариант 1","/trainers/oge-2027-analogue-1.html","Практика",[]],
+    ["catalog-trainers-oge-basics-multiplication-division","Умножение и деление: одна семья действий","/trainers/oge-basics/multiplication-division.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-arithmetic-foundations","Сложение и вычитание по шагам","/trainers/oge-basics/multiplication-division/arithmetic-foundations.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-column-multiplication-one-digit","Умножение столбиком на одну цифру — по разрядам","/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-column-multiplication-two-digit","Умножение столбиком на двузначное число — два произведения","/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-append-zeros","Продолжаем после запятой · Деление уголком","/trainers/oge-basics/multiplication-division/course-append-zeros.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-bring-digit","Переносим следующую цифру · Деление уголком","/trainers/oge-basics/multiplication-division/course-bring-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-four-by-one","Четыре цифры умножаем на одну · Умножение","/trainers/oge-basics/multiplication-division/course-column-four-by-one.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-mixed","Разные столбики вперемешку · Умножение","/trainers/oge-basics/multiplication-division/course-column-mixed.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-one-digit","Умножаем столбиком на одну цифру · Умножение","/trainers/oge-basics/multiplication-division/course-column-one-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-three-by-one","Три цифры умножаем на одну · Умножение","/trainers/oge-basics/multiplication-division/course-column-three-by-one.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-three-by-three","Три цифры умножаем на три · Умножение","/trainers/oge-basics/multiplication-division/course-column-three-by-three.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-three-by-two","Три цифры умножаем на две · Умножение","/trainers/oge-basics/multiplication-division/course-column-three-by-two.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-two-by-three","Две цифры умножаем на три · Умножение","/trainers/oge-basics/multiplication-division/course-column-two-by-three.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-two-digit","Умножаем столбиком на число из двух цифр · Умножение","/trainers/oge-basics/multiplication-division/course-column-two-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-column-zeros","Нули внутри и в конце чисел · Умножение","/trainers/oge-basics/multiplication-division/course-column-zeros.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-decimal-divisor","Убираем запятую справа · Деление уголком","/trainers/oge-basics/multiplication-division/course-decimal-divisor.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-decimal-natural","Запятая в ответе · Деление уголком","/trainers/oge-basics/multiplication-division/course-decimal-natural.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-estimate","Округляем и прикидываем · Деление уголком","/trainers/oge-basics/multiplication-division/course-estimate.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-first-part","С каких цифр начать · Деление уголком","/trainers/oge-basics/multiplication-division/course-first-part.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-independent-check","Делим самостоятельно · Деление уголком","/trainers/oge-basics/multiplication-division/course-independent-check.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-mixed-guided","Три вида деления по шагам · Деление уголком","/trainers/oge-basics/multiplication-division/course-mixed-guided.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-multiply-bridge","Умножение помогает делить · Умножение","/trainers/oge-basics/multiplication-division/course-multiply-bridge.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-multiply-two-digit","Умножаем на число из двух цифр · Умножение","/trainers/oge-basics/multiplication-division/course-multiply-two-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-remainder","Что осталось после деления · Деление уголком","/trainers/oge-basics/multiplication-division/course-remainder.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-simple-check","Проверяем себя: простое деление · Деление уголком","/trainers/oge-basics/multiplication-division/course-simple-check.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-subtract","Вычитаем по порядку · Деление уголком","/trainers/oge-basics/multiplication-division/course-subtract.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-whole-simple","Собираем всё деление · Деление уголком","/trainers/oge-basics/multiplication-division/course-whole-simple.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-whole-two-digit","Делим на число из двух цифр · Деление уголком","/trainers/oge-basics/multiplication-division/course-whole-two-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-course-zeros","Не пропускаем ноль · Деление уголком","/trainers/oge-basics/multiplication-division/course-zeros.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-decimal-division-natural","Десятичная дробь ÷ натуральное число","/trainers/oge-basics/multiplication-division/decimal-division-natural.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-division-append-zeros","Деление не нацело: дописываем нули","/trainers/oge-basics/multiplication-division/division-append-zeros.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-division-checkpoint","Деление столбиком — 8 примеров для самопроверки","/trainers/oge-basics/multiplication-division/division-checkpoint.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-division-course","Четыре линейки арифметики","/trainers/oge-basics/multiplication-division/division-course.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-division-path","Деление столбиком (уголком) с нуля — тренажёры","/trainers/oge-basics/multiplication-division/division-path.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-division-with-remainder","Деление с остатком: частное, остаток и проверка","/trainers/oge-basics/multiplication-division/division-with-remainder.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-long-division-mixed-checkpoint","Смешанная проверка: деление уголком","/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-long-division-one-digit","Деление уголком на одну цифру — пошагово","/trainers/oge-basics/multiplication-division/long-division-one-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-long-division-quotient-digit","Цифра частного и линейка кратных","/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-long-division-two-digit","Деление уголком на двузначный делитель","/trainers/oge-basics/multiplication-division/long-division-two-digit.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-long-division-with-remainder","Деление уголком с остатком","/trainers/oge-basics/multiplication-division/long-division-with-remainder.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-long-division-zero-in-quotient","Нули в частном — не теряем разряд","/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-multiplication-ladder","Таблица умножения: лесенка одной таблицы","/trainers/oge-basics/multiplication-division/multiplication-ladder.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-multiplication-meaning","Умножение: смысл, группы и прямоугольные ряды","/trainers/oge-basics/multiplication-division/multiplication-meaning.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-quotient-estimate","Деление: округляем и прикидываем","/trainers/oge-basics/multiplication-division/quotient-estimate.html","Основы",[]],
+    ["catalog-trainers-oge-basics-multiplication-division-tabular-division","Табличное деление: умножение наоборот","/trainers/oge-basics/multiplication-division/tabular-division.html","Основы",[]],
+    ["catalog-trainers-oge-basics-percentages-percent-final-checkpoint","Итоговая проверка по процентам · Математический ликбез","/trainers/oge-basics/percentages/percent-final-checkpoint.html","Основы",[]],
+    ["catalog-trainers-oge-basics-percentages-percent-meaning","100%, 1% и доля · Математический ликбез","/trainers/oge-basics/percentages/percent-meaning.html","Основы",[]],
+    ["catalog-trainers-oge-written-practice","Геометрические доказательства · Письменная мастерская","/trainers/oge-written-practice.html","Практика",[]],
+    ["catalog-trainers-peterson6-workshop","Тренажёры по первой части Петерсон, 6 класс, часть 1","/trainers/peterson6-workshop/","Практика",[]],
+    ["catalog-trainers-practice-topics","Практика по темам — счёт, уравнения, геометрия, ОГЭ и ЕГЭ","/trainers/practice-topics/","Практика",[]],
+    ["catalog-trainers-quadratic-inequalities-lab","Квадратные неравенства — парабола и интервалы","/trainers/quadratic-inequalities-lab.html","Практика",[]],
+    ["catalog-trainers-recursion-ladder-paths","Рекурсивная лестница и дерево путей","/trainers/recursion_ladder_paths.html","Информатика",[]],
+    ["catalog-trainers-school-workshop-check","Итоговая работа по математике · 5–11 классы","/trainers/school-workshop-check/","Практика",[]],
+    ["catalog-trainers-task14-progressions-trainer","ОГЭ №14 — прогрессии (пошаговый тренажёр)","/trainers/task14-progressions-trainer.html","Практика",[]],
+    ["catalog-trainers-turing-trainer-modular-v3","Машина Тьюринга · модули","/trainers/turing-trainer-modular-v3.html","Информатика",[]],
+    ["catalog-trainers-turing-trainer-universal","Машина Тьюринга · универсальный тренажёр","/trainers/turing-trainer-universal.html","Информатика",[]],
+    ["catalog-trainers-turing-trainer-upgrade","Машина Тьюринга · дополнительные задачи","/trainers/turing-trainer-upgrade.html","Информатика",[]],
+    ["catalog-trainers-tyurin-statistics-sum-dependence-lab","Ожидание и дисперсия суммы","/trainers/tyurin-statistics/sum-dependence-lab.html","Практика",[]],
+    ["catalog-trainers-who-is-stronger","Сравнить модули чисел","/trainers/who-is-stronger.html","Практика",[]],
+    // END public lesson index
   ];
   var catalogue = Object.freeze(rows.map(function (r) {
     return Object.freeze(Object.assign({}, r[5] || {}, { id: r[0], title: r[1], url: r[2], category: r[3], tags: Object.freeze(r[4].slice()) }));
@@ -220,6 +448,7 @@
   function normalize(value) {
     // NFKC turns the Russian number sign into "No"; preserve its meaning first.
     return value.replace(/№/g, ' номер ').normalize('NFKC').toLowerCase().replace(/ё/g, 'е')
+      .replace(/(^|[^0-9])([5-9]|1[01])\s*кл\.?(?=$|[^а-яa-z])/g, '$1$2 класс')
       .replace(/(^|[^а-яa-z])([ое])ге(?=$|[^а-яa-z])/g, '$1$2гэ')
       .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, ' ')
       .replace(/\s+/g, ' ').trim();
@@ -257,8 +486,8 @@
       [choice('Геометрия ОГЭ'), choice('ОГЭ: задание 6'), choice('ОГЭ: задание 19')]);
     if (context === 'ege-base' || context === 'ege-profile') return result('welcome', 'Помогу выбрать раздел подготовки к ЕГЭ или повторить нужную основу. Напишите тему и уровень экзамена.', [context, 'foundations'], null,
       [choice('ЕГЭ база'), choice('ЕГЭ профиль'), choice('Потренировать вычисления')]);
-    return result('welcome', 'Помогу найти тему, тренажёр или учебник. Что хотите потренировать?', ['trainers', 'courses'], null,
-      [choice('Дроби'), choice('Геометрия'), choice('Курсы по учебникам')]);
+    return result('welcome', 'Напишите тему или опишите, где застряли. Класс можно добавить, если он важен.', ['trainers', 'courses'], null,
+      [choice('Проценты'), choice('Дроби'), choice('Геометрия')]);
   }
   function looksPrivate(text) {
     if (/[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(text)) return true;
@@ -288,7 +517,7 @@
     while ((match = pattern.exec(text))) {
       // In “задачи 6 класса” the number describes the grade. Explicit
       // “номер/№” remains an exercise marker, including before a class label.
-      if (/^задач/.test(match[0]) && /^\s*(?:[-–]?\s*(?:й|я|м|го|ом|ого)\s*)?класс/.test(text.slice(pattern.lastIndex))) continue;
+      if (/^(?:задач|упражнени|задани)/.test(match[0]) && /^\s*(?:%|процент|(?:[-–]?\s*(?:й|я|м|го|ом|ого)\s*)?класс)/.test(text.slice(pattern.lastIndex))) continue;
       add(match[1]);
       // A list or range can omit the repeated task marker: "№6, 13 и 19".
       // Only consume adjacent list items, never numbers from the task itself.
@@ -327,6 +556,8 @@
       /(?:моя|мою|мое|мои)\s+(?:домашн[а-я]*\s+(?:работ|задан)|упражнен[а-я]*\s+от\s+(?:учител|преподавател))/.test(request);
   }
   function accessIntent(text) {
+    // "без входа" describes a public exercise, not a request for an account.
+    if (!/мо[еия]|назначени|задали|личн/.test(text)) text = text.replace(/(?:^|\s)без\s+(?:входа(?:\s+в\s+кабинет)?|кабинета)(?=$|[^а-я])/g, ' ');
     // Match the noun's case forms, without confusing "входная диагностика"
     // with an account problem. These intents never count as learning failure.
     return assignedWork(text) || /кабинет|парол|логин|личн.{0,8}ссыл|авторизац|авторизова|войти|(?:^|[^a-zа-я])pin(?:$|[^a-zа-я])|(?:^|[^а-я])пин(?:[- ]?код)?(?:$|[^а-я])/.test(text)
@@ -355,7 +586,7 @@
     // «Мой репетитор дал задание» and «Я репетитор» do not request a sale.
     return /мини[ -]?групп/.test(text) && /занимат|позанимат|заняти|урок|записа|узнать|покаж|наталь|стоим|цен/.test(text)
       || /(?:заняти[а-я]*|урок[а-я]*)\s+в\s+групп/.test(text) && /у вас|хочу|хотим|есть|можно|ищу|ищем|нуж/.test(text)
-      || /(?:хочу|хотим|ищу|ищем|нуж[а-я]*|есть ли)\s+(?:индивидуальн[а-я]*|пробн[а-я]*)\s+(?:заняти|урок)/.test(text)
+      || /(?:хочу|хотим|ищу|ищем|нуж[а-я]*|есть ли)\s+(?:на\s+)?(?:индивидуальн[а-я]*|пробн[а-я]*)\s+(?:заняти|урок)/.test(text)
       || /^(?:есть|можно)\s+(?:ли\s+)?пробн[а-я]*\s+урок/.test(text)
       || /группов[а-я]*\s+(?:урок|заняти)/.test(text)
       || /(?:хочу|хотим|можно|как)\s+(?:купить|приобрести|оплатить)\s+(?:урок|заняти)/.test(text)
@@ -364,7 +595,7 @@
       || /(?:можно|хочу|хотим|как)\s+(?:у вас\s+)?(?:записаться|заниматься|позаниматься)\s+(?:у вас|к вам|с вами|к наталь|с наталь)/.test(text)
       || /(?:сколько стоит|сколько стоят|цена|стоимость)\s+(?:(?:одно|один|индивидуальн[а-я]*|группов[а-я]*|пробн[а-я]*)\s+)*(?:урок|занят|мини[ -]?групп)/.test(text)
       || /(?:связаться с вами|вам написать)\s+(?:насчет|по поводу|чтобы обсудить|обсудить)\s+(?:урок|заняти)/.test(text)
-      || /(?:нужен|нужна|ищу|связаться|написать|контакты|поговорить|обсудить|занятия с).{0,30}(?:преподавател|учител|наталь|заняти)/.test(text)
+      || !(wantsPercent(text) && !/репетитор|преподавател|учител|наталь|платн|контакт|индивидуальн|групп/.test(text)) && /(?:нужен|нужна|ищу|связаться|написать|контакты|поговорить|обсудить|занятия с).{0,30}(?:преподавател|учител|наталь|заняти)/.test(text)
       || /(?:обсудить занятия|записаться на (?:занятия|урок)|стоимость (?:занятий|уроков)|сколько стоят (?:занятия|уроки)|цена (?:занятий|уроков)|контакты преподавателя)/.test(text)
       || /^(?:контакты|занятия с преподавателем|помощь преподавателя|наталья михайловна)[.!?]*$/.test(text);
   }
@@ -412,24 +643,276 @@
     // Material packs have explicit subject/edition/audience checks below.
     return entry.category !== 'Занятия' && entry.category !== 'Кабинет' && entry.category !== 'Результаты' && entry.category !== 'Материалы';
   }).map(function (entry) {
-    return { entry: entry, title: normalize(entry.title), words: words(entry.title + ' ' + entry.tags.join(' ')) };
+    return { entry: entry, title: normalize(entry.title), titleTerms: words(entry.title), words: words(entry.title + ' ' + entry.tags.join(' ')) };
   });
-  function search(text) {
-    var terms = words(text).filter(function (word) { return word.length >= 3 && !stopWords.test(word) && !/^\d+$/.test(word); });
+  function search(text, category) {
+    var wordsToSkip = /^(?:огэ|егэ|впр|математик[аеуи]|скажи|покажи|покажите|подскажите|найдите|подскажи|дайте|давай|тренажер[а-я]*|бесплатн[а-я]*|интерактивн[а-я]*|напишите|задани[а-я]*|потренир[а-я]*|класс[а-я]*|онлайн|самы[йех]|последни[а-я]*|свеж[а-я]*|новы[а-я]*|актуальн[а-я]*|можно|сейчас|любые|поиск|сайте|есть|все|пройти|хотел|хотела|нам|него|мне|прошу|ищу|пожалуйста|практику|разобрать)$/;
+    var terms = Array.from(new Set(words(text).filter(function (word) {
+      return word.length >= 3 && !stopWords.test(word) && !wordsToSkip.test(word) && !/^\d+$/.test(word);
+    })));
     if (!terms.length) return [];
+    var grade = classNumber(text);
     return searchable.map(function (item, index) {
-      var hits = 0;
+      var entry = item.entry;
+      if (category && entry.category !== category) return null;
+      if (entry.category === 'Колледж' && !/колледж|аттестаци|(?:^|\s)спо(?:$|\s)/.test(text)) return null;
+      if (grade && entry.grades && !entry.grades.includes(grade)) return null;
+      // Topic-specific words and exact title matches beat shared operations.
+      // Keep stems long enough to distinguish e.g. производная / производство.
+      var score = 0, hits = 0;
       terms.forEach(function (term) {
-        var stem = term.length > 5 ? term.slice(0, 5) : term;
-        if (item.words.some(function (word) { return word === term || (term.length > 5 && word.indexOf(stem) === 0); })) hits++;
+        var stem = term.replace(/(?:иями|ого|ему|ыми|ами|ями|ом|ам|ах|ая|ые|ий|ый|ой|их|ых|ов|ев|ие|ии|ую|ия|ию|ей|а|ы|и|е|у|я|ю|ь)$/,'');
+        var exactTitle = item.titleTerms.includes(term);
+        var exact = item.words.includes(term);
+        var root = stem.length >= 4 && item.words.some(function (word) { return word.startsWith(stem); });
+        if (exact || root) {
+          hits++;
+          score += exactTitle ? 12 : exact ? 8 : item.titleTerms.some(function (word) { return word.startsWith(stem); }) ? 6 : 4;
+        }
       });
-      var score = hits >= Math.min(2, terms.length) ? hits * 10 : 0;
       if (item.title === text) score += 100;
-      return { id: item.entry.id, score: score, index: index };
-    }).filter(function (item) { return item.score > 0; })
-      .sort(function (a, b) { return b.score - a.score || a.index - b.index; })
+      else if (hits < Math.max(Math.min(2, terms.length), Math.ceil(terms.length * .6))) return null;
+      if (grade && entry.grades) score += 4;
+      if (!category && !/огэ|егэ|впр/.test(text) && (entry.exam || /^(?:ВПР|ОГЭ|ЕГЭ)$/.test(entry.category))) score -= 4;
+      return score > 0 ? { id: entry.id, score: score, index: index } : null;
+    }).filter(Boolean).sort(function (a, b) { return b.score - a.score || a.index - b.index; })
       .slice(0, 3).map(function (item) { return item.id; });
   }
+
+  // Entry points can be more recent than the old subject hub. Order by the
+  // pupil's next action first. The default sequence is deliberately reviewed,
+  // not sorted by the modification time of a stylesheet or a generated file.
+  function curated(kind, message, ids, state, actions) {
+    var response = result(kind, message, ids, state, actions);
+    response.curated = true;
+    return response;
+  }
+
+  function rejectsPercent(text) {
+    return /(?:^|[^а-я])(?:без процент|не (?:хочу |нужны? |нужно |надо |про |на )?(?:эти )?процент)|процент[а-я]* (?:мне )?не (?:нуж|хочу|надо)/.test(text);
+  }
+  function wantsPercent(text) {
+    if (rejectsPercent(text)) return false;
+    return /процент|проц(?:нт|ет)|прцент|порцент|процэнт|ghjwtyns|(^|[^а-яa-z])проц[.]?(?:$|\s)|%|скидк|наценк|часть и целое|целое по (?:его )?части/.test(text);
+  }
+
+  function percentDestination(text, state, grade) {
+    function step(ids, message, actions) {
+      return curated('percentages', message, ids, state, actions);
+    }
+    var intro = choice('С нуля', 'Просто проценты с нуля');
+    var solo = choice('Самостоятельная', 'Проверить себя по процентам онлайн');
+    var price = choice('Скидки и цены', 'Проценты и скидки');
+    var types = choice('Часть и целое', 'Часть и целое в процентах');
+    var words = choice('Составить пропорцию', 'Составить пропорцию по задаче на проценты');
+    var sections = choice('Все разделы', 'Все разделы по процентам');
+    if (!wantsPercent(text) || /мерзляк|макарычев|никольск|тюрин|муравин|алимов|атанасян|иченск|погорелов/.test(text)) return null;
+    if (/петерс[ое]н|дорофеев|виленкин/.test(text) && grade && grade !== 6) return null;
+    if (/вероятност/.test(text)) return null;
+    if (/раствор|смес[ьи]|концентрац/.test(text)) return curated('topic', 'Начните с массы вещества в каждом растворе. Задачи на смеси есть в двух экзаменационных практикумах.', ['oge-21','ege-profile-applied'], state);
+    if (/ставк|кредит|вклад|сложны[ех] процент|банковск/.test(text)) {
+      return curated('topic', 'В задачах о вкладах и кредитах сначала определите, к какой сумме относится ставка за один период.', ['ege-profile-finance', 'percent-change'], state);
+    }
+    if (/петерс[ое]н|дорофеев|виленкин/.test(text) && (!grade || grade === 6)) {
+      return step([/виленкин/.test(text) ? 'percent-vilenkin' : 'percent-peterson', 'percent-guided'], 'Начните с задач по своему учебнику. Для отработки пропорции есть отдельное занятие.', [intro, solo]);
+    }
+    if (/все раздел|полный курс|старый (?:раздел|каталог)|маршрут по процент/.test(text)) {
+      return step(['percentages', 'percent-route', 'percent-solo'], 'В первом разделе собраны темы от смысла процента до итоговой проверки. Отдельно можно пройти пропорции или решить девять задач.', [intro, price]);
+    }
+    if (/скидк|цен[аеыу]|подешев|рубл.{0,15}дешев/.test(text) && !/изменени|увелич|вырос|подорож|наценк|повыс/.test(text)) {
+      return step(['percent-discount', 'percent-change', 'percent-guided'], 'Закрасьте скидку на квадрате из 100 клеток. Какой процент цены остался? При повторной скидке обратите внимание на то, что теперь считается за 100%.', [intro, types, solo]);
+    }
+    if (/наценк|подорож|увелич|уменьш|повыс|пониз|изменени|изменил|сниз|вырос|рост на|упал|на сколько процент/.test(text)) {
+      return step(['percent-change', 'percent-discount'], 'Назовите исходную величину. Величину изменения сравнивайте именно с ней.', [types, solo]);
+    }
+    if (/самостоятельн|провери(?:ть|м) себя|без подсказ|без помощ|посложн|сложнее|сложны[ех] задач|задач[аи] сложны|проверочн|контрольн|потренироваться самому|9 задач/.test(text)
+        || (rejectsPrint(text) && /работ[ауые]|задани/.test(text))) {
+      return step(['percent-solo', 'percent-words', 'percent-guided'], 'Попробуйте девять задач без подсказки. Если трудно записать пропорцию, вернитесь к разбору по шагам.', [types, price, intro]);
+    }
+    if (/состав|запис|собра|крайни|средни[ех]|16 задач|текстов/.test(text) && /пропорц|уравнен|текстов|16 задач/.test(text)) {
+      return step(['percent-words', 'percent-guided', 'percent-solo'], 'Впишите в пропорцию известные величины и неизвестное. Затем составьте уравнение и проверьте ответ.', [intro, price]);
+    }
+    if (/пропорц|по шаг|пошаг|по таблиц|с подсказ|с разбор|6 задач/.test(text)) {
+      return step(['percent-guided', 'percent-route', 'percent-words'], 'Начните с таблицы. Решите, какая величина соответствует 100%, затем заполните пропорцию.', [solo, types, intro]);
+    }
+    if (/не (?:знаю|понимаю).{0,12}(?:что искать|что найти|что спрашив)|выбрать действ|что (?:ищем|спрашив)|тип[аы]? задач/.test(text)) {
+      return step(['percent-pick', 'percent-compare', 'percent-guided'], 'Сначала определите, что известно. Какой величины не хватает — части, целого или процента?', [intro, solo]);
+    }
+    if (/целое по|найти целое|числ[оа] по|по (?:его |ее )?проценту|от какого числа|все число|исходн.{0,8}числ|найти 100\s*%/.test(text)) {
+      return step(['percent-compare', 'percent-guided'], 'В первом тренажёре выберите «Найти целое». Известна часть. Сколько процентов приходится на неё?', [words, solo]);
+    }
+    if (/сколько (?:процент|%)|какой процент|процентн[а-я]* отношен|какую (?:долю|часть).{0,24}процент/.test(text)) {
+      return step(['percent-compare', 'percent-guided'], 'В первом тренажёре откройте «Найти проценты». Решите, с каким целым сравнивается часть.', [words, solo]);
+    }
+    if (/(?:процент[а-я]*|%)\s*от(?=\s|\d|$)|найти часть/.test(text)) {
+      return step(['percent-part', 'percent-intro', 'percent-guided'], 'Какое число принято за 100%? Начните с поиска одного процента, затем найдите нужную часть.', [types, price, solo]);
+    }
+    if (/част[ьи]|целое|пут[а-я]* в задач/.test(text) || grade === 5) {
+      return step(['percent-compare', 'percent-pick', 'percent-intro'], 'Выберите, что требуется найти. Можно сравнить три типа вопросов на одном экране.', [words, solo, price]);
+    }
+    if (/с нуля|просто процент|1\s*%|шоколад|конфет|что такое|для начинающ|попроще|20 задан/.test(text)) {
+      return step(['percent-intro', 'percent-compare'], 'Сначала выделите одну дольку шоколадки из ста. Затем соберите 10%, четверть и половину целой плитки.', [words, solo, sections]);
+    }
+    if (grade >= 7 && grade <= 11) {
+      return step(['percent-change', 'catalog-trainers-oge-basics-percentages-percent-final-checkpoint', 'percent-words'],
+        'Потренируйтесь находить цену после изменения на несколько процентов. Затем проверьте себя. Для повторения пропорций есть задачи за 6 класс.', [intro, price, solo]);
+    }
+    return step(['percent-intro', 'percent-guided', 'percent-words'], 'Начните с долек шоколадки. Если уже знаете, что такое 1%, переходите к таблице или составляйте пропорции по условию.', [solo, price, types]);
+  }
+
+  // A short follow-up is expanded only for the immediately preceding topic.
+  // No message, arbitrary URL or text inferred from pupil input is stored.
+  function percentFollowup(text) {
+    var answer = text.replace(/^(?:а |и |теперь |мне |хочу |есть |можно |у вас |научиться |пожалуйста )+/, '').replace(/,? пожалуйста$/, '');
+    if (/^(?:(?:что |куда )?дальше|задачи|задания|потренироваться|9 задач)$/.test(answer)) return 'Проверить себя по процентам онлайн';
+    if (/^(?:с нуля|попроще|полегче|проще|легче|по шагам|с помощью|с подсказками|со скидками|про скидки|без подсказок|посложнее|сложнее|самостоятельн(?:о|ая|ую)(?: работ[ау])?|проверить себя|скидки и цены|часть и целое|найти часть|найти целое|найти проценты|составить пропорцию|через пропорцию|про пропорции|контрольная работа|все разделы|другие|еще|на печать|для печати|учителю|для учителя|я учитель)$/.test(answer)) {
+      if (/^(?:легче|проще|полегче)$/.test(answer)) return 'Просто проценты с нуля';
+      if (/^(?:еще|другие)$/.test(answer)) return 'все разделы по процентам';
+      if (/^(?:на печать|для печати|учителю|для учителя|я учитель)$/.test(answer)) return 'рабочий лист по процентам для печати';
+      return answer + ' про проценты онлайн';
+    }
+    if (/^(?:(?:для |в )?(?:5|6|7|8|9|10|11|шестой|шестом|шестого)(?:[ -]?(?:го|ом|й|м))? класс[ае]?|(?:по )?(?:виленкин[ау]?|петерс[ое]н[ау]?)|(?:для |на )?(?:огэ|егэ база|егэ профиль))$/.test(answer)) return 'проценты ' + answer;
+    return '';
+  }
+
+  // A named topic should not lead to a random exam just because the
+  // course contains the same words or the visitor came from an exam page.
+  function studyDestination(text, state, grade) {
+    function topic(ids, message) { return curated('topic', message, ids, state); }
+    if (/информатик|русск.{0,6}язык|литератур|пунктуац|физик|хими|биологи|географи|иностранн/.test(text)) return null;
+    var percent = percentDestination(text, state, grade);
+    if (percent) return percent;
+    if (/пропорц|крайни.{0,14}средни.{0,10}член/.test(text) && !/виленкин|обратн|график|петерс[ое]н/.test(text)) {
+      return /состав|крайни|запис|услови/.test(text)
+        ? topic(['percent-words', 'proportion-step'], 'Составьте пропорцию по условию. Проверьте, что величины в обеих дробях записаны в одном порядке.')
+        : topic(['proportion-step', 'percent-route', 'percent-words'], 'Разберите равенство двух отношений. Если пропорция уже знакома, потренируйтесь составлять её по тексту задачи.');
+    }
+    if (/виленкин/.test(text) && (!grade || grade === 6) && /пропорц|отношени|масштаб/.test(text))
+      return topic(['ratios-vilenkin'], 'Выберите задачу на отношение, прямую или обратную зависимость. В тренажёре есть режим общей доски.');
+    if (/арженик|город маленьких дел/.test(text))
+      return topic(/город|игр|карт/.test(text) ? ['arzhenikov-map', 'arzhenikov'] : ['arzhenikov', 'arzhenikov-map'], 'Откройте урок по нужному действию или выберите историю на карте города.');
+    if (/мерзляк/.test(text) && !/геометр/.test(text)) {
+      if (!grade && /алгебр/.test(text))
+        return topic(['merzlyak8-algebra','merzlyak9-algebra'], 'Какое у вас издание? Для 8 класса есть пять практикумов, для 9 класса — 26.');
+      if (grade === 8 || grade === 9)
+        return topic(/алгебр/.test(text) ? ['merzlyak' + grade + '-algebra'] : ['merzlyak' + grade + '-algebra', 'merzlyak'], grade === 8 ? 'В алгебре доступны практикумы по § 7 и § 9–12. Геометрия идёт отдельным курсом.' : 'Для алгебры есть 26 практикумов по изданию 2014 года. Геометрия идёт отдельным курсом.');
+    }
+    if (/макарычев/.test(text) && grade === 9 && /2017|практикум/.test(text)) return topic(['makarychev9-2017', 'makarychev9'], 'Откройте практикумы по пяти главам учебника или перейдите к общему курсу.');
+    if (/муравин/.test(text) && (!grade || grade === 7)) return topic(['muravin'], 'Здесь собраны 18 тем за первое полугодие 7 класса.');
+    if (/нелин|лазарев/.test(text) && (!grade || grade === 10 || grade === 11)) return topic(['nelin'], 'Выберите 10 или 11 класс. В каждом маршруте доступны первые два раздела.');
+    if (/тьюринг|машин[а-я]* тюринг/.test(text)) return topic(['turing'], 'Выберите ленту и проверьте, как команда меняет клетку и положение головки.');
+    if (/тюрин|статистик|гистограмм/.test(text)) return topic(['statistics','random-variable'], 'Начните с таблиц и диаграмм или исследуйте распределение случайной величины.');
+    if (/колледж|(?:^|[^а-я])спо(?:$|[^а-я])/.test(text)) {
+      if (/аттестац|экзамен|билет/.test(text)) return topic(['college-check'], 'Сверьте номера своей аттестационной работы с заданиями в тренажёре первого курса.');
+      if (/вектор|скалярн|смешанн.{0,12}произвед/.test(text)) return topic(['college-vectors'], 'В практикуме можно выбрать координаты, длину вектора или произведения векторов.');
+      if (/стереометр|сечени|многогран|цилиндр|пирамид|конус|призм/.test(text)) return topic(['college-stereo', 'sections'], 'Выберите тело в курсе стереометрии. Для построения сечений есть отдельные занятия.');
+      if (/логарифм/.test(text)) return topic(['college-logs'], 'Начните с определения логарифма или перейдите к свойствам и уравнениям.');
+      if (/функци|график/.test(text)) return topic(['college-functions'], 'Выберите вид функции и постройте график по шагам.');
+      return curated('topic', 'Какую тему в колледже нужно повторить?', ['college-functions','college-vectors','college-stereo'], state,
+        [choice('Логарифмы','Логарифмы в колледже'),choice('Аттестация','Аттестация в колледже')]);
+    }
+    if (/кредит|дифференцированн.{0,7}платеж/.test(text))
+      return topic(['catalog-trainers-credit-differential-payment-trainer','ege-profile-finance'], 'Начните с таблицы платежей. Какая часть долга остаётся после каждого платежа?');
+    if (/^(?:хочу\s+)?(?:(?:начать|заниматься|учиться|математик[ау])\s+)?с нуля$/.test(text))
+      return topic(['foundations','catalog-trainers-arifmetika','soviet-math'], 'Выберите первое трудное действие. В основах можно пойти от разрядов числа к счёту, дробям и процентам.');
+    if (/^(?:школьная программа|темы по классу|все учебники|курсы по классам)$/.test(text))
+      return topic(['courses','school','grade7'], 'Выберите класс, затем автора учебника или подходящую тему.');
+    if (/^(?:бесплатные материалы|материалы сайта|все материалы)$/.test(text))
+      return topic(['trainers','courses','teachers'], 'Можно открыть упражнение, найти свой учебник или взять лист для занятия.');
+    if (/виета|виетта/.test(text)) return topic(['vieta','equation-quadratic'], 'Сравните сумму и произведение корней с коэффициентами приведённого квадратного уравнения.');
+    if (/признак/.test(text) && /равенств/.test(text) && /треугол/.test(text)) {
+      if (/перв|(?:^|\s)1(?:$|\D)/.test(text)) return topic(['catalog-geometry-course-trainers-ch2-p1-t2-overlay-sas','geometry-sas-proof'], 'Отметьте две стороны и угол между ними. Попробуйте совместить треугольники.');
+      if (/втор|(?:^|\s)2(?:$|\D)/.test(text)) return topic(['catalog-geometry-course-trainers-ch2-p3-t1-overlay-asa','catalog-geometry-course-trainers-ch2-p3-t2-proof-asa'], 'Совместите равные стороны. Сравните углы при их концах.');
+      if (/трет|(?:^|\s)3(?:$|\D)/.test(text)) return topic(['catalog-geometry-course-trainers-ch2-p4-t1-overlay-sss','catalog-geometry-course-trainers-ch2-p4-t2-proof-sss'], 'Найдите три пары равных сторон. Какие вершины должны совпасть?');
+    }
+    if (/треугол/.test(text) && /площад/.test(text) && !/равнобедр|подоб/.test(text))
+      return topic(['atlas-area-triangle','atlas-area-parallelogram'], 'Выберите основание. До какой прямой нужно провести высоту из противоположной вершины?');
+    if (/прямоугольн.{0,10}треугол/.test(text) && !/пифагор|подоб|синус|косинус|тангенс/.test(text))
+      return topic(['atlas-right-triangle','pythagoras'], 'Найдите прямой угол и сторону, которая лежит напротив него.');
+    if (/параллелограмм|трапеци/.test(text) && !/площадь поверхности|призм|пирамид/.test(text)) {
+      var shape = /трапеци/.test(text) ? 'trapezoid' : 'parallelogram';
+      var figure = 'atlas-' + shape, area = 'atlas-area-' + shape;
+      return topic(/площад/.test(text) ? [area,figure] : [figure,area], shape === 'trapezoid'
+        ? 'Найдите на чертеже параллельные стороны. Как измерить расстояние между ними?'
+        : 'Выберите сторону за основание. Как провести к ней высоту?');
+    }
+    if (/кор(?:ень|ня|ню|нем|ни) из квадрат[аов]|√\s*\(?\s*[a-zа-я]\s*(?:²|\^2)/.test(text) && !/уравнен|неравен/.test(text))
+      return topic(['catalog-school-makarychev8-topics-koren-iz-kvadrata','square-roots'], 'Проверьте на отрицательном числе, что получится после возведения в квадрат и извлечения корня.');
+    if (/дискриминант/.test(text)) return topic(['discriminant', 'equations'], 'Определите коэффициенты квадратного уравнения. Как знак дискриминанта связан с числом корней?');
+    if (/уравнен/.test(text) && !/систем|тригонометр|логарифм|показательн|иррациональн/.test(text)) {
+      if (/квадратн/.test(text)) return topic(grade === 8 && /тренаж/.test(text) ? ['equations','equation-quadratic','discriminant'] : ['equation-quadratic','discriminant'], 'Запишите уравнение с нулём в правой части. Какие у него коэффициенты?');
+      if (/дробно[ -]?рациональн|дробн.{0,4}уравнен|рациональн|одз|знаменател.{0,12}неизвестн|переменн.{0,10}знаменател/.test(text))
+        return topic(['equation-rational','fraction-domain'], 'Перед умножением на общий знаменатель найдите значения, при которых он равен нулю.');
+      if (/дроб/.test(text)) return topic(['equation-fractions','equation-rational'], 'Если в знаменателях только числа, начните с дробных коэффициентов. Если там есть переменная, сначала проверьте запретные значения.');
+      if (/скоб/.test(text)) return topic(['equation-brackets','like-terms'], 'Рассмотрите знак перед скобками. На какие слагаемые он влияет?');
+      if (/обеих част|двух сторон|обе стороны|по обе/.test(text)) return topic(['equation-both','linear-lab'], 'Выберите слагаемое с неизвестным. Как убрать его из одной части и сохранить равенство?');
+      if (/сколько корн|нет корн|бесконечн.{0,12}корн/.test(text)) return topic(['equation-identity','equation-both'], 'Приведите подобные слагаемые. Осталось ли неизвестное в уравнении?');
+    }
+    if (/дроб/.test(text) && (/рациональн|алгебраическ/.test(text) || grade >= 8 && /сокращ/.test(text) && !/обыкновенн|десятич/.test(text)))
+      return topic(['fraction-domain'], 'Сначала проверьте, когда знаменатель равен нулю. Какие общие множители можно сократить?');
+    if (/одз|област.{0,12}допустим|сокра/.test(text) && /алгебраическ.{0,10}дроб|дроб.{0,24}одз|одз.{0,20}дроб|рациональн.{0,10}дроб/.test(text))
+      return topic(['fraction-domain'], 'До сокращения дроби отметьте, когда исходный знаменатель равен нулю.');
+    if (/виленкин|петерс[ое]н|дорофеев|мерзляк|макарычев|иченск|погорелов|алимов|никольск/.test(text)) return null;
+    if (/^река$|течени[юяе]|движен.{0,20}(?:рек|лодк)|скорост.{0,18}лодк/.test(text)) return topic(['motion-river', 'motion'], 'Сравните движение по течению и против него. Почему скорость течения учитывается дважды?');
+    if (/задач.{0,12}движен|движени[еяю]|скорост/.test(text) && !/график|вектор|вероятност|по прямой/.test(text)) return topic(['motion', 'motion-river'], 'Заполните таблицу скорости, времени и расстояния. Для движения по реке есть отдельная задача.');
+    if (/отрицательн|минус/.test(text) && /слож|выч|прибав|отня|плюс/.test(text) && !/степен|уравн|неравн|корн|корен|дроб/.test(text)) return topic(['negative-steps', 'negative'], 'Покажите первое число на прямой, затем выберите направление движения.');
+    if (/^(?:отрицательные числа|отрицательными числами|отрицательное число)$/.test(text)) return topic(['negative','negative-steps'], 'Начните с числовой прямой, затем потренируйтесь складывать и вычитать.');
+    if (/километр|сантиметр|миллиметр|единиц.{0,10}(?:длин|времен)|метры? в (?:см|мм|км)|(?:км|см|мм) в м(?:ет|$)/.test(text) && !/квадрат|площад|кубич|[23]/.test(text))
+      return topic(['units'], 'Выберите величину и проверьте, как меняется число при переходе к другой единице измерения.');
+    if (/подобны.{0,3} слагаем|приве[сд].{0,10}подобн|приводи.{0,10}подобн/.test(text)) return topic(['like-terms','like-terms-train'], 'Соберите слагаемые с одинаковой буквенной частью, затем сравните коэффициенты.');
+    if (/формул.{0,10}сокращенн.{0,10}умнож|разност.{0,6}квадрат|квадрат (?:суммы|разности)/.test(text)) return topic(['formulas','formulas-short'], 'Выберите формулу и проверьте её на примерах в обе стороны.');
+    if (/систем.{0,14}уравнен/.test(text) && !/квадрат|логарифм|тригоно|нелинейн/.test(text)) return topic(['linear-systems'], 'Начните с системы линейных уравнений. В конце проверьте пару чисел в обоих уравнениях.');
+    if (/линейн.{0,6}уравнен|вес[аы].{0,16}уравнен|уравнен.{0,18}вес[аы]/.test(text) && !/нелинейн/.test(text)) return topic(['linear-lab', 'simple-equations'], 'На модели весов попробуйте изменить обе части равенства одинаково, затем запишите решение.');
+    if (/квадратн.{0,12}неравен/.test(text)) return topic(['quadratic-inequality'], 'Посмотрите, где парабола проходит выше или ниже оси абсцисс.');
+    if (/линейн.{0,12}неравен|знак неравенства/.test(text)) return topic(['linear-inequality'], 'Потренируйтесь решать линейные неравенства. Когда знак меняется на противоположный?');
+    if (/таблиц.{0,12}квадрат|пифагоров.{0,12}тро|свойств.{0,15}корн|пифагор/.test(text) && !/таблиц.{0,12}пифагор|умнож/.test(text))
+      return topic(/теорем/.test(text) ? ['pythagoras','squares'] : ['squares','pythagoras'], 'Можно повторить теорему Пифагора или проверить длины сторон с помощью таблицы квадратов.');
+    if (/(?:квадратн|арифметическ|извле[чк]|вычисля).{0,12}кор(?:н|ен)|кор(?:н|ен).{0,12}квадратн|√/.test(text) && !/уравнен|неравен/.test(text)) return topic(['square-roots','squares'], 'Начните со смысла квадратного корня. Если нужно быстро узнавать квадраты, откройте таблицу.');
+    if (/мастерск.{0,12}дроб|лент.{0,12}дроб|половин.{0,8}треть|дроб.{0,16}лент/.test(text)) return topic(['fraction-studio','ordinary-topic'], 'На полоске сравните части целого. Затем попробуйте сложить половину и треть.');
+    if (/секущ|накрест лежащ|соответственн.{0,8}угл/.test(text) && !/касательн|производн|график/.test(text)) return topic(['transversal','geometry-parallel'], 'Укажите секущую, затем найдите нужную пару углов.');
+    if (/сумм.{0,16}угл|угл[ыа].{0,12}треугол/.test(text) && /треугол/.test(text)) return topic(['triangle-sum'], 'Измените треугольник. Посмотрите, что происходит с суммой его углов.');
+    if (/равнобедренн/.test(text)) return topic(['triangle-isosceles', 'geometry-cevians'], 'Укажите основание, боковые стороны и углы при основании.');
+    if (/(?:^|[^а-я])уг(?:л[ыаое]|ол)|вертикальн.{0,6}уг|смежн.{0,6}уг/.test(text) && !/уголком|треугол|между|синус|косинус|тангенс|постро|единичн|биссектрис|наклон|поворот/.test(text) && (!grade || grade === 7))
+      return topic(['geometry-angles','transversal','triangle-sum'], 'Выберите углы на чертеже. Начните со смежных и вертикальных или перейдите к углам при секущей.');
+    if (/сечени[яейю]|секущ.{0,8}плоскост/.test(text) && !/пересечени|отсечени/.test(text)) return topic(/куб/.test(text) ? ['cube-section','sections'] : ['sections','cube-section'], 'Начните с двух точек в одной грани. Можно ли провести между этими точками отрезок сечения?');
+    if (/стереометр|геометр.{0,15}(?:10|11)(?:$|[^0-9])/.test(text) || /геометр/.test(text) && grade >= 10 && grade <= 11)
+      return topic(['stereo','stereo-textbook','sections'], 'Выберите тему по стереометрии, занятие по учебнику или построение сечения.');
+    if (/геометр/.test(text) && /с чего начать|с нуля|первые шаги|с самого начала/.test(text))
+      return topic(['geometry-first','first-point','geometry-grade7'], 'Начните с точек, отрезков и прямых. Для первого упражнения вход в кабинет не требуется.');
+    if (grade === 7 && /геометр/.test(text) && !/подоби/.test(text))
+      return topic(['geometry-grade7','geometry-first','first-point'], 'Откройте карту 7 класса или первое упражнение с точками и прямыми.');
+    if (/^геометрия\s+[789]$/.test(text))
+      return topic(text.endsWith('7') ? ['geometry-grade7','geometry-first'] : ['atanasyan', 'merzlyak','pogorelov'], 'Выберите курс геометрии по учебнику или напишите тему, например «сумма углов треугольника».');
+    if (/производн|касательн.{0,12}график/.test(text)) return topic(['derivative-lab', 'ege-profile-derivative'], 'Подвигайте точку на графике. Сравните наклоны секущей и касательной.');
+    if (/логарифм/.test(text)) return /неравен/.test(text)
+      ? topic(['logs-base-18', 'ege-profile-log-inequalities'], 'Сравните основание логарифма с единицей. Как это повлияет на знак неравенства?')
+      : topic(['logs'], 'Начните со степени. В какую степень нужно возвести основание, чтобы получить заданное число?');
+    if (/парабол|квадратичн.{0,10}функци/.test(text))
+      return topic(['quadratic-inequality','merzlyak8-algebra'], 'Посмотрите, где парабола пересекает ось абсцисс. Для работы по учебнику есть практикум 8 класса.');
+    if (/график|линейн.{0,12}функци/.test(text) && !/экзамен|параметр|квадрат|парабол|тригоно|обратн|синус/.test(text))
+      return topic(['graph-lab'], 'Измените коэффициенты прямой по одному. Какой из них отвечает за наклон графика?');
+    if (/случайн.{0,12}величин|распределени.{0,15}вероятност/.test(text)) return topic(['random-variable','statistics'], 'Начните с исходов опыта. Что происходит с распределением, если изменить состав жетонов?');
+    if (/вероятност/.test(text)) return topic(['probability-lab','statistics'], 'Проведите несколько опытов. Сравните частоту события с его вероятностью.');
+    if (/^(?:привет|здравствуйте|добрый день|помогите|помоги|начать|старт|с чего начать учебу)$/.test(text))
+      return curated('topic', 'С какой темы начнём? Можно написать, например, «скидка на 20%» или «углы 7 класс».', ['foundations','courses'], state, [choice('Проценты'), choice('Дроби'), choice('Геометрия')]);
+    if (/разряд.{0,10}(?:числ|чисел|цифр)|разрядн.{0,12}касс/.test(text)) return topic(['decimal-place','decimal-basics'], 'Посмотрите, что означает каждая цифра в записи числа.');
+    if (/^(?:математика (?:для )?)?[1-4]\s*класс[ае]?$/.test(text))
+      return topic(['arithmetic-count','arzhenikov-map','multiplication-table'], 'Попробуйте одно действие. Можно взять простой пример, историю с предметами или таблицу умножения.');
+    if (/^(?:(?:школьный )?курс (?:по )?)?(?:математике|алгебре|алгебра|алгебру|математика)(?:\s+(?:(?:в|для|за) )?(?:[5-9]|1[01])(?:\s*класс[ае]?)?)?$/.test(text) || /^\d{1,2}\s*класс\s+(?:алгебра|математика)$/.test(text)) {
+      var level = grade || Number((text.match(/\d+/) || [])[0]);
+      var byGrade = {
+        5:['vilenkin5','peterson5','foundations'],6:['vilenkin6-textbook','peterson6','motion'],
+        7:['grade7','makarychev7','muravin'],8:['makarychev8','merzlyak8-algebra','square-roots'],
+        9:['makarychev9','merzlyak9-algebra','makarychev9-2017'],10:['nelin','alimov','nikolsky'],11:['nelin','alimov']
+      };
+      return topic(byGrade[level] || ['courses','equations','foundations'], level ? 'Откройте свой учебник или укажите тему для отдельной тренировки.' : 'Выберите класс или напишите, какую тему нужно повторить.');
+    }
+    if (/целы[емх] числ|целыми числами/.test(text)) return topic(['negative','negative-steps'], 'На числовой прямой сравните целые числа, затем попробуйте сложение и вычитание.');
+    if (/^(?:основы|начальная школа|база по математике|математические основы)$/.test(text)) return topic(['foundations','arzhenikov-map','arithmetic-count'], 'Выберите знакомое действие. Можно начать со счёта или пройти историю с предметами.');
+    if (/не понимаю математик|подтянуть математик/.test(text)) return topic(['foundations','arithmetic-route'], 'Выберите одно действие, которое вызывает трудности. Если пока не ясно, с чего начать, откройте маршрут по арифметике.');
+    return null;
+  }
+
 
   // Recognize descriptions of an activity, without inventing a grade or exam.
   // A specific skill has exactly one next step, independent of the page opened.
@@ -478,8 +961,6 @@
     var divide = /(?:^|[^а-я])(?:по|раз)?дел(?:ю|им|ишь|ить|ен|ител|ится|ят|и(?:м|шь|те)?(?:\s|$))/.test(text);
     var multiply = /(?:^|[^а-я])(?:пере|у|по)?множ(?:у|ить|ени|а)/.test(text);
     var skillOnly = !/многочлен|вектор|степен|корн|корен|выражени|матриц|отрезок|отрезк|на части/.test(text);
-    if (!oge && !ege && /процент|скидк/.test(text) && !/вероятност|ставк[аи]|кредит/.test(text) && !/не (?:хочу|нужны?) (?:эти )?процент|без процент/.test(text))
-      return one('percentages', 'percentages', 'Здесь можно потренироваться находить процент от числа и само число по проценту.');
     if (decimal && !ege && skillOnly) {
       var namesDivisor = /(?:в|из|у) (?:делител[ея]|числ[аео],? на котор[а-я]+ дел(?:ю|им|ишь|ят|ить))/.test(text);
       if (divide && (namesDivisor || /на\s+(?:число|дроб[ьия])\s+с\s+запят|перен[ое]с|передви[нг]|сдви[нг]|уезжа|на\s*-?\d+[,.]\d+/.test(text)))
@@ -529,14 +1010,19 @@
   }
 
   function rejectsPrint(text) {
-    return /(?:не\s+(?:(?:нужен|нужна|нужны|нужно|надо|хочу|требуется)\s+)?|без\s+)(?:pdf|пдф)(?:$|[^а-яa-z])/.test(text)
+    return /(?:^|[^а-я])(?:не\s+(?:(?:нужен|нужна|нужны|нужно|надо|хочу|требуется)\s+)?|без\s+)(?:pdf|пдф)(?:$|[^а-яa-z])/.test(text)
       || /(?:pdf|пдф)\s+(?:(?:мне|нам)\s+)?не\s+(?:надо|нуж|хочу)/.test(text)
-      || /(?:не\s+(?:хочу|нуж[а-я]*|надо)|без)\s+(?:печатн[а-я]*\s+)?(?:лист|материал|распечат|печатать)/.test(text)
+      || /(?:^|[^а-я])(?:не\s+(?:хочу|нуж[а-я]*|надо)|без)\s+(?:печатн[а-я]*\s+)?(?:лист|материал|распечат|печатать)/.test(text)
       || /(?:печатн[а-я]*\s+(?:лист|материал)[а-я]*|распечатывать|печатать)\s+(?:(?:мне|нам)\s+)?не\s+(?:надо|нуж|хочу)/.test(text);
   }
   function requestedMaterial(text, context) {
     // A rejected format is not a request for that format, in either word order.
     if (rejectsPrint(text)) return '';
+    if (text === normalize('Самостоятельная «Проценты и целое»')) return 'sheet-percent';
+    if (wantsPercent(text) && !/рабоч[а-я]*\s+лист|напечат|распечат|печатн|на бумаге|скачать|пдф|pdf|раздат|учител|педагог|репетитор/.test(text)
+        && /онлайн|тренажер|интерактив|самостоятельн|без подсказ/.test(text)) return '';
+    if (wantsPercent(text) && !/огэ|егэ|впр/.test(text) && /распечат|для печати|пдф|pdf/.test(text)
+        && (!classNumber(text) || classNumber(text) >= 6 && classNumber(text) <= 9)) return 'sheet-percent';
     // A print request on an OGE page may omit the exam. A named exam,
     // subject, individual task or edition must take priority over page context.
     var namedOGE = hasExam(text, 'огэ');
@@ -564,7 +1050,7 @@
     var worksheets = /материал|комплект|лист|карточк|задани|пятиминут|диагностик|проверочн|контрольн|самостоятельн/.test(text) || namedPack;
     var forLesson = /(?:веду|преподаю)\s+математик|для\s+преподавател|для\s+педагог|к\s+заняти[а-я]*\s+кружк|для\s+класса|семиклассник|коллеги|проведени[ея]\s+урок|(?:для|к|на)\s+(?:(?:завтрашн|следующ|открыт)[а-я]*\s+)?урок|для\s+(?:учител|педагог|ученик|школьник|всего класса)|(?:^|[^а-я])я\s+(?:учител|педагог|репетитор)/.test(text);
     if (!otherSubject && !namedOGE && !otherExam && /(?:раздел|каталог|материал)/.test(text) && /(?:учител|преподавател|педагог)/.test(text) && !/дроб|процент|уравнен|треугол|вычисл/.test(text)) return 'teachers';
-    var declinesWorksheets = /(?:без|не\s+хочу|не\s+нуж[а-я]*)\s+(?:материал|рабоч[а-я]*\s+лист|комплект|карточк)/.test(text);
+    var declinesWorksheets = /(?:^|[^а-я])(?:без|не\s+хочу|не\s+нуж[а-я]*)\s+(?:материал|рабоч[а-я]*\s+лист|комплект|карточк)/.test(text);
     var diagnostic = /диагностик|определить|проверить|выявить/.test(text) && /счет|счит|вычисл|арифметик/.test(text);
     if (!otherSubject && !individualTask && !declinesWorksheets && !namedOGE && !otherExam
         && (/^(?:раздел\s+)?педагогам[.!?]*$/.test(text) || namedPack || diagnostic || (worksheets && (forLesson || print)) || (forLesson && /треугол|процент|уравнен|дроб/.test(text)) || (print && forLesson))) {
@@ -594,6 +1080,35 @@
     var numbers = taskNumbers(text), number = numbers.length === 1 ? numbers[0] : null;
     var examLevel = ege ? /профил/.test(text) && !/баз/.test(text) ? 'ege-profile' : /баз/.test(text) && !/профил/.test(text) ? 'ege-base' : ''
       : /^ege-(?:base|profile)$/.test(studyGoal || '') ? studyGoal : /^ege-(?:base|profile)$/.test(context) ? context : '';
+    // A named exam keeps the course return path. A fresh topic without
+    // an exam is handled below, even on an exam landing page.
+    if (!oge && !ege && !numbers.length && studyDestination(text, state, classNumber(text))) return null;
+    if (!/информатик/.test(text) && numbers.length <= 1) {
+      if (oge && (number === null || number === 4 || number === 21) && (wantsPercent(text) || /пропорц/.test(text))) {
+        return curated('topic', 'В разделе ОГЭ можно повторить смысл 1% и вернуться к заданию. Для таблиц и задач на смеси есть отдельные тренажёры.',
+          number === 21 || /смес|раствор/.test(text) ? ['oge-21','percent-oge-course','percent-guided'] : ['percent-oge-course','percent-oge','percent-intro'], state);
+      }
+      if (ege && examLevel === 'ege-base') {
+        if (number === 15 || (number === null && (wantsPercent(text) || /пропорц/.test(text))))
+          return curated('topic', 'Откройте задание 15 базового ЕГЭ. Если нужно повторить смысл процента, в задании есть переход к разминке.', ['percent-base-15','ege-base-percent','percent-intro'], state);
+        if (number === 16 || number === null && /логарифм|степен/.test(text) && !/неравен/.test(text))
+          return curated('topic', 'Для задания 16 выберите правило для степени или логарифма и проверьте его на примере.', ['logs','ege-base-path'], state);
+        if ((number === 18 || number === null) && /степен|логарифм|показательн/.test(text))
+          return curated('topic', 'Потренируйтесь выбирать знак в показательных и логарифмических неравенствах задания 18.', ['logs-base-18','logs'], state);
+      }
+      if (ege && examLevel === 'ege-profile') {
+        if (number === 14 || number === null && /стереометр/.test(text))
+          return curated('topic', 'В задании 14 выберите метод решения. Для работы с чертежом можно отдельно потренировать построение сечения.', ['space-14','sections','ege-profile-stereo-start'], state);
+        if (number === 18) return curated('topic', 'Откройте тему параметров или начните с модели на графике.', ['ege-profile-parameters','parameters-18'], state);
+        if (number === 19) return curated('topic', 'Откройте практикум по свойствам чисел. Попробуйте построить собственный пример.', ['numbers-19'], state);
+        if (number === null && wantsPercent(text))
+          return curated('topic', 'Для смесей выберите текстовые задачи. Вклады и кредиты разбираются в финансовой математике.',
+            /ставк|кредит|вклад|финанс/.test(text) ? ['ege-profile-finance','ege-profile-applied','percent-guided'] : ['ege-profile-applied','ege-profile-finance','percent-guided'], state);
+      }
+      if (ege && !examLevel && number === null && wantsPercent(text))
+        return curated('clarify', 'Нужны проценты для базового или профильного ЕГЭ?', ['percent-base-15','ege-profile-applied','ege-profile-finance'], state,
+          [choice('ЕГЭ база','ЕГЭ база проценты'),choice('ЕГЭ профиль','ЕГЭ профиль проценты')]);
+    }
     if ((oge || !ege && context === 'oge') && number === null) {
       var practical = /покрыш|шин[аыуе]|колес|маркировк/.test(text) ? 'oge-tires'
         : /квартир|план.{0,12}комнат/.test(text) ? 'oge-apartments'
@@ -702,11 +1217,22 @@
     }
     if (accessIntent(text)) {
       if (assignedWork(text) || (/кабинет/.test(text) && /задани|упражнен|назначен/.test(text))) {
-        return result('cabinet', 'Я не вижу личных заданий ученика. Откройте свой кабинет по ссылке преподавателя. Если пришлёте сюда условие упражнения, я помогу с первым шагом. Пароль и код входа оставьте в кабинете.', ['cabinet'], state);
+        return result('cabinet', 'Я не вижу личных заданий ученика. Откройте свой кабинет по ссылке преподавателя. Для подбора похожего тренажёра достаточно назвать тему. Пароль и код входа оставьте в кабинете.', ['cabinet'], state);
       }
       return result('cabinet', 'Кабинет открывается отдельно. Используйте личную ссылку или данные входа, выданные преподавателем. Если ссылка не работает или код потерян, попросите преподавателя помочь со входом. В навигатор код или пароль вводить не нужно.', ['cabinet'], state);
     }
     if (vprRequested(text)) return vprDestination(text, state);
+    // A complete lesson title is more precise than a broad subject or
+    // a page hint. Exclude material bundles and all private destinations.
+    if (!booking && text.length >= 8) {
+      var titleHits = searchable.filter(function (item) {
+        return (!material || item.entry.id.startsWith('catalog-')) && item.title === text && item.entry.id !== 'percentages' && (item.entry.id.startsWith('catalog-') || item.title.length >= 20);
+      });
+      if (titleHits.length === 1) {
+        var found = titleHits[0].entry;
+        return curated(found.id.startsWith('percent-') ? 'percentages' : 'topic', 'Нашёл занятие с таким названием.', [found.id], state);
+      }
+    }
     var direct = !material ? directDestination(text, context, state, input.studyGoal) : null;
     if (direct) return direct;
     if (/(?:^|[^а-я])прогресс(?:$|[^а-я])|продвига[а-я]*|успеваемост|достижени|мои результаты|сохран(?:ить|ение|ено|ил|ятся)|результаты.{0,20}(?:пропал|где|посмотр)|где.{0,20}результат/.test(text)) {
@@ -728,7 +1254,7 @@
     if (/(?:не открывается|не загружается|не работает|ошибка сайта|сломал|сломана)/.test(text)) {
       return result('navigation-help', 'Попробуйте открыть нужный раздел через каталог. Если не работает именно вход в кабинет, обратитесь к преподавателю за помощью со входом. Личные ссылки и коды сюда вводить не нужно.', ['trainers', 'cabinet'], state);
     }
-    if (/как ты работаешь|что ты умеешь|ты.{0,15}(?:учишься|запоминаешь|искусственный|ии|модель|бот)|сохраняешь.{0,15}(?:переписку|сообщения)|автоматическ.{0,10}обуч|нейросет|языков.{0,8}модел|chatgpt|openai|qwen/.test(text)) {
+    if (/как ты работаешь|что ты умеешь|чем ты можешь помочь|(?:^|[^а-я])ты(?=$|[^а-я]).{0,15}(?:учишься|запоминаешь|искусственный|(?:^|[^а-я])ии(?=$|[^а-я])|модель|бот)|сохраняешь.{0,15}(?:переписку|сообщения)|автоматическ.{0,10}обуч|нейросет|языков.{0,8}модел|chatgpt|openai|qwen/.test(text)) {
       return result('about', 'Я навигатор: подбираю ссылки по теме и разделу сайта с помощью подготовленных правил. Внешняя ИИ-модель здесь не подключена; условие, рисунок и ваш ответ я не вижу и не проверяю. Обычный поиск работает в браузере. Если доступен серверный режим, его можно включить отдельно. История видна на этой странице до её закрытия. Для разбора шагов откройте подходящий тренажёр.', ['trainers', 'topics'], state);
     }
     var oge = hasExam(text, 'огэ');
@@ -769,6 +1295,10 @@
       if (ege || /графы|логик|тьюринг/.test(text)) return done(result('informatics', 'Выберите тему информатики: графы, алгебру логики или машину Тьюринга.', /тьюринг/.test(text) ? ['turing'] : number === 15 || /логик/.test(text) ? ['informatics-logic', 'logic-operations'] : number === 1 || /граф/.test(text) ? ['informatics-graphs'] : ['informatics-graphs', 'informatics-logic', 'turing'], state));
       return done(result('clarify', 'Нужна подготовка к ОГЭ или ЕГЭ по информатике?', ['oge-informatics', 'informatics-graphs', 'informatics-logic'], state,
         [choice('ОГЭ по информатике'), choice('ЕГЭ по информатике')]));
+    }
+    if (!oge && !ege && !numbers.length) {
+      var study = studyDestination(text, state, grade);
+      if (study) return done(study);
     }
     if (/иченск/.test(text)) return done(result('textbook', grade === null || grade === 7
       ? 'В подборке Иченской для 7 класса есть самостоятельные и контрольные работы. Выберите работу и вариант в самом курсе.'
@@ -831,7 +1361,7 @@
     // Explicit mathematical examples take precedence over generic class matches.
     // Do not claim that the navigator solves or checks the user's equation.
     if (!oge && !ege && /квадратн[а-я]*\s+уравнен/.test(text)) {
-      return done(result('equations', 'Откройте раздел уравнений и выберите тему квадратных уравнений.', ['equations'], state));
+      return done(result('equations', 'Откройте раздел уравнений и выберите тему квадратных уравнений.', ['equations', 'discriminant'], state));
     }
     if (!oge && !ege && !/неравен|систем|квадратн|логарифм|тригоном/.test(text) &&
         (/уравнен/.test(text) || /[xх][^=]{0,25}=|=[^=]{0,25}[xх]/.test(text))) {
@@ -859,7 +1389,7 @@
     if (/подоби.{0,20}треугол|треугол.{0,20}подоби/.test(text)) return done(result('geometry', 'Для подобия треугольников есть отдельная тема с признаками подобия.', ['similarity', 'atanasyan'], state));
     if (/прогресси/.test(text) && !ege) return done(result('progressions', 'Арифметические и геометрические прогрессии можно потренировать в отдельном тренажёре задания 14 ОГЭ.', ['oge-14', 'oge'], state));
     if (grade !== null && grade >= 7 && grade <= 9 && /геометр|треугол|планиметр/.test(text) && !oge && !ege) return done(result('geometry', 'Для вашего класса начните с курса геометрии 7–9 классов. Тему и упражнения можно выбрать внутри курса.', ['atanasyan','atanasyan-textbook'], state));
-    if (/геометр|треугол|планиметр/.test(text) && !ege && !/стереометр/.test(text)) return done(result('clarify', 'Какой раздел геометрии нужен: подготовка к ОГЭ, курс 7–9 классов или стереометрия?', ['oge-geometry', 'atanasyan', 'stereo'], state,
+    if (/геометр|треугол|планиметр/.test(text) && !ege && !/стереометр/.test(text)) return done(result('clarify', 'С чего начнём? Можно разобрать первый чертёж, выбрать тему 7–9 класса или перейти к стереометрии.', ['geometry-first', 'atanasyan', 'stereo'], state,
       [choice('Геометрия ОГЭ'), choice('Атанасян 7–9'), choice('Атанасян 10–11')]));
     if (ege) {
       // An explicit requested level takes priority over the page the visitor
@@ -875,7 +1405,7 @@
     }
     if (oge) {
       if (/^(?:хочу\s+)?(?:готовиться\s+к\s+)?огэ$/.test(text)) return done(result('oge', 'В курсе ОГЭ выберите номер задания или тему. К основам можно вернуться отдельным коротким маршрутом.', ['oge', 'basics'], state));
-      var ogeHits = search(text).filter(function (id) { return byId[id].category === 'ОГЭ'; });
+      var ogeHits = search(text, 'ОГЭ');
       return done(result('oge', 'В курсе ОГЭ выберите номер задания или тему. К основам можно вернуться отдельным коротким маршрутом.', ogeHits.length ? ogeHits : ['oge', 'basics', 'oge-geometry'], state));
     }
     if (grade === 7 && /раздел|тем[ыуае]|собран|параллел|класс/.test(text)) return done(result('school', 'На странице 7 класса собраны алгебра, геометрия и повторение основ.', ['grade7'], state));
@@ -895,13 +1425,14 @@
       [choice('Сложение и вычитание'), choice('Умножение'), choice('Деление столбиком (уголком)')]));
     if (/сложени|складыв|прибав|вычит|вычесть|отним/.test(text) && !advancedArithmetic && !/уравнен|вероятност/.test(text)) return done(result('arithmetic', 'Для сложения и вычитания выберите нужную ступень: от маленьких чисел до вычислений столбиком.', ['arithmetic-count', 'arithmetic-route'], state));
     if (/умнож|произвед/.test(text) && !advancedArithmetic && !/формул|вероятност/.test(text)) return done(result('multiplication', 'В маршруте умножения можно начать с равных групп, повторить таблицу и перейти к столбику.', ['arithmetic-multiply', 'multiplication-notebook', 'multiplication-mixed'], state));
+    if (rejectsPercent(text)) return result('clarify', 'Какую другую тему подобрать?', ['foundations','trainers'], state, [choice('Дроби'),choice('Уравнения')]);
     var hits = search(text);
     if (advancedArithmetic) {
       // A shared operation or multiplier alone is not a matching object.
       var objectPattern = new RegExp('(?:^|[^а-яa-z])' + (/^кор/.test(advancedObject[1]) ? 'кор(?:ен|н)' : advancedObject[1]));
       hits = hits.filter(function (id) { return objectPattern.test(normalize(byId[id].title + ' ' + byId[id].tags.join(' '))); });
     }
-    if (hits.length) return done(result('search', 'Подойдут эти разделы. Если искали другое, добавьте класс, экзамен или автора учебника.', hits, state));
+    if (hits.length) return done(curated('search', hits.length === 1 ? 'Попробуйте это занятие. Для другого уровня укажите класс или название учебника.' : 'Выберите занятие. Чтобы сузить поиск, укажите класс или название учебника.', hits, state));
     if (explicitDifficulty(text)) {
       var helpIds = context === 'peterson6' ? ['peterson-skills', 'peterson6'] : context === 'atanasyan' ? ['atanasyan', 'atanasyan-textbook'] : ['foundations', 'topics'];
       return done(result('difficulty', 'Давайте начнём с одного небольшого шага. Что труднее: понять правило, выполнить вычисление или выбрать способ решения?', helpIds, state,
@@ -919,8 +1450,10 @@
   }
   function gradeReply(text) {
     var contextual = classNumber(text);
-    if (contextual !== null && !/[,;].+|(?:хочу|нуж|най|тренир|тема|геометр|дроб|дел|умнож|запис|занят|занимат|репетитор|мини[ -]?групп|уравнен|реш|бесплат)/.test(text)) return contextual;
-    var s = shortReply(text).replace(/^(?:а\s+)?(?:(?:я|он|она|мой сын|моя дочь|сын|дочь|ребенок|у меня)\s+)?(?:(?:учусь|учится|ученик|ученица)\s+)?(?:в\s+|для\s+)?/, '');
+    // The first reply can be a whole topic, e.g. “проценты 6 класс”.
+    // Treat it as a grade alone only when no other content words remain.
+    if (contextual !== null && /^(?:класс[ае]?\s*[:,-]?\s*\d{1,2}|(?:я |он |она |мой сын |моя дочь |ребенок )?(?:перешел |перешла |пошел |пошла |пойду |учусь |учится )?(?:в )?[а-я]+класс[а-я]*)$/.test(text)) return contextual;
+    var s = shortReply(text).replace(/^(?:а\s+)?(?:(?:я|он|она|мой сын|моя дочь|сын|дочь|ребенок|у меня)\s+)?(?:(?:учусь|учится|ученик|ученица|перешел|перешла|пошел|пошла|перевели|пойду|поступил|поступила)\s+)?(?:в\s+|для\s+)?/, '');
     var numeric = /^([5-9]|1[01])(?:[ -]?(?:го|ом|й|м))?(?:\s+класс(?:а|е)?)?$/.exec(s);
     if (numeric) return Number(numeric[1]);
     var word = /^(пят|шест|седьм|восьм|девят|десят|одиннадцат)(?:ый|ой|ом|ого|ому|ым)(?:\s+класс(?:а|е)?)?$/.exec(s);
@@ -1011,6 +1544,7 @@
       if (vprResponse.kind === 'clarify' && [7, 8].includes(requestedGrade)) vprResponse.dialog.vprLevelGrade = requestedGrade;
       return vprResponse;
     }
+    if (previous.percentTopic === true) original = percentFollowup(original) || original;
     // A bare number after an explicit exam goal is a task, not a new grade.
     // Naming a class still changes the goal to school in the normal path below.
     if (Object.hasOwn(goalLabels,goal) && /^\d{1,2}$/.test(original)) original = 'задание ' + original;
@@ -1062,6 +1596,7 @@
     if (response.kind === 'textbook' && !o && !e) goal = 'school';
     response.dialog = {goal:goal,grade:grade,choices:response.kind === 'clarify' ? (response.actions || []).slice(0,3) : []};
     if (division) response.dialog.divisionTopic = division;
+    if (response.kind === 'percentages') response.dialog.percentTopic = true;
     return response;
   }
   return Object.freeze({ catalogue: catalogue, welcome: welcome, respond: turn });
