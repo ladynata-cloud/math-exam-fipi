@@ -1677,7 +1677,8 @@
         : /клетк|клетчат/.test(text) ? ' по клеткам'
         : /трапец|четырехугол|параллелограмм/.test(text) ? ' четырёхугольник'
         : /треугол/.test(text) ? ' треугольник' : '';
-      var planeClarification = plane || number===null && /масштаб|катет.*гипотенуз|гипотенуз.*катет|(?:ко)?синус.{0,15}угл/.test(text);
+      var planeClarification = plane || number===null && (/масштаб|катет.*гипотенуз|гипотенуз.*катет|(?:ко)?синус.{0,15}угл/.test(text)
+        || /^(?:егэ (?:ко)?синус|(?:ко)?синус егэ)$/.test(text));
       var levelSuffix = (planeClarification ? ' планиметрия'+shape : '') + (number === null ? '' : ': задание ' + number);
       return done(result('clarify', 'Нужен базовый или профильный ЕГЭ по математике?', ['ege-base', 'ege-profile'], state,
         [choice('ЕГЭ база', 'ЕГЭ база' + levelSuffix), choice('ЕГЭ профиль', 'ЕГЭ профиль' + levelSuffix)]));

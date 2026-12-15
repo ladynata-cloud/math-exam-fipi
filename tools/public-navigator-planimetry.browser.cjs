@@ -76,6 +76,8 @@ module.exports = async (browser,origin,out,pages) => {
         const result=respond({text:level,pathname:'/',dialog:query.dialog});
         assert.ok(result.links[0].url.endsWith(tail),topic);
       }
+      const trig=respond({text:'ЕГЭ синус',pathname:'/'});
+      assert.ok(respond({text:'база',pathname:'/',dialog:trig.dialog}).links[0].url.endsWith('#lesson=practice-right-ratio'));
       const scale=respond({text:'ЕГЭ масштаб',pathname:'/'});
       assert.ok(respond({text:'база',pathname:'/',dialog:scale.dialog}).links[0].url.endsWith('#lesson=practical'));
       const dialog=respond({text:'Планиметрия ЕГЭ',pathname:'/'}).dialog;
@@ -221,6 +223,12 @@ async function entrances(browser,origin) {
     await panel.locator('.switch [href="#podobie-sam"]').click();
     await panel.locator('#question-1').waitFor();
     assert.equal(new URL(page.url()).search,'?grade=8');
+    async function vectors() {
+      await page.getByRole('link',{name:/^2\. Векторы/}).click();
+      await page.locator('[data-vector-basics-entry]').waitFor();
+      await page.waitForLoadState('load');
+      assert.equal(await page.locator('#mx-school-return').count(),0,'No second header outside the geometry panel');
+    }
     for(const [from,endpoint] of [
       ['/ege-profil/','/ege-profil/part-two/index.html#fipi/2027/17'],
       ['/oge/','/trainers/oge-task17-quadrilaterals.html']
@@ -234,12 +242,10 @@ async function entrances(browser,origin) {
       await back.click();
       await page.waitForURL(origin+from+'#planimetry');
       await panel.locator('details[open]').waitFor();
+      if (from==='/ege-profil/') await vectors();
     }
     await page.goto(origin+'/ege-profil/');
-    await page.getByRole('link',{name:/^2\. Векторы/}).click();
-    await page.locator('[data-vector-basics-entry]').waitFor();
-    await page.waitForLoadState('load');
-    assert.equal(await page.locator('#mx-school-return').count(),0,'No second header outside the geometry panel');
+    await vectors();
     for(const extra of ['?board=1','?teacher=1','?room=test','?embed=1','?print=1']) {
       await page.goto(origin+'/geometry-course/'+extra,{waitUntil:'load'});
       assert.equal(await page.locator('#mx-planimetry-script').count(),0);

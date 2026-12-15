@@ -96,7 +96,7 @@
       const source = hubs[hint.hub];
       if (!source || source.split('#')[0] !== clean(referrer)+referrer.search) return '';
       if (source==='/courses/' && Number.isSafeInteger(hint.grade)) hintedGrade=hint.grade;
-      if (hint.plane===true && examHubs.has(source)) hintedPlane=true;
+      if (hint.plane===true && examHubs.has(source.split('#')[0])) hintedPlane=true;
       return source;
     } catch (_) { return ''; }
   }
@@ -114,7 +114,9 @@
     const grade = [...document.querySelectorAll('.mx-grade button[aria-controls="mx-grade-resources"]')].findIndex(b=>b.getAttribute('aria-pressed') === 'true');
     // Only positions in the published lesson and a scroll offset. Never user text.
     const plane = e.composedPath().includes(document.getElementById('planimetry'));
-    if (examHubs.has(clean(here)) && !plane) return;
+    // On a repeated visit clear our last selection when the learner
+    // leaves through another section of the same exam page.
+    if (examHubs.has(clean(here)) && !plane && !snapshot()?.plane) return;
     try {
       if (!nav) {
         const id = catalogueId(target);
@@ -176,7 +178,7 @@
   const savedSource = previous?.getState()?.mathExamReturn;
   // Reuse the exam's own navigation for unrelated entries. An extra bar
   // above a task can push a first-screen diagram out of view on a phone.
-  if (examHubs.has(path) && !savedSource?.plane && !hintedPlane) return;
+  if (examHubs.has(path.split('#')[0]) && !savedSource?.plane && !hintedPlane) return;
   const main = document.querySelector('main');
   const shell = getComputedStyle(document.body);
   const wide = shell.display === 'flex' && shell.flexDirection.startsWith('row');
