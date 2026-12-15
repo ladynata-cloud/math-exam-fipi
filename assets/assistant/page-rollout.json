@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
+  "baseSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -310,14 +310,14 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "ege-profil/atanasyan-10-11/index.html": {
-      "beforeSha256": "0d3a2ff5edd545fa4cb8dd25c3181190c842fa490c83ed7f5f80d1fc71af87e4",
-      "afterSha256": "801e7be4c11f2af2fb37909f172d7b0e36841922ddf8aa19724dfaf07ecd78b0",
+      "beforeSha256": "3d0a6a903ff1ea7c35196d491e54e0840c306939495a38874c44c75185346dab",
+      "afterSha256": "8deda9a7313f0b297b38f535308d8c333587afb1bbc4632874d7c734814d0a30",
       "placement": "before-head-close",
       "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
     },
     "ege-profil/atanasyan-10-11/lesson.html": {
-      "beforeSha256": "fe636797d2c4752fb65fdf5a7b1dd6c218b8f039c4ab37b8c1bf215a27a9d209",
-      "afterSha256": "2b64087a1659d4c953b21f0ca61298f84b3af0e34f3f525d07b57a2587d4a4cc",
+      "beforeSha256": "c11260fde251822420c965091034e61c0332d62f2edbc5ef5c1ff9baa6b913d8",
+      "afterSha256": "09590abacc38ceaa9a7146eadf4c3c8c35dcca2cbe70da81f5c1e7f2d81f4d87",
       "placement": "before-head-close"
     },
     "ege-profil/circle/index.html": {
@@ -352,8 +352,8 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "cd75ed9eb5e7fb6b43414a9fe36f2fe240a998684a3b4f12c598d7e45b3c3773",
-      "afterSha256": "742dd7b18d65328fd654d85fadca78306af302490813121e0b390b044c22b72f",
+      "beforeSha256": "987cfef2083466e71294d17684c51676a5e39e86d4ec72092b7ccb1080d8df48",
+      "afterSha256": "5f1f5a8e0e510c00bba6e4c48b4fcee64a9a635535f89e5bab3a065b9984fd17",
       "placement": "before-head-close",
       "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
     },
@@ -364,8 +364,8 @@
       "sourceSha": "71a20459a6b1c8535c2f2ccdcbab873947f8042e"
     },
     "ege-profil/start/index.html": {
-      "beforeSha256": "bd54543fb58fc245dc75dcecd58007794a2377671e40f69479bfa0927f867be3",
-      "afterSha256": "7f7c6f20a8e70c21210e9c1c575f5692a7455eb73a86501ae501b5db24a41c22",
+      "beforeSha256": "86c3f7b057eae0aea6f7e2dad61b186d6700d015ae6ca9824833568e5bb535f4",
+      "afterSha256": "1494d9667ed1cda737210e9569d8821da7d886b68e121ead4e39eb7863370d07",
       "placement": "before-head-close",
       "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
     },
@@ -491,13 +491,13 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/stereo/index.html": {
-      "beforeSha256": "803f04b1d8a7174405ca11a7e902633e8189ab695cef3bdd2bf602a41ac202d4",
-      "afterSha256": "20ec8ff11d6f03e0e02721c8ee7e11d64cc2997af1c12f0fa1a8b47c6ce2565c",
+      "beforeSha256": "43b74161de2cdac4b114a3e7277acd6ca029ca3354afb003d604cc34742f7073",
+      "afterSha256": "1664032499d9ab21e1fbefd8ed6abac2b80b1f3803fbe73a79a9cefd4fd2acf9",
       "placement": "before-head-close"
     },
     "ege-profil/trainers/stereo/trainer.html": {
-      "beforeSha256": "14bcbf60f5de8569d19833343a6c76606f0eb9aba0bd9199e4c0e2497226d350",
-      "afterSha256": "d6a5236abf1937d77233eaa5da0c91b0090c53e27be229e3ce4485fcbf997567",
+      "beforeSha256": "b69a57f8477fd438c0a14ad97f387252b143088fa6a04e7167607464f4c44582",
+      "afterSha256": "ff6cd1522203da1b06bdb8d9ff669b6a119e11425761e2b034417294aa178422",
       "placement": "before-head-close"
     },
     "ege-profil/trainers/trig-sum-to-product.html": {
@@ -2331,14 +2331,14 @@
       "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/index.html": {
-      "beforeSha256": "2981bbc1cd3a2eaf55235759ef652327483960904eb6ea4ac2f968b64478a338",
-      "afterSha256": "b429fb8e5b561687f4154f3ebed8a2c3be8d4a8d03383cd37071268de9bc8555",
+      "beforeSha256": "711cd94eb793d5a213e7112106cb80b50b216623c6d959d99559364a7ec26ed2",
+      "afterSha256": "cc0656f68b38267efac6ca5c336475f60ef905d34ad70ef3d5b1a4c76c397fd0",
       "placement": "before-head-close",
       "sourceSha": "aac716122960ca981208eeeea4199f8666e8fa24"
     },
     "stereo-course/merzlyak-10-base/index.html": {
-      "beforeSha256": "5ec4467e0bffdc283921d9bc2aac8449f549474b77be4f7fbba7d29289758cfb",
-      "afterSha256": "6e89a5d2d190e4252087512d406e1e6d147ca8e8111fd2c45e75d76f2386a8e5",
+      "beforeSha256": "29552fe1a3567ece066d23a4941592436905d806ee0881f127808095db0f5f09",
+      "afterSha256": "898846fa188ceeb605e0491f1c2bcb7922ebc2380a6e18e1b64406b16ce1b6a7",
       "placement": "before-head-close"
     },
     "stereo-course/sections/index.html": {
@@ -3354,8 +3354,8 @@
       "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/literacy/index.html": {
-      "beforeSha256": "8f2cc6c0a23dc3990847e586ed02af1af76d91fdbe3fb9dda37a6f99f4ea1268",
-      "afterSha256": "3bef5da61c57d512b483dad6bfdb27289e828350a25f4b9ad97caaf5a20904e4",
+      "beforeSha256": "196bc5720b3182763501705cc1a72bb0dfb48dde86fb1ca2239f39c41d146932",
+      "afterSha256": "65a05c81f2d1dba2303b1fef406b21b590412efd1492519696ff3ddfcf87872d",
       "placement": "before-head-close",
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
@@ -3450,8 +3450,8 @@
       "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
     },
     "ege-profil/space-methods/index.html": {
-      "beforeSha256": "df9af6375dad7fd83a648ec131da8ae28a14eda8ba8742ba9d92b08ec5f28ba6",
-      "afterSha256": "0d9f0c774c82344a9c91d8b6c39c186e62e78653c95c1bb9a001434040b18e83",
+      "beforeSha256": "680fd42d5e91407d759022b6f24432e1dc4784c968cd1565ccbfc5fd88f41014",
+      "afterSha256": "37b5d87f998530c9909b0ae7ed5e17ab5cb52a381ba7d95ac4597b641da5e853",
       "placement": "before-head-close",
       "sourceSha": "91087538ef2b975336709224b6c2fb612ea7c9bd"
     }
@@ -8721,6 +8721,24 @@
       },
       "reason": "Reviewed course assessment and book navigation update.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousBaseSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
+      "sourceBaseSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
+      "task": "docs/tasks/STEREOMETRY_COURSE_QUALITY_20261215.md",
+      "changedPaths": [
+        "ege-profil/atanasyan-10-11/index.html",
+        "ege-profil/atanasyan-10-11/lesson.html",
+        "ege-profil/part-two/index.html",
+        "ege-profil/space-methods/index.html",
+        "ege-profil/start/index.html",
+        "ege-profil/trainers/stereo/index.html",
+        "ege-profil/trainers/stereo/trainer.html",
+        "stereo-course/index.html",
+        "stereo-course/literacy/index.html",
+        "stereo-course/merzlyak-10-base/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
