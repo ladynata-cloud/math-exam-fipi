@@ -69,7 +69,7 @@
   function revise() {
     const value = field.value.trim();
     byId('preview').textContent = value || 'Введите вопрос в мастерской.';
-    const reveals = /(?:^|[^\d])(?:12[,.][45]|10[,.]0)(?:[^\d]|$)/.test(value);
+    const reveals = /(?:^|[^\d])(?:12[,.][45]0*|10[,.]0+)(?:[^\d]|$)/.test(value);
     byId('note').textContent = !value ? 'Напишите вопрос для ученика.' :
       reveals ? 'В тексте есть ответ к одному из примеров. Попробуйте заменить его вопросом.' : '';
     byId('save').disabled = !value || reveals;

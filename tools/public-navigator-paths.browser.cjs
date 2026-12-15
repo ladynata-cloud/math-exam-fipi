@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 module.exports = async function schoolPaths(browser,origin,out) {
+  const failures=[];
   const teacher='/pedagogam/', course=teacher+'deepseek/';
   const intro='/trainers/prosto-procenty-6.html';
   for(const [width,height] of [[320,700],[390,844],[768,940],[1280,890]]) {
@@ -29,7 +30,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await tab.screenshot({path:path.join(out,'path-'+tag+'-'+width+'.png'),animations:'disabled'});
     // Visual review of this synthetic run, outside of the live website.
     if ((width===1280 && ['entrance','topic','shelf','exercise','teacher','webcoding'].includes(tag)) ||
-        width===320 && ['entrance','return','exercise','teacher','webcoding'].includes(tag)) {
+        width===320 && ['entrance','topic','return','exercise','teacher','webcoding'].includes(tag)) {
       const jpeg=await tab.screenshot({type:'jpeg',quality:57,animations:'disabled'});
       const resized=await tab.evaluate(async (encoded)=>{
         const pic=new Image();
@@ -46,7 +47,16 @@ module.exports = async function schoolPaths(browser,origin,out) {
       assert.ok(metrics.scroll<=width+1 && metrics.viewport<=width+1,tag+' '+width+' overflow');
       assert.deepEqual(errors,[],tag);
     }
+    async function journey(name,run) {
+      try {await run();}
+      catch (err) {
+        console.error('BROKEN_PATH',name,width,tab.url(),err);
+        failures.push(name+' at '+width+' '+err.message.slice(0,220));
+        await tab.screenshot({path:path.join(out,'failed-'+name+'-'+width+'.png'),animations:'disabled'}).catch(()=>{});
+      }
+    }
     try {
+      await journey('topic',async()=>{
       await tab.goto(origin+'/');
       await visible('.mx-school-roles');
       await check('entrance');
@@ -67,6 +77,11 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await tab.waitForURL(origin+'/#procenty');
       await one('#procenty .picker-back').click();
       await tab.waitForURL(origin+'/#vybor');
+      });
+      await journey('catalogue',async()=>{
+      await tab.goto(origin+'/courses/');
+      await one('header .logo').click();
+      await visible('.mx-school-roles');
       await one('header.site-header a[data-home-view][href="/trainers/"]').click();
       await tab.waitForURL(origin+'/#otkryt-1');
       const shelf=tab.frameLocator('#home-view-stage iframe[data-mx-shelf="catalog"]');
@@ -81,6 +96,9 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await tab.frameLocator('#home-view-stage iframe:visible').locator('body').waitFor();
       assert.equal(await one('#home-view-link').getAttribute('href'),origin+intro);
       await check('exercise');
+      const rect=await one('#home-view-stage iframe:visible').boundingBox();
+      assert.ok(rect.y+rect.height<=height+1,'panel should fit the window');
+      assert.equal(await one('#mx-school-return').isVisible(),false);
       await one('#home-view-back').click();
       await field.waitFor();
       assert.equal(await field.inputValue(),'проценты 6 класс');
@@ -99,7 +117,21 @@ module.exports = async function schoolPaths(browser,origin,out) {
         await one('#home-view-back').click();
         await field.waitFor();
       }
+      await field.fill('ВПР 7 класс базовый уровень');
+      const vpr=shelf.locator('.mx-picks a[href="/trainers/vpr-math/index.html?route=g7"]');
+      await vpr.click();
+      await visible('#home-view-back');
+      assert.equal(await one('#home-view-link').getAttribute('href'),origin+'/trainers/vpr-math/index.html?route=g7');
+      await one('#home-view-back').click();
+      await field.waitFor();
+      assert.equal(await field.inputValue(),'ВПР 7 класс базовый уровень');
+      const strips=shelf.locator('#catalog a[href*="?start=strips"]').first();
+      assert.equal(await strips.getAttribute('target'),'_blank');
+      assert.equal(await strips.getAttribute('rel'),'noopener noreferrer');
       await one('#home-viewer nav a').first().click();
+      });
+      await journey('grade',async()=>{
+      await tab.goto(origin+'/');
       await visible('.mx-school-roles');
       await one('.mx-school-roles a[href="/courses/"]').click();
       await visible('#mx-school-return');
@@ -111,6 +143,8 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await tab.waitForURL(origin+'/courses/');
       await visible('.mx-grade button[aria-pressed="true"]');
       assert.equal(await one('.mx-grade button[aria-pressed="true"]').innerText(),'7');
+      });
+      await journey('teaching',async()=>{
       await tab.goto(origin+teacher);
       await visible('#mx-school-query');
       assert.equal(await one('.work-map a:visible').count(),4);
@@ -130,6 +164,9 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await one('.work-map a[href="#teacher-workshop"]').click();
       await one('.work-try a').click();
       await tab.waitForURL(origin+course+'#hint-lab');
+      });
+      await journey('author',async()=>{
+      await tab.goto(origin+course+'#hint-lab');
       await visible('#hint-lab');
       await check('webcoding');
       const question=one('#hint-text'),preview=one('#hint-preview');
@@ -178,11 +215,14 @@ module.exports = async function schoolPaths(browser,origin,out) {
           assert.equal(await help.isVisible(),false);
         }
       } finally {await isolated.close();}
+      });
       await tab.goto(origin+'/#otkryt-21');
       await visible('#home-view-link');
       assert.equal(await one('#home-view-link').getAttribute('href'),origin+'/trainers/oge-task6-fractions.html');
       assert.deepEqual(errors,[]);
-      console.log('SCHOOL_RETURN_AND_WORKSHOP_OK',width);
+      if (!failures.length) console.log('SCHOOL_RETURN_AND_WORKSHOP_OK',width);
+      if(failures.length) break;
     } finally {await context.close();}
   }
+  assert.deepEqual(failures,[]);
 };

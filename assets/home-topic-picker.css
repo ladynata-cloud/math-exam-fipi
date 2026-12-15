@@ -365,3 +365,5 @@ html:has(.home-picker) { scroll-behavior: auto; }
   .home-view-open #home-view-title {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
   .home-view-open .home-view-bar .container {display:flex;justify-content:space-between;padding-block:2px}
 }
+
+.home-view-open > :is(#mx-school-return,#maxexam-public-assistant) {display:none!important}

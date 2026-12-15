@@ -35,8 +35,9 @@
   function studyURL(value) {
     try {
       const u = new URL(value, location.origin);
-      if (u.origin !== location.origin || u.username || u.password || u.search ||
-          !/^\/(?:trainers|topics|foundations|equations|geometry-course|grade7|school|learning\/grade6-percent-proportions)\//.test(u.pathname) ||
+      const routeForVpr = u.pathname === '/trainers/vpr-math/index.html' && /^\?route=g(?:5|6|7u?|8u?|10)$/.test(u.search);
+      if (u.origin !== location.origin || u.username || u.password || (u.search && !routeForVpr) ||
+          !/^\/(?:trainers|topics|foundations|equations|geometry-course|grade7|school|courses|vpr|stereo-course|geometry-merzlyak|geometry-pogorelov|azbuka-postroeniy-reviewed|oge|ege-baza|ege-profil|pedagogam|widgets|learning\/grade6-percent-proportions)\//.test(u.pathname) ||
           /(?:board|api|invite|login|room|teacher|testing-hub|preview|offline|print|export)/i.test(u.pathname) ||
           !/^(?:|#[a-z0-9_-]+)$/i.test(u.hash) ||
           !/^\/[a-z0-9._/-]+$/i.test(u.pathname) ||
@@ -109,13 +110,28 @@
     const doc = frame.contentDocument;
     if (!doc || !doc.getElementById('catalog')) return;
     catalogue = frame;
+    for (const link of doc.querySelectorAll('a[href*="?start=strips"]')) {
+      link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.append(doc.createTextNode(' ↗'));
+      link.setAttribute('aria-label',link.textContent.trim().replace(/↗$/,'') + ' (откроется в новой вкладке)');
+    }
     doc.addEventListener('click', event => {
-      const source = event.target.closest?.('#catalog a, .mx-picks a, .quick-list a');
+      const source = event.target.closest?.('a[href]');
       if (!source || activity || !inShelf() || event.defaultPrevented || event.button ||
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
           source.hasAttribute('download') || (source.target && source.target !== '_self')) return;
       const url = studyURL(source.href);
-      if (!url || isCatalog(source)) return;
+      if (isCatalog(source) && source.origin === location.origin || source.origin === location.origin &&
+          (source.pathname === '/' || source.pathname === '/index.html')) return;
+      if (!url) {
+        // For example, fraction strips require the top-level window. Preserve
+        // the open catalogue, its filters and scroll without copying a query.
+        if (source.protocol === 'https:' || source.protocol === 'http:') {
+          source.target = '_blank';
+          source.rel = 'noopener noreferrer';
+        }
+        return;
+      }
       event.preventDefault();
       const sourceKey = window.navigation?.currentEntry?.key;
       const label = (source.closest('[data-card]')?.querySelector('h3')?.textContent ||

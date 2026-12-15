@@ -276,11 +276,11 @@
     const choices = one('#vybor .choices');
     if (!choices) return;
     const front = one('#vybor .picker-intro');
-    if (front) front.textContent = 'Выбери тему или напиши свой вопрос. Разберись на примере и попробуй решить похожую задачу самостоятельно.';
+    if (front) front.textContent = 'Разберись на примере. Затем реши похожую задачу без подсказки.';
     const access = node('nav','mx-school-roles');
     access.setAttribute('aria-label','Как будете заниматься');
     for (const [url,label] of [
-      ['/courses/','По классу и учебнику'],['/pedagogam/','Для учителя'],
+      ['/courses/','По классам'],['/pedagogam/','Для учителя'],
       ['/pedagogam/deepseek/','Создать тренажёр']
     ]) {
       const a = node('a','',label);
@@ -289,6 +289,16 @@
     }
     one('#vybor .picker-introduction')?.before(access);
 
+    const placement = window.matchMedia('(max-width:760px)');
+    const firstPanel = one('#vybor .picker-introduction');
+    function placeTopics() {
+      // The six topic links keep their DOM reading order on a phone.
+      const teacher = firstPanel?.querySelector('.picker-teacher');
+      if (placement.matches && teacher) teacher.before(choices);
+      else firstPanel?.after(choices);
+    }
+    placement.addEventListener?.('change',placeTopics);
+    placeTopics();
     const topics = {
       drobi:['Дроби','Доли, общий знаменатель, десятичные дроби','Сравни части целого на рисунке. Попробуй показать одну и ту же долю двумя способами.'],
       schet:['Вычисления','Таблица умножения, столбик, деление уголком','Можно повторить одно действие. Если в столбике потерялся разряд, вернись к шагу, на котором остановился.'],
@@ -390,7 +400,24 @@
     const topic = one('#procenty');
     recommendations(topic?.querySelector('.picker-primary'), 'Потренироваться по шагам или проверить себя', percentages, topic);
     const starters = topic?.querySelector('.mx-recommend');
-    if (starters) topic.querySelector('.picker-primary')?.before(starters);
+    if (starters) {
+      const entry = destination('percent-intro');
+      const intro = entry && topic.querySelector('.lesson-list a[href="' + entry.url + '"]');
+      if (intro && !intro.matches('.picker-lesson,[data-home-view],.mx-practice')) {
+        // Keep the original anchor. It has no numbered viewer route.
+        const item = intro.closest('li');
+        intro.removeAttribute('style');
+        intro.classList.add('mx-route');
+        const arrow = node('span','mx-arrow','→');
+        arrow.setAttribute('aria-hidden','true');
+        const title = intro.querySelector('.lesson-title');
+        if (title) title.textContent = entry.title;
+        intro.append(arrow);
+        starters.querySelector('.mx-related').prepend(intro);
+        if (item && !item.childElementCount) item.remove();
+      }
+      topic.querySelector('.picker-primary')?.before(starters);
+    }
     const older = one('.home-school-links nav > span');
     if (older && entries.has('/courses/')) {
       const full = node('a','','Учебники 10–11 классов');
