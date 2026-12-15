@@ -37,3 +37,61 @@
 #field-help strong{display:block}
 #field-help :focus-visible,#step-advice:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #step-form input[aria-invalid=true],#final-form input[aria-invalid=true]{border-color:var(--error)}
+
+/* The cube is an ungraded first move on the existing stereometry map. */
+.cube-proof{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.22fr);align-items:stretch;margin:18px 0 24px;overflow:hidden;border-radius:22px;box-shadow:0 8px 24px #203c3b12}
+.cube-paper{display:grid;place-items:center;padding:12px;background-color:#f8f7ee;background-image:linear-gradient(#42776a10 1px,transparent 1px),linear-gradient(90deg,#42776a10 1px,transparent 1px);background-size:20px 20px;border:1px solid #cee1d7;border-radius:22px 0 0 22px}
+.cube-paper svg{width:100%;max-height:324px}
+.cube-question{background:#123f44;color:#fdfcf5;padding:clamp(20px,3vw,38px);align-content:center}
+.cube-question p{color:#ffcc91;font-weight:750;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}
+.cube-question h2{margin:0 0 12px;color:#fff7e6;font-family:Georgia,serif;font-weight:500;font-size:clamp(22px,2.5vw,32px)}
+.cube-question button{min-height:44px;font-size:17px;background:#fff9eb;color:#123f44;border:1px solid transparent;border-radius:10px;padding:8px 12px}
+.cube-question button:focus-visible{outline:3px solid #ffcb8e;outline-offset:3px}
+.cube-actions{display:flex;gap:8px;margin:16px 0}
+.cube-actions button{flex:1;font:italic 21px Georgia,serif}
+.cube-question button:is([aria-pressed=true],:hover){background:#ffcb8e;color:#103e42;opacity:1}
+.cube-note{font-size:16px;color:#d0ede5;line-height:1.45}
+.cube-question .cube-next{margin-top:12px}
+.cube-question .cube-next[hidden]{display:none}
+#stereo-route-map .card[data-stereo-route]{border-top:4px solid #378375}
+#stereo-route-map .card[data-stereo-route] h3{font-size:1.25rem;line-height:1.24}
+#main:has(.stereo-work,.cube-proof) h1{letter-spacing:-.035em;line-height:1.12;color:#143f43}
+.stereo-work .condition{background:#fffefa}
+.stereo-work .diagram svg{max-height:344px;border-radius:14px}
+.stereo-work .diagram text{paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
+.stereo-work .work>.panel:first-child{border-top:4px solid #317f72}
+@media(max-width:740px){
+ .cube-proof{grid-template-columns:minmax(0,1fr);margin:12px 0 14px}
+ .cube-paper{padding:6px;border-radius:22px 22px 0 0}
+ .cube-paper svg{height:clamp(164px,56vw,222px)}
+ .cube-question{padding:16px;font-size:16px;line-height:1.4}
+ .cube-question h2{font-size:21px}
+ .cube-actions{margin:10px 0}
+ .cube-actions button{padding:7px}
+ #main:has(.stereo-work,.cube-proof){padding-top:10px}
+ #main:has(.stereo-work,.cube-proof) h1{font-size:23px;margin:5px 0 9px}
+ #main:has(.stereo-work)>.eyebrow{margin:5px 0}
+ #main:has(.stereo-work) .modes{gap:5px;margin:6px 0 10px}
+ #main:has(.stereo-work) .modes a{min-height:38px;font-size:14px;padding:7px 9px}
+ .stereo-work{gap:10px}
+ .stereo-work .panel{padding:13px}
+ .stereo-work .condition>h2{font-size:17px;margin:0 0 4px}
+ .stereo-work .condition>div{font-size:16px;line-height:1.4}
+ .stereo-work .diagram{margin:5px auto}
+ .stereo-work .diagram svg{max-height:218px}
+ .stereo-work .condition>.caption{margin:4px 0 0;font-size:14px;line-height:1.3}
+ .stereo-work .work h2{font-size:18px;margin:0 0 6px}
+}
+#main .space-options{margin:6px 0 10px;border:0;padding:0;background:transparent;color:#13594e;font-size:15px}
+#main .space-options summary{cursor:pointer;padding:7px 0}
+#main .space-options .modes{margin:5px 0}
+#main:has(.cube-proof)>p:has([href*="visual-steps"]){display:flex;gap:8px;flex-wrap:wrap}
+#main:has(.cube-proof):focus:not(:focus-visible),#main:has(.stereo-work):focus:not(:focus-visible){outline:none}
+@media(max-width:740px){
+ #main:has(.stereo-work)>.back,#main:has(.cube-proof)>.back{font-size:15px;margin:0}
+ #main:has(.stereo-work)>.eyebrow,#main:has(.cube-proof)>.eyebrow{margin:3px 0}
+ .stereo-work .condition>.caption{font-size:14px}
+ #main .stereo-work .condition>.diagram svg{height:190px}
+ .stereo-work .work .panel{margin-top:0}
+ .stereo-work #step-form .eyebrow{margin-block:4px}
+}

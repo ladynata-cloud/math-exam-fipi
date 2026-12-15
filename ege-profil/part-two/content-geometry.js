@@ -20,7 +20,7 @@
     const scale=Math.min(290/(maxX-minX||1),185/(maxY-minY||1));
     const tr=p=>[35+(p[0]-minX)*scale,225-(p[1]-minY)*scale];
     const line=(pair,color)=>{const a=tr(points[pair[0]]),b=tr(points[pair[1]]),active=detail.labels&&color==='#bc4e22';return '<line'+(active?' data-proof-segment="'+xml(pair[0]+pair[1])+'"':'')+' x1="'+a[0].toFixed(2)+'" y1="'+a[1].toFixed(2)+'" x2="'+b[0].toFixed(2)+'" y2="'+b[1].toFixed(2)+'" stroke="'+color+'" stroke-width="'+(active?4:2)+'"'+(pair[2]?' stroke-dasharray="6 5"':'')+'/>';};
-    const corners=(detail.corners||[]).map(({angle,points})=>'<polyline data-right-angle="'+xml(angle)+'" points="'+points.map(p=>tr(p).map(x=>x.toFixed(2)).join(',')).join(' ')+'" fill="none" stroke="#9d431f" stroke-width="2"/>').join('');
+    const corners=(detail.corners||[]).map(({angle,points,hidden})=>'<polyline'+(hidden?' stroke-dasharray="3 2"':'')+' data-right-angle="'+xml(angle)+'" points="'+points.map(p=>tr(p).map(x=>x.toFixed(2)).join(',')).join(' ')+'" fill="none" stroke="#9d431f" stroke-width="2"/>').join('');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(detail.viewBox||'0 0 360 '+(265+notes.length*20))+'" role="img" aria-label="'+xml(title)+'"><title>'+xml(title)+'</title><rect width="360" height="100%" fill="#fff"/>'+circles.map(c=>{const p=tr(c);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+c[2]*scale+'" fill="none" stroke="#17695c" stroke-width="2"/>';}).join('')+edges.map(e=>line(e,'#38566b')).join('')+accent.map(e=>line(e,'#bc4e22')).join('')+corners+Object.entries(points).map(([label,p])=>{const q=tr(p);const [dx,dy]=detail.labels?.[label]||[5,-7];return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.5" fill="#163e47"/><text x="'+(q[0]+dx)+'" y="'+(q[1]+dy)+'" font-size="'+(detail.labels?22:15)+'" fill="#163e47">'+xml(label)+'</text>';}).join('')+notes.map((n,i)=>'<text x="16" y="'+(260+i*20)+'" font-size="13" fill="#38566b">'+xml(n)+'</text>').join('')+'</svg>';
   }
   const project=p=>[p[0]+.38*p[1],p[2]+.25*p[1]];
@@ -92,7 +92,7 @@
       return {angle:one+vertex+two,points:[u,u.map((x,k)=>x+w[k]),w].map(d=>project(v.map((x,k)=>x+d[k])))};
     }
     const side=corner('M','S','B'),base=corner('M','A','O'),height=corner('O','S','M');
-    const figure=(caption,mark,corners=[])=>({caption,diagram:diagram(caption,view(p),edges.filter(e=>!mark.includes(e)),mark,[],dimensions,{labels:proofLabels,corners,viewBox:'4 4 352 270'})});
+    const figure=(caption,mark,corners=[])=>({caption,diagram:diagram(caption,view(p),edges.filter(e=>!mark.includes(e)),mark.map(e=>e===om?['O','M',true]:e),[],dimensions,{labels:proofLabels,corners:corners.map(c=>({...c,hidden:c!==side})),viewBox:'4 4 352 270'})});
     const task=make('p2-15-dihedral',i,`В правильной четырёхугольной пирамиде SABCD сторона основания равна ${a}, высота SO=${h}. M — середина AB. а) Докажите, что ∠SMO — линейный угол двугранного угла между (SAB) и (ABCD) внутри пирамиды. б) Найдите его тангенс.`,diagram('Правильная пирамида, O — центр, M — середина AB',view(p),edges,[so,sm,om],[],dimensions),[
       step('Найдите OM.',a/2,'Соедините M с серединой противоположной стороны квадрата. Какую часть полученного отрезка составляет OM?',`OM=${a}/2=${a/2}.`),
       step('Чему равен угол SOM в градусах?',90,'SO — высота пирамиды, OM лежит в основании. Какой угол образует высота с прямой OM?','SO ⟂ OM, поэтому ∠SOM=90°.'),
@@ -115,6 +115,72 @@
     return task;
   }));
   root.ProfileDihedralView=id=>dihedralViews.get(id);
+  // Project the actual solid, including the two inside strokes of each square.
+  // The published task/answer records retain their IDs, keys and solved prefixes.
+  function spatialView(task){
+    const {kind,u,v,h,k,m,n}=task.meta;
+    if(kind==='dihedral')return {...dihedralViews.get(task.id),
+      steps:task.steps.map((s,i)=>i!==2?s:{...s,
+        prompt:'Чему равен тангенс угла SMO?',
+        hint:'В треугольнике SOM найди катет напротив угла при M. На какой катет нужно разделить его длину?',
+        explanation:'Для угла при M катет SO противолежащий, а OM прилежащий. Поэтому tg ∠SMO = '+s.explanation})};
+    if(!['projection','section','distance','line-plane','coordinate-angle'].includes(kind))return null;
+    const prism=kind==='line-plane'||kind==='coordinate-angle';
+    const P={A:[0,0,0],B:[u,0,0],C:[prism?u:0,v,0]};
+    const paths=[],focus=[],corners=[];
+    const camera=prism?project:([x,y,z])=>[x-.5*y,z+.30*x+.35*y];
+    const coordinates=()=>Object.fromEntries(Object.entries(P).map(([name,p])=>[name,camera(p)]));
+    const labels=prism?{A:[-17,18],B:[4,20],C:[6,6],D:[-20,1],'A₁':[-26,-7],'B₁':[3,20],'C₁':[5,-5],'D₁':[-20,-6]}:
+      {A:[-6,23],B:[6,4],C:[-23,4],S:[-6,-10],M:[5,7],N:[6,-3],P:[-20,-3],K:[3,21]};
+    function square(a,o,b,hidden=false){
+      const dir=id=>P[id].map((x,i)=>x-P[o][i]);
+      const d=dir(a),e=dir(b),size=Math.min(.22*Math.min(Math.hypot(...d),Math.hypot(...e)),.067*Math.max(u,v,h));
+      const step=L=>L.map(x=>x*size/Math.hypot(...L)),r=step(d),s=step(e);
+      corners.push({angle:a+o+b,hidden,points:[r,r.map((x,i)=>x+s[i]),s].map(w=>camera(P[o].map((x,i)=>x+w[i])))});
+    }
+    if(prism){
+      P.D=[0,v,0];
+      for(const a of 'ABCD')P[a+'₁']=[P[a][0],P[a][1],h];
+      paths.push(['A','B'],['B','C'],['C','D',true],['D','A',true],['A₁','B₁'],['B₁','C₁'],['C₁','D₁'],['D₁','A₁'],['A','A₁'],['B','B₁'],['C','C₁'],['D','D₁',true]);
+      if(kind==='line-plane'){
+        focus.push(['A','C',true],['A','C₁',true]);
+        square('A','C','C₁',true);square('B','A','D',true);
+      }else{
+        focus.push(['A','B₁'],['B','C₁'],['A','D₁',true]);
+        square('A','B','B₁');square('B','C','C₁');
+      }
+    }else{
+      P.S=[0,0,h];
+      // The only edge shared by the two rear faces ABC and BCS is BC.
+      paths.push(['A','B'],['B','C',true],['C','A'],['S','A'],['S','B'],['S','C']);
+      square('B','A','C',true);square('S','A','B');
+      if(kind==='distance')square('S','A','C');
+      if(kind==='projection'){
+        P.K=k;focus.push(['A','K',true],['S','K',true]);
+        square('A','K','B',true);
+      }else if(kind==='section'){
+        const t=m/n;P.M=[0,0,h*(1-t)];P.N=[u*t,0,h*(1-t)];P.P=[0,v*t,h*(1-t)];
+        focus.push(['M','N'],['M','P'],['N','P',true]);
+      }
+    }
+    const title=prism?'Прямоугольный параллелепипед. AB = '+u+', AD = '+v+', AA₁ = '+h:
+      'Тетраэдр с тремя перпендикулярными рёбрами при A. AB = '+u+', AC = '+v+', AS = '+h;
+    const draw=()=>diagram(title,coordinates(),paths,focus,[],[],{labels,corners,viewBox:'0 0 360 260'});
+    const result={diagram:draw()};
+    if(kind==='projection'){
+      // Mark the requested perpendicular only after its justification.
+      square('S','K','C',true);
+      result.solutionFigures=[{diagram:draw(),caption:'AK — проекция SK. Из AK ⟂ BC следует SK ⟂ BC по теореме о трёх перпендикулярах.'}];
+    }
+    if(kind==='distance'){
+      result.steps=task.steps.map((s,i)=>i===0?{...s,
+        hint:'Выбери оси вдоль AB, AC и AS. Подставь B = ('+u+', 0, 0). Какой член уравнения не обращается в ноль?',
+        explanation:'В точке B получаем '+v*h+' · '+u+'. В C и S остаются соответственно '+u*h+' · '+v+' и '+u*v+' · '+h+'. Все три произведения равны '+u*v*h+'. Три неколлинеарные точки определяют плоскость.'}:s);
+    }
+    return result;
+  }
+  root.ProfileSpatialView=spatialView;
+
 
   add('p2-15-distance',15,'Расстояние от точки до плоскости','Составить уравнение плоскости по трём точкам и найти расстояние.',[
     'Выбирайте координатные оси по трём попарно перпендикулярным рёбрам. Плоскость через точки (u,0,0), (0,v,0), (0,0,h) имеет уравнение x/u+y/v+z/h=1.',
