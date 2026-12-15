@@ -188,6 +188,10 @@
     (search.closest('.search-box') || search).after(picks);
     let timer;
     function update(section) {
+      // The catalogue already filters individual materials for named
+      // searches. Keep the same distinction when a search is cleared.
+      const extra = one('#college');
+      if (extra) extra.hidden = section === 'Все' && !search.value.trim();
       clearTimeout(timer);
       delete document.body.dataset.mxMatches;
       picks.hidden = true;
@@ -214,6 +218,19 @@
     document.addEventListener('mathexam:catalog-filter', e => update(e.detail.section));
     search.addEventListener('input', () => update(one('#chips .active')?.dataset.filter || 'Все'));
     update(one('#chips .active')?.dataset.filter || 'Все');
+    function showExtra() {
+      if(location.hash !== '#college') return;
+      const chip=one('#chips .chip[data-filter="Дополнительно"]');
+      if (!chip) return;
+      search.value='';
+      chip.click();
+      one('#college')?.scrollIntoView({block:'start'});
+    }
+    showExtra();
+    window.addEventListener('hashchange',event=>{
+      if(location.hash==='#college') showExtra();
+      else if(new URL(event.oldURL).hash==='#college') one('#chips .chip[data-filter="Все"]')?.click();
+    });
     window.addEventListener('pagehide', () => clearTimeout(timer));
   }
 
@@ -284,6 +301,10 @@
       ['/pedagogam/deepseek/','Создать тренажёр']
     ]) {
       const a = node('a','',label);
+      if (url === '/pedagogam/deepseek/') {
+        a.className='mx-web-course';
+        a.replaceChildren(node('span','','Веб-кодинг'),node('span','',label));
+      }
       a.href = url;
       access.append(a);
     }
@@ -352,20 +373,108 @@
       refresh();
     }
   }
+  const options = {
+    '5':['/courses/vilenkin-5/','peterson5','vilenkin5-part1','foundations','vpr-g5'],
+    '6':['/courses/vilenkin-6/','peterson6','percent-intro','/trainers/motion-grade6/','vpr-g6'],
+    '7':['grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
+    '8':['makarychev8','/trainers/merzlyak8-2022/','atanasyan','merzlyak','pogorelov','vpr-g8','vpr-g8u'],
+    '9':['makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','oge'],
+    '10–11':['alimov','nikolsky','/school/nelin/','stereo','merzlyak10','vpr-g10','/ege-baza/','ege-profile']
+  };
+
+  // One explicit bookmark, never an automatic log of pages opened or work
+  // attempted. Resolve the id against the same grade list on every render.
+  const gradeIds = new Map();
+  for (const key of Object.values(options).flat()) {
+    const item=destination(key);
+    if (item && !cabinet(item)) gradeIds.set(item.id,item);
+  }
+  let pinnedId = '', savedBar, pinFeedback;
+  const pinKey='mathExam.publicLesson.v1';
+  function openPinned() {
+    try { pinnedId=gradeIds.get(localStorage.getItem(pinKey))?.id || ''; }
+    catch { pinnedId=''; }
+    drawPinned();
+  }
+  function updatePin(id) {
+    if (id && !gradeIds.has(id)) return;
+    try {
+      if (id) localStorage.setItem(pinKey,id);
+      else localStorage.removeItem(pinKey);
+      pinnedId=id;
+      pinFeedback.textContent=id
+        ? 'На главной сохранена ссылка «'+gradeIds.get(id).title+'».'
+        : 'Закладка убрана. Ответы в тренажёре не изменились.';
+      drawPinned();
+      return true;
+    } catch {
+      pinFeedback.textContent='Не получилось изменить закладку. В этом браузере хранение данных может быть отключено. Можно открыть занятие по ссылке.';
+      return false;
+    }
+  }
+  function stylePin(button) {
+    const current=button.dataset.pin===pinnedId;
+    const label=current?'Убрать с главной':pinnedId?'Заменить закладку на главной':'Оставить на главной';
+    button.setAttribute('aria-label',label+' · '+gradeIds.get(button.dataset.pin).title);
+    button.setAttribute('aria-pressed',String(current));
+    button.title=label;
+    button.querySelector('path').setAttribute('fill',current?'currentColor':'none');
+  }
+  function bookmark(entry) {
+    const row=node('div','mx-grade-row');
+    const mark=button('mx-bookmark ym-disable-clickmap','');
+    mark.dataset.pin=entry.id;
+    mark.innerHTML='<svg aria-hidden="true" width="20" height="23" viewBox="0 0 20 23"><path d="M4 2h12a1 1 0 0 1 1 1v17l-7-5-7 5V3a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg>';
+    stylePin(mark);
+    mark.addEventListener('click',()=>updatePin(entry.id===pinnedId?'':entry.id));
+    row.append(link(entry),mark);
+    return row;
+  }
+  function drawPinned() {
+    if(!savedBar)return;
+    const entry=gradeIds.get(pinnedId);
+    savedBar.replaceChildren();
+    savedBar.hidden=!entry;
+    if (entry) {
+      const action=link(entry);
+      if(entry.id==='foundations' && entry.url==='/foundations/')action.href='/foundations/#course-5-6';
+      const label=node('span','mx-pin-heading','Моя закладка');
+      const remove=button('mx-unpin ym-disable-clickmap','Убрать');
+      remove.setAttribute('aria-label','Убрать закладку с главной');
+      remove.addEventListener('click',()=>{
+        if(updatePin('')) {
+          const next=one('.mx-grade [aria-controls="mx-grade-resources"][aria-pressed="true"]') ||
+            one('.mx-grade [aria-controls="mx-grade-resources"]') || one('#mx-school-query') || one('.mx-school-roles a');
+          next?.focus({preventScroll:true});
+        }
+      });
+      savedBar.append(label,action,remove);
+    }
+    document.querySelectorAll('#mx-grade-resources .mx-bookmark').forEach(stylePin);
+  }
+  function mountPinned() {
+    const target=page==='home'?one('#vybor .mx-school-roles'):one('.mx-grade .mx-choices');
+    if (!target) return;
+    const root=node('div','mx-pin-area ym-hide-content');
+    pinFeedback=node('div','mx-pin-feedback');
+    pinFeedback.setAttribute('role','status');
+    savedBar=node('section','mx-pinned');
+    savedBar.setAttribute('aria-label','Закладка на этом устройстве');
+    root.append(savedBar,pinFeedback);
+    target.after(root);
+    openPinned();
+    window.addEventListener('storage',e=>{if(e.key===pinKey||e.key===null){pinFeedback.textContent='';openPinned()}});
+    window.addEventListener('pageshow',e=>{if(e.persisted){pinFeedback.textContent='';openPinned()}});
+  }
+
   function byGrade() {
     const host = one('main > .lead');
     if (!host) return;
-    const options = {
-      '5':['/courses/vilenkin-5/','peterson5','vilenkin5-part1','foundations','vpr-g5'],
-      '6':['/courses/vilenkin-6/','peterson6','percent-intro','/trainers/motion-grade6/','vpr-g6'],
-      '7':['grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
-      '8':['makarychev8','/trainers/merzlyak8-2022/','atanasyan','merzlyak','pogorelov','vpr-g8','vpr-g8u'],
-      '9':['makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','oge'],
-      '10–11':['alimov','nikolsky','/school/nelin/','stereo','merzlyak10','vpr-g10','/ege-baza/','ege-profile']
-    };
     const panel = node('section','mx-grade');
     const caption = node('h2','mx-picks-title','Выбери класс');
     const controls = node('div','mx-choices');
+    const explain=node('p','mx-pin-intro','Значок закладки рядом с занятием оставит на главной одну ссылку. Она видна всем, кто пользуется этим браузером.');
+    explain.hidden=true;
     controls.setAttribute('role','group');
     controls.setAttribute('aria-label','Класс или ступень обучения');
     const routes = node('div','mx-related');
@@ -376,19 +485,41 @@
       for (const b of controls.children) b.setAttribute('aria-pressed',String(b.textContent === key));
       for (const id of (options[key] || [])) {
         const entry = destination(id);
-        if (entry) routes.append(link(entry));
+        if (entry && gradeIds.has(entry.id)) routes.append(bookmark(entry));
       }
       routes.hidden = !routes.childElementCount;
+      explain.hidden=routes.hidden;
     }
     for (const key of Object.keys(options)) {
       const b = button('mx-choice',key);
       b.setAttribute('aria-controls', routes.id);
-      b.addEventListener('click', () => change(b.getAttribute('aria-pressed') === 'true' ? '' : key));
+      b.addEventListener('click', () => {
+        const selected=b.getAttribute('aria-pressed') === 'true' ? '' : key;
+        change(selected);
+        // A direct class link should still match what is visible after a
+        // change. Keep the plain catalogue URL plain for existing visits.
+        if (/^#class-(?:5|6|7|8|9|10-11)$/.test(location.hash)) {
+          try {
+            const fragment=selected?'#class-'+selected.replace('–','-'):'';
+            history.replaceState(history.state,'',location.pathname+location.search+fragment);
+          } catch (_) { /* The menu works without changing the address. */ }
+        }
+      });
       controls.append(b);
     }
-    panel.append(caption,controls,routes);
+    panel.append(caption,controls,explain,routes);
     host.after(panel);
-    change('');
+    mountPinned();
+    const selectFromLink=()=>{
+      const choice=location.hash.match(/^#class-(5|6|7|8|9|10-11)$/)?.[1]?.replace('-','–');
+      if (!Object.prototype.hasOwnProperty.call(options,choice))return false;
+      change(choice);
+      const active=controls.querySelector('[aria-pressed="true"]');
+      if (active) { active.focus({preventScroll:true});panel.scrollIntoView({block:'start'}); }
+      return true;
+    };
+    window.addEventListener('hashchange',selectFromLink);
+    if(!selectFromLink())change('');
   }
 
   const percentages = ['percent-intro','percent-guided','percent-words','percent-solo'];
@@ -396,6 +527,7 @@
   if (page === 'home') {
     one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Например, проценты'));
     schoolFront();
+    mountPinned();
     sixths();
     const topic = one('#procenty');
     recommendations(topic?.querySelector('.picker-primary'), 'Потренироваться по шагам или проверить себя', percentages, topic);

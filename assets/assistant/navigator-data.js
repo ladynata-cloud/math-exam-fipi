@@ -1061,7 +1061,15 @@
   function planningLesson(text) {
     return /(?:подготовить|готовлю|готовим|подготовлю|составить|разработать|план|конспект|материал[ыа]?) (?:открыт[а-я]* |свой |мой |для |к )?(?:урок|заняти)/.test(text);
   }
+  // A topic and the word "teacher" do not by themselves turn a request
+  // for an interactive lesson into a request for printed work.
+  function interactivePercent(text) {
+    return wantsPercent(text) && /тренажер|интерактив/.test(text) &&
+      !/рабоч[а-я]* лист|печат|принтер|на бумаге|пдф|pdf|раздат|карточк|контрольн|проверочн|самостоятельн.{0,6}работ|комплект/.test(text);
+  }
+
   function requestedMaterial(text, context) {
+    if (interactivePercent(text)) return '';
     if (preparingToStudy(text)) return '';
     // A rejected format is not a request for that format, in either word order.
     if (rejectsPrint(text)) return '';
@@ -1239,6 +1247,8 @@
     function show(message, ids, actions) { return curated('teacher-materials', message, ids, state, actions); }
     // The name printed on a workshop link must work when pasted back
     // into the search field, even if the heading mentions a lesson number.
+    if (teacherPage(pathname) && pathname.indexOf('/deepseek/')>=0 && /^(?:с чего начать|как начать работу)$/.test(text))
+      return show('Для первого проекта выберите свой пример или готовый образец. Если хотите попробовать один шаг, измените подсказку.', ['web-first','web-adapt','desk-code']);
     var resource = catalogue.find(function(row) {
       return /^(?:web|desk)-/.test(row.id) && normalize(row.title).replace(/[!?.,…]+/g,' ').trim().replace(/\s+/g,' ')===text;
     });
@@ -1269,7 +1279,7 @@
     if (/готов[а-я]* тренажер[а-я]* для (?:учител|педагог|преподавател)/.test(text))
       return show('Здесь можно выбрать образец, проверить его и адаптировать под класс.', ['web-samples','teacher-materials','desk-code']);
     if ((teacherPage(pathname) || /учител|педагог|преподавател|репетитор/.test(text)) &&
-        /чем.{0,28}(?:помо|полез)|что (?:у вас|здесь|тут|на сайте|есть на сайте).{0,16}(?:для меня|для учител|педагог|преподавател)|^помощь (?:учителю|педагогу|преподавателю)$|^что здесь можно сделать/.test(text) &&
+        /(?:зачем|для чего).{0,18}сайт|^что (?:вы |сайт )?(?:можете |может )?предложить (?:учител|педагог|преподавател)|(?:как|что).{0,12}сайт.{0,15}(?:помо|предлага|даст|может дать)|^(?:с чего начать|как начать работу)$|^(?:я )?(?:учитель|преподаватель|педагог|репетитор)(?: математики| по математике)? с чего начать$|чем.{0,28}(?:помо|полез)|что (?:у вас|здесь|тут|на сайте|есть на сайте).{0,16}(?:для меня|для учител|педагог|преподавател)|^помощь (?:учителю|педагогу|преподавателю)$|^что здесь можно сделать/.test(text) &&
         !/нужен|ищу|я учени|заняти[ея] с|репетитор[ау] |веб|кодинг|дроб|процент|уравнени|задач|учебник|егэ|огэ/.test(text))
       return show('Выберите тему. Можно дать классу лист без ответов, разобрать конкретную ошибку или изменить подсказку и скачать собственный тренажёр.',teacherPage(pathname)?['teacher-materials','desk-code','webcoding']:['teachers','teacher-materials','desk-code'],teacherActions());
     var trainingFile = /файл.{0,18}тренаж|тренаж.{0,18}файл/.test(text) &&
@@ -1297,6 +1307,12 @@
     if ((author || trainingFile) && /сохран|откры|запуст|расширени|в браузере|не работа/.test(text) &&
         /html|хтмл|файл|тренаж|код/.test(text) && !/прогресс|ответ|решени|задан|отчет|закладк/.test(text))
       return show('В уроке 3 показано, как сохранить код с расширением .html и проверить файл без интернета.', ['web-save','web-check']);
+    if (/шаблоны (?:для )?(?:своих |готовых )?тренажер/.test(text))
+      return show('Выберите готовый пример и откройте урок по его адаптации. Для быстрой пробы можно изменить только одну подсказку.', ['web-samples','web-adapt','desk-code']);
+    if ((teacherPage(pathname) || teacher) && /^(?:я |учитель |хочу |как |мне |научиться )*(?:писать код|программировать)(?: для (?:урока|школы|тренажеров))?$/.test(text))
+      return show('В курсе веб-кодинга вы создадите HTML-тренажёр с помощью нейросети. Можно начать с двух готовых задач и собственной подсказки.', ['webcoding','desk-code','web-first']);
+    if (/^(?:я |хочу |как |мне |самому |научиться |научите |меня )*(?:делать|сделать) (?:свои |классные |учебные |собственные |интересные |интерактивные )*тренажеры(?: для (?:учеников|урока|детей|класса))?$/.test(text))
+      build=true;
     if (author || build || change || /50 тренажер|образцы тренажер/.test(text) || /провер.{0,12}тренажер перед|мастерск.{0,6}подсказ/.test(text)) {
       if (/методик|стать[яиюе]|почитать|что такое/.test(text))
         return show('Прочитайте, как выбрать одно затруднение ученика и превратить его в упражнение. Затем попробуйте изменить подсказку.', ['web-method','web-example','webcoding']);
@@ -1333,6 +1349,7 @@
       var sheet = requestedMaterial(text, context);
       if (sheet && sheet.indexOf('sheet-')===0) return show('Для этой темы есть материалы к уроку. Просмотрите задания и ответы, затем выберите подходящий вариант для класса.', [sheet,'teacher-materials','teachers']);
     }
+    if (interactivePercent(text)) return null;
     if (wantsPercent(text) && (teacher || papers || /карточк|к уроку|к занятию/.test(text))) {
       var grade = classNumber(text);
       if (grade && (grade<6 || grade>9)) return null;
@@ -1765,6 +1782,14 @@
     if (response.kind === 'percentages') response.dialog.percentTopic = true;
     return response;
   }
-  return Object.freeze({ catalogue: catalogue, welcome: welcome, respond: turn });
+  // A branded book route and seven VPR tracks are the only query-based
+  // destinations of the grade picker. Never accept an extra parameter.
+  function publicGradeRoute(pathname, search) {
+    if (typeof pathname !== 'string' || typeof search !== 'string' || !search) return false;
+    return ['makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'].some(function(id) {
+      return byId[id] && byId[id].url.split('#')[0] === pathname + search;
+    });
+  }
+  return Object.freeze({ catalogue: catalogue, welcome: welcome, respond: turn, publicGradeRoute: publicGradeRoute });
 });
 

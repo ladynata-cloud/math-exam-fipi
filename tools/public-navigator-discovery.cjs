@@ -12,6 +12,14 @@ function checkDiscovery(api) {
   }
   check(lessons.size === api.catalogue.length, 'duplicate destination id');
   check(urls.size === api.catalogue.length, 'duplicate destination URL');
+  const special=['makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'];
+  for (const [id,path] of lessons) {
+    const u=new URL(path,'https://mathexam.space');
+    check(api.publicGradeRoute(u.pathname,u.search)===special.includes(id),'query policy '+id);
+    for(const extra of ['&room=abc','&learning=1','&embed=1','&board=1','&preview=1','&route=g5','&t=1']){
+      check(!api.publicGradeRoute(u.pathname,u.search+extra),'unexpected parameter '+id);
+    }
+  }
   function turn(q, pathname = '/', last) {
     const r = api.respond({ text:q, pathname, dialog:last?.dialog,
       difficultyCount:last?.difficultyCount, referralShown:last?.referralShown });
@@ -71,6 +79,22 @@ function checkDiscovery(api) {
     }
     check(turn('Чем мне поможет этот сайт?',path).links[0]?.url===lessons.get('teacher-materials'),'how can this site help a teacher');
   }
+  for (const [key,queries] of Object.entries({
+    'percent-intro':['я учитель, хочу самый новый тренажёр по процентам','я учитель, нужен тренажер по процентам для 6 класса'],
+    'percent-discount':['учитель, хочу тренажер по скидкам'],
+    'percent-vilenkin':['я учитель, тренажер на проценты по Виленкину 6'],
+    'sheet-percent':['учитель тренажёр по процентам для печати'],
+    teachers:['как сайт поможет мне как учителю','я учитель по математике, с чего начать?','что вы можете предложить учителю'],
+    'web-samples':['шаблоны тренажёров'],
+    'web-first':['как делать классные тренажеры для учеников','научите меня делать свои тренажёры'],
+    foundations:['с чего начать']
+  })) for (const query of queries) first(query,key);
+  for(const [path,query,id] of [
+    ['/pedagogam/','С чего начать?','teacher-materials'],
+    ['/pedagogam/','Зачем мне этот сайт?','teacher-materials'],
+    ['/pedagogam/','Я хочу научиться писать код','webcoding'],
+    ['/pedagogam/deepseek/','С чего начать?','web-first']
+  ])check(turn(query,path).links[0]?.url===lessons.get(id),query+' on '+path);
   const paths = ['/', '/trainers/', '/foundations/', '/geometry-course/', '/ege-baza/', '/ege-profil/',
     '/oge/', '/school/peterson6/', '/trainers/oge-course/'];
   const goal = ['/trainers/prosto-procenty-6.html','/learning/grade6-percent-proportions/index.html',

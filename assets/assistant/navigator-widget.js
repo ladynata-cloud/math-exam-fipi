@@ -823,11 +823,12 @@
       document.querySelector('link[href^="/assets/site.css"]') &&
       !document.body.classList.contains('arz-method') &&
       !/^\/(?:trainers|book|b|learning)\//.test(path);
-    if (!shelf && /^(?:|\?start=(?:part|strips))$/.test(root.location.search) &&
+    const publicGrade = root.MathExamPublicAssistantData?.publicGradeRoute?.(root.location.pathname,root.location.search);
+    if (!shelf && (publicGrade || /^(?:|\?start=(?:part|strips))$/.test(root.location.search)) &&
         (hub || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&
         !document.getElementById('mx-school-return-script')) {
       document.head.append(element('script', undefined, {
-        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215e'
+        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215f'
       }));
     }
     if (!hub && !common) return;
@@ -835,7 +836,7 @@
     if (document.getElementById('mx-school-style')) return;
     document.body.dataset.mxSchool = hub || 'common';
     document.head.append(element('link', undefined, {
-      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215b'
+      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215d'
     }));
     if (hub === 'teacher' && !root.location.search && !document.getElementById('mx-lesson-desk')) {
       document.head.append(element('script', undefined, {
@@ -844,7 +845,7 @@
     }
     if (!hub || !root.MathExamPublicAssistantData) return;
     document.head.append(element('script', undefined, {
-      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261215b'
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261215d'
     }));
   }
   function start() {

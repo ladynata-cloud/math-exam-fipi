@@ -414,3 +414,44 @@
   .math-home .home-picker .choices .picker-card {display:grid;align-content:start;gap:8px;min-height:84px}
   .math-home .home-picker .choices .symbol {width:40px;white-space:nowrap}
 }
+
+@media screen {
+  .mx-pin-area {min-width:0}
+  .mx-pinned[hidden],.mx-pin-intro[hidden],.mx-pin-feedback:empty {display:none}
+  .mx-pin-area,.mx-pin-intro {font:400 16px/1.4 var(--mx-ui);color:var(--mx-muted)}
+  .mx-pin-intro,.mx-pin-feedback {margin:14px 0 8px}
+  .mx-pin-feedback {color:#195a50}
+  .mx-pinned:not([hidden]) {display:flex;align-items:center;gap:6px 14px;border:1px solid #bbd7ce;border-radius:14px;background:#eef7f2;padding:8px 14px;margin:14px 0}
+  .mx-pinned .mx-pin-heading {font-size:14px;font-weight:700;color:#28594f}
+  .mx-pinned a.mx-route {flex:1;min-width:0;padding:8px 10px;border-radius:8px;background:#fff}
+  .mx-pin-area .mx-unpin {font:600 15px/1.35 var(--mx-ui);background:none;color:var(--mx-accent);border:0;min-height:44px;padding:6px 8px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+  .mx-grade .mx-grade-row {display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:1px;min-width:0}
+  .mx-grade .mx-grade-row a.mx-route {border-radius:10px 0 0 10px;min-width:0;height:100%}
+  .mx-grade .mx-bookmark {display:grid;align-items:center;justify-items:center;min-height:46px;color:var(--mx-accent);border-radius:0 10px 10px 0;background:var(--mx-pale);border:0;cursor:pointer}
+  .mx-grade .mx-bookmark:hover,.mx-grade .mx-bookmark[aria-pressed="true"] {background:var(--mx-accent);color:white}
+  .mx-pin-area :is(button,a):focus-visible,.mx-grade .mx-grade-row button:focus-visible {outline:3px solid var(--mx-rust);outline-offset:2px}
+  .math-home .home-picker .mx-pinned:not([hidden]) {margin:-7px 0 20px}
+  .math-home .home-picker .mx-pin-feedback:not(:empty) {margin-bottom:22px}
+}
+@media screen and (max-width:650px) {
+  .mx-pinned:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) auto;padding:4px 10px 10px;gap:0 8px}
+  .mx-pinned a.mx-route {grid-column:1/-1;grid-row:2}
+  .mx-pinned .mx-unpin {grid-column:2;grid-row:1}
+}
+@media print {.mx-pin-area,.mx-grade-row .mx-bookmark {display:none!important}}
+
+body[data-mx-school="catalog"] #college[hidden] {display:none!important}
+
+@media screen {
+  .math-home .home-picker .mx-school-roles a.mx-web-course {
+    gap:9px;padding:4px 12px;color:#0d504c;background:#e2f3eb;
+    border-radius:10px;text-decoration:none;justify-content:center
+  }
+  .math-home .home-picker .mx-web-course span+span {
+    font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:3px
+  }
+}
+@media screen and (max-width:480px) {
+  .math-home .home-picker .mx-school-roles a.mx-web-course {display:flex;flex-direction:column;gap:0;padding:5px 9px;align-items:flex-start}
+  .math-home .home-picker .mx-web-course span+span {font-size:13px}
+}

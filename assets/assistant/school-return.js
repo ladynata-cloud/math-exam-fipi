@@ -33,7 +33,7 @@
   const readURL = value => { try {
     const url = new URL(value, location.href);
     if (url.origin !== location.origin || url.username || url.password ||
-        !/^(?:|\?start=(?:strips|part))$/.test(url.search) ||
+        !(window.MathExamPublicAssistantData?.publicGradeRoute?.(url.pathname,url.search)) && !/^(?:|\?start=(?:strips|part))$/.test(url.search) ||
         !/^\/[a-z0-9._/-]*$/i.test(url.pathname) || url.pathname.includes('//') ||
         /(?:board|invite|admin|login|account|archive|session|print|offline|private|testing-hub|preview|download|export)|^\/(?:assets|learning|b|book|tools|docs)\//i.test(url.pathname)) return null;
     return url;
@@ -55,8 +55,11 @@
   const transferKey = 'mathExam.returnHint.v1';
   const hubs = Array.from(allow.keys());
   const catalogueId = url => window.MathExamPublicAssistantData?.catalogue?.find(
-    row => row.url === url.pathname+url.search+url.hash || row.url === clean(url)
+    row => row.url === url.pathname+url.search+url.hash ||
+      (url.search && window.MathExamPublicAssistantData?.publicGradeRoute?.(url.pathname,url.search)
+        ? row.url.split('#')[0] === url.pathname+url.search : row.url === clean(url))
   )?.id;
+  let hintedGrade;
   function previousHint(referrer) {
     if (nav || reentry !== 'navigate') return '';
     try {
@@ -66,7 +69,9 @@
           hint.when > Date.now() || Date.now()-hint.when > 60000 ||
           !hint.id || hint.id !== catalogueId(here)) return '';
       const source = hubs[hint.hub];
-      return source && source.split('#')[0] === clean(referrer) ? source : '';
+      if (!source || source.split('#')[0] !== clean(referrer)) return '';
+      if (source==='/courses/' && Number.isSafeInteger(hint.grade)) hintedGrade=hint.grade;
+      return source;
     } catch (_) { return ''; }
   }
   function snapshot() {
@@ -80,14 +85,14 @@
     const target = readURL(a.href);
     if (!target || clean(target) === clean(here)) return;
     const group = [...document.querySelectorAll('#chips .chip')].findIndex(b=>b.classList.contains('active'));
-    const grade = [...document.querySelectorAll('.mx-grade button')].findIndex(b=>b.getAttribute('aria-pressed') === 'true');
+    const grade = [...document.querySelectorAll('.mx-grade button[aria-controls="mx-grade-resources"]')].findIndex(b=>b.getAttribute('aria-pressed') === 'true');
     // Only indices from the published page and a scroll offset. User text stays in the live document.
     try {
       if (!nav) {
         const id = catalogueId(target);
         const hub = hubs.indexOf(known(readURL(location.href)));
         try {
-          if (id && hub >= 0) sessionStorage.setItem(transferKey,JSON.stringify({id,hub,when:Date.now()}));
+          if (id && hub >= 0) sessionStorage.setItem(transferKey,JSON.stringify({id,hub,when:Date.now(),grade:grade>=0?grade:undefined}));
           else sessionStorage.removeItem(transferKey);
         } catch (_) { /* The referrer still provides a link to the parent page. */ }
       }
@@ -104,7 +109,7 @@
   const reentry = performance.getEntriesByType('navigation')[0]?.type;
   function restore() {
     if (!saved || !['back_forward','reload'].includes(reentry) || !known(here)) return;
-    const grade = document.querySelectorAll('.mx-grade button')[saved.grade];
+    const grade = document.querySelectorAll('.mx-grade button[aria-controls="mx-grade-resources"]')[saved.grade];
     if (grade && grade.getAttribute('aria-pressed') !== 'true') grade.click();
     const chip = document.querySelectorAll('#chips .chip')[saved.group];
     if (chip && !chip.classList.contains('active')) chip.click();
@@ -157,7 +162,8 @@
   const link = document.createElement('a');
   link.href = path;
   const savedSource = previous?.getState()?.mathExamReturn;
-  const grade = ['5','6','7','8','9','10–11'][savedSource?.grade];
+  const grade = ['5','6','7','8','9','10–11'][savedSource?.grade ?? hintedGrade];
+  if (grade && path==='/courses/') link.href = path+'#class-'+grade.replace('–','-');
   const label = grade && path === '/courses/' ? 'К выбору класса · ' + grade : allow.get(path);
   link.textContent = '← ' + label;
   link.addEventListener('click',e=>{
@@ -165,11 +171,26 @@
     const entry = nav.entries().find(v=>v.key===previous.key && v.url===previous.url && v.index < nav.currentEntry.index);
     if (!entry || known(readURL(entry.url)) !== path) return;
     e.preventDefault();
-    nav.traverseTo(entry.key).finished.catch(()=>location.assign(path));
+    nav.traverseTo(entry.key).finished.catch(()=>location.assign(link.href));
   });
   bar.append(link);
   shadow.append(style,bar);
   const head = container.querySelector(':scope > header.site-header');
   if (head) head.after(host);
   else container.prepend(host);
+  // A floating button can cover the last square of the chocolate bar.
+  // When a school return is available, give the existing control its own
+  // place next to the link. Keep its shadow root, keyboard and dialog.
+  if (here.pathname === '/trainers/prosto-procenty-6.html') {
+    const assistant = document.getElementById('maxexam-public-assistant');
+    const control = assistant?.shadowRoot?.querySelector('.launcher[aria-expanded="false"]');
+    if (control && assistant.parentElement === document.body) {
+      const placement = document.createElement('style');
+      placement.textContent = '@media screen{.launcher{position:static;width:auto;height:auto;min-height:44px;gap:6px;border-radius:12px;padding:5px 9px;box-shadow:none}.launcher-label{display:block;position:static;clip-path:none;width:auto;height:auto}.launcher-label strong{font-size:14px}.launcher-label>span,.launcher-mark{display:none}.panel{bottom:12px}}';
+      assistant.shadowRoot.append(placement);
+      bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
+      bar.append(document.createElement('slot'));
+      host.append(assistant);
+    }
+  }
 })();
