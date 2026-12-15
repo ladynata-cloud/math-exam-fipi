@@ -166,7 +166,7 @@ function investigate(m,p){
    target=ratio?percent:total/100;
   }else{
    body+=percentText(155,45,'Одно целое')+percentText(410,45,'Ещё одно целое');
-   caption='В каждой сетке сто клеток. На второй сетке видна часть сверх 100 %. Половина клетки соответствует 0,5 %.';
+   caption='В каждой сетке сто клеток. Если доля больше 100 %, закрашивание продолжается на второй сетке. Половина клетки соответствует 0,5 %.';
    if(convert){
     const given=d.direction?fmt(p.fraction):fmt(percent)+' %';
     body+=percentText(300,315,'Дано '+given);

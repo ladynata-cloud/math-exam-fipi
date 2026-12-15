@@ -98,7 +98,7 @@ for(const l of lessons.values()){
    input(w,'#answer',f(oracle(l,d,seed)[i]));submit(w);assert.match(w.document.querySelector('#feedback').textContent,/Верно/);action(w,'next');
  }
  assert.match(w.document.querySelector('#work h2').textContent,/пройдена/);assert.deepEqual(JSON.parse(w.localStorage.getItem(key)).results,['first','first','help']);
- action(w,'again');assert.equal(JSON.parse(w.localStorage.getItem(key)).variant,variant===6?17:7);dom.window.close();
+ action(w,'again');assert.equal(JSON.parse(w.localStorage.getItem(key)).variant,variant===6?31:7);dom.window.close();
  }
 }
 console.log(checked+' independently recalculated questions; '+lessons.size+' full study, practice, mastery and resume journeys');

@@ -14,7 +14,7 @@ for(const course of ['tyurin-statistics','muravin7','merzlyak8-2022','merzlyak9-
     const file=script.getAttribute('src')?.split('?')[0];
     if(!file||file.startsWith('/')||/condition-|board-bridge/.test(file))continue;
     const js=fs.readFileSync(path.resolve(dir,file),'utf8');
-    w.eval(file.endsWith('app.js')?js.replace('  move(location.hash.split','  window.probe={active,demonstrations,firstStep,move,fresh,get:()=>state};\n  move(location.hash.split'):js);
+    w.eval(file.endsWith('app.js')?js.replace('  move(location.hash.split','  window.probe={active,demonstrations,firstStep,move,fresh,repeat,get:()=>state};\n  move(location.hash.split'):js);
   }
   const {active,demonstrations,firstStep,move,fresh,get}=w.probe;
   const input=raw=>{
@@ -36,6 +36,23 @@ for(const course of ['tyurin-statistics','muravin7','merzlyak8-2022','merzlyak9-
       for(const {type,question:q} of questions){
         const hint=firstStep(id,type,q);
         assert(hint?.length>=8&&!/undefined|NaN|Infinity|Ответ[: ]+[0-9]/.test(hint),id);
+      }
+    }
+    if(['113-67','114-23'].includes(id)){
+      const set=s=>[active({...s,stage:'practice'}),...[0,1,2].map(n=>active({...s,stage:'check',results:Array(n)}))];
+      for(let seed=0;seed<33;seed++){
+        let s={...fresh(id),variant:seed}; // including previously saved starts
+        const series=new Set();
+        for(let i=0;i<10;i++){
+          const before=set(s);s=w.probe.repeat(s);
+          const after=set(s),ids=after.map(key);
+          assert.equal(new Set(ids).size,4);
+          assert(!before.some(q=>ids.includes(key(q))),id+' '+seed);
+          assert.notDeepEqual(before.map(q=>q.data.rows),after.map(q=>q.data.rows));
+          if(i<9)series.add(JSON.stringify(ids));
+          else assert.equal(JSON.stringify(ids),[...series][0]);
+        }
+        assert.equal(series.size,9);
       }
     }
     move(id);click('practice');

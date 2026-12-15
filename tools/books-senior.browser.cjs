@@ -104,6 +104,8 @@ async function senior(page,origin,folder) {
   await page.locator('.independent-next').click();
   await page.locator('.side-list .current[data-index="2"]').waitFor({state:'attached'});
   if(!alimov) {
+    await send('{-3;7/0}');
+    assert.match(await feedback.innerText(),/Знаменатель.*не потрачена/);
     await send('-3;');
     assert.match(await feedback.innerText(),/не потрачена/);
     await send('-3');

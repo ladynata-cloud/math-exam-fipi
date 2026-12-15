@@ -19,8 +19,9 @@
   // A period of four repeats the practice question at the third check
   // unless the eleven-sample series wraps between them. Only choose a
   // starting seed for new attempts. Saved and shared states retain theirs.
+  const shortSeries=id=>id==='113-67'||id==='114-23';
   function fresh(id,variant=Math.floor(Math.random()*1000000)){
-    if(id==='113-67'||id==='114-23'){
+    if(shortSeries(id)){
       while(variant%11<6||variant%11>9)variant=(variant+1)%1000000;
     }
     return {id,variant,stage:'learn',model:0,results:[],draft:'',attempts:0,hint:0,feedback:''};
@@ -48,13 +49,30 @@
     const data=l.make(sample), type=(s.variant+(s.stage==='check'?step:2))%3;
     return {data,question:data.questions[type],type};
   }
+  function exercises(s){
+    return [active({...s,stage:'practice'}),...[0,1,2].map(n=>
+      active({...s,stage:'check',results:Array(n)}))];
+  }
+  const dataKey=data=>JSON.stringify([data.rows,data.caption]);
+  const questionKey=({data,question})=>JSON.stringify([dataKey(data),question.prompt]);
+  function repeat(s){
+    const next=fresh(s.id,(s.variant+7)%1000000);
+    if(!shortSeries(s.id))return next;
+    // There are 11 tables and 3 question orders. In this cycle, adjacent
+    // series always change tables and share none of their four questions.
+    const order=[6,31,7,17,9,18,28,20,29];
+    const at=order.indexOf(s.variant%33);
+    if(at!==-1)return fresh(s.id,order[(at+1)%order.length]);
+    // Join the cycle from a legacy start, leaving its solved work intact.
+    const previous=new Set(exercises(s).map(questionKey));
+    const compatible=sample=>exercises(sample).every(q=>!previous.has(questionKey(q)));
+    if(order.includes(next.variant%33)&&compatible(next))return next;
+    return order.map(seed=>fresh(s.id,seed)).find(compatible)||next;
+  }
   // A model is public before the check. Reserve the existing exercise seeds,
   // including saved sessions, and guard against short cycles in the data.
   function demonstrations(l,s) {
-    const dataKey=data=>JSON.stringify([data.rows,data.caption]);
-    const questionKey=({data,question})=>JSON.stringify([dataKey(data),question.prompt]);
-    const reserved=[active({...s,stage:'practice'}),...[0,1,2].map(n=>
-      active({...s,stage:'check',results:Array(n)}))];
+    const reserved=exercises(s);
     const tables=new Set(reserved.map(item=>dataKey(item.data)));
     const seen=new Set(reserved.map(questionKey)),models=[];
     const examples=[0,2,6,7,8,9,10].map(offset=>l.make(1+(s.variant+offset)%11));
@@ -208,7 +226,7 @@
       resetAnswer();
     }else if(action==='advance'&&state.stage==='done'&&course.nextId&&state.results.filter(v=>v==='first').length>=2){
       const id=course.nextId(lessons.get(state.id));if(lessons.has(id))move(id);return;
-    }else if(action==='again'){state=fresh(state.id,(state.variant+7)%1000000);}
+    }else if(action==='again'){state=repeat(state);}
     else return;
     save();render(action==='hint'?'answer':'question');
   });

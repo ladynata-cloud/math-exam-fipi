@@ -71,3 +71,24 @@ test('valid mathematical attempts, specific mistakes and unparseable drafts are 
   assert.match(support.entryIssue(natural.steps[0], '22'), /одну цифру/);
   assert.match(support.entryIssue(C.make('fraction-add', 1).steps[1], '3/'), /оба числа/);
 });
+
+test('single-unit conversions teach how to count before revealing the answer', () => {
+  for (const [id, wrong, method, answer, variants] of [
+    ['measure-time', '100', /12 .*5 минут/, /60/, [1, 7]],
+    ['measure-length', '10', /10 дециметров.*10 сантиметров/, /100/, [3]]
+  ]) {
+    const checked = [];
+    for (let n = 0; n < 12; n++) {
+      const plan = C.make(id, n);
+      if (plan.visual.major !== 1) continue;
+      checked.push(n);
+      const hint = support.cue(plan, 0);
+      assert.match(hint, method);
+      assert.doesNotMatch(hint, answer);
+      assert.equal(support.mistake(plan, 0, wrong), hint);
+      assert.doesNotMatch(support.mistake(plan, 0, plan.answer), answer);
+      assert.match(support.cue(plan, 1), /прибавь/);
+    }
+    assert.deepEqual(checked, variants);
+  }
+});

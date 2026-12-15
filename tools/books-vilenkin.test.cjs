@@ -37,6 +37,7 @@ for (const key of ['meaning','convert','common','part','small','whole','ratio','
     const fields = models.spec(t.model);
     const inputs = Object.fromEntries(fields.map(f => [f.key, f.value]));
     assert.equal(models.investigate(t.model, inputs).target, number(t.answer), t.prompt);
+    if (key === 'part') assert.match(models.investigate(t.model, inputs).caption, /Если доля больше 100 %/);
     if (key === 'small' && number(t.data.percent) < 1) assert.match(t.steps[1].inputPrompt, /умножить/);
     if (key === 'reverse' || key === 'whole') {
       assert.deepEqual(inputs, { known: number(key === 'reverse' ? t.data.after : t.data.part) });

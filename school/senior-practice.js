@@ -7,15 +7,18 @@
 
   function entryError(value, target) {
     const s = value.trim();
+    const zeroDenominator=v=>/\/\s*[+−-]?0+(?:[,.]0+)?\s*$/.test(v);
+    const denominatorMessage='Знаменатель не может быть нулём. Проверь дробь. Попытка не потрачена.';
     if (target.kind === 'set') {
       if (s === '{}') return '';
       const list = s.replace(/^\{([^{}]*)\}$/, '$1');
+      if (list.split(';').some(zeroDenominator)) return denominatorMessage;
       if (/[{}]/.test(list) || list.split(';').some(v=>!v.trim())) {
         return 'Проверь скобки и разделители. Между двумя значениями нужна одна точка с запятой. Попытка не потрачена.';
       }
     }
     if ((!target.kind || target.kind === 'number') && !M.parse(s)) {
-      if (/\/\s*0+$/.test(s)) return 'Знаменатель не может быть нулём. Проверь дробь. Попытка не потрачена.';
+      if (zeroDenominator(s)) return denominatorMessage;
       return 'Запись пока не распознана. Введи одно число без единиц измерения, например 0,75 или 3/4. Попытка не потрачена.';
     }
     return '';
