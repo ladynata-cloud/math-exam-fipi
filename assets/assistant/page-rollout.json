@@ -313,12 +313,13 @@
       "beforeSha256": "3d0a6a903ff1ea7c35196d491e54e0840c306939495a38874c44c75185346dab",
       "afterSha256": "8deda9a7313f0b297b38f535308d8c333587afb1bbc4632874d7c734814d0a30",
       "placement": "before-head-close",
-      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/atanasyan-10-11/lesson.html": {
       "beforeSha256": "c11260fde251822420c965091034e61c0332d62f2edbc5ef5c1ff9baa6b913d8",
       "afterSha256": "09590abacc38ceaa9a7146eadf4c3c8c35dcca2cbe70da81f5c1e7f2d81f4d87",
-      "placement": "before-head-close"
+      "placement": "before-head-close",
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/circle/index.html": {
       "beforeSha256": "c45266a8cdb19f9742ad8cfa4afc527a6e688bf21a1050188485560ea80f0c63",
@@ -355,7 +356,7 @@
       "beforeSha256": "987cfef2083466e71294d17684c51676a5e39e86d4ec72092b7ccb1080d8df48",
       "afterSha256": "5f1f5a8e0e510c00bba6e4c48b4fcee64a9a635535f89e5bab3a065b9984fd17",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -367,7 +368,7 @@
       "beforeSha256": "86c3f7b057eae0aea6f7e2dad61b186d6700d015ae6ca9824833568e5bb535f4",
       "afterSha256": "1494d9667ed1cda737210e9569d8821da7d886b68e121ead4e39eb7863370d07",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/trainers/applied-t910.html": {
       "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
@@ -493,12 +494,14 @@
     "ege-profil/trainers/stereo/index.html": {
       "beforeSha256": "43b74161de2cdac4b114a3e7277acd6ca029ca3354afb003d604cc34742f7073",
       "afterSha256": "1664032499d9ab21e1fbefd8ed6abac2b80b1f3803fbe73a79a9cefd4fd2acf9",
-      "placement": "before-head-close"
+      "placement": "before-head-close",
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/trainers/stereo/trainer.html": {
       "beforeSha256": "b69a57f8477fd438c0a14ad97f387252b143088fa6a04e7167607464f4c44582",
       "afterSha256": "ff6cd1522203da1b06bdb8d9ff669b6a119e11425761e2b034417294aa178422",
-      "placement": "before-head-close"
+      "placement": "before-head-close",
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/trainers/trig-sum-to-product.html": {
       "beforeSha256": "37d05e6067b55dff0c1f57dd7cea2c5d40ef9fb247c1e949956404620f39f048",
@@ -2334,12 +2337,13 @@
       "beforeSha256": "711cd94eb793d5a213e7112106cb80b50b216623c6d959d99559364a7ec26ed2",
       "afterSha256": "cc0656f68b38267efac6ca5c336475f60ef905d34ad70ef3d5b1a4c76c397fd0",
       "placement": "before-head-close",
-      "sourceSha": "aac716122960ca981208eeeea4199f8666e8fa24"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "stereo-course/merzlyak-10-base/index.html": {
       "beforeSha256": "29552fe1a3567ece066d23a4941592436905d806ee0881f127808095db0f5f09",
       "afterSha256": "898846fa188ceeb605e0491f1c2bcb7922ebc2380a6e18e1b64406b16ce1b6a7",
-      "placement": "before-head-close"
+      "placement": "before-head-close",
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "stereo-course/sections/index.html": {
       "beforeSha256": "a62713ea1157812038dcffd97c262545afa1bed41205112b1ee3cb9a3ce4676a",
@@ -3357,7 +3361,7 @@
       "beforeSha256": "196bc5720b3182763501705cc1a72bb0dfb48dde86fb1ca2239f39c41d146932",
       "afterSha256": "65a05c81f2d1dba2303b1fef406b21b590412efd1492519696ff3ddfcf87872d",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "trainers/college-stereometry/index.html": {
       "beforeSha256": "f3ad3dc1c0411d90682eaf5c67ab598fdf1093af8f4938487fe5eebdaa714dfb",
@@ -3453,7 +3457,7 @@
       "beforeSha256": "680fd42d5e91407d759022b6f24432e1dc4784c968cd1565ccbfc5fd88f41014",
       "afterSha256": "37b5d87f998530c9909b0ae7ed5e17ab5cb52a381ba7d95ac4597b641da5e853",
       "placement": "before-head-close",
-      "sourceSha": "91087538ef2b975336709224b6c2fb612ea7c9bd"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     }
   },
   "provenance": {
