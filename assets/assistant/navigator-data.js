@@ -1549,6 +1549,12 @@
       return done(result('textbook','Откройте задание по Атанасяну для 8 класса. Если в нём несколько частей, их можно сменить прямо в задаче.',
         ['atana-plane-'+bookNumber+suffix,'atanasyan-textbook'],state));
     }
+    // A class selects the volume. Digits inside §103 or №110 do not select grades 10–11.
+    var upperPogorelov = /погорелов/.test(text) && (grade===10 || grade===11 || /стереометр/.test(text) ||
+      (grade===null && /погорелов[а-я]*\s*[,·:-]?\s*(?:10|11)(?!\d)|(?:^|[^\d])10\s*[-–—]\s*11(?!\d)/.test(text)));
+    if (!upperPogorelov && /погорелов/.test(text) && !ege && !oge && (grade===null || grade===9) &&
+        /(?:§|пункт[ае]?|параграф[ае]?|п\.)\s*103(?!\d)/.test(text))
+      return done(result('textbook','В пункте 103 Погорелова разбирается доказательство подобия.',['plane-pogorelov','pogorelov'],state));
     // Keep the exam, edition and specific number ahead of broad shape words.
     var similar = /подоби[еяюим]|подобн[а-я]*.{0,18}треугол|треугол.{0,18}подобн/.test(text) && !/подобн[а-я]* (?:задач|пример|задани|слагаем)/.test(text);
     var plane = /планиметр/.test(text);
@@ -1556,7 +1562,7 @@
     if (!/2026|стереометр|алгебр|(?:(?:пробн|полн)[а-я]* (?:экзамен|вариант))|пробник|критери|кабинет|видеоурок/.test(text)) {
       if (number===null && oge && (plane || similar))
         return done(result('oge-geometry','В первой части выберите фигуру, во второй — вычисление, доказательство или сложную задачу. Для подобия есть отдельная практика.',areaProof?['plane-proof','oge-24','plane-oge']:['plane-oge','oge-24','plane-proof'],state));
-      if (!ege && !oge && number===null && (grade===null || [7,8,9].includes(grade))) {
+      if (!upperPogorelov && !ege && !oge && number===null && (grade===null || [7,8,9].includes(grade))) {
         if (similar && /мерзляк|погорелов/.test(text)) {
           var pog = /погорелов/.test(text);
           return done(result('textbook',pog?'У Погорелова доказательство подобия изучается в 9 классе.':'У Мерзляка первый признак подобия разбирается в 8 классе.',
@@ -1584,7 +1590,7 @@
       if (/десятич|запят/.test(text)) return done(decimals(text, state));
       return done(result('textbook', 'В курсе Дорофеева и Петерсона для 6 класса доступны темы первой части и отдельные вычислительные тренировки. Для совместных действий с обыкновенными и десятичными дробями есть отдельная тема. Номер упражнения можно искать внутри курса; разборы подготовлены для выбранных номеров.', ['peterson6', 'peterson-skills', 'peterson-fractions'], state));
     }
-    if (/погорелов/.test(text) && /10|11|стереометр/.test(text)) return done(result('textbook', 'Выберите параграф и номер из учебника Погорелова для 10–11 классов.', ['pogorelov-upper'], state));
+    if (upperPogorelov) return done(result('textbook', 'Выберите параграф и номер из учебника Погорелова для 10–11 классов.', ['pogorelov-upper'], state));
     if (/погорелов/.test(text)) return done(result('textbook', 'Откройте курс Погорелова и выберите тему или раздел по учебнику.', ['pogorelov'], state));
     if (/мерзляк/.test(text)) {
       if (/алгебр/.test(text) || grade !== null && ![7, 8, 9, 10].includes(grade)) return done(result('textbook', 'Для этого класса или предмета выберите материал в каталоге. Здесь не заявлен подходящий отдельный курс Мерзляка.', ['courses', 'school'], state));

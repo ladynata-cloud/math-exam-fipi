@@ -4,6 +4,28 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 
+// Read-only release evidence from the existing full checkout. A PR job
+// checks out GitHub's simulated merge. In a synchronized branch the reviewed
+// change and the change to be deployed must have identical stable patch IDs.
+function compareMerge() {
+  if (process.env.GITHUB_EVENT_NAME!=='pull_request' || !process.env.GITHUB_REF?.endsWith('/merge')) return;
+  const git=(args,input)=>execFileSync('git',args,{input,maxBuffer:64*1024*1024});
+  const [merge,base,tip]=git(['rev-list','-1','--parents','HEAD']).toString().trim().split(' ');
+  if (!tip || !base) return;
+  const names=git(['diff','--name-only',base,merge]).toString().split('\n');
+  if (!names.includes('assets/assistant/planimetry.js')) return;
+  const fork=git(['merge-base',base,tip]).toString().trim();
+  const patch=(a,b)=>{
+    const diff=git(['diff','--binary','--no-ext-diff','--no-textconv',a,b,'--']);
+    const id=git(['patch-id','--stable'],diff).toString().split(' ')[0];
+    assert.match(id,/^[a-f0-9]{40}$/);
+    return id;
+  };
+  const reviewed=patch(fork,tip),composed=patch(base,merge);
+  console.log('PLANIMETRY_PATCH',JSON.stringify({base,tip,fork,merge,reviewed,composed}));
+  if (fork===base) assert.equal(composed,reviewed);
+}
+
 module.exports = async (browser,origin,out,pages) => {
   // No external analytics, assistant calls or board connections from synthetic tasks.
   const local = async request => new URL(request.request().url()).origin===origin ? request.continue() : request.abort();
@@ -46,6 +68,7 @@ module.exports = async (browser,origin,out,pages) => {
     await check(name,()=>require('./planimetry-'+name+'.browser.cjs')(isolated,origin,out));
   }
   if (pages.includes('geometry-course/index.html')) {
+    await check('virtual merge',compareMerge);
     await check('navigator',async()=>{
       const {respond}=require('../assets/assistant/navigator-data.js');
       const cases=[
@@ -65,7 +88,12 @@ module.exports = async (browser,origin,out,pages) => {
         ['ЕГЭ база катет и гипотенуза','/ege-baza/path/index.html#lesson=practice-right-ratio'],
         ['ЕГЭ база планиметрия треугольники','/ege-baza/path/index.html#lesson=triangle'],
         ['Мерзляк подобие','/geometry-merzlyak/atlas/merzlyak-base-8-13.html'],
-        ['Погорелов подобие','/geometry-pogorelov/atlas/pogorelov-base-9-103.html']
+        ['Погорелов подобие','/geometry-pogorelov/atlas/pogorelov-base-9-103.html'],
+        ['Погорелов 9 класс §103','/geometry-pogorelov/atlas/pogorelov-base-9-103.html'],
+        ['Погорелов 8 класс №110','/geometry-pogorelov/'],
+        ['Погорелов 9 класс №10','/geometry-pogorelov/'],
+        ['Погорелов 11 подобие','/stereo-course/pogorelov-10-11/'],
+        ['Погорелов 10–11 подобие','/stereo-course/pogorelov-10-11/']
       ];
       for (const [text,href] of cases) assert.equal(respond({text,pathname:'/'}).links[0]?.url,href,text);
       for(const [topic,level,tail] of [
