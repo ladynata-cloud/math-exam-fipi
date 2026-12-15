@@ -1045,7 +1045,7 @@
   }
 
   function rejectsPrint(text) {
-    if (/(?:^|[^а-я])(?:без печати|без принтера|не для печати|не на бумаге|вместо (?:рабочего )?листа|не (?:хочу |нужен |надо )?(?:рабочий )?лист(?:[^а-я]|$)|без рабочего листа)/.test(text)) return true;
+    if (/(?:^|[^а-я])(?:без печати|без принтера|не для печати|не на бумаге|вместо (?:рабочего )?листа|лист(?:ок|очек|ы)? (?:(?:мне|нам) )?не (?:надо|нуж|хочу)|не (?:хочу |нужен |надо )?(?:рабочий )?лист(?:[^а-я]|$)|без рабочего листа)/.test(text)) return true;
     return /(?:^|[^а-я])(?:не\s+(?:(?:нужен|нужна|нужны|нужно|надо|хочу|требуется)\s+)?|без\s+)(?:pdf|пдф)(?:$|[^а-яa-z])/.test(text)
       || /(?:pdf|пдф)\s+(?:(?:мне|нам)\s+)?не\s+(?:надо|нуж|хочу)/.test(text)
       || /(?:^|[^а-я])(?:не\s+(?:хочу|нуж[а-я]*|надо)|без)\s+(?:печатн[а-я]*\s+)?(?:лист|материал|распечат|печатать)/.test(text)
@@ -1062,12 +1062,22 @@
   function planningLesson(text) {
     return /(?:подготовить|готовлю|готовим|подготовлю|составить|разработать|план|конспект|материал[ыа]?) (?:открыт[а-я]* |свой |мой |для |к )?(?:урок|заняти)/.test(text);
   }
+  function asksForWorksheet(text) {
+    // «Сколько процентов листа закрашено?» is a maths problem.
+    // Only a format, a worksheet title or a request for a handout
+    // identifies the sheet, never the object in the question alone.
+    if (/(?:для|на) печат|на бумаге|рабоч[а-я]* лист|раздаточн[а-я]* лист/.test(text)) return true;
+    if (/закрас|закраш|согну|площад|вырез|отрез|от листа|часть листа|процент[а-я]* листа/.test(text)) return false;
+    return /(?:^|[^а-я])(?:дайте|дай|нужен|нужны|хочу|подбери|скачать|получить|распечатать) (?:мне )?лист(?:ок|очек|ы)?(?:[^а-я]|$)/.test(text)
+      || /(?:^|[^а-я])лист(?:ок|очек|ы)? (?:по|на) (?:тему )?процент/.test(text);
+  }
   // A topic and the word "teacher" do not by themselves turn a request
   // for an interactive lesson into a request for printed work.
   function interactivePercent(text) {
     if (!wantsPercent(text) || !/тренажер|интерактив/.test(text)) return false;
     if (rejectsPrint(text)) return true;
-    return !/(?:вместо|без|не(?: нужен| хочу| надо)?) (?:интерактивн[а-я]* )?тренажер|тренажер[а-я]* (?:мне )?не (?:нуж|надо)|(?:^|[^а-я])лист(?:а|ы|ов|ок|очек)?(?:[^а-я]|$)|печат|принтер|на бумаге|пдф|pdf|раздат|карточк|контрольн|проверочн|самостоятельн.{0,6}работ|комплект/.test(text);
+    if (asksForWorksheet(text)) return false;
+    return !/(?:вместо|без|не(?: нужен| хочу| надо)?) (?:интерактивн[а-я]* )?тренажер|тренажер[а-я]* (?:мне )?не (?:нуж|надо)|печат|принтер|на бумаге|пдф|pdf|раздат|карточк|контрольн|проверочн|самостоятельн.{0,6}работ|комплект/.test(text);
   }
 
   function requestedMaterial(text, context) {
@@ -1076,7 +1086,7 @@
     // A rejected format is not a request for that format, in either word order.
     if (rejectsPrint(text)) return '';
     if (text === normalize('Самостоятельная «Проценты и целое»')) return 'sheet-percent';
-    if (wantsPercent(text) && !/огэ|егэ|впр|мцко/.test(text) && /(?:^|[^а-я])лист(?:а|ы|ов|ок|очек)?(?:[^а-я]|$)|(?:для|на) печат|на бумаге/.test(text) &&
+    if (wantsPercent(text) && !/огэ|егэ|впр|мцко/.test(text) && asksForWorksheet(text) &&
         (!classNumber(text) || classNumber(text) >= 6 && classNumber(text) <= 9)) return 'sheet-percent';
     if (wantsPercent(text) && !/рабоч[а-я]*\s+лист|напечат|распечат|печатн|на бумаге|скачать|пдф|pdf|раздат|учител|педагог|репетитор/.test(text)
         && /онлайн|тренажер|интерактив|самостоятельн|без подсказ/.test(text)) return '';

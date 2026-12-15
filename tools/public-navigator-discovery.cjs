@@ -118,6 +118,10 @@ function checkDiscovery(api) {
     ['/pedagogam/','Я хочу научиться писать код','webcoding'],
     ['/pedagogam/deepseek/','С чего начать?','web-first']
   ])check(turn(query,path).links[0]?.url===lessons.get(id),query+' on '+path);
+  for (const q of ['Сколько процентов листа закрашено?','Как вычислить процент закрашенной части листа','Какой процент листа остался пустым?']) first(q,'percent-compare');
+  for (const q of ['я ученик как найти процент от листа','найди 20 процентов от листа']) first(q,'percent-part');
+  for (const q of ['Тренажёр на проценты, лист не нужен','закрасить лист на 40 процентов','Я учитель. Тренажёр по процентам, лист мне не нужен']) first(q,'percent-intro');
+  for (const q of ['лист на проценты','лист по процентам','дайте лист с задачами на проценты']) first(q,'sheet-percent');
   const paths = ['/', '/trainers/', '/foundations/', '/geometry-course/', '/ege-baza/', '/ege-profil/',
     '/oge/', '/school/peterson6/', '/trainers/oge-course/'];
   const goal = ['/trainers/prosto-procenty-6.html','/learning/grade6-percent-proportions/index.html',
