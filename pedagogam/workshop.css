@@ -1,0 +1,156 @@
+/* The public teachers' workshop and its first hands-on example. */
+.workshop-school, .author-school {
+  --work-ink:#12343c; --work-quiet:#405d61; --work-green:#00685b;
+  --work-pale:#e6f2ec; --work-edge:#cddfd9; --work-warm:#97431f;
+  --work-type:"PT Serif",Georgia,"Times New Roman",serif;
+  --work-text:"PT Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--work-ink);
+}
+.workshop-school :is(h1,h2), .author-school :is(h1,h2) {
+  font-family:var(--work-type);letter-spacing:-.025em;line-height:1.1;text-wrap:balance
+}
+.workshop-school :is(h1,h2,h3) {color:var(--work-ink)}
+.workshop-school h1 {font-size:clamp(2rem,4.9vw,3.55rem);margin:.3em 0;max-width:18ch}
+.workshop-school h2 {font-size:clamp(1.7rem,3.4vw,2.25rem);margin:10px 0 18px}
+.workshop-school .hero {background:#f8f8f3;padding:clamp(24px,4.5vw,58px) 0 18px}
+.workshop-school .hero .hero-inner {border:0;padding:0;max-width:none}
+.workshop-school .teaching-lead {display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:24px}
+.workshop-school .teaching-lead > * {min-width:0}
+.workshop-school .work-intro {color:var(--work-quiet);font:1.16rem/1.45 var(--work-text);margin:12px 0 0}
+.workshop-school .work-search:empty {display:none}
+.workshop-school .work-search .mx-find {margin:0!important;padding:0!important}
+.workshop-school .work-label, .workshop-school .kicker, .author-school .work-label {
+  display:block;font:700 13px/1.4 var(--work-text);text-transform:uppercase;
+  letter-spacing:.08em;color:var(--work-green);margin:0 0 8px
+}
+.workshop-school a {text-underline-offset:3px}
+.workshop-school .work-map {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  margin:clamp(26px,4vw,40px) 0;counter-reset:route
+}
+.workshop-school .work-map a {
+  display:grid;align-content:start;position:relative;border:1px solid var(--work-edge);
+  background:white;color:var(--work-ink);border-radius:14px;padding:18px;
+  text-decoration:none;counter-increment:route;text-wrap:pretty
+}
+.workshop-school .work-map a::before {content:counter(route,decimal-leading-zero);font:700 14px/1.3 var(--work-text);color:var(--work-green);margin-bottom:20px}
+.workshop-school .work-map a::after {content:"↗";color:var(--work-green);font:20px/1 var(--work-text);position:absolute;right:18px;top:17px}
+.workshop-school .work-map a:hover,.workshop-school .work-map a:focus-visible {border-color:var(--work-green);background:var(--work-pale)}
+.workshop-school .work-map span {font:700 21px/1.16 var(--work-type)}
+.workshop-school .work-map small {font:16px/1.35 var(--work-text);margin-top:8px;color:var(--work-quiet)}
+.workshop-school :is(#teacher-workshop,#lesson-board,#materialy,#raboty),
+.author-school #hint-lab {scroll-margin-top:92px}
+.workshop-school #teacher-workshop {
+  background:var(--work-pale);border:1px solid var(--work-edge);
+  padding:clamp(16px,3.4vw,36px);border-radius:18px;margin-bottom:46px
+}
+.workshop-school #teacher-workshop :is(p,h3) {max-width:70ch}
+.workshop-school #teacher-workshop .lead {font:1.15rem/1.42 var(--work-text);margin-bottom:6px}
+.workshop-school #teacher-workshop h3 {font:700 1.18rem/1.22 var(--work-text);margin:18px 0 6px}
+.workshop-school .work-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:20px}
+.workshop-school .work-steps article {
+  display:flex;flex-direction:column;align-items:start;min-width:0;
+  background:white;border:1px solid var(--work-edge);border-radius:12px;padding:clamp(14px,2vw,24px)
+}
+.workshop-school #teacher-workshop .work-steps h3,.workshop-school #lesson-board .work-steps h3 {margin-top:0}
+.workshop-school .work-steps p {font:17px/1.5 var(--work-text);color:var(--work-quiet)}
+.workshop-school .work-steps a {margin-top:auto}
+.workshop-school :is(.work-steps,.hero) a.btn {
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  min-height:46px;max-width:100%;background:var(--work-green);color:#fff;
+  border:1px solid transparent;border-radius:9px;
+  font:700 16px/1.3 var(--work-text);white-space:normal;padding:.7rem 1rem;text-decoration:none
+}
+.workshop-school .work-steps a.btn:hover {background:#05483f}
+.workshop-school .work-try {
+  display:grid;align-items:center;grid-template-columns:1.5fr 1fr;gap:18px;
+  margin:20px 0;padding:18px 20px;border-left:4px solid #be7540;background:#fff8ea;border-radius:4px 12px 12px 4px
+}
+.workshop-school .work-try p {margin:4px 0 0}
+.workshop-school .work-try a {font:700 17px/1.35 var(--work-text);color:#813515}
+.workshop-school #teacher-workshop details {padding:12px 0;border-block:1px solid #bdd3cc;margin:20px 0}
+.workshop-school #teacher-workshop summary {font-weight:700;cursor:pointer}
+.workshop-school #teacher-workshop > p:last-child {font-size:15px;color:var(--work-quiet)}
+.workshop-school #lesson-board {padding-block:46px;background:#fff}
+.workshop-school :is(a,summary):focus-visible,
+.author-school :is(a,summary,textarea,input,button):focus-visible {outline:3px solid #b44b1a;outline-offset:3px}
+@media(max-width:940px) {
+  .workshop-school .work-map {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workshop-school .teaching-lead {grid-template-columns:1fr;gap:16px}
+  .workshop-school .work-map a::before{margin-bottom:10px}
+  .workshop-school .work-search .mx-find {max-width:none}
+}
+@media(max-width:680px) {
+  .workshop-school .work-steps,.workshop-school .work-try {grid-template-columns:1fr}
+  .workshop-school > .hero > .container {padding-inline:16px}
+  .workshop-school .work-map {gap:8px;margin-block:18px 28px}
+  .workshop-school .work-map a {padding:14px}
+  .workshop-school .work-map a::after {top:13px;right:13px}
+  .workshop-school .work-map small {font-size:15px}
+  .workshop-school .work-map span {font-size:19px}
+  .workshop-school .work-try {padding:13px}
+  .workshop-school :is(#teacher-workshop,#lesson-board,#materialy,#raboty) {scroll-margin-top:12px}
+}
+@media(max-width:480px) {
+  .workshop-school .work-map {grid-template-columns:1fr}
+  .workshop-school .work-map a {padding:13px 34px 13px 42px}
+  .workshop-school .work-map a::before {position:absolute;left:12px;top:16px}
+  .workshop-school .work-map a::after {top:14px}
+  .workshop-school .work-map small {margin-top:4px}
+  .workshop-school #teacher-workshop .work-steps article {padding:12px}
+}
+
+.author-school {background:#f8f8f3;font:17px/1.52 var(--work-text)}
+.author-school > header {background:#103e41;padding-block:22px 32px}
+.author-school > header p.tag {margin:35px 0 8px;color:#96d9cc}
+.author-school > header h1 {font-size:clamp(2rem,5vw,3.45rem);color:#fff;margin-top:12px;max-width:25ch}
+.author-school header a:focus-visible {outline-color:#f6b883}
+.author-school .author-start {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-bottom:24px}
+.author-school .author-start a {
+  border:1px solid var(--work-edge);border-radius:12px;background:white;padding:14px;
+  font-weight:700;color:var(--work-ink);text-decoration:none;line-height:1.3
+}
+.author-school .author-start a:hover {border-color:var(--work-green)}
+.author-school .author-start span {display:block;color:var(--work-green);font-size:.9rem;margin-bottom:4px}
+.author-school [hidden] {display:none!important}
+.author-school .author-start a:first-child {background:var(--work-pale)}
+.author-school #hint-lab {margin-bottom:24px;scroll-margin-top:14px;box-shadow:none;border:1px solid var(--work-edge);border-radius:16px}
+.author-school #hint-lab h2 {margin:8px 0 12px}
+.author-school #hint-lab button {
+  padding:10px 15px;min-height:44px;max-width:100%;border-radius:9px;
+  font:700 16px/1.3 var(--work-text);border:1px solid transparent;background:var(--work-green);color:white;cursor:pointer
+}
+.author-school #hint-lab button:hover {background:#05483f}
+.author-school #hint-lab button:disabled {cursor:default;background:#566966;color:#fff}
+.author-school #hint-lab :is(#hint-default,#hint-show) {background:transparent;border-color:#83a49a;color:#104e46}
+.author-school .hint-columns {display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.author-school .hint-columns > * {min-width:0}
+.author-school .hint-columns label {display:block;font-weight:700;margin:0 0 10px}
+.author-school .hint-columns :is(textarea,input) {
+  min-height:46px;width:100%;max-width:100%;box-sizing:border-box;background:white;
+  font:17px/1.45 var(--work-text);color:var(--work-ink);padding:10px 13px;border:1px solid #84a09a;border-radius:9px
+}
+.author-school .hint-columns textarea {display:block;min-height:124px;resize:vertical}
+.author-school .hint-columns #hint-private,.author-school .hint-after {color:var(--work-quiet);font-size:15px}
+.author-school .hint-pupil {padding:18px;border-radius:12px;background:#e7f1ed}
+.author-school .hint-label {margin:0 0 10px;font:700 13px/1.4 var(--work-text);color:var(--work-green);letter-spacing:.06em;text-transform:uppercase}
+.author-school .hint-input {display:flex;flex-wrap:wrap;gap:10px;align-items:start}
+.author-school .hint-input input {width:7rem;flex:1 1 104px}
+.author-school #hint-lab .hint-input button {min-height:46px}
+.author-school #hint-note {color:#873d1b}
+.author-school #hint-lab :is(#hint-preview,#hint-result,#hint-note) {margin:12px 0;overflow-wrap:anywhere}
+.author-school #hint-lab #hint-preview {font:1rem/1.45 var(--work-text);white-space:pre-wrap;background:white;border-left:3px solid var(--work-green);padding:12px}
+.author-school .hint-finish {display:flex;align-items:center;gap:20px;padding:18px 0;border-block:1px solid var(--work-edge)}
+.author-school .hint-finish p {margin:0;flex:1}
+.author-school .hint-after {margin:14px 0 0}
+@media (max-width:760px) {
+  .author-school .hint-columns {grid-template-columns:1fr}
+  .author-school .hint-finish {display:block}
+  .author-school #hint-save {margin-top:12px}
+  .author-school .hint-pupil {padding:14px}
+  .author-school .author-start {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .author-school .author-start a {padding:12px;font-size:16px}
+  .author-school .main {padding-inline:14px}
+  .author-school h1 {overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce) {html:has(.author-school) {scroll-behavior:auto}}
