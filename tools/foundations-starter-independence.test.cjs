@@ -333,11 +333,11 @@ test('readable but full storage keeps attempts and drafts in this tab across les
   full=true;
   c.act('hint');c.act('answer','12,63');c.act('next');
   assert.equal(c.view().storageOK,false);
-  assert.deepEqual(c.view().attempts['place-value'],['hint',null]);
+  assert.deepEqual(Array.from(c.view().attempts['place-value']),['hint',null]);
   c.act('choose','fraction-add');c.act('draft','3/8');
   c.act('choose','place-value');
   assert.equal(c.view().stage,'done');
-  assert.deepEqual(c.view().attempts['place-value'],['hint',null]);
+  assert.deepEqual(Array.from(c.view().attempts['place-value']),['hint',null]);
   assert.deepEqual(Array.from(disk.values()),before);
   assert.equal(session(disk).course.view().stage,'transfer');
   c.act('choose','fraction-add');
@@ -346,7 +346,7 @@ test('readable but full storage keeps attempts and drafts in this tab across les
   c.act('choose','place-value');
   assert.equal(c.view().storageOK,true);
   const again=session(disk).course;
-  assert.deepEqual(again.view().attempts['place-value'],['hint',null]);
+  assert.deepEqual(Array.from(again.view().attempts['place-value']),['hint',null]);
   assert.equal(again.act('choose','fraction-add').draft,'3/8');
 });
 
@@ -361,8 +361,8 @@ test('an unsaved tab must not replace another tab’s completed answer',()=>{
   full=false;
   b.act('choose','place-value');
   assert.equal(b.view().stage,'done');
-  assert.deepEqual(b.view().attempts['place-value'],['independent',null]);
-  assert.deepEqual(session(disk).course.view().attempts['place-value'],['independent',null]);
+  assert.deepEqual(Array.from(b.view().attempts['place-value']),['independent',null]);
+  assert.deepEqual(Array.from(session(disk).course.view().attempts['place-value']),['independent',null]);
 });
 
 test('reselecting the same lesson refreshes both estimated bounds before editing either one',()=>{
