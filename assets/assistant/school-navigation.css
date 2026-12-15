@@ -1,0 +1,265 @@
+/* Public entrances only. No shared resets or changes to exercise layouts. */
+@media screen {
+  body[data-mx-school] {
+    --mx-ink:#12343c;
+    --mx-muted:#4a646a;
+    --mx-accent:#00695f;
+    --mx-deep:#004f49;
+    --mx-paper:#f8f8f3;
+    --mx-edge:#d2dfdb;
+    --mx-pale:#e5f2ed;
+    --mx-rust:#94431e;
+    --mx-display:"PT Serif",Georgia,"Times New Roman",serif;
+    --mx-ui:"PT Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  [data-mx-school] .site-header {
+    border-bottom:1px solid var(--mx-edge);
+    background:#fff;
+    backdrop-filter:none;
+    color:var(--mx-ink);
+  }
+  [data-mx-school] .site-header .container {gap:8px 20px;min-height:66px}
+  [data-mx-school] .site-header .logo {font:700 21px/1 var(--mx-display);color:var(--mx-ink);letter-spacing:-.4px}
+  [data-mx-school] .site-header .logo-mark {
+    border:0;border-radius:9px;background:#0d4949;color:#fff;
+    box-shadow:inset -3px -3px 0 #002d2d25;font:700 20px/1 Georgia,serif;
+  }
+  [data-mx-school] .site-header .site-nav {
+    align-items:center;gap:2px clamp(10px,1.15vw,20px);font-family:var(--mx-ui);
+  }
+  [data-mx-school] .site-header .site-nav a {
+    padding:9px 0;color:#23454b;text-decoration:none;
+    border-bottom:2px solid transparent;font-size:15px;line-height:1.35;
+  }
+  [data-mx-school] .site-nav a:is([aria-current="page"],:hover,:focus-visible) {
+    color:var(--mx-deep);border-bottom-color:var(--mx-accent);
+  }
+  [data-mx-school] .site-nav a[href="/trainers/"] {font-weight:700}
+  [data-mx-school] .site-footer {border-color:var(--mx-edge);color:var(--mx-muted);background:white}
+  [data-mx-school] .site-footer a {color:var(--mx-deep);text-underline-offset:3px}
+  [data-mx-school] :is(.site-header,.site-footer,.mx-find,.mx-grade,.mx-sixths,.mx-picks,.mx-recommend) :focus-visible,
+  [data-mx-school] .mx-match:focus-visible {outline:3px solid #b54e17;outline-offset:3px}
+  [data-mx-school] :is(.mx-find,.mx-grade,.mx-recommend,.mx-picks,.mx-sixths) {
+    box-sizing:border-box;font:16px/1.45 var(--mx-ui);color:var(--mx-ink);
+    text-align:left;min-width:0;max-width:100%;letter-spacing:normal;text-transform:none;
+  }
+  [data-mx-school] :is(.mx-find,.mx-grade,.mx-recommend,.mx-picks,.mx-sixths) * {box-sizing:border-box}
+  [data-mx-school] :is(.mx-match,.mx-picks,.mx-related)[hidden] {display:none}
+  .mx-find {margin:19px 0 12px;width:min(100%,620px)}
+  .mx-find .mx-search-label, .mx-grade .mx-picks-title, .mx-picks-title {
+    display:block;color:var(--mx-ink);font:700 15px/1.4 var(--mx-ui);
+    letter-spacing:0;margin:0 0 7px;
+  }
+  .mx-find .mx-find-bar {
+    padding:5px 5px 5px 14px;display:flex;align-items:center;gap:6px;
+    border:1px solid #789c96;border-radius:13px;background:white;
+    box-shadow:0 3px 7px #10333008;
+  }
+  .mx-find .mx-find-bar:focus-within {box-shadow:0 0 0 3px #08766624;border-color:var(--mx-accent)}
+  .mx-find-bar::before {
+    content:"";display:block;width:20px;height:20px;flex:none;
+    background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23446665' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E");
+  }
+  .mx-find .mx-find-bar input.mx-input {
+    width:100%;min-width:0;flex:1 1 0;padding:7px 5px;outline:none;box-shadow:none;
+    border:0;margin:0;background:white;color:var(--mx-ink);font:17px/1.3 var(--mx-ui);height:44px;
+  }
+  .mx-find .mx-input::placeholder {color:#526e72;opacity:1}
+  .mx-find .mx-go,.mx-find .mx-reset,.mx-choices .mx-choice {
+    font:700 16px/1.3 var(--mx-ui);text-align:center;cursor:pointer;
+    width:auto;min-height:44px;min-width:44px;margin:0;border-radius:9px;
+    padding:8px 18px;background:var(--mx-accent);color:white;border:0;
+  }
+  .mx-find .mx-go:hover {background:var(--mx-deep)}
+  .mx-find .mx-status:empty,.mx-six-feedback:empty {display:none}
+  .mx-find .mx-status {color:var(--mx-rust);margin:9px 0 0;font-size:16px}
+  .mx-find .mx-match,.mx-picks,.mx-grade,.mx-recommend {
+    margin:14px 0 18px;padding:16px;background:white;
+    border:1px solid var(--mx-edge);border-radius:14px;
+    scroll-margin-block:110px 25px;
+  }
+  .mx-find .mx-match-top {display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .mx-find .mx-help,.mx-sixths .mx-help {margin:0;font:400 16px/1.45 var(--mx-ui);color:var(--mx-ink);overflow-wrap:anywhere}
+  .mx-find .mx-reset {flex:none;margin:-10px -4px 0 0;padding:6px;background:transparent;color:var(--mx-accent);font-size:15px;text-decoration:underline}
+  [data-mx-school] a.mx-route {
+    display:flex;gap:10px;align-items:center;justify-content:space-between;
+    min-height:44px;border-radius:9px;color:var(--mx-deep);padding:10px 12px;
+    text-decoration:none;background:#edf6f2;font:700 16px/1.35 var(--mx-ui);
+    overflow-wrap:anywhere;
+  }
+  [data-mx-school] .mx-route:hover {color:var(--mx-deep);background:#d9ede7;text-decoration:underline}
+  [data-mx-school] :is(.mx-match,.mx-picks) > .mx-route + .mx-route {margin-top:6px}
+  .mx-arrow {flex:none;font-size:19px;font-weight:400;line-height:1}
+  .mx-choices {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .mx-choices .mx-choice {
+    background:#fff;border:1px solid #afc7c1;color:#12544f;padding:7px 12px;font-size:15px;
+  }
+  .mx-choices .mx-choice:hover {background:var(--mx-pale)}
+  .mx-choices .mx-choice[aria-pressed="true"] {color:#fff;background:var(--mx-accent);border-color:var(--mx-accent)}
+  .mx-related:not([hidden]) {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
+  .mx-grade .mx-related:not([hidden]) {margin-top:14px}
+  [data-mx-school="basics"] .mx-recommend {margin-block:20px}
+  [data-mx-school="catalog"][data-mx-matches] #empty {display:none!important}
+  body:is([data-mx-school="courses"],[data-mx-school="catalog"],[data-mx-school="home"]) {
+    background:var(--mx-paper);color:var(--mx-ink);
+    --pen:var(--mx-accent);--pen-dark:var(--mx-deep);
+    --ink:var(--mx-ink);--ink-soft:var(--mx-muted);
+    --blue:var(--mx-accent);--line:var(--mx-edge);--muted:var(--mx-muted);
+  }
+  [data-mx-school="catalog"] .quick,[data-mx-school="catalog"] .stat,
+  [data-mx-school="catalog"] #catalog article.card,[data-mx-school="courses"] main > .grid > article {
+    border:1px solid var(--mx-edge);border-radius:14px;box-shadow:none;background:white;
+  }
+  [data-mx-school="catalog"] #catalog article.card:focus-within,
+  [data-mx-school="courses"] main > .grid > article:focus-within {border-color:#48887b}
+  [data-mx-school="catalog"] .quick {background:#e6f2ed}
+  [data-mx-school="catalog"] .quick-list a {color:var(--mx-deep)}
+  [data-mx-school="catalog"] .stat b {color:var(--mx-ink)}
+  [data-mx-school="catalog"] #search {max-width:100%;width:100%;border:1px solid #789c96;border-radius:11px;font:17px/1.4 var(--mx-ui)}
+  [data-mx-school="catalog"] .chip.active,[data-mx-school="catalog"] #catalog .card .btn {
+    background:var(--mx-accent);color:white;border-color:var(--mx-accent);
+  }
+  [data-mx-school="catalog"] .hero h1,[data-mx-school="courses"] main > h1 {
+    font:700 clamp(32px,4vw,54px)/1.08 var(--mx-display);letter-spacing:-.035em;color:var(--mx-ink);
+  }
+  [data-mx-school="courses"] main > h1 {margin:26px 0 8px}
+  [data-mx-school="courses"] main {padding-top:16px}
+  [data-mx-school="courses"] main > nav {align-items:center;gap:8px 20px;border-bottom:1px solid var(--mx-edge);padding-bottom:12px}
+  [data-mx-school="courses"] main > nav a {color:var(--mx-deep);font:16px/1.5 var(--mx-ui)}
+  [data-mx-school="courses"] main > nav a:first-child {color:var(--mx-ink);font:700 22px var(--mx-display);text-decoration:none}
+  [data-mx-school="courses"] main > .grid {grid-template-columns:repeat(auto-fit,minmax(min(298px,100%),1fr))}
+  [data-mx-school="courses"] main > .grid h2 {font:700 24px/1.2 var(--mx-display)}
+  [data-mx-school="courses"] main > .grid h2 a {color:var(--mx-ink);text-decoration:none}
+  [data-mx-school="courses"] main > .grid h2 a:hover {text-decoration:underline}
+  [data-mx-school="courses"] main .eyebrow {color:var(--mx-accent)}
+  /* Keep the four principles above the navigation and fit a first action on a phone. */
+  .math-home[data-mx-school="home"] > .mathexam-mission {
+    color:#f8fcfa;background:#103a40;padding:14px 0;border:0;
+  }
+  .mathexam-mission .container {display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+  .math-home .mathexam-mission #mission-title {font:700 19px/1.2 var(--mx-display);color:#fff}
+  .math-home .mathexam-mission .mission-principles {margin:0;grid-template-columns:.9fr 1.12fr;gap:7px 20px}
+  .math-home .mathexam-mission .mission-principles li {
+    padding:0 0 0 12px;border-inline-start:2px solid #edb177;
+    font:400 16px/1.28 var(--mx-ui);color:#f5fbfa;
+  }
+  .math-home .home-picker {
+    --picker-ink:var(--mx-ink);--picker-muted:var(--mx-muted);--picker-line:var(--mx-edge);--picker-blue:var(--mx-accent);
+    padding-block:clamp(28px,3.5vw,52px) 30px;font-family:var(--mx-ui);
+  }
+  .math-home .home-picker :is(h1,.picker-title) {
+    color:var(--mx-ink);font:700 clamp(36px,4.4vw,60px)/1.06 var(--mx-display);letter-spacing:-.035em;
+  }
+  .math-home .home-picker .picker-kicker {
+    font:700 14px/1.45 var(--mx-ui);letter-spacing:.02em;color:var(--mx-accent);margin:0 0 10px;
+  }
+  .math-home .home-picker .picker-intro {max-width:50ch;margin-top:14px;color:var(--mx-muted);line-height:1.45;font-size:18px}
+  .math-home .picker-introduction {grid-template-columns:1.22fr 1fr;gap:clamp(24px,4.5vw,68px);align-items:center}
+  .math-home .picker-introduction>* {min-width:0}
+  .math-home .picker-teacher {gap:10px 18px;margin-top:18px}
+  .math-home .picker-author {font:16px/1.25 var(--mx-ui)}
+  .math-home .picker-author small {font-size:14px}
+  .math-home .picker-contact {background:transparent;color:var(--mx-deep);border:1px solid #98b5af;padding:6px 13px;font:700 15px/1.3 var(--mx-ui)}
+  .math-home .picker-contact:hover {background:var(--mx-pale);color:var(--mx-deep)}
+  .math-home .picker-sample {
+    position:relative;border:1px solid #c1dcd3;border-radius:22px;
+    background:linear-gradient(132deg,#e5f3ed,#eff6ef 85%);color:#113f3e;
+    padding:clamp(20px,2.6vw,32px);
+  }
+  .math-home .picker-sample::before {
+    content:"Попробуй на рисунке";display:block;color:var(--mx-accent);
+    margin-bottom:10px;font:700 14px/1.35 var(--mx-ui);letter-spacing:.035em;
+  }
+  .math-home .home-picker .picker-sample h2 {font:700 clamp(22px,2.1vw,29px)/1.17 var(--mx-display);letter-spacing:-.02em}
+  .math-home .picker-strips,.mx-sixths-grid {
+    margin:22px 0 12px;display:grid;max-width:none;
+    grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:center;
+  }
+  .math-home .picker-strip {height:31px;border-color:#47817b;border-radius:5px}
+  .math-home .picker-strip i + i {border-color:#47817b}
+  .math-home .picker-strip i:first-child, .math-home .picker-strip.quarters i:nth-child(2) {background:#5fb59d}
+  .math-home .picker-strip.half i::after {border-color:#114941}
+  .math-home .picker-fold {font-size:16px}
+  .math-home .picker-fold summary {color:var(--mx-deep)}
+  .math-home .picker-fold p {font-weight:400}
+  .math-home .picker-next-demo {color:#194c4b;font-size:15px}
+  .mx-sixths {margin:16px 0 0;padding-top:12px;border-top:1px solid #b8d4cb}
+  .mx-sixths-grid {margin:10px 0}
+  .mx-sixths-grid .fraction {font:700 14px/1 var(--mx-ui)}
+  .mx-sixths .mx-cells {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid #47817b;border-radius:6px;background:#fff}
+  .mx-sixths .mx-cell {color:var(--mx-deep);background:none;font:700 16px/1 var(--mx-ui);border:0;border-radius:0;min-width:0;min-height:44px;padding:0;cursor:pointer}
+  .mx-sixths .mx-cell + .mx-cell {border-left:1px solid #47817b}
+  .mx-sixths .mx-cell:first-child {border-radius:5px 0 0 5px}
+  .mx-sixths .mx-cell:last-child {border-radius:0 5px 5px 0}
+  .mx-sixths .mx-filled {background:#137463;color:white}
+  .mx-sixths .mx-cell:hover {text-decoration:underline;text-underline-offset:4px}
+  .mx-sixths .mx-cell:focus-visible {position:relative;z-index:1}
+  .math-home .mx-sixths .mx-route {background:#fff}
+  .math-home .home-picker .choices {gap:12px;margin-top:34px}
+  .math-home .home-picker .picker-card {gap:15px;border-radius:14px;min-height:104px;padding:16px 18px}
+  .math-home .home-picker .picker-card:hover,.math-home .home-picker .lesson-list a:hover {
+    background:#f0f8f4;border-color:#6b9d93;box-shadow:0 3px 9px #0d4f4512;
+  }
+  .math-home .home-picker .picker-card .card-title {font:700 19px/1.23 var(--mx-ui);letter-spacing:-.2px}
+  .math-home .home-picker .picker-card .card-note {font:16px/1.32 var(--mx-ui)}
+  .math-home .home-picker .symbol {border-radius:12px;font-size:22px;width:54px;height:54px}
+  .math-home .home-picker .geometry-tone {font-size:31px}
+  .math-home .home-picker .percent-tone {font-size:27px}
+  .math-home .home-picker .picker-more {font-size:16px;justify-content:space-between}
+  .math-home .home-picker .examples-link {color:var(--mx-deep);background:#e2eee9;border-radius:8px}
+  .math-home .home-picker .picker-primary:hover {background:var(--mx-deep)}
+  .math-home .home-picker .picker-topic {margin-inline:auto;scroll-margin-top:120px}
+  .math-home .home-picker .lesson-title {text-decoration:none}
+  .math-home .home-picker .lesson-list a:focus-visible .lesson-title {text-decoration:underline}
+  .math-home .home-picker .picker-back {color:var(--mx-accent)}
+  .math-home .home-picker .picker-lesson {border-radius:12px}
+  .math-home .home-picker .picker-lesson .lesson-title {font-weight:700}
+  @media (max-width:1080px) {
+    [data-mx-school] .site-header .container {gap:5px 15px;padding-block:10px}
+    [data-mx-school] .site-header .site-nav {margin-left:0}
+    [data-mx-school] .site-header {position:static}
+    .math-home .mathexam-mission .mission-principles {grid-template-columns:1fr 1.2fr}
+    .math-home .mathexam-mission .mission-principles li {font-size:15px}
+    .math-home .picker-sample {padding:20px}
+  }
+  @media(max-width:760px) {
+    [data-mx-school] .site-header .site-nav {column-gap:14px;row-gap:0}
+    [data-mx-school] .site-header .site-nav a {padding:6px 0;font-size:14px}
+    .math-home[data-mx-school="home"] > .mathexam-mission {padding:10px 0}
+    .math-home .mathexam-mission .container {grid-template-columns:1fr;gap:9px}
+    .math-home .mathexam-mission #mission-title {font-size:17px}
+    .math-home .mathexam-mission .mission-principles {gap:8px 12px}
+    .math-home .mathexam-mission .mission-principles li {font-size:14px;padding-left:8px}
+    .math-home .picker-introduction {grid-template-columns:minmax(0,1fr);gap:20px}
+    .math-home .home-picker .choices {gap:10px;margin-top:20px}
+    .math-home .home-picker .picker-card {min-height:84px;padding:12px 14px}
+    .math-home .home-picker .picker-more {display:grid;gap:0}
+    .math-home .home-picker {padding-top:24px}
+    .math-home .home-picker .picker-intro {font-size:17px}
+    .math-home .picker-teacher {margin-top:14px}
+    .mx-find {margin:14px 0}
+    .mx-find .mx-match {padding:12px}
+    .mx-find .mx-match-top {flex-wrap:wrap}
+    .mx-find .mx-reset {margin:0}
+    .mx-find .mx-find-bar {padding-left:9px}
+    .mx-find .mx-go {padding-inline:12px}
+    .mx-find .mx-find-bar input.mx-input {font-size:16px}
+  }
+  @media(max-width:430px) {
+    [data-mx-school="home"] .container {padding-inline:15px}
+    [data-mx-school="home"] .site-header .site-nav {column-gap:13px}
+    .math-home .home-picker .picker-kicker {font-size:13px}
+    .math-home .home-picker .picker-try {color:var(--mx-deep)}
+    .math-home .picker-sample {padding:16px;border-radius:16px}
+    .math-home .home-picker .symbol {width:46px;height:46px;font-size:19px}
+    .math-home .home-picker .picker-more {padding-bottom:28px}
+    .mx-find .mx-find-bar::before {display:none}
+  }
+  @media(forced-colors:active) {
+    .mx-sixths .mx-filled {background:Highlight;color:HighlightText;forced-color-adjust:none}
+    .mx-find .mx-go,.mx-find .mx-choice,.mx-sixths .mx-cell {border:1px solid ButtonText}
+  }
+}
+@media print {
+  .mx-find,.mx-grade,.mx-picks,.mx-sixths,.mx-recommend {display:none!important}
+}

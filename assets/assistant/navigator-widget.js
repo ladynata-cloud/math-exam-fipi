@@ -138,7 +138,7 @@
     });
     const header = element('header', undefined, { class: 'header' });
     const title = element('div');
-    title.append(element('h2', 'Навигатор MathExam', { id: 'maxexam-public-title' }), element('p', 'Навигатор по материалам сайта', { class: 'role-label' }));
+    title.append(element('h2', 'Навигатор MathExam', { id: 'maxexam-public-title' }), element('p', 'Поиск по учебникам и тренажёрам', { class: 'role-label' }));
     const close = element('button', '×', { type: 'button', class: 'icon-button', 'aria-label': 'Закрыть помощника' });
     header.append(title, close);
     const log = element('div', undefined, {
@@ -149,12 +149,12 @@
     const label = element('label', 'Что хотите найти?', { for: 'maxexam-public-question' });
     const input = element('textarea', undefined, {
       id: 'maxexam-public-question', name: 'navigation-question', rows: '2', maxlength: '400',
-      placeholder: 'Например: 6 класс, путаюсь в дробях', autocomplete: 'off', spellcheck: 'false',
+      placeholder: 'Например, проценты в 6 классе', autocomplete: 'off', spellcheck: 'false',
       class: 'ym-disable-keys ' + privateClasses
     });
     const submit = element('button', 'Найти материал', { type: 'button', class: 'send' });
     const controls = element('div', undefined, { class: 'form-controls' });
-    controls.append(element('small', 'Достаточно темы и класса.'), submit);
+    controls.append(element('small', 'Без имени и контактов'), submit);
     const status = element('p', '', { role: 'status', class: 'status', 'aria-live': 'polite' });
     const useService = element('input', undefined, {type:'checkbox'});
     const serviceChoice = element('label', undefined, {hidden:''});
@@ -162,7 +162,11 @@
     function serviceAvailable() {
       return root.SiteDialogueClient?.enabled === true && typeof root.SiteDialogueClient.ask === 'function';
     }
-    function updateServiceChoice() { serviceChoice.hidden = !serviceAvailable(); }
+    function updateServiceChoice() {
+      serviceChoice.hidden = !serviceAvailable();
+      title.querySelector('.role-label').textContent = !serviceChoice.hidden && useService.checked
+        ? 'Поиск по сайту · сервер разрешён' : 'Поиск по сайту · в браузере';
+    }
     updateServiceChoice();
     root.addEventListener('site-dialogue-ready', updateServiceChoice);
     form.append(label, input, controls, serviceChoice, status);
@@ -195,6 +199,7 @@
           // A chosen lesson can be a route within the current document. Give
           // its workspace back to the visitor without changing the link action.
           link.addEventListener('click', () => setOpen(false));
+          if (response.curated && links.childElementCount === 0) link.dataset.topChoice = '';
           links.append(link);
         }
         if (links.childElementCount) article.append(links);
@@ -241,6 +246,7 @@
       if (showLocal) showResponse(request.local);
     }
     useService.addEventListener('change', () => {
+      updateServiceChoice();
       cancelPending(true);
       serverState = null;
     });
@@ -274,7 +280,7 @@
         }
         addMessage(response?.kind === 'privacy' ? 'Сообщение с личными данными скрыто.' : text, true);
         // The local boundary runs first, including the filter for credentials and private links.
-        if (!useService.checked || !serviceAvailable() || response.kind === 'privacy' || response.kind === 'cabinet' || /(?:https?:\/\/|пароль|password|логин|пин[- ]?код|bearer |токен|api[-_ ]?key)/i.test(text)) {
+        if (response.curated === true || !useService.checked || !serviceAvailable() || response.kind === 'privacy' || response.kind === 'cabinet' || /(?:https?:\/\/|пароль|password|логин|пин[- ]?код|bearer |токен|api[-_ ]?key)/i.test(text)) {
           serverState = null;
           reply = showResponse(response);
         } else {
@@ -296,8 +302,18 @@
             const remoteLinks = (Array.isArray(remote.links) ? remote.links : []).map(link => ({
               title:link?.label, url:safeLink(link?.url)
             })).filter(link => link.url && data.catalogue.some(row => row.url === link.url));
-            reply = showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
-            status.textContent = '';
+            // The optional server may still be on an older release. Never lose a
+            // reviewed first exercise to an empty or unrelated set of links.
+            const wanted = response.links?.[0]?.url;
+            const agrees = !wanted || response.kind === 'unknown' || remoteLinks[0]?.url === wanted;
+            if ((!remoteLinks.length && wanted) || !agrees) {
+              serverState = null;
+              reply = showResponse(response);
+              status.textContent = 'Показаны занятия из справочника сайта.';
+            } else {
+              reply = showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
+              status.textContent = '';
+            }
           } else {
             serverState = null;
             reply = showResponse(response);
@@ -321,6 +337,7 @@
       cancelPending(false);
       serverState = null;
       useService.checked = false;
+      updateServiceChoice();
       input.value = ''; log.replaceChildren(); status.textContent = '';
       greeted = false; difficultyCount = 0; referralShown = false; dialog = null; welcomeCard = null;
       if (showWelcome) greet();
@@ -782,11 +799,39 @@
       element('script', undefined, {id:'oge-book-geometry',src:'/assets/oge-book-geometry.js?v=20261214','data-task':number})
     );
   }
+  // Page selection belongs here so that private, framed and book views never
+  // acquire a second public search box, a different layout or a new dependency.
+  function enhanceSchoolPages() {
+    if (!standaloneTrainer() || !permittedPath(root.location.pathname)) return;
+    const params = new URLSearchParams(root.location.search);
+    if (['embed','embedded','board','print','preview','offline'].some(key => params.has(key))) return;
+    const path = root.location.pathname.replace(/\/index\.html$/, '/');
+    const hub = new Map([
+      ['/', 'home'], ['/trainers/', 'catalog'], ['/courses/', 'courses'],
+      ['/foundations/', 'basics'], ['/topics/procenty/', 'percent'],
+      ['/topics/', 'topics'], ['/pedagogam/', 'teacher'], ['/vpr/', 'vpr']
+    ]).get(path);
+    const common = document.querySelector('.site-header .site-nav') &&
+      document.querySelector('link[href^="/assets/site.css"]') &&
+      !document.body.classList.contains('arz-method') &&
+      !/^\/(?:trainers|book|b|learning)\//.test(path);
+    if (!hub && !common) return;
+    if (document.getElementById('mx-school-style')) return;
+    document.body.dataset.mxSchool = hub || 'common';
+    document.head.append(element('link', undefined, {
+      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215a'
+    }));
+    if (!hub || !root.MathExamPublicAssistantData) return;
+    document.head.append(element('script', undefined, {
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261215a'
+    }));
+  }
   function start() {
     mount();
     mountLessonChoices();
     mountTrainerEntrances();
     bookGeometry();
+    enhanceSchoolPages();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
