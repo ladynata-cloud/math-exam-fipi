@@ -1045,6 +1045,7 @@
   }
 
   function rejectsPrint(text) {
+    if (/(?:^|[^а-я])(?:без печати|без принтера|не для печати|не на бумаге|вместо (?:рабочего )?листа|лист(?:ок|очек|ы)? (?:(?:мне|нам) )?не (?:надо|нуж|хочу)|не (?:хочу |нужен |надо )?(?:рабочий )?лист(?:[^а-я]|$)|без рабочего листа)/.test(text)) return true;
     return /(?:^|[^а-я])(?:не\s+(?:(?:нужен|нужна|нужны|нужно|надо|хочу|требуется)\s+)?|без\s+)(?:pdf|пдф)(?:$|[^а-яa-z])/.test(text)
       || /(?:pdf|пдф)\s+(?:(?:мне|нам)\s+)?не\s+(?:надо|нуж|хочу)/.test(text)
       || /(?:^|[^а-я])(?:не\s+(?:хочу|нуж[а-я]*|надо)|без)\s+(?:печатн[а-я]*\s+)?(?:лист|материал|распечат|печатать)/.test(text)
@@ -1061,14 +1062,35 @@
   function planningLesson(text) {
     return /(?:подготовить|готовлю|готовим|подготовлю|составить|разработать|план|конспект|материал[ыа]?) (?:открыт[а-я]* |свой |мой |для |к )?(?:урок|заняти)/.test(text);
   }
+  function asksForWorksheet(text) {
+    // «Сколько процентов листа закрашено?» is a maths problem.
+    // Only a format, a worksheet title or a request for a handout
+    // identifies the sheet, never the object in the question alone.
+    if (/(?:для|на) печат|на бумаге|рабоч[а-я]* лист|раздаточн[а-я]* лист/.test(text)) return true;
+    if (/закрас|закраш|согну|площад|вырез|отрез|от листа|часть листа|процент[а-я]* листа/.test(text)) return false;
+    return /(?:^|[^а-я])(?:дайте|дай|нужен|нужны|хочу|подбери|скачать|получить|распечатать) (?:мне )?лист(?:ок|очек|ы)?(?:[^а-я]|$)/.test(text)
+      || /(?:^|[^а-я])лист(?:ок|очек|ы)? (?:по|на) (?:тему )?процент/.test(text);
+  }
+  // A topic and the word "teacher" do not by themselves turn a request
+  // for an interactive lesson into a request for printed work.
+  function interactivePercent(text) {
+    if (!wantsPercent(text) || !/тренажер|интерактив/.test(text)) return false;
+    if (rejectsPrint(text)) return true;
+    if (asksForWorksheet(text)) return false;
+    return !/(?:вместо|без|не(?: нужен| хочу| надо)?) (?:интерактивн[а-я]* )?тренажер|тренажер[а-я]* (?:мне )?не (?:нуж|надо)|печат|принтер|на бумаге|пдф|pdf|раздат|карточк|контрольн|проверочн|самостоятельн.{0,6}работ|комплект/.test(text);
+  }
+
   function requestedMaterial(text, context) {
+    if (interactivePercent(text)) return '';
     if (preparingToStudy(text)) return '';
     // A rejected format is not a request for that format, in either word order.
     if (rejectsPrint(text)) return '';
     if (text === normalize('Самостоятельная «Проценты и целое»')) return 'sheet-percent';
+    if (wantsPercent(text) && !/огэ|егэ|впр|мцко/.test(text) && asksForWorksheet(text) &&
+        (!classNumber(text) || classNumber(text) >= 6 && classNumber(text) <= 9)) return 'sheet-percent';
     if (wantsPercent(text) && !/рабоч[а-я]*\s+лист|напечат|распечат|печатн|на бумаге|скачать|пдф|pdf|раздат|учител|педагог|репетитор/.test(text)
         && /онлайн|тренажер|интерактив|самостоятельн|без подсказ/.test(text)) return '';
-    if (wantsPercent(text) && !/огэ|егэ|впр/.test(text) && /распечат|для печати|пдф|pdf/.test(text)
+    if (wantsPercent(text) && !/огэ|егэ|впр/.test(text) && /распечат|пдф|pdf/.test(text)
         && (!classNumber(text) || classNumber(text) >= 6 && classNumber(text) <= 9)) return 'sheet-percent';
     // A print request on an OGE page may omit the exam. A named exam,
     // subject, individual task or edition must take priority over page context.
@@ -1239,6 +1261,8 @@
     function show(message, ids, actions) { return curated('teacher-materials', message, ids, state, actions); }
     // The name printed on a workshop link must work when pasted back
     // into the search field, even if the heading mentions a lesson number.
+    if (teacherPage(pathname) && pathname.indexOf('/deepseek/')>=0 && /^(?:с чего (?:мне )?начать|как начать работу)$/.test(text))
+      return show('Для первого проекта выберите свой пример или готовый образец. Если хотите попробовать один шаг, измените подсказку.', ['web-first','web-adapt','desk-code']);
     var resource = catalogue.find(function(row) {
       return /^(?:web|desk)-/.test(row.id) && normalize(row.title).replace(/[!?.,…]+/g,' ').trim().replace(/\s+/g,' ')===text;
     });
@@ -1269,14 +1293,14 @@
     if (/готов[а-я]* тренажер[а-я]* для (?:учител|педагог|преподавател)/.test(text))
       return show('Здесь можно выбрать образец, проверить его и адаптировать под класс.', ['web-samples','teacher-materials','desk-code']);
     if ((teacherPage(pathname) || /учител|педагог|преподавател|репетитор/.test(text)) &&
-        /чем.{0,28}(?:помо|полез)|что (?:у вас|здесь|тут|на сайте|есть на сайте).{0,16}(?:для меня|для учител|педагог|преподавател)|^помощь (?:учителю|педагогу|преподавателю)$|^что здесь можно сделать/.test(text) &&
+        /(?:зачем|для чего).{0,18}сайт|^что (?:вы |сайт )?(?:можете |может )?предложить (?:учител|педагог|преподавател)|(?:как|что).{0,12}сайт.{0,15}(?:помо|предлага|даст|может дать)|^(?:с чего (?:мне )?начать|как начать работу)$|^(?:я )?(?:учитель|преподаватель|педагог|репетитор)(?: математики| по математике)? с чего (?:мне )?начать$|чем.{0,28}(?:помо|полез)|что (?:у вас|здесь|тут|на сайте|есть на сайте).{0,16}(?:для меня|для учител|педагог|преподавател)|^помощь (?:учителю|педагогу|преподавателю)$|^что здесь можно сделать/.test(text) &&
         !/нужен|ищу|я учени|заняти[ея] с|репетитор[ау] |веб|кодинг|дроб|процент|уравнени|задач|учебник|егэ|огэ/.test(text))
       return show('Выберите тему. Можно дать классу лист без ответов, разобрать конкретную ошибку или изменить подсказку и скачать собственный тренажёр.',teacherPage(pathname)?['teacher-materials','desk-code','webcoding']:['teachers','teacher-materials','desk-code'],teacherActions());
     var trainingFile = /файл.{0,18}тренаж|тренаж.{0,18}файл/.test(text) &&
       !/ответ|результат|домашн|решени|отчет|скрин|ссылк|парол|прогресс|учетн/.test(text);
     var author = /(?:веб|вэб|вайб)[ -]?код|web[ -]?cod|vibe[ -]?cod|deep[ -]?seek|дип[ -]?си[кг]|промп?т|запрос.{0,12}(?:нейросет|ии)|нейросет.{0,20}тренаж|html|хтмл/.test(text);
     var build = /созда|научиться делать|разработа|сконструир|запрограммир/.test(text) && /тренаж|интерактив|сво[ейю].{0,10}задани/.test(text)
-      || /(?:сделать|собрать|написать) (?:свой |собственный |первый |с нуля )?тренажер/.test(text) && !/не (?:может|могу|получа)|задани.{0,12}в тренаж/.test(text);
+      || /(?:сделать|собрать|написать) (?:свой |собственный |первый |с нуля )?(?:интерактивный |учебный )?тренажер/.test(text) && !/не (?:может|могу|получа)|задани.{0,12}в тренаж/.test(text);
     var change = /шаблон (?:для )?(?:своего )?тренажер/.test(text) || /адаптир|адаптац|передел|доработ|редактир/.test(text) && /образец|тренаж|html|хтмл|готов.{0,8}задани/.test(text)
       || /измен(?:ить|ять|ю|им|и) (?:этот |свой |готовый |скачанный )?(?:тренажер|образец|шаблон|задани)|изменить.{0,18}в тренажере/.test(text)
       || /скачать/.test(text) && /html|хтмл|образец|шаблон/.test(text);
@@ -1297,6 +1321,12 @@
     if ((author || trainingFile) && /сохран|откры|запуст|расширени|в браузере|не работа/.test(text) &&
         /html|хтмл|файл|тренаж|код/.test(text) && !/прогресс|ответ|решени|задан|отчет|закладк/.test(text))
       return show('В уроке 3 показано, как сохранить код с расширением .html и проверить файл без интернета.', ['web-save','web-check']);
+    if (/шаблоны (?:для )?(?:своих |готовых )?тренажер/.test(text))
+      return show('Выберите готовый пример и откройте урок по его адаптации. Для быстрой пробы можно изменить только одну подсказку.', ['web-samples','web-adapt','desk-code']);
+    if ((teacherPage(pathname) || teacher) && /^(?:я |учитель |хочу |как |мне |научиться )*(?:писать код|программировать)(?: для (?:урока|школы|тренажеров))?$/.test(text))
+      return show('В курсе веб-кодинга вы создадите HTML-тренажёр с помощью нейросети. Можно начать с двух готовых задач и собственной подсказки.', ['webcoding','desk-code','web-first']);
+    if (/^(?:(?:я )?(?:учитель|преподаватель|педагог|репетитор)(?: математики| по математике)? )?(?:я |хочу |как |мне |самому |научиться |научите |меня )*(?:делать|сделать) (?:свои |классные |учебные |собственные |интересные |интерактивные )*тренажеры(?: для (?:учеников|урока|детей|класса))?$/.test(text))
+      build=true;
     if (author || build || change || /50 тренажер|образцы тренажер/.test(text) || /провер.{0,12}тренажер перед|мастерск.{0,6}подсказ/.test(text)) {
       if (/методик|стать[яиюе]|почитать|что такое/.test(text))
         return show('Прочитайте, как выбрать одно затруднение ученика и превратить его в упражнение. Затем попробуйте изменить подсказку.', ['web-method','web-example','webcoding']);
@@ -1333,6 +1363,7 @@
       var sheet = requestedMaterial(text, context);
       if (sheet && sheet.indexOf('sheet-')===0) return show('Для этой темы есть материалы к уроку. Просмотрите задания и ответы, затем выберите подходящий вариант для класса.', [sheet,'teacher-materials','teachers']);
     }
+    if (interactivePercent(text)) return null;
     if (wantsPercent(text) && (teacher || papers || /карточк|к уроку|к занятию/.test(text))) {
       var grade = classNumber(text);
       if (grade && (grade<6 || grade>9)) return null;
@@ -1765,6 +1796,14 @@
     if (response.kind === 'percentages') response.dialog.percentTopic = true;
     return response;
   }
-  return Object.freeze({ catalogue: catalogue, welcome: welcome, respond: turn });
+  // A branded book route and seven VPR tracks are the only query-based
+  // destinations of the grade picker. Never accept an extra parameter.
+  function publicGradeRoute(pathname, search) {
+    if (typeof pathname !== 'string' || typeof search !== 'string' || !search) return false;
+    return ['makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'].some(function(id) {
+      return byId[id] && byId[id].url.split('#')[0] === pathname + search;
+    });
+  }
+  return Object.freeze({ catalogue: catalogue, welcome: welcome, respond: turn, publicGradeRoute: publicGradeRoute });
 });
 

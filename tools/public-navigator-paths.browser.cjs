@@ -25,7 +25,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
     tab.on('pageerror',error=>errors.push(String(error)));
     const one = selector => tab.locator(selector);
     const visible = selector => one(selector).waitFor({state:'visible'});
-    const back = one('#mx-school-return a');
+    const back = one('#mx-school-return nav > a');
     async function check(tag) {
       await tab.evaluate(()=>document.fonts.ready);
       const metrics=await tab.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
@@ -48,6 +48,13 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await tab.goto(origin+'/');
       await visible('.mx-school-roles');
       await check('entrance');
+      const workshop=one('.mx-school-roles a[href="/pedagogam/deepseek/"]');
+      assert.equal(await workshop.isVisible(),true);
+      assert.equal(await workshop.locator('span').evaluateAll(labels=>labels.every(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.left>=0 && rect.right<=innerWidth+1 && rect.top>=0 && rect.bottom<=innerHeight+1 && rect.width>0;
+      })),true,'Both parts of the web-coding link are on the first screen');
+      assert.deepEqual(await workshop.locator('span').allTextContents(),['Веб-кодинг','Создать тренажёр']);
       assert.equal(await one('.picker-card:visible').count(),6);
       if(width<=760){
         await one('.mx-mission-button').click();
@@ -61,6 +68,17 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await tab.waitForURL(origin+intro);
       assert.equal(await back.getAttribute('href'),'/#procenty');
       await check('return');
+      const navigatorButton=one('#mx-school-return #maxexam-public-assistant .launcher');
+      await navigatorButton.waitFor({state:'visible'});
+      assert.equal(await navigatorButton.evaluate(btn=>getComputedStyle(btn).position),'static');
+      const edge=one('.choc [data-k="99"]');
+      await edge.click();
+      assert.equal(await edge.getAttribute('aria-pressed'),'true');
+      await navigatorButton.click();
+      await visible('#maxexam-public-panel');
+      await tab.keyboard.press('Escape');
+      await one('#maxexam-public-panel').waitFor({state:'hidden'});
+      assert.equal(await edge.getAttribute('aria-pressed'),'true');
       await back.click();
       await tab.waitForURL(origin+'/#procenty');
       await one('#procenty .picker-back').click();
@@ -126,12 +144,124 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await one('.mx-grade button').filter({hasText:/^7$/}).click();
       await one('#mx-grade-resources a[href="/grade7/"]').click();
       await tab.waitForURL(origin+'/grade7/');
-      assert.equal(await back.getAttribute('href'),'/courses/');
+      assert.equal(await back.getAttribute('href'),'/courses/#class-7');
       if (width===390) await tab.goBack();
       else await back.click();
       await tab.waitForURL(origin+'/courses/');
       await visible('.mx-grade button[aria-pressed="true"]');
       assert.equal(await one('.mx-grade button[aria-pressed="true"]').innerText(),'7');
+      });
+      await journey('bookmark',async()=>{
+      const key='mathExam.publicLesson.v1';
+      const pin=one('[data-pin="percent-intro"]');
+      await tab.goto(origin+'/courses/#class-6');
+      await visible('#mx-grade-resources [data-pin="percent-intro"]');
+      assert.equal(await one('.mx-pinned').isVisible(),false);
+      await pin.click();
+      assert.equal(await pin.getAttribute('aria-pressed'),'true');
+      assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),'percent-intro');
+      await one('.mx-grade button[aria-controls="mx-grade-resources"]').filter({hasText:/^7$/}).click();
+      assert.equal(await tab.evaluate(()=>location.hash),'#class-7');
+      assert.equal(await one('.mx-pinned a').getAttribute('href'),intro);
+      const home=await context.newPage();
+      try {
+        await home.goto(origin+'/');
+        const link=home.locator('.mx-pinned a');
+        await link.waitFor();
+        assert.equal(await link.getAttribute('href'),intro);
+        await link.click();
+        await home.waitForURL(origin+intro);
+        await home.goto(origin+'/');
+        await home.locator('.mx-pinned .mx-unpin').click();
+        await one('.mx-pinned').waitFor({state:'hidden'});
+        assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),null);
+        await home.evaluate(k=>localStorage.setItem(k,'https://example.invalid/'),key);
+        await home.reload();
+        await home.locator('.mx-school-roles').waitFor();
+        assert.equal(await home.locator('.mx-pinned a').count(),0);
+        await home.evaluate(k=>localStorage.removeItem(k),key);
+      } finally {await home.close()}
+      await tab.goto(origin+'/courses/#class-5');
+      await one('[data-pin="foundations"]').click();
+      assert.equal(await one('.mx-pinned a').getAttribute('href'),'/foundations/#course-5-6');
+      await one('.mx-unpin').click();
+      assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),null);
+      if(width===390){
+        const isolated=await browser.newContext(config);
+        try {
+          await isolated.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('storage denied')}}));
+          await isolated.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+          const locked=await isolated.newPage();
+          await locked.goto(origin+'/courses/#class-6');
+          await locked.locator('[data-pin="percent-intro"]').click({timeout:7000});
+          assert.match(await locked.locator('.mx-pin-feedback').innerText(),/хранение/);
+          assert.equal(await locked.locator('.mx-pinned a').count(),0);
+          assert.equal(await locked.locator('#mx-grade-resources a[href="'+intro+'"]').isVisible(),true);
+        } finally {await isolated.close()}
+      }
+      if(width===1280){
+        // Every visible course must have exactly one control. Verify its
+        // current destination without recording any answer or search.
+        const targets=new Map();
+        for(const [grade,count] of [['5',5],['6',5],['7',10],['8',7],['9',7],['10–11',8]]){
+          await tab.goto(origin+'/courses/#class-'+grade.replace('–','-'));
+          await one('.mx-grade [aria-controls="mx-grade-resources"][aria-pressed="true"]').filter({hasText:new RegExp('^'+grade+'$')}).waitFor();
+          const rows=one('#mx-grade-resources .mx-grade-row');
+          assert.equal(await rows.count(),count);
+          for(const row of await rows.all()){
+            const mark=row.locator('[data-pin]'),id=await mark.getAttribute('data-pin');
+            const url=await row.locator('a').getAttribute('href');
+            assert.ok(id && /^\/(?!\/)/.test(url));
+            if(targets.has(id)) {assert.equal(targets.get(id),url);continue}
+            targets.set(id,url);
+            await mark.click();
+            assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),id);
+            assert.equal(await one('.mx-pinned a').getAttribute('href'),id==='foundations'?'/foundations/#course-5-6':url);
+            assert.equal(await mark.getAttribute('aria-pressed'),'true');
+          }
+        }
+        await one('.mx-unpin').click();
+        assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),null);
+      }
+      await check('pinned');
+      });
+      await journey('grade-query',async()=>{
+      const sets=[
+        ['6','/trainers/vpr-math/index.html?route=g6'],
+        ['9','/school/index.html?course=makarychev9#course/makarychev9']
+      ];
+      for(const [grade,url] of sets) {
+        await tab.goto(origin+'/courses/');
+        await visible('.mx-grade');
+        await one('.mx-grade [aria-controls="mx-grade-resources"]').filter({hasText:new RegExp('^'+grade+'$')}).click();
+        await one('#mx-grade-resources a[href="'+url+'"]').click();
+        await visible('#mx-school-return');
+        assert.equal(await back.getAttribute('href'),'/courses/#class-'+grade);
+        await back.click();
+        await tab.waitForURL(origin+'/courses/'+(width===390?'#class-'+grade:''));
+        await visible('.mx-grade button[aria-pressed="true"]');
+        assert.equal(await one('.mx-grade [aria-controls="mx-grade-resources"][aria-pressed="true"]').innerText(),grade);
+      }
+      });
+      await journey('class-memory',async()=>{
+      if(width===390 || width===1280){
+        await tab.goto(origin+'/courses/#class-6');
+        await one('#mx-grade-resources a[href="/trainers/vpr-math/index.html?route=g6"]').click();
+        await visible('#mx-school-return');
+        await tab.goBack();
+        const active=one('.mx-grade [aria-controls="mx-grade-resources"][aria-pressed="true"]');
+        await active.filter({hasText:/^6$/}).waitFor();
+        const seven=one('.mx-grade [aria-controls="mx-grade-resources"]').filter({hasText:/^7$/});
+        await seven.click();
+        await tab.reload();
+        await active.filter({hasText:/^7$/}).waitFor();
+        assert.equal(await tab.evaluate(()=>location.hash),'#class-7');
+        await seven.click();
+        await tab.reload();
+        await visible('.mx-grade');
+        assert.equal(await tab.evaluate(()=>location.hash),'');
+        assert.equal(await active.count(),0);
+      }
       });
       await journey('teaching',async()=>{
       await tab.goto(origin+teacher);
