@@ -443,6 +443,75 @@ class GeneratorTests(unittest.TestCase):
                     ValueError, "Public school journey"):
                 builder.strip_public_school_home(broken)
 
+    def test_percentage_entries_are_exact_public_only_variants(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        home = (ROOT / "index.html").read_text()
+        self.assertEqual(home.count(builder.PUBLIC_PERCENT_ROW), 1)
+        prior = home.replace(builder.PUBLIC_PERCENT_ROW, "", 1)
+        for raw in (home, prior):
+            self.assertEqual(hashlib.sha256(builder.strip_public_school_home(raw).encode()).hexdigest(),
+                             "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
+        for changed in (home.replace("prosto-procenty-6.html", "other.html", 1),
+                        home.replace(builder.PUBLIC_PERCENT_ROW, builder.PUBLIC_PERCENT_ROW * 2, 1),
+                        home + "<!-- unexpected change outside the picker -->"):
+            with self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(changed)
+
+        path = "assets/oge-wayfinding.js"
+        current = (ROOT / path).read_text()
+        self.assertEqual(current.count(builder.PUBLIC_PERCENT_ENTRY), 1)
+        previous = current.replace(builder.PUBLIC_PERCENT_ENTRY, "", 1)
+        self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
+                         "d0c207761fba5c727777c593833d07c5fcca6cd15ffc1a4c574d8f7dde0bb448")
+        for raw in (previous, current):
+            self.assertEqual(builder.sanitize(path, raw, edition), builder.BOOK_GRAPH_WAYFINDING)
+        for changed in (current.replace("prosto-procenty-6.html", "other.html", 1),
+                        current.replace(builder.PUBLIC_PERCENT_ENTRY, builder.PUBLIC_PERCENT_ENTRY * 2, 1)):
+            with self.assertRaisesRegex(ValueError, "Public graph wayfinding"):
+                builder.sanitize(path, changed, edition)
+
+    def test_live_number_inputs_preserve_both_origins_and_reject_other_changes(self):
+        for path, expected in (
+            ("trainers/oge-task8-powers-roots.html", "b453f4135d42423949321b7fd97c6242e92a902338a96e88bddcbb90bed8a45b"),
+            ("trainers/oge-basics/order-of-operations.html", "b9404d9dd8176bef43b7530111fc0ca624370b5b3bdbeb37e2aa7a86b16fe831"),
+        ):
+            raw = (ROOT / path).read_text()
+            old = builder.restore_public_controls(path, raw)
+            self.assertEqual(hashlib.sha256(old.encode()).hexdigest(), expected)
+            self.assertNotEqual(raw, old)
+            for edition in (builder.Edition(), builder.Edition("v2", builder.PUBLISHED_V1)):
+                self.assertEqual(builder.sanitize(path, raw, edition), builder.sanitize(path, old, edition))
+                fragment = builder.NUMBER_INPUT[path]["changes"][0]["current"]
+                for changed in (raw + fragment, raw.replace(fragment, "", 1), old + " "):
+                    with self.assertRaisesRegex(ValueError, "Public number input"):
+                        builder.sanitize(path, changed, edition)
+
+    def test_live_reader_and_decimal_assets_do_not_change_fixed_controls(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        course, decimal = "trainers/oge-course/index.html", "trainers/oge-basics/decimal-add-subtract.html"
+        for path, expected, markers in (
+            (course, "0b7f35603c5c963598090a781ced4165d0b815ed6e9d44229728c0339900378d",
+             ("oge-reader-page.js", "oge-reader-page.css", 'max="79"')),
+            (decimal, "1fa6b89233b04c952201d24b1ec9ef68b4daeaefd35070337de7b0741bf8d683",
+             ("decimal-practice.js", ".dc-table th{font-size:14px;")),
+        ):
+            raw = (ROOT / path).read_text()
+            restored = builder.restore_public_controls(path, raw)
+            self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), expected)
+            self.assertEqual(builder.sanitize(path, raw, edition), builder.sanitize(path, restored, edition))
+            for marker in markers:
+                with self.subTest(marker=marker), self.assertRaisesRegex(ValueError, "Public (reader|decimal)"):
+                    builder.sanitize(path, raw.replace(marker, "unreviewed", 1), edition)
+
+        output, manifest = builder.build(edition)
+        excluded = {"assets/oge-reader-page.js", "assets/oge-reader-page.css",
+                    "trainers/oge-basics/decimal-practice.js"}
+        for record in manifest["sourceFiles"]:
+            self.assertNotIn(record["path"], excluded)
+            self.assertFalse(set(record["dependencies"]) & excluded)
+        for name in excluded:
+            self.assertNotIn(edition.prefix + name, output)
+
     def test_workshop_boundaries_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
         assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES

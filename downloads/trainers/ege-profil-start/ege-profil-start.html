@@ -4062,6 +4062,14 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+))?$/.test(text))return NaN;
     const parts=text.split('/').map(Number);return parts.length===1?parts[0]:parts[0]/parts[1];
   }
+  const probability=p=>finite(p)&&p>0&&p<1;
+  // -1 denotes the final numerical answer (also available in solo/plan).
+  // All other indices apply only to the stated guided question.
+  function diagnose(answers,...items){
+    return {answers,rules:items.map(([step,wrong,message])=>({
+      step:step===-1?answers.length-1:step,final:step===-1,wrong,message
+    }))};
+  }
   function describe(lesson,task){
     const m=task.meta;if(!m||typeof m!=='object'||Array.isArray(m))return null;
     const inLesson=(id,pattern)=>lesson.id===id&&pattern.test(task.id);
@@ -4092,25 +4100,159 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       case 'classical':{
         if(!inLesson('prob-count',/^prob-count-[1-6]$/)||!positiveInteger(m.red)||!positiveInteger(m.blue))return null;
         const total=m.red+m.blue;
-        return final([total,m.red,m.red/total],m.red/m.blue,M.denominator);
+        return diagnose([total,m.red,m.red/total],
+          [0,m.red,'Это только красные жетоны. Прибавьте к ним все синие.'],
+          [0,m.blue,'Это только синие жетоны. Прибавьте к ним все красные.'],
+          [1,total,'Это общее число жетонов. Сколько из них красных?'],
+          [1,m.blue,'Это число синих жетонов. Прочитайте в условии, сколько красных.'],
+          [-1,m.red/m.blue,M.denominator],
+          [-1,m.red,'Это число подходящих жетонов. Разделите его на общее число жетонов.'],
+          [-1,m.blue/total,'Это вероятность достать синий жетон. Для красного поменяйте числитель.']);
       }
       case 'complement-count':{
         if(!inLesson('prob-complement',/^prob-complement-count-(1|3|4|6)$/)||!positiveInteger(m.total)||!positiveInteger(m.studied)||m.studied>=m.total)return null;
-        return final([m.total-m.studied,(m.total-m.studied)/m.total],m.studied/m.total,M.complement);
+        const left=m.total-m.studied;
+        return diagnose([left,left/m.total],
+          [0,m.studied,'Столько билетов уже разобрали. Вычтите это количество из общего числа билетов.'],
+          [-1,m.studied/m.total,M.complement],
+          [-1,left,'Это количество неразобранных билетов. Разделите его на число всех билетов.']);
+      }
+      case 'range':{
+        if(!inLesson('prob-range',/^prob-range-[1-6]$/)||!numbers(m,['lower','upper','pLower','pUpper'])||m.lower>=m.upper||m.pLower>=m.pUpper)return null;
+        const {pLower:a,pUpper:b}=m;
+        return diagnose([b,b-a],
+          [0,a,'Это вероятность для меньшего диапазона. Прочитайте условие с большей границей.'],
+          [-1,b,'В этот диапазон входят и слишком малые числа пассажиров. Вычтите вероятность для меньшего диапазона.'],
+          [-1,b+a,'Меньший диапазон уже входит в больший. Уберите его из большего.']);
+      }
+      case 'both':
+      case 'atleast':{
+        const {p,q}=m;
+        if(!probability(p)||!probability(q))return null;
+        if(m.kind==='both'&&inLesson('prob-independent',/^prob-both-[14]$/))
+          return final([p*q],p+q,'Нужно одновременное срабатывание двух независимых датчиков. Какое действие связывает их вероятности?');
+        if(m.kind!=='atleast'||!inLesson('prob-independent',/^prob-atleast-[25]$/))return null;
+        const a=1-p,b=1-q;
+        return diagnose([a,b,a*b,1-a*b],
+          [0,p,'Это вероятность попадания первого игрока. Вычтите её из единицы.'],
+          [1,q,'Это вероятность попадания второго игрока. Вычтите её из единицы.'],
+          [2,a+b,'Нужны два промаха одновременно. Перемножьте вероятности промахов.'],
+          [-1,a*b,'Это вероятность двух промахов. Вычтите её из единицы, чтобы учесть хотя бы одно попадание.'],
+          [-1,p*q,'Это вероятность двух попаданий. Сначала найдите вероятность того, что оба промахнутся.']);
+      }
+      case 'sequence':{
+        if(!inLesson('prob-independent',/^prob-sequence-[36]$/)||!probability(m.p))return null;
+        const p=m.p,q=1-p;
+        return diagnose([q,p*p,q*q,p*p*q*q],
+          [0,p,'Это вероятность попадания. Найдите вероятность промаха как дополнение до единицы.'],
+          [-1,p*p,'Это вероятность первых двух попаданий. Умножьте её на вероятность двух последующих промахов.'],
+          [-1,6*p*p*q*q,'Порядок уже задан. Возьмите вероятность одной указанной последовательности.']);
       }
       case 'afterdraw':{
         if(!inLesson('prob-conditional',/^prob-afterdraw-(1|4)$/)||!positiveInteger(m.total)||!positiveInteger(m.red)||m.red<2||m.red>=m.total)return null;
-        return final([m.total-1,m.red-1,(m.red-1)/(m.total-1)],(m.red-1)/m.total,M.withoutReplacement);
+        const count=m.total-1,red=m.red-1;
+        return diagnose([count,red,red/count],
+          [0,m.total,'Столько жетонов было до извлечения. Уберите из общего числа уже вынутый жетон.'],
+          [1,m.red,'Вынутый жетон был красным. Уменьшите число красных жетонов на один.'],
+          [-1,red/m.total,M.withoutReplacement],
+          [-1,m.red/count,'Общее количество уже уменьшилось. Уберите вынутый красный жетон и из числителя.']);
+      }
+      case 'full':{
+        if(!inLesson('prob-conditional',/^prob-full-[25]$/)||![m.bad,m.rejectBad,m.rejectGood].every(probability))return null;
+        const good=1-m.bad,a=m.bad*m.rejectBad,b=good*m.rejectGood;
+        return diagnose([good,a,b,a+b],
+          [1,m.rejectBad,'Это доля отклонённых среди бракованных. Умножьте её на вероятность брака.'],
+          [2,m.rejectGood,'Это доля отклонённых среди исправных. Умножьте её на вероятность исправной детали.'],
+          [-1,a,'Учтены только бракованные детали. Прибавьте вероятность ошибочного отклонения исправной.'],
+          [-1,b,'Учтены только исправные детали. Прибавьте вероятность отклонения бракованной.']);
+      }
+      case 'bernoulli':{
+        if(!inLesson('prob-exact',/^prob-exact-[1-6]$/)||![3,4].includes(m.trials)||![1,2].includes(m.hits)||!probability(m.p))return null;
+        const q=1-m.p,one=m.p**m.hits*q**(m.trials-m.hits),count=m.hits===1?m.trials:m.trials*(m.trials-1)/2;
+        return diagnose([q,one,count,one*count],
+          [0,m.p,'Это вероятность попадания. Вычтите её из единицы, чтобы найти вероятность промаха.'],
+          [1,one*count,'Проверьте, не учтено ли число порядков раньше времени. Выпишите множители для одного порядка.'],
+          [-1,one,'Получилась вероятность одного порядка. Сколько разных мест могут занимать попадания?'],
+          [-1,count,'Это число порядков. Умножьте его на вероятность одного такого порядка.']);
       }
       case 'linear-equation':{
         if(!inLesson('eq-linear',/^eq-linear-[1-6]$/)||!numbers(m,['a','b','c','d'])||m.a===m.c)return null;
         const coefficient=m.a-m.c,right=m.d-m.b;
-        return final([coefficient,right,right/coefficient],(m.d+m.b)/coefficient,M.transfer);
+        return diagnose([coefficient,right,right/coefficient],
+          [0,m.a+m.c,'Вычтите слагаемое с иксом из правой и левой частей. Как изменится коэффициент слева?'],
+          [1,m.d+m.b,M.transfer],
+          [-1,(m.d+m.b)/coefficient,M.transfer],
+          [-1,right,'Это правая часть уравнения. Разделите её на полученный коэффициент при неизвестном.']);
+      }
+      case 'rational-equation':{
+        if(!inLesson('eq-rational',/^eq-rational-[1-6]$/)||!numbers(m,['a','b','numerator','rhs'])||!m.a||!m.rhs)return null;
+        const pole=-m.b/m.a,den=m.numerator/m.rhs,right=den-m.b;
+        return diagnose([pole,den,right,right/m.a],
+          [1,m.numerator*m.rhs,'Умножьте обе части уравнения на знаменатель. На какое число нужно разделить числитель, чтобы получить знаменатель?'],
+          [-1,pole,'При этом значении знаменатель равен нулю. Приравняйте знаменатель к частному числителя и правой части.'],
+          [-1,den,'Это значение знаменателя. Приравняйте к нему выражение в знаменателе и найдите неизвестное.'],
+          [-1,right,'Осталось разделить правую часть на коэффициент при неизвестном.']);
+      }
+      case 'quadratic-equation':{
+        if(!inLesson('eq-quadratic',/^eq-quadratic-[1-6]$/)||!numbers(m,['b','c'])||!['larger','smaller'].includes(m.which))return null;
+        const d=m.b*m.b-4*m.c,r=Math.sqrt(d),s=m.which==='larger'?r:-r,top=-m.b+s;
+        const other=m.which==='larger'?'Для большего корня прибавьте корень из дискриминанта к противоположному значению второго коэффициента.':'Для меньшего корня вычтите корень из дискриминанта из противоположного значения второго коэффициента.';
+        return diagnose([d,r,top,top/2],
+          [1,d,'Это дискриминант. Найдите неотрицательное число, квадрат которого ему равен.'],
+          [2,-m.b-s,other],
+          [-1,(-m.b-s)/2,'Это другой корень уравнения. '+other],
+          [-1,top,'Это числитель формулы корней. Разделите его на удвоенный старший коэффициент.']);
+      }
+      case 'power-expression':{
+        if(!inLesson('expr-powers',/^expr-powers-[1-6]$/)||!numbers(m,['p','q','r','base'])||m.base<=1)return null;
+        const top=m.p+m.q,power=top-m.r;
+        return diagnose([top,power,m.base**power],
+          [0,m.p*m.q,'Основание одно и то же. При умножении степеней сложите показатели.'],
+          [1,top+m.r,'Степень в знаменателе делит числитель. Вычтите её показатель.'],
+          [-1,power,'Это показатель итоговой степени. Возведите в неё основание из условия.']);
+      }
+      case 'root-expression':{
+        if(!inLesson('expr-roots',/^expr-roots-[1-6]$/)||!numbers(m,['a','b']))return null;
+        if(m.operation==='square'&&m.a<0)return diagnose([m.a*m.a,-m.a,-2*m.a],
+          [1,m.a,'Арифметический квадратный корень неотрицателен. Возьмите модуль исходного числа.'],
+          [-1,0,'Корень из квадрата равен модулю. Запишите модуль и только затем вычтите отрицательное число.']);
+        if(!['product','quotient'].includes(m.operation)||m.a<=0||m.b<=0)return null;
+        const rad=m.operation==='product'?m.a*m.b:m.a/m.b;
+        return final([rad,Math.sqrt(rad)],rad,'Это число под общим корнем. Извлеките из него арифметический квадратный корень.');
+      }
+      case 'exponential':{
+        if(!inLesson('algebra-exponential',/^algebra-exponential-[1-6]$/)||!numbers(m,['base','a','b','power'])||m.base<=1||!m.a)return null;
+        const right=m.power-m.b;
+        return diagnose([m.power,right,right/m.a],
+          [1,m.power+m.b,'Из обоих показателей вычтите свободное слагаемое левого показателя с учётом его знака.'],
+          [-1,m.power,'Это показатель справа. Приравняйте к нему выражение в показателе слева.'],
+          [-1,right,'Это значение произведения коэффициента на неизвестное. Разделите на коэффициент с его знаком.']);
+      }
+      case 'logarithmic':{
+        if(!inLesson('algebra-logarithmic',/^algebra-logarithmic-[1-6]$/)||!numbers(m,['base','a','b','power'])||m.base<=1||!m.a)return null;
+        const boundary=-m.b/m.a,arg=m.base**m.power,right=arg-m.b,x=right/m.a;
+        return diagnose([boundary,m.a>0?'>':'<',arg,right,x,arg,x],
+          [2,m.power,'Это показатель степени. Возведите в неё основание логарифма, чтобы найти аргумент.'],
+          [4,right,'Разделите результат на коэффициент при неизвестном, сохранив его знак.'],
+          [-1,boundary,'Это граница области определения. Здесь аргумент обращается в нуль. Найдите положительный аргумент по определению логарифма.'],
+          [-1,arg,'Это значение аргумента. Приравняйте к нему подлогарифмическое выражение.']);
+      }
+      case 'recover-cosine':{
+        if(!inLesson('algebra-cosine',/^algebra-cosine-[1-6]$/)||!numbers(m,['sinNum','den'])||m.den<=0||![1,2,3,4].includes(m.quadrant))return null;
+        const s=(m.sinNum/m.den)**2,c=1-s,sign=[1,4].includes(m.quadrant)?1:-1,abs=Math.sqrt(c);
+        return diagnose([s,c,sign,abs,sign*abs],
+          [1,s,'Это квадрат синуса. Вычтите его из единицы.'],
+          [3,c,'Это квадрат косинуса. Извлеките корень, чтобы получить модуль косинуса.'],
+          [-1,-sign*abs,'Модуль совпадает. Определите, справа или слева от вертикальной оси лежит точка заданной четверти.']);
       }
       case 'root-equation':{
         if(!inLesson('eq-root',/^eq-root-[1-6]$/)||!numbers(m,['a','b','rhs'])||m.a===0||m.rhs<0)return null;
         const right=m.rhs*m.rhs-m.b;
-        return final([-m.b/m.a,m.a>0?'≥':'≤',m.rhs*m.rhs,right,right/m.a],(m.rhs-m.b)/m.a,M.square);
+        return diagnose([-m.b/m.a,m.a>0?'≥':'≤',m.rhs*m.rhs,right,right/m.a],
+          [2,m.rhs,M.square],
+          [3,m.rhs*m.rhs,'Это квадрат правой части. Вычтите свободное слагаемое из подкоренного выражения с учётом знака.'],
+          [-1,(m.rhs-m.b)/m.a,M.square],
+          [-1,right,'Это значение произведения. Разделите его на коэффициент при неизвестном.']);
       }
       case 'line-value':{
         if(!inLesson('fn-line',/^fn-line-[1-6]$/)||!pair(m.a)||!pair(m.b)||!finite(m.target)||m.a[0]===m.b[0])return null;
@@ -4118,10 +4260,223 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
         return final([dx,dy,slope,intercept,slope*m.target+intercept],slope*m.target,M.intercept);
       }
       case 'tangent':{
-        if(!inLesson('calc-tangent',/^calc-tangent-[1-6]$/)||!pair(m.a)||!pair(m.b)||!numbers(m,['x0','curve','value'])||m.a[0]===m.b[0]||m.a[1]===m.b[1])return null;
+        if(!inLesson('calc-tangent',/^calc-tangent-[1-6]$/)||!pair(m.a)||!pair(m.b)||!numbers(m,['x0','curve','value'])||m.a[0]===m.b[0])return null;
         const dx=m.b[0]-m.a[0],dy=m.b[1]-m.a[1];
         if(!close(m.value,m.a[1]+dy/dx*(m.x0-m.a[0])))return null;
-        return final([dx,dy,dy/dx],dx/dy,M.slope);
+        return diagnose([dx,dy,dy/dx],
+          [0,-dx,'Вычтите абсциссу точки A из абсциссы точки B.'],
+          [1,-dy,'Вычтите ординату точки A из ординаты точки B.'],
+          ...(dy!==0?[[-1,dx/dy,M.slope]]:[]),
+          ...(dy===0||!close(m.value,dx/dy)?[[-1,m.value,'Это ордината точки касания. Для производной нужен наклон касательной. Сравните ординаты двух точек на ней.']]:[]));
+      }
+      case 'derivative-sign':{
+        if(!inLesson('calc-sign',/^calc-sign-[1245]$/)||!numbers(m,['left','right','coefficient'])||m.left>=m.right||!m.coefficient||!['minimum','maximum'].includes(m.target))return null;
+        const minimum=m.target==='minimum',atRight=minimum===(m.coefficient>0);
+        return final([m.left,m.right,atRight?m.right:m.left],atRight?m.left:m.right,
+          minimum?'Здесь производная меняет плюс на минус. Для минимума найдите переход от минуса к плюсу.':
+            'Здесь производная меняет минус на плюс. Для максимума найдите переход от плюса к минусу.');
+      }
+      case 'derivative-touch':{
+        if(!inLesson('calc-sign',/^calc-sign-[36]$/)||!numbers(m,['zero','coefficient'])||!m.coefficient)return null;
+        const touch='В точке касания производная равна нулю. Сравните её знаки слева и справа от точки.';
+        return diagnose([m.zero,0,0],[1,1,touch],[-1,1,touch]);
+      }
+      case 'graph-negative-count':{
+        if(!inLesson('calc-graph',/^calc-graph-[1-6]$/)||!numbers(m,['a','scale','increasingCount'])||!m.scale||m.a<=0||!Array.isArray(m.marked)||!m.marked.every(finite))return null;
+        const slope=x=>m.scale*(x*x-m.a*m.a);
+        const down=m.marked.filter(x=>slope(x)<0),left=down.filter(x=>x<0).length,right=down.length-left;
+        if(m.marked.filter(x=>slope(x)>0).length!==m.increasingCount)return null;
+        return diagnose([left,right,down.length],
+          [0,m.marked.filter(x=>x<0).length,'Это все отмеченные точки слева от нуля. Оставьте только те, где график идёт вниз при движении вправо.'],
+          [1,m.marked.filter(x=>x>=0).length,'Для каждой отмеченной точки с неотрицательной абсциссой проверьте, идёт ли график вниз при движении вправо.'],
+          [-1,down.length+m.marked.filter(x=>slope(x)===0).length,'Проверьте точки с горизонтальной касательной. Производная там равна нулю. Нужны строго отрицательные значения.'],
+          [-1,m.increasingCount,'Столько отмеченных точек с положительным наклоном. Найдите те, где график идёт вниз при движении вправо.'],
+          ...([...new Set([left,right])].filter(x=>x!==m.increasingCount).map(x=>
+            [-1,x,'Это число подходит для одной части рисунка. Посчитайте точки с отрицательным наклоном слева от нуля и при неотрицательных абсциссах.'])));
+      }
+      case 'integral-line':{
+        if(!inLesson('calc-integral',/^calc-integral-[14]$/)||!numbers(m,['slope','intercept','left','right']))return null;
+        const prim=x=>m.slope*x*x/2+m.intercept*x,hi=prim(m.right),lo=prim(m.left);
+        return diagnose([hi,lo,hi-lo],
+          [-1,hi,'Это значение первообразной на правой границе. Вычтите её значение на левой.'],
+          [-1,lo-hi,'Проверьте порядок вычитания. Из значения первообразной справа вычитают значение слева.']);
+      }
+      case 'integral-crossing':{
+        if(!inLesson('calc-integral',/^calc-integral-[25]$/)||!numbers(m,['slope','zero','left','right'])||m.left>=m.zero||m.zero>=m.right||m.slope<=0)return null;
+        const left=m.slope*(m.zero-m.left)**2/2,right=m.slope*(m.right-m.zero)**2/2;
+        return diagnose([m.zero,left,right,left+right],
+          [-1,right-left,'Так получается интеграл со знаком. Для площади фигуры сложите площади двух треугольников.'],
+          ...[...new Set([left,right])].map(area=>[-1,area,'Это площадь одного треугольника. Добавьте площадь второго.']));
+      }
+      case 'primitive-value':{
+        if(!inLesson('calc-integral',/^calc-integral-[36]$/)||!numbers(m,['slope','intercept','x0','y0','target']))return null;
+        const prim=x=>m.slope*x*x/2+m.intercept*x,lo=prim(m.x0),c=m.y0-lo,hi=prim(m.target);
+        return final([lo,c,hi,hi+c],hi,'Это значение первообразной без постоянной. Определите постоянную по заданному значению функции.');
+      }
+      case 'heat':{
+        if(!inLesson('applied-formula',/^applied-formula-heat(-new)?$/)||!numbers(m,['mass','capacity','rise']))return null;
+        const part=m.mass*m.capacity;
+        return final([part,part*m.rise],part,'Такое количество теплоты нужно для нагрева на один градус. Умножьте его на изменение температуры.');
+      }
+      case 'power':{
+        if(!inLesson('applied-formula',/^applied-formula-power(-new)?$/)||!numbers(m,['voltage','resistance'])||m.resistance<=0)return null;
+        const sq=m.voltage**2;
+        return diagnose([sq,sq/m.resistance],
+          [0,m.voltage,'Дано напряжение. Умножьте его само на себя.'],
+          [-1,sq,'Это квадрат напряжения. Разделите его на сопротивление.'],
+          [-1,m.voltage/m.resistance,'Перед делением на сопротивление возведите напряжение в квадрат.']);
+      }
+      case 'pressure':{
+        if(!inLesson('applied-formula',/^applied-formula-pressure(-new)?$/)||!numbers(m,['density','gravity','depth','surface']))return null;
+        const change=m.density*m.gravity*m.depth,pa=m.surface+change;
+        return diagnose([change,pa,pa/1000],
+          [1,change,'Это только прибавка к давлению. Сложите её с давлением на поверхности.'],
+          [-1,pa,'Это давление в паскалях. Для перевода в килопаскали разделите его на тысячу.'],
+          [-1,change/1000,'Это изменение давления в килопаскалях. Учтите ещё давление на поверхности в тех же единицах.']);
+      }
+      case 'braking':{
+        if(!inLesson('applied-formula-limit',/^applied-limit-braking(-new)?$/)||!numbers(m,['speed','acceleration','distance'])||m.acceleration!==2)return null;
+        const d=m.speed**2-4*m.distance,r=Math.sqrt(d);
+        return diagnose([d,r,(m.speed-r)/2],
+          [1,d,'Это дискриминант. Извлеките из него квадратный корень.'],
+          [-1,(m.speed+r)/2,'Больший корень соответствует времени после остановки. Проверьте меньший корень.']);
+      }
+      case 'decay':{
+        if(!inLesson('applied-formula-limit',/^applied-limit-decay(-new)?$/)||!numbers(m,['coefficient','initial','final'])||m.final<=0)return null;
+        const ratio=m.initial/m.final,power=Math.log2(ratio);
+        return final([ratio,power,m.coefficient*power],power,'Это значение логарифма. Умножьте его на коэффициент перед логарифмом в формуле времени.');
+      }
+      case 'voltage-limit':{
+        if(!inLesson('applied-formula-limit',/^applied-limit-voltage(-new)?$/)||!numbers(m,['resistance','limit']))return null;
+        const sq=m.resistance*m.limit;
+        return final([sq,Math.sqrt(sq)],sq,'Это верхняя граница квадрата напряжения. Для самого напряжения извлеките неотрицательный корень.');
+      }
+      case 'motion':
+      case 'production':{
+        const travel=m.kind==='motion';
+        if(travel?(!inLesson('applied-motion',/^applied-motion-(fast|slow|half)(-new)?$/)||!finite(m.distance)||typeof m.askFast!=='boolean'):
+          (!inLesson('applied-work',/^applied-work-production(-new)?$/)||!finite(m.amount)))return null;
+        if(!numbers(m,['gap','difference'])||m.gap<=0||m.difference<=0)return null;
+        const value=(travel?m.distance:m.amount)*m.difference/m.gap,d=m.difference**2+4*value,r=Math.sqrt(d),slow=(r-m.difference)/2,fast=slow+m.difference;
+        const steps=[value,d,r,slow],askFast=travel&&m.askFast;
+        if(askFast)steps.push(fast);
+        return diagnose(steps,
+          [2,d,'Это дискриминант. Найдите его арифметический квадратный корень.'],
+          [-1,askFast?slow:fast,!travel?'Это производительность первого мастера. Вычтите разницу в числе деталей за час.':
+            askFast?'Это скорость более медленного велосипедиста. Прибавьте разницу скоростей.':'Это скорость более быстрого велосипедиста. Вычтите разницу скоростей.']);
+      }
+      case 'joint-work':{
+        if(!inLesson('applied-work',/^applied-work-joint(-new)?$/)||!numbers(m,['first','second'])||m.first<=0||m.second<=0)return null;
+        const a=1/m.first,b=1/m.second;
+        return diagnose([a,b,a+b,1/(a+b)],
+          [0,m.first,'Это время первого насоса. Какую долю бассейна он заполняет за час?'],
+          [1,m.second,'Это время второго насоса. Какую долю бассейна он заполняет за час?'],
+          [2,m.first+m.second,'Для совместной работы сложите доли бассейна, заполняемые за час.'],
+          [-1,a+b,'Это доля бассейна за час. Разделите единицу на эту долю, чтобы найти время.'],
+          [-1,m.first+m.second,'Насосы работают одновременно. Сначала сложите их часовые производительности.']);
+      }
+      case 'missing-worker':{
+        if(!inLesson('applied-work',/^applied-work-missing(-new)?$/)||!numbers(m,['first','joint'])||m.first<=m.joint||m.joint<=0)return null;
+        const rate=1/m.joint,second=rate-1/m.first;
+        return diagnose([rate,second,1/second],
+          [1,rate+1/m.first,'Из общей производительности вычтите производительность первой трубы.'],
+          [-1,second,'Это часть бассейна, заполняемая второй трубой за час. Разделите единицу на эту долю.']);
+      }
+      case 'dilution':{
+        if(!inLesson('applied-mixture',/^applied-mixture-water(-new)?$/)||!numbers(m,['mass','initial','target'])||m.target<=0)return null;
+        const salt=m.mass*m.initial/100,total=100*salt/m.target;
+        return final([salt,total,total-m.mass],total,'Это масса полученного раствора. Вычтите исходную массу, чтобы найти массу добавленной воды.');
+      }
+      case 'mixture':{
+        if(!inLesson('applied-mixture',/^applied-mixture-mix(-new)?$/)||!numbers(m,['mass','high','low','target'])||m.high<=m.low)return null;
+        const high=m.high*m.mass/100,salt=m.target*m.mass/100,delta=high-salt,gap=(m.high-m.low)/100,mass=delta/gap;
+        return diagnose([high,salt,delta,gap,mass],
+          [3,m.high-m.low,'Вы нашли разницу в процентных пунктах. Разделите её на сто, чтобы получить разницу долей.'],
+          [-1,m.mass-mass,'Это масса более крепкого раствора. Вычтите её из общей массы смеси.'],
+          [-1,delta,'Это разница в массе соли. Разделите её на разницу концентраций, выраженных долями.']);
+      }
+      case 'parabola-value':{
+        if(!inLesson('fn-parabola',/^fn-parabola-[1-6]$/)||!numbers(m,['h','k','px','py','target'])||m.px===m.h)return null;
+        const sq=(m.px-m.h)**2,y=m.py-m.k,a=y/sq,part=a*(m.target-m.h)**2;
+        return diagnose([sq,y,a,part+m.k],
+          [0,m.px-m.h,'Это разность абсцисс. Возведите её в квадрат.'],
+          [-1,a,'Это коэффициент параболы. Подставьте в найденную формулу абсциссу из вопроса.'],
+          ...(a!==part?[[-1,part,'Учтите ещё сдвиг по вертикали. Прибавьте ординату вершины со своим знаком.']]:[]));
+      }
+      case 'hyperbola-value':{
+        if(!inLesson('fn-hyperbola',/^fn-hyperbola-[1-6]$/)||!numbers(m,['h','b','px','py','target'])||m.px===m.h||m.target===m.h)return null;
+        const y=m.py-m.b,x=m.px-m.h,k=x*y,part=k/(m.target-m.h);
+        return diagnose([y,x,k,part+m.b],
+          [2,y/x,'В формуле коэффициент стоит в числителе. Умножьте разность ординат на знаменатель.'],
+          [-1,k,'Это числитель дроби. Подставьте в знаменатель абсциссу из вопроса.'],
+          [-1,part,'Это значение дроби. Прибавьте к нему сдвиг по вертикали с учётом знака.']);
+      }
+      case 'extreme-quadratic':
+      case 'extreme-cubic':{
+        const quad=m.kind==='extreme-quadratic';
+        if(!inLesson('calc-extreme',quad?/^calc-extreme-[1245]$/:/^calc-extreme-[36]$/)||!numbers(m,['a','left','right'])||
+          !['min','max'].includes(m.target)||m.left>=m.right||!m.a)return null;
+        if(quad?!numbers(m,['h','k']):!(m.left===0&&m.a>0&&m.a<m.right))return null;
+        const critical=quad?m.h:m.a,inside=m.left<=critical&&critical<=m.right;
+        const f=x=>quad?m.a*(x-m.h)**2+m.k:x**3-3*m.a**2*x,values=[f(m.left),...(inside?[f(critical)]:[]),f(m.right)];
+        const min=m.target==='min',best=(min?Math.min:Math.max)(...values);
+        return diagnose([critical,...values,best],
+          [-1,critical,inside?'Это абсцисса стационарной точки. Подставьте её в функцию и сравните результат со значениями на концах отрезка.':
+            'Это абсцисса вершины за пределами отрезка. Сравните значения на концах отрезка.'],
+          ...(!inside?[[-1,f(critical),'Вершина не принадлежит отрезку. Сравните значения на его концах.']]:[]),
+          ...values.map(value=>[-1,value,min?'Это одно из проверяемых значений. Выберите наименьшее среди значений на концах и во всех стационарных точках внутри отрезка.':
+            'Это одно из проверяемых значений. Выберите наибольшее среди значений на концах и во всех стационарных точках внутри отрезка.']));
+      }
+      case 'complement-chance':{
+        if(!inLesson('prob-complement',/^prob-complement-chance-[25]$/)||!probability(m.p))return null;
+        return final([1-m.p],m.p,'Это вероятность доставки вовремя. Вычтите её из единицы, чтобы учесть опоздание.');
+      }
+      case 'conditional':{
+        if(!inLesson('prob-conditional',/^prob-conditional-[36]$/)||!positiveInteger(m.group)||!positiveInteger(m.event)||m.event>m.group||
+          !task.prompt.startsWith('В школе 100 учеников.'))return null;
+        return diagnose([m.group,m.event/m.group],
+          [0,100,'Столько учеников во всей школе. Найдите число участников кружка робототехники.'],
+          [-1,m.event/100,'В знаменателе нужны только участники кружка робототехники. Сколько их?']);
+      }
+      case 'fraction-expression':{
+        if(!inLesson('expr-fractions',/^expr-fractions-[1-6]$/)||!positiveInteger(m.k)||![1,-1].includes(m.denSign)||!finite(m.x))return null;
+        const exclude=-m.denSign*m.k,rest='x '+(m.denSign>0?'−':'+')+' '+m.k;
+        return diagnose([exclude,rest,m.x+exclude],
+          [0,-exclude,'Подставьте это число в знаменатель. Чтобы найти запрещённое значение, приравняйте знаменатель к нулю.'],
+          [-1,m.x-exclude,'Это значение знаменателя. После сокращения остаётся множитель с противоположным знаком перед числом.']);
+      }
+      case 'log-expression':{
+        if(!inLesson('expr-logarithms',/^expr-logarithms-[1-6]$/)||!numbers(m,['a','b','base'])||m.base<=1||m.a<=0||m.b<=0||
+          !['sum','difference','quotient'].includes(m.operation))return null;
+        const a=Math.log(m.a)/Math.log(m.base),b=Math.log(m.b)/Math.log(m.base);
+        const value=m.operation==='sum'?a+b:m.operation==='difference'?a-b:a/b;
+        return diagnose([a,b,value],
+          [0,m.a,'Это аргумент первого логарифма. В какую степень нужно возвести основание, чтобы его получить?'],
+          [1,m.b,'Это аргумент второго логарифма. Найдите показатель степени, дающий этот аргумент.'],
+          [-1,a,'Это первый логарифм. Вычислите второй и примените действие из условия.']);
+      }
+      case 'double-angle':{
+        if(!inLesson('algebra-double-angle',/^algebra-double-angle-[1-6]$/)||!numbers(m,['angle','coefficient'])||m.angle<=0||m.angle>=90)return null;
+        return final([90-m.angle,2,1,2*m.coefficient],m.coefficient,'Остался ещё множитель из формулы синуса двойного угла. Выпишите эту формулу полностью.');
+      }
+      case 'two-mixtures':{
+        if(!inLesson('applied-mixture',/^applied-mixture-two(-new)?$/)||!numbers(m,['addedMass','replacement','firstPercent','secondPercent','low','high'])||
+          m.secondPercent<=m.firstPercent||m.high<=m.low)return null;
+        const added=m.addedMass*m.replacement/100,total=added*100/(m.secondPercent-m.firstPercent),initial=total-m.addedMass;
+        const salt=total*m.firstPercent/100,right=m.high*initial-100*salt;
+        return diagnose([added,total,initial,salt,right,right/(m.high-m.low)],
+          [2,total,'Это масса после добавки. Вычтите массу добавленной воды.'],
+          [-1,initial,'Это масса обоих исходных растворов вместе. Выразите массу второго через массу первого.'],
+          [-1,right,'Осталось разделить правую часть уравнения на разницу концентраций в процентных пунктах.']);
+      }
+      case 'exponential-value':
+      case 'logarithm-value':{
+        const exp=m.kind==='exponential-value';
+        if(!inLesson('fn-explog',exp?/^fn-explog-[135]$/:/^fn-explog-[246]$/)||!numbers(m,['px','py','base','shift','target'])||m.base<=0||m.base===1||
+          (exp?m.px!==1||!close(m.base+m.shift,m.py):!close(m.base**(m.py-m.shift),m.px)))return null;
+        const value=exp?m.base**m.target:Math.log(m.target)/Math.log(m.base);
+        return final([...(exp?[]:[m.py-m.shift]),m.base,value,value+m.shift],value,
+          'Это значение до вертикального сдвига. Прибавьте свободное слагаемое со своим знаком.');
       }
       case 'finance-authored':{
         if(!inLesson('finance-lesson-01-ledger',/^finance-630197-(guided|independent)$/)||m.family!=='last_payment_from_fixed_first_two'||m.sourceId!=='630197')return null;
@@ -4580,13 +4935,48 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     return task(id, 'Сложи векторы a и b по правилу треугольника.', points, given, steps, reveal);
   }
 
-  function parallelogram(id, first, second, extra) {
+  function originalParallelogram(id, first, second, extra) {
     const points = { A: [0, 0], B: first, C: sum(first, second), D: second, E: extra };
     return task(id, 'Векторы a и b отложены от общей точки. Дострой параллелограмм.', points, [arrow(A, B, 'a', 'a'), arrow(A, D, 'b', 'b')], [
       step('Из какой точки должна выходить диагональ суммы?', A, 'Найди общее начало двух цветных стрелок.', 'Обе стрелки начинаются в A. Сумму тоже откладываем от A.', [B, A, D]),
       step('Какая точка станет четвёртой вершиной?', C, 'От B повтори ход вектора b. Проверь, что от D до этой точки получается ход вектора a.', 'Точка C замыкает параллелограмм: BC равно AD, а DC равно AB как векторы.', [E, D, C]),
       step('Какая диагональ изображает сумму a + b?', 'AC', 'Диагональ суммы идёт из общего начала стрелок к противоположной вершине.', 'Сумма — вектор AC. Из A в C можно пройти сначала по AB и затем по BC, либо сначала по AD и затем по DC. Оба порядка дают один результат.', ['BD', 'AC', 'CA'])
     ], [result(2, arrow(B, C, 'guide'), arrow(D, C, 'guide')), result(3, arrow(A, C, 'result', 'сумма'))]);
+  }
+
+  // A saved answer belongs to its original diagram. Older attempts have no
+  // conditionVersion. Use the new labels only when starting a new attempt.
+  const previous = new Map();
+  function update(before, current) {
+    previous.set(before.id, before);
+    current.conditionVersion = 2;
+    return current;
+  }
+  root.ProfileVectorCondition = (task, session) =>
+    session.conditionVersion === task.conditionVersion ? task : previous.get(task.id) || task;
+
+  function parallelogram(id, first, second, extra, labels, positions) {
+    const [o, p, q, r, x] = labels;
+    const points = { [o]: [0, 0], [p]: first, [q]: sum(first, second), [r]: second, [x]: extra };
+    function options(index, answer, ...others) {
+      others.splice(positions[index], 0, answer);
+      return others;
+    }
+    return update(originalParallelogram(id, first, second, extra),
+      task(id, 'Векторы a и b отложены от общей точки. Дострой параллелограмм.', points,
+        [arrow(o, p, 'a', 'a'), arrow(o, r, 'b', 'b')], [
+          step('Из какой точки должна выходить диагональ суммы?', o,
+            'Найди общий хвост обеих стрелок. Их наконечники указывают на другие точки.',
+            'Обе стрелки выходят из точки ' + o + '. Это начало вектора суммы.', options(0, o, p, r)),
+          step('Какая точка станет четвёртой вершиной?', q,
+            'От ' + p + ' повтори ход вектора b по клеткам. От ' + r + ' повтори ход вектора a. Где встретятся стрелки?',
+            'Из ' + p + ' и из ' + r + ' мы пришли в ' + q + '. Получился параллелограмм ' + o + p + q + r + '.',
+            options(1, q, x, p)),
+          step('Какой вектор равен сумме a + b?', o + q,
+            'Начни в общем начале стрелок. Пройди по a и повтори оттуда перемещение b. Запиши сначала начало, затем конец пути.',
+            'Из ' + o + ' через ' + p + ' приходим в ' + q + '. Сумма равна вектору ' + o + q + '. Вектор ' + q + o + ' направлен обратно.',
+            options(2, o + q, p + r, q + o, o + x))
+        ], [result(2, arrow(p, q, 'guide'), arrow(r, q, 'guide')), result(3, arrow(o, q, 'result', 'сумма'))]));
   }
 
   function opposite(id, from, to) {
@@ -4723,12 +5113,12 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     lesson('parallelogram', 'Сложение по правилу параллелограмма', 'Отложи обе стрелки из одной точки и проведи диагональ суммы.',
       'Если у двух неколлинеарных векторов общее начало, дострой параллелограмм на этих стрелках. Сумма — диагональ из общего начала. По двум сторонам параллелограмма можно пройти в любом порядке: конец суммы будет тот же.',
       'Сначала найди общее начало стрелок. Затем дострой две стороны, параллельные данным.', [
-        parallelogram('parallelogram-rectangle', [3, 0], [0, 2], [2, 2]),
-        parallelogram('parallelogram-slanted', [3, 0], [-1, 2], [4, 2]),
-        parallelogram('parallelogram-down', [1, -2], [2, 0], [-1, -2]),
-        parallelogram('parallelogram-left', [-2, 1], [-1, -2], [-1, 3]),
-        parallelogram('parallelogram-tall', [1, 3], [2, 1], [2, 4]),
-        parallelogram('parallelogram-rotated', [-1, -2], [2, -1], [3, 1])
+        parallelogram('parallelogram-rectangle', [3, 0], [0, 2], [2, 2], 'ABCDE', [1, 2, 1]),
+        parallelogram('parallelogram-slanted', [3, 0], [-1, 2], [4, 2], 'PQRSM', [0, 1, 3]),
+        parallelogram('parallelogram-down', [1, -2], [2, 0], [-1, -2], 'KLMNT', [2, 0, 0]),
+        parallelogram('parallelogram-left', [-2, 1], [-1, -2], [-1, 3], 'CDABE', [0, 2, 2]),
+        parallelogram('parallelogram-tall', [1, 3], [2, 1], [2, 4], 'MNKPT', [2, 1, 0]),
+        parallelogram('parallelogram-rotated', [-1, -2], [2, -1], [3, 1], 'DBACE', [1, 0, 3])
       ]),
     lesson('difference', 'Противоположный вектор и вычитание', 'Разверни стрелку. Найди разность по концам двух векторов.',
       'У противоположных векторов одинаковая длина и противоположные направления. Вектор BA противоположен AB. Чтобы вычесть b, прибавь противоположный к b вектор. Если у a и b общее начало, стрелка a − b идёт от конца b к концу a.',
@@ -4766,9 +5156,9 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
         length('length-horizontal', [3, 0], [0, 0]),
         length('length-vertical', [0, -1], [0, 3]),
         length('length-diagonal', [0, 0], [3, 4]),
-        length('length-left-up', [1, -1], [-3, 2]),
-        length('length-down', [2, 2], [2, -3]),
-        length('length-left-down', [2, 2], [-1, -2])
+        update(length('length-left-up', [1, -1], [-3, 2]), length('length-left-up', [1, -1], [-7, 5])),
+        update(length('length-down', [2, 2], [2, -3]), length('length-down', [2, 2], [2, -5])),
+        update(length('length-left-down', [2, 2], [-1, -2]), length('length-left-down', [2, 2], [-10, -3]))
       ]),
     lesson('dot', 'Первое скалярное произведение', 'Посмотри на угол, затем посчитай по двум парам координат.',
       'Скалярное произведение двух векторов — число. Для ненулевых перпендикулярных векторов оно равно нулю. При остром угле оно положительное, при тупом — отрицательное. По координатам умножаем первые координаты друг на друга, затем вторые и складываем два результата. Это правило работает и для нулевого вектора.',
@@ -4805,6 +5195,10 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
   function render(container, task, context = {}) {
     const { points, visible, shown, axes } = scene(task, context);
     const doc = container.ownerDocument;
+    const sumTask = task.id.startsWith('vec-basics-parallelogram-');
+    const lengthTask = task.id.startsWith('vec-basics-length-');
+    const origin = points[shown[0].from];
+    const opposite = sumTask ? points[task.vectorDiagram.reveal.at(-1).arrows[0].to] : null;
     const id = 'basic-vector-' + (++sequence);
     function element(tag, attributes, text) {
       const node = doc.createElementNS(NS, tag);
@@ -4880,18 +5274,114 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       const inset = Math.min(length / 3, 5);
       line(shift(start), shift([end[0] - dx / length * inset, end[1] - dy / length * inset]), colors[color], color === 'result' ? 3.6 : 2.8,
         { 'marker-end': 'url(#' + id + '-' + color + ')', ...attrs });
-      if (name) {
+      if (name && sumTask && color === 'result') {
+        label([13, 25], 'сумма', colors.result, { 'font-size': 14 });
+      } else if (name) {
         const [x, y] = shift([start[0] + dx * .58, start[1] + dy * .58]);
-        label([x + dy / length * 13, y - dx / length * 13 + 4], name, colors[color],
+        // Place the two side labels outside the parallelogram.
+        const other = sumTask && toScreen(opposite);
+        const distance = other && dy * (other[0] - start[0]) - dx * (other[1] - start[1]) > 0 ? -14 : 14;
+        label([x + dy / length * distance, y - dx / length * distance + 4], name, colors[color],
           { 'text-anchor': 'middle', 'font-size': name.length > 3 ? 13 : 16 });
+      }
+    }
+    function rightAngle(at, p, q) {
+      const dir = to => {
+        const [dx, dy] = [to[0] - at[0], to[1] - at[1]], d = Math.hypot(dx, dy);
+        return [8 * dx / d, 8 * dy / d];
+      };
+      const [a,b] = dir(p), [u,v] = dir(q), [x,y] = at;
+      svg.append(element('path', {
+        d: 'M' + (x+a) + ' ' + (y+b) + 'l' + u + ' ' + v + 'l' + (-a) + ' ' + (-b),
+        'data-vector-right-angle': 'true', fill:'none', stroke:colors.guide, 'stroke-width':1.5
+      }));
+    }
+    if (lengthTask && points.K && shown.some(a => a.from === 'K')) {
+      rightAngle(toScreen(points.K), toScreen(points.A), toScreen(points.B));
+    }
+    if (sumTask) {
+      const [p,q] = shown.slice(0,2).map(a => points[a.to]);
+      if ((p[0]-origin[0])*(q[0]-origin[0]) + (p[1]-origin[1])*(q[1]-origin[1]) === 0) {
+        rightAngle(toScreen(origin), toScreen(p), toScreen(q));
       }
     }
     for (const [name, at] of visible) {
       const [x, y] = toScreen(at);
       svg.append(element('circle', { cx: x, cy: y, r: 3, fill: '#253c56', 'data-vector-point': name }));
-      label([x + 5, y - 6], name);
+      if (sumTask || lengthTask) {
+        const cx = sumTask ? (origin[0] + opposite[0]) / 2 : midX;
+        const cy = sumTask ? (origin[1] + opposite[1]) / 2 : midY;
+        const side = at[0] < cx ? -1 : 1;
+        label([x + 6 * side, at[1] < cy ? Math.min(172, y + 16) : Math.max(18, y - 6)], name, '#253c56',
+          { 'text-anchor': side < 0 ? 'end' : 'start' });
+      } else label([x + 5, y - 6], name);
     }
     container.replaceChildren(svg);
+    // A construction is a draft. Both input methods share the same radio
+    // group and leave submission, help and credit to the ordinary form.
+    const form = context.vectorForm;
+    if (!sumTask || !form || context.solved || (context.mode === 'guided' && context.step !== 2)) return;
+    const options = [...form.querySelectorAll('input[name="answer"]')];
+    const note = doc.createElement('p');
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'margin:6px 0 0;font-size:16px;line-height:1.35;color:#563595';
+    container.append(note);
+    svg.setAttribute('role', 'group');
+    const purple = '#653bb2';
+    const draft = element('g', {'pointer-events':'none', 'aria-hidden':'true'});
+    const heads = element('marker', { id:id+'-draft',viewBox:'0 0 10 10',refX:9,refY:5,
+      markerWidth:12,markerHeight:12,orient:'auto',markerUnits:'userSpaceOnUse' });
+    heads.append(element('path', {d:'M0 0L10 5L0 10Z',fill:purple}));
+    defs.append(heads);
+    svg.append(draft);
+    let first = '';
+    function draw() {
+      first = '';
+      draft.replaceChildren();
+      const pair = options.find(input => input.checked)?.value;
+      if (!pair) {
+        note.textContent = 'Укажи на рисунке начало и конец суммы или выбери вектор под рисунком.';
+        return;
+      }
+      const [x,y] = toScreen(points[pair[0]]), [u,v] = toScreen(points[pair[1]]);
+      const trim = 5 / Math.hypot(u-x,v-y);
+      draft.append(element('line', {x1:x,y1:y,x2:u-(u-x)*trim,y2:v-(v-y)*trim,stroke:purple,
+        'stroke-width':3,'marker-end':'url(#'+id+'-draft)','data-vector-draft':pair}));
+      note.textContent = 'Твоя стрелка ' + pair[0] + ' → ' + pair[1] + '. Проверь ответ или выбери две точки заново.';
+    }
+    function pick(name,x,y) {
+      if (!context.isCurrent() || !container.isConnected) return;
+      if (!first) {
+        const previous = options.find(input => input.checked);
+        if (previous) {
+          previous.checked = false;
+          previous.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        first = name;
+        draft.replaceChildren(element('circle',{cx:x,cy:y,r:7,stroke:purple,'stroke-width':2,fill:'none'}));
+        note.textContent = 'Начало — ' + name + '. Укажи конец стрелки.';
+        return;
+      }
+      const option = options.find(input => input.value === first + name);
+      if (option) option.click();
+      else {
+        draw();
+        note.textContent = 'Такой стрелки нет среди вариантов. Начни построение заново.';
+      }
+    }
+    for (const [name,at] of visible) {
+      const [x,y] = toScreen(at);
+      const hit = element('circle',{cx:x,cy:y,r:13,fill:'transparent',role:'button',tabindex:0,
+        'aria-label':'Выбрать точку '+name,cursor:'pointer'});
+      hit.addEventListener('click', () => pick(name,x,y));
+      hit.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();pick(name,x,y);}
+      });
+      svg.append(hit);
+    }
+    draw();
+    form.addEventListener('change',draw);
+    return () => form.removeEventListener('change',draw);
   }
 
   const models = root.ProfileTaskModels = root.ProfileTaskModels || {};
@@ -7913,81 +8403,83 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
   function classical(i, red, blue) {
     const total = red + blue;
     return T('prob-count-' + i, `В непрозрачном мешке ${red} красных и ${blue} синих одинаковых на ощупь жетонов. Наугад достают один жетон. Найди вероятность, что он красный.`, [
-      S(`Сколько всего жетонов? Сложи ${red} и ${blue}.`, total, 'Считаем жетоны обоих цветов.', `Всего ${total} жетонов.`, 'all'),
-      S('Сколько жетонов подходят: сколько красных?', red, 'Прочитай число красных жетонов в условии.', `Подходят ${red} красных жетонов.`, 'event'),
-      S(`Раздели число подходящих на общее число: ${red} : ${total}.`, red / total, 'Все жетоны равновероятны.', `Вероятность равна ${f(red / total)}.`, 'event')
+      S(`Сколько всего жетонов? Сложи ${red} и ${blue}.`, total, 'Сосчитай на рисунке красные и синие кружки вместе.', `Всего ${total} жетонов.`, 'all'),
+      S('Сколько жетонов подходят: сколько красных?', red, 'Найди в условии число перед словом «красных». Только эти жетоны подходят.', `Подходят ${red} красных жетонов.`, 'event'),
+      S(`Раздели число подходящих на общее число: ${red} : ${total}.`, red / total, 'Запиши дробь. Сверху поставь число красных жетонов, снизу — число всех жетонов, включая красные.', `Вероятность равна ${f(red / total)}.`, 'event')
     ], { kind: 'classical', red, blue }, { type: 'tokens', title: 'Один жетон из мешка', red, blue });
   }
   function complementCount(i, total, studied) {
     return T('prob-complement-count-' + i, `В наборе ${total} равновероятных билетов. Ученик разобрал ${studied} из них. Найди вероятность получить билет, который он ещё не разобрал.`, [
-      S(`Сколько билетов ещё не разобрано? Вычти ${studied} из ${total}.`, total - studied, 'Убираем разобранные билеты из общего числа.', `Не разобрано ${total - studied} билетов.`, 'complement'),
-      S(`Раздели число неразобранных билетов на ${total}.`, (total - studied) / total, 'В знаменателе остаются все билеты.', `Вероятность равна ${f((total - studied) / total)}.`, 'complement')
+      S(`Сколько билетов ещё не разобрано? Вычти ${studied} из ${total}.`, total - studied, `Раздели билеты на две группы. Впиши пропуск в равенство ${studied} + □ = ${total}.`, `Не разобрано ${total - studied} билетов.`, 'complement'),
+      S(`Раздели число неразобранных билетов на ${total}.`, (total - studied) / total, `Запиши в числитель найденное количество неразобранных билетов. Тянуть можно любой билет из ${total}.`, `Вероятность равна ${f((total - studied) / total)}.`, 'complement')
     ], { kind: 'complement-count', total, studied }, rows('Билеты', ['Всего', 'Разобрано'], [total, studied], ['all', 'event']));
   }
   function complementChance(i, p) {
     return T('prob-complement-chance-' + i, `Вероятность, что посылку доставят вовремя, равна ${f(p)}. Найди вероятность, что её доставят с опозданием. Других исходов нет.`, [
-      S(`Вовремя или с опозданием — все исходы. Вычисли 1 − ${f(p)}.`, 1 - p, 'Вероятности противоположных событий в сумме дают 1.', `Вероятность опоздания: 1 − ${f(p)} = ${f(1 - p)}.`, 'complement')
+      S(`Вовремя или с опозданием — все исходы. Вычисли 1 − ${f(p)}.`, 1 - p, `Какое число нужно добавить к ${f(p)}, чтобы получить 1? Запиши единицу как 1,00.`, `Вероятность опоздания: 1 − ${f(p)} = ${f(1 - p)}.`, 'complement')
     ], { kind: 'complement-chance', p }, rows('Два исхода', ['Вовремя', 'Все исходы вместе'], [p, 1], ['event', 'all']));
   }
   function range(i, lower, upper, pLower, pUpper) {
     return T('prob-range-' + i, `В автобусе число пассажиров случайно. Вероятность того, что их меньше ${lower}, равна ${f(pLower)}. Вероятность того, что их меньше ${upper}, равна ${f(pUpper)}. Найди вероятность, что пассажиров от ${lower} до ${upper - 1} включительно.`, [
-      S(`Какова вероятность всего большого диапазона: меньше ${upper}?`, pUpper, 'Она уже дана в условии.', `Вероятность для большого диапазона равна ${f(pUpper)}.`, 'all'),
-      S(`Убери меньший диапазон: ${f(pUpper)} − ${f(pLower)}.`, pUpper - pLower, `Из «меньше ${upper}» убираем «меньше ${lower}». Остаются числа ${lower}, …, ${upper - 1}.`, `Искомая вероятность равна ${f(pUpper - pLower)}.`, 'event')
+      S(`Какова вероятность всего большого диапазона: меньше ${upper}?`, pUpper, `Найди в условии слова «меньше ${upper}». Перепиши вероятность именно этого события.`, `Вероятность для большого диапазона равна ${f(pUpper)}.`, 'all'),
+      S(`Убери меньший диапазон: ${f(pUpper)} − ${f(pLower)}.`, pUpper - pLower, `На числовой прямой закрой значения меньше ${lower}. Вычти их вероятность из вероятности события «меньше ${upper}».`, `Искомая вероятность равна ${f(pUpper - pLower)}.`, 'event')
     ], { kind: 'range', lower, upper, pLower, pUpper }, { type: 'range', title: 'Диапазоны числа пассажиров', lower, upper, pLower, pUpper });
   }
   function both(i, p, q) {
     return T('prob-both-' + i, `Два датчика работают независимо. Вероятность, что первый сработает, равна ${f(p)}, второй — ${f(q)}. Найди вероятность, что сработают оба.`, [
-      S(`Для двух независимых событий умножь вероятности: ${f(p)} · ${f(q)}.`, p * q, 'Нужны одновременно первый И второй датчик.', `P(оба) = ${f(p)} · ${f(q)} = ${f(p * q)}.`, 'both')
+      S(`Для двух независимых событий умножь вероятности: ${f(p)} · ${f(q)}.`, p * q, `Срабатывания независимы. Найди долю ${f(q)} от ${f(p)}. Для проверки сравни результат с каждой из двух вероятностей.`, `P(оба) = ${f(p)} · ${f(q)} = ${f(p * q)}.`, 'both')
     ], { kind: 'both', p, q }, rows('Датчики', ['Первый сработает', 'Второй сработает'], [p, q], ['both', 'both']));
   }
   function atLeast(i, p, q) {
     return T('prob-atleast-' + i, `Два игрока независимо бросают по одному мячу в корзину. Вероятности попадания равны ${f(p)} и ${f(q)}. Найди вероятность хотя бы одного попадания.`, [
-      S(`Вероятность промаха первого: 1 − ${f(p)}.`, 1 - p, 'Попадание и промах дополняют друг друга до 1.', `Первый промахивается с вероятностью ${f(1 - p)}.`, 'first'),
-      S(`Вероятность промаха второго: 1 − ${f(q)}.`, 1 - q, 'Так же для второго игрока.', `Второй промахивается с вероятностью ${f(1 - q)}.`, 'second'),
-      S(`Вероятность двух промахов: ${f(1 - p)} · ${f(1 - q)}.`, (1 - p) * (1 - q), 'Броски независимы.', `Оба промахнутся с вероятностью ${f((1 - p) * (1 - q))}.`, 'both'),
-      S(`Убери два промаха из всех исходов: 1 − ${f((1 - p) * (1 - q))}.`, 1 - (1 - p) * (1 - q), 'Остаются один или два попадания.', `Вероятность хотя бы одного попадания равна ${f(1 - (1 - p) * (1 - q))}.`, 'complement')
+      S(`Вероятность промаха первого: 1 − ${f(p)}.`, 1 - p, `У первого игрока только два исхода. Дополни вероятность попадания ${f(p)} до единицы.`, `Первый промахивается с вероятностью ${f(1 - p)}.`, 'first'),
+      S(`Вероятность промаха второго: 1 − ${f(q)}.`, 1 - q, `Вероятность попадания второго игрока равна ${f(q)}. Сколько нужно прибавить к этому числу, чтобы получить 1?`, `Второй промахивается с вероятностью ${f(1 - q)}.`, 'second'),
+      S(`Вероятность двух промахов: ${f(1 - p)} · ${f(1 - q)}.`, (1 - p) * (1 - q), 'Нужны оба промаха сразу. Перемножь две найденные вероятности промаха.', `Оба промахнутся с вероятностью ${f((1 - p) * (1 - q))}.`, 'both'),
+      S(`Убери два промаха из всех исходов: 1 − ${f((1 - p) * (1 - q))}.`, 1 - (1 - p) * (1 - q), 'Один или два мяча в корзине — оба случая подходят. Вычти из единицы только вероятность двух промахов.', `Вероятность хотя бы одного попадания равна ${f(1 - (1 - p) * (1 - q))}.`, 'complement')
     ], { kind: 'atleast', p, q }, rows('Вероятности попадания', ['Первый игрок', 'Второй игрок'], [p, q], ['first', 'second']));
   }
   function sequence(i, p) {
     const miss = 1 - p;
     return T('prob-sequence-' + i, `Стрелок делает четыре независимых выстрела. Вероятность попадания каждым равна ${f(p)}. Найди вероятность порядка: попадание, попадание, промах, промах.`, [
-      S(`Вероятность одного промаха: 1 − ${f(p)}.`, miss, 'Для промаха нужна противоположная вероятность.', `P(промах) = ${f(miss)}.`, 'miss'),
-      S(`Вероятность первых двух попаданий: ${f(p)} · ${f(p)}.`, p * p, 'Порядок уже задан. Не считаем другие расположения попаданий.', `Первые два попадания дают ${f(p * p)}.`, 'hit'),
-      S(`Вероятность последних двух промахов: ${f(miss)} · ${f(miss)}.`, miss * miss, 'Умножаем вероятности промахов.', `Последние два промаха дают ${f(miss * miss)}.`, 'miss'),
-      S(`Умножь две части: ${f(p * p)} · ${f(miss * miss)}.`, p * p * miss * miss, 'Должны произойти все четыре события.', `Вероятность заданного порядка равна ${f(p * p * miss * miss)}.`, 'both')
+      S(`Вероятность одного промаха: 1 − ${f(p)}.`, miss, `Дополни вероятность попадания ${f(p)} до единицы. Столько приходится на промах.`, `P(промах) = ${f(miss)}.`, 'miss'),
+      S(`Вероятность первых двух попаданий: ${f(p)} · ${f(p)}.`, p * p, `На каждое из двух первых мест поставь вероятность попадания ${f(p)}. Перемножь эти числа.`, `Первые два попадания дают ${f(p * p)}.`, 'hit'),
+      S(`Вероятность последних двух промахов: ${f(miss)} · ${f(miss)}.`, miss * miss, 'Возьми вероятность промаха из первого шага. Возведи её в квадрат, поскольку промахов подряд два.', `Последние два промаха дают ${f(miss * miss)}.`, 'miss'),
+      S(`Умножь две части: ${f(p * p)} · ${f(miss * miss)}.`, p * p * miss * miss, 'Два попадания идут перед двумя промахами. Перемножь вероятности этих пар без перестановок.', `Вероятность заданного порядка равна ${f(p * p * miss * miss)}.`, 'both')
     ], { kind: 'sequence', p }, { type: 'sequence', title: 'Порядок задан условием', p, pattern: ['Попадание', 'Попадание', 'Промах', 'Промах'] });
   }
   function afterDraw(i, total, red) {
     return T('prob-afterdraw-' + i, `В мешке ${total} жетонов, из них ${red} красных. Уже вынули красный жетон и не вернули его. Теперь наугад достают ещё один. Найди вероятность, что он красный.`, [
-      S(`Сколько всего жетонов осталось? ${total} − 1.`, total - 1, 'Один вынули из мешка.', `Осталось ${total - 1} жетонов.`, 'all'),
-      S(`Сколько красных осталось? ${red} − 1.`, red - 1, 'Вынутый жетон был красным.', `Осталось ${red - 1} красных.`, 'event'),
-      S(`Раздели оставшиеся красные на все оставшиеся: ${red - 1} : ${total - 1}.`, (red - 1) / (total - 1), 'Считаем по новому составу мешка.', `Вероятность равна ${f((red - 1) / (total - 1))}.`, 'event')
+      S(`Сколько всего жетонов осталось? ${total} − 1.`, total - 1, `Представь, что один жетон лежит на столе. Убери его из общего количества ${total}.`, `Осталось ${total - 1} жетонов.`, 'all'),
+      S(`Сколько красных осталось? ${red} − 1.`, red - 1, 'Жетон на столе красный. Вычти его и из исходного числа красных жетонов.', `Осталось ${red - 1} красных.`, 'event'),
+      S(`Раздели оставшиеся красные на все оставшиеся: ${red - 1} : ${total - 1}.`, (red - 1) / (total - 1), 'Составь дробь по оставшимся жетонам. В числителе запиши количество красных из шага 2, в знаменателе — общее количество из шага 1.', `Вероятность равна ${f((red - 1) / (total - 1))}.`, 'event')
     ], { kind: 'afterdraw', total, red }, rows('До первого извлечения', ['Всего жетонов', 'Красных', 'Уже вынули красных'], [total, red, 1], ['all', 'event', 'removed']));
   }
   function full(i, bad, rejectBad, rejectGood) {
     const good = 1 - bad, pathA = bad * rejectBad, pathB = good * rejectGood;
     return T('prob-full-' + i, `Вероятность брака детали равна ${f(bad)}. Контроль отклоняет бракованную деталь с вероятностью ${f(rejectBad)}, а исправную по ошибке — с вероятностью ${f(rejectGood)}. Найди вероятность, что случайную деталь отклонят.`, [
-      S(`Вероятность исправной детали: 1 − ${f(bad)}.`, good, 'Деталь либо исправна, либо бракованна.', `P(исправна) = ${f(good)}.`, 'good'),
-      S(`Первый путь: бракована И отклонена. ${f(bad)} · ${f(rejectBad)}.`, pathA, 'Вторая вероятность относится к бракованным деталям.', `Первый путь даёт ${f(pathA)}.`, 'bad'),
-      S(`Второй путь: исправна И отклонена. ${f(good)} · ${f(rejectGood)}.`, pathB, 'Теперь берём вероятность ошибки среди исправных.', `Второй путь даёт ${f(pathB)}.`, 'good'),
-      S(`Сложи два несовместных пути: ${f(pathA)} + ${f(pathB)}.`, pathA + pathB, 'Отклонённая деталь может прийти только по одному из этих путей.', `Вероятность отклонения равна ${f(pathA + pathB)}.`, 'both')
+      S(`Вероятность исправной детали: 1 − ${f(bad)}.`, good, `Деталь может быть исправной или бракованной. Дополни вероятность брака ${f(bad)} до единицы.`, `P(исправна) = ${f(good)}.`, 'good'),
+      S(`Первый путь: бракована И отклонена. ${f(bad)} · ${f(rejectBad)}.`, pathA, `Вероятность ${f(rejectBad)} дана только для брака. Умножь её на вероятность того, что деталь бракованная.`, `Первый путь даёт ${f(pathA)}.`, 'bad'),
+      S(`Второй путь: исправна И отклонена. ${f(good)} · ${f(rejectGood)}.`, pathB, `Контроль ошибается с вероятностью ${f(rejectGood)} среди исправных деталей. Умножь её на результат первого шага.`, `Второй путь даёт ${f(pathB)}.`, 'good'),
+      S(`Сложи два несовместных пути: ${f(pathA)} + ${f(pathB)}.`, pathA + pathB, 'Деталь отклоняют либо за брак, либо по ошибке. Сложи вероятности из шагов 2 и 3.', `Вероятность отклонения равна ${f(pathA + pathB)}.`, 'both')
     ], { kind: 'full', bad, rejectBad, rejectGood }, rows('Два пути к отклонению', ['Деталь бракованна', 'Отклонят, если бракованна', 'Отклонят, если исправна'], [bad, rejectBad, rejectGood], ['bad', 'bad', 'good']));
   }
   function conditional(i, group, event) {
     return T('prob-conditional-' + i, `В школе 100 учеников. В кружок робототехники ходят ${group} учеников, из них ${event} также ходят в шахматный кружок. Случайно выбирают одного участника робототехники. Найди вероятность, что он занимается шахматами.`, [
-      S('Из скольких учеников выбирают сейчас?', group, 'Выбирают только среди участников робототехники, не среди всей школы.', `Всего возможных кандидатов ${group}.`, 'all'),
-      S(`Раздели число подходящих в этой группе на размер группы: ${event} : ${group}.`, event / group, 'Число 100 здесь не является знаменателем.', `Искомая вероятность равна ${f(event / group)}.`, 'event')
+      S('Из скольких учеников выбирают сейчас?', group, 'Прочитай, кого выбирают наугад. Найди в условии размер этого кружка.', `Всего возможных кандидатов ${group}.`, 'all'),
+      S(`Раздели число подходящих в этой группе на размер группы: ${event} : ${group}.`, event / group, 'Сверху запиши число участников обоих кружков, снизу — всех участников робототехники.', `Искомая вероятность равна ${f(event / group)}.`, 'event')
     ], { kind: 'conditional', group, event }, rows('Группа для выбора', ['В робототехнике', 'Из них также в шахматах'], [group, event], ['all', 'event']));
   }
   function bernoulli(i, trials, hits, p) {
     const choose = hits === 1 ? trials : trials === 4 && hits === 2 ? 6 : 3;
     const one = p ** hits * (1 - p) ** (trials - hits);
-    const patterns = Array.from({ length: 2 ** trials }, (_, j) => Array.from({ length: trials }, (_, k) => (j >> (trials - k - 1)) & 1)).filter(a => a.reduce((s, x) => s + x, 0) === hits);
+    const countHint = hits === 1 || trials - hits === 1
+      ? `Отведи каждому броску по клетке. Ставь ${hits === 1 ? 'единственное попадание' : 'единственный промах'} по очереди в каждую клетку. Сосчитай разные записи.`
+      : 'Пронумеруй броски. Перебери пары мест для попаданий, начиная с первого места. Записывай меньший номер первым, чтобы пары не повторялись.';
     return T('prob-exact-' + i, `Игрок делает ${trials} независимых броска. Вероятность попадания каждым равна ${f(p)}. Найди вероятность ровно ${hits === 1 ? 'одного попадания' : 'двух попаданий'}.`, [
-      S(`Вероятность промаха: 1 − ${f(p)}.`, 1 - p, 'Сначала узнаем вероятность второго исхода.', `P(промах) = ${f(1 - p)}.`, 'miss'),
-      S(`Вероятность одного подходящего порядка: ${Array(hits).fill(f(p)).concat(Array(trials - hits).fill(f(1 - p))).join(' · ')}.`, one, 'В одном порядке нужно умножить вероятности всех бросков.', `Один порядок даёт ${f(one)}.`, 'one'),
-      S(`Сколько разных порядков с ${hits === 1 ? 'одним попаданием' : 'двумя попаданиями'}? Можно открыть «Показать подходящие порядки».`, choose, patterns.map(a => a.map(x => x ? 'П' : 'М').join('')).join(', ') + '. П — попадание, М — промах.', `Подходящих порядков ${choose}.`, 'count'),
-      S(`Умножь вероятность одного порядка на их число: ${f(one)} · ${choose}.`, one * choose, 'Разные порядки несовместны, а их вероятности одинаковы.', `Вероятность ровно ${hits === 1 ? 'одного попадания' : 'двух попаданий'} равна ${f(one * choose)}.`, 'both')
+      S(`Вероятность промаха: 1 − ${f(p)}.`, 1 - p, `За один бросок можно попасть или промахнуться. Дополни ${f(p)} до единицы.`, `P(промах) = ${f(1 - p)}.`, 'miss'),
+      S(`Вероятность одного подходящего порядка: ${Array(hits).fill(f(p)).concat(Array(trials - hits).fill(f(1 - p))).join(' · ')}.`, one, `Заполни ${trials} клетки в одном порядке. Для каждого попадания поставь ${f(p)}, для каждого промаха — число из первого шага. Перемножь их.`, `Один порядок даёт ${f(one)}.`, 'one'),
+      S(`Сколько разных порядков с ${hits === 1 ? 'одним попаданием' : 'двумя попаданиями'}? Можно открыть «Показать подходящие порядки».`, choose, countHint, `Подходящих порядков ${choose}.`, 'count'),
+      S(`Умножь вероятность одного порядка на их число: ${f(one)} · ${choose}.`, one * choose, 'Каждый порядок даёт одинаковую вероятность. Возьми вероятность из шага 2 столько раз, сколько порядков ты насчитал.', `Вероятность ровно ${hits === 1 ? 'одного попадания' : 'двух попаданий'} равна ${f(one * choose)}.`, 'both')
     ], { kind: 'bernoulli', trials, hits, p }, { type: 'bernoulli', title: 'Несколько независимых бросков', trials, hits, p });
   }
   function missing(i, values, probabilities) {
@@ -8286,9 +8778,9 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     const pair = p => '(' + p.map(f).join('; ') + ')';
     return T('calc-tangent-' + i,
       'На рисунке — график y = f(x) и касательная к нему в точке с абсциссой x₀ = ' + f(x0) + '. Касательная проходит через A' + pair(a) + ' и B' + pair(b) + '. Найди f′(' + f(x0) + ').', [
-        S('Найди изменение x от A к B: ' + f(b[0]) + ' − ' + par(a[0]) + '.', dx, 'Берём x точки B и вычитаем x точки A.', 'По горизонтали: Δx = ' + f(dx) + '.', 'run'),
-        S('Найди изменение y от A к B: ' + f(b[1]) + ' − ' + par(a[1]) + '.', dy, 'Порядок тот же: B минус A. Отрицательное число означает движение вниз.', 'По вертикали: Δy = ' + f(dy) + '.', 'rise'),
-        S('Раздели изменение y на изменение x: ' + par(dy) + ' : ' + f(dx) + '.', slope, 'Производная равна наклону касательной: f′(x₀) = Δy / Δx.', 'f′(' + f(x0) + ') = ' + f(slope) + '.', 'slope')
+        S('Найди изменение x от A к B: ' + f(b[0]) + ' − ' + par(a[0]) + '.', dx, `Смотри на точки касательной. По горизонтали пройди от ${f(a[0])} до ${f(b[0])} и посчитай единичные отрезки.`, 'По горизонтали: Δx = ' + f(dx) + '.', 'run'),
+        S('Найди изменение y от A к B: ' + f(b[1]) + ' − ' + par(a[1]) + '.', dy, 'Из ординаты B вычти ординату A. При движении по касательной вверх изменение положительно, вниз — отрицательно.', 'По вертикали: Δy = ' + f(dy) + '.', 'rise'),
+        S('Раздели изменение y на изменение x: ' + par(dy) + ' : ' + f(dx) + '.', slope, 'Узнай, как изменится высота за одну единицу вправо. В числителе запиши Δy, а в знаменателе — Δx.', 'f′(' + f(x0) + ') = ' + f(slope) + '.', 'slope')
       ], slope, 'По касательной: Δx = ' + f(dx) + ', Δy = ' + f(dy) + '. Поэтому f′(' + f(x0) + ') = ' + par(dy) + ' / ' + f(dx) + ' = ' + f(slope) + '.',
       { kind: 'tangent', a, b, x0, curve, value });
   }
@@ -8297,10 +8789,10 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     const answer = target === 'minimum' ? min : max, name = target === 'minimum' ? 'минимума' : 'максимума';
     return T('calc-sign-' + i,
       'На рисунке дан график производной y = f′(x) на отрезке [' + f(left - 2) + '; ' + f(right + 2) + ']. Он пересекает ось x в двух точках. Найди абсциссу точки ' + name + ' функции f(x) на этом отрезке.', [
-        S('В какой точке график производной пересекает ось x слева? Введи x.', left, 'Читай число на горизонтальной оси. Здесь y = f′(x), а не сама функция.', 'Левый нуль производной: x = ' + f(left) + '.', 'left-zero'),
-        S('В какой точке график производной пересекает ось x справа? Введи x.', right, 'Нужна координата второго пересечения с осью x.', 'Правый нуль производной: x = ' + f(right) + '.', 'right-zero'),
+        S('В какой точке график производной пересекает ось x слева? Введи x.', left, 'Веди пальцем по оси x слева направо. Прочитай число под первым пересечением с графиком f′.', 'Левый нуль производной: x = ' + f(left) + '.', 'left-zero'),
+        S('В какой точке график производной пересекает ось x справа? Введи x.', right, 'От найденного нуля двигайся вправо по оси x до следующего пересечения с графиком f′. Считай деления оси.', 'Правый нуль производной: x = ' + f(right) + '.', 'right-zero'),
         S('Найди x, где знак f′ меняется ' + (target === 'minimum' ? 'с минуса на плюс' : 'с плюса на минус') + '.', answer,
-          target === 'minimum' ? 'При f′ < 0 функция убывает, при f′ > 0 возрастает. Минимум — переход от убывания к возрастанию.' : 'При f′ > 0 функция возрастает, при f′ < 0 убывает. Максимум — переход от возрастания к убыванию.',
+          target === 'minimum' ? 'Веди взгляд по графику f′ слева направо. Где он проходит из области ниже оси x в область выше неё?' : 'Веди взгляд по графику f′ слева направо. Где он проходит из области выше оси x в область ниже неё?',
           'При x = ' + f(answer) + ' функция переходит ' + (target === 'minimum' ? 'от убывания к возрастанию: это минимум.' : 'от возрастания к убыванию: это максимум.'), 'signs')
       ], answer, 'Смотрим именно на знак производной: выше оси x — плюс, ниже — минус. Для ' + name + ' нужен переход ' + (target === 'minimum' ? '− → +' : '+ → −') + '. Он происходит при x = ' + f(answer) + '.',
       { kind: 'derivative-sign', left, right, coefficient, target });
@@ -8308,9 +8800,9 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
   function touch(i, zero, coefficient) {
     return T('calc-sign-' + i,
       'На рисунке дан график производной y = f′(x). Он касается оси x в точке x = ' + f(zero) + ' и в остальных точках расположен ' + (coefficient > 0 ? 'выше' : 'ниже') + ' неё. Сколько точек экстремума у функции f(x)?', [
-        S('В какой точке производная равна нулю? Введи x.', zero, 'Найди касание графика производной с осью x.', 'f′(' + f(zero) + ') = 0.', 'left-zero'),
-        S('Сколько раз производная меняет знак при прохождении через эту точку?', 0, 'По обе стороны график остаётся ' + (coefficient > 0 ? 'выше' : 'ниже') + ' оси x.', 'Смены знака нет.', 'signs'),
-        S('Сколько точек максимума или минимума получилось?', 0, 'Одного равенства f′ = 0 недостаточно. Здесь направление изменения функции не меняется.', 'Экстремумов нет: ответ 0.', 'signs')
+        S('В какой точке производная равна нулю? Введи x.', zero, 'Найди точку касания графика f′ с осью x. Какое число на горизонтальной оси ей соответствует?', 'f′(' + f(zero) + ') = 0.', 'left-zero'),
+        S('Сколько раз производная меняет знак при прохождении через эту точку?', 0, 'Проверь, с какой стороны оси x находится график f′ до касания и после него. Получились разные знаки или одинаковые?', 'Смены знака нет.', 'signs'),
+        S('Сколько точек максимума или минимума получилось?', 0, 'Посчитай только те точки, где знак f′ меняется. При такой смене возрастание переходит в убывание или наоборот.', 'Экстремумов нет: ответ 0.', 'signs')
       ], 0, 'Производная равна нулю в одной точке, но знак не меняет. Функция продолжает ' + (coefficient > 0 ? 'возрастать' : 'убывать') + '. Точек экстремума нет.',
       { kind: 'derivative-touch', zero, coefficient });
   }
@@ -8366,9 +8858,9 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     const value = x => a * (x - h) ** 2 + k, inside = h > left && h < right;
     const candidates = [left, ...(inside ? [h] : []), right], values = candidates.map(value);
     const answer = (target === 'min' ? Math.min : Math.max)(...values), title = target === 'min' ? 'наименьшее' : 'наибольшее';
-    const steps = [S('f′(x) = ' + f(2 * a) + '(x' + add(-h) + '). При каком x производная равна нулю?', h, 'Ноль получается, когда выражение в скобках равно нулю.', 'Критическая точка: x = ' + f(h) + (inside ? '. Она внутри отрезка.' : '. Она вне внутренней части отрезка; отдельно её не проверяем.'), 'critical')];
-    candidates.forEach(x => steps.push(S('Найди значение исходной функции при x = ' + f(x) + ': ' + (a === 1 ? '' : par(a) + ' · ') + '(' + par(x) + add(-h) + ')²' + add(k) + '.', value(x), 'Подставляй в f(x), а не в f′(x).', 'f(' + f(x) + ') = ' + f(value(x)) + '.', 'candidate')));
-    steps.push(S('Сравни найденные значения: ' + values.map(f).join('; ') + '. Введи ' + title + '.', answer, 'Нужен y — значение функции. Не координата x.', 'На отрезке ' + title + ' значение функции равно ' + f(answer) + '.', 'compare'));
+    const steps = [S('f′(x) = ' + f(2 * a) + '(x' + add(-h) + '). При каком x производная равна нулю?', h, `Найди нуль производной. Для этого приравняй к нулю выражение в скобках x${add(-h)}.`, 'Критическая точка: x = ' + f(h) + (inside ? '. Она внутри отрезка.' : '. Она вне внутренней части отрезка; отдельно её не проверяем.'), 'critical')];
+    candidates.forEach(x => steps.push(S('Найди значение исходной функции при x = ' + f(x) + ': ' + (a === 1 ? '' : par(a) + ' · ') + '(' + par(x) + add(-h) + ')²' + add(k) + '.', value(x), `Работай с исходной функцией. Сначала вычисли (${par(x)}${add(-h)})², ${a === 1 ? 'потом прибавь сдвиг' : 'затем учти множитель перед скобкой и сдвиг'}.`, 'f(' + f(x) + ') = ' + f(value(x)) + '.', 'candidate')));
+    steps.push(S('Сравни найденные значения: ' + values.map(f).join('; ') + '. Введи ' + title + '.', answer, `Сравни значения y на концах отрезка${inside ? ' и в вершине' : ''}. Выбери ${title} из них.`, 'На отрезке ' + title + ' значение функции равно ' + f(answer) + '.', 'compare'));
     return T('calc-extreme-' + i, 'Найди ' + title + ' значение функции f(x) = ' + formula + ' на отрезке [' + f(left) + '; ' + f(right) + '].', steps, answer,
       'Проверяем оба конца отрезка' + (inside ? ' и критическую точку внутри' : '') + '. ' + candidates.map(x => 'f(' + f(x) + ') = ' + f(value(x))).join('; ') + '. ' + (target === 'min' ? 'Самое маленькое' : 'Самое большое') + ' значение: ' + f(answer) + '.',
       { kind: 'extreme-quadratic', a, h, k, left, right, target });
@@ -8378,54 +8870,54 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     const fn = x => x ** 3 - 3 * a * a * x, candidates = [left, a, right], values = candidates.map(fn);
     const answer = (target === 'min' ? Math.min : Math.max)(...values), title = target === 'min' ? 'наименьшее' : 'наибольшее';
     return T('calc-extreme-' + i, 'Найди ' + title + ' значение f(x) = x³ − ' + f(3 * a * a) + 'x на отрезке [' + f(left) + '; ' + f(right) + '].', [
-      S('f′(x) = 3x² − ' + f(3 * a * a) + '. Из f′(x) = 0 получаем x² = ' + f(a * a) + '. Какая из двух точек находится внутри данного отрезка?', a, 'Корни: −' + f(a) + ' и ' + f(a) + '. Проверь границы отрезка.', 'Внутри отрезка только x = ' + f(a) + '.', 'critical'),
-      ...candidates.map(x => S('Вычисли f(' + f(x) + ') = ' + par(x) + '³ − ' + f(3 * a * a) + ' · ' + par(x) + '.', fn(x), 'Используем исходную функцию, не её производную.', 'f(' + f(x) + ') = ' + f(fn(x)) + '.', 'candidate')),
-      S('Сравни ' + values.map(f).join('; ') + '. Введи ' + title + ' значение.', answer, 'Проверены и концы отрезка, и критическая точка.', 'Ответ: ' + f(answer) + '.', 'compare')
+      S('f′(x) = 3x² − ' + f(3 * a * a) + '. Из f′(x) = 0 получаем x² = ' + f(a * a) + '. Какая из двух точек находится внутри данного отрезка?', a, `Из условия f′(x) = 0 найди оба числа с квадратом ${f(a * a)}. Сравни каждое с границами отрезка [${f(left)}; ${f(right)}].`, 'Внутри отрезка только x = ' + f(a) + '.', 'critical'),
+      ...candidates.map(x => S('Вычисли f(' + f(x) + ') = ' + par(x) + '³ − ' + f(3 * a * a) + ' · ' + par(x) + '.', fn(x), `Подставь ${f(x)} в оба слагаемых. Сначала вычисли куб, затем вычти произведение ${f(3 * a * a)} · ${par(x)}.`, 'f(' + f(x) + ') = ' + f(fn(x)) + '.', 'candidate')),
+      S('Сравни ' + values.map(f).join('; ') + '. Введи ' + title + ' значение.', answer, `Отметь найденные значения y на числовой прямой. ${target === "min" ? 'Какое из них левее остальных?' : 'Какое из них правее остальных?'}`, 'Ответ: ' + f(answer) + '.', 'compare')
     ], answer, 'Производная обращается в ноль при x = ±' + f(a) + '. Внутри отрезка только ' + f(a) + '. ' + candidates.map(x => 'f(' + f(x) + ') = ' + f(fn(x))).join('; ') + '. Ответ: ' + f(answer) + '.', { kind: 'extreme-cubic', a, left, right, target });
   }
   function line(i, a, b, target) {
     const dx = b[0] - a[0], dy = b[1] - a[1], slope = dy / dx, intercept = a[1] - slope * a[0], answer = slope * target + intercept;
     return T('fn-line-' + i, 'График функции y = kx + b проходит через A(' + a.map(f).join('; ') + ') и B(' + b.map(f).join('; ') + '). Найди y при x = ' + f(target) + '.', [
-      S('Найди изменение x: ' + f(b[0]) + ' − ' + par(a[0]) + '.', dx, 'Вычитаем координаты в порядке B минус A.', 'Δx = ' + f(dx) + '.', 'run'),
-      S('Найди изменение y: ' + f(b[1]) + ' − ' + par(a[1]) + '.', dy, 'Порядок тот же: B минус A.', 'Δy = ' + f(dy) + '.', 'rise'),
-      S('Найди k = Δy / Δx.', slope, 'Раздели изменение y на изменение x.', 'k = ' + f(slope) + '.', 'slope'),
-      S('Подставь точку A. Найди b = ' + f(a[1]) + ' − ' + par(slope) + ' · ' + par(a[0]) + '.', intercept, 'Из y = kx + b получаем b = y − kx.', 'b = ' + f(intercept) + '.', 'intercept'),
-      S('Теперь x = ' + f(target) + '. Найди y = ' + par(slope) + ' · ' + par(target) + add(intercept) + '.', answer, 'Подставляем нужное x в найденную формулу прямой.', 'y = ' + f(answer) + '.', 'target')
+      S('Найди изменение x: ' + f(b[0]) + ' − ' + par(a[0]) + '.', dx, `Возьми первые координаты обеих точек. Сколько единиц вправо от ${f(a[0])} до ${f(b[0])}?`, 'Δx = ' + f(dx) + '.', 'run'),
+      S('Найди изменение y: ' + f(b[1]) + ' − ' + par(a[1]) + '.', dy, `Возьми вторые координаты. Из ${f(b[1])} вычти ${par(a[1])}. Если при переходе к B прямая идёт вниз, разность отрицательна.`, 'Δy = ' + f(dy) + '.', 'rise'),
+      S('Найди k = Δy / Δx.', slope, `Коэффициент k показывает изменение y за одну единицу вправо. Раздели ${f(dy)} на ${f(dx)}.`, 'k = ' + f(slope) + '.', 'slope'),
+      S('Подставь точку A. Найди b = ' + f(a[1]) + ' − ' + par(slope) + ' · ' + par(a[0]) + '.', intercept, 'Умножь k на абсциссу точки A. Вычти произведение из её ординаты.', 'b = ' + f(intercept) + '.', 'intercept'),
+      S('Теперь x = ' + f(target) + '. Найди y = ' + par(slope) + ' · ' + par(target) + add(intercept) + '.', answer, `При x = ${f(target)} вычисли kx и прибавь свободный член b с его знаком.`, 'y = ' + f(answer) + '.', 'target')
     ], answer, 'k = (' + par(b[1]) + ' − ' + par(a[1]) + ')/(' + par(b[0]) + ' − ' + par(a[0]) + ') = ' + f(slope) + '. b = ' + f(intercept) + '. При x = ' + f(target) + ' получаем y = ' + f(answer) + '.', { kind: 'line-value', a, b, target });
   }
   function parabola(i, h, k, px, py, target) {
     const square = (px - h) ** 2, coeff = (py - k) / square, answer = coeff * (target - h) ** 2 + k;
     return T('fn-parabola-' + i, 'Вершина параболы y = a(x' + add(-h) + ')²' + add(k) + ' — точка (' + f(h) + '; ' + f(k) + '). Парабола проходит через A(' + f(px) + '; ' + f(py) + '). Найди y при x = ' + f(target) + '.', [
-      S('Для точки A найди (x − ' + par(h) + ')²: (' + par(px) + ' − ' + par(h) + ')².', square, 'Сначала разность, затем её квадрат.', 'Квадрат разности равен ' + f(square) + '.', 'point'),
-      S('В равенстве ' + f(py) + ' = a · ' + f(square) + add(k) + ' перенеси ' + f(k) + '. Найди ' + f(py) + ' − ' + par(k) + '.', py - k, 'Из значения y вычитаем вертикальный сдвиг.', 'a · ' + f(square) + ' = ' + f(py - k) + '.', 'coefficient'),
-      S('Найди a: ' + par(py - k) + ' : ' + f(square) + '.', coeff, 'Делим обе части равенства на коэффициент при a.', 'a = ' + f(coeff) + '.', 'coefficient'),
-      S('Подставь x = ' + f(target) + ': y = ' + par(coeff) + ' · (' + par(target) + ' − ' + par(h) + ')²' + add(k) + '.', answer, 'Сначала скобки и квадрат, затем умножение и сложение.', 'y = ' + f(answer) + '.', 'target')
+      S('Для точки A найди (x − ' + par(h) + ')²: (' + par(px) + ' − ' + par(h) + ')².', square, 'Найди расстояние по горизонтали от точки A до вершины параболы. Возведи это расстояние в квадрат.', 'Квадрат разности равен ' + f(square) + '.', 'point'),
+      S('В равенстве ' + f(py) + ' = a · ' + f(square) + add(k) + ' перенеси ' + f(k) + '. Найди ' + f(py) + ' − ' + par(k) + '.', py - k, 'Из ординаты точки A вычти ординату вершины. Учти её знак.', 'a · ' + f(square) + ' = ' + f(py - k) + '.', 'coefficient'),
+      S('Найди a: ' + par(py - k) + ' : ' + f(square) + '.', coeff, `В равенстве ${f(square)} · a = ${f(py - k)} раздели обе части на ${f(square)}.`, 'a = ' + f(coeff) + '.', 'coefficient'),
+      S('Подставь x = ' + f(target) + ': y = ' + par(coeff) + ' · (' + par(target) + ' − ' + par(h) + ')²' + add(k) + '.', answer, `Сначала посчитай (${par(target)} − ${par(h)})². На полученный квадрат умножь коэффициент a.`, 'y = ' + f(answer) + '.', 'target')
     ], answer, 'По точке A: a = (' + par(py) + ' − ' + par(k) + ')/(' + par(px) + ' − ' + par(h) + ')² = ' + f(coeff) + '. При x = ' + f(target) + ' получаем y = ' + f(answer) + '.', { kind: 'parabola-value', h, k, px, py, target });
   }
   function hyperbola(i, h, b, px, py, target) {
     const coeff = (py - b) * (px - h), answer = coeff / (target - h) + b;
     return T('fn-hyperbola-' + i, 'Гипербола y = k/(x' + add(-h) + ')' + add(b) + ' проходит через A(' + f(px) + '; ' + f(py) + '). Найди y при x = ' + f(target) + '.', [
-      S('Подставим точку A. Найди y − ' + par(b) + ': ' + f(py) + ' − ' + par(b) + '.', py - b, 'Убираем число, прибавленное к дроби.', 'k/(x' + add(-h) + ') = ' + f(py - b) + '.', 'point'),
-      S('Найди знаменатель при x = ' + f(px) + ': ' + f(px) + ' − ' + par(h) + '.', px - h, 'Знаменатель не должен быть равен нулю.', 'Знаменатель равен ' + f(px - h) + '.', 'domain'),
-      S('Найди k: ' + par(py - b) + ' · ' + par(px - h) + '.', coeff, 'Умножаем обе части равенства на знаменатель.', 'k = ' + f(coeff) + '.', 'coefficient'),
-      S('Подставь новое x = ' + f(target) + ': ' + par(coeff) + '/(' + par(target) + ' − ' + par(h) + ')' + add(b) + '.', answer, 'Сначала вычисли ненулевой знаменатель.', 'y = ' + f(answer) + '.', 'target')
+      S('Подставим точку A. Найди y − ' + par(b) + ': ' + f(py) + ' − ' + par(b) + '.', py - b, b ? `Из ординаты точки A вычти сдвиг ${f(b)} с его знаком. Останется значение дроби.` : 'Найди вторую координату точки A. В этой формуле сдвига по вертикали нет.', 'k/(x' + add(-h) + ') = ' + f(py - b) + '.', 'point'),
+      S('Найди знаменатель при x = ' + f(px) + ': ' + f(px) + ' − ' + par(h) + '.', px - h, `Подставь первую координату точки A вместо x в знаменатель x${add(-h)}. Проверь знак.`, 'Знаменатель равен ' + f(px - h) + '.', 'domain'),
+      S('Найди k: ' + par(py - b) + ' · ' + par(px - h) + '.', coeff, `Чтобы найти k, умножь ${f(py - b)} на найденный знаменатель.`, 'k = ' + f(coeff) + '.', 'coefficient'),
+      S('Подставь новое x = ' + f(target) + ': ' + par(coeff) + '/(' + par(target) + ' − ' + par(h) + ')' + add(b) + '.', answer, `При x = ${f(target)} вычисли заново знаменатель x${add(-h)}. Раздели k на новое значение${b ? ' и учти сдвиг по вертикали' : ''}.`, 'y = ' + f(answer) + '.', 'target')
     ], answer, 'x ≠ ' + f(h) + '. По точке A: k = (' + par(py) + ' − ' + par(b) + ') · (' + par(px) + ' − ' + par(h) + ') = ' + f(coeff) + '. При x = ' + f(target) + ': y = ' + f(answer) + '.', { kind: 'hyperbola-value', h, b, px, py, target });
   }
   function exponential(i, base, shift, target) {
     const py = base + shift, power = base ** target, answer = power + shift;
     return T('fn-explog-' + i, 'График y = aˣ' + add(shift) + ', где a > 0 и a ≠ 1, проходит через A(1; ' + f(py) + '). Найди y при x = ' + f(target) + '.', [
-      S('При x = 1 имеем a¹ = a. Найди a = ' + f(py) + ' − ' + par(shift) + '.', base, 'Подставили координаты A в формулу и вычли сдвиг.', 'Основание a = ' + f(base) + '.', 'coefficient'),
-      S('Вычисли ' + par(base) + ' в степени ' + f(target) + '.', power, 'Вычисляем степень до прибавления сдвига.', f(base) + ' в степени ' + f(target) + ' равно ' + f(power) + '.', 'target'),
-      S('Прибавь сдвиг ' + f(shift) + '.', answer, 'Завершаем подстановку в исходную функцию.', 'y = ' + f(answer) + '.', 'target')
+      S('При x = 1 имеем a¹ = a. Найди a = ' + f(py) + ' − ' + par(shift) + '.', base, `При x = 1 из ординаты точки A вычти сдвиг ${par(shift)}. Получишь основание степени.`, 'Основание a = ' + f(base) + '.', 'coefficient'),
+      S('Вычисли ' + par(base) + ' в степени ' + f(target) + '.', power, target < 0 ? 'Замени основание обратным числом. Теперь возведи его в степень с положительным показателем.' : `Запиши произведение из ${f(target)} одинаковых множителей, каждый из которых равен ${f(base)}.`, f(base) + ' в степени ' + f(target) + ' равно ' + f(power) + '.', 'target'),
+      S('Прибавь сдвиг ' + f(shift) + '.', answer, `К значению степени прибавь ${par(shift)}. Сдвиг стоит за пределами степени.`, 'y = ' + f(answer) + '.', 'target')
     ], answer, 'По точке A: a = ' + f(py) + ' − ' + par(shift) + ' = ' + f(base) + '. y(' + f(target) + ') = ' + f(power) + add(shift) + ' = ' + f(answer) + '.', { kind: 'exponential-value', base, shift, target, px: 1, py });
   }
   function logarithm(i, base, shift, exponent) {
     const px = base * base, py = 2 + shift, target = base ** exponent, answer = exponent + shift;
     return T('fn-explog-' + i, 'График y = logₐ x' + add(shift) + ', где a > 1, проходит через A(' + f(px) + '; ' + f(py) + '). Найди y при x = ' + f(target) + '.', [
-      S('Подставили A. Найди logₐ ' + f(px) + ' = ' + f(py) + ' − ' + par(shift) + '.', 2, 'Сначала убираем число, прибавленное к логарифму.', 'logₐ ' + f(px) + ' = 2.', 'point'),
-      S('По определению логарифма a² = ' + f(px) + '. Найди положительное a.', base, 'Нужен положительный квадратный корень. По условию a > 1.', 'a = ' + f(base) + '.', 'coefficient'),
-      S('В какую степень нужно возвести ' + f(base) + ', чтобы получить ' + f(target) + '?', exponent, 'Это значение log с основанием ' + f(base) + ' от числа ' + f(target) + '.', 'logₐ ' + f(target) + ' = ' + f(exponent) + '.', 'target'),
-      S('Прибавь сдвиг ' + f(shift) + '.', answer, 'Логарифм вычислили. Теперь завершаем исходную формулу.', 'y = ' + f(answer) + '.', 'target')
+      S('Подставили A. Найди logₐ ' + f(px) + ' = ' + f(py) + ' − ' + par(shift) + '.', 2, `Из ординаты точки A вычти сдвиг ${par(shift)}. Останется значение логарифма.`, 'logₐ ' + f(px) + ' = 2.', 'point'),
+      S('По определению логарифма a² = ' + f(px) + '. Найди положительное a.', base, `Подбери число больше единицы, которое при умножении на себя даёт ${f(px)}.`, 'a = ' + f(base) + '.', 'coefficient'),
+      S('В какую степень нужно возвести ' + f(base) + ', чтобы получить ' + f(target) + '?', exponent, `Начни с 1 и умножай на ${f(base)}, пока не получишь ${f(target)}. Сколько умножений понадобилось?`, 'logₐ ' + f(target) + ' = ' + f(exponent) + '.', 'target'),
+      S('Прибавь сдвиг ' + f(shift) + '.', answer, `Возьми найденный показатель степени и прибавь сдвиг ${f(shift)} с его знаком.`, 'y = ' + f(answer) + '.', 'target')
     ], answer, 'Из точки A: logₐ ' + f(px) + ' = 2, значит a² = ' + f(px) + ' и a = ' + f(base) + '. Число ' + f(target) + ' равно ' + f(base) + ' в степени ' + f(exponent) + '. Поэтому y = ' + f(exponent) + add(shift) + ' = ' + f(answer) + '.', { kind: 'logarithm-value', base, shift, target, px, py });
   }
 
@@ -8433,36 +8925,36 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     const decrease = marked.filter(x => scale * (3 * x * x - 3 * a * a) < 0), increase = marked.filter(x => scale * (3 * x * x - 3 * a * a) > 0);
     const leftCount = decrease.filter(x => x < 0).length, rightCount = decrease.filter(x => x >= 0).length;
     return T('calc-graph-' + i, 'На рисунке дан график функции y = f(x). Отмечены точки с абсциссами ' + marked.map(f).join('; ') + '. В скольких из этих точек f′(x) < 0?', [
-      S('Посмотри на отмеченные точки слева от нуля. В скольких из них график идёт вниз при движении вправо?', leftCount, 'Нужен наклон самого графика. Ниже или выше оси он находится — не важно.', 'Слева от нуля подходящих точек: ' + leftCount + '.', 'decrease'),
-      S('Теперь посмотри на отмеченные точки с x ≥ 0. В скольких из них график идёт вниз при движении вправо?', rightCount, 'В точке с горизонтальной касательной производная равна нулю. Такую точку не считаем.', 'Среди точек с x ≥ 0 подходят: ' + rightCount + '.', 'decrease'),
-      S('Сложи два количества: ' + leftCount + ' + ' + rightCount + '.', decrease.length, 'Считаем отмеченные точки, а не промежутки.', 'Отрицательная производная в ' + decrease.length + ' отмеченных точках.', 'count')
+      S('Посмотри на отмеченные точки слева от нуля. В скольких из них график идёт вниз при движении вправо?', leftCount, 'Проверь наклон графика f. Начни с точек левее нуля. Считай точки, где касательная идёт вниз слева направо.', 'Слева от нуля подходящих точек: ' + leftCount + '.', 'decrease'),
+      S('Теперь посмотри на отмеченные точки с x ≥ 0. В скольких из них график идёт вниз при движении вправо?', rightCount, 'Теперь проверь точки с x ≥ 0. Оставь только те, где касательная идёт вниз при движении вправо. Точки с горизонтальной касательной пропусти.', 'Среди точек с x ≥ 0 подходят: ' + rightCount + '.', 'decrease'),
+      S('Сложи два количества: ' + leftCount + ' + ' + rightCount + '.', decrease.length, 'Сложи количество подходящих точек слева от нуля и количество при x ≥ 0. Следи, чтобы ни одна точка не повторилась.', 'Отрицательная производная в ' + decrease.length + ' отмеченных точках.', 'count')
     ], decrease.length, 'f′(x) < 0 там, где график f(x) идёт вниз при движении слева направо. Подходят x = ' + (decrease.length ? decrease.map(f).join('; ') : 'нет таких отмеченных точек') + '. Точки с горизонтальной касательной не входят. Ответ: ' + decrease.length + '.',
       { kind: 'graph-negative-count', scale, a, marked, increasingCount: increase.length });
   }
   function integralLine(i, slope, intercept, left, right) {
     const F = x => slope * x * x / 2 + intercept * x, hi = F(right), lo = F(left), answer = hi - lo;
     return T('calc-integral-' + i, 'Найди площадь фигуры между графиком y = ' + f(slope) + 'x' + add(intercept) + ', осью x и прямыми x = ' + f(left) + ', x = ' + f(right) + '. На этом отрезке график выше оси x.', [
-      S('Первообразная: F(x) = ' + f(slope / 2) + 'x²' + (intercept ? add(intercept) + 'x' : '') + '. Найди F(' + f(right) + ').', hi, 'Первообразная для kx — kx²/2, для числа b — bx. Подставь правый конец.', 'F(' + f(right) + ') = ' + f(hi) + '.', 'right-end'),
-      S('В ту же первообразную подставь левый конец. Найди F(' + f(left) + ').', lo, 'Не пропускаем левую границу, даже когда она равна нулю.', 'F(' + f(left) + ') = ' + f(lo) + '.', 'left-end'),
-      S('Вычти: F(' + f(right) + ') − F(' + f(left) + ') = ' + par(hi) + ' − ' + par(lo) + '.', answer, 'График выше оси: площадь равна интегралу, то есть разности значений первообразной.', 'Площадь равна ' + f(answer) + '.', 'area')
+      S('Первообразная: F(x) = ' + f(slope / 2) + 'x²' + (intercept ? add(intercept) + 'x' : '') + '. Найди F(' + f(right) + ').', hi, `Запиши первообразную F(x) = ${f(slope / 2)}x²${intercept ? add(intercept) + 'x' : ''}. Подставь правый конец ${f(right)} в оба слагаемых.`, 'F(' + f(right) + ') = ' + f(hi) + '.', 'right-end'),
+      S('В ту же первообразную подставь левый конец. Найди F(' + f(left) + ').', lo, `Возьми левую границу ${f(left)} и подставь её в оба слагаемых той же функции F.`, 'F(' + f(left) + ') = ' + f(lo) + '.', 'left-end'),
+      S('Вычти: F(' + f(right) + ') − F(' + f(left) + ') = ' + par(hi) + ' − ' + par(lo) + '.', answer, 'Из первого результата вычти второй вместе с его знаком. Здесь график выше оси x, поэтому разность равна площади.', 'Площадь равна ' + f(answer) + '.', 'area')
     ], answer, 'Первообразная F(x) = ' + f(slope / 2) + 'x²' + (intercept ? add(intercept) + 'x' : '') + '. Площадь: F(' + f(right) + ') − F(' + f(left) + ') = ' + par(hi) + ' − ' + par(lo) + ' = ' + f(answer) + '.', { kind: 'integral-line', slope, intercept, left, right });
   }
   function crossingArea(i, slope, zero, left, right) {
     const leftArea = Math.abs(slope) * (zero - left) ** 2 / 2, rightArea = Math.abs(slope) * (right - zero) ** 2 / 2;
     return T('calc-integral-' + i, 'Найди площадь фигуры между графиком y = ' + (slope === 1 ? '' : f(slope)) + '(x' + add(-zero) + '), осью x и прямыми x = ' + f(left) + ', x = ' + f(right) + '. График пересекает ось x.', [
-      S('При каком x выражение в скобках равно нулю?', zero, 'Это место пересечения с осью x. Здесь разделим фигуру на две части.', 'График пересекает ось при x = ' + f(zero) + '.', 'zero'),
-      S('Слева получился треугольник. Основание ' + f(zero - left) + ', высота ' + f(Math.abs(slope * (left - zero))) + '. Найди его площадь.', leftArea, 'Площадь треугольника — основание × высота : 2. Высота — положительная длина.', 'Площадь слева: ' + f(leftArea) + '.', 'left-area'),
-      S('Справа треугольник с основанием ' + f(right - zero) + ' и высотой ' + f(Math.abs(slope * (right - zero))) + '. Найди его площадь.', rightArea, 'Снова умножаем основание на высоту и делим на 2.', 'Площадь справа: ' + f(rightArea) + '.', 'right-area'),
-      S('Сложи две положительные площади.', leftArea + rightArea, 'Нужна площадь всей фигуры. Части по разные стороны оси не вычитаем.', 'Общая площадь равна ' + f(leftArea + rightArea) + '.', 'area')
+      S('При каком x выражение в скобках равно нулю?', zero, `Чтобы найти общую вершину двух треугольников, реши уравнение x${add(-zero)} = 0.`, 'График пересекает ось при x = ' + f(zero) + '.', 'zero'),
+      S('Слева получился треугольник. Основание ' + f(zero - left) + ', высота ' + f(Math.abs(slope * (left - zero))) + '. Найди его площадь.', leftArea, 'Высоту слева измеряй как расстояние до оси x. Умножь её на основание и раздели пополам.', 'Площадь слева: ' + f(leftArea) + '.', 'left-area'),
+      S('Справа треугольник с основанием ' + f(right - zero) + ' и высотой ' + f(Math.abs(slope * (right - zero))) + '. Найди его площадь.', rightArea, 'Построй в уме прямоугольник с такими же основанием и высотой, как у правого треугольника. Возьми половину его площади.', 'Площадь справа: ' + f(rightArea) + '.', 'right-area'),
+      S('Сложи две положительные площади.', leftArea + rightArea, 'Оба треугольника входят в фигуру. Прибавь к левой площади правую, даже если одна из частей ниже оси x.', 'Общая площадь равна ' + f(leftArea + rightArea) + '.', 'area')
     ], leftArea + rightArea, 'Делим в точке x = ' + f(zero) + '. Площади двух треугольников: ' + f(leftArea) + ' и ' + f(rightArea) + '. Складываем: ' + f(leftArea + rightArea) + '. Обычный интеграл через обе части учитывал бы знак и не дал бы площадь всей фигуры.', { kind: 'integral-crossing', slope, zero, left, right });
   }
   function primitive(i, slope, intercept, x0, y0, target) {
     const P = x => slope * x * x / 2 + intercept * x, constant = y0 - P(x0), answer = P(target) + constant;
     return T('calc-integral-' + i, 'F — первообразная функции f(x) = ' + f(slope) + 'x' + add(intercept) + '. Известно, что F(' + f(x0) + ') = ' + f(y0) + '. Найди F(' + f(target) + ').', [
-      S('F(x) = ' + f(slope / 2) + 'x²' + (intercept ? add(intercept) + 'x' : '') + ' + C. Подставь x = ' + f(x0) + ' и вычисли часть без C.', P(x0), 'Первообразная — функция, производная которой равна f(x). Постоянная C пока неизвестна.', 'Получили F(' + f(x0) + ') = ' + f(P(x0)) + ' + C.', 'constant'),
-      S('По условию F(' + f(x0) + ') = ' + f(y0) + '. Найди C = ' + f(y0) + ' − ' + par(P(x0)) + '.', constant, 'Приравниваем выражение известному значению.', 'C = ' + f(constant) + '.', 'constant'),
-      S('Подставь x = ' + f(target) + ' в часть без C.', P(target), 'Сначала вычисляем ' + f(slope / 2) + 'x²' + (intercept ? add(intercept) + 'x' : '') + '.', 'Часть без C равна ' + f(P(target)) + '.', 'target'),
-      S('Прибавь найденное C = ' + f(constant) + '.', answer, 'Постоянная C та же для всех x этой первообразной.', 'F(' + f(target) + ') = ' + f(answer) + '.', 'target')
+      S('F(x) = ' + f(slope / 2) + 'x²' + (intercept ? add(intercept) + 'x' : '') + ' + C. Подставь x = ' + f(x0) + ' и вычисли часть без C.', P(x0), `Сначала подставь ${f(x0)} в первообразную ${f(slope / 2)}x²${intercept ? add(intercept) + 'x' : ''} без постоянной C.`, 'Получили F(' + f(x0) + ') = ' + f(P(x0)) + ' + C.', 'constant'),
+      S('По условию F(' + f(x0) + ') = ' + f(y0) + '. Найди C = ' + f(y0) + ' − ' + par(P(x0)) + '.', constant, `В равенстве ${f(P(x0))} + C = ${f(y0)} вычти из обеих частей число ${f(P(x0))}.`, 'C = ' + f(constant) + '.', 'constant'),
+      S('Подставь x = ' + f(target) + ' в часть без C.', P(target), `Подставь x = ${f(target)} в ту же формулу, что на первом шаге. Слагаемое C пока закрой.`, 'Часть без C равна ' + f(P(target)) + '.', 'target'),
+      S('Прибавь найденное C = ' + f(constant) + '.', answer, 'Возьми сумму результатов второго и третьего шагов. Так ты вернёшь в формулу постоянную C.', 'F(' + f(target) + ') = ' + f(answer) + '.', 'target')
     ], answer, 'F(x) = ' + f(slope / 2) + 'x²' + (intercept ? add(intercept) + 'x' : '') + ' + C. Из F(' + f(x0) + ') = ' + f(y0) + ' получаем C = ' + f(constant) + '. Затем F(' + f(target) + ') = ' + f(answer) + '.', { kind: 'primitive-value', slope, intercept, x0, y0, target });
   }
 
@@ -57332,6 +57824,12 @@ function create(lessons,storage,{publicAttempts=false}={}){
   trace.steps.sort((a,b)=>a.step-b.step);if(current!==s)s.submissions=JSON.parse(JSON.stringify(trace));persist();return true;
  }
  const sameAttempt=(a,b)=>!!a&&!!b&&a.taskId===b.taskId&&a.started===b.started;
+ // Only changed, versioned public conditions need an edition stamp. Keep
+ // other records and the separate shared-board protocol untouched.
+ function condition(t,source){
+  if(!publicAttempts||!t.conditionVersion)return {};
+  return {conditionVersion:source&&source.conditionVersion!==t.conditionVersion?1:t.conditionVersion};
+ }
  function sessionFor(key,s){const [id,mode,extra]=key.split(':');const l=known.get(id);const t=l?.tasks.find(t=>t.id===s?.taskId);if(extra!==undefined||!t||!['guided','plan','independent'].includes(mode)||!Number.isInteger(s.step)||s.step<0||s.step>t.steps.length)return null;
   let submissions;if(publicAttempts&&Object.hasOwn(s,'submissions')){
    submissions=cleanTrace(s.submissions,mode==='guided'?t.steps.length:1,s);
@@ -57341,7 +57839,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
    const historical=!submissions&&traceTask&&typeof traceStarted==='string'&&traceStarted.length<=32&&Number.isFinite(Date.parse(traceStarted))&&cleanTrace(s.submissions,mode==='guided'?traceTask.steps.length:1,{taskId:traceTask.id,started:traceStarted});
    if(!submissions&&!historical){traceBlocked.add(key);traceWarning='История первых ответов повреждена и оставлена без изменений. Новые отправки этой темы пока не записываются.';}
   }
-  return {...(submissions?{submissions}:{}),taskId:t.id,step:s.step,wrong:!!s.wrong,assisted:!!s.assisted,familiar:!!s.familiar,done:!!s.done,draft:typeof s.draft==='string'?s.draft.slice(0,200):'',answers:Array.isArray(s.answers)?s.answers.slice(0,15).map(String):[],started:typeof s.started==='string'?s.started:'',registered:!!s.registered};}
+  return {...(submissions?{submissions}:{}),...condition(t,s),taskId:t.id,step:s.step,wrong:!!s.wrong,assisted:!!s.assisted,familiar:!!s.familiar,done:!!s.done,draft:typeof s.draft==='string'?s.draft.slice(0,200):'',answers:Array.isArray(s.answers)?s.answers.slice(0,15).map(String):[],started:typeof s.started==='string'?s.started:'',registered:!!s.registered};}
  function mergeSessions(saved){const merged=Object.fromEntries(Object.entries(data.sessions).map(([key,s])=>[key,copy(s)]));for(const [key,value]of Object.entries(saved)){const incoming=sessionFor(key,value);if(!incoming)continue;const own=data.sessions[key],previous=syncedSessions[key];
   if(!own){data.sessions[key]=incoming;merged[key]=copy(incoming);continue;}
   if(!sameAttempt(own,incoming)){
@@ -57399,7 +57897,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
  function record(id){return data.records[id]||(data.records[id]={guided:[],independent:[],attempts:0});}
  function start(id,mode,fresh=false){const l=known.get(id);if(!l||!['guided','plan','independent'].includes(mode))throw Error('Unknown lesson or mode');const key=id+':'+mode,hadSession=!!data.sessions[key];const saved=persist();const old=saved?refreshSession(key):data.sessions[key];if(old&&!fresh&&(hadSession||!old.done))return old;
  const pool=mode!=='independent'?l.tasks.slice(0,-3):l.tasks.slice(-3);let t=pool.find(t=>!data.seen[t.id]);if(!t)t=pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b);
- const s={taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:!!data.seen[t.id],done:false,draft:'',answers:[],started:startedAt(),registered:false};
+ const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:!!data.seen[t.id],done:false,draft:'',answers:[],started:startedAt(),registered:false};
  data.seen[t.id]=(data.seen[t.id]||0)+1;initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  // Public result handoff: looking ahead does not open a condition. Execute
  // the choice again on click, after merging any work saved by another tab.
@@ -57419,7 +57917,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
   const t=pool.find(t=>!knownTask(t))||pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b),familiar=knownTask(t);
   const choice={kind:familiar?'familiar':'new',taskId:t.id,familiar,assisted:false};
   if(!begin)return choice;
-  const s={taskId:t.id,step:0,wrong:false,assisted:false,familiar,done:false,draft:'',answers:[],started:startedAt(),registered:false};
+  const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:false,familiar,done:false,draft:'',answers:[],started:startedAt(),registered:false};
   data.seen[t.id]=(data.seen[t.id]||0)+1;initTrace(s,key,true);data.sessions[key]=s;persist();
   return {...choice,session:s};
  }
@@ -57441,7 +57939,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
  }
  function remediate(id,taskId){const l=known.get(id),t=l?.tasks.find(t=>t.id===taskId);if(!t)throw Error('Unknown remediation task');const saved=persist();const source=saved?refreshSession(id+':independent'):data.sessions[id+':independent'];if(source?.taskId===taskId&&!source.answers.length&&!source.done&&!source.registered){source.assisted=true;}
  const key=id+':guided',old=saved?refreshSession(key):data.sessions[key];if(old?.taskId===taskId&&!old.done){persist();return old;}
- const s={taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
+ const s={...condition(t,source?.taskId===taskId?source:null),taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  return {KEY,data,record,start,noteHelp,submitTrace,independentHandoff,finish,remediate,canAdvance,creditCheckpoint,persist,get warning(){return [warning,traceWarning].filter(Boolean).join(' ');},get original(){return raw;},export(){return {kind:'mathexam-profile-start',exportedAt:new Date().toISOString(),storage:'local-browser',...snapshot(mergeSessions(latestSessions))};}};
 }
 const api={KEY,create};root.ProfileState=api;if(typeof module!=='undefined')module.exports=api;
@@ -58066,7 +58564,8 @@ function difficultyHelp(l,mode,s,solved){
  if(!boardAdapter&&!boardSession&&l.id==='geo-angles'){
   return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'><button type="button" class="button quiet" id="angle-current-help">Разобрать этот шаг</button></section>';
  }
- return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'><h2>Нужно вспомнить основу?</h2><p>Одна ошибка ещё не означает пробел. Можно исправить ответ или разобрать нужное правило:</p>'+prerequisiteChoices(l)+'<a class="difficulty-repair" href="#repair/'+l.id+'/'+mode+'">Разобраться с правилом этой задачи</a><p class="small">После повторения вернётесь к этой же задаче. Ответ и текущий шаг сохраняются.</p></section>';}
+ const here=!boardAdapter&&!boardSession?'<button type="button" class="button quiet" id="current-help">К подсказке этого шага</button>':'';
+ return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'>'+here+'<h2>Нужно вспомнить основу?</h2><p>Одна ошибка ещё не означает пробел. Можно исправить ответ или разобрать нужное правило:</p>'+prerequisiteChoices(l)+'<a class="difficulty-repair" href="#repair/'+l.id+'/'+mode+'">Разобраться с правилом этой задачи</a><p class="small">После повторения вернётесь к этой же задаче. Ответ и текущий шаг сохраняются.</p></section>';}
 function position(l){const entry=examMap?.forLesson(l.id);return entry?(entry.number?'ЕГЭ 2027 · №'+entry.number:'Дополнительная тема · '+esc(entry.title)):esc(typeof l.position==='string'?l.position:'Основа для профиля');}
 function breadcrumb(l){
  if(boardAdapter?.marker==='log-trig')return '<p class="breadcrumb"><a href="#course">← Логарифмы и тригонометрия</a></p>';
@@ -58204,7 +58703,7 @@ function lesson(l){
  formatDisplay();
  for(const mode of ['guided','plan','independent'])document.getElementById(mode).onclick=()=>{state.start(l.id,mode,!!state.data.sessions[l.id+':'+mode]?.done);location.hash='practice/'+l.id+'/'+mode;};
 }
-function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t};}
+function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};}
 function questionInput(q,draft){
  const answerUnit=ProfileTaskFirst.unit?.(q)||q.unit;
  const unit=answerUnit?'<p class="answer-unit-label">Единица ответа: <strong id="answer-unit" data-answer-unit>'+esc(answerUnit)+'</strong></p>':'';
@@ -58255,6 +58754,10 @@ function answerFeedback(q,input,l,t,mode,step){
  if(!boardSession&&globalThis.ProfilePracticeFeedback){
   const specific=ProfilePracticeFeedback.forAnswer({lesson:l,task:t,question:q,step,mode,input});
   if(specific)return specific;
+ }
+ if(!boardSession&&!boardAdapter&&mode==='guided'&&!q.strictNumeric&&!q.retry){
+  const cue=shortCue(t,step,mode)||q.hint;
+  if(cue&&!/<[a-z]/i.test(cue))return cue;
  }
  if(!q.strictNumeric)return q.retry||'Попробуйте ещё раз. Если трудно — откройте подсказку к этому шагу.';
  const value=ProfileCheck.number(input);
@@ -58328,7 +58831,7 @@ const firstQuestions=Object.freeze({
  "expr-logarithms": "Как выразить аргумент в виде степени основания? Проверь, допустимы ли оба числа.",
  "calc-tangent": "На сколько изменились координаты при движении по касательной слева направо?",
  "calc-sign": "Где производная меняет знак? Отметь отдельно нули и промежутки между ними.",
- "calc-graph": "Какой график перед тобой — функции или производной? Что означает положение выше оси?",
+ "calc-graph": "Следи за наклоном графика функции слева направо. В каких точках он идёт вниз?",
  "calc-value": "Как изменятся коэффициент и показатель степени после дифференцирования?",
  "calc-special": "Выпиши производную каждой функции отдельно. В какой точке её нужно вычислить?",
  "calc-extreme": "Где производная равна нулю или не существует? Какие точки принадлежат заданному промежутку?",
@@ -58461,9 +58964,18 @@ function bindRatioGuide(task,ensureCurrent){
   field.focus();field.select();
  };
 }
+function shortCue(task,index,mode){
+ if(index!==0)return '';
+ const m=task.meta;
+ if(m?.kind!=='motion'&&m?.kind!=='production')return '';
+ const amount=m.kind==='motion'?m.distance:m.amount;
+ if(mode==='guided')return 'Умножь '+amount+' на '+m.difference+' и раздели произведение на '+String(m.gap).replace('.',',')+'.';
+ return (m.kind==='motion'?'Обозначь меньшую скорость через x.':'Пусть второй мастер делает x деталей в час.')+
+  ' Сравни времена '+amount+'/x и '+amount+'/(x + '+m.difference+'). Из большего времени вычти меньшее.';
+}
 function helpForStep(lesson,task,record,mode,original){
  // Keep the board's existing synchronised panel and field identities.
- if(boardSession||boardAdapter||!firstQuestions[lesson.id])return original;
+ if(boardSession||boardAdapter)return original;
  const index=mode==='guided'?record.step:0;
  // For geometry use the current condition and the actual step, even in a mixed lesson.
  let ask=angleSteps[task.id]?.[index];
@@ -58477,7 +58989,10 @@ function helpForStep(lesson,task,record,mode,original){
   if(mode==='guided')return original;
   ask=task.steps[0].prompt;
  }
- if(!ask)ask=index?'Сверь единицы и знак с предыдущим шагом. Какой результат понадобится дальше?':firstQuestions[lesson.id];
+ // A prompt about the whole chapter can contradict the action in this question.
+ // Start with its own cue. Keep a longer derivation behind an explicit request.
+ if(!ask)ask=shortCue(task,index,mode);
+ if(!ask)return original||esc(firstQuestions[lesson.id]);
  const guide=task.id==='geo-angles-ratio'&&mode!=='guided'?ratioGuide(task):'';
  return '<p data-method-question>'+esc(ask)+'</p>'+guide+'<details><summary>Посмотреть подсказку к вычислению</summary><div>'+original+'</div></details>';
 }
@@ -58550,7 +59065,7 @@ function practice(l,mode){
   if(boardSession)container.replaceChildren();
   const rememberControl=e=>{const control=e.target.closest('button,summary');if(control&&container.contains(control))controlIndex=[...container.querySelectorAll('button,summary')].indexOf(control);};
   container.addEventListener('click',rememberControl,true);
-  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
+  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{vectorForm:!boardSession&&t.conditionVersion?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;markHelp(s,mode);helpLink('model',controlIndex);return true;
   },onExplain(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;helpLink('model',controlIndex);return true;
@@ -58608,7 +59123,17 @@ function practice(l,mode){
  hintButton.setAttribute('aria-controls','hint-box');hintButton.setAttribute('aria-expanded','false');
  function showHint(opening){hintBox.hidden=!opening;hintButton.setAttribute('aria-expanded',String(opening));hintButton.textContent=opening?'Убрать подсказку':'Хочешь подсказку?';document.getElementById('hint-credit').textContent=opening&&mode==='independent'&&!s.answers.length?'Это решение сохранится как работа с помощью. Затем можно решить новую задачу самостоятельно.':'';}
  boardRenderHint=showHint;
- const here=document.getElementById('angle-current-help');
+ const here=document.getElementById('angle-current-help')||document.getElementById('current-help');
+ if(here){
+  const back=document.createElement('button');
+  back.type='button';back.className='button quiet';back.id='back-to-answer';back.textContent='К моему ответу';
+  back.onclick=()=>{
+   if(!ensureCurrent())return;
+   const target=!next.disabled?next:form.querySelector('input:checked')||form.querySelector('input');
+   target?.focus();target?.scrollIntoView({block:'center'});
+  };
+  hintBox.querySelector('.short-hint').after(back);
+ }
  if(here)here.onclick=()=>{
   if(!ensureCurrent())return;
   if(hintBox.hidden)hintButton.click();

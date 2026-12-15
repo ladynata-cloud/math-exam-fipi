@@ -154,7 +154,7 @@ function choose(pool){
 function entry(main){
  const anchor=main.querySelector('.n19-start');
  if(!anchor)return;
- anchor.insertAdjacentHTML('afterend','<a href="#work19" class="w19-entry"><span><strong>Большой практикум №19</strong>'+tasks.length+' задач с пунктами а, б, в · '+tasks.length+' задач для повторения</span><span>Выбрать задачу →</span></a>');
+ anchor.insertAdjacentHTML('afterend','<a href="#work19" class="w19-entry"><span><strong>Большой практикум №19</strong>'+(tasks.length+(root.Profile19Extensions?.length||0))+' задач с пунктами а, б, в · '+tasks.length+' задач для повторения</span><span>Выбрать задачу →</span></a>');
 }
 const recall=()=>blocked?'Сохранение недоступно. Работа останется до перезагрузки страницы.':'Черновик сохраняется в этом браузере.';
 const back='<a href="#work19">← В практикум</a>';
@@ -186,8 +186,10 @@ function catalogue(el){
  const next=recent&&Number.isInteger(last.i)&&last.i>=0&&last.i<=3?url(recent,last.mode==='learn'?'learn':last.mode==='recall'?'recall':'solo',last.i):'';
  el.innerHTML=`<div class="path">${basics}<a href="#work19/lab/0">Как найти первый ход →</a></div>
  <section class="hero"><div><small>ЕГЭ · ПРОФИЛЬ · №19</small><h1>От догадки к доказательству</h1>
- <p>${tasks.length} задач по три пункта. Для каждой есть новая задача на ту же идею.</p></div>
- <div><a class="button" data-draw href="#work19">Задача без подсказок →</a></div></section>
+ <p>${tasks.length} основных задач, ${root.Profile19Extensions?.length||0} дополнительных и ${tasks.length} задач для повторения.</p></div>
+ <div class="pf-launch"><a class="button" data-draw href="#work19">Задача без подсказок →</a>
+ ${root.Profile19Proof?.start(read)||''}</div></section>
+ ${root.Profile19Bounds?.intro()||''}
  ${entryPoints()}
  ${transferButton()}
  <div class="line">${next?pill(next,'Продолжить №'+number(recent)):pill('#work19/lab/0','Попробовать на малых числах')}
@@ -198,6 +200,7 @@ function catalogue(el){
  <label>Сложность<select data-level>${levels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label>
  <label>Моя работа<select data-status><option value="all">Все задачи</option><option value="fresh">Ещё не начинал</option><option value="started">В процессе</option><option value="help">Была помощь</option><option value="ok">Три ответа готовы</option><option value="proof">Осталось сверить доводы</option><option value="model">Есть модель</option></select></label></div>
  <div class="line"><strong data-count role="status"></strong><button class="chip" data-clear>Все темы</button><button class="chip" data-open>Раскрыть темы</button></div>
+ <div data-extra-match class="noprint"></div>
  <details class="contrast noprint"><summary>Сравнение методов · похожие условия</summary>
  ${pairs.map(([a,b,idea])=>'<div class="pair"><p>'+esc(idea)+'</p><div class="line">'+[a,b].map(id=>byId.get(id)).filter(Boolean).map(t=>pill(url(t,'solo'),'№'+number(t)+' · '+esc(t.title))).join('')+'</div></div>').join('')}</details>
  <div class="decks"></div><p class="mut noprint">Условия авторские. Каждая задача допускает свой способ решения. Ответы проверяются автоматически, письменные доводы обсуждай с преподавателем.</p>
@@ -217,6 +220,8 @@ function catalogue(el){
   const count=el.querySelector('[data-count]');
   count.textContent=pool.length?'Задач в подборке · '+pool.length:'Совпадений нет. Попробуй часть слова или сними фильтр.';
   print.hidden=drawer.hidden=open.hidden=!pool.length;
+  const extra=el.querySelector('[data-extra-match]');
+  if(extra)extra.innerHTML=root.Profile19Bounds?.matches(search.value,method.value,level.value)||'';
   if(pool.length){const rnd=choose(pool);drawer.href=url(rnd,'solo',info.get(rnd.id).next%3);}
   el.querySelector('.decks').innerHTML=Object.entries(groups).map(([g,[title,desc]],k)=>{
    const ts=pool.filter(t=>group(t)===g);
@@ -484,6 +489,7 @@ function exercise(el,t,mode,i,resume=false){
  ${repeat?'':t.parts.map((part,k)=>`<a class="sub" href="${url(t,mode,k)}" ${i===k?'aria-current="step"':''}><b>${letters[k]})</b> <span>${esc(part.q)}</span><b data-mark="${k}">${record(t,k).solved?'Ответ ✓':''}</b></a>`).join('')}</section>
  ${repeat?'':'<div class="box" data-method></div>'}</div>
  <section class="box" data-body></section></div>
+ ${repeat?'':root.Profile19Proof?.action(tasks.indexOf(t)+1,'from'+i+(solo?'s':''))||''}
  <div class="print-only">${printQuestion(t,i)}</div>`;
  if(another)el.querySelector('[data-near]').onclick=()=>root.MathTransfer.open(19,t.id,'','near');
  const body=el.querySelector('[data-body]'),side=el.querySelector('[data-method]');
@@ -530,6 +536,7 @@ function exercise(el,t,mode,i,resume=false){
    <p data-mode class="mut"></p>
    ${first?draft:''}
    ${design?'<div class="build19"><button class="quiet" type="button" data-construct>'+esc(i===1?'Проверить достижимость пары':designs[t.id])+'</button><small '+(i===2?'data-built="'+t.id+'"':'')+' role="status">'+(i===2&&constructed(t)?'Пример проверен. Почему улучшить границу нельзя?':'Откроется модель с опорой.')+'</small></div>':''}
+   ${!repeat&&root.Profile19Witness?.[t.id+i]?'<div class="line"><a class="chip" href="#work19/more/'+t.id+i+(solo?'/solo':'')+'">Проверить свой пример →</a></div>':''}
    ${first&&support?'<div class="line">'+support+'</div>':''}
    ${guided&&r.step?'<p class="ok" data-prev>'+esc(seq[r.step-1][4])+'</p>':''}
    <form autocomplete="off"><label class="question" for="w19-answer">${esc(prompt)}</label>
@@ -721,6 +728,8 @@ function render(main,route){
  main.innerHTML='<div class="w19"></div>';
  const el=main.firstElementChild,[page,mode,part]=route;
  const t=byId.get(page);
+ if(page==='proof'&&root.Profile19Proof){root.Profile19Proof.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp});return;}
+ if(page==='more'&&root.Profile19Bounds){root.Profile19Bounds.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp});return;}
  if((page==='idea'||page==='explore')&&explore?.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp}))return;
  if(page==='lab')lab(el,/^\d+$/.test(mode)&&Number(mode)<labs.length?Number(mode):0);
  else if(page==='repeat')review(el);

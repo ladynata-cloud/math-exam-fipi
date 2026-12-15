@@ -145,6 +145,29 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
   color:var(--accent);text-underline-offset:3px;
 }
 
+/* The formula, selected row and number line are kept in one small card. */
+.skill-lab .sub-steps,.skill-lab .sub-coordinates {
+  display:grid;gap:9px;min-width:0;max-width:100%;overflow-wrap:anywhere;
+  color:var(--ink);padding:12px 14px;border-radius:12px;background:var(--ground);
+  font-size:16px;scroll-margin-block:14px;
+}
+.skill-lab .sub-steps strong{font-size:clamp(20px,4.7vw,25px);font-variant-numeric:tabular-nums}
+.skill-lab .sub-steps :is(strong,[role=status]),.skill-lab .sub-coordinates [role=status]{color:var(--accent)}
+.skill-lab .sub-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.skill-lab .sub-controls button{min-height:44px;flex:auto;font-size:17px;padding:8px 11px}
+.skill-lab .sub-controls svg{width:100%;height:auto;max-width:410px;flex:0 0 100%;margin:auto}
+.skill-lab .sub-steps button[data-action=sub-back]{justify-self:start;padding:7px 10px;font-size:14px;min-height:44px}
+.skill-lab button[data-action=sub-independent]{font-size:15px;color:var(--accent);border-color:var(--accent)}
+@media(max-width:430px){
+  .skill-lab .sub-controls button{font-size:15px;padding:8px 7px}
+  .skill-lab .sub-steps,.skill-lab .sub-coordinates{padding:10px}
+}
+.skill-lab .sub-formula{display:block;font-size:clamp(22px,5vw,28px);color:var(--accent)}
+.skill-lab .sub-answer{display:flex;align-items:center;gap:9px;font-size:21px;min-width:0}
+.skill-lab .sub-answer input[type=text]{flex:1;min-width:0;max-width:220px}
+.skill-lab .sub-answer button{font-size:23px;line-height:1.1;min-height:46px;min-width:46px}
+.skill-lab .sub-x{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -5116,11 +5139,11 @@ window.OGE_MISTAKES = {
   "n11-q2": [
     {
       "value": -1,
-      "message": "Проверь знак перед двойкой. К произведению прибавляют 2 или вычитают?"
+      "message": "−1 — данное значение x. Проверь, как из него получилось значение y."
     },
     {
       "value": -3,
-      "message": "Значение произведения найдено. Что нужно сделать с ним дальше?"
+      "message": "−3 совпадает с произведением 3 · (−1). Как учесть двойку в формуле?"
     },
     {
       "value": 1,
@@ -5979,6 +6002,177 @@ window.OGE_MISTAKES = {
       "message": "Площадь большего треугольника должна превышать 12. Проверь направление отношения и его степень."
     }
   ]
+};
+
+// The fixed card and the reviewed generator share the same prompt grammar.
+// The generator is preserved byte for byte. If its grammar ever changes,
+// fall back to ordinary course help instead of modelling unrelated numbers.
+window.OGE_SUBSTITUTION = function (task, fmt) {
+  "use strict";
+  if (task.id !== "n11-q2" && task.familyId !== "func-substitution") return null;
+  const match = task.prompt.replace(/−/g,"-").replace(/,/g,".").match(
+    /y = (-?(?:\d+(?:\.\d+)?)?)x(?: ([+-]) (\d+))?\. Найди y при x = (-?\d+)\.$/
+  );
+  if (!match) return null;
+  const k = match[1] === "-" ? -1 : Number(match[1] || 1);
+  const b = match[2] ? Number(match[2] + match[3]) : 0;
+  const x = Number(match[4]), p = k * x, y = p + b;
+  if (y !== task.answer || !Number.isSafeInteger(2*y) || Math.abs(b) > 5) return null;
+
+  const term = k === 1 ? "x" : k === -1 ? "−x" : fmt(k) + "x";
+  const factor = x < 0 ? "(" + fmt(x) + ")" : fmt(x);
+  const product = fmt(k) + " · " + factor;
+  const op = b < 0 ? "−" : "+", opposite = b < 0 ? "+" : "−";
+  const size = Math.abs(b), tail = b ? " " + op + " " + size : "";
+  const last = fmt(p) + tail;
+  const direction = b < 0 ? "влево" : "вправо";
+  const phrase = b < 0 ? "Вычитаем " + size : "Прибавляем " + size;
+  function button(action, label, disabled) {
+    return '<button type="button" class="cursor-interaction" data-action="sub-' + action + '"' + (disabled ? " disabled" : "") + '>' + label + '</button>';
+  }
+  function pair(first, second) {
+    // The correct choice should not always be on the same side.
+    return (Math.abs(x + b) % 2 ? first + second : second + first);
+  }
+  function model(offset) {
+    const radius = Math.max(3, size);
+    const position = i => 150 + i * (124 / radius);
+    let marks = "";
+    for (let i = -radius; i <= radius; i++) {
+      const pos = position(i);
+      marks += '<path d="M' + pos + ' 28v10" stroke="var(--soft)" stroke-width="1.5"/>';
+      // Sparse labels avoid overlaps for e.g. −12,5 on small screens.
+      if (radius <= 3 || i === 0 || Math.abs(i) === radius || i % 2 === 0 && radius === 4) {
+        marks += '<text x="' + pos + '" y="55" fill="currentColor" text-anchor="middle" font-size="14">' + fmt(p+i) + '</text>';
+      }
+    }
+    const label = "Старт " + fmt(p) + ". Сейчас " + fmt(p+offset) + ". Одно деление равно единице.";
+    return '<svg viewBox="0 0 300 62" role="img" aria-label="' + label + '">' +
+      '<path d="M9 33H291m-6 -4l6 4-6 4" stroke="currentColor" fill="none" stroke-width="1.6"/>' + marks +
+      '<path d="M150 33H' + position(offset) + '" stroke="var(--accent)" stroke-width="5"/>' +
+      '<circle cx="150" cy="33" r="5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2"/>' +
+      '<circle cx="' + position(offset) + '" cy="33" r="6" fill="var(--neg)"/>' +
+      '<text x="' + position(offset) + '" y="18" fill="var(--neg)" text-anchor="middle" font-weight="bold" font-size="16">' + fmt(p+offset) + '</text></svg>';
+  }
+
+  // All targets here are integer multiples of 1/2. Compare by cross
+  // multiplication so that neither rounding nor whitespace creates credit.
+  function check(raw) {
+    const text = String(raw).trim().replace(/[−–—]/g,"-").replace(",",".")
+      .replace(/^([+-])\s+/, "$1").replace(/^([+-]?)\./, (all,sign)=>sign+"0.")
+      .replace(/\s*[/⁄]\s*/g, "/");
+    const m = /^([+-]?)(\d{1,32})(?:\.(\d{1,32})|\/(\d{1,32}))?$/.exec(text);
+    if (!m) throw new Error("Запиши значение y одним числом. Можно ввести десятичную дробь или дробь через /.");
+    const denominator = m[4] ? BigInt(m[4]) : 10n ** BigInt((m[3] || "").length);
+    if (denominator === 0n) throw new Error("На ноль делить нельзя. Проверь знаменатель.");
+    const twice = (m[1] === "-" ? -2n : 2n) * BigInt(m[2] + (m[3] || ""));
+    return {
+      ok: twice === BigInt(2*y) * denominator,
+      // Only exact half-integers can match the authored diagnostic rows.
+      value: twice % denominator === 0n ? Number(twice / denominator) / 2 : NaN
+    };
+  }
+
+  function begin(s, value) {
+    // A number alone cannot distinguish copying x, changing the sign of b
+    // and moving in the wrong direction after a correct substitution.
+    s.subStep = value === undefined || !b ? "method" : "last";
+    if (b && value === p && p !== x) s.subStep = "sign";
+    if (b && value !== x && value !== p && value === -p + b && value !== p - b) s.subStep = "product";
+    s.subMiss = false;
+    s.subOffset = 0;
+    s.hint = true;
+    s.revealed = false;
+  }
+  function move(s, action) {
+    let next;
+    switch (action) {
+      case "given": case "other": next = "method"; break;
+      case "insert": next = b ? "product" : "finish"; break;
+      case "multiply": case "changed": next = "sign"; break;
+      case "same": case "operation": next = "line"; break;
+      case "left": case "right": case "reset":
+        s.subOffset = action === "reset" ? 0 : Math.max(-size, Math.min(size, s.subOffset + (action === "left" ? -1 : 1)));
+        return;
+      case "back":
+        next = {line:"sign",sign:"product",product:"method",finish:"method"}[s.subStep] || "method";
+        break;
+      case "point": case "swap":
+        s.subPoint = action;
+        return;
+      default:
+        s.subMiss = true;
+        return;
+    }
+    s.subStep = next;
+    s.subOffset = 0;
+    s.subMiss = false;
+  }
+
+  function steps(s) {
+    let question, controls, formula = "", help = "";
+    const stage = s.subStep || "method";
+    switch (stage) {
+      case "last":
+        question = "Какая строка была у тебя перед ответом?";
+        controls = button("given", "Только x = " + fmt(x)) +
+          (b ? pair(button("same", last), button("changed", fmt(p) + " " + opposite + " " + size)) : "") +
+          button("other", "Другая запись");
+        break;
+      case "product":
+        formula = "y = " + product + tail;
+        question = "Чему равно " + product + "?";
+        controls = pair(button("multiply", fmt(p)), button("wrong-product", fmt(p ? -p : k)));
+        if (s.subMiss) help = p === 0 ? "Один множитель равен нулю. Как это влияет на произведение?" :
+          (p < 0 ? "Знаки множителей разные. Выбери отрицательное число." :
+          "Знаки множителей одинаковые. Выбери положительное число.");
+        break;
+      case "sign":
+        formula = "y = " + fmt(p) + " □ " + size;
+        question = "Произведение равно " + fmt(p) + ". Какой знак стоит перед " + size + " в условии?";
+        controls = button(b < 0 ? "operation" : "wrong-sign","−") + button(b > 0 ? "operation" : "wrong-sign","+");
+        if (s.subMiss) help = "Посмотри на конец формулы " + term + tail + ". Перенеси знак вместе с числом.";
+        break;
+      case "line": {
+        const offset = Number.isInteger(s.subOffset) && Math.abs(s.subOffset) <= size ? s.subOffset : 0;
+        formula = "y = " + last;
+        question = offset === b ? "Нужная точка найдена. Запиши её координату в поле y." :
+          "Старт в точке " + fmt(p) + ". " + phrase + ". В какую сторону идти?";
+        controls = model(offset) + button("left","← Влево на 1",offset === -size) + button("right","Вправо на 1 →",offset === size) + button("reset","На старт");
+        if (offset * b < 0) help = "Ты в точке " + fmt(p+offset) + ". " + phrase + ", поэтому от старта нужно идти " + direction + ". Вернись на старт.";
+        else if (offset && offset !== b) help = "Направление верное. Осталось пройти " + Math.abs(b-offset) + " ед.";
+        break;
+      }
+      case "finish":
+        formula = "y = " + product;
+        question = "Других слагаемых нет. Вычисли произведение и запиши его в поле y.";
+        controls = "";
+        break;
+      default:
+        formula = "y = " + term + tail;
+        question = "Дано x = " + fmt(x) + ". Ищем y. Подставь число вместо x в " + term + ", сохранив действие.";
+        controls = pair(button("insert", product), button("add", fmt(k) + " + " + factor));
+        if (s.subMiss) help = term + " можно записать как " + fmt(k) + " · x. Поставь " + factor + " вместо x.";
+    }
+    return '<section class="sub-steps hint" data-current-hint tabindex="-1" aria-label="Подстановка по шагам">' +
+      (formula ? '<strong>' + formula + '</strong>' : '') + '<p>' + question + '</p>' +
+      '<div class="sub-controls">' + controls + '</div>' +
+      (help ? '<p role="status">' + help + '</p>' : '') +
+      (stage !== "method" && stage !== "last" ? button("back","На шаг назад") : "") + '</section>';
+  }
+
+  function coordinates(s) {
+    const point = "(" + fmt(x) + "; " + fmt(y) + ")";
+    const ask = x !== y && s.subPoint !== "point";
+    return '<div class="sub-coordinates after-options" tabindex="-1">' +
+      (ask ? '<p>Какая точка получилась при <span class="sub-x">x = ' + fmt(x) + '</span>?</p><div class="sub-controls">' +
+        pair(button("point",point),button("swap","(" + fmt(y) + "; " + fmt(x) + ")")) + '</div>' +
+        (s.subPoint === "swap" ? '<p role="status">Сначала пишем x из условия, затем найденный y. Где x равен ' + fmt(x) + '?</p>' : "") :
+        '<p role="status">Точка ' + point + '. Первая координата — x, вторая — y.</p>') +
+      '</div>';
+  }
+  const prompt = '<strong class="sub-formula">y = ' + term + tail + '</strong> Найди y при x = ' + fmt(x) + '.';
+  return {begin, move, steps, coordinates, prompt, check};
 };
 
 /* Optional practice after an accepted answer. No marks, routes or generator
@@ -7261,6 +7455,25 @@ window.OGE_MISTAKES = {
       return '<a class="support-link cursor-interaction" href="'+esc(link.href)+'"'+(newTab?' target="_blank" rel="noopener"':'')+'>'+esc(link.label)+(newTab?'<span class="support-link-note">Новая вкладка</span>':'')+'</a>';
     }).join("");
   }
+  // syncLocation normalizes the URL after the first render.
+  var percentEntryAllowed=(function(){
+    if(window.self!==window.top||!/^https?:$/.test(window.location?.protocol))return false;
+    var params=new URLSearchParams(window.location.search);
+    return !['board','learning','embed','embedded','room','groupLesson','practice','exam','teacher'].some(function(k){return params.has(k);})
+      && !params.getAll('mode').includes('exam');
+  })();
+  function percentSupport(t){
+    if(!['n4-percent-base','n4-discount','n4-successive-percent','n4-original-price','n21-mixture'].includes(t.skillId)
+        || !percentEntryAllowed)return "";
+    var args=new URLSearchParams({from:"oge-skills",topic:state.topic});
+    if(routeEntry(state.activeRun))args.set("route",state.activeRun);
+    else if(state.mode==="creative")args.set("mode","creative");
+    if(state.map)args.set("map","1");
+    return '<div class="support-links">'+supportLinksHTML([{
+      label:"Просто проценты с нуля · что принять за 100%?",
+      href:"/trainers/prosto-procenty-6.html?"+args.toString()
+    }])+'</div>';
+  }
   function sourceLinksHTML(top){
     var links=supportLinksHTML(top.sourceLinks);
     return links?'<details class="topic-sources"><summary>'+esc(top.sourceLinksTitle||"Продолжить в тренажёрах")+'</summary><div class="support-links">'+links+'</div></details>':"";
@@ -7473,13 +7686,16 @@ window.OGE_MISTAKES = {
     repeat.fresh=false;
     return repeat;
   }
-  function openVariant(familyId,review,sourceId){
+  function openVariant(familyId,review,sourceId,independent){
     if(!owns(series.familyIndex,familyId))return;
     var current=task(),key="family:"+familyId;
     if(state.activeRun!==key)rememberContext();
-    var seen=seenTasks().concat(current?[current.id]:[]),seed=nextSeed();
+    // Existing seed 501 is the transfer example y = 2x − 3 at x = −2.
+    // Skip it if the learner has already encountered it.
+    var seen=seenTasks().concat(current?[current.id]:[]),seed=independent?501:nextSeed();
     var origin=sourceId||(review&&review.anchorTaskId);
     var next=singleExample(familyId,seed,seen,retryFilter(familyId,origin,current));
+    if(independent&&next.fresh)next.independent=true;
     state.runs[key]=next;
     if(review)state.runs[key].reviewContext=Object.assign({},review);
     state.activeRun=key;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
@@ -7630,10 +7846,19 @@ window.OGE_MISTAKES = {
   function hasCheckedAnswer(t,s){
     if(!s.successFingerprint||s.successFingerprint!==answerFingerprint(s)||!progress[t.id]||!progress[t.id].successful)return false;
     // Restoring the controls is not another attempt or another successful task.
-    try{return checkTask(t,s).ok===true;}catch(_){return false;}
+    try{var guide=substitution(t);return (guide?guide.check(s.answer):checkTask(t,s)).ok===true;}catch(_){return false;}
+  }
+  function substitution(t){
+    return window.OGE_SUBSTITUTION&&window.OGE_SUBSTITUTION(t,fmt);
   }
   function clearAnswerFeedback(){
     state.feedback=null;
+    var changed=task();
+    if(changed&&ts(changed).diagnosedAnswer){
+      delete ts(changed).diagnosedAnswer;
+      var advice=root.querySelector("[data-current-hint]");
+      if(advice)advice.textContent=changed.hint;
+    }
     if(lastGeometryError){
       lastGeometryError=null;
       var hint=root.querySelector("[data-current-hint]"),current=task();
@@ -7699,6 +7924,7 @@ window.OGE_MISTAKES = {
       content+='</div></section>';
     }else{
       var st=ts(t),family=variantFamily(t),ordinary=current||state.mode==="quick",checkedAnswer=hasCheckedAnswer(t,st);
+      var sub=substitution(t),alone=sub&&current&&current.independent&&!st.helpUsed;
       content='<div class="stage-head"><div><span class="stage-count">'+(current?"Шаг "+(index()+1)+" из "+list().length:state.mode==="quick"?"Задание "+(index()+1)+" из "+list().length:"Мастерская по выбору")+'</span>';
       if(ordinary&&total)content+='<div class="progress-dots" aria-label="'+(top.assessment==="written-steps"?"Учебные шаги: проверено ":"Обычная практика: решено ")+count+' из '+total+'">'+ordinaryPractice.map(function(q){
         var done=practiceResult(q),passed=current&&(current.skipped||[]).indexOf(q.id)>=0;
@@ -7710,15 +7936,23 @@ window.OGE_MISTAKES = {
       if(!current&&state.mode==="creative")content+='<details class="creative-picker"><summary>Выбрать мастерскую · '+top.creative.length+'</summary><nav class="creative-menu" aria-label="Выбор мастерской">'+top.creative.map(function(q,i){
         return '<button type="button" class="cursor-interaction" data-action="creative" data-index="'+i+'" aria-pressed="'+(i===index())+'">'+esc(q.title)+'</button>';
       }).join("")+"</nav></details>";
-      content+='<section class="task" aria-label="'+esc(t.title)+'"><div class="task-title">'+esc(t.title)+'</div><p class="task-prompt">'+esc(t.prompt)+'</p>'+activityHTML(t,st);
-      content+='<div class="task-actions"><button type="button" class="primary cursor-interaction" data-action="check">Проверить</button><button type="button" class="ghost cursor-interaction" data-action="hint" aria-expanded="'+st.hint+'">Подсказка</button><button type="button" class="ghost cursor-interaction" data-action="solution" aria-expanded="'+st.revealed+'">Разобрать</button></div>';
-      if(st.hint&&!(st.revealed&&geometryTask(t)))content+='<div class="hint" data-current-hint>'+esc(currentHint(t,st))+'</div>';
+      content+='<section class="task" aria-label="'+esc(t.title)+'"><div class="task-title">'+esc(t.title)+'</div><p class="task-prompt">'+(sub?sub.prompt:esc(t.prompt))+'</p>'+activityHTML(t,st);
+      content+='<div class="task-actions"><button type="button" class="primary cursor-interaction" data-action="check">Проверить</button>';
+      if(alone){
+        if(!checkedAnswer)content+='<span class="status-note">Самостоятельная проба. Сначала реши без подсказок.</span>';
+      }
+      else content+='<button type="button" class="ghost cursor-interaction" data-action="hint" aria-expanded="'+st.hint+'">'+(sub?(st.hint?"Скрыть шаги":"По шагам"):"Подсказка")+'</button><button type="button" class="ghost cursor-interaction" data-action="solution" aria-expanded="'+st.revealed+'">Разобрать</button>';
+      content+='</div>';
+      if(!sub&&st.hint&&!(st.revealed&&geometryTask(t)))content+='<div class="hint" data-current-hint>'+esc(currentHint(t,st))+'</div>';
+      if((st.hint||st.revealed)&&!checkedAnswer)content+=percentSupport(t);
       if(st.revealed)content+='<div class="hint"><strong>Разбор.</strong> '+esc(t.explanation)+'<div class="status-note">После разбора можно попробовать другой пример самостоятельно.</div></div>';
       if(state.feedback)content+='<div class="feedback '+esc(state.feedback.kind)+'" role="'+(state.feedback.kind==="invalid"?"alert":"status")+'" aria-live="polite">'+esc(state.feedback.text)+'</div>';
+      if(sub&&st.hint&&!st.revealed)content+=sub.steps(st);
       if(checkedAnswer){
+        if(sub)content+=sub.coordinates(st)+'<div class="after-options"><button type="button" class="cursor-interaction" data-action="sub-independent">Новый пример без подсказок</button></div>';
         var last=index()+1>=list().length,nextLabel=current?(last?"Завершить серию":"Следующий шаг"):last?(state.mode==="quick"?"Завершить практику":"К практике"):"Следующее задание";
         content+='<div class="after"><button type="button" class="primary cursor-interaction" data-action="next">'+nextLabel+'</button><span class="status-note">'+(st.helpUsed?"Получилось с помощью.":"Получилось без подсказки приложения.")+'</span></div>';
-        if(family)content+='<div class="help-links after-options"><button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">Другой вариант</button>'+((state.reviews[family.id]||{}).pending?'<span class="status-note">К этой идее уже запланировано возвращение.</span>':'<button type="button" class="cursor-interaction" data-action="queue-review">Вернуться к этой идее позже</button>')+"</div>";
+        if(family)content+='<div class="help-links after-options">'+(sub?"":'<button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">Другой вариант</button>')+((state.reviews[family.id]||{}).pending?'<span class="status-note">К этой идее уже запланировано возвращение.</span>':'<button type="button" class="cursor-interaction" data-action="queue-review">Вернуться к этой идее позже</button>')+"</div>";
       }else if(st.revealed&&family){
         content+='<div class="help-links"><button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">Попробовать другой пример</button></div>';
       }
@@ -7745,7 +7979,7 @@ window.OGE_MISTAKES = {
     restoreFocus(previousFocus,renderedView!==null&&renderedView!==view);
     renderedView=view;
     var notes=showHelp===true&&root.querySelectorAll(".task .hint");
-    var result=root.querySelector(".feedback")||(notes&&notes[notes.length-1]);
+    var result=root.querySelector(".feedback.invalid")||root.querySelector(".sub-steps")||root.querySelector(".feedback")||(notes&&notes[notes.length-1]);
     requestAnimationFrame(function(){
       drawAll();
       if(!result||!result.isConnected||!result.scrollIntoView)return;
@@ -7786,6 +8020,11 @@ window.OGE_MISTAKES = {
       var secret=t.models.find(function(m){return m.id===t.secretModelId;});
       var rows=(t.known||[]).map(function(p){return [p.x,p.y,"Из условия"];}).concat(s.probes.map(function(v){var variables={};variables[t.variable||"x"]=v;return [v,evaluate(secret.expression,variables),"Выбрано вами"];}));
       return h+'<div class="task-table"><table><thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">Данные</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+fmt(r[0])+'</td><td>'+fmt(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';}).join("")+'</tbody></table></div><div class="probe-controls"><span>Выберите значение x для проверки:</span><div class="controls">'+t.probeValues.map(function(v){return '<button type="button" class="cursor-interaction" data-action="probe" data-value="'+v+'"'+(s.probes.indexOf(v)>=0?' disabled':'')+'>x = '+fmt(v)+'</button>';}).join("")+'</div></div><div class="options" aria-label="Выберите формулу">'+t.models.map(function(m){return '<button type="button" class="cursor-interaction" data-action="model" data-value="'+esc(m.id)+'" aria-pressed="'+(s.modelId===m.id)+'">'+esc(m.label)+'</button>';}).join("")+'</div>';
+    }
+    if(substitution(t)){
+      return h+'<div class="sub-answer"><label for="skill-answer">y =</label><input id="skill-answer" aria-label="Значение y" type="text" inputmode="decimal" autocomplete="off" data-field="answer" value="'+esc(s.answer)+'" aria-describedby="answer-format">'+
+        '<button type="button" class="cursor-interaction" data-action="sub-minus" aria-label="Добавить или убрать минус в начале">−</button></div>'+
+        '<span class="status-note" id="answer-format">Введи число. Кнопка «−» меняет знак.</span>';
     }
     if(t.type==="number")return h+answerField(s,"Ваш ответ",t.unit);
     if(t.type==="choice"||t.type==="multi")return h+(t.type==="multi"?'<span class="status-note">Можно выбрать несколько вариантов.</span>':"")+'<div class="options">'+t.options.map(function(o,i){return '<button type="button" class="cursor-interaction" data-action="option" data-index="'+i+'" aria-pressed="'+(s.selected.indexOf(i)>=0)+'">'+esc(o.text)+'</button>';}).join("")+"</div>";
@@ -8461,6 +8700,8 @@ window.OGE_MISTAKES = {
     }
   }
   function currentHint(t,s){
+    // Reopen the authored question for this exact attempt, including after a reload.
+    if(s.diagnosedAnswer&&s.diagnosedAnswer===answerFingerprint(s))return mistakeQuestion(t,s)||t.hint;
     if(!geometryTask(t))return t.hint;
     if(!state.feedback&&lastGeometryError&&lastGeometryError.id===t.id&&lastGeometryError.fingerprint===answerFingerprint(s))return lastGeometryError.message;
     return firstGeometryStep(t);
@@ -8653,7 +8894,8 @@ window.OGE_MISTAKES = {
   function check(){
     refreshProgress();
     var t=task();if(!t)return;var s=ts(t),result;
-    try{result=checkTask(t,s);}catch(e){state.feedback={kind:"invalid",text:e.message,ok:false};render();return;}
+    var sub=substitution(t);
+    try{result=sub?sub.check(s.answer):checkTask(t,s);}catch(e){state.feedback={kind:"invalid",text:e.message,ok:false};render();return;}
     var alreadySolved=!!(progress[t.id]&&progress[t.id].successful>0);
     var fingerprint=answerFingerprint(s);
     if(!result.ok || s.successFingerprint!==fingerprint) record(t,result.ok);
@@ -8661,8 +8903,20 @@ window.OGE_MISTAKES = {
     else {s.helpUsed=true;pauseAfterHelp(t);}
     recordReview(t,result.ok,alreadySolved);
     var message=result.ok?(t.explanation||"Получилось."):t.hint;
-    var diagnostic=!result.ok&&mistakeQuestion(t,s);
+    var diagnostic=!result.ok&&(sub ?
+      ((window.OGE_MISTAKES||{})[t.id]||[]).find(function(row){return row.value===result.value;})?.message :
+      mistakeQuestion(t,s));
     if(diagnostic)message=diagnostic;
+    if(diagnostic&&!sub&&!geometryTask(t))s.diagnosedAnswer=fingerprint;
+    else delete s.diagnosedAnswer;
+    if(s.diagnosedAnswer||sub){s.hint=false;s.revealed=false;}
+    if(sub){
+      delete s.subPoint;
+      if(!result.ok){
+        sub.begin(s,result.value);
+        if(t.familyId)message="Значение y пока не совпало. Сверь одну строку своего решения.";
+      }
+    }
     if(t.type==="counterexample"&&result.details){
       var d=result.details[0];
       if(result.ok&&result.certified&&fmt(d.left)===fmt(d.right))message="Контрпример найден. При округлении разница не видна, но равенство нарушается. "+t.explanation;
@@ -8698,6 +8952,28 @@ window.OGE_MISTAKES = {
   root.addEventListener("click",function(e){
     var b=e.target.closest("button[data-action]");if(!b)return;var action=b.dataset.action,t=task(),s=t?ts(t):null,i=Number(b.dataset.index);
     if(action==="check"){check();return;}
+    if(action.startsWith("sub-")&&t){
+      var guide=substitution(t);if(!guide)return;
+      if(action==="sub-minus"){
+        var field=root.querySelector("#skill-answer");
+        field.value=/^[−–-]/.test(field.value)?field.value.slice(1):"−"+field.value;
+        field.dispatchEvent(new Event("input",{bubbles:true}));
+        field.focus();return;
+      }
+      if(action==="sub-independent"){
+        if(!hasCheckedAnswer(t,s))return;
+        var source=run()&&run().followUpFor||t.id;
+        openVariant("func-substitution",null,source,true);
+        run().followUpFor=source;
+        state.feedback=null;render();return;
+      }
+      guide.move(s,action.slice(4));
+      state.feedback=null;
+      render();
+      var panel=root.querySelector(".sub-steps,.sub-coordinates");
+      if(panel&&!panel.contains(document.activeElement))panel.focus({preventScroll:true});
+      return;
+    }
     if(action==="check-format"){checkExamFormat();return;}
     if(action==="route"){openRoute(b.dataset.route,b.dataset.fresh==="true");state.feedback=null;render();return;}
     if(action==="open-task"||action==="variant"){
@@ -8747,8 +9023,18 @@ window.OGE_MISTAKES = {
       if(!run()&&state.mode==="creative" && index()+1>=list().length)state.mode="quick";else setIndex(index()+1);
     }
     if(!s){state.feedback=null;render();return;}
-    if(action==="hint"){s.hint=!s.hint;if(s.hint)noteHelp(t,false);}
-    if(action==="solution"){s.revealed=!s.revealed;if(s.revealed)noteHelp(t,true);}
+    if(action==="hint"){
+      s.hint=!s.hint;
+      if(s.hint){
+        noteHelp(t,false);
+        var guided=substitution(t);
+        if(guided){
+          if(!s.subStep)guided.begin(s);
+          s.revealed=false;
+        }
+      }
+    }
+    if(action==="solution"){s.revealed=!s.revealed;if(s.revealed){noteHelp(t,true);if(substitution(t))s.hint=false;}}
     if(["option","probe","model","up","down","sign","cancel","partition","ball"].indexOf(action)>=0){s.examFeedback=null;s.formatSucceeded=false;}
     if(action==="option"){
       if(t.type==="choice")s.selected=[i];

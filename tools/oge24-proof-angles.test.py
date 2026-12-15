@@ -3,7 +3,7 @@ import subprocess
 import unittest
 from oge_video_models_book_context import (
     ROOT, PROOF_ANGLES, UPDATES, restore_display_fragments,
-    without_download_controls, sha,
+    without_download_controls, restore_independent_lesson, sha,
 )
 
 
@@ -17,7 +17,13 @@ class ProofAngles(unittest.TestCase):
         fixture = (ROOT / 'tools/fixtures/oge24-proof-angles-display.json').read_bytes()
         self.assertEqual(sha(fixture), 'a205d3e43d498e075bfacd3e2317f62db05f548505b05b29356349794ca34a08')
         original = subprocess.check_output(['git', 'show', source + ':' + name], cwd=ROOT)
-        current = without_download_controls(name, (ROOT / name).read_bytes())
+        live = (ROOT / name).read_bytes()
+        prior = restore_independent_lesson(name, live)
+        self.assertNotEqual(prior, live)
+        current = without_download_controls(name, prior)
+        changed = live.replace(b'ST.placed=ST.order.length;', b'ST.placed=ST.order.length+1;', 1)
+        self.assertNotEqual(changed, live)
+        self.assertEqual(restore_independent_lesson(name, changed), changed)
 
         def restore(raw):
             return restore_display_fragments(name, raw, PROOF_ANGLES)

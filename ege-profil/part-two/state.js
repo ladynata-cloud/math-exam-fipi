@@ -113,8 +113,9 @@ function create(storage,options={}){
   if(kind==='final'&&saveFinalDraft){
    if(openFinal){
     const previous=v.attempts.at(-1);
-    if(correct&&previous?.kind==='final'&&previous.correct&&previous.answers.length===1&&previous.answers[0]===answers[0])return;
+    if(correct&&previous?.kind==='final'&&previous.correct&&previous.answers.length===answers.length&&answers.every((value,i)=>value===previous.answers[i]))return;
     v.drafts.openFinal=answers[0];
+    if(answers.length>1){if(!v.drafts.final.length)v.drafts.final.push('');v.drafts.final[1]=answers[1];}
    }else v.drafts.final=answers;
   }
   recordAttempt(v,{kind,answers,correct,mode,independentEligible});
@@ -210,9 +211,141 @@ function normalizeAnswerSet(value,rootList){
   }
   return joined;
 }
+// A whole set is an independent projection. Do not alter the ordered keys,
+// worked tasks or accepted answers of the guided and short-plan forms.
+function independentSet(task) {
+ if(!/^(?:p16-|param-)/.test(task.id))return null;
+ const family=task.id.replace(/-\d+$/,'');
+ const parameter=family.startsWith('param-');
+ const variable=parameter?'a':'x';
+ const [first,middle,last]=task.final.map(f=>f.answers[0]);
+ let answer,feedback,extra;
+ const onePoint=n=>'{'+n+'}';
+ const ray=(sign,n)=>sign==='<'?'(-∞;'+n+')':(sign==='>'?'(':'[')+n+';+∞)';
+ switch(family){
+  case 'p16-repeated-root':
+   answer='(-∞;'+first+'] ∪ '+onePoint(middle)+' ∪ ('+last+';+∞)';
+   feedback='Проверьте каждую отмеченную точку подстановкой, а знак между ними — на пробном числе.';break;
+  case 'p16-exponential-interval':
+   answer='['+first+';'+middle+']';
+   feedback='Проверьте направление перехода от степени к показателю и подставьте обе границы в исходное неравенство.';break;
+  case 'p16-fixed-log':
+  case 'p16-variable-base':
+  case 'p16-radical-inequality':
+   answer=middle===undefined?'∅':ray(first,middle);
+   feedback=family==='p16-radical-inequality'?'Проверьте знак правой части до возведения в квадрат и допустимость каждой границы.':
+    'Проверьте ограничения на основание и аргумент логарифма. При каком основании меняется знак неравенства?';break;
+  case 'p16-cancelled-hole':
+   if(!task.independentFinal)return null;
+   answer=task.independentFinal.answers[0];feedback=task.independentFinal.feedback;break;
+  case 'param-linear':
+  case 'param-hole':
+   answer='('+first+';'+middle+') ∪ ('+middle+';+∞)';
+   feedback=family==='param-linear'?'Проверьте, когда коэффициент при x равен нулю. В остальных случаях проверьте знак корня.':
+    'Проверьте две вещи. Положителен ли найденный x? Определена ли при нём исходная дробь?';break;
+  case 'param-positive-roots':
+   answer=ray('>',first);
+   feedback='Проверьте одновременно число различных корней, их сумму и произведение.';break;
+  case 'param-modules':
+   answer=task.final[0].answers.find(v=>v.startsWith('('));extra=task.final[1];
+   feedback='Рассмотрите три части числовой прямой по знакам выражений внутри модулей. Посчитайте различные корни.';break;
+  case 'param-tangent':
+   answer='{'+first+';'+middle+'}';
+   feedback='Выразите одну переменную через другую. Когда полученное уравнение имеет ровно один корень?';break;
+  case 'param-system':
+   answer=onePoint(first);extra=task.final[1];
+   feedback='Сравните количество точек, которое дают разные значения модуля x, включая ноль.';break;
+  default:return null;
+ }
+ const prompt=extra?task.prompt:task.prompt.split(/(?<=[.?])\s/)[0];
+ const field={
+  answerFormat:'complete-set',variable,prompt,
+  label:parameter?'Все подходящие значения a':'Множество решений',
+  answers:[answer],feedback,
+  format:'Введите всё множество. Примеры записи — [2; 8), {3; 6} или '+variable+' > 9. Для объединения используйте ∪ или «или», для бесконечности — ∞ или inf. Если решений нет, введите «нет».'
+ };
+ return extra?[field,extra]:[field];
+}
+// Convert a relation into interval notation before using exact rational
+// endpoints. A readable wrong set counts as an attempt. Bad syntax does not.
+function relationSpans(term,variable){
+ const parts=term.split(/(>=|<=|!=|[=<>])/).map(p=>p.trim());
+ const reverse={'>':'<','<':'>','>=':'<=','<=':'>=','=':'=','!=':'!='};
+ if(parts.length===3){
+  const left=parts[0]===variable;
+  if(!left&&parts[2]!==variable)return null;
+  const s=left?parts[1]:reverse[parts[1]];
+  let n=left?parts[2]:parts[0];
+  while(n.startsWith('(')&&n.endsWith(')'))n=n.slice(1,-1).trim();
+  if(!parseEndpoint(n,false))return null;
+  return {'>':'('+n+';∞)','>=':'['+n+';∞)','<':'(-∞;'+n+')','<=':'(-∞;'+n+']',
+   '=':'{'+n+'}','!=':'(-∞;'+n+')∪('+n+';∞)'}[s];
+ }
+ if(parts.length!==5||parts[2]!==variable)return null;
+ let [a,l,,r,b]=parts;
+ if(!parseEndpoint(a,false)||!parseEndpoint(b,false))return null;
+ if(l.startsWith('>'))[a,l,r,b]=[b,reverse[r],reverse[l],a];
+ if(!l.startsWith('<')||!r.startsWith('<'))return null;
+ return (l==='<'?'(':'[')+a+';'+b+(r==='<'?')':']');
+}
+function completeSet(input,variable){
+ let source=String(input??'').trim().toLowerCase();
+ if(!source||source.length>500)return null;
+ source=source.replace(/[−–]/g,'-').replace(/а/g,'a').replace(/х/g,'x')
+  .replace(/бесконечность/g,'∞').replace(/\s+,(?=\s*[ax])/g,',')
+  .replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≠/g,'!=')
+  .replace(new RegExp('^'+variable+'\\s*∈\\s*'),'').trim();
+ if(brokenNumber(source))return null;
+ if(/^(?:нет(?: решений| корней)?|пустое множество|∅|\{\s*\})$/.test(source))return [];
+ if(/^(?:ℝ|r)$/.test(source))return normalizeAnswerSet('(-∞;∞)',false);
+ const terms=source.split(/∪|или|\\cup|\bu\b/u);
+ const tokens=[];
+ for(let term of terms){
+  term=term.trim();
+  if(!term)return null;
+  const pair=new RegExp('^(?:'+variable+'\\s*=\\s*)?±\\s*(.+)$').exec(term);
+  if(pair){
+   if(!/^\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?$/.test(pair[1]))return null;
+   tokens.push('{-'+pair[1]+';'+pair[1]+'}');continue;
+  }
+  // One explicit hole may be written as a > c, a ≠ d or (c;∞) ∖ {d}.
+  const exclude=new RegExp('^(.*?)(?:(?:,|\\s+и\\s+|;)\\s*'+variable+'\\s*!=\\s*([^;]+)|[∖\\\\]\\s*\\{([^}]+)\\})$').exec(term);
+  if(exclude)term=exclude[1].trim();
+  let token;
+  if(/[<>=!]/.test(term))token=relationSpans(term,variable);
+  else if(/^[({\[]/.test(term))token=term;
+  else token='{'+term+'}';
+  if(!token)return null;
+  if(exclude){
+   const hole=exclude[2]??exclude[3],point=parseEndpoint(hole,false);
+   const spans=normalizeAnswerSet(token,false);
+   if(!point||!spans||spans.length!==1)return null;
+   const [span]=spans,lo=compare(span.lo,point),hi=compare(span.hi,point);
+   if(lo<=0&&hi>=0){
+    const cut=/^([[(])([^;]+);([^;]+)([)\]])$/.exec(token);
+    if(lo===0&&hi===0)token='(0;0)';
+    else if(!cut)return null;
+    else token=[lo<0?cut[1]+cut[2]+';'+hole+')':'',hi>0?'('+hole+';'+cut[3]+cut[4]:''].filter(Boolean).join('∪');
+   }
+  }
+  tokens.push(token);
+ }
+ return normalizeAnswerSet(tokens.join('∪'),false);
+}
+// Preserve targeted graph help even when both conditions share one field.
+function holeMistakes(task,answer){
+ const ranges=completeSet(answer,'a');
+ if(!ranges?.length)return [1,2];
+ const [lower,hole]=task.final.map(field=>parseEndpoint(String(field.answers[0]),false));
+ const [first,second]=ranges;
+ const lowerOK=compare(first.lo,lower)===0&&!first.left;
+ const holeOK=ranges.length===2&&compare(first.hi,hole)===0&&compare(second.lo,hole)===0&&
+  !first.right&&!second.left&&second.hi===Infinity;
+ return [lowerOK,holeOK].flatMap((ok,i)=>ok?[]:[i+1]);
+}
 function openAnswer(field,input){
  const rootList=field.excluded!==undefined;
- const normalize=value=>normalizeAnswerSet(value,rootList);
+ const normalize=value=>field.answerFormat==='complete-set'?completeSet(value,field.variable):normalizeAnswerSet(value,rootList);
  const actual=normalize(input);
  if(!actual)return {recognized:false,correct:false};
  const correct=field.answers.some(answer=>{
@@ -278,6 +411,7 @@ function recognize(field,input,checker){
   case 'parameter-set':recognized=!brokenNumber(source)&&(parameterRay(source)!==null||set('a'));break;
   case 'solution-set':recognized=set('x');break;
   case 'root-set':recognized=normalizeAnswerSet(source,true)!==null;break;
+  case 'complete-set':recognized=completeSet(source,field.variable)!==null;break;
   case 'interval-set':recognized=normalizeAnswerSet(source,false)!==null;break;
  }
  return {recognized,format:field.format||answerFormats[type]||'Проверьте формат, указанный у поля.'};
@@ -289,5 +423,5 @@ function summary(storage,lessons){
  }
  return result;
 }
-const api={create,valid,matches,openAnswer,recognize,canonical,summary,normalizedProof,currentProofChecks,equationDraft,equationCheck,updateEquationDraft,PREFIX};root.ProfilePartTwoState=api;if(typeof module!=='undefined')module.exports=api;
+const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize,canonical,summary,normalizedProof,currentProofChecks,equationDraft,equationCheck,updateEquationDraft,PREFIX};root.ProfilePartTwoState=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

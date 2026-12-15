@@ -342,6 +342,10 @@
       .tasks { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
       .btn { width: 100%; }
     }
+    .btn:disabled{opacity:.55;cursor:default}
+    .copy-fallback{width:100%;font-size:16px}
+    .copy-fallback textarea{display:block;width:100%;font:inherit;min-height:110px}
+    @media(max-width:620px){.topbar{position:static}.hero-main,.topic-head{min-width:0;overflow-wrap:anywhere}.chip{flex:none;max-width:100%;white-space:normal}}
   </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -370,7 +374,7 @@
         <div class="hero-actions">
           <button class="btn primary" id="randomTask" type="button">Случайная задача</button>
           <a class="btn green" href="./ege-profile-task3-stereometry-catalog.pdf" download>Скачать PDF</a>
-          <button class="btn green" id="copyVisible" type="button">Скопировать список</button>
+          <button class="btn green" id="copyVisible" type="button" aria-live="polite">Скопировать список</button>
           <a class="btn" href="https://ege.fipi.ru/bank/index.php?proj=AC437B34557F88EA4115D2F374B0A07B" target="_blank" rel="noopener">Банк ФИПИ</a>
         </div>
       </div>
@@ -389,7 +393,7 @@
         <a class="btn" href="https://math-ege.sdamgia.ru/test?theme=192" target="_blank" rel="noopener">Открыть тему</a>
       </div>
       <div class="chips" id="chips" aria-label="Подтипы стереометрии"></div>
-      <div class="status-line" id="statusLine"></div>
+      <div class="status-line" id="statusLine" role="status"></div>
     </section>
 
     <section class="catalog" id="catalog" aria-live="polite"></section>
@@ -818,6 +822,7 @@
       btn.className = 'chip' + (activeTheme === value ? ' is-active' : '');
       btn.type = 'button';
       btn.dataset.theme = value;
+      btn.setAttribute('aria-pressed', String(activeTheme === value));
       btn.textContent = count === null ? label : label + ' · ' + count;
       btn.addEventListener('click', () => {
         activeTheme = value;
@@ -850,6 +855,8 @@
       const q = searchEl.value.trim();
       const visible = getVisible();
       const visibleCount = visible.reduce((sum, theme) => sum + theme.ids.length, 0);
+      randomBtn.disabled = copyBtn.disabled = !visibleCount;
+      document.getElementById('copyFallback')?.remove();
       statusLine.textContent = 'Показано: ' + visibleCount + ' из ' + allTasks.length + ' задач';
       if (!visible.length) {
         catalogEl.innerHTML = '<div class="empty">По этому запросу задач не найдено.</div>';
@@ -896,20 +903,27 @@
     });
     randomBtn.addEventListener('click', () => {
       const visibleTasks = getVisible().flatMap(theme => theme.ids.map(id => 'https://math-ege.sdamgia.ru/problem?id=' + id));
-      const pool = visibleTasks.length ? visibleTasks : allTasks.map(task => task.url);
-      const url = pool[Math.floor(Math.random() * pool.length)];
-      window.open(url, '_blank', 'noopener');
+      if (visibleTasks.length) window.open(visibleTasks[Math.floor(Math.random() * visibleTasks.length)], '_blank', 'noopener');
     });
     copyBtn.addEventListener('click', async () => {
       const rows = getVisible().flatMap(theme => theme.ids.map(id => theme.title + ' — № ' + id + ' — https://math-ege.sdamgia.ru/problem?id=' + id));
+      document.getElementById('copyFallback')?.remove();
       try {
-        await navigator.clipboard.writeText(rows.join('
-'));
+        await navigator.clipboard.writeText(rows.join('\n'));
         copyBtn.textContent = 'Список скопирован';
         setTimeout(() => copyBtn.textContent = 'Скопировать список', 1800);
       } catch (e) {
-        copyBtn.textContent = 'Не удалось скопировать';
-        setTimeout(() => copyBtn.textContent = 'Скопировать список', 1800);
+        const label = document.createElement('label');
+        label.id = 'copyFallback';
+        label.className = 'copy-fallback';
+        label.textContent = 'Браузер не дал скопировать список. Скопируй выделенный текст вручную.';
+        const field = document.createElement('textarea');
+        field.readOnly = true;
+        field.value = rows.join('\n');
+        label.append(field);
+        copyBtn.parentElement.append(label);
+        field.focus();
+        field.select();
       }
     });
     render();

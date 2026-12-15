@@ -213,6 +213,42 @@ header nav>a.btn{min-height:44px;display:inline-flex;align-items:center}
 #completionAction .primary{background:var(--green);color:white;white-space:normal;text-align:left}
 #completionAction .primary:hover{background:#12523f}
 
+/* Method, experiment and written step within existing school lessons. */
+.foundation-route h2{overflow-wrap:anywhere}
+.decide,.study-lab{padding:clamp(12px,2vw,22px);border-radius:18px;background:#f0f6f1;margin:1rem 0;overflow-wrap:anywhere}
+.decide h2,.study-lab p:first-child{margin-top:0}
+.decide button,.study-lab button{min-height:46px;white-space:normal;max-width:100%;text-align:left}
+.decide button[aria-pressed=true],.study-lab button[aria-pressed=true]{background:#155740;color:white;box-shadow:inset 0 0 0 2px #103e31}
+.decide button[aria-pressed=true]::before,.study-lab button[aria-pressed=true]::before{content:"●  "}
+.study-observation,.try-work,.try-column{background:white;border-radius:12px;padding:.65rem;margin:.7rem 0;overflow-wrap:anywhere}
+.try-work,.try-column{font-size:clamp(1.14rem,2.6vw,1.5rem);font-weight:650;line-height:1.5;font-variant-numeric:tabular-nums}
+.try-column{font-family:monospace;text-align:right;width:max-content;max-width:100%;margin:auto;border-bottom:2px solid var(--green)}
+.study-strip{display:flex;min-height:36px;margin:.5rem 0;border:1px solid var(--green)}
+.study-strip span{flex:1;border-inline-end:1px solid var(--green)}
+.study-strip .filled{background:repeating-linear-gradient(45deg,#17674e 0 5px,#438a76 5px 8px)}
+.study-axis{position:relative;margin:2.3rem 0;height:3px;background:var(--green)}
+.study-axis>*{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:1.3rem}
+.study-axis span{top:1.1rem;font-size:1rem}.study-axis strong{color:#963b0c}
+.study-axis i{height:5px;transform:translateY(-50%);background:#963b0c}
+.study-past,.study-frame{margin:.7rem 0}
+.study-past summary,.study-frame summary,.decide+button+details summary{padding:12px 0;cursor:pointer;color:#155740;font-weight:650}
+header.study-head{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding-block:.55rem}
+.study-head details[open]{flex-basis:100%}
+.study-head summary,.study-themes summary{cursor:pointer;padding:.6rem .25rem;font-size:1rem;color:#185b43}
+.study-head nav{margin-block:.5rem}
+.study-stages{position:relative}
+@media(max-width:620px){
+ body:has(.study-head) #main{padding-block:12px}
+ body:has(.study-head) #main>.eyebrow{display:none}
+ body:has(.study-head) #main>h1{font-size:1.35rem;line-height:1.2;margin:.55rem 0 0}
+ body:has(.study-head) #lesson .task{margin-top:0;font-size:1.23rem}
+ body:has(.study-head) .decide h2{font-size:1.21rem;line-height:1.3;margin-bottom:.5rem}
+ body:has(.study-head) .decide p{margin-block:.5rem}
+ body:has(.study-head) .decide .actions{margin-block:.4rem}
+ .stage-nav.study-stages{display:flex;flex-wrap:nowrap;overflow:auto;margin:.1rem 0 .75rem;gap:6px}
+ .stage-nav.study-stages button{white-space:nowrap;min-height:44px;flex:none}
+}
+
 </style><style data-inline-source="/ege-baza/path/geometry-journey.css">
 /* Scoped presentation for the existing grade-7 geometry model. */
 .geometry-active-host{--journey-green:#246954;--journey-border:#d3dfd2;--journey-soft:#f4f8ee}
@@ -317,8 +353,19 @@ header nav>a.btn{min-height:44px;display:inline-flex;align-items:center}
 
 <link rel="canonical" href="https://mathexam.space/ege-baza/path/">
 <meta name="description" content="Задания базового ЕГЭ по математике с подсказками и самостоятельной проверкой.">
+<style>
+header nav[aria-label="Учебная навигация"]{width:100%;align-items:center;flex-wrap:wrap}
+header .reader-parent{display:inline-flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-right:auto}
+header .reader-parent>a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-underline-offset:3px}
+@media(max-width:630px){header .reader-parent{width:100%;justify-content:space-between}header nav>a.course-catalog{flex:1}}
+header nav>a.course-catalog{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;line-height:1.24;background:#17674e;border-color:#17674e;color:white}
+header nav>a.course-catalog:hover{background:#10523e;color:white}
+header .course-catalog svg{display:inline;width:13px;height:13px;background:none;border-radius:0;vertical-align:-1px}
+header .course-catalog small{font-size:13px;font-weight:400}
+@media(max-width:480px){header nav:has(.course-catalog){width:100%;align-items:center}header nav>a.course-catalog{flex:1;min-width:0}header .course-catalog small{font-size:12px}}
+</style>
 </head><body>
-<header><strong><a class="path-home" href="/" aria-label="Главная MathExam">MathExam</a> · ЕГЭ 2027 база</strong><nav aria-label="Учебная навигация"><a class="btn" href="../index.html">← Курс ЕГЭ база</a><a class="btn" href="#map">Темы 1–21</a><details class="path-extra-nav"><summary>Ещё</summary><div><a class="btn" href="#foundation">Дроби → проценты → пропорции</a><a class="btn" href="#diagnostic">Определить пробелы</a><a class="btn" href="#exam">Пробная работа</a><a class="btn" href="#report">Мой отчёт</a><a class="btn" href="../../trainers/trainer-board.html?trainer=%2Fege-baza%2Fpath%2Findex.html%23map">Открыть на доске</a></div></details></nav></header><div id="storage" class="notice" hidden role="status"></div><main id="main" tabindex="-1"></main><footer><label><input id="reduceMotion" type="checkbox"> Без анимации</label><p>Авторские учебные задачи. Ориентир — проект демоверсии базового ЕГЭ 2027, проверен 02.10.2026. Это не полная выгрузка банка ФИПИ и не обещание полного покрытия всех подтипов. <a href="../sources/index.html">Источники и границы покрытия</a>.</p><p>Результаты сохраняются в этом браузере. Экспорт позволяет передать их преподавателю; автоматической синхронизации группы здесь нет.</p></footer><script data-inline-source="/ege-baza/path/data.js">
+<header><nav aria-label="Учебная навигация"><span class="reader-parent"><strong><a class="path-home" href="/" aria-label="Главная MathExam">MathExam</a></strong><a href="../index.html">← Курс ЕГЭ база</a></span><a class="btn course-catalog" href="/ege-baza/#map" target="_blank" rel="noopener" aria-label="Каталог курса ЕГЭ база, задания с 1 по 21. Откроется в новой вкладке."><b>Каталог курса · №1–21 <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H2v11h11V8M7 9l7-7M8 2h6v6"/></svg></b><small>Задача останется в этой вкладке</small></a><details class="path-extra-nav"><summary>Ещё</summary><div><a class="btn" href="#map">Поиск по темам</a><a class="btn" href="#foundation">Дроби → проценты → пропорции</a><a class="btn" href="#diagnostic">Определить пробелы</a><a class="btn" href="#exam">Пробная работа</a><a class="btn" href="#report">Мой отчёт</a><a class="btn" href="../../trainers/trainer-board.html?trainer=%2Fege-baza%2Fpath%2Findex.html%23map">Открыть на доске</a></div></details></nav></header><div id="storage" class="notice" hidden role="status"></div><main id="main" tabindex="-1"></main><footer><label><input id="reduceMotion" type="checkbox"> Без анимации</label><p>Авторские учебные задачи. Ориентир — проект демоверсии базового ЕГЭ 2027, проверен 02.10.2026. Это не полная выгрузка банка ФИПИ и не обещание полного покрытия всех подтипов. <a href="../sources/index.html">Источники и границы покрытия</a>.</p><p>Результаты сохраняются в этом браузере. Экспорт позволяет передать их преподавателю; автоматической синхронизации группы здесь нет.</p></footer><script data-inline-source="/ege-baza/path/data.js">
 (function(root){'use strict';
 const F=n=>Number.isInteger(n)?String(n):String(+n.toFixed(6)).replace('.',','),S=(q,a,why)=>({q,a,why});
 const russianCounts=new Intl.PluralRules('ru');
@@ -331,7 +378,7 @@ const meta=[
 ['units',2,'Величины в реальном мире','Сначала назови величину: длина, площадь, объём или масса. У единиц площади и объёма другой коэффициент перевода, чем у длины.','units'],
 ['data',3,'Читать таблицу и диаграмму','Определи, что показывает одна отметка шкалы. Сравнивай одинаковые величины и считай только указанный промежуток.','add'],
 ['formulas',4,'Подстановка в формулу','Сначала приведи данные к единицам формулы. Возведи в степень всё указанное выражение, затем выполни умножение и деление.','order'],
-['probability',5,'Доля подходящих исходов','Если исходы равновозможны, вероятность — число подходящих исходов, делённое на число всех исходов. Для противоположного события вычти вероятность из 1.','fraction'],
+['probability',5,'Доля подходящих исходов','Если исходы равновозможны, вероятность — число подходящих исходов, делённое на число всех исходов. Если белых шаров в k раз больше, чем зелёных, прими зелёные за одну часть. Тогда всего k + 1 частей, а вероятность вынуть зелёный шар равна 1/(k + 1). Для противоположного события вычти вероятность из 1.','fraction'],
 ['choice',6,'Цена с доставкой и ограничениями','Сначала исключи неподходящие варианты. Затем для каждого оставшегося посчитай полные расходы. Минимальная цена одной вещи не всегда означает минимальный итог.','percent'],
 ['graphs',7,'Наклон, изменение и производная','Высота точки показывает значение функции. Наклон касательной показывает скорость изменения. Положительный наклон — рост, отрицательный — убывание. Горизонтальная касательная имеет нулевой наклон.','signs'],
 ['logic',8,'Все, некоторые, ни один','Из утверждения «все A являются B» нельзя заключить, что все B являются A. Чтобы опровергнуть «все», достаточно одного контрпримера.','logic'],
@@ -383,7 +430,53 @@ function roundPractice(seed=1){
  const quotient=remainder===0?answer:answer-1;
  return notebookTask(seed,quotient*pack+remainder,pack);
 }
-function task(id,seed=1){let k=2+(seed%7),j=seed%3,t={id,seed,pos:meta.find(x=>x.id===id)?.pos,steps:[],model:{kind:id,k},answer:0};const set=(q,a,steps,model)=>Object.assign(t,{q,answer:a,steps,model:model||t.model});
+// Keep the original generator for old drafts and completed reports. New
+// lessons vary the answer as well as the numbers in the question.
+function task(id,seed=1){
+ const n=Math.abs(Math.trunc(seed));
+ const make=(q,answer,steps,params,model={kind:id,k:2+n%7})=>({id,seed,pos:id==='probability'?5:20,q,answer,steps,params,model});
+ if(id==='probability'){
+  if(n%4<2){
+   const ratio=[3,4,7,9,19][Math.floor(n/4)%5],major=n%2===1;
+   const color=major?'белый':'зелёный',parts=major?ratio:1;
+   const factor=counted(ratio,'раз','раза','раз');
+   return make(`В мешке только белые и зелёные шары. Белых в ${factor} больше, чем зелёных. Наугад вынимают один шар. Какова вероятность вынуть ${color} шар?`,
+    parts/(ratio+1),[
+     S('Если зелёные шары составляют одну часть, сколько частей составляют все шары?',ratio+1,`Всего частей — ${ratio} + 1. В знаменателе нужно учесть шары обоих цветов.`),
+     S(`Какова вероятность вынуть ${color} шар?`,parts/(ratio+1),`Делим число подходящих частей (${parts}) на общее число частей (${ratio+1}).`)
+    ],{ratio,major});
+  }
+  const total=20*(1+n%7),bad=(total/20)*(2+Math.floor(n/4)%7),fault=n%2===1;
+  const goal=fault?bad:total-bad,which=fault?'бракованную':'исправную';
+  return make(`В коробке ${total} деталей. Из них бракованных — ${bad}. Наугад выбирают деталь. Какова вероятность выбрать ${which} деталь?`,
+   goal/total,[
+    S('Сколько деталей исправны?',total-bad,`Вычитаем число бракованных деталей из общего числа деталей.`),
+    S(`Какова вероятность выбрать ${which} деталь?`,goal/total,`Делим число ${fault?'бракованных':'исправных'} деталей на общее число деталей.`)
+   ],{total,bad,fault});
+ }
+ if(id==='motion'){
+  const v=30+5*(n%9),speed=[v,v+20,v+45],times=[[1,2,1],[2,1,2],[1,1,2],[2,2,1],[1,3,1]][Math.floor(n/9)%5];
+  const dist=speed.map((s,i)=>s*times[i]),length=dist.reduce((a,b)=>a+b),hours=times.reduce((a,b)=>a+b);
+  return make(`Первые ${dist[0]} км ехали со скоростью ${speed[0]} км/ч, следующие ${dist[1]} км — ${speed[1]} км/ч, затем ${dist[2]} км — ${speed[2]} км/ч. Остановок не было. Найдите среднюю скорость в км/ч.`,
+   length/hours,[
+    ...times.map((h,i)=>S(`Время ${['первого','второго','третьего'][i]} участка, ч?`,h,`Раздели путь ${dist[i]} км на скорость ${speed[i]} км/ч.`)),
+    S('Чему равен весь путь в километрах?',length,'Сложи расстояния трёх участков.'),
+    S('Чему равна средняя скорость в км/ч?',length/hours,`Время в пути составляет (${times.join(' + ')}) ч. Раздели весь путь на это время.`)
+   ],{dist,speed},{kind:'journey',dist,speed});
+ }
+ if(id==='mixtures'){
+  const [parts,added]=[[2,1],[1,1],[3,1],[1,2]][Math.floor(n/7)%4],unit=2+n%7;
+  const mass=parts*unit,water=added*unit,rate=(parts+added)*(3+n%7),salt=mass*rate/100;
+  return make(`В ${mass} кг раствора содержится ${rate}% соли. Добавили ${water} кг воды. Сколько процентов соли содержится в новом растворе?`,
+   parts*(3+n%7),[
+    S('Какова масса соли в килограммах?',salt,`Умножь ${mass} на ${rate} и раздели на 100.`),
+    S('Какова новая масса раствора в килограммах?',mass+water,'Сложи исходную массу раствора и массу воды.'),
+    S('Какова новая концентрация в процентах?',parts*(3+n%7),'Массу соли раздели на новую массу раствора и умножь на 100.')
+   ],{mass,water,rate});
+ }
+ return originalTask(id,seed);
+}
+function originalTask(id,seed=1){let k=2+(seed%7),j=seed%3,t={id,seed,pos:meta.find(x=>x.id===id)?.pos,steps:[],model:{kind:id,k},answer:0};const set=(q,a,steps,model)=>Object.assign(t,{q,answer:a,steps,model:model||t.model});
 switch(id){
 case 'round':return notebookTask(seed,k*9+4,9);
 case 'units':set(`${k} л воды перелили в сосуд. Какой объём в см³ занимает вода?`,k*1000,[S('Сколько сантиметров в 1 дм?',10,'Литр — кубический дециметр.'),S('Сколько см³ в 1 дм³?',1000,'10·10·10, потому что измерений три.'),S('Каков весь объём?',k*1000,'Умножь количество литров на 1000.')]);break;
@@ -436,7 +529,7 @@ function answerText(item){
  }
  return String(value).replace('.',',');
 }
-const api={meta,task,parse,correct,digits22,F,answerText,counted,roundPractice};root.PathData=api;if(typeof module!=='undefined')module.exports=api;
+const api={meta,task,originalTask,parse,correct,digits22,F,answerText,counted,roundPractice};root.PathData=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
 
 </script><script data-inline-source="/ege-baza/path/practice.js">
@@ -448,6 +541,21 @@ const factories={},catalog=[];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const fraction=(a,b)=>{const g=gcd(a,b);return b/g===1?String(a/g):`${a/g}/${b/g}`;};
 const rotate=(a,s)=>a.slice(s%a.length).concat(a.slice(0,s%a.length));
+// A reproducible Fisher–Yates permutation with a distinct stream per
+// matching family. Adjacent exam slots must not share a cyclic answer key.
+function matchingOrder(seed,stream,original){
+ if(original)return rotate([0,1,2,3],seed);
+ let state=seed^stream;
+ const order=[0,1,2,3];
+ for(let i=3;i>0;i--){
+  state=(state+0x9e3779b9)|0;
+  let x=Math.imul(state^(state>>>16),0x21f0aaad);
+  x=Math.imul(x^(x>>>15),0x735a2d97);
+  const j=((x^(x>>>15))>>>0)%(i+1);
+  [order[i],order[j]]=[order[j],order[i]];
+ }
+ return order;
+}
 function add(id,pos,title,idea,gap,page,make){const m={id:'practice-'+id,pos,title,idea,gap,sourcePage:page,expanded:true};catalog.push(m);factories[m.id]=make;}
 function make(q,answer,ss,ref,p,extra={}){return {q,answer,steps:ss,reference:ref,params:p,model:{kind:'plan'},...extra};}
 const table=(headers,rows)=>({kind:'table',headers,rows});
@@ -463,7 +571,7 @@ add('change',1,'Покупка и сдача','Стоимость равна ц�
 add('afford',1,'На сколько покупок хватит денег','Частично купить билет нельзя. При ограниченном бюджете оставляем целое число покупок.','division',4,k=>{let n=4+k%12,price=35+5*(k%7),money=n*price+price-5;return make(`Билет стоит ${price} рублей. Сколько билетов можно купить на ${money} рублей?`,n,steps(['Сколько стоят '+n+' билетов?',n*price,'Проверяем целое количество.'],['Сколько останется рублей?',money-n*price,'Остатка не хватает на следующий билет.'],['Сколько билетов можно купить?',n,'Округление вниз: нельзя потратить больше имеющейся суммы.']),'afford',{money,price});});
 add('transport',1,'Места для всех пассажиров','При подсчёте транспорта учитывай всех людей. Неполный последний автобус всё равно нужен.','division',4,k=>{let seats=18+2*(k%7),adults=3+k%4,children=seats*(2+k%5)-adults+1;return make(`Нужно перевезти ${children} детей и ${adults} взрослых. В автобусе ${seats} пассажирских мест. Какое наименьшее число автобусов потребуется?`,Math.ceil((children+adults)/seats),steps(['Всего пассажиров?',children+adults,'Взрослые тоже занимают места.'],['Наименьшее число автобусов?',Math.ceil((children+adults)/seats),'Если после деления остался хотя бы один пассажир, нужен ещё автобус.']),'transport',{seats,adults,children});});
 
-add('units-match',2,'Соотнести величину и единицу','Сначала оцени порядок величины, затем сравни единицы. Миллиметры и метры отличаются в тысячу раз.','units',5,k=>{let labels=['Толщина листа бумаги','Высота письменного стола','Длина железнодорожного вагона','Глубина океанской впадины'],values=['0,1 мм','75 см','24 м','11 км'],order=rotate([0,1,2,3],k),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Это малая доля миллиметра.','Высота стола меньше метра.','В вагоне помещается много рядов мест.','Здесь расстояние измеряется километрами.']).steps,'units-match',{order},{answerKind:'match',labels,choices});});
+add('units-match',2,'Соотнести величину и единицу','Сначала оцени порядок величины, затем сравни единицы. Миллиметры и метры отличаются в тысячу раз.','units',5,(k,original=false)=>{let labels=['Толщина листа бумаги','Высота письменного стола','Длина железнодорожного вагона','Глубина океанской впадины'],values=['0,1 мм','75 см','24 м','11 км'],order=matchingOrder(k,0x27d4eb2d,original),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Это малая доля миллиметра.','Высота стола меньше метра.','В вагоне помещается много рядов мест.','Здесь расстояние измеряется километрами.']).steps,'units-match',{order},{answerKind:'match',labels,choices});});
 add('time',2,'Часы, минуты и секунды','В одном часе 60 минут, а не 100. Десятичная часть часа — доля от 60 минут.','units',5,k=>{let h=1+k%4,m=5*(1+k%11);return make(`Фильм длится ${h} ч ${m} мин. Сколько всего минут длится фильм?`,60*h+m,steps(['Переведи часы в минуты.',60*h,'Каждый час содержит 60 минут.'],['Прибавь оставшиеся минуты.',60*h+m,'Складываем величины в одинаковых единицах.']),'time',{h,m});});
 add('area-units',2,'Перевод единиц площади','В 1 м² помещается 100·100 квадратных сантиметров. Для площади коэффициент длины нужно возвести в квадрат.','units',5,k=>{let a=2+k%19;return make(`Площадь листа равна ${F(a/10)} м². Сколько это квадратных сантиметров?`,a*1000,steps(['Сколько сантиметров в метре?',100,'Это перевод длины.'],['Сколько см² в 1 м²?',10000,'100 рядов по 100 квадратов.'],['Площадь листа в см²?',a*1000,'Умножь число квадратных метров на 10 000.']),'area-units',{a});});
 
@@ -622,8 +730,8 @@ add('log-equation',17,'Логарифмическое уравнение','Пе�
 add('exponential-equation',17,'Показательное уравнение','Для одного основания, положительного и не равного 1, равные степени имеют равные показатели.','equations',14,k=>{let a=2+k%4,b=1+k%7,p=b+2+k%5;return make(`Реши ${a}^(x+${b})=${a**p}.`,p-b,steps(['Показатель степени справа при основании '+a+'?',p,'Представь правую часть как степень того же основания.'],['Значение x?',p-b,'Приравняй показатели и вычти '+b+'.']),'exponential-equation',{a,b,p});});
 add('rational-equation',17,'Дробное уравнение и запрет нуля','Знаменатель не может равняться нулю. Проверка ограничения нужна до и после преобразования.','equations',14,k=>{let a=1+k%6,b=2+k%7,c=2+k%5,num=b*c;return make(`Реши ${num}/(x−${a})=${b}.`,a+c,steps(['Какое значение x запрещено?',a,'При нём знаменатель равен нулю.'],['Чему равен знаменатель?',c,'Числитель раздели на правую часть.'],['Корень уравнения?',a+c,'Прибавь '+a+'; полученный корень не равен запрещённому.']),'rational-equation',{a,b,num});});
 
-add('number-match',18,'Числа на оси: корни и логарифмы','Сравнивай корни с квадратами целых чисел, логарифмы — со степенями основания.','powers',15,k=>{let shift=k%3,values=[1.5+shift,Math.sqrt((3+shift)**2+1),4+shift,Math.log2(2**(5+shift)+1)],names=[F(1.5+shift),`√${(3+shift)**2+1}`,String(4+shift),`log_2(${2**(5+shift)+1})`],order=rotate([0,1,2,3],k),choices=order.map(i=>names[i]),answer=names.map(v=>choices.indexOf(v)+1).join('');return make('На оси точки А, Б, В, Г идут слева направо. Соотнеси каждую точку с числом. Запиши четыре цифры в порядке точек.',answer,seq('', ['А','Б','В','Г'],choices,answer,['Полтора с указанным сдвигом.','Корень чуть больше '+(3+shift)+'.','Это целое число.','Логарифм чуть больше '+(5+shift)+'.']).steps,'number-match',{values,order},{answerKind:'match',labels:['А','Б','В','Г'],choices,display:{kind:'numberline',values,names:['А','Б','В','Г']},model:{kind:'data-read'}});});
-add('inequality-match',18,'Сопоставить неравенства и промежутки','При умножении на отрицательное число знак меняется. Для дроби отмечай нули и запрещённые точки.','signs',15,k=>{let a=1+k%4,b=a+4,labels=[`А: x−${a}>0`,`Б: −2x>−${2*b}`,`В: (x−${a})(x−${b})<0`,`Г: (x−${a})/(x−${b})>0`],values=[`x>${a}`,`x<${b}`,`${a}<x<${b}`,`x<${a} или x>${b}`],order=rotate([0,1,2,3],k),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси неравенства с множествами решений. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Перенеси постоянное слагаемое.','При делении на −2 знак разворачивается.','Произведение отрицательно между различными корнями.','Дробь положительна снаружи корней; знаменатель не равен нулю.']).steps,'inequality-match',{a,b,order},{answerKind:'match',labels,choices,model:{kind:'interval-signs',a,b}});});
+add('number-match',18,'Числа на оси: корни и логарифмы','Сравнивай корни с квадратами целых чисел, логарифмы — со степенями основания.','powers',15,(k,original=false)=>{let shift=k%3,values=[1.5+shift,Math.sqrt((3+shift)**2+1),4+shift,Math.log2(2**(5+shift)+1)],names=[F(1.5+shift),`√${(3+shift)**2+1}`,String(4+shift),`log_2(${2**(5+shift)+1})`],order=matchingOrder(k,0x165667b1,original),choices=order.map(i=>names[i]),answer=names.map(v=>choices.indexOf(v)+1).join('');return make('На оси точки А, Б, В, Г идут слева направо. Соотнеси каждую точку с числом. Запиши четыре цифры в порядке точек.',answer,seq('', ['А','Б','В','Г'],choices,answer,['Полтора с указанным сдвигом.','Корень чуть больше '+(3+shift)+'.','Это целое число.','Логарифм чуть больше '+(5+shift)+'.']).steps,'number-match',{values,order},{answerKind:'match',labels:['А','Б','В','Г'],choices,display:{kind:'numberline',values,names:['А','Б','В','Г']},model:{kind:'data-read'}});});
+add('inequality-match',18,'Сопоставить неравенства и промежутки','При умножении на отрицательное число знак меняется. Для дроби отмечай нули и запрещённые точки.','signs',15,(k,original=false)=>{let a=1+k%4,b=a+4,labels=[`А: x−${a}>0`,`Б: −2x>−${2*b}`,`В: (x−${a})(x−${b})<0`,`Г: (x−${a})/(x−${b})>0`],values=[`x>${a}`,`x<${b}`,`${a}<x<${b}`,`x<${a} или x>${b}`],order=matchingOrder(k,0x85ebca77,original),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси неравенства с множествами решений. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Перенеси постоянное слагаемое.','При делении на −2 знак разворачивается.','Произведение отрицательно между различными корнями.','Дробь положительна снаружи корней; знаменатель не равен нулю.']).steps,'inequality-match',{a,b,order},{answerKind:'match',labels,choices,model:{kind:'interval-signs',a,b}});});
 
 add('digits-multiple',19,'Число по признакам делимости','Одновременно проверяй длину записи, разрешённые цифры, их различие и делимость. Подходящий ответ может быть не один.','divisibility',15,k=>{let divisor=k%2?45:15,solutions=[];for(let n=1000;n<10000;n++){let s=String(n);if(n%divisor===0&&new Set(s).size===4&&[...s].every(c=>+c%2===0))solutions.push(s);}return make(`Найди четырёхзначное число, кратное ${divisor}, все цифры которого различны и чётны. Укажи любое такое число.`,solutions[0],steps(['Последняя цифра?',0,'Кратность 5 требует 0 или 5; из них чётный только 0.'],['На какое число должна делиться сумма цифр?',divisor===45?9:3,'Применяем признак делимости на 9 или на 3.'],['Введи подходящее четырёхзначное число.',solutions[0],'Проверь все ограничения.']),'digits-multiple',{divisor},{answerKind:'solutions',solutions,model:{kind:'digit-work'}});});
 add('digits-product',19,'Делимость и произведение цифр','Разложи произведение на цифры. Затем переставь их так, чтобы выполнялись признаки делимости.','divisibility',15,k=>{let target=[10,24,40,64][k%4],solutions=[];for(let n=1000;n<10000;n++){let s=String(n);if(n%12===0&&[...s].reduce((a,c)=>a*+c,1)===target)solutions.push(s);}return make(`Найди четырёхзначное число, кратное 12, произведение цифр которого равно ${target}. Укажи любой подходящий ответ.`,solutions[0],steps(['На какое число, кроме 3, проверяем делимость?',4,'3 и 4 взаимно просты и дают произведение 12.'],['Введи найденное число.',solutions[0],'Сумма цифр кратна 3, последние две цифры образуют число, кратное 4; проверь произведение.']),'digits-product',{target},{answerKind:'solutions',solutions,model:{kind:'digit-work'}});});
@@ -769,10 +877,52 @@ catalog.at(-1).trainingOnly = true;
 
 D.meta.push(...catalog);
 D.F=F;
-D.task=function(id,seed=1){if(!factories[id])return oldTask(id,seed);let t=factories[id](Math.abs(Math.trunc(seed)));Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
+D.revisedFamily=id=>['probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
+D.replayTask=(id,seed,version)=>version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
+D.task=(id,seed=1)=>makePractice(id,seed,false);
+function makePractice(id,seed,original){
+ if(!factories[id])return (original?D.originalTask:oldTask)(id,seed);
+ let t=factories[id](Math.abs(Math.trunc(seed)),original);Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
  if(t.answerKind==='solutions'){const last=t.steps[t.steps.length-1];last.answerKind='solutions';last.solutions=t.solutions;}
- return t;};
-D.correct=function(t,value){let s=String(value??'').trim();if(t.answerKind==='solutions')return /^\d+$/.test(s)&&t.solutions.includes(s);if(t.answerKind==='match')return /^\d{4}$/.test(s)&&s===String(t.a??t.answer);if(t.answerKind==='multi')return /^\d+$/.test(s)&&new Set(s).size===s.length&&[...s].sort().join('')===[...String(t.a??t.answer)].sort().join('');if(typeof t.a==='string'){let x=D.parse(value),a=D.parse(t.a);return x!==null&&a!==null&&Math.abs(x-a)<1e-8*Math.max(1,Math.abs(a));}if(t.strict){const x=D.parse(value),a=t.a??t.answer;return x!==null&&Number.isFinite(a)&&Math.abs(x-a)<1e-8;}return oldCorrect(t,value);};
+ return t;
+}
+
+// New arithmetic assignments opt in. An archived assignment must still accept its saved answers.
+function rationalParts(input){
+ const s=String(input??'').trim().replaceAll('−','-').replaceAll(',','.');
+ if(!s || s.length>80)return null;
+ const mixed=s.match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(mixed){
+  const [,sign,w,n,d]=mixed;
+  if(BigInt(n)>=BigInt(d))return null;
+  return [(sign==='-'?-1n:1n)*(BigInt(w)*BigInt(d)+BigInt(n)),BigInt(d)];
+ }
+ const parts=s.split('/');
+ if(parts.length>2)return null;
+ function decimal(token){
+  token=token.trim();
+  if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(token))return null;
+  return [BigInt(token.replace('.','')),10n**BigInt(token.split('.')[1]?.length||0)];
+ }
+ const a=decimal(parts[0]),b=decimal(parts[1]??'1');
+ if(!a || !b || b[0]===0n)return null;
+ return [a[0]*b[1],a[1]*b[0]];
+}
+D.rationalParts=rationalParts;
+function exactMatch(item,value){
+ const a=rationalParts(item.a),b=rationalParts(value);
+ if(!a||!b||a[0]*b[1]!==a[1]*b[0])return false;
+ if(item.form==='decimal')return !String(value).includes('/');
+ if(item.form==='reduced'){
+  if(!/^[+−-]?\d+(?:\s*\/\s*\d+)?$/.test(String(value).trim()))return false;
+  let n=b[0]<0n?-b[0]:b[0],d=b[1];
+  while(d){[n,d]=[d,n%d];}
+  return n===1n;
+ }
+ return true;
+}
+
+D.correct=function(t,value){if(t.exactValue)return exactMatch(t,value);let s=String(value??'').trim();if(t.answerKind==='solutions')return /^\d+$/.test(s)&&t.solutions.includes(s);if(t.answerKind==='match')return /^\d{4}$/.test(s)&&s===String(t.a??t.answer);if(t.answerKind==='multi')return /^\d+$/.test(s)&&new Set(s).size===s.length&&[...s].sort().join('')===[...String(t.a??t.answer)].sort().join('');if(typeof t.a==='string'){let x=D.parse(value),a=D.parse(t.a);return x!==null&&a!==null&&Math.abs(x-a)<1e-8*Math.max(1,Math.abs(a));}if(t.strict){const x=D.parse(value),a=t.a??t.answer;return x!==null&&Number.isFinite(a)&&Math.abs(x-a)<1e-8;}return oldCorrect(t,value);};
 const task21PracticeIds = catalog.filter(item => item.pos === 21 && item.trainingOnly).map(item => item.id);
 // The prior version validates every lesson ID. Keep the new practice rows in
 // the same save, outside its lesson list, so rollback can read the old work.
@@ -855,7 +1005,7 @@ const term=n=>`${n<0?'−':'+'} ${F(Math.abs(n))}`;
 const mono=(a,v='x')=>a===0?'0':`${a===1?'':a===-1?'−':F(a)}${v}`;
 const linear=(a,b,v='x')=>a===0?F(b):mono(a,v)+(b?' '+term(b):'');
 const pair=(a,b,c=0)=>[a?mono(a):'',b?(a?`${b<0?'−':'+'} ${mono(Math.abs(b),'y')}`:mono(b,'y')):'',c?((a||b)?term(c):F(c)):''].filter(Boolean).join(' ')||'0';
-const step=(q,a,why)=>({q,a:typeof a==='string'?a:exact(a),why,strict:true});
+const step=(q,a,why)=>({q,a:typeof a==='string'?a:exact(a),why,strict:true,exactValue:true});
 function choice(q,labels,correct,k,why){
  const shift=Math.floor(k/3)%labels.length,order=labels.map((_,i)=>(i+shift)%labels.length);
  return {...step(q,String(order.indexOf(correct)+1),why),choices:order.map((v,i)=>({value:String(i+1),label:labels[v]}))};
@@ -877,7 +1027,7 @@ function build(id,seed){
   const expr=mode===0?`${mono(a)} ${term(b)}`:mode===1?`${a}(${linear(1,b)})`:`(${linear(1,b)})/${a}`;
   const first=mode===0?a*x:x+b,ans=mode===0?exact(first+b):mode===1?exact(a*first):exact(first,a);
   const operation=['Сложение','Умножение','Деление'];
-  ss=[choice(`Какое действие выполняется последним в ${expr}?`,operation,mode,k,mode===0?'Сначала умножаем a на x, затем прибавляем число.':mode===1?'Вся сумма в скобках — один множитель. Умножение выполняется после сложения.':'Весь числитель — сумма в скобках. Делим эту сумму целиком.'),
+  ss=[choice(`Какое действие выполняется последним в ${expr}?`,operation,mode,k,mode===0?'Сначала умножаем коэффициент на x, затем прибавляем число.':mode===1?'Вся сумма в скобках — один множитель. Умножение выполняется после сложения.':'Весь числитель — сумма в скобках. Делим эту сумму целиком.'),
    step(mode===0?`При x = ${x} вычисли ${a} · (${x}).`:`При x = ${x} вычисли значение скобок ${linear(1,b)}.`,first,mode===0?`${a} · (${x}) = ${first}. Это первый результат; сложение ещё впереди.`:`(${x}) + ${b} = ${first}. Скобки заменяем одним числом ${first}.`),
    step('Теперь выполни последнее действие. Чему равно всё выражение?',ans,mode===0?`${first} + ${b} = ${ans}.`:mode===1?`${a} · (${first}) = ${ans}.`:`${first}/${a} = ${ans}. Дробь не округляем.`)];
   q=`${expr}. Определи порядок действий и найди значение при x = ${x}.`;answer=ans;params={mode,a,b,x};
@@ -963,11 +1113,108 @@ function build(id,seed){
   q=mode===0?`Периметр прямоугольника ${P} см. Длина на ${d} см больше ширины. Найди ширину в сантиметрах.`:mode===1?`Периметр прямоугольника ${P} см. Длина в ${m} ${m<5?'раза':'раз'} больше ширины. Найди ширину в сантиметрах.`:`Периметр равнобедренного треугольника ${P} см. Основание на ${d} см короче боковой стороны. Найди боковую сторону в сантиметрах.`;
   answer=exact(w);params={mode,d,m,P};model=equation(A,B,0,P,w,expansion);
  }
- return {id,seed,pos:null,q,answer,a:answer,steps:ss,strict:true,grade7:true,subject:'algebra',params,model};
+ return {id,seed,pos:null,q,answer,a:answer,steps:ss,strict:true,exactValue:true,grade7:true,subject:'algebra',params,model};
 }
 D.meta.push(...families.map(m=>({...m,pos:null,trainingOnly:true,grade7:true,subject:'algebra',expanded:true})));
 D.task=(id,seed=1)=>ids.has(id)?build(id,seed):previous(id,seed);
 D.grade7Algebra={families,count,has:id=>ids.has(id)};
+
+function algebraGuide(t){
+ const p=t.params,{mode:m,a,b,c,d,e,x,y}=p;
+ const step=(ask,work,errors=[])=>({ask,work,errors});
+ const plan=(question,right,wrong,reason,rows)=>({question,right,wrong,reason,rows});
+ const sign=(n)=>[[-n,'Значение по модулю совпало. Выпиши знак перед этим слагаемым вместе с числом.']];
+ function finish(A,B,C,E){
+  const delta=A-C,R=E-B;
+  return [
+   step(C?`Чтобы справа исчезло слагаемое ${mono(C)}, вычти его и справа, и слева.`:'Справа уже нет x. Какое число умножается на x слева?',`Коэффициент — число перед буквой. ${A} − (${C}) = □`,[[A+C,'Проверь, какое действие уберёт член с x справа. Его надо вычесть с обеих сторон.'],...sign(delta)]),
+   step(`Убери свободное слагаемое ${B} слева. Вычти его также справа. Какое число там останется?`,`${E} − (${B}) = □`,[[E+B,'Проверь, каким действием слева получится ноль. Повтори его справа.']]),
+   step(`В равенстве ${mono(delta)} = ${R} буква умножается на ${delta}. Как отменить умножение?`,`Проверь деление обратным действием. ${delta} · □ = ${R}`,[[R*delta,'Коэффициент уже умножается на x. Найди неизвестный множитель.'],...sign(R/delta)]),
+   step(`Вернись к исходному уравнению. Подставь вместо x число ${R/delta} в скобках.`, `Вычисли левую часть в исходном масштабе. ${t.q.split(' = ')[0].replaceAll('x',`(${R/delta})`)} = □`)
+  ];
+ }
+ switch(t.id){
+ case 'grade7-a-expression-structure':{
+  const first=m===0?a*x:x+b;
+  return plan('Что удобно вычислить первым?',m===0?`Произведение ${a} и x`:'Сумму в скобках',m===0?'Сложить x и число справа':'Начать с действия вне скобок',m===0?'В записи без скобок умножение выполняется раньше сложения.':'Скобки объединяют числа в один блок.',[
+   step('Представь, что первое действие уже выполнено. Какое действие осталось?',m===0?`□ + ${b}`:m===1?`${a} · □`:`□ : ${a}`),
+   step(`Поставь (${x}) вместо x. Выполни только первое действие.`,m===0?`${a} · (${x}) = □`:`(${x}) + ${b} = □`,sign(first)),
+   step(`Первый результат ${first}. Подставь его на место уже вычисленной части.`,[`${first} + ${b}`,`${a} · (${first})`,`${first} : ${a}`][m]+' = □')
+  ]);
+ }
+ case 'grade7-a-opposite-expression':{
+  const k=[a-b,c-a,c-b][m],h=[c,b,a+d][m];
+  return plan('На какие слагаемые действует минус перед скобками?','На каждое внутри скобок','Только на первое','Вычесть скобку означает умножить всё её содержимое на −1.',[
+   step(m===2?'Сначала раскрой внутренние скобки. Сколько раз меняет знак последнее число?':'Найди число без буквы внутри скобок. Как изменится его знак?',[`Что получится из −(−${c})?`,`Что получится из −(−${b})?`,`Проследи за числом ${d} через два минуса.`][m]),
+   step('Собери только числа перед x, включая их знаки.',[`${a} − ${b}`,`${c} − ${a}`,`${c} − ${b}`][m]+' = □',sign(k)),
+   step('Найди все слагаемые без x и проследи их знаки.',[`−(−${c})`,`−(−${b})`,`${a} − (−${d})`][m]+' = □',sign(h)),
+   step(`Сначала умножь коэффициент на (${x}), затем учти свободный член.`,`(${k}) · (${x}) + ${h} = □`,[[k*x,`Это значение части с x. Осталось прибавить ${h}.`]])
+  ]);
+ }
+ case 'grade7-a-two-variable-collect':{
+  const k=[a-c,a-b,c-a][m],r=[b+d,a+b,b-c][m];
+  return plan('По чему распределить слагаемые?','По одинаковой буквенной части','По одинаковому знаку','Буква показывает, что именно считаем. Числа без букв образуют отдельную группу.',[
+   step('Какие слагаемые зависят от x, если y остаётся неизменным?','Отметь члены с x, затем с y. Число без буквы оставь отдельно.'),
+   step('Оставь только множители при x вместе с их знаками.',[`${a} − ${c}`,`${a} − ${b}`,`−${a} + ${c}`][m]+' = □',sign(k)),
+   step('Теперь собери множители при y. Учти знаки перед скобками.',[`${b} + ${d}`,`${a} − (−${b})`,`${b} − ${c}`][m]+' = □',sign(r)),
+   step(`Работай только с частью ${mono(k)}. Вместо x поставь (${x}).`,`(${k}) · (${x}) = □`,sign(k*x)),
+   step('Часть с x уже вычислена. Добавь к ней слагаемое с y и число без букв.',`(${k*x}) + (${r}) · ${y} + (${e}) = □`,[[k*x+r*y,`Проверь, учтено ли число без буквы (${e}).`]])
+  ]);
+ }
+ case 'grade7-a-substitution-negative-fraction':{
+  const v=exact(p.num,p.den),k=m===0?a:b,first=m===2?exact(p.num-b*p.den,p.den):exact(k*p.num,p.den);
+  const [vn,vd=1]=v.split('/').map(Number);
+  return plan('Как сохранить знак при подстановке?',`Заменить x на (${v})`,'Взять только модуль x','Вместо одной буквы подставляется всё число, включая минус.',[
+   step(`Найди x в исходной записи. Не меняй действия за пределами этой буквы.`, `Ищи вариант, в котором (${v}) стоит точно на месте x.`),
+   step(m===2?(vd===1?`От числа (${vn}) отними ${b}.`:`Приведи ${b} к знаменателю ${vd}. Действие вычитания сохрани.`):`Определи знак произведения ${k} и ${v}, затем умножь числитель на ${k}.`,m===2?(vd===1?`(${vn}) − ${b} = □`:`(${vn} − ${b} · ${vd})/${vd} = □`):`${k} · (${v}) = □`,sign(D.parse(first))),
+   step('Замени уже вычисленную часть её значением. Какое действие осталось?',[`(${first}) + ${b}`,`${a} − (${first})`,`(${first}) : ${a}`][m]+' = □')
+  ]);
+ }
+ case 'grade7-a-equation-two-brackets':{
+  const A=[a,a-c,-a][m],B=[a*b,a*b-c*d,-b][m],C=m===1?0:c,E=C*d+p.extra;
+  return plan('Как раскрыть скобки?','Умножить каждое слагаемое','Умножить только слагаемое с x','Множитель перед скобкой относится ко всей сумме.',[
+   step('Слева оставь только члены с x. Числа без буквы пока отложи.',[`${a} · 1`,`${a} − ${c}`,`−1 · ${a}`][m]+' = □',sign(A)),
+   step('Слева умножь каждое число без x на множитель перед его скобкой.',[`${a} · ${b}`,`${a} · ${b} − ${c} · ${d}`,`−1 · ${b}`][m]+' = □',sign(B)),
+   step(m===1?'Справа одно число. Прочитай его вместе со знаком.':'Справа учти число из скобки и отдельное слагаемое.',m===1?'Выпиши всё, что стоит между знаком равенства и точкой.':`${c} · ${d} + (${p.extra}) = □`,m===1?sign(E):[[c*d,'Проверь, есть ли ещё число вне правой скобки.']]),
+   ...finish(A,B,C,E)
+  ]);
+ }
+ case 'grade7-a-equation-denominators':{
+  const {f,s,h}=p,L=d*f/gcd(d,f),A=s*a*L/d,B=s*b*L/d+h*L,C=c*L/f,E=e*L/f;
+  return plan('Как убрать знаменатели, сохранив равенство?','Умножить обе части целиком на НОК','Умножить на НОК только левую часть','При умножении каждой части целиком общий множитель получают и дроби, и целые слагаемые.',[
+   step(`Выпиши кратные большего из чисел ${d} и ${f}. Какое первым делится и на меньшее?`,`Проверяй ${Math.max(d,f)}, ${2*Math.max(d,f)}, … делением на ${Math.min(d,f)}.`,[[d*f,'Произведение делится на оба знаменателя. Проверь, нет ли меньшего общего кратного.']]),
+   step(`Сократи множитель ${L} со знаменателем ${d}. Учти знак перед дробью.`,`(${s*a}) · (${L} : ${d}) = □`,sign(A)),
+   step(h?'Проверь целое число за пределами дроби. Оно тоже получает общий множитель.':'Найди свободный член числителя слева. Если его нет, он равен нулю.',`(${s*b}) · (${L} : ${d})${h?' + '+h+' · '+L:''} = □`,h?[[s*b*L/d,`Осталось учесть ${h} · ${L} вне дроби.`]]:sign(B)),
+   step(`Справа сократи ${L} со знаменателем ${f}. Выбери в числителе число без x.`,`(${e}) · (${L} : ${f}) = □`,sign(E)),
+   ...finish(A,B,C,E)
+  ]);
+ }
+ case 'grade7-a-equation-decimals':{
+  const {ai,bi,ci,scale:k,rightNumerator:E}=p,A=ai*k/10,B=m===2?ai*bi*k/100:bi;
+  return plan('Как перейти к целым числам?','Умножить обе части на один и тот же множитель','Умножить только коэффициенты при x','Равенство сохраняется, если обе стороны увеличить в одно и то же число раз.',[
+   step(m===2?'Умножь число перед скобкой на число внутри неё. На сколько умножишь произведение, чтобы оно стало целым?':'Посмотри, сколько знаков после запятой у каждого числа.',m===2?`Посчитай ${F(ai/10)} · ${F(bi/10)}. Достаточно ли умножить результат на 10?`:'Сначала проверь меньший из двух множителей на каждом слагаемом.'),
+   step('Найди множитель при x слева и умножь на выбранное число.',`${k} · ${F(ai/10)} = □`),
+   step(m===2?'Число в скобках получает и множитель перед скобками, и общий множитель.':'Теперь умножь свободное слагаемое слева.',`${k} · ${m===2?F(ai/10)+' · ':''}${F(bi/10)} = □`),
+   step('Справа найди слагаемое без x. Если его нет, возьми ноль.',`${k} · (${F(E/k)}) = □`,sign(E)),
+   ...finish(A,B,ci,E)
+  ]);
+ }
+ case 'grade7-a-equation-word-perimeter':{
+  const {P,m:k}=p,A=[4,2*(k+1),3][m],B=[2*d,0,-d][m],len=(P-B)/A;
+  return plan('Что нужно сложить, чтобы получить периметр?',m===2?'Две боковые стороны и основание':'Две ширины и две длины',m===2?'Два основания и одну боковую сторону':'Одну ширину и одну длину','Проследи весь контур фигуры. Каждая сторона входит в сумму один раз.',[
+   step(`Выпиши длину каждой стороны через x. Сколько раз повторяется каждая длина?`,[`Две ширины x и две длины x + ${d}.`,`Две ширины x и две длины ${k}x.`,`Две стороны x и одно основание x − ${d}.`][m]),
+   step('Возьми коэффициенты при x от каждой стороны. Сложи их.', ['1 + 1 + 1 + 1',`1 + 1 + ${k} + ${k}`,'1 + 1 + 1'][m]+' = □'),
+   step(`Как убрать число (${B}) слева? Такое же действие выполни справа.`,`${P} − (${B}) = □`),
+   step('Сколько одинаковых x осталось в сумме? Раздели сумму на это число.',`${P-B} : ${A} = □`),
+   step(m===1?'«В несколько раз» означает умножение. На какой множитель?':m===0?'Длина больше ширины. Сколько нужно прибавить?':'Основание короче боковой стороны. Сколько нужно вычесть?',[`${len} + ${d}`,`${len} · ${k}`,`${len} − ${d}`][m]+' = □'),
+   step('Подставь длины сторон. Обойди всю фигуру по контуру.',m===2?`Сложи ${len}, ${len} и найденное основание.`:`Удвой сумму ${len} и найденной длины.`)
+  ]);
+ }
+ }
+}
+D.grade7Algebra.guide=algebraGuide;
+
+
 if(typeof module!=='undefined')module.exports=D;
 })(typeof window==='undefined'?globalThis:window);
 
@@ -2230,7 +2477,7 @@ const families=[
  {id:'grade7-b-percent-proportion',title:'Проценты через пропорцию',gap:'percent',idea:'Целое всегда соответствует 100%. Поставь количество и проценты в одинаковом порядке и составь пропорцию.'}
 ];
 const ids=new Set(families.map(m=>m.id));
-const S=(q,a,why)=>({q,a,why,strict:true});
+const S=(q,a,why)=>({q,a,why,strict:true,exactValue:true});
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const decimal=(n,digits)=>{
  const sign=n<0?'−':'',s=String(Math.abs(n)).padStart(digits+1,'0');
@@ -2240,7 +2487,7 @@ const mixed=(w,n,d)=>n?`${w} ${n}/${d}`:String(w);
 const plan={kind:'plan'};
 function make(q,n,d,steps,params,model=plan,extra={}){
  const exact=fraction(n,d);
- return {q,answer:n/d,a:exact,answerExact:exact,steps,params,model:{...model},strict:true,...extra};
+ return {q,answer:n/d,a:exact,answerExact:exact,steps,params,model:{...model},strict:true,exactValue:true,...extra};
 }
 function mixedBorrow(n,mode){
  const d=3+n%8,A=3+Math.floor(n/8),B=1+Math.floor(n/40);
@@ -2249,8 +2496,8 @@ function mixedBorrow(n,mode){
  if(mode===2){p=0;q=1+n%(d-1);}
  const common=e,converted=p*(common/d),borrowed=converted+common,whole=A-B-1,num=borrowed-q,total=whole*common+num;
  const steps=[];
- if(mode===1)steps.push(S('Какой наименьший общий знаменатель у дробных частей?',common,'Один знаменатель кратен другому. Выбери тот, на который делятся оба.'),S(`Каким станет числитель ${p}/${d} после приведения к общему знаменателю?`,converted,'Во сколько раз увеличен знаменатель, во столько же увеличь числитель.'));
- steps.push(S(`Размени одно целое из ${A}. Сколько целых останется до вычитания?`,A-1,'Одно целое заменяем дробью, у которой числитель равен знаменателю.'),S(`После размена сколько долей 1/${common} будет в дробной части уменьшаемого?`,borrowed,'Прибавь к прежнему числителю доли одного целого.'),S('Какой числитель получится при вычитании дробных частей?',num,'Теперь долей достаточно. Вычти числитель второй дроби; знаменатель сохрани.'),S('Сколько целых останется после вычитания целых частей?',whole,'Из целых после размена вычти целые второго числа.'),S('Собери ответ. Введи обыкновенную дробь или точную десятичную запись.',fraction(total,common),'Переведи оставшиеся целые в доли и прибавь дробную часть. Смешанное число можно ввести неправильной дробью.'));
+ if(mode===1)steps.push(S('Какой наименьший общий знаменатель у дробных частей?',common,'Один знаменатель кратен другому. Выбери тот, который делится без остатка на оба знаменателя.'),S(`Каким станет числитель ${p}/${d} после приведения к общему знаменателю?`,converted,'Во сколько раз увеличен знаменатель, во столько же увеличь числитель.'));
+ steps.push(S(`Размени одно целое из ${A}. Сколько целых останется до вычитания?`,A-1,'Одно целое заменяем дробью, у которой числитель равен знаменателю.'),S(`После размена сколько долей 1/${common} будет в дробной части уменьшаемого?`,borrowed,'Прибавь к прежнему числителю доли одного целого.'),S('Какой числитель получится при вычитании дробных частей?',num,'Теперь долей достаточно. Вычти числитель второй дроби; знаменатель сохрани.'),S('Сколько целых останется после вычитания целых частей?',whole,'Из целых после размена вычти целые второго числа.'),S('Собери ответ. Можно ввести смешанное число через пробел, например 2 1/3.',fraction(total,common),'Поставь рядом оставшиеся целые и дробную часть. Между ними оставь пробел.'));
  return make(`Вычисли ${mixed(A,p,d)} − ${mixed(B,q,e)}.`,total,common,steps,{mode,A,B,p,q,d,e,common,borrowed,whole,num},{kind:'fraction-bars',fractions:[[q,e]]});
 }
 function productCancel(n,mode){
@@ -2259,8 +2506,9 @@ function productCancel(n,mode){
  if(mode===1){left=[c,1];right=[a,c*d];text=`${c} · ${a}/${c*d}`;steps.push(S(`Запиши целое число ${c} дробью со знаменателем 1. Какой числитель?`,c,'Любое целое число можно записать как это число, делённое на 1.'));}
  if(mode===2){left=[c+1,c];right=[c,d];text=`1 1/${c} · ${c}/${d}`;steps.push(S(`Переведи 1 1/${c} в неправильную дробь. Какой числитель?`,c+1,'Одно целое содержит столько долей, сколько показывает знаменатель. Прибавь ещё одну долю.'));}
  const numerator=mode===2?c+1:a;
- steps.push(S(mode===1?'На какое число сократишь целый множитель и знаменатель дроби?':'Какой одинаковый множитель есть в знаменателе первой дроби и числителе второй?',c,'Дели числитель и знаменатель всего произведения на один общий множитель. Сокращение относится к множителям, а не слагаемым.'),S(mode===1?'Какой знаменатель останется у дроби после этого сокращения?':'Какой знаменатель останется у первой дроби после этого сокращения?',mode===1?d:1,'Раздели соответствующий знаменатель на выбранный общий множитель.'),S('Вычисли произведение и сократи ответ.',fraction(numerator,d),'После сокращения умножь оставшиеся числители и знаменатели. Проверь, можно ли сократить полученную дробь.'));
+ steps.push(S(mode===1?'На какое наибольшее число можно сократить целый множитель и знаменатель дроби?':'Какой одинаковый множитель есть в знаменателе первой дроби и числителе второй?',c,'Дели числитель и знаменатель всего произведения на один общий множитель. Сокращение относится к множителям, а не слагаемым.'),S(mode===1?'Какой знаменатель останется у дроби после этого сокращения?':'Какой знаменатель останется у первой дроби после этого сокращения?',mode===1?d:1,'Раздели соответствующий знаменатель на выбранный общий множитель.'),S('Вычисли произведение. Запиши несократимую дробь или целое число.',fraction(numerator,d),'После сокращения умножь оставшиеся числители и знаменатели. Проверь, можно ли сократить полученную дробь.'));
  const model=mode===1?plan:{kind:'fraction-bars',fractions:[[mode===2?1:a,c]]};
+ steps.at(-1).form='reduced';
  return make(`Вычисли ${text}. Сокращай множители до умножения.`,numerator,d,steps,{mode,a,c,d,left,right},model);
 }
 function divisionMeaning(n,mode){
@@ -2269,7 +2517,8 @@ function divisionMeaning(n,mode){
  if(mode===1){left=[a,1];q=`Вычисли ${a} : (${b}/${c}). Сколько долей по ${b}/${c} содержится в числе ${a}? Ответ может быть дробным.`;}
  if(mode===2){right=[b+1,1];q=`Вычисли (${a}/${c}) : ${b+1}. Раздели указанную долю на ${b+1} равных частей.`;}
  const num=left[0]*right[1],den=left[1]*right[0];
- const steps=[S('Запиши число, обратное делителю.',fraction(right[1],right[0]),'Поменяй местами числитель и знаменатель только у делителя. Целое число сначала представь дробью со знаменателем 1.'),S('Какой числитель будет у произведения до сокращения?',num,'Умножь числитель первого числа на числитель обратной дроби.'),S('Какой знаменатель будет у произведения до сокращения?',den,'Умножь знаменатель первого числа на знаменатель обратной дроби.'),S('Чему равно частное? Сократи дробь.',fraction(num,den),'Деление заменено умножением на обратное число. Для проверки умножь ответ на исходный делитель.')];
+ const steps=[S('Запиши число, обратное делителю.',fraction(right[1],right[0]),'Поменяй местами числитель и знаменатель только у делителя. Целое число сначала представь дробью со знаменателем 1.'),S('Сохрани исходные числа без сокращения, переверни делитель. Какой числитель будет у произведения?',num,'Умножь числитель первого числа на числитель обратной дроби.'),S('Какой знаменатель будет у произведения до сокращения?',den,'Умножь знаменатель первого числа на знаменатель обратной дроби.'),S('Чему равно частное? Запиши несократимую дробь или целое число.',fraction(num,den),'Деление заменено умножением на обратное число. Для проверки умножь ответ на исходный делитель.')];
+ steps.at(-1).form='reduced';
  return make(q,num,den,steps,{mode,a,b,c,left,right},mode===2?plan:{kind:'fraction-bars',fractions:[[b,c]]});
 }
 function decimalAlign(n,mode){
@@ -2282,19 +2531,21 @@ function decimalAlign(n,mode){
  const steps=[S(`Сколько ${unit} в одном целом?`,scale,'Каждый следующий разряд в десять раз мельче предыдущего.'),S(`Вырази ${first} в ${unit}: сколько таких долей?`,A,'Допиши справа от запятой недостающие нули. Значение числа не изменится.'),S(`Вырази ${second} в ${unit}: сколько таких долей?`,B,'Для действий нужны доли одного и того же размера.')];
  if(mode===2)steps.push(S(`Сколько ${unit} получится после первого сложения?`,A+B,'Сложи первые два числа в одинаковых долях. Затем останется вычитание третьего числа.'));
  steps.push(S(`Сколько ${unit} получится в результате?`,total,sign===-1?'Если меньшего разряда не хватает, размени один соседний разряд на десять меньших.':'Выполняй действия с целым количеством одинаковых долей.'),S('Запиши результат десятичной дробью.',decimal(total,digits),`Отдели запятой столько знаков, сколько нужно для записи ${unit}.`));
+ steps.at(-1).form='decimal';
  return make(q,total,scale,steps,{mode,digits,A,B,C,sign,scale},plan,{a:decimal(total,digits)});
 }
 function divisorScale(n,mode){
  const b=(mode===2?11:2)+n%8,qnum=(mode===1?1:3)+Math.floor(n/8),A=b*qnum,ad=mode===0?1:2,bd=mode===2?2:1,multiplier=10**bd,remaining=ad-bd;
  const num=A*10**bd,den=b*10**ad;
  const quotient=decimal(qnum,mode===1?1:0);
- const steps=[S('На какое число нужно умножить делитель, чтобы он стал целым?',multiplier,'Посчитай знаки после запятой в делителе. Один знак требует множителя 10, два — 100.'),S('Каким станет делитель?',b,'Перенеси запятую вправо на выбранное число разрядов.'),S('Каким станет делимое после умножения на то же число?',decimal(A,remaining),'Одинаковое изменение обоих чисел сохраняет частное. При необходимости допиши нули.'),S('Выполни деление на целое число.',quotient,(mode===1&&qnum<10?'Если делимое меньше делителя, в целой части частного запиши 0 и поставь запятую. ':'Теперь делитель целый. ')+'Проверка: частное, умноженное на первоначальный делитель, должно дать первоначальное делимое.')];
+ const steps=[S('На какое наименьшее число из 10, 100, 1000 умножить делитель, чтобы он стал целым?',multiplier,'Посчитай знаки после запятой в делителе. Один знак требует множителя 10, два — 100.'),S('Каким станет делитель?',b,'Перенеси запятую вправо на выбранное число разрядов.'),S('Каким станет делимое после умножения на то же число?',decimal(A,remaining),'Одинаковое изменение обоих чисел сохраняет частное. При необходимости допиши нули.'),S('Выполни деление на целое число.',quotient,(mode===1&&qnum<10?'Если делимое меньше делителя, в целой части частного запиши 0 и поставь запятую. ':'Теперь делитель целый. ')+'Проверка: частное, умноженное на первоначальный делитель, должно дать первоначальное делимое.')];
  return make(`Вычисли ${decimal(A,ad)} : ${decimal(b,bd)}.`,num,den,steps,{mode,A,b,ad,bd,multiplier},plan,{a:quotient});
 }
 function signedSum(n,mode){
  const d=2+n%8,e=2*d,a=1+Math.floor(n/8),b=1+(n*7)%(e-1),leftSign=mode===2?1:-1,rightSign=mode===1?-1:1,left=leftSign*2*a,right=rightSign*b,total=left+right;
  const q=mode===0?`Вычисли (−${a}/${d}) + ${b}/${e}.`:mode===1?`Вычисли (−${a}/${d}) − ${b}/${e}.`:`Вычисли ${a}/${d} − (−${b}/${e}).`;
- const steps=[S('Найди наименьший общий знаменатель.',e,'Выбери наименьшее число, которое делится на оба знаменателя.'),S('Какой числитель со знаком получится у первой дроби?',left,'Умножь числитель и знаменатель на одинаковый множитель. Знак первой дроби сохраняется.'),S('Какой числитель со знаком нужно прибавить от второй дроби?',right,mode===2?'Вычесть отрицательное число — значит прибавить противоположное, положительное.':mode===1?'Вычитание положительной дроби замени прибавлением отрицательной.':'Вторая дробь прибавляется со своим знаком.'),S('Найди сумму числителей вместе со знаками.',total,'У числителей разные знаки — сравни модули; одинаковые — сложи модули и сохрани знак.'),S('Запиши результат сокращённой дробью.',fraction(total,e),'Знаменатель показывает размер общей доли и при сложении не меняется.')];
+ const steps=[S('Найди наименьший общий знаменатель.',e,'Выбери наименьшее число, которое делится на оба знаменателя.'),S('Какой числитель со знаком получится у первой дроби?',left,'Умножь числитель и знаменатель на одинаковый множитель. Знак первой дроби сохраняется.'),S('Какой числитель со знаком нужно прибавить от второй дроби?',right,mode===2?'Вычесть отрицательное число — значит прибавить противоположное, положительное.':mode===1?'Вычитание положительной дроби замени прибавлением отрицательной.':'Вторая дробь прибавляется со своим знаком.'),S('Найди сумму числителей вместе со знаками.',total,'У числителей разные знаки — сравни модули; одинаковые — сложи модули и сохрани знак.'),S('Запиши результат несократимой дробью или целым числом.',fraction(total,e),'Сохрани общий знаменатель. В конце раздели числитель и знаменатель на их наибольший общий делитель.')];
+ steps.at(-1).form='reduced';
  return make(q,total,e,steps,{mode,a,b,d,e,leftSign,rightSign},plan);
 }
 function ratioUnits(n,mode){
@@ -2326,6 +2577,109 @@ D.task=function(id,seed=1){
  return {...builders[families.findIndex(m=>m.id===id)](n,mode),id,seed,pos:null,grade7:true,subject:'foundation'};
 };
 D.grade7Foundations={families,count,variantsPerMode,modes:3,has:id=>ids.has(id)};
+
+// Each row is tied to one question. Marks in the second column are blanks to fill,
+// never the answer read from a grading key. Only completed results may be reused.
+function shares(n){
+ const ending=n%10,teen=n%100>=11&&n%100<=14;
+ return n+' '+(teen?'долей':ending===1?'доля':ending>=2&&ending<=4?'доли':'долей');
+}
+function foundationGuide(t){
+ const p=t.params,m=p.mode,{a,b,c,d,e,A,B,C}=p;
+ const step=(ask,work,errors=[])=>({ask,work,errors});
+ const plan=(question,right,wrong,reason,rows)=>({question,right,wrong,reason,rows});
+ switch(t.id){
+ case 'grade7-b-mixed-borrow':{
+  const {common:D,q}=p,n=p.p*(D/d),prior=A-1;
+  return plan('Как получить недостающие доли и сохранить число?',`Разменять одно целое на ${shares(D)}`,'Просто прибавить доли к числителю','Убери одну единицу и замени её равным набором долей.',[
+   ...(m===1?[
+    step(`Проверь, делится ли больший знаменатель ${e} на ${d} без остатка.`,`Наименьшее число, кратное и ${d}, и ${e}, равно □.`,[[d*e,'Произведение подходит как общий знаменатель. Проверь, нет ли меньшего.']]),
+    step(`Во сколько раз увеличили знаменатель ${d}, чтобы получить ${D}?`,`Умножь на тот же множитель. ${p.p} · (${D} : ${d}) = □`,[[p.p,`Размер доли стал меньше. В каждой прежней доле теперь ${D/d} новых.`]])]:[]),
+   step(`Из ${A} целых возьми одно для размена. Вычитать ${B} пока рано.`,`${A} − 1 = □`,[[A,'Целое, которое превратилось в доли, больше нельзя считать целым.']]),
+   step(`В одном целом ${shares(D)}. Прибавь их к долям, которые были до размена. Сколько долей стало?`,`${D} + ${n} = □`,[[n,`Ты записал прежнее число долей. Прибавь ещё ${D} за одно целое.`]]),
+   step(`У тебя ${shares(p.borrowed)}. Сколько долей забирают?`,`${p.borrowed} − ${q} = □`,[[q-n,'Проверь порядок вычитания. После размена первая дробная часть стала больше.']]),
+   step(`После размена осталось ${prior} целых. Сколько целых забирают?`,`${prior} − ${B} = □`,[[A-B,'Проверь целую часть после размена. Одно целое уже учтено в долях.']]),
+   step(`Целая часть равна ${p.whole}. В дробной части ${shares(p.num)}. Каков размер каждой доли?`,`Введи сначала целые, пробел и дробную часть со знаменателем ${D}.`)
+  ]);
+ }
+ case 'grade7-b-fraction-product-cancel':{
+  const n=m===2?c+1:a,den=m===1?c*d:c;
+  return plan('Что можно сократить в произведении?', 'Общие множители сверху и снизу','Два числителя','Сравни числитель одного множителя со знаменателем другого.',[
+   ...(m===0?[]:[m===1?step(`Вспомни деление на 1. Какое число разделили, если получилось ${c}?`,`□ : 1 = ${c}`):step(`В целом ${shares(c)}. Сколько долей добавлено к целому?`,`${c} + 1 = □`)]),
+   step(m===1?`Делится ли ${den} на весь множитель ${c}?`:`Сравни нижнее число первой дроби и верхнее число второй.`,m===1?`Найди самый большой общий делитель ${c} и ${den}.`:`${n}/${c} · ${c}/${d}. Какое число стоит по разные стороны черты дважды?`),
+   step(`Раздели знаменатель ${den} на выбранный множитель.`,`${den} : ${c} = □`,[[0,'Сокращение означает деление. Проверь, что даёт деление ненулевого числа на себя.']]),
+   step('Перемножь оставшиеся числа над чертой и отдельно под ней.',`Сверху осталось ${n}, снизу ${d}. Проверь, есть ли ещё общий делитель больше единицы.`)
+  ]);
+ }
+ case 'grade7-b-fraction-division-meaning':{
+  const [n,h]=p.left,[r,s]=p.right;
+  return plan('Как заменить деление умножением?','Перевернуть только делитель','Перевернуть обе дроби','Первое число остаётся на месте. Второе замени обратным.',[
+   step(`Делитель записывается как ${r}/${s}. Поменяй местами его верхнее и нижнее числа.`,`Ищи дробь, которая при умножении на ${r}/${s} даёт 1.`,[[r/s,'Это значение самого делителя. У обратной дроби числитель и знаменатель меняются местами.']]),
+   step('Умножь два числа над чертой, пока ничего не сокращай.',`${n}/${h} · ${s}/${r} → ${n} · ${s} = □`),
+   step('Перемножь два числа под чертой до сокращения.',`${n}/${h} · ${s}/${r} → ${h} · ${r} = □`),
+   step(`Собери дробь из двух найденных чисел. На что они оба делятся?`,`Умножь ответ на ${r}/${s}. Должно получиться ${n}/${h}.`)
+  ]);
+ }
+ case 'grade7-b-decimal-place-align':{
+  const {digits,scale,sign}=p,unit=digits===2?'сотых':'тысячных';
+  const place=value=>step(`Сколько ${unit} составляют ${decimal(value,digits)}? Считай все позиции до последней цифры.`,`${decimal(value,digits)} · ${scale} = □`,[[value/10,`До ${unit} не хватает ещё одного разряда. Проверь нули.`],[value*10,'Сосчитай позиции от запятой. Не приписан ли лишний ноль?']]);
+  return plan('Какие разряды нужно поставить друг под другом?', 'Единицы под единицами','Последние цифры записи','Совмести запятые. Тогда у цифр в каждом столбце будет одинаковая цена.',[
+   step(`В одном целом 10 десятых. Каждый шаг вправо дробит долю ещё на 10 частей. Умножай на 10 до ${unit}. Сколько таких долей получилось?`,`${Array(digits).fill(10).join(' · ')} = □`),
+   place(A),place(B),
+   ...(m===2?[step(`Уже есть ${A} и ${B} тысячных. Пока выполни только сложение.`,`${A} + ${B} = □`)]:[]),
+   step(m===2?`Из суммы вычти ${C} тысячных.`:`Оба числа выражены в ${unit}. Посмотри на знак между ними.`,m===2?`${A+B} − ${C} = □`:`${A} ${sign===1?'+':'−'} ${B} = □`),
+   step(`Сколько позиций после запятой нужно для ${unit}?`,`Отсчитай справа ${digits} разряда в числе ${A+sign*B-C}. При необходимости добавь ноль слева.`)
+  ]);
+ }
+ case 'grade7-b-decimal-divisor-scale':{
+  const {ad,bd,multiplier:k}=p,first=decimal(A,ad),second=decimal(b,bd);
+  return plan(`Как убрать запятую в делителе ${second} и сохранить частное?`,'Умножить оба на один и тот же множитель','Изменить только делитель','Во сколько раз увеличился делитель, во столько же должно увеличиться делимое.',[
+   step(`Сосчитай знаки после запятой в ${second}. Сколько десятков надо перемножить? Введи сам множитель.`,'Одно место соответствует множителю 10, два места — множителю 100.',[[bd,'Это число позиций. Нужен множитель для такого сдвига.']]),
+   step(`Перенеси запятую в ${second} вправо на ${bd===1?'один разряд':'два разряда'}.`,`${second} · ${k} = □`),
+   step(`Делитель уже стал целым. Увеличь ${first} в столько же раз и введи новое делимое.`,`${first} · ${k} = □`,[[A/10**ad,'Делимое осталось прежним. Повтори для него сдвиг запятой из делителя.']]),
+   step(`Теперь найди, сколько раз ${b} помещается в ${decimal(A,ad-bd)}.`, `Проверь обратным действием. □ · ${b} = ${decimal(A,ad-bd)}`)
+  ]);
+ }
+ case 'grade7-b-signed-fraction-sum':{
+  const l=p.leftSign*2*a,r=p.rightSign*b;
+  return plan('Как получить доли одинакового размера?',`Разделить каждую долю 1/${d} ещё на две`,'Сложить знаменатели','Чем мельче доли, тем больше их нужно для того же числа.',[
+   step(`Проверь, делится ли ${e} на ${d} без остатка.`, `Ищи первое общее число в рядах ${d}, ${2*d}, … и ${e}, ${2*e}, …`,[[d+e,'Сумма знаменателей не сохраняет размер долей. Проверь делимость на оба.']]),
+   step(`Знаменатель вырос с ${d} до ${e}. Умножь числитель на тот же множитель и сохрани его знак.`,`(${p.leftSign*a}) · (${e} : ${d}) = □`,[[-l,'Увеличили обе части дроби в одно и то же положительное число раз. Знак сохранился.'],[p.leftSign*a,'Знаменатель уже изменился. Измени тем же множителем и числитель.']]),
+   step(m===2?`Вычитаешь отрицательную дробь. Каким действием заменишь два минуса?`:m===1?'Вычитание положительной дроби замени прибавлением противоположной.':'Вторая дробь уже записана со знаком плюс. Нужен только её числитель.',`Вместо ${m===2?`− (−${b})`:m===1?`− ${b}`:`+ ${b}`} запиши + (□).`,[[-r,'Проверь отдельно знак действия и знак второй дроби.']]),
+   step(l+r===0?'Числа противоположные. Чему равна их сумма?':l*r<0?'Знаки разные. У какого числа больше модуль? Вычти меньший модуль из большего.':'Знаки одинаковые. Сложи модули и сохрани общий знак.',`(${l}) + (${r}) = □`),
+   step(`Числитель уже найден. Какой общий знаменатель был у дробей?`,`Запиши ${l+r} над чертой и ${e} под ней. Проверь сокращение.`)
+  ]);
+ }
+ case 'grade7-b-ratio-units':{
+  if(m===2)return plan('Как найти длину одной доли в сантиметрах?','Разделить всю длину на число всех долей','Разделить всю длину на второе число отношения','Вся лента состоит из двух групп долей.',[
+   step(`В метре 100 сантиметров. Чем заменить ${decimal(p.total,2)} м?`,`${decimal(p.total,2)} · 100 = □`),
+   step(`В первой части ${shares(a)}, во второй ${shares(b)}. Сколько вместе?`,`${a} + ${b} = □`),
+   step(`Распредели ${p.total} сантиметров поровну между ${a+b} долями.`,`${p.total} : ${a+b} = □`),
+   step(`Во второй части ${shares(b)}. Умножь длину одной доли на их количество.`,`${p.unit} · ${b} = □`,[[p.unit,'Это длина одной доли. Проверь, сколько таких долей во второй части.'],[a*p.unit,'Это длина первой части. Посмотри на второе число отношения.']])
+  ]);
+  const {first:f,second:s,common:g}=p;
+  return plan('Можно сразу делить числа в условии?','Сначала выразить в одинаковых единицах','Сразу разделить первое число на второе','Отношение двух длин или масс не должно зависеть от выбора единицы.',[
+   step(m===0?'Один метр содержит 100 см. Сколько сантиметров в первой ленте?':'В килограмме 1000 г. Сколько граммов во втором пакете?',m===0?`${decimal(a,1)} · 100 = □`:`${decimal(b,1)} · 1000 = □`),
+   step(`Подбери самое большое число, на которое делятся и ${f}, и ${s}.`,'Начни с меньшего числа. Проверь, делит ли оно большее. Если нет, попробуй его делители от большего к меньшему.'),
+   step('Числитель — первое из двух количеств. Раздели его на найденный общий делитель.',`${f} : ${g} = □`),
+   step('Знаменатель — второе количество. Раздели его на тот же делитель.',`${s} : ${g} = □`),
+   step('Какая величина названа первой? Её число поставь над чертой.',`Проверь, что дробь равна ${f}/${s}.`,[[s/f,'Это обратное отношение. Сравни порядок величин с вопросом.']])
+  ]);
+ }
+ case 'grade7-b-percent-proportion':{
+  const {whole,part,cross,divisor}=p,rate=p.p;
+  return plan('Что принять за 100%?','Всю сумму','Только выделенную часть','Процент показывает, сколько сотых целого приходится на часть.',[
+   step('Найди в таблице строку «Вся сумма». В каком столбце стоят проценты?','В целом сто сотых. Введи количество сотых без знака процента.'),
+   step('Проследи диагональ, на которой оба числа известны. Что перемножишь?',m===0?`${whole} · ${rate} = □`:`${part} · 100 = □`,[[divisor,'Проверь, на какой диагонали стоит x. Нужна другая диагональ.']]),
+   step('Найди число напротив x по диагонали. Оно умножается на x.',`Заполни пропуск в равенстве x · □ = ${cross}.`),
+   step(`Произведение ${cross} уже известно. Как отменить умножение на ${divisor}?`,`${cross} : ${divisor} = □`,[[cross,'Это произведение двух чисел. Осталось найти один множитель.']])
+  ]);
+ }
+ }
+}
+D.grade7Foundations.guide=foundationGuide;
+
+
 if(typeof module!=='undefined')module.exports=D;
 })(typeof window==='undefined'?globalThis:window);
 
@@ -3039,6 +3393,12 @@ root.PathModels={mount,session,solidModel,discoveryMarkup,discovery};})(window);
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Format authored mathematical text only; never alter answers or saved work.
 function math(text) {
+ // An entire parenthesized numerator or x is a single part of the fraction.
+ const algebra=String(text).length<500&&String(text).match(/(?<![\p{L}\p{N}_/])(\((?:[−+–. ·,0-9xy-]|\([−0-9/]+\))+\)|x|\d+)\/(\d+|x|\([−0-9]+\))(?![\p{L}\p{N}_/])/u);
+ if(algebra&&/[x()]/.test(algebra[0])){
+  const [raw,n,d]=algebra;
+  return math(String(text).slice(0,algebra.index))+'<span class="math-number" role="math" aria-label="'+E(raw)+'"><span class="math-fraction" aria-hidden="true"><span class="numerator">'+math(n)+'</span><span class="fraction-slash">/</span><span class="denominator">'+math(d)+'</span></span></span>'+math(String(text).slice(algebra.index+raw.length));
+ }
  const source=String(text), pattern=/(?<![\p{L}\p{N}_/.:])(?:(\d+)[ \u00a0]+)?(\d+)\/(\d+)(?![\p{L}\p{N}_/])/gu;
  let html='',end=0;
  for(const match of source.matchAll(pattern)) {
@@ -3292,7 +3652,152 @@ function displayedChoices(item,seed){
  }
  return ordered;
 }
+
+// Keep the same task, answer fields and storage on the public page and in the classroom.
+function study(t){
+ const family=[PathData.grade7Algebra,PathData.grade7Foundations].find(f=>f?.has(t?.id));
+ if(!family?.guide || !t.params)return null;
+ const g=family.guide(t);
+ return g?.rows.length===t.steps.length?g:null;
+}
+function entry(t,g){
+ const options=[g.right,g.wrong];
+ if((Number(t.seed)+t.id.length)%2)options.reverse();
+ return `<div class="decide"><h2>Выбери первый ход</h2><p>${math(g.question)}</p><div class="actions">${options.map(label=>`<button type="button" data-method="${label===g.right?'yes':'no'}" aria-pressed="false">${math(label)}</button>`).join('')}</div><p role="status" data-reason></p></div>`;
+}
+function bindEntry(box,g){
+ const buttons=[...box.querySelectorAll('[data-method]')];
+ for(const button of buttons)button.onclick=()=>{
+  if(button.closest('[inert]'))return;
+  for(const other of buttons)other.setAttribute('aria-pressed',String(button===other));
+  const ok=button.dataset.method==='yes';
+  box.querySelector('[data-reason]').innerHTML=math(ok?`Этот ход подходит. ${g.reason}`:`${g.reason} Попробуй выбрать ещё раз.`);
+ };
+}
+function diagnosis(t,i,value){
+ const row=study(t)?.rows[i];
+ if(!row)return '';
+ const s=t.steps[i],raw=String(value).trim();
+ if(s.choices){
+  const opt=s.choices.find(o=>o.value===raw);
+  return opt?`Проверь вариант «${opt.label}». ${row.ask}`:'Выбери один из вариантов.';
+ }
+ const parts=PathData.rationalParts?.(raw);
+ if(!parts)return 'Проверь запись. Введи число, например −3 или 0,5, либо дробь 3/4. Под чертой не может стоять ноль.';
+ if(s.form&&PathData.correct({...s,form:null},raw))return s.form==='decimal'?'Значение верное. Запиши его с десятичной запятой или целым числом.':'Значение верное. Раздели верх и низ на их наибольший общий делитель. Введи несократимую дробь или целое число.';
+ const x=Number(parts[0])/Number(parts[1]);
+ const trap=row.errors.find(([bad])=>bad===x);
+ if(trap)return trap[1]+' '+row.ask;
+ if(x===-PathData.parse(s.a)&&x!==0)return 'Модуль совпал. Проверь знак в своей последней строке. '+row.ask;
+ if(s.exactValue&&Math.abs(x-PathData.parse(s.a))<1e-6)return 'Значения близки. Вернись к точной записи до округления. Можно ввести дробь через косую черту.';
+ return `Сверь с последней строкой. ${row.ask}`;
+}
+// For topics that only had a list of solutions, let pupils change ONE quantity.
+// "revealed" already round-trips between the two participants of the lesson.
+function explore(el,t,session){
+ const p=t.params,{a,b,c,d,e,mode:m}=p;
+ const dec=n=>String(+n.toFixed(6)).replace('.',',').replace('-','−');
+ const fmt=(n,h)=>PathData.practice.fraction(n,h);
+ const line=(n,h)=>Array.from({length:h},(_,i)=>`<span class="${i<n?'filled':''}"></span>`).join('');
+ const tile=(n,h)=>`<div class="study-strip" aria-hidden="true">${line(n,h)}</div>`;
+ const formula=s=>`<div class="try-work">${math(s)}</div>`;
+ let prompt,labels,draw;
+ switch(t.id){
+ case 'grade7-b-signed-fraction-sum':{
+  prompt='Сначала предскажи направление движения от первого числа. Что изменит знак между дробями?';
+  const start=p.leftSign*2*a,amount=m===2?-b:b;
+  labels=['Старт','Прибавить вторую дробь','Вычесть вторую дробь'];
+  draw=i=>{
+   const move=[0,amount,-amount][i],lo=Math.min(start-b,0),hi=Math.max(start+b,0),point=start+move;
+   const place=n=>6+88*(n-lo)/(hi-lo);
+   return formula(`Считаем доли 1/${e}`)+`<div class="study-axis" aria-hidden="true"><span style="left:${place(0)}%">0</span><b style="left:${place(start)}%">●</b><i style="left:${place(Math.min(start,point))}%;width:${Math.abs(place(start)-place(point))}%"></i><strong style="left:${place(point)}%">${move===0?'●':move>0?'▶':'◀'}</strong></div>`+math(`Старт ${start}. ${move?`Сдвиг на ${b} ${move<0?'влево':'вправо'}. Теперь ${point}.`:'Выбери действие и сравни две конечные точки.'}`);
+  };break;
+ }
+ case 'grade7-b-percent-proportion':{
+  const whole=m===1?100:p.whole;
+  prompt=m===1?'Проверь идею на сумме 100 рублей. Что меняется, когда увеличивается процент?':'Как меняется часть при одном и том же целом? Сначала предскажи, затем проверь.';
+  labels=['10%','25%','50%'];
+  draw=i=>{const n=[10,25,50][i];return tile(n/5,20)+formula(`${n}% от ${whole} руб. = ${whole*n/100} руб.`)+`Одна клетка — 5% от ${whole} рублей.`;};break;
+ }
+ case 'grade7-b-ratio-units':{
+  const u=m===0?'см':'г',v=m===0?'м':'кг',factor=m===0?100:1000;
+  prompt='В какой записи можно сравнить две величины делением чисел?';
+  labels=['Как в условии',`Обе в ${u}`,`Обе в ${v}`];
+  draw=i=>formula(i===0?(m===0?`${dec(p.first/factor)} м и ${p.second} см`:`${p.first} г и ${dec(p.second/factor)} кг`):i===1?`${p.first} ${u} и ${p.second} ${u}`:`${dec(p.first/factor)} ${v} и ${dec(p.second/factor)} ${v}`)+(i?'Сравни числа в том же порядке. Что произойдёт с отношением?':'Проверь единицы измерения.');
+  break;
+ }
+ case 'grade7-b-decimal-place-align':{
+  prompt='Можно ли дописать нули и сохранить значение? Проверь, где стоят запятые.';
+  labels=['Как в условии','Уравнять разряды','Считать доли'];
+  draw=i=>{
+   const written=t.q.match(/\d+(?:,\d+)?/g);
+   const val=(n,index)=>i===2?String(n):i===1?(n/p.scale).toFixed(p.digits).replace('.',','):written[index];
+   const nums=[['',p.A],[p.sign===1?'+':'−',p.B],...(p.C?[['−',p.C]]:[])];
+   return `<div class="try-column">${nums.map(([op,n],index)=>`<div>${op} ${val(n,index)}</div>`).join('')}</div>`+['Сравни позиции запятых.','Запятые друг под другом. Нули справа не меняют число.',`В одной единице ${p.scale} таких долей.`][i];
+  };break;
+ }
+ case 'grade7-b-decimal-divisor-scale':{
+  prompt='Увеличь оба числа в одно и то же число раз. Когда делитель станет целым?';
+  labels=['Как записано','Оба × 10','Оба × 100'];
+  draw=i=>formula(i===0?t.q.replace(/^Вычисли |\.$/g,''):`${dec(p.A*10**i/10**p.ad)} : ${dec(b*10**i/10**p.bd)}`)+(i>=p.bd?'В делителе нет запятой. Можно делить уголком.':'Посмотри на число справа от знака деления.');
+  break;
+ }
+ case 'grade7-b-fraction-product-cancel':{
+  prompt='Что изменится, если записать целое число дробью и сократить общий множитель?';
+  labels=['Исходная запись','Найти пару','Сократить'];
+  draw=i=>formula([`${c} · ${a}/${c*d}`,`${c}/1 · ${a}/${c*d}`,`1/1 · ${a}/${d}`][i])+math(i===2?`Верх и низ произведения разделены на ${c}.`:`Проверь, делится ли ${c*d} на ${c}.`);
+  break;
+ }
+ case 'grade7-b-fraction-division-meaning':{
+  prompt='Раздели каждую долю ещё на равные части. Измени число частей и сравни знаменатели.';
+  labels=['Без деления','На 2',`На ${b+1}`];if(b===1)labels[2]='На 3';
+  draw=i=>{const k=[1,2,b===1?3:b+1][i];return tile(1,c*k)+formula(`1/${c} : ${k} = 1/${c*k}`)+`Возьми по одной новой доле от каждой из ${a} исходных.`;};break;
+ }
+ case 'grade7-a-expression-structure':
+ case 'grade7-a-opposite-expression':
+ case 'grade7-a-two-variable-collect':
+ case 'grade7-a-substitution-negative-fraction':{
+  const sub=t.id.endsWith('negative-fraction'),two=t.id.endsWith('collect');
+  const q=sub?p.den:1;
+  prompt=two?`Оставь y = ${p.y}. Измени x. Какие слагаемые будут меняться?`:'Предскажи, что станет с выражением при другом x. Затем подставь число и проверь.';
+  labels=[-1,0,1].map(n=>`x = ${fmt(n,q)}`);
+  draw=i=>{
+   const n=i-1,x=fmt(n,q),y=p.y;
+   let first,val;
+   if(sub){
+    first=[`${a} · (${x}) + ${b}`,`${a} − ${b} · (${x})`,`((${x}) − ${b}) : ${a}`][m];
+    val=[fmt(a*n+b*q,q),fmt(a*q-b*n,q),fmt(n-b*q,q*a)][m];
+   }else if(two){
+    const K=[a-c,a-b,c-a][m],L=[b+d,a+b,b-c][m];
+    first=`(${K}) · (${x}) + (${L}) · ${y} + (${e})`;val=K*n+L*y+e;
+   }else if(t.id.endsWith('opposite-expression')){
+    first=t.q.split('.')[0].replace(/(\d*)x/g,(_,k)=>k?`${k} · (${x})`:`(${x})`);val=[a*n-(b*n-c),-(a*n-b)+c*n,a-(b*n-(c*n+d))][m];
+   }else{
+    first=[`${a} · (${x}) + ${b}`,`${a} · ((${x}) + ${b})`,`((${x}) + ${b}) : ${a}`][m];
+    val=[a*n+b,a*(n+b),fmt(n+b,a)][m];
+   }
+   return formula(first+' = '+val)+math(two?`Меняется только значение x. Коэффициенты и y не меняются.`:'Выбери другое значение x и сравни результат.');
+  };break;
+ }
+ default:return false;
+ }
+ const v=session.value;
+ v.revealed=Math.min(v.revealed||0,labels.length-1);
+ el.innerHTML=`<div class="study-lab"><p>${math(prompt)}</p><div class="actions">${labels.map((label,i)=>`<button type="button" data-experiment="${i}">${math(label)}</button>`).join('')}</div><div class="study-observation" role="status"></div></div>`;
+ const buttons=el.querySelectorAll('[data-experiment]');
+ function show(){
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(v.revealed===i)));
+  el.querySelector('.study-observation').innerHTML=draw(v.revealed);
+ }
+ buttons.forEach((button,i)=>button.onclick=()=>{if(!button.closest('[inert]')){v.revealed=i;show();session.changed();}});
+ show();
+ return true;
+}
+
+
 function stepQuestion(task,i){
+ const guide=study(task);
+ if(guide?.rows[i])return guide.rows[i].ask;
  if(!i&&firstQuestions[task.id])return firstQuestions[task.id];
  const q=String(task.steps[i]?.q||'');
  if(/уг[ло]|градус|°/i.test(q))return 'Назови угол по вершине и лучам. Какое свойство связывает его с уже найденным углом?';
@@ -3304,13 +3809,15 @@ function stepQuestion(task,i){
  return 'Посмотри на последний найденный результат. В каких единицах он записан и что ещё надо узнать?';
 }
 function guidedHint(task,i,why=task.steps[i].why){
+ const row=study(task)?.rows[i];
+ if(row)return `<p data-method-question>${math(row.ask)}</p><details class="study-frame"><summary>Как записать этот шаг?</summary><p class="try-work">${math(row.work)}</p><details><summary>Разобрать этот шаг</summary><p>${math(why)}</p></details></details>`;
  return '<p data-method-question>'+math(stepQuestion(task,i))+'</p><details><summary>Показать объяснение шага</summary><p>'+math(why)+'</p></details>';
 }
 function answerForm(item,limit=4000,seed) {
  const choices=displayedChoices(item,seed);
  if(choices)return `<form id="answerForm"><fieldset><legend>Твой ответ: выбери вариант</legend><input id="answer" type="hidden" value=""><div class="actions answer-choices">${choices.map((choice,index)=>`<button type="button" id="answer-choice-${index}" data-answer-choice="${E(choice.value)}" aria-pressed="false">${math(choice.label)}</button>`).join('')}</div></fieldset><button class="primary" type="submit">Проверить</button></form>`;
  const placeholder=item?.answerKind==='match'?'Четыре цифры, например 2413':item?.answerKind==='multi'?'Номера, например 134':item?.answerKind==='solutions'?'Любое подходящее число':'Введи число или дробь';
- return `<form id="answerForm"><label for="answer">Твой ответ</label><div class="actions"><input id="answer" maxlength="${limit}" autocomplete="off" placeholder="${placeholder}" aria-describedby="fraction-input-help"><button class="primary" type="submit">Проверить</button></div><p id="fraction-input-help" class="muted">Дробь ${math("2/3")} вводи с клавиатуры как <code>2/3</code>.</p></form>`;
+ return `<form id="answerForm"><label for="answer">Твой ответ</label><div class="actions"><input id="answer" maxlength="${limit}" autocomplete="off" placeholder="${placeholder}" aria-describedby="fraction-input-help"><button class="primary" type="submit">Проверить</button></div><p id="fraction-input-help" class="muted">${item.exactValue&&item.id==='grade7-b-mixed-borrow'?'Смешанное число вводи через пробел, например <code>2 1/3</code>. ':''}Дробь ${math("2/3")} вводи с клавиатуры как <code>2/3</code>.</p></form>`;
 }
 function bindChoices(host,onChange) {
  const input=host.querySelector('#answer');if(!input)return;
@@ -3319,11 +3826,12 @@ function bindChoices(host,onChange) {
  buttons.forEach(button=>button.onclick=()=>{if(host.inert)return;input.value=button.dataset.answerChoice;draw();onChange(input.value);});draw();
 }
 function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels&&(!t.display?.intervals||omitVisual)?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
-root.PathPracticeView={displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
+root.PathPracticeView={study,entry,bindEntry,diagnosis,displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 if(!root.PathModels)return;
 const previous=PathModels.mount;
 PathModels.mount=function(el,t,options={}){
  const m=t.model,session=PathModels.session(el,m.kind,options),v=session.value,changed=session.changed;
+ if(m.kind==='plan'&&study(t)&&explore(el,t,session))return session;
  if(m.kind==='fraction-bars'){
   const [num,den]=m.fractions[0];v.selected=v.selected||[];v.checked=!!v.checked;
   el.innerHTML=`<p>Построй ${math(num+"/"+den)} одного целого. Выбирай доли кнопками — мышью, касанием или клавишей пробела.</p><div class="fraction-builder">${Array.from({length:den},(_,i)=>`<button aria-label="Доля ${i+1} из ${den}" aria-pressed="false" data-share="${i}">${i+1}</button>`).join('')}</div><button id="checkShares">Проверить модель</button><p id="modelFeedback" role="status"></p><p>Знаменатель сообщает, на сколько равных частей разделено целое. Числитель — сколько таких частей взято.</p>`;
@@ -3378,7 +3886,7 @@ PathModels.mount=function(el,t,options={}){
  }
  return previous(el,t,options);
 };
-root.PathPracticeView={displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
+root.PathPracticeView={study,entry,bindEntry,diagnosis,displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 })(window);
 
 /* Presentation only: the saved photo task and its answer values stay intact. */
@@ -4776,6 +5284,8 @@ const api={skills,recommend,numeric,show,clear};root.EgeRemediation=api;if(typeo
       (value.model === null || plain(value.model) && JSON.stringify(value.model).length <= 16000);
   }
   const roundVersionValid = (value, id) => value.roundVersion === undefined || id === 'round' && value.roundVersion === 2;
+  const savedTask = (id, seed, owner) => root.PathData.replayTask
+    ? root.PathData.replayTask(id, seed, owner.bankVersion) : root.PathData.task(id, seed);
   function lessonValid(value, id) {
     if (!plain(value) || !roundVersionValid(value, id) || !integer(value.seed) || !integer(value.stage, 4) || !integer(value.step, 20) || !integer(value.independent) || !integer(value.guided) ||
       !string(value.note) || !string(value.draft) || typeof value.help !== 'boolean' || typeof value.attempted !== 'boolean' ||
@@ -4783,7 +5293,7 @@ const api={skills,recommend,numeric,show,clear};root.EgeRemediation=api;if(typeo
     try {
       // The writer keeps done/checks when a pupil edits the input after success.
       // This editable draft is not the historical answer that earned the count.
-      const task = value.roundVersion === 2 ? root.PathData.roundPractice(value.seed) : root.PathData.task(id, value.seed);
+      const task = value.roundVersion === 2 ? root.PathData.roundPractice(value.seed) : savedTask(id, value.seed, value);
       return value.step <= task.steps.length;
     } catch (error) { return false; }
   }
@@ -4831,7 +5341,7 @@ const api={skills,recommend,numeric,show,clear};root.EgeRemediation=api;if(typeo
     return run.answers.every((answer, index) => {
       if (!plain(answer) || answer.id !== run.ids[index] || answer.seed !== run.seed + index || !string(answer.value) || typeof answer.correct !== 'boolean' ||
         answer.previouslySeen !== undefined && typeof answer.previouslySeen !== 'boolean' || answer.skipped !== undefined && typeof answer.skipped !== 'boolean') return false;
-      try { return answer.correct === (answer.value.trim() !== '' && root.PathData.correct(root.PathData.task(answer.id, answer.seed), answer.value)); }
+      try { return answer.correct === (answer.value.trim() !== '' && root.PathData.correct(savedTask(answer.id, answer.seed, run), answer.value)); }
       catch (error) { return false; }
     });
   }
@@ -4951,7 +5461,13 @@ const api={skills,recommend,numeric,show,clear};root.EgeRemediation=api;if(typeo
     const pendingLine = lines.find(line => line.next.kind === 'resume');
     const reviewLine = lines.find(line => line.next.kind === 'review');
     const learnedLine = lines.slice(0, 6).find(line => line.items.some(item => item.started === true));
-    const recommendation = activeCheck || oldCheck || pendingLine?.next || reviewLine?.next || unfinishedLine?.next || learnedLine?.next || lines[0].next;
+    const latest = runs.at(-1);
+    const missed = canResume && !checksUnknown && latest
+      ? latest.answers.findIndex(answer => !answer.skipped && !answer.correct && !answer.corrected) : -1;
+    const issue = missed>=0 && lines.flatMap(line=>line.items).find(item=>item.id===latest.answers[missed].id);
+    const correction = issue && {href:checkHref('review='+(missed+1)), title:issue.title, label:'Исправить в том же условии',
+      reason:'В последней работе возникла трудность в №'+(missed+1)+'. Условие и твой ответ сохранены.',kind:'review'};
+    const recommendation = activeCheck || oldCheck || correction || pendingLine?.next || reviewLine?.next || unfinishedLine?.next || learnedLine?.next || lines[0].next;
     return { status: sourceStatus(Object.values(sources).map(value => value.status)), lines, recommendation,
       sources: Object.fromEntries(Object.entries(sources).map(([key, value]) => [key, { status: value.status,
         ...(key === 'path' ? { resumeCompatible: canResume, resumeStatus: compatibility === 'compatible' && !canResume ? 'unverified' : compatibility } : {}) }])),
@@ -5188,7 +5704,14 @@ add('units',[
 ]);
 add('data',['Найди в условии значение с подписью «Вт». Нужен именно вторник.','Сложи значения для вторника и среды. Остальные дни в сумму не входят.']);
 add('formulas',['Подставь время в t²: умножь 3 на 3.','Умножь найденный квадрат времени на ускорение из условия.','Раздели полученное произведение на 2, как указано в формуле s=at²/2.']);
-add('probability',['Вычти число бракованных деталей из общего числа деталей.','Раздели число исправных деталей на число всех деталей в коробке.']);
+add('probability',(t,i)=>{
+ const p=t.params;
+ if(p?.ratio)return i
+  ? `В числителе нужно число частей ${p.major?'белых':'зелёных'} шаров. В знаменателе — все части вместе.`
+  : `Зелёные шары примем за одну часть. Белых частей — ${p.ratio}. Сколько частей получится, если их объединить?`;
+ return i ? `Раздели число ${p?.fault?'бракованных':'исправных'} деталей на число всех деталей в коробке.`
+  : 'Вычти число бракованных деталей из общего числа деталей.';
+});
 add('choice',['Умножь цену набора в A на нужное количество и прибавь доставку один раз.','Умножь цену набора в B на количество. Бесплатная доставка ничего не добавляет.','Сравни две полные стоимости с учётом доставки и выбери меньшую.']);
 add('graphs',(t,i)=>i===0?`Для ординаты подставь x = ${F(t.model.x)} в y=x². Наклон касательной вычисляется отдельно.`:`Для наклона подставь x = ${F(t.model.x)} в 2x. Здесь требуется значение производной.`);
 add('logic',['Слово «все» относится ко всей группе. Найди в условии численность группы.','Из числа изучающих алгебру вычти тех, кто изучает ещё и геометрию.']);
@@ -5229,7 +5752,7 @@ add('equations',(t,i)=>{
 add('numberline',['Левая граница строгая: само число на ней не подходит. Возьми следующее целое справа.','Правая граница нестрогая: число на ней входит в промежуток.','Из последнего целого вычти первое и прибавь 1, чтобы учесть обе крайние точки.']);
 add('integers',['Делимость на 22 требует делимости на 2. Проверь последнюю цифру оставшегося числа.','Разложи 22 на два взаимно простых множителя, один из которых 2.','Сохрани порядок пяти цифр и чётную последнюю цифру. Разность сумм цифр на нечётных и чётных местах должна делиться на 11.']);
 add('motion',journey);
-add('mixtures',['Найди 18% от исходной массы раствора. Это масса вещества, которое остаётся после добавления воды.','Сложи исходную массу раствора и массу добавленной воды.','Раздели массу вещества на новую массу раствора и умножь на 100%.']);
+add('mixtures',(t,i)=>at([`Найди ${t.params?.rate??18}% от исходной массы раствора. Это масса вещества, которое остаётся после добавления воды.`,'Сложи исходную массу раствора и массу добавленной воды.','Раздели массу вещества на новую массу раствора и умножь на 100%.'],i));
 add('reasoning',ring);
 
 practice('change',(t,i)=>i===0?`Умножь цену одной тетради (${F(t.params.price)} рублей) на количество тетрадей (${F(t.params.n)}).`:`Из ${F(t.params.paid)} рублей вычти стоимость всех тетрадей.`);
@@ -10484,7 +11007,7 @@ const firstQuestions=Object.freeze({
  "units": "Сколько кубических сантиметров занимает куб с ребром в один дециметр? Как это связано с литром?",
  "data": "Какие дни входят в вопрос? Закрой пальцем числа за остальные дни.",
  "formulas": "Какая величина в формуле возводится в квадрат? Подпиши единицы перед подстановкой.",
- "probability": "Какую деталь нужно выбрать? Отметь подходящие детали внутри общего числа.",
+ "probability": "Какие исходы подходят? Сколько всего равновозможных исходов?",
  "choice": "Что входит в стоимость заказа один раз, сколько бы наборов ни купили?",
  "graphs": "Как по наклону касательной заранее определить знак производной?",
  "logic": "Кто уже входит в группу изучающих алгебру? Какие две части вместе дают всю группу?",
@@ -10678,6 +11201,11 @@ function practiceRows(id){
  // Match only mathematically verified intermediate values; never guess the learner's reasoning.
  function learningFeedback(task,value) {
   const D=root.PathData,kind=task.answerKind;
+  if(task.id==='probability'&&task.params?.ratio){
+   const p=task.params,x=D.parse(value);
+   if(x!==null&&Math.abs(x-1/p.ratio)<1e-8)return 'Ты разделил число зелёных частей на число белых. В мешке есть шары обоих цветов. Сколько частей всего?';
+   if(x!==null&&Math.abs(x-(1-task.answer))<1e-8)return 'Получилась вероятность вынуть шар другого цвета. Проверь, о каком цвете спрашивают.';
+  }
   if(task.id==='round') {
    const count=D.parse(String(value));
    if(task.params && Number.isFinite(count)) {
@@ -10802,7 +11330,7 @@ function practiceRows(id){
   const markHelp=()=>{if(!root.document||!host.isConnected)return;l.help=true;expose(t);save();};
   const currentIndex=D.meta.filter(m=>!m.grade7&&!m.pre7&&m.pos===meta.pos);
   const journey=context.journey?.line?context.journey:null;
-  const lineNav=journey?`<nav class="journey-lesson-nav" aria-label="${journey.line.pos?'Задание ЕГЭ':'Учебная линия'}"><a class="back" href="${E(journey.line.href)}">← ${E(journey.line.title)}</a><a class="back" href="#map">Все задания</a></nav>`:'<a class="back" href="#map">← Все задания</a>';
+  const lineNav=journey?`<nav class="journey-lesson-nav" aria-label="${journey.line.pos?'Задание ЕГЭ':'Учебная линия'}"><a class="back" href="${E(journey.line.href)}">← ${E(journey.line.title)}</a><a class="back" href="#map">Поиск по темам</a></nav>`:'<a class="back" href="#map">← Поиск по темам</a>';
   const nextLink=journey?`<a class="btn" data-journey-next href="${E(journey.next?.href||journey.line.href)}" ${l.done?'':'hidden'}>${journey.next?'Дальше: '+E(journey.next.title):journey.line.pos?'К темам задания №'+journey.line.pos:'К результатам линии'}</a>`:'';
   const hintText=()=>l.step>=t.steps.length?'Все шаги пройдены. Запиши ответ на вопрос задачи.':root.PathTaskHints?.hint(t,l.step)||t.steps[l.step].q;
   const idea=`<p id="taskHint" class="task-first-start" aria-live="polite">${M(hintText())}</p>`+(learningCycle?`<details id="taskIdea"><summary>Короткое правило</summary><p class="task-first-idea">${M(meta.idea)}</p></details>`:'');
@@ -10818,8 +11346,49 @@ function practiceRows(id){
    host.querySelector('.task-first-course').insertAdjacentHTML('beforeend',
     `<p class="callout" data-ege-book><a href="/books/ege/base.html#try${meta.pos}">Книга · самостоятельная попытка №${meta.pos}</a>${lab?' · '+lab:''}</p>`);
   }
+  // Keep the current draft and link back to the exact guided lesson.
+  if(studyLink && /^https?:$/.test(root.location.protocol)){
+   const experiments={
+    1:['Места в автобусе','practice-change','practice-transport'],
+    3:['Дни на диаграмме','data','practice-interval-data'],
+    5:['Выбор билета','probability','practice-probability-opposite'],
+    6:['Два тарифа','choice','practice-rental'],
+    7:['Изменение за час','practice-graph-match','practice-graph-slope'],
+    11:['Вытеснение воды','practice-pour','practice-displacement'],
+    14:['Деление на дробь','fractions','practice-fraction-divide'],
+    15:['Восстановить целое','percent','practice-percent-reverse'],
+    20:['Вода и соль','motion','practice-mixture-water'],
+    21:['Баллы за ответы','practice-integer-budget']
+   };
+   const lab=experiments[meta.pos];
+   if(lab && lab.slice(1).includes(meta.id)){
+    const href='../experiments/index.html?from='+encodeURIComponent(meta.id)+'#'+meta.pos;
+    host.querySelector('.task-first-heading').insertAdjacentHTML('beforeend',
+     `<a data-base-experiment href="${href}">Наглядный опыт · ${lab[0]}</a>`);
+   }
+  }
   const $=selector=>host.querySelector(selector),help=$('#taskHelp'),model=$('#taskModel'),steps=$('#taskSteps'),note=$('#taskNote');
   const answer=$('#answer');answer.value=u.finalDraft;
+  // Supplementary work counts as help, never as completion of the exam lesson.
+  if(learningCycle && root.self===root.top && /^https?:$/.test(root.location.protocol) &&
+     !['board','learning','practice','embed','embedded','groupLesson','room','exam'].some(key=>query.has(key)) &&
+     query.get('mode')!=='exam' && meta.pos===15 &&
+     /^(?:percent|practice-fraction-percent|practice-percent-(?:part|whole|rate|change|reverse|chain))$/.test(meta.id)){
+   const intro=root.document.createElement('a');
+   intro.className='btn';
+   intro.href='/trainers/prosto-procenty-6.html?from=ege-lesson&lesson='+meta.id+(studyLink?'&guide=steps':'');
+   intro.textContent='Просто проценты с нуля';
+   const noteVisit=()=>{
+    if(!l.done)markHelp();
+    // With no writable progress, keep the current draft open in this tab.
+    if(root.document.getElementById('storage')?.hidden===false){
+     intro.target='_blank';intro.rel='noopener';
+    }
+   };
+   intro.addEventListener('click',noteVisit);
+   intro.addEventListener('auxclick',event=>{if(event.button===1)noteVisit();});
+   $('.task-first-help-actions').append(intro);
+  }
   const studyButton=$('#new'),helpLabel=help.querySelector('summary'),stepsLabel=steps.querySelector('summary');
   if(studyLink && journey?.next && $('[data-journey-next]')?.hash.startsWith('#lesson=')){
    $('[data-journey-next]').search='?guide=steps';
@@ -11116,7 +11685,9 @@ const M=text=>PathPracticeView.math(text);
 const integer=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<10000&&typeof a.correct==='boolean';
 const runOK=r=>r&&['exam','diagnostic'].includes(r.kind)&&Array.isArray(r.ids)&&r.ids.length===21&&r.ids.every(id=>D.meta.some(l=>l.id===id))&&Array.isArray(r.answers)&&r.answers.length<=21&&r.answers.every(answerOK)&&integer(r.seed)&&integer(r.i,21)&&Number.isFinite(r.start)&&(r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=10000);
-function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst)))&&(!x.active||runOK(x.active));}
+function validLesson(k,l){return D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst));}
+function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>validLesson(k,l))&&
+ (x.page20===undefined||x.lessons.probability&&validLesson("probability",x.page20)&&x.page20.bankVersion===2)&&(!x.active||runOK(x.active));}
 
 function readProgress(raw){const value=JSON.parse(raw);return D.practice?.expandTask21Progress?.(value)??value;}
 function writeProgress(value){return D.practice?.packTask21Progress?.(value)??value;}
@@ -11139,11 +11710,55 @@ function save(){
   if(separatePractice)lastSeparateSave=raw;
  }catch(e){writable=false;notice('Не удалось сохранить работу в браузере. Скачайте отчёт и резервную копию.');}
 }
+function newLesson(seed){
+ return {seed,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]};
+}
 function lesson(id){
- if(state.lessons[id])return state.lessons[id];
- const row=state.lessons[id]={seed:id==='equations'?10:state.serial++,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]};
+ const prior=state.lessons[id],query=new URLSearchParams(location.search);
+ const book=id==='probability'&&!separatePractice&&!query.has('learning')&&!query.has('practice')&&
+  window.self===window.top&&(query.get('guide')==='steps'||query.get('book')==='20');
+ if(prior){
+  if(!book)return prior;
+  // Already working on the book pair in the main slot, including pre-update drafts.
+  if(!state.page20&&prior.bankVersion===2&&(prior.seed===4||prior.seed===12))return prior;
+  // Never replace a previous question, its working or the pupil's own notes.
+  if(!state.page20)state.page20={...newLesson(4),bankVersion:2};
+  return state.page20;
+ }
+ const row=state.lessons[id]=newLesson(id==='equations'?10:state.serial++);
  if(id==='practice-graph-match'&&D.graphMatchPractice)row.graphVersion=2;
+ if(D.revisedFamily?.(id))row.bankVersion=2;
+ if(book)row.seed=4;
  return row;
+}
+function bookSave(l){
+ if(l!==state.page20)return save;
+ // The switch to independent practice removes guide=steps. Preserve the slot.
+ const url=new URL(location.href);
+ if(url.searchParams.get('book')!=='20'){
+  url.searchParams.set('book','20');
+  history.replaceState(history.state,'',url.href);
+ }
+ let independent=l.independent,guided=l.guided;
+ return ()=>{
+  if(l!==state.page20)return;
+  const prior=state.lessons.probability;
+  prior.independent+=l.independent-independent;
+  prior.guided+=l.guided-guided;
+  independent=l.independent;guided=l.guided;
+  save();
+ };
+}
+function linkPreviousProbability(l){
+ if(l!==state.page20)return;
+ const url=new URL(location.href);
+ url.searchParams.delete('book');url.searchParams.delete('guide');
+ const link=document.createElement('a');
+ link.href=url.href;
+ link.textContent='С. 20 · Вернуться к прежней задаче';
+ link.className='back';
+ const nav=root.querySelector('.journey-lesson-nav');
+ if(nav)nav.append(link);else root.prepend(link);
 }
 function setHash(s){location.hash=s;}
 function feedback(s,bad=false){let f=$('#feedback');if(f){f.innerHTML=M(s);f.className='feedback '+(bad?'bad':'good');}}
@@ -11151,20 +11766,47 @@ function taskKey(t){if(t.progressKey)return t.progressKey;if(t.geometryRebuild==
 function seen(t){return !!state.seen[t.q]||!!state.seen[taskKey(t)];}function expose(t){state.seen[taskKey(t)]=true;}
 const initialHeader=document.querySelector('header').innerHTML,initialFooter=document.querySelector('footer').innerHTML;
 const grade7Subjects={algebra:'Алгебра',geometry:'Геометрия',foundation:'Базовая математика'};
-function courseChrome(meta){const grade7=!!meta?.grade7,header=document.querySelector('header'),footer=document.querySelector('footer');if(grade7){header.innerHTML='<strong>MathExam · 7 класс</strong><nav aria-label="Учебная навигация"><a class="btn" href="../../grade7/">Мой курс · 7 класс</a><a class="btn" href="#grade7">Все тренажёры курса</a><a class="btn" href="https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route">Мой кабинет</a><a class="btn" href="#report">Работа в этом браузере</a></nav>';footer.innerHTML='<p>Авторские задания для 7 класса и повторения основ. Для общей истории и сдачи преподавателю открывай задания в своём кабинете. На этой отдельной странице результаты сохраняются только в текущем браузере.</p>';if(meta.geometryRebuild){header.querySelector('nav').insertAdjacentHTML('afterbegin','<a class="btn" href="../../grade7/geometry-rebuild/">Сначала понятно · все темы</a>');}}else if(header.innerHTML!==initialHeader){header.innerHTML=initialHeader;footer.innerHTML=initialFooter;}}
+function courseChrome(meta){const grade7=!!meta?.grade7,header=document.querySelector('header'),footer=document.querySelector('footer');header.classList.remove('study-head');if(grade7){header.innerHTML='<strong>MathExam · 7 класс</strong><nav aria-label="Учебная навигация"><a class="btn" href="../../grade7/">Мой курс · 7 класс</a><a class="btn" href="#grade7">Все тренажёры курса</a><a class="btn" href="https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route">Мой кабинет</a><a class="btn" href="#report">Работа в этом браузере</a></nav>';footer.innerHTML='<p>Авторские задания для 7 класса и повторения основ. Для общей истории и сдачи преподавателю открывай задания в своём кабинете. На этой отдельной странице результаты сохраняются только в текущем браузере.</p>';if(meta.geometryRebuild){header.querySelector('nav').insertAdjacentHTML('afterbegin','<a class="btn" href="../../grade7/geometry-rebuild/">Сначала понятно · все темы</a>');}}else if(header.innerHTML!==initialHeader){header.innerHTML=initialHeader;footer.innerHTML=initialFooter;}}
 function grade7Map(){courseChrome({grade7:true});document.title='7 класс и основы · MathExam';const subjects=[...Object.entries(grade7Subjects),['pre7','Основы до 7 класса']];root.innerHTML='<p class="eyebrow">МОЖНО ИДТИ В СВОЁМ ТЕМПЕ</p><h1>Алгебра, геометрия и основы</h1><p class="lead">Выбирай любую тему. Посмотри модель, пройди шаги и проверь себя на новом примере.</p><p><a class="btn primary" href="https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route">Заниматься с сохранением в кабинете →</a> <a class="btn" href="../../grade7/">Курс, шпаргалки и видео →</a></p><div class="cards">'+subjects.map(([subject,title])=>'<section class="card"><h2>'+title+'</h2><ul class="trainer-list">'+D.meta.filter(m=>m.grade7&&(subject==='pre7'?m.pre7:!m.pre7&&m.subject===subject)).map(m=>'<li><a href="#lesson='+m.id+'">'+E(m.title)+'</a></li>').join('')+'</ul></section>').join('')+'</div>'; }
 const stageLabels=['Понять','Исследовать','Решить по шагам','Самостоятельно','Объяснить'];
 // Older personal drafts, exams and shared lessons keep the numbers they opened with.
 function personalTask(id,row){
  if(id==='practice-graph-match'&&row.graphVersion===2)return D.graphMatchPractice(row.seed);
- return id==='round' && row.roundVersion===2 ? D.roundPractice(row.seed) : D.task(id,row.seed);
+ if(id==='round'&&row.roundVersion===2)return D.roundPractice(row.seed);
+ return savedTask(id,row.seed,row);
+}
+function savedTask(id,seed,owner){
+ return D.replayTask?D.replayTask(id,seed,owner.bankVersion):D.task(id,seed);
+}
+// Both banks have three forms, but arrange them differently in their 360 seeds.
+// A stride coprime with 360 visits each seed once. Prefer an unseen question,
+// then the next form, then a different numerical answer. A finite bank can run out.
+function nextSchoolSeed(id,seed){
+ const prior=D.task(id,seed),mode=prior.params.mode;
+ let best=seed,score=-1;
+ for(let i=1;i<360;i++){
+  const next=(seed+137*i)%360,task=D.task(id,next);
+  const rank=(seen(task)?0:4)+(task.params.mode===(mode+1)%3?2:task.params.mode!==mode?1:0);
+  const value=2*rank+(D.correct(task,prior.a)?0:1);
+  if(value>score){best=next;score=value;}
+  if(score===13)break;
+ }
+ return best;
 }
 function fresh(id,stage=3){
  const l=lesson(id),meta=D.meta.find(m=>m.id===id),ege=meta&&!meta.grade7&&!meta.pre7,previous=ege?personalTask(id,l):null;
  const takeSeed=()=>{if(!ege)return state.serial++;const seed=state.serial;state.serial=seed>=1e9?11:seed+1;return seed;};
  if(id==='round'&&typeof D.roundPractice==='function')l.roundVersion=2;
  if(id==='practice-graph-match'&&D.graphMatchPractice)l.graphVersion=2;
+ if(D.revisedFamily?.(id))l.bankVersion=2;
+ const previousSchoolSeed=l.seed;
  l.seed=takeSeed();
+ // A first unaided transfer from the book should keep the ratio model,
+ // with new numbers. The usual seen check still applies.
+ if(id==='probability'&&previous?.params?.ratio===4&&!previous.params.major)l.seed=12;
+ if((D.grade7Foundations?.has(id)||D.grade7Algebra?.has(id))&&stage===3){
+  l.seed=nextSchoolSeed(id,previousSchoolSeed);
+ }
  if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
   let candidate=personalTask(id,l);
@@ -11184,7 +11826,11 @@ function map(){
  const cards=q=>{$('#cards').innerHTML=positionNames.map((name,i)=>{const items=D.meta.filter(m=>m.pos===i+1&&(!q||(m.title+' '+m.idea+' '+m.pos).toLowerCase().includes(q.toLowerCase())));if(!items.length)return '';return `<section class="card"><span class="badge">Задание ${i+1}</span><h2>${name}</h2><details ${q?'open':''}><summary>${items.length} типов задач — выбрать</summary><ul class="trainer-list">${items.map(m=>{const l=state.lessons[m.id];return `<li><a href="#lesson=${m.id}">${E(m.title)}</a>${l?`<small>Самостоятельно: ${l.independent||0}; разборов: ${l.guided||0}</small>`:''}</li>`;}).join('')}</ul></details></section>`;}).join('')||'<p>Ничего не найдено. Попробуй «дроби», «площадь» или номер задания.</p>';};cards('');$('#search').oninput=e=>cards(e.target.value);
 }
 function foundation(){
- root.innerHTML='<a href="#map">← Все тренажёры</a><p class="eyebrow">Общий маршрут для школьной математики и ЕГЭ</p><h1>Дроби. Проценты. Пропорции.</h1><p class="lead">Начни с первого непонятного шага. Если умеешь решать без подсказок, переходи дальше. Завершение разбора — подготовка, самостоятельное новое решение — отдельный результат.</p><ol class="foundation-route">'+D.practice.foundation.map(id=>{let m=D.meta.find(x=>x.id===id),l=state.lessons[id];return `<li><h2><a href="#lesson=${id}">${E(m.title)}</a></h2><p>${E(m.idea)}</p><span>${l?`Самостоятельно: ${l.independent||0}. Разборов: ${l.guided||0}.`:'Ещё не открывали.'}</span></li>`;}).join('')+'</ol><div class="actions"><a class="btn" href="../algebra/index.html#base">Базовые действия</a><a class="btn" href="../percent/index.html">Лаборатория процентов</a><a class="btn primary" href="#report">Мои результаты</a></div>';
+ const args=new URLSearchParams(location.search);
+ const primer=window.self===window.top&&/^https?:$/.test(location.protocol)&&
+  !['board','learning','embed','embedded','room','groupLesson','practice','exam'].some(k=>args.has(k))&&args.get('mode')!=='exam'
+  ?'<p><a class="btn" href="/trainers/prosto-procenty-6.html?from=ege-path">Просто проценты с нуля</a></p>':'';
+ root.innerHTML='<a href="#map">← Все тренажёры</a><p class="eyebrow">Общий маршрут для школьной математики и ЕГЭ</p><h1>Дроби. Проценты. Пропорции.</h1><p class="lead">Начни с первого непонятного шага. Если умеешь решать без подсказок, переходи дальше. Завершение разбора — подготовка, самостоятельное новое решение — отдельный результат.</p><ol class="foundation-route">'+D.practice.foundation.map(id=>{let m=D.meta.find(x=>x.id===id),l=state.lessons[id];return `<li><h2><a href="#lesson=${id}">${E(m.title)}</a></h2><p>${E(m.idea)}</p>${id==='practice-fraction-percent'?primer:''}<span>${l?`Самостоятельно: ${l.independent||0}. Разборов: ${l.guided||0}.`:'Ещё не открывали.'}</span></li>`;}).join('')+'</ol><div class="actions"><a class="btn" href="../algebra/index.html#base">Базовые действия</a><a class="btn" href="../percent/index.html">Лаборатория процентов</a><a class="btn primary" href="#report">Мои результаты</a></div>';
 }
 function support(t,omitVisual=false){return window.PathPracticeView?PathPracticeView.markup(t,omitVisual):'';}
 function equationPracticeLinks(id){if(id!=='equations'&&!D.equationPractice?.has(id))return '';return `<section class="panel equation-practice-menu"><h2>Потренироваться на похожих уравнениях</h2><p>Четыре набора по 240 разных условий. Выбери один тип: новые варианты останутся линейными уравнениями этого типа.</p><div class="actions">${D.equationPractice.families.map(m=>`<a class="btn ${id===m.id?'primary':''}" href="#lesson=${m.id}" ${id===m.id?'aria-current="page"':''}>${E(m.title)}</a>`).join('')}</div>${D.equationPractice.has(id)?'<p>Кнопки «Ещё по шагам» и «Ещё задача этого типа» дают новое условие выбранного типа. После 240 показанных условий начнутся повторы; они не добавляют новых самостоятельных успехов.</p>':''}</section>`;}
@@ -11201,15 +11847,44 @@ function showLesson(id){const meta=D.meta.find(m=>m.id===id);if(!meta)return map
   root.innerHTML='<p>Чтобы открыть сохранённый пример с теми же числами, обнови страницу.</p><a href="#map">Все задания</a>';
   return;
  }
- const t=personalTask(id,l);if(l.step>t.steps.length)l.step=0;document.title=meta.title+(meta.grade7?' · 7 класс':' · ЕГЭ база');if(!meta.grade7&&!meta.pre7&&window.PathTaskFirst){PathTaskFirst.mount(root,{meta,task:t,lesson:l,save,seen,expose,fresh,setHash,equationPracticeLinks,fractionPracticeLink,learningCycle:true,journey:window.EgeBazaExamMap?{line:EgeBazaExamMap.forLesson(id),next:EgeBazaExamMap.nextLesson(id)}:window.EgeBazaJourney?{line:EgeBazaJourney.lineForLesson(id),next:EgeBazaJourney.nextLesson(id)}:null});if(separatePractice)keepSeparateLessonLinks();return;}if(PathPracticeView.photoProof?.supports(t)){showPhotoProof(id,t,l);return;}const source=meta.grade7?'<p class="source">Авторская практика для 7 класса: свои условия, пошаговый разбор и новые варианты. <a href="../../grade7/">Вернуться к курсу</a>.</p>':`<p class="source">Связь: базовый ЕГЭ, позиция ${meta.pos}. Задача авторская. <a href="../sources/index.html#p${meta.pos}">Что сверено с ФИПИ</a>.</p>`;
+ const t=personalTask(id,l),guide=PathPracticeView.study?.(t);if(l.step>t.steps.length)l.step=0;document.title=meta.title+(meta.grade7?' · 7 класс':' · ЕГЭ база');if(!meta.grade7&&!meta.pre7&&window.PathTaskFirst){PathTaskFirst.mount(root,{meta,task:t,lesson:l,save:bookSave(l),seen,expose,fresh,setHash,equationPracticeLinks,fractionPracticeLink,learningCycle:true,journey:window.EgeBazaExamMap?{line:EgeBazaExamMap.forLesson(id),next:EgeBazaExamMap.nextLesson(id)}:window.EgeBazaJourney?{line:EgeBazaJourney.lineForLesson(id),next:EgeBazaJourney.nextLesson(id)}:null});linkPreviousProbability(l);if(separatePractice)keepSeparateLessonLinks();return;}if(PathPracticeView.photoProof?.supports(t)){showPhotoProof(id,t,l);return;}const source=meta.grade7?'<p class="source">Авторская практика для 7 класса: свои условия, пошаговый разбор и новые варианты. <a href="../../grade7/">Вернуться к курсу</a>.</p>':`<p class="source">Связь: базовый ЕГЭ, позиция ${meta.pos}. Задача авторская. <a href="../sources/index.html#p${meta.pos}">Что сверено с ФИПИ</a>.</p>`;
 root.innerHTML=`<a href="${meta.grade7?'#grade7':'#map'}">← Все темы</a><p class="eyebrow">${meta.pre7?'Основы до 7 класса':meta.grade7?'7 класс · '+grade7Subjects[meta.subject]:'Задание '+meta.pos}</p><h1>${E(meta.title)}</h1><label>${meta.grade7?'Тема для тренировки':'Тип задачи в этой позиции'} <select id="typeSelect">${D.meta.filter(m=>meta.grade7?m.grade7&&!!m.pre7===!!meta.pre7&&m.subject===meta.subject:m.pos===meta.pos).map(m=>`<option value="${m.id}" ${m.id===id?'selected':''}>${E(m.title)}</option>`).join('')}</select></label><nav class="stage-nav" aria-label="Шаги урока">${(meta.geometryRebuild?['Главная идея','Мастерская','По шагам','Мой ответ','Объясняю']:stageLabels).map((s,i)=>`<button data-stage="${i}" ${i===l.stage?'aria-current="step"':''}>${i+1}. ${s}</button>`).join('')}</nav>${meta.geometryRebuild&&[2,3].includes(l.stage)?'<aside class="geometry-entry" aria-label="Как пройти задание"><strong>Одна задача — маленькая миссия</strong><p>Впервые здесь? Найди элементы на рисунке и собери рассуждение. Ошибки можно исправлять, подсказки — брать без штрафа.</p><button type="button" class="primary" data-geometry-explore>Сначала в мастерскую</button></aside>':''}<div id="lesson"></div>${equationPracticeLinks(id)}${fractionPracticeLink(id)}${id==='motion'?'<p class="callout">Ещё один вид текстовых задач: <a href="../work-rate/index.html">землекопы и совместная работа без уравнений</a>.</p>':''}${source}`;
-$('#typeSelect').onchange=e=>setHash('lesson='+e.target.value);root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{let n=+b.dataset.stage;if(n===3&&l.stage!==3){fresh(id,3);return;}l.stage=n;if(n<3){l.help=true;expose(t);}save();render();});let box=$('#lesson');
+if(guide){
+ const head=document.querySelector('header'),nav=head.querySelector('nav');
+ head.classList.add('study-head');
+ const menu=document.createElement('details');
+ menu.innerHTML='<summary>Меню</summary>';menu.append(nav);head.append(menu);
+ const select=$('#typeSelect').closest('label'),options=document.createElement('details');
+ options.className='study-themes';options.innerHTML='<summary>Сменить тему</summary>';select.before(options);options.append(select);
+ const steps=root.querySelector('.stage-nav');
+ steps.classList.add('study-stages');
+ const active=steps.querySelector('[aria-current]');
+ if(active)steps.scrollLeft=active.offsetLeft-steps.offsetLeft-8;
+}
+$('#typeSelect').onchange=e=>setHash('lesson='+e.target.value);root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{let n=+b.dataset.stage;if(n===3&&l.stage!==3){fresh(id,3);return;}if(guide&&l.stage===3&&n!==3){l.draft='';l.step=0;}l.stage=n;if(n<3){l.help=true;expose(t);}save();render();});let box=$('#lesson');
 if(meta.geometryRebuild&&$('[data-geometry-explore]'))$('[data-geometry-explore]').onclick=()=>{l.stage=1;l.help=true;save();render();};
-if(l.stage===0){expose(t);box.innerHTML=`<section class="panel"><h2>Главная идея</h2><p class="lead">${M(meta.idea)}</p><div class="callout"><b>Перед вычислением спроси себя</b><p>${(id==='equations'||D.equationPractice?.has(id))?'Что именно я переношу: слагаемое или множитель? Почему равенство останется верным?':'Что дано, что неизвестно и какая связь между ними? Какие единицы нужны в ответе?'}</p></div><p class="task">${M(t.q)}</p>${support(t)}<button class="primary" id="next">Исследовать модель →</button></section>`;$('#next').onclick=()=>{l.stage=1;save();render();};}
+if(l.stage===0){expose(t);
+ if(guide){
+  box.innerHTML=`<section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${PathPracticeView.entry(t,guide)}<button id="next" class="primary">Исследовать модель →</button><details><summary>Вспомнить правило</summary><p>${M(meta.idea)}</p></details></section>`;
+  PathPracticeView.bindEntry(box,guide);
+ }else box.innerHTML=`<section class="panel"><h2>Главная идея</h2><p class="lead">${M(meta.idea)}</p><div class="callout"><b>Перед вычислением спроси себя</b><p>${(id==='equations'||D.equationPractice?.has(id))?'Что именно я переношу: слагаемое или множитель? Почему равенство останется верным?':'Что дано, что неизвестно и какая связь между ними? Какие единицы нужны в ответе?'}</p></div><p class="task">${M(t.q)}</p>${support(t)}<button class="primary" id="next">Исследовать модель →</button></section>`;$('#next').onclick=()=>{l.stage=1;save();render();};}
 if(l.stage===1){expose(t);l.help=true;box.innerHTML=`<section class="panel"><p class="task">${M(t.q)}</p>${support(t,['polygon-build','pre7-lab','grade7-construction'].includes(t.model.kind))}${t.model.expansion?`<p class="callout">${M(t.model.expansion)}</p>`:''}<div id="model"></div><button id="next" class="primary">Перейти к решению →</button></section>`;PathModels.mount($('#model'),t);$('#next').onclick=()=>{l.stage=2;save();render();};}
-if(l.stage===2){expose(t);box.innerHTML=`<section class="panel"><p class="task">${M(t.q)}</p>${support(t)}<ol class="steps">${t.steps.slice(0,l.step).map(s=>`<li>${M(s.q)} <b>${M(s.a===undefined?'Условия выполнены':PathPracticeView.answerText(s))}</b><br>${M(s.why)}</li>`).join('')}</ol>${l.step<t.steps.length?`<div class="callout"><b>Шаг ${l.step+1}/${t.steps.length}</b><p>${M(t.steps[l.step].q)}</p></div>${answerForm(t.steps[l.step],l.seed)}<button id="hint">Подсказать смысл шага</button><div id="hintText"></div>`:'<h2>Разбор завершён</h2><p>Теперь реши новый вариант, выбрав способ самостоятельно.</p><button id="new" class="primary">Новый самостоятельный вариант</button>'}${(id==='equations'||D.equationPractice?.has(id))?'<button id="moreGuided">Ещё по шагам: похожее уравнение</button>':''}<p id="feedback" class="feedback" role="status"></p><details id="gap"><summary>Мешает пробел в основе?</summary><p>Откройте нужный навык; эта вкладка сохраняет текущий шаг. После тренировки вернитесь сюда.</p><a class="btn" href="#foundation">Маршрут: дроби, проценты, пропорции</a><a class="btn" target="_blank" rel="noopener" href="../algebra/index.html">Знаки, дроби и действия</a> <a class="btn" target="_blank" rel="noopener" href="../percent/index.html">Проценты и пропорции</a></details></section>`;if($('#answerForm')){$('#answer').value=l.draft||'';PathPracticeView.bindChoices(root,value=>{l.draft=value;save();});$('#answer').oninput=e=>{l.draft=e.target.value.slice(0,10000);save();};$('#answerForm').onsubmit=e=>{e.preventDefault();if(!$('#answer').value.trim())return feedback('Сначала введи ответ.',true);let s=t.steps[l.step];if(D.correct(s,$('#answer').value)){l.step++;l.draft='';if(l.step===t.steps.length)l.guided=(l.guided||0)+1;save();render();$('#answer')?.focus();}else{l.help=true;save();feedback(PathPracticeView.wrongFeedback(s,$('#answer').value,PathPracticeView.stepQuestion?.(t,l.step)||s.q),true);EgeRemediation.show({id,meta,task:t,stepIndex:l.step,value:$('#answer').value,expected:s.a});}};$('#hint').onclick=()=>{l.help=true;$('#hintText').innerHTML=PathPracticeView.guidedHint?.(t,l.step)||M(t.steps[l.step].why);save();};}else $('#new').onclick=()=>fresh(id);if($('#moreGuided'))$('#moreGuided').onclick=()=>{const target=id==='equations'?'equations-linear':id;if(target!==id)setHash('lesson='+target);fresh(target,2);};$('#gap').ontoggle=()=>{if($('#gap').open){l.help=true;save();}};}
-if(l.stage===3){box.innerHTML=`<section class="panel"><span class="badge">${t.geometryRebuild ? (id.startsWith('grade7-r-photo-proof-') ? 'Мой ответ по рисунку' : 'Мой ответ') : 'Новый вариант · без открытого разбора'}</span><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" class="feedback" role="status"></p><div class="actions"><button id="explain">Разобрать этот вариант</button><button id="new">Другие числа</button><button id="next">Объяснить своими словами →</button></div><p class="muted">Засчитывается первая верная попытка без подсказки на ранее не показанном условии. Повтор и исправление полезны, но отмечаются отдельно.</p></section>`;$('#answer').value=l.draft||'';PathPracticeView.bindChoices(root,value=>{l.draft=value;save();});$('#answer').oninput=e=>{l.draft=e.target.value.slice(0,10000);save();};$('#answerForm').onsubmit=e=>{e.preventDefault();const v=$('#answer').value;if(!v.trim())return feedback('Сначала введи ответ.',true);if(l.done)return feedback('Этот вариант уже проверен. Возьми другие числа.');const ok=D.correct(t,v),clean=!l.attempted&&!l.help&&!seen(t);l.attempted=true;expose(t);if(ok){EgeRemediation.clear();l.done=true;if(clean)l.independent=(l.independent||0)+1;l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:clean}).slice(-100);feedback(clean?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.');}else{l.help=true;feedback(PathPracticeView.wrongFeedback(t,v,'Пока неверно. Проверь знак, единицы и то, что спрашивается. Можно разобрать этот вариант по шагам.'),true);EgeRemediation.show({id,meta,task:t,value:v,expected:t.answer,openSteps:()=>$('#explain').click()});}save();};$('#explain').onclick=()=>{l.help=true;l.stage=2;expose(t);save();render();};$('#new').onclick=()=>fresh(id);$('#next').onclick=()=>{l.stage=4;save();render();};}
-if(l.stage===4){box.innerHTML=`<section class="panel"><h2>Объясни ход мысли</h2><p>Какую связь ты использовал? Почему действие допустимо? Как можно проверить ответ другим способом?</p><textarea id="note" placeholder="Я выбрал(а)… потому что… Проверил(а)…">${E(l.note||'')}</textarea><p class="muted">Текст сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает качество объяснения.</p><div class="actions"><a class="btn" href="#report">Мой отчёт</a>${nextLesson(id)?`<a class="btn primary" href="#lesson=${nextLesson(id)}">Следующая тема →</a>`:`<a class="btn primary" href="../../grade7/geometry-rebuild/">Конец списка · выбрать, что повторить</a>`}</div></section>`;$('#note').oninput=e=>{l.note=e.target.value.slice(0,10000);save();};}if(id.startsWith('grade7-r-photo-proof-')){if($('#new'))$('#new').textContent='Повторить этот рисунок';const note=document.createElement('p');note.className='muted';note.textContent='Этот рисунок повторяется. Для нового условия выбери похожий урок в маршруте; полноту доказательства проверит преподаватель.';box.append(note);if(l.stage===2&&l.step===t.steps.length)box.querySelector('h2 + p').textContent='Теперь объясни доказательство своими словами.';}save();}
+if(l.stage===2){expose(t);let lastError=null;box.innerHTML=`<section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${guide&&l.step>1?`<details class="study-past"><summary>Верные шаги · ${l.step}</summary>`:''}<ol class="steps">${t.steps.slice(0,l.step).map(s=>`<li>${M(s.q)} <b>${M(s.a===undefined?'Условия выполнены':PathPracticeView.answerText(s))}</b><br>${M(s.why)}</li>`).join('')}</ol>${guide&&l.step>1?'</details>':''}${l.step<t.steps.length?`<div class="callout"><b>Шаг ${l.step+1}/${t.steps.length}</b><p>${M(t.steps[l.step].q)}</p></div>${answerForm(t.steps[l.step],l.seed)}<button id="hint">${guide?'Подсказка к шагу':'Подсказать смысл шага'}</button><div id="hintText"></div>`:'<h2>Разбор завершён</h2><p>Теперь реши новый вариант, выбрав способ самостоятельно.</p><button id="new" class="primary">Новый самостоятельный вариант</button>'}${(id==='equations'||D.equationPractice?.has(id))?'<button id="moreGuided">Ещё по шагам: похожее уравнение</button>':''}<p id="feedback" class="feedback" role="status"></p><details id="gap"><summary>Мешает пробел в основе?</summary><p>Откройте нужный навык; эта вкладка сохраняет текущий шаг. После тренировки вернитесь сюда.</p><a class="btn" href="#foundation">Маршрут: дроби, проценты, пропорции</a><a class="btn" target="_blank" rel="noopener" href="../algebra/index.html">Знаки, дроби и действия</a> <a class="btn" target="_blank" rel="noopener" href="../percent/index.html">Проценты и пропорции</a></details></section>`;if($('#answerForm')){$('#answer').value=l.draft||'';PathPracticeView.bindChoices(root,value=>{l.draft=value;save();});$('#answer').oninput=e=>{l.draft=e.target.value.slice(0,10000);save();};$('#answerForm').onsubmit=e=>{e.preventDefault();let s=t.steps[l.step];if(!$('#answer').value.trim())return feedback(s.choices?'Сначала выбери вариант.':'Сначала введи ответ.',true);if(D.correct(s,$('#answer').value)){l.step++;l.draft='';if(l.step===t.steps.length)l.guided=(l.guided||0)+1;save();render();$('#answer')?.focus();}else if(guide){
+ const v=$('#answer').value,reason=PathPracticeView.diagnosis(t,l.step,v);
+ if(lastError===reason){
+  $('#hintText').innerHTML=PathPracticeView.guidedHint(t,l.step);
+  $('#hintText details').open=true;
+ }else $('#hintText').textContent='';
+ lastError=reason;l.help=true;save();feedback(reason,true);
+ ($('#hintText details')?$('#hintText'):$('#feedback')).scrollIntoView?.({block:'nearest'});
+ }else{l.help=true;save();feedback(PathPracticeView.wrongFeedback(s,$('#answer').value,PathPracticeView.stepQuestion?.(t,l.step)||s.q),true);EgeRemediation.show({id,meta,task:t,stepIndex:l.step,value:$('#answer').value,expected:s.a});}};$('#hint').onclick=()=>{l.help=true;$('#hintText').innerHTML=PathPracticeView.guidedHint?.(t,l.step)||M(t.steps[l.step].why);if(guide)$('#hintText').scrollIntoView?.({block:'nearest'});save();};}else $('#new').onclick=()=>fresh(id);if(guide&&l.step>0&&l.step<t.steps.length){
+ const back=document.createElement('button');back.type='button';back.id='previousStep';back.textContent='Назад на шаг';
+ back.onclick=()=>{l.step--;l.draft='';l.help=true;save();render();};$('#hint').after(back);
+}if($('#moreGuided'))$('#moreGuided').onclick=()=>{const target=id==='equations'?'equations-linear':id;if(target!==id)setHash('lesson='+target);fresh(target,2);};$('#gap').ontoggle=()=>{if($('#gap').open){l.help=true;save();}};}
+if(l.stage===3){box.innerHTML=`<section class="panel"><span class="badge">${t.geometryRebuild ? (id.startsWith('grade7-r-photo-proof-') ? 'Мой ответ по рисунку' : 'Мой ответ') : 'Новый вариант · без открытого разбора'}</span><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" class="feedback" role="status"></p><div class="actions"><button id="explain">Разобрать этот вариант</button><button id="new">Другие числа</button><button id="next">Объяснить своими словами →</button></div><p class="muted">Засчитывается первая верная попытка без подсказки на ранее не показанном условии. Повтор и исправление полезны, но отмечаются отдельно.</p></section>`;$('#answer').value=l.draft||'';PathPracticeView.bindChoices(root,value=>{l.draft=value;save();});$('#answer').oninput=e=>{l.draft=e.target.value.slice(0,10000);save();};$('#answerForm').onsubmit=e=>{e.preventDefault();const v=$('#answer').value;if(!v.trim())return feedback('Сначала введи ответ.',true);if(guide&&!D.rationalParts(v))return feedback('Запиши число или дробь с ненулевым знаменателем. Это ещё не попытка решения.',true);if(l.done)return feedback('Этот вариант уже проверен. Возьми другие числа.');const ok=D.correct(t,v),clean=!l.attempted&&!l.help&&!seen(t);l.attempted=true;expose(t);if(ok){EgeRemediation.clear();l.done=true;if(clean)l.independent=(l.independent||0)+1;l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:clean}).slice(-100);feedback(clean?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.');}else if(guide){
+  l.help=true;feedback('Пока не совпало. Можно исправить ответ самостоятельно или перейти к разбору этого примера.',true);
+ }else{l.help=true;feedback(PathPracticeView.wrongFeedback(t,v,'Пока неверно. Проверь знак, единицы и то, что спрашивается. Можно разобрать этот вариант по шагам.'),true);EgeRemediation.show({id,meta,task:t,value:v,expected:t.answer,openSteps:()=>$('#explain').click()});}save();};$('#explain').onclick=()=>{if(guide){l.draft='';l.step=0;}l.help=true;l.stage=2;expose(t);save();render();};$('#new').onclick=()=>fresh(id);$('#next').onclick=()=>{if(guide){l.draft='';l.step=0;}l.stage=4;save();render();};}
+if(l.stage===4){box.innerHTML=`<section class="panel"><h2>Объясни ход мысли</h2><p>${guide?M(guide.question+' Объясни свой выбор и проверь его на другом примере.'):'Какую связь ты использовал? Почему действие допустимо? Как можно проверить ответ другим способом?'}</p><textarea id="note" placeholder="Я выбрал(а)… потому что… Проверил(а)…">${E(l.note||'')}</textarea><p class="muted">Текст сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает качество объяснения.</p><div class="actions"><a class="btn" href="#report">Мой отчёт</a>${guide?'<button id="study-repeat">Повторить на других числах</button>':''}${nextLesson(id)?`<a class="btn primary" href="#lesson=${nextLesson(id)}">Следующая тема →</a>`:`<a class="btn primary" href="../../grade7/geometry-rebuild/">Конец списка · выбрать, что повторить</a>`}</div></section>`;if(guide&&$('#study-repeat'))$('#study-repeat').onclick=()=>fresh(id,3);$('#note').oninput=e=>{l.note=e.target.value.slice(0,10000);save();};}if(id.startsWith('grade7-r-photo-proof-')){if($('#new'))$('#new').textContent='Повторить этот рисунок';const note=document.createElement('p');note.className='muted';note.textContent='Этот рисунок повторяется. Для нового условия выбери похожий урок в маршруте; полноту доказательства проверит преподаватель.';box.append(note);if(l.stage===2&&l.step===t.steps.length)box.querySelector('h2 + p').textContent='Теперь объясни доказательство своими словами.';}save();}
 function showPhotoProof(id,t,l){
  const P=PathPracticeView.photoProof,data=P.lesson(t);
  document.querySelector('header').innerHTML='<strong>MathExam · Геометрия</strong><nav aria-label="Учебная навигация"><a class="btn" href="../../grade7/geometry-rebuild/">Все темы</a></nav>';
@@ -11235,8 +11910,47 @@ function showPhotoProof(id,t,l){
 function nextLesson(id){const list=D.practice.foundation;if(list.includes(id)&&list.indexOf(id)<list.length-1)return list[list.indexOf(id)+1];const rebuild=D.meta.find(m=>m.id===id)?.geometryRebuild===true,photo=id.startsWith('grade7-r-photo-proof-');if(photo){const photos=['grade7-r-photo-proof-1','grade7-r-photo-proof-3','grade7-r-photo-proof-2'];return photos[photos.indexOf(id)+1]||null;}const course=D.meta.filter(m=>(m.geometryRebuild===true)===rebuild&&!m.id.startsWith('grade7-r-photo-proof-'));if(rebuild)course.sort((a,b)=>a.section-b.section);const next=course.findIndex(m=>m.id===id)+1;return rebuild?(course[next]?.id||null):course[next%course.length].id;}
 function answerForm(t,seed=t?.seed){return PathPracticeView.answerForm(t,10000,seed);}
 function examPool(pos){return PathExamPool.select(D.meta,pos);}
-function startRun(kind){if(state.active&&state.active.kind!==kind){root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';$('#resume').onclick=()=>setHash(state.active.kind);$('#finish').onclick=()=>finishRun(true);return;}if(!state.active){root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;$('#start').onclick=()=>{state.active={kind,seed:state.serial++,ids:Array.from({length:21},(_,i)=>examPool(i+1)[state.serial%examPool(i+1).length].id),i:0,answers:[],start:Date.now(),assisted:false};save();render();};return;}const r=state.active;if(r.i>=21)return finishRun(false);let id=r.ids[r.i],t=D.task(id,r.seed+r.i);root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;$('#answer').value=r.draft||'';$('#answer').oninput=e=>{r.draft=e.target.value.slice(0,10000);save();};const next=skip=>{let v=skip?'':$('#answer').value;if(!skip&&!v.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);r.answers.push({id,seed:r.seed+r.i,value:v,correct:!skip&&D.correct(t,v),previouslySeen:seen(t)});expose(t);r.draft='';r.i++;save();render();};$('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};$('#skip').onclick=()=>next(true);$('#finish').onclick=()=>finishRun(true);}
+function startRun(kind){if(state.active&&state.active.kind!==kind){root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';$('#resume').onclick=()=>setHash(state.active.kind);$('#finish').onclick=()=>finishRun(true);return;}if(!state.active){root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;$('#start').onclick=()=>{state.active={kind,bankVersion:2,seed:state.serial++,ids:Array.from({length:21},(_,i)=>examPool(i+1)[state.serial%examPool(i+1).length].id),i:0,answers:[],start:Date.now(),assisted:false};save();render();};return;}const r=state.active;if(r.i>=21)return finishRun(false);let id=r.ids[r.i],t=savedTask(id,r.seed+r.i,r);root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;$('#answer').value=r.draft||'';$('#answer').oninput=e=>{r.draft=e.target.value.slice(0,10000);save();};const next=skip=>{let v=skip?'':$('#answer').value;if(!skip&&!v.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);r.answers.push({id,seed:r.seed+r.i,value:v,correct:!skip&&D.correct(t,v),previouslySeen:seen(t)});expose(t);r.draft='';r.i++;save();render();};$('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};$('#skip').onclick=()=>next(true);$('#finish').onclick=()=>finishRun(true);}
 function finishRun(interrupted){let r=state.active;if(!r)return;while(r.answers.length<21){let i=r.answers.length;r.answers.push({id:r.ids[i],seed:r.seed+i,value:'',correct:false,skipped:true});}r.finished=Date.now();r.interrupted=interrupted;state.runs.push(r);state.runs=state.runs.slice(-200);state.active=null;save();setHash('report');}
+// Revisiting the exact task is a correction, not another independent point.
+function reviewHint(t,raw){
+ const value=String(raw??'').trim();
+ if(t.answerKind==='match'){
+  const i=[...String(t.answer)].findIndex((digit,index)=>value[index]!==digit);
+  if(i>=0)return 'Проверь пару №'+(i+1)+'. '+t.steps[i].why;
+  return 'Введи ровно четыре цифры без пробелов, в порядке букв.';
+ }
+ if(t.id==='practice-grid-cut'){
+  const {w,h,a,b}=t.params;
+  if(D.parse(value)===w*h)return 'Ты посчитал весь прямоугольник. Какие клетки в него входят, но не закрашены?';
+  if(D.parse(value)===a*b)return 'Это площадь выреза. Из какой площади её нужно вычесть?';
+  return 'Дострой фигуру до прямоугольника. Отдельно посчитай строки и столбцы в вырезе.';
+ }
+ return window.PathTaskHints?.hint(t,0)||t.steps[0].q;
+}
+function reviewTask(number){
+ const run=state.runs.at(-1),row=run?.answers[number-1];
+ if(!row||row.skipped||row.correct||row.corrected||state.active)return report();
+ const t=savedTask(row.id,row.seed,run);
+ const lessonLink='<a class="btn" href="#lesson='+row.id+'">Перейти к теме</a>';
+ root.innerHTML=`<a href="#report">← К результатам</a><h1>Исправление · №${number}</h1>
+ <section class="panel"><p class="task">${M(t.q)}</p>${support(t)}
+ <p>Твой ответ в работе — ${E(row.value||'пропуск')}.</p>
+ <p class="callout" id="retryHint">${M(reviewHint(t,row.value))}</p>
+ ${answerForm(t)}<p id="feedback" aria-live="polite"></p>
+ <details><summary>Разобрать по шагам</summary><ol>${t.steps.map(s=>`<li>${M(s.q)} ${M(s.why)} ${s.answerKind==='solutions'?'':M(D.answerText(s))}</li>`).join('')}</ol></details>
+ <p class="muted">Исправление не меняет исходный результат работы.</p>${lessonLink}</section>`;
+ if(PathPracticeView.answerChoices(t))PathPracticeView.bindChoices(root,()=>{});
+ $('#answerForm').onsubmit=e=>{
+  e.preventDefault();
+  const input=$('#answer').value;
+  if(!input.trim())return feedback('Сначала введи ответ.',true);
+  if(!D.correct(t,input))return feedback(reviewHint(t,input),true);
+  row.corrected=true;expose(t);save();
+  $('#answerForm').hidden=true;$('#retryHint').hidden=true;
+  feedback('Верно. Ошибка исправлена. Теперь попробуй другое условие по этой теме.');
+ };
+}
 function checkReport(run){
  if(!run)return '';
  const diagnostic=run.kind==='diagnostic';
@@ -11245,21 +11959,27 @@ function checkReport(run){
  const checked=diagnostic?run.answers.filter(answer=>!answer.skipped):run.answers;
  const unchecked=run.ids.length-checked.length;
  const correct=checked.filter(answer=>answer.correct).length;
- const difficulty=checked.find(answer=>!answer.correct);
+ const difficulty=checked.find(answer=>!answer.correct&&!answer.skipped&&!answer.corrected);
  const topic=answer=>D.meta.find(m=>m.id===answer.id).title;
- const next=difficulty?`<div class="callout"><b>Следующий шаг</b><p>Начни с темы «${E(topic(difficulty))}».</p><a class="btn primary" href="#lesson=${difficulty.id}">Разобраться в первой трудности</a></div>`:
+ const next=difficulty?`<div class="callout"><b>Следующий шаг</b><p>Начни с темы «${E(topic(difficulty))}».</p><button class="primary" id="reviewOriginal" type="button" data-number="${run.answers.indexOf(difficulty)+1}">Исправить в том же условии</button> <a class="btn" href="#lesson=${difficulty.id}">Разобраться в первой трудности</a></div>`:
+  checked.some(answer=>!answer.correct&&!answer.skipped)?'<p>Ошибки проверенной части разобраны. Исходная оценка сохранена.</p>':
+  !diagnostic&&run.answers.some(answer=>answer.skipped)?'<p>Работа прервана. Пропущенные задания остались без ответа.</p>':
   unchecked?`<p>${checked.length?'В проверенных заданиях все ответы верны.':'Диагностика завершилась до первого ответа.'}</p><a class="btn" href="#diagnostic">Начать диагностику</a>`:'<p>Эта выборка решена. Попробуй новые варианты и вернись к темам через день.</p>';
- const review=run.answers.map(answer=>{
+ const review=run.answers.map((answer,index)=>{
   const title=E(topic(answer));
   if(diagnostic&&answer.skipped)return `<li><b>Не проверено · ${title}</b></li>`;
-  const task=D.task(answer.id,answer.seed),last=task.steps.at(-1);
+  const task=savedTask(answer.id,answer.seed,run),last=task.steps.at(-1);
   const status=answer.correct?'Верно':diagnostic?(answer.value?'Ошибка':'Пока не знаю'):'Повторить';
   const solution=task.rule||task.answerKind==='solutions'?'Возможны разные ответы; проверяются все условия.':'Ответ: '+M(D.answerText(task))+'.';
-  return `<li><b>${status} · ${title}</b><p>${M(task.q)}</p><p>Ваш ответ: ${M(answer.value||'пропуск')}. ${solution} ${M(last.why)}</p><a href="#lesson=${answer.id}">Урок</a></li>`;
+  return `<li><b>${status} · ${title}</b><p>${M(task.q)}</p>${support(task)}
+   <p>Ваш ответ: ${M(answer.value||'пропуск')}. ${solution} ${task.answerKind==='match'?task.steps.map((s,i)=>'Пара №'+(i+1)+'. '+M(s.why)).join(' '):M(last.why)}</p>
+   ${answer.correct||answer.skipped?'':answer.corrected?'Исправлено после работы. ':`<a href="#review=${index+1}">Исправить здесь</a> · `}<a href="#lesson=${answer.id}">Урок</a></li>`;
  }).join('');
  return `<section class="panel"><h2>Последняя ${diagnostic?'диагностика':'пробная работа'}${unchecked?'':': '+correct+'/'+run.ids.length}</h2>${unchecked?`<p>Верно ${correct} из ${checked.length} проверенных. Ещё не проверено: ${unchecked} из ${run.ids.length}.</p>`:''}<p>${run.interrupted?'Завершена досрочно. ':''}${run.assisted?'С обращением к обучению. ':''}${run.answers.some(answer=>answer.previouslySeen)?'Часть условий была показана раньше.':''}</p>${next}<details><summary>Ответы и объяснения</summary><ol>${review}</ol></details></section>`;
 }
-function report(){root.innerHTML=`<h1>Что уже получается</h1><p>Подсказки, исправления и ранее показанные условия учитываются отдельно. Отчёт не означает полного освоения позиции экзамена.</p>${checkReport(state.runs.at(-1))}<div class="scroll"><table><thead><tr><th>Тема</th><th>Разборов</th><th>Новых самостоятельных</th></tr></thead><tbody>${D.meta.map(m=>{let l=state.lessons[m.id]||{};return `<tr><td><a href="#lesson=${m.id}">${m.grade7?'7 класс':m.pos+'.'} ${E(m.title)}</a></td><td>${l.guided||0}</td><td>${l.independent||0}</td></tr>`;}).join('')}</tbody></table></div><div class="actions"><button id="export">Скачать работу и резервную копию</button><label>Восстановить свою копию <input type="file" id="import" accept="application/json"></label></div><p id="feedback" role="status"></p><p class="muted">Восстановление заменяет только данные этого нового маршрута. Старые модули, тренажёры и их ключи не затрагиваются.</p>`;$('#export').onclick=()=>download(state);$('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>2000000)throw Error();let x=readProgress(await f.text());if(!valid(x))throw Error();download(state,'before-import.json');state=x;writable=true;save();report();feedback('Копия восстановлена; предыдущая работа выгружена отдельным файлом.');}catch(e){feedback('Файл не подходит. Текущая работа не изменена.',true);}};}
+function report(){root.innerHTML=`<h1>Что уже получается</h1><p>Подсказки, исправления и ранее показанные условия учитываются отдельно. Отчёт не означает полного освоения позиции экзамена.</p>${checkReport(state.runs.at(-1))}<div class="scroll"><table><thead><tr><th>Тема</th><th>Разборов</th><th>Новых самостоятельных</th></tr></thead><tbody>${D.meta.map(m=>{let l=state.lessons[m.id]||{};return `<tr><td><a href="#lesson=${m.id}">${m.grade7?'7 класс':m.pos+'.'} ${E(m.title)}</a></td><td>${l.guided||0}</td><td>${l.independent||0}</td></tr>`;}).join('')}</tbody></table></div><div class="actions"><button id="export">Скачать работу и резервную копию</button><label>Восстановить свою копию <input type="file" id="import" accept="application/json"></label></div><p id="feedback" role="status"></p><p class="muted">Восстановление заменяет только данные этого нового маршрута. Старые модули, тренажёры и их ключи не затрагиваются.</p>`;const review=$('#reviewOriginal');
+ if(review)review.onclick=()=>setHash('review='+review.dataset.number);
+ $('#export').onclick=()=>download(state);$('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>2000000)throw Error();let x=readProgress(await f.text());if(!valid(x))throw Error();download(state,'before-import.json');state=x;writable=true;save();report();feedback('Копия восстановлена; предыдущая работа выгружена отдельным файлом.');}catch(e){feedback('Файл не подходит. Текущая работа не изменена.',true);}};}
 function download(x,name='EGE_baza_work.json'){let u=URL.createObjectURL(new Blob([JSON.stringify(writeProgress(x),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function openSeparateLesson(hash){
  const params=new URLSearchParams(hash),id=params.get('practice');
@@ -11276,7 +11996,7 @@ function openSeparateLesson(hash){
  if(row&&(!row.done||row.roundVersion===2&&typeof D.roundPractice!=='function'||row.graphVersion===2&&!D.graphMatchPractice)){render();return;}
  fresh(id);
 }
-function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
+function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(/^review=\d{1,2}$/.test(h))reviewTask(Number(h.slice(7)));else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
 window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:true});});window.addEventListener('pagehide',save);window.PathCourse={state:()=>state,valid,KEY};render();})();
 
 </script>

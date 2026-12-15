@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 // Exact reviewed acceptance corrections. Restore these bytes to PR #485 before
 // its separate teaching normalizer restores the older immutable engine baseline.
 // No regex stripping or hash replacement: missing/changed/duplicate fragments fail.
+const {restoreNumberInput} = require('./oge-number-input-preservation.cjs');
 const changes = [
   {
     "scope": "reference",
@@ -64,7 +65,8 @@ const changes = [
 
 function restoreRootAcceptance(source, scope = 'all') {
   assert(['all', 'reference', 'learning', 'learn-content'].includes(scope), 'known normalization scope');
-  let result = source;
+  // For individual scripts the learner-entry test has already restored each block by index.
+  let result = scope === 'all' ? restoreNumberInput('trainers/oge-task8-powers-roots.html', source) : source;
   const selected = changes.filter(c => scope === 'all' || c.scope === scope || (scope === 'learning' && c.scope === 'learn-content'));
   for (const {current, original} of selected) {
     assert.equal(result.split(current).length, 2, 'exact reviewed acceptance fragment must occur once: ' + current.slice(0, 60));

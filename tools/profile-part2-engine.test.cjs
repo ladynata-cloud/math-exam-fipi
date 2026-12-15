@@ -141,7 +141,7 @@ test('all seven sections and every lesson/task render with the authored answer f
  const dom=await boot(),w=dom.window,d=w.document;
  assert.equal(d.querySelectorAll('.grid .card').length,8,'seven official entries, including finance, plus optimization');
  for(const lesson of bank){await go(w,'lesson/'+lesson.id);assert.equal(d.querySelectorAll('.task-link').length,lesson.tasks.length);assert(d.querySelector('a[href="'+w.ProfileExamMap.hash(w.ProfileExamMap.fromLegacyPartTwo(lesson.exam))+'"]'));}
- for(const lesson of bank)for(const [index,task] of lesson.tasks.entries()){await go(w,'task/'+task.id+'/independent');assert.equal(d.querySelectorAll('[data-final]').length,equationFields.forTask(lesson,task,'independent',index>=3)?.fields.length??(index>=3&&task.independentFinal?1:task.final.length),task.id);assert(d.querySelector('#proof-draft'),task.id+' proof');assert.match(d.querySelector('.proof-status').textContent,/требует проверки/);}
+ for(const lesson of bank)for(const [index,task] of lesson.tasks.entries()){await go(w,'task/'+task.id+'/independent');assert.equal(d.querySelectorAll('[data-final]').length,equationFields.forTask(lesson,task,'independent',index>=3)?.fields.length??(index>=3?(api.independentSet(task)?.length??(task.independentFinal?1:task.final.length)):task.final.length),task.id);assert(d.querySelector('#proof-draft'),task.id+' proof');assert.match(d.querySelector('.proof-status').textContent,/требует проверки/);}
  w.close();
 });
 
@@ -351,7 +351,7 @@ test('all six parameter methods reveal proof criteria only after an answer submi
   input(w,'proof-draft','Мой первый довод.');
   await submit(w,'final-form');
   assert(review.hidden,'a blank submission is not an attempt');
-  task.final.forEach((_,i)=>input(w,'final-'+i,'99999'));
+  api.independentSet(task).forEach((_,i)=>input(w,'final-'+i,'99999'));
   await submit(w,'final-form');
   assert(!review.hidden,lesson.id+' unlocks after a wrong answer');
   assert.equal(review.querySelectorAll('[data-proof-check]').length,task.proof.criteria.length);
@@ -375,20 +375,20 @@ test('parameter proof criteria stay closed for an unrecognized final form and op
    const task=lesson.tasks[3],proof='Проверяю отдельные значения параметра и ограничения.';
    await go(w,'task/'+task.id+'/independent');
    input(w,'proof-draft',proof);
-   task.final.forEach((field,i)=>input(w,'final-'+i,i===0?'1/0':field.answers[0]));
+   api.independentSet(task).forEach((field,i)=>input(w,'final-'+i,i===0?'1/0':field.answers[0]));
    await submit(w,'final-form');
    let saved=w.ProfilePartTwoApp.store.read(task.id);
    assert.equal(saved.attemptCount,0,lesson.id+' format correction is not an attempt');
    assert.equal(saved.wrong,0);
    assert.equal(saved.completed,false);
    assert.equal(saved.helped,false);
-   assert.equal(saved.drafts.final[0],'1/0');
+   assert.equal(saved.drafts.openFinal,'1/0');
    assert.equal(saved.drafts.proof,proof);
    assert.deepEqual(Array.from(saved.proofChecks),[]);
    assert(d.getElementById('proof-review').hidden,lesson.id+' requires a meaningful attempt');
    assert(d.getElementById('proof-jump').hidden);
    assert.match(d.getElementById('feedback').textContent,/формат/);
-   task.final.forEach((_,i)=>input(w,'final-'+i,'99999'));
+   api.independentSet(task).forEach((_,i)=>input(w,'final-'+i,'99999'));
    await submit(w,'final-form');
    saved=w.ProfilePartTwoApp.store.read(task.id);
    assert.equal(saved.attemptCount,1,lesson.id+' first meaningful answer is recorded once');
@@ -425,7 +425,7 @@ test('parameter proof help survives reload and never becomes unassisted credit a
  const task=bank.find(l=>l.id==='param-hole').tasks[3],hash='task/'+task.id+'/independent';
  const dom=await boot(hash),w=dom.window,d=w.document;
  input(w,'proof-draft','Сокращение выполнено, но запрет ещё проверяю.');
- task.final.forEach((_,i)=>input(w,'final-'+i,'99999'));
+ api.independentSet(task).forEach((_,i)=>input(w,'final-'+i,'99999'));
  await submit(w,'final-form');
  d.getElementById('proof-review').open=true;
  d.querySelector('[data-proof-help="80"] summary').click();
@@ -436,7 +436,7 @@ test('parameter proof help survives reload and never becomes unassisted credit a
  w.close();
  const next=await boot(hash,entries),v=next.window;
  assert.equal(v.document.getElementById('proof-draft').value,'Сокращение выполнено, но запрет ещё проверяю.');
- task.final.forEach((field,i)=>input(v,'final-'+i,field.answers[0]));
+ api.independentSet(task).forEach((field,i)=>input(v,'final-'+i,field.answers[0]));
  await submit(v,'final-form');
  const record=v.ProfilePartTwoApp.store.read(task.id);
  assert(record.completed&&record.helped&&!record.independent);
@@ -450,7 +450,7 @@ test('parameter proof help survives reload and never becomes unassisted credit a
 test('stale parameter checkboxes cannot certify a newer draft from another tab',async()=>{
  const task=bank.find(l=>l.id==='param-modules').tasks[3],dom=await boot('task/'+task.id+'/independent'),w=dom.window,d=w.document;
  input(w,'proof-draft','Первый довод о горизонтальном участке.');
- task.final.forEach((field,i)=>input(w,'final-'+i,field.answers[0]));
+ api.independentSet(task).forEach((field,i)=>input(w,'final-'+i,field.answers[0]));
  await submit(w,'final-form');
  await w.ProfilePartTwoApp.store.patch(task.id,r=>{
   r.drafts.proof='Свежий довод из другого окна.';r.proofChecks=[1,3];
@@ -476,7 +476,7 @@ test('stale parameter checkboxes cannot certify a newer draft from another tab',
 test('opening a parameter skill with the middle button records help without cancelling the new tab',async()=>{
  const task=bank.find(l=>l.id==='param-hole').tasks[3],dom=await boot('task/'+task.id+'/independent'),w=dom.window;
  input(w,'proof-draft','Запрет знаменателя ещё проверяю.');
- task.final.forEach((_,i)=>input(w,'final-'+i,'99999'));
+ api.independentSet(task).forEach((_,i)=>input(w,'final-'+i,'99999'));
  await submit(w,'final-form');
  const link=w.document.getElementById('proof-skill');
  const right=new w.MouseEvent('auxclick',{button:2,bubbles:true,cancelable:true});
@@ -487,7 +487,7 @@ test('opening a parameter skill with the middle button records help without canc
  assert.equal(middle.defaultPrevented,false);
  const helped=w.ProfilePartTwoApp.store.read(task.id);
  assert(helped.helped&&helped.hints.includes(85));
- task.final.forEach((field,i)=>input(w,'final-'+i,field.answers[0]));
+ api.independentSet(task).forEach((field,i)=>input(w,'final-'+i,field.answers[0]));
  await submit(w,'final-form');
  assert.equal(w.ProfilePartTwoApp.store.read(task.id).independent,false);
  w.close();
@@ -517,7 +517,7 @@ test('a proof with a leading empty line is restored verbatim with the checklist'
  const task=bank.find(l=>l.id==='param-linear').tasks[3],hash='task/'+task.id+'/independent';
  const dom=await boot(hash),w=dom.window,text='\nПроверяю особое значение параметра.\nОстальные случаи делю на группы.';
  input(w,'proof-draft',text);
- task.final.forEach((_,i)=>input(w,'final-'+i,'99999'));
+ api.independentSet(task).forEach((_,i)=>input(w,'final-'+i,'99999'));
  await submit(w,'final-form');
  const entries=Object.keys(w.localStorage).map(k=>[k,w.localStorage.getItem(k)]);
  w.close();
@@ -641,7 +641,7 @@ test('a pre-update tab cannot resurrect a review after replacing and restoring t
 
 test('new proof review preserves submit locking and whole-answer self-correction outside task 19',async()=>{
  const task=bank.find(l=>l.id==='param-linear').tasks[3],dom=await boot('task/'+task.id+'/independent'),w=dom.window;
- task.final.forEach((field,i)=>input(w,'final-'+i,field.answers[0]));
+ api.independentSet(task).forEach((field,i)=>input(w,'final-'+i,field.answers[0]));
  const form=w.document.getElementById('final-form');
  for(let i=0;i<3;i++)form.dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
  await settle(w);
@@ -715,5 +715,55 @@ test('stereometry map does not label a used independent condition as new',async(
   card=d.querySelector('[data-stereo-route="p2-15-projection"]');
   assert.match(card.textContent,/Выбрать условие для повторения/);
   assert.doesNotMatch(card.textContent,/Новое условие без подсказок/);
+ }finally{w.close();}
+});
+
+test('independent answers ask for a whole set, guided answers retain the original steps',async()=>{
+ const dom=await boot(),w=dom.window,d=w.document;
+ try{
+  for(const id of ['p16-repeated-root','param-linear']){
+   const task=bank.find(l=>l.id===id).tasks[3];
+   await go(w,'task/'+task.id+'/independent');
+   assert.equal(d.querySelectorAll('[data-final]').length,1);
+   assert.doesNotMatch(d.querySelector('.condition').textContent,/ответ|введите|промежут|отдельн|исключите/i);
+   assert.equal(d.querySelector('.condition svg'),null);
+   assert.doesNotMatch(d.getElementById('proof-heading').nextElementSibling.textContent,/Сравните случаи/);
+   input(w,'final-0','1/0');await submit(w,'final-form');
+   assert.equal(w.ProfilePartTwoApp.store.read(task.id).attemptCount,0);
+   input(w,'final-0',id==='param-linear'?'a>-5':'x<=-4 или x>1');await submit(w,'final-form');
+   const read=()=>w.ProfilePartTwoApp.store.read(task.id);
+   assert.equal(read().wrong,1);
+   assert(!read().completed);
+   const answer=id==='param-linear'?'a>-5 и a≠5':'x<=-4 или x=-1 или x>1';
+   input(w,'final-0',answer);await submit(w,'final-form');
+   assert(read().completed&&read().independent);
+   if(id==='param-linear')assert.match(d.getElementById('proof-heading').nextElementSibling.textContent,/Сравните случаи a = −5 и a = 5/);
+   await go(w,'task/'+task.id+'/guided');
+   assert.equal(d.querySelectorAll('[data-final]').length,task.final.length);
+   assert.equal(d.getElementById('final-0').value,'');
+   await go(w,'task/'+task.id+'/independent');
+   assert.equal(d.getElementById('final-0').value,answer);
+   assert.equal(read().attemptCount,2);
+  }
+ }finally{w.close();}
+});
+
+test('a correct parameter set alone does not satisfy a separate question about the number of roots',async()=>{
+ const id='param-modules-4',dom=await boot('task/'+id+'/independent'),w=dom.window,d=w.document;
+ try{
+  const read=()=>w.ProfilePartTwoApp.store.read(id);
+  assert.equal(d.querySelector('.condition svg'),null);
+  input(w,'final-0','a>10');input(w,'final-1','2');await submit(w,'final-form');
+  assert.equal(read().wrong,1);assert(!read().completed);
+  assert.equal(d.getElementById('final-1').getAttribute('aria-invalid'),'true');
+  assert.equal(d.getElementById('final-0').getAttribute('aria-invalid'),'false');
+  await go(w,'map');await go(w,'task/'+id+'/independent');
+  assert.equal(d.getElementById('final-0').value,'a>10');
+  assert.equal(d.getElementById('final-1').value,'2');
+  d.getElementById('request-help').click();await settle(w);
+  assert(d.querySelector('.condition svg'));
+  input(w,'final-1','∞');await submit(w,'final-form');
+  assert(read().completed&&read().helped&&!read().independent);
+  assert.equal(read().attemptCount,2);
  }finally{w.close();}
 });

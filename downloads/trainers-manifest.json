@@ -59,6 +59,15 @@
       "mode": "single",
       "assets": [],
       "public": true,
+      "inlineAssets": [
+        "/trainers/board-bridge.js",
+        "/trainers/negative-line-practice.js"
+      ],
+      "inlineInPlace": true,
+      "offlineOmitAssets": [
+        "/assets/oge-wayfinding.js",
+        "/assets/oge-wayfinding.css"
+      ],
       "downloadHtml": "/downloads/trainers/negative-numbers-line/negative-numbers-line.html",
       "prompt": "/downloads/trainers/negative-numbers-line/negative-numbers-line-deepseek-prompt.md",
       "package": "/downloads/trainers/negative-numbers-line/negative-numbers-line-package.zip"
@@ -781,6 +790,14 @@
         "/ege-profil/part-two/numbers-explore-ijk.js",
         "/ege-profil/part-two/numbers-techniques.js",
         "/ege-profil/part-two/numbers-explore.js",
+        "/ege-profil/part-two/numbers-bounds.css",
+        "/ege-profil/part-two/numbers-extensions.js",
+        "/ege-profil/part-two/numbers-witness.js",
+        "/ege-profil/part-two/numbers-proof.css",
+        "/ege-profil/part-two/numbers-proof-data.js",
+        "/ege-profil/part-two/numbers-proof-labs.js",
+        "/ege-profil/part-two/numbers-proof.js",
+        "/ege-profil/part-two/numbers-bounds.js",
         "/ege-profil/part-two/numbers-workshop.js",
         "/ege-profil/part-two/app.js",
         "/ege-profil/part-two/radical-substitution.css",
@@ -2007,6 +2024,7 @@
       "assets": [],
       "public": true,
       "inlineAssets": [
+        "/ege-profil/trainers/course-catalog.css",
         "/ege-profil/exam-map.js",
         "/ege-profil/skill-map.css",
         "/ege-profil/skill-map-data.js",
