@@ -272,6 +272,86 @@
     }
     fold.append(task);
   }
+  function schoolFront() {
+    const choices = one('#vybor .choices');
+    if (!choices) return;
+    const front = one('#vybor .picker-intro');
+    if (front) front.textContent = 'Разберись на примере. Затем реши похожую задачу без подсказки.';
+    const access = node('nav','mx-school-roles');
+    access.setAttribute('aria-label','Как будете заниматься');
+    for (const [url,label] of [
+      ['/courses/','По классам'],['/pedagogam/','Для учителя'],
+      ['/pedagogam/deepseek/','Создать тренажёр']
+    ]) {
+      const a = node('a','',label);
+      a.href = url;
+      access.append(a);
+    }
+    one('#vybor .picker-introduction')?.before(access);
+
+    const placement = window.matchMedia('(max-width:760px)');
+    const firstPanel = one('#vybor .picker-introduction');
+    function placeTopics() {
+      // The six topic links keep their DOM reading order on a phone.
+      const teacher = firstPanel?.querySelector('.picker-teacher');
+      if (placement.matches && teacher) teacher.before(choices);
+      else firstPanel?.after(choices);
+    }
+    placement.addEventListener?.('change',placeTopics);
+    placeTopics();
+    const topics = {
+      drobi:['Дроби','Доли, общий знаменатель, десятичные дроби','Сравни части целого на рисунке. Попробуй показать одну и ту же долю двумя способами.'],
+      schet:['Вычисления','Таблица умножения, столбик, деление уголком','Можно повторить одно действие. Если в столбике потерялся разряд, вернись к шагу, на котором остановился.'],
+      uravneniya:['Уравнения','Найти неизвестное, раскрыть скобки','Начни с одного действия или проверь на весах, как сохранить равенство.'],
+      procenty:['Проценты','От долек шоколадки до задач с пропорциями','Впервые видишь проценты? Начни с шоколадки. Если уже знаешь, что такое 1%, переходи к задачам.'],
+      geometriya:['Геометрия','Первые чертежи, углы и доказательства','Сначала найди на рисунке то, что дано. Какое свойство позволяет сделать первый вывод?'],
+      ekzameny:['ОГЭ и ЕГЭ','Задания по номерам, разборы и варианты','Выбери экзамен. Если споткнёшься о вычисление, его можно повторить отдельно.']
+    };
+    for (const [id,[name,note,step]] of Object.entries(topics)) {
+      const card = choices.querySelector('a[href="#'+id+'"]');
+      const pane = document.getElementById(id);
+      const title = pane?.querySelector('.picker-title');
+      if (!card || !title) continue;
+      card.querySelector('.card-title').textContent = name;
+      card.querySelector('.card-note').textContent = note;
+      const back = pane.querySelector('.picker-back');
+      back.textContent = '← Все темы';
+      back.setAttribute('aria-label','К выбору тренажёра, все темы');
+      title.textContent = name;
+      title.after(node('p','mx-topic-step',step));
+    }
+    const practice = [
+      ['drobi','Собрать дробь на ленте',['fraction-studio']],
+      ['uravneniya','Продолжить по шагам',['linear-lab','equation-both','equation-brackets','equation-fractions']],
+      ['geometriya','С первых понятий',['first-point','geometry-angles','triangle-sum']]
+    ];
+    for (const [id,label,keys] of practice) {
+      const topic = document.getElementById(id);
+      recommendations(topic?.querySelector('.picker-primary'),label,keys,topic);
+    }
+    const fold = one('#mission .mission-principles');
+    const heading = one('#mission-title');
+    if (fold && heading && window.matchMedia) {
+      const compact = window.matchMedia('(max-width:760px)');
+      const control = button('mx-mission-button',heading.textContent);
+      const name = node('span','mx-mission-name',heading.textContent);
+      fold.id ||= 'mx-principles';
+      control.setAttribute('aria-controls',fold.id);
+      control.setAttribute('aria-expanded','false');
+      function refresh() {
+        control.hidden = !compact.matches;
+        name.hidden = compact.matches;
+        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
+      }
+      heading.replaceChildren(name,control);
+      control.addEventListener('click',() => {
+        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
+        refresh();
+      });
+      compact.addEventListener?.('change',refresh);
+      refresh();
+    }
+  }
   function byGrade() {
     const host = one('main > .lead');
     if (!host) return;
@@ -315,9 +395,29 @@
   if (page === 'catalog') catalog();
   if (page === 'home') {
     one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Например, проценты'));
+    schoolFront();
     sixths();
     const topic = one('#procenty');
     recommendations(topic?.querySelector('.picker-primary'), 'Потренироваться по шагам или проверить себя', percentages, topic);
+    const starters = topic?.querySelector('.mx-recommend');
+    if (starters) {
+      const entry = destination('percent-intro');
+      const intro = entry && topic.querySelector('.lesson-list a[href="' + entry.url + '"]');
+      if (intro && !intro.matches('.picker-lesson,[data-home-view],.mx-practice')) {
+        // Keep the original anchor. It has no numbered viewer route.
+        const item = intro.closest('li');
+        intro.removeAttribute('style');
+        intro.classList.add('mx-route');
+        const arrow = node('span','mx-arrow','→');
+        arrow.setAttribute('aria-hidden','true');
+        const title = intro.querySelector('.lesson-title');
+        if (title) title.textContent = entry.title;
+        intro.append(arrow);
+        starters.querySelector('.mx-related').prepend(intro);
+        if (item && !item.childElementCount) item.remove();
+      }
+      topic.querySelector('.picker-primary')?.before(starters);
+    }
     const older = one('.home-school-links nav > span');
     if (older && entries.has('/courses/')) {
       const full = node('a','','Учебники 10–11 классов');
@@ -343,7 +443,9 @@
       const prompt = page === 'teacher' ? ['Найти материал для занятия','Рабочий лист по процентам'] :
         page === 'vpr' ? ['Найти занятие','ВПР 7 класс, базовый уровень'] :
         ['Найти объяснение или тренажёр','Например, общий знаменатель'];
-      intro.after(inputBox(...prompt));
+      const slot = page === 'teacher' && area.querySelector('.work-search');
+      if (slot) slot.append(inputBox(...prompt));
+      else intro.after(inputBox(...prompt));
     }
   }
 })();

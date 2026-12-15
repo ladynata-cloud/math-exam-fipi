@@ -30,9 +30,48 @@ header a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-hei
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
-</head><body>
+<link rel="stylesheet" href="/pedagogam/workshop.css?v=20261215">
+<script defer src="/pedagogam/deepseek/hint-lab.js?v=20261215"></script>
+</head><body class="author-school">
 <header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>MathExam · Главная</a><a href="/pedagogam/">Педагогам</a><a href="/pedagogam/50-trenazherov/">Библиотека</a></nav><p class="tag">ЦИФРОВАЯ МАСТЕРСКАЯ УЧИТЕЛЯ</p><h1>Создаём математические тренажёры с DeepSeek</h1><p>Два пути. Десять коротких уроков. Без программирования и платного API. Вы ставите педагогическую задачу, нейросеть помогает сделать HTML, вы проверяете результат.</p><a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">Открыть официальный чат DeepSeek ↗</a></header>
-<main class="main"><section class="panel prep" id="lesson-0" style="margin-bottom:16px">
+<main class="main">
+<nav class="author-start" aria-label="С чего начать">
+  <a href="#hint-lab" hidden><span>Попробовать</span>Сделать подсказку</a>
+  <a href="#a1"><span>Путь А</span>Создать с нуля</a>
+  <a href="#b1"><span>Путь Б</span>Изменить образец</a>
+  <a href="#c1"><span>Проверка</span>Испытать задание</a>
+</nav>
+<section hidden id="hint-lab" aria-labelledby="lab-title" class="panel">
+  <p class="work-label">Попробуйте сами · 1 минута</p>
+  <h2 id="lab-title">Подсказка глазами ученика</h2>
+  <p>Ученик округлил 12,46 до десятых и написал 12,4. Помогите ему заметить следующую цифру. Какой вопрос вы задали бы на уроке?</p>
+  <div class="hint-columns">
+    <div class="hint-desk">
+      <label for="hint-text">Ваш вопрос ученику</label>
+      <textarea id="hint-text" class="ym-disable-keys ym-hide-content" autocomplete="off" rows="4" maxlength="230" aria-describedby="hint-private">Найди цифру десятых. Какая цифра стоит сразу справа от неё? Она меньше пяти?</textarea>
+      <p id="hint-private">Только текст подсказки, без имён и данных ученика. Пример работает в браузере.</p>
+      <button type="button" id="hint-default">Вернуть пример</button>
+      <p role="status" id="hint-note"></p>
+    </div>
+    <div class="hint-pupil ym-hide-content">
+      <p class="hint-label">Так увидит ученик</p>
+      <form class="hint-card" autocomplete="off">
+        <label for="hint-value">Округли <strong id="hint-number">12,46</strong> до десятых</label>
+        <div class="hint-input"><input id="hint-value" type="text" inputmode="decimal" maxlength="24" value="12,4"><button type="submit">Проверить</button></div>
+      </form>
+      <p id="hint-result" role="status"></p>
+      <button type="button" id="hint-show" aria-expanded="true" aria-controls="hint-preview">Скрыть подсказку</button>
+      <p id="hint-preview" class="ym-hide-content"></p>
+      <button type="button" id="hint-next" hidden>Следующий пример →</button>
+    </div>
+  </div>
+  <div class="hint-finish">
+    <p>Проверьте, помогает ли вопрос исправить ошибку. Попробуйте также 12,44, 12,45 и 9,95. В файле ученик начнёт с пустого поля, подсказку откроет сам.</p>
+    <button type="button" id="hint-save">Скачать свой пример · HTML</button>
+  </div>
+  <p class="hint-after">Файл можно открыть без интернета. Для доработки передайте в чат сам файл или его текст. <a href="#b2">Как изменить пример</a> · <a href="#c1">Как проверить результат</a></p>
+</section>
+<section class="panel prep" id="lesson-0" style="margin-bottom:16px">
 <p class="tag">УРОК 0 · 5 МИНУТ · ПЕРЕД НАЧАЛОМ</p><h2 style="margin-top:0">Первый раз в DeepSeek?</h2><p>Создавать и изменять HTML удобнее на компьютере или ноутбуке. На телефоне готовый тренажёр может работать, но сохранять и проверять новый файл сложнее.</p>
 <div class="steps intro-steps" aria-label="Порядок действий в чате"><div class="step"><span>01</span>Откройте чат<br><a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek</a></div><div class="step"><span>02</span>Создайте новую переписку</div><div class="step"><span>03</span>Вставьте запрос или приложите HTML</div><div class="step"><span>04</span>Скопируйте полный код</div></div>
 <p class="note">Это учебная схема, не снимок интерфейса: названия и расположение кнопок могут измениться.</p>

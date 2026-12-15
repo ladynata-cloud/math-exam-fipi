@@ -165,4 +165,5 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     console.log('SCHOOL_ENTRANCES_OK',width);
   } finally { await context.close(); }
  }
+ await require('./public-navigator-paths.browser.cjs')(browser,origin,out);
 };
