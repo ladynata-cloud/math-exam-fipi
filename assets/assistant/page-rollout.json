@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
+  "baseSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2351,10 +2351,10 @@
       "placement": "before-head-close"
     },
     "stereo-course/textbook/index.html": {
-      "beforeSha256": "39145d4ec33f8e4ad12da23f2b0b0394203e767bd1c5e2fc19a4c759555373f5",
-      "afterSha256": "52f253621a0e2243ee88cc948cbd9c34ea149bafe20a07ddb55c11ad22f7a9c9",
+      "beforeSha256": "887e1ea29ffb0ff11a834a150f383bfad00c1fa4cbb328e597fa7c9a58b270de",
+      "afterSha256": "47daf4ec37bb7d088b81d27bc903c0354c412963d1dc7177b0f843d925c3b7b9",
       "placement": "before-head-close",
-      "sourceSha": "6f91281913f41376b5fda73f386cfa329f43bd8d"
+      "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
     },
     "topics/delenie-ugolkom/index.html": {
       "beforeSha256": "2c0aa6e686e1789859f8aaf1425ac1456331da499f2349d22f525aac4dbd761c",
@@ -3458,6 +3458,12 @@
       "afterSha256": "37b5d87f998530c9909b0ae7ed5e17ab5cb52a381ba7d95ac4597b641da5e853",
       "placement": "before-head-close",
       "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+    },
+    "stereo-course/pogorelov-10-11/index.html": {
+      "beforeSha256": "21685a2b2b92066721bc4aa49c6f77bfeb7590380da7600c56e6f511a5ed09cc",
+      "afterSha256": "ec5e3bcb578432621fb41e6090ff24f6ddb4b1b6a10a242291473eb701aa0ada",
+      "placement": "before-head-close",
+      "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
     }
   },
   "provenance": {
@@ -4136,7 +4142,8 @@
     "video-lessons/cheatsheets.html": "articles/moy-vzglyad-na-geometriyu-atanasyana/01-nachalo-geometrii/index.html",
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
     "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
-    "ege-profil/space-methods/index.html": "sitemap"
+    "ege-profil/space-methods/index.html": "sitemap",
+    "stereo-course/pogorelov-10-11/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -8759,6 +8766,15 @@
       },
       "reason": "Reviewed ribbon challenge, return and transfer in the fraction studio.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousBaseSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
+      "sourceBaseSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e",
+      "task": "docs/tasks/STEREOMETRY_TEXTBOOKS_20261215.md",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
@@ -8972,6 +8988,14 @@
         "ege-profil/space-methods/index.html"
       ],
       "reason": "New profile 14 course on spatial vectors and coordinate geometry."
+    },
+    {
+      "sourceBaseSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e",
+      "task": "docs/tasks/STEREOMETRY_TEXTBOOKS_20261215.md",
+      "addedPages": [
+        "stereo-course/pogorelov-10-11/index.html"
+      ],
+      "reason": "Pogorelov 10–11, 2022 edition. Separate public reader for the upper grades."
     }
   ]
 }

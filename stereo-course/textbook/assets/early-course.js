@@ -185,19 +185,21 @@ body:has(#textbook-app .early-route){background:#f8f6ef;color:#133d40}
 `;
  doc.head.append(style);
 }
-function create({doc,catalog,available,open,home,storage,math}){
+function create({doc,catalog,available,open,home,storage,math,reader}){
  if(catalog.book.id!==BOOK)return null;
  const groups=group(catalog,available),all=groups.flatMap(g=>[...g.theory,...g.exercises]);
  // Keep the introductory route distinct. Later chapters use only reviewed
  // entries, in textbook order, without borrowing the introductory exercises.
- const published=catalog.entries.filter(e=>available.has(e.id));
+ const published=catalog.entries.filter(e=>available.has(e.id)||reader?.cards.has(e.id))
+  .map(e=>reader?.cards.has(e.id)?{...e,title:reader.cards.get(e.id).heading}:e);
  const chapters=[...new Set(published.map(e=>e.source.chapter))].map(chapter=>{
   const pool=published.filter(e=>e.source.chapter===chapter&&stageOf(e.source)<0);
   const byNumber=(a,b)=>Number(a.source.point||a.source.exercise)-Number(b.source.point||b.source.exercise)||a.id.localeCompare(b.id,'ru',{numeric:true});
   const theory=pool.filter(e=>e.kind==='theory').sort(byNumber);
   const tasks=pool.filter(e=>e.source.collection==='main').sort(byNumber);
   const checks=pool.filter(e=>e.source.collection==='selfcheck');
-  return {chapter,theory,tasks,checks,entries:[...theory,...tasks,...checks]};
+  const extras=pool.filter(e=>['ege','practical','research'].includes(e.source.collection));
+  return {chapter,theory,tasks,checks,extras,entries:[...theory,...tasks,...checks,...extras]};
  }).filter(c=>c.entries.length);
  const practice=root.AtanasyanPractice?.create({doc,storage,math})||null;
  const prefix='mathexam.atanasyan.early.v1.';
@@ -207,13 +209,14 @@ function create({doc,catalog,available,open,home,storage,math}){
  function button(text,fn,attrs={}){const b=el('button',text,{type:'button',...attrs});b.addEventListener('click',fn);return b;}
  function link(text,href){return el('a',text,{href});}
  function outcome(entry){
+  if(reader?.cards.has(entry.id))return reader.outcome(entry.id);
   try{
    const s=JSON.parse(read('mathExamTextbook.v1:'+BOOK+':'+entry.id+':r'+entry.revision));
    return s?.checkedWith==='independent'?'самостоятельно':s?.checkedWith==='corrected'?'после исправления':s?.checkedWith==='assisted'?'с помощью':s?.draft?.trim()?'есть запись':'';
   }catch{return '';}
  }
  function entryButton(entry){
-  const prefix=entry.source.collection==='main'?'№ '+entry.source.exercise+(entry.source.subpart?' '+entry.source.subpart:''):entry.source.collection==='selfcheck'?'Вопрос '+entry.source.exercise:'П. '+entry.source.point;
+  const prefix=reader?.cards.has(entry.id)?root.BookReader.title(reader.cards.get(entry.id)):entry.source.collection==='main'?'№ '+entry.source.exercise+(entry.source.subpart?' '+entry.source.subpart:''):entry.source.collection==='selfcheck'?'Вопрос '+entry.source.exercise:'П. '+entry.source.point;
   const b=button(prefix+' · '+entry.title,()=>visit(entry.id),{'data-early-lesson':entry.id});
   const status=outcome(entry);if(status)b.append(el('small',' — '+status,{class:'early-outcome'}));
   return b;
@@ -262,7 +265,7 @@ function create({doc,catalog,available,open,home,storage,math}){
     output.append(unitLink(unit));
    }
    select.addEventListener('change',refresh);
-   bridge.append(el('label','Все 99 пунктов учебника',{for:select.id}),select,el('p','В пространственной мастерской 39 тем с моделями и тренировкой. В задачнике можно открыть отдельный разбор, когда он готов.'),output);
+   bridge.append(el('label','Все 99 пунктов учебника',{for:select.id}),select,el('p','В пространственной мастерской 39 тем с моделями и тренировкой. Выбери пункт, чтобы изучить его по шагам.'),output);
    refresh();bridge.hidden=false;
    const input=doc.getElementById('catalog-search');
    if(!input||input.dataset.workshopBound)return;
@@ -276,7 +279,7 @@ function create({doc,catalog,available,open,home,storage,math}){
     if(!match)return;
     const number=Number(match[1]);
     const chapter=filter('chapter'),type=filter('kind'),collection=filter('collection');
-    const missing=catalog.entries.find(e=>e.source.collection==='main'&&Number(e.source.exercise)===number&&!available.has(e.id));
+    const missing=catalog.entries.find(e=>e.source.collection==='main'&&Number(e.source.exercise)===number&&!available.has(e.id)&&!reader?.cards.has(e.id));
     const theory=type==='theory'||collection==='theory'||(!type&&!collection&&number>=60&&number<=99);
     let units=[],line='';
     if(theory&&number>=1&&number<=99&&(!type||type==='theory')&&(!collection||collection==='theory')){
@@ -305,6 +308,11 @@ function create({doc,catalog,available,open,home,storage,math}){
   const nav=el('nav',undefined,{class:'course-nav','aria-label':'Быстрый переход'});
   nav.append(button('По номеру',()=>doc.getElementById('catalog-search')?.focus()),button('Пункты 1–99',()=>doc.querySelector('#workshop-map select,#workshop-map a')?.focus()),
    button('Главы',()=>doc.getElementById('textbook-chapters')?.focus()));
+  if(reader){
+   nav.append(link('Погорелов 10–11 →','../pogorelov-10-11/'));
+   const review=[...reader.cards.values()].filter(c=>reader.mark(c.id)==='review');
+   if(review.length)nav.append(button('Повторить · '+review.length,()=>visit(review[0].id)));
+  }
   panel.append(nav);
   const last=read(prefix+'last'),resume=published.find(e=>e.id===last);
   if(resume){
@@ -359,11 +367,11 @@ function create({doc,catalog,available,open,home,storage,math}){
   if(self.length){const d=el('details');d.append(el('summary','Вопросы для самопроверки главы I'));for(const e of self)d.append(entryButton(e));panel.append(d);}
   const later=el('section',undefined,{id:'textbook-chapters',tabindex:'-1'});
   later.append(el('h2','Следующие главы и самопроверка'),el('p','Выбери раздел, чтобы перейти к опубликованным карточкам. Нужный номер можно найти в каталоге ниже.'));
-  for(const {chapter,theory,tasks,checks}of chapters){
-   if(!theory.length&&!tasks.length)continue;
+  for(const {chapter,theory,tasks,checks,extras}of chapters){
+   if(!theory.length&&!tasks.length&&!extras.length)continue;
    const details=el('details',undefined,{class:'early-list'});
    details.append(el('summary',chapter));
-   for(const [title,items] of [['Пункты теории',theory],['Задачи',tasks],['Самопроверка',checks]]){
+   for(const [title,items] of [['Пункты теории',theory],['Задачи',tasks],['Самопроверка',checks],['Практика',extras]]){
     if(!items.length)continue;
     const section=el('details',undefined,{class:'early-list'});
     section.append(el('summary',title+' · '+items.length));
