@@ -166,4 +166,5 @@ module.exports = async function schoolRoutes(browser, origin, out) {
   } finally { await context.close(); }
  }
  await require('./public-navigator-paths.browser.cjs')(browser,origin,out);
+ await require('./public-navigator-percent.browser.cjs')(browser,origin,out);
 };
