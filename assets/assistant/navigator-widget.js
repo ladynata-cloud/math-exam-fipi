@@ -827,7 +827,7 @@
         (hub || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&
         !document.getElementById('mx-school-return-script')) {
       document.head.append(element('script', undefined, {
-        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215b'
+        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215e'
       }));
     }
     if (!hub && !common) return;
@@ -837,6 +837,11 @@
     document.head.append(element('link', undefined, {
       id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215b'
     }));
+    if (hub === 'teacher' && !root.location.search && !document.getElementById('mx-lesson-desk')) {
+      document.head.append(element('script', undefined, {
+        id: 'mx-lesson-desk', src: '/pedagogam/lesson-desk.js?v=20261215'
+      }));
+    }
     if (!hub || !root.MathExamPublicAssistantData) return;
     document.head.append(element('script', undefined, {
       id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261215b'

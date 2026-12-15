@@ -15,7 +15,20 @@
     ['/pedagogam/','В мастерскую учителя'],['/pedagogam/#materialy','К материалам для урока'],
     ['/pedagogam/#teacher-workshop','К созданию тренажёров'],['/pedagogam/#lesson-board','К выбору доски'],
     ['/pedagogam/raboty/','К работам по учебникам'],['/pedagogam/50-trenazherov/','К библиотеке образцов'],
-    ['/pedagogam/deepseek/','К курсу для авторов'],['/pedagogam/deepseek/#hint-lab','К мастерской подсказок']
+    ['/pedagogam/deepseek/','К курсу для авторов'],['/pedagogam/deepseek/#hint-lab','К мастерской подсказок'],
+    ['/pedagogam/#materialy-webcoding','К своему тренажёру'],
+    ['/pedagogam/#teacher-sets','К готовым комплектам'],
+    ['/pedagogam/#teacher-start','К возможностям для учителя'],
+    ['/pedagogam/#materialy-procenty','К уроку · Проценты'],
+    ['/pedagogam/#materialy-webcoding-procenty','К тренажёру · Проценты'],
+    ['/pedagogam/#materialy-drobi','К уроку · Дроби'],
+    ['/pedagogam/#materialy-webcoding-drobi','К тренажёру · Дроби'],
+    ['/pedagogam/#materialy-delenie','К уроку · Вычисления'],
+    ['/pedagogam/#materialy-webcoding-delenie','К тренажёру · Вычисления'],
+    ['/pedagogam/#materialy-uravneniya','К уроку · Уравнения'],
+    ['/pedagogam/#materialy-webcoding-uravneniya','К тренажёру · Уравнения'],
+    ['/pedagogam/#materialy-treugolniki','К уроку · Треугольники'],
+    ['/pedagogam/#materialy-webcoding-treugolniki','К тренажёру · Треугольники']
   ]);
   const readURL = value => { try {
     const url = new URL(value, location.href);
