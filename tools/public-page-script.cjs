@@ -71,7 +71,7 @@ function canonicalProfileLearningScripts(canonical, wrapper) {
   const sharedPrefix = ['../exam-map.js?v=20261115-fipi-map'];
   const publicModules = ['../skill-map-data.js?v=20261115-fipi-map', '../azbuka-metodov/catalog.js?v=20261115-fipi-map',
     '../skill-map.js?v=20261115-fipi-map',
-    'journey.js?v=20261115-fipi-map', 'second-part.js?v=20261117-equation-sets', 'practice-feedback.js?v=20261109-active',
+    'journey.js?v=20261115-fipi-map', 'second-part.js?v=20261117-equation-sets', 'practice-feedback.js?v=20261215-space',
     'practice-coach.js?v=20261109-integrity', 'vector-basics-data.js?v=20261215-vectors',
     'vector-basics-models.js?v=20261215-vectors', '/assets/trainer-skill-gif.js?v=20261117-research'];
   const pathname = src => new URL(src, 'https://mathexam.space/ege-profil/start/index.html').pathname;
@@ -105,7 +105,7 @@ function canonicalProfileLearningScripts(canonical, wrapper) {
     ['state.js?v=20261215-vectors', 'state.js?v=20261101-trainer-repair'],
     ['functions-data.js?v=20261213-extreme', 'functions-data.js?v=20261007'],
     [app, 'app.js?v=20261115-fipi-map'],
-    ['calm-ui.js?v=20261118-opposites', 'calm-ui.js?v=20261115-fipi-map'],
+    ['calm-ui.js?v=20261215-space', 'calm-ui.js?v=20261115-fipi-map'],
     ['course-links.js?v=20261117-h12', 'course-links.js?v=20261115-fipi-map']
   ]);
   for (const current of cacheStamps.keys())

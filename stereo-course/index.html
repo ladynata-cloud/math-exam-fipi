@@ -46,6 +46,12 @@ h1,h2,h3{overflow-wrap:anywhere;min-width:0}input[type=file]{max-width:100%;min-
 .stereo-math-atom,.stereo-mixed-number{display:inline;white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none}
 .stereo-fraction,.stereo-numerator,.stereo-denominator{white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none}
 .stereo-denominator{border-top:2px solid currentColor}
+
+/* Match the catalogue filter even where flex defaults override hidden. */
+.card[hidden],.chapter[hidden]{display:none}
+.cards .card details{font-size:.86rem;line-height:1.4}
+.cards .card details summary{cursor:pointer;color:var(--teal);font-weight:600;padding:.5rem 0}
+.cards .card details ul{padding-left:1.15rem;overflow-wrap:anywhere}
 .atanasyan-model {
   min-width: 0;
   color: #243b3a;
@@ -1362,7 +1368,15 @@ function buildConic(scene,q){const m=scene.model,F=scene.facts,given=text=>scene
  const patch=S.section(clipping,{n:[-tilt,0,1],d:offset}),ps=patch.map((p,i)=>add(m,'_secplane'+i,p,''));
  view(m,'neutral','Рассмотри, как плоскость пересекает полную двойную поверхность.',segments,ps);F.plane={n:[-tilt,0,1],d:offset};F.section=all;F.sectionSegments=segments;F.planeAngle=beta;
 }
-function mountScene(el,scene,options={}){const doc=el.ownerDocument;el.replaceChildren();const shell=doc.createElement('section');shell.className='task-scene';shell.setAttribute('aria-label','Модель и данные задачи');const givens=doc.createElement('div');givens.className='task-scene-givens';const title=doc.createElement('strong');title.textContent='Дано';givens.append(title);for(const text of scene.given){const chip=doc.createElement('span');chip.textContent=text;givens.append(chip);}const find=doc.createElement('p');find.className='task-scene-find';const findLabel=doc.createElement('strong');findLabel.textContent=(scene.goalLabel||'Найти')+': ';find.append(findLabel,doc.createTextNode(scene.find));const canvas=doc.createElement('div');shell.append(givens,canvas,find);el.append(shell);let viewer=null;if(scene.status==='unsupported'){const note=doc.createElement('p');note.textContent=scene.note;canvas.append(note);}else{viewer=root.TaskSceneViewer.mount(canvas,scene.model,{savedCamera:options.savedCamera||options.saved,onChange:options.onChange});}
+function mountScene(el,scene,options={}){const doc=el.ownerDocument;el.replaceChildren();const shell=doc.createElement('section');shell.className='task-scene';shell.setAttribute('aria-label','Модель и данные задачи');const givens=doc.createElement('div');givens.className='task-scene-givens';const title=doc.createElement('strong');title.textContent='Дано';givens.append(title);for(const text of scene.given){const chip=doc.createElement('span');chip.textContent=text;givens.append(chip);}const canvas=doc.createElement('div');
+ shell.append(givens,canvas);
+ if(options.showGoal!==false){
+  const find=doc.createElement('p');find.className='task-scene-find';
+  const label=doc.createElement('strong');label.textContent=(scene.goalLabel||'Найти')+': ';
+  const goal=scene.goalLabel?scene.find:scene.find.replace(/^Найди\s+/u,'');
+  find.append(label,doc.createTextNode(goal));shell.append(find);
+ }
+ el.append(shell);let viewer=null;if(scene.status==='unsupported'){const note=doc.createElement('p');note.textContent=scene.note;canvas.append(note);}else{viewer=root.TaskSceneViewer.mount(canvas,scene.model,{savedCamera:options.savedCamera||options.saved,onChange:options.onChange});}
  const api={scene,getState:()=>viewer?.getState()||null,setStep(index){return viewer?.setView(index>=0&&scene.stepViews[index]?scene.stepViews[index]:'neutral');},destroy(){viewer?.destroy();shell.remove();}};api.state=api.getState;api.highlightStep=api.setStep;api.setStep(options.step??-1);return api;}
 function mount(el,options){return mountScene(el,build(options.kind,options.task),options);}
 const helpers={model,add,line,mark,ring,mergeMesh,box,pyramid,planePatch,view,triangle,axes};
@@ -1733,29 +1747,80 @@ spec('conics-plane','Три определения плоских коник','�
 
 const record=x=>x&&typeof x==='object'&&!Array.isArray(x),int=(x,max)=>Number.isInteger(x)&&x>=0?Math.min(x,max):0;
 function clean(id,x){if(!Object.hasOwn(specs,id))return null;const s=specs[id],v=record(x)&&x.version===1&&x.id===id?x:{};return {version:1,id,values:M.values(id,v.values),phase:['predict','explore'].includes(v.phase)?v.phase:'predict',prediction:Number.isInteger(v.prediction)&&v.prediction>=0&&v.prediction<s.choices.length?v.prediction:null,firstPrediction:Number.isInteger(v.firstPrediction)&&v.firstPrediction>=0&&v.firstPrediction<s.choices.length?v.firstPrediction:null,answer:Number.isInteger(v.answer)&&v.answer>=0&&v.answer<s.answers.length?v.answer:null,observation:typeof v.observation==='string'?v.observation.slice(0,5000):'',changed:!!v.changed,attempts:int(v.attempts,10000),completed:!!v.completed,helped:!!v.helped,feedback:['','empty','change','correct','wrong'].includes(v.feedback)?v.feedback:'',camera:record(v.camera)&&Number.isFinite(v.camera.yaw)&&Number.isFinite(v.camera.pitch)?{yaw:v.camera.yaw,pitch:v.camera.pitch}:null,events:Array.isArray(v.events)?v.events.filter(e=>record(e)&&typeof e.type==='string').slice(-100).map(e=>({type:e.type.slice(0,30),value:typeof e.value==='string'?e.value.slice(0,200):''})):[]};}
+// A hint proposes an experiment the pupil can actually carry out using
+// the controls of this model. Full reasoning is a separate disclosure.
+const experiments={
+ space:'Поставь отклонение C равным нулю. Представь, что плоскость поворачивается вокруг AB. Что изменится при отклонении 1?',
+ parallel:'Сравни положения 0 и 1. В обоих случаях направление прямой одинаково. Посчитай её общие точки с плоскостью.',
+ skew:'Выбери пару AB и CC₁. Через B проведи прямую того же направления, что CC₁. Как теперь сравнить направления в одной точке?',
+ 'parallel-planes':'При расстоянии 2 измени наклон секущей. Если бы две линии встретились, каким плоскостям принадлежала бы эта точка?',
+ polyhedra:'Выбери тетраэдр и долю 0,5. Для каждой стороны сечения найди два ребра, на которых лежат её концы. Назови их общую грань.',
+ sections:'Установи два последних параметра равными 1, а сдвиг P равным 1,5. Сравни сторону контура с отрезком между противоположными точками сечения.',
+ perpendicular:'Сравни наклоны 0 и 1. Проверь по очереди угол OP с OA и угол OP с OB. Для какой пары результат изменился?',
+ projection:'При HB=3 назови концы проекции AB. Укажи вершину, в которой проекция и наклонная сходятся.',
+ dihedral:'Задай угол 120° и сравни сдвиги 0 и 2. Как меняется угол двух лучей, если их концы сместить вдоль ребра?',
+ box:'Задай a=3, b=4. Вычисли диагональ основания и проверь её на модели. Как она связана с h и пространственной диагональю?',
+ 'solid-angle':'Проверь γ=0°, 60° и 120°. В каких положениях три ребра перестают задавать пространственный угол?',
+ euler:'Смени режим 0 на 1. Отдельно пересчитай концы диагонали, рёбра и образовавшиеся части грани.',
+ prism:'При неизменной высоте сдвинь верхнее основание на 2. Сравни длину бокового ребра с расстоянием между основаниями.',
+ pyramid:'Верни вершину на ось. В боковой грани сравни отрезок к вершине квадрата и отрезок к середине его стороны. Какой идёт поперёк стороны?',
+ 'pyramid-frustum':'Установи долю высоты 0,5. Сравни три отношения на модели — длины, площади и объёмы. Почему второе и третье различаются?',
+ symmetry:'Поверни куб сначала на 45°, затем на 90°. Проследи за одной вершиной. В каком случае она попала на другую вершину куба?',
+ cylinder:'Раскрой развёртку до 1. Высота прямоугольника уже известна. Какая линия на цилиндре превратилась в его вторую сторону?',
+ cone:'Установи радиус 3 и высоту 4. Найди прямой угол в половине осевого сечения. Какая сторона лежит напротив него?',
+ 'cone-frustum':'Установи R=5, r=2 и высоту 4. Из конца верхнего радиуса опусти перпендикуляр на нижний. Чему равен оставшийся отрезок?',
+ sphere:'Сравни d=5 и d=6. Проверь, может ли ближайшая к центру точка плоскости оказаться внутри шара радиуса 5.',
+ 'inscribed-sphere':'Измени высоту конуса. Сравни расстояния от центра окружности до основания и обеих боковых сторон. Что сохраняется при вращении осевого сечения?',
+ 'conic-sections':'Задай угол 45°. Сравни смещения 1 и 0. Проследи, что произошло с сечением в тот момент, когда плоскость прошла через вершину.',
+ 'box-volume':'Установи a=2 и b=3. Посчитай кубики в одном слое, затем увеличь h на один слой. На сколько изменилось общее количество?',
+ 'prism-volume':'Оставь общую высоту равной 4 и сдвинь верхнее основание. Сравни объёмы до и после сдвига.',
+ slices:'Сдвинь наклонную призму. Сравни площади сечений обоих тел сначала на одной пятой высоты, затем на половине.',
+ 'pyramid-volume':'Сравни площади сечений призмы и пирамиды на половине высоты. Что происходит с площадью сечения пирамиды при подъёме к вершине?',
+ 'sphere-volume':'Сравни слои от 0 до 1 и от 4 до 5. У них одинаковая толщина. Что можно сказать о радиусах ограничивающих кругов?',
+ vectors:'Передвинь начало вектора сначала по x, затем по z. Сравни направление стрелки и её длину до и после переноса.',
+ 'vector-operations':'Сравни режимы 0 и 2. Проследи, как изменилось направление второй стрелки при переходе от суммы к разности.',
+ basis:'Установи t=0. Сравни случаи h=0 и h=1. Можно ли получить ненулевую третью координату, меняя коэффициенты при плоских векторах?',
+ coordinates:'Измени только координату x точки B. Проследи, какая координата середины изменилась и на сколько.',
+ 'sphere-equation':'Установи OP=3 при R=3. Сначала сравни длины, затем возведи обе части равенства в квадрат.',
+ dot:'Установи угол 90° и измени длину одного вектора. Далее сравни со значениями произведения при 0° и 180°.',
+ 'plane-equation':'Установи h=1 и отклонение P равным нулю. Сравни направление QP с нормалью и проверь, что меняет множитель уравнения.',
+ transformations:'При k=1 поверни и перенеси фигуру. Затем измени только k до 2. В какой момент изменились расстояния?',
+ 'circle-bridge':'Перейди в режим 1. На секущей найди именно два отрезка с общим началом P. Сравни произведение их длин с квадратом PT.',
+ 'triangle-bridge':'Смести вершину A в сторону. В режиме 1 сравни отношение BD к DC с отношением прилежащих к углу A сторон.',
+ 'ceva-menelaus':'Перейди в режим 1 и установи множитель 1. Проследи, какая точка лежит за пределами стороны. Что меняется при сдвиге множителя?',
+ 'conics-plane':'Установи режим 2. Передвинь точку параболы и проследи, какой отрезок от неё до директрисы сравнивается с PF.'
+};
 function check(state){if(state.answer===null)return {kind:'empty'};if(!state.changed)return {kind:'change'};state.attempts++;const correct=state.answer===specs[state.id].answer;if(correct)state.completed=true;return {kind:correct?'correct':'wrong'};}
 function mount(el,{id,saved,onChange=()=>{},canEdit=()=>true,onPractice=()=>{},onExplain=()=>{}}){
  const s=specs[id];if(!s)throw Error('Нет предметного исследования '+id);let state=clean(id,saved),viewer=null,destroyed=false;
- const messages={empty:'Сначала выбери свой ответ. Пустое поле не считается ошибкой.',change:'Измени хотя бы один параметр и сравни две конфигурации.',correct:'Вывод выбран верно. Объясни его своими словами; эта запись не заменяет проверку доказательства.',wrong:'Проверь условие, при котором верно выбранное утверждение. Сравни обычный и граничный случаи на модели.'};
+ const messages={empty:'Сначала выбери свой ответ. Пустое поле не считается ошибкой.',change:'Измени хотя бы один параметр и сравни две конфигурации.',correct:'Вывод выбран верно. Объясни его своими словами; эта запись не заменяет проверку доказательства.',wrong:'Пока неверно. '+experiments[id]};
  function emit(type,value=''){state.events.push({type,value:String(value).slice(0,200)});state.events=state.events.slice(-100);onChange(clean(id,state),type);}
  function destroyViewer(){if(viewer){state.camera=viewer.getState();viewer.destroy();viewer=null;}}
  function draw(){destroyViewer();if(destroyed)return;const d=M.build(id,state.values);d.model.title=s.title;d.model.views.neutral.label=state.phase==='predict'?'Сделай прогноз, затем проверь его изменением параметров.':'Сравни конфигурации, опиши наблюдение и проверь вывод.';viewer=root.TaskSceneViewer.mount(el.querySelector('[data-investigation-model]'),d.model,{savedCamera:state.camera,compactPreview:state.phase==='predict',onChange:camera=>{if(!canEdit())return;state.camera=camera;emit('camera');}});const observed=el.querySelector('[data-investigation-observed]');if(observed)observed.textContent=d.summary;}
- function render(){destroyViewer();el.innerHTML='<section class="topic-investigation" data-investigation-id="'+E(id)+'"><p class="eyebrow">Исследуй → сформулируй → обоснуй</p><h2>'+E(s.title)+'</h2>'+(state.phase==='predict'?'<p class="investigation-question">'+E(s.prediction)+'</p><div data-investigation-model class="investigation-preview"></div><label>Мой прогноз<select data-investigation-prediction><option value="">Выбери предположение</option>'+s.choices.map((text,i)=>'<option value="'+i+'"'+(state.prediction===i?' selected':'')+'>'+E(text)+'</option>').join('')+'</select></label><button type="button" class="primary" data-investigation-action="explore">Проверить на модели</button>':'<details class="investigation-prediction"><summary>Мой первоначальный прогноз</summary><p>'+E(s.prediction)+'</p><p>'+E(s.choices[state.firstPrediction]||'Не записан')+'</p></details><div class="investigation-controls">'+s.controls.map(c=>'<label>'+E(c.label)+' <output data-investigation-value="'+c.key+'">'+E(state.values[c.key])+'</output><input type="range" data-investigation-control="'+c.key+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+state.values[c.key]+'"></label>').join('')+'</div><div data-investigation-model></div><p data-investigation-observed class="investigation-observed" aria-live="polite"></p><details><summary>Граница применимости</summary><p>'+E(s.boundary)+'</p></details><label>Что изменилось, что сохранилось и почему?<textarea data-investigation-observation rows="3" maxlength="5000">'+E(state.observation)+'</textarea></label><form data-investigation-check><label>'+E(s.question)+'<select data-investigation-answer><option value="">Выбери вывод</option>'+s.answers.map((text,i)=>'<option value="'+i+'"'+(state.answer===i?' selected':'')+'>'+E(text)+'</option>').join('')+'</select></label><div class="row"><button class="primary" type="submit">Проверить вывод</button><button type="button" data-investigation-action="hint">Нужна помощь</button></div></form>')+'<p data-investigation-feedback role="status">'+E(messages[state.feedback]||'')+'</p>'+(state.attempts>=2&&!state.completed&&!state.helped?'<p>Уже две содержательные попытки. Можно раскрыть объяснение ниже.</p>':'')+(state.helped?'<div class="callout">'+E(s.reason)+'</div>':'')+(state.phase==='explore'?'<div class="row investigation-next"><button type="button" data-investigation-action="explain">Понять и обосновать →</button><button type="button" data-investigation-action="practice">К самостоятельной задаче</button></div><p class="muted">'+(state.completed?'Вывод проверен. ':'')+'Исследование учитывается отдельно от самостоятельных задач. Письменное объяснение сохранено для обсуждения с учителем.</p>':'')+'</section>';draw();}
+ function render(){destroyViewer();el.innerHTML='<section class="topic-investigation" data-investigation-id="'+E(id)+'"><p class="eyebrow">Исследуй → сформулируй → обоснуй</p><h2>'+E(s.title)+'</h2>'+(state.phase==='predict'?'<p class="investigation-question">'+E(s.prediction)+'</p><div data-investigation-model class="investigation-preview"></div><label>Мой прогноз<select data-investigation-prediction><option value="">Выбери предположение</option>'+s.choices.map((text,i)=>'<option value="'+i+'"'+(state.prediction===i?' selected':'')+'>'+E(text)+'</option>').join('')+'</select></label><button type="button" class="primary" data-investigation-action="explore">Проверить на модели</button>':'<details class="investigation-prediction"><summary>Мой первоначальный прогноз</summary><p>'+E(s.prediction)+'</p><p>'+E(s.choices[state.firstPrediction]||'Не записан')+'</p></details><div class="investigation-controls">'+s.controls.map(c=>'<label>'+E(c.label)+' <output data-investigation-value="'+c.key+'">'+E(state.values[c.key])+'</output><input type="range" data-investigation-control="'+c.key+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+state.values[c.key]+'"></label>').join('')+'</div><div data-investigation-model></div><p data-investigation-observed class="investigation-observed" aria-live="polite"></p><details><summary>Граница применимости</summary><p>'+E(s.boundary)+'</p></details><label>Что изменилось, что сохранилось и почему?<textarea data-investigation-observation rows="3" maxlength="5000">'+E(state.observation)+'</textarea></label><form data-investigation-check><label>'+E(s.question)+'<select data-investigation-answer><option value="">Выбери вывод</option>'+s.answers.map((text,i)=>'<option value="'+i+'"'+(state.answer===i?' selected':'')+'>'+E(text)+'</option>').join('')+'</select></label><div class="row"><button class="primary" type="submit">Проверить вывод</button><button type="button" data-investigation-action="hint">Нужна помощь</button></div></form>')+'<p data-investigation-feedback role="status">'+E(messages[state.feedback]||'')+'</p>'+(state.attempts>=2&&!state.completed&&!state.helped?'<p>Уже две содержательные попытки. Можно раскрыть объяснение ниже.</p>':'')+(state.helped?'<div class="callout">'+(state.feedback==='wrong'?'':'<p>'+E(experiments[id])+'</p>')+'<details><summary>Объяснить вывод</summary><p>'+E(s.reason)+'</p></details></div>':'')+(state.phase==='explore'?'<div class="row investigation-next"><button type="button" data-investigation-action="explain">Понять и обосновать →</button><button type="button" data-investigation-action="practice">К самостоятельной задаче</button></div><p class="muted">'+(state.completed?'Вывод проверен. ':'')+'Исследование учитывается отдельно от самостоятельных задач. Письменное объяснение сохранено для обсуждения с учителем.</p>':'')+'</section>';draw();}
  function click(event){const b=event.target.closest('[data-investigation-action]');if(!b||!canEdit())return;const a=b.dataset.investigationAction;if(a==='explore'){if(state.prediction===null){state.feedback='empty';render();return;}if(state.firstPrediction===null)state.firstPrediction=state.prediction;state.phase='explore';state.feedback='';emit('prediction',state.prediction);render();}if(a==='hint'){state.helped=true;emit('help');render();}if(a==='explain'){emit('explain');onExplain();}if(a==='practice'){emit('practice');onPractice();}}
- function input(event){if(!canEdit())return;const t=event.target;if(t.matches('[data-investigation-control]')){const key=t.dataset.investigationControl,c=s.controls.find(c=>c.key===key);if(!c)return;const n=Number(t.value);if(!Number.isFinite(n))return;const next=M.values(id,{...state.values,[key]:n});if(next[key]!==state.values[key])state.changed=true;state.values=next;state.feedback='';el.querySelector('[data-investigation-value="'+key+'"]').textContent=String(state.values[key]);draw();emit('change',key+'='+state.values[key]);}if(t.matches('[data-investigation-observation]')){state.observation=t.value.slice(0,5000);emit('observation');}}
- function change(event){if(!canEdit())return;const t=event.target;if(t.matches('[data-investigation-prediction]')){state.prediction=t.value===''?null:Number(t.value);emit('prediction-draft');}if(t.matches('[data-investigation-answer]')){state.answer=t.value===''?null:Number(t.value);state.feedback='';emit('conclusion-draft');}}
+ function input(event){if(!canEdit())return;const t=event.target;if(t.matches('[data-investigation-control]')){const key=t.dataset.investigationControl,c=s.controls.find(c=>c.key===key);if(!c)return;const n=Number(t.value);if(!Number.isFinite(n))return;const next=M.values(id,{...state.values,[key]:n});if(next[key]!==state.values[key])state.changed=true;state.values=next;state.feedback='';el.querySelector('[data-investigation-feedback]').textContent='';el.querySelector('[data-investigation-value="'+key+'"]').textContent=String(state.values[key]);draw();emit('change',key+'='+state.values[key]);}if(t.matches('[data-investigation-observation]')){state.observation=t.value.slice(0,5000);emit('observation');}}
+ function change(event){if(!canEdit())return;const t=event.target;if(t.matches('[data-investigation-prediction]')){state.prediction=t.value===''?null:Number(t.value);emit('prediction-draft');}if(t.matches('[data-investigation-answer]')){state.answer=t.value===''?null:Number(t.value);state.feedback='';el.querySelector('[data-investigation-feedback]').textContent='';emit('conclusion-draft');}}
  function submit(event){if(!event.target.matches('[data-investigation-check]'))return;event.preventDefault();if(!canEdit())return;state.feedback=check(state).kind;emit('conclusion',state.feedback);render();}
  el.addEventListener('click',click);el.addEventListener('input',input);el.addEventListener('change',change);el.addEventListener('submit',submit);render();
  return {getState:()=>clean(id,state),destroy(){destroyed=true;destroyViewer();el.removeEventListener('click',click);el.removeEventListener('input',input);el.removeEventListener('change',change);el.removeEventListener('submit',submit);}};
 }
-const api={specs,clean,check,mount};root.StereoInvestigations=api;if(typeof module!=='undefined')module.exports=api;
+const api={specs,clean,check,mount,experiments};root.StereoInvestigations=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>(function(root){'use strict';
 // Every intermediate operation is checked in the real domain.
 function fail(reason,message){const error=new Error(message);error.reason=reason;throw error;}
 function number(value){
- const s=String(value).toLowerCase().replace(/\s/g,'').replace(/,/g,'.').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt');
+ let s=String(value).trim().toLowerCase().replace(/,/g,'.').replace(/[−–]/g,'-');
  if(!s)throw Error('Впиши число или выражение.');if(s.length>120)throw Error('Слишком длинная запись.');
+ // Never turn "1 2" into twelve. Mixed fractions have a strict whole,
+ // numerator and denominator; all evaluation stays in the bounded parser.
+ const mixed=s.match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(mixed)s=mixed[1]+'('+mixed[2]+'+'+mixed[3]+'/'+mixed[4]+')';
+ if(/\d\s+\d/.test(s))throw Error('Между числами пропущен знак действия.');
+ s=s.replace(/\s/g,'').replace(/[·×]/g,'*').replace(/:/g,'/').replace(/²/g,'^2').replace(/³/g,'^3')
+  .replace(/π/g,'pi').replace(/√(\d+(?:\.\d+)?|pi)/g,'sqrt($1)').replace(/√/g,'sqrt')
+  .replace(/(\d|pi|\))(?=sqrt|pi|\()/g,'$1*');
  const tokens=s.match(/sqrt|pi|\d+(?:\.\d+)?|[()+\-*/^]/g)||[];if(tokens.join('')!==s)throw Error('Используй числа, дроби, sqrt(...) или pi.');let at=0,depth=0;
  const checked=n=>{if(!Number.isFinite(n)||Math.abs(n)>1e12)fail('domain','Промежуточное значение не является допустимым конечным числом.');return n;};
  function atom(){if(++depth>20)throw Error('Слишком сложная запись.');const t=tokens[at++];let n;
@@ -1772,7 +1837,7 @@ function number(value){
 }
 function inspect(value,answer){const s=String(value).trim();if(!s)return {kind:'empty',message:'Впиши ответ на вопрос над полем.'};
  if(Array.isArray(answer)){const parts=s.split(';');if(parts.length!==answer.length)return {kind:'invalid',reason:parts.length<answer.length?'incomplete':'syntax',message:'Запиши '+answer.length+' координаты или числа через точку с запятой.'};const checks=parts.map((p,i)=>inspect(p,answer[i])),bad=checks.find(x=>x.kind==='invalid'||x.kind==='empty');return bad?.kind==='empty'?{kind:'invalid',reason:'incomplete',message:'Заполни каждую координату или число.'}:bad||{kind:checks.every(x=>x.kind==='correct')?'correct':'wrong'};}
- if(typeof answer==='string'){const normalize=x=>String(x).trim().toLowerCase().replace(/[′']/g,'').replace(/\s+/g,' ');return {kind:normalize(s)===normalize(answer)?'correct':'wrong'};}
+ if(typeof answer==='string'){const normalize=x=>String(x).trim().toLowerCase().replace(/[′']/g,'').replace(/\s+/g,' ');const aliases={'ни одной':['0','ноль','нет общих точек'],'одна':['1','одна точка'],'бесконечно':['бесконечно много','∞'],'пустое':['пустое множество','∅','нет точек'],'скрещиваются':['скрещивающиеся'],'пересекаются':['пересекающиеся'],'параллельны':['параллельные']};return {kind:[answer,...(Object.hasOwn(aliases,answer)?aliases[answer]:[])].some(v=>normalize(s)===normalize(v))?'correct':'wrong'};}
  try{const n=number(s);return {kind:Math.abs(n-answer)<=(Number.isInteger(answer)?1e-8:.00051)?'correct':'wrong'};}catch(error){return {kind:'invalid',reason:error.reason||'syntax',message:error.message};}
 }
 const equal=(value,answer)=>inspect(value,answer).kind==='correct';
@@ -1836,7 +1901,159 @@ case'conics-plane':return task('У эллипса сумма расстояни�
 default:throw Error('Unknown task '+kind);
 }}
 function make(kind,seed=0,version=1,unitId=''){if(version===2){const p=root.StereoPractice||(typeof require==='function'?require('./practice.js'):null),task=p?.make(unitId==='polyhedra'?'polyhedra':kind,seed);if(task){if(task.legacyEquivalent){const old=legacy(kind,0);task.legacyKeys=[JSON.stringify([old.q,old.a])];}return task;}}return legacy(kind,seed);}
-const api={make};root.StereoTasks=api;if(typeof module!=='undefined')module.exports=api;
+// Keep the reviewed task identity, seed and stored answer unchanged. Hints
+// depend on the actual variant and distinguish a partial result from a final one.
+function advice(kind,seed,t,input,index=-1){
+ const d=t.practiceData,first=t.steps[0].a,part=index===0,n=Math.abs(seed);
+ const A=root.Answer||(typeof require==='function'?require('./answer.js'):null);
+ const is=value=>A.equal(input,value);
+ const x=2+n%6,y=3+Math.abs(seed*3)%5;
+ if(d){
+  const v=d.variant;
+  switch(d.kind){
+   case 'polyhedra':return [
+    'В грани SAB отметь, на каких сторонах лежат M и N. Вспомни свойство средней линии.',
+    'Проведи по одному следу в каждой грани с вершиной S. Проверь, замкнулся ли контур.',
+    'Проверь, является ли AC ребром исходного тела или проходит внутри основания.',
+    'Найди одну боковую грань, у которой AB и A₁B₁ — противоположные стороны.'
+   ][v];
+   case 'incidence':return [
+    'Проверь, выполнено ли условие аксиомы о трёх точках, не лежащих на одной прямой.',
+    'Поверни плоскость вокруг прямой ABC. Какие из трёх точек покинут её при повороте?',
+    'Сначала проведи плоскость через A, B и C. Принадлежит ли ей четвёртая точка D?',
+    'На каждой прямой возьми ещё по точке. Вместе с A они задают три неколлинеарные точки.'
+   ][v];
+   case 'parallel':return [
+    'Сравни верхнее ребро A₁B₁ с нижним AB. Есть ли на прямой A₁B₁ хотя бы одна точка основания?',
+    'Обе точки A и B лежат в основании. Сколько общих точек с ним имеет вся прямая AB?',
+    'Проверь каждую из точек A и A₁ на принадлежность нижнему основанию.',
+    'Сравни B₁C₁ с ребром BC. Определи, в какой плоскости лежит каждое из них.'
+   ][v]+(part?' Введи «ни одной», «одна» или «бесконечно».':'');
+   case 'skew':return [
+    'Плоскость через AB и точку C совпадает с основанием. Проверь, принадлежит ли ей C₁.',
+    'Сравни обозначения AB и BC. Какая вершина принадлежит обеим прямым?',
+    'Сравни сначала AB с DC, затем DC с D₁C₁. Что можно сказать о направлениях?',
+    'Через AC и B проходит плоскость основания. Проверь, принадлежит ли ей B₁.'
+   ][v];
+   case 'plane-parallel':return [
+    'Проверь, может ли одна координата z одновременно принимать два разных значения.',
+    'Положи y=0 и z=0. Какие значения теперь допустимы для x?',
+    'Раздели обе части второго уравнения на 2 и сравни их с первым уравнением.',
+    'Проверь, может ли координата z одновременно равняться положительному числу и противоположному ему.'
+   ][v]+(part?' Назови множество одним словом — «пустое», «прямая» или «плоскость».':'');
+   case 'perpendicular':return [
+    'Найди в условии две прямые плоскости. Как они расположены относительно друг друга?',
+    'Представь две перпендикулярные прямые в самой плоскости. Выполняется ли для них условие задачи?',
+    'Проведи в плоскости общую перпендикулярную к двум параллельным прямым. Проверь её положение относительно плоскости.',
+    'Найди общую вершину рёбер AB и AD. Дают ли они два разных направления в основании?'
+   ][v];
+   case 'frustum':
+    if(part)return 'Возьми отношение высоты малой пирамиды к высоте исходной. Пока сравниваются только длины.';
+    if(v===2&&is(d.ratio**3))return 'Это доля отсечённой малой пирамиды. Какую часть целого нужно оставить?';
+    if(v===0&&is(d.ratio**2))return 'Это отношение площадей. Учти ещё отношение высот подобных пирамид.';
+    return ['Сравни изменение площади сечения и высоты. Как эти множители входят в объём?','Изменяются оба линейных размера сечения. Как из отношения длин получить отношение площадей?','Сначала вычисли долю малой пирамиды по отношению высот. Нужна оставшаяся часть.','Периметр — сумма длин. Сравни, во сколько раз меняется каждое слагаемое.'][v];
+   case 'regular':return [
+    'Проследи за вершиной квадрата при повороте на четверть оборота вокруг его центра.',
+    'Поверни квадрат основания на 45°. Попадает ли его вершина в вершину исходного квадрата?',
+    'Проведи прямую от вершины тетраэдра через центр тяжести к противоположной грани. Есть ли на продолжении другая вершина?',
+    'Четыре вершины лежат в плоскости отражения. Что произойдёт с двумя оставшимися вершинами?'
+   ][v];
+   case 'basis':
+    if(v===3)return part?'В третьей координате u и v стоят нули. Чему равна третья координата целевого вектора?':'Подставь найденный z в первые две координаты. Получатся равенства x+z=3 и y+z=4.';
+    if(part)return 'Сравни третью координату w с третьими координатами u и v.';
+    return ['Сначала отметь плоскость векторов u и v. Может ли w из неё выйти?','Проверь, какая третья координата получится у любой линейной комбинации u, v и w.','Замени w суммой u+v. Можно ли получить тот же p, изменив коэффициент при w?'][v];
+   case 'dihedral':
+    if(part)return 'Проведи от центра основания перпендикуляр к стороне квадрата. Сравни его длину с полной стороной.';
+    if(v===0)return 'Сравни высоту пирамиды с расстоянием от центра до стороны. Определи вид прямоугольного треугольника.';
+    if(v===3)return 'В поперечном сечении известны прилежащий катет и тангенс. Вырази через них противолежащий катет.';
+    if(is(d.base/(2*d.height)))return 'Получился котангенс. Поменяй местами катеты в отношении.';
+    return 'Для тангенса раздели высоту пирамиды на расстояние от центра квадрата до его стороны.';
+   case 'dot':
+    if(part||v===3)return 'Перемножь первые координаты u и v. Проверь, какие слагаемые обращаются в нуль из-за координат u.';
+    if(is(first))return 'Это скалярное произведение. Раздели его на произведение длин и восстанови угол по косинусу.';
+    return 'Определи знак скалярного произведения. Какой угол согласуется с этим знаком — острый, прямой или тупой?';
+  }
+ }
+ switch(kind){
+  case 'incidence':return 'Сопоставь положение трёх точек с условием аксиомы, задающей плоскость.';
+  case 'parallel':return 'Сравни прямую A₁B₁ с AB в основании. Проверь, могут ли у неё быть общие точки с нижней гранью.';
+  case 'skew':return 'Перенеси направление CC₁ к B. Выбери угол двух соседних сторон квадратной грани.';
+  case 'plane-parallel':return 'Предположи, что линии встретились в точке. Каким исходным плоскостям должна принадлежать эта точка?';
+  case 'euler':return part?'Вспомни формулу Эйлера. Для проверки сосчитай В−Р+Г у куба.':'В формуле Эйлера оставь число граней слева, а число вершин и число рёбер перенеси вправо с противоположными знаками.';
+  case 'section':
+   if(part)return 'Отметь середину ребра. Она делит его на два равных отрезка.';
+   if(is(Math.sqrt(t.a)))return 'Это длина стороны сечения. В вопросе требуется её квадрат.';
+   if(is(first**2))return 'Это квадрат одного катета. Учти второй такой же катет.';
+   return 'Возьми половины двух рёбер с общей вершиной и сложи их квадраты.';
+  case 'perpendicular':return 'Проверь, пересекаются ли указанные прямые в плоскости. Примени признак перпендикулярности.';
+  case 'projection':
+   if(!part&&is(first))return 'Это квадрат искомого перпендикуляра. Перейди к его длине.';
+   if(!part&&is(4*x))return 'Это проекция. Нужен второй катет треугольника, в котором наклонная — гипотенуза.';
+   return part?'Вычти квадрат проекции из квадрата наклонной. На этом шаге оставь квадрат длины.':'Найди положительный корень из разности квадратов наклонной и её проекции.';
+  case 'dihedral':return part?'В основании найди половину стороны квадрата.':'В поперечном сечении сравни высоту пирамиды и расстояние от центра квадрата до стороны.';
+  case 'box-diagonal':case 'distance':
+   if(!part&&is(first))return 'Это квадрат длины. Перейди от суммы квадратов к положительному корню.';
+   if(part&&is(t.a))return 'Ты уже извлёк корень. Сейчас требуется квадрат длины.';
+   return kind==='distance'?'Для каждой координаты возьми разность между B и A. Сложи квадраты всех трёх разностей.':'Сначала примени теорему Пифагора в основании. Добавь к квадрату диагонали основания квадрат высоты.';
+  case 'solid-angle':return [
+   part?'Сложи только два данных прямых угла.':'У вершины сходятся три плоских угла. Прибавь третий к сумме первых двух.',
+   part?'Определи два меньших угла и сложи их.':'Сравни наибольший угол с суммой двух остальных. Равенство означает вырождение.',
+   part?'Вычти меньший из двух углов из большего.':'Для верхней границы сравни сумму данных углов и дополнение этой суммы до 360°. Запиши обе границы через точку с запятой.',
+   part?'Выясни, сколько таких углов помещается в полный оборот.':'Сумма углов строго меньше 360°. Проверь, не получился ли полный оборот.'
+  ][n%4];
+  case 'prism':return part?'Сложи ширины боковых прямоугольников. Какой отрезок основания даёт каждую ширину?':'Развёртка боковой поверхности — прямоугольник. Умножь его общую ширину на высоту призмы.';
+  case 'pyramid':
+   if(is(4*x))return 'Это высота пирамиды. Для высоты боковой грани учти ещё расстояние от центра квадрата до его стороны.';
+   if(!part&&is(first))return 'Это апофема. Найди площадь одного бокового треугольника, затем учти все четыре грани.';
+   return part?'Найди гипотенузу по высоте пирамиды и половине стороны основания.':'Для бокового треугольника возьми основание и апофему. Сколько таких треугольников у пирамиды?';
+  case 'frustum':return part?'Сравни высоты двух пирамид.':'В объёме учитываются и площадь основания, и высота. Определи степень коэффициента подобия.';
+  case 'regular':return part?'Умножь число граней на число сторон треугольника.':'Проверь, сколько раз учтено каждое общее ребро при подсчёте сторон всех граней.';
+  case 'cylinder-area':
+   if(!part&&is(first))return 'Учтены только основания. Добавь площадь боковой развёртки.';
+   if(!part&&is(2*Math.PI*x*y))return 'Это боковая поверхность. Учти два круга оснований.';
+   return part?'Найди площадь круга данного радиуса и учти оба основания.':'Прибавь к площади двух кругов площадь прямоугольника со сторонами 2πr и h.';
+  case 'cone-area':
+   if(!part&&is(12*Math.PI*x*x))return 'Вместо образующей подставлена высота конуса. Найди гипотенузу по радиусу и высоте.';
+   return part?'Радиус и высота — катеты. Проверь, что образующая длиннее каждого из них.':'Умножь половину длины окружности основания на образующую.';
+  case 'cone-frustum':return part?'В осевом сечении сравни два радиуса по одну сторону оси.':'Катеты нужного треугольника — высота и разность радиусов. Вычисли гипотенузу.';
+  case 'sphere-cut':
+   if(!part&&is(first))return 'Это радиус сечения. Найди площадь круга такого радиуса.';
+   if(!part&&is(first**2))return 'Получен квадрат радиуса сечения. Какой множитель входит в формулу площади круга?';
+   return part?'Вычти квадрат расстояния до плоскости из квадрата радиуса шара. Затем извлеки корень.':'В формуле площади круга используй радиус сечения. Он меньше радиуса шара.';
+  case 'insphere':return part?'В основании осевого треугольника лежит диаметр. Умножь его на высоту и раздели пополам.':'В осевом сечении раздели площадь треугольника на его полупериметр. Учти две образующие.';
+  case 'conic':
+   if(n%6<3)return part?'Из угла плоскости с осью вычти угол образующей с осью. Сохрани знак.':'Сравни наклон плоскости с наклоном образующей. Проверь, сколько полостей она пересекает и параллельна ли образующей.';
+   return ['В сечении плоскостью поперёк оси сравни расстояния от центра сечения до точек на кривой.','Проследи две стороны осевого сечения по обе стороны от вершины двойного конуса.',part?'Рассмотри направление, перпендикулярное оси цилиндра.':'Спроецируй большую полуось на основание цилиндра. Какая её часть равна радиусу?'][n%6-3];
+  case 'box-volume':return part?'Перемножь первые два размера параллелепипеда.':'Проверь, учтён ли третий размер после умножения длины и ширины.';
+  case 'cylinder-volume':
+   if(!part&&is(4*t.a))return 'Похоже, в квадрат возведён диаметр. Раздели его пополам перед вычислением площади основания.';
+   if(!part&&is(Math.PI*x*x))return 'Это площадь основания. Учти высоту цилиндра.';
+   return part?'На отрезке диаметра отметь центр. Чему равна одна его половина?':'Найди площадь основания по радиусу, затем умножь её на высоту.';
+  case 'cavalieri':
+   if(is(part?2*x+2:x*y*(2*x+2)))return 'Использовано боковое ребро. Выбери расстояние между параллельными основаниями.';
+   return part?'В условии указаны две длины. Какая из них перпендикулярна основаниям?':'Площадь основания уже дана. Умножь её на перпендикулярную высоту.';
+  case 'pyramid-volume':return part?'Пока рассматривается призма. Умножь площадь основания на высоту.':is(first)?'Это объём призмы. Какую его часть при тех же основании и высоте занимает пирамида?':'Сравни пирамиду с призмой той же высоты и того же основания.';
+  case 'sphere-volume':return part?'Запиши произведение трёх одинаковых множителей, каждый равен радиусу.':is(4*Math.PI*x*x)?'Это площадь сферы. Для объёма используй куб радиуса.':'Проверь показатель степени радиуса и множитель 4π/3.';
+  case 'vectors':return 'Стрелка BA начинается в B. Из координат конца A вычти соответствующие координаты B.';
+  case 'vector-sum':return part?'Сложи только вторые координаты, сохранив знак минус.':'Складывай по одной паре координат. Проверь, где слагаемые противоположны.';
+  case 'basis':return 'Посмотри на третьи координаты трёх векторов. Можно ли получить ненулевую высоту их линейной комбинацией?';
+  case 'sphere-equation':return 'Запиши второй квадрат в виде (y−b)². Какой знак должен иметь b, чтобы перед числом в скобках оказался плюс?';
+  case 'dot':return part?'Перемножь одноимённые координаты и проверь знаки первых двух произведений.':'Раздели скалярное произведение на произведение длин векторов. Какому углу соответствует полученный косинус?';
+  case 'plane-distance':return part?'Подставь третью координату точки в 2z и возьми модуль.':'Раздели модуль значения 2z на длину вектора (0, 0, 2).';
+  case 'scale':return part?'Проверь, сколько линейных размеров участвует в площади.':'Для объёма учти изменение площади основания и ещё одного размера — высоты.';
+  case 'circle-bridge':return part?'Перемножь два отрезка первой хорды.':'Приравняй произведения отрезков обеих хорд. Как выразить PD через остальные три длины?';
+  case 'triangle-bridge':return part?'Медиана делит третью сторону пополам. Используй эту сторону.':'Боковая сторона — гипотенуза. Второй катет равен половине основания. Вычисли оставшийся катет.';
+  case 'ceva':return [
+   part?'Вспомни теорему Чевы для трёх пересекающихся чевиан.':'В произведении трёх отношений вырази неизвестный множитель через два известных.',
+   part?'Перемножь три отношения, сохранив указанный порядок длин.':'Сверь произведение с условием обратной теоремы Чевы.',
+   part?'Запиши произведение трёх отношений Менелая для положительных длин.':'Точка F находится за B. Подставь сумму AB и BF вместо длины AF.',
+   part?'Вспомни теорему Менелая для двух внутренних точек и одной внешней.':'Так как F лежит за B, проверь, что AF длиннее FB. Используй произведение отношений Менелая.'
+  ][n%4];
+  case 'conics-plane':return part?'Найди в условии сумму двух расстояний.':'Вычти из постоянной суммы уже известное расстояние до одного фокуса.';
+ }
+ throw Error('Missing stereometry feedback: '+kind);
+}
+const api={make,advice};root.StereoTasks=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>(function(root){'use strict';
 const KEY='mathExamStereo.v1',LEGACY='mathExamStereoSummary.v1';
@@ -2104,7 +2321,7 @@ function later(){clearTimeout(timer);timer=setTimeout(()=>save(),180);}
 function destroyViewers(){snapshotCamera();viewer?.destroy();taskViewer?.destroy();proofViewer?.destroy();investigationViewer?.destroy();viewer=null;taskViewer=null;proofViewer=null;investigationViewer=null;}
 window.addEventListener('pagehide',()=>save());
 function setHash(value){history.replaceState(null,'','#'+value);}
-function home(){if(!save())return;destroyViewers();unit=null;record=null;setHash('');const all=store.all().units;root.innerHTML='<section class="stereo-hero"><div><p class="eyebrow">Атанасян · 10–11 классы · 2024</p><h1>Увидеть пространство.<br>Построить доказательство.</h1><p class="lead">Вращай тела, двигай точки на рёбрах, создавай секущие плоскости. Разбирайся, откуда берутся углы, расстояния и объёмы.</p><div class="row"><button class="primary" data-unit="sections">Попробовать сечения →</button><button data-unit="space">Начать с основ</button></div><div class="stats"><div class="stat"><strong>39</strong><span>учебных узлов</span></div><div class="stat"><strong>99</strong><span>пунктов в карте</span></div><div class="stat"><strong>3D</strong><span>зависимые построения</span></div></div></div><div class="hero-art"><svg viewBox="0 0 400 330" aria-hidden="true"><path data-hero-fill="section" d="M65 160L235 220L345 130L180 95Z" fill="#eeb66d55" stroke="none"/><path data-hero-lines="body-hidden" d="M65 240L180 165L345 210M180 165L180 20" fill="none" stroke="#95cbbb" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="section-hidden" d="M65 160L180 95L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="body-visible" d="M65 240L235 290L345 210M65 240L65 85L180 20L345 70L345 210M65 85L235 135L345 70M235 135L235 290" fill="none" stroke="#95cbbb" stroke-width="2.5"/><path data-hero-lines="section-visible" d="M65 160L235 220L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5"/><g fill="#ffdf97"><circle cx="65" cy="160" r="7"/><circle cx="235" cy="220" r="7"/><circle cx="345" cy="130" r="7"/></g></svg></div></section><section class="panel"><p>В основе — реальная пространственная геометрия. Ракурс можно менять, но длины, углы и условия задачи от этого не меняются. Карта включает введение, семь глав стереометрии и углублённую планиметрию из присланного учебника.</p><p class="muted">В каждом узле — исследование, объяснение, основной тип задачи и место для собственного рассуждения. Это не решебник всех упражнений. Звёздочкой отмечены узлы, полностью относящиеся к углублённому материалу; в остальных могут встречаться отдельные дополнительные пункты.</p></section><div class="filters"><input id="course-search" type="search" placeholder="Найти сечения, объёмы, векторы…" aria-label="Найти тему"><button data-action="reports">Работы учеников</button><label>Восстановить прогресс<input id="import" type="file" accept=".json,application/json"></label></div>'+C.chapters.map((title,i)=>'<section class="chapter"><div class="chapter-head"><span class="chapter-number">'+(i?'ГЛАВА '+i:'ВВЕДЕНИЕ')+'</span><h2>'+E(title)+'</h2></div><div class="cards">'+C.units.filter(u=>u.chapter===i).map(u=>'<article class="card"><p class="eyebrow">Пункты '+u.points.join(', ')+(u.advanced?' · ★ Углубление':'')+'</p><h3>'+E(u.title)+'</h3><p>'+E(u.investigate)+'</p><div class="card-bottom"><span class="status">'+(all[u.id]?.independent?'Самостоятельных: '+all[u.id].independent:all[u.id]?.investigation?.completed?'Исследование выполнено':all[u.id]?'В работе':'Можно начать')+'</span><button data-unit="'+u.id+'">Открыть →</button></div></article>').join('')+'</div></section>').join('');}
+function home(){if(!save())return;destroyViewers();unit=null;record=null;setHash('');const all=store.all().units;root.innerHTML='<section class="stereo-hero"><div><p class="eyebrow">Атанасян · 10–11 классы · 2024</p><h1>Увидеть пространство.<br>Построить доказательство.</h1><p class="lead">Вращай тела, двигай точки на рёбрах, создавай секущие плоскости. Разбирайся, откуда берутся углы, расстояния и объёмы.</p><div class="row"><button class="primary" data-unit="sections">Попробовать сечения →</button><button data-unit="space">Начать с основ</button></div><div class="stats"><div class="stat"><strong>39</strong><span>учебных узлов</span></div><div class="stat"><strong>99</strong><span>пунктов в карте</span></div><div class="stat"><strong>3D</strong><span>зависимые построения</span></div></div></div><div class="hero-art"><svg viewBox="0 0 400 330" aria-hidden="true"><path data-hero-fill="section" d="M65 160L235 220L345 130L180 95Z" fill="#eeb66d55" stroke="none"/><path data-hero-lines="body-hidden" d="M65 240L180 165L345 210M180 165L180 20" fill="none" stroke="#95cbbb" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="section-hidden" d="M65 160L180 95L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="body-visible" d="M65 240L235 290L345 210M65 240L65 85L180 20L345 70L345 210M65 85L235 135L345 70M235 135L235 290" fill="none" stroke="#95cbbb" stroke-width="2.5"/><path data-hero-lines="section-visible" d="M65 160L235 220L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5"/><g fill="#ffdf97"><circle cx="65" cy="160" r="7"/><circle cx="235" cy="220" r="7"/><circle cx="345" cy="130" r="7"/></g></svg></div></section><section class="panel"><p>В основе — реальная пространственная геометрия. Ракурс можно менять, но длины, углы и условия задачи от этого не меняются. Карта включает введение, семь глав стереометрии и углублённую планиметрию по учебнику Атанасяна 10–11.</p><p class="muted">В каждом узле — исследование, объяснение, основной тип задачи и место для собственного рассуждения. Это не решебник всех упражнений. Звёздочкой отмечены узлы, полностью относящиеся к углублённому материалу; в остальных могут встречаться отдельные дополнительные пункты.</p></section><div class="filters"><input id="course-search" type="search" placeholder="Пункт или тема, например 61 или шар" aria-label="Найти тему"><button data-action="reports">Работы учеников</button><label>Восстановить прогресс<input id="import" type="file" accept=".json,application/json"></label></div><p id="search-result" role="status" hidden></p>'+C.chapters.map((title,i)=>'<section class="chapter"><div class="chapter-head"><span class="chapter-number">'+(i?'ГЛАВА '+i:'ВВЕДЕНИЕ')+'</span><h2>'+E(title)+'</h2></div><div class="cards">'+C.units.filter(u=>u.chapter===i).map(u=>'<article class="card"><p class="eyebrow">Пункты '+u.points.join(', ')+(u.advanced?' · ★ Углубление':'')+'</p><h3>'+E(u.title)+'</h3><p>'+E(u.investigate)+'</p><details><summary>Пункты учебника</summary><ul>'+u.source.map(item=>'<li>'+item.point+'. '+E(item.title)+'</li>').join('')+'</ul></details><div class="card-bottom"><span class="status">'+(all[u.id]?.independent?'Самостоятельных: '+all[u.id].independent:all[u.id]?.investigation?.completed?'Исследование выполнено':all[u.id]?'В работе':'Можно начать')+'</span><button data-unit="'+u.id+'">Открыть →</button></div></article>').join('')+'</div></section>').join('');}
 function migrateUI(fresh=false){
  if(record.taskFirst){if(fresh&&window.StereoInvestigations){record.stage=6;record.journeyVersion=1;record.practiceVersion=2;}else if(!record.journeyVersion&&record.stage===0)record.taskFirst.stageZeroTask=true;return;}
  const legacy=record.stage, draft=record.draft;
@@ -2146,7 +2363,16 @@ function topicNav(){
  return '<nav class="lesson-actions" aria-label="Разделы темы"><button data-stage="4"'+([0,3,4].includes(stage)?' aria-current="page"':'')+'>К задаче</button><details class="more-sections"><summary>Ещё по теме</summary><div class="section-links"><button data-stage="0">Вспомнить теорию</button><button data-stage="1">Свободная 3D-лаборатория</button><button data-stage="2">Отдельная задача на доказательство</button><button data-stage="3">Разобрать текущую задачу</button><button data-stage="5">'+(proof()?'Записать доказательство':'Обосновать исследование')+'</button></div></details></nav>';
 }
 function answerFormat(){
- return '<details id="answer-format"'+(record.taskFirst.formatOpen?' open':'')+'><summary>Как записать ответ?</summary><p>Дробь вводи через <code>/</code>, например <code>1/3</code>; корень — <code>sqrt(2)</code>; π — <code>pi</code>. Координаты разделяй <code>;</code>, умножение обозначай <code>*</code>. В вопросе «да или нет» введи одно из этих слов.</p></details>';
+ return '<details id="answer-format"'+(record.taskFirst.formatOpen?' open':'')+'><summary>Как записать ответ?</summary><p>Дробь вводи через <code>/</code>, например <code>1/3</code>; корень — <code>√2</code> или <code>sqrt(2)</code>. Для π подойдут <code>pi</code> и <code>π</code>. Координаты разделяй <code>;</code>, для умножения используй <code>*</code> или <code>·</code>. В вопросе «да или нет» введи одно из этих слов.</p></details>';
+}
+// Accept a degree sign only when the question actually asks for an angle.
+function response(t,input,step=-1){
+ const expected=step<0?t.a:t.steps[step].a;
+ if(typeof expected!=='number'||!input.endsWith('°'))return input;
+ const angular=step<0?/в градусах|найди угол|какой угол/iu.test(t.q)
+  :/градус|угол|углов|угла|углы/iu.test(t.steps[step].q)&&!/(?:отношения|сколько|360°)/iu.test(t.steps[step].q)
+   ||step===1&&/в градусах/iu.test(t.q);
+ return angular?input.slice(0,-1):input;
 }
 function guidedBody(t){
  const i=Math.min(record.taskStep,t.steps.length);
@@ -2194,7 +2420,8 @@ function render(){
  if(stage===5)h+=writtenPanel();
  h+='<div class="stage-footer"><button data-action="home">← Карта курса</button>'+(stage===4?'<button data-stage="5">'+(proof()?'Записать доказательство отдельной задачи':'Обосновать исследование')+'</button>':'<button data-stage="4" class="primary">К задаче</button>')+'</div></div>';if(conflict)return;root.innerHTML=h;root.dataset.condition=task().q;root.dataset.proofCondition=proof()?proof().given+' '+proof().goal:unit.investigate;StereoMath.formatFractions(root);formatProofChoices(root);
  if([3,4].includes(stage)||stage===0&&(!window.StereoInvestigations||record.taskFirst.stageZeroTask)){
-  taskViewer=StereoTaskScenes.mount(document.getElementById('task-model'),{kind:unit.task,task:task(),savedCamera:record.taskFirst.camera,step:activeStep(),onChange:camera=>{record.taskFirst.camera=camera;later();}});
+  // The answer field immediately below the figure already labels the goal.
+  taskViewer=StereoTaskScenes.mount(document.getElementById('task-model'),{kind:unit.task,task:task(),showGoal:false,savedCamera:record.taskFirst.camera,step:activeStep(),onChange:camera=>{record.taskFirst.camera=camera;later();}});
   StereoMath.formatFractions(document.getElementById('task-model'));bindHelp();
  }
  if((stage===2||stage===5)&&proof())proofViewer=StereoTaskScenes.mountProof(document.getElementById('proof-model'),{key:unit.proof||unit.task,proof:proof(),savedCamera:record.taskFirst.proofCamera,step:stage===2?record.proofDone.length-1:-1,onChange:camera=>{record.taskFirst.proofCamera=camera;later();}});
@@ -2229,10 +2456,10 @@ function checkFinal(){
  if(!a){f.textContent='Впиши ответ на вопрос над полем.';f.className='feedback error';save();return;}
  // A script-triggered native disclosure must not race an immediate submission.
  if(document.getElementById('task-help').open)markAssisted();
- const verdict=Answer.inspect(a,t.a);if(verdict.kind==='empty'||verdict.kind==='invalid'){f.textContent=verdict.message;f.className='feedback error';save();return;}
+ const verdict=Answer.inspect(response(t,a),t.a);if(verdict.kind==='empty'||verdict.kind==='invalid'){f.textContent=verdict.message;f.className='feedback error';save();return;}
  const ok=verdict.kind==='correct',first=!record.checked;record.checked=true;if(first)record.attempts++;
  if(ok){if(first&&!record.assisted&&!record.repeatedTask)record.independent++;f.textContent=record.repeatedTask?'Верно. Это условие уже открывалось; повтор решён без нового самостоятельного зачёта.':!record.assisted?(first?'Верно с первой попытки без подсказки. Засчитан самостоятельный вариант.':'Ответ верный. Этот вариант уже учтён.'):'Верно после исправления или с подсказкой. Возьми другой вариант для самостоятельной проверки.';f.className='feedback good';}
- else{record.assisted=true;record.taskFirst.errors=(record.taskFirst.errors||0)+1;f.textContent=(record.taskFirst.errors>=2?'Две содержательные попытки: можно открыть помощь по шагам. ':'')+'Пока неверно. Проверь, какую величину нужно найти, её единицы и основание для формулы. Можно открыть подсказку.';f.className='feedback error';}
+ else{record.assisted=true;record.taskFirst.errors=(record.taskFirst.errors||0)+1;f.textContent=(record.taskFirst.errors>=2?'Две содержательные попытки: можно открыть помощь по шагам. ':'')+'Пока неверно. '+StereoTasks.advice(unit.task,record.seed,t,a);f.className='feedback error';}
  document.querySelector('.stage-status').textContent='Первые самостоятельные решения новых условий: '+record.independent+'.';
  if(!save(ok?'solved':'attempt')){f.textContent='Результат этого окна не сохранён: открой сохранённую версию выше.';document.querySelector('.stage-status').textContent='Сохранённый результат не изменён.';}
 }
@@ -2240,18 +2467,33 @@ function checkStep(){
  if(!ensureCurrent())return;const input=document.getElementById('step-answer'),a=input.value.trim(),f=document.getElementById('step-feedback'),t=task();record.taskFirst.stepDraft=input.value;markAssisted();
  if(!a){f.textContent='Впиши ответ на вопрос этого шага.';f.className='feedback error';save();return;}
  if(record.taskStep>=t.steps.length)return;
- const verdict=Answer.inspect(a,t.steps[record.taskStep].a);if(verdict.kind==='empty'||verdict.kind==='invalid'){f.textContent=verdict.message;f.className='feedback error';save();return;}
+ const verdict=Answer.inspect(response(t,a,record.taskStep),t.steps[record.taskStep].a);if(verdict.kind==='empty'||verdict.kind==='invalid'){f.textContent=verdict.message;f.className='feedback error';save();return;}
  if(verdict.kind==='correct'){
   record.taskStep++;record.taskFirst.stepDraft='';if(record.taskStep===t.steps.length)record.guided=true;if(!save('solved'))return;
   document.getElementById('task-guide-body').innerHTML=guidedBody(t);StereoMath.formatFractions(document.getElementById('task-guide-body'));taskViewer?.setStep(activeStep());
- }else{f.textContent='Пока неверно. Перечитай вопрос над этим полем. Кнопка «Почему именно так?» пояснит шаг.';f.className='feedback error';save('attempt');}
+ }else{f.textContent='Пока неверно. '+StereoTasks.advice(unit.task,record.seed,t,a,record.taskStep);f.className='feedback error';save('attempt');}
 }
 root.addEventListener('input',event=>{
  const el=event.target;
- if(el.id==='course-search'){const s=el.value.toLocaleLowerCase('ru');root.querySelectorAll('.card').forEach(c=>c.hidden=!c.textContent.toLocaleLowerCase('ru').includes(s));root.querySelectorAll('.chapter').forEach(c=>c.hidden=![...c.querySelectorAll('.card')].some(a=>!a.hidden));return;}
- if(!record)return;
- if(el.id==='answer'){record.taskFirst.mainDraft=el.value;record.draft=el.value;}
- if(el.id==='step-answer')record.taskFirst.stepDraft=el.value;
+ if(el.id==='course-search'){
+  const normalize=value=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+  const query=normalize(el.value),point=query.match(/^(?:(?:п(?:ункт)?\.?|№)\s*)?(\d+)$/u);
+  let count=0;
+  for(const card of root.querySelectorAll('.card')){
+   const id=card.querySelector('[data-unit]').dataset.unit,u=C.units.find(u=>u.id===id);
+   card.hidden=point?!u.points.includes(Number(point[1])):!normalize(card.textContent).includes(query);
+   if(!card.hidden)count++;
+  }
+  root.querySelectorAll('.chapter').forEach(ch=>ch.hidden=!ch.querySelector('.card:not([hidden])'));
+  const status=root.querySelector('#search-result');status.hidden=!query;
+  status.textContent=count?'Найдено тем: '+count+'.':'Такой темы нет. Введи номер пункта от 1 до 99 или часть названия темы.';
+  return;
+ }
+ // The investigation saves its own controls synchronously. A second delayed
+ // write would advance the revision after another tab has recovered this draft.
+ if(!record||el.closest('#topic-investigation'))return;
+ if(el.id==='answer'){document.getElementById('feedback').textContent='';record.taskFirst.mainDraft=el.value;record.draft=el.value;}
+ if(el.id==='step-answer'){document.getElementById('step-feedback').textContent='';record.taskFirst.stepDraft=el.value;}
  if(el.id==='observation')record.observation=el.value;
  if(el.id==='written')record.written=el.value;
  later();

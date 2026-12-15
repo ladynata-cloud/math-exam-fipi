@@ -16,7 +16,8 @@ const supplements = [
   require('./preservation-supplement-651-legacy-segments.json'),
   require('./preservation-supplement-693-board.json'),
   require('./preservation-supplement-incident-edges.json'),
-  require('./preservation-supplement-810-route.json')
+  require('./preservation-supplement-810-route.json'),
+  require('./preservation-supplement-stereometry.json')
 ];
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 assert.equal(baseline.schemaVersion, 1);
@@ -57,6 +58,12 @@ assert.equal(gradeRoute.sourceCommit, '229222e32e49440d0b594597c8e9779f23fa4097'
 assert.equal(gradeRoute.task, 'ATANASYAN_7_8_ROUTE_BOARD_20261201');
 assert.deepEqual(Object.keys(gradeRoute.files), ['geometry-course/textbook/assets/grade7-board-session.js']);
 assert.deepEqual(Object.keys(gradeRoute.additions), ['geometry-course/textbook/assets/grade-routes.js']);
+const stereometry = supplements[7];
+assert.equal(stereometry.sourceCommit, 'c7acfb66b6d7a28a148d5944b973c0dcbf335b2a');
+assert.equal(stereometry.task, 'STEREOMETRY_COURSE_QUALITY_20261215');
+assert.deepEqual(Object.keys(stereometry.files).sort(),
+  ['course.css', 'course.js', 'lesson-model.js', 'lesson.css', 'lesson.html', 'lessons-a.js', 'lessons-b.js']
+    .map(name => 'ege-profil/atanasyan-10-11/' + name).sort());
 const sphere = require('./preservation-sphere-414.json');
 const { ids: sphereIds } = require('../stereo-textbook/additional414-baseline.cjs');
 assert.deepEqual(Object.keys(sphere.additions).sort(), [...sphereIds].map(id => 'stereo-course/textbook/lessons/' + id + '.json').sort());

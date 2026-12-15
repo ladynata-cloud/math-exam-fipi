@@ -863,7 +863,7 @@
         g.append(line(s.a, s.b, cls, { 'data-segment': s.a + '-' + s.b, 'data-kind': s.kind || 'section', 'data-step': s.step + 1, 'data-hidden': hidden }));
       }
       const workbench = this.svg.closest('.workbench');
-      const givens = new Set(workbench ? this.data.given : []);
+      const givens = new Set(workbench || this.svg.closest('.stage-figure') ? this.data.given : []);
       const allProjected = [...known].map(name => {
         const given = givens.has(name), focused = priority.has(name);
         return { name, p: project(points[name]), focused, given, radius: given ? 5.8 : focused ? 3.5 : 2.7,
@@ -1317,13 +1317,14 @@
         const choices=el('div',{class:'check-options'});
         lesson.check.options.forEach((text,i)=>choices.append(button(text,()=>{
           work.selectedCheck=i;
-          if(i!==lesson.check.correct){work.mistakes++;work.feedback={correct:false,code:'reason',message:'Это объяснение не подтверждает построение. Проверь принадлежность точек и роль вспомогательных линий.'};}
+          if(i!==lesson.check.correct){work.mistakes++;work.feedback={correct:false,code:'reason',message:finalRetry(lesson,i)};}
           else work.feedback={correct:true,code:'reason',message:lesson.check.explanation};
           save(true);renderLesson();
         },work.selectedCheck===i?'selected':'',{'data-construction-check':i,'aria-pressed':work.selectedCheck===i})));
         finish.append(choices);
       }
       if(work.completed)finish.append(para(work.helpUsed?'Геометрические действия и итоговые выборы проверены после помощи.':'Геометрические действия и итоговые выборы проверены.','feedback good'),para('Обоснуй своими словами рабочую плоскость каждого действия. Полное доказательство автоматически не оценивается.','teacher-note'));
+      offerTransfer(finish,lesson,s,work);
       panel.append(finish);feedbackNode();
     }
     const controls=el('div',{class:'construction-controls'});
@@ -1356,6 +1357,137 @@
     return null;
   }
 
+  // Inspect only points already given or built. In particular a new intersection
+  // on the extension of an edge cannot be used to hint at its own construction.
+  function workingPoints(lesson,index) {
+    const step=lesson.steps[index],known=knownNames(lesson,index),plane=planesFor(lesson).get(step.plane);
+    const names=(step.segments||[]).flatMap(segment=>[segment.a,segment.b]);
+    if(!names.length&&lesson.starter&&lesson.model.given.length===1)names.push(...lesson.model.given);
+    return [...new Set(names)].filter(name=>known.has(name)&&inConstructionPlane(lesson,name,plane));
+  }
+
+  function supportEdge(lesson,name) {
+    const pts=lesson.model.points,eps=constructionTolerance(lesson);
+    for(const [a,b] of lesson.model.edges){
+      const t=lineParameter(pts[name],pts[a],pts[b],eps);
+      if(t!==null&&t>1e-7&&t<1-1e-7){
+        const ab=displayName(a)+displayName(b),ba=displayName(b)+displayName(a);
+        return lesson.condition.includes(ba)&&!lesson.condition.includes(ab)?ba:ab;
+      }
+    }
+    return '';
+  }
+
+  function wrongPlane(lesson,index,picked,pair) {
+    const names=pair||workingPoints(lesson,index);
+    const missing=names.filter(name=>!inConstructionPlane(lesson,name,picked));
+    if(missing.length){
+      const name=missing[0],edge=supportEdge(lesson,name);
+      const why='В плоскости '+picked.label+' нет точки '+displayName(name)+'. ';
+      if(edge)return why+'Найди '+displayName(name)+' на ребре '+edge+'. Какие грани проходят через это ребро?';
+      if(!insideConstructionBody(lesson,lesson.model.points[name])){
+        return why+'Вернись к построению '+displayName(name)+'. На продолжении какого ребра ты её получил?';
+      }
+      return why+'Сверь положение '+displayName(name)+' с условием и проверь, в какой плоскости можно выполнить шаг.';
+    }
+    if(names.length===1&&/параллел|∥/i.test(lesson.steps[index].action))
+      return 'Точка '+displayName(names[0])+' есть в '+picked.label+'. Проверь ещё и направление. Можно ли провести в этой плоскости нужную параллель?';
+    if(names.length>=2)
+      return 'Точки '+names.map(displayName).join(', ')+' лежат и в выбранной плоскости. Посмотри, какую грань, дополнительную точку или прямую требует этот шаг.';
+    return 'Проверь плоскость '+picked.label+'. Найди в условии точки или прямые, с которыми нужно работать на этом шаге.';
+  }
+
+  function reasonRetry(lesson,index,choice){
+    const explanations={
+      'auth-core-02:0':{
+        0:'Через M и K прямая проходит. Теперь найди рёбра A₁B₁ и DD₁. Есть ли грань, через которую от M до K можно пройти по поверхности?',
+        2:'Поверни куб. Горизонтальность на экране изменилась. Что должно остаться верным для стороны сечения при любом повороте?'
+      },
+      'auth-core-03:0':{
+        1:'Дотронься до D₁ со стороны каждой из трёх граней. Сколько разных точек ты отметил?',
+        2:'Через D₁ проходит секущая плоскость. Проверь, может ли на этой вершине куба поворачивать граница сечения.'
+      },
+      'bridge-01:1':{
+        0:'Вид линий меняется при повороте. Назови грань с MN и противоположную ей грань с P. Как расположены их плоскости?',
+        2:'Сравни AB и FG в кубе. Они идут в разных направлениях. Что связывает именно MN и искомую прямую, кроме расположения на разных гранях?'
+      },
+      'bridge-04:1':{
+        0:'Продли сторону AD карандашом за вершину A. Пришлось ли для этого выйти из плоскости листа?',
+        2:'Отметь на продолжении AD любую точку за A. Она лежит на прямой AD. Становится ли она вершиной куба?'
+      },
+      'bridge-07:2':{
+        0:'Перед проведением MN найди в уже выделенной плоскости две прямые, на которых отмечены M и N.',
+        1:'Сравни плоскость ACE и ребро BF. Затем проверь, на каких рёбрах в условии лежат именно M и N.'
+      },
+      'bridge-10:1':{
+        0:'При повороте буква сместится. На какой прямой по условию отмечена P?',
+        1:'Через внутреннюю точку можно провести много плоскостей. Какое условие про прямую AG выделяет нужную?'
+      },
+      'bridge-13:2':{
+        0:'Различи N и её проекцию L. По какому направлению можно вернуться из L к N?',
+        1:'Возьми две разные плоскости через M. Какая ещё прямая с точкой N нужна для выбора плоскости?'
+      },
+      'bridge-16:2':{
+        0:'Буква сама по себе ничего не решает. Проверь, попала ли X на отрезок AB или только на его продолжение.',
+        2:'Секущая плоскость может встретить и четыре ребра. Проверь положение самой X относительно тетраэдра.'
+      }
+    };
+    return explanations[lesson.id+':'+index]?.[choice]||'Это основание не подтверждает действие. Проверь принадлежность точек и условие применяемого свойства. Можно исправить выбор или открыть подсказку.';
+  }
+
+  function finalRetry(lesson,choice){
+    const pick=lesson.check.options[choice]||'';
+    if(lesson.id==='auth-core-02')return choice===0
+      ? 'В сечении можно провести диагональ. Проверь, проходит ли середина MK по поверхности куба.'
+      : 'Мысленно сотри цвет. Назови две грани у A₁B₁. В какой из них могла бы лежать K?';
+    if(lesson.id==='auth-core-03')return 'Обойди по порядку все построенные стороны. Сколько раз путь переходит с одной грани на другую?';
+    if(lesson.id==='theory-1')return 'Покажи рёбра AA₁ и AD. Почему плоскость, которая содержит оба ребра, обязательно содержит и MN?';
+    if(lesson.starter||lesson.scaffold){
+      const n=Number(lesson.id.split('-')[1]);
+      // The last six cards in each set are the matching transfer problems.
+      const group=n<=18?Math.ceil(n/3):n-18;
+      if(lesson.starter)return [
+        'Что выделено на модели вокруг M? Проверь, строили ли мы уже замкнутую границу.',
+        'Поверни куб. Расстояние на экране изменилось. Какое свойство M и N сохранилось?',
+        'Проследи обе диагонали от конца до конца. Через какую точку проходит каждая из них?',
+        'Найди X на ребре. Покажи две грани, у которых это ребро общее.',
+        pick==='SM.'?'Начни в M, пройди через N к P. В какой точке должен начинаться последний отрезок?':'Пройди от M через N до P. Замкнулся ли путь?',
+        'Сравни условия для MN и QM. В какой грани можно провести последнюю сторону?'
+      ][group-1];
+      return [
+        pick.includes('дана')?'Сверь список данных точек с условием. Какие две линии пришлось пересечь, чтобы получить Q?':'Проследи от P до Q построенную прямую. Какое направление ты перенёс из противоположной грани?',
+        pick.startsWith('XP')?'Найди X на продолжении ребра. Какая часть XP находится за пределами основания?':'Проследи прямую XP. В каких двух точках она пересекает границу основания?',
+        'Вернись к плоскости, которую ты задал перед MN. На каких двух её прямых отмечены M и N?',
+        'Какая рабочая плоскость содержит сразу MP и указанное ребро? Почему эти прямые не параллельны?',
+        'Найди заданные K и L. Какое направление через L помогло поместить N в ту же плоскость, что и M?',
+        pick.startsWith('MNX')?'Проверь, лежит ли X на самом ребре или за его концом.':'Пройди от N к следующей грани. Какие части построения лежат на поверхности тетраэдра?'
+      ][group-1];
+    }
+    return 'Сверь выбранное утверждение с условием и своим построением. Какой шаг должен его подтверждать?';
+  }
+
+  function offerTransfer(box,lesson,s,manual=null){
+    if(board||lesson.calculationSteps?.length||lesson.result?.numeric)return;
+    if(manual){
+      if(!manual.completed||!manual.mistakes)return;
+    }else if(s.mode!=='practice'||!s.mistakes||lesson.check&&!s.checkCorrect)return;
+    const stage=C.learningPath?.find(item=>item.id===lesson.pathStageId);
+    const related={
+      'auth-core-02':['bridge-04','ii-example-2'],'auth-core-03':['bridge-16','starter-18'],
+      'ii-example-2':['bridge-03','bridge-19'],'theory-1':['starter-06','starter-20']
+    };
+    const targets=[...(related[lesson.id]||[]),...(stage?.lessons||[]),stage?.reserveLesson];
+    // The catalogue creates empty records for every card on its first render.
+    const fresh=record=>!record||(record.mode==='choose'&&!record.construction&&!record.revealed&&
+      !record.workedSeen&&!record.helpUsed&&!record.resultSeen&&!record.choiceEvidence&&!record.draft&&
+      !record.mistakes&&!record.answerChecked&&record.selectedCheck<0);
+    const next=targets.find(id=>id&&id!==lesson.id&&lessonMap.has(id)&&fresh(state.tasks[id])&&
+      (related[lesson.id]?.includes(id)||lessonMap.get(id).practiceTopic===lesson.practiceTopic&&guidanceFor(lessonMap.get(id))?.phase==='transfer'));
+    if(!next)return;
+    box.append(para('Ты исправил выбор. Объясни, почему прежний вариант не подходил. Проверь свой способ на другом чертеже.','transfer-note'),
+      button('Другая задача · '+lessonMap.get(next).title,()=>window.SECTIONS_MASTER.openLesson(next),'ghost',{'data-transfer-lesson':next}));
+  }
+
   function stepHint(step,lesson,index) {
     if (lesson?.id==='ii-example-2') return [
       'Найди общую грань рёбер A₁B₁ и D₁C₁.',
@@ -1364,6 +1496,17 @@
       'Посмотри сверху. Из M двигайся в том же направлении, что и от K к N. К какому ребру ты приблизишься?',
       'Посмотри, на каких рёбрах лежат P и Q. Поверни модель, чтобы увидеть их общую грань.'
     ][index];
+    if(lesson.id==='auth-core-02'&&index===0)
+      return 'Раздели вопрос на два. Какие три точки задают секущую плоскость? Теперь назови все грани при ребре A₁B₁ и проверь, есть ли на них K.';
+    if(lesson.id==='bridge-04'&&index===1)
+      return 'Посмотри на расстояния от M и N до AD. С какого конца нужно продолжить MN, чтобы приблизиться к AD?';
+    if(lesson.id==='bridge-16'&&index===2)
+      return 'Точка X лежит на продолжении AB. Найди в плоскости основания вторую известную точку сечения и проследи, где прямая из X входит в треугольник.';
+    const names=workingPoints(lesson,index);
+    if(names.length===2&&step.segments.length===1&&step.segments[0].kind==='section'){
+      const [a,b]=names.map(name=>supportEdge(lesson,name));
+      if(a&&b&&a!==b)return 'Найди рёбра '+a+' и '+b+'. Проследи пальцем по границе одной грани. Встречаются ли на ней оба ребра?';
+    }
     if (/параллельн|параллель\s|∥/iu.test(step.action) && /две точки/i.test(step.hint || '')) {
       return 'Найди заданное направление и точку, через которую нужно провести параллель. Выбери подходящую плоскость.';
     }
@@ -1533,10 +1676,7 @@
       }
       if(!attempt.correct && attempt.wrong?.length) {
         const picked=planes.get(attempt.selected);
-        const missing=picked && prompt.pair?.filter(n=>!inConstructionPlane(lesson,n,picked));
-        feedback.textContent=missing?.length
-          ? 'В плоскости '+picked.label+' нет '+(missing.length===1?'точки ':'точек ')+missing.map(displayName).join(', ')+'. Проверь рёбра.'
-          : 'Проверь известные точки и направление. Для этого действия нужна другая плоскость.';
+        if(picked)feedback.textContent=wrongPlane(lesson,index,picked,prompt.pair);
       }
     }
     if (options.childElementCount<=3)options.classList.add('few');
@@ -1594,7 +1734,16 @@
         choice.append(button(model?'Сделаем вместе':phase==='guided'?'Попробую с опорой':supportsConstruction(lesson.id)?'Потренировать выбор плоскости':'Попробую сам',model?startStudy:startPractice,supportsConstruction(lesson.id)?'ghost':'primary',{'data-action':model?'start-study':'start-practice'}));
         const other=details('Другой способ работы',[button(model?'Попробую сам':'Посмотреть разбор',model?startPractice:startStudy,'ghost',{'data-action':model?'start-practice':'start-study'})]);other.classList.add('starter-other-mode');choice.append(other);
       } else {
-        choice.append(el('h3', {}, 'Как будем строить?'), para('Выбирай грань на чертеже или кнопкой. Верный ответ добавит построение.'));
+        const firstStep=lesson.steps[0],firstPlane=planes.get(firstStep.plane);
+        const prompt=stepPrompt(lesson,firstStep,firstPlane,0);
+        const opening={
+          'auth-core-02':'Найди M и K. В какой плоскости их можно соединить? Будет ли весь отрезок лежать на поверхности куба?',
+          'auth-core-03':'Найди M и N на рёбрах куба. В какой грани пройдёт первая сторона?',
+          'ii-example-2':'Начни с K и N. На каких рёбрах они лежат? Какая грань у этих рёбер общая?',
+          'theory-6':'По условию K и M лежат на разных рёбрах. Как задать плоскость, в которой можно будет продлить KM к основанию?'
+        };
+        const firstQuestion=opening[lesson.id]||prompt.pair&&prompt.title;
+        choice.append(el('h3', {}, firstQuestion?'С чего начать?':'Как будем строить?'), para(firstQuestion||'Выбирай плоскость на чертеже или кнопкой. Перед каждой линией объясни, почему она лежит в этой плоскости.'));
         choice.append(button('Разобрать по шагам', startStudy, 'primary', { 'data-action': 'start-study' }));
         choice.append(button('Выбор с подтверждением', startPractice, '', { 'data-action': 'start-practice' }));
       }
@@ -1628,6 +1777,7 @@
     } else if (!step) {
       const box = el('div', { class: 'step-card' });
       box.append(el('h3', {}, guidanceFor(lesson)?'Этот пример закончен':'Построение завершено'), para(guidanceFor(lesson)?(guidanceFor(lesson).recall || 'Расскажи своими словами, что мы сделали и в какой плоскости работали.'):'Проверь, в какой плоскости находится каждая линия и как получены новые точки. Для сечения дополнительно проверь, что его граница замкнута.'));
+      if(!lesson.check)offerTransfer(box,lesson,s);
       if (s.interactive && lesson.result?.polygon?.length)
         box.append(para('Граница сечения — '+lesson.result.polygon.map(displayName).join(' → ')+' → '+displayName(lesson.result.polygon[0])+'.','workspace-boundary'));
       if (!guidanceFor(lesson) && !s.interactive) box.append(para('Все шаги остались ниже. Объясни вслух, в какой плоскости проведена каждая новая прямая.', 'small'));
@@ -1649,7 +1799,11 @@
         const candidates = el('div', { class: 'plane-choice', role: 'group', 'aria-label': 'Выбери плоскость следующего построения' });
         const feedback = el('p', { class: 'feedback', role: 'status', 'aria-live': 'polite' });
         const planeAttempt=s.planeAttempts[s.revealed];
-        if(planeAttempt?.wrong?.length){feedback.className='feedback retry';feedback.textContent=lesson.starter?'Вернись к условию. Найди грань, в которой находятся нужные точки.':lesson.scaffold?'Вернись к условию. Найди названную плоскость, которой принадлежат нужные точки или в которой задано направление.':'Проверь, где лежат обе нужные точки или точка и заданное направление. Пересечение изображений линий само по себе не доказывает их пересечение в пространстве.';}
+        if(planeAttempt?.wrong?.length){
+          const picked=planes.get(planeAttempt.selected||planeAttempt.wrong.at(-1));
+          feedback.className='feedback retry';
+          if(picked)feedback.textContent=wrongPlane(lesson,s.revealed,picked,stepPrompt(lesson,step,plane,s.revealed).pair);
+        }
         for (const p of choicePlanes(lesson, step, planes, s.revealed)) {
           const b = button(step.planeChoiceLabels?.[p.id] || p.label, () => {
             if (samePlane(lesson, p, plane)) {
@@ -1683,11 +1837,11 @@
                 if(!previous.correct && !previous.wrong.includes(index))previous.wrong.push(index);
                 s.questionAttempts[s.revealed]=previous;
                 if(previous.correct){s.questionApproved=s.revealed;if(s.interactive){buildStep(lesson,s);return;}save();renderLesson();announce('Обоснование выбрано. Прочитай основания и выполни построение.');}
-                else {showMistake(lesson,s);announce('Это основание не подтверждает действие. Проверь принадлежность точек и условие применяемого свойства.');}
+                else {showMistake(lesson,s);announce(reasonRetry(lesson,s.revealed,index));}
               },selected?'incorrect':'',{'data-reason-choice':index,'aria-pressed':selected});b.append(math(option));choices.append(b);
             });
             questionBox.append(choices);
-            if(attempt && !attempt.correct)questionBox.append(para('Это основание не подтверждает действие. Проверь принадлежность точек и условие применяемого свойства. Можно исправить выбор или открыть подсказку.','feedback retry'));
+            if(attempt && !attempt.correct)questionBox.append(para(reasonRetry(lesson,s.revealed,attempt.selected),'feedback retry'));
           }
           box.append(questionBox);
         } else {
@@ -1821,10 +1975,13 @@
         const section = el('section',guidanceFor(lesson)?{id:'starter-check'}:{}); section.append(el('h3', {}, guidanceFor(lesson)?'Один короткий вопрос':'Проверь понимание'), para(check.question));
         const options = el('div', { class: 'check-options', role: 'group', 'aria-label': check.question });
         const feedback = el('p', { class: 'feedback', role: 'status', 'aria-live': 'polite' });
+        const transfer=el('div');
         function feedbackText() {
+          transfer.replaceChildren();
           if (s.selectedCheck < 0) return;
           feedback.className = 'feedback ' + (s.checkCorrect ? 'good' : 'retry');
-          feedback.replaceChildren(math(s.checkCorrect ? 'Верно. ' + check.explanation : 'Пока неверно. Сверь выбранное утверждение с условием и своим построением. Можно исправить ответ самостоятельно.'));
+          feedback.replaceChildren(math(s.checkCorrect ? 'Верно. ' + check.explanation : finalRetry(lesson,s.selectedCheck)));
+          if(s.checkCorrect)offerTransfer(transfer,lesson,s);
         }
         check.options.forEach((option, index) => {
           const b = button('', () => {
@@ -1832,7 +1989,7 @@
             if (!s.checkCorrect) markMistake(lesson,s);
             save(s.checkCorrect); refreshStatus(lesson, s); [...options.children].forEach((node, j) => node.classList.toggle('selected', j === index)); feedbackText();
           }, s.selectedCheck === index ? 'selected' : '', { 'data-check-option': index }); b.append(math(option)); options.append(b);
-        }); feedbackText(); section.append(options, feedback); if (guidanceFor(lesson)) bottom.prepend(section); else bottom.append(section);
+        }); feedbackText(); section.append(options, feedback, transfer); if (guidanceFor(lesson)) bottom.prepend(section); else bottom.append(section);
       }
       if(lesson.takeaway && calculationsReady) {
         const takeaway=el('section',{class:'takeaway wide'});takeaway.append(el('h3',{},guidanceFor(lesson)?'Запомним одну идею':'Что взять в следующую задачу'));
@@ -2431,6 +2588,48 @@
     }
     return box;
   }
+  // The map shows the exact initial scene from this stage. A forecast is saved
+  // through the research record only. No lesson action, assistance or credit.
+  function stageOpening(stage,box,recommendation,tasks) {
+    const spec=stage.research,work=researchState(stage);
+    const first=spec.actions[0],model=spec.source==='lab'
+      ? A.makeLab(spec.family,first.level,first.height||1) : lessonById.get(spec.lessonId);
+    const opening=el('div',{class:'stage-opening'});
+    const copy=el('div',{class:'stage-copy'});
+    const frame=el('div',{class:'model-frame stage-figure'});
+    const practice=lessonProgress(recommendation.id,tasks).started;
+    const preview=practice?lessonById.get(recommendation.id):model;
+    const question=practice?preview.condition:stage.id==='begin-01'?'Точка M лежит внутри грани ABCD. Может ли она перейти на другую грань при повороте куба?':spec.question;
+    copy.append(...box.childNodes,p(question,'research-entry-question'));
+    // For the first problem, distinguish “the image moved” from “a point
+    // changed planes” before showing either authored explanation.
+    const offerPrediction=stage.id==='begin-01'&&!practice&&!work.prediction;
+    if(offerPrediction){
+      copy.append(p('Выбери прогноз и проверь его на модели.','stage-context'));
+      const predict=el('div',{class:'stage-predict',role:'group','aria-label':'Что произойдёт с точкой M?'});
+      for(const [value,label] of [['0','Да'],['1','Нет'],['unknown','Пока не знаю']]){
+        predict.append(btn(label,()=>{
+          if(work.locked||work.prediction)return;
+          work.prediction=value;openResearch(stage.id,recommendation.id);
+        },'ghost',{'data-stage-prediction':value}));
+      }
+      copy.append(predict);
+    }
+    const actions=el('div',{class:'stage-actions'});
+    actions.append(btn(recommendation.label,()=>startStage(stage,recommendation.id),'primary gentle-start',{'data-action':'path-start','data-next-lesson':recommendation.id}));
+    if(practice||work.completed){
+      actions.append(btn(work.completed?'Вернуться к исследованию':'Сначала исследовать вопрос',()=>openResearch(stage.id,recommendation.id),'ghost',{'data-action':'stage-research'}));
+    }
+    copy.append(actions);
+    if(practice||work.completed)copy.append(p(recommendation.note,'small muted'));
+    const figure=el('div',{class:'stage-model'});
+    figure.append(frame,p('Поверни фигуру пальцем, мышью или клавишами со стрелками.','small'));
+    opening.append(copy,figure);box.append(opening);
+    portal.append(box);
+    visual=api.createScene(frame,preview,()=>{});
+    visual.update({viewCount:0,planeId:null,planeView:false,camera:{...(preview.model.initialCamera||{yaw:-.65,pitch:.46})},showHelpers:false,showResult:false,cleanView:false});
+  }
+
   function renderMap(){
     const path=C.learningPath||[];
     if(!path.length){renderFullMap();return;}
@@ -2438,7 +2637,7 @@
     const stage=path[index],work=api.getState(),tasks=work.tasks||{},manual=state.path.readiness[stage.id]||(state.path.readiness[stage.id]=[]);
     const summaries=path.map(item=>stageProgress(item,tasks)),started=summaries.filter(x=>x.started).length,verified=summaries.filter(x=>x.verified).length;
     const saved=lessonById.get(work.current),resume=saved&&lessonProgress(saved.id,tasks).started;
-    portal.append(title('Мой путь',null,'Сначала исследуем вопрос на модели, затем разбираем задачу и строим на новом примере самостоятельно.'));
+    portal.append(title('Мой путь'));
     const overview=el('section',{class:'path-summary','aria-label':'Ход работы по курсу'});
     overview.append(p('Начато этапов: '+started+' из '+path.length,'path-summary-count'),p('Проверены выборы на новом примере: '+verified+' из '+path.length,'path-summary-count'),p('Чертёж и доказательство проверяем отдельно.','small muted'));
     if(resume)overview.append(btn('Продолжить: '+saved.title,()=>openPathLesson(saved.id),'primary',{'data-action':'path-resume'}));
@@ -2449,20 +2648,19 @@
       tours.append(trigger);
     });
     overview.append(disclosure('Как заниматься · короткие показы',[tours],'sections-tours'));
-    portal.append(overview);
     const box=el('section',{class:'master-panel gentle-stage','data-stage-id':stage.id,'aria-labelledby':'path-stage-title'});
-    const kindStages=path.filter(s=>s.kind===stage.kind),kindIndex=kindStages.findIndex(s=>s.id===stage.id)+1,kindLabel=stage.kind==='starter'?'Начальная ступень':stage.kind==='bridge'?'Подготовка к методу':'Основной этап';
-    box.append(p('Этап '+(index+1)+' из '+path.length+' · '+kindLabel+' '+kindIndex+' из '+kindStages.length,'eyebrow'),el('h3',{id:'path-stage-title',tabindex:'-1'},stage.title),p(stage.newIdea,'gentle-new-idea'));
+    const kindLabel=stage.kind==='starter'?'Начальная ступень':stage.kind==='bridge'?'Подготовка к методу':'Основной этап';
+    box.append(p('Этап '+(index+1)+' из '+path.length+' · '+kindLabel,'eyebrow'),el('h3',{id:'path-stage-title',tabindex:'-1'},stage.title),p(stage.newIdea,'gentle-new-idea'));
     const recommendation=stageRecommendation(stage,tasks,work.current);
-    box.append(btn(recommendation.label,()=>startStage(stage,recommendation.id),'primary gentle-start',{'data-action':'path-start','data-next-lesson':recommendation.id}),p(lessonById.get(recommendation.id).title,'small next-lesson-label'),p(recommendation.note,'small muted'));
-    if(stage.research)box.append(p(stage.research.question,'research-entry-question'),btn(researchState(stage).completed?'Вернуться к исследованию':'Сначала исследовать вопрос',()=>openResearch(stage.id,recommendation.id),'ghost',{'data-action':'stage-research'}));
+    if(stage.research)stageOpening(stage,box,recommendation,tasks);
+    else box.append(btn(recommendation.label,()=>openPathLesson(recommendation.id),'primary gentle-start',{'data-action':'path-start','data-next-lesson':recommendation.id}));
     const rows=el('ol',{class:'gentle-lesson-list'});
     stage.lessons.forEach((id,i)=>{const l=lessonById.get(id),row=el('li'),guidance=l.starter||l.scaffold,role=guidance?({model:'Сделаем вместе',guided:'Попробуем с опорой',transfer:'Новый пример самостоятельно'})[guidance.phase]:'Задание '+(i+1);row.append(btn(role+' · '+l.title,()=>openPathLesson(id),'ghost',{'data-path-lesson':id}),p(lessonProgress(id,tasks).label,'small muted'));rows.append(row);});box.append(disclosure('Примеры этого этапа',[rows],'stage-examples'));
     if(stage.reserveLesson){const reserve=stage.reserveLesson,extra=disclosure('Если понадобилась помощь',[p('Сначала разберись в трудном действии. Для следующей самостоятельной попытки есть отдельный пример с другими точками или гранью. Повтор открытого разбора сохраняется как работа после помощи.'),btn('Новый пример без прежнего разбора',()=>openPathLesson(reserve),'ghost',{'data-action':'path-reserve'}),p(lessonProgress(reserve,tasks).label,'small muted')]);box.append(extra);}
     else box.append(disclosure('Опора перед этим этапом',[p(stage.entrySupport),btn('Потренировать нужное умение',()=>openPractice(stage.practice),'ghost')]));
     const review = renderReview(stage, tasks);
     if (review) box.append(review);
-    portal.append(box);
+    portal.append(box,overview);
     const map=el('section',{class:'path-overview','aria-labelledby':'path-overview-title'});
     map.append(el('h3',{id:'path-overview-title'},'Все этапы курса'),p('6 начальных ступеней · 6 подготовительных · 14 основных. Идём в указанном порядке; нужный этап можно открыть сразу.','small muted'));
     const all=el('ol',{class:'gentle-path-list'});

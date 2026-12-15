@@ -100,6 +100,71 @@
 #field-help :focus-visible,#step-advice:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #step-form input[aria-invalid=true],#final-form input[aria-invalid=true]{border-color:var(--error)}
 
+/* The cube is an ungraded first move on the existing stereometry map. */
+.cube-proof{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.22fr);align-items:stretch;margin:18px 0 24px;overflow:hidden;border-radius:22px;box-shadow:0 8px 24px #203c3b12}
+.cube-paper{display:grid;place-items:center;padding:12px;background-color:#f8f7ee;background-image:linear-gradient(#42776a10 1px,transparent 1px),linear-gradient(90deg,#42776a10 1px,transparent 1px);background-size:20px 20px;border:1px solid #cee1d7;border-radius:22px 0 0 22px}
+.cube-paper svg{width:100%;max-height:324px}
+.cube-question{background:#123f44;color:#fdfcf5;padding:clamp(20px,3vw,38px);align-content:center}
+.cube-question p{color:#ffcc91;font-weight:750;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}
+.cube-question h2{margin:0 0 12px;color:#fff7e6;font-family:Georgia,serif;font-weight:500;font-size:clamp(22px,2.5vw,32px)}
+.cube-question button{min-height:44px;font-size:17px;background:#fff9eb;color:#123f44;border:1px solid transparent;border-radius:10px;padding:8px 12px}
+.cube-question button:focus-visible{outline:3px solid #ffcb8e;outline-offset:3px}
+.cube-actions{display:flex;gap:8px;margin:16px 0}
+.cube-actions button{flex:1;font:italic 21px Georgia,serif}
+.cube-question button:is([aria-pressed=true],:hover){background:#ffcb8e;color:#103e42;opacity:1}
+.cube-note{font-size:16px;color:#d0ede5;line-height:1.45}
+.cube-question .cube-next{margin-top:12px}
+.cube-question .cube-next[hidden]{display:none}
+#stereo-route-map .card[data-stereo-route]{border-top:4px solid #378375}
+#stereo-route-map .card[data-stereo-route] h3{font-size:1.25rem;line-height:1.24}
+#main:has(.stereo-work,.cube-proof) h1{letter-spacing:-.035em;line-height:1.12;color:#143f43}
+.stereo-work .condition{background:#fffefa}
+.stereo-work .diagram svg{max-height:344px;border-radius:14px}
+.stereo-work .diagram text{paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
+.stereo-work .work>.panel:first-child{border-top:4px solid #317f72}
+@media(max-width:740px){
+ .cube-proof{grid-template-columns:minmax(0,1fr);margin:12px 0 14px}
+ .cube-paper{padding:6px;border-radius:22px 22px 0 0}
+ .cube-paper svg{height:clamp(164px,56vw,222px)}
+ .cube-question{padding:16px;font-size:16px;line-height:1.4}
+ .cube-question h2{font-size:21px}
+ .cube-actions{margin:10px 0}
+ .cube-actions button{padding:7px}
+ #main:has(.stereo-work,.cube-proof){padding-top:10px}
+ #main:has(.stereo-work,.cube-proof) h1{font-size:23px;margin:5px 0 9px}
+ #main:has(.stereo-work)>.eyebrow{margin:5px 0}
+ #main:has(.stereo-work) .modes{gap:5px;margin:6px 0 10px}
+ #main:has(.stereo-work) .modes a{min-height:38px;font-size:14px;padding:7px 9px}
+ .stereo-work{gap:10px}
+ .stereo-work .panel{padding:13px}
+ .stereo-work .condition>h2{font-size:17px;margin:0 0 4px}
+ .stereo-work .condition>div{font-size:16px;line-height:1.4}
+ .stereo-work .diagram{margin:5px auto}
+ .stereo-work .diagram svg{max-height:218px}
+ .stereo-work .condition>.caption{margin:4px 0 0;font-size:14px;line-height:1.3}
+ .stereo-work .work h2{font-size:18px;margin:0 0 6px}
+}
+.space-tools{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.space-tools .back{margin:0}
+.space-tools .profile-skill-entry{flex:none}
+#main .space-tools .profile-skill-button{padding:6px 9px;font-size:15px}
+@media(max-width:740px){
+ #main .space-tools .back{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+ #main .space-modes{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:3px}
+ #main:has(.stereo-work) .space-modes a{display:flex;align-items:center;justify-content:center;padding:5px 2px;min-height:44px;font-size:14px;line-height:1.2;text-align:center}
+}
+@media print{.space-tools{display:none}}
+#main:has(.cube-proof)>p:has([href*="visual-steps"]){display:flex;gap:8px;flex-wrap:wrap}
+#main:has(.cube-proof):focus:not(:focus-visible),#main:has(.stereo-work):focus:not(:focus-visible){outline:none}
+@media(max-width:740px){
+ #main:has(.stereo-work)>.back,#main:has(.cube-proof)>.back{font-size:15px;margin:0}
+ #main:has(.stereo-work)>.eyebrow,#main:has(.cube-proof)>.eyebrow{margin:3px 0}
+ .stereo-work .condition>.caption{font-size:14px}
+ #main .stereo-work .condition>.diagram svg{height:190px}
+ .stereo-work .work .panel{margin-top:0}
+ .stereo-work #step-form .eyebrow{margin-block:4px}
+}
+
 </style>
 
 
@@ -2124,7 +2189,7 @@ const api={number,check};root.ProfileCheck=api;if(typeof module!=='undefined')mo
     const scale=Math.min(290/(maxX-minX||1),185/(maxY-minY||1));
     const tr=p=>[35+(p[0]-minX)*scale,225-(p[1]-minY)*scale];
     const line=(pair,color)=>{const a=tr(points[pair[0]]),b=tr(points[pair[1]]),active=detail.labels&&color==='#bc4e22';return '<line'+(active?' data-proof-segment="'+xml(pair[0]+pair[1])+'"':'')+' x1="'+a[0].toFixed(2)+'" y1="'+a[1].toFixed(2)+'" x2="'+b[0].toFixed(2)+'" y2="'+b[1].toFixed(2)+'" stroke="'+color+'" stroke-width="'+(active?4:2)+'"'+(pair[2]?' stroke-dasharray="6 5"':'')+'/>';};
-    const corners=(detail.corners||[]).map(({angle,points})=>'<polyline data-right-angle="'+xml(angle)+'" points="'+points.map(p=>tr(p).map(x=>x.toFixed(2)).join(',')).join(' ')+'" fill="none" stroke="#9d431f" stroke-width="2"/>').join('');
+    const corners=(detail.corners||[]).map(({angle,points,hidden})=>'<polyline'+(hidden?' stroke-dasharray="3 2"':'')+' data-right-angle="'+xml(angle)+'" points="'+points.map(p=>tr(p).map(x=>x.toFixed(2)).join(',')).join(' ')+'" fill="none" stroke="#9d431f" stroke-width="2"/>').join('');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(detail.viewBox||'0 0 360 '+(265+notes.length*20))+'" role="img" aria-label="'+xml(title)+'"><title>'+xml(title)+'</title><rect width="360" height="100%" fill="#fff"/>'+circles.map(c=>{const p=tr(c);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+c[2]*scale+'" fill="none" stroke="#17695c" stroke-width="2"/>';}).join('')+edges.map(e=>line(e,'#38566b')).join('')+accent.map(e=>line(e,'#bc4e22')).join('')+corners+Object.entries(points).map(([label,p])=>{const q=tr(p);const [dx,dy]=detail.labels?.[label]||[5,-7];return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.5" fill="#163e47"/><text x="'+(q[0]+dx)+'" y="'+(q[1]+dy)+'" font-size="'+(detail.labels?22:15)+'" fill="#163e47">'+xml(label)+'</text>';}).join('')+notes.map((n,i)=>'<text x="16" y="'+(260+i*20)+'" font-size="13" fill="#38566b">'+xml(n)+'</text>').join('')+'</svg>';
   }
   const project=p=>[p[0]+.38*p[1],p[2]+.25*p[1]];
@@ -2196,7 +2261,7 @@ const api={number,check};root.ProfileCheck=api;if(typeof module!=='undefined')mo
       return {angle:one+vertex+two,points:[u,u.map((x,k)=>x+w[k]),w].map(d=>project(v.map((x,k)=>x+d[k])))};
     }
     const side=corner('M','S','B'),base=corner('M','A','O'),height=corner('O','S','M');
-    const figure=(caption,mark,corners=[])=>({caption,diagram:diagram(caption,view(p),edges.filter(e=>!mark.includes(e)),mark,[],dimensions,{labels:proofLabels,corners,viewBox:'4 4 352 270'})});
+    const figure=(caption,mark,corners=[])=>({caption,diagram:diagram(caption,view(p),edges.filter(e=>!mark.includes(e)),mark.map(e=>e===om?['O','M',true]:e),[],dimensions,{labels:proofLabels,corners:corners.map(c=>({...c,hidden:c!==side})),viewBox:'4 4 352 270'})});
     const task=make('p2-15-dihedral',i,`В правильной четырёхугольной пирамиде SABCD сторона основания равна ${a}, высота SO=${h}. M — середина AB. а) Докажите, что ∠SMO — линейный угол двугранного угла между (SAB) и (ABCD) внутри пирамиды. б) Найдите его тангенс.`,diagram('Правильная пирамида, O — центр, M — середина AB',view(p),edges,[so,sm,om],[],dimensions),[
       step('Найдите OM.',a/2,'Соедините M с серединой противоположной стороны квадрата. Какую часть полученного отрезка составляет OM?',`OM=${a}/2=${a/2}.`),
       step('Чему равен угол SOM в градусах?',90,'SO — высота пирамиды, OM лежит в основании. Какой угол образует высота с прямой OM?','SO ⟂ OM, поэтому ∠SOM=90°.'),
@@ -2219,6 +2284,75 @@ const api={number,check};root.ProfileCheck=api;if(typeof module!=='undefined')mo
     return task;
   }));
   root.ProfileDihedralView=id=>dihedralViews.get(id);
+  // Project the actual solid, including the two inside strokes of each square.
+  // The published task/answer records retain their IDs, keys and solved prefixes.
+  function spatialView(task){
+    const {kind,u,v,h,k,m,n}=task.meta;
+    if(kind==='dihedral')return {...dihedralViews.get(task.id),
+      steps:task.steps.map((s,i)=>i!==2?s:{...s,
+        prompt:'Чему равен тангенс угла SMO?',
+        hint:'В треугольнике SOM найди катет напротив угла при M. На какой катет нужно разделить его длину?',
+        explanation:'Для угла при M катет SO противолежащий, а OM прилежащий. Поэтому tg ∠SMO = '+s.explanation})};
+    if(!['projection','section','distance','line-plane','coordinate-angle'].includes(kind))return null;
+    const prism=kind==='line-plane'||kind==='coordinate-angle';
+    const P={A:[0,0,0],B:[u,0,0],C:[prism?u:0,v,0]};
+    const paths=[],focus=[],corners=[];
+    const camera=prism?project:([x,y,z])=>[x-.5*y,z+.30*x+.35*y];
+    const coordinates=()=>Object.fromEntries(Object.entries(P).map(([name,p])=>[name,camera(p)]));
+    const labels=prism?{A:[-17,18],B:[4,20],C:[6,6],D:[-20,1],'A₁':[-26,-7],'B₁':[3,20],'C₁':[5,-5],'D₁':[-20,-6]}:
+      {A:[-6,23],B:[6,4],C:[-23,4],S:[-6,-10],M:[5,7],N:[6,-3],P:[-20,-3],K:[3,21]};
+    function square(a,o,b,hidden=false){
+      const dir=id=>P[id].map((x,i)=>x-P[o][i]);
+      const d=dir(a),e=dir(b),size=Math.min(.22*Math.min(Math.hypot(...d),Math.hypot(...e)),.067*Math.max(u,v,h));
+      const step=L=>L.map(x=>x*size/Math.hypot(...L)),r=step(d),s=step(e);
+      corners.push({angle:a+o+b,hidden,points:[r,r.map((x,i)=>x+s[i]),s].map(w=>camera(P[o].map((x,i)=>x+w[i])))});
+    }
+    if(prism){
+      P.D=[0,v,0];
+      for(const a of 'ABCD')P[a+'₁']=[P[a][0],P[a][1],h];
+      paths.push(['A','B'],['B','C'],['C','D',true],['D','A',true],['A₁','B₁'],['B₁','C₁'],['C₁','D₁'],['D₁','A₁'],['A','A₁'],['B','B₁'],['C','C₁'],['D','D₁',true]);
+      if(kind==='line-plane'){
+        focus.push(['A','C',true],['A','C₁',true]);
+        square('A','C','C₁',true);square('B','A','D',true);
+      }else{
+        focus.push(['A','B₁'],['B','C₁'],['A','D₁',true]);
+        square('A','B','B₁');square('B','C','C₁');
+      }
+    }else{
+      P.S=[0,0,h];
+      // The only edge shared by the two rear faces ABC and BCS is BC.
+      paths.push(['A','B'],['B','C',true],['C','A'],['S','A'],['S','B'],['S','C']);
+      square('B','A','C',true);square('S','A','B');
+      if(kind==='distance')square('S','A','C');
+      if(kind==='projection'){
+        P.K=k;focus.push(['A','K',true],['S','K',true]);
+        square('A','K','B',true);
+      }else if(kind==='section'){
+        const t=m/n;P.M=[0,0,h*(1-t)];P.N=[u*t,0,h*(1-t)];P.P=[0,v*t,h*(1-t)];
+        focus.push(['M','N'],['M','P'],['N','P',true]);
+      }
+    }
+    const title=prism?'Прямоугольный параллелепипед. AB = '+u+', AD = '+v+', AA₁ = '+h:
+      'Тетраэдр с тремя перпендикулярными рёбрами при A. AB = '+u+', AC = '+v+', AS = '+h;
+    const draw=()=>diagram(title,coordinates(),paths,focus,[],[],{labels,corners,viewBox:'0 0 360 260'});
+    const result={diagram:draw()};
+    if(kind==='projection'){
+      // Mark the requested perpendicular only after its justification.
+      // The calculation now needs the angle between SA and AK.
+      corners.splice(corners.findIndex(c=>c.angle==='SAB'),1);
+      square('S','A','K',true);
+      square('S','K','C',true);
+      result.solutionFigures=[{diagram:draw(),caption:'AK — проекция SK. Из AK ⟂ BC следует SK ⟂ BC по теореме о трёх перпендикулярах.'}];
+    }
+    if(kind==='distance'){
+      result.steps=task.steps.map((s,i)=>i===0?{...s,
+        hint:'Выбери оси вдоль AB, AC и AS. Подставь B = ('+u+', 0, 0). Какой член уравнения не обращается в ноль?',
+        explanation:'В точке B получаем '+v*h+' · '+u+'. В C и S остаются соответственно '+u*h+' · '+v+' и '+u*v+' · '+h+'. Все три произведения равны '+u*v*h+'. Три неколлинеарные точки определяют плоскость.'}:s);
+    }
+    return result;
+  }
+  root.ProfileSpatialView=spatialView;
+
 
   add('p2-15-distance',15,'Расстояние от точки до плоскости','Составить уравнение плоскости по трём точкам и найти расстояние.',[
     'Выбирайте координатные оси по трём попарно перпендикулярным рёбрам. Плоскость через точки (u,0,0), (0,v,0), (0,0,h) имеет уравнение x/u+y/v+z/h=1.',
@@ -26075,7 +26209,7 @@ function lessonSequence(lesson){
 const main=document.getElementById('main'),banner=document.getElementById('save-warning'),API=root.ProfilePartTwoState;
 const byLesson=new Map(allLessons.map(l=>[l.id,l])),byTask=new Map();
 allLessons.forEach(lesson=>lesson.tasks.forEach((task,index)=>{
- const presentation=root.ProfileDihedralView?.(task.id);
+ const presentation=lesson.exam===15?root.ProfileSpatialView?.(task):null;
  byTask.set(task.id,{lesson,task:presentation?{...task,...presentation}:task,index});
 }));
 let storage;try{storage=root.localStorage;}catch(_){}
@@ -26335,7 +26469,7 @@ const stereoRoutes=[
       "Длина перпендикуляра, опущенного из точки на плоскость"
     ],
     "correct": 2,
-    "why": "Только ортогональный перпендикуляр даёт минимальное расстояние."
+    "why": "Наклонная длиннее перпендикуляра. В прямоугольном треугольнике она служит гипотенузой, а перпендикуляр — катетом."
   },
   {
     "id": "p2-15-coordinate-angle",
@@ -26399,6 +26533,108 @@ function stereoFresh(lesson){
   'Продолжить самостоятельное условие':'Новое условие без подсказок'};
  return {href:'#lesson/'+lesson.id,label:'Выбрать условие для повторения'};
 }
+// The same number may describe an intermediate length or a requested ratio.
+// Match only the fields in the currently displayed spatial condition.
+function spatialFeedback(task,index,input){
+ const meta=task.meta;if(!meta||!task.id.startsWith('p2-15-'))return '';
+ const {kind,u,v,h,a,m,n}=meta;
+ const value=root.ProfileCheck.number(input);
+ const near=x=>Number.isFinite(value)&&Math.abs(x-value)<1e-8;
+ if(value<0)return 'Здесь ответ положительный. Проверьте, на каком шаге появился знак минус.';
+ switch(kind){
+  case 'projection':{
+   const ak=u*v/Math.hypot(u,v);
+   if(near(ak))return 'Это длина AK. Найдите гипотенузу треугольника SAK по этой проекции и высоте SA.';
+   if(near(h*h+ak*ak))return 'Получен квадрат SK. В ответе нужна длина. Извлеките квадратный корень.';
+   if(near(h))return 'Это длина SA. Наклонная SK длиннее высоты. Учтите проекцию AK.';
+   break;
+  }
+  case 'line-plane':{
+   const base=Math.hypot(u,v),d=Math.hypot(u,v,h);
+   if(near(base/d))return 'Отношение AC к AC₁ даёт косинус. Для синуса возьмите катет, лежащий напротив вершины A.';
+   if(near(h/base))return 'Отношение высоты к проекции даёт тангенс. Что должно стоять в знаменателе синуса?';
+   if(value>1)return 'Синус не больше единицы. Проверьте, что гипотенуза оказалась в знаменателе.';
+   break;
+  }
+  case 'dihedral':
+   if(near(a/(2*h)))return 'Это отношение прилежащего катета к противолежащему. Для тангенса при M поменяйте их местами.';
+   if(near(h/a))return 'В основании нужен отрезок OM. Сравните его длину с полной стороной квадрата.';
+   break;
+  case 'distance':{
+   const N=u*v*h,Q=(v*h)**2+(u*h)**2+(u*v)**2;
+   if(near(N/Q))return 'Проверьте знаменатель. Сумма квадратов коэффициентов даёт квадрат длины нормали. Нужна длина.';
+   if(near(Math.sqrt(Q)))return 'Это длина нормали. На неё нужно разделить модуль свободного члена.';
+   if(value>=Math.min(u,v,h))return 'B, C и S лежат в искомой плоскости. Перпендикуляр из A короче каждого из наклонных отрезков AB, AC, AS.';
+   break;
+  }
+  case 'section':{
+   const t=m/n,V=u*v*h/6,S=u*v/2;
+   if(!index&&near(S*t))return 'Учтено изменение одной длины. При подобии во столько же раз меняется и высота треугольника.';
+   if(!index&&near(S))return 'Это площадь ABC. Учтите, как изменились обе стороны при переходе к сечению.';
+   if(index&&near(V*t**3))return 'Найден объём у вершины S. Вычтите его из объёма всей пирамиды.';
+   if(index&&near(V*(1-t*t)))return 'Для площади подходит квадрат коэффициента. В объёме меняется ещё и высота.';
+   if(index&&near(V))return 'Это весь объём SABC. Какую часть нужно убрать над сечением?';
+   break;
+  }
+  case 'coordinate-angle':
+   if(near(h*h))return 'Это скалярное произведение. Разделите его модуль на произведение длин направляющих векторов.';
+   if(near(h*h/((u*u+h*h)*(v*v+h*h))))return 'Проверьте знаменатель. Для каждой длины надо извлечь корень из суммы квадратов.';
+   if(value>1)return 'Косинус угла между прямыми не превышает 1. Проверьте обе длины в знаменателе.';
+ }
+ return '';
+}
+// The two trials use different faces. No trial writes an exam result.
+function cubeTrial(){
+ const section=document.createElement('section');
+ section.className='cube-proof';
+ section.setAttribute('aria-label','Признак перпендикулярности прямой и плоскости');
+ main.querySelector('h1').after(section);
+ function render(next){
+  const [target,plane,answer]=next?
+   ['BC','ABB₁A₁',['AB','BB₁']]:
+   ['AB','ADD₁A₁',['AD','AA₁']];
+  const points={A:[61,236],B:[217,236],C:[302,184],D:[146,184],'A₁':[61,80],'B₁':[217,80],'C₁':[302,28],'D₁':[146,28]};
+  const offsets={A:[-20,13],B:[4,23],C:[9,7],D:[-22,-7],'A₁':[-30,-5],'B₁':[5,-6],'C₁':[6,3],'D₁':[-23,-4]};
+  const choices=next?['BC₁','AB','BB₁','BD']:['AD','AC','AB₁','AA₁'];
+  const selected=new Set();
+  section.innerHTML=`<div class="cube-paper"><svg viewBox="0 0 350 276" role="img" aria-label="Куб ABCDA₁B₁C₁D₁. Выделены ребро ${target} и грань ${plane}.">
+   <polygon points="61,80 217,80 302,28 146,28" fill="#d9eae2"/>
+   <polygon points="217,80 302,28 302,184 217,236" fill="#bbd9d3"/>
+   <polygon points="${next?'61,80 217,80 217,236 61,236':'61,80 146,28 146,184 61,236'}" fill="#47b69e" fill-opacity=".48"/>
+   <g fill="none" stroke="#204b52" stroke-linejoin="round" stroke-width="2.1">
+    <path d="M61 236V80H217V236ZM61 80L146 28H302V184L217 236M217 80L302 28"/>
+    <path d="M61 236L146 184H302M146 184V28" stroke-dasharray="6 5"/>
+    <path d="${next?'M217 236L302 184':'M61 236H217'}" stroke="#bb4812" stroke-width="5"/>
+   </g>
+   <g fill="#183b43" font-size="21" font-family="Georgia,serif" font-style="italic">${Object.entries(points).map(([name,[x,y]])=>`<text x="${x+offsets[name][0]}" y="${y+offsets[name][1]}">${name}</text>`).join('')}</g>
+   <g data-marks fill="none" stroke-width="3" stroke="#006b5f"></g></svg></div>
+   <div class="cube-question"><p>Куб · ${next?'Другая грань':'Первый ход'}</p><h2>Почему ${target} ⟂ (${plane})?</h2>
+   <div>Выбери в выделенной грани две пересекающиеся прямые, перпендикулярные ${target}.</div>
+   <div class="cube-actions">${choices.map(name=>`<button type="button" aria-pressed="false">${name}</button>`).join('')}</div>
+   <div class="cube-note" role="status">Оранжевым выделено ребро ${target}.</div>
+   <button type="button" class="cube-next" hidden>${next?'Вернуться к первой грани':'Попробовать на другой грани'} →</button></div>`;
+  const note=section.querySelector('.cube-note'),more=section.querySelector('.cube-next');
+  const marks=next?
+   ['<path d="M61 236H217M199 236l9.8 -6h18"/>','<path d="M217 80V236M217 218l9.8 -6v18"/>']:
+   ['<path stroke-dasharray="6 5" d="M61 236L146 184M79 236l9.8 -6h-18"/>','<path d="M61 80V236M79 236v-18h-18"/>'];
+  for(const b of section.querySelectorAll('.cube-actions button'))b.onclick=()=>{
+   const name=b.textContent;
+   if(!answer.includes(name)){
+    note.textContent=next?(name==='BD'?'D не лежит в выделенной грани. Найди её ребро, проходящее через B.':'C₁ лежит вне плоскости ABB₁A₁. Проверь, куда ведёт выбранная диагональ.'):
+     (name==='AC'?'AC лежит в основании и образует с AB угол 45°. Проверь, лежит ли C в выделенной грани.':'B₁ не лежит в плоскости ADD₁A₁. Ищи прямую в грани, проходящую через A.');
+    return;
+   }
+   selected.add(name);b.setAttribute('aria-pressed','true');
+   section.querySelector('[data-marks]').innerHTML=answer.map((n,i)=>selected.has(n)?marks[i]:'').join('');
+   if(selected.size===1){note.textContent=`${name} подходит. Для признака нужна ещё одна прямая в той же грани, пересекающая ${name}.`;return;}
+   note.textContent=`Рёбра ${answer.join(' и ')} пересекаются в ${next?'B':'A'}. Каждое перпендикулярно ${target}, так как грани куба — квадраты. Значит, ${target} перпендикулярно всей плоскости ${plane}.`;
+   more.hidden=false;
+   for(const option of section.querySelectorAll('.cube-actions button'))option.disabled=true;
+  };
+  more.onclick=()=>{render(!next);section.querySelector('button').focus();};
+ }
+ render(false);
+}
 function stereoRouteMap(group){
  if(stereoRoutes.length!==group.length||!stereoRoutes.every(r=>group.some(l=>l.id===r.id)))return '';
  const cards=stereoRoutes.map(route=>{
@@ -26434,7 +26670,7 @@ function exam(number){
    // The map already selects genuinely fresh conditions; the generic panel
    // could recommend a previously attempted or completed condition as new.
    const genericPractice=grid.nextElementSibling;
-   grid.outerHTML=markup;genericPractice.remove();bindStereoRouteMap();
+   grid.outerHTML=markup;genericPractice.remove();bindStereoRouteMap();cubeTrial();
   }
  }
  if(number===20&&numbers){
@@ -26955,6 +27191,12 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   document.getElementById('feedback').after(actions);
  }
  main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(setFields?'К теме':backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(setFields?'Самостоятельная задача · '+lessonLabel(lesson):taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${presentDiagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${presentDiagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r,lesson):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:openFinal&&!i?' aria-describedby="set-format"':''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption" id="set-format">${openFinal?esc(openFinal.format):isNumber?'Введите целые числа. Обоснование можно записать ниже.':'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${(openFinal||equation)&&finalFields.length===1?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${fieldHints?(r.hints.includes(99)?fieldHelp(finalFields,fieldHints):''):r.hints.includes(99)?`<p class="hint">${equationHints[0]||(isNumber&&numbers.hint(task,0))||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:proofPrompt}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
+ if(lesson.exam===15){
+  const layout=main.querySelector('.task-layout');
+  layout.classList.add('stereo-work');
+  const note=layout.querySelector('.condition>.caption');
+  if(note)note.textContent='Размеры бери из условия. Проекция искажает углы и длины.';
+ }
  // Книжные QR открывают сразу задание. Микропрактика — отдельная задача.
  if(mode==='guided'&&root.self===root.top&&root.location.protocol!=='file:'){
   const number=isFinance(lesson)?16:entryFor(lesson.exam)?.number;
@@ -26969,7 +27211,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
     await store.flush();
     if(isCurrent())root.location.assign(first.href);
    });
-   main.querySelector('h1').after(first);
+   if(lesson.exam===15)main.querySelector('.task-layout').after(first);
+   else main.querySelector('h1').after(first);
   }
  }
  if(parameterCondition){
@@ -26977,6 +27220,26 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   layout.querySelector('.work').prepend(modes);
  }
  if(!isFinance(lesson)&&!examPractice&&!noMethod)mountSkills(lesson.exam,setFields?undefined:lesson);
+ if(lesson.exam===15){
+  const modes=main.querySelector('.modes');
+  // Keep every mode directly reachable, including when returning from a
+  // printed exercise. The compact labels fit side by side on a 320px screen.
+  modes.classList.add('space-modes');
+  const short={guided:'По шагам',plan:'С планом'};
+  for(const link of modes.querySelectorAll('a')){
+   const key=link.hash.split('/').pop();
+   if(!short[key])continue;
+   link.setAttribute('aria-label',modeLabels[key]);
+   link.textContent=short[key];
+  }
+  const skills=modes.querySelector('.profile-skill-entry,.profile-skill-slot');
+  if(skills){
+   const back=main.querySelector('.back'),row=document.createElement('div');
+   row.className='space-tools';
+   back.before(row);
+   row.append(back,skills);
+  }
+ }
  if(isNumber){
   if(mode==='guided')workshopLink(lesson);
   if(noMethod&&!r.completed){
@@ -27067,7 +27330,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    if(fieldHints){
     const shown=r.hints.includes(99);
     const rest=wrongFields.slice(1).map(i=>i+1);
-    const message='Проверьте поле «'+finalFields[first].label+'».'+
+    const detail=spatialFeedback(task,first,values[first]);
+    const message='Проверьте поле «'+finalFields[first].label+'».'+(detail?' '+detail:'')+
      (rest.length?' Ещё нужно исправить '+(rest.length===1?'поле ':'поля ')+rest.join(', ')+'.':'')+
      (shown?' Подсказка к нему открыта ниже.':' Нажмите «Хочу подсказку», чтобы разобрать это поле.');
     feedback(message,'error');
@@ -27212,6 +27476,8 @@ function addVisualPractice(route){
  }
 }
 async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){root.Profile19Workshop.render(main,route.slice(1));}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
+ const trial=main.querySelector('.cube-proof');
+ if(trial)main.querySelector('h1').after(trial);
  const schoolHeading=main.querySelector('[data-school-title]');
  if(schoolHeading)schoolHeading.focus();
  else main.focus({preventScroll:true});

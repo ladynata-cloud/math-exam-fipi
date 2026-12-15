@@ -26,7 +26,7 @@ function lessonSequence(lesson){
 const main=document.getElementById('main'),banner=document.getElementById('save-warning'),API=root.ProfilePartTwoState;
 const byLesson=new Map(allLessons.map(l=>[l.id,l])),byTask=new Map();
 allLessons.forEach(lesson=>lesson.tasks.forEach((task,index)=>{
- const presentation=root.ProfileDihedralView?.(task.id);
+ const presentation=lesson.exam===15?root.ProfileSpatialView?.(task):null;
  byTask.set(task.id,{lesson,task:presentation?{...task,...presentation}:task,index});
 }));
 let storage;try{storage=root.localStorage;}catch(_){}
@@ -286,7 +286,7 @@ const stereoRoutes=[
       "Длина перпендикуляра, опущенного из точки на плоскость"
     ],
     "correct": 2,
-    "why": "Только ортогональный перпендикуляр даёт минимальное расстояние."
+    "why": "Наклонная длиннее перпендикуляра. В прямоугольном треугольнике она служит гипотенузой, а перпендикуляр — катетом."
   },
   {
     "id": "p2-15-coordinate-angle",
@@ -350,6 +350,108 @@ function stereoFresh(lesson){
   'Продолжить самостоятельное условие':'Новое условие без подсказок'};
  return {href:'#lesson/'+lesson.id,label:'Выбрать условие для повторения'};
 }
+// The same number may describe an intermediate length or a requested ratio.
+// Match only the fields in the currently displayed spatial condition.
+function spatialFeedback(task,index,input){
+ const meta=task.meta;if(!meta||!task.id.startsWith('p2-15-'))return '';
+ const {kind,u,v,h,a,m,n}=meta;
+ const value=root.ProfileCheck.number(input);
+ const near=x=>Number.isFinite(value)&&Math.abs(x-value)<1e-8;
+ if(value<0)return 'Здесь ответ положительный. Проверьте, на каком шаге появился знак минус.';
+ switch(kind){
+  case 'projection':{
+   const ak=u*v/Math.hypot(u,v);
+   if(near(ak))return 'Это длина AK. Найдите гипотенузу треугольника SAK по этой проекции и высоте SA.';
+   if(near(h*h+ak*ak))return 'Получен квадрат SK. В ответе нужна длина. Извлеките квадратный корень.';
+   if(near(h))return 'Это длина SA. Наклонная SK длиннее высоты. Учтите проекцию AK.';
+   break;
+  }
+  case 'line-plane':{
+   const base=Math.hypot(u,v),d=Math.hypot(u,v,h);
+   if(near(base/d))return 'Отношение AC к AC₁ даёт косинус. Для синуса возьмите катет, лежащий напротив вершины A.';
+   if(near(h/base))return 'Отношение высоты к проекции даёт тангенс. Что должно стоять в знаменателе синуса?';
+   if(value>1)return 'Синус не больше единицы. Проверьте, что гипотенуза оказалась в знаменателе.';
+   break;
+  }
+  case 'dihedral':
+   if(near(a/(2*h)))return 'Это отношение прилежащего катета к противолежащему. Для тангенса при M поменяйте их местами.';
+   if(near(h/a))return 'В основании нужен отрезок OM. Сравните его длину с полной стороной квадрата.';
+   break;
+  case 'distance':{
+   const N=u*v*h,Q=(v*h)**2+(u*h)**2+(u*v)**2;
+   if(near(N/Q))return 'Проверьте знаменатель. Сумма квадратов коэффициентов даёт квадрат длины нормали. Нужна длина.';
+   if(near(Math.sqrt(Q)))return 'Это длина нормали. На неё нужно разделить модуль свободного члена.';
+   if(value>=Math.min(u,v,h))return 'B, C и S лежат в искомой плоскости. Перпендикуляр из A короче каждого из наклонных отрезков AB, AC, AS.';
+   break;
+  }
+  case 'section':{
+   const t=m/n,V=u*v*h/6,S=u*v/2;
+   if(!index&&near(S*t))return 'Учтено изменение одной длины. При подобии во столько же раз меняется и высота треугольника.';
+   if(!index&&near(S))return 'Это площадь ABC. Учтите, как изменились обе стороны при переходе к сечению.';
+   if(index&&near(V*t**3))return 'Найден объём у вершины S. Вычтите его из объёма всей пирамиды.';
+   if(index&&near(V*(1-t*t)))return 'Для площади подходит квадрат коэффициента. В объёме меняется ещё и высота.';
+   if(index&&near(V))return 'Это весь объём SABC. Какую часть нужно убрать над сечением?';
+   break;
+  }
+  case 'coordinate-angle':
+   if(near(h*h))return 'Это скалярное произведение. Разделите его модуль на произведение длин направляющих векторов.';
+   if(near(h*h/((u*u+h*h)*(v*v+h*h))))return 'Проверьте знаменатель. Для каждой длины надо извлечь корень из суммы квадратов.';
+   if(value>1)return 'Косинус угла между прямыми не превышает 1. Проверьте обе длины в знаменателе.';
+ }
+ return '';
+}
+// The two trials use different faces. No trial writes an exam result.
+function cubeTrial(){
+ const section=document.createElement('section');
+ section.className='cube-proof';
+ section.setAttribute('aria-label','Признак перпендикулярности прямой и плоскости');
+ main.querySelector('h1').after(section);
+ function render(next){
+  const [target,plane,answer]=next?
+   ['BC','ABB₁A₁',['AB','BB₁']]:
+   ['AB','ADD₁A₁',['AD','AA₁']];
+  const points={A:[61,236],B:[217,236],C:[302,184],D:[146,184],'A₁':[61,80],'B₁':[217,80],'C₁':[302,28],'D₁':[146,28]};
+  const offsets={A:[-20,13],B:[4,23],C:[9,7],D:[-22,-7],'A₁':[-30,-5],'B₁':[5,-6],'C₁':[6,3],'D₁':[-23,-4]};
+  const choices=next?['BC₁','AB','BB₁','BD']:['AD','AC','AB₁','AA₁'];
+  const selected=new Set();
+  section.innerHTML=`<div class="cube-paper"><svg viewBox="0 0 350 276" role="img" aria-label="Куб ABCDA₁B₁C₁D₁. Выделены ребро ${target} и грань ${plane}.">
+   <polygon points="61,80 217,80 302,28 146,28" fill="#d9eae2"/>
+   <polygon points="217,80 302,28 302,184 217,236" fill="#bbd9d3"/>
+   <polygon points="${next?'61,80 217,80 217,236 61,236':'61,80 146,28 146,184 61,236'}" fill="#47b69e" fill-opacity=".48"/>
+   <g fill="none" stroke="#204b52" stroke-linejoin="round" stroke-width="2.1">
+    <path d="M61 236V80H217V236ZM61 80L146 28H302V184L217 236M217 80L302 28"/>
+    <path d="M61 236L146 184H302M146 184V28" stroke-dasharray="6 5"/>
+    <path d="${next?'M217 236L302 184':'M61 236H217'}" stroke="#bb4812" stroke-width="5"/>
+   </g>
+   <g fill="#183b43" font-size="21" font-family="Georgia,serif" font-style="italic">${Object.entries(points).map(([name,[x,y]])=>`<text x="${x+offsets[name][0]}" y="${y+offsets[name][1]}">${name}</text>`).join('')}</g>
+   <g data-marks fill="none" stroke-width="3" stroke="#006b5f"></g></svg></div>
+   <div class="cube-question"><p>Куб · ${next?'Другая грань':'Первый ход'}</p><h2>Почему ${target} ⟂ (${plane})?</h2>
+   <div>Выбери в выделенной грани две пересекающиеся прямые, перпендикулярные ${target}.</div>
+   <div class="cube-actions">${choices.map(name=>`<button type="button" aria-pressed="false">${name}</button>`).join('')}</div>
+   <div class="cube-note" role="status">Оранжевым выделено ребро ${target}.</div>
+   <button type="button" class="cube-next" hidden>${next?'Вернуться к первой грани':'Попробовать на другой грани'} →</button></div>`;
+  const note=section.querySelector('.cube-note'),more=section.querySelector('.cube-next');
+  const marks=next?
+   ['<path d="M61 236H217M199 236l9.8 -6h18"/>','<path d="M217 80V236M217 218l9.8 -6v18"/>']:
+   ['<path stroke-dasharray="6 5" d="M61 236L146 184M79 236l9.8 -6h-18"/>','<path d="M61 80V236M79 236v-18h-18"/>'];
+  for(const b of section.querySelectorAll('.cube-actions button'))b.onclick=()=>{
+   const name=b.textContent;
+   if(!answer.includes(name)){
+    note.textContent=next?(name==='BD'?'D не лежит в выделенной грани. Найди её ребро, проходящее через B.':'C₁ лежит вне плоскости ABB₁A₁. Проверь, куда ведёт выбранная диагональ.'):
+     (name==='AC'?'AC лежит в основании и образует с AB угол 45°. Проверь, лежит ли C в выделенной грани.':'B₁ не лежит в плоскости ADD₁A₁. Ищи прямую в грани, проходящую через A.');
+    return;
+   }
+   selected.add(name);b.setAttribute('aria-pressed','true');
+   section.querySelector('[data-marks]').innerHTML=answer.map((n,i)=>selected.has(n)?marks[i]:'').join('');
+   if(selected.size===1){note.textContent=`${name} подходит. Для признака нужна ещё одна прямая в той же грани, пересекающая ${name}.`;return;}
+   note.textContent=`Рёбра ${answer.join(' и ')} пересекаются в ${next?'B':'A'}. Каждое перпендикулярно ${target}, так как грани куба — квадраты. Значит, ${target} перпендикулярно всей плоскости ${plane}.`;
+   more.hidden=false;
+   for(const option of section.querySelectorAll('.cube-actions button'))option.disabled=true;
+  };
+  more.onclick=()=>{render(!next);section.querySelector('button').focus();};
+ }
+ render(false);
+}
 function stereoRouteMap(group){
  if(stereoRoutes.length!==group.length||!stereoRoutes.every(r=>group.some(l=>l.id===r.id)))return '';
  const cards=stereoRoutes.map(route=>{
@@ -385,7 +487,7 @@ function exam(number){
    // The map already selects genuinely fresh conditions; the generic panel
    // could recommend a previously attempted or completed condition as new.
    const genericPractice=grid.nextElementSibling;
-   grid.outerHTML=markup;genericPractice.remove();bindStereoRouteMap();
+   grid.outerHTML=markup;genericPractice.remove();bindStereoRouteMap();cubeTrial();
   }
  }
  if(number===20&&numbers){
@@ -906,6 +1008,12 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   document.getElementById('feedback').after(actions);
  }
  main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(setFields?'К теме':backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(setFields?'Самостоятельная задача · '+lessonLabel(lesson):taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${presentDiagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${presentDiagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r,lesson):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:openFinal&&!i?' aria-describedby="set-format"':''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption" id="set-format">${openFinal?esc(openFinal.format):isNumber?'Введите целые числа. Обоснование можно записать ниже.':'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${(openFinal||equation)&&finalFields.length===1?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${fieldHints?(r.hints.includes(99)?fieldHelp(finalFields,fieldHints):''):r.hints.includes(99)?`<p class="hint">${equationHints[0]||(isNumber&&numbers.hint(task,0))||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:proofPrompt}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
+ if(lesson.exam===15){
+  const layout=main.querySelector('.task-layout');
+  layout.classList.add('stereo-work');
+  const note=layout.querySelector('.condition>.caption');
+  if(note)note.textContent='Размеры бери из условия. Проекция искажает углы и длины.';
+ }
  // Книжные QR открывают сразу задание. Микропрактика — отдельная задача.
  if(mode==='guided'&&root.self===root.top&&root.location.protocol!=='file:'){
   const number=isFinance(lesson)?16:entryFor(lesson.exam)?.number;
@@ -920,7 +1028,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
     await store.flush();
     if(isCurrent())root.location.assign(first.href);
    });
-   main.querySelector('h1').after(first);
+   if(lesson.exam===15)main.querySelector('.task-layout').after(first);
+   else main.querySelector('h1').after(first);
   }
  }
  if(parameterCondition){
@@ -928,6 +1037,26 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   layout.querySelector('.work').prepend(modes);
  }
  if(!isFinance(lesson)&&!examPractice&&!noMethod)mountSkills(lesson.exam,setFields?undefined:lesson);
+ if(lesson.exam===15){
+  const modes=main.querySelector('.modes');
+  // Keep every mode directly reachable, including when returning from a
+  // printed exercise. The compact labels fit side by side on a 320px screen.
+  modes.classList.add('space-modes');
+  const short={guided:'По шагам',plan:'С планом'};
+  for(const link of modes.querySelectorAll('a')){
+   const key=link.hash.split('/').pop();
+   if(!short[key])continue;
+   link.setAttribute('aria-label',modeLabels[key]);
+   link.textContent=short[key];
+  }
+  const skills=modes.querySelector('.profile-skill-entry,.profile-skill-slot');
+  if(skills){
+   const back=main.querySelector('.back'),row=document.createElement('div');
+   row.className='space-tools';
+   back.before(row);
+   row.append(back,skills);
+  }
+ }
  if(isNumber){
   if(mode==='guided')workshopLink(lesson);
   if(noMethod&&!r.completed){
@@ -1018,7 +1147,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    if(fieldHints){
     const shown=r.hints.includes(99);
     const rest=wrongFields.slice(1).map(i=>i+1);
-    const message='Проверьте поле «'+finalFields[first].label+'».'+
+    const detail=spatialFeedback(task,first,values[first]);
+    const message='Проверьте поле «'+finalFields[first].label+'».'+(detail?' '+detail:'')+
      (rest.length?' Ещё нужно исправить '+(rest.length===1?'поле ':'поля ')+rest.join(', ')+'.':'')+
      (shown?' Подсказка к нему открыта ниже.':' Нажмите «Хочу подсказку», чтобы разобрать это поле.');
     feedback(message,'error');
@@ -1163,6 +1293,8 @@ function addVisualPractice(route){
  }
 }
 async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){root.Profile19Workshop.render(main,route.slice(1));}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
+ const trial=main.querySelector('.cube-proof');
+ if(trial)main.querySelector('h1').after(trial);
  const schoolHeading=main.querySelector('[data-school-title]');
  if(schoolHeading)schoolHeading.focus();
  else main.focus({preventScroll:true});
