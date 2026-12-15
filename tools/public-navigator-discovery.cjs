@@ -130,6 +130,31 @@ function checkDiscovery(api) {
   first('проценты 8 кл.', 'percent-change');
   first('8кл проценты', 'percent-change');
   first('впр 7кл. базовый', 'vpr-g7');
+  const teaching = {
+    'teachers':['Учителям','я учитель','я педагог','я репетитор','подготовить урок'],
+    'webcoding':['вебкодинг','вайбкодинг','DeepSeek','педагогический веб-кодинг'],
+    'web-first':['создать свой тренажёр','сделать тренажёр без регистрации'],
+    'web-adapt':['изменить готовый тренажёр','скачать HTML'],
+    'web-check':['как проверить тренажёр перед уроком'],
+    'web-example':['Мастерская подсказок'],
+    'web-method':['методика','что такое педагогический вебкодинг'],
+    'web-samples':['50 тренажёров'],
+    'web-prompt':['промпты','промт для нейросети'],
+    'teacher-works':['контрольные работы','я педагог хочу контрольную'],
+    'teacher-percents':['контрольная по процентам'],
+    'sheet-percent':['учитель проценты','карточки по процентам'],
+    'teacher-invite':['хочу провести групповой урок','я педагог, проведу групповой урок'],
+    'board':['создать урок','как учителю провести урок','доска для урока'],
+    'ege-base-teacher':['учителю ЕГЭ база'],
+    'contact':['нужен учитель','хочу записаться на групповой урок','хочу заниматься с преподавателем'],
+    'ordinary-topic':['не хочу заниматься с преподавателем, хочу дроби'],
+    'percent-intro':['Я учусь в 6 классе учитель задал проценты','Я не учитель, хочу проценты']
+  };
+  for(const [id, phrases] of Object.entries(teaching)) for(const q of phrases) {
+    first(q,id);
+    const reply=turn(q,'/pedagogam/');
+    check(reply.links[0]?.url===lessons.get(id), q+' from teachers page');
+  }
   const pinned = ['first-point','percent-route','percent-oge','ratios-vilenkin','like-terms-train','geometry-first','transversal','sections','parameters-18'];
   for (const id of new Set(Object.keys(expected).concat(pinned))) {
     const entry = api.catalogue.find(row => row.id === id);

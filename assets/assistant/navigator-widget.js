@@ -802,9 +802,17 @@
   // Page selection belongs here so that private, framed and book views never
   // acquire a second public search box, a different layout or a new dependency.
   function enhanceSchoolPages() {
-    if (!standaloneTrainer() || !permittedPath(root.location.pathname)) return;
+    // Only the school's own catalogue may run the search UI inside the picker.
+    // The assistant, lesson controls and standalone return stay top-level only.
+    let shelf = false;
+    try {
+      shelf = root.top === root.parent && root.parent !== root && root.frameElement?.dataset.mxShelf === 'catalog' &&
+        root.parent.location.origin === location.origin && root.parent.location.hash === '#otkryt-1' &&
+        root.location.pathname === '/trainers/' && !root.location.search;
+    } catch (_) { return; }
+    if ((!shelf && !standaloneTrainer()) || !permittedPath(root.location.pathname)) return;
     const params = new URLSearchParams(root.location.search);
-    if (['embed','embedded','board','print','preview','offline'].some(key => params.has(key))) return;
+    if (['embed','embedded','board','print','preview','offline','room','teacher','learning','groupLesson','g7-board','exam'].some(key => params.has(key))) return;
     const path = root.location.pathname.replace(/\/index\.html$/, '/');
     const hub = new Map([
       ['/', 'home'], ['/trainers/', 'catalog'], ['/courses/', 'courses'],
@@ -815,15 +823,23 @@
       document.querySelector('link[href^="/assets/site.css"]') &&
       !document.body.classList.contains('arz-method') &&
       !/^\/(?:trainers|book|b|learning)\//.test(path);
+    if (!shelf && /^(?:|\?start=(?:part|strips))$/.test(root.location.search) &&
+        (hub || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&
+        !document.getElementById('mx-school-return-script')) {
+      document.head.append(element('script', undefined, {
+        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215b'
+      }));
+    }
     if (!hub && !common) return;
+    if (shelf) document.body.dataset.mxShelf = 'catalog';
     if (document.getElementById('mx-school-style')) return;
     document.body.dataset.mxSchool = hub || 'common';
     document.head.append(element('link', undefined, {
-      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215a'
+      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215b'
     }));
     if (!hub || !root.MathExamPublicAssistantData) return;
     document.head.append(element('script', undefined, {
-      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261215a'
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261215b'
     }));
   }
   function start() {
