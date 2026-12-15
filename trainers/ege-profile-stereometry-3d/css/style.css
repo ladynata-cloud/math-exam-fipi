@@ -119,7 +119,7 @@ b.rose { color:var(--rose); }
 .progress-mail-card.compact { margin:0 0 14px; }
 .progress-mail-text { color:var(--dim); font-size:13px; line-height:1.4; }
 .progress-mail-title { color:var(--ink); font-weight:700; margin-bottom:2px; }
-.btn.mail { background:var(--green); color:#fff; border-color:var(--green); }
+.btn.mail { background:#116b55; color:#fff; border-color:#116b55; }
 @media(max-width:560px) {
   .progress-mail-card { align-items:stretch; flex-direction:column; }
   .progress-mail-card .btn { width:100%; }

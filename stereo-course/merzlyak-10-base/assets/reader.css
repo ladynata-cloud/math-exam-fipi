@@ -43,7 +43,7 @@
 .journey-start {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:.6rem 1rem}
 .journey-question p {font:700 clamp(1.5rem,3.75vw,2.68rem)/1.05 var(--serif);max-width:23ch;margin:.25rem 0 .9rem;text-wrap:balance;letter-spacing:-.02em}
 .journey-start img {display:block;max-width:100%;width:100%;height:clamp(146px,19vw,228px);object-fit:contain}
-#textbook-app .journey-question [data-example] {background:var(--accent);border-color:var(--accent);padding-inline:1.05rem}
+#textbook-app .journey-question [data-example] {color:#fff;background:var(--accent);border-color:var(--accent);padding-inline:1.05rem}
 #textbook-app .journey-question [data-example]::after {content:" →"}
 #textbook-app .journey-question [data-example]:hover {background:#7c330e}
 .journey-actions {grid-column:1/-1;border-block:1px solid var(--line);padding:.68rem 0;gap:.55rem}

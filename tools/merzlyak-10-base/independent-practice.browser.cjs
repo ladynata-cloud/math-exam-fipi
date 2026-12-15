@@ -65,6 +65,21 @@ async function run(){
   await page.goto(address);
   await page.waitForSelector('[data-example]');
   assert.equal(await page.locator('.course-heading p').innerText(),'736 номеров · 989 карточек');
+  const firstTask=page.locator('[data-example]');
+  for(const state of ['initial','hover']){
+   if(state==='hover')await firstTask.hover();
+   const contrast=await firstTask.evaluate(button=>{
+    const luminance=rgb=>rgb.match(/[0-9.]+/g).slice(0,3)
+     .map(v=>Number(v)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+     .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    const bg=luminance(getComputedStyle(button).backgroundColor);
+    return Math.min(...[button,...button.querySelectorAll('span')].map(node=>{
+     const ink=luminance(getComputedStyle(node).color);
+     return (Math.max(ink,bg)+.05)/(Math.min(ink,bg)+.05);
+    }));
+   });
+   assert(contrast>=4.5,'First problem button, '+state+': '+contrast);
+  }
   await page.click('[data-example]');
   assert.equal(new URL(page.url()).hash,'#merz-ex-20-025');
   assert.doesNotMatch(await page.locator('main').innerText(),/пятиугольник|EPFMQ/i);
