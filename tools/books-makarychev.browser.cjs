@@ -254,6 +254,25 @@ async function guided(page){
    page.setDefaultTimeout(15000);
    await page.route('**/*',local);
    page.on('pageerror',err=>errors.push(err.message));
+   if(width===320){
+    await page.setViewportSize({width,height:900});
+    await page.goto(base+'/school/makarychev8/#lesson/p17/86');
+    const launcher=page.locator('#maxexam-public-assistant .launcher');
+    await launcher.waitFor();
+    for(const font of ['system-ui','"DejaVu Sans",sans-serif']){
+     await page.addStyleTag({content:':root{font-family:'+font+'}'});
+     const prompt=await page.locator('.prompt').boundingBox();
+     const button=await launcher.boundingBox();
+     assert(prompt.y+prompt.height<=button.y,'№ 412а: condition fits above the navigator, '+font);
+     const links=page.locator('.breadcrumb a');
+     assert.equal(await links.count(),3);
+     for(const link of await links.all()){
+      const box=await link.boundingBox();
+      assert(box.x>=0&&box.x+box.width<=width+1&&box.height>=24);
+     }
+    }
+    await page.setViewportSize({width,height:850});
+   }
    await junior(page);
    console.log('7+8 grades OK',width);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
