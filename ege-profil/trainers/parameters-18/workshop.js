@@ -504,6 +504,10 @@ function render(){
   set('last',url);
   if(repeat)history.replaceState(null,'',url);
   exercise(t,name==='solo',repeat);
+  const page=new Map([['q2',288],['start',289],['abs1',290]]).get(name);
+  if(page && window.self===window.top && location.protocol!=='file:'){
+   main.insertAdjacentHTML('beforeend',`<p data-book-return><a href="/books/ege/my-book.html#p${page}" target="_blank" rel="noopener">Мой PDF · с. ${page} ↗</a></p>`);
+  }
  }else if(screen==='map')catalog(path[1]);
  else if(screen==='review')review();
  else atlas();

@@ -541,6 +541,12 @@ const factories={},catalog=[];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const fraction=(a,b)=>{const g=gcd(a,b);return b/g===1?String(a/g):`${a/g}/${b/g}`;};
 const rotate=(a,s)=>a.slice(s%a.length).concat(a.slice(0,s%a.length));
+// Stable integer mixer. Preserve the exact permutations of version 2.
+function mix32(state){
+ let x=Math.imul(state^(state>>>16),0x21f0aaad);
+ x=Math.imul(x^(x>>>15),0x735a2d97);
+ return (x^(x>>>15))>>>0;
+}
 // A reproducible Fisher–Yates permutation with a distinct stream per
 // matching family. Adjacent exam slots must not share a cyclic answer key.
 function matchingOrder(seed,stream,original){
@@ -549,9 +555,7 @@ function matchingOrder(seed,stream,original){
  const order=[0,1,2,3];
  for(let i=3;i>0;i--){
   state=(state+0x9e3779b9)|0;
-  let x=Math.imul(state^(state>>>16),0x21f0aaad);
-  x=Math.imul(x^(x>>>15),0x735a2d97);
-  const j=((x^(x>>>15))>>>0)%(i+1);
+  const j=mix32(state)%(i+1);
   [order[i],order[j]]=[order[j],order[i]];
  }
  return order;
@@ -591,8 +595,8 @@ add('luggage',6,'Отбор по нескольким ограничениям',
 add('rental',6,'Аренда плюс расход топлива','Расход на 100 км сначала пересчитывают на всю поездку. Затем прибавляют аренду.','proportion',8,k=>{let km=100*(2+k%6),rows=[['А',7,68,4500],['Б',10,72,4000],['В',12,55,4300]],cost=rows.map(r=>km/100*r[1]*r[2]+r[3]);return make(`Поездка длится сутки, длина маршрута ${km} км. Найди наименьшую сумму аренды и топлива.`,Math.min(...cost),steps(...rows.map((r,i)=>[`Итого для машины ${r[0]}?`,cost[i],'Расстояние/100 · расход · цена топлива + аренда.']),['Минимальная стоимость?',Math.min(...cost),'Сравни полные расходы.']),'rental',{km,rows},{display:table(['Машина','Л/100 км','Цена литра, ₽','Аренда, ₽'],rows),model:{kind:'data-read'}});});
 
 add('graph-match',7,'Соотнести участки графика и изменение','Отделяй высоту графика от изменения. На одинаковых промежутках больший подъём означает больший рост.','signs',8,k=>{let b=10+2*(k%9),values=[b,b+2,b-2,b-2,b+4],labels=['А: от 0 до 1','Б: от 1 до 2','В: от 2 до 3','Г: от 3 до 4'],concepts=['Небольшой рост','Убывание','Без изменения','Наибольший рост'],order=rotate([0,1,2,3],k),choices=order.map(i=>concepts[i]),answer=concepts.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси каждый промежуток с характеристикой графика. В ответе — четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Конечное значение больше начального на 2.','Конечное значение меньше начального.','Значения совпадают и отрезок горизонтален.','Подъём 6 — самый большой.']).steps,'graph-match',{values,order},{answerKind:'match',labels,choices,display:{kind:'graph',values,labels:['0','1','2','3','4'],yLabel:'Значение'},model:{kind:'data-read'}});});
-// The exam, managed assignments and older drafts still use the original seed above.
-// Personal practice has four questions, 24 orders of the intervals and two scales.
+// Personal practice and local exams from version 3 use four questions,
+// 24 orders of the intervals and two scales. Older work keeps the original graph.
 function intervalOrder(index) {
  const pool=[0,1,2,3], out=[];
  while(pool.length){
@@ -641,8 +645,24 @@ D.graphMatchPractice=function(seed=1){
 
 add('graph-slope',7,'Наклон прямой по двум точкам','Изменение y делится на изменение x. Знак показывает направление изменения.','signs',9,k=>{let x1=1,x2=3+k%3,y1=2+k%4,slope=(k%7)-3,y2=y1+slope*(x2-x1);return make(`Прямая проходит через точки (${x1}; ${y1}) и (${x2}; ${y2}). Найди её угловой коэффициент.`,slope,steps(['Изменение y?',y2-y1,'Конечная ордината минус начальная.'],['Изменение x?',x2-x1,'Разность абсцисс в том же порядке.'],['Угловой коэффициент?',slope,'Дели изменение y на изменение x.']),'graph-slope',{x1,x2,y1,y2},{display:{kind:'graph',values:[y1,y2],labels:[String(x1),String(x2)],yLabel:'y'},model:{kind:'data-read'}});});
 
-add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,k=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});
-add('logic-all',8,'Все, некоторые и обратное утверждение','Включение одного множества в другое не означает их равенства. Существование нельзя додумывать.','logic',10,k=>{let claims=['Каждый участник кружка умеет решать уравнения.','Каждый, кто умеет решать уравнения, посещает кружок.','Есть хотя бы один участник кружка.','Никто из участников кружка не умеет решать уравнения.'],truth=[true,false,true,false],order=rotate([0,1,2,3],k),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`Все ${8+k%17} участников математического кружка умеют решать уравнения. Какие утверждения обязательно верны?`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1}: 1 — обязательно верно, 0 — не следует.`,truth[v]?1:0,truth[v]?'Это прямо задано условием.':'Обратное включение не задано; исходное условие не разрешает такой вывод.'])),'logic-all',{truth,order},{answerKind:'multi',choices:order.map(i=>claims[i]),model:{kind:'statements'}});});
+add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,(k,original,examV3)=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=examV3?matchingOrder(k,0x8b76d4c3):rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});
+add('logic-all',8,'Все, некоторые и обратное утверждение','Включение одного множества в другое не означает их равенства. Существование нельзя додумывать.','logic',10,(k,original,examV3)=>{
+ const count=8+k%17;
+ const claims=['Каждый участник кружка умеет решать уравнения.','Каждый, кто умеет решать уравнения, посещает кружок.','Есть хотя бы один участник кружка.','Никто из участников кружка не умеет решать уравнения.'];
+ const why=[
+  'Слово «все» означает, что это умеет каждый участник.',
+  'Это обратное утверждение. Например, Маша может уметь решать уравнения и не ходить в кружок. Условию это не противоречит.',
+  'Число участников больше нуля. Значит, хотя бы один участник есть.',
+  'Это противоречит условию. Кружок не пуст, и каждый его участник умеет решать уравнения.'
+ ];
+ const truth=[true,false,true,false],order=examV3?matchingOrder(k,0xc847bf91):rotate([0,1,2,3],k);
+ const answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');
+ const people=count===21?'участник':count>21?'участника':'участников';
+ const premise=examV3?`В математическом кружке ${count} ${people}. Все они умеют решать уравнения.`:`Все ${count} участников математического кружка умеют решать уравнения.`;
+ return make(premise+' Какие утверждения обязательно верны?',answer,
+  steps(...order.map((v,i)=>[`Утверждение ${i+1}: 1 — обязательно верно, 0 — не следует.`,truth[v]?1:0,why[v]])),
+  'logic-all',{truth,order},{answerKind:'multi',choices:order.map(i=>claims[i]),model:{kind:'statements'}});
+});
 
 add('grid-cut',9,'Площадь фигуры с вырезом','Дострой фигуру до прямоугольника и вычти недостающий прямоугольник.','fraction',11,k=>{let w=6+k%4,h=5+k%3,a=2+k%2,b=2,pts=[[0,0],[w,0],[w,h-b],[w-a,h-b],[w-a,h],[0,h]];return make('Сторона клетки равна 1. Найди площадь закрашенной фигуры.',w*h-a*b,steps(['Площадь внешнего прямоугольника?',w*h,'Число клеток по горизонтали умножь на число клеток по вертикали.'],['Площадь выреза?',a*b,'Вычитается только отсутствующий прямоугольник.'],['Площадь фигуры?',w*h-a*b,'Внешняя площадь минус вырез.']),'grid-cut',{w,h,a,b},{display:{kind:'polygon',points:pts,grid:true},model:{kind:'polygon-build'}});});
 add('grid-parallelogram',9,'Наклонная сторона и высота','Площадь зависит от основания и перпендикулярной высоты. Наклонная сторона не заменяет высоту.','fraction',11,k=>{let a=3+k%6,h=2+k%5,d=2,pts=[[0,0],[a,0],[a+d,h],[d,h]];return make('Сторона клетки равна 1. Найди площадь параллелограмма.',a*h,steps(['Длина горизонтального основания?',a,'Считай клетки вдоль основания.'],['Перпендикулярная высота?',h,'Считай вертикальные промежутки между основаниями.'],['Площадь?',a*h,'Основание умножается на высоту.']),'grid-parallelogram',{a,h},{display:{kind:'polygon',points:pts,grid:true},model:{kind:'polygon-build'}});});
@@ -878,11 +898,27 @@ catalog.at(-1).trainingOnly = true;
 D.meta.push(...catalog);
 D.F=F;
 D.revisedFamily=id=>['probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
-D.replayTask=(id,seed,version)=>version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
+// Subtypes rotate with the run serial. Feeding that same serial directly to
+// a factory with e.g. k % 4 used to freeze the answer whenever the subtype
+// was selected every fourth run. Keep the public seed for replay, and draw
+// the internal parameters from a separate deterministic stream per family.
+function examVariant(id,seed){
+ let stream=0;
+ for(let i=0;i<id.length;i++)stream=Math.imul(stream,31)+id.charCodeAt(i)|0;
+ return mix32(seed^stream)%65536;
+}
+D.replayTask=(id,seed,version)=>{
+ if(version===3){
+  if(id==='practice-graph-match')return D.graphMatchPractice(seed);
+  return makePractice(id,seed,false,true);
+ }
+ return version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
+};
 D.task=(id,seed=1)=>makePractice(id,seed,false);
-function makePractice(id,seed,original){
+function makePractice(id,seed,original,examV3=false){
  if(!factories[id])return (original?D.originalTask:oldTask)(id,seed);
- let t=factories[id](Math.abs(Math.trunc(seed)),original);Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
+ const variant=examV3?examVariant(id,seed):Math.abs(Math.trunc(seed));
+ let t=factories[id](variant,original,examV3);Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
  if(t.answerKind==='solutions'){const last=t.steps[t.steps.length-1];last.answerKind='solutions';last.solutions=t.solutions;}
  return t;
 }
@@ -5792,7 +5828,15 @@ practice('graph-match',(t,i)=>{
 });
 practice('graph-slope',(t,i)=>at([`Вычти ординаты в порядке конца и начала: (${F(t.params.y2)}) − (${F(t.params.y1)}).`,`Вычти абсциссы в том же порядке: ${F(t.params.x2)} − ${F(t.params.x1)}.`,'Раздели изменение y на изменение x. Знак результата показывает направление наклона.'],i));
 practice('logic-order',(t,i)=>`Проверь утверждение ${i+1} по цепочке сравнений из условия. Если можно придумать другой порядок, при котором оно неверно, обязательного вывода нет.`);
-practice('logic-all',(t,i)=>`Проверь утверждение ${i+1}: что известно обо всех участниках, а что — о людях вне кружка? Обратное утверждение из слова «все» не следует.`);
+practice('logic-all',(t,i)=>{
+ const prompts=[
+  'Сравни слова «все» и «каждый». Меняется ли группа людей?',
+  'Что известно о людях вне кружка? Может ли кто-то из них уметь решать уравнения?',
+  'Посмотри, сколько участников в кружке. Может ли кружок быть пустым?',
+  'Возьми одного участника кружка. Совместимы ли для него слова «все умеют» и «никто не умеет»?'
+ ];
+ return `Проверь утверждение ${i+1}. ${prompts[t.params.order[i]]}`;
+});
 practice('grid-cut',['Дострой фигуру до внешнего прямоугольника. Посчитай его ширину и высоту по клеткам и перемножь.','Найди ширину и высоту отсутствующего прямоугольника. Перемножь их.','Из площади внешнего прямоугольника вычти площадь выреза.']);
 practice('grid-parallelogram',['Посчитай единичные отрезки вдоль горизонтального основания.','Посчитай вертикальные промежутки между основаниями. Нужна перпендикулярная высота.','Умножь длину основания на перпендикулярную высоту.']);
 practice('free-area',(t,i)=>at([`Площадь квадратного участка: ${F(t.params.a)} · ${F(t.params.a)}.`,`Площадь дома: ${F(t.params.b)} · ${F(t.params.c)}.`,'Из площади участка вычти площадь дома.'],i));
@@ -10983,6 +11027,16 @@ if(typeof module!=='undefined')module.exports=root.PathTaskHints;
    checks and exam sessions retain their own controllers. */
 (function (root) {
  'use strict';
+ const printedPages=Object.assign(Object.create(null),{
+  'fractions':'7,53','practice-change':'8','practice-units-match':'11','data':'13',
+  'practice-temperature':'17','probability':'20','choice':'23','practice-graph-match':'26',
+  'practice-logic-order':'31','practice-grid-cut':'34','practical':'38','practice-pour':'42',
+  'triangle':'46,119','scale':'50','percent':'56,87','practice-power-rules':'59','equations':'62',
+  'practice-number-match':'65','practice-inequality-match':'68','practice-digits-multiple':'69',
+  'motion':'72','practice-integer-budget':'76,128','round':'108','practice-graph-slope':'114',
+  'practice-displacement':'118','practice-joined-surface':'120',
+  'practice-fraction-expression':'121','practice-percent-rate':'122','practice-work':'127'
+ });
  const E=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const bounded=(value,max)=>typeof value==='string'&&value.length<=max;
  const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
@@ -11341,10 +11395,13 @@ function practiceRows(id){
   host.innerHTML=`<div class="task-first-course">${lineNav}<div class="task-first-heading"><span class="eyebrow">ЕГЭ 2027 · Базовый уровень · Задание ${meta.pos}</span><h1>${E(meta.title)}</h1></div><section class="panel task-first-problem${besideFigure?' plane-problem':''}" aria-label="Условие и ответ">${opening}${inputMarkup(t,'answer',question(t),undefined,l.seed)}<p id="feedback" class="feedback" role="status"></p>${learningCycle?'<div id="completionAction" hidden></div>':''}${learningActions}<div class="actions task-first-help-actions"><button id="startSteps" type="button">Решать по шагам</button></div><details id="taskHelp" class="task-first-help"><summary>Подсказка к задаче</summary><div class="task-first-help-body">${u.legacyDraft?`<aside class="callout"><strong>Ранее записано</strong><p>${E(u.legacyDraft)}</p><p class="muted">Эта запись сохранена из прежнего урока. Проверь, к какому шагу она относится; в ответ задачи она не подставляется.</p></aside>`:''}${learningCycle && firstQuestions[t.id]?`<p id="methodOpening" data-method-question>${M(firstQuestions[t.id])}</p>${besideFigure?idea:`<details id="methodDetails"><summary>Как выполнить шаг</summary>${idea}</details>`}`:idea}<details id="taskModel"><summary>Как это увидеть на модели?</summary>${t.model.expansion?`<p>${M(t.model.expansion)}</p>`:''}<div id="model"></div></details><details id="taskSteps"><summary>Помочь решить по шагам?</summary><div id="taskStepsBody"></div>${meta.id==='equations'||D.equationPractice?.has(meta.id)?'<button type="button" id="moreGuided">Ещё похожее уравнение по шагам</button>':''}</details><button type="button" id="returnToAnswer">Вернуться к моему ответу</button></div></details><div class="actions task-first-next">${nextLink}<button id="new" type="button">Ещё задача этого типа</button><a class="btn" href="#map">Выбрать задание</a></div></section><div class="task-first-skill-map"></div><details id="taskNote" class="task-first-note"><summary>Хочешь объяснить своё решение?</summary><label for="note">Как ты получил ответ и как его проверил?</label><textarea id="note" rows="4"></textarea><p class="muted">Запись сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает рассуждение.</p></details><details class="task-first-options"><summary>Другие типы и результаты</summary><label for="typeSelect">Какой тип задачи разобрать?</label><select id="typeSelect">${currentIndex.map(m=>`<option value="${m.id}" ${m.id===meta.id?'selected':''}>${E(m.title)}</option>`).join('')}</select><p><a href="#report">Мой отчёт</a> · <a href="../sources/index.html#p${meta.pos}">Источники и границы покрытия</a></p><p class="muted">Это авторские учебные задачи. Помощь, исправление и самостоятельное решение нового условия учитываются отдельно.</p>${context.equationPracticeLinks(meta.id)}${context.fractionPracticeLink(meta.id)}</details></div>`;
   if(learningCycle && root.self===root.top && new URLSearchParams(root.location.search).get('learning')!=='1' &&
      Number.isInteger(meta.pos) && meta.pos>=1 && meta.pos<=21){
+   // The same training route can be reached from more than one printed page.
+   const pages=printedPages[meta.id];
+   const bookReturn=pages&&/^https?:$/.test(root.location.protocol)?` · <a data-book-return href="/books/ege/my-book.html#b${pages}" target="_blank" rel="noopener">Мой PDF · с. ${pages.replaceAll(',',', ')} ↗</a>`:'';
    const lab=meta.pos===20?'<a href="/books/ege/base-20.html">Средняя скорость по часам</a>':
     meta.pos===15?'<a href="/books/ege/base-15.html">Как найти 100%</a>':'';
    host.querySelector('.task-first-course').insertAdjacentHTML('beforeend',
-    `<p class="callout" data-ege-book><a href="/books/ege/base.html#try${meta.pos}">Книга · самостоятельная попытка №${meta.pos}</a>${lab?' · '+lab:''}</p>`);
+    `<p class="callout" data-ege-book><a href="/books/ege/base.html#try${meta.pos}">Книга · самостоятельная попытка №${meta.pos}</a>${lab?' · '+lab:''}${bookReturn}</p>`);
   }
   // Keep the current draft and link back to the exact guided lesson.
   if(studyLink && /^https?:$/.test(root.location.protocol)){
@@ -11683,7 +11740,7 @@ const KEY=separatePractice?courseKey+'.separate':courseKey;
 let lastSeparateSave=null;
 const M=text=>PathPracticeView.math(text);
 const integer=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
-const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<10000&&typeof a.correct==='boolean';
+const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<=10000&&typeof a.correct==='boolean';
 const runOK=r=>r&&['exam','diagnostic'].includes(r.kind)&&Array.isArray(r.ids)&&r.ids.length===21&&r.ids.every(id=>D.meta.some(l=>l.id===id))&&Array.isArray(r.answers)&&r.answers.length<=21&&r.answers.every(answerOK)&&integer(r.seed)&&integer(r.i,21)&&Number.isFinite(r.start)&&(r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=10000);
 function validLesson(k,l){return D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst));}
 function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>validLesson(k,l))&&
@@ -11829,7 +11886,7 @@ function foundation(){
  const args=new URLSearchParams(location.search);
  const primer=window.self===window.top&&/^https?:$/.test(location.protocol)&&
   !['board','learning','embed','embedded','room','groupLesson','practice','exam'].some(k=>args.has(k))&&args.get('mode')!=='exam'
-  ?'<p><a class="btn" href="/trainers/prosto-procenty-6.html?from=ege-path">Просто проценты с нуля</a></p>':'';
+  ?'<p><a class="btn" href="/trainers/prosto-procenty-6.html?from=ege-path">Просто проценты с нуля</a> <a class="btn" href="/books/ege/my-book.html#b6" target="_blank" rel="noopener">Мой PDF · с. 6 ↗</a></p>':'';
  root.innerHTML='<a href="#map">← Все тренажёры</a><p class="eyebrow">Общий маршрут для школьной математики и ЕГЭ</p><h1>Дроби. Проценты. Пропорции.</h1><p class="lead">Начни с первого непонятного шага. Если умеешь решать без подсказок, переходи дальше. Завершение разбора — подготовка, самостоятельное новое решение — отдельный результат.</p><ol class="foundation-route">'+D.practice.foundation.map(id=>{let m=D.meta.find(x=>x.id===id),l=state.lessons[id];return `<li><h2><a href="#lesson=${id}">${E(m.title)}</a></h2><p>${E(m.idea)}</p>${id==='practice-fraction-percent'?primer:''}<span>${l?`Самостоятельно: ${l.independent||0}. Разборов: ${l.guided||0}.`:'Ещё не открывали.'}</span></li>`;}).join('')+'</ol><div class="actions"><a class="btn" href="../algebra/index.html#base">Базовые действия</a><a class="btn" href="../percent/index.html">Лаборатория процентов</a><a class="btn primary" href="#report">Мои результаты</a></div>';
 }
 function support(t,omitVisual=false){return window.PathPracticeView?PathPracticeView.markup(t,omitVisual):'';}
@@ -11910,8 +11967,66 @@ function showPhotoProof(id,t,l){
 function nextLesson(id){const list=D.practice.foundation;if(list.includes(id)&&list.indexOf(id)<list.length-1)return list[list.indexOf(id)+1];const rebuild=D.meta.find(m=>m.id===id)?.geometryRebuild===true,photo=id.startsWith('grade7-r-photo-proof-');if(photo){const photos=['grade7-r-photo-proof-1','grade7-r-photo-proof-3','grade7-r-photo-proof-2'];return photos[photos.indexOf(id)+1]||null;}const course=D.meta.filter(m=>(m.geometryRebuild===true)===rebuild&&!m.id.startsWith('grade7-r-photo-proof-'));if(rebuild)course.sort((a,b)=>a.section-b.section);const next=course.findIndex(m=>m.id===id)+1;return rebuild?(course[next]?.id||null):course[next%course.length].id;}
 function answerForm(t,seed=t?.seed){return PathPracticeView.answerForm(t,10000,seed);}
 function examPool(pos){return PathExamPool.select(D.meta,pos);}
-function startRun(kind){if(state.active&&state.active.kind!==kind){root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';$('#resume').onclick=()=>setHash(state.active.kind);$('#finish').onclick=()=>finishRun(true);return;}if(!state.active){root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;$('#start').onclick=()=>{state.active={kind,bankVersion:2,seed:state.serial++,ids:Array.from({length:21},(_,i)=>examPool(i+1)[state.serial%examPool(i+1).length].id),i:0,answers:[],start:Date.now(),assisted:false};save();render();};return;}const r=state.active;if(r.i>=21)return finishRun(false);let id=r.ids[r.i],t=savedTask(id,r.seed+r.i,r);root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;$('#answer').value=r.draft||'';$('#answer').oninput=e=>{r.draft=e.target.value.slice(0,10000);save();};const next=skip=>{let v=skip?'':$('#answer').value;if(!skip&&!v.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);r.answers.push({id,seed:r.seed+r.i,value:v,correct:!skip&&D.correct(t,v),previouslySeen:seen(t)});expose(t);r.draft='';r.i++;save();render();};$('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};$('#skip').onclick=()=>next(true);$('#finish').onclick=()=>finishRun(true);}
-function finishRun(interrupted){let r=state.active;if(!r)return;while(r.answers.length<21){let i=r.answers.length;r.answers.push({id:r.ids[i],seed:r.seed+i,value:'',correct:false,skipped:true});}r.finished=Date.now();r.interrupted=interrupted;state.runs.push(r);state.runs=state.runs.slice(-200);state.active=null;save();setHash('report');}
+function startRun(kind){
+ if(state.active&&state.active.kind!==kind){
+  root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';
+  $('#resume').onclick=()=>setHash(state.active.kind);
+  $('#finish').onclick=()=>finishRun(true);
+  return;
+ }
+ if(!state.active){
+  root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;
+  $('#start').onclick=()=>{
+   const seed=state.serial++;
+   const ids=Array.from({length:21},(_,i)=>{
+    const pool=examPool(i+1);
+    return pool[(seed+1)%pool.length].id;
+   });
+   state.active={kind,bankVersion:3,seed,ids,i:0,answers:[],start:Date.now(),assisted:false};
+   save();render();
+  };
+  return;
+ }
+ const r=state.active;
+ if(r.i>=21)return finishRun(false);
+ const t=savedTask(r.ids[r.i],r.seed+r.i,r);
+ root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;
+ const input=$('#answer'),finish=$('#finish');
+ const showAction=()=>{finish.textContent=input.value.trim()?'Сохранить ответ и завершить':'Завершить сейчас';};
+ input.value=r.draft||'';
+ showAction();
+ input.oninput=()=>{r.draft=input.value.slice(0,10000);showAction();save();};
+ const next=skip=>{
+  const value=skip?'':input.value;
+  if(!skip&&!value.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);
+  recordAnswer(r,t,value);
+  save();render();
+ };
+ $('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};
+ $('#skip').onclick=()=>next(true);
+ finish.onclick=()=>{r.draft=input.value;finishRun(true);};
+}
+function recordAnswer(r,t,value){
+ r.answers.push({id:r.ids[r.i],seed:r.seed+r.i,value,correct:!!value.trim()&&D.correct(t,value),previouslySeen:seen(t)});
+ expose(t);r.draft='';r.i++;
+}
+function finishRun(interrupted){
+ const r=state.active;
+ if(!r)return;
+ // The same path also handles finishing a saved draft from another run type.
+ if(interrupted&&r.i<21&&r.draft?.trim()){
+  recordAnswer(r,savedTask(r.ids[r.i],r.seed+r.i,r),r.draft);
+ }
+ r.draft='';
+ r.interrupted=interrupted&&r.answers.length<21;
+ while(r.answers.length<21){
+  const i=r.answers.length;
+  r.answers.push({id:r.ids[i],seed:r.seed+i,value:'',correct:false,skipped:true});
+ }
+ r.finished=Date.now();
+ state.runs.push(r);state.runs=state.runs.slice(-200);
+ state.active=null;save();setHash('report');
+}
 // Revisiting the exact task is a correction, not another independent point.
 function reviewHint(t,raw){
  const value=String(raw??'').trim();
@@ -11919,6 +12034,11 @@ function reviewHint(t,raw){
   const i=[...String(t.answer)].findIndex((digit,index)=>value[index]!==digit);
   if(i>=0)return 'Проверь пару №'+(i+1)+'. '+t.steps[i].why;
   return 'Введи ровно четыре цифры без пробелов, в порядке букв.';
+ }
+ if(t.answerKind==='multi'){
+  if(value&&(!/^[1-4]+$/.test(value)||new Set(value).size!==value.length))return 'Запиши номера выбранных утверждений без повторов и пробелов.';
+  const i=t.steps.findIndex((step,index)=>Boolean(step.a)!==value.includes(String(index+1)));
+  if(i>=0)return window.PathTaskHints?.hint(t,i)||t.steps[i].q;
  }
  if(t.id==='practice-grid-cut'){
   const {w,h,a,b}=t.params;
@@ -11971,8 +12091,10 @@ function checkReport(run){
   const task=savedTask(answer.id,answer.seed,run),last=task.steps.at(-1);
   const status=answer.correct?'Верно':diagnostic?(answer.value?'Ошибка':'Пока не знаю'):'Повторить';
   const solution=task.rule||task.answerKind==='solutions'?'Возможны разные ответы; проверяются все условия.':'Ответ: '+M(D.answerText(task))+'.';
+  const explanation=task.answerKind==='match'?task.steps.map((s,i)=>'Пара №'+(i+1)+'. '+M(s.why)).join(' '):
+   task.answerKind==='multi'?task.steps.map((s,i)=>'Утверждение '+(i+1)+'. '+M(s.why)).join(' '):M(last.why);
   return `<li><b>${status} · ${title}</b><p>${M(task.q)}</p>${support(task)}
-   <p>Ваш ответ: ${M(answer.value||'пропуск')}. ${solution} ${task.answerKind==='match'?task.steps.map((s,i)=>'Пара №'+(i+1)+'. '+M(s.why)).join(' '):M(last.why)}</p>
+   <p>Ваш ответ: ${M(answer.value||'пропуск')}. ${solution} ${explanation}</p>
    ${answer.correct||answer.skipped?'':answer.corrected?'Исправлено после работы. ':`<a href="#review=${index+1}">Исправить здесь</a> · `}<a href="#lesson=${answer.id}">Урок</a></li>`;
  }).join('');
  return `<section class="panel"><h2>Последняя ${diagnostic?'диагностика':'пробная работа'}${unchecked?'':': '+correct+'/'+run.ids.length}</h2>${unchecked?`<p>Верно ${correct} из ${checked.length} проверенных. Ещё не проверено: ${unchecked} из ${run.ids.length}.</p>`:''}<p>${run.interrupted?'Завершена досрочно. ':''}${run.assisted?'С обращением к обучению. ':''}${run.answers.some(answer=>answer.previouslySeen)?'Часть условий была показана раньше.':''}</p>${next}<details><summary>Ответы и объяснения</summary><ol>${review}</ol></details></section>`;

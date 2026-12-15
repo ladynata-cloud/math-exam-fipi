@@ -1,6 +1,10 @@
 'use strict';
 const {createHash} = require('node:crypto');
-const rules = require('./fixtures/oge-independent-lessons.json');
+// The recovery fix has its own exact pre-change page and inline script pins.
+const rules = {
+  ...require('./fixtures/oge-independent-lessons.json'),
+  ...require('./fixtures/oge25-exam-recovery.json')
+};
 
 const sha = source => createHash('sha256').update(source).digest('hex');
 
