@@ -11685,7 +11685,9 @@ const M=text=>PathPracticeView.math(text);
 const integer=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<10000&&typeof a.correct==='boolean';
 const runOK=r=>r&&['exam','diagnostic'].includes(r.kind)&&Array.isArray(r.ids)&&r.ids.length===21&&r.ids.every(id=>D.meta.some(l=>l.id===id))&&Array.isArray(r.answers)&&r.answers.length<=21&&r.answers.every(answerOK)&&integer(r.seed)&&integer(r.i,21)&&Number.isFinite(r.start)&&(r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=10000);
-function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst)))&&(!x.active||runOK(x.active));}
+function validLesson(k,l){return D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst));}
+function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>validLesson(k,l))&&
+ (x.page20===undefined||x.lessons.probability&&validLesson("probability",x.page20)&&x.page20.bankVersion===2)&&(!x.active||runOK(x.active));}
 
 function readProgress(raw){const value=JSON.parse(raw);return D.practice?.expandTask21Progress?.(value)??value;}
 function writeProgress(value){return D.practice?.packTask21Progress?.(value)??value;}
@@ -11708,14 +11710,55 @@ function save(){
   if(separatePractice)lastSeparateSave=raw;
  }catch(e){writable=false;notice('Не удалось сохранить работу в браузере. Скачайте отчёт и резервную копию.');}
 }
+function newLesson(seed){
+ return {seed,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]};
+}
 function lesson(id){
- if(state.lessons[id])return state.lessons[id];
- const row=state.lessons[id]={seed:id==='equations'?10:state.serial++,stage:0,step:0,help:false,attempted:false,independent:0,guided:0,note:'',draft:'',checks:[]};
+ const prior=state.lessons[id],query=new URLSearchParams(location.search);
+ const book=id==='probability'&&!separatePractice&&!query.has('learning')&&!query.has('practice')&&
+  window.self===window.top&&(query.get('guide')==='steps'||query.get('book')==='20');
+ if(prior){
+  if(!book)return prior;
+  // Already working on the book pair in the main slot, including pre-update drafts.
+  if(!state.page20&&prior.bankVersion===2&&(prior.seed===4||prior.seed===12))return prior;
+  // Never replace a previous question, its working or the pupil's own notes.
+  if(!state.page20)state.page20={...newLesson(4),bankVersion:2};
+  return state.page20;
+ }
+ const row=state.lessons[id]=newLesson(id==='equations'?10:state.serial++);
  if(id==='practice-graph-match'&&D.graphMatchPractice)row.graphVersion=2;
  if(D.revisedFamily?.(id))row.bankVersion=2;
- // First entry from the probability chapter. Never discard an existing draft.
- if(id==='probability'&&new URLSearchParams(location.search).get('guide')==='steps'&&!separatePractice)row.seed=4;
+ if(book)row.seed=4;
  return row;
+}
+function bookSave(l){
+ if(l!==state.page20)return save;
+ // The switch to independent practice removes guide=steps. Preserve the slot.
+ const url=new URL(location.href);
+ if(url.searchParams.get('book')!=='20'){
+  url.searchParams.set('book','20');
+  history.replaceState(history.state,'',url.href);
+ }
+ let independent=l.independent,guided=l.guided;
+ return ()=>{
+  if(l!==state.page20)return;
+  const prior=state.lessons.probability;
+  prior.independent+=l.independent-independent;
+  prior.guided+=l.guided-guided;
+  independent=l.independent;guided=l.guided;
+  save();
+ };
+}
+function linkPreviousProbability(l){
+ if(l!==state.page20)return;
+ const url=new URL(location.href);
+ url.searchParams.delete('book');url.searchParams.delete('guide');
+ const link=document.createElement('a');
+ link.href=url.href;
+ link.textContent='С. 20 · Вернуться к прежней задаче';
+ link.className='back';
+ const nav=root.querySelector('.journey-lesson-nav');
+ if(nav)nav.append(link);else root.prepend(link);
 }
 function setHash(s){location.hash=s;}
 function feedback(s,bad=false){let f=$('#feedback');if(f){f.innerHTML=M(s);f.className='feedback '+(bad?'bad':'good');}}
@@ -11804,7 +11847,7 @@ function showLesson(id){const meta=D.meta.find(m=>m.id===id);if(!meta)return map
   root.innerHTML='<p>Чтобы открыть сохранённый пример с теми же числами, обнови страницу.</p><a href="#map">Все задания</a>';
   return;
  }
- const t=personalTask(id,l),guide=PathPracticeView.study?.(t);if(l.step>t.steps.length)l.step=0;document.title=meta.title+(meta.grade7?' · 7 класс':' · ЕГЭ база');if(!meta.grade7&&!meta.pre7&&window.PathTaskFirst){PathTaskFirst.mount(root,{meta,task:t,lesson:l,save,seen,expose,fresh,setHash,equationPracticeLinks,fractionPracticeLink,learningCycle:true,journey:window.EgeBazaExamMap?{line:EgeBazaExamMap.forLesson(id),next:EgeBazaExamMap.nextLesson(id)}:window.EgeBazaJourney?{line:EgeBazaJourney.lineForLesson(id),next:EgeBazaJourney.nextLesson(id)}:null});if(separatePractice)keepSeparateLessonLinks();return;}if(PathPracticeView.photoProof?.supports(t)){showPhotoProof(id,t,l);return;}const source=meta.grade7?'<p class="source">Авторская практика для 7 класса: свои условия, пошаговый разбор и новые варианты. <a href="../../grade7/">Вернуться к курсу</a>.</p>':`<p class="source">Связь: базовый ЕГЭ, позиция ${meta.pos}. Задача авторская. <a href="../sources/index.html#p${meta.pos}">Что сверено с ФИПИ</a>.</p>`;
+ const t=personalTask(id,l),guide=PathPracticeView.study?.(t);if(l.step>t.steps.length)l.step=0;document.title=meta.title+(meta.grade7?' · 7 класс':' · ЕГЭ база');if(!meta.grade7&&!meta.pre7&&window.PathTaskFirst){PathTaskFirst.mount(root,{meta,task:t,lesson:l,save:bookSave(l),seen,expose,fresh,setHash,equationPracticeLinks,fractionPracticeLink,learningCycle:true,journey:window.EgeBazaExamMap?{line:EgeBazaExamMap.forLesson(id),next:EgeBazaExamMap.nextLesson(id)}:window.EgeBazaJourney?{line:EgeBazaJourney.lineForLesson(id),next:EgeBazaJourney.nextLesson(id)}:null});linkPreviousProbability(l);if(separatePractice)keepSeparateLessonLinks();return;}if(PathPracticeView.photoProof?.supports(t)){showPhotoProof(id,t,l);return;}const source=meta.grade7?'<p class="source">Авторская практика для 7 класса: свои условия, пошаговый разбор и новые варианты. <a href="../../grade7/">Вернуться к курсу</a>.</p>':`<p class="source">Связь: базовый ЕГЭ, позиция ${meta.pos}. Задача авторская. <a href="../sources/index.html#p${meta.pos}">Что сверено с ФИПИ</a>.</p>`;
 root.innerHTML=`<a href="${meta.grade7?'#grade7':'#map'}">← Все темы</a><p class="eyebrow">${meta.pre7?'Основы до 7 класса':meta.grade7?'7 класс · '+grade7Subjects[meta.subject]:'Задание '+meta.pos}</p><h1>${E(meta.title)}</h1><label>${meta.grade7?'Тема для тренировки':'Тип задачи в этой позиции'} <select id="typeSelect">${D.meta.filter(m=>meta.grade7?m.grade7&&!!m.pre7===!!meta.pre7&&m.subject===meta.subject:m.pos===meta.pos).map(m=>`<option value="${m.id}" ${m.id===id?'selected':''}>${E(m.title)}</option>`).join('')}</select></label><nav class="stage-nav" aria-label="Шаги урока">${(meta.geometryRebuild?['Главная идея','Мастерская','По шагам','Мой ответ','Объясняю']:stageLabels).map((s,i)=>`<button data-stage="${i}" ${i===l.stage?'aria-current="step"':''}>${i+1}. ${s}</button>`).join('')}</nav>${meta.geometryRebuild&&[2,3].includes(l.stage)?'<aside class="geometry-entry" aria-label="Как пройти задание"><strong>Одна задача — маленькая миссия</strong><p>Впервые здесь? Найди элементы на рисунке и собери рассуждение. Ошибки можно исправлять, подсказки — брать без штрафа.</p><button type="button" class="primary" data-geometry-explore>Сначала в мастерскую</button></aside>':''}<div id="lesson"></div>${equationPracticeLinks(id)}${fractionPracticeLink(id)}${id==='motion'?'<p class="callout">Ещё один вид текстовых задач: <a href="../work-rate/index.html">землекопы и совместная работа без уравнений</a>.</p>':''}${source}`;
 if(guide){
  const head=document.querySelector('header'),nav=head.querySelector('nav');
