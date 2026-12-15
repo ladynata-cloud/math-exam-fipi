@@ -277,6 +277,28 @@
   .md-desk .md-footer{padding-right:32px}
 }
 @media print{.md-desk,.md-feature,.md-display .md-back{display:none!important}}
+
+.md-desk .md-pick {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
+.md-desk .md-pick select{font:inherit;line-height:1.25;color:#164a48;border:1px solid #749d93;min-height:44px;max-width:100%;padding:6px 12px;border-radius:9px;background:white}
+.md-desk .md-pick select:focus-visible{outline:3px solid #a95225;outline-offset:3px}
+.md-desk .md-edit{border-top:1px solid #b4d3ca;border-bottom:1px solid #b4d3ca;margin:8px 0 16px}
+.md-desk .md-edit button{margin:0 0 12px}
+.md-desk .md-edit label{display:block}
+
+@media(min-width:1081px) {
+  .md-desk,.md-desk .md-studio,#teacher-sets,#teacher-start {scroll-margin-top:118px}
+}
+
+.workshop-school .md-head{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:10px}
+.workshop-school .md-head .work-label{margin:0}
+.md-desk .md-code-link span,.md-desk .md-tag span{white-space:nowrap;flex:none}
+@media(max-width:420px) {
+  .workshop-school .md-feature span{letter-spacing:.045em;font-size:.74rem}
+  .workshop-school .md-feature a{padding-inline:6px}
+  .md-desk .md-entry .md-code-link{letter-spacing:-.015em}
+  .workshop-school .md-desk .md-tag{font-size:.96rem}
+  .md-desk textarea#md-hint{min-height:132px}
+}
 .minute-school,.minute-school *{box-sizing:border-box}
 .minute-school{font:1.15rem/1.5 system-ui,sans-serif;color:#16353e;background:white;max-width:38rem;min-width:0;margin:auto;overflow-wrap:anywhere}
 .minute-school [hidden]{display:none!important}

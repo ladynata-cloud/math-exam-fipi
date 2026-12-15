@@ -41,10 +41,35 @@ function checkDiscovery(api) {
     ['как помочь ученику при делении','desk-delenie'],['ученик пропускает ноль в частном','desk-delenie'],
     ['мини-урок про линейные уравнения','desk-uravneniya'],
     ['показать классу угол между сторонами','desk-treugolniki'],
-    ['дать работу классу','teacher-materials']
+    ['дать работу классу','teacher-materials'],
+    ['я ученица путаю скидку и цену','percent-discount'],
+    ['я — ученик, я путаю скидку и цену','percent-discount'],
+    ['я ученица 6 класса путаю дроби','ordinary-topic'],
+    ['показать классу первый признак подобия треугольников','similarity'],
+    ['первый признак подобия','similarity'],
+    ['пятиминутка на деление десятичных дробей','decimal-divide'],
+    ['пятиминутка по делению с остатком','division-remainder'],
+    ['ученик ошибся в делении дробей','ordinary-topic'],
+    ['пятиминутка про сложные проценты','ege-profile-finance'],
+    ['как создать тренажёр на десятичные дроби','web-first'],
+    ['моя ученица путает дроби','desk-drobi'],
+    ['мини-урок про системы линейных уравнений','linear-systems']
   ]) first(query,goal);
   for (const text of ['я ученик путаю скидку и цену','ошибся в делении','десятичные дроби','дайте мне урок по квадратным уравнениям']) {
     check(!turn(text).links[0]?.url.includes('/pedagogam/#materialy'),text);
+  }
+  for(const q of ['Я учитель. Что здесь есть для меня?', 'чем может быть полезен сайт учителю','что на сайте для преподавателя','помощь учителю'])first(q,'teachers');
+  first('я ищу готовые тренажёры для учителя','web-samples');
+  first('хочу научиться создавать свои задания','desk-code');
+  for (const path of ['/pedagogam/','/pedagogam/deepseek/']) {
+    const welcome=api.welcome(path);
+    check(welcome.links.some(row=>row.url===lessons.get('desk-code')),'editor in teacher welcome');
+    check(welcome.actions.length===3,'three teacher routes');
+    for(const [n,key] of ['teacher-materials','board','desk-code'].entries()) {
+      const answer=turn(welcome.actions[n].text,path);
+      check(answer.links[0]?.url===lessons.get(key),'teacher welcome '+key);
+    }
+    check(turn('Чем мне поможет этот сайт?',path).links[0]?.url===lessons.get('teacher-materials'),'how can this site help a teacher');
   }
   const paths = ['/', '/trainers/', '/foundations/', '/geometry-course/', '/ege-baza/', '/ege-profil/',
     '/oge/', '/school/peterson6/', '/trainers/oge-course/'];

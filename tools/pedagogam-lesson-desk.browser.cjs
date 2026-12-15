@@ -45,34 +45,40 @@ module.exports=async function verifyDesk(browser,out,packs) {
         await tab.evaluate(()=>document.fonts.ready);
         await fits(tab);
         await tab.screenshot({path:path.join(out,tag+'-'+width+'.png'),animations:'disabled'});
-    // Visual review of this synthetic run, outside of the live website.
-    if ((width===1280 && ['atelier','desk','deskletter','projection'].includes(tag)) ||
-        width===320 && ['atelier','desk','myhint','projection'].includes(tag)) {
-      const jpeg=await tab.screenshot({type:'jpeg',quality:57,animations:'disabled'});
-      const resized=await tab.evaluate(async (encoded)=>{
-        const pic=new Image();
-        pic.src='data:image/jpeg;base64,'+encoded;
-        await pic.decode();
-        const c=document.createElement('canvas');
-        c.width=Math.min(790,pic.naturalWidth);
-        c.height=Math.floor(pic.naturalHeight*c.width/pic.naturalWidth);
-        c.getContext('2d').drawImage(pic,0,0,c.width,c.height);
-        return c.toDataURL('image/jpeg',0.6).split(',')[1];
-      },jpeg.toString('base64'));
-      for (let i=0;i<resized.length;i+=3200) console.log('MXMAT-'+tag+'-'+width+' '+resized.slice(i,i+3200));
-    }
+
       };
       try {
         await tab.goto(base);
         await at('.md-feature a').first().waitFor();
         assert.equal(await at('.work-map a').count(),4);
         await view('atelier');
+        const launcher=at('.md-head .launcher');
+        assert.equal(await launcher.evaluate(el=>getComputedStyle(el).position),'static');
+        await launcher.click();
+        await at('#maxexam-public-assistant .panel a[href="/pedagogam/#materialy-webcoding"]').first().waitFor();
+        await tab.keyboard.press('Escape');
+        assert.equal(await launcher.getAttribute('aria-expanded'),'false');
         await at('.md-feature a[href="#materialy-webcoding"]').click();
         await tab.waitForURL(base+'#materialy-webcoding');
         assert.ok(await at('.md-studio').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
         await view('myhint');
+        await desk('choose').selectOption('treugolniki');
+        assert.ok((await desk('question').innerText()).includes('KLM'));
+        await at('#md-hint').fill('Вопрос об угле');
+        await desk('choose').selectOption('procenty');
+        assert.ok((await at('#md-hint').inputValue()).includes('600'));
+        await desk('choose').selectOption('treugolniki');
+        assert.equal(await at('#md-hint').inputValue(),'Вопрос об угле');
+        await desk('choose').selectOption('procenty');
         await at('.work-map a[href="#materialy"]').click();
         await tab.waitForURL(base+'#materialy');
+        await tab.reload();
+        await at('.md-code-link').waitFor();
+        await tab.waitForFunction(()=>{
+          const link=document.querySelector('.md-code-link').getBoundingClientRect();
+          const header=document.querySelector('header.site-header').getBoundingClientRect();
+          return link.top>=header.bottom-1 && link.bottom<=innerHeight;
+        });
         await view('desk');
         assert.equal(await at('#materialy article').count(),5);
         assert.equal(await at('.md-studio a[href$="#start-a"]').count(),1);
@@ -124,6 +130,17 @@ module.exports=async function verifyDesk(browser,out,packs) {
             const file=path.join(out,download.suggestedFilename());
             await download.saveAs(file);
             const html=fs.readFileSync(file,'utf8');
+            await at('.md-edit summary').click();
+            const [source]=await Promise.all([tab.waitForEvent('download'),desk('source').click()]);
+            assert.equal(source.suggestedFilename(),'mathexam-'+key+'.txt');
+            assert.deepEqual(fs.readFileSync(await source.path()),fs.readFileSync(file));
+            await desk('promptCopy').click();
+            await tab.waitForFunction(()=>document.querySelector('[data-md="promptNote"]').textContent.includes('скопирован'));
+            const prompt=await tab.evaluate(()=>navigator.clipboard.readText());
+            assert.equal(prompt,await at('#md-prompt').inputValue());
+            assert.ok(prompt.includes('Измени только вторую.')&&prompt.includes(await selected.innerText()));
+            assert.ok(!prompt.includes(literal));
+            await at('.md-edit summary').click();
             assert.ok(!/otvety|#answers|md-letter|<iframe|https?:\/\/mathexam/.test(html));
             await local.goto(pathToFileURL(file).href);
             await fits(local);
