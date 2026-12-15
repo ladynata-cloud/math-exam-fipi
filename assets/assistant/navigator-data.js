@@ -305,6 +305,26 @@
     ['atanasyan-textbook', 'Атанасян 7–9: занятия по учебнику', '/geometry-course/textbook/', 'Учебники', ['атанасян', 'учебник']],
     ['ichenskaya', 'Иченская: самостоятельные и контрольные работы 7 класса', '/geometry-course/ichenskaya-7-works/', 'Учебники', ['иченская', 'геометрия 7', 'самостоятельные', 'контрольные']],
     ['stereo-textbook', 'Атанасян 10–11: занятия по учебнику', '/stereo-course/textbook/', 'Учебники', ['атанасян 10', 'атанасян 11', 'учебник', 'стереометрия']],
+    ['atana-plane-651', 'Атанасян · 8 класс, №651', '/geometry-course/textbook/#atanasyan-7-9-main-651-part-1', 'Геометрия', ['атанасян №651']],
+    ['atana-plane-659', 'Атанасян · 8 класс, №659', '/geometry-course/textbook/#atanasyan-7-9-main-659-part-1', 'Геометрия', ['атанасян №659']],
+    ['atana-plane-659-2', 'Атанасян · 8 класс, №659 б', '/geometry-course/textbook/#atanasyan-7-9-main-659-part-2', 'Геометрия', ['атанасян №659 б']],
+    ['atana-plane-659-3', 'Атанасян · 8 класс, №659 в', '/geometry-course/textbook/#atanasyan-7-9-main-659-part-3', 'Геометрия', ['атанасян №659 в']],
+    ['atana-plane-846', 'Атанасян · 8 класс, №846', '/geometry-course/textbook/#atanasyan-7-9-main-846-part-1', 'Геометрия', ['атанасян №846']],
+    ['atana-plane-847', 'Атанасян · 8 класс, №847', '/geometry-course/textbook/#atanasyan-7-9-main-847-part-1', 'Геометрия', ['атанасян №847']],
+    ['atana-plane-862', 'Атанасян · 8 класс, №862', '/geometry-course/textbook/#atanasyan-7-9-main-862-part-1', 'Геометрия', ['атанасян №862']],
+    ['atana-plane-864', 'Атанасян · 8 класс, №864', '/geometry-course/textbook/#atanasyan-7-9-main-864-part-1', 'Геометрия', ['атанасян №864']],
+    ['plane-school', 'Планиметрия по учебникам · 7–9 классы', '/geometry-course/#planimetry', 'Геометрия', ['планиметрия']],
+    ['plane-proof', 'Подобие и площади · доказательство в трапеции', '/geometry-course/#podobie', 'Геометрия', ['как доказать подобие', 'отношение площадей']],
+    ['plane-circle', 'Вписанные углы и подобие · пересечение хорд', '/geometry-course/#podobie-krug', 'Геометрия', ['хорды', 'пересечение хорд']],
+    ['plane-merzlyak', 'Мерзляк · первый признак подобия', '/geometry-merzlyak/atlas/merzlyak-base-8-13.html', 'Геометрия', ['мерзляк подобие']],
+    ['plane-pogorelov', 'Погорелов · подобие треугольников', '/geometry-pogorelov/atlas/pogorelov-base-9-103.html', 'Геометрия', ['погорелов подобие']],
+    ['plane-oge', 'Планиметрия ОГЭ · №15–19 и 23–25', '/topics/oge-geometriya/#planimetry', 'ОГЭ', ['планиметрия огэ']],
+    ['plane-profile-proof', 'Профильный ЕГЭ 2027 · №17 с доказательством', '/ege-profil/part-two/index.html#fipi/2027/17', 'ЕГЭ', ['планиметрия вторая часть']],
+    ['plane-grid', 'Базовый ЕГЭ · №9 на клетчатой бумаге', '/ege-baza/path/index.html#lesson=grid', 'ЕГЭ', ['площадь по клеткам']],
+    ['plane-practical', 'Базовый ЕГЭ · №10 план и масштаб', '/ege-baza/path/index.html#lesson=practical', 'ЕГЭ', ['масштаб']],
+    ['plane-triangle', 'Базовый ЕГЭ · №12 треугольники', '/ege-baza/path/index.html#lesson=triangle', 'ЕГЭ', ['планиметрия база']],
+    ['plane-ratio', 'Базовый ЕГЭ · №12 синус и косинус угла', '/ege-baza/path/index.html#lesson=practice-right-ratio', 'ЕГЭ', ['катет и гипотенуза']],
+    ['plane-quad', 'Базовый ЕГЭ · №12 четырёхугольники', '/ege-baza/path/index.html#lesson=quadrilateral', 'ЕГЭ', ['трапеция']],
     ['similarity', 'Признаки подобия треугольников', '/geometry-course/atlas/similarity-signs.html', 'Геометрия', ['подобие треугольников']],
     ['pythagoras', 'Теорема Пифагора', '/geometry-course/atlas/pythagoras.html', 'Геометрия', ['теорема пифагора', 'катет', 'гипотенуза']],
     // BEGIN public lesson index
@@ -1154,6 +1174,29 @@
     // an exam is handled below, even on an exam landing page.
     if (!oge && !ege && !numbers.length && studyDestination(text, state, classNumber(text))) return null;
     if (!/информатик/.test(text) && numbers.length <= 1) {
+      if (!oge && !/2026|стереометр|пробник|полный вариант|критери|справоч|прогресс|результат|лаборатор|достижени|тренажер по стерео|атанасян|погорелов|мерзляк/.test(text)) {
+        var planeLevel = examLevel || (ege && !/профил|баз/.test(text) ? context : '');
+        if (planeLevel==='ege-profile' && number===1 && /планиметр|подоби|треугол|площад|геометр/.test(text))
+          return curated('topic','Начните с условия №1. Если после ответа трудно обосновать ход, разберите задачу с двумя треугольниками.', ['ege-profile-planimetry-start','plane-proof'],state);
+        if (planeLevel==='ege-profile' &&
+            (number===17 || (number===null && /планиметр|подоби|подобн.+треугол/.test(text) && /доказ|втор[а-я]* част/.test(text))))
+          return curated('topic','В №17 профильного ЕГЭ сначала обоснуйте геометрический факт, затем переходите к расчёту. Для разминки есть задача на подобие.', ['plane-profile-proof','plane-proof'],state);
+        if (planeLevel==='ege-profile' && number===null && /планиметр/.test(text))
+          return curated('topic','Выберите короткую задачу №1 или развёрнутое решение №17. В обоих случаях начните с данных чертежа.', ['ege-profile-planimetry-start','plane-profile-proof','plane-proof'],state);
+        var angleRatio = /синус|косинус|катет.*гипотенуз|гипотенуз.*катет/.test(text);
+        var shapeQuery = /планиметр|по клетк|клетчат|трапец|масштаб|треугол|параллелограмм|четырехугол/.test(text);
+        var ratioQuery = angleRatio && (/угл|катет|гипотенуз/.test(text) || /^(?:(?:егэ|базовый|база) )*(?:ко)?синус$/.test(text));
+        if (planeLevel==='ege-base' && ([9,10,12].includes(number) || number===null && (shapeQuery || ratioQuery))) {
+          var baseTopics = number===9 ? ['plane-grid'] : number===10 ? ['plane-practical']
+            : angleRatio ? ['plane-ratio','plane-triangle']
+            : number===12 ? (/трапец|четырехугол|параллелограмм/.test(text) ? ['plane-quad','plane-triangle'] : ['plane-triangle','plane-quad'])
+            : /масштаб/.test(text) ? ['plane-practical','plane-grid']
+            : /трапец|четырехугол|параллелограмм/.test(text) ? ['plane-quad','plane-triangle']
+            : /треугол/.test(text) && !/клет/.test(text) ? ['plane-triangle','plane-quad']
+            : ['plane-grid','plane-practical','plane-triangle'];
+          return curated('topic','В базовом ЕГЭ на плоскости встречаются задачи по клеткам, на масштаб и на свойства фигур. Откройте нужное условие.',baseTopics,state);
+        }
+      }
       if (oge && (number === null || number === 4 || number === 21) && (wantsPercent(text) || /пропорц/.test(text))) {
         return curated('topic', 'В разделе ОГЭ можно повторить смысл 1% и вернуться к заданию. Для таблиц и задач на смеси есть отдельные тренажёры.',
           number === 21 || /смес|раствор/.test(text) ? ['oge-21','percent-oge-course','percent-guided'] : ['percent-oge-course','percent-oge','percent-intro'], state);
@@ -1494,6 +1537,43 @@
       return done(result('clarify', 'Нужна подготовка к ОГЭ или ЕГЭ по информатике?', ['oge-informatics', 'informatics-graphs', 'informatics-logic'], state,
         [choice('ОГЭ по информатике'), choice('ЕГЭ по информатике')]));
     }
+    var bookNumber = number;
+    if (!numbers.length && /атанасян/.test(text)) {
+      var atlasExercise = text.match(/(?:^|[^\d])(651|659|846|847|862|864)(?!\d)/g);
+      if (atlasExercise?.length===1) bookNumber=Number(atlasExercise[0].replace(/\D/g,''));
+    }
+    if (!oge && !ege && /атанасян/.test(text) && (grade===null || grade===8) && !/стереометр/.test(text) &&
+        bookNumber!==null && [651,659,846,847,862,864].includes(bookNumber)) {
+      var part = bookNumber===659 && text.match(/659[\s.,:–-]*(?:(?:пункт|часть|п\.)\s*)?\(?([бв])(?=\s*(?:[).,?!]|$)|\s+(?:част|атанасян|пожалуйста))/);
+      var suffix = part ? (part[1]==='б'?'-2':'-3') : '';
+      return done(result('textbook','Откройте задание по Атанасяну для 8 класса. Если в нём несколько частей, их можно сменить прямо в задаче.',
+        ['atana-plane-'+bookNumber+suffix,'atanasyan-textbook'],state));
+    }
+    // A class selects the volume. Digits inside §103 or №110 do not select grades 10–11.
+    var upperPogorelov = /погорелов/.test(text) && (grade===10 || grade===11 || /стереометр/.test(text) ||
+      (grade===null && /погорелов[а-я]*\s*[,·:-]?\s*(?:10|11)(?!\d)|(?:^|[^\d])10\s*[-–—]\s*11(?!\d)/.test(text)));
+    if (!upperPogorelov && /погорелов/.test(text) && !ege && !oge && (grade===null || grade===9) &&
+        /(?:§|пункт[ае]?|параграф[ае]?|п\.)\s*103(?!\d)/.test(text))
+      return done(result('textbook','В пункте 103 Погорелова разбирается доказательство подобия.',['plane-pogorelov','pogorelov'],state));
+    // Keep the exam, edition and specific number ahead of broad shape words.
+    var similar = /подоби[еяюим]|подобн[а-я]*.{0,18}треугол|треугол.{0,18}подобн/.test(text) && !/подобн[а-я]* (?:задач|пример|задани|слагаем)/.test(text);
+    var plane = /планиметр/.test(text);
+    var areaProof = similar && /площад|доказ|трапец|отношен/.test(text);
+    if (!/2026|стереометр|алгебр|(?:(?:пробн|полн)[а-я]* (?:экзамен|вариант))|пробник|критери|кабинет|видеоурок/.test(text)) {
+      if (number===null && oge && (plane || similar))
+        return done(result('oge-geometry','В первой части выберите фигуру, во второй — вычисление, доказательство или сложную задачу. Для подобия есть отдельная практика.',areaProof?['plane-proof','oge-24','plane-oge']:['plane-oge','oge-24','plane-proof'],state));
+      if (!upperPogorelov && !ege && !oge && number===null && (grade===null || [7,8,9].includes(grade))) {
+        if (similar && /мерзляк|погорелов/.test(text)) {
+          var pog = /погорелов/.test(text);
+          return done(result('textbook',pog?'У Погорелова доказательство подобия изучается в 9 классе.':'У Мерзляка первый признак подобия разбирается в 8 классе.',
+            [pog?'plane-pogorelov':'plane-merzlyak',pog?'pogorelov':'merzlyak'],state));
+        }
+        if (areaProof || similar && /хорд/.test(text))
+          return done(result('geometry','Запишите пары равных углов и объясните их равенство. Затем проверьте, как связаны отношения длин и площадей.',[/хорд|окруж/.test(text)?'plane-circle':'plane-proof','similarity','plane-school'],state));
+        if (plane && !/мерзляк|погорелов|атанасян/.test(text))
+          return done(result('geometry','Выберите учебник и нужный шаг. Для самостоятельной практики есть три задачи на разных чертежах.',['plane-school','merzlyak','pogorelov'],state));
+      }
+    }
     if (!oge && !ege && !numbers.length) {
       var study = studyDestination(text, state, grade);
       if (study) return done(study);
@@ -1510,7 +1590,7 @@
       if (/десятич|запят/.test(text)) return done(decimals(text, state));
       return done(result('textbook', 'В курсе Дорофеева и Петерсона для 6 класса доступны темы первой части и отдельные вычислительные тренировки. Для совместных действий с обыкновенными и десятичными дробями есть отдельная тема. Номер упражнения можно искать внутри курса; разборы подготовлены для выбранных номеров.', ['peterson6', 'peterson-skills', 'peterson-fractions'], state));
     }
-    if (/погорелов/.test(text) && /10|11|стереометр/.test(text)) return done(result('textbook', 'Выберите параграф и номер из учебника Погорелова для 10–11 классов.', ['pogorelov-upper'], state));
+    if (upperPogorelov) return done(result('textbook', 'Выберите параграф и номер из учебника Погорелова для 10–11 классов.', ['pogorelov-upper'], state));
     if (/погорелов/.test(text)) return done(result('textbook', 'Откройте курс Погорелова и выберите тему или раздел по учебнику.', ['pogorelov'], state));
     if (/мерзляк/.test(text)) {
       if (/алгебр/.test(text) || grade !== null && ![7, 8, 9, 10].includes(grade)) return done(result('textbook', 'Для этого класса или предмета выберите материал в каталоге. Здесь не заявлен подходящий отдельный курс Мерзляка.', ['courses', 'school'], state));
@@ -1598,7 +1678,16 @@
         : !wantsProfile && !wantsBase ? context : '';
       if (level === 'ege-profile') return done(result('ege', 'В профильном ЕГЭ можно выбрать номер задания в карте курса. Для планиметрии, векторов и стереометрии есть отдельные входы.', number === 1 ? ['ege-planimetry', 'ege-profile'] : number === 2 ? ['ege-vectors', 'ege-profile'] : number === 3 ? ['ege-stereo', 'ege-profile'] : ['ege-profile', 'ege-planimetry', 'ege-stereo'], state));
       if (level === 'ege-base') return done(result('ege', 'Откройте маршрут базового ЕГЭ и выберите нужную тему или номер. Для процентов и совместной работы есть отдельные занятия.', ['ege-base', 'base-percent', 'work-rate'], state));
-      var levelSuffix = number === null ? '' : ': задание ' + number;
+      // Preserve only a reviewed topic label, never the pupil's raw message.
+      var shape = /доказ|втор[а-я]* част/.test(text) ? ' доказательство'
+        : /синус|косинус|катет.*гипотенуз|гипотенуз.*катет/.test(text) ? ' синус и косинус'
+        : /масштаб/.test(text) ? ' масштаб'
+        : /клетк|клетчат/.test(text) ? ' по клеткам'
+        : /трапец|четырехугол|параллелограмм/.test(text) ? ' четырёхугольник'
+        : /треугол/.test(text) ? ' треугольник' : '';
+      var planeClarification = plane || number===null && (/масштаб|катет.*гипотенуз|гипотенуз.*катет|(?:ко)?синус.{0,15}угл/.test(text)
+        || /^(?:егэ (?:ко)?синус|(?:ко)?синус егэ)$/.test(text));
+      var levelSuffix = (planeClarification ? ' планиметрия'+shape : '') + (number === null ? '' : ': задание ' + number);
       return done(result('clarify', 'Нужен базовый или профильный ЕГЭ по математике?', ['ege-base', 'ege-profile'], state,
         [choice('ЕГЭ база', 'ЕГЭ база' + levelSuffix), choice('ЕГЭ профиль', 'ЕГЭ профиль' + levelSuffix)]));
     }

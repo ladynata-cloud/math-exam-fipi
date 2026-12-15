@@ -5,7 +5,11 @@ function drawing(x){if(!plain(x)||!Array.isArray(x.points)||!Array.isArray(x.obj
  const pc=['id','kind','x','y','a','b','c','k','t','o1','o2','branch','draggable','added'],oc=['id','type','extent','a','b','added','construction'];return {points:x.points.map(p=>Object.fromEntries(pc.filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))),objects:x.objects.map(o=>Object.fromEntries(oc.filter(k=>o[k]!==undefined).map(k=>[k,o[k]])))};}
 function model(x){if(!plain(x)||!['box','pyramid','tetrahedron','octahedron','prism','frustum','cylinder','cone','cone-frustum','sphere'].includes(x.kind))return null;const out={kind:x.kind};for(const [k,lo,hi,d] of [['a',1,6,4],['b',.5,6,3],['h',1,6,4],['level',-.2,1.2,.5],['tilt',0,90,0],['turn',0,360,0]])out[k]=finite(x[k])?Math.max(lo,Math.min(hi,x[k])):d;out.points=Array.isArray(x.points)?x.points.slice(0,30).filter(p=>plain(p)&&/^[A-Z][0-9]*$/.test(p.id)&&['edge','foot'].includes(p.kind)).map(p=>p.kind==='edge'?{id:p.id,kind:p.kind,edge:num(p.edge,2000),t:finite(p.t)?Math.max(0,Math.min(1,p.t)):.5}:{id:p.id,kind:p.kind,source:str(p.source,10)}):[];out.lines=Array.isArray(x.lines)?x.lines.slice(0,100).filter(p=>plain(p)).map(p=>({a:str(p.a,10),b:str(p.b,10)})):[];out.planeMode=x.planeMode==='points'?'points':'slider';out.planeIds=Array.isArray(x.planeIds)?x.planeIds.slice(0,3).map(v=>str(v,10)):[];return out;}
 const revisedLessons=new Set(['7-16','7-20','7-39','8-61','8-62','8-67','8-80','8-98','9-112','9-127','9-131'].map(suffix=>'pogorelov-base-'+suffix));
-function cleanOriginal(x){if(!plain(x))return null;return {model:model(x.model),updated:num(x.updated,9e15),stage:num(x.stage,5),seed:num(x.seed,1e8),taskStep:num(x.taskStep,20),draft:str(x.draft,300),seenTasks:Array.isArray(x.seenTasks)?[...new Set(x.seenTasks.filter(k=>typeof k==='string'&&k.length>0&&k.length<=1000))].slice(-2048):[],currentTaskKey:str(x.currentTaskKey,1000),repeatedTask:!!x.repeatedTask,diagnosis:str(x.diagnosis,5000),written:str(x.written,20000),observation:str(x.observation,5000),proofDone:Array.isArray(x.proofDone)?x.proofDone.filter(s=>typeof s==='string'&&/^s\d+$/.test(s)).slice(0,20):[],moved:!!x.moved,construction:!!x.construction,guided:!!x.guided,proof:!!x.proof,complete:!!x.complete,independent:num(x.independent,1e6),attempts:num(x.attempts,1e6),hints:num(x.hints,1e6),assisted:!!x.assisted,checked:!!x.checked,drawing:drawing(x.drawing),events:Array.isArray(x.events)?x.events.slice(-300).filter(e=>plain(e)&&typeof e.type==='string').map(e=>({type:str(e.type,40),time:num(e.time,9e15)})):[]};}
+const indices=x=>Array.isArray(x)?[...new Set(x.filter(i=>Number.isInteger(i)&&i>=0&&i<20))]:[];
+const outcome=x=>['first','corrected','helped','repeated','legacy'].includes(x)?x:'';
+function support(x){return {solvedDraft:str(x.solvedDraft,300),guidedDraft:typeof x.guidedDraft==='string'?str(x.guidedDraft,300):x.stage===3?str(x.draft,300):'',helpRevealed:num(x.helpRevealed,20),helpExplained:indices(x.helpExplained),fullSolution:!!x.fullSolution,guidedHintSteps:indices(x.guidedHintSteps),mistakes:num(x.mistakes,1e6),lastCheck:['wrong','correct'].includes(x.lastCheck)?x.lastCheck:'',lastCheckMode:['guided','independent'].includes(x.lastCheckMode)?x.lastCheckMode:x.lastCheck?(x.stage===3?'guided':'independent'):'',lastWrong:str(x.lastWrong,300),errorAdvice:str(x.errorAdvice,3000),errorAdviceCode:str(x.errorAdviceCode,80),errorAdviceAnswer:str(x.errorAdviceAnswer,300),guidedErrorStep:num(x.guidedErrorStep,20)};}
+function attempt(x){return {taskKey:str(x.taskKey,1000),seed:num(x.seed,1e8),question:str(x.question,2000),draft:str(x.draft,300),result:outcome(x.result),assisted:!!(x.assisted||num(x.helpRevealed,20)||indices(x.helpExplained).length||x.fullSolution||indices(x.guidedHintSteps).length||str(x.errorAdvice,3000)),tries:num(x.tries,1e6),taskStep:num(x.taskStep,20),time:num(x.time,9e15),...support(x)};}
+function cleanOriginal(x){if(!plain(x))return null;return {...support(x),practiceEdition:x.practiceEdition===2?2:0,noFreshTask:!!x.noFreshTask,recentAttempts:Array.isArray(x.recentAttempts)?x.recentAttempts.filter(plain).slice(-20).map(attempt):[],attemptSchema:x.attemptSchema===2?2:0,tries:num(x.tries,1e6),solved:!!x.solved,result:outcome(x.result),selfCorrected:num(x.selfCorrected,1e6),assistedSolved:num(x.assistedSolved,1e6),model:model(x.model),updated:num(x.updated,9e15),stage:num(x.stage,5),seed:num(x.seed,1e8),taskStep:num(x.taskStep,20),draft:x.stage===3&&typeof x.guidedDraft!=='string'?'':str(x.draft,300),seenTasks:Array.isArray(x.seenTasks)?[...new Set(x.seenTasks.filter(k=>typeof k==='string'&&k.length>0&&k.length<=1000))].slice(-2048):[],currentTaskKey:str(x.currentTaskKey,1000),repeatedTask:!!x.repeatedTask,diagnosis:str(x.diagnosis,5000),written:str(x.written,20000),observation:str(x.observation,5000),proofDone:Array.isArray(x.proofDone)?x.proofDone.filter(s=>typeof s==='string'&&/^s\d+$/.test(s)).slice(0,20):[],moved:!!x.moved,construction:!!x.construction,guided:!!x.guided,proof:!!x.proof,complete:!!x.complete,independent:num(x.independent,1e6),attempts:num(x.attempts,1e6),hints:num(x.hints,1e6),assisted:!!(x.assisted||num(x.helpRevealed,20)||indices(x.helpExplained).length||x.fullSolution||indices(x.guidedHintSteps).length||str(x.errorAdvice,3000)),checked:!!x.checked,drawing:drawing(x.drawing),events:Array.isArray(x.events)?x.events.slice(-300).filter(e=>plain(e)&&typeof e.type==='string').map(e=>({type:str(e.type,40),time:num(e.time,9e15)})):[]};}
 // A previous task can have the same step IDs and a completely different question.
 function clean(x){
  const entry=cleanOriginal(x);
@@ -136,5 +140,38 @@ function open(allowed,onError) {
  };
 }
 function download(data,name){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-const api={open,clean,validate,drawing,download,KEY};root.GeoStore=api;if(typeof module!=='undefined')module.exports=api;
+// Errors and assistance are independent. Legacy checked attempts have no reliable
+// per-attempt outcome; preserve their totals and require a fresh task for new credit.
+function recordAnswer(state,correct){
+ const first=!state.checked,alreadySolved=state.solved;
+ state.checked=true;if(first)state.attempts++;
+ state.tries=(state.tries||0)+1;
+ state.lastCheck=correct?'correct':'wrong';state.lastCheckMode='independent';
+ if(!correct){state.mistakes=(state.mistakes||0)+1;return 'wrong';}
+ if(alreadySolved)return state.result||'legacy';
+ // Retain the successful response even if the pupil later edits this variant.
+ // Already-solved legacy attempts have no known original response to infer.
+ state.solvedDraft=str(state.draft,300);state.solved=true;
+ if(state.repeatedTask)state.result='repeated';
+ else if(state.attemptSchema!==2)state.result='legacy';
+ else if(state.assisted){state.result='helped';state.assistedSolved++;}
+ else if(state.tries===1){state.result='first';state.independent++;}
+ else{state.result='corrected';state.selfCorrected++;}
+ return state.result;
+}
+// A bounded search proves only that this batch contains no unseen condition.
+// Keep the live attempt untouched when that happens, including its assistance.
+function findFreshTask(make,fingerprint,seen,start,limit=1024){
+ const known=new Set(seen);
+ for(let offset=1;offset<=limit;offset++){
+  const seed=(start+offset)%100000001,t=make(seed),key=fingerprint(t);
+  if(!known.has(key))return {seed,task:t,key};
+ }
+ return null;
+}
+function archiveAttempt(state,t,key){
+ if(!(state.draft||state.checked||state.assisted||state.taskStep||state.helpRevealed))return;
+ state.recentAttempts=[...(state.recentAttempts||[]),attempt({...state,taskKey:key,question:t.question,time:Date.now()})].slice(-20);
+}
+const api={open,clean,validate,drawing,download,recordAnswer,findFreshTask,archiveAttempt,KEY};root.GeoStore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

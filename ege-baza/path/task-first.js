@@ -30,11 +30,11 @@ const firstQuestions=Object.freeze({
  "choice": "Что входит в стоимость заказа один раз, сколько бы наборов ни купили?",
  "graphs": "Как по наклону касательной заранее определить знак производной?",
  "logic": "Кто уже входит в группу изучающих алгебру? Какие две части вместе дают всю группу?",
- "grid": "Как достроить фигуру до прямоугольника и какую долю его площади она займёт?",
- "practical": "Сколько метров на местности приходится на сантиметр плана? Сначала переведи обе длины.",
+ "grid": "Как достроить фигуру до прямоугольника по линиям сетки?",
+ "practical": "Как связаны длины на плане и на местности?",
  "box": "Сколько кубиков помещается в одном слое и сколько таких слоёв в коробке?",
  "triangle": "На какие части высота разделит основание равнобедренного треугольника?",
- "quadrilateral": "Что получится, если приставить к трапеции её перевёрнутую копию?",
+ "quadrilateral": "Какая длина лежит посередине между длинами оснований?",
  "circle": "Куда попадёт перпендикуляр из центра к хорде? Отметь радиус и половину хорды.",
  "roundbody": "Чему равна площадь основания цилиндра? Какую часть объёма просят в ответе?",
  "pyramid": "Чему равна площадь квадрата в основании? Сравни пирамиду с призмой такой же высоты.",
@@ -80,7 +80,7 @@ const firstQuestions=Object.freeze({
  "practice-pour": "Что сохраняется при переливании? Во сколько раз изменилась площадь дна?",
  "practice-joined-surface": "Какие грани оказались внутри после соединения тел? Сколько раз их площадь уже посчитана?",
  "practice-faces": "Какие грани после склеивания стали внутренними? Посчитай отдельно оставшиеся грани обоих тел.",
- "practice-right-ratio": "Где гипотенуза и какой катет прилежит к указанному углу?",
+ "practice-right-ratio": "У какой вершины стоит знак прямого угла?",
  "practice-triangle-angle": "Какие углы в треугольнике уже известны? Что осталось до суммы трёх углов?",
  "practice-parallelogram": "К какой стороне проведена высота? Можно ли взять другую сторону с этой же высотой?",
  "practice-diameter-chord": "На какую дугу опирается угол с вершиной C? Какую сторону треугольника можно найти по радиусу?",
@@ -217,8 +217,56 @@ function practiceRows(id){
   const format=formatOverride||(choices?'Выбери вариант ответа.':item.id==='round'?'Введи целое число упаковок.':item.answerKind==='match'?'Введи соответствующие цифры подряд, без пробелов.':item.answerKind==='multi'?'Введи номера подходящих утверждений подряд, без пробелов.':item.answerKind==='solutions'?'Введи любое число, которое удовлетворяет всем условиям.':'Введи число без единиц измерения. Десятичную дробь можно записать с запятой; обычную дробь — как 2/3.');
   return `<form id="${prefix}Form" class="task-first-form"><label for="${prefix}">${root.PathPracticeView.math(label)}</label><p id="${prefix}Format" class="muted">${format}</p><div class="actions"><input id="${prefix}" ${choices?'type="hidden"':''} maxlength="10000" autocomplete="off" aria-describedby="${prefix}Format" value="">${choices?`<div class="actions">${choices.map((choice,i)=>`<button type="button" data-${prefix}-choice="${E(choice.value)}" aria-pressed="false">${root.PathPracticeView.math(choice.label)}</button>`).join('')}</div>`:''}<button class="primary" type="submit">${prefix==='answer'?'Проверить ответ':'Проверить этот шаг'}</button></div></form>`;
  }
- // Match only mathematically verified intermediate values; never guess the learner's reasoning.
+ // Explain a recognizable number in this condition, without asserting how it
+ // was obtained. On steps ask for the current quantity, not the final result.
+ const planeTasks=new Set(['grid','practical','quadrilateral','practice-right-ratio']);
+ function planeFeedback(t,value,step=t.steps.length-1){
+  if(!planeTasks.has(t.id))return '';
+  const x=root.PathData.parse(value);
+  if(!Number.isFinite(x))return 'Введи число без единиц измерения. Дробь можно записать через черту с ненулевым знаменателем или через запятую.';
+  const {a,b,c,h,ask}=t.params||t.model;
+  const same=n=>Math.abs(x-n)<1e-8;
+  if(t.id==='grid'){
+   if(!step&&same(a*b/2))return 'Это площадь треугольника. На этом шаге найди площадь всего прямоугольника.';
+   if(step&&same(a*b))return 'Это площадь всего прямоугольника. Сколько равных треугольников в нём получилось?';
+   if(same(a+b))return 'Это сумма длин катетов. Сколько клеток в каждом ряду достроенного прямоугольника?';
+  }
+  if(t.id==='practical'){
+   if(!step&&same(1000))return 'Это расстояние в сантиметрах. Сколько раз в нём помещается по 100 см?';
+   if(step===1&&same(10))return `Это число метров в одном сантиметре плана. Найди длину для ${a} см.`;
+   if(step===2){
+    if(same(a*b))return 'Это площадь на плане в см². Найди обе длины на местности в метрах.';
+    if(same(a*b*10))return 'Проверь оба множителя. Каждый сантиметр плана соответствует 10 м по каждой стороне участка.';
+    if(same(2*(a+b)*10))return 'Это периметр участка в метрах. Как из двух длин получить площадь в м²?';
+    if(same(a*10)||same(b*10))return 'Это длина одной стороны в метрах. Используй и вторую сторону.';
+   }
+  }
+  if(t.id==='quadrilateral'){
+   if(same(a+b))return 'Это сумма оснований. Средняя линия должна быть короче большего основания. Как получить среднее?';
+   if(!step&&same((a+b)*h/2))return 'Это площадь трапеции. На этом шаге нужна длина средней линии.';
+   if(step&&same((a+b)/2))return 'Это длина средней линии. Используй ещё высоту, отмеченную двумя прямыми углами.';
+   if(step&&same((a+b)*h))return 'Такую площадь имеют две одинаковые трапеции вместе. Найди площадь одной.';
+  }
+  if(t.id==='practice-right-ratio'){
+   const leg=ask?b:a, other=ask?a:b;
+   if(!step&&(same(a)||same(b)))return 'Это катет. Найди сторону, у которой нет конца в вершине C.';
+   if(step===1&&same(c))return 'Это гипотенуза. Ищи один из двух катетов с концом в точке C.';
+   if((step===1&&same(other))||(step>=2&&same(other/c)))return ask?
+    'AC прилежит к углу A. Для синуса выбери катет напротив вершины A.':
+    'BC лежит напротив угла A. Для косинуса выбери катет, который образует угол A вместе с AB.';
+   if(step>=2){
+    if(same(c))return 'Это длина гипотенузы. Какой катет нужно разделить на неё?';
+    if(same(leg))return 'Это длина нужного катета. На какую длину её надо разделить?';
+    if(same(c/leg))return 'Получилось обратное отношение. Где в дроби должна стоять длина гипотенузы?';
+    if(same(leg/other))return 'Это отношение двух катетов. Проверь, какая сторона нужна в знаменателе.';
+    if(x<=0||x>=1)return 'Для острого угла и синус, и косинус больше 0 и меньше 1. Сравни длины числителя и знаменателя.';
+   }
+  }
+  return '';
+ }
  function learningFeedback(task,value) {
+  const message=planeFeedback(task,value);
+  if(message)return message;
   const D=root.PathData,kind=task.answerKind;
   if(task.id==='probability'&&task.params?.ratio){
    const p=task.params,x=D.parse(value);
@@ -310,13 +358,7 @@ function practiceRows(id){
  function primaryVisual(task) {
   if(constructions[task.id])return planeFigure(task);
   if(root.PathStereoFigures?.supports(task))return root.PathStereoFigures.visual(task);
-  if(task.display)return '';
-  const m=task.model, line=(d)=>`<path d="${d}" fill="#edf6f0" stroke="#216e56" stroke-width="3"/>`,label=(x,y,text)=>`<text x="${x}" y="${y}" text-anchor="middle">${E(text)}</text>`;
-  let picture='';
-  if(task.id==='grid')picture=line('M70 250H470L70 50Z')+line('M70 230h20v20')+label(270,284,m.a)+label(42,150,m.b);
-  if(task.id==='practical')picture=line('M100 60H460V240H100Z')+label(280,278,m.a+' см')+label(64,155,'3 см');
-  if(task.id==='quadrilateral')picture=line('M55 250H505L405 65H155Z')+label(280,42,m.a)+label(280,286,m.b)+`<path d="M155 65V250m0-20h20v20" fill="none" stroke="#a64f2e" stroke-width="2" stroke-dasharray="5"/>`+label(132,163,'h = '+m.h);
-  return picture?`<svg class="task-figure" viewBox="0 0 560 310" role="img" aria-label="Чертёж к условию задачи; заданные длины подписаны">${picture}</svg><p class="muted">Чертёж схематический. Значения берём из условия.</p>`:'';
+  return '';
  }
  function mount(host,context) {
   const {meta,task:t,lesson:l,save,seen,expose,fresh}=context,D=root.PathData,M=root.PathPracticeView.math;
@@ -355,7 +397,9 @@ function practiceRows(id){
   const idea=`<p id="taskHint" class="task-first-start" aria-live="polite">${M(hintText())}</p>`+(learningCycle?`<details id="taskIdea"><summary>Короткое правило</summary><p class="task-first-idea">${M(meta.idea)}</p></details>`:'');
   const learningActions=learningCycle?'<button id="repairStep" type="button" hidden>Разобрать первый трудный шаг</button><p id="variantStatus" class="task-first-variant muted" role="status"></p>':'';
   const statement=`<p class="task">${M(t.q)}</p>`;
-  const support=`<div class="task-support">${root.PathPracticeView.markup(t)}${primaryVisual(t)}</div>`;
+  const support=planeTasks.has(t.id)&&!practiceFigure
+   ? '<p role="status">Чтобы увидеть чертёж, обнови страницу. Все размеры есть в условии.</p>'
+   : `<div class="task-support">${root.PathPracticeView.markup(t)}${primaryVisual(t)}</div>`;
   const opening=practiceFigure ? support+statement : statement+support;
   host.innerHTML=`<div class="task-first-course">${lineNav}<div class="task-first-heading"><span class="eyebrow">ЕГЭ 2027 · Базовый уровень · Задание ${meta.pos}</span><h1>${E(meta.title)}</h1></div><section class="panel task-first-problem${besideFigure?' plane-problem':''}" aria-label="Условие и ответ">${opening}${inputMarkup(t,'answer',question(t),undefined,l.seed)}<p id="feedback" class="feedback" role="status"></p>${learningCycle?'<div id="completionAction" hidden></div>':''}${learningActions}<div class="actions task-first-help-actions"><button id="startSteps" type="button">Решать по шагам</button></div><details id="taskHelp" class="task-first-help"><summary>Подсказка к задаче</summary><div class="task-first-help-body">${u.legacyDraft?`<aside class="callout"><strong>Ранее записано</strong><p>${E(u.legacyDraft)}</p><p class="muted">Эта запись сохранена из прежнего урока. Проверь, к какому шагу она относится; в ответ задачи она не подставляется.</p></aside>`:''}${learningCycle && firstQuestions[t.id]?`<p id="methodOpening" data-method-question>${M(firstQuestions[t.id])}</p>${besideFigure?idea:`<details id="methodDetails"><summary>Как выполнить шаг</summary>${idea}</details>`}`:idea}<details id="taskModel"><summary>Как это увидеть на модели?</summary>${t.model.expansion?`<p>${M(t.model.expansion)}</p>`:''}<div id="model"></div></details><details id="taskSteps"><summary>Помочь решить по шагам?</summary><div id="taskStepsBody"></div>${meta.id==='equations'||D.equationPractice?.has(meta.id)?'<button type="button" id="moreGuided">Ещё похожее уравнение по шагам</button>':''}</details><button type="button" id="returnToAnswer">Вернуться к моему ответу</button></div></details><div class="actions task-first-next">${nextLink}<button id="new" type="button">Ещё задача этого типа</button><a class="btn" href="#map">Выбрать задание</a></div></section><div class="task-first-skill-map"></div><details id="taskNote" class="task-first-note"><summary>Хочешь объяснить своё решение?</summary><label for="note">Как ты получил ответ и как его проверил?</label><textarea id="note" rows="4"></textarea><p class="muted">Запись сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает рассуждение.</p></details><details class="task-first-options"><summary>Другие типы и результаты</summary><label for="typeSelect">Какой тип задачи разобрать?</label><select id="typeSelect">${currentIndex.map(m=>`<option value="${m.id}" ${m.id===meta.id?'selected':''}>${E(m.title)}</option>`).join('')}</select><p><a href="#report">Мой отчёт</a> · <a href="../sources/index.html#p${meta.pos}">Источники и границы покрытия</a></p><p class="muted">Это авторские учебные задачи. Помощь, исправление и самостоятельное решение нового условия учитываются отдельно.</p>${context.equationPracticeLinks(meta.id)}${context.fractionPracticeLink(meta.id)}</details></div>`;
   if(learningCycle && root.self===root.top && new URLSearchParams(root.location.search).get('learning')!=='1' &&
@@ -528,7 +572,8 @@ function practiceRows(id){
    // model intact until the matching scripts arrive instead of resetting it.
    const discoveryModel=t.model.kind==='percent-base'||t.model.kind==='solid'&&t.model.section;
    const discoveryReady=root.PathManagedState.supportsLearningDiscovery===true&&typeof root.PathModels.discovery==='function'&&typeof root.PathModels.discoveryMarkup==='function';
-   if(learningCycle&&discoveryModel&&!discoveryReady){
+   const missingPlane=planeTasks.has(t.id)&&!root.PathPlanePractice?.supportsModel?.(t);
+   if(missingPlane||(learningCycle&&discoveryModel&&!discoveryReady)){
     $('#model').innerHTML='<p role="status">Перезагрузи страницу, чтобы продолжить работу с моделью. Твоя работа сохранена.</p>';
     return;
    }
@@ -597,7 +642,7 @@ function practiceRows(id){
    if(!step||!$('#stepAnswer'))return;
    const field=$('#stepAnswer');field.value=u.stepDraft;
    const writeStep=value=>{u.stepDraft=value.slice(0,10000);save();};field.oninput=()=>writeStep(field.value);bindChoices('stepAnswer',writeStep);
-   $('#stepAnswerForm').onsubmit=event=>{event.preventDefault();const value=field.value;if(!value.trim()){$('#stepFeedback').textContent='Сначала ответь на вопрос этого шага.';return;}markHelp();if(D.correct(step,value)){root.EgeRemediation.clear?.();u.stepAnswers[l.step]=value;l.step++;u.stepDraft='';u.stepFeedback='';u.whyOpen=false;if(l.step===t.steps.length)l.guided++;save();renderSteps();($('#taskStepsBody [data-stepAnswer-choice]')||$('#stepAnswer')||$('#taskStepsBody [data-construct]'))?.focus({preventScroll:true});}else{u.stepFeedback=root.PathPracticeView.wrongFeedback(step,value,'Проверь этот шаг. '+(route ? hintText() : step.why));$('#stepFeedback').innerHTML=M(u.stepFeedback);$('#stepFeedback').className='feedback bad';root.EgeRemediation.show({id:meta.id,meta,task:t,stepIndex:l.step,value,expected:step.a,feedback:$('#stepFeedback')});save();}};
+   $('#stepAnswerForm').onsubmit=event=>{event.preventDefault();const value=field.value;if(!value.trim()){$('#stepFeedback').textContent='Сначала ответь на вопрос этого шага.';return;}markHelp();if(D.correct(step,value)){root.EgeRemediation.clear?.();u.stepAnswers[l.step]=value;l.step++;u.stepDraft='';u.stepFeedback='';u.whyOpen=false;if(l.step===t.steps.length)l.guided++;save();renderSteps();($('#taskStepsBody [data-stepAnswer-choice]')||$('#stepAnswer')||$('#taskStepsBody [data-construct]'))?.focus({preventScroll:true});}else{u.stepFeedback=root.PathPracticeView.wrongFeedback(step,value,planeFeedback(t,value,l.step)||'Проверь этот шаг. '+(route||planeTasks.has(t.id) ? hintText() : step.why));$('#stepFeedback').innerHTML=M(u.stepFeedback);$('#stepFeedback').className='feedback bad';root.EgeRemediation.show({id:meta.id,meta,task:t,stepIndex:l.step,value,expected:step.a,feedback:$('#stepFeedback')});save();}};
    const why=$('#stepWhy');why.open=u.whyOpen;why.querySelector('summary').addEventListener('click',()=>{if(!why.open)markHelp();});why.ontoggle=()=>{if(!root.document||!why.isConnected)return;u.whyOpen=why.open;if(why.open)markHelp();else save();};
   }
   renderSteps();

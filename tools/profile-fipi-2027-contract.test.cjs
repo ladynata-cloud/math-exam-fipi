@@ -177,10 +177,69 @@ test('H02 legacy routing identities preserve their subjects and the split calcul
   assert.deepEqual([14, 15, 16, 18, 19, 20].map(number => map.fromLegacyPartTwo(number).number), [13, 14, 15, 17, 18, 19]);
 });
 
+function restorePlaneEdition(bank) {
+  const lessons = bank.filter(lesson => lesson.exam === 18); // Legacy key for FIPI 2027 №17.
+  const tasks = lessons.flatMap(lesson => lesson.tasks);
+  const byId = new Map([...lessons, ...tasks].map(row => [row.id, row]));
+  assert.equal(lessons.length, 6);
+  assert.equal(tasks.length, 36);
+  assert.equal(byId.size, 42);
+  // This seal is identical for the reviewed bank and 80ca03e. It covers
+  // order, routing identities, givens, step keys, final keys and formats.
+  const keys = () => digest(lessons.map(l => [l.id, l.exam, l.tasks.map(t =>
+    [t.id, t.meta, t.steps.map(s => [s.answers, s.answerFormat]), t.final])]));
+  const previousKeys = '2a93103151dcc572e4fe4c1bd25946bfedd177c3bb592d0f00dc6fd332e9a4ff';
+  assert.equal(keys(), previousKeys);
+
+  // Only the previous strings, grouped by field and ID. Never replace
+  // whole tasks, steps, proof objects, answer arrays or lesson lists.
+  const seen = new Set();
+  for (const [field, before, ids] of require('./fixtures/profile-plane-previous.json')) {
+    assert.equal(typeof before, 'string');
+    assert(Array.isArray(ids) && ids.length > 0);
+    for (const id of ids) {
+      const row = byId.get(id);
+      const name = id + ':' + field;
+      assert(row && !seen.has(name), name);
+      seen.add(name);
+      if (lessons.includes(row)) assert.match(field, /^theory\.[0-2]$/);
+      else assert.match(field, /^(?:diagram|prompt|proof\.(?:prompt|criteria\.[0-2])|solution\.[0-2]|steps\.[0-2]\.(?:hint|explanation))$/);
+      if (field === 'prompt') assert.match(id, /^p2-18-cyclic-[1-6]$/);
+      if (field === 'diagram') assert.match(before, /^<svg /);
+      const path = field.split('.');
+      const key = path.pop();
+      const target = path.reduce((node, part) => node[part], row);
+      assert.equal(typeof target[key], 'string', name);
+      assert.notEqual(target[key], before, name);
+      target[key] = before;
+    }
+  }
+  assert.equal(seen.size, 362);
+
+  // Only these four families added figures. The bisector derivation now
+  // explains its last algebraic transition on a separate fourth line.
+  for (const task of tasks) {
+    const hasFigures = /^p2-18-(?:similarity|tangents|cyclic|cevians)-[1-6]$/.test(task.id);
+    assert.equal(Object.hasOwn(task, 'solutionFigures'), hasFigures, task.id);
+    if (hasFigures) {
+      assert(Array.isArray(task.solutionFigures) && task.solutionFigures.length);
+      delete task.solutionFigures;
+    }
+    if (/^p2-18-bisector-[1-6]$/.test(task.id)) {
+      assert.equal(task.solution.length, 4);
+      assert.equal(typeof task.solution.pop(), 'string');
+    }
+  }
+  assert.equal(keys(), previousKeys);
+}
+
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
+  // Check every field of the new edition before restoring the old wording and drawings.
+  assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
+  restorePlaneEdition(banks[1]);
   // Nine vector diagrams have a second edition. Verify the entire new bank
   // before replaying the exact first edition for the older curriculum seals.
   assert.equal(digest(banks[0]), 'dbe27bb56c86d68e0fbf2b6aaac0ab3161a0a593974098ecc6bd440084c0f2cf');

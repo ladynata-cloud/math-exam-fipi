@@ -102,6 +102,9 @@ for (const item of catalogue) {
     return box;
   }
   try {
+    if (process.env.NAV_LOCAL_SERVER==='1') {
+      await require('./public-navigator-planimetry.browser.cjs')(browser,origin,out,pages);
+    }
     if (pages.includes('index.html')) await require('./public-navigator-school.browser.cjs')(browser,origin,out);
     for (const viewport of [{width:1280,height:900}, {width:320,height:640}, {width:844,height:390}]) {
       const context = await browser.newContext({ viewport });
