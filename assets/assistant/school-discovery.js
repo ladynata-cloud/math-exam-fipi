@@ -392,7 +392,12 @@
   let pinnedId = '', savedBar, pinFeedback;
   const pinKey='mathExam.publicLesson.v1';
   function openPinned() {
-    try { pinnedId=gradeIds.get(localStorage.getItem(pinKey))?.id || ''; }
+    try {
+      // Earlier catalogues generated these two year-course IDs from the sitemap.
+      const stored=localStorage.getItem(pinKey);
+      const year=/^catalog-courses-vilenkin-([56])$/.exec(stored);
+      pinnedId=(gradeIds.get(stored)||(year&&gradeIds.get('edition-v'+year[1]+'-year')))?.id || '';
+    }
     catch { pinnedId=''; }
     drawPinned();
   }
@@ -480,7 +485,21 @@
     const routes = node('div','mx-related');
     routes.id = 'mx-grade-resources';
     routes.setAttribute('aria-live','polite');
+    const groups = [...document.querySelectorAll('#library .course-group')];
+    const clear=button('mx-show-all','Все классы');
+    clear.hidden=true;
+    clear.addEventListener('click',()=>{
+      const current=controls.querySelector('[aria-pressed="true"]');
+      current?.click();
+      current?.focus({preventScroll:true});
+    });
+    const matchesGrade=(el,key)=>!key||el.dataset.grades.split(' ').includes(key);
     function change(key) {
+      clear.hidden=!key;
+      for(const group of groups){
+        group.hidden=!matchesGrade(group,key);
+        for(const card of group.querySelectorAll('[data-grades]'))card.hidden=!matchesGrade(card,key);
+      }
       routes.replaceChildren();
       for (const b of controls.children) b.setAttribute('aria-pressed',String(b.textContent === key));
       for (const id of (options[key] || [])) {
@@ -516,7 +535,9 @@
       });
       controls.append(b);
     }
-    panel.append(caption,controls,explain,routes);
+    panel.append(caption,controls,clear,explain,routes);
+    const fallback=one('#library .chapter-index');
+    if(fallback)fallback.hidden=true;
     host.after(panel);
     mountPinned();
     const selectFromLink=()=>{
@@ -568,7 +589,7 @@
   }
   if (page === 'courses') {
     byGrade();
-    one('main > h1')?.after(inputBox('Найти учебник или задание','Например, Виленкин 6 или углы'));
+    one('main > h1')?.after(inputBox('Найти учебник или задание','Виленкин 6, дроби'));
   }
   if (page === 'basics') {
     one('#page-title')?.parentElement.querySelector('.lead')?.after(inputBox('Найти упражнение','Например, деление с остатком'));

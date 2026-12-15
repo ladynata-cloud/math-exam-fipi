@@ -12,7 +12,7 @@
   edition.href = '../#book/source-' + bookId;
   edition.hidden = false;
   const subject = grade === '10' ? 'Функции, уравнения и тригонометрия.' : 'Производная и интеграл.';
-  document.getElementById('intro').textContent = subject + ' Первое полугодие MathExam по изданию ' + bookYear + ' года. В каждом из первых 16 параграфов разбираем один приём и применяем его в авторской задаче.';
+  document.getElementById('intro').textContent = subject + ' Первое полугодие MathExam по изданию ' + bookYear + ' года. В каждом из первых 16 параграфов разбираем один приём и пробуем применить его на новых данных.';
   function make(tag, text) {
     const node = document.createElement(tag);
     if (text) {
@@ -46,45 +46,73 @@
     const attemptKey = key + '.attempt';
     let helped = false;
     let last = null;
+    let draft = null;
+    let solved = false;
     function persist() {
-      try { localStorage.setItem(attemptKey, JSON.stringify({helped, last})); } catch { /* Optional. */ }
+      try { localStorage.setItem(attemptKey, JSON.stringify({helped, last, draft})); } catch { /* Optional. */ }
     }
     function showCorrect(mode) {
       const prefix = mode === 'independent' ? 'Верно с первой попытки. ' : mode === 'assisted' ? 'Верно после помощи. ' : 'Верно. ';
+      feedback.classList.remove('error');
       feedback.replaceChildren(make('span',prefix + (question.solution || 'Переходи к самостоятельной задаче.')));
       input.setAttribute('aria-invalid','false');
     }
     function showError() {
-      feedback.replaceChildren(make('span', PetersonMath.parse(input.value) ? question.hint : 'Запиши число, десятичную дробь или дробь в виде a/b.'));
+      const mis = question.mistake;
+      const cue = mis && PetersonMath.equal(input.value,mis.value) ? mis.hint : question.hint;
+      feedback.classList.add('error');
+      feedback.replaceChildren(make('span', PetersonMath.parse(input.value)
+        ? 'Проверь ещё раз. ' + cue
+        : 'Запись пока не распознана. Введи число, десятичную дробь или дробь в виде a/b. Попытка не потрачена.'));
       input.setAttribute('aria-invalid','true');
     }
     try {
       const saved = localStorage.getItem(key);
       const attempt = JSON.parse(localStorage.getItem(attemptKey));
       helped = attempt?.helped === true;
+      solved = saved !== null && PetersonMath.equal(saved, question.answer);
+      if (typeof attempt?.draft === 'string') draft = attempt.draft.slice(0,70);
       if (attempt?.last && typeof attempt.last.value === 'string') {
-        last = attempt.last;
+        last = {value:attempt.last.value.slice(0,70), mode:attempt.last.mode};
         input.value = last.value;
         if (PetersonMath.equal(input.value, question.answer)) showCorrect(last.mode);
         else showError();
-      } else if (saved !== null && PetersonMath.equal(saved,question.answer)) {
+      } else if (solved) {
         input.value = saved;
         showCorrect();
+      }
+      if (draft !== null) {
+        input.value = draft;
+        input.removeAttribute('aria-invalid');
+        feedback.textContent = '';
       }
     } catch { /* Interactive checks also work with browser storage disabled. */ }
     hint.addEventListener('toggle', () => {
       if (hint.open) { helped = true; persist(); }
     });
-    input.addEventListener('input', () => { feedback.textContent=''; input.removeAttribute('aria-invalid'); });
+    input.addEventListener('input', () => {
+      feedback.textContent='';
+      input.removeAttribute('aria-invalid');
+      draft = input.value;
+      persist();
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       const value = input.value.trim();
+      if (!PetersonMath.parse(value)) {
+        draft = input.value;
+        showError();
+        persist();
+        return;
+      }
+      draft = null;
       if (!PetersonMath.equal(value,question.answer)) {
         helped = true;
         last = {value};
         showError();
       } else {
-        const mode = helped || hint.open ? 'assisted' : 'independent';
+        const mode = helped || hint.open ? 'assisted' : solved ? 'repeat' : 'independent';
+        solved = true;
         last = {value, mode};
         showCorrect(mode);
         try { localStorage.setItem(key,value); } catch { /* Keep the historical success when a later attempt fails. */ }
@@ -95,24 +123,45 @@
   }
   function render(lessons) {
     topics.replaceChildren();
+    const jump = (href, text) => {
+      const link = make('a', text);
+      link.href = href;
+      return link;
+    };
+    const start = make('h2','Параграфы');
+    start.id = 'contents';
+    topics.append(start);
     for (const lesson of lessons) {
       const unit = make('details'); unit.id='unit-'+lesson.section;
       unit.append(make('summary','§ '+lesson.section+' · '+lesson.title));
       const ref = make('p','Учебник '+bookYear+' года · с. '+lesson.page); ref.className='ref';
+      if (lesson.transfer) ref.append(' · ',jump('#'+unit.id+'-check','На новых данных'));
       unit.append(ref, make('h2','Разобранный пример'), make('p',lesson.example));
       lesson.questions.forEach((q,i) => {
         const step=make('section'); step.append(make('h2',i?'Самостоятельно':'Первый шаг'),questionForm(q,unit.id+'-'+i));unit.append(step);
       });
       if (lesson.transfer) {
         const step=make('section');
+        step.id = unit.id + '-check';
         step.append(make('h2','Проверка на новых данных'),questionForm(lesson.transfer,unit.id+'-transfer'));
         unit.append(step);
       }
+      const nav = make('nav');
+      nav.setAttribute('aria-label','Переходы из § ' + lesson.section);
+      nav.className = 'lesson-links';
+      nav.append(jump('#contents', '↑ К параграфам'));
+      if (lesson.section < lessons.length) nav.append(jump('#unit-'+(lesson.section+1), 'К § '+(lesson.section+1)+' →'));
+      unit.append(nav);
       topics.append(unit);
     }
     function reveal() {
       const target=document.getElementById(location.hash.slice(1));
-      if (target?.tagName==='DETAILS' && topics.contains(target)) { target.open=true; target.scrollIntoView(); }
+      if (!target || !topics.contains(target)) return;
+      const unit = target.closest('details');
+      if (unit) unit.open = true;
+      if (target.id.endsWith('-check')) target.querySelector('input').focus({preventScroll:true});
+      else if (target === unit) unit.querySelector('summary').focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});
     }
     reveal(); window.addEventListener('hashchange',reveal);
     const general = make('a','Другие темы '+grade+' класса');general.href='../#course/'+grade;topics.append(general);

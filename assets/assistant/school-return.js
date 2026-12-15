@@ -37,7 +37,7 @@
   for (const [path, name] of [['/geometry-course/','Атанасян'],['/geometry-merzlyak/','Мерзляк'],['/geometry-pogorelov/','Погорелов']]) {
     allow.set(path,'К курсу · '+ name);
     allow.set(path+'#planimetry','К планиметрии · '+ name);
-    for (const [part,figure] of [['podobie','Трапеция'],['podobie-sam','Треугольник'],['podobie-krug','Окружность']]) {
+    for (const [part,figure] of [['podobie','Трапеция'],['podobie-sam','Треугольник'],['podobie-krug','Окружность'],['ravenstvo','Пересечение'],['ravenstvo-sam','Диагональ'],['ravenstvo-pary','Два треугольника']]) {
       allow.set(path+'#'+part,'К задаче · '+figure);
     }
   }
@@ -50,7 +50,7 @@
   }
   const selectedGrade = url => /^\/geometry-merzlyak\/(?:index\.html)?$/.test(url.pathname) && /^\?grade=[789]$/.test(url.search);
   for (const grade of [7,8,9]) {
-    for (const fragment of ['','#planimetry','#podobie','#podobie-sam','#podobie-krug']) {
+    for (const fragment of ['','#planimetry','#podobie','#podobie-sam','#podobie-krug','#ravenstvo','#ravenstvo-sam','#ravenstvo-pary']) {
       allow.set('/geometry-merzlyak/?grade='+grade+fragment,allow.get('/geometry-merzlyak/'+fragment)+' · '+grade+' класс');
     }
   }

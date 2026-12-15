@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae",
+  "baseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2252,15 +2252,15 @@
       "placement": "before-head-close"
     },
     "school/alimov10-11/index.html": {
-      "beforeSha256": "f067b8e9c2fd646d9512d8229da7759e825e18da1c3182ec5538f210e8235094",
-      "afterSha256": "589620f440ed8d8aee2895aa8f9b74e4f442bded074775c69f11179b438644bb",
+      "beforeSha256": "102a376fed1d85e92dbdfe4600eec16f35c2d2cc8d11f26988aef2e36891e621",
+      "afterSha256": "d93db49bf244fea159147c5b99985978837395029eab69fd433095fec72e5220",
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "0eef1c76878819420686b92f3b4b9d7327d84c9d56da52dab27f79c78fe04980",
-      "afterSha256": "61a358e81562c8f23e47d783ddb982d8fbdf6e9deae453caee82892d04846845",
+      "beforeSha256": "c503ed05ddf297be4e28e4351d0b879340dd0a608eb401c7b41b0c993289b6c6",
+      "afterSha256": "c16d2a6f2be9a6e59e6748b2c7958d36806f11b43f0412bbda4d7271526089e3",
       "placement": "before-head-close",
-      "sourceSha": "8c3c351324f58b734e47e34227026aaf179fda35"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -2269,16 +2269,16 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "98d9b0834b5830a3861ed1c432837cb533b974b455594edbfcb1f021a7ccce8b",
-      "afterSha256": "0c46e3b5cb7ce2e09846c275f5f179fd211711d41314e18d4b169afaf9de8b6c",
+      "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
+      "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
       "placement": "before-head-close",
-      "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
-      "afterSha256": "761d3034881da8294f8ef77ef2de3bbe25ea34e1fb21d16e171f236740de51a0",
+      "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
+      "afterSha256": "bb495a6c4063a35ab863ef8424fde1b71eda1f74a865ff4cb2e80c06c1b52ffc",
       "placement": "before-head-close",
-      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -2296,16 +2296,16 @@
       "placement": "before-head-close"
     },
     "school/nikolsky10/index.html": {
-      "beforeSha256": "33ab3944f2afdd334b95f73505553dc1f9db4e9b4bc177faea3b21f3987f10e4",
-      "afterSha256": "bc330f92389122e08389305e6262be0870aca1afa189cce7836f7d16d97f16cd",
+      "beforeSha256": "ff9f04c176473421fefdce8bc3dd0a9598db03dae29e50b7379c7b0e67c76290",
+      "afterSha256": "13945128362c7569016dc88d66d029428abbd0916ef1e2d33d785d0d071d6af5",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "61d8df0b916d9a29bfd019c7ac25feded46f19a8739b274a947b1e6d0206c0e5",
-      "afterSha256": "281374e1aa874a1be4e4d91973d9084a1b5a62bef2015e23f7a688c0d11cb17e",
+      "beforeSha256": "ec622195f0e3ef3b9e50f5ab73346e9f9edb029a9fb3f975a9b1c133500d809a",
+      "afterSha256": "4b887fe4316087c7d7330de9ef42c9fbba8823a1adaf2f1c85886a3057603693",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -2328,10 +2328,10 @@
       "placement": "before-head-close"
     },
     "soviet-math/index.html": {
-      "beforeSha256": "ebb1d0b46cff3045d7fb00d67b3751d446f2ae1587cbbca75b6b215f5339a247",
-      "afterSha256": "3860e6e86f9f77f055aeb4c5527e9ecbd4f73edf9c22e52b69cad80100577523",
+      "beforeSha256": "8eb8f569156645a8acb85dac07f15e486cbe95b111378d24c80a4bf4455665f0",
+      "afterSha256": "cd64bb706072999768f7a7109813810a851c344f53c667093bd633d5371d3507",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "stereo-course/index.html": {
       "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
@@ -3425,9 +3425,9 @@
     },
     "topics/metod-arzhenikova/index.html": {
       "placement": "before-head-close",
-      "beforeSha256": "af5ee30887c654f7c310672d671c1aa35a204292aec7e2f522b1acec06a2e23e",
-      "afterSha256": "d930cd7c99548e1fef75f664f5d3262aa995a1256068492828cd748c7b6cbeca",
-      "sourceSha": "2a0a4813b45e9eb394cf5d82d4624ba4b3753440"
+      "beforeSha256": "fd18b4fd8eb4e1a5ae0db5050f1cff9788e7b3b69b59e0901f4878a098832647",
+      "afterSha256": "cdd8aa42c70be60d1b8d4a010f1b3c799aee5f03b779d3a53a81b35d0fabe233",
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "trainers/college-stereometry/solids-of-revolution/index.html": {
       "beforeSha256": "a4b705e0ac4510b8307fd1d1ce3c1977bcb705aff26ac5a64adb4e219f28a97b",
@@ -3442,10 +3442,10 @@
       "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
     },
     "school/nelin/index.html": {
-      "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
-      "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
+      "beforeSha256": "1e143f7e2a947347994447f4ee5aaff4e6a482fffe174bd30dc277abf362b1ef",
+      "afterSha256": "433ed59908f3e9fcc65b7f72b0a7fb4721be7777ee16e1ff9849dd2f19bd985f",
       "placement": "before-head-close",
-      "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "trainers/college-vectors/index.html": {
       "beforeSha256": "cf876879781b1e052368e8d030dfe414a171c37129fecc1ba3462565ad00b312",
@@ -8782,6 +8782,23 @@
       "task": "docs/tasks/SECTIONS_LEARNING_20261215.md",
       "changedPaths": [
         "stereo-course/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae",
+      "sourceBaseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "task": "docs/tasks/TEXTBOOK_COURSES_20261215.md",
+      "changedPaths": [
+        "school/alimov10-11/index.html",
+        "school/index.html",
+        "school/makarychev7/index.html",
+        "school/makarychev8/index.html",
+        "school/nelin/index.html",
+        "school/nikolsky10/index.html",
+        "school/peterson5/index.html",
+        "soviet-math/index.html",
+        "topics/metod-arzhenikova/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }

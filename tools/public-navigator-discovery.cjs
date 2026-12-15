@@ -12,7 +12,7 @@ function checkDiscovery(api) {
   }
   check(lessons.size === api.catalogue.length, 'duplicate destination id');
   check(urls.size === api.catalogue.length, 'duplicate destination URL');
-  const special=['makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'];
+  const special=['vilenkin5','vilenkin6-topics','makarychev9','vpr-g5','vpr-g6','vpr-g7','vpr-g7u','vpr-g8','vpr-g8u','vpr-g10'];
   for (const [id,path] of lessons) {
     const u=new URL(path,'https://mathexam.space');
     check(api.publicGradeRoute(u.pathname,u.search)===special.includes(id),'query policy '+id);
@@ -36,6 +36,15 @@ function checkDiscovery(api) {
     check(expected && r.links[0]?.url === expected, text + ' should start with ' + id + ', got ' + r.links[0]?.url);
     journeys++;
   };
+  for (const grade of [5,6]) for (const part of [1,2]) {
+    const id=part===2?'edition-v'+grade+'-year':grade===5?'vilenkin5-part1':'vilenkin6-textbook';
+    const exercise='№ '+(3-part);
+    for(const label of [part+'-я часть',part+' часть',part===2?'вторая часть':'первая часть',
+                      part===2?'II часть':'I часть','ч. '+part,'часть № '+part]){
+      first('Виленкин '+grade+' '+label+' '+exercise,id);
+      first('Виленкин '+grade+' '+exercise+' '+label,id);
+    }
+  }
   for (const row of api.catalogue.filter(row=>row.id.startsWith('web-'))) first(row.title,row.id);
   for (const text of ['как отправить файл учителю','отправить ученику файл с домашним заданием','передать файл с результатами ученика в нейросеть']) {
     const found = turn(text);
@@ -201,6 +210,14 @@ function checkDiscovery(api) {
     'college-logs':['логарифмы в колледже'], 'college-vectors':['векторы в колледже'],
     'college-stereo':['стереометрия для колледжа'], 'college-functions':['графики функций колледж'],
     'graph-lab':['Рисую график'], 'derivative-lab':['Производная'], 'probability-lab':['Вероятность'],
+    'edition-list':['Рубин 8 класс','Мордкович 10'],
+    'edition-m8-2013':['Макарычев 8 класс 2013'],
+    'edition-merz8':['Алгебра Мерзляк 8 §12'],
+    'edition-t7':['Тюрин 8 класс'],'edition-t10':['Тюрин 11 класс'],
+    'vilenkin5-part1':['Виленкин 5 ч. 1','Виленкин 5 часть I','Виленкин 5 часть № 1','Виленкин 5 1-я часть','Виленкин 5 часть 1 № 2'],
+    'edition-v5-year':['Виленкин 5 обе части','Виленкин 5 ч. № 2','Виленкин 5 класс вторая часть'],
+    'edition-v6-year':['Виленкин 6 часть 2','Виленкин 6 обе части','Виленкин 6 ч. 2','Виленкин 6 ч2','Виленкин 6 часть № 2','Виленкин 6 2-я ч.','Виленкин 6 часть вторая','Учебник 6 класс Виленкин часть II'],
+    'edition-v5-pack':['Виленкин 5 53 яблока'],'edition-v6-price':['Виленкин 6 два изменения цены'],
     'statistics':['Тюрин','статистика'], 'random-variable':['Случайная величина'],
     'merzlyak8-algebra':['Алгебра Мерзляк 8 класс'], 'merzlyak9-algebra':['Мерзляк 9 алгебра'],
     'makarychev9-2017':['Макарычев 9 класс 2017'], muravin:['Муравин 7 класс'], nelin:['Нелин 10 класс'],

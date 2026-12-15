@@ -93,7 +93,7 @@ function generate(id,seed,M){
   else if(key==='percent-discount'||key==='percent-increase'){const up=key==='percent-increase',remain=add(100,mul(p,up?1:-1));T(`Цена ${total} рублей ${up?'выросла':'снизилась'} на ${F(p)}%. Найди новую цену.`,mul(total,div(remain,100)),'percent',{up});S(`Сколько рублей составляет ${up?'прибавка':'скидка'}?`,part,'Процент считается от старой цены.');S('Сколько процентов старой цены составляет новая?',remain,up?'Прибавляем процент роста к 100%.':'Вычитаем скидку из 100%.');E(part,'Это только изменение цены, а не новая цена.','percent-part');}
   else if(key==='percent-reverse'){const after=mul(total,div(sub(100,p),100));T(`После скидки ${F(p)}% цена стала ${F(after)} рублей. Какой была цена до скидки?`,total,'percent',{after});S('Сколько процентов старой цены осталось?',sub(100,p),'Новая цена — оставшаяся часть старой.');S('Сколько рублей составлял 1% старой цены?',total/100,'Новую цену делим на оставшийся процент.');E(mul(after,add(1,div(p,100))),'Обратная прибавка считалась бы уже от другой базы. Восстанови 100% старой цены.','percent-whole');}
   else if(key==='percent-chain'){const p1=pick([10,20,25]),p2=pick([10,20,25]),first=mul(total,div(100+p1,100)),final=mul(first,div(100-p2,100));T(`Цена ${total} рублей выросла на ${p1}%, затем снизилась на ${p2}% от новой цены. Найди итоговую цену.`,final,'percent',{p1,p2,first});S('Цена после первого изменения?',first,'Первый процент относится к исходному целому.');S('Сколько рублей составляет второе снижение?',mul(first,div(p2,100)),'Теперь база — цена после роста.');E(mul(total,q(100+p1-p2,100)),'Ты сложил проценты, хотя у второго изменения другая база.','percent-reverse');}
-  else{const pc=key==='percent-common'?pick([5,15,25,50,75]):p;data.percent=pc;data.part=mul(total,div(pc,100));T(`Найди ${F(pc)}% от ${total}.`,data.part,'percent');S('Чему равен 1% исходного числа?',total/100,'Раздели целое на сто.');S('Во сколько раз нужная доля больше одного процента?',pc,'Умножь значение одного процента на число процентов.');E(div(total,pc),'Деление на число процентов не находит нужную часть. Сначала найди одну сотую.','percent-meaning');}break;
+  else{const pc=key==='percent-common'?pick([5,15,25,50,75]):p;data.percent=pc;data.part=mul(total,div(pc,100));T(`Найди ${F(pc)}% от ${total}.`,data.part,'percent');S('Чему равен 1% исходного числа?',total/100,'Раздели целое на сто.');S('Во сколько раз нужная доля больше одного процента?',pc,'Умножь значение одного процента на число процентов.');if(N(pc)<1){steps[1].inputPrompt='На какое число нужно умножить величину 1 %, чтобы получить '+F(pc)+' %?';steps[1].hints[1]='Сравни данную долю процента с целым процентом. Множитель должен быть меньше единицы.';}if(N(pc)!==10)E(div(total,pc),'Деление на число процентов не находит нужную часть. Сначала найди одну сотую.','percent-meaning');}break;
  }
  case 'pie-read':case 'pie-angle':case 'pie-build':{
   const p=pick([10,20,25,30,40,50,75]),total=a*20;data.percent=p;data.total=total;
@@ -344,6 +344,34 @@ function generate(id,seed,M){
   if(key==='project-route'){const s1=a*10,s2=b*10,t1=2,t2=1,stop=q(1,2),distance=s1*t1+s2*t2;T(`Ехали ${t1} ч со скоростью ${s1} км/ч и ${t2} ч со скоростью ${s2} км/ч. Затем остановка 0,5 ч. Найди среднюю скорость всей поездки.`,q(distance*2,7),'motion',{s1,s2,t1,t2,stop,distance});answer=q(distance*2,7);S('Общий путь?',distance,'Сложи произведения скорости на время движения.');S('Всё время с остановкой?',q(7,2),'Включи и время без движения.');E((s1+s2)/2,'Скорости нельзя просто усреднить: длительности различны, есть остановка.','mean-weighted');}break;
  }
  default:throw Error('Неизвестное занятие подробного курса: '+id);
+ }
+ // A partial answer is often a meaningful quantity. Tie the feedback to
+ // the current step and exclude coincidences in generated variants.
+ if(key.startsWith('percent-')){
+  const d=data,one=d.total/100;
+  function checkValue(target,value,text,remedy){
+   const list=target?target.errors:errors;
+   if(N(target?target.answer:answer)===N(value)||list.some(e=>N(e.value)===N(value)))return;
+   list.push({value,text,remedy:remedy?'v6f-'+remedy:''});
+  }
+  if(['percent-common','percent-part','percent-small','percent-whole','percent-reverse'].includes(key)){
+   checkValue(null,one,'Такова величина 1 %. Определи, сколько таких частей требуется в ответе.','percent-meaning');
+  }
+  if(key==='percent-chain'){
+   checkValue(null,d.first,'Это цена после повышения. Найди размер скидки от этой суммы и вернись к вопросу об итоговой цене.','percent-discount');
+   checkValue(null,mul(d.first,q(d.p2,100)),'Это размер скидки. Вычти её из цены после повышения.','percent-discount');
+   checkValue(steps[1],mul(d.total,q(d.p2,100)),'Столько составила бы скидка от начальной цены. Возьми '+d.p2+' % от результата первого шага.');
+  }
+  if(key==='percent-reverse'){
+   checkValue(steps[0],d.percent,'Это доля, которую вычли. Сколько процентов из ста осталось?');
+   checkValue(steps[1],div(d.after,d.percent),'Цена после скидки соответствует оставшимся процентам. Раздели её на результат первого шага.');
+  }
+  if(key==='percent-discount'||key==='percent-increase'){
+   checkValue(null,add(d.total,mul(d.part,d.up?-1:1)),d.up?'Такой была бы цена при скидке. Сравни ответ с ценой до повышения.':'Такой была бы цена после повышения. Сравни ответ с ценой до скидки.');
+   checkValue(steps[0],answer,'Это итоговая цена. На этом шаге найди только величину изменения.');
+  }
+  if(key==='percent-whole')checkValue(steps[0],d.total,'Это количество во всём запасе. В этом шаге нужны литры, соответствующие 1 %.');
+  if(key==='percent-ratio')checkValue(steps[0],d.part,'Это число взошедших семян. Какое число соответствует всем посеянным семенам?');
  }
  for(const s of steps){if(Array.isArray(s.answer)&&format==='unordered')s.answerFormat='unordered';}
  model.key=key;model.data=data;

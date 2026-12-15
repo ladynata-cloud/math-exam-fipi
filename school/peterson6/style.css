@@ -21,3 +21,16 @@ body:has(main details.inquiry-model[open],main details.first-errors[open],main .
 .help figure li + li { margin-top: .4rem; }
 .help figure meter { display: block; width: min(100%, 14rem); }
 .pm-visual .pm-chart.pcm-segment { min-width: 0; }
+
+:is(.saved-exercises,.written-work) ul{padding-inline-start:1.2em;line-height:1.6;overflow-wrap:anywhere}
+:is(.saved-exercises,.written-work) li+li{margin-top:12px}
+:is(.saved-exercises,.written-work) a{display:block;width:fit-content;padding-block:9px}
+.topic-search{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;font-weight:650;margin-top:2rem}
+.topic-search input{width:min(100%,25rem);font-weight:400}
+.lesson-card[hidden],section[data-topic-part][hidden]{display:none}
+
+/* Outside an exercise the helper explains how to start. Keep it in flow
+   below the catalogue so it cannot cover search or saved work. An explicit
+   cabinet entry keeps the usual launcher in the frame. */
+body:not(.peterson-cabinet-help) .peterson-help:has(> .peterson-help-panel[hidden] .peterson-help-actions button:disabled){position:static;margin:16px auto}
+html:has(.peterson-help-ready){scroll-padding-block-end:88px}
