@@ -107,3 +107,47 @@ test('the course and report reopen the exact grid and retain the diagnostic scor
   assert.equal(after.checks.latest.correct, 20);
   assert.doesNotMatch(after.recommendation.href, /#review=9$/);
 });
+
+test('page 20 retains an older probability draft and counts the new attempt only once', () => {
+  const older = {seed: 0, stage: 3, step: 0, help: false, attempted: false, independent: 2,
+    guided: 1, draft: '0,9', note: 'сначала проверить детали', checks: []};
+  const initial = completed();
+  initial.lessons.probability = older;
+  let raw = JSON.stringify(initial);
+  const localStorage = {getItem: () => raw, setItem: (key, value) => {assert.equal(key, journey.keys.path); raw = value;}};
+  function open(url) {
+    let mounted, link;
+    const location = new URL(url);
+    const history = {replaceState(_state, _title, href) { location.href = href; }};
+    const nodes = {};
+    const document = {createElement() {return {};}, querySelector(sel) {
+      return nodes[sel] ??= {innerHTML:'', classList:{remove() {}}, querySelector() {return null;}, prepend(el) {link = el.href;}};
+    }};
+    const ctx = vm.createContext({document, location, history, localStorage, URL, URLSearchParams,
+      PathData:D, PathPracticeView:{study() {}}, PathTaskFirst:{valid:()=>true, mount(_host, context) {mounted = context;}},
+      addEventListener() {}});
+    ctx.self = ctx.top = ctx.window = ctx;
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'../ege-baza/path/app.js'),'utf8'),ctx);
+    return {location, get mounted() {return mounted;}, get link() {return link;}};
+  }
+  const courseUrl = 'https://mathexam.space/ege-baza/path/index.html#lesson=probability';
+  const reader = open(courseUrl.replace('#', '?guide=steps#'));
+  assert.equal(reader.mounted.task.params.ratio,4);
+  assert.equal(reader.link,courseUrl);
+  reader.mounted.lesson.guided++;
+  reader.mounted.save();
+  reader.location.searchParams.delete('guide');
+  reader.mounted.fresh('probability');
+  assert.equal(reader.mounted.task.params.ratio,9);
+  reader.mounted.lesson.draft='0,1';
+  reader.mounted.lesson.independent++;
+  reader.mounted.save();
+  reader.mounted.save();
+  const reloaded = open(reader.location.href);
+  assert.equal(reloaded.mounted.task.params.ratio,9);
+  assert.equal(reloaded.mounted.lesson.draft,'0,1');
+  const back = open(reloaded.link);
+  assert.match(back.mounted.task.q,/детал/);
+  assert.deepEqual(JSON.parse(JSON.stringify(back.mounted.lesson)),{...older,guided:2,independent:3});
+  assert.equal(back.link,undefined);
+});
