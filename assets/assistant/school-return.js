@@ -15,7 +15,15 @@
     ['/pedagogam/','В мастерскую учителя'],['/pedagogam/#materialy','К материалам для урока'],
     ['/pedagogam/#teacher-workshop','К созданию тренажёров'],['/pedagogam/#lesson-board','К выбору доски'],
     ['/pedagogam/raboty/','К работам по учебникам'],['/pedagogam/50-trenazherov/','К библиотеке образцов'],
-    ['/pedagogam/deepseek/','К курсу для авторов'],['/pedagogam/deepseek/#hint-lab','К мастерской подсказок']
+    ['/pedagogam/deepseek/','К курсу для авторов'],['/pedagogam/deepseek/#hint-lab','К мастерской подсказок'],
+    ['/pedagogam/#materialy-webcoding','К своему тренажёру'],
+    ['/pedagogam/#teacher-sets','К готовым комплектам'],
+    ['/pedagogam/#teacher-start','К возможностям для учителя'],
+    ['/pedagogam/#materialy-procenty','К уроку · Проценты'],
+    ['/pedagogam/#materialy-drobi','К уроку · Дроби'],
+    ['/pedagogam/#materialy-delenie','К уроку · Вычисления'],
+    ['/pedagogam/#materialy-uravneniya','К уроку · Уравнения'],
+    ['/pedagogam/#materialy-treugolniki','К уроку · Треугольники']
   ]);
   const readURL = value => { try {
     const url = new URL(value, location.href);

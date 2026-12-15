@@ -138,6 +138,12 @@
     ['trainers', 'Каталог тренажёров', '/trainers/', 'Навигация', ['все тренажеры', 'каталог', 'поиск']],
     ['courses', 'Курсы по учебникам и темам', '/courses/', 'Навигация', ['учебники', 'курсы']],
     ['topics', 'Разборы тем', '/topics/', 'Навигация', ['объяснение', 'правило', 'темы']],
+    ["desk-procenty","К уроку · Скидка и новая цена","/pedagogam/#materialy-procenty","Материалы",[]],
+    ["desk-drobi","К уроку · Сложение дробей","/pedagogam/#materialy-drobi","Материалы",[]],
+    ["desk-delenie","К уроку · Ноль в частном","/pedagogam/#materialy-delenie","Материалы",[]],
+    ["desk-uravneniya","К уроку · Неизвестное в обеих частях","/pedagogam/#materialy-uravneniya","Материалы",[]],
+    ["desk-treugolniki","К уроку · Угол между сторонами","/pedagogam/#materialy-treugolniki","Материалы",[]],
+    ["desk-code","Веб-кодинг · сделать свой тренажёр","/pedagogam/#materialy-webcoding","Материалы",[]],
     ["teacher-materials","Материалы к уроку по темам","/pedagogam/#materialy","Материалы",[]],
     ["teacher-works","Самостоятельные и контрольные по учебникам","/pedagogam/raboty/#search","Материалы",[]],
     ["teacher-percents","Четыре варианта работы по процентам","/pedagogam/raboty/#arith-percent","Материалы",[]],
@@ -1227,9 +1233,26 @@
     // The name printed on a workshop link must work when pasted back
     // into the search field, even if the heading mentions a lesson number.
     var resource = catalogue.find(function(row) {
-      return row.id.indexOf('web-')===0 && normalize(row.title).replace(/[!?.,…]+/g,' ').trim().replace(/\s+/g,' ')===text;
+      return /^(?:web|desk)-/.test(row.id) && normalize(row.title).replace(/[!?.,…]+/g,' ').trim().replace(/\s+/g,' ')===text;
     });
     if (resource) return show('Откройте выбранный материал мастерской.',[resource.id]);
+    // A teacher can open a ready-to-use example without giving a
+    // learner the teacher's notes or the answers to the worksheet.
+    if (!/егэ|огэ|мцко|впр|контрольн|пдф|pdf|по учебник|распечат/.test(text)) {
+      var studio = /(?:попробова|нача|освои).{0,18}(?:веб|вайб)[ -]?код|сво[яюей].{0,16}подсказк.{0,20}тренаж|поменять подсказку/.test(text);
+      var teaching = /пятиминутк|мини[ -]?урок|показать (?:задание |пример )?(?:на доске|классу)|выдать (?:ученику |детям |классу )?(?:вариант|лист|задани)|дать работу классу|как (?:объяснить|помочь) (?:ученику|классу)|(?:ученик|ученица|дети).{0,20}(?:пута|перепута|пропуска|ошиб|складыва)/.test(text) &&
+        !/я ученик|я учусь|мне задал|передать файл|домашн|отчет|личн|ученику тренажер/.test(text);
+      if (studio || teaching) {
+        var desk = /скидк|процент/.test(text) ? 'procenty' : /обыкновенн.{0,7}дроб|дроб[ияеь]|знаменател/.test(text) && !/десятичн/.test(text) ? 'drobi' :
+          /делени|делить|частно[мег]|ноль в ответе/.test(text) ? 'delenie' :
+          /уравнени/.test(text) && !/квадратн|систем|дробн|тригонометр/.test(text) ? 'uravneniya' :
+          /равенств.{0,20}треугол|угол между сторонами|перв.{0,7}признак/.test(text) ? 'treugolniki' : '';
+        if (desk) return show('Здесь можно показать две задачи, обсудить типичную ошибку или выдать вариант без ответов.', ['desk-'+desk,'teacher-materials','desk-code']);
+        if (studio) return show('Начните с двух готовых задач. Напишите свою подсказку и посмотрите, как она появится у ученика.', ['desk-code','web-first','web-adapt']);
+        if (/^(?:пятиминутка|дать работу классу|выдать задание ученику|показать пример классу)$/.test(text))
+          return show('Выберите тему и задачу урока.', ['teacher-materials','teacher-works']);
+      }
+    }
     var transfer = /нейросет/.test(text) && /файл|код|txt/.test(text) &&
       /отправ|прикреп|загруз|прилож|переда|текстов.{0,5}копи/.test(text);
     var trainingFile = /файл.{0,18}тренаж|тренаж.{0,18}файл/.test(text) &&

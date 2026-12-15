@@ -33,6 +33,19 @@ function checkDiscovery(api) {
     const found = turn(text);
     check(!found.links.some(link=>link.url.startsWith('/pedagogam/deepseek/')),text);
   }
+  for (const row of api.catalogue.filter(row=>row.id.startsWith('desk-'))) first(row.title,row.id);
+  for (const [query,goal] of [
+    ['попробовать веб-кодинг','desk-code'],['поменять подсказку','desk-code'],
+    ['пятиминутка на проценты','desk-procenty'],['ученик путает скидку и цену','desk-procenty'],
+    ['показать на доске обыкновенные дроби','desk-drobi'],
+    ['как помочь ученику при делении','desk-delenie'],['ученик пропускает ноль в частном','desk-delenie'],
+    ['мини-урок про линейные уравнения','desk-uravneniya'],
+    ['показать классу угол между сторонами','desk-treugolniki'],
+    ['дать работу классу','teacher-materials']
+  ]) first(query,goal);
+  for (const text of ['я ученик путаю скидку и цену','ошибся в делении','десятичные дроби','дайте мне урок по квадратным уравнениям']) {
+    check(!turn(text).links[0]?.url.includes('/pedagogam/#materialy'),text);
+  }
   const paths = ['/', '/trainers/', '/foundations/', '/geometry-course/', '/ege-baza/', '/ege-profil/',
     '/oge/', '/school/peterson6/', '/trainers/oge-course/'];
   const goal = ['/trainers/prosto-procenty-6.html','/learning/grade6-percent-proportions/index.html',
