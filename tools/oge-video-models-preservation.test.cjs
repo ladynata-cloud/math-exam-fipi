@@ -10,6 +10,29 @@ const graphIntersections = require('./fixtures/oge22-intersections-display.json'
 const ROOT = path.resolve(__dirname, '..');
 const updates = require('./fixtures/oge-worked-steps-native-bytes.json');
 const BASE = '89ee66bfe5068f16364d61d091fcbf1a1cbd6287';
+test('independent lessons preserve the exact preceding HTML and reject partial revisions', () => {
+  const rules = require('./fixtures/oge-independent-lessons.json');
+  const {restoreIndependentLesson} = require('./oge-independent-preservation.cjs');
+  const previous = 'd94ce3fb3b3e689cb052c8fe47ed0c55e38e3bc5';
+  const sha = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
+  assert.deepEqual(Object.keys(rules).sort(), [entries[11], entries[24]]);
+  for (const [file, rule] of Object.entries(rules)) {
+    const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const prior = execFileSync('git', ['show', previous + ':' + file], {cwd:ROOT, encoding:'utf8'});
+    assert.equal(sha(source), rule.afterSha256);
+    assert.equal(sha(prior), rule.beforeSha256);
+    assert.equal(restoreIndependentLesson(file, source), prior);
+    assert.equal(restoreIndependentLesson('wrong.html', source), source);
+    assert.equal(restoreIndependentLesson(file, prior), prior);
+    for (const {before, after} of [...rule.html, ...rule.scripts.flatMap(script => script.fragments)]) {
+      for (const invalid of [before, after + after, '!' + after.slice(1)]) {
+        const edited = source.replace(after, () => invalid);
+        assert.notEqual(edited, source);
+        assert.notEqual(sha(restoreIndependentLesson(file, edited)), rule.beforeSha256);
+      }
+    }
+  }
+});
 for (const [number, file] of Object.entries(entries)) {
   test(file + ': only the exact optional model includes change', () => {
     const current = fs.readFileSync(path.join(ROOT, file), 'utf8');
