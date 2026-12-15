@@ -144,8 +144,13 @@
  .stereo-work .condition>.caption{margin:4px 0 0;font-size:14px;line-height:1.3}
  .stereo-work .work h2{font-size:18px;margin:0 0 6px}
 }
+.space-controls{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.space-controls .space-options{flex:1 1 132px;min-width:0}
+.space-controls .space-options[open]{flex-basis:auto}
+#main .space-controls .profile-skill-button{padding:6px 9px;font-size:15px}
 #main .space-options{margin:6px 0 10px;border:0;padding:0;background:transparent;color:#13594e;font-size:15px}
-#main .space-options summary{cursor:pointer;padding:7px 0}
+#main .space-options summary{cursor:pointer;padding:2px 0}
+#main .space-options summary span{display:block;color:#465f5f;font-size:14px;font-weight:400}
 #main .space-options .modes{margin:5px 0}
 #main:has(.cube-proof)>p:has([href*="visual-steps"]){display:flex;gap:8px;flex-wrap:wrap}
 #main:has(.cube-proof):focus:not(:focus-visible),#main:has(.stereo-work):focus:not(:focus-visible){outline:none}
@@ -27218,8 +27223,18 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   const panel=document.createElement('details');
   panel.className='space-options';
   const summary=document.createElement('summary');
-  summary.textContent=modeLabels[mode]+' · Сменить режим';
-  panel.append(summary);modes.before(panel);panel.append(modes);
+  summary.textContent='Сменить режим';
+  const current=document.createElement('span');
+  current.textContent=mode==='guided'?'По шагам':modeLabels[mode];
+  summary.append(current);
+  const controls=document.createElement('div');
+  controls.className='space-controls';
+  modes.before(controls);
+  controls.append(panel);
+  panel.append(summary,modes);
+  // The prerequisite map stays one action away even with the modes collapsed.
+  const skills=modes.querySelector('.profile-skill-entry,.profile-skill-slot');
+  if(skills)controls.append(skills);
   panel.open=root.innerWidth>740;
  }
  if(isNumber){

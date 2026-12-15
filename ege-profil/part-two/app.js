@@ -1042,8 +1042,18 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   const panel=document.createElement('details');
   panel.className='space-options';
   const summary=document.createElement('summary');
-  summary.textContent=modeLabels[mode]+' · Сменить режим';
-  panel.append(summary);modes.before(panel);panel.append(modes);
+  summary.textContent='Сменить режим';
+  const current=document.createElement('span');
+  current.textContent=mode==='guided'?'По шагам':modeLabels[mode];
+  summary.append(current);
+  const controls=document.createElement('div');
+  controls.className='space-controls';
+  modes.before(controls);
+  controls.append(panel);
+  panel.append(summary,modes);
+  // The prerequisite map stays one action away even with the modes collapsed.
+  const skills=modes.querySelector('.profile-skill-entry,.profile-skill-slot');
+  if(skills)controls.append(skills);
   panel.open=root.innerWidth>740;
  }
  if(isNumber){
