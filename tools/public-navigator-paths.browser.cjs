@@ -25,7 +25,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
     tab.on('pageerror',error=>errors.push(String(error)));
     const one = selector => tab.locator(selector);
     const visible = selector => one(selector).waitFor({state:'visible'});
-    const back = one('#mx-school-return a');
+    const back = one('#mx-school-return nav > a');
     async function check(tag) {
       await tab.evaluate(()=>document.fonts.ready);
       const metrics=await tab.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
@@ -50,6 +50,10 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await check('entrance');
       const workshop=one('.mx-school-roles a[href="/pedagogam/deepseek/"]');
       assert.equal(await workshop.isVisible(),true);
+      assert.equal(await workshop.locator('span').evaluateAll(labels=>labels.every(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.left>=0 && rect.right<=innerWidth+1 && rect.top>=0 && rect.bottom<=innerHeight+1 && rect.width>0;
+      })),true,'Both parts of the web-coding link are on the first screen');
       assert.deepEqual(await workshop.locator('span').allTextContents(),['Веб-кодинг','Создать тренажёр']);
       assert.equal(await one('.picker-card:visible').count(),6);
       if(width<=760){
@@ -237,6 +241,26 @@ module.exports = async function schoolPaths(browser,origin,out) {
         await tab.waitForURL(origin+'/courses/'+(width===390?'#class-'+grade:''));
         await visible('.mx-grade button[aria-pressed="true"]');
         assert.equal(await one('.mx-grade [aria-controls="mx-grade-resources"][aria-pressed="true"]').innerText(),grade);
+      }
+      });
+      await journey('class-memory',async()=>{
+      if(width===390 || width===1280){
+        await tab.goto(origin+'/courses/#class-6');
+        await one('#mx-grade-resources a[href="/trainers/vpr-math/index.html?route=g6"]').click();
+        await visible('#mx-school-return');
+        await tab.goBack();
+        const active=one('.mx-grade [aria-controls="mx-grade-resources"][aria-pressed="true"]');
+        await active.filter({hasText:/^6$/}).waitFor();
+        const seven=one('.mx-grade [aria-controls="mx-grade-resources"]').filter({hasText:/^7$/});
+        await seven.click();
+        await tab.reload();
+        await active.filter({hasText:/^7$/}).waitFor();
+        assert.equal(await tab.evaluate(()=>location.hash),'#class-7');
+        await seven.click();
+        await tab.reload();
+        await visible('.mx-grade');
+        assert.equal(await tab.evaluate(()=>location.hash),'');
+        assert.equal(await active.count(),0);
       }
       });
       await journey('teaching',async()=>{

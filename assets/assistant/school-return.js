@@ -110,7 +110,7 @@
   function restore() {
     if (!saved || !['back_forward','reload'].includes(reentry) || !known(here)) return;
     const grade = document.querySelectorAll('.mx-grade button[aria-controls="mx-grade-resources"]')[saved.grade];
-    if (grade && grade.getAttribute('aria-pressed') !== 'true') grade.click();
+    if (!/^#class-(?:5|6|7|8|9|10-11)$/.test(location.hash) && grade && grade.getAttribute('aria-pressed') !== 'true') grade.click();
     const chip = document.querySelectorAll('#chips .chip')[saved.group];
     if (chip && !chip.classList.contains('active')) chip.click();
     const input = document.querySelector('#search');

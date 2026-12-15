@@ -496,14 +496,23 @@
       b.addEventListener('click', () => {
         const selected=b.getAttribute('aria-pressed') === 'true' ? '' : key;
         change(selected);
-        // A direct class link should still match what is visible after a
-        // change. Keep the plain catalogue URL plain for existing visits.
-        if (/^#class-(?:5|6|7|8|9|10-11)$/.test(location.hash)) {
-          try {
+        // A restored class is a hint for that entry, not a reason to
+        // undo a later choice or bring a dismissed panel back on reload.
+        const direct=/^#class-(?:5|6|7|8|9|10-11)$/.test(location.hash);
+        try {
+          const nav=window.navigation;
+          const state=nav?.currentEntry?.getState?.() || (!nav && history.state);
+          let next=state;
+          if (state?.mathExamReturn) {
+            const grade=Object.keys(options).indexOf(selected);
+            next={...state,mathExamReturn:{...state.mathExamReturn,grade}};
+          }
+          if(direct) {
             const fragment=selected?'#class-'+selected.replace('–','-'):'';
-            history.replaceState(history.state,'',location.pathname+location.search+fragment);
-          } catch (_) { /* The menu works without changing the address. */ }
-        }
+            history.replaceState(nav?history.state:next,'',location.pathname+location.search+fragment);
+          } else if(!nav && next!==state) history.replaceState(next,'');
+          if(nav?.updateCurrentEntry && next!==state)nav.updateCurrentEntry({state:next});
+        } catch (_) { /* Picking a class needs neither history nor storage. */ }
       });
       controls.append(b);
     }
