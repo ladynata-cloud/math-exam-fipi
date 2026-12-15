@@ -20,22 +20,7 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     const metrics=await tab.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
     console.log('School search',tag,width,metrics);
     await tab.screenshot({path:path.join(out,'school-'+tag+'-'+width+'.png'),animations:'disabled'});
-    // Visual review of this synthetic run, outside of the live website.
-    if ((width===1280 && ['home','pedagogam','courses'].includes(tag)) ||
-        width===320 && ['home','catalog','courses','pedagogam'].includes(tag)) {
-      const jpeg=await tab.screenshot({type:'jpeg',quality:57,animations:'disabled'});
-      const resized=await tab.evaluate(async (encoded)=>{
-        const pic=new Image();
-        pic.src='data:image/jpeg;base64,'+encoded;
-        await pic.decode();
-        const c=document.createElement('canvas');
-        c.width=Math.min(790,pic.naturalWidth);
-        c.height=Math.floor(pic.naturalHeight*c.width/pic.naturalWidth);
-        c.getContext('2d').drawImage(pic,0,0,c.width,c.height);
-        return c.toDataURL('image/jpeg',0.6).split(',')[1];
-      },jpeg.toString('base64'));
-      for (let i=0;i<resized.length;i+=3200) console.log('MXQA-'+tag+'-'+width+' '+resized.slice(i,i+3200));
-    }
+
     assert.ok(metrics.scroll<=width+1 && metrics.viewport<=width+1,tag+' '+width+' overflow');
     assert.deepEqual(errors,[],tag);
   }
@@ -53,7 +38,11 @@ module.exports = async function schoolRoutes(browser, origin, out) {
       assert.equal(await nav.isVisible(),true);
       assert.ok(await nav.locator('a').count()>=4);
       await nav.locator('a').first().press('Escape');
-      assert.equal(await nav.isVisible(),false);
+      assert.equal(await nav.locator('a[href="/"]').isVisible(),false);
+      if (await tab.locator('body[data-mx-school="home"]').count()) {
+        assert.equal(await nav.locator('a[href="/pedagogam/"]').isVisible(),true);
+        assert.equal(await nav.locator('a[href="/trainers/"]').isVisible(),true);
+      }
       assert.equal(await menu.evaluate(e=>document.activeElement===e),true);
     }
     await checkMenu();

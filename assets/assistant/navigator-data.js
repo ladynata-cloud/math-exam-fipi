@@ -448,6 +448,7 @@
   function normalize(value) {
     // NFKC turns the Russian number sign into "No"; preserve its meaning first.
     return value.replace(/№/g, ' номер ').normalize('NFKC').toLowerCase().replace(/ё/g, 'е')
+      .replace(/(^|[^0-9])([5-9]|1[01])\s*кл\.?(?=$|[^а-яa-z])/g, '$1$2 класс')
       .replace(/(^|[^а-яa-z])([ое])ге(?=$|[^а-яa-z])/g, '$1$2гэ')
       .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, ' ')
       .replace(/\s+/g, ' ').trim();
@@ -555,6 +556,8 @@
       /(?:моя|мою|мое|мои)\s+(?:домашн[а-я]*\s+(?:работ|задан)|упражнен[а-я]*\s+от\s+(?:учител|преподавател))/.test(request);
   }
   function accessIntent(text) {
+    // "без входа" describes a public exercise, not a request for an account.
+    if (!/мо[еия]|назначени|задали|личн/.test(text)) text = text.replace(/(?:^|\s)без\s+(?:входа(?:\s+в\s+кабинет)?|кабинета)(?=$|[^а-я])/g, ' ');
     // Match the noun's case forms, without confusing "входная диагностика"
     // with an account problem. These intents never count as learning failure.
     return assignedWork(text) || /кабинет|парол|логин|личн.{0,8}ссыл|авторизац|авторизова|войти|(?:^|[^a-zа-я])pin(?:$|[^a-zа-я])|(?:^|[^а-я])пин(?:[- ]?код)?(?:$|[^а-я])/.test(text)

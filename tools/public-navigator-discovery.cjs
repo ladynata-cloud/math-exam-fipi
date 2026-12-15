@@ -32,7 +32,7 @@ function checkDiscovery(api) {
     '/oge/', '/school/peterson6/', '/trainers/oge-course/'];
   const goal = ['/trainers/prosto-procenty-6.html','/learning/grade6-percent-proportions/index.html',
     '/trainers/percent-proportion-word-problems-6.html'];
-  const questions = ['проценты','проценты 6 класс','покажите последние тренажёры по теме проценты',
+  const questions = ['проценты','проценты 6 класс','проценты без входа','покажите последние тренажёры по теме проценты',
     'ПРОЦЕНТЫ!','Нужен бесплатный тренажер по процентам','мне нужны проценты','задачи 6 класса на проценты',
     'упражнения 6 класс на проценты','ищу занятия на проценты','процнты'];
   for (const path of paths) for (const q of questions) {
@@ -52,7 +52,7 @@ function checkDiscovery(api) {
     journeys++;
   }
   const expected = {
-    'geometry-grade7':['геометрия 7 класс','7 класс геометрия'],
+    'geometry-grade7':['геометрия 7 класс','7 класс геометрия','7 кл. геометрия'],
     'geometry-first':['с чего начать геометрию'],
     'atlas-area-triangle':['площадь треугольника'],
     'atlas-right-triangle':['прямоугольный треугольник'],
@@ -127,7 +127,10 @@ function checkDiscovery(api) {
   check(hidden.kind === 'privacy' && !hidden.dialog?.percentTopic && !hidden.text.includes('1234'), 'privacy first');
   check(!turn('Геометрия', '/', turn('проценты')).dialog.percentTopic, 'forgot old topic');
   check(!turn('не нужны проценты').links.some(link => /percent|procent/.test(link.url)), 'refused topic');
-  const pinned = ['percent-route','percent-oge','ratios-vilenkin','like-terms-train','geometry-first','transversal','sections','parameters-18'];
+  first('проценты 8 кл.', 'percent-change');
+  first('8кл проценты', 'percent-change');
+  first('впр 7кл. базовый', 'vpr-g7');
+  const pinned = ['first-point','percent-route','percent-oge','ratios-vilenkin','like-terms-train','geometry-first','transversal','sections','parameters-18'];
   for (const id of new Set(Object.keys(expected).concat(pinned))) {
     const entry = api.catalogue.find(row => row.id === id);
     if (entry && entry.title.length >= 20 && !['contact','cabinet','percentages'].includes(id)) first(entry.title, id);
