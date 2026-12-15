@@ -814,10 +814,11 @@
     const params = new URLSearchParams(root.location.search);
     if (['embed','embedded','board','print','preview','offline','room','teacher','learning','groupLesson','g7-board','exam'].some(key => params.has(key))) return;
     const path = root.location.pathname.replace(/\/index\.html$/, '/');
+    const selectedGrade = path === '/geometry-merzlyak/' && /^\?grade=[789]$/.test(root.location.search);
     const textbook = path === '/geometry-course/textbook/';
     const planes = /^\/geometry-(?:course|merzlyak|pogorelov)\/(?:atlas\/(?:similarity(?:-signs|-method)?|trapezoid|inscribed|area-triangle|merzlyak-base-8-(?:8|9|12|13|14|22|23)|pogorelov-base-(?:8-59|9-(?:103|106|107|126|130)))\.html)?$/.test(path)
       || ['/oge/','/topics/oge-geometriya/','/ege-baza/','/ege-profil/'].includes(path);
-    if ((planes || textbook) && !shelf && !root.location.search && !root.MathExamBookEdition &&
+    if ((planes || textbook) && !shelf && (!root.location.search || selectedGrade) && !root.MathExamBookEdition &&
         !document.getElementById('mx-planimetry-script')) {
       document.head.append(element('script', undefined, {
         id:'mx-planimetry-script',
@@ -834,7 +835,7 @@
       !document.body.classList.contains('arz-method') &&
       !/^\/(?:trainers|book|b|learning)\//.test(path);
     const publicGrade = root.MathExamPublicAssistantData?.publicGradeRoute?.(root.location.pathname,root.location.search);
-    if (!shelf && (publicGrade || /^(?:|\?start=(?:part|strips))$/.test(root.location.search)) &&
+    if (!shelf && (selectedGrade || publicGrade || /^(?:|\?start=(?:part|strips))$/.test(root.location.search)) &&
         (hub || planes || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&
         !document.getElementById('mx-school-return-script')) {
       document.head.append(element('script', undefined, {

@@ -194,8 +194,7 @@
     }
   }
 
-  function mountModel(el,task,session) {
-    const item = modelQuestion(task);
+  function mountModel(el,task,session,item=modelQuestion(task)) {
     if (!item) return false;
     const state = session.value;
     for (const key of ['constructed','choicesOpen','wrong']) state[key] = !!state[key];
@@ -244,5 +243,20 @@
     const drawing = figures.get(task.id)(task.params || task.model, step);
     return {equation: drawing.equation, svg: `<svg xmlns="http://www.w3.org/2000/svg" class="task-figure plane-figure" data-plan="${task.id}" data-step="${step}" viewBox="0 0 310 204" role="img" aria-label="${drawing.title}"><title>${drawing.title}</title>${drawing.svg}</svg>`};
   }
-  root.PathPlanePractice = {supports: task => figures.has(task.id), frame, mountModel};
+  // As in the grade 7 models, attach to the existing session API. An older
+  // cached models.js knows this API but treats every right triangle as an
+  // exercise in completing a rectangle, even for sine and cosine.
+  const models = root.PathModels;
+  if (typeof models?.session === 'function') {
+    const previous = models.mount;
+    models.mount = (el,task,options={}) => {
+      const item = modelQuestion(task);
+      if (!item) return previous(el,task,options);
+      const session = models.session(el,task.model.kind,options);
+      mountModel(el,task,session,item);
+      return session;
+    };
+  }
+  root.PathPlanePractice = {supports: task => figures.has(task.id), frame, mountModel,
+    supportsModel: task => !!modelQuestion(task) && typeof models?.session === 'function'};
 })(globalThis);

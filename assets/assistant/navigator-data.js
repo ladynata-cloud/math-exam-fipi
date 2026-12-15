@@ -306,6 +306,8 @@
     ['stereo-textbook', 'Атанасян 10–11: занятия по учебнику', '/stereo-course/textbook/', 'Учебники', ['атанасян 10', 'атанасян 11', 'учебник', 'стереометрия']],
     ['atana-plane-651', 'Атанасян · 8 класс, №651', '/geometry-course/textbook/#atanasyan-7-9-main-651-part-1', 'Геометрия', ['атанасян №651']],
     ['atana-plane-659', 'Атанасян · 8 класс, №659', '/geometry-course/textbook/#atanasyan-7-9-main-659-part-1', 'Геометрия', ['атанасян №659']],
+    ['atana-plane-659-2', 'Атанасян · 8 класс, №659 б', '/geometry-course/textbook/#atanasyan-7-9-main-659-part-2', 'Геометрия', ['атанасян №659 б']],
+    ['atana-plane-659-3', 'Атанасян · 8 класс, №659 в', '/geometry-course/textbook/#atanasyan-7-9-main-659-part-3', 'Геометрия', ['атанасян №659 в']],
     ['atana-plane-846', 'Атанасян · 8 класс, №846', '/geometry-course/textbook/#atanasyan-7-9-main-846-part-1', 'Геометрия', ['атанасян №846']],
     ['atana-plane-847', 'Атанасян · 8 класс, №847', '/geometry-course/textbook/#atanasyan-7-9-main-847-part-1', 'Геометрия', ['атанасян №847']],
     ['atana-plane-862', 'Атанасян · 8 класс, №862', '/geometry-course/textbook/#atanasyan-7-9-main-862-part-1', 'Геометрия', ['атанасян №862']],
@@ -1171,16 +1173,21 @@
     if (!oge && !ege && !numbers.length && studyDestination(text, state, classNumber(text))) return null;
     if (!/информатик/.test(text) && numbers.length <= 1) {
       if (!oge && !/2026|стереометр|пробник|полный вариант|критери|справоч|прогресс|результат|лаборатор|достижени|тренажер по стерео|атанасян|погорелов|мерзляк/.test(text)) {
-        if (examLevel==='ege-profile' && number===1 && /планиметр|подоби|треугол|площад|геометр/.test(text))
+        var planeLevel = examLevel || (ege && !/профил|баз/.test(text) ? context : '');
+        if (planeLevel==='ege-profile' && number===1 && /планиметр|подоби|треугол|площад|геометр/.test(text))
           return curated('topic','Начните с условия №1. Если после ответа трудно обосновать ход, разберите задачу с двумя треугольниками.', ['ege-profile-planimetry-start','plane-proof'],state);
-        if (examLevel==='ege-profile' &&
+        if (planeLevel==='ege-profile' &&
             (number===17 || (number===null && /планиметр|подоби|подобн.+треугол/.test(text) && /доказ|втор[а-я]* част/.test(text))))
           return curated('topic','В №17 профильного ЕГЭ сначала обоснуйте геометрический факт, затем переходите к расчёту. Для разминки есть задача на подобие.', ['plane-profile-proof','plane-proof'],state);
-        if (examLevel==='ege-base' &&
-            ([9,10,12].includes(number) || (number===null && /планиметр|по клетк|клетчат|трапец/.test(text)))) {
+        if (planeLevel==='ege-profile' && number===null && /планиметр/.test(text))
+          return curated('topic','Выберите короткую задачу №1 или развёрнутое решение №17. В обоих случаях начните с данных чертежа.', ['ege-profile-planimetry-start','plane-profile-proof','plane-proof'],state);
+        if (planeLevel==='ege-base' &&
+            ([9,10,12].includes(number) || (number===null && /планиметр|по клетк|клетчат|трапец|масштаб|треугол|параллелограмм|четырехугол/.test(text)))) {
           var baseTopics = number===9 ? ['plane-grid'] : number===10 ? ['plane-practical']
             : number===12 ? (/трапец|четырехугол|параллелограмм/.test(text) ? ['plane-quad','plane-triangle'] : ['plane-triangle','plane-quad'])
+            : /масштаб/.test(text) ? ['plane-practical','plane-grid']
             : /трапец|четырехугол|параллелограмм/.test(text) ? ['plane-quad','plane-triangle']
+            : /треугол/.test(text) && !/клет/.test(text) ? ['plane-triangle','plane-quad']
             : ['plane-grid','plane-practical','plane-triangle'];
           return curated('topic','В базовом ЕГЭ на плоскости встречаются задачи по клеткам, на масштаб и на свойства фигур. Откройте нужное условие.',baseTopics,state);
         }
@@ -1525,10 +1532,17 @@
       return done(result('clarify', 'Нужна подготовка к ОГЭ или ЕГЭ по информатике?', ['oge-informatics', 'informatics-graphs', 'informatics-logic'], state,
         [choice('ОГЭ по информатике'), choice('ЕГЭ по информатике')]));
     }
+    var bookNumber = number;
+    if (!numbers.length && /атанасян/.test(text)) {
+      var atlasExercise = text.match(/(?:^|[^\d])(651|659|846|847|862|864)(?!\d)/g);
+      if (atlasExercise?.length===1) bookNumber=Number(atlasExercise[0].replace(/\D/g,''));
+    }
     if (!oge && !ege && /атанасян/.test(text) && (grade===null || grade===8) && !/стереометр/.test(text) &&
-        number!==null && [651,659,846,847,862,864].includes(number)) {
+        bookNumber!==null && [651,659,846,847,862,864].includes(bookNumber)) {
+      var part = bookNumber===659 && text.match(/659\s*[(.]?\s*([бв])(?=\s*(?:[).,?!]|$)|\s+(?:част|атанасян|пожалуйста))/);
+      var suffix = part ? (part[1]==='б'?'-2':'-3') : '';
       return done(result('textbook','Откройте задание по Атанасяну для 8 класса. Если в нём несколько частей, их можно сменить прямо в задаче.',
-        ['atana-plane-'+number,'atanasyan-textbook'],state));
+        ['atana-plane-'+bookNumber+suffix,'atanasyan-textbook'],state));
     }
     // Keep the exam, edition and specific number ahead of broad shape words.
     var similar = /подоби[еяюим]|подобн[а-я]*.{0,18}треугол|треугол.{0,18}подобн/.test(text) && !/подобн[а-я]* (?:задач|пример|задани|слагаем)/.test(text);
@@ -1652,7 +1666,7 @@
         : !wantsProfile && !wantsBase ? context : '';
       if (level === 'ege-profile') return done(result('ege', 'В профильном ЕГЭ можно выбрать номер задания в карте курса. Для планиметрии, векторов и стереометрии есть отдельные входы.', number === 1 ? ['ege-planimetry', 'ege-profile'] : number === 2 ? ['ege-vectors', 'ege-profile'] : number === 3 ? ['ege-stereo', 'ege-profile'] : ['ege-profile', 'ege-planimetry', 'ege-stereo'], state));
       if (level === 'ege-base') return done(result('ege', 'Откройте маршрут базового ЕГЭ и выберите нужную тему или номер. Для процентов и совместной работы есть отдельные занятия.', ['ege-base', 'base-percent', 'work-rate'], state));
-      var levelSuffix = number === null ? '' : ': задание ' + number;
+      var levelSuffix = (plane ? ' планиметрия' : '') + (number === null ? '' : ': задание ' + number);
       return done(result('clarify', 'Нужен базовый или профильный ЕГЭ по математике?', ['ege-base', 'ege-profile'], state,
         [choice('ЕГЭ база', 'ЕГЭ база' + levelSuffix), choice('ЕГЭ профиль', 'ЕГЭ профиль' + levelSuffix)]));
     }

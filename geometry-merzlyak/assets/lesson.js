@@ -38,9 +38,34 @@ const resultText={
  legacy:'Верно. Для прежней попытки подробности помощи не установлены. Новый вариант позволит проверить самостоятельность.'
 };
 function comparison(text){return '<div class="callout"><p>'+E(U.bridge)+'</p><p>'+E(U.idea)+'</p><small>'+(text.trim()?'Сравни свою формулировку: указаны ли нужные условия?':'Попробуй теперь сформулировать вывод своими словами.')+'</small></div>';}
-function currentCheck(){return state.lastCheckMode===(state.stage===3?'guided':'independent')?state.lastCheck:'';}
+function checkMode(){return state.stage===3?'guided':'independent';}
+function currentCheck(){
+ if(!state.lastCheck||state.lastCheckMode!==checkMode())return '';
+ const guided=state.stage===3,draft=(guided?state.guidedDraft:state.draft).trim();
+ if(!draft)return '';
+ if(state.lastCheck==='wrong'){
+  if(guided&&state.guidedErrorStep!==state.taskStep)return '';
+  return draft===state.lastWrong?'wrong':'';
+ }
+ // Old saves may contain a later, ungraded draft beside a previous success.
+ return !guided&&state.solved&&T.checkTask(task(),draft).status==='correct'?'correct':'';
+}
+function editAnswer(value,invalid=false){
+ const field=state.stage===3?'guidedDraft':'draft';
+ const changed=state[field].trim()!==value.trim();
+ state[field]=value;
+ if((changed||invalid)&&state.lastCheckMode===checkMode()){
+  // Keep the earned result, assistance and archived explanation. Only the
+  // verdict and the link from this field to a specific answer are obsolete.
+  state.lastCheck='';state.lastCheckMode='';state.lastWrong='';state.errorAdviceAnswer='';
+  refreshAnswer();
+ }else if(changed){
+  const feedback=document.getElementById('answer-feedback');
+  feedback.className='feedback';feedback.textContent='';
+ }
+}
 function answerFeedback(){return currentCheck()==='wrong'?'Пока не совпало. Можно исправить ответ самостоятельно или по желанию открыть помощь.':state.stage===4&&currentCheck()==='correct'?(resultText[state.result]||'Верно.') : '';}
-function adviceUI(){return (currentCheck()==='wrong'?'<div class="help-offer">'+(state.mistakes>=2?'<p id="help-offer">Две или больше ошибок — повод проверить ход мысли. Подсказка откроется только по твоему выбору.</p>':'')+'<button data-action="error-advice">Понять ошибку</button></div>':'')+(state.errorAdvice&&currentCheck()?'<div id="error-advice-box" tabindex="-1" class="callout"><strong>Подсказка к попытке «'+E(state.errorAdviceAnswer||state.lastWrong)+'»</strong><p>'+E(state.errorAdvice)+'</p></div>':'');}
+function adviceUI(){return (currentCheck()==='wrong'?'<div class="help-offer">'+(state.mistakes>=2?'<p id="help-offer">Две или больше ошибок — повод проверить ход мысли. Подсказка откроется только по твоему выбору.</p>':'')+'<button data-action="error-advice">Понять ошибку</button></div>':'')+(state.errorAdvice&&currentCheck()==='wrong'&&state.errorAdviceAnswer===state.lastWrong?'<div id="error-advice-box" tabindex="-1" class="callout"><strong>Подсказка к попытке «'+E(state.errorAdviceAnswer)+'»</strong><p>'+E(state.errorAdvice)+'</p></div>':'');}
 function helpUI(){const t=task();return '<ol aria-live="polite" class="proof-list help-steps">'+t.steps.slice(0,state.helpRevealed).map((s,i)=>'<li tabindex="-1" data-help-step="'+i+'"><strong>Шаг '+(i+1)+'. '+E(s.question)+'</strong>'+(state.helpExplained.includes(i)?'<div data-help-explanation="'+i+'"><p>'+E(s.reason)+'</p><p>Ответ шага: '+E(T.format(s.answer))+'.</p></div>':'<button data-help-explain="'+i+'">Объяснить этот шаг</button>')+'</li>').join('')+'</ol>'+(state.fullSolution?'<p class="callout">Ответ: '+E(T.format(t.answer))+'. Закрой разбор и проверь себя на новом условии.</p>':'');}
 function outcomeLabel(v){
  if(v.assisted&&v.result==='first')return 'Сначала решено с первого раза без помощи; затем открыт разбор';
@@ -59,7 +84,7 @@ function historyUI(){
   (v.errorAdvice?'<p>'+E(v.errorAdvice)+'</p>':'')+'</article>'
  ).join('')+'</details>';
 }
-function independentSupport(){const status=state.assisted?'Помощь открыта':state.repeatedTask?'Знакомое условие':state.attemptSchema!==2?'Подробности прежней помощи неизвестны':'Помощь не открывалась';return '<p id="attempt-summary" class="attempt-summary"><strong>'+status+'.</strong> '+(state.solved?E(outcomeLabel(state))+'. '+(state.assisted?'Следующий шаг — новый вариант без помощи.':'Попробуй ещё один вариант или объясни решение своими словами.'):state.mistakes?'Ошибок: '+state.mistakes+'. Можно продолжить самому.':'Начни с собственного решения.')+'</p>'+adviceUI()+'<div class="row support-actions"><button data-action="show-solution"'+(state.helpRevealed>=task().steps.length?' disabled':'')+'>'+(state.helpRevealed?'Следующий шаг':'Маленькая подсказка')+'</button><button data-action="full-solution"'+(state.fullSolution?' disabled':'')+'>Полный разбор с ответом</button></div><div id="hint-box">'+helpUI()+'</div>'+(state.noFreshTask?'<p id="fresh-task-notice" class="callout">В следующих вариантах новых условий не нашлось. Текущая работа сохранена: можно повторить её или выбрать другую тему. Повторение не добавляет новый самостоятельный успех.</p>':'')+'<button data-action="new-task"'+(state.noFreshTask?' disabled':'')+' class="'+(state.solved||state.fullSolution?'primary':'')+'">'+(state.solved||state.assisted?'Новый вариант без помощи':'Другой самостоятельный вариант')+'</button><p id="attempt-totals" class="muted">С первого раза без помощи: '+state.independent+'. Самостоятельно исправлено: '+state.selfCorrected+'. С помощью: '+state.assistedSolved+'. Это результаты задач, а не оценка освоения всей темы.</p>'+historyUI();}
+function independentSupport(){const status=state.assisted?'Помощь открыта':state.repeatedTask?'Знакомое условие':state.attemptSchema!==2?'Подробности прежней помощи неизвестны':'Помощь не открывалась';return '<p id="attempt-summary" class="attempt-summary"><strong>'+status+'.</strong> '+(state.solved&&currentCheck()!=='correct'?'Прежнее решение сохранено. '+(currentCheck()==='wrong'?'Исправь новую запись.':'Новую запись нужно проверить.') :state.solved?E(outcomeLabel(state))+'. '+(state.assisted?'Следующий шаг — новый вариант без помощи.':'Попробуй ещё один вариант или объясни решение своими словами.'):state.mistakes?'Ошибок: '+state.mistakes+'. Можно продолжить самому.':'Начни с собственного решения.')+'</p>'+adviceUI()+'<div class="row support-actions"><button data-action="show-solution"'+(state.helpRevealed>=task().steps.length?' disabled':'')+'>'+(state.helpRevealed?'Следующий шаг':'Маленькая подсказка')+'</button><button data-action="full-solution"'+(state.fullSolution?' disabled':'')+'>Полный разбор с ответом</button></div><div id="hint-box">'+helpUI()+'</div>'+(state.noFreshTask?'<p id="fresh-task-notice" class="callout">В следующих вариантах новых условий не нашлось. Текущая работа сохранена: можно повторить её или выбрать другую тему. Повторение не добавляет новый самостоятельный успех.</p>':'')+'<button data-action="new-task"'+(state.noFreshTask?' disabled':'')+' class="'+(state.solved||state.fullSolution?'primary':'')+'">'+(state.solved||state.assisted?'Новый вариант без помощи':'Другой самостоятельный вариант')+'</button><p id="attempt-totals" class="muted">С первого раза без помощи: '+state.independent+'. Самостоятельно исправлено: '+state.selfCorrected+'. С помощью: '+state.assistedSolved+'. Это результаты задач, а не оценка освоения всей темы.</p>'+historyUI();}
 function refreshAnswer(){const f=document.getElementById('answer-feedback');if(f){f.textContent=answerFeedback();f.className='feedback '+(currentCheck()==='correct'?'good':currentCheck()==='wrong'?'error':'');}const box=document.getElementById('independent-support');if(box)box.innerHTML=independentSupport();const advice=document.getElementById('guided-advice');if(advice)advice.innerHTML=adviceUI();}
 function markHelp(event){state.assisted=true;state.hints++;save(event||'hint');}
 function render(){clearTimeout(timer);if(lab?.destroy)lab.destroy();lab=null;pending=null;nav();let h='<p class="step-label">'+String(state.stage+1).padStart(2,'0')+' / '+labels.length+'</p>';
@@ -112,17 +137,17 @@ function newTask(redraw=true){
 }
 function finish(){save('finish');const done=state.guided&&state.proof&&(U.goal==='explore'?state.moved:state.construction)&&state.observation.trim().length>=10;state.complete=done;save();const f=document.createElement('div');f.className='fin';f.innerHTML='<div class="fin-inner"><div class="result-icon">◇</div><p class="eyebrow">Итог занятия</p><h1>'+(done?'Маршрут с опорой пройден':'Ты продвинулся в теме')+'</h1><p class="law">'+E(U.idea)+'</p><div class="summary-grid"><div><strong>Построение и наблюдение</strong><p>'+((U.goal==='explore'?state.moved:state.construction)&&state.observation.trim().length>=10?'Выполнены':'Можно вернуться и продолжить')+'</p></div><div><strong>Доказательство с опорой</strong><p>'+(state.proof?'Цепочка собрана':'Ещё не закончено')+'</p></div><div><strong>Самостоятельная задача</strong><p>'+state.independent+' с первого раза; '+state.selfCorrected+' исправлено без помощи</p></div><div><strong>Письменное доказательство</strong><p>'+(state.written.trim()?'Сохранено для проверки учителем':'Можно дописать в своём темпе')+'</p></div></div><p id="success" role="status">Результат занятия записан. '+(notice.hidden?'':'Проверь предупреждение о сохранении и скачай файл.')+'</p><p>'+(state.assisted?'Что повторить: реши новое условие без открытого разбора.':state.independent+state.selfCorrected?'Что повторить: восстанови основание каждого шага своими словами.':'Следующий шаг: попробуй одну задачу самостоятельно.')+' Можно вернуться к любому этапу в своём темпе.</p><div class="row"><button class="primary" data-close>Вернуться к работе</button><button data-export>Скачать прогресс</button><a class="button" href="../index.html">Карта курса</a></div></div>';document.body.appendChild(f);f.querySelector('[data-close]').onclick=()=>f.remove();f.querySelector('[data-export]').onclick=()=>GeoStore.download(store.export(),'geometry-progress.json');f.querySelector('[data-close]').focus();}
 document.querySelector('.stage-nav').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b)stage(+b.dataset.stage);});
-root.addEventListener('input',e=>{if(e.target.id==='observation')state.observation=e.target.value;if(e.target.id==='written')state.written=e.target.value;if(e.target.id==='answer'){if(state.stage===3)state.guidedDraft=e.target.value;else state.draft=e.target.value;}if(e.target.id==='diagnosis')state.diagnosis=e.target.value;defer();});
+root.addEventListener('input',e=>{if(e.target.id==='observation')state.observation=e.target.value;if(e.target.id==='written')state.written=e.target.value;if(e.target.id==='answer')editAnswer(e.target.value);if(e.target.id==='diagnosis')state.diagnosis=e.target.value;defer();});
 root.addEventListener('change',e=>{if(e.target.hasAttribute('data-proof-check')){const i=+e.target.dataset.proofCheck;state.proofChecks=state.proofChecks.filter(x=>x!==i);if(e.target.checked)state.proofChecks.push(i);save('self_check');}});
 root.addEventListener('submit',e=>{
  if(e.target.id!=='answer-form')return;e.preventDefault();
  const t=task(),mode=e.target.dataset.mode,feedback=document.getElementById('answer-feedback'),a=document.getElementById('answer').value.trim();
- if(!a){feedback.textContent='Сначала введи ответ.';return;}
+ if(!a){editAnswer('',true);feedback.className='feedback';feedback.textContent='Сначала введи ответ.';save('format');return;}
  const index=mode==='guided'?state.taskStep:null,expected=index===null?t.answer:t.steps[index]?.answer;
  if(expected===undefined)return;
  const result=T.checkTask(t,a,index);
  if(result.status==='format'){
-  if(mode==='guided')state.guidedDraft=a;else state.draft=a;
+  editAnswer(a,true);
   feedback.className='feedback';
   feedback.textContent=result.message;
   save('format');

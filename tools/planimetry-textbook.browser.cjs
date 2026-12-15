@@ -84,7 +84,8 @@ module.exports = async function textbook(browser, origin, out) {
     await press(find('[data-lesson]').first());
     await visible(onSecondPage);
     await home();
-    assert.match(await pager.locator('span').textContent(), /^2 \//);
+    assert.match(await pager.locator(':scope > span').textContent(), /^2 из (?:[2-9]|[1-9]\d+)$/);
+    assert.equal(await pager.locator('.stereo-fraction').count(),0);
     assert(await focused(find('[data-lesson="' + onSecondPage + '"]')));
 
     await open(task(651));

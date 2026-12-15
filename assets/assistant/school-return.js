@@ -30,6 +30,7 @@
     ['/pedagogam/#materialy-treugolniki','К уроку · Треугольники'],
     ['/pedagogam/#materialy-webcoding-treugolniki','К тренажёру · Треугольники'],
     ['/topics/oge-geometriya/','К геометрии ОГЭ'],['/topics/oge-geometriya/#planimetry','К геометрии ОГЭ'],
+    ['/oge/','К ОГЭ'],['/ege-profil/','К профильному ЕГЭ'],
     ['/oge/#planimetry','К планиметрии ОГЭ'],['/ege-baza/','К базовому ЕГЭ'],
     ['/ege-profil/#planimetry','К планиметрии ЕГЭ']
   ]);
@@ -40,18 +41,31 @@
       allow.set(path+'#'+part,'К задаче · '+figure);
     }
   }
+  allow.set('/geometry-course/textbook/','К задачам Атанасяна');
+  for (const n of [651,659,847,862]) {
+    for (const part of (n===659 ? [1,2,3] : [1])) {
+      allow.set('/geometry-course/textbook/#atanasyan-7-9-main-'+n+'-part-'+part,
+        'К задаче №'+n+(n===659?' '+['а','б','в'][part-1]:'')+' · Атанасян');
+    }
+  }
+  const selectedGrade = url => /^\/geometry-merzlyak\/(?:index\.html)?$/.test(url.pathname) && /^\?grade=[789]$/.test(url.search);
+  for (const grade of [7,8,9]) {
+    for (const fragment of ['','#planimetry','#podobie','#podobie-sam','#podobie-krug']) {
+      allow.set('/geometry-merzlyak/?grade='+grade+fragment,allow.get('/geometry-merzlyak/'+fragment)+' · '+grade+' класс');
+    }
+  }
   const readURL = value => { try {
     const url = new URL(value, location.href);
     if (url.origin !== location.origin || url.username || url.password ||
-        !(window.MathExamPublicAssistantData?.publicGradeRoute?.(url.pathname,url.search)) && !/^(?:|\?start=(?:strips|part))$/.test(url.search) ||
+        !selectedGrade(url) && !(window.MathExamPublicAssistantData?.publicGradeRoute?.(url.pathname,url.search)) && !/^(?:|\?start=(?:strips|part))$/.test(url.search) ||
         !/^\/[a-z0-9._/-]*$/i.test(url.pathname) || url.pathname.includes('//') ||
         /(?:board|invite|admin|login|account|archive|session|print|offline|private|testing-hub|preview|download|export)|^\/(?:assets|learning|b|book|tools|docs)\//i.test(url.pathname)) return null;
     return url;
   } catch (_) { return null; }};
   const clean = url => url.pathname.replace(/\/index\.html$/, '/');
   const known = url => {
-    if (!url || url.search) return '';
-    const path = clean(url);
+    if (!url || url.search && !selectedGrade(url)) return '';
+    const path = clean(url)+url.search;
     if (allow.has(path+url.hash)) return path+url.hash;
     if (/^#(?:otkryt-|room|invite|auth|board|exam|pass|pin)/i.test(url.hash)) return '';
     return allow.has(path) ? path : '';
@@ -79,7 +93,7 @@
           hint.when > Date.now() || Date.now()-hint.when > 60000 ||
           !hint.id || hint.id !== catalogueId(here)) return '';
       const source = hubs[hint.hub];
-      if (!source || source.split('#')[0] !== clean(referrer)) return '';
+      if (!source || source.split('#')[0] !== clean(referrer)+referrer.search) return '';
       if (source==='/courses/' && Number.isSafeInteger(hint.grade)) hintedGrade=hint.grade;
       return source;
     } catch (_) { return ''; }
@@ -96,7 +110,8 @@
     if (!target || clean(target) === clean(here)) return;
     const group = [...document.querySelectorAll('#chips .chip')].findIndex(b=>b.classList.contains('active'));
     const grade = [...document.querySelectorAll('.mx-grade button[aria-controls="mx-grade-resources"]')].findIndex(b=>b.getAttribute('aria-pressed') === 'true');
-    // Only indices from the published page and a scroll offset. User text stays in the live document.
+    // Only positions in the published lesson and a scroll offset. Never user text.
+    const plane = e.composedPath().includes(document.getElementById('planimetry'));
     try {
       if (!nav) {
         const id = catalogueId(target);
@@ -108,7 +123,7 @@
       }
       const state = nav?.currentEntry?.getState?.() || history.state;
       if (state && !state.mathExamReturn) return;
-      const payload = {mathExamReturn:{grade,group,top:Math.round(scrollY)}};
+      const payload = {mathExamReturn:{grade,group,top:Math.round(scrollY),...(plane?{plane:true}:{})}};
       if (nav?.updateCurrentEntry) nav.updateCurrentEntry({state:payload});
       else if (!nav && !history.state) history.replaceState(payload,'');
       else if (!nav && history.state?.mathExamReturn) history.replaceState({...history.state,...payload},'');
@@ -174,7 +189,8 @@
   const savedSource = previous?.getState()?.mathExamReturn;
   const grade = ['5','6','7','8','9','10–11'][savedSource?.grade ?? hintedGrade];
   if (grade && path==='/courses/') link.href = path+'#class-'+grade.replace('–','-');
-  const label = grade && path === '/courses/' ? 'К выбору класса · ' + grade : allow.get(path);
+  if (savedSource?.plane && allow.has(path+'#planimetry')) link.href=path+'#planimetry';
+  const label = grade && path === '/courses/' ? 'К выбору класса · ' + grade : allow.get(known(readURL(link.href))) || allow.get(path);
   link.textContent = '← ' + label;
   link.addEventListener('click',e=>{
     if (!previous || e.button || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.defaultPrevented) return;

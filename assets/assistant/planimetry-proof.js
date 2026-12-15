@@ -2,14 +2,14 @@
 (() => {
   'use strict';
   const root = document.getElementById('planimetry')?.shadowRoot?.getElementById('proof');
-  if (!root || window.top!==window || location.search) return;
+  if (!root || window.top!==window || location.search && !(/^\/geometry-merzlyak\/(?:index\.html)?$/.test(location.pathname) && /^\?grade=[789]$/.test(location.search))) return;
   // Rays in each triple meet at the middle letter. Arcs appear on request only.
   const problems = [
     {
       hash:'#podobie', title:'Трапеция', goal:'Как найти меньшее основание?',
       given:'В трапеции ABCD основания AB и CD параллельны. Диагонали AC и BD пересекаются в точке O. Площади треугольников AOB и COD относятся как 9 к 25. CD = 30 см.',
       ask:'Найди AB. Докажи, почему твой способ работает.', target:'AB', answer:18,
-      points:{A:[127,35,-14,-8],B:[247,35,14,-8],C:[283,175,13,13],D:[83,175,-14,13],O:[185.5,87.5,-19,2]},
+      points:{A:[127,35,-14,-8],B:[247,35,14,-8],C:[283,175,13,13],D:[83,175,-14,13],O:[185.5,87.5,-24,0]},
       segments:['ABCDA','AC','BD'], triangles:['AOB','COD'], angles:[['AOB','COD'],['BAO','DCO']],
       alt:'Два треугольника по разные стороны от O. Точки A, O, C лежат на одной прямой, B, O, D — на другой.',
       hints:[
@@ -58,7 +58,7 @@
       hash:'#podobie-krug', title:'Окружность', goal:'Что связывает отрезки хорд?',
       given:'Хорды KT и LM окружности пересекаются в точке X. Площади треугольников KXL и MXT относятся как 4 к 9. XT = 15 см.',
       ask:'Найди XL. Объясни, какие свойства окружности ты использовал.',target:'XL',answer:10,
-      points:{K:[55,110,-15,-6],X:[135,110,8,21],L:[195,30,4,-13],M:[63,206,-14,12],T:[285,110,15,-4]},
+      points:{K:[55,110,-15,-6],X:[135,110,21,18],L:[195,30,4,-13],M:[63,206,-14,12],T:[285,110,15,-4]},
       segments:['KT','LM','KL','MT'],triangles:['KXL','MXT'],angles:[['KXL','MXT'],['XKL','XMT']],circle:true,
       alt:'Точки K, X, T лежат на одной хорде, L, X, M — на другой. Проведены KL и MT. Центр окружности не отмечен.',
       hints:[

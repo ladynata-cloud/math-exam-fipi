@@ -6,8 +6,8 @@ const path=require('node:path');
 // return control and shared state APIs remain mounted throughout each check.
 const cases={
  15:[['external','adjacent','Внутренний',0]],
- 16:[['Spr','triangleIncircle','периметра',4],['chordDist','chord','катет',0],['twoTan','tangentAngle','касательным',2]],
- 17:[['trapRect','rightTrap','прямых угла',2],['trapArea','area','полусуммы',2],['trapDiagAO','trapRatio','вертикальные',0]],
+ 16:[['Spr','triangleIncircle','периметра',4],['cyclTrap','cyclicTrap','противоположные',0],['chordDist','chord','катет',0],['twoTan','tangentAngle','касательным',2]],
+ 17:[['trapRect','rightTrap','прямых угла',2],['rhombHeightSegments','rhombSegments','косинус',1],['trapArea','area','полусуммы',2],['trapDiagAO','trapRatio','вертикальные',0]],
  18:[['circRatio','gridCircles','радиусов',0],['areaFig','gridCells','разрез',8],['tanA','gridTangent','перпендикуляр',1]]
 };
 function selectPrototype([n,key]){
@@ -79,7 +79,7 @@ module.exports=async function checkOge(browser,origin,out){
     if(key==='circRatio')assert.equal(await lab.locator('circle.ocg-circle').count(),2,label);
     await panAndInspect(lab,label);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,label+' page overflow');
-    if(key===cases[n][0][0]||key==='trapArea'){
+    if(key===cases[n][0][0]||key==='trapArea'||key==='cyclTrap'){
      await lab.screenshot({path:path.join(out,'oge-'+n+'-'+key+'-'+width+'.png')});
     }
     if(initial){
@@ -93,6 +93,24 @@ module.exports=async function checkOge(browser,origin,out){
      await field.fill('38');await field.press('Enter');
      assert.match(await page.locator('.ocg-feedback').innerText(),/Верно/);
     }
+   }
+   if(n===17){
+    // Fresh task: changing the format is not a new attempt or a hint.
+    await page.evaluate(selectPrototype,[17,'rhombHeightSegments']);
+    const field=page.locator('#ans'),check=page.locator('#chk');
+    const progress=()=>page.evaluate(()=>localStorage.getItem('mathExamCourseProgress.v1'));
+    const before=await progress();
+    for(const raw of ['−1717','1,717','1/717','17 17']){
+     await field.fill(raw);
+     if(raw.startsWith('−'))await field.press('Enter');else await check.click();
+     assert.match(await page.locator('#fb').innerText(),/без пробелов/);
+     assert.equal(await field.inputValue(),raw);
+     assert.equal(await check.isEnabled(),true);
+     assert.equal(await progress(),before);
+    }
+    await field.fill('1717');await field.press('Enter');
+    assert.match(await page.locator('#fb').innerText(),/Верно/);
+    assert.equal(await check.isDisabled(),true);
    }
    assert.deepEqual(errors,[],route);
   }finally{await page.close();}

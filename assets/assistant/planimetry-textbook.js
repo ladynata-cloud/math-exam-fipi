@@ -65,11 +65,30 @@
       entry = {card: source.dataset.routeCard};
     } else {
       entry = {card: source.dataset.lesson, values: fields.map(id => document.getElementById(id).value),
-        page: parseInt(main.querySelector(pager + ' > span')?.textContent, 10) || 1};
+        page: Number(main.querySelector(pager + ' > span')?.dataset.page) || 1};
     }
   }, true);
 
+  // The math renderer otherwise reads the page counter as a fraction.
+  function labelPages(results) {
+    for (const counter of results.querySelectorAll('nav[aria-label="Страницы списка"] > span')) {
+      const fraction = counter.querySelector('.stereo-fraction');
+      const pair = fraction
+        ? [fraction.querySelector('.stereo-numerator')?.textContent, fraction.querySelector('.stereo-denominator')?.textContent]
+        : counter.textContent.trim().split(/\s*\/\s*/);
+      if (pair.length!==2 || !pair.every(n=>/^[1-9]\d*$/.test(n))) continue;
+      counter.dataset.page = pair[0];
+      counter.textContent = pair.join(' из ');
+      counter.setAttribute('aria-label', 'Страница '+counter.textContent);
+    }
+  }
   function rememberDirectory() {
+    const results=main.querySelector('.catalog-results');
+    if (results && !results.hasAttribute('data-page-labels')) {
+      results.dataset.pageLabels='';
+      labelPages(results);
+      new MutationObserver(()=>labelPages(results)).observe(results,{childList:true});
+    }
     const directory = main.querySelector('[data-grade-routes]');
     if (directory && directory !== contents) contents = directory;
     if (!entry || !main.querySelector('#catalog-search')) return;
@@ -294,7 +313,7 @@
       names.Q = [20,39];
     } else {
       picture.append(svg('circle', {cx:128,cy:124,r:Math.hypot(90,60),fill:'none',stroke:green,'stroke-width':2}),
-        line('M38 64 L218 184', green));
+        line('M38 64 L218 184', green), line('M38 184 L188 34', green));
     }
     picture.append(line('M38 184 H218 L188 34 L38 64 Z', ink),
       line('M38 174 H48 V184 M178 36 L180 46 L190 44', ink));

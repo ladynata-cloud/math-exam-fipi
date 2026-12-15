@@ -1,4 +1,4 @@
-/* Optional geometric discoveries. Original task generators, graders and progress stay native. */
+/* Interactive geometry. Native generators and progress, with strict input for the two-length task. */
 (function(global){
 'use strict';
 const doc=global.document;
@@ -10,6 +10,38 @@ const el=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!=null)n.textCon
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('ru-RU');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const memories=new Map();
+// One archive task asks for two whole lengths written back to back. Treat
+// them as a string, never as a decimal, a fraction, or digits stripped of signs.
+// This file runs before the board registers its check and replay handlers.
+function isLengthPair(task){
+ return task?.key==='rhombHeightSegments'&&task.ansFmt==='concat';
+}
+if(page===17&&typeof global.isRight==='function'){
+ const nativeCheck=global.isRight;
+ global.isRight=function(task,raw){
+  if(!isLengthPair(task))return nativeCheck.apply(this,arguments);
+  return String(raw??'').trim()===String(task.ans);
+ };
+ const checkFormat=event=>{
+  if(typeof CUR==='undefined'||!isLengthPair(CUR))return;
+  const answer=q('#tzone #ans'),check=q('#tzone #chk');
+  if(!answer||!check||check.disabled||answer.disabled)return;
+  if(event.type==='keydown'?(event.key!=='Enter'||event.target!==answer):event.target.closest?.('button')!==check)return;
+  if(/^\d+$/.test(answer.value.trim()))return;
+  // Intercept both Enter and the button before the trainer, board or managed
+  // homework can count a formatting mistake as a mathematical attempt.
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const feedback=q('#tzone #fb');
+  if(feedback){
+   feedback.className='msg warn';
+   feedback.textContent='Запиши две длины подряд без пробелов, запятых и других знаков. Например, для 12 и 15 получится 1215.';
+  }
+  answer.focus();
+ };
+ doc.addEventListener('click',checkFormat,true);
+ doc.addEventListener('keydown',checkFormat,true);
+}
 function details(label){const d=el('details',null,'ocg-details');d.append(el('summary',label));return d;}
 function button(text,action){const b=el('button',text,'ocg-button');b.type='button';b.addEventListener('click',action);return b;}
 function range(host,key,label,min,max,value,step=1){const wrap=el('label',null,'ocg-control'),caption=el('span',label),out=el('output',fmt(value)),input=el('input');input.type='range';Object.assign(input,{min,max,value,step});input.dataset.geometryControl=key;input.setAttribute('aria-label',label);wrap.append(caption,out,input);host.append(wrap);input.addEventListener('input',()=>out.textContent=fmt(+input.value));return input;}
@@ -95,7 +127,8 @@ const captions={
  diameterPair:'Измени угол AOD. Сначала найди центральный угол над дугой AB, затем вписанный.',
  diameter:'Двигай точку C по полуокружности. Какой угол остаётся прямым? Как связаны стороны и радиус?',
  sameArc:'Передвигай точку N. Какие два вписанных угла опираются на одну дугу NB?',
- rectCircle:'Меняй катеты. Где у прямоугольника диаметр описанной окружности?',
+ rectCircle:'Меняй стороны прямоугольника. Как связаны диагональ и диаметр описанной окружности?',
+ cyclicTrap:'Меняй угол A. Сравни углы A и C, пока все вершины остаются на окружности и AD ∥ BC.',
  midSquare:'Двигай вершины квадрата. Какие два катета связывают радиус с его стороной?',
  triangleIncircle:'Раздели треугольник на три треугольника с общей вершиной O. Что у них служит высотой?',
  tangentSides:'Меняй размер трапеции. Сравни суммы двух пар противоположных сторон.',
@@ -127,8 +160,16 @@ const captions={
  gridLegs:'Сравни катеты по клеткам, не включая в счёт гипотенузу.',
  tangentAngle:'Меняй угол между касательными из C. Какой угол получается при центре и как найти угол ABO?'
 };
-function model(host,kind,shape){
- host.dataset.geometryModel=kind;host.append(el('p',captions[kind],'ocg-instruction'),el('p','Это отдельная учебная модель. Её числа не являются ответом к твоей задаче.','ocg-note'));
+// Some old controls have the same meaning for a more precise drawing.
+// Keep the original serialized kind, names, ranges, initial values and buttons.
+const boardDrawings=new Set(['Spr','rhombR','cyclTrap','tanQuad','tanTrap','secTan','rhombAngle','rhombSideSmallDiag','trapRect','trapDiagFindC','trapDiagBS','trapDiagSmallBase','trapBDA','trapBisector','circRatio','tanA','areaFig','midBC','leg']);
+function model(host,wire,shape,boardKey){
+ const requested=boardKey&&bySubtype[page]?.[boardKey]?.[0];
+ const kind=boardDrawings.has(boardKey)?requested:wire;
+ host.dataset.geometryModel=wire;host.append(el('p',captions[kind],'ocg-instruction'),el('p','Это отдельная учебная модель. Её числа не являются ответом к твоей задаче.','ocg-note'));
+ if(requested&&requested!==kind){
+  host.append(el('p','На доске эта модель показывает отдельное свойство. Сверяй условия с основным чертежом. Первое действие для своей задачи смотри в начале подсказки.','ocg-note'));
+ }
  const ctl=controls(host),draw=frame(host,captions[kind]),out=el('output',null,'ocg-reading');out.setAttribute('aria-live','polite');host.append(out);
  if(kind==='adjacent'){
   const angle=range(ctl,'angle','Внутренний угол, °',25,160,110);
@@ -138,10 +179,20 @@ function model(host,kind,shape){
   watch([angle,position],()=>{const a=+angle.value,A=circ(220,145,105,20),B=circ(220,145,105,20+a),C=circ(220,145,105,+position.value);draw(`<circle cx="220" cy="145" r="105" class="ocg-circle"/>`+line(...A,...B,'ocg-dashed')+line(220,145,...A)+line(220,145,...B)+line(...C,...A,'ocg-blue')+line(...C,...B,'ocg-blue')+(a===180?right(C,A,B):'')+point(...A,'A')+point(...B,'B')+point(...C,'C',8,22)+point(220,145,'O',-24,6));out.textContent=`Центральный угол: ${a}°. Вписанный угол ACB: ${a/2}°. ${a===180?'AB — диаметр. Обе дуги — полуокружности.':'При движении C по этой дуге вписанный угол не меняется.'}`;});
  }else if(kind==='tangentChord'){
   const angle=range(ctl,'arc','Дуга AB, °',40,160,100,5);
-  watch([angle],()=>{const a=+angle.value,A=[325,145],B=circ(220,145,105,a);draw(`<circle cx="220" cy="145" r="105" class="ocg-circle"/>`+line(325,25,325,260,'ocg-dashed')+line(...A,...B,'ocg-blue')+line(220,145,...A)+right(A,[220,145],[325,260])+point(...A,'A',10,20)+point(...B,'B',-20,-8)+point(220,145,'O',-20,20)+label(355,30,'касательная'));out.textContent=`Угол между хордой AB и верхним лучом касательной равен ${a/2}° — половине дуги AB (${a}°). Радиус OA перпендикулярен касательной.`;});
+  watch([angle],()=>{const a=+angle.value,A=[325,145],B=circ(220,145,105,a);draw(`<circle cx="220" cy="145" r="105" class="ocg-circle"/>`+line(325,25,325,260,'ocg-dashed')+line(...A,...B,'ocg-blue')+line(220,145,...A)+right(A,[220,145],[325,260])+point(...A,'A',10,20)+point(...B,'B',a<65?7:-20,-8)+point(220,145,'O',-20,20)+label(355,21,'касательная'));out.textContent=`Угол между хордой AB и верхним лучом касательной равен ${a/2}° — половине дуги AB (${a}°). Радиус OA перпендикулярен касательной.`;});
+ }else if(kind==='cyclicTrap'){
+  const angle=wire==='cyclic'?range(ctl,'vertex','Положение вершин на окружности',220,320,270,5):range(ctl,'angle','Угол A, °',62,87,75);
+  watch([angle],()=>{
+   // Two horizontal chords. The intercepted arc gives
+   // angle A = (180 + alpha - beta)/2 and BC is strictly shorter than AD.
+   const a=wire==='cyclic'?65+(angle.value-220)/5:+angle.value,alpha=18,beta=alpha+2*(90-a);
+   const pts=[180+alpha,180-beta,beta,360-alpha].map(t=>circ(220,145,105,t));
+   draw(circle(220,145,105)+poly(pts)+fourNames(pts));
+   out.textContent='AD ∥ BC. Вписанная трапеция равнобедренная, поэтому ∠A = ∠D = '+a+'°. Углы A и C противоположные, их сумма равна 180°. Получаем ∠C = ∠B = '+(180-a)+'°.';
+  });
  }else if(kind==='cyclic'){
   const angle=range(ctl,'vertex','Положение вершины D, °',220,320,270,5);
-  watch([angle],()=>{const D=+angle.value,pts=[0,60,180,D].map(a=>circ(220,145,105,a));draw(`<circle cx="220" cy="145" r="105" class="ocg-circle"/>`+poly(pts)+right(pts[1],pts[0],pts[2])+right(pts[3],pts[0],pts[2])+pts.map((p,i)=>point(...p,'ABCD'[i],8,i===3?22:-8)).join(''));out.textContent=`Угол A = ${(D-60)/2}°; угол C = ${(420-D)/2}°. AC — диаметр, поэтому углы B и D прямые. Сумма противоположных углов равна 180°: они опираются на две дуги, которые вместе составляют окружность.`;});
+  watch([angle],()=>{const D=+angle.value,pts=[0,60,180,D].map(a=>circ(220,145,105,a));draw(`<circle cx="220" cy="145" r="105" class="ocg-circle"/>`+poly(pts)+right(pts[1],pts[0],pts[2])+right(pts[3],pts[0],pts[2])+pts.map((p,i)=>point(...p,'ABCD'[i],i===3&&D<270?-24:8,i===3?22:-8)).join(''));out.textContent=`Угол A = ${(D-60)/2}°; угол C = ${(420-D)/2}°. AC — диаметр, поэтому углы B и D прямые. Сумма противоположных углов равна 180°: они опираются на две дуги, которые вместе составляют окружность.`;});
  }else if(kind==='sine'){
   const angle=range(ctl,'angle','Вписанный угол C, °',20,75,40,5),radius=range(ctl,'radius','Радиус описанной окружности R',2,5,4);
   watch([angle,radius],()=>{const A=+angle.value,R=+radius.value,r=R*22,pts=[250,20,20+2*A].map(a=>circ(220,145,r,a)),side=2*R*Math.sin(rad(A));draw(`<circle cx="220" cy="145" r="${r}" class="ocg-circle"/>`+poly(pts)+pts.map((p,i)=>point(...p,'CAB'[i],8,i===0?22:-8)).join('')+point(220,145,'O'));out.textContent=`R = ${R}, ∠C = ${A}°. AB ≈ ${fmt(side)}; sin C ≈ ${fmt(Math.sin(rad(A)))}. Отношение AB : sin C = 2R = ${2*R}. Угол C лежит напротив стороны AB.`;});
@@ -150,7 +201,7 @@ function model(host,kind,shape){
   watch([angle],()=>{const A=+angle.value,h=90*Math.tan(rad(A)),bottom=260,top=bottom-h;draw(poly([[130,bottom],[310,bottom],[220,top]])+point(130,bottom,'A',-24,15)+point(310,bottom,'B',10,15)+point(220,top,'C',10,-8)+label(162,bottom-14,`${A}°`)+label(278,bottom-14,`${A}°`));out.textContent=`CA = CB, поэтому углы A и B равны ${A}°. Угол C = 180° − 2 · ${A}° = ${180-2*A}°.`;});
  }else if(kind==='trapezoidAngles'){
   const angle=range(ctl,'angle','Нижний угол равнобедренной трапеции, °',45,80,60,5);
-  watch([angle],()=>{const A=+angle.value,shift=90/Math.tan(rad(A));draw(poly([[55,230],[385,230],[385-shift,140],[55+shift,140]])+label(79,218,`${A}°`)+label(346,218,`${A}°`)+label(55+shift,125,`${180-A}°`)+label(385-shift,125,`${180-A}°`));out.textContent=`Боковые стороны равны. Углы при нижнем основании: ${A}° и ${A}°. При верхнем: ${180-A}° и ${180-A}°. Углы при одной боковой стороне дают 180°.`;});
+  watch([angle],()=>{const A=+angle.value,shift=90/Math.tan(rad(A));draw(poly([[55,230],[385,230],[385-shift,140],[55+shift,140]])+label(104,221,`${A}°`)+label(336,221,`${A}°`)+label(55+shift,125,`${180-A}°`)+label(385-shift,125,`${180-A}°`));out.textContent=`Боковые стороны равны. Углы при нижнем основании: ${A}° и ${A}°. При верхнем: ${180-A}° и ${180-A}°. Углы при одной боковой стороне дают 180°.`;});
  }else if(kind==='tangent'){
   const distance=range(ctl,'distance','Расстояние OP при радиусе 5',6,12,9);
   watch([distance],()=>{const d=+distance.value,r=70,px=125+14*d,tx=125+r*5/d,ty=160-r*Math.sqrt(1-25/d/d);draw(`<circle cx="125" cy="160" r="70" class="ocg-circle"/>`+line(125,160,px,160,'ocg-dashed')+line(125,160,tx,ty)+line(tx,ty,px,160,'ocg-blue')+point(125,160,'O',-22,7)+point(tx,ty,'T',-8,-12)+line(125,160,tx,320-ty)+line(tx,320-ty,px,160,'ocg-blue')+point(tx,320-ty,'U',-8,24)+right([tx,ty],[125,160],[px,160])+right([tx,320-ty],[125,160],[px,160])+point(px,160,'P',6,25)+label(220,280,'OT ⟂ PT; OU ⟂ PU'));out.textContent=`OT = 5; OP = ${d}; PT = √(${d}² − 5²) ≈ ${fmt(Math.sqrt(d*d-25))}. PT = PU: отрезки касательных из P равны. Радиус в точку касания перпендикулярен касательной.`;});
@@ -198,46 +249,48 @@ function model(host,kind,shape){
    const a=+side.value,b=height?+height.value:a,w=a*(height?12:8),h=b*(height?12:8),cx=height?220:195,cy=145;
    const A=[cx-w,cy+h],B=[cx-w,cy-h],C=[cx+w,cy-h],D=[cx+w,cy+h],pts=[A,B,C,D];
    const O=[cx+(height?0:w),cy],R=Math.hypot(O[0]-A[0],h);
-   draw(circle(...O,R)+poly(pts)+corners(pts)+line(...A,...(height?C:O),'ocg-blue')+fourNames(pts)+point(...O,'O',10,0));
+   draw(circle(...O,R)+poly(pts)+corners(pts)+line(...A,...(height?C:O),'ocg-blue')+fourNames(pts)+point(...O,'O',height?-23:10,height?5:0));
    out.textContent=height?'Диагональ AC — диаметр. Если ∠CAD = α, то CD = AC · sin α. При AD = '+a+' и CD = '+b+' получаем AC = √'+(a*a+b*b)+', S = '+a+' · '+b+' = '+a*b+'.':
     'OD = AD : 2 = '+fmt(a/2)+'. По теореме Пифагора OA² = AD² + OD² = 5AD² : 4 = '+fmt(1.25*a*a)+'. Площадь квадрата равна AD² = '+a*a+'.';
   });
  }else if(kind==='triangleIncircle'){
   // A 3–4–5 triangle has inradius 1. The projection of the incenter
   // onto its hypotenuse is (1.6, 1.8) in coordinates with origin A.
-  const radius=range(ctl,'radius','Радиус вписанной окружности r',2,4,3,.5);
+  const radius=range(ctl,'radius','Радиус вписанной окружности r',2,wire==='incircle'?5:4,3,.5);
   watch([radius],()=>{
-   const r=+radius.value,k=17*r,X=220-2*k,Y=145+1.5*k;
+   const r=+radius.value,k=wire==='incircle'?14*r+6:19*r,X=220-2*k,Y=145+1.5*k;
    const pos=(x,y)=>[X+k*x,Y-k*y],A=pos(0,0),B=pos(0,3),C=pos(4,0),O=pos(1,1);
    const feet=[pos(0,1),pos(1.6,1.8),pos(1,0)];
    draw(poly([A,B,C])+circle(...O,k)+right(A,B,C)+[A,B,C].map((P,i)=>
     line(...P,...O,'ocg-dashed')+line(...O,...feet[i],'ocg-blue')+right(feet[i],O,P,8)).join('')+
-    names([A,B,C,O],'ABCO',[[-22,24],[-20,-8],[12,22],[-8,7]]));
+    names([A,B,C,O],'ABCO',[[-22,24],[-20,-8],[12,22],[12,29]]));
    out.textContent='AB = '+3*r+', BC = '+5*r+', CA = '+4*r+'. Каждая синяя высота равна радиусу '+fmt(r)+'. Сложи площади AOB, BOC и COA. Получится S = (AB + BC + CA) · r : 2 = '+fmt(6*r*r)+'. Полупериметр p = '+fmt(6*r)+'.';
   });
  }else if(kind==='incircle'||kind==='tangentSides'){
   // Half-bases 3r/2 and 2r/3 give four tangencies, not just two.
-  const radius=range(ctl,'radius','Радиус вписанной окружности r',2,5,3,.5);
+  const radius=wire==='tangent'?range(ctl,'distance','Расстояние между основаниями',6,12,9):range(ctl,'radius','Радиус вписанной окружности r',2,5,3,.5);
   watch([radius],()=>{
-   const r=+radius.value,R=20*r,O=[220,145],top=[220,145-R],bottom=[220,145+R];
+   const r=wire==='tangent'?radius.value/2:+radius.value,R=(wire==='tangent'?17:20)*r,O=[220,145],top=[220,145-R],bottom=[220,145+R];
    const A=[220-1.5*R,bottom[1]],B=[220-2*R/3,top[1]],C=[220+2*R/3,top[1]],D=[220+1.5*R,bottom[1]];
    draw(poly([A,B,C,D])+circle(...O,R)+line(...top,...bottom,'ocg-blue')+right(top,O,C)+right(bottom,O,D)+fourNames([A,B,C,D])+point(...O,'O',10,6)+label(202,145-R/2+4,'r')+label(202,145+R/2+6,'r'));
    out.textContent=kind==='incircle'?'Радиусы к основаниям перпендикулярны им и лежат на одной прямой. Высота h = 2r = '+fmt(2*r)+'. Это верно и для описанной трапеции с разными боковыми сторонами.':
     'От каждой вершины до двух соседних точек касания отрезки равны. Поэтому AB + CD = BC + AD ≈ '+fmt(13*r/3)+'. В любом описанном четырёхугольнике каждая сумма содержит по одному такому отрезку от каждой вершины.';
   });
  }else if(kind==='rhombIncircle'){
-  const a=range(ctl,'horizontal','Полудиагональ OC',4,7,6),b=range(ctl,'vertical','Полудиагональ OB',2,5,4);
-  watch([a,b],()=>{
-   const m=+a.value,n=+b.value,k=20,O=[220,145],A=[220-k*m,145],B=[220,145-k*n],C=[220+k*m,145],D=[220,145+k*n];
+  const a=wire==='incircle'?range(ctl,'radius','Радиус вписанной окружности',2,5,3,.5):range(ctl,'horizontal','Полудиагональ OC',4,7,6);
+  const b=wire==='incircle'?null:range(ctl,'vertical','Полудиагональ OB',2,5,4);
+  watch(b?[a,b]:[a],()=>{
+   const m=b?+a.value:a.value*5/3,n=b?+b.value:a.value*5/4,k=b?20:16,O=[220,145],A=[220-k*m,145],B=[220,145-k*n],C=[220+k*m,145],D=[220,145+k*n];
    const c=Math.hypot(m,n),r=m*n/c,T=[220+k*r*n/c,145-k*r*m/c];
    draw(poly([A,B,C,D])+circle(...O,k*r)+line(...A,...C)+line(...B,...D)+line(...O,...T,'ocg-blue')+
     right(O,A,D)+right(T,O,B,9)+names([A,B,C,D,O,T],'ABCDOT',[[-24,7],[-7,-10],[10,7],[-8,25],[-23,-10],[8,-8]]));
-   out.textContent='В прямоугольном треугольнике BOC катеты '+n+' и '+m+'. Гипотенуза BC = √'+(m*m+n*n)+'. По двум формулам площади OB · OC = BC · OT. Радиус OT ≈ '+fmt(r)+'.';
+   out.textContent=(b?'В прямоугольном треугольнике BOC катеты '+n+' и '+m+'. Гипотенуза BC = √'+(m*m+n*n)+'. ':'В этой модели OB : OC = 3 : 4. ')+
+    'По двум формулам площади OB · OC = BC · OT. Радиус OT ≈ '+fmt(r)+'.';
   });
  }else if(kind==='secant'){
-  const dist=range(ctl,'distance','Расстояние AO при радиусе 5',6,12,9);
+  const dist=wire==='power'?range(ctl,'offset','Изменение расстояния AO относительно 9',-3,3,1,.5):range(ctl,'distance','Расстояние AO при радиусе 5',6,12,9);
   watch([dist],()=>{
-   const d=+dist.value,O=[260,145],A=[260-15*d,145],B=[185,145],C=[335,145],K=[260-375/d,145-75*Math.sqrt(1-25/d/d)];
+   const d=+dist.value+(wire==='power'?9:0),O=[260,145],A=[260-15*d,145],B=[185,145],C=[335,145],K=[260-375/d,145-75*Math.sqrt(1-25/d/d)];
    draw(circle(...O,75)+line(...A,...C)+line(...K,...A,'ocg-blue')+line(...K,...O,'ocg-dashed')+right(K,O,A)+names([A,B,C,K,O],'ABCKO',[[-19,24],[2,24],[9,22],[-12,-10],[-7,24]]));
    out.textContent='Секущая проходит через центр, поэтому AB = '+(d-5)+', AC = '+(d+5)+'. В произведении нужна вся длина AC. Для любой секущей из A верно AK² = AB · AC = '+(d*d-25)+'. Длина AK ≈ '+fmt(Math.sqrt(d*d-25))+'.';
   });
@@ -273,17 +326,21 @@ function model(host,kind,shape){
    out.textContent='OA ⟂ AC и OB ⟂ BC. Значит, ∠AOB = 180° − '+a+'° = '+(180-a)+'°. Так как OA = OB, оставшиеся '+a+'° в треугольнике AOB делятся поровну. ∠ABO = '+a/2+'°.';
   });
  }else if(kind==='rightTrap'){
-  const angle=range(ctl,'angle','Угол при вершине D, °',30,80,60,5);
+  const angle=wire==='angles'?range(ctl,'angle','Угол при вершине D, °',35,85,60):range(ctl,'angle','Угол при вершине D, °',30,80,60,5);
   watch([angle],()=>{
    const a=+angle.value,A=[65,220],B=[65,95],C=[375-125/Math.tan(rad(a)),95],D=[375,220];
    draw(poly([A,B,C,D])+right(A,B,D)+right(B,A,C)+fourNames([A,B,C,D]));
    out.textContent='Углы A и B прямые. От суммы 360° на углы при боковой стороне CD остаётся 180°. Поэтому ∠C = 180° − '+a+'° = '+(180-a)+'°.';
   });
  }else if(kind==='trapDiagonal'||kind==='trapBisector'||kind==='trapBD'){
-  const bisect=kind==='trapBisector',control=bisect?range(ctl,'angle','Угол BAD, °',40,80,60,5):range(ctl,'height','Высота трапеции',3,10,6);
+  const bisect=kind==='trapBisector',angular=wire==='angles'||wire==='trapezoidAngles';
+  const control=wire==='angles'?range(ctl,'angle','Угол BAD, °',35,85,60):
+   wire==='trapezoidAngles'?range(ctl,'angle','Угол BAD, °',45,80,60,5):
+   wire==='isosceles'?range(ctl,'angle','Угол BAD, °',30,65,50,5):
+   bisect?range(ctl,'angle','Угол BAD, °',40,80,60,5):range(ctl,'height','Высота трапеции',3,10,6);
   watch([control],()=>{
    // AC bisects A exactly when AB = BC in this configuration.
-   const v=+control.value,h=bisect?120*Math.sin(rad(v)):18*v,x=bisect?120*Math.cos(rad(v)):70;
+   const v=+control.value,h=bisect||angular?120*Math.sin(rad(v)):18*v,x=bisect||angular?120*Math.cos(rad(v)):70;
    const A=[160-x,235],B=[160,235-h],C=[280,235-h],D=[280+x,235];
    const alpha=Math.atan2(h,x)*180/Math.PI,part=Math.atan2(h,120+x)*180/Math.PI;
    draw(poly([A,B,C,D])+(kind==='trapBD'?line(...B,...D,'ocg-blue'):line(...A,...C,'ocg-blue'))+fourNames([A,B,C,D]));
@@ -332,7 +389,7 @@ function model(host,kind,shape){
    draw(drawing);
   });
  }else if(kind==='rhombAngles'){
-  const angle=range(ctl,'angle','Острый угол ромба, °',30,80,60,5);
+  const angle=wire==='angles'?range(ctl,'angle','Острый угол ромба, °',35,85,60):wire==='isosceles'?range(ctl,'angle','Острый угол ромба, °',30,65,50,5):range(ctl,'angle','Острый угол ромба, °',30,80,60,5);
   watch([angle],()=>{
    const a=+angle.value,x=153*Math.cos(rad(a/2)),y=153*Math.sin(rad(a/2));
    const O=[220,145],A=[220-x,145],B=[220,145-y],C=[220+x,145],D=[220,145+y],T=[220+x*y*y/153**2,145-y*x*x/153**2];
@@ -348,6 +405,24 @@ function model(host,kind,shape){
    draw(poly([A,B,C,D])+line(...B,...H,'ocg-blue')+right(H,B,A)+fourNames([A,B,C,D])+point(...H,'H',-7,24));
    out.textContent='В треугольнике ABH гипотенуза AB равна стороне AD. AH = AD · cos '+a+'° ≈ '+fmt(Math.cos(rad(a)))+' · AD. Остаток HD = AD − AH.';
   });
+ }else if(kind==='gridCells'&&wire==='gridArea'){
+  const width=range(ctl,'base','Ширина верхней части, клеток',3,9,6),height=range(ctl,'height','Общая высота, клеток',2,6,4);
+  let shown=false;
+  const toggle=button('Достроить прямоугольник',()=>{
+   shown=!shown;toggle.setAttribute('aria-pressed',String(shown));
+   toggle.textContent=shown?'Убрать достроение':'Достроить прямоугольник';run();
+  });
+  toggle.setAttribute('aria-pressed','false');ctl.append(toggle);
+  const run=()=>{
+   const w=+width.value,h=+height.value,x=65+30*w,y=235-30*h;
+   const pts=[[65,235],[365,235],[365,205],[x,205],[x,y],[65,y]];
+   draw((shown?poly([[x,y],[365,y],[365,205],[x,205]],'ocg-complement'):'')+grid()+
+    pts.map((P,i)=>line(...P,...pts[(i+1)%pts.length])).join('')+line(65,205,x,205,'ocg-blue')+
+    corners([[65,235],[365,235],[365,205],[65,205]])+corners([[65,205],[x,205],[x,y],[65,y]]));
+   out.textContent=shown?'Из '+10*h+' клеток прямоугольника вычти '+(10-w)*(h-1)+' клеток достроенной части. Осталось '+(10+w*(h-1))+'.':
+    'В нижнем ряду 10 клеток, выше ещё '+(h-1)+' рядов по '+w+'. Всего '+(10+w*(h-1))+' клеток.';
+  };
+  watch([width,height],run);
  }else if(kind==='gridCells'){
   const width=range(ctl,'width','Ширина верхней части, клеток',2,7,4);
   watch([width],()=>{
@@ -357,9 +432,9 @@ function model(host,kind,shape){
    out.textContent='Внизу 9 · 2 = 18 клеток. Выше ещё '+w+' · 4 = '+4*w+'. Всего '+(18+4*w)+'. Проверка по рядам: два ряда по 9 и четыре по '+w+'.';
   });
  }else if(kind==='gridCircles'){
-  const small=range(ctl,'small','Меньший радиус, клеток',1,2,1),large=range(ctl,'large','Больший радиус, клеток',2.5,4,3,.5);
-  watch([small,large],()=>{
-   const r=+small.value,R=+large.value;
+  const small=wire==='ratio'?null:range(ctl,'small','Меньший радиус, клеток',1,2,1),large=wire==='ratio'?range(ctl,'scale','Отношение радиусов R : r при r = 1',1,3,2,.25):range(ctl,'large','Больший радиус, клеток',2.5,4,3,.5);
+  watch(small?[small,large]:[large],()=>{
+   const r=small?+small.value:1,R=+large.value;
    draw(grid()+circle(95,145,r*30)+circle(275,145,R*30)+line(95,145,95+30*r,145,'ocg-blue')+
     line(275,145,275+30*R,145,'ocg-blue')+label(95+15*r,133,'r')+label(275+15*R,133,'R'));
    out.textContent='r = '+fmt(r)+', R = '+fmt(R)+'. В отношении площадей π сокращается. Осталось R² : r² = '+fmt(R*R)+' : '+fmt(r*r)+' = '+String(R*R/(r*r)).replace('.',',')+'.';
@@ -381,7 +456,7 @@ function model(host,kind,shape){
    out.textContent='MC = 9 − '+n+' = '+(9-n)+'. Делим длину большего отрезка на длину меньшего. MC : AM = '+(9-n)+' : '+n+' = '+fmt((9-n)/n)+'.';
   });
  }else if(kind==='gridTangent'){
-  const run=range(ctl,'run','Горизонтальный катет OH',1,8,4),rise=range(ctl,'rise','Вертикальный катет BH',1,6,3);
+  const run=range(ctl,wire==='gridLength'?'horizontal':'run','Горизонтальный катет OH',1,8,4),rise=range(ctl,wire==='gridLength'?'vertical':'rise','Вертикальный катет BH',1,6,3);
   watch([run,rise],()=>{
    const x=65+30*run.value,O=[65,235],A=[365,235],B=[x,235-30*rise.value],H=[x,235];
    draw(grid()+line(...O,...A)+line(...O,...B,'ocg-blue')+line(...B,...H,'ocg-dashed')+right(H,B,O)+
@@ -389,13 +464,14 @@ function model(host,kind,shape){
    out.textContent='Напротив угла AOB лежит BH. Прилежащий катет — OH. tg ∠AOB = BH : OH = '+rise.value+' : '+run.value+' ≈ '+fmt(rise.value/run.value)+'.';
   });
  }else if(kind==='gridMid'||kind==='gridLegs'){
-  const dx=range(ctl,'dx','Горизонтальный шаг, клеток',2,8,4),dy=range(ctl,'dy','Вертикальный шаг, клеток',2,5,3);
+  const dx=wire==='gridLength'?range(ctl,'horizontal','Горизонтальный шаг, клеток',1,8,4):range(ctl,'dx','Горизонтальный шаг, клеток',2,8,4);
+  const dy=wire==='gridLength'?range(ctl,'vertical','Вертикальный шаг, клеток',1,6,3):range(ctl,'dy','Вертикальный шаг, клеток',2,5,3);
   watch([dx,dy],()=>{
    const x=+dx.value,y=+dy.value,A=[65,235],H=[65+x*30,235],M=[H[0],235-y*30];
    let drawing=grid()+line(...A,...H)+line(...M,...H)+right(H,M,A);
    if(kind==='gridMid'){
     const B=[M[0]-30,M[1]-30],C=[M[0]+30,M[1]+30];
-    drawing+=line(...B,...C)+line(...A,...M,'ocg-blue')+names([A,B,C,M],'ABCM',[[-16,22],[-22,2],[8,5],[7,-10]]);
+    drawing+=line(...B,...C)+line(...A,...M,'ocg-blue')+names([A,B,C,M],'ABCM',[[-16,22],[-22,10],[8,5],[7,-10]]);
     out.textContent='Точка M находится на один шаг вправо и вниз от B и на один шаг влево и вверх от C. От A до M по прямой AM = √('+x+'² + '+y+'²) ≈ '+fmt(Math.hypot(x,y))+'.';
    }else{
     drawing+=line(...A,...M,'ocg-dashed')+label((A[0]+H[0])/2,260,x)+label(H[0]+18,(H[1]+M[1])/2,y);
@@ -453,12 +529,12 @@ function model(host,kind,shape){
   watch([a,b],()=>{const A=+a.value*25,B=+b.value*25;let vertices;
    if(shape==='rect'||shape==='sq')vertices=[[220-A,145-B],[220+A,145-B],[220+A,145+B],[220-A,145+B]];
    else vertices=[[220-A,145],[220,145-B],[220+A,145],[220,145+B]];
-   draw(poly(vertices)+line(...vertices[0],...vertices[2],'ocg-blue')+line(...vertices[1],...vertices[3],'ocg-dashed')+(shape==='rect'||shape==='sq'?corners(vertices):right([220,145],vertices[0],vertices[3]))+point(220,145,'O')+vertices.map((p,i)=>point(...p,'ABCD'[i],8,i>1?22:-8)).join(''));
+   draw(poly(vertices)+line(...vertices[0],...vertices[2],'ocg-blue')+line(...vertices[1],...vertices[3],'ocg-dashed')+(shape==='rect'||shape==='sq'?corners(vertices):right([220,145],vertices[0],vertices[3]))+point(220,145,'O',shape==='rect'?A>B?-8:14:10,shape==='rect'?A>B?-14:7:-8)+vertices.map((p,i)=>point(...p,'ABCD'[i],!i?-24:8,i>1?22:-8)).join(''));
    out.textContent=shape==='rect'||shape==='sq'?`Это прямоугольник: диагонали равны и делятся пополам. Каждая ≈ ${fmt(2*Math.hypot(+a.value,+b.value))}. Меньший угол между диагоналями ≈ ${fmt(2*Math.atan2(Math.min(A,B),Math.max(A,B))*180/Math.PI)}°. Для квадрата он равен 90°.`:`Это ромб: диагонали ${2*a.value} и ${2*b.value} перпендикулярны и делятся пополам. Они могут иметь разные длины.`;
   });
  }else if(kind==='angles'){
   const a=range(ctl,'angle','Острый угол параллелограмма, °',35,85,60);
-  watch([a],()=>{const A=+a.value,dx=100/Math.tan(rad(A));draw(poly([[45,235],[245,235],[245+dx,135],[45+dx,135]])+label(79,218,`${A}°`)+label(220,218,`${180-A}°`)+label(70+dx,125,`${180-A}°`)+label(240+dx,125,`${A}°`));out.textContent=`Соседние углы: ${A}° + ${180-A}° = 180°. Противоположные углы равны. Причина — параллельность противоположных сторон.`;});
+  watch([a],()=>{const A=+a.value,dx=100/Math.tan(rad(A));draw(poly([[45,235],[245,235],[245+dx,135],[45+dx,135]])+label(102,222,`${A}°`)+label(220,218,`${180-A}°`)+label(70+dx,125,`${180-A}°`)+label(240+dx,125,`${A}°`));out.textContent=`Соседние углы: ${A}° + ${180-A}° = 180°. Противоположные углы равны. Причина — параллельность противоположных сторон.`;});
  }else if(kind==='gridLength'){
   const a=range(ctl,'horizontal','Горизонтальный шаг, клеток',1,8,4),b=range(ctl,'vertical','Вертикальный шаг, клеток',1,6,3);
   watch([a,b],()=>{
@@ -529,7 +605,7 @@ const actions={
  rectDiagBO:p=>'Найди на чертеже '+p.hn+'. Это половина диагонали. Вспомни, как связаны длины двух диагоналей прямоугольника.',
  rhombAngle:()=>'Выбери угол, соседний с данным. Какую сумму они составляют у ромба?',
  rhombACD:()=>'Сначала найди угол BCD по углу ABC. Как диагональ AC делит угол при C?',
- rhombHeight:()=>'Проведи высоту к стороне и отметь гипотенузу. Какой катет можно найти через синус данного угла?',
+ rhombHeight:p=>'Найди соседний острый угол ромба. Вычти '+p.ang+'° из 180°. В прямоугольном треугольнике вырази высоту через синус полученного угла.',
  rhombAreaDiag:()=>'Дострой прямоугольник со сторонами, равными диагоналям. Какую часть его площади занимает ромб?',
  rhombAreaPerim:p=>'Равные стороны дают в сумме '+p.P+'. Сначала найди одну сторону, затем высоту к ней.',
  rhombAreaDist:p=>'Расстояние от центра до стороны равно '+fmt(p.dist)+'. Сравни его с полной высотой между двумя параллельными сторонами.',
@@ -596,7 +672,7 @@ const bySubtype={
   diamTri:['diameter',['inscribed_angles','triangle_angles'],[]],
   diamPif:['diameter',['inscribed_angles','pythagoras'],['pythagoras']],
   cyclQuad:['cyclic',['inscribed_angles','circumcircle'],[]],
-  cyclTrap:['cyclic',['inscribed_angles','circumcircle'],[]],
+  cyclTrap:['cyclicTrap',['inscribed_angles','isosceles_trapezoid'],[]],
   eqR2a:['equilateral',['regular_polygon'],['equilateral-triangle']],
   eqDist2a:['equilateral',['regular_polygon'],['equilateral-triangle']],
   sqR2a:['squareAround',['square','circumcircle'],['pythagoras']],
@@ -680,7 +756,15 @@ const bySubtype={
   circRatio:['gridCircles',['circle_length_area','similarity_area'],['circle']]
  }
 };
-function config(info){return bySubtype[page]?.[info.key];}
+// Homework and boards persist v1 packets. Their details and zoom arrays
+// also depend on the order and number of reference cards, not just on kind.
+// Keep this original mapping separate from the public study catalogue.
+const refs16={insc:['circleAngle',['inscribed_angles'],[]],radiso:['circleAngle',['isosceles','circle_definition'],[]],cyclq:['cyclic',['inscribed_angles','circumcircle'],[]],reg:['regular',['regular_polygon'],['equilateral-triangle']],sinr:['sine',['circumcircle','trigonometry'],['sine-cosine']],chord:['chord',['equal_chords','pythagoras'],['pythagoras']],spr:['incircle',['incircle','triangle_area'],['triangle-area']],tangq:['tangent',['tangent','incircle'],[]],tang:['tangent',['tangent'],[]],power:['power',['triangle_similarity','inscribed_angles'],[]]};
+const refs17={sqf:['square',['square','pythagoras'],['pythagoras']],rectd:['diagonal',['rectangle','pythagoras'],['pythagoras']],rhombprop:['diagonal',['rhombus'],[]],parprop:['angles',['parallelogram'],[]],parallel:['angles',['parallel_angles'],[]],anglesum:['angles',['polygon_angles'],['polygon-angles']],isotri:['isosceles',['isosceles'],[]],isotrap:['trapezoidAngles',['isosceles_trapezoid'],[]],simtri:['ratio',['triangle_similarity'],[]],spar:['area',['parallelogram_area'],['parallelogram-area']],srhomb:['diagonal',['rhombus_area'],['rhombus-area']],strap:['area',['trapezoid_area'],['trapezoid-area']]};
+const refs18={pyth:['gridLength',['pythagoras'],['pythagoras']],midtri:['midline',['triangle_midline'],['midlines']],midtrap:['midline',['trapezoid_midline'],['midlines']],stri:['gridArea',['triangle_area'],['triangle-area']],spar:['area',['parallelogram_area'],['parallelogram-area']],srhomb:['diagonal',['rhombus_area'],['rhombus-area']],strap:['area',['trapezoid_area'],['trapezoid-area']],tan:['gridLength',['trigonometry'],['pythagoras','trig-values']],sim:['ratio',['triangle_similarity'],[]],circ:['ratio',['circle_length_area','similarity_area'],['circle']],cells:['gridArea',['equal_area','triangle_area'],['triangle-area']]};
+function boardConfig(info){if(page===16&&info.key==='sqCircum')return ['squareIncircle',['square','incircle'],[]];if(page===17&&info.key==='trapMidSeg')return ['trapezoidMidSegments',['triangle_midline','trapezoid_midline'],['midlines']];if(page===16&&info.key==='tanChord')return ['tangentChord',['tangent','inscribed_angles'],[]];if(info.ref==='srhomb'&&((page===17&&info.key==='rhombAreaDiag')||(page===18&&info.key==='areaRhomb')))return ['rhombArea',['rhombus_area'],['rhombus-area']];if(page===17&&['rhombHeight','rhombAreaPerim','rhombAreaDist'].includes(info.key))return ['rhombHeight',['rhombus_area','trigonometry'],['rhombus-area','trig-values']];return (page===16?refs16:page===17?refs17:refs18)[info.ref]||['gridLength',['pythagoras'],['pythagoras']];}
+function config(info){return global.OgeGeometryBoardMode===true?boardConfig(info):bySubtype[page]?.[info.key];}
+
 function answerInstruction(info){
  const d=doc.createElement('div');d.innerHTML=info.text;
  for(const fraction of all('.frac',d)){
@@ -689,7 +773,7 @@ function answerInstruction(info){
  }
  const text=d.textContent;
  if(info.key==='parHeights')return 'Найди обе высоты. Запиши '+(info.task.p.q==='big'?'большую':'меньшую')+' из них.';
- if(info.task.ansFmt==='concat')return 'Найди длины и запиши их подряд в порядке, который указан в условии.';
+ if(isLengthPair(info.task))return 'Запиши две длины по возрастанию, подряд без пробелов. Используй только цифры.';
  const sentences=text.split(/(?<=[.!?])\s+/);let ask=sentences.filter(s=>/найд|определ|вычисл|чему рав|во сколько раз/i.test(s)).pop()||'Найди величину, которую спрашивают в условии.';
  ask=ask.replace(/^.*?(?=Найдите|Найди|Определите|Вычислите)/,'').trim();
  const unit=/ответ.{0,10}градус/i.test(text)?' Запиши число градусов без значка °.':/площад/i.test(ask)?' Запиши числовое значение площади в единицах условия.':/отношени|тангенс|косинус|синус/i.test(ask)?' Запиши число.':' Запиши число в единицах условия.';
@@ -708,9 +792,10 @@ function enhance(){
  if(!panel||!toggle||!input||!info||!config(info)||panel.dataset.geometryReady)return;
  panel.dataset.geometryReady='1';doc.body.classList.add('ocg-page');
  const identity=page+'|'+info.key+'|'+info.text;
+ if(isLengthPair(info.task))input.inputMode='numeric';
  input.setAttribute('aria-label',answerInstruction(info));preserveDraft(input,identity);
  const prompt=el('label',answerInstruction(info),'ocg-answer-label');prompt.htmlFor=input.id;input.parentElement.before(prompt);
- const [kind,topics,crops]=config(info),explore=details('Дополнительно: попробовать на других числах');explore.dataset.geometryDiscovery='1';model(explore,kind,info.shape);panel.append(explore);
+ const [kind,topics,crops]=config(info),explore=details('Дополнительно: попробовать на других числах');explore.dataset.geometryDiscovery='1';model(explore,kind,info.shape,global.OgeGeometryBoardMode===true?info.key:null);panel.append(explore);
  const applied=details('Какое правило здесь пригодится?');
  const move=el('p',actions[info.key](info.task.p),'ocg-first-move');
  const heading=q('h3',panel);

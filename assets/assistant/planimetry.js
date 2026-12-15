@@ -1,7 +1,8 @@
 /* A public continuation of the existing lessons. No exam state or analytics. */
 (() => {
   'use strict';
-  if (top !== window || location.search || !/^https?:$/.test(location.protocol) ||
+  const selectedGrade = /^\/geometry-merzlyak\/(?:index\.html)?$/.test(location.pathname) && /^\?grade=[789]$/.test(location.search);
+  if (top !== window || (location.search && !selectedGrade) || !/^https?:$/.test(location.protocol) ||
       document.getElementById('planimetry') || window.MathExamBookEdition) return;
   const path = location.pathname.replace(/\/index\.html$/, '/');
   const books = [
@@ -32,7 +33,7 @@
   const profile = path === '/ege-profil/';
   if (!book && !oge && !base && !profile) return;
   const at = selectors => document.querySelector(selectors);
-  const anchor = atlas ? at('.container > .layout') : book ? at('.container > .hero') :
+  const anchor = atlas ? at('.container > .layout') : book ? at('.container > .hero,.container > .learning-path') :
     base ? at('.workspace > #content') : profile ? at('#course-catalog') :
     topic ? at('section[aria-labelledby="route"]') : at('#all-topics .section-intro');
   if (!anchor) return;
@@ -44,7 +45,7 @@
   const line = links => '<div class="row">'+links.map(pair=>link(...pair)).join('')+'</div>';
   const school = book ? book[0] : books[0][0];
   const routes = [['#podobie','Трапеция'],['#podobie-sam','Треугольник'],['#podobie-krug','Окружность']];
-  const proof = (i,label) => link(school+routes[i][0],label);
+  const proof = (i,label) => link(book && !atlas ? routes[i][0] : school+routes[i][0],label);
   const bookLinks = line(books.filter(row => row!==book || atlas).map(([url,name])=>[url+'#planimetry',name]));
   const profileLinks = [
     ['/ege-profil/start/index.html#fipi/2027/1','№1 · Длины, углы и площади'],
@@ -73,7 +74,7 @@
   function content() {
     if (atlas) {
       const circle = /inscribed|base-8-9\.|base-9-107\./.test(path);
-      return '<aside class="mini"><strong>Проверить себя на новом чертеже</strong> '+
+      return '<aside class="mini"><strong>После тем «Подобие» и «Площади»</strong> '+
         (circle ? proof(2,'Хорды и площади →') : proof(0,'Трапеция и подобие →'))+'</aside>';
     }
     if (!book) {
@@ -82,8 +83,8 @@
         examContent()+'<h3>Вернуться к теме по учебнику</h3>'+bookLinks+'</div></details>';
     }
     return '<section class="map" aria-labelledby="mp-title"><div class="top"><div><p class="tag">Планиметрия · '+book[1]+
-      '</p><h2 id="mp-title">Как перейти от чертежа к доказательству?</h2>'+
-      '<p>Два треугольника в трапеции. По их площадям найди длину основания и объясни каждый переход.</p>'+
+      ' · '+(book===books[2]?'9 класс':'8–9 классы')+'</p><h2 id="mp-title">Как перейти от чертежа к доказательству?</h2>'+
+      '<p>Уже знаешь подобие и площади? Найди основание трапеции по площадям двух треугольников. Объясни каждый переход.</p>'+
       '<div class="begin">'+proof(0,'Решить задачу →')+proof(1,'На другом рисунке')+'</div></div>'+
       '<div class="steps"><h3>Повторить по учебнику</h3>'+book[2].map(([name,slug])=>link(school+'atlas/'+slug+'.html',name)).join('')+'</div></div>'+
       '<div class="dock"><details><summary>Сменить учебник</summary>'+bookLinks+'</details>'+
@@ -99,6 +100,11 @@
   if (base || topic) anchor.before(host);
   else anchor.after(host);
   if (atlas) return;
+  try {
+    const saved = window.navigation?.currentEntry?.getState()?.mathExamReturn || history.state?.mathExamReturn;
+    const exam = root.querySelector('details.exam');
+    if (exam && saved?.plane && !location.hash) exam.open=true;
+  } catch (_) { /* Standard disclosure remains usable. */ }
   if (base) {
     const visibility = () => { host.hidden = !!location.hash && location.hash !== '#map'; };
     visibility();
@@ -106,13 +112,18 @@
     return;
   }
   if (book) {
-    const row = anchor.querySelector('.row');
-    if (row) {
+    function addPracticeLink() {
+      const row = anchor.querySelector('.row');
+      if (!row || row.querySelector('a[href="#planimetry"]')) return;
       const shortcut = document.createElement('a');
       shortcut.className='button';
       shortcut.href='#planimetry';
       shortcut.textContent='Практика доказательств';
       row.append(shortcut);
+    }
+    addPracticeLink();
+    if (anchor.classList.contains('learning-path')) {
+      new MutationObserver(addPracticeLink).observe(anchor,{childList:true});
     }
   }
   const proofRoot = root.getElementById('proof');

@@ -58,10 +58,18 @@ module.exports = async (browser,origin,out,pages) => {
         ['ЕГЭ профиль №1 планиметрия','/ege-profil/start/#fipi/2027/1'],
         ['Площади подобных треугольников','/geometry-course/#podobie'],
         ['Атанасян №659','/geometry-course/textbook/#atanasyan-7-9-main-659-part-1'],
+        ['Атанасян 659 б','/geometry-course/textbook/#atanasyan-7-9-main-659-part-2'],
+        ['№659 в Атанасян','/geometry-course/textbook/#atanasyan-7-9-main-659-part-3'],
+        ['ЕГЭ база планиметрия масштаб','/ege-baza/path/index.html#lesson=practical'],
+        ['ЕГЭ база планиметрия треугольники','/ege-baza/path/index.html#lesson=triangle'],
         ['Мерзляк подобие','/geometry-merzlyak/atlas/merzlyak-base-8-13.html'],
         ['Погорелов подобие','/geometry-pogorelov/atlas/pogorelov-base-9-103.html']
       ];
       for (const [text,href] of cases) assert.equal(respond({text,pathname:'/'}).links[0]?.url,href,text);
+      const dialog=respond({text:'Планиметрия ЕГЭ',pathname:'/'}).dialog;
+      const exam=respond({text:'профиль',pathname:'/',dialog});
+      assert.deepEqual(exam.links.slice(0,2).map(link=>link.url),['/ege-profil/start/#fipi/2027/1','/ege-profil/part-two/index.html#fipi/2027/17']);
+      assert.equal(respond({text:'Планиметрия ЕГЭ №17',pathname:'/ege-profil/'}).links[0].url,exam.links[1].url);
     });
     for(const width of [320,390,768,1280]) {
       await check('proof '+width,()=>practice(isolated,origin,out,width));
@@ -86,11 +94,6 @@ async function practice(browser, origin, out, width) {
   async function capture(tag,loc) {
     const filename='plane-'+tag+'-'+width;
     await loc.screenshot({path:path.join(out,filename+'.png'),animations:'disabled'});
-    if ((width===320 || width===1280) && tag!=='entrance' || (width===1280 && tag==='entrance')) {
-      const jpg=await loc.screenshot({type:'jpeg',quality:45,animations:'disabled'});
-      const raw=jpg.toString('base64');
-      for(let i=0;i<raw.length;i+=4500)console.log('PLANIMAGE_'+tag+'_'+width+'_'+i+' '+raw.slice(i,i+4500));
-    }
   }
   try {
     await page.goto(origin+'/geometry-course/#planimetry',{waitUntil:'load'});
@@ -184,6 +187,25 @@ async function entrances(browser,origin) {
         await back.click();
         await page.waitForURL(origin+url+'#planimetry');
       }
+    }
+    await page.goto(origin+'/geometry-merzlyak/?grade=8#podobie');
+    await panel.locator('#question-0').waitFor();
+    await panel.locator('.switch [href="#podobie-sam"]').click();
+    await panel.locator('#question-1').waitFor();
+    assert.equal(new URL(page.url()).search,'?grade=8');
+    for(const [from,endpoint] of [
+      ['/ege-profil/','/ege-profil/part-two/index.html#fipi/2027/17'],
+      ['/oge/','/trainers/oge-task17-quadrilaterals.html']
+    ]) {
+      await page.goto(origin+from+'#planimetry',{waitUntil:'load'});
+      await panel.locator('a[href="'+endpoint+'"]').click();
+      await page.waitForURL(origin+endpoint);
+      const back=page.locator('#mx-school-return a');
+      await back.waitFor();
+      assert.match(await back.innerText(),/К планиметрии/);
+      await back.click();
+      await page.waitForURL(origin+from+'#planimetry');
+      await panel.locator('details[open]').waitFor();
     }
     for(const extra of ['?board=1','?teacher=1','?room=test','?embed=1','?print=1']) {
       await page.goto(origin+'/geometry-course/'+extra,{waitUntil:'load'});

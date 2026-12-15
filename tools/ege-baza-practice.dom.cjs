@@ -3,7 +3,7 @@ const {JSDOM,VirtualConsole}=require('jsdom');
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const base=path.resolve(__dirname,'..'),errors=[];
 const tick=()=>new Promise(resolve=>setTimeout(resolve,2));
-function create(saved,hash='map',search=''){
+function create(saved,hash='map',search='',beforeApp){
  const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
  const dom=new JSDOM(fs.readFileSync(path.join(base,'ege-baza/path/index.html'),'utf8'),{url:'https://course.test/ege-baza/path/index.html'+search+'#'+hash,runScripts:'outside-only',virtualConsole:vc});
  const w=dom.window;w.structuredClone=structuredClone;w.matchMedia=()=>({matches:true});w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
@@ -15,6 +15,7 @@ function create(saved,hash='map',search=''){
   const url=new URL(script.src);assert.equal(url.origin,w.location.origin,'external fixture script');
   const file=path.resolve(base,'.'+decodeURIComponent(url.pathname));
   assert(file.startsWith(base+path.sep),'script must stay inside the repository');
+  if(url.pathname==='/ege-baza/path/app.js')beforeApp?.(w);
   w.eval(fs.readFileSync(file,'utf8'));
  }
  return {dom,w,d:w.document};
@@ -29,6 +30,66 @@ function freshPracticeTask(w,id){
  // New personal lessons use v2. Exam and legacy seeds still use PathData.task.
  assert.equal(lesson.graphVersion,2,'fresh graph lesson must use v2');
  return w.PathData.graphMatchPractice(lesson.seed);
+}
+async function testCachedGeometry(){
+ const id='practice-right-ratio',hash='lesson='+id;
+ const first=create(undefined,hash);
+ click(first.d,'#new');
+ const row=first.w.PathCourse.state().lessons[id], task=freshPracticeTask(first.w,id);
+ assert.equal(row.ratioVersion,2);
+ const field=first.d.querySelector('#answer');
+ field.value='14/';field.dispatchEvent(new first.w.Event('input'));
+ const draft=first.w.localStorage.getItem(first.w.PathCourse.KEY);
+ enter(first.w,first.d,task.answer);
+ const done=first.w.localStorage.getItem(first.w.PathCourse.KEY);
+ assert(JSON.parse(done).lessons[id].done);
+ first.w.close();
+
+ // The second route requests a fresh task after a completed one. Without the
+ // guard it tries to regenerate the prior variant before replacing its seed.
+ for(const [saved,route,search] of [[draft,hash,''],[done,'practice='+id+'&previous=13','?practice=recovery']]){
+  const cached=create(saved,route,search,w=>{delete w.PathData.rightRatioPractice;});
+  assert.match(cached.d.querySelector('#main').textContent,/обнови страницу/);
+  assert(!cached.d.querySelector('#answer'));
+  cached.w.dispatchEvent(new cached.w.Event('pagehide'));
+  const untouched=cached.w.localStorage.getItem(cached.w.PathCourse.KEY);
+  assert.deepEqual(JSON.parse(untouched),JSON.parse(saved));
+  cached.w.close();
+  const back=create(untouched,hash,search);
+  const restored=back.w.PathCourse.state().lessons[id];
+  assert.equal(restored.seed,row.seed);
+  assert.equal(freshPracticeTask(back.w,id).q,task.q);
+  assert.equal(back.d.querySelector('#answer').value,JSON.parse(saved).lessons[id].draft);
+  back.w.close();
+ }
+
+ // Old figures do not recognise this triangle and an older view can return
+ // a fixed 440:210 drawing. Keep the current task and skip the unrelated model.
+ const stale=create(draft,hash,'',w=>{
+  w.PathPlanePractice={supports:()=>false};
+  w.PathPracticeView.markup=()=>'<svg data-obsolete=""></svg>';
+  w.PathModels.mount=()=>{throw Error('must not display an unrelated model');};
+ });
+ assert.equal(stale.d.querySelector('#answer').value,'14/');
+ assert(!stale.d.querySelector('svg[data-obsolete]'));
+ assert.match(stale.d.querySelector('#main').textContent,/увидеть чертёж/);
+ stale.d.querySelector('#taskHelp').open=true;
+ stale.d.querySelector('#taskModel').open=true;
+ await tick();
+ assert.match(stale.d.querySelector('#model').textContent,/Перезагрузи/);
+ stale.w.close();
+
+ const legacy=create(undefined,'lesson=grid','',w=>{
+  const mount=w.PathTaskFirst.mount;
+  w.PathTaskFirst.mount=(host,context)=>{
+   mount(host,context);
+   host.querySelector('.task-first-problem>.task-support').insertAdjacentHTML('beforeend','<svg class="task-figure"></svg><p class="muted">Старый рисунок</p>');
+  };
+ });
+ assert.equal(legacy.d.querySelectorAll('.task-first-problem>.task-support svg').length,1);
+ assert(legacy.d.querySelector('.task-first-problem>.task-support svg[data-plan="grid"]'));
+ assert(!legacy.d.querySelector('#main').textContent.includes('Старый рисунок'));
+ legacy.w.close();
 }
 async function testTargetedRemediation(w,d){
  // Input-specific help must survive exam-family routing and a page reload.
@@ -134,6 +195,7 @@ async function testTargetedRemediation(w,d){
  assert(!d.querySelector('#ege-remediation'),'at the quotient step the decimal shift is already done');
 }
 (async()=>{
+ await testCachedGeometry();
  const {dom,w,d}=create();
  assert.equal(d.querySelectorAll('#cards>.card').length,21);await go(w,'foundation');assert.equal(d.querySelectorAll('.foundation-route>li').length,13);
  for(const m of w.PathData.practice.catalog){
