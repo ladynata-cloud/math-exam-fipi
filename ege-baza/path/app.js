@@ -5,7 +5,7 @@ const KEY=separatePractice?courseKey+'.separate':courseKey;
 let lastSeparateSave=null;
 const M=text=>PathPracticeView.math(text);
 const integer=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
-const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<10000&&typeof a.correct==='boolean';
+const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<=10000&&typeof a.correct==='boolean';
 const runOK=r=>r&&['exam','diagnostic'].includes(r.kind)&&Array.isArray(r.ids)&&r.ids.length===21&&r.ids.every(id=>D.meta.some(l=>l.id===id))&&Array.isArray(r.answers)&&r.answers.length<=21&&r.answers.every(answerOK)&&integer(r.seed)&&integer(r.i,21)&&Number.isFinite(r.start)&&(r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=10000);
 function validLesson(k,l){return D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst));}
 function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>validLesson(k,l))&&
@@ -232,8 +232,66 @@ function showPhotoProof(id,t,l){
 function nextLesson(id){const list=D.practice.foundation;if(list.includes(id)&&list.indexOf(id)<list.length-1)return list[list.indexOf(id)+1];const rebuild=D.meta.find(m=>m.id===id)?.geometryRebuild===true,photo=id.startsWith('grade7-r-photo-proof-');if(photo){const photos=['grade7-r-photo-proof-1','grade7-r-photo-proof-3','grade7-r-photo-proof-2'];return photos[photos.indexOf(id)+1]||null;}const course=D.meta.filter(m=>(m.geometryRebuild===true)===rebuild&&!m.id.startsWith('grade7-r-photo-proof-'));if(rebuild)course.sort((a,b)=>a.section-b.section);const next=course.findIndex(m=>m.id===id)+1;return rebuild?(course[next]?.id||null):course[next%course.length].id;}
 function answerForm(t,seed=t?.seed){return PathPracticeView.answerForm(t,10000,seed);}
 function examPool(pos){return PathExamPool.select(D.meta,pos);}
-function startRun(kind){if(state.active&&state.active.kind!==kind){root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';$('#resume').onclick=()=>setHash(state.active.kind);$('#finish').onclick=()=>finishRun(true);return;}if(!state.active){root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;$('#start').onclick=()=>{state.active={kind,bankVersion:2,seed:state.serial++,ids:Array.from({length:21},(_,i)=>examPool(i+1)[state.serial%examPool(i+1).length].id),i:0,answers:[],start:Date.now(),assisted:false};save();render();};return;}const r=state.active;if(r.i>=21)return finishRun(false);let id=r.ids[r.i],t=savedTask(id,r.seed+r.i,r);root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;$('#answer').value=r.draft||'';$('#answer').oninput=e=>{r.draft=e.target.value.slice(0,10000);save();};const next=skip=>{let v=skip?'':$('#answer').value;if(!skip&&!v.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);r.answers.push({id,seed:r.seed+r.i,value:v,correct:!skip&&D.correct(t,v),previouslySeen:seen(t)});expose(t);r.draft='';r.i++;save();render();};$('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};$('#skip').onclick=()=>next(true);$('#finish').onclick=()=>finishRun(true);}
-function finishRun(interrupted){let r=state.active;if(!r)return;while(r.answers.length<21){let i=r.answers.length;r.answers.push({id:r.ids[i],seed:r.seed+i,value:'',correct:false,skipped:true});}r.finished=Date.now();r.interrupted=interrupted;state.runs.push(r);state.runs=state.runs.slice(-200);state.active=null;save();setHash('report');}
+function startRun(kind){
+ if(state.active&&state.active.kind!==kind){
+  root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';
+  $('#resume').onclick=()=>setHash(state.active.kind);
+  $('#finish').onclick=()=>finishRun(true);
+  return;
+ }
+ if(!state.active){
+  root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;
+  $('#start').onclick=()=>{
+   const seed=state.serial++;
+   const ids=Array.from({length:21},(_,i)=>{
+    const pool=examPool(i+1);
+    return pool[(seed+1)%pool.length].id;
+   });
+   state.active={kind,bankVersion:3,seed,ids,i:0,answers:[],start:Date.now(),assisted:false};
+   save();render();
+  };
+  return;
+ }
+ const r=state.active;
+ if(r.i>=21)return finishRun(false);
+ const t=savedTask(r.ids[r.i],r.seed+r.i,r);
+ root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;
+ const input=$('#answer'),finish=$('#finish');
+ const showAction=()=>{finish.textContent=input.value.trim()?'Сохранить ответ и завершить':'Завершить сейчас';};
+ input.value=r.draft||'';
+ showAction();
+ input.oninput=()=>{r.draft=input.value.slice(0,10000);showAction();save();};
+ const next=skip=>{
+  const value=skip?'':input.value;
+  if(!skip&&!value.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);
+  recordAnswer(r,t,value);
+  save();render();
+ };
+ $('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};
+ $('#skip').onclick=()=>next(true);
+ finish.onclick=()=>{r.draft=input.value;finishRun(true);};
+}
+function recordAnswer(r,t,value){
+ r.answers.push({id:r.ids[r.i],seed:r.seed+r.i,value,correct:!!value.trim()&&D.correct(t,value),previouslySeen:seen(t)});
+ expose(t);r.draft='';r.i++;
+}
+function finishRun(interrupted){
+ const r=state.active;
+ if(!r)return;
+ // The same path also handles finishing a saved draft from another run type.
+ if(interrupted&&r.i<21&&r.draft?.trim()){
+  recordAnswer(r,savedTask(r.ids[r.i],r.seed+r.i,r),r.draft);
+ }
+ r.draft='';
+ r.interrupted=interrupted&&r.answers.length<21;
+ while(r.answers.length<21){
+  const i=r.answers.length;
+  r.answers.push({id:r.ids[i],seed:r.seed+i,value:'',correct:false,skipped:true});
+ }
+ r.finished=Date.now();
+ state.runs.push(r);state.runs=state.runs.slice(-200);
+ state.active=null;save();setHash('report');
+}
 // Revisiting the exact task is a correction, not another independent point.
 function reviewHint(t,raw){
  const value=String(raw??'').trim();
@@ -241,6 +299,11 @@ function reviewHint(t,raw){
   const i=[...String(t.answer)].findIndex((digit,index)=>value[index]!==digit);
   if(i>=0)return 'Проверь пару №'+(i+1)+'. '+t.steps[i].why;
   return 'Введи ровно четыре цифры без пробелов, в порядке букв.';
+ }
+ if(t.answerKind==='multi'){
+  if(value&&(!/^[1-4]+$/.test(value)||new Set(value).size!==value.length))return 'Запиши номера выбранных утверждений без повторов и пробелов.';
+  const i=t.steps.findIndex((step,index)=>Boolean(step.a)!==value.includes(String(index+1)));
+  if(i>=0)return window.PathTaskHints?.hint(t,i)||t.steps[i].q;
  }
  if(t.id==='practice-grid-cut'){
   const {w,h,a,b}=t.params;
@@ -293,8 +356,10 @@ function checkReport(run){
   const task=savedTask(answer.id,answer.seed,run),last=task.steps.at(-1);
   const status=answer.correct?'Верно':diagnostic?(answer.value?'Ошибка':'Пока не знаю'):'Повторить';
   const solution=task.rule||task.answerKind==='solutions'?'Возможны разные ответы; проверяются все условия.':'Ответ: '+M(D.answerText(task))+'.';
+  const explanation=task.answerKind==='match'?task.steps.map((s,i)=>'Пара №'+(i+1)+'. '+M(s.why)).join(' '):
+   task.answerKind==='multi'?task.steps.map((s,i)=>'Утверждение '+(i+1)+'. '+M(s.why)).join(' '):M(last.why);
   return `<li><b>${status} · ${title}</b><p>${M(task.q)}</p>${support(task)}
-   <p>Ваш ответ: ${M(answer.value||'пропуск')}. ${solution} ${task.answerKind==='match'?task.steps.map((s,i)=>'Пара №'+(i+1)+'. '+M(s.why)).join(' '):M(last.why)}</p>
+   <p>Ваш ответ: ${M(answer.value||'пропуск')}. ${solution} ${explanation}</p>
    ${answer.correct||answer.skipped?'':answer.corrected?'Исправлено после работы. ':`<a href="#review=${index+1}">Исправить здесь</a> · `}<a href="#lesson=${answer.id}">Урок</a></li>`;
  }).join('');
  return `<section class="panel"><h2>Последняя ${diagnostic?'диагностика':'пробная работа'}${unchecked?'':': '+correct+'/'+run.ids.length}</h2>${unchecked?`<p>Верно ${correct} из ${checked.length} проверенных. Ещё не проверено: ${unchecked} из ${run.ids.length}.</p>`:''}<p>${run.interrupted?'Завершена досрочно. ':''}${run.assisted?'С обращением к обучению. ':''}${run.answers.some(answer=>answer.previouslySeen)?'Часть условий была показана раньше.':''}</p>${next}<details><summary>Ответы и объяснения</summary><ol>${review}</ol></details></section>`;

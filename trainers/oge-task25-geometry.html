@@ -1678,7 +1678,7 @@ function renderExamIntro(){
   const st=myRec(), best=CP.num(st.best), runs=CP.num(st.runs);
   let h=`<h2>Зачёт по заданию 25</h2>
     <div class="muted" style="margin-bottom:12px">${Object.values(EXAM_QUOTA).reduce((a,b)=>a+b,0)} задач с квотами по темам (треугольник, трапеция, параллелограмм, четырёхугольник, окружность). Режим зачёта: <b>без подсказок, одна попытка на задачу</b>. Числа случайные. Зачёт сдан при ${PASS_AT} верных из ${QUIZ_TOTAL}.</div>`;
-  if(weak.length){ h+='<div class="law" style="margin-bottom:14px"><h3>Ваши слабые места (по тренировке)</h3><div class="muted" style="margin-bottom:6px">Эти типы стоит повторить в «Разборе» перед зачётом:</div><div>'+weak.map(T=>`<span class="pill ${T.pill}" style="margin:2px 4px 2px 0">№${T.id} · ${T.title}</span>`).join('')+'</div></div>'; }
+  if(weak.length){ h+='<div class="law" style="margin-bottom:14px"><h3>Что повторить по результатам тренировки и зачёта</h3><div class="muted" style="margin-bottom:6px">Эти типы стоит повторить в «Разборе» перед зачётом:</div><div>'+weak.map(T=>`<span class="pill ${T.pill}" style="margin:2px 4px 2px 0">№${T.id} · ${T.title}</span>`).join('')+'</div></div>'; }
   if(best>0||runs>0){ h+=`<div class="stat">Лучший результат: <b>${best} из ${QUIZ_TOTAL}</b> · попыток зачёта: ${runs}${st.passed===true?' · зачёт сдан':''}</div>`; }
   h+='<div class="ansrow"><button class="btn blue" data-act="exam-start">Начать зачёт →</button></div>';
   $('panel-exam').innerHTML=h;
@@ -1708,6 +1708,7 @@ function renderExam(){
       </div></div>
     </div>`;
   $('panel-exam').innerHTML=h;
+  if(exS.res[exS.i]) renderExamVerdict();
 }
 function examAnswer(){
   if(exS.res[exS.i]) return;   /* одна попытка: первый вердикт окончательный */
@@ -1716,12 +1717,21 @@ function examAnswer(){
   const warn=ansMsg(r, b.ans.length);
   if(warn){ const fb=$('exFb'); fb.className='fb show warn'; fb.textContent=warn; return; }
   const allOK=b.ans.every((a,i)=>finalAnswerEq(r.vals[i], a.v));
-  exS.res[exS.i]={correct:allOK, diag:allOK?null:wrongMsg(b, trapsFor(byId(q.id), q.p, b), r.vals)};
-  document.querySelectorAll('#panel-exam input[data-ai]').forEach(inp=>{ inp.disabled=true; });
-  const ab=document.querySelector('#panel-exam [data-act="exam-answer"]'); if(ab) ab.disabled=true;
+  exS.res[exS.i]={correct:allOK, raw:r.raw, diag:allOK?null:wrongMsg(b, trapsFor(byId(q.id), q.p, b), r.vals)};
   if(!allOK) bumpErr(q.id);
   CP.mlog(String(q.id), allOK);
   logEvent({e:allOK?'quiz_ok':'quiz_wrong', task:q.id, mode:'exam'});
+  renderExamVerdict();
+}
+// Returning from the reference tab must only repaint the accepted answer.
+// Keep the original decimal notation in this attempt, never in localStorage.
+function renderExamVerdict(){
+  const b=exS.list[exS.i].b, {correct:allOK,raw}=exS.res[exS.i];
+  document.querySelectorAll('#panel-exam input[data-ai]').forEach(inp=>{
+    inp.value=raw[+inp.dataset.ai];
+    inp.disabled=true;
+  });
+  document.querySelector('#panel-exam [data-act="exam-answer"]').disabled=true;
   const fb=$('exFb'); fb.className='fb show '+(allOK?'ok':'err');
   const ansTxt=b.ans.map(a=>`${a.label} = ${a.exact}`).join(', ');
   fb.innerHTML=allOK?`Верно! ${ansTxt}`:`Неверно. Правильный ответ: ${ansTxt}`;
@@ -1740,7 +1750,7 @@ function renderExamFin(){
   if(wrongList.length){ rev='<div class="review"><h3 style="font-size:14px;margin:14px 0 6px">Разобрать ошибки:</h3>'+
     wrongList.map(({q,k})=>{ const T=byId(q.id), d=exS.res[k]&&exS.res[k].diag; return `<div class="rline">№${T.id}. ${T.title} — <button class="link" data-act="train-this" data-id="${T.id}">тренировать этот тип →</button>${d?`<div class="muted" style="margin-top:4px">${d}</div>`:''}</div>`; }).join('')+'</div>'; }
   const law = score===total
-    ? 'Отличный результат! Все ключевые теоремы вне листа справочных материалов вы применяете уверенно.'
+    ? 'Все числовые ответы верны. Выберите одну задачу и запишите решение на бумаге. Обоснуйте каждый переход и проверьте, что выполнены условия теоремы.'
     : 'Задание 25 держится на теоремах, которых нет на листе справочных материалов. Повторите отмеченные типы в «Разборе» — там для каждого объяснено, <i>почему</i> работает ключевой шаг.';
   let h=`<h2>Зачёт завершён</h2>
     <div style="font-size:40px;font-weight:800;color:${score===total?'var(--green)':'var(--ink)'}">${score} / ${total}</div>

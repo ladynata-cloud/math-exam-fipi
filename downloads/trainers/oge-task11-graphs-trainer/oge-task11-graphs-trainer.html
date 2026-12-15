@@ -835,13 +835,15 @@ nav.oge-wayfinding[hidden]{display:none!important}
   <div class="card intro">
     <h2>Мои результаты и карта навыков</h2>
     <p>Тренажёр запоминает прогресс прямо в браузере (ничего никуда не отправляется).
-      В тренировке можно пользоваться подсказками. Для отметки «освоено» нужно не менее трёх задач без помощи и не менее 80% верных первых ответов на них. Ошибка учитывается даже после исправления. Старые результаты остаются в тренировке.</p>
+      В тренировке можно пользоваться подсказками. Для отметки «освоено» нужно не менее трёх задач без помощи и не менее 80% верных первых ответов на них. Ошибка учитывается даже после исправления. Для сопоставления нужен хотя бы один верный первый ответ без помощи по каждому из пяти типов. Зачёт учитывается отдельно.</p>
   </div>
   <div class="card">
+    <div id="m5-quiz"></div>
+    <h3>Тренировка</h3>
     <div id="m5-summary"></div>
     <h3>Карта навыков</h3>
     <div class="skillmap" id="m5-map"></div>
-    <h3>На что чаще всего попадаются ошибки</h3>
+    <h3>Ошибки в тренировке</h3>
     <div id="m5-errors"></div>
     <div class="btnrow"><button class="btn" id="m5-reset">Сбросить прогресс</button></div>
     <div id="m5-confirm" aria-live="polite"></div>
@@ -1183,6 +1185,7 @@ const SKILLS = {
   build:      "Построение графика по точкам",
   oge:        "ОГЭ-сопоставление"
 };
+const MATCH_NAMES11 = {t41:"Знаки a и c",t42:"Формулы парабол",t43:"Прямые",t44:"Гиперболы",t45:"Смешанные функции"};
 const ERR_NAMES = {
   a: "Перепутан знак a (направление ветвей)",
   c: "Перепутан знак c (пересечение с осью y)",
@@ -1223,6 +1226,10 @@ function checkSkill11(task, skill, correct, assisted=false){
   checks11Seen.add(task);
   if (assisted || checks11Help.has(task)) return;
   CP.saveExt(e => {
+    if (skill === "oge" && correct && Object.hasOwn(MATCH_NAMES11,task.type)) {
+      if (!CP.isObj(e.matchFirst)) e.matchFirst = {};
+      e.matchFirst[task.type] = true;
+    }
     if (!CP.isObj(e.withoutHelp)) e.withoutHelp = {};
     const s = cleanSkills(e.withoutHelp)[skill] || {total:0, first:0};
     e.withoutHelp[skill] = {total:s.total+1, first:s.first+(correct?1:0)};
@@ -2548,7 +2555,21 @@ window.Task11Discovery=Task11Discovery;
 /* =================== МОДУЛЬ 5. ДИАГНОСТИКА =================== */
 function renderDiagnostics(){
   const st = stats11();
-  const checks = cleanSkills(CP.ext().withoutHelp);
+  const history = CP.ext(), checks = cleanSkills(history.withoutHelp);
+  const types = Object.keys(MATCH_NAMES11);
+  const missing = types.filter(id => history.matchFirst?.[id] !== true);
+  // Never infer the last attempt from a historical best. Each type has two questions.
+  const last = history.lastQuiz;
+  const hasQuiz = CP.isObj(last) && types.every(id => [0,1,2].includes(last[id]));
+  const score = hasQuiz ? types.reduce((n,id) => n + last[id],0) : 0;
+  const gaps = hasQuiz ? types.filter(id => last[id] < 2) : [];
+  $("m5-quiz").innerHTML = '<h3>Последний зачёт</h3>' + (hasQuiz ?
+    '<p><b>' + score + ' из ' + QUIZ_TOTAL + '</b> · ' + (score >= PASS_AT ? 'сдан' : 'пока не сдан') +
+    ' (нужно ' + PASS_AT + ').</p>' +
+    (gaps.length ? '<p>Повтори эти типы заданий</p><ul class="errlist">' +
+      gaps.map(id => '<li>' + MATCH_NAMES11[id] + ' — верно ' + last[id] + ' из 2</li>').join('') + '</ul>'
+      : '<p>По каждому типу верны оба ответа.</p>') :
+    '<p class="note">Пока нет подробного результата. Пройди зачёт из 10 заданий.</p>');
   const sm = $("m5-map");
   sm.innerHTML = "";
   let totalAll = 0, firstAll = 0;
@@ -2561,12 +2582,22 @@ function renderDiagnostics(){
     if (test.total >= 3 && rate >= 0.8){ stClass = "done"; stText = "освоено — решается уверенно"; }
     else if (test.total >= 3 && rate >= 0.5){ stClass = "mid"; stText = "почти получается — закрепи ещё немного"; }
     else if (test.total >= 3){ stClass = "mid"; stText = "нужно повторить — загляни в модули 1–3"; }
+    if (id === "oge") {
+      if (hasQuiz && (score < PASS_AT || gaps.some(type => !last[type]))) {
+        stClass = "mid";
+        stText = "Повтори типы с ошибками в последнем зачёте";
+      } else if (stClass === "done" && missing.length) {
+        stClass = "mid";
+        stText = "Попробуй без помощи ещё и эти типы — " + missing.map(type => MATCH_NAMES11[type]).join(", ");
+      }
+    }
     const div = document.createElement("div");
     div.className = "skill";
     div.innerHTML = '<div class="name">' + SKILLS[id] + "</div>" +
       '<div class="st ' + stClass + '">' + stText + "</div>" +
       '<div class="note">Тренировка · решено ' + s.total + '</div>' +
       '<div class="note">Без помощи · с первого раза ' + test.first + ' из ' + test.total + '</div>' +
+      (id === "oge" ? '<div class="note">Типов с верным первым ответом без помощи · ' + (types.length - missing.length) + ' из ' + types.length + '</div>' : '') +
       '<div class="bar"><i style="width:' + Math.round(rate * 100) + '%"></i></div>';
     sm.appendChild(div);
   });
@@ -2576,13 +2607,13 @@ function renderDiagnostics(){
   const errs = Object.entries(st.errors).sort((x, y) => y[1] - x[1]);
   $("m5-errors").innerHTML = errs.length ?
     '<ul class="errlist">' + errs.map(e => "<li>" + ERR_NAMES[e[0]] + " — " + e[1] + " раз(а)</li>").join("") + "</ul>" :
-    '<p class="note">Ошибок пока не зафиксировано — так держать.</p>';
+    '<p class="note">В тренировке ошибок пока не зафиксировано.</p>';
 }
 /* сброс — только своя ветка и свои записи журнала, подтверждение на странице (решение D18) */
 $("m5-reset").addEventListener("click", () => {
   $("m5-confirm").innerHTML = '<div class="fb soft show">Сбросить прогресс по заданию 11? Записи других тренажёров курса не тронутся.' +
     '<div class="btnrow"><button class="btn btn-primary" type="button" id="m5-yes">Да, сбросить</button><button class="btn" type="button" id="m5-no">Отмена</button></div></div>';
-  $("m5-yes").addEventListener("click", () => { CP.resetOwn(); $("m5-confirm").innerHTML = ""; renderDiagnostics(); renderProgressNotes(); });
+  $("m5-yes").addEventListener("click", () => { CP.resetOwn(); renderQuizIntro(); $("m5-confirm").innerHTML = ""; renderDiagnostics(); renderProgressNotes(); });
   $("m5-no").addEventListener("click", () => { $("m5-confirm").innerHTML = ""; });
 });
 
@@ -2633,6 +2664,9 @@ function runQuiz11(){
 }
 function finishQuiz11(quiz, res){
   const score = res.filter(r => r.ok).length;
+  const counts = Object.fromEntries(TYPE_IDS.map(type => [type,0]));
+  for (const r of res) if (r.ok) counts[r.T.type]++;
+  CP.saveExt(e => { e.lastQuiz = counts; });
   CP.finishQuiz(score, QUIZ_TOTAL);   // passed — только при PASS_AT из QUIZ_TOTAL и не снимается
   $("m6-box").innerHTML = '<div class="card" aria-live="polite"><h2>' + score + " / " + QUIZ_TOTAL + "</h2><p>" + (score >= PASS_AT
     ? "Зачёт сдан: " + score + " из " + QUIZ_TOTAL + " (нужно " + PASS_AT + ")."

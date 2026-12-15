@@ -6,6 +6,12 @@ const factories={},catalog=[];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const fraction=(a,b)=>{const g=gcd(a,b);return b/g===1?String(a/g):`${a/g}/${b/g}`;};
 const rotate=(a,s)=>a.slice(s%a.length).concat(a.slice(0,s%a.length));
+// Stable integer mixer. Preserve the exact permutations of version 2.
+function mix32(state){
+ let x=Math.imul(state^(state>>>16),0x21f0aaad);
+ x=Math.imul(x^(x>>>15),0x735a2d97);
+ return (x^(x>>>15))>>>0;
+}
 // A reproducible Fisher–Yates permutation with a distinct stream per
 // matching family. Adjacent exam slots must not share a cyclic answer key.
 function matchingOrder(seed,stream,original){
@@ -14,9 +20,7 @@ function matchingOrder(seed,stream,original){
  const order=[0,1,2,3];
  for(let i=3;i>0;i--){
   state=(state+0x9e3779b9)|0;
-  let x=Math.imul(state^(state>>>16),0x21f0aaad);
-  x=Math.imul(x^(x>>>15),0x735a2d97);
-  const j=((x^(x>>>15))>>>0)%(i+1);
+  const j=mix32(state)%(i+1);
   [order[i],order[j]]=[order[j],order[i]];
  }
  return order;
@@ -56,8 +60,8 @@ add('luggage',6,'Отбор по нескольким ограничениям',
 add('rental',6,'Аренда плюс расход топлива','Расход на 100 км сначала пересчитывают на всю поездку. Затем прибавляют аренду.','proportion',8,k=>{let km=100*(2+k%6),rows=[['А',7,68,4500],['Б',10,72,4000],['В',12,55,4300]],cost=rows.map(r=>km/100*r[1]*r[2]+r[3]);return make(`Поездка длится сутки, длина маршрута ${km} км. Найди наименьшую сумму аренды и топлива.`,Math.min(...cost),steps(...rows.map((r,i)=>[`Итого для машины ${r[0]}?`,cost[i],'Расстояние/100 · расход · цена топлива + аренда.']),['Минимальная стоимость?',Math.min(...cost),'Сравни полные расходы.']),'rental',{km,rows},{display:table(['Машина','Л/100 км','Цена литра, ₽','Аренда, ₽'],rows),model:{kind:'data-read'}});});
 
 add('graph-match',7,'Соотнести участки графика и изменение','Отделяй высоту графика от изменения. На одинаковых промежутках больший подъём означает больший рост.','signs',8,k=>{let b=10+2*(k%9),values=[b,b+2,b-2,b-2,b+4],labels=['А: от 0 до 1','Б: от 1 до 2','В: от 2 до 3','Г: от 3 до 4'],concepts=['Небольшой рост','Убывание','Без изменения','Наибольший рост'],order=rotate([0,1,2,3],k),choices=order.map(i=>concepts[i]),answer=concepts.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси каждый промежуток с характеристикой графика. В ответе — четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Конечное значение больше начального на 2.','Конечное значение меньше начального.','Значения совпадают и отрезок горизонтален.','Подъём 6 — самый большой.']).steps,'graph-match',{values,order},{answerKind:'match',labels,choices,display:{kind:'graph',values,labels:['0','1','2','3','4'],yLabel:'Значение'},model:{kind:'data-read'}});});
-// The exam, managed assignments and older drafts still use the original seed above.
-// Personal practice has four questions, 24 orders of the intervals and two scales.
+// Personal practice and local exams from version 3 use four questions,
+// 24 orders of the intervals and two scales. Older work keeps the original graph.
 function intervalOrder(index) {
  const pool=[0,1,2,3], out=[];
  while(pool.length){
@@ -106,8 +110,24 @@ D.graphMatchPractice=function(seed=1){
 
 add('graph-slope',7,'Наклон прямой по двум точкам','Изменение y делится на изменение x. Знак показывает направление изменения.','signs',9,k=>{let x1=1,x2=3+k%3,y1=2+k%4,slope=(k%7)-3,y2=y1+slope*(x2-x1);return make(`Прямая проходит через точки (${x1}; ${y1}) и (${x2}; ${y2}). Найди её угловой коэффициент.`,slope,steps(['Изменение y?',y2-y1,'Конечная ордината минус начальная.'],['Изменение x?',x2-x1,'Разность абсцисс в том же порядке.'],['Угловой коэффициент?',slope,'Дели изменение y на изменение x.']),'graph-slope',{x1,x2,y1,y2},{display:{kind:'graph',values:[y1,y2],labels:[String(x1),String(x2)],yLabel:'y'},model:{kind:'data-read'}});});
 
-add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,k=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});
-add('logic-all',8,'Все, некоторые и обратное утверждение','Включение одного множества в другое не означает их равенства. Существование нельзя додумывать.','logic',10,k=>{let claims=['Каждый участник кружка умеет решать уравнения.','Каждый, кто умеет решать уравнения, посещает кружок.','Есть хотя бы один участник кружка.','Никто из участников кружка не умеет решать уравнения.'],truth=[true,false,true,false],order=rotate([0,1,2,3],k),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`Все ${8+k%17} участников математического кружка умеют решать уравнения. Какие утверждения обязательно верны?`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1}: 1 — обязательно верно, 0 — не следует.`,truth[v]?1:0,truth[v]?'Это прямо задано условием.':'Обратное включение не задано; исходное условие не разрешает такой вывод.'])),'logic-all',{truth,order},{answerKind:'multi',choices:order.map(i=>claims[i]),model:{kind:'statements'}});});
+add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,(k,original,examV3)=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=examV3?matchingOrder(k,0x8b76d4c3):rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});
+add('logic-all',8,'Все, некоторые и обратное утверждение','Включение одного множества в другое не означает их равенства. Существование нельзя додумывать.','logic',10,(k,original,examV3)=>{
+ const count=8+k%17;
+ const claims=['Каждый участник кружка умеет решать уравнения.','Каждый, кто умеет решать уравнения, посещает кружок.','Есть хотя бы один участник кружка.','Никто из участников кружка не умеет решать уравнения.'];
+ const why=[
+  'Слово «все» означает, что это умеет каждый участник.',
+  'Это обратное утверждение. Например, Маша может уметь решать уравнения и не ходить в кружок. Условию это не противоречит.',
+  'Число участников больше нуля. Значит, хотя бы один участник есть.',
+  'Это противоречит условию. Кружок не пуст, и каждый его участник умеет решать уравнения.'
+ ];
+ const truth=[true,false,true,false],order=examV3?matchingOrder(k,0xc847bf91):rotate([0,1,2,3],k);
+ const answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');
+ const people=count===21?'участник':count>21?'участника':'участников';
+ const premise=examV3?`В математическом кружке ${count} ${people}. Все они умеют решать уравнения.`:`Все ${count} участников математического кружка умеют решать уравнения.`;
+ return make(premise+' Какие утверждения обязательно верны?',answer,
+  steps(...order.map((v,i)=>[`Утверждение ${i+1}: 1 — обязательно верно, 0 — не следует.`,truth[v]?1:0,why[v]])),
+  'logic-all',{truth,order},{answerKind:'multi',choices:order.map(i=>claims[i]),model:{kind:'statements'}});
+});
 
 add('grid-cut',9,'Площадь фигуры с вырезом','Дострой фигуру до прямоугольника и вычти недостающий прямоугольник.','fraction',11,k=>{let w=6+k%4,h=5+k%3,a=2+k%2,b=2,pts=[[0,0],[w,0],[w,h-b],[w-a,h-b],[w-a,h],[0,h]];return make('Сторона клетки равна 1. Найди площадь закрашенной фигуры.',w*h-a*b,steps(['Площадь внешнего прямоугольника?',w*h,'Число клеток по горизонтали умножь на число клеток по вертикали.'],['Площадь выреза?',a*b,'Вычитается только отсутствующий прямоугольник.'],['Площадь фигуры?',w*h-a*b,'Внешняя площадь минус вырез.']),'grid-cut',{w,h,a,b},{display:{kind:'polygon',points:pts,grid:true},model:{kind:'polygon-build'}});});
 add('grid-parallelogram',9,'Наклонная сторона и высота','Площадь зависит от основания и перпендикулярной высоты. Наклонная сторона не заменяет высоту.','fraction',11,k=>{let a=3+k%6,h=2+k%5,d=2,pts=[[0,0],[a,0],[a+d,h],[d,h]];return make('Сторона клетки равна 1. Найди площадь параллелограмма.',a*h,steps(['Длина горизонтального основания?',a,'Считай клетки вдоль основания.'],['Перпендикулярная высота?',h,'Считай вертикальные промежутки между основаниями.'],['Площадь?',a*h,'Основание умножается на высоту.']),'grid-parallelogram',{a,h},{display:{kind:'polygon',points:pts,grid:true},model:{kind:'polygon-build'}});});
@@ -343,11 +363,27 @@ catalog.at(-1).trainingOnly = true;
 D.meta.push(...catalog);
 D.F=F;
 D.revisedFamily=id=>['probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
-D.replayTask=(id,seed,version)=>version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
+// Subtypes rotate with the run serial. Feeding that same serial directly to
+// a factory with e.g. k % 4 used to freeze the answer whenever the subtype
+// was selected every fourth run. Keep the public seed for replay, and draw
+// the internal parameters from a separate deterministic stream per family.
+function examVariant(id,seed){
+ let stream=0;
+ for(let i=0;i<id.length;i++)stream=Math.imul(stream,31)+id.charCodeAt(i)|0;
+ return mix32(seed^stream)%65536;
+}
+D.replayTask=(id,seed,version)=>{
+ if(version===3){
+  if(id==='practice-graph-match')return D.graphMatchPractice(seed);
+  return makePractice(id,seed,false,true);
+ }
+ return version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
+};
 D.task=(id,seed=1)=>makePractice(id,seed,false);
-function makePractice(id,seed,original){
+function makePractice(id,seed,original,examV3=false){
  if(!factories[id])return (original?D.originalTask:oldTask)(id,seed);
- let t=factories[id](Math.abs(Math.trunc(seed)),original);Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
+ const variant=examV3?examVariant(id,seed):Math.abs(Math.trunc(seed));
+ let t=factories[id](variant,original,examV3);Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
  if(t.answerKind==='solutions'){const last=t.steps[t.steps.length-1];last.answerKind='solutions';last.solutions=t.solutions;}
  return t;
 }

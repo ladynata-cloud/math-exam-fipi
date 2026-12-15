@@ -1,6 +1,19 @@
 (function(root){'use strict';
 // A small, untimed sample of the official first-part lines. Earlier rounds
 // retain their 13 legacy groups, task identities and unchanged storage key.
+// In №7 and №9 the calculation itself is assessed. Preparatory lessons,
+// guided steps and other lines retain the full expression parser.
+function needsResult(lessonId){
+ const line=root.ProfileExamMap?.forLesson(lessonId);
+ return (line?.number===7||line?.number===9)&&line.lessonIds.includes(lessonId);
+}
+function isResult(input){
+ const text=String(input).trim();
+ // A simple fraction, including an improper one, is a valid exact answer.
+ // Reject operations before comparing values or recording a first attempt.
+ return /^[+−-]?\s*(?:(?:\d+(?:[.,]\d*)?|[.,]\d+)|\d+\s*\/\s*[+−-]?\s*\d+)$/.test(text)&&Number.isFinite(root.ProfileCheck.number(text));
+}
+const resultPrompt='Вычислите значение и введите итоговое число или обыкновенную дробь. Попытка не потрачена.';
 const KEY='mathexam.profileCheckpoint.v1';
 const ORDER=[4,7,1,2,8,3,10,5,12,9,6,11,13];
 const FIPI_ORDER=[4,6,1,2,7,3,9,5,11,8,10,12];
@@ -132,6 +145,7 @@ function create(lessons,storage,learningState,examMap){
   const shown=current(),answer=String(input??'').slice(0,200);
   if(expectedToken!==undefined&&shown.token!==expectedToken)return shown;
   if(shown.complete||shown.unavailable||shown.submitted||!answer.trim()||typeof checkFn!=='function')return shown;
+  if(needsResult(shown.lesson.id)&&!isResult(answer))return shown;
   // The UI validates the numeric parser before calling submit. A false result
   // is a real first attempt and is not replaceable by retries or help.
   let correct;
@@ -192,5 +206,5 @@ function create(lessons,storage,learningState,examMap){
  read();
  return {KEY,startRound,current,submit,help,next,persistDraft,snapshot,get warning(){return warning||learningState.warning||'';},get original(){return blocked?raw:'';},export(){return {kind:'mathexam-profile-checkpoint',exportedAt:new Date().toISOString(),storage:'local-browser',...snapshot()};}};
 }
-const api={KEY,ORDER,FIPI_ORDER,isCurrentRound,create};root.ProfileCheckpoint=api;if(typeof module!=='undefined')module.exports=api;
+const api={KEY,ORDER,FIPI_ORDER,isCurrentRound,create,needsResult,isResult,resultPrompt};root.ProfileCheckpoint=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

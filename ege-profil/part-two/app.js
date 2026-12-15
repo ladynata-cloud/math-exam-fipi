@@ -119,7 +119,20 @@ function mountSkills(number,lesson){
  });
 }
 function correctedWithoutHelp(record){return record.independent&&record.attempts.find(a=>a.kind==='final')?.correct===false;}
-function status(task,record){if(record.independent)return `<span class="tag ok">${correctedWithoutHelp(record)?'Исправлено без подсказки':'Ответы самостоятельно'}</span>`;if(record.completed)return '<span class="tag help">Ответы с опорой</span>';if(record.attemptCount||record.drafts.proof||record.drafts.openFinal?.trim()||record.drafts.final.some(Boolean)||record.drafts.steps.some(Boolean)||record.solvedSteps.length)return '<span class="tag">Продолжить работу</span>';return '<span class="tag">Можно начать</span>';}
+// The best result belongs to the task. A check belongs only to the submitted fields.
+function matchingFinal(record,values){
+ const last=record.attempts.findLast(attempt=>attempt.kind==='final');
+ return last&&last.answers.length===values.length&&last.answers.every((value,i)=>value===(values[i]||'').trim())?last:null;
+}
+function status(task,record){
+ if(record.completed&&record.drafts.openFinal!==undefined){
+  const fields=API.independentSet(task);
+  if(fields){
+   const last=matchingFinal(record,fields.map((_,i)=>i?record.drafts.final[i]:record.drafts.openFinal));
+   if(!last?.correct)return '<span class="tag help">Ранее решено · '+(last?'исправьте ответ':'проверьте запись')+'</span>';
+  }
+ }
+ if(record.independent)return `<span class="tag ok">${correctedWithoutHelp(record)?'Исправлено без подсказки':'Ответы самостоятельно'}</span>`;if(record.completed)return '<span class="tag help">Ответы с опорой</span>';if(record.attemptCount||record.drafts.proof||record.drafts.openFinal?.trim()||record.drafts.final.some(Boolean)||record.drafts.steps.some(Boolean)||record.solvedSteps.length)return '<span class="tag">Продолжить работу</span>';return '<span class="tag">Можно начать</span>';}
 function stats(items){const out={total:0,completed:0,independent:0,helped:0,pending:0};items.forEach(l=>l.tasks.forEach(task=>{const r=store.read(task.id);out.total++;if(r.completed)out.completed++;if(r.independent)out.independent++;else if(r.completed)out.helped++;if(r.completed&&task.proof)out.pending++;}));return out;}
 function badges(s){return `<div class="stats"><span class="tag">${s.total} условий</span><span class="tag ok">Самостоятельные ответы: ${s.independent}</span><span class="tag help">С опорой: ${s.helped}</span></div>`;}
 function resume(items=allLessons){let best=null;for(const lesson of items)for(let index=0;index<lesson.tasks.length;index++){const task=lesson.tasks[index],r=store.read(task.id);if(r.updatedAt&&!r.completed&&(!best||r.updatedAt>best.r.updatedAt))best={lesson,task,index,r};}return best;}
@@ -540,13 +553,17 @@ function updateProofReview(review,r,staleDraft,ready){
   history.textContent=opened.length?`Помощь к обоснованию — ${opened.join(', ')}.`:'';
  }
 }
-function bindProof(task,review,r,isCurrent,conflictingDraft){
+function bindProof(task,review,r,isCurrent,conflictingDraft,wholeSet){
  const draft=document.getElementById('proof-draft');
  if(!draft)return;
  const inputs=main.querySelectorAll('[data-proof-check]');
  const syncWarning=document.getElementById('proof-sync-warning');
  const openSaved=document.getElementById('proof-open-saved');
  const needsDraft=document.getElementById('proof-needs-draft');
+ const delayedChecklist=wholeSet&&!review&&main.querySelector('.proof-criteria');
+ if(delayedChecklist){
+  delayedChecklist.insertAdjacentHTML('beforebegin','<p id="checklist-note" class="caption">Отправьте ответ и запишите свой довод, чтобы открыть критерии.</p>');
+ }
  let savedProof=r.drafts.proof;
  draft.value=conflictingDraft??savedProof;
  draft.readOnly=conflictingDraft!==null;
@@ -561,7 +578,12 @@ function bindProof(task,review,r,isCurrent,conflictingDraft){
   const stored=normalizedProof(record.drafts.proof),shown=normalizedProof(draft.value);
   const staleDraft=stored!==normalizedProof(savedProof)||(draft.readOnly&&shown!==stored);
   if(!staleDraft&&shown!==stored)return;
-  const ready=!staleDraft&&!!shown&&(!review||hasFinalAttempt(record));
+  const ready=!staleDraft&&!!shown&&(!(review||wholeSet)||hasFinalAttempt(record));
+  if(delayedChecklist){
+   delayedChecklist.hidden=!ready;
+   if(!ready)delayedChecklist.open=false;
+   document.getElementById('checklist-note').hidden=ready||staleDraft;
+  }
   const checks=ready?currentProofChecks(record):[];
   draft.readOnly=staleDraft;
   inputs.forEach(input=>{input.disabled=!ready;input.checked=checks.includes(Number(input.dataset.proofCheck));});
@@ -590,7 +612,7 @@ function bindProof(task,review,r,isCurrent,conflictingDraft){
   const index=Number(input.dataset.proofCheck),checked=input.checked;
   const proof=normalizedProof(draft.value);
   store.patch(task.id,record=>{
-   if(!proof||normalizedProof(savedProof)!==proof||normalizedProof(record.drafts.proof)!==proof||(review&&!hasFinalAttempt(record)))return false;
+   if(!proof||normalizedProof(savedProof)!==proof||normalizedProof(record.drafts.proof)!==proof||((review||wholeSet)&&!hasFinalAttempt(record)))return false;
    const checks=currentProofChecks(record);
    if(checked===checks.includes(index))return false;
    record.proofChecks=checked?[...checks,index]:checks.filter(i=>i!==index);
@@ -647,8 +669,16 @@ function nextPractice(lesson,task){
 }
 function practiceLink(task){return task?`<a class="button" href="${taskURL(task.id,'independent')}">Другое условие самостоятельно →</a>`:'';}
 function parameterPracticeLink(lesson,task){return practiceLink(task)||`<a class="button quiet" href="#lesson/${lesson.id}">Выбрать условие для повторения →</a>`;}
-function completion(item,r,mode,nextIndependent,review,equation){
+function earlierSetResult(record,attempt){
+ // Old, segmented forms can have a valid credit but no whole-set draft at all.
+ const legacy=record.independent&&record.drafts.openFinal===undefined;
+ const text=attempt?'В текущем ответе есть ошибка. Исправьте его и проверьте ещё раз.':'Текущая запись не проверена. Отправьте её на проверку.';
+ return `<section class="panel" id="${legacy?'completion':'historical-completion'}"><h2>Ранее решённое условие</h2><p>${legacy?'Вычислительная часть решена самостоятельно в прежней форме. ':''}Прежний результат сохранён. ${text}</p></section>`;
+}
+function completion(item,r,mode,nextIndependent,review,equation,setDraft){
  if(!r.completed)return '';
+ const submitted=setDraft&&matchingFinal(r,setDraft);
+ if(setDraft&&!submitted?.correct)return earlierSetResult(r,submitted);
  if(equation&&!equation.fields.every(field=>API.equationCheck(r,field.key)==='correct')){
   return '<section class="panel complete" id="historical-completion"><h2>Ранее решённое условие</h2><p>Прежний результат сохранён. Проверьте текущую запись в новых полях.</p></section>';
  }
@@ -659,7 +689,7 @@ function completion(item,r,mode,nextIndependent,review,equation){
   nextIndependent&&offerFresh?practiceLink(nextIndependent):
   nextTask?`<a class="button" href="${taskURL(nextTask.id,modeFor(index+1))}">Следующее условие →</a>`:
   nextLesson?`<a class="button" href="#lesson/${nextLesson.id}">Следующая тема →</a>`:'';
- return `<section class="panel complete" id="completion"><h2>Ответы приняты</h2><p>${correctedWithoutHelp(r)?'Ответ исправлен самостоятельно после первой попытки.':r.independent?'Вычислительная часть решена самостоятельно.':'Это работа с опорой или повтор учебного условия.'}${task.proof?' Письменное обоснование требует проверки.':''}</p><div class="actions">${nextLink}<a class="button quiet" href="${lessonGroupURL(lesson)}">Все темы · ${esc(lessonLabel(lesson))}</a></div>${!nextIndependent?'<p class="caption">Новые самостоятельные условия этой темы закончились. Повтор знакомого условия не увеличивает счётчик.</p>':''}</section>`;
+ return `<section class="panel complete" id="completion"><h2>Ответы приняты</h2><p>${submitted?.helped?'Текущий ответ получен с опорой.':correctedWithoutHelp(r)?'Ответ исправлен самостоятельно после первой попытки.':r.independent?'Вычислительная часть решена самостоятельно.':'Это работа с опорой или повтор учебного условия.'}${task.proof?' Письменное обоснование требует проверки.':''}</p><div class="actions">${nextLink}<a class="button quiet" href="${lessonGroupURL(lesson)}">Все темы · ${esc(lessonLabel(lesson))}</a></div>${!nextIndependent?'<p class="caption">Новые самостоятельные условия этой темы закончились. Повтор знакомого условия не увеличивает счётчик.</p>':''}</section>`;
 }
 function equationFeedback(status){
  if(status==='correct')return 'Ответ верен.';
@@ -834,12 +864,40 @@ function selectFieldHelp(i,focus){
   note.tabIndex=-1;nearby(note);
  }
 }
+// Present a proof suitable for the actual domain without changing the versioned bank.
+function taskForDisplay(task){
+ if(task.meta?.kind!=='variable-log-inequality')return task;
+ const view={...task,
+  prompt:task.prompt.split('. ')[0]+'. Выясните, какие значения основания допустимы, и учтите монотонность логарифма.',
+  proof:{
+   prompt:'Обоснуйте, какие значения основания допускает ОДЗ и как от них зависит знак сравнения.',
+   criteria:[
+    'Проверены положительность аргумента и основания, исключено основание 1.',
+    'В каждом допустимом диапазоне основания выбрано верное направление сравнения. Если ОДЗ сразу исключает диапазон, достаточно это показать.',
+    'Итоговое множество учитывает все ограничения и допустимые границы.'
+   ]
+  }
+ };
+ if(task.id==='p16-variable-base-6'){
+  // In this condition x > 2 already excludes the decreasing branch.
+  view.steps=task.steps.map((step,i)=>i===2?{
+   ...step,prompt:'Какой знак сравнения нужен при x > 2 в записи x … x − 2, если слева стоит основание, а справа аргумент?',
+   hint:'Сравните основание с единицей. Как меняется логарифм на ОДЗ?',
+   explanation:'При x > 2 логарифм возрастает. Аргумент должен быть не меньше основания. Получаем x ≤ x − 2, что невозможно.'
+  }:step);
+  view.finalHints=['Проверьте, какие значения основания остаются после условия положительности аргумента.'];
+  view.solution=['Из x − 2 > 0 получаем x > 2. Значит, основание x уже больше 1.',
+   'На всей ОДЗ логарифм возрастает. Сравниваем с 1 = logₓ x и получаем x − 2 ≥ x.',
+   'После вычитания x остаётся неверное неравенство −2 ≥ 0. Ответ — ∅.'];
+ }
+ return view;
+}
 async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(viewVersion!==routeVersion)return;
  const {lesson,index}=item;
  const isNumber=numbers?.has(lesson);
  const noMethod=isNumber&&mode==='independent';
- const task=noMethod?numbers.independent(item.task):item.task;
+ const task=noMethod?numbers.independent(item.task):taskForDisplay(item.task);
  const sameTask=previous?.item.task.id===task.id;
  const captureProofConflict=sameTask?previous.captureProofConflict:null;
  const priorEquationConflict=sameTask?previous.captureEquationConflict?.()??null:null;
@@ -905,7 +963,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   actions.append(button);
   document.getElementById('feedback').after(actions);
  }
- main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(setFields?'К теме':backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(setFields?'Самостоятельная задача · '+lessonLabel(lesson):taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${presentDiagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${presentDiagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r,lesson):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:openFinal&&!i?' aria-describedby="set-format"':''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption" id="set-format">${openFinal?esc(openFinal.format):isNumber?'Введите целые числа. Обоснование можно записать ниже.':'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${(openFinal||equation)&&finalFields.length===1?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${fieldHints?(r.hints.includes(99)?fieldHelp(finalFields,fieldHints):''):r.hints.includes(99)?`<p class="hint">${equationHints[0]||(isNumber&&numbers.hint(task,0))||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:proofPrompt}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
+ main.innerHTML=`<a class="back" href="${returnURL}">← ${esc(setFields?'К теме':backLabel)}</a><p class="eyebrow">${esc(lessonLabel(lesson))} · условие ${index+1} из ${lesson.tasks.length}</p><h1>${esc(setFields?'Самостоятельная задача · '+lessonLabel(lesson):taskTitle)}</h1><nav class="modes" aria-label="Способ работы">${Object.entries(modeLabels).map(([key,label])=>`<a href="${examPractice && key==='independent'?root.location.hash:taskURL(task.id,key)}" ${mode===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${mode==='independent'&&(r.helped||!independentEligible)?'<p class="hint">Это знакомое учебное условие или условие с уже открытой помощью. Его повтор не считается новой самостоятельной проверкой.</p>':''}<div class="task-layout"><section class="panel condition"><h2>Условие</h2><div>${equation?.prompt||openFinal?.prompt||task.prompt}</div>${presentDiagram&&!(mode==='guided'&&task.construction&&displayedStep<task.steps.length)?`<div class="diagram">${task.diagram}</div>`:''}${presentDiagram&&!task.construction?'<p class="caption">Рисунок относится к этому условию. Для доказательства используйте данные и свойства, а не измерения по экрану.</p>':''}</section><div class="work">${!task.steps.length&&mode!=='independent'?'<section class="panel"><h2>Работа с опорой</h2><p>Введите свой ответ или откройте подсказку ниже.</p></section>':mode==='guided'?guidedView(task,r,lesson):mode==='plan'?`<section class="panel"><h2>План решения</h2><ol class="steps">${task.steps.map(s=>`<li>${s.prompt}</li>`).join('')}</ol><p class="caption">План — опора. Для самостоятельного зачёта затем откройте другое условие.</p></section>`:''}<section class="panel"><h2>Итоговые ответы</h2><form id="final-form">${finalFields.map((field,i)=>`<label class="field"><span>${field.label}</span><input id="final-${i}" data-final="${i}" type="text" maxlength="500" autocomplete="off" value="${esc(finalDraft[i]||'')}"${equation?` aria-describedby="equation-format-${i} equation-result-${i}"`:openFinal&&!i?' aria-describedby="set-format"':''}></label>${equation?`<p class="caption" id="equation-format-${i}">${esc(field.format)}</p><p class="caption" id="equation-result-${i}" role="status"></p>`:''}`).join('')}${equation?'':`<p class="caption" id="set-format">${openFinal?esc(openFinal.format):isNumber?'Введите целые числа. Обоснование можно записать ниже.':'Можно вводить дроби, π и корни: 3/4, π/6, sqrt(2). Ограничения и формат ответа указаны у поля.'}</p>`}<button type="submit">${(openFinal||equation)&&finalFields.length===1?'Проверить ответ':'Проверить ответы'}</button></form>${equation?'<p id="equation-sync-warning" class="caption" role="status" hidden>Ответы изменились в другой вкладке. Можно скопировать текущий ввод или открыть сохранённый вариант.</p><button id="equation-open-saved" type="button" class="quiet" hidden>Открыть сохранённые ответы</button>':''}${earlierDraft}<div id="feedback" class="feedback" role="status" hidden></div>${review?'<button id="proof-jump" type="button" class="quiet" hidden>К критериям обоснования</button>':''}<div class="actions"><button type="button" id="request-help" class="quiet">Хочу подсказку</button><button type="button" id="show-solution" class="quiet">Открыть разбор</button></div>${fieldHints?(r.hints.includes(99)?fieldHelp(finalFields,fieldHints):''):r.hints.includes(99)?`<p class="hint">${equationHints[0]||setFields?.[0]?.feedback||(isNumber&&numbers.hint(task,0))||task.steps[0]?.hint||lesson.goal}</p>${equationHints[1]&&!r.hints.includes(98)?'<button type="button" id="equation-next-hint" class="quiet">Открыть вторую подсказку</button>':''}`:''}${equationHints[1]&&r.hints.includes(98)?`<p class="hint">${equationHints[1]}</p>`:''}${r.solution?`<div class="hint"><h3>Разбор с опорой</h3><ol class="solution-list">${task.solution.slice(0,r.solutionSteps).map((p,i)=>`<li>${p}${proofFigure(task.solutionFigures?.[i])}</li>`).join('')}</ol>${r.solutionSteps<task.solution.length?'<button type="button" id="solution-next" class="quiet">Следующий шаг разбора</button>':''}</div>`:''}${equation?`<div id="equation-trace">${recentTrace(r)}</div>`:review||setFields?`<div id="task-trace">${recentTrace(r,review)}</div>`:recentTrace(r)}</section></div></div>${proofView(openFinal?{...task,proof:{...task.proof,prompt:proofPrompt}}:proofTask,r,review,review&&parameterPracticeLink(lesson,nextIndependent))}${completion(item,r,mode,nextIndependent,review,equation,setFields&&finalDraft)}<details class="task-theory"><summary>Теория для этой темы</summary><div class="panel">${lesson.theory.map(p=>`<p>${p}</p>`).join('')}</div></details>${prerequisites(lesson)}<p><a href="${lessonGroupURL(lesson)}">Вернуться к темам · ${esc(lessonLabel(lesson))}</a> · <a href="#map">Все задания второй части</a></p>`;
  // Книжные QR открывают сразу задание. Микропрактика — отдельная задача.
  if(mode==='guided'&&root.self===root.top&&root.location.protocol!=='file:'){
   const number=isFinance(lesson)?16:entryFor(lesson.exam)?.number;
@@ -963,10 +1021,23 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  }
  offerGraph(r);
  main.querySelectorAll('.modes a').forEach(link=>link.addEventListener('click',event=>{if(link.getAttribute('href')===root.location.hash){event.preventDefault();render();}}));
+ // Give the mathematical hint on request. A retry after a neutral result can still be independent.
+ const retry=r.hints.includes(99)?'Ответ пока неверен. Подсказка открыта ниже.':'Ответ пока неверен. Попробуйте ещё раз или нажмите «Хочу подсказку».';
+ function updateSetResult(record,attempt){
+  if(!setFields||!record.completed)return;
+  const panel=main.querySelector('#completion,#historical-completion');
+  if(panel)panel.outerHTML=earlierSetResult(record,attempt);
+ }
+ if(setFields&&matchingFinal(r,finalDraft)?.correct===false)feedback(retry,'error');
  if(!equation)document.querySelectorAll('[data-final]').forEach(input=>input.addEventListener('input',()=>{
   const i=Number(input.dataset.final),value=input.value;
   input.removeAttribute('aria-invalid');
   observedFinal[i]=value;
+  if(setFields){
+   const box=document.getElementById('feedback');
+   box.hidden=true;box.textContent='';
+   updateSetResult(r,null);
+  }
   store.patch(task.id,s=>{
    if(openFinal&&i===0){s.drafts.openFinal=value;return;}
    while(s.drafts.final.length<=i)s.drafts.final.push('');
@@ -978,7 +1049,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   const local=main.querySelector('#step-form #feedback');
   if(local){local.hidden=true;local.textContent='';resetStepDescription();}
   const value=e.target.value;observedStep=value;store.patch(task.id,s=>{while(s.drafts.steps.length<=displayedStep)s.drafts.steps.push('');s.drafts.steps[displayedStep]=value;});});
- const proofBindings=bindProof(task,review,r,isCurrent,conflictingDraft);
+ const proofBindings=bindProof(task,review,r,isCurrent,conflictingDraft,!!setFields);
  Object.assign(active,proofBindings);
  if(equation)Object.assign(active,bindEquationForm(equation,{item,mode,viewVersion,isCurrent,record:r,priorConflict:priorEquationConflict,independentEligible,proofBindings}));
  else bindSubmit('final-form',async()=>{
@@ -996,6 +1067,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    }});
    else await store.flush();
    if(!isCurrent())return;
+   updateSetResult(r,null);
    fields.forEach((f,i)=>f.setAttribute('aria-invalid',String(!formats[i].recognized)));
    feedback(values[invalid]?`Проверьте запись в поле «${finalFields[invalid].label}». ${formats[invalid].format} Это уточнение формата; попытка не засчитывается.`:'Заполните каждое поле. Пустое поле не считается ошибкой.','error');
    fields[invalid].focus();return;
@@ -1012,6 +1084,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    else document.getElementById('completion')?.scrollIntoView?.({block:'nearest',behavior:'auto'});
   }
   else{
+   updateSetResult(updated,updated.attempts.at(-1));
    fields.forEach((f,i)=>f.setAttribute('aria-invalid',String(!results[i])));
    const wrongFields=results.flatMap((ok,i)=>ok?[]:[i]);
    const first=wrongFields[0];
@@ -1025,10 +1098,10 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
     if(shown)selectFieldHelp(first,false);
    }else{
     const guidance=(isNumber?numbers.finalError(task,first):'Сверьте ограничения и вычисления.')+(updated.wrong>=2?' Можно открыть подсказку.':'');
-    feedback(openResult?(first===0?openResult.hint:'Проверьте поле «'+finalFields[first].label+'».'):`Проверьте поля ${wrongFields.map(i=>i+1).join(', ')}. ${guidance}`,'error');
+    feedback(setFields&&!updated.hints.includes(99)?retry:openResult?(first===0?openResult.hint:'Проверьте поле «'+finalFields[first].label+'».'):`Проверьте поля ${wrongFields.map(i=>i+1).join(', ')}. ${guidance}`,'error');
    }
    offerGraph(updated);
-   if(review){
+   if(review||setFields){
     const trace=document.getElementById('task-trace'),wasOpen=trace.querySelector('details')?.open;
     trace.innerHTML=recentTrace(updated,review);
     if(wasOpen)trace.querySelector('details').open=true;

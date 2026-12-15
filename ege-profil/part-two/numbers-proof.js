@@ -203,7 +203,8 @@ const paperTime=3*86400000;
 const paperRead=(a,id)=>{
  const raw=a.read(paperKey(id));
  const attempts=Array.isArray(raw?.attempts)?raw.attempts.filter(r=>typeof r?.text==='string'&&r.text.trim()&&Number.isFinite(r.time)):[];
- return {attempts,draft:clean(raw?.draft,8000),editing:!attempts.length||raw?.editing===true};
+ return {attempts,draft:clean(raw?.draft,8000),editing:!attempts.length||raw?.editing===true,
+  sampleSeen:raw?.sampleSeen===true||attempts.some(r=>r.afterSample===true)};
 };
 const duePaper=(a,id)=>{
  const last=paperRead(a,id).attempts.at(-1);
@@ -246,6 +247,9 @@ function written(el,a,id){
  let baseline=read(),s=paperRead(a,id),selected=s.attempts.length-1;
  const title='№19 · Письменная работа '+id;
  const attempt=()=>s.attempts[selected];
+ // Opening the teacher key affects later submissions only. Never relabel an earlier version.
+ const afterSample=()=>s.editing?s.sampleSeen:attempt().afterSample===true;
+ const sampleLabel=()=>afterSample()?'<p class="pf-sample"><strong>Образец просмотрен</strong> до сохранения этой записи.</p>':'';
  function save(){
   if(read()!==baseline){
    q('[data-write-warning]').hidden=false;
@@ -258,7 +262,7 @@ function written(el,a,id){
   const text=s.editing?s.draft:attempt().text;
   const label=teacher?'Лист проверки для учителя':s.editing?(text.trim()?'Черновик':'Лист для решения'):'Работа для проверки';
   printer.innerHTML='<article class="pf-report"><h1>'+title+'</h1><p><b>'+label+'</b>'+(s.editing?'':' · попытка '+(selected+1)+' · '+new Date(attempt().time).toLocaleDateString('ru-RU'))+'</p>'+
-   '<p>Ученик ________________________________ &nbsp; Дата ____________</p><p>'+math(task)+' Обоснуйте ответ.</p>'+
+   sampleLabel()+'<p>Ученик ________________________________ &nbsp; Дата ____________</p><p>'+math(task)+' Обоснуйте ответ.</p>'+
    (text.trim()?'<div class="pf-saved">'+esc(text)+'</div>':'<div class="pf-paper-space"></div>')+
    (teacher?'<section><h2>Критерии</h2><p>'+esc(criteria)+'</p><p>Возможное решение. '+math(solution)+'</p><p>Ответ. '+esc(answer)+'</p><p>Другой верный способ также принимается.</p></section>':'')+
    '<section class="pf-grade"><h2>Заполняет учитель</h2><p>Ответ ____________________ &nbsp; Полнота обоснования ____________________</p>'+
@@ -268,8 +272,9 @@ function written(el,a,id){
   const history=s.attempts.length;
   el.innerHTML='<div class="path">'+link(paperPath,'← Все письменные задачи')+link(base,'К карточкам')+'</div>'+
    '<div class="pf-heading"><h1>'+title+'</h1></div><section class="box pf-stem"><p>'+math(task)+'</p><b>Обоснуй ответ. Можно выбрать любой способ.</b></section>'+
-   '<section class="box pf-writing">'+(history?'<label>Мои записи<select data-write-select>'+s.attempts.map((r,i)=>'<option value="'+i+'">Попытка '+(i+1)+' · '+new Date(r.time).toLocaleDateString('ru-RU')+'</option>').join('')+
+   '<section class="box pf-writing">'+(history?'<label>Мои записи<select data-write-select>'+s.attempts.map((r,i)=>'<option value="'+i+'">Попытка '+(i+1)+' · '+new Date(r.time).toLocaleDateString('ru-RU')+(r.afterSample===true?' · образец просмотрен':'')+'</option>').join('')+
     (s.editing||s.draft?'<option value="draft">Черновик</option>':'')+'</select></label>':'')+
+   (s.editing&&s.sampleSeen?'<p class="mut">Образец просмотрен. В следующей записи и на печатном листе будет эта отметка.</p>':sampleLabel())+
    (s.editing?'<form><label>Решение и ответ<textarea data-write-text rows="8" required maxlength="8000" placeholder="Запиши все рассуждения или распечатай лист."></textarea></label>'+
     '<p class="mut">Проверь запись. Сохранённую попытку можно открыть и распечатать. Для исправлений начни новую запись.</p>'+
     '<button type="submit">Сохранить для учителя</button></form>':
@@ -279,7 +284,7 @@ function written(el,a,id){
    '<div data-write-warning class="oops" role="alert" hidden>В другой вкладке запись изменилась. Скопируй свой текст или сохрани его в PDF до загрузки другой версии. '+button('refresh','Загрузить сохранённое')+'</div>'+
    '<small data-save>'+a.recall()+'</small></section>'+
    (s.editing?'':'<div class="pf-actions">'+link(paperUrl(id%2?id+1:id-1),id%2?'Через три дня · задача '+(id+1):'К первой задаче пары')+'</div>'+
-    '<details class="pf-notes"><summary>Для учителя</summary><p>В листе проверки есть ответ и пример доказательства. Отметку учитель ставит на листе.</p>'+button('rubric','Печать с критериями')+'</details>');
+    '<details class="pf-notes"><summary>Для учителя</summary><p>В листе проверки есть ответ и пример доказательства. Отметку учитель ставит на листе. В следующих попытках в этом браузере будет отмечено открытие образца.</p>'+button('rubric','Печать с критериями')+'</details>');
   const select=q('[data-write-select]');
   if(select){
    select.value=s.editing?'draft':String(selected);
@@ -304,13 +309,20 @@ function written(el,a,id){
     e.preventDefault();
     if(!area.value.trim()){area.setCustomValidity('Запиши решение перед сохранением.');area.reportValidity();return}
     const prev=s;
-    s={attempts:[...s.attempts,{time:Date.now(),text:area.value}],draft:'',editing:false};
+    s={...s,attempts:[...s.attempts,{time:Date.now(),text:area.value,afterSample:s.sampleSeen}],draft:'',editing:false};
     if(!save()){s=prev;return}
     selected=s.attempts.length-1;paint();q('[data-pf="paper"]').focus();
    };
   }else{
    q('[data-pf="again"]').onclick=()=>{s.editing=true;paint();q('[data-write-text]').focus()};
-   q('[data-pf="rubric"]').onclick=()=>{printView(true);try{root.print()}finally{printView()}};
+   q('[data-pf="rubric"]').onclick=()=>{
+    if(!s.sampleSeen){
+     s.sampleSeen=true;
+     if(!save()){s.sampleSeen=false;return}
+    }
+    printView(true);
+    try{root.print()}finally{printView()}
+   };
   }
  }
  paint();

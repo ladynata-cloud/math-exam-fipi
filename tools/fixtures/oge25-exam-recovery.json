@@ -1,0 +1,35 @@
+{
+  "trainers/oge-task25-geometry.html": {
+    "beforeSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
+    "afterSha256": "0f3abecac471576655fd7b9f02874c4638698568931103eb15f8161e78fa73b7",
+    "scripts": [
+      {
+        "beforeSha256": "fe246b1d188a53ff3e88245a483edc3cb7321bac034fa9068d8dd2d7cad8e133",
+        "afterSha256": "a14a9644e464130f8e3260196f7914a1118874d98e246b7f532c970fe2e6b670",
+        "fragments": [
+          {
+            "before": "  if(weak.length){ h+='<div class=\"law\" style=\"margin-bottom:14px\"><h3>Ваши слабые места (по тренировке)</h3><div class=\"muted\" style=\"margin-bottom:6px\">Эти типы стоит повторить в «Разборе» перед зачётом:</div><div>'+weak.map(T=>`<span class=\"pill ${T.pill}\" style=\"margin:2px 4px 2px 0\">№${T.id} · ${T.title}</span>`).join('')+'</div></div>'; }\n",
+            "after": "  if(weak.length){ h+='<div class=\"law\" style=\"margin-bottom:14px\"><h3>Что повторить по результатам тренировки и зачёта</h3><div class=\"muted\" style=\"margin-bottom:6px\">Эти типы стоит повторить в «Разборе» перед зачётом:</div><div>'+weak.map(T=>`<span class=\"pill ${T.pill}\" style=\"margin:2px 4px 2px 0\">№${T.id} · ${T.title}</span>`).join('')+'</div></div>'; }\n"
+          },
+          {
+            "before": "",
+            "after": "  if(exS.res[exS.i]) renderExamVerdict();\n"
+          },
+          {
+            "before": "  exS.res[exS.i]={correct:allOK, diag:allOK?null:wrongMsg(b, trapsFor(byId(q.id), q.p, b), r.vals)};\n  document.querySelectorAll('#panel-exam input[data-ai]').forEach(inp=>{ inp.disabled=true; });\n  const ab=document.querySelector('#panel-exam [data-act=\"exam-answer\"]'); if(ab) ab.disabled=true;\n",
+            "after": "  exS.res[exS.i]={correct:allOK, raw:r.raw, diag:allOK?null:wrongMsg(b, trapsFor(byId(q.id), q.p, b), r.vals)};\n"
+          },
+          {
+            "before": "",
+            "after": "  renderExamVerdict();\n}\n// Returning from the reference tab must only repaint the accepted answer.\n// Keep the original decimal notation in this attempt, never in localStorage.\nfunction renderExamVerdict(){\n  const b=exS.list[exS.i].b, {correct:allOK,raw}=exS.res[exS.i];\n  document.querySelectorAll('#panel-exam input[data-ai]').forEach(inp=>{\n    inp.value=raw[+inp.dataset.ai];\n    inp.disabled=true;\n  });\n  document.querySelector('#panel-exam [data-act=\"exam-answer\"]').disabled=true;\n"
+          },
+          {
+            "before": "    ? 'Отличный результат! Все ключевые теоремы вне листа справочных материалов вы применяете уверенно.'\n",
+            "after": "    ? 'Все числовые ответы верны. Выберите одну задачу и запишите решение на бумаге. Обоснуйте каждый переход и проверьте, что выполнены условия теоремы.'\n"
+          }
+        ]
+      }
+    ],
+    "html": []
+  }
+}
