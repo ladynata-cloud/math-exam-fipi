@@ -52,7 +52,7 @@
     ['/ege-profil/part-two/index.html#fipi/2027/17','№17 · Доказательство и расчёт']
   ];
   const baseLinks = [['grid','№9 · Клетки'],['practical','№10 · План и масштаб'],['triangle','№12 · Треугольник'],
-    ['quadrilateral','№12 · Четырёхугольник']].map(([key,name])=>['/ege-baza/path/index.html#lesson='+key,name]);
+    ['quadrilateral','№12 · Четырёхугольник'],['practice-right-ratio','№12 · Синус и косинус']].map(([key,name])=>['/ege-baza/path/index.html#lesson='+key,name]);
   const written = line([['/trainers/oge-written-practice.html#area-workshop','Провести нужный отрезок'],
     ['/trainers/oge-written-practice.html#area-transfer','Решить обратную задачу']]);
   function examContent() {
@@ -89,9 +89,10 @@
       '<div class="steps"><h3>Повторить по учебнику</h3>'+book[2].map(([name,slug])=>link(school+'atlas/'+slug+'.html',name)).join('')+'</div></div>'+
       '<div class="dock"><details><summary>Сменить учебник</summary>'+bookLinks+'</details>'+
       '<details><summary>ОГЭ и ЕГЭ</summary>'+line([['/topics/oge-geometriya/#planimetry','ОГЭ · обе части'],...baseLinks,...profileLinks])+'</details>'+
-      '<details><summary>Учителю</summary><p>Дайте первую задачу для совместного разбора. Затем предложите '+
+      '<details class="for-teacher"><summary>Учителю</summary><p>Для совместного разбора дайте '+proof(0,'задачу в трапеции')+'. Затем предложите '+
       proof(1,'задачу в треугольнике')+' без подсказок. Через неделю дайте '+proof(2,'задачу с хордами')+
-      '. Скопируйте нужную ссылку. В ней нет записей ученика.</p></details></div></section>'+
+      '. Можно скопировать любую из этих ссылок.</p><p class="paper" role="status">Готовим чистый лист для печати…</p>'+
+      '<p class="muted">Один лист А4. Только условия, рисунки и место для записи. Откройте сохранённый файл в браузере и выберите «Печать».</p></details></div></section>'+
       '<div id="proof"></div>';
   }
   // The host can keep its own app router and its own typography.
@@ -141,14 +142,19 @@
       host.scrollIntoView({block:'start'});
       return;
     }
-    if (loader) {
-      proofRoot.dispatchEvent(new Event('select-task'));
-      return;
-    }
+    if (loader) proofRoot.dispatchEvent(new Event('select-task'));
+    else loadProblems();
+  }
+  const teacher = root.querySelector('.for-teacher');
+  teacher?.addEventListener('toggle',()=>{
+    if (teacher.open && !loader) loadProblems();
+  });
+  function loadProblems() {
     loader = document.createElement('script');
     loader.src='/assets/assistant/planimetry-proof.js?v=20261215p';
     loader.onerror=()=>{
       proofRoot.innerHTML='<p>Задача пока не загрузилась. '+link(school+'atlas/'+book[2][2][1]+'.html','Открыть тему по учебнику')+'</p>';
+      if (teacher) root.querySelector('.paper').textContent='Лист не загрузился. Закройте и снова раскройте раздел для учителя.';
       loader.remove();
       loader=null;
     };

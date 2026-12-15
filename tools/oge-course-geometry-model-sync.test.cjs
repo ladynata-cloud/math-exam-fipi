@@ -362,6 +362,44 @@ for(const n of [16,17,18])test('OGE '+n+': existing board and homework snapshots
  }finally{dom.window.close();}
 });
 
+test('17: replay keeps an accepted historical pair without accepting a new malformed submission',async()=>{
+ const dom=await load(17,true);
+ try{
+  const w=dom.window,d=w.document,board=w.OgeGeometryBoard;
+  const index=w.eval("ARCHIVE.findIndex(a=>a.sub==='rhombHeightSegments'&&a.exp==='1717')");
+  assert.ok(index>=0);
+  const packet={
+   task:{key:'rhombHeightSegments',source:'archive',value:index},
+   filter:{topic:'all',source:'all',sub:'all'},
+   actions:[['check','17,17',false]],answer:'17,17',helpUsed:false,helpOpen:false,settingsOpen:false,
+   details:[false,false,false],referenceZoom:[],
+   model:{kind:'diagonal',open:false,controls:{width:4,height:3},toggles:[]}
+  };
+  const local=value=>w.JSON.parse(JSON.stringify(value));
+  const previous=w.localStorage.getItem('mathExamCourseProgress.v1');
+  assert.equal(board.validateState(local(packet)),true);
+  assert.equal(board.validateState(local({...packet,answer:'18'})),false,'closed answer is still locked');
+  assert.equal(board.validateState(local({...packet,actions:[...packet.actions,['check','1717',false]]})),false);
+  assert.equal(board.isApplyingState(),false);
+  board.applyState(local(packet));
+  assert.equal(d.querySelector('#chk').disabled,true);
+  assert.match(d.querySelector('#fb').textContent,/Верно/);
+  assert.deepEqual(clone(board.getState()),packet);
+  assert.equal(board.isApplyingState(),false);
+  assert.equal(w.eval("isRight(CUR,'17,17')"),false);
+  board.applyState(local({...packet,actions:[],answer:''}));
+  const field=d.querySelector('#ans'),check=d.querySelector('#chk');
+  input(w,field,'17,17');check.click();
+  assert.equal(check.disabled,false);
+  assert.match(d.querySelector('#fb').textContent,/без пробелов/);
+  assert.equal(board.getState().actions.length,0);
+  input(w,field,'1717');check.click();
+  assert.equal(check.disabled,true);
+  assert.match(d.querySelector('#fb').textContent,/Верно/);
+  assert.equal(w.localStorage.getItem('mathExamCourseProgress.v1'),previous);
+ }finally{dom.window.close();}
+});
+
 // Publish checks belong to the main-branch run. Pull requests check their
 // checkout, since the public domain still serves the preceding release.
 test('school planimetry publication inventory is complete',()=>{

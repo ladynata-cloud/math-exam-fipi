@@ -9,7 +9,7 @@ const crypto=require('node:crypto');
 const {setTimeout:pause}=require('node:timers/promises');
 
 const files=[
-  'trainers/oge-course-geometry.js',
+  'trainers/oge-course-geometry.js','trainers/oge-geometry-board.js','ege-baza/path/app.js',
   'assets/assistant/planimetry.js','assets/assistant/planimetry-proof.js',
   'assets/assistant/planimetry.css','assets/assistant/planimetry-textbook.js',
   'assets/assistant/navigator-data.js','assets/assistant/navigator-widget.js','assets/assistant/school-return.js',

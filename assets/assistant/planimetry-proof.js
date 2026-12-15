@@ -235,6 +235,34 @@
     };
     return pane;
   }
+  // Print only these three authored givens and their clean diagrams. The
+  // sheet has no script, remote resources or content from the working DOM.
+  const menu=root.getRootNode();
+  const teacher=menu.querySelector('.for-teacher');
+  function prepareSheet() {
+    const paper=menu.querySelector('.paper');
+    if (!paper || paper.querySelector('a') || !teacher.open) return;
+    const rows=problems.map((t,i)=>'<section><div><h2>'+(i+1)+'. '+t.title+'</h2><p>'+t.given+
+      '</p><p><strong>'+t.ask+'</strong></p></div>'+picture(t,0)+'<div class="lines"></div></section>').join('');
+    const sheet='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
+      '<title>Три чертежа · Планиметрия · MathExam</title><style>'+
+      '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{max-width:185mm;margin:0 auto;padding:10px;color:#162d35;font:11pt/1.35 Arial,sans-serif}'+
+      'header,footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}h1{margin:4mm 0;font-size:17pt}h2{margin:0;font-size:13pt}p{margin:1.5mm 0}'+
+      'section{display:grid;grid-template-columns:1fr 61mm;gap:1mm 4mm;border-top:1pt solid;padding:4mm 0;break-inside:avoid}svg{width:100%;height:44mm;align-self:center}'+
+      '.lines{grid-column:1/-1;height:21mm;border-block:1px solid #a8b6b5;display:grid}.lines:before,.lines:after{content:"";height:7mm;border-bottom:1px solid #a8b6b5}'+
+      '.lines{grid-template-rows:7mm 7mm}footer{font-size:10pt}@media screen and (max-width:580px){section{display:block}svg{margin:6px 0}}@media print{body{padding:0}}'+
+      '</style><body><header><strong>MathExam · Планиметрия</strong><span>Имя ____________________ &nbsp; Дата __________</span></header>'+
+      '<h1>Три чертежа. Обоснуй решение</h1>'+rows+'<footer><span>Проверь, что каждый вывод следует из условия или доказан.</span><span>mathexam.space</span></footer></body></html>';
+    const link=document.createElement('a');
+    link.textContent='Скачать лист с тремя задачами · HTML';
+    link.download='mathexam-planimetry.html';
+    link.href=URL.createObjectURL(new Blob([sheet],{type:'text/html;charset=utf-8'}));
+    paper.replaceChildren(link);
+  }
+  if (teacher) {
+    teacher.addEventListener('toggle',prepareSheet);
+    prepareSheet();
+  }
   const drafts=new Map();
   function show() {
     const index=problems.findIndex(t=>t.hash===location.hash);

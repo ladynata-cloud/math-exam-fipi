@@ -19,11 +19,12 @@ function isLengthPair(task){
 if(page===17&&typeof global.isRight==='function'){
  const nativeCheck=global.isRight;
  global.isRight=function(task,raw){
-  if(!isLengthPair(task))return nativeCheck.apply(this,arguments);
+  // Recreate an already recorded v1 verdict under the rule it was given.
+  if(!isLengthPair(task)||global.OgeGeometryBoard?.isApplyingState?.())return nativeCheck.apply(this,arguments);
   return String(raw??'').trim()===String(task.ans);
  };
  const checkFormat=event=>{
-  if(typeof CUR==='undefined'||!isLengthPair(CUR))return;
+  if(typeof CUR==='undefined'||!isLengthPair(CUR)||global.OgeGeometryBoard?.isApplyingState?.())return;
   const answer=q('#tzone #ans'),check=q('#tzone #chk');
   if(!answer||!check||check.disabled||answer.disabled)return;
   if(event.type==='keydown'?(event.key!=='Enter'||event.target!==answer):event.target.closest?.('button')!==check)return;

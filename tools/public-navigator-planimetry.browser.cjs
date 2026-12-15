@@ -66,6 +66,14 @@ module.exports = async (browser,origin,out,pages) => {
         ['Погорелов подобие','/geometry-pogorelov/atlas/pogorelov-base-9-103.html']
       ];
       for (const [text,href] of cases) assert.equal(respond({text,pathname:'/'}).links[0]?.url,href,text);
+      for(const [topic,level,tail] of [
+        ['масштаб','база','#lesson=practical'],['треугольник','база','#lesson=triangle'],
+        ['синус угла','база','#lesson=practice-right-ratio'],['доказательство','профиль','#fipi/2027/17']
+      ]) {
+        const query=respond({text:'ЕГЭ планиметрия '+topic,pathname:'/'});
+        const result=respond({text:level,pathname:'/',dialog:query.dialog});
+        assert.ok(result.links[0].url.endsWith(tail),topic);
+      }
       const dialog=respond({text:'Планиметрия ЕГЭ',pathname:'/'}).dialog;
       const exam=respond({text:'профиль',pathname:'/',dialog});
       assert.deepEqual(exam.links.slice(0,2).map(link=>link.url),['/ege-profil/start/#fipi/2027/1','/ege-profil/part-two/index.html#fipi/2027/17']);
@@ -130,6 +138,22 @@ async function practice(browser, origin, out, width) {
     await click('[data-sample]');
     assert.match(await find('.sample').innerText(),/18 см/);
     await fits();
+    if(width===1280) {
+      await click('.for-teacher summary');
+      const file=page.waitForEvent('download');
+      await click('.paper a');
+      const download=await file;
+      const html=fs.readFileSync(await download.path(),'utf8');
+      assert.doesNotMatch(html,/Сравню углы|<script|<textarea|<input|18 см|10 см|9 см|<button|<iframe/i);
+      const copy=await context.newPage();
+      await copy.setContent(html);
+      assert.equal(await copy.locator('svg').count(),3);
+      assert.equal(await copy.locator('section').count(),3);
+      assert.equal(await copy.locator('svg [stroke-width="2.5"]').count(),0);
+      const pdf=await copy.pdf({preferCSSPageSize:true,path:path.join(out,'planimetry-A4.pdf')});
+      assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'One clean A4 page');
+      await copy.close();
+    }
     await click('[data-next] a[href="#podobie-sam"]');
     await find('#question-1').waitFor();
     assert.equal(await find('textarea').inputValue(),'');
@@ -175,7 +199,7 @@ async function entrances(browser,origin) {
         assert.ok(fs.existsSync(path.join(process.cwd(),u.pathname,u.pathname.endsWith('/')?'index.html':'')),href);
       }
       if (url==='/topics/oge-geometriya/') {
-        const label=await panel.innerText();
+        const label=await panel.locator('details.exam').innerText();
         for (const n of [15,16,17,18,19,23,24,25]) assert.ok(label.includes('№'+n+' ·'),String(n));
       }
       if (url.startsWith('/geometry-')) {
