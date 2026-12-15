@@ -380,11 +380,51 @@ test('reselecting the same lesson refreshes both estimated bounds before editing
   assert.equal(session(storage).course.view().corridor.high,'2/3');
 });
 
-test('a transient read failure does not write an unverified snapshot over another tab',()=>{
+test('a persistent read failure does not write an unverified snapshot over another tab',()=>{
   const disk=new Map(), a=session(disk).course;
   a.act('answer','4');a.act('next');
   const b=session({get(){throw Error('denied')},set(k,v){disk.set(k,v)}}).course;
   b.act('draft','3');
   assert.equal(b.view().storageOK,false);
   assert.equal(session(disk).course.view().stage,'transfer');
+});
+
+test('a single failed read cannot move a stale answer to the next exercise',()=>{
+  const disk=new Map(), a=session(disk).course;
+  let failures=0, reads=0;
+  const b=session({
+    get(k){reads++;if(failures){failures--;throw Error('read blocked')}return disk.get(k)},
+    set:(k,v)=>disk.set(k,v)
+  }).course;
+  a.act('answer','4');a.act('next');
+  const snapshot=Array.from(disk.values());
+  reads=0;failures=1;
+  assert.equal(b.act('answer','4').refreshed,true);
+  assert.equal(reads,2);
+  assert.equal(b.view().stage,'transfer');
+  assert.equal(b.view().feedback,null);
+  assert.deepEqual(Array.from(disk.values()),snapshot);
+  reads=0;
+  b.act('answer','12,63');
+  assert.equal(reads,1);
+  b.act('next');
+  assert.equal(session(disk).course.view().statuses['place-value'],'independent');
+});
+
+test('if neither read succeeds, no later read in that action can switch the exercise',()=>{
+  const disk=new Map(), a=session(disk).course;
+  let failures=0;
+  const b=session({
+    get(k){if(failures){failures--;throw Error('read blocked')}return disk.get(k)},
+    set:(k,v)=>disk.set(k,v)
+  }).course;
+  a.act('answer','4');a.act('next');
+  const saved=Array.from(disk.values());
+  failures=2;
+  b.act('answer','4');
+  assert.equal(b.view().storageOK,false);
+  assert.deepEqual(Array.from(disk.values()),saved);
+  assert.equal(b.act('next').refreshed,true);
+  assert.equal(b.view().stage,'transfer');
+  assert.equal(b.view().feedback,null);
 });

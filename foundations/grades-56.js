@@ -191,36 +191,39 @@
     const record = engine.restore(snapshot?.state, lessons).records[id];
     return JSON.stringify([record, readFields(snapshot?.fields?.[id] || {})]);
   }
-  function refreshActive() {
-    const current = readSaved();
+  function refreshActive(current) {
     if (!current?.state || signature(current, selected) === signature(lastSeen, selected)) return false;
     pending.delete(selected);
     state.records[selected] = engine.restore(current.state, lessons).records[selected];
     fields[selected] = readFields(current.fields?.[selected]);
     lastSeen = current;
-    loadOtherLessons();
+    loadOtherLessons(current);
     return true;
   }
   function act(name, value) {
     refreshNotice = '';
-    const newer = refreshActive();
+    // Use one validated storage version through the entire action.
+    // Retry a blocked read once, before choosing the exercise to grade.
+    let current = readSaved();
+    if (readBlocked) current = readSaved();
+    const newer = refreshActive(current);
     if (newer && (name !== 'choose' || value === selected)) {
       refreshNotice = 'В другой вкладке этот урок изменился. Проверь обновлённое задание и продолжай с него.';
       return {...view(), refreshed: true};
     }
     if (name === 'choose') {
       if (!lessonIds.includes(value)) return view();
-      loadOtherLessons();
+      loadOtherLessons(current);
       selected = value;
       selectCore(value);
-      save();
+      save(current);
       return view();
     }
-    loadOtherLessons();
+    loadOtherLessons(current);
     const before = coreView();
     if (name === 'startCarry' && selected === 'decimal-ops' && engine.startTransfer(state)) {
       fields[selected] = {...freshFields(), warmStep: 0};
-      save();
+      save(current);
       return view();
     }
     const step = activeWarmStep();
@@ -228,19 +231,19 @@
       if (name === 'warmExchange' && step % 2 === 0) {
         field().warmStep++;
         field().feedback = null;
-        save();
+        save(current);
       } else if (name === 'warmRemainder' && step % 2 === 1) {
         const correct = String(value) === (step === 1 ? '3' : '5');
         if (correct) field().warmStep++;
         field().feedback = correct ? null : {kind: 'hint', text: 'Сосчитай только кусочки за рамкой.'};
-        save();
+        save(current);
       }
       return view();
     }
     if (name === 'exchange') {
       if (selected === 'decimal-ops' && before.stage === 'transfer' && !before.canNext && field().carryStep === 1) {
         field().carryStep = 2;
-        save();
+        save(current);
       }
       return view();
     }
@@ -250,7 +253,7 @@
         const task = fractionRepairs[repair.step];
         if (String(value) === task.answer) { field().microStep++; field().microHint = ''; }
         else field().microHint = task.hint;
-        save();
+        save(current);
       }
       return view();
     }
@@ -260,17 +263,17 @@
         const draft = shortText(value);
         if (c && field().draft !== draft) { c.position = null; c.notice = ''; }
         field().draft = draft;
-        save();
+        save(current);
       }
       return;
     }
-    if (corridorAction(c, name, value)) { save(); return view(); }
+    if (corridorAction(c, name, value)) { save(current); return view(); }
     if (name === 'answer' && !before.canNext) {
       field().draft = shortText(value);
-      if (c && !compareEstimate(c, field().draft)) { save(); return view(); }
+      if (c && !compareEstimate(c, field().draft)) { save(current); return view(); }
     }
     const changed = transition(name, value);
-    if (changed) save();
+    if (changed) save(current);
     return view();
   }
   function activeWarmStep() {
@@ -338,8 +341,7 @@
   function progressRank(record) {
     return record.variant * 10 + phaseOrder.indexOf(record.phase) * 2 + Number(record.checked);
   }
-  function loadOtherLessons() {
-    const current = readSaved();
+  function loadOtherLessons(current) {
     if (!current?.state) return;
     const latest = engine.restore(current.state, lessons);
     for (const id of lessonIds) {
@@ -378,8 +380,8 @@
     }
     lastSeen = current;
   }
-  function save() {
-    loadOtherLessons();
+  function save(current) {
+    loadOtherLessons(current);
     persist({version: 1, selected, state, fields});
   }
   root.MathExamFoundation56 = {view, act};
