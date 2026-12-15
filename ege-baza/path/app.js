@@ -151,7 +151,7 @@ function foundation(){
  const args=new URLSearchParams(location.search);
  const primer=window.self===window.top&&/^https?:$/.test(location.protocol)&&
   !['board','learning','embed','embedded','room','groupLesson','practice','exam'].some(k=>args.has(k))&&args.get('mode')!=='exam'
-  ?'<p><a class="btn" href="/trainers/prosto-procenty-6.html?from=ege-path">Просто проценты с нуля</a></p>':'';
+  ?'<p><a class="btn" href="/trainers/prosto-procenty-6.html?from=ege-path">Просто проценты с нуля</a> <a class="btn" href="/books/ege/my-book.html#b6" target="_blank" rel="noopener">Мой PDF · с. 6 ↗</a></p>':'';
  root.innerHTML='<a href="#map">← Все тренажёры</a><p class="eyebrow">Общий маршрут для школьной математики и ЕГЭ</p><h1>Дроби. Проценты. Пропорции.</h1><p class="lead">Начни с первого непонятного шага. Если умеешь решать без подсказок, переходи дальше. Завершение разбора — подготовка, самостоятельное новое решение — отдельный результат.</p><ol class="foundation-route">'+D.practice.foundation.map(id=>{let m=D.meta.find(x=>x.id===id),l=state.lessons[id];return `<li><h2><a href="#lesson=${id}">${E(m.title)}</a></h2><p>${E(m.idea)}</p>${id==='practice-fraction-percent'?primer:''}<span>${l?`Самостоятельно: ${l.independent||0}. Разборов: ${l.guided||0}.`:'Ещё не открывали.'}</span></li>`;}).join('')+'</ol><div class="actions"><a class="btn" href="../algebra/index.html#base">Базовые действия</a><a class="btn" href="../percent/index.html">Лаборатория процентов</a><a class="btn primary" href="#report">Мои результаты</a></div>';
 }
 function support(t,omitVisual=false){return window.PathPracticeView?PathPracticeView.markup(t,omitVisual):'';}

@@ -1235,7 +1235,25 @@ function addVisualPractice(route){
   box.append(' ',link);
  }
 }
+// The page picker stays in a separate tab so a written proof remains open.
+const printedPages=Object.assign(Object.create(null),{
+  'work19/proof/write':'4','task/p14-circle-selection-1/guided':'55',
+  'lesson/p14-circle-selection':'57,108','task/p2-15-projection-1/guided':'58',
+  'task/p16-cancelled-hole-1/guided':'64','task/h12-two-stage-balance-1/guided':'68',
+  'task/p2-18-altitude-1/guided':'72','task/param-linear-1/guided':'77',
+  'task/numbers-extremum-1/guided':'82','lesson/p2-15-projection':'138',
+  'lesson/p16-cancelled-hole':'139','lesson/p2-18-similarity':'141','lesson/param-modules':'142',
+  'work19/D7/learn':'143,293','work19/A6/learn':'291','work19/A3/learn':'292'
+});
+function appendBookReturn(route){
+ if(root.self!==root.top || root.location?.protocol==='file:' || root.MathExamTrainerOffline || !main?.insertAdjacentHTML)return;
+ const key=route[0]==='work19'?route.slice(0,3).join('/'):route.join('/');
+ const pages=printedPages[key];
+ if(!pages || main.querySelector('[data-book-return]'))return;
+ main.insertAdjacentHTML('beforeend',`<p data-book-return><a href="/books/ege/my-book.html#p${pages}" target="_blank" rel="noopener">Мой PDF · с. ${pages.replaceAll(',',', ')} ↗</a></p>`);
+}
 async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){root.Profile19Workshop.render(main,route.slice(1));}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
+ appendBookReturn(route);
  const schoolHeading=main.querySelector('[data-school-title]');
  if(schoolHeading)schoolHeading.focus();
  else main.focus({preventScroll:true});

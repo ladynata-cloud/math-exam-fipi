@@ -202,6 +202,19 @@ function bindOppositeVectorCheck(){
   box.querySelector('[data-opposite-length-feedback]').textContent=button.dataset.oppositeLength==='same'?'Верно: отрезок тот же, длина сохранилась. Поэтому BA = −AB.':'Мы поменяли местами только начало и конец. Сравни длину отрезка до и после разворота и попробуй ещё раз.';
  });
 }
+// Page references from the extended 293-page book. Preserve the current attempt.
+const printedPages=Object.assign(Object.create(null),{
+  'geo-angles':'9','vec-length':'14','stereo-cube':'19','prob-count':'23','prob-independent':'26',
+  'algebra-exponential':'29','expr-powers':'32','calc-tangent':'35','applied-formula-limit':'40',
+  'applied-motion':'43','fn-line':'46','fn-parabola':'46,135','calc-extreme':'52',
+  'stereo-box':'127','expr-roots':'131','calc-integral':'132','applied-formula':'133',
+  'applied-mixture':'134'
+});
+function bookReturn(l,target){
+ const pages=printedPages[l.id];
+ if(!pages || !target?.insertAdjacentHTML || boardSession || boardAdapter || window.self!==window.top || location.protocol==='file:')return;
+ target.insertAdjacentHTML('beforeend',`<p data-book-return><a href="/books/ege/my-book.html#p${pages}" target="_blank" rel="noopener">Мой PDF · с. ${pages.replaceAll(',',', ')} ↗</a></p>`);
+}
 function bookPractice(l,target){
  if(!boardSession && !boardAdapter && window.self===window.top){
   const n=examMap?.forLesson(l.id)?.number;
@@ -686,6 +699,7 @@ function practice(l,mode){
  main.querySelector('a[href="#lesson/'+l.id+'"]').onclick=e=>{if(!ensureCurrent()){e.preventDefault();return;}markHelp(s,mode);setReturn('#practice/'+l.id+'/'+mode);};
  next.onclick=()=>{if(next.disabled||!ensureCurrent())return;if(mode==='guided'&&s.step<t.steps.length-1){s.step++;s.draft='';save();practice(l,mode);document.getElementById(t.vectorDiagram?'task-model':'current-step').scrollIntoView({block:'nearest'});}else{if(state.finish(l.id,mode,s)===false)practice(l,mode);else result(l,mode,s,t);}};
  if(mode==='guided')bookPractice(l,main);
+ if(mode==='guided'||(mode==='independent'&&l.id==='fn-parabola'))bookReturn(l,main);
 }
 function repair(l,mode){const {s}=current(l,mode);markHelp(s,mode);const p=l.prereq||{title:'Проверяем основы',text:'<p>Выделите известные величины. Сформулируйте, что нужно найти, и выберите одно действие.</p>'};shell(breadcrumb(l)+'<section class="panel repair-panel"><p class="eyebrow">Короткое возвращение к основе</p><h1>'+esc(p.title)+'</h1><div class="theory">'+p.text+'</div>'+prerequisiteLinks(l)+(p.href?'<p><a target="_blank" rel="noopener" href="'+esc(p.href)+'">Открыть дополнительный тренажёр в новой вкладке</a></p>':'')+'<a class="button" href="#practice/'+l.id+'/'+mode+'">Вернуться на сохранённый шаг</a><p class="small muted">'+(s.assisted?'Помощь отмечена. Закончите эту задачу, затем попробуйте новую.':'Ответ уже принят. Просмотр правила не меняет результат.')+'</p></section>');for(const link of main.querySelectorAll('.prerequisite-link'))link.onclick=()=>{if(!boardSession||link.target!=='_blank')setReturn('#practice/'+l.id+'/'+mode);};}
 function result(l,mode,s,t){

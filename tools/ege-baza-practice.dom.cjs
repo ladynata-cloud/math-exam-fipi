@@ -184,13 +184,13 @@ async function testTargetedRemediation(w,d){
  const back=new JSDOM('<body></body>',{url:returnLink.href,runScripts:'outside-only'});back.window.eval(fs.readFileSync(path.join(base,'ege-baza/return-to-course.js'),'utf8'));assert.equal(back.window.document.querySelector('#ege-return a').hash,'#lesson='+id);back.window.close();
  for(const bad of ['https://evil.example/','/trainers/trainer-board.html#map','/ege-baza/path/index.html?admin=1#map','/ege-baza/path/index.html?practice=other#map','/ege-baza/path/index.html?practice=recovery&admin=1#map','/ege-baza/path/index.html?practice=recovery&practice=recovery#map','/ege-baza/work-rate/index.html?practice=recovery#practice']){const x=new JSDOM('<body></body>',{url:'https://course.test/trainers/oge-basics/fraction-meaning.html?returnTo='+encodeURIComponent(bad),runScripts:'outside-only'});x.window.eval(fs.readFileSync(path.join(base,'ege-baza/return-to-course.js'),'utf8'));assert(!x.window.document.querySelector('#ege-return'));x.window.close();}
  // Exam must contain all 21 positions and display the data required to solve it.
- await go(w,'exam');click(d,'#start');let r=w.PathCourse.state().active;assert.equal(r.ids.length,21);
+ await go(w,'exam');click(d,'#start');let r=w.PathCourse.state().active;assert.equal(r.ids.length,21);assert.equal(r.bankVersion,3);
  const input=d.querySelector('#answer');input.value='draft';input.dispatchEvent(new w.Event('input'));const backup=w.localStorage.getItem(w.PathCourse.KEY);const c=create(backup,'exam');assert.equal(c.d.querySelector('#answer').value,'draft');c.w.close();
- for(let i=0;i<21;i++){r=w.PathCourse.state().active;t=w.PathData.task(r.ids[r.i],r.seed+r.i);assert.equal(t.pos,i+1);if(t.display)assert(d.querySelector('.task-support svg,.task-support table'));enter(w,d,t.answer);await tick();}
+ for(let i=0;i<21;i++){r=w.PathCourse.state().active;t=w.PathData.replayTask(r.ids[r.i],r.seed+r.i,r.bankVersion);assert.equal(t.pos,i+1);if(t.display)assert(d.querySelector('.task-support svg,.task-support table'));enter(w,d,t.answer);await tick();}
  assert.equal(w.PathCourse.state().runs.at(-1).answers.filter(a=>a.correct).length,21);assert(d.querySelector('#main').textContent.includes('21/21'));
  // Diagnostics only recommend evidence from positions the learner submitted or deliberately skipped.
  await go(w,'diagnostic');click(d,'#start');r=w.PathCourse.state().active;
- enter(w,d,w.PathData.task(r.ids[0],r.seed).answer);click(d,'#finish');await tick();
+ enter(w,d,w.PathData.replayTask(r.ids[0],r.seed,r.bankVersion).answer);click(d,'#finish');await tick();
  assert.match(d.querySelector('#main .panel').textContent,/Верно 1 из 1 проверенных/);
  assert(!d.querySelector('#main .callout a[href^="#lesson="]'));
  assert.equal(d.querySelectorAll('#main details li:has(b)').length,21);
