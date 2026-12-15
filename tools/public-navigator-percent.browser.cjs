@@ -88,7 +88,8 @@ module.exports = async function testPercentLessons(browser,origin,out) {
     await click('#check');
     assert.equal(await one('#show').count(),0);
     await ratio([100,45,'х',54,119,'кг']);
-    await click('#check');
+    await one('#ans').press('Enter');
+    assert.equal(await tab.evaluate(()=>document.activeElement.id),'ans');
     assert.match(await one('#feedback').innerText(),/45 · 119/);
     await view('feedback');
     await fill({ans:121});await tab.reload();

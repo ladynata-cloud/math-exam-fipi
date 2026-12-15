@@ -43,6 +43,11 @@ function run(solo,guide){
  function ok(cond,label){if(!cond)throw Error(label);checks++}
  const answer={r0:100,r1:45,r2:'х',r3:54,u:'кг',ans:120};
  let a=mount(solo);
+ for(const id of ['r1','r3']){
+  const z=mount(solo);
+  z.fill({...answer,[id]:0});z.click('check');
+  ok(!z.st().done&&z.st().first[0].ok===false&&z.get('feedback').textContent.includes('Знаменатель')&&z.get(id).classList.contains('miss'),'zero '+id)
+ }
  for(const ans of ['',' ','x','1e2','12..3','119.9999999999999999999999','120.00000000000000001']){
   a.fill({...answer,ans});a.click('check');
   ok(!a.st().mistake&&!a.get('show')&&!a.st().first[0]&&a.get('ans').classList.contains('miss'),'invalid '+ans)
@@ -80,6 +85,17 @@ function run(solo,guide){
   rows[0].done=true;rows[0].help=true;
   const old=mount(page,{[m.key]:JSON.stringify({idx:0,states:rows})});
   ok(old.st().done&&old.st().help&&old.st().first===null,'legacy')
+ }
+ {
+  const ref=mount(guide),rows=ref.getState().map(({first,...old})=>old);
+  rows[0].stage=1;
+  let partial=mount(guide,{[ref.key]:JSON.stringify({idx:0,states:rows})});
+  partial.fill({t1:115,t2:240,t3:'x'});partial.click('check');
+  partial.fill({coef:100,f1:240,f2:115});partial.click('check');
+  partial=partial.reload();partial.fill({ans:276});partial.click('check');
+  const {first,beganEarlier}=partial.st();
+  ok(beganEarlier&&!first[1]&&first[2]?.ok&&first[3]?.ok,'legacy resumes new steps');
+  ok(!partial.panel().includes('Верно с первой попытки'),'partial evidence');
  }
  let g=mount(guide);
  for(const [i,t] of g.bank.entries()){

@@ -116,8 +116,33 @@ function record(ok,pick){
  const values=pick===undefined?Object.fromEntries(fields().map(e=>[e.id,e.id==='u'?e.value:norm(e.value)])):{pick};
  s.first[s.stage]={values,ok,help:s.help,revealed:s.revealed};
 }
-function mistake(msg,ids=[],pick){record(false,pick);st().mistake=true;st().notice=msg;save();if(!guide&&!el('show'))render();el('feedback').textContent=msg;el('feedback').scrollIntoView?.({block:'nearest'});ids.forEach(id=>el(id)?.classList.add('miss'))}
-function correct(pick){record(true,pick);st().notice='';if(guide&&st().stage<3)st().stage++;else st().done=true;save();render(true)}
+function mistake(msg,ids=[],pick){
+ record(false,pick);st().mistake=true;st().notice=msg;save();
+ // The first solo error adds the worked-example button. Keep the
+ // keyboard in an editable field even though the panel is rebuilt.
+ const redraw=!guide&&!el('show');
+ if(redraw)render();
+ const message=el('feedback');
+ message.textContent=msg;
+ ids.forEach(id=>el(id)?.classList.add('miss'));
+ if(redraw){
+   const field=el(ids[0]||'r0');
+   field?.setAttribute?.('aria-describedby','feedback');
+   field?.focus({preventScroll:true});
+ }
+ message.scrollIntoView?.({block:'nearest'});
+}
+function correct(pick){
+ const row=st();
+ record(true,pick);row.notice='';
+ if(guide&&row.stage<3){
+   // A v3 draft has no evidence for the current and earlier steps. The
+   // next step is new and can still have its own first submission.
+   if(row.first===null){row.beganEarlier=true;row.first={}}
+   row.stage++;
+ }else row.done=true;
+ save();render(true);
+}
 function openTask(i){idx=i;summary=false;save();render(true)}
 function cardEnd(){return '<div id="feedback" class="feedback" role="status" aria-live="polite">'+esc(st().notice)+'</div>'}
 function chips(t){let tokens=[...new Set(terms(t).map(fmt))];return '<div class="chips" aria-label="Вставить число или икс">'+tokens.map(v=>'<button type="button" data-token="'+v+'">'+v+'</button>').join('')+'</div>'}
@@ -150,14 +175,14 @@ function firstAnswer(t){
  const v=a.values,ratio=guide?'':[v.r0,'/',v.r1,' = ',v.r2,'/',v.r3].map(fmt).join('')+', ответ ';
  return '<p class="small">При первой проверке — '+esc(ratio+fmt(v.ans)+' '+(guide?unit(t):v.u))+'</p>';
 }
-function completeBlock(t){const s=st(),[k,m,n]=product(t);return '<div class="eyebrow">'+(s.revealed?(s.redo?'Верно! Решено после разбора':'Разбор открыт'):(s.help?'Верно! Решено с подсказкой':s.mistake?'Верно! Ошибка исправлена':s.first?'Верно с первой попытки!':'Решено'))+'</div><h2>Ответ: '+fmt(t[t.kind])+' '+unit(t)+'</h2>'+firstAnswer(t)+inspectFirst(t)+diagram(t)+'<p class="note">'+esc(meaning(t))+'</p><div class="work"><div class="math">'+ratio(t)+'</div><div class="cut">'+eq(t)+'<br>x = ('+fmt(m)+' · '+fmt(n)+') : '+fmt(k)+' = '+fmt(t[t.kind])+'</div></div><div class="actions">'+btn('next',states.every(x=>x.done)?'Итоги занятия':'Следующая задача','primary')+(s.revealed?btn('retry','Решить ещё раз','soft'):'')+'</div>'}
+function completeBlock(t){const s=st(),[k,m,n]=product(t);return '<div class="eyebrow">'+(s.revealed?(s.redo?'Верно! Решено после разбора':'Разбор открыт'):(s.help?'Верно! Решено с подсказкой':s.mistake?'Верно! Ошибка исправлена':s.first&&!s.beganEarlier?'Верно с первой попытки!':'Решено'))+'</div><h2>Ответ: '+fmt(t[t.kind])+' '+unit(t)+'</h2>'+firstAnswer(t)+inspectFirst(t)+diagram(t)+'<p class="note">'+esc(meaning(t))+'</p><div class="work"><div class="math">'+ratio(t)+'</div><div class="cut">'+eq(t)+'<br>x = ('+fmt(m)+' · '+fmt(n)+') : '+fmt(k)+' = '+fmt(t[t.kind])+'</div></div><div class="actions">'+btn('next',states.every(x=>x.done)?'Итоги занятия':'Следующая задача','primary')+(s.revealed?btn('retry','Решить ещё раз','soft'):'')+'</div>'}
 function summaryBlock(){
  const list=[
-   ['С первой попытки без подсказки',s=>s.first&&!s.mistake&&!s.help&&!s.revealed],
+   ['С первой попытки без подсказки',s=>s.first&&!s.beganEarlier&&!s.mistake&&!s.help&&!s.revealed],
    ['Исправлено после проверки',s=>s.mistake&&!s.help&&!s.revealed],
    ['С подсказкой',s=>s.help&&!s.revealed],
    ['С открытым разбором',s=>s.revealed],
-   ['Прежние решения без записи первой попытки',s=>!s.first&&!s.mistake&&!s.help&&!s.revealed]
+   ['Прежние решения без записи первой попытки',s=>(!s.first||s.beganEarlier)&&!s.mistake&&!s.help&&!s.revealed]
  ];
  const rows=list.map(([label,match],i)=>{
    const n=states.filter(s=>s.done&&match(s)).length;
@@ -187,7 +212,7 @@ function samePair(a,b,c,d){return (a===c&&b===d)||(a===d&&b===c)}
 function check(){if(!ready())return;let t=q(),s=st(),terms4=terms(t),[k,b,c]=product(t);const read=id=>norm(el(id)?.value);
 if(guide&&s.stage===1){for(const i of [2,1,3]){if(read('t'+i)!==terms4[i])return mistake(terms4[i]==='x'?'Перечитай вопрос и проверь, что ты обозначаешь буквой x.':(i===1?'В этом столбце записывают число процентов.':'В этом столбце нужна величина в единицах из условия.')+' Сверь строку с условием.',['t'+i])}return correct()}
 if(guide&&s.stage===2){if(read('coef')!==k)return mistake('Найди x в пропорции. Какое число стоит по диагонали от него?',['coef']);if(!samePair(read('f1'),read('f2'),b,c))return mistake('Справа нужны два известных числа с другой диагонали.',['f1','f2']);return correct()}
-if(!guide){let vals=[0,1,2,3].map(i=>read('r'+i));if(vals.some(v=>v===null)||vals.filter(v=>v==='x').length!==1)return mistake('Заполни обе дроби. В одной из четырёх клеток должен стоять x.');let match=matches(vals,terms4);if(!match)return mistake('Проверь соответствие. В одной дроби можно поставить проценты, в другой — величины в том же порядке.');
+if(!guide){let vals=[0,1,2,3].map(i=>read('r'+i));if(vals.some(v=>v===null)||vals.filter(v=>v==='x').length!==1)return mistake('Заполни обе дроби. В одной из четырёх клеток должен стоять x.');if(vals[1]===0||vals[3]===0)return mistake('Знаменатель дроби не может быть равен нулю. Сверь эту клетку с условием задачи.',[vals[1]===0?'r1':'r3']);let match=matches(vals,terms4);if(!match)return mistake('Проверь соответствие. В одной дроби можно поставить проценты, в другой — величины в том же порядке.');
 if(el('u').value!==unit(t))return mistake('Посмотри на вопрос задачи. Ответ нужен в процентах или в единицах величины?',['u'])}
 if(read('ans')!==t[t.kind]){let hint=!el('ans').value.trim()?'Впиши числовой ответ.':(guide?'':'Пропорция и единица верны. ')+'Подставь свой ответ вместо x. Сравни '+fmt(k)+' · '+fmt(read('ans'))+' и '+fmt(b)+' · '+fmt(c)+'. Как изменить ответ, чтобы произведения стали равны?';if(t.p>100&&t.kind==='p'&&read('ans')===t.p-100)hint='Ты нашёл процент перевыполнения. Вопрос — сколько процентов плана выполнено всего?';return mistake(hint,['ans'])}correct()}
 function matches(vals,terms4){
