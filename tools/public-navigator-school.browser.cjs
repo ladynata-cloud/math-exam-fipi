@@ -21,8 +21,8 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     console.log('School search',tag,width,metrics);
     await tab.screenshot({path:path.join(out,'school-'+tag+'-'+width+'.png'),animations:'disabled'});
     // Visual review of this synthetic run, outside of the live website.
-    if ((width===1280 && ['home','catalog','search','courses'].includes(tag)) ||
-        width===320 && ['home','dialog','catalog','courses'].includes(tag)) {
+    if ((width===1280 && ['home','pedagogam','courses'].includes(tag)) ||
+        width===320 && ['home','catalog','courses','pedagogam'].includes(tag)) {
       const jpeg=await tab.screenshot({type:'jpeg',quality:57,animations:'disabled'});
       const resized=await tab.evaluate(async (encoded)=>{
         const pic=new Image();
@@ -45,6 +45,18 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     const field=tab.locator('#mx-school-query');
     await field.waitFor();
     await check('home');
+    async function checkMenu(){
+      if (width>760) return;
+      const menu=tab.locator('.mx-menu-toggle');
+      await menu.click();
+      const nav=tab.locator('header .site-nav');
+      assert.equal(await nav.isVisible(),true);
+      assert.ok(await nav.locator('a').count()>=4);
+      await nav.locator('a').first().press('Escape');
+      assert.equal(await nav.isVisible(),false);
+      assert.equal(await menu.evaluate(e=>document.activeElement===e),true);
+    }
+    await checkMenu();
     await field.fill('проценты 6 класс');
     await field.press('Enter');
     const match=tab.locator('#mx-school-answer');
@@ -55,6 +67,12 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     await match.press('Escape');
     assert.equal(await field.inputValue(),'');
     assert.equal(await match.isVisible(),false);
+    await field.fill('как войти в кабинет');
+    await field.press('Enter');
+    const cabinet=match.locator('a');
+    assert.deepEqual(await hrefs(cabinet),['https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route']);
+    assert.equal(await cabinet.getAttribute('target'),'_blank');
+    assert.equal(await cabinet.getAttribute('rel'),'noopener noreferrer');
     await field.fill('мой PIN 1234');
     await field.press('Enter');
     assert.equal(await field.inputValue(),'');
@@ -76,12 +94,18 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     for (const url of [intro,steps,apply,alone]) assert.equal(paths.filter(p=>p===url).length,1,url);
     assert.equal(await tab.locator('#procenty [data-open-page]').count(),1);
     await tab.goto(origin+'/trainers/');
+    await checkMenu();
     const search=tab.locator('#search');
     await search.fill('проценты 6 класс');
     await tab.locator('.mx-picks:visible').waitFor();
     assert.deepEqual(await hrefs(tab.locator('.mx-picks a')),[intro,steps,apply]);
     assert.ok(await tab.locator('#catalog [data-lesson]:visible').count()>0);
     await check('catalog');
+    if (width<=600) {
+      const picks=await tab.locator('.mx-picks').boundingBox();
+      const launcher=await tab.locator('#maxexam-public-assistant .launcher').boundingBox();
+      assert.ok(picks.y+picks.height<=launcher.y,'keep results above the launcher');
+    }
     await tab.locator('#chips .chip').nth(1).click();
     await tab.waitForTimeout(200);
     assert.equal(await tab.locator('.mx-picks').isVisible(),false);
@@ -95,8 +119,11 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     await tab.locator('#catalog-reset').click();
     assert.equal(await search.inputValue(),'');
     await tab.goto(origin+'/courses/');
+    await checkMenu();
     await tab.locator('.mx-grade button').filter({hasText:/^8$/}).click();
     assert.ok((await hrefs(tab.locator('#mx-grade-resources a'))).includes('/school/makarychev8/'));
+    await tab.locator('.mx-grade button').filter({hasText:/^9$/}).click();
+    assert.ok((await hrefs(tab.locator('#mx-grade-resources a'))).includes('/trainers/oge-course/'));
     await tab.locator('.mx-grade button').filter({hasText:/10/}).click();
     assert.ok((await hrefs(tab.locator('#mx-grade-resources a'))).includes('/school/alimov10-11/'));
     await check('courses');
@@ -104,6 +131,25 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     await field.fill('делить уголком'); await field.press('Enter');
     assert.ok((await hrefs(match.locator('a')))[0].includes('long-division'));
     await check('basics');
+    for(const [page,query,first] of [
+      ['pedagogam','Рабочий лист по процентам','/pedagogam/materialy/procenty/'],
+      ['vpr','ВПР 7 класс базовый уровень','/trainers/vpr-math/index.html?route=g7'],
+      ['topics','Площадь трапеции','/geometry-course/atlas/area-trapezoid.html']
+    ]){
+      await tab.goto(origin+'/'+page+'/');
+      await field.fill(query);
+      await field.press('Enter');
+      assert.equal((await hrefs(match.locator('a')))[0],first,page);
+      await check(page);
+    }
+    if (width===320 || width===1280) {
+      for (const [id,title] of [['both','Неизвестное'],['brackets','Скобки'],['fractions','Дробные'],['rational','запретные'],['identity','корень'],['quadratic','Квадратное']]) {
+        await tab.goto(origin+'/equations/#'+id);
+        await tab.locator('#app h1').filter({hasText:title}).waitFor();
+      }
+      await tab.goto(origin+'/grade7/geometry-rebuild/#lesson-grade7-r-point-membership');
+      await tab.locator('#lesson-grade7-r-point-membership a[href*="practice=1"]').waitFor();
+    }
     await tab.goto(origin+'/topics/procenty/');
     await tab.locator('.practice-panel .mx-recommend').waitFor();
     assert.ok((await hrefs(tab.locator('.practice-panel .mx-recommend a'))).includes(steps));

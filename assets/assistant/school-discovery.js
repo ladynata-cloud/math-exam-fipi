@@ -17,7 +17,32 @@
     b.type = 'button';
     return b;
   }
+  // Only enhance the standard school header. Keep the real links and their order.
+  const menu = one('header.site-header .container > nav.site-nav');
+  if (menu && ['home','catalog','courses','topics','teacher','vpr','basics','percent'].includes(page)
+      && !menu.parentElement.querySelector('button, [aria-controls]')) {
+    const toggle = button('mx-menu-toggle','Разделы');
+    menu.id ||= 'mx-sections';
+    toggle.setAttribute('aria-controls',menu.id);
+    toggle.setAttribute('aria-expanded','false');
+    menu.before(toggle);
+    toggle.addEventListener('click', () => {
+      toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded') !== 'true'));
+    });
+    menu.parentElement.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && toggle.offsetWidth && toggle.getAttribute('aria-expanded') === 'true') {
+        event.preventDefault();
+        toggle.setAttribute('aria-expanded','false');
+        toggle.focus();
+      }
+    });
+  }
+  function cabinet(entry) {
+    return entry && entry.id === 'cabinet' &&
+      entry.url === 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
+  }
   function safe(entry) {
+    if (cabinet(entry)) return true;
     // The identity of a lesson is its reviewed URL including the query/hash,
     // never a URL taken from the search input or an assistant message.
     if (!entry || !/^\/(?!\/)/.test(entry.url) || /[\\\s\u0000-\u001f]/.test(entry.url)) return false;
@@ -29,6 +54,11 @@
   function link(entry, title) {
     const a = node('a', 'mx-route ym-disable-tracklink ym-disable-clickmap');
     a.href = entry.url;
+    if (cabinet(entry)) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', entry.title + ' (откроется в новой вкладке)');
+    }
     a.append(node('span', '', title || entry.title));
     const arrow = node('span', 'mx-arrow', '→');
     arrow.setAttribute('aria-hidden', 'true');
@@ -173,6 +203,12 @@
         for (const entry of targets) picks.append(link(entry));
         picks.hidden = false;
         document.body.dataset.mxMatches = 'true';
+        // Keep all of the suggestions above the mobile launcher, if they fit.
+        if (document.activeElement === search && window.innerWidth <= 600) {
+          const overflow = picks.getBoundingClientRect().bottom + 74 - window.innerHeight;
+          const room = search.getBoundingClientRect().top - 16;
+          if (room > 0 && overflow > 0) window.scrollBy(0, Math.min(overflow,room));
+        }
       }, 150);
     }
     document.addEventListener('mathexam:catalog-filter', e => update(e.detail.section));
@@ -242,9 +278,9 @@
     const options = {
       '5':['/courses/vilenkin-5/','peterson5','vilenkin5-part1','foundations','vpr-g5'],
       '6':['/courses/vilenkin-6/','peterson6','percent-intro','/trainers/motion-grade6/','vpr-g6'],
-      '7':['grade7','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
+      '7':['grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
       '8':['makarychev8','/trainers/merzlyak8-2022/','atanasyan','merzlyak','pogorelov','vpr-g8','vpr-g8u'],
-      '9':['makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','/oge/'],
+      '9':['makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','oge'],
       '10–11':['alimov','nikolsky','/school/nelin/','stereo','merzlyak10','vpr-g10','/ege-baza/','ege-profile']
     };
     const panel = node('section','mx-grade');
@@ -278,7 +314,7 @@
   const percentages = ['percent-intro','percent-guided','percent-words','percent-solo'];
   if (page === 'catalog') catalog();
   if (page === 'home') {
-    one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Проценты, дроби, Макарычев 8…'));
+    one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Например, проценты'));
     sixths();
     const topic = one('#procenty');
     recommendations(topic?.querySelector('.picker-primary'), 'Потренироваться по шагам или проверить себя', percentages, topic);
@@ -301,8 +337,9 @@
     recommendations(one('#practice-title'), 'Выбери задачу', percentages, one('.practice-panel'));
   }
   if (page === 'topics' || page === 'teacher' || page === 'vpr') {
-    const intro = one('main h1');
-    if (intro && !one('main input[type="search"]')) {
+    const area = one(page === 'teacher' ? '.hero-inner' : 'main');
+    const intro = area?.querySelector('h1');
+    if (intro && !area.querySelector('input[type="search"]')) {
       const prompt = page === 'teacher' ? ['Найти материал для занятия','Рабочий лист по процентам'] :
         page === 'vpr' ? ['Найти занятие','ВПР 7 класс, базовый уровень'] :
         ['Найти объяснение или тренажёр','Например, общий знаменатель'];

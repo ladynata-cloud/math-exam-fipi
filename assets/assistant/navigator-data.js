@@ -36,6 +36,20 @@
     ['like-terms-train', 'Приводить подобные слагаемые', '/trainers/like-terms-trainer.html', 'Алгебра', ['подобные слагаемые', 'упростить выражение']],
     ['linear-lab', 'Линейные уравнения · опыты с весами', '/equations/linear-pilot/', 'Алгебра', ['линейные уравнения', 'весы']],
     ['discriminant', 'Дискриминант и корни квадратного уравнения', '/school/makarychev8/topics/diskriminant-korni/', 'Алгебра', ['макарычев', 'квадратное уравнение', 'дискриминант'], {grades:[8]}],
+    ["atlas-parallelogram","Параллелограмм и его свойства","/geometry-course/atlas/parallelogram.html","Геометрия",[]],
+    ["atlas-area-parallelogram","Площадь параллелограмма","/geometry-course/atlas/area-parallelogram.html","Геометрия",[]],
+    ["atlas-trapezoid","Трапеция, основания и средняя линия","/geometry-course/atlas/trapezoid.html","Геометрия",[]],
+    ["atlas-area-trapezoid","Площадь трапеции","/geometry-course/atlas/area-trapezoid.html","Геометрия",[]],
+    ["equation-brackets","Скобки и подобные слагаемые","/equations/#brackets","Алгебра",[]],
+    ["equation-both","Неизвестное в обеих частях уравнения","/equations/#both","Алгебра",[]],
+    ["equation-fractions","Уравнения с дробными коэффициентами","/equations/#fractions","Алгебра",[]],
+    ["equation-identity","Сколько корней у линейного уравнения","/equations/#identity","Алгебра",[]],
+    ["equation-rational","Дробные уравнения и запретные значения","/equations/#rational","Алгебра",[]],
+    ["equation-quadratic","Квадратные уравнения","/equations/#quadratic","Алгебра",[]],
+    ["first-point","Точка на прямой и на отрезке · занятие без входа","/grade7/geometry-rebuild/#lesson-grade7-r-point-membership","Геометрия",[]],
+    ["atlas-area-triangle","Площадь треугольника","/geometry-course/atlas/area-triangle.html","Геометрия",[]],
+    ["atlas-right-triangle","Прямоугольный треугольник","/geometry-course/atlas/right-triangle.html","Геометрия",[]],
+    ["vieta","Теорема Виета · Макарычев, 8 класс","/school/makarychev8/#lesson/p23","Алгебра",[]],
     ['fraction-domain', 'Сокращение алгебраических дробей и ОДЗ', '/school/makarychev8/topics/sokrashchenie-drobei-odz/', 'Алгебра', ['одз', 'область допустимых значений', 'алгебраические дроби'], {grades:[8]}],
     ['linear-inequality', 'Линейные неравенства по шагам', '/trainers/linear-inequalities-stepwise.html', 'Алгебра', ['линейные неравенства', 'знак неравенства']],
     ['quadratic-inequality', 'Квадратные неравенства · парабола и промежутки', '/trainers/quadratic-inequalities-visual.html', 'Алгебра', ['квадратные неравенства', 'парабола']],
@@ -736,6 +750,10 @@
     if (/с нуля|просто процент|1\s*%|шоколад|конфет|что такое|для начинающ|попроще|20 задан/.test(text)) {
       return step(['percent-intro', 'percent-compare'], 'Сначала выделите одну дольку шоколадки из ста. Затем соберите 10%, четверть и половину целой плитки.', [words, solo, sections]);
     }
+    if (grade >= 7 && grade <= 11) {
+      return step(['percent-change', 'catalog-trainers-oge-basics-percentages-percent-final-checkpoint', 'percent-words'],
+        'Потренируйтесь находить цену после изменения на несколько процентов. Затем проверьте себя. Для повторения пропорций есть задачи за 6 класс.', [intro, price, solo]);
+    }
     return step(['percent-intro', 'percent-guided', 'percent-words'], 'Начните с долек шоколадки. Если уже знаете, что такое 1%, переходите к таблице или составляйте пропорции по условию.', [solo, price, types]);
   }
 
@@ -798,7 +816,37 @@
       return topic(['courses','school','grade7'], 'Выберите класс, затем автора учебника или подходящую тему.');
     if (/^(?:бесплатные материалы|материалы сайта|все материалы)$/.test(text))
       return topic(['trainers','courses','teachers'], 'Можно открыть упражнение, найти свой учебник или взять лист для занятия.');
+    if (/виета|виетта/.test(text)) return topic(['vieta','equation-quadratic'], 'Сравните сумму и произведение корней с коэффициентами приведённого квадратного уравнения.');
+    if (/признак/.test(text) && /равенств/.test(text) && /треугол/.test(text)) {
+      if (/перв|(?:^|\s)1(?:$|\D)/.test(text)) return topic(['catalog-geometry-course-trainers-ch2-p1-t2-overlay-sas','geometry-sas-proof'], 'Отметьте две стороны и угол между ними. Попробуйте совместить треугольники.');
+      if (/втор|(?:^|\s)2(?:$|\D)/.test(text)) return topic(['catalog-geometry-course-trainers-ch2-p3-t1-overlay-asa','catalog-geometry-course-trainers-ch2-p3-t2-proof-asa'], 'Совместите равные стороны. Сравните углы при их концах.');
+      if (/трет|(?:^|\s)3(?:$|\D)/.test(text)) return topic(['catalog-geometry-course-trainers-ch2-p4-t1-overlay-sss','catalog-geometry-course-trainers-ch2-p4-t2-proof-sss'], 'Найдите три пары равных сторон. Какие вершины должны совпасть?');
+    }
+    if (/треугол/.test(text) && /площад/.test(text) && !/равнобедр|подоб/.test(text))
+      return topic(['atlas-area-triangle','atlas-area-parallelogram'], 'Выберите основание. До какой прямой нужно провести высоту из противоположной вершины?');
+    if (/прямоугольн.{0,10}треугол/.test(text) && !/пифагор|подоб|синус|косинус|тангенс/.test(text))
+      return topic(['atlas-right-triangle','pythagoras'], 'Найдите прямой угол и сторону, которая лежит напротив него.');
+    if (/параллелограмм|трапеци/.test(text) && !/площадь поверхности|призм|пирамид/.test(text)) {
+      var shape = /трапеци/.test(text) ? 'trapezoid' : 'parallelogram';
+      var figure = 'atlas-' + shape, area = 'atlas-area-' + shape;
+      return topic(/площад/.test(text) ? [area,figure] : [figure,area], shape === 'trapezoid'
+        ? 'Найдите на чертеже параллельные стороны. Как измерить расстояние между ними?'
+        : 'Выберите сторону за основание. Как провести к ней высоту?');
+    }
+    if (/кор(?:ень|ня|ню|нем|ни) из квадрат[аов]|√\s*\(?\s*[a-zа-я]\s*(?:²|\^2)/.test(text) && !/уравнен|неравен/.test(text))
+      return topic(['catalog-school-makarychev8-topics-koren-iz-kvadrata','square-roots'], 'Проверьте на отрицательном числе, что получится после возведения в квадрат и извлечения корня.');
     if (/дискриминант/.test(text)) return topic(['discriminant', 'equations'], 'Определите коэффициенты квадратного уравнения. Как знак дискриминанта связан с числом корней?');
+    if (/уравнен/.test(text) && !/систем|тригонометр|логарифм|показательн|иррациональн/.test(text)) {
+      if (/квадратн/.test(text)) return topic(grade === 8 && /тренаж/.test(text) ? ['equations','equation-quadratic','discriminant'] : ['equation-quadratic','discriminant'], 'Запишите уравнение с нулём в правой части. Какие у него коэффициенты?');
+      if (/дробно[ -]?рациональн|дробн.{0,4}уравнен|рациональн|одз|знаменател.{0,12}неизвестн|переменн.{0,10}знаменател/.test(text))
+        return topic(['equation-rational','fraction-domain'], 'Перед умножением на общий знаменатель найдите значения, при которых он равен нулю.');
+      if (/дроб/.test(text)) return topic(['equation-fractions','equation-rational'], 'Если в знаменателях только числа, начните с дробных коэффициентов. Если там есть переменная, сначала проверьте запретные значения.');
+      if (/скоб/.test(text)) return topic(['equation-brackets','like-terms'], 'Рассмотрите знак перед скобками. На какие слагаемые он влияет?');
+      if (/обеих част|двух сторон|обе стороны|по обе/.test(text)) return topic(['equation-both','linear-lab'], 'Выберите слагаемое с неизвестным. Как убрать его из одной части и сохранить равенство?');
+      if (/сколько корн|нет корн|бесконечн.{0,12}корн/.test(text)) return topic(['equation-identity','equation-both'], 'Приведите подобные слагаемые. Осталось ли неизвестное в уравнении?');
+    }
+    if (/дроб/.test(text) && (/рациональн|алгебраическ/.test(text) || grade >= 8 && /сокращ/.test(text) && !/обыкновенн|десятич/.test(text)))
+      return topic(['fraction-domain'], 'Сначала проверьте, когда знаменатель равен нулю. Какие общие множители можно сократить?');
     if (/одз|област.{0,12}допустим|сокра/.test(text) && /алгебраическ.{0,10}дроб|дроб.{0,24}одз|одз.{0,20}дроб|рациональн.{0,10}дроб/.test(text))
       return topic(['fraction-domain'], 'До сокращения дроби отметьте, когда исходный знаменатель равен нулю.');
     if (/виленкин|петерс[ое]н|дорофеев|мерзляк|макарычев|иченск|погорелов|алимов|никольск/.test(text)) return null;
@@ -826,9 +874,12 @@
     if (/сечени[яейю]|секущ.{0,8}плоскост/.test(text) && !/пересечени|отсечени/.test(text)) return topic(/куб/.test(text) ? ['cube-section','sections'] : ['sections','cube-section'], 'Начните с двух точек в одной грани. Можно ли провести между этими точками отрезок сечения?');
     if (/стереометр|геометр.{0,15}(?:10|11)(?:$|[^0-9])/.test(text) || /геометр/.test(text) && grade >= 10 && grade <= 11)
       return topic(['stereo','stereo-textbook','sections'], 'Выберите тему по стереометрии, занятие по учебнику или построение сечения.');
+    if (/геометр/.test(text) && /с чего начать|с нуля|первые шаги|с самого начала/.test(text))
+      return topic(['geometry-first','first-point','geometry-grade7'], 'Начните с точек, отрезков и прямых. Для первого упражнения вход в кабинет не требуется.');
+    if (grade === 7 && /геометр/.test(text) && !/подоби/.test(text))
+      return topic(['geometry-grade7','geometry-first','first-point'], 'Откройте карту 7 класса или первое упражнение с точками и прямыми.');
     if (/^геометрия\s+[789]$/.test(text))
       return topic(text.endsWith('7') ? ['geometry-grade7','geometry-first'] : ['atanasyan', 'merzlyak','pogorelov'], 'Выберите курс геометрии по учебнику или напишите тему, например «сумма углов треугольника».');
-    if (/геометр/.test(text) && /с нуля|первые шаги|с самого начала/.test(text)) return topic(['geometry-first','geometry-grade7'], 'Начните с первых задач о прямых, отрезках и углах. Для занятий по темам есть карта 7 класса.');
     if (/производн|касательн.{0,12}график/.test(text)) return topic(['derivative-lab', 'ege-profile-derivative'], 'Подвигайте точку на графике. Сравните наклоны секущей и касательной.');
     if (/логарифм/.test(text)) return /неравен/.test(text)
       ? topic(['logs-base-18', 'ege-profile-log-inequalities'], 'Сравните основание логарифма с единицей. Как это повлияет на знак неравенства?')
@@ -964,6 +1015,7 @@
   function requestedMaterial(text, context) {
     // A rejected format is not a request for that format, in either word order.
     if (rejectsPrint(text)) return '';
+    if (text === normalize('Самостоятельная «Проценты и целое»')) return 'sheet-percent';
     if (wantsPercent(text) && !/рабоч[а-я]*\s+лист|напечат|распечат|печатн|на бумаге|скачать|пдф|pdf|раздат|учител|педагог|репетитор/.test(text)
         && /онлайн|тренажер|интерактив|самостоятельн|без подсказ/.test(text)) return '';
     if (wantsPercent(text) && !/огэ|егэ|впр/.test(text) && /распечат|для печати|пдф|pdf/.test(text)

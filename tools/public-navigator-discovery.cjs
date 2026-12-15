@@ -34,7 +34,7 @@ function checkDiscovery(api) {
     '/trainers/percent-proportion-word-problems-6.html'];
   const questions = ['проценты','проценты 6 класс','покажите последние тренажёры по теме проценты',
     'ПРОЦЕНТЫ!','Нужен бесплатный тренажер по процентам','мне нужны проценты','задачи 6 класса на проценты',
-    'упражнения 8 класс на проценты','ищу занятия на проценты','процнты'];
+    'упражнения 6 класс на проценты','ищу занятия на проценты','процнты'];
   for (const path of paths) for (const q of questions) {
     const res = turn(q, path);
     check(res.curated && res.kind === 'percentages', 'use current browser catalogue for ' + q + ' on ' + path);
@@ -43,7 +43,34 @@ function checkDiscovery(api) {
     check(res.actions?.length === 3, 'three quick choices for ' + q);
     journeys++;
   }
+  for (const path of paths) for (const grade of [7,8,9,10,11]) {
+    const q = 'упражнения ' + grade + ' класс на проценты';
+    const reply = turn(q, path);
+    const pathsForOlder = ['percent-change','catalog-trainers-oge-basics-percentages-percent-final-checkpoint','percent-words'];
+    check(JSON.stringify(reply.links.map(row => row.url)) === JSON.stringify(pathsForOlder.map(id=>lessons.get(id))), q);
+    check(reply.dialog.percentTopic && reply.actions.length===3 && reply.curated && reply.kind==='percentages',q);
+    journeys++;
+  }
   const expected = {
+    'geometry-grade7':['геометрия 7 класс','7 класс геометрия'],
+    'geometry-first':['с чего начать геометрию'],
+    'atlas-area-triangle':['площадь треугольника'],
+    'atlas-right-triangle':['прямоугольный треугольник'],
+    'vieta':['теорема Виета'],
+    'catalog-geometry-course-trainers-ch2-p1-t2-overlay-sas':['первый признак равенства треугольников'],
+    'catalog-geometry-course-trainers-ch2-p3-t1-overlay-asa':['второй признак равенства треугольников'],
+    'catalog-geometry-course-trainers-ch2-p4-t1-overlay-sss':['третий признак равенства треугольников'],
+    'atlas-parallelogram':['параллелограмм 8 класс'],
+    'atlas-trapezoid':['средняя линия трапеции'],
+    'atlas-area-trapezoid':['площадь трапеции'],
+    'atlas-area-parallelogram':['площадь параллелограмма'],
+    'equation-brackets':['уравнения со скобками 7 класс'],
+    'equation-fractions':['уравнения с дробями'],
+    'equation-rational':['уравнения с переменной в знаменателе'],
+    'equation-both':['уравнения с неизвестным с двух сторон'],
+    'equation-identity':['сколько корней у уравнения'],
+    'equation-quadratic':['хочу решать квадратные уравнения'],
+    'catalog-school-makarychev8-topics-koren-iz-kvadrata':['корень из квадрата'],
     'percent-intro': ['Что такое 1%?', 'просто проценты','проценты с шоколадкой', 'Проценты → А есть попроще?', 'Проценты → 6 класс'],
     'percent-guided': ['Проценты и пропорции','проценты по шагам','проценты → через пропорцию'],
     'percent-words': ['Составить пропорцию по задаче на проценты','как составить пропорцию','Текстовые задачи на проценты'],
@@ -71,7 +98,7 @@ function checkDiscovery(api) {
     'motion-river':['Задачи на движение по реке'], motion:['Задачи на движение 6 класс'],
     'decimal-place':['Разряды чисел'], units:['Километры и метры'],
     discriminant:['Дискриминант','8 класс дискриминант'],
-    'like-terms':['Приведение подобных слагаемых'], 'fraction-domain':['Сокращение алгебраических дробей'],
+    'like-terms':['Приведение подобных слагаемых'], 'fraction-domain':['Сокращение алгебраических дробей','Сокращение дробей 8 класс','рациональные дроби 8 класс'],
     'square-roots':['Квадратные корни, 8 класс'], squares:['Пифагор 8 класс','таблица квадратов'],
     'linear-lab':['Линейные уравнения'], 'linear-systems':['Система уравнений'],
     'linear-inequality':['Линейные неравенства'], 'quadratic-inequality':['квадратные неравенства'],
@@ -103,7 +130,7 @@ function checkDiscovery(api) {
   const pinned = ['percent-route','percent-oge','ratios-vilenkin','like-terms-train','geometry-first','transversal','sections','parameters-18'];
   for (const id of new Set(Object.keys(expected).concat(pinned))) {
     const entry = api.catalogue.find(row => row.id === id);
-    if (entry && entry.title.length >= 20 && !['contact','cabinet','percentages','sheet-percent'].includes(id)) first(entry.title, id);
+    if (entry && entry.title.length >= 20 && !['contact','cabinet','percentages'].includes(id)) first(entry.title, id);
   }
   console.log('Navigator discovery OK, ' + journeys + ' journeys, ' + checks + ' assertions.');
 }

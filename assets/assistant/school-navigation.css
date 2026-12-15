@@ -124,9 +124,6 @@
   }
   [data-mx-school="courses"] main > h1 {margin:26px 0 8px}
   [data-mx-school="courses"] main {padding-top:16px}
-  [data-mx-school="courses"] main > nav {align-items:center;gap:8px 20px;border-bottom:1px solid var(--mx-edge);padding-bottom:12px}
-  [data-mx-school="courses"] main > nav a {color:var(--mx-deep);font:16px/1.5 var(--mx-ui)}
-  [data-mx-school="courses"] main > nav a:first-child {color:var(--mx-ink);font:700 22px var(--mx-display);text-decoration:none}
   [data-mx-school="courses"] main > .grid {grid-template-columns:repeat(auto-fit,minmax(min(298px,100%),1fr))}
   [data-mx-school="courses"] main > .grid h2 {font:700 24px/1.2 var(--mx-display)}
   [data-mx-school="courses"] main > .grid h2 a {color:var(--mx-ink);text-decoration:none}
@@ -222,7 +219,37 @@
     .math-home .mathexam-mission .mission-principles li {font-size:15px}
     .math-home .picker-sample {padding:20px}
   }
+  [data-mx-school] .mx-menu-toggle {display:none}
+  [data-mx-school] .site-header .site-nav {margin-block:0}
+  [data-mx-school="courses"] .site-header {background:#fff}
+  [data-mx-school="courses"] .site-header .site-nav a {font-weight:500}
+  [data-mx-school="courses"] main > .eyebrow {margin:14px 0}
+  [data-mx-school="catalog"] .search-box #search:focus {outline:none}
+  [data-mx-school="catalog"] .search-box:focus-within {outline:2px solid var(--mx-accent);outline-offset:3px}
+  [data-mx-school="teacher"] .hero-inner .mx-find {padding:15px;border-radius:12px;background:var(--mx-paper);color:var(--mx-ink)}
+  [data-mx-school="teacher"] .hero-inner .mx-find p {font:16px/1.45 var(--mx-ui);color:var(--mx-ink);max-width:none}
   @media(max-width:760px) {
+    [data-mx-school] .site-header .container:has(.mx-menu-toggle) {
+      display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;min-height:0;padding-block:8px;gap:4px;
+    }
+    [data-mx-school] .site-header .mx-menu-toggle {
+      display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
+      padding:4px 11px;color:var(--mx-deep);background:white;border:1px solid var(--mx-edge);
+      border-radius:9px;font:600 15px/1 var(--mx-ui);cursor:pointer;
+    }
+    [data-mx-school] .mx-menu-toggle::after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+    [data-mx-school] .mx-menu-toggle[aria-expanded="true"]::after {transform:translateY(2px) rotate(225deg)}
+    [data-mx-school] .site-header .mx-menu-toggle + .site-nav {
+      display:grid;width:100%;margin:4px 0 0;grid-template-columns:repeat(2,minmax(0,1fr));
+      overflow:visible;white-space:normal;border-top:1px solid var(--mx-edge);padding:4px 0;
+    }
+    [data-mx-school] .site-header .mx-menu-toggle[aria-expanded="false"] + .site-nav {display:none}
+    [data-mx-school] .site-header .mx-menu-toggle + .site-nav a {display:flex;align-items:center;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+    [data-mx-school] .mx-picks > .mx-route,[data-mx-school] .mx-match > .mx-route {scroll-margin-bottom:76px}
+    [data-mx-school] .mx-find .mx-input::placeholder {font-size:15px}
+    [data-mx-school] .mx-find .mx-input {font-size:16px}
+    [data-mx-school="catalog"] #search {scroll-margin-top:12px}
+    [data-mx-school="catalog"][data-mx-matches] .mx-picks {margin-bottom:74px}
     [data-mx-school] .site-header .site-nav {column-gap:14px;row-gap:0}
     [data-mx-school] .site-header .site-nav a {padding:6px 0;font-size:14px}
     .math-home[data-mx-school="home"] > .mathexam-mission {padding:10px 0}
@@ -261,5 +288,6 @@
   }
 }
 @media print {
+  .mx-menu-toggle {display:none!important}
   .mx-find,.mx-grade,.mx-picks,.mx-sixths,.mx-recommend {display:none!important}
 }
