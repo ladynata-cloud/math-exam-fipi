@@ -28,6 +28,11 @@ function checkDiscovery(api) {
     check(expected && r.links[0]?.url === expected, text + ' should start with ' + id + ', got ' + r.links[0]?.url);
     journeys++;
   };
+  for (const row of api.catalogue.filter(row=>row.id.startsWith('web-'))) first(row.title,row.id);
+  for (const text of ['как отправить файл учителю','отправить ученику файл с домашним заданием','передать файл с результатами ученика в нейросеть']) {
+    const found = turn(text);
+    check(!found.links.some(link=>link.url.startsWith('/pedagogam/deepseek/')),text);
+  }
   const paths = ['/', '/trainers/', '/foundations/', '/geometry-course/', '/ege-baza/', '/ege-profil/',
     '/oge/', '/school/peterson6/', '/trainers/oge-course/'];
   const goal = ['/trainers/prosto-procenty-6.html','/learning/grade6-percent-proportions/index.html',
@@ -142,9 +147,9 @@ function checkDiscovery(api) {
     'sheet-linear':['подготовить урок по линейным уравнениям'],
     'sheet-triangles':['план урока о треугольниках 7 класс'],
     'linear-lab':['подготовиться к уроку по линейным уравнениям'],
-    'web-save':['как сохранить HTML от DeepSeek','как открыть HTML в браузере','как запустить файл хтмл'],
-    'web-source':['как передать код в DeepSeek','как прикрепить HTML к запросу','как загрузить файл в дипсик','TXT вместо HTML'],
-    'web-share':['как передать ученику готовый тренажёр','отправить ученикам тренажер','как дать ребёнку мой тренажер','как поделиться HTML с учениками'],
+    'web-save':['как сохранить файл с тренажёром','как сохранить HTML от DeepSeek','как открыть HTML в браузере','как запустить файл хтмл'],
+    'web-source':['как передать файл в нейросеть','как передать нейросети код','как передать код в DeepSeek','как прикрепить HTML к запросу','как загрузить файл в дипсик','TXT вместо HTML'],
+    'web-share':['как отправить файл ученику','как передать ученику готовый тренажёр','отправить ученикам тренажер','как дать ребёнку мой тренажер','как поделиться HTML с учениками'],
     'web-check':['как проверить тренажёр перед уроком'],
     'web-example':['Мастерская подсказок'],
     'web-method':['методика','что такое педагогический вебкодинг'],

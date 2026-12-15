@@ -174,9 +174,16 @@ async function verifyAuthorPaths(browser,origin,out){
       await page.reload();
       assert.equal(await one('#path-b').getAttribute('href'),'#b2');
       assert.deepEqual(await state(),['b1']);
+      await compare('b2');
       const prompt=await one('#p-b2').inputValue();
       assert.ok(prompt.includes('9,95')&&prompt.includes('12,44'));
       assert.ok(fs.readFileSync('pedagogam/deepseek/prompts.txt','utf8').includes(prompt));
+      for(const id of ['b3','b4']) {
+        const edit=await one('#p-'+id).inputValue();
+        assert.match(edit,/округлен/);
+        assert.ok(edit.includes('9,95')&&edit.includes('9,94'));
+        assert.ok(fs.readFileSync('pedagogam/deepseek/prompts.txt','utf8').includes(edit));
+      }
       for(const id of ['b2','b3','b4','c1'])await check(id);
       await page.waitForURL(origin+route+'#c2');
       assert.equal(await one('#from-b').isVisible(),true);
