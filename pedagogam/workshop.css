@@ -154,3 +154,30 @@
   .author-school h1 {overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce) {html:has(.author-school) {scroll-behavior:auto}}
+
+/* Walk through either set of four lessons, then check and share. */
+.author-school #choose-path,.author-school .lesson,.author-school #finish {scroll-margin-top:16px}
+.author-school .lesson [hidden] {display:none!important}
+.author-school .lesson-finished .num {background:#00685b;color:white}
+.author-school .lesson-finished .num::after {content:" ✓"}
+.author-school .action-note {flex-basis:100%;font-size:16px;color:#175846;line-height:1.4}
+.author-school .action-note:empty {display:none}
+.author-school .lesson-actions {margin-top:16px;padding:14px 0 2px;border-top:1px solid var(--work-edge)}
+.author-school [data-path-note] {color:#345556;font-size:16px;font-weight:650;margin:0 0 10px}
+.author-school .lesson-actions nav {display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.author-school .lesson-actions a {display:inline-flex;align-items:center;min-height:44px;font-weight:650;line-height:1.35}
+.author-school .lesson-actions .next-step {border-radius:10px;background:#00675b;color:white;text-decoration:none;padding:10px 14px}
+.author-school .lesson-actions .next-step:hover {background:#004639;text-decoration:underline}
+.author-school .lesson .source-text {background:#e6f2ec;color:#005748;border:1px solid #b5cec7;padding:9px 12px;min-height:44px}
+.author-school .try-it {padding:14px 16px;margin:18px 0 10px;background:#f2f6ee;border-radius:12px;border-left:4px solid #247666}
+.author-school .try-it h3,.author-school .try-it p {margin:0 0 10px}
+.author-school #student-message {white-space:pre-line;border:1px solid #cedfd8;background:white;border-radius:8px;padding:12px;user-select:all}
+.author-school .whole {border:0;margin-top:12px;background:#eef5ef;padding:12px;border-radius:12px}
+.author-school .whole summary {font-weight:650;cursor:pointer;line-height:1.4}
+.author-school .author-start b {font-size:1rem;line-height:1.3}
+.author-school .author-start [id^="count-"] {line-height:1.35}
+.author-school [id^="path-"] {align-self:stretch}
+@media (max-width:480px) {
+  .author-school .lesson-actions .next-step {display:flex;justify-content:space-between;width:100%}
+  .author-school .try-it {padding:12px}
+}
