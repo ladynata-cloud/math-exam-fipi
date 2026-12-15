@@ -3436,10 +3436,10 @@
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "foundations/fraction-studio.html": {
-      "beforeSha256": "2e14e42c282298924ee6bc90eff4d27eb24eb123a124efd0acd5e207e44ed937",
-      "afterSha256": "0e598eff19dba1e05f53eceb929474b01e2f32ed5bb749e8d7acfc031b2b3a6b",
+      "beforeSha256": "fc487ada42413d338c102fdff801c3ac3e31ea1e720b1012f0962e2a8f4ecf02",
+      "afterSha256": "ac0133c6e954280c756d36beebb7f5032cf455607c4a5cb91a7a3fbded52970f",
       "placement": "before-head-close",
-      "sourceSha": "641df3bc2a1f507a4ac673e1ea6c3d8dae6e74c7"
+      "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
     },
     "school/nelin/index.html": {
       "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
@@ -8746,7 +8746,7 @@
     },
     {
       "previousSourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4",
-      "sourceBaseSha": "641df3bc2a1f507a4ac673e1ea6c3d8dae6e74c7",
+      "sourceBaseSha": "20f427594e805b6cce1328ff50869eb9a88fbeef",
       "task": "docs/tasks/FRACTION_RIBBON_RETURN_20261215.md",
       "changedPaths": [
         "foundations/fraction-studio.html"
