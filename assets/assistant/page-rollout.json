@@ -3436,10 +3436,10 @@
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "foundations/fraction-studio.html": {
-      "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
-      "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
+      "beforeSha256": "fc487ada42413d338c102fdff801c3ac3e31ea1e720b1012f0962e2a8f4ecf02",
+      "afterSha256": "ac0133c6e954280c756d36beebb7f5032cf455607c4a5cb91a7a3fbded52970f",
       "placement": "before-head-close",
-      "sourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4"
+      "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
     },
     "school/nelin/index.html": {
       "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
@@ -8743,6 +8743,22 @@
         "stereo-course/merzlyak-10-base/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4",
+      "sourceBaseSha": "20f427594e805b6cce1328ff50869eb9a88fbeef",
+      "task": "docs/tasks/FRACTION_RIBBON_RETURN_20261215.md",
+      "changedPaths": [
+        "foundations/fraction-studio.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
+        "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
+        "placement": "before-head-close",
+        "sourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4"
+      },
+      "reason": "Reviewed ribbon challenge, return and transfer in the fraction studio.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
