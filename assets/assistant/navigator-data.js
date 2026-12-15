@@ -508,10 +508,12 @@
   // Work on normalized Russian text (№ is already 'номер'). Keep exercise
   // numbers and edition years separate from a labelled part of a book.
   function textbookPart(text) {
-    var after = /(?:^|[^а-яa-z0-9])(?:част[ьи]|ч\.?)\s*(?:номер\s*)?([12]|ii?|перв[а-я]*|втор[а-я]*)(?=$|[^а-яa-z0-9])/.exec(text);
-    var before = after || /(?:^|[^а-яa-z0-9])([12](?:-?я)?|ii?|перв[а-я]*|втор[а-я]*)\s*(?:част[ьи]|ч\.?)(?=$|[^а-яa-z0-9])/.exec(text);
-    if (!before) return null;
-    return /^(?:2|ii|втор)/.test(before[1]) ? 2 : 1;
+    // «2-я часть № 1» and «№ 1 часть 2» have the same part.
+    var before = /(?:^|[^а-яa-z0-9])([12](?:-?я)?|ii?|перв[а-я]*|втор[а-я]*)\s*(?:част[ьи]|ч\.?)(?=$|[^а-яa-z0-9])/.exec(text);
+    if (before && /(?:номер|задани[ея]|упражнени[ея]|упр\.?)\s*$/.test(text.slice(0,before.index))) before=null;
+    var part = before || /(?:^|[^а-яa-z0-9])(?:част[ьи]|ч\.?)\s*(?:номер\s*)?([12]|ii?|перв[а-я]*|втор[а-я]*)(?=$|[^а-яa-z0-9])/.exec(text);
+    if (!part) return null;
+    return /^(?:2|ii|втор)/.test(part[1]) ? 2 : 1;
   }
   function pathContext(pathname) {
     if (typeof pathname !== 'string' || pathname.length > 500 || !/^\/[a-z0-9_./-]*$/i.test(pathname)) return '';

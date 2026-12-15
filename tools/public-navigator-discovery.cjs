@@ -36,6 +36,15 @@ function checkDiscovery(api) {
     check(expected && r.links[0]?.url === expected, text + ' should start with ' + id + ', got ' + r.links[0]?.url);
     journeys++;
   };
+  for (const grade of [5,6]) for (const part of [1,2]) {
+    const id=part===2?'edition-v'+grade+'-year':grade===5?'vilenkin5-part1':'vilenkin6-textbook';
+    const exercise='№ '+(3-part);
+    for(const label of [part+'-я часть',part+' часть',part===2?'вторая часть':'первая часть',
+                      part===2?'II часть':'I часть','ч. '+part,'часть № '+part]){
+      first('Виленкин '+grade+' '+label+' '+exercise,id);
+      first('Виленкин '+grade+' '+exercise+' '+label,id);
+    }
+  }
   for (const row of api.catalogue.filter(row=>row.id.startsWith('web-'))) first(row.title,row.id);
   for (const text of ['как отправить файл учителю','отправить ученику файл с домашним заданием','передать файл с результатами ученика в нейросеть']) {
     const found = turn(text);
