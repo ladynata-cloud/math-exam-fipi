@@ -284,7 +284,7 @@ function createApp(root,options){
   dialog.append(close,title,el('p',topicQuestions[lesson.id]||lesson.statement.text),model,el('p',lesson.statement.goal),el('p',lesson.visualization.caption),sourceNode(lesson));
   const nestedHelp=el('div');mountHelp(lesson.help,nestedHelp,()=>({setView:selectTheoryView}));dialog.append(nestedHelp);
   const steps=el('div');for(const step of lesson.steps){const d=el('details');d.append(el('summary',step.title),el('p',stepQuestion(lesson,step,lesson.steps.indexOf(step))),el('p',step.explanation));justifications(step,d);d.addEventListener('toggle',()=>{if(d.isConnected&&d.open)selectTheoryView(step.view||'neutral');});steps.append(d);}dialog.append(steps);root.append(dialog);
-  dialogViewer=sceneViewer.mount(model,lesson.visualization.model,{lessonId:lesson.id,savedCamera:backState?.camera});
+  dialogViewer=sceneViewer.mount(model,taskModel(lesson),{lessonId:lesson.id,savedCamera:backState?.camera||openingCamera(lesson)});
   if(backState){
    const details=[...dialog.querySelectorAll('details')],pendingToggles=new Set((backState.opened||[]).map(index=>details[index]).filter(Boolean));
    const restoreSelected=()=>{if(dialog!==shownDialog)return;restoring=false;selectTheoryView(backState.view||'neutral');};
@@ -410,7 +410,7 @@ function createApp(root,options){
   next.addEventListener('click',revealStep);
   function personalHint(){if(locked)return;if(state.revealed<lesson.steps.length)revealStep();if(locked)return;help.open=true;steps.lastElementChild?.scrollIntoView?.({block:'start'});}
   hintButton?.addEventListener('click',personalHint);hintOffer?.addEventListener('click',personalHint);
-  side.append(help);layout.append(main,side);view.append(layout);viewer=sceneViewer.mount(model,taskModel(lesson),{lessonId:lesson.id,savedCamera:state.camera,onChange:camera=>{state.camera=camera;save();}});if(cached&&cached.base!==expected)freeze();
+  side.append(help);layout.append(main,side);view.append(layout);viewer=sceneViewer.mount(model,taskModel(lesson),{lessonId:lesson.id,savedCamera:state.camera||openingCamera(lesson),onChange:camera=>{state.camera=camera;save();}});if(cached&&cached.base!==expected)freeze();
   if(!options.boardSession){
    // Move only the neutral drawing's reading notes behind the model action. Controls
    // and the selected authored view stay next to the drawing; no help is implied.
@@ -636,6 +636,8 @@ function createApp(root,options){
 function readingText(text){
  return text.replace(/([А-Яа-яЁё])(?=[A-Zα-ω0-9√])/gu,'$1 ')
   .replace(/(\d)см/g,'$1 см')
+  .replace(/S_([A-Z]{3})/g,'S($1)')
+  .replace(/([PSd])_(бок|полн|сеч|осн|пр|м|б)/g,'$1$2')
   .replace(/рис\.(?=\d)/g,'рис. ')
   .replace(/,(?=[A-Za-zА-Яа-яΑ-Ωα-ω∠])/g,', ');
 }
@@ -789,7 +791,27 @@ const numberHints={
 
 // Presentation only. Keep reviewed records, step IDs, the room's set of view
 // names and original point coordinates. The viewer projects each corner in 3D.
+// Illustrative figures are shared by the paragraph overviews and their
+// self-checks. Only the views containing the relevant construction are marked.
+const topicAngles={
+ '09':{normal:[['M','O','A']],two:[['M','O','A'],['M','O','B']],parallel:[['M','O','A']],mirror:[['M','O','A']]},
+ '10':{'*':[['M','O','A']],compare:[['M','O','B']]},
+ '11':{'*':[['A','B','C']],inplane:[['B','C','E']],all:[['B','C','E'],['A','C','D']]},
+ '12':{'*':[['M','O','A']]},
+ '14':{linear:[['A','O','B'],['A','O','L'],['B','O','R']],vertical:[['A','O','B'],['A','O','L']]},
+ '15':{projected:[['B','B1','D']],height:[['B','B1','D'],['B','D','A'],['B1','D','C']]},
+ '16':{height:[['A1','A','B']],side:[['A1','A','B']]},
+ '17':{base:[['A','B','C']],height:[['B','A','A1']],dimensions:[['D','A','B'],['B','A','A1']],pythagoras:[['A','B','C'],['A','C','C1']]},
+ '18':{height:[['S','O','M']],right:[['S','O','M'],['S','M','B']],apothem:[['S','M','B']],side:[['S','M','B']]},
+ '19':{height:[['O1','O','M'],['O','O1','M1']],apothem:[['M1','M','B'],['M','M1','B1']]}
+};
 const rightAngles={
+ 'merz-question-10-05':{distance:[['E','A','B'],['A','E','F']]},
+ 'merz-question-10-06':{distance:[['A1','A','B'],['A','A1','B1']]},
+ 'merz-question-10-07':{distance:[['A','O','O1'],['O','O1','C']]},
+ 'merz-question-10-08':{distance:[['A','O','O1'],['O','O1','C']]},
+ 'merz-question-16-09':{diagonal:[['A','C','C1']]},
+
  'research-skew-lines-001':{lines:[['A','O','B']],perp:[['A','O','B'],['H','O','B']],plane:[['A','O','B'],['H','O','B']]},
  'ex-02-019':{'*':[['M','H','D']]},
  'ex-06-034':{triangle:[['B','O','M']]},
@@ -979,14 +1001,22 @@ function stepQuestion(lesson,step,index){
  ][index]||prompt;
  if(title==='Подготовка чертежа')return 'Укажи исходные точки и рёбра. Какие отрезки окажутся за гранями при выбранном направлении взгляда?';
  if(title==='Проверка изображения')return 'Поверни модель. Какие линии должны стать невидимыми? Какие связи между точками обязаны сохраниться?';
- if(/Ортогональная проекция отрезка соединяет/.test(proof))return 'Отметь проекции обоих концов отрезка. Какой конец уже лежит в нужной плоскости или нужно опустить оба перпендикуляра?';
+ if(/Ортогональная проекция отрезка соединяет/.test(proof))return 'Проверь, лежит ли один из концов отрезка в нужной плоскости. Куда попадёт каждый конец при проецировании?';
  if(/теорема о трёх перпендикулярах/i.test(proof))return 'Назови наклонную, её проекцию и прямую в плоскости. Для какой пары уже доказан прямой угол и к какой паре его нужно перенести?';
- if(/Теорема Пифагора/.test(proof)){
+ if(/Теорема Пифагора/.test(proof)&&/²|√/.test(explanation)){
+  if(/проекц.*равноудал|равные наклонные/i.test(explanation))return 'Сравни прямоугольные треугольники с общей высотой и равными наклонными. Что можно сказать об их вторых катетах?';
   const segment=explanation.match(/^([A-Z][₀-₉]?[A-Z][₀-₉]?)²?\s*=/u)?.[1];
   if(segment)return 'Укажи прямой угол в нужном треугольнике. '+segment+' — катет или гипотенуза? Какие квадраты длин надо сложить или вычесть?';
-  return 'Отметь прямой угол. Какие стороны служат катетами, а квадрат какой стороны равен сумме их квадратов?';
+  const triangle=explanation.match(/(?:В прямоугольном |треугольник |[Вв] )([A-Z][₀-₉]?[A-Z][₀-₉]?[A-Z][₀-₉]?)(?:[: ,.]|$)/u)?.[1];
+  if(triangle)return 'Какая вершина треугольника '+triangle+' соответствует прямому углу? Запиши, как связаны квадраты трёх сторон.';
+  if(/вычти квадраты|исключи общую высоту/i.test(title))return 'Запиши два равенства по теореме Пифагора. Какая общая величина исчезнет при вычитании?';
+  return 'Отметь прямой угол. Назови катеты и гипотенузу, затем вырази квадрат нужной длины через два других квадрата.';
  }
- if(/средняя линия треугольника/i.test(proof))return 'Найди две середины сторон одного треугольника. Как соединяющий их отрезок связан с третьей стороной по направлению и длине?';
+ if(/средняя линия треугольника/i.test(proof)&&/средн|середин|∥/.test(explanation)&&lesson.id!=='merz-ex-14-006'){
+  if(title==='Проверь параллельность плоскости')return 'Какие две пересекающиеся прямые в секущей плоскости параллельны прямым второй плоскости?';
+  if(/через|проводи|провед|так как|— середина/i.test(explanation))return 'Найди середину стороны треугольника. Что даст прямая через неё, параллельная другой стороне?';
+  return 'Какие две стороны треугольника делятся пополам? Сравни среднюю линию с третьей стороной по направлению и длине.';
+ }
  if(/Теорема о площади ортогональной проекции/.test(proof)){
   if(/угол|косинус/i.test(title))return 'Какая из площадей относится к проекции? Раздели её на исходную площадь и проверь, может ли полученное число быть косинусом угла.';
   if(/вырази S|исходную площадь/i.test(title))return 'Выдели площадь проекции. Как вернуть исходную площадь, если при проецировании она умножилась на косинус угла?';
@@ -1001,6 +1031,7 @@ function stepQuestion(lesson,step,index){
  if(/теорема Пифагора|примени Пифагора/i.test(title))return 'Покажи прямой угол и гипотенузу. Как выразить квадрат неизвестной стороны через квадраты двух других?';
  if(/^ex-18-/.test(lesson.id)){
   if(/^Высота$/.test(title)&&/центр основания/.test(explanation))return 'В какую точку основания проектируется вершина правильной пирамиды? Соедини эти две точки.';
+  if(/Sбок=Sосн/.test(explanation))return 'Спроецируй боковые грани на основание. Через какой общий угол можно связать сумму их площадей с площадью основания?';
   if(/Sбок=/.test(explanation)&&/площадь|поверхность|формула/i.test(title))return 'Разбей боковую поверхность на треугольники. У какой высоты одинаковая длина во всех этих гранях? Какие отрезки дают периметр?';
  }
  if(/^ex-19-/.test(lesson.id)&&title==='Апофема')return /Sбок|280/.test(explanation)
@@ -1084,8 +1115,14 @@ const guidedQuestions={
  'merz-ex-20-089':['Какая прямая общая у двух граней, перпендикулярных основанию? Что следует для этой прямой?','Найди AC по AB и BC. В каких двух гранях AD служит высотой?','Докажи, что BC перпендикулярна плоскости ACD. Как найти высоту грани BCD к стороне BC?','Какие три площади нужно сложить, чтобы получить только боковую поверхность?']
 };
 const displayTitle=lesson=>lesson.id==='merz-ex-20-025'?'20.25. Сечение куба через три точки':lesson.title;
+// On the common default projection AC and CD almost coincide. Use the
+// opposite azimuth only on first entry. Saved personal and room views win.
+function openingCamera(lesson){
+ if(lesson.id==='merz-theory-11'||lesson.id==='merz-question-11-01')return {yaw:.7,pitch:.6};
+}
 function taskModel(lesson){
- const model=lesson.visualization.model,marks=rightAngles[lesson.id];
+ const topic=lesson.id.match(/^merz-(?:theory-(\d+)|question-(\d+)-\d+)$/);
+ const model=lesson.visualization.model,marks=rightAngles[lesson.id]||topicAngles[topic?.[1]||topic?.[2]];
  if(!marks&&lesson.id!=='merz-ex-20-025'&&lesson.id!=='ex-03-032')return model;
  const views={...model.views},result={...model,views};
  // Only changes to edges or visible segments require explicit replacement
@@ -1093,6 +1130,10 @@ function taskModel(lesson){
  const triangularFaces=[['A','B','C'],['A1','B1','C1'],['A','B','B1','A1'],['B','C','C1','B1'],['C','A','A1','C1']];
  const prismFaces=[['A','B','C','D'],['A1','B1','C1','D1'],['A','B','B1','A1'],['B','C','C1','B1'],['C','D','D1','C1'],['D','A','A1','D1']];
  function hideUntilUsed(...names){result.labelNames=model.labelNames.filter(name=>!names.includes(name));}
+ if(lesson.id==='merz-question-17-01')result.labelNames=[...model.labelNames,'B1','D1'];
+ if(topic&&marks===topicAngles['19']){
+  views.height={...views.height,segments:[...views.height.segments,['O','M'],['O1','M1']]};
+ }
  if(lesson.id==='research-skew-lines-001'){
   result.labelNames=views.neutral.points;
   views.neutral={...views.neutral,segments:views.lines.segments,label:'Диагонали AC₁ и A₁B'};
