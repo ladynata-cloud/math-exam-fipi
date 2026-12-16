@@ -198,6 +198,9 @@
     ['stereo', 'Атанасян: геометрия 10–11 классов', '/stereo-course/', 'Геометрия', ['атанасян', 'стереометрия', 'пространство']],
     ['merzlyak', 'Мерзляк: геометрия 7–9 классов', '/geometry-merzlyak/', 'Геометрия', ['мерзляк']],
     ['merzlyak10', 'Мерзляк: геометрия 10 класса, базовый уровень', '/stereo-course/merzlyak-10-base/', 'Геометрия', ['мерзляк 10', 'стереометрия', 'базовый уровень']],
+    ['merzlyak-10-advanced', 'Мерзляк · геометрия 10 класса, углублённый уровень', '/stereo-course/merzlyak-10-advanced/', 'Геометрия', ['мерзляк 10 углублённый', 'геометрия 10 класс углублённый']],
+    ['merzlyak-11-base', 'Мерзляк · геометрия 11 класса, базовый уровень', '/stereo-course/merzlyak-11-base/', 'Геометрия', ['мерзляк 11 базовый', 'геометрия 11 класс базовый']],
+    ['merzlyak-11-advanced', 'Мерзляк · геометрия 11 класса, углублённый уровень', '/stereo-course/merzlyak-11-advanced/', 'Геометрия', ['мерзляк 11 углублённый', 'геометрия 11 класс углублённый']],
     ['pogorelov-upper', 'Погорелов 10–11 · геометрия по параграфам', '/stereo-course/pogorelov-10-11/', 'Учебники', ['погорелов 10', 'погорелов 11', 'стереометрия погорелов']],
     ['pogorelov', 'Погорелов: геометрия 7–9 классов', '/geometry-pogorelov/', 'Геометрия', ['погорелов']],
     ['board', 'Тренажёр и цифровая доска', '/trainers/trainer-board.html', 'Инструменты', ['доска', 'инструменты урока']],
@@ -1631,11 +1634,18 @@
     if (upperPogorelov) return done(result('textbook', 'Выберите параграф и номер из учебника Погорелова для 10–11 классов.', ['pogorelov-upper'], state));
     if (/погорелов/.test(text)) return done(result('textbook', 'Откройте курс Погорелова и выберите тему или раздел по учебнику.', ['pogorelov'], state));
     if (/мерзляк/.test(text)) {
-      if (/алгебр/.test(text) || grade !== null && ![7, 8, 9, 10].includes(grade)) return done(result('textbook', 'Для этого класса или предмета выберите материал в каталоге. Здесь не заявлен подходящий отдельный курс Мерзляка.', ['courses', 'school'], state));
-      if (grade === 10) return done(result('textbook', 'Для Мерзляка 10 класса откройте курс геометрии базового уровня: там есть теория, выбранные задачи и пространственные модели.', ['merzlyak10'], state));
+      if (/алгебр/.test(text) || grade !== null && ![7, 8, 9, 10, 11].includes(grade)) return done(result('textbook', 'Выберите класс и предмет в каталоге учебников.', ['school', 'courses'], state));
+      if (grade === 10 || grade === 11) {
+        var basicMerz = grade === 10 ? 'merzlyak10' : 'merzlyak-11-base';
+        var deepMerz = 'merzlyak-' + grade + '-advanced';
+        if (/углубл|поляков/.test(text)) return done(result('textbook', 'В углублённом курсе выберите параграф или введите номер упражнения с точкой.', [deepMerz], state));
+        if (/базов|полонск|якир/.test(text)) return done(result('textbook', 'Откройте базовый курс геометрии и найдите упражнение по номеру.', [basicMerz], state));
+        return done(result('clarify', 'Какой уровень геометрии за ' + grade + ' класс нужен?', [basicMerz, deepMerz], state,
+          [choice('Мерзляк ' + grade + ' класс базовый'), choice('Мерзляк ' + grade + ' класс углублённый')]));
+      }
       if (grade !== null) return done(result('textbook', 'Для Мерзляка 7–9 классов откройте курс геометрии и выберите нужную тему.', ['merzlyak'], state));
-      return done(result('clarify', 'Какой курс геометрии по Мерзляку нужен: 7–9 классы или 10 класс, базовый уровень?', ['merzlyak', 'merzlyak10'], state,
-        [choice('Мерзляк 7–9'), choice('Мерзляк 10 класс')]));
+      return done(result('clarify', 'Какой класс геометрии по Мерзляку нужен?', ['merzlyak', 'merzlyak10', 'merzlyak-11-base'], state,
+        [choice('Мерзляк 7–9'), choice('Мерзляк 10 класс'), choice('Мерзляк 11 класс')]));
     }
     if (/виленкин/.test(text)) {
       if (grade === 5) return done(result('textbook', 'Выберите тему курса Виленкина для 5 класса или откройте первую часть учебника.', textbookPart(text)===1 ? ['vilenkin5-part1', 'vilenkin5'] : ['vilenkin5', 'vilenkin5-part1'], state));
