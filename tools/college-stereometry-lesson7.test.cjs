@@ -230,6 +230,8 @@ test('public page and download package are anonymous and contain only student fi
   }
   const offline = files.get('Trainer.html').toString('utf8');
   assert.doesNotMatch(offline, /<script\b[^>]*\bsrc\s*=/i, 'offline lesson has no remote script dependency');
+  assert.doesNotMatch(offline, /(?:href|src)=["'](?:https?:|\/|\.\.)/i, 'all links in the downloaded lesson work locally');
+  assert.equal((offline.match(/href="\.\/Homework\.pdf"/g) || []).length, 3);
   const offlineRuntime = [...offline.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].find(match => match[2].includes('function parseMath('))[2];
   assert.equal(offlineRuntime, mainScript, 'online and offline lesson runtime agree');
   assert.match(offline, /href=["']\.\/Homework\.pdf["']/);
