@@ -57,7 +57,7 @@ const catalogue=process.argv.includes('--merzlyak8-2022')?{
 }:process.argv.includes('--muravin7')?{
   directory:'muravin7',entries:[[98,32,32]],search:'Муравин',match:'32 темы',lesson:'98-12',chart:'svg[aria-label*="График зависимости"]',storage:'math:muravin7:v1:'
 }:{
-  directory:'tyurin-statistics',entries:[[113,67,23],[114,29,10]],search:'Тюрин',match:'вероятность и статистика',lesson:'114-28',chart:'svg[aria-label*="рассеивания"]',storage:'math:tyurin-stats:v1:'
+  directory:'tyurin-statistics',entries:[[113,67,67],[114,29,29]],search:'Тюрин',match:'вероятность и статистика',lesson:'114-28',chart:'svg[aria-label*="рассеивания"]',storage:'math:tyurin-stats:v1:'
 };
 async function run(browser, origin, serverOrigin) {
   const tc=await browser.newContext(),sc=await browser.newContext({viewport:{width:360,height:780}});

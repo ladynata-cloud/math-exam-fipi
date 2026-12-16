@@ -7,6 +7,7 @@
   const course=window.MathExamTopicEdition || {
     trainerId:'tyurin-statistics',storePrefix:'math:tyurin-stats:v1:',authors:'Тюрин и др.',
     grade:book=>book===113?'7–9 классы':'10–11 классы',unit:'пункт',
+    nextId:l=>l.book+'-'+(l.point+1),
     source:(book,page)=>'https://ptlab.mccme.ru/sites/ptlab.mccme.ru/files/'+files[book]+'.pdf#page='+(page+(book===113?1:0))
   };
   const external={'prob-count':'probability','prob-distribution':'random-variables','prob-continuous':'random-variables','prob-variance':'random-variables'};
@@ -135,6 +136,7 @@
   function move(id) {if(!lessons.has(id))id=defaultId;state=load(id);save();render();}
   function figure(data) {
     if(course.figure && data.chart)return course.figure(data);
+    if(window.TyurinGuide && ['bars','pie'].includes(data.chart))return window.TyurinGuide.figure(data);
     if(data.chart==='area'){
       const [,w,h]=data.rows[0],[,a,b]=data.rows[1],scale=160/Math.max(w,h);
       return '<svg viewBox="0 0 200 195" role="img" aria-label="Прямоугольная площадка с выделенным участком. Размеры даны в таблице"><rect x="16" y="12" width="'+(w*scale)+'" height="'+(h*scale)+'" fill="#e1f1ec" stroke="#174c57" stroke-width="2"/><rect x="16" y="12" width="'+(a*scale)+'" height="'+(b*scale)+'" fill="#25827c" stroke="#174c57" stroke-width="2"/></svg>';
@@ -166,6 +168,7 @@
     $('related').href=external[l.related]?'../../ege-profil/start/index.html#lesson/'+l.related:'../../school/index.html#lesson/'+l.related;
     $('board').hidden=embedded;$('board').href='../trainer-board.html?trainer='+encodeURIComponent(embeddedPath(l.id));
     for(const id of ['related','source','back'])$(id).target=embedded?'_blank':'_self';
+    if(!embedded)window.TyurinGuide?.show(l,state);
     const w=$('work');
     if(state.stage==='learn')w.innerHTML='<section class="panel"><h2 tabindex="-1">Как это устроено</h2>'+'<p>'+escape(l.rule)+'</p><label id="model-label" for="model">Пример модели № '+(state.model+1)+'</label><input type="range" min="0" max="6" value="'+state.model+'" id="model"><div id="worked-data">'+workedData(l)+'</div>'+button('practice','Попробовать на новых данных')+'</section>';
     else if(state.stage==='done'){

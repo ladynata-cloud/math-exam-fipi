@@ -419,6 +419,7 @@
   if(!current||!item||!e.target.closest('a,button'))return;
   editionShelf.from=current[1];editionShelf.row=Array.from(main.querySelectorAll('.skill-list .skill-row')).indexOf(item);
   const action=e.target.closest('[data-cmd]');
+  editionShelf.bookButton=action?.dataset.cmd==='book-skill';
   if(!action)return;
   const m=C.books.find(b=>b.id===current[1])?.mapping?.find(entry=>entry.section===+action.dataset.value.split('/')[1]);
   editionShelf.skill=m?.skill||action.dataset.value;
@@ -431,7 +432,7 @@
    editionShelf.last=null;
   }else if(location.hash==='#book/'+editionShelf.from&&editionShelf.row>=0){
    const row=main.querySelectorAll('.skill-list .skill-row')[editionShelf.row];
-   if(row&&!row.hidden)target=row.querySelector('a,button');
+   if(row&&!row.hidden)target=(editionShelf.bookButton&&row.querySelector('[data-cmd="book-skill"]'))||row.querySelector('a,button');
   }
   if(!target)return false;
   target.focus({preventScroll:true});target.scrollIntoView({block:'center'});return true;
@@ -440,6 +441,10 @@
   var rows=b.mapping.map(function(m){
    var label=(m.paragraph?'§ '+m.paragraph+' · ':m.supplementaryChapter?'Глава '+m.supplementaryChapter+' · Для тех, кто хочет знать больше · ':'')+'Пункт '+m.section+' · с. '+m.page;
    var entry=m.externalPath?'<a class="button" href="'+esc(m.externalPath)+'">Разобрать и решить</a>':button('Разобрать и решить','book-skill',b.id+'/'+m.section);
+   if(m.relatedPractice!==undefined){
+    const earlier=m.relatedPractice?'<a class="button quiet" href="'+esc(m.relatedPractice)+'">Ещё по теме</a>':button('Ещё по теме','book-skill',b.id+'/'+m.section);
+    entry+=earlier;
+   }
    var checkpoint=m.checkpoint?'<a class="button quiet" href="'+esc(m.checkpoint.href)+'">Самопроверка · '+esc(m.checkpoint.title)+'</a>':'';
    var boardUrl=m.boardPath;
    var practice=b.id==='source-64'?'<a class="button quiet" href="merzlyak/#g8/p'+m.section+'">По шагам · § '+m.section+'</a>':'';
@@ -710,7 +715,7 @@
    else if(cmd==='book-skill'){
     var pair=val.split('/'),bookEntry=C.books.find(function(b){return b.id===pair[0]&&b.verifiedSource;});
     var mapped=bookEntry&&bookEntry.mapping.find(function(m){return m.section===Number(pair[1]);});
-    if(mapped&&!mapped.externalPath){returns=[];selectCourse(bookEntry.workshopRoute);begin(mapped.skill,'learn',{seed:mapped.seed});}
+    if(mapped&&(!mapped.externalPath||mapped.relatedPractice===null)){returns=[];selectCourse(bookEntry.workshopRoute);begin(mapped.skill,'learn',{seed:mapped.seed});}
    }
    else if(cmd==='resume-vilenkin'){var draft=savedVilenkin(val);if(draft)openVilenkin(draft);}
    else if(cmd==='mode'){if(V5Q&&C.byId[session.id]?.v5Course&&['check','review'].includes(session.mode)&&!session.correct&&val!==session.mode){session.assisted=true;saveLesson();}begin(session.id,val,{qualityResume:true});}
@@ -835,5 +840,11 @@
   begin(session.id,session.mode,{seed:number});
  },getSession:function(){return session;},canUsePersonal:canUsePersonalVilenkin,canPersistSession:function(draft){return draft===session&&personalVilenkin();},reconcilePersonal:reconcileVilenkinQuality,save:saveLesson,applyScene:function(route,draft){clearTimeout(draftTimer);session=draft;returns=[];if(draft?.mode==='practice')practiceSeeds[draft.id]=draft.seed;if(boardFrame)state=S.blank();activeCourse='vilenkin5';history.replaceState(null,'',location.pathname+location.search+route);render();}});
  render();
+ // The topic id is public. Answers, the search and the draft never enter the URL.
+ const statsReturn=/^(11[34])-([1-9]\d?)$/.exec(new URLSearchParams(location.search).get('statsReturn')||'');
+ if(statsReturn && location.hash==='#book/source-'+statsReturn[1]){
+  const link=main.querySelector('.skill-row a[href="../trainers/tyurin-statistics/index.html#lesson/'+statsReturn[0]+'"]');
+  if(link){link.focus({preventScroll:true});link.scrollIntoView({block:'center'});}
+ }
  }
 })();

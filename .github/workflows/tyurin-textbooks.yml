@@ -1,0 +1,40 @@
+name: Tyurin probability and statistics
+on:
+  pull_request:
+    paths:
+      - 'trainers/tyurin-statistics/**'
+      - 'tools/tyurin-*.cjs'
+      - 'school/verified-book-routes.js'
+      - '.github/workflows/tyurin-textbooks.yml'
+permissions:
+  contents: read
+jobs:
+  practice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Test dependencies and isolated board server
+        run: |
+          npm ci --prefix board-server --include=optional
+          npm install --prefix "$RUNNER_TEMP/tyurin" --no-save --no-package-lock --ignore-scripts playwright@1.62.1 jsdom@26.1.0
+          "$RUNNER_TEMP/tyurin/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/tyurin/node_modules" >> "$GITHUB_ENV"
+      - name: Mathematics, direct links and practice without repeats
+        run: |
+          node tools/tyurin-statistics.test.cjs
+          node tools/tyurin-condition.test.cjs
+          node tools/tyurin-probability-bridges.test.cjs
+          node tools/verified-book-routes.test.cjs
+          node tools/books-practice.test.cjs
+      - name: Two volumes, offline and shared lessons
+        run: |
+          node tools/tyurin-guide.browser.cjs
+          node tools/tyurin-condition.browser.cjs
+          node tools/tyurin-statistics.board.browser.cjs
+          git diff --check
