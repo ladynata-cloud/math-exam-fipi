@@ -311,7 +311,7 @@
  function bookHit(b,query){
   const grades=gradesOf(b),name=words(b.title+' '+b.edition).join(' ');
   if(editionShelf.grade&&!grades.includes(Number(editionShelf.grade)))return false;
-  if(editionShelf.kind==='practice'&&!b.publicPath&&!b.course&&!b.verifiedSource&&b.id!=='peterson')return false;
+  if(editionShelf.kind==='practice'&&!b.publicPath&&!b.course&&!b.verifiedSource&&b.id!=='peterson'&&b.id!=='merzlyak')return false;
   if(editionShelf.kind==='print'&&!printTopics(b).length)return false;
   return query.every(q=>/^(?:[5-9]|10|11)$/.test(q)?grades.includes(+q):/^класс[а-я]*$/.test(q)||name.includes(q));
  }
@@ -320,8 +320,11 @@
  const otherCourses=[
   {title:'Макарычев 8 · 2024',grade:8,edition:'Алгебра',publicPath:'makarychev8/'},
   {title:'Атанасян 7–9',edition:'Геометрия планиметрия',publicPath:'../geometry-course/index.html'},
+  {title:'Мерзляк · алгебра 7',grade:7,edition:'2022 Полонский Якир',publicPath:'merzlyak/#g7'},
+  {title:'Мерзляк · алгебра 9',grade:9,edition:'2022 Полонский Якир',publicPath:'merzlyak/#g9'},
   {title:'Мерзляк 7–9',edition:'Геометрия планиметрия',publicPath:'../geometry-merzlyak/'},
   {title:'Погорелов 7–9',edition:'Геометрия планиметрия',publicPath:'../geometry-pogorelov/'},
+  {title:'Никольский · алгебра 11',grade:11,edition:'2022 начала анализа Потапов Решетников Шевкин',publicPath:'nikolsky11/'},
   {title:'Иченская 7',grade:7,edition:'Геометрия планиметрия самостоятельные работы',publicPath:'../geometry-course/ichenskaya-7-works/'},
   {title:'Атанасян 10–11',edition:'Геометрия стереометрия',publicPath:'../stereo-course/index.html'}
  ];
@@ -330,12 +333,13 @@
   let status=mapped?b.status:'Практика по темам класса';
   let go='<a class="button quiet" href="#book/'+esc(b.id)+'">'+(b.verifiedSource?'Найти пункт':b.course?'Перейти к занятиям':'Выбрать тему')+'</a>';
   if(b.publicPath)go='<p>'+esc(b.note)+'</p><a class="button quiet" href="'+esc(b.publicPath)+'">Открыть курс</a>';
-  if(b.id==='peterson'){
-   status='5 и 6 классы · 2019';
+  if(b.id==='peterson'||b.id==='merzlyak'){
+   status=b.id==='merzlyak'?'85 параграфов · 2022':'5 и 6 классы · 2019';
    const selected=editionShelf.grade||words(bookFilter).find(q=>q==='5'||q==='6');
    const choices=selected==='6'?[6,5]:[5,6];
-   go='<div class="row">'+choices.map(g=>'<a class="button quiet" href="peterson'+g+'/">'+g+' класс</a>').join('')+'</div>';
+   go='<div class="row">'+choices.map(g=>'<a class="button quiet" href="'+(b.id==='peterson'?'peterson'+g+'/':'merzlyak/#g'+g)+'">'+g+' класс</a>').join('')+'</div>';
   }
+  if(b.id==='source-64')go='<a class="button" href="merzlyak/#g8">Курс по параграфам</a> '+go;
   if(b.id==='makarychev7-2024'){
    status='46 тем · 2024';
    go='<div class="row"><a class="button quiet" href="makarychev7/">Весь курс</a><a href="#book/makarychev7-2024">Повторить начало</a></div>';
@@ -344,7 +348,7 @@
  }
  function refreshBooks(){
   const query=words(bookFilter);
-  const direct=b=>!!(b.verifiedSource||b.publicPath||b.course||b.id==='peterson');
+  const direct=b=>!!(b.verifiedSource||b.publicPath||b.course||b.id==='peterson'||b.id==='merzlyak');
   const list=C.books.filter(b=>bookHit(b,query)).sort((a,b)=>Number(direct(b))-Number(direct(a))||gradesOf(a)[0]-gradesOf(b)[0]);
   const separate=editionShelf.kind==='print'?[]:otherCourses.filter(b=>bookHit(b,query));
   const extra=document.getElementById('other-courses'),cards=document.getElementById('book-list');
@@ -438,8 +442,9 @@
    var entry=m.externalPath?'<a class="button" href="'+esc(m.externalPath)+'">Разобрать и решить</a>':button('Разобрать и решить','book-skill',b.id+'/'+m.section);
    var checkpoint=m.checkpoint?'<a class="button quiet" href="'+esc(m.checkpoint.href)+'">Самопроверка · '+esc(m.checkpoint.title)+'</a>':'';
    var boardUrl=m.boardPath;
+   var practice=b.id==='source-64'?'<a class="button quiet" href="merzlyak/#g8/p'+m.section+'">По шагам · § '+m.section+'</a>':'';
    var mirror=boardUrl?'<a class="button quiet" href="../trainers/trainer-board.html?trainer='+encodeURIComponent(boardUrl)+'">Решать на общей доске</a>':'';
-   return '<article class="skill-row"><div><p class="eyebrow">'+label+'</p><h3>'+esc(m.title||m.focus)+'</h3>'+(m.title?'<p>'+esc(m.focus)+'</p>':'')+'</div><div class="row">'+entry+mirror+checkpoint+'</div></article>';
+   return '<article class="skill-row"><div><p class="eyebrow">'+label+'</p><h3>'+esc(m.title||m.focus)+'</h3>'+(m.title?'<p>'+esc(m.focus)+'</p>':'')+'</div><div class="row">'+entry+practice+mirror+checkpoint+'</div></article>';
   }).join('');
   main.innerHTML='<a href="#books">← Все учебники</a><h1>'+esc(b.title)+'</h1><p class="lead">'+esc(b.note)+'</p><p>'+esc(b.status)+'. '+esc(b.remaining)+'</p><p><a href="'+esc(b.verifiedSource)+'">'+esc(b.sourceLabel)+'</a></p><div class="skill-list">'+rows+'</div>';
  }
@@ -453,7 +458,7 @@
   const overview=grades.filter(g=>C.pathById[g]).map(g=>'<a class="button quiet" href="#course/'+g+'">Темы '+g+' класса</a>').join('');
   if(b.id==='peterson'||b.id==='merzlyak'){
    main.innerHTML='<a href="#books">← Все учебники</a><h1>'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p>'+
-    (b.id==='peterson'?'<div class="row"><a class="button" href="peterson5/">5 класс</a><a class="button" href="peterson6/">6 класс</a></div>':'<p>Здесь можно потренироваться по темам 5 и 6 классов. Номера упражнений этого издания пока не связаны с уроками.</p><div class="row">'+overview+'</div>');return;
+    (b.id==='peterson'?'<div class="row"><a class="button" href="peterson5/">5 класс</a><a class="button" href="peterson6/">6 класс</a></div>':'<p>Выбери класс, найди параграф или страницу и проверь себя на трёх заданиях.</p><div class="row"><a class="button" href="merzlyak/#g5">5 класс</a><a class="button" href="merzlyak/#g6">6 класс</a></div><div class="row">'+overview+'</div>');return;
   }
   var common=b.common?C.lessons.filter(function(l){return b.source.section.indexOf('Вероятность')>=0?l.area==='Вероятность и статистика':grades.includes(l.grade)&&!l.m9Course&&l.edition!=='m9';}):[];
   var routeId=b.source&&b.source.section.indexOf('Вероятность')>=0?'probability':String(b.grade);

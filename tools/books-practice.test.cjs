@@ -76,5 +76,5 @@ for(const course of ['tyurin-statistics','muravin7','merzlyak8-2022','merzlyak9-
   }
   w.close();
 }
-assert.equal(count,118);
+assert.equal(count,132);
 console.log('BOOK_PRACTICE_OK', {lessons:count, workedExamples:pairs});
