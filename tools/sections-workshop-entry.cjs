@@ -10,12 +10,12 @@ async function checkSectionWorkshop(page, origin, path, canonical) {
     let beforeScript;
     if (delayed) {
       // Hold the real deferred script until the initial HTML can be read.
-      // Fall back to the existing same-origin route, without mocking the model.
-      await page.route(url => url.pathname === '/trainers/discovery-workshop.js', async route => {
+      const script = url => url.origin === origin && url.pathname === '/trainers/discovery-workshop.js';
+      await page.context().route(script, async route => {
         try {
           beforeScript = await title.innerText();
         } finally {
-          await route.fallback();
+          await route.continue();
         }
       }, { times: 1 });
     }
