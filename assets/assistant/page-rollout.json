@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+  "baseSha": "08f6fc4d2e54b043906fecaff4a939e2fe8fe673",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2257,10 +2257,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "95e8d5aec3ca5f9e17b9d7322ed8e4a717bb48b873dacfcf16c41002653c942d",
-      "afterSha256": "0e8f33ab12aadfa221b23746f4e64e43c8ee480652d9c7457c907678994b7890",
+      "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
+      "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
       "placement": "before-head-close",
-      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      "sourceSha": "08f6fc4d2e54b043906fecaff4a939e2fe8fe673"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -8855,6 +8855,15 @@
       "changedPaths": [
         "school/index.html",
         "school/nelin/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "sourceBaseSha": "08f6fc4d2e54b043906fecaff4a939e2fe8fe673",
+      "task": "docs/tasks/TYURIN_COMPLETE_20261216.md",
+      "changedPaths": [
+        "school/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
