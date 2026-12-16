@@ -203,6 +203,7 @@
     ['grade7', '7 класс: алгебра, геометрия и основы', '/grade7/', 'Учебники', ['седьмой класс', 'алгебра', 'геометрия']],
     ['atanasyan', 'Атанасян: геометрия 7–9 классов', '/geometry-course/', 'Геометрия', ['атанасян', 'планиметрия']],
     ['space-guide', 'Стереометрия по темам · 10–11 классы', '/stereo-course/guide/', 'Геометрия', ['стереометрия с нуля', 'стереометрия по темам', 'как читать чертёж в пространстве']],
+    ['sg-reading', 'Чтение чертежа · рёбра, грани и скрещивающиеся прямые', '/stereo-course/guide/#reading', 'Геометрия', ['чтение чертежа', 'скрещивающиеся прямые']],
     ['sg-angles', 'Углы в пространстве · задача с чертежом', '/stereo-course/guide/#angles', 'Геометрия', ['углы в пространстве']],
     ['sg-distances', 'Расстояния в пространстве · задача с чертежом', '/stereo-course/guide/#distances', 'Геометрия', ['расстояния в пространстве']],
     ['sg-parallel', 'Параллельность прямых и плоскостей · задача с чертежом', '/stereo-course/guide/#parallel', 'Геометрия', ['параллельность прямых и плоскостей']],
@@ -1201,7 +1202,8 @@
           /координат/.test(text) ? 'coordinates' : /вектор/.test(text) ? 'vectors' :
           /объем/.test(text) ? 'volume' : /площад.{0,25}поверхност/.test(text) ? 'area' :
           /цилиндр/.test(text) ? 'cylinder' : /конус/.test(text) ? 'cone' :
-          /сфер|шар/.test(text) ? 'sphere' : /пирамид/.test(text) ? 'pyramid' : /призм/.test(text) ? 'prism' : '';
+          /сфер|шар/.test(text) ? 'sphere' : /пирамид/.test(text) ? 'pyramid' : /призм|параллелепипед/.test(text) ? 'prism' :
+          /скрещива|чтени[ея] чертеж/.test(text) ? 'reading' : '';
         if (sectionId) return topic(['sg-' + sectionId,'space-guide'], 'Откройте задачу с чертежом. В той же теме можно выбрать пример из учебника и проверить себя.');
         if (/стереометр/.test(text)) return topic(['space-guide','stereo','sections'], 'Начните с чертежа или выберите тему. К каждой теме подобраны разборы по учебникам.');
       }
@@ -1498,9 +1500,18 @@
     return '';
   }
 
+  // A trailing class number may follow the edition or the co-author.
+  // Never infer a grade from an exercise number or an edition year.
+  function upperGeometryGrade(text) {
+    if (!/геометри|углубл|базов|поляков|якир|полонск/.test(text) ||
+        /номер|упр[.а]|задани|задач|§|№|страниц|стр\.|алгебр|10\s*[-–]\s*11/.test(text)) return null;
+    var match=text.match(/(?:^|\s)(10|11)(?=\s|$)/);
+    return match ? Number(match[1]) : null;
+  }
   function schoolEdition(text,state) {
     if (!/мерзляк|никольск/.test(text) || /планиметр|стереометр|подоби|погорелов|атанасян|учител|информатик/.test(text)) return null;
     var g=classNumber(text);
+    if (g===null && /мерзляк/.test(text) && upperGeometryGrade(text)) return null;
     var otherYear=/(?:^|\D)(?:19\d\d|20(?!22)\d\d)(?!\d)/.test(text);
     var exercise=/(?:задач[а-я]*|упр(?:ажн[а-я]*)?\.?|задани[а-я]*|номер)\s*(?:номер\s*)?\d/.test(text);
     if (/геометр/.test(text) && !/геометрическ[а-я]* прогресси|интеграл[а-я]* в геометр/.test(text))return null;
@@ -2029,10 +2040,7 @@
     if (upperPogorelov) return done(result('textbook', 'Выберите параграф и номер из учебника Погорелова для 10–11 классов.', ['pogorelov-upper'], state));
     if (/погорелов/.test(text)) return done(result('textbook', 'Откройте курс Погорелова и выберите тему или раздел по учебнику.', ['pogorelov'], state));
     if (/мерзляк/.test(text)) {
-      if (grade === null && /геометри|углубл|базов|поляков|якир|полонск/.test(text) && !/номер|упр[.а]|задач[аиу] |§|№|10\s*[-–]\s*11/.test(text)) {
-        var bookClass = text.match(/(?:^|\s)(10|11)(?=\s|$)/);
-        if (bookClass) grade=Number(bookClass[1]);
-      }
+      if (grade === null) grade=upperGeometryGrade(text);
       if (/алгебр/.test(text) || grade !== null && ![7, 8, 9, 10, 11].includes(grade)) return done(result('textbook', 'Выберите класс и предмет в каталоге учебников.', ['school', 'courses'], state));
       if (grade === 10 || grade === 11) {
         var basicMerz = grade === 10 ? 'merzlyak10' : 'merzlyak-11-base';

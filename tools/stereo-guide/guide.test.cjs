@@ -193,3 +193,25 @@ test('Return links recall only the exact selected topic, step and target course'
     assert.equal(fromGuide(page), undefined);
   }
 });
+
+test('Navigator distinguishes a topic, a specific book and an exercise number', () => {
+  const nav = require('../../assets/assistant/navigator-data.js');
+  const answers = new Map([
+    ['стереометрия', paths.home],
+    ['угол между прямой и плоскостью', paths.home + '#angles'],
+    ['расстояние между скрещивающимися прямыми', paths.home + '#distances'],
+    ['скрещивающиеся прямые', paths.home + '#reading'],
+    ['проверить себя по сечениям', paths.home + '#sections'],
+    ['сечения с нуля', '/stereo-course/sections/'],
+    ['Мерзляк Поляков 10', '/stereo-course/merzlyak-10-advanced/'],
+    ['Мерзляк 11 Поляков', '/stereo-course/merzlyak-11-advanced/'],
+    ['Мерзляк Полонский 11', '/stereo-course/merzlyak-11-base/'],
+    ['Мерзляк геометрия 10 базовый', '/stereo-course/merzlyak-10-base/'],
+    ['Погорелов 10', '/stereo-course/pogorelov-10-11/'],
+    ['Атанасян 11', '/stereo-course/textbook/'],
+    ['стереометрия в колледже', '/trainers/college-stereometry/']
+  ]);
+  const first = text => nav.respond({text, pathname: '/'}).links[0]?.url;
+  answers.forEach((expected, prompt) => assert.equal(first(prompt), expected, prompt));
+  assert.notEqual(first('Мерзляк Поляков № 10'), first('Мерзляк Поляков 10'));
+});
