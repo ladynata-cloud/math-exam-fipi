@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+  "baseSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -3464,6 +3464,24 @@
       "afterSha256": "ec5e3bcb578432621fb41e6090ff24f6ddb4b1b6a10a242291473eb701aa0ada",
       "placement": "before-head-close",
       "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
+    },
+    "stereo-course/merzlyak-10-advanced/index.html": {
+      "beforeSha256": "dee7bee6d15ffca5d3112f9abc5f23fadf9dfe01d3b7c24c02c7be0367ad14f4",
+      "afterSha256": "398fa7e35bc2da5c960c1d9137a646c0034a8c8e58a5e3ac628ac88dfd6a09ed",
+      "placement": "before-head-close",
+      "sourceSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4"
+    },
+    "stereo-course/merzlyak-11-advanced/index.html": {
+      "beforeSha256": "693afcc68bbd9bc2531dca27193247af6341687508cf40c49807c483305b67d6",
+      "afterSha256": "0cfda0a068c3bc09bd8aef2e82fb79fc748ac09b8b0cffc8d10dd742126e8840",
+      "placement": "before-head-close",
+      "sourceSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4"
+    },
+    "stereo-course/merzlyak-11-base/index.html": {
+      "beforeSha256": "f14ab29b910b95e8bd7d952c09a92a4640c52f79b28cfa3567998b28903df92e",
+      "afterSha256": "eaa424039eba6f35a632c4c780d50fb062e9d94ae9cecc9465f8586c1072c589",
+      "placement": "before-head-close",
+      "sourceSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4"
     }
   },
   "provenance": {
@@ -4143,7 +4161,10 @@
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
     "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
     "ege-profil/space-methods/index.html": "sitemap",
-    "stereo-course/pogorelov-10-11/index.html": "sitemap"
+    "stereo-course/pogorelov-10-11/index.html": "sitemap",
+    "stereo-course/merzlyak-10-advanced/index.html": "sitemap",
+    "stereo-course/merzlyak-11-advanced/index.html": "sitemap",
+    "stereo-course/merzlyak-11-base/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -8801,6 +8822,17 @@
         "topics/metod-arzhenikova/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4",
+      "task": "docs/tasks/MERZLYAK_GEOMETRY_1011_20261216.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-10-advanced/index.html",
+        "stereo-course/merzlyak-11-advanced/index.html",
+        "stereo-course/merzlyak-11-base/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
@@ -9022,6 +9054,16 @@
         "stereo-course/pogorelov-10-11/index.html"
       ],
       "reason": "Pogorelov 10–11, 2022 edition. Separate public reader for the upper grades."
+    },
+    {
+      "sourceBaseSha": "57c713f15874396ba9beb580f707833f7ddbb929",
+      "task": "docs/tasks/MERZLYAK_GEOMETRY_1011_20261216.md",
+      "addedPages": [
+        "stereo-course/merzlyak-10-advanced/index.html",
+        "stereo-course/merzlyak-11-advanced/index.html",
+        "stereo-course/merzlyak-11-base/index.html"
+      ],
+      "reason": "Merzlyak high-school geometry. Separate public URLs for grade 10 advanced and both editions for grade 11."
     }
   ]
 }
