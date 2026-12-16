@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+  "baseSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -3466,22 +3466,22 @@
       "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
     },
     "stereo-course/merzlyak-10-advanced/index.html": {
-      "beforeSha256": "66451952a706ec98b996dc62a932424514a7527db22262b04edca97582b856d6",
-      "afterSha256": "26c150edefc541c404c517f1dd9a4f47c72ca7f4a8debdbab297a092a79d361e",
+      "beforeSha256": "dee7bee6d15ffca5d3112f9abc5f23fadf9dfe01d3b7c24c02c7be0367ad14f4",
+      "afterSha256": "398fa7e35bc2da5c960c1d9137a646c0034a8c8e58a5e3ac628ac88dfd6a09ed",
       "placement": "before-head-close",
-      "sourceSha": "57c713f15874396ba9beb580f707833f7ddbb929"
+      "sourceSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4"
     },
     "stereo-course/merzlyak-11-advanced/index.html": {
-      "beforeSha256": "6dfa3a407b17eb0f9e0fbf1e749755e351c97a37aed086835dcbd843fe6308ac",
-      "afterSha256": "0f19db170c978842ee158dac0e5e2ed6959bf6c6fb8dceb0b4cd73b0299d6767",
+      "beforeSha256": "693afcc68bbd9bc2531dca27193247af6341687508cf40c49807c483305b67d6",
+      "afterSha256": "0cfda0a068c3bc09bd8aef2e82fb79fc748ac09b8b0cffc8d10dd742126e8840",
       "placement": "before-head-close",
-      "sourceSha": "57c713f15874396ba9beb580f707833f7ddbb929"
+      "sourceSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4"
     },
     "stereo-course/merzlyak-11-base/index.html": {
-      "beforeSha256": "82b2b2f7f7d48659f5c3830ba329799dfb737bc375c3ced27f52197f6bac8afe",
-      "afterSha256": "891b429e856e15425525ffef025ffd234559635a8e3d60583d72bfb191920f3c",
+      "beforeSha256": "f14ab29b910b95e8bd7d952c09a92a4640c52f79b28cfa3567998b28903df92e",
+      "afterSha256": "eaa424039eba6f35a632c4c780d50fb062e9d94ae9cecc9465f8586c1072c589",
       "placement": "before-head-close",
-      "sourceSha": "57c713f15874396ba9beb580f707833f7ddbb929"
+      "sourceSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4"
     }
   },
   "provenance": {
@@ -8820,6 +8820,17 @@
         "school/peterson5/index.html",
         "soviet-math/index.html",
         "topics/metod-arzhenikova/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4",
+      "task": "docs/tasks/MERZLYAK_GEOMETRY_1011_20261216.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-10-advanced/index.html",
+        "stereo-course/merzlyak-11-advanced/index.html",
+        "stereo-course/merzlyak-11-base/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
