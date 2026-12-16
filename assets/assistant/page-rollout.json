@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "b822945e5f468f97d499144eb42c5ac9c4aae538",
+  "baseSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2302,10 +2302,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "ec622195f0e3ef3b9e50f5ab73346e9f9edb029a9fb3f975a9b1c133500d809a",
-      "afterSha256": "4b887fe4316087c7d7330de9ef42c9fbba8823a1adaf2f1c85886a3057603693",
+      "beforeSha256": "39ba97a595e9c2d3427bc63558b3d2645f866c816e03735e19d7a6b6630d7b31",
+      "afterSha256": "316b7a2feb84836d2383a320057172f5608a2fe602917eeebd55af5f10a0b7ca",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -8885,6 +8885,15 @@
       "task": "docs/tasks/TYURIN_COMPLETE_20261216.md",
       "changedPaths": [
         "school/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "b822945e5f468f97d499144eb42c5ac9c4aae538",
+      "sourceBaseSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "task": "docs/tasks/PETERSON5_REASONING_PRACTICE.md",
+      "changedPaths": [
+        "school/peterson5/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
