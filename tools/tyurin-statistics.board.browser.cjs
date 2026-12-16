@@ -57,7 +57,7 @@ const catalogue=process.argv.includes('--merzlyak8-2022')?{
 }:process.argv.includes('--muravin7')?{
   directory:'muravin7',entries:[[98,32,32]],search:'Муравин',match:'32 темы',lesson:'98-12',chart:'svg[aria-label*="График зависимости"]',storage:'math:muravin7:v1:'
 }:{
-  directory:'tyurin-statistics',entries:[[113,67,23],[114,29,10]],search:'Тюрин',match:'вероятность и статистика',lesson:'114-28',chart:'svg[aria-label*="рассеивания"]',storage:'math:tyurin-stats:v1:'
+  directory:'tyurin-statistics',entries:[[113,67,67],[114,29,29]],search:'Тюрин',match:'вероятность и статистика',lesson:'114-28',chart:'svg[aria-label*="рассеивания"]',storage:'math:tyurin-stats:v1:'
 };
 async function run(browser, origin, serverOrigin) {
   const tc=await browser.newContext(),sc=await browser.newContext({viewport:{width:360,height:780}});
@@ -81,13 +81,25 @@ async function run(browser, origin, serverOrigin) {
     await teacher.goto(origin+'/trainers/trainer-board.html?server='+encodeURIComponent(serverOrigin));
     await teacher.locator('#openShare').click();await teacher.locator('#createRoom').click();
     try {
-      await teacher.waitForFunction(()=>document.querySelector('#studentLink')?.value.includes('role=student'));
+      // The invite can appear before the initial room state and teacher controls.
+      await teacher.waitForFunction(()=>document.querySelector('#studentLink')?.value.includes('role=student')&&
+        document.querySelector('#shareStatus')?.textContent==='подключено'&&document.body.classList.contains('control-owner'));
     } catch (error) {
       const status=await teacher.locator('#shareStatus').innerText();
       throw new Error('Unable to open the test room: '+status,{cause:error});
     }
-    const invite=await teacher.locator('#studentLink').inputValue();await teacher.locator('#sharePanel [data-close-panel]').click();await student.goto(invite);
-    await teacher.locator('#chooseTrainer').click();await teacher.locator('#pickerSearch').fill(catalogue.search);
+    const invite=await teacher.locator('#studentLink').inputValue();
+    await teacher.locator('#sharePanel [data-close-panel]').click();
+    await teacher.locator('#sharePanel').waitFor({state:'hidden'});
+    phase='student joined and room controls ready';
+    await student.goto(invite);
+    await student.waitForFunction(()=>document.querySelector('#shareStatus')?.textContent==='подключено'&&
+      !document.body.classList.contains('awaiting-room'));
+    await teacher.waitForFunction(()=>document.body.classList.contains('control-owner')&&
+      document.querySelector('#shareStatus')?.textContent==='подключено');
+    phase='choose trainer in connected room';
+    await teacher.locator('#chooseTrainer').click();
+    await teacher.locator('#trainerPicker[open] #pickerSearch').fill(catalogue.search);
     await teacher.locator('#pickerResults .picker-item').filter({hasText:catalogue.match}).first().click();
     const connected=p=>p.waitForFunction(()=>document.querySelector('#mirrorStatus')?.dataset.mirrorStatus==='connected');
     await Promise.all([connected(student),connected(teacher)]);

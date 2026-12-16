@@ -28,6 +28,13 @@ for(const [name,sourcePages] of Object.entries(pages)){
  const expected=sourcePages.split(' ').map((s,i)=>s.includes(':')?s:(i+1)+':'+s);
  assert.deepEqual(Array.from(b.mapping,m=>m.section+':'+m.page),expected);
  assert.equal(w.document.querySelectorAll('#main .skill-row').length,b.mapping.length);
+ if(['source-113','source-114'].includes(name)){
+  assert(b.mapping.every(m=>m.coverage==='module' && m.boardPath && m.externalPath));
+  for(const m of b.mapping.filter(m=>m.relatedPractice!==undefined)){
+   if(m.relatedPractice)assert(profile.some(l=>l.id===m.relatedPractice.split('/').pop()&&l.tasks.length>=6));
+   else assert(w.document.querySelector('[data-value="'+name+'/'+m.section+'"]'));
+  }
+ }
  if(name==='source-64'){
   const direct=[1,2,3,4,5,6,7,8,9,10,12,15,16,17,18,19,20,21,22,24];
   assert.deepEqual(Array.from(b.mapping).filter(m=>m.boardPath).map(m=>m.section),direct);

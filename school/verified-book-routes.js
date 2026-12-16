@@ -128,24 +128,23 @@
     'prob-distribution':'random-variables','prob-variance':'random-variables','prob-continuous':'random-variables'
   };
   const group = 'https://ptlab.mccme.ru/sites/ptlab.mccme.ru/files/';
-  function install(id,rows,total,file,lastChapter) {
+  function install(id,rows,total,file) {
     const b=C.books.find(entry=>entry.id===id);
     b.verifiedSource=group+file+'.pdf'; b.sourceLabel='Открыть пособие на сайте МЦНМО'; b.workshopRoute='probability'; b.totalPoints=total;
     b.status='Практика по '+rows.length+' из '+total+' пунктов';
     b.note='Выбери пункт по номеру и печатной странице. В каждой карточке указано, какую часть темы можно отработать.';
-    b.remaining=lastChapter;
+
     b.mapping=rows.map(([section,page,skill,focus,seed])=>{
       const sharedTrainer=shared[skill];
       const inside={'prob-count':'sec-outcomes','prob-complement':'core-independence','prob-distribution':'sec-expectation','prob-variance':'sec-expectation','prob-continuous':'probability'};
       const externalPath=sharedTrainer?'../ege-profil/start/index.html#lesson/'+skill:null;
-      const boardPath=sharedTrainer?'/trainers/ege-profile-'+sharedTrainer+'.html#lesson/'+skill:null;
-      return {section,page,skill:inside[skill]||skill,focus,seed:seed??0,part:1,coverage:'partial',externalPath,boardPath};
+      const boardPath='/trainers/tyurin-statistics/index.html#lesson/'+id.slice(7)+'-'+section;
+      return {section,page,skill:inside[skill]||skill,focus,seed:seed??0,part:1,coverage:'module',
+        relatedPractice:externalPath,externalPath:'..'+boardPath,boardPath};
     });
   }
-  install('source-113',lower,67,'uchebnoe_posobie_teoriya_veroyatnostey_i_statistika_tyurin_2011_0',
-    'Из ещё не охваченных тем — диаграмма рассеивания, геометрическая вероятность на плоскости, оценка точности и закон больших чисел.');
-  install('source-114',upper,29,'eksperimentalnoe_uchebnoe_posobie_dlya_10_i_11_klassov_2014_0',
-    'Из ещё не охваченных тем — совместные распределения, число испытаний до первого успеха, неравенство Чебышёва и линейная регрессия.');
+  install('source-113',lower,67,'uchebnoe_posobie_teoriya_veroyatnostey_i_statistika_tyurin_2011_0');
+  install('source-114',upper,29,'eksperimentalnoe_uchebnoe_posobie_dlya_10_i_11_klassov_2014_0');
 
   const independent = {
     113: [
@@ -194,7 +193,7 @@
     }
     b.mapping.sort((a,b)=>a.section-b.section);
     b.status='Практика по '+b.mapping.length+' из '+b.totalPoints+' пунктов';
-    b.remaining='Для '+lessons.length+' пунктов есть отдельные практикумы с моделью и проверкой. Остальные карточки ведут к указанному навыку. Указатель составлен по темам пособия.';
+    b.remaining='В каждом пункте есть пример, тренировка на других данных и три вопроса для проверки. Для работы вдвоём откройте пункт на доске.';
   });
 
   const algebra=C.books.find(b=>b.id==='source-64');

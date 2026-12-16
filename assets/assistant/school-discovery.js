@@ -197,16 +197,16 @@
       picks.hidden = true;
       picks.replaceChildren();
       const q = search.value.trim();
-      const bookQuery = section === 'По учебникам' && /мерзляк|никольск/i.test(q);
+      const bookQuery = section === 'По учебникам' && /мерзляк|никольск|тюрин(?!г)/i.test(q);
       if (q.length < 3 || (section !== 'Все' && !bookQuery)) return;
       timer = setTimeout(() => {
         const r = getAnswer(q);
         if (!r || ['unknown','privacy','navigation-only','cabinet','difficulty'].includes(r.kind)) return;
-        const targets = (r.links || []).map(row => entries.get(row.url)).filter(row => row && row.url !== '/trainers/' && (!bookQuery || /^(?:edition-(?:mz|n11|list)|merzlyak|nikolsky)/.test(row.id)));
+        const targets = (r.links || []).map(row => entries.get(row.url)).filter(row => row && row.url !== '/trainers/' && (!bookQuery || /^(?:edition-(?:mz|n11|list|t7|t10)|merzlyak|nikolsky|stats-)/.test(row.id)));
         if (!targets.length) return;
         // Keep the filtered list as the source of course cards. Add a direct
         // lesson or edition lookup when the list itself has no such link.
-        if (bookQuery && one('#empty')?.hidden && !/^edition-(?:mz[5-9]|n11)p\d+$/.test(targets[0].id)) return;
+        if (bookQuery && one('#empty')?.hidden && !/^(?:edition-(?:mz[5-9]|n11)p\d+|stats-11[34]-\d+)$/.test(targets[0].id)) return;
         picks.append(node('strong','mx-picks-title','С чего начать'));
         for (const entry of targets) picks.append(link(entry));
         picks.hidden = false;

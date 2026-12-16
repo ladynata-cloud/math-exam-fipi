@@ -804,6 +804,18 @@
       rows.push(['edition-mz'+g+'p'+(i+1),'Мерзляк '+g+' · § '+(i+1)+' · с. '+pair[0],pair[1],'Учебники',[],{grades:[Number(g)]}]);
     });
   });
+  // Printed start pages of the two Tyurin volumes, in lesson order.
+  var statsPages={
+    113:[6, 10, 13, 17, 18, 20, 27, 33, 39, 44, 48, 54, 56, 57, 60, 61, 63, 67, 71, 75, 76, 79, 84, 86, 89, 90, 94, 95, 98, 103, 106, 113, 118, 123, 127, 130, 133, 135, 146, 148, 151, 154, 157, 160, 163, 165, 170, 173, 176, 179, 182, 186, 189, 193, 195, 197, 198, 201, 203, 205, 208, 209, 211, 215, 216, 220, 223],
+    114:[6, 14, 24, 28, 37, 50, 71, 77, 84, 97, 102, 111, 119, 124, 131, 133, 141, 143, 148, 152, 154, 156, 157, 160, 163, 166, 183, 192, 197]
+  };
+  [113,114].forEach(function(book){
+    statsPages[book].forEach(function(page,i){
+      var id=book+'-'+(i+1);
+      rows.push(['stats-'+id, 'Тюрин '+(book===113?'7–9':'10–11')+' · п. '+(i+1)+' · с. '+page,
+        '/trainers/tyurin-statistics/index.html#lesson/'+id,'Учебники',[],{grades:book===113?[7,8,9]:[10,11]}]);
+    });
+  });
   var catalogue = Object.freeze(rows.map(function (r) {
     return Object.freeze(Object.assign({}, r[5] || {}, { id: r[0], title: r[1], url: r[2], category: r[3], tags: Object.freeze(r[4].slice()) }));
   }));
@@ -1508,6 +1520,50 @@
     var match=text.match(/(?:^|\s)(10|11)(?=\s|$)/);
     return match ? Number(match[1]) : null;
   }
+  function statsPoint(text,state) {
+    if(!/тюрин(?!г)/.test(text)||/впр|кабинет|информатик|учител/.test(text))return null;
+    var grade=classNumber(text),year=/(?:^|\D)((?:19|20)\d{2})(?!\d)/.exec(text);
+    var book=grade>=7&&grade<=9?113:grade===10||grade===11?114:0;
+    var requested=/(?:§|пункт[а-я]*|параграф[а-я]*|(?:^|\s)п\.)\s*(?:номер\s*)?(\d+)(?!\d)/.exec(text);
+    var printed=/(?:^|[^а-я])(?:стр(?:аниц[а-я]*)?\.?|с\.)\s*(\d+)(?!\d)/.exec(text);
+    if(year){
+      var byYear=year[1]==='2011'?113:year[1]==='2014'?114:0;
+      if(!byYear||book&&byYear!==book)return result('textbook','Сверьте год и класс. Доступны издания 2011 и 2014 годов.',['edition-t7','edition-t10'],state);
+      book=byYear;
+    }
+    if(!book){
+      if(!printed&&!requested)return null;
+      return result('clarify','В каком пособии искать? Нумерация у двух книг разная.',['edition-t7','edition-t10'],state);
+    }
+    var lower=book===113,contents=lower?'edition-t7':'edition-t10';
+    var list=statsPages[book],point=0;
+    if(requested)point=Number(requested[1]);
+    else if(printed){
+      if(Number(printed[1])<=(lower?226:199))point=list.filter(function(p){return p<=Number(printed[1]);}).length;
+    }else if(/упражн|задач[аиу]?\s*(?:номер\s*)?\d|номер\s*\d/.test(text))return null;
+    else if(lower){
+      if(/кругов[а-я]* диаграм/.test(text))point=8;
+      else if(/столб[а-я]* диаграм/.test(text))point=7;
+      else if(/медиан/.test(text))point=11;
+      else if(/рассеиван/.test(text))point=9;
+      else if(/треугольник[а-я]* паскал/.test(text))point=67;
+      else if(/сочетан/.test(text))point=42;
+      else if(/перестанов/.test(text))point=40;
+    }else{
+      if(/корреляц/.test(text))point=29;
+      else if(/регресси/.test(text))point=28;
+      else if(/нормальн[а-я]* распределен/.test(text))point=26;
+      else if(/биномиальн/.test(text))point=18;
+      else if(/сочетан/.test(text))point=16;
+      else if(/перестанов/.test(text))point=15;
+    }
+    if(point>0&&point<=list.length){
+      return result('textbook','Пункт '+point+' начинается на с. '+list[point-1]+'. Откройте модель и проверьте себя на других данных.',['stats-'+book+'-'+point,contents],state);
+    }
+    if(requested||printed)return result('textbook','Совпадения в этом пособии нет. Сверьте пункт и печатную страницу.',[contents],state);
+    return year?result('textbook','Выберите пункт по номеру или странице.',[contents],state):null;
+  }
+
   function schoolEdition(text,state) {
     if (!/мерзляк|никольск/.test(text) || /планиметр|стереометр|подоби|погорелов|атанасян|учител|информатик/.test(text)) return null;
     var g=classNumber(text);
@@ -1589,7 +1645,7 @@
       return one('exam-discovery-school', 'Выберите задачу на карте. Сначала попробуйте своё построение или запишите первый ход.');
     }
     if (!oge && !ege) {
-      var edition=schoolEdition(text,state);
+      var edition=statsPoint(text,state)||schoolEdition(text,state);
       if (edition)return edition;
     }
     if (oge && ege) return null;
