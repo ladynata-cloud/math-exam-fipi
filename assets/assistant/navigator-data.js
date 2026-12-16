@@ -55,7 +55,7 @@
     ['quadratic-inequality', 'Квадратные неравенства · парабола и промежутки', '/trainers/quadratic-inequalities-visual.html', 'Алгебра', ['квадратные неравенства', 'парабола']],
     ['square-roots', 'Квадратные корни с нуля · 8 класс', '/trainers/grade8-square-roots.html', 'Алгебра', ['квадратный корень', 'извлечение корня'], {grades:[8]}],
     ['squares', 'Таблица квадратов и пифагоровы тройки', '/trainers/grade8-roots-pythagoras.html', 'Алгебра', ['таблица квадратов', 'свойства корней', 'пифагоровы тройки'], {grades:[8]}],
-    ['muravin', 'Муравин · алгебра 7 класса', '/trainers/muravin7/', 'Учебники', ['муравин', 'первое полугодие'], {grades:[7]}],
+    ['muravin', 'Муравин · алгебра 7 класса', '/trainers/muravin7/', 'Учебники', ['муравин', 'многочлены', 'вероятность'], {grades:[7]}],
     ['nelin', 'Нелин и Лазарев · алгебра 10–11 классов', '/school/nelin/', 'Учебники', ['нелин', 'лазарев'], {grades:[10,11]}],
     ['statistics', 'Вероятность и статистика · Тюрин', '/trainers/tyurin-statistics/', 'Учебники', ['тюрин', 'статистика', 'таблицы', 'диаграммы', 'регрессия']],
     ['random-variable', 'Случайная величина и её распределение', '/trainers/tyurin-statistics/discrete-lab.html', 'Вероятность', ['случайная величина', 'исходы', 'распределение']],
@@ -136,6 +136,13 @@
     ["geometry-sas-proof", "Доказательство первого признака равенства треугольников", "/geometry-course/trainers/ch2-p1-t3-proof-sas.html", "Геометрия", ["две стороны и угол между ними", "первый признак", "доказательство равенства", "sas"], {"grades": [7], "textbook": "Атанасян"}],
     ['exam-discovery-school', 'Школа решения сложных задач', '/exam-lab/', 'Навигация', ['первый ход', 'школа решения сложных задач', 'лаборатория математических открытий']],
     ['trainers', 'Каталог тренажёров', '/trainers/', 'Навигация', ['все тренажеры', 'каталог', 'поиск']],
+    ['edition-n11','Никольский · 11 класс · 2022','/school/nikolsky11/','Учебники',[],{grades:[11]}],
+    ['edition-mz','Мерзляк · математика и алгебра 5–9','/school/merzlyak/','Учебники',[]],
+    ['edition-mz5','Мерзляк · 5 класс · 2022','/school/merzlyak/#g5','Учебники',[],{grades:[5]}],
+    ['edition-mz6','Мерзляк · 6 класс · 2022','/school/merzlyak/#g6','Учебники',[],{grades:[6]}],
+    ['edition-mz7','Мерзляк · 7 класс · 2022','/school/merzlyak/#g7','Учебники',[],{grades:[7]}],
+    ['edition-mz8','Мерзляк · 8 класс · 2022','/school/merzlyak/#g8','Учебники',[],{grades:[8]}],
+    ['edition-mz9','Мерзляк · 9 класс · 2022','/school/merzlyak/#g9','Учебники',[],{grades:[9]}],
     ['edition-list','Учебники по авторам и годам издания','/school/index.html#books','Учебники',[]],
     ['edition-m8-2013','Макарычев 8 · оглавление 2013 года','/school/index.html#book/source-78','Учебники',[]],
     ['edition-merz8','Мерзляк 8 · 24 параграфа алгебры','/school/index.html#book/source-64','Учебники',[]],
@@ -494,6 +501,293 @@
     ["catalog-trainers-who-is-stronger","Сравнить модули чисел","/trainers/who-is-stronger.html","Практика",[]],
     // END public lesson index
   ];
+  // Only published, reviewed paragraphs enter the public catalogue. Keep
+  // page starts and destinations in lockstep with the separate grade files
+  // (tools/topic-practice.browser.cjs checks every link and page).
+  var paragraphIndex = {
+    11:[
+      [3,"/school/nikolsky11/#u1.1","1.1"],
+      [5,"/school/nikolsky11/#u1.2","1.2"],
+      [8,"/school/nikolsky11/#u1.3","1.3"],
+      [14,"/school/nikolsky11/#u1.4","1.4"],
+      [18,"/school/nikolsky11/#u1.5","1.5"],
+      [21,"/school/nikolsky11/#u1.6","1.6"],
+      [34,"/school/nikolsky11/#u1.7","1.7*"],
+      [39,"/school/nikolsky11/#u1.8","1.8*"],
+      [45,"/school/nikolsky11/#u2.1","2.1"],
+      [49,"/school/nikolsky11/#u2.2","2.2"],
+      [56,"/school/nikolsky11/#u2.3","2.3"],
+      [60,"/school/nikolsky11/#u2.4","2.4"],
+      [65,"/school/nikolsky11/#u2.5","2.5"],
+      [67,"/school/nikolsky11/#u2.6","2.6*"],
+      [72,"/school/nikolsky11/#u3.1","3.1"],
+      [75,"/school/nikolsky11/#u3.2","3.2*"],
+      [80,"/school/nikolsky11/#u3.3","3.3*"],
+      [85,"/school/nikolsky11/#u3.4","3.4*"],
+      [89,"/school/nikolsky11/#u4.1","4.1"],
+      [96,"/school/nikolsky11/#u4.2","4.2"],
+      [99,"/school/nikolsky11/#u4.3","4.3*"],
+      [101,"/school/nikolsky11/#u4.4","4.4"],
+      [103,"/school/nikolsky11/#u4.5","4.5"],
+      [108,"/school/nikolsky11/#u4.6","4.6"],
+      [111,"/school/nikolsky11/#u4.7","4.7*"],
+      [114,"/school/nikolsky11/#u5.1","5.1"],
+      [121,"/school/nikolsky11/#u5.2","5.2"],
+      [125,"/school/nikolsky11/#u5.3","5.3"],
+      [127,"/school/nikolsky11/#u5.4","5.4*"],
+      [129,"/school/nikolsky11/#u5.5","5.5"],
+      [134,"/school/nikolsky11/#u5.6","5.6"],
+      [137,"/school/nikolsky11/#u5.7","5.7*"],
+      [141,"/school/nikolsky11/#u5.8","5.8*"],
+      [145,"/school/nikolsky11/#u5.9","5.9"],
+      [149,"/school/nikolsky11/#u5.10","5.10*"],
+      [156,"/school/nikolsky11/#u5.11","5.11"],
+      [162,"/school/nikolsky11/#u5.12","5.12*"],
+      [167,"/school/nikolsky11/#u6.1","6.1"],
+      [173,"/school/nikolsky11/#u6.2","6.2*"],
+      [175,"/school/nikolsky11/#u6.3","6.3"],
+      [178,"/school/nikolsky11/#u6.4","6.4"],
+      [181,"/school/nikolsky11/#u6.5","6.5*"],
+      [185,"/school/nikolsky11/#u6.6","6.6"],
+      [191,"/school/nikolsky11/#u6.7","6.7"],
+      [196,"/school/nikolsky11/#u6.8","6.8*"],
+      [202,"/school/nikolsky11/#u6.9","6.9*"],
+      [206,"/school/nikolsky11/#u6.10","6.10*"],
+      [214,"/school/nikolsky11/#u7.1","7.1"],
+      [219,"/school/nikolsky11/#u7.2","7.2"],
+      [225,"/school/nikolsky11/#u8.1","8.1"],
+      [229,"/school/nikolsky11/#u8.2","8.2"],
+      [231,"/school/nikolsky11/#u8.3","8.3"],
+      [233,"/school/nikolsky11/#u8.4","8.4"],
+      [237,"/school/nikolsky11/#u8.5","8.5"],
+      [240,"/school/nikolsky11/#u9.1","9.1"],
+      [243,"/school/nikolsky11/#u9.2","9.2"],
+      [247,"/school/nikolsky11/#u9.3","9.3"],
+      [253,"/school/nikolsky11/#u9.4","9.4*"],
+      [256,"/school/nikolsky11/#u9.5","9.5"],
+      [260,"/school/nikolsky11/#u9.6","9.6"],
+      [263,"/school/nikolsky11/#u9.7","9.7*"],
+      [266,"/school/nikolsky11/#u10.1","10.1"],
+      [268,"/school/nikolsky11/#u10.2","10.2"],
+      [270,"/school/nikolsky11/#u10.3","10.3*"],
+      [273,"/school/nikolsky11/#u10.4","10.4*"],
+      [277,"/school/nikolsky11/#u10.5","10.5*"],
+      [281,"/school/nikolsky11/#u10.6","10.6*"],
+      [283,"/school/nikolsky11/#u11.1","11.1"],
+      [285,"/school/nikolsky11/#u11.2","11.2"],
+      [288,"/school/nikolsky11/#u11.3","11.3*"],
+      [290,"/school/nikolsky11/#u11.4","11.4*"],
+      [294,"/school/nikolsky11/#u11.5","11.5*"],
+      [298,"/school/nikolsky11/#u11.6","11.6*"],
+      [301,"/school/nikolsky11/#u11.7","11.7*"],
+      [303,"/school/nikolsky11/#u12.1","12.1"],
+      [307,"/school/nikolsky11/#u12.2","12.2"],
+      [311,"/school/nikolsky11/#u12.3","12.3"],
+      [314,"/school/nikolsky11/#u13.1","13.1*"],
+      [317,"/school/nikolsky11/#u13.2","13.2*"],
+      [319,"/school/nikolsky11/#u13.3","13.3*"],
+      [325,"/school/nikolsky11/#u13.4","13.4*"],
+      [328,"/school/nikolsky11/#u13.5","13.5*"],
+      [331,"/school/nikolsky11/#u14.1","14.1"],
+      [337,"/school/nikolsky11/#u14.2","14.2"],
+      [344,"/school/nikolsky11/#u14.3","14.3"],
+      [348,"/school/nikolsky11/#u14.4","14.4*"],
+      [355,"/school/nikolsky11/#u15.1","15.1*"],
+      [360,"/school/nikolsky11/#u15.2","15.2*"],
+      [363,"/school/nikolsky11/#u15.3","15.3*"],
+      [367,"/school/nikolsky11/#u15.4","15.4*"],
+      [379,"/school/nikolsky11/#u16.1","16.1*"],
+      [384,"/school/nikolsky11/#u16.2","16.2*"],
+      [386,"/school/nikolsky11/#u16.3","16.3*"],
+      [390,"/school/nikolsky11/#u17.1","17.1*"],
+      [396,"/school/nikolsky11/#u17.2","17.2*"],
+      [401,"/school/nikolsky11/#u18.1","18.1*"],
+      [405,"/school/nikolsky11/#u18.2","18.2*"]
+    ],
+    5:[
+      [5,"/school/merzlyak/#g5/p1"],
+      [8,"/school/merzlyak/#g5/p2"],
+      [16,"/school/merzlyak/#g5/p3"],
+      [27,"/school/merzlyak/#g5/p4"],
+      [34,"/school/merzlyak/#g5/p5"],
+      [40,"/school/merzlyak/#g5/p6"],
+      [49,"/school/merzlyak/#g5/p7"],
+      [55,"/school/merzlyak/#g5/p8"],
+      [63,"/school/merzlyak/#g5/p9"],
+      [69,"/school/merzlyak/#g5/p10"],
+      [73,"/school/merzlyak/#g5/p11"],
+      [77,"/school/merzlyak/#g5/p12"],
+      [85,"/school/merzlyak/#g5/p13"],
+      [89,"/school/merzlyak/#g5/p14"],
+      [95,"/school/merzlyak/#g5/p15"],
+      [106,"/school/merzlyak/#g5/p16"],
+      [114,"/school/merzlyak/#g5/p17"],
+      [119,"/school/merzlyak/#g5/p18"],
+      [131,"/school/merzlyak/#g5/p19"],
+      [135,"/school/merzlyak/#g5/p20"],
+      [138,"/school/merzlyak/#g5/p21"],
+      [145,"/school/merzlyak/#g5/p22"],
+      [153,"/school/merzlyak/#g5/p23"],
+      [160,"/school/merzlyak/#g5/p24"],
+      [170,"/school/merzlyak/#g5/p25"],
+      [180,"/school/merzlyak/#g5/p26"],
+      [187,"/school/merzlyak/#g5/p27"],
+      [191,"/school/merzlyak/#g5/p28"],
+      [194,"/school/merzlyak/#g5/p29"],
+      [205,"/school/merzlyak/#g5/p30"],
+      [211,"/school/merzlyak/#g5/p31"],
+      [215,"/school/merzlyak/#g5/p32"],
+      [220,"/school/merzlyak/#g5/p33"],
+      [229,"/school/merzlyak/#g5/p34"],
+      [237,"/school/merzlyak/#g5/p35"],
+      [247,"/school/merzlyak/#g5/p36"],
+      [252,"/school/merzlyak/#g5/p37"],
+      [259,"/school/merzlyak/#g5/p38"]
+    ],
+    6:[
+      [5,"/school/merzlyak/#g6/p1"],
+      [10,"/school/merzlyak/#g6/p2"],
+      [15,"/school/merzlyak/#g6/p3"],
+      [21,"/school/merzlyak/#g6/p4"],
+      [28,"/school/merzlyak/#g6/p5"],
+      [35,"/school/merzlyak/#g6/p6"],
+      [43,"/school/merzlyak/#g6/p7"],
+      [48,"/school/merzlyak/#g6/p8"],
+      [52,"/school/merzlyak/#g6/p9"],
+      [58,"/school/merzlyak/#g6/p10"],
+      [67,"/school/merzlyak/#g6/p11"],
+      [76,"/school/merzlyak/#g6/p12"],
+      [83,"/school/merzlyak/#g6/p13"],
+      [86,"/school/merzlyak/#g6/p14"],
+      [94,"/school/merzlyak/#g6/p15"],
+      [100,"/school/merzlyak/#g6/p16"],
+      [103,"/school/merzlyak/#g6/p17"],
+      [107,"/school/merzlyak/#g6/p18"],
+      [114,"/school/merzlyak/#g6/p19"],
+      [120,"/school/merzlyak/#g6/p20"],
+      [127,"/school/merzlyak/#g6/p21"],
+      [134,"/school/merzlyak/#g6/p22"],
+      [141,"/school/merzlyak/#g6/p23"],
+      [144,"/school/merzlyak/#g6/p24"],
+      [151,"/school/merzlyak/#g6/p25"],
+      [158,"/school/merzlyak/#g6/p26"],
+      [164,"/school/merzlyak/#g6/p27"],
+      [174,"/school/merzlyak/#g6/p28"],
+      [182,"/school/merzlyak/#g6/p29"],
+      [186,"/school/merzlyak/#g6/p30"],
+      [190,"/school/merzlyak/#g6/p31"],
+      [197,"/school/merzlyak/#g6/p32"],
+      [201,"/school/merzlyak/#g6/p33"],
+      [206,"/school/merzlyak/#g6/p34"],
+      [212,"/school/merzlyak/#g6/p35"],
+      [215,"/school/merzlyak/#g6/p36"],
+      [220,"/school/merzlyak/#g6/p37"],
+      [228,"/school/merzlyak/#g6/p38"],
+      [232,"/school/merzlyak/#g6/p39"],
+      [238,"/school/merzlyak/#g6/p40"],
+      [243,"/school/merzlyak/#g6/p41"],
+      [248,"/school/merzlyak/#g6/p42"],
+      [253,"/school/merzlyak/#g6/p43"],
+      [259,"/school/merzlyak/#g6/p44"],
+      [269,"/school/merzlyak/#g6/p45"],
+      [274,"/school/merzlyak/#g6/p46"],
+      [282,"/school/merzlyak/#g6/p47"]
+    ],
+    7:[
+      [5,"/school/merzlyak/#g7/p1"],
+      [13,"/school/merzlyak/#g7/p2"],
+      [19,"/school/merzlyak/#g7/p3"],
+      [31,"/school/merzlyak/#g7/p4"],
+      [36,"/school/merzlyak/#g7/p5"],
+      [44,"/school/merzlyak/#g7/p6"],
+      [52,"/school/merzlyak/#g7/p7"],
+      [58,"/school/merzlyak/#g7/p8"],
+      [62,"/school/merzlyak/#g7/p9"],
+      [70,"/school/merzlyak/#g7/p10"],
+      [75,"/school/merzlyak/#g7/p11"],
+      [81,"/school/merzlyak/#g7/p12"],
+      [88,"/school/merzlyak/#g7/p13"],
+      [93,"/school/merzlyak/#g7/p14"],
+      [98,"/school/merzlyak/#g7/p15"],
+      [103,"/school/merzlyak/#g7/p16"],
+      [110,"/school/merzlyak/#g7/p17"],
+      [118,"/school/merzlyak/#g7/p18"],
+      [123,"/school/merzlyak/#g7/p19"],
+      [137,"/school/merzlyak/#g7/p20"],
+      [149,"/school/merzlyak/#g7/p21"],
+      [155,"/school/merzlyak/#g7/p22"],
+      [165,"/school/merzlyak/#g7/p23"],
+      [180,"/school/merzlyak/#g7/p24"],
+      [188,"/school/merzlyak/#g7/p25"],
+      [197,"/school/merzlyak/#g7/p26"],
+      [205,"/school/merzlyak/#g7/p27"],
+      [209,"/school/merzlyak/#g7/p28"],
+      [216,"/school/merzlyak/#g7/p29"]
+    ],
+    8:[
+      [5,"/school/merzlyak/#g8/p1"],
+      [10,"/school/merzlyak/#g8/p2"],
+      [19,"/school/merzlyak/#g8/p3"],
+      [24,"/school/merzlyak/#g8/p4"],
+      [35,"/school/merzlyak/#g8/p5"],
+      [41,"/school/merzlyak/#g8/p6"],
+      [51,"/school/merzlyak/#g8/p7"],
+      [59,"/school/merzlyak/#g8/p8"],
+      [67,"/school/merzlyak/#g8/p9"],
+      [75,"/school/merzlyak/#g8/p10"],
+      [89,"/school/merzlyak/#g8/p11"],
+      [94,"/school/merzlyak/#g8/p12"],
+      [105,"/school/merzlyak/#g8/p13"],
+      [109,"/school/merzlyak/#g8/p14"],
+      [116,"/school/merzlyak/#g8/p15"],
+      [126,"/school/merzlyak/#g8/p16"],
+      [133,"/school/merzlyak/#g8/p17"],
+      [144,"/school/merzlyak/#g8/p18"],
+      [157,"/school/merzlyak/#g8/p19"],
+      [164,"/school/merzlyak/#g8/p20"],
+      [172,"/school/merzlyak/#g8/p21"],
+      [182,"/school/merzlyak/#g8/p22"],
+      [188,"/school/merzlyak/#g8/p23"],
+      [197,"/school/merzlyak/#g8/p24"]
+    ],
+    9:[
+      [5,"/school/merzlyak/#g9/p1"],
+      [11,"/school/merzlyak/#g9/p2"],
+      [16,"/school/merzlyak/#g9/p3"],
+      [27,"/school/merzlyak/#g9/p4"],
+      [30,"/school/merzlyak/#g9/p5"],
+      [40,"/school/merzlyak/#g9/p6"],
+      [55,"/school/merzlyak/#g9/p7"],
+      [63,"/school/merzlyak/#g9/p8"],
+      [72,"/school/merzlyak/#g9/p9"],
+      [81,"/school/merzlyak/#g9/p10"],
+      [94,"/school/merzlyak/#g9/p11"],
+      [113,"/school/merzlyak/#g9/p12"],
+      [122,"/school/merzlyak/#g9/p13"],
+      [138,"/school/merzlyak/#g9/p14"],
+      [148,"/school/merzlyak/#g9/p15"],
+      [152,"/school/merzlyak/#g9/p16"],
+      [157,"/school/merzlyak/#g9/p17"],
+      [162,"/school/merzlyak/#g9/p18"],
+      [171,"/school/merzlyak/#g9/p19"],
+      [183,"/school/merzlyak/#g9/p20"],
+      [208,"/school/merzlyak/#g9/p21"],
+      [216,"/school/merzlyak/#g9/p22"],
+      [223,"/school/merzlyak/#g9/p23"],
+      [229,"/school/merzlyak/#g9/p24"],
+      [237,"/school/merzlyak/#g9/p25"],
+      [242,"/school/merzlyak/#g9/p26"]
+    ],
+  };
+  Object.keys(paragraphIndex).forEach(function(g) {
+    paragraphIndex[g].forEach(function(pair,i) {
+      if(g==='11'){
+        rows.push(['edition-n11p'+(i+1),'Никольский 11 · '+pair[2]+' · с. '+pair[0],pair[1],'Учебники',[],{grades:[11]}]);
+        return;
+      }
+      rows.push(['edition-mz'+g+'p'+(i+1),'Мерзляк '+g+' · § '+(i+1)+' · с. '+pair[0],pair[1],'Учебники',[],{grades:[Number(g)]}]);
+    });
+  });
   var catalogue = Object.freeze(rows.map(function (r) {
     return Object.freeze(Object.assign({}, r[5] || {}, { id: r[0], title: r[1], url: r[2], category: r[3], tags: Object.freeze(r[4].slice()) }));
   }));
@@ -609,6 +903,7 @@
   function classNumber(text) {
     var match = /(?:^|[^\d])(\d{1,2})\s*(?:[-–]?\s*(?:й|я|м|го|ом|ого)\s*)?класс/.exec(text)
       || /класс(?:а|е|у|ом)?\s*[:,-]?\s*(\d{1,2})(?!\d)/.exec(text)
+      || /(?:мерзляка?|никольск(?:ий|ого))\s*[,·:-]?\s*(?:алгебр[а-я]*|математик[а-я]*|геометри[а-я]*)\s*[,·:-]?\s*(1[01]|[5-9])(?!\d|[.]\d)/.exec(text)
       || /(?:муравина?|тюрина?|нелина?|лазарева?|мордкович[ау]?|рубин[ау]?|петерс[ое]на?|дорофеева?|виленкина?|атанасяна?|мерзляка?|макарычева?|алимова?|никольск(?:ий|ого)|иченск(?:ая|ой))\s*[,·:-]?\s*(\d{1,2})(?!\d)/.exec(text);
     if (match) return Number(match[1]);
     var word = /(?:^|[^а-я])(одиннадцат|десят|девят|восьм|седьм|шест|пят)(?:ый|ой|ом|ого|ому|ым|ая|ую|ые|ых)\s+класс/.exec(text);
@@ -867,15 +1162,9 @@
       return topic(['ratios-vilenkin'], 'Выберите задачу на отношение, прямую или обратную зависимость. В тренажёре есть режим общей доски.');
     if (/арженик|город маленьких дел/.test(text))
       return topic(/город|игр|карт/.test(text) ? ['arzhenikov-map', 'arzhenikov'] : ['arzhenikov', 'arzhenikov-map'], 'Откройте урок по нужному действию или выберите историю на карте города.');
-    if (/мерзляк/.test(text) && !/геометр/.test(text)) {
-      if (!grade && /алгебр/.test(text))
-        return topic(['merzlyak8-algebra','merzlyak9-algebra'], 'Какое у вас издание? Для 8 класса есть пять практикумов, для 9 класса — 26.');
-      if (grade === 8 || grade === 9)
-        return topic(/алгебр/.test(text) ? ['merzlyak' + grade + '-algebra'] : ['merzlyak' + grade + '-algebra', 'merzlyak'], grade === 8 ? 'В алгебре доступны практикумы по § 7 и § 9–12. Геометрия идёт отдельным курсом.' : 'Для алгебры есть 26 практикумов по изданию 2014 года. Геометрия идёт отдельным курсом.');
-    }
     if (/макарычев/.test(text) && grade === 9 && /2017|практикум/.test(text)) return topic(['makarychev9-2017', 'makarychev9'], 'Откройте практикумы по пяти главам учебника или перейдите к общему курсу.');
-    if (/муравин/.test(text) && (!grade || grade === 7)) return topic(['muravin'], 'Здесь собраны 18 тем за первое полугодие 7 класса.');
-    if (/нелин|лазарев/.test(text) && (!grade || grade === 10 || grade === 11)) return topic(['nelin'], 'Выберите 10 или 11 класс. В каждом маршруте доступны первые два раздела.');
+    if (/муравин/.test(text) && (!grade || grade === 7)) return topic(['muravin'], 'Выберите один из 32 пунктов. В конце курса есть повторение.');
+    if (/нелин|лазарев/.test(text) && (!grade || grade === 10 || grade === 11)) return topic(['nelin'], 'В 10 классе доступно 37 параграфов, в 11 классе — 21. Выберите класс и раздел.');
     if (/тьюринг|машин[а-я]* тюринг/.test(text)) return topic(['turing'], 'Выберите ленту и проверьте, как команда меняет клетку и положение головки.');
     if (/тюрин|статистик|гистограмм/.test(text)) return topic(['statistics','random-variable'], 'Начните с таблиц и диаграмм или исследуйте распределение случайной величины.');
     if (/колледж|(?:^|[^а-я])спо(?:$|[^а-я])/.test(text)) {
@@ -979,7 +1268,7 @@
       var byGrade = {
         5:['vilenkin5','peterson5','foundations'],6:['vilenkin6-textbook','peterson6','motion'],
         7:['grade7','makarychev7','muravin'],8:['makarychev8','merzlyak8-algebra','square-roots'],
-        9:['makarychev9','merzlyak9-algebra','makarychev9-2017'],10:['nelin','alimov','nikolsky'],11:['nelin','alimov']
+        9:['makarychev9','merzlyak9-algebra','makarychev9-2017'],10:['nelin','alimov','nikolsky'],11:['nelin','alimov','edition-n11']
       };
       return topic(byGrade[level] || ['courses','equations','foundations'], level ? 'Откройте свой учебник или укажите тему для отдельной тренировки.' : 'Выберите класс или напишите, какую тему нужно повторить.');
     }
@@ -1178,11 +1467,88 @@
     return '';
   }
 
+  function schoolEdition(text,state) {
+    if (!/мерзляк|никольск/.test(text) || /планиметр|стереометр|подоби|погорелов|атанасян|учител|информатик/.test(text)) return null;
+    var g=classNumber(text);
+    var otherYear=/(?:^|\D)(?:19\d\d|20(?!22)\d\d)(?!\d)/.test(text);
+    var exercise=/(?:задач[а-я]*|упр(?:ажн[а-я]*)?\.?|задани[а-я]*|номер)\s*(?:номер\s*)?\d/.test(text);
+    if (/геометр/.test(text) && !/геометрическ[а-я]* прогресси|интеграл[а-я]* в геометр/.test(text))return null;
+    function point(ids,message){return result('textbook',message,ids,state);}
+    if (/никольск/.test(text)) {
+      if(otherYear)return point(['edition-list'],'Вы указали другое издание. Сверьте автора и год, прежде чем искать номер пункта.');
+      if (g===11) {
+        if(exercise&&!/пункт|параграф|§/.test(text))return point(['edition-n11'],'Это номер упражнения. Практикум составлен по темам. Найдите пункт в оглавлении или укажите его страницу.');
+        var code=/(?:^|[^0-9.])(\d{1,2}\.\d{1,2})(?!\d|\.\d)/.exec(text);
+        var pg=/(?:стр(?:аниц[а-я]*)?\.?|с\.)\s*(\d+)(?!\d)/.exec(text);
+        var group=/(?:§|параграф[а-я]*)\s*(\d+)(?!\d)/.exec(text);
+        var sel=paragraphIndex[11],at=-1;
+        if(code)at=sel.findIndex(function(r){return r[2].replace('*','')===code[1];});
+        else if(group)at=sel.findIndex(function(r){return r[2].split('.')[0]===group[1];});
+        else if(pg && +pg[1]<410)at=sel.filter(function(r){return r[0]<=Number(pg[1]);}).length-1;
+        else if(!pg && /криволинейн[а-я]* трапец|площад[а-я]* под график/.test(text))at=sel.findIndex(function(r){return r[2]==='6.3';});
+        else if(!pg && /формул[а-я]* ньютон/.test(text))at=sel.findIndex(function(r){return r[2]==='6.6';});
+        else if(!pg && /первообразн/.test(text))at=sel.findIndex(function(r){return r[2]==='6.1';});
+        else if(!pg && /производн/.test(text) && !/применен|экстрем|исследован|сложн|обратн|правил|втор/.test(text))at=sel.findIndex(function(r){return r[2]==='4.1';});
+        if (at>=0) return point(['edition-n11p'+(at+1),'edition-n11'],'Пункт '+sel[at][2]+' начинается на с. '+sel[at][0]+'. Откройте занятие или всё оглавление.');
+      }
+      if (g===11) return point(['edition-n11'],'Откройте тему по номеру пункта или странице. Для базового уровня можно скрыть пункты со звёздочкой.');
+      if (g===null) return point(['nikolsky','edition-n11'],'Выберите класс и найдите тему по оглавлению 2022 года.');
+      return null;
+    }
+    if ((!g || g>=7) && !/алгебр/.test(text) && /треугольник|окружност|площад|пифагор|ромб|четырехугольник|трапец|параллелограмм|параллельн[а-я]* прям|биссектрис|вектор|(?:^| )уг(?:ол|л(?:а|у|ом|е|ы|ов|ам|ами|ах))(?: |$)/.test(text))return null;
+    if (/поляков|углубленн/.test(text) && (!g || g<=9))return point(['edition-list'],'Сверьте авторов и уровень в указателе изданий.');
+    if (g===null) {
+      if(otherYear)return point(['edition-list'],'Укажите класс и сверьте год издания в указателе учебников.');
+      if (/алгебр/.test(text))return point(['edition-mz7','edition-mz8','edition-mz9'],'Выберите класс, затем параграф алгебры по изданию 2022 года.');
+      if (/процент/.test(text))return point(['edition-mz5p37','edition-mz6p21','edition-mz9p15'],'Выберите задачу по классу. В 5 классе находят часть числа, в 6 сравнивают числа, в 9 исследуют изменение цены.');
+      return point(['edition-mz','merzlyak','merzlyak10'],'Выберите математику 5–6 классов, алгебру 7–9 или отдельный курс геометрии.');
+    }
+    if(g===11 || !paragraphIndex[g])return null;
+    if (/2014/.test(text) && g===9) return point(['merzlyak9-algebra','edition-mz9'],'Для издания 2014 года есть отдельные практикумы. Для нового издания выберите курс 2022 года.');
+    if (otherYear)return point(['edition-list'],'Сверьте год и уровень издания в указателе учебников.');
+    var id='edition-mz'+g, coords=paragraphIndex[g];
+    var requested=/(?:§|параграф[а-я]*)\s*(?:номер\s*)?(\d+)(?!\d)/.exec(text);
+    var page=/(?:^|[^\p{L}])(?:стр(?:аниц[а-я]*)?\.?|с\.)\s*(\d+)(?!\d)/u.exec(text);
+    var n=requested?Number(requested[1]):0;
+    if (!requested && page && +page[1]<={5:264,6:290,7:226,8:202,9:251}[g]) n=coords.filter(function(pair){return pair[0]<=Number(page[1]);}).length;
+    if (!requested && !page) {
+      if(/процент|скидк/.test(text)) n=({5:/все число|целое|число по|исходн/.test(text)?38:37,6:21,9:15})[g];
+      else if(g===5 && /треугольник/.test(text))n=14;
+      else if(g===5 && /площад[а-я]* прямоугольник/.test(text))n=21;
+      else if(g===5 && /средн[а-я]* арифмет/.test(text))n=36;
+      else if(g===6 && /длин[а-я]* окружност|площад[а-я]* круга/.test(text))n=25;
+      else if(g===6 && /окружност/.test(text))n=24;
+      else if(g===6 && /пропорци[яиюей]/.test(text))n=20;
+      else if(g===6 && /наименьш[а-я]* общ[а-я]* кратн|(?:^| )нок(?: |$)/.test(text))n=6;
+      else if(g===6 && /наибольш[а-я]* общ[а-я]* делит|(?:^| )нод(?: |$)/.test(text))n=5;
+      else if(g===7 && /многочлен/.test(text)&&!/умнож|вычит|слож|разлож|скобк/.test(text))n=8;
+      else if(g===7 && /линейн[а-я]* функц/.test(text))n=23;
+      else if(g===8 && /виет/.test(text))n=21;
+      else if(g===8 && /квадратн[а-я]* кор/.test(text))n=12;
+      else if(g===9 && /геометрическ[а-я]* прогресси/.test(text))n=/бесконеч/.test(text)?26:/сумм/.test(text)?25:24;
+      else if(g===9 && /квадратн[а-я]* неравен/.test(text))n=12;
+      else if(g===9 && /арифметическ[а-я]* прогресси/.test(text))n=/сумм/.test(text)?23:22;
+    }
+    if(n>0 && n<=coords.length) return point([id+'p'+n,id].concat(g===8?['edition-merz8']:[]),
+      (page&&!requested?'Ближайшее начало темы — ':'Откройте ')+'§ '+n+' на с. '+coords[n-1][0]+'. Решите задачу по шагам и попробуйте новую самостоятельно.');
+    if (requested||page) return point([id,'edition-list'],'Точного совпадения с изданием 2022 года нет. Сверьте параграф и страницу в оглавлении.');
+    if (g===8 && /практикум|самопроверк/.test(text))return point(['merzlyak8-algebra',id],'Отдельные проверки относятся к §§ 7 и 9–12. По всем 24 параграфам есть задания по шагам.');
+    if (g===8 && /оглавлен|указател|24 параграфа алгебры/.test(text))return point(['edition-merz8',id],'В указателе есть страницы учебника, занятия по шагам и дополнительные тренажёры.');
+    var choices=[id];
+    if(g===8||g===9)choices.push('merzlyak'+g+'-algebra');
+    if(g>=7&&!/алгебр/.test(text))choices.push('merzlyak');
+    return point(choices,'Для '+g+' класса есть практика по всем параграфам издания 2022 года. Выберите тему или введите страницу в оглавлении.');
+  }
+
   function directDestination(text, context, state, studyGoal) {
     function one(id, message) { return byId[id] ? result('topic', message, [id], state) : null; }
     var oge = hasExam(text, 'огэ'), ege = hasExam(text, 'егэ');
     if (/школ[ауые] (?:решения )?сложных (?:математических )?задач|лаборатори[яюи] математических открытий/.test(text)) {
       return one('exam-discovery-school', 'Выберите задачу на карте. Сначала попробуйте своё построение или запишите первый ход.');
+    }
+    if (!oge && !ege) {
+      var edition=schoolEdition(text,state);
+      if (edition)return edition;
     }
     if (oge && ege) return null;
     if (!oge && /вектор/.test(text) && !/баз/.test(text) && rejectsPrint(text))
@@ -1562,12 +1928,10 @@
     if (!oge && !ege && !/впр|стереометр|геометр|планиметр|треугол|окружност|подоби|погорелов|атанасян/.test(text)) {
       if (/макарычев/.test(text) && /2013/.test(text) && (grade===null||grade===8))
         return done(result('textbook','Откройте оглавление издания 2013 года и найдите нужный пункт или страницу.', ['edition-m8-2013','makarychev8'], state));
-      if (/мерзляк/.test(text)&&grade===8&&/параграф|§|страниц|оглавлен|все темы|2022/.test(text))
-        return done(result('textbook','В оглавлении алгебры 8 класса есть все 24 параграфа и отдельные проверки для пяти из них.', ['edition-merz8','merzlyak8-algebra'], state));
       if (/тюрин(?!г)/.test(text)&&grade>=7&&grade<=11)
         return done(result('textbook','Выберите пункт по номеру или печатной странице своего пособия.', [grade>=10?'edition-t10':'edition-t7','statistics'], state));
       if (/муравин/.test(text)&&numbers.length&&(grade===null||grade===7))
-        return done(result('textbook','В курсе Муравина выберите тему из первых 18 пунктов. Упражнения сгруппированы по темам.', ['muravin','edition-list'], state));
+        return done(result('textbook','В курсе Муравина выберите один из 32 пунктов. Упражнения сгруппированы по темам.', ['muravin','edition-list'], state));
       if (/указатель изданий|учебники по авторам|мордкович|рубин[ау]?(?:$|[^а-я])|колмогоров|колягин/.test(text)&&!/алимов/.test(text))
         return done(result('textbook','Найдите автора и год издания. В указателе можно выбрать упражнения по теме класса и работы для печати.', ['edition-list','courses'], state));
       if (/виленкин/.test(text) && (grade===5||grade===6) &&

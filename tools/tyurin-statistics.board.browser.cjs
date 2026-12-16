@@ -55,7 +55,7 @@ const catalogue=process.argv.includes('--merzlyak8-2022')?{
 }:process.argv.includes('--merzlyak9-2014')?{
   directory:'merzlyak9-2014',entries:[[55,26,26]],search:'merzlyak9-2014',match:'все параграфы',lesson:'55-13',chart:'svg[aria-label*="штриховая"]',storage:'math:merzlyak9-2014:v1:'
 }:process.argv.includes('--muravin7')?{
-  directory:'muravin7',entries:[[98,18,18]],search:'Муравин',match:'первое полугодие',lesson:'98-12',chart:'svg[aria-label*="График зависимости"]',storage:'math:muravin7:v1:'
+  directory:'muravin7',entries:[[98,32,32]],search:'Муравин',match:'32 темы',lesson:'98-12',chart:'svg[aria-label*="График зависимости"]',storage:'math:muravin7:v1:'
 }:{
   directory:'tyurin-statistics',entries:[[113,67,23],[114,29,10]],search:'Тюрин',match:'вероятность и статистика',lesson:'114-28',chart:'svg[aria-label*="рассеивания"]',storage:'math:tyurin-stats:v1:'
 };

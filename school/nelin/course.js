@@ -11,8 +11,11 @@
   const edition = document.getElementById('edition');
   edition.href = '../#book/source-' + bookId;
   edition.hidden = false;
-  const subject = grade === '10' ? 'Функции, уравнения и тригонометрия.' : 'Производная и интеграл.';
-  document.getElementById('intro').textContent = subject + ' Первое полугодие MathExam по изданию ' + bookYear + ' года. В каждом из первых 16 параграфов разбираем один приём и пробуем применить его на новых данных.';
+  const sections = grade === '10'
+    ? [[1,'Функции и уравнения'],[11,'Тригонометрия'],[17,'Тригонометрические уравнения и неравенства'],[25,'Корни и степени'],[31,'Показательная функция и логарифмы']]
+    : [[1,'Производная'],[14,'Интеграл'],[17,'Комбинаторика и вероятность'],[20,'Комплексные числа'],[21,'Уравнения и системы']];
+  document.querySelector('.grades [href="?grade='+grade+'"]').setAttribute('aria-current','page');
+  document.getElementById('intro').textContent = 'Издание ' + bookYear + ' года. Выбери раздел или открой свой параграф. Начни с примера, затем попробуй три авторские задачи.';
   function make(tag, text) {
     const node = document.createElement(tag);
     if (text) {
@@ -30,7 +33,7 @@
     }
     return node;
   }
-  function questionForm(question, id) {
+  function questionForm(question, id, markSolved) {
     const form = make('form');
     const label = make('label', question.prompt);
     const input = make('input');
@@ -87,6 +90,7 @@
         feedback.textContent = '';
       }
     } catch { /* Interactive checks also work with browser storage disabled. */ }
+    if (solved) markSolved(id);
     hint.addEventListener('toggle', () => {
       if (hint.open) { helped = true; persist(); }
     });
@@ -113,6 +117,7 @@
       } else {
         const mode = helped || hint.open ? 'assisted' : solved ? 'repeat' : 'independent';
         solved = true;
+        markSolved(id);
         last = {value, mode};
         showCorrect(mode);
         try { localStorage.setItem(key,value); } catch { /* Keep the historical success when a later attempt fails. */ }
@@ -131,19 +136,44 @@
     const start = make('h2','Параграфы');
     start.id = 'contents';
     topics.append(start);
+    const menu = make('nav');
+    menu.className = 'sections';
+    menu.setAttribute('aria-label','Разделы учебника');
+    sections.forEach(([first, name], index) => {
+      const last = (sections[index + 1]?.[0] ?? lessons.length + 1) - 1;
+      const range = first === last ? '§ '+first : '§§ '+first+'–'+last;
+      const link = jump('#part-'+first, name);
+      link.prepend(make('span',range));
+      menu.append(link);
+    });
+    topics.append(menu);
     for (const lesson of lessons) {
+      const chapter = sections.find(([first])=>first===lesson.section);
+      if (chapter) {
+        const heading = make('h3',chapter[1]);
+        heading.id = 'part-'+chapter[0]; heading.tabIndex = -1;
+        topics.append(heading);
+      }
       const unit = make('details'); unit.id='unit-'+lesson.section;
-      unit.append(make('summary','§ '+lesson.section+' · '+lesson.title));
+      const summary = make('summary','§ '+lesson.section+' · '+lesson.title);
+      const badge = make('small');
+      const solvedHere = new Set();
+      const markSolved = id => {
+        solvedHere.add(id);
+        badge.textContent = 'Решено '+solvedHere.size+' из '+(lesson.questions.length+Number(!!lesson.transfer));
+        summary.append(badge);
+      };
+      unit.append(summary);
       const ref = make('p','Учебник '+bookYear+' года · с. '+lesson.page); ref.className='ref';
       if (lesson.transfer) ref.append(' · ',jump('#'+unit.id+'-check','На новых данных'));
       unit.append(ref, make('h2','Разобранный пример'), make('p',lesson.example));
       lesson.questions.forEach((q,i) => {
-        const step=make('section'); step.append(make('h2',i?'Самостоятельно':'Первый шаг'),questionForm(q,unit.id+'-'+i));unit.append(step);
+        const step=make('section'); step.append(make('h2',i?'Самостоятельно':'Первый шаг'),questionForm(q,unit.id+'-'+i,markSolved));unit.append(step);
       });
       if (lesson.transfer) {
         const step=make('section');
         step.id = unit.id + '-check';
-        step.append(make('h2','Проверка на новых данных'),questionForm(lesson.transfer,unit.id+'-transfer'));
+        step.append(make('h2','Проверка на новых данных'),questionForm(lesson.transfer,unit.id+'-transfer',markSolved));
         unit.append(step);
       }
       const nav = make('nav');
@@ -159,7 +189,8 @@
       if (!target || !topics.contains(target)) return;
       const unit = target.closest('details');
       if (unit) unit.open = true;
-      if (target.id.endsWith('-check')) target.querySelector('input').focus({preventScroll:true});
+      if (target.id.startsWith('part-')) target.focus({preventScroll:true});
+      else if (target.id.endsWith('-check')) target.querySelector('input').focus({preventScroll:true});
       else if (target === unit) unit.querySelector('summary').focus({preventScroll:true});
       target.scrollIntoView({block:'start'});
     }
@@ -169,7 +200,7 @@
   async function load() {
     topics.textContent='Загружаем темы…';
     try {
-      const response=await fetch('grade-'+grade+'.json');
+      const response=await fetch('grade-'+grade+'.json?v=20261216-year');
       if (!response.ok) throw Error('Course unavailable');
       render(await response.json());
     } catch {

@@ -197,12 +197,16 @@
       picks.hidden = true;
       picks.replaceChildren();
       const q = search.value.trim();
-      if (q.length < 3 || section !== 'Все') return;
+      const bookQuery = section === 'По учебникам' && /мерзляк|никольск/i.test(q);
+      if (q.length < 3 || (section !== 'Все' && !bookQuery)) return;
       timer = setTimeout(() => {
         const r = getAnswer(q);
         if (!r || ['unknown','privacy','navigation-only','cabinet','difficulty'].includes(r.kind)) return;
-        const targets = (r.links || []).map(row => entries.get(row.url)).filter(row => row && row.url !== '/trainers/');
+        const targets = (r.links || []).map(row => entries.get(row.url)).filter(row => row && row.url !== '/trainers/' && (!bookQuery || /^(?:edition-(?:mz|n11|list)|merzlyak|nikolsky)/.test(row.id)));
         if (!targets.length) return;
+        // Keep the filtered list as the source of course cards. Add a direct
+        // lesson or edition lookup when the list itself has no such link.
+        if (bookQuery && one('#empty')?.hidden && !/^edition-(?:mz[5-9]|n11)p\d+$/.test(targets[0].id)) return;
         picks.append(node('strong','mx-picks-title','С чего начать'));
         for (const entry of targets) picks.append(link(entry));
         picks.hidden = false;
@@ -374,12 +378,12 @@
     }
   }
   const options = {
-    '5':['/courses/vilenkin-5/','peterson5','vilenkin5-part1','foundations','vpr-g5'],
-    '6':['/courses/vilenkin-6/','peterson6','percent-intro','/trainers/motion-grade6/','vpr-g6'],
-    '7':['grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
-    '8':['makarychev8','/trainers/merzlyak8-2022/','atanasyan','merzlyak','pogorelov','vpr-g8','vpr-g8u'],
-    '9':['makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','oge'],
-    '10–11':['alimov','nikolsky','/school/nelin/','stereo','merzlyak10','vpr-g10','/ege-baza/','ege-profile']
+    '5':['edition-mz5','/courses/vilenkin-5/','peterson5','vilenkin5-part1','foundations','vpr-g5'],
+    '6':['edition-mz6','/courses/vilenkin-6/','peterson6','percent-intro','/trainers/motion-grade6/','vpr-g6'],
+    '7':['edition-mz7','grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
+    '8':['edition-mz8','makarychev8','/trainers/merzlyak8-2022/','atanasyan','merzlyak','pogorelov','vpr-g8','vpr-g8u'],
+    '9':['edition-mz9','makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','oge'],
+    '10–11':['alimov','nikolsky','edition-n11','/school/nelin/','stereo','merzlyak10','vpr-g10','/ege-baza/','ege-profile']
   };
 
   // One explicit bookmark, never an automatic log of pages opened or work

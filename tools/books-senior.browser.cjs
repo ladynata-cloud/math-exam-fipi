@@ -15,8 +15,8 @@ const server=createServer((req,res)=>{
   fs.createReadStream(file).pipe(res);
 });
 const answers={
-  10:['5','6','4','8','6','4','-15','39','3','-5','210','-5/12','-7/25','1/3','-15/17','-7/25'],
-  11:['4','8','-4','-54','-4','-4','-3/4','-5','-13/12','10','0','-9','0.02','9','5','11']
+  10:['5','6','4','8','6','4','-15','39','3','-5','210','-5/12','-7/25','1/3','-15/17','-7/25','-6','-45','270','3','4/3','0','7','119','36','6','25','9','4','3','160','4','2','3','4','2','1'],
+  11:['4','8','-4','-54','-4','-4','-3/4','-5','-13/12','10','0','-9','0.02','9','5','11','40','2/5','6','13','3']
 };
 async function within(page) {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),page.url());
@@ -149,7 +149,7 @@ async function senior(page,origin,folder) {
       for(const grade of [10,11]) await nelin(page,origin,grade);
       assert.deepEqual(errors,[]);
       await context.close();
-      console.log('SENIOR_PRACTICE_OK',width,'two course returns, typed errors and independent work, 32 transfer tasks and targeted hints');
+      console.log('SENIOR_PRACTICE_OK',width,'two course returns, typed errors and independent work, 58 transfer tasks and targeted hints');
     }
   }finally{ await browser?.close(); server.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});
