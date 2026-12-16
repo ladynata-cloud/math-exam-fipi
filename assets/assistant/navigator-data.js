@@ -510,6 +510,7 @@
     ["catalog-trainers-quadratic-inequalities-lab","Квадратные неравенства — парабола и интервалы","/trainers/quadratic-inequalities-lab.html","Практика",[]],
     ["catalog-trainers-recursion-ladder-paths","Рекурсивная лестница и дерево путей","/trainers/recursion_ladder_paths.html","Информатика",[]],
     ["catalog-trainers-school-workshop-check","Итоговая работа по математике · 5–11 классы","/trainers/school-workshop-check/","Практика",[]],
+    ["catalog-trainers-symmetry-6","Осевая и центральная симметрия — тренажёр для 6 класса","/trainers/symmetry-6.html","Практика",[]],
     ["catalog-trainers-task14-progressions-trainer","ОГЭ №14 — прогрессии (пошаговый тренажёр)","/trainers/task14-progressions-trainer.html","Практика",[]],
     ["catalog-trainers-turing-trainer-modular-v3","Машина Тьюринга · модули","/trainers/turing-trainer-modular-v3.html","Информатика",[]],
     ["catalog-trainers-turing-trainer-universal","Машина Тьюринга · универсальный тренажёр","/trainers/turing-trainer-universal.html","Информатика",[]],
