@@ -3464,6 +3464,24 @@
       "afterSha256": "ec5e3bcb578432621fb41e6090ff24f6ddb4b1b6a10a242291473eb701aa0ada",
       "placement": "before-head-close",
       "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
+    },
+    "stereo-course/merzlyak-10-advanced/index.html": {
+      "beforeSha256": "66451952a706ec98b996dc62a932424514a7527db22262b04edca97582b856d6",
+      "afterSha256": "26c150edefc541c404c517f1dd9a4f47c72ca7f4a8debdbab297a092a79d361e",
+      "placement": "before-head-close",
+      "sourceSha": "57c713f15874396ba9beb580f707833f7ddbb929"
+    },
+    "stereo-course/merzlyak-11-advanced/index.html": {
+      "beforeSha256": "6dfa3a407b17eb0f9e0fbf1e749755e351c97a37aed086835dcbd843fe6308ac",
+      "afterSha256": "0f19db170c978842ee158dac0e5e2ed6959bf6c6fb8dceb0b4cd73b0299d6767",
+      "placement": "before-head-close",
+      "sourceSha": "57c713f15874396ba9beb580f707833f7ddbb929"
+    },
+    "stereo-course/merzlyak-11-base/index.html": {
+      "beforeSha256": "82b2b2f7f7d48659f5c3830ba329799dfb737bc375c3ced27f52197f6bac8afe",
+      "afterSha256": "891b429e856e15425525ffef025ffd234559635a8e3d60583d72bfb191920f3c",
+      "placement": "before-head-close",
+      "sourceSha": "57c713f15874396ba9beb580f707833f7ddbb929"
     }
   },
   "provenance": {
@@ -4143,7 +4161,10 @@
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
     "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
     "ege-profil/space-methods/index.html": "sitemap",
-    "stereo-course/pogorelov-10-11/index.html": "sitemap"
+    "stereo-course/pogorelov-10-11/index.html": "sitemap",
+    "stereo-course/merzlyak-10-advanced/index.html": "sitemap",
+    "stereo-course/merzlyak-11-advanced/index.html": "sitemap",
+    "stereo-course/merzlyak-11-base/index.html": "sitemap"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -9022,6 +9043,16 @@
         "stereo-course/pogorelov-10-11/index.html"
       ],
       "reason": "Pogorelov 10–11, 2022 edition. Separate public reader for the upper grades."
+    },
+    {
+      "sourceBaseSha": "57c713f15874396ba9beb580f707833f7ddbb929",
+      "task": "docs/tasks/MERZLYAK_GEOMETRY_1011_20261216.md",
+      "addedPages": [
+        "stereo-course/merzlyak-10-advanced/index.html",
+        "stereo-course/merzlyak-11-advanced/index.html",
+        "stereo-course/merzlyak-11-base/index.html"
+      ],
+      "reason": "Merzlyak high-school geometry. Separate public URLs for grade 10 advanced and both editions for grade 11."
     }
   ]
 }
