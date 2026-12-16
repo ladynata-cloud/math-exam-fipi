@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4",
+  "baseSha": "0935478d55f08bb8744fa953ef52313eef81d569",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2257,10 +2257,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "c503ed05ddf297be4e28e4351d0b879340dd0a608eb401c7b41b0c993289b6c6",
-      "afterSha256": "c16d2a6f2be9a6e59e6748b2c7958d36806f11b43f0412bbda4d7271526089e3",
+      "beforeSha256": "95e8d5aec3ca5f9e17b9d7322ed8e4a717bb48b873dacfcf16c41002653c942d",
+      "afterSha256": "0e8f33ab12aadfa221b23746f4e64e43c8ee480652d9c7457c907678994b7890",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -3442,10 +3442,10 @@
       "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
     },
     "school/nelin/index.html": {
-      "beforeSha256": "1e143f7e2a947347994447f4ee5aaff4e6a482fffe174bd30dc277abf362b1ef",
-      "afterSha256": "433ed59908f3e9fcc65b7f72b0a7fb4721be7777ee16e1ff9849dd2f19bd985f",
+      "beforeSha256": "b0b34b2b98cc4ab733cd1359b55594f72fde92188911607449568ab62e6ed4a7",
+      "afterSha256": "bb3f1c1eb0c0f1dbca620e8bff79f386ca4aa6493fe047764877032ae0570d35",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
     },
     "trainers/college-vectors/index.html": {
       "beforeSha256": "cf876879781b1e052368e8d030dfe414a171c37129fecc1ba3462565ad00b312",
@@ -3482,6 +3482,18 @@
       "afterSha256": "eaa424039eba6f35a632c4c780d50fb062e9d94ae9cecc9465f8586c1072c589",
       "placement": "before-head-close",
       "sourceSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4"
+    },
+    "school/merzlyak/index.html": {
+      "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
+      "afterSha256": "464eba4d3cf04926d938d1371075ca9eb06e0a63f6be64264a0d671b71b14b6c",
+      "placement": "before-body-close",
+      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+    },
+    "school/nikolsky11/index.html": {
+      "beforeSha256": "b878928c6e4f1448f20268d417c161c13fe861db4070e918c3171b3b3e3626ac",
+      "afterSha256": "a020d1456d4ebc5fa3c92da94402202b1285f82e44c595734c1645cd5a9c0373",
+      "placement": "before-body-close",
+      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
     }
   },
   "provenance": {
@@ -4164,7 +4176,9 @@
     "stereo-course/pogorelov-10-11/index.html": "sitemap",
     "stereo-course/merzlyak-10-advanced/index.html": "sitemap",
     "stereo-course/merzlyak-11-advanced/index.html": "sitemap",
-    "stereo-course/merzlyak-11-base/index.html": "sitemap"
+    "stereo-course/merzlyak-11-base/index.html": "sitemap",
+    "school/merzlyak/index.html": "sitemap; courses/index.html; trainers/index.html",
+    "school/nikolsky11/index.html": "sitemap; courses/index.html; trainers/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -8833,6 +8847,16 @@
         "stereo-course/merzlyak-11-base/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4",
+      "sourceBaseSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "task": "docs/tasks/MERZLYAK_AND_SECOND_TERMS_20261216.md",
+      "changedPaths": [
+        "school/index.html",
+        "school/nelin/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
@@ -9064,6 +9088,15 @@
         "stereo-course/merzlyak-11-base/index.html"
       ],
       "reason": "Merzlyak high-school geometry. Separate public URLs for grade 10 advanced and both editions for grade 11."
+    },
+    {
+      "sourceBaseSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "task": "docs/tasks/MERZLYAK_AND_SECOND_TERMS_20261216.md",
+      "addedPages": [
+        "school/merzlyak/index.html",
+        "school/nikolsky11/index.html"
+      ],
+      "reason": "School mathematics and algebra practice by paragraph, Merzlyak grades 5–9 and Nikolsky grade 11."
     }
   ]
 }
