@@ -1,0 +1,33 @@
+name: Stereometry by topic
+on:
+  pull_request:
+    paths:
+      - 'stereo-course/guide/**'
+      - 'stereo-course/assets/**'
+      - 'tools/stereo-guide/**'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/navigator-data.js'
+      - 'courses/index.html'
+      - '.github/workflows/stereo-learning-system.yml'
+permissions:
+  contents: read
+jobs:
+  stereometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check tasks, drawings, feedback, learning records and topic links
+        run: |
+          node tools/stereo-guide/build.cjs --check
+          node --test tools/stereo-guide/guide.test.cjs
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - name: Follow a pupil from a question to a book and back on mobile and desktop
+        run: |
+          node tools/stereo-guide/practice.browser.cjs
+          node tools/stereo-guide/links.browser.cjs
+      - run: git diff --check

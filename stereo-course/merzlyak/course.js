@@ -48,6 +48,14 @@ function makeBook(data){
 }
 if(typeof module!=='undefined'){module.exports={numeric,makeBook,near};return;}
 const $=s=>document.querySelector(s),main=$('#lesson');
+// The hash identifies the learner's exercise. A skip link must not replace it.
+$('.skip').addEventListener('click',e=>{
+  e.preventDefault();
+  const target=main.querySelector('.paper')||main.querySelector('[data-do=find]')||main;
+  if(target===main)main.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+});
 const arrow='<span aria-hidden="true">→</span>';
 const action=(a,s,cls='')=>'<button type="button" class="'+cls+'" data-do="'+a+'">'+s+'</button>';
 const go=(path,s,cls='')=>'<a class="'+cls+'" href="#'+path+'">'+s+'</a>';
@@ -95,7 +103,8 @@ function start(data){
   }
   function helper(includeExamples=true){
     let more=includeExamples?examples(t).filter(e=>e.source!==current):[];
-    return side(category('Опора · '+keyOf(t))+drawTitle(t.title)+'<p>'+esc(t.idea)+'</p><div class="formula">'+esc(t.formula)+'</div>'+
+    return side(category('Опора · '+keyOf(t))+drawTitle(t.title)+
+      '<details class="pad"><summary>Вспомнить правило</summary><p>'+esc(t.idea)+'</p><div class="formula">'+esc(t.formula)+'</div></details>'+
       (more.length?'<div class="side-list"><h3>С разбором по шагам</h3>'+more.map(e=>go(e.source,'№ '+e.source+' · с. '+e.page+arrow)).join('')+'</div>':'')+
       go('lab/'+t.n,'Опыт с моделью '+arrow,'text-link')+
       (t.n<100?go('list/'+t.n,'Все упражнения параграфа '+arrow,'text-link'):''));
@@ -176,6 +185,17 @@ function start(data){
       }
     };
   }
+  function practice(){
+    const path='try/'+t.n+'/';
+    const pending=[0,1].find(i=>!fmtState(record(path+i).result));
+    return {path:path+(pending??0),label:pending===undefined?'Результаты по теме':'Самопроверка по теме'};
+  }
+  // Two tasks belong to the topic. The exercise and its optional worked example
+  // remain separate destinations, even when the learner resumes on task two.
+  function practiceSource(){
+    const from=problems.get(record('practice/'+t.n).source);
+    return from?.t===t?from:null;
+  }
   function guided(example){
     figure=example.source&&sceneFor?.(example.source);
     const built=attempt.correct===true;
@@ -186,6 +206,7 @@ function start(data){
       '<p class="question">'+esc(example.problem)+'</p>';
     const diagram=figure?'<div class="bound"><div id="diagram" class="task-scene"></div>'+
         (shown?'<div class="scene-steps">'+Array.from({length:shown+1},(_,i)=>'<button type="button" aria-pressed="'+(i===(attempt.diagram??shown))+'" data-view="'+i+'">'+(i?'Шаг '+i:'Дано')+'</button>').join('')+'</div>':'')+(shown?action('read-step','Вернуться к объяснению ↓','bare jump'):'')+'</div>':'';
+    const check=practice();
     const work='<h3>'+esc(example.ask)+'</h3>'+
       (!built?choices([example.right,example.wrong])+(attempt.error?feedback(example.why,'warm'):'')+
         (attempt.hint?feedback(example.hint):action('hint','Взять подсказку','bare')):
@@ -193,7 +214,7 @@ function start(data){
         (shown&&figure?action('see-step','Посмотреть на чертеже ↑','bare jump'):'')+
         (end?'<div class="answer"><strong>Итог</strong> '+esc(example.answer)+'</div>':
           action('step',shown?'Следующий шаг · '+(shown+1)+' из '+example.steps.length:'Сверить первый шаг','primary')))+
-      note()+'<div class="actions">'+go('try/'+t.n+'/0','Решить самостоятельно '+arrow,'primary')+
+      note()+'<div class="actions">'+go(check.path,check.label+' '+arrow,'primary')+
       (built||attempt.hint||attempt.error?action('again','Ещё раз','quiet'):'')+'</div>'+
       (returnTo(t)?go(returnTo(t),'Вернуться к № '+returnTo(t),'text-link'):'');
     return figure?'<section class="panel sheet paired"><div class="statement">'+header+'</div>'+diagram+
@@ -204,15 +225,18 @@ function start(data){
     return problems.get(origin)?.t===t&&origin!==current?origin:null;
   }
   function companion(e){
+    const check=practice();
     return frame(category('Упражнение · с. '+e.page)+drawTitle('№ '+e.source)+
       '<p class="question">Открой условие в своём учебнике. Что дано и какой факт нужно установить?</p>'+
       note()+(attempt.hint?feedback(e.tip):action('hint','Подсказка к № '+e.source,'primary'))+
       (attempt.hint?'<p>Добавь к записи, почему этот приём подходит к твоему условию.</p>':'')+
       '<div class="actions">'+go(linkFor(t),'Разобрать пример № '+t.source+' '+arrow,'quiet')+
-      go('try/'+t.n+'/0','Потренироваться','quiet')+'</div>'+
+      go(check.path,check.label,'quiet')+'</div>'+
       '<small>Здесь сохраняется твоя запись. Оценку за решение по записи сайт не ставит.</small>',helper());
   }
   function checkPage(){
+    const source=practiceSource(),origin=returnTo(t);
+    const back=source?.source||origin;
     const [task,answer,explain,other,why]=t.transfer[part],num=typeof answer==='number';
     const result=attempt.result,finished=!!fmtState(result),next=1-part;
     const form='<form id="answer-form"><label for="number">Ответ числом</label><div class="pair"><input id="number" type="text" autocomplete="off" maxlength="70" placeholder="Число или дробь" value="'+esc(attempt.input||'')+'"><button class="primary">Проверить</button></div></form>';
@@ -223,7 +247,8 @@ function start(data){
       '<div class="actions">'+(attempt.hint?'':action('hint','Вспомнить правило','quiet'))+(attempt.misses?action('reveal','Разобрать решение','quiet'):'')+'</div>');
     const progress=score(t.n);
     const openRule=attempt.hint&&!finished;
-    return frame(category('Проверь себя · '+keyOf(t))+drawTitle(title)+
+    return frame(category('Самопроверка по теме · '+keyOf(t))+drawTitle(title)+
+      (back?go(back,'Вернуться к № '+back,'text-link'):'')+
       '<p class="question">'+esc(task)+'</p>'+shown+
       (openRule?feedback(t.idea+' '+t.formula):'')+
       (finished?'<div class="actions">'+(progress[next]&&topics[topics.indexOf(t)+1]?go(linkFor(topics[topics.indexOf(t)+1]),'Следующая тема '+arrow,'primary'):go('try/'+t.n+'/'+next,(progress[next]?'Открыть задачу ':'Решить задачу ')+(next+1)+' '+arrow,'primary'))+
@@ -231,8 +256,9 @@ function start(data){
       '<details class="pad"><summary>Черновик</summary>'+note()+'</details>',
       side(category('Самостоятельная работа')+drawTitle(t.title)+'<p>Сначала попробуй без опоры. Можно вернуться к разбору и проверить идею на второй задаче.</p>'+
       '<div class="side-list">'+progress.map((r,i)=>go('try/'+t.n+'/'+i,'Задача '+(i+1)+'<small>'+esc(fmtState(r)||(part===i?'Сейчас':'Открыть'))+'</small>',part===i?'current':'')).join('')+'</div>'+
-      go(linkFor(t),'Пример по шагам '+arrow,'text-link')+
-      go('lab/'+t.n,'Опыт с моделью '+arrow,'text-link')+(returnTo(t)?go(returnTo(t),'Вернуться к № '+returnTo(t),'text-link'):'')));
+      (origin&&origin!==back?go(origin,'К исходному № '+origin,'text-link'):'')+
+      (back===linkFor(t)?'':go(linkFor(t),'Пример по теме '+arrow,'text-link'))+
+      go('lab/'+t.n,'Опыт с моделью '+arrow,'text-link')));
   }
   function grid(items){
     return '<div class="numbers">'+items.map(e=>go(e.source,'<strong>'+e.source+'</strong><small>с. '+e.page+'</small>'+(e.example?'<span>Разбор</span>':''),
@@ -288,7 +314,9 @@ function start(data){
     figure=null;
     const n=t.n,i=topics.indexOf(t),prev=topics[i-1],next=topics[i+1];
     const status=topics.reduce((v,l)=>v+success(l.n),0),max=topics.length*2;
-    const tabs=[['lab/'+n,'Опыт','lab'],[linkFor(t),'Разбор','guided'],['try/'+n+'/'+(part||0),'Проверь себя','try']];
+    const source=mode==='try'?practiceSource():item;
+    const tabs=[['lab/'+n,'Опыт','lab'],[source?.example?source.source:linkFor(t),'Разбор','guided'],
+      [mode==='try'?current:practice().path,'Задачи по теме','try']];
     if(n<100)tabs.push(['list/'+n,'Номера','list']);
     const resume=record('resume'),back=resume.path&&resume.path!==current&&byId.has(resume.topic)&&
       /^(?:(?:lab|topic|try|list)\/\d+(?:\/[01])?|\d+\.\d+)$/.test(resume.path);
@@ -345,6 +373,9 @@ function start(data){
     if(e.target.id==='number')save({input:e.target.value});
   });
   main.addEventListener('click',e=>{
+    if(item&&e.target.closest('.sheet a[href^="#try/"],.tabs a[href^="#try/"]')){
+      store('practice/'+t.n,{source:item.source});
+    }
     const view=e.target.closest('[data-view]');
     if(viewer&&view){
       const num=Number(view.dataset.view);
@@ -397,7 +428,7 @@ function start(data){
   });
   function navigate(first=false){
     if(viewer){viewer.destroy();viewer=null;}
-    const path=location.hash.slice(1)||'lab/'+data.featured;
+    const path=(location.hash==='#lesson'?'':location.hash.slice(1))||'lab/'+data.featured;
     const [act,n,k]=path.split('/');
     current=path;item=problems.get(path);part=0;pose=null;
     if(item){

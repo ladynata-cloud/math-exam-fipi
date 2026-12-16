@@ -814,6 +814,21 @@
     const params = new URLSearchParams(root.location.search);
     if (['embed','embedded','board','print','preview','offline','room','teacher','learning','groupLesson','g7-board','exam'].some(key => params.has(key))) return;
     const path = root.location.pathname.replace(/\/index\.html$/, '/');
+    // Only the web versions of the courses share topic links. Keep boards,
+    // account work, downloads and other subjects independent of the guide.
+    if (!shelf && !document.getElementById('sg-paths') &&
+        (/^\/stereo-course\/(?:(?:literacy|textbook|sections|pogorelov-10-11|merzlyak-1[01]-(?:base|advanced))\/)?$/.test(path) ||
+         /^\/trainers\/college-stereometry\//.test(path) ||
+         (path === '/trainers/discovery-workshop.html' && params.get('topic') === 'section') ||
+         ['/ege-profil/space-methods/', '/ege-profil/atanasyan-10-11/lesson.html',
+          '/ege-profil/trainers/stereo-t14.html', '/ege-profil/trainers/stereo/', '/ege-profil/trainers/stereo/trainer.html',
+          '/ege-profil/start/', '/ege-profil/part-two/', '/ege-baza/path/', '/ege-baza/labs/'].includes(path))) {
+      const maps = element('script', undefined, {id:'sg-paths', src:'/stereo-course/guide/paths.js?v=20261216'});
+      maps.addEventListener('load', () => document.head.append(
+        element('script', undefined, {src:'/stereo-course/guide/bridge.js?v=20261216'})
+      ), {once:true});
+      document.head.append(maps);
+    }
     const selectedGrade = path === '/geometry-merzlyak/' && /^\?grade=[789]$/.test(root.location.search);
     const textbook = path === '/geometry-course/textbook/';
     const planes = /^\/geometry-(?:course|merzlyak|pogorelov)\/(?:atlas\/(?:triangle-(?:signs|sas)|merzlyak-base-7-(?:8|11)|pogorelov-base-7-(?:20|27)|similarity(?:-signs|-method)?|trapezoid|inscribed|area-triangle|merzlyak-base-8-(?:8|9|12|13|14|22|23)|pogorelov-base-(?:8-59|9-(?:103|106|107|126|130)))\.html)?$/.test(path)
