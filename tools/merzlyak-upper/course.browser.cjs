@@ -70,7 +70,7 @@ async function traverse(){
       }else if(act===1){
         click('hint');answer(true);check(q('.sheet .tag')?.textContent==='С помощью','hint');
       }else{
-        answer(false);check(q('.notice.warm')&&!q('.sheet .tag'),'diagnosis');fits();
+        answer(false);check(document.activeElement.matches('.sheet .notice.warm')&&!q('.sheet .tag'),'focus on diagnosis');fits();
         if(act===2){answer(true);check(q('.sheet .tag')?.textContent==='После исправления','retry');}
         else{click('reveal');click('again');answer(true);check(q('.sheet .tag')?.textContent==='Повторное решение','shown solution');}
       }
@@ -83,7 +83,7 @@ async function traverse(){
     check(!q('.steps,.answer'),'solution leaked');
     const diagram=!!q('#diagram');
     if(diagram)diagrams++;
-    click('pick1');check(q('.sheet .warm')&&!q('.steps'),'wrong first move');
+    click('pick1');check(document.activeElement.matches('.sheet .notice.warm')&&!q('.steps'),'wrong first move');
     click('hint');check(all('.sheet .notice').length===2,'second level of help');fits();
     click('pick0');
     for(let k=1;k<=task.steps.length;k++){
@@ -104,11 +104,18 @@ async function traverse(){
   try{
     const reader=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:720}});
     await fixture(reader,errors);
+    await reader.goto(origin+'/courses/#space');
+    const books=reader.locator('#space h2 a[href^="/stereo-course/merzlyak-"]');
+    assert.equal(await books.count(),4);
     for(const slug of editions){
+      const start=reader.locator('#space .button[href="/stereo-course/merzlyak-'+slug+'/"]');
+      assert.equal(await start.count(),1);
+      assert(await start.isVisible());
       await reader.goto(url(slug));
       assert.equal(await reader.locator('.nojs details').count(),require('../../stereo-course/merzlyak-'+slug+'/book.json').lessons.length);
       await reader.locator('.nojs summary').first().click();
       assert(await reader.locator('.nojs li').first().isVisible());
+      await reader.goto(origin+'/courses/#space');
     }
     await reader.close();
     const pupil=await browser.newPage({viewport:{width:360,height:740}});

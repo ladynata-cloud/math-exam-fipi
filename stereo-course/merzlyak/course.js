@@ -326,7 +326,7 @@ function start(data){
     if(fmtState(attempt.result))return;
     const misses=(+attempt.misses||0)+1;
     save(correct?{result:attempt.seen?'repeat':attempt.hint?'help':attempt.misses?'retry':'first',issue:''}:{issue,misses});
-    render(false,'.notice');
+    render(false,'.sheet .notice');
   }
   function submitNumber(){
     const raw=$('#number').value;
@@ -375,11 +375,11 @@ function start(data){
       save({hint:true});render(false,'.sheet .notice:not(.warm)');return;
     }
     if(mode==='try'){
-      if(a==='reveal'&&attempt.misses){save({result:'shown'});render(false,'.notice');}
+      if(a==='reveal'&&attempt.misses){save({result:'shown'});render(false,'.sheet .notice');}
       if(a==='pick0'||a==='pick1')checkTransfer(a==='pick0');
     }else if(mode==='guided'){
       if(a==='pick0'||a==='pick1'){
-        save(a==='pick0'?{correct:true}:{error:true});render(false,'.notice');
+        save(a==='pick0'?{correct:true}:{error:true});render(false,'.sheet .notice');
       }
       if(a==='step'){
         const count=(Number(attempt.shown)||0)+1;
