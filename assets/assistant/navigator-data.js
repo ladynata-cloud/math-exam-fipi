@@ -506,6 +506,7 @@
     ["catalog-trainers-oge-written-practice","Геометрические доказательства · Письменная мастерская","/trainers/oge-written-practice.html","Практика",[]],
     ["catalog-trainers-peterson6-workshop","Тренажёры по первой части Петерсон, 6 класс, часть 1","/trainers/peterson6-workshop/","Практика",[]],
     ["catalog-trainers-practice-topics","Практика по темам — счёт, уравнения, геометрия, ОГЭ и ЕГЭ","/trainers/practice-topics/","Практика",[]],
+    ["catalog-trainers-procenty-cherez-1","Проценты через 1 % — 15 задач по шагам для 6 класса","/trainers/procenty-cherez-1.html","Практика",[]],
     ["catalog-trainers-quadratic-inequalities-lab","Квадратные неравенства — парабола и интервалы","/trainers/quadratic-inequalities-lab.html","Практика",[]],
     ["catalog-trainers-recursion-ladder-paths","Рекурсивная лестница и дерево путей","/trainers/recursion_ladder_paths.html","Информатика",[]],
     ["catalog-trainers-school-workshop-check","Итоговая работа по математике · 5–11 классы","/trainers/school-workshop-check/","Практика",[]],
