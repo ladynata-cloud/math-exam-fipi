@@ -19,6 +19,12 @@ async function journey(browser,width){
   });
   await page.addInitScript(()=>{Math.random=()=>0;});
   await page.goto(origin+url);
+  const home=page.locator('.top [data-mathexam-home-link]');
+  for(const link of [home,page.locator('#back')]){
+    const box=await link.boundingBox();
+    assert(box&&box.height>=44&&box.width>=44&&box.x>=0&&box.x+box.width<=width+1,'header link touch target');
+    await link.click({trial:true});
+  }
   const list=await page.evaluate(()=>[...window.TyurinStats.lessons.values()].map(({book,point,page,id})=>({book,point,page,id})));
   assert.equal(list.length,96);
   for(const book of [113,114]){
@@ -98,6 +104,9 @@ async function journey(browser,width){
   assert.equal(await page.evaluate(()=>document.activeElement.hash),'#lesson/113-7');
   await page.locator('a[href$="#lesson/113-7"]').first().click();
   await page.locator('#work [data-action=next]').waitFor();
+  await home.click();
+  await page.waitForURL(origin+'/');
+  assert.equal(page.context().pages().length,1);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('TYURIN_GUIDE_OK',width,'96 lessons, 192 direct queries, 672 examples, 63 diagnoses and resume');

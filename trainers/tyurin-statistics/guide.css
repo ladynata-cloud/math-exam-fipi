@@ -1,7 +1,7 @@
 .tyurin{color:#14333c;background:#f7f8f3;--accent:#00695f;--ink:#14333c;--line:#c9dcd5}
 .tyurin .top{min-height:62px;padding:10px max(4vw,calc((100% - 64rem)/2))}
 .tyurin .brand{font:700 1.35rem/1 Georgia,serif}
-.tyurin #back{display:inline-flex;align-items:center;min-height:44px}
+.tyurin .top>a{display:inline-flex;align-items:center;min-height:44px}
 .tyurin main{max-width:59rem;margin:auto;padding:0 clamp(14px,3vw,32px) 6rem}
 .tyurin h1{font-weight:bold;font-size:clamp(1.82rem,4.2vw,2.8rem);margin-bottom:.7rem;text-wrap:balance}
 .tyurin #title:focus{outline:none}
