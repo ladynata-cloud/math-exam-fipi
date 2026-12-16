@@ -195,6 +195,21 @@
     ['soviet-math', 'Арифметика по советским учебникам', '/soviet-math/', 'Основы', ['советские учебники', 'начальная школа', 'арифметика']],
     ['grade7', '7 класс: алгебра, геометрия и основы', '/grade7/', 'Учебники', ['седьмой класс', 'алгебра', 'геометрия']],
     ['atanasyan', 'Атанасян: геометрия 7–9 классов', '/geometry-course/', 'Геометрия', ['атанасян', 'планиметрия']],
+    ['space-guide', 'Стереометрия по темам · 10–11 классы', '/stereo-course/guide/', 'Геометрия', ['стереометрия с нуля', 'стереометрия по темам', 'как читать чертёж в пространстве']],
+    ['sg-angles', 'Углы в пространстве · задача с чертежом', '/stereo-course/guide/#angles', 'Геометрия', ['углы в пространстве']],
+    ['sg-distances', 'Расстояния в пространстве · задача с чертежом', '/stereo-course/guide/#distances', 'Геометрия', ['расстояния в пространстве']],
+    ['sg-parallel', 'Параллельность прямых и плоскостей · задача с чертежом', '/stereo-course/guide/#parallel', 'Геометрия', ['параллельность прямых и плоскостей']],
+    ['sg-perpendicular', 'Перпендикулярность в пространстве · задача с чертежом', '/stereo-course/guide/#perpendicular', 'Геометрия', ['перпендикулярность в пространстве']],
+    ['sg-volume', 'Объёмы тел · задача с чертежом', '/stereo-course/guide/#volume', 'Геометрия', ['объёмы тел']],
+    ['sg-area', 'Площадь поверхности · задача с чертежом', '/stereo-course/guide/#area', 'Геометрия', ['площадь поверхности']],
+    ['sg-cylinder', 'Цилиндр · задача с чертежом', '/stereo-course/guide/#cylinder', 'Геометрия', ['цилиндр']],
+    ['sg-cone', 'Конус · задача с чертежом', '/stereo-course/guide/#cone', 'Геометрия', ['конус']],
+    ['sg-sphere', 'Сфера и шар · задача с чертежом', '/stereo-course/guide/#sphere', 'Геометрия', ['сфера и шар']],
+    ['sg-prism', 'Призма · задача с чертежом', '/stereo-course/guide/#prism', 'Геометрия', ['призма']],
+    ['sg-pyramid', 'Пирамида · задача с чертежом', '/stereo-course/guide/#pyramid', 'Геометрия', ['пирамида']],
+    ['sg-vectors', 'Векторы в пространстве · задача с чертежом', '/stereo-course/guide/#vectors', 'Геометрия', ['векторы в пространстве']],
+    ['sg-coordinates', 'Координаты в пространстве · задача с чертежом', '/stereo-course/guide/#coordinates', 'Геометрия', ['координаты в пространстве']],
+    ['sg-sections', 'Самопроверка по сечениям · задача с чертежом', '/stereo-course/guide/#sections', 'Геометрия', ['самопроверка по сечениям']],
     ['stereo', 'Атанасян: геометрия 10–11 классов', '/stereo-course/', 'Геометрия', ['атанасян', 'стереометрия', 'пространство']],
     ['merzlyak', 'Мерзляк: геометрия 7–9 классов', '/geometry-merzlyak/', 'Геометрия', ['мерзляк']],
     ['merzlyak10', 'Мерзляк: геометрия 10 класса, базовый уровень', '/stereo-course/merzlyak-10-base/', 'Геометрия', ['мерзляк 10', 'стереометрия', 'базовый уровень']],
@@ -887,6 +902,21 @@
       return curated('topic', 'Какую тему в колледже нужно повторить?', ['college-functions','college-vectors','college-stereo'], state,
         [choice('Логарифмы','Логарифмы в колледже'),choice('Аттестация','Аттестация в колледже')]);
     }
+    if (!/мерзляк|атанасян|погорелов|егэ|огэ|впр|колледж|сечени|печат|пробник|вероятност|красн.{0,8}шар|ящик|урн[еыа]|мешк|билет|наугад|арифмет|цилиндрическ.{0,10}координат/.test(text) && (!grade || grade >= 10)) {
+      var spatial = /стереометр|пространств|гран[ьи]|гранн|скрещива|плоскост|пирамид|призм|цилиндр|конус|тетраэдр|параллелепипед|куб(?:а|е|ом)?(?:$|\s)|сфер[аыеу]|шар(?:а|е|ом)?(?:$|\s)/.test(text);
+      if (spatial) {
+        var sectionId = /расстояни/.test(text) ? 'distances' :
+          /двугран|угол между|углы между|угол наклона|угл[аыя] в пространстве/.test(text) ? 'angles' :
+          /перпендикуляр/.test(text) ? 'perpendicular' :
+          /параллельн/.test(text) ? 'parallel' :
+          /координат/.test(text) ? 'coordinates' : /вектор/.test(text) ? 'vectors' :
+          /объем/.test(text) ? 'volume' : /площад.{0,25}поверхност/.test(text) ? 'area' :
+          /цилиндр/.test(text) ? 'cylinder' : /конус/.test(text) ? 'cone' :
+          /сфер|шар/.test(text) ? 'sphere' : /пирамид/.test(text) ? 'pyramid' : /призм/.test(text) ? 'prism' : '';
+        if (sectionId) return topic(['sg-' + sectionId,'space-guide'], 'Откройте задачу с чертежом. В той же теме можно выбрать пример из учебника и проверить себя.');
+        if (/стереометр/.test(text)) return topic(['space-guide','stereo','sections'], 'Начните с чертежа или выберите тему. К каждой теме подобраны разборы по учебникам.');
+      }
+    }
     if (/кредит|дифференцированн.{0,7}платеж/.test(text))
       return topic(['catalog-trainers-credit-differential-payment-trainer','ege-profile-finance'], 'Начните с таблицы платежей. Какая часть долга остаётся после каждого платежа?');
     if (/^(?:хочу\s+)?(?:(?:начать|заниматься|учиться|математик[ау])\s+)?с нуля$/.test(text))
@@ -950,9 +980,10 @@
     if (/равнобедренн/.test(text)) return topic(['triangle-isosceles', 'geometry-cevians'], 'Укажите основание, боковые стороны и углы при основании.');
     if (/(?:^|[^а-я])уг(?:л[ыаое]|ол)|вертикальн.{0,6}уг|смежн.{0,6}уг/.test(text) && !/уголком|треугол|между|синус|косинус|тангенс|постро|единичн|биссектрис|наклон|поворот/.test(text) && (!grade || grade === 7))
       return topic(['geometry-angles','transversal','triangle-sum'], 'Выберите углы на чертеже. Начните со смежных и вертикальных или перейдите к углам при секущей.');
+    if (/сечени/.test(text) && /провери[ть]|самопровер|тест по/.test(text) && !/пересечени|отсечени/.test(text)) return topic(['sg-sections','sections'], 'Выберите первый отрезок сечения и проверьте себя на новом чертеже.');
     if (/сечени[яейю]|секущ.{0,8}плоскост/.test(text) && !/пересечени|отсечени/.test(text)) return topic(/куб/.test(text) ? ['cube-section','sections'] : ['sections','cube-section'], 'Начните с двух точек в одной грани. Можно ли провести между этими точками отрезок сечения?');
     if (/стереометр|геометр.{0,15}(?:10|11)(?:$|[^0-9])/.test(text) || /геометр/.test(text) && grade >= 10 && grade <= 11)
-      return topic(['stereo','stereo-textbook','sections'], 'Выберите тему по стереометрии, занятие по учебнику или построение сечения.');
+      return topic(['stereo','space-guide','stereo-textbook'], 'Выберите мастерскую, задачу по теме или номер из учебника.');
     if (/геометр/.test(text) && /с чего начать|с нуля|первые шаги|с самого начала/.test(text))
       return topic(['geometry-first','first-point','geometry-grade7'], 'Начните с точек, отрезков и прямых. Для первого упражнения вход в кабинет не требуется.');
     if (grade === 7 && /геометр/.test(text) && !/подоби/.test(text))
@@ -1634,6 +1665,10 @@
     if (upperPogorelov) return done(result('textbook', 'Выберите параграф и номер из учебника Погорелова для 10–11 классов.', ['pogorelov-upper'], state));
     if (/погорелов/.test(text)) return done(result('textbook', 'Откройте курс Погорелова и выберите тему или раздел по учебнику.', ['pogorelov'], state));
     if (/мерзляк/.test(text)) {
+      if (grade === null && /геометри|углубл|базов|поляков|якир|полонск/.test(text) && !/номер|упр[.а]|задач[аиу] |§|№|10\s*[-–]\s*11/.test(text)) {
+        var bookClass = text.match(/(?:^|\s)(10|11)(?=\s|$)/);
+        if (bookClass) grade=Number(bookClass[1]);
+      }
       if (/алгебр/.test(text) || grade !== null && ![7, 8, 9, 10, 11].includes(grade)) return done(result('textbook', 'Выберите класс и предмет в каталоге учебников.', ['school', 'courses'], state));
       if (grade === 10 || grade === 11) {
         var basicMerz = grade === 10 ? 'merzlyak10' : 'merzlyak-11-base';
@@ -1644,6 +1679,14 @@
           [choice('Мерзляк ' + grade + ' класс базовый'), choice('Мерзляк ' + grade + ' класс углублённый')]));
       }
       if (grade !== null) return done(result('textbook', 'Для Мерзляка 7–9 классов откройте курс геометрии и выберите нужную тему.', ['merzlyak'], state));
+      if (/стереометр|поляков/.test(text)) {
+        var deep = /углубл|поляков/.test(text);
+        var edition = deep ? 'углублённый' : 'базовый';
+        var grades = deep ? ['merzlyak-10-advanced','merzlyak-11-advanced'] : ['merzlyak10','merzlyak-11-base'];
+        var explicit = deep || /полонск|базов|якир/.test(text);
+        return done(result('clarify', 'За какой класс нужна стереометрия по Мерзляку?', explicit ? grades : ['space-guide'].concat(grades), state,
+          [10,11].map(function(g){ return choice('Мерзляк ' + g + ' класс' + (explicit ? ' ' + edition : '')); })));
+      }
       return done(result('clarify', 'Какой класс геометрии по Мерзляку нужен?', ['merzlyak', 'merzlyak10', 'merzlyak-11-base'], state,
         [choice('Мерзляк 7–9'), choice('Мерзляк 10 класс'), choice('Мерзляк 11 класс')]));
     }

@@ -17,6 +17,62 @@ async function fixture(page,errors){
     return route.fulfill({path:file});
   });
 }
+async function exerciseReturn(browser,errors,width){
+  const p=await browser.newPage({viewport:{width,height:760}});
+  await fixture(p,errors);
+  try{
+    const edition=url('11-advanced');
+    const load=async(hash,selector)=>{
+      await p.goto(edition+'#'+hash);await p.locator(selector).waitFor();
+    };
+    const go=async(selector,destination)=>{
+      await p.locator(selector).click();
+      await p.waitForURL(edition+'#'+destination);
+      await p.locator('.tabs a[aria-current][href="#'+(destination==='4.1'?'list/4':destination)+'"]').waitFor();
+    };
+    await load('4.1','.sheet #note');
+    await p.keyboard.press('Tab');await p.keyboard.press('Enter');
+    assert.equal(p.url(),edition+'#4.1');
+    assert(await p.locator('.paper:focus').count());
+    await p.fill('#note','Мой ход к 4.1');
+    assert.equal(await p.locator('.aside .formula').isVisible(),false);
+    await p.locator('.aside .pad summary').click();
+    assert(await p.locator('.aside .formula').isVisible());
+    await p.locator('[data-do=hint]').click();
+    await go('.sheet a[href="#try/4/0"]','try/4/0');
+    await go('.sheet a[href="#4.1"]','4.1');
+    assert.equal(await p.inputValue('#note'),'Мой ход к 4.1');
+    assert(await p.locator('.sheet .notice').isVisible());
+    await go('.aside a[href="#4.36"]','4.36');
+    await p.fill('#note','Положение M и K');
+    assert.match(await p.innerText('.sheet a[href="#try/4/0"]'),/по теме/i);
+    await go('.tabs a[href="#try/4/0"]','try/4/0');
+    assert.match(await p.innerText('.sheet .eyebrow'),/по теме/i);
+    await p.fill('#number','81');await p.press('#number','Enter');
+    assert.equal(await p.innerText('.sheet .tag'),'Самостоятельно');
+    await go('.sheet a[href="#4.36"]','4.36');
+    assert.equal(await p.inputValue('#note'),'Положение M и K');
+    assert.equal(await p.locator('.steps,.answer,.aside .formula:visible').count(),0);
+    await go('.sheet a[href="#try/4/1"]','try/4/1');
+    await p.fill('#number','-2');
+    await p.goto(edition);await p.locator('.resume').click();
+    await p.waitForURL(edition+'#try/4/1');
+    await p.reload();
+    assert.equal(await p.inputValue('#number'),'-2');
+    assert.match(await p.innerText('.count'),/· 1 из/);
+    assert.equal(await p.locator('.tabs a[href="#4.36"]').innerText(),'Разбор');
+    assert(await p.locator('.aside a[href="#4.1"]').isVisible());
+    await go('.sheet a[href="#4.36"]','4.36');
+    await go('.sheet a[href="#4.1"]','4.1');
+    assert.equal(await p.inputValue('#note'),'Мой ход к 4.1');
+    await load('999.999','.nojs [data-do=find]');
+    await p.locator('.skip').press('Enter');
+    assert(await p.locator('.nojs [data-do=find]:focus').count());
+    assert.equal(p.url(),edition+'#999.999');
+    await load('lesson','.scene');await p.reload();await p.locator('.scene').waitFor();
+    assert.equal(await p.locator('.nojs').count(),0);
+  }finally{await p.close();}
+}
 async function traverse(){
   const data=await (await fetch(document.body.dataset.source)).json();
   const q=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
@@ -157,6 +213,7 @@ async function traverse(){
     assert.equal(await blocked.inputValue('#note'),'грань ABD');
     await blocked.close();
     for(const width of [320,1280]){
+      await exerciseReturn(browser,errors,width);
       for(const slug of editions){
         const p=await browser.newPage({viewport:{width,height:800}});
         await fixture(p,errors);
