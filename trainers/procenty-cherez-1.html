@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проценты через 1 % — 15 задач по шагам для 6 класса | MathExam</title>
+<meta name="description" content="Как найти остаток, цену после повышения и целое по известной части. 15 задач по мотивам № 1.49–1.53 с интерактивной сеткой, подсказками и проверкой.">
+<link rel="canonical" href="https://mathexam.space/trainers/procenty-cherez-1.html">
+<meta name="theme-color" content="#f5f8fa">
+<style>
+:root{--ink:#142f4a;--dim:#496078;--sea:#006d66;--mint:#ddf4eb;--pale:#eff5f8;--line:#d7e4ea;--amber:#98510f;--peach:#fff3da;--white:#fff;--radius:22px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f4f8fa;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button,a,summary{touch-action:manipulation}
+button,summary,select{cursor:pointer}
+button,.btn{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 16px;font-weight:650;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #215cbd;outline-offset:3px}
+@media(hover:hover){button:not(:disabled):hover,.btn:hover{filter:brightness(.96);border-color:#75a6b5}a:hover{text-decoration:underline}}
+a{color:var(--sea);font-weight:650;text-underline-offset:3px}
+svg{vertical-align:middle;flex:none}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em}
+.wrap{width:min(966px,calc(100% - 44px));margin:auto}
+header{border-bottom:1px solid var(--line);background:white}
+header .wrap,.row,.actions,.top,.brand,.bar,.tail{display:flex;align-items:center;gap:12px}
+header .wrap,.top,.bar,.tail{justify-content:space-between}
+header .wrap{height:65px}
+.brand{font-size:21px;color:var(--ink);gap:9px;text-decoration:none;font-weight:800;letter-spacing:-.65px}
+header button,header a:not(.brand),.links{font-size:14px}
+header button{border:0;background:var(--pale);min-height:39px}
+header a:not(.brand){color:var(--dim);text-decoration:none;margin-right:auto;margin-left:14px}
+main{padding:26px 0 34px}
+h1{font-size:clamp(26px,4vw,36px);font-weight:780}
+em{color:var(--sea);font-style:normal}
+.kicker{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--sea);font-weight:770}
+.progressBox{min-width:150px;font-weight:650;color:var(--dim);font-size:14px}
+progress{display:block;width:100%;height:7px;margin-top:6px;border:0;background:#d9e6eb;border-radius:4px;overflow:hidden;accent-color:var(--sea)}
+progress::-webkit-progress-bar{background:#d9e6eb}
+progress::-webkit-progress-value{background:var(--sea);border-radius:4px}
+progress::-moz-progress-bar{background:var(--sea)}
+.bar{margin:19px 0 14px;gap:10px}
+#groups,#numbers{display:flex;gap:5px}
+#groups{border:1px solid var(--line);background:#e7eff3;border-radius:15px;padding:4px}
+#groups button{background:transparent;border:none;min-height:38px;padding:7px 16px;color:var(--dim);font-size:15px;border-radius:11px}
+#groups button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #122e4713;color:var(--ink)}
+#numbers button{border-radius:12px;width:42px;min-height:41px;padding:0;font-size:15px;position:relative}
+#numbers .solved{background:var(--mint);color:var(--sea);border-color:#aedfcf}
+#numbers button[aria-current=step]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#numbers button.solved:after{content:'✓';position:absolute;right:-3px;top:-5px;font-size:11px;line-height:15px;width:15px;border-radius:50%;color:white;background:var(--sea)}
+article,#report{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 9px 28px #16375408}
+.story{display:flex;gap:16px;padding:22px 28px 21px;align-items:flex-start}
+.story h2{font-size:22px}
+.story p{font-size:18px;margin-top:6px;max-width:74ch}
+#picture{width:59px;height:59px;border-radius:17px;display:grid;place-items:center;background:var(--pale);flex:none}
+#picture svg{width:46px;height:46px}
+#reference{font-size:13px;background:var(--pale);padding:4px 9px;border-radius:7px;white-space:nowrap;color:var(--dim);font-weight:620;vertical-align:middle;letter-spacing:0}
+#layout{display:grid;grid-template-columns:minmax(304px,39%) 1fr;border-top:1px solid var(--line)}
+.visual{background:#f2f8fa;border-right:1px solid var(--line);border-radius:0 0 0 var(--radius);padding:20px 18px;display:flex;flex-direction:column;align-items:center;gap:11px}
+#base{font-size:16px;text-align:center;font-weight:720}
+#gridbox{width:min(100%,235px);margin:auto;flex:none}
+#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2.5px;aspect-ratio:1;user-select:none;touch-action:manipulation}
+#grid i,#extra i{border:1px solid #aac5d3;border-radius:3px;background:#fff;position:relative;transition:background-color .18s,transform .18s}
+#grid.interactive i{cursor:pointer}
+#grid.interactive i:hover{outline:2px solid #21466a;z-index:1}
+#grid i.ink,#extra i.ink,.swatch.ink{background:#249c90;border-color:#10766f}
+#grid i.warm,.swatch.warm{background:#ffcb71;border-color:#c2832a}
+#grid i.checked:after{position:absolute;inset:0;content:'✓';font:700 14px/1 system-ui;display:grid;place-items:center;color:#fff}
+#grid i.unit{outline:3px solid #162f49;outline-offset:-1px;z-index:1}
+#extra{display:grid;grid-template-columns:repeat(10,1fr);grid-auto-rows:1fr;gap:2.5px;margin-top:8px}
+#extra i{aspect-ratio:1}
+#legend{display:grid;gap:6px;max-width:285px;color:var(--dim);font-size:14px}
+.line{display:flex;gap:7px;align-items:center}
+.swatch{display:inline-block;flex:0 0 14px;height:14px;background:white;border-radius:4px;border:1px solid #93b7c8}
+#work{padding:24px 30px 23px;align-self:center;min-width:0}
+#work h3{font-size:clamp(20px,2.4vw,24px);margin:9px 0 16px}
+#work h3:focus,#report h2:focus{outline:0}
+#tools{margin:12px 0}
+#adjust{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#adjust button{padding:8px 13px}
+#adjust output{min-width:84px;font-size:22px;color:var(--sea);font-weight:750;text-align:center}
+#guide{font-size:15px;color:var(--dim);margin-bottom:11px}
+.choices{display:grid;gap:8px;margin-top:10px}
+.choices button{justify-content:flex-start;text-align:left;padding:12px 17px}
+.choices button.chosen{border:2px solid var(--sea);background:var(--mint);padding:11px 16px}
+.inputWrap{display:inline-flex;max-width:100%;gap:13px;align-items:center;border:2px solid #a6becb;border-radius:14px;padding:2px 16px;background:#fcfdff;font-size:22px;font-weight:660}
+.inputWrap:focus-within{border-color:var(--sea);box-shadow:0 0 0 3px #d6efe9}
+#input{border:0;outline:0;width:min(172px,48vw);padding:7px 0;font-size:24px;min-width:0;background:transparent}
+#input::placeholder{color:#7b8c9b}
+#unit{font-size:18px;color:var(--dim);font-weight:600}
+.actions{flex-wrap:wrap;margin-top:16px;gap:10px}
+.primary{background:var(--sea);color:white;border:0;padding:12px 23px;min-height:49px;font-weight:700}
+#hint{background:var(--peach);border:0;color:#844600;min-height:47px}
+#feedback,#help,#second{border-radius:13px;padding:12px 15px;margin-top:12px;line-height:1.45;font-size:15px;background:#fff1e3;color:#87400a}
+#help{background:#fff7e7;color:#744613}
+#second{background:#eef6fa;color:#264961}
+#feedback.good,.good{color:#075d51;background:var(--mint)}
+#history{font-size:15px;margin:0 0 15px;padding:0;list-style:none;display:grid;gap:7px}
+#history li{display:flex;align-items:baseline;gap:8px}
+#history li:before{content:"✓";font-weight:800;color:var(--sea)}
+#history li:last-child{color:var(--sea);font-weight:680}
+.textbtn{padding:4px 0;border:0;min-height:35px;color:var(--sea);background:none;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#guided{margin-top:8px}
+.tail{padding:15px 1px;flex-wrap:wrap}
+.tail button,.links{font-size:14px}
+.links{border-top:1px solid var(--line);padding:15px 0;display:flex;justify-content:space-between;gap:12px;color:var(--dim);flex-wrap:wrap}
+dialog{border:none;padding:24px;border-radius:22px;width:min(510px,94vw);color:var(--ink);box-shadow:0 12px 100px #0a345040}
+dialog::backdrop{background:#102b4480}
+dialog p{margin:9px 0 15px}
+dialog h3{font-size:18px;color:var(--sea);margin-top:17px}
+dialog .row{justify-content:space-between}
+dialog .example{padding:10px 12px;border-radius:10px;background:var(--pale)}
+#report{padding:25px}
+#report h2{margin-bottom:10px}
+#report .row{justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0}
+#report .row button{font-size:14px;padding:7px 12px}
+#report .row small{display:block;color:var(--dim)}
+@media(max-width:765px){
+ .wrap{width:min(100% - 28px,610px)}
+ header .wrap{height:54px}header a:not(.brand){display:none}header button{padding:8px 12px}
+ main{padding-top:16px}.brand{font-size:18px}.brand svg{width:28px}
+ .bar{flex-direction:column;align-items:stretch;margin:13px 0;gap:10px}
+ #groups{gap:2px}#groups button{flex:1;font-size:14px;padding:7px 4px}
+ #numbers{justify-content:space-between;gap:8px}
+ #numbers button{min-height:36px;flex:1}
+ .progressBox{min-width:70px;font-size:13px;text-align:right}.progressBox span{display:none}
+ .story{padding:16px;gap:10px}.story p{font-size:16px}.story h2{font-size:19px}#picture{width:39px;height:39px;border-radius:10px}#picture svg{width:34px;height:34px}
+ #layout{grid-template-columns:1fr}
+ .visual{padding:12px;display:grid;grid-template-columns:52% 1fr;grid-template-rows:auto auto;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:8px 12px;align-content:center}
+ #gridbox{grid-row:1/3;width:min(100%,190px)}
+ #grid,#extra{gap:1.5px}
+ #base,#legend{font-size:14px;text-align:left;padding-right:4px;overflow-wrap:anywhere}
+ #base{align-self:end}#legend{align-self:start}
+ #grid i.checked:after{font-size:11px}
+ #work{padding:16px}
+ #work h3{margin:7px 0 12px}
+ #adjust{gap:5px}#adjust button{padding:7px 11px}#adjust output{min-width:70px}
+ .tail{gap:7px}.tail button{padding:7px 8px;font-size:13px}
+ .actions{gap:7px;margin-top:12px}.actions button{padding:10px 13px;flex:auto;font-size:15px}
+ #history{font-size:14px;gap:4px;margin-bottom:10px}
+}
+@media(max-width:389px){.wrap{width:calc(100% - 18px)}h1{font-size:22px}#picture{display:none}#work{padding:13px}#adjust button{padding:7px 9px}#adjust output{min-width:59px;font-size:18px}.visual{gap:8px}#legend,#base{font-size:13px}#reference{font-size:11px}.tail{justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="/" data-mathexam-home-link aria-label="MathExam — на главную"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="15" height="15" rx="4" fill="#0c766d"/><rect x="20" y="1" width="15" height="15" rx="4" fill="#ffbd56"/><rect x="1" y="20" width="15" height="15" rx="4" fill="#173859"/><rect x="20" y="20" width="15" height="15" rx="4" fill="#45b8a6"/></svg>MathExam</a>
+<a href="/trainers/#procenty">Все тренажёры по процентам</a>
+<button id="manual"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Памятка</button>
+</div></header>
+<main class="wrap">
+<div class="top"><div><div class="kicker">Математика · 6 класс</div><h1>Проценты через <em>1 %</em></h1></div>
+<div class="progressBox"><span>Решено </span><b id="total">0 из 15</b><progress id="progress" max="15" value="0" aria-label="Всего решено"></progress></div></div>
+<nav class="bar" aria-label="Выбор задания"><div id="groups"></div><div id="numbers"></div></nav>
+<noscript>Для работы тренажёра включи JavaScript в браузере.</noscript>
+<article id="lesson">
+<div class="story"><div id="picture" aria-hidden="true"></div><div><h2><span id="topic"></span> <span id="reference"></span></h2><p id="question"></p></div></div>
+<div id="layout">
+<figure class="visual">
+<figcaption id="base"></figcaption>
+<div id="gridbox"><div id="grid" role="img"></div><div id="extra" aria-hidden="true"></div></div>
+<div id="legend"></div>
+</figure>
+<div id="work">
+<ul id="history" hidden></ul>
+<div id="stage" class="kicker"></div>
+<h3 id="ask" tabindex="-1"></h3>
+<form id="form" novalidate>
+<div id="tools">
+<p id="guide"></p>
+<div id="adjust"><button type="button" data-delta="-10">−10</button><button type="button" data-delta="-1">−1</button><output id="count" aria-live="polite">0 %</output><button type="button" data-delta="1">+1</button><button type="button" data-delta="10">+10</button></div>
+<div class="choices" id="choices"></div>
+<label class="inputWrap" id="entry"><input type="text" id="input" aria-labelledby="ask" inputmode="decimal" placeholder="?" autocomplete="off" maxlength="18"><span id="unit"></span></label>
+</div>
+<div class="actions"><button class="primary" type="submit" id="check">Проверить</button><button id="hint" type="button">Подсказка</button></div>
+<button type="button" class="textbtn" id="guided">Разобрать по шагам</button>
+</form>
+<div id="feedback" role="status" hidden></div><div id="help" role="status" hidden></div>
+<div id="second" hidden></div>
+<div class="actions" id="advance" hidden><button class="primary" id="next">Дальше →</button><button id="retry">Ещё раз</button></div>
+</div>
+</div>
+</article>
+<section hidden id="report"><h2 tabindex="-1" id="resultTitle">Мои результаты</h2><p id="score"></p><div id="scores"></div><div class="actions"><button class="primary" id="continue">Продолжить</button><button id="clear">Начать заново</button></div></section>
+<div class="tail"><button id="prev">← Назад</button><button id="results">Результаты</button><button id="skip">Пропустить →</button></div>
+<div class="links"><a href="/trainers/prosto-procenty-6.html">Проценты с нуля</a><span id="saved">Прогресс хранится в этом браузере</span><a href="/trainers/#procenty">К другим задачам →</a></div>
+</main>
+<dialog id="modal" aria-labelledby="mTitle"><div class="row"><h2 id="mTitle">Памятка</h2><button id="close" aria-label="Закрыть">✕</button></div><div id="mText"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const rounded=x=>Math.round(x*1e6)/1e6;
+const fmt=x=>String(rounded(x)).replace('.',',');
+const qty=(n,u)=>fmt(n)+' '+u;
+const groups=['Урок','Тренировка','Проверка'];
+// A cell is always one hundredth of the original whole. Areas are sums over the coloured cells.
+function direct(name,pic,kind,whole,pct,unit,text,part,goal,asked){
+ return {name,pic,kind,whole,pct,unit,text,part,goal,asked};
+}
+function area(name,pic,value,unit,cells,text,goal){
+ return {name,pic,kind:'area',whole:rounded(value*100/cells.length),pct:cells.length,unit,cells,text,part:'Закрашено',goal,asked:'Площадь одной клетки'};
+}
+const tasks=[
+ direct('Вода для полива','drop','left',450,60,'л','В бочке было 450 л воды. На полив потратили 60 % этой воды. Сколько литров осталось в бочке?','Потратили','Осталось в бочке','Сколько литров ушло на полив?'),
+ direct('Урожай слив','fruit','left',2420,5,'кг','Собрали 2420 кг слив. В санаторий отправили 5 % урожая, а остальное отвезли на завод. Сколько килограммов слив получил завод?','В санаторий','На завод','Сколько килограммов отправили в санаторий?'),
+ direct('Книга в магазине','book','up',240,28,'₽','Оптовая цена книги равна 240 руб. В магазине книгу продают на 28 % дороже. Какова розничная цена книги?','Надбавка','Розничная цена','На сколько рублей выросла цена?'),
+ area('Площадь квадрата','tile',20.25,'см²',[0,1,2,3,10,11,12,13,20],'Закрашенная часть квадрата занимает 20,25 см². Квадрат состоит из 100 равных клеток. Какова площадь всего квадрата?','Весь квадрат'),
+ area('План двора','plant',80.52,'м²',[33,36,44,45,54,55,63,66],'На плане двора закрасили участки с клумбой и кустарниками. Вместе они занимают 80,52 м². План разбит на 100 равных клеток. Найди площадь двора.','Весь двор'),
+ direct('Запас воды','drop','left',720,35,'л','Из бака, в котором было 720 л воды, израсходовали 35 % запаса. Сколько литров воды осталось?','Израсходовали','Осталось в баке','Сколько литров израсходовали?'),
+ direct('Яблоки для сока','fruit','left',1850,6,'кг','Из 1850 кг яблок на сок взяли 6 % урожая. Остальные яблоки заложили на хранение. Сколько килограммов отправили на хранение?','Взяли на сок','На хранение','Сколько килограммов взяли на сок?'),
+ direct('Цена блокнота','book','up',360,15,'₽','Блокнот стоил 360 руб. После повышения цены на 15 % его купили без скидки. Сколько заплатили за блокнот?','Прибавка','Заплатили','Сколько рублей прибавили к цене?'),
+ area('Мозаика','tile',14.4,'см²',[23,24,25,34,44,54],'В мозаике 100 одинаковых плиток. Все зелёные плитки вместе занимают 14,4 см². Найди площадь мозаики без учёта швов.','Вся мозаика'),
+ area('Грядки в огороде','plant',37.86,'м²',[21,22,23,31,32,33,56,57,58,66,67,68],'На плане огорода 100 равных клеток. Зелёным отмечены грядки общей площадью 37,86 м². Найди площадь всего огорода.','Весь огород'),
+ area('Сад у школы','plant',33.64,'м²',[14,15,24,25,62,63,72,73],'План сада состоит из 100 равных клеток. Закрашенные участки вместе занимают 33,64 м². Сколько квадратных метров занимает весь сад?','Весь сад'),
+ direct('Атлас','book','up',450,12,'₽','Атлас стоил 450 руб. После переиздания он подорожал на 12 %. Сколько стоит новый атлас?','Прибавка','Новая цена','На сколько рублей подорожал атлас?'),
+ direct('Вода в цистерне','drop','left',640,25,'л','В цистерне было 640 л воды. Четверть запаса, то есть 25 %, израсходовали. Сколько литров осталось?','Потратили','Осталось в цистерне','Сколько литров израсходовали?'),
+ area('Витраж','tile',39.6,'см²',[24,33,34,35,42,43,44,45,46],'Витраж собран из 100 одинаковых квадратов без зазоров. Цветное стекло занимает 39,6 см². Найди площадь всего витража.','Весь витраж'),
+ direct('Урожай вишни','fruit','left',1260,15,'кг','Собрали 1260 кг вишни. На варенье ушло 15 % урожая. Остальное заморозили. Сколько килограммов вишни заморозили?','На варенье','Заморозили','Сколько килограммов взяли на варенье?')
+];
+const icons={
+ drop:'<path d="M24 4C19 13 9 23 9 30a15 15 0 0 0 30 0C39 23 29 13 24 4Z" fill="#8ed6ea"/><path d="M16 29q-1 7 6 9" stroke="white" stroke-width="3"/>',
+ fruit:'<path d="M27 8Q18 7 14 23M26 8q8 4 7 15"/><path d="M24 9Q33 0 42 10Q35 17 24 9Z" fill="#74cdb4"/><circle cx="15" cy="29" r="11" fill="#b39ada"/><circle cx="33" cy="32" r="10" fill="#ffbb83"/><path d="M10 28l2-3m16 6 2-3" stroke="white"/>',
+ book:'<path d="M6 10L32 4l10 31-26 8a5 5 0 0 1-6-3L4 15a4 4 0 0 1 2-5Z" fill="#ffc36a"/><path d="M13 35l27-7 2 7-26 8q-7 0-5-6Z" fill="white"/><path d="M12 9l7 24M19 16l11-3M20 22l7-2"/>',
+ tile:'<path d="M5 5h38v38H5Z" fill="white"/><path d="M5 5h25v13H18v12H5Z" fill="#40bb9e"/><path d="M18 5v38M30 5v38M5 18h38M5 30h38"/>',
+ plant:'<path d="M24 37V22M24 27Q7 29 6 11q19 0 18 16M24 21Q25 3 42 5q1 15-18 16" fill="#7ed6b0"/><path d="M12 33h24l-3 10H15Z" fill="#ffbd66"/>'
+};
+function build(t,i){
+ const {whole:w,pct:p,kind,unit:u,part,goal,asked}=t;
+ const A=kind==='area',U=kind==='up',one=rounded(w/100),piece=rounded(one*p),answer=A?w:rounded(U?w+piece:w-piece);
+ const Q=n=>qty(n,u),n=fmt,steps=[];
+ const num=(key,q,v,solution,hint,unit=u)=>steps.push({key,q,v,solution,hint,unit});
+ const choose=(q,items,solution,hint)=>{
+  const rot=(i+1)%items.length;
+  const choices=items.slice(rot).concat(items.slice(0,rot));
+  steps.push({key:'choice',q,choices,v:choices.indexOf(items[0]),solution,hint});
+ };
+ if(A){
+  const rows=Array.from({length:10},(_,r)=>t.cells.filter(x=>Math.floor(x/10)===r).length);
+  const counts=rows.filter(Boolean);
+  num('count','Сколько процентов площади закрашено?',p,counts.join(' + ')+' = '+p+' кл. Это '+p+' % площади.',
+   'Каждая из 100 равных клеток занимает 1 % площади. Посчитай зелёные клетки по рядам. В верхнем ряду с закраской '+(counts[0]===1?'одна зелёная клетка.':counts[0]+' зелёные клетки.'),'%');
+  choose('Как найти площадь одной клетки?',[
+   [n(piece)+' : '+p,''],[n(piece)+' : 100','Площадь '+Q(piece)+' относится только к закрашенным клеткам. Их '+p+'. Раздели эту площадь поровну между ними.'],
+   [n(piece)+' · '+p,'При умножении площадь увеличится. Одна клетка меньше всей закрашенной части.']
+  ],'Для 1 % делим '+Q(piece)+' на '+p+'.','Закрашено '+p+' клеток. Вместе они занимают '+Q(piece)+'. Как разделить эту площадь поровну?');
+  num('one','Какова площадь одной клетки?',one,n(piece)+' : '+p+' = '+Q(one)+'  (1 %)',
+   i===4?'Раздели 80,52 на 8. Целая часть частного равна 10. Пять десятых меньше восьми десятых, поэтому после запятой поставь 0. Продолжи с 52 сотыми.':
+   'Раздели '+n(piece)+' на '+p+'. Если цифры закончились, а остаток есть, допиши ноль справа в делимом и продолжай делить. Не округляй.');
+  num('last','Какова площадь всей фигуры?',answer,n(one)+' · 100 = '+Q(w)+'  (100 %)',
+   'На одну клетку приходится '+Q(one)+'. Во всей фигуре 100 таких клеток. Умножь площадь одной на 100.');
+ }else{
+  if(U){
+   choose('Какая цена составляет 100 %?',[
+    ['Прежняя цена, '+Q(w),''],['Только прибавка','Это '+p+' % прежней цены. Найди цену, к которой сделали прибавку.'],
+    ['Цена после повышения','Цена после повышения включает прибавку. Какую цену знали до повышения?']
+   ],'Прежняя цена '+Q(w)+' составляет 100 %.','Слова «на '+p+' %» относятся к цене, которая была до повышения. Найди её в условии.');
+  }else{
+   steps.push({key:'paint',q:'Выдели на сетке '+p+' %.' ,v:p,solution:part+' — '+p+' % от '+Q(w)+'.',
+    hint:'В каждом ряду 10 клеток. '+(p>=10?'Возьми '+(p<20?'один полный ряд':Math.floor(p/10)+(p<50?' полных ряда':' полных рядов'))+(p%10?' и ещё '+p%10+' клеток.':'.'):'Тебе понадобится только часть первого ряда. Отсчитай '+p+' клеток слева.')});
+  }
+  num('one',U?'Сколько рублей составляет 1 % прежней цены?':'Сколько приходится на одну клетку (1 %)?',one,n(w)+' : 100 = '+Q(one)+'  (1 %)',
+   'Все '+Q(w)+' раздели на 100 равных частей. Перенеси запятую на две цифры влево.');
+  if(i===5||i===6){
+   num('rest','Сколько процентов осталось?',100-p,'100 % − '+p+' % = '+(100-p)+' %',
+    'Вся сетка — 100 %. Вычти '+p+' % и посчитай оставшиеся клетки.','%');
+   num('last',goal+' — сколько '+(u==='л'?'литров':'килограммов')+'?',answer,n(one)+' · '+(100-p)+' = '+Q(answer),
+    'Одна клетка — '+Q(one)+'. Осталось '+(100-p)+(p===6?' клетки.':' клеток.')+' Умножь '+n(one)+' на '+(100-p)+'.');
+  }else{
+   num('piece',asked,piece,n(one)+' · '+p+' = '+Q(piece)+'  ('+p+' %)',
+    'Один процент составляет '+Q(one)+'. Чтобы найти '+p+' %, умножь '+n(one)+' на '+p+'.');
+   if(i===0||i===2){
+    const right=n(w)+(U?' + ':' − ')+n(piece),wrong=n(w)+(U?' − ':' + ')+n(piece);
+    choose(U?'Как узнать цену в магазине?':'Как найти остаток воды?',[
+     [right,''],[wrong,U?'Цена должна вырасти. Каким действием добавить надбавку?':'Воду потратили. Остаться должно меньше '+Q(w)+'.'],
+     [n(piece)+' · 100',Q(piece)+' соответствуют '+p+' %, а не одной клетке. Посмотри, что спрашивают в условии.']
+    ],U?'К прежней цене прибавляем надбавку.':'Из начального запаса вычитаем расход.',
+    U?'Цена в магазине складывается из '+Q(w)+' и надбавки '+Q(piece)+'.':'Было '+Q(w)+', потратили '+Q(piece)+'. Что нужно сделать, чтобы узнать, сколько осталось?');
+   }
+   num('last',goal+' — сколько '+(U?'рублей':u==='л'?'литров':'килограммов')+'?',answer,n(w)+(U?' + ':' − ')+n(piece)+' = '+Q(answer),
+    U?'К прежней цене '+Q(w)+' прибавь '+Q(piece)+'.'+(i===2?' Запиши 240 как 240,0 и поставь запятую под запятой.':''):
+    'Из '+Q(w)+' вычти '+Q(piece)+'. Для проверки прибавь эту часть обратно.');
+  }
+ }
+ const check=A?'Проверка по закрашенным клеткам. '+n(w)+' : 100 · '+p+' = '+Q(piece)+'.':
+ U?'Теперь цена составляет '+(100+p)+' % прежней. Проверим другим способом. '+n(one)+' · '+(100+p)+' = '+Q(answer)+'.':
+ i===5||i===6?'Другой способ. '+n(w)+' − '+n(one)+' · '+p+' = '+Q(answer)+'.':
+ 'Можно сразу найти оставшиеся '+(100-p)+' %. Тогда '+n(one)+' · '+(100-p)+' = '+Q(answer)+'.';
+ return {...t,steps,one,piece,answer,check,A,U};
+}
+const bank=tasks.map(build);
+const KEY='mathexam.one-percent.6.v1';
+const initial=i=>({step:0,solo:i>=10,done:false,assisted:false,errors:0,paint:0,marks:[],value:'',choice:-1,hint:false,repeat:false});
+let all=bank.map((_,i)=>initial(i)),index=0,report=false;
+function loadState(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  if(!saved||!Array.isArray(saved.all))return;
+  if(bank[saved.index]&&Number.isInteger(saved.index))index=saved.index;
+  all=all.map((fresh,i)=>{
+   const s=saved.all[i],b=bank[i];
+   if(!s||!Number.isInteger(s.step)||s.step<0||s.step>=b.steps.length)return fresh;
+   return {step:s.step,solo:i>=10&&s.solo===true,done:s.done===true,assisted:s.assisted===true,
+    errors:Number.isSafeInteger(s.errors)&&s.errors>=0?s.errors:0,
+    paint:Number.isInteger(s.paint)&&s.paint>=0&&s.paint<=100?s.paint:0,
+    marks:Array.isArray(s.marks)&&b.A?[...new Set(s.marks.filter(n=>b.cells.includes(n)))]:[],
+    value:typeof s.value==='string'?s.value.slice(0,18):'',choice:[0,1,2].includes(s.choice)?s.choice:-1,hint:s.hint===true,repeat:s.repeat===true};
+  });
+ }catch{}
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify({index,all}));}
+ catch{$('saved').textContent='Прогресс не сохранится при перезагрузке';}
+}
+const current=()=>bank[index],state=()=>all[index];
+const step=()=>state().solo?{key:'solo',q:current().goal+' — твой ответ?',v:current().answer,unit:current().unit}:current().steps[state().step];
+const green=s=>s.done&&!s.errors&&!s.assisted&&!s.repeat;
+let justOpened=true;
+function jump(n){
+ if(n<0||n>=bank.length)return;
+ index=n;report=false;render();save();
+ if(!justOpened)window.scrollTo(0,0);
+ justOpened=false;
+}
+function button(label,fn,cls=''){
+ const el=document.createElement('button');el.type='button';el.textContent=label;el.className=cls;el.onclick=fn;return el;
+}
+function nav(){
+ const count=all.filter(s=>s.done).length;
+ $('total').textContent=count+' из '+bank.length;$('progress').value=count;
+ const g=Math.floor(index/5);
+ $('groups').replaceChildren(...groups.map((label,n)=>{
+  const b=button(label,()=>{
+   const first=all.findIndex((s,k)=>Math.floor(k/5)===n&&!s.done);
+   jump(n===g&&!report?index:first<0?n*5:first);
+  });
+  b.setAttribute('aria-pressed',n===g&&!report);return b;
+ }));
+ $('numbers').replaceChildren(...Array.from({length:5},(_,n)=>{
+  const v=g*5+n;
+  const b=button(v+1,()=>jump(v),all[v].done?'solved':'');
+  b.title=bank[v].name;
+  b.setAttribute('aria-label','Задача '+(v+1)+'. '+bank[v].name+(all[v].done?'. Решено':''));
+  if(v===index&&!report)b.setAttribute('aria-current','step');return b;
+ }));
+ $('prev').disabled=index===0&&!report;
+ $('skip').textContent=report?'К задаче →':index===bank.length-1?'К итогам →':state().done?'Дальше →':'Пропустить →';
+ $('results').hidden=report;
+}
+function mosaic(){
+ const t=current(),s=state(),k=step().key,paint=k==='paint'&&!s.done,canMark=t.A&&(k==='count'||s.solo)&&!s.done;
+ const p=paint?s.paint:t.pct;
+ const grid=$('grid'),extra=$('extra');
+ grid.classList.toggle('interactive',paint||canMark);
+ if(grid.children.length!==100)grid.replaceChildren(...Array.from({length:100},(_,n)=>{
+  const c=document.createElement('i');c.dataset.cell=n;return c;
+ }));
+ const desc=[];
+ for(let n=0;n<100;n++){
+  const c=grid.children[n];
+  const coloured=t.A?t.cells.includes(n):t.U||n<p;
+  c.className=(coloured?'ink':paint||t.A?'':'warm')+(canMark&&s.marks.includes(n)?' checked':'')+
+  (k==='one'&&!s.done&&(t.A?n===t.cells[0]:n===0)?' unit':'');
+  if(t.A&&n%10===0){
+   const count=t.cells.filter(v=>v>=n&&v<n+10).length;if(count)desc.push('В ряду '+(n/10+1)+' закрашено '+count);
+  }
+ }
+ grid.setAttribute('aria-label','Сетка 10 на 10. '+(t.A?desc.join('. '):t.U?'Вся исходная цена. Снизу добавляется '+p+' %.':'Выделено '+p+' %'));
+ const add=t.U&&(s.done||s.step>=1||s.solo);
+ extra.hidden=!add;
+ extra.replaceChildren();
+ if(add)for(let j=0;j<p;j++){const c=document.createElement('i');c.style.background='#ffcb71';c.style.borderColor='#c2832a';extra.append(c);}
+ $('base').textContent=t.A?'Вся сетка — '+(s.done?qty(t.whole,t.unit):'100 %'):t.U&&k==='choice'&&s.step===0&&!s.done?'Цена до повышения':'100 % — '+qty(t.whole,t.unit);
+ let labels=[];
+ if(t.A){
+  labels=[['ink','Вместе '+qty(t.piece,t.unit)],['',canMark?'Отмечено галочкой — '+s.marks.length:'Одна клетка — 1 %']];
+ }else if(t.U){
+  labels=[['ink','Было '+qty(t.whole,t.unit)],['warm',add?'Прибавили '+t.pct+' %':'Надбавка '+t.pct+' %']];
+ }else{
+  labels=[['ink',paint?'Выделено '+p+' %':t.part+' · '+p+' %'],[paint?'':'warm',paint?'1 клетка = 1 %':t.goal+(s.done||k==='last'&&s.step>0?' · '+(100-t.pct)+' %':'')]];
+ }
+ if(!s.done&&k==='one')labels.push(['unit','В рамке 1 %']);
+ $('legend').replaceChildren(...labels.map(([cl,label])=>{
+  const d=document.createElement('div');d.className='line';
+  if(cl){const dot=document.createElement('i');dot.className='swatch '+cl;if(cl==='unit')dot.style.border='2px solid #162f49';d.append(dot)}
+  d.append(label);return d;
+ }));
+ $('count').value=p+' %';
+}
+function clearNote(){
+ $('feedback').hidden=true;$('feedback').className='';
+}
+function paintTo(v){
+ const s=state();s.paint=Math.min(Math.max(0,v),100);clearNote();mosaic();save();
+}
+$('grid').onclick=e=>{
+ const n=Number(e.target.dataset.cell),s=state(),t=current();
+ if(s.done||!Number.isInteger(n))return;
+ if(step().key==='paint'){paintTo(n+1);return}
+ if(!t.A||!(step().key==='count'||s.solo))return;
+ if(!t.cells.includes(n)){message('Белые клетки в закрашенную часть не входят. Отмечай зелёные.');see($('feedback'));return}
+ clearNote();
+ s.marks=s.marks.includes(n)?s.marks.filter(v=>v!==n):[...s.marks,n];mosaic();save();
+};
+$('adjust').onclick=e=>{if(e.target.hasAttribute('data-delta'))paintTo(state().paint+Number(e.target.dataset.delta))};
+$('input').oninput=()=>{state().value=$('input').value;clearNote();save()};
+function message(text,ok=false){
+ const f=$('feedback');f.textContent=text;f.className=ok?'good':'';f.hidden=false;
+}
+function see(node){
+ if(node.getBoundingClientRect().bottom>innerHeight-6||node.getBoundingClientRect().top<0)node.scrollIntoView({block:'nearest'});
+}
+function drawHint(k){
+ const h=$('help');h.textContent=k.hint;h.hidden=false;
+ if(index===4&&k.key==='one'){
+  const line=document.createElement('div');
+  line.style.cssText='background:white;border-radius:8px;padding:7px 10px;margin-top:8px;font-size:17px;font-weight:650';
+  line.textContent='80,520 : 8 = 10,0□□';
+  line.setAttribute('aria-label','80 целых 520 тысячных разделить на 8. Первые цифры частного — 10,0. Найди ещё две цифры.');
+  h.append(line);
+ }
+}
+function showHint(){
+ const s=state(),k=step();
+ if(k.key==='solo')return;
+ s.assisted=true;s.hint=true;
+ drawHint(k);$('hint').hidden=true;
+ save();see($('help'));
+}
+function render(){
+ const s=state(),t=current(),k=step(),done=s.done;
+ nav();$('lesson').hidden=false;$('report').hidden=true;
+ $('topic').textContent=t.name;
+ $('reference').textContent=index<5?'№ 1.'+(49+index):'Задача '+(index+1);
+ $('picture').innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="#163c55" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">'+icons[t.pic]+'</svg>';
+ $('question').textContent=t.text;
+ mosaic();
+ const lines=t.steps.slice(0,done?t.steps.length:s.step);
+ $('history').replaceChildren(...lines.map(v=>{const li=document.createElement('li');li.textContent=v.solution;return li}));
+ $('history').hidden=!lines.length;
+ $('form').hidden=done;$('advance').hidden=!done;$('second').hidden=!done;
+ clearNote();$('help').hidden=true;$('guided').hidden=!s.solo;
+ $('stage').textContent=done?'Задача решена':s.solo?'Самостоятельно':'Шаг '+(s.step+1)+' из '+t.steps.length;
+ $('ask').textContent=done?t.goal+' — '+qty(t.answer,t.unit):k.q;
+ if(done){
+  $('second').textContent=t.check;
+  $('next').textContent=all.every(v=>v.done)||index===14?'К результатам →':(index===4?'К тренировке →':index===9?'К проверке →':'Дальше →');
+  return;
+ }
+ $('adjust').hidden=k.key!=='paint';
+ $('entry').hidden=!!k.choices||k.key==='paint';
+ $('choices').hidden=!k.choices;
+ $('choices').replaceChildren(...(k.choices||[]).map(([label],n)=>{
+  const b=button(label,()=>{
+   s.choice=n;clearNote();save();
+   [...$('choices').children].forEach((btn,j)=>{btn.classList.toggle('chosen',j===n);btn.setAttribute('aria-pressed',j===n)});
+  },s.choice===n?'chosen':'');b.setAttribute('aria-pressed',s.choice===n);return b;
+ }));
+ $('input').value=s.value;$('unit').textContent=k.unit||'';
+ $('guide').textContent=k.key==='paint'?'Нажми на последнюю нужную клетку или используй кнопки. В ряду 10 клеток.':
+  k.key==='count'||s.solo&&t.A?'Зелёные клетки можно отмечать нажатием, чтобы не сбиться со счёта.':
+  k.choices?'Выбери один вариант.':s.solo?'Введи только число. Если трудно, перейди к шагам.':'';
+ $('guide').hidden=!$('guide').textContent;
+ $('hint').hidden=s.solo||s.hint;
+ if(s.hint&&!s.solo)drawHint(k);
+}
+function diagnose(t,k,x){
+ const {pct:p,whole:w,unit:u,one,piece,answer,A,U}=t;
+ const Q=n=>qty(n,u),n=fmt;
+ if(k.key==='choice')return k.choices[x][1];
+ if(k.key==='paint'){
+  if(x===100-p)return 'Столько клеток останется. Сейчас выдели те '+p+' %, которые указаны в условии.';
+  if(x===p/10)return 'Это число рядов. В одном ряду 10 клеток. Отметь все клетки этих рядов.';
+  return 'Выделено '+x+' %. '+(x<p?'Добавь клетки, пока не получится ':'Убери лишние клетки, чтобы получилось ')+p+' %.';
+ }
+ if(k.key==='count'){
+  if(x===piece)return 'Это площадь в '+u+'. Нужен процент. Сосчитай закрашенные клетки из ста.';
+  if(x===100-p)return 'Это белая часть. Считай только зелёные клетки.';
+  return (x<p?'Есть ещё закрашенные клетки. ':'Похоже, какая-то клетка посчитана дважды. ')+'Отмечай по одной зелёной клетке и считай по рядам.';
+ }
+ if(k.key==='one'){
+  if(A&&x===p)return 'Столько клеток закрашено. Раздели '+Q(piece)+' на это число, чтобы узнать площадь одной клетки.';
+  if(A&&x===rounded(piece/100))return 'При делении на 100 мы бы считали зелёную часть всей фигурой. Здесь '+Q(piece)+' приходится на '+p+' клеток. Раздели площадь на их количество.';
+  if(index===4&&(x===10.65||x===10.6||x===10.06||x===100.65))return 'Проверь разряд десятых. Делим 5 десятых на 8 и получаем 0 целых десятых. Теперь раздели 52 сотых на 8 и продолжи с остатком.';
+  if(x===piece&&!A)return 'Это '+p+' % от исходного количества. Пока нужна только одна клетка. Раздели это число на '+p+'.';
+  if(A&&x===piece)return 'Это площадь всех закрашенных клеток. Раздели её на '+p+', чтобы получить площадь одной.';
+  if(x===w)return 'Это всё целое. В квадрате 100 одинаковых клеток. Раздели целое на 100.';
+  if(!A&&(x===rounded(w/10)||x===rounded(w/1000)))return 'Проверь запятую. При делении '+n(w)+' на 100 она сдвигается на две цифры влево.';
+  return A?'Проверь себя умножением. Площадь одной клетки, умноженная на '+p+', должна дать '+Q(piece)+'.':
+   'Проверь число. Если умножить его на 100, должно получиться '+Q(w)+'.';
+ }
+ if(k.key==='piece'){
+  if(x===answer)return 'На этом шаге нужна только часть. Найди '+p+' % от '+Q(w)+', чтобы потом проверить свой итог.';
+  if(x===one)return 'Это одна сотая. Для '+p+' % нужно взять её '+p+' раз.';
+  if(x===p)return 'Так обозначен процент. В одной клетке '+Q(one)+'. Сколько будет в '+p+' клетках?';
+  if(index===2&&(x===672||x===6.72))return 'У числа 2,4 один знак после запятой. Умножь 24 на 28 и отдели в результате одну цифру справа.';
+  return 'Сейчас нужны '+p+' %. Проверь умножение '+n(one)+' · '+p+' и положение запятой.';
+ }
+ if(k.key==='rest')return x===p?'Это использованная часть. Найди разность между 100 % и '+p+' %.':
+  'Вместе с '+p+' % твой ответ должен дать ровно 100 %.';
+ if(A){
+  if(x===one)return 'Это площадь одной клетки. Нужно найти площадь всех ста клеток.';
+  if(x===piece)return k.key==='last'?'Это только закрашенная часть. Умножь площадь одной клетки, '+Q(one)+', на 100.':'Это только закрашенная часть. Посчитай её клетки и узнай площадь одной.';
+  if(x===p)return k.key==='last'?'Столько клеток закрашено. Умножь уже найденную площадь одной клетки на 100.':'Столько закрашенных клеток. Раздели их общую площадь на это число, затем найди площадь 100 клеток.';
+  if(x===rounded(one*10)||x===rounded(one*1000))return 'Проверь расположение запятой. При умножении площади одной клетки на 100 она сдвигается на две цифры вправо.';
+  return k.key==='solo'?'Считай зелёные клетки по рядам. Найди площадь одной и перейди к ста клеткам.':
+   'На одну клетку приходится '+Q(one)+'. Сколько таких клеток во всём квадрате?';
+ }
+ if(index===1&&x===2399)return 'При вычитании 121 из 2420 для разряда десятков нужна одна сотня. В разряде сотен останется на единицу меньше. Проверь сумму с 121.';
+ if(x===piece)return U?'Это только прибавка. Добавь её к прежней цене '+Q(w)+'.':
+  t.part+' — '+Q(x)+'. В задаче спрашивают про оставшуюся часть. Вычти '+Q(x)+' из '+Q(w)+'.';
+ if(x===one)return 'Это 1 %. Сначала найди '+p+' %, затем '+(U?'прибавь эту сумму к прежней цене.':'вычти найденное из всего количества.');
+ if(x===(U?100+p:100-p))return 'Это верное количество процентов. Переведи его в '+(U?'рубли':u==='л'?'литры':'килограммы')+' через 1 %.';
+ if(U&&x<=w)return 'Цена выросла и должна быть больше '+Q(w)+'. Найди прибавку и прибавь её к прежней цене.';
+ if(!U&&x>=w)return 'Часть уже использовали. Остаток должен быть меньше '+Q(w)+'. Найди эту часть и вычти её.';
+ if(k.key==='solo')return 'Найди 1 % от '+Q(w)+', а потом '+p+' %. '+(U?'Прибавь полученную сумму к прежней цене.':'Вычти полученную часть из целого.');
+ if(k.key==='last'&&(index===5||index===6))return 'Осталось '+(100-p)+' %. Умножь '+n(one)+' на '+(100-p)+'.';
+ return U?'Из твоего ответа вычти '+Q(w)+'. Должна получиться прибавка '+Q(piece)+'.':
+  'К твоему ответу прибавь '+Q(piece)+'. Должно получиться ровно '+Q(w)+'.';
+}
+function submit(e){
+ e.preventDefault();
+ const s=state(),t=current(),k=step();if(s.done)return;
+ let x;
+ if(k.choices){
+  if(s.choice<0){message('Сначала выбери один из вариантов.');return}
+  x=s.choice;
+ }else if(k.key==='paint'){x=s.paint}
+ else{
+  const str=$('input').value.trim().replace(',','.');
+  if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(str)||!Number.isFinite(Number(str))){
+   message('Введи одно число без единиц измерения. Можно использовать запятую или точку.');$('input').focus();return;
+  }
+  x=Number(str);
+ }
+ if(x!==k.v){
+  s.errors++;save();message(diagnose(t,k,x));
+  if(!$('entry').hidden)$('input').select();
+  see($('feedback'));return;
+ }
+ s.hint=false;s.value='';s.choice=-1;
+ if(s.solo||s.step===t.steps.length-1)s.done=true;
+ else s.step++;
+ save();render();
+ const target=s.done?$('next'):$('ask');
+ target.focus({preventScroll:true});
+ if(s.done)see($('advance'));
+ else if(step().key==='count'||step().key==='paint')see($('grid'));
+ else see($('check'));
+}
+$('form').onsubmit=submit;
+$('hint').onclick=showHint;
+$('guided').onclick=()=>{
+ const s=state();s.solo=false;s.assisted=true;s.value='';s.step=0;save();render();see($('grid'));
+};
+$('retry').onclick=()=>{all[index]={...initial(index),repeat:true};jump(index)};
+$('prev').onclick=()=>jump(report?index:index-1);
+$('skip').onclick=()=>report?jump(index):index===14?results():jump(index+1);
+$('next').onclick=()=>index===14||all.every(v=>v.done)?results():jump(index+1);
+function results(){
+ report=true;nav();$('lesson').hidden=true;$('report').hidden=false;
+ const count=all.filter(s=>s.done).length,solo=all.slice(10);
+ $('resultTitle').textContent=count===bank.length?'Все 15 задач решены!':'Мои результаты';
+ $('score').textContent='В разделе «Проверка» с первой попытки без подсказок решено '+solo.filter(green).length+' из 5. '+(count===bank.length?'Можно повторить любую задачу.':'Выбери задачу, чтобы продолжить.');
+ $('scores').replaceChildren(...all.map((s,i)=>{
+  const r=document.createElement('div');r.className='row';const title=document.createElement('div');
+  const detail=document.createElement('small');
+  detail.textContent=s.done?(green(s)?'Верно с первой попытки':s.repeat?'Решено повторно':s.assisted?'Решено с помощью':'Решено после исправления'):
+   s.step||s.errors||s.assisted||s.repeat?'В работе':'Ещё не решено';
+  title.append(i+1+'. '+bank[i].name,detail);
+  r.append(title,button(s.done?'Посмотреть':'Открыть',()=>jump(i)));return r;
+ }));
+ $('continue').textContent=count===bank.length?'К последней задаче':'Продолжить';
+ $('resultTitle').focus({preventScroll:true});window.scrollTo(0,0);
+}
+$('results').onclick=results;
+$('continue').onclick=()=>{const next=all.findIndex(s=>!s.done);jump(next<0?index:next)};
+$('close').onclick=()=>$('modal').close();
+$('manual').onclick=()=>{
+ $('mTitle').textContent='Как найти 1 %';
+ $('mText').innerHTML='<h3>Сначала найди целое</h3><p>Вся сетка — 100 равных клеток. Каждая занимает 1 % целого.</p><h3>Если известны все 100 %</h3><p>Раздели целое на 100. Умножь результат на нужное число процентов.</p><p class="example">Было 300 л. В одной клетке 300 : 100 = 3 л. Потратили 20 %, то есть 3 · 20 = 60 л. Осталось 300 − 60 = 240 л.</p><h3>Если цена выросла</h3><p>Старая цена — 100 %. Найди прибавку и сложи её со старой ценой.</p><h3>Если известна часть</h3><p>Раздели её величину на число известных процентов. Получишь 1 %. Для целого умножь на 100.</p><p class="example">Четыре клетки занимают 10 м². Одна клетка занимает 10 : 4 = 2,5 м². Весь участок занимает 2,5 · 100 = 250 м².</p>';
+ if(!report&&!state().done){state().assisted=true;save()}
+ $('modal').showModal();
+};
+$('clear').onclick=()=>{
+ $('mTitle').textContent='Начать заново?';$('mText').innerHTML='<p>Будут удалены только результаты этих 15 задач в этом браузере.</p><div class="actions"><button id="cancel">Отмена</button><button class="primary" id="confirm">Начать заново</button></div>';
+ $('cancel').onclick=()=>$('modal').close();
+ $('confirm').onclick=()=>{$('modal').close();all=bank.map((_,i)=>initial(i));jump(0)};
+ $('modal').showModal();
+};
+if(location.protocol==='file:')document.querySelectorAll('a[href^="/"]').forEach(a=>a.href='https://mathexam.space'+a.getAttribute('href'));
+loadState();
+const requested=new URLSearchParams(location.search).get('task');
+if(/^(?:[1-9]|1[0-5])$/.test(requested||''))index=Number(requested)-1;
+jump(index);
+</script>
+</body>
+</html>
