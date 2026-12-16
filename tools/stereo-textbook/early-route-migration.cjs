@@ -6,7 +6,27 @@ const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=requ
 const root=path.resolve(__dirname,'../..'),manifest=require('./early-route-migration.json');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const names=["stereo-course/textbook/assets/engine.js","stereo-course/textbook/assets/style.css","stereo-course/textbook/index.html"];
+// The 2024/2022 reader only extends the HTML shell and the personal catalogue.
+// Require the current full hash, then invert each exact edit once. All earlier
+// receipts, including the classroom engine's published set, remain unchanged.
+const reader=require('./reader-migration.json');
+function beforeReader(file,raw){
+ const change=reader.files[file];
+ if(!change||hash(raw)!==change.after)return raw;
+ assert.equal(reader.base,'80ca03e233b9130e4b04e2f66cde555a3f34d006');
+ assert.deepEqual(Object.keys(reader.files),[names[0],names[2]]);
+ assert.equal(change.before,manifest.files[file].afterSHA256);
+ let text=raw.toString('utf8');
+ for(const [before,after] of change.operations){
+  assert.ok(after.length);
+  assert.equal(text.split(after).length,2,'unique reader span '+file);
+  text=text.replace(after,()=>before);
+ }
+ assert.equal(hash(text),change.before,'byte-exact early route before the reader');
+ return Buffer.from(text);
+}
 function beforeEarlyRoute(file,raw,read=name=>fs.readFileSync(path.join(root,name))){
+ raw=beforeReader(file,raw);
  const row=manifest.files[file];if(!row)return raw;
  assert.equal(manifest.schemaVersion,1);
  assert.equal(manifest.base,"00d4181548a8e60d24bcf26660fac2582dc5dda8");
@@ -29,4 +49,4 @@ function beforeEarlyRoute(file,raw,read=name=>fs.readFileSync(path.join(root,nam
  assert.equal(hash(archived),row.beforeSHA256,'exact reviewed companion migration / early route archived original: '+file);
  return archived;
 }
-module.exports={beforeEarlyRoute};
+module.exports={beforeEarlyRoute,beforeReader};

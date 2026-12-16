@@ -17,20 +17,131 @@
 <meta name="twitter:description" content="Каталог тренажёров MathExam: арифметика, дроби, деление столбиком (уголком), геометрия, задания ОГЭ и ЕГЭ. Выберите тему и откройте упражнение в браузере.">
   <link rel="stylesheet" href="/assets/site.css">
   <style>
-    :root{--bg:#f6f7fb;--panel:#fff;--ink:#172033;--muted:#647086;--line:#dfe5ef;--blue:#2563eb;--teal:#0f766e;--rose:#be123c;--amber:#b45309;--violet:#6d28d9;--green:#15803d;--shadow:0 10px 24px rgba(23,32,51,.08)}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}.wrap{width:min(1180px,94vw);margin:0 auto}.hero{padding:28px 0 22px}.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;align-items:stretch}.hero h1{font-size:clamp(32px,4vw,48px);line-height:1.02;margin:0 0 14px}.hero p,.card p,.section-note{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.stat,.quick,.note,.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.stat{padding:14px}.stat b{display:block;font-size:24px;line-height:1}.stat span{display:block;margin-top:4px;color:var(--muted);font-size:13px;font-weight:800}.quick{padding:18px}.quick h2{font-size:18px;margin:0 0 12px}.quick-list{display:grid;gap:10px}.quick-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:900}.quick-list a:hover{border-color:#b8c7df;background:#f8fbff}.note{padding:16px;margin:0 0 18px}.note h2{margin:0 0 8px;font-size:22px}.note p{margin:0 0 12px;color:var(--muted)}.tools{position:sticky;top:58px;z-index:10;background:rgba(246,247,251,.94);backdrop-filter:blur(10px);border-block:1px solid var(--line);padding:12px 0}.search{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:12px 14px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chip{border:1px solid var(--line);border-radius:999px;background:#fff;color:#334155;font-weight:900;padding:8px 10px;cursor:pointer}.chip.active{background:var(--teal);border-color:var(--teal);color:#fff}.section{padding:22px 0}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}.section h2{margin:0;font-size:26px;line-height:1.1}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.card{padding:16px;min-height:184px;display:flex;flex-direction:column}.card h3{margin:0 0 8px;font-size:18px;line-height:1.22}.card p{margin:0}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:900;background:#eef2ff;color:#3730a3}.tag.teal{background:#ccfbf1;color:#115e59}.tag.amber{background:#fef3c7;color:#92400e}.tag.rose{background:#ffe4e6;color:#9f1239}.tag.green{background:#dcfce7;color:#166534}.tag.violet{background:#ede9fe;color:#5b21b6}.actions{margin-top:auto;padding-top:14px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 12px;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none;font-weight:900;border:1px solid var(--ink)}.btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}.btn:hover{background:#0f172a}.btn.secondary:hover{border-color:#b8c7df;background:#f8fbff}.hidden{display:none!important}.empty{display:none;margin:22px 0;padding:18px;border:1px dashed var(--line);border-radius:8px;background:#fff;color:var(--muted);font-weight:900;text-align:center}@media(max-width:820px){.hero-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:10px}.stat span{font-size:11px}.tools{top:0}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.chip{flex-shrink:0}.section-head{display:block}.section-note{margin-top:6px}.card{min-height:auto}}
+    .wrap{width:min(1120px,92%);margin-inline:auto}
+    .wrap [hidden],.wrap .hidden{display:none!important}
+    .wrap a,.wrap h3,.wrap p{overflow-wrap:anywhere}
+    .hero{padding:36px 0 18px}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(285px,1fr);gap:clamp(20px,5vw,68px);align-items:center}
+    .hero h1{margin:0 0 12px;line-height:1.08;font-size:clamp(2rem,4.8vw,3.4rem);letter-spacing:-.025em}
+    .hero p,.section-note,.card p,.catalog-lessons small,.stats,.note p{color:var(--ink-soft)}
+    .quick,.card,.catalog-lessons,.empty,.note{background:var(--card);border:1px solid var(--line);border-radius:14px}
+    .quick{padding:18px 22px}
+    .quick h2,.note h2{font-size:1.25rem}
+    .quick-list a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;text-decoration:none;font-weight:700}
+    .quick-list a+a{border-top:1px solid var(--line)}
+    .quick-list a::after{content:"→"}
+    .quick-list a:hover,.catalog-lessons a:hover strong{text-decoration:underline}
+    .stats{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;margin-top:12px;font-size:.92rem}
+    .stat b{color:var(--ink)}
+    .search-box{display:flex;align-items:center;gap:12px;padding:0 14px;border:1px solid var(--pen);border-radius:12px;background:var(--card);color:var(--pen)}
+    .search-box:focus-within{outline:3px solid var(--pen);outline-offset:2px}
+    .search-box svg{flex-shrink:0}
+    .search{width:100%;min-width:0;background:transparent;color:var(--ink);padding:14px 0;border:0;font:inherit;font-size:1.05rem;scroll-margin-top:130px}
+    .search:focus-visible{outline:none}
+    .search::placeholder{color:var(--ink-soft)}
+    .tools{margin:0 0 8px}
+    .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 4px 10px;scrollbar-width:thin;scrollbar-color:var(--ink-soft) transparent}
+    .chip,#catalog-reset,#catalog-widen{font:inherit;cursor:pointer;min-height:42px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:.94rem;flex-shrink:0}
+    .chip:hover,#catalog-reset:hover,#catalog-widen:hover{border-color:var(--pen);color:var(--pen)}
+    .chip.active,.chip.active:hover{background:var(--pen);border-color:var(--pen);color:#fff;font-weight:700}
+    .catalog-state{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+    .catalog-state output{font-size:.95rem;font-weight:700}
+    .section{padding:20px 0;scroll-margin-top:120px}
+    .section-head{display:flex;gap:6px 18px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}
+    .section-head h2{margin:0}
+    .section-note{font-size:.92rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(262px,100%),1fr));gap:14px}
+    .card{display:flex;flex-direction:column;padding:18px;min-width:0}
+    .card h3{font-size:1.21rem;line-height:1.25}
+    .card p,.note p{margin:0;line-height:1.45;font-size:1rem}
+    .meta{display:flex;gap:6px 12px;flex-wrap:wrap;margin:12px 0;color:var(--ink-soft);font-size:.87rem}
+    .tag:first-child{color:var(--ink);font-weight:600}
+    .actions{margin-top:auto}
+    .card .btn{padding:8px 14px;min-height:42px;font-size:.93rem}
+    .catalog-lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(262px,100%),1fr));margin:12px 0 0;list-style:none;padding:0;overflow:hidden}
+    .catalog-lessons li{min-width:0;background:var(--card)}
+    .catalog-lessons a{height:100%;text-decoration:none;display:flex;flex-direction:column;justify-content:center;padding:12px 18px;line-height:1.35;min-height:72px}
+    .catalog-lessons a:hover{background:var(--paper)}
+    .catalog-lessons a:focus-visible{outline-offset:-4px}
+    .catalog-lessons small{font-size:.92rem;margin-top:3px}
+    .catalog-lessons li{outline:1px solid var(--line)}
+    .empty,.note{margin:16px 0 32px;padding:22px}
+    .note .btn{margin-top:12px}
+    .topic-index{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem;margin-bottom:12px}
+    .topic-index a{padding:4px 0}
+    .catalog-active .topic-index{display:none}
+    .catalog-active .me-preview-section:not(:has(:target)):not(:has(details[open])){display:none}
+    @media(max-width:780px){.catalog-active .quick{display:none}}
+    .catalog-active .section{padding-top:8px}
+    @media(min-width:760px){
+      .section.paired:not(.filtered){display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3fr);gap:0 14px}
+      .section.paired:not(.filtered) .section-head{grid-column:1/-1}
+      .section.paired:not(.filtered) .catalog-lessons{margin:0}
+      .section.paired:not(.filtered) .grid{grid-template-columns:1fr}
+    }
+    @media(max-width:780px){
+      .hero{padding-top:24px}
+      .hero-grid{grid-template-columns:1fr}
+      .quick{padding:12px 16px}
+      .quick-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+      .quick-list a{font-size:.93rem;line-height:1.25}
+      .quick-list a+a{border:0}
+      .quick-list a::after{content:none}
+      .search{font-size:1rem}
+      .section{padding:12px 0}
+      .section-head{margin-bottom:9px}
+      .catalog-lessons a{padding:12px 16px}
+      .stats{font-size:.87rem}
+      .stats .stat:last-child{width:100%}
+    }
+    @media print{.quick,.tools,.search-box,.catalog-state,.topic-index{display:none}.card,.catalog-lessons li{break-inside:avoid}.hero-grid{display:block}}
   </style>
 <link rel="stylesheet" href="/assets/trainer-previews.css?v=20261105">
 <script defer src="/assets/trainer-previews.js?v=20261105"></script>
 </head>
 <body>
-<header class="site-header"><div class="container"><a class="logo" href="/"><span class="logo-mark">∑</span><span>MathExam</span></a><nav class="site-nav" aria-label="Основные разделы"><a href="/">Главная</a><a href="/trainers/" aria-current="page">Каталог</a><a href="/oge/">ОГЭ</a><a href="/geometry-course/">Геометрия 7</a><a href="/ege-profil/">ЕГЭ профиль</a><a href="/pedagogam/">Педагогам</a></nav></div></header>
-<main class="wrap">
-  <section class="hero"><div class="hero-grid"><div><h1>Тренажёры по математике</h1><p>Выберите тему или найдите её через поиск: счёт, дроби, уравнения, геометрия, ОГЭ и ЕГЭ. Откройте тренажёр и начните с одного задания.</p><p><a href="/#vybor"><strong>Выбрать по тому, что не получается</strong></a></p><input id="search" class="search" type="search" aria-label="Найти тренажёр по теме" placeholder="Поиск по названию, теме или адресу" autocomplete="off"><div class="stats"><div class="stat"><b id="countCards">67</b><span>основных входов</span></div><div class="stat"><b id="countSections">14</b><span>учебных разделов</span></div><div class="stat"><b>0</b><span>регистраций и установки</span></div></div></div><aside class="quick"><h2>Чаще всего</h2><div class="quick-list"><a href="./trainer-board.html"><span>Тренажёр + цифровая доска</span><span>›</span></a><a href="./trenazher-mcko-linejka-progress.html"><span>МЦКО 6 класс</span><span>›</span></a><a href="./teatr-formul-daily.html"><span>Театр формул</span><span>›</span></a><a href="../oge/"><span>ОГЭ</span><span>›</span></a></div></aside></div></section>
-</main>
-<nav class="wrap" aria-label="Тематический указатель"><a href="/trainers/practice-topics/">Практика по темам: выбрать конкретный навык</a></nav>
-<div class="tools"><div class="wrap"><div class="chips" id="chips"></div></div></div>
-<main class="wrap">
+<header class="site-header"><div class="container"><a class="logo" href="/"><span class="logo-mark">∑</span><span>MathExam</span></a><nav class="site-nav" aria-label="Основные разделы"><a href="/">Главная</a><a href="/trainers/" aria-current="page">Каталог</a><a href="/courses/">Курсы</a><a href="/oge/">ОГЭ</a><a href="/geometry-course/">Геометрия</a><a href="/ege-profil/">ЕГЭ профиль</a><a href="/pedagogam/">Педагогам</a></nav></div></header>
+<main class="wrap" id="trainer-search">
+  <section class="hero" aria-labelledby="catalog-title">
+    <div class="hero-grid">
+      <div>
+        <h1 id="catalog-title">Тренажёры по математике</h1>
+        <p>Найди занятие по теме, классу или фамилии автора учебника.</p>
+        <div role="search" class="search-box" hidden>
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+          <input id="search" class="search" type="search" aria-label="Найти тренажёр по теме, классу или учебнику" placeholder="Проценты, 6 класс" autocomplete="off" maxlength="160" aria-controls="catalog">
+        </div>
+        <div class="stats">
+          <span class="stat"><b id="countCards">67</b> карточек</span>
+          <span class="stat"><b id="countLessons">76</b> быстрых переходов</span>
+          <span class="stat"><b id="countSections">14</b> разделов</span>
+          <a class="stat" href="/#vybor">Выбрать по затруднению</a>
+        </div>
+      </div>
+      <aside class="quick">
+        <h2>Сразу к занятию</h2>
+        <div class="quick-list">
+          <a href="#procenty">Проценты с нуля</a>
+          <a href="#chisla">Числа и дроби</a>
+          <a href="#books">По учебникам</a>
+          <a href="#vpr">ВПР и МЦКО</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <nav class="topic-index" aria-label="Тематический указатель">
+    <a href="/trainers/practice-topics/">Практика по темам</a>
+    <a href="./trainer-board.html">Тренажёр с доской</a>
+    <a href="./teatr-formul-daily.html">Театр формул</a>
+    <a href="../oge/">Курс ОГЭ</a>
+  </nav>
+  <div class="tools" hidden>
+    <div class="chips" id="chips" role="group" aria-label="Фильтр по разделам"></div>
+    <div class="catalog-state" hidden>
+      <output id="catalog-status" aria-live="polite" aria-atomic="true"></output>
+      <button id="catalog-reset" type="button">Сбросить фильтры</button>
+    </div>
+  </div>
 <!-- trainer-previews:start -->
 <section class="me-preview-section" aria-label="Короткие примеры"><details><summary>Посмотреть 8 тренажёров в действии</summary><p class="me-preview-intro">Короткие разборы показывают приёмы из тренажёров. Нажмите «Смотреть пример», затем попробуйте сами. Числа в заданиях могут отличаться.</p>
 <div class="me-preview-grid"><article class="me-preview-card"><div class="me-preview" id="preview-04-rounding" data-me-preview="04-rounding" data-duration="11000">
@@ -67,172 +178,810 @@
   <noscript><p class="me-preview-noscript">На рисунке — итог разбора. Попробуйте решить в тренажёре.</p></noscript>
 </div><div class="me-preview-body"><h3>Одна дуга — два угла</h3><p>Огэ · окружность</p><details class="me-preview-steps"><summary>Шаги текстом</summary><ol><li>Дуга AB составляет 90°</li><li>Центральный угол AOB = 90°</li><li>Точка P на другой дуге</li><li>Вписанный угол APB — половина</li><li>∠APB = 90° : 2 = 45°</li></ol></details><a class="me-preview-link" href="/trainers/oge-task16-circle.html">Открыть тренажёр →</a><a class="me-preview-download" href="/assets/trainer-previews/20-circle.gif" download>Скачать GIF · 42 КБ</a></div></article></div></details></section>
 <!-- trainer-previews:end -->
-<div class="empty" id="empty">Ничего не найдено</div><div id="catalog"><!-- seo-catalog-fallback:catalog:start -->
-<section class="section" data-section="Учебные курсы"><div class="section-head"><h2>Учебные курсы</h2><div class="section-note">12 страниц</div></div><div class="grid"><article class="card" data-card="" data-title="арифметика по мотивам арженикова 82 урока, деление уголком, обыкновенные и десятичные дроби, первые шаги в алгебре и геометрии. карта навыков, онлайн и без интернета. /topics/metod-arzhenikova/ аржеников арифметика бесплатно"><h3>Арифметика по мотивам Арженикова</h3><p>82 урока, деление уголком, обыкновенные и десятичные дроби, первые шаги в алгебре и геометрии. Карта навыков, онлайн и без интернета.</p><div class="meta"><span class="tag teal">Аржеников</span><span class="tag ">арифметика</span><span class="tag ">бесплатно</span></div><div class="actions"><a class="btn" href="/topics/metod-arzhenikova/">Открыть</a></div></article>
-<article class="card" data-card="" data-title="петерсон · математика, 5 класс две части: выражения, делимость и дроби. выберите тему, исследуйте модель, решите задачу по шагам и проверьте себя. /school/peterson5/ 5 класс петерсон курс"><h3>Петерсон · математика, 5 класс</h3><p>Две части: выражения, делимость и дроби. Выберите тему, исследуйте модель, решите задачу по шагам и проверьте себя.</p><div class="meta"><span class="tag teal">5 класс</span><span class="tag ">Петерсон</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/school/peterson5/">Открыть</a></div></article>
-<article class="card" data-card="" data-title="виленкин · математика, 5 класс · часть 1 повторение, 24 темы и четыре практикума. наглядные модели, задания с проверкой и тренировка вычислений. /courses/vilenkin-5-part-1/ 5 класс виленкин курс"><h3>Виленкин · математика, 5 класс · часть 1</h3><p>Повторение, 24 темы и четыре практикума. Наглядные модели, задания с проверкой и тренировка вычислений.</p><div class="meta"><span class="tag teal">5 класс</span><span class="tag ">Виленкин</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/courses/vilenkin-5-part-1/">Открыть</a></div></article>
-<article class="card" data-card="" data-title="впр по математике: 5–8 и 10 классы семь маршрутов: теория, примеры, проверка шагов и самостоятельная практика. для 7–8 классов — базовый и углублённый уровни. /vpr/ впр курс по шагам"><h3>ВПР по математике: 5–8 и 10 классы</h3><p>Семь маршрутов: теория, примеры, проверка шагов и самостоятельная практика. Для 7–8 классов — базовый и углублённый уровни.</p><div class="meta"><span class="tag teal">ВПР</span><span class="tag ">курс</span><span class="tag ">по шагам</span></div><div class="actions"><a class="btn" href="/vpr/">Открыть</a></div></article>
-<article class="card" data-card="" data-title="егэ база маршрут по позициям 1–21, диагностика, тренировка и самостоятельная проверка. отдельные виды заданий ещё расширяются. /ege-baza/ главное направление курс"><h3>ЕГЭ база</h3><p>Маршрут по позициям 1–21, диагностика, тренировка и самостоятельная проверка. Отдельные виды заданий ещё расширяются.</p><div class="meta"><span class="tag teal">Главное направление</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/ege-baza/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="математическая мастерская 5–6 74 учебных блока, наглядные модели и маршруты двух классов. развивающаяся мастерская, не замена всех упражнений учебника. /school/ по темам виленкина курс"><h3>Математическая мастерская 5–6</h3><p>74 учебных блока, наглядные модели и маршруты двух классов. Развивающаяся мастерская, не замена всех упражнений учебника.</p><div class="meta"><span class="tag teal">По темам Виленкина</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/school/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="уравнения: от первых шагов до огэ неизвестные компоненты действий, перенос, скобки, дроби, квадратные уравнения и ограничения. 15 тематических уроков. /equations/ 2–9 классы курс"><h3>Уравнения: от первых шагов до ОГЭ</h3><p>Неизвестные компоненты действий, перенос, скобки, дроби, квадратные уравнения и ограничения. 15 тематических уроков.</p><div class="meta"><span class="tag teal">2–9 классы</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/equations/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="базовые действия знаки, дроби, разряды, письменные алгоритмы, проценты и единицы. возвращайся к одному пробелу, затем продолжай основной курс. /trainers/oge-basics/ восстановить основу курс"><h3>Базовые действия</h3><p>Знаки, дроби, разряды, письменные алгоритмы, проценты и единицы. Возвращайся к одному пробелу, затем продолжай основной курс.</p><div class="meta"><span class="tag teal">Восстановить основу</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/trainers/oge-basics/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="атанасян 7–9 63 учебных узла по карте из 137 пунктов; построения своими руками, 52 цепочки рассуждений и прежние тренажёры. /geometry-course/ планиметрия курс"><h3>Атанасян 7–9</h3><p>63 учебных узла по карте из 137 пунктов; построения своими руками, 52 цепочки рассуждений и прежние тренажёры.</p><div class="meta"><span class="tag teal">Планиметрия</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/geometry-course/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="атанасян 10–11 39 узлов по карте из 99 пунктов; вращение тел, сечения, пространственные углы и расстояния. углублённые темы представлены выборочно. /stereo-course/ стереометрия курс"><h3>Атанасян 10–11</h3><p>39 узлов по карте из 99 пунктов; вращение тел, сечения, пространственные углы и расстояния. Углублённые темы представлены выборочно.</p><div class="meta"><span class="tag teal">Стереометрия</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/stereo-course/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="мерзляк 7–9 84 учебных узла, 149 пунктов в карте источников. зависимые построения, доказательства, задачи и выбранные дополнительные темы. /geometry-merzlyak/ планиметрия и углубление курс"><h3>Мерзляк 7–9</h3><p>84 учебных узла, 149 пунктов в карте источников. Зависимые построения, доказательства, задачи и выбранные дополнительные темы.</p><div class="meta"><span class="tag teal">Планиметрия и углубление</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/geometry-merzlyak/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="погорелов 7–9 88 учебных узлов по карте из 136 пунктов. своя последовательность, модели, рассуждения и введение в пространство. /geometry-pogorelov/ последовательный маршрут курс"><h3>Погорелов 7–9</h3><p>88 учебных узлов по карте из 136 пунктов. Своя последовательность, модели, рассуждения и введение в пространство.</p><div class="meta"><span class="tag teal">Последовательный маршрут</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="/geometry-pogorelov/">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="Инструменты для урока"><div class="section-head"><h2>Инструменты для урока</h2><div class="section-note">2 страницы</div></div><div class="grid"><article class="card" data-card="" data-title="математическая мастерская меняйте модель и решайте задачи на скидки, графики, теорему пифагора, вероятность, производную и сечения куба. /trainers/discovery-workshop.html инструменты для урока модели"><h3>Математическая мастерская</h3><p>Меняйте модель и решайте задачи на скидки, графики, теорему Пифагора, вероятность, производную и сечения куба.</p><div class="meta"><span class="tag teal">Инструменты для урока</span><span class="tag ">модели</span></div><div class="actions"><a class="btn" href="/trainers/discovery-workshop.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="тренажёр + цифровая доска открывайте тренажёр рядом с локальной доской для объяснений во время онлайн-урока. ./trainer-board.html инструменты для урока доска"><h3>Тренажёр + цифровая доска</h3><p>Открывайте тренажёр рядом с локальной доской для объяснений во время онлайн-урока.</p><div class="meta"><span class="tag teal">Инструменты для урока</span><span class="tag ">доска</span></div><div class="actions"><a class="btn" href="./trainer-board.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="Ежедневные задания"><div class="section-head"><h2>Ежедневные задания</h2><div class="section-note">3 страницы</div></div><div class="grid"><article class="card" data-card="" data-title="мцко: 4 варианта pdf печатный лист: четыре варианта по заданиям 1-9 линейки мцко и ответы для проверки. ./mcko-linejka-4-variants.pdf pdf мцко"><h3>МЦКО: 4 варианта PDF</h3><p>Печатный лист: четыре варианта по заданиям 1-9 линейки МЦКО и ответы для проверки.</p><div class="meta"><span class="tag green">PDF</span><span class="tag ">МЦКО</span></div><div class="actions"><a class="btn" href="./mcko-linejka-4-variants.pdf">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="линейка тренажёров мцко математика 6 класс: дневная цель, прогресс ученика и отправка отчёта учителю. ./trenazher-mcko-linejka-progress.html ежедневные задания 6 класс отчёт"><h3>Линейка тренажёров МЦКО</h3><p>Математика 6 класс: дневная цель, прогресс ученика и отправка отчёта учителю.</p><div class="meta"><span class="tag green">Ежедневные задания</span><span class="tag ">6 класс</span><span class="tag ">отчёт</span></div><div class="actions"><a class="btn" href="./trenazher-mcko-linejka-progress.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="театр формул — ежедневные задания квадрат суммы и разности с дневной целью и отправкой прогресса учителю. ./teatr-formul-daily.html ежедневные задания алгебра отчёт"><h3>Театр формул — ежедневные задания</h3><p>Квадрат суммы и разности с дневной целью и отправкой прогресса учителю.</p><div class="meta"><span class="tag violet">Ежедневные задания</span><span class="tag ">алгебра</span><span class="tag ">отчёт</span></div><div class="actions"><a class="btn" href="./teatr-formul-daily.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="Алгебра"><div class="section-head"><h2>Алгебра</h2><div class="section-note">3 страницы</div></div><div class="grid"><article class="card" data-card="" data-title="контрольная работа · 7 класс упрощение выражений, система уравнений, график линейной функции и разложение на множители с персональным прогрессом. ./algebra-7/control-work.html алгебра 7 класс прогресс"><h3>Контрольная работа · 7 класс</h3><p>Упрощение выражений, система уравнений, график линейной функции и разложение на множители с персональным прогрессом.</p><div class="meta"><span class="tag violet">Алгебра</span><span class="tag ">7 класс</span><span class="tag ">прогресс</span></div><div class="actions"><a class="btn" href="./algebra-7/control-work.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="формулы сокращённого умножения — линейка отработка квадратов суммы и разности, разности квадратов и смешанных случаев. ./formuly-sokrashchennogo-umnozheniya.html алгебра алгебра"><h3>Формулы сокращённого умножения — линейка</h3><p>Отработка квадратов суммы и разности, разности квадратов и смешанных случаев.</p><div class="meta"><span class="tag violet">Алгебра</span><span class="tag ">алгебра</span></div><div class="actions"><a class="btn" href="./formuly-sokrashchennogo-umnozheniya.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="формулы сокращённого умножения — короткий тренажёр компактная версия для быстрой отработки формул. ./formuly-sokrashchennogo-umnozheniya-trainer.html алгебра алгебра"><h3>Формулы сокращённого умножения — короткий тренажёр</h3><p>Компактная версия для быстрой отработки формул.</p><div class="meta"><span class="tag violet">Алгебра</span><span class="tag ">алгебра</span></div><div class="actions"><a class="btn" href="./formuly-sokrashchennogo-umnozheniya-trainer.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="База 5–6 классов"><div class="section-head"><h2>База 5–6 классов</h2><div class="section-note">8 страниц</div></div><div class="grid"><article class="card" data-card="" data-title="просто проценты · 6 класс как увидеть один процент, половину и четверть целого. 20 заданий с шоколадкой, конфетами и деньгами. ./prosto-procenty-6.html базовая математика 6 класс проценты"><h3>Просто проценты · 6 класс</h3><p>Как увидеть один процент, половину и четверть целого. 20 заданий с шоколадкой, конфетами и деньгами.</p><div class="meta"><span class="tag teal">Базовая математика</span><span class="tag ">6 класс</span><span class="tag ">проценты</span></div><div class="actions"><a class="btn" href="./prosto-procenty-6.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="отрицательные числа: числовая прямая тренировка понимания отрицательных чисел на прямой. ./negative-numbers-line.html базовая математика база"><h3>Отрицательные числа: числовая прямая</h3><p>Тренировка понимания отрицательных чисел на прямой.</p><div class="meta"><span class="tag teal">Базовая математика</span><span class="tag ">база</span></div><div class="actions"><a class="btn" href="./negative-numbers-line.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="округление чисел пошаговый тренажёр по округлению. ./rounding-stepwise.html базовая математика база"><h3>Округление чисел</h3><p>Пошаговый тренажёр по округлению.</p><div class="meta"><span class="tag teal">Базовая математика</span><span class="tag ">база</span></div><div class="actions"><a class="btn" href="./rounding-stepwise.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="касса разрядов: десятичные дроби отработка разрядов и десятичных дробей. ./decimal-cash-trainer.html базовая математика база"><h3>Касса разрядов: десятичные дроби</h3><p>Отработка разрядов и десятичных дробей.</p><div class="meta"><span class="tag teal">Базовая математика</span><span class="tag ">база</span></div><div class="actions"><a class="btn" href="./decimal-cash-trainer.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="простые уравнения пошаговое решение через обратное действие. ./simple-equations-stepwise.html базовая математика уравнения"><h3>Простые уравнения</h3><p>Пошаговое решение через обратное действие.</p><div class="meta"><span class="tag ">Базовая математика</span><span class="tag ">уравнения</span></div><div class="actions"><a class="btn" href="./simple-equations-stepwise.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="системы линейных уравнений графический метод, подстановка и сложение. ./linear-systems-trainer.html базовая математика уравнения"><h3>Системы линейных уравнений</h3><p>Графический метод, подстановка и сложение.</p><div class="meta"><span class="tag ">Базовая математика</span><span class="tag ">уравнения</span></div><div class="actions"><a class="btn" href="./linear-systems-trainer.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="нок: наименьшее общее кратное разложи числа на простые множители и собери наименьшее общее кратное. ./grade6-nok.html базовая математика 6 класс"><h3>НОК: наименьшее общее кратное</h3><p>Разложи числа на простые множители и собери наименьшее общее кратное.</p><div class="meta"><span class="tag teal">Базовая математика</span><span class="tag ">6 класс</span></div><div class="actions"><a class="btn" href="./grade6-nok.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="нод: наибольший общий делитель найди общие простые множители и вычисли наибольший общий делитель. ./grade6-nod.html базовая математика 6 класс"><h3>НОД: наибольший общий делитель</h3><p>Найди общие простые множители и вычисли наибольший общий делитель.</p><div class="meta"><span class="tag teal">Базовая математика</span><span class="tag ">6 класс</span></div><div class="actions"><a class="btn" href="./grade6-nod.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="Письменные алгоритмы"><div class="section-head"><h2>Письменные алгоритмы</h2><div class="section-note">2 страницы</div></div><div class="grid"><article class="card" data-card="" data-title="деление столбиком (уголком) деление уголком как в тетради. проверка каждого действия, подсказки, нули, остаток и десятичные дроби. ./long-division-stepwise.html письменные алгоритмы алгоритмы"><h3>Деление столбиком (уголком)</h3><p>Деление уголком как в тетради. Проверка каждого действия, подсказки, нули, остаток и десятичные дроби.</p><div class="meta"><span class="tag amber">Письменные алгоритмы</span><span class="tag ">алгоритмы</span></div><div class="actions"><a class="btn" href="./long-division-stepwise.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="умножение столбиком тренажёр умножения столбиком для подготовки к делению. ./trainers/long-multiplication.html письменные алгоритмы алгоритмы"><h3>Умножение столбиком</h3><p>Тренажёр умножения столбиком для подготовки к делению.</p><div class="meta"><span class="tag amber">Письменные алгоритмы</span><span class="tag ">алгоритмы</span></div><div class="actions"><a class="btn" href="./trainers/long-multiplication.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="Таблица умножения"><div class="section-head"><h2>Таблица умножения</h2><div class="section-note">3 страницы</div></div><div class="grid"><article class="card" data-card="" data-title="таблица умножения вперемешку тренировка таблицы умножения и поиск неизвестного множителя. ./oge-basics/multiplication-division/multiplication-mixed.html таблица умножения таблица"><h3>Таблица умножения вперемешку</h3><p>Тренировка таблицы умножения и поиск неизвестного множителя.</p><div class="meta"><span class="tag amber">Таблица умножения</span><span class="tag ">таблица</span></div><div class="actions"><a class="btn" href="./oge-basics/multiplication-division/multiplication-mixed.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="таблица пифагора строки, столбцы и поиск произведения в таблице умножения. ./oge-basics/multiplication-division/multiplication-pythagoras-table.html таблица умножения таблица"><h3>Таблица Пифагора</h3><p>Строки, столбцы и поиск произведения в таблице умножения.</p><div class="meta"><span class="tag amber">Таблица умножения</span><span class="tag ">таблица</span></div><div class="actions"><a class="btn" href="./oge-basics/multiplication-division/multiplication-pythagoras-table.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="приёмы таблицы умножения удвоение, умножение на 5 и на 9: сводим пример к знакомому действию. ./oge-basics/multiplication-division/multiplication-tricks.html таблица умножения таблица"><h3>Приёмы таблицы умножения</h3><p>Удвоение, умножение на 5 и на 9: сводим пример к знакомому действию.</p><div class="meta"><span class="tag amber">Таблица умножения</span><span class="tag ">таблица</span></div><div class="actions"><a class="btn" href="./oge-basics/multiplication-division/multiplication-tricks.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="ОГЭ"><div class="section-head"><h2>ОГЭ</h2><div class="section-note">10 страниц</div></div><div class="grid"><article class="card" data-card="" data-title="курс подготовки к огэ карта тренажёров по номерам 1-25 и отдельные входы для закрытия пробелов. ./oge-course/ огэ математика курс"><h3>Курс подготовки к ОГЭ</h3><p>Карта тренажёров по номерам 1-25 и отдельные входы для закрытия пробелов.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="./oge-course/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="математическая база для огэ: ликбез без пробелов короткие маршруты по арифметике, дробям, отрицательным числам, округлению, единицам, умножению и делению. ./oge-basics/ огэ математика база"><h3>Математическая база для ОГЭ: ликбез без пробелов</h3><p>Короткие маршруты по арифметике, дробям, отрицательным числам, округлению, единицам, умножению и делению.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span><span class="tag ">база</span></div><div class="actions"><a class="btn" href="./oge-basics/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="проценты и пропорции маршрут от смысла процента до изменения величины, пропорции и итоговой проверки. ./oge-basics/percentages/ огэ математика проценты"><h3>Проценты и пропорции</h3><p>Маршрут от смысла процента до изменения величины, пропорции и итоговой проверки.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span><span class="tag ">проценты</span></div><div class="actions"><a class="btn" href="./oge-basics/percentages/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="огэ 1–5: практические задачи линейка тренажёров: шины, печи, дороги, квартиры, тарифы, планы, листы бумаги и проценты. ./oge-1-5-trainers/ огэ математика прогресс"><h3>ОГЭ 1–5: практические задачи</h3><p>Линейка тренажёров: шины, печи, дороги, квартиры, тарифы, планы, листы бумаги и проценты.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span><span class="tag ">прогресс</span></div><div class="actions"><a class="btn" href="./oge-1-5-trainers/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="огэ-2027 1–5: входная диагностика десять заданий определяют сильные темы и помогают выбрать порядок тренировки. ./oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html огэ математика диагностика"><h3>ОГЭ-2027 1–5: входная диагностика</h3><p>Десять заданий определяют сильные темы и помогают выбрать порядок тренировки.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span><span class="tag ">диагностика</span></div><div class="actions"><a class="btn" href="./oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="огэ 1–5: как читать план и условие два учебных комплекта по вопросу, масштабу, данным, единицам и порядку решения. ./oge-1-5-trainers/practice-1-5-plan-reading.html огэ математика планы"><h3>ОГЭ 1–5: как читать план и условие</h3><p>Два учебных комплекта по вопросу, масштабу, данным, единицам и порядку решения.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span><span class="tag ">планы</span></div><div class="actions"><a class="btn" href="./oge-1-5-trainers/practice-1-5-plan-reading.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="огэ-2027 1–5: проверочная по маршрутам два варианта по карте на клетках и схеме дорог с итоговым разбором. ./oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html огэ математика маршруты"><h3>ОГЭ-2027 1–5: проверочная по маршрутам</h3><p>Два варианта по карте на клетках и схеме дорог с итоговым разбором.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span><span class="tag ">маршруты</span></div><div class="actions"><a class="btn" href="./oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="огэ по информатике: задания 1-10 тьютор-тренажёр по первой части огэ. ./oge-informatics-1-10-tutor.html огэ информатика"><h3>ОГЭ по информатике: задания 1-10</h3><p>Тьютор-тренажёр по первой части ОГЭ.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">информатика</span></div><div class="actions"><a class="btn" href="./oge-informatics-1-10-tutor.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="огэ №19 умная зубрёжка утверждений и проверка гипотез. ./task19-trainer.html огэ математика"><h3>ОГЭ №19</h3><p>Умная зубрёжка утверждений и проверка гипотез.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span></div><div class="actions"><a class="btn" href="./task19-trainer.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="огэ №14: прогрессии арифметические и геометрические прогрессии. ./oge-task14-progressions.html огэ математика"><h3>ОГЭ №14: прогрессии</h3><p>Арифметические и геометрические прогрессии.</p><div class="meta"><span class="tag rose">ОГЭ</span><span class="tag ">математика</span></div><div class="actions"><a class="btn" href="./oge-task14-progressions.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="Прочее"><div class="section-head"><h2>Прочее</h2><div class="section-note">5 страниц</div></div><div class="grid"><article class="card" data-card="" data-title="логарифмы колледж егэ определение свойства уравнения неравенства графики"><h3>Логарифмы с нуля: колледж → ЕГЭ</h3><p>60 задач и 248 проверяемых шагов: свойства, графики, уравнения и неравенства. Лаборатория графиков и общая доска.</p><div class="meta"><span class="tag teal">СПО</span><span class="tag">ЕГЭ</span></div><div class="actions"><a class="btn" href="./college-logarithms/">Открыть</a></div></article><article class="card" data-card="" data-title="графики функций: курс для колледжа корни, параболы, показательные, логарифмы и функции по частям: 40 графиков, вычисление точек, подсказки и самостоятельная проверка. ./college-functions/ спо графики пошагово"><h3>Графики функций: курс для колледжа</h3><p>Корни, параболы, показательные, логарифмы и функции по частям: 40 графиков, вычисление точек, подсказки и самостоятельная проверка.</p><div class="meta"><span class="tag teal">СПО</span><span class="tag ">графики</span><span class="tag ">пошагово</span></div><div class="actions"><a class="btn" href="./college-functions/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="задачи 18–20: пошаговый тренажёр тригонометрия, система с логарифмом и пирамида: новые варианты, подсказки и персональный прогресс. ./dvi/math-18-20.html дви математика прогресс"><h3>Задачи 18–20: пошаговый тренажёр</h3><p>Тригонометрия, система с логарифмом и пирамида: новые варианты, подсказки и персональный прогресс.</p><div class="meta"><span class="tag violet">ДВИ</span><span class="tag ">математика</span><span class="tag ">прогресс</span></div><div class="actions"><a class="btn" href="./dvi/math-18-20.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="задачи 18–20: видеостудия автоматический показ сцен, сценарий озвучки и экспорт материалов без изменения прогресса ученика. ./dvi/math-18-20-video-studio.html дви преподавателю видео"><h3>Задачи 18–20: видеостудия</h3><p>Автоматический показ сцен, сценарий озвучки и экспорт материалов без изменения прогресса ученика.</p><div class="meta"><span class="tag teal">ДВИ</span><span class="tag ">преподавателю</span><span class="tag ">видео</span></div><div class="actions"><a class="btn" href="./dvi/math-18-20-video-studio.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="аттестация по математике, 1 курс задания 3, 11–15, 17–20 аттестационной работы: лесенка маленьких шагов, режим доски, конструктор варианта с кодом и прогресс для учителя. ./attestaciya-1-kurs.html спо математика прогресс"><h3>Аттестация по математике, 1 курс</h3><p>Задания 3, 11–15, 17–20 аттестационной работы: лесенка маленьких шагов, режим доски, конструктор варианта с кодом и прогресс для учителя.</p><div class="meta"><span class="tag teal">СПО</span><span class="tag ">математика</span><span class="tag ">прогресс</span></div><div class="actions"><a class="btn" href="./attestaciya-1-kurs.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="ЕГЭ базовый уровень"><div class="section-head"><h2>ЕГЭ базовый уровень</h2><div class="section-note">3 страницы</div></div><div class="grid"><article class="card" data-card="" data-title="егэ база № 16 логарифмы и степени домашняя работа"><h3>№ 16. Логарифмы и степени</h3><p>31 задача по шагам и 15 на дом. Как выбрать правило, проверить знак и разобраться с дробным основанием.</p><div class="meta"><span class="tag teal">ЕГЭ база</span><span class="tag">№ 16</span></div><div class="actions"><a class="btn" href="./log-powers/">Открыть</a></div></article>
-<article class="card" data-card="" data-title="числа, деньги и проценты: первый модуль курса диагностика, шесть навыков, интерактивные объяснения, практика и повторная проверка. ./ege-baza/course/ егэ база курс математическая база"><h3>Числа, деньги и проценты: первый модуль курса</h3><p>Диагностика, шесть навыков, интерактивные объяснения, практика и повторная проверка.</p><div class="meta"><span class="tag teal">ЕГЭ база</span><span class="tag ">курс</span><span class="tag ">математическая база</span></div><div class="actions"><a class="btn" href="./ege-baza/course/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="базовый егэ 2027: все 21 задание 68 заданий по позициям демоверсии, три урока по ссылке, разбор по шагам, интерактивные модели и отчёт учителю. ./ege-baza/ егэ база 21 задание"><h3>Базовый ЕГЭ 2027: все 21 задание</h3><p>68 заданий по позициям демоверсии, три урока по ссылке, разбор по шагам, интерактивные модели и отчёт учителю.</p><div class="meta"><span class="tag violet">ЕГЭ база</span><span class="tag ">21 задание</span></div><div class="actions"><a class="btn" href="./ege-baza/">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="ЕГЭ профиль"><div class="section-head"><h2>ЕГЭ профиль</h2><div class="section-note">5 страниц</div></div><div class="grid"><article class="card" data-card="" data-title="курс профильного егэ маршрут по 19 заданиям: тренажёры по каждой линии, пробный экзамен, журнал ошибок и кабинет учителя. ../ege-profil/ егэ профиль курс навигатор"><h3>Курс профильного ЕГЭ</h3><p>Маршрут по 19 заданиям: тренажёры по каждой линии, пробный экзамен, журнал ошибок и кабинет учителя.</p><div class="meta"><span class="tag violet">ЕГЭ профиль</span><span class="tag ">курс</span><span class="tag ">навигатор</span></div><div class="actions"><a class="btn" href="../ege-profil/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="задание 1: планиметрия — генератор разбор типов, тренировка и марафон из 8 случайных задач с сохранением прогресса. ./ege-t1-planimetry-generator.html егэ профиль планиметрия тренажёр"><h3>Задание 1: планиметрия — генератор</h3><p>Разбор типов, тренировка и марафон из 8 случайных задач с сохранением прогресса.</p><div class="meta"><span class="tag violet">ЕГЭ профиль</span><span class="tag ">планиметрия</span><span class="tag ">тренажёр</span></div><div class="actions"><a class="btn" href="./ege-t1-planimetry-generator.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="задание 2: векторы генератор задач по векторам с пошаговым режимом, прогрессом и отправкой отчёта учителю. ./ege-profile-vectors-trainer.html егэ профиль векторы отчёт"><h3>Задание 2: векторы</h3><p>Генератор задач по векторам с пошаговым режимом, прогрессом и отправкой отчёта учителю.</p><div class="meta"><span class="tag violet">ЕГЭ профиль</span><span class="tag ">векторы</span><span class="tag ">отчёт</span></div><div class="actions"><a class="btn" href="./ege-profile-vectors-trainer.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="задание 2: векторы — домашняя работа pdf печатная домашка: 4 варианта по 10 задач на темы из векторного тренажёра. ./ege-profile-vectors-homework.pdf егэ профиль векторы pdf"><h3>Задание 2: векторы — домашняя работа PDF</h3><p>Печатная домашка: 4 варианта по 10 задач на темы из векторного тренажёра.</p><div class="meta"><span class="tag green">ЕГЭ профиль</span><span class="tag ">векторы</span><span class="tag ">PDF</span></div><div class="actions"><a class="btn" href="./ege-profile-vectors-homework.pdf">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="задание 3: 3d-стереометрия 288 задач: 281 задача задания 3 и 7 «развёрток» — 3d-чертежи по темам и сохранение прогресса. ../ege-profil/trainers/stereo/ егэ профиль стереометрия отчёт"><h3>Задание 3: 3D-стереометрия</h3><p>288 задач: 281 задача задания 3 и 7 «Развёрток» — 3D-чертежи по темам и сохранение прогресса.</p><div class="meta"><span class="tag violet">ЕГЭ профиль</span><span class="tag ">стереометрия</span><span class="tag ">отчёт</span></div><div class="actions"><a class="btn" href="../ege-profil/trainers/stereo/">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="ЕГЭ информатика"><div class="section-head"><h2>ЕГЭ информатика</h2><div class="section-note">4 страницы</div></div><div class="grid"><article class="card" data-card="" data-title="задание 1: графы тренажёр егэ по информатике. ./ege-informatics-task1-graphs-trainer.html егэ информатика егэ информатика"><h3>Задание 1: графы</h3><p>Тренажёр ЕГЭ по информатике.</p><div class="meta"><span class="tag rose">ЕГЭ информатика</span><span class="tag ">ЕГЭ</span><span class="tag ">информатика</span></div><div class="actions"><a class="btn" href="./ege-informatics-task1-graphs-trainer.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="задание 15: алгебра логики отрезки, множества, делимость, биты, координаты и смешанные задачи. ./logic-trainer/ егэ информатика егэ логика"><h3>Задание 15: алгебра логики</h3><p>Отрезки, множества, делимость, биты, координаты и смешанные задачи.</p><div class="meta"><span class="tag violet">ЕГЭ информатика</span><span class="tag ">ЕГЭ</span><span class="tag ">логика</span></div><div class="actions"><a class="btn" href="./logic-trainer/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="операции и законы логики интерактивная отработка логических операций, законов и преобразований. ./ege-informatics-task15-logic-operations.html егэ информатика егэ логика"><h3>Операции и законы логики</h3><p>Интерактивная отработка логических операций, законов и преобразований.</p><div class="meta"><span class="tag violet">ЕГЭ информатика</span><span class="tag ">ЕГЭ</span><span class="tag ">логика</span></div><div class="actions"><a class="btn" href="./ege-informatics-task15-logic-operations.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="машина тьюринга: текущая версия учебный тренажёр с разбором и проверкой задач. ./turing-trainer-polish.html егэ информатика егэ информатика"><h3>Машина Тьюринга: текущая версия</h3><p>Учебный тренажёр с разбором и проверкой задач.</p><div class="meta"><span class="tag rose">ЕГЭ информатика</span><span class="tag ">ЕГЭ</span><span class="tag ">информатика</span></div><div class="actions"><a class="btn" href="./turing-trainer-polish.html">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="Python"><div class="section-head"><h2>Python</h2><div class="section-note">2 страницы</div></div><div class="grid"><article class="card" data-card="" data-title="питоша — тренажёр по python игровой тренажёр по условиям, циклам и чтению python-кода. ./pitosha-python-trainer.html python"><h3>Питоша — тренажёр по Python</h3><p>Игровой тренажёр по условиям, циклам и чтению Python-кода.</p><div class="meta"><span class="tag teal">Python</span></div><div class="actions"><a class="btn" href="./pitosha-python-trainer.html">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="питоша python — работа на уроке pdf печатная работа после тренажёра: чтение кода, трассировка, ошибки и мини-проект. ./pitosha-python-classwork.pdf python pdf урок"><h3>Питоша Python — работа на уроке PDF</h3><p>Печатная работа после тренажёра: чтение кода, трассировка, ошибки и мини-проект.</p><div class="meta"><span class="tag green">Python</span><span class="tag ">PDF</span><span class="tag ">урок</span></div><div class="actions"><a class="btn" href="./pitosha-python-classwork.pdf">Открыть</a>
-</div></article>
-</div></section>
-<section class="section" data-section="Геометрия"><div class="section-head"><h2>Геометрия</h2><div class="section-note">5 страниц</div></div><div class="grid"><article class="card" data-card="" data-title="площади фигур: работа над ошибками 20 пошаговых задач: вписанная окружность, равновеликие треугольники, диагонали, отношение площадей и трапеции. ./geometry-area-repair.html геометрия площади"><h3>Площади фигур: работа над ошибками</h3><p>20 пошаговых задач: вписанная окружность, равновеликие треугольники, диагонали, отношение площадей и трапеции.</p><div class="meta"><span class="tag violet">Геометрия</span><span class="tag ">площади</span></div><div class="actions"><a class="btn" href="./geometry-area-repair.html">Открыть</a></div></article><article class="card" data-card="" data-title="стереометрия для колледжа семь занятий с интерактивными чертежами, пошаговым разбором и домашними заданиями. от точек и плоскостей до правильных многогранников и сечений. ./college-stereometry/ геометрия спо"><h3>Стереометрия для колледжа</h3><p>Семь занятий с интерактивными чертежами, пошаговым разбором и домашними заданиями. От точек и плоскостей до правильных многогранников и сечений.</p><div class="meta"><span class="tag violet">Геометрия</span><span class="tag ">СПО</span></div><div class="actions"><a class="btn" href="./college-stereometry/">Открыть</a></div></article><article class="card" data-card="" data-title="геометрия 7–9 классы атанасян: 63 новых учебных узла и 70 прежних тренажёров. ../geometry-course/ геометрия курс"><h3>Геометрия 7–9 классы</h3><p>Атанасян: 63 новых учебных узла и 70 прежних тренажёров.</p><div class="meta"><span class="tag violet">Геометрия</span><span class="tag ">курс</span></div><div class="actions"><a class="btn" href="../geometry-course/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="азбука построений линейка построений циркулем и линейкой. ../azbuka-postroeniy-reviewed/ геометрия"><h3>Азбука построений</h3><p>Линейка построений циркулем и линейкой.</p><div class="meta"><span class="tag violet">Геометрия</span></div><div class="actions"><a class="btn" href="../azbuka-postroeniy-reviewed/">Открыть</a>
-</div></article>
-<article class="card" data-card="" data-title="биссектриса угла экспериментальный тренажёр на построение биссектрисы. ./bisector-trainer-v2.html геометрия"><h3>Биссектриса угла</h3><p>Экспериментальный тренажёр на построение биссектрисы.</p><div class="meta"><span class="tag violet">Геометрия</span></div><div class="actions"><a class="btn" href="./bisector-trainer-v2.html">Открыть</a>
-</div></article>
-</div></section>
-
-<!-- seo-catalog-fallback:catalog:end --></div>
-  <section class="note"><h2>Можно скачать и адаптировать</h2><p>У ключевых тренажёров постепенно появляются кнопки: скачать HTML, скачать промпт для DeepSeek и скачать архивом. Архив удобен, если у тренажёра есть дополнительные файлы.</p><a class="btn secondary" href="/pedagogam/kak-skachat-i-adaptirovat-trenazher/">Как скачать и адаптировать</a></section>
+  <div class="empty" id="empty" hidden>
+    <h2>Попробуй другой запрос</h2>
+    <p id="catalog-hint" role="status"></p>
+    <button id="catalog-widen" type="button">Искать во всех разделах</button>
+  </div>
+  <div id="catalog">
+    <!-- seo-catalog-fallback:catalog:start -->
+    <section id="chisla" class="section" data-section="Числа и дроби" aria-labelledby="chisla-title">
+      <div class="section-head"><h2 id="chisla-title">Числа и дроби</h2><span class="section-note">10 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="6" data-terms="числовая прямая минус шаги через ноль перейти переход">
+          <h3>Отрицательные числа: числовая прямая</h3>
+          <p>Перейди через ноль на числовой прямой. Сначала пройди путь по шагам, а потом попробуй сам.</p>
+          <div class="meta"><span class="tag teal">6 класс</span> <span class="tag">Числовая прямая</span></div>
+          <div class="actions"><a class="btn" href="./negative-numbers-line.html" aria-label="Открыть — Отрицательные числа: числовая прямая">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="5 6" data-terms="десятичные дроби запятая">
+          <h3>Касса разрядов: десятичные дроби</h3>
+          <p>Разбери десятичную дробь по разрядам и проверь, что значит каждая цифра.</p>
+          <div class="meta"><span class="tag teal">5–6 классы</span> <span class="tag">Разряды</span></div>
+          <div class="actions"><a class="btn" href="./decimal-cash-trainer.html" aria-label="Открыть — Касса разрядов: десятичные дроби">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="6" data-terms="общий делитель">
+          <h3>НОД: наибольший общий делитель</h3>
+          <p>Найди общие простые множители и вычисли наибольший общий делитель.</p>
+          <div class="meta"><span class="tag teal">6 класс</span> <span class="tag">Делимость</span></div>
+          <div class="actions"><a class="btn" href="./grade6-nod.html" aria-label="Открыть — НОД: наибольший общий делитель">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="6" data-terms="общий знаменатель кратное">
+          <h3>НОК: наименьшее общее кратное</h3>
+          <p>Разложи числа на простые множители и собери наименьшее общее кратное.</p>
+          <div class="meta"><span class="tag teal">6 класс</span> <span class="tag">Делимость</span></div>
+          <div class="actions"><a class="btn" href="./grade6-nok.html" aria-label="Открыть — НОК: наименьшее общее кратное">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="5 6" data-terms="числитель знаменатель простые дроби с нуля части"><a href="./oge-basics/fraction-meaning.html"><strong>Что означает дробь</strong><small>Часть и целое</small></a></li>
+        <li data-lesson data-grades="5 6" data-terms="доля обыкновенные сложение сравнение"><a href="/foundations/fraction-studio.html#ribbon-play"><strong>Дроби на полосках</strong><small>Половина и треть</small></a></li>
+        <li data-lesson data-grades="5 6" data-terms="обыкновенные общий знаменатель сложить НОК вычитание дробей"><a href="./oge-basics/fraction-common-denominator.html?start=strips"><strong>Сложение дробей</strong><small>Разные знаменатели</small></a></li>
+        <li data-lesson data-grades="5 6" data-terms="запятая"><a href="./oge-basics/decimal-add-subtract.html"><strong>Десятичные дроби</strong><small>Сложение и вычитание</small></a></li>
+        <li data-lesson data-grades="6 7" data-terms="минус знак отрицательное"><a href="./oge-basics/negative-add-subtract.html"><strong>Отрицательные числа</strong><small>Сложение и вычитание</small></a></li>
+        <li data-lesson data-grades="5 6" data-terms="сложение общий знаменатель"><a href="/topics/obyknovennye-drobi/"><strong>Обыкновенные дроби</strong><small>Разбор примера</small></a></li>
+      </ul>
+    </section>
+    <section id="procenty" class="section paired" data-section="Проценты и отношения" aria-labelledby="procenty-title">
+      <div class="section-head"><h2 id="procenty-title">Проценты и отношения</h2><span class="section-note">13 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="6" data-terms="процент для начинающих нуля задачи с нуля начинающим">
+          <h3>Просто проценты · 6 класс</h3>
+          <p>Начни с нуля. Найди 1% шоколадки, половину и четверть целого. Затем попробуй задачи с деньгами.</p>
+          <div class="meta"><span class="tag teal">6 класс</span> <span class="tag">20 заданий</span></div>
+          <div class="actions"><a class="btn" href="./prosto-procenty-6.html" aria-label="Открыть — Просто проценты · 6 класс">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="6" data-terms="процент пропорция пропорции пошагово часть целое задачи наглядно"><a href="/learning/grade6-percent-proportions/index.html"><strong>Задачи на проценты через пропорцию</strong><small>6 задач по шагам</small></a></li>
+        <li data-lesson data-grades="6" data-terms="проценты через пропорцию текстовые задачи отношение деление"><a href="./percent-proportion-word-problems-6.html"><strong>Составь пропорцию по задаче на проценты</strong><small>16 задач с таблицей</small></a></li>
+        <li data-lesson data-grades="6" data-terms="проценты через пропорцию самостоятельная работа проверка задачи"><a href="/learning/grade6-percent-proportions/practice.html"><strong>Проценты самостоятельно</strong><small>Проверь себя на 9 задачах</small></a></li>
+        <li data-lesson data-grades="6" data-terms="проценты с нуля школьный курс пропорции"><a href="./proportions-percent-route-6.html"><strong>Проценты на сетке из 100 клеток</strong><small>От сотой доли к пропорции</small></a></li>
+        <li data-lesson data-grades="6" data-terms="проценты учебник"><a href="./vilenkin6-percent/"><strong>Проценты по Виленкину</strong><small>6 класс · общая доска</small></a></li>
+        <li data-lesson data-grades="6" data-terms="разделить в отношении пропорциональное деление учебник доска"><a href="./vilenkin6-proportion/"><strong>Отношения и пропорции</strong><small>Виленкин · 6 класс · доска</small></a></li>
+        <li data-lesson data-grades="5 6 7" data-terms="процент от числа целое по его части число по проценту число по его проценту"><a href="./oge-basics/percentages/percent-of-number-and-whole.html"><strong>Процент от числа и целое по части</strong><small>Три типа задач</small></a></li>
+        <li data-lesson data-grades="6 7 8 9" data-terms="рост наценка повышение увеличение снижение уменьшение процент изменение цены сколько процентов"><a href="./oge-basics/percentages/percent-change.html"><strong>Скидка и новая цена</strong><small>На сколько процентов изменилась цена</small></a></li>
+        <li data-lesson data-grades="6" data-terms="проценты учебник"><a href="/school/peterson6/topics/zadachi-na-procenty/"><strong>Петерсон · проценты</strong><small>6 класс · часть и целое</small></a></li>
+        <li data-lesson data-grades="6 7" data-terms="проценты вопрос понять задачу"><a href="./oge-basics/percentages/percent-choose-question.html"><strong>Какое действие выбрать</strong><small>Определи вопрос задачи</small></a></li>
+        <li data-lesson data-grades="6 7 8 9" data-terms="проценты смешанная контроль проверочная работа"><a href="./oge-basics/percentages/percent-final-checkpoint.html"><strong>Итоговая проверка</strong><small>Проценты вперемешку</small></a></li>
+        <li data-lesson data-grades="6 7 8 9" data-terms="проценты рабочий лист преподаватель педагог печать PDF самостоятельная работа"><a href="/pedagogam/materialy/procenty/"><strong>Проценты для учителя</strong><small>Два варианта с ответами</small></a></li>
+      </ul>
+    </section>
+    <section id="schet" class="section" data-section="Вычисления" aria-labelledby="schet-title">
+      <div class="section-head"><h2 id="schet-title">Вычисления</h2><span class="section-note">14 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="1 2 3 4 5 6" data-terms="метод Арженикова устный счет с нуля начальная школа">
+          <h3>Арифметика по мотивам Арженикова</h3>
+          <p>82 урока арифметики, алгебры и геометрии. Открой карту и выбери, что потренировать.</p>
+          <div class="meta"><span class="tag teal">Карта уроков</span> <span class="tag">Арифметика</span></div>
+          <div class="actions"><a class="btn" href="/topics/metod-arzhenikova/" aria-label="Открыть — Арифметика по мотивам Арженикова">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="5 6" data-terms="десятичные дроби прикидка">
+          <h3>Округление чисел</h3>
+          <p>Выбери разряд и посмотри на следующую цифру. Округли число по шагам.</p>
+          <div class="meta"><span class="tag teal">5–6 классы</span> <span class="tag">Разряды</span></div>
+          <div class="actions"><a class="btn" href="./rounding-stepwise.html" aria-label="Открыть — Округление чисел">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="3 4 5 6" data-terms="деление уголком столбик">
+          <h3>Деление столбиком (уголком)</h3>
+          <p>Выбери первую цифру частного и проверь каждый шаг. Внутри есть нули, остаток и десятичные дроби.</p>
+          <div class="meta"><span class="tag amber">По шагам</span> <span class="tag">Деление</span></div>
+          <div class="actions"><a class="btn" href="./long-division-stepwise.html" aria-label="Открыть — Деление столбиком (уголком)">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="3 4 5" data-terms="умножение столбик">
+          <h3>Умножение столбиком</h3>
+          <p>Разберись, как умножать по разрядам и записывать результат.</p>
+          <div class="meta"><span class="tag amber">По шагам</span> <span class="tag">Умножение</span></div>
+          <div class="actions"><a class="btn" href="./trainers/long-multiplication.html" aria-label="Открыть — Умножение столбиком">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="2 3 4 5" data-terms="таблица умножения">
+          <h3>Таблица умножения вперемешку</h3>
+          <p>Вспомни произведение двух чисел или найди неизвестный множитель.</p>
+          <div class="meta"><span class="tag amber">Устный счёт</span></div>
+          <div class="actions"><a class="btn" href="./oge-basics/multiplication-division/multiplication-mixed.html" aria-label="Открыть — Таблица умножения вперемешку">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="2 3 4 5" data-terms="таблица умножения">
+          <h3>Таблица Пифагора</h3>
+          <p>Найди произведение на пересечении строки и столбца.</p>
+          <div class="meta"><span class="tag amber">Устный счёт</span></div>
+          <div class="actions"><a class="btn" href="./oge-basics/multiplication-division/multiplication-pythagoras-table.html" aria-label="Открыть — Таблица Пифагора">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="2 3 4 5" data-terms="таблица умножения">
+          <h3>Приёмы таблицы умножения</h3>
+          <p>Удвоение, умножение на 5 и на 9. Сведи новый пример к знакомому действию.</p>
+          <div class="meta"><span class="tag amber">Устный счёт</span></div>
+          <div class="actions"><a class="btn" href="./oge-basics/multiplication-division/multiplication-tricks.html" aria-label="Открыть — Приёмы таблицы умножения">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="5 6 7" data-terms="арифметика числа с нуля">
+          <h3>Базовые действия</h3>
+          <p>Тренируй разряды, знаки, дроби и единицы измерения. Начни с одного трудного шага.</p>
+          <div class="meta"><span class="tag teal">Основы</span> <span class="tag">По темам</span></div>
+          <div class="actions"><a class="btn" href="/trainers/oge-basics/" aria-label="Открыть — Базовые действия">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="1 2 3 4 5" data-terms="арифметика сложение вычитание начальная школа"><a href="./oge-basics/arithmetic-route.html"><strong>Счёт и действия с числами</strong><small>Выбор навыка</small></a></li>
+        <li data-lesson data-grades="4 5 6" data-terms="вычисления выражение"><a href="./oge-basics/order-of-operations.html"><strong>Порядок действий</strong><small>Сначала скобки</small></a></li>
+        <li data-lesson data-grades="1 2 3 4 5" data-terms="метод Аржеников начальная школа"><a href="./oge-basics/multiplication-division/arzhenikov-map.html"><strong>Карта уроков Арженикова</strong><small>Арифметика и первые доказательства</small></a></li>
+        <li data-lesson data-grades="3 4 5 6" data-terms="деление"><a href="./oge-basics/multiplication-division/division-path.html"><strong>Деление уголком</strong><small>От таблицы до деления столбиком</small></a></li>
+        <li data-lesson data-grades="3 4 5" data-terms="деление уголком"><a href="./oge-basics/multiplication-division/long-division-with-remainder.html"><strong>Деление с остатком</strong><small>Проверка частного</small></a></li>
+        <li data-lesson data-grades="5 6" data-terms="десятичные дроби запятая"><a href="./oge-basics/multiplication-division/decimal-divisor-shift.html"><strong>Делитель с запятой</strong><small>Деление десятичных дробей</small></a></li>
+      </ul>
+    </section>
+    <section id="algebra" class="section" data-section="Алгебра" aria-labelledby="algebra-title">
+      <div class="section-head"><h2 id="algebra-title">Алгебра</h2><span class="section-note">16 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="4 5 6" data-terms="уравнение с нуля для начинающих">
+          <h3>Простые уравнения</h3>
+          <p>Определи неизвестное и найди его обратным действием. Проверь подстановкой.</p>
+          <div class="meta"><span class="tag">5–6 классы</span> <span class="tag">По шагам</span></div>
+          <div class="actions"><a class="btn" href="./simple-equations-stepwise.html" aria-label="Открыть — Простые уравнения">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7 8" data-terms="система уравнения">
+          <h3>Системы линейных уравнений</h3>
+          <p>Реши систему по графику, подстановкой или сложением.</p>
+          <div class="meta"><span class="tag">7 класс</span> <span class="tag">Три способа</span></div>
+          <div class="actions"><a class="btn" href="./linear-systems-trainer.html" aria-label="Открыть — Системы линейных уравнений">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="5 6 7 8 9" data-terms="линейное квадратное корни">
+          <h3>Уравнения: от первых шагов до ОГЭ</h3>
+          <p>Как найти неизвестное, раскрыть скобки и проверить корень. От простых до квадратных уравнений.</p>
+          <div class="meta"><span class="tag teal">По темам</span> <span class="tag">Уравнения</span></div>
+          <div class="actions"><a class="btn" href="/equations/" aria-label="Открыть — Уравнения: от первых шагов до ОГЭ">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7" data-terms="алгебра">
+          <h3>Контрольная работа · 7 класс</h3>
+          <p>Упрощение выражений, система уравнений, график линейной функции и разложение на множители с персональным прогрессом.</p>
+          <div class="meta"><span class="tag violet">7 класс</span> <span class="tag">Проверка</span></div>
+          <div class="actions"><a class="btn" href="./algebra-7/control-work.html" aria-label="Открыть — Контрольная работа · 7 класс">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7" data-terms="формулы сокращенного умножения фсу ежедневные задания">
+          <h3>Театр формул — ежедневные задания</h3>
+          <p>Потренируй квадрат суммы и разности. Можно задать дневную цель и сохранить отчёт.</p>
+          <div class="meta"><span class="tag violet">7 класс</span> <span class="tag">Практика</span></div>
+          <div class="actions"><a class="btn" href="./teatr-formul-daily.html" aria-label="Открыть — Театр формул — ежедневные задания">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7" data-terms="фсу">
+          <h3>Формулы сокращённого умножения — линейка</h3>
+          <p>Квадрат суммы, квадрат разности и разность квадратов. Затем примеры вперемешку.</p>
+          <div class="meta"><span class="tag violet">7 класс</span> <span class="tag">Практика</span></div>
+          <div class="actions"><a class="btn" href="./formuly-sokrashchennogo-umnozheniya.html" aria-label="Открыть — Формулы сокращённого умножения — линейка">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7" data-terms="фсу">
+          <h3>Формулы сокращённого умножения — короткий тренажёр</h3>
+          <p>Небольшая тренировка для повторения формул перед самостоятельной работой.</p>
+          <div class="meta"><span class="tag violet">7 класс</span> <span class="tag">Повторение</span></div>
+          <div class="actions"><a class="btn" href="./formuly-sokrashchennogo-umnozheniya-trainer.html" aria-label="Открыть — Формулы сокращённого умножения — короткий тренажёр">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="6 7" data-terms="уравнение равновесие весы баланс"><a href="/equations/linear-pilot/#balance-lab"><strong>Линейные уравнения</strong><small>Найди x на весах</small></a></li>
+        <li data-lesson data-grades="6 7" data-terms="раскрыть скобки приведение упрощение выражений"><a href="./like-terms-factory.html"><strong>Подобные слагаемые</strong><small>От группировки к скобкам</small></a></li>
+        <li data-lesson data-grades="6 7" data-terms="линейные уравнения минус перед скобками"><a href="/topics/lineynye-uravneniya/"><strong>Уравнения со скобками</strong><small>Раскрытие скобок и проверка</small></a></li>
+        <li data-lesson data-grades="8" data-terms="корень извлечь"><a href="./grade8-square-roots.html"><strong>Квадратные корни с нуля</strong><small>8 класс · по шагам</small></a></li>
+        <li data-lesson data-grades="8 9" data-terms="неравенство"><a href="./linear-inequalities-stepwise.html"><strong>Линейные неравенства</strong><small>Решение по шагам</small></a></li>
+        <li data-lesson data-grades="8 9" data-terms="график неравенство"><a href="./quadratic-inequalities-visual.html"><strong>Квадратные неравенства</strong><small>Посмотри на параболу</small></a></li>
+        <li data-lesson data-grades="6" data-terms="текстовые задачи"><a href="./motion-grade6/"><strong>Задачи на движение</strong><small>6 класс · скорость, время и путь</small></a></li>
+        <li data-lesson data-grades="6" data-terms="течение лодка катер плот скорость задача на движение"><a href="./motion-grade6/river-lab.html"><strong>Движение по реке</strong><small>По течению и против него</small></a></li>
+        <li data-lesson data-grades="7 8 9 10 11" data-terms="теория вероятностей учебник"><a href="./tyurin-statistics/"><strong>Вероятность и статистика</strong><small>Тюрин · 7–11 классы</small></a></li>
+      </ul>
+    </section>
+    <section id="geometry" class="section" data-section="Геометрия" aria-labelledby="geometry-title">
+      <div class="section-head"><h2 id="geometry-title">Геометрия</h2><span class="section-note">10 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="7 8 9" data-terms="геометрия Атанасян теоремы">
+          <h3>Геометрия 7–9 классы</h3>
+          <p>Изучи тему по Атанасяну и перейди от чертежа к доказательству.</p>
+          <div class="meta"><span class="tag violet">7–9 классы</span> <span class="tag">Планиметрия</span></div>
+          <div class="actions"><a class="btn" href="../geometry-course/" aria-label="Открыть — Геометрия 7–9 классы">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="8 9" data-terms="треугольник трапеция">
+          <h3>Площади фигур: работа над ошибками</h3>
+          <p>20 пошаговых задач: вписанная окружность, равновеликие треугольники, диагонали, отношение площадей и трапеции.</p>
+          <div class="meta"><span class="tag violet">Геометрия</span> <span class="tag">Площади</span></div>
+          <div class="actions"><a class="btn" href="./geometry-area-repair.html" aria-label="Открыть — Площади фигур: работа над ошибками">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7 8 9" data-terms="циркуль линейка">
+          <h3>Азбука построений</h3>
+          <p>Потренируй построения с помощью циркуля и линейки.</p>
+          <div class="meta"><span class="tag violet">Геометрия</span> <span class="tag">Построения</span></div>
+          <div class="actions"><a class="btn" href="../azbuka-postroeniy-reviewed/" aria-label="Открыть — Азбука построений">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7" data-terms="биссектриса угла построение строить">
+          <h3>Биссектриса угла</h3>
+          <p>Построй луч, который делит угол на два равных угла.</p>
+          <div class="meta"><span class="tag violet">Геометрия</span> <span class="tag">Построения</span></div>
+          <div class="actions"><a class="btn" href="./bisector-trainer-v2.html" aria-label="Открыть — Биссектриса угла">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="7" data-terms="геометрия с нуля"><a href="/geometry-course/first-steps/"><strong>Первые шаги в геометрии</strong><small>Атанасян · от точки до построений</small></a></li>
+        <li data-lesson data-grades="7" data-terms="доказательство теорема Атанасян доказательства учиться доказывать теоремы"><a href="/geometry-course/grade7/"><strong>Геометрия · 7 класс</strong><small>Как читать чертёж и доказывать теоремы</small></a></li>
+        <li data-lesson data-grades="7" data-terms="геометрия самостоятельная контрольные"><a href="/geometry-course/ichenskaya-7-works/"><strong>Проверочные работы</strong><small>Иченская · 7 класс</small></a></li>
+        <li data-lesson data-grades="8" data-terms="Пифагор гипотенуза катет геометрия доказать"><a href="./grade8-roots-pythagoras.html"><strong>Теорема Пифагора</strong><small>8 класс · треугольники и корни</small></a></li>
+        <li data-lesson data-grades="10 11" data-terms="геометрия пространство"><a href="/stereo-course/literacy/"><strong>Стереометрия с нуля</strong><small>Чтение чертежей</small></a></li>
+        <li data-lesson data-grades="10 11" data-terms="геометрия сечение плоскость"><a href="/stereo-course/sections/"><strong>Сечения многогранников</strong><small>Стереометрия</small></a></li>
+      </ul>
+    </section>
+    <section id="books" class="section" data-section="По учебникам" aria-labelledby="books-title">
+      <div class="section-head"><h2 id="books-title">По учебникам</h2><span class="section-note">21 материал</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="5" data-terms="Дорофеев учебник">
+          <h3>Петерсон · математика, 5 класс</h3>
+          <p>От выражений и делимости к дробям. Сначала изучи модель, затем реши задачу.</p>
+          <div class="meta"><span class="tag teal">5 класс</span> <span class="tag">Математика</span></div>
+          <div class="actions"><a class="btn" href="/school/peterson5/" aria-label="Открыть — Петерсон · математика, 5 класс">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="5" data-terms="учебник">
+          <h3>Виленкин · математика, 5 класс · часть 1</h3>
+          <p>Повторение, 24 темы и четыре практикума. Можно начать с отдельного действия.</p>
+          <div class="meta"><span class="tag teal">5 класс</span> <span class="tag">Математика</span></div>
+          <div class="actions"><a class="btn" href="/courses/vilenkin-5-part-1/" aria-label="Открыть — Виленкин · математика, 5 класс · часть 1">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="5 6" data-terms="математика учебник">
+          <h3>Математическая мастерская 5–6</h3>
+          <p>Выбери тему Виленкина, посмотри на модель и попробуй решить задачу самостоятельно.</p>
+          <div class="meta"><span class="tag teal">Виленкин</span> <span class="tag">5–6 классы</span></div>
+          <div class="actions"><a class="btn" href="/school/" aria-label="Открыть — Математическая мастерская 5–6">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7 8 9" data-terms="геометрия Атанасян учебник">
+          <h3>Атанасян 7–9</h3>
+          <p>Строй фигуры своими руками и учись доказывать утверждения по чертежу.</p>
+          <div class="meta"><span class="tag teal">Планиметрия</span> <span class="tag">7–9 классы</span></div>
+          <div class="actions"><a class="btn" href="/geometry-course/" aria-label="Открыть — Атанасян 7–9">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11" data-terms="геометрия учебник">
+          <h3>Атанасян 10–11</h3>
+          <p>Поворачивай тела, строй сечения, находи углы и расстояния в пространстве.</p>
+          <div class="meta"><span class="tag teal">Стереометрия</span> <span class="tag">10–11 классы</span></div>
+          <div class="actions"><a class="btn" href="/stereo-course/" aria-label="Открыть — Атанасян 10–11">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7 8 9" data-terms="геометрия учебник">
+          <h3>Мерзляк 7–9</h3>
+          <p>Исследуй, как меняется чертёж. Объясни наблюдение и проверь доказательство.</p>
+          <div class="meta"><span class="tag teal">Планиметрия</span> <span class="tag">7–9 классы</span></div>
+          <div class="actions"><a class="btn" href="/geometry-merzlyak/" aria-label="Открыть — Мерзляк 7–9">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="7 8 9" data-terms="геометрия учебник">
+          <h3>Погорелов 7–9</h3>
+          <p>От первых свойств фигур к доказательствам и введению в геометрию пространства.</p>
+          <div class="meta"><span class="tag teal">Планиметрия</span> <span class="tag">7–9 классы</span></div>
+          <div class="actions"><a class="btn" href="/geometry-pogorelov/" aria-label="Открыть — Погорелов 7–9">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="5" data-terms="издание Полонский Якир учебник проценты"><a href="/school/merzlyak/#g5"><strong>Мерзляк · 5 класс</strong><small>Математика, §§ 1–38 · 2022</small></a></li>
+        <li data-lesson data-grades="5" data-terms="математика учебник"><a href="/courses/vilenkin-5/"><strong>Виленкин · 5 класс</strong><small>Обе части учебника</small></a></li>
+        <li data-lesson data-grades="6" data-terms="издание Полонский Якир учебник проценты"><a href="/school/merzlyak/#g6"><strong>Мерзляк · 6 класс</strong><small>Математика, §§ 1–47 · 2022</small></a></li>
+        <li data-lesson data-grades="6" data-terms="математика учебник"><a href="/courses/vilenkin-6/"><strong>Виленкин · 6 класс</strong><small>Обе части учебника</small></a></li>
+        <li data-lesson data-grades="6" data-terms="Дорофеев учебник учебник"><a href="/school/peterson6/"><strong>Петерсон · 6 класс</strong><small>Математика, части 1–3</small></a></li>
+        <li data-lesson data-grades="7" data-terms="издание Полонский Якир учебник"><a href="/school/merzlyak/#g7"><strong>Мерзляк · 7 класс</strong><small>Алгебра, §§ 1–29 · 2022</small></a></li>
+        <li data-lesson data-grades="7" data-terms="алгебра геометрия учебник"><a href="/grade7/"><strong>Алгебра и геометрия</strong><small>7 класс · маршрут по двум предметам</small></a></li>
+        <li data-lesson data-grades="7" data-terms="учебник"><a href="/school/makarychev7/"><strong>Макарычев · 7 класс</strong><small>Алгебра</small></a></li>
+        <li data-lesson data-grades="7" data-terms="учебник"><a href="/trainers/muravin7/"><strong>Муравин · 7 класс</strong><small>Алгебра, все 32 пункта · 2013</small></a></li>
+        <li data-lesson data-grades="8" data-terms="издание Полонский Якир учебник"><a href="/school/merzlyak/#g8"><strong>Мерзляк · 8 класс</strong><small>Алгебра, §§ 1–24 · 2022</small></a></li>
+        <li data-lesson data-grades="8" data-terms="учебник"><a href="/school/makarychev8/"><strong>Макарычев · 8 класс</strong><small>Алгебра</small></a></li>
+        <li data-lesson data-grades="8" data-terms="издание 2022 учебник"><a href="./merzlyak8-2022/"><strong>Мерзляк · 8 класс</strong><small>Алгебра, проверка по §§ 7, 9–12</small></a></li>
+        <li data-lesson data-grades="9" data-terms="издание Полонский Якир учебник проценты"><a href="/school/merzlyak/#g9"><strong>Мерзляк · 9 класс</strong><small>Алгебра, §§ 1–26 · 2022</small></a></li>
+        <li data-lesson data-grades="9" data-terms="учебник"><a href="./makarychev9-2017/"><strong>Макарычев · 9 класс</strong><small>Алгебра, издание 2017 года</small></a></li>
+        <li data-lesson data-grades="9" data-terms="учебник"><a href="./merzlyak9-2014/"><strong>Мерзляк · 9 класс</strong><small>Алгебра, издание 2014 года</small></a></li>
+        <li data-lesson data-grades="10" data-terms="учебник"><a href="/school/nikolsky10/"><strong>Никольский · 10 класс</strong><small>Алгебра и начала анализа</small></a></li>
+        <li data-lesson data-grades="11" data-terms="учебник Потапов Решетников Шевкин производная интеграл"><a href="/school/nikolsky11/"><strong>Никольский · 11 класс</strong><small>Алгебра и начала анализа, 97 пунктов · 2022</small></a></li>
+        <li data-lesson data-grades="10 11" data-terms="учебник"><a href="/school/alimov10-11/"><strong>Алимов · 10–11 классы</strong><small>Алгебра и начала анализа</small></a></li>
+        <li data-lesson data-grades="10 11" data-terms="учебник"><a href="/school/nelin/"><strong>Нелин и Лазарев</strong><small>Алгебра, 10–11 классы</small></a></li>
+        <li data-lesson data-grades="10" data-terms="геометрия учебник"><a href="/stereo-course/merzlyak-10-base/"><strong>Мерзляк · 10 класс</strong><small>Стереометрия, базовый уровень</small></a></li>
+      </ul>
+    </section>
+    <section id="vpr" class="section" data-section="ВПР и МЦКО" aria-labelledby="vpr-title">
+      <div class="section-head"><h2 id="vpr-title">ВПР и МЦКО</h2><span class="section-note">10 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="5 6 7 8 10" data-terms="всероссийская проверочная работа базовая углубленная">
+          <h3>ВПР по математике: 5–8 и 10 классы</h3>
+          <p>Выбери класс. Для 7 и 8 классов есть задания двух уровней сложности.</p>
+          <div class="meta"><span class="tag teal">7 маршрутов</span> <span class="tag">ВПР</span></div>
+          <div class="actions"><a class="btn" href="/vpr/" aria-label="Открыть — ВПР по математике: 5–8 и 10 классы">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="6" data-terms="ежедневные задания">
+          <h3>Линейка тренажёров МЦКО</h3>
+          <p>Выбери цель на день, реши задачи и передай отчёт учителю.</p>
+          <div class="meta"><span class="tag green">6 класс</span> <span class="tag">МЦКО</span></div>
+          <div class="actions"><a class="btn" href="./trenazher-mcko-linejka-progress.html" aria-label="Открыть — Линейка тренажёров МЦКО">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="6" data-terms="проверка печать мцко">
+          <h3>МЦКО: 4 варианта PDF</h3>
+          <p>Четыре варианта заданий 1–9 и ответы для самопроверки.</p>
+          <div class="meta"><span class="tag green">6 класс</span> <span class="tag">PDF</span></div>
+          <div class="actions"><a class="btn" href="./mcko-linejka-4-variants.pdf" aria-label="Открыть — МЦКО: 4 варианта PDF">Открыть PDF</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="5" data-terms="впр проверочная работа базовый уровень математика"><a href="./vpr-math/index.html?route=g5"><strong>ВПР · 5 класс</strong><small>Тренировка по шагам</small></a></li>
+        <li data-lesson data-grades="6" data-terms="впр проверочная работа базовый уровень математика"><a href="./vpr-math/index.html?route=g6"><strong>ВПР · 6 класс</strong><small>Тренировка по шагам</small></a></li>
+        <li data-lesson data-grades="7" data-terms="впр проверочная работа базовый уровень математика"><a href="./vpr-math/index.html?route=g7"><strong>ВПР · 7 класс · база</strong><small>Тренировка по шагам</small></a></li>
+        <li data-lesson data-grades="7" data-terms="впр проверочная работа углубленный уровень математика"><a href="./vpr-math/index.html?route=g7u"><strong>ВПР · 7 класс · углублённый уровень</strong><small>Тренировка по шагам</small></a></li>
+        <li data-lesson data-grades="8" data-terms="впр проверочная работа базовый уровень математика"><a href="./vpr-math/index.html?route=g8"><strong>ВПР · 8 класс · база</strong><small>Тренировка по шагам</small></a></li>
+        <li data-lesson data-grades="8" data-terms="впр проверочная работа углубленный уровень математика"><a href="./vpr-math/index.html?route=g8u"><strong>ВПР · 8 класс · углублённый уровень</strong><small>Тренировка по шагам</small></a></li>
+        <li data-lesson data-grades="10" data-terms="впр проверочная работа базовый уровень математика"><a href="./vpr-math/index.html?route=g10"><strong>ВПР · 10 класс</strong><small>Тренировка по шагам</small></a></li>
+      </ul>
+    </section>
+    <section id="oge" class="section" data-section="ОГЭ" aria-labelledby="oge-title">
+      <div class="section-head"><h2 id="oge-title">ОГЭ</h2><span class="section-note">14 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="9" data-terms="подготовка математика экзамен">
+          <h3>Курс подготовки к ОГЭ</h3>
+          <p>Выбери номер от 1 до 25 или начни с повторения основ.</p>
+          <div class="meta"><span class="tag rose">9 класс</span> <span class="tag">Курс</span></div>
+          <div class="actions"><a class="btn" href="./oge-course/" aria-label="Открыть — Курс подготовки к ОГЭ">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="9" data-terms="математика предогэ">
+          <h3>Математическая база для ОГЭ: ликбез без пробелов</h3>
+          <p>Вернись к основам арифметики, дробям, отрицательным числам или единицам измерения.</p>
+          <div class="meta"><span class="tag rose">9 класс</span> <span class="tag">Повторение</span></div>
+          <div class="actions"><a class="btn" href="./oge-basics/" aria-label="Открыть — Математическая база для ОГЭ: ликбез без пробелов">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="9" data-terms="все тренажеры курс каталог проверка">
+          <h3>Проценты и пропорции</h3>
+          <p>Шесть занятий от смысла процента до изменения величины и итоговой проверки.</p>
+          <div class="meta"><span class="tag rose">ОГЭ</span> <span class="tag">С основ</span></div>
+          <div class="actions"><a class="btn" href="./oge-basics/percentages/" aria-label="Открыть — Проценты и пропорции">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="9" data-terms="практика">
+          <h3>ОГЭ 1–5: практические задачи</h3>
+          <p>Планы, маршруты, шины, печи и тарифы. Выбери сюжет и разбери вопросы к нему.</p>
+          <div class="meta"><span class="tag rose">ОГЭ</span> <span class="tag">Задания 1–5</span></div>
+          <div class="actions"><a class="btn" href="./oge-1-5-trainers/" aria-label="Открыть — ОГЭ 1–5: практические задачи">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="9">
+          <h3>ОГЭ-2027 1–5: входная диагностика</h3>
+          <p>Десять заданий помогут выбрать, с какого сюжета начать тренировку.</p>
+          <div class="meta"><span class="tag rose">ОГЭ</span> <span class="tag">Проверка</span></div>
+          <div class="actions"><a class="btn" href="./oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html" aria-label="Открыть — ОГЭ-2027 1–5: входная диагностика">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="9">
+          <h3>ОГЭ 1–5: как читать план и условие</h3>
+          <p>Проверь, что означают данные на плане. Определи масштаб и единицы измерения.</p>
+          <div class="meta"><span class="tag rose">ОГЭ</span> <span class="tag">Работа с планом</span></div>
+          <div class="actions"><a class="btn" href="./oge-1-5-trainers/practice-1-5-plan-reading.html" aria-label="Открыть — ОГЭ 1–5: как читать план и условие">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="9">
+          <h3>ОГЭ-2027 1–5: проверочная по маршрутам</h3>
+          <p>Два варианта по карте в клетку и схеме дорог с итоговым разбором.</p>
+          <div class="meta"><span class="tag rose">ОГЭ</span> <span class="tag">Проверка</span></div>
+          <div class="actions"><a class="btn" href="./oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html" aria-label="Открыть — ОГЭ-2027 1–5: проверочная по маршрутам">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="9" data-terms="утверждения">
+          <h3>ОГЭ №19</h3>
+          <p>Определи, какие геометрические утверждения верны. Подумай, как их проверить.</p>
+          <div class="meta"><span class="tag rose">ОГЭ</span> <span class="tag">Геометрия</span></div>
+          <div class="actions"><a class="btn" href="./task19-trainer.html" aria-label="Открыть — ОГЭ №19">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="9">
+          <h3>ОГЭ №14: прогрессии</h3>
+          <p>Сравни арифметические и геометрические прогрессии.</p>
+          <div class="meta"><span class="tag rose">ОГЭ</span> <span class="tag">Алгебра</span></div>
+          <div class="actions"><a class="btn" href="./oge-task14-progressions.html" aria-label="Открыть — ОГЭ №14: прогрессии">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="9" data-terms="дроби выражения"><a href="./oge-task6-fractions.html"><strong>ОГЭ № 6</strong><small>Действия с дробями</small></a></li>
+        <li data-lesson data-grades="9"><a href="./oge-task9-equations.html"><strong>ОГЭ № 9</strong><small>Уравнения</small></a></li>
+        <li data-lesson data-grades="9" data-terms="геометрия"><a href="./oge-task15-triangles.html"><strong>ОГЭ № 15</strong><small>Треугольники</small></a></li>
+        <li data-lesson data-grades="9" data-terms="смеси проценты движение"><a href="./oge-task21-word-problems.html"><strong>ОГЭ № 21</strong><small>Текстовые задачи</small></a></li>
+        <li data-lesson data-grades="9" data-terms="доказательства"><a href="./oge-written-practice.html"><strong>Геометрические доказательства</strong><small>Письменная мастерская</small></a></li>
+      </ul>
+    </section>
+    <section id="ege-base" class="section" data-section="ЕГЭ база" aria-labelledby="ege-base-title">
+      <div class="section-head"><h2 id="ege-base-title">ЕГЭ база</h2><span class="section-note">6 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="11" data-terms="базовый уровень экзамен">
+          <h3>ЕГЭ база</h3>
+          <p>От первой диагностики до самостоятельной работы. Выбери номер задания для тренировки.</p>
+          <div class="meta"><span class="tag teal">ЕГЭ база</span> <span class="tag">Курс</span></div>
+          <div class="actions"><a class="btn" href="/ege-baza/" aria-label="Открыть — ЕГЭ база">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="11">
+          <h3>Числа, деньги и проценты: первый модуль курса</h3>
+          <p>Проверь, с чего начать, и попробуй новые задания после интерактивного объяснения.</p>
+          <div class="meta"><span class="tag teal">ЕГЭ база</span> <span class="tag">Курс</span></div>
+          <div class="actions"><a class="btn" href="./ege-baza/course/" aria-label="Открыть — Числа, деньги и проценты: первый модуль курса">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="11">
+          <h3>№ 16. Логарифмы и степени</h3>
+          <p>31 задача по шагам и 15 на дом. Как выбрать правило, проверить знак и разобраться с дробным основанием.</p>
+          <div class="meta"><span class="tag teal">ЕГЭ база</span> <span class="tag">№ 16</span></div>
+          <div class="actions"><a class="btn" href="./log-powers/" aria-label="Открыть — № 16. Логарифмы и степени">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="11">
+          <h3>Базовый ЕГЭ 2027: все 21 задание</h3>
+          <p>Тренировка по позициям демоверсии с разбором по шагам и отчётом для учителя.</p>
+          <div class="meta"><span class="tag violet">ЕГЭ база</span> <span class="tag">Проверка</span></div>
+          <div class="actions"><a class="btn" href="./ege-baza/" aria-label="Открыть — Базовый ЕГЭ 2027: все 21 задание">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="11" data-terms="процент часть целое 15"><a href="/ege-baza/percent/"><strong>Проценты на ЕГЭ</strong><small>Часть, целое и пропорции</small></a></li>
+        <li data-lesson data-grades="11" data-terms="землекопы"><a href="/ege-baza/work-rate/"><strong>Совместная работа</strong><small>Доли работы и производительность</small></a></li>
+      </ul>
+    </section>
+    <section id="ege-profile" class="section" data-section="ЕГЭ профиль" aria-labelledby="ege-profile-title">
+      <div class="section-head"><h2 id="ege-profile-title">ЕГЭ профиль</h2><span class="section-note">8 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="10 11">
+          <h3>Курс профильного ЕГЭ</h3>
+          <p>Выбери номер задания, открой журнал ошибок или попробуй решить вариант целиком.</p>
+          <div class="meta"><span class="tag violet">ЕГЭ профиль</span> <span class="tag">Курс</span></div>
+          <div class="actions"><a class="btn" href="../ege-profil/" aria-label="Открыть — Курс профильного ЕГЭ">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11">
+          <h3>Задание 1: планиметрия — генератор</h3>
+          <p>Разбери тип задачи и пройди марафон из восьми вариантов.</p>
+          <div class="meta"><span class="tag violet">ЕГЭ профиль</span> <span class="tag">Геометрия</span></div>
+          <div class="actions"><a class="btn" href="./ege-t1-planimetry-generator.html" aria-label="Открыть — Задание 1: планиметрия — генератор">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11">
+          <h3>Задание 2: векторы</h3>
+          <p>Работай по шагам и сохрани результат для учителя.</p>
+          <div class="meta"><span class="tag violet">ЕГЭ профиль</span> <span class="tag">Векторы</span></div>
+          <div class="actions"><a class="btn" href="./ege-profile-vectors-trainer.html" aria-label="Открыть — Задание 2: векторы">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11">
+          <h3>Задание 2: векторы — домашняя работа PDF</h3>
+          <p>Четыре варианта по десять задач на темы из тренажёра.</p>
+          <div class="meta"><span class="tag green">ЕГЭ профиль</span> <span class="tag">PDF</span></div>
+          <div class="actions"><a class="btn" href="./ege-profile-vectors-homework.pdf" aria-label="Открыть — Задание 2: векторы — домашняя работа PDF">Открыть PDF</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11">
+          <h3>Задание 3: 3D-стереометрия</h3>
+          <p>Поворачивай фигуры и учись читать чертежи. Внутри есть задачи на развёртки.</p>
+          <div class="meta"><span class="tag violet">ЕГЭ профиль</span> <span class="tag">Стереометрия</span></div>
+          <div class="actions"><a class="btn" href="../ege-profil/trainers/stereo/" aria-label="Открыть — Задание 3: 3D-стереометрия">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-grades="10 11" data-terms="синус косинус"><a href="/ege-profil/trigonometry/"><strong>Тригонометрия</strong><small>Углы и формулы</small></a></li>
+        <li data-lesson data-grades="10 11" data-terms="геометрия"><a href="/ege-profil/space-methods/"><strong>Стереометрия · № 14</strong><small>Векторы и координаты</small></a></li>
+        <li data-lesson data-grades="10 11"><a href="/ege-profil/part-two/"><strong>Вторая часть</strong><small>Решение с обоснованием</small></a></li>
+      </ul>
+    </section>
+    <section id="dvi" class="section" data-section="ДВИ" aria-labelledby="dvi-title">
+      <div class="section-head"><h2 id="dvi-title">ДВИ</h2><span class="section-note">2 материала</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="11">
+          <h3>Задачи 18–20: пошаговый тренажёр</h3>
+          <p>Реши тригонометрическую задачу, систему с логарифмом и задачу о пирамиде.</p>
+          <div class="meta"><span class="tag violet">ДВИ</span> <span class="tag">Практика</span></div>
+          <div class="actions"><a class="btn" href="./dvi/math-18-20.html" aria-label="Открыть — Задачи 18–20: пошаговый тренажёр">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="11">
+          <h3>Задачи 18–20: видеостудия</h3>
+          <p>Разбери решение по сценам и подготовь материалы для объяснения.</p>
+          <div class="meta"><span class="tag teal">ДВИ</span> <span class="tag">Видео</span></div>
+          <div class="actions"><a class="btn" href="./dvi/math-18-20-video-studio.html" aria-label="Открыть — Задачи 18–20: видеостудия">Открыть</a></div>
+        </article>
+      </div>
+    </section>
+    <section id="informatics" class="section" data-section="Информатика" aria-labelledby="informatics-title">
+      <div class="section-head"><h2 id="informatics-title">Информатика</h2><span class="section-note">7 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-grades="9">
+          <h3>ОГЭ по информатике: задания 1-10</h3>
+          <p>Реши задания первой части и разберись в трудных шагах.</p>
+          <div class="meta"><span class="tag rose">ОГЭ</span> <span class="tag">Информатика</span></div>
+          <div class="actions"><a class="btn" href="./oge-informatics-1-10-tutor.html" aria-label="Открыть — ОГЭ по информатике: задания 1-10">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11">
+          <h3>Задание 1: графы</h3>
+          <p>Реши задачу по графу и таблице.</p>
+          <div class="meta"><span class="tag rose">ЕГЭ</span> <span class="tag">Графы</span></div>
+          <div class="actions"><a class="btn" href="./ege-informatics-task1-graphs-trainer.html" aria-label="Открыть — Задание 1: графы">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11">
+          <h3>Задание 15: алгебра логики</h3>
+          <p>Отрезки, множества, делимость, биты, координаты и смешанные задачи.</p>
+          <div class="meta"><span class="tag violet">ЕГЭ</span> <span class="tag">Логика</span></div>
+          <div class="actions"><a class="btn" href="./logic-trainer/" aria-label="Открыть — Задание 15: алгебра логики">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11">
+          <h3>Операции и законы логики</h3>
+          <p>Интерактивная отработка логических операций, законов и преобразований.</p>
+          <div class="meta"><span class="tag violet">ЕГЭ</span> <span class="tag">Логика</span></div>
+          <div class="actions"><a class="btn" href="./ege-informatics-task15-logic-operations.html" aria-label="Открыть — Операции и законы логики">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-grades="10 11">
+          <h3>Машина Тьюринга: текущая версия</h3>
+          <p>Проверь ход выполнения алгоритма и потренируйся на новых задачах.</p>
+          <div class="meta"><span class="tag rose">ЕГЭ</span> <span class="tag">Алгоритмы</span></div>
+          <div class="actions"><a class="btn" href="./turing-trainer-polish.html" aria-label="Открыть — Машина Тьюринга: текущая версия">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-terms="питон программирование">
+          <h3>Питоша — тренажёр по Python</h3>
+          <p>Игровой тренажёр по условиям, циклам и чтению Python-кода.</p>
+          <div class="meta"><span class="tag teal">Python</span></div>
+          <div class="actions"><a class="btn" href="./pitosha-python-trainer.html" aria-label="Открыть — Питоша — тренажёр по Python">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-terms="питон программирование">
+          <h3>Питоша Python — работа на уроке PDF</h3>
+          <p>Печатная работа после тренажёра: чтение кода, трассировка, ошибки и мини-проект.</p>
+          <div class="meta"><span class="tag green">Python</span> <span class="tag">PDF</span></div>
+          <div class="actions"><a class="btn" href="./pitosha-python-classwork.pdf" aria-label="Открыть — Питоша Python — работа на уроке PDF">Открыть PDF</a></div>
+        </article>
+      </div>
+    </section>
+    <section id="lesson" class="section" data-section="Для урока" aria-labelledby="lesson-title">
+      <div class="section-head"><h2 id="lesson-title">Для урока</h2><span class="section-note">8 материалов</span></div>
+      <div class="grid">
+        <article class="card" data-card data-terms="скидка сечения куба интерактивные примеры">
+          <h3>Математическая мастерская</h3>
+          <p>Меняйте модель и решайте задачи на скидки, графики, теорему Пифагора, вероятность, производную и сечения куба.</p>
+          <div class="meta"><span class="tag teal">Модели</span> <span class="tag">Для урока</span></div>
+          <div class="actions"><a class="btn" href="/trainers/discovery-workshop.html" aria-label="Открыть — Математическая мастерская">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-terms="учитель преподаватель">
+          <h3>Тренажёр + цифровая доска</h3>
+          <p>Открой тренажёр и доску рядом. Делай пометки и разбирай решение вместе с учеником.</p>
+          <div class="meta"><span class="tag teal">Доска</span> <span class="tag">Для урока</span></div>
+          <div class="actions"><a class="btn" href="./trainer-board.html" aria-label="Открыть — Тренажёр + цифровая доска">Открыть</a></div>
+        </article>
+      </div>
+      <ul class="catalog-lessons" data-lessons>
+        <li data-lesson data-terms="учитель педагог рабочие листы ответы печать"><a href="/pedagogam/raboty/"><strong>Самостоятельные работы</strong><small>Материалы для учителя</small></a></li>
+        <li data-lesson data-terms="учитель педагог рабочие листы PDF"><a href="/pedagogam/materialy/diagnostika-vychisleniy/"><strong>Диагностика вычислений</strong><small>Задания и ответы</small></a></li>
+        <li data-lesson data-terms="учитель педагог рабочие листы PDF"><a href="/pedagogam/materialy/obyknovennye-drobi/"><strong>Обыкновенные дроби</strong><small>Задания и ответы</small></a></li>
+        <li data-lesson data-terms="учитель педагог рабочие листы PDF"><a href="/pedagogam/materialy/lineynye-uravneniya/"><strong>Линейные уравнения</strong><small>Задания и ответы</small></a></li>
+        <li data-lesson data-terms="учитель педагог рабочие листы PDF"><a href="/pedagogam/materialy/ravenstvo-treugolnikov/"><strong>Равенство треугольников</strong><small>Задания и ответы</small></a></li>
+        <li data-lesson data-terms="учитель педагог"><a href="/widgets/"><strong>Математика за один ход</strong><small>Короткие задания</small></a></li>
+      </ul>
+    </section>
+    <section id="college" class="section" data-section="Дополнительно" aria-labelledby="college-title">
+      <div class="section-head"><h2 id="college-title">Дополнительные курсы</h2><span class="section-note">4 материала</span></div>
+      <div class="grid">
+        <article class="card" data-card data-terms="график функции парабола">
+          <h3>Графики функций: курс для колледжа</h3>
+          <p>Построй графики по точкам. Сравни параболу, корень, показательную и логарифмическую функции.</p>
+          <div class="meta"><span class="tag teal">Колледж</span> <span class="tag">СПО</span></div>
+          <div class="actions"><a class="btn" href="./college-functions/" aria-label="Открыть — Графики функций: курс для колледжа">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-terms="логарифмические логарифмы">
+          <h3>Логарифмы с нуля: колледж → ЕГЭ</h3>
+          <p>Исследуй свойства логарифмов и графики. Затем реши уравнения и неравенства.</p>
+          <div class="meta"><span class="tag teal">Колледж</span> <span class="tag">СПО</span></div>
+          <div class="actions"><a class="btn" href="./college-logarithms/" aria-label="Открыть — Логарифмы с нуля: колледж → ЕГЭ">Открыть</a></div>
+        </article>
+        <article class="card" data-card data-terms="стереометрия">
+          <h3>Стереометрия для колледжа</h3>
+          <p>От прямых и плоскостей до сечений многогранников, цилиндра и конуса.</p>
+          <div class="meta"><span class="tag violet">Колледж</span> <span class="tag">СПО</span></div>
+          <div class="actions"><a class="btn" href="./college-stereometry/" aria-label="Открыть — Стереометрия для колледжа">Открыть</a></div>
+        </article>
+        <article class="card" data-card>
+          <h3>Аттестация по математике, 1 курс</h3>
+          <p>Выбери одно задание или собери вариант. Внутри есть режим общей доски.</p>
+          <div class="meta"><span class="tag teal">Колледж</span> <span class="tag">СПО</span></div>
+          <div class="actions"><a class="btn" href="./attestaciya-1-kurs.html" aria-label="Открыть — Аттестация по математике, 1 курс">Открыть</a></div>
+        </article>
+      </div>
+    </section>
+    <!-- seo-catalog-fallback:catalog:end -->
+  </div>
+  <section class="note">
+    <h2>Материалы для учителя</h2>
+    <p>В некоторых тренажёрах можно скачать HTML или архив для работы без интернета. В инструкции рассказано, как изменить задания под свой урок.</p>
+    <a class="btn secondary" href="/pedagogam/kak-skachat-i-adaptirovat-trenazher/">Как скачать и адаптировать</a>
+  </section>
 </main>
-<footer class="site-footer"><div class="container"><div><h4>MathExam</h4><p>Интерактивные тренажёры по математике.<br>Помогают учителю и ученику — не заменяют их.</p></div><div><h4>Разделы</h4><ul><li><a href="/">Главная</a></li><li><a href="/trainers/">Каталог тренажёров</a></li><li><a href="/oge/">Подготовка к ОГЭ</a></li><li><a href="/geometry-course/">Геометрия 7 класс</a></li><li><a href="/pedagogam/">Педагогам</a></li></ul></div><div><h4>Автор на связи</h4><ul><li><a href="https://vk.com/mathexamspace" rel="noopener">ВКонтакте</a></li><li><a href="https://dzen.ru/mathexamspace" rel="noopener">Дзен</a></li><li><a href="mailto:nata4os@bk.ru">Написать письмо</a></li></ul></div></div><div class="footer-bottom">MathExam · mathexam.space · Наталья Михайловна</div></footer>
+<footer class="site-footer"><div class="container"><div><h4>MathExam</h4><p>Интерактивные тренажёры по математике.<br>Для самостоятельной работы и занятий с учителем.</p></div><div><h4>Разделы</h4><ul><li><a href="/">Главная</a></li><li><a href="/trainers/">Каталог тренажёров</a></li><li><a href="/oge/">Подготовка к ОГЭ</a></li><li><a href="/geometry-course/">Геометрия</a></li><li><a href="/pedagogam/">Педагогам</a></li></ul></div><div><h4>Автор на связи</h4><ul><li><a href="https://vk.com/mathexamspace" rel="noopener">ВКонтакте</a></li><li><a href="https://dzen.ru/mathexamspace" rel="noopener">Дзен</a></li><li><a href="mailto:nata4os@bk.ru">Написать письмо</a></li></ul></div></div><div class="footer-bottom">MathExam · mathexam.space · Наталья Михайловна</div></footer>
 <script>
-const sections=[
-  {name:'Учебные курсы',items:[["Арифметика по мотивам Арженикова","82 урока, деление уголком, обыкновенные и десятичные дроби, первые шаги в алгебре и геометрии. Карта навыков, онлайн и без интернета.","/topics/metod-arzhenikova/",["Аржеников","арифметика","бесплатно"],"teal"],["Петерсон · математика, 5 класс","Две части: выражения, делимость и дроби. Выберите тему, исследуйте модель, решите задачу по шагам и проверьте себя.","/school/peterson5/",["5 класс","Петерсон","курс"],"teal"],["Виленкин · математика, 5 класс · часть 1","Повторение, 24 темы и четыре практикума. Наглядные модели, задания с проверкой и тренировка вычислений.","/courses/vilenkin-5-part-1/",["5 класс","Виленкин","курс"],"teal"],['ВПР по математике: 5–8 и 10 классы','Семь маршрутов: теория, примеры, проверка шагов и самостоятельная практика. Для 7–8 классов — базовый и углублённый уровни.','/vpr/',['ВПР','курс','по шагам'],'teal'],["ЕГЭ база", "Маршрут по позициям 1–21, диагностика, тренировка и самостоятельная проверка. Отдельные виды заданий ещё расширяются.", "/ege-baza/", ["Главное направление", "курс"], "teal"], ["Математическая мастерская 5–6", "74 учебных блока, наглядные модели и маршруты двух классов. Развивающаяся мастерская, не замена всех упражнений учебника.", "/school/", ["По темам Виленкина", "курс"], "teal"], ["Уравнения: от первых шагов до ОГЭ", "Неизвестные компоненты действий, перенос, скобки, дроби, квадратные уравнения и ограничения. 15 тематических уроков.", "/equations/", ["2–9 классы", "курс"], "teal"], ["Базовые действия", "Знаки, дроби, разряды, письменные алгоритмы, проценты и единицы. Возвращайся к одному пробелу, затем продолжай основной курс.", "/trainers/oge-basics/", ["Восстановить основу", "курс"], "teal"], ["Атанасян 7–9", "63 учебных узла по карте из 137 пунктов; построения своими руками, 52 цепочки рассуждений и прежние тренажёры.", "/geometry-course/", ["Планиметрия", "курс"], "teal"], ["Атанасян 10–11", "39 узлов по карте из 99 пунктов; вращение тел, сечения, пространственные углы и расстояния. Углублённые темы представлены выборочно.", "/stereo-course/", ["Стереометрия", "курс"], "teal"], ["Мерзляк 7–9", "84 учебных узла, 149 пунктов в карте источников. Зависимые построения, доказательства, задачи и выбранные дополнительные темы.", "/geometry-merzlyak/", ["Планиметрия и углубление", "курс"], "teal"], ["Погорелов 7–9", "88 учебных узлов по карте из 136 пунктов. Своя последовательность, модели, рассуждения и введение в пространство.", "/geometry-pogorelov/", ["Последовательный маршрут", "курс"], "teal"]]},
-  {name:'Инструменты для урока',items:[['Математическая мастерская','Меняйте модель и решайте задачи на скидки, графики, теорему Пифагора, вероятность, производную и сечения куба.','/trainers/discovery-workshop.html',['Инструменты для урока','модели'],'teal'],['Тренажёр + цифровая доска','Открывайте тренажёр рядом с локальной доской для объяснений во время онлайн-урока.','./trainer-board.html',['Инструменты для урока','доска'],'teal']]},
-  {name:'Ежедневные задания',items:[['МЦКО: 4 варианта PDF','Печатный лист: четыре варианта по заданиям 1-9 линейки МЦКО и ответы для проверки.','./mcko-linejka-4-variants.pdf',['PDF','МЦКО'],'green'],['Линейка тренажёров МЦКО','Математика 6 класс: дневная цель, прогресс ученика и отправка отчёта учителю.','./trenazher-mcko-linejka-progress.html',['Ежедневные задания','6 класс','отчёт'],'green'],['Театр формул — ежедневные задания','Квадрат суммы и разности с дневной целью и отправкой прогресса учителю.','./teatr-formul-daily.html',['Ежедневные задания','алгебра','отчёт'],'violet']]},
-  {name:'Алгебра',items:[['Контрольная работа · 7 класс','Упрощение выражений, система уравнений, график линейной функции и разложение на множители с персональным прогрессом.','./algebra-7/control-work.html',['Алгебра','7 класс','прогресс'],'violet'],['Формулы сокращённого умножения — линейка','Отработка квадратов суммы и разности, разности квадратов и смешанных случаев.','./formuly-sokrashchennogo-umnozheniya.html',['Алгебра','алгебра'],'violet'],['Формулы сокращённого умножения — короткий тренажёр','Компактная версия для быстрой отработки формул.','./formuly-sokrashchennogo-umnozheniya-trainer.html',['Алгебра','алгебра'],'violet']]},
-  {name:'База 5–6 классов',items:[["Просто проценты · 6 класс","Как увидеть один процент, половину и четверть целого. 20 заданий с шоколадкой, конфетами и деньгами.","./prosto-procenty-6.html",["Базовая математика","6 класс","проценты"],"teal"],['Отрицательные числа: числовая прямая','Тренировка понимания отрицательных чисел на прямой.','./negative-numbers-line.html',['Базовая математика','база'],'teal'],['Округление чисел','Пошаговый тренажёр по округлению.','./rounding-stepwise.html',['Базовая математика','база'],'teal'],['Касса разрядов: десятичные дроби','Отработка разрядов и десятичных дробей.','./decimal-cash-trainer.html',['Базовая математика','база'],'teal'],['Простые уравнения','Пошаговое решение через обратное действие.','./simple-equations-stepwise.html',['Базовая математика','уравнения'],''],['Системы линейных уравнений','Графический метод, подстановка и сложение.','./linear-systems-trainer.html',['Базовая математика','уравнения'],''],['НОК: наименьшее общее кратное','Разложи числа на простые множители и собери наименьшее общее кратное.','./grade6-nok.html',['Базовая математика','6 класс'],'teal'],['НОД: наибольший общий делитель','Найди общие простые множители и вычисли наибольший общий делитель.','./grade6-nod.html',['Базовая математика','6 класс'],'teal']]},
-  {name:'Письменные алгоритмы',items:[['Деление столбиком (уголком)','Деление уголком как в тетради. Проверка каждого действия, подсказки, нули, остаток и десятичные дроби.','./long-division-stepwise.html',['Письменные алгоритмы','алгоритмы'],'amber'],['Умножение столбиком','Тренажёр умножения столбиком для подготовки к делению.','./trainers/long-multiplication.html',['Письменные алгоритмы','алгоритмы'],'amber']]},
-  {name:'Таблица умножения',items:[['Таблица умножения вперемешку','Тренировка таблицы умножения и поиск неизвестного множителя.','./oge-basics/multiplication-division/multiplication-mixed.html',['Таблица умножения','таблица'],'amber'],['Таблица Пифагора','Строки, столбцы и поиск произведения в таблице умножения.','./oge-basics/multiplication-division/multiplication-pythagoras-table.html',['Таблица умножения','таблица'],'amber'],['Приёмы таблицы умножения','Удвоение, умножение на 5 и на 9: сводим пример к знакомому действию.','./oge-basics/multiplication-division/multiplication-tricks.html',['Таблица умножения','таблица'],'amber']]},
-  {name:'ОГЭ',items:[['Курс подготовки к ОГЭ','Карта тренажёров по номерам 1-25 и отдельные входы для закрытия пробелов.','./oge-course/',['ОГЭ','математика','курс'],'rose'],['Математическая база для ОГЭ: ликбез без пробелов','Короткие маршруты по арифметике, дробям, отрицательным числам, округлению, единицам, умножению и делению.','./oge-basics/',['ОГЭ','математика','база'],'rose'],['Проценты и пропорции','Маршрут от смысла процента до изменения величины, пропорции и итоговой проверки.','./oge-basics/percentages/',['ОГЭ','математика','проценты'],'rose'],['ОГЭ 1–5: практические задачи','Линейка тренажёров: шины, печи, дороги, квартиры, тарифы, планы, листы бумаги и проценты.','./oge-1-5-trainers/',['ОГЭ','математика','прогресс'],'rose'],['ОГЭ-2027 1–5: входная диагностика','Десять заданий определяют сильные темы и помогают выбрать порядок тренировки.','./oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html',['ОГЭ','математика','диагностика'],'rose'],['ОГЭ 1–5: как читать план и условие','Два учебных комплекта по вопросу, масштабу, данным, единицам и порядку решения.','./oge-1-5-trainers/practice-1-5-plan-reading.html',['ОГЭ','математика','планы'],'rose'],['ОГЭ-2027 1–5: проверочная по маршрутам','Два варианта по карте на клетках и схеме дорог с итоговым разбором.','./oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html',['ОГЭ','математика','маршруты'],'rose'],['ОГЭ по информатике: задания 1-10','Тьютор-тренажёр по первой части ОГЭ.','./oge-informatics-1-10-tutor.html',['ОГЭ','информатика'],'rose'],['ОГЭ №19','Умная зубрёжка утверждений и проверка гипотез.','./task19-trainer.html',['ОГЭ','математика'],'rose'],['ОГЭ №14: прогрессии','Арифметические и геометрические прогрессии.','./oge-task14-progressions.html',['ОГЭ','математика'],'rose']]},
-  {name:'Прочее',items:[['Логарифмы с нуля: колледж → ЕГЭ','60 задач и 248 проверяемых шагов: свойства, графики, уравнения и неравенства. Лаборатория графиков и общая доска.','./college-logarithms/',['СПО','ЕГЭ'],'teal'],['Графики функций: курс для колледжа','Корни, параболы, показательные, логарифмы и функции по частям: 40 графиков, вычисление точек, подсказки и самостоятельная проверка.','./college-functions/',['СПО','графики','пошагово'],'teal'],['Задачи 18–20: пошаговый тренажёр','Тригонометрия, система с логарифмом и пирамида: новые варианты, подсказки и персональный прогресс.','./dvi/math-18-20.html',['ДВИ','математика','прогресс'],'violet'],['Задачи 18–20: видеостудия','Автоматический показ сцен, сценарий озвучки и экспорт материалов без изменения прогресса ученика.','./dvi/math-18-20-video-studio.html',['ДВИ','преподавателю','видео'],'teal'],['Аттестация по математике, 1 курс','Задания 3, 11–15, 17–20 аттестационной работы: лесенка маленьких шагов, режим доски, конструктор варианта с кодом и прогресс для учителя.','./attestaciya-1-kurs.html',['СПО','математика','прогресс'],'teal']]},
-  {name:'ЕГЭ базовый уровень',items:[['№ 16. Логарифмы и степени','31 задача по шагам и 15 на дом. Как выбрать правило, проверить знак и разобраться с дробным основанием.','./log-powers/',['ЕГЭ база','№ 16'],'teal'],['Числа, деньги и проценты: первый модуль курса','Диагностика, шесть навыков, интерактивные объяснения, практика и повторная проверка.','./ege-baza/course/',['ЕГЭ база','курс','математическая база'],'teal'],['Базовый ЕГЭ 2027: все 21 задание','68 заданий по позициям демоверсии, три урока по ссылке, разбор по шагам, интерактивные модели и отчёт учителю.','./ege-baza/',['ЕГЭ база','21 задание'],'violet']]},
-  {name:'ЕГЭ профиль',items:[['Курс профильного ЕГЭ','Маршрут по 19 заданиям: тренажёры по каждой линии, пробный экзамен, журнал ошибок и кабинет учителя.','../ege-profil/',['ЕГЭ профиль','курс','навигатор'],'violet'],['Задание 1: планиметрия — генератор','Разбор типов, тренировка и марафон из 8 случайных задач с сохранением прогресса.','./ege-t1-planimetry-generator.html',['ЕГЭ профиль','планиметрия','тренажёр'],'violet'],['Задание 2: векторы','Генератор задач по векторам с пошаговым режимом, прогрессом и отправкой отчёта учителю.','./ege-profile-vectors-trainer.html',['ЕГЭ профиль','векторы','отчёт'],'violet'],['Задание 2: векторы — домашняя работа PDF','Печатная домашка: 4 варианта по 10 задач на темы из векторного тренажёра.','./ege-profile-vectors-homework.pdf',['ЕГЭ профиль','векторы','PDF'],'green'],['Задание 3: 3D-стереометрия','288 задач: 281 задача задания 3 и 7 «Развёрток» — 3D-чертежи по темам и сохранение прогресса.','../ege-profil/trainers/stereo/',['ЕГЭ профиль','стереометрия','отчёт'],'violet']]},
-  {name:'ЕГЭ информатика',items:[['Задание 1: графы','Тренажёр ЕГЭ по информатике.','./ege-informatics-task1-graphs-trainer.html',['ЕГЭ информатика','ЕГЭ','информатика'],'rose'],['Задание 15: алгебра логики','Отрезки, множества, делимость, биты, координаты и смешанные задачи.','./logic-trainer/',['ЕГЭ информатика','ЕГЭ','логика'],'violet'],['Операции и законы логики','Интерактивная отработка логических операций, законов и преобразований.','./ege-informatics-task15-logic-operations.html',['ЕГЭ информатика','ЕГЭ','логика'],'violet'],['Машина Тьюринга: текущая версия','Учебный тренажёр с разбором и проверкой задач.','./turing-trainer-polish.html',['ЕГЭ информатика','ЕГЭ','информатика'],'rose']]},
-  {name:'Python',items:[['Питоша — тренажёр по Python','Игровой тренажёр по условиям, циклам и чтению Python-кода.','./pitosha-python-trainer.html',['Python'],'teal'],['Питоша Python — работа на уроке PDF','Печатная работа после тренажёра: чтение кода, трассировка, ошибки и мини-проект.','./pitosha-python-classwork.pdf',['Python','PDF','урок'],'green']]},
-  {name:'Геометрия',items:[['Площади фигур: работа над ошибками','20 пошаговых задач: вписанная окружность, равновеликие треугольники, диагонали, отношение площадей и трапеции.','./geometry-area-repair.html',['Геометрия','площади'],'violet'],['Стереометрия для колледжа','Семь занятий с интерактивными чертежами, пошаговым разбором и домашними заданиями. От точек и плоскостей до правильных многогранников и сечений.','./college-stereometry/',['Геометрия','СПО'],'violet'],['Геометрия 7–9 классы','Атанасян: 63 новых учебных узла и 70 прежних тренажёров.','../geometry-course/',['Геометрия','курс'],'violet'],['Азбука построений','Линейка построений циркулем и линейкой.','../azbuka-postroeniy-reviewed/',['Геометрия'],'violet'],['Биссектриса угла','Экспериментальный тренажёр на построение биссектрисы.','./bisector-trainer-v2.html',['Геометрия'],'violet']]}
-];
-const chips=['Все',...sections.map(s=>s.name)],catalog=document.getElementById('catalog'),chipsBox=document.getElementById('chips'),search=document.getElementById('search'),empty=document.getElementById('empty');let filter='Все';
-function tagHtml(tags,color){return tags.map((t,i)=>`<span class="tag ${i===0?color:''}">${t}</span>`).join('')}
-function render(){catalog.innerHTML=sections.map(s=>`<section class="section" data-section="${s.name}"><div class="section-head"><h2>${s.name}</h2><div class="section-note">${s.items.length} ${(n=>n%10===1&&n%100!==11?'страница':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'страницы':'страниц')(s.items.length)}</div></div><div class="grid">${s.items.map(item=>`<article class="card" data-card data-title="${[item[0],item[1],item[2],...item[3]].join(' ').toLowerCase()}"><h3>${item[0]}</h3><p>${item[1]}</p><div class="meta">${tagHtml(item[3],item[4])}</div><div class="actions"><a class="btn" href="${item[2]}">Открыть</a></div></article>`).join('')}</div></section>`).join('');document.getElementById('countCards').textContent=sections.reduce((n,s)=>n+s.items.length,0);document.getElementById('countSections').textContent=sections.length;apply()}
-function renderChips(){chipsBox.innerHTML=chips.map(c=>`<button class="chip ${c===filter?'active':''}" type="button" data-filter="${c}">${c}</button>`).join('');chipsBox.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderChips();apply()})}
-function apply(){const q=(search.value||'').trim().toLowerCase();let visible=0;document.querySelectorAll('[data-card]').forEach(card=>{const sec=card.closest('[data-section]').dataset.section;const ok=(filter==='Все'||sec===filter)&&(!q||card.dataset.title.includes(q));card.classList.toggle('hidden',!ok);if(ok)visible++});document.querySelectorAll('[data-section]').forEach(sec=>{const any=[...sec.querySelectorAll('[data-card]')].some(c=>!c.classList.contains('hidden'));sec.classList.toggle('hidden',!any)});empty.style.display=visible?'none':'block'}
-search.addEventListener('input',apply);renderChips();render();
+(() => {
+  'use strict';
+  // The visible Russian titles remain unchanged. Only the index uses common word stems.
+  const ignore = new Set(('а и или о в во по на за с со для из к от через при про как что такое где мне бы нужен нужны нужна '+
+    'найти хочу научиться покажи помоги помогите подскажи нужно умею не понимаю я знать научи объясни пожалуйста решать решить тему урок уроки тренажер тренажеры тренажера тренажеров '+
+    'класс класса классе классов классы кл классам бесплатно онлайн новые новый новых свежие последние актуальные самые все').split(' '));
+  const synonyms = [
+    [/^процент/, 'процент'], [/^пропорци/, 'пропорц'], [/^отношен/, 'отношен'], [/^увелич|^повыш|^подорож|^вырос|^раст/, 'рост'],
+    [/^уменьш|^сниж|^подешев|^упал/, 'снижение'], [/^част[ьи]/, 'часть'], [/^цел[аоеуы]/, 'целое'],
+    [/^перей|^перехо|^переш/, 'перейти'], [/^скид/, 'скидка'], [/^цен[аыуе]|^стоимост/, 'цена'], [/^теорем/,'теорема'], [/^подобн/,'подобные'], [/^дроб/, 'дробь'], [/^числов/, 'числовая'], [/^чис(?:л|ел)/, 'число'],
+    [/^пифагор/, 'пифагор'], [/^квадратн/, 'квадратный'], [/^кор(?:ень|н)/, 'корень'],
+    [/^уравнен/, 'уравнен'], [/^неравен/, 'неравен'], [/^слагаем/, 'слагаем'], [/^скоб/, 'скобк'],
+    [/^вычит|^выче/, 'вычит'], [/^сложен|^склад|^сложить/, 'сложен'], [/^делени|^делить|^разделить/, 'делени'],
+    [/^умнож/, 'умнож'], [/^знаменател/, 'знаменател'], [/^столбик/, 'столбик'], [/^уголк/, 'уголком'],
+    [/^отрицат/, 'отрицат'], [/^десятич/, 'десятич'], [/^координатн/, 'числовая'], [/^нуля|^ноль/, 'ноль'],
+    [/^логарифм/, 'логарифм'], [/^геометри/, 'геометри'], [/^алгебр/, 'алгебр'], [/^арифметик/, 'арифметик'],
+    [/^маршрут|^курс[аеыу]?$|^каталог/, 'курс'], [/^учебник/, 'учебник'], [/^учител|^педагог|^преподава/, 'учитель'],
+    [/^самостоятел/, 'самостоятельно'], [/^пошагов|^шаг/, 'шаг'], [/^работ/, 'работа'], [/^задан/, 'задание'], [/^провер/, 'проверка'],
+    [/^базов/, 'база'], [/^профил/, 'профиль'], [/^углублен/, 'углубленный'], [/^доказ|^докаж/, 'доказательство'],
+    [/^пример/, 'пример'], [/^задач/, 'задача'], [/^постро|^строи/, 'построение'], [/^вектор/, 'вектор'], [/^прям(?:ая|ой|ую|ые|ых)$/, 'прямая'], [/^начальн/, 'начальная'], [/^школ/, 'школа'], [/^биссектрис/, 'биссектриса'],
+    [/^п[ие]терсон/, 'петерсон'], [/^виленкин/, 'виленкин'], [/^макарычев/, 'макарычев'], [/^атанасян/, 'атанасян']
+  ];
+  const gradeWords = ['перв','втор','трет','четверт','пят','шест','седьм','восьм','девят','десят','одиннадцат'];
+  function normalize(text) {
+    return text.toLowerCase().replace(/ё/g,'е')
+      .replace(/(\d+(?:[.,]\d+)?)?\s*%\s*(?:от|из)\s*\d+(?:[.,]\d+)?/g,' процент от числа ').replace(/(?:\d+(?:[.,]\d+)?\s*)?%/g,' процент ')
+      .replace(/(\d+)(?:-?(?:й|ый|ой|го|ом|ого|м))?(?=\s*кл)/gu,'$1 ')
+      .replace(/([а-я]+)\s+класс[а-я]*/g, (phrase,word) => {
+        const n=gradeWords.findIndex(base => word.startsWith(base));
+        return n<0 ? phrase : String(n+1)+' класс';
+      });
+  }
+  function words(text) {
+    const tokens=normalize(text).match(/[a-z]+|[а-я]+|\d+/g) || [];
+    return [...new Set(tokens.filter(t=>!ignore.has(t)).map(t=>{
+      for(const [test,root] of synonyms) if(test.test(t)) return root;
+      return t.length > 5 ? t.replace(/(?:ыми|ими|ого|его|ому|ему|иях|ями|ам|ах|ая|яя|ое|ые|ой|ый|ий|ям|ов|ев|ом|ем|ей|ия|ии|а|е|у|ы|и|я|ю)$/,'') : t;
+    }))];
+  }
+  function wordMatch(tokens, token) {
+    return tokens.some(t=>t===token || (token.length>=3 && t.startsWith(token)));
+  }
+  function score(item,tokens,grade) {
+    if(grade && !item.grades.includes(grade))return 0;
+    let result=1;
+    for(const token of tokens){
+      if(wordMatch(item.heading,token)) result+=8;
+      else if(wordMatch(item.keys,token)) result+=6;
+      else if(wordMatch(item.detail,token)) result+=3;
+      else if(wordMatch(item.area,token) && !item.sharedLabel) result+=1;
+      else return 0;
+    }
+    if (item.area.includes('процент') && tokens.includes('процент') && !tokens.includes('егэ')) result+=3;
+    if (grade && item.grades.length===1 && item.heading.includes(grade)) result+=3;
+    if (item.area.includes('учебник') && ((grade && !tokens.length) || tokens.some(t=>['петерсон','виленкин','макарычев','учебник'].includes(t)))) result+=2;
+    return result;
+  }
+  const authors=words('Петерсон Виленкин Макарычев Мерзляк Алимов Никольский Нелин Погорелов Атанасян Муравин Тюрин');
+  function queryParts(raw) {
+    const text=normalize(raw).replace(/\d+\s+процент[а-я]*\s+(?:от|из)\s+\d+/g,'процент от числа');
+    const grade=text.match(/(?:^|[\s,])(1[01]|[1-9])\s*кл(?:асс[а-я]*)?(?=$|[^а-я])/);
+    let tokens=words(grade ? text.replace(grade[0],' ') : text);
+    if(tokens.length>1) tokens=tokens.filter(t=>!/^математик/.test(t));
+    if(!grade && tokens.some(t=>authors.includes(t))){
+      const n=tokens.findIndex(t=>/^(?:1[01]|[1-9])$/.test(t));
+      if(n>=0) return {tokens:tokens.filter((_,i)=>i!==n),grade:tokens[n]};
+    }
+    if (text.trim() && !/[a-zа-я0-9]/.test(text)) tokens.push(raw);
+    return {tokens,grade:grade ? grade[1] : ''};
+  }
+
+  const catalog=document.getElementById('catalog');
+  const chips=document.getElementById('chips');
+  const search=document.getElementById('search');
+  const empty=document.getElementById('empty');
+  const hint=document.getElementById('catalog-hint');
+  const status=document.getElementById('catalog-status');
+  const reset=document.getElementById('catalog-reset');
+  const widen=document.getElementById('catalog-widen');
+  let filter='Все';
+
+  // Keep the ordinary HTML links as the single source for the search and filters.
+  function readItem(node, name) {
+    const link=node.querySelector('a[href]');
+    const heading=node.querySelector('h3, strong').textContent;
+    const summary=node.querySelector('p, small').textContent;
+    const tags=node.querySelector('.meta')?.textContent || '';
+    const grades=(node.dataset.grades || '').split(' ');
+    return {node,grades,url:link.href,heading:words(heading),sharedLabel:name.includes(' и '),
+      keys:words((node.dataset.terms || '')+' '+tags+' '+grades.join(' ')),
+      detail:words(summary+' '+link.getAttribute('href')), area:words(name)};
+  }
+  const sections=[...catalog.querySelectorAll('[data-section]')].map(node=>{
+    const name=node.dataset.section;
+    const groups=[...node.querySelectorAll('.grid,[data-lessons]')].map(list=>({
+      list,items:[...list.children].map(child=>readItem(child,name))
+    }));
+    return {name,node,groups,note:node.querySelector('.section-note')};
+  });
+
+  for(const name of ['Все', ...sections.map(s=>s.name)]) {
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='chip';
+    button.dataset.filter=name;
+    button.textContent=name;
+    button.setAttribute('aria-controls','catalog');
+    button.addEventListener('click',()=>{filter=name;apply()});
+    chips.appendChild(button);
+  }
+
+  function sortResults(list,rows) {
+    // Stable ties retain the authored progression. Reset restores it too.
+    const ordered=rows.slice().sort((a,b)=>b.rank-a.rank);
+    if (list.childNodes.length!==ordered.length || ordered.some((x,i)=>x.node!==list.children[i])) {
+      list.replaceChildren(...ordered.map(x=>x.node));
+    }
+  }
+  function apply() {
+    const query=search.value.trim();
+    const {tokens,grade}=queryParts(query);
+    const active=Boolean(query) || filter!=='Все';
+    let count=0;
+    for(const button of chips.children){
+      const chosen=button.dataset.filter===filter;
+      button.setAttribute('aria-pressed',String(chosen));
+      button.classList.toggle('active',chosen);
+    }
+    const best=new Map();
+    for(const section of sections){
+      const showExtra=!query || filter!=='Все' || /колледж|аттестац|(?:^|\s)спо(?:$|\s)|college-|attestaciya/i.test(query);
+      const enabled=(filter==='Все' || filter===section.name) && (section.node.id!=='college' || showExtra);
+      for(const group of section.groups){
+        for(const item of group.items){
+          item.rank=enabled ? score(item,tokens,grade) : 0;
+          if(!query || !item.rank) continue;
+          // The same destination can legitimately occur in two browsing sections.
+          const earlier=best.get(item.url);
+          if(earlier && earlier.rank>=item.rank) item.rank=0;
+          else {
+            if(earlier) earlier.rank=0;
+            best.set(item.url,item);
+          }
+        }
+      }
+    }
+    for(const section of sections){
+      let shown=0;
+      section.rank=0;
+      for(const group of section.groups){
+        group.rank=0;
+        for(const item of group.items){
+          item.node.classList.toggle('hidden',!item.rank);
+          if(item.rank) shown++;
+          group.rank=Math.max(group.rank,item.rank);
+        }
+        sortResults(group.list,group.items);
+        group.list.hidden=!group.rank;
+        section.rank=Math.max(section.rank,group.rank);
+      }
+      if(section.groups.length===2) {
+        const [main,lessons]=section.groups;
+        if(lessons.rank>main.rank) {
+          if(main.list.nextElementSibling===lessons.list) main.list.before(lessons.list);
+        } else if(lessons.list.nextElementSibling===main.list) lessons.list.before(main.list);
+      }
+      section.node.classList.toggle('filtered',Boolean(query));
+      section.node.classList.toggle('hidden',!shown);
+      section.note.textContent=shown+' '+plural(shown);
+      count+=shown;
+    }
+    sortResults(catalog,sections);
+    catalog.dataset.section=filter;
+    catalog.closest('main').classList.toggle('catalog-active',active);
+    status.parentElement.hidden=!active;
+    status.textContent=active && count ? 'В каталоге '+count+' '+plural(count) : '';
+    empty.hidden=Boolean(count);
+    hint.textContent=count ? '' : filter==='Все' ? 'В каталоге нет совпадений. Попробуй одно слово, например «дроби», или укажи класс.' :
+      'В разделе «'+filter+'» совпадений нет. Попробуй поискать эту же тему во всём каталоге.';
+    widen.textContent=filter==='Все' ? 'Очистить поиск' : 'Искать во всех разделах';
+    document.dispatchEvent(new CustomEvent('mathexam:catalog-filter', {detail:{
+      section:filter,count
+    }}));
+  }
+  function plural(n){
+    if(n%100>=11 && n%100<=14) return 'материалов';
+    return n%10===1 ? 'материал' : n%10>=2 && n%10<=4 ? 'материала' : 'материалов';
+  }
+  function clearFilters(keepQuery=false){
+    if(!keepQuery) search.value='';
+    filter='Все';
+    chips.scrollLeft=0;
+    apply();
+  }
+  reset.addEventListener('click',()=>{ clearFilters(); search.focus(); });
+  widen.addEventListener('click',()=>{ clearFilters(filter!=='Все'); search.focus(); });
+  search.addEventListener('input',apply);
+  search.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !event.isComposing){
+      event.preventDefault();
+      clearFilters();
+    }
+  });
+  document.querySelector('.quick-list').addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) clearFilters();
+  });
+  apply();
+  search.closest('[role="search"]').hidden=false;
+  chips.parentElement.hidden=false;
+})();
 </script>
 
 <!-- MathExam public navigator -->

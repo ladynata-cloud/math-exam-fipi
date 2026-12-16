@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
+  "baseSha": "b822945e5f468f97d499144eb42c5ac9c4aae538",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -310,15 +310,16 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "ege-profil/atanasyan-10-11/index.html": {
-      "beforeSha256": "0d3a2ff5edd545fa4cb8dd25c3181190c842fa490c83ed7f5f80d1fc71af87e4",
-      "afterSha256": "801e7be4c11f2af2fb37909f172d7b0e36841922ddf8aa19724dfaf07ecd78b0",
+      "beforeSha256": "3d0a6a903ff1ea7c35196d491e54e0840c306939495a38874c44c75185346dab",
+      "afterSha256": "8deda9a7313f0b297b38f535308d8c333587afb1bbc4632874d7c734814d0a30",
       "placement": "before-head-close",
-      "sourceSha": "9f2c9f231b286e0bfe584b1366bcda8d8f55b495"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/atanasyan-10-11/lesson.html": {
-      "beforeSha256": "fe636797d2c4752fb65fdf5a7b1dd6c218b8f039c4ab37b8c1bf215a27a9d209",
-      "afterSha256": "2b64087a1659d4c953b21f0ca61298f84b3af0e34f3f525d07b57a2587d4a4cc",
-      "placement": "before-head-close"
+      "beforeSha256": "c11260fde251822420c965091034e61c0332d62f2edbc5ef5c1ff9baa6b913d8",
+      "afterSha256": "09590abacc38ceaa9a7146eadf4c3c8c35dcca2cbe70da81f5c1e7f2d81f4d87",
+      "placement": "before-head-close",
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/circle/index.html": {
       "beforeSha256": "c45266a8cdb19f9742ad8cfa4afc527a6e688bf21a1050188485560ea80f0c63",
@@ -352,10 +353,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "cd75ed9eb5e7fb6b43414a9fe36f2fe240a998684a3b4f12c598d7e45b3c3773",
-      "afterSha256": "742dd7b18d65328fd654d85fadca78306af302490813121e0b390b044c22b72f",
+      "beforeSha256": "987cfef2083466e71294d17684c51676a5e39e86d4ec72092b7ccb1080d8df48",
+      "afterSha256": "5f1f5a8e0e510c00bba6e4c48b4fcee64a9a635535f89e5bab3a065b9984fd17",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -364,10 +365,10 @@
       "sourceSha": "71a20459a6b1c8535c2f2ccdcbab873947f8042e"
     },
     "ege-profil/start/index.html": {
-      "beforeSha256": "bd54543fb58fc245dc75dcecd58007794a2377671e40f69479bfa0927f867be3",
-      "afterSha256": "7f7c6f20a8e70c21210e9c1c575f5692a7455eb73a86501ae501b5db24a41c22",
+      "beforeSha256": "86c3f7b057eae0aea6f7e2dad61b186d6700d015ae6ca9824833568e5bb535f4",
+      "afterSha256": "1494d9667ed1cda737210e9569d8821da7d886b68e121ead4e39eb7863370d07",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/trainers/applied-t910.html": {
       "beforeSha256": "c9386df84b6b628819e5fc1d5290aefc59d6799bed6ca2361ea35f4e7484a4a0",
@@ -491,14 +492,16 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/stereo/index.html": {
-      "beforeSha256": "803f04b1d8a7174405ca11a7e902633e8189ab695cef3bdd2bf602a41ac202d4",
-      "afterSha256": "20ec8ff11d6f03e0e02721c8ee7e11d64cc2997af1c12f0fa1a8b47c6ce2565c",
-      "placement": "before-head-close"
+      "beforeSha256": "43b74161de2cdac4b114a3e7277acd6ca029ca3354afb003d604cc34742f7073",
+      "afterSha256": "1664032499d9ab21e1fbefd8ed6abac2b80b1f3803fbe73a79a9cefd4fd2acf9",
+      "placement": "before-head-close",
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/trainers/stereo/trainer.html": {
-      "beforeSha256": "14bcbf60f5de8569d19833343a6c76606f0eb9aba0bd9199e4c0e2497226d350",
-      "afterSha256": "d6a5236abf1937d77233eaa5da0c91b0090c53e27be229e3ce4485fcbf997567",
-      "placement": "before-head-close"
+      "beforeSha256": "b69a57f8477fd438c0a14ad97f387252b143088fa6a04e7167607464f4c44582",
+      "afterSha256": "ff6cd1522203da1b06bdb8d9ff669b6a119e11425761e2b034417294aa178422",
+      "placement": "before-head-close",
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "ege-profil/trainers/trig-sum-to-product.html": {
       "beforeSha256": "37d05e6067b55dff0c1f57dd7cea2c5d40ef9fb247c1e949956404620f39f048",
@@ -2249,15 +2252,15 @@
       "placement": "before-head-close"
     },
     "school/alimov10-11/index.html": {
-      "beforeSha256": "f067b8e9c2fd646d9512d8229da7759e825e18da1c3182ec5538f210e8235094",
-      "afterSha256": "589620f440ed8d8aee2895aa8f9b74e4f442bded074775c69f11179b438644bb",
+      "beforeSha256": "102a376fed1d85e92dbdfe4600eec16f35c2d2cc8d11f26988aef2e36891e621",
+      "afterSha256": "d93db49bf244fea159147c5b99985978837395029eab69fd433095fec72e5220",
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "0eef1c76878819420686b92f3b4b9d7327d84c9d56da52dab27f79c78fe04980",
-      "afterSha256": "61a358e81562c8f23e47d783ddb982d8fbdf6e9deae453caee82892d04846845",
+      "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
+      "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
       "placement": "before-head-close",
-      "sourceSha": "8c3c351324f58b734e47e34227026aaf179fda35"
+      "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -2266,16 +2269,16 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "98d9b0834b5830a3861ed1c432837cb533b974b455594edbfcb1f021a7ccce8b",
-      "afterSha256": "0c46e3b5cb7ce2e09846c275f5f179fd211711d41314e18d4b169afaf9de8b6c",
+      "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
+      "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
       "placement": "before-head-close",
-      "sourceSha": "0498472b8e3119f0d3b7542a00210b588fdce459"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "d23bd9bc1176c48d551b97bc1640c96ec2d11de975a604b2523fb2f376d21787",
-      "afterSha256": "761d3034881da8294f8ef77ef2de3bbe25ea34e1fb21d16e171f236740de51a0",
+      "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
+      "afterSha256": "bb495a6c4063a35ab863ef8424fde1b71eda1f74a865ff4cb2e80c06c1b52ffc",
       "placement": "before-head-close",
-      "sourceSha": "4ad4e2c30648e93427988d8c40eafb899c282c11"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -2293,16 +2296,16 @@
       "placement": "before-head-close"
     },
     "school/nikolsky10/index.html": {
-      "beforeSha256": "33ab3944f2afdd334b95f73505553dc1f9db4e9b4bc177faea3b21f3987f10e4",
-      "afterSha256": "bc330f92389122e08389305e6262be0870aca1afa189cce7836f7d16d97f16cd",
+      "beforeSha256": "ff9f04c176473421fefdce8bc3dd0a9598db03dae29e50b7379c7b0e67c76290",
+      "afterSha256": "13945128362c7569016dc88d66d029428abbd0916ef1e2d33d785d0d071d6af5",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "61d8df0b916d9a29bfd019c7ac25feded46f19a8739b274a947b1e6d0206c0e5",
-      "afterSha256": "281374e1aa874a1be4e4d91973d9084a1b5a62bef2015e23f7a688c0d11cb17e",
+      "beforeSha256": "ec622195f0e3ef3b9e50f5ab73346e9f9edb029a9fb3f975a9b1c133500d809a",
+      "afterSha256": "4b887fe4316087c7d7330de9ef42c9fbba8823a1adaf2f1c85886a3057603693",
       "placement": "before-head-close",
-      "sourceSha": "cbe62ee1943415e6c777f0a40bedb500fabaff11"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -2325,21 +2328,22 @@
       "placement": "before-head-close"
     },
     "soviet-math/index.html": {
-      "beforeSha256": "ebb1d0b46cff3045d7fb00d67b3751d446f2ae1587cbbca75b6b215f5339a247",
-      "afterSha256": "3860e6e86f9f77f055aeb4c5527e9ecbd4f73edf9c22e52b69cad80100577523",
+      "beforeSha256": "8eb8f569156645a8acb85dac07f15e486cbe95b111378d24c80a4bf4455665f0",
+      "afterSha256": "cd64bb706072999768f7a7109813810a851c344f53c667093bd633d5371d3507",
       "placement": "before-head-close",
-      "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "stereo-course/index.html": {
-      "beforeSha256": "2981bbc1cd3a2eaf55235759ef652327483960904eb6ea4ac2f968b64478a338",
-      "afterSha256": "b429fb8e5b561687f4154f3ebed8a2c3be8d4a8d03383cd37071268de9bc8555",
+      "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
+      "afterSha256": "d47b39c30ea238f30ced956e30c5087b336d45b30364bac241aa744f2f193292",
       "placement": "before-head-close",
-      "sourceSha": "aac716122960ca981208eeeea4199f8666e8fa24"
+      "sourceSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae"
     },
     "stereo-course/merzlyak-10-base/index.html": {
-      "beforeSha256": "5ec4467e0bffdc283921d9bc2aac8449f549474b77be4f7fbba7d29289758cfb",
-      "afterSha256": "6e89a5d2d190e4252087512d406e1e6d147ca8e8111fd2c45e75d76f2386a8e5",
-      "placement": "before-head-close"
+      "beforeSha256": "29552fe1a3567ece066d23a4941592436905d806ee0881f127808095db0f5f09",
+      "afterSha256": "898846fa188ceeb605e0491f1c2bcb7922ebc2380a6e18e1b64406b16ce1b6a7",
+      "placement": "before-head-close",
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "stereo-course/sections/index.html": {
       "beforeSha256": "a62713ea1157812038dcffd97c262545afa1bed41205112b1ee3cb9a3ce4676a",
@@ -2347,10 +2351,10 @@
       "placement": "before-head-close"
     },
     "stereo-course/textbook/index.html": {
-      "beforeSha256": "39145d4ec33f8e4ad12da23f2b0b0394203e767bd1c5e2fc19a4c759555373f5",
-      "afterSha256": "52f253621a0e2243ee88cc948cbd9c34ea149bafe20a07ddb55c11ad22f7a9c9",
+      "beforeSha256": "887e1ea29ffb0ff11a834a150f383bfad00c1fa4cbb328e597fa7c9a58b270de",
+      "afterSha256": "47daf4ec37bb7d088b81d27bc903c0354c412963d1dc7177b0f843d925c3b7b9",
       "placement": "before-head-close",
-      "sourceSha": "6f91281913f41376b5fda73f386cfa329f43bd8d"
+      "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
     },
     "topics/delenie-ugolkom/index.html": {
       "beforeSha256": "2c0aa6e686e1789859f8aaf1425ac1456331da499f2349d22f525aac4dbd761c",
@@ -3354,10 +3358,10 @@
       "sourceSha": "d97f2a8b7b568e3a67fcb6a245c2b644b63e0203"
     },
     "stereo-course/literacy/index.html": {
-      "beforeSha256": "8f2cc6c0a23dc3990847e586ed02af1af76d91fdbe3fb9dda37a6f99f4ea1268",
-      "afterSha256": "3bef5da61c57d512b483dad6bfdb27289e828350a25f4b9ad97caaf5a20904e4",
+      "beforeSha256": "196bc5720b3182763501705cc1a72bb0dfb48dde86fb1ca2239f39c41d146932",
+      "afterSha256": "65a05c81f2d1dba2303b1fef406b21b590412efd1492519696ff3ddfcf87872d",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "trainers/college-stereometry/index.html": {
       "beforeSha256": "c8b99ef94f02ef32c13c6ee0be18ceae6aa69675125467473b37010731b6bea8",
@@ -3366,16 +3370,16 @@
       "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
     },
     "trainers/college-stereometry/lessons/index.html": {
-      "beforeSha256": "5a59f4b901a0a8954dde3ce2dddbe6eb18090e90683296ca2250ea26fac94308",
-      "afterSha256": "7e400059607ee1a2a706c0f4c29b4b6576ae1e5c4421352adec294d597e8befe",
+      "beforeSha256": "8b5eab7a58995b900fcd9546efcbab02013393dbd1da2d250df90cd6664cd320",
+      "afterSha256": "0506c3ae08b40d65d7a3b0c870a74e7f5c1e6f291ef8b274d94c404647d004e0",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
     },
     "trainers/college-stereometry/pyramids/index.html": {
-      "beforeSha256": "582b09f943f1038c473e9aaff900abc448c58c1951f0a3d08f8b8d3d25fbbdd9",
-      "afterSha256": "464e83d3e421bff154cf005b14d0b2a2f8ea7f660f7a5270043e65bcef7752ba",
+      "beforeSha256": "d153fb2822bcba79ef2d04e4d97d258000087f06a57c65dd1356437bab50eef0",
+      "afterSha256": "9574cd8af04670a9892d3ce13fea7054bedf083267e92635f6f13faf3ff03649",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
     },
     "trainers/geometry-7/control-work.html": {
       "beforeSha256": "674e2d5f2ec19d1659e27b976c3850d2c3d639094c610d3b64d647e8fe6096f7",
@@ -3414,16 +3418,16 @@
       "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
     },
     "trainers/college-stereometry/polyhedra-sections/index.html": {
-      "beforeSha256": "02ba5ea30a0a2fcad229cfb3275a294d2ecca923c3523978338b30b491fd40e1",
-      "afterSha256": "1d12911ed5e4e2aa43bb81a9932a7b268ccd7de15c01bbf450376f88c858ab6b",
+      "beforeSha256": "ba42835d38f882fd9c6ae78955036efefcbf44d071e92bc75abbf262ae746d20",
+      "afterSha256": "8401c87b0a6cadbe3e00a29bcdacd7840d72c0601e474384b1c741a8bbff1dc5",
       "placement": "before-head-close",
-      "sourceSha": "2fc93633c9818d9a07c0aa9550fb945e0d7cbdb3"
+      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
     },
     "topics/metod-arzhenikova/index.html": {
       "placement": "before-head-close",
-      "beforeSha256": "af5ee30887c654f7c310672d671c1aa35a204292aec7e2f522b1acec06a2e23e",
-      "afterSha256": "d930cd7c99548e1fef75f664f5d3262aa995a1256068492828cd748c7b6cbeca",
-      "sourceSha": "2a0a4813b45e9eb394cf5d82d4624ba4b3753440"
+      "beforeSha256": "fd18b4fd8eb4e1a5ae0db5050f1cff9788e7b3b69b59e0901f4878a098832647",
+      "afterSha256": "cdd8aa42c70be60d1b8d4a010f1b3c799aee5f03b779d3a53a81b35d0fabe233",
+      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "trainers/college-stereometry/solids-of-revolution/index.html": {
       "beforeSha256": "a4b705e0ac4510b8307fd1d1ce3c1977bcb705aff26ac5a64adb4e219f28a97b",
@@ -3432,16 +3436,16 @@
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "foundations/fraction-studio.html": {
-      "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
-      "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
+      "beforeSha256": "fc487ada42413d338c102fdff801c3ac3e31ea1e720b1012f0962e2a8f4ecf02",
+      "afterSha256": "ac0133c6e954280c756d36beebb7f5032cf455607c4a5cb91a7a3fbded52970f",
       "placement": "before-head-close",
-      "sourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4"
+      "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
     },
     "school/nelin/index.html": {
-      "beforeSha256": "f17866be42f501b54ae3f0d313e81637feeeab0cc34181ddb3c53784539ab0b3",
-      "afterSha256": "488ecf1c96528061dfab37eab3dd89e382abddf1fc88f67447c0ec3a30ce52c2",
+      "beforeSha256": "b0b34b2b98cc4ab733cd1359b55594f72fde92188911607449568ab62e6ed4a7",
+      "afterSha256": "bb3f1c1eb0c0f1dbca620e8bff79f386ca4aa6493fe047764877032ae0570d35",
       "placement": "before-head-close",
-      "sourceSha": "df17ce1e04733a01ca78f9ff30995c7505005236"
+      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
     },
     "trainers/college-vectors/index.html": {
       "beforeSha256": "cf876879781b1e052368e8d030dfe414a171c37129fecc1ba3462565ad00b312",
@@ -3450,10 +3454,52 @@
       "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
     },
     "ege-profil/space-methods/index.html": {
-      "beforeSha256": "df9af6375dad7fd83a648ec131da8ae28a14eda8ba8742ba9d92b08ec5f28ba6",
-      "afterSha256": "0d9f0c774c82344a9c91d8b6c39c186e62e78653c95c1bb9a001434040b18e83",
+      "beforeSha256": "680fd42d5e91407d759022b6f24432e1dc4784c968cd1565ccbfc5fd88f41014",
+      "afterSha256": "37b5d87f998530c9909b0ae7ed5e17ab5cb52a381ba7d95ac4597b641da5e853",
       "placement": "before-head-close",
-      "sourceSha": "91087538ef2b975336709224b6c2fb612ea7c9bd"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+    },
+    "stereo-course/pogorelov-10-11/index.html": {
+      "beforeSha256": "21685a2b2b92066721bc4aa49c6f77bfeb7590380da7600c56e6f511a5ed09cc",
+      "afterSha256": "ec5e3bcb578432621fb41e6090ff24f6ddb4b1b6a10a242291473eb701aa0ada",
+      "placement": "before-head-close",
+      "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
+    },
+    "stereo-course/merzlyak-10-advanced/index.html": {
+      "beforeSha256": "8b827fb8e98c5a1056029840ffdedf936fc845ac92c34126ad67ce561e389ec5",
+      "afterSha256": "26c025bbd710d2622bc9700e8b43701f7c6dd1e481c90568b4be14630effe64c",
+      "placement": "before-head-close",
+      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+    },
+    "stereo-course/merzlyak-11-advanced/index.html": {
+      "beforeSha256": "528ab66cc21c6df8e51e9da252ea3da82aaf0cfed0806104fe6e0118be3a9f45",
+      "afterSha256": "600ef2e9501fac40e8af2ed885690d4bca5f4f04e730536a08f6c2e954ac3628",
+      "placement": "before-head-close",
+      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+    },
+    "stereo-course/merzlyak-11-base/index.html": {
+      "beforeSha256": "ea34c1309db94cb306bd6b8fe201c7af00fa731342e84660601675185900d2fe",
+      "afterSha256": "40eb79c03b0e4636994b3ef0bf8e3577c4a9fbd24de79bf55b0d39b4e6373c78",
+      "placement": "before-head-close",
+      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+    },
+    "school/merzlyak/index.html": {
+      "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
+      "afterSha256": "464eba4d3cf04926d938d1371075ca9eb06e0a63f6be64264a0d671b71b14b6c",
+      "placement": "before-body-close",
+      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+    },
+    "school/nikolsky11/index.html": {
+      "beforeSha256": "b878928c6e4f1448f20268d417c161c13fe861db4070e918c3171b3b3e3626ac",
+      "afterSha256": "a020d1456d4ebc5fa3c92da94402202b1285f82e44c595734c1645cd5a9c0373",
+      "placement": "before-body-close",
+      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+    },
+    "stereo-course/guide/index.html": {
+      "beforeSha256": "669bfa7757030751e3b4c4f1ab1d6f36a4ee4c7cefedcd1875a11efa123de87b",
+      "afterSha256": "297e88aa8dae7a09f1b7ef80e5169acbc5879ebabd0e414b44b744edb3cd29cb",
+      "placement": "before-head-close",
+      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
     },
     "trainers/college-stereometry/sphere/index.html": {
       "beforeSha256": "4e07c833b1f2c017f75636a1e59a9ca7fe089c5e1902bf684d1a77ea9ae22232",
@@ -4139,6 +4185,13 @@
     "vpr/index.html": "sitemap; index.html; trainers/index.html (VPR_INTERACTIVE_COURSES_2027 source commit)",
     "trainers/college-vectors/index.html": "trainers/college-stereometry/index.html",
     "ege-profil/space-methods/index.html": "sitemap",
+    "stereo-course/pogorelov-10-11/index.html": "sitemap",
+    "stereo-course/merzlyak-10-advanced/index.html": "sitemap",
+    "stereo-course/merzlyak-11-advanced/index.html": "sitemap",
+    "stereo-course/merzlyak-11-base/index.html": "sitemap",
+    "school/merzlyak/index.html": "sitemap; courses/index.html; trainers/index.html",
+    "school/nikolsky11/index.html": "sitemap; courses/index.html; trainers/index.html",
+    "stereo-course/guide/index.html": "sitemap",
     "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html"
   },
   "excluded": {
@@ -8730,6 +8783,119 @@
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     },
     {
+      "previousBaseSha": "24956f58f0a84a1e7389307cf34ca7bf92a034c9",
+      "sourceBaseSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
+      "task": "docs/tasks/STEREOMETRY_COURSE_QUALITY_20261215.md",
+      "changedPaths": [
+        "ege-profil/atanasyan-10-11/index.html",
+        "ege-profil/atanasyan-10-11/lesson.html",
+        "ege-profil/part-two/index.html",
+        "ege-profil/space-methods/index.html",
+        "ege-profil/start/index.html",
+        "ege-profil/trainers/stereo/index.html",
+        "ege-profil/trainers/stereo/trainer.html",
+        "stereo-course/index.html",
+        "stereo-course/literacy/index.html",
+        "stereo-course/merzlyak-10-base/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4",
+      "sourceBaseSha": "20f427594e805b6cce1328ff50869eb9a88fbeef",
+      "task": "docs/tasks/FRACTION_RIBBON_RETURN_20261215.md",
+      "changedPaths": [
+        "foundations/fraction-studio.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "33aeaf0c26489de244a145e68def9c119266ab6253b376a1d568df1b35cef610",
+        "afterSha256": "54941758873bbe2979b1621905715cc60e6e098fee3d0db407e90e33e53117b4",
+        "placement": "before-head-close",
+        "sourceSha": "a091ea8957cfbef5538df01ccc04d850b95b56d4"
+      },
+      "reason": "Reviewed ribbon challenge, return and transfer in the fraction studio.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousBaseSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
+      "sourceBaseSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e",
+      "task": "docs/tasks/STEREOMETRY_TEXTBOOKS_20261215.md",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e",
+      "sourceBaseSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae",
+      "task": "docs/tasks/SECTIONS_LEARNING_20261215.md",
+      "changedPaths": [
+        "stereo-course/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae",
+      "sourceBaseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "task": "docs/tasks/TEXTBOOK_COURSES_20261215.md",
+      "changedPaths": [
+        "school/alimov10-11/index.html",
+        "school/index.html",
+        "school/makarychev7/index.html",
+        "school/makarychev8/index.html",
+        "school/nelin/index.html",
+        "school/nikolsky10/index.html",
+        "school/peterson5/index.html",
+        "soviet-math/index.html",
+        "topics/metod-arzhenikova/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4",
+      "task": "docs/tasks/MERZLYAK_GEOMETRY_1011_20261216.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-10-advanced/index.html",
+        "stereo-course/merzlyak-11-advanced/index.html",
+        "stereo-course/merzlyak-11-base/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "f7a5f3deac5a6fd72fc6f735e074cf23f91273f4",
+      "sourceBaseSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "task": "docs/tasks/MERZLYAK_AND_SECOND_TERMS_20261216.md",
+      "changedPaths": [
+        "school/index.html",
+        "school/nelin/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "sourceBaseSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "task": "docs/tasks/STEREO_LEARNING_SYSTEM_20261216.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-10-advanced/index.html",
+        "stereo-course/merzlyak-11-advanced/index.html",
+        "stereo-course/merzlyak-11-base/index.html",
+        "trainers/college-stereometry/lessons/index.html",
+        "trainers/college-stereometry/polyhedra-sections/index.html",
+        "trainers/college-stereometry/pyramids/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "b822945e5f468f97d499144eb42c5ac9c4aae538",
+      "task": "docs/tasks/TYURIN_COMPLETE_20261216.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
       "previousSourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f",
       "sourceBaseSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",
       "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
@@ -8973,6 +9139,41 @@
         "ege-profil/space-methods/index.html"
       ],
       "reason": "New profile 14 course on spatial vectors and coordinate geometry."
+    },
+    {
+      "sourceBaseSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e",
+      "task": "docs/tasks/STEREOMETRY_TEXTBOOKS_20261215.md",
+      "addedPages": [
+        "stereo-course/pogorelov-10-11/index.html"
+      ],
+      "reason": "Pogorelov 10–11, 2022 edition. Separate public reader for the upper grades."
+    },
+    {
+      "sourceBaseSha": "57c713f15874396ba9beb580f707833f7ddbb929",
+      "task": "docs/tasks/MERZLYAK_GEOMETRY_1011_20261216.md",
+      "addedPages": [
+        "stereo-course/merzlyak-10-advanced/index.html",
+        "stereo-course/merzlyak-11-advanced/index.html",
+        "stereo-course/merzlyak-11-base/index.html"
+      ],
+      "reason": "Merzlyak high-school geometry. Separate public URLs for grade 10 advanced and both editions for grade 11."
+    },
+    {
+      "sourceBaseSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "task": "docs/tasks/MERZLYAK_AND_SECOND_TERMS_20261216.md",
+      "addedPages": [
+        "school/merzlyak/index.html",
+        "school/nikolsky11/index.html"
+      ],
+      "reason": "School mathematics and algebra practice by paragraph, Merzlyak grades 5–9 and Nikolsky grade 11."
+    },
+    {
+      "sourceBaseSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "task": "docs/tasks/STEREO_LEARNING_SYSTEM_20261216.md",
+      "addedPages": [
+        "stereo-course/guide/index.html"
+      ],
+      "reason": "Stereometry by topic. Public entry to 15 skills, school courses and exam practice."
     },
     {
       "sourceBaseSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",

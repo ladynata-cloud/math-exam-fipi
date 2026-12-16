@@ -7,10 +7,12 @@ const {chromium} = require('playwright');
 const arithmetic = require('../school/peterson6/math.js');
 const root = path.resolve(__dirname,'..');
 const answers = {
-  10: [['1','3'],['-3','-1'],['2','3'],['4','4'],['-5','5'],['7','3'],['0','9'],['13','256'],['1','3'],['5','0'],['1/2','-5/4'],['-3/5','-4/3'],['1/5','-3/5'],['3','2/5'],['16/25','-12/13'],['7/25','-120/169']],
-  11: [['5','0'],['6','6'],['6','10'],['3','30'],['1','-2'],['3','2'],['0','5/2'],['0','2'],['1','5/4'],['12','14'],['1','1'],['1','4'],['4/5','3/5'],['7','-2'],['9','10'],['5','8']]
+  10: [['1','3'],['-3','-1'],['2','3'],['4','4'],['-5','5'],['7','3'],['0','9'],['13','256'],['1','3'],['5','0'],['1/2','-5/4'],['-3/5','-4/3'],['1/5','-3/5'],['3','2/5'],['16/25','-12/13'],['7/25','-120/169'],
+       ['15','7'],['120','-30'],['90','4'],['1/2','4'],['16/25','-12/13'],['0','1'],['3','3'],['30','120'],['-5','7'],['1','3'],['3','1/8'],['1','4'],['3','14'],['3','11'],['1/5','8'],['-3','3'],['5','2'],['6','-3'],['7','4'],['3','3'],['1','4']],
+  11: [['5','0'],['6','6'],['6','10'],['3','30'],['1','-2'],['3','2'],['0','5/2'],['0','2'],['1','5/4'],['12','14'],['1','1'],['1','4'],['4/5','3/5'],['7','-2'],['9','10'],['5','8'],
+       ['30','21'],['3/8','2/7'],['81','6'],['-4','14'],['-3','-4']]
 };
-const pages = {10:[6,13,44,67,77,85,96,109,112,129,147,152,158,165,184,189],11:[6,18,29,45,54,62,112,136,143,147,158,177,184,195,206,225]};
+const pages = {10:[6,13,44,67,77,85,96,109,112,129,147,152,158,165,184,189,220,226,237,248,260,263,275,285,302,317,322,341,349,356,368,378,397,407,414,434,443],11:[6,18,29,45,54,62,112,136,143,147,158,177,184,195,206,225,233,256,327,347,368]};
 const media = {'.html':'text/html;charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json'};
 const server = createServer((req,res)=>{
   const url = new URL(req.url,'http://localhost');
@@ -33,15 +35,19 @@ const server = createServer((req,res)=>{
         const source=grade===10?34:13;
         const lessons=require('../school/nelin/grade-'+grade+'.json');
         assert.deepEqual(lessons.map(x=>x.page),pages[grade]);
-        assert.deepEqual(lessons.map(x=>x.section),Array.from({length:16},(_,i)=>i+1));
+        const count=grade===10 ? 37 : 21;
+        assert.deepEqual(lessons.map(x=>x.section),Array.from({length:count},(_,i)=>i+1));
         await page.goto(origin+'/school/#books');
         await page.locator('#book-search').fill('Нелин');
         await page.locator('a[href="/school/nelin/?grade='+grade+'"]').click();
         await page.locator('#unit-1').waitFor();
         assert.equal(new URL(page.url()).searchParams.get('grade'),String(grade));
         assert.equal(await page.locator('#edition').getAttribute('href'),'../#book/source-'+source);
-        assert.equal(await page.locator('#topics > details').count(),16);
-        for (let i=0;i<16;i++) {
+        assert.equal(await page.locator('#topics > details').count(),count);
+        assert.equal(await page.locator('#topics .sections a').count(),5);
+        await page.locator('a[href="#part-17"]').click();
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'part-17');
+        for (let i=0;i<count;i++) {
           const unit=page.locator('#unit-'+(i+1));
           await unit.locator(':scope > summary').click();
           for (let j=0;j<2;j++) {
@@ -49,8 +55,15 @@ const server = createServer((req,res)=>{
             const form=unit.locator('form').nth(j), input=form.locator('input'), submit=form.locator('button');
             await form.locator('summary').click();assert(await form.locator('.hint p').isVisible());
             await input.fill('99999');await submit.click();assert.equal(await input.getAttribute('aria-invalid'),'true');
+            if(i>=16){
+              assert(!arithmetic.equal(q.mistake.value,expected));
+              await input.fill(q.mistake.value);await submit.click();
+              assert.equal(await input.getAttribute('aria-invalid'),'true');
+              assert((await form.locator('.feedback').textContent()).includes(q.mistake.hint.split(/\d+\/\d+/)[0]));
+            }
             await input.fill(expected.replace('-','−'));await submit.click();assert.equal(await input.getAttribute('aria-invalid'),'false');
           }
+          assert.equal(await unit.locator(':scope > summary small').innerText(),'Решено 2 из 3');
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
         }
         const transferAnswers=grade===10 ? [[3,'4'],[4,'8']] : [[2,'8'],[11,'0']];
@@ -77,7 +90,7 @@ const server = createServer((req,res)=>{
         await page.getByRole('link',{name:'Открыть курс',exact:true}).waitFor();
       }
       assert.deepEqual(errors,[]);await context.close();
-      console.log('NELIN_SEMESTER_OK',width,'two edition entries, 32 lessons, 64 correct answers, 64 wrong answers, hints, saved progress and return');
+      console.log('NELIN_SEMESTER_OK',width,'two edition entries, 58 lessons, 116 correct answers, 116 wrong answers, 52 diagnoses, hints, saved progress and return');
     }
   } finally {await browser?.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -227,7 +227,9 @@
   };
   const resultNames = {
     unstarted: 'Пока не начат', started: 'В работе',
-    supported: 'Решено с помощью', independent: 'Решено самостоятельно'
+    supported: 'Решено с помощью или после исправления', independent: 'Решено самостоятельно',
+    corrected: 'Исправлено с помощью разбора ошибки', hint: 'Решено с помощью подсказки',
+    both: 'Исправлено с помощью разбора и подсказки'
   };
 
   function init() {
@@ -497,7 +499,8 @@
       if (!workshopPending && (v.stage === 'worked' || (v.canNext && nextLabels[v.stage]))) list.push(button(nextLabels[v.stage], 'next', true));
       if (v.stage === 'done') {
         if (v.canRetry) {
-          const label = v.currentOutcome === 'independent' ? 'Решить задачу с двумя обменами' : 'Попробовать самостоятельно ещё раз';
+          const label = v.currentOutcome !== 'independent' ? 'Попробовать самостоятельно ещё раз'
+            : lesson.id === 'decimal-ops' ? 'Решить задачу с двумя обменами' : 'Решить ещё одну задачу';
           list.push(button(label, 'retry'));
         }
         const remaining = lessons.slice(v.lessonIndex + 1).concat(lessons.slice(0, v.lessonIndex));
@@ -531,8 +534,12 @@
         if (current) choose.setAttribute('aria-current', 'step');
         else choose.removeAttribute('aria-current');
         choose.dataset.status = status;
-        choose.setAttribute('aria-label', item.title + '. ' + resultNames[status]);
-        labels.get(item.id).textContent = resultNames[status];
+        const completed = v.attempts?.[item.id]?.filter(Boolean) || [];
+        const report = completed.map((mark, i) =>
+          (completed.length > 1 ? String(i + 1) + '. ' : '') + resultNames[mark]
+        ).join(' · ') || resultNames[status];
+        choose.setAttribute('aria-label', item.title + '. ' + report);
+        labels.get(item.id).textContent = report;
         labels.get(item.id).dataset.status = status;
       }
       if (changed) {
@@ -540,8 +547,8 @@
         if (v.stage === 'carry') activity.replaceChildren(carryWorkshop(v.warmStep));
         else if (v.stage === 'worked') activity.replaceChildren(workedExample(lesson, v.scaffold));
         else if (v.stage === 'done') {
-          const independent = v.currentOutcome === 'independent';
-          const result = el('p', 'f56-outcome', independent ? 'Новая задача решена самостоятельно.' : 'Новая задача решена с помощью.');
+          const outcome = v.attempts?.[lesson.id]?.[v.transferIndex] || v.currentOutcome;
+          const result = el('p', 'f56-outcome', resultNames[outcome] + '.');
           activity.replaceChildren(result);
           if (v.practiceLinks?.length) {
             const links = el('ul', 'f56-extra');
@@ -586,10 +593,10 @@
         field.form.querySelector('[type=submit]').hidden = !!v.canNext;
       }
       feedback.dataset.kind = v.feedback?.kind || '';
-      feedback.textContent = [...new Set([v.scaffold?.hint, v.corridor?.notice, v.feedback?.text].filter(Boolean))].join(' ');
+      feedback.textContent = [...new Set([v.refreshNotice, v.scaffold?.hint, v.corridor?.notice, v.feedback?.text].filter(Boolean))].join(' ');
       updateActions(v, lesson);
       const count = Object.values(v.statuses).filter(s => s === 'supported' || s === 'independent').length;
-      byId('f56-family-note').textContent = 'Завершено ' + count + ' из ' + lessons.length + '. Результат показывает, как была решена новая задача в каждом уроке.';
+      byId('f56-family-note').textContent = 'Завершено ' + count + ' из ' + lessons.length + '. Результаты новых задач показаны в порядке решения.';
       byId('f56-storage').textContent = v.storageOK ? 'Место остановки и результаты сохраняются в этом браузере.' : 'Сейчас браузер не сохраняет результат. Можно продолжать заниматься до закрытия страницы.';
       byId('f56-app').hidden = false;
       byId('f56-tools').hidden = false;
@@ -604,6 +611,15 @@
       }
     }
 
+    function act(name, value) {
+      const result = controller.act(name, value);
+      if (result?.refreshed) {
+        activityKey = '';
+        render(true);
+        return false;
+      }
+      return true;
+    }
     root.addEventListener('click', event => {
       const zoom = event.target.closest('button[data-map-topic], button[data-map-action=overview]');
       if (zoom) {
@@ -615,7 +631,7 @@
         showPanel('skill', clicked.dataset.lesson, true); return;
       }
       if (clicked.dataset.action === 'choose') showPanel('lesson', null, false);
-      controller.act(clicked.dataset.action, clicked.dataset.value || clicked.dataset.lesson || clicked.dataset.targetLesson);
+      if (!act(clicked.dataset.action, clicked.dataset.value || clicked.dataset.lesson || clicked.dataset.targetLesson)) return;
       render(true);
       if (clicked.dataset.action === 'choose') {
         if (explicitLesson) {
@@ -629,21 +645,21 @@
     root.addEventListener('submit', event => {
       if (event.target.matches('.f56-bounds-form')) {
         event.preventDefault();
-        controller.act('bounds', currentBounds());
+        if (!act('bounds', currentBounds())) return;
         render(true);
         return;
       }
       if (!event.target.matches('.f56-question')) return;
       event.preventDefault();
       const before = activityKey;
-      controller.act('answer', byId('f56-answer').value);
+      if (!act('answer', byId('f56-answer').value)) return;
       render(true);
       if (activityKey === before && controller.view().canNext) actions.querySelector('[data-action=next]')?.focus();
       else if (activityKey === before) (byId('f56-exchange')?.querySelector('button') || byId('f56-answer'))?.focus();
     });
     root.addEventListener('input', event => {
       if (event.target.id === 'f56-answer') {
-        controller.act('draft', event.target.value);
+        if (!act('draft', event.target.value)) return;
         for (const option of activity.querySelectorAll('[data-digit]')) option.setAttribute('aria-pressed', String(option.dataset.digit === event.target.value));
         const comparison = root.querySelector('.f56-comparison');
         if (comparison) {
@@ -653,7 +669,7 @@
         }
         event.target.setAttribute('aria-invalid', 'false');
       }
-      else if (event.target.id === 'f56-lower' || event.target.id === 'f56-upper') controller.act('boundsDraft', currentBounds());
+      else if (event.target.id === 'f56-lower' || event.target.id === 'f56-upper') act('boundsDraft', currentBounds());
     });
     render();
     showPanel('lesson', null, false);
