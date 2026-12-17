@@ -32,28 +32,85 @@ async function math(scene, model) {
       states.push({
         n, result: read('.sample-reading'), offset: read('[data-distance]'),
         point: el.querySelector('[data-point]')?.getAttribute('cx'),
+        route: el.querySelector('[data-route]')?.getTotalLength(),
         tens: Array.from(el.querySelectorAll('[data-middle]'), digit => digit.textContent),
+        chordY: el.querySelector('[data-height]')?.getBBox().y,
+        triangle: el.querySelector('[data-projection]')?.getBBox().height,
         hands: Array.from(el.querySelectorAll('[data-hand]'), arrow => arrow.getAttribute('transform'))
       });
     }
     return states;
   });
   assert.equal(values.length, {gate:41, digits:10, sine:91}[model]);
-  for (const {n, result, offset, point, tens, hands} of values) {
+  for (const {n, result, offset, point, route, tens, hands, chordY, triangle} of values) {
     if (model === 'gate') {
       assert.equal(Number(point), 100 + 16 * n);
       assert.equal(offset, 'HM = ' + String(n).replace('.', ','));
       const length = Math.sqrt(36 + n*n) + Math.sqrt(81 + (20-n)**2);
+      assert.ok(Math.abs(route / 16 - length) < .001, 'drawn path at HM = ' + n);
       assert.ok(Math.abs(Number(result.split(' ').pop().replace(',', '.')) - length) <= .005);
       if (n === 8) assert.equal(result, 'AM + MB = 25');
     } else if (model === 'digits') {
       assert.deepEqual(tens, [String(n), String(n)]);
       assert.equal(result, '4' + n + '1 − 1' + n + '4 = 297');
     } else {
+      const height = 89 * Math.sin(n * Math.PI / 180);
+      assert.ok(Math.abs(chordY + height) < .01 && Math.abs(triangle - height) < .01, 'projection at ' + n + '°');
       assert.deepEqual(hands, [-n, n-180].map(a => 'rotate(' + a + ')'));
       assert.equal(result, 'sin ' + n + '° = sin ' + (180-n) + '°');
     }
   }
+}
+
+// Allow intersection and media-query change events to reach the component
+// before a subsequent scroll or key press.
+async function afterPaint(page) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+async function playback(page, scene, url) {
+  // At this height a phone starts above the demonstration. Use actual viewport
+  // changes so the browser delivers both entry and exit notifications.
+  await page.setViewportSize({width:390, height:650});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(url);
+  const button = scene.locator('button');
+  await button.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await afterPaint(page);
+  const state = () => scene.evaluate(el => ({
+    value:el.querySelector('input').value,
+    reading:el.querySelector('.sample-reading').textContent,
+    playing:!!el.querySelector('button[data-playing]')
+  }));
+  const enter = () => scene.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
+  const leave = () => scene.evaluate(el => window.scrollBy({
+    top:el.getBoundingClientRect().bottom + 60, behavior:'instant'
+  }));
+  const initial = await state();
+  assert.equal(initial.playing, false, url + ' started before the preview was in view');
+  await enter();
+  await page.waitForFunction(start => {
+    const el = document.querySelector('exam-experiment');
+    return el.querySelector('button[data-playing]') && el.querySelector('input').value !== start.value &&
+      el.querySelector('.sample-reading').textContent !== start.reading;
+  }, initial, {timeout:8000});
+  await scene.locator('button:not([data-playing])').waitFor({timeout:10000});
+  assert.deepEqual(await state(), initial, url + ' did not restore the initial example');
+
+  await leave();
+  await afterPaint(page);
+  assert(await scene.evaluate(el => el.getBoundingClientRect().bottom < 0));
+  await enter();
+  await page.waitForTimeout(300);
+  assert.deepEqual(await state(), initial, url + ' repeated on re-entry');
+  await button.press('Enter');
+  await scene.locator('button[data-playing]').waitFor({timeout:2000});
+  await leave();
+  await scene.locator('button:not([data-playing])').waitFor({timeout:1500});
+  const stopped = await state();
+  await page.waitForTimeout(300);
+  assert.deepEqual(await state(), stopped, url + ' kept moving offscreen');
 }
 
 async function run() {
@@ -82,7 +139,19 @@ async function run() {
       }
       await scene.scrollIntoViewIfNeeded();
       assert.equal(await button.getAttribute('data-playing'), null);
+      const imageWidth = await scene.locator('svg[role="img"]').evaluate(async svg => {
+        const background = getComputedStyle(svg).backgroundImage;
+        const url = background.match(/url\("([^"]+)"\)/)?.[1];
+        if (!url) return 0;
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return image.naturalWidth;
+      });
+      assert(imageWidth >= 1000, slug + ' missing high-resolution illustration');
       await math(scene, model);
+      assert.equal(await scene.evaluate(el => el.getAnimations({subtree:true}).filter(a => a.playState === 'running').length),
+        0, slug + ' animated while reduced motion was enabled');
       await range.press('Home');
       await range.press('ArrowRight');
       assert.equal(Number(await range.inputValue()), model === 'gate' ? .5 : 1);
@@ -90,6 +159,7 @@ async function run() {
       assert(await scene.locator('.sample-tip p').isVisible());
       await scene.locator('summary').press('Enter');
       await page.emulateMedia({reducedMotion:'no-preference'});
+      await afterPaint(page);
       const initial = await range.inputValue();
       await button.press('Enter');
       await page.waitForFunction(value => document.querySelector('exam-experiment input').value !== value, initial);
@@ -112,6 +182,7 @@ async function run() {
       await scene.locator('.sample-open').click();
       await page.waitForURL(origin + '/exam-lab/' + lesson);
       await page.locator(selector).waitFor();
+      await playback(page, scene, url);
       assert.deepEqual(errors, []);
       await page.close();
 
