@@ -135,12 +135,21 @@ async function run() {
           await entry.locator('nav').evaluate(nav => { nav.style.fontFamily = '"DejaVu Sans",sans-serif'; });
           await page.locator('#task11-settings > summary').tap();
           await page.locator('#m4-chips [data-t="t41"]').tap();
-          await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
+          const checkTopic = async () => {
+            assert(await page.locator('#m4-heading').evaluate(h => h === document.activeElement));
+            const task = await page.locator('#m4-taskline').boundingBox();
+            assert(task && task.y >= 0 && task.y + task.height <= 715, 'New question shown immediately');
+          };
+          await checkTopic();
           const power = page.locator('#m4-taskline sup');
           assert(await power.isVisible());
           assert.equal(await power.textContent(), '2');
           const graph = await page.locator(control).first().boundingBox();
           assert(graph && graph.y >= 0 && graph.y + graph.height <= 715, 'Full quadratic and graphs fit on a phone');
+          // Also check initial layout when the header is in view.
+          assert(await page.locator(control).first().evaluate(e => e.getBoundingClientRect().bottom + scrollY <= 715));
+          await page.locator('#m4-next').tap();
+          await checkTopic();
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
         }
         if (id === 'd08') {

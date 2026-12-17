@@ -89,6 +89,8 @@ async function check(browser, width) {
         assert(lessons.every(q=>q===suffix));
       }
       assert(links.every(q=>q===(edition==='79'?'?edition=79':'')),hub+' '+edition);
+      const basicsLinks=await page.locator('a[href^="/oge/skills/?topic=base"]').evaluateAll(list=>list.map(a=>a.search));
+      assert(basicsLinks.length && basicsLinks.every(q=>q===('?topic=base'+(edition==='79'?'&edition=79':''))));
     }
     if (hub==='/oge/') {
       await follow('#all-topics a[data-oge-topic="25"]','/trainers/oge-task25-geometry.html?edition=79');
@@ -100,6 +102,31 @@ async function check(browser, width) {
       await href('[data-oge-reader-path] a[href*="diagnostic"]','/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html?edition=79');
     }
   }
+  // Follow native links after leaving the course, including an exercise
+  // mode switch. Only the selected numbering can come from the source.
+  const basics='/trainers/oge-basics/';
+  await visit(basics+'percentages/?edition=79&token=ignore');
+  assert.equal(await page.locator('#map a.item[href*="edition=79"]').count(),6);
+  await follow('#map a.item:first-child',basics+'percentages/percent-meaning.html?edition=79');
+  await href('[data-oge-reader-path] a.lesson','/books/oge-practice/?edition=79&t=46&p=12');
+  await visit(basics+'percentages/?edition=75');
+  await href('#map a.item:first-child',basics+'percentages/percent-meaning.html');
+  const division=basics+'multiplication-division/';
+  const estimate=division+'quotient-estimate.html';
+  await visit(estimate+'?edition=79');
+  await follow('#estimate-hundreds',estimate+'?round=hundreds&edition=79');
+  await href('[data-oge-book-entry] a[href*="t=d05&p=13"]','/books/oge-practice/?edition=79&t=d05&p=13');
+  await href('.rounding-preparation a[href*="place=2"]','/trainers/rounding-stepwise.html?place=2&from=division&edition=79');
+  await follow('#estimate-tens',estimate+'?edition=79');
+  await visit(division+'division-path.html?edition=79');
+  await href('#skill-quotient-estimate a',estimate+'?edition=79');
+  await visit('/trainers/oge-task25-geometry.html?edition=79');
+  await page.locator('[data-oge-reader-path] button').click();
+  await follow('[data-oge-reader-path] a[href*="/oge/skills/"]','/oge/skills/?topic=n25&edition=79');
+  await page.reload();
+  await href('[data-skill-link="course"]','/trainers/oge-course/?edition=79');
+  await follow('[data-skill-link="trainer"]','/trainers/oge-task25-geometry.html?edition=79');
+  await href('[data-oge-reader-path] a.lesson','/books/oge-practice/?edition=79&t=d01&p=66');
   const cases = [
     ['d01',65,66,'/geometry-course/atlas/chords-tangent.html','/trainers/oge-task25-geometry.html',['8','12','24']],
     ['d03',63,64,'/geometry-course/trainers/ch2-p1-t3-proof-sas.html','/trainers/oge-task24-proofs.html',['7','11','16']],
@@ -143,6 +170,11 @@ async function check(browser, width) {
     assert.equal(await lesson.locator('[data-oge-reader-path] a[href*="oge-links.html"]').getAttribute('href'),index+'?edition=79&p='+pdf+'#find-topic');
     assert.equal(await lesson.locator('nav.oge-wayfinding a').first().getAttribute('href'),'/trainers/oge-course/?edition=79');
     await lesson.close();
+  }
+  for (const query of ['edition=75','edition=79&board=1','edition=79&embed=1','edition=79&edition=75']) {
+    await visit('/oge/skills/?topic=n25&'+query);
+    await href('[data-skill-link="course"]','/trainers/oge-course/');
+    await href('[data-skill-link="trainer"]','/trainers/oge-task25-geometry.html');
   }
   await visit('/trainers/oge-task24-proofs.html?edition=79&board=1');
   assert.equal(await page.locator('[data-oge-reader-path]').count(),0);

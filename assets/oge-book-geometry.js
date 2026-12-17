@@ -239,6 +239,11 @@
     links.children[2].href=index;
     links.children[2].textContent='К странице '+p;
     path.firstElementChild.href='/oge/'+context+'#all-topics';
+    if(number==='24'){
+      const route='https://mathexam.space/oge/skills/?route=route-second-n24-congruence';
+      const support=document.querySelector('a[href="'+route+'"],a[href="'+route+'&edition=79"]');
+      if(support) support.href=route+(pdf?'&edition=79':'');
+    }
     const home=path.querySelector('.bk-return a');
     home.href=index;
     home.textContent='С. '+p;

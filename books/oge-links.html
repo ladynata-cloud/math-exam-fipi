@@ -222,7 +222,11 @@ body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
     alternateLabels.push({element:label,book75:label.textContent,book79:label79});
   });
   // The exercise and the index share printed URLs. Only the selected numbering travels onward.
-  var destinations=Array.from(document.querySelectorAll('article[data-lesson] a.go,.reader-full-course'),function(a){
+  var destinations=Array.from(document.querySelectorAll(
+    'article[data-lesson] a.go,.reader-full-course,a[href^="/oge/"],a[href^="/trainers/oge-basics/"],'+
+    'a[href="/trainers/oge-course/"],a[href="/trainers/oge-task11-graphs-trainer.html"],'+
+    'a[href="/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html"]'
+  ),function(a){
     return {link:a,href:a.getAttribute('href')};
   });
   function updateEdition(){

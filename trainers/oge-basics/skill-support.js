@@ -41,8 +41,11 @@
     // A second detour returns to the original exercise, not to a growing chain.
     const returnPath = online ? localPath(params.get('skillReturn'), origin) || localPath(current.pathname + current.search + current.hash, origin) : null;
     const mode = !online || params.get('skillReturnMode') === 'tab' || !saved ? 'tab' : 'same';
+    const pdf = online && current.pathname.startsWith('/trainers/oge-basics/') && params.get('edition') === '79' &&
+      !['board','embed','embedded','learning','groupLesson','room','teacher','exam','g7-board'].some(key => params.has(key));
     return { mode, returnPath, urlFor(target) {
       const url = new URL(target, origin);
+      if (pdf && url.origin === origin && url.pathname.startsWith(base) && !url.search) url.searchParams.set('edition','79');
       if (mode === 'tab') url.searchParams.set('skillReturnMode', 'tab');
       else if (returnPath) url.searchParams.set('skillReturn', returnPath);
       return online ? url.pathname + url.search + url.hash : url.href;

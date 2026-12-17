@@ -27,6 +27,25 @@ function click(f, link) {
   link.dispatchEvent(new f.w.MouseEvent('click', {bubbles:true, cancelable:true}));
 }
 
+test('a book support lesson keeps PDF numbering and the original return, including in a new tab', () => {
+  const origin = 'https://mathexam.space';
+  const page = '/' + sub + 'quotient-estimate.html?round=hundreds&edition=79';
+  for (const saved of [true,false]) {
+    const link = new URL(S.linksFor(origin + page,saved).urlFor(S.skills[0].url),origin);
+    assert.equal(link.searchParams.get('edition'),'79');
+    assert.equal(link.hash,'#sub-columns');
+    assert.equal(link.searchParams.get('skillReturn'),saved ? page : null);
+    assert.equal(link.searchParams.get('skillReturnMode'),saved ? null : 'tab');
+    const nested = new URL(S.linksFor(link.href,saved).urlFor(S.skills[1].url),origin);
+    assert.equal(nested.searchParams.get('edition'),'79');
+    assert.equal(nested.searchParams.get('skillReturn'),saved ? page : null);
+  }
+  for (const url of [page+'&board=1',page+'&embed=1',page+'&learning=1',page.replace('79','75')]) {
+    const link = new URL(S.linksFor(origin+url,true).urlFor(S.skills[0].url),origin);
+    assert(!link.searchParams.has('edition'));
+  }
+});
+
 test('return destinations preserve a local exercise and reject external or malformed navigation', () => {
   const origin = 'https://mathexam.space';
   const source = '/trainers/long-division-stepwise.html?course=preoge&multiples=build#twoDigit';

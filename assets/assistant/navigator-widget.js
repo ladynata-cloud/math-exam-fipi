@@ -649,6 +649,18 @@
         }
       });
     } else render(entry);
+    if (entry[0] === 'd06') {
+      // On a phone the topic picker and the next button sit well below the
+      // new graphs. The trainer has already replaced them at bubble time.
+      exercise.querySelector('#m4')?.addEventListener('click', event => {
+        if (root.innerWidth > 600 || !event.target.closest('#m4-chips [data-t], #m4-next')) return;
+        const heading = exercise.querySelector('#m4-heading');
+        if (!heading?.getClientRects().length) return;
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+        (exercise.querySelector('#m4-title') || heading).scrollIntoView({block:'start'});
+      });
+    }
     bar.after(host);
     return true;
   }
@@ -992,7 +1004,12 @@
   'use strict';
   if (window.self !== window.top || !/^https?:$/.test(location.protocol)) return;
   const nav = document.querySelector('nav.oge-wayfinding');
-  if (!nav || nav.hidden) return;
+  const finder = /^\/(?:oge|trainers\/oge-course)\/(?:index\.html)?$/.test(location.pathname) &&
+    document.querySelector('.oge-reader select[name="edition"], #oge-reader-edition');
+  const divisionMaps = ['/trainers/oge-basics/multiplication-division/division-path.html',
+    '/trainers/oge-basics/multiplication-division/division-course.html'];
+  const division = divisionMaps.includes(location.pathname);
+  if (!finder && !division && (!nav || nav.hidden)) return;
   // Support for the live exercise after a learner leaves the edition index.
   // Keep the edition and the original navigation functional without this enhancement.
   function bookRoute() {
@@ -1075,9 +1092,61 @@
       "/trainers/oge-task25-geometry.html": ["d01", "25", [65], "Сделай чертёж и выпиши цель. Перед вычислением обоснуй, какие треугольники или отрезки можно связать."]
     };
     const lesson = lessons[pagePath];
-    if (!lesson || !nav.attachShadow || document.querySelector('[data-oge-reader-path]')) return;
-    const [key, number, printedPages, move] = lesson;
     const pdf = (params.get('edition') ?? incoming?.searchParams.get('edition')) === '79';
+    // Native maps, exercise recommendations and the tens/hundreds switch
+    // link directly to another printed lesson. Carry only the PDF flag,
+    // never the referring page's other parameters, into those links.
+    if (finder || (pdf && (lesson || division || document.querySelector('[data-oge-book-entry]:not([hidden])')))) {
+      const direct = new Set([...divisionMaps, '/trainers/oge-task11-graphs-trainer.html','/trainers/oge-task9-equations.html',
+        '/trainers/oge-basics/multiplication-division/quotient-estimate.html','/trainers/rounding-stepwise.html',
+        '/trainers/oge-course/','/oge/','/oge/skills/']);
+      const tracked = new WeakMap();
+      const inherit = link => {
+        const raw = link.getAttribute('href');
+        const prior = tracked.get(link);
+        if (finder && finder.value !== '79') {
+          if (prior && raw === prior.pdf) link.setAttribute('href', prior.original);
+          tracked.delete(link);
+          return;
+        }
+        if (!raw || raw.startsWith('#') || link.hasAttribute('download')) return;
+        let url;
+        try { url = new URL(raw, document.baseURI); } catch { return; }
+        if (url.origin !== location.origin || url.username || url.password) return;
+        const path = url.pathname.replace(/\/index\.html$/, '/');
+        if (!lessons[path] && !direct.has(path)) return;
+        if (url.search && !/^\?(?:round=hundreds|place=[12](?:&from=division)?|v=[1-9]\d*|topic=(?:base|n\d+)(?:&map=1)?|route=route-[a-z0-9-]+)$/.test(url.search)) return;
+        url.searchParams.set('edition','79');
+        const target = url.pathname + url.search + url.hash;
+        if (finder) tracked.set(link, {original:raw, pdf:target});
+        link.setAttribute('href',target);
+      };
+      const scan = node => {
+        if (node.nodeType !== 1) return;
+        if (node.matches('a[href]')) inherit(node);
+        node.querySelectorAll('a[href]').forEach(inherit);
+      };
+      const update = () => {
+        scan(document.body);
+        document.querySelector('[data-oge-book-extras]')?.shadowRoot?.querySelectorAll('a[href]').forEach(inherit);
+      };
+      if (finder) {
+        finder.addEventListener('change',update);
+        window.addEventListener('pageshow',update);
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',update,{once:true});
+      else update();
+      // Diagnostics build the next-lesson cards only after a response.
+      new MutationObserver(changes => {
+        for (const change of changes) {
+          if (change.type === 'attributes') {
+            if (change.target.matches('a[href]')) inherit(change.target);
+          } else change.addedNodes.forEach(scan);
+        }
+      }).observe(document.body, {childList:true, subtree:true, attributeFilter:['href']});
+    }
+    if (finder || !lesson || !nav?.attachShadow || document.querySelector('[data-oge-reader-path]')) return;
+    const [key, number, printedPages, move] = lesson;
     const edition = pdf ? '79' : '75';
     // These two lessons select the variant by replacing the entire query.
     // Preserve just that integer and the explicit PDF choice across reloads.
@@ -1091,7 +1160,6 @@
       keepEdition();
       if (numberLabel) new MutationObserver(keepEdition).observe(numberLabel, {childList:true, characterData:true, subtree:true});
     }
-    if (pdf) nav.querySelector('a[href="/trainers/oge-course/"]')?.setAttribute('href','/trainers/oge-course/?edition=79');
     const pages = pdf && (key === 'd03' || key === 'd01') ? [printedPages[0] + 1] : printedPages;
     const host = document.createElement('div');
     host.setAttribute('data-oge-reader-path', key);
@@ -1155,7 +1223,7 @@
     // Lines 1–5 are a single shared story, not five fixed task types.
     const start = number === '1–5' ? '/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html'
       : '/oge/skills/?topic=' + (number === '6' && key !== '67' ? 'base' : 'n' + number);
-    if (pagePath !== start) actions.append(link(start + (pdf && number === '1–5' ? '?edition=79' : ''),number === '1–5' ? 'Диагностика №1–5' :
+    if (pagePath !== start) actions.append(link(start + (pdf ? (start.includes('?') ? '&' : '?') + 'edition=79' : ''),number === '1–5' ? 'Диагностика №1–5' :
       number === '6' && key !== '67' ? 'Проверить основы вычислений' : 'Короткая практика №' + number));
     panel.append(first, practice, actions);
     strip.append(toggle,link(pdf ? '/oge/?edition=79#all-topics' : '/oge/#all-topics','Весь курс ОГЭ — 25 заданий','full'),panel);
@@ -1245,31 +1313,6 @@
     else document.addEventListener('DOMContentLoaded',prepareLanding,{once:true});
   }
   bookRoute();
-})();
-
-// Carry the page numbering from either course finder into its 25 lessons.
-(function () {
-  'use strict';
-  if (!/^\/(?:oge|trainers\/oge-course)\/(?:index\.html)?$/.test(location.pathname) ||
-      window.top !== window.self || !/^https?:$/.test(location.protocol) ||
-      /(?:^|[?&])(?:board|learning|embed|embedded|groupLesson|g7-board|room|teacher|exam)(?:=|&|$)/.test(location.search)) return;
-  const edition = document.querySelector('.oge-reader select[name="edition"], #oge-reader-edition');
-  if (!edition) return;
-  const topics = [...document.querySelectorAll(
-    '#all-topics a[data-oge-topic], #all-topics a[href="/trainers/oge-course/"], #practical-types a[href^="/trainers/oge-1-5-trainers/"]'
-  )].map(a => [a, a.getAttribute('href')]);
-  function update() {
-    for (const [link, href] of topics) {
-      const url = new URL(href, location.origin);
-      if (url.origin !== location.origin) continue;
-      if (edition.value === '79') url.searchParams.set('edition', '79');
-      link.setAttribute('href', url.pathname + url.search + url.hash);
-    }
-  }
-  edition.addEventListener('change', update);
-  window.addEventListener('pageshow', update);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', update, {once:true});
-  else update();
 })();
 
 /* Course overview. Preserve the no-script jump and the fixed guide script. */
