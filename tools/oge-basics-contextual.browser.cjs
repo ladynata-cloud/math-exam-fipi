@@ -735,6 +735,7 @@ async function supplementalDivisionContracts(page) {
         await fractionControls(page, 'tap');
       } finally { await context.close(); }
     }
+    reports.push(...await require('./oge-basics-stale-tabs.browser.cjs').checkStaleTabs(browser, origin));
     assert.deepEqual(errors, [], 'No browser runtime errors');
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({routes:inventory.total,
       contextualRoutes:inventory.contextualRoutes, supplementalRoutes:inventory.supplementalRoutes,
