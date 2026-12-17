@@ -246,8 +246,8 @@
 
 <script defer src="/books/ege/repeat/schedule.js"></script>
 <script defer src="/books/ege/repeat/entry.js"></script>
-<link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217">
-<script defer src="/assets/exam-entrances.js?v=20261217"></script>
+<link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217-art">
+<script defer src="/assets/exam-entrances.js?v=20261217-art"></script>
 </head>
 <body>
 <div class="sheet">
@@ -274,31 +274,68 @@
         <p>№13 · Тригонометрия</p>
         <h2 id="sample-title">У каких углов одинаковый синус?</h2>
       </div>
-      <svg viewBox="0 0 520 230" role="img" aria-label="Два радиуса единичной окружности. Их концы лежат на одной высоте. Углы отсчитываются от правого горизонтального луча против часовой стрелки.">
+      <svg viewBox="0 0 520 260" role="img" aria-label="Два радиуса единичной окружности. Их концы лежат на одной высоте. Углы отсчитываются от правого горизонтального луча против часовой стрелки.">
         <defs>
-          <radialGradient id="dial-face"><stop stop-color="#285574"/><stop offset="1" stop-color="#0d243a"/></radialGradient>
-          <linearGradient id="rim" x2=".6" y2="1"><stop stop-color="#ffedac"/><stop offset=".48" stop-color="#b2743a"/><stop offset=".78" stop-color="#ffda86"/><stop offset="1" stop-color="#ac6a35"/></linearGradient>
+          <linearGradient id="dial-rim" x1=".1" y1="0" x2=".85" y2="1">
+            <stop stop-color="#a5552b"/><stop offset=".14" stop-color="#fffac2"/>
+            <stop offset=".32" stop-color="#e39a47"/><stop offset=".52" stop-color="#91401e"/>
+            <stop offset=".73" stop-color="#ffcd72"/><stop offset=".84" stop-color="#fff5b1"/>
+            <stop offset="1" stop-color="#9a4424"/>
+          </linearGradient>
+          <radialGradient id="dial-face" cx=".42" cy=".39" r=".64">
+            <stop stop-color="#265481"/><stop offset=".72" stop-color="#102446"/><stop offset="1" stop-color="#060f26"/>
+          </radialGradient>
+          <linearGradient id="dial-reflection" x2=".22" y2="1">
+            <stop stop-color="#bdefff" stop-opacity=".27"/><stop offset="1" stop-color="#acd6ff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="dial-aura">
+            <stop stop-color="#fff"/><stop offset=".32" stop-color="#94caff" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#6fa3ff" stop-opacity="0"/>
+          </radialGradient>
+          <g id="dial-spark">
+            <circle r="11" fill="url(#dial-aura)"/>
+            <path d="M0-8Q.45-.5 5 0 .45.5 0 8-.45.5-5 0-.45-.5 0-8" fill="#fff9dc"/>
+          </g>
+          <g id="dial-needle">
+            <path d="M0-4 66-2.5 65-7 89 0 65 7 66 2.5 0 4Z" stroke="#0a1d33" stroke-width="1.5"/>
+            <path d="M0 0 86 0 67-5 68-1.6 0-3Z" fill="#fffce3" opacity=".8"/>
+            <circle cx="89" r="9" fill-opacity=".23"/>
+            <circle cx="89" r="5.4" stroke="#082542" stroke-width="1.6"/>
+            <circle cx="89" r="2.5" fill="#fffde3"/>
+          </g>
         </defs>
-        <g transform="translate(260 115)">
-          <circle r="111" fill="url(#dial-face)" stroke="url(#rim)" stroke-width="5"/>
-          <g fill="none" stroke="#fedb8b">
-            <circle r="102" stroke-width="7" stroke-dasharray="1 4.34"/>
-            <circle r="100" stroke-width="11" stroke-dasharray="2 24.18" stroke-dashoffset="1"/>
+        <g aria-hidden="true">
+          <use class="scene-spark" href="#dial-spark" x="54" y="36" style="--delay:-.7s"/>
+          <use class="scene-spark" href="#dial-spark" x="118" y="143" style="--delay:-1.9s"/>
+          <use class="scene-spark" href="#dial-spark" x="408" y="62" style="--delay:-1.2s"/>
+          <use class="scene-spark" href="#dial-spark" x="478" y="95" style="--delay:-.3s"/>
+        </g>
+        <g transform="translate(260 130)">
+          <circle cy="4" r="119" fill="#070d24" opacity=".65"/>
+          <circle r="118" fill="url(#dial-rim)" stroke="#613521" stroke-width="2"/>
+          <circle r="116" fill="none" stroke="#ffecad" stroke-width="1.5"/>
+          <circle r="111" fill="#10213d" stroke="#62341b" stroke-width="2"/>
+          <!-- The scale has one tick per 5 degrees and a larger tick per 30 degrees. -->
+          <g fill="none" stroke="#ffd088">
+            <circle r="109" stroke-width="1"/>
+            <circle r="103" pathLength="72" stroke-dasharray=".18 .82" stroke-dashoffset=".09" stroke-width="6"/>
+            <circle r="101" pathLength="12" stroke-dasharray=".056 .944" stroke-dashoffset=".028" stroke-width="12"/>
           </g>
-          <circle r="89" fill="none" stroke="#fff1bc" stroke-width="2.5"/>
-          <path d="M-97 0H97m-97 97V-97" stroke="#a3c4d2" stroke-width="1.6"/>
-          <path data-height d="M-77.08-44.5H77.08" stroke="#fef9d4" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
-          <path data-square d="M0-35.5H9v-9" fill="none" stroke="#fff1bc" stroke-width="2"/>
-          <g data-hand transform="rotate(-30)" fill="#ffc063">
-            <path d="M0-4 70-2 69-6 89 0 69 6 70 2 0 4Z"/><circle cx="89" r="5"/>
-          </g>
-          <g data-hand transform="rotate(-150)" fill="#79e5e2">
-            <path d="M0-4 70-2 69-6 89 0 69 6 70 2 0 4Z"/><circle cx="89" r="5"/>
-          </g>
-          <circle r="7" stroke="#fff3c9" stroke-width="2" fill="url(#rim)"/>
-          <g text-anchor="middle" font-size="21" font-family="system-ui" font-weight="700">
-            <text data-angle x="37" y="44" fill="#ffc063">30°</text>
-            <text data-angle x="-37" y="44" fill="#79e5e2">150°</text>
+          <circle r="94" fill="url(#dial-face)" stroke="url(#dial-rim)" stroke-width="3"/>
+          <path d="M-87 19A89 89 0 0 1 76-46Q19 18-87 19" fill="url(#dial-reflection)"/>
+          <circle r="89" fill="none" stroke="#ffedc3" stroke-width="2"/>
+          <path data-projection d="M0 0L-77.08-44.5H77.08Z" fill="#76e4ff" opacity=".15"/>
+          <path d="M-96 0H96m-96 96V-96" stroke="#b8d5f2" stroke-width="1.6" opacity=".86"/>
+          <path data-height d="M-77.08-44.5H77.08" stroke="#fffbea" stroke-width="2.4" stroke-dasharray="5 3" fill="none"/>
+          <path data-square d="M0-35.5H9v-9" fill="none" stroke="#fffbea" stroke-width="2"/>
+          <g data-hand transform="rotate(-30)" fill="#ffb239"><use href="#dial-needle"/></g>
+          <g data-hand transform="rotate(-150)" fill="#5af1ed"><use href="#dial-needle"/></g>
+          <circle r="10" fill="url(#dial-rim)" stroke="#071729" stroke-width="2"/>
+          <circle r="5.5" fill="#133862" stroke="#ffecaf" stroke-width="1.6"/>
+          <circle cx="-1.4" cy="-1.5" r="2" fill="#9ce6ff"/>
+          <g text-anchor="middle" font-size="22" font-family="system-ui" font-weight="700">
+            <text data-angle x="36" y="41" fill="#ffd177">30°</text>
+            <text data-angle x="-36" y="41" fill="#7bfffa">150°</text>
           </g>
         </g>
       </svg>
