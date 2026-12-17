@@ -12,7 +12,32 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 assert.equal(read(sync.targetPath), sync.build(), 'generated math and line drawing remain exact');
 const lessons = [...require(path.join(course, 'lessons-a.js')), ...require(path.join(course, 'lessons-b.js'))];
 assert.equal(lessons.length, 12);
-assert.equal(lessons.reduce((n, l) => n + Object.keys(l.model.views).length, 0), 68);
+// Require the 68 original views and check each new construction separately.
+// A new view cannot take the place of a lost legacy view in the total.
+const originalViews = {
+  section: 'neutral sab sac sbc parallel triangles base',
+  'line-plane': 'neutral sideBC sideCD perpendicular projection base',
+  dihedral: 'neutral side base angle section midline',
+  'distance-plane': 'neutral axes plane foot',
+  volume: 'neutral middle base height angle volume',
+  'skew-distance': 'neutral lines base perpendicular triangle'
+};
+const constructionViews = {
+  dihedral: ['face', 'medianS', 'radii', 'medianO'],
+  'distance-plane': ['center'],
+  volume: ['median', 'baseNormal'],
+  'skew-distance': ['upright', 'connector', 'first']
+};
+let legacyCount = 0, constructionCount = 0;
+for (const lesson of lessons) {
+  const legacy = originalViews[lesson.family].split(' ');
+  const added = constructionViews[lesson.family] || [];
+  assert.deepEqual(Object.keys(lesson.model.views).sort(), legacy.concat(added).sort(), lesson.id);
+  legacyCount += legacy.length;
+  constructionCount += added.length;
+}
+assert.equal(legacyCount, 68);
+assert.equal(constructionCount, 20);
 const dom = new JSDOM('<style></style><main id="model"></main>', { url: 'https://example.test/ege-profil/atanasyan-10-11/lesson.html', runScripts: 'outside-only' });
 const w = dom.window, document = w.document, host = document.getElementById('model'), errors = [];
 w.addEventListener('error', event => errors.push(event.message));

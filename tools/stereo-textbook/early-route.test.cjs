@@ -33,7 +33,9 @@ const crypto=require('node:crypto'),migration=require('./early-route-migration.j
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 for(const [name,row]of Object.entries(migration.files)){
  const bytes=fs.readFileSync(path.join(root,name));
- assert.equal(digest(bytes),row.afterSHA256);
+ const reader=require('./reader-migration.json').files[name];
+ assert.equal(digest(bytes),reader?.after||row.afterSHA256);
+ assert.equal(digest(require('./early-route-migration.cjs').beforeReader(name,bytes)),row.afterSHA256);
  assert.equal(digest(beforeEarlyRoute(name,bytes)),row.beforeSHA256);
  const corrupt=Buffer.concat([bytes,Buffer.from('UNREVIEWED')]);
  assert.equal(beforeEarlyRoute(name,corrupt),corrupt,'No projection of unknown runtime changes');

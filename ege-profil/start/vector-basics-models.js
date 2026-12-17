@@ -16,6 +16,10 @@
   function render(container, task, context = {}) {
     const { points, visible, shown, axes } = scene(task, context);
     const doc = container.ownerDocument;
+    const sumTask = task.id.startsWith('vec-basics-parallelogram-');
+    const lengthTask = task.id.startsWith('vec-basics-length-');
+    const origin = points[shown[0].from];
+    const opposite = sumTask ? points[task.vectorDiagram.reveal.at(-1).arrows[0].to] : null;
     const id = 'basic-vector-' + (++sequence);
     function element(tag, attributes, text) {
       const node = doc.createElementNS(NS, tag);
@@ -91,18 +95,114 @@
       const inset = Math.min(length / 3, 5);
       line(shift(start), shift([end[0] - dx / length * inset, end[1] - dy / length * inset]), colors[color], color === 'result' ? 3.6 : 2.8,
         { 'marker-end': 'url(#' + id + '-' + color + ')', ...attrs });
-      if (name) {
+      if (name && sumTask && color === 'result') {
+        label([13, 25], 'сумма', colors.result, { 'font-size': 14 });
+      } else if (name) {
         const [x, y] = shift([start[0] + dx * .58, start[1] + dy * .58]);
-        label([x + dy / length * 13, y - dx / length * 13 + 4], name, colors[color],
+        // Place the two side labels outside the parallelogram.
+        const other = sumTask && toScreen(opposite);
+        const distance = other && dy * (other[0] - start[0]) - dx * (other[1] - start[1]) > 0 ? -14 : 14;
+        label([x + dy / length * distance, y - dx / length * distance + 4], name, colors[color],
           { 'text-anchor': 'middle', 'font-size': name.length > 3 ? 13 : 16 });
+      }
+    }
+    function rightAngle(at, p, q) {
+      const dir = to => {
+        const [dx, dy] = [to[0] - at[0], to[1] - at[1]], d = Math.hypot(dx, dy);
+        return [8 * dx / d, 8 * dy / d];
+      };
+      const [a,b] = dir(p), [u,v] = dir(q), [x,y] = at;
+      svg.append(element('path', {
+        d: 'M' + (x+a) + ' ' + (y+b) + 'l' + u + ' ' + v + 'l' + (-a) + ' ' + (-b),
+        'data-vector-right-angle': 'true', fill:'none', stroke:colors.guide, 'stroke-width':1.5
+      }));
+    }
+    if (lengthTask && points.K && shown.some(a => a.from === 'K')) {
+      rightAngle(toScreen(points.K), toScreen(points.A), toScreen(points.B));
+    }
+    if (sumTask) {
+      const [p,q] = shown.slice(0,2).map(a => points[a.to]);
+      if ((p[0]-origin[0])*(q[0]-origin[0]) + (p[1]-origin[1])*(q[1]-origin[1]) === 0) {
+        rightAngle(toScreen(origin), toScreen(p), toScreen(q));
       }
     }
     for (const [name, at] of visible) {
       const [x, y] = toScreen(at);
       svg.append(element('circle', { cx: x, cy: y, r: 3, fill: '#253c56', 'data-vector-point': name }));
-      label([x + 5, y - 6], name);
+      if (sumTask || lengthTask) {
+        const cx = sumTask ? (origin[0] + opposite[0]) / 2 : midX;
+        const cy = sumTask ? (origin[1] + opposite[1]) / 2 : midY;
+        const side = at[0] < cx ? -1 : 1;
+        label([x + 6 * side, at[1] < cy ? Math.min(172, y + 16) : Math.max(18, y - 6)], name, '#253c56',
+          { 'text-anchor': side < 0 ? 'end' : 'start' });
+      } else label([x + 5, y - 6], name);
     }
     container.replaceChildren(svg);
+    // A construction is a draft. Both input methods share the same radio
+    // group and leave submission, help and credit to the ordinary form.
+    const form = context.vectorForm;
+    if (!sumTask || !form || context.solved || (context.mode === 'guided' && context.step !== 2)) return;
+    const options = [...form.querySelectorAll('input[name="answer"]')];
+    const note = doc.createElement('p');
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'margin:6px 0 0;font-size:16px;line-height:1.35;color:#563595';
+    container.append(note);
+    svg.setAttribute('role', 'group');
+    const purple = '#653bb2';
+    const draft = element('g', {'pointer-events':'none', 'aria-hidden':'true'});
+    const heads = element('marker', { id:id+'-draft',viewBox:'0 0 10 10',refX:9,refY:5,
+      markerWidth:12,markerHeight:12,orient:'auto',markerUnits:'userSpaceOnUse' });
+    heads.append(element('path', {d:'M0 0L10 5L0 10Z',fill:purple}));
+    defs.append(heads);
+    svg.append(draft);
+    let first = '';
+    function draw() {
+      first = '';
+      draft.replaceChildren();
+      const pair = options.find(input => input.checked)?.value;
+      if (!pair) {
+        note.textContent = 'Укажи на рисунке начало и конец суммы или выбери вектор под рисунком.';
+        return;
+      }
+      const [x,y] = toScreen(points[pair[0]]), [u,v] = toScreen(points[pair[1]]);
+      const trim = 5 / Math.hypot(u-x,v-y);
+      draft.append(element('line', {x1:x,y1:y,x2:u-(u-x)*trim,y2:v-(v-y)*trim,stroke:purple,
+        'stroke-width':3,'marker-end':'url(#'+id+'-draft)','data-vector-draft':pair}));
+      note.textContent = 'Твоя стрелка ' + pair[0] + ' → ' + pair[1] + '. Проверь ответ или выбери две точки заново.';
+    }
+    function pick(name,x,y) {
+      if (!context.isCurrent() || !container.isConnected) return;
+      if (!first) {
+        const previous = options.find(input => input.checked);
+        if (previous) {
+          previous.checked = false;
+          previous.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        first = name;
+        draft.replaceChildren(element('circle',{cx:x,cy:y,r:7,stroke:purple,'stroke-width':2,fill:'none'}));
+        note.textContent = 'Начало — ' + name + '. Укажи конец стрелки.';
+        return;
+      }
+      const option = options.find(input => input.value === first + name);
+      if (option) option.click();
+      else {
+        draw();
+        note.textContent = 'Такой стрелки нет среди вариантов. Начни построение заново.';
+      }
+    }
+    for (const [name,at] of visible) {
+      const [x,y] = toScreen(at);
+      const hit = element('circle',{cx:x,cy:y,r:13,fill:'transparent',role:'button',tabindex:0,
+        'aria-label':'Выбрать точку '+name,cursor:'pointer'});
+      hit.addEventListener('click', () => pick(name,x,y));
+      hit.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();pick(name,x,y);}
+      });
+      svg.append(hit);
+    }
+    draw();
+    form.addEventListener('change',draw);
+    return () => form.removeEventListener('change',draw);
   }
 
   const models = root.ProfileTaskModels = root.ProfileTaskModels || {};

@@ -209,4 +209,313 @@
   });
   try{const selected=root.localStorage.getItem(PREFIX+'selection.'+task);lesson=lessons.find(l=>l.id===selected)||lesson;}catch(_){}
   load(lesson);
+  // The normal investigation stays intact. Entering this local worked example
+  // never submits or resets the exercise above, or its written solution.
+  function addWrittenExample(data) {
+    const target='oge-geometry-steps', steps=data.steps.length;
+    const items=[...data.steps,...data.practice];
+    const card=e('section',null,'ovm-written');
+    card.id=target;
+    card.hidden=true;
+    const entry=button('По шагам · '+data.title,'written-open',open);
+    shell.insertBefore(entry,intro);
+    shell.insertBefore(card,intro);
+    const key=PREFIX+'written.'+task+'.';
+    // Only idempotent completion / exposure flags. No proof text, no test score.
+    const marks=new Set(), drafts=new Map(), missteps=new Map(), correctedRepeats=new Set();
+    let index=0, unavailable=false, retry=false;
+    function seen(flag,i=index){
+      const name=i+'.'+flag;
+      if(marks.has(name))return true;
+      try{return root.localStorage.getItem(key+name)==='1';}
+      catch(_){unavailable=true;return false;}
+    }
+    function mark(flag){
+      const name=index+'.'+flag;
+      marks.add(name);
+      try{root.localStorage.setItem(key+name,'1');}catch(_){unavailable=true;}
+    }
+    function firstPending(){
+      const i=items.findIndex((_,n)=>!seen('done',n));
+      return i<0 ? items.length-1 : i;
+    }
+    function show(active){
+      card.hidden=!active;
+      for(const el of [entry,intro,label,notice,host])el.hidden=active;
+      shell.classList.toggle('ovm-writing',active);
+      if(!active){
+        card.replaceChildren();
+        // A second visit to the same fragment must work after returning.
+        // Never navigate or discard the native task's parameters.
+        if(root.location.hash==='#'+target){
+          try{root.history.replaceState(root.history.state,'',root.location.pathname+root.location.search);}
+          catch(_){/* A restricted history must still allow a local return. */}
+        }
+      }
+    }
+    function open(){
+      if(!retry)index=firstPending();
+      show(true);
+      shell.open=true;
+      paint();
+    }
+    function returnToTask(){
+      show(false);
+      shell.open=false;
+      const spot=document.querySelector({23:'.train-host .q-text',24:'#view .givens',25:'#panel-train .cond'}[task]);
+      const dest=spot?.getClientRects().length ? spot : document.querySelector('.app h1') || summary;
+      if(!dest.hasAttribute('tabindex'))dest.tabIndex=-1;
+      dest.focus({preventScroll:true});
+      dest.scrollIntoView?.({block:'start'});
+    }
+    const alias={А:'A',В:'B',С:'C',Д:'D',Е:'E',Н:'H',Р:'P'};
+    function token(s,kind){
+      const word=String(s).trim().toUpperCase().replace(/^[∠△Δ]/,'').replace(/\s+/g,'')
+        .replace(/[АВСДЕНР]/g,c=>alias[c]);
+      if(kind==='triangle')return [...word].sort().join('');
+      if(kind==='segment'||kind==='angle')return [word,[...word].reverse().join('')].sort()[0];
+      return word;
+    }
+    const matches=(value,answer,kind)=>kind ? token(value,kind)===token(answer,kind) : correct(value,answer);
+    function math(parent,source){
+      // The slash is retained only in the keyboard-entry example.
+      for(const [i,part] of source.split(/([A-ZА-Я0-9]+\/[A-ZА-Я0-9]+)/g).entries()){
+        if(!(i%2)){parent.append(document.createTextNode(part));continue;}
+        const frac=e('span',null,'ovm-frac');
+        frac.setAttribute('role','math');
+        frac.setAttribute('aria-label',part.replace('/',' делить на '));
+        for(const line of part.split('/'))frac.append(e('span',line));
+        parent.append(frac);
+      }
+      return parent;
+    }
+    const prose=(source,cls)=>math(e('p',null,cls),source);
+    function diagnose(item,value){
+      if(!value)return '';
+      return Object.entries(item.traps||{}).find(([answer])=>matches(value,answer,item.kind))?.[1]||'';
+    }
+    function highlight(graphic,item){
+      const svg=graphic.querySelector('svg');
+      if(svg.querySelector('.ovm-guide'))return;
+      const group=document.createElementNS(svg.namespaceURI,'g');
+      group.classList.add('ovm-guide');
+      // Trace only existing segments, behind point names, squares and ticks.
+      // Construction hints must not draw the requested segment prematurely.
+      for(const pair of item.focus.split(' ')){
+        const trace=document.createElementNS(svg.namespaceURI,'line');
+        [...pair].forEach((vertex,i)=>{
+          const p=svg.querySelector('[data-vertex="'+vertex+'"]').dataset;
+          trace.setAttribute('x'+(i+1),p.px);trace.setAttribute('y'+(i+1),p.py);
+        });
+        group.append(trace);
+      }
+      svg.insertBefore(group,svg.querySelector('polygon'));
+      svg.setAttribute('aria-label',svg.getAttribute('aria-label')+' Подсветка на чертеже показывает '+item.focus+'.');
+    }
+    function addAnswer(body,item,control,graphic){
+      const input=e('input'), field=e('label'), tip=e('p',null,'ovm-format');
+      field.htmlFor=input.id='ovm-written-value';
+      input.type='text';input.autocomplete='off';input.maxLength=30;
+      input.value=drafts.get(index)||'';
+      input.addEventListener('input',()=>drafts.set(index,input.value));
+      tip.id='ovm-written-format';
+      input.setAttribute('aria-describedby',tip.id);
+      math(field,item.ask);
+      body.append(field,input,tip);
+      const letters=[...graphic.querySelectorAll('text[data-vertex]')];
+      if(item.kind){
+        const pad=e('div',null,'ovm-letters');
+        tip.textContent=item.build ? 'Нажми буквы на чертеже или введи их в поле, например XY.' :
+          item.kind==='segment'?'Введи две буквы, например XY.':'Введи три буквы, например XYZ.';
+        const choose=letter=>{
+          const size=item.kind==='segment'?2:3;
+          input.value=(input.value.length>=size?'':input.value)+letter;
+          input.dispatchEvent(new Event('input'));
+        };
+        for(const letter of letters.map(el=>el.dataset.vertex).sort()){
+          pad.append(button(letter,'letter',()=>choose(letter)));
+        }
+        // Pointer hit regions are matched by ordinary keyboard buttons. No
+        // extra SVGs or focus targets are created in the closed investigation.
+        if(item.build){
+          const svg=graphic.querySelector('svg');
+          for(const name of letters){
+            const circle=document.createElementNS(svg.namespaceURI,'circle');
+            circle.setAttribute('cx',name.dataset.px);circle.setAttribute('cy',name.dataset.py);
+            circle.setAttribute('r','17');circle.setAttribute('aria-hidden','true');
+            circle.classList.add('ovm-point');
+            const update=()=>circle.classList.toggle('picked',token(input.value,'segment').includes(name.dataset.vertex));
+            input.addEventListener('input',update);update();
+            for(const el of [circle,name]){
+              el.addEventListener('click',()=>choose(name.dataset.vertex));
+              el.classList.add('ovm-pickable');
+            }
+            svg.append(circle);
+          }
+        }
+        const back=button('⌫','erase',()=>{
+          input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input'));
+        });
+        back.setAttribute('aria-label','Стереть последнюю букву');
+        const row=e('div',null,'ovm-type');
+        input.before(row);row.append(input,back);body.append(pad);
+      }else{
+        const fraction=String(item.answer).includes('/');
+        input.inputMode=fraction ? 'text':'decimal';
+        tip.textContent=fraction ? 'Запиши через косую черту, например 5/7.' : 'Только число без единиц, например 18.';
+      }
+      const feedback=e('div',null,'ovm-feedback');feedback.setAttribute('role','status');
+      const actions=e('div',null,'ovm-buttons');
+      function explain(message){
+        feedback.replaceChildren(prose(message));
+        feedback.scrollIntoView?.({block:'nearest'});
+      }
+      function rememberMistake(reason){
+        if(reason)missteps.set(index,reason);
+        else missteps.delete(index);
+      }
+      function reveal(){
+        if(control)rememberMistake(diagnose(item,input.value));
+        correctedRepeats.delete(index);
+        mark('revealed');mark('done');retry=false;paint();
+      }
+      function hint(){
+        mark('hint');
+        highlight(graphic,item);
+        if(!actions.querySelector('[data-ovm-action=written-reveal]')){
+          actions.append(button(index<steps?'Показать этот шаг':'Сверить с разбором','written-reveal',reveal));
+        }
+        explain(item.hint);
+      }
+      function submit(){
+        const raw=input.value.trim();
+        if(item.kind){
+          const chars=[...token(raw,item.kind)];
+          if(chars.length!==(item.kind==='segment'?2:3)||new Set(chars).size!==chars.length||
+            chars.some(c=>!letters.some(el=>el.dataset.vertex===c))){
+            explain(item.kind==='segment'?'Нужны две разные точки с чертежа.':'Нужны три разные точки с чертежа.');
+            return;
+          }
+        }else if(!numberParts(raw)){
+          explain('Проверь запись числа. Знаменатель дроби должен отличаться от нуля.');
+          return;
+        }
+        if(matches(raw,item.answer,item.kind)){
+          if(retry&&seen('revealed'))correctedRepeats.add(index);
+          mark('done');retry=false;paint();return;
+        }
+        drafts.set(index,raw);
+        mark('wrong');
+        input.select();
+        // During the unaided check disclose the diagnosis only after submission.
+        const reason=diagnose(item,raw);
+        if(control){
+          rememberMistake(reason);
+          explain('Ответ пока не совпадает. Ещё раз проверь свою запись.');
+        }else if(reason)explain(reason);
+        else{
+          mark('hint');highlight(graphic,item);
+          explain('Пока не совпадает. '+item.hint);
+        }
+      }
+      input.addEventListener('keydown',ev=>{
+        if(ev.key==='Enter'&&!ev.repeat&&!ev.isComposing){ev.preventDefault();submit();}
+      });
+      actions.append(button('Проверить','written-check',submit));
+      if(!control)actions.append(button('Подсказка','written-hint',hint));
+      else actions.append(button('Завершить и сверить','written-skip',reveal));
+      body.append(actions,feedback);
+    }
+    function paint(){
+      const item=items[index], practice=index>=steps, control=index===items.length-1;
+      // Frame -1 is the construction prompt. A new practice starts with
+      // the givens (frame 0), even if the preceding solution was opened.
+      const done=seen('done')&&!retry, frame=practice ? (done ? steps-1 : 0) : index-1+Number(done);
+      const variant=practice ? index-steps+1 : 0;
+      const heading=e('h2','№'+task+' · '+data.title);
+      const status=practice ? (control?'Проверка без подсказок':'Новая задача') : 'Шаг '+(index+1)+' из '+steps;
+      const caption=e('p',(retry?'Повтор · ':'')+status,'ovm-phase');
+      heading.tabIndex=-1;
+      const graphic=e('div',null,'ovm-scene'), body=e('div',null,'ovm-walk-body');
+      graphic.innerHTML=data.diagram(frame,variant);
+      const grid=e('div',null,'ovm-walk-grid');
+      grid.append(graphic,body);
+      card.replaceChildren(heading,caption,prose(item.prompt||data.problem,'ovm-stem'),grid);
+      if(done){
+        const message=correctedRepeats.has(index)?'Верно при повторе после разбора':
+          seen('revealed')?'Ответ из разбора':seen('hint')?'Получилось с подсказкой':seen('wrong')?'Исправлено':'Верно';
+        body.append(prose(message+' · '+item.answer,'ovm-result'));
+        if(control&&missteps.has(index)){
+          const previous=!seen('revealed')||correctedRepeats.has(index);
+          body.append(prose((previous?'Вернёмся к предыдущей попытке. ':'')+missteps.get(index),'ovm-feedback'));
+        }
+        body.append(prose(item.why||item.solution));
+        if(practice){
+          body.append(prose((seen('revealed')?'':'Проверено только поле ответа. ')+'Сравни обоснование в тетради с разбором.','ovm-format'));
+        }
+        if(index===steps-1){
+          const written=e('div',null,'ovm-worked');
+          written.append(e('h3','Как записать решение'),prose(data.solution),prose(data.check,'ovm-format'));
+          const alt=button(task===25?'Другой способ · построение':'Другая проверка','written-alt',()=>{
+            const visible=extra.hidden;
+            extra.hidden=!visible;alt.setAttribute('aria-expanded',String(visible));
+          });
+          const extra=e('div');extra.hidden=true;
+          if(task===25){
+            const construction=e('div',null,'ovm-scene');
+            construction.innerHTML=data.diagram(frame,variant,true);
+            extra.append(construction);
+          }
+          extra.append(prose(data.alternative));
+          alt.setAttribute('aria-expanded','false');
+          written.append(alt,extra);card.append(written);
+        }
+        if(!control){
+          const next=index===steps-1?'Решить новую задачу':practice?'Проверить себя без подсказок':'Следующий шаг';
+          card.append(button(next,'written-next',()=>{index++;retry=false;paint();}));
+        }else{
+          const next={
+            23:['oge-task24-proofs.html#oge-geometry-steps','№24 · Доказать подобие'],
+            24:['oge-task25-geometry.html#oge-geometry-steps','№25 · Найти стороны треугольника'],
+            25:['oge-written-practice.html#area-workshop','Оформить доказательство через площади']
+          }[task];
+          const link=e('a',next[1],'ovm-follow');link.href=next[0];card.append(link);
+        }
+      }else{
+        if(practice)body.append(prose('Сначала запиши решение в тетради. Здесь проверим только ответ.','ovm-format'));
+        else if(index)body.append(prose(items[index-1].why,'ovm-given'));
+        addAnswer(body,item,control,graphic);
+      }
+      const nav=e('div',null,'ovm-return');
+      if(index)nav.append(button('← Назад','written-back',()=>{index--;retry=false;paint();}));
+      if(practice)nav.append(button('К началу разбора','written-start',()=>{index=0;retry=false;paint();}));
+      if(done)nav.append(button('Решить ещё раз','written-retry',()=>{
+        drafts.delete(index);missteps.delete(index);retry=true;paint();
+      }));
+      nav.append(button('К своей задаче №'+task,'written-return',returnToTask),
+        button('К исследованиям','written-close',()=>{show(false);entry.focus();}));
+      card.append(nav);
+      if(unavailable)card.append(prose('Браузер не сохраняет шаги. До закрытия страницы можно продолжать.','ovm-format'));
+      heading.focus({preventScroll:true});
+      card.scrollIntoView?.({block:'start'});
+    }
+    // Native hint panels in 24 and 25 are replaced on every accepted step.
+    // Append only after such an action, without rebuilding the learner's form.
+    function offerExample(event){
+      if(shell.contains(event.target))return;
+      const panel=document.getElementById('courseHintPanel');
+      if(!panel||panel.hidden||panel.querySelector('[data-ovm-action=written-from-hint]'))return;
+      const shortcut=button('Учебный пример по шагам · '+data.title,'written-from-hint',open);
+      const current=panel.querySelector(':scope > button[data-board-action]');
+      if(current)current.after(shortcut);else panel.append(shortcut);
+    }
+    document.addEventListener('click',offerExample);
+    document.addEventListener('keyup',event=>{if(event.key==='Enter')offerExample(event);});
+    shell.addEventListener('toggle',()=>{if(!shell.open)show(false);});
+    function follow(){if(root.location.hash==='#'+target)open();}
+    root.addEventListener('hashchange',follow);
+    follow();
+  }
+  const written=root.OgeVideoGeometryLessons?.writtenCases?.[task];
+  if(written && !new URLSearchParams(root.location.search).has('selftest'))addWrittenExample(written);
 })(typeof window !== 'undefined' ? window : globalThis);

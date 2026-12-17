@@ -1,11 +1,13 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFileSync}=require('node:child_process'),{JSDOM}=require('jsdom');
 const {createHash}=require('node:crypto');
+const {restoreNumberInput}=require('./oge-number-input-preservation.cjs');
 const {restoreRootTeaching}=require('./oge8-root-domains-preservation.cjs');
 const {restoreRootAcceptance}=require('./oge8-root-acceptance-preservation.cjs');
 const {restoreOge7Input}=require('./oge7-number-input-preservation.cjs');
 const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction.cjs');
 const {restoreReviewedDrawing}=require('./oge-video-models-preservation.cjs');
+const independentLessons=require('./fixtures/oge-independent-lessons.json');
 const {restorePercentPartScript}=require('./oge-book-corrections.cjs');
 const {tyrePage,restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
 // Published homework support from PR459 is part of the preserved source; keep
@@ -31,7 +33,10 @@ taskSources['trainers/negative-numbers-line.html']='6dd70649627297a7a7d94a2317c9
 // earlier mathematics review: docs/reports/OGE9_EXPANDED_REVIEW_20261110.md.
 // Controls retain the baseline; the complete inline engine remains pinned.
 const reviewedSingleScripts={
-  'trainers/oge-basics/multiplication-division/division-append-zeros.html':'8836030f6c44364f98eb133ea5b94a6f1a0a226beae6a3ad1fe7405338c8dc08',
+  // Exact decimal comparison and single-attempt accounting, including board replay.
+  'trainers/linear-inequalities-stepwise.html':'a9a1fef59221e5271d1930831ecf2ca1fef27231d74ae272bae255a3c8f13efe',
+  // One shared Learn example and two solution routes. Original controls remain pinned.
+  'trainers/oge-task21-word-problems.html':'aa89d76def388d7458aa54a151068a60a38017df05286798963aed69df30a5dd',
   // Complete reviewed crossing/tangency engine at 889f5460. Existing controls stay pinned below.
   'trainers/bisector-trainer-v2.html':'b1df9ca81468eb455a60ea63d85a903493d6779abdb4b574faa2203475215f05',
   // Checked quotient rendering. All historical controls are still compared below.
@@ -128,7 +133,54 @@ for(const p of routes.pages){
   const scripts=doc=>[...doc.scripts].filter(s=>!s.src).map(s=>s.textContent.replace(/\r\n/g,'\n'));
   const taskSource=taskSources[p]?parse(execFileSync('git',['show',taskSources[p]+':'+p],{cwd:root,encoding:'utf8',maxBuffer:8e6}),p):null;
   const baseline=taskSource?taskSource.window.document:od;
-  const actualScripts=scripts(d).map(script=>restoreReviewedDrawing(p,script));
+  const engines=scripts(d);
+  if(Object.hasOwn(independentLessons,p)){
+    // Pin all three graph engines and the proof engine before inverting the
+    // exact reviewed edits. Historical controls and engines are still checked.
+    assert.deepEqual(engines.map(script=>createHash('sha256').update(script).digest('hex')),
+      independentLessons[p].scripts.map(script=>script.afterSha256),p+' reviewed lesson engines in order');
+  }
+  const actualScripts=engines.map(script=>restoreReviewedDrawing(p,script));
+  if(p==='trainers/oge-basics/multiplication-division/division-append-zeros.html'){
+    // Main 3d9c4724 changed only the quotient display. Pin the same implementation
+    // as decimal-division-natural in division-lab.test.cjs. Restore only that
+    // function for the existing complete engine and controls comparisons below.
+    const previous=scripts(baseline);
+    assert.equal(previous.length,1,p+' one historical engine');
+    assert.equal(actualScripts.length,1,p+' one live engine');
+    const display=/\nfunction builtQuotient\(\)[\s\S]*?(?=\nfunction renderDigits\()/g;
+    const old=previous[0].match(display),now=actualScripts[0].match(display);
+    assert.equal(old?.length,1,p+' one historical quotient display');
+    assert.equal(now?.length,1,p+' one live quotient display');
+    assert.equal(createHash('sha256').update(now[0]).digest('hex'),
+      'ddafc50194f1a58d24c46def4b9754cb6afd03e880ab4782f6530b31d12d78bc',
+      p+' exact reviewed decimal placement');
+    const render=new vm.Script(now[0]+'\nbuiltQuotient()');
+    for(const [quotient,boundary,commaPlaced,expected] of [
+      ['',1,false,'—'],['0',1,true,'0,'],['01',1,true,'0,1'],['0125',1,true,'0,125'],
+      ['175',1,true,'1,75'],['1234',2,true,'12,34'],['3,2',1,true,'3,2'],['12',-1,false,'12']
+    ]){
+      const state={quotient,task:{commaBefore:boundary},commaPlaced};
+      assert.equal(render.runInNewContext({state}),expected,p+' stable comma in '+expected);
+    }
+    // Verify the complete current source before reversing the exact reviewed
+    // blocks. Still compare every other byte and every control to the old page.
+    assert.equal(createHash('sha256').update(actualScripts[0]).digest('hex'),
+      '8836030f6c44364f98eb133ea5b94a6f1a0a226beae6a3ad1fe7405338c8dc08',p+' exact reviewed explicit-zero script');
+    actualScripts[0]=actualScripts[0].replace(display,()=>old[0]);
+    function section(source,first,last){
+      const start=source.indexOf('\nfunction '+first+'('),end=source.indexOf('\nfunction '+last+'(',start+1);
+      assert(start>=0&&end>start,p+' missing '+first+' or '+last);
+      return source.slice(start,end);
+    }
+    for(const [start,previousStart,end] of [
+      ['stepNumber','stepMatches','finalMatches'],
+      ['checkPhase','checkPhase','bringNext']
+    ]){
+      const current=section(actualScripts[0],start,end);
+      actualScripts[0]=actualScripts[0].replace(current,()=>section(previous[0],previousStart,end));
+    }
+  }
   if(p==='trainers/oge-basics/percentages/percent-of-number-and-whole.html'){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
     actualScripts[0]=restorePercentPartScript(actualScripts[0]);
@@ -145,7 +197,19 @@ for(const p of routes.pages){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
     actualScripts[0]=restoreOge7Input(actualScripts[0]);
   }
+  if(p==='trainers/linear-inequalities-stepwise.html'){
+    // Pin the responsive ray, then verify the complete pre-layout engine too.
+    assert.equal(actualScripts.length,1,p+' one inequalities engine');
+    assert.equal(createHash('sha256').update(actualScripts[0]).digest('hex'),
+      '89f030113eaac75374b9c98df3c5d3efc92bdcd94b07055827b2e0d0508f8ed9',p+' reviewed responsive number line');
+    const current="const root=el('line'),axis=document.createElement('div'),ray=document.createElement('div'),dot=document.createElement('div'),label=document.createElement('div');\naxis.className='axis';ray.className='ray';\nray.style.left=sign==='lt'||sign==='lte'?'20px':'50%';\nray.style.width='calc(50% - 20px)';\ndot.className='dot '+(sign==='lte'||sign==='gte'?'closed':'');dot.style.left='50%';\nlabel.className='label';label.style.left='50%';";
+    const previous="var x=250,root=el('line'),axis=document.createElement('div'),ray=document.createElement('div'),dot=document.createElement('div'),label=document.createElement('div');axis.className='axis';ray.className='ray';ray.style.left=(sign==='lt'||sign==='lte'?20:x)+'px';ray.style.width=(sign==='lt'||sign==='lte'?x-20:480-x)+'px';dot.className='dot '+(sign==='lte'||sign==='gte'?'closed':'');dot.style.left=x+'px';label.className='label';label.style.left=x+'px';";
+    assert.equal(actualScripts[0].split(current).length,2,p+' one number line layout');
+    actualScripts[0]=actualScripts[0].replace(current,()=>previous);
+  }
   if(p==='trainers/oge-task8-powers-roots.html'){
+    assert.equal(actualScripts.length,6,p+' six inline scripts');
+    actualScripts.forEach((script,i)=>{actualScripts[i]=restoreNumberInput(p,script,i)});
     const reference=actualScripts.filter(script=>script.includes('window.sqSearch=function'));
     assert.equal(reference.length,1,p+' reviewed reference script');
     actualScripts[actualScripts.indexOf(reference[0])]=restoreRootAcceptance(reference[0],'reference');
@@ -162,7 +226,12 @@ for(const p of routes.pages){
     assert.equal(actualScripts[0],scripts(baseline)[0],p+' task data and grading preserved');
     assert.equal(createHash('sha256').update(actualScripts[1]).digest('hex'),analogueReviewedApp,p+' exact reviewed practice route');
   }else if(Object.hasOwn(foundationAuditScripts,p)){
-    assert.equal(createHash('sha256').update(JSON.stringify(scripts(d))).digest('hex'),foundationAuditScripts[p],p+' exact reviewed foundation scripts');
+    const foundation=scripts(d);
+    if(p==='trainers/oge-basics/order-of-operations.html'){
+      assert.equal(foundation.length,1,p+' one inline script');
+      foundation[0]=restoreNumberInput(p,foundation[0],0);
+    }
+    assert.equal(createHash('sha256').update(JSON.stringify(foundation)).digest('hex'),foundationAuditScripts[p],p+' exact reviewed foundation scripts');
   }else{
     assert.deepEqual(actualScripts,scripts(baseline),p+' inline engines preserved');
   }

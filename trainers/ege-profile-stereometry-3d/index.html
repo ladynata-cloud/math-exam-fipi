@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Стереометрия · Задание 3 ЕГЭ — линейка тренажёров</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261215-practice">
 </head>
 <body>
 <div class="hub">
@@ -16,12 +16,17 @@
     <div class="hub-total" id="hubTotal"></div>
   </div>
 
+  <nav class="practice-links" aria-label="Занятие">
+    <a class="btn blue" id="resumeTask" href="trainer.html?id=245360">Начать с диагонали грани</a>
+    <a class="btn" id="reviewTasks" href="trainer.html?review=1" hidden></a>
+  </nav>
   <div class="cards" id="cards"></div>
 
   <div class="hub-note">
-    Как заниматься: выберите тему, введите ответ и нажмите «Проверить». Кнопка «✦ Построение»
-    дорисовывает нужные элементы на чертеже, «💡 Подсказка» подталкивает к идее решения.
-    Длины неизвестных отрезков скрыты до верного ответа. Прогресс сохраняется в вашем браузере.
+    Вращайте модель, нажимайте на рёбра или соединяйте две вершины. Неизвестные длины откроются
+    после верного ответа или просмотра решения. Подсказка и решение помогают разобраться.
+    Чтобы задача попала в число решённых, повторите её без помощи. Ранее заработанный результат сохранится.
+    Прогресс хранится в этом браузере и общий для двух версий тренажёра.
   </div>
 </div>
 
@@ -53,6 +58,28 @@
   var totalSolved = Object.values(solved).reduce(function (a, b) { return a + b; }, 0);
   document.getElementById("hubTotal").innerHTML =
     "<b>" + PROBLEMS.length + " задач</b> · " + TOPICS.length + " тем · решено: <b>" + totalSolved + "</b>";
+
+  // Считаем только задачи данного банка, без приложения и посторонних ключей.
+  function updatePractice() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem("stereo3.status")) || {}; } catch (e) {}
+    var pending = PROBLEMS.filter(function (p) {
+      return topicOf(p) !== "Развёртки" && saved[p.id] && saved[p.id].st === "fail";
+    });
+    var review = document.getElementById("reviewTasks");
+    review.hidden = !pending.length;
+    review.textContent = "Повторить без помощи · " + pending.length;
+    var last;
+    try { last = localStorage.getItem("stereo3.resume"); } catch (e) {}
+    var task = PROBLEMS.find(function (p) { return p.id === last; });
+    if (task) {
+      var link = document.getElementById("resumeTask");
+      link.textContent = "Продолжить · " + topicOf(task) + " № " + task.id;
+      link.href = "trainer.html?id=" + encodeURIComponent(task.id);
+    }
+  }
+  updatePractice();
+  window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
 
   var cards = document.getElementById("cards");
   function card(name, count, done, href, extraClass) {
@@ -86,7 +113,7 @@
   cards.appendChild(allCard);
 })();
 </script>
-<script src="js/progress-mail.js"></script>
+<script src="js/progress-mail.js?v=20261215-practice"></script>
 
 <script defer src="/assets/assistant/home-link.js?v=20261110"></script>
 </body>

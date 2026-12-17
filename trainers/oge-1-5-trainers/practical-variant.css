@@ -32,3 +32,45 @@ body.pv-exam{margin:0;background:#f5f7f4;color:#202d25;font:19px/1.75 system-ui,
 .pv-shell .pd-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.pv-shell .pd-control{min-width:0;display:grid;grid-template-columns:1fr auto;align-content:start;gap:8px;margin:8px 0}.pv-shell .pd-control>input,.pv-shell .pd-control>select{grid-column:1/-1;width:100%;min-height:48px;margin:0}.pv-shell .pd-control>output{font-weight:700;margin:0;font-variant-numeric:tabular-nums}.pv-shell .pd-action{min-height:48px;text-align:left;white-space:normal}.pv-shell .pd-action[aria-pressed=true]{background:#176747;color:white}.pv-shell .pd-picture{overflow:auto;max-width:100%;margin:20px auto;overscroll-behavior:contain}.pv-shell .pd-picture svg{display:block;width:100%;min-width:360px;height:auto;max-height:none;margin:0}.pv-shell .pd-picture.pd-picture-zoomed{max-height:390px;border:1px solid #b7d0bf}.pv-shell .pd-picture.pd-picture-zoomed svg{width:640px;max-width:none}.pv-shell .pd-reading{padding:14px 0;font-size:18px;line-height:1.8;min-height:2em}.pv-shell .pd-table{width:100%;table-layout:fixed;margin:18px 0}.pv-shell .pd-table th,.pv-shell .pd-table td{padding:6px;text-align:center}.pv-shell .pd-table button{display:block;width:100%;min-height:48px;padding:8px 2px}.pv-shell .pd-unsuitable{text-decoration:line-through;opacity:.6}.pv-shell .pd-return{margin-top:18px}.pv-shell .pm-model-step{margin:14px 0;padding:10px 0;border-bottom:1px solid #d7e3da}.pv-shell .pv-native-help{overflow-wrap:anywhere}.pv-shell .pm-table-scroll{max-width:100%;overflow:auto}
 @media(max-width:600px){.pv-shell .pd-controls{grid-template-columns:1fr}.pv-shell .pd-table th,.pv-shell .pd-table td{padding:4px}.pv-shell .pd-picture{margin:18px 0}}
 .pv-shell .pv-givens{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.pv-shell .pv-givens .g{padding:10px 14px;background:#edf4ee;border-radius:8px}.pv-shell .pv-givens .k{font-size:18px}.pv-shell .pv-givens .v{font-weight:650}
+
+/* Guide a personal attempt within the existing sheet. Never hide the shared
+   condition, the diagram, the original questions or the pupil's drafts. */
+.pv-shell .pv-start,.pv-shell .pv-next{display:inline-flex;align-items:center;justify-content:center;color:#fff;background:#176747;border-color:#176747}
+.pv-shell .pv-format,.pv-shell .pv-attempt{color:#485f53;font-size:16px;line-height:1.5;font-weight:450}
+.pv-answer-form>.pv-format{flex-basis:100%}
+.pv-shell .pv-attempt{margin-top:6px}
+.pv-shell .pv-follow{display:grid;gap:12px;justify-items:start;overflow-wrap:anywhere}
+.pv-follow:empty,.pv-shell .pv-see-data,.pv-shell .pv-reference-return[hidden],.pv-shell .pv-see-data[hidden],.pv-shell .pv-format[hidden]{display:none}
+.pv-shell .pv-question h2,.pv-shell .pv-condition,.pv-shell [data-pv-field],.pv-shell .pv-follow summary,.pv-shell .pv-controls>*{scroll-margin-top:18px}
+.pv-shell .pv-follow :is(p,label){font-size:18px;line-height:1.6;margin:8px 0}
+.pv-shell .pv-follow details{margin:0;width:100%;min-width:0;padding:0 14px;border:1px solid #c2d8c9;border-radius:10px;background:#f6faf7}
+.pv-shell .pv-follow details[open]{padding-bottom:12px}
+.pv-shell .pv-follow .pv-original{background:#fff;color:#203b2c;font-size:18px}
+.pv-shell .pv-recovery summary{color:#155b3b}
+.pv-shell .pv-micro{display:grid;min-width:0;gap:6px}
+.pv-shell .pv-micro label{display:grid;gap:10px;font-weight:600}
+.pv-shell .pv-micro button{justify-self:start;max-width:100%}
+.pv-shell .pv-micro-results{color:#155b3b}
+.pv-shell .pv-micro-status{color:#8d321e}
+.pv-shell .pv-micro-status:empty{display:none}
+.pv-shell .pv-recovery input[aria-invalid=true]{border-color:#a23928}
+.pv-shell .pv-question :is(h2,p):focus-visible,.pv-shell .pv-condition:focus-visible{outline:3px solid #377ec3;outline-offset:3px}
+@media(max-width:900px){
+ .pv-shell .pv-see-data{display:inline-flex;align-items:center;padding:6px 0;margin:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
+ .pv-shell .pv-reference-return{margin-bottom:14px}
+}
+.pv-shell .pv-example-drawing svg{display:block;width:100%;max-width:340px;min-width:0;height:auto;margin:0 auto}
+.pv-shell .pv-micro :is(.pv-micro-hint,.pv-micro-worked){border:0;background:none;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
+.pv-shell .pv-micro [hidden]{display:none}
+.pv-shell .pv-intro{margin-bottom:12px}
+@media(max-width:600px){
+ .pv-shell:has(.pv-start) h1{margin:8px 0;font-size:clamp(24px,7vw,28px);text-wrap:balance}
+ .pv-shell:has(.pv-start) .pv-nav{font-size:17px;gap:8px 14px}
+ .pv-shell:has(.pv-start) .pv-controls label{min-width:0;max-width:100%;font-size:17px}
+ .pv-shell:has(.pv-start) .pv-controls button{font-size:17px;padding:9px 12px}
+ .pv-shell .pv-intro{font-size:17px;line-height:1.5;margin:8px 0}
+ .pv-shell .pv-start{width:100%;font-size:17px;padding:10px;margin:0 0 8px}
+ .pv-shell:has(.pv-start) .pv-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+ .pv-shell .pv-condition{margin-top:16px}
+}
+.pv-shell .pv-feedback{min-width:0;overflow-wrap:anywhere}

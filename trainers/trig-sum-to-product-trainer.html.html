@@ -1347,6 +1347,21 @@
   @media (max-width: 760px) {
     .formula-tab .tab-name { display: none; }
   }
+  .modes { flex-wrap:wrap; min-width:0; max-width:100%; gap:4px }
+  .main > *, .title-block, .header-left, .panel { min-width:0 }
+  .ob-title, .panel, .onboarding-card, .title-block { overflow-wrap:anywhere }
+  @media (max-width:920px) {
+    .main { grid-template-columns:minmax(0,1fr) }
+    .mode-btn, .start-help-btn { flex:1 1 auto; min-height:42px }
+  }
+  @media (max-width:600px) {
+    .onboarding-card { padding:20px 16px }
+    .onboarding-card .ob-title { font-size:1.33rem }
+    .modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100% }
+    .mode-btn, .start-help-btn { padding:6px; white-space:normal; margin:0 }
+    .controls .btn, .option-card, .section-btn { min-width:0; white-space:normal }
+    .sb-line, .goal, .step-line, .option-card { overflow-wrap:normal; max-width:100% }
+  }
 </style>
 </head>
 <body>
@@ -1422,7 +1437,7 @@
 <div class="onboarding-overlay" id="onboarding-overlay">
   <div class="onboarding-card">
     <div class="ob-eyebrow">С чего начать?</div>
-    <div class="ob-title">Сумма синусов и косинусов&nbsp;→&nbsp;произведение</div>
+    <div class="ob-title">Сумма синусов и косинусов → произведение</div>
     <div class="ob-lead">
       Сегодня учимся превращать <em>сумму или разность</em> синусов и косинусов в произведение.
       Не надо зубрить сразу все четыре формулы — сначала поймём <em>одну</em>, а остальные будут даваться легче: замена → раскрытие → сокращение → возврат к α и β.
@@ -1482,32 +1497,30 @@ const FD = () => `<span class="frac diff-frac"><span class="num">α − β</span
 
 // ---------- ERROR HINTS ----------
 const ERR = {
-  order_pq:       'Порядок важен. У нас β = x − y, поэтому второй sin внутри — это sin(x − y). Поменяешь местами — получится −sin(x−y).',
+  order_pq:       'В разности порядок важен. Сначала подставь x + y вместо α, затем x − y вместо β. Если поменять уменьшаемое и вычитаемое местами, знак всей разности изменится.',
   sign_flip:      'Между sin α и sin β у нас знак <strong>+</strong>. После замены он сохраняется: sin α + sin β = sin(x+y) <strong>+</strong> sin(x−y).',
   sign_flip_min:  'Между функциями стоит <strong>минус</strong>, он сохраняется. После замены: sin α − sin β = sin(x+y) <strong>−</strong> sin(x−y).',
   sign_flip_cosp: 'Между cos α и cos β у нас знак <strong>+</strong>. После замены он сохраняется: cos α + cos β = cos(x+y) <strong>+</strong> cos(x−y).',
   sign_flip_cosm: 'Между функциями стоит <strong>минус</strong>, он сохраняется. После замены: cos α − cos β = cos(x+y) <strong>−</strong> cos(x−y).',
   wrong_formula:  'Это формула для другой функции. У нас раскрывается синус, а не косинус.',
   wrong_formula_c:'Это формула для другой функции. У нас раскрывается косинус, а не синус.',
-  sign_inside_p:  'У нас sin(p <strong>+</strong> q). Формула суммы: sin(x+y) = sin x cos y <strong>+</strong> cos x sin y — знак сохраняется.',
-  sign_inside_m:  'У нас sin(p <strong>−</strong> q). Формула разности: sin(x−y) = sin x cos y <strong>−</strong> cos x sin y — со знаком минус.',
-  sign_cos_p:     'У нас cos(p <strong>+</strong> q). Формула: cos(x+y) = cos x cos y <strong>−</strong> sin x sin y — со знаком минус!',
-  sign_cos_m:     'У нас cos(p <strong>−</strong> q). Формула: cos(x−y) = cos x cos y <strong>+</strong> sin x sin y — со знаком плюс.',
+  sign_inside_p:  'У нас sin(x <strong>+</strong> y). Формула суммы: sin(x+y) = sin x cos y <strong>+</strong> cos x sin y — знак сохраняется.',
+  sign_inside_m:  'У нас sin(x <strong>−</strong> y). Формула разности: sin(x−y) = sin x cos y <strong>−</strong> cos x sin y — со знаком минус.',
+  sign_cos_p:     'У нас cos(x <strong>+</strong> y). Формула: cos(x+y) = cos x cos y <strong>−</strong> sin x sin y — со знаком минус!',
+  sign_cos_m:     'У нас cos(x <strong>−</strong> y). Формула: cos(x−y) = cos x cos y <strong>+</strong> sin x sin y — со знаком плюс.',
   no_bracket:     '<strong>Перед скобкой стоит минус!</strong> Значит, знак каждого слагаемого внутри скобки меняется на противоположный. Сначала запиши со скобками, потом аккуратно раскрой.',
   bracket_err:    '<strong>Внимание со знаками!</strong> Перед скобкой стоит минус — каждое слагаемое внутри меняет знак на противоположный.',
-  order_only:     'Слагаемые те же, но порядок другой. Сейчас важно записать <em>именно в том порядке</em>, в котором мы получили после раскрытия.',
-  too_early:      'Не торопись — сначала просто запиши сумму без преобразований, потом найдём, что сократить.',
+  check_terms:    'Выпиши оба выражения по очереди. Сравни знаки двух одинаковых произведений. При разных знаках их сумма равна нулю.',
   cancel_same:    'Эти слагаемые одинаковые по знаку — они не сокращаются, а складываются.',
   cancel_miss:    'Посмотри внимательно: ищем пару одинаковых выражений с противоположными знаками — <strong>+ X</strong> и <strong>− X</strong>.',
   cancel_wrong:   'Эти слагаемые не одинаковы. Сокращаются только идентичные по виду выражения.',
-  sin_cos_swap:   'У нас именно sin <em>p</em> cos <em>q</em>: синус берётся от x, косинус — от y. Перепутать порядок легко.',
-  cos_sin_swap:   'У нас именно cos <em>p</em> sin <em>q</em>: косинус от x, синус от y.',
+  sin_cos_swap:   'У нас именно sin <em>x</em> cos <em>y</em>: синус берётся от x, косинус — от y. Перепутать порядок легко.',
+  cos_sin_swap:   'У нас именно cos <em>x</em> sin <em>y</em>: косинус от x, синус от y.',
   forgot_two:     'Два одинаковых слагаемых дают <strong>удвоение</strong>: X + X = 2X.',
   forgot_minus:   'После сокращения остался <strong>минус</strong>. Не пропусти его.',
   pq_swap_back:   'x = (α+β)/2 — это полусумма, y = (α−β)/2 — это полуразность. Проверь, что подставляешь.',
-  pq_sin_cos:     'Мы получили <strong>2 sin x cos y</strong>. Внутри sin — это <em>p</em> = (α+β)/2, внутри cos — это <em>q</em> = (α−β)/2.',
-  pq_cos_sin:     'Мы получили <strong>2 cos x sin y</strong>. Внутри cos — это <em>p</em> = (α+β)/2, внутри sin — это <em>q</em> = (α−β)/2.',
-  pq_cos_cos:     'Мы получили <strong>2 cos x cos y</strong>. Внутри обоих косинусов — разные аргументы: x и y.',
+  pq_sin_cos:     'Мы получили <strong>2 sin x cos y</strong>. Внутри sin — это <em>x</em> = (α+β)/2, внутри cos — это <em>y</em> = (α−β)/2.',
+  pq_cos_sin:     'Мы получили <strong>2 cos x sin y</strong>. Внутри cos — это <em>x</em> = (α+β)/2, внутри sin — это <em>y</em> = (α−β)/2.',
   pq_sin_sin:     'Мы получили <strong>−2 sin x sin y</strong>. Не забудь минус! Внутри синусов — x и y.'
 };
 
@@ -1534,7 +1547,7 @@ const DERIVATIONS = [
         hint: 'Заменяй α и β по отдельности. Знак между ними (плюс) сохраняется.',
         options: [
           { html: 'sin(x + y) + sin(x − y)', correct: true },
-          { html: 'sin(x − y) + sin(x + y)', err: 'order_pq' },
+          { html: 'sin(x − y) + sin(x + y)', correct: true },
           { html: 'sin(x + y) − sin(x − y)', err: 'sign_flip' }
         ],
         line: 'sin α + sin β &nbsp;=&nbsp; sin(x + y) + sin(x − y)',
@@ -1570,8 +1583,8 @@ const DERIVATIONS = [
         hint: 'Просто запиши одно за другим: первое + второе.',
         options: [
           { html: 'sin x cos y + cos x sin y + sin x cos y − cos x sin y', correct: true },
-          { html: '2 sin x cos y + 2 cos x sin y', err: 'too_early' },
-          { html: 'sin x cos y − cos x sin y + sin x cos y + cos x sin y', err: 'order_only' }
+          { html: '2 sin x cos y + 2 cos x sin y', err: 'check_terms' },
+          { html: 'sin x cos y − cos x sin y + sin x cos y + cos x sin y', correct: true }
         ],
         line: 'sin α + sin β &nbsp;=&nbsp; sin x cos y + cos x sin y + sin x cos y − cos x sin y',
         comment: 'Записали сумму. Между функциями стоял плюс, скобки не нужны.'
@@ -1659,16 +1672,16 @@ const DERIVATIONS = [
         comment: 'Формула синуса разности.'
       },
       {
-        stepName: 'Записываем со скобками',
-        prompt: 'Между функциями стоит <strong>минус</strong>. Как правильно записать вычитание?',
-        hint: 'Когда перед второй скобкой стоит минус — обязательно заключи второе выражение в скобки!',
+        stepName: 'Вычитаем второе выражение',
+        prompt: 'Выбери верную запись разности. Скобки можно оставить или раскрыть.',
+        hint: 'Вычти всё второе выражение. Знак перед каждым из его слагаемых изменится.',
         options: [
           { html: '(sin x cos y + cos x sin y) − (sin x cos y − cos x sin y)', correct: true },
           { html: 'sin x cos y + cos x sin y − sin x cos y − cos x sin y', err: 'no_bracket' },
-          { html: 'sin x cos y + cos x sin y − sin x cos y + cos x sin y', err: 'no_bracket' }
+          { html: 'sin x cos y + cos x sin y − sin x cos y + cos x sin y', correct: true }
         ],
         line: 'sin α − sin β &nbsp;=&nbsp; (sin x cos y + cos x sin y) − (sin x cos y − cos x sin y)',
-        comment: 'Внимание: вычитаем целое выражение, поэтому ставим скобки.'
+        comment: 'При вычитании всего выражения знаки обоих слагаемых во второй скобке меняются.'
       },
       {
         stepName: 'Раскрываем скобки',
@@ -1680,7 +1693,7 @@ const DERIVATIONS = [
           { html: 'sin x cos y − cos x sin y − sin x cos y + cos x sin y', err: 'bracket_err' }
         ],
         line: 'sin α − sin β &nbsp;=&nbsp; sin x cos y + cos x sin y − sin x cos y + cos x sin y',
-        comment: 'Минус перед скобкой поменял знаки: −sin x cos y стало … (минус минус = плюс) cos x sin y.'
+        comment: 'Проверь оба знака. За минусом перед скобкой +sin x cos y становится −sin x cos y, а −cos x sin y становится +cos x sin y.'
       },
       {
         stepName: 'Что сокращается?',
@@ -1734,7 +1747,7 @@ const DERIVATIONS = [
         hint: 'Знак плюс между функциями сохраняется.',
         options: [
           { html: 'cos(x + y) + cos(x − y)', correct: true },
-          { html: 'cos(x − y) + cos(x + y)', err: 'order_pq' },
+          { html: 'cos(x − y) + cos(x + y)', correct: true },
           { html: 'cos(x + y) − cos(x − y)', err: 'sign_flip_cosp' }
         ],
         line: 'cos α + cos β &nbsp;=&nbsp; cos(x + y) + cos(x − y)',
@@ -1770,8 +1783,8 @@ const DERIVATIONS = [
         hint: 'Просто запиши: первое + второе.',
         options: [
           { html: 'cos x cos y − sin x sin y + cos x cos y + sin x sin y', correct: true },
-          { html: '2 cos x cos y', err: 'too_early' },
-          { html: 'cos x cos y + sin x sin y + cos x cos y − sin x sin y', err: 'order_only' }
+          { html: '2 cos x cos y + 2 sin x sin y', err: 'check_terms' },
+          { html: 'cos x cos y + sin x sin y + cos x cos y − sin x sin y', correct: true }
         ],
         line: 'cos α + cos β &nbsp;=&nbsp; cos x cos y − sin x sin y + cos x cos y + sin x sin y',
         comment: 'Просто записали сумму.'
@@ -1803,10 +1816,10 @@ const DERIVATIONS = [
       {
         stepName: 'Возврат к α и β',
         prompt: 'Подставь обратно x и y.',
-        hint: 'Оба косинуса разные: внутри одного p, внутри другого q.',
+        hint: 'У одного косинуса аргумент — полусумма, у другого — полуразность. Множители можно переставить.',
         options: [
           { html: '2 cos' + FS() + ' cos' + FD(), correct: true },
-          { html: '2 cos' + FD() + ' cos' + FS(), err: 'pq_cos_cos' },
+          { html: '2 cos' + FD() + ' cos' + FS(), correct: true },
           { html: '2 sin' + FS() + ' sin' + FD(), err: 'cancel_wrong' }
         ],
         line: '<strong>cos α + cos β &nbsp;=&nbsp; 2 cos' + FS() + ' cos' + FD() + '</strong>',
@@ -1859,16 +1872,16 @@ const DERIVATIONS = [
         comment: 'Формула косинуса разности.'
       },
       {
-        stepName: 'Записываем со скобками',
-        prompt: 'Между функциями стоит <strong>минус</strong>. Запиши вычитание правильно.',
-        hint: 'Вычитаем целое выражение — обязательно ставим скобки.',
+        stepName: 'Вычитаем второе выражение',
+        prompt: 'Выбери верную запись разности. Скобки можно оставить или раскрыть.',
+        hint: 'Обведи второе выражение скобками. При раскрытии поменяй оба знака в них.',
         options: [
           { html: '(cos x cos y − sin x sin y) − (cos x cos y + sin x sin y)', correct: true },
           { html: 'cos x cos y − sin x sin y − cos x cos y + sin x sin y', err: 'no_bracket' },
-          { html: 'cos x cos y − sin x sin y − cos x cos y − sin x sin y', err: 'no_bracket' }
+          { html: 'cos x cos y − sin x sin y − cos x cos y − sin x sin y', correct: true }
         ],
         line: 'cos α − cos β &nbsp;=&nbsp; (cos x cos y − sin x sin y) − (cos x cos y + sin x sin y)',
-        comment: 'Очень важный момент: записываем со скобками, чтобы потом аккуратно раскрыть.'
+        comment: 'При вычитании второй скобки оба плюса превращаются в минусы.'
       },
       {
         stepName: 'Раскрываем скобки',
@@ -2118,7 +2131,7 @@ const PQ_INTRO = {
       q: 'Чему равно <strong>x + y</strong>?',
       options: ['α', 'β', 'α + β', 'α − β'],
       correct: 0,
-      hint: 'Подставь: x + y = (α + β)/2 + (α − β)/2. Дроби сокращаются — β взаимно уничтожается.'
+      hint: 'Подставь: x + y = (α + β)/2 + (α − β)/2. Сложи числители. Слагаемые +β и −β дают ноль. Раздели оставшиеся 2α на 2.'
     },
     {
       q: 'Чему равно <strong>x − y</strong>?',
@@ -2490,9 +2503,9 @@ function renderGoalPanel() {
       <div class="sub-block">
         <div class="sb-label">Замена переменных</div>
         <div class="sb-grid">
-          <div class="sb-line">p &nbsp;=&nbsp; ${FS()}</div>
+          <div class="sb-line">x &nbsp;=&nbsp; ${FS()}</div>
           <div class="sb-line">α &nbsp;=&nbsp; x + y</div>
-          <div class="sb-line">q &nbsp;=&nbsp; ${FD()}</div>
+          <div class="sb-line">y &nbsp;=&nbsp; ${FD()}</div>
           <div class="sb-line">β &nbsp;=&nbsp; x − y</div>
         </div>
       </div>
@@ -2756,7 +2769,11 @@ function renderDeriveRight() {
   } else {
     body.innerHTML = `<div class="options" id="options"></div>`;
     const opts = $('#options');
-    step.options.forEach((o, idx) => {
+    // Keep answer identities stable when an error causes a re-render.
+    const offset = (STATE.stepIdx + 2 * STATE.formulaIdx + 1) % step.options.length;
+    step.options.forEach((_, pos) => {
+      const idx = (pos + offset) % step.options.length;
+      const o = step.options[idx];
       const card = el('button', { class: 'option-card', type: 'button', 'data-idx': idx }, o.html);
       if (STATE.selectedOpt === idx) card.classList.add('selected');
       if (STATE.attemptedWrong.has(idx)) card.classList.add('wrong', 'disabled');
@@ -3007,7 +3024,18 @@ function checkStep() {
   if (hasBuilder && STATE.builderActive) {
     const cfg = BUILDERS[builderKey];
     const built = STATE.builderBuild.map(i => cfg.chips[i]);
-    const same = built.length === cfg.answer.length && built.every((b, i) => b === cfg.answer[i]);
+    // Compare signed terms. A minus belongs to the following term.
+    function signedTerms(parts) {
+      if (parts.length === 2) return [...parts].sort().join('|');
+      const terms = [];
+      for (let i = 0; i < parts.length; i += 2) {
+        const sign = i === 0 ? '+' : parts[i - 1];
+        if (!['+', '−'].includes(sign) || ['+', '−'].includes(parts[i])) return null;
+        terms.push(sign + parts[i]);
+      }
+      return terms.sort().join('|');
+    }
+    const same = built.length === cfg.answer.length && signedTerms(built) === signedTerms(cfg.answer);
     if (same) {
       STATE.stepRevealed = true;
       renderLeft();
@@ -3023,7 +3051,7 @@ function checkStep() {
         const sortedBuilt = [...built].sort();
         const sortedAns = [...cfg.answer].sort();
         if (sortedBuilt.join('|') === sortedAns.join('|')) {
-          msg = '<strong>Блоки правильные, но порядок другой.</strong> Попробуй ещё раз.';
+          msg = '<strong>Проверь знаки.</strong> Поставь знак перед тем произведением, к которому он относится.';
         } else {
           msg = '<strong>Не совсем.</strong> Обрати внимание на знаки и какие именно функции стоят.';
         }

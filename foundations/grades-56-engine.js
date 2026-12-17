@@ -6,7 +6,7 @@
   const phases = ['probe', 'worked', 'practice', 'transfer', 'done'];
   const marks = ['independent', 'supported'];
   function createRecord(lesson) {
-    return {phase: 'probe', touched: false, checked: false, assisted: false, probeCorrect: false, variant: 0, challengeVariant: lesson.transfer.findIndex(item => item.challenge === true), outcomes: lesson.transfer.map(() => null)};
+    return {phase: 'probe', touched: false, checked: false, assisted: false, probeCorrect: false, variant: 0, challengeVariant: lesson.transfer.findIndex(item => item.challenge === true), outcomes: lesson.transfer.map(() => null), reasons: lesson.transfer.map(() => null)};
   }
   function restoreRecord(data, lesson) {
     const record = createRecord(lesson);
@@ -14,6 +14,11 @@
     record.phase = data.phase;
     record.variant = Number.isInteger(data.variant) && data.variant >= 0 && data.variant < lesson.transfer.length ? data.variant : 0;
     record.outcomes = record.outcomes.map((_, index) => marks.includes(data.outcomes?.[index]) ? data.outcomes[index] : null);
+    record.reasons = record.reasons.map((_, i) => {
+      const active = record.phase === 'transfer' && i === record.variant && data.assisted === true;
+      const reason = data.reasons?.[i];
+      return (active || record.outcomes[i] === 'supported') && ['corrected','hint','both'].includes(reason) ? reason : null;
+    });
     record.checked = data.checked === true;
     record.assisted = data.assisted === true;
     record.touched = data.touched === true;
@@ -40,6 +45,14 @@
     if (record.phase === 'transfer') return lesson.transfer[record.variant];
     return null;
   }
+  function assist(record, reason) {
+    const i = record.variant, prior = record.reasons[i];
+    // Older saves have only the assisted flag. Do not invent a reason for them.
+    if (record.phase === 'transfer' && (!record.assisted || prior)) {
+      record.reasons[i] = prior && prior !== reason ? 'both' : reason;
+    }
+    record.assisted = true;
+  }
   function submit(state, lesson, raw) {
     const record = active(state), item = currentItem(record, lesson);
     if (!item || record.checked) return null;
@@ -47,13 +60,15 @@
     record.touched = true;
     const number = arithmetic.parseRational(raw);
     if (!number) {
-      record.assisted = true;
-      return {kind: 'incorrect', text: 'Проверьте запись. Можно ввести целое число, десятичную дробь или дробь через косую черту.'};
+      if (/^[+−-]?\d+\s*\/\s*[+−-]?0+$/.test(String(raw).trim())) {
+        return {kind: 'incorrect', text: 'Знаменатель не может быть нулём. Проверь число под чертой. Эта запись не считается попыткой.'};
+      }
+      return {kind: 'incorrect', text: 'Запись не распознана. Эта запись не считается попыткой. Можно ввести целое число, десятичную дробь или дробь через косую черту.'};
     }
     const equals = value => arithmetic.compareRationals(number, arithmetic.parseRational(value)) === 0;
     const correct = equals(item.answer);
     if (!correct) {
-      record.assisted = true;
+      assist(record, 'corrected');
       if (record.phase === 'probe') record.checked = true;
       const match = Object.entries(item.wrong).find(([value]) => equals(value));
       return {kind: 'incorrect', text: match ? match[1] : item.hint};
@@ -66,7 +81,8 @@
   function requestHint(state, lesson) {
     const record = active(state), item = currentItem(record, lesson);
     if (!item || record.checked) return null;
-    record.assisted = record.touched = true;
+    assist(record, 'hint');
+    record.touched = true;
     return {kind: 'hint', text: item.hint};
   }
   function enter(record, phase) {
@@ -91,7 +107,7 @@
   function nextVariant(record) {
     if (record.phase !== 'done') return null;
     const outcome = record.outcomes[record.variant], last = record.outcomes.length - 1;
-    const next = outcome === 'independent' ? record.challengeVariant : record.variant + 1;
+    const next = outcome === 'independent' && record.challengeVariant >= 0 ? record.challengeVariant : record.variant + 1;
     return next > record.variant && next <= last && !record.outcomes[next] ? next : null;
   }
   function canRetry(record) {

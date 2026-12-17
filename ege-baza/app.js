@@ -57,9 +57,20 @@
   const next=progress.recommend(s), actionLabel={resume:'Продолжить проверку',diagnostic:'К стартовой проверке',practice:'Продолжить практику',learn:'Открыть урок',checkpoint:'К итоговой проверке',repeat:'К повторной проверке',wait:'Посмотреть разбор',report:'Открыть отчёт',recovery:'Открыть модуль'}[next.kind];
   return `<details class="course-more course-recommendation"><summary>Объяснения и проверки по основам</summary><section class="today-card" data-recommendation="${next.kind}"><div class="today-icon" aria-hidden="true">↗</div><div><span class="eyebrow">Модуль ${first.number}</span><h2>${esc(next.title)}</h2><p>${esc(next.reason)}</p><div class="actions">${link(actionLabel,moduleLink(next.hash))}${link('Выбрать тему',moduleHref(first.id),'secondary')}</div></div></section>${moduleChoices('today')}</details>`;
  }
+ function firstSteps(href){
+  return href.replace('#lesson=', '?guide=steps#lesson=');
+ }
+ function canTeach(item,canResume){
+  return canResume && item.source==='path' && item.status==='unstarted' && item.href.includes('#lesson=');
+ }
+ function lessonAction(item,canResume){
+  if(canTeach(item,canResume))return link('По шагам',firstSteps(item.href),'study-steps');
+  return link(item.source==='path'&&!canResume?'Открыть задачу':item.resume?'Продолжить':item.started?'Открыть':'Начать',item.resumeHref||item.href,'secondary');
+ }
  function journeyToday(s,j){
   const next=j.recommendation;
-  return `<section class="course-start journey-start"><span class="eyebrow">Базовый ЕГЭ · 2027</span><h1>Твой следующий шаг</h1><p class="journey-next-title">${esc(next.title)}</p><p class="journey-reason">${esc(next.reason)}</p><div class="actions">${link(next.label,next.href,'journey-continue')}${next.resultsHref?link('Посмотреть доступные результаты',next.resultsHref,'secondary'):''}${link('Все задания №1–21','#map','secondary')}</div></section><div class="section-head"><h2>Подготовка по номерам ЕГЭ</h2><a href="#progress">Весь прогресс →</a></div>${examJump(examCatalog(j))}${examCards(j)}${secondaryLines(j)}<p class="journey-caption">Самостоятельное решение — новый вариант без подсказки. Продвигайся в своём темпе; к трудной теме можно вернуться.</p>${legacyPanel(s)}`;
+  const intro=next.kind==='learn'&&next.href.includes('#lesson=')&&j.lines.some(line=>line.items.some(item=>item.href===next.href&&canTeach(item,j.sources?.path?.resumeCompatible!==false)));
+  return `<section class="course-start journey-start"><span class="eyebrow">Базовый ЕГЭ · 2027</span><h1>Твой следующий шаг</h1><p class="journey-next-title">${esc(next.title)}</p><p class="journey-reason">${esc(next.reason)}</p><div class="actions">${intro?link('Разобрать по шагам',firstSteps(next.href),'study-steps')+link('Самостоятельно',next.href,'journey-continue secondary'):link(next.label,next.href,'journey-continue')}${next.resultsHref?link('Посмотреть доступные результаты',next.resultsHref,'secondary'):''}${link('Все задания №1–21','#map','secondary')}</div></section><div class="section-head"><h2>Подготовка по номерам ЕГЭ</h2><a href="#progress">Весь прогресс →</a></div>${examJump(examCatalog(j))}${examCards(j)}${secondaryLines(j)}<p class="journey-caption">Самостоятельное решение — новый вариант без подсказки. Продвигайся в своём темпе; к трудной теме можно вернуться.</p>${legacyPanel(s)}`;
  }
  function journeyLines(j){
   return `<a class="back" href="#map">← Все задания №1–21</a><h1 class="journey-line-title">Учебные линии</h1><p class="page-intro">Семь учебных линий. В каждой видны начатые темы и самостоятельные решения.</p><div class="chip-list"><a href="#today">Мой следующий шаг</a><a href="#foundation">Вспомнить основу</a><a href="#progress">Мой прогресс</a></div><div class="cards journey-lines">${j.lines.map(journeyCard).join('')}</div><details class="course-more journey-legacy"><summary>32 учебных входа: объяснения и основы</summary><div class="cards">${registry.modules.map(card).join('')}</div></details><p class="journey-caption">Для позиций 1–21 есть учебные задания. Карта не означает полного покрытия всех экзаменационных подтипов.</p>`;
@@ -73,6 +84,7 @@
   const item=(canResume&&task.items.find(item=>item.resume))||task.items.find(item=>item.independent!==true)||task.items[0];
   if(!item)return '';
   const label=!canResume||item.status==='unknown'?'Открыть задачу':item.resume?'Продолжить':task.independent===task.total?'Потренироваться ещё':'Начать подготовку';
+  if(canTeach(item,canResume))return lessonAction(item,true)+link('Самостоятельно',item.href,'exam-start secondary');
   return link(label,item.resumeHref||item.href,'exam-start');
  }
  function examCard(task,j){
@@ -131,23 +143,54 @@
 }
  function journeyMap(j){
   const tasks=examCatalog(j),total=tasks.reduce((sum,task)=>sum+task.total,0);
-  return `<section class="exam-heading"><span class="eyebrow">Математика · базовый ЕГЭ · 2027</span><h1>Все задания №1–21</h1><p class="page-intro">Выбери номер на интерактивной карте, открой карту навыков и потренируй нужное умение.</p>${examJump(tasks)}<div class="chip-list"><a class="exam-extra" href="#today">Продолжить обучение</a><a href="path/index.html#diagnostic">Диагностика</a><a href="path/index.html#exam">Пробный ЕГЭ</a><a class="exam-extra" href="#progress">Мой прогресс</a></div></section>${examVisualMarkup(tasks)}<div class="section-head"><h2>21 тип заданий</h2><p>${total} тренажёров с вариантами и помощью по шагам</p></div>${examCards(j)}<details class="course-more journey-key"><summary>Что входит в курс</summary><p>Доступны задания №1–21. Внутри каждого номера — доступные темы и варианты задач; банк продолжаем дополнять подтипами. Отметка о самостоятельном решении относится к конкретной теме, а не ко всему номеру экзамена.</p><a href="sources/index.html">Источники и структура экзамена</a></details>${secondaryLines(j)}`;
+  return `<section class="exam-heading">
+    <div class="exam-intro">
+      <div class="exam-copy">
+        <p class="exam-level">Математика · 2027 · Бесплатно</p>
+        <h1>Базовый ЕГЭ</h1>
+        <p class="exam-lead">Реши задачу про упаковки. Если трудно, открой подсказку к одному шагу и проверь себя на новом примере.</p>
+        <div class="exam-actions">
+          <a href="path/index.html#lesson=round">Решить №1</a>
+          <a href="path/index.html#diagnostic">Диагностика</a>
+        </div>
+        <div class="chip-list">
+          <a class="exam-extra" href="#today">Продолжить обучение</a>
+          <a href="path/index.html#exam">Пробный ЕГЭ</a>
+          <a class="exam-extra" href="#progress">Мой прогресс</a>
+        </div>
+      </div>
+      ${document.getElementById('base-experiment')?.innerHTML || ''}
+    </div>
+    <h2>Все задания №1–21</h2>
+    ${examJump(tasks)}
+  </section>${examVisualMarkup(tasks)}<div class="section-head"><h2>21 тип заданий</h2><p>${total} тренажёров с вариантами и помощью по шагам</p></div>${examCards(j)}<details class="course-more journey-key"><summary>Что входит в курс</summary><p>Доступны задания №1–21. Внутри каждого номера — доступные темы и варианты задач; банк продолжаем дополнять подтипами. Отметка о самостоятельном решении относится к конкретной теме, а не ко всему номеру экзамена.</p><a href="sources/index.html">Источники и структура экзамена</a></details>${secondaryLines(j)}`;
+ }
+ function percentPrimer(from,query){
+  if(globalThis.self!==globalThis.top||!/^https?:$/.test(location.protocol))return null;
+  const search=new URLSearchParams(location.search);
+  if(['board','learning','embed','embedded','room','groupLesson','practice','exam'].some(key=>search.has(key))||search.get('mode')==='exam')return null;
+  const suffix=from==='ege-foundation'?'':skillMapSuffix(query);
+  return {id:'p-percent-intro',title:'Просто проценты с нуля',
+   description:'Увидеть 1% на шоколадке, взять половину и четверть, найти несколько процентов от числа.',
+   href:'/trainers/prosto-procenty-6.html?from='+from+suffix};
  }
  function examTask(query,j){
   const tasks=examCatalog(j),task=tasks.find(task=>String(task.pos)===query.get('pos'));if(!task)return missing();
+  const primer=task.pos===15&&percentPrimer('ege15',query);
   document.title='Задание №'+task.pos+': '+task.title+' · ЕГЭ база 2027 · MathExam';
   const next=tasks.find(item=>item.pos===task.pos+1);
-  return `<section data-exam-task="${task.pos}"><a class="back" href="#map">← Все задания №1–21</a><span class="eyebrow journey-line-eyebrow">ЕГЭ база · задание №${task.pos}</span><h1 class="journey-line-title">${esc(task.title)}</h1><p class="page-intro">${esc(task.description)}</p><section class="panel journey-line-summary">${lineProgress(task)}<div class="actions">${examAction(task,j)}${task.pos===21&&globalThis.self===globalThis.top?link('Оценка плюс пример','/trainers/ege-methods.html','secondary'):''}${link('Вспомнить основу',foundationHref(task.pos,query),'secondary')}</div><p class="small muted">Начни с задачи. Объяснение, модель и пошаговая помощь открываются рядом по запросу.</p></section>${globalThis.EgeBazaSkillMap?.positionMarkup(task.pos,{journey:j,open:query.get('skills')==='1'})||''}<div class="section-head"><h2>Темы задания №${task.pos}</h2><p>Выбери нужный тренажёр</p></div>${journeyRows(task.items,j.sources?.path?.resumeCompatible!==false)}<div class="actions">${link('Все задания №1–21','#map','secondary')}${next?link('Следующий номер: №'+next.pos,next.href,'secondary'):link('Попробовать целый вариант','path/index.html#exam','secondary')}</div>${examJump(tasks,task.pos)}</section>`;
+  return `<section data-exam-task="${task.pos}"><a class="back" href="#map">← Все задания №1–21</a><span class="eyebrow journey-line-eyebrow">ЕГЭ база · задание №${task.pos}</span><h1 class="journey-line-title">${esc(task.title)}</h1><p class="page-intro">${esc(task.description)}</p><section class="panel journey-line-summary">${lineProgress(task)}<div class="actions">${examAction(task,j)}${globalThis.self===globalThis.top&&[1,3,5,6,7,11,14,15,20,21].includes(task.pos)?link('Наглядный опыт №'+task.pos,'experiments/index.html#'+task.pos,'secondary'):''}${task.pos===18&&globalThis.self===globalThis.top?link('Степени и логарифмы с нуля','/ege-baza/inequality-match/powers-logs.html','secondary'):''}${task.pos===21&&globalThis.self===globalThis.top?link('Оценка плюс пример','/trainers/ege-methods.html','secondary'):''}${primer?link(primer.title,primer.href,'secondary'):''}${link('Вспомнить основу',foundationHref(task.pos,query),'secondary')}</div><p class="small muted">Для разбора нажми «По шагам». Для самостоятельной попытки открой название темы.</p></section>${globalThis.EgeBazaSkillMap?.positionMarkup(task.pos,{journey:j,open:query.get('skills')==='1'})||''}<div class="section-head"><h2>Темы задания №${task.pos}</h2><p>Выбери нужный тренажёр</p></div>${journeyRows(task.items,j.sources?.path?.resumeCompatible!==false)}<div class="actions">${link('Все задания №1–21','#map','secondary')}${next?link('Следующий номер: №'+next.pos,next.href,'secondary'):link('Попробовать целый вариант','path/index.html#exam','secondary')}</div>${examJump(tasks,task.pos)}</section>`;
  }
  function journeyRows(items,canResume=true){
-  return `<ol class="journey-steps">${items.map((item,i)=>`<li class="journey-step" data-journey-item="${esc(item.id)}"><span class="journey-step-number" aria-hidden="true">${i+1}</span><div><a class="journey-step-title" href="${esc(item.href)}">${esc(item.title)}</a>${journeyBadge(item)}${item.result?`<span class="small journey-result">Верных ответов: ${item.result.correct} из ${item.result.total}.${item.result.assisted?' С обращением к обучению.':''}${item.result.interrupted?' Завершена досрочно.':''}</span>`:''}${item.resume?'<span class="small journey-resume">Есть незавершённая работа</span>':''}</div>${link(item.source==='path'&&!canResume?'Открыть задачу':item.resume?'Продолжить':item.started?'Открыть':'Начать',item.resumeHref||item.href,'secondary')}</li>`).join('')}</ol>`;
+  return `<ol class="journey-steps">${items.map((item,i)=>`<li class="journey-step" data-journey-item="${esc(item.id)}"><span class="journey-step-number" aria-hidden="true">${i+1}</span><div><a class="journey-step-title" href="${esc(item.href)}">${esc(item.title)}</a>${journeyBadge(item)}${item.result?`<span class="small journey-result">Верных ответов: ${item.result.correct} из ${item.result.total}.${item.result.assisted?' С обращением к обучению.':''}${item.result.interrupted?' Завершена досрочно.':''}</span>`:''}${item.resume?'<span class="small journey-resume">Есть незавершённая работа</span>':''}</div>${lessonAction(item,canResume)}</li>`).join('')}</ol>`;
  }
  function journeyLine(query,j){
   const line=j.lines.find(line=>line.id===query.get('line'));if(!line)return missing();
   const m=registry.modules.find(m=>m.id===line.id),next=line.next;
+  const intro=next?.kind==='learn'&&next.href.includes('#lesson=')&&line.items.some(item=>item.href===next.href&&canTeach(item,j.sources?.path?.resumeCompatible!==false));
   document.title=line.title+' · ЕГЭ база 2027 · MathExam';
   const groups=line.groups?.length?line.groups:[{source:'path',title:line.id==='m07'?'Проверить свои навыки':'Практика по темам',items:line.items}];
-  return `<a class="back" href="#lines">← Все учебные линии</a><span class="eyebrow journey-line-eyebrow">Линия ${m.number} · ${line.id==='m07'?'Экзаменационная практика':'Задания '+m.positions.join(', ')}</span><h1 class="journey-line-title">${esc(line.title)}</h1><p class="page-intro">${esc(m.description)}</p><section class="panel journey-line-summary">${lineProgress(line)}${legacyLineProgress(line)}${next?`<div class="actions">${link(next.label,next.href,'journey-continue')}</div><p class="small muted">${esc(next.reason)}</p>`:''}</section>${groups.map(group=>group.source==='path'||line.id==='m07'?`<section class="journey-group"><h2>${esc(group.title)}</h2>${journeyRows(group.items,j.sources?.path?.resumeCompatible!==false)}</section>`:`<details class="course-more journey-legacy" ${group.items.some(item=>item.started||item.status==='unknown')?'open':''}><summary>Уроки с объяснениями и проверкой</summary><p class="small muted">Здесь сохранены результаты учебных уроков. Они учитываются отдельно от практики по типам задач выше.</p>${journeyRows(group.items,j.sources?.path?.resumeCompatible!==false)}<div class="actions">${link('Подробный отчёт','#progress?module='+group.source,'secondary')}${link('Сохранить работу','#backup?module='+group.source,'secondary')}</div></details>`).join('')}<div class="actions">${link('Объяснения и необходимые основы',moduleHref(line.id),'secondary')}${link('Вспомнить основу','#foundation','secondary')}</div>`;
+  return `<a class="back" href="#lines">← Все учебные линии</a><span class="eyebrow journey-line-eyebrow">Линия ${m.number} · ${line.id==='m07'?'Экзаменационная практика':'Задания '+m.positions.join(', ')}</span><h1 class="journey-line-title">${esc(line.title)}</h1><p class="page-intro">${esc(m.description)}</p><section class="panel journey-line-summary">${lineProgress(line)}${legacyLineProgress(line)}${next?`<div class="actions">${intro?link('Разобрать по шагам',firstSteps(next.href),'study-steps')+link('Самостоятельно',next.href,'journey-continue secondary'):link(next.label,next.href,'journey-continue')}</div><p class="small muted">${esc(next.reason)}</p>`:''}</section>${groups.map(group=>group.source==='path'||line.id==='m07'?`<section class="journey-group"><h2>${esc(group.title)}</h2>${journeyRows(group.items,j.sources?.path?.resumeCompatible!==false)}</section>`:`<details class="course-more journey-legacy" ${group.items.some(item=>item.started||item.status==='unknown')?'open':''}><summary>Уроки с объяснениями и проверкой</summary><p class="small muted">Здесь сохранены результаты учебных уроков. Они учитываются отдельно от практики по типам задач выше.</p>${journeyRows(group.items,j.sources?.path?.resumeCompatible!==false)}<div class="actions">${link('Подробный отчёт','#progress?module='+group.source,'secondary')}${link('Сохранить работу','#backup?module='+group.source,'secondary')}</div></details>`).join('')}<div class="actions">${link('Объяснения и необходимые основы',moduleHref(line.id),'secondary')}${link('Вспомнить основу','#foundation','secondary')}</div>`;
  }
  function separateResultsLink(){
   try{
@@ -177,12 +220,15 @@
   const selected=registry.prerequisites.find(x=>x.id===query.get('skill'));
   const from=registry.modules.find(x=>x.id===query.get('from'));
   const task=j&&examCatalog(j).find(item=>String(item.pos)===query.get('pos'));
-  const relevant=task?(registry.pathFoundation?.[task.pos]||[]):[];
+  const primer=task?.pos===15?percentPrimer('ege15-foundation',query):
+   !task&&!selected&&!from?percentPrimer('ege-foundation',query):null;
+  const relevant=task?[...(primer?[primer]:[]),...(registry.pathFoundation?.[task.pos]||[])]:[];
   const ordered=selected?[selected,...registry.prerequisites.filter(x=>x!==selected)]:registry.prerequisites;
+  const resources=!task&&primer?[primer,...ordered]:ordered;
   const cards=resources=>`<div class="cards">${resources.map(r=>`<article class="card resource${r===selected?' selected':''}" data-resource="${esc(r.id)}"><span class="tag">Тренажёр</span><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p><div class="actions"><a class="btn secondary" href="${esc(r.href)}" target="_blank" rel="noopener">Открыть в новой вкладке</a></div></article>`).join('')}</div>`;
   const back=task?`<a class="back" href="${esc(task.href+skillMapSuffix(query))}">← Вернуться к заданию №${task.pos}</a>`:from?`<a class="back" href="${moduleHref(from.id)}">← Вернуться: ${esc(from.title)}</a>`:'<span class="eyebrow">Короткое ответвление от курса</span>';
   const intro=task?`Выбери, что мешает в задании №${task.pos}. После тренировки вернись к этому номеру и попробуй применить навык.`:'Выберите конкретный пробел. После тренировки вернитесь к основной теме и попробуйте применить навык.';
-  return `${back}<h1>Вспомнить основу</h1><p class="page-intro">${intro}</p><div class="helper"><p>Тренажёр откроется в новой вкладке. Ссылка назад останется здесь. Результаты тренажёров вне курса пока не прибавляются к его прогрессу. Во время самостоятельной проверки сначала заверши работу, затем обращайся к объяснениям.</p></div>${relevant.length?`<div class="section-head"><h2>Сначала для задания №${task.pos}</h2></div>${cards(relevant)}<details class="course-more"><summary>Другие базовые навыки</summary>${cards(ordered.filter(r=>!relevant.includes(r)))}</details>`:`<div class="section-head"><h2>${selected?'Начните с нужного навыка':'Что повторить'}</h2></div>${cards(ordered)}`}`;
+  return `${back}<h1>Вспомнить основу</h1><p class="page-intro">${intro}</p><div class="helper"><p>Тренажёр откроется в новой вкладке. Ссылка назад останется здесь. Результаты тренажёров вне курса пока не прибавляются к его прогрессу. Во время самостоятельной проверки сначала заверши работу, затем обращайся к объяснениям.</p></div>${relevant.length?`<div class="section-head"><h2>Сначала для задания №${task.pos}</h2></div>${cards(relevant)}<details class="course-more"><summary>Другие базовые навыки</summary>${cards(ordered.filter(r=>!relevant.includes(r)))}</details>`:`<div class="section-head"><h2>${selected?'Начните с нужного навыка':'Что повторить'}</h2></div>${cards(resources)}`}`;
  }
  function progressPage(s){
   if(['unreadable','blocked'].includes(s.status))return '<span class="eyebrow">Результаты этого браузера</span><h1>Мой прогресс</h1><p class="page-intro">Результаты сейчас недоступны. Это не означает, что вы ничего не решали. Откройте выбранный модуль, чтобы проверить сохранённую работу.</p><div class="actions">'+link('Открыть модуль',moduleLink('#report'))+link('Восстановить из копии','#backup?module='+first.id,'secondary')+'</div>';

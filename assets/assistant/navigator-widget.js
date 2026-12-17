@@ -138,7 +138,7 @@
     });
     const header = element('header', undefined, { class: 'header' });
     const title = element('div');
-    title.append(element('h2', 'Навигатор MathExam', { id: 'maxexam-public-title' }), element('p', 'Навигатор по материалам сайта', { class: 'role-label' }));
+    title.append(element('h2', 'Навигатор MathExam', { id: 'maxexam-public-title' }), element('p', 'Поиск по учебникам и тренажёрам', { class: 'role-label' }));
     const close = element('button', '×', { type: 'button', class: 'icon-button', 'aria-label': 'Закрыть помощника' });
     header.append(title, close);
     const log = element('div', undefined, {
@@ -149,12 +149,12 @@
     const label = element('label', 'Что хотите найти?', { for: 'maxexam-public-question' });
     const input = element('textarea', undefined, {
       id: 'maxexam-public-question', name: 'navigation-question', rows: '2', maxlength: '400',
-      placeholder: 'Например: 6 класс, путаюсь в дробях', autocomplete: 'off', spellcheck: 'false',
+      placeholder: 'Например, проценты в 6 классе', autocomplete: 'off', spellcheck: 'false',
       class: 'ym-disable-keys ' + privateClasses
     });
     const submit = element('button', 'Найти материал', { type: 'button', class: 'send' });
     const controls = element('div', undefined, { class: 'form-controls' });
-    controls.append(element('small', 'Достаточно темы и класса.'), submit);
+    controls.append(element('small', 'Без имени и контактов'), submit);
     const status = element('p', '', { role: 'status', class: 'status', 'aria-live': 'polite' });
     const useService = element('input', undefined, {type:'checkbox'});
     const serviceChoice = element('label', undefined, {hidden:''});
@@ -162,7 +162,11 @@
     function serviceAvailable() {
       return root.SiteDialogueClient?.enabled === true && typeof root.SiteDialogueClient.ask === 'function';
     }
-    function updateServiceChoice() { serviceChoice.hidden = !serviceAvailable(); }
+    function updateServiceChoice() {
+      serviceChoice.hidden = !serviceAvailable();
+      title.querySelector('.role-label').textContent = !serviceChoice.hidden && useService.checked
+        ? 'Поиск по сайту · сервер разрешён' : 'Поиск по сайту · в браузере';
+    }
     updateServiceChoice();
     root.addEventListener('site-dialogue-ready', updateServiceChoice);
     form.append(label, input, controls, serviceChoice, status);
@@ -195,6 +199,7 @@
           // A chosen lesson can be a route within the current document. Give
           // its workspace back to the visitor without changing the link action.
           link.addEventListener('click', () => setOpen(false));
+          if (response.curated && links.childElementCount === 0) link.dataset.topChoice = '';
           links.append(link);
         }
         if (links.childElementCount) article.append(links);
@@ -241,6 +246,7 @@
       if (showLocal) showResponse(request.local);
     }
     useService.addEventListener('change', () => {
+      updateServiceChoice();
       cancelPending(true);
       serverState = null;
     });
@@ -274,7 +280,7 @@
         }
         addMessage(response?.kind === 'privacy' ? 'Сообщение с личными данными скрыто.' : text, true);
         // The local boundary runs first, including the filter for credentials and private links.
-        if (!useService.checked || !serviceAvailable() || response.kind === 'privacy' || response.kind === 'cabinet' || /(?:https?:\/\/|пароль|password|логин|пин[- ]?код|bearer |токен|api[-_ ]?key)/i.test(text)) {
+        if (response.curated === true || !useService.checked || !serviceAvailable() || response.kind === 'privacy' || response.kind === 'cabinet' || /(?:https?:\/\/|пароль|password|логин|пин[- ]?код|bearer |токен|api[-_ ]?key)/i.test(text)) {
           serverState = null;
           reply = showResponse(response);
         } else {
@@ -296,8 +302,18 @@
             const remoteLinks = (Array.isArray(remote.links) ? remote.links : []).map(link => ({
               title:link?.label, url:safeLink(link?.url)
             })).filter(link => link.url && data.catalogue.some(row => row.url === link.url));
-            reply = showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
-            status.textContent = '';
+            // The optional server may still be on an older release. Never lose a
+            // reviewed first exercise to an empty or unrelated set of links.
+            const wanted = response.links?.[0]?.url;
+            const agrees = !wanted || response.kind === 'unknown' || remoteLinks[0]?.url === wanted;
+            if ((!remoteLinks.length && wanted) || !agrees) {
+              serverState = null;
+              reply = showResponse(response);
+              status.textContent = 'Показаны занятия из справочника сайта.';
+            } else {
+              reply = showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
+              status.textContent = '';
+            }
           } else {
             serverState = null;
             reply = showResponse(response);
@@ -321,6 +337,7 @@
       cancelPending(false);
       serverState = null;
       useService.checked = false;
+      updateServiceChoice();
       input.value = ''; log.replaceChildren(); status.textContent = '';
       greeted = false; difficultyCount = 0; referralShown = false; dialog = null; welcomeCard = null;
       if (showWelcome) greet();
@@ -414,10 +431,11 @@
     return !['learning', 'board', 'groupLesson', 'g7-board'].some(key => params.get(key) === '1');
   }
 
+  const lessonStyle = '/assets/trainer-lesson-choice.css?v=20261214-book';
   function learningOptionsStyle() {
     if (document.querySelector('[data-lesson-contact-style]')) return;
     document.head.append(element('link', undefined, {
-      rel: 'stylesheet', href: '/assets/trainer-lesson-choice.css?v=20261112-entry', 'data-lesson-contact-style': ''
+      rel: 'stylesheet', href: lessonStyle, 'data-lesson-contact-style': ''
     }));
   }
 
@@ -495,6 +513,109 @@
 
     addChoices();
     if (watch) new root.MutationObserver(addChoices).observe(scope, { childList: true, subtree: true });
+  }
+
+  // Direct links from the 75-page edition also work without a referrer.
+  // Keep supplementary examples after the actual exercise in tab order.
+  // As with the home link, isolate the public navigation from trainer styles,
+  // keyboard handlers, and the document serialized by the graph trainer.
+  function mountBookPractice(path, menu, examples) {
+    const pages = {
+      '/trainers/oge-basics/multiplication-division/quotient-estimate.html': ['d05', 11, 13],
+      '/trainers/oge-task11-graphs-trainer.html': ['d06', 38],
+      '/trainers/oge-task9-equations.html': ['d07', 34],
+      '/trainers/rounding-stepwise.html': ['d08', 13]
+    };
+    const entry = pages[path];
+    if (!entry) return false;
+    const params = new URLSearchParams(root.location.search);
+    if (['board', 'embed', 'embedded', 'learning', 'groupLesson'].some(k => /^(1|true)$/.test(params.get(k)))) return false;
+    const rounding = path === '/trainers/rounding-stepwise.html';
+    const place = rounding && document.getElementById('place');
+    if (rounding && !place) return false;
+    const bar = document.querySelector('body > nav.oge-wayfinding');
+    const exercise = document.querySelector('body > main, body > div.wrap');
+    if (!bar || bar.hidden || !exercise || !bar.attachShadow) return false;
+
+    const more = element('div', undefined, { 'data-oge-book-extras': '' });
+    more.attachShadow({ mode: 'open' }).append(
+      element('link', undefined, { rel: 'stylesheet', href: lessonStyle }), menu, examples
+    );
+    exercise.after(more);
+    // These exact URLs also serve other books. Keep those links with the
+    // supplementary material instead of interrupting the first action.
+    const otherBooks = rounding && document.querySelector('body > details.reader-routes');
+    if (otherBooks) {
+      // Only the same site's section matters. Never persist or forward a referrer.
+      if (document.referrer) {
+        try {
+          const from = new URL(document.referrer);
+          if (from.origin === root.location.origin &&
+              /^\/(?:books\/ege|ege-baza|ege-profil|ege-profile)(?:\/|$)/.test(from.pathname)) return true;
+        } catch { /* A missing origin is normal for links opened in a PDF. */ }
+      }
+      exercise.after(otherBooks);
+    }
+    const host = element('div', undefined, { 'data-oge-book-entry': '' });
+    const shadow = host.attachShadow({ mode: 'open' });
+    const nav = element('nav', undefined, { 'aria-label': 'Курс молодого ОГЭшника · Литрес' });
+    const styles = element('style', `
+      :host{display:block;color-scheme:light} :host([hidden]){display:none}
+      nav{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+          gap:0 5px;margin:6px auto;width:min(calc(100% - 24px),816px);padding:0 9px;
+          background:#eff9f6;border:1px solid #a6d6ca;border-radius:10px;color:#235454;
+          font:600 15px/1.35 system-ui,sans-serif}
+      a{display:inline-flex;align-items:center;min-height:44px;color:#075e55;text-underline-offset:3px}
+      a:focus-visible{outline:3px solid #a66a12;outline-offset:1px}
+      a.course{box-sizing:border-box;padding:6px 11px;margin:0;justify-content:center;
+        text-decoration:none;text-align:center;border-radius:8px;background:#0e6055;color:white;font-size:16px}
+      a.course:hover{text-decoration:underline}
+      @media(max-width:620px){a.course{width:100%}}
+      details[open]{width:100%;border-top:1px solid #c7dcd4}
+      summary{cursor:pointer;line-height:44px;color:#075e55}
+      summary:focus-visible{outline:3px solid #a66a12}
+      @media(max-width:365px){nav{padding-inline:5px;gap:0 3px}}
+      p{margin:0 0 8px;line-height:1.45;font:400 16px/1.45 system-ui,sans-serif}
+      @media print{:host{display:none}}
+    `);
+    shadow.append(styles, nav);
+    function render([key, ...numbers] = []) {
+      nav.replaceChildren();
+      host.hidden = !key;
+      if (!key) return;
+      const common = numbers.length > 1;
+      nav.append(element('a', 'Весь курс ОГЭ — 25 заданий', {class:'course', href:'/oge/#all-topics'}));
+      if (common) nav.append(element('a', 'Книга', {href:'/books/oge-links.html#find-topic','aria-label':'Указатель книги ОГЭ'}));
+      else nav.append(element('a', 'Книга · с. ' + numbers[0], {
+        href: '/books/oge-links.html?edition=75&p=' + numbers[0] + '#find-topic',
+        'aria-label': 'Все темы со страницы ' + numbers[0] + ' книги ОГЭ'
+      }));
+      for (const p of numbers) {
+        nav.append(element('a', common ? 'с. ' + p : '3 задачи', {
+          href: '/books/oge-practice/?edition=75&t=' + key + '&p=' + p,
+          'aria-label': '3 задачи по теме со страницы ' + p + ' книги ОГЭ'
+        }));
+      }
+      const guide = {
+        d05:['Деление · №6','Вводи ответ на текущий шаг. Например, 47 до десятков округляется до 50. Когда спросят цифру частного, введи одну цифру. Для проверки умножь её на исходный делитель. Если трудно, открой «Нужна помощь?».'],
+        d06:['Графики · №11','Нажми на рисунок, чтобы увеличить его. Под каждой формулой выбери номер графика. Номера не повторяются. Если трудно, открой «Хочешь подсказку?».'],
+        d07:['Уравнения · №9','Впиши одно число, например -2 или 1,5. При двух корнях перечитай, какой из них просят. Открой «Хочешь подсказку?», чтобы решить уравнение по шагам.']
+      };
+      const [topic, instruction] = guide[key] || ['Округление · №1–5','Нажми на разряд округления и на цифру справа от него. Реши, меняется ли разряд. Введи целое число, например 350 при округлении 347 до десятков. Если трудно, открой «Хочешь подсказку?».'];
+      const help = element('details');
+      help.append(element('summary', 'Как решать'), element('p', topic + '. ' + instruction));
+      if (common) {
+        help.append(element('p','Три задачи по книге открываются по ссылкам «с. 11» и «с. 13».'));
+      }
+      nav.append(help);
+    }
+    if (rounding) {
+      const routes = new Map([['1', ['d09', 11]], ['2', ['d10', 11]]]);
+      render(params.has('place') ? routes.get(params.get('place')) : entry);
+      place.addEventListener('change', () => render(routes.get(place.value)));
+    } else render(entry);
+    bar.after(host);
+    return true;
   }
 
   function mountTrainerEntrances() {
@@ -650,6 +771,7 @@
       }
       previousAnchor = anchor;
       examplesNode = exampleGroup();
+      if (mountBookPractice(path, menu, examplesNode)) return;
       anchor.insertAdjacentElement(position, menu);
       menu.after(examplesNode);
     }
@@ -660,10 +782,104 @@
     if (match) root.addEventListener('hashchange', addLinks);
   }
 
+  // The same printed URL serves ordinary atlas visitors. Offer an optional
+  // worked problem on that page, without redirecting or changing the lesson.
+  function bookGeometry() {
+    const tasks = {
+      '/geometry-course/atlas/inscribed.html':16,
+      '/geometry-course/trainers/ch2-p1-t3-proof-sas.html':24,
+      '/geometry-course/atlas/chords-tangent.html':25
+    };
+    const number = tasks[root.location.pathname];
+    if (!number || !standaloneTrainer() || document.getElementById('oge-book-geometry')) return;
+    const params = new URLSearchParams(root.location.search);
+    if (['embed','embedded','board','learning','g7-board','groupLesson'].some(k => params.has(k))) return;
+    document.head.append(
+      element('link', undefined, {rel:'stylesheet',href:'/assets/oge-book-geometry.css?v=20261214'}),
+      element('script', undefined, {id:'oge-book-geometry',src:'/assets/oge-book-geometry.js?v=20261214','data-task':number})
+    );
+  }
+  // Page selection belongs here so that private, framed and book views never
+  // acquire a second public search box, a different layout or a new dependency.
+  function enhanceSchoolPages() {
+    // Only the school's own catalogue may run the search UI inside the picker.
+    // The assistant, lesson controls and standalone return stay top-level only.
+    let shelf = false;
+    try {
+      shelf = root.top === root.parent && root.parent !== root && root.frameElement?.dataset.mxShelf === 'catalog' &&
+        root.parent.location.origin === location.origin && root.parent.location.hash === '#otkryt-1' &&
+        root.location.pathname === '/trainers/' && !root.location.search;
+    } catch (_) { return; }
+    if ((!shelf && !standaloneTrainer()) || !permittedPath(root.location.pathname)) return;
+    const params = new URLSearchParams(root.location.search);
+    if (['embed','embedded','board','print','preview','offline','room','teacher','learning','groupLesson','g7-board','exam'].some(key => params.has(key))) return;
+    const path = root.location.pathname.replace(/\/index\.html$/, '/');
+    // Only the web versions of the courses share topic links. Keep boards,
+    // account work, downloads and other subjects independent of the guide.
+    if (!shelf && !document.getElementById('sg-paths') &&
+        (/^\/stereo-course\/(?:(?:literacy|textbook|sections|pogorelov-10-11|merzlyak-1[01]-(?:base|advanced))\/)?$/.test(path) ||
+         /^\/trainers\/college-stereometry\//.test(path) ||
+         (path === '/trainers/discovery-workshop.html' && params.get('topic') === 'section') ||
+         ['/ege-profil/space-methods/', '/ege-profil/atanasyan-10-11/lesson.html',
+          '/ege-profil/trainers/stereo-t14.html', '/ege-profil/trainers/stereo/', '/ege-profil/trainers/stereo/trainer.html',
+          '/ege-profil/start/', '/ege-profil/part-two/', '/ege-baza/path/', '/ege-baza/labs/'].includes(path))) {
+      const maps = element('script', undefined, {id:'sg-paths', src:'/stereo-course/guide/paths.js?v=20261216'});
+      maps.addEventListener('load', () => document.head.append(
+        element('script', undefined, {src:'/stereo-course/guide/bridge.js?v=20261216'})
+      ), {once:true});
+      document.head.append(maps);
+    }
+    const selectedGrade = path === '/geometry-merzlyak/' && /^\?grade=[789]$/.test(root.location.search);
+    const textbook = path === '/geometry-course/textbook/';
+    const planes = /^\/geometry-(?:course|merzlyak|pogorelov)\/(?:atlas\/(?:triangle-(?:signs|sas)|merzlyak-base-7-(?:8|11)|pogorelov-base-7-(?:20|27)|similarity(?:-signs|-method)?|trapezoid|inscribed|area-triangle|merzlyak-base-8-(?:8|9|12|13|14|22|23)|pogorelov-base-(?:8-59|9-(?:103|106|107|126|130)))\.html)?$/.test(path)
+      || ['/oge/','/topics/oge-geometriya/','/ege-baza/','/ege-profil/'].includes(path);
+    if ((planes || textbook) && !shelf && (!root.location.search || selectedGrade) && !root.MathExamBookEdition &&
+        !document.getElementById('mx-planimetry-script')) {
+      document.head.append(element('script', undefined, {
+        id:'mx-planimetry-script',
+        src:'/assets/assistant/planimetry' + (textbook ? '-textbook' : '') + '.js?v=20261215r'
+      }));
+    }
+    const hub = new Map([
+      ['/', 'home'], ['/trainers/', 'catalog'], ['/courses/', 'courses'],
+      ['/foundations/', 'basics'], ['/topics/procenty/', 'percent'],
+      ['/topics/', 'topics'], ['/pedagogam/', 'teacher'], ['/vpr/', 'vpr']
+    ]).get(path);
+    const common = document.querySelector('.site-header .site-nav') &&
+      document.querySelector('link[href^="/assets/site.css"]') &&
+      !document.body.classList.contains('arz-method') &&
+      !/^\/(?:trainers|book|b|learning)\//.test(path);
+    const publicGrade = root.MathExamPublicAssistantData?.publicGradeRoute?.(root.location.pathname,root.location.search);
+    if (!shelf && (selectedGrade || publicGrade || /^(?:|\?start=(?:part|strips))$/.test(root.location.search)) &&
+        (hub || planes || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&
+        !document.getElementById('mx-school-return-script')) {
+      document.head.append(element('script', undefined, {
+        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215r'
+      }));
+    }
+    if (!hub && !common) return;
+    if (shelf) document.body.dataset.mxShelf = 'catalog';
+    if (document.getElementById('mx-school-style')) return;
+    document.body.dataset.mxSchool = hub || 'common';
+    document.head.append(element('link', undefined, {
+      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215d'
+    }));
+    if (hub === 'teacher' && !root.location.search && !document.getElementById('mx-lesson-desk')) {
+      document.head.append(element('script', undefined, {
+        id: 'mx-lesson-desk', src: '/pedagogam/lesson-desk.js?v=20261215'
+      }));
+    }
+    if (!hub || !root.MathExamPublicAssistantData) return;
+    document.head.append(element('script', undefined, {
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261216a'
+    }));
+  }
   function start() {
     mount();
     mountLessonChoices();
     mountTrainerEntrances();
+    bookGeometry();
+    enhanceSchoolPages();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
@@ -689,3 +905,265 @@
  };
  if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',load,{once:true});else load();
 })(window);
+
+/* Current lessons only. Public navigation stays outside the immutable book export. */
+(function () {
+  'use strict';
+  if (window.self !== window.top || !/^https?:$/.test(location.protocol)) return;
+  const nav = document.querySelector('nav.oge-wayfinding');
+  if (!nav || nav.hidden) return;
+  // Support for the live exercise after a learner leaves the edition index.
+  // Keep the edition and the original navigation functional without this enhancement.
+  function bookRoute() {
+    if (!location.pathname || !/^https?:$/.test(location.protocol)) return;
+    // Two variant selectors replace the query with ?v=... while parsing.
+    // Check the incoming URL too, so board/learning mode can never disappear.
+    const landing = performance.getEntriesByType?.('navigation')[0];
+    const incoming = landing?.name && new URL(landing.name);
+    const params = new URLSearchParams(location.search);
+    if (['board','learning','embed','embedded','groupLesson','g7-board','room','teacher','exam'].some(k => params.has(k) || incoming?.searchParams.has(k))) return;
+    const pagePath = location.pathname.replace(/\/index\.html$/, '/');
+    const lessons = {
+      "/oge/geometry/task-15-external-angle.html": ["02", "15", [49], "Отметь два внутренних угла, не смежных с внешним. Сравни их сумму с внешним углом."],
+      "/trainers/oge-1-5-trainers/percent-table-trainer.html": ["03", "1–5", [12], "Определи, какое число принято за 100 %. Заполни таблицу, начиная с известной пары."],
+      "/trainers/oge-1-5-trainers/practice-1-5-apartments.html": ["04", "1–5", [25], "Сначала найди в условии длину стороны клетки. Для площади понадобится квадрат этой длины."],
+      "/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": ["05", "1–5", [13, 14], "Выбери сюжет, прочитай общее условие и попробуй одно задание без помощи."],
+      "/trainers/oge-1-5-trainers/practice-1-5-land-plots.html": ["06", "1–5", [23], "Найди масштаб на плане. Периметр нужен для ограды, площадь — для покрытия участка."],
+      "/trainers/oge-1-5-trainers/practice-1-5-map.html": ["07", "1–5", [14], "Выбери знакомый сюжет. Если не знаешь, с чего начать, открой диагностику №1–5."],
+      "/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": ["08", "1–5", [28], "Разрежь лист пополам. Число листов удваивается, площадь каждого уменьшается вдвое."],
+      "/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": ["09", "1–5", [17], "Посчитай отдельно клетки по горизонтали и вертикали. Сравни путь по дорогам и путь по прямой."],
+      "/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html": ["10", "1–5", [19], "Подпиши длину и скорость для каждого участка. Сначала найди время по каждому отрезку пути."],
+      "/trainers/oge-1-5-trainers/practice-1-5-stoves.html": ["11", "1–5", [22], "Сверь единицы длины. Чтобы подобрать печь, умножь площадь пола на высоту парной."],
+      "/trainers/oge-1-5-trainers/practice-1-5-tariffs.html": ["12", "1–5", [26], "Выпиши, что входит в тариф. Посчитай, на сколько минут или гигабайтов превышен пакет."],
+      "/trainers/oge-1-5-trainers/practice-1-5-tires.html": ["13", "1–5", [20], "Найди ширину шины и высоту профиля в процентах. Переведи дюймы в миллиметры, если нужен диаметр."],
+      "/trainers/oge-basics/": ["14", "6", [9], "Открой один навык. Если путаешь знаки, начни со сложения и вычитания на прямой."],
+      "/trainers/oge-basics/decimal-add-subtract.html": ["15", "6", [9], "Запиши запятую под запятой. Допиши нули справа, чтобы уравнять число знаков после запятой."],
+      "/trainers/oge-basics/fraction-common-denominator.html": ["16", "6", [11], "Найди НОК знаменателей. Определи, во сколько раз нужно увеличить каждый знаменатель и числитель."],
+      "/trainers/oge-basics/fraction-meaning.html": ["17", "6", [11, 13], "Посчитай равные части целого, затем выделенные части. Проверь, можно ли сократить дробь."],
+      "/trainers/oge-basics/multiplication-division.html": ["18", "6", [10], "Если пропущен множитель, раздели произведение на известный множитель."],
+      "/trainers/oge-basics/multiplication-division/": ["19", "6", [10, 13], "Выбери деление на одну цифру. После каждого вычитания остаток должен стать меньше делителя."],
+      "/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html": ["20", "6", [10], "Начни с единиц. Десятки из полученного произведения прибавь в следующем разряде."],
+      "/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html": ["21", "6", [10], "Умножь сначала на единицы, затем на десятки. Второе произведение запиши со сдвигом на разряд."],
+      "/trainers/oge-basics/multiplication-division/decimal-division-natural.html": ["22", "6", [10], "Дели по разрядам. Перед тем как снести цифру десятых, поставь запятую в частном."],
+      "/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": ["23", "6", [10], "Сделай делитель целым. Передвинь запятую в делимом на столько же знаков вправо."],
+      "/trainers/oge-basics/multiplication-division/division-append-zeros.html": ["24", "6", [10], "Если остался остаток, поставь запятую в частном и допиши ноль справа к остатку."],
+      "/trainers/oge-basics/multiplication-division/division-with-remainder.html": ["25", "6", [10], "Найди наибольшее кратное делителя, которое не больше делимого. Вычти его из делимого."],
+      "/trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": ["26", "6", [10], "Выбери первый незнакомый шаг деления. Проверь пробную цифру умножением."],
+      "/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html": ["27", "6", [10], "Начни без помощи. После деления умножь частное на делитель и сравни с исходным числом."],
+      "/trainers/oge-basics/multiplication-division/long-division-one-digit.html": ["28", "6", [10], "Возьми слева столько цифр, чтобы полученное число было не меньше делителя."],
+      "/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html": ["29", "6", [10], "На линейке кратных найди последнее число, не превосходящее неполное делимое."],
+      "/trainers/oge-basics/multiplication-division/long-division-two-digit.html": ["30", "6", [10], "Округли делитель для прикидки, затем проверь пробную цифру умножением на исходный делитель."],
+      "/trainers/oge-basics/multiplication-division/long-division-with-remainder.html": ["31", "6", [10], "В конце прибавь остаток к произведению частного и делителя. Должно получиться делимое."],
+      "/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html": ["32", "6", [10], "Если после сноса очередной цифры число меньше делителя, запиши 0 в соответствующем разряде частного."],
+      "/trainers/oge-basics/multiplication-division/multiplication-ladder.html": ["33", "6", [10], "Возьми известную строку таблицы. Чтобы перейти к следующей, прибавь ещё одну такую же группу."],
+      "/trainers/oge-basics/multiplication-division/multiplication-meaning.html": ["34", "6", [10], "Посчитай группы и число предметов в каждой. Покажи на рисунке, что повторяется."],
+      "/trainers/oge-basics/multiplication-division/multiplication-mixed.html": ["35", "6", [10], "Вспомни ближайшее известное произведение. Проверь неизвестный множитель делением."],
+      "/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html": ["36", "6", [10], "Найди строку первого множителя и столбец второго. Прочитай число на пересечении."],
+      "/trainers/oge-basics/multiplication-division/multiplication-tricks.html": ["37", "6", [10], "Разложи неудобное число на сумму или разность. Умножь каждую часть отдельно."],
+      "/trainers/oge-basics/multiplication-division/tabular-division.html": ["38", "6", [10], "Подбери множитель. Если делишь на 6, спроси себя, на что умножить 6, чтобы получить делимое."],
+      "/trainers/oge-basics/negative-add-subtract.html": ["39", "6", [11], "Замени вычитание прибавлением противоположного числа. Проверь знак по числовой прямой."],
+      "/trainers/oge-basics/negative-number-line.html": ["40", "7", [11, 13, 31], "Отметь ноль. Слева числа меньше, справа больше. Модуль показывает расстояние до нуля."],
+      "/trainers/oge-basics/order-of-operations.html": ["41", "6", [9, 13], "Сначала посмотри на скобки. На каждом уровне умножение и деление выполняй слева направо."],
+      "/trainers/oge-basics/percentages/": ["42", "1–5", [12], "Определи целое, часть и процент. Выбери навык по тому, какая величина неизвестна."],
+      "/trainers/oge-basics/percentages/percent-change.html": ["43", "1–5", [12], "Сравни новую величину с исходной. Изменение в процентах считай от исходного значения."],
+      "/trainers/oge-basics/percentages/percent-choose-question.html": ["44", "1–5", [12, 13], "Подчеркни вопрос. Если ищешь целое, поставь рядом с ним 100 %."],
+      "/trainers/oge-basics/percentages/percent-final-checkpoint.html": ["45", "1–5", [12], "Реши без подсказки. Проверь, правильно ли выбрана величина, которая составляет 100 %."],
+      "/trainers/oge-basics/percentages/percent-meaning.html": ["46", "1–5", [12], "Чтобы получить 1 %, раздели всё количество на 100."],
+      "/trainers/oge-basics/percentages/percent-of-number-and-whole.html": ["47", "1–5", [12], "Подпиши целое и часть. Составь две пары из величин и соответствующих им процентов."],
+      "/trainers/oge-basics/percentages/proportion.html": ["48", "1–5", [12], "Поставь неизвестное слева. Проверь пропорцию равенством произведений крайних и средних членов."],
+      "/trainers/oge-basics/rounding.html": ["49", "1–5", [11, 13], "Если нужны целые упаковки, проверь, хватит ли меньшего целого количества."],
+      "/trainers/oge-basics/units-area.html": ["50", "1–5", [11], "Нарисуй квадрат. Если сторона выражена в 100 раз большим числом, для площади множитель равен 100²."],
+      "/trainers/oge-basics/units-length-time.html": ["51", "1–5", [11], "Укажи, в каких единицах нужен ответ. Переведи каждую часть в эти единицы и только потом складывай."],
+      "/trainers/oge-task10-probability.html": ["53", "10", [36], "Назови нужное событие. Для равновозможных исходов раздели число подходящих на общее число исходов."],
+      "/trainers/oge-task12-formulas-trainer.html": ["55", "12", [39], "Обведи в формуле неизвестную величину. Подставь известные числа вместе со знаками."],
+      "/trainers/oge13-inequalities-series.html": ["56", "13", [44], "Отметь границы на прямой и проверь знак на каждом промежутке. Учти строгий или нестрогий знак."],
+      "/trainers/oge-task14-progressions.html": ["57", "14", [48], "Посчитай число переходов от первого члена к нужному. До седьмого члена шесть переходов."],
+      "/trainers/oge-task17-quadrilaterals.html": ["59", "17", [52], "Отметь на рисунке известные длины и углы. Реши, какое свойство связывает их с искомой величиной."],
+      "/trainers/oge-task18-grid.html": ["60", "18", [54], "Определи цену клетки. Для площади ищи основание и перпендикулярную к нему высоту."],
+      "/trainers/oge-task20-equations.html": ["61", "20", [57], "Запиши ограничения в тетради. Сохрани все допустимые корни или промежутки и проверь границы."],
+      "/trainers/oge-task21-word-problems.html": ["62", "21", [59], "Подпиши, что означает неизвестное и в каких единицах оно измеряется. Вырази остальные величины через него."],
+      "/trainers/oge-task22-functions-graphs.html": ["63", "22", [60], "Выпиши область определения. На рисунке отметь исключённые точки, границы частей и точки касания."],
+      "/trainers/oge-task23-geometry-calculations.html": ["64", "23", [62], "Перенеси данные на чертёж. Назови теорему, которая свяжет искомый отрезок с известными."],
+      "/trainers/oge-task6-fractions.html": ["67", "6", [30], "Определи первое действие. Для сложения дробей нужен общий знаменатель, для умножения можно сразу сокращать."],
+      "/trainers/oge-task8-powers-roots.html": ["69", "8", [33], "Проверь, что находится под корнем. Квадратный корень из квадрата числа равен его модулю."],
+      "/trainers/task19-trainer.html": ["71", "19", [55], "Проверь каждое утверждение. Для опровержения достаточно одного подходящего контрпримера."],
+      "/trainers/oge-task7-number-line.html": ["40", "7", [31], "Найди соседние целые числа, квадраты которых окружают подкоренное число. Сравни положение точек на прямой."],
+      "/trainers/oge-task15-triangles.html": ["02", "15", [49], "Подпиши углы и равные стороны. Для внешнего угла возьми два внутренних, не смежных с ним."],
+      "/trainers/oge-task16-circle.html": ["d02", "16", [51], "Проверь, где находится вершина угла. Для вписанного угла отметь дугу, не содержащую вершину."],
+      "/trainers/oge-task24-proofs.html": ["d03", "24", [63], "Выпиши, что дано и что нужно доказать. Укажи основания для каждого равенства. Запиши доказательство в тетради."],
+      "/trainers/oge-task25-geometry.html": ["d01", "25", [65], "Сделай чертёж и выпиши цель. Перед вычислением обоснуй, какие треугольники или отрезки можно связать."]
+    };
+    const lesson = lessons[pagePath];
+    if (!lesson || !nav.attachShadow || document.querySelector('[data-oge-reader-path]')) return;
+    const [key, number, pages, move] = lesson;
+    const host = document.createElement('div');
+    host.setAttribute('data-oge-reader-path', key);
+    const shadow = host.attachShadow({mode:'open'});
+    const styles = document.createElement('style');
+    styles.textContent = `
+      :host{display:block;color-scheme:light;width:100%;max-width:100%;flex:0 0 auto}
+      *{box-sizing:border-box}
+      nav{background:#f2f9f5;border:1px solid #c5ded1;border-radius:11px;
+        width:min(100% - 20px,920px);margin:5px auto 8px;display:grid;align-items:center;
+        grid-template-columns:minmax(0,1fr) minmax(0,auto);padding:3px;gap:0 8px;
+        font:16px/1.35 system-ui,sans-serif;text-align:left;color:#153e31}
+      a,button{font:inherit;min-height:44px;display:flex;align-items:center;justify-content:center;
+        max-width:100%;font-weight:650;text-align:center;text-decoration:underline;text-underline-offset:3px;
+        padding:4px 9px;color:#18563e;border:0;border-radius:8px;cursor:pointer;background:none}
+      a.full{background:#145e48;color:white;text-decoration:none}
+      button{gap:6px;justify-self:start;font-weight:600;text-decoration:none}
+      button:after{content:'+';font-size:22px;line-height:1}
+      button[aria-expanded=true]:after{content:'−'}
+      a:hover,button:hover{text-decoration:underline}
+      :focus-visible{outline:3px solid #995711;outline-offset:2px}
+      section{grid-column:1/-1;padding:8px;border-top:1px solid #c5ded1;margin-top:3px}
+      p{margin:0 0 8px;line-height:1.46}
+      div{display:flex;flex-wrap:wrap;gap:4px}
+      .lesson{color:#104330;background:#dcefe5}
+      @media(max-width:465px){
+        nav{grid-template-columns:39fr 61fr;gap:0 3px}
+        a,button{font-size:15px;padding:3px 5px}
+        button{justify-self:stretch;gap:3px}
+        div a{flex:1 0 100%}
+      }
+      @media print{:host{display:none}}
+    `;
+    function link(href, label, style) {
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = label;
+      if (style) a.className = style;
+      return a;
+    }
+    const strip = document.createElement('nav');
+    strip.setAttribute('aria-label','Книга и курс ОГЭ');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.textContent = 'Книга · №' + number;
+    toggle.setAttribute('aria-expanded','false');
+    toggle.setAttribute('aria-controls','reader');
+    const panel = document.createElement('section');
+    panel.id = 'reader';
+    panel.hidden = true;
+    const first = document.createElement('p');
+    first.textContent = move;
+    const practice = document.createElement('p');
+    practice.textContent = 'В трёх задачах по книге вводи одно число без единиц, например 2,5. Если трудно, нажми «Подсказка». После проверки открой следующую задачу.';
+    const actions = document.createElement('div');
+    for (const p of pages) {
+      const topic = key === '40' ? (p === 31 ? 'Корни' : 'Числа на прямой') : '3 задачи';
+      actions.append(link('/books/oge-practice/?edition=75&t=' + key + '&p=' + p,topic + ' · с. ' + p,'lesson'));
+      actions.append(link('/books/oge-links.html?edition=75&p=' + p + '#find-topic','Указатель · с. ' + p));
+    }
+    // Lines 1–5 are a single shared story, not five fixed task types.
+    const start = number === '1–5' ? '/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html'
+      : '/oge/skills/?topic=' + (number === '6' && key !== '67' ? 'base' : 'n' + number);
+    if (pagePath !== start) actions.append(link(start,number === '1–5' ? 'Диагностика №1–5' :
+      number === '6' && key !== '67' ? 'Проверить основы вычислений' : 'Короткая практика №' + number));
+    panel.append(first, practice, actions);
+    strip.append(toggle,link('/oge/#all-topics','Весь курс ОГЭ — 25 заданий','full'),panel);
+    function expand(open) {
+      toggle.setAttribute('aria-expanded',String(open));
+      panel.hidden = !open;
+    }
+    toggle.addEventListener('click',() => expand(panel.hidden));
+    strip.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        event.stopPropagation();
+        expand(false);
+        toggle.focus();
+      }
+    });
+    shadow.append(styles,strip);
+    nav.after(host);
+    // An older menu can be added after the return bar during page load.
+    // Keep the order of all existing controls, including the reviewed examples.
+    function arrange() {
+      if (nav.nextElementSibling !== host && !host.matches(':focus-within')) nav.after(host);
+    }
+    // Several older pages focus the answer before the problem can be read.
+    // Do not change a deep link, a restored scroll position or an active visit.
+    const isNew = landing?.type === 'navigate' && !location.hash && !incoming.hash;
+    const affected = ['03','06','10','12','23','60','64','d02'].includes(key);
+    const stop = new AbortController();
+    if (isNew && affected) {
+      for (const name of ['pointerdown','keydown','touchstart','wheel','input']) {
+        window.addEventListener(name, () => stop.abort(), {capture:true,once:true,passive:true,signal:stop.signal});
+      }
+    }
+    function prepareLanding() {
+      arrange();
+      if (!isNew || !affected || stop.signal.aborted) return;
+      // A hidden legacy field can relinquish focus while the personal sheet
+      // is mounting. The first viewport still belongs to the new condition.
+      function showQuestion() {
+        if (stop.signal.aborted || location.hash || navigator.userActivation?.hasBeenActive) return;
+        const field = document.activeElement;
+        const empty = field?.matches('input,textarea') && !field.value;
+        if ((!empty && field !== document.body) || host.getBoundingClientRect().top >= -1) return;
+        if (empty) field.blur();
+        window.scrollTo({top:0, behavior:'instant'});
+      }
+      window.addEventListener('scroll',showQuestion,{passive:true,signal:stop.signal});
+      window.setTimeout(() => stop.abort(),1200);
+      requestAnimationFrame(showQuestion);
+    }
+    if (document.readyState === 'complete') prepareLanding();
+    else document.addEventListener('DOMContentLoaded',prepareLanding,{once:true});
+  }
+  bookRoute();
+})();
+
+/* Course overview. Preserve the no-script jump and the fixed guide script. */
+(function () {
+  'use strict';
+  if (!/^\/trainers\/oge-course\/(?:index\.html)?$/.test(location.pathname)) return;
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  // Upgrade the existing in-page jump. Keep the static map usable without scripts.
+  function offerBookAndBasics() {
+    if (window.top !== window.self || !/^https?:$/.test(location.protocol) ||
+        /(?:^|[?&])(?:board|learning|embed|embedded|groupLesson|g7-board|room|teacher|exam)(?:=|&|$)/.test(location.search)) return;
+    var controls = document.querySelector('main > .course-eyebrow');
+    if (!controls || controls.querySelector('.reader-course')) return;
+    var jump = controls.querySelector('a[href="#all-topics"]');
+    var brand = controls.querySelector('span');
+    var intro = document.querySelector('main > .intro');
+    if (!jump || !brand || !intro || !document.getElementById('all-topics')) return;
+    var book = node('a','reader-index','Указатель книги ОГЭ');
+    book.href = '/books/oge-links.html#find-topic';
+    brand.replaceWith(book);
+    const styles = document.createElement('style');
+    styles.textContent = `
+.course-eyebrow .reader-course {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: #145e48;
+  color: white;
+  font: 650 16px/1.35 system-ui, sans-serif;
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.course-eyebrow .reader-course:hover { text-decoration: underline; color: white; }
+.course-eyebrow .reader-index { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; }
+`;
+    document.head.append(styles);
+    jump.classList.add('reader-course');
+    jump.textContent = 'Весь курс ОГЭ — 25 заданий';
+    var start = node('a','','начни с четырёх коротких заданий');
+    start.href = '/oge/skills/?topic=base';
+    intro.replaceChildren('Знаешь свой номер? Открой его на карте. Если пока трудно считать, ',start,'.');
+  }
+  offerBookAndBasics();
+})();

@@ -118,6 +118,21 @@ function restorePercentPartScript(source) {
   return source;
 }
 
+// The public input validator also goes into the classroom generator. Only the
+// first, shared fragment belongs there. The four UI handlers stay in the page.
+function restoreOrderInput(source) {
+  const marker = 'definitions["order-of-operations"]=function(seed){';
+  const changes = require('../scripts/oge-book-edition/number-input.json')['trainers/oge-basics/order-of-operations.html'].changes;
+  const {original,current} = changes[0];
+  assert.equal(source.split(marker).length, 2, 'one order of operations generator');
+  const start = source.indexOf(marker), end = source.indexOf('definitions[', start+marker.length);
+  assert(end>start);
+  const definition = source.slice(start,end);
+  assert.equal(definition.split(current).length, 2, 'one reviewed number validator');
+  assert.equal(source.split(current).length, 2, 'no duplicate validator');
+  assert(!definition.includes(original), 'obsolete parser in the active generator');
+  return source.replace(current, () => original);
+}
 
 function restoreAppendZeroParser(source) {
   const tag = 'definitions["multiplication-division/division-append-zeros"]=';
@@ -144,7 +159,7 @@ function restoreHistoricalBytes(file, source) {
     assert.equal(restored.split(include).length, 2, 'one exact first-task script include');
     restored = restorePercentPartScript(restored.replace(include, ''));
   }
-  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreAreaBankBytes(restoreFractionMeaningBytes(restoreAppendZeroParser(restored)));
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreAreaBankBytes(restoreFractionMeaningBytes(restoreOrderInput(restoreAppendZeroParser(restored))));
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, areaContracts);
   for (const key of permitted) {
     const {before, after} = corrections[key];
