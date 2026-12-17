@@ -1,2 +1,49 @@
 .oca-instruction{font-size:18px;line-height:1.8;margin:20px 0;color:#34483b}.oca-help{padding:20px;border:1px solid #c9d9ce;border-radius:12px;background:#f3f7f2;margin:18px 0}.oca-help[hidden],.oca-owned [hidden]{display:none!important}.oca-details{margin:18px 0;border-top:1px solid #ccd8cc;padding-top:12px}.oca-details>summary{color:#216342;cursor:pointer;font:600 18px/1.7 system-ui,sans-serif;min-height:44px}.oca-details p,.oca-details li{font:18px/1.8 system-ui,sans-serif}.oca-button{border:1px solid #a7bfae;border-radius:8px;padding:9px 15px;background:white;color:#216342;font:600 17px/1.5 system-ui,sans-serif;min-height:44px;cursor:pointer;max-width:100%;white-space:normal}.oca-button:disabled{cursor:default;opacity:.7}.oca-details>.oca-button{margin-top:16px}.oca-control{display:grid;grid-template-columns:minmax(150px,1fr) minmax(100px,1.5fr) 45px;align-items:center;gap:12px;margin:15px 0;font-size:17px;line-height:1.5}.oca-control input[type=range]{width:100%;min-width:0;accent-color:#216342;min-height:44px}.oca-control select{grid-column:2 / 4;width:100%;font-size:17px;min-height:44px}.oca-control output{font-weight:700}.oca-observation{font:600 19px/1.8 system-ui,sans-serif;margin:18px 0}.oca-figure{overflow-x:auto;max-width:100%;padding:8px 0;background:white;border-radius:8px}.oca-figure svg{display:block;width:100%;min-width:600px;height:auto;max-height:none;max-width:none}.oca-figure text{fill:#24382b;font-family:system-ui,sans-serif}.oca-factors{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:20px}.oca-factor{padding:5px 10px;border-radius:6px;background:#dcebdd;color:#173f28}.oca-factor-group{display:inline-flex;gap:4px;align-items:center;border:1px solid #b1c9b6;border-radius:6px;padding:5px}.oca-square{display:grid;gap:2px;width:190px;height:190px}.oca-square>span{background:#b9d5bf;border:1px solid #216342}.oca-outcomes{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:8px}.oca-outcomes.oca-dice{grid-template-columns:repeat(6,minmax(44px,1fr));overflow-x:auto}.oca-outcomes .oca-button{padding:8px 3px;min-width:44px;font-size:16px}.oca-outcomes .oca-button[aria-pressed=true]{background:#216342;color:white}.oca-fraction{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.3;margin:0 .3em}.oca-fraction>span:first-child{border-bottom:1.5px solid;padding:0 .18em .1em}.oca-fraction>span:last-child{padding:.1em .18em 0}.oca-choices{display:flex;flex-wrap:wrap;gap:10px}.oca-work{margin:24px 0;padding:20px 0;border-top:1px solid #d7dfd6;border-bottom:1px solid #d7dfd6}.oca-work>label{display:block;font:600 19px/1.6 system-ui,sans-serif;margin-bottom:10px}.oca-work textarea{box-sizing:border-box;display:block;width:100%;min-height:180px;resize:vertical;border:1px solid #9fb9a6;border-radius:8px;background:white;padding:14px;color:#202d24;font:18px/1.85 system-ui,sans-serif}.oca-work textarea::placeholder{color:#69766b;opacity:1}.oca-note,.oca-save-status{font:16px/1.7 system-ui,sans-serif;color:#536459}.oca-check{display:flex;gap:12px;align-items:flex-start;margin:12px 0;font-size:17px;line-height:1.7}.oca-check input{width:22px;height:22px;flex:none;accent-color:#216342;margin-top:4px}.oca-table-scroll{overflow-x:auto}.oca-table-scroll table{border-collapse:collapse;width:100%;min-width:580px}.oca-table-scroll th,.oca-table-scroll td{border:1px solid #cad6ca;padding:10px;font-size:17px;white-space:normal}.oca-table-scroll input{width:100%;min-width:130px;box-sizing:border-box;min-height:44px;font-size:18px}.oca-saved-entry{margin:14px 0}.oca-saved-entry pre{white-space:pre-wrap;overflow-wrap:anywhere;font:17px/1.8 system-ui,sans-serif;background:#f3f6f0;padding:12px}.oca-owned :is(button,input,textarea,select,summary):focus-visible,.oca-figure:focus-visible{outline:3px solid #68a27d;outline-offset:3px}@media(max-width:540px){.oca-help{padding:12px}.oca-control{grid-template-columns:minmax(0,1fr) 45px}.oca-control>span{grid-column:1 / -1}.oca-control input[type=range]{grid-column:1}.oca-control select{grid-column:1 / -1}.oca-work textarea{padding:10px}.oca-outcomes.oca-dice{gap:5px}.oca-details .oca-details{padding-left:0;padding-right:0}}@media print{.oca-help,.oca-exploration,.oca-reference,.oca-work details{display:none!important}.oca-work textarea{border:1px solid #777;min-height:240px}.oca-work{break-inside:avoid}}
 .oca-native-line{max-width:100%;overflow-x:auto;padding:8px 0}.oca-native-line svg{display:block;width:var(--oca-line-width)!important;min-width:var(--oca-line-width);height:var(--oca-line-height)!important;max-width:none!important}.oca-line-note{margin:8px 0 18px}.oca-outcome-scroll{max-width:100%;min-width:0;overflow-x:auto;padding:4px 0 10px}.oca-outcome-scroll .oca-outcomes{min-width:252px}.oca-outcome-scroll .oca-outcomes.oca-dice{min-width:352px;overflow:visible}.oca-native-line:focus-visible,.oca-outcome-scroll:focus-visible{outline:3px solid #68a27d;outline-offset:3px}.oca-assisted-notice{padding:12px;background:white;border-left:3px solid #a7bfae}.oca-graph-count{margin:12px 0 0}
+
+/* Personal written practice in problems 20–22. Rooms keep their native layout. */
+.oca-personal .oca-instruction { margin: 12px 0; line-height: 1.55 }
+.oca-personal .oca-jump { margin: 6px 0 6px 8px; border-color: transparent; text-decoration: underline; text-underline-offset: 4px }
+.oca-personal .oca-work { margin: 12px 0; padding: 4px 0 10px }
+.oca-personal .oca-work textarea { min-height: 130px; line-height: 1.55 }
+.oca-personal .oca-work .oca-details { margin: 8px 0; padding-top: 6px }
+.oca-personal .oca-work .oca-details:first-child { border: 0; padding-top: 0 }
+.oca-personal .oca-work .oca-details > .oca-button { margin: 0 8px 10px 0 }
+.oca-personal .oca-work .oca-note { margin: 8px 0 }
+.oca-personal .oca-save-status:empty, .oca-personal .oca-transfer[hidden] { display: none }
+.oca-format, .oca-transfer {
+  box-sizing: border-box; max-width: 100%; margin: 15px 0; padding: 14px 16px;
+  border-left: 3px solid #6a9979; background: #f1f7f2; border-radius: 4px 12px 12px 4px;
+  color: #243a2c; font: 17px/1.6 system-ui,sans-serif; text-align: left;
+  scroll-margin-top: 18px; overflow-wrap: anywhere;
+}
+.oca-format:focus-visible, .oca-transfer-proof:focus-visible { outline: 3px solid #68a27d; outline-offset: 3px }
+.oca-transfer { font-size: 18px; padding-block: 18px }
+.oca-transfer.oca-retry { border-color: #b36a1b; background: #fff7e9; color: #714211 }
+.oca-complete + .minimal-new, .oca-complete + .btnrow > .ghost,
+.oca-complete + .btn-row + .btn-row .btn-retry { display: none }
+.oca-transfer strong { display: block; scroll-margin-top: 18px }
+.oca-transfer p { font: inherit; color: inherit; margin: 10px 0 16px }
+.oca-transfer .oca-button { background: #216342; color: #fff; border-color: #216342 }
+.oca-transfer-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.oca-transfer-row input {
+  box-sizing: border-box; min-height: 46px; width: 9em; padding: 8px 10px; max-width: 100%;
+  border: 1px solid #7c9b85; border-radius: 8px; font: 18px/1.5 system-ui,sans-serif; color: #243a2c; background: white;
+}
+.oca-transfer p.oca-transfer-result { font-weight: 600 }
+.oca-transfer-model { padding: 10px 12px; background: white; border: 1px solid #cfdfd0; border-radius: 10px }
+.oca-transfer-model svg { width: min(100%, 420px); margin: 0 auto; height: auto; display: block }
+.oca-transfer-model output { font-variant-numeric: tabular-nums }
+.oca-model-values, .oca-model-road { display: flex; font-weight: 600 }
+.oca-model-values { gap: 1em; justify-content: center }
+.oca-model-road span { color: white; background: #216342; text-align: center; font-size: 16px; line-height: 1.35; padding: 12px 0; flex-basis: 0; min-width: 0 }
+.oca-model-road span + span { background: #315b86 }
+.oca-next-topic { display: inline-block; padding: 14px 0 4px; color: #195c39; font-weight: 600; text-decoration: underline }
+@media (max-width: 540px) {
+  .oca-format, .oca-transfer { padding: 12px }
+  .oca-transfer-model { padding: 8px }
+  .oca-personal .oca-jump { margin-left: 0; padding-inline: 8px }
+}
+@media print {
+  .oca-jump, .oca-format, .oca-transfer { display: none !important }
+}

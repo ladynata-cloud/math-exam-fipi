@@ -37,6 +37,18 @@ const cases = [
     practice: '/trainers/oge-basics/percentages/percent-of-number-and-whole.html'
   },
   {
+    track: 'profile', answers: ['1', '0', '0', '1'],
+    statuses: ['Верно', 'Верно', 'Стоит разобрать', 'Верно'],
+    feedback: 'только когда сама дробь определена',
+    practice: '/ege-profil/trainers/interval-method.html#t2'
+  },
+  {
+    track: 'profile', answers: ['1', '0', '2', '2'],
+    statuses: ['Верно', 'Верно', 'Верно', 'Стоит разобрать'],
+    feedback: 'оба множителя положительны',
+    practice: '/ege-profil/trainers/interval-method.html#t1'
+  },
+  {
     track: 'school', answers: ['?', '?', '?', '?'],
     statuses: Array(4).fill('Пропущено'), feedback: 'Все четыре задачи пропущены',
     practice: '/trainers/oge-basics/fraction-meaning.html'

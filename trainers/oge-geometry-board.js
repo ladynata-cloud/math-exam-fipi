@@ -225,7 +225,14 @@
     if(!Number.isFinite(typeof task.ans==='string'?parseFloat(task.ans.replace(',','.')):task.ans)||!root.OgeGeometryDiscovery.validateState(value.model,{kind,shape:i.shape}))fail();
     if((value.actions.some(a=>a[0]!=='check'||a[2])||value.model?.open)&&!value.helpUsed)fail();
     const helped=value.actions.findIndex(a=>a[2]);if(helped>=0&&value.actions.slice(helped).some(a=>!a[2]))fail();
-    if(!validHistory(value,task))fail();
+    // Old v1 packets could already have credited two lengths with a separator.
+    // Check that history with the same verdict as replay, including its locked
+    // final draft. Outside this synchronous check, new submissions stay strict.
+    const wasApplying=applying;
+    try{
+      if(page===17&&task.key==='rhombHeightSegments'&&task.ansFmt==='concat')applying=true;
+      if(!validHistory(value,task))fail();
+    }finally{applying=wasApplying;}
     return {value:copy(value),task};
   }
   function applyState(incoming) {
@@ -246,7 +253,7 @@
       previous=JSON.stringify(getState());
     } finally {applying=false;}
   }
-  root.OgeGeometryBoard=Object.freeze({getState,applyState,validateState:value=>{try{prepare(value);return true;}catch(_){return false;}}});
+  root.OgeGeometryBoard=Object.freeze({getState,applyState,isApplyingState:()=>applying,validateState:value=>{try{prepare(value);return true;}catch(_){return false;}}});
   root.getBoardTrainerState=getState;root.applyBoardTrainerState=applyState;
   previous=JSON.stringify(getState());
   root.OgeLearningNative={number:page,checkSelector:'#'+actionButtons.check,answerSelector:'#'+inputId,answer:()=>byId(inputId)?.value||'',start:d=>{applying=true;try{const task=makeTask(d);resetNative(task,{topic:'all',source:page===16?'mix':'all',sub:'all'});taskSeen=task;actions=[];taskHelp=false;root.OgeGeometryHelpUsed=false;previous=JSON.stringify(getState());}finally{applying=false;}}};

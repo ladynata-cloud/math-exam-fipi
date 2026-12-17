@@ -707,7 +707,18 @@ async function sharedWriting(browser, siteOrigin, boardOrigin) {
   const teacherSession = await newSession(browser, siteOrigin, boardOrigin, 'teacher'), teacher = teacherSession.page;
   await openBoard(teacherSession, siteOrigin, boardOrigin);
   await teacher.locator('#openShare').click(); await teacher.locator('#createRoom').click(); await connected(teacher);
-  const studentLink = await teacher.locator('#studentLink').inputValue();
+  // A teacher can still invite the pupil when both programmatic copy paths are denied.
+  await teacher.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    document.execCommand = () => false;
+  });
+  await teacher.locator('#copyStudentLink').click();
+  await teacher.getByText('Ссылка выделена. Скопируйте её вручную и отправьте ученику.', { exact: true }).waitFor();
+  const studentLink = await teacher.locator('#studentLink').evaluate(input => {
+    if (document.activeElement !== input) throw new Error('The invitation is not focused for manual copying');
+    return input.value.slice(input.selectionStart, input.selectionEnd);
+  });
+  assert.equal(studentLink, await teacher.locator('#studentLink').inputValue());
   assert.equal(new URL(studentLink).origin, siteOrigin, 'invite remains on the local site');
   assert.equal(new URL(studentLink).searchParams.get('server'), boardOrigin, 'invite targets only the local server');
   await teacher.locator('#sharePanel [data-close-panel]').click();

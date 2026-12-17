@@ -867,8 +867,8 @@
  for(const [sourceNumber, grade] of [[34, 10], [13, 11]]) {
   const edition = C.books.find(book => book.id === 'source-' + sourceNumber);
   edition.publicPath = '/school/nelin/?grade=' + grade;
-  edition.status = 'Практика к §§ 1–16';
-  edition.note = 'Первое полугодие MathExam по изданию ' + edition.source.year + ' года. В каждом из первых 16 параграфов доступны разобранный пример и две авторские задачи. Общие темы по классу также доступны из курса.';
+  edition.status = 'Практика к §§ 1–' + (grade === 10 ? 37 : 21);
+  edition.note = 'Все пять разделов издания ' + edition.source.year + ' года. В каждом параграфе выбери один приём, разбери пример и реши три авторские задачи. Номера упражнений из книги в курс не входят.';
  }
  function attach(id,rows,total){const b=C.books.find(x=>x.id===id);b.mapping.push(...rows.map(r=>({section:r[0],page:r[1],skill:'sec-'+r[2],part:1,coverage:'partial'})));b.status='Есть привязка к отдельным пунктам';b.totalPoints=total;b.note='Прочитано оглавление конкретного издания. Связаны отдельные навыки; каждый связанный пункт покрыт частично. Полного разбора упражнений и всей программы книги пока нет.';}
  // Printed pages checked against uploaded 2024 contents, PDF pages 255–257.

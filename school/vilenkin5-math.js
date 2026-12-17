@@ -169,6 +169,41 @@ function generate(id,seed,M,old,C){
  case 'project-room':{const x=a+2,y=b+2,cover=q(5,2),area=x*y;T(`Комната ${x}×${y} м. Упаковка покрытия рассчитана на 2,5 м². Сколько целых упаковок нужно купить без запаса, чтобы покрыть весь пол?`,Math.ceil(area/2.5),'area',{x,y,cover});S('Площадь пола?',area,'Перемножь длину и ширину.');S('Сколько упаковок получается по точному делению?',div(area,cover),'Если число дробное, потребуется ещё одна целая упаковка.');break;}
  default:throw Error('No V5 generator: '+k);
  }
+ // Recognise intermediate quantities without changing any stored task signature.
+ function checkValue(value,text,remedy){
+  if(!Array.isArray(answer)&&N(answer)!==N(value))E(value,text,remedy);
+ }
+ if(k==='division-column'){
+  checkValue(a*10+c,'Между сотнями и единицами пропущен разряд. Проверь, сколько раз делитель помещается в неполном делимом на шаге десятков.','place-value');
+  steps[1].errors=[{value:c,text:'Это цифра единиц. Сначала определи, сколько полных десятков можно записать, пока последнюю цифру ещё не снесли.'}];
+ }
+ if(k==='remainder-pack'){
+  checkValue(data.quot,'Столько коробок заполнится доверху. В них поместится '+(data.quot*data.divisor)+' книг. Сравни с общим количеством.','remainder-find');
+  if(data.quot!==data.rem)checkValue(data.rem,'Это число книг вне полных коробок. Сколько всего коробок понадобится, если эти книги тоже нужно убрать?','remainder-find');
+ }
+ if(k==='formula-perimeter'){
+  checkValue(a+b,'Это длина двух соседних сторон. Обойди всю границу прямоугольника и отметь, какие стороны остались.');
+  checkValue(a*b,'Это площадь в квадратных сантиметрах. Проведи пальцем по границе и сложи длины её сторон.');
+ }
+ if(k==='area-grid'){
+  checkValue(2*(a+b),'Такова длина границы в сантиметрах. Сколько квадратов помещается внутри, если в каждом ряду их '+a+'?');
+  checkValue(a+b,'Это сумма размеров. Изобрази '+b+' рядов по '+a+' квадратов и посчитай все квадраты.');
+ }
+ if(k==='area-cut'){
+  checkValue(data.x*data.y,'Это площадь до вырезания. Вычисли площадь удалённого угла и учти её в ответе.','area-grid');
+  checkValue(a*b,'Это площадь вырезанного угла. Какая часть исходного листа осталась?','area-grid');
+ }
+ if(k==='area-units')checkValue(a*Math.sqrt(data.factor),'Так менялась бы длина. Начерти квадрат со стороной 1 '+data.unit.slice(0,-1)+' и посчитай, сколько рядов квадратных сантиметров в нём.','area-grid');
+ if(k==='solid-surface')checkValue(a*b+a*c+b*c,'Учтена одна грань каждого из трёх направлений. Найди противоположные грани.');
+ if(k==='volume-layers')checkValue(a*b,'Столько кубиков в одном слое. Сколько таких слоёв в коробке?','area-grid');
+ if(k==='angle-measure')checkValue(data.end,'Это отметка второго луча. С какого деления на той же шкале начался отсчёт?');
+ if(k==='project-room'){
+  const area=data.x*data.y,full=Math.floor(2*area/5);
+  if(full*5!==2*area){
+   checkValue(full,'Эти упаковки покроют '+D(mul(full,data.cover))+' м². Сравни с площадью пола.','remainder-pack');
+   checkValue(div(area,data.cover),'Деление выполнено верно. Для покупки нужны целые упаковки, которых хватит на весь пол.','remainder-pack');
+  }
+ }
  if(FAMILIES[k]){model.family='fraction';model.op=FAMILIES[k];}
  model.data=data;return {prompt,answer,steps,errors,answerFormat:format,model,data,v6Full:true,v5Full:true};
 }

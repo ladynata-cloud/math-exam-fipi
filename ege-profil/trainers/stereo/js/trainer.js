@@ -27,21 +27,6 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 
 /* ---------- список задач (фильтр по теме из URL) ---------- */
 const urlp = new URLSearchParams(location.search);
-const topicFilter = urlp.get("topic");
-const LIST = topicFilter ? PROBLEMS.filter(p => topicOf(p) === topicFilter) : PROBLEMS;
-if (!LIST.length) {
-  document.body.innerHTML = '<p style="padding:40px;font-family:sans-serif">Тема не найдена. <a href="index.html">К списку тренажёров</a></p>';
-  return;
-}
-/* «Развёртки» — тема-приложение сверх типов задания 3: в заголовке не «Задание 3» */
-const APPENDIX = "Развёртки";
-if (topicFilter === APPENDIX) {
-  document.title = "Развёртки (приложение) · Стереометрия ЕГЭ";
-  if ($("pageTitle")) $("pageTitle").textContent = "Развёртки (приложение)";
-  if ($("subKind")) $("subKind").textContent = "приложение сверх типов задания 3";
-} else document.title = (topicFilter ? topicFilter + " · " : "") + "Стереометрия · Задание 3 ЕГЭ";
-$("topicName").textContent = topicFilter || "Все темы";
-
 /* ---------- прогресс (localStorage) ---------- */
 const LS = "stereo3.status";
 /* прочитать прогресс; не объект — мусор, отбрасываем; хранилище недоступно —
@@ -64,18 +49,44 @@ const saveRec = (id, make) => {
   try { localStorage.setItem(LS, JSON.stringify(status)); } catch (e) {}
 };
 
+const requested = urlp.get("id");
+const target = PROBLEMS.find(p => p.id === requested);
+const review = urlp.get("review") === "1";
+const topicFilter = urlp.get("topic") || (target && !review ? topicOf(target) : null);
+const LIST = PROBLEMS.filter(p => (!topicFilter || topicOf(p) === topicFilter) &&
+  (!review || (topicOf(p) !== "Развёртки" && recOf(p.id).st === "fail")));
+if (!LIST.length || (requested && !LIST.includes(target))) {
+  const note = review && !LIST.length ? "Пока нет задач № 3 для повторения." :
+    requested ? "В этой подборке нет такой задачи." : "Тема не найдена.";
+  document.body.innerHTML = '<main class="hub">' + note + ' <a href="index.html">К выбору темы</a></main>';
+  return;
+}
+/* «Развёртки» — тема-приложение сверх типов задания 3: в заголовке не «Задание 3» */
+const APPENDIX = "Развёртки";
+if (topicFilter === APPENDIX) {
+  document.title = "Развёртки (приложение) · Стереометрия ЕГЭ";
+  if ($("pageTitle")) $("pageTitle").textContent = "Развёртки (приложение)";
+  if ($("subKind")) $("subKind").textContent = "приложение сверх типов задания 3";
+} else document.title = (topicFilter ? topicFilter + " · " : "") + "Стереометрия · Задание 3 ЕГЭ";
+$("topicName").textContent = topicFilter || "Все темы";
+
 /* ---------- состояние ---------- */
 let idx = 0;
 const lastKey = "stereo3.last." + (topicFilter || "all");
 /* позиция — только целое число в пределах темы; дробь, минус, текст — мусор:
    молча начинаем с первой задачи */
 try {
-  const raw = localStorage.getItem(lastKey);
+  const raw = review ? null : localStorage.getItem(lastKey);
   if (typeof raw === "string" && /^\s*\d+\s*$/.test(raw)) {
     const v = Number(raw);
     if (Number.isSafeInteger(v) && v < LIST.length) idx = v;
   }
 } catch (e) {}
+
+if (target) idx = LIST.indexOf(target);
+if (review) $("topicName").textContent = "Повторение без помощи";
+let lengthsOpen = false;
+let stepDone = false;
 let selected = [];      // [{key,label,user}]
 let pending = null;
 let constructOn = false;
@@ -84,15 +95,21 @@ let courseHelpUsed = false;
 document.addEventListener('profile-course-help-requested',()=>{courseHelpUsed=true;});
 
 const prob = () => LIST[idx];
-const revealed = () => !!status[prob().id]?.revealed;
 
+const revealed = () => lengthsOpen;
 /* ============================================================
    THREE.JS
    ============================================================ */
 const T = {};
 function initThree() {
   const mount = $("viewport");
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+  catch (error) {
+    mount.parentNode.classList.add("model-unavailable");
+    mount.textContent = "В этом браузере недоступен 3D-чертёж. Задачи можно решать по условию.";
+    return;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   mount.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -364,7 +381,7 @@ function buildScene(p) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), new THREE.MeshBasicMaterial({ color }));
     m.position.copy(V[name]); m.userData.vertex = name;
     parent.add(m);
-    const lbl = makeSprite(SUB(T.displayName(name)), { fontPx: 46 });
+    const lbl = makeSprite(SUB(T.displayName(name)), { fontPx: 46, pad: 6, bg: "rgba(255,254,249,.86)" });
     const off = V[name].clone().setY(0).normalize().multiplyScalar(0.4);
     off.y = V[name].y >= 0 ? 0.28 : -0.28;
     lbl.position.copy(V[name]).add(off);
@@ -491,6 +508,64 @@ function buildScene(p) {
     sp.position.copy(ctr); T.group.add(sp);
   }
 
+  /* Отмечаем только прямые углы, которыми пользуемся в решении.
+     Тройки записаны в порядке «точка луча, вершина, точка луча».
+     Знак лежит в плоскости угла и проходит ту же проверку видимости, что и рёбра. */
+  function markCorner(parent, a, o, b, start) {
+    const u = V[a].clone().sub(V[o]), v = V[b].clone().sub(V[o]);
+    const side = Math.min(.46, .21 * u.length(), .21 * v.length());
+    if (!side || Math.abs(u.normalize().dot(v.normalize())) > 1e-6) return;
+    const A = V[o].clone().addScaledVector(u, side);
+    const B = V[o].clone().addScaledVector(v, side);
+    const C = A.clone().addScaledVector(v, side);
+    for (const [i, q] of [A, B].entries()) {
+      const radius = Math.min(.027, side / 9);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 8),
+        new THREE.MeshBasicMaterial({ color: 0x155c54 }));
+      mesh.scale.y = side;
+      mesh.position.copy(C).lerp(q, .5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), C.clone().sub(q).normalize());
+      mesh.userData.seg = "angle:" + a + ":" + o + ":" + b + ":" + i;
+      parent.add(mesh);
+      T.visibility.segment({ mesh }, { body: 0, radius });
+      if (start != null) {
+        mesh.visible = false;
+        T.anims.push({start, dur:.05, step: t => { mesh.visible = t > 0; }});
+      }
+    }
+  }
+  const inSet = ids => ids.split(" ").includes(p.id);
+  if (inSet("245360 245361")) markCorner(T.group, "A", "D", "D1");
+  if (inSet("318474 316552 par-16 par-15 par-17 par-18 par-19 par-20 kub-01 komb-03 komb-09")) markCorner(T.group, "A", "B", "C");
+  if (inSet("324452")) markCorner(T.group, "B", "C", "C1");
+  if (inSet("27082 501533 27055 27098 27099 27139 670262 27143 27100 27101 27103 27060 284357 245363 par-21 kub-02 kub-04")) {
+    markCorner(T.group, "B", "A", p.id === "27082" ? "C" : "D");
+  }
+  if (inSet("kub-03 kub-05 par-22")) markCorner(T.group, "A", "B", "B1");
+  if (inSet("sost-07")) markCorner(T.group, "E", "F", "F1");
+  if (inSet("27093 27120 27121 27122 27159 27160 27167 284358 284359 284360 324453 324455 324456 501878")) markCorner(T.group, "S", "O", "P");
+  if (inSet("shar-08")) markCorner(T.group, "O", "O1", "M");
+
+  function markConstruction(cg, start) {
+    const mark = (a, o, b) => markCorner(cg, a, o, b, start);
+    if (inSet("27055 27098 27099 27139 670262 27143 27100 27101 27103 27060 284357 245363 par-21 kub-02 kub-04")) mark("B", "D", "D1");
+    if (inSet("245359 284363 316552 par-16 324457")) mark("C", "A", "A1");
+    if (inSet("kub-01 par-15 par-17 par-18 par-19 par-20 priz-11 komb-03 komb-09")) mark("A", "C", "C1");
+    if (inSet("245361")) mark("B", "A", "D1");
+    if (inSet("324452")) mark("A", "B", "C1");
+    if (inSet("315131")) mark("D1", "A1", "K");
+    if (inSet("sost-06")) mark("B", "F", "F1");
+    if (inSet("509991")) mark("S", "O", "A");
+    if (inSet("27155 pir-05")) mark("S", "O", "M");
+    if (inSet("pir-06 915 27109 27178")) mark("S", "O", "B");
+    if (inSet("pir-08 pir-16")) mark("S", "O", "D");
+    if (inSet("pir-07 pir-14")) mark("S", "M", "A");
+    if (inSet("pir-01 pir-03 pir-04")) mark("S", "O", "A");
+    if (inSet("27173")) mark("P1", "P", "Q");
+    if (inSet("27121")) mark("P", "S", "Q");
+    if (inSet("kon-19 kon-20 kon-21")) mark("S", "O", "A");
+  }
+
   /* построение */
   if (p.construct) {
     const cg = new THREE.Group(); cg.visible = false; T.group.add(cg); T.constructGroup = cg;
@@ -581,6 +656,7 @@ function buildScene(p) {
       };
       for (const f of (cst.fills || [])) fadePoly(f, 0.30);
       for (const f of (cst.solid || [])) T.solidMats.push(fadePoly(f, 0.26));
+      markConstruction(cg, now + delay + .55);
       setHi(true);
     };
     T.constructHide = () => { cg.visible = false; T.solidMats.length = 0; setHi(false); };
@@ -589,6 +665,10 @@ function buildScene(p) {
   /* радиус сцены вокруг центра обзора (0,0,0) — по всем вершинам геометрий
      (рёбра, грани, окружности, поверхности) и углам подписей; по нему
      T.goHome подбирает расстояние камеры */
+  /* На телефоне шрифт подписей увеличиваем до расчёта границ кадра. */
+  if (T.renderer) T.group.traverse(object => {
+    if (object.isSprite && T.renderer.domElement.clientWidth < 530) object.scale.multiplyScalar(1.38);
+  });
   T.group.updateMatrixWorld(true);
   let R = 0;
   const v3 = new THREE.Vector3();
@@ -664,6 +744,7 @@ function displayLen(key, rec) {
 }
 
 function paintSelection() {
+  if (!T.renderer) return;
   const selKeys = new Set(selected.map(x => x.key));
   for (const [k, rec] of Object.entries(T.segMap)) {
     rec.selected = selKeys.has(k);
@@ -714,7 +795,7 @@ const stColor = st => st === "ok" ? PAL.green : st === "fail" ? PAL.red : "#C9CB
 function renderNav() {
   const grid = $("navBody");
   grid.innerHTML = "";
-  const topics = topicFilter ? [topicFilter] : TOPICS;
+  const topics = topicFilter ? [topicFilter] : TOPICS.filter(tp => LIST.some(p => topicOf(p) === tp));
   for (const tp of topics) {
     if (!topicFilter) {
       const h = document.createElement("div");
@@ -731,24 +812,46 @@ function renderNav() {
       const st = status[p.id]?.st;
       b.style.background = stColor(st);
       if (st) b.style.color = "#fff";
-      if (i === idx) b.style.border = "2px solid " + PAL.ink;
-      b.onclick = () => { idx = i; $("navPanel").style.display = "none"; showProblem(); };
+      const label = st === "ok" ? "решено" : st === "fail" ? "повторить" : "без попыток";
+      b.setAttribute("aria-description", "№ " + p.id + " · " + label);
+      if (i === idx) {
+        b.style.border = "2px solid " + PAL.ink;
+        b.setAttribute("aria-current", "true");
+      }
+      b.onclick = () => { idx = i; $("navPanel").style.display = "none"; $("navToggle").setAttribute("aria-expanded","false"); showProblem(true); };
       row.appendChild(b);
     });
     grid.appendChild(row);
   }
   const solved = LIST.filter(p => status[p.id]?.st === "ok").length;
   $("score").textContent = solved + " / " + LIST.length;
-  $("navToggleText").textContent = "Задача " + (idx + 1) + " из " + LIST.length + " · " + topicOf(prob()) + (prob().group ? " · " + prob().group : "");
+  $("score").setAttribute("aria-label", "Решено " + solved + " из " + LIST.length);
+  $("navToggleText").textContent = "Задача " + (idx + 1) + " из " + LIST.length + (topicFilter ? "" : " · " + topicOf(prob())) + (prob().group ? " · " + prob().group : "");
 }
 
-function showProblem() {
+function showProblem(moveFocus = false) {
+  lengthsOpen = false;
+  stepDone = false;
   courseHelpUsed = false;
   const p = prob();
-  try { localStorage.setItem(lastKey, idx); } catch (e) {}
+  try {
+    if (!review) localStorage.setItem(lastKey, idx);
+    localStorage.setItem("stereo3.resume", p.id);
+  } catch (e) {}
+  // Адрес с номером всегда указывает на видимое условие, в том числе после «Далее».
+  if (requested) {
+    const url = new URL(location.href);
+    if (review) url.searchParams.delete("id");
+    else url.searchParams.set("id", p.id);
+    try { history.replaceState(null, "", url); } catch (e) {}
+  }
   selected = []; setPending(null); constructOn = false; autoRot = false;
   $("btnRotate").classList.remove("on");
-  buildScene(p);
+  if (T.renderer) buildScene(p);
+  $("btnRotate").setAttribute("aria-pressed", "false");
+  $("btnConstruct").setAttribute("aria-pressed", "false");
+  $("btnHint").setAttribute("aria-expanded", "false");
+  $("btnSolution").setAttribute("aria-expanded", "false");
 
   /* ссылка на Решу ЕГЭ: у задачи открытого банка (числовой id) — на саму задачу,
      у составленной по типовой модели — на прототип, если он указан в p.src */
@@ -756,60 +859,160 @@ function showProblem() {
   const link = /^\d+$/.test(String(p.id))
     ? ' · <a href="' + sdam(p.id) + '" target="_blank" rel="noreferrer">задача на Решу ЕГЭ</a>'
     : p.src ? ' · <a href="' + sdam(p.src) + '" target="_blank" rel="noreferrer">прототип на Решу ЕГЭ</a>' : "";
-  $("probMeta").innerHTML = esc(topicOf(p)) + " · № " + esc(p.id) + link;
+  $("probMeta").innerHTML = "№ " + esc(p.id) + link;
   $("probCond").textContent = p.cond;
   $("answer").value = "";
   $("feedback").style.display = "none";
   $("hintBox").style.display = "none";
   $("solBox").style.display = "none";
   $("measures").style.display = "none";
-  $("btnConstruct").style.display = p.construct ? "inline-block" : "none";
+  $("btnConstruct").style.display = T.renderer && p.construct ? "inline-block" : "none";
   $("btnConstruct").classList.remove("on");
   $("btnConstruct").textContent = "✦ Показать построение";
   $("btnPrev").disabled = idx === 0;
   $("btnNext").disabled = idx === LIST.length - 1;
+  $("btnHint").textContent = "Подсказка";
+  $("btnSolution").textContent = "Решение";
+  $("revisit").hidden = true;
+  $("restart").hidden = true;
+
+  const desc = $("description");
+  desc.hidden = !StereoPractice.descriptions[p.id];
+  desc.open = !desc.hidden && (!T.renderer || p.id === "639619");
+  desc.querySelector("span").textContent = StereoPractice.descriptions[p.id] || "";
+  const task = StereoPractice.tasks[p.id];
+  $("checkpoint").hidden = !task;
+  $("stepValue").value = "";
+  $("stepResult").textContent = "";
+  $("similar").hidden = true;
+  $("hintText").textContent = task ? task.question : StereoPractice.prompts[p.id] || p.hint;
+
   renderNav();
-  paintSelection();
+  if (moveFocus) {
+    const card = $("probCond").parentElement;
+    card.focus({preventScroll: true});
+    card.scrollIntoView({block: "nearest"});
+  }
+}
+
+function showFollowUp(done = false) {
+  const p = prob();
+  const solved = recOf(p.id).st === "ok";
+  $("revisit").hidden = false;
+  $("restart").hidden = !courseHelpUsed;
+  $("workState").textContent =
+    review && LIST.every(item => recOf(item.id).st === "ok") ? "Все задачи подборки решены. Можно вернуться к выбору темы." :
+    courseHelpUsed ? (solved ? "Прежний результат сохранён. Сейчас вы решаете с помощью." :
+      "Сейчас вы решаете с помощью. Для зачёта повторите задачу самостоятельно.") :
+    done ? "Задача зачтена." : "Попробуйте ещё раз.";
+
+  const pair = StereoPractice.tasks[p.id]?.pair;
+  if (pair) {
+    const link = $("similar");
+    link.hidden = false;
+    link.href = "trainer.html?id=" + encodeURIComponent(pair);
+    link.textContent = "Похожая задача · " + pair;
+  }
+
+}
+
+function useHelp() {
+  courseHelpUsed = true;
+  saveRec(prob().id, prev => ({
+    ...prev, st: prev.st === "ok" ? "ok" : "fail", usedHelp: true,
+    topic: topicOf(prob()), updatedAt: Date.now()
+  }));
+  showFollowUp();
+}
+
+function wrongAnswer(p, value) {
+
+  const task = StereoPractice.tasks[p.id];
+  if (task) {
+    if (Math.abs(value - task.value) < 1e-9) {
+      stepDone = true;
+      $("checkpoint").hidden = true;
+      $("hintText").textContent = task.next;
+      return "Промежуточный результат верный. " + task.next;
+    }
+    if (task.errors[value]) return task.errors[value];
+    return stepDone ? task.next : task.question;
+  }
+
+  const matched = StereoPractice.mistakes[p.id]?.[value];
+  if (matched) return matched;
+  if (value <= 0) return "Искомая величина положительна. Проверьте знак и вычисления.";
+  if (/синус|косинус/i.test(p.cond) && value > 1) return "Синус и косинус не превышают единицы. Проверьте, что гипотенуза стоит в знаменателе.";
+  const question = p.cond.match(/(?:Найдите|Во сколько|На сколько|Чему рав)[^.!?]+[.!?]?$/i);
+  return question ? "Сверьте, какая величина требуется. «" + question[0] + "»" :
+    "Перечитайте вопрос и сверьте вычисления. Если нужно, откройте подсказку.";
+}
+
+function checkStep() {
+  const task = StereoPractice.tasks[prob().id];
+  if (!task) return;
+  const value = parseAns($("stepValue").value);
+  const valid = Math.abs(value - task.value) < 1e-9;
+  const result = $("stepResult");
+  result.dataset.valid = String(valid);
+  result.textContent = !Number.isFinite(value) ? "Введите число или дробь с ненулевым знаменателем." :
+    valid ? "Верно. " + task.next : task.retry;
+  stepDone = valid;
 }
 
 function check() {
   const p = prob();
-  const val = $("answer").value;
-  if (!val.trim()) return;
-  const ok = Math.abs(parseAns(val) - parseAns(p.ans)) < 1e-9;
+  const value = parseAns($("answer").value);
+  const fb = $("feedback");
+  fb.style.display = "block";
+  if (!Number.isFinite(value)) {
+    fb.className = "feedback bad";
+    fb.textContent = "Введите число или дробь с ненулевым знаменателем. Единицы измерения писать не нужно.";
+    return;
+  }
+  const expected = parseAns(p.ans);
+  const ok = Math.abs(value - expected) <= 8 * Number.EPSILON * Math.max(1, Math.abs(expected));
   saveRec(p.id, prev => ({
     ...prev,
-    st: ok&&!courseHelpUsed ? "ok" : (prev.st === "ok" ? "ok" : "fail"),
+    st: ok && !courseHelpUsed ? "ok" : (prev.st === "ok" ? "ok" : "fail"),
     assisted: courseHelpUsed,
-    revealed: ok || prev.revealed,
+    usedHelp: courseHelpUsed || !!prev.usedHelp,
+    revealed: ok || !!prev.revealed,
     attempts: cnt(prev.attempts) + 1,
     wrong: cnt(prev.wrong) + (ok ? 0 : 1),
     topic: topicOf(p),
     updatedAt: Date.now()
   }));
-  const fb = $("feedback");
-  fb.style.display = "block";
   fb.className = "feedback " + (ok ? "ok" : "bad");
-  fb.textContent = ok&&courseHelpUsed
-    ? "Верно с помощью. Школьная тема была открыта; самостоятельное решение этой попыткой не подтверждено."
-    : ok
-    ? "Верно! Ответ: " + p.ans + ". Длины на чертеже открыты — проверьте себя."
-    : "Пока неверно. Попробуйте ещё раз или откройте подсказку.";
+  if (ok) {
+    fb.textContent = courseHelpUsed ? "Верно с помощью. Повторите задачу с чистого листа." :
+      "Верно! Ответ " + p.ans + ".";
+  } else {
+    const advice = wrongAnswer(p, value);
+    fb.textContent = (advice.startsWith("Промежуточный") ? "" : "Пока неверно. ") + advice;
+  }
   renderNav();
-  paintSelection();
+  return ok;
 }
 
 function revealSolution() {
+  const open = $("solBox").style.display !== "block";
+  $("btnSolution").setAttribute("aria-expanded", String(open));
+  $("btnSolution").textContent = open ? "Скрыть решение" : "Решение";
+  if (!open) { $("solBox").style.display = "none"; return; }
+  courseHelpUsed = true;
+  lengthsOpen = true;
   const p = prob();
   saveRec(p.id, prev => ({
     ...prev,
     st: prev.st === "ok" ? "ok" : "fail",
-    revealed: true,
+    revealed: true, usedHelp: true,
     attempts: cnt(prev.attempts),
     wrong: cnt(prev.wrong),
     topic: topicOf(p),
     updatedAt: Date.now()
   }));
+  showFollowUp();
   const box = $("solBox");
   box.style.display = "block";
   /* строки решения — разметка банка (<b>…</b>), ответ — текст */
@@ -820,32 +1023,56 @@ function revealSolution() {
   paintSelection();
 }
 
+function submitAnswer() {
+  const ok = check();
+  if (ok === undefined) return;
+  if (ok) {
+    lengthsOpen = true;
+    if (T.renderer) paintSelection();
+  }
+  if (ok || courseHelpUsed) showFollowUp(ok);
+  else $("revisit").hidden = true;
+}
+
 /* ---------- события ---------- */
 function bind() {
-  $("btnCheck").onclick = check;
-  $("answer").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  $("btnCheck").onclick = submitAnswer;
+  $("answer").addEventListener("keydown", e => { if (e.key === "Enter") submitAnswer(); });
   $("btnHint").onclick = () => {
     const b = $("hintBox");
-    b.style.display = b.style.display === "block" ? "none" : "block";
-    b.textContent = prob().hint;
+    const open = b.style.display !== "block";
+    b.style.display = open ? "block" : "none";
+    $("btnHint").setAttribute("aria-expanded", String(open));
+    $("btnHint").textContent = open ? "Скрыть подсказку" : "Подсказка";
+    if (open) useHelp();
   };
+  $("restart").onclick = () => showProblem(true);
+  $("checkStep").onclick = checkStep;
+  $("stepValue").addEventListener("keydown", e => { if (e.key === "Enter") checkStep(); });
   $("btnSolution").onclick = revealSolution;
   $("btnConstruct").onclick = () => {
     constructOn = !constructOn;
     const b = $("btnConstruct");
     b.classList.toggle("on", constructOn);
+    b.setAttribute("aria-pressed", String(constructOn));
     b.textContent = constructOn ? "✦ Скрыть построение" : "✦ Показать построение";
     if (constructOn && T.constructBuild) T.constructBuild();
     else if (!constructOn && T.constructHide) T.constructHide();
   };
-  $("btnPrev").onclick = () => { if (idx > 0) { idx--; showProblem(); } };
-  $("btnNext").onclick = () => { if (idx < LIST.length - 1) { idx++; showProblem(); } };
+  $("btnPrev").onclick = () => { if (idx > 0) { idx--; showProblem(true); } };
+  $("btnNext").onclick = () => { if (idx < LIST.length - 1) { idx++; showProblem(true); } };
   $("navToggle").onclick = () => {
     const p = $("navPanel");
     p.style.display = p.style.display === "block" ? "none" : "block";
+    $("navToggle").setAttribute("aria-expanded", String(p.style.display === "block"));
   };
-  $("btnRotate").onclick = () => { autoRot = !autoRot; $("btnRotate").classList.toggle("on", autoRot); };
-  $("btnHome").onclick = () => T.goHome();
+  $("btnRotate").onclick = () => { autoRot = !autoRot; $("btnRotate").classList.toggle("on", autoRot); $("btnRotate").setAttribute("aria-pressed", String(autoRot)); };
+  $("btnHome").onclick = () => {
+    autoRot = false;
+    $("btnRotate").classList.remove("on");
+    $("btnRotate").setAttribute("aria-pressed", "false");
+    T.goHome?.();
+  };
 }
 
 /* ---------- панель «Выделенные отрезки» на узком экране ----------
