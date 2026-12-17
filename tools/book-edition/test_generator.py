@@ -428,6 +428,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_current_picker_version_and_exact_public_deltas_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual((ROOT / "index.html").read_bytes(), raw.encode("utf-8"))
         self.assertEqual(raw.count(builder.PUBLIC_PICKER_ASSETS), 1)
         self.assertEqual(hashlib.sha256(builder.strip_public_school_home(raw).encode()).hexdigest(),
                          "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
@@ -444,14 +445,14 @@ class GeneratorTests(unittest.TestCase):
                 builder.strip_public_school_home(broken)
 
     def test_geometry_picker_matches_the_single_public_addition_in_1129(self):
-        # Exact index.html bytes from f7be80fa and its parent dd6284bd.
-        # The video-model workflow also runs this test in a shallow checkout.
-        after = (ROOT / "index.html").read_bytes().decode()
-        self.assertEqual(hashlib.sha256(after.encode()).hexdigest(),
-                         "9508e854c1c3bb74077b5e236ce193c96955c5bfc1f3624d981620f12db63ee8")
+        # The video-model workflow uses a shallow checkout. Pin the two reviewed
+        # home files directly instead of relying on absent Git parents.
+        after = (ROOT / "index.html").read_text(encoding="utf-8")
         row = builder.PUBLIC_GEOMETRY_ROW
         self.assertEqual(after.count(row), 1)
         before = after.replace(row, "", 1)
+        self.assertEqual(hashlib.sha256(after.encode()).hexdigest(),
+                         "9508e854c1c3bb74077b5e236ce193c96955c5bfc1f3624d981620f12db63ee8")
         self.assertEqual(hashlib.sha256(before.encode()).hexdigest(),
                          "91947c0470c74e9d05edf224913c6c157683731e2e633f5c5f3cd6f531a20106")
         self.assertEqual(builder.strip_public_school_home(after), builder.strip_public_school_home(before))
