@@ -131,10 +131,50 @@ async function check(browser, width, js) {
     console.log(width,js?'interactive':'HTML','OK');
   } finally { await page.close(); }
 }
+// Reloading the last step creates a new document with the previous step hidden.
+// Traverse the real history entries, including the browser's scroll restoration.
+async function checkHistory(browser, width) {
+  const page = await browser.newPage({viewport:{width, height:width === 320 ? 568 : 844}});
+  page.setDefaultTimeout(6500);
+  const el = selector => page.locator(selector);
+  async function at(hash) {
+    await page.waitForURL(start + hash);
+    await page.waitForFunction(selector => {
+      const step = document.querySelector(selector);
+      const heading = step.querySelector('h2').getBoundingClientRect();
+      return !step.hidden && step === document.activeElement &&
+        heading.height > 0 && heading.top >= 0 && heading.bottom <= innerHeight;
+    }, hash);
+  }
+  try {
+    await page.goto(start + '#transfer');
+    await el('#transfer-answer').fill('126');
+    await el('#transfer-answer').press('Enter');
+    await el('#try-alone a').press('Enter');
+    await at('#independent');
+    await page.reload();
+    await el('#solo-answer').fill('37');
+    await page.goBack();
+    await at('#transfer');
+    await el('#transfer-answer').fill('54');
+    await el('#transfer-answer').press('Enter');
+    assert.match(await el('#transfer-feedback').innerText(), /внутренний угол/);
+    await page.goForward();
+    await at('#independent');
+    assert.equal(await el('#solo-answer').inputValue(), '37');
+    assert.equal(await el('#solo-solution').getAttribute('open'), null);
+    await page.goBack();
+    await at('#transfer');
+    assert.equal(await el('#transfer-answer').inputValue(), '54');
+    console.log(width, 'reload, back, forward, back OK');
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   try {
     for (const width of [320,390,1280]) for (const js of [false,true]) await check(browser,width,js);
+    for (const width of [320,390,1280]) await checkHistory(browser,width);
     console.log('ANGLE_TRANSFER_1133_OK');
   } finally { await browser.close(); }
 })().catch(e => {console.error(e);process.exitCode=1;});
