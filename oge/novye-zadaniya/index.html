@@ -93,6 +93,22 @@ footer{padding:18px 0 34px;display:flex;flex-wrap:wrap;gap:12px;justify-content:
 #trialTip{font-size:14px;margin:8px 0}
 #previous{overflow-wrap:anywhere}
 @media(max-width:680px){#methodBar button{flex:auto}.switch{margin-bottom:6px}}
+#openMap{color:var(--teal);padding:6px 10px}
+#studyMap{width:min(94vw,680px);max-width:96vw;max-height:90vh;overscroll-behavior:contain;padding:0;border:0;border-radius:16px;color:var(--ink)}
+#studyMap[open]{display:flex;flex-direction:column}
+#studyMap::backdrop{background:#0d203b88}
+#studyMap .bar{padding:10px 16px}
+#filterMap{width:100%;margin-top:2px}
+@media(max-height:450px){#studyMap .bar{padding:6px 12px;gap:4px}#studyMap .bar .note{display:none}}
+#mapRows{overflow:auto;overscroll-behavior:contain;scroll-padding:8px;padding:0 16px 10px;border-top:1px solid var(--rule)}
+#mapRows section{padding:12px 0;overflow-wrap:anywhere}
+#mapRows section+section{border-top:1px solid var(--rule)}
+#mapRows h3{margin:0 0 4px;font-size:16px}
+#mapRows button{font-size:14px;padding:6px 10px}
+#mapRows .controls{margin-top:6px;gap:6px}
+#mapRows .miss{color:#97380e;background:#fff6ee;border-color:#eac8af}
+#mapRows .pass{color:var(--teal);background:var(--tint)}
+#mapRows .note{margin:4px 0}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -100,7 +116,7 @@ footer{padding:18px 0 34px;display:flex;flex-wrap:wrap;gap:12px;justify-content:
 <body>
 <header><div class="frame">
  <div class="flex"><a class="brand" href="https://mathexam.space/">Math<span>Exam</span></a><a href="https://mathexam.space/oge/">← Курс ОГЭ</a></div>
- <div class="flex score"><span id="score"></span><progress id="overall" aria-label="Решено во всём сборнике"></progress></div>
+ <div class="flex score"><span id="score"></span><progress id="overall" aria-label="Решено во всём сборнике"></progress><button id="openMap" aria-haspopup="dialog" aria-controls="studyMap">Мои 37 типов</button></div>
 </div></header>
 <main class="frame">
  <div class="bar intro"><h1>Новые задания ОГЭ · 2026</h1><select id="jump" aria-label="Перейти к странице сборника"></select></div>
@@ -109,7 +125,7 @@ footer{padding:18px 0 34px;display:flex;flex-wrap:wrap;gap:12px;justify-content:
  <div class="layout">
   <aside class="side"><div class="eyebrow" id="section"></div><nav id="subtypes" aria-label="Типы задач"></nav><a id="more" class="footlink"></a></aside>
   <article class="work">
-   <div class="bar"><div id="source" class="eyebrow"></div><button class="clean" id="share">Ссылка на задачу</button></div>
+   <div class="bar"><div id="source" class="eyebrow" tabindex="-1"></div><button class="clean" id="share">Ссылка на задачу</button></div>
    <div hidden id="copybox"><input aria-label="Ссылка на задачу" readonly id="url"></div>
    <h2 id="title"></h2>
    <div class="bar"><nav class="pager" id="pages" aria-label="Примеры"></nav><div class="switch" role="group" aria-label="Режим решения"><button id="guide">С обучением</button><button id="alone">Только ответ</button></div></div>
@@ -135,6 +151,7 @@ footer{padding:18px 0 34px;display:flex;flex-wrap:wrap;gap:12px;justify-content:
    <div class="controls" id="methodBar">
     <button id="transfer">Проверить способ на другом примере</button>
     <button class="clean" id="mix">Типы вперемешку</button>
+    <button class="clean" id="reviewMap" aria-haspopup="dialog" aria-controls="studyMap">Мои результаты по типам</button>
    </div>
    <div class="note" id="trialNote" role="status"></div>
    <div class="note" id="methodStatus"></div>
@@ -143,6 +160,15 @@ footer{padding:18px 0 34px;display:flex;flex-wrap:wrap;gap:12px;justify-content:
  </div>
  <footer><span id="saveNote">Ваши результаты сохраняются в этом браузере.</span><a href="https://mathexam.space/trainers/oge-course/">Все 25 номеров ОГЭ →</a></footer>
 </main>
+<dialog id="studyMap" aria-labelledby="mapTitle">
+ <div class="bar">
+  <h2 id="mapTitle">Мои 37 типов</h2>
+  <button id="closeMap" autofocus>Закрыть</button>
+  <select id="filterMap" aria-label="Какие типы показать"></select>
+  <p class="note">Попытки в этом браузере. Нажми на пример, чтобы вернуться к нему.</p>
+ </div>
+ <div id="mapRows" tabindex="0" role="region" aria-label="Результаты по типам"></div>
+</dialog>
 <script>
 'use strict';
 const groups=[];
@@ -1793,14 +1819,94 @@ function buildMethod(id,t,i){
 }
 for(const x of all)x.method=buildMethod(x.g.id,x.t,x.i);
 for(const g of groups)g.topic=all.find(x=>x.g===g).method.title;
-const issues={cue:'что дано',plan:'выбор способа',calc:'решение'};
+const issues={cue:'условие',plan:'выбор способа',calc:'решение'};
+function reportFor(g){
+  const rows=all.filter(x=>x.g===g).map(item=>({item,work:read('work.'+item.key),mark:progress.get(item.key)}));
+  const gaps=rows.filter(r=>Object.keys(issues).includes(r.work?.diagnosis));
+  // A first-try answer alone also earns mark 2. Only a clean transfer records 'passed'.
+  const passed=rows.filter(r=>r.mark===2&&r.work?.diagnosis==='passed');
+  return {g,rows,gaps,passed};
+}
 function methodSummary(g){
-  const batch=all.filter(x=>x.g===g);
-  const reports=batch.map(x=>read('work.'+x.key)?.diagnosis);
-  const passed=reports.filter(r=>r==='passed').length;
-  const gaps=Object.keys(issues).filter(k=>reports.includes(k)).map(k=>issues[k]);
-  return [passed?'Без подсказок · способ и ответ верны в '+passed+' прим.':'',
-    gaps.length?'Повторить — '+gaps.join(', '):''].filter(Boolean).join(' · ');
+  const {gaps,passed}=reportFor(g);
+  const kinds=[...new Set(gaps.map(r=>issues[r.work.diagnosis]))];
+  return [passed.length?'Без подсказок · способ и ответ верны в '+passed.length+' прим.':'',
+    kinds.length?'Были ошибки — '+kinds.join(', '):''].filter(Boolean).join(' · ');
+}
+function mapVisit(item){
+  $('studyMap').close();
+  const focus=()=>$('source').focus();
+  if(item===current){fresh();focus();return;}
+  window.addEventListener('hashchange',focus,{once:true});
+  go(item.key);
+}
+function showMap(){
+  refreshProgress();
+  const reports=groups.map(reportFor);
+  const seen=reports.flatMap(r=>r.rows.filter(v=>v.work||v.mark).map(v=>v.item));
+  // Undated snapshots: a type can have both an error and a successful transfer.
+  const filters=[
+    ['Все типы',reports],
+    ['Были ошибки',reports.filter(r=>r.gaps.length)],
+    ['Без помощи',reports.filter(r=>r.passed.length)]
+  ];
+  const filter=$('filterMap'),list=$('mapRows');
+  filter.replaceChildren(...filters.map(([label,items],i)=>new Option(label+' · '+items.length,i)));
+  function draw(){
+    list.replaceChildren();
+    list.scrollTop=0;
+    const items=filters[filter.selectedIndex][1];
+    if(!items.length)list.textContent=filter.selectedIndex===1?'Здесь появятся примеры с ошибками в выборе способа, работе с условием или решении.':
+      'Нажми «Проверить способ на другом примере». Выбери способ, обоснуй его и реши задачу без помощи.';
+    for(const {g,rows,gaps,passed} of items){
+      const section=document.createElement('section');
+      const title=document.createElement('h3');
+      title.textContent=g.id+' · '+g.topic;
+      const note=document.createElement('p');
+      note.className='note';
+      const solved=rows.filter(r=>r.mark).length;
+      note.textContent='Решено '+solved+' из '+rows.length;
+      if(solved&&!passed.length)note.textContent+=' · Самостоятельный выбор способа ещё не подтверждён';
+      const actions=document.createElement('div');
+      actions.className='controls';
+      function button(label,style,action){
+        const b=document.createElement('button');
+        b.textContent=label;
+        b.setAttribute('aria-label',label+' · тип '+g.id);
+        b.className=style;
+        b.onclick=action;
+        actions.append(b);
+      }
+      function visit(row,label,style=''){
+        button(label+' · пр. '+(row.item.i+1),style,()=>mapVisit(row.item));
+      }
+      const trial=rows.find(r=>r.work?.trial&&!r.work.ok);
+      if(trial)visit(trial,'Продолжить проверку');
+      for(const row of gaps){
+        if(row!==trial)visit(row,'Была ошибка · '+issues[row.work.diagnosis],'miss');
+        else note.textContent+=' · Была ошибка — '+issues[row.work.diagnosis];
+      }
+      for(const row of passed)visit(row,'Способ и ответ верны без помощи','pass');
+      const draft=rows.find(r=>r.work&&!r.mark&&!r.work.trial&&!gaps.includes(r));
+      if(draft)visit(draft,'Продолжить');
+      if(!actions.childElementCount)visit(rows.find(r=>!r.mark)||rows[0],solved?'К примеру':'Начать');
+      if(!trial&&(gaps.length||solved)){
+        const source=(gaps[0]||rows.find(r=>r.mark)).item;
+        if(rows.some(r=>unseen(r.item,seen))){
+          button('Проверить на новом примере','main',()=>{
+            $('studyMap').close();
+            if(transfer(false,source))window.addEventListener('hashchange',()=>$('source').focus(),{once:true});
+            else $('trialNote').scrollIntoView({block:'nearest'});
+          });
+        }else note.textContent+=' · Новых примеров не осталось';
+      }
+      section.append(title,note,actions);
+      list.append(section);
+    }
+  }
+  filter.onchange=draw;
+  draw();
+  $('studyMap').showModal();
 }
 function duplicateHelp(){
   return all.some(x=>{
@@ -1815,16 +1921,24 @@ function signature(t){
   return JSON.stringify([s.line,s.a]);
 }
 let pendingTrial;
-function transfer(mixed){
+function unseen(x,seen){
+  return !seen.some(y=>x.t.q===y.t.q&&x.t.art===y.t.art);
+}
+function transfer(mixed,fromMap){
   if(!fresh())return;
   refreshProgress();
-  const pool=all.filter(x=>(mixed?x.g!==current.g:x.g===current.g)&&
-    (x.t.q!==current.t.q||x.t.art!==current.t.art));
+  const source=fromMap||current;
+  const pool=all.filter(x=>(mixed?x.g!==source.g:x.g===source.g)&&
+    (x.t.q!==source.t.q||x.t.art!==source.t.art));
   // Skip open drafts and avoid reusing a condition already seen in a duplicate entry.
   const seen=all.filter(x=>progress.has(x.key)||read('work.'+x.key));
-  const unused=pool.filter(x=>!seen.some(y=>x.t.q===y.t.q&&x.t.art===y.t.art));
+  const unused=pool.filter(x=>unseen(x,seen));
+  if(fromMap&&!unused.length){
+    $('trialNote').textContent='Новых примеров этого типа уже нет. Открой результаты ещё раз.';
+    return false;
+  }
   const available=unused.length?unused:pool.filter(x=>progress.has(x.key)&&finished(x,read('work.'+x.key)));
-  const other=available.filter(x=>signature(x.t)!==signature(current.t));
+  const other=available.filter(x=>signature(x.t)!==signature(source.t));
   const options=other.length?other:available;
   if(!options.length){
     $('trialNote').textContent='Закончи другой начатый пример. Открытые черновики останутся на месте.';
@@ -1833,6 +1947,7 @@ function transfer(mixed){
   const next=options[Math.floor(Math.random()*options.length)];
   pendingTrial={key:next.key,repeat:!unused.length,work:JSON.stringify(read('work.'+next.key))};
   go(next.key);
+  return true;
 }
 function finished(item,x){
   return x?.ok&&x.phase===undefined&&x.k===item.t.steps.length-1;
@@ -2291,6 +2406,8 @@ $('restart').onclick=()=>{
   begin(state.solo&&!state.trial,!!(state.trial||state.assisted||state.ok||state.planned||state.phase===1||(!state.solo&&state.k>0)),!!state.trial);
   render();
 };
+$('openMap').onclick=$('reviewMap').onclick=showMap;
+$('closeMap').onclick=()=>$('studyMap').close();
 $('transfer').onclick=()=>transfer(false);
 $('mix').onclick=()=>transfer(true);
 $('prev').onclick=()=>changeTask(-1);
