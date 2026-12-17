@@ -3365,10 +3365,10 @@
       "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "79b4778e3727cb367287a74d0651918aa936e357133979563085ccbb0002fc17",
-      "afterSha256": "4db8e1c9f0feec9747b33870e10ce54b8d31343dc9da74737967236dbb097631",
+      "beforeSha256": "8a1a40e1e5ba1774d465aaf8a39cd028b8350ec0f60160057bd0d129e7d60f45",
+      "afterSha256": "99f122d72fc91fa1fd6d333d043c0ba89bef98e584a6ab2bf9d80253fe237b65",
       "placement": "before-head-close",
-      "sourceSha": "5529e55930ca9e83ed178bbc9cdb2ffbe491290a"
+      "sourceSha": "87e2c80e636e8f92da35f985c63c42b8bca676ce"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "8b5eab7a58995b900fcd9546efcbab02013393dbd1da2d250df90cd6664cd320",
@@ -9223,6 +9223,22 @@
         "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
       },
       "reason": "Time-limited January 2027 profile maths enrollment link. No changes to training or navigation scripts.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5529e55930ca9e83ed178bbc9cdb2ffbe491290a",
+      "sourceBaseSha": "87e2c80e636e8f92da35f985c63c42b8bca676ce",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_VECTORS_20261217.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "79b4778e3727cb367287a74d0651918aa936e357133979563085ccbb0002fc17",
+        "afterSha256": "4db8e1c9f0feec9747b33870e10ce54b8d31343dc9da74737967236dbb097631",
+        "placement": "before-head-close",
+        "sourceSha": "5529e55930ca9e83ed178bbc9cdb2ffbe491290a"
+      },
+      "reason": "Add lesson 10, its interactive 3D vector model and homework to the college catalog.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
