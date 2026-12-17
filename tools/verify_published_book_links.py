@@ -15,7 +15,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/book-edition"))
 import division_errata
-from live_entry_preflight import add_brief
+from live_entry_preflight import active_contract, add_brief, safe_read
 
 ORIGIN = "https://mathexam.space"
 REPORT = "docs/reports/oge-published-20261118-links.json"
@@ -52,8 +52,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def static():
-    record = json.loads((ROOT / REPORT).read_text())
-    manifest = json.loads((ROOT / MANIFEST).read_text())
+    record = json.loads(safe_read(ROOT, REPORT))
+    manifest = json.loads(safe_read(ROOT, MANIFEST))
     entries = {e["bookUrl"]: e for e in manifest["entries"]}
     frozen_files = {e["path"]: e for e in manifest["files"]}
     division_errata.deployed_rows(ROOT, frozen_files)
@@ -65,6 +65,7 @@ def static():
     assert sum(r["kind"] == "direct" for r in rows) == 10
     assert sum(r["kind"] == "external" for r in rows) == 1
     assert {r["id"] for r in rows if r["kind"] == "fixed-alias"} == {f"{i:02d}" for i in range(1,72)} - {"54","58","65","66","68","70"}
+    active = active_contract(ROOT, [path_for(r["printed"]) for r in rows if r["kind"] == "fixed-alias"])
     parser = Links()
     parser.feed((ROOT / MAP).read_text())
     expected = {}
@@ -80,7 +81,7 @@ def static():
             continue
         for url in [row["printed"], row["recommended"]]:
             p = path_for(url)
-            raw = (ROOT / p).read_bytes()
+            raw = safe_read(ROOT, p)
             assert len(raw) > 200, p
             expected[url] = sha(raw)
         if row["kind"] == "fixed-alias":
@@ -89,12 +90,12 @@ def static():
             assert row["recommended"] == (ORIGIN + "/oge/" if row["id"] == "01" else ORIGIN + "/trainers/oge13-inequalities-series.html" if row["id"] == "56" else entry["sourceUrl"])
             for url in [row["printed"], row["expectedFrozen"]]:
                 p = path_for(url)
-                raw = (ROOT / p).read_bytes()
+                raw = safe_read(ROOT, p)
                 if url == row["printed"]:
-                    backup = ROOT / "docs/book-archive/oge26-2-original" / (row["id"] + ".html.txt")
-                    preview = ROOT / "books/oge-live" / row["id"] / "index.html"
-                    assert sha(backup.read_bytes()) == frozen_files[p]["sha256"], p
-                    assert raw == add_brief(row, preview.read_bytes()), p
+                    backup = safe_read(ROOT, "docs/book-archive/oge26-2-original/" + row["id"] + ".html.txt")
+                    preview = safe_read(ROOT, "books/oge-live/" + row["id"] + "/index.html")
+                    assert sha(backup) == frozen_files[p]["sha256"], p
+                    assert raw == (add_brief(row, preview) if active else backup), p
                 else:
                     assert sha(raw) == frozen_files[p]["sha256"], p
                 expected[url] = sha(raw)

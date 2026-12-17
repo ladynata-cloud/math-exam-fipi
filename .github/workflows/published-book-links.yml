@@ -33,7 +33,10 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - run: python3 tools/verify_published_book_links.py
-      - run: python3 tools/book-edition/live_entry_preflight.py --activated
+      - name: Verify the exact active or restored set against the base
+        env:
+          BOOK_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: python3 tools/book-edition/live_entry_preflight.py --contract --base "$BOOK_BASE"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.21.0'

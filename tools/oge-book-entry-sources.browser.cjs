@@ -1,10 +1,10 @@
 'use strict';
 // Actual source pages served from the checkout. No synthetic destination fixture.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
-const {loadEntries,directEntries}=require('./oge-book-entry-pilot.cjs');
+const {isActive,loadEntries,directEntries}=require('./oge-book-entry-pilot.cjs');
 const root=path.resolve(__dirname,'..');
 const record=JSON.parse(fs.readFileSync(path.join(root,'docs/reports/oge-published-20261118-links.json')));
-const aliases=loadEntries(root),direct=directEntries(record);
+const active=isActive(root),aliases=loadEntries(root),direct=directEntries(record);
 const directRules=[["радиус|касательная",null],["вписанный угол",null],["признака|трёх элементов",null],["огэ по математике",null],["округляем и прикидываем","#estimate-answer"],["графики функций",null],["уравнения",null],["округление чисел","#place"],["округление чисел","#place","1"],["округление чисел","#place","2"]];
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.pdf':'application/pdf','.gif':'image/gif','.woff2':'font/woff2'};
 (async()=>{
@@ -35,10 +35,25 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
     page.on('pageerror',err=>errors.push(err.message));
     page.on('response',response=>{if(response.url().startsWith(origin+'/')&&response.status()>=400)missing.push({url:response.url().replace(origin,''),status:response.status(),type:response.request().resourceType()});});
     const result={id:e.id??null,expected:e.current,width,bookTitle:e.title,pass:false};
+    const documents=[];
+    page.on('request',req=>{
+     if(req.isNavigationRequest() && req.frame()===page.mainFrame())documents.push(req.url());
+    });
     try{
      const response=await page.goto(origin+(e.id?e.printed:e.current),{waitUntil:'domcontentloaded',timeout:15000});
      assert(response&&response.ok(),'Entry HTTP');
-     if(e.id){
+     if(e.id&&!active){
+      const frozen=e.id==='56'?'/book/oge/2026-10-31/v2/trainers/oge13-inequalities-series.html':
+       e.archived+(['06','12'].includes(e.id)?'?v=1':'');
+      await page.waitForURL(origin+frozen);
+      await page.waitForFunction(()=>window.MathExamBookEdition && document.querySelector('.book-edition-note'));
+      assert.deepEqual(documents,[origin+e.printed,origin+e.archived,...(e.id==='56'?[origin+frozen]:[])],'Exact redirect chain');
+      assert.equal(page.url(),origin+frozen,'Restored archive');
+      assert((await page.title()).trim(),'Empty archive title');
+      result.restored=frozen;
+      const current=await page.goto(origin+e.current,{waitUntil:'domcontentloaded',timeout:15000});
+      assert(current&&current.ok(),'Current exercise HTTP');
+     }else if(e.id){
       assert.equal(await page.locator('h1').textContent(),e.title);
       assert.equal(await page.locator('#practice').getAttribute('href'),e.current);
       assert.equal(await page.locator('#archive').getAttribute('href'),e.archived);

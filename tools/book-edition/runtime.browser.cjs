@@ -15,6 +15,9 @@ const manifest = JSON.parse(manifestBytes);
 assert.equal('/' + manifest.prefix, prefix);
 const aliases = '/' + manifest.aliasPrefix;
 const version = prefix.split('/').at(-2);
+const contract = JSON.parse(fs.readFileSync(path.join(root,'docs/book-archive/oge26-2-live-contract.json'),'utf8'));
+assert(['active','rolled-back'].includes(contract.status));
+const liveAliases = new Set(version==='v2' && contract.status==='active' ? contract.ids : []);
 const manifestHash=crypto.createHash('sha256').update(manifestBytes).digest('hex');
 const out = path.resolve(process.env.BOOK_EDITION_ARTIFACTS || path.join(root, 'artifacts/book-edition', version==='v1'?'':version));
 const isolationOnly = process.env.BOOK_ISOLATION_ONLY === '1';
@@ -34,8 +37,10 @@ async function ready(page, url) {
   await page.goto(url, {waitUntil:'load'});
   const requested=new URL(url);
   const entry=manifest.entries.find(e=>new URL(e.bookUrl).pathname===requested.pathname);
-  if(entry && version==='v2' && !requested.search && !requested.hash &&
-     new URL(page.url()).pathname===requested.pathname){
+  // A legacy redirect can still be pending at "load". Only the exact active
+  // set may show the chooser; those URLs must never skip it automatically.
+  if(entry && liveAliases.has(entry.id) && !requested.search && !requested.hash){
+    assert.equal(page.url(), requested.href);
     const archive=page.locator('#archive');
     assert.equal(await archive.getAttribute('href'),new URL(entry.frozenUrl).pathname);
     assert(await archive.isVisible());
