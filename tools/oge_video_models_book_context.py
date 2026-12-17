@@ -12,6 +12,7 @@ GRAPH_INTERSECTIONS = json.loads((ROOT / 'tools/fixtures/oge22-intersections-dis
 QUADRILATERAL_ANGLES = json.loads((ROOT / 'tools/fixtures/oge17-right-angles-display.json').read_text())
 PROOF_ANGLES = json.loads((ROOT / 'tools/fixtures/oge24-proof-angles-display.json').read_text())
 INDEPENDENT = json.loads((ROOT / 'tools/fixtures/oge-independent-lessons.json').read_text())
+EXAM_RECOVERY = json.loads((ROOT / 'tools/fixtures/oge25-exam-recovery.json').read_text())
 LABEL = 'Разобраться на модели'
 SUMMARY_HTML = '<summary data-ovm-open="">' + LABEL + '</summary>'
 ASSETS = ['/trainers/oge-video-models.css', '/trainers/oge-video-graphs.js',
@@ -30,7 +31,7 @@ def sha(raw):
 
 def restore_independent_lesson(file, raw):
     """Reverse a complete reviewed page, checking both page and script hashes."""
-    rule = INDEPENDENT.get(file)
+    rule = INDEPENDENT.get(file) or EXAM_RECOVERY.get(file)
     if not rule or sha(raw) != rule['afterSha256']:
         return raw
 

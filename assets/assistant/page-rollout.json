@@ -3134,10 +3134,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task11-graphs-trainer.html": {
-      "beforeSha256": "b4672373766fa7f0db3732cdfa469f28b03b8855c00f193536788f20bb5fe90e",
-      "afterSha256": "851ac37c2afdff4343df1a25e56d3bbab42c996a1abae597bcd687700a6f7d67",
+      "beforeSha256": "c83105225e2d333ba3ed5d268e86bb4802b78f95a6ff98299cf66e282eaf4c56",
+      "afterSha256": "2a427924b03ce43a85348fc1cab9df234cf55bc8b5ca7209f119f4ca465ecc78",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "f9e25fab7000a169385717842b56b49240c74cbe"
     },
     "trainers/oge-task12-formulas-trainer.html": {
       "beforeSha256": "18c3afc02af9ac2c637655b8cb444c5341b0e6f43138e4c30fc437afed7ad7fb",
@@ -3197,15 +3197,16 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task24-proofs.html": {
-      "beforeSha256": "c1100f3f3a5493488528db4012f802feeff9840618e68cccd8666d6a4557f47b",
-      "afterSha256": "c4fc88e960227db15a77e2fff8091a3e1ec086dabb7e83bb93aeae583603e292",
+      "beforeSha256": "21e3716c5911675de85ce3db21e4ca92826fcf9f92009e3cc2aa543d74c59403",
+      "afterSha256": "36020eba08cf9d1e7815ba86240026d37171a3ba810acf3b90b6a80febb48981",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task25-geometry.html": {
-      "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
-      "afterSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
-      "placement": "before-head-close"
+      "beforeSha256": "38e163faa784cbf6d5ea1e3c996cdeddbdad64bb9e4171236b8bad4bd6b90dc4",
+      "afterSha256": "f1e383db44d939f7e178fa7f347144b834dc09df5f15b3807df1199d93a5cd7a",
+      "placement": "before-head-close",
+      "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task6-fractions.html": {
       "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",

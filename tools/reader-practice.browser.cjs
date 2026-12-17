@@ -8,6 +8,15 @@ const html=fs.readFileSync(path.join(root,file,'index.html'),'utf8');
 const entries=JSON.parse(fs.readFileSync(path.join(root,'docs/reports/oge-published-20261118-links.json'))).rows.filter(r=>r.kind!=='external');
 const bank=JSON.parse(html.match(/id="bank">([^<]+)<\/script>/)[1]);
 assert.equal(new Set(bank.flatMap(c=>c.problems.map(q=>q.question))).size,225);
+// The second proof pairs B with F, while the third uses the perimeter.
+// Pin both explanations independently of the chapter-wide cue about DF.
+const [,second,third]=bank.find(c=>c.key==='d03').problems;
+assert.deepEqual([second.wrong,second.answer],['8','11']);
+assert.equal(second.cue,'Стороне AB соответствует DF. Какая сторона лежит напротив угла F?');
+assert.equal(second.proof,'Углы B и F лежат между равными сторонами. По первому признаку △ABC = △DFE. Вершине A соответствует D, а C — E. Значит, DE = AC = 11.');
+assert.deepEqual([third.wrong,third.answer],[String(9+12),String(37-9-12)]);
+assert.equal(third.cue,'Это сумма известных сторон AB и BC. Сколько остаётся на третью сторону?');
+assert.equal(third.proof,'△ABC = △DEF по двум сторонам и углу между ними. Сторона DF соответствует AC. Поэтому DF = AC = 37 − 9 − 12 = 16.');
 const cases=[];
 let direct=0;
 for(const r of entries){
@@ -76,10 +85,11 @@ assert.equal(cases.length,86);
               check($('form').getBoundingClientRect().bottom+scrollY<=innerHeight+1,'form below');
               if(wrong){
                 $('answer').value=q.wrong;$('form').requestSubmit();
-                check($('tip').textContent===c.cue&&!$('proof').textContent,'cue');targeted++;
+                check($('tip').textContent===(q.cue||c.cue)&&!$('proof').textContent,'cue');targeted++;
               }
               $('answer').value=q.answer;$('form').requestSubmit();
               check(done()&&record.grades.at(-1)===(wrong?'guided':'solo'),'credit');
+              if(c.key==='d03')check($('proof').textContent===q.proof,'proof');
               check(document.documentElement.scrollWidth<=innerWidth+1,'proof overflow');
               if(!wrong)count++;
               if(record.i!==2)$('next').click();

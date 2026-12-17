@@ -10,6 +10,29 @@ const cases=[
   [24,63,'d03',[0,1,1,0,2],'AB = CB','oge-task24-proofs'],
   [25,65,'d01',['13',1,0,'5','12'],'= 12','oge-task25-geometry']
 ];
+// Exercise the original d03 proof and its shuffled quiz, outside the book panel.
+async function checkProofQuestion(page,width){
+  const pick=name=>page.locator('#pool').getByRole('button',{name}).click();
+  async function checkStep(id){
+    const step=page.locator('#'+id);
+    assert(await step.isVisible(),id);
+    if(width>820)return;
+    const box=await step.boundingBox();
+    assert(box.y>=-1&&box.y+box.height<=page.viewportSize().height+1,id+' outside viewport at '+width);
+    if(id!=='msg')assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+  }
+  for(const name of [/^Так как ∠A/,/^AC = A₁C₁, поэтому/,/^AB = A₁B₁, поэтому/,/^Точки B и C/,/^Треугольники полностью/])await pick(name);
+  await page.locator('#nextBtn').click();
+  await checkStep('poolTtl');
+  assert.match(await page.locator('#poolTtl').textContent(),/угол МЕЖДУ сторонами/);
+  await pick(/^Без разницы/);
+  assert(await page.locator('#fin').isHidden());
+  assert.match(await page.locator('#msg[role="status"]').textContent(),/существуют разные треугольники/);
+  await checkStep('msg');
+  await pick(/^Если равный угол/);
+  await checkStep('finLbl');
+  assert.match(await page.locator('#finLbl').textContent(),/Ошибок по пути: 1\./);
+}
 async function check(browser,width){
   const page=await browser.newPage({viewport:{width,height:740},serviceWorkers:'block'});
   const errors=[],missing=[];
@@ -75,6 +98,11 @@ async function check(browser,width){
     await page.locator('#back').click();
     await page.waitForURL(url=>url.pathname==='/books/oge-links.html');
     assert.equal(await page.locator('#book-query').inputValue(),String(p));
+    if(number===24){
+      await page.goto(url+'?edition=79');
+      await panel.waitFor();
+      await checkProofQuestion(page,width);
+    }
     await page.goto(url+'?board=1');
     assert.equal(await panel.count(),0);
   }
