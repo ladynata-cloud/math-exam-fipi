@@ -107,6 +107,31 @@ async function examine(browser, width, height, js) {
         ['-7','-1',/границы/],['0','-6',/концах/],['-1','-1',/второе/],['-2','-4',/справа/],
         ['−1','−5',/Верно/],['-5','-1',/Верно/]]) await attempt([a,b],expected);
     }
+    const paper = l('#paper-interval');
+    if (js) {
+      assert.equal(await paper.count(), 0);
+      assert.equal(await sample.locator('a[href="#paper-interval"]').count(), 0);
+    } else {
+      await click(sample.locator('a[href="#paper-interval"]'));
+      await page.waitForURL(ege + '#paper-interval');
+      assert.equal(await paper.evaluate(e => document.activeElement === e), true);
+      assert.equal(await paper.locator('details[open]').count(), 0);
+      assert.match(await paper.innerText(), /2 sin x = 1/);
+      assert.match(await paper.innerText(), /π\/6; 13π\/6/);
+      assert.doesNotMatch(await paper.innerText(), /5π/);
+      await click(paper.locator('summary').first());
+      assert.match(await paper.innerText(), /горизонталь/);
+      assert.doesNotMatch(await paper.innerText(), /5π/);
+      await click(paper.locator('summary').last());
+      const roots = Array.from({length:13}, (_, i) => i + 1)
+        .filter(k => Math.abs(2 * Math.sin(k * Math.PI / 6) - 1) < 1e-10);
+      assert.deepEqual(roots, [1,5,13]);
+      const answer = roots.map(k => (k === 1 ? '' : k) + 'π/6').join(', ');
+      assert((await paper.innerText()).includes(answer));
+      await fits();
+      await click(paper.locator('a[href="#root-selection"]'));
+      await page.waitForURL(ege + '#root-selection');
+    }
     await click(sample.locator('summary').first());
     await click(sample.locator('summary').last());
     assert.equal(await sample.locator('math').count(),2);

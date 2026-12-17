@@ -526,10 +526,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trigonometry/index.html": {
-      "beforeSha256": "69b68f0bddfdaa05b8a46b650f52c5a636d174c57accbd8e96536824caa85862",
-      "afterSha256": "e9ca32cadf3e510c9eacd0dd9f3e4d8d795c03949278114bea306d272f9b88d0",
+      "beforeSha256": "200fe607e581e9d4f5b2cbae33a2bc7dcd3196e72faae62f0477313fbb795511",
+      "afterSha256": "12ce6c822a74579fd2dd37b8ffa5800b9d4ddb81cbd42a0a7d80cfc3af14e6c0",
       "placement": "before-head-close",
-      "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
+      "sourceSha": "d2ebbf7daee1b688dff3ffad9587094c398d2b5b"
     },
     "equations/index.html": {
       "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
@@ -9159,6 +9159,22 @@
         "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
       },
       "reason": "Direct paths to the existing fraction and percent exercises.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "4a46978fc345584b1f5bd0969317e7599185d954",
+      "sourceBaseSha": "d2ebbf7daee1b688dff3ffad9587094c398d2b5b",
+      "task": "docs/tasks/1133-interval-paper.md",
+      "changedPaths": [
+        "ege-profil/trigonometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "69b68f0bddfdaa05b8a46b650f52c5a636d174c57accbd8e96536824caa85862",
+        "afterSha256": "e9ca32cadf3e510c9eacd0dd9f3e4d8d795c03949278114bea306d272f9b88d0",
+        "placement": "before-head-close",
+        "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
+      },
+      "reason": "Paper exercise for the no-script root selection path.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
