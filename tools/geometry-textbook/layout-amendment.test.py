@@ -45,6 +45,16 @@ class LayoutAmendment(unittest.TestCase):
   changed=current.replace(b'GeometryGradeRoutes.mount',b'OtherGradeRoutes.mount',1)
   self.assertNotEqual(changed,current)
   self.assertEqual(historical_bytes(entry,changed),changed)
+ def test_search_card_is_bound_to_exact_textbook_bytes(self):
+  from search_entry import before_search_entry,BOOK,WEB
+  html=restore_public_navigator('geometry-course/textbook/index.html',(COURSE/'index.html').read_bytes())
+  self.assertEqual(hashlib.sha256(html).hexdigest(),WEB)
+  self.assertEqual(hashlib.sha256(before_search_entry(html)).hexdigest(),BOOK)
+  for marker in (b'angle-solution',b'../../ggb/15/',b'48',b'description',b'GeometryTextbook.createApp'):
+   self.assertIn(marker,html)
+   mutation=html.replace(marker,b'changed',1)
+   self.assertEqual(before_search_entry(mutation),mutation)
+   self.assertEqual(historical_bytes(COURSE/'index.html',mutation),mutation)
  def test_unbound_runtime_change_invalidates_publication(self):
   with tempfile.TemporaryDirectory() as folder:
    course=Path(folder)/'course';shutil.copytree(COURSE,course)
