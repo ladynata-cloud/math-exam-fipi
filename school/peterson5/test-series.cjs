@@ -46,6 +46,10 @@ for(const id of L.ids) for(let level=1;level<=4;level++){
       assert.equal(L.diagnose(s,good(s)),'',JSON.stringify(s));
       assert(L.diagnose(s,bad(s)));
       if(s.choices)assert.equal(s.choices.length,new Set(s.choices).size,JSON.stringify(s));
+      if(s.kind==='choice')for(const v of s.choices)if(v!==s.answer){
+        const advice=L.diagnose(s,v);
+        assert(advice && advice!==s.hint,id+'/'+level+' seed '+seed+' · '+v);
+      }
       steps++;
     }
   }
