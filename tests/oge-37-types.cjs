@@ -85,8 +85,26 @@ for (const file of ['oge/index.html','trainers/oge-course/index.html']) {
   assert(read(file).includes('href="'+route+'"'),file);
 }
 const subjects = {6:'fractions',8:'powers-roots',9:'equations',10:'probability',15:'triangles',16:'circle',17:'quadrilaterals',20:'equations'};
+const wayfinding=read('assets/oge-wayfinding.js');
+function entry(file, search='', embedded=false) {
+  const self={}, window={self,top:embedded?{}:self};
+  const location={pathname:'/'+file,protocol:'https:',search};
+  let inserted;
+  const nav={after:link=>{inserted=link.href;}};
+  const document={
+    querySelector:q=>q==='nav.oge-wayfinding'?nav:null,
+    createElement:()=>({dataset:{},style:{}})
+  };
+  vm.runInNewContext(wayfinding,{window,document,location,URLSearchParams});
+  return inserted;
+}
 for (const [n,slug] of Object.entries(subjects)) {
   const file='trainers/oge-task'+n+'-'+slug+'.html', first=groups.find(g=>g.n===n);
-  assert(read(file).includes('href="'+route+'#'+first.id+'/1"'),file);
+  assert(read(file).includes('src="/assets/oge-wayfinding.js"'),file);
+  assert.equal(entry(file),route+'#'+first.id+'/1',file);
+  for (const q of ['?board=1','?learning=1','?mode=exam','?room=42']) assert.equal(entry(file,q),undefined);
+  assert.equal(entry(file,'',true),undefined);
 }
+assert.equal(entry('trainers/oge-task7-number-line.html'),undefined);
+assert(read('sitemap.xml').includes('<loc>https://mathexam.space'+route+'</loc>'));
 console.log('OK: '+groups.length+' types, '+count+' tasks, '+steps+' steps and 10 entry links.');
