@@ -143,7 +143,27 @@
 }
  function journeyMap(j){
   const tasks=examCatalog(j),total=tasks.reduce((sum,task)=>sum+task.total,0);
-  return `<section class="exam-heading"><span class="eyebrow">Математика · базовый ЕГЭ · 2027</span><h1>Все задания №1–21</h1><p class="page-intro">Выбери номер на интерактивной карте, открой карту навыков и потренируй нужное умение.</p>${examJump(tasks)}<div class="chip-list"><a class="exam-extra" href="#today">Продолжить обучение</a><a href="path/index.html#diagnostic">Диагностика</a><a href="path/index.html#exam">Пробный ЕГЭ</a><a class="exam-extra" href="#progress">Мой прогресс</a></div></section>${examVisualMarkup(tasks)}<div class="section-head"><h2>21 тип заданий</h2><p>${total} тренажёров с вариантами и помощью по шагам</p></div>${examCards(j)}<details class="course-more journey-key"><summary>Что входит в курс</summary><p>Доступны задания №1–21. Внутри каждого номера — доступные темы и варианты задач; банк продолжаем дополнять подтипами. Отметка о самостоятельном решении относится к конкретной теме, а не ко всему номеру экзамена.</p><a href="sources/index.html">Источники и структура экзамена</a></details>${secondaryLines(j)}`;
+  return `<section class="exam-heading">
+    <div class="exam-intro">
+      <div class="exam-copy">
+        <p class="exam-level">Математика · 2027 · Бесплатно</p>
+        <h1>Базовый ЕГЭ</h1>
+        <p class="exam-lead">Реши задачу про упаковки. Если трудно, открой подсказку к одному шагу и проверь себя на новом примере.</p>
+        <div class="exam-actions">
+          <a href="path/index.html#lesson=round">Решить №1</a>
+          <a href="path/index.html#diagnostic">Диагностика</a>
+        </div>
+        <div class="chip-list">
+          <a class="exam-extra" href="#today">Продолжить обучение</a>
+          <a href="path/index.html#exam">Пробный ЕГЭ</a>
+          <a class="exam-extra" href="#progress">Мой прогресс</a>
+        </div>
+      </div>
+      ${document.getElementById('base-experiment')?.innerHTML || ''}
+    </div>
+    <h2>Все задания №1–21</h2>
+    ${examJump(tasks)}
+  </section>${examVisualMarkup(tasks)}<div class="section-head"><h2>21 тип заданий</h2><p>${total} тренажёров с вариантами и помощью по шагам</p></div>${examCards(j)}<details class="course-more journey-key"><summary>Что входит в курс</summary><p>Доступны задания №1–21. Внутри каждого номера — доступные темы и варианты задач; банк продолжаем дополнять подтипами. Отметка о самостоятельном решении относится к конкретной теме, а не ко всему номеру экзамена.</p><a href="sources/index.html">Источники и структура экзамена</a></details>${secondaryLines(j)}`;
  }
  function percentPrimer(from,query){
   if(globalThis.self!==globalThis.top||!/^https?:$/.test(location.protocol))return null;
