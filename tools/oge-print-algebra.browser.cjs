@@ -127,6 +127,22 @@ async function run() {
           assert.equal(await page.locator('#book-query').inputValue(), String(p));
           assert(await page.locator('article[data-lesson="' + id + '"]').isVisible());
         }
+        if (id === 'd06' && width === 320) {
+          // The first example has a short instruction. Check a repeated visit
+          // with the full quadratic formula and wider Cyrillic glyphs too.
+          await page.goto(url);
+          await page.addStyleTag({content:'body, header.site h1, #m4-heading, #m4-taskline {font-family:"DejaVu Sans",sans-serif!important}'});
+          await entry.locator('nav').evaluate(nav => { nav.style.fontFamily = '"DejaVu Sans",sans-serif'; });
+          await page.locator('#task11-settings > summary').tap();
+          await page.locator('#m4-chips [data-t="t41"]').tap();
+          await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
+          const power = page.locator('#m4-taskline sup');
+          assert(await power.isVisible());
+          assert.equal(await power.textContent(), '2');
+          const graph = await page.locator(control).first().boundingBox();
+          assert(graph && graph.y >= 0 && graph.y + graph.height <= 715, 'Full quadratic and graphs fit on a phone');
+          assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        }
         if (id === 'd08') {
           await page.goto(url);
           await page.locator('#rounding-options summary').click();

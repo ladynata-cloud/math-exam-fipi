@@ -577,7 +577,12 @@
       details[open]{width:100%;border-top:1px solid #c7dcd4}
       summary{cursor:pointer;line-height:44px;color:#075e55}
       summary:focus-visible{outline:3px solid #a66a12}
-      @media(max-width:365px){nav{padding-inline:5px;gap:0 3px}}
+      @media(max-width:365px){
+        nav{padding-inline:5px;gap:0 3px}
+        a.course{padding-inline:4px}
+        a .book-label{display:none}
+        a{min-width:44px;justify-content:center}
+      }
       p{margin:0 0 8px;line-height:1.45;font:400 16px/1.45 system-ui,sans-serif}
       @media print{:host{display:none}}
     `);
@@ -589,10 +594,14 @@
       const common = numbers.length > 1;
       nav.append(element('a', 'Весь курс ОГЭ — 25 заданий', {class:'course', href:'/oge/'+suffix+'#all-topics'}));
       if (common) nav.append(element('a', 'Книга', {href:'/books/oge-links.html'+suffix+'#find-topic','aria-label':'Указатель книги ОГЭ'}));
-      else nav.append(element('a', 'Книга · с. ' + numbers[0], {
-        href: '/books/oge-links.html?edition=' + edition + '&p=' + numbers[0] + '#find-topic',
-        'aria-label': 'Все темы со страницы ' + numbers[0] + ' книги ОГЭ'
-      }));
+      else {
+        const page = element('a', undefined, {
+          href: '/books/oge-links.html?edition=' + edition + '&p=' + numbers[0] + '#find-topic',
+          'aria-label': 'Все темы со страницы ' + numbers[0] + ' книги ОГЭ'
+        });
+        page.append(element('span', 'Книга · ', {class:'book-label'}), 'с. ' + numbers[0]);
+        nav.append(page);
+      }
       for (const p of numbers) {
         nav.append(element('a', common ? 'с. ' + p : '3 задачи', {
           href: '/books/oge-practice/?edition=' + edition + '&t=' + key + '&p=' + p,
@@ -824,8 +833,8 @@
     if (!row) return;
     const narrow = root.matchMedia('(max-width:600px)');
     const styles = element('style', `
-      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding{column-gap:4px!important;padding-inline:54px 6px!important}
-      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding > a{padding-inline:4px!important}
+      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding{flex-wrap:nowrap!important;column-gap:4px!important;padding-inline:54px 6px!important}
+      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding > a{padding:0 2px!important;line-height:1.2!important;min-width:0}
       #oge-book-step+.bk-course .bk-return:has(>#maxexam-public-assistant[data-oge-inline]) a{width:auto}
     `);
     const update = () => {
@@ -844,7 +853,8 @@
       }
       focused?.focus({preventScroll:true});
     };
-    narrow.addEventListener('change', update);
+    if (narrow.addEventListener) narrow.addEventListener('change', update);
+    else narrow.addListener?.(update);
     update();
   }
 

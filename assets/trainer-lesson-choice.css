@@ -138,3 +138,14 @@
 [data-oge-book-entry] + header.site + main.wrap {padding-top:6px}
 [data-oge-book-entry] ~ main.wrap #m4 > .card {margin-top:0;padding-top:12px}
 [data-oge-book-entry] ~ main.wrap #m4 :is(#m4-title,#m4-heading,#m4-taskline,#m4-hint) {margin-bottom:8px}
+@media(max-width:420px) {
+  /* The subtitle repeats the h1. Leave room for the full quadratic formula. */
+  [data-oge-book-entry] + header.site .lead {display:none}
+  [data-oge-book-entry] + header.site h1 {font-size:17px}
+  [data-oge-book-entry] ~ main.wrap #m4-heading {font-size:20px;line-height:1.25}
+  [data-oge-book-entry] ~ main.wrap #m4-taskline {font-size:17px;line-height:1.35}
+  [data-oge-book-entry] + main.estimate-page > header h1 {font-size:20px}
+  [data-oge-book-entry] + main.estimate-page #estimate-task {font-size:18px;margin-bottom:8px}
+  [data-oge-book-entry] + main.estimate-page #estimate-prompt {font-size:18px;line-height:1.35}
+  [data-oge-book-entry] + main.estimate-page .estimate-answer-row {margin-top:10px;gap:8px}
+}
