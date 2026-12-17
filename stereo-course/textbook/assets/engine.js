@@ -229,7 +229,11 @@ function createApp(root,options){
  function el(tag,text,attrs={}){const node=doc.createElement(tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)math.appendText(node,String(text));return node;}
  function setDisplayText(node,text){node.replaceChildren();math.appendText(node,String(text));}
  const alerts=el('div',undefined,{class:'course-alerts','aria-live':'polite'}),view=el('main');root.replaceChildren(alerts,view);
- const early=options.earlyCourse?.create({doc,catalog,available,open,home,storage,math:{classifyAnswer}})||null;
+ // Keep the scene viewer's reviewed set separate from the self-study collection.
+ const reader=options.reader?.create({data:options.study,catalog,storage,math:{numericAnswer,classifyAnswer},open,home,paragraphFor});
+ const published=id=>available.has(id)||!!reader?.cards.has(id);
+ const display=entry=>reader?.cards.has(entry.id)?{...entry,title:reader.cards.get(entry.id).heading}:entry;
+ const early=options.earlyCourse?.create({doc,catalog,available,open,home,storage,math:{classifyAnswer},reader})||null;
  function status(text){if(![...alerts.children].some(node=>node.tagName==='P'&&node.textContent===text))alerts.append(el('p',text));}
  function safeRead(k){try{return storage?.getItem(k)||null;}catch{status('Сохранение в браузере недоступно. Оставь страницу открытой, чтобы сохранить текущие записи.');return null;}}
  function initial(){return {draft:'',stepDrafts:{},revealed:0,assisted:false,checked:false,camera:null,wrongAttempts:0,firstAttempt:null,checkedWith:null};}
@@ -306,12 +310,19 @@ function createApp(root,options){
   }
  }
  function open(id){
-  if(destroyed||locked)return false;const lesson=available.get(id);if(!lesson){status('Этот материал ещё не прошёл все проверки.');return false;}
+  if(destroyed||locked)return false;const lesson=available.get(id)||reader?.cards.get(id);if(!lesson){status('Этот материал ещё не прошёл все проверки.');return false;}
   if(!current&&view.querySelector('.catalog-filters')){
    const content=doc.createDocumentFragment();
    const button=view.querySelector('[data-lesson="'+lesson.id+'"]');
    content.append(...view.childNodes);
    catalogReturn={content,button};
+  }
+  reader?.close();
+  if(reader?.cards.has(id)){
+   destroyScene();if(navigation)root.after(navigation);current=null;state=null;
+   win.history?.replaceState(null,'','#'+id);
+   reader.show(view,id);
+   return true;
   }
   destroyScene();if(navigation)root.after(navigation);current=lesson;key='mathExamTextbook.v1:'+catalog.book.id+':'+lesson.id+':r'+lesson.revision;expected=safeRead(key);const cached=cache.get(key);state=readState(cached?.raw||expected);view.replaceChildren();
   win.history?.replaceState(null,'','#'+lesson.id);
@@ -370,7 +381,7 @@ function createApp(root,options){
   if(cached&&cached.base!==expected)freeze();
   return true;
  }
- function home(){if(destroyed||locked)return;destroyScene();if(navigation)root.before(navigation);current=null;state=null;view.replaceChildren();win.history?.replaceState(null,'',win.location.pathname+win.location.search);
+ function home(){if(destroyed||locked)return;reader?.close();destroyScene();if(navigation)root.before(navigation);current=null;state=null;view.replaceChildren();win.history?.replaceState(null,'',win.location.pathname+win.location.search);
   if(catalogReturn){
    const {content,button}=catalogReturn;
    catalogReturn=null;
@@ -381,7 +392,9 @@ function createApp(root,options){
   }
   view.append(el('h1','Курс к учебнику «'+catalog.book.title+'»'),el('p',catalog.book.edition));
    if(early)view.append(early.renderHome(),el('h2','Полный каталог учебника'));
-   view.append(el('p','В учебнике учтено задач: '+coverage.exercises+'; пунктов теории: '+coverage.theoryPoints+(coverage.selfchecks?'; вопросов самопроверки: '+coverage.selfchecks:'')+(coverage.appendices?'; приложений: '+coverage.appendices:'')+'. Полностью доступны задачи: '+coverage.availableExercises+'; пункты теории: '+coverage.availableTheoryPoints+(coverage.availableSelfchecks?'; вопросы самопроверки: '+coverage.availableSelfchecks:'')+'.'),el('p','Доступно разборов и частей задач: '+coverage.available+'. Остальные материалы готовятся.'));
+   if(reader){
+    view.append(el('p','В книге '+coverage.exercises+' задач, '+coverage.theoryPoints+' пунктов теории, '+coverage.selfchecks+' вопросов для самопроверки и '+coverage.appendices+' приложения. Выбери номер или тему.'));
+   }else view.append(el('p','В учебнике учтено задач: '+coverage.exercises+'; пунктов теории: '+coverage.theoryPoints+(coverage.selfchecks?'; вопросов самопроверки: '+coverage.selfchecks:'')+(coverage.appendices?'; приложений: '+coverage.appendices:'')+'. Полностью доступны задачи: '+coverage.availableExercises+'; пункты теории: '+coverage.availableTheoryPoints+(coverage.availableSelfchecks?'; вопросы самопроверки: '+coverage.availableSelfchecks:'')+'.'),el('p','Доступно разборов и частей задач: '+coverage.available+'. Остальные материалы готовятся.'));
   if(!coverage.inventoryComplete)view.append(el('p','Список учебника ещё дополняется. Эти числа пока не означают полное покрытие книги.',{class:'course-note'}));
   if(!available.size)view.append(el('p','Проверенные материалы пока не опубликованы.'));
   const controls=el('section',undefined,{class:'catalog-filters','aria-label':'Найти материал'}),search=el('input',undefined,{id:'catalog-search',type:'search',placeholder:'Номер задачи, пункт, параграф или тема'});
@@ -399,13 +412,14 @@ function createApp(root,options){
   const results=el('div',undefined,{class:'catalog-results','aria-live':'polite'});view.append(controls,results);let readyPage=0,pendingPage=0;
   function renderResults(){
    results.replaceChildren();const q=search.value.trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),number=q.match(/^(?:№\s*)?(\d+)$/)?.[1];
-   const filtered=catalog.entries.filter(entry=>{const s=entry.source;if(kind.value&&entry.kind!==kind.value||collection.value&&s.collection!==collection.value||chapter.value&&s.chapter!==chapter.value||paragraph.value&&paragraphFor(s)?.key!==paragraph.value)return false;if(!q)return true;if(number)return (entry.kind==='theory'?s.point:s.exercise)===number;return [entry.title,s.exercise,s.point,s.subpart,s.chapter,collectionNames[s.collection],s.examTask?'ЕГЭ '+s.examTask:'',companionIdentity(s),companionLocation(s)].filter(Boolean).join(' ').toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q);});
-   const ready=filtered.filter(entry=>available.has(entry.id)),pending=filtered.filter(entry=>!available.has(entry.id)),groups=new Map();for(const entry of pending){const group=sourceGroup(entry);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(entry);}
+   const filtered=catalog.entries.filter(entry=>{const s=entry.source;if(kind.value&&entry.kind!==kind.value||collection.value&&s.collection!==collection.value||chapter.value&&s.chapter!==chapter.value||paragraph.value&&paragraphFor(s)?.key!==paragraph.value)return false;if(!q)return true;if(number)return (entry.kind==='theory'?s.point:s.exercise)===number;if(reader&&/^с(?:тр)?\.?(?:\s*)\d+$/u.test(q))return s.printedPages.includes(Number(q.match(/\d+/)[0]));return [entry.title,display(entry).title,s.exercise,s.point,s.subpart,s.chapter,collectionNames[s.collection],s.examTask?'ЕГЭ '+s.examTask:'',companionIdentity(s),companionLocation(s)].filter(Boolean).join(' ').toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q);});
+   const ready=filtered.filter(entry=>published(entry.id)).map(display),pending=filtered.filter(entry=>!published(entry.id)),groups=new Map();for(const entry of pending){const group=sourceGroup(entry);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(entry);}
    if(chapter.value)results.append(el('h2',chapterLabel(chapter.value),{class:'catalog-location-heading'}));if(paragraph.value)results.append(el('h3',paragraphLabel(paragraphs.find(p=>p.key===paragraph.value)),{class:'catalog-location-heading'}));
-   results.append(el('p','Найдено карточек: '+filtered.length+'. Доступно: '+ready.length+'. Ещё готовятся: '+pending.length+'.'));
+   if(reader&&!pending.length)results.append(el('p',ready.length?'Найдено материалов — '+ready.length:'Попробуй другой номер или убери один из фильтров.'));
+   else results.append(el('p','Найдено карточек: '+filtered.length+'. Доступно: '+ready.length+'. Ещё готовятся: '+pending.length+'.'));
    function pager(parent,count,page,move){const total=Math.ceil(count/24);if(total<2)return;const nav=el('nav',undefined,{'aria-label':'Страницы списка'}),prev=el('button','← Назад',{type:'button'}),next=el('button','Далее →',{type:'button'});prev.disabled=page===0;next.disabled=page>=total-1;prev.addEventListener('click',()=>move(page-1));next.addEventListener('click',()=>move(page+1));nav.append(prev,el('span',(page+1)+' / '+total),next);parent.append(nav);}
    const readySection=el('section',undefined,{'data-catalog-ready':''});readySection.append(el('h2','Можно изучать сейчас'));if(!ready.length)readySection.append(el('p','По этому запросу проверенных материалов пока нет.'));readyPage=Math.min(readyPage,Math.max(0,Math.ceil(ready.length/24)-1));
-   for(const entry of ready.slice(readyPage*24,(readyPage+1)*24)){const article=el('article'),button=el('button',entry.title,{type:'button','data-lesson':entry.id});button.addEventListener('click',()=>open(entry.id));article.append(companionNode(entry),button);readySection.append(article);}pager(readySection,ready.length,readyPage,page=>{readyPage=page;renderResults();});results.append(readySection);
+   for(const entry of ready.slice(readyPage*24,(readyPage+1)*24)){const article=el('article'),button=el('button',entry.title,{type:'button','data-lesson':entry.id});button.addEventListener('click',()=>open(entry.id));article.append(companionNode(entry),button);if(reader?.cards.has(entry.id))article.append(el('small','С. '+entry.source.printedPages[0]+' · Разбор по шагам'));readySection.append(article);}pager(readySection,ready.length,readyPage,page=>{readyPage=page;renderResults();});results.append(readySection);
    if(pending.length){const pendingSection=el('details',undefined,{'data-catalog-pending':''});pendingSection.append(el('summary','Учтены, но ещё не готовы: '+groups.size+' номеров / пунктов'));const groupList=[...groups.values()];pendingPage=Math.min(pendingPage,Math.max(0,Math.ceil(groupList.length/24)-1));
     for(const group of groupList.slice(pendingPage*24,(pendingPage+1)*24)){const entry=group[0],article=el('article');article.append(companionNode(entry),el('h3',collectionNames[entry.source.collection]),el('p',group.map(item=>item.title).join('; ')),el('p','Разбор ещё готовится.'));pendingSection.append(article);}
     pager(pendingSection,groupList.length,pendingPage,page=>{pendingPage=page;renderResults();results.querySelector('[data-catalog-pending]').open=true;});results.append(pendingSection);
@@ -414,8 +428,8 @@ function createApp(root,options){
   function filterChanged(){readyPage=0;pendingPage=0;renderResults();}search.addEventListener('input',filterChanged);for(const node of [kind,collection,paragraph])node.addEventListener('change',filterChanged);chapter.addEventListener('change',()=>{updateParagraphs();filterChanged();});renderResults();
  }
  function onStorage(event){if(current&&event.key===key&&safeRead(key)!==expected)freeze();}
- win.addEventListener('storage',onStorage);const start=win.location.hash.slice(1);if(start&&available.has(start))open(start);else home();
- return {open,home,coverage,issues,destroy(){destroyed=true;catalogReturn=null;destroyScene();if(navigation)root.before(navigation);root.classList.remove('textbook-reading');win.removeEventListener('storage',onStorage);root.replaceChildren();}};
+ win.addEventListener('storage',onStorage);const start=win.location.hash.slice(1);if(start&&published(start))open(start);else home();
+ return {open,home,coverage,issues,destroy(){destroyed=true;catalogReturn=null;reader?.close();destroyScene();if(navigation)root.before(navigation);root.classList.remove('textbook-reading');win.removeEventListener('storage',onStorage);root.replaceChildren();}};
 }
 const api={validateLesson,inspectBundle,createApp,numericAnswer,classifyAnswer};global.StereoTextbook=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

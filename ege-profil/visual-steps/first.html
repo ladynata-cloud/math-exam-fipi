@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#15354a">
+<title>Первый шаг самостоятельно · ЕГЭ №13–19 | MathExam</title>
+<meta name="description" content="Авторские задания №13–19 профильного ЕГЭ по математике. Ученик строит чертёж, записывает доказательство и проверяет решение по шагам.">
+<link rel="canonical" href="https://mathexam.space/ege-profil/visual-steps/first.html">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="first.css">
+<style>.reader-map{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:6px 12px;background:#e4f4ed;color:#105449;border-radius:10px;font:650 15px/1.28 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}.reader-map:hover{background:#c5ecdc}.reader-map:focus-visible{outline:3px solid #a44300;outline-offset:2px}@media print{.reader-map{display:none}}</style>
+</head>
+<body>
+<header><div class="wrap line">
+<a class="brand" data-mathexam-home-link href="/" target="_self" aria-label="На главную MathExam">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="0" y="0" width="34" height="34" rx="10" fill="#087869"/><path d="M6 22l5-12 6 12 6-12 5 12" stroke="white" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="23" cy="10" r="3" fill="#ffce77"/></svg>MathExam</a>
+<a class="reader-map" href="/ege-profil/#course-catalog" target="_blank" rel="noopener" title="Каталог откроется в новой вкладке">Каталог курса · №1–19</a>
+<a class="back" id="back" href="../part-two/index.html">← К уроку</a>
+<span id="saved" role="status"></span>
+<button id="print" class="lite">Распечатать</button>
+</div></header>
+<main class="wrap">
+<nav id="subjects" aria-label="Номер задания"></nav>
+<div class="titleRow">
+ <div><h1 class="label">Первый шаг самостоятельно</h1><h2 id="title"></h2></div>
+ <div class="seriesRow"><div id="variants" class="group" role="group" aria-label="Выбор задачи"></div><button id="jump" class="plain">К шагу ↓</button></div>
+</div>
+<section id="task" aria-label="Условие"></section>
+<div id="workspace">
+ <section class="sheet visual" aria-label="Модель задачи">
+  <div class="fighead"><b id="figtitle"></b><button id="resetFig" class="plain">Сбросить вид</button></div>
+  <div id="picture"></div><p class="caption" id="caption"></p>
+  <div id="ctrl">
+    <div class="line"><label id="control" for="x"></label><output id="readout" for="x"></output></div>
+    <div class="row"><button id="less" aria-label="На деление меньше">−</button><input type="range" id="x"><button id="more" aria-label="На деление больше">+</button></div>
+    <button id="slice" class="plain" hidden>Показать сечение SAM</button>
+  </div>
+ </section>
+ <section class="sheet" aria-label="Твоё решение">
+  <div id="modes" class="group" role="group" aria-label="Режим проверки"></div>
+  <div id="methods" role="group" aria-label="Способ решения"></div>
+  <div id="work"></div>
+  <details id="draft"><summary>Моё обоснование</summary>
+    <label class="small" for="proof">Можно писать здесь или в тетради. Обоснование сверяешь самостоятельно или с учителем.</label>
+    <textarea id="proof" rows="3" maxlength="6500" placeholder="Сначала я…"></textarea>
+    <label class="onpaper"><input type="checkbox" id="paper"> Запись уже есть в тетради</label>
+  </details>
+  <div id="submission"></div>
+ </section>
+</div>
+<section id="notes"></section>
+<footer><span id="status"></span><div><button id="retry" class="plain">Начать заново</button><a id="share" href="#13">Ссылка на задачу</a></div><a href="/books/ege/repeat/?level=profile">Три задачи из разных тем →</a></footer>
+<noscript>Для проверки шагов и работы с чертежом включи JavaScript.</noscript>
+</main>
+<dialog id="confirm"><form method="dialog"><strong>Начать эту задачу заново?</strong>
+<p>Будут удалены записи обоих режимов и все попытки этой задачи. Другие задачи сохранятся.</p>
+<div class="line"><button value="cancel" class="lite">Отмена</button><button value="yes" class="primary">Начать заново</button></div></form></dialog>
+<div id="prints"></div>
+<script src="common.js"></script>
+<script src="first-data.js"></script>
+<script src="first-models.js"></script>
+<script src="first.js"></script>
+</body>
+</html>

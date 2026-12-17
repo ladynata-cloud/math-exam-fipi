@@ -52,3 +52,11 @@
 .p5-media{background:#fffdf6;border:1px solid #dedcc9;border-radius:16px;padding:16px 24px;margin:22px 0}.p5-media summary{font-size:1rem;line-height:1.6}.p5-media-body h3{font-size:1.2rem;line-height:1.5}.p5-media img{display:block;width:100%;max-width:640px;height:auto;border:1px solid #e3e5d8;border-radius:12px;background:#f9faf5;margin:20px auto}.p5-media button{min-height:48px;font-size:1rem}.p5-media-description{font-size:1rem;line-height:1.8}.p5-media [role=status]{line-height:1.7;margin-top:16px}
 @media(max-width:480px){.p5-media{padding:16px}.p5-media button{width:100%}.p5-media-body h3{font-size:1.08rem}}
 @media print{.p5-media button,.p5-media [role=status]{display:none}}
+
+:is(.saved-exercises,.written-work) ul{padding-inline-start:1.2em;line-height:1.6;overflow-wrap:anywhere}
+:is(.saved-exercises,.written-work) li+li{margin-top:12px}
+:is(.saved-exercises,.written-work) a{display:block;width:fit-content;padding-block:9px}
+.workshop-check-review .workshop-retry{border:0;border-radius:0;padding:2px 0}
+.workshop-check-review .workshop-retry p{font-size:1rem}
+.workshop-check-review .workshop-retry input{min-width:0}
+.workshop-check-review,.workshop-check-review summary{overflow-wrap:anywhere}

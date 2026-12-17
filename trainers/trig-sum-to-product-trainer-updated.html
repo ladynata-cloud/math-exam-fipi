@@ -1294,6 +1294,21 @@
   @media (max-width: 760px) {
     .formula-tab .tab-name { display: none; }
   }
+  .modes { flex-wrap:wrap; min-width:0; max-width:100%; gap:4px }
+  .main > *, .title-block, .header-left, .panel { min-width:0 }
+  .ob-title, .panel, .onboarding-card, .title-block { overflow-wrap:anywhere }
+  @media (max-width:920px) {
+    .main { grid-template-columns:minmax(0,1fr) }
+    .mode-btn, .start-help-btn { flex:1 1 auto; min-height:42px }
+  }
+  @media (max-width:600px) {
+    .onboarding-card { padding:20px 16px }
+    .onboarding-card .ob-title { font-size:1.33rem }
+    .modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100% }
+    .mode-btn, .start-help-btn { padding:6px; white-space:normal; margin:0 }
+    .controls .btn, .option-card, .section-btn { min-width:0; white-space:normal }
+    .sb-line, .goal, .step-line, .option-card { overflow-wrap:normal; max-width:100% }
+  }
 </style>
 </head>
 <body>
@@ -1356,7 +1371,7 @@
 <div class="onboarding-overlay" id="onboarding-overlay">
   <div class="onboarding-card">
     <div class="ob-eyebrow">С чего начать?</div>
-    <div class="ob-title">Сумма синусов и косинусов&nbsp;→&nbsp;произведение</div>
+    <div class="ob-title">Сумма синусов и косинусов → произведение</div>
     <div class="ob-lead">
       Сегодня учимся превращать <em>сумму или разность</em> синусов и косинусов в произведение.
       Не надо зубрить сразу все четыре формулы — сначала поймём <em>одну</em>, а остальные будут даваться легко.
@@ -1416,21 +1431,20 @@ const FD = () => `<span class="frac diff-frac"><span class="num">α − β</span
 
 // ---------- ERROR HINTS ----------
 const ERR = {
-  order_pq:       'Порядок важен. У нас β = p − q, поэтому второй sin внутри — это sin(p − q). Поменяешь местами — получится −sin(p−q).',
+  order_pq:       'В разности важен порядок. Подставь p + q вместо α в первую функцию, затем p − q вместо β во вторую. Перестановка меняет знак разности.',
   sign_flip:      'Между sin α и sin β у нас знак <strong>+</strong>. После замены он сохраняется: sin α + sin β = sin(p+q) <strong>+</strong> sin(p−q).',
   sign_flip_min:  'Между функциями стоит <strong>минус</strong>, он сохраняется. После замены: sin α − sin β = sin(p+q) <strong>−</strong> sin(p−q).',
   sign_flip_cosp: 'Между cos α и cos β у нас знак <strong>+</strong>. После замены он сохраняется: cos α + cos β = cos(p+q) <strong>+</strong> cos(p−q).',
   sign_flip_cosm: 'Между функциями стоит <strong>минус</strong>, он сохраняется. После замены: cos α − cos β = cos(p+q) <strong>−</strong> cos(p−q).',
   wrong_formula:  'Это формула для другой функции. У нас раскрывается синус, а не косинус.',
   wrong_formula_c:'Это формула для другой функции. У нас раскрывается косинус, а не синус.',
-  sign_inside_p:  'У нас sin(p <strong>+</strong> q). Формула суммы: sin(x+y) = sin x cos y <strong>+</strong> cos x sin y — знак сохраняется.',
-  sign_inside_m:  'У нас sin(p <strong>−</strong> q). Формула разности: sin(x−y) = sin x cos y <strong>−</strong> cos x sin y — со знаком минус.',
-  sign_cos_p:     'У нас cos(p <strong>+</strong> q). Формула: cos(x+y) = cos x cos y <strong>−</strong> sin x sin y — со знаком минус!',
-  sign_cos_m:     'У нас cos(p <strong>−</strong> q). Формула: cos(x−y) = cos x cos y <strong>+</strong> sin x sin y — со знаком плюс.',
+  sign_inside_p:  'У нас sin(p <strong>+</strong> q). Формула суммы: sin(p+q) = sin p cos q <strong>+</strong> cos p sin q — знак сохраняется.',
+  sign_inside_m:  'У нас sin(p <strong>−</strong> q). Формула разности: sin(p−q) = sin p cos q <strong>−</strong> cos p sin q — со знаком минус.',
+  sign_cos_p:     'У нас cos(p <strong>+</strong> q). Формула: cos(p+q) = cos p cos q <strong>−</strong> sin p sin q — со знаком минус!',
+  sign_cos_m:     'У нас cos(p <strong>−</strong> q). Формула: cos(p−q) = cos p cos q <strong>+</strong> sin p sin q — со знаком плюс.',
   no_bracket:     '<strong>Перед скобкой стоит минус!</strong> Значит, знак каждого слагаемого внутри скобки меняется на противоположный. Сначала запиши со скобками, потом аккуратно раскрой.',
   bracket_err:    '<strong>Внимание со знаками!</strong> Перед скобкой стоит минус — каждое слагаемое внутри меняет знак на противоположный.',
-  order_only:     'Слагаемые те же, но порядок другой. Сейчас важно записать <em>именно в том порядке</em>, в котором мы получили после раскрытия.',
-  too_early:      'Не торопись — сначала просто запиши сумму без преобразований, потом найдём, что сократить.',
+  check_terms:    'Выпиши оба выражения по очереди. Сравни знаки двух одинаковых произведений. При разных знаках их сумма равна нулю.',
   cancel_same:    'Эти слагаемые одинаковые по знаку — они не сокращаются, а складываются.',
   cancel_miss:    'Посмотри внимательно: ищем пару одинаковых выражений с противоположными знаками — <strong>+ X</strong> и <strong>− X</strong>.',
   cancel_wrong:   'Эти слагаемые не одинаковы. Сокращаются только идентичные по виду выражения.',
@@ -1441,7 +1455,6 @@ const ERR = {
   pq_swap_back:   'p = (α+β)/2 — это полусумма, q = (α−β)/2 — это полуразность. Проверь, что подставляешь.',
   pq_sin_cos:     'Мы получили <strong>2 sin p cos q</strong>. Внутри sin — это <em>p</em> = (α+β)/2, внутри cos — это <em>q</em> = (α−β)/2.',
   pq_cos_sin:     'Мы получили <strong>2 cos p sin q</strong>. Внутри cos — это <em>p</em> = (α+β)/2, внутри sin — это <em>q</em> = (α−β)/2.',
-  pq_cos_cos:     'Мы получили <strong>2 cos p cos q</strong>. Внутри обоих косинусов — разные аргументы: p и q.',
   pq_sin_sin:     'Мы получили <strong>−2 sin p sin q</strong>. Не забудь минус! Внутри синусов — p и q.'
 };
 
@@ -1468,7 +1481,7 @@ const DERIVATIONS = [
         hint: 'Заменяй α и β по отдельности. Знак между ними (плюс) сохраняется.',
         options: [
           { html: 'sin(p + q) + sin(p − q)', correct: true },
-          { html: 'sin(p − q) + sin(p + q)', err: 'order_pq' },
+          { html: 'sin(p − q) + sin(p + q)', correct: true },
           { html: 'sin(p + q) − sin(p − q)', err: 'sign_flip' }
         ],
         line: 'sin α + sin β &nbsp;=&nbsp; sin(p + q) + sin(p − q)',
@@ -1477,7 +1490,7 @@ const DERIVATIONS = [
       {
         stepName: 'Раскрываем sin(p + q)',
         prompt: 'Раскрой <strong>sin(p + q)</strong> по формуле синуса суммы.',
-        hint: 'sin(x + y) = sin x · cos y + cos x · sin y',
+        hint: 'sin(p + q) = sin p · cos q + cos p · sin q',
         options: [
           { html: 'sin p cos q + cos p sin q', correct: true },
           { html: 'sin p cos q − cos p sin q', err: 'sign_inside_p' },
@@ -1489,7 +1502,7 @@ const DERIVATIONS = [
       {
         stepName: 'Раскрываем sin(p − q)',
         prompt: 'Раскрой <strong>sin(p − q)</strong> по формуле синуса разности.',
-        hint: 'sin(x − y) = sin x · cos y − cos x · sin y',
+        hint: 'sin(p − q) = sin p · cos q − cos p · sin q',
         options: [
           { html: 'sin p cos q − cos p sin q', correct: true },
           { html: 'sin p cos q + cos p sin q', err: 'sign_inside_m' },
@@ -1504,8 +1517,8 @@ const DERIVATIONS = [
         hint: 'Просто запиши одно за другим: первое + второе.',
         options: [
           { html: 'sin p cos q + cos p sin q + sin p cos q − cos p sin q', correct: true },
-          { html: '2 sin p cos q + 2 cos p sin q', err: 'too_early' },
-          { html: 'sin p cos q − cos p sin q + sin p cos q + cos p sin q', err: 'order_only' }
+          { html: '2 sin p cos q + 2 cos p sin q', err: 'check_terms' },
+          { html: 'sin p cos q − cos p sin q + sin p cos q + cos p sin q', correct: true }
         ],
         line: 'sin α + sin β &nbsp;=&nbsp; sin p cos q + cos p sin q + sin p cos q − cos p sin q',
         comment: 'Записали сумму. Между функциями стоял плюс, скобки не нужны.'
@@ -1571,7 +1584,7 @@ const DERIVATIONS = [
       {
         stepName: 'Раскрываем sin(p + q)',
         prompt: 'Раскрой sin(p + q).',
-        hint: 'sin(x + y) = sin x cos y + cos x sin y',
+        hint: 'sin(p + q) = sin p cos q + cos p sin q',
         options: [
           { html: 'sin p cos q + cos p sin q', correct: true },
           { html: 'sin p cos q − cos p sin q', err: 'sign_inside_p' },
@@ -1583,7 +1596,7 @@ const DERIVATIONS = [
       {
         stepName: 'Раскрываем sin(p − q)',
         prompt: 'Раскрой sin(p − q).',
-        hint: 'sin(x − y) = sin x cos y − cos x sin y',
+        hint: 'sin(p − q) = sin p cos q − cos p sin q',
         options: [
           { html: 'sin p cos q − cos p sin q', correct: true },
           { html: 'sin p cos q + cos p sin q', err: 'sign_inside_m' },
@@ -1593,16 +1606,16 @@ const DERIVATIONS = [
         comment: 'Формула синуса разности.'
       },
       {
-        stepName: 'Записываем со скобками',
-        prompt: 'Между функциями стоит <strong>минус</strong>. Как правильно записать вычитание?',
-        hint: 'Когда перед второй скобкой стоит минус — обязательно заключи второе выражение в скобки!',
+        stepName: 'Вычитаем второе выражение',
+        prompt: 'Выбери верную запись разности. Скобки можно оставить или раскрыть.',
+        hint: 'Вычти всё второе выражение. Знак перед каждым из его слагаемых изменится.',
         options: [
           { html: '(sin p cos q + cos p sin q) − (sin p cos q − cos p sin q)', correct: true },
           { html: 'sin p cos q + cos p sin q − sin p cos q − cos p sin q', err: 'no_bracket' },
-          { html: 'sin p cos q + cos p sin q − sin p cos q + cos p sin q', err: 'no_bracket' }
+          { html: 'sin p cos q + cos p sin q − sin p cos q + cos p sin q', correct: true }
         ],
         line: 'sin α − sin β &nbsp;=&nbsp; (sin p cos q + cos p sin q) − (sin p cos q − cos p sin q)',
-        comment: 'Внимание: вычитаем целое выражение, поэтому ставим скобки.'
+        comment: 'При вычитании всего выражения знаки обоих слагаемых во второй скобке меняются.'
       },
       {
         stepName: 'Раскрываем скобки',
@@ -1614,7 +1627,7 @@ const DERIVATIONS = [
           { html: 'sin p cos q − cos p sin q − sin p cos q + cos p sin q', err: 'bracket_err' }
         ],
         line: 'sin α − sin β &nbsp;=&nbsp; sin p cos q + cos p sin q − sin p cos q + cos p sin q',
-        comment: 'Минус перед скобкой поменял знаки: −sin p cos q стало … (минус минус = плюс) cos p sin q.'
+        comment: 'Проверь оба знака. За минусом перед скобкой +sin p cos q становится −sin p cos q, а −cos p sin q становится +cos p sin q.'
       },
       {
         stepName: 'Что сокращается?',
@@ -1668,7 +1681,7 @@ const DERIVATIONS = [
         hint: 'Знак плюс между функциями сохраняется.',
         options: [
           { html: 'cos(p + q) + cos(p − q)', correct: true },
-          { html: 'cos(p − q) + cos(p + q)', err: 'order_pq' },
+          { html: 'cos(p − q) + cos(p + q)', correct: true },
           { html: 'cos(p + q) − cos(p − q)', err: 'sign_flip_cosp' }
         ],
         line: 'cos α + cos β &nbsp;=&nbsp; cos(p + q) + cos(p − q)',
@@ -1677,7 +1690,7 @@ const DERIVATIONS = [
       {
         stepName: 'Раскрываем cos(p + q)',
         prompt: 'Раскрой cos(p + q).',
-        hint: 'cos(x + y) = cos x cos y − sin x sin y  (внимание: внутри минус!)',
+        hint: 'cos(p + q) = cos p cos q − sin p sin q  (внимание: внутри минус!)',
         options: [
           { html: 'cos p cos q − sin p sin q', correct: true },
           { html: 'cos p cos q + sin p sin q', err: 'sign_cos_p' },
@@ -1689,7 +1702,7 @@ const DERIVATIONS = [
       {
         stepName: 'Раскрываем cos(p − q)',
         prompt: 'Раскрой cos(p − q).',
-        hint: 'cos(x − y) = cos x cos y + sin x sin y  (внутри знак становится плюс)',
+        hint: 'cos(p − q) = cos p cos q + sin p sin q  (внутри знак становится плюс)',
         options: [
           { html: 'cos p cos q + sin p sin q', correct: true },
           { html: 'cos p cos q − sin p sin q', err: 'sign_cos_m' },
@@ -1704,8 +1717,8 @@ const DERIVATIONS = [
         hint: 'Просто запиши: первое + второе.',
         options: [
           { html: 'cos p cos q − sin p sin q + cos p cos q + sin p sin q', correct: true },
-          { html: '2 cos p cos q', err: 'too_early' },
-          { html: 'cos p cos q + sin p sin q + cos p cos q − sin p sin q', err: 'order_only' }
+          { html: '2 cos p cos q + 2 sin p sin q', err: 'check_terms' },
+          { html: 'cos p cos q + sin p sin q + cos p cos q − sin p sin q', correct: true }
         ],
         line: 'cos α + cos β &nbsp;=&nbsp; cos p cos q − sin p sin q + cos p cos q + sin p sin q',
         comment: 'Просто записали сумму.'
@@ -1737,10 +1750,10 @@ const DERIVATIONS = [
       {
         stepName: 'Возврат к α и β',
         prompt: 'Подставь обратно p и q.',
-        hint: 'Оба косинуса разные: внутри одного p, внутри другого q.',
+        hint: 'У одного косинуса аргумент — полусумма, у другого — полуразность. Множители можно переставить.',
         options: [
           { html: '2 cos' + FS() + ' cos' + FD(), correct: true },
-          { html: '2 cos' + FD() + ' cos' + FS(), err: 'pq_cos_cos' },
+          { html: '2 cos' + FD() + ' cos' + FS(), correct: true },
           { html: '2 sin' + FS() + ' sin' + FD(), err: 'cancel_wrong' }
         ],
         line: '<strong>cos α + cos β &nbsp;=&nbsp; 2 cos' + FS() + ' cos' + FD() + '</strong>',
@@ -1771,7 +1784,7 @@ const DERIVATIONS = [
       {
         stepName: 'Раскрываем cos(p + q)',
         prompt: 'Раскрой cos(p + q).',
-        hint: 'cos(x + y) = cos x cos y − sin x sin y',
+        hint: 'cos(p + q) = cos p cos q − sin p sin q',
         options: [
           { html: 'cos p cos q − sin p sin q', correct: true },
           { html: 'cos p cos q + sin p sin q', err: 'sign_cos_p' },
@@ -1783,7 +1796,7 @@ const DERIVATIONS = [
       {
         stepName: 'Раскрываем cos(p − q)',
         prompt: 'Раскрой cos(p − q).',
-        hint: 'cos(x − y) = cos x cos y + sin x sin y',
+        hint: 'cos(p − q) = cos p cos q + sin p sin q',
         options: [
           { html: 'cos p cos q + sin p sin q', correct: true },
           { html: 'cos p cos q − sin p sin q', err: 'sign_cos_m' },
@@ -1793,16 +1806,16 @@ const DERIVATIONS = [
         comment: 'Формула косинуса разности.'
       },
       {
-        stepName: 'Записываем со скобками',
-        prompt: 'Между функциями стоит <strong>минус</strong>. Запиши вычитание правильно.',
-        hint: 'Вычитаем целое выражение — обязательно ставим скобки.',
+        stepName: 'Вычитаем второе выражение',
+        prompt: 'Выбери верную запись разности. Скобки можно оставить или раскрыть.',
+        hint: 'Обведи второе выражение скобками. При раскрытии поменяй оба знака в них.',
         options: [
           { html: '(cos p cos q − sin p sin q) − (cos p cos q + sin p sin q)', correct: true },
           { html: 'cos p cos q − sin p sin q − cos p cos q + sin p sin q', err: 'no_bracket' },
-          { html: 'cos p cos q − sin p sin q − cos p cos q − sin p sin q', err: 'no_bracket' }
+          { html: 'cos p cos q − sin p sin q − cos p cos q − sin p sin q', correct: true }
         ],
         line: 'cos α − cos β &nbsp;=&nbsp; (cos p cos q − sin p sin q) − (cos p cos q + sin p sin q)',
-        comment: 'Очень важный момент: записываем со скобками, чтобы потом аккуратно раскрыть.'
+        comment: 'При вычитании второй скобки оба плюса превращаются в минусы.'
       },
       {
         stepName: 'Раскрываем скобки',
@@ -1983,12 +1996,12 @@ const BUILDERS = {
   'sin_sum::1': { // sin(p+q) = sin p cos q + cos p sin q
     chips: ['sin p cos q', 'cos p sin q', '+', '−', 'sin p sin q', 'cos p cos q'],
     answer: ['sin p cos q', '+', 'cos p sin q'],
-    hint: 'sin(x + y) = sin x · cos y + cos x · sin y. Соберите три блока в нужном порядке.'
+    hint: 'sin(p + q) = sin p · cos q + cos p · sin q. Соберите три блока в нужном порядке.'
   },
   'sin_sum::2': { // sin(p−q) = sin p cos q − cos p sin q
     chips: ['sin p cos q', 'cos p sin q', '+', '−', 'sin p sin q', 'cos p cos q'],
     answer: ['sin p cos q', '−', 'cos p sin q'],
-    hint: 'sin(x − y) = sin x · cos y − cos x · sin y. Внимание — между ними минус.'
+    hint: 'sin(p − q) = sin p · cos q − cos p · sin q. Внимание — между ними минус.'
   },
   'sin_sum::4': { // cancellation: + cos p sin q  and  − cos p sin q
     chips: ['+ sin p cos q', '+ cos p sin q', '− cos p sin q', '− sin p cos q', '+ cos p cos q', '− sin p sin q'],
@@ -2015,12 +2028,12 @@ const BUILDERS = {
   'cos_sum::1': { // cos(p+q) = cos p cos q − sin p sin q
     chips: ['cos p cos q', 'sin p sin q', 'sin p cos q', 'cos p sin q', '+', '−'],
     answer: ['cos p cos q', '−', 'sin p sin q'],
-    hint: 'cos(x + y) = cos x · cos y − sin x · sin y. Знак внутри становится минус!'
+    hint: 'cos(p + q) = cos p · cos q − sin p · sin q. Знак внутри становится минус!'
   },
   'cos_sum::2': { // cos(p−q) = cos p cos q + sin p sin q
     chips: ['cos p cos q', 'sin p sin q', 'sin p cos q', 'cos p sin q', '+', '−'],
     answer: ['cos p cos q', '+', 'sin p sin q'],
-    hint: 'cos(x − y) = cos x · cos y + sin x · sin y. Знак внутри — плюс.'
+    hint: 'cos(p − q) = cos p · cos q + sin p · sin q. Знак внутри — плюс.'
   },
   'cos_sum::4': { // cancellation
     chips: ['+ cos p cos q', '− sin p sin q', '+ sin p sin q', '− cos p cos q'],
@@ -2052,7 +2065,7 @@ const PQ_INTRO = {
       q: 'Чему равно <strong>p + q</strong>?',
       options: ['α', 'β', 'α + β', 'α − β'],
       correct: 0,
-      hint: 'Подставь: p + q = (α + β)/2 + (α − β)/2. Дроби сокращаются — β взаимно уничтожается.'
+      hint: 'Подставь: p + q = (α + β)/2 + (α − β)/2. Сложи числители. Слагаемые +β и −β дают ноль. Раздели оставшиеся 2α на 2.'
     },
     {
       q: 'Чему равно <strong>p − q</strong>?',
@@ -2690,7 +2703,11 @@ function renderDeriveRight() {
   } else {
     body.innerHTML = `<div class="options" id="options"></div>`;
     const opts = $('#options');
-    step.options.forEach((o, idx) => {
+    // Keep answer identities stable when an error causes a re-render.
+    const offset = (STATE.stepIdx + 2 * STATE.formulaIdx + 1) % step.options.length;
+    step.options.forEach((_, pos) => {
+      const idx = (pos + offset) % step.options.length;
+      const o = step.options[idx];
       const card = el('button', { class: 'option-card', type: 'button', 'data-idx': idx }, o.html);
       if (STATE.selectedOpt === idx) card.classList.add('selected');
       if (STATE.attemptedWrong.has(idx)) card.classList.add('wrong', 'disabled');
@@ -2941,7 +2958,18 @@ function checkStep() {
   if (hasBuilder && STATE.builderActive) {
     const cfg = BUILDERS[builderKey];
     const built = STATE.builderBuild.map(i => cfg.chips[i]);
-    const same = built.length === cfg.answer.length && built.every((b, i) => b === cfg.answer[i]);
+    // Compare signed terms. A minus belongs to the following term.
+    function signedTerms(parts) {
+      if (parts.length === 2) return [...parts].sort().join('|');
+      const terms = [];
+      for (let i = 0; i < parts.length; i += 2) {
+        const sign = i === 0 ? '+' : parts[i - 1];
+        if (!['+', '−'].includes(sign) || ['+', '−'].includes(parts[i])) return null;
+        terms.push(sign + parts[i]);
+      }
+      return terms.sort().join('|');
+    }
+    const same = built.length === cfg.answer.length && signedTerms(built) === signedTerms(cfg.answer);
     if (same) {
       STATE.stepRevealed = true;
       renderLeft();
@@ -2957,7 +2985,7 @@ function checkStep() {
         const sortedBuilt = [...built].sort();
         const sortedAns = [...cfg.answer].sort();
         if (sortedBuilt.join('|') === sortedAns.join('|')) {
-          msg = '<strong>Блоки правильные, но порядок другой.</strong> Попробуй ещё раз.';
+          msg = '<strong>Проверь знаки.</strong> Поставь знак перед тем произведением, к которому он относится.';
         } else {
           msg = '<strong>Не совсем.</strong> Обрати внимание на знаки и какие именно функции стоят.';
         }

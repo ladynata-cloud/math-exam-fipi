@@ -498,8 +498,26 @@ async function homepageEntry(browser, width) {
     await fits(page, 'homepage ' + width);
     assert.match(await page.locator('.home-picker .picker-kicker').innerText(), /5–11 классы.*Бесплатно/i);
     assert.equal(await page.locator('.home-directions article').count(),7);
+    // The school header introduced in #1099 collapses its course links on
+    // phones. The actual direction cards must remain visible even before opening it.
+    const menu = page.locator('header .mx-menu-toggle');
+    for (const href of ['/foundations/','/courses/','/oge/','/ege-baza/','/ege-profil/','/geometry-course/']) {
+      const direction = page.locator('.home-directions h3 a[href="'+href+'"]');
+      assert.equal(await direction.count(),1,'one homepage course heading '+href);
+      assert(await direction.isVisible(),'direct route with the menu closed '+href);
+    }
+    if(width<=760){
+      assert.equal(await menu.getAttribute('aria-expanded'),'false');
+      assert(await page.locator('header a[href="/trainers/"]').isVisible());
+      await menu.click();
+      assert.equal(await menu.getAttribute('aria-expanded'),'true');
+    }
     for(const href of ['/trainers/','/foundations/','/courses/','/oge/','/ege-baza/','/ege-profil/','/geometry-course/']) {
       assert(await page.locator('a[href="'+href+'"]').first().isVisible(), 'home direction '+href);
+    }
+    if(width<=760){
+      await menu.press('Escape');
+      assert.equal(await menu.getAttribute('aria-expanded'),'false');
     }
     const vprCard = page.locator('.home-directions article').filter({has:page.locator('h3 a[href="/vpr/"]')});
     assert.equal(await vprCard.count(), 1, 'one new VPR direction alongside all previous directions');

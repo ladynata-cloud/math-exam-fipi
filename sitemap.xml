@@ -100,6 +100,12 @@
     <loc>https://mathexam.space/books/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/books/ege/base.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/books/ege/profile.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/courses/</loc>
   </url>
   <url>
@@ -122,6 +128,12 @@
   </url>
   <url>
     <loc>https://mathexam.space/ege-baza/inequality-match/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/inequality-match/homework/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/inequality-match/powers-logs.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/ege-baza/inequality-match/strict-boundaries.html</loc>
@@ -170,6 +182,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/review.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/space-methods/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/start/</loc>
@@ -1339,6 +1354,12 @@
     <loc>https://mathexam.space/pedagogam/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/pedagogam/50-trenazherov/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/pedagogam/deepseek/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/pedagogam/kak-skachat-i-adaptirovat-trenazher/</loc>
   </url>
   <url>
@@ -1426,10 +1447,16 @@
     <loc>https://mathexam.space/school/makarychev8/topics/sokrashchenie-drobei-odz/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/school/merzlyak/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/school/nelin/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/school/nikolsky10/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/nikolsky11/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/school/peterson5/</loc>
@@ -1456,10 +1483,25 @@
     <loc>https://mathexam.space/stereo-course/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/stereo-course/guide/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/stereo-course/literacy/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/stereo-course/merzlyak-10-advanced/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/stereo-course/merzlyak-10-base/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/stereo-course/merzlyak-11-advanced/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/stereo-course/merzlyak-11-base/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/stereo-course/pogorelov-10-11/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/stereo-course/sections/</loc>
@@ -1526,6 +1568,12 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/college-stereometry/solids-of-revolution/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/college-stereometry/sphere/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/college-vectors/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/credit-differential-payment-trainer.html</loc>
@@ -1603,10 +1651,19 @@
     <loc>https://mathexam.space/trainers/geometry-7/control-work.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/geometry-area-repair.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/grade6-nod.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/grade6-nok.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/grade8-roots-pythagoras.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/grade8-square-roots.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/inequalities-number-line-reader.html</loc>
@@ -1634,6 +1691,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/linear-systems-trainer.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/log-powers/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/long-division-claude.html</loc>
@@ -1987,6 +2047,9 @@
     <loc>https://mathexam.space/trainers/oge13-inequalities-series.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/percent-proportion-word-problems-6.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/peterson6-workshop/</loc>
   </url>
   <url>
@@ -1994,6 +2057,15 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/practice-topics/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/procenty-cherez-1.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/proportions-percent-route-6.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/prosto-procenty-6.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/quadratic-inequalities-lab.html</loc>
@@ -2012,6 +2084,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/simple-equations-stepwise.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/symmetry-6.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/task14-progressions-trainer.html</loc>

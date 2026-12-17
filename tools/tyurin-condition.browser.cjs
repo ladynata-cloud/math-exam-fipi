@@ -85,7 +85,9 @@ async function lessonRoutes(page, url) {
   const lab = page.locator('#condition-lab');
   await lab.waitFor({ state: 'visible' });
   assert.equal(await lab.evaluate(el => el.open), false);
-  assert.equal(await page.locator('#lesson option').count(), 33);
+  assert.equal(await page.locator('#lesson option').count(), 96);
+  assert.equal(await page.locator('#lesson option[value^="113-"]').count(), 67);
+  assert.equal(await page.locator('#lesson option[value^="114-"]').count(), 29);
   for (const id of ['114-12', '113-4', '114-10']) {
     await page.locator('#lesson').selectOption(id);
     assert.equal(new URL(page.url()).hash, '#lesson/' + id);
