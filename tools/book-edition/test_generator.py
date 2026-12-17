@@ -444,13 +444,16 @@ class GeneratorTests(unittest.TestCase):
                 builder.strip_public_school_home(broken)
 
     def test_geometry_picker_matches_the_single_public_addition_in_1129(self):
-        revision = "f7be80fa35572b2ff49ba5891e7131980314a26d"
-        before, after = (subprocess.check_output(
-            ["git", "show", ref + ":index.html"], cwd=ROOT).decode() for ref in (revision + "^", revision))
+        # Exact index.html bytes from f7be80fa and its parent dd6284bd.
+        # The video-model workflow also runs this test in a shallow checkout.
+        after = (ROOT / "index.html").read_bytes().decode()
+        self.assertEqual(hashlib.sha256(after.encode()).hexdigest(),
+                         "9508e854c1c3bb74077b5e236ce193c96955c5bfc1f3624d981620f12db63ee8")
         row = builder.PUBLIC_GEOMETRY_ROW
         self.assertEqual(after.count(row), 1)
-        self.assertEqual(after.replace(row, "", 1), before)
-        self.assertEqual((ROOT / "index.html").read_bytes(), after.encode())
+        before = after.replace(row, "", 1)
+        self.assertEqual(hashlib.sha256(before.encode()).hexdigest(),
+                         "91947c0470c74e9d05edf224913c6c157683731e2e633f5c5f3cd6f531a20106")
         self.assertEqual(builder.strip_public_school_home(after), builder.strip_public_school_home(before))
         for changed in (
             after.replace(row, row * 2, 1),
