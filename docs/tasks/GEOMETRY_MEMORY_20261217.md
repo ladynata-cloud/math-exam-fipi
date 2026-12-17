@@ -22,3 +22,9 @@ Run the [course checks](../../tools/geometry-memory/README.md), site home and na
 Sample review at `?topic=core-18` uses height 7, slope length 14. The hint asks for opposite and adjacent sides of the triangle. Entering 60° instead of 30° leads to the sine ratio and a fresh projection task with length 20 and angle 60°. The result 10 can be entered with a decimal comma. An assisted attempt cannot promote the level. At `?topic=ninth-03` the potentially misleading acute theory sketch is no longer shown beside the independent obtuse-angle exercise.
 
 Risks include handset media support, mobile obstruction and overstating coverage. Step captions, fallback drawings and the coverage report address these. Rollback is a revert of this one PR through the established release path. No schema migration on the server. Keep the `geo-recall-v2` key and existing IDs so a locally exported backup remains recoverable.
+
+## Integration review
+
+The first draft displaced a numbered home exercise by inserting another entry inside the numbered collection. The final course uses the full-page card pattern. All 34 existing indexed destinations and labels match the baseline in sequence, including the fractions route at `#otkryt-21`.
+
+The school journey browser check also failed on unmodified `2889cc0fd9497babd69cfc493ff24052972b1112`. The first equations link belongs to a closed topic and four mobile links belong to a collapsed menu. The browser test opens these controls before checking the exact first links. It still checks the initially visible shortcuts, the primary trainer link and the no-JavaScript fallback. It additionally verifies the geometry entrance, answer reveal, browser return and visible original shortcuts after return. Independent browser review reproduced the baseline failure and checked the changed sequence. The branch includes the unrelated Peterson 5 update from #1127 through an ordinary merge.
