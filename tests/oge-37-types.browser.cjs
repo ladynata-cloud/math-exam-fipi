@@ -66,6 +66,11 @@ async function main(){
             await action(b,'check');assert.equal(await read(b,'mark.6/1'),'1');
           }
           if(scenario==='advance-then-help'){
+            for(const phase of [0,1]){
+              assert.equal(await a.evaluate(()=>state.phase),phase);
+              await a.locator('#answer [data-v="0"]').click();
+              await action(a,'check');await action(a,'check');
+            }
             const first=await a.evaluate(()=>String(step.a));
             await input(a).fill(first);await action(a,'check');await action(a,'check');
             const latest=await read(a);assert.equal(JSON.parse(latest).k,1);
