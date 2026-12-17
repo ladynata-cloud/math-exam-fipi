@@ -342,10 +342,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "2c1a92c9ad277f9dcd82da237078bf4e812d42fbafa329bce435b10e11c24bd1",
-      "afterSha256": "5e111b3b19416f172320e063ec27caa1d51150e1f071593928682d6cd47191de",
+      "beforeSha256": "7e29958ca1daaf0c25c0fea39e4e222b26681aef1a6b2ca91d1073f58b550376",
+      "afterSha256": "5663402d8b595a2fca61fd739ce2e2f4ec1a2501843fe680f29801660b70432b",
       "placement": "before-head-close",
-      "sourceSha": "6affc53be4095b46629897a99621e42749636d65"
+      "sourceSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -2501,10 +2501,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-profile/inequalities/index.html": {
-      "beforeSha256": "a9b364a8dbda666346a6e6702ca2105ea5b97c7d249bba7d2dec0e3a3e7bb0fc",
-      "afterSha256": "0a58eeeac2e74d0239f74c19070b327b4ccf04712f917fd8ae5168ab3741412f",
+      "beforeSha256": "417b53beac6f01998b0a262c2a127df8c97588f130be71c24ec1e2d8d99c592a",
+      "afterSha256": "faa14634b8ffc3296d79dab61eb47230a29e5c0b862b7131c78e6a894fa1835b",
       "placement": "before-head-close",
-      "sourceSha": "6affc53be4095b46629897a99621e42749636d65"
+      "sourceSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7"
     },
     "trainers/ege-profile/inequalities/lesson.html": {
       "beforeSha256": "6c57c19c9bcc10a04bcf48451f2dde86cf3c595cedfc0f12de86541e84912bf9",
@@ -9244,7 +9244,7 @@
     },
     {
       "previousSourceSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6",
-      "sourceBaseSha": "6affc53be4095b46629897a99621e42749636d65",
+      "sourceBaseSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7",
       "task": "docs/tasks/EGE15_RATIONALIZATION_68_20261217.md",
       "changedPaths": [
         "ege-profil/index.html"
@@ -9260,7 +9260,7 @@
     },
     {
       "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
-      "sourceBaseSha": "6affc53be4095b46629897a99621e42749636d65",
+      "sourceBaseSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7",
       "task": "docs/tasks/EGE15_RATIONALIZATION_68_20261217.md",
       "changedPaths": [
         "trainers/ege-profile/inequalities/index.html"
