@@ -216,6 +216,7 @@ test('Строгие границы — подстановка, выбор на 
   await page.goto(site + lessonPath);
   await page.locator('a[href$="strict-boundaries.html"]').click();
   const practiceURL = page.url();
+  await page.evaluate(() => history.replaceState({...history.state, other: 'unchanged'}, ''));
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 780 });
     await assertFits(page, 'Строгие границы: горизонтальная прокрутка ' + width);
@@ -239,8 +240,25 @@ test('Строгие границы — подстановка, выбор на 
     const points = page.locator('#axis [data-point]');
     const count = await points.count();
     assert.equal(count, probes.length - 1);
-    for (let i = 0; i < count; i++) await points.nth(i).tap();
+    await page.locator('#hint').tap();
+    const guidance = await feedback.innerText();
+    assert.match(guidance, /Подставь x = /);
+    await page.reload();
+    assert.equal(await feedback.innerText(), guidance);
+    for (let i = 0; i < count; i++) {
+      await points.nth(i).tap();
+      if (i === 0 && count === 2) {
+        await page.reload();
+        assert.deepEqual(await page.locator('#controls button').evaluateAll(
+          buttons => buttons.map(b => b.getAttribute('aria-pressed'))), ['true', 'false']);
+        await page.locator('#hint').tap();
+        assert.notEqual(await feedback.innerText(), guidance);
+      }
+    }
     await check.click();
+    await page.locator('#hint').tap();
+    const firstProbe = 'x = ' + String(probes[0]).replace('-', '−') + '.';
+    assert.ok((await feedback.innerText()).includes(firstProbe), 'before checking, guide from the left regardless of the solution');
     const regions = page.locator('#axis [data-region]');
     const buttons = page.locator('#controls button');
     for (let i = 0; i < probes.length; i++) {
@@ -257,6 +275,17 @@ test('Строгие границы — подстановка, выбор на 
       await regions.nth(i).tap();
       await check.click();
       assert.ok((await feedback.innerText()).includes('x = ' + String(probes[i]).replace('-', '−') + '.'));
+      if (i === 0) {
+        const correction = await feedback.innerText();
+        await page.reload();
+        assert.equal(await feedback.innerText(), correction);
+        await page.locator('#hint').tap();
+        const tip = await feedback.innerText();
+        assert.ok(tip.includes('x = ' + String(probes[i]).replace('-', '−') + '.'));
+        assert.doesNotMatch(tip, /x [<>]|между корнями|слева от|справа от/);
+        await page.reload();
+        assert.equal(await feedback.innerText(), tip);
+      }
       await buttons.nth(i).focus();
       await page.keyboard.press('Space');
     }
@@ -271,20 +300,39 @@ test('Строгие границы — подстановка, выбор на 
   const selects = page.locator('.exam-row select');
   await page.locator('#finish').click();
   assert.match(await feedback.innerText(), /Заполни все/);
-  for (const [i, value] of ['2', '4', '1', '2'].entries()) await selects.nth(i).selectOption(value);
+  await selects.nth(0).selectOption('2');
+  await selects.nth(2).selectOption('1');
+  await page.reload();
+  assert.deepEqual(await selects.evaluateAll(items => items.map(item => item.value)), ['2','','1','']);
+  await selects.nth(1).selectOption('4');
+  await selects.nth(3).selectOption('2');
   await page.locator('#finish').click();
   assert.match(await feedback.innerText(), /Перепроверь строки Г/);
   await page.reload();
   assert.deepEqual(await selects.evaluateAll(items => items.map(item => item.value)), ['2','4','1','2']);
+  assert.match(await feedback.innerText(), /Перепроверь строки Г/);
   await selects.nth(3).selectOption('3');
   await page.locator('#finish').click();
   const result = await page.locator('#card').innerText();
   assert.match(result, /2413/);
+  assert.match(result, /Ошибочных проверок: 44\. Карточек с подсказкой: 12\./);
+  assert.equal(page.url(), practiceURL);
+  assert.equal(await page.evaluate(() => history.state.other), 'unchanged');
   await page.reload();
   assert.equal(await page.locator('#card').innerText(), result);
   const independent = await page.context().newPage();
   await independent.goto(practiceURL);
   assert.match(await independent.locator('#count').innerText(), /Карточка 1 из 12.*1\/2/);
+  await independent.addInitScript(() => {
+    Object.defineProperty(History.prototype, 'state', { get() { throw Error('restricted'); } });
+    History.prototype.replaceState = () => { throw Error('restricted'); };
+  });
+  await independent.reload();
+  await independent.locator('#controls button').first().tap();
+  await independent.locator('#check').tap();
+  await independent.locator('#controls button').first().tap();
+  await independent.locator('#check').tap();
+  assert.equal(await independent.locator('#check').innerText(), 'Следующая карточка');
   await independent.close();
   await page.locator('#restart').click();
   await page.reload();
