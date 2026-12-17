@@ -365,6 +365,25 @@ body:not(.mode-teacher) .teacher-only{display:none !important}
   .footer{flex-direction:column; gap:6px; text-align:center}
 }
 
+.layout > *, .mode-switch, .card-head > *{min-width:0}
+.mode-switch{flex-wrap:wrap;max-width:100%}
+.mode-btn{flex:1 1 auto;min-height:42px}
+.layout,.title-block,.footer{overflow-wrap:anywhere}
+.message-area{max-width:min(360px,calc(100% - 32px));right:16px;pointer-events:none}
+.work-input input{max-width:100%}
+@media(max-width:700px){
+ .topbar{padding:12px}
+ .layout{padding:0 10px;margin:12px auto;gap:0}
+ .mode-switch{width:100%}
+ .mode-btn{padding:6px}
+ .card{padding:14px}
+ .task-pill{padding:8px 10px;min-height:42px}
+ .card-head{align-items:flex-start;flex-wrap:wrap}
+ .formula{white-space:normal}
+ .formula-big{font-size:19px;padding:10px}
+ .message-area{bottom:10px}
+ .footer code{white-space:normal}
+}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -413,9 +432,9 @@ body:not(.mode-teacher) .teacher-only{display:none !important}
 
     <article class="card table-card">
       <div class="card-head"><span class="card-title">Шаг 2. Таблица движения долга</span>
-        <span class="help-text">Заполняй строки сверху вниз. Подсказки появятся при ошибке.</span>
+        <span class="help-text">Читай слева направо. На телефоне сдвигай таблицу, чтобы увидеть остаток.</span>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Движение долга по годам">
         <table class="debt-table" id="debtTable">
           <thead>
             <tr>
@@ -842,7 +861,7 @@ function toast(msg, kind){
   const el = document.createElement("div");
   el.className = "toast " + (kind || "");
   el.innerHTML = msg;
-  box.appendChild(el);
+  box.replaceChildren(el);
   setTimeout(()=>{ el.style.transition="opacity .3s"; el.style.opacity="0"; setTimeout(()=>el.remove(),300); }, 3200);
 }
 
@@ -859,6 +878,11 @@ function renderAll(){
     b.classList.toggle("active", b.dataset.mode === State.mode);
   });
 
+  const solution = currentProg().solutionShown;
+  document.getElementById("btnSolution").textContent = solution ? "Вернуться к задаче" : "Показать решение";
+  document.getElementById("btnSolution").hidden = State.mode === "teacher";
+  document.getElementById("btnCheck").disabled = State.mode === "teacher" || solution || currentProg().done;
+  document.getElementById("btnHint").disabled = State.mode === "teacher" || solution || currentProg().done;
   renderTaskNav();
   renderTaskCard();
   renderQStep();
@@ -914,6 +938,7 @@ function renderQStep(){
     const isCorrect = parseFloat(ch.replace(",",".")) === t.q.value;
 
     if(p.qOk || showAll){
+      b.disabled = true;
       if(isCorrect) b.classList.add("correct","locked");
       else b.classList.add("locked");
     }
@@ -922,7 +947,7 @@ function renderQStep(){
     }
 
     b.addEventListener("click", ()=>{
-      if(p.qOk) return;
+      if(p.qOk || showAll) return;
       p.qChosen = ch; p.attempts++;
       if(isCorrect){
         p.qOk = true;
@@ -990,8 +1015,8 @@ function renderWorkArea(){
   const root = document.getElementById("workArea");
   root.innerHTML = "";
 
-  if(!p.qOk && State.mode !== "teacher"){
-    root.innerHTML = `<div class="work-q">Сначала выбери коэффициент q слева. После этого появятся шаги расчёта.</div>`;
+  if(!p.qOk && !p.solutionShown && State.mode !== "teacher"){
+    root.innerHTML = `<div class="work-q">Сначала выбери коэффициент q на шаге 1. После этого появятся шаги расчёта.</div>`;
     return;
   }
 
@@ -1008,7 +1033,7 @@ function renderWorkArea(){
   if(w.kind === "compute-payment"){
     addInput(root, "main", "Основная часть платежа: S/n =", w.mainPart, "руб.", teacher,
       "S/n — это «тело кредита», делённое поровну на n лет. Постоянная величина.");
-    addInput(root, "interest", "Проценты во второй части: (r/100)·(долг до платежа) =", w.interestPart, "руб.", teacher,
+    addInput(root, "interest", "Проценты за год (r/100) · (долг на начало года) =", w.interestPart, "руб.", teacher,
       "Берётся r% от долга, который был перед платежом.");
     addInput(root, "total", "Платёж = основная часть + проценты =", w.total, "руб.", teacher,
       "Просто сумма двух найденных значений.");
@@ -1046,9 +1071,10 @@ function renderWorkArea(){
 
   // Объяснения «как считать» — только в режиме Обучение или Учитель
   if((State.mode === "learn" || teacher) && w.explainSteps){
-    const exp = document.createElement("div");
+    const exp = document.createElement("details");
+    exp.open = teacher;
     exp.className = "work-explain";
-    exp.innerHTML = "<b>Разбор по шагам:</b><br>" + w.explainSteps.map((s,i)=>`${i+1}) ${s}`).join("<br>");
+    exp.innerHTML = "<summary>Показать решение по шагам</summary>" + w.explainSteps.map((s,i)=>`${i+1}) ${s}`).join("<br>");
     root.appendChild(exp);
   }
 }
@@ -1066,12 +1092,13 @@ function addInput(root, key, label, correctValue, unit, teacher, explainOnFocus)
   inp.type = "text";
   inp.inputMode = "decimal";
   inp.dataset.key = key;
+  inp.setAttribute("aria-label", label);
   inp.dataset.correct = correctValue;
 
   const stored = p.inputs[key];
   if(stored !== undefined){
     inp.value = stored.value;
-    if(stored.ok) inp.classList.add("ok");
+    if(stored.ok && parseNumInput(stored.value) === correctValue) inp.classList.add("ok");
     else if(stored.bad) inp.classList.add("bad");
   }
   if(teacher){
@@ -1079,11 +1106,19 @@ function addInput(root, key, label, correctValue, unit, teacher, explainOnFocus)
     inp.classList.add("ok");
     inp.readOnly = true;
   }
+  inp.addEventListener("input", ()=>{
+    if(inp.classList.contains("ok")){
+      inp.classList.remove("ok");
+      renderEquation();
+      renderAnswer();
+    }
+    inp.classList.remove("bad");
+  });
   inp.addEventListener("change", ()=>{
     checkInput(inp, correctValue);
   });
   inp.addEventListener("keydown", (e)=>{
-    if(e.key === "Enter"){ checkInput(inp, correctValue); inp.blur(); }
+    if(e.key === "Enter"){ e.preventDefault(); inp.blur(); }
   });
 
   const u = document.createElement("span");
@@ -1109,24 +1144,27 @@ function addInput(root, key, label, correctValue, unit, teacher, explainOnFocus)
 
 function parseNumInput(s){
   if(typeof s !== "string") return NaN;
-  s = s.trim().replace(/\s/g,"").replace(",",".");
-  if(!s) return NaN;
-  return Number(s);
+  s = s.trim();
+  if(!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d+)?$/.test(s)) return NaN;
+  const value=Number(s.replace(/\s/g,"").replace(",","."));
+  return Number.isFinite(value)?value:NaN;
 }
 
 function checkInput(inp, correct){
   const p = currentProg();
   const val = parseNumInput(inp.value);
+  if(inp.readOnly)return;
   const key = inp.dataset.key;
   if(isNaN(val)){
     inp.classList.remove("ok","bad");
     delete p.inputs[key];
+    if(inp.value.trim())toast('Введи число без единиц измерения.', 'bad');
+    renderEquation();renderAnswer();
     saveProgress();
     return;
   }
-  // допуск — 0.01 для дробных, 0 для целых
-  const eps = Number.isInteger(correct) ? 0.5 : 0.01;
-  const ok = Math.abs(val - correct) < eps;
+  const ok = val === correct;
+  p.attempts++;
   inp.classList.toggle("ok", ok);
   inp.classList.toggle("bad", !ok);
   p.inputs[key] = { value: inp.value, ok, bad: !ok };
@@ -1139,13 +1177,14 @@ function checkInput(inp, correct){
   saveProgress();
   renderEquation();
   renderAnswer();
+  renderStats();
 }
 
 function softErrorFor(key){
   const map = {
     main: "Основная часть платежа — это S/n: вся сумма кредита, делённая на число лет.",
-    interest: "Проценты считаются от долга <i>до</i> платежа за этот год. Не от первоначальной суммы S, а от текущего остатка.",
-    total: "Сложи основную часть и проценты этого года.",
+    interest: currentTask().data.k===1?"За первый год начисли проценты на всю сумму кредита. Умножь S на r/100.":"В начале второго года уже погашена одна часть S/n. Умножь остаток S − S/n на r/100.",
+    total: currentTask().work.kind==="compute-total"?"Сложи выплаты за все годы. К сумме кредита прибавь проценты со всех начальных остатков долга.":"Сложи основную часть и проценты этого года.",
     first: "Первый платёж: проценты считаются со всей суммы S.",
     last: "Последний платёж: остался только последний кусок S/n, проценты с него.",
     diff: "Разность равна (S/n)·(r/100)·(n−1).",
@@ -1213,6 +1252,7 @@ function renderAnswer(){
   ir.className = "work-input";
   const inp = document.createElement("input");
   inp.id = "finalAnswerInput";
+  inp.setAttribute("aria-label", t.answer.label);
   inp.type = "text";
   inp.inputMode = "decimal";
   inp.placeholder = "введите число";
@@ -1240,6 +1280,7 @@ function renderAnswer(){
 }
 
 function submitFinal(inp){
+  if(inp.readOnly || !checkAllInputsOk())return;
   const t = currentTask();
   const p = currentProg();
   const val = parseNumInput(inp.value);
@@ -1249,8 +1290,7 @@ function submitFinal(inp){
   }
   State.stats.attempts++;
   p.attempts++;
-  const eps = Number.isInteger(t.answer.value) ? 0.5 : 0.01;
-  if(Math.abs(val - t.answer.value) < eps){
+  if(val === t.answer.value){
     if(!p.done){
       State.stats.solved++;
     }
@@ -1273,7 +1313,7 @@ function renderStats(){
   const totalHints = Object.values(State.perTask).reduce((s,p)=>s+(p.hintsShown||0),0);
   box.innerHTML = `
     <div class="stat"><span class="stat-val">${solvedCount}</span><span class="stat-label">решено из ${TASKS.length}</span></div>
-    <div class="stat"><span class="stat-val">${totalAttempts}</span><span class="stat-label">шагов выполнено</span></div>
+    <div class="stat"><span class="stat-val">${totalAttempts}</span><span class="stat-label">попыток</span></div>
     <div class="stat"><span class="stat-val">${totalHints}</span><span class="stat-label">подсказок</span></div>
     <div class="stat"><span class="stat-val">${currentProg().done ? "✓" : "…"}</span><span class="stat-label">текущая задача</span></div>
   `;
@@ -1285,12 +1325,12 @@ function renderStats(){
 document.getElementById("btnHint").addEventListener("click", ()=>{
   const t = currentTask();
   const p = currentProg();
-  const hints = t.hints || [];
-  if(p.hintsShown >= hints.length){
-    toast("Подсказки закончились. Попробуй кнопку «Показать решение».", "hint");
-    return;
-  }
-  const h = hints[p.hintsShown];
+  const field = document.querySelector("#workArea input.bad") || document.querySelector("#workArea input:not(.ok)");
+  const h = !p.qOk ? "Раздели "+fmtR(t.data.r)+" на 100. Прибавь эту долю к единице, которая обозначает весь долг."
+    : field ? softErrorFor(field.dataset.key)
+    : "Возьми результат из шага 4. Введи только число. Единицы ответа — "+t.answer.unit;
+  const target = !p.qOk ? document.getElementById("qChoices") : field || document.getElementById("finalAnswerInput");
+  if(target)target.scrollIntoView({block:"center"});
   p.hintsShown++;
   State.stats.hints++;
   toast("Подсказка " + p.hintsShown + ": " + h, "hint");
@@ -1300,16 +1340,18 @@ document.getElementById("btnHint").addEventListener("click", ()=>{
 
 document.getElementById("btnSolution").addEventListener("click", ()=>{
   const p = currentProg();
-  p.solutionShown = true;
-  p.qOk = true;
+  p.solutionShown = !p.solutionShown;
   saveProgress();
   renderAll();
-  toast("Решение раскрыто. Изучи таблицу и шаги.", "ok");
+  const target = !p.solutionShown && !p.qOk ? "qChoices" : "workArea";
+  document.getElementById(target).scrollIntoView({block:"start"});
+  toast(p.solutionShown ? "Изучи таблицу и шаги. Когда будешь готов, нажми «Вернуться к задаче»." : "Теперь реши сам.", "ok");
 });
 
 document.getElementById("btnCheck").addEventListener("click", ()=>{
   const p = currentProg();
   if(!p.qOk){
+    document.getElementById("qChoices").scrollIntoView({block:"center"});
     toast("Сначала выбери q.", "hint");
     return;
   }
@@ -1329,6 +1371,7 @@ document.getElementById("btnCheck").addEventListener("click", ()=>{
   }
   const finalInp = document.getElementById("finalAnswerInput");
   if(finalInp){
+    if(!finalInp.value.trim()){finalInp.focus();return;}
     submitFinal(finalInp);
   }
 });

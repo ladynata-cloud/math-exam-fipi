@@ -160,7 +160,7 @@ test('typed textual and set finals count readable wrong answers, including mixed
  ];
  for(const [{lesson,task,index,field},value] of cases){
   assert(!api.matches(field.answers,value,checker),task.id+' test uses a wrong value');
-  const mode=task.independentFinal||lesson.exam===14?'plan':'independent',dom=await boot('task/'+task.id+'/'+mode),w=dom.window;
+  const mode=api.independentSet(task)||task.independentFinal||lesson.exam===14?'plan':'independent',dom=await boot('task/'+task.id+'/'+mode),w=dom.window;
   try{
    fillFinal(w,task);input(w,'final-'+index,'abc');await submit(w,'final-form');assert.equal(w.ProfilePartTwoApp.store.read(task.id).attemptCount,0,field.answerFormat+' format');
    input(w,'final-'+index,value);await submit(w,'final-form');

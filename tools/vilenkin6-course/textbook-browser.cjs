@@ -111,9 +111,36 @@ let browser;
    await page.setViewportSize({width:1280,height:900});await nav(unit,task);
    await page.locator('.task-image').waitFor();await page.screenshot({path:path.join(out,name+'.png'),fullPage:true});
  }
+ // The annual lessons and selected exercises share a topic, not a progress store.
+ const year=await browser.newPage({viewport:{width:320,height:860}});
+ year.on('pageerror',e=>errors.push(e.message));
+ const workshop='/school/index.html?course=vilenkin6#v6-unit/';
+ const book='/courses/vilenkin-6-part-1/textbook.html#unit/';
+ await year.goto(new URL('/courses/vilenkin-6/#program',base).href);
+ for(const summary of await year.locator('#program summary').all())await summary.press('Enter');
+ const topics=await year.locator('#program ol li').evaluateAll(rows=>rows.map(row=>({
+   paths:Array.from(row.querySelectorAll('a'),link=>link.getAttribute('href')),
+   lessons:parseInt(row.querySelector('.unit-options').textContent,10)
+ })));
+ assert.equal(topics.length,44);
+ assert(!await year.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),'annual topics fit the phone');
+ for(const [i,topic] of topics.entries()){
+   const n=i+1;
+   assert.deepEqual(topic.paths,n<=23?[workshop+n,book+n]:[workshop+n],'point '+n);
+ }
+ await year.locator('a[href="'+book+'19"]').press('Enter');
+ await year.getByRole('link',{name:'К урокам по этой теме'}).press('Enter');
+ await year.locator('#main .skill-row').first().waitFor();
+ assert.equal(year.url(),new URL(workshop+'19',base).href);
+ const counts=await year.evaluate(()=>window.WorkshopCurriculum.pathById.vilenkin6.units.slice(0,44).map(unit=>unit.ids.length));
+ assert.deepEqual(topics.map(topic=>topic.lessons),counts);
+ await year.locator('a[href="'+book+'19"]').press('Enter');
+ await year.locator('.task-groups').waitFor();
+ assert.equal(year.url(),new URL(book+'19',base).href);
+ await year.close();
  await page.goto(base+'?learning=1');await page.waitForLoadState('domcontentloaded');
  assert(!page.url().includes('textbook.html'),'managed entry must retain legacy contract');
  assert.deepEqual(errors,[]);
- const result={status:'PASS',gate:'VILENKIN6_TEXTBOOK_BROWSER_OK',viewports:[1280,390],taskViews:views,flows:['public default','all source figures load','no page overflow','keyboard skip preserves task','step/hint/draft reload','optional help after two mistakes','self-correction stays independent','post-answer solution review reload','managed entry preserved','separate fraction fields, mixed draft reload and exact denominator pair'],screenshots:5};
+ const result={status:'PASS',gate:'VILENKIN6_TEXTBOOK_BROWSER_OK',viewports:[1280,390],taskViews:views,flows:['public default','annual 44 topics, 23 textbook links and keyboard round trip','all source figures load','no page overflow','keyboard skip preserves task','step/hint/draft reload','optional help after two mistakes','self-correction stays independent','post-answer solution review reload','managed entry preserved','separate fraction fields, mixed draft reload and exact denominator pair'],screenshots:5};
  fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();server.close()});

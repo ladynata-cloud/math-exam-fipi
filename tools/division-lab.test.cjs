@@ -121,7 +121,9 @@ function checkManaged(file,html){
  assert.equal(nodes[1].attrs.trim(),'',file+': legacy fallback must remain an ordinary guarded script');
  new vm.Script(nodes[1].body,{filename:file});
  let body=unwrapManaged(nodes[1].body,file);
- if(file===prefix+'decimal-division-natural.html'){
+ // Both exercises now share the exact decimal display approved in 3d9c4724.
+ // Pin that one function and compare the rest of each engine to its own baseline.
+ if(file===prefix+'decimal-division-natural.html'||file===prefix+'division-append-zeros.html'){
   const display=block(body,'builtQuotient','renderDigits',file);
   assert.equal(require('node:crypto').createHash('sha256').update(display).digest('hex'),
     'ddafc50194f1a58d24c46def4b9754cb6afd03e880ab4782f6530b31d12d78bc',file+': reviewed decimal placement on the quotient display');
@@ -163,6 +165,8 @@ for(const file of linked){
 // Exercise the protection itself: a new runtime contract must still reject
 // mathematical edits, a missing guard, broken dependencies and active old code.
 let mutations=0;
+rejects(prefix+'division-append-zeros.html','digits.slice(0,boundary)','digits.slice(0,boundary+1)','reject moving the comma');
+rejects(prefix+'division-append-zeros.html','Math.floor(cur/d)','Math.ceil(cur/d)','reject changing division outside the display');
 function rejects(file,from,to,reason){
  const html=read(file);assert(html.includes(from),'mutation fixture missing: '+reason);
  assert.throws(()=>guidedSources[file]?checkGuided(file,html.replace(from,to)):checkManaged(file,html.replace(from,to)),reason);

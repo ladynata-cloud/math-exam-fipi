@@ -17,7 +17,8 @@
 <svg class="hero-mark" viewBox="0 0 210 170" aria-hidden="true" fill="none" stroke="#a8ddc1"><circle cx="110" cy="84" r="74"/><path d="M36 84h148M110 10v148M51 129l118 0L110 10zM51 129l105-94M169 129L76 18" /><circle cx="51" cy="129" r="4" fill="#dff7ac"/><circle cx="169" cy="129" r="4" fill="#dff7ac"/><circle cx="110" cy="10" r="4" fill="#dff7ac"/></svg>
 <div><h1>Школа решения сложных задач</h1><p>С чего начать, когда способ решения не виден? Выбери задачу, попробуй свой ход, затем проверь идею на другом условии.</p><div class="actions"><a href="#routes">Выбрать задачу ↓</a><a href="./methods/">Энциклопедия методов</a><a href="./help.html">Не получается первый ход</a></div></div></section>
 <section id="routes" aria-labelledby="routes-title"><h2 id="routes-title">Карта задач и методов</h2>
-<form class="filters" id="filters" hidden><label>Маршрут<select id="exam" name="exam"><option value="">Все маршруты</option><option value="profile">ЕГЭ профиль · часть 2</option><option value="oge">ОГЭ</option><option value="base">ЕГЭ база</option><option value="rescue">ЕГЭ профиль · часть 1</option><option value="ideas">Общие стратегии</option></select></label><label>Номер<select id="number" name="number"><option value="">Все номера</option><option value="2">№ 2</option><option value="5">№ 5</option><option value="6">№ 6</option><option value="13">№ 13</option><option value="14">№ 14</option><option value="15">№ 15</option><option value="16">№ 16</option><option value="17">№ 17</option><option value="18">№ 18</option><option value="19">№ 19</option><option value="21">№ 21</option><option value="25">№ 25</option></select></label><label>Идея<select id="method" name="method"><option value="">Все идеи</option><option value="model">Поменять модель</option><option value="construct">Достроить чертёж</option><option value="bound">Ограничить перебор</option><option value="cases">Разобрать случаи</option><option value="back">Рассуждать с конца</option><option value="check">Проверить допустимость</option><option value="invariant">Найти инвариант</option><option value="estimate">Доказать границу</option></select></label><label>Цель<select id="level" name="level"><option value="">Любая цель</option><option value="bridge">Восстановить основу</option><option value="explore">Освоить метод</option><option value="proof">Доказать самостоятельно</option></select></label><button type="reset">Сбросить</button></form>
+<p>Здесь собраны отдельные сложные задачи. Выберите экзамен, чтобы увидеть доступные номера и перейти к полной карте.</p>
+<form class="filters" id="filters" hidden><label>Маршрут<select id="exam" name="exam"><option value="">Выберите экзамен или стратегию</option><option value="profile">ЕГЭ профиль · часть 2</option><option value="oge">ОГЭ</option><option value="base">ЕГЭ база</option><option value="rescue">ЕГЭ профиль · часть 1</option><option value="ideas">Общие стратегии</option></select></label><label>Номер<select id="number" name="number"><option value="">Все номера</option><option value="2">№ 2</option><option value="5">№ 5</option><option value="6">№ 6</option><option value="13">№ 13</option><option value="14">№ 14</option><option value="15">№ 15</option><option value="16">№ 16</option><option value="17">№ 17</option><option value="18">№ 18</option><option value="19">№ 19</option><option value="21">№ 21</option><option value="25">№ 25</option></select></label><label>Идея<select id="method" name="method"><option value="">Все идеи</option><option value="model">Поменять модель</option><option value="construct">Достроить чертёж</option><option value="bound">Ограничить перебор</option><option value="cases">Разобрать случаи</option><option value="back">Рассуждать с конца</option><option value="check">Проверить допустимость</option><option value="invariant">Найти инвариант</option><option value="estimate">Доказать границу</option></select></label><label>Цель<select id="level" name="level"><option value="">Любая цель</option><option value="bridge">Восстановить основу</option><option value="explore">Освоить метод</option><option value="proof">Доказать самостоятельно</option></select></label><button type="reset">Сбросить</button></form>
 <p id="count" aria-live="polite"></p><div class="grid"><article class="route purple" data-exam="profile" data-number="13" data-method="model cases" data-level="explore">
  <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №13</span></div>
  <h3><a href="./profile13.html">Две стрелки на окружности</a></h3><p>Когда концы стрелок оказываются на одной высоте? Поверни их и собери все решения на заданном отрезке.</p>
@@ -104,32 +105,114 @@
 <script>
 'use strict';
 const form = document.querySelector('#filters');
-const fields = Array.from(form.querySelectorAll('select'));
+const examSelect = document.querySelector('#exam');
+const numberSelect = document.querySelector('#number');
+const methodSelect = document.querySelector('#method');
+const levelSelect = document.querySelector('#level');
 const routes = Array.from(document.querySelectorAll('.route'));
+const countEl = document.querySelector('#count');
+const fields = [examSelect, numberSelect, methodSelect, levelSelect];
+const labels = new Map(fields.map(field => [
+  field,
+  new Map(Array.from(field.options, option => [option.value, option.textContent])),
+]));
+const examMaps = new Map([
+  ['oge', ['/oge/', 'Открыть полную карту ОГЭ']],
+  ['base', ['/ege-baza/', 'Открыть полную карту ЕГЭ базы']],
+  ['profile', ['/ege-profil/', 'Открыть полную карту профильного ЕГЭ']],
+  ['rescue', ['/ege-profil/', 'Открыть полную карту профильного ЕГЭ']],
+]);
+const notice = document.createElement('p');
+notice.hidden = true;
+notice.setAttribute('role', 'status');
+countEl.before(notice);
+const mapContainer = document.createElement('p');
+const mapLinkEl = document.createElement('a');
+mapContainer.append(mapLinkEl);
+countEl.after(mapContainer);
+
+function routeValues(route, field) {
+  return route.dataset[field.name].split(/\s+/).filter(Boolean);
+}
+
+function refreshOptions(field, subset, requested) {
+  const choices = Array.from(new Set(subset.flatMap(route => routeValues(route, field))));
+  const originalLabels = labels.get(field);
+  if (field === numberSelect) choices.sort((a, b) => Number(a) - Number(b));
+  field.replaceChildren(new Option(originalLabels.get(''), ''));
+  for (const choice of choices) {
+    const fallback = field === numberSelect ? '№ ' + choice : choice;
+    field.append(new Option(originalLabels.get(choice) ?? fallback, choice));
+  }
+  field.disabled = choices.length === 0;
+  field.value = choices.includes(requested) ? requested : '';
+  return field.value
+    ? subset.filter(route => routeValues(route, field).includes(field.value))
+    : subset;
+}
+
+function showMatches(requested) {
+  const exam = requested.exam || '';
+  examSelect.value = labels.get(examSelect).has(exam) ? exam : '';
+  const examRoutes = routes.filter(route => route.dataset.exam === examSelect.value);
+  const numberRoutes = refreshOptions(numberSelect, examRoutes, requested.number);
+  const methodRoutes = refreshOptions(methodSelect, numberRoutes, requested.method);
+  const visible = new Set(refreshOptions(levelSelect, methodRoutes, requested.level));
+  for (const route of routes) route.hidden = !visible.has(route);
+
+  if (!examSelect.value) {
+    countEl.textContent = 'Выберите экзамен или общие стратегии, чтобы увидеть маршруты.';
+  } else {
+    countEl.textContent = 'Маршрутов в подборке: ' + visible.size;
+  }
+
+  const map = examMaps.get(examSelect.value);
+  mapContainer.hidden = !map;
+  if (map) {
+    const offline = location.protocol === 'file:';
+    mapLinkEl.href = offline ? 'https://mathexam.space' + map[0] : map[0];
+    mapLinkEl.textContent = offline ? map[1] + ' (на сайте)' : map[1];
+  }
+}
+
+function selectedFilters() {
+  return Object.fromEntries(fields.map(field => [field.name, field.value]));
+}
+
+function syncUrl(operation) {
+  if (location.protocol === 'file:') return;
+  const url = new URL(location.href);
+  for (const field of fields) {
+    if (field.value) url.searchParams.set(field.name, field.value);
+    else url.searchParams.delete(field.name);
+  }
+  if (url.href !== location.href) history[operation](null, '', url);
+}
+
 function readFilter() {
   const params = new URLSearchParams(location.search);
-  fields.forEach(field => {
-    const chosen = params.get(field.name);
-    field.value = Array.from(field.options).some(option => option.value === chosen) ? chosen : '';
-  });
+  const requested = Object.fromEntries(fields.map(field => [field.name, params.get(field.name) || '']));
+  showMatches(requested);
+  const adjusted = fields.some(field => requested[field.name] !== field.value);
+  notice.hidden = !adjusted;
+  notice.textContent = adjusted
+    ? 'Некоторые фильтры из ссылки здесь недоступны. Показаны подходящие маршруты.'
+    : '';
+  syncUrl('replaceState');
 }
-function showMatches() {
-  let total = 0;
-  for (const route of routes) {
-    const show = fields.every(field => !field.value || route.dataset[field.name].split(' ').includes(field.value));
-    route.hidden = !show;
-    if (show) total++;
-  }
-  document.querySelector('#count').textContent = total ? 'Маршрутов в подборке: ' + total : 'Таких сочетаний пока нет. Сними один фильтр или нажми «Сбросить».';
-}
-function applyFilters() {
-  const url = new URL(location.href);
-  fields.forEach(field => field.value ? url.searchParams.set(field.name,field.value) : url.searchParams.delete(field.name));
-  if (location.protocol !== 'file:') history.replaceState(null,'',url);
-  showMatches();
-}
-form.addEventListener('change',applyFilters);
-form.addEventListener('reset',event=>{event.preventDefault();fields.forEach(field=>field.value='');applyFilters();});
-window.addEventListener('popstate',()=>{readFilter();showMatches();});
-readFilter();showMatches();form.hidden=false;
+
+form.addEventListener('change', () => {
+  notice.hidden = true;
+  showMatches(selectedFilters());
+  syncUrl('pushState');
+});
+form.addEventListener('reset', event => {
+  event.preventDefault();
+  notice.hidden = true;
+  showMatches({});
+  syncUrl('pushState');
+});
+window.addEventListener('popstate', readFilter);
+readFilter();
+form.hidden = false;
 </script></body></html>

@@ -59,15 +59,21 @@ function sourceForProfileBoard(root, wrapper) {
 // Only the explicitly reviewed public cache-stamp changes differ from wrapper URLs;
 // this is not a general query-string normalizer or script ignore list.
 function canonicalProfileLearningScripts(canonical, wrapper) {
-  const scripts = html => [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>/g)]
-    .map(match => ({tag: match[0], src: match[1]}));
+  const scripts = html => {
+    const tags = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"[^>]*><\/script>/g)]
+      .map(match => ({tag: match[0], src: match[1]}));
+    // Duplicates and board-only leaks must not disappear behind other quoting.
+    assert.equal(tags.length, [...html.matchAll(/<script\b[^>]*\ssrc\s*=/gi)].length,
+      'Every external script must use the reviewed include syntax');
+    return tags;
+  };
   const page = scripts(canonical), board = scripts(wrapper);
   const sharedPrefix = ['../exam-map.js?v=20261115-fipi-map'];
   const publicModules = ['../skill-map-data.js?v=20261115-fipi-map', '../azbuka-metodov/catalog.js?v=20261115-fipi-map',
     '../skill-map.js?v=20261115-fipi-map',
-    'journey.js?v=20261115-fipi-map', 'second-part.js?v=20261117-equation-sets', 'practice-feedback.js?v=20261109-active',
-    'practice-coach.js?v=20261109-integrity', 'vector-basics-data.js?v=20261118-opposites',
-    'vector-basics-models.js?v=20261112-vectors', '/assets/trainer-skill-gif.js?v=20261117-research'];
+    'journey.js?v=20261115-fipi-map', 'second-part.js?v=20261117-equation-sets', 'practice-feedback.js?v=20261215-space',
+    'practice-coach.js?v=20261109-integrity', 'vector-basics-data.js?v=20261215-vectors',
+    'vector-basics-models.js?v=20261215-vectors', '/assets/trainer-skill-gif.js?v=20261117-research'];
   const pathname = src => new URL(src, 'https://mathexam.space/ege-profil/start/index.html').pathname;
   const publicPaths = new Set(publicModules.map(pathname));
   const registryPath = pathname(sharedPrefix[0]);
@@ -84,18 +90,28 @@ function canonicalProfileLearningScripts(canonical, wrapper) {
     'Public-only modules follow the shared registry and precede the learning runtime');
   for (let index = 0; index < publicModules.length; index++)
     assert.equal(page[index + sharedPrefix.length].tag, '<script defer src="' + publicModules[index] + '"></script>', 'Exact deferred public-module include');
+  // The personal extremum exercise alone loads immediately before the shared app.
+  const extreme = 'extreme-practice.js?v=20261213', app = 'app.js?v=20261215-vectors';
+  const extremeTag = '<script defer src="' + extreme + '"></script>';
+  const personal = page.filter(script => pathname(script.src) === pathname(extreme));
+  assert.deepEqual(personal.map(script => script.tag), [extremeTag], 'Exactly one deferred personal extremum exercise');
+  assert.ok(canonical.slice(canonical.indexOf(extremeTag) + extremeTag.length).trimStart()
+    .startsWith('<script defer src="' + app + '"></script>'), 'The personal extremum exercise must immediately precede app.js');
+  publicPaths.add(pathname(extreme));
   assert.ok(board.every(script => !publicPaths.has(pathname(script.src))), 'Board wrappers must not load public-only modules');
   const cacheStamps = new Map([
     ['geometry-data.js?v=20261112-vectors', 'geometry-data.js'],
     ['checks.js?v=20261114-numeric-domain', 'checks.js?v=20261101-trainer-repair'],
-    ['state.js?v=20261109-integrity', 'state.js?v=20261101-trainer-repair'],
-    ['app.js?v=20261118-opposites', 'app.js?v=20261115-fipi-map'],
-    ['calm-ui.js?v=20261118-opposites', 'calm-ui.js?v=20261115-fipi-map'],
+    ['state.js?v=20261215-vectors', 'state.js?v=20261101-trainer-repair'],
+    ['functions-data.js?v=20261213-extreme', 'functions-data.js?v=20261007'],
+    [app, 'app.js?v=20261115-fipi-map'],
+    ['calm-ui.js?v=20261215-space', 'calm-ui.js?v=20261115-fipi-map'],
     ['course-links.js?v=20261117-h12', 'course-links.js?v=20261115-fipi-map']
   ]);
   for (const current of cacheStamps.keys())
     assert.deepEqual(page.filter(script => pathname(script.src) === pathname(current)).map(script => script.src), [current],
       'Only the reviewed public runtime cache stamp may differ: ' + current.split('?')[0]);
-  return [...sharedPrefix, ...page.slice(sharedPrefix.length + publicModules.length).map(script => cacheStamps.get(script.src) || script.src)];
+  return [...sharedPrefix, ...page.slice(sharedPrefix.length + publicModules.length)
+    .filter(script => script !== personal[0]).map(script => cacheStamps.get(script.src) || script.src)];
 }
 module.exports = {resolvePublicScript, loadSchoolModels, sourceForProfileBoard, canonicalProfileLearningScripts};

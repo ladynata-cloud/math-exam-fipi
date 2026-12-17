@@ -129,12 +129,29 @@ test('legacy second-part routes retain their topics and show current labels with
   assert.match(d.querySelector('h1').textContent,new RegExp(title));
   const label=d.querySelector('#main > .eyebrow').textContent;
   if(official)assert.match(label,new RegExp('№\\s*'+official+'$'));else assert.match(label,/Дополнительная тема/);
-  const actual=[...d.querySelectorAll('.grid .card a[href^="#lesson/"]')].map(a=>a.hash.slice(8));
-  assert.deepEqual(actual,lessons.filter(l=>l.exam===legacy).map(l=>l.id));
+  // The stereometry learning map has prerequisite cross-links as well as
+  // one primary lesson entry per route. Check those entries individually;
+  // the deliberate learning order differs from the legacy bank order.
+  const routeIds=()=>{
+   if(legacy!==15)return [...d.querySelectorAll('.grid .card a[href^="#lesson/"]')].map(a=>a.hash.slice(8));
+   const cards=[...d.querySelectorAll('#stereo-route-map [data-stereo-route]')];
+   return cards.map(card=>{
+    const primary=card.querySelector('.actions > a:first-child');
+    assert.ok(primary,'each route must have a primary lesson entry');
+    assert.equal(primary.getAttribute('href'),'#lesson/'+card.dataset.stereoRoute);
+    return primary.hash.slice(8);
+   });
+  };
+  const actual=routeIds();
+  const expected=lessons.filter(l=>l.exam===legacy).map(l=>l.id);
+  if(legacy===15){
+   assert.deepEqual([...actual].sort(),[...expected].sort(),'all original lessons exactly once');
+   assert.deepEqual(actual,['p2-15-projection','p2-15-line-plane','p2-15-dihedral','p2-15-section-volume','p2-15-distance','p2-15-coordinate-angle']);
+  }else assert.deepEqual(actual,expected);
   const canonical=official?'fipi/2027/'+official:'topic/optimization';
   w.history.replaceState({},'','#'+canonical);await w.ProfilePartTwoApp.render();
   assert.match(d.querySelector('h1').textContent,new RegExp(title));
-  assert.deepEqual([...d.querySelectorAll('.grid .card a[href^="#lesson/"]')].map(a=>a.hash.slice(8)),actual);
+  assert.deepEqual(routeIds(),actual);
   dom.window.close();
  }
 });

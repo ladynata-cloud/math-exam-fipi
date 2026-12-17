@@ -177,6 +177,132 @@ test('H02 legacy routing identities preserve their subjects and the split calcul
   assert.deepEqual([14, 15, 16, 18, 19, 20].map(number => map.fromLegacyPartTwo(number).number), [13, 14, 15, 17, 18, 19]);
 });
 
+function restorePlaneEdition(bank) {
+  const lessons = bank.filter(lesson => lesson.exam === 18); // Legacy key for FIPI 2027 №17.
+  const tasks = lessons.flatMap(lesson => lesson.tasks);
+  const byId = new Map([...lessons, ...tasks].map(row => [row.id, row]));
+  assert.equal(lessons.length, 6);
+  assert.equal(tasks.length, 36);
+  assert.equal(byId.size, 42);
+  // This seal is identical for the reviewed bank and 80ca03e. It covers
+  // order, routing identities, givens, step keys, final keys and formats.
+  const keys = () => digest(lessons.map(l => [l.id, l.exam, l.tasks.map(t =>
+    [t.id, t.meta, t.steps.map(s => [s.answers, s.answerFormat]), t.final])]));
+  const previousKeys = '2a93103151dcc572e4fe4c1bd25946bfedd177c3bb592d0f00dc6fd332e9a4ff';
+  assert.equal(keys(), previousKeys);
+
+  // Only the previous strings, grouped by field and ID. Never replace
+  // whole tasks, steps, proof objects, answer arrays or lesson lists.
+  const seen = new Set();
+  for (const [field, before, ids] of require('./fixtures/profile-plane-previous.json')) {
+    assert.equal(typeof before, 'string');
+    assert(Array.isArray(ids) && ids.length > 0);
+    for (const id of ids) {
+      const row = byId.get(id);
+      const name = id + ':' + field;
+      assert(row && !seen.has(name), name);
+      seen.add(name);
+      if (lessons.includes(row)) assert.match(field, /^theory\.[0-2]$/);
+      else assert.match(field, /^(?:diagram|prompt|proof\.(?:prompt|criteria\.[0-2])|solution\.[0-2]|steps\.[0-2]\.(?:hint|explanation))$/);
+      if (field === 'prompt') assert.match(id, /^p2-18-cyclic-[1-6]$/);
+      if (field === 'diagram') assert.match(before, /^<svg /);
+      const path = field.split('.');
+      const key = path.pop();
+      const target = path.reduce((node, part) => node[part], row);
+      assert.equal(typeof target[key], 'string', name);
+      assert.notEqual(target[key], before, name);
+      target[key] = before;
+    }
+  }
+  assert.equal(seen.size, 362);
+
+  // Only these four families added figures. The bisector derivation now
+  // explains its last algebraic transition on a separate fourth line.
+  for (const task of tasks) {
+    const hasFigures = /^p2-18-(?:similarity|tangents|cyclic|cevians)-[1-6]$/.test(task.id);
+    assert.equal(Object.hasOwn(task, 'solutionFigures'), hasFigures, task.id);
+    if (hasFigures) {
+      assert(Array.isArray(task.solutionFigures) && task.solutionFigures.length);
+      delete task.solutionFigures;
+    }
+    if (/^p2-18-bisector-[1-6]$/.test(task.id)) {
+      assert.equal(task.solution.length, 4);
+      assert.equal(typeof task.solution.pop(), 'string');
+    }
+  }
+  assert.equal(keys(), previousKeys);
+}
+
+// Preserve the exact pre-guidance banks from #1094. The new seals include all
+// fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
+function beforeCourseGuidance() {
+  const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
+  // Check every field of the new edition before restoring the old wording and drawings.
+  assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
+  restorePlaneEdition(banks[1]);
+  // Nine vector diagrams have a second edition. Verify the entire new bank
+  // before replaying the exact first edition for the older curriculum seals.
+  assert.equal(digest(banks[0]), 'dbe27bb56c86d68e0fbf2b6aaac0ab3161a0a593974098ecc6bd440084c0f2cf');
+  let revised = 0;
+  for (const lesson of banks[0]) {
+    lesson.tasks = lesson.tasks.map(task => {
+      if (!Object.hasOwn(task, 'conditionVersion')) return task;
+      assert.equal(task.conditionVersion, 2);
+      assert.match(task.id, /^vec-basics-(?:parallelogram-|length-)/);
+      const prior = globalThis.ProfileVectorCondition(task, {});
+      assert.equal(prior.id, task.id);
+      assert.notEqual(prior, task);
+      revised++;
+      return plain(prior);
+    });
+  }
+  assert.equal(revised, 9);
+  assert.deepEqual(banks.map(digest), [
+    'ebec3e44be70e9da5578cc410266e0d789b64bf1eb34e9b45c1d7ea43c2d864e',
+    'a66b3fd476558bbd1f178c885b4071003b092b8a8527dbf24419a09b2e558f5a',
+    'c03da545517197b54c8927fe9c756ef2f894f5bf80082b4c0545e064c43c359b'
+  ]);
+  const tasks = banks.flatMap(bank => bank.flatMap(lesson => lesson.tasks));
+  const byId = new Map(tasks.map(task => [task.id, task]));
+  assert.equal(byId.size, tasks.length);
+  const first = new Set(banks[0].flatMap(lesson => lesson.tasks));
+  const edits = require('./fixtures/profile-course-copy.json');
+  const seen = new Set();
+  for (const [field, before, ids] of edits) {
+    assert.match(field, /^(?:steps\.\d+\.(?:hint|prompt|explanation)|prompt|proof\.criteria\.\d+|proof\.prompt|final\.\d+\.label)$/);
+    assert.equal(typeof before, 'string');
+    for (const id of ids) {
+      const task = byId.get(id);
+      assert(task && !seen.has(id + ':' + field), id + ':' + field);
+      if (first.has(task)) assert.match(field, /^steps\.\d+\.hint$/);
+      seen.add(id + ':' + field);
+      const keys = field.split('.');
+      const key = keys.pop();
+      const target = keys.reduce((node, k) => node[k], task);
+      assert.equal(typeof target[key], 'string');
+      assert.notEqual(target[key], before);
+      target[key] = before;
+    }
+  }
+  assert.equal(seen.size, 1460);
+  let added = 0;
+  for (const task of tasks) {
+    if (!Object.hasOwn(task, 'finalHints')) continue;
+    assert(!first.has(task) && Array.isArray(task.finalHints));
+    assert.equal(task.finalHints.length, task.final.length);
+    assert(task.finalHints.every(cue => typeof cue === 'string' && cue.trim()));
+    delete task.finalHints;
+    added++;
+  }
+  assert.equal(added, 198);
+  assert.deepEqual(banks.map(digest), [
+    '1a346b954dc06d67ccbf2b8bdf206d5aeb575f42dd4e1e1f94f3cc44971fd1b6',
+    '8f3c1bada1b65c98ca1889105e7f3841da0b879efed64918c81465720f6dc2e8',
+    'ffd9790a1ea580a47de26dbc4195c5ae095cbaca6ee3e3a6ab0c2cc8eee2c158'
+  ]);
+  return {start: banks[0], partTwo: banks[1]};
+}
+
 test('H02 preserves the approved base curriculum, all task IDs, answers and ordering', () => {
   // Snapshots were computed from c6d0643c05962be5065f531a5910b81fe3d4262d.
   // START differs only in three confirmed FIPI source captions and the two
@@ -190,7 +316,8 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
     assert.deepEqual(lesson.tasks.slice(6).map(task => task.id),
       lesson.exam === 14 ? [`${lesson.id}-7`, `${lesson.id}-8`] : []);
   }
-  const preservedPartTwo = partTwo.map(lesson => ({ ...lesson, tasks: lesson.tasks.slice(0, 6) }));
+  const original = beforeCourseGuidance();
+  const preservedPartTwo = original.partTwo.map(lesson => ({ ...lesson, tasks: lesson.tasks.slice(0, 6) }));
   // №13 corrects one theory paragraph: cancellation requires a nonzero divisor.
   // Check the new wording, then reconstruct the exact earlier bank for the two historical digests.
   const factors = preservedPartTwo.find(lesson => lesson.id === 'p14-trig-factors');
@@ -200,7 +327,7 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
   // PR 664 clarifies only 20 prompt/hint/why strings in similar-triangle and
   // cube-edge steps. Seal the reviewed copy and independently restore the H02
   // bank: IDs, numerical answers, task ordering and every other field stay exact.
-  assert.equal(digest(start), '1a346b954dc06d67ccbf2b8bdf206d5aeb575f42dd4e1e1f94f3cc44971fd1b6');
+  assert.equal(digest(original.start), '1a346b954dc06d67ccbf2b8bdf206d5aeb575f42dd4e1e1f94f3cc44971fd1b6');
   const restoredModules = {};
   const inverse = require('./fixtures/profile-reviewed-ratio-copy.json');
   assert.equal(inverse.length, 20);
@@ -213,8 +340,8 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
     assert.equal(parent[key], entry.after, entry.file + ':' + entry.path.join('.'));
     parent[key] = entry.before;
   }
-  const beforeRatioCopy = ['geometry', 'stereo', 'algebra', 'probability', 'equations', 'functions', 'applied', 'finance', 'readiness', 'vector-basics']
-    .flatMap(name => restoredModules['ege-profil/start/' + name + '-data.js'] || require('../ege-profil/start/' + name + '-data.js'));
+  const restoredLessons = new Map(Object.values(restoredModules).flat().map(lesson => [lesson.id, lesson]));
+  const beforeRatioCopy = original.start.map(lesson => restoredLessons.get(lesson.id) || lesson);
   // PR 655 revises only the six explanatory fields of the earlier vector lesson.
   // Restore them after the ratio inverse, so both reviews share the original seal.
   const earlierStart = plain(beforeRatioCopy);
@@ -244,10 +371,17 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
   // suite checks the legacy page using fixed 2026 task and scoring fixtures.
   const files = {
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
-    'ege-profil/start/state.js': '3ebfbbd56d01d0a710e253acbc086c3a9a6b0a59d2302ee3ae8904dce29d2bac',
+    'ege-profil/start/state.js': '69e1f4e3b052a9a7484c5bb9cadffcf942449d200c2cd8ab4447ad4aa4ca4f70',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
     'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
   };
+  // Check both versions. Remove only the optional per-condition stamp to
+  // recover the exact earlier state engine. No key or record migration.
+  const legacyState = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8')
+    .replace(/ \/\/ Only changed, versioned public conditions[^]*?(?= function sessionFor)/, '')
+    .replaceAll('...condition(t),', '').replace('...condition(t,s),', '')
+    .replace('...condition(t,source?.taskId===taskId?source:null),', '');
+  assert.equal(crypto.createHash('sha256').update(legacyState).digest('hex'), '3ebfbbd56d01d0a710e253acbc086c3a9a6b0a59d2302ee3ae8904dce29d2bac');
   for (const [file, expected] of Object.entries(files)) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex'), expected, file);
 });
 
@@ -321,4 +455,32 @@ test('H02 saved Part Two proof, attempts, help and lab identity survive official
     assert.equal(w.localStorage.getItem('mathexam.profilePartTwoLab.v1.18'), null, 'Official 18 must not migrate legacy lab 19');
     assert.deepEqual(plain(w.ProfilePartTwoLabs.createStore(19, w.localStorage).snapshot()), lab);
   } finally { w.close(); }
+});
+
+test('Vector construction keeps a draft, allows reversal, and checks only on submit', async () => {
+  const route = '#practice/vec-basics-parallelogram/independent';
+  const dom = await boot('start', route);
+  const d = dom.window.document;
+  try {
+    const task = start.find(l => l.id === 'vec-basics-parallelogram').tasks[3];
+    const point = name => d.querySelector('[aria-label="Выбрать точку ' + name + '"]');
+    const click = name => point(name).dispatchEvent(new dom.window.MouseEvent('click', {bubbles:true}));
+    const saved = () => JSON.parse(dom.window.localStorage.getItem('mathexam.profileStart2027.v1'))
+      .sessions['vec-basics-parallelogram:independent'];
+    const [a,b] = task.answer;
+    click(b); click(a);
+    assert.equal(saved().draft, b + a);
+    assert.equal(saved().wrong, false);
+    assert.equal(d.querySelector('[data-vector-draft]').getAttribute('data-vector-draft'), b + a);
+    click(a);
+    assert.equal(saved().draft, '');
+    point(b).dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    assert.equal(saved().draft, a + b);
+    assert.equal(saved().answers.length, 0);
+    assert.equal(saved().assisted, false);
+    d.getElementById('submit-answer').click();
+    assert.deepEqual(saved().answers, [a+b]);
+    assert.equal(d.querySelector('[data-vector-draft]'), null);
+    assert.equal(d.querySelector('[data-vector-role="result"]').getAttribute('data-vector-arrow'), a+b);
+  } finally {dom.window.close();}
 });

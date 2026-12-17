@@ -379,8 +379,19 @@ async function main() {
     checkAnswerBoundaries(r);
     checkStateBoundaries(r);
     await checkDOMJourneys();
+    for (const t of r.w.PetersonWorkshopData.topics) {
+      for (const [i,q] of t.practice.entries()) {
+        await navigate(r, '#topic/'+t.id+'/practice/'+i);
+        for (const [value,feedback] of Object.entries(q.errors)) {
+          await submit(r, '[data-w-form]', q, value);
+          equal(r.d.querySelector('[data-w-status]').textContent, feedback, q.id+' feedback for '+value);
+        }
+        await click(r, '[data-w-hint]');
+        ok(r.d.querySelector('.workshop-hint'), q.id+' hint opens after a mistake');
+      }
+    }
     console.log(JSON.stringify({ gate: 'PETERSON5_WORKSHOP_API_OK', assertions, ...content }));
   } finally { r.close(); }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+main().then(() => require('./test-series.cjs')).catch(error => { console.error(error); process.exitCode = 1; });
