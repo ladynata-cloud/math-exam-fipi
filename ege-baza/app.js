@@ -88,7 +88,7 @@
   return link(label,item.resumeHref||item.href,'exam-start');
  }
  function examCard(task,j){
-  return `<article class="card exam-card" data-exam-position="${task.pos}"><div class="card-top"><span class="exam-number">№${task.pos}</span><span class="tag">Тренажёров: ${task.total}</span></div><h2><a href="${esc(task.href)}">${esc(task.title)}</a></h2><p>${esc(task.description)}</p>${lineProgress(task)}<div class="actions">${examAction(task,j)}${link('Все темы номера',task.href,'secondary exam-topics')}${link('Карта навыков',task.href+'&skills=1','secondary exam-skill-link')}</div></article>`;
+  return `<article class="card exam-card" data-exam-position="${task.pos}"><div class="card-top">${globalThis.EgeBazaStarSky?.emblem?.(task.pos,true)||''}<span class="exam-number">№${task.pos}</span><span class="tag">Тренажёров: ${task.total}</span></div><h2><a href="${esc(task.href)}">${esc(task.title)}</a></h2><p>${esc(task.description)}</p>${lineProgress(task)}<div class="actions">${examAction(task,j)}${link('Все темы номера',task.href,'secondary exam-topics')}${link('Карта навыков',task.href+'&skills=1','secondary exam-skill-link')}</div></article>`;
  }
  function examCards(j){
   const tasks=examCatalog(j);
