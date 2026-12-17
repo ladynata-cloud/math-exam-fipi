@@ -3502,10 +3502,10 @@
       "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
     },
     "trainers/college-stereometry/sphere/index.html": {
-      "beforeSha256": "4e07c833b1f2c017f75636a1e59a9ca7fe089c5e1902bf684d1a77ea9ae22232",
-      "afterSha256": "f1f65245ed55a47e49fc8a497bba8ab2ffb0289a6bd6568ed405843d60a1f885",
+      "beforeSha256": "95b5a95df6150188e2c901c87bf91be8ba3231c9916d110e9d98107ed3449cbe",
+      "afterSha256": "2d0f8ef63bba13d0197ee36712bba82f81430721dfe426c23dd0e78a72a0dc62",
       "placement": "before-head-close",
-      "sourceSha": "44d1321b66006b5a25964b7997c192abc2faa080"
+      "sourceSha": "bc572c932047f6e28921c960468bdda987f9e06e"
     }
   },
   "provenance": {
@@ -8935,6 +8935,22 @@
       },
       "reason": "Differentiate diameter and sphere surface mistakes; preserve the answer bank and verify first-hint context.",
       "bindingScope": "Sphere lesson only; existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "44d1321b66006b5a25964b7997c192abc2faa080",
+      "sourceBaseSha": "bc572c932047f6e28921c960468bdda987f9e06e",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "changedPaths": [
+        "trainers/college-stereometry/sphere/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4e07c833b1f2c017f75636a1e59a9ca7fe089c5e1902bf684d1a77ea9ae22232",
+        "afterSha256": "f1f65245ed55a47e49fc8a497bba8ab2ffb0289a6bd6568ed405843d60a1f885",
+        "placement": "before-head-close",
+        "sourceSha": "44d1321b66006b5a25964b7997c192abc2faa080"
+      },
+      "reason": "Separate diagram labels, mark the distance to an external plane, and clarify the tangent hint.",
+      "bindingScope": "Sphere lesson only. No global navigator or other lesson changes."
     }
   ],
   "coverageUpdates": [
