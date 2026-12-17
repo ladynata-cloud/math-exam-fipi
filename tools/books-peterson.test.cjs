@@ -168,22 +168,27 @@ test('Peterson 5 offers a local correction on all 129 questions without changing
 test('Peterson 5 recognizes intermediate values without marking the final answer correct',async t=>{
  const {w,q,go,input,submit}=course(t,5,true);
  const M=w.PetersonMath,workshop=w.PetersonWorkshop;
- let values=0,questions=0;
+ let values=0,questions=0,tailored=0;
  for(const topic of w.PetersonWorkshopData.topics){
   for(const [index,item] of [topic.discovery,...topic.practice].entries()){
    if(item.kind!=='number')continue;
    const numeric=item.steps.filter(step=>step.kind==='number');
    const intermediate=numeric.filter(step=>
     !M.equal(step.answer,item.answer)&&
-    numeric.filter(other=>M.equal(other.answer,step.answer)).length===1&&
-    !Object.keys(item.errors||{}).some(answer=>M.equal(answer,step.answer))
+    numeric.filter(other=>M.equal(other.answer,step.answer)).length===1
    );
    if(!intermediate.length)continue;
    questions++;
    go('#topic/'+topic.id+(index?'/practice/'+(index-1):'/discover'));await workshop.whenIdle();
    for(const step of intermediate){
     input(q('#workshop-answer'),step.answer);submit(q('[data-w-form]'));await workshop.whenIdle();
-    assert(q('[data-w-status]').textContent.includes(step.prompt),step.id);
+    // Specific feedback takes precedence when an intermediate value is also a known mistake.
+    const feedback=q('[data-w-status]').textContent;
+    const match=Object.entries(item.errors||{}).filter(([answer])=>M.equal(answer,step.answer));
+    if(match.length===1){
+     assert.equal(feedback,match[0][1],step.id);
+     tailored++;
+    }else assert(feedback.includes(step.prompt),step.id);
     assert(!workshop.getState().entries[item.id].accepted,item.id);
     values++;
    }
@@ -191,6 +196,28 @@ test('Peterson 5 recognizes intermediate values without marking the final answer
  }
  assert.equal(questions,56);
  assert.equal(values,97);
+ assert.equal(tailored,12);
+ assert.equal(values-tailored,85);
+});
+
+test('Peterson 5 distinguishes repeated intermediate values from a known written error',async t=>{
+ const {w,q,go,input,submit}=course(t,5,true);
+ const workshop=w.PetersonWorkshop;
+ const cases=[
+  ['p30','practice/0','1/2',/перемножить две половины/],
+  ['p30','practice/0','0,5',/перемножить две половины/],
+  ['p30','practice/0','12/24',/числители и знаменатели сложены/],
+  ['p34','discover','30',/30 книг/],
+  ['p34','practice/1','20',/Это число всех девочек/]
+ ];
+ for(const [id,stage,value,expected] of cases){
+  go('#topic/'+id+'/'+stage);await workshop.whenIdle();
+  input(q('#workshop-answer'),value);submit(q('[data-w-form]'));await workshop.whenIdle();
+  assert.match(q('[data-w-status]').textContent,expected,value);
+  const topic=w.PetersonWorkshopData.topics.find(t=>t.id===id);
+  const item=stage==='discover'?topic.discovery:topic.practice[Number(stage.split('/')[1])];
+  assert(!workshop.getState().entries[item.id].accepted,item.id);
+ }
 });
 
 test('Peterson 5 handles equivalent decimals and keeps the wrong answer separate from a new draft',async t=>{
