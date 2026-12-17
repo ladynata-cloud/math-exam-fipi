@@ -940,10 +940,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b",
-      "afterSha256": "d01e20adc325590b7e8e425be211796b0ae985ad569210dd3500c309b3c29c65",
+      "beforeSha256": "cc4df22a424a30926532aba717cca06f722ffa24c71900a977d25267e90ab1ba",
+      "afterSha256": "034bc0308250321b77f212517c7f32c1d7d61feeb45b099d7d72b557c162b561",
       "placement": "before-head-close",
-      "sourceSha": "229222e32e49440d0b594597c8e9779f23fa4097"
+      "sourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -9080,6 +9080,22 @@
       },
       "reason": "Wrap long numerical feedback on the modern exercise without changing the answer checker.",
       "bindingScope": "Only the modern practice page. Both fixed editions and navigator scripts are unchanged."
+    },
+    {
+      "previousSourceSha": "229222e32e49440d0b594597c8e9779f23fa4097",
+      "sourceBaseSha": "30a6a44d818ba543c14587aaa723e5ee5475380e",
+      "task": "docs/tasks/SEARCH_GEOMETRY_1133.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b",
+        "afterSha256": "d01e20adc325590b7e8e425be211796b0ae985ad569210dd3500c309b3c29c65",
+        "placement": "before-head-close",
+        "sourceSha": "229222e32e49440d0b594597c8e9779f23fa4097"
+      },
+      "reason": "One searchable geometry example linking the book, a separate practice problem and proof.",
+      "bindingScope": "Textbook entrance only. Global base, lesson content and navigator pair unchanged."
     }
   ],
   "coverageUpdates": [

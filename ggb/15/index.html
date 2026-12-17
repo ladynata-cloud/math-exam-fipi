@@ -6,7 +6,6 @@
   <title>GeoGebra Classic — треугольник с углом 142° | MathExam</title>
   <meta name="description" content="Найдите сумму двух углов, когда третий равен 142°. Передвиньте вершину, сравните углы и решите задачу с внешним углом. Исходный чертёж для GeoGebra Classic можно скачать.">
   <link rel="canonical" href="https://mathexam.space/ggb/15/">
-  <script defer src="../../GeoGebra/deployggb.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; color: #152e34; background: #f5f8f7; font: 1.12rem/1.5 system-ui, sans-serif; }
@@ -16,6 +15,11 @@
     h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.17; margin: 1.1rem 0 .45rem; }
     p { margin: .55rem 0; }
     article { margin: 1.15rem 0; padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid #cddcd7; border-radius: .75rem; background: white; }
+    .crumbs { display:flex; flex-wrap:wrap; gap:.55rem 1.3rem; }
+    .next-step { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; margin-block:1rem; }
+    .next-step a { display:inline-flex; align-items:center; min-height:44px; }
+    #transfer { border-top:1px solid #cddcd7; margin-top:1.2rem; }
+    #transfer .drawing { max-width:21rem; }
     .drawing { display: block; width: min(100%, 30rem); height: auto; margin: 0 auto .8rem; }
     .drawing text { font-family: system-ui, sans-serif; font-size: 15px; fill: #17333c; }
     .drawing .angle-label { fill: #9c3815; font-weight: 700; }
@@ -23,7 +27,7 @@
     input, button { font: inherit; border-radius: .4rem; padding: .4rem .7rem; }
     input { width: 6rem; border: 1px solid #657a7a; }
     button { border: 1px solid #15594e; background: #15594e; color: white; cursor: pointer; }
-    output { display: block; font-weight: 600; }
+    output { display: block; font-weight: 600; scroll-margin-bottom: 5rem; }
     .experiment { max-width: 34rem; margin: 1rem auto; padding: .75rem 1rem; border-left: .25rem solid #368472; background: #edf7f1; }
     .experiment input { display: block; width: 100%; min-height: 44px; padding: 0; }
     .experiment label { display: block; font-weight: 600; }
@@ -35,7 +39,10 @@
 </head>
 <body>
   <main>
-    <a href="../../">MathExam</a>
+    <nav class="crumbs" aria-label="К курсам">
+      <a href="../../">MathExam</a>
+      <a href="../../geometry-course/textbook/">Геометрия 7–9 по Атанасяну</a>
+    </nav>
     <h1>Как найти сумму двух углов треугольника?</h1>
     <p>В треугольнике <i>ABC</i> угол при вершине <i>B</i> равен 142°. Сколько градусов в сумме дают углы <i>A</i> и <i>C</i>?</p>
     <article aria-label="Задача по чертежу">
@@ -49,12 +56,6 @@
         <text x="321" y="40">A</text><text x="214" y="141">B</text><text id="label-c" x="40" y="139">C</text>
         <text class="angle-label" x="195" y="95">142°</text>
       </svg>
-      <div class="experiment" id="experiment" hidden>
-        <label for="side-length">Передвиньте точку C</label>
-        <input id="side-length" type="range" min="40" max="190" value="170" aria-describedby="angle-readings">
-        <output id="angle-readings" for="side-length"></output>
-        <p>Могут ли углы A и C стать равными? Объясните, почему при движении точки сумма остаётся прежней.</p>
-      </div>
       <form id="answer-form" hidden>
         <label for="answer">Сумма углов A и C в градусах</label>
         <div class="answer-row">
@@ -63,13 +64,28 @@
         </div>
         <output id="feedback" for="answer" aria-live="polite"></output>
       </form>
+      <div class="experiment" id="experiment" hidden>
+        <label for="side-length">Передвиньте точку C</label>
+        <input id="side-length" type="range" min="40" max="190" value="170" aria-describedby="angle-readings">
+        <output id="angle-readings" for="side-length"></output>
+        <p>Могут ли углы A и C стать равными? Объясните, почему при движении точки сумма остаётся прежней.</p>
+      </div>
       <details>
         <summary>Показать решение</summary>
         <p>Три угла треугольника вместе дают 180°. Вычтем известный угол при B. На углы A и C остаётся <strong>180° − 142° = 38°</strong>.</p>
       </details>
       <div id="transfer" hidden>
-        <h2>Теперь дан внешний угол</h2>
-        <p>Сторону AB продолжили за точку B. Получился внешний угол величиной 126°. Какова сумма внутренних углов при A и C?</p>
+        <h2>А если известен внешний угол?</h2>
+        <p>В другом треугольнике продолжили сторону <i>CB</i> за точку <i>B</i> до точки <i>D</i>. Внешний угол <i>ABD</i> равен 126°. Найдите сумму внутренних углов при <i>A</i> и <i>C</i>.</p>
+        <svg class="drawing" viewBox="0 0 300 155" role="img" aria-label="Новый треугольник ABC. Точки C, B и D лежат по порядку на одной прямой. Угол между лучами BA и BD равен 126 градусам.">
+          <path d="M30 125L144.169 34.390L210 125Z" fill="#eaf4ef" stroke="#255355" stroke-width="2"/>
+          <path d="M210 125H283" stroke="#255355" stroke-width="2"/>
+          <path d="M193.54 102.35A28 28 0 0 1 238 125" fill="none" stroke="#aa481e" stroke-width="2"/>
+          <circle cx="275" cy="125" r="3" fill="#255355"/>
+          <text x="140" y="26">A</text><text x="205" y="145">B</text>
+          <text x="22" y="145">C</text><text x="269" y="145">D</text>
+          <text class="angle-label" x="218" y="92">126°</text>
+        </svg>
         <form id="transfer-form">
           <label for="transfer-answer">Сумма в градусах</label>
           <div class="answer-row"><input id="transfer-answer" inputmode="decimal" autocomplete="off"><button>Проверить</button></div>
@@ -77,7 +93,10 @@
         </form>
       </div>
     </article>
-    <p><a href="../../geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Исследовать сумму углов в другом треугольнике</a></p>
+    <nav class="next-step" aria-label="Продолжить занятие">
+      <a href="../../geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Исследовать сумму углов в другом треугольнике</a>
+      <a href="../../geometry-course/trainers/ch4-p1-t2-proof-angle-sum.html">Доказать, что сумма углов равна 180°</a>
+    </nav>
     <p><a href="../../15.ggb" download="15.ggb">Скачать чертёж для GeoGebra (.ggb)</a>. Откройте файл в GeoGebra Classic. Передвиньте точку C вдоль луча из B, оставив C и B разными точками. Проверьте, как меняется форма треугольника при том же угле B.</p>
     <div class="ggb-wrapper" id="ggb-wrapper" hidden>
       <div id="ggb-element" class="ggb-element"></div>
@@ -109,6 +128,7 @@
     form.hidden = false;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      requestAnimationFrame(() => feedback.scrollIntoView({block: "nearest"}));
       const value = inputNumber(answer);
       if (!Number.isFinite(value)) {
         feedback.textContent = "Введите одно число в градусах.";
@@ -133,11 +153,13 @@
     const transferFeedback = document.getElementById("transfer-feedback");
     document.getElementById("transfer-form").addEventListener("submit", (event) => {
       event.preventDefault();
+      requestAnimationFrame(() => transferFeedback.scrollIntoView({block: "nearest"}));
       const value = inputNumber(transferAnswer);
       if (!Number.isFinite(value)) transferFeedback.textContent = "Введите одно число в градусах.";
       else if (value === 126) transferFeedback.textContent = "Верно. Внутренний угол при B равен 54°, а на два других остаётся 126°.";
-      else if (value === 54) transferFeedback.textContent = "54° — внутренний угол при B. Сколько остаётся на A и C?";
-      else transferFeedback.textContent = "Найдите внутренний угол рядом с внешним. Затем используйте сумму трёх углов треугольника.";
+      else if (value === 54) transferFeedback.textContent = "54° — внутренний угол при B. Вычтите его из 180°, чтобы найти сумму углов A и C.";
+      else if (value === 38) transferFeedback.textContent = "В этом треугольнике другой угол при B. Сколько градусов нужно добавить к 126°, чтобы получить развёрнутый угол CBD?";
+      else transferFeedback.textContent = "Углы ABC и ABD вместе образуют развёрнутый угол. Сначала найдите внутренний угол ABC.";
     });
     transferAnswer.addEventListener("input", () => { transferFeedback.textContent = ""; });
 
@@ -164,6 +186,8 @@
       }
     }
 
+    // Use an applet only when the host already provides it. The published
+    // lesson and its downloadable construction work without a GeoGebra runtime.
     window.addEventListener("load", () => {
       if (typeof GGBApplet !== "function") return;
       const wrapper = document.getElementById("ggb-wrapper");
