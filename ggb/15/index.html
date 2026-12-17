@@ -17,7 +17,7 @@
     article, #independent { margin: 1.15rem 0; padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid #cddcd7; border-radius: .75rem; background: white; }
     #independent { scroll-margin-top: .8rem; }
     #independent h2 { margin: 0; }
-    #independent:focus-visible { outline: 3px solid #185bb0; }
+    #transfer:focus-visible, #independent:focus-visible { outline: 3px solid #185bb0; }
     .parts { display: grid; grid-template-columns: repeat(3, 1fr); margin: .6rem auto; max-width: 24rem; gap: .15rem; text-align: center; }
     .parts span { background: #d6e9ee; padding: .25rem; }
     .parts span:first-child { background: #f8e6d9; }
@@ -169,12 +169,28 @@
       readings.textContent = `С точностью до десятой градуса: ∠A = ${angleFormat.format(38 - angleC)}°, ∠C = ${angleFormat.format(angleC)}°.`;
     }
     sideLength.addEventListener("input", movePoint);
-    document.getElementById("transfer").hidden = location.hash !== "#transfer";
+    const transfer = document.getElementById("transfer");
+    transfer.hidden = location.hash !== "#transfer";
+    // Back after reloading #independent can target a still-hidden section.
+    window.addEventListener("hashchange", () => {
+      if (location.hash !== "#transfer" && location.hash !== "#independent") return;
+      const step = document.getElementById(location.hash.slice(1));
+      if (step === transfer) transfer.hidden = false;
+      step.focus({preventScroll: true});
+      step.scrollIntoView({block: "start"});
+    });
     document.getElementById("transfer-form").hidden = false;
     const tryExterior = document.getElementById("try-exterior");
     const tryAlone = document.getElementById("try-alone");
-    function showResult(feedback, next) {
+    // A pending result must not scroll the student back after a history jump.
+    function afterAnswer(callback) {
+      const submittedAt = location.hash;
       requestAnimationFrame(() => {
+        if (location.hash === submittedAt) callback();
+      });
+    }
+    function showResult(feedback, next) {
+      afterAnswer(() => {
         const end = next.hidden ? feedback : next;
         if (end.getBoundingClientRect().bottom > innerHeight - 80) end.scrollIntoView({block: "end"});
         else if (feedback.getBoundingClientRect().top < 0) feedback.scrollIntoView({block: "start"});
@@ -194,7 +210,7 @@
         movePoint();
       }
       if (value === 38) {
-        document.getElementById("transfer").hidden = false;
+        transfer.hidden = false;
         tryExterior.hidden = false;
         feedback.textContent = "Верно! 142° + 38° = 180°.";
       } else if (value === 19) {
@@ -244,7 +260,7 @@
       else if (angle === 58.5) soloFeedback.textContent = "Вы разделили сумму поровну. Угол A занимает одну часть, а угол C — две.";
       else if (angle === 117) soloFeedback.textContent = "117° — сумма углов A и C. Сколько равных частей в этой сумме?";
       else soloFeedback.textContent = "Удвойте свой ответ, чтобы получить угол C. Сложите оба угла и сравните с 117°.";
-      requestAnimationFrame(() => soloFeedback.scrollIntoView({block: "nearest"}));
+      afterAnswer(() => soloFeedback.scrollIntoView({block: "nearest"}));
     });
 
     const offlineHosts = ["geogebra.org", "cdn.geogebra.org"];
