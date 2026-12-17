@@ -1189,16 +1189,17 @@ const byKey=new Map(all.map(item=>[item.key,item]));
 const $=id=>document.getElementById(id);
 const prefix='mathexam.oge.collection26.v1.';
 const mem=new Map();
-let storageBlocked=false;
+let storageBlocked=false,readBlocked=false;
 function blockStorage(message='Хранилище недоступно. Новая работа останется только в открытой вкладке.'){
   storageBlocked=true;
   $('saveNote').textContent=message;
 }
 function read(key){
-  if(!storageBlocked){
+  // A full store can still supply a saved draft. Prefer unsaved edits in this tab.
+  if(!readBlocked&&(!storageBlocked||!mem.has(key))){
     let raw;
     try{raw=localStorage.getItem(prefix+key);}
-    catch{blockStorage();return mem.get(key);}
+    catch{readBlocked=true;blockStorage();return mem.get(key);}
     try{const value=JSON.parse(raw);mem.set(key,value);return value;}
     catch{return undefined;}
   }

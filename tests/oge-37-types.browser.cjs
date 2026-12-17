@@ -29,7 +29,7 @@ async function main(){
   let cases=0;
   try{
     for(const width of [320,390,1280]){
-      for(const scenario of ['help-then-input','help-then-submit','advance-then-help','solved-then-restart','new-task-reload','storage-refusal']){
+      for(const scenario of ['help-then-input','help-then-submit','advance-then-help','solved-then-restart','new-task-reload','storage-refusal','quota-on-load']){
         const ctx=await browser.newContext({viewport:{width,height:850},isMobile:width<500,hasTouch:width<500});
         const errors=[];
         ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
@@ -89,6 +89,18 @@ async function main(){
             await b.evaluate(()=>{location.hash='6/1';});await b.waitForFunction(()=>current.key==='6/1');
             assert.equal(await input(b).inputValue(),'3,25');
             assert.equal(await read(b),latest);
+          }
+          if(scenario==='quota-on-load'){
+            await action(a,'hint');await input(a).fill('14,25');
+            const saved=await read(a);
+            await b.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('test','QuotaExceededError');};});
+            await b.reload();await b.locator('#check').waitFor();
+            assert.match(await b.locator('#saveNote').innerText(),/только в открытой вкладке/);
+            assert.equal(await input(b).inputValue(),'14,25');
+            assert.equal((await state(b)).assisted,true);
+            await input(b).fill('17,5');await action(b,'check');
+            assert.match(await b.locator('#status').innerText(),/помощью/);
+            assert.equal(await read(a),saved);assert.equal(await read(a,'mark.6/1'),null);
           }
           if(scenario==='storage-refusal'){
             const saved=await read(a);
