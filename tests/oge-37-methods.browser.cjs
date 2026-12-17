@@ -105,6 +105,7 @@ function checkLessons(){
       verify(state.ok && !progress.has(item.key),'a method choice must not solve the task');
       const why=asText(s.why);
       verify(why && text(el('result')).includes(why),'missing explanation of correct choice');
+      if(item.g.id==='6'&&phase===1)verify(why.includes('Сложи числители, знаменатель оставь прежним'),'ambiguous fraction rule');
       reasons.push(why);
       fits('reason');
       counts.choices++;
@@ -114,6 +115,11 @@ function checkLessons(){
       label='calculation '+(k+1);
       verify(!state.ok && step.q===s.q && !progress.has(item.key),'calculation skipped or credited early');
       checkHint(s);
+      if(item.g.id==='6'&&k===item.t.steps.length-1){
+        const sum=el('hintbox').querySelector('.frac');
+        verify(sum&&sum.children[0].textContent===String(item.t.steps[k-1].a)&&
+          sum.children[1].textContent===String(item.t.steps[k-2].a),'hint must reuse the preceding sum');
+      }
       enterAnswer(s); submit();
       verify(state.ok && text(el('result')).includes(asText(s.why)),'valid answer rejected or reasoning missing');
       fits('calculation result');
@@ -254,6 +260,63 @@ function checkCredit(){
   return true;
 }
 
+// Submit actual fractions, not precomputed decimal approximations. These inputs
+// model typical errors. Only the final, corrected entry should earn a mark.
+function checkFractionFeedback(){
+  const el=id=>document.getElementById(id);
+  const press=id=>el(id).click();
+  let attempts=0,problems=0;
+  function check(value,why){if(!value)throw Error(current.key+' '+why);}
+  function enter(raw){
+    const input=el('answer').querySelector('input');
+    input.value=raw;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    press('check');
+  }
+  function exercise(key,errors,correct){
+    loadTask(byKey.get(key));
+    press('alone');
+    for(const [raw,phrase] of errors){
+      enter(raw);
+      const message=el('result').textContent;
+      check(!state.ok&&!progress.has(key),'false credit for '+raw);
+      check(message.includes(phrase),raw+' → '+message);
+      if(phrase!=='Доля найдена верно')check(!message.includes('Доля найдена верно'),'approximation praised');
+      check(document.documentElement.scrollWidth<=innerWidth+1,'wide feedback');
+      attempts++;
+    }
+    press('hint');
+    if(current.g.id==='6'){
+      check(el('hintbox').textContent.includes('Сначала сложи дроби'),'solo hint skipped the sum');
+      check(!el('hintbox').querySelector('.frac'),'solo hint leaked intermediate sum');
+    }
+    enter(correct);
+    check(state.ok&&progress.get(key)===1,'invalid retry mark');
+    problems++;
+  }
+  const sums=['36','15','16','15/2','30/2','209/4'];
+  const inverses=['72','30','32','15','30','121'];
+  const answers=['17,5','36/5','6','3,6','7,2','28'];
+  sums.forEach((v,i)=>{
+    const errors=[[v,'сложить отдельно числители'],[inverses[i],'обратить каждое']];
+    if(i===5)errors.push(['60,5','После сокращения']);
+    exercise('6/'+(i+1),errors,answers[i]);
+  });
+  exercise('10.1/3',[['50/15','не превышает 1'],['10/3','не превышает 1'],['35/50','не произойдёт']],'3/10');
+  exercise('10.2/1',[['26/14','число чёрных'],['13/7','число чёрных'],['7/20','чёрный маркер']],'13/20');
+  exercise('10.3/2',[['16/26','первого выбора'],['8/13','первого выбора'],['16/25','Зелёных тоже'],
+    ['15/26','Уменьшите и общее'],['24/65','только второго выбора']],'15/25');
+  exercise('10.4/1',[['13/25','орлам'],['1/25','одной решке']],'12/25');
+  for(const n of [2,6,7]){
+    const up=n!==7;
+    const errors=[[up?'6/36':'3/36','Доля найдена верно'],[up?'1/6':'1/12','Доля найдена верно'],
+      [up?'0,166666667':'0,083333333','Осталось округлить'],[up?'0,170000001':'0,080000001','Разделите число']];
+    if(up)errors.push(['0,16','увеличьте число сотых']);
+    exercise('10.5/'+n,errors,up?'0,17':'0,08');
+  }
+  return {problems,attempts};
+}
+
 async function main(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
@@ -281,6 +344,11 @@ async function main(){
         await page.evaluate(()=>localStorage.clear());
         await page.reload();
         assert.equal(await page.evaluate(checkCredit),true);
+        await page.evaluate(()=>localStorage.clear());
+        await page.reload();
+        const fractions=await page.evaluate(checkFractionFeedback);
+        assert.deepEqual(fractions,{problems:13,attempts:40});
+        console.log('OGE_FRACTION_FEEDBACK_OK',width,fractions);
         assert.deepEqual(errors,[]);
         console.log('OGE_37_CREDIT_OK',width);
         console.log('OGE_37_TRANSFER_OK',width,transfer.checked);
