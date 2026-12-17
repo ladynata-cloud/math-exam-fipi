@@ -226,6 +226,40 @@ def browser_checks(base):
             el('#paymentG').fill('500')
             answer('0')
             assert el('#solved').is_visible()
+            if width == 390:
+                # The older page writes the same record and leaves newer fields untouched.
+                def reopen_transfer(**fields):
+                    old.update(fields)
+                    page.evaluate("(s)=>sessionStorage.setItem('mathexam.profile16.repayment.v1',JSON.stringify(s))", raw)
+                    page.reload()
+                    expect(el('#heading')).to_have_text('Самостоятельный перенос')
+
+                for v, g, checked in [('100', '400', False), ('100', '400', True),
+                                      ('180', '500', False), ('180', '500', 'true'),
+                                      ('180', '500.000000000000001', True), (None, '500', True)]:
+                    reopen_transfer(done=True, independent=True, attempts=1, value='0',
+                                    paymentV=v, paymentG=g, checkedTransfer=checked)
+                    assert el('#yearPayments').is_hidden()
+                    assert 'Ранее' in el('#feedback').inner_text()
+                    el('#next').click()
+                    result=el('#results li').nth(2).inner_text()
+                    assert 'только итоговая разность' in result and 'самостоятельно' not in result
+                    assert not page.evaluate("JSON.parse(sessionStorage.getItem('mathexam.profile16.repayment.v1')).records[2].independent")
+                    page.goto(address+'#transfer')
+
+                for invalid in ['1', '0/0', '1e-30', None]:
+                    reopen_transfer(done=True, independent=True, value=invalid,
+                                    paymentV='180', paymentG='500', checkedTransfer=True)
+                    assert el('#yearPayments').is_visible() and not el('#solved').is_visible()
+                    assert el('#value').is_enabled()
+                # Exact equivalents still count. A rounded decimal never does.
+                reopen_transfer(done=True, independent=True, attempts=1, value='−0/7',
+                                paymentV='360/2', paymentG='500,0', checkedTransfer=True,
+                                firstTransfer={'paymentV':'360/2', 'paymentG':'500,0','difference':'−0/7'})
+                assert el('#yearPayments').is_visible() and el('#solved').is_visible()
+                expect(el('#feedback')).to_have_text('Верно.')
+                el('#next').click()
+                assert 'с первой попытки самостоятельно' in el('#results li').nth(2).inner_text()
             assert not errors, errors
             page.close()
         browser.close()

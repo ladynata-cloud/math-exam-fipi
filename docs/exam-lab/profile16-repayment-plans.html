@@ -132,8 +132,29 @@ function followTask(){
   if(taskFragments.includes(location.hash.slice(1)))history.replaceState(null,'','#'+(taskFragments[state.index]||'summary'));
 }
 window.addEventListener('hashchange',openFragment);
-function earlierTransfer(record){
-  return record.done && !Object.hasOwn(record,'paymentV');
+function matches(raw, expected) {
+  const pair = exactValue(raw);
+  return pair !== null && equals(pair, expected);
+}
+function verifiedTransfer(r) {
+  return r.done === true && r.checkedTransfer === true && r.attempts > 0 &&
+    matches(r.paymentV, 180) && matches(r.paymentG, 500) && matches(r.value, 0);
+}
+function earlierTransfer(r) {
+  return r.done === true && matches(r.value, 0) && !verifiedTransfer(r);
+}
+function reconcileTransfer(r) {
+  // Older copies share this record and retain any fields they do not understand.
+  if (verifiedTransfer(r)) {
+    const first = r.firstTransfer;
+    r.independent = r.independent === true && r.attempts === 1 && r.hints === 0 && !r.keys &&
+      matches(first?.paymentV, 180) && matches(first?.paymentG, 500) && matches(first?.difference, 0);
+    return;
+  }
+  r.done = earlierTransfer(r);
+  r.independent = false;
+  r.checkedTransfer = false;
+  if (!r.done && state.index === tasks.length) state.index = 2;
 }
 function transferHint(r) {
   if (r.done || !r.hints) return '';
@@ -147,7 +168,7 @@ function transferHint(r) {
   ][r.hints - 1];
 }
 function transferFeedback(r) {
-  if (!r.checkedTransfer || r.done) return '';
+  if (r.showTransferError !== true || r.done) return '';
   const v = exactValue(r.paymentV), g = exactValue(r.paymentG);
   if (!v || !g) return '';
   if (r.focus === 'total') return 'Оба платежа второго года верны. Сравните выплаты за все три года.';
@@ -168,7 +189,8 @@ function show(){
   if(end){
     byId('results').replaceChildren(...state.records.map((r,j)=>{const li=document.createElement('li');
       const outcome=r.done?(r.independent?'верно с первой попытки самостоятельно':'верно после повторной попытки или помощи'):(r.attempts?'пока не решена':'не проверена');
-      li.textContent=tasks[j].title+' — '+outcome+'.'+(j===2&&earlierTransfer(r)?' В прошлой версии проверялась только итоговая разность.':'');return li;}));return;
+      const result=j===2&&earlierTransfer(r)?'ранее проверялась только итоговая разность. Оба платежа ещё не проверены':outcome;
+      li.textContent=tasks[j].title+' — '+result+'.';return li;}));return;
   }
   const t=tasks[i],r=state.records[i];byId('progress').textContent='Задача '+(i+1)+' из '+tasks.length;
   byId('heading').textContent=t.title;byId('intro').textContent=t.intro;byId('caption').textContent=t.caption;
@@ -220,10 +242,13 @@ byId('answer').addEventListener('submit',e=>{
     paymentsOK=equals(v,180)&&equals(g,500);
     // Adapt help only after a complete attempt, never while the pupil is typing.
     r.focus=paymentsOK?'total':equals(v,180)?'G':'V';
-    r.checkedTransfer=true;
   }
   r.value=byId('value').value;r.relation=byId('relation').value;r.attempts++;
   r.done=paymentsOK&&equals(n,tasks[i].answer)&&(i!==1||r.relation==='lt');
+  if(i===2){
+    r.checkedTransfer=r.done;
+    r.showTransferError=!r.done;
+  }
   if(r.done)r.independent=r.attempts===1&&r.hints===0&&!r.keys&&!teacher.open;
   save();show();
   if(!r.done && i!==2)byId('feedback').textContent=i===0&&equals(n,-3)?'Проверьте порядок вычитания: требуется А минус Б.':
@@ -238,6 +263,7 @@ for(const id of ['value','paymentV','paymentG']){
     r[id]=byId(id).value;
     if(state.index===2){
       r.checkedTransfer=false;
+      r.showTransferError=false;
       byId('feedback').textContent='';
     }
     save();
@@ -252,7 +278,9 @@ byId('next').addEventListener('click',()=>{state.index++;if(teacher.open&&state.
 byId('restart').addEventListener('click',()=>{state=fresh();teacher.open=false;
   if(location.hash==='#summary')history.replaceState(null,'','#lesson');
   save();show();byId('heading').focus();});
-byId('print').addEventListener('click',()=>window.print());openFragment();
+byId('print').addEventListener('click',()=>window.print());
+reconcileTransfer(state.records[2]);
+openFragment();
 </script>
 </body>
 </html>
