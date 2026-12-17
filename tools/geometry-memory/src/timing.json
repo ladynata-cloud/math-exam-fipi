@@ -1,0 +1,2974 @@
+{
+  "parallel-01": {
+    "digest": "ec1c348e2c440281d65c49b400f830f45ddacc79ee45261d7ac8b9acdcdee036",
+    "cues": [
+      0,
+      4.268,
+      7.687
+    ],
+    "duration": 11.926
+  },
+  "parallel-02": {
+    "digest": "4184dd009cb1695032d68a330ed4b81c5802ef1fe7d4a90333b46d46e69165ef",
+    "cues": [
+      0,
+      3.502,
+      6.05
+    ],
+    "duration": 12.341
+  },
+  "parallel-03": {
+    "digest": "31be90df63cea57f0ec16b250297ae5b0b9d19ca681eca8e77491450fae2e0ef",
+    "cues": [
+      0,
+      3.49,
+      8.732
+    ],
+    "duration": 14.248
+  },
+  "parallel-04": {
+    "digest": "e415b95c27fe4655be8eb9d273a292fb88fd1088decdac81023e78bedb4ed7a0",
+    "cues": [
+      0,
+      3.281,
+      10.297
+    ],
+    "duration": 15.546
+  },
+  "parallel-05": {
+    "digest": "ad560d5c3b4d369b8e1dcd9f148536914c40e73fad4c4cefc4ce5258fbf986b3",
+    "cues": [
+      0,
+      3.479,
+      8.221
+    ],
+    "duration": 15.488
+  },
+  "parallel-06": {
+    "digest": "0d2a9bd3dcd13b9b9e0f15767dcb0c9df401f7296a521187b1921be7a529e260",
+    "cues": [
+      0,
+      2.898,
+      5.597
+    ],
+    "duration": 13.177
+  },
+  "parallel-07": {
+    "digest": "3fc304316b853a6043fb440f26f4d9dd17d52202d7f6553a25ec17c16b7c193b",
+    "cues": [
+      0,
+      3.583,
+      7.188
+    ],
+    "duration": 14.454
+  },
+  "parallel-08": {
+    "digest": "043906e5c1ff20b44856ec9851aef46978dfcd871e3efa1b22fa4f8a8b923ec9",
+    "cues": [
+      0,
+      3.502,
+      7.13
+    ],
+    "duration": 13.041
+  },
+  "parallel-09": {
+    "digest": "94f117c78312b1efcdd878ce35dab2e29ed9d98f401938dd1f607f4a1385cf2a",
+    "cues": [
+      0,
+      4.094,
+      8.662
+    ],
+    "duration": 17.287
+  },
+  "parallel-10": {
+    "digest": "4128fc2517f8a3cbfd64ae23ae83d1af96a0b07829feabcaa1511aff1ef75d55",
+    "cues": [
+      0,
+      4.175,
+      10.099
+    ],
+    "duration": 16.359
+  },
+  "parallel-11": {
+    "digest": "5bcffd9ed6a109a5096034ba02a090d896c33b63f1d0f1f5039a4015e2cdd6d1",
+    "cues": [
+      0,
+      3.641,
+      8.163
+    ],
+    "duration": 14.443
+  },
+  "parallel-12": {
+    "digest": "2b3013438994e6c504043d27fa2e6ffcba8a76819b278b4a15ebc184f091b4be",
+    "cues": [
+      0,
+      5.313,
+      12.793
+    ],
+    "duration": 20.721
+  },
+  "parallel-13": {
+    "digest": "59ee9756eca87bd0c45a58dd85d40df25e26d533f15ddc9dbda0b3e81b73757b",
+    "cues": [
+      0,
+      4.28,
+      9.417
+    ],
+    "duration": 17.496
+  },
+  "parallel-14": {
+    "digest": "bd1bc3faf5f8740d11c118ec84d6263080e4149ed1587ce0158093f41d2a44af",
+    "cues": [
+      0,
+      3.769,
+      8.163
+    ],
+    "duration": 15.476
+  },
+  "parallel-15": {
+    "digest": "a1b516c70fb17bf8c1c07560b1d5ddd816ca5c93eaf01fda8ad6dc333107ec4f",
+    "cues": [
+      0,
+      4.791,
+      12.119
+    ],
+    "duration": 20.988
+  },
+  "parallel-16": {
+    "digest": "a17e1b59c0b6a61b1dc09b2c87756c09bc00772bf29b86dee76f6051525f674b",
+    "cues": [
+      0,
+      5.476,
+      9.951
+    ],
+    "duration": 15.188
+  },
+  "parallel-17": {
+    "digest": "c73f2a8e054e393fb17a864edec1e5af36dc4b42fe8c51e7248a8b9df9afe3c4",
+    "cues": [
+      0,
+      4.907,
+      9.347
+    ],
+    "duration": 15.697
+  },
+  "parallel-18": {
+    "digest": "cf675b770e64cd9efc5f54e63f2f2c065c89bbdd1760a4d39030b252c11ebe3f",
+    "cues": [
+      0,
+      7.11,
+      11.074
+    ],
+    "duration": 18.156
+  },
+  "parallel-19": {
+    "digest": "dba088bde29d4721945cf250f3f7031d6d161596b0c36160b32ab102b55ae6df",
+    "cues": [
+      0,
+      6.344,
+      10.54
+    ],
+    "duration": 18.248
+  },
+  "parallel-20": {
+    "digest": "b0bb1da64aa0e987ac02e2bf6d0004c7d4336883a047e224105232313f0243b1",
+    "cues": [
+      0,
+      4.419,
+      9.556
+    ],
+    "duration": 14.561
+  },
+  "core-17": {
+    "digest": "5362d2e0eb6c5d9436c716466cbffd40920edc5cdaf7528f5f139ffb8cbe00db",
+    "cues": [
+      0,
+      4.791,
+      9.126
+    ],
+    "duration": 16.15
+  },
+  "core-18": {
+    "digest": "18ff821e43cef763f9f230adfc1f2b15d9b7c2115c1f6c8a75b69bd344e2b468",
+    "cues": [
+      0,
+      5.151,
+      10.45
+    ],
+    "duration": 16.616
+  },
+  "core-20": {
+    "digest": "1e00f09aea94ddcce5991c2edb668c913eeb132bdb07f0a56c19df785bde33ba",
+    "cues": [
+      0,
+      4.466,
+      7.385
+    ],
+    "duration": 14.071
+  },
+  "core-19": {
+    "digest": "3b8ac57e57d0762dd6d3739e23803214558ff247141ed92915c123f15f39541e",
+    "cues": [
+      0,
+      3.699,
+      9.858
+    ],
+    "duration": 17.055
+  },
+  "core-21": {
+    "digest": "fd6c10ed426c47053a3cb5a1a8b8e7d2ac68836531f586acbe4acd3cb19c9266",
+    "cues": [
+      0,
+      3.699,
+      8.441
+    ],
+    "duration": 15.453
+  },
+  "core-22": {
+    "digest": "70d5b253de66ab3e99d496ea8b936bc1dcad100102e130d01d4ad63f99f3aa75",
+    "cues": [
+      0,
+      5.081,
+      10.369
+    ],
+    "duration": 16.814
+  },
+  "normal-01": {
+    "digest": "fd4ffdabc9dc31a8c0fab5c4e83b8d0defbc6702e9e076a6a8679e4585dbb0e5",
+    "cues": [
+      0,
+      4.791,
+      9.068
+    ],
+    "duration": 15.07
+  },
+  "normal-02": {
+    "digest": "6f2ee82fb43476d71cad9002b369e582a2b9b559479678ac8176c2374aa00207",
+    "cues": [
+      0,
+      3.455,
+      7.965
+    ],
+    "duration": 12.425
+  },
+  "normal-03": {
+    "digest": "973018ec87fe1b5e93ceefaad862d7135ed55113e3bbc6b7f3ed62353e6e4558",
+    "cues": [
+      0,
+      3.537,
+      7.35
+    ],
+    "duration": 12.448
+  },
+  "normal-04": {
+    "digest": "ecede2062c8d1a78d7b39d2d86bfac7d63e4bb42c075604035b6bdac95e3bfa6",
+    "cues": [
+      0,
+      4.082,
+      7.977
+    ],
+    "duration": 14.478
+  },
+  "normal-05": {
+    "digest": "a0096271f8eae5e58fdd115a2111cd943c8c420f76c06e8ef2b994110161649f",
+    "cues": [
+      0,
+      4.814,
+      9.103
+    ],
+    "duration": 14.733
+  },
+  "normal-06": {
+    "digest": "f863bc66d253c520b25127938a9e21cba86f21fee45160d75398d627408dc47d",
+    "cues": [
+      0,
+      3.885,
+      8.198
+    ],
+    "duration": 14.861
+  },
+  "normal-07": {
+    "digest": "51713717e59a68d3060d1b0710a5c19c6ef242f37c8ba446d2f6952ed8644b0d",
+    "cues": [
+      0,
+      4.767,
+      9.809
+    ],
+    "duration": 16.832
+  },
+  "normal-08": {
+    "digest": "86350de91635fa2ae435593efb5ee40094d141035e90afe858094de95f2386f5",
+    "cues": [
+      0,
+      4.164,
+      8.488
+    ],
+    "duration": 14.364
+  },
+  "normal-09": {
+    "digest": "15e2c4f78bf7378674eaf4c7ddae05f528bb68ccadcb47ed89b49f4115c9c028",
+    "cues": [
+      0,
+      3.606,
+      9.254
+    ],
+    "duration": 16.37
+  },
+  "normal-10": {
+    "digest": "d25e4f6ac59b6cfb0f25a2a242c7c0ebb51fe6570d32d0826adc3ac9bab029a6",
+    "cues": [
+      0,
+      4.129,
+      9.208
+    ],
+    "duration": 16.115
+  },
+  "normal-11": {
+    "digest": "8c5e5378f2722ae3efef27e5355651798906fc55df020e6058f219d06e78560b",
+    "cues": [
+      0,
+      5.29,
+      10.183
+    ],
+    "duration": 17.485
+  },
+  "normal-12": {
+    "digest": "e1ebc1b3759b5f6e9323f75706da70765494ba12c1542e7542e21c66114ccd92",
+    "cues": [
+      0,
+      5.787,
+      11.179
+    ],
+    "duration": 19.363
+  },
+  "normal-13": {
+    "digest": "30494820662f8248f7daf7f900342d2c212b499aafe27e839062e858228ae6fc",
+    "cues": [
+      0,
+      7.4,
+      14.044
+    ],
+    "duration": 21.067
+  },
+  "normal-14": {
+    "digest": "a20295340799d1ad29d07f9a5860b75db4571949208050a8d5ed5ef6bda3780f",
+    "cues": [
+      0,
+      5.394,
+      10.508
+    ],
+    "duration": 19.563
+  },
+  "normal-15": {
+    "digest": "b20ce957c71ee4758eb950eff63918e816834f6d58459fe775bc61aec3d58950",
+    "cues": [
+      0,
+      5.487,
+      10.102
+    ],
+    "duration": 15.235
+  },
+  "normal-16": {
+    "digest": "f29de134465353d532b1161e75ef0a46427ac32db881560b1cb1d16a0d1a606a",
+    "cues": [
+      0,
+      5.058,
+      9.707
+    ],
+    "duration": 15.769
+  },
+  "normal-17": {
+    "digest": "2056c5e5917342b0749e234f9641dd7edac93ba5a78af694b93f34e58b305452",
+    "cues": [
+      0,
+      4.407,
+      8.929
+    ],
+    "duration": 14.318
+  },
+  "normal-18": {
+    "digest": "54b6763d62ed4cb70930cf8bbf166ee69ace12498215d0d2a51145f99fad3323",
+    "cues": [
+      0,
+      5.313,
+      9.649
+    ],
+    "duration": 16.695
+  },
+  "normal-19": {
+    "digest": "3fb23838f73e9fbf26715a2b40b90f2312a4efbc0f4e5ce193aebe88c7df72a6",
+    "cues": [
+      0,
+      7.122,
+      13.594
+    ],
+    "duration": 18.564
+  },
+  "normal-20": {
+    "digest": "74fd7caa5fd453053dc5d07d1145fb27954d795f0bb1af51df050e96c606ac80",
+    "cues": [
+      0,
+      8.19,
+      14.787
+    ],
+    "duration": 21.903
+  },
+  "core-23": {
+    "digest": "bcf870ade99ca60a0eaf63837c3a615199e31c585823dfe28282e2a93918a7e8",
+    "cues": [
+      0,
+      4.605,
+      9.045
+    ],
+    "duration": 14.805
+  },
+  "core-24": {
+    "digest": "843eda07b275024c42b3fd475f468b34780ed77dbed0be79e07e95b609825e7f",
+    "cues": [
+      0,
+      4.927,
+      8.462
+    ],
+    "duration": 12.144
+  },
+  "core-25": {
+    "digest": "b0dc420a6ed0245f1b1cd8663533693f747c8710f233f137ac6ae4f1a55d0f8e",
+    "cues": [
+      0,
+      3.432,
+      7.489
+    ],
+    "duration": 12.228
+  },
+  "core-26": {
+    "digest": "fb6b273ed24384704b1e23687ea65c79d3d7d06d5a881d1633c39d418a710887",
+    "cues": [
+      0,
+      4.431,
+      10.61
+    ],
+    "duration": 15.824
+  },
+  "core-27": {
+    "digest": "f76c836aeaf5fb9ce40aef361ba33fb3c1e0cc7f5a1bc4dc71bd760c8fc98a4f",
+    "cues": [
+      0,
+      2.794,
+      8.244
+    ],
+    "duration": 16.208
+  },
+  "poly-01": {
+    "digest": "8a6d0f13f03966c2c29123c43591a154dbc286f35dbaac7c9dbc422afbf09278",
+    "cues": [
+      0,
+      3.467,
+      7.524
+    ],
+    "duration": 13.609
+  },
+  "poly-02": {
+    "digest": "d3d51bd03ef634891ac435cb2223ac26819bdd62efe5ad9826549fef1e5d9f27",
+    "cues": [
+      0,
+      3.99,
+      8.523
+    ],
+    "duration": 14.838
+  },
+  "poly-03": {
+    "digest": "0ff32f9a63afbd8c6d5c18224a714db813d8c38ab2ec97e5ab7112f878e8e9af",
+    "cues": [
+      0,
+      3.943,
+      8.592
+    ],
+    "duration": 13.517
+  },
+  "poly-04": {
+    "digest": "6d05d658af0e980f386b02a7072689022ccc5fe7413b4f10a0e61d3c2e35158e",
+    "cues": [
+      0,
+      6.079,
+      10.346
+    ],
+    "duration": 16.44
+  },
+  "poly-05": {
+    "digest": "d45496d7d1917d1679d8bd252d1bbebf4d2f9360bce1b42effbf60ca40d755b1",
+    "cues": [
+      0,
+      4.407,
+      7.873
+    ],
+    "duration": 14.176
+  },
+  "poly-06": {
+    "digest": "3b88877f6bd5a8777512857c56080cc67fdf4502179760bd969e746ff441629c",
+    "cues": [
+      0,
+      4.315,
+      8.418
+    ],
+    "duration": 13.331
+  },
+  "poly-07": {
+    "digest": "31372590a89e687006b2e3b26f7b30af755e01bab2537dafd996c0b72e531f9f",
+    "cues": [
+      0,
+      3.955,
+      8.198
+    ],
+    "duration": 12.948
+  },
+  "poly-08": {
+    "digest": "94543b0861109d218dac5a6d85877fc48deb0370caac1ec8340a059604ddc469",
+    "cues": [
+      0,
+      5.092,
+      11.957
+    ],
+    "duration": 17.241
+  },
+  "poly-09": {
+    "digest": "efe4992ce8a2fa35bc1e4589941dd5e66c41d426d2746fd3b50808481a679454",
+    "cues": [
+      0,
+      4.013,
+      9.405
+    ],
+    "duration": 16.788
+  },
+  "poly-10": {
+    "digest": "1e19639fadfe48000b464b858ed06707ac7a73e330c6b47c44f53ce80eaf6bda",
+    "cues": [
+      0,
+      5.65,
+      9.301
+    ],
+    "duration": 13.424
+  },
+  "poly-11": {
+    "digest": "a0c76eb2d37bb9169bff6a3bc683b2d938db5fd3f36ae7fa979cbafda3fcb867",
+    "cues": [
+      0,
+      4.384,
+      10.436
+    ],
+    "duration": 16.811
+  },
+  "poly-12": {
+    "digest": "bd4ef1aa33d1d8ce3e972d1534f57dbbe2b5792fcc738d7127fb577ca27f61cf",
+    "cues": [
+      0,
+      6.277,
+      11.26
+    ],
+    "duration": 18.144
+  },
+  "poly-13": {
+    "digest": "5da9692f7f5728cbf95d39863d709b5f34da7b7644a78c5d46a06d856d52c939",
+    "cues": [
+      0,
+      4.454,
+      10.195
+    ],
+    "duration": 15.061
+  },
+  "poly-14": {
+    "digest": "3600925da5cd576527ce2635bc116b405909e002469b84e9b907917943fd3bd1",
+    "cues": [
+      0,
+      7.064,
+      11.678
+    ],
+    "duration": 18.794
+  },
+  "poly-15": {
+    "digest": "f34f5783bd860e3edcd6eea0c3f3e1717aaec085d8feed653e2666b518bb8034",
+    "cues": [
+      0,
+      5.499,
+      11.794
+    ],
+    "duration": 19.073
+  },
+  "poly-16": {
+    "digest": "a224cec76d8ebaba4ec30647b889d1f9a975291101fd5c47acbfd76089a061d3",
+    "cues": [
+      0,
+      4.535,
+      10.229
+    ],
+    "duration": 17
+  },
+  "poly-17": {
+    "digest": "b4a1a1d294448072e01dae247c1f98af256a8f4d85a7a9e17fd4d9e9742e7cbb",
+    "cues": [
+      0,
+      4.547,
+      11.237
+    ],
+    "duration": 19.073
+  },
+  "poly-18": {
+    "digest": "c18ab2bea300f177ddfbce2a2783964619e061d71f75a3f29ce256d23a86aeda",
+    "cues": [
+      0,
+      5.731,
+      9.126
+    ],
+    "duration": 13.877
+  },
+  "poly-19": {
+    "digest": "77b76894ae9cf58b76bb925a28d7089c08a595a931d157b41adb39741ba20254",
+    "cues": [
+      0,
+      6.425,
+      12.584
+    ],
+    "duration": 20.907
+  },
+  "poly-20": {
+    "digest": "a2a49a568a26449c46905247632ec01906e5ddf80132dfd5a3b8dd7b73f1c066",
+    "cues": [
+      0,
+      3.606,
+      9.602
+    ],
+    "duration": 16.393
+  },
+  "construct-01": {
+    "digest": "db6bee3ca14e3c343834c0ecc1fbd584d0df9380df83041ca449f3cd438be299",
+    "cues": [
+      0,
+      4.5,
+      8.906
+    ],
+    "duration": 16.419
+  },
+  "construct-02": {
+    "digest": "8bd46ef55ad7f5bae9ad6081271a77e18a00d0880154723d6018432be07f5dcf",
+    "cues": [
+      0,
+      6.799,
+      15.359
+    ],
+    "duration": 23.74
+  },
+  "construct-03": {
+    "digest": "ab4247da7a2a632453ec8c106ce81932847f7df0a0ec48c553100663b28026f9",
+    "cues": [
+      0,
+      7.18,
+      12.874
+    ],
+    "duration": 19.2
+  },
+  "construct-04": {
+    "digest": "773c36f20d69300edb9e16fd8f65d8b86863ba9e179d00d2d77a63c8cbcae8b2",
+    "cues": [
+      0,
+      6.869,
+      12.609
+    ],
+    "duration": 17.972
+  },
+  "construct-05": {
+    "digest": "66360e6a731dd9761ec81d094729f16109b0d767d550dae28aced14c55320cd8",
+    "cues": [
+      0,
+      5.708,
+      13.06
+    ],
+    "duration": 20.663
+  },
+  "construct-06": {
+    "digest": "c20786ec27eabfd4524901fb15b8e205a706960fcec5ca0edec75c91ec2389fc",
+    "cues": [
+      0,
+      7.191,
+      16.169,
+      24.089
+    ],
+    "duration": 32.204
+  },
+  "construct-07": {
+    "digest": "bf7c755be3390d5e42d25d9c733fb91cc74d132c7be97be84a626078f3507a29",
+    "cues": [
+      0,
+      5.29,
+      12.293
+    ],
+    "duration": 20.663
+  },
+  "construct-08": {
+    "digest": "150ed0bd4da3de7b5bb838c4fd4f46677880995c68b9c749277a0040eb22ec78",
+    "cues": [
+      0,
+      7.911,
+      15.565
+    ],
+    "duration": 23.319
+  },
+  "construct-09": {
+    "digest": "8a5a35b4331b23d8d8fa6c168576f6666e96eb040f0bdba7c300463e71a23dca",
+    "cues": [
+      0,
+      7.307,
+      11.91
+    ],
+    "duration": 19.421
+  },
+  "construct-10": {
+    "digest": "c1816bd75787195713596b063a96140d390a56a2b6ca6992296c20483fdba7f5",
+    "cues": [
+      0,
+      5.243,
+      13.733
+    ],
+    "duration": 22.091
+  },
+  "construct-11": {
+    "digest": "54d7d5637037aa984d9722ebb477d89812f2dbb24d5494b201bdd9df1736c9fd",
+    "cues": [
+      0,
+      6.355,
+      13.591
+    ],
+    "duration": 21.752
+  },
+  "construct-12": {
+    "digest": "559271b2deaee5ee9c1648333ac3914e1835c1943f77413ff14a4fc35ed2479f",
+    "cues": [
+      0,
+      6.773,
+      11.156,
+      19.425
+    ],
+    "duration": 29.234
+  },
+  "core-28": {
+    "digest": "c52980a1cb7e2588ceab6370b7f0b5b84852e771c602e96b4d9278460e169902",
+    "cues": [
+      0,
+      5.403,
+      10.134
+    ],
+    "duration": 15.775
+  },
+  "core-29": {
+    "digest": "98e3b85f937e163839ad4c1a5c5c4c46e587bc2f7e011a9aca3927e9809bb3c8",
+    "cues": [
+      0,
+      3.711,
+      8.845
+    ],
+    "duration": 15.729
+  },
+  "core-30": {
+    "digest": "89923f3966e5e8f55a4904813c1b87dbd4d911ea5cc79e3fbd1a2ed78810ec9a",
+    "cues": [
+      0,
+      3.409,
+      7.373
+    ],
+    "duration": 13.273
+  },
+  "core-31": {
+    "digest": "e537e31795152cb1dfcae8f9781c8505b2eeee032e9df80e643f949ef0f10a24",
+    "cues": [
+      0,
+      3.56,
+      8.453
+    ],
+    "duration": 15.081
+  },
+  "core-32": {
+    "digest": "cddb1e908990df983c801dd210a772ab71dd0c7dddd953a97a859722ffde68c8",
+    "cues": [
+      0,
+      2.643,
+      8.253
+    ],
+    "duration": 12.701
+  },
+  "solids-01": {
+    "digest": "9486aff558c10b19d5f42c87aac02cc6891860e604af6fe010ca9cd3227b38bf",
+    "cues": [
+      0,
+      4.407,
+      9.8
+    ],
+    "duration": 14.829
+  },
+  "solids-02": {
+    "digest": "3231cc30219af72816c50686a23388a3b32a7475b36a802fd95145b5d6e00e6e",
+    "cues": [
+      0,
+      6.346,
+      12.215
+    ],
+    "duration": 17.301
+  },
+  "solids-03": {
+    "digest": "88da097abbad88f3a7b5d6b1e84f10a48b9f72fa5b9ce2e86959628c528fe9be",
+    "cues": [
+      0,
+      4.524,
+      10.102
+    ],
+    "duration": 16.257
+  },
+  "solids-04": {
+    "digest": "2d7d0afac2bef7c49d3689d1fdae28ac8b654341687f095127f8962e32b552c9",
+    "cues": [
+      0,
+      5.859,
+      10.601
+    ],
+    "duration": 15.815
+  },
+  "solids-05": {
+    "digest": "076403f1bde1a22526c5c3e0b387d65a38e88995cee5e8884888434385f5677f",
+    "cues": [
+      0,
+      6.416,
+      11.739
+    ],
+    "duration": 17.243
+  },
+  "solids-06": {
+    "digest": "de98b05f6ef904b31aba29b7953c9a1e26d7dea8d49407ea7a76b4ace8ce5902",
+    "cues": [
+      0,
+      5.801,
+      11.019
+    ],
+    "duration": 16.767
+  },
+  "solids-07": {
+    "digest": "c9094b1c1425db853343f63d22db6e55bbed0b73ea35339696a195ae14c48104",
+    "cues": [
+      0,
+      5,
+      9.846
+    ],
+    "duration": 17.092
+  },
+  "solids-08": {
+    "digest": "b95ed93c95ffdac2363ca489c36edbfef19857356601b600db00e9599741163b",
+    "cues": [
+      0,
+      7.194,
+      13.225
+    ],
+    "duration": 20.912
+  },
+  "solids-09": {
+    "digest": "e309a855d90cecf6454be9052db0369b750bef4c3927e682c4f6aad3c6306778",
+    "cues": [
+      0,
+      5.418,
+      11.077
+    ],
+    "duration": 16.744
+  },
+  "solids-10": {
+    "digest": "8d8431adf8776b5d7abca73932472c9138674f3699ba1491318ca5338848fcc6",
+    "cues": [
+      0,
+      5.824,
+      11.007
+    ],
+    "duration": 17.766
+  },
+  "solids-11": {
+    "digest": "106997bcad9848fef3028fb9fcef34c43b7f0251857122723bc1ded146e9d197",
+    "cues": [
+      0,
+      5.673,
+      11.425
+    ],
+    "duration": 17.487
+  },
+  "solids-12": {
+    "digest": "643c6505a7adb16b82a6051957cdea3fc367f0d53d26b27cca8c611c8d7ee1e8",
+    "cues": [
+      0,
+      5.023,
+      12.064
+    ],
+    "duration": 18.927
+  },
+  "solids-13": {
+    "digest": "0dce324cb61ab691034b97290af0419864ac79631c761c8fb3d864ea8e676eea",
+    "cues": [
+      0,
+      5.348,
+      12.215
+    ],
+    "duration": 19.438
+  },
+  "solids-14": {
+    "digest": "1db6bef48f1fce28db3a2f395eb62fd0032a88b8700e4b7ba24f955d41892cea",
+    "cues": [
+      0,
+      6.288,
+      11.808
+    ],
+    "duration": 17.986
+  },
+  "solids-15": {
+    "digest": "84fb8c975c62e798602b3c09a50e3517a1b6493e0ae5614f2b7d5442abcb1e69",
+    "cues": [
+      0,
+      4.907,
+      10.613
+    ],
+    "duration": 17.29
+  },
+  "solids-16": {
+    "digest": "75a058d8533d39393453484de5ca344c5d560eddcb1bda79af8f005f3973bb06",
+    "cues": [
+      0,
+      6.486,
+      12.482
+    ],
+    "duration": 19.67
+  },
+  "solids-17": {
+    "digest": "4cb80ecc69859783ef40da84415b4dcdf37065c0f477a8a46d3eca27768fe84a",
+    "cues": [
+      0,
+      5.545,
+      11.82
+    ],
+    "duration": 18.59
+  },
+  "solids-18": {
+    "digest": "c11ede0cf785f8eaf020071eedb915790df8007de353bd3ea7285b8e4bdeb7a2",
+    "cues": [
+      0,
+      5.789,
+      11.89
+    ],
+    "duration": 17.917
+  },
+  "solids-19": {
+    "digest": "e1e30201b5da8dbfafc1f16635adab1807c25140c4ec78b65f44b37cef9b6b35",
+    "cues": [
+      0,
+      5.615,
+      11.739
+    ],
+    "duration": 18.95
+  },
+  "solids-20": {
+    "digest": "0012bf7358c639ac6e7b8b331022ced3a11c8f1f8754b26a0ff7156a8114b34c",
+    "cues": [
+      0,
+      6.613,
+      13.074
+    ],
+    "duration": 19.937
+  },
+  "vectors-01": {
+    "digest": "915edafa45b122fb0ac9266dc1aa945f492988ae78c8bacee98e8334e9c2e660",
+    "cues": [
+      0,
+      4.895,
+      9.858
+    ],
+    "duration": 14.492
+  },
+  "vectors-02": {
+    "digest": "b3fdcf1be6ab81d29595f79ca1a048bf17d1eab5d0c68ea64263f294c3392eef",
+    "cues": [
+      0,
+      4.082,
+      8.151
+    ],
+    "duration": 13.319
+  },
+  "vectors-03": {
+    "digest": "4431e382eb7c4470d905e4bc9eb5bfd95f56b734114c65993cbe6162a432c408",
+    "cues": [
+      0,
+      3.885,
+      8.859
+    ],
+    "duration": 15.072
+  },
+  "vectors-04": {
+    "digest": "c82cc7b6fbee08a30e3e6033079a79d16f756e72d16f6e98f3bc7c21dc8a2b33",
+    "cues": [
+      0,
+      5.209,
+      10.311
+    ],
+    "duration": 17.136
+  },
+  "vectors-05": {
+    "digest": "445a484a33256d0c88f14e89399efa8e41b148a2282e39484d37c005d1311e29",
+    "cues": [
+      0,
+      5.452,
+      11.181
+    ],
+    "duration": 16.616
+  },
+  "vectors-06": {
+    "digest": "86bb484b32c7991aed9277fcb1cb0e49f97f013b96db42b690979ee28009f14b",
+    "cues": [
+      0,
+      4.93,
+      9.498
+    ],
+    "duration": 16.222
+  },
+  "vectors-07": {
+    "digest": "f705b14946d4b01b1e508cf3e2747ab706462c0236575275f47939534279b758",
+    "cues": [
+      0,
+      5.487,
+      9.045
+    ],
+    "duration": 14.469
+  },
+  "vectors-08": {
+    "digest": "87a6f7c6c000cca3d877996f1dd361b24d467b8d0f1f223e65a0b0b8a6aa9c00",
+    "cues": [
+      0,
+      5.418,
+      11.678
+    ],
+    "duration": 17.427
+  },
+  "vectors-09": {
+    "digest": "3ffeb9a0ef7e3f3d4fc95419b54faf708aca83d959651e3f9f35df638214ffeb",
+    "cues": [
+      0,
+      6.997,
+      12.586
+    ],
+    "duration": 18.393
+  },
+  "vectors-10": {
+    "digest": "818c47887b5d0a45d5c139eb7d70e353b0d1328b0ad79ba6db17d5583dd2b7cf",
+    "cues": [
+      0,
+      4.373,
+      8.894
+    ],
+    "duration": 16.663
+  },
+  "vectors-11": {
+    "digest": "849d299c5f30b2a5b3cdcb66162f663c890bc9babd6cd9fdbf1c36ee03b57d0f",
+    "cues": [
+      0,
+      6.544,
+      10.241
+    ],
+    "duration": 16.721
+  },
+  "vectors-12": {
+    "digest": "ac1deab173fa634fd5a8689835075c9ba84c83ac314ddd4207c038c50d27e74c",
+    "cues": [
+      0,
+      4.152,
+      8.476
+    ],
+    "duration": 15.662
+  },
+  "vectors-13": {
+    "digest": "a54a487bb6dee59c713e3b940c508b9edd3c6e35d19c8ad15a30143769754fdc",
+    "cues": [
+      0,
+      5.104,
+      9.986
+    ],
+    "duration": 16.152
+  },
+  "vectors-14": {
+    "digest": "3a79dd77979a2e8345ed4546ef6ea0944006884d6bd9327c42f3cae41eef6df3",
+    "cues": [
+      0,
+      4.361,
+      8.987
+    ],
+    "duration": 15.941
+  },
+  "vectors-15": {
+    "digest": "48dbcb1dfa38c87197e93846ac0abf2df52cff3c49809826e7b048921a3fac4f",
+    "cues": [
+      0,
+      5.092,
+      9.591
+    ],
+    "duration": 15.63
+  },
+  "vectors-16": {
+    "digest": "36b60fb94128071e4d160f3791d3d060847566d60fdebc55fc4bed9efff5010b",
+    "cues": [
+      0,
+      4.791,
+      11.147
+    ],
+    "duration": 16.791
+  },
+  "vectors-17": {
+    "digest": "c290a70304a0fa7713563868ef61b8ae38c680d27d45afc63d6dd7211731c727",
+    "cues": [
+      0,
+      6.834,
+      13.733
+    ],
+    "duration": 19.563
+  },
+  "vectors-18": {
+    "digest": "f60ca3ffcbf642e738360ff9469561c8ba1c1597b694f8fb7b2123029bc115ec",
+    "cues": [
+      0,
+      5.162,
+      9.115
+    ],
+    "duration": 14.968
+  },
+  "vectors-19": {
+    "digest": "43c1d264a2f42a7b4e7bad2d4e31ba351c9b93d0c04ae684c70ecd65263469ef",
+    "cues": [
+      0,
+      4.558,
+      10.566
+    ],
+    "duration": 17.313
+  },
+  "vectors-20": {
+    "digest": "2f5925a354bbc3f03646e5e71fb61bbf22527b736166b2cb891c56bb62de03f7",
+    "cues": [
+      0,
+      3.455,
+      7.594
+    ],
+    "duration": 12.936
+  },
+  "plane-01": {
+    "digest": "872b28a9c4b0a446008a29d0665aebd47acfa22143c972eba0993c2f3afac0dc",
+    "cues": [
+      0,
+      4.199,
+      9.925
+    ],
+    "duration": 16.936
+  },
+  "plane-02": {
+    "digest": "db32ecade410cd56485afd711f57946b6335349b2b68f7a2684a2ba91a68bd05",
+    "cues": [
+      0,
+      4.14,
+      8.869
+    ],
+    "duration": 15.439
+  },
+  "core-01": {
+    "digest": "2462bc1fa3c542055d30d6ce0a369772517e75839e361348ebd4dbf54a1ea3f7",
+    "cues": [
+      0,
+      3.061,
+      7.838
+    ],
+    "duration": 11.822
+  },
+  "plane-03": {
+    "digest": "e7b41e2101356e5385ef31e9c3a2d2f6f4399dc3e08e9524cd56b00cc590518f",
+    "cues": [
+      0,
+      6.472,
+      11.55
+    ],
+    "duration": 18.69
+  },
+  "plane-04": {
+    "digest": "6685da8f207d118ac53a4513f8f2ca44bedaf38d9c02a612003f3bd22c6cf00d",
+    "cues": [
+      0,
+      4.373,
+      9.913
+    ],
+    "duration": 15.952
+  },
+  "plane-05": {
+    "digest": "aeb77b28b46b12b3e470f8648e846e8b2b7b962d044f6e33b196be1bd02356b7",
+    "cues": [
+      0,
+      4.303,
+      8.871
+    ],
+    "duration": 16.567
+  },
+  "core-02": {
+    "digest": "3aa5ffb57a7e3e03da5314e4fe532b6b3b18a7e888578ca62ca5cc51fc9a1641",
+    "cues": [
+      0,
+      3.339,
+      7.118
+    ],
+    "duration": 11.868
+  },
+  "core-16": {
+    "digest": "56da905e65a66abc746adba176b22af690f8bc4d9e18d54e837e144becad4132",
+    "cues": [
+      0,
+      4.001,
+      6.619
+    ],
+    "duration": 13.839
+  },
+  "core-03": {
+    "digest": "26d7f46c600debe3dd1d078d1d2f667b1ad77ba947f0285ded8f6b9f727e43dc",
+    "cues": [
+      0,
+      3.084,
+      6.027
+    ],
+    "duration": 12.817
+  },
+  "core-04": {
+    "digest": "549e2a747a571f9779cc40414457216bfd9bb31700ac37fde6493377c3fc6ed5",
+    "cues": [
+      0,
+      4.071,
+      8.279
+    ],
+    "duration": 14.678
+  },
+  "core-05": {
+    "digest": "28aea7eb90d71b5b64912e8c599b57f13c65bbef0524b6361d213f9e62eec6cd",
+    "cues": [
+      0,
+      4.709,
+      9.335
+    ],
+    "duration": 15.499
+  },
+  "plane-06": {
+    "digest": "01877b652e7b67e2122b39a640d7bbab94f374173cbe2416f1ab2424ec8199c1",
+    "cues": [
+      0,
+      3.804,
+      8
+    ],
+    "duration": 13.769
+  },
+  "plane-07": {
+    "digest": "aae77311ba407be6b73b0d7531a5ccbbacbb80e3a6bb03ba2f5596320e6b5a06",
+    "cues": [
+      0,
+      4.442,
+      10.424
+    ],
+    "duration": 17.18
+  },
+  "core-06": {
+    "digest": "7b41d822aaeb9396846626815ed00f0412815c284f0d4be90a786245a4b2f2eb",
+    "cues": [
+      0,
+      4.199,
+      9.103
+    ],
+    "duration": 14.387
+  },
+  "core-07": {
+    "digest": "d427da4b85a12beed40728dcdc1dea867747317100c34fec217c94c3c5559cd0",
+    "cues": [
+      0,
+      3.815,
+      6.839
+    ],
+    "duration": 12.17
+  },
+  "plane-08": {
+    "digest": "3f0d8c469ea019a33f097fda7ca9b77e3279e7c3266d359ae5b6ca24ccdc9270",
+    "cues": [
+      0,
+      3.455,
+      9.53
+    ],
+    "duration": 16.774
+  },
+  "plane-09": {
+    "digest": "91a2b9ecfc8c20785a686d4b3791ed9d7a6c45a48da9641a51de82ba810b997e",
+    "cues": [
+      0,
+      5.766,
+      11.91
+    ],
+    "duration": 20.257
+  },
+  "plane-10": {
+    "digest": "ca74e31b9f7faadb9392cd8981c89d4b912f349474ad9feaf8e63515f713df3c",
+    "cues": [
+      0,
+      6.193,
+      14.381
+    ],
+    "duration": 25.107
+  },
+  "plane-11": {
+    "digest": "9162ecefcebd556b4712fcaede076da5994fa8ad3e7fa6977b726b200839bf07",
+    "cues": [
+      0,
+      4.326,
+      12.317
+    ],
+    "duration": 18.553
+  },
+  "core-08": {
+    "digest": "707d340d554fa9c5996668aa5ecef0c494c8d787471f2924a3ce9f5ec57bd991",
+    "cues": [
+      0,
+      3.85,
+      7.826
+    ],
+    "duration": 14.863
+  },
+  "plane-12": {
+    "digest": "97b300876f2526c5ea5d39e51cc69d3df851700b46174b19c6aa0714c4ce9db5",
+    "cues": [
+      0,
+      5.011,
+      12.491
+    ],
+    "duration": 22.08
+  },
+  "angles-01": {
+    "digest": "d46b328b92404477398133081a6ff6600173b5633d461d585713da4c7e611258",
+    "cues": [
+      0,
+      4.431,
+      9.196
+    ],
+    "duration": 13.702
+  },
+  "angles-02": {
+    "digest": "157bb4b07b537348c32afa8fe5e6c8f9c083dda0aedb09e9e0cd39c4c060a815",
+    "cues": [
+      0,
+      5,
+      10.378
+    ],
+    "duration": 16.73
+  },
+  "angles-03": {
+    "digest": "29f4b493566467021f90d6ad9afaf9380ad061cacfeedea34dd768adbf96d44f",
+    "cues": [
+      0,
+      4.396,
+      9.428
+    ],
+    "duration": 15.328
+  },
+  "core-09": {
+    "digest": "44ef65fbbb619b7360588da4332272d5ba54b574c29df9e16e007203f6813f28",
+    "cues": [
+      0,
+      3.746,
+      7.072
+    ],
+    "duration": 13.828
+  },
+  "core-10": {
+    "digest": "c48a51c3950a40fce188b92a7e17823ed81346fa004b9ef0eccf67fe94faf50a",
+    "cues": [
+      0,
+      3.026,
+      6.955
+    ],
+    "duration": 11.972
+  },
+  "core-11": {
+    "digest": "547800ed818303a1945ea8ce88e13f9a8306fc3049b88babcb8704fd99906f2a",
+    "cues": [
+      0,
+      4.013,
+      9.472
+    ],
+    "duration": 14.002
+  },
+  "core-12": {
+    "digest": "ec91b2aa768d5ce626ecd877798ef37a8a87088aff9f248ea88a750ae951ea7a",
+    "cues": [
+      0,
+      2.747,
+      7.211
+    ],
+    "duration": 14.292
+  },
+  "plane-13": {
+    "digest": "3ae16fc95f12ee96927813a54bb0a81ec6db8bb51413796ae0800580ca1bf638",
+    "cues": [
+      0,
+      6.448,
+      11.69
+    ],
+    "duration": 19.293
+  },
+  "plane-14": {
+    "digest": "f92abc410149842ef4320c3f4b6183d85130ce720a173074542242d49ca5514c",
+    "cues": [
+      0,
+      8.143,
+      15.17
+    ],
+    "duration": 22.716
+  },
+  "plane-15": {
+    "digest": "23dee643d0d805b45ad55036826832a1098cbcaf0627597f552f83f83e2d9e14",
+    "cues": [
+      0,
+      4.57,
+      11.783
+    ],
+    "duration": 18.933
+  },
+  "plane-16": {
+    "digest": "9346bccb82c2928c559e619b55956f7014528b9df0cf0595774578078195be97",
+    "cues": [
+      0,
+      4.303,
+      9.695
+    ],
+    "duration": 18.181
+  },
+  "plane-20": {
+    "digest": "fedcae4447001f864c246869d8114a7cc325cfcdfa92bc0c995f1cd3df365033",
+    "cues": [
+      0,
+      6.994,
+      13.115
+    ],
+    "duration": 16.809
+  },
+  "angles-08": {
+    "digest": "7119a29567cca2d379080b73ce6862245ea5308d612ecc4b029f4a72c8db5a86",
+    "cues": [
+      0,
+      6.948,
+      11.516
+    ],
+    "duration": 17.345
+  },
+  "angles-09": {
+    "digest": "a86e84e9cda3c20723a0631e398278842f5ee5816fb426e1ee35d67726237151",
+    "cues": [
+      0,
+      5.369,
+      10.204
+    ],
+    "duration": 17.529
+  },
+  "angles-10": {
+    "digest": "b2d86e80bc843840702aad2b544b84a7a930bf5b1075649928925b2b5a4467f1",
+    "cues": [
+      0,
+      6.959,
+      11.051
+    ],
+    "duration": 18.028
+  },
+  "angles-11": {
+    "digest": "d2dc2d91bebd00f4cef96212ad739eccec8b2f8f935fdd0ae47cd8ea9ce367b3",
+    "cues": [
+      0,
+      5.963,
+      12.967
+    ],
+    "duration": 20.048
+  },
+  "angles-12": {
+    "digest": "7e0dbe7253108fd6fe72c7a9fca8e3b694f411db3f87b27fecb52e5da9668ab3",
+    "cues": [
+      0,
+      6.044,
+      11.632
+    ],
+    "duration": 19.363
+  },
+  "core-15": {
+    "digest": "772c3499fdbc67d6b39f81d21a1d4f592e7622ec98b2676d9451e533a4493fa1",
+    "cues": [
+      0,
+      3.281,
+      7.78
+    ],
+    "duration": 12.054
+  },
+  "core-14": {
+    "digest": "dcb75269ec4c2fe3ec22baff77368145af5e3111f411b0179860d5b29917c856",
+    "cues": [
+      0,
+      4.013,
+      10.703
+    ],
+    "duration": 15.383
+  },
+  "core-13": {
+    "digest": "e139a85a8a2d7b364994e499b6430199893fe1e5b323612f8a42a09b624818e7",
+    "cues": [
+      0,
+      4.14,
+      9.115
+    ],
+    "duration": 16.637
+  },
+  "plane-17": {
+    "digest": "accd3e331230a95ecff43dde98b04244ff13f8bc697677cae7299220ea85ac78",
+    "cues": [
+      0,
+      5.996,
+      13.638
+    ],
+    "duration": 22.89
+  },
+  "plane-18": {
+    "digest": "9ab82ca3ec05f106c2097275f514d2efa95ba3bddc6680b6bcc6437263fe3343",
+    "cues": [
+      0,
+      5.369,
+      9.948
+    ],
+    "duration": 17.192
+  },
+  "plane-19": {
+    "digest": "67ae1957a87af294464498c379618571cf05fa15c39071fa686bc7c3d10359c2",
+    "cues": [
+      0,
+      4.57,
+      11.585
+    ],
+    "duration": 20.361
+  },
+  "angles-04": {
+    "digest": "6df0b1df937e4e4fec25e9233b1aeaa3671626e9e6e45bd059317a5314c15ad1",
+    "cues": [
+      0,
+      4.326,
+      11.458
+    ],
+    "duration": 17.438
+  },
+  "angles-05": {
+    "digest": "4a49ec2681c2129961d205f853d00513bd6079526d99e3323378be44eeb2b604",
+    "cues": [
+      0,
+      4.593,
+      9.254
+    ],
+    "duration": 16.895
+  },
+  "angles-06": {
+    "digest": "8d7548c9efce0d200fa8478093a74613434cf539d97a37392845a786ea2f158a",
+    "cues": [
+      0,
+      4.895,
+      8.65
+    ],
+    "duration": 16.73
+  },
+  "angles-07": {
+    "digest": "6aa3c5ec491827030e5819b068b67975459dc0dc98388d2529b0c0cbe2f01ba1",
+    "cues": [
+      0,
+      4.21,
+      11.585
+    ],
+    "duration": 18.576
+  },
+  "spaceplus-01": {
+    "digest": "f806ce0e9bebd119ae93a064b13a922187ec01282b1eb155c218fa9c743bb8b2",
+    "cues": [
+      0,
+      3.711,
+      8.012
+    ],
+    "duration": 14.013
+  },
+  "spaceplus-02": {
+    "digest": "b9fbafee1221b55079c7788ef2ee7c905666085339d3ed3906c7c18758647c51",
+    "cues": [
+      0,
+      4.233,
+      10.935
+    ],
+    "duration": 19.049
+  },
+  "spaceplus-03": {
+    "digest": "c40ad2ddff1d32631f8d6d06b49334710b9132d0bb98f598143b1f59a52a1fd4",
+    "cues": [
+      0,
+      4.396,
+      8.035
+    ],
+    "duration": 15.488
+  },
+  "spaceplus-04": {
+    "digest": "8b42bfe9c508090d5774f98c08ca6c97db21a651edcb9fe57b8975f1d6ba3f9f",
+    "cues": [
+      0,
+      4.558,
+      9.359
+    ],
+    "duration": 15.917
+  },
+  "spaceplus-05": {
+    "digest": "85da1cf998a79cff7fc1c8c747d8f17457e4a38a08b55f987e90a4264281d535",
+    "cues": [
+      0,
+      3.978,
+      8.5
+    ],
+    "duration": 14.478
+  },
+  "spaceplus-06": {
+    "digest": "bacccfdde6709690484f3700d8a0593b7293566d01b280a71300608e0a9f615d",
+    "cues": [
+      0,
+      4.605,
+      10.923
+    ],
+    "duration": 15.557
+  },
+  "spaceplus-07": {
+    "digest": "71d51a75f2c0ef94e24f3795dd8808d62ad29e04096676c16467f5a1252200bf",
+    "cues": [
+      0,
+      3.63,
+      8.697
+    ],
+    "duration": 14.318
+  },
+  "spaceplus-08": {
+    "digest": "0dd468195c0b7c9edeca28fd2caf0514d8113c8bf8d2a65cfffde60e7fa2c28a",
+    "cues": [
+      0,
+      3.746,
+      10.146
+    ],
+    "duration": 17.436
+  },
+  "spaceplus-09": {
+    "digest": "d00487eefe7d01ba7f5920fc473df696300a8b6443d1577ef24a4d36457890e9",
+    "cues": [
+      0,
+      4.106,
+      11.4
+    ],
+    "duration": 18.423
+  },
+  "spaceplus-10": {
+    "digest": "f47fb135e301e70a08a1516ab128359af5e126ddb3e3c0bd513efab92f337aae",
+    "cues": [
+      0,
+      4.326,
+      9.626
+    ],
+    "duration": 16.138
+  },
+  "spaceplus-11": {
+    "digest": "cf848cc499e96839635c73d364a469d536604fcd3a1b24b10476e439011ae484",
+    "cues": [
+      0,
+      4.14,
+      7.954
+    ],
+    "duration": 15.395
+  },
+  "spaceplus-12": {
+    "digest": "29bc40524fe2674864fbf29e39a59ed2bf838c959bc8002eb5659d08a6355a70",
+    "cues": [
+      0,
+      4.512,
+      10.459
+    ],
+    "duration": 17.563
+  },
+  "spaceplus-13": {
+    "digest": "471cd0e8c3d19c3e0bc8c6f15abcf057b6d7a99cff8c57503232cdde7cf1d110",
+    "cues": [
+      0,
+      3.676,
+      7.443
+    ],
+    "duration": 14.582
+  },
+  "spaceplus-14": {
+    "digest": "f77ac80fcdf1b1db9b94cc77ee2cfd2b550181e859f4be23a6a6734442a7d5e9",
+    "cues": [
+      0,
+      4.21,
+      8.279
+    ],
+    "duration": 14.362
+  },
+  "spaceplus-15": {
+    "digest": "41aa69f9ac208796f79796715c7ccdd1619a9af3cbb2365c10d44c51c956d483",
+    "cues": [
+      0,
+      4.547,
+      11.922
+    ],
+    "duration": 19.7
+  },
+  "spaceplus-16": {
+    "digest": "33eb6c904eb8536a19c1703aedd08f1f5f11564b766d27e8cf18e7d9768affec",
+    "cues": [
+      0,
+      6.739,
+      13.44
+    ],
+    "duration": 20.661
+  },
+  "bodyplus-01": {
+    "digest": "ce0e207ce41a5cd301cf4518502fb7e491136a0f2efe5e0041f7ce56da34bdbe",
+    "cues": [
+      0,
+      5.092,
+      12.63
+    ],
+    "duration": 19.296
+  },
+  "bodyplus-02": {
+    "digest": "671419ce7c3c2e531ba44ecd1c5e71ca3807c8aa331ea07ad4f611d897452db4",
+    "cues": [
+      0,
+      5.461,
+      10.715
+    ],
+    "duration": 17.728
+  },
+  "bodyplus-03": {
+    "digest": "460f03f91434d3fd8494ee2306ea3b60d13dc6d4bb994d70cfb64b1eeb00e598",
+    "cues": [
+      0,
+      5.592,
+      12.816
+    ],
+    "duration": 19.642
+  },
+  "bodyplus-04": {
+    "digest": "10b8ce9a51fc7eb7bfac3e332152bdb7926643c1ddda85131f0c6c62b304554f",
+    "cues": [
+      0,
+      6.103,
+      11.367
+    ],
+    "duration": 19.458
+  },
+  "bodyplus-05": {
+    "digest": "dff14fb4bbfff8dd8d19c417f89cc837b41e6563d4ac2ee362ab5ac9098d01f6",
+    "cues": [
+      0,
+      5.243,
+      9.568
+    ],
+    "duration": 15.421
+  },
+  "bodyplus-06": {
+    "digest": "812fd387ee1411f810bd51b1266b8ef3a12f13b4ea512f7ca0add3cb19f8e9f7",
+    "cues": [
+      0,
+      4.698,
+      10.067
+    ],
+    "duration": 16.059
+  },
+  "bodyplus-07": {
+    "digest": "f4f1ff9ba1dfee792889749f3d60e568cfe23b5f50b0f4d63cb3f4ed47c500dd",
+    "cues": [
+      0,
+      6.927,
+      12.145
+    ],
+    "duration": 18.959
+  },
+  "bodyplus-08": {
+    "digest": "46916c33d2fc4f6bef37dee584b0c8dca8f1e549e98dc0740bfff44ac969af9d",
+    "cues": [
+      0,
+      6.439,
+      11.309
+    ],
+    "duration": 16.733
+  },
+  "bodyplus-09": {
+    "digest": "aa1475e059029c7da40325734ce4a7f7e12b39cff9a6feb30f59d97385f2ce87",
+    "cues": [
+      0,
+      5.336,
+      12.131
+    ],
+    "duration": 18.413
+  },
+  "bodyplus-10": {
+    "digest": "a0ecc513e099458cc035da26cd5adf01f35fc484b03fe9f3d5b72020bf8e7082",
+    "cues": [
+      0,
+      5.975,
+      11.716
+    ],
+    "duration": 18.994
+  },
+  "bodyplus-11": {
+    "digest": "fab9d4f53185c8ed1c64ef5bfddc8c47ec3430832ed5d4885915e00451e7725d",
+    "cues": [
+      0,
+      6.137,
+      10.926
+    ],
+    "duration": 17.011
+  },
+  "bodyplus-12": {
+    "digest": "33e4066e4fb1f6118bff175ed89322f67a23838b55be9431d6be9cd112a56f89",
+    "cues": [
+      0,
+      5.568,
+      10.52
+    ],
+    "duration": 17.418
+  },
+  "bodyplus-13": {
+    "digest": "fa74e3d56cc64cdd0af59cf66ee7080362618fba5ec93f898dafffc208a01374",
+    "cues": [
+      0,
+      5.209,
+      10.566
+    ],
+    "duration": 16.883
+  },
+  "bodyplus-14": {
+    "digest": "30cac00f252ff53c651215cf7bd325f22edd446a7d9c1bb81649bcf5a36faf18",
+    "cues": [
+      0,
+      5.74,
+      9.925
+    ],
+    "duration": 15.906
+  },
+  "bodyplus-15": {
+    "digest": "94b228cdbb83985460b1ed4a7a0230898c1110967e71a6dbc96cc4f0c06acb3f",
+    "cues": [
+      0,
+      4.849,
+      9.417
+    ],
+    "duration": 15.917
+  },
+  "bodyplus-16": {
+    "digest": "1fc50d1928fd0f83b5ad2c1715966ae622e7538e91d47bb7540b631336a15613",
+    "cues": [
+      0,
+      4.245,
+      10.355
+    ],
+    "duration": 17.888
+  },
+  "moregeo-01": {
+    "digest": "a1338ed27db0ad02cba437c5a83a9a3818e6738ef2e448f947ecfadf90050326",
+    "cues": [
+      0,
+      4.466,
+      11.481
+    ],
+    "duration": 19.061
+  },
+  "moregeo-02": {
+    "digest": "b3d2bbd32170bef1c513bde98db6e55fce5f801988d0a00b8e56a8bb819c946b",
+    "cues": [
+      0,
+      6.994,
+      11.98
+    ],
+    "duration": 19.688
+  },
+  "moregeo-03": {
+    "digest": "5970598cb2d6a73d127811ff3edf2dbf098baf7a6e390575560bf91b86a1a033",
+    "cues": [
+      0,
+      5.682,
+      10.761
+    ],
+    "duration": 18.968
+  },
+  "moregeo-04": {
+    "digest": "85437c5825c440f6b809c21c09a495cc1d73cdff6cb2db9d392695627eb340f1",
+    "cues": [
+      0,
+      5.127,
+      10.02
+    ],
+    "duration": 17.728
+  },
+  "moregeo-05": {
+    "digest": "d1e155ff3d6f3a0eff4e030ca58b145db871f5fdf4e5e11cb74b2647ec9f6c07",
+    "cues": [
+      0,
+      6.785,
+      9.925
+    ],
+    "duration": 17.229
+  },
+  "moregeo-06": {
+    "digest": "2e65934ef1e46b66b4d9fdc370ac001f31e40dde39ca79aa3b80d1cd70336d47",
+    "cues": [
+      0,
+      6.1,
+      12.395
+    ],
+    "duration": 19.175
+  },
+  "start-01": {
+    "digest": "219d8a67f51f67a0c28147649bb6ea16b2a73c158842eb747c13107cbc8c806e",
+    "cues": [
+      0,
+      2.979,
+      6.793
+    ],
+    "duration": 14.675
+  },
+  "start-02": {
+    "digest": "f507a41b948156d795bd02b6307b1112ee65e94054cb133bfb91430d0c02a9bc",
+    "cues": [
+      0,
+      4.036,
+      8.511
+    ],
+    "duration": 15.186
+  },
+  "start-03": {
+    "digest": "e30cd2c9e5b83bc12eb6360ed8ab5217da9914a331d9fea59e06d4f6b363a682",
+    "cues": [
+      0,
+      5.868,
+      10.006
+    ],
+    "duration": 16.112
+  },
+  "start-04": {
+    "digest": "10f2e8ad07e97d502ba41abb2c9f5378ff6cd2c68c3e2a93aab928115bd1aa5f",
+    "cues": [
+      0,
+      6.831,
+      12.932
+    ],
+    "duration": 19.885
+  },
+  "start-05": {
+    "digest": "ae0f981d021637bf48ce6836388017ead1bb0f4873e17bcd9152e44662c489bd",
+    "cues": [
+      0,
+      3.931,
+      9.681
+    ],
+    "duration": 16.855
+  },
+  "start-06": {
+    "digest": "d90b77db28ab64a90971c14771ef238bc34140afa1212e3a5cd40529232ff512",
+    "cues": [
+      0,
+      4.756,
+      8.65
+    ],
+    "duration": 15.801
+  },
+  "start-07": {
+    "digest": "5a84939e00291ccd0a166c7e705da254be45a5f86a07f8130182b7f1059dedac",
+    "cues": [
+      0,
+      4.407,
+      10.575
+    ],
+    "duration": 18.771
+  },
+  "start-08": {
+    "digest": "16ea22cbee4a858a85c4ed73a33b3925fbd61e5b825e5d9506e6ee2db6d4a46f",
+    "cues": [
+      0,
+      5.369,
+      9.821
+    ],
+    "duration": 17.099
+  },
+  "start-09": {
+    "digest": "901494a58de2164c20911c303669694b35678e389186efacee75c4962c9cb89d",
+    "cues": [
+      0,
+      4.257,
+      9.835
+    ],
+    "duration": 14.887
+  },
+  "start-10": {
+    "digest": "2e0e5d7582f9cf8a636827a12dc455cdf6bad86be323e79074fb6e6d30add305",
+    "cues": [
+      0,
+      4.698,
+      8.767
+    ],
+    "duration": 16.382
+  },
+  "start-11": {
+    "digest": "38dfce57d75088c4be9653c3d36a05635c7e88193f882bd8942601a47d7e41c2",
+    "cues": [
+      0,
+      4.733,
+      8.976
+    ],
+    "duration": 17.229
+  },
+  "start-12": {
+    "digest": "82dc5f123f605e41a76d2865c5c45b3542bdf51ecb8e9cd2f4adf28fc55950ca",
+    "cues": [
+      0,
+      5.661,
+      12.642
+    ],
+    "duration": 19.851
+  },
+  "start-13": {
+    "digest": "17c50a567404903eabb998e6b9f0d67267b3789c6fe9ee9e16320815bc99db61",
+    "cues": [
+      0,
+      6.088,
+      10.389
+    ],
+    "duration": 16.704
+  },
+  "start-14": {
+    "digest": "338a1d45bb5351db4dc4668cf6b6b38439e46b664d01e990b64f8d203916dbe5",
+    "cues": [
+      0,
+      6.704,
+      13.22
+    ],
+    "duration": 20.87
+  },
+  "start-15": {
+    "digest": "2bfd84343a14ab02d9c7e2ba4caeea6cf05ce2d489c092421f53d412f399a6b2",
+    "cues": [
+      0,
+      7.365,
+      14.671
+    ],
+    "duration": 21.915
+  },
+  "start-16": {
+    "digest": "6c93ed93b1c67a626eee5a97d76330329027f93c45d4b773f13073156feb8a9e",
+    "cues": [
+      0,
+      5.972,
+      12.906
+    ],
+    "duration": 20.556
+  },
+  "middle-01": {
+    "digest": "57e75e75a0153d50b4fa297a0b216107f98fdb54a410b73430a989fb6273e306",
+    "cues": [
+      0,
+      4.071,
+      8.453
+    ],
+    "duration": 15.093
+  },
+  "middle-02": {
+    "digest": "6aa790f4f469874f729ce3121b3c49234932e52580729416e789546b87a67c5d",
+    "cues": [
+      0,
+      4.407,
+      10.715
+    ],
+    "duration": 16.742
+  },
+  "middle-03": {
+    "digest": "4d5820a221afed7fc6b5698f6a0e7298aaecd4df4ea17f4b4806459faf914f8a",
+    "cues": [
+      0,
+      5.394,
+      10.81
+    ],
+    "duration": 17.74
+  },
+  "middle-04": {
+    "digest": "141ff5a852d0a05f4caa2f30678d1a3602c72deca9d7edc4d0702d17bf192274",
+    "cues": [
+      0,
+      5.438,
+      9.391
+    ],
+    "duration": 15.047
+  },
+  "middle-05": {
+    "digest": "7a6cf784f638d1c2e6c62006ab7b6acdf6bc8477972402e88027ffe78100f510",
+    "cues": [
+      0,
+      7.342,
+      12.317
+    ],
+    "duration": 18.599
+  },
+  "middle-06": {
+    "digest": "35de04266f7cf1c00c6c28f5786fd82fdf7c38b7e801c6ade7f772586310bb67",
+    "cues": [
+      0,
+      5.58,
+      11.089
+    ],
+    "duration": 17.58
+  },
+  "middle-07": {
+    "digest": "50abb2f0cd3b8bf624bf27a8969e2c42e64dc3f467ba0beaa9f8854315398aa1",
+    "cues": [
+      0,
+      4.454,
+      10.496
+    ],
+    "duration": 15.815
+  },
+  "middle-08": {
+    "digest": "17dbb3099251d50386670b48f61ad9db2d68e3fbe52cf997507b94860bfd81cf",
+    "cues": [
+      0,
+      4.407,
+      10.067
+    ],
+    "duration": 18.123
+  },
+  "middle-09": {
+    "digest": "2a6bb78214b8d62a62deaa4a8c115d66be0941343c41d89e99268932bbbe08d4",
+    "cues": [
+      0,
+      4.895,
+      12.026
+    ],
+    "duration": 19.131
+  },
+  "middle-10": {
+    "digest": "ea531c1b277d1b2a2737e1bb33607183cff449a8940262c3534f05000c056342",
+    "cues": [
+      0,
+      5.345,
+      10.424
+    ],
+    "duration": 16.774
+  },
+  "middle-11": {
+    "digest": "99aba5becb2359e6e6316097de20d0e959ebac04c292f4fc053fdc97e757957a",
+    "cues": [
+      0,
+      5.023,
+      9.394
+    ],
+    "duration": 14.236
+  },
+  "middle-12": {
+    "digest": "3e0fce9b96d7c6c7fdc91e9d8c6e436549d7a7d5c72fa98c5676efe430815869",
+    "cues": [
+      0,
+      3.374,
+      7.733
+    ],
+    "duration": 14.652
+  },
+  "middle-13": {
+    "digest": "20240c57ae6e897b9e7421d79ba89cb69dd88a802d68929562a83a81e7c88d4d",
+    "cues": [
+      0,
+      7.087,
+      13.742
+    ],
+    "duration": 19.987
+  },
+  "middle-14": {
+    "digest": "7e9c1d4d8c457ff3b5535a7958c4b8001d095110933a9fc595b883a044048bf5",
+    "cues": [
+      0,
+      5.798,
+      9.577
+    ],
+    "duration": 15.174
+  },
+  "middle-15": {
+    "digest": "4f9d105f8767a65e93307a78d3da31eee9eef33ff9606a6f8d7c829776039411",
+    "cues": [
+      0,
+      4.953,
+      9.452
+    ],
+    "duration": 16.649
+  },
+  "middle-16": {
+    "digest": "182991cc8882eb0fd632983e4e87662436429a469c083607acf047547dc2b38d",
+    "cues": [
+      0,
+      5.766,
+      11.344
+    ],
+    "duration": 19.528
+  },
+  "ninth-01": {
+    "digest": "76bfbf11ddbb7cbba6658fc10d57d062024b8e8acc470b281445741754b1c5be",
+    "cues": [
+      0,
+      4.953,
+      9.533
+    ],
+    "duration": 16.744
+  },
+  "ninth-02": {
+    "digest": "7dae055d9e3ee177b40519dabc37b85ee8662edd4df01c992650f763e781de90",
+    "cues": [
+      0,
+      5.58,
+      10.346
+    ],
+    "duration": 19.296
+  },
+  "ninth-03": {
+    "digest": "0acb9dc8522d74c9191dc4eb247df04082c9d762e971a58a301f0dd6b103cbaa",
+    "cues": [
+      0,
+      3.955,
+      8.395
+    ],
+    "duration": 14.19
+  },
+  "ninth-04": {
+    "digest": "1d486eceadc2f0cb87503866627ba31258cfb45e7b32ddce820ecab988577f97",
+    "cues": [
+      0,
+      6.242,
+      12.331
+    ],
+    "duration": 18.808
+  },
+  "ninth-05": {
+    "digest": "2109207b7beec8f5a8e486527055ce72e8326282173cd3b9375fb3b5d7665e20",
+    "cues": [
+      0,
+      4.338,
+      11.98
+    ],
+    "duration": 18.959
+  },
+  "ninth-06": {
+    "digest": "87d4e38080518ed5f334f9812a970a30eaea7fb31a40f98fe59d18d1df8fe9b2",
+    "cues": [
+      0,
+      4.407,
+      9.626
+    ],
+    "duration": 18.204
+  },
+  "ninth-07": {
+    "digest": "c0fcc9970674ddeba1898cb9ef43c66e97cfbb491463c84b1f53d0e0907eefa2",
+    "cues": [
+      0,
+      4.558,
+      11.446
+    ],
+    "duration": 20.826
+  },
+  "ninth-08": {
+    "digest": "84e1f2304aadc56045c8a6b338270416a2111f69643b03cc87cd82b952dbfc6e",
+    "cues": [
+      0,
+      6.544,
+      13.814
+    ],
+    "duration": 21.615
+  },
+  "ninth-09": {
+    "digest": "7bed09918c688ecf3d012251888d03371ae4c3ccecc0c46aa3e9c49b641bdcc6",
+    "cues": [
+      0,
+      5.754,
+      10.81
+    ],
+    "duration": 19.157
+  },
+  "ninth-10": {
+    "digest": "beb9954ac286c29d591da169c3a054fa1f08bab72a01b17b0836376cd3d780aa",
+    "cues": [
+      0,
+      5.301,
+      12.537
+    ],
+    "duration": 21.43
+  },
+  "ninth-11": {
+    "digest": "2d1f7006623592032f14c946d3d390677b79bbc5142f4566c0df4375192a780f",
+    "cues": [
+      0,
+      7.377,
+      16.308
+    ],
+    "duration": 23.157
+  },
+  "ninth-12": {
+    "digest": "765fcc410243697a42749315ac3e0eab1501b5d7281b68bfbded94aba22562a6",
+    "cues": [
+      0,
+      6.416,
+      12.505
+    ],
+    "duration": 21.699
+  },
+  "ninth-13": {
+    "digest": "d5247ad35318a448901fddbddd09940c6e1ba0ac604d3f61bf34dc14ea030dce",
+    "cues": [
+      0,
+      4.779,
+      12.456
+    ],
+    "duration": 20.338
+  },
+  "ninth-14": {
+    "digest": "30935a8d8fbff5be0a3c8bf6e7aebe1cad17829c299a2103aca4e57db50c445a",
+    "cues": [
+      0,
+      3.572,
+      8.198
+    ],
+    "duration": 15.65
+  },
+  "ninth-15": {
+    "digest": "fd75e65751416675bd28b294f10d85f7ed0a84900b0518dcc0fc86d1566a0444",
+    "cues": [
+      0,
+      7.516,
+      10.877
+    ],
+    "duration": 19.467
+  },
+  "ninth-16": {
+    "digest": "9051b8d748c3e103987d06b0ef711f7345b64c52e78284c2923e5082e4722e8a",
+    "cues": [
+      0,
+      4.512,
+      10.079
+    ],
+    "duration": 17.009
+  },
+  "ninth-17": {
+    "digest": "327b281778acefa3e871c5ee5fec855d2e9ade035fff6572423b186e5eae73d9",
+    "cues": [
+      0,
+      6.866,
+      15.101
+    ],
+    "duration": 23.656
+  },
+  "ninth-18": {
+    "digest": "678cead5217c21589086adafa6b4adcf68e691e1c38308f26e7c01bdbcf5e29b",
+    "cues": [
+      0,
+      5.127,
+      11.713
+    ],
+    "duration": 20.129
+  },
+  "ninth-19": {
+    "digest": "2741a3b994575b22982bfc89762716780df1a5851f532eeaca8d1f94ad5d2724",
+    "cues": [
+      0,
+      4.512,
+      11.446
+    ],
+    "duration": 18.181
+  },
+  "ninth-20": {
+    "digest": "f0f68e1917302450cfa0e36a25734523c77ff1bbd4e21dc02a02ecd10d77a23c",
+    "cues": [
+      0,
+      6.309,
+      12.096
+    ],
+    "duration": 19.386
+  },
+  "moreplane-01": {
+    "digest": "d5ff2c1f3ec1d598aff16da5bbb1ad1b74d008a59e09ce8b823aa7301112351f",
+    "cues": [
+      0,
+      5.986,
+      14.174
+    ],
+    "duration": 21.58
+  },
+  "moreplane-02": {
+    "digest": "cbb9bf8361d88ea3f2f7f18d324c37bc8e8fc1fe57108f383ef865fbcd63a6db",
+    "cues": [
+      0,
+      3.815,
+      10.622
+    ],
+    "duration": 19.92
+  },
+  "moreplane-03": {
+    "digest": "ea77289adcb56a7c6c2e0a6094376ca1da6d9f379eaaabbc9a4dc57c73c1d0e2",
+    "cues": [
+      0,
+      7.807,
+      16.612
+    ],
+    "duration": 25.981
+  },
+  "moreplane-04": {
+    "digest": "cbad04e3d4b4bb2feb20198ca1343c670ae226404ce7f04812f83b3c0836b6f4",
+    "cues": [
+      0,
+      7.458,
+      15.17
+    ],
+    "duration": 23.505
+  },
+  "moreplane-05": {
+    "digest": "14545639538439ac029113ecbaba46e53c45d3d463aa5f673f74b6167ba41f0e",
+    "cues": [
+      0,
+      6.228,
+      11.899
+    ],
+    "duration": 19.943
+  },
+  "moreplane-06": {
+    "digest": "732d93c313029ad3f258929d81b1b0538d106c89f314e33f9747397238db7804",
+    "cues": [
+      0,
+      4.802,
+      10.775
+    ],
+    "duration": 18.982
+  },
+  "moreplane-07": {
+    "digest": "d51eea8d42f1669dda508945fe0974f29d2fa0b9a3f27af4836e8bc10716a70d",
+    "cues": [
+      0,
+      4.57,
+      11.411
+    ],
+    "duration": 19.203
+  },
+  "moreplane-08": {
+    "digest": "b2b021d077a6220f01e5c1925d4bfd1ae980fe6d548a756e437e1bff3bac7848",
+    "cues": [
+      0,
+      6.878,
+      11.423
+    ],
+    "duration": 19.458
+  },
+  "measure-01": {
+    "digest": "6cd03ce179c5e6048c7d1e39e29d53c80683ac6d1ead3a91c0b306736bf5b7df",
+    "cues": [
+      0,
+      5.243,
+      10.729
+    ],
+    "duration": 16.582
+  },
+  "measure-02": {
+    "digest": "312d35ff0aa540ee4bde88f039887e3828f8cfd6971cc67700838beaef29671b",
+    "cues": [
+      0,
+      5.986,
+      11.541
+    ],
+    "duration": 17.731
+  },
+  "measure-03": {
+    "digest": "bbace66892155ecdddf8fad61b7af8d0e131cdd9d4d6f3848aad148b0191a47d",
+    "cues": [
+      0,
+      6.335,
+      11.541
+    ],
+    "duration": 18.309
+  },
+  "measure-04": {
+    "digest": "699a4b293fec46ee29412a27b0940f6b1e28203d56eb0a6d832637f396080df2",
+    "cues": [
+      0,
+      5.615,
+      13.002
+    ],
+    "duration": 18.309
+  },
+  "measure-05": {
+    "digest": "08b030a35a785cba6fd01872f60f911a798a1aff2acf3e8d18ca032b475d9c10",
+    "cues": [
+      0,
+      4.303,
+      9.672
+    ],
+    "duration": 15.003
+  },
+  "measure-06": {
+    "digest": "1533d43b7d8a60c42a2e86eb7a10109cc57d569138001dbf69a473dbd4511565",
+    "cues": [
+      0,
+      4.895,
+      10.02
+    ],
+    "duration": 16.21
+  },
+  "measure-07": {
+    "digest": "e0d567f80ad254bdbd8147b3d5762df19b6e09593bec7fe11060d9ed5eb0feab",
+    "cues": [
+      0,
+      6.346,
+      13.141
+    ],
+    "duration": 19.006
+  },
+  "measure-08": {
+    "digest": "9fd572eaee6b232b889063f71254c97cb7587cf3234a3ce26464d0434d08d0af",
+    "cues": [
+      0,
+      5.777,
+      14.337
+    ],
+    "duration": 21.569
+  },
+  "measure-09": {
+    "digest": "9cb053664ea698dd01474554f8685f3f2271af5da77c1b40f5bc3bb0088445de",
+    "cues": [
+      0,
+      4.849,
+      9.788
+    ],
+    "duration": 15.49
+  },
+  "measure-10": {
+    "digest": "9d878f55e332b06d3d900e15bc96f750f6589f92fb92463cfc63c479d12153e7",
+    "cues": [
+      0,
+      4.767,
+      11.945
+    ],
+    "duration": 18.53
+  },
+  "euclid-01": {
+    "digest": "ea144df6f3180e723070c401d5be74abb13517014a44531695a01148f313455f",
+    "cues": [
+      0,
+      7.296,
+      13.394
+    ],
+    "duration": 20.812
+  },
+  "euclid-02": {
+    "digest": "c1c4647acd2bd256bcdd929199df74c58b3a1fd6a5cb7526af81b01865c7ebbd",
+    "cues": [
+      0,
+      3.688,
+      8.337
+    ],
+    "duration": 17.287
+  },
+  "euclid-03": {
+    "digest": "47b1bf7e757ad9244915071a1b38a84525cbc8d7e0d11dee950600f28b65434a",
+    "cues": [
+      0,
+      6.982,
+      14.822
+    ],
+    "duration": 22.112
+  },
+  "euclid-04": {
+    "digest": "3a50da939cb47a5ab33aa65291d14fb0118baa7916182993f35c005a784e0d43",
+    "cues": [
+      0,
+      7.888,
+      15.96
+    ],
+    "duration": 22.82
+  },
+  "euclid-05": {
+    "digest": "3beeee01dc5581d62c7bc63c5d8868410cabf4fff349863815996c03162ea226",
+    "cues": [
+      0,
+      5.299,
+      13.858
+    ],
+    "duration": 22.147
+  },
+  "euclid-06": {
+    "digest": "2e42eacde4bc336c320f5b35e94fbc361bd2887352c6e51b39510636af52f221",
+    "cues": [
+      0,
+      8.585,
+      16.308
+    ],
+    "duration": 23.494
+  },
+  "euclid-07": {
+    "digest": "529600b7e9a2b143e802facf330cf291936dd8061969f7b60219d0b74330e0ff",
+    "cues": [
+      0,
+      5.499,
+      9.986
+    ],
+    "duration": 17.369
+  },
+  "euclid-08": {
+    "digest": "494a498191817553949c9d92d0b49538e9406164c16da4dad5ae087ce69a869c",
+    "cues": [
+      0,
+      6.715,
+      13.222
+    ],
+    "duration": 21.964
+  },
+  "applied-01": {
+    "digest": "d081bd4796e537ca26ffcc29ae696e042c879e7f74acb35fd898a7ae9001b20b",
+    "cues": [
+      0,
+      5.243,
+      11.388
+    ],
+    "duration": 18.248
+  },
+  "applied-02": {
+    "digest": "6cebb6d97e12bb880f42877972f6c9f5f43a730efd4414f40848a0a5488717f5",
+    "cues": [
+      0,
+      4.837,
+      9.997
+    ],
+    "duration": 17.043
+  },
+  "applied-03": {
+    "digest": "9b5ae8817b97a25bcfac573481fc60db49c5a3541a3880ad04d533e78fa13326",
+    "cues": [
+      0,
+      4.953,
+      12.131
+    ],
+    "duration": 17.868
+  },
+  "applied-04": {
+    "digest": "f9d6bc2d6f6d1095c81dc9dc04fbb1480a7537dbf78afcc213aedd406a373577",
+    "cues": [
+      0,
+      7.133,
+      12.328
+    ],
+    "duration": 20.524
+  },
+  "applied-05": {
+    "digest": "43425ac4f8a5a6a77c021cbde39e104eeb50fc53a4b1b43c487c2fc8cc54b497",
+    "cues": [
+      0,
+      4.651,
+      12.758
+    ],
+    "duration": 20.454
+  },
+  "applied-06": {
+    "digest": "acaf3735701927236850ef037cb87914cbab4565807f33205a09c5aba4cea995",
+    "cues": [
+      0,
+      5.209,
+      11.91
+    ],
+    "duration": 18.353
+  },
+  "applied-07": {
+    "digest": "b5d0b631e40743f3245eae73b8a1305e1cde4bf775eaf54a18759b12b12c05e8",
+    "cues": [
+      0,
+      7.124,
+      12.633
+    ],
+    "duration": 21.49
+  },
+  "applied-08": {
+    "digest": "98a7aacae379c286c2dfcfa851aeaa8ecda939a1982b7019c9a16766ad3f8279",
+    "cues": [
+      0,
+      3.943,
+      9.995
+    ],
+    "duration": 18.573
+  },
+  "drawing-01": {
+    "digest": "18d92d275e9d202db03d5cb27ef38102eaf4d4fc2088f5ed46ccf22ec23fe809",
+    "cues": [
+      0,
+      4.64,
+      8.558
+    ],
+    "duration": 16.823
+  },
+  "drawing-02": {
+    "digest": "7d78c8dfa3d051ea45916b2eac66452ad52cfcfedee75c9baed4d2fd9de3820e",
+    "cues": [
+      0,
+      9.629,
+      16.947
+    ],
+    "duration": 25.038
+  },
+  "drawing-03": {
+    "digest": "d33647fdb37b9d45eed93a51d36404f2447ca0b71b0eef01c7d0a1ce49992fe7",
+    "cues": [
+      0,
+      7.226,
+      15.17
+    ],
+    "duration": 22.669
+  },
+  "drawing-04": {
+    "digest": "d6de29a7c953033ff37dc04a7f7813d22851f71835c8b25d49e5eb591e6b3515",
+    "cues": [
+      0,
+      7.551,
+      12.804
+    ],
+    "duration": 21.116
+  },
+  "drawing-05": {
+    "digest": "3302493be062d93e6653daa4f4bb3d2a1a763e0f3d82ff280449c65dbf12e7b3",
+    "cues": [
+      0,
+      7.598,
+      13.881
+    ],
+    "duration": 21.531
+  },
+  "drawing-06": {
+    "digest": "9627fd959008bd2cd2a044118e6cf76131985fcdeda82071779b89c80c05628d",
+    "cues": [
+      0,
+      6.184,
+      13.292
+    ],
+    "duration": 20.199
+  },
+  "language-01": {
+    "digest": "9a4a55c31a49017be2c9bc5b92abd463eedba76f26d1c561ee99e3ca96f0acb7",
+    "cues": [
+      0,
+      6.332,
+      12.523
+    ],
+    "duration": 19.326
+  },
+  "language-02": {
+    "digest": "2429cc1c9562d87656ee83421f838e6d0e723842532d5b5fff0718de7818945c",
+    "cues": [
+      0,
+      5.438,
+      11.283
+    ],
+    "duration": 18.237
+  },
+  "language-03": {
+    "digest": "8acd2dcc6db3d2e1ac9b1552ba53188bf839cd4f7ae036266aebdada0b9cbb0d",
+    "cues": [
+      0,
+      6.274,
+      11.4
+    ],
+    "duration": 16.878
+  },
+  "language-04": {
+    "digest": "16e930a5b5ac119576e7146ae92e060b792797a02cac3bb4c92240bc75f8b661",
+    "cues": [
+      0,
+      6.739,
+      14.137
+    ],
+    "duration": 21.671
+  },
+  "language-05": {
+    "digest": "41835a750e10d3bb04d137b41ecb1dc113cef44621105b6a8509e96c5daf305d",
+    "cues": [
+      0,
+      6.82,
+      13.208
+    ],
+    "duration": 18.931
+  },
+  "language-06": {
+    "digest": "fed2e91604fd9de468dc6201b54bc7efa3f8cae9943226ad1145c521361f5f65",
+    "cues": [
+      0,
+      4.965,
+      11.588
+    ],
+    "duration": 18.797
+  },
+  "language-07": {
+    "digest": "e84742a6d21b52987a518b95dedcca70e34fd57484d9168e5e865eba8a96f6cb",
+    "cues": [
+      0,
+      6.39,
+      13.243
+    ],
+    "duration": 22.019
+  },
+  "language-08": {
+    "digest": "1fc5a2df86f004fad5094747984b4cdbb1ccbde78fb4c3195e7f161d3457969d",
+    "cues": [
+      0,
+      8.387,
+      14.381
+    ],
+    "duration": 22.135
+  },
+  "language-09": {
+    "digest": "7278597bb8cf04c926093aafb683a91608cea1fc4f03dfaf70a1e5ee51f098d0",
+    "cues": [
+      0,
+      5.81,
+      12.57
+    ],
+    "duration": 19.581
+  },
+  "language-10": {
+    "digest": "89ed725396cacca697f772fdeee6ddd59965d72735e623c792db6057a363b1a4",
+    "cues": [
+      0,
+      6.541,
+      13.498
+    ],
+    "duration": 21.706
+  },
+  "language-11": {
+    "digest": "285dd5574d145c2d6528a5b0aa2ff70df6c31d7f7953044fb3f60a761d6516a2",
+    "cues": [
+      0,
+      6.75,
+      14.299
+    ],
+    "duration": 22.17
+  },
+  "language-12": {
+    "digest": "683052a0b522d5d737ec16be74a539c08b05e965de6d50549232a78f5c9106cb",
+    "cues": [
+      0,
+      6.599,
+      13.731
+    ],
+    "duration": 20.881
+  },
+  "algebra-01": {
+    "digest": "08cc2779eb5af299230e7d1ec78d58461132aeab4bc3d15102a54e404a861d93",
+    "cues": [
+      0,
+      5.847,
+      13.573
+    ],
+    "duration": 21.595
+  },
+  "algebra-02": {
+    "digest": "a72330799df857ba37996507be75f5de409183b91c94354390c79c74247b7590",
+    "cues": [
+      0,
+      6.532,
+      11.808
+    ],
+    "duration": 17.023
+  },
+  "algebra-03": {
+    "digest": "4802f9ab879fdcdc82d659d4ce0cdbdccb10631ce6f6e47e1324c2c1b31cd3a6",
+    "cues": [
+      0,
+      5.824,
+      14.047
+    ],
+    "duration": 20.71
+  },
+  "algebra-04": {
+    "digest": "dcaa6cfba9ffb3ac3db17f31b0512c18ba05a8306b122e5dbf7056b173af540b",
+    "cues": [
+      0,
+      6.483,
+      11.794
+    ],
+    "duration": 19.142
+  },
+  "algebra-05": {
+    "digest": "3e8950a0b72150e4562bd89c5490941ece78782b1374b90d9f7f60fcfa37f5f7",
+    "cues": [
+      0,
+      4.939,
+      10.088
+    ],
+    "duration": 16.217
+  },
+  "algebra-06": {
+    "digest": "27d74a2e6fb2be228a96721de5c6e1e955b1612722531bbed048f037ec88d6a6",
+    "cues": [
+      0,
+      5.139,
+      11.434
+    ],
+    "duration": 17.842
+  },
+  "algebra-07": {
+    "digest": "2a2663318bff79a4b1800e392352f1c5f939acb3fd0656b6f48f31ad9324c275",
+    "cues": [
+      0,
+      6.474,
+      11.228
+    ],
+    "duration": 18.402
+  },
+  "algebra-08": {
+    "digest": "8e208054e5add143f7b49da42974d9e3456b751681b9ec5d7d051d742ed3449b",
+    "cues": [
+      0,
+      6.3,
+      13.71
+    ],
+    "duration": 21.023
+  },
+  "algebra-09": {
+    "digest": "e8540ae3929add353a390f74cec2790c330ca233dcbd4f007b2a7f6d3ef9ff10",
+    "cues": [
+      0,
+      4.373,
+      10.819
+    ],
+    "duration": 17.427
+  },
+  "algebra-10": {
+    "digest": "b9673a68c961d5581378696b126c96e97a1d9ac94d1576cb6982fc40e726fe97",
+    "cues": [
+      0,
+      4.779,
+      10.694
+    ],
+    "duration": 19.226
+  },
+  "algebra-11": {
+    "digest": "fb8e2d6fd96127031f8ff409239d4786f71e16bc44307cdffc7a1f6f4bc3a7ef",
+    "cues": [
+      0,
+      6.068,
+      13.698
+    ],
+    "duration": 24.75
+  },
+  "algebra-12": {
+    "digest": "2997c4dff71997052b2c68b0a63aedd5494db4c076419c04cc4e23d8e3fe45db",
+    "cues": [
+      0,
+      4.918,
+      10.044
+    ],
+    "duration": 17.612
+  }
+}
