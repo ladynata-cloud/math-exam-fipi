@@ -80,6 +80,7 @@ function page(href, now = cutoff - 3600000) {
   };
   vm.runInNewContext(partner ? partnerJs : lessonJs, ctx, {filename: location.pathname, timeout: 1000});
   return {nodes, ctx, cards, intake, choose, times, location,
+    navigate(hash) { location.hash = hash; events.hashchange?.(); },
     expire() { now = cutoff; events.visibilitychange(); events.pageshow(); },
     runTimer() {
       assert.equal(timers.length, 1);
@@ -158,6 +159,17 @@ async function run() {
     s.grade.change('10 класс');
     s.topic.change(s.topic.options[1].value);
     s.time.change('Указанные дни и время подходят');
+    const alternate = track === 'a' ? 'b' : 'a';
+    f.navigate('#' + alternate);
+    assert.equal(s.course.value, alternate);
+    assert.ok(drafts(s, false, true).includes(track === 'a' ? '16:15' : '15:00'));
+    assert.equal(s.topic.selectedIndex, 0);
+    f.navigate('#reply');
+    assert.equal(s.course.value, alternate);
+    f.navigate('#' + track);
+    assert.equal(s.course.value, track);
+    assert.ok(drafts(s, false, true).includes(slot));
+    s.topic.change(s.topic.options[1].value);
     const before = drafts(s, false, true);
     assert.match(before, /10 класс.*Тема.*Указанные дни и время подходят/);
     await s.copy.click();
@@ -177,6 +189,9 @@ async function run() {
     await s.copy.click();
     assert.equal(f.ctx.copied, drafts(s, false, false));
     assert.ok(page(f.location.href).nodes.referral.hidden);
+    f.navigate('');
+    assert.equal(s.course.value, 'help');
+    drafts(s, false, false);
     f.expire(); closed(f);
   }
   n.choice.change('both');
