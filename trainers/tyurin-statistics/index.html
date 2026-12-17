@@ -1,24 +1,50 @@
-
-<link rel="canonical" href="https://mathexam.space/trainers/tyurin-statistics/">
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://mathexam.space/trainers/tyurin-statistics/">
 <title>Вероятность и статистика по Тюрину · 7–11 классы | MathExam</title>
-<meta name="description" content="33 практикума по статистике и вероятности: от таблиц и диаграмм до регрессии. Измени данные, разбери пример и проверь себя на новых задачах.">
+<meta name="description" content="96 практикумов по двум пособиям Тюрина для 7–11 классов. Измени данные, разбери пример и проверь себя на новых задачах.">
 <link rel="stylesheet" href="../../school/style.css"><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="condition-lab.css">
+<link rel="stylesheet" href="guide.css">
 <script defer src="../board-bridge.js"></script><script defer src="content.js"></script><script defer src="lower-data.js"></script>
-<script defer src="lower-probability.js"></script><script defer src="upper.js"></script><script defer src="app.js"></script>
+<script defer src="lower-probability.js"></script><script defer src="upper.js"></script><script defer src="reading-data.js"></script>
+<script defer src="events.js"></script>
+<script defer src="counting.js"></script>
+<script defer src="random-variables.js"></script>
+<script defer src="probability.js"></script>
+<script defer src="distributions.js"></script>
+<script defer src="guide.js"></script>
+<script defer src="app.js"></script>
 <script defer src="condition-data.js"></script><script defer src="condition-lab.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
-<body><header class="top"><a href="../../" class="brand"><span aria-hidden="true">∑</span> MathExam</a><a id="back" href="../../school/index.html#books">К учебникам</a></header>
-<main><p id="edition" class="eyebrow section"></p><h1 id="title">Вероятность и статистика по Тюрину</h1>
-<label for="lesson">Тема занятия</label><select id="lesson"></select><p id="aim" class="lead"></p>
-<div class="row"><a class="button quiet" id="board" href="../trainer-board.html">Открыть на доске</a><a id="related" href="../../school/index.html#courses">Смежная тренировка</a><a id="source" href="https://ptlab.mccme.ru/">Пункт в пособии</a></div>
-<p id="condition-entry" hidden><a href="?lab=condition#lesson/114-10">Практикум «Меняет ли условие вероятность?»</a></p>
+<body class="tyurin"><header class="top"><a href="/" target="_self" data-mathexam-home-link class="brand"><span aria-hidden="true">∑</span> MathExam</a><a id="back" href="../../school/index.html#books">К учебникам</a></header>
+<main>
+<div id="guide" hidden>
+  <nav class="volumes" aria-label="Пособие Тюрина">
+    <a id="volume-113" href="#lesson/113-1">7–9 классы</a>
+    <a id="volume-114" href="#lesson/114-1">10–11 классы</a>
+    <span id="completed"></span>
+  </nav>
+  <details id="finder">
+    <summary>Найти пункт в пособии</summary>
+    <label for="find">Тема, номер пункта или страница</label>
+    <input type="search" id="find" placeholder="Например, среднее, 7 или с. 27" maxlength="80" autocomplete="off" class="ym-disable-keys ym-hide-content">
+    <p role="status" id="hits"></p>
+    <nav id="matches" aria-label="Результаты поиска"></nav>
+  </details>
+</div>
+<p id="edition" class="eyebrow section"></p><h1 id="title" tabindex="-1">Вероятность и статистика по Тюрину</h1>
+<div id="select-topic"><label for="lesson">Тема занятия</label><select id="lesson"></select></div><p id="aim" class="lead"></p>
+<div class="row" id="resources"><a class="button quiet" id="board" href="../trainer-board.html">Открыть на доске</a><button id="start-now" type="button" hidden>Сразу к задаче</button></div>
 <details id="condition-lab" hidden>
   <summary>Меняет ли условие вероятность? Опыт с карточками</summary>
   <div id="condition-work"></div>
 </details>
-<p role="status" id="storage"></p><div id="work"></div><noscript>Включи JavaScript, чтобы менять данные модели и проверять ответы.</noscript></main></body></html>
+<p role="status" id="storage"></p><div id="work"></div><nav id="nearby" aria-label="Переходы по пособию" hidden>
+  <a id="prev-point"></a><a id="contents">Оглавление</a><a id="next-point"></a>
+</nav>
+<div class="row" id="other"><a id="related" href="../../school/index.html#courses">Смежная тренировка</a><a id="source" href="https://ptlab.mccme.ru/">Пункт в пособии</a></div>
+<p id="condition-entry" hidden><a href="?lab=condition#lesson/114-10">Практикум «Меняет ли условие вероятность?»</a></p>
+<noscript>Включи JavaScript, чтобы менять данные модели и проверять ответы.</noscript></main></body></html>

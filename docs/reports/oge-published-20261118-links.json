@@ -1,0 +1,1301 @@
+{
+  "schemaVersion": 1,
+  "book": "Курс молодого ОГЭшника",
+  "edition": "18.11.2026",
+  "auditDate": "06.12.2026",
+  "pdfSha256": "c86dbf41bd4f25ae54e8f7747ba38f9ce3f6f37b10aead7ec732ebc0a7d1c0ab",
+  "stats": {
+    "pages": 75,
+    "uniqueLinks": 76,
+    "internal": 75,
+    "aliases": 65,
+    "qr": 34,
+    "annotations": 89
+  },
+  "verification": "Extracted actual PDF annotations and embedded QR images; repository tree and source inspection, not all live browser paths. Fixed aliases remain immutable under ADR 0012. Recommended paths are topic-matched current sources, not independently proven superior on every pupil scenario.",
+  "rows": [
+    {
+      "id": "01",
+      "pages": [
+        2,
+        4
+      ],
+      "title": "Сайт MathExam",
+      "group": "Старт",
+      "printed": "https://mathexam.space/b/oge26-2/01/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/",
+      "recommended": "https://mathexam.space/oge/",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "02",
+      "pages": [
+        49
+      ],
+      "title": "Внешний угол треугольника · №15",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/02/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/oge/geometry/task-15-external-angle.html",
+      "recommended": "https://mathexam.space/oge/geometry/task-15-external-angle.html",
+      "qrPages": [
+        49
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        49
+      ]
+    },
+    {
+      "id": "03",
+      "pages": [
+        12
+      ],
+      "title": "Смешанная практика процентов",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/03/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/percent-table-trainer.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/percent-table-trainer.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        12
+      ]
+    },
+    {
+      "id": "04",
+      "pages": [
+        25
+      ],
+      "title": "Квартиры · №1–5",
+      "group": "Практические сюжеты",
+      "printed": "https://mathexam.space/b/oge26-2/04/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-apartments.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-apartments.html",
+      "qrPages": [
+        25
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        25
+      ]
+    },
+    {
+      "id": "05",
+      "pages": [
+        13,
+        14
+      ],
+      "title": "Входная диагностика · №1–5",
+      "group": "Старт",
+      "printed": "https://mathexam.space/b/oge26-2/05/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html",
+      "qrPages": [
+        14
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        13,
+        14
+      ]
+    },
+    {
+      "id": "06",
+      "pages": [
+        23
+      ],
+      "title": "Участки · №1–5",
+      "group": "Практические сюжеты",
+      "printed": "https://mathexam.space/b/oge26-2/06/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-land-plots.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-land-plots.html",
+      "qrPages": [
+        23
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        23
+      ]
+    },
+    {
+      "id": "07",
+      "pages": [
+        14
+      ],
+      "title": "Карта сюжетов №1–5",
+      "group": "Старт",
+      "printed": "https://mathexam.space/b/oge26-2/07/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-map.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-map.html",
+      "qrPages": [
+        14
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        14
+      ]
+    },
+    {
+      "id": "08",
+      "pages": [
+        28
+      ],
+      "title": "Листы бумаги · №1–5",
+      "group": "Практические сюжеты",
+      "printed": "https://mathexam.space/b/oge26-2/08/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html",
+      "qrPages": [
+        28
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        28
+      ]
+    },
+    {
+      "id": "09",
+      "pages": [
+        17
+      ],
+      "title": "Дороги по клеткам · №1–5",
+      "group": "Практические сюжеты",
+      "printed": "https://mathexam.space/b/oge26-2/09/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html",
+      "qrPages": [
+        17
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        17
+      ]
+    },
+    {
+      "id": "10",
+      "pages": [
+        19
+      ],
+      "title": "Дороги без клеток · №1–5",
+      "group": "Практические сюжеты",
+      "printed": "https://mathexam.space/b/oge26-2/10/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html",
+      "qrPages": [
+        19
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        19
+      ]
+    },
+    {
+      "id": "11",
+      "pages": [
+        22
+      ],
+      "title": "Печь для бани · №1–5",
+      "group": "Практические сюжеты",
+      "printed": "https://mathexam.space/b/oge26-2/11/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-stoves.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-stoves.html",
+      "qrPages": [
+        22
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        22
+      ]
+    },
+    {
+      "id": "12",
+      "pages": [
+        26
+      ],
+      "title": "Тарифы · №1–5",
+      "group": "Практические сюжеты",
+      "printed": "https://mathexam.space/b/oge26-2/12/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-tariffs.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-tariffs.html",
+      "qrPages": [
+        26
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        26
+      ]
+    },
+    {
+      "id": "13",
+      "pages": [
+        20
+      ],
+      "title": "Шины · №1–5",
+      "group": "Практические сюжеты",
+      "printed": "https://mathexam.space/b/oge26-2/13/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-tires.html",
+      "recommended": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-tires.html",
+      "qrPages": [
+        20
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        20
+      ]
+    },
+    {
+      "id": "14",
+      "pages": [
+        9
+      ],
+      "title": "Карта математического ликбеза",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/14/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/",
+      "recommended": "https://mathexam.space/trainers/oge-basics/",
+      "qrPages": [
+        9
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        9
+      ]
+    },
+    {
+      "id": "15",
+      "pages": [
+        9
+      ],
+      "title": "Сложение и вычитание десятичных дробей",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/15/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/decimal-add-subtract.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/decimal-add-subtract.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        9
+      ]
+    },
+    {
+      "id": "16",
+      "pages": [
+        11
+      ],
+      "title": "Общий знаменатель и действия с дробями",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/16/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/fraction-common-denominator.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/fraction-common-denominator.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        11
+      ]
+    },
+    {
+      "id": "17",
+      "pages": [
+        11,
+        13
+      ],
+      "title": "Смысл дроби, равные дроби и сокращение",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/17/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/fraction-meaning.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/fraction-meaning.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        11,
+        13
+      ]
+    },
+    {
+      "id": "18",
+      "pages": [
+        10
+      ],
+      "title": "Умножение и деление: одна семья действий",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/18/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "19",
+      "pages": [
+        10,
+        13
+      ],
+      "title": "Карта умножения и деления",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/19/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/",
+      "qrPages": [
+        10
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10,
+        13
+      ]
+    },
+    {
+      "id": "20",
+      "pages": [
+        10
+      ],
+      "title": "Умножение на однозначное число",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/20/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "21",
+      "pages": [
+        10
+      ],
+      "title": "Умножение на двузначное число",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/21/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "22",
+      "pages": [
+        10
+      ],
+      "title": "Десятичная дробь ÷ натуральное",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/22/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/decimal-division-natural.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/decimal-division-natural.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "23",
+      "pages": [
+        10
+      ],
+      "title": "Сдвиг запятой при делении",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/23/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "24",
+      "pages": [
+        10
+      ],
+      "title": "Дописывание нулей",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/24/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/division-append-zeros.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/division-append-zeros.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "25",
+      "pages": [
+        10
+      ],
+      "title": "Деление с остатком",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/25/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/division-with-remainder.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/division-with-remainder.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "26",
+      "pages": [
+        10
+      ],
+      "title": "Деление уголком от простого к десятичным дробям",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/26/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "27",
+      "pages": [
+        10
+      ],
+      "title": "Итоговая проверка деления",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/27/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "28",
+      "pages": [
+        10
+      ],
+      "title": "Однозначный делитель",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/28/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/long-division-one-digit.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/long-division-one-digit.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "29",
+      "pages": [
+        10
+      ],
+      "title": "Подбор цифры частного",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/29/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "30",
+      "pages": [
+        10
+      ],
+      "title": "Двузначный делитель",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/30/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/long-division-two-digit.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/long-division-two-digit.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "31",
+      "pages": [
+        10
+      ],
+      "title": "Уголок с остатком",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/31/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/long-division-with-remainder.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/long-division-with-remainder.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "32",
+      "pages": [
+        10
+      ],
+      "title": "Ноль в частном",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/32/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "33",
+      "pages": [
+        10
+      ],
+      "title": "Лестница умножения",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/33/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/multiplication-ladder.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/multiplication-ladder.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "34",
+      "pages": [
+        10
+      ],
+      "title": "Смысл умножения",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/34/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/multiplication-meaning.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/multiplication-meaning.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "35",
+      "pages": [
+        10
+      ],
+      "title": "Смешанная таблица умножения",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/35/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/multiplication-mixed.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/multiplication-mixed.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "36",
+      "pages": [
+        10
+      ],
+      "title": "Таблица Пифагора",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/36/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "37",
+      "pages": [
+        10
+      ],
+      "title": "Приёмы умножения",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/37/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/multiplication-tricks.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/multiplication-tricks.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "38",
+      "pages": [
+        10
+      ],
+      "title": "Табличное деление",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/38/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/multiplication-division/tabular-division.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/tabular-division.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        10
+      ]
+    },
+    {
+      "id": "39",
+      "pages": [
+        11
+      ],
+      "title": "Сложение и вычитание отрицательных чисел",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/39/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/negative-add-subtract.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/negative-add-subtract.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        11
+      ]
+    },
+    {
+      "id": "40",
+      "pages": [
+        11,
+        13,
+        31
+      ],
+      "title": "Числовая прямая, сравнение и модуль · №7",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/40/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/negative-number-line.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/negative-number-line.html",
+      "qrPages": [
+        31
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        11,
+        13,
+        31
+      ]
+    },
+    {
+      "id": "41",
+      "pages": [
+        9,
+        13
+      ],
+      "title": "Порядок действий",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/41/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/order-of-operations.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/order-of-operations.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        9,
+        13
+      ]
+    },
+    {
+      "id": "42",
+      "pages": [
+        12
+      ],
+      "title": "Карта процентов и пропорций",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/42/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/percentages/",
+      "recommended": "https://mathexam.space/trainers/oge-basics/percentages/",
+      "qrPages": [
+        12
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        12
+      ]
+    },
+    {
+      "id": "43",
+      "pages": [
+        12
+      ],
+      "title": "Увеличение и уменьшение в процентах",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/43/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/percentages/percent-change.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/percentages/percent-change.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        12
+      ]
+    },
+    {
+      "id": "44",
+      "pages": [
+        12,
+        13
+      ],
+      "title": "Что спрашивают в задаче на проценты",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/44/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/percentages/percent-choose-question.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/percentages/percent-choose-question.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        12,
+        13
+      ]
+    },
+    {
+      "id": "45",
+      "pages": [
+        12
+      ],
+      "title": "Итоговая проверка процентов",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/45/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/percentages/percent-final-checkpoint.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/percentages/percent-final-checkpoint.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        12
+      ]
+    },
+    {
+      "id": "46",
+      "pages": [
+        12
+      ],
+      "title": "Смысл процентов",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/46/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/percentages/percent-meaning.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/percentages/percent-meaning.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        12
+      ]
+    },
+    {
+      "id": "47",
+      "pages": [
+        12
+      ],
+      "title": "Процент от числа, число по проценту, сколько процентов",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/47/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/percentages/percent-of-number-and-whole.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/percentages/percent-of-number-and-whole.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        12
+      ]
+    },
+    {
+      "id": "48",
+      "pages": [
+        12
+      ],
+      "title": "Пропорция",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/48/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/percentages/proportion.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/percentages/proportion.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        12
+      ]
+    },
+    {
+      "id": "49",
+      "pages": [
+        11,
+        13
+      ],
+      "title": "Округление и целые упаковки",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/49/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/rounding.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/rounding.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        11,
+        13
+      ]
+    },
+    {
+      "id": "50",
+      "pages": [
+        11
+      ],
+      "title": "Квадратные единицы",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/50/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/units-area.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/units-area.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        11
+      ]
+    },
+    {
+      "id": "51",
+      "pages": [
+        11
+      ],
+      "title": "Единицы длины и времени",
+      "group": "Основы",
+      "printed": "https://mathexam.space/b/oge26-2/51/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-basics/units-length-time.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/units-length-time.html",
+      "qrPages": [],
+      "kind": "fixed-alias",
+      "linkPages": [
+        11
+      ]
+    },
+    {
+      "id": "52",
+      "pages": [
+        5,
+        75
+      ],
+      "title": "Карта всех заданий ОГЭ",
+      "group": "Старт",
+      "printed": "https://mathexam.space/b/oge26-2/52/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-course/",
+      "recommended": "https://mathexam.space/trainers/oge-course/",
+      "qrPages": [
+        75
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        75
+      ]
+    },
+    {
+      "id": "53",
+      "pages": [
+        36
+      ],
+      "title": "Вероятность · №10",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/53/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task10-probability.html",
+      "recommended": "https://mathexam.space/trainers/oge-task10-probability.html",
+      "qrPages": [
+        36
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        36
+      ]
+    },
+    {
+      "id": "55",
+      "pages": [
+        39
+      ],
+      "title": "Расчёты по формулам · №12",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/55/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task12-formulas-trainer.html",
+      "recommended": "https://mathexam.space/trainers/oge-task12-formulas-trainer.html",
+      "qrPages": [
+        39
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        39
+      ]
+    },
+    {
+      "id": "56",
+      "pages": [
+        44
+      ],
+      "title": "Неравенства · №13",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/56/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task13-inequalities.html",
+      "recommended": "https://mathexam.space/trainers/oge13-inequalities-series.html",
+      "qrPages": [
+        44
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        44
+      ]
+    },
+    {
+      "id": "57",
+      "pages": [
+        48
+      ],
+      "title": "Прогрессии · №14",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/57/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task14-progressions.html",
+      "recommended": "https://mathexam.space/trainers/oge-task14-progressions.html",
+      "qrPages": [
+        48
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        48
+      ]
+    },
+    {
+      "id": "59",
+      "pages": [
+        52
+      ],
+      "title": "Четырёхугольники · №17",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/59/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task17-quadrilaterals.html",
+      "recommended": "https://mathexam.space/trainers/oge-task17-quadrilaterals.html",
+      "qrPages": [
+        52
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        52
+      ]
+    },
+    {
+      "id": "60",
+      "pages": [
+        54
+      ],
+      "title": "Фигуры на клетчатой бумаге · №18",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/60/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task18-grid.html",
+      "recommended": "https://mathexam.space/trainers/oge-task18-grid.html",
+      "qrPages": [
+        54
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        54
+      ]
+    },
+    {
+      "id": "61",
+      "pages": [
+        57
+      ],
+      "title": "Уравнения · №20",
+      "group": "Вторая часть",
+      "printed": "https://mathexam.space/b/oge26-2/61/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task20-equations.html",
+      "recommended": "https://mathexam.space/trainers/oge-task20-equations.html",
+      "qrPages": [
+        57
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        57
+      ]
+    },
+    {
+      "id": "62",
+      "pages": [
+        59
+      ],
+      "title": "Текстовые задачи · №21",
+      "group": "Вторая часть",
+      "printed": "https://mathexam.space/b/oge26-2/62/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task21-word-problems.html",
+      "recommended": "https://mathexam.space/trainers/oge-task21-word-problems.html",
+      "qrPages": [
+        59
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        59
+      ]
+    },
+    {
+      "id": "63",
+      "pages": [
+        60
+      ],
+      "title": "Графики функций · №22",
+      "group": "Вторая часть",
+      "printed": "https://mathexam.space/b/oge26-2/63/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task22-functions-graphs.html",
+      "recommended": "https://mathexam.space/trainers/oge-task22-functions-graphs.html",
+      "qrPages": [
+        60
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        60
+      ]
+    },
+    {
+      "id": "64",
+      "pages": [
+        62
+      ],
+      "title": "Геометрические вычисления · №23",
+      "group": "Вторая часть",
+      "printed": "https://mathexam.space/b/oge26-2/64/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task23-geometry-calculations.html",
+      "recommended": "https://mathexam.space/trainers/oge-task23-geometry-calculations.html",
+      "qrPages": [
+        62
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        62
+      ]
+    },
+    {
+      "id": "67",
+      "pages": [
+        30
+      ],
+      "title": "Дроби и вычисления · №6",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/67/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task6-fractions.html",
+      "recommended": "https://mathexam.space/trainers/oge-task6-fractions.html",
+      "qrPages": [
+        30
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        30
+      ]
+    },
+    {
+      "id": "69",
+      "pages": [
+        33
+      ],
+      "title": "Степени и корни · №8",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/69/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/oge-task8-powers-roots.html",
+      "recommended": "https://mathexam.space/trainers/oge-task8-powers-roots.html",
+      "qrPages": [
+        33
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        33
+      ]
+    },
+    {
+      "id": "71",
+      "pages": [
+        55
+      ],
+      "title": "Геометрические утверждения · №19",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/b/oge26-2/71/",
+      "expectedFrozen": "https://mathexam.space/book/oge/2026-10-31/v2/trainers/task19-trainer.html",
+      "recommended": "https://mathexam.space/trainers/task19-trainer.html",
+      "qrPages": [
+        55
+      ],
+      "kind": "fixed-alias",
+      "linkPages": [
+        55
+      ]
+    },
+    {
+      "pages": [
+        65
+      ],
+      "title": "Касательная и радиус · №25",
+      "group": "Вторая часть",
+      "printed": "https://mathexam.space/geometry-course/atlas/chords-tangent.html",
+      "recommended": "https://mathexam.space/geometry-course/atlas/chords-tangent.html",
+      "qrPages": [
+        65
+      ],
+      "kind": "direct",
+      "linkPages": [
+        65
+      ]
+    },
+    {
+      "pages": [
+        51
+      ],
+      "title": "Вписанный угол · №16",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/geometry-course/atlas/inscribed.html",
+      "recommended": "https://mathexam.space/geometry-course/atlas/inscribed.html",
+      "qrPages": [
+        51
+      ],
+      "kind": "direct",
+      "linkPages": [
+        51
+      ]
+    },
+    {
+      "pages": [
+        63
+      ],
+      "title": "Доказательство первого признака равенства треугольников · №24",
+      "group": "Вторая часть",
+      "printed": "https://mathexam.space/geometry-course/trainers/ch2-p1-t3-proof-sas.html",
+      "recommended": "https://mathexam.space/geometry-course/trainers/ch2-p1-t3-proof-sas.html",
+      "qrPages": [
+        63
+      ],
+      "kind": "direct",
+      "linkPages": [
+        63
+      ]
+    },
+    {
+      "pages": [
+        5
+      ],
+      "title": "Резервный вход: все задания ОГЭ",
+      "group": "Старт",
+      "printed": "https://mathexam.space/oge/",
+      "recommended": "https://mathexam.space/oge/",
+      "qrPages": [],
+      "kind": "direct",
+      "linkPages": [
+        5
+      ]
+    },
+    {
+      "pages": [
+        11,
+        13
+      ],
+      "title": "Прикидка и точная проверка цифры частного",
+      "group": "Основы",
+      "printed": "https://mathexam.space/trainers/oge-basics/multiplication-division/quotient-estimate.html",
+      "recommended": "https://mathexam.space/trainers/oge-basics/multiplication-division/quotient-estimate.html",
+      "qrPages": [],
+      "kind": "direct",
+      "linkPages": [
+        11,
+        13
+      ]
+    },
+    {
+      "pages": [
+        38
+      ],
+      "title": "Графики функций · №11",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/trainers/oge-task11-graphs-trainer.html",
+      "recommended": "https://mathexam.space/trainers/oge-task11-graphs-trainer.html",
+      "qrPages": [
+        38
+      ],
+      "kind": "direct",
+      "linkPages": [
+        38
+      ]
+    },
+    {
+      "pages": [
+        34
+      ],
+      "title": "Уравнения · №9",
+      "group": "Первая часть",
+      "printed": "https://mathexam.space/trainers/oge-task9-equations.html",
+      "recommended": "https://mathexam.space/trainers/oge-task9-equations.html",
+      "qrPages": [
+        34
+      ],
+      "kind": "direct",
+      "linkPages": [
+        34
+      ]
+    },
+    {
+      "pages": [
+        13
+      ],
+      "title": "Округление до десятков и сотен",
+      "group": "Основы",
+      "printed": "https://mathexam.space/trainers/rounding-stepwise.html",
+      "recommended": "https://mathexam.space/trainers/rounding-stepwise.html",
+      "qrPages": [],
+      "kind": "direct",
+      "linkPages": [
+        13
+      ]
+    },
+    {
+      "pages": [
+        11
+      ],
+      "title": "Округлять до десятков",
+      "group": "Основы",
+      "printed": "https://mathexam.space/trainers/rounding-stepwise.html?place=1",
+      "recommended": "https://mathexam.space/trainers/rounding-stepwise.html?place=1",
+      "qrPages": [],
+      "kind": "direct",
+      "linkPages": [
+        11
+      ]
+    },
+    {
+      "pages": [
+        11
+      ],
+      "title": "Округлять до сотен",
+      "group": "Основы",
+      "printed": "https://mathexam.space/trainers/rounding-stepwise.html?place=2",
+      "recommended": "https://mathexam.space/trainers/rounding-stepwise.html?place=2",
+      "qrPages": [],
+      "kind": "direct",
+      "linkPages": [
+        11
+      ]
+    },
+    {
+      "pages": [
+        6
+      ],
+      "title": "Демоверсии, спецификации и кодификаторы ФИПИ",
+      "group": "Старт",
+      "printed": "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory",
+      "recommended": "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory",
+      "qrPages": [],
+      "kind": "external",
+      "linkPages": [
+        6
+      ]
+    }
+  ]
+}

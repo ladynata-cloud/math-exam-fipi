@@ -48,8 +48,8 @@ class Advanced8Release(unittest.TestCase):
             target = course / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(COURSE / name, target)
-            if name in ('index.html', 'assets/engine.js'):
-                # Recreate the page and engine bytes inspected by the original reviewer.
+            if name in ('index.html', 'assets/engine.js', 'assets/style.css'):
+                # Recreate the presentation bytes inspected by the original reviewer.
                 from layout_amendment import advanced8_binding_bytes
                 target.write_bytes(advanced8_binding_bytes(COURSE / name))
         for name in IMPLEMENTATION + (MATH_EVIDENCE, NUMERIC_EVIDENCE):
@@ -149,7 +149,7 @@ class Advanced8Release(unittest.TestCase):
 
     def test_authored_edit_and_runtime_edit_invalidate_only_the_new_receipt(self):
         root, course, receipt = self.fixture()
-        for name in (SOURCE_FILE, 'index.html', 'assets/planar-viewer.js', 'assets/engine.js'):
+        for name in (SOURCE_FILE, 'index.html', 'assets/planar-viewer.js', 'assets/engine.js', 'assets/style.css'):
             with self.subTest(file=name):
                 target = course / name
                 raw = target.read_bytes()

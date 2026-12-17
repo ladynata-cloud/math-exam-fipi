@@ -271,6 +271,7 @@ function fpow(f,e){e=Number(e);return e>=0?Fr(ipow(f.n,e),ipow(f.d,e)):Fr(ipow(f
 function isqrtB(x){if(x<0n)return null;if(x<2n)return x;let r=BigInt(Math.floor(Math.sqrt(Number(x))));while(r*r>x)r--;while((r+1n)*(r+1n)<=x)r++;return r*r===x?r:null}
 function fsqrt(f){const a=isqrtB(f.n),b=isqrtB(f.d);return(a===null||b===null)?null:Fr(a,b)}
 function fmtFr(f){ // человеческая запись: целое, десятичная с запятой или a/b
+  if(f.d===0n)return "не определено";
   if(fint(f))return f.n.toString();
   let d=f.d,two=0,five=0;
   while(d%2n===0n){d/=2n;two++} while(d%5n===0n){d/=5n;five++}
@@ -280,16 +281,26 @@ function fmtFr(f){ // человеческая запись: целое, дес�
     return (f.n<0n?"−":"")+s;}
   return f.n+"/"+f.d;
 }
-function parseAns(s){
+function parseAns(s, explainZero=false){
   if(s==null)return null;
-  s=String(s).trim().replace(/\s+/g,"").replace(",",".").replace("−","-");
-  if(!s)return null;
-  let m=s.match(/^(-?\d+)\/(\d+)$/); if(m)return Fr(m[1],m[2]);
+  if(String(s).length>60)return null;
+  s=String(s).trim().replace(/\s*\/\s*/g,"/").replace(",",".").replace("−","-").replace(/^\+(?=\d)/,"");
+  if(!s||s.length>30)return null;
+  let m=s.match(/^(-?\d+)\/(\d+)$/);
+  // Only the two reference models need to distinguish a zero denominator.
+  if(m)return BigInt(m[2])===0n&&!explainZero?null:Fr(m[1],m[2]);
   m=s.match(/^(-?)(\d+)\.(\d+)$/);
   if(m){const sign=m[1]==="-"?-1n:1n;const den=ipow(10n,m[3].length);
     return Fr(sign*(BigInt(m[2])*den+BigInt(m[3])),den);}
   m=s.match(/^-?\d+$/); if(m)return Fr(s);
   return null;
+}
+function numberError8(value){
+  const text=value.trim();
+  if(/\/\s*0+$/.test(text))return "Знаменатель не может быть нулём. Исправь число под дробной чертой.";
+  if(/\d\s+\d/.test(text))return "Между цифрами стоит пробел. Запиши одно число. Смешанную дробь переведи в неправильную.";
+  if(text.length>30)return "Запись слишком длинная. Сократи дробь или запиши число короче.";
+  return "Впиши целое число, десятичную дробь (0,5) или обыкновенную (1/4).";
 }
 /* ================= отрисовка математики ================= */
 const M=h=>`<span class="m">${h}</span>`;
@@ -890,7 +901,8 @@ function mountSteps(box, steps, opts={}){
     div.querySelector(".ck").onclick=()=>{
       const vals=ins.map(inp=>parseAns(inp.value));
       if(vals.some(v=>!v)){ // не промах: число не прочитано
-        fb.textContent="Впиши число в каждое поле: целое, десятичную дробь (0,5) или обыкновенную (1/4).";fb.className="fb no";return;}
+        const invalid=ins[vals.findIndex(v=>!v)];
+        fb.textContent=numberError8(invalid.value);invalid.focus();fb.className="fb no";return;}
       let allOk=true, trap="";
       vals.forEach((v,i)=>{
         const ok=feq(v,s.ins[i].val);
@@ -1002,7 +1014,7 @@ window.sqCell=function(n){
 };
 window.sqSearch=function(){
   const fb=document.getElementById("sqFb");
-  const x=parseAns(document.getElementById("sqFind").value);
+  const x=parseAns(document.getElementById("sqFind").value,true);
   document.querySelectorAll("table.sq td.hl").forEach(td=>td.classList.remove("hl"));
   if(!x){fb.textContent="введи целое неотрицательное число";fb.className="fb no";return;}
   if(x.d===0n){fb.textContent="На ноль делить нельзя: такая запись не задаёт число.";fb.className="fb no";return;}
@@ -1173,7 +1185,7 @@ window.halfGo=function(){
 /* --- объединялка корней --- */
 window.uniGo=function(){
   const o=document.getElementById("unOut");
-  const a=parseAns(document.getElementById("unA").value),b=parseAns(document.getElementById("unB").value);
+  const a=parseAns(document.getElementById("unA").value,true),b=parseAns(document.getElementById("unB").value,true);
   if(!a||!b){o.textContent="Введи два числа. В этой модели можно использовать целые числа от 0 до 10000.";return;}
   if(a.d===0n||b.d===0n){o.textContent="На ноль делить нельзя: такая запись не задаёт число.";return;}
   if(a.n<0n||b.n<0n){o.textContent="Объединять нельзя: корень из отрицательного числа не определён в действительных числах. Даже если произведение положительно, сначала должны существовать оба корня.";return;}
@@ -1470,7 +1482,7 @@ function marCard(t){
   div.querySelector(".ck").onclick=()=>{
     if(inp.readOnly)return;
     const v=parseAns(inp.value);
-    if(!v){ fb.textContent="Впиши число: целое, десятичную дробь (0,5) или обыкновенную (1/4).";fb.className="fb no";return; }  // не промах
+    if(!v){ fb.textContent=numberError8(inp.value);inp.focus();fb.className="fb no";return; }  // не промах
     if(feq(v,ansFr)){inp.classList.remove("no");inp.classList.add("ok");
       fb.textContent="верно ✓";fb.className="fb ok";inp.readOnly=true;div.querySelector(".ck").disabled=true;markDone();}
     else{inp.classList.remove("ok");inp.classList.add("no");
@@ -1644,7 +1656,7 @@ function runQuiz8(){
     const answer=()=>{
       if(answered)return;   // двойное касание — один ответ
       const x=parseAns(inp.value);
-      if(!x){ fb.textContent="Впиши число: целое, десятичную дробь (0,5) или обыкновенную (1/4).";fb.className="fb no";return; }  // не попытка
+      if(!x){ fb.textContent=numberError8(inp.value);inp.focus();fb.className="fb no";return; }  // не попытка
       answered=true;
       const ans=quizAns(t), ok=feq(x,ans), tr=ok?null:finalTraps(t).find(o=>feq(o.v,x));
       res.push({t,x,ok,diag:tr?tr.m:""});

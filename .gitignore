@@ -1,4 +1,11 @@
 *.pdf
+!/trainers/lesson-practice/orchard/practice-a.pdf
+!/trainers/lesson-practice/orchard/practice-b.pdf
+!/trainers/college-exam/homework.pdf
+!/trainers/college-exam/practice.pdf
+!/trainers/college-exam/teacher-answers.pdf
+!/ege-baza/inequality-match/homework/domashnyaya-rabota-ege18.pdf
+!/ege-baza/inequality-match/homework/shpargalki-ege18.pdf
 !/topics/sechenie-kuba/worksheet.pdf
 !/topics/sechenie-kuba/teacher.pdf
 !/trainers/college-stereometry/lessons/Stereometriya_*.pdf

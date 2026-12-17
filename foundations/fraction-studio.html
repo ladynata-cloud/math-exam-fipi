@@ -171,6 +171,24 @@
     .ribbon-nudge button { flex:0 0 3rem; min-width:44px; min-height:44px; font-size:1.25rem; }
     #ribbon-next,#ribbon-answer button { margin-top:.25rem; min-height:44px; border-radius:.45rem; color:white; background:#1b6657; }
     #ribbon-result:empty { display:none; }
+    .next-work {border:1px solid #bfd9ce;border-radius:.7rem;padding:1rem;background:#f2f8f3;margin:.9rem 0}
+    .next-work,.studio-return,#ribbon-park,#studio-storage {font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere;color:#19463d}
+    .next-work a,.studio-return a,#ribbon-park a {display:inline-flex;align-items:center;min-height:44px;color:#005948;text-underline-offset:4px}
+    .next-work p,#ribbon-park p {margin:.6rem 0}
+    #ribbon-park h2 {font:700 clamp(1.4rem,5vw,2rem)/1.15 Georgia,serif}
+    #ribbon-park .scene-kicker {font-size:.875rem;font-weight:700;color:#146854}
+    #park-form {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1rem}
+    #park-value {font-size:1.15rem;min-height:44px;border:1px solid #6c887d;background:white;border-radius:.5rem;min-width:0;width:100%;max-width:13rem;padding:.45rem .65rem}
+    #park-form .action-button {margin:0}
+    #studio-storage:not(:empty) {padding:.6rem .8rem;border-left:3px solid #9e4f18;background:#fff4e0;color:#713300;margin:.5rem 0}
+    #park-grid {display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:.8rem}
+    #park-grid span {display:grid;place-items:center;border:1px solid #66847a;background:white;min-height:32px;border-radius:3px}
+    #park-grid span:nth-child(-n+3){background:#006854;color:white}
+    #park-grid span:nth-child(4),#park-grid span:nth-child(5){background:#9e491f;color:white}
+    .studio-return {margin-block:.75rem}
+    .studio-return button {min-height:44px;padding:.45rem .65rem;cursor:pointer}
+    #studio-storage:empty,#park-status:empty {display:none}
+    .studio-return :focus-visible,#ribbon-park :focus-visible,.next-work :focus-visible {outline:3px solid #a64d1d;outline-offset:3px}
   </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -178,7 +196,7 @@
 </head>
 <body>
   <a data-mathexam-home-link href="/" target="_self">← На главную</a>
-  <h1 class="header">Как сложить дроби?</h1>
+  <h1 class="header" id="studio-title">Как сложить дроби?</h1>
 
   <noscript>
     <style>.scene,body>.reset-button {display:none!important}</style>
@@ -217,6 +235,12 @@
         <button type="submit">Проверить длину</button>
       </form>
       <p id="ribbon-result" role="status"></p>
+      <div id="ribbon-extra" class="next-work" hidden>
+        <strong>Теперь попробуй без лент</strong>
+        <p>Сначала сложи две другие дроби. Если понадобится, сможешь вернуться к рисунку после своей попытки.</p>
+        <button class="action-button" type="button" onclick="openTransfer(1)">Решить без рисунка</button>
+        <a href="#ribbon-park">Задача на другой день</a>
+      </div>
     </section>
     </div>
     <div class="instruction" id="choose-grid-note">Хочешь выбрать сетку самостоятельно?</div>
@@ -224,10 +248,11 @@
       <svg role="img" aria-label="Половина и треть от двух одинаковых целых" id="initialCanvas" width="280" height="100" viewBox="0 0 280 100" preserveAspectRatio="xMidYMid meet"></svg>
     </div>
     <button class="action-button" aria-describedby="choose-grid-note" onclick="startProblem()">Начнём</button>
+    <p class="studio-return">Уже занимались с лентами? Через 1–3 дня попробуй без повторения. <a href="#ribbon-park">Задача о парке →</a></p>
   </div>
 
   <div class="scene" tabindex="-1" id="scene-grid" hidden>
-    <div class="instruction" id="grid-instruction">На сколько одинаковых частей разделить каждую полоску, чтобы оба цветных края попали на линии?</div>
+    <div class="instruction" id="grid-instruction">Половина и треть. На сколько одинаковых частей разделить каждую полоску, чтобы оба цветных края попали на линии?</div>
     <div class="controls">
       <button onclick="selectDivisor(2, event)">2</button>
       <button onclick="selectDivisor(3, event)">3</button>
@@ -260,17 +285,19 @@
 
   <div class="scene" tabindex="-1" id="scene-compose" hidden>
     <div id="ribbon-compose"></div>
-    <div class="instruction" id="compose-instruction">Возьми правильное число частей и сложи конец в конец:</div>
-    <div class="canvas-wrapper">
-      <svg role="img" aria-label="Части двух цветов, поставленные конец в конец" id="composeCanvas" width="280" height="100" viewBox="0 0 280 100" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="compose-manual">
+      <div class="instruction" id="compose-instruction">Возьми правильное число частей и сложи конец в конец:</div>
+      <div class="canvas-wrapper">
+        <svg role="img" aria-label="Части двух цветов, поставленные конец в конец" id="composeCanvas" width="280" height="100" viewBox="0 0 280 100" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="controls">
+        <button id="addGreen" onclick="addPart('green')">+ зелёная</button>
+        <button id="addCopper" onclick="addPart('copper')">+ медная</button>
+        <button onclick="undoPart()" id="undoPiece">Убрать последнюю</button>
+      </div>
+      <div class="feedback" role="status" id="feedback-compose"></div>
+      <button class="action-button" id="toTransfer" onclick="openTransfer(1)" hidden>К самостоятельной задаче</button>
     </div>
-    <div class="controls">
-      <button id="addGreen" onclick="addPart('green')">+ зелёная</button>
-      <button id="addCopper" onclick="addPart('copper')">+ медная</button>
-      <button onclick="undoPart()" id="undoPiece">Убрать последнюю</button>
-    </div>
-    <div class="feedback" role="status" id="feedback-compose"></div>
-    <button class="action-button" id="toTransfer" onclick="openTransfer(1)" hidden>К самостоятельной задаче</button>
     <button class="reset-button" type="button" onclick="startProblem()">Изменить сетку</button>
   </div>
 
@@ -279,7 +306,7 @@
     <div class="canvas-wrapper" id="answer-model" hidden>
       <svg role="img" aria-label="Две исходные доли от одинакового целого" id="answerCanvas" width="280" height="120" viewBox="0 0 280 120" preserveAspectRatio="xMidYMid meet"></svg>
     </div>
-    <label for="answerInput">Твой ответ дробью или десятичным числом</label>
+    <label id="transfer-format" for="answerInput">Ответ обыкновенной дробью</label>
     <div class="controls">
       <input type="text" id="answerInput" maxlength="100" autocomplete="off" spellcheck="false" />
       <button onclick="checkAnswer()">Проверить</button>
@@ -287,8 +314,43 @@
     <div class="feedback" role="status" id="feedback-answer"></div>
     <button class="reset-button" id="answerHelp" onclick="showAnswerModel()" hidden>Показать две полосы</button>
     <button class="action-button" id="nextTransfer" onclick="openTransfer(2)" hidden>Следующая задача</button>
+    <div id="transfer-done" class="next-work" hidden>
+      <strong>А если меняется вопрос?</strong>
+      <p>Вернись через 1–3 дня и начни с новой задачи, без повторения. Если хочешь решить сейчас, это ещё одна тренировка.</p>
+      <a href="#ribbon-park">Открыть задачу о парке →</a>
+    </div>
+    <p class="studio-return"><button class="reset-button" type="button" onclick="backToRibbons()">← Вернуться к лентам</button></p>
   </div>
 
+  <section class="scene" id="scene-park" tabindex="-1" aria-labelledby="park-title" hidden>
+    <div id="ribbon-park">
+      <p class="scene-kicker">Новая задача · без готовой шкалы</p>
+      <h2 id="park-title">Уборка в парке</h2>
+      <p>В понедельник привели в порядок 1/6 площади парка. Во вторник — ещё 1/9 площади всего парка. Эти участки не пересекаются.</p>
+      <p><strong>Какую часть парка ещё предстоит привести в порядок?</strong></p>
+      <p>Нарисуй в тетради парк как одно целое. Объясни, что будет обозначать твой знаменатель.</p>
+      <form id="park-form">
+        <label for="park-value">Осталось</label>
+        <input type="text" id="park-value" maxlength="100" autocomplete="off" spellcheck="false">
+        <button class="action-button" type="submit">Проверить остаток</button>
+      </form>
+      <p class="feedback" id="park-status" role="status"></p>
+      <button class="reset-button" type="button" id="park-help" hidden>Подсказка к рисунку</button>
+      <div class="next-work" id="park-hint" hidden>
+        <strong>Как показать оба участка на одном рисунке?</strong>
+        <p>Обе доли относятся к целому парку. Разбей одно целое на столько клеток, чтобы можно было показать и шестую, и девятую часть. Закрась два разных участка. Какие клетки нужно сосчитать для ответа?</p>
+      </div>
+      <div id="park-explain" class="next-work" hidden>
+        <strong>Проверь рисунком</strong>
+        <div id="park-grid" role="img" aria-label="Вся площадь парка — 18 равных клеток. В понедельник убрали 3 клетки, во вторник ещё 2. Осталось 13."></div>
+        <p>Одна шестая — это 3 из 18 клеток, одна девятая — ещё 2. Привели в порядок 5 из 18. Остались 13 из 18.</p>
+        <p>Сумма 1/6 + 1/9 отвечает на вопрос о сделанном. Объясни, почему для остатка понадобилось ещё одно действие.</p>
+        <a href="/trainers/oge-basics/fraction-common-denominator.html?start=strips#practice" target="_top" id="park-more">Ещё примеры на общий знаменатель →</a>
+      </div>
+      <a href="#ribbon-play">← Вернуться к лентам</a>
+    </div>
+  </section>
+  <p id="studio-storage" role="status"></p>
   <button class="reset-button" onclick="restart()">Начать заново</button>
   <p id="courseReturn" hidden><a href="./?lesson=fraction-add#course-5-6">К уроку «Сложение дробей»</a></p>
 
@@ -317,6 +379,7 @@
     };
 
     function showScene(name, moveFocus = true) {
+      el('studio-title').textContent=name==='park'?'Задача о парке':'Как сложить дроби?';
       document.querySelectorAll('.scene').forEach(scene => { scene.hidden = scene.id !== 'scene-' + name; });
       if (moveFocus) el('scene-' + name).focus();
     }
@@ -509,24 +572,136 @@
       drawCompositionBase();
     }
 
-    function openTransfer(index) {
-      state.currentProblem = index;
-      el('answer-instruction').textContent = 'Самостоятельно сложи ' + problems[index].label + '. Какую часть целого получишь?';
-      el('answerInput').value = '';
-      el('answer-model').hidden = el('answerHelp').hidden = el('nextTransfer').hidden = true;
+    // Drafts and help stay within this tab. The mounted exercise and a
+    // previously submitted answer are separate pieces of information.
+    const transferKey='mathExam.foundations.ribbon-tasks.v1';
+    const freshTransfer=()=>({draft:'', first:null, helped:false, submitted:false});
+    let tasks=[freshTransfer(),freshTransfer(),freshTransfer()],activeTask=0;
+    function storageWarning(){
+      el('studio-storage').textContent='Сохранение недоступно. Можно продолжать, пока эта страница открыта.';
+    }
+    function readTasks(){
+      try {
+        const v=JSON.parse(sessionStorage.getItem(transferKey));
+        if(!Array.isArray(v?.tasks)||v.tasks.length!==3)return;
+        tasks=tasks.map((blank,i)=>{
+          const row=v.tasks[i];
+          if(!row||typeof row.draft!=='string'||row.draft.length>100)return blank;
+          return {draft:row.draft,first:typeof row.first==='boolean'?row.first:null,helped:row.helped===true,submitted:row.submitted===true};
+        });
+        if([1,2,3].includes(v.active))activeTask=v.active;
+      }catch{storageWarning()}
+    }
+    function storeTasks(active=activeTask){
+      activeTask=active;
+      try{sessionStorage.setItem(transferKey,JSON.stringify({tasks,active}))}
+      catch{storageWarning()}
+    }
+    function resetTransfers(){
+      tasks=tasks.map(freshTransfer);activeTask=0;
+      try{sessionStorage.removeItem(transferKey)}catch{storageWarning()}
+      if(location.hash==='#ribbon-park'){
+        try{history.replaceState(history.state,'','#ribbon-play')}catch{}
+      }
+    }
+    function describe(row){
+      if(row.helped)return ' Решено с подсказкой.';
+      if(row.first===true)return ' Первый ответ был верным.';
+      if(row.first===false)return ' Получилось после исправления.';
+      return '';
+    }
+    function openTransfer(index){
+      state.currentProblem=index;
+      const row=tasks[index-1];
+      el('transfer-format').textContent=index===1?'Ответ обыкновенной или десятичной дробью':'Ответ обыкновенной дробью через косую черту';
+      el('answer-instruction').textContent='Самостоятельно сложи '+problems[index].label+'. Какую часть целого получишь?';
+      el('answerInput').value=row.draft;
+      el('answer-model').hidden=el('answerHelp').hidden=el('nextTransfer').hidden=el('transfer-done').hidden=true;
       el('answerCanvas').replaceChildren();
-      const feedback = el('feedback-answer');
-      feedback.textContent = '';
-      feedback.className = 'feedback';
-      showScene('answer', false);
+      const feedback=el('feedback-answer');
+      feedback.textContent='';feedback.className='feedback';
+      showScene('answer',false);
+      if(row.helped)showAnswerModel();
+      if(row.submitted)checkAnswer();
+      storeTasks(index);
       el('answerInput').focus();
     }
-
-    function showAnswerModel() {
-      drawProblem(el('answerCanvas'), problems[state.currentProblem]);
-      el('answer-model').hidden = false;
-      el('answerHelp').hidden = true;
+    function showAnswerModel(){
+      const row=tasks[state.currentProblem-1];
+      if(!row || row.first===null)return;
+      row.helped=true;
+      drawProblem(el('answerCanvas'),problems[state.currentProblem]);
+      el('answer-model').hidden=false;el('answerHelp').hidden=true;
+      storeTasks(state.currentProblem);
     }
+    function backToRibbons(){
+      storeTasks(0);
+      if(el('ribbon-play').parentElement!==el('ribbon-initial')){
+        const previous=ribbon.challenge?challengeCopy:{position:ribbon.position};
+        mountRibbon(el('ribbon-initial'),ribbon.den,ribbon.challenge,previous);
+      }
+      showScene('initial');
+      el('ribbon-handle').focus();
+    }
+    function checkPark(){
+      const row=tasks[2],v=el('park-value').value.trim(),f=parseFraction(v);
+      const eq=n=>f&&f.num*18n===f.den*n;
+      const correct=!!eq(13n);
+      if(v && row.first===null)row.first=correct;
+      row.draft=el('park-value').value;row.submitted=!!v;
+      const status=el('park-status');
+      status.className='feedback '+(correct?'success':'error');
+      if(!v)status.textContent='Запиши, какая часть ещё осталась.';
+      else if(!f)status.textContent='Запиши дробь с ненулевым знаменателем.';
+      else if(correct)status.textContent='Верно. Осталось 13/18 площади парка.'+describe(row);
+      else if(eq(5n))status.textContent='Ты нашёл долю, которую уже привели в порядок. А какая доля осталась?';
+      else if(f.num*15n===f.den*2n || f.num*15n===f.den*13n)
+        status.textContent='Проверь деление на 15 клеток. Получится ли закрасить ровно одну шестую парка целыми клетками? Подбери число клеток, которое делится и на 6, и на 9.';
+      else if(eq(15n)||eq(16n))
+        status.textContent=eq(15n)?'Такой остаток получился бы после понедельника. Как учесть работу во вторник?':'Такой остаток получился бы, если учесть только вторник. Как учесть работу в понедельник?';
+      else if(f.num*f.den<=0n)
+        status.textContent='За каждый день убрали меньше четверти парка. Может ли после двух дней остаться ноль или ещё меньше?';
+      else if((f.num-f.den)*f.den>=0n)
+        status.textContent='Часть парка уже убрали. Сравни свою дробь с целым парком.';
+      else status.textContent='Сравни свой рисунок с вопросом. Сколько одинаковых частей в целом парке? Какие из них ещё свободны?';
+      el('park-help').hidden=!v||correct||row.helped;
+      el('park-explain').hidden=!correct;
+      if(correct){
+        const grid=el('park-grid');
+        grid.replaceChildren();
+        for(let i=0;i<18;i++){
+          const cell=document.createElement('span');
+          cell.textContent=i<3?'Пн':i<5?'Вт':'';
+          cell.setAttribute('aria-hidden','true');grid.append(cell);
+        }
+      }
+      storeTasks(3);
+    }
+    function openPark(){
+      const row=tasks[2];
+      el('park-value').value=row.draft;
+      el('park-help').hidden=el('park-explain').hidden=true;
+      el('park-hint').hidden=!row.helped;
+      el('park-status').textContent='';
+      showScene('park');
+      if(row.submitted)checkPark();else storeTasks(3);
+    }
+    el('park-help').addEventListener('click',()=>{
+      if(tasks[2].first===null)return;
+      tasks[2].helped=true;el('park-hint').hidden=false;
+      el('park-help').hidden=true;el('park-hint').tabIndex=-1;
+      el('park-hint').focus();storeTasks(3);
+    });
+    el('park-value').addEventListener('input',()=>{
+      tasks[2].draft=el('park-value').value;tasks[2].submitted=false;
+      el('park-status').textContent='';el('park-explain').hidden=true;
+      storeTasks(3);
+    });
+    el('park-form').addEventListener('submit',evt=>{evt.preventDefault();checkPark()});
+    window.addEventListener('hashchange',()=>{
+      if(location.hash==='#ribbon-park')openPark();
+      else if(!el('scene-park').hidden)backToRibbons();
+    });
 
     // Keep both fractional and finite decimal answers exact.
     function parseFraction(text) {
@@ -550,16 +725,24 @@
       const num = BigInt(p.num1 * p.den2 + p.num2 * p.den1);
       const den = BigInt(p.den1 * p.den2);
       const correct = parsed !== null && parsed.num * den === num * parsed.den;
+      const row=tasks[state.currentProblem-1];
+      if(value&&row.first===null)row.first=correct;
+      row.draft=el('answerInput').value;row.submitted=!!value;
+      storeTasks(state.currentProblem);
+      el('transfer-done').hidden=!(correct && state.currentProblem===2);
       const feedback = el('feedback-answer');
       feedback.className = 'feedback ' + (correct ? 'success' : 'error');
       el('nextTransfer').hidden = !(correct && state.currentProblem === 1);
       el('answerHelp').hidden = !value || correct || !el('answer-model').hidden;
       if (!value) feedback.textContent = 'Запиши свой ответ.';
-      else if (!parsed) feedback.textContent = 'Введи дробь с ненулевым знаменателем или десятичное число без посторонних знаков.';
+      else if (!parsed) feedback.textContent = state.currentProblem===1
+        ? 'Введи дробь с ненулевым знаменателем или десятичное число без посторонних знаков.'
+        : 'Запиши числитель и знаменатель через косую черту. Знаменатель не может быть нулём.';
       else if (correct) feedback.textContent = state.currentProblem === 1
         ? 'Верно. Две четверти и ещё четверть дают три четверти целого.'
         : 'Верно. Треть — четыре двенадцатых, четверть — три двенадцатых. Вместе семь двенадцатых целого.';
       else feedback.textContent = 'Пока не совпало. Сколько одинаковых частей занимает каждая доля? Можно посмотреть на полосы.';
+      if(correct)feedback.textContent+=describe(row);
     }
 
     function restart() {
@@ -569,6 +752,8 @@
       state.divisorCorrect = false;
       el('customDivisor').value = '';
       try {sessionStorage.removeItem(ribbonStorage);}catch{}
+      challengeCopy=null;
+      resetTransfers();
       initialRibbon();
       drawInitialStrips();
       showScene('initial');
@@ -586,7 +771,9 @@
     });
     el('answerInput').addEventListener('input', () => {
       el('feedback-answer').textContent = '';
-      el('nextTransfer').hidden = true;
+      el('nextTransfer').hidden = el('transfer-done').hidden = true;
+      const row=tasks[state.currentProblem-1];
+      if(row){row.draft=el('answerInput').value;row.submitted=false;storeTasks(state.currentProblem)}
     });
     el('answerInput').addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); checkAnswer(); }
@@ -595,16 +782,20 @@
     // An offset is an integer number of grid cells, shared by touch, mouse and keyboard.
     const ribbon = {den:6, green:3, copper:2, position:4, challenge:false, tried:false, firstOutcome:null, result:'', draft:''};
     const ribbonStorage = 'mathExam.foundations.ribbon-join.v1';
+    // Showing the demonstration on a finer grid must not replace the learner's attempt.
+    let challengeCopy=null;
     let drag = null;
     const maxRibbon = () => ribbon.den - ribbon.copper;
     const ribbonSum = () => ribbon.green + ribbon.copper;
     function rememberRibbon(){
-      try {
-        sessionStorage.setItem(ribbonStorage, JSON.stringify({
-          den:ribbon.den, challenge:ribbon.challenge, position:ribbon.position,
-          tried:ribbon.tried, firstOutcome:ribbon.firstOutcome, draft:el('ribbon-value').value, result:ribbon.result
-        }));
-      } catch {}
+      const item={
+        den:ribbon.den, challenge:ribbon.challenge, position:ribbon.position,
+        tried:ribbon.tried, firstOutcome:ribbon.firstOutcome, draft:el('ribbon-value').value, result:ribbon.result
+      };
+      if(ribbon.challenge)challengeCopy=item;
+      else if(challengeCopy)item.resume=challengeCopy;
+      try { sessionStorage.setItem(ribbonStorage, JSON.stringify(item)); }
+      catch { storageWarning(); }
     }
     function paintRibbon(moving=false){
       const r=ribbon, track=el('ribbon-track'), grip=el('ribbon-handle');
@@ -629,13 +820,23 @@
         :'Края сошлись. '+r.green+'/'+r.den+' + '+r.copper+'/'+r.den+' = '+ribbonSum()+'/'+r.den+'.';
       if(el('ribbon-status').textContent!==text)el('ribbon-status').textContent=text;
       el('ribbon-result').textContent=joined&&r.challenge?r.result:'';
+      el('ribbon-extra').hidden=!joined||!r.challenge||moving||!r.result.startsWith('Верно.');
+      el('ribbon-next').textContent=challengeCopy?'Вернуться к четверти и шестой':'Попробовать с другими лентами';
     }
     function positionRibbon(n,moving=false){
+      const active=document.activeElement;
       ribbon.position=Math.max(0,Math.min(maxRibbon(),n));
       paintRibbon(moving);
-      if(!moving)rememberRibbon();
+      if(!moving){
+        if((active===el('ribbon-left')||active===el('ribbon-right'))&&active.disabled)el('ribbon-handle').focus({preventScroll:true});
+        rememberRibbon();
+      }
     }
     function mountRibbon(host,den=6,challenge=false,saved=null){
+      // The lower model has a different sum. It belongs only to the
+      // original demonstration, even if a second pair uses the same grid.
+      el('compose-manual').hidden=challenge;
+      el('choose-grid-note').textContent=challenge?'Хочешь выбрать сетку для первого примера 1/2 + 1/3?':'Хочешь выбрать сетку самостоятельно?';
       const pane=el('ribbon-play');
       host.prepend(pane);pane.hidden=false;drag=null;
       Object.assign(ribbon,{den,green:challenge?den/4:den/2,copper:challenge?den/6:den/3,
@@ -647,10 +848,24 @@
       el('ribbon-value').value=typeof saved?.draft==='string'?saved.draft.slice(0,100):'';
       // Recheck a restored result against the mathematical task; saved text is never inserted as markup.
       if(challenge&&typeof saved?.result==='string'&&saved.result.startsWith('Верно.')&&correctRibbon())ribbon.result=ribbonSuccess();
+      if(challenge&&typeof saved?.result==='string'&&saved.result.startsWith('Пока')&&!correctRibbon()&&el('ribbon-value').value.trim())ribbon.result=ribbonError();
       el('ribbon-task').textContent=challenge?'Четверть и шестая':'Соедини половину и треть';
       el('ribbon-prompt').textContent=challenge?'Собери 1/4 + 1/6 на этой шкале. Затем запиши длину.':'Подвинь медную треть к зелёной половине. Соедини концы без щели.';
       el('ribbon-caption').textContent=challenge?'Зелёная — 1/4. Медная — 1/6. Клетка — 1/12.':'Зелёная — 1/2. Медная — 1/3. Клетка — 1/'+den+'.';
       paintRibbon();
+    }
+    function ribbonError(){
+      const raw=el('ribbon-value').value.trim(), f=parseFraction(raw);
+      if(!f)return /^[-+]?\d+\s*\/\s*[-+]?0+$/.test(raw)
+        ?'Пока не сходится. На ноль делить нельзя. Сколько равных клеток в целой полоске?'
+        :'Пока не удалось прочитать ответ. Запиши длину дробью через косую черту.';
+      const same=(n,d)=>f.num*BigInt(d)===f.den*BigInt(n);
+      if(same(2,10))return 'Пока не сходится. Обе ленты на одной шкале. Сколько всего клеток от нуля до единицы? Изменилась ли шкала после стыковки?';
+      if(same(2,12))return 'Пока не сходится. Лент две, но одна лента занимает несколько клеток. Сколько клеток под зелёной? А под медной?';
+      if(same(12,5))return 'Пока не сходится. Медная лента закончилась до единицы. Получилась ли у тебя дробь меньше единицы?';
+      if(same(1,4))return 'Пока не сходится. Зелёная часть занимает четверть. Отсчитай от её конца ещё и клетки под медной лентой.';
+      if(same(7,12))return 'Пока не сходится. Проверь, что ты сосчитал. Нужна занятая часть от нуля до конца медной ленты.';
+      return 'Пока не сходится. Знаменатель показывает, на сколько клеток разбито целое. Числитель — сколько заняли ленты.';
     }
     function correctRibbon(){
       const f=parseFraction(el('ribbon-value').value);
@@ -688,10 +903,10 @@
     el('ribbon-right').onclick=()=>positionRibbon(ribbon.position+1);
     el('ribbon-next').onclick=()=>{
       if(ribbon.position!==ribbon.green)return;
-      mountRibbon(el('ribbon-play').parentElement,12,true);rememberRibbon();handle.focus();
+      mountRibbon(el('ribbon-play').parentElement,12,true,challengeCopy);rememberRibbon();handle.focus();
     };
     el('ribbon-value').addEventListener('input',()=>{
-      ribbon.result='';el('ribbon-result').textContent='';rememberRibbon();
+      ribbon.result='';el('ribbon-result').textContent='';el('ribbon-extra').hidden=true;rememberRibbon();
     });
     el('ribbon-answer').addEventListener('submit',e=>{
       e.preventDefault();if(!ribbon.challenge||ribbon.position!==ribbon.green)return;
@@ -703,17 +918,22 @@
         if(correct)ribbon.result=ribbonSuccess();
         else {
           ribbon.tried=true;
-          ribbon.result='Пока не сходится. Знаменатель показывает, на сколько клеток разбито целое. Числитель — сколько заняли ленты.';
+          ribbon.result=ribbonError();
         }
       }
       paintRibbon();rememberRibbon();
     });
     function initialRibbon(restore=false){
       let saved=null;
-      if(restore){
-        try {saved=JSON.parse(sessionStorage.getItem(ribbonStorage));}catch{}
-      }
+      try {
+        const previous=JSON.parse(sessionStorage.getItem(ribbonStorage));
+        if(restore)saved=previous;
+        else if(previous?.challenge===true)challengeCopy=previous;
+        else if(previous?.resume?.challenge===true)challengeCopy=previous.resume;
+      } catch {}
       const challenge=saved?.challenge===true;
+      if(challenge)challengeCopy=saved;
+      else if(saved?.resume?.challenge===true)challengeCopy=saved.resume;
       const den=challenge?12:([6,12,18].includes(saved?.den)?saved.den:6);
       mountRibbon(el('ribbon-initial'),den,challenge,saved);
     }
@@ -723,7 +943,14 @@
       drawInitialStrips();
       el('initialCanvas').parentElement.hidden=true;
       const reloaded=performance.getEntriesByType('navigation')[0]?.type==='reload';
-      initialRibbon(location.hash==='#ribbon-play'||reloaded);
+      const returned=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+      readTasks();
+      initialRibbon(location.hash==='#ribbon-play'||reloaded||returned);
+      if(location.hash==='#ribbon-park')openPark();
+      else if((reloaded||returned)&&[1,2].includes(activeTask))openTransfer(activeTask);
+      // A fresh visit opens the ribbons. Keep all drafts but do not let
+      // a task from the previous visit take over on the next reload.
+      else if(activeTask)storeTasks(0);
     });
   </script>
 </body>

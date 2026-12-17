@@ -9,6 +9,8 @@ on:
       - 'assets/school-journey-home.*'
       - 'assets/school-discovery.*'
       - 'school-discovery/index.html'
+      - 'trainers/discovery-workshop.html'
+      - 'trainers/discovery-workshop.js'
       - 'tools/school-discovery.browser.cjs'
       - 'assets/school-discovery-model.css'
       - 'tools/sync-school-discovery.cjs'

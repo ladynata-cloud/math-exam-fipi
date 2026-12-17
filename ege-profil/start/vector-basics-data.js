@@ -89,13 +89,48 @@
     return task(id, 'Сложи векторы a и b по правилу треугольника.', points, given, steps, reveal);
   }
 
-  function parallelogram(id, first, second, extra) {
+  function originalParallelogram(id, first, second, extra) {
     const points = { A: [0, 0], B: first, C: sum(first, second), D: second, E: extra };
     return task(id, 'Векторы a и b отложены от общей точки. Дострой параллелограмм.', points, [arrow(A, B, 'a', 'a'), arrow(A, D, 'b', 'b')], [
       step('Из какой точки должна выходить диагональ суммы?', A, 'Найди общее начало двух цветных стрелок.', 'Обе стрелки начинаются в A. Сумму тоже откладываем от A.', [B, A, D]),
       step('Какая точка станет четвёртой вершиной?', C, 'От B повтори ход вектора b. Проверь, что от D до этой точки получается ход вектора a.', 'Точка C замыкает параллелограмм: BC равно AD, а DC равно AB как векторы.', [E, D, C]),
       step('Какая диагональ изображает сумму a + b?', 'AC', 'Диагональ суммы идёт из общего начала стрелок к противоположной вершине.', 'Сумма — вектор AC. Из A в C можно пройти сначала по AB и затем по BC, либо сначала по AD и затем по DC. Оба порядка дают один результат.', ['BD', 'AC', 'CA'])
     ], [result(2, arrow(B, C, 'guide'), arrow(D, C, 'guide')), result(3, arrow(A, C, 'result', 'сумма'))]);
+  }
+
+  // A saved answer belongs to its original diagram. Older attempts have no
+  // conditionVersion. Use the new labels only when starting a new attempt.
+  const previous = new Map();
+  function update(before, current) {
+    previous.set(before.id, before);
+    current.conditionVersion = 2;
+    return current;
+  }
+  root.ProfileVectorCondition = (task, session) =>
+    session.conditionVersion === task.conditionVersion ? task : previous.get(task.id) || task;
+
+  function parallelogram(id, first, second, extra, labels, positions) {
+    const [o, p, q, r, x] = labels;
+    const points = { [o]: [0, 0], [p]: first, [q]: sum(first, second), [r]: second, [x]: extra };
+    function options(index, answer, ...others) {
+      others.splice(positions[index], 0, answer);
+      return others;
+    }
+    return update(originalParallelogram(id, first, second, extra),
+      task(id, 'Векторы a и b отложены от общей точки. Дострой параллелограмм.', points,
+        [arrow(o, p, 'a', 'a'), arrow(o, r, 'b', 'b')], [
+          step('Из какой точки должна выходить диагональ суммы?', o,
+            'Найди общий хвост обеих стрелок. Их наконечники указывают на другие точки.',
+            'Обе стрелки выходят из точки ' + o + '. Это начало вектора суммы.', options(0, o, p, r)),
+          step('Какая точка станет четвёртой вершиной?', q,
+            'От ' + p + ' повтори ход вектора b по клеткам. От ' + r + ' повтори ход вектора a. Где встретятся стрелки?',
+            'Из ' + p + ' и из ' + r + ' мы пришли в ' + q + '. Получился параллелограмм ' + o + p + q + r + '.',
+            options(1, q, x, p)),
+          step('Какой вектор равен сумме a + b?', o + q,
+            'Начни в общем начале стрелок. Пройди по a и повтори оттуда перемещение b. Запиши сначала начало, затем конец пути.',
+            'Из ' + o + ' через ' + p + ' приходим в ' + q + '. Сумма равна вектору ' + o + q + '. Вектор ' + q + o + ' направлен обратно.',
+            options(2, o + q, p + r, q + o, o + x))
+        ], [result(2, arrow(p, q, 'guide'), arrow(r, q, 'guide')), result(3, arrow(o, q, 'result', 'сумма'))]));
   }
 
   function opposite(id, from, to) {
@@ -232,12 +267,12 @@
     lesson('parallelogram', 'Сложение по правилу параллелограмма', 'Отложи обе стрелки из одной точки и проведи диагональ суммы.',
       'Если у двух неколлинеарных векторов общее начало, дострой параллелограмм на этих стрелках. Сумма — диагональ из общего начала. По двум сторонам параллелограмма можно пройти в любом порядке: конец суммы будет тот же.',
       'Сначала найди общее начало стрелок. Затем дострой две стороны, параллельные данным.', [
-        parallelogram('parallelogram-rectangle', [3, 0], [0, 2], [2, 2]),
-        parallelogram('parallelogram-slanted', [3, 0], [-1, 2], [4, 2]),
-        parallelogram('parallelogram-down', [1, -2], [2, 0], [-1, -2]),
-        parallelogram('parallelogram-left', [-2, 1], [-1, -2], [-1, 3]),
-        parallelogram('parallelogram-tall', [1, 3], [2, 1], [2, 4]),
-        parallelogram('parallelogram-rotated', [-1, -2], [2, -1], [3, 1])
+        parallelogram('parallelogram-rectangle', [3, 0], [0, 2], [2, 2], 'ABCDE', [1, 2, 1]),
+        parallelogram('parallelogram-slanted', [3, 0], [-1, 2], [4, 2], 'PQRSM', [0, 1, 3]),
+        parallelogram('parallelogram-down', [1, -2], [2, 0], [-1, -2], 'KLMNT', [2, 0, 0]),
+        parallelogram('parallelogram-left', [-2, 1], [-1, -2], [-1, 3], 'CDABE', [0, 2, 2]),
+        parallelogram('parallelogram-tall', [1, 3], [2, 1], [2, 4], 'MNKPT', [2, 1, 0]),
+        parallelogram('parallelogram-rotated', [-1, -2], [2, -1], [3, 1], 'DBACE', [1, 0, 3])
       ]),
     lesson('difference', 'Противоположный вектор и вычитание', 'Разверни стрелку. Найди разность по концам двух векторов.',
       'У противоположных векторов одинаковая длина и противоположные направления. Вектор BA противоположен AB. Чтобы вычесть b, прибавь противоположный к b вектор. Если у a и b общее начало, стрелка a − b идёт от конца b к концу a.',
@@ -275,9 +310,9 @@
         length('length-horizontal', [3, 0], [0, 0]),
         length('length-vertical', [0, -1], [0, 3]),
         length('length-diagonal', [0, 0], [3, 4]),
-        length('length-left-up', [1, -1], [-3, 2]),
-        length('length-down', [2, 2], [2, -3]),
-        length('length-left-down', [2, 2], [-1, -2])
+        update(length('length-left-up', [1, -1], [-3, 2]), length('length-left-up', [1, -1], [-7, 5])),
+        update(length('length-down', [2, 2], [2, -3]), length('length-down', [2, 2], [2, -5])),
+        update(length('length-left-down', [2, 2], [-1, -2]), length('length-left-down', [2, 2], [-10, -3]))
       ]),
     lesson('dot', 'Первое скалярное произведение', 'Посмотри на угол, затем посчитай по двум парам координат.',
       'Скалярное произведение двух векторов — число. Для ненулевых перпендикулярных векторов оно равно нулю. При остром угле оно положительное, при тупом — отрицательное. По координатам умножаем первые координаты друг на друга, затем вторые и складываем два результата. Это правило работает и для нулевого вектора.',

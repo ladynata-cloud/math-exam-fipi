@@ -7,3 +7,28 @@
 
 #step-explanation{font-size:21px;line-height:1.55;background:#eef4ed;border-left:4px solid var(--green);padding:16px 20px;margin:16px 0;max-width:800px}
 #lesson-idea{font-size:21px;line-height:1.5;max-width:980px;margin:12px 0 20px}
+
+.discussion{max-width:930px;margin:18px auto 25px;background:#eef4ed;border-left:4px solid var(--green);padding:14px 20px}
+.discussion summary{font-weight:650;color:var(--green);cursor:pointer}
+.discussion p{margin:10px 0}
+#discussion-question{font-size:1.12em;font-weight:600}
+#problem{scroll-margin-top:1em}
+#report-summary .report-row{display:grid;grid-template-columns:minmax(10em,1fr) 2fr;gap:1.2em}
+@media(max-width:720px){#report-summary .report-row{grid-template-columns:1fr;gap:4px}}
+.discussion small{display:block;color:var(--muted)}
+.oral{max-width:940px;margin-bottom:24px;border-block:1px solid var(--line);padding:12px 0}
+.oral summary{font-weight:650;color:var(--green);cursor:pointer;padding:8px 0}
+.oral ol{padding-inline-start:1.5em}
+.oral li{padding-left:.25em;margin-block:.75em}
+.oral details{font-size:1rem}
+.oral details p{padding:12px 16px;background:#eef4ed}
+.oral .sheet-guide{display:none}
+@media print{
+ body:has(#catalog:not([hidden]) .oral[open]){background:white;color:#111;font:14pt/1.35 Georgia,serif}
+ body:has(#catalog:not([hidden]) .oral[open]) :is(body > :not(main),main > :not(#catalog),#catalog > :not(.oral),.oral > p:not(.sheet-guide),.oral > summary span,.oral details){display:none!important}
+ .oral[open]{border:none}
+ .oral[open]>summary{display:block;font-size:18pt}
+ .oral[open] .sheet-guide{display:block;font-size:12pt}
+ .oral[open]>ol>li{break-inside:avoid;padding-bottom:2.1em;border-bottom:1px solid #bbb}
+ .oral[open]>ol>li::after{content:"";display:block;height:2.1em;border-bottom:1px solid #bbb}
+}

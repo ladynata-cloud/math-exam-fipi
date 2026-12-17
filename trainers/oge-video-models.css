@@ -33,3 +33,50 @@
 
 /* Geometry labels remain readable when the 480-unit scene fits a narrow phone. */
 @media(max-width:560px){#oge-video-models .ovm-scene svg.ovm-geometry text{font-size:22px}}
+
+/* Written geometry, tasks 23–25 only. Keep each drawing beside its question. */
+#oge-video-models.ovm-writing{min-height:calc(100svh + 80px)}
+#oge-video-models.ovm-writing>[hidden],#oge-video-models .ovm-written [hidden]{display:none!important}
+#oge-video-models .ovm-written{font-size:18px;line-height:1.5;overflow-wrap:anywhere;scroll-margin-top:12px}
+#oge-video-models .ovm-written h2{margin-bottom:6px;font-size:clamp(20px,3vw,26px)}
+#oge-video-models .ovm-written h3{font-size:20px;margin:0 0 8px}
+#oge-video-models .ovm-phase{color:#1d5b40;margin:0;font-size:16px;font-weight:650}
+#oge-video-models .ovm-stem{margin:8px 0 16px}
+#oge-video-models .ovm-walk-grid{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#oge-video-models .ovm-walk-body{min-width:0}
+#oge-video-models .ovm-walk-body>:first-child{margin-top:0}
+#oge-video-models .ovm-walk-body label{font-weight:650;line-height:1.4}
+#oge-video-models .ovm-written .ovm-scene{border:1px solid #dde8dc;max-width:390px;margin:0 auto}
+#oge-video-models .ovm-written .ovm-scene svg text{font-family:system-ui,sans-serif;font-size:19px}
+#oge-video-models .ovm-written .ovm-guide{stroke:#efaa10;stroke-opacity:.55;stroke-width:11;pointer-events:none}
+#oge-video-models .ovm-written .ovm-feedback{scroll-margin-bottom:90px}
+#oge-video-models .ovm-phase,#oge-video-models .ovm-format{line-height:1.4}
+#oge-video-models .ovm-format{font-size:16px;color:#435647;margin:7px 0}
+#oge-video-models .ovm-given{font-size:17px;border-left:3px solid #75a28a;padding-left:10px;color:#355a44}
+#oge-video-models .ovm-worked{margin-top:16px;padding:16px;background:#f7faf5;border-radius:10px}
+#oge-video-models .ovm-worked p:last-child{margin-bottom:0}
+#oge-video-models .ovm-return{margin-top:14px;border-top:1px solid #dde8dc}
+#oge-video-models .ovm-follow{display:inline-flex;align-items:center;background:#216342;color:white;border-radius:8px;margin:12px 0 0;padding:10px 14px;min-height:46px}
+#oge-video-models .ovm-type{display:flex;gap:6px;align-items:stretch;margin:8px 0 0}
+#oge-video-models .ovm-type input[type=text]{min-width:0;margin:0}
+#oge-video-models .ovm-type button{margin:0;min-width:46px;padding:8px}
+#oge-video-models .ovm-letters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+#oge-video-models .ovm-letters button{color:#154d73;background:#f3f8fd;border-color:#b1cddd;font-weight:600;padding:6px;margin:0;min-width:44px}
+#oge-video-models [data-ovm-action=written-check],#oge-video-models [data-ovm-action=written-next],#oge-video-models [data-ovm-action=written-open]{background:#216342;color:#fff}
+#oge-video-models [data-ovm-action=written-open]{margin-top:18px}
+#courseHintPanel button[data-ovm-action=written-from-hint]{display:block;width:fit-content;max-width:100%;white-space:normal;padding:10px 14px;min-height:46px;margin:10px 0;background:#f1f6ee;color:#174d31;border:1px solid #b7cbb8;border-radius:8px;font:600 16px/1.4 system-ui,sans-serif;cursor:pointer}
+#courseHintPanel button[data-ovm-action=written-from-hint]:focus-visible{outline:3px solid #397b60;outline-offset:3px}
+#oge-video-models .ovm-frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.15;margin:1px .12em}
+#oge-video-models .ovm-frac>span:first-child{border-bottom:1.5px solid currentColor}
+@media(max-width:700px){
+  #oge-video-models .ovm-walk-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  #oge-video-models .ovm-written{padding:12px 10px}
+  #oge-video-models .ovm-stem{margin-bottom:10px}
+  #oge-video-models .ovm-worked{padding:10px}
+  #oge-video-models .ovm-letters button{flex:1 0 42px;min-width:42px}
+}
+#oge-video-models .ovm-written .ovm-pickable{cursor:pointer}
+#oge-video-models .ovm-written .ovm-point{fill:transparent;stroke:none}
+#oge-video-models .ovm-written .ovm-point.picked{fill:rgba(45,112,179,.14);stroke:#215b9e;stroke-dasharray:4 3;stroke-width:1.6}
+#oge-video-models .ovm-worked .ovm-scene{margin-top:12px}
+#oge-video-models .ovm-frac>span{padding:1px .1em;line-height:1.25}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GeoGebra Classic — треугольник с углом 142° | MathExam</title>
-  <meta name="description" content="Чертёж для GeoGebra Classic: в треугольнике ABC угол B равен 142°. Найдите сумму углов A и C, проверьте решение и скачайте файл .ggb.">
+  <meta name="description" content="Найдите сумму двух углов, когда третий равен 142°. Передвиньте вершину, сравните углы и решите задачу с внешним углом. Исходный чертёж для GeoGebra Classic можно скачать.">
   <link rel="canonical" href="https://mathexam.space/ggb/15/">
   <script defer src="../../GeoGebra/deployggb.js"></script>
   <style>
@@ -24,6 +24,9 @@
     input { width: 6rem; border: 1px solid #657a7a; }
     button { border: 1px solid #15594e; background: #15594e; color: white; cursor: pointer; }
     output { display: block; font-weight: 600; }
+    .experiment { max-width: 34rem; margin: 1rem auto; padding: .75rem 1rem; border-left: .25rem solid #368472; background: #edf7f1; }
+    .experiment input { display: block; width: 100%; min-height: 44px; padding: 0; }
+    .experiment label { display: block; font-weight: 600; }
     details { margin-top: .75rem; }
     summary { width: fit-content; color: #10584e; cursor: pointer; }
     .ggb-wrapper { margin: 1.1rem 0; padding: .5rem; border: 1px solid #cddcd7; background: white; overflow: auto; }
@@ -39,13 +42,19 @@
       <svg class="drawing" viewBox="15 18 335 128" role="img" aria-labelledby="drawing-title drawing-desc">
         <title id="drawing-title">Треугольник ABC с тупым углом B</title>
         <desc id="drawing-desc">Точки C и B лежат на основании, вершина A выше и правее B. Внутренний угол ABC отмечен дугой и равен 142 градусам.</desc>
-        <path d="M46.1 121.6 L318.1 44 L218.2 121.8 Z" fill="#eaf4ef" stroke="#255355" stroke-width="2.1" stroke-linejoin="round"/>
-        <path d="M218.2 121.8 L322.6 122" stroke="#255355" stroke-width="2.1"/>
-        <path d="M195.2 121.77 A23 23 0 0 1 236.36 107.65" fill="none" stroke="#aa481e" stroke-width="2"/>
-        <g fill="#255355"><circle cx="318.1" cy="44" r="3.1"/><circle cx="218.2" cy="121.8" r="3.1"/><circle cx="46.1" cy="121.6" r="3.1"/><circle cx="322.6" cy="122" r="2.6"/></g>
-        <text x="321" y="40">A</text><text x="214" y="141">B</text><text x="34" y="139">C</text>
+        <path id="triangle-shape" d="M48 122 L312.5613 48.1206 L218 122 Z" fill="#eaf4ef" stroke="#255355" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M218 122 L322.6 122" stroke="#255355" stroke-width="2.1"/>
+        <path d="M195 122 A23 23 0 0 1 236.1242 107.8398" fill="none" stroke="#aa481e" stroke-width="2"/>
+        <g fill="#255355"><circle cx="312.5613" cy="48.1206" r="3.1"/><circle cx="218" cy="122" r="3.1"/><circle id="vertex-c" cx="48" cy="122" r="3.1"/><circle cx="322.6" cy="122" r="2.6"/></g>
+        <text x="321" y="40">A</text><text x="214" y="141">B</text><text id="label-c" x="40" y="139">C</text>
         <text class="angle-label" x="195" y="95">142°</text>
       </svg>
+      <div class="experiment" id="experiment" hidden>
+        <label for="side-length">Передвиньте точку C</label>
+        <input id="side-length" type="range" min="40" max="190" value="170" aria-describedby="angle-readings">
+        <output id="angle-readings" for="side-length"></output>
+        <p>Могут ли углы A и C стать равными? Объясните, почему при движении точки сумма остаётся прежней.</p>
+      </div>
       <form id="answer-form" hidden>
         <label for="answer">Сумма углов A и C в градусах</label>
         <div class="answer-row">
@@ -58,6 +67,15 @@
         <summary>Показать решение</summary>
         <p>Три угла треугольника вместе дают 180°. Вычтем известный угол при B. На углы A и C остаётся <strong>180° − 142° = 38°</strong>.</p>
       </details>
+      <div id="transfer" hidden>
+        <h2>Теперь дан внешний угол</h2>
+        <p>Сторону AB продолжили за точку B. Получился внешний угол величиной 126°. Какова сумма внутренних углов при A и C?</p>
+        <form id="transfer-form">
+          <label for="transfer-answer">Сумма в градусах</label>
+          <div class="answer-row"><input id="transfer-answer" inputmode="decimal" autocomplete="off"><button>Проверить</button></div>
+          <output id="transfer-feedback" for="transfer-answer" aria-live="polite"></output>
+        </form>
+      </div>
     </article>
     <p><a href="../../geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Исследовать сумму углов в другом треугольнике</a></p>
     <p><a href="../../15.ggb" download="15.ggb">Скачать чертёж для GeoGebra (.ggb)</a>. Откройте файл в GeoGebra Classic. Передвиньте точку C вдоль луча из B, оставив C и B разными точками. Проверьте, как меняется форма треугольника при том же угле B.</p>
@@ -69,21 +87,59 @@
     const form = document.getElementById("answer-form");
     const answer = document.getElementById("answer");
     const feedback = document.getElementById("feedback");
+    const experiment = document.getElementById("experiment");
+    const sideLength = document.getElementById("side-length");
+    const readings = document.getElementById("angle-readings");
+    const inputNumber = (field) => {
+      const raw = field.value.trim().replace(/\s*°$/, "").replace(",", ".");
+      return /^[+-]?\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+    };
+    const angleFormat = new Intl.NumberFormat("ru", { maximumFractionDigits: 1 });
+    function movePoint() {
+      const length = Number(sideLength.value);
+      const x = 218 - length;
+      document.getElementById("triangle-shape").setAttribute("d", `M${x} 122 L312.5613 48.1206 L218 122 Z`);
+      document.getElementById("vertex-c").setAttribute("cx", x);
+      document.getElementById("label-c").setAttribute("x", x - 8);
+      const radians = 38 * Math.PI / 180;
+      const angleC = Math.atan2(120 * Math.sin(radians), length + 120 * Math.cos(radians)) * 180 / Math.PI;
+      readings.textContent = `С точностью до десятой градуса: ∠A = ${angleFormat.format(38 - angleC)}°, ∠C = ${angleFormat.format(angleC)}°.`;
+    }
+    sideLength.addEventListener("input", movePoint);
     form.hidden = false;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const raw = answer.value.trim().replace(/\s*°$/, "").replace(",", ".");
-      if (!/^[+-]?\d+(?:\.\d+)?$/.test(raw)) {
+      const value = inputNumber(answer);
+      if (!Number.isFinite(value)) {
         feedback.textContent = "Введите одно число в градусах.";
-      } else if (Number(raw) === 38) {
+        return;
+      }
+      if (experiment.hidden) {
+        experiment.hidden = false;
+        movePoint();
+      }
+      if (value === 38) {
+        document.getElementById("transfer").hidden = false;
         feedback.textContent = "Верно! 142° + 38° = 180°.";
-      } else if (Number(raw) === 19) {
+      } else if (value === 19) {
         feedback.textContent = "Нужна сумма двух углов. Делить её пополам не требуется.";
       } else {
         feedback.textContent = "Сумма всех трёх углов равна 180°. Вычтите угол при B и попробуйте ещё раз.";
       }
     });
     answer.addEventListener("input", () => { feedback.textContent = ""; });
+
+    const transferAnswer = document.getElementById("transfer-answer");
+    const transferFeedback = document.getElementById("transfer-feedback");
+    document.getElementById("transfer-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const value = inputNumber(transferAnswer);
+      if (!Number.isFinite(value)) transferFeedback.textContent = "Введите одно число в градусах.";
+      else if (value === 126) transferFeedback.textContent = "Верно. Внутренний угол при B равен 54°, а на два других остаётся 126°.";
+      else if (value === 54) transferFeedback.textContent = "54° — внутренний угол при B. Сколько остаётся на A и C?";
+      else transferFeedback.textContent = "Найдите внутренний угол рядом с внешним. Затем используйте сумму трёх углов треугольника.";
+    });
+    transferAnswer.addEventListener("input", () => { transferFeedback.textContent = ""; });
 
     const offlineHosts = ["geogebra.org", "cdn.geogebra.org"];
     const warnIfRemote = (url) => {
