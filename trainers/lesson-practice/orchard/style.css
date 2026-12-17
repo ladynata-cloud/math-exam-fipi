@@ -412,3 +412,50 @@ dialog::backdrop{background:rgba(8,43,37,.42)}
 @media(min-width:455px){.student .long{display:inline}}
 @media(max-width:650px){.person{min-width:132px}}
 @media(max-width:375px){.person{min-width:0;font-size:14px;padding:5px 7px}}
+
+/* Method switch and the current calculation. */
+.intro .picker{margin:17px 0 13px}
+.method-select{margin-bottom:19px}
+.methods{display:flex;gap:4px;width:fit-content;max-width:100%;padding:4px;border-radius:15px;background:#edf4ee;border:1px solid #d7e4dc}
+.method-select .methods{margin:6px 0;background:#f9fcf9;border-color:#c6dfd0}
+.methods button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;flex:1 0 auto;border-radius:11px;padding:7px 14px;font-size:15px;color:var(--mute);line-height:1.2}
+.methods button:hover{color:var(--accent);background:white}
+.methods button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 2px 3px #26433120}
+.method-tip{font-size:14px;color:#355b50;font-weight:680}
+.task-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.task-head .unit-label{margin-bottom:0}
+.walk{margin:20px 0 0}
+.step-status{display:flex;align-items:center;gap:14px;color:var(--accent);outline:none;scroll-margin-top:20px}
+.step-number{font-size:16px;font-weight:900}
+.step-dots{display:flex;gap:4px;max-width:42%;width:148px}
+.step-dots i{flex:1;height:6px;background:#e3ede6;border-radius:8px}
+.step-dots .passed{background:#008678}
+.step-dots .now{background:#f2ab34}
+.walk+.question{margin-top:6px}
+.history{display:grid;gap:9px;background:#eff8f1;border-radius:15px;margin:0 0 15px;padding:14px 16px}
+.history li{display:flex;align-items:baseline;gap:9px;font-weight:680;line-height:1.55;font-size:16px}
+.history svg{color:var(--accent);align-self:flex-start;margin-top:4px}
+@media(max-width:790px){
+ .method-tip{max-width:280px}
+ .methods button{padding:8px 10px;font-size:14px;gap:6px}
+ .intro .picker{gap:5px;margin:14px 0 10px}
+ .method-select{margin-bottom:14px}
+}
+@media(max-width:650px){
+ .method-tip{max-width:61%;font-size:13px}
+ .history{gap:8px;padding:12px}
+ .history li{font-size:15px}
+ .task-head .methods{width:100%}
+ .step-number{font-size:15px}
+ .task-head{margin-bottom:14px}
+ .methods button{min-height:40px}
+}
+@media(max-width:385px){
+ .methods button{padding:7px 6px;font-size:13px;gap:4px}
+ .methods{gap:2px}
+ .methods svg{width:16px}
+}
+@media(max-width:335px){.methods svg{display:none}}
+.confirmed{order:1;font-size:14px;font-weight:850}
+@media(max-width:430px){.step-dots{flex:1}}
+@media(min-width:376px) and (max-width:650px){.profiles{flex-direction:row}}
