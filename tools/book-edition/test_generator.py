@@ -443,12 +443,34 @@ class GeneratorTests(unittest.TestCase):
                     ValueError, "Public school journey"):
                 builder.strip_public_school_home(broken)
 
+    def test_geometry_picker_matches_the_single_public_addition_in_1129(self):
+        revision = "f7be80fa35572b2ff49ba5891e7131980314a26d"
+        before, after = (subprocess.check_output(
+            ["git", "show", ref + ":index.html"], cwd=ROOT).decode() for ref in (revision + "^", revision))
+        row = builder.PUBLIC_GEOMETRY_ROW
+        self.assertEqual(after.count(row), 1)
+        self.assertEqual(after.replace(row, "", 1), before)
+        self.assertEqual((ROOT / "index.html").read_bytes(), after.encode())
+        self.assertEqual(builder.strip_public_school_home(after), builder.strip_public_school_home(before))
+        for changed in (
+            after.replace(row, row * 2, 1),
+            after.replace(row, row.replace("/geometry-memory/", "/other/"), 1),
+            after.replace(row, row.replace("7–11", "5–9"), 1),
+            after.replace(row, row + "<script>alert(1)</script>", 1),
+            after.replace(row, "", 1).replace(builder.PUBLIC_PICKER_END, row + builder.PUBLIC_PICKER_END, 1),
+            after.replace(builder.PUBLIC_PERCENT_ROW, "", 1),
+        ):
+            with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(changed)
+
     def test_percentage_entries_are_exact_public_only_variants(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
         home = (ROOT / "index.html").read_text()
         self.assertEqual(home.count(builder.PUBLIC_PERCENT_ROW), 1)
-        prior = home.replace(builder.PUBLIC_PERCENT_ROW, "", 1)
-        for raw in (home, prior):
+        # Test the two historical versions in their actual order, before the geometry addition.
+        percent = home.replace(builder.PUBLIC_GEOMETRY_ROW, "", 1)
+        prior = percent.replace(builder.PUBLIC_PERCENT_ROW, "", 1)
+        for raw in (home, percent, prior):
             self.assertEqual(hashlib.sha256(builder.strip_public_school_home(raw).encode()).hexdigest(),
                              "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
         for changed in (home.replace("prosto-procenty-6.html", "other.html", 1),
