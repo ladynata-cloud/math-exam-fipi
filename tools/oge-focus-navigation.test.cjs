@@ -89,12 +89,21 @@ assert(!lab.querySelector('meta[name="robots"][content*="noindex"]'), 'The lab r
 
 for (const file of ['index.html', 'oge/index.html', 'trainers/oge-course/index.html']) {
   const page = doc(file);
+  // PR #1147 added exactly one partner link to the home footer, never to the OGE menus.
+  const partnerLinks = page.querySelectorAll('.site-nav a[href="/partners/"], footer a[href="/partners/"]');
+  assert.equal(partnerLinks.length, file === 'index.html' ? 1 : 0, file + ' partner navigation count');
+  if (file === 'index.html') {
+    assert(partnerLinks[0].matches('footer.site-footer li > a'), 'Partner link belongs in the home footer');
+    assert.match(partnerLinks[0].textContent.trim(), /^Партнёрам(?:\s|$)/u);
+    assert.equal(doc('partners/index.html').querySelector('link[rel="canonical"]').href, 'https://mathexam.space/partners/');
+  }
   for (const anchor of page.querySelectorAll('.site-nav a, footer a')) {
     const href = anchor.getAttribute('href');
     if (!href.startsWith('/') && href !== cabinet) continue;
     // The teacher-material entry is already published on the general home (PR441).
     // Keep it scoped to home; OGE navigation retains its narrower allowlist.
     const permitted = file === 'index.html' ? new Set([...allowedNav, '/courses/', '/ege-baza/', '/ege-profil/', '/pedagogam/']) : allowedNav;
+    if (file === 'index.html' && anchor === partnerLinks[0]) permitted.add('/partners/');
     assert(permitted.has(href), file + ' has an unexpected navigation destination: ' + href);
   }
 }
