@@ -118,7 +118,7 @@ def graph_atoms(expected):
 
 
 def matches_proof_figure_ui(record, text, fixture_texts, item, fixture_oracles):
-    """Replay only the changed drawing controls on the verified source route."""
+    """Replay only the drawing controls and card heading of the live proof."""
     route = '/trainers/oge-task24-proofs.html'
     if (record['id'] != '65' or record['prefix'] or record.get('route') != route or
             record.get('finalPath') != route or (record.get('videoModelContext') or {}).get('sourceBase') !=
@@ -139,13 +139,29 @@ def matches_proof_figure_ui(record, text, fixture_texts, item, fixture_oracles):
     }
     for path, expected in assets.items():
         loaded = record.get('resources', {}).get(path, {})
-        if loaded.get('status') != 200 or loaded.get('sha256') != expected:
+        payload = (ROOT / path[1:]).read_bytes()
+        if loaded.get('status') != 200 or loaded.get('sha256') != digest(payload):
             return False
-        if digest((ROOT / path[1:]).read_bytes()) != expected:
+        if path == '/trainers/oge-course-proof.js':
+            # Only the index used for a reordered step changed. Reconstruct
+            # the reviewed callback before checking the original asset pin.
+            indexed = (b" qa('.chain .citem',main).forEach((node,position)=>{\n"
+                       b"  const i=Number(node.dataset.proofStep??position);\n")
+            if payload.count(indexed) != 1:
+                return False
+            payload = payload.replace(indexed, b" qa('.chain .citem',main).forEach((node,i)=>{\n", 1)
+        if digest(payload) != expected:
             return False
-    return (any(original.count(old) == 1 and text == original.replace(old, caption, 1)
+    # Both controls belong to the first screen. Later prompts contain only
+    # the condition, so their exact reviewed text is carried over unchanged.
+    old_heading = 'КАРТОЧКИ — ВЫБИРАЙ ПО ПОРЯДКУ'
+    new_heading = 'КАКИЕ УТВЕРЖДЕНИЯ УЖЕ МОЖНО ОБОСНОВАТЬ?'
+    def current_prompt(original):
+        return original.replace(old, caption, 1).replace(old_heading, new_heading, 1)
+
+    return (any(original.count(old) == original.count(old_heading) == 1 and text == current_prompt(original)
                 for original in fixture_texts) and
-            any(item == dict(oracle, prompt=oracle['prompt'].replace(old, caption, 1))
+            any(item == dict(oracle, prompt=current_prompt(oracle['prompt']))
                 for oracle in fixture_oracles))
 
 

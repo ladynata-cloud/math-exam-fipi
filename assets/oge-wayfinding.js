@@ -8,6 +8,34 @@
     return;
   }
 
+  // Keep the six assessed items and their progress intact. The optional primer
+  // is outside #map, which the module replaces when marks change.
+  const path = (location.pathname || '').replace(/index\.html$/, '');
+  const percentStart = {
+    '/trainers/oge-basics/': ['#percentages .percent-card .actions', 'oge-basics'],
+    '/trainers/oge-basics/percentages/': ['header.card', 'oge-percent'],
+    '/trainers/oge-basics/percentages/percent-meaning.html': ['#view-home', 'oge-meaning']
+  }[path];
+  if (percentStart && /^https?:$/.test(location.protocol) && !window.MathExamBookEdition) {
+    const params = new URLSearchParams(location.search);
+    const parent = document.querySelector(percentStart[0]);
+    if (parent && !['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))
+        && !params.getAll('mode').includes('exam') && !parent.querySelector('[data-percent-intro]')) {
+      const intro = document.createElement('a');
+      intro.dataset.percentIntro = percentStart[1];
+      intro.href = '/trainers/prosto-procenty-6.html?from=' + percentStart[1];
+      intro.className = 'btn ' + (percentStart[1] === 'oge-basics' ? 'secondary' : 'ghost');
+      intro.textContent = 'Просто проценты с нуля';
+      if (percentStart[1] === 'oge-basics') parent.prepend(intro);
+      else {
+        const lead = document.createElement('p');
+        lead.append('Трудно представить 1%? ', intro);
+        if (percentStart[1] === 'oge-percent') parent.append(lead);
+        else parent.prepend(lead);
+      }
+    }
+  }
+
   // This route is opened only by the graph example on the teacher's page.
   if (location.pathname !== '/trainers/oge-task11-graphs-trainer.html' ||
       location.search !== '?from=lessons' || location.protocol === 'file:') return;

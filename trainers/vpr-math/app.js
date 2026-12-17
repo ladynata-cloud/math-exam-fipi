@@ -376,6 +376,43 @@ function writeBoardState(value){
 }
 
 function current(){if(routeView.view!=='lesson')return null;const t=TASK.get(routeView.task).task;return {task:t,state:getState(t,routeView.mode)};}
+function integerCue(task, index, answer, value) {
+ const step = task.steps[index];
+ const target = step.answer.value;
+ const first = task.steps[0].answer.value;
+ const last = index === task.steps.length - 1;
+
+ if (task.id === 'g6-integers-1') {
+  if (index === 0 && step.options[answer] === 'Минус') return 'Начни на числовой прямой в отрицательной точке. Хватит ли шагов вправо, чтобы перейти через ноль?';
+  if (index === 0) return 'В нуле закончился бы путь из двух одинаковых по длине отрезков. Сравни модули слагаемых.';
+  if (C.near(value, -target)) return 'Расстояние до нуля получилось верным. По какую сторону от нуля заканчивается движение?';
+ }
+ if (task.id === 'g6-integers-2' && index === 0) return 'Посчитай отрицательные множители. Как меняется знак произведения при замене знака второго множителя?';
+ if (task.id === 'g6-integers-3' && index === 0) {
+  if (step.options[answer]?.startsWith('−')) return 'Сравни первое число в условии и в своей записи. Какое число меняют на противоположное при замене вычитания сложением?';
+  return 'Ты записал вычитание положительного числа. При вычитании отрицательного результат должен стать больше или меньше начального числа?';
+ }
+ if ((task.id === 'g6-integers-2' || index === 0 && (task.id === 'g6-integers-4' || task.id === 'g6-integers-6')) &&
+     C.near(value, -target)) return 'Модуль произведения совпал. Сколько в произведении отрицательных множителей и какой знак это даёт?';
+ if (step.prompt.includes('|') && value < 0) return 'Отметь число и ноль на прямой. Может ли расстояние между этими отметками иметь знак минус?';
+ if (task.id === 'g6-integers-4' && last) {
+  if (C.near(value, first)) return 'Это произведение из первого шага. Какое действие осталось выполнить с ним?';
+  if (C.near(value, -target)) return 'Модуль совпал. Начни от найденного произведения и двигайся вправо: перейдёшь ли ты через ноль?';
+ }
+ if (task.id === 'g6-integers-5' && last) {
+  const second = task.steps[1].answer.value;
+  if (C.near(value, first + second)) return 'Получилась сумма двух расстояний. Какое действие записано между знаками модуля в условии?';
+  if (C.near(value, second - first)) return 'Сравни порядок действий: какое из двух расстояний записано перед знаком вычитания?';
+ }
+ if (task.id === 'g6-integers-6' && last) {
+  const second = task.steps[1].answer.value;
+  if (C.near(value, first - second)) return 'Проверь знак второго слагаемого. Подставь в выражение найденный модуль вместе с его знаком.';
+  if (C.near(value, Math.abs(first) + second)) return 'Ты сложил величины двух модулей. Есть ли знак модуля у первого слагаемого?';
+  if (C.near(value, -target)) return 'Расстояние до нуля верное. У какого слагаемого модуль больше и какой у него знак?';
+ }
+ return '';
+}
+
 function check(index){
  if(!canEdit())return;
  const cur=current();if(!cur)return;
@@ -396,7 +433,7 @@ function check(index){
   let message='Проверь решение в тетради и попробуй ещё раз.';
   if(s.mode==='learn'){
    const value=C.number(answer);
-   let cue='';
+   let cue=t.id.startsWith('g6-integers-') ? integerCue(t,index,answer,value) : '';
    if(t.id==='g7-process-graphs-5'||t.id==='g7-process-graphs-6'){
     const option=p.options?.[answer];
     const path=t.steps[1].answer.value,oneWay=path/2,totalTime=t.steps[2].answer.value;

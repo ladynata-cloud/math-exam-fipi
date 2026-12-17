@@ -370,3 +370,49 @@ test('two area scales reuse 100 cells and reserve credit for the independent con
  input.value='20 000'; check.click();
  assert.notEqual(progress(),initial); assert(!d.querySelector('#lessonNext').disabled);
 });
+
+
+test('append-zero quotient keeps the comma fixed throughout practice and in both book editions',async t=>{
+ const file='multiplication-division/division-append-zeros.html';
+ const sources=[path.join(base,file),...['v1','v2'].map(v=>path.join(root,'book/oge/2026-10-31',v,'trainers/oge-basics',file))];
+ const renderers=sources.map(source=>{
+  const html=fs.readFileSync(source,'utf8');
+  const code=html.slice(html.indexOf('function builtQuotient('),html.indexOf('function renderDigits('));
+  return require('node:vm').runInNewContext('(state)=>{'+code+';return builtQuotient();}');
+ });
+ const cases=[
+  {draws:[1.5/8,6.5/99],problem:'7 : 4',prefix:['1','1,7','1,75']},
+  {draws:[3.5/8,.5/99],problem:'1 : 8',prefix:['0','0,1','0,12','0,125']},
+  {draws:[7.5/8,1.5/99],problem:'2 : 50',prefix:['0','0,0','0,04']},
+  {draws:[4.5/8,50.5/99],problem:'51 : 20',prefix:['2','2,5','2,55']}
+ ];
+ for(const c of cases){
+  const {d,w}=await mount(t,file,{draws:c.draws});
+  const get=id=>d.getElementById(id),shown=()=>get('quotientDisplay').textContent;
+  const enter=value=>{
+   get('answerArea').querySelector('input').value=String(value);
+   get('answerArea').querySelector('button').click();
+  };
+  const task=w.__trainerDebug.state().task;
+  assert.equal(get('taskTitle').textContent,c.problem);
+  assert.equal(shown(),'—');
+  assert.equal(task.steps.length,c.prefix.length);
+  for(const [i,prefix] of c.prefix.entries()){
+   if(i){
+    get('bringBtn').click();
+    if(i===task.commaBefore){
+     get('commaBtn').click();
+     assert.equal(shown(),c.prefix[i-1]+',');
+    }
+   }
+   const step=task.steps[i];
+   get('multiples').querySelectorAll('button')[step.qd].click();
+   assert.equal(shown(),prefix);
+   for(const render of renderers)assert.equal(render({task,quotient:prefix.replace(',',''),commaPlaced:prefix.includes(',')}),prefix);
+   enter(step.prod);assert.equal(shown(),prefix);
+   enter(step.rem);assert.equal(shown(),prefix);
+  }
+  assert.equal(get('feedback').querySelector('strong').textContent,c.prefix.at(-1));
+  get('nextBtn').click();assert.equal(shown(),'—');
+ }
+});

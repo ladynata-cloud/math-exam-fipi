@@ -70,10 +70,36 @@ const server = http.createServer((req,res)=>{try{
     const taskSpec=await spec(id,23),photo=id.startsWith('grade7-r-photo-proof-');await hydrate('a',taskSpec);
     await change('a',f=>f.locator(photo?'[data-proof-start]':'[data-stage="2"]').click());
     let event=await change('a',f=>f.locator('#hint').click());
-    const hint=photo?await frame('a').evaluate(task=>PathPracticeView.photoProof.lesson(task).hints[0],taskSpec.task):taskSpec.task.steps[0].why;
+    // The 16 arithmetic and algebra families now offer a question, an optional
+    // line to complete, then the full explanation. Check all three on both peers.
+    const guided = /^grade7-[ab]-/.test(id);
+    const row = guided ? await frame('a').evaluate(task => {
+      const source = task.id.startsWith('grade7-a-') ? PathData.grade7Algebra : PathData.grade7Foundations;
+      const first = source.guide(task).rows[0];
+      return {ask:first.ask,work:first.work};
+    },taskSpec.task) : null;
+    const hint = photo ? await frame('a').evaluate(task=>PathPracticeView.photoProof.lesson(task).hints[0],taskSpec.task)
+      : guided ? row.ask : taskSpec.task.steps[0].why;
     assert.equal(event.state.view.hintText,hint,id);
     await hydrate('b',taskSpec,event.state,true);
-    assert.equal(await frame('b').locator('#hintText').textContent(),hint,id);
+    if (guided) {
+      assert(row.ask && row.work && taskSpec.task.steps[0].why,id+' three distinct slots');
+      const expected = await frame('a').evaluate(lines=>lines.map(line=>{
+        const span=document.createElement('span');
+        span.innerHTML=PathPracticeView.math(line);
+        return span.textContent;
+      }),[row.ask,row.work,taskSpec.task.steps[0].why]);
+      for (const peer of ['a','b']) {
+        const panel = frame(peer).locator('#hintText');
+        assert.deepEqual(await panel.locator('p').allTextContents(),expected,id+' exact question, work and original explanation');
+        assert.equal(await panel.locator('details').count(),2,id);
+        assert.equal(await panel.locator('details[open]').count(),0,id+' explanations stay opt-in');
+        assert(await panel.locator('[data-method-question]').isVisible(),id);
+        assert(!(await panel.locator('.try-work').isVisible()),id);
+      }
+    } else {
+      assert.equal(await frame('b').locator('#hintText').textContent(),hint,id);
+    }
     const answer=await frame('a').evaluate(task=>PathData.answerText(task.steps[0]),taskSpec.task);
     const choice=taskSpec.task.steps[0].choices?.find(c=>c.value===answer);
     await change('a',f=>choice?f.locator('[data-answer-choice="'+answer+'"]').click():f.locator('#answer').fill(answer));

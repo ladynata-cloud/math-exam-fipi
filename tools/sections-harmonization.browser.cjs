@@ -137,7 +137,10 @@ function expectedScene(lesson, config) {
   let labels = [...known];
   if (guidance && Array.isArray(subset) && !config.construction) {
     const focus = config.focusNames ?? lesson.steps[Math.max(0, config.count - 1)]?.focusNames ?? [];
-    labels = [...new Set([...subset, ...added, ...focus])].filter(name => known.has(name));
+    // All authored givens and named vertices are required, including those
+    // outside the initial teaching focus. This adds to the minimum label set.
+    const named = bodies.filter(name => (lesson.condition || '').includes(displayName(name)));
+    labels = [...new Set([...subset, ...added, ...focus, ...(lesson.model.given || []), ...named])].filter(name => known.has(name));
   }
   labels = labels.filter(name => points[name] && inPlane(name)).sort();
   const viewDirection = [Math.sin(config.camera.yaw) * Math.cos(config.camera.pitch), Math.cos(config.camera.yaw) * Math.cos(config.camera.pitch), Math.sin(config.camera.pitch)];

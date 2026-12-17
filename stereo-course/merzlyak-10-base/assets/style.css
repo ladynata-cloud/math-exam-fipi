@@ -82,3 +82,7 @@
  .merzlyak-personal .merzlyak-task-actions button{font-size:.85rem;padding:.35rem .4rem}
  .merzlyak-personal .am-controls .am-button{padding:.45rem .3rem}
 }
+
+.journey-actions [data-catalog-shortcut]{background:white;color:#175636}
+.merzlyak-personal [data-answer-hint],.merzlyak-personal [data-hint-offer],.merzlyak-personal [data-compare-conclusion]{font-size:.9rem;min-height:44px;margin:.3rem .4rem .3rem 0}
+.merzlyak-personal #reviewed-conclusion,.merzlyak-personal [data-final-feedback]:not(:empty){background:#f2f8f3;border-left:3px solid #76a78b;padding:.65rem;font-size:.95rem;overflow-wrap:anywhere}

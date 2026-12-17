@@ -6,6 +6,8 @@
  const ids=new Set(['box','roundbody','pyramid','scale','practice-displacement','practice-pour','practice-joined-surface','practice-faces','practice-cone-area','practice-pyramid-lateral','practice-box-diagonal','practice-similar-volume']);
  const path=(d,{fill='none',color='#216e56',dash=false,width=3}={})=>`<path d="${d}" fill="${fill}" stroke="${color}" stroke-width="${width}"${dash?' stroke-dasharray="7 6"':''} stroke-linejoin="round"/>`;
  const line=(a,b,options)=>path(`M${a}L${b}`,options);
+ // Two legs are already drawn. Add just the inner sides of the square.
+ const rightAngle=(x,y,dx,dy,dash=false)=>`<g data-stereo-aux="right-angle">${path(`M${x} ${y+dy}h${dx}V${y}`,{color:'#8d461f',width:2.5,dash})}</g>`;
  const label=(x,y,value,given)=>`<text x="${x}" y="${y}" text-anchor="middle"${given?` data-stereo-given="${E(given)}"`:''}>${E(value)}</text>`;
  const fraction=(x,y,num,den,given)=>`<g${given?` data-stereo-given="${E(given)}"`:''} aria-label="${E(num)} / ${E(den)}">${label(x,y-9,num)}${line([x-22,y],[x+22,y],{color:'#173e3c',width:2})}${label(x,y+25,den)}</g>`;
  // Fixed front view: the upper half of a horizontal ring is its rear half.
@@ -19,7 +21,8 @@
   let s=path('M75 105H275L345 55H145Z',{fill:'#edf6f0'})+path('M75 105H275V260H75Z',{fill:'#f5faf7'})+path('M275 105L345 55V210L275 260Z',{fill:'#e3efe7'});
   s+=path('M75 260L145 210H345M145 210V55',{dash:true,color:'#8da99a',width:2});
   if(seam)s+=path('M175 105V260M175 105L245 55',{color:'#a66a37',width:2});
-  if(diagonal)s+=line([75,260],[275,105],{color:'#b05d2d',width:4})+label(160,145,'d = '+F(labels.d),'diagonal');
+  s+=rightAngle(275,260,-19,-19);
+  if(diagonal)s+=line([75,260],[275,105],{color:'#b05d2d',width:4})+label(191,136,'d = '+F(labels.d),'diagonal');
   if(labels.a!==undefined)s+=label(seam?123:175,296,F(labels.a),'a');
   if(labels.b!==undefined)s+=label(329,253,F(labels.b),'b');
   if(labels.h!==undefined)s+=label(43,189,F(labels.h),'height');
@@ -32,6 +35,7 @@
   s+=path(`M${left} 75V265M${right} 75V265`)+ring(210,75,radiusSize,rim,{kind:'cylinder-top',backHidden:false})+ring(210,265,radiusSize,rim,{kind:'cylinder-base'});
   if(water)s+=ring(210,top,radiusSize,rim,{kind:'water-level',color:'#3b7891',fill:'#d9edf6',width:2});
   s+=line([210,75],[right,75],{color:'#b05d2d'})+label(210+radiusSize/2,38,radius,'radius');
+  if(!water)s+=rightAngle(right,75,-18,18,true);
   if(water){
    const x=right+17;
    s+=`<g data-stereo-aux="water-depth">${line([x,top],[x,265],{color:'#b05d2d',width:2})}${path(`M${x-5} ${top}h10M${x-5} 265h10`,{color:'#b05d2d',width:2})}</g>`;
@@ -45,24 +49,44 @@
   const apexY=268-heightPx;
   let s=path(`M${210-radiusPx} 268L210 ${apexY}L${210+radiusPx} 268`,{fill:'#edf6f0'})+ring(210,268,radiusPx,radiusPx*28/108,{kind:'cone-base'});
   if(radius!==undefined)s+=`<g data-hidden="true" data-stereo-aux="radius">${line([210,268],[210+radiusPx,268],{color:'#b05d2d',dash:true})}</g>`+label(210+radiusPx/2,326,'r = '+F(radius),'radius');
-  if(height!==undefined)s+=line([210,40],[210,268],{color:'#b05d2d',dash:true})+label(168,173,'h = '+F(height),'height')+path('M210 249H229V268',{color:'#b05d2d',width:2,dash:true});
+  if(height!==undefined)s+=line([210,40],[210,268],{color:'#b05d2d',dash:true})+label(169,222,'h = '+F(height),'height')+rightAngle(210,268,19,-19,true);
   if(slant!==undefined)s+=label(265+radiusPx/2,apexY+heightPx/2,'l = '+F(slant),'slant');
-  if(cut){const y=40+228*cut;s+=ring(210,y,108*cut,28*cut,{kind:'cone-section',color:'#b05d2d'});s+=line([72,40],[72,y],{color:'#b05d2d',dash:true});s+=label(47,(40+y)/2+8,'h');s+=line([350,40],[350,268],{color:'#6c8277',dash:true})+label(376,165,'H');}
+  if(cut){
+   const y=40+228*cut;
+   s+=ring(210,y,108*cut,28*cut,{kind:'cone-section',color:'#b05d2d'});
+   // The two heights start at the same vertex, not at the base of the frustum.
+   s+=line([210,40],[210,268],{color:'#6c8277',dash:true,width:2});
+   s+=line([210,268],[318,268],{color:'#6c8277',dash:true,width:2})+rightAngle(210,268,19,-19,true);
+   s+=line([72,40],[72,y],{color:'#b05d2d'})+path(`M65 40h14M65 ${y}h14`,{color:'#b05d2d'});
+   s+=label(47,(40+y)/2+8,'h')+path('M350 40V268M343 40h14M343 268h14',{color:'#526c6b'})+label(376,165,'H');
+  }
   if(smallVolume!==undefined)s+=label(210,20,'V малого = '+F(smallVolume),'small-volume');
   if(wholeVolume!==undefined)s+=label(210,20,'V большого = '+F(wholeVolume),'whole-volume');
   if(ratio!==undefined)s+=fraction(150,335,'h','H')+label(196,343,'=')+fraction(244,335,1,ratio,'height-ratio');
   return s;
  }
  function pyramid(n,side,edge,height){
-  const pts=n===6?[[90,243],[185,284],[290,263],[331,217],[233,181],[130,198]]:[[85,248],[251,282],[333,213],[167,180]],apex=[210,43];
-  const front=n===6?4:3;
+  // Affine view of a regular base. Opposite vertices have one midpoint.
+  const cx=210,cy=232,apex=[cx,43],radius=132,tilt=.38;
+  const pts=Array.from({length:n},(_,i)=>{
+   const angle=(n===6?180:157)*Math.PI/180-2*Math.PI*i/n;
+   return [cx+radius*Math.cos(angle),cy+radius*tilt*Math.sin(angle)];
+  });
+  const front=n/2+1;
   let s=path('M'+pts.map(p=>p.join(',')).join('L')+'Z',{fill:'#edf6f0',width:0});
   s+=path('M'+pts.slice(0,front).map(p=>p.join(',')).join('L'));
   s+=path('M'+pts.slice(front-1).concat([pts[0]]).map(p=>p.join(',')).join('L'),{dash:true,color:'#8da99a'});
   pts.forEach((p,i)=>{s+=line(p,apex,{dash:i>=front,color:i>=front?'#8da99a':'#216e56'});});
-  if(side!==undefined)s+=label(n===6?128:157,304,'a = '+F(side),'side');
-  if(edge!==undefined)s+=label(95,151,F(edge),'lateral-edge');
-  if(height!==undefined)s+=line(apex,[210,234],{color:'#b05d2d',dash:true})+label(259,170,'h = '+F(height),'height')+path('M210 216L225 218V236',{color:'#b05d2d',width:2,dash:true});
+  if(side!==undefined)s+=label((pts[0][0]+pts[1][0])/2,310,'a = '+F(side),'side');
+  if(edge!==undefined)s+=label(102,151,F(edge),'lateral-edge');
+  if(height!==undefined){
+   const hidden={color:'#b05d2d',dash:true};
+   // The mark must terminate on a ray in the base. Use the segment from
+   // the foot of the altitude to the right edge, at the same projected y.
+   const [a,b]=pts.slice(1,3),x=n===6?pts[3][0]:a[0]+(cy-a[1])*(b[0]-a[0])/(b[1]-a[1]);
+   s+=line(apex,[cx,cy],hidden)+line([cx,cy],[x,cy],hidden);
+   s+=rightAngle(cx,cy,19,-19,true)+label(274,192,'h = '+F(height),'height');
+  }
   return s;
  }
  function composite(n){
@@ -92,10 +116,10 @@
   switch(id){
    case 'box':figures=[figure('Закрытая коробка',box({a:m.a,b:m.b,h:m.h}))];break;
    case 'roundbody':{
-    if(m.body==='sphere')figures=[figure('Шар',`<circle cx="210" cy="164" r="112" fill="#edf6f0" stroke="#216e56" stroke-width="3"/>`+ring(210,164,112,28,{kind:'sphere-equator',width:2})+`<g data-hidden="true" data-stereo-aux="radius">${line([210,164],[322,164],{color:'#b05d2d',dash:true})}</g>`+`<circle cx="210" cy="164" r="3" fill="#173e3c"/>`+label(266,149,'r = '+F(m.a),'radius'))];
+    if(m.body==='sphere')figures=[figure('Шар',`<circle cx="210" cy="164" r="112" fill="#edf6f0" stroke="#216e56" stroke-width="3"/>`+ring(210,164,112,28,{kind:'sphere-equator',width:2})+`<g data-hidden="true" data-stereo-aux="radius">${line([210,164],[322,164],{color:'#b05d2d',dash:true})}</g>`+`<circle cx="210" cy="164" r="3" fill="#173e3c"/>`+label(256,116,'r = '+F(m.a),'radius'))];
     else figures=[figure(m.body==='cone'?'Конус':'Цилиндр',m.body==='cone'?cone({radius:m.a,height:m.h}):cylinder({radius:'r = '+F(m.a),height:m.h}))];break;
    }
-   case 'pyramid':figures=[figure('Пирамида с квадратным основанием',pyramid(4,m.a,undefined,m.h))];break;
+   case 'pyramid':figures=[figure('Пирамида с квадратным основанием',pyramid(4,m.a,undefined,m.h))];note+=' Высота h перпендикулярна основанию. На рисунке она проходит через центр квадрата. Для вычисления объёма это не обязательно.';break;
    case 'scale':figures=[figure('Сечение параллельно основанию',cone({cut:1/3,wholeVolume:27*(2+t.seed%7),ratio:3}))];note+=' h — высота малого конуса, H — высота большого. Измерять длины по экрану не нужно.';break;
    case 'practice-displacement':figures=[figure('До погружения',tank(p.litres,p.factor,false)),figure('После погружения',tank(p.litres,p.factor,true))];note+=' Схема вертикального сечения бака. Деталь целиком под водой; вода не вылилась.';break;
    case 'practice-pour':{

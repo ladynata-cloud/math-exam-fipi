@@ -31,19 +31,19 @@
     background:rgba(250,250,244,.92);padding:16px;text-decoration:none;color:inherit;
     transition:transform .12s ease, box-shadow .12s ease}
   a.tcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(22,48,127,.14)}
-  .tcard.soon{border-style:dashed;border-color:var(--muted);opacity:.75}
   .tfor{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
-  .tcard.soon .tfor{color:var(--muted)}
   .th{font-size:17.5px;font-weight:800;color:var(--ink-strong);line-height:1.2}
   .td{font-size:14px;color:var(--graphite);margin:0}
   .kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
   .chip{font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);
     border:1px solid rgba(30,58,159,.35);border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.6)}
-  .tcard.soon .chip{color:var(--muted);border-color:rgba(103,112,126,.4)}
   .prog{margin-top:auto;padding-top:8px;font:700 12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
   .prog b{color:var(--ink-strong)}
   .prog .done{color:var(--ok)}
-  .soonmark{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+  .start18{display:flex;gap:9px;flex-wrap:wrap}
+  .start18 a{font-size:16px;text-decoration:none;padding:11px 15px;border:1px solid #006c61;border-radius:9px;background:white;color:#006c61;font-weight:700}
+  .start18 a:first-child,.start18 a:hover{background:#006c61;color:white}
+  @media(max-width:360px){.grid{grid-template-columns:1fr}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -56,33 +56,41 @@
 <div class="wrap">
   <a class="back" href="../../index.html">← Курс</a>
   <p class="eyebrow">задание 18 · профильный ЕГЭ · параметры</p>
-  <h1>Параметры: от kx = b до плоскости XOA</h1>
-  <p class="lede">Курс собран по главам: сначала уравнения-«кирпичи» (линейные, квадратные, дробные, корни, модули), затем методы решения задач с параметром и большой практикум. В каждой главе — живые графики, перевёртыши «найди ошибку», квиз и домашнее задание. Прогресс сохраняется в этом браузере.</p>
+  <h1>Задачи с параметром</h1>
+  <p class="lede">Начни с графика или выбери тему. В практикуме 60 базовых задач и ещё 40 на перенос. Сначала запиши свой первый ход, затем сравни его с разбором.</p>
+  <nav class="start18" aria-label="Практикум по параметрам">
+    <a href="workshop.html">Решать по шагам →</a>
+    <a href="workshop.html#map">60 задач по темам</a>
+    <a href="workshop.html#methods">Как выбрать метод</a>
+    <a href="workshop.html?practice=mix18">Диагностика · 3 задачи со скрытыми методами</a>
+    <a href="workshop.html#review">Повторить</a>
+  </nav>
 
   <h2>Главы</h2>
-  <p class="gsub">База: каждое семейство уравнений — отдельная глава с живыми моделями.</p>
+  <p class="gsub">База: каждое семейство уравнений — отдельная глава с примерами.</p>
   <div class="grid" id="gChapters"><!-- seo-catalog-fallback:gChapters:start -->
 <a class="tcard" href="intro.html"><p class="tfor">урок 0 · старт</p><p class="th">Что такое параметр</p><p class="td">Две роли буквы, ответ-словарь и первое особое значение. Живые модели: безобидная и опасная буква, дрилл «Три исхода» и графический счётчик |x| = a.</p><div class="kit"><span class="chip">две роли буквы</span><span class="chip">Три исхода</span><span class="chip">|x| = a</span><span class="chip">ответ-словарь</span></div></a>
 <a class="tcard" href="linear.html"><p class="tfor">глава 1 · база</p><p class="th">Линейные уравнения и неравенства</p><p class="td">Рефлекс k·x = b: три случая по коэффициенту при x. Две прямые на графике, Загадочная прямая и мини-тест 2109.</p><div class="kit"><span class="chip">две прямые</span><span class="chip">Загадочная прямая</span><span class="chip">перевёртыши</span><span class="chip">тест 2109</span></div></a>
 <a class="tcard" href="quadratic.html"><p class="tfor">глава 2 · квадратные</p><p class="th">Квадратные уравнения</p><p class="td">Разложение подбором, живой дискриминант «касание оси», расположение корней относительно точки и Виета с проверкой.</p><div class="kit"><span class="chip">Загадочная парабола</span><span class="chip">касание оси</span><span class="chip">корни и точка</span><span class="chip">Виета</span></div></a>
 <a class="tcard" href="fractional.html"><p class="tfor">глава 3 · дроби</p><p class="th">Дробно-рациональные уравнения</p><p class="td">Числитель даёт кандидатов, знаменатель — выколотые точки. Считаем выживших: живая дробь, Загадочная гипербола и вырождение дробно-линейной.</p><div class="kit"><span class="chip">живая дробь</span><span class="chip">Загадочная гипербола</span><span class="chip">вырождение</span><span class="chip">задачи 9–10</span></div></a>
 <a class="tcard" href="irrational.html"><p class="tfor">глава 4 · корни</p><p class="th">Иррациональные уравнения</p><p class="td">Возведение в квадрат рождает призрачную ветвь — посторонние корни видно глазами. Касание прямой, Загадочный корень и отрезки-лучи теста 0510.</p><div class="kit"><span class="chip">корень против прямой</span><span class="chip">Загадочный корень</span><span class="chip">отрезок и луч</span><span class="chip">тест 0510</span></div></a>
-<div class="tcard soon"><p class="tfor">глава 5 · модули</p><p class="th">Уравнения с модулем</p><p class="td">«Резиновая галочка» |x − a| + b: движение вершины, счёт решений, два модуля на одной оси.</p><div class="kit"><span class="chip">галочка</span><span class="chip">|x−a|=|x−b|</span><span class="chip">три корня</span></div><p class="prog"><span class="soonmark">скоро — глава в сборке</span></p></div><div class="tcard soon"><p class="tfor">глава 6 · системы</p><p class="th">Системы и окружности</p><p class="td">Окружность против многоугольника: касания, углы, счёт общих точек. Задачи №13–14 банка.</p><div class="kit"><span class="chip">окружность и ромб</span><span class="chip">две окружности</span><span class="chip">касания</span></div><p class="prog"><span class="soonmark">скоро — глава в сборке</span></p></div>
+<a class="tcard" href="workshop.html#abs1"><p class="tfor">глава 5 · модули</p><p class="th">Уравнения с модулем</p><p class="td">Расстояния, вложенные модули и число корней на отрезке.</p><div class="kit"><span class="chip">Модули и радикалы</span></div></a>
+<a class="tcard" href="workshop.html#geo1"><p class="tfor">глава 6 · системы</p><p class="th">Системы и окружности</p><p class="td">Пересечения прямых и окружностей, симметрия, касание и подсчёт пар.</p><div class="kit"><span class="chip">От лучей до ромба</span></div></a>
 <!-- seo-catalog-fallback:gChapters:end --></div>
 
   <h2>Методы</h2>
   <p class="gsub">Три взгляда на одну задачу: аналитика, графики в плоскости XOY, плоскость XOA.</p>
   <div class="grid" id="gMethods"><!-- seo-catalog-fallback:gMethods:start -->
-<div class="tcard soon"><p class="tfor">метод · аналитика</p><p class="th">Аналитический метод</p><p class="td">Равносильные переходы, замена, симметрия корней. Уроки 8–10 исходного курса: 6 + 3 + 6 задач.</p><div class="kit"><span class="chip">равносильность</span><span class="chip">замена</span><span class="chip">симметрия</span></div><p class="prog"><span class="soonmark">скоро — глава в сборке</span></p></div>
 <a class="tcard" href="/ege-profil/azbuka-metodov/?exam=19&amp;back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23gMethods#/parameter-methods/plane"><p class="tfor">метод · графики</p><p class="th">Параметр как координата</p><p class="td">Проведи горизонталь в плоскости (x, a) и найди уровни, на которых система имеет решение.</p></a>
+<a class="tcard" href="workshop.html#alg1"><p class="tfor">метод · аналитика</p><p class="th">Аналитический метод</p><p class="td">Особые значения, теорема Виета, расположение корней и замена переменной.</p><div class="kit"><span class="chip">Алгебраические приёмы</span></div></a>
 <!-- seo-catalog-fallback:gMethods:end --></div>
 
   <h2>Практикум и зачёт</h2>
-  <p class="gsub">Задачи в формате ЕГЭ: разбор, дриллы «сколько решений» и зачётная серия.</p>
+  <p class="gsub">Тренируй подсчёт решений и проверь, все ли случаи попали в ответ.</p>
   <div class="grid" id="gFinal"><!-- seo-catalog-fallback:gFinal:start -->
-<a class="tcard" href="graphic.html"><p class="tfor">практикум · 6 задач</p><p class="th">Параметр на графике</p><p class="td">Шесть задач формата ЕГЭ с разбором по шагам, дриллы «сколько решений» и зачётная серия из 8 вопросов.</p><div class="kit"><span class="chip">6 задач</span><span class="chip">дриллы</span><span class="chip">зачёт-серия 8</span></div></a>
-<a class="tcard" href="../../exam/variant.html?m=18"><p class="tfor">экзамен · линия 18</p><p class="th">Вариант по линии 18</p><p class="td">Экзаменационный тренажёр всего курса: генератор задач по параметрам из всех глав — линейные, Виета, расположение корней, дроби, модуль и корень. Каждая задача с разбором по шагам.</p><div class="kit"><span class="chip">8 генераторов</span><span class="chip">разбор по шагам</span><span class="chip">формат ЕГЭ</span></div></a>
-<div class="tcard soon"><p class="tfor">зачёт · финал</p><p class="th">Зачётные задачи курса</p><p class="td">|2x − a| ≤ |x − 1| с отрезком длины 1 и задача со звёздочкой про корни по обе стороны от −3.</p><div class="kit"><span class="chip">отрезок длины 1</span><span class="chip">звёздочка</span></div><p class="prog"><span class="soonmark">скоро — глава в сборке</span></p></div>
+<a class="tcard" href="graphic.html"><p class="tfor">практикум · 6 задач</p><p class="th">Параметр на графике</p><p class="td">Шесть задач с разбором и зачёт из 8 графиков. Сосчитай пересечения, проверь вершины, концы и горизонтальные участки.</p><div class="kit"><span class="chip">6 задач</span><span class="chip">дриллы</span><span class="chip">зачёт-серия 8</span></div></a>
+<a class="tcard" href="../../exam/variant.html?m=18"><p class="tfor">тренировка · линия 18</p><p class="th">Генератор базовых задач №18</p><p class="td">Случайная задача по одной из тем — линейные и квадратные уравнения, дроби, модуль или корень. Системы и другие сложные случаи разбираем в практикуме.</p><div class="kit"><span class="chip">8 генераторов</span><span class="chip">разбор по шагам</span><span class="chip">базовые темы</span></div></a>
+<a class="tcard" href="workshop.html#solo/length"><p class="tfor">письменная работа</p><p class="th">Три задачи для самопроверки</p><p class="td">Реши задачи 58–60 по порядку. Кнопка «Следующая» откроет следующую задачу. Программа проверяет итоговые ответы по отдельности. Обоснования сверь с образцами.</p><div class="kit"><span class="chip">3 задачи</span></div></a>
 <!-- seo-catalog-fallback:gFinal:end --></div>
 </div>
 
@@ -125,64 +133,59 @@
   }
 
   var chapters=[
-    { for:"урок 0 · старт", h:"Что такое параметр", href:"intro.html", ready:true,
+    { for:"урок 0 · старт", h:"Что такое параметр", href:"intro.html",
       d:"Две роли буквы, ответ-словарь и первое особое значение. Живые модели: безобидная и опасная буква, дрилл «Три исхода» и графический счётчик |x| = a.",
       kit:["две роли буквы","Три исхода","|x| = a","ответ-словарь"],
       prog:function(){return chapterProg("param18-intro","серия");} },
-    { for:"глава 1 · база", h:"Линейные уравнения и неравенства", href:"linear.html", ready:true,
+    { for:"глава 1 · база", h:"Линейные уравнения и неравенства", href:"linear.html",
       d:"Рефлекс k·x = b: три случая по коэффициенту при x. Две прямые на графике, Загадочная прямая и мини-тест 2109.",
       kit:["две прямые","Загадочная прямая","перевёртыши","тест 2109"],
       prog:function(){return chapterProg("param18-linear","серия");} },
-    { for:"глава 2 · квадратные", h:"Квадратные уравнения", href:"quadratic.html", ready:true,
+    { for:"глава 2 · квадратные", h:"Квадратные уравнения", href:"quadratic.html",
       d:"Разложение подбором, живой дискриминант «касание оси», расположение корней относительно точки и Виета с проверкой.",
       kit:["Загадочная парабола","касание оси","корни и точка","Виета"],
       prog:function(){return chapterProg("param18-quadratic","серия");} },
-    { for:"глава 3 · дроби", h:"Дробно-рациональные уравнения", href:"fractional.html", ready:true,
+    { for:"глава 3 · дроби", h:"Дробно-рациональные уравнения", href:"fractional.html",
       d:"Числитель даёт кандидатов, знаменатель — выколотые точки. Считаем выживших: живая дробь, Загадочная гипербола и вырождение дробно-линейной.",
       kit:["живая дробь","Загадочная гипербола","вырождение","задачи 9–10"],
       prog:function(){return chapterProg("param18-fractional","серия");} },
-    { for:"глава 4 · корни", h:"Иррациональные уравнения", href:"irrational.html", ready:true,
+    { for:"глава 4 · корни", h:"Иррациональные уравнения", href:"irrational.html",
       d:"Возведение в квадрат рождает призрачную ветвь — посторонние корни видно глазами. Касание прямой, Загадочный корень и отрезки-лучи теста 0510.",
       kit:["корень против прямой","Загадочный корень","отрезок и луч","тест 0510"],
       prog:function(){return chapterProg("param18-irrational","серия");} },
-    { for:"глава 5 · модули", h:"Уравнения с модулем", href:null, ready:false,
-      d:"«Резиновая галочка» |x − a| + b: движение вершины, счёт решений, два модуля на одной оси.",
-      kit:["галочка","|x−a|=|x−b|","три корня"] },
-    { for:"глава 6 · системы", h:"Системы и окружности", href:null, ready:false,
-      d:"Окружность против многоугольника: касания, углы, счёт общих точек. Задачи №13–14 банка.",
-      kit:["окружность и ромб","две окружности","касания"] }
+    { for:"глава 5 · модули", h:"Уравнения с модулем", href:"workshop.html#abs1",
+      d:"Расстояния, вложенные модули и число корней на отрезке.", kit:["Модули и радикалы"] },
+    { for:"глава 6 · системы", h:"Системы и окружности", href:"workshop.html#geo1",
+      d:"Пересечения прямых и окружностей, симметрия, касание и подсчёт пар.", kit:["От лучей до ромба"] }
   ];
 
   var methods=[
-    { for:"метод · аналитика", h:"Аналитический метод", href:null, ready:false,
-      d:"Равносильные переходы, замена, симметрия корней. Уроки 8–10 исходного курса: 6 + 3 + 6 задач.",
-      kit:["равносильность","замена","симметрия"] },
-    { for:"метод · графики", h:"Параметр как координата", ready:true,
+    { for:"метод · графики", h:"Параметр как координата",
       href:"/ege-profil/azbuka-metodov/?exam=19&back=%2Fege-profil%2Ftrainers%2Fparameters-18%2Findex.html%23gMethods#/parameter-methods/plane",
-      d:"Проведи горизонталь в плоскости (x, a) и найди уровни, на которых система имеет решение." }
+      d:"Проведи горизонталь в плоскости (x, a) и найди уровни, на которых система имеет решение." },
+    { for:"метод · аналитика", h:"Аналитический метод", href:"workshop.html#alg1",
+      d:"Особые значения, теорема Виета, расположение корней и замена переменной.", kit:["Алгебраические приёмы"] }
   ];
 
   var finals=[
-    { for:"практикум · 6 задач", h:"Параметр на графике", href:"graphic.html", ready:true,
-      d:"Шесть задач формата ЕГЭ с разбором по шагам, дриллы «сколько решений» и зачётная серия из 8 вопросов.",
+    { for:"практикум · 6 задач", h:"Параметр на графике", href:"graphic.html",
+      d:"Шесть задач с разбором и зачёт из 8 графиков. Сосчитай пересечения, проверь вершины, концы и горизонтальные участки.",
       kit:["6 задач","дриллы","зачёт-серия 8"],
       prog:practProg },
-    { for:"экзамен · линия 18", h:"Вариант по линии 18", href:"../../exam/variant.html?m=18", ready:true,
-      d:"Экзаменационный тренажёр всего курса: генератор задач по параметрам из всех глав — линейные, Виета, расположение корней, дроби, модуль и корень. Каждая задача с разбором по шагам.",
-      kit:["8 генераторов","разбор по шагам","формат ЕГЭ"],
+    { for:"тренировка · линия 18", h:"Генератор базовых задач №18", href:"../../exam/variant.html?m=18",
+      d:"Случайная задача по одной из тем — линейные и квадратные уравнения, дроби, модуль или корень. Системы и другие сложные случаи разбираем в практикуме.",
+      kit:["8 генераторов","разбор по шагам","базовые темы"],
       prog:function(){return "решения по шагам · журнал в общем экзамене";} },
-    { for:"зачёт · финал", h:"Зачётные задачи курса", href:null, ready:false,
-      d:"|2x − a| ≤ |x − 1| с отрезком длины 1 и задача со звёздочкой про корни по обе стороны от −3.",
-      kit:["отрезок длины 1","звёздочка"] }
+    { for:"письменная работа", h:"Три задачи для самопроверки", href:"workshop.html#solo/length",
+      d:"Реши задачи 58–60 по порядку. Кнопка «Следующая» откроет следующую задачу. Программа проверяет итоговые ответы по отдельности. Обоснования сверь с образцами.", kit:["3 задачи"] }
   ];
 
   function card(t){
-    var el=document.createElement(t.ready?"a":"div");
-    el.className="tcard"+(t.ready?"":" soon");
-    if(t.ready) el.href=t.href;
+    var el=document.createElement("a");
+    el.className="tcard";
+    el.href=t.href;
     var kit=(t.kit||[]).map(function(k){return '<span class="chip">'+k+'</span>';}).join("");
     var prog=t.prog ? '<p class="prog">прогресс: <b>'+t.prog()+'</b></p>' : '';
-    if(!t.ready) prog='<p class="prog"><span class="soonmark">скоро — глава в сборке</span></p>';
     el.innerHTML='<p class="tfor">'+t.for+'</p>'
       +'<p class="th">'+t.h+'</p>'
       +'<p class="td">'+t.d+'</p>'

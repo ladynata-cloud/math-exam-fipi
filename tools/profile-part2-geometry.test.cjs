@@ -73,3 +73,80 @@ test('Cevians: solve the line intersection, equal determinant areas and actual s
 test('Altitude: coordinate right angle, actual hypotenuse pieces, side length and determinant area',()=>{
   for(const t of tasks('altitude')){const {p,q}=t.meta,A=[p,Math.sqrt(p*q),0],B=[0,0,0],C=[p+q,0,0];close(dot(sub(B,A),sub(C,A)),0,'right angle');close(answer(t),norm(sub(B,A)),t.id);close(answer(t,1),tri(A,B,C),t.id+' area');}
 });
+
+// Verify the actual screen coordinates in the delivered SVG, independently
+// of the formulas used above to check the numerical keys.
+function planePoints(svg){
+  return Object.fromEntries([...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="2\.5" [^>]*\/><text [^>]*>([A-Z])<\/text>/g)]
+    .map(([,x,y,name])=>[name,[Number(x),Number(y)]]));
+}
+function inspectPlane(svg,angles,id){
+  assert.doesNotMatch(svg,/NaN|undefined|Infinity|<script|foreignObject/,id);
+  const points=planePoints(svg),marks=[...svg.matchAll(/<polyline data-right-angle="([A-Z]{3})" points="([^"]+)" fill="none"/g)];
+  assert.deepEqual(marks.map(m=>m[1]),angles,id);
+  for(const [,name,coords] of marks){
+    const [a,o,b]=name.split('').map(k=>points[k]);
+    const [p,q,r]=coords.split(' ').map(pair=>pair.split(',').map(Number));
+    const u=sub(p,o),v=sub(r,o);
+    assert.ok(Math.abs(norm(u)-11)<.01&&Math.abs(norm(v)-11)<.01,id+' visible mark');
+    assert.ok(dot(u,sub(a,o))>0&&dot(v,sub(b,o))>0,id+' forward rays');
+    assert.ok(Math.abs(dot(u,v))<.2&&norm(sub(q,add(p,v)))<.03,id+' square');
+    for(const [ray,end] of [[u,a],[v,b]]){
+      const side=sub(end,o);
+      assert.ok(Math.abs(ray[0]*side[1]-ray[1]*side[0])/norm(side)<.01,id+' aligned with side');
+      assert.ok(norm(ray)<norm(side),id+' fits the side');
+    }
+  }
+  // Reserve room for each letter on a narrow layout. Check against the
+  // segments in both the condition and the constructed figure.
+  const labels=[...svg.matchAll(/<text x="([^"]+)" y="([^"]+)" font-size="22" [^>]*>([A-Z])<\/text>/g)];
+  assert.equal(labels.length,Object.keys(points).length);
+  assert.ok(labels.length>=4,id);
+  const lines=[...svg.matchAll(/<line [^>]*?x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)];
+  for(const [,lx,ly,letter] of labels){
+    const x=Number(lx),y=Number(ly);
+    assert.ok(x>=2&&x+16<=358&&y>=18&&y<=249,id+' '+letter);
+    for(const line of lines){
+      const [a,b,c,d]=line.slice(1).map(Number);
+      for(let i=0;i<=200;i++){
+        const px=a+(c-a)*i/200,py=b+(d-b)*i/200;
+        assert.ok(px<x-2||px>x+17||py<y-18||py>y+3,id+' label '+letter+' overlaps a segment');
+      }
+    }
+  }
+}
+test('Profile 17 shows given facts first and only marks a conclusion on its proof step',()=>{
+  const stated={similarity:['ABC'],tangents:[],cyclic:['DHA'],bisector:[],cevians:[],altitude:['BAC','AHC']};
+  const later={similarity:[['ABC','ADE']],tangents:[['THP'],['THP','OTP']],cyclic:[null,['DHA','CKA']],bisector:[],cevians:[[]],altitude:[]};
+  let seen=0;
+  for(const [kind,initial] of Object.entries(stated))for(const t of tasks(kind)){
+    seen++;
+    inspectPlane(t.diagram,initial,t.id);
+    const figures=t.solutionFigures||[];
+    assert.equal(figures.length,later[kind].length,t.id);
+    later[kind].forEach((expected,i)=>{
+      if(!expected){assert.equal(figures[i],null);return;}
+      inspectPlane(figures[i].diagram,expected,t.id+' solution '+i);
+      assert.ok(figures[i].caption.length>20&&t.solution[i],t.id);
+    });
+    if(kind==='cyclic')assert.ok(!planePoints(t.diagram).K&&planePoints(figures[1].diagram).K);
+    if(kind==='bisector')assert.match(t.diagram,/data-equal-angle="BAD".*data-equal-angle="DAC"/);
+    if(kind==='altitude')assert.match(t.solution[0],/∠ABH=∠CAH.*ΔABH ∼ ΔCAH/);
+    for(const criterion of t.proof.criteria)assert.doesNotMatch(criterion,/[=·/]/,t.id+' no ready proportion before a draft');
+  }
+  assert.equal(seen,36);
+});
+test('Profile 17 cevians preserve incidences and ratios on a non-right triangle',()=>{
+  for(const t of tasks('cevians')){
+    const {A,B,C,D,E,G}=planePoints(t.diagram),{m,n}=t.meta;
+    assert.ok(Math.abs(dot(sub(A,B),sub(C,B)))>1,t.id+' no accidental right angle');
+    close(norm(sub(E,mul(add(A,C),.5))),0,t.id+' midpoint');
+    close(norm(sub(B,D))/norm(sub(D,C)),m/n,t.id+' division');
+    for(const [p,q] of [[A,D],[B,E]]){
+      close(norm(sub(p,G))+norm(sub(q,G)),norm(sub(p,q)),t.id+' intersection');
+    }
+    close(norm(sub(A,G))/norm(sub(G,D)),answer(t),t.id+' length ratio');
+    assert.match(t.diagram,/data-equal-part="AE".*data-equal-part="EC"/);
+    assert.match(t.solution[0],/S\(AGE\)=S\(CGE\)/);
+  }
+});

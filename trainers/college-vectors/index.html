@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Векторы в пространстве для колледжа: координаты, длина, скалярное, векторное и смешанное произведения. 90 пошаговых задач, 9 заданий зачёта и 18 задач для работы в тетради."><link rel="canonical" href="https://mathexam.space/trainers/college-vectors/"><title>Векторы в пространстве · Практикум для колледжа | MathExam</title>
+<style>
+:root{color-scheme:light;--ink:#172c38;--muted:#48616d;--paper:#fff;--line:#c9dbe0;--brand:#126b70;--soft:#e8f4f3;--good:#145f3c;--bad:#973d25}*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:var(--ink);font:17px/1.55 system-ui,sans-serif}header{background:#173944;color:#fff;padding:24px 5vw}header a{color:#d9f7f4}header [data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}header .eyebrow{color:#a8dcd7}h1{font-size:clamp(29px,4vw,44px);line-height:1.15;margin:9px 0}h2{line-height:1.2;margin:.25em 0 .65em;font-size:clamp(22px,3vw,30px)}h3{line-height:1.3;margin:.4em 0}.eyebrow{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}.wrap{max-width:1260px;margin:auto;padding:20px 22px}.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}.panel,aside{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(15px,2.4vw,26px);margin-bottom:14px}.sidebar{align-self:start;position:sticky;top:12px}.topic{display:block;width:100%;text-align:left;padding:9px 12px;margin:5px 0;font-size:15px}.topic.active,button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:#095659}.toolbar,.actions,.route{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar{margin-bottom:15px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 14px}button{cursor:pointer;font-weight:650}button.primary{background:var(--brand);color:white;border-color:var(--brand)}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #55b5c4;outline-offset:3px}a{color:#0a626b}.math{font-size:clamp(19px,2.6vw,25px);line-height:1.65;background:#eef6f6;padding:14px;border-radius:10px;margin:10px 0;overflow:auto}.math .frac,.frac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.15;text-align:center;margin:0 .1em}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .17em .06em}.frac>span:last-child{padding:.06em .17em 0}.detrow{display:flex;align-items:center;gap:10px}.det{display:inline-grid;grid-template-columns:repeat(3,minmax(28px,auto));gap:1px 12px;padding:3px 9px;border-left:2px solid;border-right:2px solid;text-align:center;vertical-align:middle;line-height:1.4}.trap,.hint{background:#fff5dc;color:#664d15;border-radius:9px;padding:12px 14px}.muted{color:var(--muted);font-size:14px}.question{font-size:clamp(20px,2.7vw,27px);font-weight:650;line-height:1.4;overflow-wrap:anywhere}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:14px 0}#variant{max-width:100%;min-width:0}#variantWrap label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fields label{font-size:15px;color:var(--muted);font-weight:600}.fields input{display:block;width:100%;margin-top:5px;padding:11px;border-radius:8px;border:1.5px solid #a3bcc4;background:white;font-size:21px}.fields input.correct{border-color:var(--good);background:#eaf7ee}.fields input.incorrect{border-color:var(--bad);background:#fff1e9}.feedback{margin-top:14px;padding:12px;border-radius:10px}.good{background:#e6f5eb;color:var(--good)}.bad{background:#fff0e8;color:var(--bad)}.info{background:#e7f2f7;color:#22536a}#stepBar{display:flex;gap:5px;margin:12px 0}#stepBar span{height:6px;flex:1;background:#dce7eb;border-radius:6px}#stepBar .current{background:#168b91}#stepBar .pass{background:#50a979}progress{width:100%;accent-color:var(--brand)}.review{border-top:1px solid var(--line);padding:12px 0}.cheats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.cheats article{border:1px solid var(--line);padding:13px;border-radius:10px}.cheats .math{font-size:18px}.homework li{margin:12px 0}summary{cursor:pointer;color:var(--brand);font-weight:700}#printable{margin-top:12px}svg{max-width:100%;height:auto}.viz{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.viz svg{width:210px}.viz div{flex:1;min-width:160px}.skip{margin-bottom:10px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.sidebar{position:static}.wrap{padding:12px}.sidebar #topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px}.topic{margin:0}.panel{padding:15px}}@media print{body{background:white;color:black;font:12pt/1.4 serif}header,.layout,.toolbar,.route,#print,.navlinks,footer,#answerDetails{display:none!important}.wrap{padding:0;max-width:none}#printable{border:0;padding:0}#printable h2{font-size:18pt}.cheats{grid-template-columns:repeat(2,1fr)}.cheats article,.homework li{break-inside:avoid}.math{background:white;padding:4px;font-size:14pt}.cheats article{border:1px solid #aaa}}
+.board-link{display:inline-flex;align-items:center;padding:10px 16px;background:#d9f7f4;color:#12444a;font-weight:700;text-decoration:none;border-radius:10px;margin:0 10px 8px 0}
+.board-link:hover,.board-link:focus-visible{background:white;text-decoration:underline}
+.shared-lesson header,.shared-lesson footer{display:none}
+.shared-lesson .wrap{padding:10px}
+.shared-lesson .toolbar{gap:6px}
+.shared-lesson .topic{padding:6px 9px}
+.shared-lesson .panel,.shared-lesson aside{padding:13px}
+.shared-lesson .cheats{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.shared-lesson .layout>div{min-width:0}
+.shared-lesson .sidebar{position:static}
+@media(max-width:760px){.shared-lesson #topics{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}.shared-lesson .topic{font-size:14px}}
+.layout>div,.layout aside,.cheats article{min-width:0}
+#lesson,#work{scroll-margin-top:12px}
+#lesson .eyebrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#lesson .eyebrow button{font-size:15px;letter-spacing:0;padding:7px 12px;color:#125e61}
+#formula sub,#cheats sub{font-size:.7em;line-height:0}
+#formula:has(.formula-grid),#example:has(.solids){background:none;padding:0}
+.formula-grid,.solids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.formula-grid>div,.surface{padding:9px 14px;background:#eaf5f4;border-radius:10px;line-height:1.5}
+.formula-grid>div:nth-child(even){background:#fff4e6}
+.surface{margin-top:8px}
+.formula-grid small,.surface small{display:block;line-height:1.3;color:#21595a;font:650 15px/1.35 system-ui,sans-serif;margin-bottom:3px}
+.formula-grid>div:nth-child(even) small{color:#88441b}
+.solids>div{display:flex;align-items:center;gap:12px}
+.solids svg{width:46%;flex:none;font:600 17px system-ui,sans-serif;fill:#173944}
+.solids p{margin:0;font:16px/1.4 system-ui,sans-serif}
+.worked{padding:12px 15px;margin-top:12px;border-left:4px solid #168b91;background:#f1f8f8;font-size:clamp(17px,2vw,20px)}
+#known{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;font-size:16px;padding:9px 12px;background:#eaf5f4;border-radius:9px;margin-bottom:10px}
+#known b{color:#125e61}
+#known span{overflow-wrap:anywhere}
+#cheats article:last-child{grid-column:1/-1}
+#cheats .formula-grid>div,#cheats .surface{padding:4px 6px;background:transparent}
+#variantWrap label{min-width:0}
+.fields label{overflow-wrap:anywhere}
+@media(max-width:1100px){.solids>div{flex-direction:column;gap:3px}.solids svg{width:180px}}
+@media(max-width:540px){.formula-grid{grid-template-columns:minmax(0,1fr)}.formula-grid>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.formula-grid small{max-width:48%;font-size:14px;overflow-wrap:anywhere}.formula-grid>div,.surface{padding:9px}.solids p{font-size:15px}.solids svg{width:100%}.cheats{grid-template-columns:minmax(0,1fr)}.detrow{flex-wrap:wrap}.fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr))}}
+@media(max-width:380px){.formula-grid>div{display:block}.formula-grid small{max-width:100%}}
+@media print{.cheats .math{overflow:visible;font-size:12pt}.cheats article{font-size:11pt}.cheats .formula-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cheats .formula-grid small,.cheats .surface small{color:black;font-size:10pt}}
+@media print{
+ #printable>h3:last-of-type{break-before:page}
+ #homework{font-size:11pt;line-height:1.27}
+ #homework li{margin:0 0 .45em}
+ #homework ol{margin:.4em 0 1em}
+ #homework section{break-inside:avoid}
+}
+</style>
+<script src="../board-bridge.js"></script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head><body>
+<header><div class="eyebrow">MathExam · СПО · Аналитическая геометрия</div><h1>Векторы в пространстве</h1><p>От координат до смешанного произведения. 9 тем · 90 пошаговых задач · 9 заданий зачёта · 18 домашних задач.</p><div class="navlinks"><a class="board-link" href="../trainer-board.html?trainer=%2Ftrainers%2Fcollege-vectors%2Findex.html">Открыть на доске</a> <a href="#area" id="areaLink">Площадь и объём</a> · <a href="/trainers/college-stereometry/">Стереометрия для колледжа</a> · <a href="/trainers/">Все тренажёры</a> · <a href="/" target="_self" data-mathexam-home-link>Главная</a></div></header>
+<main class="wrap"><div class="toolbar"><button type="button" id="learnMode" aria-pressed="true">Учимся по шагам</button><button type="button" id="examMode" aria-pressed="false">Самостоятельный зачёт</button><a href="#printable">Памятка и домашняя работа ↓</a></div>
+<div class="layout"><aside class="sidebar"><h3>Маршрут урока</h3><p id="progress" class="muted">0 из 90 тренировок</p><progress id="bar" max="90" value="0" aria-label="Прогресс тренировок"></progress><nav id="topics" aria-label="Темы"></nav><p class="muted" id="storageNote">Прогресс тренировок сохраняется в этом браузере. Зачёт не отправляется преподавателю.</p></aside><div>
+<section class="panel" id="lesson"><div class="eyebrow">Разберёмся <button id="practiceNow" type="button">К задачам ↓</button></div><h2 id="lessonTitle">Координаты вектора</h2><p id="idea"></p><div class="math" id="formula"></div><h3 id="exampleTitle">Разбор примера</h3><div class="math" id="example"></div><p class="trap"><strong>Ловушка:</strong> <span id="trap"></span></p><details id="diagram"><summary>Что означают координаты и произведения?</summary><div class="viz"><svg viewBox="0 0 230 160" role="img" aria-label="Три оси координат и два вектора из начала координат"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#536d78"/></marker><marker id="aarr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#126b70"/></marker><marker id="barr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#a44a24"/></marker></defs><path d="M75 112L208 112 M75 112L28 149 M75 112L75 12" stroke="#536d78" stroke-width="1.4" fill="none" marker-end="url(#arr)"/><path d="M75 112L160 46" stroke="#126b70" stroke-width="3" marker-end="url(#aarr)"/><path d="M75 112L130 86" stroke="#a44a24" stroke-width="3" marker-end="url(#barr)"/><text x="211" y="119">x</text><text x="12" y="153">y</text><text x="83" y="16">z</text><text x="62" y="127">O</text><text x="165" y="45" fill="#126b70">a</text><text x="137" y="85" fill="#a44a24">b</text></svg><div><p>Схема показывает перемещения вдоль трёх осей. Формулы даны в правой прямоугольной системе координат.</p><p>Скалярное и смешанное произведения дают число. Векторное произведение даёт вектор.</p></div></div></details></section>
+<section class="panel" id="work"><div class="eyebrow" id="practiceTitle">Тренировка</div><div id="variantWrap"><p class="muted">А–В — основные вычисления. Дальше идут задачи на применение.</p><label>Задача <select id="variant"></select></label></div><p id="question" class="question"></p><div id="stepBar" aria-hidden="true"></div><div id="known" hidden></div><p id="stepCount" class="muted"></p><h3 id="prompt"></h3><form id="entry"><div id="fields" class="fields"></div><p class="muted">Можно вводить 7,5 или 15/2, √5 или sqrt(5), 2√5, √3/2. Единицы писать не нужно.</p><div class="actions"><button class="primary" type="submit" id="check">Проверить</button><button type="button" id="hintBtn">Подсказка</button><button type="button" id="reveal">Показать вычисление</button><button type="button" id="nextStep" hidden>Следующий шаг</button></div></form><div id="hintText" class="hint" hidden></div><div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div></section>
+<section class="panel" id="quizSummary" hidden><h2>Результат зачёта</h2><p class="question" id="score"></p><p>Посмотри темы, в которых были ошибки, и повтори соответствующие шаги.</p><div id="review"></div><div class="actions"><button id="retry">Пройти ещё раз</button><button id="back">Вернуться к обучению</button></div></section></div></div>
+<section class="panel" id="printable"><div class="eyebrow">Для работы на бумаге</div><h2>Шпаргалка и домашняя работа</h2><p>Выбери один вариант на 9 задач или реши оба для закрепления. Печать включает памятку и задания, без ответов.</p><button id="print" type="button">Распечатать / сохранить PDF</button><h3>Памятка: формулы и типичные ошибки</h3><div id="cheats" class="cheats"></div><h3>Домашняя работа</h3><div id="homework" class="homework"></div><details id="answerDetails"><summary>Ответы для самопроверки</summary><div id="answers"></div></details></section></main><footer class="wrap muted">MathExam · Практикум для колледжа · автономный урок. Для самостоятельной работы или разбора с преподавателем.</footer>
+<noscript><p>Для интерактивной проверки включите JavaScript в браузере.</p></noscript>
+<script>(function runApp(bank){
+ "use strict";
+ const $=id=>document.getElementById(id), esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+ let boardMode=false;
+ try{
+  boardMode=parent!==window&&parent.location.origin===location.origin&&
+   /^\/trainers\/(?:trainer-board|group-board)\.html$/.test(parent.location.pathname);
+ }catch(_){}
+ const KEY="mathexam-college-vectors-v1";let saved={};if(!boardMode)try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}if(typeof saved!=="object"||Array.isArray(saved))saved={};let done=saved.done&&typeof saved.done==="object"?saved.done:{};
+ let topic=!boardMode&&location.hash==="#area"?8:0, variant=0, index=0, mode="learn", quizIndex=0, quizResults=[], checked=false, revealed=false;
+ const save=()=>{if(boardMode)return;try{localStorage.setItem(KEY,JSON.stringify({done}))}catch(e){}};
+ function readValue(raw,kind){
+  let s=raw.trim().replace(/[−–—]/g,"-").replace(/,/g,".");
+  if(kind==="angle"||kind==="degrees")s=s.replace(/°$/,"").trim();
+  if(!s || s.length>80 || /\d\s+\d/.test(s))return NaN;
+  const parts=s.replace(/\s+/g,"").split("/");
+  if(parts.length>2)return NaN;
+  function number(token){
+   if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(token))return Number(token);
+   if(kind!=="exact")return NaN;
+   const m=token.match(/^([+-]?)(?:(\d+(?:\.\d+)?)\*?)?(?:√(\d+)|(?:√|sqrt)\((\d+)\))$/i);
+   return m?(m[1]==="-"?-1:1)*Number(m[2]||1)*Math.sqrt(Number(m[3]??m[4])):NaN;
+  }
+  const den=parts.length===1?1:number(parts[1]);
+  return den!==0&&Number.isFinite(den)?number(parts[0])/den:NaN;
+ }
+ function matches(raw,f){
+  const n=readValue(raw,f.kind);
+  return Number.isFinite(n)&&Math.abs(n-f.value)<=(f.kind==="angle"?0.05-1e-10:1e-12);
+ }
+ function correction(st,vals){
+  const n=readValue(vals[0],st.fields[0].kind);
+  const issue=st.errors?.find(([value])=>Math.abs(value-n)<1e-9);
+  if(issue)return issue[1];
+  if(!Number.isFinite(n))return "Проверь запись числа. Дробь вводи через / с ненулевым знаменателем. Единицы уже указаны у поля.";
+  if(st.fields.length===1&&st.fields[0].kind==="exact")return "Проверь точное значение. Оставь корень или дробь без округления.";
+  return "Проверь выделенные поля. Если нужна помощь, нажми «Подсказка».";
+ }
+ function showKnown(steps){
+  const box=$("known");
+  box.hidden=mode!=="learn"||index===0;
+  box.replaceChildren();
+  if(box.hidden)return;
+  const title=document.createElement("b");
+  title.textContent="Уже найдено";
+  box.append(title);
+  const crossReady=topic>=6 && variant<3 && index>=3;
+  if(crossReady){
+   const normal=document.createElement("span");
+   normal.textContent="a × b = ("+steps.slice(0,3).map(st=>st.fields[0].display).join("; ")+")";
+   box.append(normal);
+  }
+  for(const st of steps.slice(crossReady?3:0,index)){
+   const line=document.createElement("span");
+   const isVector=st.fields.length===3&&st.fields.every((f,i)=>f.label==="xyz"[i]);
+   if(isVector){
+    const name=st.prompt.match(/[a-zA-Z]+ × [a-zA-Z]+/);
+    line.textContent=(name?name[0]+" = ":"")+"("+st.fields.map(f=>f.display).join("; ")+")";
+   }else{
+    line.textContent=st.fields.map(f=>f.label+" = "+f.display).join("  •  ");
+   }
+   box.append(line);
+  }
+ }
+ const practiceCount = bank.reduce((sum, topic) => sum + topic.practice.length, 0);
+ function progress(){
+  const count = bank.reduce((sum, topic, i) => sum + topic.practice.filter((_, j) => done[i+":"+j]).length, 0);
+  $("progress").textContent = count+" из "+practiceCount+" тренировок";
+  $("bar").max = practiceCount;
+  $("bar").value = count;
+ }
+ function variantOptions(practice){
+  const letters = "АБВГДЕЖЗИКЛМНОПРСТ";
+  const basicTitles = ["с разбором", "закрепление", "самостоятельно по шагам"];
+  return practice.map((task, i) => {
+   const selected = i === variant ? " selected" : "";
+   const completed = done[topic+":"+i] ? " ✓" : "";
+   return '<option value="'+i+'"'+selected+'>'+letters[i]+' · '+esc(task.title || basicTitles[i])+completed+'</option>';
+  }).join("");
+ }
+ function nav(){ $("topics").replaceChildren();bank.forEach((t,i)=>{let b=document.createElement("button");b.type="button";b.className="topic"+(topic===i&&mode==="learn"?" active":"");b.textContent=(i+1)+". "+t.title+(t.practice.every((_,j)=>done[i+":"+j])?" ✓":"");b.addEventListener("click",()=>{mode="learn";topic=i;variant=0;index=0;render();if(!boardMode){if(location.hash==="#area"&&i!==8)history.replaceState(null,"",location.pathname+location.search);$("lesson").scrollIntoView()}});$("topics").append(b)});progress()}
+ function fields(fs){$("fields").innerHTML=fs.map((f,i)=>'<label for="ans'+i+'">'+esc(f.label)+'<input id="ans'+i+'" maxlength="80" autocomplete="off" spellcheck="false" placeholder="'+(f.kind==="exact"?"например √5":f.kind==="angle"?"до десятых":"число")+'"></label>').join(""); $("entry").onsubmit=e=>{e.preventDefault();check()}}
+ function activeTask(){return mode==="learn"?bank[topic].practice[variant]:bank[quizIndex].exam}
+ function showFeedback(s,kind){$("feedback").className="feedback "+kind;$("feedback").innerHTML=s;$("feedback").hidden=false}
+ function render(){nav();checked=false;revealed=false;$("feedback").hidden=true;$("hintText").hidden=true;$("nextStep").hidden=true;$("check").disabled=false;$("hintBtn").hidden=mode!=="learn";$("reveal").hidden=mode!=="learn";$("lesson").hidden=mode!=="learn";$("variantWrap").hidden=mode!=="learn";$("learnMode").setAttribute("aria-pressed",String(mode==="learn"));$("examMode").setAttribute("aria-pressed",String(mode==="exam"));$("quizSummary").hidden=true;$("work").hidden=false;
+  if(mode==="exam"&&quizIndex>=bank.length){finish();return}
+  let t=bank[mode==="learn"?topic:quizIndex], task=activeTask();$("lessonTitle").textContent=t.title;$("practiceTitle").textContent=(mode==="learn"?"Тренировка · "+t.title:"Зачёт · "+(quizIndex+1)+"/"+bank.length);
+  if(mode==="learn"){ $("exampleTitle").textContent=topic===8?"Одни рёбра, разные фигуры":"Разбор примера";$("idea").textContent=t.idea;$("formula").innerHTML=t.rule;$("example").innerHTML=t.example;$("trap").textContent=t.trap;$("variant").innerHTML=variantOptions(t.practice);}
+  $("question").textContent=task.question;
+  showKnown(task.steps);
+  let st=mode==="learn"?task.steps[index]:null;$("stepCount").textContent=st?"Шаг "+(index+1)+" из "+task.steps.length:"Самостоятельное решение: подсказки скрыты";$("prompt").textContent=st?st.prompt:"Введи итоговый ответ. Можно решать в тетради.";$("stepBar").hidden=!st;$("stepBar").innerHTML=st?task.steps.map((_,i)=>'<span class="'+(i<index?"pass":i===index?"current":"")+'"></span>').join(""):"";fields(st?st.fields:task.final);
+ }
+ function examRecord(i,values){
+  const task=bank[i].exam;
+  const ok=task.final.every((f,j)=>matches(values[j],f));
+  return {title:bank[i].title,ok,question:task.question,answer:task.answer,values};
+ }
+ function check(){if(checked)return;let task=activeTask(), st=mode==="learn"?task.steps[index]:null, fs=st?st.fields:task.final, vals=fs.map((f,i)=>$("ans"+i).value);if(vals.some(x=>!x.trim())){showFeedback("Заполни все поля, затем проверь ответ.","bad");return}
+  let good=fs.map((f,i)=>matches(vals[i],f));fs.forEach((_,i)=>{$("ans"+i).className=good[i]?"correct":"incorrect";$("ans"+i).setAttribute("aria-invalid",String(!good[i]))});let ok=good.every(Boolean);
+  if(mode==="learn"&&!ok){showFeedback(correction(st,vals),"bad");return}
+  checked=true;$("check").disabled=true;fs.forEach((_,i)=>$("ans"+i).readOnly=true);$("nextStep").hidden=false;
+  if(mode==="exam"){quizResults.push(examRecord(quizIndex,vals));showFeedback(ok?"Ответ принят.":"Ответ принят. Разбор появится в конце.","info");$("nextStep").textContent=quizIndex===bank.length-1?"Результат":"Следующее задание";return}
+  showFeedback("Верно! "+st.solution,"good");$("hintText").hidden=true;
+  if(index===task.steps.length-1){done[topic+":"+variant]=true;save();nav();$("variant").innerHTML=variantOptions(bank[topic].practice);$("nextStep").textContent=variant===bank[topic].practice.length-1?(topic===bank.length-1?"К самостоятельному зачёту":"Следующая тема"):"Следующая задача";showFeedback("Задание выполнено. "+st.solution+(st.solution===task.answer?"":"<br>"+task.answer),"good")}else $("nextStep").textContent="Следующий шаг";
+ }
+ function next(){if(!checked)return;if(mode==="exam"){quizIndex++;render();return}let task=activeTask();if(index+1<task.steps.length)index++;else if(variant+1<bank[topic].practice.length){variant++;index=0}else if(topic+1<bank.length){topic++;variant=0;index=0}else{startExam();return}render()}
+ function startExam(){mode="exam";quizIndex=0;quizResults=[];render()}
+ function finish(){$("work").hidden=true;$("quizSummary").hidden=false;let total=quizResults.filter(x=>x.ok).length;$("score").textContent=total+" из "+bank.length;$("review").innerHTML=quizResults.map((r,i)=>'<article class="review"><strong>'+(r.ok?"✓ ":"↻ ")+esc(r.title)+'</strong><p>'+esc(r.question)+'</p><p>Ответ: '+r.answer+'</p></article>').join("");}
+ function showHelp(solution){
+  if(solution&&checked)return;
+  const st=activeTask().steps[index];
+  revealed=solution;
+  $("hintText").innerHTML=solution?st.solution+"<br>Теперь введи результат сам.":st.hint;
+  $("hintText").hidden=false;
+ }
+ $("variant").onchange=()=>{variant=Number($("variant").value);index=0;render()};
+ $("nextStep").onclick=()=>{const last=mode==="learn"&&index===activeTask().steps.length-1,before=topic;next();if(!boardMode&&(last||mode==="exam"))$(mode==="exam"&&quizIndex===bank.length?"quizSummary":before!==topic?"lesson":"work").scrollIntoView()};
+ $("hintBtn").onclick=()=>showHelp(false);
+ $("reveal").onclick=()=>showHelp(true);
+ $("learnMode").onclick=()=>{mode="learn";index=0;render()};
+ $("examMode").onclick=startExam;
+ $("retry").onclick=startExam;
+ $("back").onclick=()=>{mode="learn";index=0;render()};
+ $("cheats").innerHTML=bank.map((t,i)=>'<article><h3>'+(i+1)+". "+esc(t.title)+'</h3><div class="math">'+t.rule+'</div><p>'+esc(t.trap)+'</p></article>').join("");
+ $("homework").innerHTML=[0,1].map((variant)=>'<section><h3>Вариант '+(variant+1)+'</h3><ol>'+bank.map(t=>'<li>'+esc(t.homework[variant].question)+'</li>').join("")+'</ol></section>').join("");
+ $("answers").innerHTML=[0,1].map(j=>'<h3>Вариант '+(j+1)+'</h3><ol>'+bank.map(t=>'<li>'+t.homework[j].answer+'</li>').join("")+'</ol>').join("");
+ $("print").onclick=()=>window.print();
+ $("practiceNow").onclick=()=>$("work").scrollIntoView();
+ $("areaLink").onclick=e=>{
+  e.preventDefault();
+  if(!boardMode)location.hash="area";
+  $("topics").lastElementChild.click();
+ };
+ render();
+ if(topic===8)requestAnimationFrame(()=>$("lesson").scrollIntoView());
+
+ // Only explicit lesson data crosses the bridge. Rebuild feedback and exam
+ // results locally with the same questions and grader as in individual mode.
+ function installBoard(){
+  const sdk=window.MathExamBoard, diagram=document.querySelector("#lesson details");
+  const answers=$("answerDetails"), note=$("storageNote");
+  document.body.classList.add("shared-lesson");
+  note.textContent="На доске ответы и зачёт видны участникам занятия. Личный прогресс сохраняется отдельно.";
+  if(!sdk){note.textContent="Нет связи с доской. Обновите страницу.";return}
+  const fields=() => Array.from($("fields").querySelectorAll("input"));
+  const keys=bank.flatMap((t,i)=>t.practice.map((_,j)=>i+":"+j));
+  const views=["learnMode","topics","lessonTitle","formula","example","trap","diagram","variantWrap",
+   "question","prompt","fields","hintText","feedback","score","printable","answerDetails"];
+  // Named landmarks let the observer follow the lesson even at another width.
+  function landmarks(){
+   return [...views.map($), ...document.querySelectorAll("#cheats article, #homework li, #answers li"),
+    ...($("quizSummary").hidden?[]:document.querySelectorAll("#review article"))];
+  }
+  let view=0;
+  function getState(){
+   const exam=mode==="exam", summary=exam&&quizIndex===bank.length;
+   return {
+    mode,topic,variant,index:exam?0:index,quizIndex:exam?quizIndex:0,
+    history:exam?quizResults.slice(0,quizIndex).map(r=>r.values.slice()):[],
+    completed:keys.filter(k=>done[k]),draft:summary?[]:fields().map(f=>f.value),
+    submitted:!summary&&!$("feedback").hidden,
+    help:$("hintText").hidden?"none":revealed?"solution":"hint",
+    diagram:diagram.open,answers:answers.open,view
+   };
+  }
+  const bounded=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+  const textOK=x=>typeof x==="string"&&x.length<=80&&!/[<>\u0000-\u001f\u007f]/.test(x);
+  const arrayOK=(a,n,valid)=>Array.isArray(a)&&a.length===n&&Array.from(a).every(valid);
+  const shape=Object.keys(getState());
+  const fixedLandmarks=landmarks().length;
+  function valid(s){
+   if(!sdk.validateState(s).ok||Object.keys(s).length!==shape.length||!shape.every(k=>Object.hasOwn(s,k)))return false;
+   if(!["learn","exam"].includes(s.mode)||!bounded(s.topic,bank.length)||!bounded(s.variant,bank[s.topic].practice.length))return false;
+   const exam=s.mode==="exam", summary=exam&&s.quizIndex===bank.length;
+   if(!bounded(s.quizIndex,exam?bank.length+1:1)||!bounded(s.index,exam?1:bank[s.topic].practice[s.variant].steps.length))return false;
+   if(!bounded(s.view,fixedLandmarks+(summary?bank.length:0))||![s.submitted,s.diagram,s.answers].every(v=>typeof v==="boolean"))return false;
+   if(!["none","hint","solution"].includes(s.help)||(exam&&s.help!=="none")||(summary&&s.submitted))return false;
+   if(!Array.isArray(s.completed)||s.completed.length>keys.length||
+      !arrayOK(s.completed,s.completed.length,(k,i)=>keys.includes(k)&&(!i||keys.indexOf(k)>keys.indexOf(s.completed[i-1]))))return false;
+   if(!arrayOK(s.history,s.quizIndex,(v,i)=>arrayOK(v,bank[i].exam.final.length,x=>textOK(x)&&x.trim())))return false;
+   const task=bank[s.topic].practice[s.variant], step=task.steps[s.index];
+   if(!arrayOK(s.draft,summary?0:exam?bank[s.quizIndex].exam.final.length:step.fields.length,textOK))return false;
+   if(!exam&&s.submitted&&step.fields.every((f,i)=>matches(s.draft[i],f))){
+    if(s.help==="solution"||(s.index===task.steps.length-1&&!s.completed.includes(s.topic+":"+s.variant)))return false;
+   }
+   return true;
+  }
+  function restore(s){
+   if(!valid(s))return false;
+   const old=getState();
+   view=s.view;
+   if(shape.some(k=>k!=="view"&&JSON.stringify(old[k])!==JSON.stringify(s[k]))){
+    ({mode,topic,variant,index,quizIndex}=s);
+    done=Object.fromEntries(s.completed.map(k=>[k,true]));
+    quizResults=s.history.map((values,i)=>examRecord(i,values.slice()));
+    render();
+    diagram.open=s.diagram;
+    answers.open=s.answers;
+    if(!$("work").hidden){
+     s.draft.forEach((v,i)=>$("ans"+i).value=v);
+     if(s.submitted)check();
+     if(s.help!=="none")showHelp(s.help==="solution");
+    }
+   }
+   const target=landmarks()[view];
+   if(target?.getClientRects().length)target.scrollIntoView({block:target.offsetHeight>innerHeight?"start":"center",behavior:"instant"});
+   return true;
+  }
+  window.CollegeVectorsBoard=Object.freeze({getState,validateState:valid});
+  window.getBoardTrainerState=getState;
+  window.applyBoardTrainerState=restore;
+  sdk.register({
+   id:"college-vectors",version:"1.0.0",stateSchemaVersion:1,parentOrigin:location.origin,
+   getState,applyState(s){if(!restore(s))throw new TypeError("Invalid vector lesson state")},
+   subscribe(notify){
+    const events=new AbortController(), options={capture:true,signal:events.signal};
+    let scrolling=false;
+    function focusOn(id){
+     scrolling=false;
+     view=views.indexOf(id);
+     notify();
+     if(id!=="fields")requestAnimationFrame(()=>{
+      const el=$(id);
+      if(view===views.indexOf(id)&&el.getClientRects().length&&!window.frameElement?.inert)
+       el.scrollIntoView({block:id==="printable"?"start":["lessonTitle","question"].includes(id)?"center":"nearest",behavior:"instant"});
+     });
+    }
+    $("fields").addEventListener("input",e=>{
+     if(!e.target.matches("input"))return;
+     e.target.value=e.target.value.replace(/[<>\u0000-\u001f\u007f]/g,"").slice(0,80);
+     if(!checked){
+      $("feedback").hidden=true;
+      for(const f of fields()){f.className="";f.removeAttribute("aria-invalid")}
+     }
+     focusOn("fields");
+    },options);
+    $("entry").addEventListener("submit",()=>focusOn("feedback"),options);
+    $("variant").addEventListener("change",()=>focusOn("question"),options);
+    document.addEventListener("click",e=>{
+     const button=e.target.closest("button,summary,a");
+     if(!button)return;
+     if(button.matches(".topic,#learnMode,#back"))focusOn("lessonTitle");
+     else if(button.matches("#practiceNow"))focusOn("variantWrap");
+     else if(button.matches("#hintBtn,#reveal"))focusOn(checked&&button.id==="reveal"?"feedback":"hintText");
+     else if(button.matches("#examMode,#retry,#nextStep"))focusOn(mode==="exam"&&quizIndex===bank.length-1&&button.id==="nextStep"?"score":"question");
+     else if(button.matches("#lesson summary"))focusOn("diagram");
+     else if(button.matches("#answerDetails summary"))focusOn("answerDetails");
+     else if(button.matches('a[href="#printable"]'))focusOn("printable");
+    },options);
+    for(const d of [diagram,answers])d.addEventListener("toggle",notify,options);
+    // Ignore layout shifts and scrolling caused by applying another user's state.
+    for(const name of ["wheel","touchmove","keydown","pointerdown"])window.addEventListener(name,()=>{
+     scrolling=!window.frameElement?.inert;
+    },{...options,passive:true});
+    window.addEventListener("scroll",()=>{
+     if(!scrolling||window.frameElement?.inert)return;
+     let best=Infinity;
+     landmarks().forEach((el,i)=>{
+      const r=el.getBoundingClientRect();
+      const dist=Math.abs(r.top+Math.min(r.height,innerHeight)/2-innerHeight/2);
+      if(r.height&&dist<best){view=i;best=dist}
+     });
+     notify();
+    },options);
+    return ()=>events.abort();
+   }
+  });
+  window.addEventListener("mathexam:bridge-diagnostic",e=>{
+   // The host distinguishes a local lesson with no room yet from a connection timeout.
+   if(["hydrate-apply-failed","remote-apply-failed"].includes(e.detail?.code))
+    note.textContent="Не удалось синхронизировать урок. Проверьте подключение к доске.";
+  });
+ }
+ if(boardMode)installBoard();
+})((function makeBank(){
+ const fmt=n=>String(n).replace(/-/g,"−").replace(".",",");
+ const v=a=>"("+a.map(fmt).join("; ")+")", p=n=>n<0?"("+fmt(n)+")":fmt(n), mul=(a,b)=>p(a)+" · "+p(b), sq=n=>n*n, dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]), times=(k,a)=>a.map(x=>k*x), norm2=a=>dot(a,a), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const radical=n=>{if(n===0)return "0";let k=1;for(let j=2;j*j<=n;j++)if(n%(j*j)===0)k=j;let r=n/(k*k);return r===1?String(k):(k===1?"":String(k))+"√"+r};
+ const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+ const axes=["x","y","z"], F=(label,value,display=fmt(value),kind="int")=>({label,value,display,kind}), step=(prompt,fields,hint,solution)=>({prompt,fields,hint,solution}), coords=(a,prefix="")=>a.map((x,i)=>F(prefix+axes[i],x)), coordSteps=(a,b,op,title)=>axes.map((axis,i)=>{let res=op==="+"?a[i]+b[i]:a[i]-b[i];let expr=p(a[i])+" "+(op==="+"?"+":"−")+" "+p(b[i]);return step("Вычисли координату "+axis+" вектора "+title+".",[F(axis,res)],expr+" = ?",expr+" = "+fmt(res))});
+ const scalar=(k,a,label)=>step("Умножь каждую координату "+label+" на "+fmt(k)+".",coords(times(k,a),label+" · "+fmt(k)+": "),axes.map((x,i)=>mul(k,a[i])).join("; "),fmt(k)+" · "+v(a)+" = "+v(times(k,a)));
+ const dsteps=(a,b,label)=>{const mixed=label.includes("×");let products=a.map((x,i)=>x*b[i]);return [step("Перемножь соответствующие координаты "+label+".",products.map((x,i)=>F(axes[i]+"₁ · "+axes[i]+"₂",x)),a.map((x,i)=>mul(x,b[i])).join("; "),products.map(fmt).join("; ")),step(mixed?"Сложи три произведения со знаками. Найди (a × b) · c.":"Сложи три произведения.",[F(mixed?"Смешанное произведение":"Скалярное произведение",dot(a,b))],products.map(p).join(" + "),products.map(p).join(" + ")+" = "+fmt(dot(a,b)))]};
+ const csteps=(a,b)=>{let pairs=[[1,2],[2,0],[0,1]],c=cross(a,b);return pairs.map(([i,j],k)=>{let expr=mul(a[i],b[j])+" − "+mul(a[j],b[i]);return step("Найди "+axes[k]+"-координату векторного произведения a × b.",[F(axes[k],c[k])],expr+" = ?",expr+" = "+fmt(c[k]))})};
+ const nsteps=(a,label)=>{let n=norm2(a);return [step("Возведи каждую координату "+label+" в квадрат.",a.map((x,i)=>F(axes[i]+"²",sq(x))),a.map(x=>p(x)+"²").join("; "),a.map(x=>fmt(sq(x))).join("; ")),step("Найди сумму квадратов.",[F("|"+label+"|²",n)],a.map(x=>fmt(sq(x))).join(" + "),"Сумма квадратов = "+n),step("Запиши точную длину вектора.",[F("|"+label+"|",Math.sqrt(n),radical(n),"exact")],"Извлеки квадратный корень из "+n+". Можно ввести √"+n+" или sqrt("+n+").","|"+label+"| = √"+n+" = "+radical(n))]};
+ const make=(id,a,b,c,k,l)=>{const ab="a = "+v(a)+", b = "+v(b), abc=ab+", c = "+v(c), x=cross(a,b), n=norm2(a), m=norm2(b), d=dot(a,b), t=dot(x,c), ang=Math.acos(Math.max(-1,Math.min(1,d/Math.sqrt(n*m))))*180/Math.PI, rounded=Math.round(ang*10)/10;
+  let question,steps,final,answer;
+  switch(id){
+   case 0:question="Даны точки A"+v(a)+" и B"+v(b)+". Найди координаты вектора AB.";steps=coordSteps(b,a,"−","AB");final=coords(sub(b,a));answer="AB = "+v(sub(b,a));break;
+   case 1:question=ab+". Найди a + b и a − b.";steps=[step("Найди три координаты суммы a + b.",coords(add(a,b)),a.map((x,i)=>p(x)+" + "+p(b[i])).join("; "),"a + b = "+v(add(a,b))),step("Найди три координаты разности a − b.",coords(sub(a,b)),a.map((x,i)=>p(x)+" − "+p(b[i])).join("; "),"a − b = "+v(sub(a,b)))];final=[...coords(add(a,b),"a + b: "),...coords(sub(a,b),"a − b: ")];answer="a + b = "+v(add(a,b))+"; a − b = "+v(sub(a,b));break;
+   case 2:{let ka=times(k,a),lb=times(l,b),w=sub(ka,lb);question=ab+". Найди "+fmt(k)+"a − "+p(l)+"b.";steps=[scalar(k,a,"a"),scalar(l,b,"b"),step("Вычти из первого полученного вектора второй.",coords(w),v(ka)+" − "+v(lb),"Ответ: "+v(w))];final=coords(w);answer=v(w);break}
+   case 3:question="a = "+v(a)+". Найди точную длину |a|.";steps=nsteps(a,"a");final=[F("|a|",Math.sqrt(n),radical(n),"exact")];answer="|a| = "+radical(n);break;
+   case 4:question=ab+". Найди a · b.";steps=dsteps(a,b,"a и b");final=[F("a · b",d)];answer="a · b = "+fmt(d)+(d===0&&n&&m?" — векторы перпендикулярны.":"");break;
+   case 5:question=ab+". Найди угол между векторами в градусах с точностью до 0,1°.";steps=[...dsteps(a,b,"a и b"),step("Найди квадраты длин двух векторов.",[F("|a|²",n),F("|b|²",m)],"Сложи квадраты координат каждого вектора.","|a|² = "+n+", |b|² = "+m),step("Найди число под корнем в знаменателе формулы косинуса.",[F("|a|² · |b|²",n*m)],n+" · "+m,"cos φ = "+frac(fmt(d),"√"+(n*m))),step("На калькуляторе в режиме DEG вычисли arccos и округли до десятых.",[F("φ, градусы",rounded,fmt(rounded),"angle")],"arccos("+d+" / √"+(n*m)+")","φ ≈ "+fmt(rounded)+"°")];final=[F("φ, градусы",rounded,fmt(rounded),"angle")];answer="cos φ = "+frac(fmt(d),"√"+(n*m))+"; φ ≈ "+fmt(rounded)+"°";break;
+   case 6:question=ab+". Найди векторное произведение a × b.";steps=[...csteps(a,b),step("Собери три вычисленные координаты в правильном порядке.",coords(x),"Порядок: x, y, z.","a × b = "+v(x))];final=coords(x);answer="a × b = "+v(x);break;
+   case 7:question=abc+". Найди смешанное произведение (a × b) · c.";steps=[...csteps(a,b),...dsteps(x,c,"(a × b) и c")];final=[F("(a × b) · c",t)];answer="(a × b) · c = "+fmt(t)+(t===0?" — векторы компланарны.":"");break;
+   case 8:{
+    const square=norm2(x), area=Math.sqrt(square), volume=Math.abs(t);
+    question=abc+". Векторы выходят из одной вершины параллелепипеда. Найди площадь основания на a, b и объём тела.";
+    steps=[...csteps(a,b),
+     measure("Сложи квадраты координат вектора a × b.","|a × b|²",square,x.map(z=>p(z)+"²").join(" + "),x.map(z=>sq(z)).join(" + ")+" = "+square+"."),
+     measure("Найди площадь основания. Запиши точное значение.","S основания",area,"Извлеки корень из суммы квадратов.","S = √"+square+" = "+radical(square)+".",[[square,"Получился квадрат площади. Извлеки квадратный корень."],[area/2,"Основание — весь параллелограмм. Делить на 2 нужно для треугольника."]],radical(square)),
+     ...dsteps(x,c,"(a × b) и c"),
+     measure("Перейди от смешанного произведения к объёму.","V",volume,"Возьми модуль смешанного произведения.","V = |"+fmt(t)+"| = "+volume+".",[[-volume,"Знак показывает ориентацию тройки. Объём неотрицателен."],[volume/6,"Это был бы объём тетраэдра. Нужен весь параллелепипед."]])
+    ];
+    final=[F("S основания",area,radical(square),"exact"),F("V",volume)];
+    answer="S основания = "+radical(square)+", V = "+volume+".";
+    break;
+   }
+  }return {question,steps,final,answer};
+ };
+ function task(question, steps, answer, title) {
+  return {question, steps, answer, title};
+ }
+
+ function appliedBasics() {
+  return [
+   [
+    task("Каретка станка стояла в A(−3; 4; 2) и прошла перемещение (5; −6; 0) мм. Координаты точек указаны в миллиметрах. Где она остановилась и какое перемещение вернёт её в A?", [
+     step("Найди координаты конечной точки B.", coords([2, -2, 2], "B: "),
+      "Прибавь к каждой координате начала соответствующую координату перемещения.",
+      "B = (−3 + 5; 4 − 6; 2 + 0) = (2; −2; 2)."),
+     step("Запиши координаты обратного перемещения BA.", coords([-5, 6, 0], "BA: "),
+      "У обратного перемещения меняются знаки всех координат.",
+      "BA = (−3 − 2; 4 − (−2); 2 − 2) = (−5; 6; 0) мм.")
+    ], "Конечная точка B(2; −2; 2), обратное перемещение (−5; 6; 0) мм.", "Перемещение каретки"),
+    task("Один конец балки находится в точке A(−2; 3; 1), а её середина — в M(1; 2; 4). Координаты заданы в метрах. Восстанови положение второго конца B.", [
+     step("Найди вектор AM.", coords([3, -1, 3], "AM: "),
+      "Вычти координаты A из координат M.",
+      "AM = (1 − (−2); 2 − 3; 4 − 1) = (3; −1; 3) м."),
+     step("Пройди от M такой же вектор и найди B.", coords([4, 1, 7], "B: "),
+      "M — середина отрезка, поэтому MB = AM.",
+      "B = (1 + 3; 2 − 1; 4 + 3) = (4; 1; 7).")
+    ], "Второй конец балки находится в B(4; 1; 7).", "Второй конец балки"),
+    task("Куб задан координатами в сантиметрах: A(0; 0; 0), B(4; 0; 0), D(0; 4; 0), A₁(0; 0; 4). B₁ лежит прямо над B. Найди вектор DB₁, соединяющий противоположные вершины.", [
+     step("Найди координаты B₁.", coords([4, 0, 4], "B₁: "),
+      "При подъёме по ребру меняется только высота, на столько же, сколько при переходе из A в A₁.",
+      "B₁ = (4; 0; 0 + 4) = (4; 0; 4)."),
+     step("Вычисли координаты DB₁.", coords([4, -4, 4], "DB₁: "),
+      "Конец вектора — B₁, начало — D.",
+      "DB₁ = (4 − 0; 0 − 4; 4 − 0) = (4; −4; 4) см.")
+    ], "DB₁ = (4; −4; 4) см.", "Диагональ куба")
+   ],
+   [
+    task("Дрон пролетел три участка замкнутого маршрута. На первых двух его перемещения равнялись (6; −2; 3) м и (−1; 5; −4) м. Каким было третье перемещение?", [
+     step("Найди перемещение за первые два участка вместе.", coords([5, 3, -1]),
+      "Сложи перемещения покоординатно.",
+      "(6; −2; 3) + (−1; 5; −4) = (5; 3; −1) м."),
+     step("Найди перемещение, замыкающее маршрут.", coords([-5, -3, 1]),
+      "Сумма всех трёх перемещений должна быть нулевым вектором.",
+      "(5; 3; −1) + (−5; −3; 1) = (0; 0; 0).")
+    ], "На третьем участке дрон переместился на (−5; −3; 1) м.", "Замкнутый маршрут"),
+    task("Две силы вместе дают равнодействующую R = (3; −1; 5) Н. Первая сила F = (5; −3; 2) Н. Найди вторую силу G и равнодействующую после замены F на противоположную.", [
+     step("Восстанови силу G из равенства F + G = R.", coords([-2, 2, 3], "G: "),
+      "Вычти известную силу из равнодействующей.",
+      "G = R − F = (3 − 5; −1 − (−3); 5 − 2) = (−2; 2; 3) Н."),
+     step("Сложи G и противоположную силу −F.", coords([-7, 5, 1], "Новая R: "),
+      "Вектор −F имеет координаты (−5; 3; −2).",
+      "G − F = (−2 − 5; 2 + 3; 3 − 2) = (−7; 5; 1) Н.")
+    ], "Вторая сила (−2; 2; 3) Н, новая равнодействующая (−7; 5; 1) Н.", "Разворот силы"),
+    task("Из вершины A параллелограмма ABCD выходят векторы AB = (2; −1; 3) и AD = (−3; 4; 1). Найди оба вектора диагоналей: AC и BD.", [
+     step("Найди AC, пройдя из A через B в C.", coords([-1, 3, 4], "AC: "),
+      "Стороны BC и AD задают равные векторы.",
+      "AC = AB + BC = AB + AD = (2 − 3; −1 + 4; 3 + 1) = (−1; 3; 4)."),
+     step("Найди BD, пройдя из B через A в D.", coords([-5, 5, -2], "BD: "),
+      "Для первого участка обрати направление AB.",
+      "BD = BA + AD = AD − AB = (−3 − 2; 4 − (−1); 1 − 3) = (−5; 5; −2).")
+    ], "AC = (−1; 3; 4), BD = (−5; 5; −2).", "Диагонали параллелограмма")
+   ],
+   [
+    task("Подводный аппарат движется 3 с со скоростью (2; −1; 1) м/с, затем 2 с со скоростью (−1; 2; 0) м/с. Найди общее перемещение.", [
+     step("Найди перемещение за первые 3 с.", coords([6, -3, 3]),
+      "При постоянной скорости умножь каждую её координату на время.",
+      "3 · (2; −1; 1) = (6; −3; 3) м."),
+     step("Найди перемещение за следующие 2 с.", coords([-2, 4, 0]),
+      "На втором участке используй новую скорость.",
+      "2 · (−1; 2; 0) = (−2; 4; 0) м."),
+     step("Сложи перемещения.", coords([4, 1, 3]),
+      "После умножения на время оба вектора измеряются в метрах.",
+      "(6; −3; 3) + (−2; 4; 0) = (4; 1; 3) м.")
+    ], "Общее перемещение (4; 1; 3) м.", "Движение подводного аппарата"),
+    task("Между A(−2; 1; 5) и B(7; −5; 2) надо поставить метку M на одной трети пути от A к B. Найди координаты метки.", [
+     step("Найди полный вектор AB.", coords([9, -6, -3], "AB: "),
+      "Вычти A из B по координатам.", "AB = (7 + 2; −5 − 1; 2 − 5) = (9; −6; −3)."),
+     step("Найди AM — одну треть AB.", coords([3, -2, -1], "AM: "),
+      "Раздели каждую координату вектора, соединяющего концы отрезка, на 3.",
+      "AM = ⅓ · (9; −6; −3) = (3; −2; −1)."),
+     step("Найди координаты M.", coords([1, -1, 4], "M: "),
+      "Начальная точка — A. Прибавь к её координатам найденное перемещение.",
+      "M = (−2 + 3; 1 − 2; 5 − 1) = (1; −1; 4).")
+    ], "Метка находится в M(1; −1; 4).", "Метка на трети отрезка"),
+    task("Детали нужно задать перемещение v = (−6; 9; q) мм, кратное вектору u = (2; −3; 4) мм. Определи коэффициент k в равенстве v = ku и пропущенную координату q.", [
+     step("Найди коэффициент k по первой координате.", [F("k", -3)],
+      "Реши уравнение 2k = −6.", "k = −6 / 2 = −3. Вторая координата согласуется: (−3) · (−3) = 9."),
+     step("Восстанови третью координату.", [F("q, мм", -12)],
+      "Умножь третью координату u на тот же коэффициент.",
+      "q = (−3) · 4 = −12 мм.")
+    ], "k = −3, q = −12 мм. Векторы направлены в противоположные стороны.", "Неизвестная координата")
+   ],
+   [
+    task("В прямоугольном коробе со сторонами 2, 3 и 6 дм кабель можно протянуть по трём рёбрам подряд или напрямую между теми же противоположными вершинами. Сколько дециметров сэкономит прямой кабель?", [
+     step("Найди длину пути по трём рёбрам.", [F("Длина по рёбрам, дм", 11)],
+      "На этом пути по одному разу проходишь длину, ширину и высоту.",
+      "2 + 3 + 6 = 11 дм."),
+     step("Найди длину пространственной диагонали.", [F("Диагональ, дм", 7)],
+      "Диагональ имеет координаты (2; 3; 6) в системе с осями вдоль рёбер.",
+      "√(2² + 3² + 6²) = √49 = 7 дм."),
+     step("Вычисли экономию.", [F("Экономия, дм", 4)],
+      "Из длины пути по рёбрам вычти длину прямого кабеля.", "11 − 7 = 4 дм.")
+    ], "Прямой кабель короче на 4 дм.", "Кабель внутри короба"),
+    task("Робот поднял груз. Вектор перемещения равен (3; 4; h) м, его длина — 13 м. Вертикальная ось направлена вверх. На какую высоту поднялся груз?", [
+     step("Найди сумму квадратов горизонтальных координат.", [F("3² + 4², м²", 25)],
+      "Пока используй только первые две координаты.", "3² + 4² = 9 + 16 = 25 м²."),
+     step("Вычисли квадрат вертикального перемещения.", [F("h², м²", 144)],
+      "Из квадрата полной длины вычти найденную сумму.", "h² = 13² − 25 = 169 − 25 = 144 м²."),
+     step("Выбери знак h с учётом движения груза.", [F("h, м", 12)],
+      "Координата при движении вверх возрастает.", "h = √144 = 12 м.")
+    ], "Груз поднялся на 12 м.", "Высота подъёма"),
+    task("От узла O(1; −2; 0) ведут прямые соединения к A(2; 0; 2) и B(3; 0; 2). Координаты указаны в метрах. Найди точную длину более короткого соединения.", [
+     step("Найди квадраты длин OA и OB.", [F("OA², м²", 9), F("OB², м²", 12)],
+      "Сначала найди перемещения от O: OA = (1; 2; 2), OB = (2; 2; 2).",
+      "OA² = 1² + 2² + 2² = 9 м². OB² = 2² + 2² + 2² = 12 м²."),
+     step("Найди длину более короткого соединения.", [F("Длина, м", 3)],
+      "Меньшему квадрату длины соответствует меньшая длина. Извлеки корень из этого квадрата.",
+      "9 &lt; 12, поэтому короче OA. Его длина √9 = 3 м.")
+    ], "Соединение OA короче, его длина равна 3 м.", "Короткое соединение")
+   ],
+   [
+    task("Постоянная сила F = (5; −2; 3) Н перемещает деталь на s = (4; 1; −2) м. Какую работу совершает сила? Используй W = F · s.", [
+     step("Вычисли вклад каждой оси в работу.", [F("По x, Дж", 20), F("По y, Дж", -2), F("По z, Дж", -6)],
+      "Умножь компоненты силы на соответствующие компоненты перемещения.",
+      "По x: 5 · 4 = 20 Дж. По y: (−2) · 1 = −2 Дж. По z: 3 · (−2) = −6 Дж."),
+     step("Найди суммарную работу.", [F("W, Дж", 12)],
+      "При сложении сохрани знаки всех трёх вкладов.",
+      "W = 20 + (−2) + (−6) = 12 Дж.")
+    ], "Сила совершила работу 12 Дж.", "Работа силы"),
+    task("Два стержня должны встретиться под прямым углом. Их направления заданы ненулевыми векторами a = (2; −1; 3) и b = (1; q; 2). Какую координату q нужно выбрать?", [
+     step("Сложи произведения известных координат по x и z.", [F("Сумма по x и z", 8)],
+      "Координата q входит только в произведение по оси y.", "2 · 1 + 3 · 2 = 8."),
+     step("Подбери q, чтобы скалярное произведение стало нулём.", [F("q", 8)],
+      "Произведение по y равно −q. Составь уравнение.", "8 − q = 0, откуда q = 8.")
+    ], "q = 8. Проверка: 2 · 1 − 1 · 8 + 3 · 2 = 0.", "Прямой угол между стержнями"),
+    task("В треугольнике A(0; 0; 1), B(2; 0; 1), C(0; 3; 1) надо определить вид угла ABC. Вычисли скалярное произведение двух векторов из его вершины.", [
+     step("Найди BA, направленный из вершины угла к A.", coords([-2, 0, 0], "BA: "),
+      "В записи ABC средняя буква обозначает вершину угла.",
+      "BA = (0 − 2; 0 − 0; 1 − 1) = (−2; 0; 0)."),
+     step("Найди BC.", coords([-2, 3, 0], "BC: "),
+      "Вычти координаты B из координат C.", "BC = (0 − 2; 3 − 0; 1 − 1) = (−2; 3; 0)."),
+     step("Вычисли BA · BC и определи по знаку вид угла.", [F("BA · BC", 4)],
+      "Положительный результат соответствует острому углу треугольника, ноль — прямому, отрицательный — тупому.",
+      "BA · BC = (−2) · (−2) + 0 · 3 + 0 · 0 = 4. Произведение положительно, угол острый.")
+    ], "BA · BC = 4, угол ABC острый.", "Угол треугольника")
+   ]
+  ];
+ }
+
+ function appliedGeometry() {
+  return [
+   [
+    task("Из вершины A куба выходят три ребра длины 4. Оси направлены вдоль рёбер. Найди угол между диагоналями двух граней, проведёнными из A в точки P(4; 0; 4) и Q(0; 4; 4). Начало координат — A.", [
+     step("Вычисли скалярное произведение AP · AQ.", [F("AP · AQ", 16)], "У обеих диагоналей ненулевая третья координата.", "AP · AQ = 4 · 0 + 0 · 4 + 4 · 4 = 16."),
+     step("Найди квадраты длин обеих диагоналей.", [F("|AP|²", 32), F("|AQ|²", 32)], "У каждой диагонали две координаты равны 4.", "|AP|² = |AQ|² = 4² + 4² = 32."),
+     step("Найди угол между диагоналями в градусах.", [F("Угол, °", 60, "60", "degrees")], "Произведение длин равно √32 · √32. Какой угол имеет косинус 0,5?", "cos φ = 16/32 = 0,5, поэтому φ = 60°.")
+    ], "Угол между диагоналями граней равен 60°.", "Диагонали граней куба"),
+    task("Ломаная проходит через A(0; 1; 1), B(1; 1; 1) и C(2; 2; 1). Найди угол ABC с вершиной B.", [
+     step("Запиши координаты вектора BA.", coords([-1, 0, 0]), "Оба луча угла выходят из B. Для BA вычти координаты B из координат A.", "BA = (0 − 1; 1 − 1; 1 − 1) = (−1; 0; 0)."),
+     step("Найди скалярное произведение BA · BC.", [F("BA · BC", -1)], "Вектор BC направлен от B к C. Сначала найди его координаты.", "BC = (1; 1; 0), поэтому BA · BC = (−1) · 1 + 0 · 1 + 0 · 0 = −1."),
+     step("Вычисли угол ABC в градусах.", [F("∠ABC, °", 135, "135", "degrees")], "Длины BA и BC равны 1 и √2. Отрицательный косинус соответствует тупому углу.", "cos ∠ABC = −1/√2, поэтому ∠ABC = 135°.")
+    ], "∠ABC = 135°.", "Угол при вершине ломаной"),
+    task("Наклонная балка направлена вдоль вектора (6; 8; 5). Плоскость xy горизонтальна. Найди угол подъёма балки над горизонталью с точностью до 0,1°.", [
+     step("Запиши вектор горизонтальной проекции балки.", coords([6, 8, 0]), "При проекции на плоскость xy меняется только вертикальная координата.", "Горизонтальная проекция имеет координаты (6; 8; 0)."),
+     step("Найди длину горизонтальной проекции.", [F("Длина проекции", 10)], "Вычисли √(6² + 8²).", "Длина проекции равна √100 = 10."),
+     step("Вычисли угол между балкой и её горизонтальной проекцией.", [F("Угол, °", 26.6, "26,6", "angle")], "Вертикальный подъём равен 5. Раздели его на длину горизонтальной проекции и найди арктангенс в градусах.", "tg φ = 5/10 = 0,5, поэтому φ ≈ 26,6°.")
+    ], "Угол подъёма балки составляет приблизительно 26,6°.", "Наклон балки")
+   ],
+   [
+    task("Треугольная пластина задана вершинами A(1; 0; 2), B(3; 1; 2), C(1; 1; 4). Найди вектор, перпендикулярный пластине, с третьей координатой 1.", [
+     step("Запиши вектор AB вдоль первого края пластины.", coords([2, 1, 0]), "Вычти координаты A из координат B.", "AB = (3 − 1; 1 − 0; 2 − 2) = (2; 1; 0)."),
+     step("Запиши вектор AC вдоль второго края.", coords([0, 1, 2]), "У вектора AC первая координата равна нулю.", "AC = (1 − 1; 1 − 0; 4 − 2) = (0; 1; 2)."),
+     step("Вычисли векторное произведение AB × AC.", coords([2, -4, 2]), "Для средней координаты вычисли 0 · 0 − 2 · 2.", "AB × AC = (1 · 2 − 0 · 1; 0 · 0 − 2 · 2; 2 · 1 − 1 · 0) = (2; −4; 2)."),
+     step("Подбери общий множитель, чтобы третья координата стала равна 1. Запиши новый вектор.", coords([1, -2, 1]), "Раздели все три координаты на третью координату полученного произведения.", "(2; −4; 2) / 2 = (1; −2; 1). Направление перпендикуляра сохранилось.")
+    ], "Подходит вектор (1; −2; 1).", "Нормаль к пластине"),
+    task("Сила F = (0; 0; −10) Н приложена к рычагу в точке P(20; 30; 0) см. Точка опоры O — начало координат. Найди момент силы M = OP × F в ньютон-метрах.", [
+     step("Запиши радиус-вектор OP в метрах.", coords([0.2, 0.3, 0]), "Чтобы получить метры из сантиметров, раздели каждую координату на 100.", "OP = (0,2; 0,3; 0) м."),
+     step("Найди x- и y-координаты момента.", [F("Mₓ, Н·м", -3), F("Mᵧ, Н·м", 2)], "Для x вычисли 0,3 · (−10) − 0 · 0. Для y вычисли 0 · 0 − 0,2 · (−10).", "M<sub>x</sub> = 0,3 · (−10) − 0 · 0 = −3. M<sub>y</sub> = 0 · 0 − 0,2 · (−10) = 2."),
+     step("Собери все три координаты момента в Н·м.", coords([-3, 2, 0]), "Для третьей координаты нужны Fₓ и Fᵧ. Здесь обе равны нулю.", "M<sub>z</sub> = 0,2 · 0 − 0,3 · 0 = 0. Значит, M = (−3; 2; 0) Н·м.")
+    ], "Момент силы относительно O равен (−3; 2; 0) Н·м.", "Момент силы"),
+    task("Два стержня направлены вдоль векторов a = (2; −1; 3) и b = (4; −2; t). При каком t стержни параллельны? Проверь через векторное произведение.", [
+     step("Вычисли z-координату a × b. Она не зависит от t.", [F("Координата z", 0)], "Для третьей координаты используй первые две координаты каждого вектора.", "2 · (−2) − (−1) · 4 = 0 при любом t."),
+     step("Запиши x-координату в виде k · t + m. Найди k и m.", [F("k", -1), F("m", 6)], "Раскрой выражение (−1) · t − 3 · (−2).", "Получаем −t + 6, значит k = −1, m = 6."),
+     step("Найди t, при котором всё векторное произведение равно нулю.", [F("t", 6)], "Приравняй −t + 6 к нулю. Проверь среднюю координату по формуле 3 · 4 − 2t.", "При t = 6 средняя координата тоже равна 12 − 12 = 0. Действительно, b = 2a.")
+    ], "При t = 6 направления стержней параллельны.", "Параллельные стержни")
+   ],
+   [
+    task("Три опоры расположены в точках A(1; 1; 1), B(3; 1; 1), C(1; 2; 2). Четвёртую ставят в точку D(3; 2; h). Найди h, чтобы все четыре точки лежали в одной плоскости.", [
+     step("Найди AB × AC для векторов AB = (2; 0; 0), AC = (0; 1; 1).", coords([0, -2, 2]), "Поскольку у AB ненулевая только первая координата, результат имеет вид (0; −2 · 1; 2 · 1).", "AB × AC = (0; −2; 2)."),
+     step("Вектор AD равен (2; 1; h − 1). Запиши (AB × AC) · AD в виде k · h + m.", [F("k", 2), F("m", -4)], "Раскрой скобки в сумме 0 · 2 − 2 · 1 + 2(h − 1).", "−2 + 2h − 2 = 2h − 4."),
+     step("Какой должна быть координата h?", [F("h", 2)], "Три вектора из точки A компланарны, когда их смешанное произведение равно нулю.", "Из 2h − 4 = 0 находим h = 2.")
+    ], "D(3; 2; 2) лежит в плоскости ABC.", "Четыре опоры в плоскости"),
+    task("Для трёх направлений известно (a × b) · c = −7. Найди значения (b × a) · c, (b × a) · (3c) и (b × c) · a без вычисления координат.", [
+     step("Чему равно (b × a) · c?", [F("Первое значение", 7)], "При обмене местами первых двух векторов векторное произведение меняет знак.", "(b × a) · c = −(a × b) · c = 7."),
+     step("Теперь третий вектор увеличили втрое. Чему равно (b × a) · (3c)?", [F("Второе значение", 21)], "Числовой множитель можно вынести за знак скалярного произведения.", "(b × a) · (3c) = 3 · 7 = 21."),
+     step("Вернись к исходной тройке. Чему равно (b × c) · a?", [F("Третье значение", -7)], "Переход (a, b, c) → (b, c, a) состоит из двух перестановок соседних векторов.", "После двух перестановок знак исходного произведения сохраняется. (b × c) · a = −7.")
+    ], "Три значения по порядку равны 7, 21 и −7.", "Перестановка векторов"),
+    task("Рёбра каркаса выходят из одной вершины вдоль a = (2; 0; 0), b = (0; 2; 1), c = (1; 0; 3). Третье ребро заменили на d = c + 2a. Вычисли смешанное произведение до и после замены.", [
+     step("Найди a × b.", coords([0, -2, 4]), "Вычисли вектор, перпендикулярный плоскости основания на a и b.", "a × b = (0; 0 − 2 · 1; 2 · 2 − 0) = (0; −2; 4)."),
+     step("Вычисли (a × b) · c.", [F("До замены", 12)], "Умножь координаты (0; −2; 4) на соответствующие координаты c и сложи.", "0 · 1 + (−2) · 0 + 4 · 3 = 12."),
+     step("Запиши координаты нового ребра d.", coords([5, 0, 3]), "Сначала умножь a на 2, затем сложи с c.", "d = (1; 0; 3) + (4; 0; 0) = (5; 0; 3)."),
+     step("Вычисли (a × b) · d.", [F("После замены", 12)], "Подставь d. Изменилась только его первая координата.", "0 · 5 + (−2) · 0 + 4 · 3 = 12. Сдвиг вдоль ребра основания сохранил смешанное произведение.")
+    ], "До и после замены смешанное произведение равно 12.", "Сдвиг ребра каркаса")
+   ],
+   [
+    task("Треугольную панель вырезают по точкам A(1; 1; 0), B(4; 1; 0), C(1; 5; 3). Координаты даны в метрах. Найди площадь панели.", [
+     step("Найди вектор AC.", coords([0, 4, 3]), "Вычти координаты A из координат C.", "AC = (1 − 1; 5 − 1; 3 − 0) = (0; 4; 3) м."),
+     step("Вычисли AB × AC, если AB = (3; 0; 0).", coords([0, -9, 12]), "Средняя координата равна −3 · 3, а последняя 3 · 4.", "AB × AC = (0; −9; 12)."),
+     measure("Найди площадь треугольника в квадратных метрах.", "S, м²", 7.5, "Длина векторного произведения даёт площадь целого параллелограмма. Какую его часть занимает панель?", "|AB × AC| = √(81 + 144) = 15. Площадь треугольника равна 15 / 2 = 7,5 м².",[[15,"Это площадь параллелограмма. Панель занимает его половину."]])
+    ], "На панель приходится 7,5 м².", "Треугольная панель"),
+    task("Тетраэдр имеет вершины O(0; 0; 0), A(3; 0; 0), B(1; 4; 0), C(2; 1; 5). Координаты в сантиметрах. Найди объём тетраэдра.", [
+     step("Вычисли OA × OB.", coords([0, 0, 12]), "Оба вектора лежат в плоскости xy. Для z-координаты используй 3 · 4 − 0 · 1.", "OA × OB = (0; 0; 12)."),
+     step("Найди объём параллелепипеда на рёбрах OA, OB и OC.", [F("V параллелепипеда, см³", 60)], "Вычисли модуль скалярного произведения (0; 0; 12) и OC.", "|(OA × OB) · OC| = |12 · 5| = 60 см³."),
+     measure("Найди объём тетраэдра OABC.", "V тетраэдра, см³", 10, "Основание-треугольник занимает половину параллелограмма. Объём пирамиды равен трети произведения площади основания на высоту.", "V = 60 / (2 · 3) = 10 см³.",[[20,"Ты учёл деление на 3. Осталось учесть треугольное основание."],[30,"Это объём треугольной призмы. Тетраэдр занимает её треть."]])
+    ], "Объём тетраэдра составляет 10 см³.", "Объём тетраэдра"),
+    task("Основание наклонного параллелепипеда построено на векторах a = (2; 0; 0) м и b = (1; 3; 4) м. Его объём равен 35 м³. Найди расстояние между плоскостями оснований.", [
+     step("Вычисли a × b.", coords([0, -8, 6]), "Средняя координата равна −2 · 4, а последняя 2 · 3.", "a × b = (0; −8; 6)."),
+     step("Найди площадь основания.", [F("S, м²", 10)], "Основание — параллелограмм. Возьми длину вектора a × b.", "S = √(0² + (−8)² + 6²) = √100 = 10 м²."),
+     step("Найди перпендикулярную высоту параллелепипеда.", [F("h, м", 3.5)], "Из формулы V = S · h вырази h и подставь площадь и объём.", "h = 35 / 10 = 3,5 м.")
+    ], "Расстояние между плоскостями оснований равно 3,5 м.", "Высота по объёму")
+   ]
+  ];
+ }
+
+ function extraBasics() {
+  return [
+   [
+    task("Лифт склада прибыл в точку B(4; −1; 7). За поездку его платформа сместилась на AB = (0; 0; 9) м. Координаты даны в метрах. Откуда началась поездка?", [
+     step("Запиши обратное перемещение BA.", coords([0, 0, -9], "BA: "),
+      "На обратном пути меняется знак вертикальной координаты перемещения.", "BA = −AB = (0; 0; −9) м."),
+     step("Восстанови точку A.", coords([4, -1, -2], "A: "),
+      "Прибавь BA к координатам B. Высота отсчитывается от нулевого уровня.", "Вычисляем 4 + 0 = 4, −1 + 0 = −1, 7 − 9 = −2. Получаем A(4; −1; −2).")
+    ], "Поездка началась в A(4; −1; −2), на 2 м ниже нулевого уровня.", "Начальная точка"),
+    task("Сопло 3D-принтера движется из A(18; 25; 4) мм в B(2,1; 1,9; 0,4) см. Какое перемещение в миллиметрах нужно задать принтеру?", [
+     step("Переведи координаты B в миллиметры.", coords([21, 19, 4], "B: "),
+      "В каждом сантиметре 10 мм.", "2,1 · 10 = 21, 1,9 · 10 = 19, 0,4 · 10 = 4."),
+     step("Вычисли перемещение AB в миллиметрах.", coords([3, -6, 0], "AB: "),
+      "Теперь для каждой оси вычти координату A из координаты B.", "AB = (21 − 18; 19 − 25; 4 − 4) = (3; −6; 0) мм.")
+    ], "AB = (3; −6; 0) мм. Сопло осталось на прежней высоте.", "Миллиметры и сантиметры"),
+    task("На чертеже A(2; −1; 4), B(5; 3; 2). Начало координат перенесли в O′(1; 2; 3), сохранив масштаб и направления осей. Найди новые координаты точек и вектора AB.", [
+     step("Запиши координаты A относительно O′.", coords([1, -3, 1], "A: "),
+      "Новые координаты A равны координатам вектора O′A.", "O′A = (2 − 1; −1 − 2; 4 − 3) = (1; −3; 1)."),
+     step("Так же найди координаты B относительно O′.", coords([4, 1, -1], "B: "),
+      "Из каждой координаты B вычти соответствующую координату O′.", "O′B = (5 − 1; 3 − 2; 2 − 3) = (4; 1; −1)."),
+     step("Вычисли AB в новой системе.", coords([3, 4, -2], "AB: "),
+      "Используй новые координаты обеих точек.", "AB = (4 − 1; 1 − (−3); −1 − 1) = (3; 4; −2).")
+    ], "Получились A(1; −3; 1) и B(4; 1; −1). Вектор AB = (3; 4; −2) сохранил координаты, так как обе точки отсчитывали от одного нового начала.", "Перенос начала координат")
+   ],
+   [
+    task("На схеме трубопровода AB = (4; −3; 2) м, CB = (1; 2; −1) м. Пройди от A через B к C и запиши вектор AC.", [
+     step("Разверни второй вектор по ходу движения. Чему равен BC?", coords([-1, -2, 1], "BC: "),
+      "В условии вектор заканчивается в B, а тебе нужно выйти из B.", "BC = −CB = (−1; −2; 1) м."),
+     step("Сложи перемещения по двум участкам.", coords([3, -5, 3], "AC: "),
+      "По правилу треугольника AB + BC = AC.", "AC = (4 − 1; −3 − 2; 2 + 1) = (3; −5; 3) м.")
+    ], "AC = AB − CB = (3; −5; 3) м.", "Две стрелки к одной точке"),
+    task("Скорость катера относительно воды равна (3; 4; 0) м/с. Скорость течения (−1; 2; 0) м/с. Найди скорость катера относительно берега и скорость второго катера относительно первого, если второй идёт со скоростью (5; 1; 0) м/с относительно берега.", [
+     step("Найди скорость первого катера относительно берега.", coords([2, 6, 0]),
+      "Течение переносит катер вместе с водой. Сложи скорости.", "(3; 4; 0) + (−1; 2; 0) = (2; 6; 0) м/с."),
+     step("Найди скорость второго катера с точки зрения первого.", coords([3, -5, 0]),
+      "Из скорости второго относительно берега вычти скорость первого относительно берега.", "(5; 1; 0) − (2; 6; 0) = (3; −5; 0) м/с.")
+    ], "Первый катер движется относительно берега со скоростью (2; 6; 0) м/с. Скорость второго катера относительно первого равна (3; −5; 0) м/с.", "Скорости катеров"),
+    task("Известны сумма a + b = (6; −2; 8) и разность a − b = (−4; 6; 2). Восстанови оба вектора.", [
+     step("Сложи данные векторы. Каковы координаты 2a?", coords([2, 4, 10], "2a: "),
+      "В сумме (a + b) + (a − b) слагаемые b и −b взаимно уничтожатся.", "2a = (6 − 4; −2 + 6; 8 + 2) = (2; 4; 10)."),
+     step("Найди a.", coords([1, 2, 5], "a: "), "Раздели каждую координату 2a пополам.", "a = (2 : 2; 4 : 2; 10 : 2) = (1; 2; 5)."),
+     step("Восстанови b по известной сумме.", coords([5, -4, 3], "b: "),
+      "Вычти найденный a из a + b.", "b = (6 − 1; −2 − 2; 8 − 5) = (5; −4; 3).")
+    ], "a = (1; 2; 5), b = (5; −4; 3). Разность равна (−4; 6; 2), как в условии.", "От суммы и разности к векторам")
+   ],
+   [
+    task("Головка сканера прошла вдоль направляющей на a = (8; −6; 2) см, затем вернулась на четверть пройденного пути. Найди итоговое перемещение.", [
+     step("Подбери коэффициент k в записи обратного перемещения ka.", [F("k", -0.25)],
+      "Четверть задаёт модуль коэффициента. При движении назад знак отрицательный.", "k = −1/4 = −0,25."),
+     step("Вычисли обратное перемещение.", coords([-2, 1.5, -0.5]),
+      "Умножь все три координаты на отрицательный коэффициент.", "−0,25a = (−2; 1,5; −0,5) см."),
+     step("Найди перемещение от исходной точки.", coords([6, -4.5, 1.5]),
+      "Сложи прямое и обратное перемещения.", "(8; −6; 2) + (−2; 1,5; −0,5) = (6; −4,5; 1,5) см.")
+    ], "Итоговое перемещение равно 0,75a = (6; −4,5; 1,5) см.", "Возврат на четверть пути"),
+    task("Манипулятор два раза выполнил одно и то же перемещение u, затем сместился на (−3; 1; 4) мм. Общее перемещение (5; −5; 2) мм. Найди u.", [
+     step("Вычисли перемещение 2u за первые два хода.", coords([8, -6, -2], "2u: "),
+      "Вычти из общего перемещения последний ход.", "2u = (5 − (−3); −5 − 1; 2 − 4) = (8; −6; −2) мм."),
+     step("Найди один ход u.", coords([4, -3, -1], "u: "),
+      "Умножь найденный вектор на 0,5.", "u = 0,5 · (8; −6; −2) = (4; −3; −1) мм.")
+    ], "Один ход равен (4; −3; −1) мм.", "Два одинаковых хода"),
+    task("За один шаг подъёмник смещается на a = (2; 0; 3) дм. Тележка на платформе за один шаг смещается на b = (−1; 2; 0) дм. Сколько шагов каждого вида дадут перемещение (5; 6; 12) дм?", [
+     step("Найди число шагов подъёмника по координате z.", [F("Шагов подъёмника", 4)],
+      "Высоту меняет только подъёмник.", "3k = 12, поэтому k = 4."),
+     step("По координате y найди число шагов тележки.", [F("Шагов тележки", 3)],
+      "Каждый шаг тележки добавляет 2 дм по оси y.", "2m = 6, поэтому m = 3."),
+     step("Проверь оставшуюся координату x у вектора ka + mb.", [F("x, дм", 5)],
+      "Учитывай, что тележка движется в сторону уменьшения x.", "4 · 2 + 3 · (−1) = 5 дм.")
+    ], "Нужны 4 шага подъёмника и 3 шага тележки. Проверка даёт 4a + 3b = (5; 6; 12) дм.", "Два механизма")
+   ],
+   [
+    task("Крепления троса находятся в A(1; −2; 3) и B(5; 0; −1). Координаты в метрах. Найди расстояние между креплениями и длину троса с запасом 10% от этого расстояния.", [
+     step("Вычисли вектор AB.", coords([4, 2, -4], "AB: "),
+      "Вычти координаты A из координат B.", "AB = (5 − 1; 0 + 2; −1 − 3) = (4; 2; −4) м."),
+     step("Найди расстояние между креплениями.", [F("|AB|, м", 6)],
+      "Возведи в квадрат все три координаты и извлеки корень из суммы.", "|AB| = √(16 + 4 + 16) = 6 м."),
+     step("Добавь запас по длине.", [F("Длина троса, м", 6.6)],
+      "С запасом нужно 110% исходной длины.", "6 · 1,1 = 6,6 м.")
+    ], "Расстояние равно 6 м. С запасом понадобится 6,6 м троса.", "Трос с запасом"),
+    task("Из центра сферического кожуха O(1; 2; 1) до точки P(−1; 4; 5) на его поверхности проведён радиус. Координаты в сантиметрах. Найди точный диаметр кожуха.", [
+     step("Найди вектор OP от центра к точке на поверхности.", coords([-2, 2, 4], "OP: "),
+      "Координаты центра могут отличаться от нуля.", "OP = (−1 − 1; 4 − 2; 5 − 1) = (−2; 2; 4) см."),
+     step("Вычисли радиус без округления.", [F("R, см", Math.sqrt(24), "2√6", "exact")],
+      "Под корнем сложи квадраты координат OP.", "R = √(4 + 4 + 16) = √24 = 2√6 см."),
+     step("Найди диаметр.", [F("D, см", 2 * Math.sqrt(24), "4√6", "exact")],
+      "Удвой коэффициент перед корнем. Подкоренное число останется прежним.", "D = 2R = 2 · 2√6 = 4√6 см.")
+    ], "Точный диаметр равен 4√6 см.", "Диаметр сферы"),
+    task("Направление рельса задано вектором u = (−6; 0; 8). Найди сонаправленный ему единичный вектор e и перемещение на 2,5 м в этом направлении.", [
+     step("Найди длину u.", [F("|u|", 10)],
+      "Квадрат отрицательной координаты положителен.", "|u| = √(36 + 0 + 64) = 10."),
+     step("Вычисли e.", coords([-0.6, 0, 0.8], "e: "),
+      "Раздели координаты u на его длину. Полученный вектор имеет длину 1.", "e = u / |u| = (−0,6; 0; 0,8)."),
+     step("Найди координаты перемещения на 2,5 м.", coords([-1.5, 0, 2]),
+      "Умножь единичный вектор на требуемую длину.", "2,5e = (−1,5; 0; 2) м.")
+    ], "e = (−0,6; 0; 0,8). Перемещение равно (−1,5; 0; 2) м, его длина √(2,25 + 4) = 2,5 м.", "Единичный вектор")
+   ],
+   [
+    task("Тележка прошла прямой участок с перемещением s = (3; 4; 0) м. На неё действовала постоянная сила F = (−6; −8; 5) Н. Найди работу этой силы и её скалярную проекцию на направление движения.", [
+     step("Вычисли работу W = F · s.", [F("W, Дж", -50)],
+      "Вертикальная составляющая силы не даёт вклада при горизонтальном движении.", "W = (−6) · 3 + (−8) · 4 + 5 · 0 = −50 Дж."),
+     step("Найди длину перемещения.", [F("|s|, м", 5)], "Вычисли длину вектора s.", "|s| = √(9 + 16) = 5 м."),
+     step("Раздели работу на длину перемещения.", [F("Проекция, Н", -10)],
+      "Скалярная проекция F на направление s равна (F · s) / |s|. Сохрани знак.", "−50 / 5 = −10 Н.")
+    ], "Работа равна −50 Дж, проекция равна −10 Н. Продольная составляющая силы направлена против движения.", "Отрицательная работа"),
+    task("Длины векторов a и b равны 5 и 3. Известно a · b = −6. Найди длину a − b без координат.", [
+     step("Сложи квадраты длин.", [F("|a|² + |b|²", 34)],
+      "Возведи в квадрат каждую длину отдельно.", "5² + 3² = 25 + 9 = 34."),
+     step("Вычисли |a − b|².", [F("|a − b|²", 46)],
+      "Раскрой (a − b) · (a − b). Из суммы квадратов вычти удвоенное скалярное произведение.",
+      "|a − b|² = |a|² + |b|² − 2(a · b) = 34 − 2 · (−6) = 46."),
+     step("Запиши точную длину.", [F("|a − b|", Math.sqrt(46), "√46", "exact")],
+      "Извлеки неотрицательный квадратный корень.", "|a − b| = √46.")
+    ], "Длина разности равна √46.", "Длина без координат"),
+    task("От точки P(3; 2; 5) опусти перпендикуляр на прямую, проходящую через O(0; 0; 0) вдоль u = (1; 2; 0). Найди основание H перпендикуляра.", [
+     step("Вычисли два скалярных произведения.", [F("OP · u", 7), F("u · u", 5)],
+      "Координаты OP совпадают с координатами P.", "OP · u = 3 · 1 + 2 · 2 + 5 · 0 = 7. u · u = 1² + 2² + 0² = 5."),
+     step("Вектор OH равен ku. Найди k из условия HP · u = 0.", [F("k", 1.4)],
+      "Подставь HP = OP − ku. Тогда OP · u = k(u · u).", "7 − 5k = 0, откуда k = 7/5 = 1,4."),
+     step("Найди координаты H.", coords([1.4, 2.8, 0], "H: "),
+      "Умножь u на полученный коэффициент.", "OH = 1,4 · (1; 2; 0) = (1,4; 2,8; 0).")
+    ], "H(1,4; 2,8; 0). Проверка даёт HP · u = 1,6 + (−0,8) · 2 + 5 · 0 = 0.", "Проекция точки на прямую")
+   ],
+   [
+    task("Направления двух перемещений заданы векторами a = (1; −2; 2) и b = (−2; 4; −4). Найди угол между ними.", [
+     step("Найди скалярное произведение.", [F("a · b", -18)],
+      "Сложи попарные произведения координат.", "a · b = −2 − 8 − 8 = −18."),
+     step("Вычисли произведение длин.", [F("|a| · |b|", 18)],
+      "Найди √(1 + 4 + 4) и √(4 + 16 + 16), затем перемножь.", "|a| · |b| = 3 · 6 = 18."),
+     step("Чему равен косинус угла?", [F("cos φ", -1)], "Раздели скалярное произведение на произведение длин.", "cos φ = −18/18 = −1."),
+     step("Найди угол в градусах.", [F("φ, °", 180, "180", "degrees")], "При каком угле от 0° до 180° косинус равен −1?", "arccos(−1) = 180°.")
+    ], "Угол равен 180°. Это видно и из равенства b = −2a.", "Противоположные направления"),
+    task("Два троса направлены от одного крепления вдоль a = (1; 1; 0) и b = (−1; 0; 1). Найди угол между тросами.", [
+     step("Найди a · b.", [F("a · b", -1)],
+      "Только по оси x обе координаты отличны от нуля.", "a · b = 1 · (−1) + 1 · 0 + 0 · 1 = −1."),
+     step("Найди косинус угла.", [F("cos φ", -0.5)],
+      "Длины обоих векторов равны √2. Произведение этих длин равно 2.", "cos φ = −1/(√2 · √2) = −0,5."),
+     step("Запиши угол в градусах.", [F("φ, °", 120, "120", "degrees")],
+      "Отрицательный косинус означает угол больше 90°. Используй arccos в режиме DEG.", "arccos(−0,5) = 120°.")
+    ], "Между тросами угол 120°. Оба вектора направлены от точки крепления.", "Тросы у крепления"),
+    task("Две пересекающиеся прямые имеют направляющие векторы a = (1; 0; 1) и b = (−2; 1; −2). Найди сначала угол между векторами, затем меньший угол между прямыми. Округли оба ответа до 0,1°.", [
+     step("Найди скалярное произведение и квадраты длин.", [F("a · b", -4), F("|a|²", 2), F("|b|²", 9)],
+      "Вычисли a · b, a · a и b · b.", "a · b = −2 − 2 = −4. |a|² = 1 + 1 = 2. |b|² = 4 + 1 + 4 = 9."),
+     step("Вычисли угол между векторами в градусах.", [F("φ, °", 160.5, "160,5", "angle")],
+      "Используй arccos(−4 / √18) в режиме DEG. Сохрани знак числителя.", "cos φ = −4/√18, значит φ ≈ 160,5°."),
+     step("Найди меньший угол между прямыми.", [F("Угол прямых, °", 19.5, "19,5", "angle")],
+      "На каждой прямой можно выбрать и обратное направление. Смежные углы в сумме дают 180°.", "180° − arccos(−4/√18) ≈ 19,5°.")
+    ], "После округления получаем 160,5° между векторами и 19,5° между прямыми.", "Векторы и прямые")
+   ],
+   [
+    task("В правой системе координат заданы a = (0; 3; 0) и b = (0; 0; 2). Найди a × b, затем b × a.", [
+     step("Вычисли первую координату a × b.", [F("x", 6)],
+      "Вычисли произведение второй координаты a и третьей b. Вычти произведение третьей a и второй b.", "x = 3 · 2 − 0 · 0 = 6."),
+     step("Запиши весь вектор a × b.", coords([6, 0, 0]),
+      "В выражениях для y и z каждое слагаемое содержит нулевую первую координату.", "a × b = (6; 0; 0)."),
+     step("Теперь поменяй множители местами.", coords([-6, 0, 0], "b × a: "),
+      "Меняется знак каждой координаты векторного произведения.", "b × a = −(a × b) = (−6; 0; 0).")
+    ], "a × b = (6; 0; 0), b × a = (−6; 0; 0). Длина одинакова, направления противоположны.", "Порядок множителей"),
+    task("Для a = (2; 1; 1) и b = (1; 3; −1) получили a × b = (−4; −3; 5). Проверь этот ответ с помощью скалярного произведения и исправь ошибку.", [
+     step("Обозначь предложенный результат через w. Вычисли w · a.", [F("w · a", -6)],
+      "Если результат верен, его скалярное произведение с a равно нулю.", "w · a = (−4) · 2 − 3 + 5 = −6. Нужно найти ошибку."),
+     step("Пересчитай среднюю координату a × b.", [F("y", 3)],
+      "Из произведения третьей координаты a и первой b вычти произведение первой a и третьей b.", "y = 1 · 1 − 2 · (−1) = 3."),
+     step("Пересчитай x и z и запиши верный вектор.", coords([-4, 3, 5]),
+      "Для x используй 1 · (−1) − 1 · 3. Для z возьми 2 · 3 − 1 · 1.", "Получаем (−4; 3; 5). Скалярные произведения с a и b равны −8 + 3 + 5 = 0 и −4 + 9 − 5 = 0.")
+    ], "a × b = (−4; 3; 5). Ошибка была в знаке второй координаты.", "Найди ошибку в знаке"),
+    task("Плоскость задана двумя направлениями a = (1; 0; 0) и b = (2; 4; 3). Найди единичный вектор, перпендикулярный плоскости и имеющий положительную третью координату.", [
+     step("Вычисли n = a × b.", coords([0, -3, 4], "n: "),
+      "У a ненулевая только первая координата. Используй её в выражениях для y и z.", "n = (0; 0 − 1 · 3; 1 · 4 − 0) = (0; −3; 4)."),
+     step("Найди длину n.", [F("|n|", 5)], "Используй сумму квадратов трёх координат.", "|n| = √(0 + 9 + 16) = 5."),
+     step("Приведи нормаль к единичной длине, сохранив положительную координату z.", coords([0, -0.6, 0.8]),
+      "Раздели каждую координату n на его длину.", "n / |n| = (0; −3/5; 4/5) = (0; −0,6; 0,8).")
+    ], "Единичная нормаль равна (0; −0,6; 0,8). Её длина √(0,36 + 0,64) = 1.", "Единичная нормаль")
+   ]
+  ];
+ }
+
+ function extraMixed(){
+  return [
+   task("Из точки O выходят a = (1; 2; 0), b = (0; 1; 2), c = (−2; 1; 1). Вычисли (a × b) · c. По знаку определи ориентацию тройки.", [
+    step("Найди вектор a × b.",coords([4,-2,1]),"Для средней координаты возьми 0 · 0 − 1 · 2.","a × b = (4; −2; 1)."),
+    step("Умножь его координаты на соответствующие координаты c.",coords([-8,-2,1],"Вклад по "),"Сохраняй все знаки до сложения.","4 · (−2) = −8, (−2) · 1 = −2, 1 · 1 = 1."),
+    step("Сложи три числа. Здесь нужен результат со знаком.",[F("Смешанное произведение",-9)],"Не бери модуль. В правой системе отрицательное значение означает левую тройку.","−8 − 2 + 1 = −9.")
+   ],"Смешанное произведение равно −9. Тройка левая.","Ориентация тройки"),
+   task("Даны a = (1; 0; 1), b = (0; 2; 1) и c = (2; 2; 3). Проверь, лежат ли эти векторы в одной плоскости, если отложить их от одной точки.",[
+    step("Вычисли a × b.",coords([-2,-1,2]),"Для x возьми 0 · 1 − 1 · 2.","a × b = (−2; −1; 2)."),
+    step("Найди (a × b) · c.",[F("Произведение",0)],"Умножь координаты попарно и сложи.","−2 · 2 − 1 · 2 + 2 · 3 = 0."),
+    step("Подтверди результат разложением c = p · a + q · b. Найди p и q.",[F("p",2),F("q",1)],"Первая координата даёт p, вторая равна 2q. Проверь третью.","p = 2, q = 1. Для z получаем 2 + 1 = 3.")
+   ],"Векторы компланарны. Смешанное произведение равно нулю и c = 2a + b.","Проверка двумя способами"),
+   task("Вектор a = (2; 1; 0), b = (0; 1; 2), c = (1; 2; t). При каком t смешанное произведение (a × b) · c равно −12?",[
+    step("Вычисли векторное произведение.",coords([2,-4,2]),"Вычисляй в порядке a × b.","a × b = (2; −4; 2)."),
+    step("Представь скалярное произведение в виде k · t + m.",[F("k",2),F("m",-6)],"Собери слагаемые, которые не зависят от t.","2 · 1 + (−4) · 2 + 2 · t = 2t − 6."),
+    step("Реши уравнение для t.",[F("t",-3)],"К обеим частям прибавь 6, затем раздели на 2.","2t = −12 + 6 = −6.")
+   ],"t = −3. Проверка даёт 2 − 8 − 6 = −12.","Восстанови координату")
+  ];
+ }
+
+ // A step may recognise a typical wrong result before offering a full calculation.
+ function measure(prompt,label,value,hint,solution,errors=[],exact){
+  return {...step(prompt,[F(label,value,exact || fmt(value),exact?"exact":"int")],hint,solution),errors};
+ }
+ function extraAreas(){
+  const half="Диагональ делит параллелограмм на два равных треугольника. Раздели площадь на 2.";
+  const sixth="Треугольное основание даёт множитель ½, а пирамида ещё ⅓. Раздели объём параллелепипеда на 6.";
+  const sign="Смешанное произведение сохраняет знак. Для объёма возьми его модуль.";
+  const pair="Ты учёл только три грани. У каждой есть равная ей противоположная грань.";
+  const length="Это квадрат длины. Для площади извлеки корень из суммы квадратов.";
+  return [
+   task("Края листа заданы векторами a = (4; 0; 0) м и b = (1; 3; 0) м. Лист в форме параллелограмма разрезали по диагонали. Найди площадь листа и одной части.",[
+    step("Найди a × b.",coords([0,0,12]),"Оба вектора лежат в плоскости xy. Начни с двух нулевых координат.","a × b = (0; 0; 4 · 3 − 0 · 1) = (0; 0; 12)."),
+    measure("Какова площадь всего листа?","S листа, м²",12,"Возьми длину найденного вектора.","S = √(0 + 0 + 144) = 12 м².",[[144,length],[6,"Нужна площадь листа до разреза."]]),
+    measure("Найди площадь одной детали.","S детали, м²",6,half,"S = 12 / 2 = 6 м².",[[12,half]])
+   ],"Весь лист занимает 12 м². Каждая часть занимает 6 м².","Разрез по диагонали"),
+   task("Найди точную площадь треугольника ABC в см². Даны A(1; 1; 1), B(2; 1; 2), C(1; 2; 2). Координаты в сантиметрах.",[
+    step("Построй два вектора с началом в A.",[...coords([1,0,1],"AB, "),...coords([0,1,1],"AC, ")],"Вычти A сначала из B, затем из C.","AB = (1; 0; 1), AC = (0; 1; 1)."),
+    step("Найди AB × AC.",coords([-1,-1,1]),"В средней координате получается 1 · 0 − 1 · 1.","AB × AC = (−1; −1; 1)."),
+    measure("Найди площадь достроенного параллелограмма.","S, см²",Math.sqrt(3),"Возьми длину полученного вектора.","√(1 + 1 + 1) = √3 см².",[[3,length]],"√3"),
+    measure("Введи площадь треугольника без округления.","S треугольника, см²",Math.sqrt(3)/2,half,"S = √3 / 2 см².",[[Math.sqrt(3),half]],"√3/2")
+   ],"Площадь треугольника равна "+frac("√3","2")+" см².","Треугольник с корнем"),
+   task("Из одной вершины параллелепипеда выходят рёбра a = (3; 0; 0), b = (1; 2; 0), c = (2; 1; −4) в метрах. Найди объём и высоту к основанию на a и b.",[
+    step("Вычисли a × b.",coords([0,0,6]),"У обоих векторов последняя координата равна нулю.","a × b = (0; 0; 6)."),
+    measure("Найди площадь основания.","S основания, м²",6,"Вычисли |a × b|.","S = √36 = 6 м².",[[36,length]]),
+    measure("Вычисли смешанное произведение со знаком.","(a × b) · c",-24,"Каков знак третьей координаты c?","0 · 2 + 0 · 1 + 6 · (−4) = −24.",[[24,"Модуль понадобится на следующем шаге. Оставь знак произведения."]]),
+    measure("Найди объём тела.","V, м³",24,sign,"V = |−24| = 24 м³.",[[-24,sign]]),
+    measure("Каково расстояние между основаниями?","h, м",4,"Раздели объём на площадь основания. Наклонное ребро длиннее высоты.","h = 24 / 6 = 4 м.")
+   ],"V = 24 м³, h = 4 м. Ребро c наклонено, его длина √21 м больше высоты.","Объём и высота"),
+   task("Коробка без зазоров имеет форму прямоугольного параллелепипеда. Рёбра из одной вершины равны (2; 0; 0), (0; 3; 0), (0; 0; 5) дм. Найди полную площадь поверхности и объём.",[
+    step("Посчитай площади трёх граней у общей вершины.",[F("S₁₂, дм²",6),F("S₁₃, дм²",10),F("S₂₃, дм²",15)],"Соседние стороны каждой грани перпендикулярны. Перемножь длины попарно.","2 · 3 = 6, 2 · 5 = 10, 3 · 5 = 15 дм²."),
+    measure("Сколько материала нужно на все шесть граней без припусков?","S полная, дм²",62,pair,"S = 2 · (6 + 10 + 15) = 62 дм².",[[31,pair],[30,"Произведение трёх длин даёт объём. Сложи площади всех граней."]]),
+    measure("Вычисли объём коробки.","V, дм³",30,"Умножь площадь нижней грани на высоту.","V = 6 · 5 = 30 дм³.")
+   ],"Для покрытия нужно 62 дм², объём равен 30 дм³.","Все шесть граней"),
+   task("У наклонного параллелепипеда рёбра из одной вершины a = (3; 0; 0), b = (0; 2; 0), c = (0; 3; 4) см. Найди полную площадь поверхности.",[
+    step("Вычисли три векторных произведения по очереди. Начни с a × b.",coords([0,0,6]),"Результат направлен по оси z.","a × b = (0; 0; 6)."),
+    step("Теперь найди a × c.",coords([0,-12,9]),"Вторая координата равна 0 · 0 − 3 · 4.","a × c = (0; −12; 9)."),
+    step("Найди b × c.",coords([8,0,0]),"У обоих векторов координата x равна нулю.","b × c = (2 · 4 − 0 · 3; 0; 0) = (8; 0; 0)."),
+    step("Найди площади трёх граней.",[F("На a, b, см²",6),F("На a, c, см²",15),F("На b, c, см²",8)],"У каждой пары возьми длину полученного вектора. Векторы b и c не перпендикулярны.","Площади равны 6, √(144 + 81) = 15 и 8 см²."),
+    measure("Найди площадь всей поверхности.","S полная, см²",58,pair,"S = 2 · (6 + 15 + 8) = 58 см².",[[29,pair],[62,"Для грани на b и c произведение длин завышает площадь. Используй |b × c|."]])
+   ],"Полная площадь поверхности равна 58 см².","Наклонные грани"),
+   task("Из точки A выходят рёбра тетраэдра AB = (2; 0; 0), AC = (0; 3; 0), AD = (1; 1; −5) см. Найди площадь грани ABC и объём тетраэдра.",[
+    step("Вычисли AB × AC.",coords([0,0,6]),"Оба вектора лежат в плоскости xy.","AB × AC = (0; 0; 6)."),
+    measure("Найди площадь треугольной грани.","S грани, см²",3,half,"S = 6 / 2 = 3 см².",[[6,half]]),
+    measure("Чему равно смешанное произведение?","(AB × AC) · AD",-30,"Сохрани знак при умножении на −5.","6 · (−5) = −30."),
+    measure("Найди объём тетраэдра.","V, см³",5,sixth,"V = |−30| / 6 = 5 см³.",[[30,sixth],[10,"Ты разделил на 3, но основание тетраэдра занимает половину параллелограмма."],[-5,sign],[15,"Площади треугольного основания и высоты хватило бы для призмы. Для пирамиды раздели их произведение на 3."]])
+   ],"S = 3 см², V = 5 см³. Проверка по высоте даёт 3 · 5 / 3 = 5 см³.","Тетраэдр и знак"),
+   task("У тетраэдра ABCD основание задано векторами AB = (4; 0; 0), AC = (0; 3; 4) м. Объём равен 20 м³. Найди расстояние от D до плоскости ABC.",[
+    step("Найди AB × AC.",coords([0,-16,12]),"Сначала вычисли вторую и третью координаты.","AB × AC = (0; −16; 12)."),
+    measure("Какова площадь треугольника ABC?","S основания, м²",10,half,"S = √(256 + 144) / 2 = 10 м².",[[20,half]]),
+    measure("Вырази высоту из формулы объёма пирамиды.","h, м",6,"Из V = S · h / 3 получаем S · h = 3V.","h = 3 · 20 / 10 = 6 м.",[[2,"Для пирамиды нужно сначала умножить объём на 3."],[3,"В знаменателе нужна площадь треугольника."]])
+   ],"Расстояние равно 6 м. Проверка даёт 10 · 6 / 3 = 20 м³.","Высота тетраэдра"),
+   task("Даны a = (2; 0; 1), b = (0; 3; 0), c = (4; 3; 2) см. Проверь, можно ли построить на них параллелепипед с ненулевым объёмом.",[
+    step("Найди a × b.",coords([-3,0,6]),"x = 0 · 0 − 1 · 3.","a × b = (−3; 0; 6)."),
+    measure("Найди точную площадь основания.","S, см²",Math.sqrt(45),"Вычисли √(9 + 36).","S = √45 = 3√5 см².",[[45,length]],"3√5"),
+    measure("Вычисли (a × b) · c.","Произведение",0,"Сложи −3 · 4 и 6 · 2.","−12 + 12 = 0."),
+    measure("Какой объём получился?","V, см³",0,"Модуль нуля тоже равен нулю.","V = |0| = 0 см³.")
+   ],"Объём равен нулю, хотя основание имеет площадь 3√5 см². Вектор c = 2a + b лежит в плоскости основания.","Нулевой объём"),
+   task("У параллелепипеда a = (3; 0; 0), b = (1; 4; 0), c = (2; 3; t) см. Объём равен 42 см³. Найди оба возможных значения t.",[
+    step("Найди a × b.",coords([0,0,12]),"Ненулевая координата одна.","a × b = (0; 0; 12)."),
+    measure("Составь уравнение |k · t| = 42. Найди положительный k.","k",12,"Подставь c в выражение для объёма.","V = |0 · 2 + 0 · 3 + 12t| = |12t|."),
+    measure("Реши уравнение относительно |t|.","|t|",3.5,"Раздели обе части на коэффициент при |t|.","|t| = 42 / 12 = 7 / 2."),
+    step("Запиши корни по возрастанию.",[F("Меньший t",-3.5),F("Больший t",3.5)],"Плоскость основания можно покинуть в двух направлениях.","t = −3,5 или t = 3,5.")
+   ],"Оба значения, −3,5 и 3,5, дают объём 42 см³.","Два положения ребра"),
+   task("Рёбра из общей вершины равны a = (3; 0; 0), b = (1; 2; 0), c = (1; 0; 4) дм. Найди объёмы параллелепипеда, треугольной призмы с основанием на a, b и боковым ребром c и тетраэдра на тех же векторах.",[
+    step("Вычисли a × b.",coords([0,0,6]),"Используй первые две координаты a и b.","a × b = (0; 0; 6)."),
+    measure("Начни с параллелепипеда.","V, дм³",24,"Возьми модуль смешанного произведения.","V = |6 · 4| = 24 дм³."),
+    measure("Чему равен объём треугольной призмы?","V призмы, дм³",12,"При той же высоте площадь основания уменьшилась вдвое.","V = 24 / 2 = 12 дм³.",[[4,"Призма имеет два равных основания. На 3 делят при переходе к пирамиде."]]),
+    measure("Найди объём тетраэдра.","V тетраэдра, дм³",4,"Раздели объём треугольной призмы на 3.","V = 12 / 3 = 4 дм³.",[[12,sixth],[8,sixth]])
+   ],"Объёмы равны 24, 12 и 4 дм³. Их отношение равно 6 ∶ 3 ∶ 1.","Три тела на одних рёбрах"),
+   task("Основание ёмкости в форме параллелепипеда построено на a = (5; 0; 0) дм и b = (1; 4; 0) дм. Боковое ребро c = (3; 0; 6) дм. Сколько литров займёт 75 % внутреннего объёма? Все размеры внутренние.",[
+    step("Найди a × b.",coords([0,0,20]),"Произведение направлено по оси z.","a × b = (0; 0; 20)."),
+    measure("Найди вместимость в кубических дециметрах.","V, дм³",120,"В скалярном произведении участвует только вертикальная координата ребра.","V = |20 · 6| = 120 дм³."),
+    measure("Вычисли 75 % от вместимости в литрах.","Объём, л",90,"1 дм³ = 1 л. Три четверти объёма составляют 75 %.","120 · 0,75 = 90 л.",[[120,"Это полная вместимость. Нужно взять три четверти."]])
+   ],"75 % вместимости составляют 90 л.","Вместимость в литрах"),
+   task("У тетраэдра основание образуют векторы a = (1; 1; 0), b = (0; 1; 1), а третье ребро из той же вершины c = (2; 0; 3) см. Найди площадь основания и объём. Дроби оставь точными.",[
+    step("Найди a × b.",coords([1,-1,1]),"Для y вычисли 0 · 0 − 1 · 1.","a × b = (1; −1; 1)."),
+    measure("Найди площадь основания.","S основания, см²",Math.sqrt(3)/2,half,"S = √(1 + 1 + 1) / 2 = √3 / 2 см².",[[Math.sqrt(3),half]],"√3/2"),
+    measure("Вычисли смешанное произведение.","(a × b) · c",5,"Сложи три попарных произведения.","1 · 2 + (−1) · 0 + 1 · 3 = 5."),
+    measure("Введи объём в виде обыкновенной дроби.","V, см³",5/6,sixth,"V = |5| / 6 = 5/6 см³.",[[5,sixth],[5/3,"В основании треугольник. Раздели ещё на 2."]],"5/6")
+   ],"Площадь равна "+frac("√3","2")+" см², объём равен "+frac("5","6")+" см³.","Итоговая задача")
+  ];
+ }
+
+ function geometryRule(){
+  const item=(name,math)=>'<div><small>'+name+'</small><span>'+math+'</span></div>';
+  return '<div class="formula-grid">'+
+   item("Параллелограмм","S = |a × b|")+
+   item("Треугольник","S = "+frac("|a × b|","2"))+
+   item("Параллелепипед","V = |(a × b) · c|")+
+   item("Тетраэдр","V = "+frac("|(a × b) · c|","6"))+
+   item("Высота параллелепипеда","h = "+frac("V","S<sub>осн</sub>"))+
+   item("Высота тетраэдра","h = "+frac("3V","S<sub>осн</sub>"))+
+   '</div><div class="surface"><small>Полная поверхность параллелепипеда</small>'+
+   'S<sub>полн</sub> = 2(|a × b| + |a × c| + |b × c|)</div>';
+ }
+ const areaExample = `
+ <div class="solids">
+  <div>
+   <svg viewBox="0 0 218 142" role="img" aria-label="Диагональ делит параллелограмм на два равных треугольника">
+    <path d="M19 111H157L203 28H65Z" fill="#d3efec" stroke="#126b70" stroke-width="2"/>
+    <path d="M19 111H157L65 28Z" fill="#79c9c0"/>
+    <path d="M65 28L157 111" stroke="#a24720" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <path d="M19 111H157M19 111L65 28" stroke="#125e61" stroke-width="3"/>
+    <path d="M157 111l-10 -5v10ZM65 28l-10 7 9 5Z" fill="#125e61"/>
+    <text x="85" y="132">a</text><text x="21" y="67">b</text>
+    <text x="68" y="85">½</text><text x="143" y="62">½</text>
+   </svg>
+   <p><b>Почему делим на 2?</b><br>Диагональ делит основание на два равных треугольника.</p>
+  </div>
+  <div>
+   <svg viewBox="0 0 218 142" role="img" aria-label="Тетраэдр с высотой h внутри параллелепипеда. Высота перпендикулярна основанию">
+    <g fill="none" stroke="#75999d" stroke-width="1.6">
+     <path d="M16 116H133L184 90L202 15H85L34 41H151L202 15M133 116L151 41"/>
+     <path d="M16 116L67 90H184M67 90L85 15" stroke-dasharray="4 3"/>
+    </g>
+    <path d="M16 116H133L67 90Z" fill="#8bcfc5" stroke="#126b70" stroke-width="2"/>
+    <path d="M16 116L34 41L133 116Z" fill="#f0b472" fill-opacity=".32" stroke="#aa471d" stroke-width="2"/>
+    <path d="M67 90L34 41" stroke="#aa471d" stroke-width="2" stroke-dasharray="5 3"/>
+    <path d="M34 41L61 103H105" fill="none" stroke="#163b54" stroke-dasharray="4 3" stroke-width="1.8"/>
+    <path d="M57.4 94.73H66.42L70.02 103" fill="none" stroke="#163b54" stroke-width="1.8"/>
+    <text x="68" y="129">a</text><text x="31" y="99">b</text><text x="9" y="74">c</text>
+    <text x="53" y="86">h</text>
+   </svg>
+   <p><b>Откуда берётся 6?</b><br>Основание вдвое меньше. При той же высоте пирамида занимает треть объёма призмы.</p>
+  </div>
+ </div>
+ <div class="worked">a = (3; 0; 0) см, b = (1; 2; 0) см, c = (1; 1; 4) см.<br>
+ a × b = (0; 0; 6) см². Площади равны <b>6 см²</b> и <b>3 см²</b>.<br>
+ V = |6 · 4| = <b>24 см³</b>. У тетраэдра V = 24 / 6 = <b>4 см³</b>.</div>`;
+
+ const topics=[
+ {title:"Координаты вектора",idea:"Координаты вектора показывают перемещение по осям x, y, z. Работаем в правой прямоугольной системе координат.",rule:"AB = (x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>; z<sub>B</sub> − z<sub>A</sub>)",example:"A(1; −2; 3), B(4; 0; −1) → AB = (3; 2; −4).",trap:"Вычитаем координаты начала из координат конца, а не наоборот."},
+ {title:"Сложение и вычитание",idea:"Каждая координата изменяется независимо от остальных.",rule:"a ± b = (a<sub>x</sub> ± b<sub>x</sub>; a<sub>y</sub> ± b<sub>y</sub>; a<sub>z</sub> ± b<sub>z</sub>)",example:"(1; 0; −2) + (1; −3; 0) = (2; −3; −2)<br>(1; 0; −2) − (1; −3; 0) = (0; 3; −2)",trap:"0 − (−3) = 3. Не потеряй минус перед скобкой."},
+ {title:"Умножение на число",idea:"Сначала умножаем каждый вектор на его собственный коэффициент, затем вычитаем.",rule:"ka = (ka<sub>x</sub>; ka<sub>y</sub>; ka<sub>z</sub>)",example:"a = (2; 1; −5), b = (−2; 3; 0)<br>3a = (6; 3; −15), 5b = (−10; 15; 0)<br>3a − 5b = (16; −12; −15).",trap:"В 3a − 5b нельзя умножать a и на 3, и на 5: второе число относится к b."},
+ {title:"Длина вектора",idea:"Длина — неотрицательное число, а не вектор. Квадраты отрицательных координат положительны.",rule:"|a| = √(a<sub>x</sub>² + a<sub>y</sub>² + a<sub>z</sub>²)",example:"|(1; 0; −2)| = √(1² + 0² + (−2)²) = √5.",trap:"(−2)² = 4; −2² без скобок = −4. Корень извлекаем из всей суммы."},
+ {title:"Скалярное произведение",idea:"Результат — число. Умножаем соответствующие координаты, складываем произведения.",rule:"a · b = a<sub>x</sub>b<sub>x</sub> + a<sub>y</sub>b<sub>y</sub> + a<sub>z</sub>b<sub>z</sub>",example:"(1; 0; −2) · (1; −3; 0) = 1·1 + 0·(−3) + (−2)·0 = 1.",trap:"Для ненулевых a и b равенство a · b = 0 означает перпендикулярность. Не путай с векторным произведением."},
+ {title:"Угол между векторами",idea:"Угол лежит от 0° до 180°. Для ненулевых векторов вычисляем косинус, затем арккосинус.",rule:"cos φ = "+frac("a · b","|a| · |b|"),example:"a = (1; 0; −2), b = (1; −3; 0).<br>a · b = 1; |a| = √5; |b| = √10.<br>cos φ = "+frac("1","√50")+" = "+frac("√2","10")+" ≈ 0,1414; φ ≈ 81,9°.",trap:"Включи режим DEG на калькуляторе. Если хотя бы один вектор нулевой, угол не определён."},
+ {title:"Векторное произведение",idea:"В правой прямоугольной системе вектор a × b перпендикулярен обоим неколлинеарным векторам. Для коллинеарных векторов получаем нулевой вектор. При перестановке b × a = −(a × b).",rule:"<div class='detrow'><span>a × b =</span><span class='det'><span>i</span><span>j</span><span>k</span><span>a<sub>x</sub></span><span>a<sub>y</sub></span><span>a<sub>z</sub></span><span>b<sub>x</sub></span><span>b<sub>y</sub></span><span>b<sub>z</sub></span></span></div><div> x = a<sub>y</sub>b<sub>z</sub> − a<sub>z</sub>b<sub>y</sub><br>y = a<sub>z</sub>b<sub>x</sub> − a<sub>x</sub>b<sub>z</sub><br>z = a<sub>x</sub>b<sub>y</sub> − a<sub>y</sub>b<sub>x</sub></div>",example:"a = (1; 0; −2), b = (1; −3; 0).<br>x = 0·0 − (−2)·(−3) = −6<br>y = (−2)·1 − 1·0 = −2<br>z = 1·(−3) − 0·1 = −3<br>a × b = (−6; −2; −3).",trap:"При разложении определителя знаки +, −, +. Формула для y уже учитывает средний минус: второй раз его не ставь."},
+ {title:"Смешанное произведение",idea:"Результат — число. Сначала вычисли a × b. Затем умножь полученный вектор скалярно на c. Модуль результата равен объёму параллелепипеда.",rule:"(a × b) · c = <span class='det'><span>a<sub>x</sub></span><span>a<sub>y</sub></span><span>a<sub>z</sub></span><span>b<sub>x</sub></span><span>b<sub>y</sub></span><span>b<sub>z</sub></span><span>c<sub>x</sub></span><span>c<sub>y</sub></span><span>c<sub>z</sub></span></span>",example:"a = (−1; 2; 4), b = (0; 1; 3), c = (2; 0; −1).<br>a × b = (2; 3; −1).<br>(a × b) · c = 2·2 + 3·0 + (−1)·(−1) = 5.",trap:"Смешанное произведение может быть отрицательным. Ноль означает, что все три вектора можно расположить в одной плоскости."},
+ {title:"Площадь и объём",
+  idea:"Отложи векторы a, b, c от одной точки. Векторы a и b задают основание. Высота h — длина перпендикуляра к его плоскости. Делить на площадь основания можно, только если она не равна нулю.",
+  rule:geometryRule(),example:areaExample,
+  trap:"Для высоты тетраэдра бери площадь треугольника. Для параллелепипеда бери площадь параллелограмма. Объём всегда неотрицателен. Площади измеряем в квадратных единицах, объёмы в кубических."}
+ ];
+ const sets=[
+ [[1,0,-2],[1,-3,0],[2,0,-1],3,5],
+ [[2,1,-5],[-2,3,0],[0,1,2],3,5],
+ [[-1,2,4],[0,1,3],[2,0,-1],-2,3],
+ [[3,-2,1],[1,2,2],[-1,0,3],2,4],
+ [[4,-3,0],[2,1,-2],[1,2,0],-3,2],
+ [[-2,1,2],[3,0,1],[2,-1,4],4,3],
+ [[0,3,4],[2,0,1],[1,2,3],2,-3],
+ [[1,2,2],[2,-1,0],[0,0,4],-2,5],
+ [[2,0,0],[0,3,0],[0,0,-4],3,2],
+ [[3,4,0],[-4,3,0],[0,0,2],2,3]
+ ];
+ const applied = [...appliedBasics(), ...appliedGeometry()];
+ const extra = [...extraBasics(), extraMixed(), extraAreas()];
+ return topics.map((topic, id) => ({
+  ...topic,
+  practice: [
+   ...[0, 1, 2].map(i => make(id, ...sets[(i + (id === 7 ? 2 : 0)) % sets.length])),
+   ...applied[id], ...extra[id]
+  ],
+  exam: id===7 ? make(7,[1,2,-1],[2,0,1],[0,3,2]) : make(id, ...sets[3 + (id % 3)]),
+  homework: [make(id, ...sets[6 + (id % 2)]), make(id, ...sets[id===5?6:id===8?9:8 + (id % 2)])]
+ }));
+})());</script></body></html>

@@ -13,8 +13,11 @@ if(!boardAdapter&&(boardWrapper||document.body.dataset.profileBoard||location.pa
 const boardSession=boardAdapter?boardAdapter.create(lessons):null;
 let applyingBoardState=false,boardNotifyTimer=null,boardNotify=()=>{},boardViews=new Map(),boardFeedback='none',boardHelp=null,boardConnectionWarning='';
 let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
+// Keep selection for a new study link local to this page. The shared
+// catalogue, the board and the saved-attempt format keep their own order.
+const practiceCatalog=boardSession?lessons:lessons.map(lesson=>({...lesson}));
 function createState(){
- let result;try{result=ProfileState.create(lessons,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(lessons,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
+ let result;try{result=ProfileState.create(practiceCatalog,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(practiceCatalog,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
  if(boardSession){const persist=result.persist,start=result.start;result.persist=()=>applyingBoardState?true:persist();result.start=(id,mode,fresh)=>{if(!applyingBoardState)return start(id,mode,fresh);const session=result.data.sessions[id+':'+mode];if(!session||fresh)throw new TypeError('Remote render cannot start an attempt');return session;};}
  return result;
 }
@@ -90,10 +93,15 @@ function diagnose(){
  document.getElementById('diagnostic-skip').onclick=()=>{if(diagnostic.accepted)return;diagnostic.results[q.id]=false;diagnostic.accepted=true;saveDiagnostic();show();next.focus();};
  next.onclick=()=>{if(!diagnostic.accepted)return;diagnostic.index++;diagnostic.accepted=false;diagnostic.draft='';saveDiagnostic();diagnose();};if(diagnostic.accepted)show();
 }
-function prerequisiteIds(l){const exact=globalThis.ProfileReadiness?.prerequisites[l.id];const exam=globalThis.ProfileCalmData?.exams.find(e=>e.number===l.position);return [...new Set(exact||exam?.prerequisites||[])].filter(id=>id!==l.id&&byId.has(id));}
+function prerequisiteIds(l){if(l.id==='geo-angles'&&!boardAdapter&&!boardSession)return [];const exact=globalThis.ProfileReadiness?.prerequisites[l.id];const exam=globalThis.ProfileCalmData?.exams.find(e=>e.number===l.position);return [...new Set(exact||exam?.prerequisites||[])].filter(id=>id!==l.id&&byId.has(id));}
 function prerequisiteChoices(l){return prerequisiteIds(l).map(id=>'<p><a class="prerequisite-link" href="#lesson/'+id+'">'+esc(byId.get(id).title)+'</a></p>').join('');}
 function prerequisiteLinks(l){const links=prerequisiteChoices(l);return links?'<section class="panel"><h2>Если мешает забытое правило</h2><p>Откройте только то, что сейчас нужно. Затем вернитесь к задаче.</p>'+links+'</section>':'';}
-function difficultyHelp(l,mode,s,solved){return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'><h2>Нужно вспомнить основу?</h2><p>Одна ошибка ещё не означает пробел. Можно исправить ответ или разобрать нужное правило:</p>'+prerequisiteChoices(l)+'<a class="difficulty-repair" href="#repair/'+l.id+'/'+mode+'">Разобраться с правилом этой задачи</a><p class="small">После повторения вернётесь к этой же задаче. Ответ и текущий шаг сохраняются.</p></section>';}
+function difficultyHelp(l,mode,s,solved){
+ if(!boardAdapter&&!boardSession&&l.id==='geo-angles'){
+  return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'><button type="button" class="button quiet" id="angle-current-help">Разобрать этот шаг</button></section>';
+ }
+ const here=!boardAdapter&&!boardSession?'<button type="button" class="button quiet" id="current-help">К подсказке этого шага</button>':'';
+ return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'>'+here+'<h2>Нужно вспомнить основу?</h2><p>Одна ошибка ещё не означает пробел. Можно исправить ответ или разобрать нужное правило:</p>'+prerequisiteChoices(l)+'<a class="difficulty-repair" href="#repair/'+l.id+'/'+mode+'">Разобраться с правилом этой задачи</a><p class="small">После повторения вернётесь к этой же задаче. Ответ и текущий шаг сохраняются.</p></section>';}
 function position(l){const entry=examMap?.forLesson(l.id);return entry?(entry.number?'ЕГЭ 2027 · №'+entry.number:'Дополнительная тема · '+esc(entry.title)):esc(typeof l.position==='string'?l.position:'Основа для профиля');}
 function breadcrumb(l){
  if(boardAdapter?.marker==='log-trig')return '<p class="breadcrumb"><a href="#course">← Логарифмы и тригонометрия</a></p>';
@@ -127,6 +135,11 @@ function exam(n){
  shell('<p class="breadcrumb"><a href="#calm">← Все задания: №1–19 и дополнительные темы</a></p><section class="exam-head"><p class="eyebrow">ЕГЭ профиль · ФИПИ 2027 · '+esc(globalThis.ProfileCalmData.label(entry))+'</p><h1>'+examNames[n]+'</h1><p class="lead">'+examDescriptions[n]+'</p><a class="button" id="exam-start" href="#practice/'+next.id+'/'+(ongoing?.mode||'independent')+'">'+(ongoing?(ongoing.mode==='independent'?'Продолжить самостоятельно':'Продолжить по шагам'):'Попробовать задачу')+' →</a><p class="small">'+esc(next.title)+'</p>'+(entry?.coverage?'<p class="course-coverage">'+esc(entry.coverage)+'</p>':'')+([1,2,3,4,6,7,8].includes(n)?board('#exam/'+n):'')+'</section><h2 class="topic-heading">Или выберите тему</h2><div class="exam-topics">'+list.map((l,i)=>'<article class="exam-topic"><span class="topic-number">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+esc(l.title).replace('противоположные','противо&shy;положные')+'</h3><p>'+esc(l.summary)+'</p><span class="small">'+status(l)+'</span></div><div class="topic-actions"><a class="button" href="#practice/'+l.id+'/independent">Решить самому</a><a href="#practice/'+l.id+'/guided">По шагам</a><a href="#lesson/'+l.id+'">Вспомнить правило</a></div></article>').join('')+'</div><p class="small">'+list.reduce((n,l)=>n+l.tasks.length,0)+' задач в этом маршруте.'+'</p>'+globalThis.ProfileCourse.resourcesFor(entry));
 }
 const researchInstructions={
+ 'calc-extreme':[
+  'Как найти на рисунке точку минимума и значение в ней?',
+  'Нажмите «Исследовать график» под рисунком. Перемещайте точку к вершине параболы.',
+  'Прочитайте x и f(x). Объясните, какое число отвечает на вопрос «где?».'
+ ],
  'geo-area':[
   'Предположите, изменится ли площадь треугольника при сдвиге вершины C параллельно основанию.',
   'Нажмите «Сдвинуть C на единицу вправо», оставив высоту прежней. Сравните две площади.',
@@ -189,12 +202,25 @@ function bindOppositeVectorCheck(){
   box.querySelector('[data-opposite-length-feedback]').textContent=button.dataset.oppositeLength==='same'?'Верно: отрезок тот же, длина сохранилась. Поэтому BA = −AB.':'Мы поменяли местами только начало и конец. Сравни длину отрезка до и после разворота и попробуй ещё раз.';
  });
 }
+function bookPractice(l,target){
+ if(!boardSession && !boardAdapter && window.self===window.top){
+  const n=examMap?.forLesson(l.id)?.number;
+  if(Number.isInteger(n) && ((n>=1 && n<=12) || n===16)){
+   target.insertAdjacentHTML('beforeend',
+    `<p data-ege-book><a href="/books/ege/profile.html#try${n}">Книга · самостоятельная попытка №${n}</a></p>`);
+  }
+ }
+}
 function lesson(l){
  const active=activeIndependent(l);if(active&&!active.done&&!active.answers.length)markHelp(active,'independent');
  const s=state.data.sessions[l.id+':guided'],research=lessonResearch(l);
  const actions='<div class="actions">'+button(s&&!s.done?'Продолжить по шагам':'Решать по шагам','guided')+button('Решить с коротким планом','plan','button quiet')+button('Проверить себя','independent','button quiet')+'</div>';
  shell(breadcrumb(l)+'<section class="lesson-head"><p class="eyebrow">'+position(l)+'</p><h1>'+esc(l.title)+'</h1><p class="lead">'+esc(l.summary)+'</p>'+(boardSession?'':research)+actions+'</section><details class="panel theory"><summary>Что понадобится: открыть справку</summary><p><a href="#example/'+l.id+'">Сначала посмотреть разобранный образец</a></p>'+l.intro+'</details>'+oppositeVectorCheck(l)+prerequisiteLinks(l)+(boardSession?research:'')+'<details class="panel extra-help"><summary>Дополнительные материалы</summary><ul class="resource-list">'+(l.links||[]).map(x=>'<li><a href="'+esc(x.href)+'">'+esc(x.title)+'</a></li>').join('')+'</ul>'+(l.vectorBasics?'':board('#lesson/'+l.id))+'</details>');
+ bookPractice(l,main.querySelector('.lesson-head'));
  bindOppositeVectorCheck();
+ if(l.id==='calc-extreme'&&!boardSession&&!boardAdapter){
+  globalThis.ProfileExtremePractice?.mount(main.querySelector('.lesson-head'));
+ }
  if(research)cleanup=trackBoardView('model',ProfileModels[l.model](document.getElementById('lab'))||(()=>{}));
  const demo=document.getElementById('research-demo');
  if(demo){
@@ -213,7 +239,7 @@ function lesson(l){
  formatDisplay();
  for(const mode of ['guided','plan','independent'])document.getElementById(mode).onclick=()=>{state.start(l.id,mode,!!state.data.sessions[l.id+':'+mode]?.done);location.hash='practice/'+l.id+'/'+mode;};
 }
-function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t};}
+function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};}
 function questionInput(q,draft){
  const answerUnit=ProfileTaskFirst.unit?.(q)||q.unit;
  const unit=answerUnit?'<p class="answer-unit-label">Единица ответа: <strong id="answer-unit" data-answer-unit>'+esc(answerUnit)+'</strong></p>':'';
@@ -221,9 +247,53 @@ function questionInput(q,draft){
  return '<label class="answer-label" for="answer">Запишите ответ на вопрос выше<input id="answer" name="answer" type="text" autocomplete="off" inputmode="text" value="'+esc(draft)+'" aria-describedby="input-note'+(answerUnit?' answer-unit':'')+'"></label>'+unit+'<p class="small muted" id="input-note">Введите число. Дробь — например, 3/4. Можно с запятой: 0,75.</p><details class="number-help"><summary>Как ввести корень или π</summary><p>Корень: √2 или sqrt(2). Число π: π или pi. Например, 3π/4. Если в знаменателе произведение, нужны скобки: 3/(4π).</p></details>';
 }
 function answerFeedback(q,input,l,t,mode,step){
+ if(t.id==='geo-angles-ratio'&&!boardSession&&!boardAdapter){
+  const n=ProfileCheck.number(input);
+  if(mode==='guided'&&step===0)return 'Углов три, а долей у каждого своё количество. Сложи 2, 3 и 4.';
+  if(mode==='guided'&&step===1)return 'Раздели 180° на 9. Умножь результат на 9 для проверки.';
+  if(n===9)return 'Ты нашёл число долей. Раздели 180° на это число, чтобы узнать величину одной доли.';
+  if(n===20)return 'Это одна доля. В самом большом угле четыре такие доли. Умножь свой результат на 4.';
+  if(n===40||n===60)return 'Это угол из '+(n===40?'двух':'трёх')+' долей. Найди угол из четырёх долей.';
+  if(n===4)return 'Четыре — число долей в угле C. Сколько градусов в одной доле?';
+  return 'Сначала сложи 2, 3 и 4. Все эти доли вместе составляют 180°. Найди одну долю, затем четыре.';
+ }
+ if(!boardSession&&!boardAdapter&&angleSteps[t.id]){
+  const n=ProfileCheck.number(input),guided=mode==='guided',first=guided&&step===0;
+  // A correct intermediate result can be a wrong answer to a different question.
+  switch(t.id){
+   case 'geo-angles-sum':
+    if(first&&(n===48||n===67))return 'Это один известный угол. Прибавь к нему второй.';
+    if(!first&&n===115)return 'Это сумма углов A и B. Вычти её из 180°, чтобы найти угол C.';
+    break;
+   case 'geo-angles-isosceles':
+    if(n===38)return 'Это угол при вершине A. Вычти его из 180°, чтобы найти сумму углов при основании.';
+    if(!first&&n===142)return 'Это сумма двух равных углов при основании. Раздели её пополам.';
+    break;
+   case 'geo-angles-exterior':
+    if(n===124)return first?'Это внешний угол ACD. Вычти его из 180°, чтобы получить внутренний угол ACB.':
+     'Внешний угол 124° равен сумме углов A и B. Вычти угол A, чтобы найти B.';
+    if(!first&&n===56)return 'Это внутренний угол C. Вычти из 180° его и угол A.';
+    break;
+   case 'geo-angles-bisector':
+    if((first||!guided)&&n===110)return 'Это сумма углов A и B. Вычти её из 180°, чтобы найти угол C.';
+    if((!guided||step===1)&&n===64)return 'Это весь угол A. Биссектриса делит его пополам. Найди угол DAC.';
+    if((!guided||step===2)&&n===32)return 'Это угол DAC. В треугольнике ADC вычти из 180° углы DAC и ACD.';
+    if((!guided||step===2)&&n===70)return 'Это угол C. Чтобы найти угол ADC, вычти из 180° угол C и половину угла A.';
+    break;
+   case 'geo-angles-parallel':
+    if(first&&n===73)return 'Это угол A. Найди при B угол, соответствующий углу ADE при параллельных DE и BC.';
+    if(!first&&n===58)return 'Это угол B, равный углу ADE. Вычти из 180° углы B и A, чтобы найти C.';
+    break;
+  }
+  return angleSteps[t.id][guided?step:0];
+ }
  if(!boardSession&&globalThis.ProfilePracticeFeedback){
   const specific=ProfilePracticeFeedback.forAnswer({lesson:l,task:t,question:q,step,mode,input});
   if(specific)return specific;
+ }
+ if(!boardSession&&!boardAdapter&&mode==='guided'&&!q.strictNumeric&&!q.retry){
+  const cue=shortCue(t,step,mode)||q.hint;
+  if(cue&&!/<[a-z]/i.test(cue))return cue;
  }
  if(!q.strictNumeric)return q.retry||'Попробуйте ещё раз. Если трудно — откройте подсказку к этому шагу.';
  const value=ProfileCheck.number(input);
@@ -242,6 +312,236 @@ function history(t,s,mode){
  const count=mode==='guided'?Math.min(s.answers.length,t.steps.length):0;
  return '<section id="solution-history" class="solution-history" '+(!count?'hidden':'')+'><h2>Уже нашли</h2><ol>'+t.steps.slice(0,count).map((q,i)=>'<li data-step="'+i+'"><span class="earned-number">'+(i+1)+'</span><div><p>'+q.prompt+'</p><strong>'+esc(q.choiceLabels?.[q.answer]||format(q.answerExact??q.answer))+(q.unit?' '+esc(q.unit):'')+'</strong>'+('<details class="earned-explanation"><summary>Почему так</summary><p>'+q.why+'</p></details>')+'</div></li>').join('')+'</ol></section>';
 }
+const firstQuestions=Object.freeze({
+ "geo-angles": "Какое условие связывает углы именно в этом треугольнике?",
+ "geo-right": "Отметь прямой угол. Где гипотенуза и какие катеты нужны для выбранного отношения?",
+ "geo-similarity": "Какие вершины соответствуют друг другу? Запиши две пары сторон в одном порядке.",
+ "geo-area": "Какое основание удобнее выбрать и откуда опустить к нему высоту?",
+ "geo-quadrilaterals": "Какая диагональ или высота разобьёт фигуру на знакомые части?",
+ "geo-circle": "Где центр окружности и какая дуга связана с искомым углом?",
+ "vec-basics-reading": "Где хвост стрелки и куда указывает её остриё? Какой конец обозначается первой буквой?",
+ "vec-basics-equality": "Если параллельно перенести одну стрелку к началу другой, совпадут ли их направления и длины?",
+ "vec-basics-triangle": "Конец какого вектора совпадает с началом следующего? Проследи весь путь одной стрелкой.",
+ "vec-basics-parallelogram": "Где общее начало векторов? Какая диагональ начинается в этой же точке?",
+ "vec-basics-difference": "Как заменить вычитание сложением? Какую стрелку при этом надо развернуть?",
+ "vec-basics-scale": "Как знак множителя влияет на направление, а его модуль на длину?",
+ "vec-basics-coordinates": "От какой точки начинается отсчёт? Сколько клеток пройдено вправо или влево?",
+ "vec-basics-length": "Какие катеты получатся, если соединить начало и конец вектора по линиям сетки?",
+ "vec-basics-dot": "Перенеси стрелки в общее начало. Что можно сказать о знаке косинуса угла между ними?",
+ "vec-coordinates": "Какая точка служит концом вектора? Из каких координат будешь вычитать координаты начала?",
+ "vec-length": "Чему равны горизонтальное и вертикальное перемещения? Где гипотенуза?",
+ "vec-operations": "Выпиши отдельно первые и вторые координаты. На какие слагаемые действует каждый множитель?",
+ "vec-dot": "Какие координаты нужно перемножить попарно? Где в сумме может появиться минус?",
+ "stereo-box": "Подпиши три измерения прямоугольного параллелепипеда. Что требуется найти — длину, площадь или объём?",
+ "stereo-cube": "Во сколько раз меняется ребро? Сколько множителей с такой длиной входит в искомую величину?",
+ "stereo-prism": "Какую грань берёшь за основание и где расстояние между основаниями?",
+ "stereo-pyramid": "Чему равна площадь основания? С какой призмой можно сравнить пирамиду по высоте и основанию?",
+ "stereo-cylinder": "Радиус или диаметр дан в условии? Начни с одного основания.",
+ "stereo-cone": "Где прямой угол в осевом сечении? Различи радиус, высоту и образующую.",
+ "stereo-sphere": "Что дано — радиус или диаметр? В каких единицах должен получиться ответ?",
+ "stereo-compound": "Какие простые тела видны в модели? Какие объёмы добавлены и какие удалены?",
+ "trig-angle": "Сколько четвертей поворота сделано и в какую сторону идёт отсчёт?",
+ "trig-coordinates": "Каковы знаки обеих координат точки на окружности? Определи четверть.",
+ "trig-special": "Как убрать полные обороты и сохранить положение точки на окружности?",
+ "trig-tangent": "Из каких двух функций составлен тангенс? Когда его знаменатель обращается в нуль?",
+ "algebra-exponential": "Как записать числа в виде степеней одного основания?",
+ "algebra-logarithmic": "Какие выражения стоят под знаком логарифма? Какие ограничения они дают?",
+ "algebra-cosine": "Что можно найти из основного тригонометрического тождества и как затем выбрать знак?",
+ "algebra-double-angle": "Какие из углов дополняют друг друга до прямого угла? Получится ли свести выражение к одному углу?",
+ "prob-count": "Перечисли все равновозможные исходы. Сколько из них удовлетворяют условию?",
+ "prob-complement": "Какое событие дополняет требуемое до достоверного? Сколько исходов остаётся за пределами события?",
+ "prob-range": "Вложены ли интервалы друг в друга? Отметь обе границы на оси.",
+ "prob-independent": "Нужно ли, чтобы произошли оба события? Что позволяет считать их независимыми?",
+ "prob-conditional": "Какие исходы ещё возможны после первого события? Измени и общее число, и число подходящих исходов.",
+ "prob-exact": "Сколько способов разместить требуемое число успехов? Какова вероятность одного такого порядка?",
+ "prob-distribution": "Какую сумму должны дать вероятности всех возможных значений?",
+ "prob-variance": "Какие значения принимает величина и с какими вероятностями? Начни с её среднего.",
+ "prob-continuous": "Какой отрезок отвечает за все возможные исходы? Как измерить его подходящую часть?",
+ "eq-linear": "Какие слагаемые с x удобно собрать на одной стороне уравнения?",
+ "eq-rational": "Выпиши все значения, при которых знаменатели превращаются в нуль.",
+ "eq-quadratic": "Сколько корней можно ожидать по знаку дискриминанта? Как проверить их по коэффициентам?",
+ "eq-root": "Что должно быть неотрицательным до возведения в квадрат?",
+ "expr-powers": "Какие степени имеют общее основание? Сначала разберись с произведением в числителе.",
+ "expr-roots": "Какие корни можно объединить? Есть ли в произведении полный квадрат?",
+ "expr-fractions": "При каких значениях знаменатель равен нулю? Выпиши ограничения до сокращения.",
+ "expr-logarithms": "Как выразить аргумент в виде степени основания? Проверь, допустимы ли оба числа.",
+ "calc-tangent": "На сколько изменились координаты при движении по касательной слева направо?",
+ "calc-sign": "Где производная меняет знак? Отметь отдельно нули и промежутки между ними.",
+ "calc-graph": "Следи за наклоном графика функции слева направо. В каких точках он идёт вниз?",
+ "calc-value": "Как изменятся коэффициент и показатель степени после дифференцирования?",
+ "calc-special": "Выпиши производную каждой функции отдельно. В какой точке её нужно вычислить?",
+ "calc-extreme": "Где производная равна нулю или не существует? Какие точки принадлежат заданному промежутку?",
+ "calc-integral": "Какие пределы интегрирования заданы? Выпиши значения первообразной на обоих концах.",
+ "fn-line": "Как по двум точкам узнать наклон прямой? Сохраняй одинаковый порядок вычитания.",
+ "fn-parabola": "Где вершина параболы? Какие координаты останется подставить, чтобы узнать коэффициент?",
+ "fn-hyperbola": "Какая точка лежит на графике и какие сдвиги видны по асимптотам?",
+ "fn-explog": "Какую точку графика удобно подставить, чтобы определить основание степени или логарифма?",
+ "applied-formula": "Все ли величины записаны в единицах, для которых дана формула?",
+ "applied-formula-limit": "Какие значения неизвестной имеют смысл по условию? Запиши ограничение до вычисления.",
+ "applied-motion": "Какую величину можно считать одинаковой на двух участках? Вырази каждое время через путь и скорость.",
+ "applied-work": "Прими всю работу за единицу. Какую часть каждый участник делает за час?",
+ "applied-mixture": "Где дана масса раствора и где доля соли? Выпиши массу соли отдельно для каждой смеси.",
+ "applied-percent": "От какой суммы считают проценты? Какой множитель соответствует одному изменению?",
+ "applied-loan-linear": "Какая часть основного долга погашается каждый раз? На какую сумму начисляют очередные проценты?",
+ "applied-loan-equal": "Что остаётся одинаковым по годам? Запиши остаток после первого начисления и платежа.",
+ "finance-lesson-01-ledger": "В каком порядке происходят начисление и платёж? Выпиши сумму до и после каждого события.",
+ "finance-lesson-02-deposits": "Когда вносят или снимают деньги — до начисления процентов или после него?",
+ "finance-lesson-03-interest-progression": "На какие остатки начисляют проценты? Чем соседние остатки отличаются друг от друга?",
+ "finance-lesson-04-first-last-payment": "Какая часть первого и последнего платежей одинакова? Чем объясняется разница?",
+ "finance-lesson-05-balance-tables": "Какую величину в таблице принимают за единицу? Переведи доли в суммы через S.",
+ "finance-lesson-06-payment-bounds": "На что наложен предел — на один платёж или на всю сумму? Какая выплата самая большая?",
+ "finance-lesson-07-equal-payments": "Какую букву взять для одинакового платежа? Что останется после первого года?",
+ "finance-lesson-08-unknown-in-ledger": "Как связаны два соседних остатка, начисление и платёж между ними?",
+ "finance-lesson-09-rates": "Как получить коэффициент роста из двух сумм? Какие платежи сначала надо учесть?",
+ "finance-lesson-10-inverse-equal-payments": "Как восстановить долг до последнего начисления, если после платежа он стал нулевым?",
+ "finance-lesson-11-changing-conditions": "В каком периоде меняются условия? Раздели таблицу на строки до и после этой даты.",
+ "finance-lesson-12-calendar": "Какие события происходят каждый месяц, а какие раз в год? Расставь их по календарю.",
+ "finance-lesson-13-two-stages": "Какой остаток соединяет конец первого этапа с началом второго?",
+ "bridge-fractions": "Какую из дробей нужно перевернуть при замене деления умножением?",
+ "bridge-signs": "Относится ли знак минус к основанию степени? Покажи границы основания скобками.",
+ "bridge-roots": "Почему корень из квадрата не может быть отрицательным? Что известно о знаке выражения?",
+ "bridge-equations": "Какой множитель стоит перед скобками? Что произойдёт со знаком каждого слагаемого?",
+ "bridge-coordinates": "Какая координата меняется при движении вправо? Какая меняется при движении вверх?",
+ "bridge-triangle": "Отметь прямой угол и назови сторону напротив него. Какие длины известны?"
+});
+// Short, ungraded retrieval practice. No write to a lesson, exam or shared session.
+function morePractice(host,rows){
+ if(!host||!rows||host.querySelector('[data-after-practice]'))return;
+ const panel=document.createElement('details');
+ panel.dataset.afterPractice='';panel.className='callout';
+ panel.innerHTML='<summary>Проверить себя на других данных</summary><p>Пять коротких задач без отметки в журнале. Запиши решение на бумаге.</p><form><p><label><span></span><br><input type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="Ответ числом"></label></p><button type="submit">Проверить</button> <button type="button" data-why>Показать разбор</button><p role="status"></p><button type="button" data-next hidden>Следующая задача</button></form>';
+ const $=s=>panel.querySelector(s),field=$('input'),note=$('[role=status]'),next=$('[data-next]');
+ let i=0;
+ function draw(){
+  $('span').textContent=(i+1)+' из '+rows.length+'. '+rows[i][0];
+  field.value='';note.textContent='';next.hidden=true;
+  next.textContent=i+1<rows.length?'Следующая задача':'Повторить сначала';
+ }
+ function explain(){
+  note.textContent=rows[i][3];next.hidden=false;
+ }
+ $('form').onsubmit=e=>{
+  e.preventDefault();
+  const raw=field.value.trim().replace(',','.').replace('−','-');
+  if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)){
+   note.textContent='Введи одно число. Десятичную часть можно отделить запятой.';return;
+  }
+  if(Number(raw)===rows[i][1]){
+   explain();note.textContent='Верно. '+note.textContent;
+  }else{
+   note.textContent='Попробуй ещё раз. '+rows[i][2];next.hidden=true;
+  }
+ };
+ $('[data-why]').onclick=explain;
+ next.onclick=()=>{i=(i+1)%rows.length;draw();field.focus();};
+ draw();host.append(panel);
+}
+function vectorRows(id){
+ const build={
+  'vec-basics-triangle'(i){
+   const a=2+i,b=3+i,c=10-2*i;
+   return [`Даны A(${a}, 1), B(${b}, 4), C(${c}, 7). Найди первую координату суммы векторов AB и BC.`,c-a,'Нарисуй два перемещения подряд. Где конец второго?',`AB + BC = AC. Первая координата равна ${c} − ${a} = ${c-a}. Координата B сократилась.`];
+  },
+  'vec-basics-parallelogram'(i){
+   const a=1+i,b=8-i,c=3+i;
+   return [`В параллелограмме ABCD вершины даны по порядку. Ординаты A, B и D равны ${a}, ${b} и ${c}. Чему равна ордината C?`,b+c-a,'Диагонали имеют общую середину. Сравни суммы ординат их концов.',`Ординаты A и C в сумме дают ${b} + ${c}. Вычитаем ${a} и получаем ${b+c-a}.`];
+  },
+  'vec-basics-scale'(i){
+   const k=[-2,3,-4,5,-6][i],x=2+i;
+   return [`Вектор u имеет координаты (${x}, −3). Найди первую координату вектора ${k}u.`,k*x,'Что происходит с направлением при отрицательном множителе?',`Умножаем каждую координату на одно и то же число. Первая равна ${k} · ${x} = ${k*x}.`];
+  },
+  'vec-basics-length'(i){
+   const [x,y,h]=[[6,8,10],[5,12,13],[8,15,17],[7,24,25],[20,21,29]][i];
+   return [`У вектора координаты (−${x}, ${y}). Чему равна его длина?`,h,'Отрицательная координата даёт положительный вклад в квадрат длины.',`Квадрат длины равен ${x*x} + ${y*y} = ${h*h}. Берём положительный корень, получаем ${h}.`];
+  }
+ }[id];
+ return typeof build==='function'?Array.from({length:5},(_,i)=>build(i)):null;
+}
+const angleSteps={
+ 'geo-angles-sum':['Сколько градусов вместе занимают известные углы 48° и 67°?', 'Три угла составляют 180°. Сколько останется, если убрать уже найденную сумму?'],
+ 'geo-angles-isosceles':['Против равных сторон AB и AC лежат равные углы. Сколько градусов остаётся им вместе после вычитания 38°?', 'При основании два равных угла. Как разделить между ними оставшуюся сумму?'],
+ 'geo-angles-exterior':['Лучи CB и CD противоположны. Как найти угол ACB, если смежный с ним угол равен 124°?', 'Сложи найденный угол C с углом A. Сколько градусов не хватает до 180°?'],
+ 'geo-angles-ratio':['Угол A занимает 2 равные доли, B — 3, C — 4. Сколько всего таких долей в 180°?', 'Все три угла вместе составляют 180°. Раздели эту сумму на найденное число равных долей.', 'У наибольшего угла четыре доли. Сколько раз надо взять градусную меру одной доли?'],
+ 'geo-angles-bisector':['Сначала посмотри на весь треугольник ABC. Сколько градусов остаётся углу C после вычитания 64° и 46°?', 'Биссектриса AD делит угол A поровну. Сколько градусов из 64° приходится на угол DAC?', 'В треугольнике ADC уже известны углы при A и C. Вычти их сумму из 180°.'],
+ 'geo-angles-parallel':['Прямая AB пересекает параллельные DE и BC. Какой угол при B равен углу ADE?', 'Вычти из 180° угол A и найденный угол B.']
+};
+function ratioGuide(task){
+ const parts=task.meta.ratio;
+ const blocks=parts.map((n,i)=>'<span style="display:flex;flex:'+n+';gap:2px">'+
+  ('<i style="flex:1;height:22px;border-radius:3px;background:'+['#29766b','#396197','#ae5318'][i]+'"></i>').repeat(n)+'</span>').join('');
+ return '<div data-ratio-guide><div aria-hidden="true" style="display:flex;gap:7px;margin:12px 0">'+blocks+'</div>'+
+  '<div aria-hidden="true" style="display:flex;text-align:center;font-weight:650">'+parts.map((n,i)=>'<span style="flex:'+n+'">'+('ABC'[i])+'</span>').join('')+'</div>'+
+  '<form id="ratio-work" style="margin-top:12px"><label for="ratio-number">Число долей</label> <input id="ratio-number" type="text" autocomplete="off" maxlength="50" inputmode="numeric" style="width:6em;max-width:100%;min-height:44px;font:inherit">'+
+  ' <button class="button quiet" type="submit">Проверить шаг</button></form><p data-ratio-note role="status"></p></div>';
+}
+function bindRatioGuide(task,ensureCurrent){
+ const form=main.querySelector('#ratio-work');
+ if(!form)return;
+ const field=form.querySelector('input'),note=main.querySelector('[data-ratio-note]');
+ let i=0;
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(!ensureCurrent()||i>=2)return;
+  const n=ProfileCheck.number(field.value);
+  if(!Number.isFinite(n))note.textContent='Введи число для этого шага.';
+  else if(n!==task.steps[i].answer){
+   note.textContent=i===0?(n===3?'Три — это число углов. Посчитай все цветные деления.':'Сложи доли всех углов. Сколько получится, если к 2 прибавить 3 и ещё 4?'):
+    'Раздели 180° поровну между девятью долями. Если умножить твой ответ на 9, должно получиться 180°.';
+  }else if(i===0){
+   i++;field.value='';form.querySelector('label').textContent='Градусов в одной доле';
+   note.textContent='Верно, 2 + 3 + 4 = 9 долей. Теперь раздели 180° на 9.';
+  }else{
+   i++;form.hidden=true;
+   note.textContent='Одна доля равна 180° : 9 = 20°. Угол C занимает четыре доли. Вычисли 4 · 20° и введи результат в поле ответа.';
+   const back=document.createElement('button');back.type='button';back.className='button quiet';back.textContent='К полю ответа';
+   back.onclick=()=>{if(ensureCurrent())document.getElementById('answer')?.focus();};note.after(back);
+   return;
+  }
+  field.focus();field.select();
+ };
+}
+function shortCue(task,index,mode){
+ if(index!==0)return '';
+ const m=task.meta;
+ if(m?.kind!=='motion'&&m?.kind!=='production')return '';
+ const amount=m.kind==='motion'?m.distance:m.amount;
+ if(mode==='guided')return 'Умножь '+amount+' на '+m.difference+' и раздели произведение на '+String(m.gap).replace('.',',')+'.';
+ return (m.kind==='motion'?'Обозначь меньшую скорость через x.':'Пусть второй мастер делает x деталей в час.')+
+  ' Сравни времена '+amount+'/x и '+amount+'/(x + '+m.difference+'). Из большего времени вычти меньшее.';
+}
+function helpForStep(lesson,task,record,mode,original){
+ // Keep the board's existing synchronised panel and field identities.
+ if(boardSession||boardAdapter)return original;
+ const index=mode==='guided'?record.step:0;
+ // For geometry use the current condition and the actual step, even in a mixed lesson.
+ let ask=angleSteps[task.id]?.[index];
+ if(!index&&task.id==='geo-right-hypotenuse')ask='Что даёт сумма квадратов катетов — длину гипотенузы или её квадрат?';
+ if(!index&&['geo-right-leg','geo-right-perimeter'].includes(task.id))ask='Как найти квадрат недостающего катета, если известны гипотенуза и другой катет?';
+ if(task.id==='stereo-box-diagonal'&&index===2){
+  ask='Между какими соседними десятками находится длина? Проверь предполагаемое число возведением в квадрат.';
+  original='Квадрат 12 равен 144. Увеличь основание на единицу и сравни полученный квадрат со 169.';
+ }
+ if(!ask&&/^(geo-|stereo-)/.test(lesson.id)){
+  if(mode==='guided')return original;
+  ask=task.steps[0].prompt;
+ }
+ // A prompt about the whole chapter can contradict the action in this question.
+ // Start with its own cue. Keep a longer derivation behind an explicit request.
+ if(!ask)ask=shortCue(task,index,mode);
+ if(!ask)return original||esc(firstQuestions[lesson.id]);
+ const guide=task.id==='geo-angles-ratio'&&mode!=='guided'?ratioGuide(task):'';
+ return '<p data-method-question>'+esc(ask)+'</p>'+guide+'<details><summary>Посмотреть подсказку к вычислению</summary><div>'+original+'</div></details>';
+}
+// These four lessons have no dedicated task drawing. Show the relation
+// to complete, using the current condition and leaving the answer open.
+function algebraStep(m){
+ switch(m?.kind){
+  case 'exponential':return `Начни с ${m.base}<sup>0</sup> = 1. Один шаг вправо увеличивает показатель на 1.<br><b>÷ ${m.base} ← 1 → × ${m.base}</b>`;
+  case 'logarithmic':return `Граница области определения<br><b>x = ? → ${m.a===1?'':m.a===-1?'−':m.a}x ${m.b<0?'−':'+'} ${Math.abs(m.b)} → 0</b>`;
+  case 'recover-cosine':return `Квадрат дроби<br><b>sin² α = (${m.sinNum}/${m.den})² = (${m.sinNum})² / ${m.den}²</b>`;
+  case 'double-angle':return `Собери прямой угол из двух острых<br><b>${m.angle}° + □° = 90°</b>`;
+ }
+}
 function practice(l,mode){
  if(mode!=='independent'){const active=activeIndependent(l);if(active&&!active.done&&!active.answers.length)markHelp(active,'independent');}
  const {s,t}=current(l,mode);if(s.done){result(l,mode,s,t);return;}
@@ -250,7 +550,16 @@ function practice(l,mode){
  const hasModel=!!globalThis.ProfileTaskModels?.[t.id],hasDrawingWalkthrough=['geo-right-sine','geo-right-cosine','geo-right-tangent'].includes(t.id)&&hasModel;
  const stamp=x=>[x.taskId,x.started,x.step,x.answers.length,x.done].join('|');let rendered=stamp(s);
  function ensureCurrent(){const live=state.start(l.id,mode);if(live!==s||stamp(live)!==rendered){practice(l,mode);return false;}return true;}
- shell(breadcrumb(l)+'<section class="practice-head"><div><p class="eyebrow">'+(mode==='guided'?'Решаем по шагам':mode==='plan'?'Решаем с коротким планом':'Решаем самостоятельно')+' · '+position(l)+'</p><h1>'+esc(l.title.split(':')[0])+'</h1></div><a class="text-link" href="#lesson/'+l.id+'">Вспомнить правило</a></section><div class="focused-practice '+(hasModel?'with-model':'')+(t.finance?' finance-practice':'')+'"><section class="panel condition-panel"><h2>Задача</h2><div class="task-condition">'+t.prompt+'</div>'+(t.finance?'<p class="finance-goal"><b>Нужно найти:</b> '+esc(t.targetLabel||t.diagram?.target||t.question||'ответ на вопрос задачи')+(t.unit?' <span>('+esc(t.unit)+')</span>':'')+'</p>':'')+'<div class="task-help-entry">'+button('Хочешь подсказку?','hint','button quiet')+'<section id="hint-box" class="hint-box" aria-label="Помощь к текущему шагу" hidden><h2>Что сделать сейчас?</h2><div class="short-hint">'+(q.hint||t.steps[0].hint)+'</div>'+(!hasDrawingWalkthrough?'<div id="task-solution"></div>':'')+'<details class="task-foundation"><summary>Нужно вспомнить правило?</summary><div>'+l.intro+'</div>'+(l.prereq?.text?'<details><summary>Объяснить ещё проще</summary>'+l.prereq.text+'</details>':'')+'</details><p class="small" id="hint-credit"></p></section></div>'+(hasModel&&!t.finance?'<div id="task-model" aria-label="Рисунок к задаче"></div>':'')+'<p class="small task-kind">'+(s.familiar?'Повтор знакомой задачи':'Новое условие')+'</p></section><section class="panel task-panel">'+(mode==='plan'?calm.plan(l):'')+(t.finance?'':history(t,s,mode))+'<div class="current-question"><p id="current-step" class="current-step">'+(mode==='guided'?'Шаг '+(s.step+1)+' из '+t.steps.length:'Ваше решение')+'</p><div class="question">'+q.prompt+'</div>'+(hasModel&&t.finance?'<div id="task-model" aria-label="Таблица к текущему шагу"></div>':'')+'<form id="answer-form">'+questionInput(q,s.draft)+'<div class="actions answer-actions"><button class="button" type="submit" id="submit-answer" '+(solved?'disabled hidden':'')+'>Проверить</button></div></form><div id="feedback" role="status" aria-live="polite" class="feedback '+(solved?'good':'')+'">'+(solved?'Верно. '+(mode==='guided'?q.why:'Можно завершить задачу.'):'')+'</div>'+submissionHistory(t,s,mode)+difficultyHelp(l,mode,s,solved)+'<div class="actions next-actions">'+button(mode==='guided'&&s.step<t.steps.length-1?'Следующий шаг →':'Завершить задачу','next')+'</div></div>'+(t.finance?history(t,s,mode):'')+'<details class="support-details"><summary>Нужна дополнительная помощь?</summary><p>Можно вспомнить основное правило и вернуться к этому шагу.</p>'+button('Разобраться с основой','repair','button quiet')+(mode!=='guided'?button('Разобрать эту задачу по шагам','repair-current','button quiet'):'')+'</details></section></div>');
+ shell(breadcrumb(l)+'<section class="practice-head"><div><p class="eyebrow">'+(mode==='guided'?'Решаем по шагам':mode==='plan'?'Решаем с коротким планом':'Решаем самостоятельно')+' · '+position(l)+'</p><h1>'+esc(l.title.split(':')[0])+'</h1></div><a class="text-link" href="#lesson/'+l.id+'">Вспомнить правило</a></section><div class="focused-practice '+(hasModel?'with-model':'')+(t.finance?' finance-practice':'')+'"><section class="panel condition-panel"><h2>Задача</h2><div class="task-condition">'+t.prompt+'</div>'+(t.finance?'<p class="finance-goal"><b>Нужно найти:</b> '+esc(t.targetLabel||t.diagram?.target||t.question||'ответ на вопрос задачи')+(t.unit?' <span>('+esc(t.unit)+')</span>':'')+'</p>':'')+'<div class="task-help-entry">'+button('Хочешь подсказку?','hint','button quiet')+'<section id="hint-box" class="hint-box" aria-label="Помощь к текущему шагу" hidden><h2>Что сделать сейчас?</h2><div class="short-hint">'+helpForStep(l,t,s,mode,q.hint||t.steps[0].hint)+'</div>'+(!hasDrawingWalkthrough?'<div id="task-solution"></div>':'')+'<details class="task-foundation"><summary>Нужно вспомнить правило?</summary><div>'+l.intro+'</div>'+(l.prereq?.text?'<details><summary>Объяснить ещё проще</summary>'+l.prereq.text+'</details>':'')+'</details><p class="small" id="hint-credit"></p></section></div>'+(hasModel&&!t.finance?'<div id="task-model" aria-label="Рисунок к задаче"></div>':'')+'<p class="small task-kind">'+(s.familiar?'Повтор знакомой задачи':'Новое условие')+'</p></section><section class="panel task-panel">'+(mode==='plan'?calm.plan(l):'')+(t.finance?'':history(t,s,mode))+'<div class="current-question"><p id="current-step" class="current-step">'+(mode==='guided'?'Шаг '+(s.step+1)+' из '+t.steps.length:'Ваше решение')+'</p><div class="question">'+q.prompt+'</div>'+(hasModel&&t.finance?'<div id="task-model" aria-label="Таблица к текущему шагу"></div>':'')+'<form id="answer-form">'+questionInput(q,s.draft)+'<div class="actions answer-actions"><button class="button" type="submit" id="submit-answer" '+(solved?'disabled hidden':'')+'>Проверить</button></div></form><div id="feedback" role="status" aria-live="polite" class="feedback '+(solved?'good':'')+'">'+(solved?'Верно. '+(mode==='guided'?q.why:'Можно завершить задачу.'):'')+'</div>'+submissionHistory(t,s,mode)+difficultyHelp(l,mode,s,solved)+'<div class="actions next-actions">'+button(mode==='guided'&&s.step<t.steps.length-1?'Следующий шаг →':'Завершить задачу','next')+'</div></div>'+(t.finance?history(t,s,mode):'')+'<details class="support-details"><summary>Нужна дополнительная помощь?</summary><p>Можно вспомнить основное правило и вернуться к этому шагу.</p>'+button('Разобраться с основой','repair','button quiet')+(mode!=='guided'?button('Разобрать эту задачу по шагам','repair-current','button quiet'):'')+'</details></section></div>');
+ if(!boardSession&&mode==='guided'&&!l.vectorBasics&&s.step===0){
+  const scheme=!hasModel&&algebraStep(t.meta);
+  if(scheme)main.querySelector('.task-help-entry').insertAdjacentHTML('beforebegin','<p class="note" id="step-model">'+scheme+'</p>');
+  const solo=document.createElement('button');solo.type='button';solo.id='practice-independent';solo.className='button quiet';
+  const attempt=state.data.sessions[l.id+':independent'];
+  solo.textContent=attempt&&!attempt.done?'К своей попытке':'Самостоятельно';
+  solo.onclick=()=>{if(state.start(l.id,'independent').done)state.start(l.id,'independent',true);historyReplace('#practice/'+l.id+'/independent');route();};
+  main.querySelector('.practice-head').append(solo);
+ }
  if(hasModel&&!t.finance){const model=main.querySelector('#task-model'),help=main.querySelector('.task-help-entry');if(model&&help)help.before(model);}
  // Keep the current answer directly under its question on narrow screens.
  // Finance tables and help remain available without pushing the input below them.
@@ -292,7 +601,7 @@ function practice(l,mode){
   if(boardSession)container.replaceChildren();
   const rememberControl=e=>{const control=e.target.closest('button,summary');if(control&&container.contains(control))controlIndex=[...container.querySelectorAll('button,summary')].indexOf(control);};
   container.addEventListener('click',rememberControl,true);
-  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
+  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{vectorForm:!boardSession&&t.conditionVersion?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;markHelp(s,mode);helpLink('model',controlIndex);return true;
   },onExplain(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;helpLink('model',controlIndex);return true;
@@ -346,14 +655,32 @@ function practice(l,mode){
   }else{s.wrong=true;document.getElementById('difficulty-help').hidden=false;save();}
  };
  const hintButton=document.getElementById('hint'),hintBox=document.getElementById('hint-box');
+ if(t.id==='geo-angles-ratio'&&!boardSession&&!boardAdapter)bindRatioGuide(t,ensureCurrent);
  hintButton.setAttribute('aria-controls','hint-box');hintButton.setAttribute('aria-expanded','false');
  function showHint(opening){hintBox.hidden=!opening;hintButton.setAttribute('aria-expanded',String(opening));hintButton.textContent=opening?'Убрать подсказку':'Хочешь подсказку?';document.getElementById('hint-credit').textContent=opening&&mode==='independent'&&!s.answers.length?'Это решение сохранится как работа с помощью. Затем можно решить новую задачу самостоятельно.':'';}
  boardRenderHint=showHint;
+ const here=document.getElementById('angle-current-help')||document.getElementById('current-help');
+ if(here){
+  const back=document.createElement('button');
+  back.type='button';back.className='button quiet';back.id='back-to-answer';back.textContent='К моему ответу';
+  back.onclick=()=>{
+   if(!ensureCurrent())return;
+   const target=!next.disabled?next:form.querySelector('input:checked')||form.querySelector('input');
+   target?.focus();target?.scrollIntoView({block:'center'});
+  };
+  hintBox.querySelector('.short-hint').after(back);
+ }
+ if(here)here.onclick=()=>{
+  if(!ensureCurrent())return;
+  if(hintBox.hidden)hintButton.click();
+  hintBox.tabIndex=-1;hintBox.focus();hintBox.scrollIntoView({block:'start'});
+ };
  hintButton.onclick=()=>{if(!ensureCurrent())return;const opening=hintBox.hidden;if(opening)markHelp(s,mode);showHint(opening);};
  document.getElementById('repair').onclick=()=>{if(!ensureCurrent())return;markHelp(s,mode);location.hash='repair/'+l.id+'/'+mode;};
  for(const link of main.querySelectorAll('#difficulty-help .prerequisite-link,#difficulty-help .difficulty-repair'))link.onclick=e=>{if(!ensureCurrent()){e.preventDefault();return;}markHelp(s,mode);if(!boardSession||link.target!=='_blank')setReturn('#practice/'+l.id+'/'+mode);};
  main.querySelector('a[href="#lesson/'+l.id+'"]').onclick=e=>{if(!ensureCurrent()){e.preventDefault();return;}markHelp(s,mode);setReturn('#practice/'+l.id+'/'+mode);};
  next.onclick=()=>{if(next.disabled||!ensureCurrent())return;if(mode==='guided'&&s.step<t.steps.length-1){s.step++;s.draft='';save();practice(l,mode);document.getElementById(t.vectorDiagram?'task-model':'current-step').scrollIntoView({block:'nearest'});}else{if(state.finish(l.id,mode,s)===false)practice(l,mode);else result(l,mode,s,t);}};
+ if(mode==='guided')bookPractice(l,main);
 }
 function repair(l,mode){const {s}=current(l,mode);markHelp(s,mode);const p=l.prereq||{title:'Проверяем основы',text:'<p>Выделите известные величины. Сформулируйте, что нужно найти, и выберите одно действие.</p>'};shell(breadcrumb(l)+'<section class="panel repair-panel"><p class="eyebrow">Короткое возвращение к основе</p><h1>'+esc(p.title)+'</h1><div class="theory">'+p.text+'</div>'+prerequisiteLinks(l)+(p.href?'<p><a target="_blank" rel="noopener" href="'+esc(p.href)+'">Открыть дополнительный тренажёр в новой вкладке</a></p>':'')+'<a class="button" href="#practice/'+l.id+'/'+mode+'">Вернуться на сохранённый шаг</a><p class="small muted">'+(s.assisted?'Помощь отмечена. Закончите эту задачу, затем попробуйте новую.':'Ответ уже принят. Просмотр правила не меняет результат.')+'</p></section>');for(const link of main.querySelectorAll('.prerequisite-link'))link.onclick=()=>{if(!boardSession||link.target!=='_blank')setReturn('#practice/'+l.id+'/'+mode);};}
 function result(l,mode,s,t){
@@ -366,6 +693,11 @@ function result(l,mode,s,t){
  const handoffNote=handoff?.kind==='resume'?'Сначала продолжите уже начатую попытку: ответ и шаг сохранены.'+(handoff.assisted?' Она уже с помощью или после ошибки и останется тренировкой.':handoff.familiar?' Это повтор знакомого условия.':''):handoff?.kind==='familiar'?'Подходящие условия уже знакомы. Повтор поможет закрепить тему; он не увеличит число новых самостоятельных решений.':'Другое условие ещё не открывалось. Попробуйте решить его без подсказок.';
  const lead=success?'Новое условие, первая попытка, без подсказок.':mode!=='independent'?(boardSession?(mode==='plan'?'Решение с коротким планом завершено. Теперь попробуйте новое условие без помощи.':'Пошаговая практика завершена. Следующее новое условие поможет проверить понимание.'):(mode==='plan'?'Решение с коротким планом завершено.':'Пошаговая практика завершена.')):s.familiar?(!s.wrong&&!s.assisted?'Повтор решён без подсказок. Этот повтор знакомой задачи сохранён как закрепление; он не увеличивает число новых самостоятельных успехов.':'Это повтор знакомой задачи. Он сохранён как тренировка.'):'Решение с подсказкой или после ошибки сохранено как тренировка.';
  shell(breadcrumb(l)+'<section class="panel result-panel"><span class="result-symbol" aria-hidden="true">✓</span><p class="eyebrow">Задача завершена</p><h1>'+(success?'Вы решили самостоятельно.':'Разобрались — теперь закрепим.')+'</h1><p class="lead">'+lead+'</p>'+starterResult+(handoff?'<div class="result-handoff"><div class="actions">'+button(handoffLabel,'independent-check')+'</div><p class="small" id="independent-check-note">'+handoffNote+'</p></div>':'')+submissionHistory(t,s,mode)+history(t,s,mode)+(mode==='independent'&&l.tasks.slice(-3).every(task=>state.data.seen[task.id])?'<aside class="note"><b>Все три проверочных условия уже открывались.</b><p>Продолжайте без подсказок: два разных условия, решённых в новой попытке с первого раза, дадут отметку «Закреплено на знакомых задачах». После этого маршрут предложит следующую тему. Число новых самостоятельных решений останется прежним.</p></aside>':'')+'<div class="solution"><h2>Решение этой задачи</h2><div class="task-condition">'+t.prompt+'</div>'+(globalThis.ProfileTaskModels?.[t.id]?'<div id="result-model" aria-label="Рисунок к решённой задаче"></div>':'')+'<div id="result-solution"></div></div><p>'+status(l)+'</p><div class="actions">'+button(mode==='guided'?'Ещё задача по шагам':'Следующая задача','another',boardSession?'button':'button quiet')+button(mode==='guided'?(calm.enabled()&&!l.vectorBasics?'Попробовать короткий план':'Проверить себя'):mode==='plan'?'Проверить себя':'Вернуться к объяснению','switch','button quiet')+'</div>'+(next&&!l.vectorBasics?'<p><a href="#lesson/'+next.id+'">Следующая тема: '+esc(next.title)+' →</a></p>':'')+'<p><a href="#calm">Весь маршрут профиля</a></p><p><a href="#progress">Мой отчёт</a> · <a href="#part-one">Вся первая часть</a></p></section>');
+ if(!boardSession&&!boardAdapter)morePractice(main.querySelector('.result-panel'),vectorRows(l.id));
+ if(l.id==='calc-extreme'&&!boardSession&&!boardAdapter&&globalThis.ProfileExtremePractice){
+  main.querySelector('.result-panel .lead').insertAdjacentHTML('afterend',
+   '<p><a href="#lesson/calc-extreme">Потренироваться с логарифмом и экспонентой</a></p>');
+ }
  const resultModel=document.getElementById('result-model'),modelCleanup=resultModel?(ProfileTaskModels[t.id](resultModel,t,{mode:'independent',step:0,completed:t.finance?.schema===1?t.steps.length:0,solved:t.finance?.schema===1||!!t.vectorDiagram,hideWalkthrough:true,onHelp(){return true;}})||(()=>{})):(()=>{}),solutionCleanup=globalThis.ProfileSolutions?ProfileSolutions.mount(document.getElementById('result-solution'),t,{initialOpen:false}):(()=>{});
  trackBoardView('model',modelCleanup);trackBoardView('solution',solutionCleanup);formatDisplay();cleanup=()=>{modelCleanup();solutionCleanup();};
  if(handoff){
@@ -423,7 +755,37 @@ function courseBoard(){
  const sections=[['Логарифмы',['expr-logarithms','algebra-logarithmic','fn-explog']],['Тригонометрия: понять основу',['trig-angle','trig-coordinates','trig-special','trig-tangent']],['Тригонометрия: применить формулы',['algebra-cosine','algebra-double-angle']]];
  shell('<section class="lesson-head"><p class="eyebrow">ЕГЭ профиль · совместный урок</p><h1>Логарифмы и тригонометрия</h1><p class="lead">Выберите тему. Исследуйте модель вместе, решите задачу по шагам и попробуйте новое условие.</p><p>Для основ с нуля откройте «Тригонометрия с нуля · окружность» в выборе тренажёра на доске.</p></section>'+sections.map(([title,ids])=>'<section><h2>'+title+'</h2><div class="exam-topics">'+ids.map(id=>{const l=byId.get(id);return '<article class="exam-topic"><div><h3>'+esc(l.title)+'</h3><p>'+esc(l.summary)+'</p><span class="small">'+status(l)+'</span></div><div class="topic-actions"><a class="button" href="#lesson/'+id+'">Открыть тему</a><a href="#practice/'+id+'/guided">Решить вместе по шагам</a><a href="#practice/'+id+'/independent">Проверить себя</a></div></article>';}).join('')+'</div></section>').join(''));
 }
-function route(){if(boardSession&&!boardAdapter.validRoute(location.hash))historyReplace(boardAdapter.defaultRoute);const [page,id,mode]=location.hash.slice(1).split('/');if(boardAdapter?.marker==='log-trig'&&page==='course')return courseBoard();if(!boardSession)calm?.beforeRoute(page);if(page==='fipi'&&id==='2027')return currentExam(mode);if(page==='topic'){const entry=examMap?.topic(id);if(entry?.source==='start')return calm.route(globalThis.ProfileCalmData.project(entry));if(entry)return shell('<section class="panel"><h1>'+esc(entry.title)+'</h1><p>Дополнительная учебная тема.</p><a class="button" href="'+esc(examMap.href(entry))+'">Открыть тему</a></section>');}if(page==='calm')return calm.route(id);if(page==='example')return calm.example(id);if(page==='checkpoint')return calm.check();if(page==='checkpoint-pause')return calm.checkPause();if(page==='pause'&&byId.has(id)&&['guided','plan','independent'].includes(mode)){const l=byId.get(id),s=state.data.sessions[id+':'+mode];return shell('<section class="panel"><h1>Можно сделать паузу.</h1><p>'+esc(l.title)+'. '+(mode==='guided'?'Текущий шаг: '+((s?.step||0)+1)+'.':'')+' Введённый ответ сохранён.</p><a class="button" href="#practice/'+id+'/'+mode+'">Продолжить с того же места</a></section>');}if(page==='repair-task'&&byId.has(id)){const s=activeIndependent(byId.get(id));if(s&&!s.done){markHelp(s,'independent');setReturn('#practice/'+id+'/independent');state.remediate(id,s.taskId);location.hash='practice/'+id+'/guided';return;}}if(page==='readiness')return readiness();if(page==='diagnostic')return diagnose();if(page==='part-one')return partOne();if(page==='first-three')return firstThree();if(page==='exam'&&id==='15')return stereometryCourse();if(page==='exam'&&id==='16')return inequalities();if(page==='exam'&&examNames[Number(id)])return exam(Number(id));const l=byId.get(id);if(page==='lesson'&&l)return lesson(l);if(page==='practice'&&l&&['guided','plan','independent'].includes(mode))return practice(l,mode);if(page==='repair'&&l&&['guided','plan','independent'].includes(mode))return repair(l,mode);if(page==='progress')return progress();if(page==='sources')return sources();if(page==='home')return home();calm.route();}
+// New study links enter the first checked step. An unfinished test takes
+// precedence over automatic help, even when it was started in another tab.
+function learn(l){
+ const current=activeIndependent(l),round=calm.checkpoint.snapshot().round;
+ const item=round&&!round.complete&&round.items[round.index];
+ const checkpoint=item?.taskId&&!item.submitted&&!item.assisted;
+ const test=current&&!current.done&&!current.assisted&&!current.answers.length;
+ function begin(){
+  // Prefer an unseen multi-step example in the study pool. The last
+  // three tasks are reserved for independent attempts. start() resumes
+  // existing work by its original ID, regardless of the ordering here.
+  const entry=practiceCatalog.find(item=>item.id===l.id),tasks=entry.tasks;
+  const first=tasks.slice(0,-3).find(t=>t.steps.length>1&&!state.data.seen[t.id]);
+  if(first&&first!==tasks[0])entry.tasks=[first,...tasks.filter(t=>t!==first)];
+  try{
+   if(state.start(l.id,'guided').done)state.start(l.id,'guided',true);
+  }finally{entry.tasks=tasks;}
+  historyReplace('#practice/'+l.id+'/guided');route();
+ }
+ if(!test&&!checkpoint)return begin();
+ const affected=[checkpoint&&'в текущем вопросе смешанной проверки',test&&'в самостоятельной задаче по этой теме'].filter(Boolean).join(' и ');
+ shell('<section class="lesson-head"><h1>'+esc(l.title)+'</h1><p>Сохранена незавершённая работа. Если открыть разбор, мы отметим помощь '+affected+'.</p><div class="actions">'+
+  (checkpoint?'<a class="button" href="#checkpoint">Продолжить проверку</a>':'<a class="button" href="#practice/'+l.id+'/independent">Продолжить самостоятельно</a>')+
+  button('Разобрать с помощью','learn-with-help','button quiet')+'</div></section>');
+ document.getElementById('learn-with-help').onclick=begin;
+}
+function route(){
+ if(!boardSession&&location.hash.startsWith('#learn/')){
+  const lesson=byId.get(location.hash.slice(7));if(lesson)return learn(lesson);
+ }
+ if(boardSession&&!boardAdapter.validRoute(location.hash))historyReplace(boardAdapter.defaultRoute);const [page,id,mode]=location.hash.slice(1).split('/');if(boardAdapter?.marker==='log-trig'&&page==='course')return courseBoard();if(!boardSession)calm?.beforeRoute(page);if(page==='fipi'&&id==='2027')return currentExam(mode);if(page==='topic'){const entry=examMap?.topic(id);if(entry?.source==='start')return calm.route(globalThis.ProfileCalmData.project(entry));if(entry)return shell('<section class="panel"><h1>'+esc(entry.title)+'</h1><p>Дополнительная учебная тема.</p><a class="button" href="'+esc(examMap.href(entry))+'">Открыть тему</a></section>');}if(page==='calm')return calm.route(id);if(page==='example')return calm.example(id);if(page==='checkpoint')return calm.check();if(page==='checkpoint-pause')return calm.checkPause();if(page==='pause'&&byId.has(id)&&['guided','plan','independent'].includes(mode)){const l=byId.get(id),s=state.data.sessions[id+':'+mode];return shell('<section class="panel"><h1>Можно сделать паузу.</h1><p>'+esc(l.title)+'. '+(mode==='guided'?'Текущий шаг: '+((s?.step||0)+1)+'.':'')+' Введённый ответ сохранён.</p><a class="button" href="#practice/'+id+'/'+mode+'">Продолжить с того же места</a></section>');}if(page==='repair-task'&&byId.has(id)){const s=activeIndependent(byId.get(id));if(s&&!s.done){markHelp(s,'independent');setReturn('#practice/'+id+'/independent');state.remediate(id,s.taskId);location.hash='practice/'+id+'/guided';return;}}if(page==='readiness')return readiness();if(page==='diagnostic')return diagnose();if(page==='part-one')return partOne();if(page==='first-three')return firstThree();if(page==='exam'&&id==='15')return stereometryCourse();if(page==='exam'&&id==='16')return inequalities();if(page==='exam'&&examNames[Number(id)])return exam(Number(id));const l=byId.get(id);if(page==='lesson'&&l)return lesson(l);if(page==='practice'&&l&&['guided','plan','independent'].includes(mode))return practice(l,mode);if(page==='repair'&&l&&['guided','plan','independent'].includes(mode))return repair(l,mode);if(page==='progress')return progress();if(page==='sources')return sources();if(page==='home')return home();calm.route();}
 function createCalm(){return ProfileCalmUI.create({lessons,state,main,shell,esc,format,questionInput,save,route,download,setReturn,board,storage:boardSession?.storage,shared:!!boardSession,isApplyingRemoteState:()=>applyingBoardState,trackBoardView,setCleanup(fn){cleanup=fn;}});}
 function historyReplace(hash){window.history.replaceState(null,'',location.pathname+location.search+hash);}
 function getBoardState(){return {
@@ -455,6 +817,14 @@ function connectBoard(){
   events.forEach(name=>document.addEventListener(name,schedule,true));window.addEventListener('hashchange',schedule);
   return ()=>{clearTimeout(boardNotifyTimer);events.forEach(name=>document.removeEventListener(name,schedule,true));window.removeEventListener('hashchange',schedule);boardNotify=()=>{};};
  }});
+}
+// Consume a book entry only once, so “Вспомнить правило” remains a lesson.
+if(!boardSession&&location.hash.startsWith('#lesson/')&&byId.has(location.hash.slice(8))){
+ const entry=new URL(location.href);
+ if(entry.searchParams.get('guide')==='steps'){
+  entry.searchParams.delete('guide');entry.hash='learn/'+location.hash.slice(8);
+  window.history.replaceState(null,'',entry.href);
+ }
 }
 calm=createCalm();calm.bindToggle();window.addEventListener('hashchange',route);route();if(boardSession)connectBoard();
 })();

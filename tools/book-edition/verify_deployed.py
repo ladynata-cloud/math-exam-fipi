@@ -13,6 +13,9 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import division_errata
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -64,11 +67,13 @@ def plan(root, manifest_name):
     verifier = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verifier)
     # Never trust remote hash declarations or an invalid local package.
-    verifier.inspect(root, manifest_name)
+    with division_errata.historical(root) as archive:
+        verifier.inspect(archive, manifest_name)
     manifest_bytes = (root / manifest_name).read_bytes()
     manifest = json.loads(manifest_bytes)
     files = {row["path"]: row for row in manifest["files"]}
     files[manifest_name] = {"path": manifest_name, "bytes": len(manifest_bytes), "sha256": sha(manifest_bytes)}
+    division_errata.deployed_rows(root, files)
     checks = [{"kind": "file", "route": "/" + name, **row} for name, row in sorted(files.items())]
     for entry in manifest["entries"]:
         for field, kind in (("bookUrl", "alias"), ("frozenUrl", "target")):
@@ -118,7 +123,7 @@ def main():
         parser.error("timeout must be greater than zero and at most 60 seconds")
     root = args.root.resolve()
     output = args.output.resolve()
-    if output == (root / args.manifest).resolve() or any(output.is_relative_to(root / prefix) for prefix in ("book", "b")):
+    if output == (root / args.manifest).resolve() or any(output.is_relative_to(root / prefix) for prefix in ("book", "b", division_errata.STORE)):
         parser.error("output must not overwrite the immutable package")
     report = verify(root, args.origin, args.manifest, local_rehearsal=args.local_rehearsal, workers=args.workers, timeout=args.timeout)
     output.parent.mkdir(parents=True, exist_ok=True)
