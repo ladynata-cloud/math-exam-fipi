@@ -28,6 +28,13 @@ def matches_worked_steps_ui(record, text, fixture_texts):
                 return False
             native = without_download_controls(file, raw) if route == pin['route'] else raw
             native = restore_quadrilateral_angles(file, native)
+            # The shared model changed in #1108. Only this script moved
+            # from its original pin. Keep the existing text and SVG checks.
+            if route == '/trainers/oge-course-geometry.js':
+                update = PINS['geometryModelUpdate']
+                if update['route'] != route or update['previousSha256'] != expected:
+                    return False
+                expected = update['sha256']
             if hashlib.sha256(native).hexdigest() != expected:
                 return False
         for original in fixture_texts:
