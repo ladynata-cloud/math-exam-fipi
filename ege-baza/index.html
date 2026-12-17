@@ -24,8 +24,8 @@
 
 <script defer src="/books/ege/repeat/schedule.js"></script>
 <script defer src="/books/ege/repeat/entry.js"></script>
-<link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217">
-<script defer src="/assets/exam-entrances.js?v=20261217"></script>
+<link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217-art">
+<script defer src="/assets/exam-entrances.js?v=20261217-art"></script>
 </head>
 <body>
  <a class="skip" href="#content">К содержанию</a>
@@ -36,25 +36,79 @@
         <p>№21 · Числа и их запись</p>
         <h2 id="sample-title">Что будет с разностью, если менять десятки?</h2>
       </div>
-      <svg viewBox="0 0 520 230" role="img" aria-label="Вычитаем из трёхзначного числа то же число, прочитанное справа налево. Меняется только средняя цифра в обеих строках.">
+      <svg viewBox="0 0 520 260" role="img" aria-label="Вычитаем из трёхзначного числа то же число, прочитанное справа налево. Меняется только средняя цифра в обеих строках.">
         <defs>
-          <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#297288"/><stop offset=".47" stop-color="#114059"/><stop offset=".51" stop-color="#092940"/><stop offset="1" stop-color="#144b63"/></linearGradient>
-          <linearGradient id="brass" x2=".3" y2="1"><stop stop-color="#ffedb2"/><stop offset=".45" stop-color="#bd854c"/><stop offset=".58" stop-color="#ffe4a0"/><stop offset="1" stop-color="#c38543"/></linearGradient>
-          <g id="counter">
-            <rect x="-32" y="-36" width="64" height="72" rx="10" fill="url(#glass)" stroke="url(#brass)" stroke-width="3"/>
-            <path d="M-32 0h64" stroke="#031e2b" stroke-width="2"/>
-            <path d="M-29-4v8m58-8v8" stroke="#eac381" stroke-width="4"/>
+          <linearGradient id="reef-brass" x2=".27" y2="1">
+            <stop stop-color="#fff3ba"/><stop offset=".14" stop-color="#e6a552"/>
+            <stop offset=".29" stop-color="#fff6c3"/><stop offset=".49" stop-color="#bb7732"/>
+            <stop offset=".58" stop-color="#7b4624"/><stop offset=".67" stop-color="#ffcc72"/>
+            <stop offset=".83" stop-color="#fff4c7"/><stop offset="1" stop-color="#a36025"/>
+          </linearGradient>
+          <linearGradient id="reef-enamel" x2=".15" y2="1">
+            <stop stop-color="#3a7d91"/><stop offset=".23" stop-color="#114260"/>
+            <stop offset=".63" stop-color="#06253f"/><stop offset="1" stop-color="#031329"/>
+          </linearGradient>
+          <linearGradient id="reef-glass" x2="0" y2="1">
+            <stop stop-color="#061321"/><stop offset=".18" stop-color="#1b5870"/>
+            <stop offset=".49" stop-color="#104060"/><stop offset=".51" stop-color="#09243f"/>
+            <stop offset=".84" stop-color="#124568"/><stop offset="1" stop-color="#04172e"/>
+          </linearGradient>
+          <radialGradient id="reef-bubble" cx=".33" cy=".29" r=".7">
+            <stop stop-color="#adffff" stop-opacity=".45"/><stop offset=".7" stop-color="#53beda" stop-opacity=".05"/>
+            <stop offset="1" stop-color="#a3f3ff" stop-opacity=".8"/>
+          </radialGradient>
+          <g id="reef-bead">
+            <circle r="6" fill="url(#reef-bubble)" stroke="#d7fcff" stroke-opacity=".6"/>
+            <path d="M-4-2Q-3-4 0-4" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
           </g>
-          <g id="row">
-            <use href="#counter" x="-76"/><use href="#counter"/><use href="#counter" x="76"/>
+          <g id="reef-screw">
+            <circle r="5" fill="url(#reef-brass)" stroke="#401e0c" stroke-width="1.4"/>
+            <path d="M-2.5 2.5l5-5" stroke="#80461c" stroke-width="1.6"/>
           </g>
+          <g id="reef-window">
+            <rect x="-35" y="-39" width="70" height="78" rx="11" fill="url(#reef-brass)" stroke="#031324" stroke-width="2"/>
+            <rect x="-31" y="-35" width="62" height="70" rx="8" fill="url(#reef-glass)" stroke="#442c11" stroke-width="2"/>
+            <path d="M-28-15v-12q0-5 6-5h44q6 0 6 6v1Q0-27-28-15" fill="white" opacity=".12"/>
+            <path d="M-31 0H31" stroke="#021426" stroke-width="2"/>
+            <path d="M-31-5v10M31-5v10" stroke="url(#reef-brass)" stroke-width="5"/>
+          </g>
+          <g id="reef-row">
+            <use href="#reef-window" x="-77"/><use href="#reef-window"/><use href="#reef-window" x="77"/>
+            <rect x="-33" y="-37" width="66" height="74" rx="10" fill="none" stroke="#ffdb79" stroke-width="3"/>
+          </g>
+          <clipPath id="reef-aperture"><rect x="-28" y="-34" width="56" height="68" rx="5"/></clipPath>
         </defs>
-        <g transform="translate(270 115)" text-anchor="middle" font-family="system-ui" font-size="54" font-weight="700" fill="#ffffea">
-          <rect x="-121" y="-91" width="242" height="182" rx="19" fill="#072434" stroke="url(#brass)" stroke-width="3"/>
-          <use href="#row" y="-41"/><use href="#row" y="41"/>
-          <text x="-76" y="-22">4</text><text x="0" y="-22" data-middle fill="#ffcf74">2</text><text x="76" y="-22">1</text>
-          <text x="-76" y="60">1</text><text x="0" y="60" data-middle fill="#ffcf74">2</text><text x="76" y="60">4</text>
-          <path d="M-161 41h27" stroke="#ffe2a0" stroke-linecap="round" stroke-width="6"/>
+        <g class="scene-bubbles" style="--delay:-.3s">
+          <use href="#reef-bead" x="87" y="124"/><use href="#reef-bead" transform="translate(99 108) scale(.55)"/>
+          <use href="#reef-bead" transform="translate(89 93) scale(.33)"/>
+        </g>
+        <g class="scene-bubbles" style="--delay:-1.7s">
+          <use href="#reef-bead" transform="translate(437 182) scale(1.25)"/>
+          <use href="#reef-bead" transform="translate(425 166) scale(.48)"/><use href="#reef-bead" x="420" y="138"/>
+        </g>
+        <g transform="translate(277 130)">
+          <rect x="-134" y="-100" width="268" height="207" rx="29" fill="#001428" opacity=".52"/>
+          <rect x="-132" y="-103" width="264" height="206" rx="28" fill="url(#reef-brass)" stroke="#402610" stroke-width="2"/>
+          <rect x="-125" y="-96" width="250" height="192" rx="22" fill="url(#reef-enamel)" stroke="#512b10" stroke-width="2"/>
+          <path d="M-120-72q0-19 19-19h202q19 0 19 19" fill="none" stroke="#b7f6fa" stroke-opacity=".65" stroke-width="2"/>
+          <g fill="url(#reef-brass)">
+            <use href="#reef-screw" x="-117" y="-85"/><use href="#reef-screw" x="117" y="-85"/>
+            <use href="#reef-screw" x="-117" y="85"/><use href="#reef-screw" x="117" y="85"/>
+            <circle cx="-153" cy="42" r="26" stroke="#4f3218" stroke-width="2"/>
+            <circle cx="-153" cy="42" r="21" fill="url(#reef-enamel)" stroke="#091b30" stroke-width="2"/>
+            <path d="M-165 42h24" stroke="#fff7d4" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <use href="#reef-row" y="-42"/><use href="#reef-row" y="42"/>
+          <g text-anchor="middle" font-family="system-ui,sans-serif" font-size="60" font-weight="750" fill="#f2ffff">
+            <text x="-77" y="-20">4</text><text x="77" y="-20">1</text>
+            <text x="-77" y="64">1</text><text x="77" y="64">4</text>
+            <g transform="translate(0 -42)" clip-path="url(#reef-aperture)" fill="#ffda78">
+              <text x="0" y="22" data-middle>2</text>
+            </g>
+            <g transform="translate(0 42)" clip-path="url(#reef-aperture)" fill="#ffda78">
+              <text x="0" y="22" data-middle>2</text>
+            </g>
+          </g>
         </g>
       </svg>
       <div class="sample-reading">421 − 124 = 297</div>
