@@ -14,6 +14,18 @@ async function attempt(page,value,click=false){
   if(click)await page.locator('#answerArea button').click();
   else await input.press('Enter');
 }
+async function checkLongError(page,phase,digits){
+  const value='1'.repeat(digits);
+  await attempt(page,value);
+  assert.equal((await state(page)).phase,phase);
+  const feedback=page.locator('#feedback');
+  assert((await feedback.innerText()).includes(value),'feedback must keep the whole number');
+  const [pageWidth,viewport,content,box]=await feedback.evaluate(el=>[
+    document.documentElement.scrollWidth,innerWidth,el.scrollWidth,el.clientWidth
+  ]);
+  assert(pageWidth<=viewport,phase+' with '+digits+' digits widened the page to '+pageWidth+' at '+viewport);
+  assert(box>0&&content<=box,phase+' feedback must wrap inside its visible box');
+}
 async function checkHints(page,phase,first,second){
   await page.locator('.bh-toggle').click();
   const text=()=>page.locator('#hintStack').innerText();
@@ -52,6 +64,7 @@ async function complete(page,wrong){
     assert(expected.startsWith(display),'misplaced comma: '+display+' / '+expected);
     assert.equal(s.prod,d*s.qd);
     if(wrong && i===0){
+      for(const digits of [75,500])await checkLongError(page,'product',digits);
       await attempt(page,String(s.prod+1));
       assert.equal((await state(page)).phase,'product');
       assert.equal((await state(page)).clean,false);
@@ -62,6 +75,7 @@ async function complete(page,wrong){
     assert.equal((await state(page)).phase,'remainder');
     if(i===steps.length-1){
       if(wrong){
+        await checkLongError(page,'remainder',500);
         const before=await state(page);
         await attempt(page,'−1');
         assert.equal((await state(page)).phase,'remainder');
