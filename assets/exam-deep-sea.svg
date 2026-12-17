@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 230">
+  <defs>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop stop-color="#0e6179"/>
+      <stop offset=".42" stop-color="#0b485e"/>
+      <stop offset="1" stop-color="#05253c"/>
+    </linearGradient>
+    <radialGradient id="sun" r=".5">
+      <stop stop-color="#b5fff0"/>
+      <stop offset=".16" stop-color="#25c8d0"/>
+      <stop offset=".46" stop-color="#0fa7ba" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#1391af" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shafts" x1="0" x2="0" y2="1">
+      <stop stop-color="#e0fff3" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#65f9ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop stop-color="#082e40"/>
+      <stop offset=".046" stop-color="#082e40"/>
+      <stop offset=".163" stop-color="#082e40" stop-opacity="0"/>
+      <stop offset=".775" stop-color="#082e40" stop-opacity="0"/>
+      <stop offset=".958" stop-color="#082e40"/>
+      <stop offset="1" stop-color="#082e40"/>
+    </linearGradient>
+    <linearGradient id="coral" x2=".28" y2="1">
+      <stop stop-color="#ffbf64"/>
+      <stop offset=".3" stop-color="#ff8054"/>
+      <stop offset=".7" stop-color="#e54653"/>
+      <stop offset="1" stop-color="#8f2958"/>
+    </linearGradient>
+    <linearGradient id="kelp" x2="0" y2="1">
+      <stop stop-color="#4ee8cc"/>
+      <stop offset=".4" stop-color="#12a2a3"/>
+      <stop offset="1" stop-color="#053554"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".4" y2="1">
+      <stop stop-color="#fff68d"/>
+      <stop offset=".5" stop-color="#ffae3c"/>
+      <stop offset="1" stop-color="#ed5d2d"/>
+    </linearGradient>
+    <pattern id="plankton" width="93" height="77" patternUnits="userSpaceOnUse">
+      <path d="M22 14h.1m3 20h.1m32-16h.1M7 64h.1M70 53h.1" stroke="#abfff3" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cx="40" cy="69" r="1" fill="#58d9da"/>
+    </pattern>
+    <g id="air" stroke="#bafcfa">
+      <circle r="4" fill="#a2fbff" fill-opacity=".08" stroke-width=".58"/>
+      <path d="M-2.7-.9q.3-1.6 2-1.8" fill="none" stroke-width="1.25" stroke-linecap="round"/>
+      <circle cx="1" cy="2.4" r=".6" fill="#a3ffff" stroke="none"/>
+    </g>
+    <g id="fish">
+      <path d="M-7 0l-7-5 1.5 5-1.5 5zM-5-3l1-4Q3-6 6-2M-4 3l2 3 6-3" fill="#ff8638"/>
+      <path d="M-9 0Q2-9 11 0Q2 8-9 0" fill="url(#gold)"/>
+      <path d="M-1-3q3-1 7 .3M-5-.8L1 0-3 2" fill="#ffe986"/>
+      <circle cx="6.4" cy="-.9" r="1" fill="#532f24"/>
+    </g>
+    <path id="blade" d="M0 0C-22-20 1-27-12-47C10-33-10-19 0 0Z"/>
+    <g id="weed">
+      <use xlink:href="#blade" transform="rotate(-23) scale(.8)"/>
+      <use xlink:href="#blade" transform="rotate(20) scale(1.2)"/>
+      <use xlink:href="#blade" transform="scale(-.95 .9)"/>
+      <use xlink:href="#blade" transform="rotate(53) scale(.66)"/>
+      <use xlink:href="#blade" transform="rotate(-40) scale(.52)"/>
+    </g>
+    <g id="fan" fill="none" stroke="url(#coral)" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="5.6" d="M0 0Q1-12-6-21T-12-40M0 0Q-2-12 9-24L12-39"/>
+      <path stroke-width="3.7" d="M-2-12Q-22-14-23-33M-9-26Q-1-31-3-47M-12-34Q-18-36-17-44M11-34Q5-38 7-51M5-18Q22-17 23-38M13-36L20-46"/>
+      <path stroke-width="2.4" d="M-14-16Q-24-14-30-28M-21-26Q-16-29-18-32M-7-30Q2-30 3-37M-4-38Q-9-41-8-51M-3-44L1-52M7-43L13-50M14-41L13-46M14-20Q12-26 16-29M21-28L30-34M21-30L20-34"/>
+    </g>
+    <g id="tube">
+      <path d="M-2 0L-5-23Q-1-27 5-23L2 0Z" fill="url(#gold)"/>
+      <ellipse cy="-23" rx="4.4" ry="1.8" fill="#994752" stroke="#ffdc72" stroke-width="1.5"/>
+      <path d="M-3-19L-2-9" stroke="#fee28f" stroke-linecap="round"/>
+    </g>
+    <g id="sponge">
+      <use xlink:href="#tube" transform="rotate(-21)"/>
+      <use xlink:href="#tube" transform="rotate(24) scale(.8 .7)"/>
+      <use xlink:href="#tube" transform="rotate(4) scale(.76 1.24)"/>
+    </g>
+    <g id="reef">
+      <path fill="#076082" d="M0 72L19 68 20 86 31 91 26 107 52 112 56 136 86 148 81 167 110 175 126 197 209 215H0Z"/>
+      <path fill="#0b476b" d="M0 68L10 62 16 70 12 96 24 96 32 120 48 124 48 146 66 155 63 170 76 176 100 181 110 202 189 220H0Z"/>
+      <g fill="#15919f">
+        <path d="M0 69l10-7 6 8-7-3Z M12 96l12 0 8 24-11-18ZM31 120l17 4v22l-5-17Z M66 155l-3 15-6-17Z"/>
+        <use xlink:href="#weed" transform="translate(69 146) scale(.31 .44)"/>
+        <use xlink:href="#weed" transform="translate(41 117) scale(.49 .62)"/>
+      </g>
+      <path fill="#082c4a" d="M0 105L28 114 21 135 55 146 43 159 56 177 81 181 96 203 172 217H0Z"/>
+      <path fill="#1d5e75" d="M28 115l-7 20-6-7zM20 135l35 11-12 13-14-4-18 2zM43 159l13 18 25 4-6 4-26-3-10-14Z"/>
+      <path fill="#2096a1" d="M1 106L28 115 7 110 0 114ZM14 136l6-1 35 11-12 4-16-7-12 1-8-5ZM47 176l9 1 24 4-7 3-11-3Z"/>
+      <path fill="#081e36" d="M0 142l31 14-9 17 10 5 7 9 23 2 17 12 67 19H0Z"/>
+      <path fill="#164864" d="M31 156l-9 17-11-3 4-10-15-18zM23 179l9-1 7 9-12-4-9 6zM37 188l25 1 17 12-19-7-16 7z"/>
+    </g>
+  </defs>
+
+  <path fill="url(#depth)" d="M0 0H520V230H0Z"/>
+  <ellipse cx="83" cy="7" rx="197" ry="155" fill="url(#sun)"/>
+  <ellipse cx="435" cy="4" rx="210" ry="151" fill="url(#sun)" opacity=".83"/>
+  <path fill="url(#shafts)" d="M83 11H99L9 120H-22ZM111 16H116L56 111ZM133 8H150L63 129ZM192 9H200L147 104ZM323 11H335L404 114ZM377 15H389L438 136ZM397 11H401L492 136ZM419 13H446L538 126Z"/>
+  <path fill="url(#shafts)" opacity=".58" d="M40 11H48L18 76ZM128 11H154L-25 164ZM159 14H180L65 144ZM357 7H376L509 163ZM418 13H431L461 112ZM474 8H488L563 104ZM71 12H73L0 83ZM101 14H109L7 152ZM310 14H317L418 131ZM404 9H412L485 145Z"/>
+  <path fill="#93fbfa" opacity=".32" d="M0 22l39-5 13 3 23-4 36 2 26-3 39 5-55-1-31 6-27-2-13 3zM70 29l24-2 15 3-21-1zM390 25l32-7 47 5 51-6v8l-50 1-40-3-21 4zM356 22l18-6 33 3-23 2z"/>
+  <path fill="url(#plankton)" opacity=".37" d="M0 0H520V230H0Z"/>
+
+  <g fill="#51bed2" opacity=".46">
+    <path d="M93 57q12-8 20 0-12 5-20 0l-5 3 1-3-1-4zM115 49q9-5 14 0-8 3-14 0l-4 2v-5zM113 66q10-6 17 0-10 4-17 0l-5 3v-6zM135 57q8-5 13 0-8 3-13 0l-3 2v-4z"/>
+    <path d="M449 52q-10-6-16 0 8 4 16 0l4 4v-8zM420 45q-9-5-16 0 9 4 16 0l4 3v-6zM426 58q-8-5-16 0 9 4 16 0l4 3v-6zM442 40q-7-4-12 0 6 3 12 0l4 3v-6z"/>
+  </g>
+  <path fill="#0c6680" opacity=".5" d="M0 84l35 11 25-2 2 24 6 8 12 4 4 13 12 2 7 28 21 3 21 31 52 13H0ZM520 51l-26 6-4 18-21 16 3 8-2 5-12 5-11 24-19 6-15 28-14 3-9 13-27 21-45 21h202Z"/>
+  <use xlink:href="#reef"/>
+  <use xlink:href="#reef" transform="translate(520 -19) scale(-1.04 1.1)"/>
+  <g fill="url(#kelp)">
+    <use xlink:href="#weed" transform="translate(13 108) scale(.66 .86)"/>
+    <use xlink:href="#weed" transform="translate(72 181) scale(.63 .68)"/>
+    <use xlink:href="#weed" transform="translate(485 137) scale(-1 .97)"/>
+    <use xlink:href="#weed" transform="translate(440 181) scale(-.71 .65)"/>
+  </g>
+  <use xlink:href="#fan" transform="translate(34 145) rotate(-8) scale(.93 1.05)"/>
+  <use xlink:href="#fan" transform="translate(464 181) rotate(-13) scale(-.9 .99)"/>
+  <use xlink:href="#fan" transform="translate(503 100) rotate(-15) scale(.57 .77)"/>
+  <use xlink:href="#sponge" transform="translate(45 181) rotate(13)"/>
+  <use xlink:href="#sponge" transform="translate(484 138) rotate(-3) scale(.83)"/>
+  <g fill="#192847">
+    <use xlink:href="#weed" transform="translate(24 180) rotate(-10) scale(.5 .52)"/>
+    <use xlink:href="#weed" transform="translate(494 169) rotate(25) scale(.65 .77)"/>
+  </g>
+  <g fill="#e69f52">
+    <path d="M79 167l2.4 5 5.3-1.6-3.5 4.7 2.4 4.1-5.3-1.9-3.9 3.2 1.4-5.3-4.1-2.7 5.1-.4Z"/>
+    <path d="M434 181l2 4.5 4.5-.8-3.4 3.4 1 4.1-4-2.4-4.3 2 1.8-4-3-3.4 4.5.8Z"/>
+  </g>
+  <g fill="#ffb17a">
+    <circle cx="439" cy="175" r="1.2"/><circle cx="444" cy="172" r=".8"/>
+    <circle cx="84" cy="163" r="1.3"/><circle cx="88" cy="164" r=".7"/>
+    <circle cx="81" cy="159" r=".6"/><circle cx="437" cy="170" r=".5"/>
+  </g>
+  <g fill="#041d31">
+    <use xlink:href="#weed" transform="translate(11 203) scale(1 1.28)"/>
+    <use xlink:href="#weed" transform="translate(66 214) scale(.89 .78)"/>
+    <use xlink:href="#weed" transform="translate(493 200) scale(-1.25 1.08)"/>
+    <use xlink:href="#weed" transform="translate(97 219) scale(.85 .51)"/>
+    <use xlink:href="#weed" transform="translate(429 215) scale(-1.06 .65)"/>
+  </g>
+  <g opacity=".83">
+    <use xlink:href="#air" transform="translate(68 112) scale(.64)"/>
+    <use xlink:href="#air" transform="translate(78 91)"/>
+    <use xlink:href="#air" transform="translate(72 83) scale(.43)"/>
+    <use xlink:href="#air" transform="translate(29 44) scale(.76)"/>
+    <use xlink:href="#air" transform="translate(23 35) scale(.33)"/>
+    <use xlink:href="#air" transform="translate(454 122) scale(.75)"/>
+    <use xlink:href="#air" transform="translate(444 109) scale(1.28)"/>
+    <use xlink:href="#air" transform="translate(452 96) scale(.54)"/>
+    <use xlink:href="#air" transform="translate(476 52) scale(.4)"/>
+    <use xlink:href="#air" transform="translate(472 43) scale(.74)"/>
+  </g>
+  <use xlink:href="#fish" transform="translate(66 55) rotate(-13) scale(1.26)"/>
+  <use xlink:href="#fish" transform="translate(47 73) rotate(-8) scale(.9)"/>
+  <use xlink:href="#fish" transform="translate(29 56) rotate(-19) scale(.72)"/>
+  <use xlink:href="#fish" transform="translate(445 72) rotate(6) scale(-1.24 1.24)"/>
+  <use xlink:href="#fish" transform="translate(470 88) rotate(-14) scale(-.81 .81)"/>
+  <use xlink:href="#fish" transform="translate(475 67) rotate(8) scale(-.64 .64)"/>
+  <path fill="url(#fade)" d="M0 0H520V230H0Z"/>
+</svg>

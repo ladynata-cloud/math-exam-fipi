@@ -36,6 +36,9 @@
   let s=initial();
   try{
    const r=JSON.parse(localStorage.getItem(key(id)));
+   if(id==='N09'&&r?.matched&&r.final?.trim()!=='1 3'&&!r.moves){
+    r.matched=false;r.previous=true;r.shown=true;r.flags=[];r.teacher=0;
+   }
    if(r&&typeof r==='object'&&Array.isArray(r.flags)&&Number.isInteger(r.n))s=Object.assign(s,r);
   }catch(e){failed=true}
   memory.set(id,s);return s;
@@ -52,24 +55,147 @@
   el.focus({preventScroll:true});
   el.scrollIntoView({block:'nearest'});
  }
- function label(s){return s.matched?(s.level||s.steps||s.shown?'С опорой':s.errors?'Исправлено':'Самостоятельно'):s.shown?'Разобрано':s.notes||s.final||s.level||s.steps?'Начато':'Новая'}
+ function label(s){return s.matched?(s.level||s.steps||s.shown||s.byMethod?'С опорой':s.inSet||s.previous?'Повторно':s.errors?'Исправлено':'Самостоятельно'):s.shown?'Разобрано':s.inSet?'В диагностике':s.previous?'Повтор':s.notes||s.final||s.level||s.steps?'Начато':s.visited?'Просмотрено':'Новая'}
  function choose(pool){
   const fresh=pool.filter(p=>label(read(p.id))==='Новая');
   const work=pool.filter(p=>!read(p.id).matched&&!read(p.id).shown);
   const a=fresh.length?fresh:work.length?work:pool;
   return a[Math.floor(Math.random()*a.length)];
  }
+ // A blind three-problem set has its own draft. Opening a worked example
+ // must not overwrite that draft or count as an independent solution.
+ const groups = {
+  18:[[1,4,6,14,16,27,28,39,40],[2,8,9,11,12,13,25,26,33,34,35,36],[3,5,7,10,15,17,18,19,20,21,22,23,24,29,30,31,32,37,38]],
+  19:[[3,5,6,10,13,14,15,21,22,23,24,25,26,29,30,31],[1,8,11,12,16,17,18,32],[2,4,7,9,19,20,27,28]]
+ };
+ const cache={};
+ const roundKey=()=>key('set.'+course);
+ function recall(){
+  let a=cache[course];
+  try{a=JSON.parse(localStorage.getItem(roundKey()))||a}catch(e){failed=true}
+  if(Array.isArray(a?.items)&&a.items.length===3&&a.items.every(x=>bank.some(p=>p.id===x.id)))return a;
+  return null;
+ }
+ function remember(a){
+  cache[course]=a;
+  try{localStorage.setItem(roundKey(),JSON.stringify(a))}
+  catch(e){failed=true;if(get('#storage'))get('#storage').textContent='Сохраняется только до закрытия страницы.'}
+ }
+ function sortition(old){
+  const used=old?.used||[];
+  const items=groups[course].map(g=>{
+   const pool=bank.filter(p=>g.includes(+p.id.slice(1)));
+   const untouched=pool.filter(p=>!used.includes(p.id)&&label(read(p.id))==='Новая');
+   const unseen=pool.filter(p=>!used.includes(p.id));
+   const different=pool.filter(p=>!old?.items.some(x=>x.id===p.id));
+   const task=choose([untouched,unseen,different,pool].find(x=>x.length));
+   return {id:task.id,plan:'',answer:'',paper:false,earlier:used.includes(task.id)||label(read(task.id))!=='Новая',checked:[],teacher:false};
+  });
+  for(let i=2;i>0;i--){let k=Math.floor(Math.random()*(i+1));[items[k],items[i]]=[items[i],items[k]]}
+  return {items,used:[...new Set([...used,...items.map(x=>x.id)])],done:false};
+ }
+ function round(old=recall(),replace=false){
+  t=null;
+  const a=(!old||replace)?sortition(old):old,done=a.done;
+  const question=x=>bank.find(p=>p.id===x.id);
+  if(!done)for(const x of a.items)if(label(read(x.id))!=='Новая')x.earlier=true;
+  remember(a);
+  get('nav').innerHTML=button('menu','Все задачи')+'<span class="meta">№'+course+' · Три задачи</span>';
+  on('menu',list);
+  function reason(x){return !x.answer.trim()?'Ответ пропущен':check(x.answer,question(x).answer)}
+  const n=a.items.filter(x=>!reason(x)).length;
+  const head=done?'Сверка работы':'Сначала реши все три задачи';
+  const top=done?'<p>Верных ответов <b>'+n+' из 3</b>. '+(a.items.some(x=>x.earlier)?'Есть знакомые условия. ':'')+'Это проверка коротких ответов. Для каждой задачи отдельно сверь доводы.</p>':
+   '<p>Работай на бумаге или здесь. Для каждой задачи запиши первый ход, объясни, почему он работает, и укажи ответ. Подсказки и решения появятся после сдачи.</p><small>Условия из разных разделов. Если задача знакома, это будет видно в итогах. Можно выйти и продолжить в этом браузере.</small>';
+  get('main').innerHTML='<section><h2 tabindex="-1" id="roundtop">'+head+'</h2>'+top+'</section>'+
+   a.items.map((x,i)=>{
+    const q=question(x);
+    const lead='<section><p class="meta">ЗАДАЧА '+(i+1)+' ИЗ 3'+(x.earlier?' · ЗНАКОМАЯ':'')+'</p><p class="prompt">'+escape(q.problem)+'</p>';
+    if(!done)return lead+'<label>Первый ход и обоснование<textarea data-plan="'+i+'" maxlength="6000" rows="3" placeholder="Я заметил… Надо проверить…">'+escape(x.plan)+'</textarea></label>'+
+     '<div class="checks"><label><input type="checkbox" data-paper="'+i+'" '+(x.paper?'checked':'')+'> Решение в тетради</label></div>'+
+     '<label>'+escape(q.ask)+'<input style="display:block;width:100%;margin-top:7px" type="text" data-answer="'+i+'" maxlength="280" autocomplete="off" value="'+escape(x.answer)+'"></label></section>';
+    return lead+'<p>'+escape(q.ask)+'</p><p>Мой ответ · '+escape(x.answer||'пропущен')+'</p>'+
+     '<p class="'+(reason(x)?'hint':'good')+'">'+escape(reason(x)||'Ответ совпал.')+' <b>Эталон поля · '+escape(q.answer)+'</b></p>'+
+     (x.plan?'<p style="white-space:pre-wrap">'+escape(x.plan)+'</p>':'')+
+     '<p class="meta">'+(x.paper?'Есть запись в тетради':x.plan.trim()?'Есть запись в поле':'Обоснование не отмечено')+'</p>'+
+     '<details><summary>Сверить рассуждение · '+q.id+'</summary><p><b>'+escape(q.method)+'</b></p><ol>'+q.proof.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol>'+
+     '<div class="checks">'+q.checks.map((s,k)=>'<label><input type="checkbox" data-rubric="'+i+'-'+k+'" '+(x.checked[k]?'checked':'')+'>'+escape(s)+'</label>').join('')+
+     '<label><input type="checkbox" data-talk="'+i+'" '+(x.teacher?'checked':'')+'> Обсудили доказательство с учителем</label></div></details>'+
+     '<div class="row foot"><button data-review="'+i+'">Разобрать по шагам</button><button data-follow="'+i+'">Родственная задача</button></div></section>';
+   }).join('')+
+   (done?'<section><p id="quality" role="status"></p><p><small>Отметки ставишь ты. При смене набора сохраняется список встречавшихся заданий. Разбор этой тройки будет заменён.</small></p>'+button('newset','Взять три другие задачи')+'<div id="confirmSet"></div></section>':
+    '<section><small>'+(course===18?'Для объединения множеств пиши «или» или ∪. ':'')+'До сдачи можно изменить любую запись.</small><div class="row foot">'+button('finish','Завершить работу',true)+'</div><div id="confirmSet" role="status"></div></section>');
+  function quality(){
+   if(get('#quality'))get('#quality').textContent='Все доводы сверены самостоятельно в '+a.items.filter(x=>(x.paper||x.plan.trim())&&question(x).checks.every((_,i)=>x.checked[i])).length+' из 3. Обсуждены с учителем · '+a.items.filter(x=>x.teacher).length+' из 3.';
+  }
+  quality();
+  function connect(kind,cb){ui.querySelectorAll('[data-'+kind+']').forEach(b=>b.oninput=()=>{
+   const [i,k]=b.dataset[kind].split('-').map(Number);cb(a.items[i],b,k);remember(a);quality();
+   if(!done)get('#confirmSet').textContent='';
+  })}
+  connect('plan',(x,b)=>x.plan=b.value);connect('answer',(x,b)=>x.answer=b.value);
+  connect('paper',(x,b)=>x.paper=b.checked);connect('rubric',(x,b,k)=>x.checked[k]=b.checked);
+  connect('talk',(x,b)=>x.teacher=b.checked);
+  function confirmSet(msg,fn){
+   get('#confirmSet').innerHTML='<p class="foot">'+msg+'</p><div class="row">'+button('yes',done?'Заменить набор':'Сдать и открыть разбор',true)+button('no','Отмена')+'</div>';
+   on('yes',fn);on('no',()=>{get('#confirmSet').textContent='';focus(done?'newset':'finish')});focus('yes');
+  }
+  on('finish',()=>{
+   const skipped=a.items.filter(x=>!x.answer.trim()).length;
+   confirmSet('Пропущено ответов · '+skipped+'. После сдачи изменить ответы нельзя.',()=>{
+    a.done=true;
+    a.items.forEach(x=>{
+     const s=read(x.id);if(label(s)!=='Новая')x.earlier=true;
+     s.inSet=true;
+     try{localStorage.setItem(key(x.id),JSON.stringify(s))}catch(e){failed=true}
+    });
+    remember(a);round(a);
+   });
+  });
+  on('newset',()=>confirmSet('Заменить разобранную тройку и её записи?',()=>round(a,true)));
+  ui.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>pick(question(a.items[b.dataset.review])));
+  ui.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>follow(question(a.items[b.dataset.follow])));
+  dialog.scrollTop=0;focus('roundtop');
+ }
+ // Use the stable task ID. A missing entry must never shift the remaining pairs.
+ const mates={
+  P01:'P39',P02:'P08',P03:'P21',P04:'P28',P05:'P31',P06:'P38',P07:'P37',P08:'P02',
+  P09:'P12',P10:'P24',P11:'P33',P12:'P09',P13:'P34',P14:'P17',P15:'P24',P16:'P40',
+  P17:'P18',P18:'P17',P19:'P20',P20:'P19',P21:'P22',P22:'P21',P23:'P15',P24:'P15',
+  P25:'P26',P26:'P25',P27:'P28',P28:'P27',P29:'P30',P30:'P29',P31:'P32',P32:'P31',
+  P33:'P34',P34:'P33',P35:'P36',P36:'P35',P37:'P38',P38:'P37',P39:'P40',P40:'P39',
+  N01:'N32',N02:'N04',N03:'N20',N04:'N19',N05:'N21',N06:'N25',N07:'N09',N08:'N24',
+  N09:'N28',N10:'N05',N11:'N24',N12:'N17',N13:'N21',N14:'N23',N15:'N25',N16:'N24',
+  N17:'N18',N18:'N17',N19:'N04',N20:'N03',N21:'N13',N22:'N21',N23:'N14',N24:'N16',
+  N25:'N15',N26:'N25',N27:'N28',N28:'N27',N29:'N30',N30:'N29',N31:'N25',N32:'N01'
+ };
+ function follow(task){
+  const same=bank.filter(p=>p!==task&&p.id===mates[task.id]);
+  const more=bank.filter(p=>p!==task&&task.from.some(id=>p.from.includes(id)));
+  const present=recall()?.items.map(x=>x.id)||[];
+  const outside=pool=>pool.filter(p=>!present.includes(p.id));
+  const fresh=pool=>outside(pool).filter(p=>label(read(p.id))==='Новая');
+  pick(choose([fresh(same),fresh(more),outside(same),outside(more),same,more,bank.filter(p=>p!==task)].find(p=>p.length)));
+ }
+
  function list(){
   t=null;
   const picked=bank.filter(p=>source&&p.from.includes(source));
+  const prev=recall();
   get('nav').innerHTML='';
-  get('main').innerHTML='<section><h2 tabindex="-1" id="top">Какой ход попробовать?</h2><p>Выбери задачу по номеру. Запиши наблюдение и реши на бумаге. Если застрянешь, открой один вопрос. К разбору можно вернуться позже.</p><div class="row">'+button('mix','Дай случайную задачу',true)+(picked.length?button('near','По следам предыдущей задачи'):'')+'</div><div class="grid">'+bank.map(p=>'<button data-pick="'+p.id+'">'+p.id+'<small>'+label(read(p.id))+'</small></button>').join('')+'</div><small>Подписи относятся к ответу. Полноту решения проверь отдельно.</small></section><section><details id="catalog"><summary>Подобрать задачу по методу</summary><p>Здесь видны идеи решений. Для самостоятельной пробы выбери номер выше.</p><div class="methods">'+bank.map(p=>'<button data-pick="'+p.id+'">'+p.id+' · '+escape(p.method)+'</button>').join('')+'</div></details></section>';
-  ui.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(bank.find(p=>p.id===b.dataset.pick)));
+  get('main').innerHTML='<section><h2 tabindex="-1" id="top">Какой ход попробовать?</h2><p>Выбери задачу по номеру. Запиши наблюдение и реши на бумаге. Если застрянешь, открой один вопрос. К разбору можно вернуться позже.</p><div class="row">'+button('diagnose',prev?(prev.done?'Итоги трёх задач':'Продолжить три задачи'):'Три задачи без подсказок',true)+button('mix','Случайная задача')+(picked.length?button('near','По следам предыдущей задачи'):'')+'</div><div class="grid">'+bank.map(p=>'<button data-pick="'+p.id+'">'+p.id+'<small>'+label(read(p.id))+'</small></button>').join('')+'</div><small>Подписи относятся к ответу. Полноту решения проверь отдельно.</small></section><section><details id="catalog"><summary>Подобрать задачу по методу</summary><p>Здесь видны идеи решений. Для самостоятельной пробы выбери номер выше.</p><div class="methods">'+bank.map(p=>'<button data-pick="'+p.id+'">'+p.id+' · '+escape(p.method)+'</button>').join('')+'</div></details></section>';
+  ui.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+   const task=bank.find(p=>p.id===b.dataset.pick);
+   if(b.closest('#catalog')&&!read(task.id).matched)read(task.id).byMethod=true;
+   pick(task);save();
+  });
+  on('diagnose',()=>round());
   on('mix',()=>pick(choose(bank)));on('near',()=>pick(choose(picked)));
   dialog.scrollTop=0;focus('top');
  }
  function pick(task){
   t=task;state=read(t.id);
+  if(!state.visited){state.visited=true;save()}
   if(state.n<0||state.n>t.steps.length)state.n=0;
   render('task');dialog.scrollTop=0;
  }
@@ -77,11 +203,19 @@
   const id=isStep?'part':'result';
   return '<form id="'+id+'Form"><p><label for="'+id+'">'+escape(question)+'</label></p><div class="row"><input type="text" id="'+id+'" value="'+escape(field)+'" autocomplete="off" maxlength="280" spellcheck="false"><button class="main" type="submit">'+(isStep?'Проверить шаг':'Проверить ответ')+'</button></div><div role="status"></div></form>';
  }
- function check(v,expected){
+ function check(v,expected,step=false){
   const a=v.trim().toLowerCase(),b=String(expected).toLowerCase();
   if(!a)return 'Запиши ответ в поле.';
   if(b==='да'||b==='нет')return /^(да|нет)$/.test(a)?a===b?'':'Проверь вывод.':'Введи «да» или «нет».';
-  if(course===18)return root.formatFeedback(a,b);
+  if(course===18){
+   if(!step&&/[xytbkх]/i.test(a.replace(/infinity|inf|бесконечность|sqrt/gi,'')))return 'Нужны значения параметра a. Можно записать ответ без буквы.';
+   return root.formatFeedback(a,b);
+  }
+  if(b==='1 3'){
+   const moves=a.split(/(?:\s*[,;]\s*|\s+и\s+|\s+)/);
+   if(!moves.every(x=>/^[134]$/.test(x)))return 'Укажи разрешённые ходы по отдельности, через пробел.';
+   return moves.sort().join(' ')===b?'':'Проверь, какую позицию каждый ход оставляет сопернику.';
+  }
   const m=a.replace(/−/g,'-').match(/^([+-]?\d+)(?:[.,]0+)?$/);
   if(!m)return 'Здесь нужно целое число.';
   return BigInt(m[1])===BigInt(b)?'':'Число не совпало.';
@@ -100,13 +234,13 @@
    const row=step?t.steps[state.n]:null;
    state[step?'step':'final']=input.value;
    const expected=step?row[1]:t.answer;
-   const error=check(input.value,expected);
+   const error=check(input.value,expected,step);
    if(error){
-    if(!step){state.matched=false;get('#confirmed')?.remove();if(input.value.trim())state.errors++}
+    if(!step){state.matched=false;get('#confirmed')?.remove();if(input.value.trim()&&!(course===18&&root.parameterFormatError(input.value,expected)))state.errors++}
     msg.textContent=error+(input.value.trim()?(step?' '+row[2]:state.level||state.steps?' Сверь последний переход с условием.':' Можно открыть один вопрос к первому ходу.'):'');
     save();return;
    }
-   if(step){state.n++;state.step=''}else state.matched=true;
+   if(step){state.n++;state.step=''}else{state.matched=true;if(t.id==='N09')state.moves=true}
    save();render(step?'last':'confirmed');
   };
  }
@@ -262,8 +396,8 @@
 
  function render(anchor){
   const s=state;
-  get('nav').innerHTML=button('menu','Все задачи')+button('next','Другая задача')+'<span class="meta">'+t.id+' · '+bank.length+' задач</span>';
-  on('menu',list);on('next',()=>pick(choose(bank.filter(x=>x.id!==t.id))));
+  get('nav').innerHTML=button('menu','Все задачи')+button('next','Другая задача')+(recall()?.done?button('returnSet','Итоги тройки'):'')+'<span class="meta">'+t.id+' · '+bank.length+' задач</span>';
+  on('menu',list);on('returnSet',()=>round());on('next',()=>pick(choose(bank.filter(x=>x.id!==t.id))));
   const progress=s.steps?'<section><h3 tabindex="-1" id="guided">По шагам · '+s.n+' из '+t.steps.length+'</h3>'+
    t.steps.slice(0,s.n).map((row,i)=>'<div class="good" '+(i===s.n-1?'id="last" tabindex="-1"':'')+'><b>'+escape(row[0])+' '+escape(row[1])+'</b><br>'+escape(row[3])+'</div>').join('')+
    (s.n<t.steps.length?answerBox(true,t.steps[s.n][0],s.step):'<p>Теперь собери доводы и запиши итог ниже.</p>')+'</section>':'';
@@ -280,7 +414,7 @@
      '<details id="other"><summary>Сравнить способы и проверить идею</summary><p>'+escape(t.other)+'</p></details></section>'+
      '<section class="checks"><h3>Проверяю своё доказательство</h3>'+t.checks.map((x,i)=>'<label><input type="checkbox" data-flag="'+i+'" '+(s.flags[i]?'checked':'')+'>'+escape(x)+'</label>').join('')+
      '<label><input type="checkbox" id="teacher" '+(s.teacher?'checked':'')+'> Преподаватель прочитал решение <span id="discussed"></span></label><small>Это твоя отметка после разбора на уроке.</small>'+
-     '<div class="row foot">'+button('more','Попробовать новую задачу',true)+button('again','Решить заново')+'</div><div id="askAgain" role="status"></div></section>':
+     '<div class="row foot">'+button('similar','Родственная задача')+button('more','Попробовать новую задачу',true)+button('again','Решить заново')+'</div><div id="askAgain" role="status"></div></section>':
      '<div class="row">'+button('show','Показать разбор')+'<small>Попытка будет отмечена «С опорой».</small></div>');
   const date=()=>{if(get('#discussed'))get('#discussed').textContent=s.teacher?new Date(s.teacher).toLocaleDateString('ru-RU'):''};
   date();
@@ -298,14 +432,15 @@
   on('again',()=>{
    get('#askAgain').innerHTML='Стереть черновик этой задачи и скрыть разбор? <div class="row">'+button('reset','Начать заново')+button('cancel','Оставить')+'</div>';
    on('cancel',()=>{get('#askAgain').textContent='';focus('again')});
-   on('reset',()=>{state=initial();memory.set(t.id,state);save();pick(t)});
+   on('reset',()=>{state={...initial(),previous:true};memory.set(t.id,state);save();pick(t)});
   });
+  on('similar',()=>follow(t));
   on('more',()=>get('#next').click());
   ui.querySelectorAll('[data-flag]').forEach(b=>b.onchange=()=>{s.flags[Number(b.dataset.flag)]=b.checked;save()});
   if(get('#experiment'))diagram(get('#experiment'),t);
   wire(false);wire(true);focus(anchor);
  }
- function open(number,related='',id=''){
+ function open(number,related='',id='',mode=''){
   course=number;source=related;bank=root['MathTransfer'+course];
   if(!bank?.length)return;
   trigger=document.activeElement;
@@ -321,12 +456,22 @@
   on('close',()=>dialog.close());
   if(!dialog.open)dialog.showModal();
   const selected=bank.find(p=>p.id===id);
-  if(selected)pick(selected);else list();
+  const candidates=related?bank.filter(p=>p.from.includes(related)):[];
+  if(mode==='near'&&candidates.length){
+   const preferred=course===19&&({D6:'N32',B7:'N24',F4:'N19',E7:'N20',E5:'N28',G8:'N22',A7:'N29'})[related];
+   pick(candidates.find(p=>p.id===preferred&&label(read(p.id))==='Новая')||choose(candidates));
+  }
+  else if(mode==='diagnose')round();
+  else if(selected)pick(selected);else list();
   get('#storage').textContent=failed?'Черновик доступен только до закрытия страницы.':'Черновики хранятся в этом браузере.';
  }
  root.MathTransfer={open};
  document.addEventListener('DOMContentLoaded',()=>{
   const id=new URLSearchParams(location.search).get('practice');
-  if(id&&/^[PN](0[1-9]|1[0-6])$/.test(id))open(id[0]==='P'?18:19,'',id);
+  if((id==='mix18'||id==='mix19')&&root['MathTransfer'+id.slice(3)]?.length)open(Number(id.slice(3)),'','','diagnose');
+  else if(id&&/^[PN]\d{2}$/.test(id)){
+   const n=id[0]==='P'?18:19;
+   if(root['MathTransfer'+n]?.some(x=>x.id===id))open(n,'',id);
+  }
  });
 })(globalThis);

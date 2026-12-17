@@ -54,7 +54,9 @@ body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
   .modes button{font-size:15px}
   #book-query{font-size:16px}
 }
-</style></head><body><main><nav class="reader-nav" aria-label="Навигация"><a href="/books/#oge">Книги MathExam</a><a href="/oge/">Наглядный курс ОГЭ</a></nav>
+.reader-nav a.reader-full-course{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:7px 12px;border-radius:9px;color:white;background:#175940;line-height:1.35;font-weight:650;text-decoration:none;text-align:center}
+.reader-nav a.reader-full-course:hover{text-decoration:underline}
+</style></head><body><main><nav class="reader-nav" aria-label="Навигация"><a href="/books/#oge">Книги MathExam</a><a class="reader-full-course" href="/oge/#all-topics">Весь курс ОГЭ — 25 заданий</a></nav>
 <header class="welcome"><div><p class="eyebrow">MathExam · ОГЭ</p><h1>Курс молодого ОГЭшника</h1><a class="go" href="/books/oge-practice/" id="practice-home">Открыть практику по книге →</a></div><img class="cover" src="/books/oge-cover.webp" width="480" height="679" alt="Обложка книги «Курс молодого ОГЭшника»"></header>
 <div class="edition-guide"><details id="book-edition-key"><summary>Страницы в разных изданиях</summary>
 <p>В карточках ниже указаны страницы издания на 75 страниц. В PDF MathExam на 79 страницах отличаются четыре строки.</p>
@@ -235,6 +237,32 @@ body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
   }
   var params=new URLSearchParams(location.search);
   var mode='page';
+  // Keep just the latest selected word in this tab. Neither the address nor
+  // the exercise record contains the text. A shared link falls back to p.
+  var searchKey='mathexam.oge.book.find',saved=null;
+  function restoreSearch(){
+    var id=params.get('fromFind')||history.state?.bookFind;
+    if(!/^[a-f0-9]{16}$/.test(id))return false;
+    try{
+      var row=JSON.parse(sessionStorage.getItem(searchKey));
+      if(row?.id!==id||row.edition!==edition.value||typeof row.word!=='string')return false;
+      saved=row;input.value=row.word;selectMode(row.mode==='task'?'task':'page');
+      return true;
+    }catch(_){return false;}
+  }
+  document.getElementById('topics').addEventListener('click',function(e){
+    var link=e.target.closest('a.short'),word=input.value.trim();
+    if(!link||!word||/^(?:стр\.?|№)?\s*\d{1,2}$/i.test(word)||location.protocol==='file:')return;
+    try{
+      var id=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('');
+      saved={id,word,mode,edition:edition.value};
+      sessionStorage.setItem(searchKey,JSON.stringify(saved));
+      history.replaceState({bookFind:id},'',location.href);
+      var url=new URL(link.href);
+      url.searchParams.set('fromFind',id);
+      link.href=url.href;
+    }catch(_){ /* The normal page link still works without storage. */ }
+  });
   var byPage=document.getElementById('by-page'),byTask=document.getElementById('by-task');
   function selectMode(next){
     mode=next;
@@ -278,21 +306,24 @@ body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
         start.textContent=p===31?'Стр. 31 · Корни на прямой →':'Стр. '+p+' · Расстояние на прямой →';
         card.querySelector('h3').textContent=p===31?'Корни и числа на прямой · №7':'Числа на прямой и модуль · №7';
       }
-      start.href=home+'&t='+k+'&p='+p;
+      start.href=home+(task?'&fromTask='+task:'')+'&t='+k+'&p='+p;
     });
     var emptyLink=document.getElementById('neighbour');
     empty.firstChild.textContent=page&&page<=Number(edition.value)?'Здесь нет отдельной ссылки. ':
       task!==null?'В ОГЭ задания с 1 по 25. ':'Проверь страницу или название темы. ';
     emptyLink.href=home+(page&&page<=Number(edition.value)?'&open=1&p='+page:'');
     emptyLink.textContent=page&&page<=Number(edition.value)?'Практика к стр. '+page:'Все упражнения';
-    // Only persist valid numbers. Free text stays in the field.
+    // Consume one-shot launch parameters before another search or a reload.
     var loc=new URL(location.href);
+    loc.searchParams.delete('open');loc.searchParams.delete('fromFind');
     loc.searchParams.delete('p');loc.searchParams.delete('task');
     loc.searchParams.set('edition',edition.value);
     if(page&&page<=Number(edition.value))loc.searchParams.set('p',page);
     if(task&&task<=25)loc.searchParams.set('task',task);
-    if(loc.href!==location.href&&location.protocol!=='file:'){
-      try{history.replaceState(history.state,'',loc);}catch(_){}
+    if(saved&&(saved.word!==input.value.trim()||saved.mode!==mode||saved.edition!==edition.value))saved=null;
+    var findId=saved?.id;
+    if((loc.href!==location.href||history.state?.bookFind!==findId)&&location.protocol!=='file:'){
+      try{history.replaceState(findId?{bookFind:findId}:null,'',loc);}catch(_){}
     }
     sections.forEach(function(section){section.hidden=!Array.from(section.querySelectorAll('.routes article')).some(function(card){return !card.hidden;});});
     status.textContent='Найдено: '+visible+' из '+cards.length;empty.hidden=visible!==0;
@@ -315,12 +346,20 @@ body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
   document.getElementById('book-clear').onclick=function(){input.value='';selectMode('page');filter();input.focus();};
   if(params.get('edition')==='79')edition.value='79';
   var p=params.get('p'),task=params.get('task');
-  if(/^[1-9]\d?$/.test(p)&&Number(p)<=Number(edition.value))input.value=p;
-  else if(/^[1-9]\d?$/.test(task)&&Number(task)<=25){selectMode('task');input.value=task;}
+  if(!restoreSearch()){
+    if(/^[1-9]\d?$/.test(p)&&Number(p)<=Number(edition.value))input.value=p;
+    else if(/^[1-9]\d?$/.test(task)&&Number(task)<=25){selectMode('task');input.value=task;}
+  }
   edition.addEventListener('change',updateEdition);
   var picker=document.getElementById('book-edition-picker');
   controls.prepend(picker);
   picker.hidden=false;key.hidden=true;
   controls.hidden=false;updateEdition();
+  if(params.get('open')==='1'&&!saved&&input.value){
+    var found=cards.filter(function(c){return !c.hidden;});
+    var practice=found.length===1&&found[0].querySelector('a.short');
+    // Never automatically follow an external link (e.g. ФИПИ on page 6).
+    if(practice)location.replace(practice.href);
+  }
 })();
 </script></main></body></html>

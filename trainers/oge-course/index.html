@@ -60,15 +60,8 @@
 <script defer src="/oge/learning-map-view.js?v=20261117"></script>
 <link rel="stylesheet" href="/oge/course-guide.css?v=20261109">
 <script defer src="/oge/course-guide.js?v=20261109"></script>
-<style>
-    .oge-reader-page { color:#143c3b; background:#e9f4f1; padding:12px; border-radius:14px; margin:14px 0 0; max-width:32rem }
-    .oge-reader-page label { display:block; font-size:16px; font-weight:700; line-height:1.35 }
-    .oge-reader-page div { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px }
-    .oge-reader-page input, .oge-reader-page button { box-sizing:border-box; font:inherit; font-size:17px; min-height:46px; border-radius:10px; padding:7px 10px; line-height:1.2; margin:0 }
-    .oge-reader-page input[type="number"] { flex:1 1 4rem; width:4rem; min-width:0; border:1px solid #61827f; background:white; color:#122f34 }
-    .oge-reader-page button { flex:2 1 7rem; color:white; background:#10594d; border:1px solid #10594d; font-weight:700; cursor:pointer }
-    .oge-reader-page :focus-visible { outline:3px solid #ad580b; outline-offset:2px }
-</style>
+  <link rel="stylesheet" href="/assets/oge-reader-page.css">
+  <script defer src="/assets/oge-reader-page.js"></script>
 </head><body><header class="site-header">
 <div class="container">
 <a class="logo" href="/">
@@ -87,14 +80,18 @@
   <summary><strong>Из книги ОГЭ</strong> · ввести страницу или повторить тему</summary>
   <div class="oge-skill-course-entry-inner">
     <form class="oge-reader-page" method="get" action="/books/oge-practice/">
-            <label for="oge-reader-p">Страница в Литрес · от 1 до 75</label>
-            <div>
-              <input type="hidden" name="edition" value="75">
-              <input type="hidden" name="open" value="1">
-              <input type="number" id="oge-reader-p" name="p" min="1" max="75" step="1" inputmode="numeric" placeholder="№" required>
-              <button type="submit">К задачам</button>
-            </div>
-          </form>
+      <label for="oge-reader-edition">Литрес или PDF?</label>
+      <select name="edition" id="oge-reader-edition">
+        <option value="75">Литрес · 75 страниц</option>
+        <option value="79">PDF · 79 страниц</option>
+      </select>
+      <label for="oge-reader-p">Страница книги</label>
+      <div>
+        <input type="hidden" name="open" value="1">
+        <input type="number" id="oge-reader-p" name="p" min="1" max="79" step="1" inputmode="numeric" placeholder="№" required>
+        <button type="submit">К задачам</button>
+      </div>
+    </form>
     <p>Реши три задачи. Вернись в этот браузер через два дня, затем через неделю.</p>
     <p><a href="/books/oge-practice/">Мои повторения и поиск по теме</a></p>
     <p><a href="/books/oge-practice/?edition=79">Практика по PDF MathExam · 79 страниц</a></p>

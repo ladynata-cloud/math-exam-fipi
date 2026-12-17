@@ -12,7 +12,6 @@ body{margin:0 auto;padding:16px 14px 40px;max-width:760px;background:#f4f7f6;col
 body.pro{--main:#254e98;--soft:#ecf2ff}
 header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 header{margin-bottom:14px;font-size:16px}
-strong.logo{letter-spacing:-.04em;font-size:22px;color:var(--main)}
 a{color:var(--main);text-underline-offset:4px;text-decoration-thickness:1px}
 h1,h2,p{margin:0 0 .65em}
 h1{font-size:clamp(23px,4vw,31px);line-height:1.16;letter-spacing:-.03em}
@@ -48,7 +47,8 @@ svg{display:block;max-width:100%;height:auto;margin:10px auto}
 #back,.jump{text-decoration:none;display:inline-flex;align-items:center}
 #back{font-weight:650;min-height:40px}
 footer{padding:14px 0;border-top:1px solid var(--line);margin-top:14px}
-aside{margin-top:12px}
+aside{margin-top:12px;background:var(--soft);padding:14px;border-radius:14px;scroll-margin:12px}
+#bookmark,#course-catalog-link{font-weight:700;min-height:42px;display:inline-flex;align-items:center}
 #list{margin-top:16px}
 #list a{display:block;padding:9px 5px}
 [hidden]{display:none!important}
@@ -120,7 +120,7 @@ body.lake #tabs{max-width:760px}
 </style>
 </head>
 <body>
-<header><strong class="logo">MathExam</strong><a id="back" href="base.html">К главе</a></header>
+<header><a id="bookmark">Моя книга</a><a id="back" href="base.html">К главе</a><a id="course-catalog-link" target="_blank" rel="noopener noreferrer" title="Откроется в новой вкладке" hidden></a></header>
 <main id="main">
 <noscript>Для проверки ответа включите JavaScript. Можно также решить задачи на бумаге по своей книге.</noscript>
 <p class="hint" id="keep" hidden>Ваша попытка осталась в прежней вкладке. Для продолжения вернитесь в неё.</p>
@@ -134,8 +134,14 @@ body.lake #tabs{max-width:760px}
 <p id="independent"></p>
 <nav id="tabs" aria-label="Выбрать попытку"></nav>
 <section id="panel" class="card" aria-labelledby="name"></section>
-<div class="row"><a class="jump" id="book" href="base.html">В книгу</a><a class="jump" id="return" href="base.html">К попытке</a></div>
-<aside id="edition"></aside>
+<aside id="edition" aria-label="Вернуться к книге">
+  <p id="page-note"></p>
+  <div class="row">
+    <a class="jump primary" id="reader" target="_blank" rel="noopener noreferrer">Мой PDF</a>
+    <a class="jump" id="book" target="_blank" rel="noopener noreferrer" href="base.html">Глава на сайте</a>
+    <a class="jump" id="return" href="base.html">К попытке</a>
+  </div>
+</aside>
 <details id="list"><summary>Другие темы</summary><div id="contents"></div></details>
 </main>
 <footer><span id="storage"></span><span>Курс молодого ЕГЭшника</span></footer>
@@ -3287,10 +3293,14 @@ render();
 
 function route(){
   const raw=location.hash.slice(1);
-  key=Object.hasOwn(bank,raw)?raw:'b8';
+  key=Object.hasOwn(bank,raw)?raw:Object.keys(bank)[0];
   unit=bank[key];s=read(key);n=key.slice(1);
   doc=key[0]==='b'?'base':'profile';
   document.body.classList.toggle('pro',doc==='profile');
+  const catalog = id('course-catalog-link');
+  catalog.href = doc==='profile' ? '/ege-profil/#course-catalog' : '/ege-baza/#map';
+  catalog.textContent = doc==='profile' ? 'Каталог курса · №1–19' : 'Каталог курса · №1–21';
+  catalog.hidden = offline;
   const param=new URLSearchParams(location.search).get('from');
   origin=param==='a'||param==='b'?param:null;
   const href=doc+'.html#'+(origin?'practice-'+origin+'-'+n:'n'+n);
@@ -3299,13 +3309,30 @@ function route(){
   id('back').href=keep?doc+'.html#n'+n:href;id('return').href=id('back').href;
   id('keep').hidden=!keep;
   id('back').textContent='← '+label;id('return').textContent=label;
-  id('book').href=(offline?unit.local:unit.pdf)+'#page='+unit.page;
-  id('book').textContent='Книга · с. '+unit.page;
+  const page = unit.extra;
+  const reader = id('reader');
+  const total = doc==='base' ? 258 : 293;
+  // Keep the task hash intact. A separate tab must not replace the current draft.
+  id('bookmark').textContent = 'Моя книга · с. '+page+' ↗';
+  id('page-note').textContent = 'В расширенной книге «'+level(key)+'» ('+total+' с.) вернитесь на с. '+page+'. '+
+    (offline ? 'Если PDF открылся с начала, введите номер страницы.' : 'В читалке или на бумаге откройте эту страницу вручную.');
+  const destination = offline ? unit.local+'#page='+page : 'my-book.html#'+key[0]+page;
+  reader.href = destination;
+  reader.textContent = 'Мой PDF · с. '+page+' ↗';
+  const bookmark = id('bookmark');
+  bookmark.href = destination;
+  bookmark.target = '_blank';
+  bookmark.rel = 'noopener noreferrer';
+  id('book').href = offline ? destination : unit.pdf+'#page='+unit.page;
+  id('book').textContent = offline ? reader.textContent : 'Краткая книга · с. '+unit.page+' ↗';
   if(offline){
-    id('book').href=unit.local+'#page='+unit.extra;
-    id('book').textContent='В практикум · с. '+unit.extra;
+    id('back').href=id('return').href=unit.local+'#page='+unit.page;
+    for(const link of [id('back'), id('return')]){
+      link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent='Глава №'+n+' · с. '+unit.page+' ↗';
+    }
+    id('book').hidden=true;
   }
-  id('edition').textContent=offline?'В полном комплекте откроется расширенная книга. Если просмотрщик открыл начало, перейдите на с. '+unit.extra+'.':'Ссылка ведёт в книгу на сайте. В расширенной редакции откройте с. '+unit.extra+' в своей вкладке с PDF.';
   id('level').textContent=level(key)+' · №'+n+' / '+(unit.written?'Проверка решения':'Самостоятельная работа');
   id('topic').textContent=unit.name;
   document.title=level(key)+' №'+n+' · '+unit.name+' · MathExam';
@@ -3497,7 +3524,7 @@ function draw(){
 }
 for(const [k,d] of Object.entries(bank)){
   const a=e('a',level(k)+' №'+k.slice(1)+' · '+d.name);
-  a.href='second-try.html#'+k;
+  a.href=offline?'#'+k:'second-try.html#'+k;
   a.addEventListener('click',()=>{id('list').open=false;window.scrollTo(0,0);});
   id('contents').append(a);
 }

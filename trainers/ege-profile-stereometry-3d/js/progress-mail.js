@@ -31,31 +31,28 @@
     var byTopic = {};
     var attempted = 0;
     var solved = 0;
-    var revealed = 0;
+    var helped = 0;
     var wrong = 0;
 
     topics.forEach(function (t) {
-      byTopic[t] = { total: 0, ok: 0, fail: 0, revealed: 0 };
+      byTopic[t] = { total: 0, ok: 0, fail: 0 };
     });
 
     problems.forEach(function (p) {
       var topic = topicOf(p);
-      if (!byTopic[topic]) byTopic[topic] = { total: 0, ok: 0, fail: 0, revealed: 0 };
+      if (!byTopic[topic]) byTopic[topic] = { total: 0, ok: 0, fail: 0 };
       byTopic[topic].total += 1;
 
       var item = status[p.id];
       if (!item) return;
-      attempted += 1;
+      if (item.attempts > 0 || item.st === "ok") attempted += 1;
+      if (Number.isSafeInteger(item.wrong) && item.wrong > 0) wrong += item.wrong;
+      if (item.usedHelp) helped += 1;
       if (item.st === "ok") {
         solved += 1;
         byTopic[topic].ok += 1;
       } else if (item.st === "fail") {
-        wrong += 1;
         byTopic[topic].fail += 1;
-      }
-      if (item.revealed) {
-        revealed += 1;
-        byTopic[topic].revealed += 1;
       }
     });
 
@@ -70,8 +67,8 @@
       "Всего задач: " + problems.length,
       "Решено верно: " + solved,
       "Пробовали решить: " + attempted,
-      "Ошибок/неверных попыток: " + wrong,
-      "Открывали решение/подсказки: " + revealed,
+      "Неверных попыток: " + wrong,
+      "Задач с отмеченной помощью (с начала учёта): " + helped,
       "",
       "По темам:"
     ];
@@ -79,7 +76,7 @@
     Object.keys(byTopic).forEach(function (topic) {
       var s = byTopic[topic];
       if (!s.total) return;
-      lines.push("- " + topic + ": " + s.ok + " из " + s.total + " верно, " + s.fail + " с ошибкой");
+      lines.push("- " + topic + ": " + s.ok + " из " + s.total + " верно, " + s.fail + " к повторению");
     });
 
     lines.push("");
@@ -104,9 +101,9 @@
     card.innerHTML =
       '<div class="progress-mail-text">' +
       '<div class="progress-mail-title">Отчёт учителю</div>' +
-      '<div>Прогресс сохранён в этом браузере. Письмо будет адресовано учителю автоматически.</div>' +
+      '<div>Откроется черновик письма. Проверьте его перед отправкой.</div>' +
       '</div>' +
-      '<button class="btn mail" id="sendProgressMail" type="button">Отправить прогресс</button>';
+      '<button class="btn mail" id="sendProgressMail" type="button">Составить письмо</button>';
 
     var hubTarget = document.getElementById("hubTotal");
     var trainerTarget = document.querySelector(".subtitle");

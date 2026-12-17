@@ -913,6 +913,8 @@
       bar.append(button('Ещё №'+number,()=>extra('extra',number),'other-topic'));
       if (number >= 13) bar.append(button('В тетрадь №'+number,()=>extra('paper30',number),'other-topic'));
     }
+    const catalogue = document.querySelector('main nav .reader-map');
+    if (catalogue && window.self === window.top) bar.append(catalogue.cloneNode(true));
     wrap.append(bar,title);
     if (step===2 && s.early) wrap.append(el('small','Досрочная тренировка. В назначенный день вы снова получите эту задачу.'));
     if (step===2 && s.prior) wrap.append(el('small','Вы уже открывали это условие досрочно. Восстановите решение по памяти.'));
@@ -945,7 +947,7 @@
     const book=chapter.querySelector('a[data-book]').cloneNode(true);
     const lesson=chapter.querySelector('a.study').cloneNode(true);
     lesson.textContent='Урок №' + number;
-    const course = chapter.querySelector('a.study ~ a[href^="/ege-"]');
+    const course = chapter.querySelector('a.study ~ a[href^="/ege-"]:not(.book-extra-step)');
     if (course && !lesson.getAttribute('href').startsWith('/')) {
       const link = course.cloneNode(true);
       link.textContent = 'Продолжить в полном курсе';
@@ -958,7 +960,14 @@
       start.addEventListener('click',()=>guidedLink.dispatchEvent(new Event('click')));
       nav.append(start);
     }
-    nav.append(book,lesson);
+    // Both variants of a number share one leaf in the extended 2027 practice book.
+    const leaf = (pro ? 124 : 107) + number;
+    const own = el('a','Мой PDF · с. ' + leaf + ' ↗');
+    own.href='my-book.html#' + (pro ? 'p' : 'b') + leaf;
+    own.target='_blank';own.rel='noopener noreferrer';
+    nav.append(own,book,lesson);
+    const extraStep=chapter.querySelector('a.book-extra-step');
+    if (extraStep) nav.append(extraStep.cloneNode(true));
     const lab = chapter.querySelector('a.lab-link');
     if (lab) nav.append(lab.cloneNode(true));
     const extraTask = chapter.querySelector('a.second-try');
@@ -1021,6 +1030,10 @@
       const n=number%chapters.length+1;
       parent.append(button('Другой вариант №'+number+' · '+letter(1-bank),()=>switchTo(1-bank,number)));
       parent.append(button('Перейти к №'+n,()=>open(n),'go'));
+      const mixed=el('a','Три задачи из разных тем');
+      mixed.href=(location.protocol==='file:'?'https://mathexam.space':'')+'/books/ege/repeat/?level='+(pro?'profile':'base');
+      mixed.target='_blank';mixed.rel='noopener noreferrer';
+      parent.append(mixed);
       parent.append(button('Сначала в этой теме',()=>{
         const consent=el('div','','tip-box');
         consent.append(el('p','Стереть попытки в №'+number+' варианта '+letter(bank)+'? Остальные темы и другой вариант сохранятся.'),
