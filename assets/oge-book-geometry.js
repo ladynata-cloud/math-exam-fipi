@@ -132,7 +132,7 @@
   const topic=topics[number];
   if (!topic) return;
   const actions={16:'Найти вписанный угол',24:'Доказать, что AB = CB',25:'Две окружности · найти AB'};
-  panel.innerHTML=`<summary><b>ОГЭ №${number} · книга, с. ${topic.page}</b><span>${actions[number]}</span></summary><div class="bk-grid"></div>`;
+  panel.innerHTML=`<summary><b></b><span>${actions[number]}</span></summary><div class="bk-grid"></div>`;
   const body=panel.querySelector('.bk-grid');
   const find=selector=>panel.querySelector(selector);
   const steps=topic.steps;
@@ -149,9 +149,9 @@
   const links=document.createElement('nav');
   links.setAttribute('aria-label','Продолжить подготовку к ОГЭ');
   links.className='bk-links';
-  links.innerHTML=`<a href="/books/oge-practice/?edition=75&t=${topic.key}&p=${topic.page}">Три задачи по теме</a>
-    <a href="/trainers/${topic.full}.html">Задание ОГЭ №${number}</a>
-    <a href="/books/oge-links.html?edition=75&p=${topic.page}#find-topic">К странице ${topic.page}</a>`;
+  links.innerHTML=`<a>Три задачи по теме</a>
+    <a>Задание ОГЭ №${number}</a>
+    <a></a>`;
   panel.append(links);
   const show=(msg,state)=>{
     feedback.dataset.state=state;
@@ -217,8 +217,36 @@
   const path = document.createElement('nav');
   path.className = 'bk-course';
   path.setAttribute('aria-label','Указатель книги и курс ОГЭ');
-  path.innerHTML = `<a href="/oge/#all-topics">Весь курс ОГЭ — 25 заданий</a>
-    <a href="/books/oge-links.html?edition=75&p=${topic.page}#find-topic">К странице ${topic.page} книги</a>`;
+  // A QR carries the same address in both editions. Let the reader change
+  // numbering without reloading the picture, answer or current proof step.
+  path.innerHTML = `<a>Весь курс ОГЭ — 25 заданий</a>
+    <span class="bk-return">
+      <select aria-label="Издание книги">
+        <option value="75">Литрес</option><option value="79">PDF</option>
+      </select>
+      <a></a>
+    </span>`;
+  const edition=path.querySelector('select');
+  if(new URLSearchParams(location.search).get('edition')==='79') edition.value='79';
+  function setEdition(){
+    const pdf=edition.value==='79';
+    const p=topic.page+(pdf && number!=='16'?1:0);
+    const context=pdf?'?edition=79':'';
+    const index=`/books/oge-links.html?edition=${edition.value}&p=${p}#find-topic`;
+    find('summary b').textContent=`ОГЭ №${number} · книга, с. ${p}`;
+    links.children[0].href=`/books/oge-practice/?edition=${edition.value}&t=${topic.key}&p=${p}`;
+    links.children[1].href=`/trainers/${topic.full}.html${context}`;
+    links.children[2].href=index;
+    links.children[2].textContent='К странице '+p;
+    path.firstElementChild.href='/oge/'+context+'#all-topics';
+    const home=path.querySelector('.bk-return a');
+    home.href=index;
+    home.textContent='С. '+p;
+    home.setAttribute('aria-label','К странице '+p+' книги');
+  }
+  edition.addEventListener('change',setEdition);
+  window.addEventListener('pageshow',setEdition);
+  setEdition();
   anchor.before(panel, path);
   if (number==='24') {
     // Explain the original manipulation to readers who skipped the previous lesson.

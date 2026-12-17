@@ -250,7 +250,7 @@ header .reader-full-course:hover{text-decoration:underline}
 </main>
 <footer>
   <a id="back" href="https://mathexam.space/books/oge-links.html#find-topic">Указатель книги</a>
-  <span> · </span><a href="https://mathexam.space/oge/">Курс ОГЭ</a>
+  <span> · </span><a id="courseHome" href="https://mathexam.space/oge/">Курс ОГЭ</a>
   <p id="saveNote">Этот браузер запомнит твоё место. За самостоятельное решение считаем верный ответ с первой попытки без подсказки.</p>
 </footer>
 <script type="application/json" id="recallBank">{
@@ -430,6 +430,16 @@ const storage='mathexam.oge.book.practice.v1.';
 const origin=location.protocol==='file:'?'https://mathexam.space':location.origin;
 const text=(id,t)=>{$(id).textContent=t;};
 const blank=()=>({i:0,help:false,matched:false,fail:0,grades:[]});
+// Start with the reviewed destination, never with a reader's query or free text.
+function lessonUrl(path){
+  const u=new URL(path,origin);
+  if(edition==='79' && u.origin===origin && u.pathname!=='/oge/skills/')u.searchParams.set('edition','79');
+  return u.href;
+}
+function linkCourse(){
+  document.querySelector('.reader-full-course').href=lessonUrl('/oge/#all-topics');
+  $('courseHome').href=lessonUrl('/oge/');
+}
 const records=new Map();
 let active,record,edition='75',fromPage=null,prior;
 function warn(){
@@ -826,7 +836,7 @@ const recall=(()=>{
     $('recallOrigin').hidden=finished&&show&&!s.start;
     $('recallRetry').hidden=!finished;
     const direct=focusedPractice[v.k];
-    $('recallFull').href=origin+(direct?.[0]||advanced[v.k]?.[0]||c.current);
+    $('recallFull').href=lessonUrl(direct?.[0]||advanced[v.k]?.[0]||c.current);
     $('recallFull').textContent=(direct?.[1]||(written[v.k]?'Перейти к полной задаче':'Продолжить в тренажёре'))+(location.protocol==='file:'?' · нужен интернет':'');
     drawRecallFigure(v,show,!!(a.hint||a.mistake));
   }
@@ -2396,7 +2406,7 @@ function draw(){
   const path=focusedPractice[active];
   const extra=path||advanced[active];
   const direct=last && extra && (path||num>=2);
-  $('course').href=origin+(direct?extra[0]:c.current);
+  $('course').href=lessonUrl(direct?extra[0]:c.current);
   text('course',(direct?extra[1]:active==='05'?'Пройти диагностику №1–5':active==='roots'?'Задание №7 целиком':
     active==='52'||active==='d04'||active==='01'?'Открыть курс ОГЭ':
     active==='d03'||active==='d01'||active==='d02'?'Разобрать теорему':last?'Продолжить в тренажёре':'Сразу в тренажёр')+' ↗');
@@ -2408,7 +2418,7 @@ function draw(){
     if($('course').previousElementSibling!==$('deep'))$('course').before($('deep'));
   }else if($('course').nextElementSibling!==$('deep'))$('course').after($('deep'));
   if(extra){
-    $('deep').href=origin+(direct?c.current:extra[0]);
+    $('deep').href=lessonUrl(direct?c.current:extra[0]);
     text('deep',(direct?(path?path[2]:'Повторить теорему'):extra[1])+' ↗');
   }
   text('purpose',!last&&written[active]?'Это разминка. В задании ОГЭ понадобится полное решение.':'');
@@ -2427,7 +2437,7 @@ function draw(){
   if(target)text('follow','Дальше · '+data.get(target).title);
   $('continueLesson').hidden=!last;
   if(last){
-    const titles={'61':'№20 · Решить уравнение письменно','62':'№21 · Составить уравнение по условию',
+    const titles={'61':'№20 · Алгебра с письменным решением','62':'№21 · Составить уравнение по условию',
       '63':'№22 · Построить график','64':'№23 · От чертежа к вычислению'};
     if(titles[active])text('course',titles[active]+' ↗');
     $('continueLesson').append($('course'),$('follow'));
@@ -2648,7 +2658,11 @@ $('find').onkeydown=e=>{
 $('find').oninput=()=>{$('refine').value='';search();};
 $('refine').onchange=search;
 $('quick').onclick=e=>{if(e.target.dataset.page){lookupMode='p';$('find').value=e.target.dataset.page;$('refine').value='';search();}};
-$('edition').onchange=()=>{edition=$('edition').value;search();};
+$('edition').onchange=()=>{
+  edition=$('edition').value;
+  linkCourse();
+  search();
+};
 document.addEventListener('keydown',e=>{if(!recall.busy()&&e.key==='Escape'&&active&&!$('picker').hidden)openCard(active,fromPage);});
 restore();
 function routeFromAddress(){
@@ -2658,6 +2672,7 @@ edition=params.get('edition')==='79'?'79':'75';
 $('edition').value=edition;
 const fileResume=location.protocol==='file:'&&!params.size&&data.has(prior?.active);
 if(fileResume&&prior.edition==='79')edition=$('edition').value='79';
+linkCourse();
 const initial=fileResume?prior.active:params.get('t'),p=fileResume?prior.p:Number(params.get('p'));
 // A submitted book page may have one exact exercise, several, or only
 // related material nearby. Skip the picker only for the first case.

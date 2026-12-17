@@ -14,11 +14,42 @@ const cases = [
   ['oge-basics/multiplication-division/quotient-estimate.html', 'd05', [11, 13], '#estimate-answer', /цифры частного/]
 ];
 
+async function checkRoundingOnPhone(page) {
+  const visible = async selector => {
+    const box = await page.locator(selector).boundingBox();
+    assert(box && box.y >= -1 && box.y + box.height <= page.viewportSize().height + 1, selector + ' in view');
+  };
+  const prompt = await page.locator('#prompt').innerText();
+  const number = Number(prompt.match(/^Округли число (\d+) до сотен/)[1]);
+  const hundreds = page.locator('#digits button').nth(0);
+  const tens = page.locator('#digits button').nth(1);
+  await tens.tap();
+  await visible('#fb.err');
+  await page.tap('#hint');
+  await visible('#fb.tip');
+  assert.equal(await page.inputValue('#ans'), '');
+  await hundreds.tap();
+  await tens.tap();
+  await visible('#decision');
+  await page.tap(number % 100 >= 50 ? '#up' : '#keep');
+  await page.fill('#ans', '1');
+  await page.press('#ans', 'Enter');
+  await visible('#fb.err');
+  await page.fill('#ans', String(Math.round(number / 100) * 100));
+  await page.tap('#check');
+  await visible('#fb.ok');
+  await page.tap('#next');
+  await visible('#prompt');
+  await visible('#digits');
+  assert.notEqual(await page.locator('#prompt').innerText(), prompt);
+  assert(await hundreds.evaluate(button => button === document.activeElement));
+}
+
 async function run() {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROME75});
   try {
     for (const width of [320, 390, 1280]) {
-      const page = await browser.newPage({viewport:{width, height:715}, serviceWorkers:'block'});
+      const page = await browser.newPage({viewport:{width, height:715}, hasTouch:width <= 390, serviceWorkers:'block'});
       page.setDefaultTimeout(4500);
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
@@ -31,24 +62,46 @@ async function run() {
       const extra = page.locator('[data-oge-book-extras]');
       for (const [file, id, pages, control, topic] of cases) {
         const url = origin + '/trainers/' + file;
-        for (const p of pages) {
-          await page.goto(url);
+        for (const edition of ['75', '79']) for (const p of pages) {
+          const pdf = edition === '79';
+          if (pdf) {
+            await page.goto(origin + '/books/oge-links.html?edition=79&p=' + p + '#find-topic');
+            const target = new URL(url);
+            target.searchParams.set('edition', edition);
+            await page.locator('article[data-lesson="' + id + '"] a.go').click();
+            await page.waitForURL(target.href);
+          } else {
+            await page.goto(url);
+          }
           const box = await page.locator(control).first().boundingBox();
           assert(box && box.y >= 0 && box.y + box.height <= 715, file + ' first action in view at ' + width);
           assert((await extra.boundingBox()).y > box.y + box.height, 'Supplementary examples follow the task');
           assert.equal(await extra.locator('details').count(), 2);
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-          const link = entry.locator('a[href="/books/oge-practice/?edition=75&t=' + id + '&p=' + p + '"]');
+          const link = entry.locator('a[href="/books/oge-practice/?edition=' + edition + '&t=' + id + '&p=' + p + '"]');
           assert((await link.boundingBox()).height >= 44);
           await page.locator('nav.oge-wayfinding a').last().focus();
           await page.keyboard.press('Tab');
-          assert(await entry.locator('a').first().evaluate(a => a.getRootNode().activeElement === a));
+          // Both books use the same printed rounding URLs. A direct visit also offers ЕГЭ.
+          const picker = page.locator('nav.oge-wayfinding button[aria-controls="reader-levels"]');
+          if (!pdf && file.startsWith('rounding-stepwise.html')) {
+            assert(await picker.evaluate(button => button === document.activeElement));
+            await page.keyboard.press('Tab');
+          } else {
+            assert.equal(await picker.count(), 0);
+          }
+          const course = entry.locator('a').first();
+          assert.equal(await course.getAttribute('href'), pdf ? '/oge/?edition=79#all-topics' : '/oge/#all-topics');
+          assert(await course.evaluate(a => a.getRootNode().activeElement === a));
+          if (width <= 390 && id === 'd10') await checkRoundingOnPhone(page);
           await link.press('Enter');
           await page.locator('#task').waitFor();
           assert.match(await page.locator('#title').innerText(), topic);
+          assert.equal(new URL(page.url()).searchParams.get('edition'), edition);
           assert.equal(new URL(page.url()).searchParams.get('p'), String(p));
           await page.locator('#back').click();
           await page.waitForURL(u => u.pathname === '/books/oge-links.html');
+          assert.equal(await page.locator('#book-edition').inputValue(), edition);
           assert.equal(await page.locator('#book-query').inputValue(), String(p));
           assert(await page.locator('article[data-lesson="' + id + '"]').isVisible());
         }
@@ -67,7 +120,7 @@ async function run() {
       }
       assert.deepEqual(errors, []);
       await page.close();
-      console.log('OGE_PRINTED_ALGEBRA_OK', width, '6 direct URLs, 7 returns');
+      console.log('OGE_PRINTED_ALGEBRA_OK', width, '6 URLs, 2 editions, 14 returns');
     }
   } finally {await browser.close();}
 }
