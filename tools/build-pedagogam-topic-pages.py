@@ -71,6 +71,10 @@ def render(c, p, all_content):
     trainers = ''.join(f'<li><a href="{esc(t["url"], quote=True)}">{esc(t["label"])}</a><p>{esc(t["reason"])}</p></li>' for t in c['trainers'])
     mistakes = ''.join(f'<li><strong>{esc(m["error"])}</strong><p>{esc(m["remedy"])}</p></li>' for m in c['mistakes'])
     books = [b for b in p['books'] if c['grade'] in p.get('book_grades', {}).get(b, [c['grade']])]
+    practice = c.get('student_practice')
+    student_entry = (f'<a href="{esc(practice["url"], quote=True)}">{esc(practice["label"])}</a>'
+                     if practice else '')
+    jump_label = 'Работы и тренировка' if practice else 'На этой странице'
     related = c.get('related_material')
     related_html = (f'<aside class="note"><h3>Ещё один формат по этой теме</h3><p><a href="{esc(related["url"], quote=True)}">{esc(related["label"])}</a>. {esc(related["reason"])}</p></aside>' if related else '')
     near = sorted((x for x in all_content if x['id'] != c['id']), key=lambda x: abs(x['grade'] - c['grade']))[:3]
@@ -90,7 +94,7 @@ def render(c, p, all_content):
 <nav class="breadcrumbs" aria-label="Путь к странице"><a href="/pedagogam/">Педагогам</a><span aria-hidden="true"> / </span><a data-numbering-return href="/pedagogam/raboty/">К выбранной подборке</a></nav>
 <section class="intro"><p class="eyebrow" data-numbered-grade-label>{c['grade']} класс · {esc(p['subject'])} · Бесплатно, без регистрации</p>
 <h1 data-numbered-title>{display_heading}</h1><p class="lead">Самостоятельная и контрольная: 4 базовых варианта, отдельные ответы и решения.</p>
-<nav class="jump-links" aria-label="На этой странице"><a href="#sr">Самостоятельная</a><a href="#kr">Контрольная</a><a href="#practice">Тренажёры</a></nav></section>
+<nav class="jump-links" aria-label="{jump_label}">{student_entry}<a href="#sr">Самостоятельная</a><a href="#kr">Контрольная</a><a href="#practice">Тренажёры</a></nav></section>
 <div class="download-grid">{''.join(cards)}</div>
 <p class="archive"><button type="button" class="numbering-answer" data-numbered-source="{base}komplekt.zip" data-numbered-pack="{p['id']}" disabled>Скачать весь комплект ZIP</button> · 4 PDF: два вида работ и два файла с решениями.</p>
 <p class="small" id="numbering-topic-note">Номера общей подборки {c['grade']} класса.</p><p class="small"><a data-numbering-return href="/pedagogam/raboty/?grade={c['grade']}#{p['id']}">Выбрать свой учебник и его нумерацию</a>.</p>
