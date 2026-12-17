@@ -19,6 +19,10 @@
     .course-card.latest { background: #e5f4ec; border-color: #9ebfb2; }
     @media (max-width: 850px) { .course-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .course-list { grid-template-columns: 1fr; gap: 8px; } .course-card { padding: 12px; } }
+    .full-course { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; padding:16px; margin:0 0 18px; background:#e5f4ec; border:1px solid #a3c8b7; border-radius:14px; }
+    .full-course a { display:inline-flex; min-height:44px; align-items:center; color:#14584a; font-weight:650; }
+    .full-course .launch { background:#125e52; color:#fff; padding:10px 16px; border-radius:10px; text-decoration:none; }
+    .full-course .launch:hover { background:#0a4b41; }
   </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -36,6 +40,11 @@
       <h1>Стереометрия для колледжа</h1>
       <p>Девять занятий с интерактивными чертежами, разбором с преподавателем и домашней работой. <a href="../college-vectors/">Практикум «Векторы в пространстве»</a></p>
     </div>
+    <nav class="full-course" aria-label="Единый тренажёр по стереометрии">
+      <a class="launch" href="course/">Все 9 уроков в одном тренажёре →</a>
+      <a href="course/#lesson-8">Тела вращения</a>
+      <a href="course/#lesson-8-homework">Домашняя работа к уроку 8</a>
+    </nav>
     <ol class="course-list">
       <li><a class="course-card" href="lessons/#lesson-1"><div><span class="eyebrow">Урок 1</span><h2>Основы стереометрии</h2></div><p>Точки, прямые, плоскости и первые доказательства.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
       <li><a class="course-card" href="lessons/#lesson-2"><div><span class="eyebrow">Урок 2</span><h2>Параллельные плоскости</h2></div><p>Признак параллельности и линии пересечения с третьей плоскостью.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
