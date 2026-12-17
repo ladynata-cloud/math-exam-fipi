@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/oge-home.css?v=20261112-models">
+<link rel="stylesheet" href="/assets/oge-home.css?v=20261214-reader">
 <link rel="stylesheet" href="/assets/oge-all-topics.css?v=20261110">
 <link rel="stylesheet" href="/oge/skill-course-entry.css?v=20261111">
 <link rel="stylesheet" href="/assets/oge-entry-sections.css?v=20261110">
@@ -68,6 +68,8 @@
 <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
 <link rel="stylesheet" href="../assets/trainer-previews.css?v=20261105">
 <script defer src="../assets/trainer-previews.js?v=20261105"></script>
+<link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217">
+<script defer src="/assets/exam-entrances.js?v=20261217"></script>
 </head>
 <body class="oge-home">
 <a class="skip-link" href="#main-content">К содержанию</a>
@@ -92,17 +94,121 @@
 
 <main id="main-content">
 <section class="hero oge-hero" aria-labelledby="oge-heading">
-  <div class="container hero-grid">
-    <div class="hero-inner">
-      <p class="kicker">Бесплатный курс · 9 класс</p>
-      <h1 id="oge-heading">ОГЭ по математике.<br><em>Сначала — понять.</em></h1>
-      <p class="lead">Покрутить колесо. Рассмотреть квартиру. Увидеть, как улыбается парабола.<br>А потом — решить задачу самому.</p>
+  <div class="container exam-intro">
+    <div class="exam-copy">
+      <div class="exam-brief">
+        <p class="exam-level">9 класс · Бесплатно без регистрации</p>
+        <h1 id="oge-heading">ОГЭ по математике</h1>
+        <p class="exam-lead">Попробуй четыре коротких задания по основам. Если ошибёшься, подсказка покажет, что проверить.</p>
+        <div class="reader-start">
+          <a href="#all-topics">Весь курс ОГЭ — 25 заданий</a>
+          <a href="/oge/skills/?topic=base">Начать с основ вычислений</a>
+        </div>
+        <form class="oge-reader" action="/books/oge-links.html#find-topic" method="get" aria-label="Найти упражнение по странице книги">
+          <a href="/books/oge-links.html">Указатель книги</a> · Литрес
+          <input type="hidden" name="edition" value="75">
+          <input type="hidden" name="open" value="1">
+          <div><label for="oge-reader-page">Страница</label>
+            <input id="oge-reader-page" name="p" type="text" inputmode="numeric" pattern="[1-9]|[1-6][0-9]|7[0-5]" title="Введи номер от 1 до 75 без нуля в начале" placeholder="1–75" required>
+            <button type="submit">Открыть</button>
+          </div>
+        </form>
+      </div>
       <div class="actions">
-        <a class="btn" href="/oge/skills/?topic=n11">Начать с графиков №11 <span aria-hidden="true">↗</span></a>
-        <a class="btn secondary" href="#all-topics">Все 25 тем ↓</a>
+        <a class="btn secondary" href="/oge/skills/?topic=n11">Начать с графиков №11</a>
         <a class="btn secondary" href="#oge-models">Рассмотреть модели</a>
       </div>
-      <p class="hero-note"><span aria-hidden="true">✓</span> Без регистрации · В своём темпе · С подсказками</p>
+    </div>
+    <exam-experiment data-model="gate" role="group" aria-labelledby="sample-title">
+      <div class="sample-heading">
+        <p>№25 · Геометрия</p>
+        <h2 id="sample-title">Где поставить ворота, чтобы сократить путь?</h2>
+      </div>
+      <svg viewBox="0 0 520 230" role="img" aria-label="Путь от дома A до дома B проходит через ворота M на прямой ограде HK. Расстояния до ограды AH = 6 и BK = 9, HK = 20.">
+        <defs>
+          <pattern id="pickets" width="12" height="24" patternUnits="userSpaceOnUse" y="188">
+            <path d="M0 10h12v4H0zM0 18h12v3H0z" fill="#aa7957"/>
+            <path d="M3 22V6l3-4 3 4v16" fill="#f3bc75"/><path d="M7 6h2v16H7z" fill="#c88751"/>
+          </pattern>
+        </defs>
+        <rect x="17" y="188" width="486" height="24" fill="url(#pickets)"/>
+        <g data-gate transform="translate(324 201)">
+          <path d="M-19-13h38v25h-38z" fill="#0b3534"/>
+          <path d="M-19 10v-24m38 24v-24" stroke="#ffe2a3" stroke-width="6"/>
+          <path d="M-16 10l9 5V-2l-9-5zm32 0-9 5V-2l9-5z" fill="#b46b39" stroke="#ffd99b" stroke-width="1.5"/>
+          <text x="0" y="28" text-anchor="middle">M</text>
+        </g>
+        <path d="M100 105V201H420V57" fill="none" stroke="#fff0ca" stroke-width="2" stroke-dasharray="5 4"/>
+        <g fill="none" stroke-width="2.5">
+          <defs><path id="gate-corners" d="M100 183H82V201H100ZM420 183H438V201H420Z"/></defs>
+          <use href="#gate-corners" stroke="#153939" stroke-width="5"/>
+          <use href="#gate-corners" stroke="#fff4c4"/>
+        </g>
+        <text x="60" y="185">H</text><text x="444" y="185">K</text>
+        <text x="75" y="153">6</text><text x="431" y="134">9</text>
+        <path data-route d="M100 105L324 201 420 57" fill="none" stroke="#ffe299" stroke-width="4" stroke-linejoin="round"/>
+        <g fill="#fff6ca" stroke="#583f23" stroke-width="1.5">
+          <circle cx="100" cy="105" r="6"/><circle cx="420" cy="57" r="6"/><circle data-point cx="324" cy="201" r="5"/>
+        </g>
+        <text x="116" y="98">A</text><text x="390" y="49">B</text>
+      </svg>
+      <div class="sample-reading">AM + MB ≈ 26,05</div>
+      <div class="sample-controls" hidden>
+        <button type="button">Показать</button>
+        <label>Двигай M <span data-distance>HM = 14</span><input type="range" min="0" max="20" step="0.5" value="14"></label>
+      </div>
+      <details class="sample-tip">
+        <summary>Подсказка к рисунку</summary>
+        <p>На ограде от H до K ровно 20 единиц. Сдвинь ворота на полшага к середине, а если они уже там — к H. Сумма AM + MB стала меньше?</p>
+      </details>
+      <a class="sample-open" href="/exam-lab/oge25.html?view=lesson">Обосновать выбор ворот <span aria-hidden="true">→</span></a>
+    </exam-experiment>
+  </div>
+<nav class="oge-section-nav" aria-label="Выбрать раздел подготовки"><a href="#all-topics">Все 25 тем ↓</a><a href="#practical-types">8 типов задач №1–5</a><a href="/exam-lab/?exam=oge">Школа геометрических открытий · №25</a><a href="#math-literacy">Повторим предыдущие классы</a></nav>
+  <div class="container hero-grid exam-more">
+    <div class="hero-inner">
+<section class="oge-skill-course-entry" id="skill-course" aria-labelledby="skill-course-title">
+  <div class="oge-skill-course-entry-inner">
+    <h2 id="skill-course-title">Выбери, как заниматься</h2>
+    <p>Выбери тему для короткой тренировки. Если уже решаешь по номерам, попробуй записать доказательство или разобрать целый вариант.</p>
+    <div class="oge-skill-course-actions"><a href="#all-topics">Решать задания ОГЭ</a><a href="/oge/skills/">Разобраться глубже →</a></div>
+    <details id="skill-course-topics">
+      <summary>Выбрать тему для короткого занятия</summary>
+      <ul class="oge-skill-course-topics">
+        <li><a data-oge-skill-topic="base" href="/oge/skills/?topic=base">Основы вычислений</a></li>
+        <li><a data-oge-skill-topic="n1" href="/oge/skills/?topic=n1">№1 · Практические задачи</a></li>
+        <li><a data-oge-skill-topic="n2" href="/oge/skills/?topic=n2">№2 · Практические задачи</a></li>
+        <li><a data-oge-skill-topic="n3" href="/oge/skills/?topic=n3">№3 · Практические задачи</a></li>
+        <li><a data-oge-skill-topic="n4" href="/oge/skills/?topic=n4">№4 · Практические задачи</a></li>
+        <li><a data-oge-skill-topic="n5" href="/oge/skills/?topic=n5">№5 · Практические задачи</a></li>
+        <li><a data-oge-skill-topic="n6" href="/oge/skills/?topic=n6">№6 · Дроби и вычисления</a></li>
+        <li><a data-oge-skill-topic="n7" href="/oge/skills/?topic=n7">№7 · Числовая прямая</a></li>
+        <li><a data-oge-skill-topic="n8" href="/oge/skills/?topic=n8">№8 · Степени и корни</a></li>
+        <li><a data-oge-skill-topic="n9" href="/oge/skills/?topic=n9">№9 · Уравнения</a></li>
+        <li><a data-oge-skill-topic="n10" href="/oge/skills/?topic=n10">№10 · Вероятность</a></li>
+        <li><a data-oge-skill-topic="n11" href="/oge/skills/?topic=n11">№11 · Графики функций</a></li>
+        <li><a data-oge-skill-topic="n12" href="/oge/skills/?topic=n12">№12 · Расчёты по формулам</a></li>
+        <li><a data-oge-skill-topic="n13" href="/oge/skills/?topic=n13">№13 · Неравенства</a></li>
+        <li><a data-oge-skill-topic="n14" href="/oge/skills/?topic=n14">№14 · Прогрессии</a></li>
+        <li><a data-oge-skill-topic="n15" href="/oge/skills/?topic=n15">№15 · Треугольники</a></li>
+        <li><a data-oge-skill-topic="n16" href="/oge/skills/?topic=n16">№16 · Окружность</a></li>
+        <li><a data-oge-skill-topic="n17" href="/oge/skills/?topic=n17">№17 · Четырёхугольники</a></li>
+        <li><a data-oge-skill-topic="n18" href="/oge/skills/?topic=n18">№18 · Клетчатая бумага</a></li>
+        <li><a data-oge-skill-topic="n19" href="/oge/skills/?topic=n19">№19 · Утверждения</a></li>
+        <li><a data-oge-skill-topic="n20" href="/oge/skills/?topic=n20">№20 · Уравнения и неравенства</a></li>
+        <li><a data-oge-skill-topic="n21" href="/oge/skills/?topic=n21">№21 · Текстовые задачи</a></li>
+        <li><a data-oge-skill-topic="n22" href="/oge/skills/?topic=n22">№22 · Графики и параметры</a></li>
+        <li><a data-oge-skill-topic="n23" href="/oge/skills/?topic=n23">№23 · Вычисления в геометрии</a></li>
+        <li><a data-oge-skill-topic="n24" href="/oge/skills/?topic=n24">№24 · Доказательства</a></li>
+        <li><a data-oge-skill-topic="n25" href="/oge/skills/?topic=n25">№25 · Сложные задачи по геометрии</a></li>
+      </ul>
+    </details>
+  </div>
+</section>
+      <div class="exam-routes">
+        <a href="/trainers/oge-written-practice.html">Записать доказательство · №24–25</a>
+        <a href="/oge/variants/2027/">Решить пробный ОГЭ · варианты с ответами</a>
+      </div>
       <p class="hero-author">Курс Натальи Михайловны<br><span>Из живых занятий — в понятные тренажёры.</span></p>
     </div>
     <div class="model-exhibit" id="oge-models" aria-label="Объёмные модели из тем ОГЭ">
@@ -211,45 +317,6 @@
     </div>
   </div>
 </section>
-<nav class="oge-section-nav" aria-label="Выбрать раздел подготовки"><a href="#all-topics">Все 25 тем ОГЭ</a><a href="#practical-types">8 типов задач №1–5</a><a href="/exam-lab/?exam=oge">Школа геометрических открытий · №25</a><a href="#math-literacy">Повторим предыдущие классы</a></nav>
-<section class="oge-skill-course-entry" id="skill-course" aria-labelledby="skill-course-title">
-  <div class="oge-skill-course-entry-inner">
-    <h2 id="skill-course-title">Выбери, как заниматься</h2>
-    <p>Можно сразу решать задания ОГЭ. Для подробного разбора начни с четырёх коротких заданий по теме. Мастерские и карта навыков — по желанию.</p>
-    <div class="oge-skill-course-actions"><a href="#all-topics">Решать задания ОГЭ</a><a href="/oge/skills/">Разобраться глубже →</a></div>
-    <details id="skill-course-topics">
-      <summary>Выбрать тему для короткого занятия</summary>
-      <ul class="oge-skill-course-topics">
-        <li><a data-oge-skill-topic="base" href="/oge/skills/?topic=base">Основы вычислений</a></li>
-        <li><a data-oge-skill-topic="n1" href="/oge/skills/?topic=n1">№1 · Практические задачи</a></li>
-        <li><a data-oge-skill-topic="n2" href="/oge/skills/?topic=n2">№2 · Практические задачи</a></li>
-        <li><a data-oge-skill-topic="n3" href="/oge/skills/?topic=n3">№3 · Практические задачи</a></li>
-        <li><a data-oge-skill-topic="n4" href="/oge/skills/?topic=n4">№4 · Практические задачи</a></li>
-        <li><a data-oge-skill-topic="n5" href="/oge/skills/?topic=n5">№5 · Практические задачи</a></li>
-        <li><a data-oge-skill-topic="n6" href="/oge/skills/?topic=n6">№6 · Дроби и вычисления</a></li>
-        <li><a data-oge-skill-topic="n7" href="/oge/skills/?topic=n7">№7 · Числовая прямая</a></li>
-        <li><a data-oge-skill-topic="n8" href="/oge/skills/?topic=n8">№8 · Степени и корни</a></li>
-        <li><a data-oge-skill-topic="n9" href="/oge/skills/?topic=n9">№9 · Уравнения</a></li>
-        <li><a data-oge-skill-topic="n10" href="/oge/skills/?topic=n10">№10 · Вероятность</a></li>
-        <li><a data-oge-skill-topic="n11" href="/oge/skills/?topic=n11">№11 · Графики функций</a></li>
-        <li><a data-oge-skill-topic="n12" href="/oge/skills/?topic=n12">№12 · Расчёты по формулам</a></li>
-        <li><a data-oge-skill-topic="n13" href="/oge/skills/?topic=n13">№13 · Неравенства</a></li>
-        <li><a data-oge-skill-topic="n14" href="/oge/skills/?topic=n14">№14 · Прогрессии</a></li>
-        <li><a data-oge-skill-topic="n15" href="/oge/skills/?topic=n15">№15 · Треугольники</a></li>
-        <li><a data-oge-skill-topic="n16" href="/oge/skills/?topic=n16">№16 · Окружность</a></li>
-        <li><a data-oge-skill-topic="n17" href="/oge/skills/?topic=n17">№17 · Четырёхугольники</a></li>
-        <li><a data-oge-skill-topic="n18" href="/oge/skills/?topic=n18">№18 · Клетчатая бумага</a></li>
-        <li><a data-oge-skill-topic="n19" href="/oge/skills/?topic=n19">№19 · Утверждения</a></li>
-        <li><a data-oge-skill-topic="n20" href="/oge/skills/?topic=n20">№20 · Уравнения и неравенства</a></li>
-        <li><a data-oge-skill-topic="n21" href="/oge/skills/?topic=n21">№21 · Текстовые задачи</a></li>
-        <li><a data-oge-skill-topic="n22" href="/oge/skills/?topic=n22">№22 · Графики и параметры</a></li>
-        <li><a data-oge-skill-topic="n23" href="/oge/skills/?topic=n23">№23 · Вычисления в геометрии</a></li>
-        <li><a data-oge-skill-topic="n24" href="/oge/skills/?topic=n24">№24 · Доказательства</a></li>
-        <li><a data-oge-skill-topic="n25" href="/oge/skills/?topic=n25">№25 · Сложные задачи по геометрии</a></li>
-      </ul>
-    </details>
-  </div>
-</section>
 <section class="oge-topics oge-all-topics section" id="all-topics" aria-labelledby="oge-topics-title">
   <div class="container">
     <div class="section-intro"><div><p class="kicker">Выбери свой номер</p><h2 id="oge-topics-title">Все 25 тем ОГЭ</h2></div><a href="/trainers/oge-course/">Учебные линии и прогресс <span aria-hidden="true">↗</span></a></div>
@@ -317,7 +384,7 @@
       <li><article class="oge-skill-card" data-oge-foundation="rounding"><h3>Округление</h3><p>Найти нужный разряд и оценить ответ.</p><p class="oge-skill-example">Округли 3,47 до десятых.</p><details><summary>Ответ и объяснение</summary><p>Смотрим на сотые: 7 ≥ 5. Увеличиваем цифру десятых на 1. Ответ: 3,5.</p></details><a class="oge-entry-go" href="/trainers/oge-basics/rounding.html" aria-label="Повторить и потренироваться: Округление">Повторить и потренироваться →</a></article></li>
       <li><article class="oge-skill-card" data-oge-foundation="units"><h3>Длина и время</h3><p>Переводить единицы измерения.</p><p class="oge-skill-example">1,5 часа — сколько минут?</p><details><summary>Ответ и объяснение</summary><p>В часе 60 минут. 1,5 · 60 = 90 минут.</p></details><a class="oge-entry-go" href="/trainers/oge-basics/units-length-time.html" aria-label="Повторить и потренироваться: Длина и время">Повторить и потренироваться →</a></article></li>
       <li><article class="oge-skill-card" data-oge-foundation="area"><h3>Единицы площади</h3><p>Различать длину и площадь.</p><p class="oge-skill-example">1 м² — сколько см²?</p><details><summary>Ответ и объяснение</summary><p>1 м = 100 см. Квадрат 1 м × 1 м содержит 100 · 100 = 10 000 см².</p></details><a class="oge-entry-go" href="/trainers/oge-basics/units-area.html" aria-label="Повторить и потренироваться: Единицы площади">Повторить и потренироваться →</a></article></li>
-      <li><article class="oge-skill-card" data-oge-foundation="percent"><h3>Проценты и пропорции</h3><p>Находить часть, целое и процент.</p><p class="oge-skill-example">20% от 150 = ?</p><details><summary>Ответ и объяснение</summary><p>20% = 20/100. Получаем 150 · 20/100 = 30.</p></details><a class="oge-entry-go" href="/trainers/oge-basics/percentages/" aria-label="Повторить и потренироваться: Проценты и пропорции">Повторить и потренироваться →</a> <a class="oge-entry-go" href="/trainers/oge-basics/percentages/percent-meaning.html">Понять, что взять за 100%</a></article></li>
+      <li><article class="oge-skill-card" id="oge-percent" data-oge-foundation="percent"><h3>Проценты и пропорции</h3><p>Находить часть, целое и процент.</p><p class="oge-skill-example">20% от 150 = ?</p><details><summary>Ответ и объяснение</summary><p>20% = 20/100. Получаем 150 · 20/100 = 30.</p></details><a class="oge-entry-go" href="/trainers/prosto-procenty-6.html?from=oge">Просто проценты с нуля</a> <a class="oge-entry-go" href="/trainers/oge-basics/percentages/" aria-label="Повторить и потренироваться: Проценты и пропорции">Повторить и потренироваться →</a> <a class="oge-entry-go" href="/trainers/oge-basics/percentages/percent-meaning.html">Понять, что взять за 100%</a></article></li>
       <li><article class="oge-skill-card" data-oge-foundation="equations"><h3>Линейные уравнения</h3><p>Равенство, неизвестное и проверка.</p><p class="oge-skill-example">x + 2 = 5. Чему равен x?</p><details><summary>Ответ и объяснение</summary><p>Вычитаем 2 из обеих частей: x = 3. Проверяем: 3 + 2 = 5.</p></details><a class="oge-entry-go" href="/equations/linear-pilot/" aria-label="Повторить и потренироваться: Линейные уравнения">Повторить и потренироваться →</a></article></li>
       <li><article class="oge-skill-card" data-oge-foundation="geometry"><h3>Основы геометрии</h3><p>Луч, угол и его вершина.</p><p class="oge-skill-example">Где вершина угла ∠ABC?</p><details><summary>Ответ и объяснение</summary><p>Вершина — B, средняя буква в записи угла. Его стороны — лучи BA и BC.</p></details><a class="oge-entry-go" href="/geometry-course/atlas/angles.html" aria-label="Повторить и потренироваться: Основы геометрии">Повторить и потренироваться →</a></article></li>
     </ul>

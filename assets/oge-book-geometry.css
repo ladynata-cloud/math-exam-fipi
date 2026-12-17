@@ -1,0 +1,91 @@
+#oge-book-step{--book-ink:#16364a;--book-teal:#086b61;--book-line:#b9d8ce;color:var(--book-ink);font:16px/1.42 system-ui,sans-serif;background:#f1f9f4;border:1px solid var(--book-line);border-radius:13px;margin:0 0 13px;scroll-margin:10px}
+.app>#oge-book-step{margin:10px}
+#oge-book-step [hidden]{display:none!important}
+#oge-book-step summary{display:flex;flex-wrap:wrap;align-items:center;gap:1px 14px;min-height:46px;padding:9px 15px;cursor:pointer;font-size:16px;font-weight:650;color:var(--book-teal);list-style:none}
+#oge-book-step summary::-webkit-details-marker{display:none}
+#oge-book-step summary b{font-size:14px;color:#285b55;letter-spacing:.01em}
+#oge-book-step summary span{margin-right:auto}
+#oge-book-step summary span:after{content:" ＋";font-weight:700}
+#oge-book-step[open] summary span:after{content:" −"}
+#oge-book-step[open] summary{border-bottom:1px solid var(--book-line)}
+#oge-book-step .bk-grid{display:grid;gap:12px 24px;grid-template-columns:minmax(220px,2fr) minmax(0,3fr);padding:16px;align-items:center;background:#fff;max-width:1000px;margin:auto}
+#oge-book-step .bk-art{background:#f6f8f6;border-radius:12px}
+#oge-book-step svg{display:block;width:100%;max-height:280px;margin:auto;stroke:#29495c;stroke-width:2.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#oge-book-step svg text{fill:#16364a;stroke:#f6f8f6;stroke-width:3.5;paint-order:stroke;font:650 18px system-ui,sans-serif;text-anchor:middle}
+#oge-book-step svg .accent{stroke:var(--book-teal);stroke-width:4}
+#oge-book-step svg .angle{stroke:#af481b;stroke-width:2.5}
+#oge-book-step svg .point{fill:#15394e;stroke:none}
+#oge-book-step .bk-question{font-size:19px;color:var(--book-ink);line-height:1.28;font-weight:700;margin:4px 0 12px;outline:0}
+#oge-book-step .bk-count{font-size:14px;color:var(--book-teal);font-weight:700;display:block;margin-bottom:5px}
+#oge-book-step .bk-given{margin:0 0 10px;color:var(--book-ink);font-size:16px;line-height:1.4}
+#oge-book-step .bk-controls,#oge-book-step .bk-row,#oge-book-step .bk-links{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#oge-book-step button,#oge-book-step input{margin:0;min-height:44px;color:#15584f;border:1px solid #7fada1;background:white;padding:9px 13px;border-radius:9px;cursor:pointer;font:650 16px/1.3 system-ui,sans-serif;white-space:normal;text-align:left}
+#oge-book-step input{width:6em;max-width:100%;font-size:18px;color:#16364a;cursor:text}
+#oge-book-step button:hover{background:#e6f4ee}
+#oge-book-step .bk-go{background:var(--book-teal);color:white;border-color:var(--book-teal)}
+#oge-book-step .bk-go:hover{background:#065248}
+#oge-book-step .bk-small{border:0;text-decoration:underline;text-underline-offset:3px;font-size:15px;padding-inline:5px;background:transparent}
+#oge-book-step .bk-feedback:not(:empty){padding:9px 12px;margin:8px 0;background:#fff3dd;color:#784014;border-left:4px solid #c37b28;border-radius:5px}
+#oge-book-step .bk-feedback[data-state=right]:not(:empty){color:#0c5543;background:#e1f4eb;border-color:var(--book-teal)}
+#oge-book-step .bk-links{margin:0;padding:5px 14px;gap:2px 20px;justify-content:center;border-top:1px solid var(--book-line)}
+#oge-book-step a{font-weight:650;font-size:15px;color:#0e5b53;text-underline-offset:3px;padding:10px 0}
+#oge-book-step :is(summary,a,button,input):focus-visible{outline:3px solid #a04d10;outline-offset:2px}
+@media(max-width:690px){
+ #oge-book-step .bk-grid{display:flex;flex-direction:column;align-items:stretch;padding:10px;gap:8px}
+ #oge-book-step svg{max-height:195px}
+ #oge-book-step summary{padding:8px 10px}
+ #oge-book-step .bk-question{font-size:17px;margin-bottom:8px}
+ #oge-book-step .bk-links{justify-content:flex-start;gap:0 14px;padding:4px 10px}
+ #oge-book-step button{padding:8px 10px}
+}
+/* On phones put the givens and feedback next to the canvas, before the choices. */
+@media(max-width:820px){
+ .app:has(>#oge-book-step) .main{padding:12px;gap:8px}
+ .app:has(>#oge-book-step) :is(.work,.side){display:contents}
+ .app:has(>#oge-book-step) .side>.card:first-child{order:-3}
+ .app:has(>#oge-book-step) #cv{order:-2}
+ .app:has(>#oge-book-step) #msg{order:-1;scroll-margin:10px}
+ .app:has(>#oge-book-step) .poolTtl{margin:0}
+ .app:has(>#oge-book-step) .pcard{font-size:15px}
+ .app:has(>#oge-book-step) .head>div{flex-wrap:wrap}
+ .app:has(>#oge-book-step) .badge{white-space:normal}
+}
+@media print{#oge-book-step:not([open]){display:none}}
+#oge-book-step.bk-done .bk-go{background:white;border-color:#7fada1;color:#15584f;font-size:15px}
+#oge-book-step.bk-done .bk-links a:first-child{background:var(--book-teal);padding:12px 15px;border-radius:8px;text-decoration:none;color:white}
+#oge-book-step+.lesson-head .bk-distance,#oge-book-step+.bk-course+.lesson-head .bk-distance{display:block;font:500 15px/1.4 system-ui,sans-serif;white-space:normal;border:0;background:none;color:#345463;padding:0}
+@media(max-width:690px){
+ #oge-book-step .bk-links{padding-right:50px}
+ #oge-book-step+.lesson-head .bk-distance,#oge-book-step+.bk-course+.lesson-head .bk-distance{grid-column:1/-1;margin-top:3px}
+}
+
+#oge-book-step + .bk-course{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:0 14px;margin:-6px 0 10px;padding:0;background:none;border:none;position:static;font:600 16px/1.3 system-ui,sans-serif}
+#oge-book-step + .bk-course a{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;color:#11584e;text-underline-offset:3px}
+#oge-book-step + .bk-course a:first-child{padding:6px 12px;background:#116658;color:#fff;border-radius:9px;text-decoration:none}
+#oge-book-step + .bk-course a:focus-visible{outline:3px solid #99560b;outline-offset:2px}
+@media(max-width:480px){#oge-book-step + .bk-course a{width:100%}.app>#oge-book-step + .bk-course{margin-inline:10px}}
+@media print{#oge-book-step + .bk-course{display:none}}
+
+/* Keep the closed book exercise alongside its links. The open exercise uses the full width. */
+@media screen{
+ .thematic-lesson .container:has(>#oge-book-step:not([open])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+ .thematic-lesson #oge-book-step:not([open]){margin:0;padding:0}
+ .thematic-lesson #oge-book-step:not([open])+.bk-course{margin:0}
+ .thematic-lesson #oge-book-step:not([open])+.bk-course~*{grid-column:1/-1}
+}
+@media screen and (max-width:690px){
+ .thematic-lesson #oge-book-step:not([open]) summary{padding:4px 6px;font-size:14px;line-height:1.25}
+ .thematic-lesson #oge-book-step:not([open]) summary span:after{content:"\00a0+"}
+ .thematic-lesson #oge-book-step:not([open])+.bk-course a{width:100%;padding:3px;font-size:14px;line-height:1.25}
+ .thematic-lesson #oge-book-step:not([open])~.lesson-head{padding-bottom:0}
+ .thematic-lesson #oge-book-step:not([open])~.lesson-head h1{letter-spacing:-.02em;font-size:18px}
+ .thematic-lesson #oge-book-step:not([open])~.layout .proof-condition{padding:4px 6px}
+ .thematic-lesson #oge-book-step:not([open])~.layout .task-question{margin:8px 0}
+}
+@media screen and (min-width:481px) and (max-width:1150px){
+ .thematic-lesson .container:has(>#oge-book-step:not([open])){padding-top:8px}
+ .thematic-lesson #oge-book-step:not([open])~.lesson-head h1{margin:2px 0 3px}
+ .thematic-lesson #oge-book-step:not([open])~.layout #lesson{padding:12px}
+ .thematic-lesson #oge-book-step:not([open])~.layout #lesson>h2{font-size:1.2rem}
+ .thematic-lesson:has(#oge-book-step:not([open])) .topbar{row-gap:4px;padding-block:6px}
+}

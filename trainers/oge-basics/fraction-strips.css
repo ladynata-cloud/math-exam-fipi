@@ -55,3 +55,24 @@ body.fs-show-entry .wrap { max-width:790px; margin:auto; padding:16px 10px 38px;
   #fs-entry .fs-expression { margin-block: 6px; }
   .fs-bars { margin-block: 8px; padding: 8px 12px; gap: 4px; }
 }
+
+#fs-entry .fs-split .fs-fill::after {
+  content: "";
+  position: absolute;
+  height: 100%;
+  right: -5px;
+  width: 7px;
+  border-block: 4px solid #a3341b;
+  box-sizing: border-box;
+}
+#fs-entry .fs-focus { outline: 2px solid #86511e; outline-offset: 3px; }
+#fs-entry .fs-converted { font-size: 24px; }
+#fs-entry summary { cursor: pointer; font-weight: 650; min-height: 44px; padding: 10px 0; color: #205e4b; }
+#fs-entry details p { font-size: 17px; margin: 0 0 8px; }
+#fs-entry .fs-choices button { margin-bottom: 6px; }
+#fs-entry .fs-review { margin-bottom: 10px; border-bottom: 1px solid #d5dfd9; }
+#fs-entry .fs-review .fs-expression { font-size: 24px; }
+#fs-entry .fs-hint, #fs-entry .fs-skip { margin-top: 10px; }
+#fs-entry .fs-feedback:empty { display: none; }
+#fs-entry .fs-feedback { scroll-margin-bottom: 70px; }
+#fs-entry .fs-answer .fs-frac input:focus-visible { outline-offset: -3px; }

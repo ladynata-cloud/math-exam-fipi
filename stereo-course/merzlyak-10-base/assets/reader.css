@@ -1,0 +1,171 @@
+/* Personal edition. The board loads style.css on its own. */
+.merzlyak-book {
+  --ink:#113e40;
+  --muted:#4d6564;
+  --line:#ccd7d0;
+  --paper:#fbfaf5;
+  --accent:#a14116;
+  --green:#155c59;
+  --serif:Georgia, "Times New Roman", serif;
+  color:var(--ink);
+  background:var(--paper);
+  min-height:100vh;
+}
+.merzlyak-book :is(#textbook-app,.merzlyak-navigation) {max-width:1216px;padding-inline:clamp(.7rem,3vw,2rem)}
+.merzlyak-navigation {border-bottom:1px solid var(--line);color:var(--green)}
+.merzlyak-navigation a {color:var(--green);text-underline-offset:.19em}
+.merzlyak-navigation-links>summary {display:list-item}
+#textbook-app button {
+  min-height:44px;
+  line-height:1.35;
+  border-radius:.42rem;
+  text-align:center;
+  padding:.55rem .8rem;
+  font-size:.85rem;
+  font-weight:600;
+  color:var(--green);
+  background:#fffefa;
+  border:1px solid #a2bbb6;
+}
+#textbook-app button:hover {border-color:var(--green);background:#e6f1ec}
+#textbook-app :is([data-try-answer],[data-final-form]>[type=submit],[data-next-practice],[data-fresh-task],[data-resume]) {background:var(--green);border-color:var(--green);color:white}
+#textbook-app :is([data-try-answer],[data-final-form]>[type=submit],[data-next-practice],[data-fresh-task],[data-resume]):hover {background:var(--ink)}
+#textbook-app :is(input:not([type=checkbox]),select,textarea) {border-color:#97afab;border-radius:.4rem;background:#fffefa}
+#textbook-app :is(button,input,textarea,summary,select):focus-visible {outline:3px solid #bc571d;outline-offset:2px}
+#textbook-app details {background:#fffefa;border-color:var(--line)}
+#textbook-app summary {color:var(--green);font-size:.87rem;min-height:44px}
+#textbook-app summary::marker {color:var(--accent)}
+#textbook-app :is(h1,h2,h3) {font-family:var(--serif);font-weight:bold;text-wrap:pretty}
+.course-heading {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.15rem .5rem;margin:1.15rem 0 .4rem}
+.course-heading h1 {font-size:clamp(1.1rem,2.35vw,1.45rem);margin:0}
+.course-heading p {margin:0;font-size:.83rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.learning-journey {background:none;padding:0;margin:.5rem 0;border:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.4rem 2rem}
+.journey-start {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:.6rem 1rem}
+.journey-question p {font:700 clamp(1.5rem,3.75vw,2.68rem)/1.05 var(--serif);max-width:23ch;margin:.25rem 0 .9rem;text-wrap:balance;letter-spacing:-.02em}
+.journey-start img {display:block;max-width:100%;width:100%;height:clamp(146px,19vw,228px);object-fit:contain}
+#textbook-app .journey-question [data-example] {color:#fff;background:var(--accent);border-color:var(--accent);padding-inline:1.05rem}
+#textbook-app .journey-question [data-example]::after {content:" →"}
+#textbook-app .journey-question [data-example]:hover {background:#7c330e}
+.journey-actions {grid-column:1/-1;border-block:1px solid var(--line);padding:.68rem 0;gap:.55rem}
+#textbook-app .journey-actions button {font-size:.86rem;max-width:100%}
+#textbook-app .journey-actions button[data-catalog-shortcut=retry] {color:var(--accent);border-color:currentColor}
+.course-contents,.course-catalog {min-width:0}
+.course-contents h2,.catalog-filters>label[for=catalog-search] {font:bold 1.42rem/1.16 var(--serif);margin:0 0 .75rem}
+.course-contents>details {margin:0 0 .5rem;border-radius:.4rem;padding:.28rem .7rem}
+.course-contents>details>summary {padding:.48rem 0}
+#textbook-app .journey-record,#textbook-app .course-inventory {background:transparent;border:none;padding:0}
+#textbook-app :is(.journey-record,.course-inventory)>summary {font-size:.8rem;font-weight:500}
+.journey-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+.journey-stats li,.course-inventory p,.journey-note {font-size:.8rem;line-height:1.45;color:var(--muted)}
+.journey-topics {margin:0}
+.journey-topics li {display:grid;grid-template-columns:1fr auto;column-gap:.7rem;align-items:center;padding:.35rem 0;margin:0;border-top:1px solid var(--line)}
+#textbook-app [data-route-lesson],#textbook-app [data-lesson] {border:0;background:transparent;text-align:left;min-height:44px;color:var(--ink);padding:.35rem 0;font-weight:600}
+#textbook-app :is([data-route-lesson],[data-lesson]):hover {color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+#textbook-app [data-route-lesson] {grid-column:1/-1}
+#textbook-app .journey-topics [data-catalog-shortcut] {grid-column:2;grid-row:3/5;color:var(--green);font-size:.75rem;padding:.35rem .5rem}
+.journey-topics progress {margin:.2rem 0;height:.32rem;accent-color:var(--green)}
+.journey-topics progress::-webkit-progress-value {background:var(--green)}
+.journey-topics progress::-moz-progress-bar {background:var(--green)}
+.journey-topic-status,.journey-meter-label {font-size:.72rem;line-height:1.35;color:var(--muted);margin:.1rem 0}
+.journey-topic-status {grid-column:1/-1}
+.journey-meter-label {grid-column:1}
+.catalog-filters {gap:.45rem .55rem;scroll-margin-top:1rem}
+.catalog-filters>label {margin:0;color:var(--muted);font-size:.75rem}
+.catalog-filters>label[for=catalog-search] {margin:0;color:var(--ink)}
+.catalog-filters :is(input,select) {min-height:44px;padding:.48rem .5rem;line-height:1.35;font-size:.85rem;margin:.2rem 0;font-weight:400;color:var(--ink)}
+.catalog-filters select {text-overflow:ellipsis}
+.catalog-results>p {font-size:.79rem;color:var(--muted);margin:.5rem 0 .65rem}
+.catalog-results article {border:0;border-top:1px solid var(--line);margin:0;padding:.57rem 0}
+.catalog-results article small {display:block;font-size:.74rem;color:var(--muted)}
+.catalog-results article .catalog-work-status {margin:0 0 .2rem;font-size:.79rem}
+#textbook-app [data-lesson] {display:block;width:100%;font-size:.95rem}
+.catalog-results nav {gap:.5rem;flex-wrap:wrap}
+/* Personal task and interactive construction. */
+#textbook-app.merzlyak-personal main>header {gap:.15rem .7rem;margin:.3rem 0 .8rem}
+#textbook-app.merzlyak-personal main>header>button {background:transparent;border:none;padding:.3rem 0}
+#textbook-app.merzlyak-personal main>header>button:hover {text-decoration:underline}
+.merzlyak-personal main>header>p {font-size:.8rem;color:var(--muted)}
+.merzlyak-personal main>header>h1 {font-size:clamp(1.3rem,2.6vw,1.85rem);line-height:1.12;order:2}
+.merzlyak-personal main>header>.lesson-work-status {flex-basis:auto;margin-left:auto;border:0;padding-left:0;color:var(--accent)}
+.merzlyak-personal .textbook-main {background:transparent;border:0;border-radius:0;padding:0;gap:.35rem 1.6rem;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);grid-template-rows:repeat(5,min-content)}
+.merzlyak-personal .textbook-condition {font-size:1.04rem;line-height:1.48;margin:.15rem 0 .4rem;text-wrap:pretty}
+.merzlyak-personal .textbook-goal {color:var(--ink);font-weight:600;border-color:#c56831;border-width:3px}
+.merzlyak-personal .textbook-main .merzlyak-figure {width:100%;min-width:0}
+.merzlyak-personal .textbook-model .am-svg {
+  background-color:#f6f7f0;
+  background-image:radial-gradient(#d1dcd1 .8px,transparent .9px);
+  background-size:18px 18px;
+  border:1px solid #c8d6cc;border-radius:.55rem;
+}
+.merzlyak-personal .am-svg .am-label {fill:#143f3f;stroke:#f6f7f0}
+.merzlyak-personal .am-svg .am-face {fill:#90bebb}
+.merzlyak-personal .am-svg .am-edge:not(.am-edge-hidden) {stroke:#23585b;stroke-width:1.7}
+.merzlyak-personal .am-svg .am-edge-hidden {stroke:#698784}
+.merzlyak-personal .am-controls {gap:.35rem}
+#textbook-app .am-controls button {font-size:1rem;font-weight:500;padding:.3rem}
+#textbook-app .am-controls .am-expand {font-size:.86rem;font-weight:600}
+.merzlyak-personal .am-focus {font-size:.8rem;color:var(--muted);line-height:1.4;margin:.55rem 0}
+.merzlyak-personal .merzlyak-task-actions {margin:.45rem 0 .15rem}
+#textbook-app [data-step-hint] {background:transparent;border:1px dashed #bd936d;color:var(--accent);margin:0}
+#textbook-app [data-step-hint]:hover {background:#fff3e8}
+#textbook-app :is(.merzlyak-plan,.proof-checklist) {background:transparent;padding:0;border:none;margin:.15rem 0}
+#textbook-app :is(.merzlyak-plan,.proof-checklist)>summary {padding:.4rem 0;font-weight:500}
+.merzlyak-personal [data-final-form] {border-top:1px solid var(--line);padding-top:.45rem;margin:0}
+.merzlyak-personal [data-final-form]>label {font-size:.9rem;font-weight:550}
+.merzlyak-personal [data-final-form]>textarea {min-height:6rem}
+.manual-note {display:block;margin:.5rem 0 0;font-size:.76rem;line-height:1.4;color:var(--muted)}
+.merzlyak-personal .textbook-help {margin-top:.85rem;max-width:48rem}
+.merzlyak-personal .textbook-help>details {padding:.25rem .8rem}
+.merzlyak-personal .textbook-step {scroll-margin-top:.7rem}
+.merzlyak-personal .textbook-step h3 {margin:.25rem 0}
+.merzlyak-personal .textbook-step p {margin:.55rem 0}
+.merzlyak-personal .textbook-help {counter-reset:step}
+[data-step]>h3:before {counter-increment:step;content:counter(step) ". ";color:var(--accent)}
+.merzlyak-personal .journey-next {margin:.85rem 0}
+@media(max-width:960px) {
+  .learning-journey {gap:1rem}
+  .catalog-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-filters label[for=catalog-chapter] {grid-column:1/-1}
+}
+@media(max-width:850px) {
+  .merzlyak-personal .textbook-main {gap:.25rem}
+  .merzlyak-personal .textbook-main .merzlyak-figure {max-width:565px;align-self:center}
+  .merzlyak-personal .textbook-condition {font-size:.97rem}
+  .merzlyak-personal .textbook-model .am-svg {min-height:0}
+  .merzlyak-personal .merzlyak-task-actions {margin:.1rem 0 .3rem}
+  #textbook-app .merzlyak-task-actions button {padding:.4rem}
+}
+@media(max-width:740px) {
+  .learning-journey {grid-template-columns:1fr}
+  .journey-actions button {width:auto;flex:1 1 auto}
+  .journey-actions [data-resume] {width:100%}
+  .course-heading {margin:.72rem 0 .38rem}
+  .course-heading p {font-size:.78rem}
+  .journey-start {gap:.5rem}
+  .journey-start img {height:auto}
+  .catalog-filters {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .catalog-filters label[for=catalog-chapter] {grid-column:auto}
+}
+@media(max-width:490px) {
+  .merzlyak-book :is(#textbook-app,.merzlyak-navigation) {padding-inline:.6rem}
+  .course-heading h1 {font-size:.99rem}
+  .journey-start {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:.65rem 0}
+  .journey-question {display:contents}
+  .journey-question p {font-size:clamp(1.27rem,6.5vw,1.6rem);margin:0;line-height:1.08}
+  .journey-start img {grid-row:1;grid-column:2}
+  #textbook-app .journey-question [data-example] {grid-column:1/-1}
+  .journey-actions {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;padding-block:.5rem}
+  .journey-actions [data-resume],.journey-actions [data-catalog-shortcut=exact],.journey-actions [data-catalog-shortcut=retry] {grid-column:1/-1}
+  .journey-actions [data-resume]+[data-catalog-shortcut] {grid-column:1/-1}
+  #textbook-app .journey-actions button {font-size:.8rem;padding:.4rem .5rem}
+  .catalog-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-filters label[for=catalog-chapter] {grid-column:1/-1}
+  .catalog-results nav button {padding-inline:.5rem}
+  #textbook-app.merzlyak-personal main>header {gap:.1rem .45rem;margin:.15rem 0 .4rem}
+  #textbook-app.merzlyak-personal main>header>button,.merzlyak-personal main>header>p,.merzlyak-personal main>header>.lesson-work-status {font-size:.76rem}
+  .merzlyak-personal main>header>p:not(.lesson-work-status) {display:none}
+  .merzlyak-personal main>header>h1 {font-size:1.2rem}
+  .merzlyak-personal .textbook-condition {font-size:.93rem}
+  .merzlyak-personal .textbook-help>details {padding:.1rem .4rem}
+  .merzlyak-personal details details {padding:.25rem .45rem}
+}

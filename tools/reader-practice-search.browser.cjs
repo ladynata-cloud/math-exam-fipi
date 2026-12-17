@@ -1,0 +1,91 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const url='https://mathexam.space/books/oge-practice/';
+const html=fs.readFileSync(path.resolve(__dirname,'../books/oge-practice/index.html'),'utf8');
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME75,headless:true});
+  try{
+    for(const width of [320,390,768,1280]){
+      const page=await browser.newPage({viewport:{width,height:760},serviceWorkers:'block'});
+      const errors=[];
+      page.setDefaultTimeout(3500);
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.route('**/*',route=>{
+        if(route.request().url().split('?')[0]===url)return route.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+        errors.push(route.request().url());return route.abort();
+      });
+      const el=id=>page.locator('#'+id);
+      const keys=()=>page.locator('#choices button').evaluateAll(nodes=>nodes.map(b=>b.dataset.key));
+      const current=()=>page.evaluate(()=>location.href);
+      const param=async k=>new URL(await current()).searchParams.get(k);
+      await page.goto(url+'?edition=79&p=11');
+      assert.equal((await keys()).length,10);
+      assert.equal(await el('byPage').getAttribute('aria-pressed'),'true');
+      await el('byTask').click();
+      assert.deepEqual(await keys(),['d06']);
+      assert.equal(await param('task'),'11');
+      assert.equal(await param('p'),null);
+      await page.reload();
+      assert.equal(await el('edition').inputValue(),'79');
+      assert.equal(await el('find').inputValue(),'11');
+      assert.deepEqual(await keys(),['d06']);
+      for(let task=1;task<=25;task++){
+        await el('find').fill(String(task));
+        const hits=await keys();
+        if(task<=5)assert.deepEqual(hits.slice().sort(),['04','05','06','07','08','09','10','11','12','13']);
+        else assert.equal(hits.length,1,'task '+task);
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      }
+      await el('find').fill('7');
+      assert.deepEqual(await keys(),['roots']);
+      await el('byPage').click();
+      assert.equal(await param('p'),'7');
+      assert(!(await keys()).includes('roots'));
+      await el('find').fill('№7');
+      assert.equal(await el('byTask').getAttribute('aria-pressed'),'true');
+      assert.deepEqual(await keys(),['roots']);
+      assert((await page.locator('#choices button').boundingBox()).y<720);
+      await el('find').press('Enter');
+      assert.match(await el('problem').innerText(),/√56/);
+      assert.equal(await param('task'),null);
+      assert.equal(await param('p'),'31');
+      assert.equal(await el('back').getAttribute('href'),'https://mathexam.space/books/oge-links.html?edition=79&p=31#find-topic');
+      await el('answer').fill('8');await el('answer').press('Enter');
+      await page.goBack();
+      await el('picker').waitFor();
+      assert.equal(await param('task'),'7');
+      assert.equal(await el('find').inputValue(),'7');
+      await page.goForward();
+      await el('task').waitFor();
+      assert.match(await el('tip').innerText(),/левее/);
+      await el('choose').click();
+      assert.equal(await el('find').inputValue(),'31');
+      await el('find').fill('корень из 56');
+      assert(!new URL(await current()).searchParams.has('p'));
+      assert(!decodeURI(await current()).includes('корень'));
+      assert.deepEqual(await keys(),['roots']);
+      await el('find').fill('стр. 10');
+      await el('find').press('Enter');
+      assert.equal((await keys()).length,21);
+      assert(await el('picker').isVisible());
+      await el('byTask').click();
+      assert.deepEqual(await keys(),['53']);
+      await el('find').fill('26');
+      assert.deepEqual(await keys(),[]);
+      await el('find').fill('стр. 66');
+      await el('find').press('Enter');
+      assert.equal(await param('t'),'d01');assert.equal(await param('p'),'66');
+      await page.goto(url+'?task=7&open=1');
+      assert.equal(await param('t'),'40');assert.equal(await param('p'),'31');
+      assert.match(await el('tip').innerText(),/левее/);
+      await page.goto(url+'?task=2&open=1');
+      assert.equal((await keys()).length,10);
+      assert.equal(await el('back').getAttribute('href'),'https://mathexam.space/books/oge-links.html?edition=75&task=2#find-topic');
+      assert.deepEqual(errors,[]);
+      await page.close();
+      console.log('READER_SEARCH_OK',width);
+    }
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

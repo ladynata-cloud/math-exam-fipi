@@ -10,7 +10,7 @@ const meta=[
 ['units',2,'Величины в реальном мире','Сначала назови величину: длина, площадь, объём или масса. У единиц площади и объёма другой коэффициент перевода, чем у длины.','units'],
 ['data',3,'Читать таблицу и диаграмму','Определи, что показывает одна отметка шкалы. Сравнивай одинаковые величины и считай только указанный промежуток.','add'],
 ['formulas',4,'Подстановка в формулу','Сначала приведи данные к единицам формулы. Возведи в степень всё указанное выражение, затем выполни умножение и деление.','order'],
-['probability',5,'Доля подходящих исходов','Если исходы равновозможны, вероятность — число подходящих исходов, делённое на число всех исходов. Для противоположного события вычти вероятность из 1.','fraction'],
+['probability',5,'Доля подходящих исходов','Если исходы равновозможны, вероятность — число подходящих исходов, делённое на число всех исходов. Если белых шаров в k раз больше, чем зелёных, прими зелёные за одну часть. Тогда всего k + 1 частей, а вероятность вынуть зелёный шар равна 1/(k + 1). Для противоположного события вычти вероятность из 1.','fraction'],
 ['choice',6,'Цена с доставкой и ограничениями','Сначала исключи неподходящие варианты. Затем для каждого оставшегося посчитай полные расходы. Минимальная цена одной вещи не всегда означает минимальный итог.','percent'],
 ['graphs',7,'Наклон, изменение и производная','Высота точки показывает значение функции. Наклон касательной показывает скорость изменения. Положительный наклон — рост, отрицательный — убывание. Горизонтальная касательная имеет нулевой наклон.','signs'],
 ['logic',8,'Все, некоторые, ни один','Из утверждения «все A являются B» нельзя заключить, что все B являются A. Чтобы опровергнуть «все», достаточно одного контрпримера.','logic'],
@@ -62,7 +62,53 @@ function roundPractice(seed=1){
  const quotient=remainder===0?answer:answer-1;
  return notebookTask(seed,quotient*pack+remainder,pack);
 }
-function task(id,seed=1){let k=2+(seed%7),j=seed%3,t={id,seed,pos:meta.find(x=>x.id===id)?.pos,steps:[],model:{kind:id,k},answer:0};const set=(q,a,steps,model)=>Object.assign(t,{q,answer:a,steps,model:model||t.model});
+// Keep the original generator for old drafts and completed reports. New
+// lessons vary the answer as well as the numbers in the question.
+function task(id,seed=1){
+ const n=Math.abs(Math.trunc(seed));
+ const make=(q,answer,steps,params,model={kind:id,k:2+n%7})=>({id,seed,pos:id==='probability'?5:20,q,answer,steps,params,model});
+ if(id==='probability'){
+  if(n%4<2){
+   const ratio=[3,4,7,9,19][Math.floor(n/4)%5],major=n%2===1;
+   const color=major?'белый':'зелёный',parts=major?ratio:1;
+   const factor=counted(ratio,'раз','раза','раз');
+   return make(`В мешке только белые и зелёные шары. Белых в ${factor} больше, чем зелёных. Наугад вынимают один шар. Какова вероятность вынуть ${color} шар?`,
+    parts/(ratio+1),[
+     S('Если зелёные шары составляют одну часть, сколько частей составляют все шары?',ratio+1,`Всего частей — ${ratio} + 1. В знаменателе нужно учесть шары обоих цветов.`),
+     S(`Какова вероятность вынуть ${color} шар?`,parts/(ratio+1),`Делим число подходящих частей (${parts}) на общее число частей (${ratio+1}).`)
+    ],{ratio,major});
+  }
+  const total=20*(1+n%7),bad=(total/20)*(2+Math.floor(n/4)%7),fault=n%2===1;
+  const goal=fault?bad:total-bad,which=fault?'бракованную':'исправную';
+  return make(`В коробке ${total} деталей. Из них бракованных — ${bad}. Наугад выбирают деталь. Какова вероятность выбрать ${which} деталь?`,
+   goal/total,[
+    S('Сколько деталей исправны?',total-bad,`Вычитаем число бракованных деталей из общего числа деталей.`),
+    S(`Какова вероятность выбрать ${which} деталь?`,goal/total,`Делим число ${fault?'бракованных':'исправных'} деталей на общее число деталей.`)
+   ],{total,bad,fault});
+ }
+ if(id==='motion'){
+  const v=30+5*(n%9),speed=[v,v+20,v+45],times=[[1,2,1],[2,1,2],[1,1,2],[2,2,1],[1,3,1]][Math.floor(n/9)%5];
+  const dist=speed.map((s,i)=>s*times[i]),length=dist.reduce((a,b)=>a+b),hours=times.reduce((a,b)=>a+b);
+  return make(`Первые ${dist[0]} км ехали со скоростью ${speed[0]} км/ч, следующие ${dist[1]} км — ${speed[1]} км/ч, затем ${dist[2]} км — ${speed[2]} км/ч. Остановок не было. Найдите среднюю скорость в км/ч.`,
+   length/hours,[
+    ...times.map((h,i)=>S(`Время ${['первого','второго','третьего'][i]} участка, ч?`,h,`Раздели путь ${dist[i]} км на скорость ${speed[i]} км/ч.`)),
+    S('Чему равен весь путь в километрах?',length,'Сложи расстояния трёх участков.'),
+    S('Чему равна средняя скорость в км/ч?',length/hours,`Время в пути составляет (${times.join(' + ')}) ч. Раздели весь путь на это время.`)
+   ],{dist,speed},{kind:'journey',dist,speed});
+ }
+ if(id==='mixtures'){
+  const [parts,added]=[[2,1],[1,1],[3,1],[1,2]][Math.floor(n/7)%4],unit=2+n%7;
+  const mass=parts*unit,water=added*unit,rate=(parts+added)*(3+n%7),salt=mass*rate/100;
+  return make(`В ${mass} кг раствора содержится ${rate}% соли. Добавили ${water} кг воды. Сколько процентов соли содержится в новом растворе?`,
+   parts*(3+n%7),[
+    S('Какова масса соли в килограммах?',salt,`Умножь ${mass} на ${rate} и раздели на 100.`),
+    S('Какова новая масса раствора в килограммах?',mass+water,'Сложи исходную массу раствора и массу воды.'),
+    S('Какова новая концентрация в процентах?',parts*(3+n%7),'Массу соли раздели на новую массу раствора и умножь на 100.')
+   ],{mass,water,rate});
+ }
+ return originalTask(id,seed);
+}
+function originalTask(id,seed=1){let k=2+(seed%7),j=seed%3,t={id,seed,pos:meta.find(x=>x.id===id)?.pos,steps:[],model:{kind:id,k},answer:0};const set=(q,a,steps,model)=>Object.assign(t,{q,answer:a,steps,model:model||t.model});
 switch(id){
 case 'round':return notebookTask(seed,k*9+4,9);
 case 'units':set(`${k} л воды перелили в сосуд. Какой объём в см³ занимает вода?`,k*1000,[S('Сколько сантиметров в 1 дм?',10,'Литр — кубический дециметр.'),S('Сколько см³ в 1 дм³?',1000,'10·10·10, потому что измерений три.'),S('Каков весь объём?',k*1000,'Умножь количество литров на 1000.')]);break;
@@ -115,5 +161,5 @@ function answerText(item){
  }
  return String(value).replace('.',',');
 }
-const api={meta,task,parse,correct,digits22,F,answerText,counted,roundPractice};root.PathData=api;if(typeof module!=='undefined')module.exports=api;
+const api={meta,task,originalTask,parse,correct,digits22,F,answerText,counted,roundPractice};root.PathData=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -8,8 +8,48 @@ const letters={'а':'a','в':'b','с':'c','е':'e','н':'h','к':'k','м':'m','�
 function normalize(value){return String(value).normalize('NFKC').toLowerCase().replace(/[₀-₉]/g,c=>sub[c]).replace(/[авсенкмортху]/g,c=>letters[c]||c).replace(/ё/g,'е').replace(/\s+/g,'').replace(/[−–]/g,'-');}
 function classify(step,input,math){
  if(!String(input).trim())return {status:'empty',message:'Сначала запиши свой ответ.'};
- if(step.kind==='number')return math.classifyAnswer(input,step.answers);
- return {status:step.answers.some(v=>normalize(v)===normalize(input))?'correct':'wrong'};
+ if(step.kind==='number'){
+  const variants=step.unit?[...step.answers,...step.answers.map(v=>v+' '+step.unit)]:step.answers;
+  return math.classifyAnswer(input,variants);
+ }
+ const given=normalize(input);
+ if(step.answers.some(v=>normalize(v)===given))return {status:'correct'};
+ // A plane through three named vertices is independent of their order.
+ // Rays and angles are never sorted.
+ if(step.answers.some(v=>v.startsWith('(')&&v.endsWith(')'))&&!step.prompt.includes('в порядке')){
+  const points=value=>{
+   const text=normalize(value).replace(/^\((.+)\)$/,'$1');
+   if(!/^(?:[a-z]\d?){3}$/u.test(text))return null;
+   return text.match(/[a-z]\d?/gu).sort().join(' ');
+  };
+  const vertices=points(input);
+  if(vertices&&step.answers.some(v=>points(v)===vertices))return {status:'correct'};
+ }
+ return {status:'wrong'};
+}
+function retryAdvice(task,index,input,math){
+ const step=task.steps[index],value=normalize(input);
+ for(const [choices,note]of Object.entries(step.mistakes||{})){
+  const variants=choices.split('|');
+  const match=step.kind==='number'
+   ?math.classifyAnswer(String(input).replace(/\s*(?:°|градус(?:а|ов)?|см(?:²|\^2)?)\s*$/iu,''),variants).status==='correct'
+   :variants.some(v=>normalize(v)===value);
+  if(match)return note;
+ }
+ if(step.kind==='edge'){
+  if(/^[a-z]\d?$/u.test(value))return 'Ты указал только одну точку. Выбери вторую точку на той же линии.';
+  const pair=value.match(/^([a-z]\d?)([a-z]\d?)$/u);
+  if(pair&&pair[1]===pair[2])return 'Точка повторена дважды. Для прямой нужны две разные точки.';
+  if(pair&&step.answers.some(v=>normalize(v)===pair[2]+pair[1]))return 'Получился луч с другим началом. Первой запиши точку, из которой выходит нужный луч.';
+  if(task.scene==='cube-six'&&pair){
+   const vertices=pair.slice(1).map(v=>v.toUpperCase()),edges=rawScene(task.scene).construction;
+   const position=edges.findIndex(e=>vertices.every(v=>e.split(' ').includes(v)));
+   if(position>=0&&position<index)return 'Эта сторона уже построена. Перейди на соседнюю грань через конец последней стороны.';
+   if(position>index)return 'Это сторона сечения на другой грани. Начни с точки '+edges[index][0]+' и двигайся по грани, указанной в вопросе.';
+   return vertices.every(v=>/^[M-S]$/.test(v))?'Это диагональ сечения. Точки не лежат на одной грани куба. Найди вторую точку в той же грани.':'Выбирай только отмеченные середины рёбер. Вершины куба в этом сечении не лежат.';
+  }
+ }
+ return step.retry||step.hint;
 }
 function initial(task){return {index:0,repeat:false,rows:task.steps.map(()=>({draft:'',selection:[],wrong:0,hint:false,reveal:false,reference:false,done:false,outcome:''}))};}
 function restore(task,raw){
@@ -73,7 +113,7 @@ function rawScene(name){
   const base=scenes.cube,points={...base.points,M:[2,1,0],N:[1,2,0],P:[0,2,1],Q:[0,1,2],R:[1,0,2],S:[2,0,1]};
   return {
    ...base,points,construction:['M N','N P','P Q','Q R','R S','S M'],
-   labelOffsets:{B:[7,19],M:[8,17],N:[-15,19],P:[-17,16]}
+   labelOffsets:{B:[7,19],M:[8,17],N:[-15,19],P:[-17,16],Q:[-14,-10]}
   };
  }
  if(name==='cube-mid'){
@@ -100,7 +140,7 @@ function sceneFor(name){
   lineParts:(a,b)=>visibilityParts(project(a),project(b),surfaces,1e-6)
  };
 }
-function renderScene(doc,name,kind,choose,completed=0){
+function renderScene(doc,name,kind,choose,completed=0,marks=[],featured=false){
  const data=sceneFor(name);if(!data)return null;
  const wrap=doc.createElement('div');wrap.className='ep-scene';
  const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');
@@ -114,7 +154,7 @@ function renderScene(doc,name,kind,choose,completed=0){
  for(const face of data.visibleFaces)shape('polygon',{points:polygonPoints(face.map(v=>data.points[v])),fill:'#deebe7','fill-opacity':.55,stroke:'none'});
  const layers={hidden:shape('g',{}),visible:shape('g',{})};
  function drawSegment(edge,attrs,parents=layers){
-  const [a,b]=edge.split(' ').map(label=>data.points[label]);
+  const [a,b]=typeof edge==='string'?edge.split(' ').map(label=>data.points[label]):edge;
   const [x,y]=project(a),[endX,endY]=project(b);
   const dx=endX-x,dy=endY-y,length=Math.hypot(dx,dy);
   if(length<.001)return;
@@ -141,31 +181,54 @@ function renderScene(doc,name,kind,choose,completed=0){
  for(const edge of data.construction?.slice(0,completed)||[]){
   drawSegment(edge,{stroke:'#b77315','stroke-width':3.4,'data-ep-built':edge});
  }
+ // Two sides of the square lie on the rays. Project the remaining sides
+ // in their true plane, with the same hidden-line test as for solid edges.
+ for(const [first,vertex,last,after=0] of marks){
+  if(completed<after)continue;
+  const center=data.points[vertex];
+  const offset=id=>{
+   const d=minus(data.points[id],center);
+   return d.map(n=>n*.28/Math.hypot(...d));
+  };
+  const a=offset(first),b=offset(last);
+  const start=center.map((x,i)=>x+a[i]),end=center.map((x,i)=>x+b[i]);
+  const corner=start.map((x,i)=>x+b[i]);
+  for(const segment of [[start,corner],[corner,end]]){
+   drawSegment(segment,{stroke:'#16745d','stroke-width':2,'data-ep-right-angle':[first,vertex,last].join(' ')});
+  }
+ }
  const selectionLayers={hidden:shape('g',{},layers.hidden),visible:shape('g',{},layers.visible)};
  if(name.startsWith('triangle')){
-  const mark=points=>shape('polyline',{points:polygonPoints(points),fill:'none',stroke:'#187453','stroke-width':1.8});
+  const mark=points=>shape('polyline',{points:polygonPoints(points),fill:'none',stroke:'#187453','stroke-width':2});
   mark([[.2,0,0],[.2,0,.2],[0,0,.2]]);
   if(data.perpendicularLine){
    const [b]=data.points.B,L=project([b,-.35,0]),R=project([b,1.2,0]);
    shape('line',{x1:L[0],y1:L[1],x2:R[0],y2:R[1],stroke:'#16745d','stroke-width':2.2});
    const l=shape('text',{x:R[0]+6,y:R[1]-5,fill:'#16745d','font-size':16});l.textContent='l';
-   mark([[b-.2,0,0],[b-.2,.2,0],[b,.2,0]]);
+   mark([[b-.28,0,0],[b-.28,.28,0],[b,.28,0]]);
+   if(completed>=2){
+    const direction=minus(data.points.A,data.points.B);
+    const [dx,,dz]=direction.map(x=>x*.23/Math.hypot(...direction));
+    mark([[b+dx,0,dz],[b+dx,-.23,dz],[b,-.23,0]]);
+   }
   }
  }
  const nodes=new Map(),buttonList=doc.createElement('div');buttonList.className='ep-point-buttons';
  for(const [label,p]of Object.entries(data.points)){
   const [x,y]=project(p),g=shape('g',{'data-ep-point':label});
   const c=doc.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',4.5);c.setAttribute('fill','#224a62');g.append(c);
-  const [offsetX,offsetY]=data.labelOffsets?.[label]??[label.startsWith('D')?-17:7,label==='A'||label==='H'?18:-8];
+  const offsets=name.startsWith('triangle')?{A:[-17,-6],B:[6,16]}:
+   name.startsWith('cube')?{A1:[-26,1],B:[5,17],B1:[6,16],C:[7,10],D1:[-23,-6]}:{};
+  const [offsetX,offsetY]=data.labelOffsets?.[label]??offsets[label]??[label.startsWith('D')?-17:7,label==='A'||label==='H'?18:-8];
   const t=doc.createElementNS(ns,'text');t.setAttribute('x',x+offsetX);t.setAttribute('y',y+offsetY);t.setAttribute('font-size','16');t.setAttribute('font-weight','650');t.setAttribute('fill','#213c4d');t.textContent=label.replace(/1/g,'₁').replace(/2/g,'₂').replace(/3/g,'₃').replace(/4/g,'₄');g.append(t);
-  if(kind==='point'||kind==='edge'){
+  if((kind==='point'||kind==='edge')&&(!featured||/^[M-S]$/.test(label))){
    const hit=doc.createElementNS(ns,'circle');hit.setAttribute('cx',x);hit.setAttribute('cy',y);hit.setAttribute('r','14');hit.setAttribute('fill','transparent');g.prepend(hit);g.style.cursor='pointer';g.addEventListener('click',()=>choose(label));
    const b=doc.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label','Точка '+label);b.addEventListener('click',()=>choose(label));buttonList.append(b);nodes.set(label,{c,b});
   }
  }
  wrap.append(svg);
  if(kind==='point'||kind==='edge'){
-  const p=doc.createElement('p');p.className='ep-note';p.textContent=kind==='edge'?'Выбери две вершины по порядку или введи обозначение вручную.':'Выбери точку на рисунке или введи её обозначение.';wrap.append(p,buttonList);
+  const p=doc.createElement('p');p.className='ep-note';p.textContent=kind==='edge'?'Выбери две точки на рисунке или введи обозначение вручную.':'Выбери точку на рисунке или введи её обозначение.';wrap.append(p,buttonList);
  }
  return {wrap,highlight(selected){
   selectionLayers.hidden.replaceChildren();selectionLayers.visible.replaceChildren();
@@ -173,7 +236,7 @@ function renderScene(doc,name,kind,choose,completed=0){
    const edge=selected.join(' ');
    drawSegment(edge,{stroke:'#bf4b30','stroke-width':3.4,'data-ep-selection':edge},selectionLayers);
   }
-  for(const [v,{c,b}]of nodes){const on=selected.includes(v);c.setAttribute('fill',on?'#bf4b30':'#224a62');c.setAttribute('r',on?'7':'4.5');b.setAttribute('aria-pressed',String(on));}
+  for(const [v,{c,b}]of nodes){const on=selected.includes(v);c.parentNode.classList.toggle('selected',on);c.setAttribute('fill',on?'#bf4b30':'#224a62');c.setAttribute('r',on?'7':'4.5');b.setAttribute('aria-pressed',String(on));}
  }};
 }
 function create({doc,storage,math,data=root.AtanasyanPracticeData}){
@@ -185,52 +248,97 @@ function create({doc,storage,math,data=root.AtanasyanPracticeData}){
  function write(key,value){try{if(!storage){storageOK=false;return;}storage.setItem(key,value);}catch{storageOK=false;}}
  const memory=new Map();
  function get(key,task){if(!memory.has(key))memory.set(key,restore(task,read(key)));return memory.get(key);}
- function render(lesson){
+ function progress(lesson){
+  const point=lesson.source.collection==='theory'?Number(lesson.source.point):null;
+  const topic=data.topics[point],extra=data.supplements[lesson.id];
+  if(!topic&&!extra)return null;
+  const key=PREFIX+(topic?'point-'+point:lesson.id),tasks=topic?topic.tasks:[extra];
+  const states=tasks.map((t,i)=>get(key+':'+i,t));
+  const unfinished=states.findIndex(s=>!allDone(s)&&s.rows.some(r=>r.done||r.draft||r.hint||r.reference));
+  const done=states.filter(allDone).length;
+  return {done,total:tasks.length,unfinished,independent:states.filter(s=>allDone(s)&&!s.repeat&&s.rows.every(r=>r.outcome==='independent')).length};
+ }
+ function render(lesson,feature=null){
   const source=lesson.source;if(source.bookId!==BOOK)return null;
   const p=source.collection==='theory'?Number(source.point):null,topic=data.topics[p],extra=data.supplements[lesson.id];
   if(!topic&&!extra)return null;
   const key=PREFIX+(topic?'point-'+p:lesson.id),tasks=topic?topic.tasks:[extra];
   const shell=el('section',undefined,{class:'ep-panel',id:'early-practice','aria-label':'Пошаговая самостоятельная тренировка'});
-  shell.append(el('h2',topic?'Закрепи пункт '+p:'Пошаговая мастерская к задаче №'+source.exercise),el('p',topic?'Новые авторские задачи. Решай по одному действию.':'Дополнительная тренировка по условию или его числовому частному случаю.',{class:'ep-note'}));
-  let rule=null;if(topic){rule=el('details',undefined,{class:'ep-rule'});rule.append(el('summary','Короткое правило (опора)'),el('p',topic.rule));shell.append(rule);rule.addEventListener('toggle',()=>{if(rule.open&&current&&!current.rows[current.index].done){current.rows[current.index].reference=true;save();}});}
-  const switcher=el('nav',undefined,{class:'ep-switch','aria-label':'Выбор упражнения'}),body=el('div',undefined,{class:'ep-body'});shell.append(switcher,body);
-  let active=Math.max(0,Math.min(tasks.length-1,Number(read(key+':last'))||0)),current;
-  function save(){write(key+':'+active,JSON.stringify(current));if(!storageOK){let note=shell.querySelector('.ep-storage');if(!note){note=el('p','Сохранение в браузере недоступно. Результат останется только в этой открытой странице.',{class:'ep-note ep-storage'});shell.append(note);}}}
+  const featuredIndex=feature?tasks.findIndex(t=>t.scene==='cube-six'):-1;
+  const featured=featuredIndex>=0;
+  if(featured){
+   shell.className='ep-feature';
+   shell.id='cube-practice';
+   shell.setAttribute('aria-label','Построение сечения куба');
+  }else shell.append(el('h2',topic?'Закрепи пункт '+p:'Пошаговая мастерская к задаче №'+source.exercise),el('p',topic?'Новые авторские задачи. Решай по одному действию.':'Дополнительная тренировка по условию или его числовому частному случаю.',{class:'ep-note'}));
+  let rule=null;if(topic&&!featured){rule=el('details',undefined,{class:'ep-rule'});rule.append(el('summary','Короткое правило (опора)'),el('p',topic.rule));shell.append(rule);rule.addEventListener('toggle',()=>{if(rule.open&&current&&!current.rows[current.index].done){current.rows[current.index].reference=true;save();}});}
+  const switcher=el('nav',undefined,{class:'ep-switch','aria-label':'Выбор упражнения'}),body=el('div',undefined,{class:'ep-body'});if(!featured)shell.append(switcher);shell.append(body);
+  const savedIndex=Number(read(key+':last'));
+  let active=featured?featuredIndex:Number.isInteger(savedIndex)&&tasks[savedIndex]?savedIndex:0,current;
+  function save(){write(key+':last',String(active));write(key+':'+active,JSON.stringify(current));if(!storageOK){let note=shell.querySelector('.ep-storage');if(!note){note=el('p','Сохранение в браузере недоступно. Результат останется только в этой открытой странице.',{class:'ep-note ep-storage'});shell.append(note);}}}
   function updateSwitcher(){
+   if(featured)return;
    switcher.replaceChildren();
    tasks.forEach((t,i)=>{const state=get(key+':'+i,t),suffix=allDone(state)?' · '+statusOf(state):'';switcher.append(button((i+1)+'. '+t.title+suffix,()=>{active=i;write(key+':last',String(i));draw();},{'aria-pressed':String(active===i)}));});
   }
   function draw(){
    const task=tasks[active];current=get(key+':'+active,task);updateSwitcher();body.replaceChildren();
    const row=current.rows[current.index],step=task.steps[current.index];if(rule?.open&&!row.done){row.reference=true;save();}
-   body.append(el('h3',task.title),el('p',task.given,{class:'ep-given'}));
+   if(!featured)body.append(el('h3',task.title),el('p',task.given,{class:'ep-given'}));
+   if(!featured&&current.index>0){
+    const recap=el('details',undefined,{class:'ep-rule'});
+    recap.append(el('summary','Что уже известно из решения'));
+    for(const item of task.steps.slice(0,current.index))recap.append(el('p',item.why));
+    body.append(recap);
+   }
    const progress=el('div',undefined,{class:'ep-progress','aria-label':'Прогресс по шагам'});
    task.steps.forEach((s,i)=>{const r=current.rows[i],b=button(String(i+1),()=>{current.index=i;save();draw();},{'aria-label':'Шаг '+(i+1)+(r.done?' выполнен':''),'aria-current':i===current.index?'step':'false'});b.disabled=i>0&&!current.rows[i-1].done;b.dataset.outcome=r.outcome;progress.append(b);});body.append(progress);
    const taskGrid=el('div',undefined,{class:'ep-grid'}),control=el('div',undefined,{class:'ep-control'});
-   control.append(el('p','Шаг '+(current.index+1)+' из '+task.steps.length,{class:'ep-note'}),el('label',step.prompt,{for:'ep-answer',class:'ep-prompt'}));
+   if(featured){
+    const text=el('div',undefined,{class:'ep-heading'});
+    text.append(el('p','Пункт 14   /   Сечения   ·   Шаг '+(current.index+1)+' из '+task.steps.length,{class:'ep-note'}),
+     el('h2','Как получить шестиугольник в кубе?'),
+     el('p','Отмеченные середины шести рёбер лежат в одной плоскости.'));
+    taskGrid.append(text);
+    control.append(el('label',row.done?'Твоя сторона сечения':current.index===0?'Выбери две отмеченные точки на нижней грани.':step.prompt,{for:'ep-answer',class:'ep-prompt'}));
+   }else control.append(el('p','Шаг '+(current.index+1)+' из '+task.steps.length,{class:'ep-note'}),el('label',step.prompt,{for:'ep-answer',class:'ep-prompt'}));
    const form=el('form',undefined,{class:'ep-form'}),input=el('input',undefined,{id:'ep-answer',type:'text',autocomplete:'off',maxlength:'180',placeholder:step.kind==='number'?'Число, дробь или корень':'Обозначение или короткий ответ'});input.value=row.draft;input.readOnly=row.done;
    function choose(v){
     if(row.done)return;
     if(step.kind==='edge'&&row.selection.length===1&&!row.selection.includes(v))row.selection.push(v);
     else row.selection=[v];
-    input.value=row.selection.join('');row.draft=input.value;fig.highlight(row.selection);save();
+    input.value=row.selection.join('');row.draft=input.value;fig.highlight(row.selection);feedback.textContent='';save();
    }
-   const fig=renderScene(doc,task.scene,step.kind,choose,current.rows.filter(r=>r.done).length);
+   const fig=renderScene(doc,task.scene,row.done?'':step.kind,choose,current.rows.filter(r=>r.done).length,task.marks,featured);
    if(fig){fig.highlight(row.done?[]:row.selection);taskGrid.append(fig.wrap);}
+   if(featured){
+    const choices=fig.wrap.querySelector('.ep-point-buttons');
+    if(choices)control.append(choices);
+    input.placeholder='Две точки';
+   }
    const feedback=el('p',undefined,{class:'ep-feedback',role:'status','aria-live':'polite'});
    const hintBox=el('div',undefined,{class:'ep-hint'});const hint=button('Подсказка',()=>{row.hint=true;save();draw();});const reveal=button('Показать решение шага',()=>{row.hint=true;row.reveal=true;save();draw();});
-   const check=el('button','Проверить шаг',{type:'submit',class:'early-primary'});check.disabled=row.done;
+   const check=el('button',featured?'Проверить':'Проверить шаг',{type:'submit',class:'early-primary'});check.disabled=row.done;
    const insert=el('div',undefined,{class:'ep-symbols','aria-label':'Математические символы'});
    function updateDraft(){row.draft=input.value;row.selection=[];fig?.highlight(row.selection);save();feedback.textContent='';}
    for(const token of (step.kind==='number'?['√','/','°']:['⊥','∥','₁','∠']))insert.append(button(token,()=>{if(row.done)return;const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.setSelectionRange(start+token.length,start+token.length);updateDraft();input.focus();}));
    input.addEventListener('input',updateDraft);
    form.addEventListener('submit',event=>{event.preventDefault();if(row.done)return;row.draft=input.value;const result=classify(step,input.value,math);
     if(result.status==='correct'){row.done=true;row.outcome=row.hint||row.reveal||row.reference?'assisted':row.wrong?'corrected':'independent';save();draw();return;}
-    if(result.status==='wrong'){row.wrong=Math.min(99,row.wrong+1);save();feedback.textContent='Пока не совпало. '+(row.wrong>=2?'Открой подсказку к этому действию.':'Проверь обозначение и условие.');}
+    if(result.status==='wrong'){
+     row.wrong=Math.min(99,row.wrong+1);save();
+     feedback.textContent='Пока не совпало. '+retryAdvice(task,current.index,input.value,math);
+     if(row.wrong>=2&&!row.hint)feedback.textContent+=' Можно открыть подсказку к этому шагу.';
+    }
     else feedback.textContent=result.message||'Проверь запись.';
     feedback.dataset.result='retry';
    });
-   form.append(input,insert,check,feedback);control.append(form);
+   form.append(input);
+   if(!row.done){
+    if(!featured&&step.kind!=='point'&&step.kind!=='edge')form.append(insert);
+    form.append(check,feedback);
+   }
+   control.append(form);
    if(row.done){const explain=el('div',undefined,{class:'ep-correct',role:'status'});explain.append(el('strong',current.repeat?'Верно — повторение':row.outcome==='independent'?'Верно — самостоятельно':row.outcome==='corrected'?'Верно — после исправления':'Верно — с опорой'),el('p',step.why));control.append(explain);}
    else {if(row.hint){hintBox.append(el('p',step.hint));if(!row.reveal)hintBox.append(reveal);}else hintBox.append(hint);if(row.reveal)hintBox.append(el('p','Объяснение: '+step.why),el('p','Теперь введи ответ сам: '+step.answers[0]));control.append(hintBox);}
    if(row.done&&current.index<task.steps.length-1)control.append(button('Следующее действие →',()=>{current.index++;save();draw();},{class:'early-primary'}));
@@ -240,11 +348,25 @@ function create({doc,storage,math,data=root.AtanasyanPracticeData}){
     const reset=button('Повторить с начала',()=>{const repeated=initial(task);repeated.repeat=true;memory.set(key+':'+active,repeated);current=repeated;save();draw();});
     done.append(reset);control.append(done);
    }
+   if(featured){
+    const more=button('Теория и примеры',feature.open,{class:'ep-to-lesson'});
+    control.append(more);
+    feature.update();
+   }
    taskGrid.append(control);body.append(taskGrid);
+   // Redraw replaces the previous focused button. Restore a useful, nearby
+   // reading position without opening the on-screen keyboard automatically.
+   if(body.isConnected&&featured&&!row.done&&!row.hint){
+    const figure=taskGrid.querySelector('.ep-scene');
+    figure.tabIndex=-1;figure.focus({preventScroll:true});figure.scrollIntoView?.({block:'nearest'});
+   }else if(body.isConnected){
+    const target=control.querySelector(row.done?'.ep-correct':row.hint?'.ep-hint':'.ep-prompt');
+    if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView?.({block:'nearest'});}
+   }
   }
   draw();return shell;
  }
- return {render};
+ return {render,progress};
 }
-const api={normalize,classify,initial,restore,statusOf,sceneFor,create};root.AtanasyanPractice=api;if(typeof module!=='undefined')module.exports=api;
+const api={normalize,classify,retryAdvice,initial,restore,statusOf,sceneFor,create};root.AtanasyanPractice=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

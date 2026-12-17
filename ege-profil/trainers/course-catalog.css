@@ -1,0 +1,40 @@
+/* Keep the catalogue in the reading flow, outside sticky toolbars and tab lists. */
+.trainer-breadcrumbs {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 12px;
+  margin:0 0 10px;
+}
+.trainer-breadcrumbs a[href="../index.html"] {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin:0;
+  padding:0;
+  background:transparent;
+  color:#426359;
+  font:600 15px/1.35 system-ui,sans-serif;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+a.trainer-catalog {
+  display:inline-flex;
+  align-items:center;
+  box-sizing:border-box;
+  min-height:44px;
+  max-width:100%;
+  padding:8px 12px;
+  border:1px solid #97cabb;
+  border-radius:10px;
+  background:#e2f4ed;
+  color:#075545;
+  font:700 15px/1.35 system-ui,sans-serif;
+  letter-spacing:normal;
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+a.trainer-catalog:hover { background:#ceecdf; text-decoration:underline; }
+a.trainer-catalog:focus-visible { outline:3px solid #12599d; outline-offset:3px; }
+#view-home > .trainer-catalog { margin-bottom:14px; }
+@media print { a.trainer-catalog {display:none} }

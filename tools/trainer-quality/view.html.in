@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathExam · Реестр качества</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:#16332e;font:16px/1.5 system-ui,sans-serif}button,select,input{font:inherit;color:inherit}
+header{background:#103d35;color:white}main,.wrap{width:min(1150px,94%);margin:auto}
+.wrap{padding:28px 0}h1{font-size:clamp(28px,4.5vw,41px);line-height:1.1;margin:10px 0 14px;letter-spacing:-.9px}h2{font-size:21px}
+.brand{color:#96dbbc;font-size:14px;letter-spacing:.1em;font-weight:700}p{margin:.4em 0}header p{color:#e2f3eb;max-width:76ch}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.metric{background:white;border:1px solid #dbe6df;padding:15px;border-radius:12px}.metric b{font-size:28px;line-height:1.1;display:block;margin-bottom:7px}.metric span{font-size:14px}
+.controls,.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}select,input,button{padding:11px;background:#fff;border:1px solid #a6bcb0;border-radius:9px;max-width:100%}button,summary,select{cursor:pointer}input{flex:1;min-width:230px}button:disabled{opacity:.4;cursor:auto}
+#results{margin:12px 0 22px;display:grid;gap:10px}article{border:1px solid #d8e4dd;background:#fff;border-radius:12px;padding:17px;overflow-wrap:anywhere}
+summary{font-weight:700}summary::marker{color:#317968}a{color:#006654;text-underline-offset:3px}h3{font-size:18px;margin:0 0 8px;line-height:1.25}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0 10px}.stats p{font-size:15px;padding-right:10px}.stats b{display:block;font-size:13px;color:#4d6a5e;margin-bottom:3px}
+small,.faint{font-size:14px;color:#576a62}aside{color:#465e56;margin-top:10px;padding-top:10px;border-top:1px solid #e5ede9}aside b{display:block;color:#183e34}
+.tag{display:inline-block;background:#eff4f1;color:#475f55;font-size:13px;border-radius:5px;padding:3px 7px;margin:0 4px 3px 0}.note{color:#184f40;background:#d9f2e5}.attention{background:#fff0d6;color:#7f4303}.dot{padding:0 8px}#intro{margin-bottom:20px;padding:13px 16px;background:#e7efea;border-radius:10px;font-size:15px}#intro p{max-width:92ch}
+.foot{justify-content:space-between;margin:0 0 15px}#count{margin-top:14px}.foot button{min-width:84px}footer{padding-bottom:32px}.path{font-size:13px;color:#5a6c65;margin-top:6px;display:block}
+@media(max-width:760px){#metrics{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:1fr;gap:0}.controls :where(select,input){width:100%}.metric{padding:12px}article{padding:14px}}
+</style>
+<header><div class="wrap"><div class="brand">MATHEXAM &nbsp; / &nbsp; ПРОВЕРКА УРОКОВ</div>
+<h1>Реестр качества тренажёров</h1>
+<p>Выберите тему или откройте проверенные сценарии. В каждой записи отдельно показано, что известно о математике, помощи ученику и работе экрана.</p>
+</div></header>
+<main><section id="metrics" aria-label="Охват проверки"></section>
+<details id="intro"><summary>Как читать реестр и где заканчивается проверка</summary><div id="limits"></div></details>
+<div class="controls">
+<input id="search" type="search" aria-label="Поиск" placeholder="Тема, название или адрес">
+<select id="group" aria-label="Раздел"><option value="">Все разделы</option></select>
+<select id="filter" aria-label="Отбор">
+<option value="all">Все записи</option><option value="review">Проверенные сценарии</option><option value="screen">Перепроверить экран</option>
+<option value="home">Есть ссылка с главной</option><option value="book">Связано с книгой</option>
+<option value="board">В реестре доски</option><option value="menu">В меню доски</option><option value="little">До 3 разных условий</option><option value="unseen">Без разбора урока</option><option value="flag">Сигналы инвентаризации</option>
+</select><button id="clear">Сбросить</button></div>
+<p class="faint" id="count" role="status"></p><section id="results" aria-label="Уроки"></section>
+<nav class="foot" aria-label="Страницы"><button id="prev">Назад</button><span id="page"></span><button id="next">Дальше</button></nav>
+<footer class="faint" id="version"></footer></main>
+<script>
+const data = /* REGISTER */;
+const {rows,pages,counts,summary} = data;
+const $=id=>document.getElementById(id);
+const el=(root,tag,t='',cls='')=>{const x=document.createElement(tag);x.textContent=t;if(cls)x.className=cls;root.append(x);return x};
+const fmt=x=>x.toLocaleString('ru-RU');
+const number=f=>rows.filter(f).length;
+const screenCount=number(r=>r.screen);
+const reviewed=number(r=>r.review);
+const flags=number(r=>r.screen?.length);
+for(const [v,t] of [[pages,'HTML-страниц в реестре'],[summary.families,'типов заданий внутри курса'],[reviewed,'записей с разбором сценария'],[screenCount?flags:'—',screenCount?'экранов для перепроверки из '+screenCount:'замер экранов не запускался']]){
+ const d=el($('metrics'),'div','','metric');el(d,'b',fmt(v));el(d,'span',t);
+}
+const intro=text=>el($('limits'),'p',text);
+intro('Один адрес может открывать десятки заданий. Среди '+pages+' страниц есть меню, вспомогательные файлы и архивы. Включены все '+counts.candidates+' HTML из trainers/ и страницы курсов из выбранных каталогов объёмом до 2 МиБ. Отдельно показаны типы заданий курса ЕГЭ базы и школьной подготовки. Складывать эти числа для подсчёта тренажёров нельзя.');
+intro('В первую очередь показаны сигналы на важных входах, затем разборы сценариев, основы с главной и книжные маршруты. Метка книги включает напечатанный адрес ЕГЭ или рекомендованную цель ОГЭ. Она не подтверждает автоматический переход. Метка доски показывает наличие в манифесте. Внутри карточек сгруппировано '+data.menuEntries+' пунктов меню доски по адресам страниц. Фактическая синхронизация проверяется отдельно.');
+intro('Для '+fmt(summary.conditions)+' сгенерированных условий проверено согласование '+fmt(summary.answers)+' показанных ответов и промежуточных записей с проверяющей программой. Нужна отдельная сверка математики. У '+summary.limited+' типов нашлось менее десяти различных условий при 240 запусках. Проверка различает текст, варианты и данные для отображения, но может не заметить различий в чертежах.');
+intro('Замер в локальном Chromium охватывает только начальный экран при 360 и 1280 px. Сетевые запросы, фотографии, веб-шрифты и внешние библиотеки отключены. Переполнение более чем на 2 px, ошибки скрипта и короткий текст требуют повторной проверки в обычном браузере.');
+intro('В исходной инвентаризации '+counts.descriptorsWithErrors+' записей с предупреждениями и '+counts.releaseBlockers+' групп совпадающих файлов. При проверке отмечаются в том числе рабочие адреса с переходом вверх по папкам. Их нужно сверить вручную.');
+intro('Баллы выставляются за шаги, подсказки, наглядность, диагностику и обратную связь. Порог составляет 13 из 15, по каждому критерию минимум 2. Пропуск не равен нулю. Даже высокий балл требует исправить критические ошибки до выпуска. Реестр не подтверждает приёмку или результаты реальных учеников.');
+$('version').textContent='Сборка '+data.head.slice(0,12)+' · Ссылки открывают текущую версию mathexam.space. Разборы от 14 декабря 2026 года относятся только к указанным сценариям.';
+for (const g of [...new Set(rows.map(r=>r.group))].sort()) el($('group'),'option',g);
+const filters={all:()=>true,review:r=>r.review,screen:r=>r.screen?.length,home:r=>r.home,book:r=>r.book,board:r=>r.board,menu:r=>r.links,little:r=>r.diversity<=3,unseen:r=>!r.review,flag:r=>r.flagged};
+function card(row){
+ const r=row.review;
+ const article=el($('results'),'article');
+ const h=el(article,'h3');
+ const target=new URL('/'+(r?.entry||row.url),'https://mathexam.space');
+ if(row.family&&row.group==='Основы')target.searchParams.set('practice','1');
+ if(row.empty||row.skip&&!row.family||target.origin!=='https://mathexam.space')h.textContent=row.title;
+ else{const a=el(h,'a',row.title);a.href=target.href;a.target='_blank';a.rel='noopener noreferrer'}
+ const tag=(text,cls='')=>el(article,'span',text,'tag '+cls);
+ tag(row.group);
+ if(r)tag('Есть разбор','note');
+ if(row.stale)tag('Изменения после проверки','attention');
+ if(row.home)tag('Главная');if(row.course)tag('Курс');if(row.book)tag('Книга');if(row.board)tag('Доска');
+ if(row.screen?.length)tag('Повторить проверку','attention');
+ if(row.diversity<=3)tag('Мало разных условий','attention');
+ if(r)el(article,'p',r.scope);
+ const stats=el(article,'div','','stats');
+ function stat(label,body){const p=el(stats,'p');el(p,'b',label);el(p,'span',body||'Не проверено',body?'':'faint');}
+ stat('Математика',r?.math || (row.family?'Формат ответа сверён с программой. Решение отдельно не проверено.':''));
+ stat('Методика',r?.method || (row.diversity?'Разных условий в выборке из 240 заданий — '+row.diversity+'. Содержание помощи не оценено.':''));
+ const measurement=row.screen?.length ? row.screen.join(' · ') : row.screen ? 'При 360 и 1280 px страница поместилась по ширине.' : '';
+ stat('Интерфейс',[r?.ui,measurement].filter(Boolean).join(' '));
+ if(r?.scores)el(article,'p','Баллы по критериям — '+r.scores.map(x=>x??'…').join(' · ')+(row.grade?'  ('+row.grade.sum+'/15)':''));
+ let next=r?.next;
+ if(row.stale)next='Код изменился после проверки. Повторите сценарий на этой версии.';
+ if(row.screen?.length)next='Открыть страницу с обычным подключением и проверить отмеченную проблему.';
+ if(row.empty)next='Файл пуст. Проверить, есть ли на него действующие ссылки, до включения в маршрут.';
+ if(!next&&row.diversity<=3)next='Сравнить рисунки и попробовать задачу с другими данными без подсказок.';
+ if(!next&&row.home)next='Начать с главной, допустить типичную ошибку и проверить, можно ли исправить один шаг.';
+ if(!next&&row.book)next='Проверить первый вопрос после перехода из книги и возврат к своему номеру.';
+ if(next){const p=el(article,'aside');el(p,'b','Что проверить дальше ');el(p,'span',next);}
+ const details=el(article,'details');el(details,'summary','Адрес и проверки','path');
+ el(details,'small',target.href,'path');if(r)el(details,'small',r.tests,'path');
+ if(row.links){
+  const list=el(article,'details');
+  el(list,'summary','В меню доски — '+row.links.length,'path');
+  list.ontoggle=()=>{
+   if(!list.open||list.childElementCount>1)return;
+   for(const {title,href} of row.links){
+    const a=el(list,'a',title,'path');a.href=new URL(href,'https://mathexam.space').href;a.target='_blank';a.rel='noopener noreferrer';
+   }
+  };
+ }
+ if(row.flagged)el(details,'small','Предупреждений при статической проверке — '+row.flagged+'.','path');
+}
+let page=0;
+function render(){
+ const q=$('search').value.toLocaleLowerCase('ru').trim();
+ const hits=rows.filter(r=>(!$('group').value||r.group===$('group').value)&&filters[$('filter').value](r)&&
+ [r.title,r.url,r.review?.scope,r.review?.entry,...(r.links||[]).map(x=>x.title)].join(' ').toLocaleLowerCase('ru').includes(q));
+ const max=Math.max(1,Math.ceil(hits.length/15));
+ page=Math.min(page,max-1);
+ $('count').textContent='Найдено записей — '+hits.length+' из '+rows.length;
+ $('results').replaceChildren();hits.slice(page*15,page*15+15).forEach(card);
+ if(!hits.length)el($('results'),'p','Измените запрос или сбросьте фильтры.');
+ $('page').textContent=(page+1)+' / '+max;$('prev').disabled=page===0;$('next').disabled=page===max-1;
+}
+for(const id of ['group','filter','search'])$(id).oninput=()=>{page=0;render()};
+$('clear').onclick=()=>{$('search').value='';$('filter').value='all';$('group').value='';page=0;render()};
+for(const id of ['prev','next'])$(id).onclick=()=>{page+=id==='next'?1:-1;render();$('count').scrollIntoView()};
+render();
+</script>
+</html>

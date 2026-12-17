@@ -51,7 +51,15 @@ async function roundStepsBrowser(browser,url,width){
    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
    await map.locator('#reasoningContinue').click();
    const first = await page.evaluate(id => PathData.task(id, PathCourse.state().lessons[id].seed).steps[0].a, id);
-   await page.locator('#taskStepsBody [data-stepanswer-choice]').nth(first - 1).click();
+   // Button positions vary with the seed. Check the entire choice set and
+   // use the actual value, preserving all step, label and resume assertions.
+   const expectedChoices = await page.evaluate(id => PathData.task(id, PathCourse.state().lessons[id].seed).steps[0].choices.map(c => String(c.value)).sort(), id);
+   const displayed = await page.locator('#taskStepsBody [data-stepanswer-choice]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-stepanswer-choice')).sort());
+   assert.deepEqual(displayed, expectedChoices);
+   const choice = page.locator(`#taskStepsBody [data-stepanswer-choice="${first}"]`);
+   assert.equal(await choice.count(), 1);
+   await choice.click();
+   assert.equal(await page.locator('#stepAnswer').inputValue(), String(first));
    await page.locator('#stepAnswerForm [type="submit"]').click();
    assert.equal(await page.evaluate(id => PathCourse.state().lessons[id].step, id), 1);
    assert.match(await map.locator('li').first().textContent(), /проверено в разборе/);
