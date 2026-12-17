@@ -81,8 +81,17 @@ for (const g of groups) {
   });
 }
 assert.equal(count,247);
-for (const file of ['oge/index.html','trainers/oge-course/index.html']) {
-  assert(read(file).includes('href="'+route+'"'),file);
+assert(read('oge/index.html').includes('href="'+route+'"'));
+assert(read('trainers/oge-course/index.html').includes('src="/assets/oge-reader-page.js"'));
+const added=[], self={};
+vm.runInNewContext(read('assets/oge-reader-page.js'), {
+  window:{self,top:self},location:{pathname:'/trainers/oge-course/'},
+  document:{querySelectorAll:()=>[],createElement:()=>({}),
+    querySelector:q=>q==='.oge-section-nav'?{querySelector:()=>null,append:a=>added.push(a.href)}:null}
+});
+assert.deepEqual(added,[route]);
+for(const name of ['navigator-data','navigator-widget']){
+  assert(read(route+'index.html').includes('<script defer src="/assets/assistant/'+name+'.js?v=20261105-site1"></script>'));
 }
 const subjects = {6:'fractions',8:'powers-roots',9:'equations',10:'probability',15:'triangles',16:'circle',17:'quadrilaterals',20:'equations'};
 const wayfinding=read('assets/oge-wayfinding.js');
