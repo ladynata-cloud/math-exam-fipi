@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новые задания ОГЭ 2026 по математике · 37 типов | MathExam</title>
+<meta name="description" content="Тренажёры по сборнику ОГЭ 2026. Дроби, корни, уравнения, вероятность, геометрия и задание 20 с пошаговой проверкой. Выбирайте номер и пример, решайте с подсказками или самостоятельно.">
+<link rel="canonical" href="https://mathexam.space/oge/novye-zadaniya/">
+<style>
+:root{--ink:#193452;--teal:#006d61;--tint:#e3f6ef;--rule:#d5e2e1;--paper:#fff;--dim:#52677b;--orange:#a54118}
+*{box-sizing:border-box}
+body{background:#f4f6f3;color:var(--ink);margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+a{color:var(--teal);text-underline-offset:3px}
+button,input,select{color:inherit;font:inherit;border:1px solid #b7c9ce;background:white;border-radius:10px;min-height:44px;padding:9px 15px;max-width:100%}
+button,select,summary{cursor:pointer} button{font-weight:600}button:disabled{cursor:default}
+button:enabled:hover,.navitem:hover,.link:hover{background:#eff9f7;border-color:var(--teal)}
+button.main{background:var(--teal);border-color:var(--teal);color:white}button.main:hover{background:#00574e}
+button.clean{border-color:transparent;color:var(--teal);padding:6px;background:none;font-size:15px}
+:focus-visible{outline:3px solid #ed922d;outline-offset:3px}
+[hidden]{display:none!important}
+.frame{width:min(1140px,94%);margin:auto}header{background:white;border-bottom:1px solid var(--rule)}
+.flex,header .frame,.switch,.bar,.track,.controls,.inputs,.pager,.pills{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .frame,.bar{justify-content:space-between}header .frame{min-height:62px}
+.brand{font:bold 24px Georgia,serif;letter-spacing:-1px;color:var(--ink);text-decoration:none}
+.brand span{color:var(--teal)} header a:not(.brand){font-weight:600;text-decoration:none}
+header .score{font-size:14px;font-weight:600}progress{width:100px;height:8px;accent-color:var(--teal)}
+h1,h2,p{margin:0}h1{font:700 clamp(25px,3vw,36px)/1.2 Georgia,serif;letter-spacing:-.6px}
+h2{font-size:clamp(19px,2.2vw,25px);line-height:1.26;letter-spacing:-.4px} .intro{padding:24px 0 19px}#jump{font-size:15px;color:var(--ink);padding:6px 11px}
+.muted,footer,.note{color:var(--dim);font-size:14px}
+#topics{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.navitem{background:#fff;border:1px solid var(--rule);border-radius:11px;padding:9px 12px;text-decoration:none;color:var(--ink);font-size:14px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.navitem b{font-weight:750}.navitem[aria-current]{color:#fff;background:var(--ink);border-color:var(--ink)}
+.layout{display:grid;grid-template-columns:276px minmax(0,1fr);gap:20px;align-items:start}
+.side,.work{background:#fff;border-radius:18px;border:1px solid var(--rule);min-width:0}
+.side{padding:16px 10px}.eyebrow{font-weight:750;font-size:12px;color:var(--teal);letter-spacing:.085em;text-transform:uppercase}
+.side .eyebrow{margin:0 10px 12px}.link{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 10px;padding:10px 11px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35;border-radius:10px}
+.link b{font-weight:750;color:var(--teal);font-variant-numeric:tabular-nums}
+.link[aria-current],button[aria-pressed=true]{background:var(--tint);color:#07564c;border-color:var(--teal)}
+.link small{grid-column:2;color:var(--dim)}.side .footlink{display:block;margin:14px 10px 0;padding-top:14px;border-top:1px solid var(--rule);font-size:14px}
+#mobile{display:none}.work{padding:22px 26px;box-shadow:0 4px 14px #12263b04}
+.pager{gap:6px;margin:14px 0 15px}.pager a{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--rule);font-weight:600;color:var(--dim);text-decoration:none;border-radius:50%;background:white}
+.pager a.solved{background:var(--tint);color:var(--teal)}.pager a.solo{background:#c7e2ff;color:#164681}
+.pager a[aria-current],.pager a:hover{background:var(--teal);color:white;border-color:var(--teal)}
+.pager select{padding:5px 9px;font-size:15px}.pager .muted{margin-left:auto}
+.switch{gap:0;padding:3px;background:#edf1f3;border-radius:11px;flex-wrap:nowrap}
+.switch button{padding:5px 11px;min-height:36px;border-radius:8px;border:0;background:none;font-size:14px;color:var(--dim)}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #163b5226;color:var(--teal)}
+.problem{border-block:1px solid var(--rule);padding:18px 0;font-size:18px;line-height:1.55;overflow-wrap:anywhere}
+.problem.drawn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px}
+.problem .formula{font-size:1.28em;text-align:center;margin:12px auto 0;font-family:Cambria,Georgia,serif}
+.formula{line-height:1.55;margin-top:8px}.frac{vertical-align:middle;display:inline-flex;flex-direction:column;text-align:center;line-height:1.22;margin:.13em .06em;font-family:Cambria,Georgia,serif;font-variant-numeric:lining-nums;min-width:1.1em}
+.frac>span{padding:.07em .19em}.frac>span+span{border-top:1.5px solid currentColor}
+.frac .frac{font-size:.87em}.art svg{display:block;max-height:245px;max-width:100%;width:100%;height:auto;margin:auto}
+[data-zone][aria-pressed]{cursor:pointer;touch-action:manipulation}[data-zone][aria-pressed=true]{fill:#82e2c6}
+[data-zone][aria-pressed]:hover{stroke:var(--teal);stroke-width:2.4}
+.track{margin:18px 0 7px}.track i{width:24px;height:5px;border-radius:10px;background:#dde8e6}
+.track i.on{background:var(--teal)}.track .eyebrow{margin-right:4px}
+#previous{margin-top:12px;font-size:15px;color:var(--dim)}#previous summary{color:var(--teal)}#previous ol{padding-left:24px}#previous li+li{margin-top:6px}
+#prompt{font-size:18px;font-weight:600;line-height:1.48;margin-bottom:12px;overflow-wrap:anywhere}
+#prompt .formula{font-size:20px;font-weight:400}.inputs{gap:14px}.inputs label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+input{max-width:100%;width:175px;font-size:20px;min-height:49px;font-variant-numeric:tabular-nums}
+.controls{margin-top:15px}.controls .main{min-width:155px}.pills button{line-height:1.45;text-align:left;overflow-wrap:anywhere}
+.pills button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--teal)}
+.feedback,.help,.solution{padding:14px 16px;background:var(--tint);border-left:4px solid var(--teal);margin:14px 0 0;border-radius:4px 12px 12px 4px;overflow-wrap:anywhere}
+.feedback.bad{background:#fff1e7;color:#843608;border-color:#d46920}.help{background:#fff8dd;border-color:#dca02a}
+.solution{background:#f2f7fb;border-color:#527192}.solution ol{padding-left:22px;margin:7px 0}.solution li+li{margin-top:9px}
+.help .art,.solution .art{background:white;margin-top:10px}.solution .art svg{max-height:215px}
+#result b:first-child,.help>b:first-child,.solution>b:first-child{display:block;margin-bottom:4px}
+#share{font-size:14px}.bottom{padding-top:16px;border-top:1px solid var(--rule);margin-top:18px}
+.line{display:flex;align-items:center;max-width:100%;padding-bottom:8px;margin-top:8px}
+.line button{flex:1;position:relative;min-width:0;padding:0;border:0;border-radius:0;height:68px;display:flex;align-items:flex-end;justify-content:center;font-size:15px;color:var(--ink)}
+.line button::before{content:"";position:absolute;left:0;right:0;top:24px;height:2px;background:#647c8a}
+.line .part[aria-pressed=true]::before{height:8px;top:21px;background:#00796f}
+.line .point{flex:.66}
+.line .point::after{content:"";position:absolute;top:16px;border:2px solid var(--ink);width:14px;height:14px;border-radius:50%;background:white}
+.line .point[aria-pressed=true]::after{background:var(--teal);border-color:var(--teal)}
+.line button[aria-pressed=true]{background:#e3f6ef}.line button:focus-visible{z-index:1}
+#notation{font:19px/1.5 Georgia,serif;color:var(--teal);margin:2px 0 8px;min-height:29px}
+#status{font-size:14px;margin:10px 0 0}.retry{font-size:14px;color:var(--teal)}
+footer{padding:18px 0 34px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media(max-width:1040px){.layout{grid-template-columns:217px minmax(0,1fr);gap:12px}.work{padding:18px}.navitem{padding:8px 6px;font-size:13px}.link{font-size:14px}.problem.drawn{grid-template-columns:1fr}}
+@media(max-width:880px){.layout{display:block}.side{display:none}#mobile{display:block;width:100%;margin-bottom:10px}#topics{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.navitem{display:block;text-align:center;font-size:14px;min-height:44px;padding:9px 0}.navitem b{margin-right:4px}.problem.drawn{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:680px){.frame{width:94%}.brand{font-size:20px}header .frame{min-height:52px;gap:6px}header a:not(.brand),header .score{font-size:13px}progress,.navitem span{display:none}.intro{padding:12px 0}#jump{width:100%;min-height:40px}.work{padding:14px;border-radius:14px}.navitem b{margin:0}.problem.drawn{display:block}.problem .art{margin-top:10px}.problem,#prompt{font-size:17px}.problem .formula{font-size:20px;line-height:1.6}.bar{gap:8px}.pager{margin:10px 0;gap:5px}.pager a{width:35px;height:35px;font-size:15px}.pager .muted{width:100%;margin:0}.switch button{font-size:14px;padding:6px 9px}.controls{gap:7px}.controls .main{min-width:0;flex:1 1 115px}.controls button{padding:9px 12px;font-size:15px}.inputs label{max-width:100%}.inputs input{width:136px}.line button{font-size:13px}.problem{padding:12px 0}.track{margin:14px 0 7px}.bottom{margin-top:12px;padding-top:10px}.solution,.help,.feedback{padding:11px 12px}.help .art svg{max-width:100%}.pills{gap:6px}.pills button{font-size:15px;padding:8px 10px}}
+@media(max-width:370px){.problem .formula{font-size:18px}.work{padding:12px}.pager a{width:32px;height:34px}.brand{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="frame">
+ <div class="flex"><a class="brand" href="https://mathexam.space/">Math<span>Exam</span></a><a href="https://mathexam.space/oge/">← Курс ОГЭ</a></div>
+ <div class="flex score"><span id="score"></span><progress id="overall" aria-label="Решено во всём сборнике"></progress></div>
+</div></header>
+<main class="frame">
+ <div class="bar intro"><h1>Новые задания ОГЭ · 2026</h1><select id="jump" aria-label="Перейти к странице сборника"></select></div>
+ <nav id="topics" aria-label="Номера ОГЭ"></nav>
+ <select id="mobile" aria-label="Выберите тип задачи"></select>
+ <div class="layout">
+  <aside class="side"><div class="eyebrow" id="section"></div><nav id="subtypes" aria-label="Типы задач"></nav><a id="more" class="footlink"></a></aside>
+  <article class="work">
+   <div class="bar"><div id="source" class="eyebrow"></div><button class="clean" id="share">Ссылка на задачу</button></div>
+   <div hidden id="copybox"><input aria-label="Ссылка на задачу" readonly id="url"></div>
+   <h2 id="title"></h2>
+   <div class="bar"><nav class="pager" id="pages" aria-label="Примеры"></nav><div class="switch" role="group" aria-label="Режим решения"><button id="guide">По шагам</button><button id="alone">Самостоятельно</button></div></div>
+   <noscript>Включите JavaScript в браузере для проверки заданий.</noscript>
+   <div class="problem" id="problem"><div id="q"></div><div id="art" class="art"></div></div>
+   <div class="note" id="write" hidden>Запишите решение с обоснованием в тетрадь. Здесь можно проверить шаги и ответ.</div>
+   <form id="form" autocomplete="off" novalidate>
+    <details hidden id="previous"><summary>Предыдущие шаги</summary><ol id="previousSteps"></ol></details>
+    <div class="track" id="track"></div>
+    <div id="prompt"></div>
+    <div id="answer" role="group" aria-labelledby="prompt"></div>
+    <div id="result" role="status"></div>
+    <div id="hintbox" hidden class="help"></div>
+    <div id="actions" class="controls">
+     <button id="check" class="main" type="submit">Проверить</button>
+     <button id="hint" type="button" aria-controls="hintbox">Подсказка</button>
+     <button id="explain" class="clean" type="button" aria-controls="solution">Показать решение</button>
+    </div>
+    <div id="solution" class="solution" hidden></div>
+   </form>
+   <div id="status" role="status"></div>
+   <div class="bar bottom"><button class="clean" id="prev">← Назад</button><button id="restart" class="clean">Сначала</button><button class="clean" id="next">Дальше →</button></div>
+  </article>
+ </div>
+ <footer><span id="saveNote">Ваши результаты сохраняются в этом браузере.</span><a href="https://mathexam.space/trainers/oge-course/">Все 25 номеров ОГЭ →</a></footer>
+</main>
+<script>
+'use strict';
+const groups=[];
+function add(id,title,page,tasks){groups.push({id,title,page,tasks,n:id.split('.')[0]});}
+function f(n,d){return '<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';}
+function num(n){return String(+Number(n).toFixed(9)).replace('.',',').replace('-','−');}
+{
+  const display = expression => '<div class="formula">' + expression + '</div>';
+  const value = expression => 'Найди значение выражения.' + display(expression);
+  const equation = expression => 'Реши уравнение.' + display(expression);
+  const gcd = (a,b) => b ? gcd(b,a%b) : a;
+
+  add('6','Дробь в знаменателе',1,[
+    [30,42],[12,18],[8,24],[9,6],[12,18],[12,7,11,3]
+  ].map(([b,d,top=1,p=1]) => {
+    const left = b/p, common = left*d/gcd(left,d);
+    const u = common/left, v = common/d, s = u+v;
+    const sum = f(1,left)+' + '+f(1,d);
+    const steps = [];
+    if (p!==1) steps.push({
+      q:'Сократи '+f(p,b)+'. Какой знаменатель получится при числителе 1?',
+      a:left,
+      h:'Раздели числитель и знаменатель на '+p+'.',
+      why:f(p,b)+' = '+f(1,left)+'. Теперь внизу стоит сумма '+sum+'.'
+    });
+    steps.push({
+      q:'Найди наименьший общий знаменатель для суммы '+sum+'.',
+      a:common,
+      h:'Перебирай кратные числа '+Math.max(left,d)+', пока не встретится число, которое делится на '+Math.min(left,d)+'.',
+      why:common+' = '+left+' · '+u+' = '+d+' · '+v+'. Это наименьшее общее кратное чисел '+left+' и '+d+'.',
+      wrong:{
+        [left+d]:'Общий знаменатель должен делиться на оба исходных знаменателя. Проверь делимость.',
+        ...(left*d===common ? {} : {[left*d]:'Такой знаменатель подходит. Можно найти меньший, если учесть общий делитель '+gcd(left,d)+'.'})
+      }
+    },{
+      q:'Заполни числитель суммы.'+display(sum+' = '+f('?',common)),
+      a:s,
+      h:'Для каждой дроби раздели '+common+' на её знаменатель. Умножь числитель на этот же множитель.',
+      why:sum+' = '+f(u,common)+' + '+f(v,common)+' = '+f(s,common)+'.',
+      wrong:{2:'Когда меняешь знаменатель, во столько же раз меняется и числитель.'}
+    },{
+      q:'Чему равно всё выражение?',
+      a:top*common/s,
+      h:'Сначала сложи дроби под длинной чертой. Чтобы разделить '+top+' на полученную дробь, умножь '+top+' на обратную ей.',
+      why:top+' : '+f(s,common)+' = '+top+' · '+f(common,s)+' = '+num(top*common/s)+'.',
+      wrong:top===1 ? {[left+d]:'Сначала сложи дроби в знаменателе. Обращать нужно всю сумму целиком.'} :
+        {[common*top]:'Проверь, на какое число нужно разделить произведение в числителе.'}
+    });
+    return {q:value(f(top,f(p,b)+' + '+f(1,d))),steps};
+  }));
+
+  add('8','Дроби с квадратными корнями',1,[
+    [2,3],[2,5],[3,10],[4,15],[6,35],[4,17]
+  ].map(([k,n])=>{
+    const plus = k*k>n, root = '√<span style="text-decoration:overline">'+n+'</span>';
+    const one = plus ? k+' + '+root : root+' − '+k;
+    const two = plus ? k+' − '+root : root+' + '+k;
+    const join = plus ? ' + ' : ' − ';
+    const product = '('+one+')('+two+')';
+    const numerator = '('+two+')'+join+'('+one+')';
+    const squares = plus ? k+'² − '+n : n+' − '+k+'²';
+    return {q:value(f(1,one)+join+f(1,two)),steps:[
+      {
+        q:'Какой общий знаменатель получится при умножении знаменателей?',
+        a:1,
+        h:'Знаки между слагаемыми разные. Примени формулу (a + b)(a − b) = a² − b². Вспомни, чему равен квадрат корня.',
+        why:product+' = '+squares+' = 1.',
+        wrong:{'-1':'Сначала возведи в квадрат первое слагаемое в скобках, затем вычти квадрат второго.',
+          [n+k*k]:'При умножении сопряжённых выражений получается разность квадратов.'}
+      },
+      {
+        q:'Выбери числитель при общем знаменателе '+product+'.',
+        a:0,
+        c:[numerator, '('+two+')'+(plus?' − ':' + ')+'('+one+')',plus ? '('+two+') + ('+two+')' : '('+one+') − ('+two+')'],
+        h:'Числитель и знаменатель каждой дроби умножь на знаменатель другой. Сохрани знак между дробями.',
+        why:'Дополнительные множители слева и справа равны '+two+' и '+one+'. Получаем '+f(numerator,1)+'.'
+      },
+      {
+        q:'Чему равно всё выражение?',
+        a:2*k,
+        h:plus ? 'Приведи дроби к общему знаменателю. В сумме числителей слагаемые с корнями взаимно уничтожаются.' :
+          'После приведения к общему знаменателю вычти весь второй числитель. Минус перед скобками меняет оба знака.',
+        why:numerator+' = '+(plus ? k+' − '+root+' + '+k+' + '+root : root+' + '+k+' − '+root+' + '+k)+' = '+(2*k)+'. Знаменатель равен 1.',
+        wrong:{0:'Взаимно уничтожаются только слагаемые с корнями. Проверь знаки перед числами.',
+          [k]:'Подсчитай, сколько раз в числителе встречается число '+k+'.',
+          [-2*k]:plus?'Оба целых слагаемых берутся со знаком плюс.':'Проверь порядок вычитания. Для первой дроби дополнительный множитель равен знаменателю второй.'}
+      }
+    ]};
+  }));
+
+  add('9.1','Перенос слагаемых с x',2,[4,5,6,11,9,12].map(a=>{
+    const b=a+12, c=a-2;
+    return {q:equation(a+'x − '+a+' = '+b+' + '+c+'x'),steps:[
+      {
+        q:'Вычти '+c+'x из обеих частей. Какой коэффициент останется при x слева?',
+        a:a-c,
+        h:'Собери слагаемые с x в левой части. Вычти коэффициенты.',
+        why:a+'x − '+c+'x = '+(a-c)+'x. Получаем '+(a-c)+'x − '+a+' = '+b+'.',
+        wrong:{[a+c]:'При переносе через знак равенства слагаемое меняет знак.'}
+      },{
+        q:'Какое число получится справа в записи '+(a-c)+'x = ?',
+        a:b+a,
+        h:'Чтобы убрать −'+a+' слева, прибавь '+a+' к обеим частям.',
+        why:(a-c)+'x = '+b+' + '+a+' = '+(b+a)+'.',
+        wrong:{[b-a]:'Чтобы убрать вычитаемое, нужно выполнить обратное действие. Прибавь его.'}
+      },{
+        q:'Найди x.',
+        a:(b+a)/(a-c),
+        h:'Собери слагаемые с x слева, числа справа. Раздели обе части на коэффициент при x.',
+        why:'x = '+f(b+a,a-c)+' = '+num((b+a)/(a-c))+'.',
+        wrong:{[b+a]:'Пока это значение '+(a-c)+'x. Раздели его на '+(a-c)+'.'}
+      }
+    ]};
+  }));
+
+  for (const right of [true,false]){
+    const values = right ? [7,1,9,5,8,6] : [3,10,5,6,1,2];
+    add(right?'9.2':'9.3',right?'Скобки и x в обеих частях':'Приведение подобных слагаемых',2,values.map(k=>{
+      const bracket='2(x − '+k+')';
+      const tail=right?' = x + '+k:' − x = '+k;
+      return {q:equation(bracket+tail),steps:[
+        {
+          q:'Как раскрыть скобки в выражении '+bracket+'?',
+          a:0, c:['2x − '+2*k,'2x − '+k,'2x + '+2*k,'x − '+2*k],
+          h:'Умножь на 2 и первое, и второе слагаемое в скобках. Знаки сохраняются.',
+          why:bracket+' = 2x − 2 · '+k+' = 2x − '+2*k+'.'
+        },{
+          q:(right?'Вычти x из обеих частей.':'Приведи подобные слагаемые слева.')+' Какой коэффициент получится при x?',
+          a:1,
+          h:right?'После раскрытия скобок слева стоит 2x, справа x. Какую разность получишь слева?':'Число −'+2*k+' пока оставь на месте. Вычисли 2x − x.',
+          why:'2x − x = (2 − 1)x = x. Теперь x − '+2*k+' = '+k+'.',
+          wrong:{3:right?'При переносе слагаемого x влево измени его знак.':'Перед последним x слева стоит знак минус.',
+            0:'У x без явно записанного множителя коэффициент равен 1.'}
+        },{
+          q:'Найди x.',
+          a:3*k,
+          h:'После раскрытия скобок собери слагаемые с x слева и прибавь '+2*k+' к обеим частям.',
+          why:'x − '+2*k+' = '+k+', поэтому x = '+k+' + '+2*k+' = '+3*k+'.',
+          wrong:{[-k]:'Проверь знак перед '+2*k+' после переноса вправо.',
+            [2*k]:'При раскрытии скобок число '+k+' тоже умножается на 2. К числу справа нужно добавить удвоенное число.'}
+        }
+      ]};
+    }));
+  }
+
+  add('9.4','Минус перед второй скобкой',2,[2,3,8,7,10,6].map(k=>({
+    q:equation('3(x + '+k+') − 2(x − '+k+') = '+k),
+    steps:[
+      {
+        q:'Как раскрыть скобки в произведении −2(x − '+k+')?',
+        a:0, c:['−2x + '+2*k,'−2x − '+2*k,'−2x + '+k,'2x − '+2*k],
+        h:'Умножь каждое слагаемое на −2. Какой знак у произведения двух отрицательных чисел?',
+        why:'(−2) · (−'+k+') = '+2*k+'. Получаем −2x + '+2*k+'.'
+      },{
+        q:'Приведи подобные слагаемые. Какое число пропущено в уравнении x + □ = '+k+'?',
+        a:5*k,
+        h:'Отдельно собери 3x − 2x и отдельно сложи числа, которые получились при раскрытии двух скобок.',
+        why:'3x + '+3*k+' − 2x + '+2*k+' = x + '+5*k+'.',
+        wrong:{[k]:'При раскрытии второй скобки два минуса дают плюс.'}
+      },{
+        q:'Найди x.',
+        a:-4*k,
+        h:'Раскрой скобки в обоих произведениях. Учти знак множителя −2. Вычти из обеих частей сумму чисел, получившихся слева.',
+        why:'x + '+5*k+' = '+k+', поэтому x = '+k+' − '+5*k+' = −'+4*k+'.',
+        wrong:{0:'Проверь раскрытие второй скобки. Произведение (−2) · (−'+k+') положительно.',
+          [4*k]:'Из числа справа нужно вычесть большее число. Результат будет отрицательным.'}
+      }
+    ]
+  })));
+
+  add('9.5','Выбор корня квадратного уравнения',3,[
+    [2,-3,1,false],[8,-12,4,false],[-1,6,16,false],
+    [5,8,3,true],[8,-10,2,false],[2,-5,3,true]
+  ].map(([a,b,c,large])=>{
+    const wanted=large?'больший':'меньший';
+    const eq=(a===-1?'−':a)+'x²'+(b>0?' + ':' − ')+Math.abs(b)+'x + '+c+' = 0';
+    const D=b*b-4*a*c, r=Math.sqrt(D);
+    const minus=(-b-r)/(2*a), plus=(-b+r)/(2*a);
+    const chosen=large ? Math.max(plus,minus) : Math.min(plus,minus);
+    const other=chosen===plus ? minus : plus;
+    const term=(n)=>n<0?'('+num(n)+')':num(n);
+    return {
+      q:'Реши уравнение. В ответ запиши <strong>'+wanted+'</strong> корень.'+display(eq),
+      steps:[
+        {
+          q:'Вычисли дискриминант исходного уравнения, не меняя коэффициенты.',
+          a:D,
+          h:'D = b² − 4ac. Здесь a = '+num(a)+', b = '+num(b)+', c = '+c+'. Сохрани знаки коэффициентов.',
+          why:'D = '+term(b)+'² − 4 · '+term(a)+' · '+c+' = '+b*b+(a<0?' + ':' − ')+Math.abs(4*a*c)+' = '+D+'.',
+          wrong:{...(r===D?{}:{[r]:'Проверь, не извлечён ли уже квадратный корень. Здесь требуется сам дискриминант.'}),
+            [b*b+4*a*c]:a<0?'При a = −1 произведение 4ac отрицательно. Вычитание отрицательного числа даёт прибавление.':'Из квадрата b вычти произведение 4ac.'}
+        },{
+          q:'Вычисли оба корня. Сначала подставь в формулу знак «−», затем «+».',
+          a:[minus,plus], labels:['x₁ (знак «−»)','x₂ (знак «+»)'],
+          h:'x = '+f('−b ± √D','2a')+'. Делим весь числитель на '+num(2*a)+'.',
+          why:'x₁ = '+f(num(-b)+' − '+r,num(2*a))+' = '+num(minus)+', x₂ = '+f(num(-b)+' + '+r,num(2*a))+' = '+num(plus)+'.'
+        },{
+          q:'Какой корень нужно записать в ответ?',
+          a:chosen,
+          h:'Найди оба корня и сравни их на числовой прямой. Нужен '+wanted+' корень, он '+(large?'правее':'левее')+'.',
+          why:num(Math.min(plus,minus))+' &lt; '+num(Math.max(plus,minus))+'. '+(large?'Больший':'Меньший')+' корень равен '+num(chosen)+'.',
+          wrong:{[other]:'Этот корень подходит уравнению. В условии просят '+wanted+' из двух.'+(a<0?' Знаменатель 2a отрицательный. Сравни значения после деления.':b>0?' Из двух отрицательных чисел больше то, которое ближе к нулю.':'')}
+        }
+      ]
+    };
+  }));
+}
+{
+  const navy='#193452', teal='#00796f';
+  const svg=(height,alt,body)=>'<svg viewBox="0 0 310 '+height+'" width="310" role="img" aria-label="'+alt+'" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="16" fill="'+navy+'" text-anchor="middle">'+body+'</svg>';
+  const label=(x,y,s,color=navy)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'">'+s+'</text>';
+  const box=(x,y,w,h,bg,r=3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+bg+'"/>';
+  const key=p=>String(+p.toFixed(9));
+  const prob=(m,n,question,hint,wrong={})=>({
+    q:question,a:m/n,h:hint,why:'P = '+f(m,n)+' = '+num(m/n)+'.',wrong
+  });
+  const strip=(n,m)=>svg(63,'Всего '+n+' исходов, из них '+m+' благоприятных.',
+    label(155,17,'Всего '+n)+box(5,25,300,12,'#dee6ed',0)+
+    Array.from({length:n},(_,i)=>box(5+i*300/n,25,300/n-1,12,i<m?teal:'#c0d1e2',1)).join('')+
+    label(155,56,'Подходят '+m,teal));
+
+  add('10.1','Равновозможные исходы',4,[
+    [15,12],[24,6],[50,15],[40,28],[20,4],[18,9]
+  ].map(([n,m])=>({
+    q:'Число равновозможных исходов опыта равно '+n+'. Из них событию A благоприятствуют '+m+'. Найдите P(A).',
+    steps:[
+      {q:'Какая дробь выражает вероятность события A?',c:[f(m,n),f(n,m),f(m,m+n)],a:0,
+       h:'В числителе укажите число подходящих исходов. В знаменателе учтите каждый возможный исход один раз.',aid:strip(n,m),
+       why:'Из '+n+' исходов подходят '+m+'. Они уже входят в общее число исходов. Получаем '+f(m,n)+'.'},
+      prob(m,n,'Чему равна P(A)?','Разделите число подходящих исходов на общее число исходов.',{
+        [key(n/m)]:'Вероятность не превышает 1. Проверьте, какое число должно быть в знаменателе.',
+        [m]:'Вы указали число подходящих исходов. Найдите их долю среди всех исходов.',
+        ...(n===2*m?{}:{[key((n-m)/n)]:'Вы нашли вероятность того, что событие A не произойдёт. Вычтите её из 1.'})
+      })
+    ]
+  })));
+
+  add('10.2','Выбор маркера',4,[
+    [14,26],[12,8],[4,16],[11,9],[28,7],[13,7]
+  ].map(([black,blue])=>{
+    const n=black+blue;
+    return {
+      q:'В лотке лежат маркеры двух цветов. Чёрных — '+black+', синих — '+blue+'. Какова вероятность наугад взять синий маркер?',
+      steps:[
+        {q:'Сколько маркеров может попасться при выборе?',a:n,
+         h:'Каждый маркер в лотке можно взять. Учтите оба цвета.',
+         why:'Всего в лотке '+black+' + '+blue+' = '+n+' маркеров.',
+         wrong:{[blue]:'Это только синие. Чёрные тоже могут попасться.',[black]:'Вы посчитали только чёрные. Добавьте синие.'}},
+        prob(blue,n,'Какова вероятность выбрать синий маркер?','Какая часть всех маркеров синяя?',{
+          [key(black/n)]:'Это вероятность выбрать чёрный маркер. Проверьте числитель.',
+          [key(blue/black)]:'Вы разделили число синих на число чёрных. В знаменателе нужны все маркеры.',
+          '0.5':'Цветов два, но маркеров этих цветов разное количество. Равные шансы у отдельных маркеров.'
+        })
+      ]
+    };
+  }));
+
+  add('10.3','Второй карандаш без возврата',5,[
+    [13,13],[10,16],[11,10],[14,15],[21,10],[9,12]
+  ].map(([y,g])=>{
+    const n=y+g-1,m=g-1;
+    return {
+      q:'В коробке карандаши двух цветов. Жёлтых — '+y+', зелёных — '+g+'. Наугад достали зелёный карандаш и отложили его. Какова вероятность, что следующий случайно выбранный карандаш тоже зелёный?',
+      steps:[
+        {q:'Сколько карандашей осталось в коробке после первого выбора?',a:[m,n],labels:['Зелёных','Всего'],
+         h:'Убрали один зелёный карандаш. Что изменилось в общем числе карандашей и в числе зелёных?',
+         why:'Зелёных осталось '+g+' − 1 = '+m+'. Жёлтых по-прежнему '+y+'. Всего осталось '+y+' + '+m+' = '+n+'.'},
+        prob(m,n,'Какова вероятность достать зелёный карандаш вторым?','Считайте долю зелёных среди тех, что остались в коробке.',{
+          [key(g/(n+1))]:'Вы нашли вероятность для первого выбора. Перед вторым выбором один зелёный уже убрали.',
+          [key(g/n)]:'Общее количество уменьшилось. Зелёных тоже стало на один меньше.',
+          [key(m/(n+1))]:'Число зелёных учтено верно. Уменьшите и общее количество карандашей.',
+          [key(g/(n+1)*m/n)]:'О первом выборе уже всё известно. Нужна вероятность только второго выбора.'
+        })
+      ]
+    };
+  }));
+
+  add('10.4','Решка в заданном броске',5,[
+    [25,13,4],[20,8,13],[25,14,3],[20,13,9],[25,15,6],[20,9,10]
+  ].map(([n,o,k])=>{
+    const m=n-o;
+    return {
+      q:'Монету подбросили '+n+' раз. Орёл выпал ровно '+o+' раз. Найдите вероятность того, что в '+k+'-м броске выпала решка.',
+      steps:[
+        {q:'Сколько раз за всю серию выпала решка?',a:m,h:'У каждого броска два возможных исхода. Из общего числа бросков исключите орлы.',
+         why:'Решка выпала '+n+' − '+o+' = '+m+' раз.',wrong:{[o]:'Это число орлов. Сколько бросков осталось?'}},
+        {q:'Почему можно использовать долю решек во всей серии?',
+         c:['При известном числе орлов все расположения решек по местам равновероятны.',
+            'Решка обязательно выпадет после орла.',
+            'В каждом отрезке серии доля решек одинакова.'],a:0,
+         h:'Представьте карточки с результатами бросков. Если поменять две карточки местами, изменится ли вероятность такой последовательности?',
+         why:'При одинаковых независимых бросках все последовательности с данным числом орлов равновероятны. Любое место в серии имеет одинаковый шанс оказаться занятым решкой.'},
+        prob(m,n,'Какова вероятность решки в '+k+'-м броске?','Известно, сколько мест занято решками. Какую долю всех мест они занимают?',{
+          '0.5':'Итог серии уже известен. Учтите число решек, которые могут занять указанное место.',
+          [key(o/n)]:'Эта доля соответствует орлам. Найдите долю решек.',
+          [key(1/n)]:'Такой была бы вероятность при одной решке за всю серию. Решек больше одной.'
+        })
+      ]
+    };
+  }));
+
+  function sumsGrid(sums) {
+    let body=label(167,16,'Второй бросок')+'<text transform="translate(15 133) rotate(-90)">Первый бросок</text>'+label(44,42,'+');
+    for(let i=1;i<=6;i++){
+      body+=label(45+35*i,42,i)+label(44,42+28*i,i);
+      for(let j=1;j<=6;j++){
+        const x=45+35*i,y=42+28*j,hit=sums.includes(i+j);
+        body+=box(x-16,y-19,32,25,hit?teal:'#eef3f7')+label(x,y,i+j,hit?'white':navy);
+      }
+    }
+    return svg(222,'Таблица сумм очков двух бросков от 1 до 6.'+(sums.length?' Выделены суммы '+sums.join(', ')+'.':''),body);
+  }
+  add('10.5','Два броска кубика',6,[
+    ['равна 3, 4 или 5',[3,4,5],false,'Для сумм 3, 4 и 5 подходят соответственно 2, 3 и 4 пары.'],
+    ['равна 7',[7],true,'К каждому результату первого броска можно подобрать ровно один второй результат с нужной суммой.'],
+    ['чётная',[2,4,6,8,10,12],false,'Подходят две чётные грани или две нечётные. Всего 3 · 3 + 3 · 3 = 18 пар.'],
+    ['равна 2, 3 или 7',[2,3,7],false,'Сумма 2 встречается один раз, 3 — два раза, 7 — шесть раз.'],
+    ['не меньше 4 и не больше 9',[4,5,6,7,8,9],false,'Исключите суммы 2 и 3 (3 пары), а также 10, 11 и 12 (6 пар). Остаётся 36 − 3 − 6 = 27 пар.'],
+    ['равна 10, 11 или 12',[10,11,12],true,'Сумму 10 дают три пары, 11 — две, 12 — одна.'],
+    ['меньше 4',[2,3],true,'Подходят только пары (1, 1), (1, 2) и (2, 1). Сумма 4 уже не подходит.']
+  ].map(([condition,sums,round,explain],index)=>{
+    const hits=sums.reduce((acc,s)=>acc+6-Math.abs(s-7),0),exact=hits/36;
+    const a=round?Math.round(exact*100)/100:exact;
+    const wrong={[hits]:'Вы посчитали подходящие пары. Теперь разделите их число на число всех пар.'};
+    if(round) wrong[key(exact)]='Доля найдена верно. В ответе оставьте два знака после запятой с учётом округления.';
+    if(round && a>Math.floor(exact*100)/100) wrong[key(Math.floor(exact*100)/100)]='Посмотрите на третью цифру после запятой. Если она 5 или больше, увеличьте число сотых на 1.';
+    return {
+      q:(index===1?'По очереди бросают два симметричных шестигранных кубика.':'Симметричный шестигранный кубик бросают дважды.')+
+        ' Какова вероятность того, что сумма очков '+condition+'?'+(round?' Округлите ответ до сотых.':''),
+      steps:[
+        {q:'Сколько есть равновозможных упорядоченных пар результатов?',a:36,
+         h:'Для каждого из шести результатов первого броска есть шесть результатов второго.',
+         why:'Всего 6 · 6 = 36 пар. Например, (2, 3) и (3, 2) — разные исходы.',
+         wrong:{'12':'У каждого первого результата есть шесть продолжений. Используйте умножение.',
+                '11':'Возможных сумм 11, но у них разные шансы. Считайте пары результатов.',
+                '21':'Сохраняйте порядок. Пары (1, 2) и (2, 1) нужно считать отдельно.'}},
+        {q:'Сколько пар дают подходящую сумму?',art:sumsGrid([]),aid:sumsGrid(sums),a:hits,
+         h:'Число в клетке — сумма. Подсчитайте все клетки, в которых сумма '+condition+'.',
+         why:explain+' Подходящих пар — '+hits+'.',
+         wrong:{[sums.length]:'Вы посчитали разные суммы. Одна сумма может встречаться в нескольких клетках.'}},
+        {q:round?'Чему равна вероятность с точностью до сотых?':'Чему равна вероятность события?',a,wrong,
+         h:'Разделите число подходящих пар на общее число пар.'+(round?' Для округления до сотых посмотрите на третью цифру после запятой.':''),
+         why:'P = '+f(hits,36)+(round?' = '+(hits===3?'0,08(3)':'0,1(6)')+' ≈ ':' = ')+num(a)+'.'}
+      ]
+    };
+  }));
+
+  function tree(p,l,r,focus=0){
+    const alt='Из начала к A ведёт ветвь '+num(p)+', к противоположному событию — '+num(1-p)+'. Вероятность B после A равна '+num(l)+', без A равна '+num(r)+'.';
+    const edge=(x,y,u,v,w,tx,ty,on)=>{
+      const color=on?teal:navy;
+      return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+(on?4:1.8)+'"/>'+label(tx,ty,num(w),color);
+    };
+    const node=(x,y,s,bar,on)=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+(on?'#d5f4eb':'white')+'"/>'+
+      label(x,y+6,s,on?teal:navy)+(bar?'<path stroke="'+navy+'" stroke-width="1.5" d="M'+(x-6)+' '+(y-10)+'h12"/>':'');
+    const L=!!(focus&1),R=!!(focus&2);
+    return svg(190,alt,
+      edge(155,16,80,90,p,91,46,L)+edge(155,16,230,90,1-p,219,46,R)+
+      edge(80,90,36,172,l,30,130,L)+edge(80,90,124,172,1-l,123,130,false)+
+      edge(230,90,186,172,r,180,130,R)+edge(230,90,274,172,1-r,274,130,false)+
+      node(155,16,'S',false,L||R)+node(80,90,'A',false,L)+node(230,90,'A',true,R)+
+      node(36,172,'B',false,L)+node(124,172,'B',true,false)+node(186,172,'B',false,R)+node(274,172,'B',true,false));
+  }
+  add('10.6','Дерево вероятностей',6,[
+    [0.75,0.8,0.6],[0.25,0.2,0.6],[0.75,0.6,0.2],
+    [0.75,0.2,0.6],[0.25,0.6,0.8],[0.25,0.6,0.2]
+  ].map(([p,l,r])=>{
+    const left=+(p*l).toFixed(2),right=+((1-p)*r).toFixed(2),total=+(left+right).toFixed(2);
+    const branch=(name,first,second,result,focus)=>({
+      q:'Какова вероятность пройти путь S → '+name+' → B?',a:result,aid:tree(p,l,r,focus),
+      h:'Найдите две ветви этого пути. Перемножьте их вероятности.',
+      why:'Вероятность пути через '+name+' равна '+num(first)+' · '+num(second)+' = '+num(result)+'.',
+      wrong:{[key(second)]:'Это вероятность только второй ветви. Учтите и первую.',
+             [key(first)]:'Это вероятность дойти до развилки. Теперь учтите переход к B.',
+             [key(first+second)]:'На одном пути вероятности ветвей перемножаются.'}
+    });
+    return {
+      q:'По дереву случайного опыта найдите вероятность события B. Черта над буквой означает противоположное событие.',
+      art:tree(p,l,r),
+      steps:[
+        branch('A',p,l,left,1),
+        branch('A̅',1-p,r,right,2),
+        {q:'Чему равна P(B)?',a:total,aid:tree(p,l,r,3),
+         h:'К B ведут два несовместимых пути. Сложите вероятности этих путей.',
+         why:'Событие B происходит по одному из двух путей. P(B) = '+num(left)+' + '+num(right)+' = '+num(total)+'.',
+         wrong:{[key(left)]:'Учтён только путь через A. Прибавьте вероятность пути через противоположное событие.',
+                [key(right)]:'Это вероятность одного пути. Прибавьте вероятность второго пути.',
+                [key(l+r)]:'Сначала умножьте вероятность каждой нижней ветви на вероятность ведущей к ней верхней ветви.',
+                [key(left*right)]:'Два пути не могут осуществиться одновременно. Их вероятности нужно сложить.'}}
+      ]
+    };
+  }));
+}
+{
+  // В каждом массиве области идут слева направо, последняя лежит вне обоих кругов.
+  const names=['только A','оба события','только B','вне обоих кругов'];
+  const bar = t => `<span style="display:inline-block;line-height:1.1;border-top:1.5px solid">${t}</span>`;
+  const variants={
+    A: ['A','1100','Какие части диаграммы попали внутрь левого круга?','В A входят левая часть и пересечение с B.'],
+    B: ['B','0110','Проверь, входит ли общая часть в правый круг.','В B входят правая часть и пересечение с A.'],
+    or: ['A ∪ B','1110','Знак ∪ означает «хотя бы одно». Проверь каждый круг и их общую часть.','Подойдут все области внутри кругов. Общую часть учитываем один раз.'],
+    and: ['A ∩ B','0100','Знак ∩ означает «одновременно». Где выполнены оба условия?','Только общая часть принадлежит и A, и B.'],
+    none: [bar('A ∪ B'),'0001','Черта относится ко всему объединению. Сначала найди исходы хотя бы в одном из кругов. Какие остались?','Исключаем оба круга целиком. Остаётся область вне кругов.'],
+    notBoth: [bar('A ∩ B'),'1011','Черта над всем выражением означает «не одновременно». Какую часть надо исключить?','Исключаем лишь пересечение. Подходят обе боковые части и область вне кругов.'],
+    onlyA: [`A ∩ ${bar('B')}`,'1000','Черта относится только к B. Оставь то, что лежит в A и за пределами B.','Нужна левая часть без пересечения, потому что событие B не произошло.'],
+    onlyB: [`${bar('A')} ∩ B`,'0010','Черта относится только к A. Какие исходы входят в B и не входят в A?','Нужна правая часть без пересечения, потому что событие A не произошло.'],
+    orNotB: [`A ∪ ${bar('B')}`,'1101','Подходит любой исход из A или любой исход вне B. Какая область не отвечает ни одному условию?','Берём весь круг A и всё вне B. Исключаем лишь правую часть, которая входит только в B.'],
+    notAOr: [`${bar('A')} ∪ B`,'0111','Подходит любой исход вне A или любой исход из B. Проверь также область вне обоих кругов.','Берём весь круг B и всё вне A. Исключаем лишь левую часть, которая входит только в A.']
+  };
+  // Веса храним в сотых долях, чтобы складывать целые числа.
+  const source={
+    p:['Числа в областях показывают их вероятности.', [[30],[10],[20],[40]]],
+    n:['Числа в областях показывают количество равновозможных исходов.', [[18],[6],[12],[24]]],
+    d:['Каждая точка обозначает один исход. Все исходы равновозможны.', [[3],[2],[4],[1]]],
+    w:['У каждой точки указана вероятность этого исхода.', [[20,10],[10,30],[5,10],[5,10]]]
+  };
+  const sequence=[
+    ['p','orNotB'],['n','notAOr'],['d','B'],['d','notAOr'],['n','notBoth'],
+    ['p','A'],['n','A'],['w','onlyA'],['d','notBoth'],['d','A'],
+    ['d','none'],['p','none'],['p','and'],['w','notAOr'],['n','onlyB'],
+    ['n','none'],['p','B'],['w','notBoth'],['p','notBoth'],['d','or'],
+    ['n','orNotB'],['w','and'],['p','onlyA'],['d','onlyA'],['n','onlyA'],
+    ['w','onlyB'],['p','notAOr'],['w','B'],['n','B'],['w','onlyA']
+  ];
+  const regions=[
+    'M160 54.55 A80 80 0 1 0 160 185.45 A80 80 0 0 1 160 54.55Z',
+    'M160 54.55 A80 80 0 0 1 160 185.45 A80 80 0 0 1 160 54.55Z',
+    'M160 54.55 A80 80 0 1 1 160 185.45 A80 80 0 0 0 160 54.55Z',
+    'M2 2 H318 V238 H2Z M160 54.55 A80 80 0 1 0 160 185.45 A80 80 0 1 0 160 54.55Z'
+  ];
+  function diagram(mode,labels,mask){
+    const dot = (x,y,r=4.5) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+    const label = (x,y,t,size=19) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${t}</text>`;
+    const marked=mask ? ' Выбрано — '+names.filter((s,i)=>mask[i]).join(', ')+'.' : '';
+    const alt=names.map((s,i)=>s+' — '+labels[i]).join('. ')+'.'+marked;
+    const areas=regions.map((path,i)=>
+      `<path d="${path}" fill-rule="evenodd" fill="${mask && mask[i] ? '#82e2c6' : i===3 ? '#fff' : '#f0f5fc'}" ${mask ? '' : 'data-zone="'+i+'"'} stroke="#466583" stroke-width="1.5"/>`
+    ).join('');
+    let marks='';
+    if(mode==='d'){
+      marks=[[95,85],[69,125],[99,151],[160,101],[160,137],[218,90],[248,112],[211,155],[241,146],[265,23]].map(([x,y])=>dot(x,y)).join('');
+    }else if(mode==='w'){
+      const locations=[[[89,96],[83,143]], [[160,102],[160,139]], [[234,96],[234,143]], [[213,20],[213,220]]];
+      marks=locations.map((pairs,i)=>pairs.map(([x,y],j)=>
+        dot(x-19,y,3.6)+label(x+6,y+5,num(source.w[1][i][j]/100),16)
+      ).join('')).join('');
+    }else{
+      marks=[[83,126],[160,126],[237,126],[209,26]].map(([x,y],i)=>label(x,y,labels[i])).join('');
+    }
+    return `<svg role="img" aria-label="${alt}" viewBox="0 0 320 240" width="320" xmlns="http://www.w3.org/2000/svg">${areas}<g fill="#193452" pointer-events="none" font-family="Arial, sans-serif" font-weight="600">${marks}<g font-style="italic">${label(98,68,'A',21)}${label(222,68,'B',21)}</g></g></svg>`;
+  }
+  const sum=arr=>arr.reduce((s,x)=>s+x,0);
+  add('10.7','Диаграммы Эйлера',7,sequence.map(([mode,event],k)=>{
+    const [notation,bits,hint,explain]=variants[event];
+    const [description,cells]=source[mode];
+    const mask=bits.split('').map(Number);
+    const counts=mode==='d'||mode==='n';
+    const labels=cells.map(([x,...rest])=>mode==='d' ? (x===1?'1 точка':x+' точки') : mode==='n' ? String(x) : [x,...rest].map(v=>num(v/100)).join(' и '));
+    const selected=cells.filter((_,i)=>mask[i]).flat();
+    const good=sum(selected), all=sum(cells.flat()), value=good/all;
+    const expr=`<span style="white-space:nowrap;font-family:Georgia,serif;font-size:1.16em;font-style:italic">${notation}</span>`;
+    const art=diagram(mode,labels), solved=diagram(mode,labels,mask);
+    const steps=[{
+      q:`Отметь все области события ${expr}.`,euler:labels,a:mask,h:hint,why:explain
+    }];
+    if(counts){
+      steps.push({
+        q:'Сколько исходов подходит и сколько их всего?',a:[good,all],labels:['Подходит','Всего'],art:solved,
+        h:mode==='d'?'Сначала посчитай точки в выделенной части. Для общего числа учти все точки в рамке.':'Сложи числа в выделенных областях. Для общего числа учти все четыре области.',
+        why:`Подходит ${selected.length>1?selected.join(' + ')+' = ':''}${good}. Всего в рамке ${cells.flat().join(' + ')} = ${all}.`
+      });
+    }
+    const why=counts ? `P = ${f(good,all)} = ${num(value)}.` : `P = ${selected.length>1?selected.map(x=>num(x/100)).join(' + ')+' = ':''}${num(value)}.`;
+    const wrong={};
+    if(value!==0.5)wrong[num(1-value).replace(',','.')]='Это вероятность противоположного события. Сверь выбранные области со знаками в условии.';
+    if(counts)wrong[good]='Ты указал число подходящих исходов. Какую часть оно составляет от общего числа?';
+    if(mode==='w' && selected.length/8!==value)wrong[selected.length/8]='У точек разные вероятности. Сложи числа рядом с нужными точками.';
+    steps.push({
+      q:`Какова вероятность события ${expr}?`,art:solved,a:value,wrong,
+      h:counts?'Раздели количество подходящих исходов на общее число равновозможных исходов.':
+        mode==='w'?'У исходов разные вероятности. Сложи все подписи к выделенным точкам.':
+        selected.length===1?'Найди область события и прочитай её вероятность.':'Каждую подходящую область учти в сумме один раз.',
+      why
+    });
+    return {q:`${description} Найди вероятность события ${expr}.`,art,steps,page:7+Math.floor(k/10)};
+  }));
+}
+{
+  // Рисунки строятся по числам каждого варианта. Все точки заданы в экранных координатах.
+  const navy='#193452', teal='#00796f', orange='#b54c13', sky='#7095af', rad=Math.PI/180;
+  const point=([x,y])=>[+x.toFixed(2),+y.toFixed(2)].join(',');
+  const move=([x,y],dx,dy)=>[x+dx,y+dy];
+  const ray=(a,b,d)=>{const x=b[0]-a[0], y=b[1]-a[1], k=d/Math.hypot(x,y);return move(a,x*k,y*k)};
+  const svg=(height,alt,content)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 ${Math.ceil(height)}" role="img" aria-label="${alt}" font-family="Arial,sans-serif" font-size="16" font-weight="500" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
+  const line=(pts,stroke=navy,dashed=false)=>`<polyline points="${pts.map(point).join(' ')}" fill="none" stroke="${stroke}" stroke-width="2" ${dashed?'stroke-dasharray="5 4"':''}/>`;
+  const shade=(...pts)=>`<polygon points="${pts.map(point).join(' ')}" fill="#d6f4ec"/>`;
+  const dot=([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${navy}"/>`;
+  const label=([x,y],dx,dy,t,color=navy)=>`<text x="${x+dx}" y="${y+dy}" text-anchor="middle" fill="${color}" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`;
+  const circle=([x,y],r,dash=false)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${sky}" stroke-width="1.8" ${dash?'stroke-dasharray="5 4"':''}/>`;
+  const tick=(a,b)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],q=ray(m,b,5),dx=m[1]-q[1],dy=q[0]-m[0];return line([move(m,dx,dy),move(m,-dx,-dy)],teal)};
+  const square=(a,v,b,d=10)=>{const p=ray(v,a,d),q=ray(v,b,d);return line([p,move(p,q[0]-v[0],q[1]-v[1]),q],orange)};
+  function arc(a,v,b,r,color=orange) {
+    const p=ray(v,a,r), q=ray(v,b,r);
+    const sweep=Number((a[0]-v[0])*(b[1]-v[1])>(a[1]-v[1])*(b[0]-v[0]));
+    return `<path d="M${point(p)} A${r},${r} 0 0 ${sweep} ${point(q)}" fill="none" stroke="${color}" stroke-width="2.2"/>`;
+  }
+
+  add('15.1','Биссектриса и равные стороны',10,[12,23,15,20,11,22].map(c=>{
+    const t=Math.tan(c*rad), u=Math.tan(2*c*rad), x=260*t/(t+u), y=25+x*u;
+    const A=[25,y], C=[285,y], B=[25+x,25], K=[155,y-130*t];
+    const draw=aid=>svg(y+26,'Точка K лежит на BC. Проведена биссектриса AK. Засечками отмечены AK и CK.',
+      (aid?shade(A,K,C):'')+line([A,B,C,A])+line([A,K],teal)+tick(A,K)+tick(K,C)
+      +arc(B,A,K,31,teal)+arc(K,A,C,31,teal)+(aid?arc(A,C,K,31,teal):'')
+      +arc(A,B,C,13)+label(A,-7,19,'A')+label(B,0,-9,'B')+label(K,2,-10,'K')+label(C,7,19,'C'));
+    const art=draw(false),aid=draw(true);
+    return {q:`В треугольнике ABC биссектриса AK равна CK. Угол C равен ${c}°. Найдите угол B.`,art,steps:[
+      {q:'Чему равен угол KAC?',a:c,unit:'°',aid,
+        h:'Найдите основание равнобедренного треугольника AKC. Какие углы лежат при нём?',
+        why:`AK = CK, поэтому углы при основании AC равны. ∠KAC = ∠ACK = ${c}°.`},
+      {q:'Чему равен весь угол BAC?',a:2*c,unit:'°',art:aid,
+        h:'Луч AK делит угол BAC на две равные части.',
+        why:`∠BAC = 2 · ∠KAC = 2 · ${c}° = ${2*c}°.`},
+      {q:'Найдите угол B в градусах.',a:180-3*c,unit:'°',aid,
+        h:'Из суммы углов треугольника ABC вычтите угол C и весь угол A.',
+        wrong:{[180-2*c]:'Вы учли лишь половину угла A. Вспомните, что AK — биссектриса.'},
+        why:`В треугольнике AKC углы при основании равны. Значит, ∠A = 2 · ${c}°. Тогда ∠B = 180° − ${2*c}° − ${c}° = ${180-3*c}°.`}
+    ]};
+  }));
+
+  add('15.2','Медиана и описанная окружность',10,[51,71,68,65,66,50].map(c=>{
+    const A=[29,151],M=[155,151],C=[281,151],b=(180-2*c)*rad,B=move(M,126*Math.cos(b),-126*Math.sin(b));
+    const draw=(aid,proved=false)=>svg(177,'Точка M — середина AC. Отрезки AM, BM и MC равны.'+(aid?' Построена полуокружность с диаметром AC.':''),
+      (aid?`<path d="M29,151 A126,126 0 0 1 281,151" fill="none" stroke="${sky}" stroke-width="2" stroke-dasharray="5 4"/>`:'')
+      +line([A,B,C,A])+line([M,B],teal)+tick(A,M)+tick(M,B)+tick(M,C)
+      +arc(B,A,C,28)+arc(B,C,A,18,teal)+(proved?square(A,B,C):'')
+      +label(A,-6,19,'A')+label(M,0,19,'M')+label(B,3,-10,'B')+label(C,6,19,'C'));
+    const art=draw(false),aid=draw(true),proved=draw(true,true);
+    return {q:`В треугольнике ABC проведена медиана BM. Известно, что AM = BM = MC и ∠C = ${c}°. Найдите угол A.`,art,steps:[
+      {q:'Какая точка служит центром окружности, проходящей через A, B и C?',c:['M','B','Середина AB'],a:0,aid,
+        h:'Центр окружности равноудалён от всех трёх вершин.',
+        why:'MA = MB = MC, поэтому M — центр окружности. Отрезок AC проходит через центр и соединяет две точки окружности. Это диаметр.'},
+      {q:'Чему равен угол ABC?',a:90,unit:'°',art:aid,after:proved,
+        h:'На какой отрезок опирается вписанный угол ABC?',
+        why:'Вписанный угол ABC опирается на диаметр AC и равен 90°.'},
+      {q:'Найдите угол A в градусах.',a:90-c,unit:'°',art:proved,aid:proved,
+        h:'Проведите окружность с центром M через B. Теперь найдите сумму двух острых углов треугольника.',
+        wrong:{[c]:'Угол C равен углу MBC. Искомый угол A равен другой части угла B.'},
+        why:`Точки A, B, C лежат на окружности с диаметром AC, поэтому ∠B = 90°. Получаем ∠A = 90° − ${c}° = ${90-c}°.`}
+    ]};
+  }));
+
+  add('16.1','От центра до стороны треугольника',11,[[5,1],[1,2],[4,1],[1,3],[1,1],[2,3]].map(([n,d])=>{
+    const top=(n===1?'':n)+'√3',r=d===1?top:f(top,d), half=3*n/d;
+    const O=[155,113],B=[155,25],H=[155,157],A=[155-44*Math.sqrt(3),157],C=[155+44*Math.sqrt(3),157];
+    const draw=aid=>svg(210,'Равносторонний треугольник ABC вписан в окружность с центром O. Отрезок OH перпендикулярен AC.'+(aid?' Проведён радиус OA.':''),
+      (aid?shade(A,H,O)+line([A,O],orange)+arc(O,A,H,26):'')+circle(O,88)+line([A,B,C,A])+line([O,H],teal)+square(O,H,C,8)+dot(O)
+      +label(A,-15,9,'A')+label(B,0,-8,'B')+label(C,15,9,'C')+label(O,0,-8,'O')+label(H,0,20,'H'));
+    const art=draw(false),aid=draw(true);
+    return {q:`Равносторонний треугольник ABC вписан в окружность с центром O. Расстояние OH от центра до стороны AC равно ${r}. Найдите AC.`,art,steps:[
+      {q:'Проведите радиус OA. Чему равен угол OAH?',a:30,unit:'°',aid,
+        h:'В равностороннем треугольнике центр описанной окружности лежит на каждой биссектрисе.',
+        why:'Угол BAC равен 60°, а луч AO делит его пополам. Получаем 30°.'},
+      {q:'Найдите длину AH.',a:half,art:aid,
+        h:`В прямоугольном треугольнике AOH имеем tg 30° = ${f('OH','AH')} = ${f(1,'√3')}.`,
+        why:`AH = OH · √3 = ${r} · √3 = ${num(half)}.`},
+      {q:'Чему равна сторона AC?',a:2*half,aid,
+        h:'Перпендикуляр из центра окружности к хорде делит её пополам. Найдите половину AC в треугольнике AOH.',
+        wrong:{[half]:'Это длина AH. Сколько таких отрезков в стороне AC?'},
+        why:`Луч AO делит угол A пополам. Значит, ∠OAH = 30° и AH = OH · √3. Так как AH = HC, получаем AC = 2 · ${r} · √3 = ${num(2*half)}.`}
+    ]};
+  }));
+
+  add('16.2','Прямоугольник и диаметр',11,[[5,13,26],[3,5,10],[3,5,5],[7,25,25],[12,13,13],[15,17,17]].map(([n,d,L],i)=>{
+    const sin=i>=1&&i<=3?num(n/d):f(n,d), v=n*L/d, w=Math.sqrt(L*L-v*v);
+    const x=89*w/L,y=89*v/L,O=[155,110],A=move(O,-x,y),B=move(O,-x,-y),C=move(O,x,-y),D=move(O,x,y);
+    const draw=aid=>svg(225,'Прямоугольник ABCD вписан в окружность. Отмечен угол CAD.'+(aid?' Диагональ AC проходит через центр.':''),
+      (aid?shade(A,D,C):'')+circle(O,89)+line([A,B,C,D,A])+square(A,B,C,8)+square(A,D,C,8)+line([A,C],teal)+arc(C,A,D,22)
+      +(aid?line([C,D],orange)+dot(O)+label(O,13,16,'O'):'')
+      +label(A,-15,12,'A')+label(B,-15,-7,'B')+label(C,15,-7,'C')+label(D,15,12,'D'));
+    const art=draw(false),aid=draw(true);
+    return {q:`Прямоугольник ABCD вписан в окружность диаметра ${L}. Известно, что sin ∠CAD = ${sin}. Найдите площадь прямоугольника.`,art,steps:[
+      {q:'Какой отрезок является диаметром окружности?',a:0,c:['AC','AD','CD'],aid,
+        h:'Найдите сторону прямоугольного треугольника ACD, на которую опирается прямой угол.',
+        why:`Вписанный угол ADC прямой, значит, AC — диаметр. Длина AC равна ${L}.`},
+      {q:'Чему равна сторона CD?',a:v,art:aid,
+        h:'Синус угла CAD равен отношению противолежащего катета CD к гипотенузе AC.',
+        why:`CD = AC · sin ∠CAD = ${L} · ${sin} = ${v}.`},
+      {q:'Чему равна сторона AD?',a:w,art:aid,
+        h:'По теореме Пифагора AD² + CD² = AC².',
+        why:`AD² = ${L}² − ${v}² = ${w*w}. Значит, AD = ${w}.`},
+      {q:'Вычислите площадь прямоугольника.',a:v*w,aid,
+        h:'Диагональ равна диаметру. Найдите одну сторону по синусу, вторую по теореме Пифагора.',
+        wrong:{[v*w/2]:'Это площадь только треугольника ACD. Диагональ делит прямоугольник на два равных треугольника.'},
+        why:`AC = ${L}, CD = ${L} · ${sin} = ${v}. По теореме Пифагора AD = ${w}. Площадь равна ${w} · ${v} = ${w*v}.`}
+    ]};
+  }));
+
+  add('16.3','Радиус окружности в ромбе',12,[[16,3,4],[28,7,24],[30,4,3],[48,7,24],[32,3,4],[6,4,3]].map(([L,n,d])=>{
+    const t=n===3?'0,75':f(n,d),s=Math.round(Math.hypot(n,d)),r=L*n/(2*s);
+    const x=Math.min(125,87*d/n),y=x*n/d,O=[155,26+y],A=move(O,-x,0),B=move(O,0,-y),C=move(O,x,0),D=move(O,0,y);
+    const R=x*n/s,H=move(O,R*n/s,-R*d/s);
+    const draw=aid=>svg(2*y+53,'Ромб ABCD с диагональю AC и вписанной окружностью с центром O.'+(aid?' Радиус OH перпендикулярен стороне BC.':''),
+      (aid?shade(O,H,C):'')+circle(O,R)+line([A,B,C,D,A])+line([A,C],teal)+arc(B,C,O,23)
+      +(aid?line([B,O],teal)+square(B,O,A,8)+line([O,H],orange)+square(O,H,C,7)+label(H,14,-7,'H'):'')
+      +dot(O)+label(O,-8,18,'O')+label(A,-14,5,'A')+label(B,-4,-9,'B')+label(C,14,5,'C')+label(D,0,20,'D'));
+    const art=draw(false),aid=draw(true);
+    return {q:`В ромбе ABCD диагональ AC равна ${L}, а tg ∠BCA = ${t}. Найдите радиус вписанной окружности.`,art,steps:[
+      {q:'O — центр окружности. Найдите длину OC.',a:L/2,aid,
+        h:'Центр вписанной окружности лежит на биссектрисах углов ромба. По каким линиям они проходят?',
+        why:`Диагонали ромба делят его углы пополам и пересекаются в точке O. Поэтому OC = AC : 2 = ${L/2}.`},
+      {q:'Какая из дробей равна синусу угла BCA?',c:[f(n,s),f(d,s),f(n,d)],a:0,art:aid,
+        h:`Диагонали ромба перпендикулярны. В прямоугольном треугольнике BOC отношение BO к OC равно ${f(n,d)}. Возьмите катеты в ${n} и ${d} условных единиц и найдите гипотенузу.`,
+        why:`Если катеты равны ${n} и ${d} условным единицам, то гипотенуза равна √(${n}² + ${d}²) = ${s}. Значит, sin ∠BCA = ${f(n,s)}.`},
+      {q:'Как выразить радиус OH через OC и угол BCA?',c:['OC · sin ∠BCA','OC · tg ∠BCA','OC : sin ∠BCA'],a:0,art:aid,
+        h:'В треугольнике OHC гипотенуза — OC. Какой катет лежит напротив угла при вершине C?',
+        why:`Радиус OH перпендикулярен BC в точке касания H. В прямоугольном треугольнике OHC имеем ${f('OH','OC')} = sin ∠BCA.`},
+      {q:'Найдите радиус вписанной окружности.',a:r,aid,
+        h:'Опустите из O перпендикуляр OH на BC. В треугольнике BOC найдите синус угла BCO по тангенсу и примените его к треугольнику OHC.',
+        wrong:{[2*r]:'Проверьте длину OC. Это половина диагонали AC.'},
+        why:`Из тангенса получаем BO : OC = ${n} : ${d}. По теореме Пифагора BO : BC = ${n} : ${s}. Тогда OH = OC · sin ∠BCA = ${L/2} · ${f(n,s)} = ${num(r)}.`}
+    ]};
+  }));
+
+  add('16.4','Две касательные и хорда',12,[72,56,84,77,34,88].map(c=>{
+    const b=c*rad/2,k=1/Math.sin(b),r=Math.min(83,268/(1+k)), O=[155-r*(k-1)/2,r+26];
+    const P=move(O,r*k,0),A=move(O,r*Math.sin(b),-r*Math.cos(b)),B=move(O,r*Math.sin(b),r*Math.cos(b));
+    const draw=aid=>svg(2*r+52,'PA и PB — касательные. Отмечены углы APB и ABO.'+(aid?' Выделен треугольник AOB.':''),
+      (aid?shade(A,O,B):'')+circle(O,r)+line([A,P,B])+line([O,A,B,O],teal)
+      +square(O,A,P,9)+square(O,B,P,9)+arc(A,P,B,20,teal)+arc(A,B,O,18)
+      +(aid?arc(A,O,B,13,navy)+arc(A,O,B,17,navy)+tick(O,A)+tick(O,B):'')
+      +dot(O)+label(O,-13,5,'O')+label(P,14,5,'P')+label(A,6,-10,'A')+label(B,6,21,'B'));
+    const art=draw(false),aid=draw(true);
+    return {q:`Из точки P проведены касательные PA и PB к окружности с центром O. Угол APB равен ${c}°. Найдите угол ABO.`,art,steps:[
+      {q:'Чему равна сумма углов OAP и OBP?',a:180,unit:'°',
+        h:'Каждый радиус, проведённый в точку касания, перпендикулярен касательной.',
+        why:'∠OAP = ∠OBP = 90°. Вместе они составляют 180°.'},
+      {q:'Найдите центральный угол AOB.',a:180-c,unit:'°',aid,
+        h:'Сумма углов четырёхугольника OAPB равна 360°. Вычтите два прямых угла и угол при P.',
+        why:`∠AOB = 360° − 90° − 90° − ${c}° = ${180-c}°.`},
+      {q:'Чему равен угол ABO в градусах?',a:c/2,unit:'°',aid,
+        h:'Найдите угол AOB из четырёхугольника OAPB. Затем сравните углы при основании AB треугольника AOB.',
+        wrong:{[180-c]:'Это центральный угол AOB. Нужен угол при вершине B.',[90-c/2]:'Вы нашли угол между хордой BA и касательной BP. Угол ABO дополняет его до 90°.'},
+        why:`∠AOB = 180° − ${c}° = ${180-c}°. Радиусы OA и OB равны, поэтому ∠ABO = (180° − ${180-c}°) : 2 = ${num(c/2)}°.`}
+    ]};
+  }));
+}
+{
+  // Все углы и отношения длин на чертежах вычисляются из данных варианта.
+  const ink='#193452', teal='#00796f', amber='#b54c13', rad=Math.PI/180;
+  const xy=P=>P.map(x=>+x.toFixed(2)).join(',');
+  const plus=(P,Q)=>[P[0]+Q[0],P[1]+Q[1]];
+  const sub=(P,Q)=>[P[0]-Q[0],P[1]-Q[1]];
+  const mul=(P,n)=>[P[0]*n,P[1]*n];
+  const mid=(P,Q)=>mul(plus(P,Q),.5);
+  const towards=(O,P,r)=>mul(sub(P,O),r/Math.hypot(...sub(P,O)));
+  const foot=(P,A,B)=>{
+    const [x,y]=sub(B,A),[u,v]=sub(P,A);
+    return plus(A,mul([x,y],(x*u+y*v)/(x*x+y*y)));
+  };
+  const poly=(points,color=ink,w=2.3,dash='')=>'<polyline points="'+points.map(xy).join(' ')+'" stroke="'+color+'" stroke-width="'+w+'" fill="none"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  const shade=(...pts)=>'<polygon points="'+pts.map(xy).join(' ')+'" fill="#d9f4ed"/>';
+  const txt=(P,t,dx=0,dy=0,color=ink)=>'<text x="'+(P[0]+dx).toFixed(2)+'" y="'+(P[1]+dy+5).toFixed(2)+'" fill="'+color+'" stroke="white" stroke-width="3" paint-order="stroke" text-anchor="middle">'+t+'</text>';
+  const square=(O,P,Q,n=8)=>{
+    const u=towards(O,P,n),v=towards(O,Q,n);
+    return poly([plus(O,u),plus(plus(O,u),v),plus(O,v)],ink,1.55);
+  };
+  const arc=(O,P,Q,r,col,text='',offset=15)=>{
+    const [x,y]=towards(O,P,1),[u,v]=towards(O,Q,1);
+    const sweep=x*v-u*y>0?1:0;
+    const label=plus(O,mul([x+u,y+v],(r+offset)/Math.hypot(x+u,y+v)));
+    return '<path d="M'+xy(plus(O,[r*x,r*y]))+' A'+r+','+r+' 0 0,'+sweep+' '+xy(plus(O,[r*u,r*v]))+'" fill="none" stroke="'+col+'" stroke-width="2.2"/>'+(text?txt(label,text,0,0,col):'');
+  };
+  const tick=(P,Q)=>{
+    const v=towards(P,Q,5),n=[v[1],-v[0]],M=mid(P,Q);
+    return poly([sub(M,n),plus(M,n)],ink,1.7);
+  };
+  const svg=(title,h,body)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 '+Math.ceil(h)+'" role="img" aria-label="'+title+'" font-family="Arial,sans-serif" font-weight="600" font-size="16" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>';
+  function rhombus(type,r,given,help=false){
+    const a=Math.min(125,93/r), b=r*a;
+    const A=[155-a,27+b], B=[155,27], C=[155+a,27+b], D=[155,27+2*b], O=mid(A,C);
+    let s='',bg='',desc;
+    if(type===1){
+      desc='Ромб ABCD. Меньшая диагональ BD делит угол ABC.';
+      s=poly([B,D],teal)+arc(A,B,D,23,teal,given+'°',18)+arc(B,A,D,24,amber,'?',13);
+      if(help) {
+        bg=shade(A,B,D);
+        s+=tick(A,B)+tick(A,D)+arc(D,A,B,24,amber);
+      }
+    }else if(type===2){
+      const H=foot(O,B,C);
+      desc='Диагонали ромба ABCD пересекаются в O. OH перпендикулярен BC.';
+      if(help)bg=shade(B,O,H);
+      s=poly([A,C],ink,1.65)+poly([B,D],ink,1.65)+square(O,A,D)+poly([O,H],teal)
+        +square(H,O,B)+arc(O,B,H,22,teal)+arc(A,B,D,24,amber,'?')
+        +txt(O,'O',14,14)+txt(H,'H',10,-14);
+      if(help)s+=arc(B,O,H,21,amber)+arc(B,O,A,21,amber);
+    }else if(type===3){
+      const H=foot(B,D,C),K=plus(O,[b*r,0]);
+      desc='В ромбе ABCD высота BH к стороне CD пересекает большую диагональ AC в точке K.';
+      if(help)bg=shade(K,H,C);
+      s=poly([A,C],ink,1.8)+poly([B,H],teal)+square(H,K,C)
+        +arc(B,A,C,18,teal)+arc(K,C,H,16,amber,'?',11)
+        +txt(K,'K',20,-12)+txt(H,'H',9,14);
+      if(help)s+=arc(C,K,H,26,teal)+arc(C,K,B,26,teal);
+    }else{
+      desc='Ромб ABCD с диагональю AC.'+(help?' Точка O — пересечение диагоналей.':'');
+      if(help)bg=shade(B,O,C);
+      s=poly([A,C],teal)+arc(C,A,B,30,amber);
+      if(help)s+=poly([B,D],ink,1.8,'5 4')+square(O,B,C)+txt(O,'O',-13,14);
+      else s+=txt(O,given,0,-14,teal);
+    }
+    return svg(desc,2*b+54,bg+poly([A,B,C,D,A])+s+txt(A,'A',-14)+txt(B,'B',0,-15)+txt(C,'C',14)+txt(D,'D',0,15));
+  }
+  const rh=(type,angle,help=false)=>rhombus(type,Math.tan(rad*(type===2?angle:type===3?(180-angle)/2:angle/2)),angle,help);
+  function baseTrap(type,u,v,help=false){
+    const large=type===5?u+v:v, small=type===5?v-u:u;
+    const span=type===5?244:Math.min(244,340*large/(small+large));
+    const drop=type===5?126:span*(small+large)/(2*large), side=(span-span*small/large)/2;
+    const A=[155-span/2,30+drop],D=[155+span/2,30+drop],B=[A[0]+side,30],C=[D[0]-side,30],E=[B[0],A[1]],H=[C[0],A[1]];
+    const bg=help?(type===5?shade(E,B,C,H):shade(A,C,H)):'';
+    let s=bg+poly([A,B,C,D,A])+tick(A,B)+tick(C,D);
+    if(type===5){
+      s+=poly([A,H],teal,3)+poly([H,D],amber,3)+txt(mid(B,C),'?',0,-15,amber);
+      if(!help)s+=txt(mid(A,H),v,0,16,teal)+txt(mid(H,D),u,0,16,amber);
+    }else{
+      s+=poly([A,C],teal)+arc(A,C,D,26,teal,'45°',help&&u===6?55:23)+txt(mid(B,C),u,0,-15,teal)+txt(mid(A,D),v,0,18,teal);
+    }
+    if(type===5||help)s+=poly([C,H],teal,2)+square(H,A,C)+square(C,B,H)+txt(H,'H',0,16);
+    if(help)s+=poly([B,E],teal,1.9,'5 4')+square(E,B,D)+square(B,E,C)+txt(E,'E',0,16);
+    if(help&&type===5)s+=txt(mid(H,D),u,0,16,amber)+poly([A,E],amber,3);
+    const desc='Равнобедренная трапеция ABCD. '+(type===5?'Высота CH проведена к AD.':'Диагональ AC, угол CAD равен 45°.')+(help?' Проведены высоты BE и CH.':'');
+    return svg(desc,drop+62,s+txt(A,'A',-13,3)+txt(D,'D',13,3)+txt(B,'B',-10,-15)+txt(C,'C',10,-15));
+  }
+  function angleTrap(type,d,m,help=false){
+    const t=Math.tan(rad*(d-m)), z=Math.tan(rad*d);
+    const height=Math.min(164,250/(1/t+1/z)), half=(height/t+height/z)/2, top=half-height/z;
+    const A=[155-half,28+height], B=[155-top,28], C=[155+top,28], D=[155+half,28+height];
+    const bg=help?shade(A,C,D):'';
+    let s=bg+poly([A,B,C,D,A])+tick(A,B)+tick(C,D)+poly([A,C],teal);
+    if(type===7){
+      s+=arc(A,B,C,24,teal)+arc(D,A,C,22,teal,d+'°',16)+arc(C,B,A,27,amber,'?',Math.max(16,1250/(d-m)-27));
+      if(help)s+=arc(A,C,D,27,amber);
+    }else if(type===8){
+      s+=arc(A,B,C,24,teal)+arc(C,A,D,24,teal)+arc(C,A,D,19,teal)+arc(D,A,C,22,amber,'?');
+      if(help)s+=arc(A,C,D,24,amber);
+    }else{
+      s+=arc(D,A,C,22,teal,d+'°',18)+arc(A,D,C,26,teal)+arc(A,C,B,26,teal)+arc(C,A,D,22,amber,'?');
+    }
+    return svg('Равнобедренная трапеция ABCD с диагональю AC и большим основанием AD.',height+50,
+      s+txt(A,'A',-13,3)+txt(D,'D',13,3)+txt(B,'B',-6,-15)+txt(C,'C',6,-15));
+  }
+  function deg(q,a,h,why,extra={}){return {q,a,h,why,unit:'°',...extra};}
+  add('17.1','Ромб и меньшая диагональ',13,[74,36,56,40,70,66].map(g=>{
+    const sum=180-g, ans=sum/2, aid=rh(1,g,true);
+    return {
+      q:`В ромбе ABCD угол A равен ${g}°. Найди угол между стороной BA и меньшей диагональю BD.`,
+      art:rh(1,g),
+      steps:[
+        deg('Чему равна сумма углов ABD и ADB?',sum,'Выдели треугольник ABD. Какой из трёх углов уже известен?',`∠ABD + ∠ADB = 180° − ${g}° = ${sum}°.`,{aid}),
+        deg('Чему равен ∠ABD?',ans,'Сравни стороны AB и AD. Что можно сказать об углах при основании BD?',`AB = AD, поэтому ∠ABD = ∠ADB = (180° − ${g}°) : 2 = ${ans}°.`,{aid,wrong:{[g/2]:'Это половина угла A. Из A выходит другая диагональ.',[sum]:'Это сумма двух равных углов. Найди один из них.'}})
+      ]
+    };
+  }));
+  add('17.2','Перпендикуляр из центра ромба',13,[35,40,28,39,41,36].map(g=>{
+    const b=90-g, aid=rh(2,g,true);
+    return {
+      q:`Диагонали ромба ABCD пересекаются в точке O. Из O опустили перпендикуляр OH на BC. Угол BOH равен ${g}°. Найди острый угол ромба.`,
+      art:rh(2,g),
+      steps:[
+        deg('Найди ∠OBH.',b,'В треугольнике BOH прямой угол при H. Чему равна сумма остальных углов?',`∠OBH = 90° − ${g}° = ${b}°.`,{aid}),
+        deg('Найди весь угол ABC.',2*b,'Вспомни свойство диагонали ромба, выходящей из вершины B.',`BD делит угол ABC пополам. Значит, ∠ABC = 2 · ${b}° = ${2*b}°.`,{aid}),
+        deg('Чему равен острый угол ромба?',2*g,'Углы A и B прилежат к одной стороне параллелограмма. Чему равна их сумма?',`∠B = 2 · (90° − ${g}°) = ${2*b}°. Поэтому ∠A = 180° − ${2*b}° = ${2*g}°.`,{aid,wrong:{[2*b]:'Получен тупой угол B. Найди соседний с ним угол ромба.'}})
+      ]
+    };
+  }));
+  add('17.3','Высота и большая диагональ',14,[134,118,150,122,146,126].map(g=>{
+    const c=180-g, aid=rh(3,g,true);
+    return {
+      q:`В ромбе ABCD угол ABC равен ${g}°. Высота BH, опущенная на CD, пересекает бо́льшую диагональ AC в точке K. Найди угол CKH.`,
+      art:rh(3,g),
+      steps:[
+        deg('Чему равен ∠BCD?',c,'Стороны AB и CD параллельны. BC пересекает их.',`Углы B и C в сумме дают 180°. Получаем ∠BCD = 180° − ${g}° = ${c}°.`),
+        deg('Чему равен ∠KCH?',c/2,'На какие части делит угол C диагональ ромба?',`AC — биссектриса угла C. Поэтому ∠KCH = ${c}° : 2 = ${c/2}°.`,{aid}),
+        deg('Каков угол CKH между диагональю и высотой?',g/2,'Рассмотри треугольник KCH. Какой из его углов прямой?',`∠KCH = (180° − ${g}°) : 2 = ${c/2}°. Так как BH ⟂ CD, получаем ∠CKH = 90° − ${c/2}° = ${g/2}°.`,{aid,wrong:{[c/2]:'Это угол при C. Угол при K дополняет его до 90°.'}})
+      ]
+    };
+  }));
+  add('17.4','Площадь ромба по тангенсу',14,[[60,.4],[8,.5],[8,.75],[20,.7],[10,.8],[40,.3]].map(([d,r])=>{
+    const aid=rhombus(4,r,d,true), b=d*r/2, s=d*b;
+    return {
+      q:`В ромбе ABCD диагональ AC равна ${d}, а tg ∠BCA = ${num(r)}. Найди площадь ромба.`,
+      art:rhombus(4,r,d),
+      steps:[
+        {q:'Проведи BD. Пусть O — точка пересечения диагоналей. Чему равна OC?',a:d/2,art:aid,h:'Как точка пересечения диагоналей делит каждую из них?',why:`OC = AC : 2 = ${d} : 2 = ${d/2}.`},
+        {q:'Найди длину OB.',a:b,art:aid,h:'В прямоугольном треугольнике BCO катет OB лежит напротив угла C. Запиши тангенс как отношение катетов.',why:`tg ∠BCO = ${f('OB','OC')}, поэтому OB = ${d/2} · ${num(r)} = ${num(b)}.`,wrong:{[2*b]:'Это вся диагональ BD. Нужна её половина.'}},
+        {q:'Чему равна площадь ромба?',a:s,aid,h:'Проведи BD и обозначь точку пересечения диагоналей через O. Найди OB по тангенсу и удвой его.',why:`BD = 2 · OB = AC · tg ∠BCA = ${num(2*b)}. Площадь S = ${f('AC · BD',2)} = ${f(d+' · '+num(2*b),2)} = ${num(s)}.`,wrong:{[s/2]:'Вместо BD взята половина диагонали. Вспомни, как связаны OB и BD.',[s*2]:'Произведение диагоналей равно удвоенной площади ромба.'}}
+      ]
+    };
+  }));
+  add('17.5','Отрезки на основании трапеции',15,[[4,6],[4,7],[3,6],[3,7],[2,5],[4,8]].map(([u,v])=>{
+    const aid=baseTrap(5,u,v,true);
+    return {
+      q:`В равнобедренной трапеции ABCD высота CH делит большее основание AD на отрезки AH = ${v} и HD = ${u}. Найди меньшее основание BC.`,
+      art:baseTrap(5,u,v),
+      steps:[
+        {q:'Опусти из B высоту BE. Чему равен отрезок AE?',a:u,art:aid,h:'Сравни прямоугольные треугольники ABE и DCH. Какие стороны у них равны?',why:`AB = CD, BE = CH. Треугольники равны по гипотенузе и катету. Поэтому AE = HD = ${u}.`},
+        {q:'Чему равно основание BC?',a:v-u,aid,h:'Опусти высоту BE. Получится прямоугольник BEHC. Как найти EH, если известны AH и AE?',why:`AE = HD = ${u}. Противоположные стороны прямоугольника равны, поэтому BC = EH = AH − AE = ${v} − ${u} = ${v-u}.`,wrong:{[v+u]:'Сумма даёт большее основание AD. Нужна только средняя часть этого отрезка.',[v]:'В AH входит ещё отрезок AE. Вычти его длину.'}}
+      ]
+    };
+  }));
+  add('17.6','Диагональ под углом 45°',15,[[2,5],[4,10],[3,7],[4,9],[8,20],[6,10]].map(([u,v])=>{
+    const aid=baseTrap(6,u,v,true), x=(v-u)/2, h=(v+u)/2;
+    return {
+      q:`В равнобедренной трапеции ABCD основания BC и AD равны ${u} и ${v} соответственно. Диагональ AC образует с AD угол 45°. Найди высоту трапеции.`,
+      art:baseTrap(6,u,v),
+      steps:[
+        {q:'Проведи высоты BE и CH. Найди HD.',a:x,art:aid,h:'На основании AD отрезок EH равен BC, а AE и HD равны между собой.',why:`Треугольники ABE и DCH равны по гипотенузе и катету. Поэтому HD = (AD − BC) : 2 = (${v} − ${u}) : 2 = ${num(x)}.`,wrong:{[2*x]:'Разность оснований даёт сумму двух равных отрезков AE и HD.'}},
+        {q:'Как найти длину AH?',a:0,c:['AD − HD','AD − BC','BC − HD'],art:aid,h:'Какую часть основания AD нужно убрать, чтобы остался отрезок AH?',why:`Точка H лежит между A и D. Поэтому AH = AD − HD = ${v} − ${num(x)}.`},
+        {q:'Чему равна высота трапеции?',a:h,aid,h:'Опусти высоту CH на AD. У треугольника ACH один угол прямой, другой равен 45°. Чему равен третий? Сравни катеты.',why:`HD = (${v} − ${u}) : 2 = ${num(x)}. В треугольнике ACH оба острых угла равны 45°, поэтому CH = AH = ${v} − ${num(x)} = ${num(h)}.`,wrong:{[x]:'Это длина HD. Для высоты используй треугольник ACH.'}}
+      ]
+    };
+  }));
+  const givenBase=d=>deg('Чему равен ∠BAD?',d,'Углы A и D прилежат к одному основанию равнобедренной трапеции.',`Углы при основании AD равны. Значит, ∠BAD = ∠CDA = ${d}°.`,{wrong:{[180-d]:'До 180° друг друга дополняют углы при боковой стороне. Здесь оба угла при одном основании.'}});
+  add('17.7','Диагональ и меньшее основание',16,[[61,23],[74,58],[78,56],[80,30],[83,51],[81,64]].map(([d,m])=>{
+    const aid=angleTrap(7,d,m,true);
+    return {
+      q:`В равнобедренной трапеции ABCD с основаниями AD и BC угол D равен ${d}°, ∠BAC = ${m}°. Найди угол между диагональю AC и меньшим основанием BC.`,
+      art:angleTrap(7,d,m),
+      steps:[
+        givenBase(d),
+        {q:'Как найти ∠CAD?',a:0,c:[`${d}° − ${m}°`,`${d}° + ${m}°`,`180° − ${d}° − ${m}°`],aid,h:'Луч AC разбивает угол BAD на два угла. Один из них дан.',why:`∠CAD = ∠BAD − ∠BAC = ${d}° − ${m}°.`},
+        deg('Найди ∠ACB.',d-m,'Прямая AC пересекает параллельные основания. Найди угол, накрест лежащий с углом ACB.',`∠BAD = ∠D = ${d}°. Так как AD ∥ BC, то ∠ACB = ∠CAD = ${d}° − ${m}° = ${d-m}°.`,{aid,wrong:{[180-d]:'Это весь угол BCD. Нужна та часть, которая примыкает к основанию BC.'}})
+      ]
+    };
+  }));
+  add('17.8','Диагональ и боковые стороны',16,[[26,84],[61,23],[25,67],[24,78],[18,64],[25,73]].map(pair=>{
+    const m=Math.min(...pair), n=Math.max(...pair), d=(180+m-n)/2, aid=angleTrap(8,d,m,true);
+    return {
+      q:`В равнобедренной трапеции ABCD большее основание — AD. Диагональ AC образует с боковыми сторонами углы ∠BAC = ${m}° и ∠ACD = ${n}°. Найди угол D.`,
+      art:angleTrap(8,d,m),
+      steps:[
+        {q:'Обозначь угол D через x. Как выразить угол CAD?',a:0,c:[`x − ${m}°`,`x + ${m}°`,`x − ${n}°`],aid,h:'Сравни углы BAD и CDA. Какая часть угла BAD уже известна?',why:`∠BAD = ∠CDA = x. Если из угла BAD вычесть ∠BAC, останется ∠CAD = x − ${m}°.`},
+        deg('В треугольнике ACD вырази все углы через x. Чему равно 2x?',2*d,`Сложи углы x, x − ${m}° и ${n}°. Их сумма равна 180°.`,`x + (x − ${m}°) + ${n}° = 180°. Значит, 2x = 180° − ${n}° + ${m}° = ${2*d}°.`,{art:aid}),
+        deg('Чему равен угол D?',d,`Из угла D вычти ${m}°, чтобы выразить угол CAD. Затем используй сумму углов треугольника ACD.`,`Пусть ∠D = x. Тогда ∠CAD = x − ${m}°. Отсюда x + (x − ${m}°) + ${n}° = 180°, x = ${2*d}° : 2 = ${d}°.`,{aid,wrong:{[2*d]:'Это удвоенный угол D. Раздели на два.',[d-m]:'Это угол CAD. Для полного угла при основании добавь угол BAC.'}})
+      ]
+    };
+  }));
+  add('17.9','Диагональ-биссектриса в трапеции',17,[68,58,54,64,56,48].map(d=>{
+    const aid=angleTrap(9,d,d/2,true);
+    return {
+      q:`В равнобедренной трапеции ABCD с основаниями AD и BC угол D равен ${d}°. Диагональ AC делит угол BAD пополам. Найди ∠ACD.`,
+      art:angleTrap(9,d,d/2),
+      steps:[
+        givenBase(d),
+        deg('Чему равен ∠CAD?',d/2,'Луч AC — биссектриса угла BAD.',`∠CAD = ∠BAD : 2 = ${d}° : 2 = ${d/2}°.`,{aid}),
+        deg('Чему равен ∠ACD?',180-1.5*d,'Рассмотри треугольник ACD. Два его угла уже можно найти.',`∠CAD = ${d}° : 2 = ${d/2}°. В треугольнике ACD получаем ∠ACD = 180° − ${d}° − ${d/2}° = ${180-1.5*d}°.`,{aid,wrong:{[180-d]:'Это угол BCD целиком. Его делит на две части диагональ AC.',[d/2]:'Это угол CAD. Осталось найти третий угол треугольника ACD.'}})
+      ]
+    };
+  }));
+}
+{
+  // Задание 20. Чётные позиции маски задают интервалы, нечётные — точки.
+  const linear=(r,v='x')=>v+(r<0?' + ':' − ')+Math.abs(r);
+  const factor=r=>'('+linear(r)+')';
+  const quadratic=(a,b,k=1)=>{
+    const m=-k*(a+b), c=k*a*b;
+    return (k===1?'':k)+'x²'+(m?(m<0?' − ':' + ')+(Math.abs(m)===1?'':Math.abs(m))+'x':'')+
+           (c<0?' − ':' + ')+Math.abs(c);
+  };
+  const choice=(q,c,h,why)=>({q,c,a:0,h,why});
+  const roots=(a,b,which,why)=>({
+    q:'Найдите корни '+which+' в порядке возрастания.',a:[a,b],labels:['x₁','x₂'],
+    h:'Подберите два числа с произведением '+num(a*b)+' и суммой '+num(a+b)+'. Для суммы смените знак коэффициента при x.',
+    why
+  });
+  const finish=(line,a,h,explanation,result)=>({
+    q:'Отметьте все промежутки и отдельные точки, которые входят в ответ.',line,a,h,
+    why:explanation+'<br><b>Ответ</b> &nbsp;'+result
+  });
+  const inequality=(expr,...steps)=>({q:'Решите неравенство<div class="formula">'+expr+'</div>',steps});
+  const forbidden=(r,den)=>({
+    q:'Какое значение x нужно исключить из-за знаменателя?',a:r,
+    h:'Приравняйте знаменатель к нулю. На ноль делить нельзя.',
+    why:den+' = 0 при x = '+num(r)+'. Поэтому x ≠ '+num(r)+'.'
+  });
+  const doubleRoot=([p,b])=>{
+    const t=quadratic(-b,p),fac=factor(-b)+factor(p);
+    const sq=factor(p)+'²',right=factor(-b);
+    const step=b===p ?
+      {q:'Запишите оба нуля разности квадратов по возрастанию.',labels:['x₁','x₂'],a:[-p,p],
+       h:'Решите уравнение x² = '+p*p+'. Ищите два противоположных числа.',
+       why:t+' = '+fac+'. Нули равны −'+p+' и '+p+'.'}
+      :roots(-b,p,'квадратного трёхчлена',t+' = '+fac+'. Корни равны −'+b+' и '+p+'.');
+    return inequality('('+p+' − x)('+t+') ≥ 0',
+      step,
+      choice('Как выглядит произведение после разложения на множители?',
+        ['−'+sq+right,sq+right,'−'+right+'²'+factor(p)],
+        'Первый множитель равен −'+factor(p)+'. Найдите такой же множитель в разложении трёхчлена.',
+        '('+p+' − x)'+fac+' = −'+sq+right+'. Вынесенный минус остаётся перед произведением.'),
+      choice('Что происходит со знаком при переходе через x = '+p+'?',
+        ['Знак сохраняется','Знак меняется','Выражение не определено в этой точке'],
+        'Проверьте, положителен ли квадрат слева и справа от своего нуля.',
+        'Квадрат '+sq+' положителен по обе стороны от '+p+'. В самой точке всё произведение равно нулю.'),
+      finish([-b,p],[1,1,0,1,0],
+        'Не делите на квадрат, пока не проверите его нуль отдельно. В остальных точках определите знак −'+right+'.',
+        'При x ≠ '+p+' требуется −'+right+' ≥ 0, то есть x ≤ −'+b+'. При x = '+p+' получаем 0 ≥ 0. Это отдельная точка.',
+        '(−∞; −'+b+'] ∪ {'+p+'}'));
+  };
+  add('20.1','Разность квадратов и двойной корень',17,[7,5,9,8,3,6].map(p=>doubleRoot([p,p])));
+  add('20.2','Трёхчлен и повторяющийся множитель',17,[[4,5],[1,6],[3,5],[2,4],[5,6],[3,7]].map(doubleRoot));
+
+  add('20.3','Произведение двух трёхчленов',18,[
+    [-6,5,-4,3],[-5,3,1,3],[-6,3,2,3],[-4,3,-5,4],[-3,7,2,7],[-4,1,1,5,true]
+  ].map(([a,b,c,d,ge])=>{
+    const t1=quadratic(a,b),t2=quadratic(c,d);
+    const line=[...new Set([a,b,c,d])].sort((u,v)=>u-v);
+    const [x1,x2,x3,x4]=line;
+    const repeated=line.length===3, dbl=ge?x2:x3;
+    const pattern=!repeated?' +, −, +, −, + ':ge?' +, −, −, + ':' +, −, +, + ';
+    const candidates=['Такого нуля нет',...line.map(x=>'x = '+num(x))];
+    if(repeated) candidates.unshift(candidates.splice(line.indexOf(dbl)+1,1)[0]);
+    const mask=!repeated?[0,1,1,1,0,1,1,1,0]:ge?[1,1,0,1,0,1,1]:[0,1,1,1,0,1,0];
+    const result=!repeated?'['+num(x1)+'; '+num(x2)+'] ∪ ['+x3+'; '+x4+']':
+      ge?'(−∞; '+num(x1)+'] ∪ {'+x2+'} ∪ ['+x3+'; +∞)':'['+num(x1)+'; '+x2+'] ∪ {'+x3+'}';
+    return inequality('('+t1+')<wbr>('+t2+') '+(ge?'≥':'≤')+' 0',
+      roots(a,b,'первого трёхчлена',t1+' = '+factor(a)+factor(b)+'.'),
+      roots(c,d,'второго трёхчлена',t2+' = '+factor(c)+factor(d)+'.'),
+      choice('У какого нуля знак произведения при переходе через него сохраняется?',
+        candidates,
+        'Сопоставьте два списка корней. Двойной корень даёт квадрат множителя.',
+        repeated?'Множитель '+factor(dbl)+' встречается дважды. Через '+dbl+' знак не меняется.':'Все четыре корня различны. Каждый встречается один раз и меняет знак произведения.'),
+      finish(line,mask,'Справа от самого большого корня все множители положительны. Идите влево, учитывая кратность корней. Обратите внимание на знак неравенства.',
+        'Знаки произведения слева направо <b>'+pattern.trim()+'</b>. Берём все нули и те промежутки, где произведение '+(ge?'положительно':'отрицательно')+'.'+(repeated?' Точка '+dbl+' входит отдельно.':''),
+        result));
+  }));
+
+  add('20.4','Переменная в знаменателе',18,[8,5,4,3,6,7].map(p=>{
+    const c=p*p, diff='x² − '+c;
+    return inequality('x ≤ '+f(c,'x'),
+      forbidden(0,'x'),
+      choice('Как перенести всё влево и получить одну дробь?',
+        [f(diff,'x')+' ≤ 0',diff+' ≤ 0',f(diff,'x')+' ≥ 0'],
+        'Запишите x как дробь со знаменателем x. Знак x заранее неизвестен, поэтому умножение на x требует разбора случаев.',
+        'При x ≠ 0 получаем x − '+f(c,'x')+' = '+f(diff,'x')+'. Знак неравенства сохраняется.'),
+      {q:'Найдите нули числителя в порядке возрастания.',a:[-p,p],labels:['x₁','x₂'],
+       h:'Разложите разность квадратов на множители.',why:diff+' = '+factor(p)+factor(-p)+'. Нули числителя равны −'+p+' и '+p+'.'},
+      finish([-p,0,p],[1,1,0,0,1,1,0],
+        'Дробь отрицательна, если числитель и знаменатель разных знаков. Отдельно проверьте все три точки.',
+        'Слева от −'+p+' числитель положителен, а знаменатель отрицателен. Между 0 и '+p+' наоборот. Оба нуля числителя подходят, ноль знаменателя исключаем.',
+        '(−∞; −'+p+'] ∪ (0; '+p+']'));
+  }));
+
+  add('20.5','Вычитание из дроби',18,[4,3,2,7,5,6].map(p=>{
+    const den=linear(p), fr=f(p+'x',den);
+    return inequality(f('x²',den)+' ≤ x',
+      forbidden(p,den),
+      choice('Какой числитель получится после вычитания x из левой части и приведения к знаменателю '+den+'?',
+        [p+'x','−'+p+'x','x² − x','2x² − '+p+'x'],
+        'Умножьте x на весь знаменатель. Вычитайте полученное произведение в скобках.',
+        'x² − x'+factor(p)+' = x² − x² + '+p+'x = '+p+'x. Осталось решить '+fr+' ≤ 0.'),
+      {q:'При каком x полученная дробь равна нулю?',a:0,
+       h:'Приравняйте числитель к нулю и проверьте знаменатель.',
+       why:p+'x = 0 при x = 0. Знаменатель при этом равен −'+p+', поэтому точка 0 подходит.'},
+      finish([0,p],[0,1,1,0,0],
+        'Где у x и '+factor(p)+' разные знаки? В какой из двух точек дробь существует?',
+        'При 0 &lt; x &lt; '+p+' числитель положителен, а знаменатель отрицателен. Включаем 0 и исключаем '+p+'.',
+        '[0; '+p+')'));
+  }));
+
+  add('20.6','Сравнение двух дробей',18,[[2,5],[1,3],[1,2],[1,7],[1,6],[3,4]].map(([k,d],i)=>{
+    const u=k===1?'x':k+'x',v=linear(d),den=u+factor(d);
+    const numerator=(k===1?'−':k===2?'−x − ':'−2x − ')+d;
+    const r=k>1?-d/(k-1):null;
+    const task=inequality(f(1,u)+' ≥ '+f(1,v),
+      {q:'Найдите оба запрещённых значения x в порядке возрастания.',a:[0,d],labels:['x₁','x₂'],
+       h:'Каждый из двух знаменателей должен отличаться от нуля.',
+       why:u+' ≠ 0 и '+v+' ≠ 0, то есть x ≠ 0 и x ≠ '+d+'.'},
+      choice('Вычтите правую часть из левой. Какой числитель получится при общем знаменателе '+den+'?',
+        [numerator,k===1?''+d:(k===2?'x':'2x')+' + '+d,(k+1)+'x − '+d],
+        'Для первой дроби дополнительный множитель равен '+factor(d)+', для второй — '+u+'. Учитывайте порядок вычитания.',
+        'Получаем '+factor(d)+' − '+u+' = '+numerator+'. Решаем '+f(numerator,den)+' ≥ 0.'),
+      k===1?
+        choice('Какой знак должен иметь знаменатель при отрицательном постоянном числителе?',
+          ['Отрицательный','Положительный','Нужно, чтобы знаменатель был равен нулю'],
+          'Дробь с ненулевым числителем не обращается в ноль. При каких знаках получается положительное частное?',
+          'Числитель равен −'+d+'. Дробь положительна, если и знаменатель отрицателен.'):
+        {q:'Найдите нуль числителя.',a:r,h:'Приравняйте выражение '+numerator+' к нулю. Проверьте знак корня.',
+         why:numerator+' = 0 при x = '+num(r)+'. Оба знаменателя в этой точке отличны от нуля.'},
+      k===1?
+        finish([0,d],[0,0,1,0,0],
+          'Сравните знаки множителей x и '+factor(d)+'.',
+          'При 0 &lt; x &lt; '+d+' множители знаменателя разных знаков. Концы исключены, поскольку в этих точках знаменатель равен нулю.',
+          '(0; '+d+')'):
+        finish([r,0,d],[1,1,0,0,1,0,0],
+          'Справа от '+d+' числитель отрицателен, знаменатель положителен. При переходе через каждую из трёх точек знак меняется.',
+          'Знаки по промежуткам слева направо <b>+, −, +, −</b>. Нуль числителя '+num(r)+' берём, точки 0 и '+d+' исключаем.',
+          '(−∞; '+num(r)+'] ∪ (0; '+d+')'));
+    task.page=i<4?18:19;
+    return task;
+  }));
+
+  add('20.7','Квадрат в числителе или сокращение',19,[
+    [3,3,3,-7],[1,3,5,3],[2,4,4,-6],[1,4,5,4],[1,4,6,4],[3,4,4,-8]
+  ].map(([k,a,b,r])=>{
+    const n=quadratic(a,b,k),d=linear(r),sq=a===b;
+    const product=sq?k+factor(a)+'²':factor(a)+factor(b);
+    return inequality(f(n,d)+' ≤ 0',
+      forbidden(r,d),
+      choice('Как разложить числитель на множители?',
+        [product,sq?k+factor(-a)+'²':factor(-a)+factor(-b),sq?k+factor(-a)+factor(a):factor(a)+'²'],
+        sq?'Вынесите '+k+' за скобки. Вспомните формулу квадрата разности.':'Для приведённого трёхчлена найдите два корня по их сумме и произведению.',
+        n+' = '+product+'. '+(sq?'У числителя один двойной корень.':'Первый множитель совпадает со знаменателем.')),
+      sq?
+        {q:'В какой точке дробь равна нулю?',a,
+         h:'Приравняйте к нулю выражение в квадрате.',
+         why:'Квадрат равен нулю при x = '+a+'. Знаменатель при этом равен '+(a-r)+', поэтому '+a+' входит в ответ.'}:
+        choice('Что остаётся после сокращения?',
+          [linear(b)+' ≤ 0 при x ≠ '+r,linear(b)+' ≤ 0 без ограничений',linear(b)+' ≥ 0 при x ≠ '+r],
+          'Дробь можно сократить на одинаковые ненулевые множители. Исходное ограничение продолжает действовать.',
+          'При x ≠ '+r+' значение дроби равно '+linear(b)+'. Поэтому нужны x ≤ '+b+', кроме '+r+'.'),
+      sq?
+        finish([r,a],[1,0,0,1,0],
+          'При положительном числителе нужен отрицательный знаменатель. Нуль квадрата проверьте отдельно.',
+          'Знаменатель отрицателен при x &lt; '+num(r)+'. Справа от '+num(r)+' дробь положительна, кроме точки '+a+', где она равна нулю.',
+          '(−∞; '+num(r)+') ∪ {'+a+'}'):
+        finish([r,b],[1,0,1,1,0],
+          'Исключите из луча точку, в которой исходный знаменатель равен нулю.',
+          'Отмечаем луч x ≤ '+b+' и удаляем точку '+r+'. При x = '+b+' дробь равна нулю, поэтому этот конец луча включаем.',
+          '(−∞; '+r+') ∪ ('+r+'; '+b+']'));
+  }));
+
+  add('20.8','Система с произведением и дробью',19,[
+    [4,6,4,2],[6,5,2,3],[8,9,5,4],[6,7,4,3],[8,9,5,4],[4,7,5,2]
+  ].map(([p,b,c,k])=>{
+    const sum=p+c, x=sum-b+1, den='x + y − '+sum;
+    const lhs=f(linear(c,'y'),den);
+    const product=factor(p)+'('+linear(b,'y')+')';
+    const eq='Решите систему уравнений<div class="formula"><span style="display:inline-flex;align-items:center;gap:.18em"><svg aria-hidden="true" viewBox="0 0 16 100" preserveAspectRatio="none" style="display:block;width:.7em;height:4.5em;flex:none"><path d="M15 1 Q8 1 8 10 V42 Q8 50 1 50 Q8 50 8 58 V90 Q8 99 15 99" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span style="text-align:left;display:grid;gap:.45em"><span>'+product+' = 0,</span><span>'+lhs+' = '+k+'.</span></span></span></div>';
+    return {q:eq,steps:[
+      {q:'Какому числу не может равняться сумма x + y?',a:sum,
+       h:'Знаменатель дроби должен быть отличен от нуля.',
+       why:den+' ≠ 0, поэтому x + y ≠ '+sum+'.'},
+      choice('Какие случаи даёт первое уравнение?',
+        ['x = '+p+' или y = '+b,'Только пара ('+p+'; '+b+')','x = −'+p+' или y = −'+b],
+        'Для нулевого произведения достаточно, чтобы хотя бы один множитель равнялся нулю.',
+        'Из '+product+' = 0 следуют две возможности. Сначала проверяем x = '+p+', затем y = '+b+'.'),
+      {q:'Пусть x = '+p+'. Чему равна дробь при всех допустимых y?',a:1,
+       h:'Подставьте x в знаменатель и сравните его с числителем.',
+       why:'Получается '+f(linear(c,'y'),linear(c,'y'))+' = 1 при y ≠ '+c+'. Так как 1 ≠ '+k+', в первом случае решений нет.',
+       wrong:{'0':'При y = '+c+' получается деление на ноль. Рассмотрите допустимые значения y.'}},
+      {q:'Запишите решение системы в виде пары чисел.',a:[x,b],labels:['x','y'],
+       h:'Проверьте случай y = '+b+'. Во втором уравнении числитель станет равен правой части. Каким должен быть знаменатель?',
+       why:'При y = '+b+' получаем '+f(k,linear(sum-b))+' = '+k+', поэтому '+linear(sum-b)+' = 1 и x = '+x+'. Проверка даёт '+x+' + '+b+' − '+sum+' = 1, дробь равна '+k+', а произведение равно нулю.<br><b>Ответ</b> &nbsp;('+x+'; '+b+').'}
+    ]};
+  }));
+}
+const names={6:'Дроби',8:'Корни',9:'Уравнения',10:'Вероятность',15:'Треугольники',16:'Окружность',17:'Ромб и трапеция',20:'Алгебра'};
+const more={6:'fractions',8:'powers-roots',9:'equations',10:'probability',15:'triangles',16:'circle',17:'quadrilaterals',20:'equations'};
+const zones=['Только A','Пересечение','Только B','Вне кругов'];
+const all=groups.flatMap(g=>g.tasks.map((t,i)=>({g,t,i,key:g.id+'/'+(i+1)})));
+const byKey=new Map(all.map(item=>[item.key,item]));
+const $=id=>document.getElementById(id);
+const prefix='mathexam.oge.collection26.v1.';
+const mem=new Map();
+function read(key){
+  if(mem.has(key))return mem.get(key);
+  try{return JSON.parse(localStorage.getItem(prefix+key));}
+  catch{return mem.get(key);}
+}
+function put(key,v){
+  mem.set(key,v);
+  try{localStorage.setItem(prefix+key,JSON.stringify(v));}
+  catch{$('saveNote').textContent='Хранилище недоступно. Прогресс останется только в открытой вкладке.';}
+}
+const progress=new Map();
+for(const {key} of all){
+  const v=read('mark.'+key);
+  if(v===1||v===2)progress.set(key,v);
+}
+function parseNumber(raw){
+  const terms=String(raw).trim().replaceAll('−','-').replaceAll(',','.').split('/');
+  if(terms.length>2||terms.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim())))return NaN;
+  const value=Number(terms[0])/(terms.length===1?1:Number(terms[1]));
+  return Number.isFinite(value)?value:NaN;
+}
+function setText(line,bits){
+  const values=line.map(num),sets=[];
+  for(let i=0;i<bits.length;i++){
+    if(!bits[i])continue;
+    const a=i;
+    while(bits[i+1])i++;
+    if(a===i&&a%2){sets.push('{'+values[(a-1)/2]+'}');continue;}
+    const l=!a?'(−∞':a%2?'['+values[(a-1)/2]:'('+values[a/2-1];
+    const r=i===bits.length-1?'+∞)':i%2?values[(i-1)/2]+']':values[i/2]+')';
+    sets.push(l+'; '+r);
+  }
+  return sets.join(' ∪ ')||'∅';
+}
+function getFeedback(s,values){
+  if(s.c){
+    if(values[0]==null)return [null,'Выберите один вариант.'];
+    if(values[0]===s.a)return [true,''];
+    return [false,s.wrong?.[values[0]]||s.h];
+  }
+  if(s.euler||s.line){
+    if(!values.some(Boolean))return [null,s.euler?'Отметьте хотя бы одну область.':'Отметьте точки или промежутки на прямой.'];
+    const diff=s.a.findIndex((x,i)=>x!==values[i]);
+    if(diff<0)return [true,''];
+    if(s.euler){
+      const first=values[diff]?'Лишняя область':'Проверьте область';
+      return [false,first+' «'+zones[diff]+'». '+s.h];
+    }
+    if(diff%2){
+      if(s.a[diff]&&!s.a[diff-1]&&!s.a[diff+1])return [false,'Проверьте нуль квадрата отдельно. Обращается ли в ноль исходное выражение? Не равен ли при этом нулю знаменатель?'];
+      const x=num(s.line[(diff-1)/2]);
+      return [false,'Проверьте отдельно x = '+x+'. Подставьте его в исходное неравенство. Определено ли выражение и подходит ли знак?'];
+    }
+    const edge=diff/2;
+    const x=edge===0?s.line[0]-1:edge===s.line.length?s.line.at(-1)+1:(s.line[edge-1]+s.line[edge])/2;
+    return [false,'Проверьте промежуток, которому принадлежит x = '+num(x)+'. Какой знак получится при подстановке?'];
+  }
+  const answers=[].concat(s.a);
+  const nums=answers.map((_,i)=>parseNumber(values[i]??''));
+  if(nums.some(x=>!Number.isFinite(x)))return [null,'В каждое поле введите число или дробь с ненулевым знаменателем, например 0,5 или 1/2.'];
+  const i=answers.findIndex((a,j)=>Math.abs(a-nums[j])>1e-9);
+  if(i===-1)return [true,''];
+  if(answers.length>1&&answers[0]!==answers[1]&&nums[0]===answers[1]&&nums[1]===answers[0])return [false,'Похоже, значения перепутаны местами. Сверьте их с подписями к полям.'];
+  const detail=s.wrong?.[String(+nums[i].toFixed(9))];
+  return [false,(s.labels?'Проверьте поле «'+s.labels[i]+'». ':'')+(detail||s.h)];
+}
+function blank(s){
+  if(s.line||s.euler)return s.a.map(()=>0);
+  if(s.c)return [null];
+  return [].concat(s.a).map(()=>'');
+}
+function shuffle(s){
+  const ids=s.c?s.c.map((_,i)=>i):[];
+  for(let i=ids.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [ids[i],ids[j]]=[ids[j],ids[i]];
+  }
+  return ids;
+}
+let current,state,step;
+function save(){put('work.'+current.key,state);}
+function begin(solo,assisted=false){
+  const k=solo?current.t.steps.length-1:0;
+  step=current.t.steps[k];
+  state={solo,k,assisted,ok:false,hint:false,shown:false,values:blank(step),order:shuffle(step)};
+  save();
+}
+function restore(){
+  const x=read('work.'+current.key);
+  const s=current.t.steps[x?.k];
+  if(!s||!Number.isInteger(x.k)||!Array.isArray(x.values)||x.values.length!==blank(s).length||
+    (s.c&&(!Array.isArray(x.order)||x.order.length!==s.c.length||new Set(x.order).size!==s.c.length||x.order.some(i=>!Number.isInteger(i)||i<0||i>=s.c.length)))||
+    ((s.line||s.euler)&&!x.values.every(v=>v===0||v===1))||
+    (x.ok&&getFeedback(s,x.values)[0]!==true)){begin(read('mode')===true);return;}
+  state=x;step=s;
+}
+function loadTask(item){
+  current=item;put('last',item.key);
+  restore();render();
+  $('copybox').hidden=true;$('share').textContent='Ссылка на задачу';
+  if(window.scrollY>120)$('source').scrollIntoView({block:'start'});
+}
+function go(key){
+  if(location.hash.slice(1)!==key)location.hash=key;
+  else loadTask(byKey.get(key));
+}
+function findTask(value){
+  return byKey.get(value)||byKey.get(value+'/1')||all[0];
+}
+function menu(){
+  const {g,t,i,key}=current;
+  const solved=progress.size;
+  $('score').textContent='Решено '+solved+' из '+all.length;
+  $('overall').max=all.length;$('overall').value=solved;
+  $('topics').innerHTML=Object.entries(names).map(([n,name])=>{
+    const group=groups.find(x=>x.n===n);
+    return '<a class="navitem" href="#'+group.id+'/1" aria-label="№'+n+' · '+name+'"'+(g.n===n?' aria-current="true"':'')+'><b>№'+n+'</b><span>'+name+'</span></a>';
+  }).join('');
+  $('section').textContent='№'+g.n+' · '+names[g.n];
+  $('mobile').innerHTML=groups.map(x=>'<option value="'+x.id+'/1"'+(x===g?' selected':'')+'>'+x.id+' · '+x.title+'</option>').join('');
+  $('subtypes').innerHTML=groups.filter(x=>x.n===g.n).map(x=>{
+    const batch=all.filter(v=>v.g===x);
+    const count=batch.filter(v=>progress.has(v.key)).length;
+    const dest=(batch.find(v=>!progress.has(v.key))||batch[0]).key;
+    return '<a class="link" href="#'+dest+'"'+(x===g?' aria-current="true"':'')+'><b>'+x.id+'</b><span>'+x.title+'</span><small>Решено '+count+' из '+batch.length+'</small></a>';
+  }).join('');
+  $('more').href='https://mathexam.space/trainers/oge-task'+g.n+'-'+more[g.n]+'.html';
+  $('more').textContent='Ещё задачи №'+g.n+' →';
+  const pg=t.page||g.page;
+  $('jump').innerHTML=Array.from({length:19},(_,j)=>{
+    const row=all.filter(v=>(v.t.page||v.g.page)===j+1);
+    const sections=[...new Set(row.map(v=>v.g.id))];
+    const desc=sections.length>1?'№'+sections[0]+' – №'+sections.at(-1):'№'+sections[0]+' · '+row[0].g.title;
+    return '<option value="'+row[0].key+'"'+(j+1===pg?' selected':'')+'>Стр. '+(j+1)+' · '+desc+'</option>';
+  }).join('');
+  $('source').textContent='№'+g.id+' · стр. '+(t.page||g.page)+' · пример '+(i+1)+' из '+g.tasks.length;
+  $('title').textContent=g.title;
+  $('pages').innerHTML=g.tasks.length>8?
+    '<select id="choose" aria-label="Номер примера">'+g.tasks.map((v,j)=>{
+      const k=g.id+'/'+(j+1);
+      return '<option value="'+k+'"'+(i===j?' selected':'')+'>Пример '+(j+1)+' · стр. '+v.page+(progress.has(k)?' ✓':'')+'</option>';
+    }).join('')+'</select>':
+    g.tasks.map((_,j)=>{
+      const k=g.id+'/'+(j+1),p=progress.get(k),label='Пример '+(j+1)+(p===2?', самостоятельно':p?', по шагам или с помощью':'');
+      return '<a href="#'+k+'" aria-label="'+label+'" title="'+label+'" class="'+(p===2?'solo':p?'solved':'')+'"'+(i===j?' aria-current="page"':'')+'>'+(j+1)+'</a>';
+    }).join('');
+  $('guide').setAttribute('aria-pressed',!state.solo);
+  $('alone').setAttribute('aria-pressed',!!state.solo);
+  $('prev').disabled=current===all[0];
+  $('next').textContent=current===all.at(-1)?'К началу сборника →':i===g.tasks.length-1?'Следующий тип →':'Дальше →';
+  $('write').hidden=g.n!=='20';
+  $('status').textContent=progress.get(key)===2?'✓ Решено самостоятельно с первой попытки':progress.has(key)?'✓ Решено по шагам, с помощью или после исправления':'';
+  $('status').hidden=!$('status').textContent;
+}
+function picture(svg){return svg?'<div class="art">'+svg+'</div>':'';}
+function sync(){
+  for(const el of document.querySelectorAll('#answer [data-v],#art [data-zone]')){
+    if(!step.euler&&el.hasAttribute('data-zone'))continue;
+    const i=Number(el.dataset.v??el.dataset.zone);
+    el.setAttribute('aria-pressed',step.c?state.values[0]===i:!!state.values[i]);
+    if(el.tagName==='BUTTON')el.disabled=state.ok;
+  }
+  if(step.line)$('notation').textContent=setText(step.line,state.values);
+}
+function inputHTML(s){
+  const option=(i,txt,cls='',label='')=>'<button type="button" class="'+cls+'" data-v="'+i+'"'+(label?' aria-label="'+label+'" title="'+label+'"':'')+'>'+txt+'</button>';
+  if(s.euler)return '<div class="pills">'+zones.map((x,i)=>option(i,x)).join('')+'</div>';
+  if(s.c)return '<div class="pills">'+state.order.map(i=>option(i,s.c[i])).join('')+'</div>';
+  if(s.line){
+    const labels=s.line.map(num);
+    return '<p class="note">Нажимайте на отрезки прямой и на точки отдельно. Повторное нажатие снимает отметку.</p><div class="line">'+
+      state.values.map((_,i)=>{
+        if(i%2)return option(i,labels[(i-1)/2],'point','Точка '+labels[(i-1)/2]);
+        const j=i/2;
+        return option(i,j===0?'−∞':j===labels.length?'+∞':'','part','Промежуток ('+(labels[j-1]||'−∞')+'; '+(labels[j]||'+∞')+')');
+      }).join('')+'</div><div id="notation" aria-live="polite"></div>';
+  }
+  return '<div class="inputs">'+state.values.map((_,i)=>'<label>'+(s.labels?s.labels[i]:'')+'<input type="text" maxlength="40" spellcheck="false" aria-label="'+(s.labels?s.labels[i]:'Ответ')+'" placeholder="Ответ"'+(state.ok?' readonly':'')+'>'+(s.unit||'')+'</label>').join('')+'</div>';
+}
+function feedback(ok,message){
+  const el=$('result');
+  el.className=message?'feedback'+(ok?'':' bad'):'';
+  el.innerHTML=message;
+}
+function hintText(){
+  const t=current.t;
+  if(state.solo&&current.g.id==='10.7')return t.steps[0].h+' '+step.h;
+  if(state.solo&&step.line)return t.steps[0].h+' '+step.h;
+  return step.h;
+}
+function showAssistance(){
+  $('hintbox').hidden=!state.hint;
+  $('hintbox').innerHTML=state.hint?'<b>Подсказка</b>'+hintText()+picture(step.aid):'';
+  $('hint').setAttribute('aria-expanded',!!state.hint);
+  $('hint').textContent=state.hint?'Скрыть подсказку':'Подсказка';
+  $('solution').hidden=!state.shown;
+  const steps=current.t.steps;
+  const svg=steps.at(-1).aid||steps.at(-1).art;
+  $('solution').innerHTML=state.shown?'<b>Решение</b>'+picture(svg)+'<ol>'+steps.map(s=>'<li>'+s.why+'</li>').join('')+'</ol>':'';
+  $('explain').textContent=state.shown?'Скрыть решение':'Показать решение';
+  $('explain').setAttribute('aria-expanded',!!state.shown);
+}
+function render(){
+  const {t}=current;
+  const last=state.k===t.steps.length-1;
+  menu();
+  $('q').innerHTML=t.q;
+  const figure=(state.ok&&(step.after||step.aid))||(!state.solo&&step.art)||t.art;
+  $('art').innerHTML=figure||'';
+  $('art').hidden=!figure;
+  $('problem').classList.toggle('drawn',!!figure);
+  $('track').innerHTML='<span class="eyebrow">'+(state.solo?'Ответ':'Шаг '+(state.k+1)+' из '+t.steps.length)+'</span>'+
+    (state.solo?'':t.steps.map((_,i)=>'<i class="'+(i<=state.k?'on':'')+'"></i>').join(''));
+  $('previous').hidden=state.solo||state.k===0;
+  $('previous').open=false;
+  $('previousSteps').innerHTML=state.solo?'':t.steps.slice(0,state.k).map(s=>'<li>'+s.why+'</li>').join('');
+  $('prompt').innerHTML=step.q;
+  $('answer').innerHTML=inputHTML(step);
+  $('answer').querySelectorAll('input').forEach((el,i)=>{el.value=state.values[i];});
+  sync();
+  feedback(state.ok,state.ok?'<b>'+(last?'Верно. Задача решена!':'Верно!')+'</b>'+step.why:'');
+  $('check').textContent=state.ok?(last?(current===all.at(-1)?'К началу сборника →':current.i===current.g.tasks.length-1?'Следующий тип →':'Следующий пример →'):'Следующий шаг →'):'Проверить';
+  $('hint').hidden=state.ok;
+  showAssistance();
+}
+function selectValue(i){
+  if(state.ok)return;
+  if(step.c)state.values[0]=i;
+  else state.values[i]=1-state.values[i];
+  feedback(false,'');sync();save();
+}
+$('answer').onclick=e=>{
+  const el=e.target.closest('button[data-v]');
+  if(el)selectValue(Number(el.dataset.v));
+};
+$('art').onclick=e=>{
+  const el=e.target.closest('[data-zone]');
+  if(el&&step.euler)selectValue(Number(el.dataset.zone));
+};
+$('answer').oninput=()=>{
+  state.values=Array.from($('answer').querySelectorAll('input'),x=>x.value);
+  feedback(false,'');save();
+};
+function changeTask(d=1){
+  const index=all.indexOf(current)+d;
+  go((all[index]||all[0]).key);
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  if(state.ok){
+    if(state.k===current.t.steps.length-1){changeTask();return;}
+    step=current.t.steps[++state.k];
+    Object.assign(state,{ok:false,hint:false,shown:false,values:blank(step),order:shuffle(step)});
+    save();render();
+    $('prompt').scrollIntoView({block:'nearest'});
+    $('answer').querySelector('input,button')?.focus({preventScroll:true});
+    return;
+  }
+  const [ok,msg]=getFeedback(step,state.values);
+  if(ok!==true){
+    if(ok===false){state.assisted=true;save();}
+    feedback(false,(ok===false?'<b>Попробуйте ещё раз</b>':'')+(msg===step.h?hintText():msg));
+    return;
+  }
+  state.ok=true;state.hint=false;
+  if(state.k===current.t.steps.length-1){
+    const key=current.key;
+    const mark=Math.max(state.solo&&!state.assisted&&!progress.has(key)?2:1,progress.get(key)||0,read('mark.'+key)===2?2:0);
+    put('mark.'+key,mark);progress.set(key,mark);
+  }
+  save();render();
+  $('check').focus({preventScroll:true});
+  $('result').scrollIntoView({block:'nearest'});
+};
+function help(kind){
+  state[kind]=!state[kind];
+  if(state[kind]){
+    state.assisted=true;
+    state[kind==='shown'?'hint':'shown']=false;
+  }
+  save();showAssistance();
+  if(state[kind])$(kind==='hint'?'hintbox':'solution').scrollIntoView({block:'nearest'});
+}
+$('hint').onclick=()=>help('hint');
+$('explain').onclick=()=>help('shown');
+function mode(solo){
+  if(state.solo===solo)return;
+  put('mode',solo);
+  begin(solo,state.assisted||state.k>0&&!state.solo||state.ok);
+  render();
+}
+$('guide').onclick=()=>mode(false);
+$('alone').onclick=()=>mode(true);
+$('restart').onclick=()=>{begin(state.solo,state.assisted||state.ok||(!state.solo&&state.k>0));render();};
+$('prev').onclick=()=>changeTask(-1);
+$('next').onclick=()=>changeTask();
+$('mobile').onchange=e=>go(e.target.value);
+$('jump').onchange=e=>go(e.target.value);
+$('pages').onchange=e=>go(e.target.value);
+$('share').onclick=async()=>{
+  const url='https://mathexam.space/oge/novye-zadaniya/#'+current.key;
+  try{await navigator.clipboard.writeText(url);$('share').textContent='Ссылка скопирована';}
+  catch{$('copybox').hidden=false;$('url').value=url;$('url').select();}
+};
+window.addEventListener('hashchange',()=>loadTask(findTask(location.hash.slice(1))));
+loadTask(findTask(location.hash.slice(1)||read('last')||'6/1'));
+</script>
+</body>
+</html>
