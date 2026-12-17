@@ -1,0 +1,15 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>ЕГЭ профиль №13: Отбор корней на отрезке</title>
+<style>body{max-width:42rem;margin:3rem auto;padding:1rem;font:1.2rem/1.6 system-ui}input,button{font:inherit}</style>
+<main><h1>ЕГЭ профиль №13: Отбор корней на отрезке</h1><p>Решите sin x = 0 на отрезке [-4π/2, 4π/2].</p>
+<label>Введите коэффициенты при π/2 через пробел по возрастанию. Если корней нет, введите ∅.
+<input id="answer"></label> <button id="check">Проверить</button>
+<p aria-live="polite" id="result"></p><details><summary>Подсказка</summary><p>Решите уравнение sin x = 0. Запишите общую форму корней в виде x = (π/2)·(offset + 2·k), где k ∈ ℤ. Найдите все целые k, для которых x ∈ [-4π/2, 4π/2].</p></details>
+<details><summary>Разбор</summary><p>Уравнение sin x = 0 имеет решения x = πn, n ∈ ℤ. В единицах π/2 это x/(π/2) = 2n, то есть offset = 0 и шаг 2. Отрезок [-4π/2, 4π/2] в единицах π/2 имеет координаты от -4 до 4. Подставляем k = -2, -1, 0, 1, 2: получаем 2·(-2) = -4, 2·(-1) = -2, 2·0 = 0, 2·1 = 2, 2·2 = 4 — все эти значения лежат в [-4, 4].</p></details></main>
+<script>const expected=[-4, -2, 0, 2, 4];
+document.querySelector('#check').onclick=()=>{
+ const text=document.querySelector('#answer').value.trim();
+ const parts=text==='∅'?[]:text.split(/\s+/);
+ const ok=parts.length===expected.length && parts.every((x,i)=>/^[+-]?\d+$/.test(x) && Number(x)===expected[i]);
+ document.querySelector('#result').textContent=ok?'Верно':'Проверьте границы и порядок корней';
+};</script></html>
