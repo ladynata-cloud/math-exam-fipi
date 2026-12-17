@@ -159,8 +159,12 @@ function bindFields(form,q,onDraft){
 function wrongMessage(q,value,review=false){
  // Different spellings (0,4 and 0.40) can describe the same error. Two
  // distinct explanations for one number still require the original notation.
+ if(q.errors&&own(q.errors,value.trim()))return q.errors[value.trim()];
+ const steps=q.kind==='number'?(q.steps||[]).filter(step=>step.kind==='number'&&M.equal(step.answer,value)):[];
+ // The same intermediate result can occur twice. For example, 1/2 is
+ // a correct factor in both steps, while 12/24 suggests an addition.
+ if(steps.length>1&&!M.equal(value,q.answer))return 'Это промежуточный результат. '+steps.at(-1).explanation;
  if(q.errors){
-  if(own(q.errors,value.trim()))return q.errors[value.trim()];
   if(q.kind==='number'){
    const matches=Object.entries(q.errors).filter(([answer])=>M.equal(answer,value));
    if(matches.length===1)return matches[0][1];
@@ -174,10 +178,7 @@ function wrongMessage(q,value,review=false){
   return 'Найдены подходящие числа, но пока не все. Организуй перебор, чтобы ничего не пропустить.';
  }
  if(review&&q.hint)return q.hint;
- if(q.kind==='number'){
-  const steps=q.steps.filter(step=>step.kind==='number'&&M.equal(step.answer,value));
-  if(steps.length===1)return 'Это число подходит для шага «'+steps[0].prompt+'». Что ещё нужно найти в самой задаче?';
- }
+ if(steps.length===1)return 'Это число подходит для шага «'+steps[0].prompt+'». Что ещё нужно найти в самой задаче?';
  return q.hint || (q.kind==='choice'?'Проверь, все ли условия выполняются в выбранном варианте.':'Проверь действие и запись ответа. Можно открыть подсказку или разобрать один шаг.');
 }
 function invalidMessage(q,value){return !value.trim()?'Сначала '+(q.kind==='choice'?'выбери ответ.':'введи ответ.'):
@@ -198,6 +199,11 @@ function drawTask(){
  if(!view||view.stage==='check')return;const {host,id,stage}=view,t=byId[id],q=currentQuery(),s=state.entries[q.id]||fresh();
  host.querySelector('[data-w-body]').innerHTML=taskHTML(t,q,s,stage)+'<div data-p5-media-host></div>'+(stage==='discover'&&s.modelOpen?'<section class="workshop-model"><h2>Проверь идею на другом примере</h2><p>Меняй значения и наблюдай, что сохраняется. Эта модель помогает разобраться; задание выше имеет свои данные.</p><div data-w-model-host></div></section>':'')+
  (stage==='discover'?'<details class="workshop-rule"><summary>Короткое правило темы</summary>'+((root.PetersonCourse?.lessons||[]).find(l=>l.id===id)?.theory||[]).map(p=>'<h3>'+esc(p.title)+'</h3><p>'+format(p.text)+'</p>'+(p.example?'<p class="workshop-rule-example">'+format(p.example)+'</p>':'')).join('')+'</details><a class="button workshop-next" href="#topic/'+id+'/practice">Теперь потренироваться →</a>':'<div class="workshop-practice-navigation">'+(view.index?'<a class="button quiet" href="#topic/'+id+'/practice/0">← Первое задание</a>':'<a class="button quiet" href="#topic/'+id+'/practice/1">Второе задание →</a>')+'<a class="button" href="#topic/'+id+'/check">Проверить себя на новых заданиях →</a></div>');
+ if(!BOARD&&root.P5Lab?.mount&&s.accepted){
+  const following=stage==='discover'?1:view.index?3:2;
+  const caption=['','База','Закрепление','Применение'][following];
+  host.querySelector('.workshop-feedback').insertAdjacentHTML('beforeend','<a class="w-next-practice" href="#lab/'+id+'/'+following+'">Ещё задачи · '+caption+' →</a>');
+ }
  root.Peterson5Media?.mount(host.querySelector('[data-p5-media-host]'),id,{onHelp(){mutate(d=>{entry(d,q.id).aided=true;});}});
  const form=host.querySelector('[data-w-form]');
  bindFields(form,q,value=>mutate(d=>{const a=entry(d,q.id);if(!a.accepted)a.value=value;}));
@@ -262,7 +268,16 @@ function checkHTML(t,c){
 }
 function drawCheck(){
  if(!view)return;stopModel();const {host,id}=view,t=byId[id],c=state.checks[id]||{answers:{},drafts:{},aided:BOARD};
- host.querySelector('[data-w-body]').innerHTML=checkHTML(t,c);const form=host.querySelector('[data-w-check-form]');if(!form){if(!BOARD)bindCorrections(host,t);return;}
+ host.querySelector('[data-w-body]').innerHTML=checkHTML(t,c);const form=host.querySelector('[data-w-check-form]');if(!form){
+  if(!BOARD){
+   bindCorrections(host,t);
+   if(root.P5Lab?.mount){
+    const clean=score(c,t)===3&&!c.aided,level=clean?4:2;
+    host.querySelector('.workshop-result').insertAdjacentHTML('beforeend','<a class="button" href="#lab/'+id+'/'+level+'">'+(clean?'Задачи со звёздочкой':'Закрепить на новых задачах')+' →</a>');
+   }
+  }
+  return;
+ }
  const q=t.check.find(q=>!own(c.answers,q.id));
  bindFields(form,q,value=>mutate(d=>{const a=d.checks[id]||(d.checks[id]={answers:{},drafts:{},aided:BOARD});if(!own(a.answers,q.id))a.drafts[q.id]=value;}));
  form.onsubmit=async ev=>{
@@ -279,8 +294,11 @@ function mount(host,id,stage='discover',options={}){
  view={host,id,stage:tab,index};
  host.innerHTML='<div class="workshop-breadcrumb"><a href="#home">← Все темы</a><span>Часть '+t.part+' · тема '+Number(id.slice(1))+'</span><a href="#lesson/'+id+'/0">Номера учебника</a></div><header class="workshop-lesson-header"><p class="eyebrow">Петерсон · 5 класс</p><h1>'+esc(t.title)+'</h1><p class="lead">'+esc(t.goal)+'</p></header><nav class="workshop-tabs" aria-label="Этапы занятия">'+[['discover','1','Исследуй'],['practice','2','Практика'],['check','3',BOARD?'Обсуди':'Проверь себя']].map(([key,n,label])=>'<a href="#topic/'+id+'/'+key+'" '+(tab===key?'aria-current="step"':'')+'><span>'+n+'</span>'+label+'</a>').join('')+'</nav><div class="workshop-lesson-layout"><div data-w-body></div><aside class="workshop-compass"><p class="eyebrow">Зачем это нужно</p><p>'+esc(t.why)+'</p><h2>Твой следующий шаг</h2><p>'+(tab==='discover'?'Сначала сделай предположение. Если трудно — открой подсказку или модель.':tab==='practice'?'Реши две разные задачи. Можно разбирать трудное действие по шагам.':'Ответь на три новых вопроса. После завершения увидишь, куда вернуться.')+'</p><a href="#lesson/'+id+'/0">Выбранные задачи учебника →</a><a href="#progress">Мои результаты →</a></aside></div>';
  if(!BOARD && root.P5Lab?.mount){
-   const link='<a class="button quiet" href="#lab/'+id+'">Ещё задачи · 4 ступени →</a>';
-   host.querySelector('.workshop-tabs').insertAdjacentHTML('afterend','<div class="row">'+link+'</div>');
+   const breadcrumb=host.querySelector('.workshop-breadcrumb');
+   breadcrumb.querySelector('span').textContent='Часть '+t.part+' · с. '+t.page;
+   breadcrumb.insertAdjacentHTML('beforeend','<a href="#lab/'+id+'">Тренировка темы →</a>');
+   host.querySelector('.workshop-lesson-header').classList.add('w-personal-header');
+   host.querySelector('.workshop-compass').insertAdjacentHTML('beforeend','<a href="#lab/'+id+'">Выбрать ступень тренировки →</a>');
  }
  if(tab==='check')drawCheck();else drawTask();
  const token=view;
@@ -314,8 +332,137 @@ function moreMaterials(node,words,filter){
  node.querySelectorAll('a').forEach(link=>link.onclick=()=>{catalogue.card=link.hash;});
  return numbers.length+skills.length;
 }
+// The catalogue is private to this browser tab. Search terms never enter course results or the board.
+const returnKey='mathexam.peterson5.finder.return.v1';
+function rememberResult(query,part,link,from){
+ const returnPoint={text:query,part,card:link.hash,from};
+ Object.assign(catalogue,returnPoint);
+ try{root.sessionStorage.setItem(returnKey,JSON.stringify(returnPoint));}catch{}
+}
+function restoreResult(){
+ try{
+  const raw=root.sessionStorage.getItem(returnKey);
+  if(!raw)return;
+  root.sessionStorage.removeItem(returnKey);
+  const value=JSON.parse(raw);
+  if(!record(value)||!['all','start','1','2'].includes(value.part)||typeof value.text!=='string'||typeof value.card!=='string')return;
+  Object.assign(catalogue,{text:value.text.slice(0,120),part:value.part,card:value.card.slice(0,100),from:value.from});
+ }catch{}
+}
+function renderFinder(host,options){
+ const lab=root.P5Lab;
+ restoreResult();
+ const resume=lab.resumeLink?.()||'';
+ const workshopLast=state.last, previous=workshopLast&&byId[workshopLast.split('/')[1]];
+ const last=previous?'<a href="'+esc(workshopLast)+'" class="button'+(resume?' quiet':'')+
+  '" title="'+esc(previous.title)+'">'+(resume?'К уроку '+Number(previous.id.slice(1)):'К уроку «'+esc(previous.title)+'»')+' →</a>':'';
+ const old=options.legacyLast?.split('/'), lesson=old?.[0]==='#lesson'&&lab.topics.find(t=>t.id===old[1]);
+ const sourceTask=lesson&&lesson.tasks[old[2]]?.source;
+ const skill=old?.[0]==='#practice'&&M.skills.find(s=>s.id===old[1]);
+ const caption=sourceTask?'Ч. '+lesson.part+' · № '+sourceTask.number.split(/[ ,]/)[0]:'К вычислениям';
+ const legacy=options.legacyLast?'<a class="button'+(resume||last?' quiet':'')+'" href="'+esc(options.legacyLast)+
+  '" title="'+esc(sourceTask?.reference||skill?.title)+'">'+esc(caption)+' →</a>':'';
+ const due=lab.due&&lab.exportState?lab.due(lab.exportState().stats).length:0;
+ const card=t=>{
+  const c=state.checks[t.id],finished=complete(c,t),started=hasWork(state.entries[t.discovery.id]);
+  const destination=resumeTopic(t);
+  const step=finished?'Первая проверка · '+score(c,t)+' из 3'+(c.aided?' с повторением':''):
+   c?'Продолжить проверку':started||destination!=='discover'?'Продолжить урок':'Открыть урок';
+  return '<article class="workshop-topic-card"><a data-w-topic="'+t.id+'" href="#topic/'+t.id+'/'+destination+'">'+
+   '<span class="workshop-topic-number">'+t.id.slice(1)+'</span><div><p class="small">Часть '+t.part+' · начало на с. '+t.page+'</p>'+
+   '<h3>'+esc(t.title)+'</h3><p>'+esc(t.goal)+'</p><span class="workshop-topic-status">'+step+' →</span></div></a>'+
+   '<div class="w-shortcuts"><a href="#lab/'+t.id+'" aria-label="Тренировка по теме «'+esc(t.title)+'»">Тренировка</a>'+
+   '<a href="#lesson/'+t.id+'/0" aria-label="Номера учебника по теме «'+esc(t.title)+'»">Номера учебника</a></div></article>';
+ };
+ host.innerHTML='<div class="w-finder"><section class="workshop-hero"><div class="w-entry">'+
+  '<p class="eyebrow">Математика · 5 класс · БИНОМ, 2019</p><h1>Дорофеев и Петерсон</h1>'+
+  '<div class="w-continue row">'+resume+last+legacy+(!last&&!resume&&!legacy?'<a class="button" href="#topic/p01/discover">Первая тема →</a>':'')+
+  (due?'<a class="button quiet" href="#lab/review">Повторить сегодня · '+due+'</a>':resume||legacy&&last?'':'<a class="button quiet" href="#lab">Тренировки</a>')+'</div>'+
+  '<form role="search" class="w-lookup"><label for="workshop-filter">Тема, страница или номер</label>'+
+  '<div><input id="workshop-filter" type="search" maxlength="120" autocomplete="off" placeholder="Логика, с. 70, № 280">'+
+  '<button type="submit">Найти</button></div></form>'+
+  '<div class="workshop-filter-buttons" role="group" aria-label="Раздел курса">'+
+  [['all','Все'],['1','Часть 1'],['2','Часть 2'],['start','Темы 1–11']].map(([id,label])=>
+   '<button type="button" data-w-filter="'+id+'">'+label+'</button>').join('')+
+  '</div><div class="w-quick"><a href="#lab/p06">Перебор</a><a href="#lab/p07">Логика</a>'+
+  '<a href="#lab/p10" aria-label="Доказательства">Докажи</a><a href="#lab/plus" aria-label="Петерсон+ · нестандартные задачи">Петерсон+</a></div></div>'+
+  '<div class="workshop-hero-paper"><p>Из цифр 1, 4 и 6 составь двузначные числа без повторения цифр. Как ничего не пропустить?</p>'+
+  '<a href="#topic/p06/discover">Попробовать перебор →</a></div></section>'+
+  '<section id="topics" aria-labelledby="w-catalogue-title"><div class="workshop-section-title">'+
+  '<h2 id="w-catalogue-title" tabindex="-1">Темы по порядку</h2>'+
+  '<button type="button" class="quiet" data-w-reset hidden>Сбросить поиск</button></div>'+
+  '<p data-w-filter-status role="status" class="small"></p><div id="number-result" data-w-materials></div>'+
+  '<div class="workshop-topic-grid">'+topics.map(card).join('')+'</div></section>'+
+  '<details class="workshop-about"><summary>О курсе и результатах</summary>'+
+  '<p>Г. В. Дорофеев и Л. Г. Петерсон, «Математика», 5 класс, две части, БИНОМ, 2019. Уроки и тренировки есть для всех 43 тем. Карточки с разбором охватывают 131 задание и подпункт из учебника. Каждый учебный номер привязан к своей части.</p>'+
+  '<p>В проверке урока сохраняется первый ответ. Свои рассуждения обсуди с учителем. Результаты сохраняются в этом браузере. Их можно <a href="#progress">скачать</a> и перенести на другое устройство.</p></details></div>';
+ const view=host.querySelector('.w-finder'),search=view.querySelector('#workshop-filter'),paper=view.querySelector('.workshop-hero-paper');
+ const result=view.querySelector('#topics'),more=result.querySelector('[data-w-materials]'),heading=result.querySelector('h2');
+ const reset=result.querySelector('[data-w-reset]'),filters=view.querySelectorAll('[data-w-filter]');
+ const status=result.querySelector('[data-w-filter-status]');
+ let filter=catalogue.part;
+ search.value=catalogue.text;
+ function apply(){
+  const query=search.value.trim(), active=!!query||filter!=='all';
+  const {ids,exercises,number,page,part,plus}=lab.findTopics(query,filter);
+  const hits=new Set(ids);
+  view.classList.toggle('is-filtered',active);
+  reset.hidden=!active;
+  view.querySelectorAll('[data-w-topic]').forEach(link=>{
+   link.closest('article').hidden=link.hidden=!hits.has(link.dataset.wTopic);
+  });
+  filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wFilter===filter)));
+  more.replaceChildren();
+  let extra=0;
+  if(exercises.length){
+   more.innerHTML='<h3>Разборы из учебника</h3><div class="row">'+exercises.map(x=>
+    '<a class="button quiet" href="#lesson/'+x.id+'/'+x.index+'">Часть '+x.part+' · '+esc(x.reference)+' · с. '+x.page+'</a>').join('')+'</div>';
+  }else if(plus&&ids.length&&filter==='all'&&!part){
+   more.innerHTML='<a class="button" href="#lab/plus">Петерсон+ · 6 нестандартных задач →</a>';
+  }else if(query&&number===null&&page===null&&!ids.length&&!part&&!query.includes('№')){
+   const terms=normalize(query).trim().split(/\s+/).map(w=>w.replace(/^процент(ы|а|ов|ами|ах|у|е|ом)$/,'процент'));
+   extra=moreMaterials(more,terms,filter);
+  }
+  heading.textContent=active?'Результаты поиска':'Темы по порядку';
+  let feedback='Темы · '+ids.length+' из 43';
+  if(!active)feedback='43 темы · 131 карточка с заданиями из учебника';
+  else if(part&&filter!=='all'&&part!==(filter==='2'?2:1))feedback='В строке поиска и в фильтре указаны разные части. Выбери «Все».';
+  else if(number!==null&&!ids.length)feedback='Разбора этого номера в выбранном разделе пока нет. Попробуй найти тему по названию или странице.';
+  else if(page!==null)feedback=ids.length?'Темы по оглавлению для с. '+page+'.'+
+   (!exercises.length?' На эту страницу отдельных разборов нет.':''):'Эта страница вне указателя. Проверь часть и номер страницы.';
+  else if(!ids.length)feedback=extra?'Подходящие материалы · '+extra:'Не получилось найти тему. Попробуй «логика», «с. 70» или «№ 280».';
+  status.textContent=feedback;
+  catalogue.text=search.value; catalogue.part=filter;
+ }
+ search.oninput=apply;
+ filters.forEach(b=>b.onclick=()=>{filter=b.dataset.wFilter;apply();});
+ reset.onclick=()=>{filter='all';search.value='';apply();search.focus();};
+ view.querySelector('form').onsubmit=ev=>{
+  ev.preventDefault();apply();heading.focus({preventScroll:true});heading.scrollIntoView?.({block:'start'});
+ };
+ result.onclick=ev=>{
+  const link=ev.target.closest('a');
+  if(link&&link.hash)rememberResult(search.value,filter,link,more.contains(link)?'materials':'topic');
+ };
+ apply();
+ let cleanup;
+ if(typeof lab.experiment==='function'){paper.replaceChildren();cleanup=lab.experiment(paper);}
+ const source=catalogue.from==='materials'?more:result.querySelector('.workshop-topic-grid');
+ // The suggested stage may have advanced while the learner was away.
+ const origin=/^#topic\/(p\d\d)\//.exec(catalogue.card)?.[1];
+ const target=catalogue.card&&[...source.querySelectorAll('a')].find(a=>
+  (a.hash===catalogue.card||origin&&a.dataset.wTopic===origin)&&!a.closest('[hidden]'));
+ catalogue.card='';
+ if(location.hash==='#topics'||target)root.requestAnimationFrame(()=>{
+  if(!search.isConnected)return;
+  const chosen=target||search;
+  chosen.focus({preventScroll:true});chosen.scrollIntoView?.({block:'center'});
+ });
+ return ()=>{if(typeof cleanup==='function')cleanup();cleanView();};
+}
 function renderHome(host,options={}){
  cleanView();if(options.format)format=options.format;
+ if(!BOARD&&root.P5Lab?.findTopics&&root.P5Lab?.mount)return renderFinder(host,options);
  const homeState=BOARD?blank():state;
  const done=topics.filter(t=>complete(homeState.checks[t.id],t)).length;
  host.innerHTML='<section class="workshop-hero"><div><p class="eyebrow">Петерсон · 5 класс · две части</p><h1>Пойми идею.<br>Сделай сам.</h1><p class="lead">Составляй выражения, находи закономерности, исследуй дроби. Один понятный шаг за другим — от первого предположения к самостоятельному решению.</p><div class="row"><a class="button" href="'+(homeState.last||'#topic/p01/discover')+'">'+(homeState.last?'Продолжить занятие':'Начать с первой темы')+' →</a><a class="button quiet" href="#topics">Выбрать тему</a></div><p class="small">Без таймера. С подсказками по запросу. '+(BOARD?'Общая работа комнаты.':'Работа сохраняется.')+'</p></div><div class="workshop-hero-paper" aria-label="Скобки меняют смысл выражения"><span class="paper-label">Маленькое открытие</span><p class="paper-expression">8 + 3 · 4 <span>= 20</span></p><p class="paper-expression"><b>(</b>8 + 3<b>)</b> · 4 <span>= 44</span></p><div class="paper-line"></div><p>Числа те же.<br><strong>Что изменили скобки?</strong></p><a href="#topic/p01/discover">Попробовать →</a></div></section><section class="workshop-overview" aria-label="Содержание курса"><div><strong>43</strong><span>темы двух частей</span></div><div><strong>86</strong><span>новых тренировок</span></div><div><strong>129</strong><span>вопросов для проверки</span></div><div><strong>'+done+'</strong><span>проверок завершено</span></div></section><section class="workshop-start"><div><p class="eyebrow">Начало учебного года</p><h2>Учимся говорить на языке математики</h2><p>Выражения, модели задач, пробы, перебор и логика. В Петерсоне это отдельные важные умения.</p></div><a class="button quiet" href="#topic/p01/discover">Начать этот маршрут →</a></section><section id="topics" class="workshop-topics"><div class="workshop-section-title"><h2>Выбери, с чем разобраться</h2><label for="workshop-filter" class="sr-only">Найти тему</label><input id="workshop-filter" type="search" placeholder="Например, перебор или дроби"></div><div class="workshop-filter-buttons" role="group" aria-label="Раздел курса"><button type="button" data-w-filter="all" aria-pressed="true">Все темы</button><button type="button" data-w-filter="start" aria-pressed="false">Начало года</button><button type="button" data-w-filter="1" aria-pressed="false">Часть 1</button><button type="button" data-w-filter="2" aria-pressed="false">Часть 2</button></div><p class="small" data-w-filter-status aria-live="polite"></p><div class="workshop-topic-grid">'+topics.map(t=>{const c=homeState.checks[t.id],finished=complete(c,t);return '<a class="workshop-topic-card" href="#topic/'+t.id+'/discover" data-w-topic="'+t.id+'"><span class="workshop-topic-number">'+t.id.slice(1)+'</span><div><p class="small">Часть '+t.part+'</p><h3>'+esc(t.title)+'</h3><p>'+esc(t.goal)+'</p><span class="workshop-topic-status">'+(finished?'Проверка: '+score(c,t)+' / 3'+(c.aided?' · с повторением':''):c?'Проверка начата':'Исследование · 2 задачи · проверка')+'</span></div><span class="workshop-arrow" aria-hidden="true">↗</span></a>';}).join('')+'</div></section><details class="workshop-book"><summary>Найти выбранный номер из учебника</summary><p>Прежние 131 карточка и записи к ним доступны отдельно. Номера относятся к изданию 2019 года.</p><form id="number-form" class="number-form"><label for="book-part">Часть<select id="book-part"><option value="1">Часть 1</option><option value="2">Часть 2</option></select></label><label for="exercise-number">Номер упражнения<input id="exercise-number" type="number" min="1" max="9999" required inputmode="numeric"></label><button>Найти разбор</button></form><div id="number-result" class="search-results" aria-live="polite"></div>'+(options.legacyLast&&!BOARD?'<a href="'+esc(options.legacyLast)+'">Вернуться к прежнему заданию →</a>':'')+'</details><details class="workshop-about"><summary>Что входит в курс и как сохраняются результаты</summary><p>Авторские исследования, тренировки и проверки по всем 43 темам двух частей Дорофеева–Петерсон, 2019. Это дополнение к учебнику: подробные разборы есть для выбранных номеров.</p><p>В самостоятельной проверке сохраняется первый ответ. Возврат к объяснению той же темы помечается как повторение. Один удачный проход ещё не означает, что умение закрепилось.</p><p>Свободные записи и доказательства обсуждаются с учителем. Результаты находятся в этом браузере; их можно скачать в разделе «Мои результаты». Автоматической отправки в кабинет нет.</p><a href="#skills">Отдельная вычислительная мастерская →</a></details>';

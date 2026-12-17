@@ -394,4 +394,6 @@ async function main() {
   } finally { r.close(); }
 }
 
-main().then(() => require('./test-series.cjs')).catch(error => { console.error(error); process.exitCode = 1; });
+main().then(() => {
+  for (const suite of ['series','plan','reasoning','records','independent','finder']) require('./test-'+suite+'.cjs');
+}).catch(error => { console.error(error); process.exitCode = 1; });
