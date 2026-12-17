@@ -62,23 +62,38 @@ function restoreCard() {
   try { saved = history.state?.[historyKey]; } catch { return; }
   if (!saved || !Number.isInteger(saved.idx) || saved.idx < 0 || saved.idx > bank.length + 1) return;
   const boundaryCount = bank[saved.idx]?.b.length ?? 0;
-  const validSelection = (values, limit) => Array.isArray(values) && values.length <= limit &&
-    new Set(values).size === values.length && values.every(i => Number.isInteger(i) && i >= 0 && i < limit);
-  if (![0, 1].includes(saved.stage) || !validSelection(saved.open, boundaryCount) ||
-      !validSelection(saved.regions, boundaryCount ? boundaryCount + 1 : 0) ||
+  // History can contain sparse arrays. Check every slot and copy only indexed values.
+  function readSelection(values, limit) {
+    if (!Array.isArray(values) || values.length > limit) return null;
+    const indices = [...values];
+    if (new Set(indices).size !== indices.length ||
+        !indices.every(i => Number.isInteger(i) && i >= 0 && i < limit)) return null;
+    return indices;
+  }
+  const points = readSelection(saved.open, boundaryCount);
+  const intervals = readSelection(saved.regions, boundaryCount ? boundaryCount + 1 : 0);
+  if (!points || !intervals || ![0, 1].includes(saved.stage) ||
       !Number.isSafeInteger(saved.mistakes) || saved.mistakes < 0 ||
-      !Number.isInteger(saved.assisted) || saved.assisted < 0 || saved.assisted > saved.idx ||
+      !Number.isInteger(saved.assisted) || saved.assisted < 0 || saved.assisted > Math.min(saved.idx, bank.length) ||
       typeof saved.usedHelp !== 'boolean' || typeof saved.accepted !== 'boolean' ||
-      !Array.isArray(saved.examAnswers) || saved.examAnswers.length !== exam.length ||
-      !saved.examAnswers.every(answer => ['', '1', '2', '3', '4'].includes(answer))) return;
+      !Array.isArray(saved.examAnswers) || saved.examAnswers.length !== exam.length) return;
+  const answers = [...saved.examAnswers];
+  if (!answers.every(answer => ['', '1', '2', '3', '4'].includes(answer))) return;
   if (saved.idx < bank.length) {
+    if (answers.some(Boolean)) return;
+    const helpVisible = saved.notice === 'hint' || saved.notice === 'recheck' ||
+      (saved.stage === 1 && Number.isInteger(saved.notice));
+    if (helpVisible && !saved.usedHelp) return;
     const correct = bank[saved.idx].r;
-    if (saved.stage === 1 && saved.open.length !== boundaryCount) return;
-    if (saved.stage === 0 && (saved.accepted || saved.regions.length)) return;
-    if (saved.accepted && (saved.regions.length !== correct.length || !correct.every(i => saved.regions.includes(i)))) return;
-  } else if (saved.stage || saved.accepted) return;
-  if (saved.idx === bank.length + 1 && !exam.every((q,i) => String(q.a) === saved.examAnswers[i])) return;
-  ({idx, stage, open, regions, mistakes, assisted, usedHelp, accepted, examAnswers} = saved);
+    if (saved.stage === 1 && points.length !== boundaryCount) return;
+    if (saved.stage === 0 && (saved.accepted || intervals.length)) return;
+    if (saved.accepted && (intervals.length !== correct.length || !correct.every(i => intervals.includes(i)))) return;
+  } else if (saved.stage || saved.accepted || saved.usedHelp) return;
+  if (saved.idx === bank.length + 1 && !exam.every((q,i) => String(q.a) === answers[i])) return;
+  ({idx, stage, mistakes, assisted, usedHelp, accepted} = saved);
+  open = points;
+  regions = intervals;
+  examAnswers = answers;
   if (['hint', 'recheck', 'retry', 'boundaries'].includes(saved.notice) ||
       (Number.isInteger(saved.notice) && saved.notice >= 0 && saved.notice < boundaryCount)) {
     notice = saved.notice;

@@ -205,6 +205,45 @@ test('№18 — вход из задания, учебная модель, от�
   console.log('EGE_BASE_18_STRICT_BOUNDARY_MODEL_OK');
 });
 
+async function checkDamagedCardHistory(page) {
+  const validRecord = {
+    idx: 2, stage: 1, open: [0, 1], regions: [1], accepted: false,
+    mistakes: 1, assisted: 1, usedHelp: false, examAnswers: ['', '', '', ''], notice: ''
+  };
+  // Build sparse arrays inside Chromium. JSON transport would turn their holes into nulls.
+  for (const fault of ['count', 'futureAnswers', 'open', 'regions', 'examAnswers', 'examHelp', 'freeHint']) {
+    await page.evaluate(({ fault, state }) => {
+      if (fault === 'count' || fault === 'examHelp') {
+        Object.assign(state, { idx: 13, stage: 0, open: [], regions: [], examAnswers: ['2', '4', '1', '3'] });
+        if (fault === 'count') state.assisted = 13;
+        else state.usedHelp = true;
+      }
+      if (fault === 'futureAnswers') state.examAnswers[0] = '2';
+      if (fault === 'freeHint') state.notice = 'hint';
+      if (['open', 'regions', 'examAnswers'].includes(fault)) delete state[fault][0];
+      history.replaceState({ mathExamStrictBoundariesV1: state, other: 'untouched' }, '');
+    }, { fault, state: validRecord });
+    await page.reload();
+    assert.match(await page.locator('#count').innerText(), /Карточка 1 из 12.*1\/2/, fault);
+    assert.equal(await page.locator('#controls button').first().getAttribute('aria-pressed'), 'false', fault);
+  }
+  // An unrelated field on a valid selection must not be saved with the next action.
+  await page.evaluate(state => {
+    state.open.extra = 'discard';
+    state.regions.extra = 'discard';
+    state.examAnswers.extra = 'discard';
+    state.examAnswers.some = 'discard';
+    history.replaceState({ ...history.state, mathExamStrictBoundariesV1: state }, '');
+  }, validRecord);
+  await page.reload();
+  assert.match(await page.locator('#count').innerText(), /Карточка 3 из 12.*2\/2/);
+  await page.locator('#hint').click();
+  assert.deepEqual(await page.evaluate(() => {
+    const state = history.state.mathExamStrictBoundariesV1;
+    return [history.state.other, state.usedHelp, ...[state.open, state.regions, state.examAnswers].map(Object.keys)];
+  }), ['untouched', true, ['0', '1'], ['0'], ['0', '1', '2', '3']]);
+}
+
 test('Строгие границы — подстановка, выбор на оси и перенос в четыре сопоставления', async t => {
   const site = await startSite(t);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: ['--no-sandbox'] });
@@ -323,6 +362,8 @@ test('Строгие границы — подстановка, выбор на 
   const independent = await page.context().newPage();
   await independent.goto(practiceURL);
   assert.match(await independent.locator('#count').innerText(), /Карточка 1 из 12.*1\/2/);
+  await checkDamagedCardHistory(independent);
+  assert.equal(await page.locator('#card').innerText(), result);
   await independent.addInitScript(() => {
     Object.defineProperty(History.prototype, 'state', { get() { throw Error('restricted'); } });
     History.prototype.replaceState = () => { throw Error('restricted'); };
