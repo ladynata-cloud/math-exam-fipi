@@ -342,10 +342,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "df0a0b24e3a83d6d4e0b36ee84c19c78bb1880c5d6c191196997ba3ef3ba4894",
-      "afterSha256": "458e467c25bbaa50a2022936276f372d664bbb8fdceccbddb8c10d27ca9e6354",
+      "beforeSha256": "7e29958ca1daaf0c25c0fea39e4e222b26681aef1a6b2ca91d1073f58b550376",
+      "afterSha256": "5663402d8b595a2fca61fd739ce2e2f4ec1a2501843fe680f29801660b70432b",
       "placement": "before-head-close",
-      "sourceSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6"
+      "sourceSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -2501,9 +2501,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-profile/inequalities/index.html": {
-      "beforeSha256": "07e930e920b0787c7c3106aa55b4785d2124e39a78410105ad23bebffd48cdec",
-      "afterSha256": "312235cf5107a46cfe8a034aa108aeea5c3c522c2163bed60fb2a84ffdaf8b1a",
-      "placement": "before-head-close"
+      "beforeSha256": "417b53beac6f01998b0a262c2a127df8c97588f130be71c24ec1e2d8d99c592a",
+      "afterSha256": "faa14634b8ffc3296d79dab61eb47230a29e5c0b862b7131c78e6a894fa1835b",
+      "placement": "before-head-close",
+      "sourceSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7"
     },
     "trainers/ege-profile/inequalities/lesson.html": {
       "beforeSha256": "6c57c19c9bcc10a04bcf48451f2dde86cf3c595cedfc0f12de86541e84912bf9",
@@ -9239,6 +9240,37 @@
         "sourceSha": "5529e55930ca9e83ed178bbc9cdb2ffbe491290a"
       },
       "reason": "Add lesson 10, its interactive 3D vector model and homework to the college catalog.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6",
+      "sourceBaseSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7",
+      "task": "docs/tasks/EGE15_RATIONALIZATION_68_20261217.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "df0a0b24e3a83d6d4e0b36ee84c19c78bb1880c5d6c191196997ba3ef3ba4894",
+        "afterSha256": "458e467c25bbaa50a2022936276f372d664bbb8fdceccbddb8c10d27ca9e6354",
+        "placement": "before-head-close",
+        "sourceSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6"
+      },
+      "reason": "Link the 68-problem rationalization trainer from the profile EGE course.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7",
+      "task": "docs/tasks/EGE15_RATIONALIZATION_68_20261217.md",
+      "changedPaths": [
+        "trainers/ege-profile/inequalities/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "07e930e920b0787c7c3106aa55b4785d2124e39a78410105ad23bebffd48cdec",
+        "afterSha256": "312235cf5107a46cfe8a034aa108aeea5c3c522c2163bed60fb2a84ffdaf8b1a",
+        "placement": "before-head-close"
+      },
+      "reason": "Link the rationalization trainer next to the inequality practice sets.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
