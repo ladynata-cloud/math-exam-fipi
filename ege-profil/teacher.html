@@ -36,6 +36,8 @@
   h3{margin:0;font-size:17px;font-weight:800;color:var(--ink-strong)}
   .card{border:1.5px solid var(--ink);border-radius:10px;background:rgba(250,250,244,.94);padding:18px;margin-bottom:16px}
   .card.red{border-color:var(--red)}
+  .followup-links{display:flex;flex-wrap:wrap;gap:6px 20px;padding:0;margin:0 0 18px;list-style:none}
+  .followup-links a{display:inline-flex;align-items:center;min-height:44px}
   .muted{color:var(--muted)}
   .small{font-size:13.5px}
   .bad{color:var(--red);font-weight:700}
@@ -101,6 +103,7 @@
   <div class="tools">
     <button class="btn ghost" id="boardBtn" type="button" aria-pressed="false" title="Крупный шрифт для показа на доске">Режим доски</button>
     <button class="btn ghost" id="mirrorBtn" type="button" aria-pressed="false" title="Для проекторов, дающих зеркальное изображение">Зеркало</button>
+    <a class="btn ghost" href="#followup">Повторные пробы №2 и №13</a>
     <button class="btn ghost" id="fsBtn" type="button" title="Развернуть страницу на весь экран">Во весь экран</button>
   </div>
 
@@ -130,6 +133,27 @@
     <div id="cards"></div>
     <p class="small muted" id="foot">Тренажёры со своим ключом хранения (стереометрия в 3D, тригонометрия, «сумма и разность синусов», тренажёр варианта) в старый код MEP1 не входят. Их сохранения включены в отдельный полный отчёт; они также видны в этом браузере.</p>
   </div>
+
+  <section class="card" id="followup" aria-labelledby="followup-title">
+    <h2 id="followup-title">Повторная проба через 48 часов и через неделю</h2>
+    <p>Выберите одну тему. На каждой встрече отправляйте ученику только ссылку нужного дня. Попросите записать первое действие до подсказки.</p>
+    <h3>№2 · Координаты векторов</h3>
+    <p>Сопоставьте, смог ли ученик сам записать условие перпендикулярности и найти нужную координату точки. В недельной задаче неизвестна другая координата.</p>
+    <ul class="followup-links" aria-label="Задания №2">
+      <li><a href="../exam-lab/rescue.html#lesson">На занятии</a></li>
+      <li><a href="../exam-lab/rescue.html#later">Через 48 часов</a></li>
+      <li><a href="../exam-lab/rescue.html#week">Через неделю</a></li>
+    </ul>
+    <h3>№13 · Тригонометрическое уравнение</h3>
+    <p>Отметьте, записал ли ученик обе серии решений и отобрал ли все разные корни на отрезке. Сравните этот шаг на двух новых уравнениях.</p>
+    <ul class="followup-links" aria-label="Задания №13">
+      <li><a href="../exam-lab/profile13.html#lesson">На занятии</a></li>
+      <li><a href="../exam-lab/profile13.html#later">Через 48 часов</a></li>
+      <li><a href="../exam-lab/profile13.html#week">Через неделю</a></li>
+    </ul>
+    <p><a href="../exam-lab/tutor.html#journal">Открыть журнал наблюдений</a>. Выберите лабораторию и нажмите «Начать запись». На занятии отметьте «Обоснованный первый ход» и «Решение задачи занятия в первой попытке». Запомните номер пробы.</p>
+    <p>На том же устройстве и в том же браузере откройте эту запись по номеру и дате. Через 48 часов заполните «Через 1–3 дня», через неделю — «Через неделю». Отмечайте самостоятельное решение, подсказку или затруднение. Если задания ещё не выдавали, оставьте «Не проверено». Имя, контакты и код ученика для журнала не нужны.</p>
+  </section>
 </div>
 
 <script src="start/vector-basics-data.js?v=20261112-vectors"></script>
