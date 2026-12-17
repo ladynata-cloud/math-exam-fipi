@@ -90,13 +90,15 @@ const source=read('assets/assistant/navigator-widget.js');
 const start=source.indexOf('/* OGE worksheet entrances.');
 assert(start>0);
 const wayfinding=source.slice(start,source.indexOf('\n})();',start)+6);
-function entry(file, search='', embedded=false) {
+function entry(file, search='', embedded=false, book=false) {
   const self={}, window={self,top:embedded?{}:self};
   const location={pathname:'/'+file,protocol:'https:',search};
   let inserted;
-  const nav={after:link=>{inserted=link.href;},append:link=>{inserted=link.href;}};
+  const reader={after:link=>{inserted=link.href;}};
+  const nav={after:link=>{assert(!book,'Do not interrupt the tab order from the return bar to the book');inserted=link.href;},append:link=>{inserted=link.href;}};
   const document={
-    querySelector:q=>['nav.oge-wayfinding','.oge-section-nav'].includes(q)?nav:null,
+    querySelector:q=>book && q==='[data-oge-book-entry], [data-oge-reader-path]' ? reader :
+      ['nav.oge-wayfinding','.oge-section-nav'].includes(q)?nav:null,
     createElement:()=>({dataset:{},style:{}})
   };
   vm.runInNewContext(wayfinding,{window,document,location,URLSearchParams});
@@ -110,6 +112,7 @@ for (const [n,slug] of Object.entries(subjects)) {
   const file='trainers/oge-task'+n+'-'+slug+'.html', first=groups.find(g=>g.n===n);
   assert(read(file).includes(widgetTag),file);
   assert.equal(entry(file),route+'#'+first.id+'/1',file);
+  for (const q of ['', '?edition=79']) assert.equal(entry(file,q,false,true),route+'#'+first.id+'/1',file);
   for (const q of ['?board=1','?learning=1','?mode=exam','?room=42']) assert.equal(entry(file,q),undefined);
   assert.equal(entry(file,'',true),undefined);
 }

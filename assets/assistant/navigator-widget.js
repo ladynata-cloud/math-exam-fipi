@@ -1465,6 +1465,8 @@
   } else {
     link.textContent = 'Сборник ОГЭ-2026 · ' + collection[1] + ' →';
     link.style.cssText = 'box-sizing:border-box;display:flex;align-items:center;min-height:44px;width:100%;max-width:1100px;margin:0 auto;padding:9px 24px;color:#135743;background:#e9f5ee;font:600 16px/1.4 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere';
-    nav.after(link);
+    // Tab from the return bar must reach the existing book controls first.
+    const reader = document.querySelector('[data-oge-book-entry], [data-oge-reader-path]');
+    (reader || nav).after(link);
   }
 })();
