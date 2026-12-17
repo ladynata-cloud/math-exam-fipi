@@ -1301,15 +1301,15 @@
       // A hidden legacy field can relinquish focus while the personal sheet
       // is mounting. The first viewport still belongs to the new condition.
       function showQuestion() {
-        // The browser's sticky activation flag can survive same-site navigation.
-        // The capture listeners above cover interaction on this page itself.
         if (stop.signal.aborted || location.hash) return;
         const field = document.activeElement;
         const empty = field?.matches('input,textarea') && !field.value;
         if (!empty && field !== document.body) return;
-        // Catch the start of native smooth focus scrolling, while the answer
-        // field and the book row can still both be inside the viewport.
-        if (nav.getBoundingClientRect().top >= -1 && !(empty && (key === '03' || key === '23'))) return;
+        // Only these two lessons scroll smoothly toward an empty field.
+        // Cancel that initial focus before the animation moves the question.
+        // Other scrolling (including an activated disclosure) must win.
+        const automatic = empty && (key === '03' || key === '23');
+        if (!automatic && (navigator.userActivation?.hasBeenActive || host.getBoundingClientRect().top >= -1)) return;
         if (empty) field.blur();
         window.scrollTo({top:0, behavior:'instant'});
       }

@@ -53,7 +53,11 @@ async function checkSkillReturn(page, division, width) {
   const close = await control(tab,true);
   assert.equal(tab.url(),origin+table+'?edition=79&skillReturnMode=tab');
   assert(await tab.evaluate(()=>window.opener===null));
-  await Promise.all([tab.waitForEvent('close'),close.click()]);
+  // window.close() may dismiss the tab before Chromium acknowledges the click.
+  // Require its close event in either order, and propagate every other failure.
+  await Promise.all([tab.waitForEvent('close'),close.click().catch(error=>{
+    if (!tab.isClosed() || !error.message.includes('Target page, context or browser has been closed')) throw error;
+  })]);
   assert.equal(page.url(),origin+live);
   assert.equal(await page.inputValue('#estimate-answer'),'45');
   if (width===320) {
