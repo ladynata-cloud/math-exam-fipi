@@ -22,7 +22,29 @@ const root=path.resolve(__dirname,'..');
       const direct=['/foundations/','/equations/linear-pilot/','/geometry-course/','/courses/','/oge/','/ege-baza/','/ege-profil/'];
       assert(await page.locator('#sj-fallback').isVisible(),'static course links remain visible after enhancement');
       for(const href of direct)assert(await page.locator('#sj-fallback a[href="'+href+'"]').isVisible(),href);
-      for(const href of ['/trainers/',...direct])assert(await page.locator('a[href="'+href+'"]').first().isVisible(),'first course link '+href);
+      // The first copy can belong to a collapsed menu or a specific topic.
+      // Verify that exact link in its own view, in addition to the always
+      // visible quick links above. Use only the controls a pupil can use.
+      const menu=page.locator('.mx-menu-toggle[aria-controls="mx-sections"]');
+      for(const href of ['/trainers/',...direct]){
+        const first=page.locator('a[href="'+href+'"]').first();
+        const topic=href==='/equations/linear-pilot/';
+        const compactMenu=href!=='/trainers/' && await menu.isVisible() && await first.evaluate(a=>!!a.closest('#mx-sections'));
+        if(topic)await page.locator('.picker-card[href="#uravneniya"]').click();
+        if(compactMenu)await menu.click();
+        assert(await first.isVisible(),'first course link '+href);
+        if(compactMenu)await menu.click();
+        if(topic)await page.locator('#uravneniya .picker-back').click();
+      }
+      await page.locator('.picker-card[href="#geometriya"]').click();
+      await page.locator('#geometriya a[href="/geometry-memory/"]').click();
+      await page.waitForURL(origin+'/geometry-memory/');
+      await page.locator('[data-do="reveal"]').click();
+      assert(await page.locator('p.answer').isVisible(),'recall and reveal from the home picker');
+      await page.goBack();
+      await page.locator('#geometriya .picker-back').click();
+      await page.locator('#home-title').waitFor({state:'visible'});
+      for(const href of direct)assert(await page.locator('#sj-fallback a[href="'+href+'"]').isVisible(),'quick links after recall '+href);
       await page.evaluate(()=>localStorage.setItem('unrelated-existing-trainer','keep'));
       await page.locator('#sj-goal').selectOption('algebra');
       assert.equal(await page.locator('#sj-topic').inputValue(),'linear');

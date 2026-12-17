@@ -205,16 +205,57 @@ test('№18 — вход из задания, учебная модель, от�
   console.log('EGE_BASE_18_STRICT_BOUNDARY_MODEL_OK');
 });
 
+async function checkDamagedCardHistory(page) {
+  const validRecord = {
+    idx: 2, stage: 1, open: [0, 1], regions: [1], accepted: false,
+    mistakes: 1, assisted: 1, usedHelp: false, examAnswers: ['', '', '', ''], notice: ''
+  };
+  // Build sparse arrays inside Chromium. JSON transport would turn their holes into nulls.
+  for (const fault of ['count', 'futureAnswers', 'open', 'regions', 'examAnswers', 'examHelp', 'freeHint']) {
+    await page.evaluate(({ fault, state }) => {
+      if (fault === 'count' || fault === 'examHelp') {
+        Object.assign(state, { idx: 13, stage: 0, open: [], regions: [], examAnswers: ['2', '4', '1', '3'] });
+        if (fault === 'count') state.assisted = 13;
+        else state.usedHelp = true;
+      }
+      if (fault === 'futureAnswers') state.examAnswers[0] = '2';
+      if (fault === 'freeHint') state.notice = 'hint';
+      if (['open', 'regions', 'examAnswers'].includes(fault)) delete state[fault][0];
+      history.replaceState({ mathExamStrictBoundariesV1: state, other: 'untouched' }, '');
+    }, { fault, state: validRecord });
+    await page.reload();
+    assert.match(await page.locator('#count').innerText(), /Карточка 1 из 12.*1\/2/, fault);
+    assert.equal(await page.locator('#controls button').first().getAttribute('aria-pressed'), 'false', fault);
+  }
+  // An unrelated field on a valid selection must not be saved with the next action.
+  await page.evaluate(state => {
+    state.open.extra = 'discard';
+    state.regions.extra = 'discard';
+    state.examAnswers.extra = 'discard';
+    state.examAnswers.some = 'discard';
+    history.replaceState({ ...history.state, mathExamStrictBoundariesV1: state }, '');
+  }, validRecord);
+  await page.reload();
+  assert.match(await page.locator('#count').innerText(), /Карточка 3 из 12.*2\/2/);
+  await page.locator('#hint').click();
+  assert.deepEqual(await page.evaluate(() => {
+    const state = history.state.mathExamStrictBoundariesV1;
+    return [history.state.other, state.usedHelp, ...[state.open, state.regions, state.examAnswers].map(Object.keys)];
+  }), ['untouched', true, ['0', '1'], ['0'], ['0', '1', '2', '3']]);
+}
+
 test('Строгие границы — подстановка, выбор на оси и перенос в четыре сопоставления', async t => {
   const site = await startSite(t);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: ['--no-sandbox'] });
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 320, height: 760 }, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 320, height: 760 }, hasTouch: true });
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(site + lessonPath);
   await page.locator('a[href$="strict-boundaries.html"]').click();
   const practiceURL = page.url();
+  await page.evaluate(() => history.replaceState({...history.state, other: 'unchanged'}, ''));
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 780 });
     await assertFits(page, 'Строгие границы: горизонтальная прокрутка ' + width);
@@ -238,12 +279,34 @@ test('Строгие границы — подстановка, выбор на 
     const points = page.locator('#axis [data-point]');
     const count = await points.count();
     assert.equal(count, probes.length - 1);
-    for (let i = 0; i < count; i++) await points.nth(i).tap();
+    await page.locator('#hint').tap();
+    const guidance = await feedback.innerText();
+    assert.match(guidance, /Подставь x = /);
+    await page.reload();
+    assert.equal(await feedback.innerText(), guidance);
+    for (let i = 0; i < count; i++) {
+      await points.nth(i).tap();
+      if (i === 0 && count === 2) {
+        await page.reload();
+        assert.deepEqual(await page.locator('#controls button').evaluateAll(
+          buttons => buttons.map(b => b.getAttribute('aria-pressed'))), ['true', 'false']);
+        await page.locator('#hint').tap();
+        assert.notEqual(await feedback.innerText(), guidance);
+      }
+    }
     await check.click();
+    await page.locator('#hint').tap();
+    const firstProbe = 'x = ' + String(probes[0]).replace('-', '−') + '.';
+    assert.ok((await feedback.innerText()).includes(firstProbe), 'before checking, guide from the left regardless of the solution');
     const regions = page.locator('#axis [data-region]');
     const buttons = page.locator('#controls button');
     for (let i = 0; i < probes.length; i++) {
       if (isSolution(probes[i])) await regions.nth(i).tap();
+      assert.equal(await buttons.nth(i).getAttribute('aria-pressed'), String(isSolution(probes[i])));
+    }
+    await page.reload();
+    assert.match(await page.locator('#count').innerText(), /2\/2/);
+    for (let i = 0; i < probes.length; i++) {
       assert.equal(await buttons.nth(i).getAttribute('aria-pressed'), String(isSolution(probes[i])));
     }
     for (let i = 0; i < probes.length; i++) {
@@ -251,23 +314,69 @@ test('Строгие границы — подстановка, выбор на 
       await regions.nth(i).tap();
       await check.click();
       assert.ok((await feedback.innerText()).includes('x = ' + String(probes[i]).replace('-', '−') + '.'));
+      if (i === 0) {
+        const correction = await feedback.innerText();
+        await page.reload();
+        assert.equal(await feedback.innerText(), correction);
+        await page.locator('#hint').tap();
+        const tip = await feedback.innerText();
+        assert.ok(tip.includes('x = ' + String(probes[i]).replace('-', '−') + '.'));
+        assert.doesNotMatch(tip, /x [<>]|между корнями|слева от|справа от/);
+        await page.reload();
+        assert.equal(await feedback.innerText(), tip);
+      }
       await buttons.nth(i).focus();
       await page.keyboard.press('Space');
     }
     await check.click();
     assert.match(await feedback.innerText(), /Верно!/);
+    await page.locator('a[href="./"]').click();
+    await page.goBack();
+    assert.equal(await check.innerText(), 'Следующая карточка');
+    assert.ok(await buttons.first().isDisabled());
     await check.click();
   }
   const selects = page.locator('.exam-row select');
   await page.locator('#finish').click();
   assert.match(await feedback.innerText(), /Заполни все/);
-  for (const [i, value] of ['2', '4', '1', '2'].entries()) await selects.nth(i).selectOption(value);
+  await selects.nth(0).selectOption('2');
+  await selects.nth(2).selectOption('1');
+  await page.reload();
+  assert.deepEqual(await selects.evaluateAll(items => items.map(item => item.value)), ['2','','1','']);
+  await selects.nth(1).selectOption('4');
+  await selects.nth(3).selectOption('2');
   await page.locator('#finish').click();
+  assert.match(await feedback.innerText(), /Перепроверь строки Г/);
+  await page.reload();
+  assert.deepEqual(await selects.evaluateAll(items => items.map(item => item.value)), ['2','4','1','2']);
   assert.match(await feedback.innerText(), /Перепроверь строки Г/);
   await selects.nth(3).selectOption('3');
   await page.locator('#finish').click();
-  assert.match(await page.locator('#card').innerText(), /2413/);
+  const result = await page.locator('#card').innerText();
+  assert.match(result, /2413/);
+  assert.match(result, /Ошибочных проверок: 44\. Карточек с подсказкой: 12\./);
+  assert.equal(page.url(), practiceURL);
+  assert.equal(await page.evaluate(() => history.state.other), 'unchanged');
+  await page.reload();
+  assert.equal(await page.locator('#card').innerText(), result);
+  const independent = await page.context().newPage();
+  await independent.goto(practiceURL);
+  assert.match(await independent.locator('#count').innerText(), /Карточка 1 из 12.*1\/2/);
+  await checkDamagedCardHistory(independent);
+  assert.equal(await page.locator('#card').innerText(), result);
+  await independent.addInitScript(() => {
+    Object.defineProperty(History.prototype, 'state', { get() { throw Error('restricted'); } });
+    History.prototype.replaceState = () => { throw Error('restricted'); };
+  });
+  await independent.reload();
+  await independent.locator('#controls button').first().tap();
+  await independent.locator('#check').tap();
+  await independent.locator('#controls button').first().tap();
+  await independent.locator('#check').tap();
+  assert.equal(await independent.locator('#check').innerText(), 'Следующая карточка');
+  await independent.close();
   await page.locator('#restart').click();
+  await page.reload();
   assert.match(await page.locator('#count').innerText(), /Карточка 1 из 12/);
   assert.deepEqual(errors, []);
   const paper = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });

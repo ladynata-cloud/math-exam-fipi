@@ -175,7 +175,13 @@
     footer.append(element('small', 'История только на этой странице.'), clear);
     panel.append(header, log, form, footer);
     shadow.append(stylesheet, panel, launcher);
-    document.body.append(host);
+    const courseSlot = document.querySelector('[data-geometry-navigation]');
+    if (courseSlot && /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)) {
+      const local = document.createElement('style');
+      local.textContent = '.launcher{position:static;display:flex;min-height:44px;width:44px;height:44px;padding:6px;justify-content:center;border-radius:50%;box-shadow:none}.launcher-label{display:none}';
+      shadow.append(local);
+      courseSlot.append(host);
+    } else document.body.append(host);
 
     function addMessage(text, visitor) {
       const article = element('article', undefined, { class: 'message ' + (visitor ? 'visitor' : 'navigator') + ' ' + privateClasses });
@@ -829,6 +835,38 @@
     if (match) root.addEventListener('hashchange', addLinks);
   }
 
+  // Course navigation is added only in the standalone web editions. Keep the
+  // reviewed textbook payloads, print bundles and board views unchanged.
+  function geometryMemoryLinks() {
+    const path = root.location.pathname.replace(/index\.html$/, '');
+    const track = {
+      '/geometry-course/': 'p', '/geometry-course/textbook/': 'p',
+      '/stereo-course/': 's', '/stereo-course/textbook/': 's'
+    }[path];
+    if (!track || !standaloneTrainer()) return;
+    const params = new URLSearchParams(root.location.search);
+    if (['embedded', 'embed', 'board', 'learning', 'g7-board', 'groupLesson'].some(k => params.has(k))) return;
+    const href = '/geometry-memory/?track=' + track;
+    function add(anchor, className, where = 'beforeend') {
+      if (!anchor || anchor.parentElement?.querySelector('[data-geometry-memory]')) return;
+      const link = element('a', 'Геометрия по памяти', { href, 'data-geometry-memory': '' });
+      if (className) link.className = className;
+      anchor.insertAdjacentElement(where, link);
+    }
+    if (path.endsWith('/textbook/')) {
+      add(document.querySelector('nav.course-nav'), '');
+    } else if (track === 'p') {
+      add(document.querySelector('.hero a[href="#course"]'), 'button', 'afterend');
+    } else {
+      const app = document.getElementById('app');
+      if (!app) return;
+      const attach = () => add(app.querySelector('.stereo-hero .section-course-link'), 'section-course-link', 'afterend');
+      attach();
+      new root.MutationObserver(attach).observe(app, { childList: true });
+      add(document.querySelector('.course-menu-links'), '');
+    }
+  }
+
   // On these lessons a floating launcher covers an answer, a choice or a
   // continuation on small screens. Reuse the book row and the same dialog.
   function placeBookLauncher() {
@@ -972,6 +1010,7 @@
     // The reader strip below is installed synchronously by this same script.
     if (document.querySelector('nav.oge-wayfinding')) Promise.resolve().then(placeBookLauncher);
     bookGeometry();
+    geometryMemoryLinks();
     enhanceSchoolPages();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

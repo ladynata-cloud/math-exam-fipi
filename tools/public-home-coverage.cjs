@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SITE = 'https://mathexam.space';
 const PUBLIC_ROOTS = new Set([
   'articles', 'azbuka-postroeniy-reviewed', 'courses', 'ege-baza', 'ege-profil', 'ege-profile',
-  'equations', 'foundations', 'geometry-course', 'geometry-merzlyak',
+  'equations', 'foundations', 'geometry-course', 'geometry-memory', 'geometry-merzlyak',
   'geometry-pogorelov', 'ggb', 'grade7', 'laboratory', 'learning', 'lessons', 'metod-racionalizacii', 'oge', 'pedagogam', 'school',
   'soviet-math', 'stereo-course', 'topics', 'trainers', 'trainings', 'video-lessons', 'vpr'
 ]);
