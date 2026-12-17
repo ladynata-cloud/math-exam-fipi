@@ -2949,10 +2949,10 @@
       "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
-      "beforeSha256": "7cda52bd2517d85713934b8ce969ed35fdc9cc3e45543d2460605e524b8e8313",
-      "afterSha256": "3f11d19937826ef3afc948a0acffcf158a9464b4923b55a34919803155a7a038",
+      "beforeSha256": "36eb04a1f42e1c7b77bb08ae60413caa886067f24b627212b5c058a6d434c538",
+      "afterSha256": "9c2ce4e7a056a0405bc3b8c5df254bd8bc884d597a7f8950aed4b5eb459d46ce",
       "placement": "before-head-close",
-      "sourceSha": "36f065da51b7006b44c3bcb45b0e785168f9435b"
+      "sourceSha": "8a499b3cf4d0deea06e1aa900b1d1c473e786a7d"
     },
     "trainers/oge-basics/multiplication-division/division-course.html": {
       "beforeSha256": "559813167ab09af875138dd62c266abb4eef8d6e00201350c592d95faf52699e",
@@ -9014,6 +9014,22 @@
         "sourceSha": "1f73c7d942a3107079ff764f33482ba2f2c30971"
       },
       "reason": "Context-specific feedback and checks for an explicit remainder on the modern page.",
+      "bindingScope": "Only the modern practice page. Both fixed editions and navigator scripts are unchanged."
+    },
+    {
+      "previousSourceSha": "36f065da51b7006b44c3bcb45b0e785168f9435b",
+      "sourceBaseSha": "8a499b3cf4d0deea06e1aa900b1d1c473e786a7d",
+      "task": "docs/tasks/OGE24_ZERO_STEP_20261212.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-append-zeros.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7cda52bd2517d85713934b8ce969ed35fdc9cc3e45543d2460605e524b8e8313",
+        "afterSha256": "3f11d19937826ef3afc948a0acffcf158a9464b4923b55a34919803155a7a038",
+        "placement": "before-head-close",
+        "sourceSha": "36f065da51b7006b44c3bcb45b0e785168f9435b"
+      },
+      "reason": "Wrap long numerical feedback on the modern exercise without changing the answer checker.",
       "bindingScope": "Only the modern practice page. Both fixed editions and navigator scripts are unchanged."
     }
   ],
