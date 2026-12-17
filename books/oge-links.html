@@ -8,12 +8,155 @@ body{background:#f4f7f4;color:#18372a}
 .welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,160px);align-items:center;gap:clamp(16px,4vw,36px);padding:clamp(20px,4vw,38px);margin:22px 0;background:#143e2e;border-radius:22px;color:#fff}
 .welcome h1{margin:8px 0 12px;color:#fff;max-width:25ch}.welcome p{max-width:56ch;margin:10px 0;color:#e1f1e7}.welcome .eyebrow{color:#b8e2c6;font-size:.83rem;font-weight:750;letter-spacing:.04em}.welcome .cover{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 8px 24px #091b17aa}.welcome .go{background:#f7e9bf;color:#17382a;font-weight:700;margin-top:8px}.welcome .promise{font-size:.88rem}
 .showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px;margin:12px 0 26px}.showcase a{display:flex;flex-direction:column;gap:8px;min-height:145px;padding:18px;border:1px solid #d4dfd7;border-radius:14px;background:#fff;text-decoration:none}.showcase a:hover{border-color:#397658}.showcase svg{width:40px;height:40px;fill:none;stroke:#216342;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.showcase strong{font-size:1.05rem}.showcase span{font-size:.87rem;color:#536e60}
-.finder{padding:20px;border:1px solid #d4dfd7;background:white;border-radius:16px;margin:24px 0 10px;scroll-margin-top:12px}.finder h2{margin:0 0 10px}.finder label{display:block;font-weight:650}.finder input{font:inherit;width:100%;min-height:46px;padding:10px 12px;border:1px solid #789986;border-radius:8px;margin:8px 0}.finder button{min-height:44px;font:inherit;color:#216342;border:1px solid #789986;background:white;border-radius:8px;padding:8px 16px}.finder .filter-line{display:flex;gap:10px;align-items:center}.finder .filter-line input{min-width:0;flex:1}.finder p{font-size:.88rem;color:#536e60;margin:6px 0}.routes article[hidden],section[hidden]{display:none!important}.routes h3{overflow-wrap:anywhere}.routes .go{font-weight:650}.empty{padding:14px;background:#fff8e7;border-radius:8px}.reader-nav{font-size:.9rem;display:flex;gap:12px;flex-wrap:wrap}
+.finder{padding:20px;border:1px solid #d4dfd7;background:white;border-radius:16px;margin:24px 0 10px;scroll-margin-top:12px}.finder h2{margin:0 0 10px}.finder label{display:block;font-weight:650}.finder select{max-width:100%;min-height:44px;font:inherit;margin:6px 0 12px}.edition-guide dl{margin:6px 0}.edition-guide dt{font-weight:650}.edition-guide dd{margin:0 0 .3em}.finder input{font:inherit;width:100%;min-height:46px;padding:10px 12px;border:1px solid #789986;border-radius:8px;margin:8px 0}.finder button{min-height:44px;font:inherit;color:#216342;border:1px solid #789986;background:white;border-radius:8px;padding:8px 16px}.finder .filter-line{display:flex;gap:10px;align-items:center}.finder .filter-line input{min-width:0;flex:1}.finder p{font-size:.88rem;color:#536e60;margin:6px 0}.routes article[hidden],section[hidden]{display:none!important}.routes h3{overflow-wrap:anywhere}.routes .go{font-weight:650}.empty{padding:14px;background:#fff8e7;border-radius:8px}.reader-nav{font-size:.9rem;display:flex;gap:12px;flex-wrap:wrap}
 @media(max-width:520px){.welcome{grid-template-columns:1fr 82px;gap:12px;padding:18px}.welcome h1{font-size:1.55rem}.welcome p{font-size:.95rem}.welcome .go{width:100%;justify-content:center;text-align:center}.showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.showcase a{min-height:0;padding:12px;gap:5px}.showcase svg{width:34px;height:34px}.showcase strong{font-size:.95rem}.showcase span{font-size:.8rem}.finder{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media(max-width:520px){.welcome{grid-template-columns:minmax(0,1fr)}.welcome .cover{max-width:160px}}
-</style></head><body><main><nav class="reader-nav" aria-label="Навигация"><a href="/books/#oge">Книги MathExam</a><a href="/oge/">Наглядный курс ОГЭ</a></nav>
-<header class="welcome"><div><p class="eyebrow">MATHЕXAM · ДЛЯ ЧИТАТЕЛЕЙ КНИГИ</p><h1>Книга закончилась? Математика только начинается.</h1><p>Привет! Здесь можно не просто прочитать решение, а попробовать его самому. Выбери тему из своей книги и открой живой тренажёр.</p><a class="go" href="#find-topic">Найти мою тему →</a><p class="promise">Бесплатно · Без обязательной регистрации · В своём темпе</p></div><img class="cover" src="/books/oge-cover.webp" width="480" height="679" alt="Обложка книги «Курс молодого ОГЭшника»"></header>
+
+[hidden]{display:none!important}
+.welcome{margin:14px 0;padding:16px 22px;grid-template-columns:minmax(0,1fr) 74px}
+.welcome h1{font-size:clamp(23px,3vw,31px);max-width:35ch;margin:4px 0}
+.welcome p{margin:5px 0}
+.welcome .cover{max-width:74px}
+.finder{margin:12px 0;padding:14px 18px}
+.finder h2{font-size:1.22rem;margin:0 0 6px}
+#book-edition-picker,.modes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#book-edition-picker label{font-size:.91rem}
+.finder select{border:1px solid #789986;border-radius:8px;padding:4px 8px;margin:0;background:white;color:inherit;font-size:.94rem;min-width:0}
+.modes button{font-weight:600;font-size:.94rem;flex:1;padding:6px 5px}
+.modes [aria-pressed=true]{background:#173f31;color:white;border-color:#173f31}
+.filter-line button{padding:7px 12px}
+#book-query{margin:2px 0}
+.routes .go,.routes .short{margin-top:0}
+.routes .short{display:flex;align-items:center;min-height:46px;padding:8px 12px;border-radius:9px;font-weight:680;background:#216342;color:white;text-decoration:none}
+.routes .short:hover{background:#144534}
+.routes .short + .go{display:flex;min-height:44px;padding:7px 0;background:none;color:#1e6043;text-decoration:underline}
+.routes .old,.routes .note{margin-top:0}
+.routes .old{padding:7px 0}
+.routes h3{margin:4px 0 10px}
+.routes article{padding:14px}
+.jump{margin:14px 0}
+#book-filter + p{margin:4px 0}
+#book-filter:has(+ p){max-width:720px}
+#book-filter button:focus-visible,#book-query:focus-visible,.finder select:focus-visible{outline:3px solid #96610d;outline-offset:2px}
+body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
+@media(max-width:520px){
+  main{padding:12px 12px 32px}
+  .welcome{padding:12px 14px;grid-template-columns:minmax(0,1fr) 54px}
+  .welcome h1{font-size:21px}
+  .welcome .eyebrow{font-size:.72rem}
+  .welcome .go{font-size:.91rem;margin:6px 0 0;padding:7px}
+  .reader-nav{font-size:14px}
+  .finder{padding:12px}
+  .finder .filter-line{gap:6px}
+  #book-edition-picker label{display:none}
+  #book-edition{width:100%}
+  .modes button{font-size:15px}
+  #book-query{font-size:16px}
+}
+.reader-nav a.reader-full-course{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:7px 12px;border-radius:9px;color:white;background:#175940;line-height:1.35;font-weight:650;text-decoration:none;text-align:center}
+.reader-nav a.reader-full-course:hover{text-decoration:underline}
+</style></head><body><main><nav class="reader-nav" aria-label="Навигация"><a href="/books/#oge">Книги MathExam</a><a class="reader-full-course" href="/oge/#all-topics">Весь курс ОГЭ — 25 заданий</a></nav>
+<header class="welcome"><div><p class="eyebrow">MathExam · ОГЭ</p><h1>Курс молодого ОГЭшника</h1><a class="go" href="/books/oge-practice/" id="practice-home">Открыть практику по книге →</a></div><img class="cover" src="/books/oge-cover.webp" width="480" height="679" alt="Обложка книги «Курс молодого ОГЭшника»"></header>
+<div class="edition-guide"><details id="book-edition-key"><summary>Страницы в разных изданиях</summary>
+<p>В карточках ниже указаны страницы издания на 75 страниц. В PDF MathExam на 79 страницах отличаются четыре строки.</p>
+<dl>
+<dt>Сайт MathExam</dt><dd data-printed="/b/oge26-2/01/">Стр. 4</dd>
+<dt>Карта всех заданий ОГЭ</dt><dd data-printed="/b/oge26-2/52/">Стр. 5, 79 · QR: 79</dd>
+<dt>Первый признак равенства треугольников · №24</dt><dd data-printed="/geometry-course/trainers/ch2-p1-t3-proof-sas.html">Стр. 64 · QR: 64</dd>
+<dt>Касательная и радиус · №25</dt><dd data-printed="/geometry-course/atlas/chords-tangent.html">Стр. 66 · QR: 66</dd>
+</dl></details>
+<div id="book-edition-picker" hidden><label for="book-edition">Моя книга</label><select id="book-edition"><option value="75">75 страниц · Литрес</option><option value="79">79 страниц · PDF MathExam</option></select></div></div>
+<section class="finder" id="find-topic" aria-labelledby="finder-title">
+<h2 id="finder-title">Что ищешь?</h2>
+<div id="book-filter" hidden>
+<div class="modes" role="group" aria-label="Как понимать число">
+<button type="button" id="by-page" aria-pressed="true">Страница</button>
+<button type="button" id="by-task" aria-pressed="false">Задание ОГЭ</button>
+</div>
+<div class="filter-line"><input id="book-query" aria-label="Номер страницы, номер задания или тема" type="search" autocomplete="off" placeholder="31 или корни"><button type="button" id="book-clear">Сбросить</button></div>
+<p id="book-results" role="status" aria-live="polite"></p>
+</div>
+<p id="book-empty" class="empty" hidden>На этой странице нет отдельной ссылки. <a id="neighbour" href="/books/oge-practice/">Найти упражнения к главе</a></p>
+</section>
+<div id="topics"><section id="start"><h2>Старт</h2><div class="routes"><article data-lesson="01"><p class="pages">Стр. 2, 4</p><h3>Сайт MathExam</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=01&amp;p=2">Три задачи по теме →</a><a class="go" href="/oge/">Открыть тренажёр</a><a class="old" href="/b/oge26-2/01/">Исходная версия из книги · 01</a></article>
+<article data-lesson="52"><p class="pages">Стр. 5, 75 · QR: 75</p><h3>Карта всех заданий ОГЭ</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=52&amp;p=5">Три задачи по теме →</a><a class="go" href="/trainers/oge-course/">Открыть тренажёр</a><a class="old" href="/b/oge26-2/52/">Исходная версия из книги · 52</a></article>
+<article data-lesson="d04"><p class="pages">Стр. 5</p><h3>Резервный вход: все задания ОГЭ</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d04&amp;p=5">Три задачи по теме →</a><a class="go" href="/oge/">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article>
+<article><p class="pages">Стр. 6</p><h3>Демоверсии, спецификации и кодификаторы ФИПИ</h3><a class="go" href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory">Открыть ФИПИ</a><span class="note">Прямая ссылка из книги</span></article>
+<article data-lesson="05"><p class="pages">Стр. 13, 14 · QR: 14</p><h3>Входная диагностика · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=05&amp;p=13">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/05/">Исходная версия из книги · 05</a></article>
+<article data-lesson="07"><p class="pages">Стр. 14 · QR: 14</p><h3>Карта сюжетов №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=07&amp;p=14">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-map.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/07/">Исходная версия из книги · 07</a></article></div></section>
+<section id="basics"><h2>Основы</h2><div class="routes"><article data-lesson="14"><p class="pages">Стр. 9 · QR: 9</p><h3>Карта математического ликбеза</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=14&amp;p=9">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/">Открыть тренажёр</a><a class="old" href="/b/oge26-2/14/">Исходная версия из книги · 14</a></article>
+<article data-lesson="41"><p class="pages">Стр. 9, 13</p><h3>Порядок действий</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=41&amp;p=9">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/order-of-operations.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/41/">Исходная версия из книги · 41</a></article>
+<article data-lesson="15"><p class="pages">Стр. 9</p><h3>Сложение и вычитание десятичных дробей</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=15&amp;p=9">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/decimal-add-subtract.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/15/">Исходная версия из книги · 15</a></article>
+<article data-lesson="30"><p class="pages">Стр. 10</p><h3>Двузначный делитель</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=30&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-two-digit.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/30/">Исходная версия из книги · 30</a></article>
+<article data-lesson="25"><p class="pages">Стр. 10</p><h3>Деление с остатком</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=25&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/division-with-remainder.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/25/">Исходная версия из книги · 25</a></article>
+<article data-lesson="26"><p class="pages">Стр. 10</p><h3>Деление уголком от простого к десятичным дробям</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=26&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/26/">Исходная версия из книги · 26</a></article>
+<article data-lesson="22"><p class="pages">Стр. 10</p><h3>Десятичная дробь ÷ натуральное</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=22&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/decimal-division-natural.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/22/">Исходная версия из книги · 22</a></article>
+<article data-lesson="24"><p class="pages">Стр. 10</p><h3>Дописывание нулей</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=24&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/division-append-zeros.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/24/">Исходная версия из книги · 24</a></article>
+<article data-lesson="27"><p class="pages">Стр. 10</p><h3>Итоговая проверка деления</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=27&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/27/">Исходная версия из книги · 27</a></article>
+<article data-lesson="19"><p class="pages">Стр. 10, 13 · QR: 10</p><h3>Карта умножения и деления</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=19&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/">Открыть тренажёр</a><a class="old" href="/b/oge26-2/19/">Исходная версия из книги · 19</a></article>
+<article data-lesson="33"><p class="pages">Стр. 10</p><h3>Лестница умножения</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=33&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-ladder.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/33/">Исходная версия из книги · 33</a></article>
+<article data-lesson="32"><p class="pages">Стр. 10</p><h3>Ноль в частном</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=32&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/32/">Исходная версия из книги · 32</a></article>
+<article data-lesson="28"><p class="pages">Стр. 10</p><h3>Однозначный делитель</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=28&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-one-digit.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/28/">Исходная версия из книги · 28</a></article>
+<article data-lesson="29"><p class="pages">Стр. 10</p><h3>Подбор цифры частного</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=29&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/29/">Исходная версия из книги · 29</a></article>
+<article data-lesson="37"><p class="pages">Стр. 10</p><h3>Приёмы умножения</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=37&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-tricks.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/37/">Исходная версия из книги · 37</a></article>
+<article data-lesson="23"><p class="pages">Стр. 10</p><h3>Сдвиг запятой при делении</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=23&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/23/">Исходная версия из книги · 23</a></article>
+<article data-lesson="35"><p class="pages">Стр. 10</p><h3>Смешанная таблица умножения</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=35&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-mixed.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/35/">Исходная версия из книги · 35</a></article>
+<article data-lesson="34"><p class="pages">Стр. 10</p><h3>Смысл умножения</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=34&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-meaning.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/34/">Исходная версия из книги · 34</a></article>
+<article data-lesson="36"><p class="pages">Стр. 10</p><h3>Таблица Пифагора</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=36&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/36/">Исходная версия из книги · 36</a></article>
+<article data-lesson="38"><p class="pages">Стр. 10</p><h3>Табличное деление</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=38&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/tabular-division.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/38/">Исходная версия из книги · 38</a></article>
+<article data-lesson="31"><p class="pages">Стр. 10</p><h3>Уголок с остатком</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=31&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-with-remainder.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/31/">Исходная версия из книги · 31</a></article>
+<article data-lesson="18"><p class="pages">Стр. 10</p><h3>Умножение и деление: одна семья действий</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=18&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/18/">Исходная версия из книги · 18</a></article>
+<article data-lesson="21"><p class="pages">Стр. 10</p><h3>Умножение на двузначное число</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=21&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/21/">Исходная версия из книги · 21</a></article>
+<article data-lesson="20"><p class="pages">Стр. 10</p><h3>Умножение на однозначное число</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=20&amp;p=10">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/20/">Исходная версия из книги · 20</a></article>
+<article data-lesson="51"><p class="pages">Стр. 11</p><h3>Единицы длины и времени</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=51&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/units-length-time.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/51/">Исходная версия из книги · 51</a></article>
+<article data-lesson="50"><p class="pages">Стр. 11</p><h3>Квадратные единицы</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=50&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/units-area.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/50/">Исходная версия из книги · 50</a></article>
+<article data-lesson="16"><p class="pages">Стр. 11</p><h3>Общий знаменатель и действия с дробями</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=16&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/fraction-common-denominator.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/16/">Исходная версия из книги · 16</a></article>
+<article data-lesson="49"><p class="pages">Стр. 11, 13</p><h3>Округление и целые упаковки</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=49&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/rounding.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/49/">Исходная версия из книги · 49</a></article>
+<article data-lesson="d09"><p class="pages">Стр. 11</p><h3>Округлять до десятков</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d09&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/rounding-stepwise.html?place=1">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article>
+<article data-lesson="d10"><p class="pages">Стр. 11</p><h3>Округлять до сотен</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d10&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/rounding-stepwise.html?place=2">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article>
+<article data-lesson="d05"><p class="pages">Стр. 11, 13</p><h3>Прикидка и точная проверка цифры частного</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d05&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/multiplication-division/quotient-estimate.html">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article>
+<article data-lesson="39"><p class="pages">Стр. 11</p><h3>Сложение и вычитание отрицательных чисел</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=39&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/negative-add-subtract.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/39/">Исходная версия из книги · 39</a></article>
+<article data-lesson="17"><p class="pages">Стр. 11, 13</p><h3>Смысл дроби, равные дроби и сокращение</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=17&amp;p=11">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/fraction-meaning.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/17/">Исходная версия из книги · 17</a></article>
+<article data-lesson="45"><p class="pages">Стр. 12</p><h3>Итоговая проверка процентов</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=45&amp;p=12">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/percentages/percent-final-checkpoint.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/45/">Исходная версия из книги · 45</a></article>
+<article data-lesson="42"><p class="pages">Стр. 12 · QR: 12</p><h3>Карта процентов и пропорций</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=42&amp;p=12">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/percentages/">Открыть тренажёр</a><a class="old" href="/b/oge26-2/42/">Исходная версия из книги · 42</a></article>
+<article data-lesson="48"><p class="pages">Стр. 12</p><h3>Пропорция</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=48&amp;p=12">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/percentages/proportion.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/48/">Исходная версия из книги · 48</a></article>
+<article data-lesson="47"><p class="pages">Стр. 12</p><h3>Процент от числа, число по проценту, сколько процентов</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=47&amp;p=12">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/percentages/percent-of-number-and-whole.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/47/">Исходная версия из книги · 47</a></article>
+<article data-lesson="03"><p class="pages">Стр. 12</p><h3>Смешанная практика процентов</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=03&amp;p=12">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/percent-table-trainer.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/03/">Исходная версия из книги · 03</a></article>
+<article data-lesson="46"><p class="pages">Стр. 12</p><h3>Смысл процентов</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=46&amp;p=12">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/percentages/percent-meaning.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/46/">Исходная версия из книги · 46</a></article>
+<article data-lesson="43"><p class="pages">Стр. 12</p><h3>Увеличение и уменьшение в процентах</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=43&amp;p=12">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/percentages/percent-change.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/43/">Исходная версия из книги · 43</a></article>
+<article data-lesson="44"><p class="pages">Стр. 12, 13</p><h3>Что спрашивают в задаче на проценты</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=44&amp;p=12">Три задачи по теме →</a><a class="go" href="/trainers/oge-basics/percentages/percent-choose-question.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/44/">Исходная версия из книги · 44</a></article>
+<article data-lesson="d08"><p class="pages">Стр. 13</p><h3>Округление до десятков и сотен</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d08&amp;p=13">Три задачи по теме →</a><a class="go" href="/trainers/rounding-stepwise.html">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article></div></section>
+<section id="practical"><h2>Практические сюжеты</h2><div class="routes"><article data-lesson="09"><p class="pages">Стр. 17 · QR: 17</p><h3>Дороги по клеткам · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=09&amp;p=17">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/09/">Исходная версия из книги · 09</a></article>
+<article data-lesson="10"><p class="pages">Стр. 19 · QR: 19</p><h3>Дороги без клеток · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=10&amp;p=19">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/10/">Исходная версия из книги · 10</a></article>
+<article data-lesson="13"><p class="pages">Стр. 20 · QR: 20</p><h3>Шины · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=13&amp;p=20">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-tires.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/13/">Исходная версия из книги · 13</a></article>
+<article data-lesson="11"><p class="pages">Стр. 22 · QR: 22</p><h3>Печь для бани · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=11&amp;p=22">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-stoves.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/11/">Исходная версия из книги · 11</a></article>
+<article data-lesson="06"><p class="pages">Стр. 23 · QR: 23</p><h3>Участки · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=06&amp;p=23">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-land-plots.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/06/">Исходная версия из книги · 06</a></article>
+<article data-lesson="04"><p class="pages">Стр. 25 · QR: 25</p><h3>Квартиры · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=04&amp;p=25">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-apartments.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/04/">Исходная версия из книги · 04</a></article>
+<article data-lesson="12"><p class="pages">Стр. 26 · QR: 26</p><h3>Тарифы · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=12&amp;p=26">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-tariffs.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/12/">Исходная версия из книги · 12</a></article>
+<article data-lesson="08"><p class="pages">Стр. 28 · QR: 28</p><h3>Листы бумаги · №1–5</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=08&amp;p=28">Три задачи по теме →</a><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/08/">Исходная версия из книги · 08</a></article></div></section>
+<section id="first"><h2>Первая часть</h2><div class="routes"><article data-lesson="67"><p class="pages">Стр. 30 · QR: 30</p><h3>Дроби и вычисления · №6</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=67&amp;p=30">Три задачи по теме →</a><a class="go" href="/trainers/oge-task6-fractions.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/67/">Исходная версия из книги · 67</a></article>
+<article data-lesson="40"><p class="pages">Стр. 11, 13, 31 · QR: 31</p><h3>Корни и числа на прямой · №7</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=40&amp;p=31">Стр. 31 · Корни на прямой →</a><a class="go" href="/trainers/oge-basics/negative-number-line.html">Стр. 11, 13 · Отрицательные числа</a><a class="old" href="/b/oge26-2/40/">Исходная версия из книги · 40</a></article>
+<article data-lesson="69"><p class="pages">Стр. 33 · QR: 33</p><h3>Степени и корни · №8</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=69&amp;p=33">Три задачи по теме →</a><a class="go" href="/trainers/oge-task8-powers-roots.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/69/">Исходная версия из книги · 69</a></article>
+<article data-lesson="d07"><p class="pages">Стр. 34 · QR: 34</p><h3>Уравнения · №9</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d07&amp;p=34">Три задачи по теме →</a><a class="go" href="/trainers/oge-task9-equations.html">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article>
+<article data-lesson="53"><p class="pages">Стр. 36 · QR: 36</p><h3>Вероятность · №10</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=53&amp;p=36">Три задачи по теме →</a><a class="go" href="/trainers/oge-task10-probability.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/53/">Исходная версия из книги · 53</a></article>
+<article data-lesson="d06"><p class="pages">Стр. 38 · QR: 38</p><h3>Графики функций · №11</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d06&amp;p=38">Три задачи по теме →</a><a class="go" href="/trainers/oge-task11-graphs-trainer.html">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article>
+<article data-lesson="55"><p class="pages">Стр. 39 · QR: 39</p><h3>Расчёты по формулам · №12</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=55&amp;p=39">Три задачи по теме →</a><a class="go" href="/trainers/oge-task12-formulas-trainer.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/55/">Исходная версия из книги · 55</a></article>
+<article data-lesson="56"><p class="pages">Стр. 44 · QR: 44</p><h3>Неравенства · №13</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=56&amp;p=44">Три задачи по теме →</a><a class="go" href="/trainers/oge13-inequalities-series.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/56/">Исходная версия из книги · 56</a></article>
+<article data-lesson="57"><p class="pages">Стр. 48 · QR: 48</p><h3>Прогрессии · №14</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=57&amp;p=48">Три задачи по теме →</a><a class="go" href="/trainers/oge-task14-progressions.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/57/">Исходная версия из книги · 57</a></article>
+<article data-lesson="02"><p class="pages">Стр. 49 · QR: 49</p><h3>Внешний угол треугольника · №15</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=02&amp;p=49">Три задачи по теме →</a><a class="go" href="/oge/geometry/task-15-external-angle.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/02/">Исходная версия из книги · 02</a></article>
+<article data-lesson="d02"><p class="pages">Стр. 51 · QR: 51</p><h3>Вписанный угол · №16</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d02&amp;p=51">Три задачи по теме →</a><a class="go" href="/geometry-course/atlas/inscribed.html">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article>
+<article data-lesson="59"><p class="pages">Стр. 52 · QR: 52</p><h3>Четырёхугольники · №17</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=59&amp;p=52">Три задачи по теме →</a><a class="go" href="/trainers/oge-task17-quadrilaterals.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/59/">Исходная версия из книги · 59</a></article>
+<article data-lesson="60"><p class="pages">Стр. 54 · QR: 54</p><h3>Фигуры на клетчатой бумаге · №18</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=60&amp;p=54">Три задачи по теме →</a><a class="go" href="/trainers/oge-task18-grid.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/60/">Исходная версия из книги · 60</a></article>
+<article data-lesson="71"><p class="pages">Стр. 55 · QR: 55</p><h3>Геометрические утверждения · №19</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=71&amp;p=55">Три задачи по теме →</a><a class="go" href="/trainers/task19-trainer.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/71/">Исходная версия из книги · 71</a></article></div></section>
+<section id="second"><h2>Вторая часть</h2><div class="routes"><article data-lesson="61"><p class="pages">Стр. 57 · QR: 57</p><h3>Уравнения · №20</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=61&amp;p=57">Три задачи по теме →</a><a class="go" href="/trainers/oge-task20-equations.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/61/">Исходная версия из книги · 61</a></article>
+<article data-lesson="62"><p class="pages">Стр. 59 · QR: 59</p><h3>Текстовые задачи · №21</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=62&amp;p=59">Три задачи по теме →</a><a class="go" href="/trainers/oge-task21-word-problems.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/62/">Исходная версия из книги · 62</a></article>
+<article data-lesson="63"><p class="pages">Стр. 60 · QR: 60</p><h3>Графики функций · №22</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=63&amp;p=60">Три задачи по теме →</a><a class="go" href="/trainers/oge-task22-functions-graphs.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/63/">Исходная версия из книги · 63</a></article>
+<article data-lesson="64"><p class="pages">Стр. 62 · QR: 62</p><h3>Геометрические вычисления · №23</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=64&amp;p=62">Три задачи по теме →</a><a class="go" href="/trainers/oge-task23-geometry-calculations.html">Открыть тренажёр</a><a class="old" href="/b/oge26-2/64/">Исходная версия из книги · 64</a></article>
+<article data-lesson="d03"><p class="pages">Стр. 63 · QR: 63</p><h3>Доказательство первого признака равенства треугольников · №24</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d03&amp;p=63">Три задачи по теме →</a><a class="go" href="/geometry-course/trainers/ch2-p1-t3-proof-sas.html">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article>
+<article data-lesson="d01"><p class="pages">Стр. 65 · QR: 65</p><h3>Касательная и радиус · №25</h3><a class="short" href="/books/oge-practice/?edition=75&amp;t=d01&amp;p=65">Три задачи по теме →</a><a class="go" href="/geometry-course/atlas/chords-tangent.html">Открыть тренажёр</a><span class="note">Прямая ссылка из книги</span></article></div></section><section class="more"><h2>Если хочется идти дальше</h2><p><a href="/oge/skills/">Пошаговая карта навыков ОГЭ</a> · <a href="/trainers/oge-written-practice.html">Письменная мастерская №24–25</a> · <a href="/exam-lab/?exam=oge">Школа сложных задач</a></p><p>Если трудно разобраться самостоятельно, <a href="/lessons/">можно обратиться к автору книги</a>. Тренажёры доступны и без записи на занятия.</p></section><section class="more" aria-labelledby="parents-title"><h2 id="parents-title">Родителям</h2><p>Не обязательно проходить весь курс сразу. Начните с темы, на которой ребёнок застрял. Пусть сначала попробует решить сам, затем воспользуется подсказкой и решит похожую задачу.</p><p><a href="/lessons/">Познакомиться с автором и форматом занятий →</a></p></section>
+</div><nav class="jump" aria-label="Разделы"><a href="#start">Старт</a><a href="#basics">Основы</a><a href="#practical">Практические сюжеты</a><a href="#first">Первая часть</a><a href="#second">Вторая часть</a></nav>
+<p><a href="/books/oge-reader-guide.pdf">Как заниматься по курсу · PDF, 1 страница</a></p>
 <h2>Попробуй то, что умеет MathExam</h2><div class="showcase"><a href="/oge/#oge-models"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 35H40M12 39V9M12 27Q25 45 39 10M12 22L35 22"/></svg><strong>Математика оживает</strong><span>Колесо, квартира, графики и геометрия</span></a>
 <a href="/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 6H35V42H11ZM17 16L20 19L26 13M17 28L20 31L26 25M29 17H31M29 29H31"/></svg><strong>С чего начать?</strong><span>10 задач: найди свой следующий шаг</span></a>
 <a href="/foundations/"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12H40V20H8ZM8 29H40V37H8ZM24 12V20M16 29V37M24 29V37M32 29V37"/></svg><strong>Почини один пробел</strong><span>Дроби, деление, проценты</span></a>
@@ -59,83 +202,6 @@ body{background:#f4f7f4;color:#18372a}
     <a href="/book/oge/2026-10-31/v2/trainers/oge-course/">Архив</a>
   </details>
 </section>
-<section class="finder" id="find-topic" aria-labelledby="finder-title"><h2 id="finder-title">Открой упражнение из своей главы</h2><p>Редакция от 18 ноября 2026 года. Все темы и адреса из 75-страничной книги сохранены.</p><div id="book-filter" hidden><label for="book-query">Номер страницы, номер задания или тема</label><div class="filter-line"><input id="book-query" type="search" autocomplete="off" placeholder="Например: 12, №11, дроби"><button type="button" id="book-clear">Сбросить</button></div><p id="book-results" role="status" aria-live="polite"></p></div><p>Основная кнопка открывает актуальную практику. Если нужно точно повторить книжный вариант, рядом есть исходная версия.</p></section><p id="book-empty" class="empty" hidden>Ничего не нашлось. Попробуй другое слово или номер страницы.</p>
-<nav class="jump" aria-label="Разделы"><a href="#start">Старт</a><a href="#basics">Основы</a><a href="#practical">Практические сюжеты</a><a href="#first">Первая часть</a><a href="#second">Вторая часть</a></nav><section id="start"><h2>Старт</h2><div class="routes"><article><p class="pages">Стр. 2, 4</p><h3>Сайт MathExam</h3><a class="go" href="/oge/">Начать тренироваться →</a><a class="old" href="/b/oge26-2/01/">Исходная версия из книги · 01</a></article>
-<article><p class="pages">Стр. 5, 75 · QR: 75</p><h3>Карта всех заданий ОГЭ</h3><a class="go" href="/trainers/oge-course/">Начать тренироваться →</a><a class="old" href="/b/oge26-2/52/">Исходная версия из книги · 52</a></article>
-<article><p class="pages">Стр. 5</p><h3>Резервный вход: все задания ОГЭ</h3><a class="go" href="/oge/">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 6</p><h3>Демоверсии, спецификации и кодификаторы ФИПИ</h3><a class="go" href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory">Открыть ФИПИ</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 13, 14 · QR: 14</p><h3>Входная диагностика · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/05/">Исходная версия из книги · 05</a></article>
-<article><p class="pages">Стр. 14 · QR: 14</p><h3>Карта сюжетов №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-map.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/07/">Исходная версия из книги · 07</a></article></div></section>
-<section id="basics"><h2>Основы</h2><div class="routes"><article><p class="pages">Стр. 9 · QR: 9</p><h3>Карта математического ликбеза</h3><a class="go" href="/trainers/oge-basics/">Начать тренироваться →</a><a class="old" href="/b/oge26-2/14/">Исходная версия из книги · 14</a></article>
-<article><p class="pages">Стр. 9, 13</p><h3>Порядок действий</h3><a class="go" href="/trainers/oge-basics/order-of-operations.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/41/">Исходная версия из книги · 41</a></article>
-<article><p class="pages">Стр. 9</p><h3>Сложение и вычитание десятичных дробей</h3><a class="go" href="/trainers/oge-basics/decimal-add-subtract.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/15/">Исходная версия из книги · 15</a></article>
-<article><p class="pages">Стр. 10</p><h3>Двузначный делитель</h3><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-two-digit.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/30/">Исходная версия из книги · 30</a></article>
-<article><p class="pages">Стр. 10</p><h3>Деление с остатком</h3><a class="go" href="/trainers/oge-basics/multiplication-division/division-with-remainder.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/25/">Исходная версия из книги · 25</a></article>
-<article><p class="pages">Стр. 10</p><h3>Деление уголком от простого к десятичным дробям</h3><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/26/">Исходная версия из книги · 26</a></article>
-<article><p class="pages">Стр. 10</p><h3>Десятичная дробь ÷ натуральное</h3><a class="go" href="/trainers/oge-basics/multiplication-division/decimal-division-natural.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/22/">Исходная версия из книги · 22</a></article>
-<article><p class="pages">Стр. 10</p><h3>Дописывание нулей</h3><a class="go" href="/trainers/oge-basics/multiplication-division/division-append-zeros.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/24/">Исходная версия из книги · 24</a></article>
-<article><p class="pages">Стр. 10</p><h3>Итоговая проверка деления</h3><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/27/">Исходная версия из книги · 27</a></article>
-<article><p class="pages">Стр. 10, 13 · QR: 10</p><h3>Карта умножения и деления</h3><a class="go" href="/trainers/oge-basics/multiplication-division/">Начать тренироваться →</a><a class="old" href="/b/oge26-2/19/">Исходная версия из книги · 19</a></article>
-<article><p class="pages">Стр. 10</p><h3>Лестница умножения</h3><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-ladder.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/33/">Исходная версия из книги · 33</a></article>
-<article><p class="pages">Стр. 10</p><h3>Ноль в частном</h3><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/32/">Исходная версия из книги · 32</a></article>
-<article><p class="pages">Стр. 10</p><h3>Однозначный делитель</h3><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-one-digit.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/28/">Исходная версия из книги · 28</a></article>
-<article><p class="pages">Стр. 10</p><h3>Подбор цифры частного</h3><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/29/">Исходная версия из книги · 29</a></article>
-<article><p class="pages">Стр. 10</p><h3>Приёмы умножения</h3><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-tricks.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/37/">Исходная версия из книги · 37</a></article>
-<article><p class="pages">Стр. 10</p><h3>Сдвиг запятой при делении</h3><a class="go" href="/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/23/">Исходная версия из книги · 23</a></article>
-<article><p class="pages">Стр. 10</p><h3>Смешанная таблица умножения</h3><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-mixed.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/35/">Исходная версия из книги · 35</a></article>
-<article><p class="pages">Стр. 10</p><h3>Смысл умножения</h3><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-meaning.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/34/">Исходная версия из книги · 34</a></article>
-<article><p class="pages">Стр. 10</p><h3>Таблица Пифагора</h3><a class="go" href="/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/36/">Исходная версия из книги · 36</a></article>
-<article><p class="pages">Стр. 10</p><h3>Табличное деление</h3><a class="go" href="/trainers/oge-basics/multiplication-division/tabular-division.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/38/">Исходная версия из книги · 38</a></article>
-<article><p class="pages">Стр. 10</p><h3>Уголок с остатком</h3><a class="go" href="/trainers/oge-basics/multiplication-division/long-division-with-remainder.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/31/">Исходная версия из книги · 31</a></article>
-<article><p class="pages">Стр. 10</p><h3>Умножение и деление: одна семья действий</h3><a class="go" href="/trainers/oge-basics/multiplication-division.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/18/">Исходная версия из книги · 18</a></article>
-<article><p class="pages">Стр. 10</p><h3>Умножение на двузначное число</h3><a class="go" href="/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/21/">Исходная версия из книги · 21</a></article>
-<article><p class="pages">Стр. 10</p><h3>Умножение на однозначное число</h3><a class="go" href="/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/20/">Исходная версия из книги · 20</a></article>
-<article><p class="pages">Стр. 11</p><h3>Единицы длины и времени</h3><a class="go" href="/trainers/oge-basics/units-length-time.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/51/">Исходная версия из книги · 51</a></article>
-<article><p class="pages">Стр. 11</p><h3>Квадратные единицы</h3><a class="go" href="/trainers/oge-basics/units-area.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/50/">Исходная версия из книги · 50</a></article>
-<article><p class="pages">Стр. 11</p><h3>Общий знаменатель и действия с дробями</h3><a class="go" href="/trainers/oge-basics/fraction-common-denominator.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/16/">Исходная версия из книги · 16</a></article>
-<article><p class="pages">Стр. 11, 13</p><h3>Округление и целые упаковки</h3><a class="go" href="/trainers/oge-basics/rounding.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/49/">Исходная версия из книги · 49</a></article>
-<article><p class="pages">Стр. 11</p><h3>Округлять до десятков</h3><a class="go" href="/trainers/rounding-stepwise.html?place=1">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 11</p><h3>Округлять до сотен</h3><a class="go" href="/trainers/rounding-stepwise.html?place=2">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 11, 13</p><h3>Прикидка и точная проверка цифры частного</h3><a class="go" href="/trainers/oge-basics/multiplication-division/quotient-estimate.html">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 11</p><h3>Сложение и вычитание отрицательных чисел</h3><a class="go" href="/trainers/oge-basics/negative-add-subtract.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/39/">Исходная версия из книги · 39</a></article>
-<article><p class="pages">Стр. 11, 13</p><h3>Смысл дроби, равные дроби и сокращение</h3><a class="go" href="/trainers/oge-basics/fraction-meaning.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/17/">Исходная версия из книги · 17</a></article>
-<article><p class="pages">Стр. 11, 13, 31 · QR: 31</p><h3>Числовая прямая, сравнение и модуль · №7</h3><a class="go" href="/trainers/oge-basics/negative-number-line.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/40/">Исходная версия из книги · 40</a></article>
-<article><p class="pages">Стр. 12</p><h3>Итоговая проверка процентов</h3><a class="go" href="/trainers/oge-basics/percentages/percent-final-checkpoint.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/45/">Исходная версия из книги · 45</a></article>
-<article><p class="pages">Стр. 12 · QR: 12</p><h3>Карта процентов и пропорций</h3><a class="go" href="/trainers/oge-basics/percentages/">Начать тренироваться →</a><a class="old" href="/b/oge26-2/42/">Исходная версия из книги · 42</a></article>
-<article><p class="pages">Стр. 12</p><h3>Пропорция</h3><a class="go" href="/trainers/oge-basics/percentages/proportion.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/48/">Исходная версия из книги · 48</a></article>
-<article><p class="pages">Стр. 12</p><h3>Процент от числа, число по проценту, сколько процентов</h3><a class="go" href="/trainers/oge-basics/percentages/percent-of-number-and-whole.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/47/">Исходная версия из книги · 47</a></article>
-<article><p class="pages">Стр. 12</p><h3>Смешанная практика процентов</h3><a class="go" href="/trainers/oge-1-5-trainers/percent-table-trainer.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/03/">Исходная версия из книги · 03</a></article>
-<article><p class="pages">Стр. 12</p><h3>Смысл процентов</h3><a class="go" href="/trainers/oge-basics/percentages/percent-meaning.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/46/">Исходная версия из книги · 46</a></article>
-<article><p class="pages">Стр. 12</p><h3>Увеличение и уменьшение в процентах</h3><a class="go" href="/trainers/oge-basics/percentages/percent-change.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/43/">Исходная версия из книги · 43</a></article>
-<article><p class="pages">Стр. 12, 13</p><h3>Что спрашивают в задаче на проценты</h3><a class="go" href="/trainers/oge-basics/percentages/percent-choose-question.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/44/">Исходная версия из книги · 44</a></article>
-<article><p class="pages">Стр. 13</p><h3>Округление до десятков и сотен</h3><a class="go" href="/trainers/rounding-stepwise.html">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article></div></section>
-<section id="practical"><h2>Практические сюжеты</h2><div class="routes"><article><p class="pages">Стр. 17 · QR: 17</p><h3>Дороги по клеткам · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/09/">Исходная версия из книги · 09</a></article>
-<article><p class="pages">Стр. 19 · QR: 19</p><h3>Дороги без клеток · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/10/">Исходная версия из книги · 10</a></article>
-<article><p class="pages">Стр. 20 · QR: 20</p><h3>Шины · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-tires.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/13/">Исходная версия из книги · 13</a></article>
-<article><p class="pages">Стр. 22 · QR: 22</p><h3>Печь для бани · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-stoves.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/11/">Исходная версия из книги · 11</a></article>
-<article><p class="pages">Стр. 23 · QR: 23</p><h3>Участки · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-land-plots.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/06/">Исходная версия из книги · 06</a></article>
-<article><p class="pages">Стр. 25 · QR: 25</p><h3>Квартиры · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-apartments.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/04/">Исходная версия из книги · 04</a></article>
-<article><p class="pages">Стр. 26 · QR: 26</p><h3>Тарифы · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-tariffs.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/12/">Исходная версия из книги · 12</a></article>
-<article><p class="pages">Стр. 28 · QR: 28</p><h3>Листы бумаги · №1–5</h3><a class="go" href="/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/08/">Исходная версия из книги · 08</a></article></div></section>
-<section id="first"><h2>Первая часть</h2><div class="routes"><article><p class="pages">Стр. 30 · QR: 30</p><h3>Дроби и вычисления · №6</h3><a class="go" href="/trainers/oge-task6-fractions.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/67/">Исходная версия из книги · 67</a></article>
-<article><p class="pages">Стр. 33 · QR: 33</p><h3>Степени и корни · №8</h3><a class="go" href="/trainers/oge-task8-powers-roots.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/69/">Исходная версия из книги · 69</a></article>
-<article><p class="pages">Стр. 34 · QR: 34</p><h3>Уравнения · №9</h3><a class="go" href="/trainers/oge-task9-equations.html">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 36 · QR: 36</p><h3>Вероятность · №10</h3><a class="go" href="/trainers/oge-task10-probability.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/53/">Исходная версия из книги · 53</a></article>
-<article><p class="pages">Стр. 38 · QR: 38</p><h3>Графики функций · №11</h3><a class="go" href="/trainers/oge-task11-graphs-trainer.html">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 39 · QR: 39</p><h3>Расчёты по формулам · №12</h3><a class="go" href="/trainers/oge-task12-formulas-trainer.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/55/">Исходная версия из книги · 55</a></article>
-<article><p class="pages">Стр. 44 · QR: 44</p><h3>Неравенства · №13</h3><a class="go" href="/trainers/oge13-inequalities-series.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/56/">Исходная версия из книги · 56</a></article>
-<article><p class="pages">Стр. 48 · QR: 48</p><h3>Прогрессии · №14</h3><a class="go" href="/trainers/oge-task14-progressions.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/57/">Исходная версия из книги · 57</a></article>
-<article><p class="pages">Стр. 49 · QR: 49</p><h3>Внешний угол треугольника · №15</h3><a class="go" href="/oge/geometry/task-15-external-angle.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/02/">Исходная версия из книги · 02</a></article>
-<article><p class="pages">Стр. 51 · QR: 51</p><h3>Вписанный угол · №16</h3><a class="go" href="/geometry-course/atlas/inscribed.html">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 52 · QR: 52</p><h3>Четырёхугольники · №17</h3><a class="go" href="/trainers/oge-task17-quadrilaterals.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/59/">Исходная версия из книги · 59</a></article>
-<article><p class="pages">Стр. 54 · QR: 54</p><h3>Фигуры на клетчатой бумаге · №18</h3><a class="go" href="/trainers/oge-task18-grid.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/60/">Исходная версия из книги · 60</a></article>
-<article><p class="pages">Стр. 55 · QR: 55</p><h3>Геометрические утверждения · №19</h3><a class="go" href="/trainers/task19-trainer.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/71/">Исходная версия из книги · 71</a></article></div></section>
-<section id="second"><h2>Вторая часть</h2><div class="routes"><article><p class="pages">Стр. 57 · QR: 57</p><h3>Уравнения · №20</h3><a class="go" href="/trainers/oge-task20-equations.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/61/">Исходная версия из книги · 61</a></article>
-<article><p class="pages">Стр. 59 · QR: 59</p><h3>Текстовые задачи · №21</h3><a class="go" href="/trainers/oge-task21-word-problems.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/62/">Исходная версия из книги · 62</a></article>
-<article><p class="pages">Стр. 60 · QR: 60</p><h3>Графики функций · №22</h3><a class="go" href="/trainers/oge-task22-functions-graphs.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/63/">Исходная версия из книги · 63</a></article>
-<article><p class="pages">Стр. 62 · QR: 62</p><h3>Геометрические вычисления · №23</h3><a class="go" href="/trainers/oge-task23-geometry-calculations.html">Начать тренироваться →</a><a class="old" href="/b/oge26-2/64/">Исходная версия из книги · 64</a></article>
-<article><p class="pages">Стр. 63 · QR: 63</p><h3>Доказательство первого признака равенства треугольников · №24</h3><a class="go" href="/geometry-course/trainers/ch2-p1-t3-proof-sas.html">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article>
-<article><p class="pages">Стр. 65 · QR: 65</p><h3>Касательная и радиус · №25</h3><a class="go" href="/geometry-course/atlas/chords-tangent.html">Начать тренироваться →</a><span class="note">Прямая ссылка из книги</span></article></div></section><section class="more"><h2>Если хочется идти дальше</h2><p><a href="/oge/skills/">Пошаговая карта навыков ОГЭ</a> · <a href="/trainers/oge-written-practice.html">Письменная мастерская №24–25</a> · <a href="/exam-lab/?exam=oge">Школа сложных задач</a></p><p>Если трудно разобраться самостоятельно, <a href="/lessons/">можно обратиться к автору книги</a>. Тренажёры доступны и без записи на занятия.</p></section><section class="more" aria-labelledby="parents-title"><h2 id="parents-title">Родителям</h2><p>Не обязательно проходить весь курс сразу. Начните с темы, на которой ребёнок застрял. Пусть сначала попробует решить сам, затем воспользуется подсказкой и решит похожую задачу.</p><p><a href="/lessons/">Познакомиться с автором и форматом занятий →</a></p></section>
 <script>
 (function(){
   'use strict';
@@ -143,19 +209,157 @@ body{background:#f4f7f4;color:#18372a}
   var sections=Array.from(document.querySelectorAll('section:has(> .routes)'));
   if(!sections.length)return;
   var cards=Array.from(document.querySelectorAll('.routes article'));
-  function normalize(s){return s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();}
-  function filter(){
-    var q=normalize(input.value),page=q.match(/^(?:стр\.?\s*)?(\d{1,2})$/),task=q.match(/^№\s*(\d{1,2})$/),visible=0;
-    cards.forEach(function(card){
-      var heading=normalize(card.querySelector('h3').textContent),pages=card.querySelector('.pages').textContent.split('·')[0].match(/\d+/g)||[];
-      var match=!q||(page?pages.includes(String(Number(page[1]))):task?new RegExp('№\\s*'+Number(task[1])+'(?!\\d)').test(heading):heading.includes(q));
-      card.hidden=!match;if(match)visible++;
+  var edition=document.getElementById('book-edition'),key=document.getElementById('book-edition-key');
+  var labels79=new Map(Array.from(key.querySelectorAll('[data-printed]'),function(label){
+    return [label.dataset.printed,label.textContent];
+  }));
+  var alternateLabels=[];
+  cards.forEach(function(card){
+    var printed=card.querySelector('a[href^="/b/oge26-2/"]') || card.querySelector('a.go');
+    var label79=labels79.get(printed.getAttribute('href'));
+    if(!label79)return;
+    var label=card.querySelector('.pages');
+    alternateLabels.push({element:label,book75:label.textContent,book79:label79});
+  });
+  function updateEdition(){
+    alternateLabels.forEach(function(row){
+      row.element.textContent=edition.value==='79'?row.book79:row.book75;
     });
+    filter();
+  }
+  function normalize(s){return s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();}
+  function topicMatch(heading,q){
+    var noun=/^дроб(?:ь|и|ей|ям|ью|ями|ях)$/u;
+    var percent=/^процент(?:ы|а|ов|у|ам|ом|ами|е|ах)?$/u;
+    if(noun.test(q))return /(?:^|[^а-я])дроб(?:ь|и|ей|ям|ью|ями|ях)(?=$|[^а-я])/u.test(heading);
+    if(percent.test(q))return /(?:^|[^а-я])процент(?:ы|а|ов|у|ам|ом|ами|е|ах)?(?=$|[^а-я])/u.test(heading);
+    return heading.includes(q);
+  }
+  var params=new URLSearchParams(location.search);
+  var mode='page';
+  // Keep just the latest selected word in this tab. Neither the address nor
+  // the exercise record contains the text. A shared link falls back to p.
+  var searchKey='mathexam.oge.book.find',saved=null;
+  function restoreSearch(){
+    var id=params.get('fromFind')||history.state?.bookFind;
+    if(!/^[a-f0-9]{16}$/.test(id))return false;
+    try{
+      var row=JSON.parse(sessionStorage.getItem(searchKey));
+      if(row?.id!==id||row.edition!==edition.value||typeof row.word!=='string')return false;
+      saved=row;input.value=row.word;selectMode(row.mode==='task'?'task':'page');
+      return true;
+    }catch(_){return false;}
+  }
+  document.getElementById('topics').addEventListener('click',function(e){
+    var link=e.target.closest('a.short'),word=input.value.trim();
+    if(!link||!word||/^(?:стр\.?|№)?\s*\d{1,2}$/i.test(word)||location.protocol==='file:')return;
+    try{
+      var id=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('');
+      saved={id,word,mode,edition:edition.value};
+      sessionStorage.setItem(searchKey,JSON.stringify(saved));
+      history.replaceState({bookFind:id},'',location.href);
+      var url=new URL(link.href);
+      url.searchParams.set('fromFind',id);
+      link.href=url.href;
+    }catch(_){ /* The normal page link still works without storage. */ }
+  });
+  var byPage=document.getElementById('by-page'),byTask=document.getElementById('by-task');
+  function selectMode(next){
+    mode=next;
+    byPage.setAttribute('aria-pressed',String(mode==='page'));
+    byTask.setAttribute('aria-pressed',String(mode==='task'));
+    input.placeholder=mode==='task'?'7 или графики':'31 или корни';
+  }
+  function setNumber(next){
+    var parts=input.value.trim().match(/^(?:№|стр\.?)?\s*(\d{1,2})$/i);
+    if(parts)input.value=parts[1];
+    selectMode(next);filter();input.focus();input.select();
+  }
+  byPage.onclick=function(){setNumber('page');};
+  byTask.onclick=function(){setNumber('task');};
+  function filter(){
+    var q=normalize(input.value), visible=0;
+    if(/^№/.test(q))selectMode('task');
+    if(/^стр/.test(q))selectMode('page');
+    var num=q.match(/^(?:стр\.?\s*|№\s*)?(\d{1,2})$/);
+    var page=mode==='page'&&num?Number(num[1]):null;
+    var task=mode==='task'&&num?Number(num[1]):null;
+    var home='/books/oge-practice/?edition='+edition.value;
+    document.getElementById('practice-home').href=home;
+    document.body.classList.toggle('filtering',!!q);
+    cards.forEach(function(card){
+      var heading=normalize(card.querySelector('h3').textContent);
+      var pages=card.querySelector('.pages').textContent.split('·')[0].match(/\d+/g).map(Number);
+      var k=card.dataset.lesson;
+      var aliases=k==='40'?' корень квадратные корни √56 модуль сравнение отрицательные числа':'';
+      var match=!q||(page!==null?pages.includes(page):task!==null?
+        Array.from(heading.matchAll(/№\s*(\d{1,2})(?:\s*[–—-]\s*(\d{1,2}))?(?!\d)/g))
+          .some(([,lo,hi])=>task>=Number(lo)&&task<=Number(hi??lo)):topicMatch(heading+aliases,q));
+      card.hidden=!match;
+      if(!match)return;
+      visible++;
+      if(!k)return;
+      var start=card.querySelector('.short');
+      var p=page||pages[0];
+      if(k==='40'){
+        if(!page)p=/отрицатель|модул|сравн/.test(q)?11:31;
+        start.textContent=p===31?'Стр. 31 · Корни на прямой →':'Стр. '+p+' · Расстояние на прямой →';
+        card.querySelector('h3').textContent=p===31?'Корни и числа на прямой · №7':'Числа на прямой и модуль · №7';
+      }
+      start.href=home+(task?'&fromTask='+task:'')+'&t='+k+'&p='+p;
+    });
+    var emptyLink=document.getElementById('neighbour');
+    empty.firstChild.textContent=page&&page<=Number(edition.value)?'Здесь нет отдельной ссылки. ':
+      task!==null?'В ОГЭ задания с 1 по 25. ':'Проверь страницу или название темы. ';
+    emptyLink.href=home+(page&&page<=Number(edition.value)?'&open=1&p='+page:'');
+    emptyLink.textContent=page&&page<=Number(edition.value)?'Практика к стр. '+page:'Все упражнения';
+    // Consume one-shot launch parameters before another search or a reload.
+    var loc=new URL(location.href);
+    loc.searchParams.delete('open');loc.searchParams.delete('fromFind');
+    loc.searchParams.delete('p');loc.searchParams.delete('task');
+    loc.searchParams.set('edition',edition.value);
+    if(page&&page<=Number(edition.value))loc.searchParams.set('p',page);
+    if(task&&task<=25)loc.searchParams.set('task',task);
+    if(saved&&(saved.word!==input.value.trim()||saved.mode!==mode||saved.edition!==edition.value))saved=null;
+    var findId=saved?.id;
+    if((loc.href!==location.href||history.state?.bookFind!==findId)&&location.protocol!=='file:'){
+      try{history.replaceState(findId?{bookFind:findId}:null,'',loc);}catch(_){}
+    }
     sections.forEach(function(section){section.hidden=!Array.from(section.querySelectorAll('.routes article')).some(function(card){return !card.hidden;});});
     status.textContent='Найдено: '+visible+' из '+cards.length;empty.hidden=visible!==0;
   }
+  // Selecting a section means browsing all its topics, not the filtered subset.
+  document.querySelectorAll('.jump a[href^="#"]').forEach(function(link){
+    link.addEventListener('click',function(){
+      if(input.value){input.value='';filter();}
+    });
+  });
   input.addEventListener('input',filter);
-  document.getElementById('book-clear').addEventListener('click',function(){input.value='';filter();input.focus();});
-  controls.hidden=false;filter();
+  input.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'||e.isComposing)return;
+    var found=cards.filter(function(c){return !c.hidden;});
+    if(found.length===1){
+      e.preventDefault();
+      (found[0].querySelector('.short')||found[0].querySelector('a.go')).click();
+    }
+  });
+  document.getElementById('book-clear').onclick=function(){input.value='';selectMode('page');filter();input.focus();};
+  if(params.get('edition')==='79')edition.value='79';
+  var p=params.get('p'),task=params.get('task');
+  if(!restoreSearch()){
+    if(/^[1-9]\d?$/.test(p)&&Number(p)<=Number(edition.value))input.value=p;
+    else if(/^[1-9]\d?$/.test(task)&&Number(task)<=25){selectMode('task');input.value=task;}
+  }
+  edition.addEventListener('change',updateEdition);
+  var picker=document.getElementById('book-edition-picker');
+  controls.prepend(picker);
+  picker.hidden=false;key.hidden=true;
+  controls.hidden=false;updateEdition();
+  if(params.get('open')==='1'&&!saved&&input.value){
+    var found=cards.filter(function(c){return !c.hidden;});
+    var practice=found.length===1&&found[0].querySelector('a.short');
+    // Never automatically follow an external link (e.g. ФИПИ on page 6).
+    if(practice)location.replace(practice.href);
+  }
 })();
 </script></main></body></html>

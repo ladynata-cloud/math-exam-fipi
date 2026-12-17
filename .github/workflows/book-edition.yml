@@ -7,6 +7,7 @@ on:
       - 'scripts/build-oge-book-edition.py'
       - 'scripts/oge-book-edition/**'
       - 'tools/book-edition/**'
+      - 'docs/book-archive/oge26-2-originals/**'
       - 'tools/task6-scope*'
       - 'tools/division-lab.test.cjs'
       - 'tools/oge-book-*'
@@ -58,11 +59,10 @@ jobs:
         env:
           BOOK_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
-          if git cat-file -e "$BOOK_BASE:tools/book-edition/verify.py" 2>/dev/null; then
-            git show "$BOOK_BASE:tools/book-edition/verify.py" > "$RUNNER_TEMP/book-base-verifier.py"
-            python3 "$RUNNER_TEMP/book-base-verifier.py" --root "$GITHUB_WORKSPACE" --base "$BOOK_BASE"
-          fi
-          python3 tools/book-edition/verify.py --base "$BOOK_BASE"
+          # Keep real base append-only checks. Run the unchanged base, anchor
+          # and candidate verifiers against the two original editions.
+          python3 tools/book-edition/division_errata.py --base "$BOOK_BASE"
+          python3 tools/book-edition/test_division_errata.py
           python3 tools/book-edition/test_package.py
           python3 tools/book-edition/test_generator.py
           python3 tools/book-edition/test_deployed.py

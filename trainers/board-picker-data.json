@@ -7922,6 +7922,11 @@
       "href": "/trainers/stereo-literacy-atanasyan.html"
     },
     {
+      "title": "Атанасян · 10 класс · зачёт по теории, пункты 2–10",
+      "group": "Стереометрия / сечения",
+      "href": "/trainers/atanasyan-theory-2-10.html"
+    },
+    {
       "title": "Сечения по Атанасяну · треугольное сечение",
       "group": "Стереометрия / сечения",
       "href": "/trainers/stereo-literacy-atanasyan.html#theory-014-example-3a"
@@ -7942,7 +7947,7 @@
       "href": "/trainers/school-workshop-check/index.html"
     },
     {
-      "title": "Муравин · алгебра 7 · первое полугодие",
+      "title": "Муравин · алгебра 7 · 32 темы",
       "group": "Школьная мастерская",
       "href": "/trainers/muravin7/index.html"
     },
@@ -7990,6 +7995,31 @@
       "title": "Квадратные корни с нуля · подробный урок · 8 класс",
       "group": "Школа · алгебра · 8 класс",
       "href": "/trainers/grade8-square-roots.html"
+    },
+    {
+      "title": "Экзамен по математике · колледж · 480 задач и 3 варианта",
+      "group": "Колледж / математика",
+      "href": "/trainers/college-exam/index.html"
+    },
+    {
+      "title": "Векторы в пространстве · колледж",
+      "group": "Колледж / математика",
+      "href": "/trainers/college-vectors/index.html"
+    },
+    {
+      "title": "ЕГЭ профиль №14 · Стереометрия, векторы в пространстве и метод координат",
+      "group": "Геометрия / ЕГЭ",
+      "href": "/trainers/ege-profile-space-methods.html"
+    },
+    {
+      "title": "Дроби и проценты · Фруктовый сад · вариант А",
+      "group": "Школа · математика · 5 класс",
+      "href": "/trainers/lesson-practice/fractions-orchard.html?set=a"
+    },
+    {
+      "title": "Дроби и проценты · Фруктовый сад · вариант Б",
+      "group": "Школа · математика · 5 класс",
+      "href": "/trainers/lesson-practice/fractions-orchard.html?set=b"
     }
   ]
 }

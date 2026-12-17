@@ -8,6 +8,89 @@
   <link rel="canonical" href="https://mathexam.space/stereo-course/literacy/">
   <link rel="stylesheet" href="../assets/task-scenes.css">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* These colours and layout belong to the catalogue, not to lesson or board views. */
+    body:has(.literacy-route) {
+      --line: #d3dbd2; --accent: #0e5654; --paper: #faf8f2; --ink: #103f41;
+      --copper: #9c401a;
+      background: var(--paper); color: var(--ink); min-height: 100vh;
+      padding-bottom: 4rem;
+    }
+    body:has(.literacy-route) :is(.literacy-site-nav,.literacy-site-footer) {
+      justify-content: space-between; font-size: .91rem;
+    }
+    body:has(.literacy-route) .literacy-site-nav a { text-decoration: none; font-weight: 550; }
+    body:has(.literacy-route) a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .literacy-route { gap: 1rem; }
+    .literacy-route .lit-opening {
+      grid-column: 1/-1; display:grid; grid-template-columns: minmax(0,1.07fr) minmax(0,1fr);
+      align-items: center; column-gap: clamp(1rem,4vw,3.4rem); padding: clamp(1rem,4vw,3.2rem) 0;
+    }
+    .lit-opening .lit-intro { grid-column: 1; align-self: end; }
+    .lit-opening .lit-overline {
+      font-weight: 700; font-size: .71rem; letter-spacing: .075em;
+      text-transform: uppercase; color: var(--copper); margin: 0;
+    }
+    .lit-opening h1 {
+      font: 400 clamp(2rem,4.65vw,3.25rem)/1.02 Georgia,serif;
+      letter-spacing: -.045em; margin: .45rem 0 1.25rem;
+    }
+    .lit-opening h2 { font: 400 clamp(1.3rem,2.4vw,1.82rem)/1.15 Georgia,serif; margin-bottom: .4rem; }
+    .lit-opening i { font: italic 1.1em Georgia,serif; }
+    .lit-opening .lit-given { margin: .3rem 0 .9rem; }
+    .lit-opening .lit-scene {
+      grid-column: 2; grid-row: 1/3; border: 1px solid var(--line); border-radius: 1.25rem;
+      background-color: #f3f5ed;
+      background-image: linear-gradient(#114a4809 1px,transparent 1px),linear-gradient(90deg,#114a4809 1px,transparent 1px);
+      background-size: 26px 26px; overflow: hidden;
+    }
+    .lit-scene svg { display: block; width: 100%; margin: auto; }
+    .lit-scene .lit-face { cursor: pointer; }
+    .lit-scene .lit-face.selected { fill: url(#lit-warm); }
+    .lit-scene .lit-ink { pointer-events: none; }
+    .lit-scene text { fill: var(--ink); font: italic 25px Georgia,serif; paint-order: stroke; stroke: #f3f5ed; stroke-width: 4px; }
+    .lit-scene .lit-midpoint { fill: var(--copper); }
+    .lit-work { align-self: start; }
+    .lit-options, .lit-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+    .lit-options button {
+      justify-content: center; padding: .3rem .8rem; font: italic 1.22rem Georgia,serif;
+      color: var(--ink); background: #fffdf7; border-color: #9eb5ae; min-width: 4.25rem;
+    }
+    .lit-options button[aria-pressed="true"] { background: #ffe2c7; border: 2px solid var(--copper); color: #742f13; }
+    .lit-options button[aria-pressed="true"]::before { content:'✓'; margin-right: .15rem; font: 700 .75rem system-ui; }
+    .lit-options button:hover, .lit-actions button:hover { border-color: var(--accent); }
+    .lit-work [role="status"] { min-height: 2.8em; font-size: .9rem; line-height: 1.4; color: #375b59; margin: .5rem 0 .8rem; }
+    .lit-actions .lit-go { background: var(--accent); color: white; border: 0; min-height: 48px; font-weight: 650; padding-inline: 1rem; }
+    .lit-actions .lit-go:hover { background: #103f41; }
+    .lit-actions .literacy-button { font-size: .91rem; color: var(--accent); background: none; border: 0; padding-inline: .35rem; text-decoration: underline; text-underline-offset: 4px; }
+    .literacy-route > p { margin: 0; border-top: 1px solid var(--line); padding-top: 1.3rem; color: #455e5d; }
+    .literacy-route .literacy-stage { padding: 1.15rem; background: #fffef9; }
+    .literacy-stage h2 { font: 400 1.52rem/1.15 Georgia,serif; margin-top: .15rem; }
+    .literacy-stage p { font-size: .9rem; color: #3e5b5a; }
+    .literacy-stage ul { padding-left: 0; list-style: none; gap: 0; }
+    .literacy-stage li { border-top: 1px solid var(--line); }
+    .literacy-stage button { padding-inline: 0; font-size: .92rem; color: var(--accent); border: 0; background: none; }
+    .literacy-stage button:hover { text-decoration: underline; text-underline-offset: 3px; }
+    @media(max-width: 760px) {
+      .literacy-route .lit-opening { grid-template-columns: 1fr; padding-block: .35rem; }
+      .lit-opening .lit-scene { grid-column: 1; grid-row: auto; margin-bottom: .75rem; }
+      .lit-scene svg { height: clamp(190px,63vw,315px); }
+      .lit-scene text { font-size: 28px; }
+      .lit-opening h1 { font-size: clamp(1.6rem,8.7vw,2.55rem); margin-block: .35rem .7rem; }
+      .lit-opening h2 { margin: 0; }
+      .lit-opening .lit-overline { font-size: .63rem; }
+      .lit-opening .lit-given { margin-bottom: .5rem; font-size: .93rem; }
+      .lit-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .32rem; }
+      .lit-options button { min-width: 0; font-size: 1.08rem; padding-inline: .15rem; }
+      .lit-work [role="status"] { margin-bottom: .5rem; }
+      .lit-actions { gap: .35rem; }
+    }
+    @media(max-width: 380px) {
+      body:has(.literacy-route) .literacy-site-nav { font-size: .82rem; gap: .3rem; }
+      .lit-actions .lit-go { padding-inline: .7rem; }
+      .lit-options button[aria-pressed="true"]::before { margin-right: .08rem; }
+    }
+  </style>
   <script defer src="../assets/math-text.js"></script>
   <script defer src="../assets/task-scene-viewer.js"></script>
   <script defer src="app.js"></script>
@@ -24,6 +107,101 @@
     <h1>Стереометрическая грамота и сечения</h1>
     <p>От обозначений и аксиом до линейного угла двугранного угла.</p>
   </main>
+  <template id="literacy-opening">
+    <section class="lit-opening" aria-labelledby="lit-title">
+      <div class="lit-intro">
+        <p class="lit-overline">Атанасян · 10–11 классы · № 167</p>
+        <h2 id="lit-question">В каких двух гранях лежит точка&nbsp;<i>M</i>?</h2>
+        <p class="lit-given">В правильном тетраэдре <i>DABC</i> точка <i>M</i> — середина ребра <i>AC</i>.</p>
+      </div>
+      <div class="lit-scene">
+        <svg role="img" aria-label="Тетраэдр DABC. Точка M делит ребро AC пополам. Невидимое ребро BD показано штрихами." viewBox="0 0 450 390">
+          <defs>
+            <linearGradient id="lit-light" x2="1" y2="1">
+              <stop stop-color="#f0f7ef"/><stop offset="1" stop-color="#8ebfb6"/>
+            </linearGradient>
+            <linearGradient id="lit-dark" x2=".3" y2="1">
+              <stop stop-color="#bedcd0"/><stop offset="1" stop-color="#57978f"/>
+            </linearGradient>
+            <linearGradient id="lit-warm" x2=".35" y2="1">
+              <stop stop-color="#ffecd3"/><stop offset="1" stop-color="#eab280"/>
+            </linearGradient>
+          </defs>
+          <path class="lit-face" data-face="ACD" d="M76 305 374 185 183 44Z" fill="url(#lit-light)"/>
+          <path class="lit-face" data-face="ABC" d="M76 305 325 338 374 185Z" fill="url(#lit-dark)"/>
+          <g class="lit-ink">
+            <path d="M183 44 325 338" fill="none" stroke="#376964" stroke-width="1.7" stroke-dasharray="7 6"/>
+            <path d="M76 305 183 44 374 185 325 338Z M76 305 374 185" fill="none" stroke="#0f4849" stroke-width="2.4" stroke-linejoin="round"/>
+            <g fill="#0e4345" stroke="#f3f5ed" stroke-width="1.5">
+              <circle cx="76" cy="305" r="4.6"/><circle cx="325" cy="338" r="4.6"/>
+              <circle cx="374" cy="185" r="4.6"/><circle cx="183" cy="44" r="4.6"/>
+              <circle class="lit-midpoint" cx="225" cy="245" r="6.4"/>
+            </g>
+            <text x="48" y="318">A</text><text x="325" y="368">B</text>
+            <text x="388" y="191">C</text><text x="171" y="30">D</text>
+            <text class="lit-midpoint" x="199" y="233">M</text>
+          </g>
+        </svg>
+      </div>
+      <div class="lit-work">
+        <div class="lit-options" role="group" aria-labelledby="lit-question">
+          <button type="button" aria-pressed="false">ABC</button>
+          <button type="button" aria-pressed="false">ABD</button>
+          <button type="button" aria-pressed="false">ACD</button>
+          <button type="button" aria-pressed="false">BCD</button>
+        </div>
+        <p role="status">Выбери две грани на рисунке или по буквам.</p>
+        <div class="lit-actions">
+          <button class="lit-go" type="button">К задаче № 167 →</button>
+        </div>
+      </div>
+    </section>
+  </template>
+  <script>
+    (() => {
+      const host = document.getElementById('literacy-app');
+      // The course replaces its route on return. Reuse its buttons to keep
+      // the existing draft, board link and keyboard focus behaviour.
+      new MutationObserver(() => {
+        const route = host.querySelector('.literacy-route');
+        const task = route?.querySelector('[data-literacy-lesson="ex-main-0167"]');
+        if (!task || route.querySelector('.lit-opening')) return;
+        const opening = document.getElementById('literacy-opening').content.firstElementChild.cloneNode(true);
+        const title = route.querySelector('h1');
+        const wasFocused = document.activeElement === title;
+        const resume = route.querySelector(':scope > button');
+        const actions = opening.querySelector('.lit-actions');
+        title.id = 'lit-title';
+        opening.querySelector('.lit-overline').after(title);
+        if (resume) actions.prepend(resume);
+        actions.append(host.querySelector('.literacy-nav'));
+        opening.querySelector('.lit-go').addEventListener('click', () => task.click());
+        const status = opening.querySelector('[role="status"]');
+        const buttons = [...opening.querySelectorAll('.lit-options button')];
+        const faces = [...opening.querySelectorAll('[data-face]')];
+        for (const button of buttons) {
+          const name = button.textContent;
+          const face = faces.find(path => path.dataset.face === name);
+          if (face) face.addEventListener('click', () => button.click());
+          button.addEventListener('click', () => {
+            if (!face) {
+              const shared = name === 'ABD' ? 'A' : 'C';
+              status.textContent = 'Грань ' + name + ' пересекает ребро AC только в точке ' + shared + '. Где лежит середина ребра?';
+              return;
+            }
+            const on = face.classList.toggle('selected');
+            button.setAttribute('aria-pressed', String(on));
+            const selected = faces.filter(path => path.classList.contains('selected'));
+            status.textContent = selected.length === 2 ? 'Верно. Ребро AC целиком принадлежит граням ABC и ACD, поэтому M лежит в обеих.'
+              : selected.length ? 'В грани ' + selected[0].dataset.face + ' есть точка M. Найди ещё одну грань.'
+              : 'Выбери две грани на рисунке или по буквам.';
+          });
+        }
+        route.prepend(opening);
+        if (wasFocused) title.focus({preventScroll: true});
+      }).observe(host, {childList: true});
+    })();
+  </script>
   <footer class="literacy-site-footer">
     <a href="../sections/">Полный практикум «Сечения с нуля»</a>
     <a href="/trainers/trainer-board.html?trainer=%2Ftrainers%2Fsections-from-zero.html">Полный практикум на доске</a>

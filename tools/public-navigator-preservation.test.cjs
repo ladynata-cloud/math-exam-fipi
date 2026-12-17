@@ -100,3 +100,29 @@ test('course DOM mirrors resolve public and page-relative scripts only inside th
   assert.equal(world.window.lesson,true);
   assert.throws(()=>loadSchoolModels(site,'<script defer src="/assets/shared.js"></script>',world),/Unreviewed/);
 });
+
+test('reviewed public search covers the live lesson index, routes and follow-ups', () => {
+  const stats = require('./public-navigator-index.cjs').verify();
+  const api = require('../assets/assistant/navigator-data.js');
+  assert.equal(stats.editorial + stats.lessons, api.catalogue.length);
+  require('./public-navigator-discovery.cjs');
+  for (const row of api.catalogue.filter(x => x.id.startsWith('catalog-'))) {
+    assert.equal(api.respond({text:row.title,pathname:'/'}).links[0]?.url, row.url, row.id);
+  }
+  const first = [
+    ['Порценты','/trainers/prosto-procenty-6.html'],
+    ['Сложные задачи на проценты','/learning/grade6-percent-proportions/practice.html'],
+    ['Геометрия','/geometry-course/first-steps/'],
+    ['Геометрия 7','/geometry-course/grade7/'],
+    ['Хочу заниматься с нуля','/foundations/'],
+    ['Школьная программа','/courses/']
+  ];
+  for (const [text, expected] of first) {
+    assert.equal(api.respond({text,pathname:'/'}).links[0]?.url, expected, text);
+  }
+  for (const text of ['График линейной функции','Логарифмы','Стереометрия','Функции','Парабола','Векторы','ВПР 8 класс','Задания на проценты']) {
+    const result=api.respond({text,pathname:'/'});
+    assert(!result.links.some(x=>/college-|attestaciya-/.test(x.url)), text);
+  }
+  console.log('SCHOOL_SEARCH_INDEX_OK', stats);
+});

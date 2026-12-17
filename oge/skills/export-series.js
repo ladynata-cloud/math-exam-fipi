@@ -9,6 +9,7 @@ const parts = [
   require("./series-exam-bridges")
 ];
 if(fs.existsSync(path.join(__dirname,"series-foundation-bridges.js")))parts.push(require("./series-foundation-bridges"));
+parts.push(require("./series-practical-claims"));
 const course = JSON.parse(fs.readFileSync(path.join(__dirname, "course-data.json"), "utf8"));
 parts.push({routes:course.routes||[],tasks:course.topics.flatMap(topic=>[
   ...topic.quick.map(task=>({...task,topicId:topic.id,learningMode:"quick"})),

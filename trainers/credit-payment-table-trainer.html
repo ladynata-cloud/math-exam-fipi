@@ -6,12 +6,37 @@
 <title>Кредиты и платежи — тренажёр</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#142033;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}.top{background:#17324d;color:white;padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.top h1{margin:0;font-size:24px}.top p{margin:3px 0 0;color:#cbd5e1;font-size:13px}.back{color:#bfdbfe;text-decoration:none;font-weight:900}.wrap{max-width:1250px;margin:0 auto;padding:18px}.hero{background:linear-gradient(135deg,#fff,#eef7ff);border:1px solid #d7e5f2;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 12px 28px #0f172a12}.hero h2{margin:0 0 8px;font-size:30px}.hero p{margin:0;color:#64748b;line-height:1.55}.panel{background:white;border:1px solid #dbe4ee;border-radius:20px;padding:16px;box-shadow:0 10px 24px #0f172a0d}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.controls select,.controls button{border:2px solid #dbe4ee;background:#fff;border-radius:12px;padding:10px 12px;font-weight:900;color:#142033}.controls button{cursor:pointer}.controls button.primary{background:#2563eb;color:white;border-color:#2563eb}.controls button.on{background:#17324d;color:white;border-color:#17324d}.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}@media(max-width:950px){.layout{grid-template-columns:1fr}}.task{font-size:17px;line-height:1.6;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:12px}.data{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chip{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:900}.tableWrap{overflow:auto;border:1px solid #dbe4ee;border-radius:14px;background:white}table{border-collapse:collapse;width:100%;min-width:650px}th,td{border:1px solid #dbe4ee;padding:10px;text-align:center;vertical-align:middle}th{background:#eef2f7;color:#334155;font-size:13px;text-transform:uppercase}td{font-family:Georgia,'Times New Roman',serif;font-size:18px}.empty{background:#fff7ed;color:#92400e}.filled{background:#dcfce7;color:#14532d}.activeCell{outline:3px dashed #2563eb;outline-offset:-4px;background:#eff6ff}.steps{display:grid;gap:10px}.step{border:1px solid #dbe4ee;border-radius:16px;padding:12px;background:#fff}.step.locked{opacity:.48}.step.active{border-color:#2563eb;background:#eff6ff}.step.done{border-color:#16a34a;background:#f0fdf4}.step h3{margin:0 0 8px;font-size:17px}.step p{margin:0 0 10px;color:#64748b;line-height:1.45}.opts{display:grid;gap:8px}.opt{border:2px solid #dbe4ee;background:white;border-radius:12px;padding:10px;text-align:left;font-family:Georgia,'Times New Roman',serif;font-size:18px;cursor:pointer}.opt:hover{border-color:#2563eb}.opt.good{background:#dcfce7;border-color:#16a34a;color:#14532d}.opt.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}.inputLine{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inputLine input{font-size:20px;font-weight:900;padding:10px;border:2px solid #dbe4ee;border-radius:12px;max-width:190px}.msg{display:none;margin-top:10px;border-radius:12px;padding:10px;line-height:1.45}.msg.ok{display:block;background:#dcfce7;color:#14532d}.msg.err{display:block;background:#fee2e2;color:#991b1b}.msg.hint{display:block;background:#fef3c7;color:#92400e}.eq{margin-top:14px;background:#f8fafc;border:1px solid #dbe4ee;border-radius:16px;padding:14px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:22px}.answer{margin-top:10px;background:#e0f2fe;border-left:5px solid #0284c7;border-radius:12px;padding:12px;line-height:1.5}.small{font-size:13px;color:#64748b}.statbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.stat{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:10px 14px;text-align:center}.stat b{display:block;font-size:22px;color:#2563eb}.formula{font-family:Georgia,'Times New Roman',serif;font-style:italic}.teacher .step.locked{opacity:1}.teacher .opt,.teacher .inputLine,.teacher .step button{display:none}.teacher .teacherOnly{display:block}.teacherOnly{display:none;background:#fef3c7;color:#78350f;border-left:5px solid #f59e0b;border-radius:12px;padding:10px;margin-top:8px;line-height:1.45}.footer{text-align:center;color:#64748b;margin:22px 0 8px;font-size:13px}
+.layout>*,.steps,.step,.opts,.controls label{min-width:0}
+.controls label,.controls select,.controls button,.chip,.inputLine input{max-width:100%}
+.wrap,.step,.eq,.chip{overflow-wrap:anywhere}
+.step button{min-height:44px;cursor:pointer}
+.step>button,.inputLine button{border:1px solid #a6bdd8;color:#17324d;background:white;border-radius:10px;padding:8px 12px;font:inherit}
+.step>button{margin-top:8px}
+.step.active p,.task,.small{color:#354863}
+.step.locked{display:none}
+.step.done:not(:last-child) p{display:none}
+.step.done .chip{display:inline-block;border-radius:10px}
+@media(max-width:700px){
+ .wrap{padding:10px}.panel,.hero{padding:12px}.hero h2{font-size:23px}
+ .controls label,.controls select{width:100%}
+ .controls select{display:block;margin-top:5px;font-size:16px}
+ .controls button{flex:1 1 105px;min-height:44px}
+ .data{gap:5px}.task{font-size:16px;padding:10px}
+ #tbl{min-width:0;display:block}#tbl tbody{display:block}
+ #tbl tr:first-child{display:none}
+ #tbl tr{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#dbe4ee}
+ #tbl td{font-size:16px;border:0;padding:6px}
+ #tbl td:first-child{grid-column:span 2;background:#e3edf9;font:600 14px system-ui}
+ #tbl td::before{content:attr(data-label);display:block;font:500 13px system-ui;color:#334155}
+ #tbl td:first-child::before{display:inline}
+ .eq{font-size:19px;padding:10px}
+}
 </style>
 </head>
 <body>
 <header class="top"><div><h1>Кредиты и платежи</h1><p>Табличный метод: проценты → платёж → остаток</p></div><a class="back" href="../index.html">← На главную</a></header>
 <main class="wrap">
-<section class="hero"><h2>Финансовая математика без магии</h2><p>Тренажёр учит строить таблицу долга по шагам. Сначала начисляются проценты, потом выполняется платёж, после этого получаем остаток.</p></section>
+<section class="hero"><h2>Как меняется долг</h2><p>Начни с суммы кредита S. Банк добавляет проценты к долгу, затем ты вносишь платёж. Остаток становится долгом следующего периода.</p></section>
 <section class="panel">
 <div class="controls"><label><b>Тип:</b> <select id="type"></select></label><button id="prev">← вариант</button><button id="next" class="primary">следующий вариант →</button><button id="reset">сбросить</button><button id="learn" class="on">обучение</button><button id="teacher">учитель</button></div>
 <div class="layout"><div><div class="task" id="task"></div><div class="data" id="data"></div><div class="tableWrap"><table id="tbl"></table></div><div class="eq" id="eq">Уравнение появится после заполнения таблицы</div><div class="answer" id="ans" style="display:none"></div></div><div><div class="steps" id="steps"></div><div class="statbar"><div class="stat"><b id="solved">0</b><span>решено</span></div><div class="stat"><b id="right">0</b><span>верно</span></div><div class="stat"><b id="tries">0</b><span>попыток</span></div><div class="stat"><b id="hints">0</b><span>подсказок</span></div></div></div></div>
@@ -20,35 +45,111 @@
 <script>
 const KEY='mathExamCourseProgress.v1',TOPIC='creditPaymentTableTrainer';
 let state=load(),kind='equal2',variant=0,step=0,mode='learn',ctx={};
-const TYPES={equal2:'Два года, равные платежи',equal3:'Три года, равные платежи',diffYear:'Дифференцированный платёж по годам',diffMonth:'Дифференцированный платёж по месяцам',unequal:'Два года, разные платежи',minTerm:'Минимальный срок'};
+const TYPES={equal2:'Два года, равные платежи',equal3:'Три года, равные платежи',diffYear:'Равные части долга по годам',diffMonth:'Равные части долга по месяцам',unequal:'Два года, разные платежи',minTerm:'Ограничение на платёж'};
 const TASKS={
-equal2:[{S:'S',r:15,q:'1,15',x:'x',text:'Кредит S рублей под 15% годовых. Каждый год банк начисляет проценты на остаток долга, затем выплачивается x рублей. После второй выплаты долг равен нулю. Составьте уравнение.',ans:'1,15²S − 1,15x − x = 0'},{S:5500000,r:20,q:'1,2',x:3600000,text:'Кредит погашен двумя равными платежами по 3 600 000 рублей под 20% годовых. Найдите сумму кредита.',num:5500000,ans:'5 500 000 рублей'}],
+equal2:[{S:'S',r:15,q:'1,15',x:'x',text:'Кредит S рублей под 15% годовых. Каждый год банк начисляет проценты на остаток долга, затем выплачивается x рублей. После второй выплаты долг равен нулю. Составьте уравнение.',ans:'1,15²S − 1,15x − x = 0'},{S:'S',r:20,q:'1,2',x:3600000,text:'Кредит погашен двумя равными платежами по 3 600 000 рублей под 20% годовых. Найдите сумму кредита.',num:5500000,ans:'5 500 000 рублей'}],
 equal3:[{S:9930000,r:10,q:'1,1',x:'x',text:'Кредит 9 930 000 рублей под 10% годовых погашается тремя равными ежегодными платежами x. Найдите платёж.',num:3993000,ans:'3 993 000 рублей'},{S:'S',r:20,q:'1,2',x:'x',text:'Кредит S рублей под 20% годовых погашается тремя равными платежами x. Составьте уравнение.',ans:'1,2³S − 1,2²x − 1,2x − x = 0'}],
-diffYear:[{S:10,r:10,a:'x',n:9,text:'Кредит 10 млн рублей. Каждый год долг увеличивается на 10%, а затем уменьшается на одну и ту же величину x млн рублей. Общая сумма выплат 15 млн рублей. Найдите срок.',num:9,ans:'9 лет'},{S:4,r:10,a:'x',n:8,text:'Кредит 4 млн рублей на 8 лет. Каждый год долг уменьшается на одну и ту же величину. Найдите общую сумму выплат.',num:5.8,ans:'5,8 млн рублей'}],
-diffMonth:[{S:700000,r:1,limit:100000,text:'Кредит 700 000 рублей. Каждый месяц долг увеличивается на 1%, затем выплачивается часть долга. Найдите минимальное число месяцев, если платёж не больше 100 000 рублей.',num:8,ans:'8 месяцев'},{S:1000000,r:2,limit:200000,text:'Кредит 1 000 000 рублей. Каждый месяц долг увеличивается на 2%, затем выплачивается часть долга. Найдите минимальное число месяцев, если платёж не больше 200 000 рублей.',num:6,ans:'6 месяцев'}],
-unequal:[{S:100000,a:52500,b:67500,text:'Кредит 100 000 рублей погашен за два года. Первый платёж 52 500 рублей, второй 67 500 рублей. Найдите процентную ставку r.',num:12.5,ans:'12,5%'},{S:200000,a:130000,b:150000,text:'Кредит 200 000 рублей погашен за два года. Первый платёж 130 000 рублей, второй 150 000 рублей. Найдите процентную ставку r.',num:25,ans:'25%'}],
-minTerm:[{S:5,r:15,limit:1.4,text:'Кредит 5 млн рублей. Каждый год долг увеличивается на 15%, затем уменьшается равномерно. Найдите минимальный срок, чтобы наибольший платёж не превышал 1,4 млн рублей.',num:8,ans:'8 лет'},{S:7,r:'r',last:0.819,text:'Кредит 7 млн рублей на 10 лет. Долг уменьшается равномерно. Последний платёж не менее 0,819 млн рублей. Найдите наименьшую ставку r.',num:17,ans:'17%'}]
+diffYear:[{S:10,r:10,a:'x',n:9,text:'Кредит 10 млн рублей. Ежегодно начисляют 10% на остаток. Платёж покрывает проценты и одну и ту же часть основного долга x млн рублей. Общая сумма выплат 15 млн рублей. Найдите срок.',num:9,ans:'9 лет'},{S:4,r:10,a:'x',n:8,text:'Кредит 4 млн рублей на 8 лет под 10% годовых. Ежегодно погашают проценты за год и одинаковую часть основного долга. Найдите общую сумму выплат.',num:5.8,ans:'5,8 млн рублей'}],
+diffMonth:[{S:700000,r:1,limit:100000,text:'Кредит 700 000 рублей. Каждый месяц долг увеличивается на 1%, затем платят проценты за месяц и равную часть основного долга. Найдите минимальное число месяцев, если платёж не больше 100 000 рублей.',num:8,ans:'8 месяцев'},{S:1000000,r:2,limit:200000,text:'Кредит 1 000 000 рублей. Каждый месяц долг увеличивается на 2%, затем платят проценты за месяц и равную часть основного долга. Найдите минимальное число месяцев, если платёж не больше 200 000 рублей.',num:6,ans:'6 месяцев'}],
+unequal:[{S:100000,a:52500,b:67500,text:'Кредит 100 000 рублей погашен за два года. Первый платёж 52 500 рублей, второй 67 500 рублей. Найдите годовую ставку r в процентах. Она одинакова в оба года.',num:12.5,ans:'12,5%'},{S:200000,a:130000,b:150000,text:'Кредит 200 000 рублей погашен за два года. Первый платёж 130 000 рублей, второй 150 000 рублей. Найдите годовую ставку r в процентах. Она одинакова в оба года.',num:25,ans:'25%'}],
+minTerm:[{S:5,r:15,limit:1.4,text:'Кредит 5 млн рублей. Каждый год долг увеличивается на 15%, затем платят проценты за год и равную часть основного долга. Найдите минимальный срок, чтобы наибольший платёж не превышал 1,4 млн рублей.',num:8,ans:'8 лет'},{S:7,r:'r',last:0.819,text:'Кредит 7 млн рублей на 10 лет. Каждый год выплачивают равную часть долга и проценты на остаток по постоянной ставке. Последний платёж не менее 0,819 млн рублей. Найдите наименьшую ставку r.',num:17,ans:'17%'}]
 };
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY)||'{}');return d[TOPIC]||{solved:0,right:0,tries:0,hints:0}}catch(e){return{solved:0,right:0,tries:0,hints:0}}}
-function save(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}d[TOPIC]=state;localStorage.setItem(KEY,JSON.stringify(d))}
+function save(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');d[TOPIC]=state;localStorage.setItem(KEY,JSON.stringify(d))}catch(e){document.querySelector('.statbar').title='Статистика сохранится только до закрытия страницы.'}}
 function fmt(v){return String(v).replace('.',',')}function money(v){return typeof v==='number'?v.toLocaleString('ru-RU'):v}
 function task(){return TASKS[kind][variant%TASKS[kind].length]}
-function init(){let sel=document.getElementById('type');sel.innerHTML=Object.keys(TYPES).map(k=>`<option value="${k}">${TYPES[k]}</option>`).join('');sel.value=kind;sel.onchange=()=>{kind=sel.value;variant=0;reset()};prev.onclick=()=>{variant=(variant+TASKS[kind].length-1)%TASKS[kind].length;reset()};next.onclick=()=>{variant=(variant+1)%TASKS[kind].length;reset()};reset.onclick=reset;learn.onclick=()=>{mode='learn';document.body.classList.remove('teacher');learn.classList.add('on');teacher.classList.remove('on');render()};teacher.onclick=()=>{mode='teacher';document.body.classList.add('teacher');teacher.classList.add('on');learn.classList.remove('on');step=99;render()};reset()}
+function init(){let sel=document.getElementById('type');sel.innerHTML=Object.keys(TYPES).map(k=>`<option value="${k}">${TYPES[k]}</option>`).join('');sel.value=kind;sel.onchange=()=>{kind=sel.value;variant=0;reset()};prev.onclick=()=>{variant=(variant+TASKS[kind].length-1)%TASKS[kind].length;reset()};next.onclick=()=>{variant=(variant+1)%TASKS[kind].length;reset()};document.getElementById('reset').onclick=reset;learn.onclick=()=>{mode='learn';document.body.classList.remove('teacher');learn.classList.add('on');teacher.classList.remove('on');render()};teacher.onclick=()=>{mode='teacher';document.body.classList.add('teacher');teacher.classList.add('on');learn.classList.remove('on');render()};reset()}
 function reset(){step=0;ctx={rows:[],eq:'',answer:''};render()}
-function render(){let t=task();document.getElementById('task').innerHTML=t.text;document.getElementById('data').innerHTML=dataChips(t);ctx.rows=rowsFor(t);renderTable();renderSteps();document.getElementById('eq').innerHTML=ctx.eq||'Уравнение появится после заполнения таблицы';document.getElementById('ans').style.display=ctx.answer?'block':'none';document.getElementById('ans').innerHTML=ctx.answer||'';solved.textContent=state.solved;right.textContent=state.right;tries.textContent=state.tries;hints.textContent=state.hints}
-function dataChips(t){let a=[];if(t.S)a.push(['S',money(t.S)]);if(t.r)a.push(['r',t.r+'%']);if(t.q)a.push(['q',t.q]);if(t.x)a.push(['x',money(t.x)]);if(t.a)a.push(['a',money(t.a)]);if(t.b)a.push(['b',money(t.b)]);if(t.limit)a.push(['ограничение',money(t.limit)]);return a.map(x=>`<span class="chip">${x[0]} = ${x[1]}</span>`).join('')}
+function render(){let t=task();document.getElementById('task').innerHTML=t.text;document.getElementById('data').innerHTML=dataChips(t);ctx.rows=rowsFor(t);renderTable();renderSteps();document.getElementById('eq').innerHTML=mode==='teacher'?eqFor(t):ctx.eq||'Уравнение появится после заполнения таблицы';document.getElementById('ans').style.display=ctx.answer||mode==='teacher'?'block':'none';document.getElementById('ans').innerHTML=mode==='teacher'?'Ответ: '+t.ans:ctx.answer||'';solved.textContent=state.solved;right.textContent=state.right;tries.textContent=state.tries;hints.textContent=state.hints}
+function dataChips(t){
+ const chips=['S — сумма кредита'];
+ if(typeof t.r==='number')chips.push('r = '+t.r+'% = '+fmt(t.r/100));else chips.push('r — ставка в долях единицы');
+ if(t.q)chips.push('q = 1 + r = '+t.q,'x — ежегодный платёж');
+ else if(kind==='unequal')chips.push('q = 1 + r','a и b — платежи по годам');
+ else chips.push('n — срок','x = S/n — часть долга');
+ return chips.map(x=>'<span class="chip">'+x+'</span>').join('');
+}
 function rowsFor(t){if(kind==='equal2')return [{y:1,start:'S',after:'qS',pay:'x',rem:'qS − x'},{y:2,start:'qS − x',after:'q²S − qx',pay:'x',rem:'q²S − qx − x'}];if(kind==='equal3')return [{y:1,start:'S',after:'qS',pay:'x',rem:'qS − x'},{y:2,start:'qS − x',after:'q²S − qx',pay:'x',rem:'q²S − x(q + 1)'},{y:3,start:'q²S − x(q + 1)',after:'q³S − x(q² + q)',pay:'x',rem:'q³S − x(q² + q + 1)'}];if(kind==='unequal')return [{y:1,start:'S',after:'Sq',pay:'a',rem:'Sq − a'},{y:2,start:'Sq − a',after:'Sq² − aq',pay:'b',rem:'Sq² − aq − b'}];if(kind==='diffYear')return [{y:1,start:'S',after:'S + Sr',pay:'x + Sr',rem:'S − x'},{y:2,start:'S − x',after:'S − x + (S − x)r',pay:'x + (S − x)r',rem:'S − 2x'},{y:'…',start:'…',after:'…',pay:'…',rem:'…'},{y:'n',start:'S − (n−1)x',after:'S − (n−1)x + (S − (n−1)x)r',pay:'x + (S − (n−1)x)r',rem:'S − nx'}];if(kind==='diffMonth'||kind==='minTerm')return [{y:1,start:'S',after:'S + Sr',pay:'x + Sr',rem:'S − x'},{y:2,start:'S − x',after:'S − x + (S − x)r',pay:'x + (S − x)r',rem:'S − 2x'},{y:'…',start:'…',after:'…',pay:'…',rem:'…'},{y:'n',start:'S − (n−1)x',after:'S − (n−1)x + (S − (n−1)x)r',pay:'x + (S − (n−1)x)r',rem:'S − nx'}]}
-function renderTable(){let rows=ctx.rows;let upto=mode==='teacher'?99:step;let h='<tr><th>Период</th><th>Долг до %</th><th>Долг после %</th><th>Платёж</th><th>Остаток</th></tr>';rows.forEach((r,i)=>{h+=`<tr><td>${r.y}</td><td class="${upto>=1?'filled':'empty'}">${upto>=1?r.start:'?'}</td><td class="${upto>=2?'filled':'empty'}">${upto>=2?r.after:'?'}</td><td class="${upto>=3?'filled':'empty'}">${upto>=3?r.pay:'?'}</td><td class="${upto>=4?'filled':'empty'}">${upto>=4?r.rem:'?'}</td></tr>`});tbl.innerHTML=h}
-function stepsData(t){let base=[{p:'Заполнить первый столбец таблицы',d:'Что стоит в начале периода?',a:'start',hint:'В начале первого периода долг равен S. Дальше берём остаток предыдущего периода.'},{p:'Заполнить начисление процентов',d:'Долг после процентов: умножаем на коэффициент или прибавляем проценты к остатку.',a:'after',hint:'Сначала проценты. Платёж ещё не выполнялся.'},{p:'Заполнить платёж',d:'Платёж состоит из части долга и процентов, либо задан как x/a/b.',a:'pay',hint:'Платёж всегда после начисления процентов.'},{p:'Заполнить остаток после платежа',d:'Из суммы после процентов вычитаем платёж.',a:'rem',hint:'Остаток переходит в начало следующего периода.'},{p:'Составить уравнение или выражение для ответа',d:'Используем последнюю строку или сумму выплат.',a:'eq',hint:'При полном погашении остаток равен 0. При ограничении платежа составляем неравенство.'},{p:'Ввести численный ответ',d:'Если задача требует число, введите его.',a:'ans',hint:'Проверьте единицы измерения: рубли, млн рублей, годы или месяцы.'}];return base}
-function renderSteps(){let t=task(),steps=stepsData(t);let html='';steps.forEach((s,i)=>{let cls=i<step||mode==='teacher'?'done':i===step?'active':'locked';html+=`<div class="step ${cls}"><h3>${i+1}. ${s.p}</h3><p>${s.d}</p>${controlFor(i,t)}<div class="msg" id="m${i}"></div><div class="teacherOnly"><b>Ответ:</b> ${teacherText(i,t)}<br><span class="small">${s.hint}</span></div></div>`});document.getElementById('steps').innerHTML=html}
-function controlFor(i,t){if(mode==='teacher')return'';if(i<step)return'<span class="chip">выполнено</span>';if(i>step)return'';if(i<4)return `<div class="opts"><button class="opt" onclick="okStep(${i})">Заполнить этот столбец правильно</button><button class="opt" onclick="bad(${i})">Поставить платёж до процентов</button></div><button onclick="hint(${i})">Подсказка</button>`;if(i===4)return `<div class="opts"><button class="opt" onclick="okStep(${i})">${eqFor(t)}</button><button class="opt" onclick="bad(${i})">S − x = 0</button></div><button onclick="hint(${i})">Подсказка</button>`;return `<div class="inputLine"><input id="inp" placeholder="ответ"><button onclick="checkNum()">Проверить</button><button onclick="hint(${i})">Подсказка</button></div>`}
-function eqFor(t){if(kind==='equal2')return 'q²S − qx − x = 0';if(kind==='equal3')return 'q³S − x(q² + q + 1) = 0';if(kind==='unequal')return 'Sq² − aq − b = 0';if(kind==='diffYear')return 'сумма выплат = заданному числу';if(kind==='diffMonth'||kind==='minTerm')return 'платёж ≤ ограничению / сумма выплат'}
-function teacherText(i,t){if(i<4)return 'См. соответствующий столбец таблицы.';if(i===4)return eqFor(t);return t.ans}
-function okStep(i){state.tries++;state.right++;if(i===4){ctx.eq=eqFor(task())}if(i===5){return}step++;if(step>=5&&task().num===undefined){finish()}save();render()}
-function bad(i){state.tries++;save();let m=document.getElementById('m'+i);m.className='msg err';m.textContent='Порядок нарушен: сначала начисляются проценты, потом выполняется платёж.'}
-function hint(i){state.hints++;save();let s=stepsData(task())[i];let m=document.getElementById('m'+i);m.className='msg hint';m.textContent=s.hint;renderStatsOnly()}
-function checkNum(){let t=task();let v=Number(String(document.getElementById('inp').value).replace(',','.').replace(/\s/g,''));state.tries++;if(Math.abs(v-t.num)<1e-6){state.right++;ctx.answer='Верно. Ответ: <b>'+t.ans+'</b>';finish()}else{let m=document.getElementById('m5');m.className='msg err';m.textContent='Пока не совпадает. Проверь уравнение и единицы измерения.'}save();render()}
-function finish(){state.solved++;ctx.answer=ctx.answer||'Ответ: <b>'+task().ans+'</b>';save()}
+function renderTable(){let rows=ctx.rows;let upto=mode==='teacher'?99:step;let h='<tr><th>Период</th><th>Долг до %</th><th>Долг после %</th><th>Платёж</th><th>Остаток</th></tr>';rows.forEach((r,i)=>{h+=`<tr><td>${r.y}</td><td class="${upto>=1?'filled':'empty'}">${upto>=1?r.start:'?'}</td><td class="${upto>=2?'filled':'empty'}">${upto>=2?r.after:'?'}</td><td class="${upto>=3?'filled':'empty'}">${upto>=3?r.pay:'?'}</td><td class="${upto>=4?'filled':'empty'}">${upto>=4?r.rem:'?'}</td></tr>`});tbl.innerHTML=h;
+ const labels=['Период ','До процентов','С процентами','Платёж','Остаток'];
+ for(const td of tbl.querySelectorAll('td'))td.dataset.label=labels[td.cellIndex];
+}
+function eqFor(t){
+ if(kind==='equal2')return 'q²S − qx − x = 0';
+ if(kind==='equal3')return 'q³S − x(q² + q + 1) = 0';
+ if(kind==='unequal')return 'Sq² − aq − b = 0';
+ if(kind==='diffYear')return 'T = S + Sr(n + 1)/2';
+ if(t.last)return '(S/n)(1 + r) ≥ '+fmt(t.last);
+ return 'S/n + Sr ≤ '+money(t.limit);
+}
+function stepsData(t){
+ const equal=kind==='equal2'||kind==='equal3',different=kind==='unequal',fixed=equal||different;
+ const yearly=kind==='diffYear',last=!!t.last;
+ const payment=different?'a':equal?'x':'x + Sr';
+ const residual=different?'Sq − a':equal?'qS − x':'S − x';
+ const steps=[
+  ['Долг в начале периода','Какую сумму запишешь в начале первого периода?','S',fixed?'qS':'S + Sr','Проценты пока не начислили. Начни с суммы, которую выдал банк. В следующих строках бери остаток из предыдущей строки.'],
+  ['Начисление процентов','Чему равен долг после начисления процентов за первый период?',fixed?'qS':'S + Sr','Sr','Sr — только проценты. Прибавь их к начальному долгу S.'+(fixed?' Вынеси S за скобки и замени 1 + r на q.':'')],
+  ['Первый платёж','Что заёмщик перечислит банку в первый раз?',payment,different?'b':equal?'qx':'x',different?'Первый платёж обозначен a, второй — b. Посмотри на порядок сумм в условии.':equal?'Каждый платёж обозначен x. Банк начисляет проценты на долг, а не на сам платёж.':'Банк должен получить и часть основного долга x, и все проценты первого периода Sr.'],
+  ['Остаток','Что останется после первого платежа?',residual,different?'S − a':equal?'S − x':'S + Sr − x',fixed?'Из суммы с процентами вычти первый платёж. Сумма с процентами равна qS.':'В платеже уже есть все начисленные проценты. После их уплаты основной долг уменьшится только на x.'],
+  ['Связь с условием',yearly?'Как найти сумму всех выплат T?':fixed?'Как записать полное погашение?':last?'Как ограничен последний платёж?':'Как ограничен самый большой платёж?',eqFor(t),yearly?'T = S + nSr':different?'Sq² − a − b = 0':fixed?'S − x = 0':last?'S/n + Sr ≥ '+fmt(t.last):'S/n ≤ '+money(t.limit),yearly?'Проценты начисляют на убывающий долг. Средний долг равен (S + S/n)/2. Умножь его на r и на n, прибавь основной долг.':different?'Первый платёж a уменьшает долг до начисления процентов второго года. Умножь весь остаток Sq − a на q и вычти b.':fixed?'Посмотри на последнюю строку таблицы. Банк получил всё, когда последний остаток стал нулём.':last?'К последнему году осталась только одна часть S/n. Проценты начислят на неё. Слова «не менее» означают ≥.':'Долг самый большой в первом периоде. Сравни с пределом сумму части долга S/n и процентов Sr.']
+ ];
+ if(t.num!==undefined){
+  const details={
+   equal2:['Сумма кредита в рублях','Перенеси оба платежа вправо. Раздели x(q + 1) на q². Подставь x = 3 600 000 и q = 1,2.'],
+   equal3:['Платёж в рублях','Раздели q³S на сумму q² + q + 1. Здесь S = 9 930 000 и q = 1,1.'],
+   unequal:['Годовая ставка в процентах','Реши квадратное уравнение относительно q. Возьми положительный корень, вычти 1 и умножь на 100.'],
+   diffYear:t.S===10?['Срок в годах','Вычти 10 из 15. Полученные проценты равны 10 · 0,1 · (n + 1)/2. Вырази n.']:['Общая выплата в миллионах рублей','Подставь S = 4, r = 0,1, n = 8 в формулу для T. Результат уже выражен в миллионах.'],
+   diffMonth:['Минимальное число месяцев','Вычти из '+money(t.limit)+' проценты за первый месяц. Раздели '+money(t.S)+' на остаток лимита и округли вверх.'],
+   minTerm:last?['Наименьшая годовая ставка в процентах','Остаток к последнему году равен 7/10 млн. Раздели 0,819 на этот остаток, вычти 1 и переведи в проценты.']:['Минимальное число лет','Из 1,4 вычти 5 · 0,15. Раздели 5 на остаток лимита и округли вверх.']
+  }[kind];
+  steps.push(['Вычисление',details[0],null,null,details[1]]);
+ }
+ return steps;
+}
+function renderSteps(){
+ const t=task();
+ document.getElementById('steps').innerHTML=stepsData(t).map(([title,question,correct,wrong,help],i)=>{
+  const done=i<step||mode==='teacher';
+  const cls=done?'done':i===step?'active':'locked';
+  let control='';
+  if(done)control='<span class="chip">'+(correct||t.ans)+'</span>';
+  else if(i===step){
+   if(correct){
+    const options=[correct,wrong];
+    if((variant+i+kind.length)%2)options.reverse();
+    control='<div class="opts">'+options.map(label=>'<button class="opt" onclick="'+(label===correct?'okStep':'bad')+'('+i+')">'+label+'</button>').join('')+'</div>';
+   }else control='<form class="inputLine" onsubmit="event.preventDefault();checkNum()"><input id="inp" aria-label="'+question+'" inputmode="decimal" placeholder="Число"><button>Проверить</button></form>';
+   control+='<button onclick="hint('+i+')">Подсказка</button><div role="status" class="msg" id="m'+i+'"></div>';
+  }
+  return '<div class="step '+cls+'"><h3>'+(i+1)+'. '+title+'</h3><p>'+question+'</p>'+control+'<div class="teacherOnly">'+help+'</div></div>';
+ }).join('');
+}
+function okStep(i){
+ if(mode!=='learn'||i!==step)return;
+ state.tries++;state.right++;step++;
+ if(i===4)ctx.eq=eqFor(task());
+ if(step===stepsData(task()).length)finish();
+ save();render();
+ const next=document.querySelector('.step.active button.opt,.step.active input');
+ if(next)next.focus();else document.getElementById('ans').scrollIntoView({block:'nearest'});
+}
+function note(i,cls,text){
+ const m=document.getElementById('m'+i);
+ m.className='msg '+cls;m.textContent=text;
+ renderStatsOnly();m.scrollIntoView({block:'nearest'});
+}
+function bad(i){state.tries++;save();note(i,'err',stepsData(task())[i][4]);}
+function hint(i){state.hints++;save();note(i,'hint',stepsData(task())[i][4]);}
+function checkNum(){
+ if(step!==5||mode!=='learn'||task().num===undefined)return;
+ const raw=document.getElementById('inp').value.trim();
+ if(!/^(?:[0-9]+|[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3})+)(?:[.,][0-9]+)?$/.test(raw))
+  return note(5,'hint','Введи положительное число без единиц. Отделяй пробелами только группы по три цифры.');
+ const value=raw.replace(/\s/g,'').replace(',','.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace(/^0+(?=\d)/,'');
+ if(value===String(task().num))okStep(5);else bad(5);
+}
+function finish(){state.solved++;ctx.answer='Верно. Ответ: <b>'+task().ans+'</b>. Перейди к следующему варианту.';}
 function renderStatsOnly(){solved.textContent=state.solved;right.textContent=state.right;tries.textContent=state.tries;hints.textContent=state.hints}
 init();
 </script>

@@ -14,7 +14,18 @@ const clone=x=>JSON.parse(JSON.stringify(x)), between=(x,a,b)=>Number.isInteger(
 const fresh=(i)=>({view:0,reveal:0,model:i===1?5:4,p:0,value:'',choice:null,feedback:0,hint:0,help:false,results:[]});
 const initial=()=>({active:0,positions:lessons.map((_,i)=>fresh(i))});
 let state=initial(),bridge=null;
-function matches(q,r){if(q.o)return r.choice===q.a;const v=r.value.trim().replace(',','.');return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(v)&&Math.abs(Number(v)-q.a)<1e-9}
+function decimalKey(raw){
+ const text=String(raw).trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text))return null;
+ const [integer,part='']=text.replace(/^[+-]/,'').split('.');
+ const whole=integer.replace(/^0+/,'')||'0', tail=part.replace(/0+$/,'');
+ const sign=text.startsWith('-')&&(whole!=='0'||tail)?'-':'';
+ return sign+whole+(tail?'.'+tail:'');
+}
+function matches(q,r){
+ if(q.o)return r.choice===q.a;
+ return decimalKey(r.value)===String(q.a);
+}
 function valid(v){
  if(!v||Object.keys(v).sort().join(',')!=='active,positions'||!between(v.active,0,lessons.length-1)||!Array.isArray(v.positions)||v.positions.length!==lessons.length)return false;
  return v.positions.every((r,i)=>{
@@ -54,7 +65,7 @@ function render(){
   const good=r.results.filter(Boolean).length;h+='<div class="done"><h3>Тема пройдена</h3><p>Решено '+r.p+' из '+l.practice.length+'. Без подсказок и повторных попыток: '+good+'.</p><p>'+(good===l.practice.length?'Попробуй вспомнить правило завтра без подсказок.':'Если нужно, повтори объяснение и задания. Ошибки показывают, что ещё стоит потренировать.')+'</p></div><div class="actions"><button class="primary" id="advance">'+(i===lessons.length-1?'Вернуться к первой теме':'Следующая тема →')+'</button><button id="repeat">Повторить задания</button></div>'+(i===lessons.length-1?'<p class="personal"><a href="/trainers/grade8-roots-pythagoras.html">К тренажёру по Пифагору →</a></p><p class="board-label">На общей доске выберите «Квадратные корни и теорема Пифагора» в меню тренажёров.</p>':'');
  }else{
   const q=l.practice[r.p],key=q.o?String(r.choice):String(Number(r.value.trim().replace(',','.')));
-  const fb=r.feedback===1?'Верно. '+q.e:r.feedback===2?(q.wrong[key]||'Пока не получилось. Прочитай подсказку или вернись к объяснению.'):'';
+  const fb=r.feedback===1?'Верно. '+q.e:r.feedback===2?(q.wrong[key]||(!q.o&&q.a>0&&Number(key)===-q.a?'Проверь знак. '+q.h[0]:q.h[Math.min(r.hint,1)])):'';
   h+='<div class="eyebrow">Задание '+(r.p+1)+' из '+l.practice.length+'</div><div class="question">'+mathText(q.q)+'</div>'+(q.o?'<div class="options">'+q.o.map((x,j)=>'<button data-choice="'+j+'" aria-pressed="'+(r.choice===j)+'" class="'+(r.choice===j?'selected':'')+'" '+(r.feedback===1?'disabled':'')+'>'+mathText(x)+'</button>').join('')+'</div>':'<div class="entry"><label for="entry">Ответ</label><input id="entry" inputmode="decimal" maxlength="20" autocomplete="off" '+(r.feedback===1?'disabled':'')+'></div>')+(r.hint?'<div class="hint"><b>Подсказка '+r.hint+' из 2.</b> '+q.h.slice(0,r.hint).map(mathText).join(' ')+'</div>':'')+'<div id="feedback" role="status" class="feedback '+(r.feedback===1?'ok':'')+'" '+(r.feedback===0?'hidden':'')+'>'+mathText(fb)+'</div><div class="actions">'+(r.feedback===1?'<button id="next" class="primary">Следующее задание →</button>':'<button id="check" class="primary">Проверить</button><button id="hintBtn" '+(r.hint===2?'disabled':'')+'>'+(r.hint===0?'Нужна подсказка':'Ещё подсказка')+'</button>')+'</div>';
  }
  $('main').innerHTML=h;
@@ -67,9 +78,25 @@ function render(){
  bind('repeat',()=>change(()=>{state.positions[i]=fresh(i);state.positions[i].view=1}));
  if(r.view!==1||r.p===l.practice.length)return;
  const q=l.practice[r.p],input=$('entry');
- if(input){input.value=r.value;input.oninput=()=>{r.value=input.value.replace(/[^0-9.,+ -]/g,'').slice(0,20);input.value=r.value;r.feedback=0;const f=$('feedback');if(f)f.hidden=true;changed()};input.onkeydown=e=>{if(e.key==='Enter'&&$('check')){e.preventDefault();$('check').click()}}}
+ if(input){
+  input.value=r.value;
+  input.oninput=()=>{
+   const text=input.value.replace(/−/g,'-');
+   // Preserve an invalid draft for correction without sending arbitrary text to the board.
+   r.value=/^[0-9.,+ -]{0,20}$/.test(text)?text:'';
+   r.feedback=0;$('feedback').hidden=true;changed();
+  };
+  input.onkeydown=e=>{if(e.key==='Enter'&&$('check')){e.preventDefault();$('check').click()}};
+ }
  $('main').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>change(()=>{r.choice=Number(b.dataset.choice);r.feedback=0}));
- bind('check',()=>{if(q.o?r.choice===null:r.value.trim()===''){const f=$('feedback');f.textContent=q.o?'Выбери один ответ.':'Введи число.';f.hidden=false;return}change(()=>{r.feedback=matches(q,r)?1:2;if(r.feedback===2)r.help=true})});
+ bind('check',()=>{
+  if(q.o?r.choice===null:decimalKey(r.value)===null){
+   const f=$('feedback');
+   f.textContent=q.o?'Выбери один ответ.':'Введи одно число, например 5, −2 или 0,5. Проверь знак и убери лишние символы.';
+   f.hidden=false;if(input)input.focus();return;
+  }
+  change(()=>{r.feedback=matches(q,r)?1:2;if(r.feedback===2)r.help=true});
+ });
  bind('hintBtn',()=>{if(r.hint<2)change(()=>{r.hint++;r.help=true})});
  bind('next',()=>{if(r.feedback===1)change(()=>{r.results.push(!r.help);r.p++;clearAnswer(r)})});
 }

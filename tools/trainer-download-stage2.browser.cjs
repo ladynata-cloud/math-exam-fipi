@@ -364,7 +364,10 @@ const scenarios = {
     await page.evaluate(id => { location.hash = `#task/${id}/independent`; }, parameter.id);
     await page.locator('#proof-review').waitFor({ state: 'attached' });
     await page.locator('#proof-draft').fill(argument);
-    for (let i = 0; i < parameter.final.length; i++) await page.locator(`#final-${i}`).fill('987654321');
+    const answer = page.locator('#final-0');
+    assert.equal(await page.locator('#final-form [data-final]').count(), 1);
+    assert.equal(await page.locator('.condition svg').count(), 0);
+    await answer.fill('(5;+∞)'); // The forbidden value a = 10 is still included.
     await submit(page, '#final-form');
     await page.locator('#feedback.error').waitFor();
     await page.locator('#proof-jump').click();
@@ -377,6 +380,31 @@ const scenarios = {
     await page.locator('#proof-jump').click();
     await marks.first().waitFor();
     assert(await marks.first().isChecked());
+    assert.equal(await answer.inputValue(), '(5;+∞)');
+    assert.equal(await page.locator('#completion').count(), 0);
+    await answer.fill('(5;10) ∪ (10;+∞)');
+    await submit(page, '#final-form');
+    await page.locator('#completion').waitFor();
+    const read = id => page.evaluate(key => ProfilePartTwoApp.store.read(key), id);
+    const corrected = await read(parameter.id);
+    assert(corrected.independent && !corrected.helped);
+    assert.deepEqual(corrected.attempts.map(item => item.correct), [false, true]);
+    assert.deepEqual(corrected.attempts[0].answers, ['(5;+∞)']);
+
+    const inequality = partTwoLessons.find(lesson => lesson.id === 'p16-repeated-root').tasks[3];
+    await page.evaluate(id => { location.hash = `#task/${id}/independent`; }, inequality.id);
+    await page.locator(`.modes a[aria-current="page"][href="#task/${inequality.id}/independent"]`).waitFor();
+    assert.equal(await page.locator('#final-form [data-final]').count(), 1);
+    await answer.fill('(-∞;-4] ∪ (1;+∞)'); // No isolated solution x = −1.
+    await submit(page, '#final-form');
+    await page.locator('#feedback.error').waitFor();
+    assert.equal(await page.locator('#completion').count(), 0);
+    await answer.fill('(-∞;-4] ∪ {-1} ∪ (1;+∞)');
+    await submit(page, '#final-form');
+    await page.locator('#completion').waitFor();
+    const saved = await read(inequality.id);
+    assert(saved.independent && !saved.helped);
+    assert.deepEqual(saved.attempts.map(item => item.correct), [false, true]);
   },
   'makarychev8-algebra': page => textbook(page, 'MakarychevApp', 'MakarychevCourse', 'p16'),
   'peterson6-math': page => textbook(page, 'PetersonApp', 'PetersonCourse', 'p12')

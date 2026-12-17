@@ -135,7 +135,7 @@ function answerUI(answer,options,value='',id='answer',context={}){
  const format=numeric?' Введи только число.':' Запиши только ответ.';
  return options?.length?`<p class="answer-instruction formula">${F(question)}${unit} Выбери один вариант.</p><div class="options" role="group" aria-label="${E(question)}">${options.map((o,i)=>`<button type="button" data-option="${i}">${F(o)}</button>`).join('')}</div>`:`<form class="answer-form" id="answerForm"><label class="formula" for="${id}">${F(question)}${unit}${format}</label><input id="${id}" maxlength="${ANSWER_LIMIT}" autocomplete="off" spellcheck="false" inputmode="${String(answer).includes('/')?'text':numeric?'decimal':'text'}" value="${E(bounded(value,ANSWER_LIMIT))}"><button class="primary" type="submit">Проверить</button></form>`;
 }
-function bindAnswer(options,submit,onDraft=()=>{}){if(options?.length){$$('[data-option]').forEach(b=>b.onclick=()=>submit(options[Number(b.dataset.option)]))}else{const a=$('#answer');a.oninput=()=>{a.value=bounded(a.value,ANSWER_LIMIT);onDraft(a.value)};$('#answerForm').onsubmit=e=>{e.preventDefault();a.value=bounded(a.value,ANSWER_LIMIT);submit(a.value)}}}
+function bindAnswer(options,submit,onDraft=()=>{},visibleHint=""){if(options?.length){$$('[data-option]').forEach(b=>b.onclick=()=>submit(options[Number(b.dataset.option)]))}else{const a=$('#answer');a.oninput=()=>{a.value=bounded(a.value,ANSWER_LIMIT);onDraft(a.value);if(!$("#feedback").classList.contains("hint"))feedback(visibleHint,visibleHint?"hint":"")};$('#answerForm').onsubmit=e=>{e.preventDefault();a.value=bounded(a.value,ANSWER_LIMIT);submit(a.value)}}}
 function feedback(text,cls=''){const el=$('#feedback');el.className='feedback '+cls;el.innerHTML=F(text)}
 function steps(l,s){const i=route.index!==null?Math.min(route.index,l.examples.length-1):s.example||0;s.example=i;const ex=l.examples[i];const st=s.examples[i]||(s.examples[i]={n:0,rows:[],draft:'',help:false,revealed:false});const complete=st.n>=ex.steps.length;
  $('#lessonBody').innerHTML=`<section class="panel"><div class="row space"><p class="eyebrow">Авторский разбор · ${i+1} из ${l.examples.length}</p><div class="step-choice">${l.examples.map((e,n)=>`<button data-example="${n}" class="${n===i?'selected':''}" aria-label="Разбор ${n+1}">${n+1}</button>`).join('')}</div></div><div class="exercise-prompt formula">${F(ex.prompt)}</div><div class="steps">${ex.steps.slice(0,st.n).map((step,n)=>`<section class="step completed"><p class="step-num">Шаг ${n+1} · ${st.rows[n]?.help?'с подсказкой':'собран'}</p><p class="formula">${F(step.prompt)}</p><div class="result formula">${F(step.explain)} <strong>${F(displayAnswer(step.answer))}</strong></div></section>`).join('')}${complete?`<div class="callout"><h3>Решение собрано</h3><p class="formula">Ответ: <strong>${F(displayAnswer(ex.answer))}</strong> ${E(ex.unit||'')}.</p><p class="note">Разбор — это обучение. Самостоятельность проверим на других заданиях.</p></div><div class="actions"><button class="primary" id="nextExample">${i<l.examples.length-1?'Следующий разбор →':'К тренировке →'}</button></div>`:`<section class="step current"><p class="step-num">Шаг ${st.n+1} из ${ex.steps.length}</p><p class="formula">${F(ex.steps[st.n].prompt)}</p>${answerUI(ex.steps[st.n].answer,ex.steps[st.n].options,st.draft,'answer',ex.steps[st.n])}<button id="stepHint">Хочешь подсказку?</button><button class="help-link" id="stepReveal">Показать этот шаг</button><div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="stepHelp"></div>${arithmeticButton()}</section>`}</div><button class="help-link" id="openBasics">Нужны основы</button></section>`;
@@ -143,14 +143,83 @@ function steps(l,s){const i=route.index!==null?Math.min(route.index,l.examples.l
  if(complete){$('#nextExample').onclick=()=>{if(i<l.examples.length-1){s.example=i+1;save();go(`#lesson/${l.id}/steps/${i+1}`)}else go(`#lesson/${l.id}/practice`)};return}
  const step=ex.steps[st.n];$('#trainArithmetic').onclick=()=>openArithmetic(step,ex,l);let advanced=false;function advance(help){if(advanced)return;advanced=true;st.rows.push({help:help||st.help});st.n++;st.help=false;st.revealed=false;st.draft='';save();steps(l,s);$('.step.current')?.scrollIntoView({block:'nearest'})}
  function showStepHelp(){if(!st.revealed)return;$('#stepHelp').innerHTML=`<div class="callout"><p class="formula">${F(step.explain)}</p><p class="formula">Результат этого шага: <strong>${F(displayAnswer(step.answer))}</strong>${step.unit?' '+E(step.unit):''}.</p><button id="continueStep" class="primary" type="button">Продолжить с подсказкой →</button></div>`;$('#continueStep').onclick=()=>advance(true)}
- if(st.help)feedback(step.hint,'hint');showStepHelp();bindAnswer(step.options,v=>{if(advanced||!validAnswer(v,step.answer))return;if(equivalent(v,step.answer)){advance(false)}else{st.draft=v;save();feedback('Пока не совпало. Попробуй ещё раз или открой подсказку.','error')}},v=>{st.draft=v;save()});$('#stepHint').onclick=()=>{if(advanced)return;st.help=true;save();feedback(step.hint,'hint')};$('#stepReveal').onclick=()=>{if(advanced)return;st.help=true;st.revealed=true;save();showStepHelp()};
+ if(st.help)feedback(step.hint,'hint');showStepHelp();bindAnswer(step.options,v=>{if(advanced||!validAnswer(v,step.answer))return;if(equivalent(v,step.answer)){advance(false)}else{st.draft=v;save();feedback(st.n<ex.steps.length-1&&equivalent(v,ex.answer)?'Введён ответ ко всей задаче. Проверь, что требуется на текущем шаге.':st.n>0&&equivalent(v,ex.steps[st.n-1].answer)?'Это результат прошлого шага. Прочитай вопрос следующего шага.':'Пока не совпало. Попробуй ещё раз или открой подсказку.','error')}},v=>{st.draft=v;save()},st.help?step.hint:'');$('#stepHint').onclick=()=>{if(advanced)return;st.help=true;save();feedback(step.hint,'hint')};$('#stepReveal').onclick=()=>{if(advanced)return;st.help=true;st.revealed=true;save();showStepHelp()};
 }
 function displayAnswer(a){if(Array.isArray(a))a=a[0];return String(a).replace(/^(-?\d+)\/(\d+)$/,'[[$1/$2]]').replace(/^(-?\d+) (\d+)\/(\d+)$/,'$1 [[$2/$3]]')}
+// Only numerical observations from the practice pool. The independent
+// five-question check never calls this function or displays these prompts.
+const practiceChecks={
+ '5-03':[12,'Это расстояние между крайними отметками. Сколько равных промежутков нужно им заполнить?'],
+ '5-04':[30,'Это разность подписанных чисел. Распредели её поровну между промежутками.'],
+ '5-05':[4,'Столько штрихов внутри. Проведи пальцем от левого края до первого штриха и считай каждый переход до правого края.'],
+ '5-12':[40,'Столько получилось бы при отсчёте от нуля. С какого значения начинается участок шкалы?'],
+ '5-13':[12,'Столько прибавили к исходной отметке. От какого числа началось движение?'],
+ '11-01':[103,'Вместе с 28 должно получиться 75. Может ли первое слагаемое быть больше всей суммы?'],
+ '11-02':[131,'Подставь это число вместо x. Можно ли вычесть его из 94 и получить 37?'],
+ '11-07':[68,'Это значение всей скобки. Чему равен x, если к нему уже прибавили 18?'],
+ '11-08':[55,'Это значение скобки. Как связаны x, 12 и это число?'],
+ '14-05':[7,'Столько осталось после деления. Сколько полных групп по 8 можно составить?'],
+ '14-06':[126,'Это делитель, умноженный на неполное частное. Как учесть ещё и остаток?'],
+ '14-07':[6,'Из такого остатка можно собрать ещё одну полную группу. Проверь границу остатка.'],
+ '14-09':[7,'В последней коробке не хватит яблок до восьми. Сколько коробок удалось заполнить доверху?'],
+ '14-10':[6,'В этих коробках поместится 48 яблок. Осталось ли место для остальных?'],
+ '16-01':[224,'Так получилось бы со скобками вокруг разности. Какое действие в исходном примере имеет приоритет?'],
+ '16-02':[8,'Так получилось бы без скобок. Найди сначала значение выражения в скобках.'],
+ '16-03':[3,'Здесь 72 делят только на 8. Деление и умножение одной ступени выполняют слева направо.'],
+ '16-04':[50,'Это результат вычитания суммы двух последних чисел. Проверь, какие знаки стоят перед 25 и 15.'],
+ '16-05':[10,'Здесь на 6 делят только 42. Какое слагаемое пока остаётся без изменений?'],
+ '16-10':[96,'Множители 2 и 4 стоят в скобках. Какое число служит делителем?'],
+ '17-07':[3,'Это показатель. Какое число повторяется в произведении?'],
+ '17-08':[5,'Это основание. Сколько раз его нужно взять множителем?'],
+ '17-11':[13,'Это сумма квадратов. Здесь в квадрат возводится вся скобка. Чему равно её значение?'],
+ '18-01':[3,'Получилось три пары множителей. Выпиши оба числа каждой пары и пересчитай разные делители.'],
+ '18-12':[3,'Это число разных простых множителей. Сколько множителей записано с учётом повторений?'],
+ '21-01':[26,'Это длина границы в сантиметрах. Сколько квадратов 1 см² поместится внутри, если в ряду их 8?'],
+ '21-02':[28,'Это периметр квадрата. Представь ряды по 7 квадратных метров. Сколько рядов?'],
+ '21-05':[42,'Столько метров займёт ограда. Сколько рядов по 15 квадратных метров внутри площадки?'],
+ '21-06':[9,'Это длина стороны. Сколько единичных квадратов заполнят всю фигуру?'],
+ '21-08':[70,'Это площадь исходного листа. Найди площадь вырезанного квадрата.'],
+ '21-10':[14,'В условии разные единицы длины. Вырази обе стороны в сантиметрах.'],
+ '21-13':[112,'Это площадь всей клумбы. Какая её часть занята розами?'],
+ '22-01':[70,'Так меняется длина. В квадратном дециметре по 10 см и в длину, и в ширину. Сколько квадратных сантиметров в одном таком квадрате?'],
+ '22-02':[40,'Изменился только один размер. Сколько рядов по 10 дм² помещается в одном квадратном метре?'],
+ '22-03':[90,'В одном ряду 10 см². Сколько таких рядов образуют квадратный дециметр?'],
+ '22-06':[2000,'Здесь изменилась только длина. Представь квадрат со стороной 1000 м и найди его площадь.'],
+ '22-08':[80,'Посчитай миллиметры и по длине, и по ширине квадрата со стороной 1 см.'],
+ '22-13':[3000,'Это площадь в квадратных метрах. Сколько полных групп по 100 м² получится?'],
+ '23-08':[16,'Это площадь одной грани куба. Сколько таких граней нужно покрыть?'],
+ '23-09':[31,'Такова площадь трёх соседних граней. Найди для каждой из них противоположную.'],
+ '24-01':[20,'Столько кубиков в одном слое. Сколько слоёв поместится по высоте?'],
+ '24-02':[16,'Это площадь грани. Сколько слоёв единичных кубиков нужно уложить?'],
+ '24-04':[700,'Столько квадратных сантиметров в основаниях семи кубов. Сколько слоёв высотой 1 см помещается в 1 дм?'],
+ '24-06':[60,'Столько кубиков в одном слое. Что показывает высота коробки?'],
+ '24-10':[30000,'Это объём в кубических сантиметрах. Сколько групп по 1000 см³ составит весь объём?'],
+ '24-11':[30,'Одна длина указана в дециметрах. Сначала вырази её в сантиметрах.'],
+ '24-12':[4,'Во столько раз выросла площадь основания. Как изменилась высота?'],
+ '28-01':[24,'Это площадь клумбы в квадратных метрах. Сколько цветов приходится на каждый из них?'],
+ '28-02':[5,'В пяти упаковках 30 плиток. Хватит ли их на всю дорожку?'],
+ '28-03':[63,'Это площадь огорода. Чтобы измерить ограду, пройди вдоль всех четырёх сторон.'],
+ '28-05':[4,'Столько упаковок покроют 16 м². Как купить плитки для оставшегося участка?'],
+ '28-12':[4,'Этих упаковок хватит на 40 подарков. Все ли подарки получили коробочку?']
+};
+function checkPractice(t,value){
+ const row=practiceChecks[t.id];
+ if(row&&equivalent(value,row[0]))return row[1];
+ const division=t.prompt.match(/^Найди остаток при делении (\d+) на (\d+)\./);
+ if(division){
+  const a=Number(division[1]),b=Number(division[2]),v=CourseMath.parse(value);
+  if(equivalent(value,Math.floor(a/b)))return 'Это число полных групп. Сколько единиц останется вне этих групп?';
+  if(v&&v.n>=BigInt(b)*v.d)return 'Из такого остатка можно выделить ещё одну группу по '+b+'. Проверь, сколько полных групп помещается в '+a+'.';
+ }
+ const power=t.prompt.match(/^Вычисли (\d+)\^(\d+)\./);
+ if(power&&equivalent(value,power[1]*power[2]))return 'Получилось произведение основания и показателя. Запиши ряд из '+power[2]+' одинаковых множителей, каждый из которых равен '+power[1]+'.';
+ return 'Пока не совпало. Проверь вычисления. Подсказка доступна, когда понадобится.';
+}
 function practicePool(l){return l.tasks.slice(0,-5)}
 function practice(l,s){const pool=practicePool(l);let i=route.index!==null?Math.min(route.index,pool.length-1):s.practice||0;i=Math.max(0,Math.min(i,pool.length-1));s.practice=i;const t=pool[i],st=taskstate(l.id,t);save();$('#lessonBody').innerHTML=`<section class="panel"><div class="row space"><p class="eyebrow">Авторская тренировка · ${i+1} из ${pool.length}</p>${badge(st)}</div><div class="progressbar"><span style="width:${100*pool.filter(t=>taskstate(l.id,t).solved).length/pool.length}%"></span></div><div class="exercise-prompt formula">${F(t.prompt)}</div>${st.solved?`<div class="feedback good formula">Верно. Ответ: <strong>${F(displayAnswer(t.answer))}</strong> ${E(t.unit||'')}.</div>`:answerUI(t.answer,t.options,st.draft,'answer',t)}<div class="row"><button id="hint">Хочешь подсказку?</button><button class="help-link" id="showSolution">Разобрать по шагам</button></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="solution"></div>${arithmeticButton()}<div class="actions"><button class="${st.solved?'primary':''}" id="nextTask">${i===pool.length-1?'К проверке →':st.solved?'Следующее задание →':'Пока пропустить →'}</button>${i>0?'<button id="previousTask">← Назад</button>':''}</div><button class="help-link" id="openBasics">Нужны основы</button><p class="note">${pool.filter(t=>taskstate(l.id,t).solved).length} из ${pool.length} решено. Повторная проверка одного задания не прибавляет баллы.</p></section>`;
  $('#trainArithmetic').onclick=()=>openArithmetic(t,l);
  function renderHelp(){if(st.help>=1)feedback(t.hint,'hint');if(st.help>=2)$('#solution').innerHTML=`<div class="callout"><h3>Разбор</h3>${t.solution.map((x,n)=>`<p class="formula">${n+1}. ${F(x)}</p>`).join('')}<p class="formula">Ответ: ${F(displayAnswer(t.answer))} ${E(t.unit||'')}</p></div>`}renderHelp();
- if(!st.solved)bindAnswer(t.options,v=>{if(st.solved||!validAnswer(v,t.answer))return;st.draft=v;st.attempts++;if(equivalent(v,t.answer)){st.solved=true;st.result=st.help?'assisted':st.attempts>1?'corrected':'independent';st.solvedAt=new Date().toISOString();save();practice(l,s)}else{save();feedback('Пока не совпало. Проверь вычисления. Подсказка доступна, когда понадобится.','error')}},v=>{st.draft=v;save()});
+ if(!st.solved)bindAnswer(t.options,v=>{if(st.solved||!validAnswer(v,t.answer))return;st.draft=v;st.attempts++;if(equivalent(v,t.answer)){st.solved=true;st.result=st.help?'assisted':st.attempts>1?'corrected':'independent';st.solvedAt=new Date().toISOString();save();practice(l,s)}else{save();feedback(checkPractice(t,v),'error')}},v=>{st.draft=v;save()},st.help?t.hint:'');
  $('#hint').onclick=()=>{st.help=Math.max(1,st.help);save();renderHelp()};$('#showSolution').onclick=()=>{st.help=2;save();renderHelp()};$('#nextTask').onclick=()=>{if(i===pool.length-1)go(`#lesson/${l.id}/check`);else{s.practice=i+1;save();go(`#lesson/${l.id}/practice/${i+1}`)}};if($('#previousTask'))$('#previousTask').onclick=()=>{s.practice=i-1;save();go(`#lesson/${l.id}/practice/${i-1}`)};$('#openBasics').onclick=()=>{if(!st.solved){st.help=Math.max(1,st.help);save()}basics(l)};
 }
 function examView(l,s){const pool=l.tasks.slice(-5),x=s.exam;$('#lessonBody').innerHTML=`<section class="panel" id="examPanel"></section>`;const host=$('#examPanel');
@@ -197,6 +266,16 @@ async function init(){try{const files=window.VILENKIN_DATA?.lessons||await Promi
  else $('#main').replaceChildren(notice);
  console.error(e);
 }}
+// The offline bundle has an absolute catalogue link and no local year pages.
+const catalogue=$('.top nav a[href="/courses/"]');
+if(catalogue&&!window.VILENKIN_DATA){
+ catalogue.textContent='Все курсы';
+ const annual=document.createElement('a');
+ annual.href='/courses/vilenkin-5/';
+ annual.textContent='Обе части';
+ catalogue.after(annual);
+ $('.top nav a[href="#home"]').textContent='Часть 1';
+}
 init();
 
 // Keep the existing site's navigation button in the course menu as on Peterson 5.

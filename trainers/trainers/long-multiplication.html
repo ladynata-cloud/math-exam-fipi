@@ -8,25 +8,37 @@
     :root { --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; }
     body { margin: 20px; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; line-height: 1.35; }
     .wrap { max-width: 1120px; margin: 0 auto; }
+    .wrap, .wrap * { box-sizing: border-box; min-width: 0; }
     h1 { font-size: 20px; margin: 0 0 10px; }
 
     .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin: 12px 0 16px; }
-    button { padding: 8px 12px; cursor:pointer; }
-    input[type="number"] { width: 140px; padding:6px 8px; }
-    .status { padding: 8px 10px; border-radius: 10px; background: #f3f4f6; }
-    .ok { background:#ecfdf5; }
-    .bad { background:#fef2f2; }
-
-    .board { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
-    .card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; }
-    .problem { min-width: 440px; }
-    .side { flex:1; min-width: 340px; }
-
+    .numbers { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .numbers input { display:block; width:100%; margin-top:4px; }
+    button { padding: 8px 12px; cursor:pointer; font:inherit; min-height:44px; }
+    input[type="number"] { padding:6px 8px; font:inherit; min-height:44px; }
+    .status { margin:10px 0; padding: 8px 10px; border-radius: 10px; background: #f3f4f6; }
+    .ok { background:#ecfdf5; color:#065f46; }
+    .bad { background:#fff5e5; color:#78350f; }
+    .board { display:grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap:20px; align-items:start; }
+    .card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; overflow-wrap:anywhere; }
     .col {
       font-family: var(--mono);
-      font-size: 34px;
-      line-height: 1.1;
+      font-size: clamp(24px, 7vw, 34px);
+      line-height: 1.15;
       white-space: pre;
+      width:max-content;
+      max-width:100%;
+      margin:auto;
+      overflow-x:auto;
+    }
+    @media (max-width:820px) {
+      .board { grid-template-columns:minmax(0,1fr); }
+    }
+    @media (max-width:480px) {
+      body { margin:10px; }
+      .card { padding:12px; }
+      .bar { gap:8px; }
+      .status { padding-right:45px; }
     }
 
     .mode {
@@ -37,18 +49,22 @@
 
     .grid {
       display:grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px 14px;
-      align-items:end;
+      align-items:start;
       margin-top: 10px;
     }
     .cell { display:flex; flex-direction:column; gap:6px; }
+    .cell label { min-height:2.7em; }
+    #inputsFinal { grid-template-columns:minmax(0,1fr); }
+    #inputsFinal label { min-height:auto; }
+    #stepInfo { margin-top:12px; font-weight:600; }
+    #calculation { display:block; font-size:1.35rem; color:#174b8e; }
     .cell input[type="number"] { width: 100%; }
 
     .actions { margin-top: 12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 
     .small { font-size: 14px; opacity: .85; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#f3f4f6; font-size: 13px; }
     .kbd { font-family: var(--mono); padding:2px 6px; border:1px solid #e5e7eb; border-bottom-width:2px; border-radius: 8px; }
 
     .boxTitle { font-weight: 700; margin-bottom: 8px; }
@@ -69,94 +85,89 @@
 
 <body>
 <div class="wrap">
-  <h1>Умножение столбиком — “жёсткий” ОГЭ-режим (переносы по шагам)</h1>
+  <h1>Умножение столбиком</h1>
 
   <div class="bar">
-    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-      <label><b>Верхнее число:</b></label>
-      <input id="aIn" type="number" min="0" step="1" value="347">
-      <label><b>Нижнее число:</b></label>
-      <input id="bIn" type="number" min="0" step="1" value="56">
+    <div class="numbers">
+      <label>Верхнее число
+        <input id="aIn" type="number" inputmode="numeric" min="0" step="1" value="347">
+      </label>
+      <label>Нижнее число
+        <input id="bIn" type="number" inputmode="numeric" min="0" step="1" value="56">
+      </label>
     </div>
 
     <button id="startBtn">Начать</button>
     <button id="randomBtn">Случайный пример</button>
     <button id="resetBtn">Сброс</button>
 
-    <div id="status" class="status">Введи числа и нажми «Начать».</div>
   </div>
 
   <div class="board">
     <div class="card problem">
-      <div class="col" id="colOut">—</div>
+      <div class="col" id="colOut" tabindex="0" role="region" aria-label="Умножение столбиком">—</div>
 
       <div class="mode">
         <label style="display:flex; align-items:center; gap:8px;">
           <input id="strictMode" type="checkbox" checked>
-          <span><b>ОГЭ-контроль переносов</b> (поразрядно вводим цифру и перенос)</span>
+          <span>По одной цифре с переносом</span>
         </label>
         <label style="display:flex; align-items:center; gap:8px;">
           <input id="needFinal" type="checkbox" checked>
-          <span><b>Требовать итог</b> (ученик вводит финальный ответ)</span>
+          <span>Самостоятельно найти итог</span>
         </label>
-        <span class="small">Если снять ОГЭ-контроль — можно вводить частичные произведения целиком.</span>
+        <div class="small">Сними первую галочку, чтобы вводить строку целиком.</div>
       </div>
 
-      <div class="grid" id="inputsStrict">
+      <div id="stepInfo" aria-live="polite">
+        <span id="place"></span>
+        <span id="calculation"></span>
+      </div>
+      <div class="grid" id="inputsStrict" style="display:none;">
         <div class="cell">
-          <label for="digitAns">Цифра в этом разряде</label>
-          <input id="digitAns" type="number" min="0" max="9" step="1">
+          <label for="digitAns">Пишем цифру</label>
+          <input id="digitAns" type="number" inputmode="numeric" min="0" max="9" step="1">
           <div class="small" id="noteDigit">—</div>
         </div>
         <div class="cell">
-          <label for="carryAns">Перенос в следующий разряд</label>
-          <input id="carryAns" type="number" min="0" step="1">
+          <label for="carryAns">Переносим</label>
+          <input id="carryAns" type="number" inputmode="numeric" min="0" step="1">
           <div class="small" id="noteCarry">—</div>
         </div>
       </div>
 
       <div class="grid" id="inputsLite" style="display:none;">
         <div class="cell">
-          <label for="partAns">Частичное произведение (верхнее × текущая цифра снизу)</label>
-          <input id="partAns" type="number" min="0" step="1">
-          <div class="small" id="notePart">—</div>
-        </div>
-        <div class="cell">
-          <label for="digitControl">Текущая цифра снизу (контроль)</label>
-          <input id="digitControl" type="number" min="0" max="9" step="1">
+          <label for="digitControl">Цифра снизу</label>
+          <input id="digitControl" type="number" inputmode="numeric" min="0" max="9" step="1">
           <div class="small" id="noteCtrl">—</div>
         </div>
+        <div class="cell">
+          <label for="partAns">Произведение</label>
+          <input id="partAns" type="number" inputmode="numeric" min="0" step="1">
+          <div class="small" id="notePart">—</div>
+        </div>
       </div>
 
-      <div class="grid" id="inputsFinal">
+      <div class="grid" id="inputsFinal" style="display:none;">
         <div class="cell">
           <label for="finalAns">Итоговое произведение</label>
-          <input id="finalAns" type="number" min="0" step="1">
+          <input id="finalAns" type="number" inputmode="numeric" min="0" step="1">
           <div class="small" id="noteFinal">—</div>
-        </div>
-        <div class="cell">
-          <div class="small">
-            <span class="pill">Порядок</span>
-            идём по нижнему числу справа налево: умножили на цифру → записали строку → сдвиг → в конце итог.
-          </div>
         </div>
       </div>
 
-      <div class="actions">
+      <div id="status" class="status" role="status">Выбери числа и нажми «Начать».</div>
+      <div class="actions" id="actions" style="display:none;">
         <button id="checkBtn">Проверить шаг</button>
-        <span class="small">Enter: <span class="kbd">Enter</span></span>
+        <span class="small">или <span class="kbd">Enter</span></span>
       </div>
     </div>
 
     <div class="card side">
-      <div class="boxTitle">Лог (для тебя / для ученика)</div>
+      <div class="boxTitle">Твои шаги</div>
       <div class="log" id="logOut">—</div>
-
-      <hr style="border:none; border-top:1px solid #e5e7eb; margin: 14px 0;">
-      <div class="small">
-        В ОГЭ-режиме тренажёр заставляет “помнить алгоритм”: каждое действие — это “цифра ответа” и “перенос”.
-        Это то, что чаще всего и разваливается у подростков.
-      </div>
+      <p class="small">Начни справа. Умножь всё верхнее число на единицы нижнего, потом на десятки и так далее. Десятки в 10 раз крупнее единиц, поэтому вторую строку сдвигаем на один разряд влево. В конце сложи строки.</p>
     </div>
   </div>
 </div>
@@ -182,6 +193,10 @@
 
   const inputsStrict = el('inputsStrict');
   const inputsLite = el('inputsLite');
+  const inputsFinal = el('inputsFinal');
+  const actions = el('actions');
+  const place = el('place');
+  const calculation = el('calculation');
 
   const digitAns = el('digitAns');
   const carryAns = el('carryAns');
@@ -204,16 +219,20 @@
     status.className = 'status' + (kind === 'ok' ? ' ok' : kind === 'bad' ? ' bad' : '');
   }
 
-  function sanitizeInt(v, fallback = null) {
-    if (v === '' || v === null || v === undefined) return fallback;
-    const n = Number(v);
-    if (!Number.isFinite(n)) return fallback;
-    return Math.trunc(n);
+  // Keep the operands and whole rows exact, even beyond Number.MAX_SAFE_INTEGER.
+  function whole(v) {
+    return /^\d+$/.test(v) ? BigInt(v) : null;
+  }
+
+  function oneDigit(v) {
+    return /^\d$/.test(v) ? Number(v) : null;
   }
 
   function spaces(n){ return n > 0 ? ' '.repeat(n) : ''; }
 
   function resetUI() {
+    inputsStrict.style.display = inputsLite.style.display = inputsFinal.style.display = actions.style.display = 'none';
+    place.textContent = calculation.textContent = '';
     colOut.textContent = '—';
     logOut.textContent = '—';
 
@@ -267,11 +286,11 @@
   }
 
   function start() {
-    const a = sanitizeInt(aIn.value, null);
-    const b = sanitizeInt(bIn.value, null);
+    const a = whole(aIn.value);
+    const b = whole(bIn.value);
 
-    if (a === null || b === null || a < 0 || b < 0) {
-      setStatus('Проверь числа: оба должны быть целые и ≥ 0.', 'bad');
+    if (a === null || b === null) {
+      setStatus('Введи оба числа цифрами без знака и запятой. Ноль тоже подходит.', 'bad');
       return;
     }
 
@@ -315,7 +334,6 @@
   }
 
   function expectedStrictStep() {
-    // Если дошли до конца цифр сверху — нужно "сбросить перенос" (если он есть) и закончить строку
     const { dB, dA } = currentContext();
     const t = dA * dB + st.carry;
     const digit = t % 10;
@@ -323,92 +341,84 @@
     return { digit, carry, t };
   }
 
-  function finishRowIfNeeded() {
-    // Если мы обработали все цифры a (col == aDigits.length), добавим перенос если есть, сформируем строку
-    if (st.col < st.aDigits.length) return false;
+  function placeName(index) {
+    const names = ['единицы', 'десятки', 'сотни', 'тысячи', 'десятки тысяч', 'сотни тысяч'];
+    return names[index] || (index + 1) + '-й разряд справа';
+  }
 
-    if (st.carry > 0) {
-      // перенос становится старшей цифрой строки
-      st.rowDigits.push(st.carry);
-      st.log.push(`В конце строки дописываем перенос ${st.carry}.`);
-      st.carry = 0;
-    }
+  function finish() {
+    st.finished = true;
+    const result = st.a * st.b;
+    st.log.push(`Итог: ${st.a} × ${st.b} = ${result}`);
+    render();
+    setStatus(`Готово! ${st.a} × ${st.b} = ${result}. Попробуй случайный пример.`, 'ok');
+  }
 
-    // rowDigits собраны справа налево → переворачиваем
-    const part = Number(st.rowDigits.slice().reverse().join('') || '0');
-    const shifted = String(part) + '0'.repeat(st.row);
-
+  function finishRow(part) {
+    // Both input modes finish the same unshifted row and reset its carry.
+    const d = st.bDigits[st.row];
+    const factor = 10n ** BigInt(st.row);
+    const shifted = String(part * factor);
     st.partialsShifted.push(shifted);
-    st.log.push(`Строка готова: ${part} (сдвиг на ${st.row} нулей → ${shifted})`);
+    st.log.push(`${placeName(st.row)}: ${st.a} × ${d} = ${part}.`);
+    if (st.row > 0) st.log.push(`С учётом разряда: ${part} × ${factor} = ${shifted}.`);
+    if (d === 0) st.log.push('Нулевая строка тоже занимает свой разряд.');
     st.log.push('');
 
-    // переход к следующей строке
     st.row += 1;
     st.col = 0;
     st.carry = 0;
     st.rowDigits = [];
+    digitAns.value = carryAns.value = partAns.value = digitControl.value = '';
 
-    // если строк больше нет — переходим к финалу
     if (st.row >= st.bDigits.length) {
-      // всё, ждём итог (или сразу показываем)
-      return true;
+      if (!needFinal.checked) { finish(); return; }
+      setStatus('Все строки готовы. Введи итог.', 'ok');
+    } else {
+      setStatus(`Строка готова. Начни снова справа в верхнем числе. Снизу теперь ${placeName(st.row)}.`, 'ok');
     }
-    return false;
+    render();
+    focusSmart();
   }
 
   function renderNotes() {
-    if (!st) return;
-
-    if (st.finished) {
-      noteFinal.textContent = `Готово: ${st.a}×${st.b}=${st.a * st.b}`;
-      noteDigit.textContent = '—';
-      noteCarry.textContent = '—';
-      notePart.textContent = '—';
-      noteCtrl.textContent = '—';
-      return;
-    }
-
-    const strict = strictMode.checked;
-
-    // Если уже все строки готовы — режим финала
+    place.textContent = calculation.textContent = '';
+    if (st.finished) return;
     if (st.row >= st.bDigits.length) {
-      noteFinal.textContent = `Введи итог: ${st.a} × ${st.b}`;
-      noteDigit.textContent = '—';
-      noteCarry.textContent = '—';
-      notePart.textContent = '—';
-      noteCtrl.textContent = '—';
+      calculation.textContent = `${st.a} × ${st.b}`;
+      noteFinal.textContent = st.partialsShifted.length === 1
+        ? 'Получилась одна строка. Перепиши её в ответ.'
+        : 'Сложи строки справа налево. Нули для сдвига уже дописаны.';
       return;
     }
 
     const { dB, dA, placeRow, placeCol } = currentContext();
-
-    if (strict) {
-      noteDigit.textContent = `Строка: умножаем на цифру снизу ${dB} (разряд: ${placeRow === 0 ? 'единицы' : placeRow === 1 ? 'десятки' : placeRow + '-й'}). Сейчас: ${dA}×${dB} + перенос ${st.carry}`;
-      noteCarry.textContent = `Перенос — это ⌊( ${dA}×${dB}+${st.carry} ) / 10⌋`;
-      noteFinal.textContent = `Итог будет после всех строк.`;
-      notePart.textContent = '—';
-      noteCtrl.textContent = '—';
+    place.textContent = `Снизу — ${placeName(placeRow)}.`;
+    if (strictMode.checked) {
+      place.textContent += ` Сверху — ${placeName(placeCol)}.`;
+      calculation.textContent = `${dA} × ${dB}` + (st.carry ? ` + ${st.carry} (перенос)` : '');
+      noteDigit.textContent = 'Последняя цифра результата.';
+      noteCarry.textContent = 'Сколько полных десятков? Если нет, впиши 0.';
     } else {
-      noteCtrl.textContent = `Сейчас цифра снизу: ${dB} (справа налево).`;
-      notePart.textContent = `Нужно: ${st.a} × ${dB} (без сдвига).`;
-      noteFinal.textContent = `Итог после всех строк.`;
-      noteDigit.textContent = '—';
-      noteCarry.textContent = '—';
+      calculation.textContent = `${st.a} × ?`;
+      noteCtrl.textContent = `Возьми цифру № ${placeRow + 1} справа.`;
+      notePart.textContent = 'Умножь на эту цифру. Сдвиг добавим потом.';
     }
   }
 
   function render() {
-    if (!st) return;
-
-    inputsStrict.style.display = strictMode.checked ? 'grid' : 'none';
-    inputsLite.style.display = strictMode.checked ? 'none' : 'grid';
-
-    const showFinal = st.finished || (!needFinal.checked && st.row >= st.bDigits.length);
-    const finalValue = st.a * st.b;
-
-    colOut.textContent = formatColumn(st.a, st.b, st.partialsShifted, showFinal, finalValue);
+    const rowsDone = st.row >= st.bDigits.length;
+    inputsStrict.style.display = !rowsDone && strictMode.checked ? 'grid' : 'none';
+    inputsLite.style.display = !rowsDone && !strictMode.checked ? 'grid' : 'none';
+    inputsFinal.style.display = rowsDone && !st.finished ? 'grid' : 'none';
+    actions.style.display = st.finished ? 'none' : 'flex';
+    const rows = st.partialsShifted.slice();
+    if (strictMode.checked && st.rowDigits.length) {
+      rows.push('…' + st.rowDigits.slice().reverse().join('') + '0'.repeat(st.row));
+    }
+    colOut.textContent = formatColumn(st.a, st.b, rows, st.finished, st.a * st.b);
+    colOut.scrollLeft = colOut.scrollWidth;
     logOut.textContent = st.log.length ? st.log.join('\n') : '—';
-
     renderNotes();
   }
 
@@ -424,117 +434,78 @@
     if (!st) { setStatus('Сначала нажми «Начать».', 'bad'); return; }
     if (st.finished) { setStatus('Уже готово 🙂', 'neutral'); return; }
 
-    // Финал?
     if (st.row >= st.bDigits.length) {
-      if (!needFinal.checked) {
-        st.finished = true;
-        render();
-        setStatus(`Готово! Ответ: ${st.a * st.b}.`, 'ok');
-        return;
-      }
-
-      const fin = sanitizeInt(finalAns.value, null);
-      if (fin === null) { setStatus('Введи итоговое произведение.', 'bad'); return; }
+      const fin = whole(finalAns.value);
+      if (fin === null) { setStatus('Запиши итог цифрами без знака и запятой.', 'bad'); return; }
       if (fin !== st.a * st.b) {
-        setStatus(`Итог неверный. Проверь сумму строк/перемножение: ${st.a}×${st.b}.`, 'bad');
+        const sum = st.partialsShifted.join(' + ');
+        setStatus(st.row === 1 ? 'Сравни ответ с единственной строкой под чертой.'
+          : `Сложи ${sum}. Начни с единиц. Сохрани нули, которые стоят справа в строках.`, 'bad');
         return;
       }
-      st.finished = true;
-      st.log.push(`Итог: ${st.a}×${st.b} = ${fin}`);
-      render();
-      setStatus(`Готово! Ответ: ${fin}.`, 'ok');
+      finish();
       return;
     }
 
-    // Ещё строим строки
+    const { dB, dA } = currentContext();
     if (strictMode.checked) {
-      const da = sanitizeInt(digitAns.value, null);
-      const ca = sanitizeInt(carryAns.value, null);
+      const da = oneDigit(digitAns.value);
+      const ca = oneDigit(carryAns.value);
       if (da === null || ca === null) {
-        setStatus('В ОГЭ-режиме введи и цифру, и перенос.', 'bad');
+        setStatus('В каждом поле нужна одна цифра. Если переносить нечего, во втором поле напиши 0.', 'bad');
         return;
       }
-      if (da < 0 || da > 9) { setStatus('Цифра должна быть 0–9.', 'bad'); return; }
-      if (ca < 0) { setStatus('Перенос не может быть отрицательным.', 'bad'); return; }
-
-      const { dB, dA } = currentContext();
       const exp = expectedStrictStep();
-
       if (da !== exp.digit) {
-        setStatus(`Цифра в этом разряде неверная. Проверь: ${dA}×${dB}+перенос ${st.carry} = ${exp.t}.`, 'bad');
+        let tip = `Посчитай ${calculation.textContent}. В первое поле запиши только последнюю цифру.`;
+        if (st.carry && da === (dA * dB) % 10) {
+          tip = `К произведению ${dA} × ${dB} прибавь перенос ${st.carry}.`;
+          if (dA === 0) tip += ' Даже если произведение равно нулю, перенос остаётся.';
+        } else if (dA === 0 || dB === 0) {
+          tip = `${dA} × ${dB} = 0. ` + (st.carry ? `Теперь прибавь перенос ${st.carry}.` : 'Запиши ноль, чтобы сохранить разряд.');
+        }
+        setStatus(tip, 'bad');
         return;
       }
       if (ca !== exp.carry) {
-        setStatus(`Перенос неверный. Должно быть: ${exp.carry}. (потому что ${exp.t} = ${exp.carry} десятков и ${exp.digit} единиц)`, 'bad');
+        setStatus(`Цифра ${da} верна. Сколько полных десятков в числе ${exp.t}? Перенеси только их количество.`, 'bad');
         return;
       }
 
-      // применяем шаг
+      st.log.push(`${dA} × ${dB} + ${st.carry} = ${exp.t}. Пишем ${exp.digit}, переносим ${exp.carry}.`);
       st.rowDigits.push(exp.digit);
       st.carry = exp.carry;
-      st.log.push(`${dA}×${dB}+перенос → ${exp.t}: пишем ${exp.digit}, перенос ${exp.carry}`);
-
-      // двигаемся по верхнему числу
       st.col += 1;
-
-      // если дошли до конца верхнего — завершаем строку
       if (st.col >= st.aDigits.length) {
-        st.log.push(`Конец строки по цифре снизу ${dB}.`);
-        const rowDone = finishRowIfNeeded();
-        if (rowDone && st.row >= st.bDigits.length) {
-          setStatus('Все строки готовы. Введи итог.', 'ok');
-          render();
-          finalAns.focus();
-          digitAns.value = '';
-          carryAns.value = '';
-          return;
+        if (st.carry > 0) {
+          st.rowDigits.push(st.carry);
+          st.log.push(`Слева дописываем перенос ${st.carry}.`);
         }
+        finishRow(BigInt(st.rowDigits.slice().reverse().join('')));
+        return;
       }
-
-      digitAns.value = '';
-      carryAns.value = '';
+      digitAns.value = carryAns.value = '';
       render();
-      setStatus('Верно! Следующий разряд.', 'ok');
+      setStatus('Верно! Перейди на одну цифру влево в верхнем числе.', 'ok');
       focusSmart();
       return;
     }
 
-    // Lite-режим (частичная строка целиком)
-    const part = sanitizeInt(partAns.value, null);
-    const d = sanitizeInt(digitControl.value, null);
-    if (part === null || d === null) { setStatus('Введи цифру снизу и частичное произведение.', 'bad'); return; }
-    if (d < 0 || d > 9) { setStatus('Цифра должна быть 0–9.', 'bad'); return; }
-
-    const curDigit = st.bDigits[st.row];
-    if (d !== curDigit) {
-      setStatus(`Сейчас должна быть цифра снизу ${curDigit} (идём справа налево).`, 'bad');
+    const part = whole(partAns.value);
+    const d = oneDigit(digitControl.value);
+    if (d !== dB) {
+      setStatus(`В числе ${st.b} выбери цифру № ${st.row + 1} справа. Ноль тоже считается.`, 'bad');
       return;
     }
-
-    const expPart = st.a * curDigit;
-    if (part !== expPart) {
-      setStatus(`Частичное произведение неверно: должно быть ${st.a}×${curDigit} = ${expPart}.`, 'bad');
+    if (part === null) { setStatus('Запиши произведение цифрами без знака и запятой.', 'bad'); return; }
+    if (part !== st.a * BigInt(dB)) {
+      const tip = dB === 0 || st.a === 0n
+        ? `В примере ${st.a} × ${dB} один множитель равен нулю. Сколько получится?`
+        : `Умножь ${st.a} на ${dB} без сдвига. Начни справа с ${st.aDigits[0]} × ${dB}.`;
+      setStatus(tip, 'bad');
       return;
     }
-
-    const shifted = String(expPart) + '0'.repeat(st.row);
-    st.partialsShifted.push(shifted);
-    st.log.push(`Строка: ${st.a}×${curDigit}=${expPart}, со сдвигом (${st.row} нулей) → ${shifted}`);
-    st.log.push('');
-
-    st.row += 1;
-
-    partAns.value = '';
-    digitControl.value = '';
-
-    render();
-    if (st.row >= st.bDigits.length) {
-      setStatus('Все строки готовы. Введи итог.', 'ok');
-      finalAns.focus();
-    } else {
-      setStatus('Верно! Следующая цифра снизу.', 'ok');
-      focusSmart();
-    }
+    finishRow(part);
   }
 
   // events
@@ -549,17 +520,18 @@
   });
 
   strictMode.addEventListener('change', () => {
-    if (!st) { render(); return; }
+    if (!st || st.row >= st.bDigits.length) return;
     setStatus(strictMode.checked
-      ? 'ОГЭ-контроль включён: вводим цифру и перенос по каждому разряду.'
-      : 'Упрощённый режим: вводим частичные произведения целиком.', 'neutral');
+      ? 'Введи цифру и перенос для текущего разряда.'
+      : 'Введи цифру снизу и произведение для всей строки.');
     render();
     focusSmart();
   });
 
   needFinal.addEventListener('change', () => {
-    if (!st) return;
-    setStatus(needFinal.checked ? 'Итог обязателен.' : 'Итог можно не вводить (покажем автоматически).', 'neutral');
+    if (!st || st.finished) return;
+    if (!needFinal.checked && st.row >= st.bDigits.length) { finish(); return; }
+    setStatus(needFinal.checked ? 'В конце впиши итог самостоятельно.' : 'После последней строки увидишь готовый ответ.');
   });
 })();
 </script>

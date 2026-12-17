@@ -1,0 +1,173 @@
+.site-header [data-mathexam-home-link] {min-height:44px;display:inline-flex;align-items:center}
+.topic-main {
+  --green:#11634d;
+  --rust:#9b421f;
+  --tint:#f4f8fa;
+  --pad:clamp(14px, 2.5vw, 30px);
+}
+.topic-hero, .transfer {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  margin:0 0 20px;
+  padding:var(--pad);
+}
+.kicker {margin:0 0 .45rem;color:var(--green)}
+.topic-hero h1 {font-size:clamp(1.5rem,3.25vw,2.2rem);max-width:none}
+.cube-task {
+  display:grid;
+  grid-template-columns:minmax(0, 4fr) minmax(0, 5fr);
+  gap:var(--pad);
+  align-items:start;
+}
+.cube-figure {
+  margin:0;
+  padding:.65rem;
+  background:var(--tint);
+  border-radius:10px;
+  position:sticky;
+  top:.5rem;
+  z-index:2;
+}
+.cube-figure svg {display:block;width:100%;height:auto;max-height:clamp(250px, 54vh, 360px);margin:auto;font:16px system-ui,sans-serif}
+.cube-figure figcaption {font-size:.96rem;text-align:center;color:#4e6175}
+.cube-figure :where(.side, .trial, .auxiliary) {fill:none;stroke-linejoin:round;stroke-linecap:round}
+.cube-figure .side {stroke:var(--green);stroke-width:3.5}
+.cube-figure .trial {stroke:#bf5414;stroke-width:3.2}
+.cube-figure .auxiliary {stroke:var(--pen);stroke-width:2.4}
+.cube-figure .hidden {stroke-dasharray:5 5}
+.cube-figure .face {fill:var(--pen);fill-opacity:.14}
+
+.cube-work .lead {margin:0 0 1rem;font-size:1.12rem}
+.cube-step {min-width:0;padding:0;margin:0;border:0}
+.cube-step + .cube-step {margin-top:1.25rem}
+.cube-step legend {padding:0;font-weight:700;font-size:1.15rem;line-height:1.4}
+.cube-options {
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:.55rem;
+  margin:.7rem 0 0;
+}
+.count-options {grid-template-columns:repeat(4, minmax(0, 1fr))}
+.cube-options input, .cube-options label {grid-row:1}
+.cube-options :is(input, label):nth-of-type(1) {grid-column:1}
+.cube-options :is(input, label):nth-of-type(2) {grid-column:2}
+.cube-options :is(input, label):nth-of-type(3) {grid-column:3}
+.cube-options :is(input, label):nth-of-type(4) {grid-column:4}
+.cube-options input {
+  align-self:center;
+  margin:0 0 0 .75rem;
+  width:1rem;
+  height:1rem;
+  cursor:pointer;
+  accent-color:var(--rust);
+  z-index:1;
+}
+.cube-options input.correct {accent-color:var(--green)}
+.cube-options label {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:.5rem .4rem .5rem 1.8rem;
+  min-height:46px;
+  border:1px solid #98acbf;
+  border-radius:8px;
+  font-weight:700;
+  cursor:pointer;
+}
+.cube-options label:hover {background:var(--tint);border-color:var(--pen)}
+.cube-options input:focus-visible + label {outline:3px solid var(--pen);outline-offset:2px}
+.cube-options input:checked + label, .cube-options input:checked + label + p {
+  color:var(--rust);
+  background:#fff5ee;
+  border-color:currentColor;
+}
+.cube-options .correct:checked + label, .cube-options .correct:checked + label + p {
+  color:var(--green);
+  background:#edf9f4;
+}
+.cube-step .cube-options p {display:none;margin:0;grid-column:1/-1;padding:.65rem .9rem;border-radius:8px}
+.cube-options input:checked + label + p {display:block}
+.cue summary, .explanation summary, .reset, .cube-answer summary {
+  cursor:pointer;
+  padding:.6rem 0;
+  min-height:44px;
+  font-weight:700;
+  color:var(--pen-dark);
+}
+.cue p, .explanation p {margin:0;background:var(--tint);padding:.65rem .9rem}
+.reset {background:none;font:inherit;color:#4e6175;border:0;text-decoration:underline}
+.cube-answer {margin-top:1rem;border-top:1px solid var(--line)}
+.cube-answer summary {padding:1rem 0;font-size:1.1rem}
+.cube-answer ol {margin:0 0 1rem;padding-left:1.5rem}
+.cube-answer li + li {margin-top:.55rem}
+.model {border-top:1px solid var(--line);padding-top:1rem;display:flex;gap:1.25rem;align-items:center}
+.model p {flex:1;margin:0}
+.btn {text-align:center}
+.transfer .btn {margin-top:1rem}
+.cube-invite {margin-top:1rem;padding-left:.9rem;border-left:3px solid #b9cbbf}
+.cube-invite p {margin:0}
+.cube-invite a {display:inline-flex;align-items:center;min-height:44px}
+
+/* The radios, feedback and worked solution also work without dynamic SVG overlays. */
+.cube-figure [class*="show-"], .cube-figure [class*="transfer-"] {display:none}
+@supports selector(:has(*)) {
+  .cube-step:not(:has(.correct:checked)) ~ .cube-step,
+  .cube-step:has(.correct:checked) .cue,
+  .transfer:not(:has(#new-mp:checked)) .explanation,
+  .cube-work:not(:has(input:checked)) .reset,
+  .topic-main:not(:has([name="cube-face-pair"]:checked)) .cube-invite {display:none}
+
+  .cube-task:has(#pair-pn:checked) .show-pn,
+  .cube-task:has(#pair-mn:checked) .show-mn,
+  .cube-task:has(#pair-pm:checked) .show-pm,
+  .cube-task:has(#face-top:checked) .show-top,
+  .cube-task:has(#face-right:checked) .show-right,
+  .cube-task:has(#face-common:checked) .show-common,
+  .cube-task:has(#edge-bc:checked) .show-bc,
+  .cube-task:has(#edge-cd:checked) .show-cd,
+  .cube-task:has(#edge-ad:checked) .show-q,
+  .cube-task:has(#count-6:checked) .show-result,
+  .cube-task:has(#new-mn:checked, #new-mp:checked) .transfer-mn,
+  .cube-task:has(#new-np:checked, #new-mp:checked) .transfer-np,
+  .cube-task:has(#new-mp:checked) .transfer-mp {display:inline}
+
+  .cube-task:has(#cube-first-step details[open]):not(:has(#pair-pm:checked)) .show-p-edge,
+  .cube-task:has(#cube-face details[open]):has(#pair-pm:checked):not(:has(#face-common:checked)) :is(.show-p-edge,.show-m-edge),
+  .cube-task:has(#cube-parallel details[open], #edge-bc:checked, #edge-cd:checked) .show-diagonal,
+  .cube-task:has(#cube-count details[open]):not(:has(#count-6:checked)) .show-next {display:inline}
+  .cube-task:has(#edge-ad:checked) .show-common > :is(.common-face, .auxiliary) {display:none}
+}
+
+@media(max-width:760px) {
+  body.topic-page .site-header .container {gap:6px;padding:3px 12px;min-height:50px}
+  body.topic-page .site-header .site-nav {margin-left:auto;column-gap:10px}
+  body.topic-page .site-header .site-nav a {font-size:.875rem}
+  body.topic-page .site-header .logo {font-size:1.06rem;gap:6px}
+  .topic-main {padding:12px 10px 68px}
+  .cube-task {grid-template-columns:minmax(0,1fr);gap:12px}
+  .cube-figure {top:0;padding:4px 0}
+  .cube-figure svg {max-height:clamp(206px,30svh,290px)}
+  .cube-figure figcaption {font-size:.87rem}
+  .cube-work .lead, .cube-step legend {font-size:1.06rem}
+  .cube-work .lead {margin-bottom:.65rem;line-height:1.4}
+  .cube-step, .cube-options input, .cube-work summary {scroll-margin-top:calc(clamp(206px,30svh,290px) + 42px)}
+  .model {flex-direction:column;align-items:stretch;gap:.65rem}
+}
+@media(max-width:410px) {
+  .kicker {font-size:.71rem}
+  .cube-figure svg {font-size:17px}
+  .cube-work .lead {font-size:1rem}
+  .cube-options {gap:6px}
+  .cube-options label {padding:.45rem .15rem .45rem 1.4rem;font-size:1rem}
+  .cube-options input {margin-left:.42rem;width:.9rem;height:.9rem}
+  .face-options label {font-size:.94rem}
+}
+@media(max-width:360px) {
+  .face-options input {justify-self:center;align-self:start;margin:.45rem 0 0}
+  .face-options label {padding:1.5rem .1rem .3rem}
+}
+@media(max-height:540px) {
+  .cube-figure {position:static}
+  .cube-step, .cube-options input, .cube-work summary {scroll-margin-top:0}
+}

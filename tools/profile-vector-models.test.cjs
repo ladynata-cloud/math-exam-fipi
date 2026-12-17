@@ -176,3 +176,50 @@ oldView.start('vec-coordinates', 'guided');
 state = stateApi.create(allVectorLessons, storage);
 assert(starters.every(lesson => journey.starterProgress(lesson, state) === 3), 'Legacy narrow catalogs preserve the new work');
 console.log('PROFILE_VECTOR_BASICS_OK: 54 drawings and answers; addition, differences, scaling and coordinates verified; all 27 guided conditions precede exam practice.');
+
+// A learner must read both endpoints. Each set of three has three
+// different correct positions at every step, and different labels.
+const sums = starters.find(lesson => lesson.id === 'vec-basics-parallelogram');
+const lengths = starters.find(lesson => lesson.id === 'vec-basics-length');
+assert.deepEqual(lengths.tasks.map(task => task.answer), [3,4,5,10,7,13]);
+assert.equal(new Set(sums.tasks.map(t => t.answer)).size, 6);
+for (const pool of [sums.tasks.slice(0,3), sums.tasks.slice(3)]) {
+  for (const i of [0,1,2]) {
+    const places = pool.map(t => t.steps[i].choices.indexOf(t.steps[i].answer));
+    assert.equal(new Set(places).size, 3);
+  }
+  for (const task of pool) {
+    const [first,second] = task.vectorDiagram.arrows;
+    assert.equal(first.from, second.from);
+    assert.equal(task.steps[0].answer, first.from);
+    assert.equal(task.answer, first.from + task.steps[1].answer);
+    assert(task.choices.includes(task.answer[1]+task.answer[0]));
+    assert(task.choices.some(s => s[0] === first.from && s !== task.answer));
+    assert(task.choices.every(s => [...s].every(key => key in task.vectorDiagram.points)));
+  }
+}
+for (const topic of [sums, lengths]) {
+  const values = new Map();
+  const memory = {getItem: k => values.get(k) || null, setItem: (k,v) => values.set(k,v)};
+  const reload = () => stateApi.create(starters, memory, { publicAttempts:true });
+  const current = s => globalThis.ProfileVectorCondition(topic.tasks.find(t => t.id === s.taskId), s);
+  const original = topic === sums ? 'AC' : '5';
+  const saved = reload().start(topic.id, 'independent');
+  const key = topic.id + ':independent';
+  const snapshot = JSON.parse(values.get(stateApi.KEY));
+  delete snapshot.sessions[key].conditionVersion;
+  snapshot.sessions[key].draft = original;
+  values.set(stateApi.KEY, JSON.stringify(snapshot));
+  const resumed = reload().start(topic.id, 'independent');
+  assert.equal(resumed.started, saved.started);
+  assert.equal(String(current(resumed).answer), original);
+  assert.equal(resumed.draft, original);
+  assert.equal(current(reload().remediate(topic.id,resumed.taskId)).answer,current(resumed).answer);
+  const newer = reload().start(topic.id, 'independent',true);
+  assert.equal(newer.conditionVersion, 2);
+  assert.notEqual(String(current(newer).answer), original);
+  assert.equal(current(reload().start(topic.id, 'independent')).answer,current(newer).answer);
+  const viaResult = reload().independentHandoff(topic.id, { taskId: topic.tasks[0].id }, true);
+  assert.equal(viaResult.session.conditionVersion, 2);
+}
+console.log('PROFILE_VECTOR_VARIANTS_OK: varied sums and lengths, legacy drafts, independent handoff');
