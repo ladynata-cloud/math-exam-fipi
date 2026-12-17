@@ -556,6 +556,77 @@ async function navigatorFlowLayout() {
   passed('navigator-in-header-without-question-or-answer-overlap', {widths:[1440,320],dialog:true,keyboardReturn:true});
 }
 
+// This journey uses only the public controls, including the JSON download.
+async function independentWork() {
+  phase='independent-work';
+  const context=await newContext({width:320,height:900});
+  const page=await open(context,phase);
+  for(const n of [0,3,3,0,3,0,3,7,7,0,7,3]) await page.locator('[data-digit="'+n+'"]').click();
+  equal(await page.locator('.p5-found b').allTextContents(),['30','37','70','73'],'Ignore 0 tens and duplicates');
+  await visual(page,'independent-entry');
+  await click(page,'.p5-foot a');
+  await visual(page,'independent-stages');
+  await click(page,'.lab-solo a');
+  await page.locator('.lab-field input').waitFor();
+  const prompt=await page.locator('main h1').innerText();
+  await click(page,'.lab-notes summary');
+  await page.locator('textarea[name=note]').fill('Мой порядок перебора');
+  await page.locator('.lab-field input').fill('1 + 2');
+  await click(page,'.lab form button[type=submit]');
+  ok((await page.locator('.lab-error').innerText()).includes('не засчитан'),'A typo is repairable');
+  await page.locator('.lab-field input').fill('999999');
+  await click(page,'.lab form button[type=submit]');
+  const wrong=await page.locator('.lab-error').innerText();
+  ok(wrong.length>0,'The mistake has immediate feedback');
+  await reload(page);
+  equal(await page.locator('.lab-error').innerText(),wrong,'Reload keeps the current error');
+  equal(await page.locator('textarea[name=note]').inputValue(),'Мой порядок перебора','Reload keeps notes');
+  await click(page,'[data-help]');
+  await visual(page,'independent-help');
+  await screenshot(page,'independent-320-help');
+  await click(page,'[data-help]');
+  const set=await page.evaluate(()=>{
+    const {items}=P5Lab.exportState().runs['solo/p06'];
+    return P5Lab.task(items[0]).steps[0].answer.slice().reverse().join(' ');
+  });
+  await page.locator('.lab-field input').fill(set);
+  await click(page,'.lab form button[type=submit]');
+  ok((await page.locator('.lab-score').innerText()).includes('0 из 1'),'A corrected answer is not an independent success');
+  equal(await page.locator('.lab-reflect').count(),1,'The completed task invites a justification');
+  await visual(page,'independent-result');
+  await click(page,'[data-new]');
+  ok(prompt!==await page.locator('main h1').innerText(),'A fresh variant uses a new condition');
+  await go(page,'#lab/history');
+  await click(page,'.lab-history a');
+  equal(await page.locator('.lab-note').last().innerText().then(t=>t.split('\n').at(-1)),'Мой порядок перебора','The previous solution is readable');
+  await go(page,'#progress');
+  await click(page,'.p5-book-progress summary');
+  equal(await page.locator('.progress-table tbody tr').count(),43,'All topics in the textbook progress table');
+  ok(await page.locator('.table-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'No sideways scrolling in mobile results');
+  await visual(page,'independent-progress');
+  const [download]=await Promise.all([page.waitForEvent('download'),click(page,'[data-action=export]')]);
+  const file=await download.path();
+  const restored=await open(await newContext(VIEWPORTS[0]),'independent-import','#progress');
+  await restored.locator('#import-file').setInputFiles(file);
+  await restored.waitForFunction(()=>document.querySelector('#import-status')?.textContent.includes('Добавлены'));
+  await go(restored,'#lab/history');
+  equal(await restored.locator('.lab-history a').count(),1,'Only attempted solutions travel to history');
+  await click(restored,'.lab-history a');
+  ok((await restored.locator('.lab-note').innerText()).includes('Мой порядок перебора'),'A second browser receives the note');
+  await go(page,'#lab');
+  await visual(page,'independent-catalogue');
+  await click(page,'a[href="#lab/thinking"]');
+  await visual(page,'independent-thinking');
+  equal(await page.locator('form legend small').count(),0,'No guided steps in the reasoning set');
+  await screenshot(page,'independent-320-thinking',false);
+  await go(page,'#lab/chapter/1');
+  equal(await page.locator('[data-help],[data-idea],.lab-solution,.lab-reflect').count(),0,'No prompts or solutions during a chapter test');
+  await visual(page,'independent-chapter');
+  await context.close();
+  await restored.context().close();
+  passed(phase);
+}
+
 async function main() {
   await fs.mkdir(OUT, { recursive: true });
   await startServer();
@@ -571,6 +642,7 @@ async function main() {
   await concurrentTabs();
   await navigatorFlowLayout();
   await animatedExamples();
+  await independentWork();
   equal(summary.pageErrors, [], 'No uncaught JavaScript exceptions on any tested page or viewport');
   const failures = summary.visualChecks.filter(check => !check.passed);
   equal(failures.map(check => ({
