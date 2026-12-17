@@ -7,6 +7,9 @@ function verify(first,second,Params){
  check(first.includes('Сколько процентов составляет одна конфета?')&&!first.includes('Одна конфета — это 1%?'),'title');
  check((first.match(/{title:'/g)||[]).length===20&&first.includes("key='mx-prosto-procenty-6-class-v1'"),'old tasks and key');
  check(first.includes("a.href='prosto-procenty-6-part2.html'+(course?location.search:'')"),'link');
+ check(first.includes("practice.href='./procenty-cherez-1.html'"),'keep standalone 1% practice');
+ check(second.includes('<meta name="robots" content="noindex,follow">'),'continuation is reached through the indexed first part');
+ check(first.includes('100% : 4 = 25%.'),'task 14 explanation');
  check(!/пропорц/i.test(second),'no proportions');
  const js=second.slice(second.lastIndexOf('<script>')+8,second.lastIndexOf('</script>'));
  const expected=[[8],[3.5],[0.75],[24],[21],[7,42],[2.5,30],[3.6,54],[84],[27],[0.6,20],[0.36,25],[40],[30],[17.5],[4,400],[0.9,90],[96],[300],[60],[300,1200],[60,660],[28],[30,170],[100,1350],[0],[64],[86],[80],[126,714]];
@@ -31,6 +34,13 @@ function verify(first,second,Params){
  check(el('partOne').href==='prosto-procenty-6.html?from=ege-lesson&lesson=practice-percent-part&guide=steps','first part return');
  check(api.readNumber('0,75','₽')===.75&&api.readNumber('0','₽')===0&&api.readNumber('17,5%','%')===17.5,'decimal input');
  check(Number.isNaN(api.readNumber('17 ₽','%')),'wrong unit rejected');
+ check(api.readNumber('008,000 ₽','₽')===8,'equivalent decimal with zeros');
+ check(mount('?from=oge-skills&topic=n4&route=route-practical-n4-percent&map=1',new Map()).api.course.href==='/oge/skills/?topic=n4&route=route-practical-n4-percent&map=1','OGE return');
+ check(!mount('?from=oge&mode=exam',new Map()).api.course,'no exam route');
+ for(const bad of ['','1e2','7,9999999999','8.00000000000000001','8%']){
+  submit(bad);check(!api.state().solved&&api.state().passed===0,'invalid or inexact answer '+bad);
+ }
+ check(!api.tasks[26].steps[0].hint.join(' ').includes('Взяли все 64'),'no early answer');
  let count=0;
  for(let i=0;i<30;i++){
   const t=api.tasks[i];check(JSON.stringify(t.steps.map(s=>s.a))===JSON.stringify(expected[i]),'answer '+i);
@@ -41,6 +51,11 @@ function verify(first,second,Params){
    el('hint').onclick();check(el('tip').innerHTML.includes(st.hint[0]),'hint one');
    el('hint').onclick();check(el('tip').innerHTML.includes(st.hint[1]),'hint two');
    el('hint').onclick();check(el('tip').hidden,'hide');
+   for(const [wrong,action] of Object.entries(st.errors)){
+    submit(wrong.replace('.',','));check(!api.state().solved&&api.state().passed===i,'wrong not counted: '+wrong);
+    check(el('feedback').innerHTML.includes(action),'specific wrong answer '+i+'/'+j+' '+wrong);
+   }
+   if(i===25){submit('0,0000000001');check(!api.state().solved&&api.state().passed===i,'positive decimal is not zero')}
    submit(st.a+1);check(!api.state().solved&&api.state().passed===i,'wrong not counted');
    submit(String(expected[i][j]).replace('.',','));check(api.state().solved,'correct');
    check(api.state().passed===i+(j===t.steps.length-1?1:0),'only final counts');
