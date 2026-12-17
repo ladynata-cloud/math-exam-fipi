@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { JSDOM, VirtualConsole } = require('jsdom');
+require('./learning-stale-tab.test.cjs');
 const contracts = require('../trainers/oge-basics/learning-contracts');
 const repo = path.resolve(__dirname, '..');
 const clone = value => JSON.parse(JSON.stringify(value));
