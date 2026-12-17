@@ -11,6 +11,7 @@ on:
       - 'tools/rounding-focus.test.cjs'
       - '.github/workflows/public-navigator.yml'
       - '**/*.html'
+      - 'sitemap.xml'
   workflow_dispatch:
 permissions:
   contents: read
