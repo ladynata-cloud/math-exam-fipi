@@ -808,6 +808,46 @@
     if (match) root.addEventListener('hashchange', addLinks);
   }
 
+  // On these lessons a floating launcher covers an answer, a choice or a
+  // continuation on small screens. Reuse the book row and the same dialog.
+  function placeBookLauncher() {
+    const host = document.getElementById(HOST_ID);
+    if (!host?.shadowRoot || !standaloneTrainer() || !root.matchMedia) return;
+    const params = new URLSearchParams(root.location.search);
+    if (['board','learning','groupLesson','g7-board','embed','embedded','room','teacher','exam','print','preview','offline'].some(k => params.has(k))) return;
+    const geometry = document.querySelector('#oge-book-step + .bk-course .bk-return');
+    const lesson = document.querySelector('[data-oge-reader-path]');
+    const direct = document.querySelector('[data-oge-book-entry]:not([hidden])') &&
+      ['/trainers/oge-task9-equations.html','/trainers/oge-basics/multiplication-division/quotient-estimate.html'].includes(root.location.pathname);
+    if (!geometry && !direct && !lesson) return;
+    const row = geometry || document.querySelector('nav.oge-wayfinding:not([hidden])');
+    if (!row) return;
+    const narrow = root.matchMedia('(max-width:600px)');
+    const styles = element('style', `
+      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding{column-gap:4px!important;padding-inline:54px 6px!important}
+      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding > a{padding-inline:4px!important}
+      #oge-book-step+.bk-course .bk-return:has(>#maxexam-public-assistant[data-oge-inline]) a{width:auto}
+    `);
+    const update = () => {
+      if (!narrow.matches && !host.hasAttribute('data-oge-inline')) return;
+      const focused = host.shadowRoot.activeElement;
+      if (narrow.matches) {
+        host.dataset.ogeInline = geometry ? 'geometry' : 'bar';
+        document.head.append(styles);
+        if (geometry) row.append(host);
+        // The original return bar is verified byte-for-byte by the book audit.
+        else row.before(host);
+      } else {
+        styles.remove();
+        host.removeAttribute('data-oge-inline');
+        document.body.append(host);
+      }
+      focused?.focus({preventScroll:true});
+    };
+    narrow.addEventListener('change', update);
+    update();
+  }
+
   // The same printed URL serves ordinary atlas visitors. Offer an optional
   // worked problem on that page, without redirecting or changing the lesson.
   function bookGeometry() {
@@ -820,9 +860,11 @@
     if (!number || !standaloneTrainer() || document.getElementById('oge-book-geometry')) return;
     const params = new URLSearchParams(root.location.search);
     if (['embed','embedded','board','learning','g7-board','groupLesson'].some(k => params.has(k))) return;
+    const script = element('script', undefined, {id:'oge-book-geometry',src:'/assets/oge-book-geometry.js?v=20261217','data-task':number});
+    script.addEventListener('load', placeBookLauncher, {once:true});
     document.head.append(
       element('link', undefined, {rel:'stylesheet',href:'/assets/oge-book-geometry.css?v=20261217'}),
-      element('script', undefined, {id:'oge-book-geometry',src:'/assets/oge-book-geometry.js?v=20261217','data-task':number})
+      script
     );
   }
   // Page selection belongs here so that private, framed and book views never
@@ -905,6 +947,8 @@
     mount();
     mountLessonChoices();
     mountTrainerEntrances();
+    // The reader strip below is installed synchronously by this same script.
+    if (document.querySelector('nav.oge-wayfinding')) Promise.resolve().then(placeBookLauncher);
     bookGeometry();
     enhanceSchoolPages();
   }
@@ -1025,6 +1069,18 @@
     const [key, number, printedPages, move] = lesson;
     const pdf = (params.get('edition') ?? incoming?.searchParams.get('edition')) === '79';
     const edition = pdf ? '79' : '75';
+    // These two lessons select the variant by replacing the entire query.
+    // Preserve just that integer and the explicit PDF choice across reloads.
+    if (pdf && (key === '06' || key === '12')) {
+      const numberLabel = document.getElementById('vnum');
+      const keepEdition = () => {
+        if (!/^\?v=[1-9]\d*$/.test(location.search)) return;
+        try { history.replaceState(history.state, '', location.search + '&edition=79' + location.hash); }
+        catch { /* The links below still use the original numbering. */ }
+      };
+      keepEdition();
+      if (numberLabel) new MutationObserver(keepEdition).observe(numberLabel, {childList:true, characterData:true, subtree:true});
+    }
     if (pdf) nav.querySelector('a[href="/trainers/oge-course/"]')?.setAttribute('href','/trainers/oge-course/?edition=79');
     const pages = pdf && (key === 'd03' || key === 'd01') ? [printedPages[0] + 1] : printedPages;
     const host = document.createElement('div');
@@ -1107,6 +1163,34 @@
     });
     shadow.append(styles,strip);
     nav.after(host);
+    // These three practice controls regenerate the question above the answer.
+    // Capture the old statement before the native handler replaces the card.
+    const practiceStep = {
+      '61':['#body','.qbox > button.minimal-new, .qbox > button.nextbtn.morebtn','.qbox > .prompt'],
+      '62':['#content','.card > .btnrow > button.btn','.card > .problem[data-slot="stmt"]'],
+      d01:['#panel-train','button[data-act="tr-next"]','.task > .cond']
+    }[key];
+    if (practiceStep) {
+      const [container, action, question] = practiceStep;
+      const area = document.querySelector(container);
+      area?.addEventListener('click', event => {
+        if (window.innerWidth > 600) return;
+        const button = event.target.closest(action);
+        if (!button || button.disabled) return;
+        if (key === '62' && !['Другая задача →','Следующая задача →'].includes(button.textContent.trim())) return;
+        const previous = area.querySelector(question);
+        if (!previous) return;
+        const text = previous.textContent;
+        requestAnimationFrame(() => {
+          const current = area.querySelector(question);
+          if (!current?.getClientRects().length || (previous === current && text === current.textContent)) return;
+          const figure = key === 'd01' && current.closest('.row')?.querySelector('.fig');
+          current.tabIndex = -1;
+          current.focus({preventScroll:true});
+          (figure || current).scrollIntoView({block:'start'});
+        });
+      }, true);
+    }
     // An older menu can be added after the return bar during page load.
     // Keep the order of all existing controls, including the reviewed examples.
     function arrange() {
@@ -1136,7 +1220,15 @@
         window.scrollTo({top:0, behavior:'instant'});
       }
       window.addEventListener('scroll',showQuestion,{passive:true,signal:stop.signal});
-      window.setTimeout(() => stop.abort(),1200);
+      // On slow connections a deferred answer field can focus well after
+      // DOMContentLoaded. Stop immediately on input, otherwise allow the load
+      // event and the initial focus scroll to settle before removing the guard.
+      function loaded() {
+        showQuestion();
+        window.setTimeout(() => stop.abort(),1200);
+      }
+      if (document.readyState === 'complete') loaded();
+      else window.addEventListener('load',loaded,{once:true,signal:stop.signal});
       requestAnimationFrame(showQuestion);
     }
     if (document.readyState === 'complete') prepareLanding();

@@ -45,6 +45,27 @@ async function checkRoundingOnPhone(page) {
   assert(await hundreds.evaluate(button => button === document.activeElement));
 }
 
+async function checkLauncher(page, id, width) {
+  const host = page.locator('#maxexam-public-assistant');
+  const launcher = host.locator('.launcher');
+  const compact = width <= 600 && (id === 'd05' || id === 'd07');
+  assert.equal(await host.getAttribute('data-oge-inline'), compact ? 'bar' : null);
+  assert.equal(await launcher.evaluate(e => getComputedStyle(e).position), compact ? 'absolute' : 'fixed');
+  if (!compact) return;
+  const row = await page.locator('nav.oge-wayfinding').boundingBox();
+  const box = await launcher.boundingBox();
+  const first = await page.locator('nav.oge-wayfinding > a').first().boundingBox();
+  assert(row.height <= 58 && box.y >= row.y && box.y + box.height <= row.y + row.height);
+  assert(box.width >= 44 && box.height >= 44 && box.x + box.width <= first.x);
+  const action = page.locator(id === 'd05' ? '#estimate-check' : '.task-card:visible input.ans').first();
+  assert((await action.boundingBox()).y >= box.y + box.height);
+  await launcher.tap();
+  await host.locator('.panel').waitFor();
+  await page.keyboard.press('Escape');
+  assert(await host.locator('.panel').isHidden());
+  assert(await launcher.evaluate(e => e.getRootNode().activeElement === e));
+}
+
 async function run() {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROME75});
   try {
@@ -78,6 +99,7 @@ async function run() {
           assert((await extra.boundingBox()).y > box.y + box.height, 'Supplementary examples follow the task');
           assert.equal(await extra.locator('details').count(), 2);
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+          if (p === pages[0]) await checkLauncher(page, id, width);
           const link = entry.locator('a[href="/books/oge-practice/?edition=' + edition + '&t=' + id + '&p=' + p + '"]');
           assert((await link.boundingBox()).height >= 44);
           await page.locator('nav.oge-wayfinding a').last().focus();
@@ -116,6 +138,7 @@ async function run() {
         for (const mode of ['board=1', 'embed=1']) {
           await page.goto(url + (url.includes('?') ? '&' : '?') + mode);
           assert.equal(await entry.count(), 0);
+          assert.equal(await page.locator('#maxexam-public-assistant[data-oge-inline]').count(), 0);
         }
       }
       assert.deepEqual(errors, []);

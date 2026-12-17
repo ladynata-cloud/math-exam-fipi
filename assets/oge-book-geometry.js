@@ -249,6 +249,21 @@
   setEdition();
   anchor.before(panel, path);
   if (number==='24') {
+    // The original buttons open the quiz and the result above the mobile toolbar.
+    // Follow those transitions after the proof trainer has rendered the new step.
+    function reveal(id) {
+      const target=document.getElementById(id);
+      if (window.innerWidth>820 || !target?.getClientRects().length) return;
+      target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});
+    }
+    document.getElementById('nextBtn')?.addEventListener('click',()=>reveal('poolTtl'));
+    document.getElementById('pool')?.addEventListener('click',event=>{
+      if(window.innerWidth>820 || !event.target.closest('button')) return;
+      if(msg?.classList.contains('err')) msg.scrollIntoView({block:'nearest'});
+      else reveal('finLbl');
+    });
     // Explain the original manipulation to readers who skipped the previous lesson.
     const msg=document.getElementById('msg');
     const note=document.querySelector('.law');

@@ -10,12 +10,21 @@ on:
       - 'assets/oge-reader-page.js'
       - 'assets/assistant/navigator-widget.js'
       - 'assets/assistant/planimetry.js'
+      - 'assets/assistant/widget.css'
+      - 'geometry-course/trainers/ch2-p1-t3-proof-sas.html'
+      - 'geometry-course/atlas/chords-tangent.html'
+      - 'geometry-course/atlas/inscribed.html'
+      - 'docs/reports/oge-published-20261118-links.json'
+      - 'tools/fixtures/oge25-exam-recovery.json'
       - 'trainers/oge-course/index.html'
       - 'trainers/oge-task11-graphs-trainer.html'
+      - 'trainers/oge-task20-equations.html'
+      - 'trainers/oge-task21-word-problems.html'
       - 'trainers/oge-task24-proofs.html'
       - 'trainers/oge-task25-geometry.html'
       - 'trainers/rounding-stepwise.html'
       - 'tools/oge-book-fallback.browser.cjs'
+      - 'tools/oge-book-next-question.browser.cjs'
       - 'tools/oge-honest-results.browser.cjs'
       - 'tools/oge-print-*.browser.cjs'
       - 'tools/oge-reader-*.browser.cjs'
@@ -55,18 +64,21 @@ jobs:
           node tools/oge-print-algebra.browser.cjs
           node tools/oge-reader-course.browser.cjs
           node tools/oge-print-return.browser.cjs
+          node tools/oge-reader-paths.browser.cjs
       - name: Answers, targeted hints, file access and delayed practice
         if: matrix.group == 'practice'
         run: |
           node tools/reader-practice.browser.cjs
           node tools/reader-recall.browser.cjs
           node tools/reader-practice-search.browser.cjs
+          node tools/reader-entry.browser.cjs
           node tools/oge-reader-steps.browser.cjs
       - name: Independent credit, alternate proof order and returning from reference
         if: matrix.group == 'exams'
         run: |
           node --test tools/oge25-exam-recovery.test.mjs
           node tools/oge-honest-results.browser.cjs
+          node tools/oge-book-next-question.browser.cjs
           python3 -m http.server 8080 --bind 127.0.0.1 > "$RUNNER_TEMP/oge-reader-http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT

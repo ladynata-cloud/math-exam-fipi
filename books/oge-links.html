@@ -312,6 +312,11 @@ body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
       var p=page||pages[0];
       if(k==='40'){
         if(!page)p=/отрицатель|модул|сравн/.test(q)?11:31;
+        var roots=p===31&&!!q;
+        var full=card.querySelector('.go');
+        full.href=(roots?'/trainers/oge-task7-number-line.html':'/trainers/oge-basics/negative-number-line.html')+
+          (edition.value==='79'?'?edition=79':'');
+        full.textContent=roots?'Стр. 31 · Задание №7 целиком':'Стр. 11, 13 · Отрицательные числа';
         start.textContent=p===31?'Стр. 31 · Корни на прямой →':'Стр. '+p+' · Расстояние на прямой →';
         card.querySelector('h3').textContent=p===31?'Корни и числа на прямой · №7':'Числа на прямой и модуль · №7';
       }

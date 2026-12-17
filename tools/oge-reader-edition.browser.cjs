@@ -54,6 +54,23 @@ async function check(browser, width) {
       await href('article[data-lesson="'+id+'"] a.short','/books/oge-practice/?edition='+edition+'&t='+id+'&p='+n);
     }
   }
+  for (const [n,url] of [[31,'oge-task7-number-line'],[13,'oge-basics/negative-number-line'],[11,'oge-basics/negative-number-line']]) {
+    await page.fill('#book-query',String(n));
+    await href('article[data-lesson="40"] a.go','/trainers/'+url+'.html?edition=79');
+  }
+  for (const [id,slug,n] of [['06','land-plots',23],['12','tariffs',26]]) {
+    const base='/trainers/oge-1-5-trainers/practice-1-5-'+slug+'.html';
+    await visit(base+'?edition=79');
+    await page.waitForURL(origin+base+'?v=1&edition=79');
+    await page.getByRole('button',{name:'Новый вариант',exact:true}).click();
+    await page.waitForURL(origin+base+'?v=2&edition=79');
+    await page.reload();
+    await page.waitForURL(origin+base+'?v=2&edition=79');
+    await href('[data-oge-reader-path] a.lesson','/books/oge-practice/?edition=79&t='+id+'&p='+n);
+    await visit(base+'?v=3');
+    await page.waitForURL(origin+base+'?v=3');
+    await href('[data-oge-reader-path] a.lesson','/books/oge-practice/?edition=75&t='+id+'&p='+n);
+  }
   for (const hub of ['/oge/', '/trainers/oge-course/']) {
     await visit(hub+'?edition=79#all-topics');
     if (hub==='/trainers/oge-course/') await page.locator('#book-readers > summary').click();
