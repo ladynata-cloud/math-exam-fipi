@@ -158,6 +158,36 @@ test('support destinations show a real local return link and never render an uns
   await tick(); assert.equal(unsafe.d.querySelector('[data-skill-return]'), null);
 });
 
+test('return-only support accepts one local destination or a tab, with no prerequisite list', async t => {
+  async function lesson(query) {
+    const f = open(t, '<main>Задание</main><script data-skill-support-loader="return"></script>',
+      'https://mathexam.space/' + sub + 'multiplication-tricks.html?' + query);
+    Object.defineProperty(f.d, 'currentScript', {value: f.d.querySelector('script')});
+    S.mount(f.w);
+    await tick();
+    assert.equal(f.d.querySelector('[data-skill-support]'), null);
+    assert.equal(f.w.sessionStorage.length + f.w.localStorage.length, 0);
+    return f;
+  }
+  const source = '/' + sub + 'arithmetic-foundations.html?edition=79#sub-borrow';
+  const same = 'skillReturn=' + encodeURIComponent(source);
+  const f = await lesson('edition=79&' + same);
+  assert.equal(f.d.querySelector('[data-skill-return] a').getAttribute('href'), source);
+  const tab = await lesson('skillReturnMode=tab');
+  const close = tab.w.close;
+  try {
+    tab.w.close = () => {}; // A browser may refuse to close a manually opened tab.
+    tab.d.querySelector('[data-skill-return] button').click();
+    assert.match(tab.d.querySelector('[data-skill-return] [role="status"]').textContent, /Если вкладка не закрылась/);
+  } finally { tab.w.close = close; }
+  for (const query of ['edition=79','skillReturnMode=other',same+'&'+same,same+'&skillReturnMode=tab',
+    'skillReturnMode=tab&skillReturnMode=tab','skillReturn=%2F%2Fevil.test','skillReturn=javascript%3Aalert(1)',
+    'skillReturn=%2Ftrainers%2F..%2Fadmin','skillReturn=%2Ftrainers%2F%2500']) {
+    const invalid = await lesson(query);
+    assert.equal(invalid.d.querySelector('[data-skill-return],link[data-skill-support-style]'), null, query);
+  }
+});
+
 test('the helper does not touch an authenticated managed trainer or its progress', async t => {
   const f = open(t, '<main id="learning-remediation-root">Managed</main>', 'https://mathexam.space/' + sub + 'course-whole-simple.html?learning=1', [base + 'skill-support.js']);
   await tick(); assert.equal(f.d.querySelector('[data-skill-support]'), null); assert.equal(f.w.localStorage.length, 0); assert.equal(f.w.sessionStorage.length, 0);

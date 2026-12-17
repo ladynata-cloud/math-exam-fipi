@@ -55,6 +55,7 @@
   function mount(w) {
     const d = w.document;
     if (!d || w.MathExamBookEdition || new URLSearchParams(w.location.search).get('learning') === '1') return;
+    const returnOnly = d.currentScript?.dataset.skillSupportLoader === 'return';
     function ready() {
       if (d.querySelector('[data-skill-support]')) return;
       const online = /^https?:$/.test(w.location.protocol);
@@ -62,6 +63,8 @@
       const params = new URLSearchParams(w.location.search);
       const back = localPath(params.get('skillReturn'), w.location.origin);
       const tabReturn = params.get('skillReturnMode') === 'tab';
+      if (returnOnly && ((!back && !tabReturn) ||
+          params.getAll('skillReturn').length + params.getAll('skillReturnMode').length !== 1)) return;
       const currentPath = w.location.pathname;
       if (!d.querySelector('link[data-skill-support-style],link[href*="/trainers/oge-basics/skill-support.css"],style[data-inline-source="/trainers/oge-basics/skill-support.css"]')) {
         const style = d.createElement('link'); style.rel = 'stylesheet'; style.href = '/trainers/oge-basics/skill-support.css?v=20261110'; style.dataset.skillSupportStyle = ''; d.head.append(style);
@@ -69,9 +72,10 @@
       const element = (tag, cls, text) => { const el = d.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
       const main = d.querySelector('main,.course-public-container') || d.body;
       if ((back || tabReturn) && !d.querySelector('[data-skill-return]')) {
-        const banner = element('aside', 'skill-return'); banner.dataset.skillReturn = ''; banner.setAttribute('aria-label', 'Возврат после тренировки');
+        const banner = element('aside', 'skill-return'); banner.dataset.skillReturn = returnOnly ? 'only' : ''; banner.setAttribute('aria-label', 'Возврат после тренировки');
         if (tabReturn) {
           banner.append(element('p', '', 'Твой пример остался в предыдущей вкладке.'));
+          if (returnOnly) banner.querySelector('p').setAttribute('role', 'status');
           const button = element('button', '', 'Закрыть помощь и вернуться'); button.type = 'button';
           button.onclick = () => { w.close(); const note = banner.querySelector('p'); note.textContent = 'Если вкладка не закрылась, закрой её и вернись к своему примеру в предыдущей вкладке.'; };
           banner.append(button);
@@ -81,6 +85,7 @@
         }
         main.prepend(banner);
       }
+      if (returnOnly) return;
 
       const section = element('section', 'skill-support'); section.dataset.skillSupport = ''; section.setAttribute('aria-labelledby', 'skill-support-title');
       const title = element('h2', '', 'Застрял на действии?'); title.id = 'skill-support-title'; section.append(title);

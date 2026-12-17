@@ -1109,7 +1109,7 @@
           tracked.delete(link);
           return;
         }
-        if (!raw || raw.startsWith('#') || link.hasAttribute('download')) return;
+        if (!raw || raw.startsWith('#') || link.hasAttribute('download') || link.parentElement?.dataset.skillReturn === 'only') return;
         let url;
         try { url = new URL(raw, document.baseURI); } catch { return; }
         if (url.origin !== location.origin || url.username || url.password) return;
@@ -1148,6 +1148,17 @@
     if (finder || !lesson || !nav?.attachShadow || document.querySelector('[data-oge-reader-path]')) return;
     const [key, number, printedPages, move] = lesson;
     const edition = pdf ? '79' : '75';
+    // The four multiplication detours do not load the full prerequisite menu.
+    // Use only its return control, and only on a visit from an exercise.
+    if (['33','35','36','37'].includes(key) && (params.has('skillReturn') || params.get('skillReturnMode') === 'tab') &&
+        [...params.keys()].every(k => ['edition','skillReturn','skillReturnMode'].includes(k)) &&
+        !window.MathExamBookEdition && !window.MathExamRemediationManaged && !window.MathExamSkillSupport &&
+        !document.querySelector('script[data-skill-support-loader],script[src*="skill-support.js"]')) {
+      const script = document.createElement('script');
+      script.dataset.skillSupportLoader = 'return';
+      script.src = '/trainers/oge-basics/skill-support.js?v=20261217-return';
+      document.head.append(script);
+    }
     // These two lessons select the variant by replacing the entire query.
     // Preserve just that integer and the explicit PDF choice across reloads.
     if (pdf && (key === '06' || key === '12')) {
@@ -1290,10 +1301,15 @@
       // A hidden legacy field can relinquish focus while the personal sheet
       // is mounting. The first viewport still belongs to the new condition.
       function showQuestion() {
-        if (stop.signal.aborted || location.hash || navigator.userActivation?.hasBeenActive) return;
+        // The browser's sticky activation flag can survive same-site navigation.
+        // The capture listeners above cover interaction on this page itself.
+        if (stop.signal.aborted || location.hash) return;
         const field = document.activeElement;
         const empty = field?.matches('input,textarea') && !field.value;
-        if ((!empty && field !== document.body) || host.getBoundingClientRect().top >= -1) return;
+        if (!empty && field !== document.body) return;
+        // Catch the start of native smooth focus scrolling, while the answer
+        // field and the book row can still both be inside the viewport.
+        if (nav.getBoundingClientRect().top >= -1 && !(empty && (key === '03' || key === '23'))) return;
         if (empty) field.blur();
         window.scrollTo({top:0, behavior:'instant'});
       }

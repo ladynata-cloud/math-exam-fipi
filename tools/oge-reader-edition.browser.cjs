@@ -11,11 +11,74 @@ const registry = require('../docs/reports/oge-published-20261118-links.json').ro
 const internal = registry.filter(r => r.kind !== 'external');
 assert.equal(internal.length, 75);
 
+async function checkSkillReturn(page, division, width) {
+  const saved = division+'arithmetic-foundations.html?edition=79#sub-borrow';
+  const live = division+'quotient-estimate.html?edition=79';
+  const table = division+'multiplication-pythagoras-table.html';
+  const lessons = width===320 ? ['pythagoras-table','mixed','tricks','ladder'] : ['pythagoras-table'];
+  async function control(helper, tab) {
+    await helper.waitForLoadState('load');
+    await helper.locator('body[data-basics-standalone]').waitFor();
+    const banner = helper.getByRole('complementary',{name:'Возврат после тренировки'});
+    const action = tab ? banner.getByRole('button',{name:'Закрыть помощь и вернуться'}) :
+      banner.getByRole('link',{name:/Вернуться к моему примеру/});
+    assert.equal(await helper.locator('[data-skill-support]').count(),0);
+    assert(await action.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.height>=44 && r.left>=0 && r.top>=0 && r.right<=innerWidth+1 && r.bottom<=innerHeight &&
+        document.documentElement.scrollWidth<=innerWidth+1 && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
+    }),helper.url()+' at '+width);
+    return action;
+  }
+  await page.goto(origin+saved);
+  await page.fill('#answer','17');
+  const question = await page.locator('#question').innerText();
+  for (const lesson of lessons) {
+    if (lesson!=='pythagoras-table') await page.locator('.skill-support-more summary').click();
+    const destination = division+'multiplication-'+lesson+'.html';
+    await page.locator('[data-skill-support] a[href*="'+destination+'"]').click();
+    assert.equal(page.url(),origin+destination+'?edition=79&skillReturn='+encodeURIComponent(saved));
+    const back = await control(page,false);
+    assert.equal(await back.getAttribute('href'),saved);
+    await back.press('Enter');
+    await page.waitForURL(origin+saved);
+    assert.equal(await page.inputValue('#answer'),'17');
+    assert.equal(await page.locator('#question').innerText(),question);
+    assert(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('mathExam.foundations.tab.v1.sub-borrow')).help));
+  }
+  await page.goto(origin+live);
+  await page.fill('#estimate-answer','45');
+  const [tab] = await Promise.all([page.context().waitForEvent('page'),
+    page.locator('[data-skill-support] a[href*="'+table+'"]').click()]);
+  const close = await control(tab,true);
+  assert.equal(tab.url(),origin+table+'?edition=79&skillReturnMode=tab');
+  assert(await tab.evaluate(()=>window.opener===null));
+  await Promise.all([tab.waitForEvent('close'),close.click()]);
+  assert.equal(page.url(),origin+live);
+  assert.equal(await page.inputValue('#estimate-answer'),'45');
+  if (width===320) {
+    // The reader can number the detour differently; its automatic link
+    // updates must never rewrite the exact return address.
+    const original = division+'quotient-estimate.html?round=hundreds';
+    await page.goto(origin+table+'?edition=79&skillReturn='+encodeURIComponent(original));
+    const originalLink = await control(page,false);
+    assert.equal(await originalLink.getAttribute('href'),original);
+    await page.goto(origin+division+'multiplication-meaning.html?skillReturnMode=tab');
+    assert.equal(await page.locator('script[data-skill-support-loader="return"],[data-skill-return]').count(),0);
+    for (const query of ['edition=79','skillReturnMode=tab&board=1','skillReturn=%2F%2Fevil.test',
+      'skillReturn='+encodeURIComponent(saved)+'&skillReturnMode=tab']) {
+      await page.goto(origin+table+'?'+query);
+      assert.equal(await page.locator('[data-skill-return],[data-skill-support],link[data-skill-support-style]').count(),0,query);
+    }
+  }
+}
+
 async function check(browser, width) {
   const page = await browser.newPage({viewport: {width,height:748}, serviceWorkers:'block', reducedMotion:'reduce'});
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.context().on('page', tab=>tab.on('pageerror',error=>errors.push(error.message)));
   await page.context().route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
@@ -120,6 +183,25 @@ async function check(browser, width) {
   await follow('#estimate-tens',estimate+'?edition=79');
   await visit(division+'division-path.html?edition=79');
   await href('#skill-quotient-estimate a',estimate+'?edition=79');
+  await checkSkillReturn(page,division,width);
+  if (width===320) {
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    // These native pages focus the answer with smooth scrolling at startup.
+    // Preserve the first screen until the learner deliberately selects a field.
+    for (const url of [division+'decimal-divisor-shift.html','/trainers/oge-1-5-trainers/percent-table-trainer.html']) {
+      await visit(url);
+      const launcher=page.locator('#maxexam-public-assistant .launcher');
+      await launcher.waitFor();
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const bar=await launcher.boundingBox();
+      assert(bar && bar.y>=0 && bar.y+bar.height<=65,url+' initial navigation');
+    }
+    await page.locator('#practice-input').click();
+    await page.keyboard.type('15');
+    assert.equal(await page.inputValue('#practice-input'),'15');
+    assert(await page.locator('#practice-input').evaluate(input=>document.activeElement===input));
+    await page.emulateMedia({reducedMotion:'reduce'});
+  }
   await visit('/trainers/oge-task25-geometry.html?edition=79');
   await page.locator('[data-oge-reader-path] button').click();
   await follow('[data-oge-reader-path] a[href*="/oge/skills/"]','/oge/skills/?topic=n25&edition=79');
