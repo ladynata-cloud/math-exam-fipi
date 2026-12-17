@@ -850,12 +850,15 @@ function switchMode(k){
   document.getElementById('succ').className='success';
   // Only the reference sheet is part of the exam. Keep the same cards and
   // mistakes on return. Opening a worked proof still leaves the exam.
+  if(k==='exam'&&ST?.mode==='exam'&&ST.queue&&!ST.summary)return;
   if(k==='sheet'){
-    const exam=ST?.mode==='exam'&&ST.queue&&ST.qi<ST.queue.length?ST:ST?.exam;
+    const exam=ST?.mode==='exam'&&ST.queue?ST:ST?.exam;
     ST={mode:'sheet',exam};badge().textContent='Справочник';renderTabs();renderSheet();return;
   }
   if(k==='exam'&&ST?.mode==='sheet'&&ST.exam){
-    ST=ST.exam;badge().textContent='Зачёт';renderTabs();renderTask();return;
+    ST=ST.exam;badge().textContent='Зачёт';renderTabs();
+    if(ST.summary)renderExamResult();else renderTask();
+    return;
   }
   if(k==='arsenal'){ST={mode:'arsenal'};badge().textContent='Арсенал';renderTabs();renderArsenal();return;}
   ST={mode:k,results:[]};
@@ -979,12 +982,18 @@ function startExam(){
   loadTask();
 }
 function finishExam(){
+  if(ST.summary)return;
   const total=ST.results.length;
   const good=ST.results.filter(r=>r.grade==='g').length;
   // Зачёт допускает один промах. Безошибочные решения считаем отдельно.
   const score=ST.results.filter(r=>r.self&&r.err<=1).length;
   CP.finishQuiz(score,total);   // passed — только при PASS_AT из total и не снимается
   rec({e:'finish',score:score,total:total});
+  ST.summary={score,total,good};
+  renderExamResult();
+}
+function renderExamResult(){
+  const {score,total,good}=ST.summary;
   const succ=document.getElementById('succ');succ.className='success show';
   succ.textContent=score>=PASS_AT
     ?`Зачёт сдан: ${score} из ${total} (нужно ${PASS_AT}); без единого промаха — ${good}.`

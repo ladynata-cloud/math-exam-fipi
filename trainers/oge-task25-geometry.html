@@ -1327,6 +1327,15 @@ function switchTab(t){
 
 /* -------------------- РАЗБОР -------------------- */
 let learnType=null;
+// Keep the eight exam questions fixed. Some different givens yield the
+// same answer, so exclude those examples too, including rounded answers.
+function reservedForExam(id,b){
+  return exS && exS.list.some(q=>q.id===id && q.b.ans.every((a,i)=>
+    finalAnswerEq(b.ans[i].v,a.v) || finalAnswerEq(Number(b.ans[i].v.toFixed(2)),a.v)));
+}
+function practicePool(T){
+  return exS ? T.pool.filter(p=>!reservedForExam(T.id,T.build(p))) : T.pool;
+}
 function renderLearn(){ learnType==null ? renderLearnGrid() : renderLearnDetail(learnType); }
 function renderLearnGrid(){
   const err=getErrByType();
@@ -1345,7 +1354,7 @@ function renderLearnGrid(){
   $('panel-learn').innerHTML=h;
 }
 function renderLearnDetail(id){
-  const T=byId(id); const p=T.pool[0]; const b=T.build(p);
+  const T=byId(id); const p=practicePool(T)[0]; const b=T.build(p);
   const ansTxt=b.ans.map(a=>`<b>${a.label} = ${a.exact}</b>`).join(', &nbsp; ');
   let h=`<div class="backline"><button class="link" data-act="learn-back">← ко всем типам</button></div>
     <div class="row">
@@ -1384,6 +1393,12 @@ function reviewNote(){
 function renderTrain(){
   if(!trS){ if(trReview){ nextReviewTask(); return; } renderTrainPicker(); return; }
   const T=byId(trS.id), b=trS.b;
+  if(reservedForExam(trS.id,b)){
+    $('panel-train').innerHTML=`<div class="law"><p>Этот пример можно продолжить после зачёта. Если выбрать другой пример, он заменит текущий.</p>
+      <div class="ansrow"><button class="btn blue" data-act="exam-return">Вернуться к зачёту</button>
+      <button class="btn ghost" data-act="train-this" data-id="${T.id}">Взять другой пример</button></div></div>`;
+    return;
+  }
   const inputs=b.ans.map((a,i)=>`<label style="font-size:13.5px;font-weight:700">${a.label} =
      <input class="num" data-ai="${i}" inputmode="decimal" placeholder="число" value="${esc((trS.inp&&trS.inp[i])||'')}" ${trS.done?'disabled':''}></label>`).join(' ');
   let h=reviewNote()+`<div class="backline"><button class="link" data-act="train-pick">← выбрать другой тип</button>
@@ -1497,7 +1512,7 @@ function renderTrainPicker(){
 }
 function startTrain(id){ newTrainTask(id); switchTab('train'); }
 function newTrainTask(id){
-  const T=byId(id); const p=rnd(T.pool);
+  const T=byId(id); const p=rnd(practicePool(T));
   trS={id, p, b:T.build(p), hints:0, wrong:0, reveal:0, done:false, surrender:false, fb:null,
        gmode:false, gstep:0, gres:[], gDrafts:[], inp:[], gfb:null, gtip:false, missed:false, shown:false};
   trS.traps=trapsFor(T, p, trS.b);
@@ -1860,6 +1875,7 @@ document.addEventListener('click', function(ev){
     case 'g-tip': trS.gtip=!trS.gtip; renderTrain(); break;
     case 'tr-next': if(trReview) nextReviewTask(); else newTrainTask(id); break;
     case 'exam-start': startExam(); break;
+    case 'exam-return': switchTab('exam'); break;
     case 'exam-answer': examAnswer(); break;
     case 'exam-next': examNext(); break;
     case 'exam-again': exS=null; renderExamIntro(); break;
