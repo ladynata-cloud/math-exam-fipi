@@ -2375,10 +2375,10 @@
       "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
     },
     "topics/obyknovennye-drobi/index.html": {
-      "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
-      "afterSha256": "8c67a8be19a7ad180d79d7ec472cde9f65bc6c933232679451d6e50bf1890c3a",
+      "beforeSha256": "0746fefee796474ee80a2a7381770af81dea39d41473922a9df7418549c7fac9",
+      "afterSha256": "f19c11d7604995b5047ac3ab53b99db9eef40220ec09c450c40a5368fd39f807",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "090bdd5b099707853bca304765266c210dceb3db"
     },
     "topics/oge-geometriya/index.html": {
       "beforeSha256": "600faba07a1419b1fceb14576bb1490214aa3a2d043ac01d36f45b5e59c04cc6",
@@ -2387,10 +2387,10 @@
       "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "c73bc7721add61237708258005c4db5099b4c815d87044f6dac922c551af977c",
-      "afterSha256": "ab6b9bd3758f4d449f512a3a0438ecb65c56bfe5beac08904894b79cd91ba1be",
+      "beforeSha256": "3c5e441882350014f010c797d1dbc0ccc73b5cf7f402609998dae2807d73e22e",
+      "afterSha256": "1dac9068e70a62469400216e44f24c2452039dfff7d523a6d77771fbcfbb81ad",
       "placement": "before-head-close",
-      "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
+      "sourceSha": "090bdd5b099707853bca304765266c210dceb3db"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -9127,6 +9127,38 @@
         "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
       },
       "reason": "Check method choice on the existing exam entrance before showing a worked solution.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3",
+      "sourceBaseSha": "090bdd5b099707853bca304765266c210dceb3db",
+      "task": "docs/tasks/1133-ratio-practice.md",
+      "changedPaths": [
+        "topics/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c73bc7721add61237708258005c4db5099b4c815d87044f6dac922c551af977c",
+        "afterSha256": "ab6b9bd3758f4d449f512a3a0438ecb65c56bfe5beac08904894b79cd91ba1be",
+        "placement": "before-head-close",
+        "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
+      },
+      "reason": "Direct paths to the existing fraction and percent exercises.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180",
+      "sourceBaseSha": "090bdd5b099707853bca304765266c210dceb3db",
+      "task": "docs/tasks/1133-ratio-practice.md",
+      "changedPaths": [
+        "topics/obyknovennye-drobi/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
+        "afterSha256": "8c67a8be19a7ad180d79d7ec472cde9f65bc6c933232679451d6e50bf1890c3a",
+        "placement": "before-head-close",
+        "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      },
+      "reason": "Direct paths to the existing fraction and percent exercises.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],

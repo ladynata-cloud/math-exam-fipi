@@ -25,6 +25,7 @@
 
 
 <link rel="stylesheet" href="/assets/live-search-entry.css?v=20261201b">
+<link rel="stylesheet" href="/assets/first-practice.css">
 <script defer src="/assets/live-search-entry.js?v=20261201b"></script>
 </head>
 <body class="topic-page">
@@ -35,7 +36,17 @@
 </div></header>
 <main id="content" class="topic-main">
 <nav class="breadcrumbs" aria-label="Путь к странице"><ol><li><a href="/">Главная</a></li><li><a href="/topics/">Разборы тем</a></li><li aria-current="page">Обыкновенные дроби</li></ol></nav>
-<header class="topic-hero"><p class="kicker">MathExam · бесплатно</p><h1>Сложение дробей с разными знаменателями</h1><p class="lead">Разрежь полоски на одинаковые доли. Так можно понять, зачем нужен общий знаменатель.</p><section class="me-live" data-live-lesson="fraction" aria-labelledby="me-live-heading"><h2 id="me-live-heading">Задача в руках. Сложи половину и треть</h2><p>Попробуй разные числа разрезов и посмотри, где совпадают границы.</p><p class="me-live-fallback">НОК(2, 3) = 6. Половина — 3 шестых, треть — 2 шестых, сумма — 5 шестых.</p><div class="me-live-work"></div><div class="me-live-answer" role="status" aria-live="polite"></div><div class="me-live-links"><a class="me-live-primary" href="/trainers/oge-basics/fraction-common-denominator.html">Тренировать общий знаменатель и сложение →</a><a href="/trainers/oge-task6-fractions.html">Дроби в задании №6 ОГЭ</a><a href="#explanation">Правило и разобранные примеры</a></div></section></header>
+<header class="topic-hero"><p class="kicker">MathExam · бесплатно</p><h1>Сложение дробей с разными знаменателями</h1><p class="lead">Для сложения и вычитания нужны доли одного размера.</p>
+<nav class="first-practice" aria-label="Выбрать задание">
+  <a href="#fraction-practice">Сложить на полосках</a>
+  <a href="#subtraction">Как вычесть дроби</a>
+</nav>
+<section class="me-live" id="fraction-practice" tabindex="-1" data-live-lesson="fraction" aria-labelledby="me-live-heading">
+<h2 id="me-live-heading">Сложи дроби на полосках</h2>
+<p>Найди наименьшее число долей, которое делится на оба знаменателя.</p>
+<div class="me-live-fallback"><p>Сложи половину и треть. Какое наименьшее число делится и на 2, и на 3?</p>
+<details><summary>Проверить решение</summary><p>Раздели каждую полоску на 6 частей. Половина занимает 3 шестых, треть — 2 шестых. Вместе получится 5 шестых.</p></details></div>
+<div class="me-live-work"></div><div class="me-live-answer" role="status" aria-live="polite"></div><div class="me-live-links"><a class="me-live-primary" href="/trainers/oge-basics/fraction-common-denominator.html">Тренировать общий знаменатель и сложение →</a><a href="/trainers/oge-task6-fractions.html">Дроби в задании №6 ОГЭ</a><a href="#explanation">Правило и разобранные примеры</a></div></section></header>
 <p class="topic-byline"><a href="#practice-title">Все упражнения по теме</a> · <a href="/topics/">Все разборы</a> · <a href="/">Главная MathExam</a></p>
 <div class="topic-layout"><article class="lesson-copy" id="explanation">
 <section aria-labelledby="meaning"><h2 id="meaning">Что показывают числитель и знаменатель</h2>
@@ -50,7 +61,11 @@
 <li><p class="formula">3/6 + 2/6 = 5/6</p><p>Теперь части одинаковые. Складываем их количество, знаменатель оставляем прежним.</p></li>
 </ol><p>При вычитании поступаем так же: сначала общий знаменатель, затем вычитание числителей.</p></section>
 <section aria-labelledby="subtraction"><h2 id="subtraction">Вычитание: 5/6 − 1/4</h2>
-<div class="worked-example"><p class="formula">5/6 − 1/4 = 10/12 − 3/12 = 7/12</p><p>Общий знаменатель 12: шестые доли превращаем в двенадцатые умножением на 2, четверти — умножением на 3. Вычитаем числители, знаменатель оставляем. Проверка: 7/12 + 3/12 = 10/12 = 5/6.</p></div></section>
+<p>Запиши обе дроби с общим знаменателем. Сколько долей останется, если из первой дроби вычесть вторую?</p>
+<details class="fraction-check"><summary>Подсказка к первому шагу</summary><p>Считай шестёрками. Остановись на первом числе, которое делится на 4. Во сколько раз оно больше 6? А во сколько раз больше 4?</p></details>
+<details class="fraction-check"><summary>Сверить решение</summary>
+<div class="worked-example"><p class="formula">5/6 − 1/4 = 10/12 − 3/12 = 7/12</p><p>Общий знаменатель 12: шестые доли превращаем в двенадцатые умножением на 2, четверти — умножением на 3. Вычитаем числители, знаменатель оставляем. Проверка: 7/12 + 3/12 = 10/12 = 5/6.</p></div>
+</details></section>
 <section aria-labelledby="multiplication"><h2 id="multiplication">Умножение: 2/3 · 3/4</h2>
 <div class="worked-example"><p class="formula">2/3 · 3/4 = 6/12 = 1/2</p><p>Умножаем числители: 2 · 3 = 6. Умножаем знаменатели: 3 · 4 = 12. Делим числитель и знаменатель результата на 6 и получаем 1/2.</p></div>
 <p>Для умножения общий знаменатель не нужен. Сократить множители можно до умножения, если уже понятно, какие числа имеют общий делитель.</p></section>
