@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Курс к учебнику Атанасяна · Геометрия 7–9</title>
-<meta name="description" content="Курс к учебнику Атанасяна и соавторов: геометрия 7–9 классов, базовый уровень, 2023. Тренажёры к задачам, материалы к параграфам и главам, пошаговые разборы и отдельные чертежи. Курс дополняется.">
+<meta name="description" content="Геометрия 7–9 классов по Атанасяну и соавторам, издание 2023 года. Найди задачу по номеру, разбери решение по шагам и потренируйся на интерактивном чертеже.">
 <link rel="canonical" href="https://mathexam.space/geometry-course/textbook/">
 <link rel="stylesheet" href="assets/style.css">
 <style>
@@ -11,7 +11,56 @@
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
 </head><body><nav class="course-nav"><a href="../">Курс геометрии 7–9</a><a href="../../stereo-course/textbook/">Атанасян 10–11</a></nav>
-<div id="textbook-app"><h1>Курс к учебнику Атанасяна и соавторов · Геометрия 7–9</h1><p>Базовый уровень, 14-е переработанное издание, 2023. Авторские тренажёры к задачам и объяснения к параграфам и главам учебника.</p><p>Загружаем материалы курса…</p></div>
+<div id="textbook-app"><h1>Курс к учебнику Атанасяна и соавторов · Геометрия 7–9</h1><p>Базовый уровень, 14-е переработанное издание, 2023. Авторские тренажёры к задачам и объяснения к параграфам и главам учебника.</p><!-- angle-entry:start -->
+<section id="angle-entry" aria-labelledby="angle-question">
+ <h2 id="angle-question">Как найти третий угол треугольника?</h2>
+ <p>В треугольнике ABC угол A равен 48°, угол B равен 67°. Чему равен угол C?</p>
+ <details>
+  <summary>Разобрать задачу на чертеже</summary>
+  <svg viewBox="0 -6 215 168" width="245" style="display:block;max-width:100%;height:auto;margin:auto" role="img" aria-label="Треугольник ABC. У основания AB отмечены углы 48° и 67°. Нужно найти угол при вершине C.">
+   <path d="M24 144L191 144L137.5 17.95Z" fill="#eef7f2" stroke="#245146" stroke-width="2"/>
+   <path d="M48 144A24 24 0 0 0 40.06 126.16M181.62 121.91A24 24 0 0 0 167 144" stroke="#245146" stroke-width="2" fill="none"/>
+   <path d="M146.87 40.04A24 24 0 0 1 121.44 35.79" stroke="#a24112" stroke-width="2" fill="none"/>
+   <g text-anchor="middle" font-size="15" font-weight="650" fill="#193d40">
+    <text x="12" y="152">A</text><text x="203" y="152">B</text><text x="138" y="11">C</text>
+    <text x="74" y="130">48°</text><text x="146" y="120">67°</text><text x="129" y="67" fill="#a24112" font-size="21">?</text>
+   </g>
+  </svg>
+  <div id="angle-solution">
+   <p><strong>Разбор для углов 48° и 67°</strong></p>
+   <p>Сумма углов треугольника равна 180°. Два известных угла вместе дают 48° + 67° = 115°.</p>
+   <p>На угол C остаётся <strong>180° − 115° = 65°.</strong></p>
+  </div>
+  <a href="../trainers/ch4-p1-t2-proof-angle-sum.html">Почему сумма углов равна 180°?</a>
+ </details>
+ <a id="angle-practice" href="../../ggb/15/">Решить задачу с углом 142°</a>
+</section>
+<script>
+(() => {
+ // Reuse the same example in the live drawing, even if the catalog loads first.
+ const entry = document.getElementById('angle-entry');
+ window.addEventListener('DOMContentLoaded', () => {
+   const panel = document.getElementById('me-atanasyan-entry');
+   if (!panel) return;
+   const title = panel.querySelector('#me-live-heading');
+   const fallback = panel.querySelector('.me-live-fallback');
+   const book = panel.querySelector('[data-open-book]');
+   const summary = panel.querySelector('summary');
+   if (!title?.nextElementSibling || !fallback || !book || !summary) return;
+   title.textContent = entry.querySelector('h2').textContent;
+   title.nextElementSibling.replaceWith(entry.querySelector('p'));
+   book.after(entry.querySelector('#angle-practice'));
+   summary.textContent = entry.querySelector('summary').textContent;
+   const solution = entry.querySelector('#angle-solution');
+   fallback.replaceWith(solution);
+   const experiment = document.createElement('h3');
+   experiment.textContent = 'Проверь на других углах';
+   solution.after(experiment);
+   entry.remove();
+ }, {once:true});
+})();
+</script>
+<!-- angle-entry:end --></div>
 <noscript>Для интерактивных чертежей нужен JavaScript.</noscript>
 <script src="assets/math-text.js"></script><script src="assets/planar-viewer.js"></script><script src="assets/engine.js"></script>
 <script src="/assets/geometry-step-views.js"></script>
